@@ -1314,7 +1314,15 @@
     // x: 7x = 30. Round …" would otherwise reach readLiteral with the phrase still on)
     var pIn = readInterpret(raw); if (pIn) return pIn;   // extension 9 (Part 4): a meaning question with its own key
     var pRd = readRounded(raw); if (pRd) return pRd;
-    var pGr = null; try { pGr = readGraph(raw); } catch (eGr) { pGr = null; } if (pGr) return pGr;   // graphs (extension 6, Part 4)
+    var pGr = null; if (!GR_SKIP) { try { pGr = readGraph(raw); } catch (eGr) { pGr = null; } }   // graphs (extension 6, Part 4)
+    if (pGr && pGr.grFallback) {
+      // a "Graph …" problem the graph reader can't read: the readers before Part 4 may ("Graph the equation …" was literal)
+      delete pGr.grFallback;
+      var pOld = null; GR_SKIP++;
+      try { pOld = analyzeProblem(raw); } catch (eOld) { pOld = null; } finally { GR_SKIP--; }
+      return pOld && pOld.ok ? pOld : pGr;
+    }
+    if (pGr) return pGr;
     var pML = readLiteral(raw); if (pML) return pML;
     var pWE = readWords(raw); if (pWE) return pWE;
     var pCl = readClassify(raw); if (pCl) return pCl;
@@ -9404,6 +9412,7 @@
   // P.graph.draw is a plain-data picture of what the problem shows ({ window, fns, points, table, options }), never the
   // answer; the problem text itself says the same in words. readGraph runs early in analyzeProblem and leaves to the
   // other readers "Is it a function?" (classify), function notation (func), data plots (data) and equations to solve.
+  var GR_SKIP = 0;   // > 0 while analyzeProblem reads a "Graph …" problem the graph reader refused with the other readers
   function grConfig() {
     var c = null;
     try { c = typeof getStepsConfig === 'function' ? getStepsConfig() : null; } catch (e) { c = null; }
@@ -9433,6 +9442,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   MESSAGES['gr-why-cross'] = 'Line {n} has a point that is not on either graph. Check it in both rules.';
   MESSAGES['gr-why-pick'] = 'Line {n} picks an answer that does not fit. Compare the two again, feature by feature.';
   MESSAGES['gr-why-move'] = 'Line {n} does not match the move. Check which way each number goes.';
+  MESSAGES['gr-why-solve'] = 'Line {n} has an equation whose answer does not fit the graph. Check that step again.';
+  MESSAGES['gr-why-rule'] = 'Line {n} has a rule that does not match the graph in the problem. Check that step again.';
+  MESSAGES['gr-why-count'] = 'Line {n} says how often the graphs meet, but that does not fit. Compare the two rules again.';
   MESSAGES['fin-graph-points'] = 'Every line so far is fine. Keep going until you give every point the problem asks for.';
   MESSAGES['fin-graph-line'] = 'Every line so far is fine. Now give two points on the line, each written as (x, y).';
   MESSAGES['fin-graph-numline'] = 'Every line so far is fine. Now say what goes at the boundary (an open or closed circle) and which way to shade.';
@@ -9444,6 +9456,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   MESSAGES['fin-graph-number'] = 'Every line so far is fine. Work it down to one simple number.';
   MESSAGES['fin-graph-pick'] = 'Every line so far is fine. Now write your answer.';
   MESSAGES['fin-graph-move'] = 'Every line so far is fine. Keep going until the whole move is done.';
+  MESSAGES['fin-graph-count'] = 'Every line so far is fine. Keep going until you can say if the graphs meet.';
 
   // ---- text and numbers
   // lower case, accents off, the dashes and inequality signs as plain text, spaces collapsed (same length is not kept)
@@ -9474,8 +9487,12 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     var v = fnNumber(grBars(t));
     return v && isFinite(v.value) ? v : null;
   }
-  function grFmtPt(p) { return '(' + fmtNum(p.x) + ', ' + fmtNum(p.y) + ')'; }
-  function grSamePt(a, b) { return near(a.x, b.x, 1e-9) && near(a.y, b.y, 1e-9); }
+  function grFmtPt(p) { return '(' + (p.xt || fmtNum(p.x)) + ', ' + (p.yt || fmtNum(p.y)) + ')'; }
+  // a problem that asks to round ("Round to the nearest tenth."): while checkGraph judges its lines, a student's number
+  // within half of that place of the exact one is the same number (the owner's rounding rule); otherwise 0 (exact)
+  var GR_TOL = 0;
+  function grClose(a, b) { return near(a, b, 1e-9) || (GR_TOL > 0 && isFinite(a) && isFinite(b) && Math.abs(a - b) <= GR_TOL * (1 + 1e-9)); }
+  function grSamePt(a, b) { return grClose(a.x, b.x) && grClose(a.y, b.y); }
   function grHasPt(list, p) { for (var i = 0; i < list.length; i++) if (grSamePt(list[i], p)) return true; return false; }
   // the points "(a, b)" in a text, in order: [{ x, y, start, end }]
   function grPoints(text) {
@@ -9523,7 +9540,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     });
     return out;
   }
-  function grEnd(a, b) { return (!isFinite(a) && !isFinite(b) && (a > 0) === (b > 0)) || (isFinite(a) && isFinite(b) && grEq(a, b, 1e-9)); }
+  function grEnd(a, b) { return (!isFinite(a) && !isFinite(b) && (a > 0) === (b > 0)) || (isFinite(a) && isFinite(b) && (grEq(a, b, 1e-9) || grClose(a, b))); }
   // ends: false ignores whether an end point is in (an increasing interval may be written either way)
   function grSetEq(A, B, ends) {
     if (A.length !== B.length) return false;
@@ -9543,16 +9560,17 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   var GR_ALL = [{ lo: -Infinity, hi: Infinity, loIn: false, hiIn: false }];
   function grIsAll(S) { return S.length === 1 && S[0].lo === -Infinity && S[0].hi === Infinity; }
   // a set in words or symbols: "−2 ≤ x ≤ 3", "x < −2 or x > 4", "(−∞, 3]", "{1, 2, 3}", "all real numbers"
-  function grSetText(S, letter, lang) {
-    var v = letter || 'x', es = lang === 'es';
+  // F (optional): the function the set comes from, so an end that is an irrational zero is written exactly ("x > √5")
+  function grSetText(S, letter, lang, F) {
+    var v = letter || 'x', es = lang === 'es', nt = function (x) { return F ? grNumT(x, F) : fmtNum(x); };
     if (!S.length) return es ? 'ningún número' : 'no numbers';
     if (grIsAll(S)) return es ? 'todos los números reales' : 'all real numbers';
-    if (S.every(function (p) { return grEq(p.lo, p.hi, 1e-12); })) return '{' + S.map(function (p) { return fmtNum(p.lo); }).join(', ') + '}';
+    if (S.every(function (p) { return grEq(p.lo, p.hi, 1e-12); })) return '{' + S.map(function (p) { return nt(p.lo); }).join(', ') + '}';
     return S.map(function (p) {
-      if (grEq(p.lo, p.hi, 1e-12)) return v + ' = ' + fmtNum(p.lo);
-      if (p.lo === -Infinity) return v + (p.hiIn ? ' ≤ ' : ' < ') + fmtNum(p.hi);
-      if (p.hi === Infinity) return v + (p.loIn ? ' ≥ ' : ' > ') + fmtNum(p.lo);
-      return fmtNum(p.lo) + (p.loIn ? ' ≤ ' : ' < ') + v + (p.hiIn ? ' ≤ ' : ' < ') + fmtNum(p.hi);
+      if (grEq(p.lo, p.hi, 1e-12)) return v + ' = ' + nt(p.lo);
+      if (p.lo === -Infinity) return v + (p.hiIn ? ' ≤ ' : ' < ') + nt(p.hi);
+      if (p.hi === Infinity) return v + (p.loIn ? ' ≥ ' : ' > ') + nt(p.lo);
+      return nt(p.lo) + (p.loIn ? ' ≤ ' : ' < ') + v + (p.hiIn ? ' ≤ ' : ' < ') + nt(p.hi);
     }).join(es ? ' o ' : ' or ');
   }
   function grIntervalText(S) {
@@ -9755,7 +9773,21 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     out.restricted = true;
     return out;
   }
-  function grOn(F, p) { var y = F.f(p.x); return isFinite(y) && near(y, p.y, 1e-9); }
+  function grOn(F, p) {
+    var y = F.f(p.x);
+    if (isFinite(y) && near(y, p.y, 1e-9)) return true;
+    if (!(GR_TOL > 0)) return false;
+    // rounded: some point of the graph within half the place of (x, y) each way (the graph may cross the little box)
+    var n = 200, prev = null;
+    for (var i = 0; i <= n; i++) {
+      var x = p.x - GR_TOL + 2 * GR_TOL * i / n, v = F.f(x), d = v - p.y;
+      if (!isFinite(v)) { prev = null; continue; }
+      if (Math.abs(d) <= GR_TOL * (1 + 1e-9)) return true;
+      if (prev !== null && (prev > 0) !== (d > 0) && Math.abs(prev - d) <= 4 * GR_TOL + 1e-9) return true;
+      prev = d;
+    }
+    return false;
+  }
 
   // ---- lines and inequalities in x and y
   // the affine function g(x, y) = A·x + B·y + C a side difference is, or null
@@ -9861,6 +9893,39 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   }
 
   // ---- what a function's graph shows (exact for the kinds above)
+  // a number written exactly, so check() accepts it as an answer: fmtNum for a whole number or a fraction, else a zero of
+  // the quadratic F as p ± q√r ("1 + √2", "−1/2 + √5/2"); null when it has no exact form here (a decimal never is one)
+  function grExactText(v, F) {
+    var t = fmtNum(v);
+    if (!/\./.test(t)) return t;
+    if (!F || F.kind !== 'quadratic') return null;
+    var z = polyRealRoots([F.p.c, F.p.b, F.p.a]).sort(function (a, b) { return a - b; });
+    if (z.length !== 2) return null;
+    var pm = (z[0] + z[1]) / 2, half = (z[1] - z[0]) / 2, pt = fmtNum(pm), s2t = fmtNum(half * half);
+    if (/\./.test(pt) || /\./.test(s2t) || /^-/.test(s2t)) return null;
+    var fr = s2t.split('/'), n = Number(fr[0]), d = fr[1] ? Number(fr[1]) : 1, r = n * d, k = 1, f;
+    if (!(r > 1) || r > 1e6) return null;
+    for (f = 2; f * f <= r; f++) while (r % (f * f) === 0) { r /= f * f; k *= f; }
+    if (r === 1) return null;
+    var g = gcd(k, d), num = k / g, den = d / g;
+    var root = (num === 1 ? '' : num) + '√' + r + (den === 1 ? '' : '/' + den);
+    var plus = near(v, pm + half, 1e-9);
+    if (!plus && !near(v, pm - half, 1e-9)) return null;
+    var out = near(pm, 0, 1e-12) ? (plus ? '' : '-') + root : pt + (plus ? ' + ' : ' - ') + root;
+    var back = grNum(out);
+    return back && near(back.value, v, 1e-9) ? out : null;
+  }
+  function grNumT(v, F) { return grExactText(v, F) || fmtNum(v); }
+  // a point written exactly (xt / yt: its exact texts when they are not plain numbers), or null when one has no exact form
+  function grExactPt(p, F) {
+    var xt = grExactText(p.x, F), yt = grExactText(p.y, F);
+    if (xt === null || yt === null) return null;
+    var q = { x: p.x, y: p.y };
+    if (xt !== fmtNum(p.x)) q.xt = xt;
+    if (yt !== fmtNum(p.y)) q.yt = yt;
+    return q;
+  }
+
   // the x-values where the graph turns or breaks (a vertex, a piece's end), inside the domain
   function grTurns(F) {
     var out = [];
@@ -10017,7 +10082,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
 
   // ---- the reader
   // not a graph problem here: data plots (extension 13), "is it a function?" (classify), the vertical line test
-  var GR_NOT = /\b(?:scatter ?plot|dot ?plot|line plot|box(?:-and-whisker| and whisker)? ?plot|histograms?|histogramas?|diagrama|dispersion|stem|data|datos|mean|median|media|mediana)\b|\bis (?:it|this|the relation|this relation) a function\b|\bes (?:una )?funcion\s*\?|\bvertical line test\b|\bprueba de la recta vertical\b/;
+  // (a scatter plot's question that never says "scatter plot": its association, correlation, trend or line of best fit)
+  var GR_NOT = /\b(?:scatter ?plot|dot ?plot|line plot|box(?:-and-whisker| and whisker)? ?plot|histograms?|histogramas?|diagrama|dispersion|stem|data|datos|mean|median|media|mediana|association|associated|correlation|correlated|correlacion|correlacionad[oa]s?|asociacion|asociad[oa]s?|trend|tendencia|(?:line|curve) of best fit|best[- ]fit|mejor ajuste|recta de ajuste|linea de ajuste)\b|\bis (?:it|this|the relation|this relation) a function\b|\bes (?:una )?funcion\s*\?|\bvertical line test\b|\bprueba de la recta vertical\b/;
   var GR_VERB = /^(graph|plot|sketch|draw|grafica|traza|dibuja|ubica|representa)\s+/;
   var GR_PT = '\\(\\s*[^(),]+?\\s*,\\s*[^(),]+?\\s*\\)';
   var GR_N = '[-+]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:\\s*/\\s*\\d+)?';
@@ -10032,6 +10098,20 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     var parts = [];
     grSplitTop(s.replace(/\s+(?:and|junto con|together with)\s+/g, ';'), ';').forEach(function (p) { grSplitTop(p, ',').forEach(function (q) { parts.push(q); }); });
     return parts;
+  }
+  // the same, and a Spanish list joined by " y " ("y > x + 1 y y ≤ −2x + 4"): split where each side is a whole equation or
+  // inequality in x and y (the letter y itself is never cut)
+  function grListY(s) {
+    var items = grList(s);
+    if (items.length >= 2 || !/\sy\s/.test(s)) return items;
+    var whole = function (t) { return !!(grIneq(t) || grLine(t) || (/^\s*(?:y|[fghpq]\s*\(\s*x\s*\))\s*=/.test(t) && grFn(t))); };
+    var re = /\s+y\s+/g, m;
+    while ((m = re.exec(s))) {
+      var a = s.slice(0, m.index).trim(), b = s.slice(m.index + m[0].length).trim();
+      if (a && b && whole(a) && whole(b)) return [a, b];
+      re.lastIndex = m.index + 1;
+    }
+    return items;
   }
   // "the segment from (a, b) to (c, d), with closed dots at both ends" (and the other ways to say a graph): F, or null
   function grSource(text, name) {
@@ -10175,11 +10255,21 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     }
     return null;
   }
-  function grAnswerText(a, A, lang) {
+  // every number of an answer has an exact form (an irrational zero as p ± q√r): false when one does not (log₂ 3)
+  function grAnswerExact(A, F) {
+    var nums = [];
+    if (A.set) A.set.forEach(function (p) { if (isFinite(p.lo)) nums.push(p.lo); if (isFinite(p.hi)) nums.push(p.hi); });
+    if (A.zeros) nums = nums.concat(A.zeros);
+    if (A.point) nums.push(A.point.x, A.point.y);
+    if (A.value !== undefined) nums.push(A.value);
+    if (A.axis !== undefined) nums.push(A.axis);
+    return nums.every(function (v) { return grExactText(v, F) !== null; });
+  }
+  function grAnswerText(a, A, lang, F) {
     var es = lang === 'es', lab = GR_LABEL_TEXT[a.type] ? GR_LABEL_TEXT[a.type][es ? 1 : 0] : '';
     var body;
-    if (A.set) body = grSetText(A.set, A.letter, lang);
-    else if (A.zeros) body = A.zeros.length ? A.zeros.map(function (z) { return grFmtPt({ x: z, y: 0 }); }).join(', ') : (es ? 'ninguno' : 'none');
+    if (A.set) body = grSetText(A.set, A.letter, lang, F);
+    else if (A.zeros) body = A.zeros.length ? A.zeros.map(function (z) { return grFmtPt(grExactPt({ x: z, y: 0 }, F) || { x: z, y: 0 }); }).join(', ') : (es ? 'ninguno' : 'none');
     else if (a.type === 'yint' || a.type === 'vertex') body = grFmtPt(A.point);
     else if (A.axis !== undefined) body = 'x = ' + fmtNum(A.axis);
     else body = fmtNum(A.value);
@@ -10198,7 +10288,11 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     for (var i = 0; i < keys.length; i++) {
       var k = keys[i];
       if (k === 'vertex' && (F.kind === 'quadratic' || F.kind === 'abs')) out.keys.push({ key: 'vertex', pts: [{ x: F.p.h, y: F.p.k }] });
-      else if (k === 'zeros') { var z = grZeros(F); if (z.length) out.keys.push({ key: 'zeros', pts: z.map(function (x) { return { x: x, y: 0 }; }) }); }
+      else if (k === 'zeros') {
+        var z = grZeros(F).map(function (x) { return grExactPt({ x: x, y: 0 }, F); });
+        if (z.some(function (q) { return !q; })) return null;   // a zero with no exact form (2^x = 3): not asked here
+        if (z.length) out.keys.push({ key: 'zeros', pts: z });
+      }
       else if (k === 'yint') { var y0 = F.f(0); if (isFinite(y0)) out.keys.push({ key: 'yint', pts: [{ x: 0, y: y0 }] }); }
       else if (k === 'endpoint' && F.kind === 'sqrt') out.keys.push({ key: 'endpoint', pts: [{ x: F.p.h, y: F.p.k }] });
       else if (k === 'axis' && (F.kind === 'quadratic' || F.kind === 'abs')) out.keys.push({ key: 'axis', axis: F.p.h });
@@ -10254,6 +10348,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     if (verb) P = grReadVerb(text0, verb[1], first.slice(verb[0].length).trim(), rest, cfg);
     else P = grReadShown(text0, sents, cfg);
     if (P === null) return null;
+    // a "Graph …" problem this reader can't read: analyzeProblem tries the other readers first, then gives this refusal
+    if (P && !P.ok && verb && P.error === 'graph') P.grFallback = true;
     if (!P || !P.ok) return P || null;
     if (!cfg) return withMsg({ ok: false, error: 'graph-config' }, 'problem-graph-config');
     P = grFacts(P, cfg);
@@ -10262,7 +10358,29 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
 
   // "Graph …", "Plot …", "Sketch …" (ES "Grafica …", "Ubica …", "Traza …", "Dibuja …")
   function grReadVerb(text0, verb, body, rest, cfg) {
-    var m, sketch = verb === 'sketch' || verb === 'dibuja';
+    var m, sketch = verb === 'sketch' || verb === 'dibuja', preLabels = null, solSet = false;
+    // "Graph and label the vertex of y = …" / "Grafica y marca el vértice de y = …": the labels, then the graph
+    if ((m = /^(?:and|y)\s+((?:label|mark|show|find|give|marca|senala|muestra|halla|da)\b.+?)\s+(?:of|for|de|para)\s+((?:the (?:equation|function|graph of|parabola|curve)\s+|la (?:ecuacion|funcion|grafica de|parabola|curva)\s+)?(?:y|[fghpq]\s*\(\s*x\s*\))\s*=.+)$/.exec(body))) {
+      preLabels = grLabels(m[1]);
+      if (!preLabels || rest.length) return grRefuse();
+      body = m[2];
+    }
+    // "the equation y = …", "the inequality …", "the function …", "la ecuación …": the same as the bare one
+    body = body.replace(/^(?:the (?:equation|inequality|linear equation|linear inequality|function|graph of)|la (?:ecuacion|desigualdad|inecuacion|ecuacion lineal|desigualdad lineal|funcion|grafica de)|el grafico de)\s+(?=\S)/, '');
+    // "the solution set of x > 3" (no number line named): a one-letter inequality goes on a number line
+    if ((m = /^(?:the solution(?: set)? (?:of|to)|the set of solutions (?:of|to)|la solucion de|el conjunto solucion de|el conjunto de soluciones de)\s+(.+)$/.exec(body)) && !/\s+(?:on|in) (?:a|the) number line$|\s+en (?:una|la) recta numerica$/.test(body)) {
+      body = m[1]; solSet = true;
+      var N0 = grIneq1(body);
+      if (N0 && !/[a-z]/.test(body.replace(new RegExp('\\b' + N0.v + '\\b', 'g'), '').replace(/sqrt|abs/g, ''))) {
+        if (rest.length) return grRefuse();
+        return grProblem(text0, 'numline', { one: N0, given: N0.text, isolated: new RegExp('^\\s*' + N0.v + '\\s*(?:<=|>=|<|>)\\s*' + GR_N + '\\s*$').test(body) });
+      }
+    }
+    // "Plot (2, 3)." / "Plot (2, 3) and (−1, 4)." (points with no word before them)
+    if (/^\(/.test(body) && grPoints(body).length && !rest.length) {
+      var pts0 = grPoints(body);
+      if (!grMathOnly(body.replace(new RegExp(GR_PT, 'g'), ' ').replace(/,|\band\b|\by\b/g, ' ')).replace(/\s+/g, '')) return grProblem(text0, 'plot', { dim: 2, targets: pts0, given: true });
+    }
     // on a number line
     if ((m = /\s+(?:on|in) (?:a|the) number line$|\s+en (?:una|la) recta numerica$/.exec(body))) {
       if (rest.length) return grRefuse();
@@ -10274,8 +10392,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       return grProblem(text0, 'plot', { dim: 1, targets: nums.map(function (v) { return { x: v.value, y: 0 }; }) });
     }
     // the system
-    if ((m = /^(?:the system|el sistema)\s*:?\s*(.+)$/.exec(body))) {
-      var items = grList(m[1]), ineqs = items.map(grIneq);
+    if ((m = /^(?:the system|el sistema)(?:\s+(?:of|de)\s+(?:linear\s+)?(?:inequalities|equations|desigualdades|inecuaciones|ecuaciones)(?:\s+lineales)?)?\s*:?\s*(.+)$/.exec(body))) {
+      var items = grListY(m[1]), ineqs = items.map(grIneq);
       if (ineqs.every(Boolean) && ineqs.length >= 2) return rest.length ? grRefuse() : grProblem(text0, 'ineq', { ineqs: ineqs, given: items });
       return grCross(text0, items, rest, sketch);
     }
@@ -10321,18 +10439,23 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     // a piecewise function: f(x) = x + 1 for x < 2 and f(x) = 7 − x for x ≥ 2
     var pw = grPieces(body);
     if (pw) {
-      var labels = grRestLabels(rest);
+      var labels = preLabels || grRestLabels(rest);
       if (labels === false) return grRefuse();
       var FP = grPiecewise(pw.pieces, pw.name);
       if (!FP) return grRefuse();
       return grProblem(text0, 'curve', { fn: FP, labels: labels, sketch: sketch });
     }
-    var items2 = grList(body);
-    if (items2.length >= 2) return grCross(text0, items2, rest, sketch);
+    var items2 = grListY(body);
+    if (items2.length >= 2) {
+      // "Graph y > x + 1 and y ≤ −2x + 4." is a system of inequalities, said without "the system"
+      var ineqs2 = items2.map(grIneq);
+      if (ineqs2.every(Boolean)) return rest.length ? grRefuse() : grProblem(text0, 'ineq', { ineqs: ineqs2, given: items2 });
+      return grCross(text0, items2, rest, sketch);
+    }
     var I = grIneq(body);
     if (I) return rest.length ? grRefuse() : grProblem(text0, 'ineq', { ineqs: [I], given: [body] });
     var L = grLine(body);
-    var labels2 = grRestLabels(rest);
+    var labels2 = preLabels || grRestLabels(rest);
     if (labels2 === false) return grRefuse();
     if (L && !(labels2 && labels2.length) && !/\s+(?:for|para)\s+/.test(body)) return grProblem(text0, 'line', { line: L, given: body, sketch: sketch });
     var F = grSource(body);
@@ -10383,7 +10506,12 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     });
     if (Fs.some(function (F) { return !F || F.vertical || F.kind === 'other'; })) return grRefuse();
     var X = grCrossings(Fs[0], Fs[1]);
-    if (!X || !X.length) return grRefuse();
+    if (!X || !X.length) {
+      // two lines that never meet (parallel) or are one line: "no solution" / "infinitely many solutions"
+      var none = Fs.every(function (F) { return F.kind === 'linear' || F.kind === 'const'; }) && near(Fs[0].p.m, Fs[1].p.m, 1e-12) ? (near(Fs[0].p.b, Fs[1].p.b, 1e-12) ? 'same' : 'never') : null;
+      if (!none) return grRefuse();
+      return grProblem(text0, 'cross', { fns: Fs, given: items, crossings: [], none: none, ask: 'point' });
+    }
     return grProblem(text0, 'cross', { fns: Fs, given: items, crossings: X, ask: 'point' });
   }
   // where two functions meet: [{ x, y }] (exact for lines and quadratics; others at whole and half numbers in −20..20)
@@ -10514,7 +10642,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       seenT[asks[k].type + (asks[k].at || '')] = true;
       if (asks[k].type === 'value' && F.name && asks[k].name !== F.name) return grRefuse();
       var A0 = grAnswer(F, asks[k], cfg);
-      if (!A0) return grRefuse();
+      if (!A0 || !grAnswerExact(A0, F)) return grRefuse();   // an answer with no exact form (log₂ 3) is not asked here
       ans.push({ ask: asks[k], answer: A0 });
     }
     return grProblem(text0, 'read', { fn: F, asks: ans, draw: { fnsF: [F] } });
@@ -10554,6 +10682,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       en = g.ineqs.map(function (I) { return grIneqText(I, 'en'); }).join('; ');
       es = g.ineqs.map(function (I) { return grIneqText(I, 'es'); }).join('; ');
       skills = [g.ineqs.length > 1 ? 'sys-ineq-system-graph' : 'sys-ineq-graph'];
+    } else if (g.mode === 'cross' && g.none) {
+      en = g.none === 'never' ? 'no solution' : 'infinitely many solutions'; es = g.none === 'never' ? 'sin solución' : 'infinitas soluciones';
+      skills = ['sys-graph-solve'];
     } else if (g.mode === 'cross') {
       if (g.ask === 'point') { en = es = grPtsText(g.crossings); skills = [g.fns.every(function (F) { return F.kind === 'linear' || F.kind === 'const'; }) ? 'sys-graph-solve' : 'sys-intersect-solve']; }
       else { en = grXsText(g.crossings.map(function (p) { return p.x; }), 'en'); es = grXsText(g.crossings.map(function (p) { return p.x; }), 'es'); skills = ['sys-intersect-solve']; }
@@ -10568,8 +10699,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       skills = kind === 'quadratic' ? ['quad-graph-features'] : kind === 'abs' || kind === 'sqrt' ? ['func-graph-abs-sqrt'] : kind === 'exp' ? ['exp-graph'] :
         kind === 'piecewise' ? ['func-piecewise-graph'] : g.need.kind === 'segment' ? ['func-graph-story'] : [];
     } else if (g.mode === 'read') {
-      en = g.asks.map(function (x) { return grAnswerText(x.ask, x.answer, 'en'); }).join('; ');
-      es = g.asks.map(function (x) { return grAnswerText(x.ask, x.answer, 'es'); }).join('; ');
+      en = g.asks.map(function (x) { return grAnswerText(x.ask, x.answer, 'en', g.fn); }).join('; ');
+      es = g.asks.map(function (x) { return grAnswerText(x.ask, x.answer, 'es', g.fn); }).join('; ');
       var t0 = g.asks[0].ask.type;
       skills = [t0 === 'slope' ? 'linf-slope-graph' : t0 === 'domain' || t0 === 'range' ? 'func-domain-range' : /^(?:xint|yint|positive|negative)$/.test(t0) ? 'func-intercepts-sign' :
         /^(?:increasing|decreasing|max|min)$/.test(t0) ? 'func-increase-decrease' : t0 === 'value' ? 'func-evaluate' : 'quad-graph-features'];
@@ -10588,12 +10719,28 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     }
     P.answerText = en; P.answerTextEs = es; g.skills = skills;
     // what the leak guard protects: the answer's points, x-values, numbers and sets, and the words of a boundary and a side
-    var shown = grPoints(P.raw), keep = { points: [], xs: [], numbers: [], sets: [], words: [] };
-    var addPt = function (p) { if (p && isFinite(p.x) && isFinite(p.y) && !grHasPt(shown, p) && !grHasPt(keep.points, p)) keep.points.push({ x: p.x, y: p.y }); };
+    var shown = grPoints(P.raw), keep = { points: [], xs: [], ys: [], numbers: [], sets: [], words: [] };
+    var addPt = function (p) {
+      if (!p || !isFinite(p.x) || !isFinite(p.y) || grHasPt(shown, p) || grHasPt(keep.points, p)) return;
+      var q = { x: p.x, y: p.y };
+      if (p.xt) q.xt = p.xt;
+      if (p.yt) q.yt = p.yt;
+      keep.points.push(q);
+    };
     if (g.targets) g.targets.forEach(addPt);
     if (g.mode === 'line' && !g.eqFinishes) { /* the line itself is the problem's: two points of it are only protected when the problem names none */ }
-    if (g.mode === 'cross') { g.crossings.forEach(addPt); g.crossings.forEach(function (p) { keep.xs.push(p.x); }); }
-    if (g.mode === 'curve') { g.need.keys.forEach(function (q) { (q.pts || []).forEach(addPt); if (q.axis !== undefined) keep.xs.push(q.axis); }); }
+    // a point said as its two numbers ("x becomes −3 and y becomes 1", "the y-value there is 3")
+    var addXY = function (p) { keep.xs.push(p.x); keep.ys.push(p.y); keep.numbers.push({ value: p.x, type: 'coord' }, { value: p.y, type: 'coord' }); };
+    if (g.mode === 'move' && g.targets) g.targets.forEach(addXY);
+    if (g.mode === 'cross') { g.crossings.forEach(addPt); g.crossings.forEach(addXY); }
+    if (g.mode === 'curve') g.need.keys.forEach(function (q) {
+      (q.pts || []).forEach(addPt);
+      if (q.axis !== undefined) keep.xs.push(q.axis);
+      // the vertex and the zeros said as "x = 2", "y = −1" ("x = 0" stays free: "put x = 0 in" finds any y-intercept)
+      if (q.key === 'vertex' || q.key === 'zeros') q.pts.forEach(function (p) { if (!near(p.x, 0, 1e-12)) keep.xs.push(p.x); });
+      if (q.key === 'vertex') q.pts.forEach(function (p) { keep.ys.push(p.y); keep.numbers.push({ value: p.y, type: 'vertex' }); });
+      if (q.key === 'yint') q.pts.forEach(function (p) { keep.numbers.push({ value: p.y, type: 'yint' }); });
+    });
     if (g.mode === 'read') g.asks.forEach(function (x) {
       var A = x.answer;
       if (A.point) addPt(A.point);
@@ -10631,7 +10778,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     var perPiece = F.kind === 'piecewise' ? F.pieces.map(function () { return 0; }) : null;
     var pieceOf = function (p) { if (!perPiece) return -1; for (var j = 0; j < F.pieces.length; j++) if (grInSet([F.pieces[j].iv], p.x) && near(F.pieces[j].f(p.x), p.y, 1e-9)) return j; return -1; };
     if (perPiece) {
-      need.keys.forEach(function (q) { (q.ends || []).forEach(function (e) { for (var j = 0; j < F.pieces.length; j++) if (near(F.pieces[j].m * e.x + F.pieces[j].b, e.y, 1e-9) && (near(F.pieces[j].iv.lo, e.x, 1e-12) || near(F.pieces[j].iv.hi, e.x, 1e-12))) perPiece[j]++; }); });
+      // an end counts for a piece the way grDoneCurve counts it: a closed dot only inside the piece, an open dot at its end
+      need.keys.forEach(function (q) { (q.ends || []).forEach(function (e) { for (var j = 0; j < F.pieces.length; j++) if (near(F.pieces[j].m * e.x + F.pieces[j].b, e.y, 1e-9) && (near(F.pieces[j].iv.lo, e.x, 1e-12) || near(F.pieces[j].iv.hi, e.x, 1e-12)) && (e.closed ? grInSet([F.pieces[j].iv], e.x) : true)) perPiece[j]++; }); });
       have.forEach(function (p) { var j = pieceOf(p); if (j >= 0 && !need.keys.some(function (q) { return q.ends; })) perPiece[j]++; });
     }
     for (var c = 0; c < centers.length; c++) {
@@ -10707,7 +10855,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     ['domain', /^(?:the\s+|el\s+)?(?:domain|dominio)\s*(?:is|es|:)?\s*/], ['range', /^(?:the\s+|el\s+)?(?:range|rango|recorrido)\s*(?:is|es|:)?\s*/],
     ['positive', /^(?:f\s+is\s+|f\s+es\s+)?(?:positive|positiva|positivo)\s*(?:when|on|for|cuando|en|:)?\s*/], ['negative', /^(?:f\s+is\s+|f\s+es\s+)?(?:negative|negativa|negativo)\s*(?:when|on|for|cuando|en|:)?\s*/],
     ['increasing', /^(?:f\s+is\s+|f\s+es\s+)?(?:increasing|creciente|crece)\s*(?:when|on|for|cuando|en|:)?\s*/], ['decreasing', /^(?:f\s+is\s+|f\s+es\s+)?(?:decreasing|decreciente|decrece)\s*(?:when|on|for|cuando|en|:)?\s*/],
-    ['max', /^(?:the\s+|el\s+)?(?:maximum(?: value| point)?|max|maximo|valor maximo)\s*(?:is|es|at|en|:|=)?\s*/], ['min', /^(?:the\s+|el\s+)?(?:minimum(?: value| point)?|min|minimo|valor minimo)\s*(?:is|es|at|en|:|=)?\s*/],
+    ['max', /^(?:the\s+|el\s+)?(?:maximum(?: value| point)?|maximo|valor maximo|max)\s*(?:is|es|at|en|:|=)?\s*/], ['min', /^(?:the\s+|el\s+)?(?:minimum(?: value| point)?|minimo|valor minimo|min)\s*(?:is|es|at|en|:|=)?\s*/],
     ['slope', /^(?:the\s+|la\s+)?(?:slope|pendiente|m)\s*(?:is|es|:|=)?\s*/]
   ];
   function grLabelOf(part) {
@@ -10771,6 +10919,25 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     if (!vals.length || vals.some(function (v) { return !v; })) return null;
     return vals.map(function (v) { return v.value; });
   }
+  // an equation in one letter ("−6x = −12", "(x − 1)(x − 3) = 0", "2y = 6", "−3(2) + 2 = y"): { v, set } with its exact
+  // solution set (describeSet), or null when the line is something else
+  function grSolve1(raw) {
+    var s0 = String(raw == null ? '' : raw);
+    if (!/=/.test(s0) || /[<>≤≥≠]|!=/.test(s0)) return null;
+    var L;
+    try { L = parseLine(normalize(grBars(s0))); } catch (e) { L = null; }
+    if (!L || L.error || L.kind !== 'statement' || L.special || !L.vars || L.vars.length !== 1) return null;
+    var S0;
+    try { S0 = describeSet(L, L.vars[0]); } catch (e2) { S0 = null; }
+    if (!S0) return null;
+    return { v: L.vars[0], set: S0 };
+  }
+  // two sorted lists of numbers are the same (grClose, so a rounded problem's numbers may be rounded)
+  function grSameVals(A, B) {
+    if (A.length !== B.length) return false;
+    for (var i = 0; i < A.length; i++) if (!grClose(A[i], B[i])) return false;
+    return true;
+  }
   function grTag(list, tag) { if (list.indexOf(tag) < 0) list.push(tag); return list; }
 
   // ---- one line, judged: { status: 'ok' | 'side' | 'wrong' | 'unreadable', tags, key, params }
@@ -10827,6 +10994,31 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   }
   function grJudgeLine(P, st, raw) {
     var g = P.graph, L = g.line, t = grFlat(raw), lab = grLabelOf(raw), m;
+    // "y = 2x + 1 (through (0, 1) and (1, 3))" (the engine's own answer): the equation, then the points
+    if ((m = /^(.*?\S)\s*\(\s*((?:through|passes through|pasa por)\s+.*)\)\s*\.?$/i.exec(String(raw))) && /=/.test(m[1])) {
+      var r1 = grJudgeLine(P, st, m[1]);
+      if (r1.status !== 'ok' && r1.status !== 'side') return r1;
+      return grJudgeLine(P, st, m[2]);
+    }
+    // the intercepts, labeled: "x-intercept (2, 0)", "x-intercept: 2", "y-intercept (0, 3)"
+    var xi = L.vertical ? L.x : near(L.A, 0, 1e-12) ? null : L.C / L.A, yi = L.vertical ? null : L.b;
+    if (lab && (lab.type === 'zeros' || (lab.type === 'yint' && grPoints(raw).length))) {
+      var lp = grPoints(lab.rest), isX = lab.type === 'zeros';
+      if (!lp.length) {
+        var lv = isX ? grXValues(lab.rest) : null;
+        if (!lv || lv.length !== 1) return grUnread(P);
+        lp = [{ x: lv[0], y: 0 }];
+      }
+      if (lp.length !== 1 || grMathOnly(lab.rest.replace(new RegExp(GR_PT, 'g'), ' ')).trim()) return grUnread(P);
+      var ip = lp[0], want0 = isX ? (xi === null ? null : { x: xi, y: 0 }) : (yi === null ? null : { x: 0, y: yi });
+      if (want0 && grSamePt(ip, want0)) { if (!grHasPt(st.found, ip)) st.found.push(ip); return { status: 'ok' }; }
+      // the other intercept, or this one's number on the other axis: intercept-axis-swap
+      var swaps = [];
+      if (yi !== null) swaps.push({ x: 0, y: yi }, { x: yi, y: 0 });
+      if (xi !== null) swaps.push({ x: xi, y: 0 }, { x: 0, y: xi });
+      if (swaps.some(function (q) { return grSamePt(q, ip) && !(want0 && grSamePt(q, want0)); })) return grWrong(grOnLine(L, ip) ? 'gr-why-label' : 'gr-why-point', ['intercept-axis-swap']);
+      return grWrong(grOnLine(L, ip) ? 'gr-why-label' : 'gr-why-point', grPointTags(ip, function (q) { return grOnLine(L, q); }));
+    }
     if (lab && lab.type === 'slope') {
       var sv = grNum(lab.rest.replace(/^=\s*/, ''));
       if (!sv || L.vertical) return grUnread(P);
@@ -10858,6 +11050,12 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     var M = grLine(raw.replace(/^\s*(?:the\s+)?(?:line|equation|la recta|recta|ecuacion|ecuación)\s*:?\s*/i, ''));
     if (M) {
       if (grSameLine(L, M)) { st.eq = true; return { status: 'ok' }; }
+      // work toward an intercept ("3x = 6", "x = 2", "2y = 6", "y = 3" for 3x + 2y = 6): one letter, the intercept's value
+      var E1 = !L.vertical && !near(L.m, 0, 1e-12) ? grSolve1(raw) : null;
+      if (E1 && (E1.v === 'x' || E1.v === 'y') && E1.set.points.length === 1 && !E1.set.intervals.length && !E1.set.all && !E1.set.none) {
+        var iv = E1.v === 'x' ? xi : yi;
+        if (iv !== null && grClose(E1.set.points[0], iv)) return { status: 'ok' };
+      }
       return grWrong('gr-why-line', grLineSlipTags(L, M));
     }
     var sd = grSideLine(raw, P);
@@ -10942,8 +11140,19 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   }
   function grDoneIneq(P, st) { return P.graph.ineqs.every(function (I, k) { return st.parts[k] && st.parts[k].type && st.parts[k].side; }); }
 
+  // "no solution" / "they never cross" / "parallel" ('never'); "infinitely many solutions" / "the same line" ('same')
+  var GR_NONE_WORDS = /^(?:(?:so|then|the answer is|answer|asi que|entonces|la respuesta es|respuesta)\s*:?\s*)?(?:(?:there is |there are |it has |hay |tiene )?(?:no solutions?|no real solutions?|none|no crossing|no point of intersection|no intersection|sin solucion|no (?:tiene|hay) solucion|ninguna(?: solucion)?|ninguno|no se (?:cruzan|cortan|intersecan|encuentran)|nunca se (?:cruzan|cortan|encuentran))|(?:they|the lines|the graphs) (?:do not|don'?t|never|will never) (?:cross|meet|intersect)|(?:they are |the lines are )?parallel(?: lines)?(?:, so (?:there is )?no solution)?|(?:son |las rectas son )?paralelas(?:, (?:asi que|entonces) no hay solucion)?)$/;
+  var GR_SAME_WORDS = /^(?:(?:so|then|the answer is|answer|asi que|entonces|la respuesta es|respuesta)\s*:?\s*)?(?:(?:there are |it has |hay |tiene )?(?:infinitely many(?: solutions| points)?|infinite solutions|infinitas soluciones|soluciones infinitas|infinitos puntos)|(?:they are |it is |the lines are )?the same line|(?:son |es )?la misma recta|every point(?: on the line)?|todos los puntos(?: de la recta)?)$/;
   function grJudgeCross(P, st, raw) {
     var g = P.graph, t = grFlat(raw), on = function (F, p) { return grOn(F, p); };
+    var tw = t.replace(/[.!]+$/, '').trim();
+    if (GR_NONE_WORDS.test(tw) || GR_SAME_WORDS.test(tw)) {
+      var said = GR_NONE_WORDS.test(tw) ? 'never' : 'same';
+      if (g.none === said) { st.none = true; return { status: 'ok' }; }
+      return grWrong('gr-why-count', []);
+    }
+    // two lines that never meet: a false statement right after an equation with no solution ("−1 = 3") ends the algebra
+    if (g.none === 'never' && st.contra && grArith(raw) === false) return { status: 'ok' };
     var xy = new RegExp('^x\\s*=\\s*(' + GR_N + ')\\s*(?:,|;|and|y)\\s*y\\s*=\\s*(' + GR_N + ')$').exec(t);
     var pts = xy ? [{ x: grNum(xy[1]).value, y: grNum(xy[2]).value }] : grPoints(raw);
     if (pts.length) {
@@ -10961,23 +11170,53 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     var xs = grXValues(t);
     if (xs) {
       for (var j = 0; j < xs.length; j++) {
-        if (g.crossings.some(function (q) { return near(q.x, xs[j], 1e-9); })) { if (st.xs.indexOf(xs[j]) < 0) st.xs.push(xs[j]); continue; }
+        var hx = g.crossings.filter(function (q) { return grClose(q.x, xs[j]); })[0];
+        if (hx) { if (st.xs.indexOf(hx.x) < 0) st.xs.push(hx.x); continue; }
         return grWrong('gr-why-value', g.crossings.some(function (q) { return near(q.y, xs[j], 1e-9); }) ? ['input-output-swap'] : []);
       }
       return { status: 'ok' };
     }
     var sd = grSideLine(raw, P);
+    // "y = 2 + 1 = 3" after "x = 2": a true chain that ends at that crossing's y finds it
+    if (sd && sd.status === 'side' && /^\s*y\s*=/.test(raw)) {
+      var yc = grNum(String(raw).split('=').pop());
+      if (yc) g.crossings.forEach(function (q) { if (grClose(q.y, yc.value) && st.xs.some(function (x) { return near(x, q.x, 1e-9); }) && !grHasPt(st.found, q)) st.found.push(q); });
+      if (yc && g.crossings.some(function (q) { return grClose(q.y, yc.value); })) return { status: 'ok' };
+    }
     if (sd) return sd;
     // a given equation copied or rewritten ("y = −x + 5" for x + y = 5)
     var M = grLine(raw);
     if (M && !M.vertical && g.fns.some(function (F) { return (F.kind === 'linear' || F.kind === 'const') && near(F.p.m, M.m, 1e-9) && near(F.p.b, M.b, 1e-9); })) return { status: 'side' };
     var Fm = /^\s*(?:y|[fghpq]\s*\(\s*x\s*\))\s*=/.test(raw) ? grFn(raw) : null;
     if (Fm && g.fns.some(function (F) { return grSameGraph(F, Fm); })) return { status: 'side' };
+    // algebra toward the crossing, checked exactly: the rules set equal and solved ("−3x + 2 = 3x − 10", "−6x = −12"),
+    // a substitution ("x + (−2x + 4) = 4"), "y = 3" after "x = 2": an equation in one letter whose answers are crossing
+    // values (some of them: one factor at a time)
+    var E1 = grSolve1(raw);
+    if (E1) {
+      if (E1.v !== 'x' && E1.v !== 'y') return grUnread(P);
+      if (g.none) {
+        if ((g.none === 'never' && E1.set.none) || (g.none === 'same' && E1.set.all)) { st.contra = g.none === 'never'; return { status: 'ok' }; }
+        return grWrong('gr-why-solve', []);
+      }
+      var want = uniqSorted(g.crossings.map(function (q) { return E1.v === 'x' ? q.x : q.y; }));
+      var got = E1.set.all || E1.set.none || E1.set.allBut || E1.set.intervals.length ? null : uniqSorted(E1.set.points);
+      if (got && got.length && got.every(function (v) { return want.some(function (w) { return grClose(v, w); }); })) {
+        // (an equation still to solve gives no x yet; "x = 2" is read above)
+        if (E1.v === 'y' && got.length === 1) {
+          // "y = 3" after the x: that crossing is found
+          g.crossings.forEach(function (q) { if (grClose(q.y, got[0]) && st.xs.some(function (x) { return near(x, q.x, 1e-9); }) && !grHasPt(st.found, q)) st.found.push(q); });
+        }
+        return { status: 'ok' };
+      }
+      return grWrong('gr-why-solve', got && got.length && E1.v === 'x' && got.every(function (v) { return g.crossings.some(function (q) { return grClose(q.y, v); }); }) ? ['input-output-swap'] : []);
+    }
     if (M || Fm) return grWrong('gr-why-line', M && g.fns[0].kind === 'linear' ? grLineSlipTags(grLineOf({ A: -g.fns[0].p.m, B: 1, C: -g.fns[0].p.b }), M) : []);
     return grUnread(P);
   }
   function grDoneCross(P, st) {
     var g = P.graph;
+    if (g.none) return !!st.none;
     return g.ask === 'point' ? g.crossings.every(function (p) { return grHasPt(st.found, p); }) : g.crossings.every(function (p) { return st.xs.some(function (x) { return near(x, p.x, 1e-9); }); });
   }
 
@@ -10998,20 +11237,29 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     if (!tags.length && isFinite(F.f(q.x))) tags.push('y-arithmetic');
     return tags;
   }
+  var GR_DOT_OPEN = /\b(?:open|hollow|empty|abiert[oa]|vaci[oa]|hueco)\b/, GR_DOT_CLOSED = /\b(?:closed|filled|solid|full|cerrad[oa]|relleno|llen[oa])\b/;
+  var GR_DOT_WORDS = /\b(?:open|hollow|empty|abiert[oa]|vaci[oa]|hueco|closed|filled|solid|full|cerrad[oa]|relleno|llen[oa]|dot|circle|point|punto|circulo|at|en|an?|the|el|un|una|is|es)\b/g;
   function grJudgeCurve(P, st, raw) {
     var g = P.graph, F = g.fn, parts = grSplitTop(raw, ';');
     for (var i = 0; i < parts.length; i++) {
       var part = parts[i], lab = grLabelOf(part), rest = lab ? lab.rest : grFlat(part), pts = grPoints(rest), key = null, q, j;
+      // an open or closed dot said any way ("(2, 3) open", "open at (2, 3)", "(2, 3) (abierto)"): the dot, never a plain point
+      var dw = grFlat(part), saysO = GR_DOT_OPEN.test(dw), saysC = GR_DOT_CLOSED.test(dw);
+      if ((saysO || saysC) && !(lab && (lab.type === 'open' || lab.type === 'closed'))) {
+        var dLeft = dw.replace(new RegExp(GR_PT, 'g'), ' ').replace(GR_DOT_WORDS, ' ').replace(/[(),.;:]/g, ' ').trim();
+        if ((saysO && saysC) || dLeft) return grUnread(P);
+        lab = { type: saysO ? 'open' : 'closed', rest: dw }; pts = grPoints(dw);
+      }
       if (lab && (lab.type === 'axis' || lab.type === 'asymptote')) {
         var ax = new RegExp('^(x|y)\\s*=\\s*(' + GR_N + ')$').exec(rest.replace(/\s+/g, ' ').trim());
         if (!ax) return grUnread(P);
         var val = grNum(ax[2]).value;
         if (lab.type === 'axis') {
           if (!(F.kind === 'quadratic' || F.kind === 'abs')) return grWrong('gr-why-label', []);
-          if (ax[1] === 'x' && near(val, F.p.h, 1e-9)) { st.keys.axis = true; continue; }
+          if (ax[1] === 'x' && grClose(val, F.p.h)) { st.keys.axis = true; continue; }
           return grWrong('gr-why-label', ax[1] === 'y' ? ['coordinates-swapped'] : near(val, -F.p.h, 1e-9) ? [F.kind === 'quadratic' ? 'vertex-sign' : 'shift-direction'] : []);
         }
-        if (F.kind !== 'exp' || ax[1] !== 'y' || !near(val, F.p.k, 1e-9)) return grWrong('gr-why-label', []);
+        if (F.kind !== 'exp' || ax[1] !== 'y' || !grClose(val, F.p.k)) return grWrong('gr-why-label', []);
         st.keys.asymptote = true; continue;
       }
       if (lab && (lab.type === 'open' || lab.type === 'closed')) {
@@ -11058,11 +11306,12 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
         continue;
       }
       if (!pts.length) {
-        var sd = grSideLine(part, P);
-        if (sd) { if (sd.status === 'wrong') return sd; continue; }
+        var wk = grCurveWork(P, st, part);
+        if (wk) { if (wk.status === 'wrong' || wk.status === 'unreadable') return wk; continue; }
         return grUnread(P);
       }
-      var words = grMathOnly(rest.replace(new RegExp(GR_PT, 'g'), ' ').replace(/,|\band\b|\by\b/g, ' ').replace(/\b(?:points?|puntos?)\b/g, ' ')).trim();
+      // any word left that is not "points" or "and" makes the part unreadable (it is never read as a plain point claim)
+      var words = rest.replace(new RegExp(GR_PT, 'g'), ' ').replace(/,|\band\b|\by\b|\be\b/g, ' ').replace(/\b(?:points?|puntos?|more points|mas puntos|also|tambien|the|los|las)\b/g, ' ').replace(/[.:]/g, ' ').trim();
       if (words) return grUnread(P);
       for (j = 0; j < pts.length; j++) {
         q = pts[j];
@@ -11072,6 +11321,66 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       }
     }
     return { status: 'ok' };
+  }
+  // ordinary work toward a curve, checked as algebra: the vertex by −b/2a ("x = −b/2a = 4/2 = 2"), a true calculation,
+  // solving for the zeros ("(x − 1)(x − 3) = 0", "x = 1 or x = 3"), the curve's equation rewritten ("y + 1 = x²").
+  // { status } or null when the part is none of these
+  function grCurveWork(P, st, part) {
+    var F = P.graph.fn, t = grFlat(part), m;
+    var keyXs = grZeros(F).concat(F.kind === 'quadratic' || F.kind === 'abs' ? [F.p.h] : []);
+    var isKey = function (v) { return keyXs.some(function (k) { return grClose(v, k); }); };
+    if ((m = /^x\s*=\s*-\s*b\s*\/\s*(?:\(\s*2\s*a\s*\)|2\s*a)\s*=\s*(.+)$/.exec(t))) {
+      if (F.kind !== 'quadratic') return grWrong('gr-why-solve', []);
+      var hv = m[1].split('=').map(grNum);
+      if (hv.some(function (z) { return !z; })) return grUnread(P);
+      if (hv.some(function (z) { return !near(z.value, hv[0].value, 1e-9); })) return { status: 'wrong', reason: 'false-arithmetic', tags: [] };
+      if (grClose(hv[0].value, F.p.h)) return { status: 'ok' };
+      return grWrong('gr-why-solve', near(hv[0].value, -F.p.h, 1e-9) ? ['vertex-sign'] : []);
+    }
+    var sd = grSideLine(part, P);
+    if (sd) return sd;
+    var xs = grXValues(t);
+    if (xs) {
+      if (xs.every(isKey)) return { status: 'ok' };
+      if (xs.length === 1 && grInSet(F.dom, xs[0])) return { status: 'side' };   // an x picked to make a point
+      return grWrong('gr-why-solve', []);
+    }
+    var E1 = grSolve1(part);
+    if (E1 && E1.v === 'x') {
+      var S1 = E1.set;
+      if (!S1.all && !S1.none && !S1.allBut && !S1.intervals.length && S1.points.length && S1.points.every(isKey)) return { status: 'ok' };
+      // f(x) = c in another form (finding the x for a y): true work, not an answer
+      return grFixedLevel(F, part) ? { status: 'side' } : grWrong('gr-why-solve', []);
+    }
+    if (E1 && E1.v === 'y') {
+      var S2 = E1.set;
+      if (S2.points.length === 1 && !S2.intervals.length && grInSet(grRange(F), S2.points[0])) return { status: 'side' };
+      return grWrong('gr-why-value', []);
+    }
+    // the curve's own equation, rewritten: every point of the curve on it, the points just above it not
+    var sd2 = grSides(part, '=');
+    if (sd2 && sd2.vars.indexOf('y') >= 0 && sd2.vars.indexOf('x') >= 0 && F.kind !== 'piecewise') {
+      var xsT = [-2.5, -1, 0.5, 1.5, 3.25].map(function (x) { return F.kind === 'sqrt' ? F.p.h + F.p.dir * (x + 3) / F.p.s : x; });
+      var at = function (x, y) { var v; try { v = sd2.diff.compiled.evaluate({ x: x, y: y }); } catch (e) { v = NaN; } return typeof v === 'number' ? v : NaN; };
+      var okAll = xsT.every(function (x) { var y = F.f(x); return isFinite(y) && Math.abs(at(x, y)) <= 1e-9 * Math.max(1, Math.abs(y)) && Math.abs(at(x, y + 1)) > 1e-9; });
+      if (okAll) return { status: 'side' };
+      return grWrong('gr-why-rule', []);
+    }
+    return null;
+  }
+  // an equation in x that says f(x) = c for some number c (k·(f(x) − c) = 0 written another way)
+  function grFixedLevel(F, part) {
+    var sd = grSides(part, '=');
+    if (!sd || sd.vars.length !== 1 || sd.vars[0] !== 'x') return false;
+    var D = function (x) { var v; try { v = sd.diff.compiled.evaluate({ x: x }); } catch (e) { v = NaN; } return typeof v === 'number' ? v : NaN; };
+    var xs = [-2.3, -0.7, 0.4, 1.9, 3.6, 5.1].filter(function (x) { return isFinite(F.f(x)); });
+    if (xs.length < 4) return false;
+    var f0 = F.f(xs[0]), f1 = F.f(xs[1]), d0 = D(xs[0]), d1 = D(xs[1]);
+    if (near(f0, f1, 1e-12)) return false;
+    var k = (d1 - d0) / (f1 - f0);
+    if (!isFinite(k) || near(k, 0, 1e-12)) return false;
+    var c = f0 - d0 / k;
+    return xs.every(function (x) { return near(D(x), k * (F.f(x) - c), 1e-9); });
   }
   function grDoneCurve(P, st) {
     var g = P.graph, F = g.fn, need = g.need;
@@ -11129,7 +11438,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       var got = pts.length ? pts : xs.map(function (z) { return { x: z, y: 0 }; });
       for (i = 0; i < got.length; i++) {
         var q = got[i];
-        if (near(q.y, 0, 1e-12) && A.zeros.some(function (z) { return near(z, q.x, 1e-9); })) { st.zeros[fmtNum(q.x)] = true; continue; }
+        var zHit = grClose(q.y, 0) ? A.zeros.filter(function (z) { return grClose(z, q.x); })[0] : undefined;
+        if (zHit !== undefined) { st.zeros[fmtNum(zHit)] = true; continue; }
         var tg = [];
         if (near(q.x, 0, 1e-12) && A.zeros.some(function (z) { return near(z, q.y, 1e-9); })) tg.push('intercept-axis-swap');
         else if (isFinite(F.f(0)) && near(q.x, F.f(0), 1e-9) && near(q.y, 0, 1e-12)) tg.push('intercept-axis-swap');
@@ -11156,7 +11466,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       var ax = /^(x|y)\s*=\s*(.+)$/.exec(t);
       v = ax ? grNum(ax[2]) : null;
       if (!v) return null;
-      if (ax[1] === 'x' && near(v.value, A.axis, 1e-9)) return { status: 'ok', done: true };
+      if (ax[1] === 'x' && grClose(v.value, A.axis)) return { status: 'ok', done: true };
       return { status: 'wrong', key: 'gr-why-value', tags: ax[1] === 'y' ? ['coordinates-swapped'] : near(v.value, -A.axis, 1e-9) ? [F.kind === 'quadratic' ? 'vertex-sign' : 'shift-direction'] : [] };
     }
     if (A.value !== undefined) {
@@ -11165,7 +11475,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       var vals = chain.map(function (c) { return grNum(c); });
       if (vals.some(function (z) { return !z; })) return null;
       var bad = null;
-      for (i = 0; i < vals.length; i++) if (!near(vals[i].value, A.value, 1e-9)) { bad = vals[i].value; break; }
+      for (i = 0; i < vals.length; i++) if (!grClose(vals[i].value, A.value)) { bad = vals[i].value; break; }
       if (bad === null) {
         var last = parseExpr(normalize(chain[chain.length - 1]));
         return { status: 'ok', done: !last.error && isSimpleNumber(last.node) };
@@ -11235,33 +11545,102 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   }
   function grDoneRead(P, st) { return P.graph.asks.every(function (x, k) { return st.asked[k]; }); }
 
-  // compare: the name of the function, or the number
+  // compare: the name of the function, or the number; on the way, facts about either function ("slope of g = 3",
+  // "g: 3", "g goes up by 3", "f(0) = 2") and comparisons ("g has the smaller rate of change"), each checked exactly
+  var GR_CMP_FEATS = [
+    { key: 'rate', re: /\b(?:rate of change|rate|slope|goes up by|goes down by|increases by|rises by|grows by|changes by|razon de cambio|tasa de cambio|pendiente|sube|aumenta)\b/ },
+    { key: 'yint', re: /\b(?:y-intercept|y intercept|starts at|intercepto con el eje y|intercepto en y|intercepto|interseccion con el eje y|empieza en)\b/ },
+    { key: 'max', re: /\b(?:maximum value|maximum|max|valor maximo|maximo)\b/ },
+    { key: 'min', re: /\b(?:minimum value|minimum|min|valor minimo|minimo)\b/ }
+  ];
+  var GR_CMP_NAME = /(?:^|[^a-z])([fghpq])(?:\s*\(\s*x\s*\))?(?=[^a-z(]|$|\s*\(\s*x)/g;
+  function grCmpNames(g, t) {
+    var names = [], m, re = new RegExp(GR_CMP_NAME.source, 'g');
+    while ((m = re.exec(t))) if (names.indexOf(m[1]) < 0 && g.values[m[1]] !== undefined) names.push(m[1]);
+    return names;
+  }
   function grJudgeCompare(P, st, raw) {
-    var g = P.graph, t = grFlat(raw);
+    var t = grFlat(raw).replace(/[.!]+$/, ''), lead = /^(?:so|then|and|asi que|entonces)\s+/;
+    // several facts on one line: "g(0) = 7, f(0) = 2" / "f(0) = 4, g(0) = 8, so g"
+    var parts = [];
+    grSplitTop(t, ',;').forEach(function (q) { q.split(/\s+(?:and so|so|then|and|asi que|entonces|y)\s+(?=[fghpq](?![a-z]))/).forEach(function (r) { if (r.trim()) parts.push(r.trim()); }); });
+    if (parts.length <= 1) return grCompareOne(P, st, raw, t);
+    var any = false;
+    for (var i = 0; i < parts.length; i++) {
+      var pt = parts[i].replace(lead, ''), r1 = grCompareOne(P, st, pt, pt);
+      if (r1.status !== 'ok' && r1.status !== 'side') return r1;
+      if (r1.status === 'ok') any = true;
+    }
+    return { status: any ? 'ok' : 'side' };
+  }
+  function grCompareOne(P, st, raw, t) {
+    var g = P.graph, i;
+    // "How much greater …?": a chain of numbers that is the answer all along ("7 − 2 = 5") is the answer
+    if (g.how === 'value') {
+      var vchain0 = t.split('='), vals0 = vchain0.map(grNum);
+      if (!vals0.some(function (z) { return !z; }) && vals0.every(function (z) { return grClose(z.value, g.value); })) {
+        var last0 = parseExpr(normalize(vchain0[vchain0.length - 1]));
+        if (!last0.error && isSimpleNumber(last0.node)) st.done = true;
+        return { status: 'ok' };
+      }
+    }
     var sd = grSideLine(raw, P);
     if (sd) return sd;
-    if (g.how === 'value') {
-      var chain = t.split('='), vals = chain.map(grNum);
-      if (vals.some(function (z) { return !z; })) return grUnread(P);
-      for (var i = 0; i < vals.length; i++) if (!near(vals[i].value, g.value, 1e-9)) return grWrong('gr-why-value', []);
-      var last = parseExpr(normalize(chain[chain.length - 1]));
-      if (!last.error && isSimpleNumber(last.node)) st.done = true;
-      return { status: 'ok' };
+    var names = grCmpNames(g, t);
+    var other = function (n) { return g.fns.filter(function (F) { return F.name !== n; })[0].name; };
+    var fnOf = function (n) { return g.fns.filter(function (F) { return F.name === n; })[0]; };
+    var named = null;
+    for (i = 0; i < GR_CMP_FEATS.length && !named; i++) if (GR_CMP_FEATS[i].re.test(t)) named = { key: GR_CMP_FEATS[i].key };
+    var cmpw = /\b(greater|larger|bigger|higher|more|steeper|smaller|lower|less|lesser|mayor|menor|mas)\b/.exec(t);
+    // a fact about one function: its feature's value, worked out or not ("slope of g = (5 − 2)/(1 − 0) = 3", "g: 3")
+    if (names.length === 1 && !cmpw) {
+      var rem = t.replace(new RegExp(GR_CMP_NAME.source, 'g'), function (w0, n) { return w0.charAt(0) === n ? ' ' : w0.charAt(0) + ' '; });
+      GR_CMP_FEATS.forEach(function (ft) { rem = rem.replace(new RegExp(ft.re.source, 'g'), ' '); });
+      rem = rem.replace(/\b(?:of|for|de|para|the|el|la|is|es|by|at|en|function|funcion|has|tiene|its|su|value|valor|equals|vale|about)\b/g, ' ').replace(/\s+/g, ' ').trim().replace(/^[:=]\s*/, '');
+      if (/\d/.test(rem) && /^[-+0-9.\/()\s*=√]+$/.test(rem)) {
+        var chain = rem.split('=').map(grNum), want = grFeature(fnOf(names[0]), named || g.feature);
+        if (chain.some(function (z) { return !z; }) || !isFinite(want)) return grUnread(P);
+        if (chain.every(function (z) { return grClose(z.value, want); })) return { status: 'side' };
+        return grWrong('gr-why-value', []);
+      }
     }
-    var names = [], m, re = /(?:^|[^a-z])([fghpq])(?:\s*\(\s*x\s*\))?(?=[^a-z(]|$|\s*\(\s*x)/g;
-    while ((m = re.exec(t))) if (names.indexOf(m[1]) < 0 && g.values[m[1]] !== undefined) names.push(m[1]);
+    if (g.how === 'value') {
+      var vchain = t.split('='), vals = vchain.map(grNum);
+      if (!vals.some(function (z) { return !z; })) {
+        for (i = 0; i < vals.length; i++) if (!grClose(vals[i].value, g.value)) return grWrong('gr-why-value', []);
+        var last = parseExpr(normalize(vchain[vchain.length - 1]));
+        if (!last.error && isSimpleNumber(last.node)) st.done = true;
+        return { status: 'ok' };
+      }
+      if (!(names.length === 1 && cmpw)) return grUnread(P);
+    }
+    // a comparison: "g has the smaller rate of change" (true or not, checked); the asked one said the asked way is the pick
+    if (names.length === 1 && cmpw) {
+      var N = names[0], more = !/smaller|lower|less|lesser|menor/.test(cmpw[1]), ft = named || g.feature;
+      var a = grFeature(fnOf(N), ft), b = grFeature(fnOf(other(N)), ft);
+      if (!isFinite(a) || !isFinite(b)) return grUnread(P);
+      var holds = more ? a > b + 1e-9 : a < b - 1e-9;
+      if (ft.key !== g.feature.key || g.how === 'value') return holds ? { status: 'side' } : grWrong('gr-why-pick', []);
+      var askedMore = g.values[g.answer] > g.values[other(g.answer)];
+      if (holds) { if (N === g.answer && more === askedMore) st.done = true; return { status: 'ok' }; }
+      return grWrong('gr-why-pick', N !== g.answer ? grWrongFeatureTags(g, N) : []);
+    }
+    if (g.how === 'value') return grUnread(P);
     var words = t.replace(/(?:^|[^a-z])([fghpq])(?:\s*\(\s*x\s*\))?(?=[^a-z]|$)/g, ' ').replace(/\b(?:function|funcion|la|el|the|has|tiene|greater|larger|bigger|higher|smaller|lower|mayor|menor|y-intercept|y intercept|intercepto|con|eje|rate|of|change|razon|de|cambio|slope|pendiente|value|valor|at|en|maximum|minimum|maximo|minimo|it|is|es|answer|respuesta|so|asi|que|because|porque|x|y|=|\d+|[-.,:;])\b/g, ' ').replace(/[-=.,:;0-9]/g, ' ').trim();
     if (names.length !== 1 || words.split(/\s+/).filter(Boolean).length > 6) return names.length > 1 ? { status: 'side' } : grUnread(P);
     if (names[0] === g.answer) { st.done = true; return { status: 'ok' }; }
-    // the other function wins on a different feature (the student compared the wrong thing)
-    var tags = [], other = names[0], feats = [{ key: 'yint' }, { key: 'rate' }, { key: 'max' }, { key: 'min' }];
+    return grWrong('gr-why-pick', grWrongFeatureTags(g, names[0]));
+  }
+  // the other function wins on a different feature (the student compared the wrong thing)
+  function grWrongFeatureTags(g, other) {
+    var tags = [], feats = [{ key: 'yint' }, { key: 'rate' }, { key: 'max' }, { key: 'min' }];
     var Fo = g.fns.filter(function (F) { return F.name === other; })[0], Fa = g.fns.filter(function (F) { return F.name === g.answer; })[0];
     feats.forEach(function (ft) {
       if (ft.key === g.feature.key || tags.length) return;
       var a = grFeature(Fo, ft), b = grFeature(Fa, ft);
       if (isFinite(a) && isFinite(b) && (g.feature.key === 'min' ? a < b : a > b) && !near(a, b, 1e-9)) tags.push('compare-wrong-feature');
     });
-    return grWrong('gr-why-pick', tags);
+    return tags;
   }
   function grJudgeChoose(P, st, raw) {
     var t = grFlat(raw), m = /^(?:(?:the )?(?:answer|choice|option)(?: is)?|graph|grafica|opcion|(?:la )?respuesta(?: es)?)?\s*\(?([a-d])\)?(?:\s*[.,:;!]|\s+(?:because|since|porque|ya que)\b|$)/.exec(t);
@@ -11305,12 +11684,19 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   function grFinKey(P, st) {
     var g = P.graph;
     if (g.mode === 'cross' && g.ask === 'x' && st.found.length) return 'fin-graph-x';
+    if (g.mode === 'cross' && g.none) return 'fin-graph-count';
     if (g.mode === 'read' && g.asks.some(function (x, k) { return !st.asked[k] && x.answer.value !== undefined; }) && g.asks.length === 1) return 'fin-graph-number';
     if (g.mode === 'compare' && g.how === 'value') return 'fin-graph-number';
     return { plot: 'fin-graph-points', move: g.targets ? 'fin-graph-points' : 'fin-graph-move', line: 'fin-graph-line', numline: 'fin-graph-numline', ineq: 'fin-graph-ineq', cross: 'fin-graph-cross',
       curve: 'fin-graph-curve', read: 'fin-graph-read', compare: 'fin-graph-pick', choose: 'fin-graph-pick' }[g.mode];
   }
   function checkGraph(P, lineTexts) {
+    // "Round to the nearest tenth.": ≈ reads as =, and a number within half of the place is the exact one (GR_TOL)
+    var tol0 = GR_TOL;
+    GR_TOL = P.round && P.round.place > 0 ? P.round.place / 2 : 0;
+    try { return grCheckLines(P, lineTexts); } finally { GR_TOL = tol0; }
+  }
+  function grCheckLines(P, lineTexts) {
     var st = grStart(P), lines = [], firstWrong = -1, firstUnreadable = -1, lastOkIndex = -1, nonEmpty = 0, i;
     var judge = P.graph.mode === 'move' ? (P.graph.targets ? grJudgePlot : grJudgeMoveGraph) : GR_JUDGE[P.graph.mode];
     for (i = 0; i < lineTexts.length; i++) {
@@ -11321,7 +11707,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       if (firstWrong >= 0 || firstUnreadable >= 0) continue;
       r.normalized = grFlat(raw);
       var j = null;
-      try { j = judge(P, st, String(raw)); } catch (e) { j = null; }
+      try { j = judge(P, st, P.round ? rdReadable(raw) : String(raw)); } catch (e) { j = null; }
       if (!j) j = grUnread(P);
       if (j.status === 'side') { r.status = 'side'; r.note = 'side calculation'; continue; }
       if (j.status === 'ok') { r.status = 'ok'; r.prevIndex = lastOkIndex; lastOkIndex = i; continue; }
@@ -11352,33 +11738,54 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   // without its other choice, nor a choose problem's letter or a compare problem's function with its comparison
   var GR_WORDS = {
     dashed: ['dashed', 'dotted', 'broken', 'discontinua', 'punteada', 'entrecortada'], solid: ['solid', 'continua', 'solida', 'unbroken'],
-    open: ['open', 'hollow', 'empty', 'abierto', 'abierta', 'vacio', 'vacia', 'hueco'], closed: ['closed', 'filled', 'cerrado', 'cerrada', 'relleno', 'rellena', 'lleno', 'llena'],
+    open: ['open', 'hollow', 'empty', 'abierto', 'abierta', 'vacio', 'vacia', 'hueco'], closed: ['closed', 'filled', 'solid', 'cerrado', 'cerrada', 'relleno', 'rellena', 'lleno', 'llena'],
     above: ['above', 'arriba', 'encima'], below: ['below', 'abajo', 'debajo'], left: ['left', 'izquierda'], right: ['right', 'derecha']
   };
   var GR_OPP = { dashed: 'solid', solid: 'dashed', open: 'closed', closed: 'open', above: 'below', below: 'above', left: 'right', right: 'left' };
   function grSays(t, key) { var w = GR_WORDS[key]; for (var i = 0; i < w.length; i++) if (new RegExp('(?:^|[^a-z])' + w[i] + '(?![a-z])').test(t)) return w[i]; return null; }
+  // "x becomes −3", "y ends up at 1", "x pasa a ser −3": a value said with a verb valueLeak does not know
+  function grValueLeak(t, v, value) {
+    var f = valueLeak(t, v, value);
+    if (f) return f;
+    var forms = numberForms(value);
+    for (var k = 0; k < forms.length; k++) {
+      var re = new RegExp('\\b' + v + '(?:-value|-coordinate| value| coordinate)?\\s+(?:becomes|will be|ends up(?: at| as)?|turns into|is now|changes to|goes to|se vuelve|queda en|pasa a ser|termina en|cambia a)\\s+\\(?' + escRe(forms[k]) + '(?![0-9]|[./][0-9])');
+      if (re.test(t)) return forms[k];
+    }
+    return null;
+  }
   function graphLeak(text, P) {
-    var g = P.graph, keep = g.keep || { points: [], xs: [], numbers: [], sets: [], words: [] }, raw = String(text || ''), t = looseText(raw), flat = grFlat(raw), i, k;
+    var g = P.graph, keep = g.keep || { points: [], xs: [], ys: [], numbers: [], sets: [], words: [] }, raw = String(text || ''), t = looseText(raw), flat = grFlat(raw), i, k;
     var compact = t.replace(/\s+/g, '');
+    var exactForm = function (s) { return looseText(s).replace(/\s+/g, ''); };
     for (i = 0; i < keep.points.length; i++) {
-      var p = keep.points[i], xs = numberForms(p.x), ys = numberForms(p.y);
+      var p = keep.points[i], xs = numberForms(p.x).concat(p.xt ? [exactForm(p.xt)] : []), ys = numberForms(p.y).concat(p.yt ? [exactForm(p.yt)] : []);
       for (var a = 0; a < xs.length; a++) for (var b = 0; b < ys.length; b++) if (compact.indexOf('(' + xs[a] + ',' + ys[b] + ')') >= 0) return { form: grFmtPt(p) };
     }
-    for (i = 0; i < keep.xs.length; i++) { var f = valueLeak(t, 'x', keep.xs[i]); if (f) return { value: keep.xs[i], form: 'x = ' + f }; }
+    for (i = 0; i < keep.xs.length; i++) { var f = grValueLeak(t, 'x', keep.xs[i]); if (f) return { value: keep.xs[i], form: 'x = ' + f }; }
+    for (i = 0; i < (keep.ys || []).length; i++) { var fy = grValueLeak(t, 'y', keep.ys[i]); if (fy) return { value: keep.ys[i], form: 'y = ' + fy }; }
     var shownNums = (normalize(P.raw).match(/\d+(?:\.\d+)?(?:\/\d+)?/g) || []);
     for (i = 0; i < keep.numbers.length; i++) {
       var nf = numberForms(keep.numbers[i].value);
       for (k = 0; k < nf.length; k++) {
         if (shownNums.indexOf(nf[k].replace(/^-/, '')) >= 0 && keep.numbers[i].type !== 'slope') continue;
         var e = escRe(nf[k]);
+        // a crossing's or a key point's own number needs its own word before it ("the y-value there is 3"): a bare "is 1"
+        // is any number ("one square is 1 across")
+        if (/^(?:coord|vertex|yint)$/.test(keep.numbers[i].type)) {
+          if (new RegExp('(?:value|coordinate|coordenada|valor|intercept|intercepto|vertex|vertice|vértice)\\b[^.;,0-9()]{0,14}?' + e + '(?![0-9]|[./][0-9]|\\s*,)').test(t)) return { value: keep.numbers[i].value, form: nf[k] };
+          continue;
+        }
         var re = new RegExp('(?:slope|pendiente|\\bm|maximum|minimum|maximo|máximo|minimo|mínimo|\\bmax|\\bmin|intercept|intercepto|value|valor|answer|respuesta|difference|diferencia|greater by|mayor por|\\)|\\bis|\\bes|\\bequals|\\bvale)\\s*(?:is|es|of|de|=|:|equals|vale|about)?\\s*' + e + '(?![0-9]|[./][0-9])');
         if (re.test(t) || re.test(flat)) return { value: keep.numbers[i].value, form: nf[k] };
+        // a slope worked out as a chain ends at it: "rise over run is 8/4 = 2"
+        if (keep.numbers[i].type === 'slope' && new RegExp('(?:=|\\bequals|\\bes igual a)\\s*' + e + '(?![0-9]|[./][0-9])').test(t)) return { value: keep.numbers[i].value, form: nf[k] };
       }
     }
     for (i = 0; i < keep.sets.length; i++) {
       var S = keep.sets[i];
       if (grIsAll(S.set)) { var sm = SPECIAL_LEAK.exec(t); if (sm) return { form: sm[0] }; continue; }
-      var forms = [grSetText(S.set, S.letter, 'en'), grSetText(S.set, S.letter, 'es'), grIntervalText(S.set)].map(function (x) { return normalizeSymbols(x).toLowerCase().replace(/\s+/g, '').replace(/∞/g, '∞'); });
+      var forms = [grSetText(S.set, S.letter, 'en'), grSetText(S.set, S.letter, 'es'), grSetText(S.set, S.letter, 'en', g.fn), grIntervalText(S.set)].map(function (x) { return normalizeSymbols(x).toLowerCase().replace(/\s+/g, '').replace(/∞/g, '∞'); });
       var ct = normalizeSymbols(raw).toLowerCase().replace(/\s+/g, '');
       for (k = 0; k < forms.length; k++) if (forms[k].length >= 3 && ct.indexOf(forms[k]) >= 0) return { form: forms[k] };
     }
@@ -11396,9 +11803,13 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
         return { form: said };
       }
     }
+    if (g.mode === 'cross' && g.none) {
+      var nm = SPECIAL_LEAK.exec(t) || /\b(?:parallel|paralelas?|never (?:cross|meet|intersect)|(?:do not|don't|doesn't|does not) (?:cross|meet|intersect)|no (?:se )?(?:cruzan|cortan|intersecan|encuentran)|nunca se (?:cruzan|cortan|encuentran)|same line|misma recta)\b/.exec(flat);
+      if (nm) return { form: nm[0] };
+    }
     if (g.mode === 'choose') {
       var letters = (raw.match(/(?:^|[^A-Za-z])([A-D])(?![A-Za-z])/g) || []).map(function (x) { return x.replace(/[^A-D]/g, ''); });
-      var ctx = new RegExp('(?:graph|option|choice|answer|gráfica|grafica|opción|opcion|respuesta)\\s*(?:is|es|:)?\\s*\\(?' + g.answer + '\\b', 'i');
+      var ctx = new RegExp('(?:graph|option|choice|answer|gráfica|grafica|opción|opcion|respuesta|pick|choose|select|circle|mark|elige|escoge|selecciona|marca)\\s*(?:is|es|:)?\\s*\\(?' + g.answer + '\\b', 'i');
       if (ctx.test(raw)) return { form: g.answer };
       var uniq = letters.filter(function (x, j) { return letters.indexOf(x) === j; });
       if (uniq.length === 1 && uniq[0] === g.answer && g.answer !== 'A') return { form: g.answer };

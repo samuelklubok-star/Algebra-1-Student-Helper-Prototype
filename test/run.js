@@ -175,6 +175,20 @@ const bankRows = D.problems.map((p) => {
     'Solve 3x + y = 12 for x', 'Find the vertex of y = (x − 2)² + 3', 'Solve 2x + 1 < 7'];
   const graphOnes = notGraph.filter((t) => { const P = S.analyzeProblem(t); return P && P.kind === 'graph'; });
   if (graphOnes.length) { console.log('FAIL graph reader took: ' + graphOnes.join(' | ')); process.exitCode = 1; }
+  // every graph problem's own answer text (the teacher view's "Answer", the warm-up fallback) finishes it, in English
+  // and in Spanish: the bank, the check-up items and the graph cases
+  const items = require('../data/diagnostic-items.json').items;
+  const gTexts = Array.from(new Set(D.problems.map((p) => p.text).concat(items.map((x) => x.text), steps.filter((c) => c.group === 'graph').map((c) => c.problem))));
+  const short = [];
+  let gCount = 0;
+  gTexts.forEach((t) => {
+    const P = S.analyzeProblem(t);
+    if (!P.ok || P.kind !== 'graph') return;
+    gCount++;
+    [P.answerText, P.answerTextEs].forEach((a) => { const r = S.check(t, [a]); if (!r.ok || r.state !== 'complete') short.push(`${t} -> "${a}" is ${r.ok ? r.state : 'refused'}`); });
+  });
+  if (short.length) { console.log('FAIL graph answer texts that do not finish their problem:\n  ' + short.join('\n  ')); process.exitCode = 1; }
+  else console.log(`Graph answer texts: all ${gCount} graph problems (bank, check-up, cases) finish with their own answer, EN and ES`);
 }
 const leakRows = leaks.map((g) => {
   const P = S.analyzeProblem(g.problem);

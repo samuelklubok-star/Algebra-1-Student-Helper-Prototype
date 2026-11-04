@@ -4772,41 +4772,56 @@
    },
    {
     "level": "typical",
-    "problem": "The graph of f is the parabola y = (x − 4)² − 2. Where is f increasing?",
+    "problem": "The graph of f is y = |x − 4| + 3. Where is f decreasing, and what is its minimum?",
     "steps": [
      {
-      "line": "vertex: (4, −2)",
+      "line": "decreasing: x < 4",
       "move": "graph",
       "why": "Draw the graph, or read what it shows.",
       "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
-      "lineEs": "vértice: (4, −2)"
+      "lineEs": "decreciente: x < 4"
      },
      {
-      "line": "x > 4",
+      "line": "minimum: 3",
       "move": "graph",
       "why": "Draw the graph, or read what it shows.",
-      "whyEs": "Dibuja la gráfica, o lee lo que muestra."
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "mínimo: 3"
+     },
+     {
+      "line": "decreasing: x < 4; minimum: 3",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "decreciente: x < 4; mínimo: 3"
      }
     ],
     "pool": true
    },
    {
     "level": "harder",
-    "problem": "The graph of f is the parabola y = 2(x + 4)² + 1. Where is f increasing, and what is its minimum?",
+    "problem": "The graph of f is the parabola y = −(x − 2)² + 7 for 1 ≤ x ≤ 5. Where is f increasing, and what is its maximum?",
     "steps": [
      {
-      "line": "increasing: x > −4",
+      "line": "increasing: 1 < x < 2",
       "move": "graph",
       "why": "Draw the graph, or read what it shows.",
       "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
-      "lineEs": "creciente: x > −4"
+      "lineEs": "creciente: 1 < x < 2"
      },
      {
-      "line": "increasing: x > −4; minimum: (−4, 1)",
+      "line": "maximum: 7",
       "move": "graph",
       "why": "Draw the graph, or read what it shows.",
       "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
-      "lineEs": "creciente: x > −4; mínimo: (−4, 1)"
+      "lineEs": "máximo: 7"
+     },
+     {
+      "line": "increasing: 1 < x < 2; maximum: 7",
+      "move": "graph",
+      "why": "Draw the graph, or read what it shows.",
+      "whyEs": "Dibuja la gráfica, o lee lo que muestra.",
+      "lineEs": "creciente: 1 < x < 2; máximo: 7"
      }
     ],
     "pool": true

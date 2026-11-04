@@ -2078,6 +2078,9 @@
       'gr-why-cross': 'La línea {n} tiene un punto que no está en ninguna de las dos gráficas. Revísalo en las dos reglas.',
       'gr-why-pick': 'La línea {n} elige una respuesta que no va. Compara las dos otra vez, una característica a la vez.',
       'gr-why-move': 'La línea {n} no va con el movimiento. Revisa hacia dónde va cada número.',
+      'gr-why-solve': 'La línea {n} tiene una ecuación cuya respuesta no va con la gráfica. Revisa ese paso otra vez.',
+      'gr-why-rule': 'La línea {n} tiene una regla que no va con la gráfica del problema. Revisa ese paso otra vez.',
+      'gr-why-count': 'La línea {n} dice cuántas veces se encuentran las gráficas, pero eso no va. Compara las dos reglas otra vez.',
       'fin-graph-points': 'Todas las líneas están bien hasta ahora. Sigue hasta dar cada punto que pide el problema.',
       'fin-graph-line': 'Todas las líneas están bien hasta ahora. Ahora da dos puntos de la recta, cada uno escrito como (x, y).',
       'fin-graph-numline': 'Todas las líneas están bien hasta ahora. Ahora di qué va en el borde (un círculo abierto o cerrado) y hacia dónde sombrear.',
@@ -2088,7 +2091,8 @@
       'fin-graph-read': 'Todas las líneas están bien hasta ahora. Sigue hasta contestar cada parte de la pregunta.',
       'fin-graph-number': 'Todas las líneas están bien hasta ahora. Llévalo hasta un solo número simple.',
       'fin-graph-pick': 'Todas las líneas están bien hasta ahora. Ahora escribe tu respuesta.',
-      'fin-graph-move': 'Todas las líneas están bien hasta ahora. Sigue hasta completar todo el movimiento.'
+      'fin-graph-move': 'Todas las líneas están bien hasta ahora. Sigue hasta completar todo el movimiento.',
+      'fin-graph-count': 'Todas las líneas están bien hasta ahora. Sigue hasta poder decir si las gráficas se encuentran.'
     },
     // the grid on the page (Part 4, item 15b; extension 6)
     'gd-title': 'Grafícalo en la cuadrícula', 'gd-title-line': 'Grafícalo en la recta numérica',

@@ -116,7 +116,7 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 | `func-domain-range` | functions | 20 | 0 | 0 |
 | `func-domain-context` | functions | 20 | 0 | 1 |
 | `func-intercepts-sign` | functions | 20 | 0 | 0 |
-| `func-increase-decrease` | functions | 20 | 16 | 1 |
+| `func-increase-decrease` | functions | 20 | 0 | 0 |
 | `func-graph-story` | functions | 20 | 0 | 2 |
 | `func-compare` | functions | 20 | 0 | 0 |
 | `func-graph-abs-sqrt` | functions | 20 | 0 | 0 |
@@ -1573,12 +1573,14 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **func-increase-decrease**, easy: The graph of f is the parabola y = −(x − 3)² + 4. Where is f increasing?
   - vertex: (3, 4) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
   - (−∞, 3) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
-- **func-increase-decrease**, typical: The graph of f is the parabola y = (x − 4)² − 2. Where is f increasing?
-  - vertex: (4, −2) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
-  - x > 4 (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
-- **func-increase-decrease**, harder: The graph of f is the parabola y = 2(x + 4)² + 1. Where is f increasing, and what is its minimum?
-  - increasing: x > −4 (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
-  - increasing: x > −4; minimum: (−4, 1) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **func-increase-decrease**, typical: The graph of f is y = |x − 4| + 3. Where is f decreasing, and what is its minimum?
+  - decreasing: x < 4 (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+  - minimum: 3 (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+  - decreasing: x < 4; minimum: 3 (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+- **func-increase-decrease**, harder: The graph of f is the parabola y = −(x − 2)² + 7 for 1 ≤ x ≤ 5. Where is f increasing, and what is its maximum?
+  - increasing: 1 < x < 2 (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+  - maximum: 7 (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
+  - increasing: 1 < x < 2; maximum: 7 (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
 - **func-graph-story**, easy: Which graph shows y = 4x + 6? A: the line through (0, 6) and (1, 10). B: the line through (6, 0) and (7, 4). C: the line through (0, 6) and (4, 7).
   - A (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
 - **func-graph-story**, typical: Sketch f(x) = 3x for 0 ≤ x ≤ 3 and f(x) = 9 for 3 < x ≤ 5.

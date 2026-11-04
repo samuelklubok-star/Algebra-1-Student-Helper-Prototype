@@ -202,7 +202,7 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 
 ## Dropped
 
-Candidates the generator made and threw away because a check failed: 20 (the templates then made another), plus 286 that repeated a problem already in the bank, the examples or the pool. By skill and reason:
+Candidates the generator made and threw away because a check failed: 20 (the templates then made another), plus 285 that repeated a problem already in the bank, the examples or the pool. By skill and reason:
 
 - exp-interpret-params (items) | a "…" word would give the answer away ("…" gives away 2) (1)
 - found-fraction-mult-div | the solution is not finished (incomplete) (1)
