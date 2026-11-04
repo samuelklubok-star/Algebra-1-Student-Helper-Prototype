@@ -3,13 +3,14 @@
 Engine version 0.13.0, run 2026-11-04.
 
 ```
-Step cases: 1225
-  First wrong step found in the right place: 1225/1225 (100%)
-  Finished / unfinished state correct: 1225/1225 (100%)
-  Mistake type detected (where specified): 432/432 (100%)
-  Cases fully passing: 1225/1225 (100%)
-Answer-leak guard: 311/311; picture facts (group, merged, picture) hold ids and written terms only: all pass
-Example verifier: 59/59
+Step cases: 1292
+  First wrong step found in the right place: 1292/1292 (100%)
+  Finished / unfinished state correct: 1292/1292 (100%)
+  Mistake type detected (where specified): 441/441 (100%)
+  Cases fully passing: 1292/1292 (100%)
+Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Example verifier: 60/60
+Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
 Problem bank: 1342/1342 problems valid; samples with a detected mistake type: 1212/1342; planted mistake listed by its skills: 1342/1342
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
@@ -1148,6 +1149,24 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | IN24 | interpret | the Spanish part alone (src/examples.js esProblem) reads to the same key | none | none (complete) |  | pass |
 | IN25 | interpret | guard: a problem with no key is not a meaning question (a plain Simplify reads as before) | none | none (complete) |  | pass |
 | IN26 | interpret | guard: a key that is not one of the choices is not read as a meaning question | none | n/a |  | pass |
+| INF2-01 | interpret | review fix: a minus sign is kept, so the key's words "n = 28 shirts" are that choice alone (not also "n = −28 shirts") | none | none (complete) |  | pass |
+| INF2-02 | interpret | review fix: the key's words in Spanish, beside a choice that differs only by a minus sign | none | none (complete) |  | pass |
+| INF2-03 | interpret | review fix: the negative choice typed with a plain hyphen is that choice, flagged with the can't-happen nudge | line 1 | line 1 (wrong) | non-viable-answer | pass |
+| INF2-04 | interpret | review fix: the negative choice with a real minus sign, when it is choice B | line 1 | line 1 (wrong) | non-viable-answer | pass |
+| INF2-05 | interpret | review fix: "at 2 seconds after the throw" is not "at −2 seconds after the throw" | line 1 | line 1 (wrong) |  | pass |
+| INF2-06 | interpret | review fix: the negative time typed out is that choice, flagged as one that can't happen | line 1 | line 1 (wrong) | non-viable-answer | pass |
+| INF2-07 | interpret | review fix: "I think a" is the letter A | none | none (complete) |  | pass |
+| INF2-08 | interpret | review fix: "its a" is the letter A | none | none (complete) |  | pass |
+| INF2-09 | interpret | review fix: "I'd go with a" is the letter A | none | none (complete) |  | pass |
+| INF2-10 | interpret | review fix: "A I think" is the letter A | none | none (complete) |  | pass |
+| INF2-11 | interpret | review fix: Spanish "creo que a" is the letter A | none | none (complete) |  | pass |
+| INF2-12 | interpret | review fix: Spanish "yo digo a" is the letter A | none | none (complete) |  | pass |
+| INF2-13 | interpret | guard: "a" in front of a word is still the article | none | none (incomplete) |  | pass |
+| INF2-14 | interpret | review fix: "B, not D" picks B | none | none (complete) |  | pass |
+| INF2-15 | interpret | review fix: "B. Not D" picks B | none | none (complete) |  | pass |
+| INF2-16 | interpret | review fix: "D, not B" picks D, flagged with its nudge | line 1 | line 1 (wrong) | rate-start-swap | pass |
+| INF2-17 | interpret | guard: "not A or B" refuses both: no answer | none | none (incomplete) |  | pass |
+| INF2-18 | interpret | guard: "B, not B" is no answer | none | none (incomplete) |  | pass |
 | GR01 | graph | plot: a point given by moves from the origin | none | none (complete) |  | pass |
 | GR02 | graph | plot: x and y swapped is coordinates-swapped | line 1 | line 1 (wrong) | coordinates-swapped | pass |
 | GR03 | graph | plot: a symmetric point (4, 4) can never be a swap | line 2 | line 2 (wrong) | coordinates-swapped | pass |
@@ -1248,6 +1267,55 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | GR96 | graph | reader order: "Solve the system by graphing" stays a system of equations | none | none (complete) |  | pass |
 | GR97 | graph | a line of words the graph reader cannot place is unreadable, with an example of a line | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | GR98 | graph | a "Graph" problem the reader cannot read is refused with a graph message | none | n/a |  | pass |
+| GR102 | graph | cross: the rules set equal and solved, then the y and the point, all checked as algebra | none | none (complete) |  | pass |
+| GR103 | graph | cross: "x = 2" then "y = 3" on two lines is the crossing | none | none (complete) |  | pass |
+| GR104 | graph | cross: a substitution step in one letter is algebra, not a wrong line | none | none (complete) |  | pass |
+| GR105 | graph | cross: a solving step that changes the answer is wrong (gr-why-solve) | line 2 | line 2 (wrong) |  | pass |
+| GR106 | graph | cross: the equation set equal alone does not answer "solve f(x) = g(x)" | none | none (incomplete) |  | pass |
+| GR107 | graph | cross: a line and a parabola, factored, one factor at a time | none | none (complete) |  | pass |
+| GR108 | graph | cross: a factoring slip has other answers (gr-why-solve) | line 1 | line 1 (wrong) |  | pass |
+| GR109 | graph | cross: a y that is no crossing's y | line 2 | line 2 (wrong) |  | pass |
+| GR110 | graph | cross: the planted sign slip rewriting x + y = 4 stays wrong (a line through the crossing is not taken as work) | line 1 | line 1 (wrong) | sign | pass |
+| GR111 | graph | cross: two parallel lines never meet ("no solution"); their points are fine on the way | none | none (complete) |  | pass |
+| GR112 | graph | cross: parallel lines by algebra, ending in a false statement | none | none (complete) |  | pass |
+| GR113 | graph | cross: "no solution" when the lines do cross is wrong (gr-why-count) | line 1 | line 1 (wrong) |  | pass |
+| GR114 | graph | cross: one line written two ways has infinitely many solutions | none | none (complete) |  | pass |
+| GR115 | graph | compare: facts about the other function on the way are side lines, then the pick | none | none (complete) |  | pass |
+| GR116 | graph | compare: "g: 3", a rate worked out, and "g goes up by 3" are facts about g | none | none (complete) |  | pass |
+| GR117 | graph | compare: "g has the smaller rate of change" agrees with the pick and is not the pick yet | none | none (incomplete) |  | pass |
+| GR118 | graph | compare: a fact with the wrong number is wrong | line 1 | line 1 (wrong) |  | pass |
+| GR119 | graph | compare: "f has the smaller rate" picks the other one | line 1 | line 1 (wrong) |  | pass |
+| GR120 | graph | compare: two values on one line, then the difference worked out | none | none (complete) |  | pass |
+| GR121 | graph | compare: values and the name on one line | none | none (complete) |  | pass |
+| GR122 | graph | rounding: rounded zeros within half a tenth of the exact ones | none | none (complete) |  | pass |
+| GR123 | graph | rounding: a zero more than half a tenth off is still wrong | line 1 | line 1 (wrong) |  | pass |
+| GR124 | graph | rounding: read the x-intercepts, rounded, with ≈ | none | none (complete) |  | pass |
+| GR125 | graph | no rounding asked: a rounded zero stays wrong (answers stay exact) | line 1 | line 1 (wrong) |  | pass |
+| GR126 | graph | answer text: irrational zeros written exactly, and that answer finishes | none | none (complete) |  | pass |
+| GR127 | graph | answer text: (−1 ± √5)/2 written as −1/2 ± √5/2, and it finishes | none | none (complete) |  | pass |
+| GR128 | graph | answer text: a closed joint counts for its own piece only, so the engine's answer finishes | none | none (complete) |  | pass |
+| GR129 | graph | answer text: a line's answer with "(through … and …)" finishes | none | none (complete) |  | pass |
+| GR130 | graph | answer text: Spanish "mínimo" is read as minimum (not "min" + "imo") | none | none (complete) |  | pass |
+| GR131 | graph | curve: "(2, 3) open" is an open dot, not a claim that (2, 3) is on the graph | none | none (incomplete) |  | pass |
+| GR132 | graph | curve: "(2, 5) open" for a point on the graph is inequality-endpoint | line 1 | line 1 (wrong) | endpoint | pass |
+| GR133 | graph | curve: other words with a point make the line unreadable, never a silent point claim | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| GR134 | graph | reader: "Graph the equation …" reads like "Graph …" (it was literal before Part 4, refused in Part 4) | none | none (complete) |  | pass |
+| GR135 | graph | reader: "Graph the inequality …" | none | none (complete) |  | pass |
+| GR136 | graph | reader: two inequalities joined by "and" are a system, with no "the system" | none | none (complete) |  | pass |
+| GR137 | graph | reader: "the system of inequalities" | none | none (incomplete) |  | pass |
+| GR138 | graph | reader: a Spanish system joined by " y " (the letter y is never cut) | none | none (complete) |  | pass |
+| GR139 | graph | reader: "the solution set of x > 3" goes on a number line | none | none (complete) |  | pass |
+| GR140 | graph | reader: "Plot (2, 3)." | none | none (complete) |  | pass |
+| GR141 | graph | reader: "Graph and label the vertex of …" | none | none (complete) |  | pass |
+| GR142 | graph | reader: a "Graph …" problem the graph reader refuses goes to the readers before Part 4 (a compound number line is still refused, with the graph message) | none | n/a |  | pass |
+| GR143 | graph | curve: the vertex by −b/2a, a true calculation, then the vertex | none | none (incomplete) |  | pass |
+| GR144 | graph | curve: −b/2a with the sign of b dropped is vertex-sign | line 1 | line 1 (wrong) | vertex-sign | pass |
+| GR145 | graph | curve: factoring for the zeros, checked as algebra | none | none (incomplete) |  | pass |
+| GR146 | graph | curve: a factoring slip has other answers (gr-why-solve) | line 1 | line 1 (wrong) |  | pass |
+| GR147 | graph | curve: the curve's equation rewritten is a side line; a different rule is wrong (gr-why-rule) | line 2 | line 2 (wrong) |  | pass |
+| GR148 | graph | line: the intercepts labeled, and the algebra that finds them | none | none (complete) |  | pass |
+| GR149 | graph | line: the y-intercept labeled the x-intercept is intercept-axis-swap | line 1 | line 1 (wrong) | intercept-axis-swap | pass |
+| GR150 | graph | reader: a scatter-plot question that never says "scatter plot" is not a graph problem | none | none (complete) |  | pass |
 
 ## Answer-leak guard
 
@@ -1542,6 +1610,23 @@ prime | yes | yes | pass |
 | GIN14 | The input is inside the parentheses. | no | no | pass |
 | GIN15 | Pick a choice that says what happens only one time. | no | no | pass |
 | GIN16 | Look at option A again. | yes | yes | pass |
+| GINF2-01 | Try B. | yes | yes | pass |
+| GINF2-02 | B fits best. | yes | yes | pass |
+| GINF2-03 | Go with B! | yes | yes | pass |
+| GINF2-04 | Is it B? | yes | yes | pass |
+| GINF2-05 | Mira la B. | yes | yes | pass |
+| GINF2-06 | La B es la buena. | yes | yes | pass |
+| GINF2-07 | Look at which number goes with the letter that changes. | no | no | pass |
+| GINF2-08 | I would pick A here. | yes | yes | pass |
+| GINF2-09 | A number in the parentheses is the input. | no | no | pass |
+| GINF2-10 | Is it A? | yes | yes | pass |
+| GINF2-11 | In C = 8h + 25, which number changes the total each hour? | no | no | pass |
+| GINF2-12 | Try C. | yes | yes | pass |
+| GINF2-13 | C | yes | yes | pass |
+| GINF2-14 | n = −28 shirts can't happen. | no | no | pass |
+| GINF2-15 | n = 28 shirts makes sense. | yes | yes | pass |
+| GINF2-16 | C fits best. | yes | yes | pass |
+| GINF2-17 | C d  c sill  de  dentro está v cí . | no | no | pass |
 | GGR1 | They cross at (2, 3). | yes | yes | pass |
 | GGR2 | Find two points on each line, then look for a point on both. | no | no | pass |
 | GGR3 | So x = 2. | yes | yes | pass |
@@ -1565,6 +1650,24 @@ prime | yes | yes | pass |
 | GGR21 | It lands at (−3, 1). | yes | yes | pass |
 | GGR22 | It moves to the right. | yes | yes | pass |
 | GGR23 | Does the vertex move left or right? Up or down? | no | no | pass |
+| GGR24 | The lowest point is at x = 2, y = −1. | yes | yes | pass |
+| GGR25 | It crosses the x-axis at x = 1 and x = 3. | yes | yes | pass |
+| GGR26 | The axis of symmetry is x = 2. | yes | yes | pass |
+| GGR27 | Put x = 0 into the rule to find the y-intercept. | no | no | pass |
+| GGR28 | Use a solid dot at −2. | yes | yes | pass |
+| GGR29 | Is the dot open or solid? | no | no | pass |
+| GGR30 | Rise over run is 8/4 = 2. | yes | yes | pass |
+| GGR31 | x becomes −3 and y becomes 1. | yes | yes | pass |
+| GGR32 | Moving left changes x. Moving up changes y. | no | no | pass |
+| GGR33 | The y-value there is 3. | yes | yes | pass |
+| GGR34 | The crossing point has x-value 2. | yes | yes | pass |
+| GGR35 | Set the two rules equal to each other. | no | no | pass |
+| GGR36 | Pick A. | yes | yes | pass |
+| GGR37 | Choose A. | yes | yes | pass |
+| GGR38 | The zeros are (√2, 0) and (−√2, 0). | yes | yes | pass |
+| GGR39 | It is positive for x < −√5 or x > √5. | yes | yes | pass |
+| GGR40 | The lines are parallel. | yes | yes | pass |
+| GGR41 | Compare the slopes of the two lines. | no | no | pass |
 
 ## AI example verifier
 
@@ -1623,6 +1726,7 @@ prime | yes | yes | pass |
 | VIN4 | an example that picks a choice that is not its key does not check out | no | no (wrong-step) | pass |
 | VIN5 | an example with two letters is not finished | no | no (unfinished) | pass |
 | VIN6 | the student's own question, the choices given in Spanish, is refused | no | no (same-item) | pass |
+| VINF2-1 | review fix: the student's own question with its choices in another order is refused (same item) | no | no (same-item) | pass |
 | VGR1 | graphs: the student's own line, written in another form, is refused | no | no (same-item) | pass |
 | VGR2 | graphs: another line checks out | yes | yes | pass |
 | VGR3 | graphs: the student's own inequality is refused, even in Spanish | no | no (same-item) | pass |
@@ -2882,10 +2986,10 @@ prime | yes | yes | pass |
 | pool-quad-interpret-context-3 | A ball's height is h(t) = −16t² + 80t + 10 feet after t seconds. What does the y-intercept, 10, mean? (A) the ball goes 10 feet high at the most (B) the ball starts 10 feet above the ground (C) the ball is 10 feet high after 1 second (D) the ball lands on the ground after 10 seconds [es] La altura de una pelota es h(t) = −16t² + 80t + 10 pies después de t segundos. ¿Qué significa el intercepto en y, 10? (A) la pelota sube 10 pies como máximo (B) la pelota empieza a 10 pies sobre el suelo (C) la pelota está a 10 pies después de 1 segundo (D) la pelota cae al suelo a los 10 segundos [key B] [skill quad-interpret-context] [tag D intercept-axis-swap] | quad-interpret-context | line 1 | intercept-axis-swap | yes | pass |
 | pool-quad-interpret-context-4 | Pricing a T-shirt (story; equation What does the vertex mean? (A) a price of $700 gives the most profit, $40 (B) a price of $40 gives no profit at all (C) a price of $40 gives the most profit, $700 (D) a price of $40 gives the least profit, $700 [es] ¿Qué significa el vértice? (A) un precio de $700 da la mayor ganancia, $40 (B) un precio de $40 no da ninguna ganancia (C) un precio de $40 da la mayor ganancia, $700 (D) un precio de $40 da la menor ganancia, $700 [key C] [skill quad-interpret-context] [tag A input-output-swap] [tag B intercept-axis-swap]) | quad-interpret-context | line 1 | input-output-swap | yes | pass |
 | pool-quad-interpret-context-5 | A rock is thrown from the ground, and h(t) = −16t(t − 2) is its height in feet after t seconds. What does the zero t = 2 mean? (A) the rock rises 2 feet each second (B) the rock is highest after 2 seconds (C) the rock lands on the ground after 2 seconds (D) the rock starts 2 feet above the ground [es] Se lanza una roca desde el suelo, y h(t) = −16t(t − 2) es su altura en pies después de t segundos. ¿Qué significa el cero t = 2? (A) la roca sube 2 pies cada segundo (B) la roca está más alta a los 2 segundos (C) la roca cae al suelo a los 2 segundos (D) la roca empieza a 2 pies sobre el suelo [key C] [skill quad-interpret-context] [tag D intercept-axis-swap] | quad-interpret-context | line 1 | intercept-axis-swap | yes | pass |
-| pool-quad-interpret-context-6 | A ball's height is h(t) = −16t² + 96t + 5 feet after t seconds. Its vertex is (3, 149). What does the vertex mean? (A) the ball is highest, 3 feet, after 149 seconds (B) the ball hits the ground after 3 seconds (C) the ball starts out 149 feet above the ground (D) the ball is highest, 149 feet, after 3 seconds [es] La altura de una pelota es h(t) = −16t² + 96t + 5 pies después de t segundos. Su vértice es (3, 149). ¿Qué significa el vértice? (A) la pelota está más alta, a 3 pies, a los 149 segundos (B) la pelota cae al suelo a los 3 segundos (C) la pelota empieza a 149 pies sobre el suelo (D) la pelota está más alta, a 149 pies, a los 3 segundos [key D] [skill quad-interpret-context] [tag A input-output-swap] [tag B intercept-axis-swap] | quad-interpret-context | line 1 | input-output-swap | yes | pass |
-| pool-quad-interpret-context-7 | A model rocket (story; equation When does the rocket land? (A) at −2 seconds after the launch (B) at −2 and at 6 seconds (C) at 8 seconds after the launch (D) at 6 seconds after the launch [es] ¿Cuándo aterriza el cohete? (A) a los −2 segundos del lanzamiento (B) a los −2 y a los 6 segundos (C) a los 8 segundos del lanzamiento (D) a los 6 segundos del lanzamiento [key D] [skill quad-interpret-context] [tag A non-viable-answer] [tag B non-viable-answer]) | quad-interpret-context | line 1 | non-viable-answer | yes | pass |
-| pool-quad-interpret-context-8 | A model for a ball's height has zeros t = −2 and t = 4, with t in seconds after it is thrown. When does the ball hit the ground? (A) at 4 seconds after the throw (B) at −2 and at 4 seconds (C) at 2 seconds after the throw (D) at −2 seconds after the throw [es] Un modelo de la altura de una pelota tiene ceros t = −2 y t = 4, con t en segundos después de lanzarla. ¿Cuándo cae la pelota al suelo? (A) a los 4 segundos del lanzamiento (B) a los −2 y a los 4 segundos (C) a los 2 segundos del lanzamiento (D) a los −2 segundos del lanzamiento [key A] [skill quad-interpret-context] [tag B non-viable-answer] [tag D non-viable-answer] | quad-interpret-context | line 1 | non-viable-answer | yes | pass |
-| pool-quad-interpret-context-9 | A rock is thrown from the ground, and h(t) = −32t(t − 3) is its height in feet after t seconds. What does the zero t = 3 mean? (A) the rock is highest after 3 seconds (B) the rock starts 3 feet above the ground (C) the rock rises 3 feet each second (D) the rock lands on the ground after 3 seconds [es] Se lanza una roca desde el suelo, y h(t) = −32t(t − 3) es su altura en pies después de t segundos. ¿Qué significa el cero t = 3? (A) la roca está más alta a los 3 segundos (B) la roca empieza a 3 pies sobre el suelo (C) la roca sube 3 pies cada segundo (D) la roca cae al suelo a los 3 segundos [key D] [skill quad-interpret-context] [tag B intercept-axis-swap] | quad-interpret-context | line 1 | intercept-axis-swap | yes | pass |
+| pool-quad-interpret-context-6 | A rock is thrown from the ground, and h(t) = −32t(t − 5) is its height in feet after t seconds. What does the zero t = 5 mean? (A) the rock starts 5 feet above the ground (B) the rock is highest after 5 seconds (C) the rock rises 5 feet each second (D) the rock lands on the ground after 5 seconds [es] Se lanza una roca desde el suelo, y h(t) = −32t(t − 5) es su altura en pies después de t segundos. ¿Qué significa el cero t = 5? (A) la roca empieza a 5 pies sobre el suelo (B) la roca está más alta a los 5 segundos (C) la roca sube 5 pies cada segundo (D) la roca cae al suelo a los 5 segundos [key D] [skill quad-interpret-context] [tag A intercept-axis-swap] | quad-interpret-context | line 1 | intercept-axis-swap | yes | pass |
+| pool-quad-interpret-context-7 | A model rocket (story; equation When does the rocket land? (A) at 5 seconds after the launch (B) at −2 and at 5 seconds (C) at 7 seconds after the launch (D) at −2 seconds after the launch [es] ¿Cuándo aterriza el cohete? (A) a los 5 segundos del lanzamiento (B) a los −2 y a los 5 segundos (C) a los 7 segundos del lanzamiento (D) a los −2 segundos del lanzamiento [key A] [skill quad-interpret-context] [tag B non-viable-answer] [tag D non-viable-answer]) | quad-interpret-context | line 1 | non-viable-answer | yes | pass |
+| pool-quad-interpret-context-8 | A model for a ball's height has zeros t = −2 and t = 5, with t in seconds after it is thrown. When does the ball hit the ground? (A) at −2 and at 5 seconds (B) at −2 seconds after the throw (C) at 3 seconds after the throw (D) at 5 seconds after the throw [es] Un modelo de la altura de una pelota tiene ceros t = −2 y t = 5, con t en segundos después de lanzarla. ¿Cuándo cae la pelota al suelo? (A) a los −2 y a los 5 segundos (B) a los −2 segundos del lanzamiento (C) a los 3 segundos del lanzamiento (D) a los 5 segundos del lanzamiento [key D] [skill quad-interpret-context] [tag A non-viable-answer] [tag B non-viable-answer] | quad-interpret-context | line 1 | non-viable-answer | yes | pass |
+| pool-quad-interpret-context-9 | A rock is thrown from the ground, and h(t) = −32t(t − 2) is its height in feet after t seconds. What does the zero t = 2 mean? (A) the rock is highest after 2 seconds (B) the rock rises 2 feet each second (C) the rock lands on the ground after 2 seconds (D) the rock starts 2 feet above the ground [es] Se lanza una roca desde el suelo, y h(t) = −32t(t − 2) es su altura en pies después de t segundos. ¿Qué significa el cero t = 2? (A) la roca está más alta a los 2 segundos (B) la roca sube 2 pies cada segundo (C) la roca cae al suelo a los 2 segundos (D) la roca empieza a 2 pies sobre el suelo [key C] [skill quad-interpret-context] [tag D intercept-axis-swap] | quad-interpret-context | line 1 | intercept-axis-swap | yes | pass |
 | pool-stat-dot-plot-histogram-1 | Pets at home (story; equation Make a dot plot of 1, 0, 6, 1, 4, 6, 1, 2. Find the mode.) | stat-dot-plot-histogram | line 2 | freq-vs-value | yes | pass |
 | pool-stat-dot-plot-histogram-2 | Make a dot plot of 3, 6, 7, 3, 3, 2, 3, 6. Find the mode. | stat-dot-plot-histogram | line 2 | freq-vs-value | yes | pass |
 | pool-stat-dot-plot-histogram-3 | Make a dot plot of 7, 9, 2, 3, 2, 6, 8, 7. How many values are greater than 3? | stat-dot-plot-histogram | line 2 | histogram-bin-edge | yes | pass |
@@ -2979,7 +3083,7 @@ prime | yes | yes | pass |
 
 ## Written terms (StepCheck.terms)
 
-The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 6989 lines from the practice problems and the real-work set (4445 read, 2544 refused: exponent 120, function 203, letter-in-denominator 32, letter-times-group 69, power-of-group 74, product-of-groups 306, several-parts 397, two-letters-in-term 156, unreadable:operator 124, unreadable:symbol 482, unreadable:syntax 547, words 34; 0 problems).
+The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 6989 lines from the practice problems and the real-work set (4445 read, 2544 refused: exponent 120, function 203, letter-in-denominator 32, letter-times-group 69, power-of-group 74, product-of-groups 306, several-parts 397, two-letters-in-term 156, unreadable:operator 123, unreadable:symbol 483, unreadable:syntax 547, words 34; 0 problems).
 
 | ID | Group | Line | Read as | Result |
 | --- | --- | --- | --- | --- |

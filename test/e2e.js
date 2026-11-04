@@ -6043,6 +6043,53 @@ let browser;
     await ctx.close();
   }
 
+  // Data and graph answers on the Spanish page (Part 4 review): a warm-up answer shown after a skip and the level-5 full
+  // solution of a bank problem are in Spanish words (StepCheck.dataPhrase, StepCheck.graphPhrase), the math as written,
+  // never an English word
+  {
+    const PD = require('../src/problems.js');
+    const EN_WORDS = /\b(?:mode|median|mean|range|IQR|lower|upper|half|min|max|minimum|maximum|strong|moderate|weak|positive|negative|association|point|at|dashed|solid|line|shaded|above|below|through|and)\b/;
+    const openBank = async (page, id) => {
+      const p = PD.problems.find((q) => q.id === id);
+      await page.click('#tab-' + p.topic);
+      if (!(await page.$('.problem-btn[data-id="' + id + '"]'))) await page.click('#more-practice');
+      await page.click('.problem-btn[data-id="' + id + '"]');
+    };
+    const toSolution = async (page) => {
+      await page.click('#btn-sample');
+      await page.click('#btn-check');
+      await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]');
+      await page.click('[data-fk="still-stuck"]'); await page.waitForSelector('[data-fk="hint-2"]');
+      await page.click('[data-fk="show-example"]'); await page.waitForSelector('[data-fk="hint-3"]');
+      await page.click('[data-fk="guide-step"]'); await page.waitForSelector('[data-fk="hint-4"]');
+      await page.click('[data-fk="show-solution"]'); await page.waitForSelector('[data-fk="hint-5"]');
+      return page.evaluate(() => Array.from(document.querySelectorAll('[data-fk="hint-5"] ol li')).map((li) => li.textContent));
+    };
+    // a warm-up opened by two more tries that don't work, then skipped through: the answers shown
+    const warmShown = async (page, problem, tries) => {
+      await customProblem(page, problem);
+      for (const line of tries) { await page.fill('#line-0', line); await page.click('#btn-check'); }
+      await page.waitForSelector('#warm-input');
+      return (await warmThrough(page)).map((s) => s.split('|')[1].replace(/^\s*Respuesta\s*/, '').trim());
+    };
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
+    // the level-5 solution of a box plot (lower half, five-number summary) and of a point on a number line
+    await openBank(page, 'pool-stat-box-plot-2');
+    const dSol = await toSolution(page);
+    ok('es answers: the full solution of a data problem is in Spanish words ("mitad inferior", "mínimo", "mediana", "máximo"), never English',
+      dSol.length === 3 && dSol[1].includes('mitad inferior: 4, 14, 15') && dSol[2].includes('mínimo = 4, Q1 = 14, mediana = 16, Q3 = 20, máximo = 26') && dSol.every((l) => !EN_WORDS.test(l)), JSON.stringify(dSol));
+    await openBank(page, 'pool-found-plot-points-3');
+    const gSol = await toSolution(page);
+    ok('es answers: the full solution of a point on a number line reads "punto en −6", never English', gSol.length === 1 && gSol[0].includes('punto en −6') && gSol.every((l) => !EN_WORDS.test(l)), JSON.stringify(gSol));
+    // the warm-up answers of a data slip (the median of a list not put in order) and a graph slip (a solid line for >)
+    const dWarm = await warmShown(page, 'Find the median of 9, 2, 8, 4, 5.', ['median = 8', 'mediana = 8', 'la mediana = 8']);
+    ok('es answers: the warm-up answers of a data slip are in Spanish ("mediana = …"), never English', dWarm.length === 3 && dWarm.every((a) => /^mediana = \d+$/.test(a)), JSON.stringify(dWarm));
+    const gWarm = await warmShown(page, 'Graph y > x + 1.', ['solid line y = x + 1, shaded above', 'línea continua y = x + 1, sombreado arriba', 'solid line y = x + 1, shaded above ']);
+    ok('es answers: the warm-up answers of a graph slip are in Spanish ("línea discontinua …, sombreado …"), never English', gWarm.length === 3 && gWarm.every((a) => /^línea (?:discontinua|continua) .*, sombreado/.test(a) && !EN_WORDS.test(a)), JSON.stringify(gWarm));
+    ok('es answers: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
   // ------------------------------------------------ 4q grid. Part 4, item 15b (extension 6): the grid on the page
   // A graph problem gets a grid (or a number line) under the sheet. Keyboard only: arrows move the cursor (read out in a
   // live region), Enter places a point, the toggles say aria-pressed, "Write this line" writes the engine's words as the

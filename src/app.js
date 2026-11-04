@@ -1073,13 +1073,17 @@
   function warmItem() { var Wm = state.warm; return Wm && Wm.items[Wm.at] ? Wm.items[Wm.at].item : null; }
   // the item's own answer to show: its answer field, else what the engine says the item comes out to
   function warmAnswer(item, text) {
-    var ans = item.answer || null;
-    if (!ans) { try { ans = S.check(text, []).problem.answerText || null; } catch (e) { ans = null; } }
+    var ans = item.answer || null, kind = null;
+    try { var wp = S.check(text, []).problem; kind = wp.kind; if (!ans) ans = wp.answerText || null; } catch (e) { if (!ans) ans = null; }
     // the two word answers in the page's language
     if (ans && /^all real numbers$/i.test(ans)) return t('warm-ans-all');
     if (ans && /^no solutions?$/i.test(ans)) return t('warm-ans-none');
     // a graph phrase (function notation, extension 12): "izquierda 4" on the Spanish page
     if (ans && lang === 'es' && S.funcPhrase && S.funcPhrase(ans, 'es')) return S.funcPhrase(ans, 'es');
+    // a graph answer (Part 4, extension 6) or a data answer (extension 13) in Spanish words: "línea discontinua …",
+    // "mediana = 5", "asociación negativa fuerte"
+    if (ans && lang === 'es' && kind === 'graph' && S.graphPhrase) return S.graphPhrase(ans, 'es') || ans;
+    if (ans && lang === 'es' && kind === 'data' && S.dataPhrase) return S.dataPhrase(ans, 'es') || ans;
     return ans;
   }
   // skip: "Skip this one"; show: "Show me how" (after a miss); both show the answer and move on
@@ -1520,7 +1524,9 @@
     var phrase = r.problem.kind === 'func' && r.problem.mode === 'compare' && S.funcPhrase;
     // a graph answer line (Part 4, extension 6) in Spanish words on the Spanish page: "dashed line …" is "línea discontinua …"
     var gphrase = r.problem.kind === 'graph' && lang === 'es' && S.graphPhrase;
-    return { problem: r.problem.raw, problemEs: pr.textEs || null, steps: pr.solution.map(function (st) { return (phrase && S.funcPhrase(st, lang)) || (gphrase && S.graphPhrase(st, 'es')) || st; }) };
+    // a data answer line (extension 13) the same way: "median = 5" is "mediana = 5", "IQR = 5" is "RIC = 5"
+    var dphrase = r.problem.kind === 'data' && lang === 'es' && S.dataPhrase;
+    return { problem: r.problem.raw, problemEs: pr.textEs || null, steps: pr.solution.map(function (st) { return (phrase && S.funcPhrase(st, lang)) || (gphrase && S.graphPhrase(st, 'es')) || (dphrase && S.dataPhrase(st, 'es')) || st; }) };
   }
 
   function catalogText() { return D.mistakes.map(function (m) { return '- ' + m.id + ': ' + m.label; }).join('\n'); }

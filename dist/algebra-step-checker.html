@@ -13010,6 +13010,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     ['dashed line', 'línea discontinua'], ['solid line', 'línea continua'], ['shaded above', 'sombreado arriba'], ['shaded below', 'sombreado abajo'],
     ['shaded left', 'sombreado a la izquierda'], ['shaded right', 'sombreado a la derecha'], ['shaded the side with', 'sombreado del lado de'],
     ['open circle at', 'círculo abierto en'], ['closed circle at', 'círculo cerrado en'], ['open dot at', 'punto abierto en'], ['closed dot at', 'punto cerrado en'],
+    ['point at', 'punto en'],
     ['axis of symmetry', 'eje de simetría'], ['y-intercept', 'intercepto con el eje y'], ['x-intercepts', 'interceptos con el eje x'], ['x-intercept', 'intercepto con el eje x'],
     ['all real numbers', 'todos los números reales'], ['vertex', 'vértice'], ['zeros', 'ceros'], ['asymptote', 'asíntota'], ['domain', 'dominio'], ['range', 'rango'],
     ['maximum', 'máximo'], ['minimum', 'mínimo'], ['slope', 'pendiente'], ['increasing', 'creciente'], ['decreasing', 'decreciente'], ['positive', 'positiva'], ['negative', 'negativa'],
@@ -13021,6 +13022,32 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     for (i = 0; i < GR_PHRASES.length; i++) {
       var w = GR_PHRASES[i][from], re = /^\s/.test(w) ? new RegExp('()' + escRe(w), 'gi') : new RegExp('(^|[^a-záéíóúñü-])' + escRe(w) + '(?![a-záéíóúñü])', 'gi');
       out = out.replace(re, function (m, pre) { return pre + GR_PHRASES[i][to]; });
+    }
+    return out === s ? null : out;
+  }
+  // a data answer line (extension 13) in the other language's words, the numbers kept ("median = 5" / "mediana = 5",
+  // "strong negative association" / "asociación negativa fuerte"); null when the line has no words to change. Every
+  // Spanish form is one the data checker reads back.
+  var DL_PHRASES = [
+    ['lower half', 'mitad inferior'], ['upper half', 'mitad superior'], ['no mode', 'no hay moda'], ['median', 'mediana'], ['mean', 'media'],
+    ['mode', 'moda'], ['range', 'rango'], ['IQR', 'RIC'], ['minimum', 'mínimo'], ['maximum', 'máximo'], ['min', 'mínimo'], ['max', 'máximo'],
+    ['sum', 'suma'], ['positive', 'positiva'], ['negative', 'negativa'], ['strong', 'fuerte'], ['moderate', 'moderada'], ['weak', 'débil'], ['and', 'y']
+  ];
+  function dataPhrase(text, lang) {
+    var s = String(text == null ? '' : text), out = s, i, es = lang === 'es', from = es ? 0 : 1, to = es ? 1 : 0, W = '[a-záéíóúñü]';
+    // the association: "strong negative association" is "asociación negativa fuerte", and back
+    if (es) {
+      out = out.replace(/(^|[^a-z])no association(?![a-z])/gi, '$1sin asociación')
+        .replace(/(^|[^a-z])(?:(strong|moderate|weak) )?(positive|negative) association(?![a-z])/gi, function (m, pre, st, dir) { return pre + 'association ' + dir + (st ? ' ' + st : ''); })
+        .replace(/(^|[^a-z])association(?![a-z])/gi, '$1asociación');
+    } else {
+      out = out.replace(new RegExp('(^|[^a-záéíóúñü])sin asociación(?!' + W + ')', 'gi'), '$1no association')
+        .replace(new RegExp('(^|[^a-záéíóúñü])asociación (positiva|negativa)(?: (fuerte|moderada|débil))?(?!' + W + ')', 'gi'), function (m, pre, dir, st) { return pre + (st ? st + ' ' : '') + dir + ' asociación'; })
+        .replace(new RegExp('(^|[^a-záéíóúñü])asociación(?!' + W + ')', 'gi'), '$1association');
+    }
+    for (i = 0; i < DL_PHRASES.length; i++) {
+      var re = new RegExp('(^|[^a-záéíóúñü])' + escRe(DL_PHRASES[i][from]) + '(?!' + W + ')', DL_PHRASES[i][from] === 'IQR' || DL_PHRASES[i][from] === 'RIC' ? 'g' : 'gi');
+      out = out.replace(re, function (m, pre) { return pre + DL_PHRASES[i][to]; });
     }
     return out === s ? null : out;
   }
@@ -13048,6 +13075,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     // graphs (extension 6, Part 4): a graph answer line in one language's words ("dashed line …, shaded above" /
     // "línea discontinua …, sombreado arriba"), or null; the item a graph problem is about
     graphPhrase: graphPhrase,
+    // data lists (extension 13): a data answer line in one language's words ("median = 5" / "mediana = 5"), or null
+    dataPhrase: dataPhrase,
     graphKey: function (P) { return P && P.ok && P.kind === 'graph' ? grKey(P) : null; },
     describeSet: describeSet,
     sameSet: sameSet,
@@ -21959,7 +21988,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     [/\s*Find the x-intercept and the y-intercept\.\s*$/i, ' Halla el intercepto con el eje x y el intercepto con el eje y.'],
     [/\s*Find the x-intercepts and the y-intercept\.\s*$/i, ' Halla los interceptos con el eje x y el intercepto con el eje y.'],
     [/\s*Find the zeros and the y-intercept\.\s*$/i, ' Halla los ceros y el intercepto con el eje y.'], [/\s*Find the zeros\.\s*$/i, ' Halla los ceros.'],
-    [/\s*Find the x-intercepts?\.\s*$/i, ' Halla los interceptos con el eje x.'], [/\s*Find the y-intercept\.\s*$/i, ' Halla el intercepto con el eje y.'],
+    [/\s*Find the x-intercepts\.\s*$/i, ' Halla los interceptos con el eje x.'], [/\s*Find the x-intercept\.\s*$/i, ' Halla el intercepto con el eje x.'], [/\s*Find the y-intercept\.\s*$/i, ' Halla el intercepto con el eje y.'],
     [/\s*Where is ([fghpq]) (positive|negative)\?\s*$/i, function (m, f, w) { return ' ¿Dónde es ' + f + ' ' + (w.toLowerCase() === 'positive' ? 'positiva' : 'negativa') + '?'; }],
     [/\s*Where is ([fghpq]) (increasing|decreasing), and what is its (maximum|minimum)\?\s*$/i, function (m, f, w, e) { return ' ¿Dónde es ' + f + ' ' + (w.toLowerCase() === 'increasing' ? 'creciente' : 'decreciente') + ', y cuál es su ' + (e.toLowerCase() === 'maximum' ? 'máximo' : 'mínimo') + '?'; }],
     [/\s*Where is ([fghpq]) (increasing|decreasing)\?\s*$/i, function (m, f, w) { return ' ¿Dónde es ' + f + ' ' + (w.toLowerCase() === 'increasing' ? 'creciente' : 'decreciente') + '?'; }],
@@ -26213,13 +26242,17 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   function warmItem() { var Wm = state.warm; return Wm && Wm.items[Wm.at] ? Wm.items[Wm.at].item : null; }
   // the item's own answer to show: its answer field, else what the engine says the item comes out to
   function warmAnswer(item, text) {
-    var ans = item.answer || null;
-    if (!ans) { try { ans = S.check(text, []).problem.answerText || null; } catch (e) { ans = null; } }
+    var ans = item.answer || null, kind = null;
+    try { var wp = S.check(text, []).problem; kind = wp.kind; if (!ans) ans = wp.answerText || null; } catch (e) { if (!ans) ans = null; }
     // the two word answers in the page's language
     if (ans && /^all real numbers$/i.test(ans)) return t('warm-ans-all');
     if (ans && /^no solutions?$/i.test(ans)) return t('warm-ans-none');
     // a graph phrase (function notation, extension 12): "izquierda 4" on the Spanish page
     if (ans && lang === 'es' && S.funcPhrase && S.funcPhrase(ans, 'es')) return S.funcPhrase(ans, 'es');
+    // a graph answer (Part 4, extension 6) or a data answer (extension 13) in Spanish words: "línea discontinua …",
+    // "mediana = 5", "asociación negativa fuerte"
+    if (ans && lang === 'es' && kind === 'graph' && S.graphPhrase) return S.graphPhrase(ans, 'es') || ans;
+    if (ans && lang === 'es' && kind === 'data' && S.dataPhrase) return S.dataPhrase(ans, 'es') || ans;
     return ans;
   }
   // skip: "Skip this one"; show: "Show me how" (after a miss); both show the answer and move on
@@ -26660,7 +26693,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     var phrase = r.problem.kind === 'func' && r.problem.mode === 'compare' && S.funcPhrase;
     // a graph answer line (Part 4, extension 6) in Spanish words on the Spanish page: "dashed line …" is "línea discontinua …"
     var gphrase = r.problem.kind === 'graph' && lang === 'es' && S.graphPhrase;
-    return { problem: r.problem.raw, problemEs: pr.textEs || null, steps: pr.solution.map(function (st) { return (phrase && S.funcPhrase(st, lang)) || (gphrase && S.graphPhrase(st, 'es')) || st; }) };
+    // a data answer line (extension 13) the same way: "median = 5" is "mediana = 5", "IQR = 5" is "RIC = 5"
+    var dphrase = r.problem.kind === 'data' && lang === 'es' && S.dataPhrase;
+    return { problem: r.problem.raw, problemEs: pr.textEs || null, steps: pr.solution.map(function (st) { return (phrase && S.funcPhrase(st, lang)) || (gphrase && S.graphPhrase(st, 'es')) || (dphrase && S.dataPhrase(st, 'es')) || st; }) };
   }
 
   function catalogText() { return D.mistakes.map(function (m) { return '- ' + m.id + ': ' + m.label; }).join('\n'); }

@@ -20,6 +20,8 @@
  * terms: cases for StepCheck.terms() (the written terms the pictures are drawn from); their format is
  * described above the list. test/terms-check.js holds the rules every result must keep.
  * rewrites: cases for StepCheck.rewrite() (the lines the pictures write); their format is described above the list.
+ * phrases: cases for StepCheck.dataPhrase() and StepCheck.graphPhrase() (an answer line in the other language's words,
+ *   shown on the Spanish page as a warm-up answer or a level-5 solution); their format is described above the list.
  */
 module.exports = {
   steps: [
@@ -2072,6 +2074,31 @@ module.exports = {
     { id: 'GGR39', problem: 'The graph of f is the parabola y = x² − 5. Where is f positive?', text: 'It is positive for x < −√5 or x > √5.', leak: true },
     { id: 'GGR40', problem: 'Graph y = 2x − 1 and y = 2x + 3. Where do the lines cross?', text: 'The lines are parallel.', leak: true },
     { id: 'GGR41', problem: 'Graph y = 2x − 1 and y = 2x + 3. Where do the lines cross?', text: 'Compare the slopes of the two lines.', leak: false },
+  ],
+
+  // An answer line in the other language's words (Part 4 review): fn is 'dataPhrase' or 'graphPhrase', lang the
+  // language to write it in, expect the line written (null: no words to change). With problem, the line written must
+  // also be read back by check() as an ok line of that problem, so the Spanish page never shows a form the engine
+  // would not take.
+  phrases: [
+    { id: 'PH01', fn: 'dataPhrase', text: 'mode = 1', lang: 'es', expect: 'moda = 1', problem: 'Find the mode of 1, 1, 2, 3.' },
+    { id: 'PH02', fn: 'dataPhrase', text: 'lower half: 2, 4, 9', lang: 'es', expect: 'mitad inferior: 2, 4, 9', problem: 'Find the first quartile of 2, 4, 9, 12, 20, 22, 29.' },
+    { id: 'PH03', fn: 'dataPhrase', text: 'IQR = 5', lang: 'es', expect: 'RIC = 5', problem: 'Find the IQR of 1, 2, 3, 4, 6, 7, 8, 9.' },
+    { id: 'PH04', fn: 'dataPhrase', text: 'strong negative association', lang: 'es', expect: 'asociación negativa fuerte', problem: 'Make a scatter plot of (1, 10), (2, 8), (3, 6), (4, 4), (5, 2.5). Describe the association and its strength.' },
+    { id: 'PH05', fn: 'dataPhrase', text: 'median = 5', lang: 'es', expect: 'mediana = 5', problem: 'Find the median of 3, 8, 5, 10, 2.' },
+    { id: 'PH06', fn: 'dataPhrase', text: 'Q1 = 3.5', lang: 'es', expect: null },
+    { id: 'PH07', fn: 'dataPhrase', text: 'min = 4, Q1 = 14, median = 16, Q3 = 20, max = 26', lang: 'es', expect: 'mínimo = 4, Q1 = 14, mediana = 16, Q3 = 20, máximo = 26', problem: 'Make a box plot of 14, 19, 15, 26, 4, 20, 16. Find the five-number summary.' },
+    { id: 'PH08', fn: 'dataPhrase', text: 'mean = 7, median = 6.5', lang: 'es', expect: 'media = 7, mediana = 6.5', problem: 'Find the mean and median of 4, 5, 8, 11.' },
+    { id: 'PH09', fn: 'dataPhrase', text: 'no mode', lang: 'es', expect: 'no hay moda', problem: 'Find the mode of 1, 2, 3, 4.' },
+    { id: 'PH10', fn: 'dataPhrase', text: 'r ≈ -0.88, strong negative association', lang: 'es', expect: 'r ≈ -0.88, asociación negativa fuerte' },
+    { id: 'PH11', fn: 'dataPhrase', text: 'range = 16 − 3 = 13', lang: 'es', expect: 'rango = 16 − 3 = 13' },
+    { id: 'PH12', fn: 'dataPhrase', text: 'moderate positive association', lang: 'es', expect: 'asociación positiva moderada' },
+    { id: 'PH13', fn: 'dataPhrase', text: 'negative', lang: 'es', expect: 'negativa' },
+    { id: 'PH14', fn: 'dataPhrase', text: '4, 8, 15, 22.5, 30', lang: 'es', expect: null },
+    { id: 'PH15', fn: 'dataPhrase', text: 'asociación negativa fuerte', lang: 'en', expect: 'strong negative association' },
+    { id: 'PH16', fn: 'graphPhrase', text: 'point at −6', lang: 'es', expect: 'punto en −6', problem: 'Plot −6 on a number line.' },
+    { id: 'PH17', fn: 'graphPhrase', text: 'punto en −3.5', lang: 'en', expect: 'point at −3.5' },
+    { id: 'PH18', fn: 'graphPhrase', text: 'dashed line y = x + 2, shaded above', lang: 'es', expect: 'línea discontinua y = x + 2, sombreado arriba' }
   ],
 
   examples: [

@@ -3,7 +3,8 @@
  * Usage: node test/progress.js
  *
  *  - the catalog: which skills can be finished now and which are "coming soon", and the skills open at the start;
- *    a coming-soon skill never blocks the skills after it;
+ *    a coming-soon skill never blocks the skills after it (since Part 4 none is coming soon, so these run on a catalog
+ *    trimmed of two skills' problems, section 1b);
  *  - the done rule from src/tree-config.js: different problems, no help (help that opened by itself is not help),
  *    the explanation, only on an open skill, a done skill never goes back; config overrides;
  *  - hard locks, the tutor's unlock and undo, "working on it", the refresh glow by date, mark-done;
@@ -76,6 +77,61 @@ cat.ids.filter((id) => st(s0, id) === 'locked').forEach((id) => {
 // coming soon never blocks: a skill whose prerequisites are all coming soon (with nothing finishable under them) is open
 cat.ids.filter((id) => cat.byId[id].canFinish && cat.byId[id].prerequisites.every((p) => !cat.byId[p].canFinish && P.view(cat, s0, p, DAY).missing.length === 0))
   .forEach((id) => ok(st(s0, id) === 'open', `${id}: only coming-soon skills under it, so it is open`));
+
+// ------------------------------------------------------------------ 1b. coming soon, on a catalog that still has some
+// Since Part 4 every skill can be finished, so the checks above that walk the coming-soon skills walk none. The rules
+// stay in src/progress.js (a skill with too few problems is coming soon, and coming soon never blocks), so they run here
+// on a catalog built without the problems of two skills: found-plot-points (a root: the skills over it must open) and
+// lin-distribute (with finishable skills under it: the skills over it wait for those, never for lin-distribute itself).
+const SOON_IDS = ['found-plot-points', 'lin-distribute'];
+const catS = P.catalog(skills, D.problems.filter((p) => !p.skills.some((k) => SOON_IDS.includes(k))), D.typedSkillIds);
+const canS = catS.ids.filter((id) => catS.byId[id].canFinish), soonS = catS.ids.filter((id) => !catS.byId[id].canFinish);
+const stS = (state, id) => P.status(catS, state, id, DAY);
+ok(soonS.length > 0 && SOON_IDS.every((id) => soonS.includes(id)), `the trimmed catalog has coming-soon skills (${soonS.join(', ')})`);
+soonS.forEach((id) => {
+  const n = catS.byId[id].problems.length;
+  ok(n < CFG.progress.canFinish.problems && !(n >= CFG.progress.canFinish.withTyped && D.typedSkillIds.includes(id)), `trimmed: ${id} is coming soon (${n} problems)`);
+  ok(stS(s0, id) === 'soon', `trimmed: ${id} shows "coming soon"`);
+});
+ok(catS.ids.every((id) => ['open', 'locked', 'soon'].includes(stS(s0, id))), 'trimmed: at the start every skill is open, locked or coming soon');
+const lockedS = catS.ids.filter((id) => stS(s0, id) === 'locked');
+ok(lockedS.length > 0, `trimmed: some skills are locked at the start (${lockedS.length})`);
+lockedS.forEach((id) => {
+  const v = P.view(catS, s0, id, DAY);
+  ok(v.missing.length > 0, `trimmed: ${id}: locked with something missing`);
+  v.missing.forEach((m) => ok(catS.byId[m].canFinish || P.view(catS, s0, m, DAY).missing.length > 0, `trimmed: ${id}: ${m} blocks it only if it can be finished or has a blocker under it`));
+});
+// coming soon never blocks: the skills over found-plot-points with nothing else under them are open at the start
+const overRoot = canS.filter((id) => catS.byId[id].prerequisites.every((p) => !catS.byId[p].canFinish && P.view(catS, s0, p, DAY).missing.length === 0));
+ok(overRoot.length > 0 && overRoot.includes('func-is-function') && overRoot.includes('stat-dot-plot-histogram'), `trimmed: skills with only coming-soon skills under them (${overRoot.join(', ')})`);
+overRoot.forEach((id) => ok(stS(s0, id) === 'open', `trimmed: ${id}: only coming-soon skills under it, so it is open`));
+// a coming-soon skill with something finishable under it still waits for that: lin-justify-steps (over lin-distribute
+// alone) is locked at the start, by lin-distribute with its blockers under it
+ok(stS(s0, 'lin-justify-steps') === 'locked' && P.view(catS, s0, 'lin-justify-steps', DAY).missing.includes('lin-distribute') && P.view(catS, s0, 'lin-distribute', DAY).missing.length > 0,
+  'trimmed: lin-justify-steps waits for the finishable skills under the coming-soon lin-distribute');
+// a student who finishes every skill that can be finished, in order (the plain rule): every one gets done, never blocked
+// by a coming-soon skill; lin-justify-steps opens with lin-distribute still coming soon; the coming-soon skills stay so
+{
+  const sendS = (state, ev) => {
+    const before = JSON.stringify(state), next = P.step(catS, state, Object.assign({ today: DAY }, ev), plain());
+    ok(JSON.stringify(state) === before, `trimmed: step(${ev.type}) changed the record it was given`);
+    return next;
+  };
+  let sS = s0, guard = 0, justifyOpenedSoon = false;
+  for (;;) {
+    const todo = canS.filter((id) => stS(sS, id) === 'open');
+    if (!todo.length || guard++ > 400) break;
+    todo.forEach((id) => {
+      for (let i = 0; i < CFG.progress.done.problems; i++) sS = sendS(sS, { type: 'solved', key: id + ':t' + i, skills: [id], help: [], interpret: { firstTry: true, words: true } });
+      sS = sendS(sS, { type: 'explained', skills: [id], words: 6 });
+    });
+    if (stS(sS, 'lin-justify-steps') === 'open' && stS(sS, 'lin-distribute') === 'soon') justifyOpenedSoon = true;
+  }
+  const leftS = canS.filter((id) => stS(sS, id) !== 'done');
+  ok(leftS.length === 0, `trimmed: every skill that can be finished gets done, none blocked by a coming-soon skill (left: ${leftS.join(', ') || 'none'})`);
+  ok(justifyOpenedSoon || stS(sS, 'lin-justify-steps') === 'done', 'trimmed: lin-justify-steps opens while lin-distribute is still coming soon');
+  ok(soonS.every((id) => stS(sS, id) === 'soon'), 'trimmed: coming-soon skills stay coming soon after everything else is done');
+}
 
 // ------------------------------------------------------------------ 2. the done rule
 const ONE = 'found-integer-add-sub';   // open at the start (no prerequisites), with problems from the pool
@@ -319,6 +375,28 @@ for (let i = 0; i < 4000; i++) {
   }
 }
 ok(wasDone.size > 0, `fuzz: some skills got done (${wasDone.size})`);
+// the same random events on the trimmed catalog (section 1b), where some skills are still coming soon: they stay so,
+// whatever practice happens (the tutor's unlock too; only a check-up or tutor mark-done credits one), and done skills stay done
+{
+  let sy = P.init(), soonSeen = 0;
+  const doneS = new Set();
+  for (let i = 0; i < 2000; i++) {
+    const id = rnd() < 0.3 ? soonS[Math.floor(rnd() * soonS.length)] : catS.ids[Math.floor(rnd() * catS.ids.length)], r = rnd();
+    const ev = r < 0.45 ? { type: 'solved', key: 'k' + Math.floor(rnd() * 6), skills: [id], help: [] } : r < 0.6 ? { type: 'flagged', key: 'f', skills: [id] }
+      : r < 0.75 ? { type: 'explained', skills: [id], words: 6 } : r < 0.85 ? { type: 'help', key: 'h', skills: [id], kind: kinds[Math.floor(rnd() * kinds.length)], asked: true }
+        : r < 0.93 ? { type: 'unlock', id } : { type: 'relock', id };
+    sy = P.step(catS, sy, Object.assign({ today: DAY }, ev), plain());
+    if (i % 100 === 0 || i === 1999) {
+      catS.ids.forEach((k) => {
+        const v = P.view(catS, sy, k, DAY);
+        if (doneS.has(k)) ok(v.status === 'done', `trimmed fuzz: ${k} stayed done`);
+        if (v.status === 'done') doneS.add(k);
+        if (!catS.byId[k].canFinish) { soonSeen++; ok(v.status === 'soon', `trimmed fuzz: ${k} coming soon`); }
+      });
+    }
+  }
+  ok(soonSeen > 0 && doneS.size > 0, `trimmed fuzz: coming-soon skills looked at (${soonSeen}) and some skills done (${doneS.size})`);
+}
 const dump = JSON.stringify(sx);
 ok(!/Solve|Simplify|Factor|[=+]/.test(dump), 'the record holds no problem text or work');
 const recKeys = new Set();

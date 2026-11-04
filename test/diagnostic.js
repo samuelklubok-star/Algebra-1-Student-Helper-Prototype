@@ -181,10 +181,28 @@ const allUnder = underOf(KNOWN);
 const expectKnown = new Set([KNOWN, ...plan.direct[KNOWN], ...plan.bridge[KNOWN]]);
 plan.direct[KNOWN].forEach((d) => plan.bridge[d].forEach((b) => expectKnown.add(b)));
 ok(r1.known.length === expectKnown.size && [...expectKnown].every((x) => r1.known.includes(x)), `a right answer on ${KNOWN} marks it, its ${plan.direct[KNOWN].length} direct prerequisites and the ${plan.bridge[KNOWN].length} coming-soon skills between (${allUnder.size} under it in all)`);
-// (on a skill whose bridge holds a skill still coming soon, when one is left: Part 4 opened found-plot-points, which the
-// first skill with a bridge had between it and its prerequisites before)
-const KSOON = plan.ids.find((id) => plan.bridge[id].some((b) => !cat.byId[b].canFinish) && plan.direct[id].length);
-if (KSOON) ok(G.result(plan, G.answer(plan, G.init(), KSOON, true)).known.some((x) => !cat.byId[x].canFinish), `coming-soon skills between a known skill (${KSOON}) and its direct prerequisites are marked known too`);
+// on a skill whose bridge holds a skill still coming soon: since Part 4 none is coming soon in the real catalog, so this
+// runs on a catalog built without the problems of found-plot-points and lin-distribute (as in test/progress.js, 1b),
+// where both are coming soon and sit between skills the check-up asks and their prerequisites
+{
+  const SOON_IDS = ['found-plot-points', 'lin-distribute'], probS = D.problems.filter((p) => !p.skills.some((k) => SOON_IDS.includes(k)));
+  const catS = P.catalog(skills, probS, D.typedSkillIds), planS = G.plan(catS, probS), planSI = G.plan(catS, probS, { items: ITEMS.filter((it) => !SOON_IDS.includes(it.skill)) });
+  ok(SOON_IDS.every((id) => !catS.byId[id].canFinish && !planS.item[id] && !planSI.item[id]), 'trimmed catalog: found-plot-points and lin-distribute are coming soon and never asked');
+  const KSOON = planS.ids.find((id) => planS.bridge[id].some((b) => !catS.byId[b].canFinish) && planS.direct[id].length);
+  ok(!!KSOON, `trimmed catalog: a skill the check-up asks has a coming-soon skill between it and its direct prerequisites (${KSOON})`);
+  if (KSOON) {
+    const rS = G.result(planS, G.answer(planS, G.init(), KSOON, true));
+    const soonBetween = planS.bridge[KSOON].filter((b) => !catS.byId[b].canFinish);
+    ok(soonBetween.length > 0 && soonBetween.every((b) => rS.known.includes(b)) && planS.direct[KSOON].every((d) => rS.known.includes(d)), `coming-soon skills between a known skill (${KSOON}) and its direct prerequisites are marked known too (${soonBetween.join(', ')})`);
+  }
+  // the page's plan on it: every bridge skill is a coming-soon skill or a guess-only skill, and some are coming soon
+  ok(planSI.ids.every((id) => planSI.bridge[id].every((x) => !catS.byId[x].canFinish || GUESS_ONLY.includes(x))) && planSI.ids.some((id) => planSI.bridge[id].some((x) => !catS.byId[x].canFinish)),
+    'trimmed catalog, with the check-up items: every bridge skill is coming soon or guess-only, and some are coming soon');
+  // a direct prerequisite is reached through a coming-soon skill: lin-distribute's own prerequisites count as direct for
+  // the skills over it
+  const overLD = planS.ids.filter((id) => catS.byId[id].prerequisites.includes('lin-distribute'));
+  ok(overLD.length > 0 && overLD.every((id) => catS.byId['lin-distribute'].prerequisites.filter((q) => planS.item[q]).every((q) => planS.direct[id].includes(q))), `trimmed catalog: the skills over lin-distribute (${overLD.join(', ')}) take its askable prerequisites as direct ones`);
+}
 // a bridge is a skill under it with no question in the plan: in this plan (bank problems only) a story-only skill has none
 // either; on the page the plan also draws from the check-up items, and there every bridge is a coming-soon skill
 ok(plan.bridge[KNOWN].every((x) => !plan.item[x] && allUnder.has(x)), `the bridge skills of ${KNOWN} have no question in the plan and sit under it`);

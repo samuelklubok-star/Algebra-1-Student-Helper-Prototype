@@ -129,7 +129,7 @@
     [/\s*Find the x-intercept and the y-intercept\.\s*$/i, ' Halla el intercepto con el eje x y el intercepto con el eje y.'],
     [/\s*Find the x-intercepts and the y-intercept\.\s*$/i, ' Halla los interceptos con el eje x y el intercepto con el eje y.'],
     [/\s*Find the zeros and the y-intercept\.\s*$/i, ' Halla los ceros y el intercepto con el eje y.'], [/\s*Find the zeros\.\s*$/i, ' Halla los ceros.'],
-    [/\s*Find the x-intercepts?\.\s*$/i, ' Halla los interceptos con el eje x.'], [/\s*Find the y-intercept\.\s*$/i, ' Halla el intercepto con el eje y.'],
+    [/\s*Find the x-intercepts\.\s*$/i, ' Halla los interceptos con el eje x.'], [/\s*Find the x-intercept\.\s*$/i, ' Halla el intercepto con el eje x.'], [/\s*Find the y-intercept\.\s*$/i, ' Halla el intercepto con el eje y.'],
     [/\s*Where is ([fghpq]) (positive|negative)\?\s*$/i, function (m, f, w) { return ' ¿Dónde es ' + f + ' ' + (w.toLowerCase() === 'positive' ? 'positiva' : 'negativa') + '?'; }],
     [/\s*Where is ([fghpq]) (increasing|decreasing), and what is its (maximum|minimum)\?\s*$/i, function (m, f, w, e) { return ' ¿Dónde es ' + f + ' ' + (w.toLowerCase() === 'increasing' ? 'creciente' : 'decreciente') + ', y cuál es su ' + (e.toLowerCase() === 'maximum' ? 'máximo' : 'mínimo') + '?'; }],
     [/\s*Where is ([fghpq]) (increasing|decreasing)\?\s*$/i, function (m, f, w) { return ' ¿Dónde es ' + f + ' ' + (w.toLowerCase() === 'increasing' ? 'creciente' : 'decreciente') + '?'; }],

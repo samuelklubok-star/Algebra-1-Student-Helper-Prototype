@@ -417,6 +417,10 @@ let clProblems = 0, clPicked = 0;
   ok(X.esProblem('Simplify g(x) for f(x) = 2x − 9 and g(x) = f(x) − 8') === 'Simplifica g(x) para f(x) = 2x − 9 y g(x) = f(x) − 8', `function notation in Spanish: "${X.esProblem('Simplify g(x) for f(x) = 2x − 9 and g(x) = f(x) − 8')}"`);
   ok(X.esProblem('Solve x^2 = 20 for x. Round to the nearest tenth.') === 'Resuelve x^2 = 20 para x. Redondea a la décima.', `"for x" before a rounding phrase: "${X.esProblem('Solve x^2 = 20 for x. Round to the nearest tenth.')}"`);
   ok(X.esProblem('Write the exponential function through (0, 3) and (1, 4). Round to the nearest hundredth.') === 'Escribe la función exponencial que pasa por (0, 3) y (1, 4). Redondea a la centésima.', 'a "Write …" problem with a rounding phrase in Spanish');
+  // a line's one x-intercept is singular in Spanish, a parabola's are plural (Part 4 review)
+  const xi1 = X.esProblem('The graph of f is the line y = 2x − 8. Find the x-intercept.'), xi2 = X.esProblem('The graph of f is the parabola y = x^2 − 4. Find the x-intercepts.');
+  ok(/ Halla el intercepto con el eje x\.$/.test(xi1) && !/interceptos/.test(xi1), `one x-intercept in Spanish is singular: "${xi1}"`);
+  ok(/ Halla los interceptos con el eje x\.$/.test(xi2), `two x-intercepts in Spanish are plural: "${xi2}"`);
   ok(templ >= 50, `"What's next?" template examples looked at: ${templ}`);
   console.log(`  Spanish page: ${shown} problem texts (${templ} "What's next?" template examples) shown in Spanish and read the same`);
 }
