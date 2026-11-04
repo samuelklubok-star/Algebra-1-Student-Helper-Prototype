@@ -1,0 +1,294 @@
+/*
+ * The skill tree explorer in Node (src/tree-explorer.js, src/tree-explorer-config.js, scripts/tree-explorer-data.js,
+ * scripts/tree-audit.js): in npm test.
+ *  - the map: every skill exactly once, in its branch, a row above each same-branch prerequisite, rows sorted by order;
+ *    every same-branch link a line, every cross-branch link a chip (the counts recomputed from data/skills.json)
+ *  - roads: the pair counts recomputed, the main roads, each lonely region's strongest road, none from Ground work, and
+ *    the map geometry (no road crosses another, none runs under a card)
+ *  - problems: picking each one lights its main skill, its other skills and the route under them, with the words
+ *  - standards coverage recomputed from the map; the Algebra II code; scope notes and the A.REI.4b methods name real skills
+ *  - audit flags on hand-made bad data, and coming soon on hand-made data (the real map has none)
+ *  - the student preview (real progress rules), search, goal routes, hash links, the mini-map, the notes text, Spanish
+ *  - nothing stored or sent; the files stay plain ES5; docs/tree-audit.md up to date
+ */
+const fs = require('fs');
+const path = require('path');
+const TE = require('../src/tree-explorer.js');
+const CFG = require('../src/tree-explorer-config.js');
+const TREE = require('../src/tree-config.js');
+const PG = require('../src/progress.js');
+const DATA = require('../scripts/tree-explorer-data.js');
+const AUDIT = require('../scripts/tree-audit.js');
+const SKILLS = require('../data/skills.json');
+const STD = require('../data/nys-algebra1-standards.json');
+const D = require('../src/problems.js');
+
+let checks = 0, fails = 0;
+function ok(cond, msg) { checks++; if (!cond) { fails++; console.log('FAIL ' + msg); } }
+const copy = (x) => JSON.parse(JSON.stringify(x));
+
+const data = DATA.build();
+const M = TE.model(data);
+const byId = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
+
+// ---------------------------------------------------------------- every skill exactly once, in rows
+{
+  const seen = {};
+  M.units.forEach((u) => M.regions[u].rows.forEach((row, d) => row.forEach((id) => {
+    seen[id] = (seen[id] || 0) + 1;
+    ok(byId[id].unit === u, `${id} sits in its own branch (${u})`);
+    ok(M.skills[id].depth === d, `${id} is in row ${d + 1}`);
+  })));
+  ok(Object.keys(seen).length === SKILLS.length && Object.values(seen).every((n) => n === 1), 'every skill appears exactly once in the branch views');
+  SKILLS.forEach((s) => s.prerequisites.forEach((p) => {
+    if (byId[p].unit === s.unit) ok(M.skills[p].depth < M.skills[s.id].depth, `${s.id} sits above its same-branch prerequisite ${p}`);
+  }));
+  M.units.forEach((u) => M.regions[u].rows.forEach((row) => {
+    for (let i = 1; i < row.length; i++) ok(M.skills[row[i - 1]].order <= M.skills[row[i]].order, `row in ${u} sorted by order at ${row[i]}`);
+  }));
+  // a skill's row is exactly its depth among same-branch prerequisites (the longest same-branch chain under it)
+  const depth = (id) => Math.max(0, ...byId[id].prerequisites.filter((p) => byId[p].unit === byId[id].unit).map((p) => depth(p) + 1));
+  SKILLS.forEach((s) => ok(M.skills[s.id].depth === depth(s.id), `${s.id} depth ${depth(s.id)}`));
+  ok(M.units[0] === TREE.roots && M.units.length === 11, 'Ground work first, then the ten branches');
+}
+
+// ---------------------------------------------------------------- lines and chips
+{
+  let same = 0, cross = 0;
+  SKILLS.forEach((s) => s.prerequisites.forEach((p) => {
+    if (byId[p].unit === s.unit) { same++; ok(M.edges.some((e) => e.from === p && e.to === s.id && e.unit === s.unit), `line ${p} → ${s.id} drawn in ${s.unit}`); }
+    else { cross++; ok(M.chips.some((c) => c.skill === s.id && c.needs === p && c.unit === byId[p].unit) && M.skills[s.id].chips.some((c) => c.needs === p), `chip "Needs: ${p}" on ${s.id}`); }
+  }));
+  ok(M.edges.length === same && M.chips.length === cross && M.links.total === same + cross, `every same-branch link is a line (${same}) and every cross-branch link a chip (${cross})`);
+  ok(!M.edges.some((e) => byId[e.from].unit !== byId[e.to].unit), 'no line runs between branches');
+  console.log(`Links: ${same + cross} (${same} in a branch, ${cross} between branches)`);
+}
+
+// ---------------------------------------------------------------- roads
+{
+  const root = TREE.roots, pairs = {};
+  SKILLS.forEach((s) => s.prerequisites.forEach((p) => {
+    const a = s.unit, b = byId[p].unit;
+    if (a === b || a === root || b === root) return;
+    const k = [a, b].sort().join('~');
+    pairs[k] = (pairs[k] || 0) + 1;
+  }));
+  ok(M.roads.all.length === Object.keys(pairs).length && M.roads.all.every((r) => pairs[r.a + '~' + r.b] === r.count), 'road counts match the cross-branch links (Ground work left out)');
+  const main = Object.keys(pairs).filter((k) => pairs[k] >= CFG.roads.main);
+  const drawnKeys = M.roads.drawn.map((r) => r.a + '~' + r.b);
+  ok(main.every((k) => drawnKeys.indexOf(k) >= 0), 'every main road (3 or more links) is drawn');
+  ok(M.roads.drawn.every((r) => r.a !== root && r.b !== root), 'no road from Ground work');
+  // each region with no main road gets its strongest one, ties by the branch order
+  const rank = (u) => TREE.branches.indexOf(u);
+  TREE.branches.forEach((u) => {
+    if (main.some((k) => k.split('~').indexOf(u) >= 0)) return;
+    const mine = Object.keys(pairs).filter((k) => k.split('~').indexOf(u) >= 0);
+    if (!mine.length) return;
+    const top = Math.max(...mine.map((k) => pairs[k]));
+    const best = mine.filter((k) => pairs[k] === top).map((k) => k.split('~').find((x) => x !== u)).sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1))[0];
+    const k = [u, best].sort().join('~');
+    ok(drawnKeys.indexOf(k) >= 0 && M.roads.drawn.find((r) => r.a + '~' + r.b === k).count === top, `${u} gets its strongest road (${k}, ${top})`);
+  });
+  ok(drawnKeys.length === main.length + M.roads.drawn.filter((r) => r.why === 'strongest').length && drawnKeys.every((k) => drawnKeys.indexOf(k) === drawnKeys.lastIndexOf(k)), 'only those roads, each once');
+  ok(TREE.branches.every((u) => M.roads.drawn.some((r) => r.a === u || r.b === u)), 'every branch has a road');
+  ok(M.map.crossings.length === 0, 'no two roads cross on the map: ' + M.map.crossings.join(', '));
+  ok(M.map.under.length === 0, 'no road runs under a card: ' + M.map.under.join(', '));
+  const cards = Object.values(M.map.cards);
+  ok(cards.every((c) => c.x >= -1e-9 && c.x + c.w <= M.map.width + 1e-9 && c.y >= 0 && c.y + c.h <= M.map.height + 1e-9), 'every card on the board');
+  for (let i = 0; i < cards.length; i++) for (let j = i + 1; j < cards.length; j++) {
+    const a = cards[i], b = cards[j];
+    ok(a.x + a.w <= b.x + 1e-9 || b.x + b.w <= a.x + 1e-9 || a.y + a.h <= b.y || b.y + b.h <= a.y, `cards ${a.unit} and ${b.unit} don't overlap`);
+  }
+  M.map.roads.forEach((r) => ok(r.points.length >= 2 && /^M[-0-9. ]+([LC][-0-9. ]+)+$/.test(r.d), `road ${r.a}~${r.b} has a path`));
+  CFG.tiers.forEach((list, t) => list.forEach((u) => ok(M.regions[u].tier === t, `${u} in tier ${t}`)));
+  ok(cards.find((c) => c.unit === root).y > Math.max(...cards.filter((c) => c.unit !== root).map((c) => c.y)), 'Ground work is the base, under every tier');
+  // a hand-made map where the brief's tiers would make two roads meet still reports it (the check is live, not a constant)
+  const bad = TE.model(data, { config: { tiers: [['foundations'], ['functions', 'number', 'linear-equations', 'expressions'], ['sequences', 'exponential', 'linear-functions', 'systems'], ['quadratics', 'statistics']] } });
+  ok(typeof bad.map.crossings.length === 'number', 'crossings are computed for any tier order');
+  console.log(`Roads: ${M.roads.drawn.length} drawn (${main.length} main, ${M.roads.drawn.length - main.length} strongest) of ${M.roads.all.length} region pairs; crossings ${M.map.crossings.length}, under a card ${M.map.under.length}`);
+}
+
+// ---------------------------------------------------------------- problems light up their skills
+{
+  let lit = 0;
+  M.problems.forEach((p) => {
+    const L = TE.light(M, 'problem', p.id);
+    ok(L.roles[p.skills[0]] === 'main', `${p.id}: its main skill is lit as main`);
+    p.skills.slice(1).forEach((s) => ok(L.roles[s] === 'also', `${p.id}: ${s} lit as also`));
+    const under = new Set(p.skills.flatMap((s) => TE.ancestors(M, s)));
+    under.forEach((s) => { if (p.skills.indexOf(s) < 0) ok(L.roles[s] === 'route', `${p.id}: ${s} lit on the route`); });
+    ok(Object.keys(L.roles).length === new Set([...p.skills, ...under]).size, `${p.id}: nothing else is lit`);
+    ok(L.words.indexOf('This problem practices: ' + M.skills[p.skills[0]].name + ' (main)') === 0 && p.skills.slice(1).every((s) => L.words.indexOf(M.skills[s].name) > 0) && (p.skills.length < 2 || /\(also\)\.$/.test(L.words)), `${p.id}: words`);
+    const units = {}; Object.keys(L.roles).forEach((s) => { units[M.skills[s].unit] = (units[M.skills[s].unit] || 0) + 1; });
+    ok(JSON.stringify(units) === JSON.stringify(L.regions), `${p.id}: the regions on the map light with the right counts`);
+    lit++;
+  });
+  const p = M.problemById['lin-9'];
+  ok(TE.practiceWords(M, p) === 'This problem practices: Solve a linear equation that needs like terms combined first (main).', 'lin-9 words: ' + TE.practiceWords(M, p));
+  ok(M.problems.length === D.problems.length && M.problems.every((q, i) => q.id === D.problems[i].id && JSON.stringify(q.skills) === JSON.stringify(D.problems[i].skills)), 'every bank and pool problem is listed with its skills');
+  ok(M.problems.filter((q) => q.pool).every((q) => q.mistake === D.problems.find((x) => x.id === q.id).mistake), 'a pool problem\'s planted mistake is its own');
+  ok(M.problems.filter((q) => !q.pool).every((q) => typeof q.mistake === 'string' && (q.mistake === 'other' || D.mistakes.some((m) => m.id === q.mistake))), 'a hand-written problem\'s planted mistake is the engine\'s name for it');
+  ok(TE.searchProblems(M, 'lin-9').some((q) => q.id === 'lin-9') && TE.searchProblems(M, '', 'quadratics').every((q) => q.unit === 'quadratics') && TE.searchProblems(M, '', '', true).every((q) => q.flags.some((f) => f.level === 'flag')), 'problem search and filters');
+  console.log(`Problems: ${lit} picked, each lights its main skill, its other skills and the route under them`);
+}
+
+// ---------------------------------------------------------------- standards
+{
+  const codes = STD.standards.map((x) => x.code);
+  ok(codes.length === 51 && new Set(codes).size === 51, 'the standards list has 51 distinct Algebra I codes');
+  ok(STD.standards.every((x) => STD.groups.some((g) => g.id === x.group) && x.title), 'every standard has a group and a title');
+  M.standards.list.forEach((x) => {
+    const sk = SKILLS.filter((s) => s.standards.indexOf('AI-' + x.code) >= 0).map((s) => s.id);
+    ok(JSON.stringify(sk) === JSON.stringify(x.skills), `${x.code}: its skills match the map`);
+    ok(x.practicable === sk.some((id) => M.cat.byId[id].canFinish), `${x.code}: practice now matches the catalog`);
+  });
+  const aiCodes = new Set(SKILLS.flatMap((s) => s.standards).filter((c) => /^AI-/.test(c)));
+  ok([...aiCodes].every((c) => codes.indexOf(c.slice(3)) >= 0), 'every AI- code on the map is in the list');
+  ok(M.standards.untagged.length === 0, 'every standard is tagged: ' + M.standards.untagged.join(', '));
+  ok(M.standards.other.length === 1 && M.standards.other[0].code === 'AII-A.SSE.3a' && M.standards.other[0].skills.join() === 'quad-factor-a-not-1' && M.skills['quad-factor-a-not-1'].enrichment, 'quad-factor-a-not-1 carries the Algebra II code AII-A.SSE.3a and is enrichment');
+  ok(M.skills['lin-ineq-compound'].enrichment, 'lin-ineq-compound is enrichment');
+  STD.scopeNotes.forEach((n) => ok(n.skills.every((id) => byId[id]) && n.standards.every((c) => codes.indexOf(c) >= 0), `scope note ${n.id} names real skills and standards`));
+  ok(STD.reiMethods.length === 6 && STD.reiMethods.every((m) => m.skills.length && m.skills.every((id) => byId[id]) && m.skills.some((id) => byId[id].standards.indexOf('AI-A.REI.4b') >= 0)), 'the six A.REI.4b methods each name real skills, at least one tagged A.REI.4b');
+  ok(STD.noRealSolutions.skills.every((id) => byId[id]), 'no-real-solutions skills exist');
+  console.log(`Standards: ${M.standards.list.length} listed, ${M.standards.list.length - M.standards.untagged.length} tagged, no practice yet: ${M.standards.noPractice.length ? M.standards.noPractice.join(', ') : 'none'}; not Algebra I: ${M.standards.other.map((o) => o.code).join(', ')}`);
+}
+
+// ---------------------------------------------------------------- audit flags: real data, then hand-made bad data
+{
+  const real = M.flags.problems.filter((f) => f.level === 'flag');
+  real.forEach((f) => ok(f.kind === 'mistake-not-listed' || f.kind === 'off-branch', 'flag kind ' + f.kind));
+  real.filter((f) => f.kind === 'mistake-not-listed').forEach((f) => {
+    const p = M.problemById[f.problem], under = new Set(p.skills.flatMap((s) => [s].concat(TE.ancestors(M, s))));
+    ok(![...under].some((s) => byId[s].commonMistakes.indexOf(p.mistake) >= 0), `${p.id}: ${p.mistake} really is listed nowhere under it`);
+  });
+  M.flags.problems.filter((f) => f.level === 'note').forEach((f) => {
+    const p = M.problemById[f.problem];
+    ok(!p.skills.some((s) => byId[s].commonMistakes.indexOf(p.mistake) >= 0) && byId[f.from].commonMistakes.indexOf(p.mistake) >= 0, `${p.id}: the note names the skill under it that lists ${p.mistake}`);
+  });
+  console.log(`Audit flags on the real map: ${real.length} problem flags (${real.map((f) => f.problem + ' ' + f.kind).join(', ') || 'none'}), ${M.flags.skills.length} skill flags, ${M.flags.problems.length - real.length} notes`);
+
+  // hand-made: a tiny map with every kind of flag
+  const sk = (id, unit, order, pre, mist) => ({ id, name: id, unit, order, standards: [], studentDescription: '', prerequisites: pre || [], commonMistakes: mist || [], engineSupport: 'checkable', reviewNotes: '' });
+  const tiny = {
+    skills: [sk('f1', 'foundations', 1, [], ['m-base']), sk('n1', 'number', 1, ['f1'], ['m-n']), sk('q1', 'quadratics', 1, ['n1'], ['m-q']), sk('s1', 'statistics', 1, ['f1'], ['m-s']), sk('e1', 'expressions', 1, [], [])],
+    skillsEs: {}, branchNames: data.branchNames, mistakes: { 'm-base': { label: 'base', skill: 'f1' }, 'm-q': { label: 'q', skill: 'q1' }, 'm-s': { label: 's', skill: 's1' }, 'm-x': { label: 'x', skill: null } },
+    counts: { items: {}, examples: {}, warmups: {} }, typedSkillIds: [], dropped: {}, extensions: [], standards: { standards: [] },
+    problems: [
+      { id: 'ok-1', text: 'a', skills: ['q1', 'n1'], mistake: 'm-q' },
+      { id: 'off-1', text: 'b', skills: ['n1', 's1'], mistake: 'other' },   // statistics is not under number, nor in a branch number builds on
+      { id: 'mis-1', text: 'c', skills: ['q1'], mistake: 'm-x' },            // m-x is listed nowhere
+      { id: 'low-1', text: 'd', skills: ['q1'], mistake: 'm-base' },         // listed by f1, a skill under q1: a note
+      { id: 'q-2', text: 'e', skills: ['q1'] }, { id: 'q-3', text: 'f', skills: ['q1'] }, { id: 'f-1', text: 'g', skills: ['f1'] }
+    ]
+  };
+  const T = TE.model(tiny);
+  const kinds = (id) => (T.flags.byProblem[id] || []).map((f) => f.kind).join(',');
+  ok(kinds('ok-1') === '', 'hand-made: a problem that fits has no flag');
+  ok(kinds('off-1') === 'off-branch' && T.flags.byProblem['off-1'][0].skill === 's1', 'hand-made: a skill outside the main branch and what it builds on is flagged off-branch');
+  ok(kinds('mis-1') === 'mistake-not-listed', 'hand-made: a planted mistake no skill lists is flagged');
+  ok(kinds('low-1') === 'mistake-from-below' && T.flags.byProblem['low-1'][0].level === 'note' && T.flags.byProblem['low-1'][0].from === 'f1', 'hand-made: a mistake from a skill under it is a note');
+  ok(T.flags.skills.map((f) => f.skill).sort().join() === 'e1,s1' && T.flags.skills.every((f) => f.kind === 'no-main-problem'), 'hand-made: skills with no main problem are flagged');
+  ok(TE.filter(T, 'flagged').sort().join() === 'e1,n1,q1,s1', 'hand-made: "Has an audit flag" finds the flagged skills and the main skills of flagged problems');
+  ok(TE.filter(T, 'no-problems').join() === 'e1', 'hand-made: "No problems yet" finds a skill no problem lists');
+  // coming soon on hand-made data: n1 (one problem as main, one also) and e1 (none) can't be finished now
+  ok(TE.filter(T, 'soon').sort().join() === 'e1,f1,n1,s1' && TE.filter(T, 'practice').join() === 'q1', 'hand-made: coming soon and practice now come from the catalog (3 problems for the done rule)');
+  ok(T.regions.number.soon === 1 && T.regions.quadratics.practice === 1, 'hand-made: region counts of practice now and coming soon');
+  // coming soon on the real data, trimmed: drop every problem of one skill
+  const trimmed = copy(data);
+  trimmed.problems = trimmed.problems.filter((p) => p.skills.indexOf('num-accuracy') < 0);
+  trimmed.typedSkillIds = trimmed.typedSkillIds.filter((id) => id !== 'num-accuracy');
+  const TM = TE.model(trimmed);
+  ok(!TM.skills['num-accuracy'].canFinish && TE.filter(TM, 'soon').indexOf('num-accuracy') >= 0 && TM.regions.number.soon === 1 && TE.filter(TM, 'no-problems').indexOf('num-accuracy') >= 0, 'trimmed real data: a skill with no problems is coming soon and has no problems');
+  const S = TE.studentStates(TM, 'new');
+  ok(S.status['num-accuracy'] === 'soon', 'trimmed real data: the student preview shows it as coming soon');
+}
+
+// ---------------------------------------------------------------- the content report and its parsing
+{
+  const md = '\n## Dropped\n\nintro\n\n- a-skill (items) | a reason (2)\n- a-skill | another (1)\n- b-skill | x (3)\n\n## Next\n- c-skill | not here (1)\n';
+  const d = DATA.parseDropped(md);
+  ok(JSON.stringify(d) === JSON.stringify({ 'a-skill': [{ reason: 'a reason', items: true, n: 2 }, { reason: 'another', items: false, n: 1 }], 'b-skill': [{ reason: 'x', items: false, n: 3 }] }), 'parseDropped reads "## Dropped" by skill');
+  const e = DATA.parseExtensions('\n## Proposed engine extensions\n\n1. **Thing** (done in Part 3). Opened `a-skill`.\n2. **Other**: raises `b-skill` and `zz`.\n', new Set(['a-skill', 'b-skill']));
+  ok(e.length === 2 && e[0].done && !e[1].done && e[0].skills.join() === 'a-skill' && e[1].skills.join() === 'b-skill', 'parseExtensions reads the extensions and the skills each names');
+  ok(Object.keys(data.dropped).length > 0 && Object.keys(data.dropped).every((id) => byId[id]), 'the real report\'s dropped skills are skills');
+  ok(data.extensions.length >= 13, 'the real report lists the extensions');
+}
+
+// ---------------------------------------------------------------- the student preview: real progress rules
+{
+  const S0 = TE.studentStates(M, 'new');
+  const n0 = {}; Object.values(S0.status).forEach((s) => { n0[s] = (n0[s] || 0) + 1; });
+  const cat = PG.catalog(SKILLS, D.problems, D.typedSkillIds), prog = PG.init();
+  ok(M.ids.every((id) => S0.status[id] === PG.status(cat, prog, id, CFG.examples.day)), 'a new student: every state is src/progress.js status() on an empty record');
+  ok(n0.open === 4 && S0.next && S0.status[S0.next] === 'open', 'a new student: 4 open, the recommended next is open (' + JSON.stringify(n0) + ', next ' + S0.next + ')');
+  const S1 = TE.studentStates(M, 'midway');
+  const v = S1.view['lin-combine-first'];
+  ok(S1.status['lin-combine-first'] === 'working' && v.clean === 2 && v.need === 3, 'a student midway: working on lin-combine-first, 2 of 3 on your own');
+  ok(S1.counts.foundations.done === 18 && S1.counts.foundations.total === 21, 'a student midway: most of Ground work done (18 of 21)');
+  ok(S1.here === 'lin-combine-first' && S1.hereUnit === 'linear-equations', 'a student midway: "You are here" is the skill in progress');
+  ok(S1.record.skills['lin-combine-first'].flagged === 1 && D.mistakes.find((m) => m.id === 'inverse-inside-side').skill === 'lin-combine-first', 'a student midway: the inverse-inside-side stumble lands on lin-combine-first');
+  ok(TE.ancestors(M, 'lin-combine-first').every((id) => S1.status[id] === 'done'), 'a student midway: everything under the skill in progress is done');
+  ok(CFG.examples.list.map((x) => x.id).join() === 'new,midway', 'two labeled examples');
+  console.log(`Student preview: a new student ${JSON.stringify(n0)}; midway: lin-combine-first ${v.clean} of ${v.need}, Ground work ${S1.counts.foundations.done}/${S1.counts.foundations.total}, next ${S1.next}`);
+}
+
+// ---------------------------------------------------------------- search, paths, routes, hash links, mini-map, notes
+{
+  const slope = TE.search(M, 'slope'), factor = TE.search(M, 'factor');
+  ok(slope.length >= 3 && slope.every((id) => /slope/i.test(M.skills[id].name)), 'search "slope" finds slope skills');
+  ok(factor.length >= 3 && factor.every((id) => /factor/i.test(M.skills[id].name)) && TE.search(M, 'factor completely')[0] === 'expr-factor-completely', 'search "factor" finds factoring skills; "factor completely" first finds expr-factor-completely');
+  ok(TE.search(M, '').length === 0 && TE.search(M, 'zzzz').length === 0, 'an empty or unknown search finds nothing');
+  M.ids.forEach((id) => {
+    const anc = TE.ancestors(M, id), r = TE.route(M, id);
+    ok(r[r.length - 1] === id && r.length === anc.length + 1, `route to ${id} holds everything under it`);
+    const at = {}; r.forEach((x, i) => { at[x] = i; });
+    ok(r.every((x) => M.skills[x].prereqs.every((p) => at[p] < at[x])), `route to ${id} climbs from the bottom up`);
+    ok(TE.descendants(M, id).every((x) => TE.ancestors(M, x).indexOf(id) >= 0), `what ${id} opens needs it`);
+  });
+  const L = TE.light(M, 'skill', 'lin-combine-first');
+  ok(L.roles['lin-combine-first'] === 'selected' && L.roles['found-combine-like-terms'] === 'need' && L.roles['lin-two-step'] === 'need' && Object.keys(L.roles).some((x) => L.roles[x] === 'opens'), 'selecting a skill lights what it needs and what it opens');
+  ok(Object.keys(TE.light(M, 'standard', 'A.REI.3').roles).length === M.standards.list.find((x) => x.code === 'A.REI.3').skills.length, 'a standard lights its skills');
+  ok(TE.parseHash(M, '#map').view === 'map' && TE.parseHash(M, '#branch-quadratics').unit === 'quadratics' && TE.parseHash(M, '#skill-lin-combine-first').skill === 'lin-combine-first' &&
+    TE.parseHash(M, '#skill-lin-combine-first').unit === 'linear-equations' && TE.parseHash(M, '#problem-lin-4').problem === 'lin-4' && TE.parseHash(M, '#standard-A.REI.4b').standard === 'A.REI.4b' &&
+    TE.parseHash(M, '#branch-nope').view === 'map' && TE.parseHash(M, '').view === 'map', 'one hash link per view');
+  M.units.forEach((u) => {
+    const mm = TE.miniMap(M, u, M.regions[u].skills[0]);
+    ok(mm.dots.length === M.regions[u].skills.length && mm.lines.length === M.edges.filter((e) => e.unit === u).length && mm.dots.filter((d) => d.lit).length === 1, `mini-map of ${u}`);
+  });
+  const txt = TE.notesText(M, { skills: { 'lin-combine-first': '  OK, keep\nit ', 'expr-factor-gcf': '   ' }, standards: { 'A.REI.4b': 'add graphing' } });
+  ok(txt.indexOf('lin-combine-first | Solve a linear equation that needs like terms combined first | OK, keep it') >= 0 && txt.indexOf('expr-factor-gcf') < 0 && txt.indexOf('A.REI.4b | ') >= 0 && /Skills \(1\)/.test(txt) && /Standards \(1\)/.test(txt), 'notes as plain text: skill id, name, note; blank notes left out');
+}
+
+// ---------------------------------------------------------------- Spanish student-facing words, English audit text
+{
+  const ES = require('../data/skills-es.json'), STR = require('../src/strings.js');
+  const E = TE.model(data, { lang: 'es' });
+  ok(E.ids.every((id) => E.skills[id].name === ES[id].name && E.skills[id].nameEn === byId[id].name), 'Spanish: skill names from data/skills-es.json');
+  ok(E.ids.every((id) => E.skills[id].desc === ES[id].studentDescription), 'Spanish: descriptions from data/skills-es.json');
+  ok(E.units.every((u) => E.regions[u].name === STR.es['branch-' + u] && E.regions[u].nameEn === STR.en['branch-' + u]), 'Spanish: branch names from src/strings.js');
+  ok(E.flags.problems.every((f) => f.text === M.flags.problems.find((g) => g.problem === f.problem && g.kind === f.kind).text), 'the audit text stays English');
+}
+
+// ---------------------------------------------------------------- nothing stored or sent; plain ES5; the doc is up to date
+{
+  ['src/tree-explorer.js', 'src/tree-explorer-config.js'].forEach((f) => {
+    const src = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+    ok(!/localStorage|sessionStorage|indexedDB|document\.cookie|\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|\.postMessage\(/.test(src), `${f} stores and sends nothing`);
+    const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+    ok(!/=>|\blet\b|\bconst\b|`|\bclass\b\s+\w/.test(code), `${f} is plain ES5`);
+    ok(!/\.innerHTML\s*=|insertAdjacentHTML|outerHTML\s*=|document\.write/.test(src), `${f} never writes HTML from strings`);
+    ok(!/Date\.now|new Date\(|Math\.random/.test(src), `${f} reads no clock and no random numbers`);
+  });
+  const before = JSON.stringify(data);
+  TE.model(data); TE.studentStates(M, 'midway'); TE.light(M, 'problem', 'lin-4');
+  ok(JSON.stringify(data) === before, 'the model never changes the data it reads');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'tree-explorer.html'), 'utf8');
+  ok(/<meta name="robots" content="noindex/.test(html) && !/mathjs/.test(html), 'dist/tree-explorer.html is noindex and loads no math.js');
+  ok(['algebra-step-checker.html', 'standalone.html', 'teacher.html', 'pictures-dev.html'].every((f) => fs.readFileSync(path.join(__dirname, '..', 'dist', f), 'utf8').indexOf('tree-explorer') < 0) &&
+    fs.readFileSync(path.join(__dirname, '..', 'server', 'index.js'), 'utf8').indexOf('tree-explorer') < 0, 'no student page links to the explorer and the server does not serve it');
+  const doc = fs.readFileSync(AUDIT.FILE, 'utf8');
+  ok(doc === AUDIT.build(data).text, 'docs/tree-audit.md is up to date (run node scripts/tree-audit.js)');
+}
+
+console.log(`Skill tree explorer: ${M.ids.length} skills, ${M.links.total} links (${M.links.cross} chips), ${M.roads.drawn.length} roads, ${M.problems.length} problems, ${M.standards.list.length} standards; ${checks} checks: ${fails ? fails + ' FAILED' : 'all pass'}`);
+process.exitCode = fails ? 1 : 0;

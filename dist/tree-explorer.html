@@ -877,8 +877,8 @@ code { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; 
   .te-panel { position: sticky; top: .75rem; max-height: calc(100vh - 1.5rem); overflow: auto; }
 }
 @media (max-width: 999.98px) {
-  .te-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-height: 62vh; overflow: auto; border-radius: 16px 16px 0 0; border-bottom: 0; box-shadow: 0 -8px 28px rgba(0, 0, 0, .22); }
-  .te-body.has-panel { padding-bottom: 62vh; }
+  .te-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-height: 55vh; overflow: auto; border-radius: 16px 16px 0 0; border-bottom: 0; box-shadow: 0 -8px 28px rgba(0, 0, 0, .22); }
+  .te-body.has-panel { padding-bottom: 56vh; }
 }
 .te-panel { gap: .75rem; min-width: 0; overscroll-behavior: contain; }
 .te-panel__top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; position: sticky; top: -1.25rem; margin: -1.25rem -1.25rem 0; padding: .7rem 1rem; background: var(--sheet); border-bottom: 1px solid var(--rule); z-index: 2; }
@@ -934,9 +934,12 @@ code { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; 
 .te-card--ground { flex-direction: row; flex-wrap: wrap; align-items: center; gap: .2rem .9rem; background: var(--rc-soft); border-top-width: 1.5px; border-left: 8px solid var(--rc); }
 .te-card--ground .te-card__head { width: auto; }
 .te-card__ground-note { flex: 1 1 100%; color: var(--ink-2); }
-.te-card.is-dim, .te-node.is-dim .te-skill { opacity: .45; }
+.te-card.is-dim { opacity: .5; }
+.te-node.is-dim .te-skill { color: var(--ink-3); border-color: var(--rule); border-left-color: var(--rule); }
+.te-node.is-dim .te-skill__status, .te-node.is-dim .te-tag { color: var(--ink-3); }
 .te-card.is-lit { box-shadow: 0 0 0 3px var(--pen), var(--shadow); }
-.te-card.is-filtered-out, .te-node.is-filtered-out .te-skill { opacity: .4; }
+.te-card.is-filtered-out { opacity: .45; }
+.te-node.is-filtered-out .te-skill { color: var(--ink-3); border-style: dotted; }
 .te-badge { display: inline-block; font-size: .74rem; font-weight: 700; border-radius: 999px; padding: .05rem .45rem; border: 1px solid var(--ink-3); background: var(--sheet); color: var(--ink); }
 .te-badge--lit { border-color: var(--pen); color: var(--pen); }
 .te-badge--match { border-color: var(--warn); color: var(--warn); }
@@ -966,7 +969,7 @@ code { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; 
 .te-row { display: flex; gap: .5rem; align-items: flex-start; min-width: 0; }
 .te-row__label { flex: none; width: 3.2rem; font-size: .72rem; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; padding-top: .6rem; }
 .te-row__nodes { flex: 1 1 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.6rem .7rem; min-width: 0; }
-.te-node { display: flex; flex-direction: column; gap: .25rem; width: 12.5rem; max-width: 100%; min-width: 0; }
+.te-node { display: flex; flex-direction: column; gap: .25rem; width: 11.25rem; max-width: 100%; min-width: 0; }
 .te-skill { display: flex; flex-direction: column; align-items: flex-start; gap: .2rem; width: 100%; text-align: left; background: var(--sheet); color: var(--ink); border: 1.5px solid var(--rule); border-left: 5px solid var(--rc); border-radius: 10px; padding: .45rem .55rem; cursor: pointer; font-size: .86rem; line-height: 1.3; position: relative; z-index: 1; }
 .te-skill:hover { border-color: var(--rc); }
 .te-skill__name { font-weight: 700; overflow-wrap: anywhere; }
@@ -987,8 +990,8 @@ code { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; 
 .te-node.is-need .te-skill, .te-node.is-route .te-skill, .te-node.is-also .te-skill, .te-node.is-standard .te-skill { border-color: var(--pen); }
 .te-node.is-opens .te-skill { border-color: var(--ink); border-style: dashed; border-left-style: solid; }
 .te-node.is-match .te-skill { outline: 2px dashed var(--warn); outline-offset: 2px; }
-.te-chips { list-style: none; margin: 0; padding: 0 0 0 .4rem; display: flex; flex-direction: column; gap: .2rem; }
-.te-chip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem; text-align: left; border: 1px dashed var(--rc); background: var(--rc-soft); color: var(--ink); border-radius: 999px; padding: .12rem .5rem .12rem .2rem; font-size: .74rem; line-height: 1.25; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; }
+.te-chips { position: relative; z-index: 1; list-style: none; margin: 0; padding: 0 0 0 .4rem; display: flex; flex-direction: column; gap: .2rem; }
+.te-chip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem; text-align: left; border: 1px dashed var(--rc); background: var(--rc-soft); color: var(--ink); border-radius: 8px; padding: .15rem .45rem .15rem .2rem; font-size: .74rem; line-height: 1.25; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; }
 .te-chip.is-lit { border-style: solid; border-width: 2px; box-shadow: 0 0 0 2px var(--pen); }
 .te-chip__where { color: var(--ink-2); }
 .te-boss { display: flex; align-items: center; gap: .6rem; margin: 0 auto; max-width: 36rem; background: var(--mark-soft); border: 2px solid var(--rc); border-radius: 14px; padding: .5rem .8rem; font-size: .9rem; }
@@ -1053,6 +1056,13 @@ code { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; 
   .te-tag, .te-badge { border: 1px solid CanvasText; }
   .te-toggle[aria-pressed="true"], .te-panel__tabs .tab[aria-pressed="true"] { border: 2px solid Highlight; }
   .te-card.is-dim, .te-node.is-dim .te-skill, .te-card.is-filtered-out, .te-node.is-filtered-out .te-skill { opacity: 1; border-style: dotted; }
+}
+/* a narrow climb: the row label goes above its skills and each skill takes the width */
+@container (max-width: 520px) {
+  .te-row { flex-direction: column; gap: .3rem; }
+  .te-row__label { width: auto; padding-top: 0; }
+  .te-row__nodes { justify-content: flex-start; gap: 1.4rem; }
+  .te-node { width: 100%; }
 }
 
 </style>
@@ -2619,10 +2629,10 @@ code { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; 
       return box;
     }
     function regionStyle(u) { var o = {}; o['--rc'] = 'var(' + M.regions[u].token + ')'; o['--rc-soft'] = 'var(' + M.regions[u].token + '-soft)'; return o; }
-    function focusKey(key) {
+    function focusKey(key, noScroll) {
       if (!key) return false;
       var e = rootEl.querySelector('[data-key="' + String(key).replace(/["\\]/g, '\\$&') + '"]');
-      if (e && e.offsetParent !== null) { e.focus(); return true; }
+      if (e && e.offsetParent !== null) { e.focus({ preventScroll: !!noScroll }); return true; }
       return false;
     }
     function go(hash) {
@@ -2816,7 +2826,7 @@ code { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; 
           'data-unit': u, 'data-key': 'card-' + u, 'aria-label': cardLabel(u, body.info, S) + (u === root ? ' Everything starts here.' : ''),
           style: merge(regionStyle(u), { left: (c.x / G.width * 100) + '%', top: (c.y / G.height * 100) + '%', width: (c.w / G.width * 100) + '%', height: (c.h / G.height * 100) + '%' }),
           on: { click: function () { go('#branch-' + u); } } }, body.kids);
-        if (u === root) b.appendChild(h('span', { 'class': 'te-card__ground-note', text: 'Everything starts here. Every region builds on it: ' + M.branchOrder.map(function (x) { return M.regions[x].name + ' ' + (M.roads.ground[x] || 0); }).join(' · ') + ' links.' }));
+        if (u === root) b.appendChild(h('span', { 'class': 'te-card__ground-note', text: 'Everything starts here. Direct links into it: ' + M.branchOrder.map(function (x) { return M.regions[x].name + ' ' + (M.roads.ground[x] || 0); }).join(' · ') + ' links.' }));
         board.appendChild(b);
       });
       wrap.appendChild(board);
@@ -3197,7 +3207,7 @@ code { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; 
       var SD = M.standards, tb = h('tbody', {});
       SD.methods.forEach(function (m) {
         var cell = h('td', {}), now = m.skills.filter(function (x) { return M.skills[x] && M.skills[x].canFinish; }).length;
-        m.skills.forEach(function (x, n) { if (!M.skills[x]) return; if (n) cell.appendChild(doc.createTextNode(' ')); cell.appendChild(skillButton(x, 'meth-' + m.method)); });
+        m.skills.forEach(function (x, n) { if (!M.skills[x]) return; if (n) cell.appendChild(doc.createTextNode(' ')); cell.appendChild(skillButton(x, 'meth-' + m.method, has(M.skills[x].standards, 'AI-A.REI.4b') ? null : 'not tagged A.REI.4b')); });
         tb.appendChild(h('tr', {}, [h('th', { scope: 'row', text: m.method }), cell, h('td', { text: now ? '✓ ' + now + ' now' : '✗ none yet' })]));
       });
       var t = h('table', { 'class': 'te-methods' }, [h('caption', { text: 'A.REI.4b: the six methods and the skills that cover each' }), h('thead', {}, [h('tr', {}, [h('th', { scope: 'col', text: 'Method' }), h('th', { scope: 'col', text: 'Skills' }), h('th', { scope: 'col', text: 'Practice' })])]), tb]);
@@ -3241,11 +3251,17 @@ code { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; 
       renderResults();
       renderView();
       renderPanel();
+      if (r.skill) {
+        // keep the skill in view: above the bottom sheet on a phone, nearest on a wide screen
+        var nb = rootEl.querySelector('.te-node[data-id="' + r.skill + '"]');
+        var sheet = win.getComputedStyle && win.getComputedStyle(els.panel).position === 'fixed';
+        if (nb && nb.scrollIntoView) nb.scrollIntoView({ block: sheet ? 'start' : 'nearest' });
+      }
       if (r.skill || r.problem || r.standard) {
         var t = doc.getElementById('te-panel-title');
         if (r.problem && focusKey('problem-' + r.problem)) return;
         if (r.standard && focusKey('stdbtn-' + r.standard)) return;
-        if (t) t.focus();
+        if (t) t.focus({ preventScroll: true });
       } else if (r.view === 'branch') { focusKey('skill-' + (M.regions[r.unit].rows[0] || [])[0]) || els.view.focus(); }
       else if (st.unit === null && st.lastUnit) focusKey('card-' + st.lastUnit) || focusKey('lcard-' + st.lastUnit) || els.view.focus();
       st.lastUnit = r.view === 'branch' ? r.unit : st.lastUnit;

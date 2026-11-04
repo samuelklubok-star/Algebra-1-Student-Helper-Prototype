@@ -651,10 +651,10 @@
       return box;
     }
     function regionStyle(u) { var o = {}; o['--rc'] = 'var(' + M.regions[u].token + ')'; o['--rc-soft'] = 'var(' + M.regions[u].token + '-soft)'; return o; }
-    function focusKey(key) {
+    function focusKey(key, noScroll) {
       if (!key) return false;
       var e = rootEl.querySelector('[data-key="' + String(key).replace(/["\\]/g, '\\$&') + '"]');
-      if (e && e.offsetParent !== null) { e.focus(); return true; }
+      if (e && e.offsetParent !== null) { e.focus({ preventScroll: !!noScroll }); return true; }
       return false;
     }
     function go(hash) {
@@ -848,7 +848,7 @@
           'data-unit': u, 'data-key': 'card-' + u, 'aria-label': cardLabel(u, body.info, S) + (u === root ? ' Everything starts here.' : ''),
           style: merge(regionStyle(u), { left: (c.x / G.width * 100) + '%', top: (c.y / G.height * 100) + '%', width: (c.w / G.width * 100) + '%', height: (c.h / G.height * 100) + '%' }),
           on: { click: function () { go('#branch-' + u); } } }, body.kids);
-        if (u === root) b.appendChild(h('span', { 'class': 'te-card__ground-note', text: 'Everything starts here. Every region builds on it: ' + M.branchOrder.map(function (x) { return M.regions[x].name + ' ' + (M.roads.ground[x] || 0); }).join(' · ') + ' links.' }));
+        if (u === root) b.appendChild(h('span', { 'class': 'te-card__ground-note', text: 'Everything starts here. Direct links into it: ' + M.branchOrder.map(function (x) { return M.regions[x].name + ' ' + (M.roads.ground[x] || 0); }).join(' · ') + ' links.' }));
         board.appendChild(b);
       });
       wrap.appendChild(board);
@@ -1229,7 +1229,7 @@
       var SD = M.standards, tb = h('tbody', {});
       SD.methods.forEach(function (m) {
         var cell = h('td', {}), now = m.skills.filter(function (x) { return M.skills[x] && M.skills[x].canFinish; }).length;
-        m.skills.forEach(function (x, n) { if (!M.skills[x]) return; if (n) cell.appendChild(doc.createTextNode(' ')); cell.appendChild(skillButton(x, 'meth-' + m.method)); });
+        m.skills.forEach(function (x, n) { if (!M.skills[x]) return; if (n) cell.appendChild(doc.createTextNode(' ')); cell.appendChild(skillButton(x, 'meth-' + m.method, has(M.skills[x].standards, 'AI-A.REI.4b') ? null : 'not tagged A.REI.4b')); });
         tb.appendChild(h('tr', {}, [h('th', { scope: 'row', text: m.method }), cell, h('td', { text: now ? '✓ ' + now + ' now' : '✗ none yet' })]));
       });
       var t = h('table', { 'class': 'te-methods' }, [h('caption', { text: 'A.REI.4b: the six methods and the skills that cover each' }), h('thead', {}, [h('tr', {}, [h('th', { scope: 'col', text: 'Method' }), h('th', { scope: 'col', text: 'Skills' }), h('th', { scope: 'col', text: 'Practice' })])]), tb]);
@@ -1273,11 +1273,17 @@
       renderResults();
       renderView();
       renderPanel();
+      if (r.skill) {
+        // keep the skill in view: above the bottom sheet on a phone, nearest on a wide screen
+        var nb = rootEl.querySelector('.te-node[data-id="' + r.skill + '"]');
+        var sheet = win.getComputedStyle && win.getComputedStyle(els.panel).position === 'fixed';
+        if (nb && nb.scrollIntoView) nb.scrollIntoView({ block: sheet ? 'start' : 'nearest' });
+      }
       if (r.skill || r.problem || r.standard) {
         var t = doc.getElementById('te-panel-title');
         if (r.problem && focusKey('problem-' + r.problem)) return;
         if (r.standard && focusKey('stdbtn-' + r.standard)) return;
-        if (t) t.focus();
+        if (t) t.focus({ preventScroll: true });
       } else if (r.view === 'branch') { focusKey('skill-' + (M.regions[r.unit].rows[0] || [])[0]) || els.view.focus(); }
       else if (st.unit === null && st.lastUnit) focusKey('card-' + st.lastUnit) || focusKey('lcard-' + st.lastUnit) || els.view.focus();
       st.lastUnit = r.view === 'branch' ? r.unit : st.lastUnit;

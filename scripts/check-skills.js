@@ -9,7 +9,7 @@
  * Practice problems in src/problems.js: every problem lists 1 to 4 skill ids from the map, main skill first,
  * the main skill isn't "not-yet", and no other skill is already a prerequisite of the main skill.
  * Finally, docs/skill-map-review.md and docs/skill-map-engine-notes.md must match what
- * node scripts/skill-map-review.js would write now.
+ * node scripts/skill-map-review.js would write now, and docs/tree-audit.md what node scripts/tree-audit.js would write.
  * Usage: node scripts/check-skills.js [path/to/skills.json]
  */
 const fs = require('fs');
@@ -195,6 +195,13 @@ function main() {
     [[review.REVIEW_FILE, out.review], [review.NOTES_DOC, out.engineNotes]].forEach(([file, text]) => {
       if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== text) errors.push(`${path.relative(process.cwd(), file)} is out of date: run node scripts/skill-map-review.js`);
     });
+  }
+  // The skill tree audit (docs/tree-audit.md) must match the map, the problems and the content counts too (run node
+  // scripts/tree-audit.js after editing any of them); the skill tree explorer shows the same data.
+  if (!errors.length && FILE === path.resolve(DEFAULT_FILE)) {
+    const audit = require('./tree-audit.js');
+    const text = audit.build().text;
+    if (!fs.existsSync(audit.FILE) || fs.readFileSync(audit.FILE, 'utf8') !== text) errors.push(`${path.relative(process.cwd(), audit.FILE)} is out of date: run node scripts/tree-audit.js`);
   }
   if (errors.length) {
     errors.forEach((e) => console.log('FAIL skills: ' + e));
