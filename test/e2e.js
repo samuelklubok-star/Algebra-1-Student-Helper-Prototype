@@ -4742,10 +4742,14 @@ let browser;
         // the link by keyboard: the tree tab, the node selected, in view and focused
         await page.focus('.tree-strip__go');
         await page.keyboard.press('Enter');
+        // the page settles (fonts, layout) before a student sees it: give the skill up to 3 s to be in view, then report its box
+        await page.waitForFunction(() => { const b = document.querySelector('.tree-node[data-id="lin-distribute"]'); if (!b) return false; const r = b.getBoundingClientRect();
+          return r.top >= -1 && r.bottom <= window.innerHeight + 1 && r.left >= 0 && r.right <= window.innerWidth; }, null, { timeout: 3000 }).catch(() => {});
         const went = await page.evaluate(() => {
           const b = document.querySelector('.tree-node[data-id="lin-distribute"]'), r = b.getBoundingClientRect();
           return { tree: !document.getElementById('view-tree').hidden, tab: document.getElementById('view-tab-tree').getAttribute('aria-selected'), current: b.getAttribute('aria-current'), focused: document.activeElement.id === 'te-panel-title',
-            inView: r.top >= -1 && r.bottom <= window.innerHeight + 1 && r.left >= 0 && r.right <= window.innerWidth, details: document.getElementById('tree-details').querySelector('h3').textContent, hash: location.hash };
+            inView: r.top >= -1 && r.bottom <= window.innerHeight + 1 && r.left >= 0 && r.right <= window.innerWidth, details: document.getElementById('tree-details').querySelector('h3').textContent, hash: location.hash,
+            box: [r.left, r.top, r.right, r.bottom].map(Math.round), win: [window.innerWidth, window.innerHeight, Math.round(window.scrollY)], fonts: document.fonts.status };
         });
         ok('on your tree: "Open it on your tree" by keyboard opens the tree tab at the skill: its region, picked and in view, its panel in the drawer with focus', went.tree && went.tab === 'true' && went.current === 'true' && went.focused && went.inView &&
           went.details === NAME('lin-distribute') && went.hash === '#skill-lin-distribute', JSON.stringify(went));
