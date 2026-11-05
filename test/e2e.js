@@ -43,6 +43,7 @@ const MOCK = `
     opts = opts || {};
     let kind = 'other';
     if (input.includes('Transcribe the math EXACTLY')) kind = 'transcribe';
+    else if (input.includes('Write the PROBLEM exactly')) kind = 'problem';   // a photo of the problem (Part B)
     else if (input.includes('Write a SHORT worked example')) kind = 'example';
     else if (input.includes('guiding question')) kind = 'hint1';
     else if (input.includes('specific nudge')) kind = 'hint2';
@@ -54,6 +55,7 @@ const MOCK = `
     if (window.__failNext) { window.__failNext = false; throw { code: 'rate_limited', message: 'slow down' }; }
     switch (kind) {
       case 'transcribe': return { problem: null, lines: ['2x + 3 = 14', '2x = 11', 'x = 5.5'], unclear: [1] };
+      case 'problem': return window.__problemReply || { problem: 'Solve 3x + 5x + 4 = 20', sure: true };
       case 'hint1': return { misconception: 'distribute-partial', message: 'In line 1, the 2 is outside the parentheses. Which terms inside should it multiply?' };
       case 'hint2': return window.__hint2 ? { misconception: 'sign-slip', message: window.__hint2 } : { misconception: 'distribute-partial', message: 'Look at the 3 in line 1. So x = 4.' };
       case 'example':
@@ -828,6 +830,336 @@ async function explorerChecks(browser) {
   ok('explorer: no page errors in any view', allErrors.length === 0, allErrors.join(' | '));
 }
 
+// ------------------------------------------------ 4s. Part B: "My own problem" and naming the skills on the tree
+// A student types (or photographs) a problem of their own, solves it as any problem, then names the skill of each step
+// on the skill tree itself, then the whole problem, and checks. E2E_ONLY=own runs these checks alone.
+const OWN_SHOTS = process.env.PARTB_SHOTS || null;   // a folder for the review screenshots (not part of the checks)
+async function ownShot(page, name) { if (OWN_SHOTS) { fs.mkdirSync(OWN_SHOTS, { recursive: true }); await page.screenshot({ path: path.join(OWN_SHOTS, name + '.png'), fullPage: false }); } }
+const OWN_PROBLEM = '3x + 5x + 4 = 20', OWN_LINES = ['8x + 4 = 20', '8x = 16', 'x = 2'];
+async function ownType(page, problem) {
+  await page.click('#tab-custom');
+  await page.fill('#custom-problem', problem || OWN_PROBLEM);
+  await page.click('#own-use');
+}
+async function ownSolve(page, lines) {
+  lines = lines || OWN_LINES;
+  for (let i = 0; i < lines.length; i++) { if (i) await page.press('#line-' + (i - 1), 'Enter'); await page.fill('#line-' + i, lines[i]); }
+  await page.click('#btn-check');
+  await page.waitForSelector('#nm-open');
+}
+const ownShown = (page) => page.evaluate(() => document.getElementById('tree-explorer').getAttribute('data-shown'));
+// tap a skill on the tree while naming: its region through the map (or the region already shown), the skill, the drawer
+async function ownTap(page, id) {
+  const u = SKILL_UNIT[id];
+  if (!(await page.$('#tree-explorer .te-branch[data-unit="' + u + '"]'))) {
+    if (!(await page.$('#tree-explorer .te-map'))) await page.click('#tree-explorer [data-key="nav-map"]');
+    const card = (await page.$('#tree-explorer .te-board [data-unit="' + u + '"]:visible')) || (await page.$('#tree-explorer .te-lcard[data-unit="' + u + '"]:visible'));
+    await card.click();
+  }
+  await page.click('#tree-explorer .tree-node[data-id="' + id + '"]');
+  await page.waitForSelector('#tree-details #nm-use, #tree-details #nm-remove-it');
+}
+async function ownPick(page, id) { await ownTap(page, id); await page.click('#nm-use'); await page.waitForSelector('#tree-name .nm-chip[data-id="' + id + '"]'); }
+async function ownChecks(browser) {
+  const SK = (id) => SKILL_NAME[id].replace(/\s*\[enrichment\]\s*$/, '');
+  // ---- no AI coach: the box, the kind note, the photo option hidden; type, solve, name each step, the whole, check
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const sent = [];
+    page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'off');
+    ok('own: the Practice tab has "My own problem"', (await text(page, '#tab-custom')) === 'My own problem');
+    // the button on the tree tab opens the box, ready to type in
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#tree-explorer .te-map');
+    const mapBtn = await page.evaluate(() => { const b = document.getElementById('tree-own'); return b ? { text: b.textContent.trim(), visible: b.offsetParent !== null, note: document.getElementById(b.getAttribute('aria-describedby')).textContent } : null; });
+    ok('own: the tree tab (the world map) has a labeled "My own problem" button', mapBtn && mapBtn.visible && mapBtn.text.includes('My own problem') && mapBtn.note.includes('problem from class'), JSON.stringify(mapBtn));
+    await page.click('#tree-own');
+    const opened = await page.evaluate(() => ({ practice: !document.getElementById('view-practice').hidden, tab: document.getElementById('tab-custom').getAttribute('aria-selected'), focus: document.activeElement.id, label: document.querySelector('label[for="custom-problem"]').textContent }));
+    ok('own: the button opens Practice on "My own problem" with the box focused and labeled', opened.practice && opened.tab === 'true' && opened.focus === 'custom-problem' && opened.label === 'Type your problem', JSON.stringify(opened));
+    ok('own: with the AI coach off there is no photo option for the problem', !(await page.$('#own-photo')) && !(await page.$('#own-photo-input')));
+    // the engine can't read it: a kind note, three forms it reads (each one the engine reads), never "wrong"
+    await page.fill('#custom-problem', 'hello there');
+    await page.click('#own-use');
+    const cant = await page.evaluate(() => ({ msg: document.getElementById('own-msg').textContent, alert: (document.querySelector('#own-msg [role="alert"]') || {}).textContent || '', ex: Array.from(document.querySelectorAll('#own-msg .own-ex')).map((b) => ({ k: b.dataset.ex, label: b.getAttribute('aria-label') })), sheet: document.getElementById('problem-line').textContent }));
+    ok('own: a problem the engine can\'t read gets a kind note and three example forms, and the sheet waits', cant.alert.includes('can’t read that one yet') && cant.ex.length === 3 && !/wrong|incorrect|failed/i.test(cant.msg) && cant.sheet.includes('Type your own problem'), JSON.stringify(cant));
+    const exReads = await page.evaluate(() => ['own-ex-1', 'own-ex-2', 'own-ex-3'].map((k) => ['en', 'es'].map((l) => window.StepCheck.analyzeProblem(window.StepCheckStrings[l][k]).ok)).every((x) => x[0] && x[1]));
+    ok('own: each example form is one the engine reads, in English and Spanish', exReads);
+    await page.click('#own-msg .own-ex[data-ex="own-ex-2"]');
+    ok('own: an example form fills the box (it still waits for the student)', (await page.inputValue('#custom-problem')) === 'Simplify 2(x + 4) − x' && (await text(page, '#problem-line')).includes('Type your own problem'));
+    await ownShot(page, 'own-cant-read-1280-light-en');
+    await page.fill('#custom-problem', OWN_PROBLEM);
+    await page.press('#custom-problem', 'Enter');
+    ok('own: the typed problem goes on the sheet when the student presses the button (or Enter)', (await text(page, '#problem-line')).includes('3x + 5x + 4 = 20') && !(await page.$('#own-msg [role="alert"]')));
+    await ownSolve(page);
+    const offer = await page.evaluate(() => { const o = document.getElementById('nm-offer'); return o ? o.textContent : ''; });
+    ok('own: solving works as it does today, then "Which skills did you use?" is offered', (await text(page, '#feedback-body')).includes('You solved it') && offer.includes('Which skills did you use?') && offer.includes('Name the skills'), offer);
+    await page.click('#nm-open');
+    await page.waitForSelector('#tree-name:not([hidden]) #nm-bar-title');
+    const bar1 = await page.evaluate(() => ({ title: document.getElementById('nm-bar-title').textContent, pair: Array.from(document.querySelectorAll('#tree-name .nm-pair dt, #tree-name .nm-pair dd')).map((e) => e.textContent), marks: document.querySelectorAll('#tree-name mark, #tree-name .look-mark, #tree-name b, #tree-name ins, #tree-name del').length,
+      focus: document.activeElement.id, tree: !document.getElementById('view-tree').hidden, ask: document.querySelector('#tree-name .nm-ask').textContent, unsure: !!document.getElementById('nm-unsure'), back: !!document.getElementById('nm-back') }));
+    ok('own naming: the tree tab opens with "Step 1 of 3 · From the problem to line 1", both lines as written, nothing marked', bar1.tree && bar1.title === 'Step 1 of 3 · From the problem to line 1' && bar1.pair.join('|') === 'The problem|3x + 5x + 4 = 20|Line 1|8x + 4 = 20' && bar1.marks === 0 && bar1.focus === 'nm-bar-title', JSON.stringify(bar1));
+    ok('own naming: it asks for a tap on the tree, with "I’m not sure" and "Back to my work" there', bar1.ask === 'Which skill did you use to write line 1? Tap it on the tree.' && bar1.unsure && bar1.back, JSON.stringify(bar1));
+    ok('own naming: the tree opens on the world map, not on the region of the skill the checker saw (Equations)', (await ownShown(page)) === '#map' && !!(await page.$('#tree-explorer .te-map')));
+    await ownShot(page, 'own-naming-step-1280-light-en');
+    // pick by tapping the tree: the drawer has the description, a short example of the skill (not this problem), the button
+    await ownTap(page, 'found-one-step-equation');
+    const dr = await page.evaluate(() => { const d = document.getElementById('tree-details'); return { text: d.textContent, title: (d.querySelector('#te-panel-title') || {}).textContent, ex: (d.querySelector('.nm-mini .ex-problem') || {}).textContent || '', btn: (document.getElementById('nm-use') || {}).textContent, goal: !!document.querySelector('#te-panel .te-goal'), practice: !!d.querySelector('.tree-practice') }; });
+    ok('own naming: the drawer shows the skill, its description, a short example and "Use this skill for line 1"', dr.title === SK('found-one-step-equation') && dr.text.includes('A short example') && dr.ex && !dr.ex.includes('3x + 5x') && dr.btn === 'Use this skill for line 1' && !dr.goal && !dr.practice, JSON.stringify(dr));
+    await ownShot(page, 'own-naming-drawer-1280-light-en');
+    await page.click('#nm-use');
+    await page.waitForSelector('#tree-name .nm-chip[data-id="found-one-step-equation"]');
+    const after1 = await page.evaluate(() => ({ focus: document.activeElement.id, status: document.getElementById('nm-status').textContent, drawer: !document.getElementById('te-panel').hidden }));
+    ok('own naming: "Use this skill" lists the pick, says so, closes the drawer and moves focus to "Next step"', after1.focus === 'nm-next' && after1.status === 'Added ' + SK('found-one-step-equation') + ' for line 1.' && !after1.drawer, JSON.stringify(after1));
+    const pressed = await page.evaluate(() => { const b = document.querySelector('#tree-explorer .tree-node[data-id="found-one-step-equation"]'); return b ? { pressed: b.getAttribute('aria-pressed'), label: b.getAttribute('aria-label') } : null; });
+    ok('own naming: the picked skill is pressed on the tree and every skill is a labeled button', pressed && pressed.pressed === 'true' && await page.$$eval('#tree-explorer .tree-node', (bs) => bs.every((b) => b.tagName === 'BUTTON' && b.getAttribute('aria-label') && b.hasAttribute('aria-pressed'))), JSON.stringify(pressed));
+    await page.click('#nm-next');
+    // step 2 opens on the region the student last picked from (Ground work), not on Equations, where the checker's skill is
+    ok('own naming: step 2 opens on the region the student last picked from (Ground work), never the one the checker expects', (await ownShown(page)) === '#branch-foundations' && (await text(page, '#nm-bar-title')) === 'Step 2 of 3 · From line 1 to line 2');
+    const used = await page.evaluate(() => { const b = document.querySelector('#tree-explorer .tree-node[data-id="found-one-step-equation"]'); return { chip: (b.querySelector('.te-tag--used') || {}).textContent, again: Array.from(document.querySelectorAll('#tree-name .nm-again__btn')).map((x) => x.getAttribute('aria-label')) }; });
+    ok('own naming: skills already picked carry "Used again" on the tree and as a one-tap row in the bar', used.chip === 'Used again' && used.again.length === 1 && used.again[0] === 'Use ' + SK('found-one-step-equation') + ' again for line 2', JSON.stringify(used));
+    await ownPick(page, 'lin-combine-first');
+    await page.click('#nm-add');
+    ok('own naming: "Add another" says to tap one more skill', (await text(page, '#tree-name')).includes('Tap one more skill on the tree.'));
+    await ownPick(page, 'found-combine-like-terms');
+    ok('own naming: with "Add another" a line keeps two skills', await page.$$eval('#tree-name .nm-chip', (cs) => cs.map((c) => c.dataset.id).join(',')) === 'lin-combine-first,found-combine-like-terms');
+    await page.click('#nm-next');
+    // step 3: the last pick was in Ground work, so Ground work again (the checker's skill for every step is in Equations)
+    ok('own naming: step 3 opens on the student\'s last region again (Ground work)', (await ownShown(page)) === '#branch-foundations');
+    // a new pick without "Add another" takes the place of the one before
+    await ownPick(page, 'found-one-step-equation');
+    await ownPick(page, 'lin-combine-first');
+    ok('own naming: a new pick without "Add another" takes the place of the one before', await page.$$eval('#tree-name .nm-chip', (cs) => cs.map((c) => c.dataset.id).join(',')) === 'lin-combine-first');
+    // the checker's region opens only because the student's own last pick was there
+    await page.click('#nm-prev');
+    ok('own naming: after the student\'s own pick in Equations, a step opens there (only because they picked there)', (await ownShown(page)) === '#branch-linear-equations' && (await text(page, '#nm-bar-title')).startsWith('Step 2 of 3'));
+    await page.click('#nm-next');
+    await page.click('#tree-name .nm-chip__x[data-remove="lin-combine-first"]');
+    ok('own naming: a pick comes off with its labeled button', (await page.$$('#tree-name .nm-chip')).length === 0 && (await text(page, '#nm-status')) === 'Took ' + SK('lin-combine-first') + ' off the list.');
+    await page.click('#nm-unsure');
+    const whole = await page.evaluate(() => ({ title: document.getElementById('nm-bar-title').textContent, list: Array.from(document.querySelectorAll('#tree-name .nm-chip')).map((c) => c.dataset.id), note: document.getElementById('tree-name').textContent, check: (document.getElementById('nm-check') || {}).textContent }));
+    ok('own naming: "I’m not sure" moves on; the whole problem collects the step picks into one list', whole.title === 'The whole problem' && whole.list.join(',') === 'found-one-step-equation,lin-combine-first,found-combine-like-terms' && whole.note.includes('used in your head') && whole.check === 'Check my skills', JSON.stringify(whole));
+    // the whole: take one off and put a skill used in one's head on, by the tree
+    await page.click('#tree-name .nm-chip__x[data-remove="found-combine-like-terms"]');
+    await ownTap(page, 'found-one-step-equation');
+    ok('own naming: a skill on the list says so in the drawer and can come off', (await text(page, '#tree-details')).includes('This skill is on your list.') && !!(await page.$('#nm-remove-it')));
+    await page.keyboard.press('Escape');
+    await ownPick(page, 'found-combine-like-terms');
+    await ownShot(page, 'own-naming-whole-1280-light-en');
+    const xpBefore = await page.evaluate(() => Number((document.getElementById('hud-xp') || {}).textContent || 0));
+    await page.click('#nm-check');
+    await page.waitForSelector('#nm-results-title');
+    const res = await page.evaluate(() => ({ text: document.getElementById('tree-name').textContent, focus: document.activeElement.id, counts: Object.assign({}, document.querySelector('#tree-name .nm-counts').dataset),
+      rows: Array.from(document.querySelectorAll('#tree-name .nm-res')).map((s) => s.dataset.step + ':' + Array.from(s.querySelectorAll('.nm-row')).map((r) => r.dataset.result + (r.querySelector('.nm-row__icon').textContent ? '' : '!')).join('/')),
+      xp: (document.getElementById('nm-xp') || {}).textContent || '', picking: !!document.querySelector('#tree-explorer .tree-node[aria-pressed]') }));
+    ok('own feedback: per step and for the whole problem, each pick named in words with an icon', res.rows.join(' ') === '1:different 2:match/extra 3:notsure/missed whole:close/match/close' && res.focus === 'nm-results-title', JSON.stringify(res.rows));
+    ok('own feedback: "Different" names the move and what it did with the student\'s own terms', res.text.includes('The checker saw “Combine like terms” on line 1: putting 3x and 5x together on one side.'), res.text);
+    ok('own feedback: match, extra (gently), not sure (stands) and the whole problem\'s close pick are worded kindly', res.text.includes('Match: you named ' + SK('lin-combine-first') + ', the skill the checker saw.') && res.text.includes('The checker didn’t see it here, and that’s okay.') &&
+      res.text.includes('You said “I’m not sure,” and that’s okay.') && res.text.includes('On the tree this problem uses ' + SK('lin-combine-first') + '.') && !/wrong|incorrect|failed/i.test(res.text), res.text);
+    ok('own feedback: the counts, the XP for the match (2) and "never costs anything"', res.counts.m === '2' && res.counts.c === '2' && res.counts.d === '1' && res.counts.u === '1' && res.xp.includes('+2 XP') && res.text.includes('never costs anything') && !res.picking, JSON.stringify(res));
+    const xpAfter = await page.evaluate(() => Number((document.getElementById('hud-xp') || {}).textContent || 0));
+    ok('own feedback: the XP goes into the score', xpAfter - xpBefore === 2, xpBefore + ' -> ' + xpAfter);
+    await ownShot(page, 'own-feedback-1280-light-en');
+    // matched skills light up on the tree; the drawer says "Named it on your own: 1"; the done rule is unchanged
+    await treeShow(page, 'lin-combine-first');
+    const lit = await page.evaluate(() => { const b = document.querySelector('#tree-explorer .tree-node[data-id="lin-combine-first"]'); return { named: b.classList.contains('tree-node--named'), tag: (b.querySelector('.tree-node__named') || {}).textContent, label: b.getAttribute('aria-label'), status: b.dataset.status, other: document.querySelectorAll('#tree-explorer .tree-node--named').length }; });
+    ok('own: the matched skill lights up on the tree, in words as well as its look', lit.named && lit.tag.includes('Named on your own') && lit.label.includes('Named on your own.') && lit.other === 1, JSON.stringify(lit));
+    await page.click('#tree-explorer .tree-node[data-id="lin-combine-first"]');
+    await page.waitForSelector('#tree-details .tree-named');
+    const det = await text(page, '#tree-details');
+    ok('own: the skill\'s drawer says "Named it on your own: 1" for this visit', det.includes('Named it on your own: 1'), det.slice(0, 300));
+    await page.keyboard.press('Escape');
+    // the tutor view's row for the skill: still no step explained (identifyCountsAsExplained is off by default)
+    await page.check('#tree-tutor');
+    await page.click('#tree-explorer .tree-node[data-id="lin-combine-first"]');
+    await page.waitForSelector('#tree-details .tree-tutor-box');
+    const tut = await text(page, '#tree-details .tree-tutor-box');
+    ok('own: naming the skills alone doesn\'t finish a skill (the done rule is unchanged: no step explained, not done)', lit.status !== 'done' && lit.status !== 'refresh' && tut.includes('1 of 3, no step explained yet'), lit.status + ' ' + tut.slice(0, 300));
+    await page.keyboard.press('Escape');
+    await page.uncheck('#tree-tutor');
+    // back to the work: "What you just practiced" names the matched skill; the hand-off card has the naming row
+    await page.click('#view-tab-tree');
+    await page.click('#view-tab-practice');
+    const strip = await text(page, '#tree-strip');
+    ok('own: "What you just practiced" lights the matched skill too', strip.includes('Named on your own: ' + SK('lin-combine-first') + '.'), strip);
+    const offer2 = await text(page, '#nm-offer');
+    ok('own: the offer under "You solved it" keeps the counts and "See your skills"', offer2.includes('Match 2 · Close 2 · Different 1 · Not sure 1') && offer2.includes('See your skills'), offer2);
+    await page.click('#ho-show');
+    const card = await page.evaluate(() => { const li = document.querySelector('#ho-card li[data-skill="lin-combine-first"]'); return { row: li ? li.textContent : '', all: document.getElementById('ho-card').textContent }; });
+    ok('own: the teacher card row says "Named it: matched / close / different / not sure" and the different pick', card.row.includes('named it: matched 1 / close 0 / different 1 / not sure 1') && card.row.includes('picked “' + SK('found-one-step-equation') + '” where the checker saw “Combine like terms”'), card.row);
+    ok('own: the teacher card holds ids and labels only, never the problem or the lines', !card.all.includes('3x') && !card.all.includes('8x') && !card.all.includes('= 20'), card.all);
+    // "Back to my work" from the bar lands on the offer; naming the same problem again counts nothing new
+    const storage = await page.evaluate(() => { const o = {}; try { for (let i = 0; i < localStorage.length; i++) o[localStorage.key(i)] = 1; } catch (e) { /* none */ } let ss = 0; try { ss = sessionStorage.length; } catch (e) { /* none */ } return { local: Object.keys(o), session: ss }; });
+    ok('own: nothing is stored (only the teacher-view toggle may be) and nothing is sent', storage.local.every((k) => k === 'stepcheck-teacher') && storage.session === 0 && sent.length === 0, JSON.stringify(storage) + ' ' + sent.join(', '));
+    ok('own: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- the mock AI coach: the photo of the problem, "Is this your problem?", the AI not sure
+  {
+    const { page, ctx, errors } = await newPage(browser, { mock: true });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    await page.click('#tab-custom');
+    await page.waitForSelector('#own-photo');
+    ok('own photo: with the AI coach on, the box offers a photo of the problem (labeled, with the privacy note)', (await text(page, '#own-photo')).includes('Take or upload a photo of your problem') && (await text(page, '#own-photo-status')).includes('Leave names and personal details out'));
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+    await page.setInputFiles('#own-photo-input', { name: 'problem.png', mimeType: 'image/png', buffer: png });
+    ok('own photo: a chosen photo shows and "Read my problem" turns on', (await text(page, '#own-photo-status')) === 'Photo ready. Press Read my problem.' && !(await page.$eval('#own-photo-read', (b) => b.disabled)) && !!(await page.$('#own-photo-thumb[alt="Your photo of the problem"]')));
+    await page.click('#own-photo-read');
+    await page.waitForSelector('#own-label:has-text("Is this your problem?")');
+    const conf = await page.evaluate(() => ({ value: document.getElementById('custom-problem').value, focus: document.activeElement.id, btn: document.getElementById('own-use').textContent, note: document.getElementById('own-msg').textContent, sheet: document.getElementById('problem-line').textContent }));
+    ok('own photo: the AI\'s reading lands in the editable box as "Is this your problem?", and nothing is solved yet', conf.value === 'Solve 3x + 5x + 4 = 20' && conf.focus === 'custom-problem' && conf.btn === 'Yes, use this problem' && conf.note.includes('Fix anything') && conf.sheet.includes('Type your own problem'), JSON.stringify(conf));
+    const call = await page.evaluate(() => window.__calls.filter((c) => c.kind === 'problem').map((c) => ({ task: c.task, images: c.images, tier: c.modelTier })));
+    ok('own photo: read through the AI object on the existing transcribe path, with the image', call.length === 1 && call[0].task === 'transcribe' && call[0].images && call[0].tier === 'default', JSON.stringify(call));
+    await ownShot(page, 'own-photo-confirm-1280-light-en');
+    await page.fill('#custom-problem', 'Solve 3x + 5x + 4 = 28');
+    await page.click('#own-use');
+    ok('own photo: the student can fix the reading; the button puts their version on the sheet', (await text(page, '#problem-line')).includes('3x + 5x + 4 = 28'));
+    // the AI isn't sure: the student types the problem instead
+    await page.evaluate(() => { window.__problemReply = { problem: 'Solve 2x + 1 = 9 and 3x = 4', sure: false }; });
+    await page.setInputFiles('#own-photo-input', { name: 'problem2.png', mimeType: 'image/png', buffer: png });
+    await page.click('#own-photo-read');
+    await page.waitForSelector('#own-photo-status:has-text("couldn’t read the problem for sure")');
+    const uns = await page.evaluate(() => ({ label: document.getElementById('own-label').textContent, focus: document.activeElement.id, value: document.getElementById('custom-problem').value }));
+    ok('own photo: when the AI isn\'t sure, it asks the student to type the problem (no guess in the box)', uns.label === 'Type your problem' && uns.focus === 'custom-problem' && !uns.value.includes('2x + 1'), JSON.stringify(uns));
+    ok('own photo: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- keyboard only: type, solve, name each step (search, arrow keys, Enter), the whole, check
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const press = async (k, n) => { for (let i = 0; i < (n || 1); i++) await page.keyboard.press(k); };
+    await page.focus('#tab-custom');
+    await press('Enter');
+    await page.focus('#custom-problem');
+    await page.keyboard.type(OWN_PROBLEM);
+    await press('Enter');
+    await page.focus('#line-0');
+    // Enter starts a new line as a copy of the line above (copy-down lines): select it and type over it
+    for (let i = 0; i < OWN_LINES.length; i++) { if (i) { await press('Enter'); await press('Control+A'); } await page.keyboard.type(OWN_LINES[i]); }
+    await page.focus('#btn-check');
+    await press('Enter');
+    await page.waitForSelector('#nm-open');
+    await page.focus('#nm-open');
+    await press('Enter');
+    await page.waitForSelector('#nm-bar-title');
+    const kb0 = await page.evaluate(() => document.activeElement.id);
+    // Tab from the bar reaches the tree's search; a search picks a skill (its drawer opens)
+    let reached = false;
+    for (let i = 0; i < 12 && !reached; i++) { await press('Tab'); reached = await page.evaluate(() => document.activeElement.id === 'te-search'); }
+    await page.keyboard.type('like terms combined first');
+    await press('Enter');
+    await page.waitForSelector('#nm-use');
+    let onUse = false;
+    for (let i = 0; i < 12 && !onUse; i++) { await press('Tab'); onUse = await page.evaluate(() => document.activeElement.id === 'nm-use'); }
+    await press('Enter');
+    await page.waitForSelector('#tree-name .nm-chip[data-id="lin-combine-first"]');
+    const kb1 = await page.evaluate(() => document.activeElement.id);
+    // arrow keys move between skills on the climb
+    await page.focus('#tree-explorer .tree-node[data-id="lin-combine-first"]');
+    const focused = () => page.evaluate(() => { const a = document.activeElement; return a && a.classList.contains('tree-node') ? a.dataset.id : null; });
+    await press('ArrowDown');
+    let moved = await focused();
+    if (moved === 'lin-combine-first') { await press('ArrowUp'); moved = await focused(); }
+    await page.focus('#nm-next');
+    await press('Enter');
+    await page.focus('#nm-unsure');
+    await press('Enter');
+    await page.focus('#nm-unsure');
+    await press('Enter');
+    await page.focus('#nm-check');
+    await press('Enter');
+    await page.waitForSelector('#nm-results-title');
+    const kb2 = await page.evaluate(() => ({ focus: document.activeElement.id, rows: document.querySelectorAll('#tree-name .nm-row').length }));
+    ok('own (keyboard only): type, solve, open the naming, search a skill, use it, move on, "I’m not sure", check', kb0 === 'nm-bar-title' && reached && onUse && kb1 === 'nm-next' && kb2.focus === 'nm-results-title' && kb2.rows > 0, JSON.stringify({ kb0, reached, onUse, kb1, kb2 }));
+    ok('own (keyboard only): arrow keys move between the skills on the tree', !!moved && moved !== 'lin-combine-first', String(moved));
+    await page.focus('#nm-back');
+    await press('Enter');
+    ok('own (keyboard only): "Back to my work" lands on the offer on Practice', await page.evaluate(() => document.activeElement.id === 'nm-open' && !document.getElementById('view-practice').hidden));
+    ok('own (keyboard only): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- Spanish, a phone (320 and 390 px), dark and forced colors
+  for (const v of [{ name: 'es', query: '?lang=es' }, { name: '320', viewport: { width: 320, height: 720 } }, { name: '390-dark-es', viewport: { width: 390, height: 844 }, dark: true, query: '?lang=es' }, { name: 'forced', forced: true }, { name: '1280-dark', dark: true }]) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: v.viewport, dark: v.dark, forced: v.forced, query: v.query });
+    const es = (v.query || '').includes('es');
+    const wide = async () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    await page.click('#tab-custom');
+    await page.fill('#custom-problem', 'hola');
+    await page.click('#own-use');
+    const w0 = await wide();
+    if (es) ok('own (' + v.name + '): the kind note and the forms are in Spanish', (await text(page, '#own-msg')).includes('El revisor todavía no puede leer ese.') && (await text(page, '#own-msg')).includes('Resuelve 3x − 7 = 11'));
+    await ownShot(page, 'own-cant-read-' + v.name);
+    await ownType(page, es ? 'Resuelve ' + OWN_PROBLEM : OWN_PROBLEM);
+    await ownSolve(page);
+    await page.click('#nm-open');
+    await page.waitForSelector('#nm-bar-title');
+    const w1 = await wide();
+    await ownShot(page, 'own-naming-step-' + v.name);
+    await ownTap(page, 'found-one-step-equation');
+    const w2 = await wide();
+    await ownShot(page, 'own-naming-drawer-' + v.name);
+    await page.click('#nm-use');
+    await page.click('#nm-next');
+    await ownPick(page, 'lin-combine-first');
+    await page.click('#nm-next');
+    await page.click('#nm-unsure');
+    const w3 = await wide();
+    await ownShot(page, 'own-naming-whole-' + v.name);
+    await page.click('#nm-check');
+    await page.waitForSelector('#nm-results-title');
+    const w4 = await wide();
+    await page.evaluate(() => document.getElementById('nm-results-title').scrollIntoView({ block: 'start' }));
+    await ownShot(page, 'own-feedback-' + v.name);
+    const t2 = await text(page, '#tree-name');
+    if (es) ok('own (' + v.name + '): the bar and the feedback are in Spanish, with the student\'s own terms', t2.includes('Cómo se comparan tus elecciones') && t2.includes('El revisor vio «Combinar términos semejantes» en la línea 1: juntar 3x y 5x en un lado.') && t2.includes('Coincide') && !/\b(wrong|incorrect)\b/i.test(t2), t2);
+    ok('own (' + v.name + '): no sideways scroll on the box, the bar, the drawer, the whole list or the feedback', [w0, w1, w2, w3, w4].every((x) => x <= 0), JSON.stringify([w0, w1, w2, w3, w4]));
+    if (v.forced) {
+      const look = await page.evaluate(() => { const cs = (sel, p) => { const e = document.querySelector(sel); return e ? getComputedStyle(e)[p] : null; }; return { bar: cs('#tree-name', 'borderTopColor'), row: cs('#tree-name .nm-row', 'borderTopColor'), icon: cs('#tree-name .nm-row--match .nm-row__icon', 'color') }; });
+      ok('own (forced colors): the bar and the rows keep borders, and a match keeps its icon in the system colors', look.bar && look.row && look.icon && look.bar !== 'rgba(0, 0, 0, 0)' && look.row !== 'rgba(0, 0, 0, 0)', JSON.stringify(look));
+    }
+    if (v.dark) {
+      const bg = await page.evaluate(() => getComputedStyle(document.getElementById('tree-name')).backgroundColor);
+      ok('own (' + v.name + '): the bar takes the dark colors', bg === 'rgb(21, 28, 38)', bg);
+    }
+    ok('own (' + v.name + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- the class server: a "My own problem" counts as "custom" in five-field bodies; naming the skills sends nothing
+  {
+    const os = require('os');
+    const { createServer } = require('../server/index.js');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-own-'));
+    const server = createServer({ client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
+      classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } } });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const made = await (await fetch(base + '/api/class', { method: 'POST' })).json();
+    const S1 = await serverPage(browser, base + '/?class=' + made.code);
+    const sp = S1.page;
+    await sp.waitForSelector('#class-leave');
+    const sent = [];
+    sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
+    await ownType(sp);
+    await ownSolve(sp);
+    await sp.waitForTimeout(300);
+    const n0 = sent.length;
+    await sp.click('#nm-open');
+    await ownPick(sp, 'lin-combine-first');
+    await sp.click('#nm-next'); await sp.click('#nm-unsure'); await sp.click('#nm-unsure');
+    await sp.click('#nm-check');
+    await sp.waitForSelector('#nm-results-title');
+    await sp.waitForTimeout(300);
+    const events = sent.filter((x) => x.what === 'POST /api/class/event').map((x) => JSON.parse(x.body));
+    const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'];
+    ok('class + own: "My own problem" counts as "custom" in five-field bodies, finished once; naming the skills sends nothing', sent.every((x) => x.what === 'POST /api/class/event') && events.length === 1 && n0 === 1 &&
+      events.every((b) => Object.keys(b).every((k) => FIELDS.includes(k)) && b.problem === 'custom') && events[0].outcome === 'finished', JSON.stringify(sent));
+    ok('class + own: no page errors', S1.errors.length === 0, S1.errors.join(' | '));
+    await S1.ctx.close();
+    await new Promise((r) => server.close(r));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 async function finish() {
   await browser.close();
   const failed = results.filter((r) => !r.pass);
@@ -841,6 +1173,8 @@ let browser;
   browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
   // E2E_ONLY=explorer runs the skill tree explorer's checks alone (for working on dist/tree-explorer.html)
   if (process.env.E2E_ONLY === 'explorer') { await explorerChecks(browser); await finish(); return; }
+  // E2E_ONLY=own runs Part B's checks alone ("My own problem" and naming the skills)
+  if (process.env.E2E_ONLY === 'own') { await ownChecks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -6848,6 +7182,9 @@ let browser;
     ok('4q grid (' + mode + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+
+  // ------------------------------------------------ 4s. Part B: "My own problem" and naming the skills on the tree
+  await ownChecks(browser);
 
   // ------------------------------------------------ the skill tree explorer (dist/tree-explorer.html)
   await explorerChecks(browser);
