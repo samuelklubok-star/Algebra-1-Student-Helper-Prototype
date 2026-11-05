@@ -4216,6 +4216,29 @@ let browser;
       ok('skill tree: opened with a link, no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
+    // Part A review: coming back to the tree after work on Practice (a typed link, Back, Forward) draws the whole tab
+    // fresh: the rocket bar's XP and words, the save code, the region's name in the page's language
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      const tab = () => page.evaluate(() => ({ tree: !document.getElementById('view-tree').hidden, xp: document.getElementById('hud-xp').textContent, save: document.getElementById('save-code').textContent,
+        hud: document.getElementById('tree-hud').textContent, title: (document.getElementById('te-branch-title') || {}).textContent || '', hash: location.hash }));
+      await page.click('#view-tab-tree');
+      await page.click('.te-board .te-card[data-unit="linear-equations"]');
+      await shownIs(page, '#branch-linear-equations');
+      const t0 = await tab();
+      await page.click('#view-tab-practice');
+      await page.click('#btn-clear');
+      await solveOnPage(page, require('../src/problems.js').problems.find((p) => p.id === 'lin-1'));
+      await page.waitForSelector('#tree-strip .tree-strip__go');
+      await page.click('#lang-toggle');
+      await page.evaluate(() => { location.hash = '#branch-quadratics'; });
+      await shownIs(page, '#branch-quadratics');
+      const typed = await tab();
+      ok('skill tree: a typed link from Practice draws the whole tab fresh: the XP and the save code after a solve, the rocket bar and the region in the page\'s new language',
+        typed.tree && t0.xp === '0' && Number(typed.xp) > 0 && typed.save !== t0.save && typed.hud.includes('Listo para el Regents') && typed.title.includes('Cuadráticas'), JSON.stringify([t0, typed]));
+      ok('skill tree: coming back to the tree, no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
     // phone width: no page scroll sideways (map list, a climb, the drawer), the drawer is a bottom sheet, tap targets
     for (const vw of [320, 390]) {
       const { page, ctx, errors } = await newPage(browser, { viewport: { width: vw, height: 800 }, scale: 2 });

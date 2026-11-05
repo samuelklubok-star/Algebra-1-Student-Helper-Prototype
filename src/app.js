@@ -5202,6 +5202,12 @@
       try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) { /* the address keeps it */ }
     }
     if (focusTab) $('view-tab-' + name).focus();
+    // the tree asked (Back, Forward or a typed link): the explorer draws its view next, in the page's language, and
+    // the rest of the tab (the rocket bar, the quest, the missions, the save code, ...) is drawn fresh here
+    if (name === 'tree' && fromTree && was !== 'tree') {
+      if (tree.x && tree.xLang !== lang) { tree.xLang = lang; tree.x.setModel(treeModel(), lang); }
+      renderTreeRest();
+    }
     if (name === 'tree' && !fromTree) {
       renderTree();
       // the address shows the tree's view, so a link to it works
@@ -5324,6 +5330,10 @@
       var a = document.activeElement, typing = a && a.id === 'unl-answer';
       if (typing) tree.x.renderView(); else tree.x.render();
     }
+    renderTreeRest();
+  }
+  // everything on the tree tab around the explorer: drawn by renderTree, and when Back or a typed link opens the tab
+  function renderTreeRest() {
     renderTreeTutor();
     renderTreeLegend();
     renderGame();
