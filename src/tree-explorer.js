@@ -885,6 +885,8 @@
         on: { click: function () { st.opener = prefix + '-' + id; go('#skill-' + id); } } }, [icon(M.skills[id].unit, 'te-icon--sm'), skillName(id), extra ? h('span', { 'class': 'te-link__extra' }, [' · ', extra]) : null]);
     }
     function say(text) { els.live.textContent = ''; els.live.textContent = text; }
+    // a sentence for a label: a period after words that don't end in one already (never "launch!.")
+    function endDot(x) { x = String(x); return /[.!?…]$/.test(x) ? x : x + '.'; }
 
     // ---------------------------------------------------------------- the view: world map or branch
     function renderView() {
@@ -913,13 +915,13 @@
         s('circle', { cx: 12, cy: 12, r: r, 'class': 'te-ring__track' }),
         frac > 0 ? s('circle', { cx: 12, cy: 12, r: r, 'class': 'te-ring__fill', 'stroke-dasharray': (len * frac).toFixed(2) + ' ' + len.toFixed(2), transform: 'rotate(-90 12 12)' }) : null]);
       kids.push(h('span', { 'class': 'te-card__ring' }, [ring, h('span', { text: W('tx-card-done', { n: done, total: total }) })]));
-      words.push(W('tx-card-done', { n: done, total: total }) + '.');
-      if (S && S.hereUnit === u) { kids.push(h('span', { 'class': 'te-badge te-badge--here', 'data-here': 'true' }, [rocketIcon(), ' ' + W('tx-here')])); words.push(W('tx-here') + '.'); }
+      words.push(endDot(W('tx-card-done', { n: done, total: total })));
+      if (S && S.hereUnit === u) { kids.push(h('span', { 'class': 'te-badge te-badge--here', 'data-here': 'true' }, [rocketIcon(), ' ' + W('tx-here')])); words.push(endDot(W('tx-here'))); }
       var quest = (mk.quest || []).filter(function (id) { return M.skills[id] && M.skills[id].unit === u; });
-      if (quest.length) { kids.push(h('span', { 'class': 'te-badge te-badge--quest', 'data-quest': 'true' }, [h('span', { 'aria-hidden': 'true', text: '◆ ' }), W('quest-aria')])); words.push(W('quest-aria') + '.'); }
+      if (quest.length) { kids.push(h('span', { 'class': 'te-badge te-badge--quest', 'data-quest': 'true' }, [h('span', { 'aria-hidden': 'true', text: '◆ ' }), W('quest-aria')])); words.push(endDot(W('quest-aria'))); }
       var ms = (mk.missions || {})[u];
-      if (ms) { kids.push(h('span', { 'class': 'te-card__boss te-mission te-mission--' + ms.status, 'data-mission': ms.status }, [h('span', { 'aria-hidden': 'true', text: (ms.status === 'launched' ? '✓' : ms.status === 'ready' ? '▲' : '♛') + ' ' }), ms.short])); words.push(ms.short + '.'); }
-      if (lit) { kids.push(h('span', { 'class': 'te-badge te-badge--lit', text: '★ ' + W('tx-lit', { n: lit }) })); words.push(W('tx-lit', { n: lit }) + '.'); }
+      if (ms) { kids.push(h('span', { 'class': 'te-card__boss te-mission te-mission--' + ms.status, 'data-mission': ms.status }, [h('span', { 'aria-hidden': 'true', text: (ms.status === 'launched' ? '✓' : ms.status === 'ready' ? '▲' : '♛') + ' ' }), ms.short])); words.push(endDot(ms.short)); }
+      if (lit) { kids.push(h('span', { 'class': 'te-badge te-badge--lit', text: '★ ' + W('tx-lit', { n: lit }) })); words.push(endDot(W('tx-lit', { n: lit }))); }
       return { kids: kids, info: { lit: lit, matches: 0 }, label: R.name + '. ' + words.join(' ') + ' ' + W('tx-open-region') };
     }
     function cardBody(u, L, F, S) {
