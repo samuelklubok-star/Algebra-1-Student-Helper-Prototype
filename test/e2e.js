@@ -710,6 +710,17 @@ async function explorerChecks(browser) {
     await page.waitForSelector('.te-map .te-board .te-badge--here');
     const here = await page.evaluate(() => Array.from(document.querySelectorAll('.te-board .te-badge--here')).map((b) => b.closest('.te-card').dataset.unit));
     ok('explorer: the student preview puts "You are here" and a progress ring on the map', here.join() === 'linear-equations' && await page.evaluate(() => document.querySelectorAll('.te-board .te-ring').length === 11));
+    // the student tab's own styles (src/tree-explorer.css, src/style.css) stay under .te-student: none reaches this page
+    const leak = await page.evaluate(() => {
+      const box = document.createElement('div');
+      box.innerHTML = '<div class="te-st-refresh"><button class="te-skill" aria-pressed="true"></button><button class="te-skill"></button></div><div class="te-boss"></div><span class="te-badge te-badge--here"></span>';
+      document.getElementById('te-root').appendChild(box);
+      const cs = (sel) => getComputedStyle(box.querySelector(sel)), b = box.querySelectorAll('.te-skill');
+      const r = { glow: cs('.te-skill').animationName, pressed: getComputedStyle(b[0]).boxShadow === getComputedStyle(b[1]).boxShadow, wrap: cs('.te-boss').flexWrap, here: cs('.te-badge--here').display };
+      box.remove();
+      return r;
+    });
+    ok('explorer: the student tab\'s own styles never reach this page (no refresh glow, no pressed ring, the boss row and "You are here" as before)', leak.glow === 'none' && leak.pressed && leak.wrap === 'nowrap' && leak.here !== 'inline-flex', JSON.stringify(leak));
     await page.selectOption('#te-example', 'new');
     await page.evaluate(() => { location.hash = '#branch-foundations'; });
     await shown(page);
@@ -759,7 +770,7 @@ async function explorerChecks(browser) {
     await shown(page);
     await page.waitForTimeout(150);
     const sheet = await page.evaluate(() => { const p = document.getElementById('te-panel'), r = p.getBoundingClientRect(), n = document.querySelector('.te-node[data-id="lin-combine-first"] .te-skill').getBoundingClientRect(); return { pos: getComputedStyle(p).position, bottom: Math.round(r.bottom), top: r.top, h: window.innerHeight, nodeTop: n.top, nodeBottom: n.bottom }; });
-    ok('explorer, phone: the drawer is a bottom sheet and the selected skill stays in view above it', sheet.pos === 'fixed' && sheet.bottom === sheet.h && sheet.nodeTop >= -1 && sheet.nodeBottom <= sheet.top + 1, JSON.stringify(sheet));
+    ok('explorer, phone: the drawer is a bottom sheet and the selected skill stays in view above it', sheet.pos === 'fixed' && sheet.bottom === sheet.h && sheet.nodeTop >= 0 && sheet.nodeBottom <= sheet.top + 1, JSON.stringify(sheet));
     await page.screenshot({ path: path.join(SHOTS, 'explorer-phone-sheet.png') });
     allErrors.push(...errors);
     await ctx.close();
