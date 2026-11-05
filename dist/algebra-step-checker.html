@@ -468,10 +468,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 
 /* the skill tree (Part A): the explorer's world map and climbs (src/tree-explorer.css) with this page's skill panel in
    the drawer; the marks the page adds to a skill's button (.tree-node: the tutor view, the map review, a smaller step) */
-.tree-intro, .tree-scroll-note, .tree-names { color: var(--ink-2); max-width: 44rem; }
-.tree-names:empty { display: none; }
+.tree-intro, .tree-scroll-note { color: var(--ink-2); max-width: 44rem; }
 .tree-node__meta { display: block; max-width: 100%; font-size: .75rem; color: var(--ink-2); font-family: ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
-.te-st-refresh .te-skill { box-shadow: 0 0 0 4px var(--mark), var(--shadow); animation: tree-glow 2.4s ease-in-out infinite; }
+.te-student .te-st-refresh .te-skill { box-shadow: 0 0 0 4px var(--mark), var(--shadow); animation: tree-glow 2.4s ease-in-out infinite; }
 .tree-details { border: 1px solid var(--rule); border-radius: 12px; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .6rem; }
 .tree-details h3 { font-size: 1.1rem; }
 .tree-details__branch { color: var(--ink-2); font-size: .92rem; }
@@ -1410,18 +1409,18 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-rocket__body { fill: var(--rc, var(--pen)); stroke: var(--ink); stroke-width: 1.2; }
 .te-rocket__fins { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .te-rocket__window { fill: var(--sheet); stroke: var(--ink); stroke-width: 1; }
-.te-badge--here { display: inline-flex; align-items: center; gap: .2rem; }
+.te-student .te-badge--here { display: inline-flex; align-items: center; gap: .2rem; }
 .te-badge--quest { border-color: var(--rc); }
 .te-mission { font-weight: 700; }
 .te-mission--ready { color: var(--ink); }
 .te-mission--launched { color: var(--ok); }
 .te-card .te-mission--locked { color: var(--ink-2); font-weight: 600; }
-.te-boss { flex-wrap: wrap; }
+.te-student .te-boss { flex-wrap: wrap; }
 .te-boss__words { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
 .te-tag--quest { background: var(--rc-soft); color: var(--ink); border: 1px solid var(--rc); }
 .te-tag--used { background: var(--mark-soft); color: var(--ink); border: 1px solid var(--ink-3); }
 .te-tag--bonus { font-weight: 700; color: var(--ink-2); }
-.te-skill[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--pen); }
+.te-student .te-skill[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--pen); }
 .te-panel .tree-details { border: 0; padding: 0; }
 .te-panel .te-panel__where { font-weight: 700; color: var(--ink); min-width: 0; }
 .te-goalbox { display: flex; flex-direction: column; gap: .45rem; border-top: 1px solid var(--rule); padding-top: .7rem; }
@@ -1432,7 +1431,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 @media (forced-colors: active) {
   .te-rocket__body { fill: CanvasText; stroke: CanvasText; }
   .te-rocket__fins, .te-rocket__window { stroke: CanvasText; }
-  .te-skill[aria-pressed="true"] { outline: 3px solid Highlight; }
+  .te-student .te-skill[aria-pressed="true"] { outline: 3px solid Highlight; }
 }
 .te-student .te-icon--sm { width: auto; min-width: 1.6rem; height: 1.6rem; padding: 0 .15rem; }
 .te-student .te-icon--sm .te-icon__text { font-size: .75rem; }
@@ -14597,8 +14596,6 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'tree-title': 'Your skill tree',
     'tree-intro': 'Each region on the map is one part of Algebra 1. Open a region to climb it one skill at a time, from the bottom up.',
     'tree-scroll': 'Pick a skill to see what it needs first and what it opens up.',
-    'tree-aria': 'Skills, from the starting skills at the bottom to the hardest at the top',
-    'tree-node-aria': '{name}. {branch}, {status}.', 'tree-node-aria-bonus': '{name}. {branch}, bonus skill, {status}.',
     // progress on the tree (T2)
     'tree-legend': 'What the marks mean',
     'tree-st-locked': 'Locked', 'tree-st-open': 'Open', 'tree-st-working': 'Working on it', 'tree-st-done': 'Done',
@@ -14816,7 +14813,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'tx-needs': 'Needs:', 'tx-chips-aria': 'Needs from other regions', 'tx-chip-aria': 'Needs {skill}, in {region}. Go there.',
     'tx-regions': 'Regions', 'tx-back-map': '← World map', 'tx-prev': '← Before: {name}', 'tx-next': 'Next: {name} →',
     'tx-climb': '{n} skills, climbing from the bottom up.', 'tx-climb-one': '{n} skill, climbing from the bottom up.',
-    'tx-climb-help': 'A chip names a skill it needs from another region. Arrow keys move between skills.',
+    'tx-climb-help': 'A chip names a skill it needs from another region. Arrow keys move between skills, and Tab goes on to a skill’s chips.',
     'tx-soon-hidden': 'Coming soon hidden: {n}.',
     'tx-close': 'Close', 'tx-close-aria': 'Close (Escape)',
     'tx-goal-set': 'Set as goal', 'tx-goal-clear': 'Goal set: clear it', 'tx-goal-said': 'Goal set. Its route is lit and listed below.', 'tx-goal-cleared': 'Goal cleared.',
@@ -15705,8 +15702,6 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'tree-title': 'Tu árbol de habilidades',
     'tree-intro': 'Cada región del mapa es una parte de Álgebra 1. Abre una región para subirla habilidad por habilidad, desde abajo.',
     'tree-scroll': 'Elige una habilidad para ver qué necesita antes y qué abre.',
-    'tree-aria': 'Habilidades, desde las de inicio abajo hasta las más difíciles arriba',
-    'tree-node-aria': '{name}. {branch}, {status}.', 'tree-node-aria-bonus': '{name}. {branch}, habilidad extra, {status}.',
     'tree-legend': 'Qué significan las marcas',
     'tree-st-locked': 'Cerrada', 'tree-st-open': 'Abierta', 'tree-st-working': 'Trabajando en ella', 'tree-st-done': 'Hecha',
     'tree-st-refresh': 'Lista para repasar', 'tree-st-soon': 'Muy pronto',
@@ -15801,7 +15796,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'rk-map-aria': 'Mapa del viaje: en {stop}, parada {n} de {all}.',
     'rk-next-problem': 'Siguiente mejora: resuelve {n} problema más para {what}.', 'rk-next-problems': 'Siguiente mejora: resuelve {n} problemas más para {what}.',
     'rk-next-skill': 'Siguiente pieza: termina una habilidad más para {what}.',
-    'rk-next-quest': 'Siguiente: termina la misión de hoy para {what}.',
+    'rk-next-quest': 'Siguiente: termina el reto de hoy para {what}.',
     'rk-next-streak': 'Siguiente: {n} día más de racha para una estela más larga.', 'rk-next-streaks': 'Siguiente: {n} días más de racha para una estela más larga.',
     'rk-next-launch': 'Siguiente viaje: resuelve una misión sin ayuda para llegar a {what}.',
     'rk-next-none': 'Todo está armado. Sigue volando.',
@@ -15814,15 +15809,15 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'rk-stop-pad': 'la plataforma', 'rk-stop-orbit': 'la órbita', 'rk-stop-moon': 'la Luna', 'rk-stop-mars': 'Marte', 'rk-stop-asteroids': 'el cinturón de asteroides', 'rk-stop-jupiter': 'Júpiter', 'rk-stop-saturn': 'Saturno',
     'hud-next': 'Lo siguiente en tu camino:',
     'hud-see': 'Verla en el árbol',
-    'quest-aria': 'Misión de hoy',
-    'quest-title': 'Misión de hoy (unos 10 minutos)',
+    'quest-aria': 'Reto de hoy',
+    'quest-title': 'Reto de hoy (unos 10 minutos)',
     'quest-skill': 'Resuelve {n} problemas de {skill} sin pistas.',
     'quest-count': '({n} de {need})',
     'quest-refresh': 'Repasa {skill}: resuelve un problema sin pistas.',
     'quest-none': 'Haz la prueba inicial o practica cualquier habilidad abierta.',
-    'quest-reward': 'Termina la misión y gana {xp} XP.',
-    'quest-done': '¡Misión terminada! Ganaste {xp} XP hoy.',
-    'quest-go': 'Empezar la misión',
+    'quest-reward': 'Termina el reto y gana {xp} XP.',
+    'quest-done': '¡Reto terminado! Ganaste {xp} XP hoy.',
+    'quest-go': 'Empezar el reto',
     'missions-aria': 'Lanzamientos',
     'missions-title': 'Lanzamientos',
     'mission-locked': 'Termina {n} habilidades más para abrir el lanzamiento.',
@@ -15850,7 +15845,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'ab-formula-key-tip': 'Cuando factorizar es difícil, la fórmula cuadrática funciona con toda cuadrática.',
     'game-xp': '+{n} XP en total.',
     'game-ability': 'Nueva herramienta en tu caja: {name}.',
-    'game-quest': '¡La misión de hoy está terminada!',
+    'game-quest': '¡El reto de hoy está terminado!',
     'game-streak': 'Racha: {n} días.', 'game-streak-one': 'Empezó tu racha: 1 día.',
     'game-streak-freeze': 'Racha: {n} días. Un día de pausa cubrió el día que faltaste.',
     'game-launch': '¡Despegue! Terminaste el lanzamiento de {branch}.',
@@ -15915,7 +15910,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'tx-needs': 'Necesita:', 'tx-chips-aria': 'Lo que necesita de otras regiones', 'tx-chip-aria': 'Necesita {skill}, en {region}. Ve allí.',
     'tx-regions': 'Regiones', 'tx-back-map': '← Mapa del mundo', 'tx-prev': '← Antes: {name}', 'tx-next': 'Siguiente: {name} →',
     'tx-climb': '{n} habilidades, subiendo desde abajo.', 'tx-climb-one': '{n} habilidad, subiendo desde abajo.',
-    'tx-climb-help': 'Una etiqueta nombra una habilidad que necesita de otra región. Las flechas te mueven entre habilidades.',
+    'tx-climb-help': 'Una etiqueta nombra una habilidad que necesita de otra región. Las flechas te mueven entre habilidades, y Tab pasa a sus etiquetas.',
     'tx-soon-hidden': 'Ocultas porque llegan pronto: {n}.',
     'tx-close': 'Cerrar', 'tx-close-aria': 'Cerrar (Escape)',
     'tx-goal-set': 'Elegir como meta', 'tx-goal-clear': 'Meta elegida: quitarla', 'tx-goal-said': 'Meta elegida. Su camino está iluminado y en la lista de abajo.', 'tx-goal-cleared': 'Meta quitada.',
@@ -19390,6 +19385,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     function buildBar() {
       var typed = student && els.search ? els.search.value : '', hadFocus = student && els.search && doc.activeElement === els.search;
       clear(els.bar);
+      if (student) { els.bar.setAttribute('aria-label', W('tx-bar-aria')); els.panel.setAttribute('aria-label', W('tx-panel-aria')); }   // again on a language change
       var searchBox = h('div', { 'class': 'te-search' });
       searchBox.appendChild(h('label', { 'for': 'te-search', text: student ? W('tx-search') : 'Find a skill' }));
       els.search = h('input', { id: 'te-search', type: 'search', autocomplete: 'off', placeholder: student ? W('tx-search-try') : 'Try “slope” or “factor”', 'aria-describedby': 'te-search-help', 'aria-controls': 'te-search-list' });
@@ -19479,6 +19475,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
         on: { click: function () { st.opener = prefix + '-' + id; go('#skill-' + id); } } }, [icon(M.skills[id].unit, 'te-icon--sm'), skillName(id), extra ? h('span', { 'class': 'te-link__extra' }, [' · ', extra]) : null]);
     }
     function say(text) { els.live.textContent = ''; els.live.textContent = text; }
+    // a sentence for a label: a period after words that don't end in one already (never "launch!.")
+    function endDot(x) { x = String(x); return /[.!?…]$/.test(x) ? x : x + '.'; }
 
     // ---------------------------------------------------------------- the view: world map or branch
     function renderView() {
@@ -19507,13 +19505,13 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
         s('circle', { cx: 12, cy: 12, r: r, 'class': 'te-ring__track' }),
         frac > 0 ? s('circle', { cx: 12, cy: 12, r: r, 'class': 'te-ring__fill', 'stroke-dasharray': (len * frac).toFixed(2) + ' ' + len.toFixed(2), transform: 'rotate(-90 12 12)' }) : null]);
       kids.push(h('span', { 'class': 'te-card__ring' }, [ring, h('span', { text: W('tx-card-done', { n: done, total: total }) })]));
-      words.push(W('tx-card-done', { n: done, total: total }) + '.');
-      if (S && S.hereUnit === u) { kids.push(h('span', { 'class': 'te-badge te-badge--here', 'data-here': 'true' }, [rocketIcon(), ' ' + W('tx-here')])); words.push(W('tx-here') + '.'); }
+      words.push(endDot(W('tx-card-done', { n: done, total: total })));
+      if (S && S.hereUnit === u) { kids.push(h('span', { 'class': 'te-badge te-badge--here', 'data-here': 'true' }, [rocketIcon(), ' ' + W('tx-here')])); words.push(endDot(W('tx-here'))); }
       var quest = (mk.quest || []).filter(function (id) { return M.skills[id] && M.skills[id].unit === u; });
-      if (quest.length) { kids.push(h('span', { 'class': 'te-badge te-badge--quest', 'data-quest': 'true' }, [h('span', { 'aria-hidden': 'true', text: '◆ ' }), W('quest-aria')])); words.push(W('quest-aria') + '.'); }
+      if (quest.length) { kids.push(h('span', { 'class': 'te-badge te-badge--quest', 'data-quest': 'true' }, [h('span', { 'aria-hidden': 'true', text: '◆ ' }), W('quest-aria')])); words.push(endDot(W('quest-aria'))); }
       var ms = (mk.missions || {})[u];
-      if (ms) { kids.push(h('span', { 'class': 'te-card__boss te-mission te-mission--' + ms.status, 'data-mission': ms.status }, [h('span', { 'aria-hidden': 'true', text: (ms.status === 'launched' ? '✓' : ms.status === 'ready' ? '▲' : '♛') + ' ' }), ms.short])); words.push(ms.short + '.'); }
-      if (lit) { kids.push(h('span', { 'class': 'te-badge te-badge--lit', text: '★ ' + W('tx-lit', { n: lit }) })); words.push(W('tx-lit', { n: lit }) + '.'); }
+      if (ms) { kids.push(h('span', { 'class': 'te-card__boss te-mission te-mission--' + ms.status, 'data-mission': ms.status }, [h('span', { 'aria-hidden': 'true', text: (ms.status === 'launched' ? '✓' : ms.status === 'ready' ? '▲' : '♛') + ' ' }), ms.short])); words.push(endDot(ms.short)); }
+      if (lit) { kids.push(h('span', { 'class': 'te-badge te-badge--lit', text: '★ ' + W('tx-lit', { n: lit }) })); words.push(endDot(W('tx-lit', { n: lit }))); }
       return { kids: kids, info: { lit: lit, matches: 0 }, label: R.name + '. ' + words.join(' ') + ' ' + W('tx-open-region') };
     }
     function cardBody(u, L, F, S) {
@@ -19650,15 +19648,15 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       if (st.filter && F[id]) label += ' Matches the filter.';
       if (!student) label += ' Needs ' + k.prereqs.length + ', opens ' + k.opens.length + '.';
       var btn = h('button', { type: 'button', 'class': 'te-skill' + (student ? ' tree-node' + (k.enrichment ? ' tree-node--bonus' : '') : ''), 'data-key': 'skill-' + id, 'data-id': id, 'data-status': student && sb.code ? sb.code : null,
-        'aria-label': label, 'aria-current': st.skill === id ? 'true' : null, 'aria-pressed': pk ? (has(pk.picked || [], id) ? 'true' : 'false') : null,
-        on: { click: function () { if (pk) { pk.onPick(id); return; } st.opener = 'skill-' + id; go('#skill-' + id); }, keydown: climbKeys } }, bits);
+        'aria-label': label, 'aria-current': st.skill === id ? 'true' : null, 'aria-pressed': pk ? (has(pk.picked || [], id) ? 'true' : 'false') : null, tabindex: student ? -1 : null,
+        on: { click: function () { if (pk) { pk.onPick(id); return; } st.opener = 'skill-' + id; go('#skill-' + id); }, keydown: climbKeys, focus: function () { if (student) rove(id); } } }, bits);
       if (student && opts.decorate) opts.decorate(btn, id);
       node.appendChild(btn);
       if (k.chips.length) {
         var ul = h('ul', { 'class': 'te-chips', 'aria-label': student ? W('tx-chips-aria') : 'Needs from other branches' });
         k.chips.forEach(function (c) {
           var lit = L && L.roles[c.needs];
-          ul.appendChild(h('li', {}, [h('button', { type: 'button', 'class': 'te-chip' + (lit ? ' is-lit' : ''), 'data-key': 'chip-' + id + '-' + c.needs, 'data-needs': c.needs, style: regionStyle(c.unit),
+          ul.appendChild(h('li', {}, [h('button', { type: 'button', 'class': 'te-chip' + (lit ? ' is-lit' : ''), 'data-key': 'chip-' + id + '-' + c.needs, 'data-needs': c.needs, style: regionStyle(c.unit), tabindex: student ? -1 : null,
             'aria-label': student ? W('tx-chip-aria', { skill: nameOf(c.needs), region: M.regions[c.unit].name }) : 'Needs: ' + M.skills[c.needs].name + ', in ' + M.regions[c.unit].name + (lit ? ' (lit)' : '') + '. Go there.',
             on: { click: function () { st.opener = 'skill-' + c.needs; go('#skill-' + c.needs); } } }, [icon(c.unit, 'te-icon--sm'), h('span', { text: student ? W('tx-needs') + ' ' : 'Needs: ' }), skillName(c.needs), h('span', { 'class': 'te-chip__where' }, [' · ', regionName(c.unit)])])]));
         });
@@ -19709,6 +19707,11 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       climb.appendChild(rows);
       sec.appendChild(climb);
       els.view.appendChild(sec);
+      if (student) {
+        // the climb's one Tab stop: the skill last focused or picked here, else the first skill at the bottom
+        var inClimb = function (x) { return !!x && !!rows.querySelector('.te-skill[data-id="' + x + '"]'); }, lastRow = rows.querySelector('.te-row:last-child .te-skill');
+        rove(inClimb(st.rove) ? st.rove : inClimb(st.skill) ? st.skill : lastRow ? lastRow.getAttribute('data-id') : null);
+      }
       var draw = function () { drawLines(u, climb, lines, L); };
       draw();
       if (win.requestAnimationFrame) win.requestAnimationFrame(draw);
@@ -19733,6 +19736,16 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
         svg.appendChild(s('path', { d: 'M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'C' + x1.toFixed(1) + ' ' + my.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + my.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1),
           'class': 'te-line' + (lit ? ' is-lit' : '') + (L && !lit ? ' is-dim' : ''), 'data-from': e.from, 'data-to': e.to }));
       });
+    }
+    // student mode: a climb is one Tab stop (a roving tabindex): only one skill has tabindex 0, the one last focused or
+    // picked; the arrow keys (climbKeys) move between the skills, and Tab from that skill goes on to its own chips (the
+    // other skills' chips wait until their skill is focused), then out of the climb
+    function rove(id) {
+      var climb = els.view.querySelector('.te-climb');
+      if (!climb || !id) return;
+      st.rove = id;
+      Array.prototype.forEach.call(climb.querySelectorAll('.te-skill'), function (b) { b.tabIndex = b.getAttribute('data-id') === id ? 0 : -1; });
+      Array.prototype.forEach.call(climb.querySelectorAll('.te-chip'), function (c) { var n = c.closest ? c.closest('.te-node') : null; c.tabIndex = n && n.getAttribute('data-id') === id ? 0 : -1; });
     }
     // arrow keys in the climb: left and right along a row, up and down to the nearest skill in the row above or below
     function climbKeys(e) {
@@ -20074,9 +20087,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       if (r.problem) { st.light = { kind: 'problem', id: r.problem }; st.demo = false; st.panel = 'problems'; }
       else if (r.standard) { st.light = { kind: 'standard', id: r.standard }; st.panel = 'standards'; }
       else if (r.skill) {
-        st.view = 'branch'; st.unit = r.unit; st.skill = r.skill; st.panel = 'skill';
+        st.view = 'branch'; st.unit = r.unit; st.skill = r.skill; st.panel = 'skill'; st.rove = r.skill;
         if (!(st.light && st.light.kind === 'goal' && st.light.id === r.skill)) st.light = { kind: 'skill', id: r.skill };
-      } else if (r.view === 'branch') { st.view = 'branch'; st.unit = r.unit; if (st.skill && M.skills[st.skill].unit !== r.unit && st.panel === 'skill') st.panel = null; }
+      } else if (r.view === 'branch') { st.view = 'branch'; st.unit = r.unit; if (st.skill && (student || M.skills[st.skill].unit !== r.unit) && st.panel === 'skill') st.panel = null; }   // student: a region's link has no drawer
       else { st.view = 'map'; st.unit = null; if (st.panel === 'skill') st.panel = null; }
       if (r.view === 'map' || r.view === 'branch') { if (!r.skill && st.light && st.light.kind === 'skill') st.light = null; }
       if (student && opts.onSelect) opts.onSelect(st.panel === 'skill' ? st.skill : null);
@@ -20095,7 +20108,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
         if (r.problem && focusKey('problem-' + r.problem)) return;
         if (r.standard && focusKey('stdbtn-' + r.standard)) return;
         if (t) t.focus({ preventScroll: true });
-      } else if (r.view === 'branch') { focusKey('skill-' + (M.regions[r.unit].rows[0] || [])[0]) || els.view.focus(); }
+      } else if (r.view === 'branch') { (student && st.skill && M.skills[st.skill].unit === r.unit && focusKey('skill-' + st.skill)) || focusKey('skill-' + (M.regions[r.unit].rows[0] || [])[0]) || els.view.focus(); }
       else if (st.unit === null && st.lastUnit) focusKey('card-' + st.lastUnit) || focusKey('lcard-' + st.lastUnit) || els.view.focus();
       st.lastUnit = r.view === 'branch' ? r.unit : st.lastUnit;
     }
@@ -20103,6 +20116,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       if (e.key !== 'Escape' || !st.panel) return;
       var t = e.target;
       if (student && !(t && rootEl.contains(t))) return;   // the student page: only an Escape inside the tree tab
+      // the student page: Escape in a field with words typed in it (the unlock check's answer) keeps the drawer and the words
+      if (student && t && t.value && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|number|tel|email|url)$/.test(t.type || 'text')))) return;
       if (t && t.tagName === 'TEXTAREA' && t.value && !e.shiftKey) { /* Escape in a note still closes: the note is kept */ }
       e.preventDefault();
       closePanel();
@@ -31498,16 +31513,19 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       if (g2 && state.treeNote.game) { state.treeNote.game.xp += g2.xp; state.treeNote.game.abilities = state.treeNote.game.abilities.concat(g2.abilities); }
     }
   }
-  // Under "You solved it": where the main skill stands on the tree
+  // Under "You solved it": where the main skill stands on the tree. With "What you just practiced" below it (the
+  // card says the progress, once, as its status, and has "Open it on your tree"), the box leaves out its own progress
+  // line and button and keeps the rest: done, newly open, the explanation still needed, the XP, the streak, the quest.
   function treeNoteBox(body) {
     var N = state.treeNote;
     if (!progReady() || !N || N.key !== problemKey()) return;
-    var lines = [], v = N.view;
+    var lines = [], v = N.view, card = !!stripText();
     N.done.forEach(function (id) { lines.push(t('tree-fb-done', { skill: skillName(id) })); });
     if (!v || v.status === 'soon') { /* nothing to count yet */ }
     else if (N.done.indexOf(N.skill) < 0 && v.status !== 'done' && v.status !== 'refresh') {
-      lines.push(t('tree-fb-progress', { skill: skillName(N.skill), n: Math.min(v.clean, v.need), need: v.need }) +
-        (v.clean >= v.need && v.needExplanation && !v.explained ? ' ' + t('tree-fb-explain') : ''));
+      var explain = v.clean >= v.need && v.needExplanation && !v.explained;
+      if (!card) lines.push(t('tree-fb-progress', { skill: skillName(N.skill), n: Math.min(v.clean, v.need), need: v.need }) + (explain ? ' ' + t('tree-fb-explain') : ''));
+      else if (explain) lines.push(t('tree-fb-explain'));
     }
     N.opened.forEach(function (id) { lines.push(t('tree-fb-opened', { skill: skillName(id) })); });
     var Gn = N.game;
@@ -31526,7 +31544,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     var box = h('div', { class: 'tree-note' }, h('span', { class: 'tree-note__icon', 'aria-hidden': 'true', text: '▲' }));
     var col = h('div');
     lines.forEach(function (l) { col.appendChild(h('p', { text: l })); });
-    col.appendChild(h('button', { type: 'button', class: 'btn btn--quiet tree-note__go', onclick: function () { selectSkill(N.done[0] || N.skill, true); } }, t('tree-fb-see')));
+    if (!card) col.appendChild(h('button', { type: 'button', class: 'btn btn--quiet tree-note__go', onclick: function () { selectSkill(N.done[0] || N.skill, true); } }, t('tree-fb-see')));
     box.appendChild(col);
     body.appendChild(box);
   }
@@ -32537,7 +32555,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     var box = h('div', { class: 'tree-stuck', 'data-skill': id, role: 'note' }, h('h4', { text: t('stuck-title') }),
       h('p', { text: t(key, { prereq: sg.prereq ? skillName(sg.prereq) : '', sibling: sg.sibling ? skillName(sg.sibling) : '' }) }));
     var ids = [sg.prereq, sg.sibling].filter(Boolean);
-    if (ids.length) box.appendChild(goList(ids, {}));
+    if (ids.length) box.appendChild(goList(ids));
     el.appendChild(box);
   }
   // the tree: the prerequisite and the sibling of every stuck skill get an outline and a small text marker (and the words
@@ -33544,16 +33562,24 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       $('view-' + v).hidden = !on;
     });
     document.querySelector('.page').classList.toggle('is-wide', name === 'tree');
-    // back on Practice: the address drops the tree link (the tree keeps its view for the way back)
+    // back on Practice: a new history entry with no tree link (the tree keeps its view, and its entry, for the way back)
     if (name === 'practice' && was === 'tree' && treeHash(window.location.hash)) {
-      try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) { /* the address keeps it */ }
+      try { window.history.pushState(null, '', window.location.pathname + window.location.search); } catch (e) { /* the address keeps it */ }
     }
     if (focusTab) $('view-tab-' + name).focus();
+    // the tree asked (Back, Forward or a typed link): the explorer draws its view next, in the page's language, and
+    // the rest of the tab (the rocket bar, the quest, the missions, the save code, ...) is drawn fresh here
+    if (name === 'tree' && fromTree && was !== 'tree') {
+      if (tree.x && tree.xLang !== lang) { tree.xLang = lang; tree.x.setModel(treeModel(), lang); }
+      renderTreeRest();
+    }
     if (name === 'tree' && !fromTree) {
       renderTree();
-      // the address shows the tree's view, so a link to it works
+      // a view asked for from Practice once the tree is drawn (a skill to open): shown at once, in the one entry below
+      if (tree.x && tree.start) { var ask = tree.start; tree.start = null; tree.x.show(ask, { push: false }); }
+      // the address shows the tree's view, so a link to it works; a new history entry, so Back returns to Practice
       var sh = tree.x ? tree.x.shown() : null;
-      if (sh && window.location.hash !== sh) { try { window.history.replaceState(null, '', sh); } catch (e) { /* fine */ } }
+      if (sh && window.location.hash !== sh) { try { window.history.pushState(null, '', sh); } catch (e) { /* fine */ } }
     }
   }
   // a tree link: #map, #branch-<region>, #skill-<id> (any other hash is left alone)
@@ -33574,11 +33600,15 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     });
     $('tree-review').addEventListener('change', function () { tree.review = $('tree-review').checked; renderTree(); });
     $('tree-tutor').addEventListener('change', function () { tree.tutor = $('tree-tutor').checked; renderTree(); });
-    // a tree link before the tree is drawn opens the tab with it (once drawn, the tree hears its own links)
+    // Back, Forward or a typed link: an entry with no tree link shows Practice (its work as it was); a tree link shows
+    // the tree tab at that view (before the tree is drawn, the tab opens with it; on the tree tab, the tree hears it)
     window.addEventListener('hashchange', function () {
-      if (tree.x || !treeHash(window.location.hash)) return;
-      tree.start = window.location.hash;
-      showView('tree');
+      var hh = window.location.hash;
+      if (!treeHash(hh)) { if (tree.view === 'tree' && !/^#(map$|branch-|skill-)/.test(hh)) showView('practice'); return; }   // a broken tree link: left as it is
+      if (tree.view === 'tree' && tree.x) return;
+      if (!tree.x) { tree.start = hh; showView('tree'); return; }
+      showView('tree', false, true);
+      tree.x.show(hh, { push: false });
     });
   }
   // the page opened with a tree link (after the Practice tab is ready, so nothing there is lost)
@@ -33678,6 +33708,10 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       var a = document.activeElement, typing = a && a.id === 'unl-answer';
       if (typing) tree.x.renderView(); else tree.x.render();
     }
+    renderTreeRest();
+  }
+  // everything on the tree tab around the explorer: drawn by renderTree, and when Back or a typed link opens the tab
+  function renderTreeRest() {
     renderTreeTutor();
     renderTreeLegend();
     renderNameBar();   // naming the skills (Part B): the bar over the tree while picking
@@ -33724,7 +33758,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     var n = tree.selected && treeIndex()[tree.selected];
     if (target && !n && tree.x) n = treeIndex()[tree.x.state.skill];
     if (!n) { el.appendChild(h('p', { class: 'tree-details__pick', text: t('tree-pick') })); return; }
-    var sk = MAP.filter(function (x) { return x.id === n.id; })[0], en = {};
+    var sk = MAP.filter(function (x) { return x.id === n.id; })[0];
     var v = progReady() ? PG.view(tree.cat, tree.prog, n.id, today()) : null;
     el.appendChild(h('h3', { id: 'te-panel-title', tabindex: '-1', text: skillName(n.id) }));
     var nick = t('nick-' + n.id);
@@ -33748,7 +33782,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
         if (v.clean >= v.need && (v.spaced || 0) < (v.needSpaced || 0)) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-need': 'spaced', text: t('tree-need-spaced', { others: (PG.config.done.spaced || {}).others || 0 }) }));
         msStuckBox(stBox, n.id);   // the wheel-spinning guard's smaller step (item 4a)
       }
-      if (v.status === 'locked' && !v.unlocked) stBox.appendChild(goList(v.missing, en));
+      if (v.status === 'locked' && !v.unlocked) stBox.appendChild(goList(v.missing));
       // a locked skill (not opened by the tutor): the unlock check (part 2, section 6), or its result just after it ran
       // (a skill whose every question is a guess, like a two-word classification, has no unlock check: Part 3 review)
       if (unlockReady() && ((v.status === 'locked' && !v.unlocked && unlockOffered(n.id)) || (tree.unlock && tree.unlock.id === n.id && tree.unlock.finished))) stBox.appendChild(renderUnlockCheck(n, v));
@@ -33760,7 +33794,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       if (v.named > 0) el.appendChild(h('p', { class: 'tree-named', 'data-named': nmNumber(v.named) }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-node', { n: nmNumber(v.named) })));
     }
     if (sk.studentDescription) el.appendChild(h('p', { text: skillDescription(sk) }));
-    var list = function (title, ids, none) { return h('div', null, h('h4', { text: title }), ids.length ? goList(ids, en) : h('p', { text: none })); };
+    var list = function (title, ids, none) { return h('div', null, h('h4', { text: title }), ids.length ? goList(ids) : h('p', { text: none })); };
     el.appendChild(h('div', { class: 'tree-details__lists' }, list(t('tree-needs'), n.prerequisites, t('tree-needs-none')), list(t('tree-opens'), n.needs, t('tree-opens-none'))));
     cameUpBox(el, n.id);
     whichTreeBox(el, n.id);

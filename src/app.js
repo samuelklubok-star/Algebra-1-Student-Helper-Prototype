@@ -3680,16 +3680,19 @@
       if (g2 && state.treeNote.game) { state.treeNote.game.xp += g2.xp; state.treeNote.game.abilities = state.treeNote.game.abilities.concat(g2.abilities); }
     }
   }
-  // Under "You solved it": where the main skill stands on the tree
+  // Under "You solved it": where the main skill stands on the tree. With "What you just practiced" below it (the
+  // card says the progress, once, as its status, and has "Open it on your tree"), the box leaves out its own progress
+  // line and button and keeps the rest: done, newly open, the explanation still needed, the XP, the streak, the quest.
   function treeNoteBox(body) {
     var N = state.treeNote;
     if (!progReady() || !N || N.key !== problemKey()) return;
-    var lines = [], v = N.view;
+    var lines = [], v = N.view, card = !!stripText();
     N.done.forEach(function (id) { lines.push(t('tree-fb-done', { skill: skillName(id) })); });
     if (!v || v.status === 'soon') { /* nothing to count yet */ }
     else if (N.done.indexOf(N.skill) < 0 && v.status !== 'done' && v.status !== 'refresh') {
-      lines.push(t('tree-fb-progress', { skill: skillName(N.skill), n: Math.min(v.clean, v.need), need: v.need }) +
-        (v.clean >= v.need && v.needExplanation && !v.explained ? ' ' + t('tree-fb-explain') : ''));
+      var explain = v.clean >= v.need && v.needExplanation && !v.explained;
+      if (!card) lines.push(t('tree-fb-progress', { skill: skillName(N.skill), n: Math.min(v.clean, v.need), need: v.need }) + (explain ? ' ' + t('tree-fb-explain') : ''));
+      else if (explain) lines.push(t('tree-fb-explain'));
     }
     N.opened.forEach(function (id) { lines.push(t('tree-fb-opened', { skill: skillName(id) })); });
     var Gn = N.game;
@@ -3708,7 +3711,7 @@
     var box = h('div', { class: 'tree-note' }, h('span', { class: 'tree-note__icon', 'aria-hidden': 'true', text: '▲' }));
     var col = h('div');
     lines.forEach(function (l) { col.appendChild(h('p', { text: l })); });
-    col.appendChild(h('button', { type: 'button', class: 'btn btn--quiet tree-note__go', onclick: function () { selectSkill(N.done[0] || N.skill, true); } }, t('tree-fb-see')));
+    if (!card) col.appendChild(h('button', { type: 'button', class: 'btn btn--quiet tree-note__go', onclick: function () { selectSkill(N.done[0] || N.skill, true); } }, t('tree-fb-see')));
     box.appendChild(col);
     body.appendChild(box);
   }
@@ -4719,7 +4722,7 @@
     var box = h('div', { class: 'tree-stuck', 'data-skill': id, role: 'note' }, h('h4', { text: t('stuck-title') }),
       h('p', { text: t(key, { prereq: sg.prereq ? skillName(sg.prereq) : '', sibling: sg.sibling ? skillName(sg.sibling) : '' }) }));
     var ids = [sg.prereq, sg.sibling].filter(Boolean);
-    if (ids.length) box.appendChild(goList(ids, {}));
+    if (ids.length) box.appendChild(goList(ids));
     el.appendChild(box);
   }
   // the tree: the prerequisite and the sibling of every stuck skill get an outline and a small text marker (and the words
@@ -5726,16 +5729,24 @@
       $('view-' + v).hidden = !on;
     });
     document.querySelector('.page').classList.toggle('is-wide', name === 'tree');
-    // back on Practice: the address drops the tree link (the tree keeps its view for the way back)
+    // back on Practice: a new history entry with no tree link (the tree keeps its view, and its entry, for the way back)
     if (name === 'practice' && was === 'tree' && treeHash(window.location.hash)) {
-      try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) { /* the address keeps it */ }
+      try { window.history.pushState(null, '', window.location.pathname + window.location.search); } catch (e) { /* the address keeps it */ }
     }
     if (focusTab) $('view-tab-' + name).focus();
+    // the tree asked (Back, Forward or a typed link): the explorer draws its view next, in the page's language, and
+    // the rest of the tab (the rocket bar, the quest, the missions, the save code, ...) is drawn fresh here
+    if (name === 'tree' && fromTree && was !== 'tree') {
+      if (tree.x && tree.xLang !== lang) { tree.xLang = lang; tree.x.setModel(treeModel(), lang); }
+      renderTreeRest();
+    }
     if (name === 'tree' && !fromTree) {
       renderTree();
-      // the address shows the tree's view, so a link to it works
+      // a view asked for from Practice once the tree is drawn (a skill to open): shown at once, in the one entry below
+      if (tree.x && tree.start) { var ask = tree.start; tree.start = null; tree.x.show(ask, { push: false }); }
+      // the address shows the tree's view, so a link to it works; a new history entry, so Back returns to Practice
       var sh = tree.x ? tree.x.shown() : null;
-      if (sh && window.location.hash !== sh) { try { window.history.replaceState(null, '', sh); } catch (e) { /* fine */ } }
+      if (sh && window.location.hash !== sh) { try { window.history.pushState(null, '', sh); } catch (e) { /* fine */ } }
     }
   }
   // a tree link: #map, #branch-<region>, #skill-<id> (any other hash is left alone)
@@ -5756,11 +5767,15 @@
     });
     $('tree-review').addEventListener('change', function () { tree.review = $('tree-review').checked; renderTree(); });
     $('tree-tutor').addEventListener('change', function () { tree.tutor = $('tree-tutor').checked; renderTree(); });
-    // a tree link before the tree is drawn opens the tab with it (once drawn, the tree hears its own links)
+    // Back, Forward or a typed link: an entry with no tree link shows Practice (its work as it was); a tree link shows
+    // the tree tab at that view (before the tree is drawn, the tab opens with it; on the tree tab, the tree hears it)
     window.addEventListener('hashchange', function () {
-      if (tree.x || !treeHash(window.location.hash)) return;
-      tree.start = window.location.hash;
-      showView('tree');
+      var hh = window.location.hash;
+      if (!treeHash(hh)) { if (tree.view === 'tree' && !/^#(map$|branch-|skill-)/.test(hh)) showView('practice'); return; }   // a broken tree link: left as it is
+      if (tree.view === 'tree' && tree.x) return;
+      if (!tree.x) { tree.start = hh; showView('tree'); return; }
+      showView('tree', false, true);
+      tree.x.show(hh, { push: false });
     });
   }
   // the page opened with a tree link (after the Practice tab is ready, so nothing there is lost)
@@ -5860,6 +5875,10 @@
       var a = document.activeElement, typing = a && a.id === 'unl-answer';
       if (typing) tree.x.renderView(); else tree.x.render();
     }
+    renderTreeRest();
+  }
+  // everything on the tree tab around the explorer: drawn by renderTree, and when Back or a typed link opens the tab
+  function renderTreeRest() {
     renderTreeTutor();
     renderTreeLegend();
     renderNameBar();   // naming the skills (Part B): the bar over the tree while picking
@@ -5906,7 +5925,7 @@
     var n = tree.selected && treeIndex()[tree.selected];
     if (target && !n && tree.x) n = treeIndex()[tree.x.state.skill];
     if (!n) { el.appendChild(h('p', { class: 'tree-details__pick', text: t('tree-pick') })); return; }
-    var sk = MAP.filter(function (x) { return x.id === n.id; })[0], en = {};
+    var sk = MAP.filter(function (x) { return x.id === n.id; })[0];
     var v = progReady() ? PG.view(tree.cat, tree.prog, n.id, today()) : null;
     el.appendChild(h('h3', { id: 'te-panel-title', tabindex: '-1', text: skillName(n.id) }));
     var nick = t('nick-' + n.id);
@@ -5930,7 +5949,7 @@
         if (v.clean >= v.need && (v.spaced || 0) < (v.needSpaced || 0)) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-need': 'spaced', text: t('tree-need-spaced', { others: (PG.config.done.spaced || {}).others || 0 }) }));
         msStuckBox(stBox, n.id);   // the wheel-spinning guard's smaller step (item 4a)
       }
-      if (v.status === 'locked' && !v.unlocked) stBox.appendChild(goList(v.missing, en));
+      if (v.status === 'locked' && !v.unlocked) stBox.appendChild(goList(v.missing));
       // a locked skill (not opened by the tutor): the unlock check (part 2, section 6), or its result just after it ran
       // (a skill whose every question is a guess, like a two-word classification, has no unlock check: Part 3 review)
       if (unlockReady() && ((v.status === 'locked' && !v.unlocked && unlockOffered(n.id)) || (tree.unlock && tree.unlock.id === n.id && tree.unlock.finished))) stBox.appendChild(renderUnlockCheck(n, v));
@@ -5942,7 +5961,7 @@
       if (v.named > 0) el.appendChild(h('p', { class: 'tree-named', 'data-named': nmNumber(v.named) }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-node', { n: nmNumber(v.named) })));
     }
     if (sk.studentDescription) el.appendChild(h('p', { text: skillDescription(sk) }));
-    var list = function (title, ids, none) { return h('div', null, h('h4', { text: title }), ids.length ? goList(ids, en) : h('p', { text: none })); };
+    var list = function (title, ids, none) { return h('div', null, h('h4', { text: title }), ids.length ? goList(ids) : h('p', { text: none })); };
     el.appendChild(h('div', { class: 'tree-details__lists' }, list(t('tree-needs'), n.prerequisites, t('tree-needs-none')), list(t('tree-opens'), n.needs, t('tree-opens-none'))));
     cameUpBox(el, n.id);
     whichTreeBox(el, n.id);

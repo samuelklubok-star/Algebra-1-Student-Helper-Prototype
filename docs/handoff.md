@@ -1160,11 +1160,14 @@ rule or save code changed (save code v1 loads as before), no dependency, no math
 - **Hash links:** `#map`, `#branch-<region>`, `#skill-<id>` (the explorer's own format). A tap or a link draws at once and
   the address follows with `history.pushState`, so Back steps through the tree's views. A link (typed, shared, or Back) opens
   the tree tab, which only hides Practice, so work is never lost; a page opened with a tree link opens the tab after Practice
-  is set up. Going back to Practice drops the tree link from the address (`replaceState`); any other hash is left alone.
+  is set up. Switching tabs adds a history entry too (review fixes): opening the tree from Practice pushes the tree's view,
+  going back to Practice pushes an entry with no tree link, and Back or Forward to an entry with no tree link shows Practice
+  (a broken tree link like `#branch-nowhere` is left alone).
 - **"What you just practiced"** (Practice tab, `#tree-strip`, replaces Part 1's "On your tree" strip and keeps its
   `strip-` words and its rules): after every finished problem, a mini-map of the main skill's region with the skill lit
   and starred (`miniMap()`, a picture whose label is "Map of {branch}. {skill} is lit."), the region's name, the strip's
-  line, and "Open it on your tree", which opens the tree tab at that skill with its panel focused.
+  line, and "Open it on your tree", which opens the tree tab at that skill with its panel focused. While it shows, the green
+  box under "You solved it" leaves out its own progress line and "See it on the tree" (review fixes).
 - **For Part B (the picker hook, no picker UI):** `StepCheckTreeExplorer.mounted` (and the page's `tree.x`) has
   `pick({ onPick(id), used: [ids], usedText, picked: [ids] })`: taps call `onPick` instead of opening the drawer, a skill in
   `used` carries a chip with `usedText`, picked skills are `aria-pressed`; `pick(null)` ends it. `show('#map' | '#branch-…')`
@@ -1192,6 +1195,28 @@ rule or save code changed (save code v1 loads as before), no dependency, no math
   mini-map. One explorer check reads a scroll position to within a pixel (`nodeTop >= -1`).
 - **Check by hand:** the screenshots of this work (1280 and 390 px, light and dark, a new student and after a few solves,
   and "What you just practiced") are listed in the PR.
+- **Review fixes** (11 commits, "Part A review fixes (n of 11)"):
+  1. Back, Forward or a typed link that opens the tree tab draws the whole tab (`renderTreeRest()`: the rocket bar, the
+     quest, the missions, the save code, the legend, the tutor summary, the check-up) and sets the explorer's model again
+     after a language change; before, only the map was drawn and the rest kept old numbers and words.
+  2. History: opening the tree from Practice pushes an entry (Back after "Open it on your tree" used to leave the page),
+     leaving for Practice pushes one (it used to overwrite the region's entry), and an entry with no tree link shows Practice.
+  3. A `#branch-…` link closes the skill drawer in student mode (Back to a region's entry left it open).
+  4. Roving tabindex: each climb is one Tab stop (the skill last focused or picked, else the first at the bottom); the arrow
+     keys move between skills, and Tab from a skill goes on to its own chips, then out. The climb's help line says so.
+  5. Escape in a drawer field with words typed in it (the unlock check's answer) no longer closes the drawer.
+  6. The toolbar's and the drawer's screen-reader names follow a language change.
+  7. The "You solved it" box no longer repeats the card's progress line and button (the card says it once, as its status).
+  8. A broken tree link on the tree tab is left alone (follow-up to 2).
+  9. The student-only styles (`.te-badge--here`, `.te-boss` wrap, the pressed ring, the refresh glow) are scoped under
+     `.te-student`; the explorer's phone bottom-sheet check is back to `nodeTop >= 0`.
+  10. No period after "!" in a card's label ("Mission: Ready for launch!"); in Spanish today's quest is "Reto de hoy"
+      (every `quest-` key, `game-quest`, `rk-next-quest`), so it no longer shares "Misión" with the missions; dead strings
+      (`tree-aria`, `tree-node-aria`, `tree-node-aria-bonus`), `.tree-names` and goList's unused argument removed.
+  11. `docs/privacy/privacy-review.md`: the address bar and Back history hold the tree view (a skill id) while the page is
+      open, nothing about the student's work. The picker hook (`api.pick`, `StepCheckTreeExplorer.mounted`) is kept for Part B.
+  Tests: browser checks 1,091 → 1,112 (21 new; the explorer page 44 → 45); strings lint 446 → 443 keys (2,705 → 2,702 translated); wording 8,855 → 8,849
+  strings (30,635 → 30,617 checks).
 
 ## Algebra 1 plan, Part B: "My own problem" and naming the skills (November 5, 2026; branch `step-g-own-problem`, PR #PRNUM, stacked on Part A's PR #PRNUM_A)
 

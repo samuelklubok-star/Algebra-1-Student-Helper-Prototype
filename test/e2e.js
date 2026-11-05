@@ -94,6 +94,7 @@ async function newPage(browser, opts) {
     r.fulfill({ status: 200, contentType: 'font/woff2', body: fs.readFileSync(path.join(FONT_DIR, rel)) });
   });
   if (opts.mock) await page.addInitScript(MOCK);
+  if (opts.before) { await page.route('https://other.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p id="other">another page</p>' })); await page.goto('https://other.test/'); }   // a page before the app in the history
   if (opts.clock) await page.clock.install({ time: new Date('2026-10-01T09:00:00Z') });   // timers move only when the test says
   dbg('goto');
   await page.goto('https://artifact.test/' + (opts.query || ''), { waitUntil: 'domcontentloaded' });
@@ -711,6 +712,17 @@ async function explorerChecks(browser) {
     await page.waitForSelector('.te-map .te-board .te-badge--here');
     const here = await page.evaluate(() => Array.from(document.querySelectorAll('.te-board .te-badge--here')).map((b) => b.closest('.te-card').dataset.unit));
     ok('explorer: the student preview puts "You are here" and a progress ring on the map', here.join() === 'linear-equations' && await page.evaluate(() => document.querySelectorAll('.te-board .te-ring').length === 11));
+    // the student tab's own styles (src/tree-explorer.css, src/style.css) stay under .te-student: none reaches this page
+    const leak = await page.evaluate(() => {
+      const box = document.createElement('div');
+      box.innerHTML = '<div class="te-st-refresh"><button class="te-skill" aria-pressed="true"></button><button class="te-skill"></button></div><div class="te-boss"></div><span class="te-badge te-badge--here"></span>';
+      document.getElementById('te-root').appendChild(box);
+      const cs = (sel) => getComputedStyle(box.querySelector(sel)), b = box.querySelectorAll('.te-skill');
+      const r = { glow: cs('.te-skill').animationName, pressed: getComputedStyle(b[0]).boxShadow === getComputedStyle(b[1]).boxShadow, wrap: cs('.te-boss').flexWrap, here: cs('.te-badge--here').display };
+      box.remove();
+      return r;
+    });
+    ok('explorer: the student tab\'s own styles never reach this page (no refresh glow, no pressed ring, the boss row and "You are here" as before)', leak.glow === 'none' && leak.pressed && leak.wrap === 'nowrap' && leak.here !== 'inline-flex', JSON.stringify(leak));
     await page.selectOption('#te-example', 'new');
     await page.evaluate(() => { location.hash = '#branch-foundations'; });
     await shown(page);
@@ -760,7 +772,7 @@ async function explorerChecks(browser) {
     await shown(page);
     await page.waitForTimeout(150);
     const sheet = await page.evaluate(() => { const p = document.getElementById('te-panel'), r = p.getBoundingClientRect(), n = document.querySelector('.te-node[data-id="lin-combine-first"] .te-skill').getBoundingClientRect(); return { pos: getComputedStyle(p).position, bottom: Math.round(r.bottom), top: r.top, h: window.innerHeight, nodeTop: n.top, nodeBottom: n.bottom }; });
-    ok('explorer, phone: the drawer is a bottom sheet and the selected skill stays in view above it', sheet.pos === 'fixed' && sheet.bottom === sheet.h && sheet.nodeTop >= -1 && sheet.nodeBottom <= sheet.top + 1, JSON.stringify(sheet));
+    ok('explorer, phone: the drawer is a bottom sheet and the selected skill stays in view above it', sheet.pos === 'fixed' && sheet.bottom === sheet.h && sheet.nodeTop >= 0 && sheet.nodeBottom <= sheet.top + 1, JSON.stringify(sheet));
     await page.screenshot({ path: path.join(SHOTS, 'explorer-phone-sheet.png') });
     allErrors.push(...errors);
     await ctx.close();
@@ -4134,8 +4146,8 @@ let browser;
     await page.fill('#line-1', '2x = 8');
     await page.fill('#line-2', 'x = 4');
     await page.click('#btn-check');
-    const fb = await text(page, '#feedback-body');
-    ok('ladder 4–5: the solve after the full solution is finished but counts as help: 0 of 3 problems with no hints on the tree', fb.includes('Every step checks out') && fb.includes('0 of 3 problems with no hints.'), fb.slice(0, 500));
+    const fb = await text(page, '#feedback-body'), stripH = await text(page, '#tree-strip');
+    ok('ladder 4–5: the solve after the full solution is finished but counts as help on the tree', fb.includes('Every step checks out') && stripH.includes(': solved with help.'), fb.slice(0, 300) + ' | ' + stripH);
     await page.click('#view-tab-tree');
     await page.check('#tree-tutor');
     await treeOpen(page, 'lin-distribute');
@@ -4349,7 +4361,7 @@ let browser;
     const wantChips = MAPJ.flatMap((s) => (s.prerequisites || []).filter((p) => unitOfJ[p] !== s.unit).map((p) => p + '>' + s.id)).sort().join();
     // every region's climb, one after another through its hash link: the skills, the lines and the chips drawn
     const allClimbs = async (page) => {
-      const out = { ids: [], lines: [], chips: [], labels: 0, stops: 0, units: [] };
+      const out = { ids: [], lines: [], chips: [], labels: 0, stops: 0, units: [], stopsPer: [], reach: [] };
       for (const u of UNITS) {
         await page.evaluate((x) => { location.hash = '#branch-' + x; }, u);
         await page.waitForFunction((x) => document.getElementById('tree-explorer').getAttribute('data-shown') === '#branch-' + x && !!document.querySelector('.te-branch[data-unit="' + x + '"]'), u);
@@ -4360,7 +4372,28 @@ let browser;
             chips: Array.from(document.querySelectorAll('#tree-explorer .te-chip')).map((c) => c.dataset.needs + '>' + c.closest('.te-node').dataset.id),
             labels: nodes.filter((b) => (b.getAttribute('aria-label') || '').trim().length > 3 && b.dataset.status).length, stops: nodes.filter((b) => b.tabIndex === 0).length };
         });
-        out.ids.push(...f.ids); out.lines.push(...f.lines); out.chips.push(...f.chips); out.labels += f.labels; out.stops += f.stops; out.units.push(u);
+        // keyboard reach: from the climb's one Tab stop, the arrow keys, Home and End (climbKeys) reach every skill, and the
+        // Tab stop follows focus (one skill with tabindex 0, the focused one)
+        const reach = await page.evaluate(() => {
+          const all = Array.from(document.querySelectorAll('#tree-explorer .te-climb .te-skill')), start = all.find((b) => b.tabIndex === 0);
+          if (!start) return { reached: 0, total: all.length, follows: false };
+          const seen = new Set([start]), queue = [start];
+          let follows = true;
+          while (queue.length) {
+            const b = queue.shift();
+            for (const key of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End']) {
+              b.focus();
+              b.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+              const a = document.activeElement;
+              if (!all.includes(a)) continue;
+              if (a.tabIndex !== 0 || all.filter((x) => x.tabIndex === 0).length !== 1) follows = false;
+              if (!seen.has(a)) { seen.add(a); queue.push(a); }
+            }
+          }
+          return { reached: seen.size, total: all.length, follows };
+        });
+        out.ids.push(...f.ids); out.lines.push(...f.lines); out.chips.push(...f.chips); out.labels += f.labels; out.stops += f.stops; out.units.push(u); out.stopsPer.push(u + ':' + f.stops);
+        out.reach.push(Object.assign({ u }, reach));
       }
       return out;
     };
@@ -4446,7 +4479,8 @@ let browser;
       ok('skill tree: every skill appears exactly once across the regions\' climbs (' + MAPJ.length + ')', all.ids.length === MAPJ.length && new Set(all.ids).size === MAPJ.length && MAPJ.every((s) => all.ids.includes(s.id)), all.ids.length + ' / ' + new Set(all.ids).size);
       ok('skill tree: every prerequisite link is drawn once: a line inside a region, a chip naming a skill in another region (' + LINKS + ')',
         all.lines.length + all.chips.length === LINKS && all.lines.slice().sort().join() === wantSame && all.chips.slice().sort().join() === wantChips, all.lines.length + ' + ' + all.chips.length);
-      ok('skill tree: every skill has a label with its state in words, and every skill is a Tab stop', all.labels === MAPJ.length && all.stops === MAPJ.length, JSON.stringify([all.labels, all.stops]));
+      ok('skill tree: every skill has a label with its state in words, and each region\'s climb is one Tab stop', all.labels === MAPJ.length && all.stopsPer.length === UNITS.length && all.stopsPer.every((x) => /:1$/.test(x)), JSON.stringify([all.labels, all.stopsPer]));
+      ok('skill tree: in every region the arrow keys reach every skill from the climb\'s Tab stop, and the Tab stop follows focus', all.reach.length === UNITS.length && all.reach.every((x) => x.total > 0 && x.reached === x.total && x.follows), JSON.stringify(all.reach.filter((x) => x.reached !== x.total || !x.follows)));
       ok('skill tree: the two bonus skills are marked "Bonus" in words', (await page.evaluate(() => 0)) === 0 && await (async () => {
         let n = 0;
         for (const id of ['lin-ineq-compound', 'quad-factor-a-not-1']) { await treeShow(page, id); n += await page.$eval('.tree-node[data-id="' + id + '"]', (b) => b.textContent.includes('Bonus') && /Bonus\./.test(b.getAttribute('aria-label')) ? 1 : 0); }
@@ -4467,6 +4501,15 @@ let browser;
       await page.keyboard.press('End');
       await page.keyboard.press('Home');
       ok('skill tree: Home goes back to the first skill at the bottom', await page.evaluate((id) => document.activeElement.dataset.id === id, bottom));
+      // chips: Tab from a skill goes on to its own chips, then out of the climb (no other skill or chip on the way)
+      await page.focus('.tree-node[data-id="lin-distribute"]');
+      await page.keyboard.press('Tab');
+      const tab1 = await page.evaluate(() => { const a = document.activeElement; return { chip: a.classList.contains('te-chip'), of: a.closest('.te-node') && a.closest('.te-node').dataset.id }; });
+      const nChips = await page.$$eval('.te-node[data-id="lin-distribute"] .te-chip', (cs) => cs.length);
+      for (let i = 1; i < nChips; i++) await page.keyboard.press('Tab');
+      await page.keyboard.press('Tab');
+      const tab2 = await page.evaluate(() => ({ inClimb: !!document.activeElement.closest('.te-climb'), tag: document.activeElement.tagName + '#' + document.activeElement.id + '.' + document.activeElement.className }));
+      ok('skill tree: Tab from a skill goes on to its own chips ("Needs: …"), then out of the climb', tab1.chip && tab1.of === 'lin-distribute' && nChips > 0 && !tab2.inClimb, JSON.stringify([tab1, nChips, tab2]));
       // pick a skill by keyboard: the drawer, then "go to" one it needs
       await page.focus('.tree-node[data-id="lin-distribute"]');
       await page.keyboard.press('Enter');
@@ -4529,16 +4572,26 @@ let browser;
       await shownIs(page, '#skill-lin-two-step');
       ok('skill tree: a tree link from the address (#skill-…) opens the tree tab at that skill', await page.evaluate(() => !document.getElementById('view-tree').hidden && document.getElementById('view-practice').hidden &&
         document.querySelector('.tree-node[aria-current="true"]').dataset.id === 'lin-two-step'));
-      // Back goes to the view before
+      // Back goes to the entry before: Practice (where the link was typed), then the tree view left for it
       await page.goBack();
-      await page.waitForTimeout(150);
-      ok('skill tree: the browser\'s Back steps back through the tree\'s views', await page.evaluate(() => location.hash !== '#skill-lin-two-step' && !document.getElementById('view-tree').hidden), await page.evaluate(() => location.hash));
+      await page.waitForFunction(() => !document.getElementById('view-practice').hidden).catch(() => {});
+      const back1 = { lines: await page.$$eval('.line-input', (xs) => xs.map((x) => x.value)), fb: await text(page, '#feedback-body'), hash: await page.evaluate(() => location.hash), practice: await page.evaluate(() => !document.getElementById('view-practice').hidden && document.getElementById('view-tree').hidden) };
+      ok('skill tree: the browser\'s Back after a typed tree link shows Practice again, with the work in progress', back1.practice && back1.hash === '' && JSON.stringify([back1.lines, back1.fb]) === JSON.stringify([before.lines, before.fb]), JSON.stringify(back1).slice(0, 200));
+      await page.goBack();
+      await shownIs(page, '#skill-quad-factor-solve').catch(() => {});
+      ok('skill tree: Back again steps back to the tree view before it, with its drawer as the address says', await page.evaluate(() => !document.getElementById('view-tree').hidden && location.hash === '#skill-quad-factor-solve' &&
+        !document.getElementById('te-panel').hidden && document.querySelector('.tree-node[aria-current="true"]').dataset.id === 'quad-factor-solve'));
       await page.click('#view-tab-practice');
       const after2 = { lines: await page.$$eval('.line-input', (xs) => xs.map((x) => x.value)), fb: await text(page, '#feedback-body') };
       ok('skill tree: after a tree link, Practice still has the work in progress', JSON.stringify(after2) === JSON.stringify(before), JSON.stringify(after2).slice(0, 200));
       ok('skill tree: an unrelated hash leaves the page as it is', await page.evaluate(async () => { location.hash = '#feedback'; await new Promise((r) => setTimeout(r, 120)); return document.getElementById('view-tree').hidden; }));
       // the picker hook for a later caller (Part B): taps call onPick instead of opening the drawer; "used again" chips
       await page.click('#view-tab-tree');
+      ok('skill tree: a broken tree link (#branch-nowhere) on the tree tab leaves the page as it is (no switch to Practice)', await page.evaluate(async () => {
+        const was = document.getElementById('tree-explorer').getAttribute('data-shown');
+        location.hash = '#branch-nowhere'; await new Promise((r) => setTimeout(r, 120));
+        return !document.getElementById('view-tree').hidden && document.getElementById('tree-explorer').getAttribute('data-shown') === was;
+      }));
       const pk = await page.evaluate(async () => {
         const X = window.StepCheckTreeExplorer.mounted, got = [];
         X.close();
@@ -4562,7 +4615,114 @@ let browser;
       await shownIs(page, '#skill-lin-distribute');
       ok('skill tree: a page opened with #skill-… shows that skill on the tree tab, and Practice is ready underneath', await page.evaluate(() => !document.getElementById('view-tree').hidden &&
         document.querySelector('#tree-details h3').id === 'te-panel-title' && document.querySelectorAll('.line-input').length > 0 && document.getElementById('feedback-body').textContent.length > 0));
+      // Escape while typing an answer in the drawer (the unlock check) keeps the drawer and the words; in an empty field it closes
+      await page.click('#unl-offer');
+      await page.fill('#unl-answer', 'x = 8');
+      await page.focus('#unl-answer');
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(100);
+      const esc = await page.evaluate(() => ({ drawer: !document.getElementById('te-panel').hidden, val: (document.getElementById('unl-answer') || {}).value, focus: document.activeElement.id, hash: location.hash }));
+      if (await page.isVisible('#unl-answer')) { await page.fill('#unl-answer', ''); await page.keyboard.press('Escape'); }
+      await shownIs(page, '#branch-linear-equations').catch(() => {});
+      ok('skill tree: Escape in the drawer while an answer is typed keeps the drawer and the answer; in an empty field it closes the drawer', esc.drawer && esc.val === 'x = 8' && esc.focus === 'unl-answer' && esc.hash === '#skill-lin-distribute' &&
+        await page.evaluate(() => document.getElementById('te-panel').hidden), JSON.stringify(esc));
       ok('skill tree: opened with a link, no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // Part A review: coming back to the tree after work on Practice (a typed link, Back, Forward) draws the whole tab
+    // fresh: the rocket bar's XP and words, the save code, the region's name in the page's language
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      const tab = () => page.evaluate(() => ({ tree: !document.getElementById('view-tree').hidden, xp: document.getElementById('hud-xp').textContent, save: document.getElementById('save-code').textContent,
+        hud: document.getElementById('tree-hud').textContent, title: (document.getElementById('te-branch-title') || {}).textContent || '', hash: location.hash }));
+      await page.click('#view-tab-tree');
+      await page.click('.te-board .te-card[data-unit="linear-equations"]');
+      await shownIs(page, '#branch-linear-equations');
+      const t0 = await tab();
+      await page.click('#view-tab-practice');
+      await page.click('#btn-clear');
+      await solveOnPage(page, require('../src/problems.js').problems.find((p) => p.id === 'lin-1'));
+      await page.waitForSelector('#tree-strip .tree-strip__go');
+      await page.click('#lang-toggle');
+      await page.evaluate(() => { location.hash = '#branch-quadratics'; });
+      await shownIs(page, '#branch-quadratics');
+      const typed = await tab();
+      ok('skill tree: a typed link from Practice draws the whole tab fresh: the XP and the save code after a solve, the rocket bar and the region in the page\'s new language',
+        typed.tree && t0.xp === '0' && Number(typed.xp) > 0 && typed.save !== t0.save && typed.hud.includes('Listo para el Regents') && typed.title.includes('Cuadráticas'), JSON.stringify([t0, typed]));
+      const labels = await page.evaluate(() => [document.querySelector('#tree-explorer .te-bar').getAttribute('aria-label'), document.getElementById('te-panel').getAttribute('aria-label')]);
+      ok('skill tree: after a language change the toolbar\'s and the drawer\'s screen-reader names are in the new language too', labels[0] === 'Busca una habilidad' && labels[1] === 'Sobre esta habilidad', JSON.stringify(labels));
+      // Back and Forward step through the tabs as well as the tree's views; Practice comes back with its work
+      const L1 = require('../src/problems.js').problems.find((p) => p.id === 'lin-1').solution.join('|');
+      const practiceOn = () => page.evaluate(() => ({ practice: !document.getElementById('view-practice').hidden, tree: !document.getElementById('view-tree').hidden, hash: location.hash,
+        lines: Array.from(document.querySelectorAll('.line-input')).map((x) => x.value).join('|'), strip: !!document.querySelector('#tree-strip .tree-strip__go'), tab: document.getElementById('view-tab-practice').getAttribute('aria-selected') }));
+      const viewIs = (want) => page.waitForFunction((w) => !document.getElementById('view-' + w).hidden, want).catch(() => {});
+      await page.goBack();
+      await viewIs('practice');
+      const b1 = await practiceOn();
+      ok('skill tree: Back from a tree view opened from Practice shows Practice again, with its work and the finished problem as they were', b1.practice && !b1.tree && b1.tab === 'true' && b1.hash === '' && b1.lines === L1 && b1.strip, JSON.stringify(b1));
+      await page.goBack();
+      await viewIs('tree');
+      await shownIs(page, '#branch-linear-equations').catch(() => {});
+      const b2 = await tab();
+      ok('skill tree: Back again shows the region left for Practice (its own entry was kept), drawn fresh in the page\'s language', b2.hash === '#branch-linear-equations' && b2.title.includes('Ecuaciones y desigualdades') && b2.xp === typed.xp && b2.save === typed.save, JSON.stringify(b2));
+      await page.goForward();
+      await viewIs('practice');
+      const f1 = await practiceOn();
+      await page.goForward();
+      await viewIs('tree');
+      await shownIs(page, '#branch-quadratics').catch(() => {});
+      ok('skill tree: Forward shows Practice on its entry (the tree tab hidden) and the tree on the next', f1.practice && !f1.tree && f1.lines === L1 && await page.evaluate(() => document.getElementById('view-practice').hidden), JSON.stringify(f1));
+      // a region's link (#branch-…) never leaves the drawer open: a skill opened, Escape, then Back twice
+      const q1 = await page.evaluate(() => document.querySelector('.te-row[data-depth="0"] .tree-node').dataset.id);
+      await page.click('.tree-node[data-id="' + q1 + '"]');
+      await shownIs(page, '#skill-' + q1);
+      await page.keyboard.press('Escape');
+      await shownIs(page, '#branch-quadratics');
+      await page.goBack();
+      await shownIs(page, '#skill-' + q1).catch(() => {});
+      const d1 = await page.evaluate(() => ({ hash: location.hash, drawer: !document.getElementById('te-panel').hidden }));
+      await page.goBack();
+      await shownIs(page, '#branch-quadratics').catch(() => {});
+      const d2 = await page.evaluate(() => ({ hash: location.hash, drawer: !document.getElementById('te-panel').hidden, focus: document.activeElement && document.activeElement.dataset.id }));
+      ok('skill tree: the drawer matches the address on Back: open on #skill-…, closed on #branch-… (focus on the skill it showed)', d1.hash === '#skill-' + q1 && d1.drawer && d2.hash === '#branch-quadratics' && !d2.drawer && d2.focus === q1, JSON.stringify([q1, d1, d2]));
+      ok('skill tree: coming back to the tree, no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // a region card's words: no period added after "!" ("Mission: Ready for launch!"), and in Spanish today's quest
+    // ("Reto de hoy") and the mission ("Misión: …") don't share a word (Ground work done, loaded by a save code)
+    for (const lq of ['', '?lang=es']) {
+      const d0 = new Date(), dayS = d0.getFullYear() + '-' + String(d0.getMonth() + 1).padStart(2, '0') + '-' + String(d0.getDate()).padStart(2, '0');
+      const doneG = MAPJ.filter((x) => x.unit === 'foundations').map((x) => x.id);
+      const codeG = require('../src/savecode.js').encode({ day: dayS, done: doneG, fresh: Object.fromEntries(doneG.map((id) => [id, dayS])), xp: 100, streak: 1, freezes: 0, abilities: [], solved: 5, quests: 0 });
+      const { page, ctx, errors } = await newPage(browser, { query: lq });
+      await page.click('#view-tab-tree');
+      await page.fill('#save-input', codeG);
+      await page.click('#save-load');
+      await page.waitForFunction(() => !!document.querySelector('.te-board .te-card[data-unit="foundations"] [data-mission="ready"]'));
+      const g = await page.evaluate(() => ({ label: document.querySelector('.te-board .te-card[data-unit="foundations"]').getAttribute('aria-label'), quest: (document.querySelector('.te-board .te-badge--quest') || {}).textContent || '',
+        mission: (document.querySelector('.te-board .te-card[data-unit="foundations"] [data-mission]') || {}).textContent || '' }));
+      const es = lq === '?lang=es';
+      ok('skill tree' + (es ? ', Spanish' : '') + ': a region card\'s label adds no period after "!" ("' + (es ? 'Misión: ¡Listo para despegar!' : 'Mission: Ready for launch!') + '")' + (es ? ', and today\'s quest is "Reto de hoy", not a second "Misión"' : ''),
+        !/[!?]\./.test(g.label) && g.label.includes(es ? 'Misión: ¡Listo para despegar! ' : 'Mission: Ready for launch! ') && (!es || (g.quest.includes('Reto de hoy') && !/Misi/.test(g.quest) && g.mission.includes('Misión'))), JSON.stringify(g));
+      ok('skill tree' + (es ? ', Spanish' : '') + ': a card with a ready mission, no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // "Open it on your tree" after a solve, then Back: Practice with its work, never the page before the app
+    {
+      const { page, ctx, errors } = await newPage(browser, { before: true });
+      await page.click('#btn-clear');
+      await solveOnPage(page, require('../src/problems.js').problems.find((p) => p.id === 'lin-1'));
+      await page.click('#tree-strip .tree-strip__go');
+      await shownIs(page, '#skill-lin-distribute');
+      await page.goBack();
+      await page.waitForTimeout(300);
+      const r = await page.evaluate(() => ({ app: !!document.getElementById('view-practice'), practice: document.getElementById('view-practice') && !document.getElementById('view-practice').hidden, hash: location.hash,
+        lines: Array.from(document.querySelectorAll('.line-input')).map((x) => x.value).join('|') }));
+      ok('skill tree: Back after "Open it on your tree" shows Practice with the solved work, and stays on the page', r.app && r.practice && r.hash === '' && r.lines === require('../src/problems.js').problems.find((p) => p.id === 'lin-1').solution.join('|'), JSON.stringify(r));
+      await page.goForward();
+      await shownIs(page, '#skill-lin-distribute').catch(() => {});
+      ok('skill tree: Forward opens the skill on the tree again', await page.evaluate(() => !document.getElementById('view-tree').hidden && !document.getElementById('te-panel').hidden && location.hash === '#skill-lin-distribute'));
+      ok('skill tree: Back and Forward between the tabs, no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
     // phone width: no page scroll sideways (map list, a climb, the drawer), the drawer is a bottom sheet, tap targets
@@ -4745,7 +4905,7 @@ let browser;
       // practice to tree: three problems with no hints, then an explanation
       await typeLines(page, p1.solution);
       let fb = await text(page, '#feedback-body');
-      ok('tree progress: a solved problem counts on the tree, said under "You solved it"', fb.includes('Skill tree: ' + NAME('found-combine-like-terms') + ', 1 of 3 problems with no hints.') && fb.includes('See it on the tree'), fb.slice(0, 400));
+      ok('tree progress: a solved problem counts on the tree, said in "What you just practiced" under "You solved it"', (await text(page, '#tree-strip')).includes(NAME('found-combine-like-terms') + ': 1 of 3 solved on your own.') && fb.includes('Every step checks out'), fb.slice(0, 400));
       // the owner's done rule (Part 2, item 4a) wants one solve after two problems of other skills and one with a
       // different first move than the problem before: two equations (undo a number) between the first and the second
       await page.click('#tab-linear');
@@ -4762,14 +4922,14 @@ let browser;
       ok('tree progress: the third is new too', !!p3 && p3.id !== p1.id && p3.id !== p2.id, p3 && p3.id);
       await typeLines(page, p3.solution);
       fb = await text(page, '#feedback-body');
-      ok('tree progress: after 3 problems, the note asks for one explained step', fb.includes('3 of 3 problems with no hints.') && fb.includes('Now explain one step below to finish it.'), fb.slice(0, 400));
+      ok('tree progress: after 3 problems, the note asks for one explained step', (await text(page, '#tree-strip')).includes(': 3 of 3 solved on your own.') && fb.includes('Now explain one step below to finish it.'), fb.slice(0, 400));
       ok('tree progress: not done before the explanation', (await statusOf(page, 'found-combine-like-terms')).startsWith('open|'));
       await page.fill('#explain-text', 'I put the x terms together');
       await page.click('[data-fk="explain-done"]');
       fb = await text(page, '#feedback-body');
       ok('tree progress: "Done explaining" (no AI coach) finishes the skill, said in the feedback', fb.includes('Skill tree: ' + NAME('found-combine-like-terms') + ' is done!') && fb.includes('Thanks! You can read it with your tutor.'), fb.slice(0, 500));
-      await page.click('.tree-note__go');
-      ok('tree progress: "See it on the tree" opens the tree on the done skill, marked "Done"', await page.evaluate(() => {
+      await page.click('#tree-strip .tree-strip__go');
+      ok('tree progress: "Open it on your tree" opens the tree on the done skill, marked "Done"', await page.evaluate(() => {
         const b = document.querySelector('.tree-node[data-id="found-combine-like-terms"]');
         return !document.getElementById('view-tree').hidden && b.dataset.status === 'done' && b.textContent.includes('Done') && b.getAttribute('aria-current') === 'true' && document.activeElement.id === 'te-panel-title' &&
           document.getElementById('tree-details').textContent.includes('This skill stays done.');
@@ -4836,8 +4996,8 @@ let browser;
       await page.fill('#custom-problem', 'Simplify 4(x + 5) + x');
       await page.click('#topic-body .custom-row button');
       await typeLines(page, ['4x + 20 + x', '5x + 20']);
-      ok('tree progress: a typed problem counts for the skills of its shape (expr-1 fixed alone, then the typed one: 2 of 3)', (await text(page, '#feedback-body')).includes('Skill tree: ' + NAME('found-distribute') + ', 2 of 3 problems with no hints.'),
-        (await text(page, '#feedback-body')).slice(0, 300));
+      ok('tree progress: a typed problem counts for the skills of its shape (expr-1 fixed alone, then the typed one: 2 of 3)', (await text(page, '#tree-strip')).includes(NAME('found-distribute') + ': 2 of 3 solved on your own.'),
+        (await text(page, '#tree-strip')).slice(0, 300));
       ok('tree progress: nothing stored but the teacher toggle', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher')));
       ok('tree progress: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
@@ -4867,7 +5027,7 @@ let browser;
       }
       await page.click('#btn-check');
       const fb = await text(page, '#feedback-body');
-      ok('tree progress: a problem finished after asking for a hint does not count (0 of 3)', fb.includes('0 of 3 problems with no hints.'), fb.slice(0, 400));
+      ok('tree progress: a problem finished after asking for a hint does not count', (await text(page, '#tree-strip')).includes(': solved with help.') && fb.includes('Every step checks out'), fb.slice(0, 400));
       await page.fill('#explain-text', 'I multiplied both sides by 6');
       await page.click('#feedback-body .explain button:has-text("Check my reason")');
       await page.click('#view-tab-tree');
@@ -4920,6 +5080,9 @@ let browser;
         ok('on your tree: a bank problem solved alone shows one strip (role="status") with the skill and "1 of 3 solved on your own"', st.n === 1 && st.role === 'status' &&
           st.text === NAME('lin-distribute') + ': 1 of 3 solved on your own.' && st.btn === 'Open it on your tree' && st.aria === 'Open ' + NAME('lin-distribute') + ' on your tree', JSON.stringify(st));
         ok('on your tree: the strip sits outside the feedback box, so it is read once', await page.evaluate(() => !document.getElementById('feedback-body').contains(document.getElementById('tree-strip'))));
+        const note = await page.evaluate(() => { const n = document.querySelector('#feedback-body .tree-note'); return n ? { text: n.textContent, btn: !!n.querySelector('button') } : null; });
+        ok('on your tree: the "You solved it" box leaves the progress line and the tree button to the card below it (so the progress is said once) and keeps the streak and the XP',
+          !!note && !note.btn && !/problems with no hints|See it on the tree/.test(note.text) && note.text.includes('Streak started') && note.text.includes('+10 XP'), JSON.stringify(note));
         const eqCount = require('../data/skills.json').filter((x) => x.unit === 'linear-equations').length;
         ok('what you just practiced: "What you just practiced", a mini-map of the region (a picture with its words) with the skill lit, and the region\'s name',
           st.title === 'What you just practiced' && st.mapRole === 'img' && st.map === 'Map of Equations and inequalities. ' + NAME('lin-distribute') + ' is lit.' && st.lit.join() === 'lin-distribute' &&
@@ -5292,7 +5455,7 @@ let browser;
       ok('Spanish (T6): the next skill on the path and the quest name skills in Spanish', Object.values(ES_SKILLS).some((w) => es.hud.includes(w.name)) && Object.values(ES_SKILLS).some((w) => es.q.includes(w.name)));
       ok('rocket, Spanish on a phone: the picture, the map and the next lines in Spanish', await page.evaluate(() => document.querySelector('#tree-hud .rocket').getAttribute('aria-label').startsWith('Tu cohete: 0 de 12 piezas') &&
         document.querySelector('#tree-hud .rocket-map').getAttribute('aria-label') === 'Mapa del viaje: en la plataforma, parada 1 de 7.' && /^Siguiente/.test(document.getElementById('hud-rocket-next').textContent) && /^Siguiente pieza/.test(document.getElementById('hud-rocket-part').textContent)));
-      ok('game, Spanish on a phone: the bar, the quest and the toolbox in Spanish; no sideways scroll', es.hud.includes('Listo para el Regents: 0%') && es.q.includes('Misión de hoy') && es.tools.includes('Pares cero') && es.w <= 390, JSON.stringify(es).slice(0, 300));
+      ok('game, Spanish on a phone: the bar, the quest and the toolbox in Spanish; no sideways scroll', es.hud.includes('Listo para el Regents: 0%') && es.q.includes('Reto de hoy') && es.tools.includes('Pares cero') && es.w <= 390, JSON.stringify(es).slice(0, 300));
       ok('game, Spanish: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
@@ -6264,7 +6427,7 @@ let browser;
       next: (document.getElementById('hud-rocket-next') || {}).textContent || '' }));
     const LANGS = [
       { q: '', tag: 'rewards', alone: 'Solved on your own: +10 XP.', help: 'Solved with help: +4 XP. Help is never taken away.', note: 'On your own +10, with help +4. Nothing is ever taken away.', ups0: '0 upgrades', ups1: '1 upgrades', whole: /solve 1 more problem|1 more streak day|today’s quest/ },
-      { q: '?lang=es', tag: 'rewards (es)', alone: 'Resuelto por tu cuenta: +10 XP.', help: 'Resuelto con ayuda: +4 XP. La ayuda nunca se quita.', note: 'Por tu cuenta +10, con ayuda +4. Nunca se quita nada.', ups0: '0 mejoras', ups1: '1 mejoras', whole: /resuelve 1 problema más|1 día más de racha|misión de hoy/ }
+      { q: '?lang=es', tag: 'rewards (es)', alone: 'Resuelto por tu cuenta: +10 XP.', help: 'Resuelto con ayuda: +4 XP. La ayuda nunca se quita.', note: 'Por tu cuenta +10, con ayuda +4. Nunca se quita nada.', ups0: '0 mejoras', ups1: '1 mejoras', whole: /resuelve 1 problema más|1 día más de racha|reto de hoy/ }
     ];
     for (const L of LANGS) {
       const { page, ctx, errors } = await newPage(browser, { query: L.q });
