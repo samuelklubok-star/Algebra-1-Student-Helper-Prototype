@@ -4250,6 +4250,17 @@ let browser;
       await shownIs(page, '#skill-lin-distribute');
       ok('skill tree: a page opened with #skill-… shows that skill on the tree tab, and Practice is ready underneath', await page.evaluate(() => !document.getElementById('view-tree').hidden &&
         document.querySelector('#tree-details h3').id === 'te-panel-title' && document.querySelectorAll('.line-input').length > 0 && document.getElementById('feedback-body').textContent.length > 0));
+      // Escape while typing an answer in the drawer (the unlock check) keeps the drawer and the words; in an empty field it closes
+      await page.click('#unl-offer');
+      await page.fill('#unl-answer', 'x = 8');
+      await page.focus('#unl-answer');
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(100);
+      const esc = await page.evaluate(() => ({ drawer: !document.getElementById('te-panel').hidden, val: (document.getElementById('unl-answer') || {}).value, focus: document.activeElement.id, hash: location.hash }));
+      if (await page.isVisible('#unl-answer')) { await page.fill('#unl-answer', ''); await page.keyboard.press('Escape'); }
+      await shownIs(page, '#branch-linear-equations').catch(() => {});
+      ok('skill tree: Escape in the drawer while an answer is typed keeps the drawer and the answer; in an empty field it closes the drawer', esc.drawer && esc.val === 'x = 8' && esc.focus === 'unl-answer' && esc.hash === '#skill-lin-distribute' &&
+        await page.evaluate(() => document.getElementById('te-panel').hidden), JSON.stringify(esc));
       ok('skill tree: opened with a link, no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }

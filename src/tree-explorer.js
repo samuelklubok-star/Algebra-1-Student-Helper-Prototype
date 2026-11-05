@@ -1521,6 +1521,8 @@
       if (e.key !== 'Escape' || !st.panel) return;
       var t = e.target;
       if (student && !(t && rootEl.contains(t))) return;   // the student page: only an Escape inside the tree tab
+      // the student page: Escape in a field with words typed in it (the unlock check's answer) keeps the drawer and the words
+      if (student && t && t.value && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|number|tel|email|url)$/.test(t.type || 'text')))) return;
       if (t && t.tagName === 'TEXTAREA' && t.value && !e.shiftKey) { /* Escape in a note still closes: the note is kept */ }
       e.preventDefault();
       closePanel();
