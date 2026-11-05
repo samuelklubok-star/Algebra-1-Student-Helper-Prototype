@@ -678,6 +678,8 @@
   // It returns { model, state, render, show(hash), select(id), focusSkill(id), pick(p), setModel(M) }. pick(p) opens the
   // tree as a skill picker for a later caller: p = { onPick(id), used: [ids], usedText, picked: [ids] }; a tap on a skill
   // calls onPick instead of opening the drawer, and a skill in `used` carries a chip with usedText; pick(null) ends it.
+  // p.details(el, id), when given, fills the drawer of a skill shown while picking (Part B: the skill's description, a
+  // short example and "Use this skill for line n") in place of opts.details and the goal box.
   function mount(doc, data, opts) {
     opts = opts || {};
     var student = opts.mode === 'student';
@@ -1197,6 +1199,8 @@
       els.panel.appendChild(body);
       var det = h('div', { 'class': 'tree-details', id: 'tree-details' });
       body.appendChild(det);
+      // a skill picker (Part B) fills the drawer itself (pick.details): its own panel, and no goal box
+      if (st.pick && typeof st.pick.details === 'function') { st.pick.details(det, id); return; }
       if (opts.details) opts.details(det, id);
       var goalOn = st.light && st.light.kind === 'goal' && st.light.id === id;
       var box = h('div', { 'class': 'te-goalbox' });

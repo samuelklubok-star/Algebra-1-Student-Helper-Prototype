@@ -747,6 +747,83 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   #view-tree:has(.te-body.has-panel) { padding-bottom: 56vh; }
   .te-student .te-body.has-panel { padding-bottom: 0; }
 }
+/* "My own problem" (Part B): the box (typed, or a photo read by the AI coach and confirmed), the three forms the
+   checker reads, and the button on the tree tab */
+.own-label { font-weight: 700; }
+.own-msg { display: flex; flex-direction: column; gap: .35rem; }
+.own-examples { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.own-ex { border: 1px dashed var(--rule); min-height: 44px; text-align: left; max-width: 100%; overflow-wrap: anywhere; }
+.own-photo { margin-top: .3rem; }
+.own-or { margin: 0; font-size: .85rem; font-weight: 700; color: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; }
+.tree-own { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; }
+.tree-own__btn { min-height: 44px; }
+.tree-own__note { margin: 0; flex: 1 1 14rem; min-width: 0; }
+/* naming the skills (Part B): the offer under "You solved it", the bar over the tree while picking, the drawer's
+   example, the feedback rows and the counts, the "named" mark on a skill and in "What you just practiced" */
+.nm-offer { display: flex; gap: .6rem; align-items: flex-start; border: 1px solid var(--rule); border-left: 6px solid var(--pen); border-radius: 12px; padding: .7rem .9rem; margin-top: .6rem; background: var(--pen-soft); }
+.nm-offer__icon { color: var(--pen); font-size: .9rem; line-height: 1.6; }
+.nm-offer h3 { font-size: 1.02rem; margin: 0 0 .2rem; }
+.nm-offer p { margin: 0 0 .4rem; }
+.nm-offer .btn { min-height: 44px; }
+.nm-bar { border: 2px solid var(--pen); border-radius: 12px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .55rem; background: var(--sheet); min-width: 0; }
+.nm-bar__eyebrow { margin: 0; }
+.nm-bar__title { font-size: 1.1rem; margin: 0; overflow-wrap: anywhere; }
+.nm-bar__title:focus { outline: none; }
+.nm-bar__title:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
+.nm-bar__count { color: var(--ink-2); font-weight: 600; }
+.nm-pair { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .25rem .75rem; margin: 0; padding: .55rem .75rem; border: 1px solid var(--rule); border-radius: 10px; background: var(--desk); }
+.nm-pair dt { font-weight: 700; color: var(--ink-2); }
+.nm-pair dd { margin: 0; font-size: 1.1rem; min-width: 0; overflow-wrap: anywhere; }
+.nm-ask { margin: 0; font-weight: 600; }
+.nm-picks { display: flex; flex-direction: column; gap: .3rem; }
+.nm-picks__label { margin: 0; font-size: .92rem; color: var(--ink-2); }
+.nm-picks .field-note { margin: 0; }
+.nm-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.nm-chip { display: inline-flex; align-items: center; gap: .2rem; border: 2px solid var(--pen); border-radius: 999px; padding: .1rem .2rem .1rem .7rem; background: var(--pen-soft); max-width: 100%; }
+.nm-chip__name { font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+.nm-chip__x { min-width: 44px; min-height: 44px; padding: 0; border-radius: 999px; }
+.nm-again { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; }
+.nm-again__label { font-size: .9rem; color: var(--ink-2); }
+.nm-again__btn { border: 1px dashed var(--pen); min-height: 44px; max-width: 100%; overflow-wrap: anywhere; text-align: left; }
+.nm-acts { display: flex; flex-wrap: wrap; gap: .5rem; }
+.nm-acts .btn { min-height: 44px; }
+.nm-free { margin: 0; }
+.nm-desc { margin: .2rem 0 .4rem; }
+.nm-mini h4 { margin: .2rem 0; font-size: .92rem; color: var(--ink-2); }
+.nm-mini__card { font-size: .95rem; }
+.nm-mini__card .exm-steps { margin: .3rem 0 0; padding-left: 1.3rem; }
+.nm-mini__move { color: var(--ink-2); font-size: .88rem; }
+.nm-inlist { margin: .3rem 0; color: var(--ok); font-weight: 600; }
+.nm-drawer-actions .btn { min-height: 44px; }
+.nm-counts { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; }
+.nm-count { border: 1px solid var(--rule); border-radius: 999px; padding: .2rem .7rem; font-weight: 700; font-size: .92rem; background: var(--desk); }
+.nm-count--match { color: var(--ok); border-color: var(--ok); }
+.nm-count--close { color: var(--pen); border-color: var(--pen); }
+.nm-xp { margin: 0; font-weight: 700; color: var(--ok); }
+.nm-res h4 { margin: .2rem 0 .3rem; font-size: .98rem; }
+.nm-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+.nm-row { display: flex; gap: .55rem; align-items: flex-start; border: 1px solid var(--rule); border-radius: 10px; padding: .45rem .65rem; min-width: 0; }
+.nm-row__icon { flex: 0 0 auto; width: 1.6rem; height: 1.6rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; border: 2px solid currentColor; color: var(--ink-2); }
+.nm-row--match .nm-row__icon { color: var(--ok); }
+.nm-row--close .nm-row__icon { color: var(--pen); }
+.nm-row--match { background: var(--ok-soft); }
+.nm-row__col { min-width: 0; display: flex; flex-direction: column; gap: .15rem; }
+.nm-row__col p { margin: 0; overflow-wrap: anywhere; }
+.nm-row__pick { font-size: .9rem; color: var(--ink-2); }
+.nm-lit { margin: 0; font-weight: 600; }
+.tree-node__named { display: block; font-size: .78rem; font-weight: 700; color: var(--ok); }
+.tree-node--named { box-shadow: inset 0 0 0 2px var(--ok); }
+.tree-named { margin: .4rem 0; font-weight: 700; color: var(--ok); }
+.tree-strip__named { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.te-mini__dot.is-named { fill: var(--ok); stroke: var(--sheet); stroke-width: 1.5; }
+.diag.is-naming { display: none; }
+@media (forced-colors: active) {
+  .nm-bar, .nm-offer, .nm-chip, .nm-row, .nm-count, .nm-pair { border-color: CanvasText; forced-color-adjust: auto; }
+  .nm-row__icon, .nm-count--match, .nm-count--close, .nm-xp, .tree-node__named, .tree-named, .nm-inlist { color: CanvasText; }
+  .nm-row--match .nm-row__icon, .nm-row--close .nm-row__icon { color: Highlight; }
+  .tree-node--named { box-shadow: none; outline: 2px solid Highlight; outline-offset: -2px; }
+  .te-mini__dot.is-named { fill: Highlight; }
+}
 
 /* Visual models (src/pictures.js): algebra tiles, term groups, number lines, symbol chips.
    Builds on the tokens in style.css (--sheet, --ink, --ink-2, --ink-3, --font-body).
@@ -1453,9 +1530,15 @@ html:has(.te-page) { scrollbar-gutter: stable; }
       <h2 class="step-title" id="tree-title"><span data-i18n="tree-title">Your skill tree</span></h2>
       <p class="tree-intro" data-i18n="tree-intro">Each region on the map is one part of Algebra 1. Open a region to climb it one skill at a time, from the bottom up.</p>
       <p class="tree-scroll-note" data-i18n="tree-scroll">Pick a skill to see what it needs first and what it opens up.</p>
+      <div class="tree-own" id="tree-own-box">
+        <button type="button" class="btn btn--ghost tree-own__btn" id="tree-own" aria-describedby="tree-own-note"><span class="tree-own__icon" aria-hidden="true">&#9998;</span> <span data-i18n="own-title">My own problem</span></button>
+        <p class="field-note tree-own__note" id="tree-own-note" data-i18n="own-map-note">Have a problem from class? Add it here and solve it one step at a time.</p>
+      </div>
       <section class="diag" id="tree-diag" aria-label="Check-up" data-i18n-aria="diag-aria" hidden></section>
       <ul class="tree-legend" id="tree-legend" aria-label="What the marks mean" data-i18n-aria="tree-legend"></ul>
       <div class="tree-tutor-summary" id="tree-tutor-summary" lang="en" hidden></div>
+      <!-- naming the skills (Part B): the bar over the tree while the student picks the skill of each step -->
+      <section class="nm-bar" id="tree-name" aria-labelledby="nm-bar-title" hidden></section>
       <!-- the world map, a climb per region and the side drawer with the skill's panel (src/tree-explorer.js, student mode) -->
       <div class="te-student" id="tree-explorer"></div>
       <section class="hud" id="tree-hud" aria-label="Your rocket and score" data-i18n-aria="hud-aria" hidden></section>
@@ -14514,7 +14597,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'ai-refused': 'The AI coach couldn’t help with that. Try different input.',
     'ai-invalid': 'The AI coach sent back something I couldn’t use. Try again.',
     'ai-default': 'The AI coach didn’t answer. Try again in a moment.',
-    'tab-custom': 'Your own',
+    'tab-custom': 'My own problem',
     // the Practice / Skill tree tabs and the skill tree (T1); skill names and descriptions stay English until T6
     'aria-views': 'Sections', 'view-practice': 'Practice', 'view-tree': 'Skill tree',
     'tree-title': 'Your skill tree',
@@ -15368,6 +15451,77 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'nm-what-classify': 'deciding what kind it is',
     'nm-what-compute-statistic': 'working out a number that describes the data',
     'nm-what-interpret': 'saying what it means in the story',
+    // naming the skills on the page (Part B): the box under "You solved it", the bar over the tree while naming ({k} of {n}
+    // steps; {n} alone is a line number), the drawer's button, the summary of the whole problem and the feedback rows.
+    // nm-what-combine-terms names the student's own terms ({terms}: "3x and 5x", joined with nm-and) when the engine reads them
+    'nm-open-title': 'Which skills did you use?',
+    'nm-open-note': 'Name each step on your skill tree, then the whole problem.',
+    'nm-open-btn': 'Name the skills',
+    'nm-resume-btn': 'Keep naming',
+    'nm-see-btn': 'See your skills',
+    'nm-step-of': 'Step {k} of {n}',
+    'nm-use': 'Use this skill for line {n}',
+    'nm-use-whole': 'Add this skill to the list',
+    'nm-in-list': 'This skill is on your list.',
+    'nm-remove-it': 'Take it off the list',
+    'nm-example': 'A short example',
+    'nm-picks': 'Your picks for line {n}:',
+    'nm-picks-whole': 'Your list for the whole problem:',
+    'nm-none-yet': 'No skill picked yet.',
+    'nm-remove-aria': 'Take {skill} off the list',
+    'nm-add': 'Add another',
+    'nm-add-note': 'Tap one more skill on the tree. Use this when a line does two things at once.',
+    'nm-next': 'Next step',
+    'nm-to-whole': 'On to the whole problem',
+    'nm-back-step': 'Back a step',
+    'nm-used-again': 'Used again',
+    'nm-used-row': 'Used on this problem:',
+    'nm-used-aria': 'Use {skill} again for line {n}',
+    'nm-whole-note': 'Add a skill you used in your head: tap it on the tree. Take off any that don’t fit.',
+    'nm-check': 'Check my skills',
+    'nm-back-work': 'Back to my work',
+    'nm-results': 'How your picks compare',
+    'nm-counts': 'Match {m} · Close {c} · Different {d} · Not sure {u}',
+    'nm-tag-match': 'Match',
+    'nm-tag-close': 'Close',
+    'nm-tag-different': 'Different',
+    'nm-tag-extra': 'Extra',
+    'nm-tag-missed': 'Missed',
+    'nm-tag-notsure': 'Not sure',
+    'nm-picked-label': 'Your pick:',
+    'nm-close-whole': 'Close: you named the right move. On the tree this problem uses {skill}.',
+    'nm-line': 'Line {n}',
+    'nm-you-unsure': 'You said “I’m not sure,” and that’s okay.',
+    'nm-saw': 'The checker saw {skill} here.',
+    'nm-what-combine-terms': 'putting {terms} together on one side',
+    'nm-and': ' and ',
+    'nm-strip': 'Named on your own: {skills}.',
+    'nm-node-tag': 'Named on your own',
+    'nm-done-note': 'Skills you matched now light up on your tree.',
+    'nm-added': 'Added {skill} for line {n}.',
+    'nm-added-whole': 'Added {skill} to the list.',
+    'nm-removed': 'Took {skill} off the list.',
+    'nm-step-unsure': 'You picked “I’m not sure” for line {n}.',
+    // "My own problem" (Part B): type a problem, or take a photo of it (read by the AI coach, then confirmed by the student);
+    // own-ex-* are three forms the checker reads, shown when it can't read what was typed
+    'own-title': 'My own problem',
+    'own-map-note': 'Have a problem from class? Add it here and solve it one step at a time.',
+    'own-label': 'Type your problem',
+    'own-confirm': 'Is this your problem?',
+    'own-confirm-note': 'Fix anything that doesn’t match your paper. Then press Yes, use this problem.',
+    'own-yes': 'Yes, use this problem',
+    'own-cant-read': 'The checker can’t read that one yet. Try writing it like one of these:',
+    'own-ex-1': 'Solve 3x − 7 = 11',
+    'own-ex-2': 'Simplify 2(x + 4) − x',
+    'own-ex-3': 'Factor x^2 + 5x + 6',
+    'own-ex-use': 'Use this form',
+    'own-or': 'or',
+    'own-photo': 'Take or upload a photo of your problem',
+    'own-photo-read': 'Read my problem',
+    'own-photo-alt': 'Your photo of the problem',
+    'own-photo-ready': 'Photo ready. Press Read my problem.',
+    'own-photo-reading': 'Reading your problem. This can take 10 to 30 seconds…',
+    'own-photo-unsure': 'I couldn’t read the problem for sure. Please type it in the box.',
     // Part 3, extension 1: a problem with no letter to solve for ("Write an inequality: …", a story's hidden target)
     'done-write': 'Every step is correct, and your line says what the problem asks. You wrote it.',
     // Part 3, extension 2: expressions from words
@@ -15553,7 +15707,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'ai-refused': 'El tutor de IA no pudo ayudar con eso. Prueba con otra cosa.',
     'ai-invalid': 'El tutor de IA envió algo que no pude usar. Inténtalo otra vez.',
     'ai-default': 'El tutor de IA no respondió. Inténtalo otra vez en un momento.',
-    'tab-custom': 'Tu problema',
+    'tab-custom': 'Mi propio problema',
     'aria-views': 'Secciones', 'view-practice': 'Práctica', 'view-tree': 'Árbol de habilidades',
     'tree-title': 'Tu árbol de habilidades',
     'tree-intro': 'Cada región del mapa es una parte de Álgebra 1. Abre una región para subirla habilidad por habilidad, desde abajo.',
@@ -16500,6 +16654,72 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'nm-what-classify': 'decidir de qué tipo es',
     'nm-what-compute-statistic': 'calcular un número que describe los datos',
     'nm-what-interpret': 'decir qué significa en la historia',
+    'nm-open-title': '¿Qué habilidades usaste?',
+    'nm-open-note': 'Nombra cada paso en tu árbol de habilidades y luego todo el problema.',
+    'nm-open-btn': 'Nombrar las habilidades',
+    'nm-resume-btn': 'Seguir nombrando',
+    'nm-see-btn': 'Ver tus habilidades',
+    'nm-step-of': 'Paso {k} de {n}',
+    'nm-use': 'Usar esta habilidad para la línea {n}',
+    'nm-use-whole': 'Agregar esta habilidad a la lista',
+    'nm-in-list': 'Esta habilidad está en tu lista.',
+    'nm-remove-it': 'Quitarla de la lista',
+    'nm-example': 'Un ejemplo corto',
+    'nm-picks': 'Tus elecciones para la línea {n}:',
+    'nm-picks-whole': 'Tu lista para todo el problema:',
+    'nm-none-yet': 'Todavía no elegiste una habilidad.',
+    'nm-remove-aria': 'Quitar {skill} de la lista',
+    'nm-add': 'Agregar otra',
+    'nm-add-note': 'Toca una habilidad más en el árbol. Úsalo cuando una línea hace dos cosas a la vez.',
+    'nm-next': 'Siguiente paso',
+    'nm-to-whole': 'Seguir con todo el problema',
+    'nm-back-step': 'Volver un paso',
+    'nm-used-again': 'Usada otra vez',
+    'nm-used-row': 'Usadas en este problema:',
+    'nm-used-aria': 'Usar {skill} otra vez para la línea {n}',
+    'nm-whole-note': 'Agrega una habilidad que usaste en tu cabeza: tócala en el árbol. Quita las que no encajen.',
+    'nm-check': 'Revisar mis habilidades',
+    'nm-back-work': 'Volver a mi trabajo',
+    'nm-results': 'Cómo se comparan tus elecciones',
+    'nm-counts': 'Coincide {m} · Cerca {c} · Diferente {d} · No seguro {u}',
+    'nm-tag-match': 'Coincide',
+    'nm-tag-close': 'Cerca',
+    'nm-tag-different': 'Diferente',
+    'nm-tag-extra': 'De más',
+    'nm-tag-missed': 'No nombrada',
+    'nm-tag-notsure': 'No seguro',
+    'nm-picked-label': 'Tu elección:',
+    'nm-close-whole': 'Cerca: nombraste el paso correcto. En el árbol, este problema usa {skill}.',
+    'nm-line': 'Línea {n}',
+    'nm-you-unsure': 'Dijiste “No estoy seguro”, y está bien.',
+    'nm-saw': 'El revisor vio {skill} aquí.',
+    'nm-what-combine-terms': 'juntar {terms} en un lado',
+    'nm-and': ' y ',
+    'nm-strip': 'Nombradas por tu cuenta: {skills}.',
+    'nm-node-tag': 'Nombrada por tu cuenta',
+    'nm-done-note': 'Las habilidades que coinciden ahora se iluminan en tu árbol.',
+    'nm-added': 'Agregaste {skill} para la línea {n}.',
+    'nm-added-whole': 'Agregaste {skill} a la lista.',
+    'nm-removed': 'Quitaste {skill} de la lista.',
+    'nm-step-unsure': 'Elegiste “No estoy seguro” para la línea {n}.',
+    'own-title': 'Mi propio problema',
+    'own-map-note': '¿Tienes un problema de clase? Agrégalo aquí y resuélvelo paso a paso.',
+    'own-label': 'Escribe tu problema',
+    'own-confirm': '¿Es este tu problema?',
+    'own-confirm-note': 'Corrige lo que no sea igual a tu hoja. Luego presiona Sí, usar este problema.',
+    'own-yes': 'Sí, usar este problema',
+    'own-cant-read': 'El revisor todavía no puede leer ese. Prueba escribirlo como uno de estos:',
+    'own-ex-1': 'Resuelve 3x − 7 = 11',
+    'own-ex-2': 'Simplifica 2(x + 4) − x',
+    'own-ex-3': 'Factoriza x^2 + 5x + 6',
+    'own-ex-use': 'Usar esta forma',
+    'own-or': 'o',
+    'own-photo': 'Toma o sube una foto de tu problema',
+    'own-photo-read': 'Leer mi problema',
+    'own-photo-alt': 'Tu foto del problema',
+    'own-photo-ready': 'La foto está lista. Presiona Leer mi problema.',
+    'own-photo-reading': 'Leyendo tu problema. Esto puede tardar de 10 a 30 segundos…',
+    'own-photo-unsure': 'No pude leer bien el problema. Escríbelo en el cuadro, por favor.',
 
     // {n} = the wrong line, {p} = the line before it ("la línea 2", "el problema")
     mistakes: {
@@ -19059,6 +19279,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   // It returns { model, state, render, show(hash), select(id), focusSkill(id), pick(p), setModel(M) }. pick(p) opens the
   // tree as a skill picker for a later caller: p = { onPick(id), used: [ids], usedText, picked: [ids] }; a tap on a skill
   // calls onPick instead of opening the drawer, and a skill in `used` carries a chip with usedText; pick(null) ends it.
+  // p.details(el, id), when given, fills the drawer of a skill shown while picking (Part B: the skill's description, a
+  // short example and "Use this skill for line n") in place of opts.details and the goal box.
   function mount(doc, data, opts) {
     opts = opts || {};
     var student = opts.mode === 'student';
@@ -19578,6 +19800,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       els.panel.appendChild(body);
       var det = h('div', { 'class': 'tree-details', id: 'tree-details' });
       body.appendChild(det);
+      // a skill picker (Part B) fills the drawer itself (pick.details): its own panel, and no goal box
+      if (st.pick && typeof st.pick.details === 'function') { st.pick.details(det, id); return; }
       if (opts.details) opts.details(det, id);
       var goalOn = st.light && st.light.kind === 'goal' && st.light.id === id;
       var box = h('div', { 'class': 'te-goalbox' });
@@ -19966,8 +20190,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     // when both are done.
     // Naming the skills (Part B): after solving their own problem, the student names the skills each step used, then the
     // whole problem. A pick is "close" when the picked skill lists the move the checker saw and is that skill's
-    // prerequisite, or depends on it, at most `closeDepth` prerequisite links away (src/steps.js compareSkills).
-    naming: { closeDepth: 2 },
+    // prerequisite, or depends on it, at most `closeDepth` prerequisite links away (src/steps.js compareSkills). On the
+    // page (src/app.js) a step holds at most `maxPicks` skills ("Add another" for a line that does two things at once).
+    naming: { closeDepth: 2, maxPicks: 3 },
     which: { sortItems: 10, mixedItems: 4, passSort: 9, unlockAfter: ['lin-combine-first', 'lin-vars-both-sides'],
       mixedSkills: ['lin-combine-first', 'lin-vars-both-sides', 'lin-distribute'], askMoveBeforeLine1: true },
     // Data lists (Part 4, item 13; the math engine reads this section, src/engine.js readData / checkData):
@@ -28064,6 +28289,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     guardLog: [],
     teacher: false,
     photo: { file: null, url: null, ctl: null, busy: false },
+    own: null,           // "My own problem" (Part B): the box's stage (enter / confirm), its text, the photo of the problem (ownState)
     grid: null,          // the grid on the page for a graph problem (Part 4, item 15b): its marks, in memory only
     attempt: null,
     undoSample: false
@@ -28114,21 +28340,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     $('feedback').hidden = pathWatching() || whichNoSheet();
     if (state.topic === 'path') { renderPath(body); return; }
     if (state.topic === 'which') { renderWhich(body); return; }
-    if (state.topic === 'custom') {
-      var input = h('input', {
-        type: 'text', id: 'custom-problem', autocomplete: 'off', spellcheck: 'false',
-        placeholder: t('custom-placeholder'), 'aria-label': t('custom-aria')
-      });
-      input.value = state.custom;
-      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); useCustom(input.value); } });
-      body.appendChild(h('div', { class: 'custom' },
-        h('div', { class: 'custom-row' }, input,
-          h('button', { type: 'button', class: 'btn btn--ghost', onclick: function () { useCustom(input.value); } }, t('custom-use'))),
-        state.customError ? h('p', { class: 'field-error', role: 'alert', text: state.customError }) :
-          h('p', { class: 'field-note', text: t('custom-note') }),
-        state.customLike ? h('p', { class: 'field-note tree-like', id: 'tree-like' }, t('tree-type-like', { skill: state.customLike.skill }) + ' ', mathNodes(state.customLike.example)) : null));
-      return;
-    }
+    if (state.topic === 'custom') { renderOwnBox(body); return; }   // "My own problem" (Part B)
     var list = h('div', { class: 'problems', role: 'tabpanel', 'aria-labelledby': 'tab-' + state.topic });
     // the hand-written problems of the topic, then the generated pool (section 5) behind "More practice"; the pool shows
     // when the student opened it, or when the problem being worked on is one of them (opened from the skill tree)
@@ -28183,6 +28395,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     state.grid = null;    // the grid's marks go with the work too (Part 4, item 15b)
     nextIdleArm();
     exploreClose(true);
+    nmOnReset();   // naming the skills of other work ends (Part B)
   }
 
   function selectTopic(id) {
@@ -28204,12 +28417,17 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     renderAll();
     focusLine(0);
   }
+  // "My own problem" (Part B): the engine's problem reader decides; one it can't read gets a kind note, three forms it
+  // reads and the engine's own tip. The button is the student's yes: typed or read from a photo, nothing is solved before it
   function useCustom(text) {
-    var P = S.analyzeProblem(text);
-    if (!P.ok) { state.customError = engineText(P); renderTopicBody(); return; }
+    var P = S.analyzeProblem(text), O = ownState();
+    O.text = String(text == null ? '' : text);
+    if (!P.ok) { O.error = true; O.stage = 'enter'; O.note = engineText(P); state.customError = O.note; renderTopicBody(); var inp = $('custom-problem'); if (inp) inp.focus(); return; }
+    var keep = O.source === 'photo-work' ? state.lines.slice() : null;   // the lines read from the same photo stay
+    ownReset();
     state.custom = text.trim(); state.customError = ''; state.customLike = null;
     if (state.boss && S.normalize(state.custom) !== S.normalize(state.boss.problem)) state.boss = null;
-    resetWork(['']);
+    resetWork(keep || ['']);
     renderAll();
     focusLine(0);
   }
@@ -29533,7 +29751,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   function nextProblem() {
     if (state.topic === 'path') { pathNext(); return; }
     if (state.topic === 'which') { whichNext(); return; }
-    if (state.topic === 'custom') { state.custom = ''; resetWork(['']); renderAll(); return; }
+    if (state.topic === 'custom') { state.custom = ''; ownReset(); resetWork(['']); renderAll(); return; }
     var list = D.problems.filter(function (p) { return p.topic === state.topic; });
     var idx = list.map(function (p) { return p.id; }).indexOf(state.problemId);
     selectProblem(list[(idx + 1) % list.length].id);
@@ -29626,6 +29844,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
         clWhyBox(body, r);   // one-word classifications: "Why?" (extension 7)
         inWordsBox(body, r);   // a meaning question: the meaning in the student's own words (Part 4, item 14)
         treeNoteBox(body);
+        nmOfferBox(body, r);   // "Which skills did you use?" (Part B)
         pmConfirm(body);
         // the why question after a problem done on one's own (V4), then the "own words" box. The picture helper has
         // its own why question, "own words" box and "Try another problem" at its end: one of each on the page
@@ -30031,6 +30250,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   function setupPhoto() {
     var box = $('photo');
     box.hidden = !AI.images();
+    ownRedraw();   // "My own problem": its photo option shows only while the AI coach can read images (Part B)
     if (box.hidden) return;
     var types = AI.limits.images.mediaTypes;
     if (types && types.length) $('photo-input').setAttribute('accept', types.join(','));
@@ -30081,8 +30301,11 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       state.undoSample = !!(state.attempt && state.attempt.sample);
       var unclear = {};
       if (res && Array.isArray(res.unclear)) res.unclear.forEach(function (n) { if (typeof n === 'number' && n >= 0 && n < lines.length) unclear[n] = true; });
-      if (state.topic === 'custom' && !state.custom && res && typeof res.problem === 'string' && S.analyzeProblem(res.problem).ok) state.custom = res.problem.trim();
+      // "My own problem" with no problem yet: the problem read from the photo waits in the box as "Is this your problem?"
+      // (Part B: the student always confirms it before solving; the lines read stay when they do)
+      var ownRead = state.topic === 'custom' && !state.custom && res && typeof res.problem === 'string' && S.analyzeProblem(res.problem).ok ? res.problem.trim() : null;
       resetWork(lines);
+      if (ownRead) { var O0 = ownState(); O0.text = ownRead; O0.stage = 'confirm'; O0.source = 'photo-work'; O0.error = false; }
       state.unclear = unclear;
       renderAll();
       $('btn-undo').hidden = false;
@@ -31231,14 +31454,18 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   function svgNode(name, attrs) { var e = document.createElementNS(SVG_NS, name); Object.keys(attrs).forEach(function (k) { if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, String(attrs[k])); }); return e; }
   // the mini-map: the region's climb as dots (bottom row first), its lines, the skill lit and starred; a picture with
   // its words as its label
-  function practicedMap(id) {
+  function practicedMap(id, named) {
     var M = treeModel(), unit = treeIndex()[id] && treeIndex()[id].unit, mm = M && unit ? TE.miniMap(M, unit, id) : null;
     if (!mm) return null;
     var svg = svgNode('svg', { 'class': 'te-mini tree-strip__map', viewBox: '0 0 ' + mm.w + ' ' + mm.h, width: mm.w, height: mm.h, role: 'img', focusable: 'false',
       'aria-label': t('tx-mini-aria', { branch: branchName(unit), skill: skillName(id) }) });
     mm.lines.forEach(function (l) { svg.appendChild(svgNode('line', { x1: l.x1, y1: l.y1, x2: l.x2, y2: l.y2, 'class': 'te-mini__line' })); });
     var lit = null;
-    mm.dots.forEach(function (d) { if (d.lit) lit = d; svg.appendChild(svgNode('circle', { cx: d.x, cy: d.y, r: d.lit ? 7 : 4.5, 'class': 'te-mini__dot' + (d.lit ? ' is-lit' : ''), 'data-id': d.id })); });
+    mm.dots.forEach(function (d) {
+      if (d.lit) lit = d;
+      var nmd = !d.lit && named && named.indexOf(d.id) >= 0;   // a skill named on its own (Part B) lights up too
+      svg.appendChild(svgNode('circle', { cx: d.x, cy: d.y, r: d.lit ? 7 : nmd ? 6 : 4.5, 'class': 'te-mini__dot' + (d.lit ? ' is-lit' : nmd ? ' is-named' : ''), 'data-id': d.id }));
+    });
     if (lit) svg.appendChild(svgNode('text', { x: lit.x, y: lit.y + 3.2, 'text-anchor': 'middle', 'class': 'te-mini__star', 'aria-hidden': 'true', text: '★' }));
     var R = M.regions[unit], st = {};
     st['--rc'] = 'var(' + R.token + ')'; st['--rc-soft'] = 'var(' + R.token + '-soft)';
@@ -31247,19 +31474,22 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   function renderStrip() {
     var el = $('tree-strip');
     if (!el) return;
-    var words = stripText(), sig = words ? lang + '|' + state.strip.skill + '|' + words : '';
+    var words = stripText(), named = words && state.strip.named && state.strip.named.length ? state.strip.named : [];
+    var sig = words ? lang + '|' + state.strip.skill + '|' + words + '|' + named.join(',') : '';
     if ((el.getAttribute('data-sig') || '') === sig) return;
     clear(el);
     el.removeAttribute('style');
     if (!sig) { el.removeAttribute('data-sig'); return; }
     el.setAttribute('data-sig', sig);
-    var skill = state.strip.skill, mm = practicedMap(skill);
+    var skill = state.strip.skill, mm = practicedMap(skill, named);
     if (mm) el.setAttribute('style', mm.style);
     el.appendChild(h('p', { class: 'eyebrow tree-strip__title', text: t('tx-practiced') }));
     var row = h('div', { class: 'tree-strip__row' });
     if (mm) row.appendChild(h('div', { class: 'tree-strip__pic' }, mm.svg, h('p', { class: 'tree-strip__where' }, h('span', { class: 'tree-strip__icon', 'aria-hidden': 'true', text: '▲' }), h('span', { text: branchName(mm.unit) }))));
     var col = h('div', { class: 'tree-strip__col' });
     col.appendChild(h('p', { class: 'tree-strip__text', text: words }));
+    // naming the skills (Part B): the skills matched on this problem light up here too
+    if (named.length) col.appendChild(h('p', { class: 'tree-strip__named', id: 'tree-strip-named' }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-strip', { skills: named.map(skillName).join(', ') })));
     col.appendChild(h('button', { type: 'button', class: 'btn btn--ghost tree-strip__go', 'aria-label': t('strip-go-aria', { skill: skillName(skill) }),
       onclick: function () { selectSkill(skill, true); } }, t('strip-go')));
     row.appendChild(col);
@@ -31329,7 +31559,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     }
     var ex = practice(v.problems[0]);
     selectTopic('custom');
-    state.custom = ''; state.customError = '';
+    state.custom = ''; state.customError = ''; ownReset();
     state.customLike = ex ? { skill: skillName(id), example: ex.target || ex.text } : null;
     renderTopicBody();
     $('pick-title').scrollIntoView({ block: 'start' });
@@ -31667,7 +31897,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     var tries = (tree.bossTries && tree.bossTries[b.branch]) || 0, list = b.problems && b.problems.length ? b.problems : [b.problem], problem = list[tries % list.length];
     showView('practice');
     selectTopic('custom');
-    state.custom = problem; state.customError = ''; state.customLike = null;
+    state.custom = problem; state.customError = ''; state.customLike = null; ownReset();
     state.boss = { branch: b.branch, problem: problem };
     resetWork(['']);
     renderAll();
@@ -31895,6 +32125,12 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     bits.push(row.deepest ? 'deepest hint ' + row.deepest + ' of ' + cfg.rungs : 'no hints asked');
     if (row.fulls) bits.push('full solutions ' + row.fulls);
     if (row.flags.length) bits.push('flag: ' + hoFlagWords(row).join(', '));
+    // naming the skills (Part B): "Named it: matched / close / different / not sure", and each different pick
+    if (row.named) {
+      var nm = row.named, mv = function (id) { var m = (window.StepCheckMoves || []).filter(function (x) { return x.id === id; })[0]; return m ? m.name : id; };
+      bits.push('named it: matched ' + nm.match + ' / close ' + nm.close + ' / different ' + nm.different + ' / not sure ' + nm.notsure);
+      (nm.pairs || []).forEach(function (pr) { bits.push('picked “' + (pr.picked ? skillNameEn(pr.picked) : 'a skill') + '” where the checker saw “' + (pr.move ? mv(pr.move) : skillNameEn(pr.seen)) + '”'); });
+    }
     bits.push('try: ' + hoMoveWords(row.suggest));
     return bits.join('; ');
   }
@@ -32785,6 +33021,522 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     gdSay(t('gd-wrote', { n: idx + 1, line: res.text }));
   }
 
+  // ---------------------------------------------------------------- "My own problem" and naming the skills (Part B)
+  // "My own problem" is the "custom" topic (its tab on Practice, and a button on the tree tab): a problem typed into the box
+  // goes through the engine's problem reader (S.analyzeProblem); one it can't read gets a kind note and three forms it
+  // does read. A photo of the problem is read through the AI object (task 'transcribe', the photo path the page already
+  // has; no new channel), only while the AI coach can read images, and lands in the same box as "Is this your problem?":
+  // the student always presses the button before solving, and types the problem when the AI isn't sure. Solving is as
+  // for any typed problem (the class totals count it as "custom").
+  // Naming the skills: after a finished problem, "Which skills did you use?" opens a bar over the skill tree, one line pair
+  // at a time ("From line 1 to line 2", both lines as written, nothing marked), then the whole problem. The student taps
+  // skills on the tree itself (src/tree-explorer.js pick(): the tree opens on the world map or on the region they last
+  // picked from, never on the region the checker expects); the drawer shows the skill's description and a short example of
+  // the skill (never this problem) and "Use this skill for line n". "I'm not sure" and "Add another" are always there.
+  // "Check my skills" compares the picks with what the checker saw (src/steps.js skillsUsed / compareSkills), sends a
+  // `named` event per pick to src/progress.js ("Named it on your own", the hand-off rows; the done rule only moves when
+  // progress.identifyCountsAsExplained is on), and adds XP (src/game.js namedXp, capped per problem). Matched skills
+  // light up on the tree and in "What you just practiced". Everything is in this page's memory only.
+  function ownState() { return state.own || (state.own = { stage: 'enter', text: null, error: false, note: '', source: null, photo: { file: null, url: null, busy: false, ctl: null, status: '', isError: false } }); }
+  function ownPhotoOn() { return AI.images(); }
+  function ownReset() { var O = ownState(); O.text = null; O.error = false; O.note = ''; O.stage = 'enter'; O.source = null; }
+  function renderOwnBox(body) {
+    var O = ownState(), confirming = O.stage === 'confirm';
+    var box = h('div', { class: 'custom own', id: 'own-box' });
+    box.appendChild(h('label', { class: 'own-label', id: 'own-label', for: 'custom-problem', text: confirming ? t('own-confirm') : t('own-label') }));
+    var input = h('input', { type: 'text', id: 'custom-problem', autocomplete: 'off', spellcheck: 'false', placeholder: t('custom-placeholder'), 'aria-describedby': 'own-msg' });
+    input.value = O.text != null ? O.text : state.custom;
+    input.addEventListener('input', function () { O.text = input.value; });
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); useCustom(input.value); } });
+    box.appendChild(h('div', { class: 'custom-row' }, input,
+      h('button', { type: 'button', class: confirming ? 'btn btn--primary' : 'btn btn--ghost', id: 'own-use', onclick: function () { useCustom(input.value); } }, confirming ? t('own-yes') : t('custom-use'))));
+    var msg = h('div', { id: 'own-msg', class: 'own-msg' });
+    if (O.error) {
+      msg.appendChild(h('p', { class: 'field-error', role: 'alert', text: t('own-cant-read') }));
+      var ul = h('ul', { class: 'own-examples' });
+      ['own-ex-1', 'own-ex-2', 'own-ex-3'].forEach(function (k) {
+        var ex = t(k);
+        ul.appendChild(h('li', null, h('button', { type: 'button', class: 'btn btn--quiet own-ex', 'data-ex': k, 'aria-label': t('own-ex-use') + ': ' + ex.replace(/\^2/g, '²'),
+          onclick: function () { O.text = ex; O.error = false; O.note = ''; renderTopicBody(); var b = $('custom-problem'); if (b) { b.focus(); try { b.setSelectionRange(b.value.length, b.value.length); } catch (e2) { /* fine */ } } } }, problemNodes(ex))));
+      });
+      msg.appendChild(ul);
+      if (O.note) msg.appendChild(h('p', { class: 'field-note', text: O.note }));
+    } else if (confirming) msg.appendChild(h('p', { class: 'field-note own-confirm-note', text: t('own-confirm-note') }));
+    else msg.appendChild(h('p', { class: 'field-note', text: t('custom-note') }));
+    box.appendChild(msg);
+    if (state.customLike) box.appendChild(h('p', { class: 'field-note tree-like', id: 'tree-like' }, t('tree-type-like', { skill: state.customLike.skill }) + ' ', mathNodes(state.customLike.example)));
+    // the photo of the problem: only while the AI coach can read images (decision 1)
+    if (ownPhotoOn()) {
+      var Ph = O.photo, types = AI.limits && AI.limits.images && AI.limits.images.mediaTypes;
+      var file = h('input', { type: 'file', id: 'own-photo-input', accept: types && types.length ? types.join(',') : 'image/jpeg,image/png,image/webp,image/gif', capture: 'environment' });
+      file.addEventListener('change', ownPhotoChosen);
+      var pbox = h('div', { class: 'photo own-photo', id: 'own-photo' },
+        h('p', { class: 'own-or', 'aria-hidden': 'true', text: t('own-or') }),
+        h('div', { class: 'photo-row' },
+          h('label', { class: 'btn btn--ghost', for: 'own-photo-input', text: t('own-photo') }), file,
+          h('button', { type: 'button', class: 'btn btn--quiet', id: 'own-photo-read', disabled: !Ph.file || Ph.busy || null, onclick: ownReadPhoto }, t('own-photo-read')),
+          Ph.busy ? h('button', { type: 'button', class: 'btn btn--quiet', id: 'own-photo-stop', onclick: function () { if (Ph.ctl) Ph.ctl.abort(); } }, t('btn-stop')) : null));
+      if (Ph.url) pbox.appendChild(h('img', { class: 'photo-thumb', id: 'own-photo-thumb', src: Ph.url, alt: t('own-photo-alt') }));
+      pbox.appendChild(h('p', { class: 'photo-status' + (Ph.isError ? ' is-error' : ''), id: 'own-photo-status', role: 'status', text: Ph.status ? (Ph.status.text || t(Ph.status.key)) : t('photo-privacy') }));
+      box.appendChild(pbox);
+    }
+    body.appendChild(box);
+  }
+  // the box drawn again with the focus kept where it was (the AI coach turned off, a photo read)
+  function ownRedraw(focusId) {
+    if (state.topic !== 'custom') return;
+    var a = document.activeElement, keep = focusId || (a && a.id && $('own-box') && $('own-box').contains(a) ? a.id : null);
+    renderTopicBody();
+    if (keep && $(keep)) $(keep).focus();
+  }
+  function ownPhotoChosen() {
+    var O = ownState(), Ph = O.photo, f = $('own-photo-input') && $('own-photo-input').files && $('own-photo-input').files[0];
+    if (!f) return;
+    if (Ph.url) URL.revokeObjectURL(Ph.url);
+    Ph.file = f; Ph.url = URL.createObjectURL(f);
+    Ph.status = { key: 'own-photo-ready' }; Ph.isError = false;
+    ownRedraw('own-photo-read');
+  }
+  function ownPhotoPrompt() {
+    return [
+      'You are reading a photo of one Algebra 1 problem from a high school student’s class work or worksheet.',
+      'Write the PROBLEM exactly as printed or written: the instruction word (Solve, Simplify, Factor, Evaluate, ...) and the math. Never solve, simplify, fix, or change it, and never add any steps.',
+      'Write plain text math: ^ for powers (x^2), / for fractions with parentheses around a top or bottom that has more than one term, <= and >= for ≤ and ≥, sqrt() for square roots.',
+      'If the photo shows more than one problem, no problem, or anything you cannot read for sure, set "sure" to false.',
+      'Reply with only JSON: {"problem": "<text or null>", "sure": true | false}'
+    ].join('\n');
+  }
+  function ownReadPhoto() {
+    var O = ownState(), Ph = O.photo;
+    if (!Ph.file || Ph.busy || !AI.images()) return;
+    Ph.busy = true; Ph.ctl = new AbortController(); Ph.status = { key: 'own-photo-reading' }; Ph.isError = false;
+    ownRedraw('own-photo-stop');
+    AI.json(ownPhotoPrompt(), { task: 'transcribe', images: Ph.file, modelTier: 'default', signal: Ph.ctl.signal }).then(function (res) {
+      var text = res && typeof res.problem === 'string' ? res.problem.replace(/\s+/g, ' ').trim().slice(0, 300) : '';
+      var P = text ? S.analyzeProblem(text) : null;
+      // the AI is sure and the engine reads it: the box asks "Is this your problem?"; otherwise the student types it
+      if (text && res.sure !== false && P && P.ok) { O.text = text; O.stage = 'confirm'; O.source = 'photo'; O.error = false; O.note = ''; Ph.status = null; }
+      else { O.stage = 'enter'; O.source = null; Ph.status = { key: 'own-photo-unsure' }; }
+    }, function (e) {
+      var msg = aiErrorText(e);
+      Ph.status = msg ? { text: msg } : { key: 'photo-stopped' }; Ph.isError = !!msg;
+    }).then(function () {
+      Ph.busy = false; Ph.ctl = null;
+      ownRedraw('custom-problem');
+    });
+  }
+
+  // ---- naming the skills
+  var NMC = function () { return NXC.naming || { closeDepth: 2, maxPicks: 3 }; };
+  var NM = null;   // the naming of the finished problem being named (memory only)
+  function nmReady() { return !!(progReady() && NX && NX.skillsUsed && NX.compareSkills); }
+  function nmMapBy() { if (tree.nmBy) return tree.nmBy; var by = {}; MAP.forEach(function (sk) { by[sk.id] = sk; }); return (tree.nmBy = by); }
+  // the lines the student wrote, up to the last one the engine accepts (a finished problem: all of them)
+  function nmLines(r) { var out = []; for (var i = 0; i <= r.lastOkIndex && i < r.lines.length; i++) out.push(r.lines[i].raw); return out; }
+  function nmSig(r) { return problemKey() + '|' + nmLines(r).join('\n'); }
+  // a finished problem whose steps can be named: not the practice path (its lines can be done for you), not a meaning
+  // question, a one-word classification or a graph (their lines are picks and claims, not rewrites)
+  function nmOffered(r) {
+    if (!nmReady() || !r || !r.ok || r.state !== 'complete' || state.topic === 'path') return false;
+    var k = r.problem.kind;
+    if (k === 'interpret' || k === 'classify' || k === 'graph') return false;
+    return r.lastOkIndex >= 0 && attemptSkills().length > 0;
+  }
+  function nmBuild(r) {
+    var lines = nmLines(r), used = NX.skillsUsed(r.problem, lines, { skills: attemptSkills(), map: nmMapBy(), word: !!wordProblem() });
+    if (!used.ok) return null;
+    return { sig: nmSig(r), key: problemKey(), pkey: progressKey(), P: r.problem, problem: r.problem.raw, word: !!wordProblem(), lines: lines, used: used, steps: used.steps,
+      at: 0, picks: used.steps.map(function () { return []; }), unsure: used.steps.map(function () { return false; }), adding: false,
+      extra: [], removed: [], phase: used.steps.length ? 'step' : 'whole', out: null, status: '', active: false };
+  }
+  function nmShortName(id) { return skillName(id); }
+  // "Which skills did you use?" under "You solved it"
+  function nmOfferBox(body, r) {
+    if (!nmOffered(r)) return;
+    var mine = NM && NM.sig === nmSig(r) ? NM : null;
+    var box = h('div', { class: 'nm-offer', id: 'nm-offer' }, h('span', { class: 'nm-offer__icon', 'aria-hidden': 'true', text: '▲' }));
+    var col = h('div');
+    col.appendChild(h('h3', { class: 'nm-offer__title', text: t('nm-open-title') }));
+    if (mine && mine.out) col.appendChild(h('p', { class: 'nm-offer__counts', text: t('nm-counts', mine.out.counts) }));
+    else col.appendChild(h('p', { text: t('nm-open-note') }));
+    col.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'nm-open', 'data-fk': 'nm-open', onclick: nmOpen },
+      mine && mine.out ? t('nm-see-btn') : mine && (mine.picks.some(function (p) { return p.length; }) || mine.unsure.some(Boolean)) ? t('nm-resume-btn') : t('nm-open-btn')));
+    box.appendChild(col);
+    body.appendChild(box);
+  }
+  function nmOpen() {
+    var r = state.result;
+    if (!nmOffered(r)) return;
+    if (!NM || NM.sig !== nmSig(r)) { nmStopPicking(); NM = nmBuild(r); }
+    if (!NM) return;
+    NM.active = true;
+    var target = tree.nameLastUnit ? '#branch-' + tree.nameLastUnit : '#map';
+    if (!tree.x) tree.start = target;
+    showView('tree');
+    nmTree(true);
+    renderNameBar();
+    nmFocus('nm-bar-title');
+  }
+  // the tree as the picker: the world map, or the region the student last picked from (never the one the checker expects)
+  function nmTree(move) {
+    if (!tree.x || !NM || !NM.active) return;
+    if (NM.phase === 'done') { tree.x.pick(null); return; }
+    tree.x.pick({ onPick: nmTap, used: nmAllPicked(), usedText: t('nm-used-again'), picked: nmCurrent(), details: nmDetails });
+    if (move) {
+      var target = tree.nameLastUnit ? '#branch-' + tree.nameLastUnit : '#map';
+      tree.x.close();
+      if (tree.x.shown() !== target) tree.x.show(target);
+    }
+  }
+  function nmStopPicking() { if (tree.x) tree.x.pick(null); }
+  function nmAllPicked() {
+    var out = [];
+    NM.picks.forEach(function (p) { p.forEach(function (id) { if (out.indexOf(id) < 0) out.push(id); }); });
+    nmWholeList().forEach(function (id) { if (out.indexOf(id) < 0) out.push(id); });
+    return out;
+  }
+  function nmWholeList() {
+    var out = [];
+    NM.picks.forEach(function (p) { p.forEach(function (id) { if (out.indexOf(id) < 0 && NM.removed.indexOf(id) < 0) out.push(id); }); });
+    NM.extra.forEach(function (id) { if (out.indexOf(id) < 0 && NM.removed.indexOf(id) < 0) out.push(id); });
+    return out;
+  }
+  function nmCurrent() { return NM.phase === 'step' ? NM.picks[NM.at].slice() : NM.phase === 'whole' ? nmWholeList() : []; }
+  function nmStep() { return NM && NM.phase === 'step' ? NM.steps[NM.at] : null; }
+  function nmTap(id) { if (tree.x) tree.x.select(id); }
+  // the drawer while picking: the skill's name, region and description, a short example of the skill (never this
+  // problem; src/examples.js pick through the leak guard) and the button that uses it
+  function nmDetails(el, id) {
+    var n = treeIndex()[id], sk = nmMapBy()[id];
+    if (!n || !sk || !NM) return;
+    el.appendChild(h('h3', { id: 'te-panel-title', tabindex: '-1', text: skillName(id) }));
+    el.appendChild(h('p', { class: 'tree-details__branch', text: branchName(n.unit) + (n.bonus ? ' · ' + t('tree-bonus-note') : '') }));
+    if (sk.studentDescription) el.appendChild(h('p', { class: 'nm-desc', text: skillDescription(sk) }));
+    var ex = nmExample(id);
+    if (ex) el.appendChild(h('div', { class: 'nm-mini' }, h('h4', { text: t('nm-example') }), nmMiniCard(ex)));
+    var st = nmStep(), inList = nmCurrent().indexOf(id) >= 0, actions = h('div', { class: 'coach-actions nm-drawer-actions' });
+    if (NM.phase === 'done') return;
+    if (inList) {
+      el.appendChild(h('p', { class: 'nm-inlist', role: 'note' }, h('span', { 'aria-hidden': 'true', text: '✓ ' }), t('nm-in-list')));
+      actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'nm-remove-it', onclick: function () { nmRemove(id, true); } }, t('nm-remove-it')));
+    } else {
+      actions.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'nm-use', 'data-id': id, onclick: function () { nmUse(id); } },
+        st ? t('nm-use', { n: st.to }) : t('nm-use-whole')));
+    }
+    el.appendChild(actions);
+  }
+  function nmExample(id) {
+    if (!EXM || !NM) return null;
+    var exclude = [NM.problem];
+    D.problems.forEach(function (p) { if ((p.skills || []).indexOf(id) >= 0) exclude.push(p.target || p.text); });
+    var pk = null;
+    try { pk = EXM.pick([id], NM.P, { exclude: exclude, leak: NM.word ? leakOpts() : undefined, level: 'easy', lang: lang }); } catch (e) { pk = null; }
+    if (!pk || !pk.items || !pk.items.length) return null;
+    var easy = pk.items.filter(function (x) { return x.level === 'easy'; })[0];
+    return easy || pk.items[0];
+  }
+  // the short example: its problem and its lines, each with its move (no picture, no whys: the skill's name is enough)
+  function nmMiniCard(ex) {
+    var card = h('div', { class: 'example nm-mini__card' });
+    var story = ex.story && typeof ex.story === 'object' ? t(ex.story.key, ex.story.params) : (lang === 'es' && ex.storyEs ? ex.storyEs : ex.story);
+    if (story) card.appendChild(h('p', { class: 'story', text: story }));
+    card.appendChild(h('p', { class: 'ex-problem' }, problemNodes(lang === 'es' && EXM ? EXM.problemIn(ex, 'es') : ex.problem)));
+    var ol = h('ol', { class: 'exm-steps' });
+    (ex.steps || []).forEach(function (s) {
+      if (typeof s === 'string') { ol.appendChild(h('li', null, mathNodes(s))); return; }
+      ol.appendChild(h('li', null, h('span', { class: 'exm-line' }, mathNodes(lang === 'es' && s.lineEs ? s.lineEs : s.line)), s.move ? h('span', { class: 'nm-mini__move' }, ' · ' + moveName(s.move)) : null));
+    });
+    card.appendChild(ol);
+    return card;
+  }
+  function nmUse(id) {
+    if (!NM || NM.phase === 'done') return;
+    var st = nmStep(), max = NMC().maxPicks || 3;
+    if (st) {
+      var cur = NM.picks[NM.at];
+      if (cur.indexOf(id) < 0) {
+        if (NM.adding && cur.length < max) cur.push(id);
+        else if (!cur.length) cur.push(id);
+        else NM.picks[NM.at] = [id];   // a new pick takes the place of the one before, unless "Add another" was pressed
+      }
+      NM.unsure[NM.at] = false;
+      NM.status = t('nm-added', { skill: skillName(id), n: st.to });
+    } else {
+      var ri = NM.removed.indexOf(id);
+      if (ri >= 0) NM.removed.splice(ri, 1);
+      if (nmWholeList().indexOf(id) < 0) NM.extra.push(id);
+      NM.status = t('nm-added-whole', { skill: skillName(id) });
+    }
+    NM.adding = false;
+    tree.nameLastUnit = treeIndex()[id] ? treeIndex()[id].unit : tree.nameLastUnit;
+    if (tree.x) tree.x.close();
+    nmTree(false);
+    renderNameBar();
+    nmFocus(NM.phase === 'step' ? 'nm-next' : 'nm-check');
+  }
+  function nmRemove(id, fromDrawer) {
+    if (!NM || NM.phase === 'done') return;
+    if (NM.phase === 'step') { var cur = NM.picks[NM.at], i = cur.indexOf(id); if (i >= 0) cur.splice(i, 1); }
+    else { if (NM.removed.indexOf(id) < 0) NM.removed.push(id); var xi = NM.extra.indexOf(id); if (xi >= 0) NM.extra.splice(xi, 1); }
+    NM.status = t('nm-removed', { skill: skillName(id) });
+    if (fromDrawer && tree.x) tree.x.close();
+    nmTree(false);
+    renderNameBar();
+    nmFocus('nm-bar-title');
+  }
+  function nmUnsure() {
+    if (!NM || NM.phase !== 'step') return;
+    NM.picks[NM.at] = []; NM.unsure[NM.at] = true;
+    nmGo(NM.at + 1);
+  }
+  function nmGo(i) {
+    if (!NM) return;
+    NM.adding = false; NM.status = '';
+    if (i < 0) i = 0;
+    if (i >= NM.steps.length) { NM.phase = 'whole'; NM.at = NM.steps.length; }
+    else { NM.phase = 'step'; NM.at = i; }
+    nmTree(true);
+    renderNameBar();
+    nmFocus('nm-bar-title');
+  }
+  function nmFocus(id) {
+    var el = $(id) || $('nm-bar-title');
+    if (el) { el.focus({ preventScroll: true }); if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }
+  }
+  function nmBack() {
+    if (NM) NM.active = false;
+    nmStopPicking();
+    var bar = $('tree-name');
+    if (bar) { clear(bar); bar.hidden = true; }
+    showView('practice');
+    renderFeedback();
+    var b = $('nm-open');
+    if (b) { b.focus(); b.scrollIntoView({ block: 'center' }); }
+  }
+  // the student's own terms when a step put like terms together ("3x and 5x"), read exactly with StepCheck.terms; null
+  // when the engine doesn't make it clear (then the move's own phrase is used)
+  function nmCombined(fromText, toText) {
+    var A = null, B = null;
+    try { A = S.terms(fromText); B = S.terms(toText); } catch (e) { return null; }
+    if (!A || !A.ok || !B || !B.ok || A.sides.length !== B.sides.length) return null;
+    for (var s = 0; s < A.sides.length; s++) {
+      var la = A.sides[s].likes || [], lb = B.sides[s].likes || [];
+      for (var k = 0; k < la.length; k++) {
+        if (la[k].termIds.length < 2) continue;
+        var after = lb.filter(function (x) { return x.like === la[k].like; })[0];
+        if (after && after.termIds.length >= la[k].termIds.length) continue;
+        var byId = {};
+        A.sides[s].terms.forEach(function (tm) { byId[tm.id] = tm; });
+        var words = la[k].termIds.map(function (tid) { var tm = byId[tid]; return tm ? String(tm.text).replace(/^\+\s*/, '').replace(/^-\s*/, '−').trim() : ''; }).filter(Boolean);
+        if (words.length < 2 || words.length !== la[k].termIds.length) return null;
+        return words.length === 2 ? words[0] + t('nm-and') + words[1] : words.slice(0, -1).join(', ') + t('nm-and') + words[words.length - 1];
+      }
+    }
+    return null;
+  }
+  function nmFromText(st) { return st.from === 0 ? (NM.P.body || NM.problem) : NM.lines[st.from - 1]; }
+  function nmWhat(move, st) {
+    if (move === 'combine-like-terms' && st) { var terms = nmCombined(nmFromText(st), NM.lines[st.to - 1]); if (terms) return t('nm-what-combine-terms', { terms: terms }); }
+    var k = 'nm-what-' + move, w = t(k);
+    return w === k ? '' : w;
+  }
+  // "Check my skills": every step's picks and the whole list against what the checker saw; the events, the XP, the lights
+  function nmCheck() {
+    if (!NM || NM.phase === 'done') return;
+    var by = nmMapBy(), out = { steps: [], whole: null, xp: 0, counts: { m: 0, c: 0, d: 0, u: 0 }, lit: [] }, evs = [], covered = {}, list = [];
+    var count = function (res) { if (res === 'match') out.counts.m++; else if (res === 'close') out.counts.c++; else if (res === 'different') out.counts.d++; else if (res === 'notsure') out.counts.u++; };
+    var seenIds = function (st) { return st.sure ? st.skills.map(function (x) { return x.id; }) : []; };
+    NM.steps.forEach(function (st, i) {
+      if (NM.unsure[i] || !NM.picks[i].length) {
+        // "I'm not sure": never a cost; the node the checker saw hears it as not sure
+        out.steps.push({ unsure: true, seen: seenIds(st) });
+        out.counts.u++;
+        seenIds(st).forEach(function (id) { evs.push({ type: 'named', id: id, result: 'notsure', scope: 'step', key: NM.pkey, step: st.to }); });
+        return;
+      }
+      var cmp = NX.compareSkills(NM.picks[i], st, by);
+      out.steps.push(cmp);
+      list.push(cmp);
+      cmp.results.forEach(function (r) {
+        count(r.result);
+        if (r.result === 'match' || r.result === 'close' || r.result === 'different') { covered[r.seen] = true; evs.push({ type: 'named', id: r.seen, result: r.result, scope: 'step', key: NM.pkey, step: st.to, picked: r.pick, move: r.move, seen: r.seen }); }
+        else if (r.result === 'notsure') evs.push({ type: 'named', id: r.pick, result: 'notsure', scope: 'step', key: NM.pkey, step: st.to, picked: r.pick });
+        if (r.result === 'match' && out.lit.indexOf(r.seen) < 0) out.lit.push(r.seen);
+      });
+    });
+    var whole = NX.compareSkills(nmWholeList(), { sure: NM.used.skills.length > 0, skills: NM.used.skills }, by);
+    out.whole = whole;
+    var wholeNew = [];
+    whole.results.forEach(function (r) {
+      count(r.result);
+      if (r.result === 'match' && out.lit.indexOf(r.seen) < 0) out.lit.push(r.seen);
+      // the whole problem counts a skill once: one a step already named counts there
+      if ((r.result === 'match' || r.result === 'close' || r.result === 'different') && !covered[r.seen]) { wholeNew.push(r); evs.push({ type: 'named', id: r.seen, result: r.result, scope: 'problem', key: NM.pkey, step: null, picked: r.pick, move: r.move, seen: r.seen }); }
+      else if (r.result === 'notsure') evs.push({ type: 'named', id: r.pick, result: 'notsure', scope: 'problem', key: NM.pkey, step: null, picked: r.pick });
+    });
+    list.push({ results: wholeNew });
+    var changes = [];
+    evs.forEach(function (ev) { changes = changes.concat(progSend(ev)); });
+    if (gameReady()) {
+      var given = (tree.nmXp || (tree.nmXp = {}))[NM.pkey] || 0, res = GM.namedXp(tree.meta, list, given);
+      tree.meta = res.meta; tree.nmXp[NM.pkey] = given + res.xp; out.xp = res.xp;
+      if (changes.length) gameExplainedDone(changes);   // only with progress.identifyCountsAsExplained on can naming finish a skill
+    }
+    NM.out = out; NM.phase = 'done'; NM.status = '';
+    nmStopPicking();
+    if (state.strip && state.strip.key === NM.key) state.strip.named = out.lit.slice();
+    renderTree();
+    renderNameBar();
+    renderFeedback();
+    renderSession();
+    nmFocus('nm-results-title');
+  }
+  // one feedback row: an icon and the status in words, the student's pick, the sentence
+  var NM_ICON = { match: '✓', close: '≈', different: '↔', extra: '+', missed: '○', notsure: '?' };
+  function nmRow(kind, pick, text, tagged) {
+    var li = h('li', { class: 'nm-row nm-row--' + kind, 'data-result': kind }, h('span', { class: 'nm-row__icon', 'aria-hidden': 'true', text: NM_ICON[kind] || '•' }));
+    var col = h('div', { class: 'nm-row__col' });
+    if (pick) col.appendChild(h('p', { class: 'nm-row__pick' }, h('span', { text: t('nm-picked-label') + ' ' }), h('strong', { text: skillName(pick) })));
+    col.appendChild(h('p', { class: 'nm-row__text' }, tagged ? h('strong', { class: 'nm-row__tag', text: t('nm-tag-' + kind) + ' · ' }) : null, mathNodes(text, true)));
+    li.appendChild(col);
+    return li;
+  }
+  function nmStepRows(cmp, st) {
+    var ul = h('ul', { class: 'nm-rows' });
+    if (cmp.unsure) {
+      ul.appendChild(nmRow('notsure', null, t('nm-you-unsure'), false));
+      cmp.seen.forEach(function (id) { ul.appendChild(nmRow('missed', null, t('nm-saw', { skill: skillName(id) }), false)); });
+      return ul;
+    }
+    cmp.results.forEach(function (r) {
+      if (r.result === 'match') ul.appendChild(nmRow('match', null, t('nm-match', { skill: skillName(r.pick) }), false));
+      else if (r.result === 'close') ul.appendChild(nmRow('close', r.pick, t(st ? 'nm-close' : 'nm-close-whole', { skill: skillName(r.seen) }), false));
+      else if (r.result === 'different') ul.appendChild(nmRow('different', r.pick, st ? t('nm-different', { move: moveName(r.move), n: st.to, what: nmWhat(r.move, st) }) : t('nm-different-whole', { move: moveName(r.move), what: nmWhat(r.move, null) }), true));
+      else if (r.result === 'extra') ul.appendChild(nmRow('extra', null, t('nm-extra', { skill: skillName(r.pick) }), true));
+      else ul.appendChild(nmRow('notsure', r.pick, t('nm-notsure'), true));
+    });
+    (cmp.missed || []).forEach(function (m) { ul.appendChild(nmRow('missed', null, st ? t('nm-missed', { skill: skillName(m.id) }) : t('nm-missed-whole', { skill: skillName(m.id) }), true)); });
+    return ul;
+  }
+  function nmStepTitle(st) { return st.from === 0 ? t('nm-step-first', { n: st.to }) : t('nm-step', { p: st.from, n: st.to }); }
+  // the two lines of a step as written (the problem for the first): nothing marked, so nothing gives the answer away
+  function nmPair(st) {
+    var dl = h('dl', { class: 'nm-pair' });
+    dl.appendChild(h('dt', { text: st.from === 0 ? cap(t('the-problem')) : t('nm-line', { n: st.from }) }));
+    dl.appendChild(h('dd', null, st.from === 0 ? problemNodes(NM.problem) : mathNodes(NM.lines[st.from - 1])));
+    dl.appendChild(h('dt', { text: t('nm-line', { n: st.to }) }));
+    dl.appendChild(h('dd', null, mathNodes(NM.lines[st.to - 1])));
+    return dl;
+  }
+  function nmPickList(ids, label) {
+    var wrap = h('div', { class: 'nm-picks' }, h('p', { class: 'nm-picks__label', text: label }));
+    if (!ids.length) { wrap.appendChild(h('p', { class: 'field-note', text: t('nm-none-yet') })); return wrap; }
+    var ul = h('ul', { class: 'nm-chips' });
+    ids.forEach(function (id) {
+      ul.appendChild(h('li', { class: 'nm-chip', 'data-id': id }, h('span', { class: 'nm-chip__name' }, h('span', { 'aria-hidden': 'true', text: '● ' }), skillName(id)),
+        h('button', { type: 'button', class: 'btn btn--quiet nm-chip__x', 'data-remove': id, 'aria-label': t('nm-remove-aria', { skill: skillName(id) }), onclick: function () { nmRemove(id); } }, '✕')));
+    });
+    wrap.appendChild(ul);
+    return wrap;
+  }
+  // the bar over the tree while naming (the tree tab, above the map)
+  function renderNameBar() {
+    var bar = $('tree-name');
+    if (!bar) return;
+    var a = document.activeElement, keep = a && a.id && bar.contains(a) ? a.id : null;
+    renderNameBarIn(bar);
+    if (keep && $(keep) && document.activeElement !== $(keep) && !bar.contains(document.activeElement)) $(keep).focus({ preventScroll: true });
+  }
+  function renderNameBarIn(bar) {
+    var on = !!(NM && NM.active && tree.view === 'tree');
+    bar.hidden = !on;
+    if ($('tree-diag')) $('tree-diag').classList.toggle('is-naming', on);
+    if ($('tree-own-box')) $('tree-own-box').hidden = on;
+    clear(bar);
+    if (!on) return;
+    bar.appendChild(h('p', { class: 'eyebrow nm-bar__eyebrow', text: t('nm-title') }));
+    var st = nmStep(), n = NM.steps.length;
+    if (NM.phase === 'done') { nmResults(bar); return; }
+    if (st) {
+      bar.appendChild(h('h3', { class: 'nm-bar__title', id: 'nm-bar-title', tabindex: '-1' }, h('span', { class: 'nm-bar__count', text: t('nm-step-of', { k: NM.at + 1, n: n }) + ' · ' }), nmStepTitle(st)));
+      bar.appendChild(nmPair(st));
+      bar.appendChild(h('p', { class: 'nm-ask', text: st.from === 0 ? t('nm-ask-step-first', { n: st.to }) : t('nm-ask-step', { p: st.from, n: st.to }) }));
+      bar.appendChild(nmPickList(NM.picks[NM.at], t('nm-picks', { n: st.to })));
+      if (NM.adding) bar.appendChild(h('p', { class: 'field-note nm-adding', text: t('nm-add-note') }));
+      // "used again": the skills already picked on this problem, one tap to use one again for this step
+      var again = nmAllPicked().filter(function (id) { return NM.picks[NM.at].indexOf(id) < 0; });
+      if (again.length) {
+        var row = h('div', { class: 'nm-again', role: 'group', 'aria-labelledby': 'nm-again-label' }, h('span', { class: 'nm-again__label', id: 'nm-again-label', text: t('nm-used-row') }));
+        again.forEach(function (id) {
+          row.appendChild(h('button', { type: 'button', class: 'btn btn--quiet nm-again__btn', 'data-again': id, 'aria-label': t('nm-used-aria', { skill: skillName(id), n: st.to }), onclick: function () { nmUse(id); } },
+            h('span', { 'aria-hidden': 'true', text: '↺ ' }), skillName(id)));
+        });
+        bar.appendChild(row);
+      }
+      var acts = h('div', { class: 'coach-actions nm-acts' });
+      if (NM.picks[NM.at].length) acts.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'nm-next', onclick: function () { nmGo(NM.at + 1); } }, NM.at + 1 < n ? t('nm-next') : t('nm-to-whole')));
+      if (NM.picks[NM.at].length && NM.picks[NM.at].length < (NMC().maxPicks || 3) && !NM.adding) acts.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'nm-add', onclick: function () { NM.adding = true; renderNameBar(); nmFocus('nm-add-target'); } }, t('nm-add')));
+      acts.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'nm-unsure', onclick: nmUnsure }, t('nm-unsure')));
+      if (NM.at > 0) acts.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'nm-prev', onclick: function () { nmGo(NM.at - 1); } }, t('nm-back-step')));
+      acts.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'nm-back', onclick: nmBack }, t('nm-back-work')));
+      bar.appendChild(acts);
+      if (NM.adding) { var nt = h('span', { class: 'sr-only', id: 'nm-add-target', tabindex: '-1', text: t('nm-add-note') }); bar.appendChild(nt); }
+    } else {
+      bar.appendChild(h('h3', { class: 'nm-bar__title', id: 'nm-bar-title', tabindex: '-1', text: t('nm-whole') }));
+      bar.appendChild(h('p', { class: 'nm-ask', text: t('nm-ask-whole') }));
+      bar.appendChild(nmPickList(nmWholeList(), t('nm-picks-whole')));
+      bar.appendChild(h('p', { class: 'field-note', text: t('nm-whole-note') }));
+      var wa = h('div', { class: 'coach-actions nm-acts' });
+      wa.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'nm-check', onclick: nmCheck }, t('nm-check')));
+      if (n) wa.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'nm-prev', onclick: function () { nmGo(n - 1); } }, t('nm-back-step')));
+      wa.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'nm-back', onclick: nmBack }, t('nm-back-work')));
+      bar.appendChild(wa);
+    }
+    bar.appendChild(h('p', { class: 'field-note nm-free', text: t('nm-free') }));
+    bar.appendChild(h('p', { class: 'sr-only', id: 'nm-status', role: 'status', text: NM.status || '' }));
+  }
+  function nmResults(bar) {
+    var O = NM.out;
+    bar.appendChild(h('h3', { class: 'nm-bar__title', id: 'nm-results-title', tabindex: '-1', text: t('nm-results') }));
+    var c = O.counts;
+    bar.appendChild(h('p', { class: 'nm-counts', 'data-m': c.m, 'data-c': c.c, 'data-d': c.d, 'data-u': c.u },
+      h('span', { class: 'nm-count nm-count--match' }, h('span', { 'aria-hidden': 'true', text: NM_ICON.match + ' ' }), t('nm-tag-match') + ' ' + c.m),
+      h('span', { class: 'nm-count nm-count--close' }, h('span', { 'aria-hidden': 'true', text: NM_ICON.close + ' ' }), t('nm-tag-close') + ' ' + c.c),
+      h('span', { class: 'nm-count nm-count--different' }, h('span', { 'aria-hidden': 'true', text: NM_ICON.different + ' ' }), t('nm-tag-different') + ' ' + c.d),
+      h('span', { class: 'nm-count nm-count--notsure' }, h('span', { 'aria-hidden': 'true', text: NM_ICON.notsure + ' ' }), t('nm-tag-notsure') + ' ' + c.u)));
+    if (O.xp > 0) bar.appendChild(h('p', { class: 'nm-xp', id: 'nm-xp' }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-xp', { n: O.xp })));
+    bar.appendChild(h('p', { class: 'field-note', text: t('nm-free') }));
+    NM.steps.forEach(function (st, i) {
+      var sec = h('section', { class: 'nm-res', 'data-step': st.to }, h('h4', { text: nmStepTitle(st) }));
+      sec.appendChild(nmStepRows(O.steps[i], st));
+      bar.appendChild(sec);
+    });
+    var ws = h('section', { class: 'nm-res', 'data-step': 'whole' }, h('h4', { text: t('nm-whole') }));
+    ws.appendChild(nmStepRows(O.whole, null));
+    bar.appendChild(ws);
+    if (O.lit.length) bar.appendChild(h('p', { class: 'nm-lit' }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-done-note')));
+    bar.appendChild(h('div', { class: 'coach-actions nm-acts' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'nm-back', onclick: nmBack }, t('nm-back-work'))));
+  }
+  // "My own problem" from the tree tab: the Practice tab with the box ready to type in
+  function ownGo() {
+    showView('practice');
+    if (state.topic !== 'custom') selectTopic('custom'); else renderTopicBody();
+    $('pick-title').scrollIntoView({ block: 'start' });
+    var b = $('custom-problem');
+    if (b) b.focus({ preventScroll: true });
+  }
+  // a new problem (or Clear) ends a naming that belongs to other work
+  function nmOnReset() {
+    if (!NM || !NM.active) return;
+    if (NM.key === problemKey() && state.result && state.result.ok && state.result.state === 'complete' && NM.sig === nmSig(state.result)) return;
+    NM.active = false;
+    nmStopPicking();
+    renderNameBar();
+  }
+  // "Named it on your own" this visit for a node (a close pick counts half), as the student reads it
+  function nmScore(id) { var r = progReady() && tree.prog.skills[id]; return r && r.named ? r.named.match + r.named.close / 2 : 0; }
+  function nmNumber(x) { var s = String(Math.round(x * 10) / 10); return lang === 'es' ? s.replace('.', ',') : s; }
+
   // ---- the tabs
   // fromTree: the tree asked (a tree link being drawn), so it draws itself right after
   function showView(name, focusTab, fromTree) {
@@ -32884,6 +33636,13 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       btn.appendChild(h('span', { class: 'tree-node__suggest', text: t('tree-suggest-mark') }));
       btn.setAttribute('aria-label', (btn.getAttribute('aria-label') || '') + ' ' + t('tree-suggest-aria'));
     }
+    // naming the skills (Part B): a skill named as the checker saw it this visit lights up, in words as well as its look
+    if (nmScore(id) > 0) {
+      btn.classList.add('tree-node--named');
+      btn.setAttribute('data-named', nmNumber(nmScore(id)));
+      btn.appendChild(h('span', { class: 'tree-node__named' }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-node-tag')));
+      btn.setAttribute('aria-label', (btn.getAttribute('aria-label') || '') + ' ' + t('nm-node-tag') + '.');
+    }
     if (tree.review || tree.tutor) {
       var bits = [];
       if (tree.review) { var p = skillProblems()[id], count = p ? p.main.length + p.also.length : 0; bits.push(id + ' · ' + count + (count === 1 ? ' problem' : ' problems')); }
@@ -32927,6 +33686,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     }
     renderTreeTutor();
     renderTreeLegend();
+    renderNameBar();   // naming the skills (Part B): the bar over the tree while picking
     renderGame();
     if (!tree.diag || tree.diag.finished) renderDiag();   // a question in progress keeps its input as it is
     if (!document.activeElement || !$('tree-save').contains(document.activeElement)) renderSave();   // typing a code: left as it is
@@ -33002,6 +33762,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
         stBox.appendChild(h('button', { type: 'button', class: 'btn btn--primary tree-practice', onclick: function () { practiceSkill(n.id); } }, t('tree-practice')));
       }
       el.appendChild(stBox);
+      // naming the skills (Part B): this visit's count for the node (a close pick counts half)
+      if (v.named > 0) el.appendChild(h('p', { class: 'tree-named', 'data-named': nmNumber(v.named) }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-node', { n: nmNumber(v.named) })));
     }
     if (sk.studentDescription) el.appendChild(h('p', { text: skillDescription(sk) }));
     var list = function (title, ids, none) { return h('div', null, h('h4', { text: title }), ids.length ? goList(ids, en) : h('p', { text: none })); };
@@ -33172,6 +33934,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     $('btn-read-stop').addEventListener('click', function () { if (state.photo.ctl) state.photo.ctl.abort(); });
     $('btn-undo').addEventListener('click', undoPhoto);
     $('class-toggle').addEventListener('click', openClassForm);
+    $('tree-own').addEventListener('click', ownGo);   // "My own problem" on the tree tab (Part B)
     initExplore();
     initViews();
     if (CK) state.clicked = CK.init();

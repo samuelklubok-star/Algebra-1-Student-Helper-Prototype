@@ -748,6 +748,83 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   #view-tree:has(.te-body.has-panel) { padding-bottom: 56vh; }
   .te-student .te-body.has-panel { padding-bottom: 0; }
 }
+/* "My own problem" (Part B): the box (typed, or a photo read by the AI coach and confirmed), the three forms the
+   checker reads, and the button on the tree tab */
+.own-label { font-weight: 700; }
+.own-msg { display: flex; flex-direction: column; gap: .35rem; }
+.own-examples { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.own-ex { border: 1px dashed var(--rule); min-height: 44px; text-align: left; max-width: 100%; overflow-wrap: anywhere; }
+.own-photo { margin-top: .3rem; }
+.own-or { margin: 0; font-size: .85rem; font-weight: 700; color: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; }
+.tree-own { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; }
+.tree-own__btn { min-height: 44px; }
+.tree-own__note { margin: 0; flex: 1 1 14rem; min-width: 0; }
+/* naming the skills (Part B): the offer under "You solved it", the bar over the tree while picking, the drawer's
+   example, the feedback rows and the counts, the "named" mark on a skill and in "What you just practiced" */
+.nm-offer { display: flex; gap: .6rem; align-items: flex-start; border: 1px solid var(--rule); border-left: 6px solid var(--pen); border-radius: 12px; padding: .7rem .9rem; margin-top: .6rem; background: var(--pen-soft); }
+.nm-offer__icon { color: var(--pen); font-size: .9rem; line-height: 1.6; }
+.nm-offer h3 { font-size: 1.02rem; margin: 0 0 .2rem; }
+.nm-offer p { margin: 0 0 .4rem; }
+.nm-offer .btn { min-height: 44px; }
+.nm-bar { border: 2px solid var(--pen); border-radius: 12px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .55rem; background: var(--sheet); min-width: 0; }
+.nm-bar__eyebrow { margin: 0; }
+.nm-bar__title { font-size: 1.1rem; margin: 0; overflow-wrap: anywhere; }
+.nm-bar__title:focus { outline: none; }
+.nm-bar__title:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
+.nm-bar__count { color: var(--ink-2); font-weight: 600; }
+.nm-pair { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .25rem .75rem; margin: 0; padding: .55rem .75rem; border: 1px solid var(--rule); border-radius: 10px; background: var(--desk); }
+.nm-pair dt { font-weight: 700; color: var(--ink-2); }
+.nm-pair dd { margin: 0; font-size: 1.1rem; min-width: 0; overflow-wrap: anywhere; }
+.nm-ask { margin: 0; font-weight: 600; }
+.nm-picks { display: flex; flex-direction: column; gap: .3rem; }
+.nm-picks__label { margin: 0; font-size: .92rem; color: var(--ink-2); }
+.nm-picks .field-note { margin: 0; }
+.nm-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.nm-chip { display: inline-flex; align-items: center; gap: .2rem; border: 2px solid var(--pen); border-radius: 999px; padding: .1rem .2rem .1rem .7rem; background: var(--pen-soft); max-width: 100%; }
+.nm-chip__name { font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+.nm-chip__x { min-width: 44px; min-height: 44px; padding: 0; border-radius: 999px; }
+.nm-again { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; }
+.nm-again__label { font-size: .9rem; color: var(--ink-2); }
+.nm-again__btn { border: 1px dashed var(--pen); min-height: 44px; max-width: 100%; overflow-wrap: anywhere; text-align: left; }
+.nm-acts { display: flex; flex-wrap: wrap; gap: .5rem; }
+.nm-acts .btn { min-height: 44px; }
+.nm-free { margin: 0; }
+.nm-desc { margin: .2rem 0 .4rem; }
+.nm-mini h4 { margin: .2rem 0; font-size: .92rem; color: var(--ink-2); }
+.nm-mini__card { font-size: .95rem; }
+.nm-mini__card .exm-steps { margin: .3rem 0 0; padding-left: 1.3rem; }
+.nm-mini__move { color: var(--ink-2); font-size: .88rem; }
+.nm-inlist { margin: .3rem 0; color: var(--ok); font-weight: 600; }
+.nm-drawer-actions .btn { min-height: 44px; }
+.nm-counts { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; }
+.nm-count { border: 1px solid var(--rule); border-radius: 999px; padding: .2rem .7rem; font-weight: 700; font-size: .92rem; background: var(--desk); }
+.nm-count--match { color: var(--ok); border-color: var(--ok); }
+.nm-count--close { color: var(--pen); border-color: var(--pen); }
+.nm-xp { margin: 0; font-weight: 700; color: var(--ok); }
+.nm-res h4 { margin: .2rem 0 .3rem; font-size: .98rem; }
+.nm-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+.nm-row { display: flex; gap: .55rem; align-items: flex-start; border: 1px solid var(--rule); border-radius: 10px; padding: .45rem .65rem; min-width: 0; }
+.nm-row__icon { flex: 0 0 auto; width: 1.6rem; height: 1.6rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; border: 2px solid currentColor; color: var(--ink-2); }
+.nm-row--match .nm-row__icon { color: var(--ok); }
+.nm-row--close .nm-row__icon { color: var(--pen); }
+.nm-row--match { background: var(--ok-soft); }
+.nm-row__col { min-width: 0; display: flex; flex-direction: column; gap: .15rem; }
+.nm-row__col p { margin: 0; overflow-wrap: anywhere; }
+.nm-row__pick { font-size: .9rem; color: var(--ink-2); }
+.nm-lit { margin: 0; font-weight: 600; }
+.tree-node__named { display: block; font-size: .78rem; font-weight: 700; color: var(--ok); }
+.tree-node--named { box-shadow: inset 0 0 0 2px var(--ok); }
+.tree-named { margin: .4rem 0; font-weight: 700; color: var(--ok); }
+.tree-strip__named { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.te-mini__dot.is-named { fill: var(--ok); stroke: var(--sheet); stroke-width: 1.5; }
+.diag.is-naming { display: none; }
+@media (forced-colors: active) {
+  .nm-bar, .nm-offer, .nm-chip, .nm-row, .nm-count, .nm-pair { border-color: CanvasText; forced-color-adjust: auto; }
+  .nm-row__icon, .nm-count--match, .nm-count--close, .nm-xp, .tree-node__named, .tree-named, .nm-inlist { color: CanvasText; }
+  .nm-row--match .nm-row__icon, .nm-row--close .nm-row__icon { color: Highlight; }
+  .tree-node--named { box-shadow: none; outline: 2px solid Highlight; outline-offset: -2px; }
+  .te-mini__dot.is-named { fill: Highlight; }
+}
 
 /* The skill tree explorer (dist/tree-explorer.html). Builds on the tokens in style.css (desk, sheet, ink, pen, rule,
    the fonts). Each region has a color as two custom properties, a strong one (borders, icons, lit marks: at least 3:1
@@ -2729,6 +2806,8 @@ html:has(.te-page) { scrollbar-gutter: stable; }
   // It returns { model, state, render, show(hash), select(id), focusSkill(id), pick(p), setModel(M) }. pick(p) opens the
   // tree as a skill picker for a later caller: p = { onPick(id), used: [ids], usedText, picked: [ids] }; a tap on a skill
   // calls onPick instead of opening the drawer, and a skill in `used` carries a chip with usedText; pick(null) ends it.
+  // p.details(el, id), when given, fills the drawer of a skill shown while picking (Part B: the skill's description, a
+  // short example and "Use this skill for line n") in place of opts.details and the goal box.
   function mount(doc, data, opts) {
     opts = opts || {};
     var student = opts.mode === 'student';
@@ -3248,6 +3327,8 @@ html:has(.te-page) { scrollbar-gutter: stable; }
       els.panel.appendChild(body);
       var det = h('div', { 'class': 'tree-details', id: 'tree-details' });
       body.appendChild(det);
+      // a skill picker (Part B) fills the drawer itself (pick.details): its own panel, and no goal box
+      if (st.pick && typeof st.pick.details === 'function') { st.pick.details(det, id); return; }
       if (opts.details) opts.details(det, id);
       var goalOn = st.light && st.light.kind === 'goal' && st.light.id === id;
       var box = h('div', { 'class': 'te-goalbox' });

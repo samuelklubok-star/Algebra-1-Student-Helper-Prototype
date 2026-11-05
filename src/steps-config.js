@@ -32,8 +32,9 @@
     // when both are done.
     // Naming the skills (Part B): after solving their own problem, the student names the skills each step used, then the
     // whole problem. A pick is "close" when the picked skill lists the move the checker saw and is that skill's
-    // prerequisite, or depends on it, at most `closeDepth` prerequisite links away (src/steps.js compareSkills).
-    naming: { closeDepth: 2 },
+    // prerequisite, or depends on it, at most `closeDepth` prerequisite links away (src/steps.js compareSkills). On the
+    // page (src/app.js) a step holds at most `maxPicks` skills ("Add another" for a line that does two things at once).
+    naming: { closeDepth: 2, maxPicks: 3 },
     which: { sortItems: 10, mixedItems: 4, passSort: 9, unlockAfter: ['lin-combine-first', 'lin-vars-both-sides'],
       mixedSkills: ['lin-combine-first', 'lin-vars-both-sides', 'lin-distribute'], askMoveBeforeLine1: true },
     // Data lists (Part 4, item 13; the math engine reads this section, src/engine.js readData / checkData):
