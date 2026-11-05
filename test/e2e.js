@@ -906,9 +906,21 @@ async function ownChecks(browser) {
     await page.click('#own-msg .own-ex[data-ex="own-ex-2"]');
     ok('own: an example form fills the box (it still waits for the student)', (await page.inputValue('#custom-problem')) === 'Simplify 2(x + 4) − x' && (await text(page, '#problem-line')).includes('Type your own problem'));
     await ownShot(page, 'own-cant-read-1280-light-en');
-    await page.fill('#custom-problem', OWN_PROBLEM);
+    // the student always confirms a typed problem: Enter (or the button) shows how the checker read it, and waits
+    await page.fill('#custom-problem', 'x^2 - 4 = 0');
     await page.press('#custom-problem', 'Enter');
-    ok('own: the typed problem goes on the sheet when the student presses the button (or Enter)', (await text(page, '#problem-line')).includes('3x + 5x + 4 = 20') && !(await page.$('#own-msg [role="alert"]')));
+    const cf = await page.evaluate(() => ({ stage: document.getElementById('own-box').dataset.stage, label: document.getElementById('own-label').textContent, reading: (document.getElementById('own-reading') || {}).textContent || '', sup: !!document.querySelector('#own-reading sup'),
+      btn: document.getElementById('own-use').textContent, focus: document.activeElement.id, value: document.getElementById('custom-problem').value, described: document.getElementById('custom-problem').getAttribute('aria-describedby'), sheet: document.getElementById('problem-line').textContent, lines: document.querySelectorAll('#lines .line-input').length }));
+    ok('own: a typed problem shows how the checker read it under "Is this your problem?" (x² as a power), the box still editable, and nothing starts', cf.stage === 'confirm' && cf.label === 'Is this your problem?' && cf.reading.startsWith('The checker reads:') && cf.sup && cf.btn === 'Yes, use this problem' &&
+      cf.focus === 'custom-problem' && cf.value === 'x^2 - 4 = 0' && cf.described === 'own-reading own-msg' && cf.sheet.includes('Type your own problem'), JSON.stringify(cf));
+    await ownShot(page, 'own-typed-confirm-1280-light-en');
+    // a change while confirming is shown again, never started
+    await page.fill('#custom-problem', OWN_PROBLEM);
+    await page.click('#own-use');
+    const cf2 = await page.evaluate(() => ({ stage: document.getElementById('own-box').dataset.stage, reading: (document.getElementById('own-reading') || {}).textContent || '', sheet: document.getElementById('problem-line').textContent }));
+    ok('own: a problem changed while confirming is shown again under "Is this your problem?", still not started', cf2.stage === 'confirm' && cf2.reading.includes('3x + 5x + 4 = 20') && cf2.sheet.includes('Type your own problem'), JSON.stringify(cf2));
+    await page.press('#custom-problem', 'Enter');
+    ok('own: "Yes, use this problem" (or Enter again) puts the problem on the sheet', (await text(page, '#problem-line')).includes('3x + 5x + 4 = 20') && !(await page.$('#own-msg [role="alert"]')) && (await page.$eval('#own-box', (b) => b.dataset.stage)) === 'enter');
     await ownSolve(page);
     const offer = await page.evaluate(() => { const o = document.getElementById('nm-offer'); return o ? o.textContent : ''; });
     ok('own: solving works as it does today, then "Which skills did you use?" is offered', (await text(page, '#feedback-body')).includes('You solved it') && offer.includes('Which skills did you use?') && offer.includes('Name the skills'), offer);
@@ -1022,6 +1034,29 @@ async function ownChecks(browser) {
     const storage = await page.evaluate(() => { const o = {}; try { for (let i = 0; i < localStorage.length; i++) o[localStorage.key(i)] = 1; } catch (e) { /* none */ } let ss = 0; try { ss = sessionStorage.length; } catch (e) { /* none */ } return { local: Object.keys(o), session: ss }; });
     ok('own: nothing is stored (only the teacher-view toggle may be) and nothing is sent', storage.local.every((k) => k === 'stepcheck-teacher') && storage.session === 0 && sent.length === 0, JSON.stringify(storage) + ' ' + sent.join(', '));
     ok('own: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- the natural names for 3x + 5x + 4 = 20: line 1 "Combine like terms first", lines 2 and 3 "a one-step equation"
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await ownType(page);
+    await ownSolve(page);
+    await page.click('#nm-open');
+    await page.waitForSelector('#nm-bar-title');
+    await ownPick(page, 'lin-combine-first');
+    await page.click('#nm-next');
+    await ownPick(page, 'found-one-step-equation');
+    await page.click('#nm-next');
+    await page.click('#tree-name .nm-again__btn[data-again="found-one-step-equation"]');
+    await page.click('#nm-next');
+    const wl = await page.$$eval('#tree-name .nm-chip', (cs) => cs.map((c) => c.dataset.id).join(','));
+    await page.click('#nm-check');
+    await page.waitForSelector('#nm-results-title');
+    const nat = await page.evaluate(() => ({ counts: Object.assign({}, document.querySelector('#tree-name .nm-counts').dataset), xp: (document.getElementById('nm-xp') || {}).textContent || '',
+      rows: Array.from(document.querySelectorAll('#tree-name .nm-res')).map((x) => x.dataset.step + ':' + Array.from(x.querySelectorAll('.nm-row')).map((r) => r.dataset.result + (r.dataset.inStep ? '*' : '')).join('/')) }));
+    ok('own natural names: every step and the whole problem match (Match 3, the whole problem\'s rows counted in the steps), +6 XP', wl === 'lin-combine-first,found-one-step-equation' && nat.rows.join(' ') === '1:match 2:match 3:match whole:match*/match*' &&
+      nat.counts.m === '3' && nat.counts.c === '0' && nat.counts.d === '0' && nat.counts.u === '0' && nat.xp === '★ Named on your own: +6 XP.', JSON.stringify({ wl, nat }));
+    ok('own natural names: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
   // ---- naming again after the feedback earns nothing; a naming ends when the work it names changes (review findings 2, 3)
@@ -1139,6 +1174,8 @@ async function ownChecks(browser) {
     await page.focus('#custom-problem');
     await page.keyboard.type(OWN_PROBLEM);
     await press('Enter');
+    const kbConfirm = await page.evaluate(() => ({ stage: document.getElementById('own-box').dataset.stage, focus: document.activeElement.id }));
+    await press('Enter');
     await page.focus('#line-0');
     // Enter starts a new line as a copy of the line above (copy-down lines): select it and type over it
     for (let i = 0; i < OWN_LINES.length; i++) { if (i) { await press('Enter'); await press('Control+A'); } await page.keyboard.type(OWN_LINES[i]); }
@@ -1175,7 +1212,7 @@ async function ownChecks(browser) {
     await press('Enter');
     await page.waitForSelector('#nm-results-title');
     const kb2 = await page.evaluate(() => ({ focus: document.activeElement.id, rows: document.querySelectorAll('#tree-name .nm-row').length }));
-    ok('own (keyboard only): type, solve, open the naming, search a skill, use it, move on, "I’m not sure", check, by Tab and Enter', kb0 === 'nm-bar-title' && reached && onUse && kb1 === 'nm-next' && tabs.every(Boolean) && kb2.focus === 'nm-results-title' && kb2.rows > 0, JSON.stringify({ kb0, reached, onUse, kb1, tabs, kb2 }));
+    ok('own (keyboard only): type, confirm, solve, open the naming, search a skill, use it, move on, "I’m not sure", check, by Tab and Enter', kbConfirm.stage === 'confirm' && kbConfirm.focus === 'custom-problem' && kb0 === 'nm-bar-title' && reached && onUse && kb1 === 'nm-next' && tabs.every(Boolean) && kb2.focus === 'nm-results-title' && kb2.rows > 0, JSON.stringify({ kbConfirm, kb0, reached, onUse, kb1, tabs, kb2 }));
     // arrow keys move between skills on the climb
     await page.focus('#tree-explorer .tree-node[data-id="lin-combine-first"]');
     const focused = () => page.evaluate(() => { const a = document.activeElement; return a && a.classList.contains('tree-node') ? a.dataset.id : null; });

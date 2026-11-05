@@ -592,11 +592,22 @@
     focusLine(0);
   }
   // "My own problem" (Part B): the engine's problem reader decides; one it can't read gets a kind note, three forms it
-  // reads and the engine's own tip. The button is the student's yes: typed or read from a photo, nothing is solved before it
+  // reads and the engine's own tip. The student always confirms before solving (the owner's decision): a typed problem the
+  // engine reads first shows how it read it under "Is this your problem?" (the box still editable), and only "Yes, use
+  // this problem" starts it; a problem read from a photo lands there directly. Text changed while confirming is shown
+  // again. Problems the page opens itself (a boss, "Practice this skill") set state.custom and skip this.
   function useCustom(text) {
     var P = S.analyzeProblem(text), O = ownState();
     O.text = String(text == null ? '' : text);
-    if (!P.ok) { O.error = true; O.stage = 'enter'; O.note = engineText(P); state.customError = O.note; renderTopicBody(); var inp = $('custom-problem'); if (inp) inp.focus(); return; }
+    if (!P.ok) { O.error = true; O.stage = 'enter'; O.source = O.source === 'typed' ? null : O.source; O.note = engineText(P); state.customError = O.note; renderTopicBody(); var inp = $('custom-problem'); if (inp) inp.focus(); return; }
+    var typedNew = O.stage !== 'confirm' || (O.source === 'typed' && S.normalize(O.text) !== S.normalize(O.confirmed || ''));
+    if (typedNew) {
+      O.stage = 'confirm'; O.source = O.source && O.source !== 'typed' ? O.source : 'typed'; O.confirmed = O.text; O.error = false; O.note = '';
+      renderTopicBody();
+      var box = $('custom-problem');
+      if (box) box.focus();
+      return;
+    }
     var keep = O.source === 'photo-work' ? state.lines.slice() : null;   // the lines read from the same photo stay
     ownReset();
     state.custom = text.trim(); state.customError = ''; state.customLike = null;
@@ -5217,17 +5228,21 @@
   // light up on the tree and in "What you just practiced". Everything is in this page's memory only.
   function ownState() { return state.own || (state.own = { stage: 'enter', text: null, error: false, note: '', source: null, photo: { file: null, url: null, busy: false, ctl: null, status: '', isError: false } }); }
   function ownPhotoOn() { return AI.images(); }
-  function ownReset() { var O = ownState(); O.text = null; O.error = false; O.note = ''; O.stage = 'enter'; O.source = null; }
+  function ownReset() { var O = ownState(); O.text = null; O.error = false; O.note = ''; O.stage = 'enter'; O.source = null; O.confirmed = null; }
   function renderOwnBox(body) {
     var O = ownState(), confirming = O.stage === 'confirm';
-    var box = h('div', { class: 'custom own', id: 'own-box' });
+    var box = h('div', { class: 'custom own', id: 'own-box', 'data-stage': confirming ? 'confirm' : 'enter' });
     box.appendChild(h('label', { class: 'own-label', id: 'own-label', for: 'custom-problem', text: confirming ? t('own-confirm') : t('own-label') }));
-    var input = h('input', { type: 'text', id: 'custom-problem', autocomplete: 'off', spellcheck: 'false', placeholder: t('custom-placeholder'), 'aria-describedby': 'own-msg' });
+    // confirming: how the engine read the problem (the instruction word, x², ...), under "Is this your problem?"
+    var read = null;
+    if (confirming && O.text) { try { read = S.analyzeProblem(O.text); } catch (e) { read = null; } }
+    var input = h('input', { type: 'text', id: 'custom-problem', autocomplete: 'off', spellcheck: 'false', placeholder: t('custom-placeholder'), 'aria-describedby': (read && read.ok ? 'own-reading ' : '') + 'own-msg' });
     input.value = O.text != null ? O.text : state.custom;
     input.addEventListener('input', function () { O.text = input.value; });
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); useCustom(input.value); } });
     box.appendChild(h('div', { class: 'custom-row' }, input,
       h('button', { type: 'button', class: confirming ? 'btn btn--primary' : 'btn btn--ghost', id: 'own-use', onclick: function () { useCustom(input.value); } }, confirming ? t('own-yes') : t('custom-use'))));
+    if (read && read.ok) box.appendChild(h('p', { class: 'own-reading', id: 'own-reading' }, h('span', { class: 'own-reading__label', text: t('own-reading') + ' ' }), h('span', { class: 'own-reading__math' }, problemNodes(O.text.trim()))));
     var msg = h('div', { id: 'own-msg', class: 'own-msg' });
     if (O.error) {
       msg.appendChild(h('p', { class: 'field-error', role: 'alert', text: t('own-cant-read') }));
