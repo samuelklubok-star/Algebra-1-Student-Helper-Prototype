@@ -680,11 +680,11 @@ T['expr-factor-structure'] = [
     const p = ri(r, 1, 4), q = ri(r, p + 1, 6);
     return { text: `Factor x⁴ + ${p + q}x² + ${p * q}`, solution: [`(x² + ${p})(x² + ${q})`], sample: [`(x + ${p})(x + ${q})`], mistake: 'exponent-rules' };
   } },
-  { name: 'then difference of squares', level: 2, topic: 'expression', moves: ['factor', 'substitute'], make(r) {
+  { name: 'then difference of squares', level: 2, topic: 'expression', moves: ['factor', 'substitute'], steps: (c) => c.solution.map(() => 'factor'), make(r) {
     const k = ri(r, 1, 3), q = ri(r, 2, 6); if (q === k * k) return null;
     return { text: `Factor x⁴ ${M} ${k * k + q}x² + ${k * k * q}`, solution: quarticLines(k, q), sample: [`(x² ${M} ${k * k})(x² ${M} ${q})`, `${bin(-k)}${bin(-k)}(x² ${M} ${q})`], mistake: 'factoring' };
   } },
-  { name: 'group as a unit', level: 3, topic: 'expression', moves: ['factor', 'substitute'], make(r) {
+  { name: 'group as a unit', level: 3, topic: 'expression', moves: ['factor', 'substitute'], steps: ['factor', 'combine-like-terms'], make(r) {
     const p = ri(r, 1, 4), q = ri(r, p + 1, 6), a = ri(r, 1, 5);
     return { text: `Factor (x + ${a})² + ${p + q}(x + ${a}) + ${p * q}`, solution: [`(x + ${a} + ${p})(x + ${a} + ${q})`, `${bin(a + p)}${bin(a + q)}`], sample: [`(x + ${a} + ${p + q})(x + ${a} + 1)`], mistake: 'factoring' };
   } },
@@ -692,11 +692,11 @@ T['expr-factor-structure'] = [
     const p = ri(r, 1, 4), q = ri(r, p + 1, 6);
     return numStory('An area in x²', 'Un área en x²', `An area is x⁴ + ${p + q}x² + ${p * q}. Treat x² as one quantity and write the area as a product of two factors.`, `Un área es x⁴ + ${p + q}x² + ${p * q}. Trata x² como una sola cantidad y escribe el área como el producto de dos factores.`, `Factor x⁴ + ${p + q}x² + ${p * q}`, [`(x² + ${p})(x² + ${q})`], [`(x + ${p})(x + ${q})`], 'exponent-rules');
   } },
-  { name: 'all four factors', level: 2, topic: 'word', word: true, moves: ['factor', 'substitute'], make(r) {
+  { name: 'all four factors', level: 2, topic: 'word', word: true, moves: ['factor', 'substitute'], steps: (c) => c.solution.map(() => 'factor'), make(r) {
     const k = ri(r, 1, 3), q = ri(r, 2, 6); if (q === k * k) return null;
     return numStory('Factor it all the way', 'Factoriza hasta el final', `A volume is x⁴ ${M} ${k * k + q}x² + ${k * k * q}. Treat x² as one quantity, then factor every piece you can.`, `Un volumen es x⁴ ${M} ${k * k + q}x² + ${k * k * q}. Trata x² como una sola cantidad y luego factoriza cada pieza que puedas.`, `Factor x⁴ ${M} ${k * k + q}x² + ${k * k * q}`, quarticLines(k, q), [`(x² ${M} ${k * k})(x² ${M} ${q})`, `${bin(-k)}${bin(-k)}(x² ${M} ${q})`], 'factoring');
   } },
-  { name: 'a group as the unit', level: 3, topic: 'word', word: true, moves: ['factor', 'substitute'], make(r) {
+  { name: 'a group as the unit', level: 3, topic: 'word', word: true, moves: ['factor', 'substitute'], steps: ['factor', 'factor', 'combine-like-terms'], make(r) {
     const p = ri(r, 1, 4), q = ri(r, p + 1, 6), a = ri(r, 1, 5);
     return numStory('A repeated group', 'Un grupo repetido', `An expression is (x + ${a})² + ${p + q}(x + ${a}) + ${p * q}. Treat x + ${a} as one quantity and factor it.`, `Una expresión es (x + ${a})² + ${p + q}(x + ${a}) + ${p * q}. Trata x + ${a} como una sola cantidad y factorízala.`, `Factor (x + ${a})² + ${p + q}(x + ${a}) + ${p * q}`, [`(x + ${a} + ${p})(x + ${a} + ${q})`, `${bin(a + p)}${bin(a + q)}`], [`(x + ${a} + ${p + q})(x + ${a} + 1)`], 'factoring');
   } }

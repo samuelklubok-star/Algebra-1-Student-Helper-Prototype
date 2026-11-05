@@ -297,7 +297,7 @@ T['quad-sqrt-binomial'] = [
     const h = ri(r, 1, 7), k = ri(r, 2, 8);
     return { text: `Solve ${bin(h)}² = ${k * k}`, solution: [`x + ${h} = ±${k}`, roots(n(k - h), n(-k - h))], sample: [`x + ${h} = ±${k}`, roots(k + h, n(h - k))], mistake: 'zero-product' };
   } },
-  { name: 'number to move first', level: 2, topic: 'quadratic', moves: ['undo-add-sub', 'square-root'], make(r) {
+  { name: 'number to move first', level: 2, topic: 'quadratic', moves: ['undo-add-sub', 'square-root'], steps: ['undo-add-sub', 'square-root', 'undo-add-sub'], make(r) {
     const h = ri(r, 1, 6), k = ri(r, 2, 7), c = ri(r, 1, 9);
     return { text: `Solve ${bin(-h)}² ${M} ${c} = ${k * k - c}`, solution: [`${bin(-h)}² = ${k * k}`, `x ${M} ${h} = ±${k}`, roots(h + k, n(h - k))], sample: [`${bin(-h)}² = ${k * k - 2 * c}`], mistake: 'move-term-sign' };
   } },
@@ -305,7 +305,7 @@ T['quad-sqrt-binomial'] = [
     const h = ri(r, 1, 6), m = pick(r, [2, 3, 5, 7]);
     return { text: `Solve ${bin(h)}² = ${m}`, solution: [`x + ${h} = ±√${m}`, `x = ${n(-h)} ± √${m}`], sample: [`x + ${h} = √${m}`, `x = ${n(-h)} + √${m}`], mistake: 'forgot-plus-minus' };
   } },
-  { name: 'simplify the root', level: 3, topic: 'quadratic', moves: ['square-root', 'undo-add-sub'], make(r) {
+  { name: 'simplify the root', level: 3, topic: 'quadratic', moves: ['square-root', 'undo-add-sub'], steps: ['square-root', 'square-root', 'undo-add-sub'], make(r) {
     const h = ri(r, 1, 6), s = pick(r, [2, 3]), m = pick(r, [2, 3, 5]);
     return { text: `Solve ${bin(-h)}² = ${s * s * m}`, solution: [`x ${M} ${h} = ±√${s * s * m}`, `x ${M} ${h} = ±${s}√${m}`, `x = ${h} ± ${s}√${m}`], sample: [`x ${M} ${h} = ±√${s * s * m}`, `x ${M} ${h} = ±${s * s}√${m}`], mistake: 'arithmetic' };
   } },
@@ -314,7 +314,7 @@ T['quad-sqrt-binomial'] = [
     return Object.assign(story('A square with a border', 'Un cuadrado con borde', `A square's side is x ${M} ${h} and its area is ${k * k}, so ${bin(-h)}² = ${k * k}. Find every value of x that solves it.${ifNeg(neg, SENSE.length)}`, `El lado de un cuadrado es x ${M} ${h} y su área es ${k * k}, así que ${bin(-h)}² = ${k * k}. Halla todos los valores de x que la resuelven.${ifNeg(neg, SENSE.lengthEs)}`, `Solve ${bin(-h)}² = ${k * k}`),
       { solution: [`${bin(-h)}² = ${k * k}`, `x ${M} ${h} = ±${k}`, roots(h + k, n(h - k))], sample: [`${bin(-h)}² = ${k * k}`, `x ${M} ${h} = ${k}`, `x = ${h + k}`], mistake: 'forgot-plus-minus' });
   } },
-  { name: 'target distance', level: 2, topic: 'word', word: true, moves: ['undo-add-sub', 'square-root'], make(r) {
+  { name: 'target distance', level: 2, topic: 'word', word: true, moves: ['undo-add-sub', 'square-root'], steps: ['undo-add-sub', 'undo-add-sub', 'square-root', 'undo-add-sub'], make(r) {
     const h = ri(r, 1, 5), k = ri(r, 2, 6), c = ri(r, 1, 8);
     return Object.assign(story('A target', 'Un blanco', `A game's rule gives ${bin(-h)}² ${M} ${c} = ${k * k - c}, where x is a position in meters. Find every value of x that solves it.`, `La regla de un juego da ${bin(-h)}² ${M} ${c} = ${k * k - c}, donde x es una posición en metros. Halla todos los valores de x que la resuelven.`, `Solve ${bin(-h)}² ${M} ${c} = ${k * k - c}`),
       { solution: [`${bin(-h)}² ${M} ${c} = ${k * k - c}`, `${bin(-h)}² = ${k * k}`, `x ${M} ${h} = ±${k}`, roots(h + k, n(h - k))], sample: [`${bin(-h)}² ${M} ${c} = ${k * k - c}`, `${bin(-h)}² = ${k * k - 2 * c}`], mistake: 'move-term-sign' });
@@ -328,39 +328,39 @@ T['quad-sqrt-binomial'] = [
 ];
 
 T['quad-complete-square'] = [
-  { name: 'x² + 2hx = c', level: 1, topic: 'quadratic', moves: ['complete-square', 'square-root', 'undo-add-sub'], make(r) {
+  { name: 'x² + 2hx = c', level: 1, topic: 'quadratic', moves: ['complete-square', 'square-root', 'undo-add-sub'], steps: ['complete-square', 'factor', 'square-root', 'undo-add-sub'], make(r) {
     const h = ri(r, 1, 5), k = ri(r, h + 1, 9), c = k * k - h * h;
     return { text: `Solve x² + ${2 * h}x = ${c}`, solution: [`x² + ${2 * h}x + ${h * h} = ${k * k}`, `${bin(h)}² = ${k * k}`, `x + ${h} = ±${k}`, roots(k - h, n(-k - h))], sample: [`x² + ${2 * h}x + ${h * h} = ${c}`], mistake: 'complete-square-unbalanced' };
   } },
-  { name: 'x² − 2hx = c', level: 2, topic: 'quadratic', moves: ['complete-square', 'square-root', 'undo-add-sub'], make(r) {
+  { name: 'x² − 2hx = c', level: 2, topic: 'quadratic', moves: ['complete-square', 'square-root', 'undo-add-sub'], steps: ['complete-square', 'factor', 'square-root', 'undo-add-sub'], make(r) {
     const h = ri(r, 1, 5), k = ri(r, h + 1, 9), c = k * k - h * h;
     return { text: `Solve x² ${M} ${2 * h}x = ${c}`, solution: [`x² ${M} ${2 * h}x + ${h * h} = ${k * k}`, `${bin(-h)}² = ${k * k}`, `x ${M} ${h} = ±${k}`, roots(h + k, n(h - k))], sample: [`x² ${M} ${2 * h}x + ${h * h} = ${k * k}`, `${bin(-h)}² = ${k * k}`, `x ${M} ${h} = ${k}`, `x = ${h + k}`], mistake: 'forgot-plus-minus' };
   } },
-  { name: 'constant to move', level: 2, topic: 'quadratic', moves: ['undo-add-sub', 'complete-square', 'square-root'], make(r) {
+  { name: 'constant to move', level: 2, topic: 'quadratic', moves: ['undo-add-sub', 'complete-square', 'square-root'], steps: ['undo-add-sub', 'complete-square', 'factor', 'square-root', 'undo-add-sub'], make(r) {
     const h = ri(r, 1, 4), k = ri(r, h + 1, 8), c = k * k - h * h;
     return { text: `Solve x² + ${2 * h}x ${M} ${c} = 0`, solution: [`x² + ${2 * h}x = ${c}`, `x² + ${2 * h}x + ${h * h} = ${k * k}`, `${bin(h)}² = ${k * k}`, `x + ${h} = ±${k}`, roots(k - h, n(-k - h))], sample: [`x² + ${2 * h}x = ${n(-c)}`], mistake: 'move-term-sign' };
   } },
-  { name: 'irrational answer', level: 3, topic: 'quadratic', moves: ['complete-square', 'square-root', 'undo-add-sub'], make(r) {
+  { name: 'irrational answer', level: 3, topic: 'quadratic', moves: ['complete-square', 'square-root', 'undo-add-sub'], steps: ['complete-square', 'factor', 'square-root', 'undo-add-sub'], make(r) {
     const h = ri(r, 1, 5), m = pick(r, [2, 3, 5, 7]), c = m - h * h;
     return { text: `Solve x² + ${2 * h}x = ${n(c)}`, solution: [`x² + ${2 * h}x + ${h * h} = ${m}`, `${bin(h)}² = ${m}`, `x + ${h} = ±√${m}`, `x = ${n(-h)} ± √${m}`], sample: [`x² + ${2 * h}x + ${h * h} = ${m}`, `${bin(h)}² = ${m}`, `x + ${h} = ±√${m}`, `x = ${h} ± √${m}`], mistake: 'neg-b-dropped' };
   } },
-  { name: 'odd middle', level: 3, topic: 'quadratic', moves: ['complete-square', 'square-root', 'undo-add-sub'], make(r) {
+  { name: 'odd middle', level: 3, topic: 'quadratic', moves: ['complete-square', 'square-root', 'undo-add-sub'], steps: ['complete-square', 'factor', 'square-root', 'undo-add-sub'], make(r) {
     const b = pick(r, [2, 4, 6]) + 1, k2 = pick(r, [1, 3, 5, 7]);   // (x + b/2)² = (k2/2)²
     const c = (k2 * k2 - b * b) / 4; if (c === 0) return null;
     const r1 = fr(k2 - b, 2), r2 = fr(-k2 - b, 2);
     return { text: `Solve x² + ${b}x = ${fr(k2 * k2 - b * b, 4)}`, solution: [`x² + ${b}x + ${b * b}/4 = ${k2 * k2}/4`, `(x + ${b}/2)² = ${k2 * k2}/4`, `x + ${b}/2 = ±${k2}/2`, roots(r1, r2)], sample: [`x² + ${b}x + ${b * b}/4 = ${fr(k2 * k2 - b * b, 4)}`], mistake: 'complete-square-unbalanced' };
   } },
-  { name: 'garden plus path', level: 1, topic: 'word', word: true, moves: ['complete-square', 'square-root', 'undo-add-sub'], make(r) {
+  { name: 'garden plus path', level: 1, topic: 'word', word: true, moves: ['complete-square', 'square-root', 'undo-add-sub'], steps: ['complete-square', 'complete-square', 'factor', 'square-root', 'undo-add-sub'], make(r) {
     const h = ri(r, 1, 5), k = ri(r, h + 1, 9), c = k * k - h * h;
     return Object.assign(story('A square plus a strip', 'Un cuadrado más una franja', `A square x meters on a side plus a strip of ${2 * h}x square meters covers ${c} square meters, so x² + ${2 * h}x = ${c}. Solve by completing the square.${SENSE.length}`, `Un cuadrado de x metros de lado más una franja de ${2 * h}x metros cuadrados cubre ${c} metros cuadrados, así que x² + ${2 * h}x = ${c}. Resuelve completando el cuadrado.${SENSE.lengthEs}`, `Solve x² + ${2 * h}x = ${c}`),
       { solution: [`x² + ${2 * h}x = ${c}`, `x² + ${2 * h}x + ${h * h} = ${k * k}`, `${bin(h)}² = ${k * k}`, `x + ${h} = ±${k}`, roots(k - h, n(-k - h))], sample: [`x² + ${2 * h}x = ${c}`, `x² + ${2 * h}x + ${h * h} = ${c}`], mistake: 'complete-square-unbalanced' });
   } },
-  { name: 'drop', level: 2, topic: 'word', word: true, moves: ['complete-square', 'square-root', 'undo-add-sub'], make(r) {
+  { name: 'drop', level: 2, topic: 'word', word: true, moves: ['complete-square', 'square-root', 'undo-add-sub'], steps: ['complete-square', 'complete-square', 'factor', 'square-root', 'undo-add-sub'], make(r) {
     const h = ri(r, 1, 5), k = ri(r, h + 1, 9), c = k * k - h * h;
     return Object.assign(story('A thrown stone', 'Una piedra lanzada', `A stone's path gives x² ${M} ${2 * h}x = ${c}, where x is the time in seconds. Solve by completing the square.${SENSE.time}`, `La trayectoria de una piedra da x² ${M} ${2 * h}x = ${c}, donde x es el tiempo en segundos. Resuelve completando el cuadrado.${SENSE.timeEs}`, `Solve x² ${M} ${2 * h}x = ${c}`),
       { solution: [`x² ${M} ${2 * h}x = ${c}`, `x² ${M} ${2 * h}x + ${h * h} = ${k * k}`, `${bin(-h)}² = ${k * k}`, `x ${M} ${h} = ±${k}`, roots(h + k, n(h - k))], sample: [`x² ${M} ${2 * h}x = ${c}`, `x² ${M} ${2 * h}x + ${h * h} = ${k * k}`, `${bin(-h)}² = ${k * k}`, `x ${M} ${h} = ${k}`, `x = ${h + k}`], mistake: 'forgot-plus-minus' });
   } },
-  { name: 'exact root', level: 3, topic: 'word', word: true, moves: ['complete-square', 'square-root', 'undo-add-sub'], make(r) {
+  { name: 'exact root', level: 3, topic: 'word', word: true, moves: ['complete-square', 'square-root', 'undo-add-sub'], steps: ['complete-square', 'complete-square', 'factor', 'square-root', 'undo-add-sub'], make(r) {
     const h = ri(r, 1, 5), m = pick(r, [2, 3, 5, 7]), c = m - h * h;
     return Object.assign(story('An exact solution', 'Una solución exacta', `A model gives x² + ${2 * h}x = ${n(c)}. Solve by completing the square and leave the answer in simplest radical form.`, `Un modelo da x² + ${2 * h}x = ${n(c)}. Resuelve completando el cuadrado y deja la respuesta en su forma radical más simple.`, `Solve x² + ${2 * h}x = ${n(c)}`),
       { solution: [`x² + ${2 * h}x = ${n(c)}`, `x² + ${2 * h}x + ${h * h} = ${m}`, `${bin(h)}² = ${m}`, `x + ${h} = ±√${m}`, `x = ${n(-h)} ± √${m}`], sample: [`x² + ${2 * h}x = ${n(c)}`, `x² + ${2 * h}x + ${h * h} = ${m}`, `${bin(h)}² = ${m}`, `x + ${h} = ±√${m}`, `x = ${h} ± √${m}`], mistake: 'neg-b-dropped' });

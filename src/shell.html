@@ -95,6 +95,13 @@
       <section class="diag" id="tree-diag" aria-label="Check-up" data-i18n-aria="diag-aria" hidden></section>
       <ul class="tree-legend" id="tree-legend" aria-label="What the marks mean" data-i18n-aria="tree-legend"></ul>
       <div class="tree-tutor-summary" id="tree-tutor-summary" lang="en" hidden></div>
+      <!-- "My own problem" (Part B): after the check-up, right above the world map -->
+      <div class="tree-own" id="tree-own-box">
+        <button type="button" class="btn btn--ghost tree-own__btn" id="tree-own" aria-describedby="tree-own-note"><span class="tree-own__icon" aria-hidden="true">&#9998;</span> <span data-i18n="own-title">My own problem</span></button>
+        <p class="field-note tree-own__note" id="tree-own-note" data-i18n="own-map-note">Have a problem from class? Add it here and solve it one step at a time.</p>
+      </div>
+      <!-- naming the skills (Part B): the bar over the tree while the student picks the skill of each step -->
+      <section class="nm-bar" id="tree-name" aria-labelledby="nm-bar-title" hidden></section>
       <!-- the world map, a climb per region and the side drawer with the skill's panel (src/tree-explorer.js, student mode) -->
       <div class="te-student" id="tree-explorer"></div>
       <section class="hud" id="tree-hud" aria-label="Your rocket and score" data-i18n-aria="hud-aria" hidden></section>

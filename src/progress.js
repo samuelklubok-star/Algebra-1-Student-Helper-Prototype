@@ -22,6 +22,12 @@
  *      { type: 'mark-done', id, source, today }                          the check-up (T3)
  *      { type: 'restore', id, doneOn, freshOn }                          a save code (T4)
  *      { type: 'stumble', id, flagged }                                   a mistake of this skill's kind (small steps, 1e)
+ *      { type: 'named', id, result, scope, key, step, picked, move, seen } a step ('step') or the whole problem ('problem')
+ *                                                                        named on the tree (Part B; src/steps.js compareSkills):
+ *                                                                        result 'match' | 'close' | 'different' | 'notsure' on
+ *                                                                        node id; once per key and step; with the switch
+ *                                                                        progress.identifyCountsAsExplained, a step's match
+ *                                                                        counts as a step explained
  *    After each event every skill that is open and meets the done rule becomes done (a done skill opens others,
  *    which may meet it already). A done skill never goes back.
  *    The done rule (Algebra 1 plan, Part 2, item 4a): `problems` different problems solved with no help, one step
@@ -229,6 +235,20 @@
     } else if (ev.type === 'explained') {
       var words = typeof ev.words === 'number' ? ev.words : 0;
       if (words >= R.done.explanation.minWords) for (i = 0; i < ids.length; i++) rec(next, ids[i]).explained = true;
+    } else if (ev.type === 'named' && cat.byId[ev.id] && has(NAMED, ev.result)) {
+      // naming the skills (Part B): a step (or the whole problem) named on the tree, compared with what the checker saw.
+      // The first naming of a step counts (key and step: the same step named again after the feedback is not on the
+      // student's own); a different pick keeps the pair (picked skill, the checker's move and skill: ids only)
+      var nr = rec(next, ev.id), nkey = ev.key ? String(ev.key) + '|' + (ev.step == null ? 'all' : String(ev.step)) : null;
+      if (!nr.named) nr.named = { match: 0, close: 0, different: 0, notsure: 0, keys: [], pairs: [] };
+      if (!nkey || !has(nr.named.keys, nkey)) {
+        if (nkey) nr.named.keys.push(nkey);
+        nr.named[ev.result]++;
+        if (ev.result === 'different') nr.named.pairs.push({ picked: typeof ev.picked === 'string' ? ev.picked : null, move: typeof ev.move === 'string' ? ev.move : null, seen: typeof ev.seen === 'string' ? ev.seen : ev.id });
+        // the switch (src/tree-config.js progress.identifyCountsAsExplained): a step named as the checker saw it counts like a
+        // step explained; off, the done rule is exactly as before
+        if (R.identifyCountsAsExplained === true && ev.result === 'match' && ev.scope !== 'problem') nr.explained = true;
+      }
     } else if (ev.type === 'unlock' && cat.byId[ev.id]) {
       var u = rec(next, ev.id); u.unlocked = true; u.unlockedBy = 'tutor';
     } else if (ev.type === 'unlock-check' && cat.byId[ev.id]) {
@@ -255,6 +275,9 @@
     return next;
   }
 
+  // "Named it on your own" (Part B): matches count 1, close picks half
+  var NAMED = ['match', 'close', 'different', 'notsure'];
+  function namedScore(n) { return n ? n.match + n.close / 2 : 0; }
   function helpCount(r) { var n = 0; for (var k in r.help) if (Object.prototype.hasOwnProperty.call(r.help, k)) n += r.help[k]; return n; }
   function status(cat, state, id, today, opts) {
     var R = rules(opts), r = state.skills[id], c = cat.byId[id];
@@ -274,7 +297,9 @@
       helped: r.helped.length, flagged: r.flagged, help: copy(r.help), problems: c.problems.slice(), canFinish: c.canFinish,
       // mastery within a visit (item 4a): the varied and spaced solves against their need, the problems tried and the
       // problems with a full solution since the last clean solve, and the guard
-      varied: r.varied, spaced: r.spaced, needVaried: inSk ? 0 : needOf(R.done.varied), needSpaced: inSk ? 0 : needOf(R.done.spaced), attempts: r.attempts.length, fulls: r.fulls.length, stuck: r.stuck === true };
+      varied: r.varied, spaced: r.spaced, needVaried: inSk ? 0 : needOf(R.done.varied), needSpaced: inSk ? 0 : needOf(R.done.spaced), attempts: r.attempts.length, fulls: r.fulls.length, stuck: r.stuck === true,
+      // naming the skills (Part B): "Named it on your own" this visit (a close pick counts half)
+      named: namedScore(r.named) };
   }
   // For a stuck skill (item 4a): the nearest prerequisite not done (its direct prerequisites first, then theirs, the
   // ones that can be finished now), and one other open skill of the same unit to mix in (the most clean solves first,
@@ -330,7 +355,8 @@
   //     rapid:   { nodeId: count }                               hint rungs asked less than handoff.rapidHints.seconds after the one before
   //     units:   { skillId: unit }                               each skill's unit (for the prerequisite gap)
   //   A row: { id, alone, helped, flagged, mistakes: [{ id, n, alone }], deepest (0..rungs: the deepest hint rung asked),
-  //   fulls (full solutions shown), flags: [codes], suggest: code }. Flags: 'stuck' (the record's stuck mark, set by the
+  //   fulls (full solutions shown), flags: [codes], suggest: code, and on a node named this visit (Part B) named: { match,
+  //   close, different, notsure, score, pairs: [{ picked, move, seen }] } }. Flags: 'stuck' (the record's stuck mark, set by the
   //   mastery work of item 3, read defensively), 'same-mistake', 'warm-up-not-cleared', 'rapid-hints', 'prerequisite-gap'.
   //   recheck: the skills done today (doneOn === today) by practice, the check-up or the unlock check (handoff.recheckSources;
   //   never a skill restored from a save code), for the teacher's paper check another day (the app keeps nothing between
@@ -388,13 +414,16 @@
       var helpedOnly = r ? r.helped.filter(function (key) { return !has(r.clean, key); }) : [];
       // worked on this visit: a problem tried, solved or helped on it, or a spot that came up on it. A node reached only
       // through a stumble (a slip's home skill, never worked on) gets no row: its mistake shows on the node worked on.
-      var worked = !!(r && ((r.attempts && r.attempts.length) || r.clean.length || r.helped.length || helpN || r.stuck === true));
+      var worked = !!(r && ((r.attempts && r.attempts.length) || r.clean.length || r.helped.length || helpN || r.stuck === true || r.named));
       var touched = worked || mistakes.length > 0 || (rapid[id] || 0) > 0;
       if (!touched) continue;
       var flags = flagsFor(id, r, mistakes);
       rows.push({ id: id, alone: r ? r.clean.length : 0, helped: helpedOnly.length, flagged: r ? r.flagged : 0,
         mistakes: mistakes.map(function (m) { return { id: m.id, n: m.n, alone: m.alone }; }),
         deepest: deepest, fulls: fulls, flags: flags, suggest: suggestFor(flags, mistakes) });
+      // naming the skills (Part B): "Named it: matched / close / different / not sure", and each different pick as ids
+      // (the skill picked, the move and skill the checker saw); only on a node named this visit
+      if (r && r.named) rows[rows.length - 1].named = { match: r.named.match, close: r.named.close, different: r.named.different, notsure: r.named.notsure, score: namedScore(r.named), pairs: copy(r.named.pairs) };
     }
     // the rows a teacher should see first: flagged nodes, then the most help and mistakes
     var weight = function (row) { var n = 0; for (var j = 0; j < row.mistakes.length; j++) n += row.mistakes[j].n; return row.flags.length * 100 + row.helped * 3 + n * 2 + row.deepest; };
