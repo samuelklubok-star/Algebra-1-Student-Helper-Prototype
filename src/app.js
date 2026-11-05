@@ -425,7 +425,6 @@
     topic: 'linear',
     problemId: 'lin-1',
     custom: '',
-    customError: '',
     customLike: null,      // "Practice this skill" with no built-in problem left: a problem of the same shape to type (T2)
     treeNote: null,        // under "You solved it": the skill tree's line (T2)
     strip: null,           // the "On your tree" strip after a finished problem (Tree, part 1): the node it counted toward
@@ -599,7 +598,7 @@
   function useCustom(text) {
     var P = S.analyzeProblem(text), O = ownState();
     O.text = String(text == null ? '' : text);
-    if (!P.ok) { O.error = true; O.stage = 'enter'; O.source = O.source === 'typed' ? null : O.source; O.note = engineText(P); state.customError = O.note; renderTopicBody(); var inp = $('custom-problem'); if (inp) inp.focus(); return; }
+    if (!P.ok) { O.error = true; O.stage = 'enter'; O.source = O.source === 'typed' ? null : O.source; O.note = engineText(P); renderTopicBody(); var inp = $('custom-problem'); if (inp) inp.focus(); return; }
     var typedNew = O.stage !== 'confirm' || (O.source === 'typed' && S.normalize(O.text) !== S.normalize(O.confirmed || ''));
     if (typedNew) {
       O.stage = 'confirm'; O.source = O.source && O.source !== 'typed' ? O.source : 'typed'; O.confirmed = O.text; O.error = false; O.note = '';
@@ -610,7 +609,7 @@
     }
     var keep = O.source === 'photo-work' ? state.lines.slice() : null;   // the lines read from the same photo stay
     ownReset();
-    state.custom = text.trim(); state.customError = ''; state.customLike = null;
+    state.custom = text.trim(); state.customLike = null;
     if (state.boss && S.normalize(state.custom) !== S.normalize(state.boss.problem)) state.boss = null;
     resetWork(keep || ['']);
     renderAll();
@@ -3748,7 +3747,7 @@
     }
     var ex = practice(v.problems[0]);
     selectTopic('custom');
-    state.custom = ''; state.customError = ''; ownReset();
+    state.custom = ''; ownReset();
     state.customLike = ex ? { skill: skillName(id), example: ex.target || ex.text } : null;
     renderTopicBody();
     $('pick-title').scrollIntoView({ block: 'start' });
@@ -4086,7 +4085,7 @@
     var tries = (tree.bossTries && tree.bossTries[b.branch]) || 0, list = b.problems && b.problems.length ? b.problems : [b.problem], problem = list[tries % list.length];
     showView('practice');
     selectTopic('custom');
-    state.custom = problem; state.customError = ''; state.customLike = null; ownReset();
+    state.custom = problem; state.customLike = null; ownReset();
     state.boss = { branch: b.branch, problem: problem };
     resetWork(['']);
     renderAll();
@@ -5344,7 +5343,6 @@
       at: 0, picks: used.steps.map(function () { return []; }), unsure: used.steps.map(function () { return false; }), adding: false,
       extra: [], removed: [], phase: used.steps.length ? 'step' : 'whole', out: null, status: '', active: false };
   }
-  function nmShortName(id) { return skillName(id); }
   // "Which skills did you use?" under "You solved it"
   function nmOfferBox(body, r) {
     if (!nmOffered(r)) return;
