@@ -949,7 +949,6 @@
     'nm-added': 'Added {skill} for line {n}.',
     'nm-added-whole': 'Added {skill} to the list.',
     'nm-removed': 'Took {skill} off the list.',
-    'nm-step-unsure': 'You picked “I’m not sure” for line {n}.',
     // "My own problem" (Part B): type a problem, or take a photo of it (read by the AI coach, then confirmed by the student);
     // own-ex-* are three forms the checker reads, shown when it can't read what was typed
     'own-title': 'My own problem',
@@ -2149,7 +2148,6 @@
     'nm-added': 'Agregaste {skill} para la línea {n}.',
     'nm-added-whole': 'Agregaste {skill} a la lista.',
     'nm-removed': 'Quitaste {skill} de la lista.',
-    'nm-step-unsure': 'Elegiste “No estoy seguro” para la línea {n}.',
     'own-title': 'Mi propio problema',
     'own-map-note': '¿Tienes un problema de clase? Agrégalo aquí y resuélvelo paso a paso.',
     'own-label': 'Escribe tu problema',
