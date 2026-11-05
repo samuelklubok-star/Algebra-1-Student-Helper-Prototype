@@ -996,15 +996,15 @@
      },
      {
       "line": "3x + 6 = 21",
-      "move": "undo-add-sub",
-      "why": "Add or subtract the same number on both sides.",
-      "whyEs": "Suma o resta el mismo número en los dos lados."
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
      },
      {
       "line": "3x = 15",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
      },
      {
       "line": "x = 5",
@@ -1014,15 +1014,15 @@
      },
      {
       "line": "y = 1(5) + 3",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
      },
      {
       "line": "y = 8",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
      }
     ],
     "pool": true
@@ -1039,21 +1039,21 @@
      },
      {
       "line": "4x − 3x + 3 = 8",
-      "move": "undo-add-sub",
-      "why": "Add or subtract the same number on both sides.",
-      "whyEs": "Suma o resta el mismo número en los dos lados."
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
      },
      {
       "line": "x + 3 = 8",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "combine-like-terms",
+      "why": "Add the terms that are the same kind, like 3x and 2x.",
+      "whyEs": "Suma los términos que son del mismo tipo, como 3x y 2x."
      },
      {
       "line": "x = 5",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
      },
      {
       "line": "x = 5",
@@ -1063,15 +1063,15 @@
      },
      {
       "line": "y = 3(5) − 3",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
      },
      {
       "line": "y = 12",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
      }
     ],
     "pool": true
@@ -1094,21 +1094,21 @@
      },
      {
       "line": "18 − 3y + 2y = 15",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
      },
      {
       "line": "18 − y = 15",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "combine-like-terms",
+      "why": "Add the terms that are the same kind, like 3x and 2x.",
+      "whyEs": "Suma los términos que son del mismo tipo, como 3x y 2x."
      },
      {
       "line": "−y = −3",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
      },
      {
       "line": "y = 3",
@@ -1118,9 +1118,9 @@
      },
      {
       "line": "x = 3",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
      }
     ],
     "pool": true
@@ -1151,15 +1151,15 @@
      },
      {
       "line": "1y = −2",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
      },
      {
       "line": "y = −2",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
      }
     ],
     "pool": true
@@ -1188,15 +1188,15 @@
      },
      {
       "line": "2x = 8",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
      },
      {
       "line": "x = 4",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
      }
     ],
     "pool": true
@@ -1213,21 +1213,21 @@
      },
      {
       "line": "9x − 6y = 12",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+     },
+     {
+      "line": "13x = 52",
       "move": "add-equations",
       "why": "Line up the terms and add or subtract so one letter cancels.",
       "whyEs": "Alinea los términos y suma o resta para que una letra se cancele."
      },
      {
-      "line": "13x = 52",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
-     },
-     {
       "line": "x = 4",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
      },
      {
       "line": "2(4) + 3y = 20",
@@ -1237,15 +1237,15 @@
      },
      {
       "line": "3y = 12",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
      },
      {
       "line": "y = 4",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
      }
     ],
     "pool": true
@@ -1270,9 +1270,9 @@
      },
      {
       "line": "-3 = −3x",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
      },
      {
       "line": "x = 1",
@@ -1282,9 +1282,9 @@
      },
      {
       "line": "y = 9",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
      }
     ],
     "pool": true
@@ -1307,9 +1307,9 @@
      },
      {
       "line": "2 = 2x",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
      },
      {
       "line": "x = 1",
@@ -1319,9 +1319,9 @@
      },
      {
       "line": "y = 5",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
      }
     ],
     "pool": true
@@ -1344,9 +1344,9 @@
      },
      {
       "line": "6 = 2x",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
      },
      {
       "line": "x = 3",
@@ -1356,9 +1356,9 @@
      },
      {
       "line": "y = 15",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
      }
     ],
     "pool": true
@@ -1371,33 +1371,33 @@
     "steps": [
      {
       "line": "a + c = 11",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
+      "move": "write-equation",
+      "why": "Turn the story into an equation or expression with a letter.",
+      "whyEs": "Convierte la historia en una ecuación o expresión con una letra."
      },
      {
       "line": "8a + 6c = 84",
+      "move": "write-equation",
+      "why": "Turn the story into an equation or expression with a letter.",
+      "whyEs": "Convierte la historia en una ecuación o expresión con una letra."
+     },
+     {
+      "line": "a = 11 − c",
       "move": "undo-add-sub",
       "why": "Add or subtract the same number on both sides.",
       "whyEs": "Suma o resta el mismo número en los dos lados."
      },
      {
-      "line": "a = 11 − c",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
-     },
-     {
       "line": "8(11 − c) + 6c = 84",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
      },
      {
       "line": "88 − 2c = 84",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
      },
      {
       "line": "c = 2",
@@ -1407,9 +1407,9 @@
      },
      {
       "line": "a = 9",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
      }
     ],
     "pool": true
@@ -1420,33 +1420,33 @@
     "steps": [
      {
       "line": "l = w + 1",
+      "move": "write-equation",
+      "why": "Turn the story into an equation or expression with a letter.",
+      "whyEs": "Convierte la historia en una ecuación o expresión con una letra."
+     },
+     {
+      "line": "2l + 2w = 14",
+      "move": "write-equation",
+      "why": "Turn the story into an equation or expression with a letter.",
+      "whyEs": "Convierte la historia en una ecuación o expresión con una letra."
+     },
+     {
+      "line": "2(w + 1) + 2w = 14",
       "move": "substitute",
       "why": "Put a number or an expression in place of the letter.",
       "whyEs": "Pon un número o una expresión en lugar de la letra."
      },
      {
-      "line": "2l + 2w = 14",
-      "move": "undo-add-sub",
-      "why": "Add or subtract the same number on both sides.",
-      "whyEs": "Suma o resta el mismo número en los dos lados."
-     },
-     {
-      "line": "2(w + 1) + 2w = 14",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
-     },
-     {
       "line": "4w + 2 = 14",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
      },
      {
       "line": "4w = 12",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
      },
      {
       "line": "w = 3",
@@ -1456,9 +1456,9 @@
      },
      {
       "line": "l = 4",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
      }
     ],
     "pool": true
@@ -1469,33 +1469,33 @@
     "steps": [
      {
       "line": "a + b = 10",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
+      "move": "write-equation",
+      "why": "Turn the story into an equation or expression with a letter.",
+      "whyEs": "Convierte la historia en una ecuación o expresión con una letra."
      },
      {
       "line": "14a + 10b = 108",
+      "move": "write-equation",
+      "why": "Turn the story into an equation or expression with a letter.",
+      "whyEs": "Convierte la historia en una ecuación o expresión con una letra."
+     },
+     {
+      "line": "a = 10 − b",
       "move": "undo-add-sub",
       "why": "Add or subtract the same number on both sides.",
       "whyEs": "Suma o resta el mismo número en los dos lados."
      },
      {
-      "line": "a = 10 − b",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
-     },
-     {
       "line": "14(10 − b) + 10b = 108",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
      },
      {
       "line": "140 + -4b = 108",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "distribute",
+      "why": "Multiply the number in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
      },
      {
       "line": "b = 8",
@@ -1505,9 +1505,9 @@
      },
      {
       "line": "a = 2",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
      }
     ],
     "pool": true
@@ -1520,21 +1520,21 @@
     "steps": [
      {
       "line": "x² − 2x − 3 = 0",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
-     },
-     {
-      "line": "(x − 3)(x + 1) = 0",
       "move": "undo-add-sub",
       "why": "Add or subtract the same number on both sides.",
       "whyEs": "Suma o resta el mismo número en los dos lados."
      },
      {
-      "line": "x = 3 or x = −1",
+      "line": "(x − 3)(x + 1) = 0",
       "move": "factor",
       "why": "Write the expression as a product.",
       "whyEs": "Escribe la expresión como un producto."
+     },
+     {
+      "line": "x = 3 or x = −1",
+      "move": "zero-product",
+      "why": "If a product is 0, one of the factors is 0. Solve each one.",
+      "whyEs": "Si un producto es 0, uno de los factores es 0. Resuelve cada uno."
      }
     ],
     "pool": true
@@ -1545,21 +1545,21 @@
     "steps": [
      {
       "line": "x² − 6x + 5 = 0",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
-     },
-     {
-      "line": "(x − 1)(x − 5) = 0",
       "move": "undo-add-sub",
       "why": "Add or subtract the same number on both sides.",
       "whyEs": "Suma o resta el mismo número en los dos lados."
      },
      {
-      "line": "x = 1 or x = 5",
+      "line": "(x − 1)(x − 5) = 0",
       "move": "factor",
       "why": "Write the expression as a product.",
       "whyEs": "Escribe la expresión como un producto."
+     },
+     {
+      "line": "x = 1 or x = 5",
+      "move": "zero-product",
+      "why": "If a product is 0, one of the factors is 0. Solve each one.",
+      "whyEs": "Si un producto es 0, uno de los factores es 0. Resuelve cada uno."
      }
     ],
     "pool": true
@@ -1570,21 +1570,21 @@
     "steps": [
      {
       "line": "x² − x − 2 = 0",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
-     },
-     {
-      "line": "(x + 1)(x − 2) = 0",
       "move": "undo-add-sub",
       "why": "Add or subtract the same number on both sides.",
       "whyEs": "Suma o resta el mismo número en los dos lados."
      },
      {
-      "line": "x = −1 or x = 2",
+      "line": "(x + 1)(x − 2) = 0",
       "move": "factor",
       "why": "Write the expression as a product.",
       "whyEs": "Escribe la expresión como un producto."
+     },
+     {
+      "line": "x = −1 or x = 2",
+      "move": "zero-product",
+      "why": "If a product is 0, one of the factors is 0. Solve each one.",
+      "whyEs": "Si un producto es 0, uno de los factores es 0. Resuelve cada uno."
      }
     ],
     "pool": true
@@ -1721,15 +1721,15 @@
     "steps": [
      {
       "line": "4(8) − 4",
-      "move": "compare",
-      "why": "Look at two values or features and say how they differ.",
-      "whyEs": "Mira dos valores o características y di en qué se diferencian."
-     },
-     {
-      "line": "28",
       "move": "substitute",
       "why": "Put a number or an expression in place of the letter.",
       "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "28",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
      }
     ],
     "pool": true
@@ -1995,15 +1995,15 @@
     "steps": [
      {
       "line": "15 = 3x",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
-     },
-     {
-      "line": "x = 5",
       "move": "undo-add-sub",
       "why": "Add or subtract the same number on both sides.",
       "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
+      "line": "x = 5",
+      "move": "undo-mult-div",
+      "why": "Multiply or divide both sides by the same number.",
+      "whyEs": "Multiplica o divide los dos lados por el mismo número."
      }
     ],
     "pool": true
@@ -2054,27 +2054,27 @@
     "steps": [
      {
       "line": "15 = 3m",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
-     },
-     {
-      "line": "m = 5",
       "move": "add-equations",
       "why": "Line up the terms and add or subtract so one letter cancels.",
       "whyEs": "Alinea los términos y suma o resta para que una letra se cancele."
      },
      {
-      "line": "15 = 10 + b",
+      "line": "m = 5",
       "move": "undo-mult-div",
       "why": "Multiply or divide both sides by the same number.",
       "whyEs": "Multiplica o divide los dos lados por el mismo número."
      },
      {
+      "line": "15 = 10 + b",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
       "line": "b = 5",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
      }
     ],
     "pool": true
@@ -2607,9 +2607,9 @@
      },
      {
       "line": "n = 11",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
      }
     ],
     "pool": true
@@ -2626,15 +2626,15 @@
      },
      {
       "line": "4n − 1 = 19",
-      "move": "undo-add-sub",
-      "why": "Add or subtract the same number on both sides.",
-      "whyEs": "Suma o resta el mismo número en los dos lados."
+      "move": "combine-like-terms",
+      "why": "Add the terms that are the same kind, like 3x and 2x.",
+      "whyEs": "Suma los términos que son del mismo tipo, como 3x y 2x."
      },
      {
       "line": "4n = 20",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
      },
      {
       "line": "n = 5",
@@ -2663,9 +2663,9 @@
      },
      {
       "line": "n = 6",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
      }
     ],
     "pool": true
@@ -3287,15 +3287,15 @@
      },
      {
       "line": "(x + 5)² = 49",
-      "move": "square-root",
-      "why": "Find the number that squares to this one. In an equation, keep both signs.",
-      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
      },
      {
       "line": "x + 5 = ±7",
-      "move": "undo-add-sub",
-      "why": "Add or subtract the same number on both sides.",
-      "whyEs": "Suma o resta el mismo número en los dos lados."
+      "move": "square-root",
+      "why": "Find the number that squares to this one. In an equation, keep both signs.",
+      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
      },
      {
       "line": "x = 2 or x = −12",
@@ -3318,15 +3318,15 @@
      },
      {
       "line": "(x − 2)² = 25",
-      "move": "square-root",
-      "why": "Find the number that squares to this one. In an equation, keep both signs.",
-      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
      },
      {
       "line": "x − 2 = ±5",
-      "move": "undo-add-sub",
-      "why": "Add or subtract the same number on both sides.",
-      "whyEs": "Suma o resta el mismo número en los dos lados."
+      "move": "square-root",
+      "why": "Find the number that squares to this one. In an equation, keep both signs.",
+      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
      },
      {
       "line": "x = 7 or x = −3",
@@ -3349,15 +3349,15 @@
      },
      {
       "line": "(x + 3)² = 2",
-      "move": "square-root",
-      "why": "Find the number that squares to this one. In an equation, keep both signs.",
-      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
      },
      {
       "line": "x + 3 = ±√2",
-      "move": "undo-add-sub",
-      "why": "Add or subtract the same number on both sides.",
-      "whyEs": "Suma o resta el mismo número en los dos lados."
+      "move": "square-root",
+      "why": "Find the number that squares to this one. In an equation, keep both signs.",
+      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
      },
      {
       "line": "x = −3 ± √2",
