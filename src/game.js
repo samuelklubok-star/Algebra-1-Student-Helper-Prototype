@@ -79,17 +79,20 @@
   }
   // Naming the skills (Part B): the XP a comparison earns (src/steps.js compareSkills: one, a list of them, or their
   // results), `xp.named` per match and `xp.namedClose` per close pick, at most `namedCap` for the problem counting the
-  // `given` XP it already earned from naming. -> { meta (XP up, never down), xp: the XP added }. Nothing else counts.
+  // `given` XP it already earned from naming. A result with `from` (the whole problem's match of a skill a step named as
+  // close or different) earns only the difference: an upgrade, never the same skill paid twice.
+  // -> { meta (XP up, never down), xp: the XP added }. Nothing else counts.
   function namedXp(meta, comparisons, given) {
     var list = [], gained = 0, m = copy(meta);
+    var worth = function (r) { return r === 'match' ? (G.xp.named || 0) : r === 'close' ? (G.xp.namedClose || 0) : 0; };
     var add = function (c) {
       if (!c) return;
       if (c instanceof Array) { c.forEach(add); return; }
       if (c.results instanceof Array) { c.results.forEach(add); return; }
-      if (typeof c.result === 'string') list.push(c.result);
+      if (typeof c.result === 'string') list.push(c);
     };
     add(comparisons);
-    list.forEach(function (r) { gained += r === 'match' ? (G.xp.named || 0) : r === 'close' ? (G.xp.namedClose || 0) : 0; });
+    list.forEach(function (c) { gained += Math.max(0, worth(c.result) - (typeof c.from === 'string' ? worth(c.from) : 0)); });
     var room = Math.max(0, (typeof G.namedCap === 'number' ? G.namedCap : Infinity) - Math.max(0, Number(given) || 0));
     gained = Math.max(0, Math.min(gained, room));
     m.xp = (m.xp || 0) + gained;

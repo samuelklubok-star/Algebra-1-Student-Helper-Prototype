@@ -257,6 +257,11 @@ ok(!/document|window\.|localStorage|fetch\(|Date\.now|new Date\(\)/.test(src), '
   r = GM.namedXp(m0, cmp(['match']).results);
   ok(r.xp === 2, 'a list of results works too');
   const frozen2 = JSON.stringify(m0);
+  // an upgrade: the whole problem's match of a skill a step named close earns the difference, of one named different all of it
+  r = GM.namedXp(m0, [{ result: 'match', from: 'close' }]);
+  ok(r.xp === 1, `namedXp(): a match that upgrades a close pick earns the difference (${r.xp})`);
+  r = GM.namedXp(m0, [{ result: 'match', from: 'different' }, { result: 'close', from: 'close' }, { result: 'close', from: 'match' }]);
+  ok(r.xp === 2, `namedXp(): an upgrade from different earns the match; no upgrade earns nothing (${r.xp})`);
   GM.namedXp(m0, cmp(['match', 'close']));
   ok(JSON.stringify(m0) === frozen2, 'namedXp() changes nothing it is given');
   // 300 random comparisons: never down, never past the cap per problem
