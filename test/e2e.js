@@ -4227,6 +4227,11 @@ let browser;
       ok('skill tree: an unrelated hash leaves the page as it is', await page.evaluate(async () => { location.hash = '#feedback'; await new Promise((r) => setTimeout(r, 120)); return document.getElementById('view-tree').hidden; }));
       // the picker hook for a later caller (Part B): taps call onPick instead of opening the drawer; "used again" chips
       await page.click('#view-tab-tree');
+      ok('skill tree: a broken tree link (#branch-nowhere) on the tree tab leaves the page as it is (no switch to Practice)', await page.evaluate(async () => {
+        const was = document.getElementById('tree-explorer').getAttribute('data-shown');
+        location.hash = '#branch-nowhere'; await new Promise((r) => setTimeout(r, 120));
+        return !document.getElementById('view-tree').hidden && document.getElementById('tree-explorer').getAttribute('data-shown') === was;
+      }));
       const pk = await page.evaluate(async () => {
         const X = window.StepCheckTreeExplorer.mounted, got = [];
         X.close();

@@ -5242,7 +5242,7 @@
     // the tree tab at that view (before the tree is drawn, the tab opens with it; on the tree tab, the tree hears it)
     window.addEventListener('hashchange', function () {
       var hh = window.location.hash;
-      if (!treeHash(hh)) { if (tree.view === 'tree') showView('practice'); return; }
+      if (!treeHash(hh)) { if (tree.view === 'tree' && !/^#(map$|branch-|skill-)/.test(hh)) showView('practice'); return; }   // a broken tree link: left as it is
       if (tree.view === 'tree' && tree.x) return;
       if (!tree.x) { tree.start = hh; showView('tree'); return; }
       showView('tree', false, true);
