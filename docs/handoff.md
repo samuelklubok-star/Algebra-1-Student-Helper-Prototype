@@ -1193,6 +1193,60 @@ rule or save code changed (save code v1 loads as before), no dependency, no math
 - **Check by hand:** the screenshots of this work (1280 and 390 px, light and dark, a new student and after a few solves,
   and "What you just practiced") are listed in the PR.
 
+## Algebra 1 plan, Part B: "My own problem" and naming the skills (November 5, 2026; branch `step-g-own-problem`, PR #PRNUM, stacked on Part A's PR #PRNUM_A)
+
+The owner's brief for Part B, built on Part A's student tree. The logic core (`src/steps.js` `moveTaken`, `skillForMove`,
+`skillsUsed`, `compareSkills`; the `named` event in `src/progress.js`; `src/game.js` `namedXp`; the `nm-` words) came first;
+this part adds the page. No skill node, link, done rule or save code changed (save code v1 loads as before), no
+dependency, no math.js change, no new AI channel or endpoint, nothing new stored or sent.
+
+- **"My own problem"** (the owner's decision 1): the Practice tab's "Your own" topic is now **My own problem**, and the tree
+  tab has a **My own problem** button above the world map that opens it with the box focused. Typed text goes through the
+  engine's problem reader; one it can't read gets "The checker can't read that one yet. Try writing it like one of these:"
+  and three forms it reads (each a button that fills the box), then the engine's own tip. Never "wrong". A **photo of the
+  problem** is offered only while the AI coach can read images: it goes through the `AI` object on the existing
+  `transcribe` task (a new prompt, no new endpoint), and its reading lands in the same editable box as **Is this your
+  problem?** with **Yes, use this problem**. When the AI isn't sure (or the engine can't read its answer) the box asks the
+  student to type it. Nothing is solved before the student presses the button (a problem read from a photo of work waits in
+  the box the same way). Solving is as today (the engine, the hints, pictures, warm-ups); the class totals count it as
+  "custom", five fields, as before.
+- **Naming the skills** (decisions 2-4): after any finished problem (not the practice path, a meaning question, a one-word
+  classification or a graph), the feedback box offers **Which skills did you use?** → **Name the skills**. The tree tab
+  opens with a bar over the tree: "Step 1 of 3 · From the problem to line 1", both lines as written (nothing marked; a word
+  problem shows its story, never its hidden equation), "Which skill did you use to write line 1? Tap it on the tree." The
+  tree is the picker (Part A's `pick` hook, plus `details` for the drawer): it opens on the world map, or on the region the
+  student last picked from, never on the region the checker expects. A tap opens the drawer with the skill's description,
+  a short example of that skill (`src/examples.js` `pick`, never this problem, through the leak guard) and **Use this skill
+  for line 2**. Search and the arrow keys work as on the tree. **I'm not sure** (always there, moves on), **Add another**
+  (a line that does two things; up to `naming.maxPicks` in `src/steps-config.js`), **Used again** chips on the tree and a
+  one-tap row in the bar for skills already picked, **Back a step**, **Back to my work**. Then **The whole problem**: the
+  step picks in one list; the student takes some off or adds one used in their head on the tree, then **Check my skills**.
+- **Feedback and counts** (decision 4, sections 5 and 6): per step and for the whole problem, each pick with an icon and its
+  status in words: Match, Close ("Close: you named the right move. On the tree this step is …"), Different ("The checker
+  saw "Combine like terms" on line 1: putting 3x and 5x together on one side." — the student's own terms from
+  `StepCheck.terms` when the step put like terms together, else the move's own phrase), Extra (gently), Missed, Not sure
+  (the pick stands); "I'm not sure" reads "You said "I'm not sure," and that's okay." with what the checker saw. Counts
+  ("Match 2 · Close 2 · Different 1 · Not sure 1"), "Named on your own: +2 XP." and "A miss or "I'm not sure" never costs
+  anything." Each pick sends a `named` event (a whole-problem pick only for a skill no step named, so one act counts once);
+  XP is `GM.namedXp` (2 a match, 1 a close pick, at most 6 a problem, kept per problem for the visit). Matched skills light
+  up on the tree ("★ Named on your own" on the button and in its label) and in "What you just practiced" ("Named on your
+  own: …", a lit dot on the mini-map); each node's drawer says "Named it on your own: n" (close counts half). With
+  `progress.identifyCountsAsExplained` off (the default) the done rule is exactly as before (checked in the browser: after a
+  match the tutor row still says "no step explained yet"). The teacher hand-off card's row for a node adds "named it:
+  matched 1 / close 0 / different 1 / not sure 1; picked "Solve a one-step linear equation" where the checker saw "Combine
+  like terms"" (ids and labels only, never the problem or the lines; memory only).
+- **Files:** `src/app.js` (the "My own problem" and naming section: `renderOwnBox`, `useCustom`, `ownReadPhoto`,
+  `nmOfferBox`, `nmOpen`, `nmTree`, `nmDetails`, `renderNameBar`, `nmCheck`, `nmCombined`; hooks in `treeDecorate`,
+  `renderTreeDetails`, `renderStrip`/`practicedMap`, `hoRowWords`, `setupPhoto`, `resetWork`, `setLang`),
+  `src/tree-explorer.js` (two lines: `pick.details` fills the drawer while picking), `src/shell.html` (the tree tab's button,
+  `#tree-name`), `src/style.css`, `src/strings.js` (`nm-` and `own-` keys, English and Spanish; `tab-custom` renamed),
+  `src/steps-config.js` (`naming.maxPicks`), `test/strings-selftest.js` (lints `nm-`/`own-`), `test/e2e.js` (section 4s,
+  `E2E_ONLY=own`; the mock answers the problem photo), `docs/privacy/privacy-review.md` (the photo of a problem goes the
+  same way as a photo of work), CLAUDE.md, `.github/copilot-instructions.md`.
+- **Tests:** `npm run check` all pass. Browser checks 1,091 (Part A's head) → 1,162: 71 new in section 4s (the box, the photo path, naming, feedback, keyboard only, Spanish, 320 / 390 px, dark, forced colors, a word problem, the class server) and the tree-order check now lists the tab's two new pieces after the check-up. Strings lint 446 → 561 keys (2,818 → 2,820 translated; it now lints `nm-` and `own-`), wording 8,953 → 9,085 strings (30,929 → 31,325 checks). The core's own tests (`test/steps.js`, `test/progress.js`, `test/game.js`) are unchanged by this part: `moveTaken` is sure on 38.8% of the 898 labeled worked-example steps and agrees with the label on 99.7% of those.
+- **Check by hand:** the screenshots (the box, a step being named on the tree, the whole-problem list, the feedback; 1280 and
+  390 px, light and dark, English and Spanish) are listed in the PR.
+
 ## Planned next work (from `docs/starter-issues.md`)
 
 - **#11 Engine gaps:** done in steps 9a and 9b, except one item:
