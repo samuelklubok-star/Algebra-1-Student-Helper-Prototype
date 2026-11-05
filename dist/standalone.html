@@ -14739,7 +14739,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'tx-needs': 'Needs:', 'tx-chips-aria': 'Needs from other regions', 'tx-chip-aria': 'Needs {skill}, in {region}. Go there.',
     'tx-regions': 'Regions', 'tx-back-map': '← World map', 'tx-prev': '← Before: {name}', 'tx-next': 'Next: {name} →',
     'tx-climb': '{n} skills, climbing from the bottom up.', 'tx-climb-one': '{n} skill, climbing from the bottom up.',
-    'tx-climb-help': 'A chip names a skill it needs from another region. Arrow keys move between skills.',
+    'tx-climb-help': 'A chip names a skill it needs from another region. Arrow keys move between skills, and Tab goes on to a skill’s chips.',
     'tx-soon-hidden': 'Coming soon hidden: {n}.',
     'tx-close': 'Close', 'tx-close-aria': 'Close (Escape)',
     'tx-goal-set': 'Set as goal', 'tx-goal-clear': 'Goal set: clear it', 'tx-goal-said': 'Goal set. Its route is lit and listed below.', 'tx-goal-cleared': 'Goal cleared.',
@@ -15715,7 +15715,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'tx-needs': 'Necesita:', 'tx-chips-aria': 'Lo que necesita de otras regiones', 'tx-chip-aria': 'Necesita {skill}, en {region}. Ve allí.',
     'tx-regions': 'Regiones', 'tx-back-map': '← Mapa del mundo', 'tx-prev': '← Antes: {name}', 'tx-next': 'Siguiente: {name} →',
     'tx-climb': '{n} habilidades, subiendo desde abajo.', 'tx-climb-one': '{n} habilidad, subiendo desde abajo.',
-    'tx-climb-help': 'Una etiqueta nombra una habilidad que necesita de otra región. Las flechas te mueven entre habilidades.',
+    'tx-climb-help': 'Una etiqueta nombra una habilidad que necesita de otra región. Las flechas te mueven entre habilidades, y Tab pasa a sus etiquetas.',
     'tx-soon-hidden': 'Ocultas porque llegan pronto: {n}.',
     'tx-close': 'Cerrar', 'tx-close-aria': 'Cerrar (Escape)',
     'tx-goal-set': 'Elegir como meta', 'tx-goal-clear': 'Meta elegida: quitarla', 'tx-goal-said': 'Meta elegida. Su camino está iluminado y en la lista de abajo.', 'tx-goal-cleared': 'Meta quitada.',
@@ -19273,15 +19273,15 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       if (st.filter && F[id]) label += ' Matches the filter.';
       if (!student) label += ' Needs ' + k.prereqs.length + ', opens ' + k.opens.length + '.';
       var btn = h('button', { type: 'button', 'class': 'te-skill' + (student ? ' tree-node' + (k.enrichment ? ' tree-node--bonus' : '') : ''), 'data-key': 'skill-' + id, 'data-id': id, 'data-status': student && sb.code ? sb.code : null,
-        'aria-label': label, 'aria-current': st.skill === id ? 'true' : null, 'aria-pressed': pk ? (has(pk.picked || [], id) ? 'true' : 'false') : null,
-        on: { click: function () { if (pk) { pk.onPick(id); return; } st.opener = 'skill-' + id; go('#skill-' + id); }, keydown: climbKeys } }, bits);
+        'aria-label': label, 'aria-current': st.skill === id ? 'true' : null, 'aria-pressed': pk ? (has(pk.picked || [], id) ? 'true' : 'false') : null, tabindex: student ? -1 : null,
+        on: { click: function () { if (pk) { pk.onPick(id); return; } st.opener = 'skill-' + id; go('#skill-' + id); }, keydown: climbKeys, focus: function () { if (student) rove(id); } } }, bits);
       if (student && opts.decorate) opts.decorate(btn, id);
       node.appendChild(btn);
       if (k.chips.length) {
         var ul = h('ul', { 'class': 'te-chips', 'aria-label': student ? W('tx-chips-aria') : 'Needs from other branches' });
         k.chips.forEach(function (c) {
           var lit = L && L.roles[c.needs];
-          ul.appendChild(h('li', {}, [h('button', { type: 'button', 'class': 'te-chip' + (lit ? ' is-lit' : ''), 'data-key': 'chip-' + id + '-' + c.needs, 'data-needs': c.needs, style: regionStyle(c.unit),
+          ul.appendChild(h('li', {}, [h('button', { type: 'button', 'class': 'te-chip' + (lit ? ' is-lit' : ''), 'data-key': 'chip-' + id + '-' + c.needs, 'data-needs': c.needs, style: regionStyle(c.unit), tabindex: student ? -1 : null,
             'aria-label': student ? W('tx-chip-aria', { skill: nameOf(c.needs), region: M.regions[c.unit].name }) : 'Needs: ' + M.skills[c.needs].name + ', in ' + M.regions[c.unit].name + (lit ? ' (lit)' : '') + '. Go there.',
             on: { click: function () { st.opener = 'skill-' + c.needs; go('#skill-' + c.needs); } } }, [icon(c.unit, 'te-icon--sm'), h('span', { text: student ? W('tx-needs') + ' ' : 'Needs: ' }), skillName(c.needs), h('span', { 'class': 'te-chip__where' }, [' · ', regionName(c.unit)])])]));
         });
@@ -19332,6 +19332,11 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       climb.appendChild(rows);
       sec.appendChild(climb);
       els.view.appendChild(sec);
+      if (student) {
+        // the climb's one Tab stop: the skill last focused or picked here, else the first skill at the bottom
+        var inClimb = function (x) { return !!x && !!rows.querySelector('.te-skill[data-id="' + x + '"]'); }, lastRow = rows.querySelector('.te-row:last-child .te-skill');
+        rove(inClimb(st.rove) ? st.rove : inClimb(st.skill) ? st.skill : lastRow ? lastRow.getAttribute('data-id') : null);
+      }
       var draw = function () { drawLines(u, climb, lines, L); };
       draw();
       if (win.requestAnimationFrame) win.requestAnimationFrame(draw);
@@ -19356,6 +19361,16 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
         svg.appendChild(s('path', { d: 'M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'C' + x1.toFixed(1) + ' ' + my.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + my.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1),
           'class': 'te-line' + (lit ? ' is-lit' : '') + (L && !lit ? ' is-dim' : ''), 'data-from': e.from, 'data-to': e.to }));
       });
+    }
+    // student mode: a climb is one Tab stop (a roving tabindex): only one skill has tabindex 0, the one last focused or
+    // picked; the arrow keys (climbKeys) move between the skills, and Tab from that skill goes on to its own chips (the
+    // other skills' chips wait until their skill is focused), then out of the climb
+    function rove(id) {
+      var climb = els.view.querySelector('.te-climb');
+      if (!climb || !id) return;
+      st.rove = id;
+      Array.prototype.forEach.call(climb.querySelectorAll('.te-skill'), function (b) { b.tabIndex = b.getAttribute('data-id') === id ? 0 : -1; });
+      Array.prototype.forEach.call(climb.querySelectorAll('.te-chip'), function (c) { var n = c.closest ? c.closest('.te-node') : null; c.tabIndex = n && n.getAttribute('data-id') === id ? 0 : -1; });
     }
     // arrow keys in the climb: left and right along a row, up and down to the nearest skill in the row above or below
     function climbKeys(e) {
@@ -19695,7 +19710,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       if (r.problem) { st.light = { kind: 'problem', id: r.problem }; st.demo = false; st.panel = 'problems'; }
       else if (r.standard) { st.light = { kind: 'standard', id: r.standard }; st.panel = 'standards'; }
       else if (r.skill) {
-        st.view = 'branch'; st.unit = r.unit; st.skill = r.skill; st.panel = 'skill';
+        st.view = 'branch'; st.unit = r.unit; st.skill = r.skill; st.panel = 'skill'; st.rove = r.skill;
         if (!(st.light && st.light.kind === 'goal' && st.light.id === r.skill)) st.light = { kind: 'skill', id: r.skill };
       } else if (r.view === 'branch') { st.view = 'branch'; st.unit = r.unit; if (st.skill && (student || M.skills[st.skill].unit !== r.unit) && st.panel === 'skill') st.panel = null; }   // student: a region's link has no drawer
       else { st.view = 'map'; st.unit = null; if (st.panel === 'skill') st.panel = null; }

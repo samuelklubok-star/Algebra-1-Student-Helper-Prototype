@@ -4001,7 +4001,7 @@ let browser;
     const wantChips = MAPJ.flatMap((s) => (s.prerequisites || []).filter((p) => unitOfJ[p] !== s.unit).map((p) => p + '>' + s.id)).sort().join();
     // every region's climb, one after another through its hash link: the skills, the lines and the chips drawn
     const allClimbs = async (page) => {
-      const out = { ids: [], lines: [], chips: [], labels: 0, stops: 0, units: [] };
+      const out = { ids: [], lines: [], chips: [], labels: 0, stops: 0, units: [], stopsPer: [], reach: [] };
       for (const u of UNITS) {
         await page.evaluate((x) => { location.hash = '#branch-' + x; }, u);
         await page.waitForFunction((x) => document.getElementById('tree-explorer').getAttribute('data-shown') === '#branch-' + x && !!document.querySelector('.te-branch[data-unit="' + x + '"]'), u);
@@ -4012,7 +4012,28 @@ let browser;
             chips: Array.from(document.querySelectorAll('#tree-explorer .te-chip')).map((c) => c.dataset.needs + '>' + c.closest('.te-node').dataset.id),
             labels: nodes.filter((b) => (b.getAttribute('aria-label') || '').trim().length > 3 && b.dataset.status).length, stops: nodes.filter((b) => b.tabIndex === 0).length };
         });
-        out.ids.push(...f.ids); out.lines.push(...f.lines); out.chips.push(...f.chips); out.labels += f.labels; out.stops += f.stops; out.units.push(u);
+        // keyboard reach: from the climb's one Tab stop, the arrow keys, Home and End (climbKeys) reach every skill, and the
+        // Tab stop follows focus (one skill with tabindex 0, the focused one)
+        const reach = await page.evaluate(() => {
+          const all = Array.from(document.querySelectorAll('#tree-explorer .te-climb .te-skill')), start = all.find((b) => b.tabIndex === 0);
+          if (!start) return { reached: 0, total: all.length, follows: false };
+          const seen = new Set([start]), queue = [start];
+          let follows = true;
+          while (queue.length) {
+            const b = queue.shift();
+            for (const key of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End']) {
+              b.focus();
+              b.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+              const a = document.activeElement;
+              if (!all.includes(a)) continue;
+              if (a.tabIndex !== 0 || all.filter((x) => x.tabIndex === 0).length !== 1) follows = false;
+              if (!seen.has(a)) { seen.add(a); queue.push(a); }
+            }
+          }
+          return { reached: seen.size, total: all.length, follows };
+        });
+        out.ids.push(...f.ids); out.lines.push(...f.lines); out.chips.push(...f.chips); out.labels += f.labels; out.stops += f.stops; out.units.push(u); out.stopsPer.push(u + ':' + f.stops);
+        out.reach.push(Object.assign({ u }, reach));
       }
       return out;
     };
@@ -4098,7 +4119,8 @@ let browser;
       ok('skill tree: every skill appears exactly once across the regions\' climbs (' + MAPJ.length + ')', all.ids.length === MAPJ.length && new Set(all.ids).size === MAPJ.length && MAPJ.every((s) => all.ids.includes(s.id)), all.ids.length + ' / ' + new Set(all.ids).size);
       ok('skill tree: every prerequisite link is drawn once: a line inside a region, a chip naming a skill in another region (' + LINKS + ')',
         all.lines.length + all.chips.length === LINKS && all.lines.slice().sort().join() === wantSame && all.chips.slice().sort().join() === wantChips, all.lines.length + ' + ' + all.chips.length);
-      ok('skill tree: every skill has a label with its state in words, and every skill is a Tab stop', all.labels === MAPJ.length && all.stops === MAPJ.length, JSON.stringify([all.labels, all.stops]));
+      ok('skill tree: every skill has a label with its state in words, and each region\'s climb is one Tab stop', all.labels === MAPJ.length && all.stopsPer.length === UNITS.length && all.stopsPer.every((x) => /:1$/.test(x)), JSON.stringify([all.labels, all.stopsPer]));
+      ok('skill tree: in every region the arrow keys reach every skill from the climb\'s Tab stop, and the Tab stop follows focus', all.reach.length === UNITS.length && all.reach.every((x) => x.total > 0 && x.reached === x.total && x.follows), JSON.stringify(all.reach.filter((x) => x.reached !== x.total || !x.follows)));
       ok('skill tree: the two bonus skills are marked "Bonus" in words', (await page.evaluate(() => 0)) === 0 && await (async () => {
         let n = 0;
         for (const id of ['lin-ineq-compound', 'quad-factor-a-not-1']) { await treeShow(page, id); n += await page.$eval('.tree-node[data-id="' + id + '"]', (b) => b.textContent.includes('Bonus') && /Bonus\./.test(b.getAttribute('aria-label')) ? 1 : 0); }
@@ -4119,6 +4141,15 @@ let browser;
       await page.keyboard.press('End');
       await page.keyboard.press('Home');
       ok('skill tree: Home goes back to the first skill at the bottom', await page.evaluate((id) => document.activeElement.dataset.id === id, bottom));
+      // chips: Tab from a skill goes on to its own chips, then out of the climb (no other skill or chip on the way)
+      await page.focus('.tree-node[data-id="lin-distribute"]');
+      await page.keyboard.press('Tab');
+      const tab1 = await page.evaluate(() => { const a = document.activeElement; return { chip: a.classList.contains('te-chip'), of: a.closest('.te-node') && a.closest('.te-node').dataset.id }; });
+      const nChips = await page.$$eval('.te-node[data-id="lin-distribute"] .te-chip', (cs) => cs.length);
+      for (let i = 1; i < nChips; i++) await page.keyboard.press('Tab');
+      await page.keyboard.press('Tab');
+      const tab2 = await page.evaluate(() => ({ inClimb: !!document.activeElement.closest('.te-climb'), tag: document.activeElement.tagName + '#' + document.activeElement.id + '.' + document.activeElement.className }));
+      ok('skill tree: Tab from a skill goes on to its own chips ("Needs: …"), then out of the climb', tab1.chip && tab1.of === 'lin-distribute' && nChips > 0 && !tab2.inClimb, JSON.stringify([tab1, nChips, tab2]));
       // pick a skill by keyboard: the drawer, then "go to" one it needs
       await page.focus('.tree-node[data-id="lin-distribute"]');
       await page.keyboard.press('Enter');
