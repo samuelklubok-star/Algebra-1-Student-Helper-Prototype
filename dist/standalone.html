@@ -32121,9 +32121,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       $('view-' + v).hidden = !on;
     });
     document.querySelector('.page').classList.toggle('is-wide', name === 'tree');
-    // back on Practice: the address drops the tree link (the tree keeps its view for the way back)
+    // back on Practice: a new history entry with no tree link (the tree keeps its view, and its entry, for the way back)
     if (name === 'practice' && was === 'tree' && treeHash(window.location.hash)) {
-      try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) { /* the address keeps it */ }
+      try { window.history.pushState(null, '', window.location.pathname + window.location.search); } catch (e) { /* the address keeps it */ }
     }
     if (focusTab) $('view-tab-' + name).focus();
     // the tree asked (Back, Forward or a typed link): the explorer draws its view next, in the page's language, and
@@ -32134,9 +32134,11 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     }
     if (name === 'tree' && !fromTree) {
       renderTree();
-      // the address shows the tree's view, so a link to it works
+      // a view asked for from Practice once the tree is drawn (a skill to open): shown at once, in the one entry below
+      if (tree.x && tree.start) { var ask = tree.start; tree.start = null; tree.x.show(ask, { push: false }); }
+      // the address shows the tree's view, so a link to it works; a new history entry, so Back returns to Practice
       var sh = tree.x ? tree.x.shown() : null;
-      if (sh && window.location.hash !== sh) { try { window.history.replaceState(null, '', sh); } catch (e) { /* fine */ } }
+      if (sh && window.location.hash !== sh) { try { window.history.pushState(null, '', sh); } catch (e) { /* fine */ } }
     }
   }
   // a tree link: #map, #branch-<region>, #skill-<id> (any other hash is left alone)
@@ -32157,11 +32159,15 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     });
     $('tree-review').addEventListener('change', function () { tree.review = $('tree-review').checked; renderTree(); });
     $('tree-tutor').addEventListener('change', function () { tree.tutor = $('tree-tutor').checked; renderTree(); });
-    // a tree link before the tree is drawn opens the tab with it (once drawn, the tree hears its own links)
+    // Back, Forward or a typed link: an entry with no tree link shows Practice (its work as it was); a tree link shows
+    // the tree tab at that view (before the tree is drawn, the tab opens with it; on the tree tab, the tree hears it)
     window.addEventListener('hashchange', function () {
-      if (tree.x || !treeHash(window.location.hash)) return;
-      tree.start = window.location.hash;
-      showView('tree');
+      var hh = window.location.hash;
+      if (!treeHash(hh)) { if (tree.view === 'tree') showView('practice'); return; }
+      if (tree.view === 'tree' && tree.x) return;
+      if (!tree.x) { tree.start = hh; showView('tree'); return; }
+      showView('tree', false, true);
+      tree.x.show(hh, { push: false });
     });
   }
   // the page opened with a tree link (after the Practice tab is ready, so nothing there is lost)

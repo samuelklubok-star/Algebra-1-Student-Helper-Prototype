@@ -92,6 +92,7 @@ async function newPage(browser, opts) {
     r.fulfill({ status: 200, contentType: 'font/woff2', body: fs.readFileSync(path.join(FONT_DIR, rel)) });
   });
   if (opts.mock) await page.addInitScript(MOCK);
+  if (opts.before) { await page.route('https://other.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p id="other">another page</p>' })); await page.goto('https://other.test/'); }   // a page before the app in the history
   if (opts.clock) await page.clock.install({ time: new Date('2026-10-01T09:00:00Z') });   // timers move only when the test says
   dbg('goto');
   await page.goto('https://artifact.test/' + (opts.query || ''), { waitUntil: 'domcontentloaded' });
@@ -4180,10 +4181,15 @@ let browser;
       await shownIs(page, '#skill-lin-two-step');
       ok('skill tree: a tree link from the address (#skill-…) opens the tree tab at that skill', await page.evaluate(() => !document.getElementById('view-tree').hidden && document.getElementById('view-practice').hidden &&
         document.querySelector('.tree-node[aria-current="true"]').dataset.id === 'lin-two-step'));
-      // Back goes to the view before
+      // Back goes to the entry before: Practice (where the link was typed), then the tree view left for it
       await page.goBack();
-      await page.waitForTimeout(150);
-      ok('skill tree: the browser\'s Back steps back through the tree\'s views', await page.evaluate(() => location.hash !== '#skill-lin-two-step' && !document.getElementById('view-tree').hidden), await page.evaluate(() => location.hash));
+      await page.waitForFunction(() => !document.getElementById('view-practice').hidden).catch(() => {});
+      const back1 = { lines: await page.$$eval('.line-input', (xs) => xs.map((x) => x.value)), fb: await text(page, '#feedback-body'), hash: await page.evaluate(() => location.hash), practice: await page.evaluate(() => !document.getElementById('view-practice').hidden && document.getElementById('view-tree').hidden) };
+      ok('skill tree: the browser\'s Back after a typed tree link shows Practice again, with the work in progress', back1.practice && back1.hash === '' && JSON.stringify([back1.lines, back1.fb]) === JSON.stringify([before.lines, before.fb]), JSON.stringify(back1).slice(0, 200));
+      await page.goBack();
+      await shownIs(page, '#skill-quad-factor-solve').catch(() => {});
+      ok('skill tree: Back again steps back to the tree view before it, with its drawer as the address says', await page.evaluate(() => !document.getElementById('view-tree').hidden && location.hash === '#skill-quad-factor-solve' &&
+        !document.getElementById('te-panel').hidden && document.querySelector('.tree-node[aria-current="true"]').dataset.id === 'quad-factor-solve'));
       await page.click('#view-tab-practice');
       const after2 = { lines: await page.$$eval('.line-input', (xs) => xs.map((x) => x.value)), fb: await text(page, '#feedback-body') };
       ok('skill tree: after a tree link, Practice still has the work in progress', JSON.stringify(after2) === JSON.stringify(before), JSON.stringify(after2).slice(0, 200));
@@ -4236,7 +4242,46 @@ let browser;
       const typed = await tab();
       ok('skill tree: a typed link from Practice draws the whole tab fresh: the XP and the save code after a solve, the rocket bar and the region in the page\'s new language',
         typed.tree && t0.xp === '0' && Number(typed.xp) > 0 && typed.save !== t0.save && typed.hud.includes('Listo para el Regents') && typed.title.includes('Cuadráticas'), JSON.stringify([t0, typed]));
+      // Back and Forward step through the tabs as well as the tree's views; Practice comes back with its work
+      const L1 = require('../src/problems.js').problems.find((p) => p.id === 'lin-1').solution.join('|');
+      const practiceOn = () => page.evaluate(() => ({ practice: !document.getElementById('view-practice').hidden, tree: !document.getElementById('view-tree').hidden, hash: location.hash,
+        lines: Array.from(document.querySelectorAll('.line-input')).map((x) => x.value).join('|'), strip: !!document.querySelector('#tree-strip .tree-strip__go'), tab: document.getElementById('view-tab-practice').getAttribute('aria-selected') }));
+      const viewIs = (want) => page.waitForFunction((w) => !document.getElementById('view-' + w).hidden, want).catch(() => {});
+      await page.goBack();
+      await viewIs('practice');
+      const b1 = await practiceOn();
+      ok('skill tree: Back from a tree view opened from Practice shows Practice again, with its work and the finished problem as they were', b1.practice && !b1.tree && b1.tab === 'true' && b1.hash === '' && b1.lines === L1 && b1.strip, JSON.stringify(b1));
+      await page.goBack();
+      await viewIs('tree');
+      await shownIs(page, '#branch-linear-equations').catch(() => {});
+      const b2 = await tab();
+      ok('skill tree: Back again shows the region left for Practice (its own entry was kept), drawn fresh in the page\'s language', b2.hash === '#branch-linear-equations' && b2.title.includes('Ecuaciones y desigualdades') && b2.xp === typed.xp && b2.save === typed.save, JSON.stringify(b2));
+      await page.goForward();
+      await viewIs('practice');
+      const f1 = await practiceOn();
+      await page.goForward();
+      await viewIs('tree');
+      await shownIs(page, '#branch-quadratics').catch(() => {});
+      ok('skill tree: Forward shows Practice on its entry (the tree tab hidden) and the tree on the next', f1.practice && !f1.tree && f1.lines === L1 && await page.evaluate(() => document.getElementById('view-practice').hidden), JSON.stringify(f1));
       ok('skill tree: coming back to the tree, no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // "Open it on your tree" after a solve, then Back: Practice with its work, never the page before the app
+    {
+      const { page, ctx, errors } = await newPage(browser, { before: true });
+      await page.click('#btn-clear');
+      await solveOnPage(page, require('../src/problems.js').problems.find((p) => p.id === 'lin-1'));
+      await page.click('#tree-strip .tree-strip__go');
+      await shownIs(page, '#skill-lin-distribute');
+      await page.goBack();
+      await page.waitForTimeout(300);
+      const r = await page.evaluate(() => ({ app: !!document.getElementById('view-practice'), practice: document.getElementById('view-practice') && !document.getElementById('view-practice').hidden, hash: location.hash,
+        lines: Array.from(document.querySelectorAll('.line-input')).map((x) => x.value).join('|') }));
+      ok('skill tree: Back after "Open it on your tree" shows Practice with the solved work, and stays on the page', r.app && r.practice && r.hash === '' && r.lines === require('../src/problems.js').problems.find((p) => p.id === 'lin-1').solution.join('|'), JSON.stringify(r));
+      await page.goForward();
+      await shownIs(page, '#skill-lin-distribute').catch(() => {});
+      ok('skill tree: Forward opens the skill on the tree again', await page.evaluate(() => !document.getElementById('view-tree').hidden && !document.getElementById('te-panel').hidden && location.hash === '#skill-lin-distribute'));
+      ok('skill tree: Back and Forward between the tabs, no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
     // phone width: no page scroll sideways (map list, a climb, the drawer), the drawer is a bottom sheet, tap targets
