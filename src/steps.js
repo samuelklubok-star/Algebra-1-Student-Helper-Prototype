@@ -15,9 +15,9 @@
  * word is run through the answer-leak guard. UMD (window.StepCheckSteps). Plain ES5. No DOM, clock, storage or network.
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./engine.js'));
-  else root.StepCheckSteps = factory(root.StepCheck);
-}(typeof self !== 'undefined' ? self : this, function (S) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./engine.js'), function () { return require('./steps-config.js'); });
+  else root.StepCheckSteps = factory(root.StepCheck, function () { return root.StepCheckStepsConfig; });
+}(typeof self !== 'undefined' ? self : this, function (S, getConfig) {
   'use strict';
 
   function hash(s) { var h = 7; s = String(s || ''); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 2147483647; return h || 1; }
@@ -568,5 +568,515 @@
     return null;
   }
 
-  return { plan: plan, menu: menu, visual: visual, example: example, families: FAMILIES, builders: Object.keys(BUILD) };
+
+  // ------------------------------------------------------------- the move a line took (Part B: name the skills)
+  // moveTaken(P, prevText, lineText) names the move from one correct line to the next, as ids of data/moves.json:
+  // { moves: [ids], sure: true } when the engine's reading makes it clear (two ids when the line clearly did two things
+  // at once, like opening the parentheses and putting like terms together), else { moves: [], sure: false, reason }.
+  // Every reading is exact: the terms of each side as StepCheck.terms writes them (exact fractions), or the parsed
+  // sides compared by StepCheck.sameExpr. It never guesses: arithmetic on numbers alone, a reorder, two steps in one
+  // that the reading can't separate, a story's own equation, a graph or a table: not sure.
+  function fnum(n, d) {
+    if (d < 0) { n = -n; d = -d; }
+    var a = Math.abs(n), b = d;
+    while (b) { var t = a % b; a = b; b = t; }
+    a = a || 1;
+    return { n: n / a, d: d / a };
+  }
+  function fadd(x, y) { return fnum(x.n * y.d + y.n * x.d, x.d * y.d); }
+  function fsub(x, y) { return fnum(x.n * y.d - y.n * x.d, x.d * y.d); }
+  function fmul(x, y) { return fnum(x.n * y.n, x.d * y.d); }
+  function fdiv(x, y) { return fnum(x.n * y.d, x.d * y.n); }
+  function feq(x, y) { return x.n * y.d === y.n * x.d; }
+  var F0 = { n: 0, d: 1 }, F1 = { n: 1, d: 1 };
+  // a side's value as like → total (zero totals left out), from the terms as written
+  function polyOf(sd) {
+    var out = {};
+    sd.likes.forEach(function (L) { if (L.total.n !== 0) out[L.like] = fnum(L.total.n, L.total.d); });
+    return out;
+  }
+  function likesOf(a, b) { var out = {}, k; for (k in a) if (Object.prototype.hasOwnProperty.call(a, k)) out[k] = true; for (k in b) if (Object.prototype.hasOwnProperty.call(b, k)) out[k] = true; return Object.keys(out); }
+  function at(p, k) { return Object.prototype.hasOwnProperty.call(p, k) ? p[k] : F0; }
+  function polyEq(a, b) { return likesOf(a, b).every(function (k) { return feq(at(a, k), at(b, k)); }); }
+  function polyMinus(b, a) { var out = {}; likesOf(a, b).forEach(function (k) { var v = fsub(at(b, k), at(a, k)); if (v.n !== 0) out[k] = v; }); return out; }
+  function polyZero(p) { return !Object.keys(p).length; }
+  // k with b = k·a for every like, or null (a must not be zero)
+  function polyRatio(a, b) {
+    var ks = likesOf(a, b), k = null, i;
+    for (i = 0; i < ks.length; i++) if (at(a, ks[i]).n !== 0) { k = fdiv(at(b, ks[i]), at(a, ks[i])); break; }
+    if (!k || k.n === 0) return null;
+    for (i = 0; i < ks.length; i++) if (!feq(at(b, ks[i]), fmul(k, at(a, ks[i])))) return null;
+    return k;
+  }
+  function squash(s) { return String(s == null ? '' : s).replace(/\s+/g, ''); }
+  var FLIP = { '<': '>', '>': '<', '<=': '>=', '>=': '<=', '=': '=' };
+  function sure(moves) { return { moves: moves, sure: true }; }
+  function notSure(reason) { return { moves: [], sure: false, reason: reason || 'unclear' }; }
+  function lettered(sd) { return sd.terms.some(function (t) { return !!t.variable; }); }
+  // terms per like, counting every term as written (inside parentheses too)
+  function likeCounts(sd) { var by = {}; sd.terms.forEach(function (t) { by[t.like] = (by[t.like] || 0) + 1; }); return by; }
+  function spread(g) { return !!g.paren && (g.multiplier.n !== g.multiplier.d || g.sign === -1) && (g.termIds || []).length >= 2; }
+  function parens(sd) { return sd.groups.filter(function (g) { return g.paren; }).length; }
+  function notesOf(sd, names) { var c = 0; sd.terms.forEach(function (t) { (t.notes || []).forEach(function (n) { if (names.indexOf(n) >= 0) c++; }); }); return c; }
+  // one side rewritten to the same value: which moves (null when the change is none of them)
+  function sideMoves(a, b) {
+    var out = [];
+    var opened = a.groups.some(spread) && parens(b) < parens(a);
+    if (opened) out.push('distribute');
+    // a common factor taken out, 2x + 8 → 2(x + 4)
+    if (!opened && b.groups.filter(spread).length > a.groups.filter(spread).length && lettered(a)) return ['factor'];
+    var ca = likeCounts(a), cb = likeCounts(b), combined = false;
+    for (var k in ca) if (Object.prototype.hasOwnProperty.call(ca, k) && ca[k] >= 2 && (cb[k] || 0) < ca[k] && (lettered(a) || k !== '1')) combined = true;
+    if (combined && lettered(a)) out.push('combine-like-terms');
+    if (!out.length && lettered(a) && notesOf(a, ['letter-times-letter', 'power-of-product']) > notesOf(b, ['letter-times-letter', 'power-of-product']) &&
+        a.terms.length === b.terms.length && !parens(a) && !parens(b)) {
+      out.push('exponent-rule');
+      // (5x²)² → 25x⁴: the number inside is raised too (5² worked out)
+      if (a.terms.some(function (t) { var m = /^\(\s*-?(\d+(?:\.\d+)?)\s*[a-z]/.exec(String(t.text).replace(/^[+\-]\s*/, '')); return (t.notes || []).indexOf('power-of-product') >= 0 && m && Number(m[1]) !== 1; })) out.push('power');
+    }
+    return out.length ? out : null;
+  }
+  // a·x² + b·x + c with b² = 4ac (b and c not 0): a perfect square trinomial
+  function squareLike(p) {
+    var ks = Object.keys(p), v = null;
+    ks.forEach(function (k) { var m = /^([a-z])\^2$/.exec(k); if (m) v = m[1]; });
+    if (!v || ks.length !== 3 || !p[v] || !p['1']) return false;
+    return feq(fmul(p[v], p[v]), fmul({ n: 4, d: 1 }, fmul(p[v + '^2'], p['1'])));
+  }
+  function hasFraction(T) { return T.sides.some(function (sd) { return sd.terms.some(function (t) { return t.coef.d !== 1 || t.written === 'decimal'; }); }); }
+  function manyTerms(T) { return T.sides.some(function (sd) { return sd.terms.length >= 2; }); }
+  // two statements (or expressions) read by StepCheck.terms, the same kind and the same number of sides
+  function termsMove(A, B) {
+    var n = A.sides.length, i;
+    if (B.sides.length !== n || A.kind !== B.kind) return notSure('shape');
+    var pa = A.sides.map(polyOf), pb = B.sides.map(polyOf);
+    var textA = A.sides.map(function (sd) { return squash(A.normalized.slice(sd.start, sd.end)); });
+    var textB = B.sides.map(function (sd) { return squash(B.normalized.slice(sd.start, sd.end)); });
+    var opsSame = A.ops.join() === B.ops.join(), opsFlip = A.ops.length === B.ops.length && A.ops.every(function (o, j) { return FLIP[o] === B.ops[j]; });
+    var lettersA = A.sides.some(lettered), lettersB = B.sides.some(lettered);
+    // the sides written the other way round (−2 ≥ x → x ≤ −2): another form of the same statement
+    if (n >= 2 && A.ops.length === B.ops.length && A.ops.every(function (o, j) { return FLIP[o] === B.ops[B.ops.length - 1 - j]; })) {
+      var swapped = textA.every(function (t, j) { return t === textB[n - 1 - j]; });
+      if (swapped && textA.join('|') !== textB.join('|')) return sure(['rewrite-form']);
+    }
+    // every side keeps its value: each changed side was rewritten
+    if (opsSame && pa.every(function (p, j) { return polyEq(p, pb[j]); })) {
+      var moves = [], changed = 0;
+      for (i = 0; i < n; i++) {
+        if (textA[i] === textB[i]) continue;
+        changed++;
+        if (!lettered(A.sides[i]) && !lettered(B.sides[i])) return notSure('arithmetic');
+        var m = sideMoves(A.sides[i], B.sides[i]);
+        if (!m) return notSure('rewrite');
+        m.forEach(function (x) { if (moves.indexOf(x) < 0) moves.push(x); });
+      }
+      return changed ? sure(moves) : notSure('unchanged');
+    }
+    if (n < 2 || !lettersA) return notSure('shape');
+    // the same amount added to (or taken from) every side: undo adding or subtracting; a side that also put like terms
+    // together or opened parentheses did that too (only the like terms the amount does not touch)
+    var d0 = polyMinus(pa[0], pb[0]);
+    if (opsSame && !polyZero(d0) && pa.every(function (p, j) { return polyEq(polyMinus(p, pb[j]), d0); })) {
+      var extra = [];
+      for (i = 0; i < n; i++) {
+        var a = A.sides[i], b = B.sides[i], ca = likeCounts(a), cb = likeCounts(b);
+        if (a.groups.some(spread) && parens(b) < parens(a) && extra.indexOf('distribute') < 0) extra.push('distribute');
+        for (var k in ca) if (Object.prototype.hasOwnProperty.call(ca, k) && ca[k] >= 2 && (cb[k] || 0) < ca[k] && at(d0, k).n === 0 && extra.indexOf('combine-like-terms') < 0) extra.push('combine-like-terms');
+      }
+      // the number that makes a perfect square added to both sides (x² + 10x = 24 → x² + 10x + 25 = 49): complete the square
+      if (Object.keys(d0).length === 1 && at(d0, '1').n !== 0 && !extra.length) {
+        for (i = 0; i < n; i++) if (squareLike(pb[i]) && !squareLike(pa[i])) return sure(['complete-square']);
+      }
+      return sure(['undo-add-sub'].concat(extra));
+    }
+    // every side multiplied (or divided) by the same number: undo multiplying or dividing; by a negative number in an
+    // inequality, the sign turns; clearing fractions when a line with fractions and two or more terms on a side comes
+    // out with whole numbers only
+    if (!lettersB) return notSure('shape');
+    var k0 = polyZero(pa[0]) ? null : polyRatio(pa[0], pb[0]);
+    if (k0 && !feq(k0, F1) && pa.every(function (p, j) { return polyZero(p) ? polyZero(pb[j]) : (function (r) { return r && feq(r, k0); }(polyRatio(p, pb[j]))); })) {
+      if (A.kind === 'inequality') {
+        if (k0.n < 0 && opsFlip) return sure(['flip-inequality']);
+        if (k0.n < 0 || !opsSame) return notSure('sign');
+      } else if (!opsSame) return notSure('sign');
+      if (hasFraction(A) && !hasFraction(B) && manyTerms(A) && Math.abs(k0.n) > 1 && k0.d === 1) return sure(['clear-fractions']);
+      return sure(['undo-mult-div']);
+    }
+    return notSure('several');
+  }
+  // parsed sides (StepCheck.parseLine): the top of a side's tree
+  function topOf(node) { while (node && node.isParenthesisNode) node = node.content; return node; }
+  function isSumNode(node) { node = topOf(node); return !!node && node.isOperatorNode && (node.fn === 'add' || node.fn === 'subtract'); }
+  function hasSum(node) {
+    var found = false;
+    if (node && typeof node.traverse === 'function') node.traverse(function (x) { if (x.isOperatorNode && (x.fn === 'add' || x.fn === 'subtract')) found = true; });
+    return found;
+  }
+  function hasVar(sd) { return !!sd && (sd.vars || []).length > 0; }
+  // a product with a sum inside one of its factors, (x + 4)(x − 3) or 2x(x + 7) or −2(3x + 2)
+  function isProductNode(node) {
+    node = topOf(node);
+    if (!node || !node.isOperatorNode) return false;
+    if (node.fn === 'unaryMinus') return isProductNode(node.args[0]);
+    return node.fn === 'multiply' && node.args.some(function (a) { return hasSum(a); });
+  }
+  function isSquareNode(node) {
+    node = topOf(node);
+    return !!node && node.isOperatorNode && node.fn === 'pow' && topOf(node.args[1]).isConstantNode && topOf(node.args[1]).value === 2;
+  }
+  function onePart(L) { return L && !L.error && L.kind === 'statement' && !L.special && L.parts.length === 1 && L.parts[0].sides.length === 2 ? L.parts[0] : null; }
+  function isZeroSide(sd) { return !hasVar(sd) && /^\s*0\s*$/.test(String(sd.text || '')); }
+  // the moves read from parsed lines (factored forms, products, roots, 'or' lines) when the terms can't be read
+  function parsedMove(prev, line) {
+    var A = S.parseLine(prev), B = S.parseLine(line), i;
+    if (!A || !B || A.error || B.error || A.kind === 'empty' || B.kind === 'empty') return notSure('unread');
+    var pa = onePart(A);
+    var follow = null;
+    try { follow = S.follows(prev, line); } catch (e) { follow = null; }
+    // a product equal to 0, then a line of small equations joined by 'or': set each factor to 0
+    if (pa && B.kind === 'statement' && !B.special && B.parts.length >= 2 && B.conn === 'or' && follow === true) {
+      var z = isZeroSide(pa.sides[1]) ? 0 : isZeroSide(pa.sides[0]) ? 1 : -1;
+      if (z >= 0 && isProductNode(pa.sides[z].node)) return sure(['zero-product']);
+      // a square equal to a number, then two answers (or ±): take the square root
+      for (i = 0; i < 2; i++) if (isSquareNode(pa.sides[i].node) && hasVar(pa.sides[i]) && !hasVar(pa.sides[1 - i])) return sure(['square-root']);
+      if (!/±/.test(String(line))) return notSure('several');
+    }
+    if (pa && B.kind === 'statement' && !B.special && /±/.test(String(line)) && follow !== false) {
+      for (i = 0; i < 2; i++) if (isSquareNode(pa.sides[i].node) && hasVar(pa.sides[i]) && !hasVar(pa.sides[1 - i])) return sure(['square-root']);
+      // a quadratic equal to 0 written as the quadratic formula
+      var T = S.terms(prev);
+      if (T && T.ok && T.kind === 'equation' && !/±/.test(String(prev)) && /sqrt|√/.test(S.normalize(line)) && T.sides.some(function (sd) { return sd.terms.some(function (t) { return t.power === 2; }); }) &&
+          T.sides.some(function (sd) { return sd.terms.length === 1 && sd.terms[0].coef.n === 0; })) return sure(['quadratic-formula']);
+      return notSure('several');
+    }
+    // the same value on every side: a sum written as a product is factoring; a product written as a sum is distributing
+    // (and like terms put together when fewer terms are left than the products make)
+    var sa = A.kind === 'expr' ? [A] : pa ? pa.sides : null, pb = B.kind === 'expr' ? [B] : onePart(B) ? onePart(B).sides : null;
+    if (!sa || !pb || sa.length !== pb.length) return notSure('shape');
+    if (A.kind === 'statement' && pa.ops && onePart(B).ops && pa.ops.join() !== onePart(B).ops.join()) return notSure('shape');
+    var moves = [], changed = 0;
+    for (i = 0; i < sa.length; i++) {
+      var ta = squash(S.normalize(sa[i].text)), tb = squash(S.normalize(pb[i].text));
+      if (ta === tb) continue;
+      changed++;
+      var same = false;
+      try { same = (sa[i].vars || []).length <= 1 && (pb[i].vars || []).length <= 1 && hasVar(sa[i]) && S.sameExpr(sa[i], pb[i]); } catch (e2) { same = false; }
+      if (!same) return notSure('several');
+      if (isSumNode(sa[i].node) && isProductNode(pb[i].node)) { if (moves.indexOf('factor') < 0) moves.push('factor'); continue; }
+      // a product with more factors that hold a sum: factored further, 3(x² − 16) → 3(x + 4)(x − 4)
+      if (isProductNode(sa[i].node) && isProductNode(pb[i].node) && sumFactors(pb[i].node) > sumFactors(sa[i].node)) { if (moves.indexOf('factor') < 0) moves.push('factor'); continue; }
+      // a product or quotient of powers of the letter with no sum, written with fewer factors: an exponent rule
+      if (!hasSum(sa[i].node) && !hasSum(pb[i].node) && opCount(pb[i].node) < opCount(sa[i].node) && /[*\/]/.test(S.normalize(sa[i].text)) && !/\^\s*\(/.test(S.normalize(sa[i].text))) {
+        if (moves.indexOf('exponent-rule') < 0) moves.push('exponent-rule');
+        continue;
+      }
+      if (isProductNode(sa[i].node) && !isProductNode(pb[i].node) && isSumNode(pb[i].node)) {
+        var Tb = S.terms(pb[i].text);
+        if (!Tb || !Tb.ok) return notSure('rewrite');
+        if (moves.indexOf('distribute') < 0) moves.push('distribute');
+        var full = productTerms(sa[i].node);
+        if (full && Tb.sides[0].terms.length < full && moves.indexOf('combine-like-terms') < 0) moves.push('combine-like-terms');
+        continue;
+      }
+      return notSure('rewrite');
+    }
+    return changed && moves.length ? sure(moves) : notSure('rewrite');
+  }
+  // the factors of a product that hold a sum; the multiplications and divisions in a tree
+  function sumFactors(node) {
+    node = topOf(node);
+    if (node && node.isOperatorNode && node.fn === 'unaryMinus') return sumFactors(node.args[0]);
+    if (!node || !node.isOperatorNode || node.fn !== 'multiply') return hasSum(node) ? 1 : 0;
+    var c = 0;
+    for (var i = 0; i < node.args.length; i++) c += sumFactors(node.args[i]);
+    return c;
+  }
+  function opCount(node) {
+    var c = 0;
+    if (node && typeof node.traverse === 'function') node.traverse(function (x) { if (x.isOperatorNode && (x.fn === 'multiply' || x.fn === 'divide')) c++; });
+    return c;
+  }
+  // how many terms multiplying a product of sums out makes, before like terms are put together (null: not a plain product)
+  function productTerms(node) {
+    node = topOf(node);
+    if (!node) return null;
+    if (node.isOperatorNode && node.fn === 'unaryMinus') return productTerms(node.args[0]);
+    if (node.isOperatorNode && node.fn === 'multiply') {
+      var p = 1;
+      for (var i = 0; i < node.args.length; i++) { var c = productTerms(node.args[i]); if (c == null) return null; p *= c; }
+      return p;
+    }
+    if (node.isOperatorNode && (node.fn === 'add' || node.fn === 'subtract')) {
+      var s = 0;
+      for (var j = 0; j < node.args.length; j++) { var c2 = productTerms(node.args[j]); if (c2 == null) return null; s += c2; }
+      return s;
+    }
+    if (node.isOperatorNode && node.fn === 'pow') {
+      var b = topOf(node.args[1]);
+      if (b.isConstantNode && Number.isInteger(b.value) && hasSum(node.args[0])) { var c3 = productTerms(node.args[0]); return c3 == null ? null : Math.pow(c3, b.value); }
+      return 1;
+    }
+    return 1;
+  }
+  // "g(x) = …" on both lines: the function's name taken off when both lines start with it
+  var FN_HEAD = /^\s*([a-z])\s*\*?\s*\(\s*([a-z])\s*\)\s*=\s*/i;
+  function letterRe(v) { return new RegExp('(^|[^a-z])' + v + '(?![a-z])', 'gi'); }
+  function hasLetter(text, v) { return letterRe(v).test(S.normalize(text)); }
+  function swapIn(text, v, value) { return S.normalize(text).replace(letterRe(v), function (m, pre) { return pre + '(' + value + ')'; }); }
+  // the same line written the same way: spaces, '*' and a written coefficient 1 ("1x", "1(x + 3)") aside
+  function plainText(a) { return squash(S.normalize(a)).replace(/\*/g, '').replace(/(^|[^0-9.)])1(?=[a-z(])/g, '$1'); }
+  function sameText(a, b) { return plainText(a) === plainText(b); }
+  function systemEquations(P) { return String(P.body || '').split(/\s+and\s+|\s*,\s*|\s*;\s*/).filter(function (x) { return /=/.test(x); }); }
+  function isolated(text) {
+    var m = /^\s*([a-z])\s*=\s*(.+)$/i.exec(S.normalize(text)) || /^\s*(.+?)\s*=\s*([a-z])\s*$/i.exec(S.normalize(text));
+    if (!m) return null;
+    return /^[a-z]$/i.test(m[1]) ? { v: m[1].toLowerCase(), expr: m[2] } : { v: m[2].toLowerCase(), expr: m[1] };
+  }
+  function systemMove(P, prev, line) {
+    var eqs = systemEquations(P), i, j;
+    if (eqs.length !== 2) return notSure('system');
+    // a letter's value (or expression) put in place of the letter in the other equation, nothing else done
+    var sources = [];
+    if (prev) { var iso = isolated(prev); if (iso) sources.push(iso); }
+    for (i = 0; i < eqs.length; i++) { var e = isolated(eqs[i]); if (e) sources.push(e); }
+    for (i = 0; i < sources.length; i++) for (j = 0; j < eqs.length; j++) {
+      var src = sources[i];
+      if (sameText(eqs[j], src.v + '=' + src.expr)) continue;
+      if (!hasLetter(eqs[j], src.v) || hasLetter(line, src.v)) continue;
+      if (sameText(swapIn(eqs[j], src.v, src.expr), line)) return sure(['substitute']);
+    }
+    // two equations that both give the same letter (y = 4x + 5 and y = x + 8): their other sides set equal
+    for (i = 0; i < sources.length; i++) for (j = i + 1; j < sources.length; j++) {
+      if (sources[i].v !== sources[j].v || sameText(sources[i].expr, sources[j].expr) || hasLetter(line, sources[i].v)) continue;
+      if (sameText(sources[i].expr + '=' + sources[j].expr, line) || sameText(sources[j].expr + '=' + sources[i].expr, line)) return sure(['substitute']);
+    }
+    // the two equations added or subtracted (each times a number) so a letter cancels, written with no parentheses
+    if (!prev && !/[()]/.test(line)) {
+      var TL = S.terms(line), T1 = S.terms(eqs[0]), T2 = S.terms(eqs[1]);
+      if (TL && TL.ok && T1 && T1.ok && T2 && T2.ok && TL.kind === 'equation' && T1.kind === 'equation' && T2.kind === 'equation') {
+        var g = function (T) { return polyMinus(polyOf(T.sides[1]), polyOf(T.sides[0])); };
+        var l = g(TL), e1 = g(T1), e2 = g(T2), ks = likesOf(e1, e2).filter(function (k) { return k !== '1'; });
+        if (ks.length === 2) {
+          var a1 = at(e1, ks[0]), b1 = at(e1, ks[1]), a2 = at(e2, ks[0]), b2 = at(e2, ks[1]), det = fsub(fmul(a1, b2), fmul(a2, b1));
+          if (det.n !== 0) {
+            var x = fdiv(fsub(fmul(at(l, ks[0]), b2), fmul(at(l, ks[1]), a2)), det), y = fdiv(fsub(fmul(a1, at(l, ks[1])), fmul(b1, at(l, ks[0]))), det);
+            var combo = {};
+            likesOf(e1, e2).forEach(function (k) { var v = fadd(fmul(x, at(e1, k)), fmul(y, at(e2, k))); if (v.n !== 0) combo[k] = v; });
+            var lost = ks.some(function (k) { return at(l, k).n === 0; });
+            if (x.n !== 0 && y.n !== 0 && lost && polyEq(combo, l)) return sure(['add-equations']);
+          }
+        }
+      }
+      return notSure('system');
+    }
+    return null;
+  }
+  function splitOr(text) { return String(text).split(/\s+or\s+/i); }
+  function lineMove(P, prev, line) {
+    // 'or' lines with as many parts: each part takes the same move
+    var ap = splitOr(prev), bp = splitOr(line);
+    if (ap.length > 1 && ap.length === bp.length) {
+      var first = null;
+      for (var i = 0; i < ap.length; i++) {
+        var r = lineMove(P, ap[i], bp[i]);
+        if (squash(S.normalize(ap[i])) === squash(S.normalize(bp[i]))) continue;
+        if (!r.sure) return r;
+        if (first && first.moves.join() !== r.moves.join()) return notSure('several');
+        first = first || r;
+      }
+      return first || notSure('unchanged');
+    }
+    // a line that says what a statement with no letter left means ("no solution", "all real numbers"): decide the type
+    var Lp = S.parseLine(line);
+    if (Lp && !Lp.error && Lp.special) {
+      var Tq = S.terms(prev);
+      if (Tq && Tq.ok && Tq.sides.length === 2 && (!Tq.sides.some(lettered) || polyEq(polyOf(Tq.sides[0]), polyOf(Tq.sides[1])))) return sure(['classify']);
+      return notSure('special');
+    }
+    // A = ±B, then the two small equations solved at once (x − 5 = ±7 → x = 12 or x = −2): each one takes the same move
+    var pm = /^([^=±]+)=\s*±\s*([^=±]+)$/.exec(S.normalize(prev));
+    if (pm && bp.length === 2 && !/±/.test(line)) {
+      var plus = pm[1] + '= ' + pm[2], minus = pm[1] + '= -(' + pm[2] + ')';
+      var tries = [[plus, bp[0], minus, bp[1]], [plus, bp[1], minus, bp[0]]];
+      for (var t = 0; t < tries.length; t++) {
+        var r1 = lineMove(P, tries[t][0], tries[t][1]), r2 = lineMove(P, tries[t][2], tries[t][3]);
+        if (r1.sure && r2.sure && r1.moves.join() === r2.moves.join()) return r1;
+      }
+      return notSure('several');
+    }
+    var A = S.terms(prev), B = S.terms(line);
+    if (A && A.ok && B && B.ok) {
+      var tm = termsMove(A, B);
+      if (tm.sure || tm.reason !== 'rewrite') return tm;
+      var pmv = parsedMove(prev, line);
+      return pmv.sure ? pmv : tm;
+    }
+    return parsedMove(prev, line);
+  }
+  function moveTaken(P, prevText, lineText, opts) {
+    opts = opts || {};
+    if (typeof P === 'string') P = S.analyzeProblem(P);
+    var line = String(lineText == null ? '' : lineText).trim(), prev = prevText == null ? '' : String(prevText).trim();
+    if (!P || !P.ok) return notSure('unknown');
+    if (!line) return notSure('empty');
+    // a story's first line is the student's own equation (writing it is the move), and the kinds whose lines are
+    // claims rather than rewrites (graphs, data, meaning questions, classifications) have no move to read
+    if (opts.word && !prev) return notSure('story');
+    if (P.kind === 'graph' || P.kind === 'data' || P.kind === 'interpret' || P.kind === 'classify' || P.kind === 'expwrite' || P.kind === 'literal') return notSure('kind');
+    if (P.kind === 'func') {
+      if (!P.inner) return notSure('kind');
+      var fl = S.funcLine(P, line), fp = prev ? S.funcLine(P, prev) : null;
+      if (!fl || (prev && !fp)) return notSure('unread');
+      // "Write g(x)": the first line with f's rule put in, nothing else done
+      if (!prev && P.mode === 'write' && sameText(fl, P.body) && FN_HEAD.test(S.normalize(line))) return sure(['substitute']);
+      return moveTaken(P.inner, fp, fl, { word: false });
+    }
+    if (P.kind === 'system') {
+      var sm = systemMove(P, prev, line);
+      if (sm) return sm;
+    }
+    // an Evaluate problem starts from its expression: the number put in for the letter, nothing else done
+    if (P.evaluate) {
+      var ev = P.evaluate, from = prev || ev.expression;
+      if (hasLetter(from, ev.variable) && !hasLetter(line, ev.variable)) {
+        return sameText(swapIn(from, ev.variable, ev.valueText), line) ? sure(['substitute']) : notSure('several');
+      }
+      prev = from;
+    }
+    if (!prev) prev = P.body;
+    if (!prev || sameText(prev, line)) return notSure('unchanged');
+    var hp = FN_HEAD.exec(S.normalize(prev)), hl = FN_HEAD.exec(S.normalize(line));
+    if (hp && hl && hp[0].replace(/\s+/g, '') === hl[0].replace(/\s+/g, '')) { prev = S.normalize(prev).slice(hp[0].length); line = S.normalize(line).slice(hl[0].length); }
+    var out;
+    try { out = lineMove(P, prev, line); } catch (e) { out = notSure('unread'); }
+    return out;
+  }
+
+  // ------------------------------------------------------------- naming the skills (Part B)
+  // skillForMove(move, problemSkills, map) -> { id, from: 'problem' | 'prereq', depth, also: [ids] } or null
+  //   the skill on the tree a move belongs to here: the problem's own skills first (in their order: the main skill
+  //   first), then their prerequisites, nearest first (depth 1 = a direct prerequisite), each skill's `moves` in
+  //   data/skills.json deciding. `also` lists the other skills at that same depth that list the move. null when no skill
+  //   of the problem or under it lists the move: it never invents one. map: data/skills.json (an array) or { id: skill }.
+  // skillsUsed(P, lines, { skills, map, word }) -> { ok, problem: [ids], steps: [step], skills: [entry] }
+  //   skills: the problem's own skills (StepCheckData.skillsFor or the bank problem's `skills`). Each step between two
+  //   lines the engine accepts (from: 0 is the problem, else a line number; to: the next line's number; a line copied
+  //   unchanged is no step): { from, to, moves, sure, reason, skills: [{ id, move, from, depth }], unmapped: [moves] }.
+  //   Each entry: { id, from: 'problem' | 'step', steps: [the `to` of each step it came from], moves }; the problem's own
+  //   skills first, then the skills of the steps it was sure about.
+  // compareSkills(picks, seen, map, { config }) -> { sure, results: [{ pick, result, seen, move }], missed: [{ id, move }] }
+  //   picks: the skill ids the student tapped; seen: a step of skillsUsed (or { sure, skills: [ids or { id, moves }] } for
+  //   the whole problem). A pick is 'match' (a skill the checker saw), 'close' (the picked skill lists a move the checker
+  //   saw, and it is that skill's prerequisite or depends on it, at most `naming.closeDepth` levels away), 'different'
+  //   (the checker saw another move: one per seen skill not named), 'extra' (more picks than that) or 'notsure' (the
+  //   checker is not sure of the step: the pick stands). missed: the seen skills no pick reached.
+  function config() { var c = typeof getConfig === 'function' ? getConfig() : null; return c && c.naming ? c.naming : {}; }
+  function mapIndex(map) {
+    if (!map) return null;
+    if (Object.prototype.toString.call(map) === '[object Array]') { var by = {}; map.forEach(function (sk) { if (sk && sk.id) by[sk.id] = sk; }); return by; }
+    return map.byId || map;
+  }
+  function lists(sk, move) { return !!sk && (sk.moves || []).indexOf(move) >= 0; }
+  function skillForMove(move, problemSkills, map) {
+    var by = mapIndex(map), own = (problemSkills || []).filter(function (id) { return by && by[id]; }), i;
+    if (!move || !by) return null;
+    for (i = 0; i < own.length; i++) if (lists(by[own[i]], move)) return { id: own[i], from: 'problem', depth: 0, also: [] };
+    var seen = {}, level = [], depth = 1;
+    own.forEach(function (id) { seen[id] = true; });
+    own.forEach(function (id) { (by[id].prerequisites || []).forEach(function (q) { level.push(q); }); });
+    while (level.length) {
+      var found = [], deeper = [];
+      for (i = 0; i < level.length; i++) {
+        var q = level[i];
+        if (seen[q] || !by[q]) continue;
+        seen[q] = true;
+        if (lists(by[q], move)) found.push(q);
+        (by[q].prerequisites || []).forEach(function (r) { deeper.push(r); });
+      }
+      if (found.length) return { id: found[0], from: 'prereq', depth: depth, also: found.slice(1) };
+      level = deeper; depth++;
+    }
+    return null;
+  }
+  function skillsUsed(P, lines, opts) {
+    opts = opts || {};
+    if (typeof P === 'string') P = S.analyzeProblem(P);
+    var out = { ok: false, problem: [], steps: [], skills: [] };
+    if (!P || !P.ok) return out;
+    var by = mapIndex(opts.map), own = (opts.skills || []).filter(function (id) { return !by || by[id]; }), list = lines || [], okCount = 0, i;
+    var res = null;
+    try { res = S.check(P.raw, list, opts.word ? { word: true } : undefined); } catch (e) { res = null; }
+    if (res && res.ok) { while (okCount < res.lines.length && res.lines[okCount].status === 'ok') okCount++; }
+    out.ok = true;
+    out.problem = own.slice();
+    var entries = own.map(function (id) { return { id: id, from: 'problem', steps: [], moves: [] }; });
+    function entryFor(id) { for (var j = 0; j < entries.length; j++) if (entries[j].id === id) return entries[j]; var e = { id: id, from: 'step', steps: [], moves: [] }; entries.push(e); return e; }
+    for (i = 0; i < okCount; i++) {
+      var r = moveTaken(P, i === 0 ? null : list[i - 1], list[i], { word: opts.word });
+      if (!r.sure && r.reason === 'unchanged') continue;
+      var st = { from: i, to: i + 1, moves: r.moves.slice(), sure: r.sure, reason: r.sure ? null : r.reason, skills: [], unmapped: [] };
+      for (var k = 0; k < r.moves.length; k++) {
+        var sk = by ? skillForMove(r.moves[k], own, by) : null;
+        if (!sk) { st.unmapped.push(r.moves[k]); continue; }
+        if (!st.skills.some(function (x) { return x.id === sk.id; })) st.skills.push({ id: sk.id, move: r.moves[k], from: sk.from, depth: sk.depth });
+        var e = entryFor(sk.id);
+        if (e.steps.indexOf(st.to) < 0) e.steps.push(st.to);
+        if (e.moves.indexOf(r.moves[k]) < 0) e.moves.push(r.moves[k]);
+      }
+      out.steps.push(st);
+    }
+    out.skills = entries;
+    return out;
+  }
+  // how many prerequisite links lead from `from` down to `to` (at most `limit`), or -1
+  function downTo(by, from, to, limit) {
+    var level = [from], seen = {}, d = 0;
+    while (level.length && d <= limit) {
+      var next = [];
+      for (var i = 0; i < level.length; i++) {
+        if (level[i] === to) return d;
+        if (seen[level[i]] || !by[level[i]]) continue;
+        seen[level[i]] = true;
+        next = next.concat(by[level[i]].prerequisites || []);
+      }
+      level = next; d++;
+    }
+    return -1;
+  }
+  function compareSkills(picks, seen, map, opts) {
+    var by = mapIndex(map) || {}, cfg = (opts && opts.config && opts.config.naming) || config();
+    var depth = typeof cfg.closeDepth === 'number' ? cfg.closeDepth : 2;
+    var ps = [];
+    (picks || []).forEach(function (p) { if (p && ps.indexOf(p) < 0) ps.push(p); });
+    var list = ((seen && seen.skills) || []).map(function (x) {
+      if (typeof x === 'string') return { id: x, moves: (by[x] && by[x].moves || []).slice() };
+      return { id: x.id, moves: x.moves && x.moves.length ? x.moves.slice() : x.move ? [x.move] : (by[x.id] && by[x.id].moves || []).slice() };
+    }).filter(function (x) { return !!x.id; });
+    if (!seen || !seen.sure || !list.length) return { sure: false, results: ps.map(function (p) { return { pick: p, result: 'notsure', seen: null, move: null }; }), missed: [] };
+    var results = ps.map(function (p) { return { pick: p, result: null, seen: null, move: null }; }), covered = {};
+    var findSeen = function (id) { for (var j = 0; j < list.length; j++) if (list[j].id === id) return list[j]; return null; };
+    results.forEach(function (r) { var e = findSeen(r.pick); if (e) { r.result = 'match'; r.seen = e.id; r.move = e.moves[0] || null; covered[e.id] = true; } });
+    results.forEach(function (r) {
+      if (r.result) return;
+      var best = null, bestMove = null;
+      for (var j = 0; j < list.length; j++) {
+        var e = list[j], shared = null;
+        for (var m = 0; m < e.moves.length && !shared; m++) if (lists(by[r.pick], e.moves[m])) shared = e.moves[m];
+        if (!shared) continue;
+        var near = downTo(by, e.id, r.pick, depth) >= 0 || downTo(by, r.pick, e.id, depth) >= 0;
+        if (!near) continue;
+        if (!best || (covered[best.id] && !covered[e.id])) { best = e; bestMove = shared; }
+      }
+      if (best) { r.result = 'close'; r.seen = best.id; r.move = bestMove; covered[best.id] = true; }
+    });
+    results.forEach(function (r) {
+      if (r.result) return;
+      for (var j = 0; j < list.length; j++) if (!covered[list[j].id]) { r.result = 'different'; r.seen = list[j].id; r.move = list[j].moves[0] || null; covered[list[j].id] = true; return; }
+      r.result = 'extra';
+    });
+    return { sure: true, results: results, missed: list.filter(function (e) { return !covered[e.id]; }).map(function (e) { return { id: e.id, move: e.moves[0] || null }; }) };
+  }
+
+  return { plan: plan, menu: menu, visual: visual, example: example, families: FAMILIES, builders: Object.keys(BUILD),
+    moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills };
 }));
