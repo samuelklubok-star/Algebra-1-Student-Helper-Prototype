@@ -50,7 +50,8 @@
   --road: #3a4757; --road-line: #151c26;
 }
 
-html { scrollbar-gutter: stable; }
+/* the explorer page only (dist/tree-explorer.html); on the student page these styles live under the tree tab */
+html:has(.te-page) { scrollbar-gutter: stable; }
 .te-page { max-width: 90rem; margin: 0 auto; padding-inline: 16px; padding-block: 1rem 3rem; display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
 .te-mast h1 { font-size: clamp(1.8rem, 5vw, 2.5rem); }
 .te-mast__tools { display: inline-flex; align-items: center; gap: .5rem; flex-wrap: wrap; font-size: .9rem; }
@@ -58,7 +59,7 @@ html { scrollbar-gutter: stable; }
 .te-lang { color: var(--ink); text-decoration: none; }
 .te-inline { font-size: .9rem; color: var(--ink-2); }
 .te-note { font-size: .88rem; color: var(--ink-2); }
-code { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; font-size: .85em; background: var(--desk); border-radius: 4px; padding: .05em .3em; overflow-wrap: anywhere; }
+.te-page code { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; font-size: .85em; background: var(--desk); border-radius: 4px; padding: .05em .3em; overflow-wrap: anywhere; }
 
 /* ------------------------------------------------------------ the toolbar */
 .te-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem 1.25rem; background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: .75rem 1rem; box-shadow: var(--shadow); }
@@ -303,3 +304,38 @@ code { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; 
   .te-row__nodes { justify-content: flex-start; gap: 1.4rem; }
   .te-node { width: 100%; }
 }
+
+/* ------------------------------------------------------------ the student tree tab (src/app.js, student mode) */
+.te-student { display: flex; flex-direction: column; gap: .8rem; min-width: 0; }
+.te-student .te-bar { box-shadow: none; padding: .6rem .8rem; }
+.te-student .te-board { height: clamp(560px, 62cqw, 760px); }
+.te-rocket { flex: none; width: 1.1rem; height: 1.1rem; vertical-align: -.2em; overflow: visible; }
+.te-rocket__body { fill: var(--rc, var(--pen)); stroke: var(--ink); stroke-width: 1.2; }
+.te-rocket__fins { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.te-rocket__window { fill: var(--sheet); stroke: var(--ink); stroke-width: 1; }
+.te-badge--here { display: inline-flex; align-items: center; gap: .2rem; }
+.te-badge--quest { border-color: var(--rc); }
+.te-mission { font-weight: 700; }
+.te-mission--ready { color: var(--ink); }
+.te-mission--launched { color: var(--ok); }
+.te-card .te-mission--locked { color: var(--ink-2); font-weight: 600; }
+.te-boss { flex-wrap: wrap; }
+.te-boss__words { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+.te-tag--quest { background: var(--rc-soft); color: var(--ink); border: 1px solid var(--rc); }
+.te-tag--used { background: var(--mark-soft); color: var(--ink); border: 1px solid var(--ink-3); }
+.te-tag--bonus { font-weight: 700; color: var(--ink-2); }
+.te-skill[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--pen); }
+.te-panel .tree-details { border: 0; padding: 0; }
+.te-panel .te-panel__where { font-weight: 700; color: var(--ink); min-width: 0; }
+.te-goalbox { display: flex; flex-direction: column; gap: .45rem; border-top: 1px solid var(--rule); padding-top: .7rem; }
+.te-goalbox h4 { font-size: .95rem; }
+.te-student .te-skill__status, .te-student .te-skill__progress, .te-student .te-chip, .te-student .te-tag, .te-student .te-badge { font-size: .78rem; }
+.te-student .te-card { font-size: .82rem; }
+.te-student .te-skill { min-height: 44px; }
+@media (forced-colors: active) {
+  .te-rocket__body { fill: CanvasText; stroke: CanvasText; }
+  .te-rocket__fins, .te-rocket__window { stroke: CanvasText; }
+  .te-skill[aria-pressed="true"] { outline: 3px solid Highlight; }
+}
+.te-student .te-icon--sm { width: auto; min-width: 1.6rem; height: 1.6rem; padding: 0 .15rem; }
+.te-student .te-icon--sm .te-icon__text { font-size: .75rem; }
