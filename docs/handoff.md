@@ -1136,7 +1136,7 @@ chips instead of cross-branch lines, the side drawer, "Set as goal", coming soon
 their branches and the rocket traveling the map; after every solved problem the Practice tab shows the "What you just
 practiced" mini-map, building on Part 1's "On your tree" strip. The save code and the progress rules don't change.
 
-## Algebra 1 plan, Part A: the explorer becomes the student tree tab (November 5, 2026; branch `step-f-tree-tab`, PR #PRNUM; Part B stacks on it)
+## Algebra 1 plan, Part A: the explorer becomes the student tree tab (November 5, 2026; branch `step-f-tree-tab`, PR #43; Part B stacks on it)
 
 The "proposed next step" of the explorer handoff, built. The student page's "Skill tree" tab is now the explorer's design,
 drawn by the same code (`src/tree-explorer.js`, `src/tree-explorer-config.js`, `src/tree-explorer.css`) in a new student
