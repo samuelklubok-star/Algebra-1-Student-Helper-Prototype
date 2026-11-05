@@ -4284,6 +4284,8 @@ let browser;
       const typed = await tab();
       ok('skill tree: a typed link from Practice draws the whole tab fresh: the XP and the save code after a solve, the rocket bar and the region in the page\'s new language',
         typed.tree && t0.xp === '0' && Number(typed.xp) > 0 && typed.save !== t0.save && typed.hud.includes('Listo para el Regents') && typed.title.includes('Cuadráticas'), JSON.stringify([t0, typed]));
+      const labels = await page.evaluate(() => [document.querySelector('#tree-explorer .te-bar').getAttribute('aria-label'), document.getElementById('te-panel').getAttribute('aria-label')]);
+      ok('skill tree: after a language change the toolbar\'s and the drawer\'s screen-reader names are in the new language too', labels[0] === 'Busca una habilidad' && labels[1] === 'Sobre esta habilidad', JSON.stringify(labels));
       // Back and Forward step through the tabs as well as the tree's views; Practice comes back with its work
       const L1 = require('../src/problems.js').problems.find((p) => p.id === 'lin-1').solution.join('|');
       const practiceOn = () => page.evaluate(() => ({ practice: !document.getElementById('view-practice').hidden, tree: !document.getElementById('view-tree').hidden, hash: location.hash,
