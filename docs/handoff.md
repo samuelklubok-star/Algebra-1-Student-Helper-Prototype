@@ -1218,7 +1218,7 @@ rule or save code changed (save code v1 loads as before), no dependency, no math
   Tests: browser checks 1,091 → 1,112 (21 new; the explorer page 44 → 45); strings lint 446 → 443 keys (2,705 → 2,702 translated); wording 8,855 → 8,849
   strings (30,635 → 30,617 checks).
 
-## Algebra 1 plan, Part B: "My own problem" and naming the skills (November 5, 2026; branch `step-g-own-problem`, PR #PRNUM, stacked on Part A's PR #43)
+## Algebra 1 plan, Part B: "My own problem" and naming the skills (November 5, 2026; branch `step-g-own-problem`, PR #44, stacked on Part A's PR #43)
 
 The owner's brief for Part B, built on Part A's student tree. The logic core (`src/steps.js` `moveTaken`, `skillForMove`,
 `skillsUsed`, `compareSkills`; the `named` event in `src/progress.js`; `src/game.js` `namedXp`; the `nm-` words) came first;
