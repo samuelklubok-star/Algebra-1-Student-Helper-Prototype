@@ -4263,6 +4263,19 @@ let browser;
       await viewIs('tree');
       await shownIs(page, '#branch-quadratics').catch(() => {});
       ok('skill tree: Forward shows Practice on its entry (the tree tab hidden) and the tree on the next', f1.practice && !f1.tree && f1.lines === L1 && await page.evaluate(() => document.getElementById('view-practice').hidden), JSON.stringify(f1));
+      // a region's link (#branch-…) never leaves the drawer open: a skill opened, Escape, then Back twice
+      const q1 = await page.evaluate(() => document.querySelector('.te-row[data-depth="0"] .tree-node').dataset.id);
+      await page.click('.tree-node[data-id="' + q1 + '"]');
+      await shownIs(page, '#skill-' + q1);
+      await page.keyboard.press('Escape');
+      await shownIs(page, '#branch-quadratics');
+      await page.goBack();
+      await shownIs(page, '#skill-' + q1).catch(() => {});
+      const d1 = await page.evaluate(() => ({ hash: location.hash, drawer: !document.getElementById('te-panel').hidden }));
+      await page.goBack();
+      await shownIs(page, '#branch-quadratics').catch(() => {});
+      const d2 = await page.evaluate(() => ({ hash: location.hash, drawer: !document.getElementById('te-panel').hidden, focus: document.activeElement && document.activeElement.dataset.id }));
+      ok('skill tree: the drawer matches the address on Back: open on #skill-…, closed on #branch-… (focus on the skill it showed)', d1.hash === '#skill-' + q1 && d1.drawer && d2.hash === '#branch-quadratics' && !d2.drawer && d2.focus === q1, JSON.stringify([q1, d1, d2]));
       ok('skill tree: coming back to the tree, no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }

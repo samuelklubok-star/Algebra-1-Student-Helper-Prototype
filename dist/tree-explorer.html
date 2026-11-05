@@ -3473,7 +3473,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
       else if (r.skill) {
         st.view = 'branch'; st.unit = r.unit; st.skill = r.skill; st.panel = 'skill';
         if (!(st.light && st.light.kind === 'goal' && st.light.id === r.skill)) st.light = { kind: 'skill', id: r.skill };
-      } else if (r.view === 'branch') { st.view = 'branch'; st.unit = r.unit; if (st.skill && M.skills[st.skill].unit !== r.unit && st.panel === 'skill') st.panel = null; }
+      } else if (r.view === 'branch') { st.view = 'branch'; st.unit = r.unit; if (st.skill && (student || M.skills[st.skill].unit !== r.unit) && st.panel === 'skill') st.panel = null; }   // student: a region's link has no drawer
       else { st.view = 'map'; st.unit = null; if (st.panel === 'skill') st.panel = null; }
       if (r.view === 'map' || r.view === 'branch') { if (!r.skill && st.light && st.light.kind === 'skill') st.light = null; }
       if (student && opts.onSelect) opts.onSelect(st.panel === 'skill' ? st.skill : null);
@@ -3492,7 +3492,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
         if (r.problem && focusKey('problem-' + r.problem)) return;
         if (r.standard && focusKey('stdbtn-' + r.standard)) return;
         if (t) t.focus({ preventScroll: true });
-      } else if (r.view === 'branch') { focusKey('skill-' + (M.regions[r.unit].rows[0] || [])[0]) || els.view.focus(); }
+      } else if (r.view === 'branch') { (student && st.skill && M.skills[st.skill].unit === r.unit && focusKey('skill-' + st.skill)) || focusKey('skill-' + (M.regions[r.unit].rows[0] || [])[0]) || els.view.focus(); }
       else if (st.unit === null && st.lastUnit) focusKey('card-' + st.lastUnit) || focusKey('lcard-' + st.lastUnit) || els.view.focus();
       st.lastUnit = r.view === 'branch' ? r.unit : st.lastUnit;
     }
