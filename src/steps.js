@@ -826,6 +826,20 @@
   // the same line written the same way: spaces, '*' and a written coefficient 1 ("1x", "1(x + 3)") aside
   function plainText(a) { return squash(S.normalize(a)).replace(/\*/g, '').replace(/(^|[^0-9.)])1(?=[a-z(])/g, '$1'); }
   function sameText(a, b) { return plainText(a) === plainText(b); }
+  // the same line up to parentheses that change nothing, a written '*' and a negative number added: "x + (2x) = 9" and
+  // "x + 2x = 9", "(6) + y = 10" and "6 + y = 10", "2x + (−3) = 1" and "2x − 3 = 1" (never "2(−3)" and "2 − 3", or
+  // "x − (x + 3)" and "x − x + 3"), read with math.js
+  function shapeOf(text) {
+    var L = S.parseLine(text), sh = function (sd) { return sd.node.toString({ parenthesis: 'auto', implicit: 'show' }).replace(/\+ -/g, '- ').replace(/- -/g, '+ '); };
+    if (!L || L.error) return null;
+    if (L.kind === 'expr') return L.node ? sh(L) : null;
+    var pt = onePart(L);
+    return pt ? pt.sides.map(sh).join(' ' + (pt.ops || []).join() + ' ') : null;
+  }
+  function sameShape(a, b) {
+    if (sameText(a, b)) return true;
+    try { var x = shapeOf(a); return x != null && x === shapeOf(b); } catch (e) { return false; }
+  }
   function systemEquations(P) { return String(P.body || '').split(/\s+and\s+|\s*,\s*|\s*;\s*/).filter(function (x) { return /=/.test(x); }); }
   function isolated(text) {
     var m = /^\s*([a-z])\s*=\s*(.+)$/i.exec(S.normalize(text)) || /^\s*(.+?)\s*=\s*([a-z])\s*$/i.exec(S.normalize(text));
@@ -843,7 +857,7 @@
       var src = sources[i];
       if (sameText(eqs[j], src.v + '=' + src.expr)) continue;
       if (!hasLetter(eqs[j], src.v) || hasLetter(line, src.v)) continue;
-      if (sameText(swapIn(eqs[j], src.v, src.expr), line)) return sure(['substitute']);
+      if (sameShape(swapIn(eqs[j], src.v, src.expr), line)) return sure(['substitute']);
     }
     // two equations that both give the same letter (y = 4x + 5 and y = x + 8): their other sides set equal
     for (i = 0; i < sources.length; i++) for (j = i + 1; j < sources.length; j++) {
@@ -953,50 +967,92 @@
   }
 
   // ------------------------------------------------------------- naming the skills (Part B)
-  // skillForMove(move, problemSkills, map) -> { id, from: 'problem' | 'prereq', depth, also: [ids] } or null
-  //   the skill on the tree a move belongs to here: the problem's own skills first (in their order: the main skill
-  //   first), then their prerequisites, nearest first (depth 1 = a direct prerequisite), each skill's `moves` in
-  //   data/skills.json deciding. `also` lists the other skills at that same depth that list the move. null when no skill
-  //   of the problem or under it lists the move: it never invents one. map: data/skills.json (an array) or { id: skill }.
+  // skillForMove(move, problemSkills, map, { inequality, config }) -> { id, from: 'problem' | 'prereq', depth, also: [ids] } or null
+  //   the skill on the tree a move belongs to here. The candidates are the problem's own skills and every skill under
+  //   them (their prerequisites, at any depth) that lists the move in `moves` (data/skills.json); never a skill outside
+  //   that set, so a step is never put on a skill that has nothing to do with it, and null when no candidate lists it.
+  //   1. The problem's own skills first, in their order (the main skill first): an own skill that lists the move keeps
+  //      it (depth 0), unless the move is one of `naming.genericMoves` (the small moves every later skill reuses:
+  //      undo adding, undo multiplying, adding and multiplying signed numbers, simplifying a number) and a skill under
+  //      it lists the move too: then the own skill only borrowed the move, and step 2 decides.
+  //   2. Otherwise the move's simplest home among the candidates: the skill with the fewest skills under it (its whole
+  //      prerequisite set), then the fewest moves, then the nearest (fewest links from the problem's skills), then the
+  //      map's order. So "8x = 16 → x = 2" in a combine-like-terms problem is "Solve a one-step linear equation", and
+  //      "6 + y = 10 → y = 4" in a system is too (never "needs the distributive property", which only borrowed it).
+  //   Two filters come first: the skills in `naming.notHome` are never a step's home (reading a term lists combining,
+  //   but no step is "reading a term"), and a step whose line is an inequality (opts.inequality) goes to a skill about
+  //   inequalities (an id with "ineq") when one is a candidate; a step whose line is not, to one that isn't.
+  //   `also`: the other candidates of the same tier (own skills that list the move too, or skills tied on every rank),
+  //   which compareSkills counts as a match. map: data/skills.json (an array) or { id: skill }.
   // skillsUsed(P, lines, { skills, map, word }) -> { ok, problem: [ids], steps: [step], skills: [entry] }
   //   skills: the problem's own skills (StepCheckData.skillsFor or the bank problem's `skills`). Each step between two
   //   lines the engine accepts (from: 0 is the problem, else a line number; to: the next line's number; a line copied
-  //   unchanged is no step): { from, to, moves, sure, reason, skills: [{ id, move, from, depth }], unmapped: [moves] }.
-  //   Each entry: { id, from: 'problem' | 'step', steps: [the `to` of each step it came from], moves }; the problem's own
-  //   skills first, then the skills of the steps it was sure about.
-  // compareSkills(picks, seen, map, { config }) -> { sure, results: [{ pick, result, seen, move }], missed: [{ id, move }] }
-  //   picks: the skill ids the student tapped; seen: a step of skillsUsed (or { sure, skills: [ids or { id, moves }] } for
-  //   the whole problem). A pick is 'match' (a skill the checker saw), 'close' (the picked skill lists a move the checker
-  //   saw, and it is that skill's prerequisite or depends on it, at most `naming.closeDepth` levels away), 'different'
-  //   (the checker saw another move: one per seen skill not named), 'extra' (more picks than that) or 'notsure' (the
-  //   checker is not sure of the step: the pick stands). missed: the seen skills no pick reached.
+  //   unchanged is no step): { from, to, moves, sure, reason, problem: [ids], skills: [{ id, move, from, depth, also }],
+  //   unmapped: [moves] }. Each entry: { id, from: 'problem' | 'step', steps: [the `to` of each step it came from], moves,
+  //   also }; the problem's own skills first, then the skills of the steps it was sure about.
+  // compareSkills(picks, seen, map, { config, problem }) -> { sure, results: [{ pick, result, seen, move }], missed: [{ id, move }] }
+  //   picks: the skill ids the student tapped; seen: a step of skillsUsed (or { sure, skills: [ids or { id, moves, also }],
+  //   problem } for the whole problem); problem: the problem's own skills (else seen.problem). A pick is
+  //   'match': a skill the checker saw, or one of its `also` (the same move at the same tier);
+  //   'close': the same move at a nearby level of the tree (the owner's words): the picked skill lists a move the checker
+  //     saw and sits under the problem's skills or under the seen skill (any depth: the move the student used is on that
+  //     path), or, outside that set, is at most `naming.closeDepth` prerequisite links above the problem's skills (above
+  //     or below the seen skill when the problem's skills are not given);
+  //   'different': the checker saw another move (one per seen skill not named); 'extra': more picks than that;
+  //   'notsure': the checker is not sure of the step, so the pick stands. missed: the seen skills no pick reached.
   function config() { var c = typeof getConfig === 'function' ? getConfig() : null; return c && c.naming ? c.naming : {}; }
+  function namingCfg(opts) { return (opts && opts.config && opts.config.naming) || config(); }
   function mapIndex(map) {
     if (!map) return null;
     if (Object.prototype.toString.call(map) === '[object Array]') { var by = {}; map.forEach(function (sk) { if (sk && sk.id) by[sk.id] = sk; }); return by; }
     return map.byId || map;
   }
   function lists(sk, move) { return !!sk && (sk.moves || []).indexOf(move) >= 0; }
-  function skillForMove(move, problemSkills, map) {
-    var by = mapIndex(map), own = (problemSkills || []).filter(function (id) { return by && by[id]; }), i;
-    if (!move || !by) return null;
-    for (i = 0; i < own.length; i++) if (lists(by[own[i]], move)) return { id: own[i], from: 'problem', depth: 0, also: [] };
-    var seen = {}, level = [], depth = 1;
-    own.forEach(function (id) { seen[id] = true; });
-    own.forEach(function (id) { (by[id].prerequisites || []).forEach(function (q) { level.push(q); }); });
+  // every skill under the given ones (their prerequisites, at any depth), with how many links away: { id: depth }
+  function under(by, ids) {
+    var out = {}, level = [], depth = 1;
+    ids.forEach(function (id) { (by[id] && by[id].prerequisites || []).forEach(function (q) { level.push(q); }); });
     while (level.length) {
-      var found = [], deeper = [];
-      for (i = 0; i < level.length; i++) {
+      var deeper = [];
+      for (var i = 0; i < level.length; i++) {
         var q = level[i];
-        if (seen[q] || !by[q]) continue;
-        seen[q] = true;
-        if (lists(by[q], move)) found.push(q);
+        if (Object.prototype.hasOwnProperty.call(out, q) || ids.indexOf(q) >= 0 || !by[q]) continue;
+        out[q] = depth;
         (by[q].prerequisites || []).forEach(function (r) { deeper.push(r); });
       }
-      if (found.length) return { id: found[0], from: 'prereq', depth: depth, also: found.slice(1) };
       level = deeper; depth++;
     }
-    return null;
+    return out;
+  }
+  // how many skills sit under one skill (its whole prerequisite set), kept per map
+  var weights = { by: null, memo: {} };
+  function weight(by, id) {
+    if (weights.by !== by) { weights.by = by; weights.memo = {}; }
+    if (!Object.prototype.hasOwnProperty.call(weights.memo, id)) weights.memo[id] = Object.keys(under(by, [id])).length;
+    return weights.memo[id];
+  }
+  function isIneq(id) { return /(^|-)ineq(-|$)/.test(id); }
+  function skillForMove(move, problemSkills, map, opts) {
+    var by = mapIndex(map), cfg = namingCfg(opts);
+    if (!move || !by) return null;
+    var own = (problemSkills || []).filter(function (id) { return !!by[id]; });
+    var generic = (cfg.genericMoves || []).indexOf(move) >= 0, notHome = cfg.notHome || [];
+    var below = under(by, own), order = {};
+    Object.keys(by).forEach(function (id, j) { order[id] = j; });
+    var ownList = own.filter(function (id) { return lists(by[id], move); });
+    var cands = ownList.concat(Object.keys(below).filter(function (id) { return lists(by[id], move) && notHome.indexOf(id) < 0; }));
+    if (!cands.length) return null;
+    // a step of the same kind: an inequality's step to an inequality skill when one fits, any other step to one that isn't
+    var wantIneq = !!(opts && opts.inequality), kind = cands.filter(function (id) { return isIneq(id) === wantIneq; });
+    if (kind.length) { cands = kind; ownList = ownList.filter(function (id) { return isIneq(id) === wantIneq; }); }
+    var borrowed = generic && cands.some(function (id) { return ownList.indexOf(id) < 0; });
+    if (ownList.length && !borrowed) return { id: ownList[0], from: 'problem', depth: 0, also: ownList.slice(1) };
+    var rank = function (id) { return [weight(by, id), (by[id].moves || []).length, ownList.indexOf(id) >= 0 ? 0 : below[id]]; };
+    var cmp = function (a, b) { var ra = rank(a), rb = rank(b); for (var j = 0; j < ra.length; j++) if (ra[j] !== rb[j]) return ra[j] - rb[j]; return order[a] - order[b]; };
+    var sorted = cands.slice().sort(cmp), best = sorted[0], rb0 = rank(best);
+    var also = sorted.slice(1).filter(function (id) { var r = rank(id); return r[0] === rb0[0] && r[1] === rb0[1]; });
+    var isOwn = ownList.indexOf(best) >= 0;
+    return { id: best, from: isOwn ? 'problem' : 'prereq', depth: isOwn ? 0 : below[best], also: also };
   }
   function skillsUsed(P, lines, opts) {
     opts = opts || {};
@@ -1009,19 +1065,22 @@
     if (res && res.ok) { while (okCount < res.lines.length && res.lines[okCount].status === 'ok') okCount++; }
     out.ok = true;
     out.problem = own.slice();
-    var entries = own.map(function (id) { return { id: id, from: 'problem', steps: [], moves: [] }; });
-    function entryFor(id) { for (var j = 0; j < entries.length; j++) if (entries[j].id === id) return entries[j]; var e = { id: id, from: 'step', steps: [], moves: [] }; entries.push(e); return e; }
+    var entries = own.map(function (id) { return { id: id, from: 'problem', steps: [], moves: [], also: [] }; });
+    function entryFor(id) { for (var j = 0; j < entries.length; j++) if (entries[j].id === id) return entries[j]; var e = { id: id, from: 'step', steps: [], moves: [], also: [] }; entries.push(e); return e; }
     for (i = 0; i < okCount; i++) {
       var r = moveTaken(P, i === 0 ? null : list[i - 1], list[i], { word: opts.word });
       if (!r.sure && r.reason === 'unchanged') continue;
-      var st = { from: i, to: i + 1, moves: r.moves.slice(), sure: r.sure, reason: r.sure ? null : r.reason, skills: [], unmapped: [] };
+      var st = { from: i, to: i + 1, moves: r.moves.slice(), sure: r.sure, reason: r.sure ? null : r.reason, problem: own.slice(), skills: [], unmapped: [] };
+      // an inequality's step goes to an inequality skill when one fits (skillForMove)
+      var ineq = /[<>≤≥]/.test(S.normalize(String(list[i])));
       for (var k = 0; k < r.moves.length; k++) {
-        var sk = by ? skillForMove(r.moves[k], own, by) : null;
+        var sk = by ? skillForMove(r.moves[k], own, by, { inequality: ineq, config: opts.config }) : null;
         if (!sk) { st.unmapped.push(r.moves[k]); continue; }
-        if (!st.skills.some(function (x) { return x.id === sk.id; })) st.skills.push({ id: sk.id, move: r.moves[k], from: sk.from, depth: sk.depth });
+        if (!st.skills.some(function (x) { return x.id === sk.id; })) st.skills.push({ id: sk.id, move: r.moves[k], from: sk.from, depth: sk.depth, also: sk.also.slice() });
         var e = entryFor(sk.id);
         if (e.steps.indexOf(st.to) < 0) e.steps.push(st.to);
         if (e.moves.indexOf(r.moves[k]) < 0) e.moves.push(r.moves[k]);
+        sk.also.forEach(function (a) { if (e.also.indexOf(a) < 0) e.also.push(a); });
       }
       out.steps.push(st);
     }
@@ -1044,18 +1103,29 @@
     return -1;
   }
   function compareSkills(picks, seen, map, opts) {
-    var by = mapIndex(map) || {}, cfg = (opts && opts.config && opts.config.naming) || config();
+    var by = mapIndex(map) || {}, cfg = namingCfg(opts);
     var depth = typeof cfg.closeDepth === 'number' ? cfg.closeDepth : 2;
     var ps = [];
     (picks || []).forEach(function (p) { if (p && ps.indexOf(p) < 0) ps.push(p); });
     var list = ((seen && seen.skills) || []).map(function (x) {
-      if (typeof x === 'string') return { id: x, moves: (by[x] && by[x].moves || []).slice() };
-      return { id: x.id, moves: x.moves && x.moves.length ? x.moves.slice() : x.move ? [x.move] : (by[x.id] && by[x.id].moves || []).slice() };
+      if (typeof x === 'string') return { id: x, moves: (by[x] && by[x].moves || []).slice(), also: [] };
+      return { id: x.id, moves: x.moves && x.moves.length ? x.moves.slice() : x.move ? [x.move] : (by[x.id] && by[x.id].moves || []).slice(), also: (x.also || []).slice() };
     }).filter(function (x) { return !!x.id; });
     if (!seen || !seen.sure || !list.length) return { sure: false, results: ps.map(function (p) { return { pick: p, result: 'notsure', seen: null, move: null }; }), missed: [] };
+    // the skills under the problem's own skills (and the skills themselves): a pick there that lists the move is close
+    var own = ((opts && opts.problem) || (seen && seen.problem) || []).filter(function (id) { return !!by[id]; });
+    var path = under(by, own);
+    own.forEach(function (id) { path[id] = 0; });
     var results = ps.map(function (p) { return { pick: p, result: null, seen: null, move: null }; }), covered = {};
     var findSeen = function (id) { for (var j = 0; j < list.length; j++) if (list[j].id === id) return list[j]; return null; };
+    // a match: the seen skill itself first; then a skill of the same tier (`also`), for a seen skill no pick named yet
     results.forEach(function (r) { var e = findSeen(r.pick); if (e) { r.result = 'match'; r.seen = e.id; r.move = e.moves[0] || null; covered[e.id] = true; } });
+    results.forEach(function (r) {
+      if (r.result) return;
+      var best = null;
+      for (var j = 0; j < list.length; j++) if (list[j].also.indexOf(r.pick) >= 0 && (!best || (covered[best.id] && !covered[list[j].id]))) best = list[j];
+      if (best) { r.result = 'match'; r.seen = best.id; r.move = best.moves[0] || null; covered[best.id] = true; }
+    });
     results.forEach(function (r) {
       if (r.result) return;
       var best = null, bestMove = null;
@@ -1063,7 +1133,12 @@
         var e = list[j], shared = null;
         for (var m = 0; m < e.moves.length && !shared; m++) if (lists(by[r.pick], e.moves[m])) shared = e.moves[m];
         if (!shared) continue;
-        var near = downTo(by, e.id, r.pick, depth) >= 0 || downTo(by, r.pick, e.id, depth) >= 0;
+        // outside the problem's skills and the seen skill's: a neighbor of the problem's skills (of the seen skill when
+        // the problem's are not given), at most `closeDepth` links above or below; never a neighbor of a root skill
+        // like the one-step equation, which half the tree builds on
+        var anchors = own.length ? own : [e.id];
+        var near = Object.prototype.hasOwnProperty.call(path, r.pick) || Object.prototype.hasOwnProperty.call(under(by, [e.id]), r.pick) ||
+          anchors.some(function (a) { return downTo(by, a, r.pick, depth) >= 0 || downTo(by, r.pick, a, depth) >= 0; });
         if (!near) continue;
         if (!best || (covered[best.id] && !covered[e.id])) { best = e; bestMove = shared; }
       }
