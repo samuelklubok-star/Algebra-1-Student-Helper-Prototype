@@ -92,15 +92,19 @@ the student fixes it themselves. See `README.md` for the full picture and
   forms it reads (`own-ex-*`, each a button that fills the box) and the engine's tip (`renderOwnBox`, `useCustom`); a photo
   of the problem is read through the `AI` object on the existing `transcribe` task (`ownReadPhoto`, `ownPhotoPrompt`;
   only while `AI.images()`) into the same box as "Is this your problem?", and the button is always the student's yes
-  (the AI not sure: the student types it). After a finished problem (not the path, a meaning question, a classification
+  (the AI not sure: the student types it). A typed problem the engine reads first shows how it read it (`#own-reading`,
+  `O.source = 'typed'`) under "Is this your problem?" and starts only on "Yes, use this problem"; a boss or a problem the
+  tree opens sets `state.custom` and skips it. After a finished problem (not the path, a meaning question, a classification
   or a graph), "Which skills did you use?" (`nmOfferBox`) opens a bar over the tree (`#tree-name`, `renderNameBar`), one
   line pair at a time (both lines as written, nothing marked), then the whole problem: the tree is the picker
   (`tree.x.pick` with `details: nmDetails`: the skill's description, a short example of the skill from `src/examples.js`
   `pick`, never this problem, and "Use this skill for line n"); it opens on the world map or the region the student last
   picked from (`tree.nameLastUnit`), never the one the checker expects; "I'm not sure", "Add another" (`naming.maxPicks`
   in `src/steps-config.js`), "Used again". "Check my skills" (`nmCheck`) compares with `src/steps.js` `skillsUsed` /
-  `compareSkills`, sends `named` events (a whole-problem pick only for a skill no step named), adds `GM.namedXp` (capped
-  per problem by `tree.nmXp`), lights matched skills on the tree (`treeDecorate`: "Named on your own") and in "What you just
+  `compareSkills`, sends `named` events (one per skill a step saw; a whole-problem pick only for a skill no step named,
+  or a match that upgrades a step's close or different pick), shows counts that are those events (so they agree with the
+  hand-off card), adds `GM.namedXp` (capped per problem by `tree.nmXp`, given once per problem and step by
+  `tree.nmXpKeys`), ends when the finished work changes (`nmEndIfStale`), lights matched skills on the tree (`treeDecorate`: "Named on your own") and in "What you just
   practiced" (`state.strip.named`), and the drawer says "Named it on your own: n". "Different" names the student's own
   terms for combine like terms (`nmCombined`, from `StepCheck.terms`). The hand-off rows add "named it: matched / close /
   different / not sure" and each different pick (English, ids and labels only). `NM` lives in memory only.
@@ -385,10 +389,14 @@ the student fixes it themselves. See `README.md` for the full picture and
   Naming the skills (Part B; the page is `src/app.js`'s naming section): `moveTaken(P, prevText, lineText, {word})` names the move between
   two correct lines as `data/moves.json` ids (`{ moves, sure }`, read exactly with `StepCheck.terms` or parsed sides;
   two moves only when both are clear; else not sure with a reason; unrelated to `src/which.js`'s bins),
-  `skillForMove(move, problemSkills, map)` (the problem's skills, then their prerequisites nearest first, by each skill's
-  `moves`; null, never a guess), `skillsUsed(P, lines, {skills, map})` (the problem's skills plus the sure steps' skills,
-  each with where it came from) and `compareSkills(picks, seen, map)` (match / close / different / extra / notsure, and
-  missed; "close" depth: the `naming` section of `src/steps-config.js`). Words: the `nm-` keys of `src/strings.js`.
+  `skillForMove(move, problemSkills, map, {inequality})` (only the problem's skills and the skills under them: an own skill
+  that lists the move keeps it, except a `naming.genericMoves` move it borrowed, which goes to the move's simplest home:
+  fewest skills under it, then fewest moves, then nearest; `naming.notHome` never; an inequality's step to an inequality
+  skill when one fits; null, never a guess), `skillsUsed(P, lines, {skills, map})` (the problem's skills plus the sure
+  steps' skills, each with where it came from and `also`) and `compareSkills(picks, seen, map, {problem})` (match: the
+  seen skill or its `also`; close: lists a seen move and sits under the problem's skills or the seen skill, or within
+  `naming.closeDepth` links of the problem's skills; different / extra / notsure, and missed). Their switches are the
+  `naming` section of `src/steps-config.js`; `test/steps.js` prints the realistic-picks table (no natural pick Different). Words: the `nm-` keys of `src/strings.js`.
   `test/steps.js` runs `moveTaken` on every labeled step of the merged worked examples: when sure it must agree with the
   label at least 95% of the time (it prints how often it is sure, per unit).
 - `src/visuals.js` – the visual hints (small steps, part 1, section 3): seven more pictures drawn by code from one line

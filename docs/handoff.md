@@ -1218,7 +1218,7 @@ rule or save code changed (save code v1 loads as before), no dependency, no math
   Tests: browser checks 1,091 → 1,112 (21 new; the explorer page 44 → 45); strings lint 446 → 443 keys (2,705 → 2,702 translated); wording 8,855 → 8,849
   strings (30,635 → 30,617 checks).
 
-## Algebra 1 plan, Part B: "My own problem" and naming the skills (November 5, 2026; branch `step-g-own-problem`, PR #PRNUM, stacked on Part A's PR #PRNUM_A)
+## Algebra 1 plan, Part B: "My own problem" and naming the skills (November 5, 2026; branch `step-g-own-problem`, PR #PRNUM, stacked on Part A's PR #43)
 
 The owner's brief for Part B, built on Part A's student tree. The logic core (`src/steps.js` `moveTaken`, `skillForMove`,
 `skillsUsed`, `compareSkills`; the `named` event in `src/progress.js`; `src/game.js` `namedXp`; the `nm-` words) came first;
@@ -1251,14 +1251,15 @@ dependency, no math.js change, no new AI channel or endpoint, nothing new stored
   saw "Combine like terms" on line 1: putting 3x and 5x together on one side." — the student's own terms from
   `StepCheck.terms` when the step put like terms together, else the move's own phrase), Extra (gently), Missed, Not sure
   (the pick stands); "I'm not sure" reads "You said "I'm not sure," and that's okay." with what the checker saw. Counts
-  ("Match 2 · Close 2 · Different 1 · Not sure 1"), "Named on your own: +2 XP." and "A miss or "I'm not sure" never costs
-  anything." Each pick sends a `named` event (a whole-problem pick only for a skill no step named, so one act counts once);
-  XP is `GM.namedXp` (2 a match, 1 a close pick, at most 6 a problem, kept per problem for the visit). Matched skills light
+  ("Match 2 · Close 1 · Different 1 · Not sure 1"), "Named on your own: +4 XP." and "A miss or "I'm not sure" never costs
+  anything." Each pick sends a `named` event (a whole-problem pick only for a skill no step named, or a match that upgrades
+  a step's close or different pick, so one act counts once); XP is `GM.namedXp` (2 a match, 1 a close pick, an upgrade the
+  difference, at most 6 a problem, once per step for the visit; see the review fixes below). Matched skills light
   up on the tree ("★ Named on your own" on the button and in its label) and in "What you just practiced" ("Named on your
   own: …", a lit dot on the mini-map); each node's drawer says "Named it on your own: n" (close counts half). With
   `progress.identifyCountsAsExplained` off (the default) the done rule is exactly as before (checked in the browser: after a
   match the tutor row still says "no step explained yet"). The teacher hand-off card's row for a node adds "named it:
-  matched 1 / close 0 / different 1 / not sure 1; picked "Solve a one-step linear equation" where the checker saw "Combine
+  matched 1 / close 0 / different 1 / not sure 0; picked "Solve a one-step linear equation" where the checker saw "Combine
   like terms"" (ids and labels only, never the problem or the lines; memory only).
 - **Files:** `src/app.js` (the "My own problem" and naming section: `renderOwnBox`, `useCustom`, `ownReadPhoto`,
   `nmOfferBox`, `nmOpen`, `nmTree`, `nmDetails`, `renderNameBar`, `nmCheck`, `nmCombined`; hooks in `treeDecorate`,
@@ -1271,6 +1272,46 @@ dependency, no math.js change, no new AI channel or endpoint, nothing new stored
 - **Tests:** `npm run check` all pass. Browser checks 1,091 (Part A's head) → 1,162: 71 new in section 4s (the box, the photo path, naming, feedback, keyboard only, Spanish, 320 / 390 px, dark, forced colors, a word problem, the class server) and the tree-order check now lists the tab's two new pieces after the check-up. Strings lint 446 → 560 keys (2,818 → 2,819 translated; it now lints `nm-` and `own-`), wording 8,953 → 9,083 strings (30,929 → 31,319 checks). The core's own tests (`test/steps.js`, `test/progress.js`, `test/game.js`) are unchanged by this part: `moveTaken` is sure on 38.8% of the 898 labeled worked-example steps and agrees with the label on 99.7% of those.
 - **Check by hand:** the screenshots (the box, a step being named on the tree, the whole-problem list, the feedback; 1280 and
   390 px, light and dark, English and Spanish) are listed in the PR.
+- **Review fixes (a reviewer's ten findings, after merging Part A's twelve review fixes and its PR #43 note into this branch):**
+  1. *The comparison* (`src/steps.js`): a step's move goes to the problem's own skill that lists it, except a small move
+     every later skill reuses (`naming.genericMoves`: undo adding, undo multiplying, adding and multiplying signed numbers,
+     simplifying a number) when a skill under the problem's skill lists it too: then the move's simplest home under the
+     problem (the fewest skills under it, then the fewest moves, then the nearest, then the map's order). `naming.notHome`
+     (reading a term) is never a step's home, and an inequality's step goes to an inequality skill when one fits. Never a
+     skill outside the problem's skills and the skills under them (the reviewer's system step on "needs the distributive
+     property" is gone); null when none lists the move. A pick is **Match** when it is the skill the checker saw or one of
+     its `also` (the same move at the same tier); **Close** when it lists a move the checker saw and sits under the
+     problem's skills or under the seen skill (any depth), or, outside those, within `naming.closeDepth` (2) links of the
+     problem's skills; **Different** otherwise. So in `3x + 5x + 4 = 20` line 1 is "Combine like terms first" and lines 2
+     and 3 are "Solve a one-step linear equation"; picking "Combine like terms first" or "Solve a two-step linear
+     equation" there is Close. `test/steps.js` prints a realistic-picks table: over the bank's 1,133 steps the checker is
+     sure of (1,032 on a skill), every skill under the problem that lists the step's move, picked: match 1,047, close
+     2,450, different 0 (the reviewer counted 662 Different); the problem's own skill: match 583, close 274, different 0.
+  2. *XP once per step:* the XP for naming is given once per problem and step (and once for the whole problem) this visit
+     (`tree.nmXpKeys`, memory only, the key + step rule `src/progress.js` uses); naming again after the feedback earns
+     nothing and says "You named these steps before, so this time is just for practice."
+  3. *The naming ends with the work:* when the finished work it names is no longer the work on the sheet (`nmEndIfStale`:
+     on every check, when the bar is drawn, on "Use this skill" and "Check my skills").
+  4. *A substitution with no parentheses* ("x + 2x = 9", "6 + y = 10", "2x − 3 = 1") reads as substitution
+     (`sameShape`, read with math.js), never add-equations.
+  5. *Counts agree with the card:* the student's counts are the events sent (each node and step once); a whole-problem row
+     for a skill a step already counted says "Counted in a step.", and one line says "Each skill counts once, so a skill
+     you named for a step isn’t counted again for the whole problem."
+  6. *Only a step match covers a skill:* a whole-problem match of a skill a step named close or different counts as an
+     upgrade (`GM.namedXp` pays the difference, still under the cap).
+  7. *The student confirms a typed problem:* the button (or Enter) shows "The checker reads:" and the problem as the
+     engine read it under "Is this your problem?" (the box still editable; a change is shown again); only "Yes, use this
+     problem" starts it. Bosses and problems the tree opens skip it. The e2e helper `useTyped` does both presses.
+  8. "Add another" moves the focus to its visible note; "Used again" lists only the earlier steps' picks.
+  9. The keyboard-only check reaches the bar's buttons by real Tab presses; new browser checks for 2, 3, 5, 6 and 7.
+  10. `nmShortName`, `state.customError` and the `custom-aria` string are gone.
+  `moveTaken`'s accuracy on the labeled worked-example steps is unchanged (38.8% sure, 99.7% agree).
+  Words added (English | Spanish): "The checker reads:" | "El revisor lee:"; "Each skill counts once, so a skill you named
+  for a step isn’t counted again for the whole problem." | "Cada habilidad cuenta una vez, así que una que nombraste en un
+  paso no se cuenta otra vez para todo el problema."; "Counted in a step." | "Ya contó en un paso."; "You named these steps
+  before, so this time is just for practice." | "Ya nombraste estos pasos antes, así que esta vez es solo para practicar."
+  Tests: "What's next?" (with the naming core) 253,857 → 254,930 checks, game 847 → 849, browser 1,183 (this branch after
+  merging Part A's review fixes) → 1,197.
 
 ## Planned next work (from `docs/starter-issues.md`)
 
