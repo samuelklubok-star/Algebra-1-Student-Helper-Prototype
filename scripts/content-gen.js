@@ -182,8 +182,10 @@ function exampleFrom(c, tpl, level, skillId) {
   let lines = c.solution.slice();
   // a template's `steps` names the move of each solution line (the setup line included); without it, the template's
   // `moves` are spread over the lines in order (the older way, a guess for any line past the list)
-  if (Array.isArray(tpl.steps) && (tpl.steps.length !== lines.length || !tpl.steps.every((m) => moveById[m]))) throw new Error(`${skillId} "${tpl.name}": steps names ${tpl.steps.length} moves for ${lines.length} solution lines (or a move not in data/moves.json)`);
-  let perLine = Array.isArray(tpl.steps) ? tpl.steps.slice() : null;
+  // (`steps` may be a function of the candidate, for a template whose solution length varies)
+  const named = typeof tpl.steps === 'function' ? tpl.steps(c) : tpl.steps;
+  if (named != null && (!Array.isArray(named) || named.length !== lines.length || !named.every((m) => moveById[m]))) throw new Error(`${skillId} "${tpl.name}": steps does not name one move of data/moves.json for each of the ${lines.length} solution lines`);
+  let perLine = Array.isArray(named) ? named.slice() : null;
   if (lines.length > 1 && norm(lines[0]) === norm(body(problem))) { lines = lines.slice(1); if (perLine) perLine = perLine.slice(1); }   // a story's setup line is the problem itself
   const moves = (tpl.moves || []).filter((m) => moveById[m] && (fromWords || m !== 'write-equation'));
   if (!moves.length) return null;

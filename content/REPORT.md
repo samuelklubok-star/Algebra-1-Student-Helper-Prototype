@@ -980,10 +980,10 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - (x² + 1)(x² + 3) (factor: Write the expression as a product. / Escribe la expresión como un producto.)
 - **expr-factor-structure**, typical: Factor x⁴ − 3x² + 2
   - (x² − 1)(x² − 2) (factor: Write the expression as a product. / Escribe la expresión como un producto.)
-  - (x + 1)(x − 1)(x² − 2) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - (x + 1)(x − 1)(x² − 2) (factor: Write the expression as a product. / Escribe la expresión como un producto.)
 - **expr-factor-structure**, harder: Factor (x + 2)² + 9(x + 2) + 20
   - (x + 2 + 4)(x + 2 + 5) (factor: Write the expression as a product. / Escribe la expresión como un producto.)
-  - (x + 6)(x + 7) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - (x + 6)(x + 7) (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
 - **expr-exp-rewrite**, easy: Simplify 2^1 · 2³
   - 2⁴ (exponent-rule: Add, subtract or multiply the exponents, the way the rule says. / Suma, resta o multiplica los exponentes, como dice la regla.)
   - 16 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
@@ -1345,7 +1345,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **quad-sqrt-binomial**, typical: Solve (x − 2)² − 6 = 30
   - (x − 2)² = 36 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
   - x − 2 = ±6 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
-  - x = 8 or x = −4 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
+  - x = 8 or x = −4 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
 - **quad-sqrt-binomial**, harder: Solve (x + 6)² = 3
   - x + 6 = ±√3 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
   - x = −6 ± √3 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
