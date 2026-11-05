@@ -152,8 +152,8 @@ the student fixes it themselves. See `README.md` for the full picture and
   onSelect, start })`: the world map (each region's "n of m done", the rocket's "You are here" on the region of the skill
   being worked on or next on the path, mission and quest markers; on a phone a list from Ground work up), the climbs with
   chips, the drawer (the page's panel, then "Set as goal" and its route), search, coming soon behind its switch
-  (`studentRegion()`), and hash links `#map`, `#branch-…`, `#skill-…` applied at once (`history.pushState`; any other hash is
-  left alone; a link opens the tree tab). Every word is a `tx-` key (or an older tree key) in `src/strings.js`. The page
+  (`studentRegion()`), and hash links `#map`, `#branch-…`, `#skill-…` applied at once (`history.pushState`; a link opens the tree tab,
+  Back to an entry with no tree link shows Practice, and a broken tree link is left alone). Every word is a `tx-` key (or an older tree key) in `src/strings.js`. The page
   builds the model in the browser with `pageData()` (no second copy of the map or the problems is inlined) and the states
   with `realStates()` (the visit's `src/progress.js` record, `src/game.js` `path()`). The api: `render`, `show(hash)`,
   `select(id)`, `focusSkill(id)`, `close`, `setModel` (language) and `pick({ onPick, used, usedText, picked })`, the hook a
