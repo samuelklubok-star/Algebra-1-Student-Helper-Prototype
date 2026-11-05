@@ -461,30 +461,11 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .view-tab__icon { font-size: .9em; color: var(--pen); }
 .view { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
 
-/* the skill tree: a scroll box at full size, lines under one button per skill */
-.tree-intro, .tree-scroll-note, .tree-names { color: var(--ink-2); max-width: 44rem; }
-.tree-names:empty { display: none; }
-.tree-scroll { position: relative; overflow: auto; max-height: min(72vh, 46rem); min-height: 16rem; border: 1px solid var(--rule); border-radius: 12px; background: var(--desk); overscroll-behavior: contain; }
-.tree-canvas { position: relative; }
-.tree-links { position: absolute; inset: 0; display: block; }
-.tree-branch-bg { fill: var(--sheet); opacity: .55; }
-.tree-branch-bg--alt { opacity: .9; }
-.tree-band-bg { fill: var(--grid); opacity: .7; }
-.tree-link { fill: none; stroke: var(--ink-3); stroke-width: 1.5; opacity: .75; }
-.tree-link--cross { stroke-dasharray: 5 5; opacity: .3; }
-.tree-link.is-related { stroke: var(--pen); stroke-width: 3; opacity: 1; stroke-dasharray: none; }
-.tree-branch-name { position: absolute; font-family: var(--font-display); font-weight: 700; font-size: 1rem; color: var(--ink); text-align: center; line-height: 1.2; }
-.tree-branch-name--roots { color: var(--ink-2); }
-.tree-node { position: absolute; display: flex; flex-direction: column; justify-content: center; gap: .15rem; padding: .45rem .6rem; border: 1.5px solid var(--rule); border-radius: 10px; background: var(--sheet); color: var(--ink); text-align: left; font-size: .8rem; line-height: 1.25; cursor: pointer; box-shadow: var(--shadow); }
-.tree-node:hover { border-color: var(--ink-3); }
-.tree-node--root { background: var(--sheet); border-style: solid; }
-.tree-node--bonus { border-style: dashed; }
-.tree-node.is-related { border-color: var(--pen); }
-.tree-node[aria-current="true"] { border-color: var(--pen); box-shadow: 0 0 0 3px var(--pen-soft), var(--shadow); }
-.tree-node__name { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-weight: 600; }
-.is-review .tree-node__name { -webkit-line-clamp: 2; }
-.tree-node__badge { font-size: .78rem; font-weight: 700; color: var(--ink-2); }   /* the small words on a box stay at 12 px or more */
-.tree-node__meta { font-size: .68rem; color: var(--ink-2); font-family: ui-monospace, Menlo, Consolas, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the skill tree (Part A): the explorer's world map and climbs (src/tree-explorer.css) with this page's skill panel in
+   the drawer; the marks the page adds to a skill's button (.tree-node: the tutor view, the map review, a smaller step) */
+.tree-intro, .tree-scroll-note { color: var(--ink-2); max-width: 44rem; }
+.tree-node__meta { display: block; max-width: 100%; font-size: .75rem; color: var(--ink-2); font-family: ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.te-student .te-st-refresh .te-skill { box-shadow: 0 0 0 4px var(--mark), var(--shadow); animation: tree-glow 2.4s ease-in-out infinite; }
 .tree-details { border: 1px solid var(--rule); border-radius: 12px; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .6rem; }
 .tree-details h3 { font-size: 1.1rem; }
 .tree-details__branch { color: var(--ink-2); font-size: .92rem; }
@@ -498,25 +479,12 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .tree-review dt { font-weight: 700; color: var(--ink-2); }
 .tree-review dd { margin: 0; overflow-wrap: anywhere; }
 /* progress on the tree (T2): every state has an icon and words; the look only adds to them */
-.tree-node__status { display: inline-flex; align-items: center; gap: .3rem; font-size: .78rem; font-weight: 700; color: var(--ink-2); }
-.tree-icon { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.tree-node--open { border-color: var(--pen); border-width: 2px; }
-.tree-node--open .tree-node__status { color: var(--pen); }
-.tree-node--working { border-color: var(--pen); border-width: 2px; background: var(--mark-soft); }
-.tree-node--done { border-color: var(--ok); border-width: 2px; background: var(--ok-soft); }
-.tree-node--done .tree-node__status { color: var(--ok); }
-.tree-node--refresh { border-color: var(--ok); border-width: 2px; background: var(--ok-soft); box-shadow: 0 0 0 4px var(--mark), var(--shadow); animation: tree-glow 2.4s ease-in-out infinite; }
-.tree-node--refresh .tree-node__status { color: var(--ink); }
 @keyframes tree-glow { 50% { box-shadow: 0 0 0 7px var(--mark-soft), var(--shadow); } }
-.tree-node--locked { background: var(--desk); box-shadow: none; }
-.tree-node--locked .tree-node__name { color: var(--ink-2); font-weight: 500; }
-.tree-node--soon { background: var(--desk); border-style: dotted; box-shadow: none; }
-.tree-node--soon .tree-node__name { color: var(--ink-2); font-weight: 500; }
 .tree-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-size: .88rem; color: var(--ink-2); }
 .tree-legend__item { display: inline-flex; align-items: center; gap: .35rem; }
-.tree-legend__item .tree-icon { width: 16px; height: 16px; }
-.tree-legend__item--open .tree-icon, .tree-legend__item--working .tree-icon { color: var(--pen); }
-.tree-legend__item--done .tree-icon, .tree-legend__item--refresh .tree-icon { color: var(--ok); }
+.tree-legend__icon { display: inline-grid; place-items: center; min-width: 1.4rem; height: 1.4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); color: var(--ink); font-weight: 700; }
+.tree-legend__item--open .tree-legend__icon, .tree-legend__item--working .tree-legend__icon { border-color: var(--pen); }
+.tree-legend__item--done .tree-legend__icon, .tree-legend__item--refresh .tree-legend__icon { border-color: var(--ok); }
 .tree-status { border-left: 4px solid var(--rule); padding: .2rem 0 .2rem .8rem; display: flex; flex-direction: column; gap: .4rem; align-items: flex-start; }
 .tree-status--open, .tree-status--working { border-left-color: var(--pen); }
 .tree-status--done, .tree-status--refresh { border-left-color: var(--ok); }
@@ -535,15 +503,21 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 /* Tree, part 1: the "On your tree" strip under the feedback box after a finished problem (one line that wraps on a
    phone, and the button to its node), and "Came up this visit" on a skill's details. An empty strip takes no room but
    stays a live region, so the first line it shows is read once. */
-.tree-strip { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem; border: 1px solid var(--rule); border-left: 4px solid var(--pen); border-radius: 12px; padding: .55rem .8rem; margin-top: .75rem; background: var(--sheet); font-size: .95rem; min-width: 0; }
+/* "What you just practiced" (Part A): the region's mini-map with the skill lit, its name, the strip's words, the link */
+.tree-strip { display: flex; flex-direction: column; gap: .4rem; border: 1px solid var(--rule); border-left: 6px solid var(--rc, var(--pen)); border-radius: 12px; padding: .6rem .8rem; margin-top: .75rem; background: var(--sheet); font-size: .95rem; min-width: 0; }
 .tree-strip:empty { padding: 0; border: 0; margin: 0; }
-.tree-strip__icon { color: var(--pen); font-size: .85rem; }
-.tree-strip__text { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
-.tree-strip__go { padding-inline: 0; min-height: 36px; }
+.tree-strip__row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; min-width: 0; }
+.tree-strip__pic { display: flex; flex-direction: column; align-items: flex-start; gap: .2rem; flex: 0 1 260px; min-width: 0; max-width: 100%; }
+.tree-strip__map { display: block; width: 100%; max-width: 260px; height: auto; max-height: 11rem; }
+.tree-strip__where { display: flex; align-items: center; gap: .35rem; font-weight: 700; font-size: .9rem; overflow-wrap: anywhere; }
+.tree-strip__col { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; flex: 1 1 14rem; min-width: 0; }
+.tree-strip__icon { color: var(--rc, var(--pen)); font-size: .85rem; }
+.tree-strip__text { min-width: 0; overflow-wrap: anywhere; }
+.tree-strip__go { min-height: 44px; }
 .tree-came h4 { margin-bottom: .2rem; }
 .tree-came li { padding: .25rem 0; border-top: 1px dashed var(--rule); font-size: .92rem; }
 @media (forced-colors: active) { .tree-strip { border-left-color: Highlight; } .tree-strip__icon { color: Highlight; } }
-@media (prefers-reduced-motion: reduce) { .tree-node--refresh { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .te-st-refresh .te-skill { animation: none; } }
 .diag { border: 2px solid var(--pen); border-radius: 12px; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .55rem; background: var(--pen-soft); }
 .diag h3 { font-size: 1.1rem; }
 .diag h3:focus { outline: none; }
@@ -616,18 +590,15 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .tool.is-earned { border-style: solid; border-color: var(--ok); background: var(--ok-soft); color: var(--ink); }
 .tool__icon { flex: none; width: 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center; border: 1px solid currentColor; font-weight: 700; }
 .tree-details__nick { color: var(--ink-2); font-size: .92rem; }
-.tree-node.just-opened { animation: node-open 1.2s ease-out 1; }
+.tree-node.just-opened { animation: node-open 1.2s ease-out 1; position: relative; z-index: 2; }
 @keyframes node-open { 0% { transform: scale(.85); box-shadow: 0 0 0 0 var(--pen); } 50% { transform: scale(1.06); box-shadow: 0 0 0 8px var(--pen-soft); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .rocket--launch, .tree-node.just-opened { animation: none; } .tree-node.just-opened { outline: 3px solid var(--pen); outline-offset: 2px; } }
 @media (max-width: 30rem) { .hud-main { grid-template-columns: minmax(0, 1fr); } }
 @media (forced-colors: active) { .rocket__part.is-built { stroke: CanvasText; } .rocket__up, .rocket__trail { stroke: CanvasText; } .rocket__deco, .rocket-map__here { fill: CanvasText; } .rocket-map__stop.is-passed { fill: CanvasText; } .rocket-map__stop.is-here { stroke: Highlight; } .hud-ready__bar span { background: Highlight; } .tool.is-earned { border-color: Highlight; } }
 @media (forced-colors: active) {
-  .tree-node[aria-current="true"], .tree-node.is-related { border-color: Highlight; }
-  .tree-link.is-related { stroke: Highlight; }
-  .tree-link { stroke: CanvasText; }
-  .tree-branch-bg, .tree-band-bg { fill: Canvas; }
-  .tree-node--open, .tree-node--working, .tree-node--done, .tree-node--refresh { border-color: CanvasText; }
-  .tree-node--refresh { outline: 3px dashed Highlight; outline-offset: 3px; }
+  .tree-node[aria-current="true"] { border-color: Highlight; outline: 3px solid Highlight; outline-offset: 1px; }
+  .te-st-refresh .te-skill { outline: 3px dashed Highlight; outline-offset: 3px; box-shadow: none; }
+  .tree-legend__icon, .tree-strip { border-color: CanvasText; }
 }
 
 @media (max-width: 30rem) {
@@ -717,7 +688,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .tree-stuck p { margin: 0 0 .4rem; }
 .tree-stuck ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
 .tree-node--suggest { outline: 3px dashed var(--pen); outline-offset: 3px; }
-.tree-node__suggest { display: inline-block; margin-top: .2rem; padding: 0 .4rem; border: 1px solid var(--pen); border-radius: 999px; font-size: .72rem; font-weight: 700; color: var(--pen); background: var(--pen-soft); }
+.tree-node__suggest { display: inline-block; margin-top: .2rem; padding: 0 .4rem; border: 1px solid var(--pen); border-radius: 999px; font-size: .78rem; font-weight: 700; color: var(--pen); background: var(--pen-soft); }
 @media (forced-colors: active) {
   .tree-stuck { border-color: CanvasText; }
   .tree-node--suggest { outline: 3px dashed Highlight; }
@@ -759,3 +730,9 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .in-words__status { margin: .4rem 0 0; }
 .in-words__status:empty { display: none; }
 @media (forced-colors: active) { .in-words, .in-words__text { border-color: CanvasText; } }
+/* the tree's drawer is a bottom sheet below 1000 px: the whole tab gets room under it, so every part of the tab (the
+   climb, the rocket, the save code, the switches) can scroll up above the sheet */
+@media (max-width: 999.98px) {
+  #view-tree:has(.te-body.has-panel) { padding-bottom: 56vh; }
+  .te-student .te-body.has-panel { padding-bottom: 0; }
+}

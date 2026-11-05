@@ -1,8 +1,8 @@
 /*
- * Algebra Step Checker: the one config file for the skill tree (src/tree.js, the "Skill tree" tab).
- * T1: the layout (sizes in px, the order of the branches). T2: the progress rules (the done rule, what counts as help,
+ * Algebra Step Checker: the one config file for the skill tree (the "Skill tree" tab, drawn by src/tree-explorer.js in
+ * student mode; its own sizes, tiers and colors are src/tree-explorer-config.js). T1: the order of the branches. T2: the progress rules (the done rule, what counts as help,
  * which skills can be finished now, "working on it", the refresh glow). T3: the check-up's length. Part 2: the unlock check. T5: the game layer
- * (XP, streaks, the quest, Regents weights, abilities, the rocket, bosses). Change them here, not in the code. layout(skills, { config }) and the progress functions take overrides that merge into this file.
+ * (XP, streaks, the quest, Regents weights, abilities, the rocket, bosses). Change them here, not in the code. The progress functions take overrides that merge into this file.
  * UMD like src/engine.js: Node require / window.StepCheckTreeConfig. Plain ES5.
  */
 (function (root, factory) {
@@ -12,19 +12,8 @@
   'use strict';
 
   return {
-    layout: {
-      nodeW: 176,          // a skill's box; its name wraps onto at most 3 lines (the full name is in its label)
-      nodeH: 92,           // room for the name and a status line
-      gapX: 16,            // between two boxes side by side in one branch
-      gapY: 44,            // between rows, room for the lines
-      slots: 2,            // most boxes side by side in one branch row; more push the skill a row up
-      branchGap: 40,       // between two branches
-      bandGap: 64,         // between the lowest branch row and the foundations under it
-      labelH: 44,          // room for the branch names above the tree
-      pad: 20
-    },
-    // Branches left to right: the Regents units in teaching order. The grade 6-8 foundations are the roots, a band
-    // under all of them. A unit missing here goes on the right.
+    // The branches (regions) in teaching order: the Regents units. The grade 6-8 foundations are the roots, Ground work
+    // under all of them. A unit missing here goes last. The explorer orders its regions, roads and tie-breaks by it.
     roots: 'foundations',
     branches: ['number', 'expressions', 'linear-equations', 'systems', 'functions', 'linear-functions', 'exponential',
       'sequences', 'quadratics', 'statistics'],

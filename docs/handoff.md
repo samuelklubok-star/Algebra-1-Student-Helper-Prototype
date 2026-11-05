@@ -1136,6 +1136,88 @@ chips instead of cross-branch lines, the side drawer, "Set as goal", coming soon
 their branches and the rocket traveling the map; after every solved problem the Practice tab shows the "What you just
 practiced" mini-map, building on Part 1's "On your tree" strip. The save code and the progress rules don't change.
 
+## Algebra 1 plan, Part A: the explorer becomes the student tree tab (November 5, 2026; branch `step-f-tree-tab`, PR #43; Part B stacks on it)
+
+The "proposed next step" of the explorer handoff, built. The student page's "Skill tree" tab is now the explorer's design,
+drawn by the same code (`src/tree-explorer.js`, `src/tree-explorer-config.js`, `src/tree-explorer.css`) in a new student
+mode. Audit mode and `dist/tree-explorer.html` are unchanged (its 44 browser checks still pass). No skill node, link, done
+rule or save code changed (save code v1 loads as before), no dependency, no math.js change, nothing new stored or sent.
+
+- **What a student sees on the tree tab:** the check-up first, the legend, then the world map: 11 region cards with each
+  region's "n of m done" ring, the rocket's "You are here" badge on the region of the skill being worked on (else next on
+  the path, `src/game.js` `path()`), each branch's mission ("Mission: Locked / Ready for launch! / Launched") and
+  "Today's quest" on the regions of the quest's skills. Roads join the regions as in the explorer, without the audit link
+  counts. A region opens its climb: skills in rows from the bottom up with their state in words and an icon (Open, Working
+  on it, Done, Ready for a refresh, Locked; "n of 3 on your own" with dots while working), "★ Next on your path", "Bonus"
+  for the two enrichment skills, the quest tag, chips for what a skill needs from another region ("Needs: … · Ground work",
+  tap to go there), the mission at the top with "Try the launch" when it is ready, and Before / Next region buttons. A tap
+  opens the side drawer (a bottom sheet below 1000 px) with the page's own skill panel (status, "Practice this skill", the
+  unlock check, needs and opens with "go to" buttons, came up this visit, which move comes first, the balance picture,
+  the tutor view, the map review) and then "Set as goal" with the route listed and numbered on the climbs; what it needs
+  and opens is lit. "Find a skill" searches names in either language. Coming soon stays hidden behind "Show coming soon"
+  (none on the real map today). On a phone the map is a list from Ground work ("Start here") up. Below the tree: the
+  rocket bar, the quest and the missions lists, the save code and the toolbox, then the tutor view and map review switches.
+- **Hash links:** `#map`, `#branch-<region>`, `#skill-<id>` (the explorer's own format). A tap or a link draws at once and
+  the address follows with `history.pushState`, so Back steps through the tree's views. A link (typed, shared, or Back) opens
+  the tree tab, which only hides Practice, so work is never lost; a page opened with a tree link opens the tab after Practice
+  is set up. Switching tabs adds a history entry too (review fixes): opening the tree from Practice pushes the tree's view,
+  going back to Practice pushes an entry with no tree link, and Back or Forward to an entry with no tree link shows Practice
+  (a broken tree link like `#branch-nowhere` is left alone).
+- **"What you just practiced"** (Practice tab, `#tree-strip`, replaces Part 1's "On your tree" strip and keeps its
+  `strip-` words and its rules): after every finished problem, a mini-map of the main skill's region with the skill lit
+  and starred (`miniMap()`, a picture whose label is "Map of {branch}. {skill} is lit."), the region's name, the strip's
+  line, and "Open it on your tree", which opens the tree tab at that skill with its panel focused. While it shows, the green
+  box under "You solved it" leaves out its own progress line and "See it on the tree" (review fixes).
+- **For Part B (the picker hook, no picker UI):** `StepCheckTreeExplorer.mounted` (and the page's `tree.x`) has
+  `pick({ onPick(id), used: [ids], usedText, picked: [ids] })`: taps call `onPick` instead of opening the drawer, a skill in
+  `used` carries a chip with `usedText`, picked skills are `aria-pressed`; `pick(null)` ends it. `show('#map' | '#branch-…')`
+  opens it on the world map or a region. The words for the picker are Part B's to add.
+- **How the page builds it (size):** no second copy of the map or the problems is inlined. `pageData()` makes the model's
+  blob in the browser from `window.StepCheckSkillMap`, `StepCheckSkillMapEs`, `StepCheckData` (problem ids and skills only)
+  and the branch names in `src/strings.js`; the model is built once per language (`treeModel()` in `src/app.js`) and shared
+  with the mini-map. The page grew from about 3,309 KB to about 3,452 KB (the explorer's code and styles; `src/tree.js` left).
+- **Files:** `src/tree-explorer.js` (student mode in `mount`, `pageData`, `realStates`, `studentRegion`, `parseHash` with
+  `student`), `src/tree-explorer.css` (student styles; the explorer page's global rules scoped to `.te-page`),
+  `src/app.js` (the skill-tree section: `treeModel`, `treeMount`, `treeStates`, `treeDecorate`, `treeMarkers`, `showView`,
+  `treeHash`, `openTreeLink`, `selectSkill`, `focusSkill`, `renderTreeDetails(target)`, `renderStrip`/`practicedMap`,
+  `msMarks`), `src/shell.html`, `src/style.css`, `src/strings.js` (the `tx-` keys; `tree-intro` and `tree-scroll` reworded),
+  `src/tree-config.js` (the old canvas sizes removed), `build.js`, `test/tree-explorer.js`, `test/e2e.js`,
+  `test/strings-selftest.js` (lints the `tx-` keys too).
+- **`src/tree.js` and `test/tree.js`: removed.** After this change nothing on any page used the old canvas (`layout`,
+  `move`, `draw`, `icon`, `plainName`); keeping it would ship dead code in the 3.4 MB page and keep a test of a drawing no
+  student sees. Its checks moved to the new layout: every skill and link once, labels, keyboard, branch names in both
+  languages and ES5 are in `test/tree-explorer.js` (student block) and the rewritten e2e section 4f.
+- **Tests:** `npm test` all pass: `test/tree.js` 3,206 checks gone; `test/tree-explorer.js` 22,520 → 22,554; strings
+  lint 396 → 446 keys (2,655 → 2,705 translated); wording 8,755 → 8,855 strings (30,335 → 30,635 checks). Browser checks
+  1,068 → 1,091: section 4f rewritten for the new layout (65 tree-tab checks, 44 before), the old checks that tapped a
+  canvas box now show the box's region first through its hash link (`treeShow`/`treeOpen`/`treeStatus`/`treeAllStatus` in
+  `test/e2e.js`) and expect focus on the drawer's heading where they expected it on the box; the strip checks gained the
+  mini-map. One explorer check reads a scroll position to within a pixel (`nodeTop >= -1`).
+- **Check by hand:** the screenshots of this work (1280 and 390 px, light and dark, a new student and after a few solves,
+  and "What you just practiced") are listed in the PR.
+- **Review fixes** (11 commits, "Part A review fixes (n of 11)"):
+  1. Back, Forward or a typed link that opens the tree tab draws the whole tab (`renderTreeRest()`: the rocket bar, the
+     quest, the missions, the save code, the legend, the tutor summary, the check-up) and sets the explorer's model again
+     after a language change; before, only the map was drawn and the rest kept old numbers and words.
+  2. History: opening the tree from Practice pushes an entry (Back after "Open it on your tree" used to leave the page),
+     leaving for Practice pushes one (it used to overwrite the region's entry), and an entry with no tree link shows Practice.
+  3. A `#branch-…` link closes the skill drawer in student mode (Back to a region's entry left it open).
+  4. Roving tabindex: each climb is one Tab stop (the skill last focused or picked, else the first at the bottom); the arrow
+     keys move between skills, and Tab from a skill goes on to its own chips, then out. The climb's help line says so.
+  5. Escape in a drawer field with words typed in it (the unlock check's answer) no longer closes the drawer.
+  6. The toolbar's and the drawer's screen-reader names follow a language change.
+  7. The "You solved it" box no longer repeats the card's progress line and button (the card says it once, as its status).
+  8. A broken tree link on the tree tab is left alone (follow-up to 2).
+  9. The student-only styles (`.te-badge--here`, `.te-boss` wrap, the pressed ring, the refresh glow) are scoped under
+     `.te-student`; the explorer's phone bottom-sheet check is back to `nodeTop >= 0`.
+  10. No period after "!" in a card's label ("Mission: Ready for launch!"); in Spanish today's quest is "Reto de hoy"
+      (every `quest-` key, `game-quest`, `rk-next-quest`), so it no longer shares "Misión" with the missions; dead strings
+      (`tree-aria`, `tree-node-aria`, `tree-node-aria-bonus`), `.tree-names` and goList's unused argument removed.
+  11. `docs/privacy/privacy-review.md`: the address bar and Back history hold the tree view (a skill id) while the page is
+      open, nothing about the student's work. The picker hook (`api.pick`, `StepCheckTreeExplorer.mounted`) is kept for Part B.
+  Tests: browser checks 1,091 → 1,112 (21 new; the explorer page 44 → 45); strings lint 446 → 443 keys (2,705 → 2,702 translated); wording 8,855 → 8,849
+  strings (30,635 → 30,617 checks).
+
 ## Planned next work (from `docs/starter-issues.md`)
 
 - **#11 Engine gaps:** done in steps 9a and 9b, except one item:

@@ -127,14 +127,13 @@ the student fixes it themselves. See `README.md` for the full picture and
   later-day check is the teacher's, on paper, from the hand-off card's "Recheck on paper another day" list (the app
   never remembers students between visits). Thresholds: the `clicked` section. UMD (`window.StepCheckClicked`), plain
   ES5. Tested by `test/clicked.js`.
-- `src/tree.js`, `src/tree-config.js` – the skill tree (T1), the page's second tab ("Practice" / "Skill tree"):
-  `layout(skills)` (plain data: the foundations a band of roots at the bottom, one branch per unit, every skill at
-  least a row above the skills it needs, every line going up), `move(L, id, key)` (arrow keys, Home, End) and
-  `draw(L, doc, opts)` (the only DOM code: SVG lines under one button per skill). No progress yet, no storage, clock or
-  network. `src/tree-config.js` is the one config file for the tree (sizes, branch order; T2 adds the done rule). UMD
-  (`window.StepCheckTree`, `window.StepCheckTreeConfig`), plain ES5. `src/app.js`'s skill-tree section shows the tab
-  (switching only hides and shows, so work is never lost), the details panel and the English-only map review switch.
-  Tested by `test/tree.js` and `test/e2e.js`.
+- `src/tree-config.js` – the one config file for the skill tree tab (T1, the page's second tab, "Practice" / "Skill tree"):
+  the branch order (the explorer's regions follow it), the progress rules (T2), the check-up, the unlock check, the game
+  layer. UMD (`window.StepCheckTreeConfig`), plain ES5. Part A: the tab is the explorer's student mode (below); the old
+  canvas `src/tree.js` and `test/tree.js` were removed (nothing used them; their checks live on in `test/tree-explorer.js`
+  and `test/e2e.js`). `src/app.js`'s skill-tree section mounts it (`treeMount`, switching tabs only hides and shows, so work
+  is never lost), fills the drawer with the page's own panel (`renderTreeDetails`), adds its marks to each skill
+  (`treeDecorate`) and the missions and today's quest as markers (`treeMarkers`), and keeps the English-only map review.
 - `src/tree-explorer.js`, `src/tree-explorer-config.js`, `src/tree-explorer.html`, `src/tree-explorer.css` – the skill tree
   explorer (`dist/tree-explorer.html`): a clickable audit mockup of a redesigned skill tree from the real map, everything
   open. Not the student app and linked from no page (noindex; the owner publishes it for teachers). `model(data)` (plain
@@ -148,6 +147,19 @@ the student fixes it themselves. See `README.md` for the full picture and
   `path()`), `notesText()`, `parseHash()` (#map, #branch-…, #skill-…, #problem-…, #standard-…), and `mount(doc, data)`,
   the only DOM code. Notes live in memory and are copied only on request; nothing is stored or sent; no clock. Every number,
   tier, color token and state word is in `src/tree-explorer-config.js`. UMD (`window.StepCheckTreeExplorer`), plain ES5.
+  Part A, student mode (the student page's tree tab; audit mode in `dist/tree-explorer.html` is unchanged and the student
+  tab never shows it): `mount(doc, null, { mode: 'student', root, model, lang, t, states, details, decorate, markers, onShow,
+  onSelect, start })`: the world map (each region's "n of m done", the rocket's "You are here" on the region of the skill
+  being worked on or next on the path, mission and quest markers; on a phone a list from Ground work up), the climbs with
+  chips, the drawer (the page's panel, then "Set as goal" and its route), search, coming soon behind its switch
+  (`studentRegion()`), and hash links `#map`, `#branch-…`, `#skill-…` applied at once (`history.pushState`; a link opens the tree tab,
+  Back to an entry with no tree link shows Practice, and a broken tree link is left alone). Every word is a `tx-` key (or an older tree key) in `src/strings.js`. The page
+  builds the model in the browser with `pageData()` (no second copy of the map or the problems is inlined) and the states
+  with `realStates()` (the visit's `src/progress.js` record, `src/game.js` `path()`). The api: `render`, `show(hash)`,
+  `select(id)`, `focusSkill(id)`, `close`, `setModel` (language) and `pick({ onPick, used, usedText, picked })`, the hook a
+  later caller (Part B) uses to open the tree as a skill picker (taps call onPick, "used again" chips; no picker UI here).
+  "What you just practiced" on the Practice tab (`renderStrip` in `src/app.js`, `#tree-strip`) draws `miniMap()` with the
+  skill lit, its region and Part 1's strip words.
 - `scripts/tree-explorer-data.js` – builds the explorer's one data blob from the real files (read only): the map, Spanish
   names, branch names, every bank and pool problem with its skills and planted mistake (a hand-written problem's is the
   one the engine names on its sample, worked out here so the page needs no math.js), the catalog labels, per-skill counts
@@ -249,7 +261,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   template. Update the review when the dashboard collects or shows anything new.
 - `build.js` – builds `dist/algebra-step-checker.html` (Claude Artifact; with the pictures, explore, fading and
   click-record code inline, each skill's prerequisites as `window.StepCheckSkillPrereqs`, and the skill tree with the
-  whole skill map as `window.StepCheckSkillMap`), `dist/standalone.html`, `dist/teacher.html`, `dist/pictures-dev.html` (it copies
+  whole skill map as `window.StepCheckSkillMap`, drawn by `src/tree-explorer*.js`/`.css` in student mode), `dist/standalone.html`, `dist/teacher.html`, `dist/pictures-dev.html` (it copies
   the math.js `<script>` line from `src/shell.html`) and `dist/tree-explorer.html` (no math.js). `dist/` is committed; rebuild
   before committing.
 - `test/cases.js`, `test/run.js`, `test/terms-check.js` – engine tests (terms-check.js
@@ -270,9 +282,6 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `test/fading.js`, `test/clicked.js` – the practice path (1200 generated problems, worked lines, Finish lines,
   leaks across a visit, scripted and random students, config overrides) and the click record (scope, help kinds,
   the why question, config, a privacy fuzz). Both in `npm test`.
-- `test/tree.js` – the skill tree in Node (in `npm test`): every skill once, every line once and going up, no boxes
-  touching, each inside its branch, keyboard reach from every skill, `draw()` with a stand-in DOM, branch names in
-  both languages, ES5.
 - `test/progress.js` – the skill tree's progress rules in Node (in `npm test`): the catalog (all 141 can be finished
   now since Part 4, none coming soon, 4 open at the start; coming soon is tested on a trimmed catalog; the numbers move with the content and are printed by the test), the done rule and its config, locks, the tutor's unlock, working on it, the
   refresh glow, a student who finishes everything in order, a 4,000-event fuzz, privacy, ES5; Part 2 adds the
@@ -297,9 +306,11 @@ the student fixes it themselves. See `README.md` for the full picture and
   twice, Spanish, phone width and rotation, dark and forced colors, five-field class bodies only) and "Like terms
   practice" (V4: the path by keyboard only, Watch, Finish's "Done for you", On your own with the hint waiting and
   no card or explore button, the why question, "Open the frame", Spanish, phone, dark, forced colors, the teacher
-  rows, nothing stored or sent, five-field "custom" class bodies and nothing for Watch) and the skill tree tab (T1:
-  every skill and line once, keyboard, work kept across tabs, no page scroll sideways at 320 to 1280 px, Spanish,
-  dark, forced colors, `dist/standalone.html`) and the skill tree explorer (the map and each branch against the model,
+  rows, nothing stored or sent, five-field "custom" class bodies and nothing for Watch) and the skill tree tab (T1, Part A:
+  the world map, every skill and link once across the climbs (a line or a chip), keyboard, the drawer, hash links and
+  Back, search, "Set as goal", the picker hook, no audit pieces, work kept across tabs, no page scroll sideways at 320 to
+  1280 px, Spanish, dark, forced colors, `dist/standalone.html`; "What you just practiced" with its mini-map; the helpers
+  `treeShow`/`treeOpen`/`treeStatus` show a skill's region through its hash link first) and the skill tree explorer (the map and each branch against the model,
   keyboard only, problems, standards, the student preview, notes, 320 to 1280 px, dark, forced colors, Spanish).
 - `test/wording.js` – every student-facing string in both languages (strings, hints, stories, examples, warm-ups,
   engine messages): at most two sentences (a story at most three plus the question), never "wrong", "incorrect" or

@@ -472,30 +472,11 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .view-tab__icon { font-size: .9em; color: var(--pen); }
 .view { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
 
-/* the skill tree: a scroll box at full size, lines under one button per skill */
-.tree-intro, .tree-scroll-note, .tree-names { color: var(--ink-2); max-width: 44rem; }
-.tree-names:empty { display: none; }
-.tree-scroll { position: relative; overflow: auto; max-height: min(72vh, 46rem); min-height: 16rem; border: 1px solid var(--rule); border-radius: 12px; background: var(--desk); overscroll-behavior: contain; }
-.tree-canvas { position: relative; }
-.tree-links { position: absolute; inset: 0; display: block; }
-.tree-branch-bg { fill: var(--sheet); opacity: .55; }
-.tree-branch-bg--alt { opacity: .9; }
-.tree-band-bg { fill: var(--grid); opacity: .7; }
-.tree-link { fill: none; stroke: var(--ink-3); stroke-width: 1.5; opacity: .75; }
-.tree-link--cross { stroke-dasharray: 5 5; opacity: .3; }
-.tree-link.is-related { stroke: var(--pen); stroke-width: 3; opacity: 1; stroke-dasharray: none; }
-.tree-branch-name { position: absolute; font-family: var(--font-display); font-weight: 700; font-size: 1rem; color: var(--ink); text-align: center; line-height: 1.2; }
-.tree-branch-name--roots { color: var(--ink-2); }
-.tree-node { position: absolute; display: flex; flex-direction: column; justify-content: center; gap: .15rem; padding: .45rem .6rem; border: 1.5px solid var(--rule); border-radius: 10px; background: var(--sheet); color: var(--ink); text-align: left; font-size: .8rem; line-height: 1.25; cursor: pointer; box-shadow: var(--shadow); }
-.tree-node:hover { border-color: var(--ink-3); }
-.tree-node--root { background: var(--sheet); border-style: solid; }
-.tree-node--bonus { border-style: dashed; }
-.tree-node.is-related { border-color: var(--pen); }
-.tree-node[aria-current="true"] { border-color: var(--pen); box-shadow: 0 0 0 3px var(--pen-soft), var(--shadow); }
-.tree-node__name { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-weight: 600; }
-.is-review .tree-node__name { -webkit-line-clamp: 2; }
-.tree-node__badge { font-size: .78rem; font-weight: 700; color: var(--ink-2); }   /* the small words on a box stay at 12 px or more */
-.tree-node__meta { font-size: .68rem; color: var(--ink-2); font-family: ui-monospace, Menlo, Consolas, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the skill tree (Part A): the explorer's world map and climbs (src/tree-explorer.css) with this page's skill panel in
+   the drawer; the marks the page adds to a skill's button (.tree-node: the tutor view, the map review, a smaller step) */
+.tree-intro, .tree-scroll-note { color: var(--ink-2); max-width: 44rem; }
+.tree-node__meta { display: block; max-width: 100%; font-size: .75rem; color: var(--ink-2); font-family: ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.te-student .te-st-refresh .te-skill { box-shadow: 0 0 0 4px var(--mark), var(--shadow); animation: tree-glow 2.4s ease-in-out infinite; }
 .tree-details { border: 1px solid var(--rule); border-radius: 12px; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .6rem; }
 .tree-details h3 { font-size: 1.1rem; }
 .tree-details__branch { color: var(--ink-2); font-size: .92rem; }
@@ -509,25 +490,12 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .tree-review dt { font-weight: 700; color: var(--ink-2); }
 .tree-review dd { margin: 0; overflow-wrap: anywhere; }
 /* progress on the tree (T2): every state has an icon and words; the look only adds to them */
-.tree-node__status { display: inline-flex; align-items: center; gap: .3rem; font-size: .78rem; font-weight: 700; color: var(--ink-2); }
-.tree-icon { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.tree-node--open { border-color: var(--pen); border-width: 2px; }
-.tree-node--open .tree-node__status { color: var(--pen); }
-.tree-node--working { border-color: var(--pen); border-width: 2px; background: var(--mark-soft); }
-.tree-node--done { border-color: var(--ok); border-width: 2px; background: var(--ok-soft); }
-.tree-node--done .tree-node__status { color: var(--ok); }
-.tree-node--refresh { border-color: var(--ok); border-width: 2px; background: var(--ok-soft); box-shadow: 0 0 0 4px var(--mark), var(--shadow); animation: tree-glow 2.4s ease-in-out infinite; }
-.tree-node--refresh .tree-node__status { color: var(--ink); }
 @keyframes tree-glow { 50% { box-shadow: 0 0 0 7px var(--mark-soft), var(--shadow); } }
-.tree-node--locked { background: var(--desk); box-shadow: none; }
-.tree-node--locked .tree-node__name { color: var(--ink-2); font-weight: 500; }
-.tree-node--soon { background: var(--desk); border-style: dotted; box-shadow: none; }
-.tree-node--soon .tree-node__name { color: var(--ink-2); font-weight: 500; }
 .tree-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-size: .88rem; color: var(--ink-2); }
 .tree-legend__item { display: inline-flex; align-items: center; gap: .35rem; }
-.tree-legend__item .tree-icon { width: 16px; height: 16px; }
-.tree-legend__item--open .tree-icon, .tree-legend__item--working .tree-icon { color: var(--pen); }
-.tree-legend__item--done .tree-icon, .tree-legend__item--refresh .tree-icon { color: var(--ok); }
+.tree-legend__icon { display: inline-grid; place-items: center; min-width: 1.4rem; height: 1.4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); color: var(--ink); font-weight: 700; }
+.tree-legend__item--open .tree-legend__icon, .tree-legend__item--working .tree-legend__icon { border-color: var(--pen); }
+.tree-legend__item--done .tree-legend__icon, .tree-legend__item--refresh .tree-legend__icon { border-color: var(--ok); }
 .tree-status { border-left: 4px solid var(--rule); padding: .2rem 0 .2rem .8rem; display: flex; flex-direction: column; gap: .4rem; align-items: flex-start; }
 .tree-status--open, .tree-status--working { border-left-color: var(--pen); }
 .tree-status--done, .tree-status--refresh { border-left-color: var(--ok); }
@@ -546,15 +514,21 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 /* Tree, part 1: the "On your tree" strip under the feedback box after a finished problem (one line that wraps on a
    phone, and the button to its node), and "Came up this visit" on a skill's details. An empty strip takes no room but
    stays a live region, so the first line it shows is read once. */
-.tree-strip { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem; border: 1px solid var(--rule); border-left: 4px solid var(--pen); border-radius: 12px; padding: .55rem .8rem; margin-top: .75rem; background: var(--sheet); font-size: .95rem; min-width: 0; }
+/* "What you just practiced" (Part A): the region's mini-map with the skill lit, its name, the strip's words, the link */
+.tree-strip { display: flex; flex-direction: column; gap: .4rem; border: 1px solid var(--rule); border-left: 6px solid var(--rc, var(--pen)); border-radius: 12px; padding: .6rem .8rem; margin-top: .75rem; background: var(--sheet); font-size: .95rem; min-width: 0; }
 .tree-strip:empty { padding: 0; border: 0; margin: 0; }
-.tree-strip__icon { color: var(--pen); font-size: .85rem; }
-.tree-strip__text { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
-.tree-strip__go { padding-inline: 0; min-height: 36px; }
+.tree-strip__row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; min-width: 0; }
+.tree-strip__pic { display: flex; flex-direction: column; align-items: flex-start; gap: .2rem; flex: 0 1 260px; min-width: 0; max-width: 100%; }
+.tree-strip__map { display: block; width: 100%; max-width: 260px; height: auto; max-height: 11rem; }
+.tree-strip__where { display: flex; align-items: center; gap: .35rem; font-weight: 700; font-size: .9rem; overflow-wrap: anywhere; }
+.tree-strip__col { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; flex: 1 1 14rem; min-width: 0; }
+.tree-strip__icon { color: var(--rc, var(--pen)); font-size: .85rem; }
+.tree-strip__text { min-width: 0; overflow-wrap: anywhere; }
+.tree-strip__go { min-height: 44px; }
 .tree-came h4 { margin-bottom: .2rem; }
 .tree-came li { padding: .25rem 0; border-top: 1px dashed var(--rule); font-size: .92rem; }
 @media (forced-colors: active) { .tree-strip { border-left-color: Highlight; } .tree-strip__icon { color: Highlight; } }
-@media (prefers-reduced-motion: reduce) { .tree-node--refresh { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .te-st-refresh .te-skill { animation: none; } }
 .diag { border: 2px solid var(--pen); border-radius: 12px; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .55rem; background: var(--pen-soft); }
 .diag h3 { font-size: 1.1rem; }
 .diag h3:focus { outline: none; }
@@ -627,18 +601,15 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .tool.is-earned { border-style: solid; border-color: var(--ok); background: var(--ok-soft); color: var(--ink); }
 .tool__icon { flex: none; width: 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center; border: 1px solid currentColor; font-weight: 700; }
 .tree-details__nick { color: var(--ink-2); font-size: .92rem; }
-.tree-node.just-opened { animation: node-open 1.2s ease-out 1; }
+.tree-node.just-opened { animation: node-open 1.2s ease-out 1; position: relative; z-index: 2; }
 @keyframes node-open { 0% { transform: scale(.85); box-shadow: 0 0 0 0 var(--pen); } 50% { transform: scale(1.06); box-shadow: 0 0 0 8px var(--pen-soft); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .rocket--launch, .tree-node.just-opened { animation: none; } .tree-node.just-opened { outline: 3px solid var(--pen); outline-offset: 2px; } }
 @media (max-width: 30rem) { .hud-main { grid-template-columns: minmax(0, 1fr); } }
 @media (forced-colors: active) { .rocket__part.is-built { stroke: CanvasText; } .rocket__up, .rocket__trail { stroke: CanvasText; } .rocket__deco, .rocket-map__here { fill: CanvasText; } .rocket-map__stop.is-passed { fill: CanvasText; } .rocket-map__stop.is-here { stroke: Highlight; } .hud-ready__bar span { background: Highlight; } .tool.is-earned { border-color: Highlight; } }
 @media (forced-colors: active) {
-  .tree-node[aria-current="true"], .tree-node.is-related { border-color: Highlight; }
-  .tree-link.is-related { stroke: Highlight; }
-  .tree-link { stroke: CanvasText; }
-  .tree-branch-bg, .tree-band-bg { fill: Canvas; }
-  .tree-node--open, .tree-node--working, .tree-node--done, .tree-node--refresh { border-color: CanvasText; }
-  .tree-node--refresh { outline: 3px dashed Highlight; outline-offset: 3px; }
+  .tree-node[aria-current="true"] { border-color: Highlight; outline: 3px solid Highlight; outline-offset: 1px; }
+  .te-st-refresh .te-skill { outline: 3px dashed Highlight; outline-offset: 3px; box-shadow: none; }
+  .tree-legend__icon, .tree-strip { border-color: CanvasText; }
 }
 
 @media (max-width: 30rem) {
@@ -728,7 +699,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .tree-stuck p { margin: 0 0 .4rem; }
 .tree-stuck ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
 .tree-node--suggest { outline: 3px dashed var(--pen); outline-offset: 3px; }
-.tree-node__suggest { display: inline-block; margin-top: .2rem; padding: 0 .4rem; border: 1px solid var(--pen); border-radius: 999px; font-size: .72rem; font-weight: 700; color: var(--pen); background: var(--pen-soft); }
+.tree-node__suggest { display: inline-block; margin-top: .2rem; padding: 0 .4rem; border: 1px solid var(--pen); border-radius: 999px; font-size: .78rem; font-weight: 700; color: var(--pen); background: var(--pen-soft); }
 @media (forced-colors: active) {
   .tree-stuck { border-color: CanvasText; }
   .tree-node--suggest { outline: 3px dashed Highlight; }
@@ -770,6 +741,12 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .in-words__status { margin: .4rem 0 0; }
 .in-words__status:empty { display: none; }
 @media (forced-colors: active) { .in-words, .in-words__text { border-color: CanvasText; } }
+/* the tree's drawer is a bottom sheet below 1000 px: the whole tab gets room under it, so every part of the tab (the
+   climb, the rocket, the save code, the switches) can scroll up above the sheet */
+@media (max-width: 999.98px) {
+  #view-tree:has(.te-body.has-panel) { padding-bottom: 56vh; }
+  .te-student .te-body.has-panel { padding-bottom: 0; }
+}
 
 /* Visual models (src/pictures.js): algebra tiles, term groups, number lines, symbol chips.
    Builds on the tokens in style.css (--sheet, --ink, --ink-2, --ink-3, --font-body).
@@ -13126,10 +13103,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     // the Practice / Skill tree tabs and the skill tree (T1); skill names and descriptions stay English until T6
     'aria-views': 'Sections', 'view-practice': 'Practice', 'view-tree': 'Skill tree',
     'tree-title': 'Your skill tree',
-    'tree-intro': 'Each box is one skill. A line joins a skill to a skill it needs first, below it.',
-    'tree-scroll': 'Scroll inside the tree to see all of it. Use the arrow keys to move from skill to skill.',
-    'tree-aria': 'Skills, from the starting skills at the bottom to the hardest at the top',
-    'tree-node-aria': '{name}. {branch}, {status}.', 'tree-node-aria-bonus': '{name}. {branch}, bonus skill, {status}.',
+    'tree-intro': 'Each region on the map is one part of Algebra 1. Open a region to climb it one skill at a time, from the bottom up.',
+    'tree-scroll': 'Pick a skill to see what it needs first and what it opens up.',
     // progress on the tree (T2)
     'tree-legend': 'What the marks mean',
     'tree-st-locked': 'Locked', 'tree-st-open': 'Open', 'tree-st-working': 'Working on it', 'tree-st-done': 'Done',
@@ -13331,6 +13306,28 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'tree-needs': 'Needs first', 'tree-opens': 'Opens up',
     'tree-needs-none': 'Nothing. This is a starting skill.', 'tree-opens-none': 'Nothing more. This is a top skill.',
     'tree-go-aria': 'Go to {name} in the tree',
+    // the tree tab as a world map and a climb per region (src/tree-explorer.js student mode, Algebra 1 plan Part A)
+    'tx-bar-aria': 'Find a skill', 'tx-panel-aria': 'About this skill',
+    'tx-search': 'Find a skill', 'tx-search-try': 'Try “slope” or “factor”', 'tx-search-list': 'Skills that match', 'tx-search-none': 'No skill matches.',
+    'tx-search-help': 'Type part of a skill name. Press Enter to go to the first one, or the down arrow to pick one.',
+    'tx-show-soon': 'Show coming soon',
+    'tx-map': 'World map', 'tx-map-note': 'Tap a region to climb it. Every region builds on Ground work.',
+    'tx-card-done': '{n} of {total} done', 'tx-here': 'You are here', 'tx-lit': '{n} lit', 'tx-open-region': 'Open this region.', 'tx-ground': 'Everything starts here.',
+    'tx-tier-0': 'Start here', 'tx-tier-1': 'First level', 'tx-tier-2': 'Second level', 'tx-tier-3': 'Top level',
+    'tx-mission-card': 'Mission: {state}', 'tx-mission-top': 'Mission at the top:',
+    'tx-lit-skill': '{skill} is lit, with what it needs (↓) and what it opens (↑).', 'tx-lit-goal': 'Your goal: {skill}. Its route is lit, step by step from the bottom up.',
+    'tx-lit-clear': 'Clear the highlight',
+    'tx-role-selected': 'Picked', 'tx-role-need': 'Needed first', 'tx-role-opens': 'Opens up', 'tx-role-step': 'Step {n}', 'tx-role-goal': 'Goal',
+    'tx-own': '{n} of {need} on your own',
+    'tx-needs': 'Needs:', 'tx-chips-aria': 'Needs from other regions', 'tx-chip-aria': 'Needs {skill}, in {region}. Go there.',
+    'tx-regions': 'Regions', 'tx-back-map': '← World map', 'tx-prev': '← Before: {name}', 'tx-next': 'Next: {name} →',
+    'tx-climb': '{n} skills, climbing from the bottom up.', 'tx-climb-one': '{n} skill, climbing from the bottom up.',
+    'tx-climb-help': 'A chip names a skill it needs from another region. Arrow keys move between skills, and Tab goes on to a skill’s chips.',
+    'tx-soon-hidden': 'Coming soon hidden: {n}.',
+    'tx-close': 'Close', 'tx-close-aria': 'Close (Escape)',
+    'tx-goal-set': 'Set as goal', 'tx-goal-clear': 'Goal set: clear it', 'tx-goal-said': 'Goal set. Its route is lit and listed below.', 'tx-goal-cleared': 'Goal cleared.',
+    'tx-route': 'Route to this goal: {n} steps, from the bottom up',
+    'tx-practiced': 'What you just practiced', 'tx-mini-aria': 'Map of {branch}. {skill} is lit.',
     'branch-foundations': 'Ground work (grades 6–8)', 'branch-number': 'Numbers and roots', 'branch-expressions': 'Expressions and polynomials',
     'branch-linear-equations': 'Equations and inequalities', 'branch-systems': 'Systems', 'branch-functions': 'Functions',
     'branch-linear-functions': 'Lines and graphs', 'branch-exponential': 'Growth and decay', 'branch-sequences': 'Patterns and sequences',
@@ -14089,10 +14086,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'tab-custom': 'Tu problema',
     'aria-views': 'Secciones', 'view-practice': 'Práctica', 'view-tree': 'Árbol de habilidades',
     'tree-title': 'Tu árbol de habilidades',
-    'tree-intro': 'Cada caja es una habilidad. Una línea une una habilidad con otra que necesita antes, más abajo.',
-    'tree-scroll': 'Desplázate dentro del árbol para verlo todo. Usa las flechas para ir de una habilidad a otra.',
-    'tree-aria': 'Habilidades, desde las de inicio abajo hasta las más difíciles arriba',
-    'tree-node-aria': '{name}. {branch}, {status}.', 'tree-node-aria-bonus': '{name}. {branch}, habilidad extra, {status}.',
+    'tree-intro': 'Cada región del mapa es una parte de Álgebra 1. Abre una región para subirla habilidad por habilidad, desde abajo.',
+    'tree-scroll': 'Elige una habilidad para ver qué necesita antes y qué abre.',
     'tree-legend': 'Qué significan las marcas',
     'tree-st-locked': 'Cerrada', 'tree-st-open': 'Abierta', 'tree-st-working': 'Trabajando en ella', 'tree-st-done': 'Hecha',
     'tree-st-refresh': 'Lista para repasar', 'tree-st-soon': 'Muy pronto',
@@ -14187,7 +14182,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'rk-map-aria': 'Mapa del viaje: en {stop}, parada {n} de {all}.',
     'rk-next-problem': 'Siguiente mejora: resuelve {n} problema más para {what}.', 'rk-next-problems': 'Siguiente mejora: resuelve {n} problemas más para {what}.',
     'rk-next-skill': 'Siguiente pieza: termina una habilidad más para {what}.',
-    'rk-next-quest': 'Siguiente: termina la misión de hoy para {what}.',
+    'rk-next-quest': 'Siguiente: termina el reto de hoy para {what}.',
     'rk-next-streak': 'Siguiente: {n} día más de racha para una estela más larga.', 'rk-next-streaks': 'Siguiente: {n} días más de racha para una estela más larga.',
     'rk-next-launch': 'Siguiente viaje: resuelve una misión sin ayuda para llegar a {what}.',
     'rk-next-none': 'Todo está armado. Sigue volando.',
@@ -14200,15 +14195,15 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'rk-stop-pad': 'la plataforma', 'rk-stop-orbit': 'la órbita', 'rk-stop-moon': 'la Luna', 'rk-stop-mars': 'Marte', 'rk-stop-asteroids': 'el cinturón de asteroides', 'rk-stop-jupiter': 'Júpiter', 'rk-stop-saturn': 'Saturno',
     'hud-next': 'Lo siguiente en tu camino:',
     'hud-see': 'Verla en el árbol',
-    'quest-aria': 'Misión de hoy',
-    'quest-title': 'Misión de hoy (unos 10 minutos)',
+    'quest-aria': 'Reto de hoy',
+    'quest-title': 'Reto de hoy (unos 10 minutos)',
     'quest-skill': 'Resuelve {n} problemas de {skill} sin pistas.',
     'quest-count': '({n} de {need})',
     'quest-refresh': 'Repasa {skill}: resuelve un problema sin pistas.',
     'quest-none': 'Haz la prueba inicial o practica cualquier habilidad abierta.',
-    'quest-reward': 'Termina la misión y gana {xp} XP.',
-    'quest-done': '¡Misión terminada! Ganaste {xp} XP hoy.',
-    'quest-go': 'Empezar la misión',
+    'quest-reward': 'Termina el reto y gana {xp} XP.',
+    'quest-done': '¡Reto terminado! Ganaste {xp} XP hoy.',
+    'quest-go': 'Empezar el reto',
     'missions-aria': 'Lanzamientos',
     'missions-title': 'Lanzamientos',
     'mission-locked': 'Termina {n} habilidades más para abrir el lanzamiento.',
@@ -14236,7 +14231,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'ab-formula-key-tip': 'Cuando factorizar es difícil, la fórmula cuadrática funciona con toda cuadrática.',
     'game-xp': '+{n} XP en total.',
     'game-ability': 'Nueva herramienta en tu caja: {name}.',
-    'game-quest': '¡La misión de hoy está terminada!',
+    'game-quest': '¡El reto de hoy está terminado!',
     'game-streak': 'Racha: {n} días.', 'game-streak-one': 'Empezó tu racha: 1 día.',
     'game-streak-freeze': 'Racha: {n} días. Un día de pausa cubrió el día que faltaste.',
     'game-launch': '¡Despegue! Terminaste el lanzamiento de {branch}.',
@@ -14286,6 +14281,27 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'tree-needs': 'Necesita antes', 'tree-opens': 'Abre',
     'tree-needs-none': 'Nada. Es una habilidad de inicio.', 'tree-opens-none': 'Nada más. Es una habilidad de arriba.',
     'tree-go-aria': 'Ir a {name} en el árbol',
+    'tx-bar-aria': 'Busca una habilidad', 'tx-panel-aria': 'Sobre esta habilidad',
+    'tx-search': 'Busca una habilidad', 'tx-search-try': 'Prueba «pendiente» o «factorizar»', 'tx-search-list': 'Habilidades que coinciden', 'tx-search-none': 'Ninguna habilidad coincide.',
+    'tx-search-help': 'Escribe parte del nombre de una habilidad. Pulsa Enter para ir a la primera, o la flecha hacia abajo para elegir una.',
+    'tx-show-soon': 'Mostrar las que llegan pronto',
+    'tx-map': 'Mapa del mundo', 'tx-map-note': 'Toca una región para subirla. Cada región se apoya en las Bases.',
+    'tx-card-done': '{n} de {total} hechas', 'tx-here': 'Estás aquí', 'tx-lit': '{n} iluminadas', 'tx-open-region': 'Abre esta región.', 'tx-ground': 'Todo empieza aquí.',
+    'tx-tier-0': 'Empieza aquí', 'tx-tier-1': 'Primer nivel', 'tx-tier-2': 'Segundo nivel', 'tx-tier-3': 'Nivel más alto',
+    'tx-mission-card': 'Misión: {state}', 'tx-mission-top': 'Misión en la cima:',
+    'tx-lit-skill': '{skill} está iluminada, con lo que necesita (↓) y lo que abre (↑).', 'tx-lit-goal': 'Tu meta: {skill}. Su camino está iluminado, paso a paso desde abajo.',
+    'tx-lit-clear': 'Quitar la luz',
+    'tx-role-selected': 'Elegida', 'tx-role-need': 'Se necesita antes', 'tx-role-opens': 'Abre', 'tx-role-step': 'Paso {n}', 'tx-role-goal': 'Meta',
+    'tx-own': '{n} de {need} por tu cuenta',
+    'tx-needs': 'Necesita:', 'tx-chips-aria': 'Lo que necesita de otras regiones', 'tx-chip-aria': 'Necesita {skill}, en {region}. Ve allí.',
+    'tx-regions': 'Regiones', 'tx-back-map': '← Mapa del mundo', 'tx-prev': '← Antes: {name}', 'tx-next': 'Siguiente: {name} →',
+    'tx-climb': '{n} habilidades, subiendo desde abajo.', 'tx-climb-one': '{n} habilidad, subiendo desde abajo.',
+    'tx-climb-help': 'Una etiqueta nombra una habilidad que necesita de otra región. Las flechas te mueven entre habilidades, y Tab pasa a sus etiquetas.',
+    'tx-soon-hidden': 'Ocultas porque llegan pronto: {n}.',
+    'tx-close': 'Cerrar', 'tx-close-aria': 'Cerrar (Escape)',
+    'tx-goal-set': 'Elegir como meta', 'tx-goal-clear': 'Meta elegida: quitarla', 'tx-goal-said': 'Meta elegida. Su camino está iluminado y en la lista de abajo.', 'tx-goal-cleared': 'Meta quitada.',
+    'tx-route': 'Camino a esta meta: {n} pasos, desde abajo',
+    'tx-practiced': 'Lo que acabas de practicar', 'tx-mini-aria': 'Mapa de {branch}. {skill} está iluminada.',
     'branch-foundations': 'Bases (grados 6–8)', 'branch-number': 'Números y raíces', 'branch-expressions': 'Expresiones y polinomios',
     'branch-linear-equations': 'Ecuaciones y desigualdades', 'branch-systems': 'Sistemas', 'branch-functions': 'Funciones',
     'branch-linear-functions': 'Rectas y gráficas', 'branch-exponential': 'Crecimiento y decaimiento', 'branch-sequences': 'Patrones y sucesiones',

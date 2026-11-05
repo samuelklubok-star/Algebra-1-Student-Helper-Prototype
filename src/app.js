@@ -3478,24 +3478,36 @@
     pill.textContent = AI.usable() ? t('pill-on') : t('pill-off');
   }
 
-  // ---------------------------------------------------------------- Practice / Skill tree tabs, the skill tree (T1, T2)
+  // ---------------------------------------------------------------- Practice / Skill tree tabs, the skill tree (T1, T2, Part A)
   // Two tabs over the page: "Practice" (everything above) and "Skill tree". Switching only hides one and shows the
-  // other, so the work in progress stays as it was. The tree is drawn by StepCheckTree (src/tree.js) from the whole
-  // skill map (window.StepCheckSkillMap, from data/skills.json). Progress for this visit (T2) is StepCheckProgress
-  // (src/progress.js, rules in src/tree-config.js): practice results update it (progressCheck, noteHelp, the
-  // explanation), and "Practice this skill" opens a problem of the skill on the Practice tab. Nothing is stored: the
-  // record, the map review and the tutor view are for this visit only.
-  var TR = window.StepCheckTree, MAP = window.StepCheckSkillMap, PG = window.StepCheckProgress;
-  var tree = { view: 'practice', layout: null, selected: null, review: false, tutor: false, drawn: false, cat: null, prog: null, unlock: null, unlockUsed: {}, unlockLog: [],
+  // other, so the work in progress stays as it was. The tree is the explorer's student mode (src/tree-explorer.js,
+  // Algebra 1 plan Part A): a world map of the regions, a climb per region, chips for what a skill needs from another
+  // region, the side drawer with this page's own skill panel, search, "Set as goal" and hash links (#map, #branch-…,
+  // #skill-…; a link opens the tree tab, which only hides Practice). Its model is built here, in the browser, from what
+  // the page already has (window.StepCheckSkillMap, StepCheckSkillMapEs, StepCheckData, the branch names in
+  // src/strings.js). Progress for this visit (T2) is StepCheckProgress (src/progress.js, rules in src/tree-config.js):
+  // practice results update it (progressCheck, noteHelp, the explanation), and "Practice this skill" opens a problem of
+  // the skill on the Practice tab. Nothing is stored: the record, the map review and the tutor view are for this visit only.
+  var TE = window.StepCheckTreeExplorer, MAP = window.StepCheckSkillMap, PG = window.StepCheckProgress;
+  var tree = { view: 'practice', selected: null, review: false, tutor: false, cat: null, prog: null, unlock: null, unlockUsed: {}, unlockLog: [], xm: {}, x: null, index: null,
     meta: { xp: 0, streak: 0, streakDay: null, freezes: 0, abilities: [], solved: 0, quests: 0, helped: 0 } };   // helped: this visit's solves with help (memory only, not in the save code)
-  function treeReady() { return !!(TR && MAP && MAP.length); }
+  function treeReady() { return !!(TE && MAP && MAP.length); }
   function progReady() { return !!(treeReady() && PG && tree.cat); }
   function branchName(unit) { var k = 'branch-' + unit, w = t(k); return w === k ? unit : w; }
-  function treeNode(id) { return $('tree-scroll').querySelector('.tree-node[data-id="' + id + '"]'); }
+  // Each skill as the panel reads it: its plain name (the map marks the two enrichment skills "[enrichment]"; the tree
+  // calls them bonus), its region, what it needs and what it opens
+  var BONUS_TAG = /\s*\[enrichment\]\s*$/;
+  function treeIndex() {
+    if (tree.index) return tree.index;
+    var by = {};
+    MAP.forEach(function (sk) { by[sk.id] = { id: sk.id, name: String(sk.name).replace(BONUS_TAG, ''), unit: sk.unit, bonus: BONUS_TAG.test(String(sk.name)), prerequisites: (sk.prerequisites || []).slice(), needs: [] }; });
+    MAP.forEach(function (sk) { (sk.prerequisites || []).forEach(function (p) { if (by[p]) by[p].needs.push(sk.id); }); });
+    return (tree.index = by);
+  }
   // A skill's name and description in the page's language (T6: Spanish from data/skills-es.json, window.StepCheckSkillMapEs);
   // the tutor view and the map review stay English (skillNameEn)
   var MAP_ES = window.StepCheckSkillMapEs || {};
-  function skillNameEn(id) { var n = tree.layout && tree.layout.byId[id]; return n ? n.name : TR && MAP ? TR.plainName(MAP.filter(function (x) { return x.id === id; })[0] || { name: id }) : id; }
+  function skillNameEn(id) { var n = treeReady() ? treeIndex()[id] : null; return n ? n.name : id; }
   function skillName(id) { return lang === 'es' && MAP_ES[id] && MAP_ES[id].name ? MAP_ES[id].name : skillNameEn(id); }
   function skillDescription(sk) { return lang === 'es' && MAP_ES[sk.id] && MAP_ES[sk.id].studentDescription ? MAP_ES[sk.id].studentDescription : sk.studentDescription; }
   function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -3507,7 +3519,16 @@
     });
     return (tree.problems = by);
   }
-
+  // The explorer's model in the page's language, built once per language from the page's own data (no second copy of the
+  // map or the problems is inlined) and shared by the tree tab and the "What you just practiced" mini-map
+  function treeModel() {
+    if (!treeReady()) return null;
+    if (tree.xm[lang]) return tree.xm[lang];
+    var names = { en: {}, es: {} };
+    MAP.forEach(function (sk) { ['en', 'es'].forEach(function (l) { var k = 'branch-' + sk.unit, w = T[l] && T[l][k]; names[l][sk.unit] = w || (T.en[k] || sk.unit); }); });
+    var data = TE.pageData({ skills: MAP, skillsEs: MAP_ES, branchNames: names, problems: D.problems, mistakes: D.mistakes, typedSkillIds: D.typedSkillIds || [] });
+    return (tree.xm[lang] = TE.model(data, { lang: lang, cat: tree.cat || undefined }));
+  }
   // ---- progress (T2)
   function progInit() {
     if (!treeReady() || !PG) return;
@@ -3588,11 +3609,12 @@
     state.strip = { key: problemKey(), skill: main, clean: clean, guess: guessed };   // the "On your tree" strip (Tree, part 1)
     A.stripInfo = { skill: main, clean: clean, guess: guessed };
   }
-  // The "On your tree" strip (Tree, part 1): after a Check that finished a problem, one line near the feedback box with
-  // the node the solve counted toward and what changed (the progress record's clean count against the done rule's
-  // need from src/tree-config.js; "done!" once the skill is done; the help wording when the solve had help), and a
-  // button that opens that node on the tree. One element (#tree-strip, role="status"): the next finish replaces it,
-  // resetWork clears it, and it is only redrawn when its words change, so a screen reader hears each line once.
+  // "What you just practiced" (Part A; it replaces Part 1's "On your tree" strip and keeps its words): after a Check that
+  // finished a problem, near the feedback box, a mini-map of the main skill's region with the skill lit (drawn from the
+  // explorer's model, src/tree-explorer.js miniMap), the region's name, the strip's line (the progress record's clean
+  // count against the done rule's need from src/tree-config.js; "done!" once the skill is done; the help wording when
+  // the solve had help), and "Open it on your tree". One element (#tree-strip, role="status"): the next finish replaces
+  // it, resetWork clears it, and it is only redrawn when its words change, so a screen reader hears each line once.
   function stripText() {
     var Sp = state.strip;
     if (!Sp || Sp.key !== problemKey() || !progReady()) return '';
@@ -3604,19 +3626,43 @@
     if (v.status === 'soon') return t('strip-soon', { skill: name });
     return t('strip-progress', { skill: name, n: Math.min(v.clean, v.need), need: v.need });
   }
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  function svgNode(name, attrs) { var e = document.createElementNS(SVG_NS, name); Object.keys(attrs).forEach(function (k) { if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, String(attrs[k])); }); return e; }
+  // the mini-map: the region's climb as dots (bottom row first), its lines, the skill lit and starred; a picture with
+  // its words as its label
+  function practicedMap(id) {
+    var M = treeModel(), unit = treeIndex()[id] && treeIndex()[id].unit, mm = M && unit ? TE.miniMap(M, unit, id) : null;
+    if (!mm) return null;
+    var svg = svgNode('svg', { 'class': 'te-mini tree-strip__map', viewBox: '0 0 ' + mm.w + ' ' + mm.h, width: mm.w, height: mm.h, role: 'img', focusable: 'false',
+      'aria-label': t('tx-mini-aria', { branch: branchName(unit), skill: skillName(id) }) });
+    mm.lines.forEach(function (l) { svg.appendChild(svgNode('line', { x1: l.x1, y1: l.y1, x2: l.x2, y2: l.y2, 'class': 'te-mini__line' })); });
+    var lit = null;
+    mm.dots.forEach(function (d) { if (d.lit) lit = d; svg.appendChild(svgNode('circle', { cx: d.x, cy: d.y, r: d.lit ? 7 : 4.5, 'class': 'te-mini__dot' + (d.lit ? ' is-lit' : ''), 'data-id': d.id })); });
+    if (lit) svg.appendChild(svgNode('text', { x: lit.x, y: lit.y + 3.2, 'text-anchor': 'middle', 'class': 'te-mini__star', 'aria-hidden': 'true', text: '★' }));
+    var R = M.regions[unit], st = {};
+    st['--rc'] = 'var(' + R.token + ')'; st['--rc-soft'] = 'var(' + R.token + '-soft)';
+    return { svg: svg, unit: unit, style: Object.keys(st).map(function (k) { return k + ':' + st[k]; }).join(';') };
+  }
   function renderStrip() {
     var el = $('tree-strip');
     if (!el) return;
     var words = stripText(), sig = words ? lang + '|' + state.strip.skill + '|' + words : '';
     if ((el.getAttribute('data-sig') || '') === sig) return;
     clear(el);
+    el.removeAttribute('style');
     if (!sig) { el.removeAttribute('data-sig'); return; }
     el.setAttribute('data-sig', sig);
-    var skill = state.strip.skill;
-    el.appendChild(h('span', { class: 'tree-strip__icon', 'aria-hidden': 'true', text: '▲' }));
-    el.appendChild(h('span', { class: 'tree-strip__text', text: words }));
-    el.appendChild(h('button', { type: 'button', class: 'btn btn--quiet tree-strip__go', 'aria-label': t('strip-go-aria', { skill: skillName(skill) }),
-      onclick: function () { showView('tree', true); selectSkill(skill, true); } }, t('strip-go')));
+    var skill = state.strip.skill, mm = practicedMap(skill);
+    if (mm) el.setAttribute('style', mm.style);
+    el.appendChild(h('p', { class: 'eyebrow tree-strip__title', text: t('tx-practiced') }));
+    var row = h('div', { class: 'tree-strip__row' });
+    if (mm) row.appendChild(h('div', { class: 'tree-strip__pic' }, mm.svg, h('p', { class: 'tree-strip__where' }, h('span', { class: 'tree-strip__icon', 'aria-hidden': 'true', text: '▲' }), h('span', { text: branchName(mm.unit) }))));
+    var col = h('div', { class: 'tree-strip__col' });
+    col.appendChild(h('p', { class: 'tree-strip__text', text: words }));
+    col.appendChild(h('button', { type: 'button', class: 'btn btn--ghost tree-strip__go', 'aria-label': t('strip-go-aria', { skill: skillName(skill) }),
+      onclick: function () { selectSkill(skill, true); } }, t('strip-go')));
+    row.appendChild(col);
+    el.appendChild(row);
   }
   function progressExplained(text) {
     var words = String(text || '').trim().split(/\s+/).filter(Boolean).length, skills = attemptSkills();
@@ -3629,16 +3675,19 @@
       if (g2 && state.treeNote.game) { state.treeNote.game.xp += g2.xp; state.treeNote.game.abilities = state.treeNote.game.abilities.concat(g2.abilities); }
     }
   }
-  // Under "You solved it": where the main skill stands on the tree
+  // Under "You solved it": where the main skill stands on the tree. With "What you just practiced" below it (the
+  // card says the progress, once, as its status, and has "Open it on your tree"), the box leaves out its own progress
+  // line and button and keeps the rest: done, newly open, the explanation still needed, the XP, the streak, the quest.
   function treeNoteBox(body) {
     var N = state.treeNote;
     if (!progReady() || !N || N.key !== problemKey()) return;
-    var lines = [], v = N.view;
+    var lines = [], v = N.view, card = !!stripText();
     N.done.forEach(function (id) { lines.push(t('tree-fb-done', { skill: skillName(id) })); });
     if (!v || v.status === 'soon') { /* nothing to count yet */ }
     else if (N.done.indexOf(N.skill) < 0 && v.status !== 'done' && v.status !== 'refresh') {
-      lines.push(t('tree-fb-progress', { skill: skillName(N.skill), n: Math.min(v.clean, v.need), need: v.need }) +
-        (v.clean >= v.need && v.needExplanation && !v.explained ? ' ' + t('tree-fb-explain') : ''));
+      var explain = v.clean >= v.need && v.needExplanation && !v.explained;
+      if (!card) lines.push(t('tree-fb-progress', { skill: skillName(N.skill), n: Math.min(v.clean, v.need), need: v.need }) + (explain ? ' ' + t('tree-fb-explain') : ''));
+      else if (explain) lines.push(t('tree-fb-explain'));
     }
     N.opened.forEach(function (id) { lines.push(t('tree-fb-opened', { skill: skillName(id) })); });
     var Gn = N.game;
@@ -3657,7 +3706,7 @@
     var box = h('div', { class: 'tree-note' }, h('span', { class: 'tree-note__icon', 'aria-hidden': 'true', text: '▲' }));
     var col = h('div');
     lines.forEach(function (l) { col.appendChild(h('p', { text: l })); });
-    col.appendChild(h('button', { type: 'button', class: 'btn btn--quiet tree-note__go', onclick: function () { showView('tree', true); selectSkill(N.done[0] || N.skill, true); } }, t('tree-fb-see')));
+    if (!card) col.appendChild(h('button', { type: 'button', class: 'btn btn--quiet tree-note__go', onclick: function () { selectSkill(N.done[0] || N.skill, true); } }, t('tree-fb-see')));
     box.appendChild(col);
     body.appendChild(box);
   }
@@ -3764,8 +3813,10 @@
       if (G.stopped) el.appendChild(h('p', { text: t('diag-stopped') }));
       el.appendChild(h('p', { text: G.marked ? t('diag-done-some', { n: G.marked }) : t('diag-done-none') }));
       el.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'diag-close', onclick: function () {
-        G.closed = true; renderDiag(); var first = $('tree-scroll').querySelector('.tree-node[data-status="open"], .tree-node[data-status="working"]');
-        if (first) focusSkill(first.getAttribute('data-id'));
+        // back to the tree: focus on the first skill on the path that can be practiced now, in its region
+        G.closed = true; renderDiag();
+        var first = (gameReady() ? gamePath() : tree.cat.ids).filter(function (id) { var st = nodeStatus(id); return st === 'open' || st === 'working'; })[0];
+        if (first) focusSkill(first);
       } }, t('diag-close')));
       if (focus) title.focus();
       return;
@@ -3951,7 +4002,7 @@
   function gameReady() { return !!(progReady() && GM); }
   function isDoneId(id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }
   function gameWeights() { return tree.weights || (tree.weights = GM.weights(MAP)); }
-  function unitOf(id) { var n = tree.layout ? tree.layout.byId[id] : null; if (n) return n.unit; var s = MAP.filter(function (x) { return x.id === id; })[0]; return s ? s.unit : null; }
+  function unitOf(id) { var n = treeIndex()[id]; return n ? n.unit : null; }
   function gameXp(kind) { if (gameReady()) tree.meta = GM.xp(tree.meta, kind); }
   function gamePath() { return GM.path(tree.cat.ids, gameWeights(), function (id) { return PG.status(tree.cat, tree.prog, id, today()); }, isStuckId); }   // never a stuck skill (item 4a)
   function leastFresh() {
@@ -4260,7 +4311,7 @@
       var ul = h('ul', { class: 'ho-rows' });
       d.rows.forEach(function (row) {
         ul.appendChild(h('li', { 'data-skill': row.id, 'data-flags': row.flags.join(' ') },
-          h('button', { type: 'button', class: 'tree-go ho-go', 'aria-label': 'Open ' + skillNameEn(row.id) + ' on the tree', onclick: function () { if (tree.view !== 'tree') showView('tree'); selectSkill(row.id, true); } },
+          h('button', { type: 'button', class: 'tree-go ho-go', 'aria-label': 'Open ' + skillNameEn(row.id) + ' on the tree', onclick: function () { selectSkill(row.id, true); } },
             h('span', { class: 'tree-go__arrow', 'aria-hidden': 'true', text: '→ ' }), h('span', { text: skillNameEn(row.id) })),
           h('span', { class: 'ho-row__words', text: ' — ' + hoRowWords(row) })));
       });
@@ -4428,7 +4479,7 @@
       (WMC.unlockAfter || []).forEach(function (id) {
         var st = nodeStatus(id);
         ul.appendChild(h('li', null, h('button', { type: 'button', class: 'tree-go', 'aria-label': t('tree-go-aria', { name: skillName(id) }) + (st ? ' (' + t(ST_ICON[st]) + ')' : ''),
-          onclick: function () { showView('tree', true); selectSkill(id, true); } }, h('span', { class: 'tree-go__arrow', 'aria-hidden': 'true', text: '→ ' }), h('span', { text: skillName(id) }),
+          onclick: function () { selectSkill(id, true); } }, h('span', { class: 'tree-go__arrow', 'aria-hidden': 'true', text: '→ ' }), h('span', { text: skillName(id) }),
           st ? h('span', { class: 'tree-go__st tree-go__st--' + st, text: ' · ' + t(ST_ICON[st]) }) : null)));
       });
       box.appendChild(h('div', { class: 'which-locked', id: 'which-locked' }, h('p', { text: whichLockedText() }), ul));
@@ -4660,28 +4711,20 @@
     var box = h('div', { class: 'tree-stuck', 'data-skill': id, role: 'note' }, h('h4', { text: t('stuck-title') }),
       h('p', { text: t(key, { prereq: sg.prereq ? skillName(sg.prereq) : '', sibling: sg.sibling ? skillName(sg.sibling) : '' }) }));
     var ids = [sg.prereq, sg.sibling].filter(Boolean);
-    if (ids.length) box.appendChild(goList(ids, {}));
+    if (ids.length) box.appendChild(goList(ids));
     el.appendChild(box);
   }
   // the tree: the prerequisite and the sibling of every stuck skill get an outline and a small text marker (and the words
-  // in their label); drawn again with the tree, so the marks go when the skill is no longer stuck
-  function msMarkTree(canvas) {
-    if (!progReady()) return;
+  // in their label: treeDecorate); worked out again at every redraw, so the marks go when the skill is no longer stuck
+  function msMarks() {
     var marked = {};
+    if (!progReady()) return marked;
     tree.cat.ids.forEach(function (id) {
       if (!isStuckId(id)) return;
       var sg = msSuggest(id);
-      [sg.prereq, sg.sibling].forEach(function (o) {
-        if (!o || marked[o]) return;
-        var nb = canvas.querySelector('.tree-node[data-id="' + o + '"]');
-        if (!nb) return;
-        marked[o] = true;
-        nb.classList.add('tree-node--suggest');
-        nb.setAttribute('data-suggest', 'true');
-        nb.appendChild(h('span', { class: 'tree-node__suggest', text: t('tree-suggest-mark') }));
-        nb.setAttribute('aria-label', (nb.getAttribute('aria-label') || '') + ' ' + t('tree-suggest-aria'));
-      });
+      [sg.prereq, sg.sibling].forEach(function (o) { if (o) marked[o] = true; });
     });
+    return marked;
   }
   // the coach box of a stuck skill's problem, before hint 1: the warm-up on the named slip (three questions on the
   // mistake type from data/warmups.json, the prerequisite's kind of step), when there is one to offer
@@ -5145,10 +5188,10 @@
   }
 
   // ---- the tabs
-  function showView(name, focusTab) {
+  // fromTree: the tree asked (a tree link being drawn), so it draws itself right after
+  function showView(name, focusTab, fromTree) {
     if (!treeReady()) name = 'practice';
-    // a hidden box forgets how far it was scrolled: keep it for the way back
-    if (tree.view === 'tree' && tree.drawn) tree.scroll = { x: $('tree-scroll').scrollLeft, y: $('tree-scroll').scrollTop };
+    var was = tree.view;
     tree.view = name;
     ['practice', 'tree'].forEach(function (v) {
       var tab = $('view-tab-' + v), on = v === name;
@@ -5157,8 +5200,31 @@
       $('view-' + v).hidden = !on;
     });
     document.querySelector('.page').classList.toggle('is-wide', name === 'tree');
+    // back on Practice: a new history entry with no tree link (the tree keeps its view, and its entry, for the way back)
+    if (name === 'practice' && was === 'tree' && treeHash(window.location.hash)) {
+      try { window.history.pushState(null, '', window.location.pathname + window.location.search); } catch (e) { /* the address keeps it */ }
+    }
     if (focusTab) $('view-tab-' + name).focus();
-    if (name === 'tree') renderTree();
+    // the tree asked (Back, Forward or a typed link): the explorer draws its view next, in the page's language, and
+    // the rest of the tab (the rocket bar, the quest, the missions, the save code, ...) is drawn fresh here
+    if (name === 'tree' && fromTree && was !== 'tree') {
+      if (tree.x && tree.xLang !== lang) { tree.xLang = lang; tree.x.setModel(treeModel(), lang); }
+      renderTreeRest();
+    }
+    if (name === 'tree' && !fromTree) {
+      renderTree();
+      // a view asked for from Practice once the tree is drawn (a skill to open): shown at once, in the one entry below
+      if (tree.x && tree.start) { var ask = tree.start; tree.start = null; tree.x.show(ask, { push: false }); }
+      // the address shows the tree's view, so a link to it works; a new history entry, so Back returns to Practice
+      var sh = tree.x ? tree.x.shown() : null;
+      if (sh && window.location.hash !== sh) { try { window.history.pushState(null, '', sh); } catch (e) { /* fine */ } }
+    }
+  }
+  // a tree link: #map, #branch-<region>, #skill-<id> (any other hash is left alone)
+  function treeHash(hash) {
+    if (!treeReady() || !/^#(map$|branch-|skill-)/.test(String(hash || ''))) return null;
+    var r = TE.parseHash(treeModel(), hash, true);
+    return r.view ? r : null;
   }
   function initViews() {
     if (!treeReady()) { $('view-tabs').hidden = true; return; }
@@ -5172,6 +5238,22 @@
     });
     $('tree-review').addEventListener('change', function () { tree.review = $('tree-review').checked; renderTree(); });
     $('tree-tutor').addEventListener('change', function () { tree.tutor = $('tree-tutor').checked; renderTree(); });
+    // Back, Forward or a typed link: an entry with no tree link shows Practice (its work as it was); a tree link shows
+    // the tree tab at that view (before the tree is drawn, the tab opens with it; on the tree tab, the tree hears it)
+    window.addEventListener('hashchange', function () {
+      var hh = window.location.hash;
+      if (!treeHash(hh)) { if (tree.view === 'tree' && !/^#(map$|branch-|skill-)/.test(hh)) showView('practice'); return; }   // a broken tree link: left as it is
+      if (tree.view === 'tree' && tree.x) return;
+      if (!tree.x) { tree.start = hh; showView('tree'); return; }
+      showView('tree', false, true);
+      tree.x.show(hh, { push: false });
+    });
+  }
+  // the page opened with a tree link (after the Practice tab is ready, so nothing there is lost)
+  function openTreeLink() {
+    if (!treeHash(window.location.hash)) return;
+    tree.start = window.location.hash;
+    showView('tree');
   }
 
   // ---- drawing
@@ -5191,66 +5273,76 @@
     if (hr && hr.flags.length) bits.push('⚑ ' + hoFlagWords(hr).join(', '));
     return bits.length ? bits.join(' · ') : null;
   }
+  // The states the tree draws, read again at every redraw: each skill's status and view (src/progress.js), next on the
+  // path (src/game.js path(), never a stuck skill), and the marks for this redraw: the smaller steps of a stuck skill
+  // (item 4a) and a skill that opened since the last redraw (a short animation, none with reduced motion)
+  function treeStates() {
+    // a skill that opened keeps its mark until its climb is drawn once (treeDecorate takes it off)
+    var M = treeModel(), nowSt = {}, prev = tree.prevStatus || null, marks = { suggest: {}, opened: (tree.marks && tree.marks.opened) || {} };
+    var out = TE.realStates(M, { status: function (id) { return (nowSt[id] = nodeStatus(id) || 'open'); }, view: function (id) { return progReady() ? PG.view(tree.cat, tree.prog, id, today()) : null; },
+      next: gameReady() ? gamePath()[0] || null : null });
+    if (prev) tree.cat.ids.forEach(function (id) { if (prev[id] === 'locked' && (nowSt[id] === 'open' || nowSt[id] === 'working')) marks.opened[id] = true; });
+    tree.prevStatus = nowSt;
+    marks.suggest = msMarks();
+    tree.marks = marks;
+    return out;
+  }
+  // a skill's button in a climb: the page's marks (the tutor view, the map review, a stuck skill's smaller steps, a skill
+  // that just opened)
+  function treeDecorate(btn, id) {
+    var M2 = tree.marks || { suggest: {}, opened: {} };
+    if (M2.opened[id]) { btn.classList.add('just-opened'); delete M2.opened[id]; }
+    if (M2.suggest[id]) {
+      btn.classList.add('tree-node--suggest');
+      btn.setAttribute('data-suggest', 'true');
+      btn.appendChild(h('span', { class: 'tree-node__suggest', text: t('tree-suggest-mark') }));
+      btn.setAttribute('aria-label', (btn.getAttribute('aria-label') || '') + ' ' + t('tree-suggest-aria'));
+    }
+    if (tree.review || tree.tutor) {
+      var bits = [];
+      if (tree.review) { var p = skillProblems()[id], count = p ? p.main.length + p.also.length : 0; bits.push(id + ' · ' + count + (count === 1 ? ' problem' : ' problems')); }
+      if (tree.tutor && progReady()) { var m = tutorMeta(id); if (m) bits.push(m); }
+      if (bits.length) btn.appendChild(h('span', { class: 'tree-node__meta', lang: 'en', text: bits.join(' · ') }));
+    }
+  }
+  // the missions and today's quest, as marks on their regions and climbs
+  function treeMarkers() {
+    if (!gameReady()) return { quest: [], missions: {} };
+    var Q = gameQuest(), quest = [], missions = {};
+    if (!Q.done) { if (Q.skill && Q.solved < Q.need) quest.push(Q.skill); if (Q.refresh && !Q.refreshed) quest.push(Q.refresh); }
+    GM.bosses(tree.cat, unitOf, isDoneId, tree.meta).forEach(function (b) {
+      var state = b.status === 'launched' ? t('mission-launched') : b.status === 'ready' ? t('mission-ready') : t('tree-st-locked');
+      missions[b.branch] = { status: b.status, short: t('tx-mission-card', { state: state }),
+        words: b.status === 'launched' ? t('mission-launched') : b.status === 'ready' ? t('mission-ready') : t('mission-locked', { n: b.left.length }),
+        go: b.status === 'ready' ? function () { practiceBoss(b); } : null };
+    });
+    return { quest: quest, missions: missions };
+  }
+  function treeMount() {
+    if (tree.x || !treeReady()) return tree.x;
+    var start = tree.start || null;
+    tree.start = null;
+    tree.x = TE.mount(document, null, { mode: 'student', root: $('tree-explorer'), model: treeModel(), lang: lang, t: t, start: start,
+      states: treeStates, details: renderTreeDetails, decorate: treeDecorate, markers: treeMarkers,
+      onShow: function () { if (tree.view !== 'tree') showView('tree', false, true); },
+      onSelect: function (id) { tree.selected = id; } });
+    tree.xLang = lang;
+    return tree.x;
+  }
   function renderTree() {
     if (!treeReady()) return;
-    if (!tree.layout) tree.layout = TR.layout(MAP);
     if (tree.view !== 'tree') return;   // drawn again when the tab opens
-    var L = tree.layout, box = $('tree-scroll'), first = !tree.drawn;
-    var keep = box.scrollLeft || box.scrollTop ? { x: box.scrollLeft, y: box.scrollTop } : tree.scroll;
-    var active = document.activeElement, focusId = active && active.classList && active.classList.contains('tree-node') ? active.getAttribute('data-id') : null;
-    var byProblem = skillProblems();
-    clear(box);
-    var canvas = TR.draw(L, document, {
-      label: function (n) {
-        var st = nodeStatus(n.id), words = st ? t(ST_ICON[st]) : '';
-        return t(n.bonus ? 'tree-node-aria-bonus' : 'tree-node-aria', { name: skillName(n.id), branch: branchName(n.unit), status: words });
-      },
-      name: function (n) { return skillName(n.id); },
-      status: progReady() ? function (n) { var st = nodeStatus(n.id); return { status: st, text: t(ST_ICON[st]) }; } : null,
-      branchName: branchName, bonusText: t('tree-bonus'), groupLabel: t('tree-aria'), selected: focusId || tree.selected,
-      meta: tree.review || tree.tutor ? function (n) {
-        var bits = [];
-        if (tree.review) { var p = byProblem[n.id], count = p ? p.main.length + p.also.length : 0; bits.push(n.id + ' · ' + count + (count === 1 ? ' problem' : ' problems')); }
-        if (tree.tutor && progReady()) { var m = tutorMeta(n.id); if (m) bits.push(m); }
-        return bits.join(' · ') || null;
-      } : null
-    });
-    canvas.classList.toggle('is-review', tree.review || tree.tutor);
-    msMarkTree(canvas);   // the smaller steps of a stuck skill (item 4a)
-    box.appendChild(canvas);
-    // a skill that opened since the tree was last drawn: a short animation, no sound (none with reduced motion)
-    if (progReady()) {
-      var prev = tree.prevStatus || null, nowSt = {};
-      tree.cat.ids.forEach(function (id) { nowSt[id] = nodeStatus(id); });
-      if (prev) tree.cat.ids.forEach(function (id) {
-        if (prev[id] === 'locked' && (nowSt[id] === 'open' || nowSt[id] === 'working')) { var nb = canvas.querySelector('.tree-node[data-id="' + id + '"]'); if (nb) nb.classList.add('just-opened'); }
-      });
-      tree.prevStatus = nowSt;
+    if (!tree.x) treeMount();
+    else if (tree.xLang !== lang) { tree.xLang = lang; tree.x.setModel(treeModel(), lang); }
+    else {
+      // a question being typed in the drawer (the unlock check) keeps its input as it is
+      var a = document.activeElement, typing = a && a.id === 'unl-answer';
+      if (typing) tree.x.renderView(); else tree.x.render();
     }
-    var group = canvas.querySelector('.tree-nodes');
-    group.addEventListener('click', function (e) {
-      var b = e.target.closest && e.target.closest('.tree-node');
-      if (b) selectSkill(b.getAttribute('data-id'));
-    });
-    group.addEventListener('keydown', function (e) {
-      var b = e.target.closest && e.target.closest('.tree-node');
-      if (!b) return;
-      var to = TR.move(L, b.getAttribute('data-id'), e.key);
-      if (!to) return;
-      e.preventDefault();
-      focusSkill(to);
-    });
-    tree.drawn = true;
-    markSelected();
-    if (first) {
-      // open at the roots: the bottom of the tree, the first skill to practice (or the first starting skill) in view
-      var start = progReady() ? L.nodes.filter(function (n) { var st = nodeStatus(n.id); return st === 'open' || st === 'working' || st === 'refresh'; })[0] : null;
-      box.scrollTop = box.scrollHeight;
-      box.scrollLeft = Math.max(0, (start || L.nodes[0]).x - 24);
-      if (start) { box.scrollTop = Math.max(0, start.y + start.h - box.clientHeight + 24); }
-    } else if (keep) { box.scrollLeft = keep.x; box.scrollTop = keep.y; }
-    if (focusId && treeNode(focusId)) treeNode(focusId).focus({ preventScroll: true });
-    renderTreeDetails();
+    renderTreeRest();
+  }
+  // everything on the tree tab around the explorer: drawn by renderTree, and when Back or a typed link opens the tab
+  function renderTreeRest() {
     renderTreeTutor();
     renderTreeLegend();
     renderGame();
@@ -5261,63 +5353,44 @@
     var el = clear($('tree-legend'));
     el.hidden = !progReady();
     if (el.hidden) return;
+    var icons = (TE.config && TE.config.states) || {};
     ['open', 'working', 'done', 'refresh', 'locked', 'soon'].forEach(function (st) {
-      el.appendChild(h('li', { class: 'tree-legend__item tree-legend__item--' + st }, TR.icon(document, st), h('span', { text: t(ST_ICON[st]) })));
+      el.appendChild(h('li', { class: 'tree-legend__item tree-legend__item--' + st }, h('span', { class: 'tree-legend__icon', 'aria-hidden': 'true', text: (icons[st] || {}).icon || '•' }), h('span', { text: t(ST_ICON[st]) })));
     });
   }
-  // Roving focus: the focused box is the tree's one Tab stop
+  // A skill's button in its region gets focus (its region is shown; no drawer)
   function focusSkill(id) {
-    var b = treeNode(id);
-    if (!b) return;
-    Array.prototype.forEach.call($('tree-scroll').querySelectorAll('.tree-node[tabindex="0"]'), function (x) { x.tabIndex = -1; });
-    b.tabIndex = 0;
-    b.focus({ preventScroll: true });
-    b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (tree.view !== 'tree') showView('tree');
+    if (tree.x) tree.x.focusSkill(id, { block: 'center' });
   }
-  function selectSkill(id, focus) {
-    tree.selected = id;
-    markSelected();
-    renderTreeDetails();
-    var picked = treeNode(id);
-    if (picked && !focus) {
-      // a box picked by tap or click becomes the Tab stop too
-      Array.prototype.forEach.call($('tree-scroll').querySelectorAll('.tree-node[tabindex="0"]'), function (x) { x.tabIndex = -1; });
-      picked.tabIndex = 0;
-    }
-    if (focus) {
-      if (picked) picked.scrollIntoView({ block: 'center', inline: 'center' });
-      focusSkill(id);
-    }
+  // Open a skill on the tree: the tree tab, its region, the skill picked and its panel in the drawer (focus on the panel)
+  function selectSkill(id) {
+    if (tree.view !== 'tree') { tree.start = '#skill-' + id; showView('tree'); }
+    if (tree.x && tree.x.shown() !== '#skill-' + id) tree.x.select(id);
+    else if (tree.x) { var tt = $('te-panel-title'); if (tt) tt.focus(); }
   }
-  // The picked box and the lines to and from it stand out (a thicker line and border, not color alone)
-  function markSelected() {
-    var box = $('tree-scroll'), id = tree.selected, n = id && tree.layout && tree.layout.byId[id];
-    Array.prototype.forEach.call(box.querySelectorAll('.is-related, [aria-current]'), function (x) { x.classList.remove('is-related'); x.removeAttribute('aria-current'); });
-    if (!n) return;
-    var b = treeNode(id);
-    if (b) b.setAttribute('aria-current', 'true');
-    Array.prototype.forEach.call(box.querySelectorAll('.tree-link[data-from="' + id + '"], .tree-link[data-to="' + id + '"]'), function (p) {
-      p.classList.add('is-related');
-      p.parentNode.appendChild(p);   // drawn last, on top of the other lines
-    });
-    n.prerequisites.concat(n.needs).forEach(function (other) { var o = treeNode(other); if (o) o.classList.add('is-related'); });
-  }
-  function goList(ids, en) {
-    var L = tree.layout, ul = h('ul');
+  function goList(ids) {
+    var ul = h('ul');
     ids.forEach(function (id) {
-      var o = L.byId[id], st = nodeStatus(id);
-      ul.appendChild(h('li', null, h('button', { type: 'button', class: 'tree-go', 'aria-label': t('tree-go-aria', { name: skillName(id) }) + (st ? ' (' + t(ST_ICON[st]) + ')' : ''),
-        onclick: function () { selectSkill(id, true); } }, h('span', { class: 'tree-go__arrow', 'aria-hidden': 'true', text: '→ ' }), h('span', { text: skillName(id) }),
+      var st = nodeStatus(id);
+      ul.appendChild(h('li', null, h('button', { type: 'button', class: 'tree-go', 'data-id': id, 'aria-label': t('tree-go-aria', { name: skillName(id) }) + (st ? ' (' + t(ST_ICON[st]) + ')' : ''),
+        onclick: function () { selectSkill(id); } }, h('span', { class: 'tree-go__arrow', 'aria-hidden': 'true', text: '→ ' }), h('span', { text: skillName(id) }),
         st ? h('span', { class: 'tree-go__st tree-go__st--' + st, text: ' · ' + t(ST_ICON[st]) }) : null)));
     });
     return ul;
   }
-  function renderTreeDetails() {
-    var el = clear($('tree-details')), L = tree.layout, n = tree.selected && L && L.byId[tree.selected];
+  // The skill's panel in the tree's side drawer (src/tree-explorer.js calls it with #tree-details; the unlock check and
+  // the tutor's buttons call it again to redraw the open panel)
+  function renderTreeDetails(target) {
+    var el = target || $('tree-details');
+    if (!el) return;
+    clear(el);
+    var n = tree.selected && treeIndex()[tree.selected];
+    if (target && !n && tree.x) n = treeIndex()[tree.x.state.skill];
     if (!n) { el.appendChild(h('p', { class: 'tree-details__pick', text: t('tree-pick') })); return; }
-    var sk = MAP.filter(function (x) { return x.id === n.id; })[0], en = {};
+    var sk = MAP.filter(function (x) { return x.id === n.id; })[0];
     var v = progReady() ? PG.view(tree.cat, tree.prog, n.id, today()) : null;
-    el.appendChild(h('h3', { text: skillName(n.id) }));
+    el.appendChild(h('h3', { id: 'te-panel-title', tabindex: '-1', text: skillName(n.id) }));
     var nick = t('nick-' + n.id);
     if (nick !== 'nick-' + n.id) el.appendChild(h('p', { class: 'tree-details__nick' }, h('span', { text: t('tree-nickname') + ' ' }), h('strong', { text: nick })));
     el.appendChild(h('p', { class: 'tree-details__branch', text: branchName(n.unit) + (n.bonus ? ' · ' + t('tree-bonus-note') : '') }));
@@ -5339,7 +5412,7 @@
         if (v.clean >= v.need && (v.spaced || 0) < (v.needSpaced || 0)) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-need': 'spaced', text: t('tree-need-spaced', { others: (PG.config.done.spaced || {}).others || 0 }) }));
         msStuckBox(stBox, n.id);   // the wheel-spinning guard's smaller step (item 4a)
       }
-      if (v.status === 'locked' && !v.unlocked) stBox.appendChild(goList(v.missing, en));
+      if (v.status === 'locked' && !v.unlocked) stBox.appendChild(goList(v.missing));
       // a locked skill (not opened by the tutor): the unlock check (part 2, section 6), or its result just after it ran
       // (a skill whose every question is a guess, like a two-word classification, has no unlock check: Part 3 review)
       if (unlockReady() && ((v.status === 'locked' && !v.unlocked && unlockOffered(n.id)) || (tree.unlock && tree.unlock.id === n.id && tree.unlock.finished))) stBox.appendChild(renderUnlockCheck(n, v));
@@ -5349,7 +5422,7 @@
       el.appendChild(stBox);
     }
     if (sk.studentDescription) el.appendChild(h('p', { text: skillDescription(sk) }));
-    var list = function (title, ids, none) { return h('div', null, h('h4', { text: title }), ids.length ? goList(ids, en) : h('p', { text: none })); };
+    var list = function (title, ids, none) { return h('div', null, h('h4', { text: title }), ids.length ? goList(ids) : h('p', { text: none })); };
     el.appendChild(h('div', { class: 'tree-details__lists' }, list(t('tree-needs'), n.prerequisites, t('tree-needs-none')), list(t('tree-opens'), n.needs, t('tree-opens-none'))));
     cameUpBox(el, n.id);
     whichTreeBox(el, n.id);
@@ -5539,6 +5612,7 @@
     renderAiPill();
     AI.init().then(function () { renderAiPill(); setupPhoto(); renderFeedback(); renderTeacher(); });
     initClasses();
+    openTreeLink();   // a tree link (#map, #branch-…, #skill-…) opens the tree tab; Practice stays as it is underneath
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
