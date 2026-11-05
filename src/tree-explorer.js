@@ -617,7 +617,8 @@
       }),
       skillsEs: src.skillsEs || {},
       branchNames: src.branchNames || { en: {}, es: {} },
-      problems: (src.problems || []).map(function (p) { var o = { id: p.id, text: p.text || p.target || '', skills: (p.skills || []).slice(), mistake: p.mistake || null }; if (p.pool) o.pool = true; return o; }),
+      // a problem's id and skills only: the tree never shows a problem's text (the Practice tab does)
+      problems: (src.problems || []).map(function (p) { var o = { id: p.id, skills: (p.skills || []).slice(), mistake: p.mistake || null }; if (p.pool) o.pool = true; return o; }),
       mistakes: mistakes,
       counts: { items: {}, examples: {}, warmups: {} },
       typedSkillIds: (src.typedSkillIds || []).slice(),

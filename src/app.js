@@ -5203,9 +5203,10 @@
     }
     if (focusTab) $('view-tab-' + name).focus();
     if (name === 'tree' && !fromTree) {
-      // the address shows the tree's view again, so a link to it works
-      if (tree.x) { var sh = tree.x.shown(); if (sh && window.location.hash !== sh) { try { window.history.replaceState(null, '', sh); } catch (e) { /* fine */ } } }
       renderTree();
+      // the address shows the tree's view, so a link to it works
+      var sh = tree.x ? tree.x.shown() : null;
+      if (sh && window.location.hash !== sh) { try { window.history.replaceState(null, '', sh); } catch (e) { /* fine */ } }
     }
   }
   // a tree link: #map, #branch-<region>, #skill-<id> (any other hash is left alone)
@@ -5261,7 +5262,8 @@
   // path (src/game.js path(), never a stuck skill), and the marks for this redraw: the smaller steps of a stuck skill
   // (item 4a) and a skill that opened since the last redraw (a short animation, none with reduced motion)
   function treeStates() {
-    var M = treeModel(), nowSt = {}, prev = tree.prevStatus || null, marks = { suggest: {}, opened: {} };
+    // a skill that opened keeps its mark until its climb is drawn once (treeDecorate takes it off)
+    var M = treeModel(), nowSt = {}, prev = tree.prevStatus || null, marks = { suggest: {}, opened: (tree.marks && tree.marks.opened) || {} };
     var out = TE.realStates(M, { status: function (id) { return (nowSt[id] = nodeStatus(id) || 'open'); }, view: function (id) { return progReady() ? PG.view(tree.cat, tree.prog, id, today()) : null; },
       next: gameReady() ? gamePath()[0] || null : null });
     if (prev) tree.cat.ids.forEach(function (id) { if (prev[id] === 'locked' && (nowSt[id] === 'open' || nowSt[id] === 'working')) marks.opened[id] = true; });
@@ -5274,7 +5276,7 @@
   // that just opened)
   function treeDecorate(btn, id) {
     var M2 = tree.marks || { suggest: {}, opened: {} };
-    if (M2.opened[id]) btn.classList.add('just-opened');
+    if (M2.opened[id]) { btn.classList.add('just-opened'); delete M2.opened[id]; }
     if (M2.suggest[id]) {
       btn.classList.add('tree-node--suggest');
       btn.setAttribute('data-suggest', 'true');

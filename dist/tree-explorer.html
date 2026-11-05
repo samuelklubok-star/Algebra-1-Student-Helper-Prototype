@@ -742,6 +742,12 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .in-words__status { margin: .4rem 0 0; }
 .in-words__status:empty { display: none; }
 @media (forced-colors: active) { .in-words, .in-words__text { border-color: CanvasText; } }
+/* the tree's drawer is a bottom sheet below 1000 px: the whole tab gets room under it, so every part of the tab (the
+   climb, the rocket, the save code, the switches) can scroll up above the sheet */
+@media (max-width: 999.98px) {
+  #view-tree:has(.te-body.has-panel) { padding-bottom: 56vh; }
+  .te-student .te-body.has-panel { padding-bottom: 0; }
+}
 
 /* The skill tree explorer (dist/tree-explorer.html). Builds on the tokens in style.css (desk, sheet, ink, pen, rule,
    the fonts). Each region has a color as two custom properties, a strong one (borders, icons, lit marks: at least 3:1
@@ -2604,7 +2610,8 @@ html:has(.te-page) { scrollbar-gutter: stable; }
       }),
       skillsEs: src.skillsEs || {},
       branchNames: src.branchNames || { en: {}, es: {} },
-      problems: (src.problems || []).map(function (p) { var o = { id: p.id, text: p.text || p.target || '', skills: (p.skills || []).slice(), mistake: p.mistake || null }; if (p.pool) o.pool = true; return o; }),
+      // a problem's id and skills only: the tree never shows a problem's text (the Practice tab does)
+      problems: (src.problems || []).map(function (p) { var o = { id: p.id, skills: (p.skills || []).slice(), mistake: p.mistake || null }; if (p.pool) o.pool = true; return o; }),
       mistakes: mistakes,
       counts: { items: {}, examples: {}, warmups: {} },
       typedSkillIds: (src.typedSkillIds || []).slice(),

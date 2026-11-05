@@ -731,3 +731,9 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .in-words__status { margin: .4rem 0 0; }
 .in-words__status:empty { display: none; }
 @media (forced-colors: active) { .in-words, .in-words__text { border-color: CanvasText; } }
+/* the tree's drawer is a bottom sheet below 1000 px: the whole tab gets room under it, so every part of the tab (the
+   climb, the rocket, the save code, the switches) can scroll up above the sheet */
+@media (max-width: 999.98px) {
+  #view-tree:has(.te-body.has-panel) { padding-bottom: 56vh; }
+  .te-student .te-body.has-panel { padding-bottom: 0; }
+}

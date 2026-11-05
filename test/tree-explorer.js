@@ -269,6 +269,80 @@ const byId = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
   ok(E.flags.problems.every((f) => f.text === M.flags.problems.find((g) => g.problem === f.problem && g.kind === f.kind).text), 'the audit text stays English');
 }
 
+// ---------------------------------------------------------------- student mode (Part A): the student page's tree tab
+// The page builds the model from what it already carries (pageData), so the regions, climbs, chips, roads and the map
+// geometry must be the same as the audit page's; the states are the page's own record (realStates); coming soon stays
+// behind its switch (studentRegion); only tree links are the tree's (parseHash, student); the mini-map lights one skill.
+{
+  const STR = require('../src/strings.js');
+  const names = { en: {}, es: {} };
+  SKILLS.forEach((sk) => { names.en[sk.unit] = STR.en['branch-' + sk.unit]; names.es[sk.unit] = STR.es['branch-' + sk.unit]; });
+  // the fields build.js puts in window.StepCheckSkillMap, and the page's StepCheckData
+  const pageMap = SKILLS.map((s) => ({ id: s.id, name: s.name, unit: s.unit, order: s.order, standards: s.standards, studentDescription: s.studentDescription,
+    prerequisites: s.prerequisites || [], commonMistakes: s.commonMistakes || [], engineSupport: s.engineSupport, reviewNotes: s.reviewNotes || '', moves: s.moves || [] }));
+  const pd = TE.pageData({ skills: pageMap, skillsEs: require('../data/skills-es.json'), branchNames: names, problems: D.problems, mistakes: D.mistakes, typedSkillIds: D.typedSkillIds || [] });
+  const P = TE.model(pd);
+  ok(JSON.stringify(P.ids) === JSON.stringify(M.ids), 'student: the same skills, in the same order');
+  ok(P.units.every((u) => JSON.stringify(P.regions[u].rows) === JSON.stringify(M.regions[u].rows)), 'student: every region climbs in the same rows');
+  ok(JSON.stringify(P.edges) === JSON.stringify(M.edges) && JSON.stringify(P.chips) === JSON.stringify(M.chips), 'student: the same lines and chips');
+  ok(JSON.stringify(P.roads.drawn) === JSON.stringify(M.roads.drawn) && JSON.stringify(P.map.cards) === JSON.stringify(M.map.cards), 'student: the same roads and world map');
+  ok(P.map.crossings.length === 0 && P.map.under.length === 0, 'student: no road crosses another or runs under a card');
+  ok(P.ids.every((id) => P.skills[id].canFinish === M.skills[id].canFinish), 'student: the same catalog (src/progress.js) as the audit page');
+  ok(pd.problems.every((q) => Object.keys(q).every((k) => ['id', 'skills', 'mistake', 'pool'].indexOf(k) >= 0)) && JSON.stringify(pd).length < JSON.stringify(data).length * 0.6,
+    'student: the page\'s blob is the small part the model needs, no problem text (' + JSON.stringify(pd).length + ' of ' + JSON.stringify(data).length + ' characters)');
+  const cat = PG.catalog(SKILLS, D.problems, D.typedSkillIds || []);
+  ok(TE.model(pd, { cat }).cat === cat, 'student: the page can share its own catalog with the model');
+  // plain names: the two enrichment skills read without the "[enrichment]" tag (the tree calls them bonus)
+  ok(P.ids.every((id) => !/\[enrichment\]/.test(P.skills[id].plain)) && P.ids.filter((id) => P.skills[id].enrichment).length === 2, 'student: plain names, two bonus skills');
+  // branch names in both languages (as test/tree.js checked for the old canvas)
+  const PE = TE.model(pd, { lang: 'es' });
+  ok(P.units.length === 11 && P.units.every((u) => P.regions[u].name === STR.en['branch-' + u] && PE.regions[u].name === STR.es['branch-' + u] && PE.regions[u].name !== u), 'student: region names in English and Spanish');
+  ok(PE.ids.every((id) => PE.skills[id].plain === require('../data/skills-es.json')[id].name), 'student: Spanish skill names');
+  // real states: a new student, through the page's record, matches the audit page's labeled example
+  const prog = PG.init(), day = CFG.examples.day;
+  const GM = require('../src/game.js');
+  const statusOf = (id) => PG.status(cat, prog, id, day);
+  const next = GM.path(cat.ids, GM.weights(SKILLS), statusOf)[0];
+  const R0 = TE.realStates(P, { status: statusOf, view: (id) => PG.view(cat, prog, id, day), next });
+  const E0 = TE.studentStates(M, 'new');
+  ok(JSON.stringify(R0.status) === JSON.stringify(E0.status) && R0.next === E0.next && JSON.stringify(R0.counts) === JSON.stringify(E0.counts), 'student: real states of a new student match the example');
+  ok(R0.hereUnit === P.skills[next].unit, 'student: with nothing in progress, the rocket sits at next on the path');
+  let pr = PG.step(cat, PG.init(), { type: 'mark-done', id: 'found-integer-add-sub', source: 'practice', today: day });
+  const work = cat.ids.find((id) => PG.status(cat, pr, id, day) === 'open' && P.skills[id].unit === 'foundations' && id !== next);
+  pr = PG.step(cat, pr, { type: 'flagged', key: 'k1', skills: [work], today: day });
+  const R1 = TE.realStates(P, { status: (id) => PG.status(cat, pr, id, day), view: (id) => PG.view(cat, pr, id, day), next });
+  ok(R1.status[work] === 'working' && R1.here === work && R1.counts.foundations.done === 1, 'student: a skill being worked on is where the rocket sits; done counts per region');
+  ok(TE.realStates(P, { status: () => 'open', next: 'not-a-skill' }).next === null, 'student: next on the path must be a skill on the map');
+  // coming soon behind its switch, on hand-made data (the real map has none): a trimmed catalog
+  const trimmed = TE.model(TE.pageData({ skills: pageMap, branchNames: names, problems: D.problems.filter((q) => !(q.skills || []).some((id) => byId[id].unit === 'statistics')) }));
+  const soonIds = trimmed.ids.filter((id) => !trimmed.skills[id].canFinish);
+  const tcat = trimmed.cat, tst = TE.realStates(trimmed, { status: (id) => PG.status(tcat, PG.init(), id, day), next: null });
+  const off = TE.studentRegion(trimmed, tst, 'statistics', false), on = TE.studentRegion(trimmed, tst, 'statistics', true);
+  ok(soonIds.length > 0 && soonIds.every((id) => tst.status[id] === 'soon'), 'student: a skill with too few problems is coming soon (' + soonIds.length + ')');
+  ok(off.hidden === soonIds.filter((id) => byId[id].unit === 'statistics').length && off.rows.every((row) => row.every((id) => tst.status[id] !== 'soon')), 'student: coming soon is hidden while the switch is off');
+  ok(on.hidden === 0 && [].concat(...on.rows).length === trimmed.regions.statistics.skills.length && on.total === trimmed.regions.statistics.skills.length, 'student: the switch shows every skill');
+  ok(off.total === on.total - off.hidden, 'student: a hidden skill is not counted in "done of total"');
+  const full = TE.studentRegion(P, R0, 'quadratics', false);
+  ok(full.hidden === 0 && [].concat(...full.rows).length === P.regions.quadratics.skills.length, 'student: on the real map nothing is hidden');
+  // hash links: only the tree's own
+  ok(TE.parseHash(P, '#map', true).view === 'map' && TE.parseHash(P, '#branch-quadratics', true).unit === 'quadratics' && TE.parseHash(P, '#skill-lin-distribute', true).skill === 'lin-distribute',
+    'student: #map, #branch-…, #skill-… name a view');
+  ok(['', '#', '#problem-lin-4', '#standard-A.REI.4b', '#feedback', '#branch-nowhere', '#skill-nope'].every((h0) => TE.parseHash(P, h0, true).view === null), 'student: any other hash is left alone');
+  // the mini-map of "What you just practiced": every skill lit once in its own region's climb
+  let mini = 0;
+  P.ids.forEach((id) => {
+    const mm = TE.miniMap(P, P.skills[id].unit, id);
+    if (mm.dots.filter((d) => d.lit).length === 1 && mm.dots.find((d) => d.lit).id === id && mm.dots.length === P.regions[P.skills[id].unit].skills.length &&
+      mm.lines.length === P.edges.filter((e) => e.unit === P.skills[id].unit).length && mm.dots.every((d) => d.x >= 0 && d.x <= mm.w && d.y >= 0 && d.y <= mm.h)) mini++;
+  });
+  ok(mini === P.ids.length, 'student: the mini-map lights each skill once in its region, with the region\'s lines (' + mini + ')');
+  // the student mode's words come from src/strings.js only, in both languages (the keys it asks for exist)
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'tree-explorer.js'), 'utf8');
+  const asked = Array.from(new Set((src.match(/W\('([a-z0-9-]+)'/g) || []).map((x) => x.slice(3, -1)))).filter((k) => !/-$/.test(k));   // 'tx-tier-' + n, 'tree-st-' + state: below
+  ok(asked.length > 20 && asked.every((k) => typeof STR.en[k] === 'string' && typeof STR.es[k] === 'string'), 'student: every word it asks for is in src/strings.js in English and Spanish (' + asked.length + ')');
+  ['tx-tier-0', 'tx-tier-1', 'tx-tier-2', 'tx-tier-3'].concat(['open', 'working', 'done', 'refresh', 'locked', 'soon'].map((x) => 'tree-st-' + x)).forEach((k) => ok(STR.en[k] && STR.es[k], 'student: ' + k + ' in both languages'));
+}
+
 // ---------------------------------------------------------------- nothing stored or sent; plain ES5; the doc is up to date
 {
   ['src/tree-explorer.js', 'src/tree-explorer-config.js'].forEach((f) => {
@@ -284,7 +358,8 @@ const byId = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
   ok(JSON.stringify(data) === before, 'the model never changes the data it reads');
   const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'tree-explorer.html'), 'utf8');
   ok(/<meta name="robots" content="noindex/.test(html) && !/mathjs/.test(html), 'dist/tree-explorer.html is noindex and loads no math.js');
-  ok(['algebra-step-checker.html', 'standalone.html', 'teacher.html', 'pictures-dev.html'].every((f) => fs.readFileSync(path.join(__dirname, '..', 'dist', f), 'utf8').indexOf('tree-explorer') < 0) &&
+  // the student page carries the explorer's code for its tree tab (Part A), never a link to the audit page
+  ok(['algebra-step-checker.html', 'standalone.html', 'teacher.html', 'pictures-dev.html'].every((f) => !/href\s*[=:]\s*["'][^"']*tree-explorer/.test(fs.readFileSync(path.join(__dirname, '..', 'dist', f), 'utf8'))) &&
     fs.readFileSync(path.join(__dirname, '..', 'server', 'index.js'), 'utf8').indexOf('tree-explorer') < 0, 'no student page links to the explorer and the server does not serve it');
   const doc = fs.readFileSync(AUDIT.FILE, 'utf8');
   ok(doc === AUDIT.build(data).text, 'docs/tree-audit.md is up to date (run node scripts/tree-audit.js)');
