@@ -1311,7 +1311,7 @@ dependency, no math.js change, no new AI channel or endpoint, nothing new stored
   paso no se cuenta otra vez para todo el problema."; "Counted in a step." | "Ya contó en un paso."; "You named these steps
   before, so this time is just for practice." | "Ya nombraste estos pasos antes, así que esta vez es solo para practicar."
   Tests: "What's next?" (with the naming core) 253,857 → 254,930 checks, game 847 → 849, browser 1,183 (this branch after
-  merging Part A's review fixes) → 1,197.
+  merging Part A's review fixes) → 1,197, and 1,198 with Part A's late-fonts check merged in.
 
 ## Planned next work (from `docs/starter-issues.md`)
 
