@@ -3675,16 +3675,19 @@
       if (g2 && state.treeNote.game) { state.treeNote.game.xp += g2.xp; state.treeNote.game.abilities = state.treeNote.game.abilities.concat(g2.abilities); }
     }
   }
-  // Under "You solved it": where the main skill stands on the tree
+  // Under "You solved it": where the main skill stands on the tree. With "What you just practiced" below it (the
+  // card says the progress, once, as its status, and has "Open it on your tree"), the box leaves out its own progress
+  // line and button and keeps the rest: done, newly open, the explanation still needed, the XP, the streak, the quest.
   function treeNoteBox(body) {
     var N = state.treeNote;
     if (!progReady() || !N || N.key !== problemKey()) return;
-    var lines = [], v = N.view;
+    var lines = [], v = N.view, card = !!stripText();
     N.done.forEach(function (id) { lines.push(t('tree-fb-done', { skill: skillName(id) })); });
     if (!v || v.status === 'soon') { /* nothing to count yet */ }
     else if (N.done.indexOf(N.skill) < 0 && v.status !== 'done' && v.status !== 'refresh') {
-      lines.push(t('tree-fb-progress', { skill: skillName(N.skill), n: Math.min(v.clean, v.need), need: v.need }) +
-        (v.clean >= v.need && v.needExplanation && !v.explained ? ' ' + t('tree-fb-explain') : ''));
+      var explain = v.clean >= v.need && v.needExplanation && !v.explained;
+      if (!card) lines.push(t('tree-fb-progress', { skill: skillName(N.skill), n: Math.min(v.clean, v.need), need: v.need }) + (explain ? ' ' + t('tree-fb-explain') : ''));
+      else if (explain) lines.push(t('tree-fb-explain'));
     }
     N.opened.forEach(function (id) { lines.push(t('tree-fb-opened', { skill: skillName(id) })); });
     var Gn = N.game;
@@ -3703,7 +3706,7 @@
     var box = h('div', { class: 'tree-note' }, h('span', { class: 'tree-note__icon', 'aria-hidden': 'true', text: '▲' }));
     var col = h('div');
     lines.forEach(function (l) { col.appendChild(h('p', { text: l })); });
-    col.appendChild(h('button', { type: 'button', class: 'btn btn--quiet tree-note__go', onclick: function () { selectSkill(N.done[0] || N.skill, true); } }, t('tree-fb-see')));
+    if (!card) col.appendChild(h('button', { type: 'button', class: 'btn btn--quiet tree-note__go', onclick: function () { selectSkill(N.done[0] || N.skill, true); } }, t('tree-fb-see')));
     box.appendChild(col);
     body.appendChild(box);
   }

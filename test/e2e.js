@@ -3786,8 +3786,8 @@ let browser;
     await page.fill('#line-1', '2x = 8');
     await page.fill('#line-2', 'x = 4');
     await page.click('#btn-check');
-    const fb = await text(page, '#feedback-body');
-    ok('ladder 4–5: the solve after the full solution is finished but counts as help: 0 of 3 problems with no hints on the tree', fb.includes('Every step checks out') && fb.includes('0 of 3 problems with no hints.'), fb.slice(0, 500));
+    const fb = await text(page, '#feedback-body'), stripH = await text(page, '#tree-strip');
+    ok('ladder 4–5: the solve after the full solution is finished but counts as help on the tree', fb.includes('Every step checks out') && stripH.includes(': solved with help.'), fb.slice(0, 300) + ' | ' + stripH);
     await page.click('#view-tab-tree');
     await page.check('#tree-tutor');
     await treeOpen(page, 'lin-distribute');
@@ -4521,7 +4521,7 @@ let browser;
       // practice to tree: three problems with no hints, then an explanation
       await typeLines(page, p1.solution);
       let fb = await text(page, '#feedback-body');
-      ok('tree progress: a solved problem counts on the tree, said under "You solved it"', fb.includes('Skill tree: ' + NAME('found-combine-like-terms') + ', 1 of 3 problems with no hints.') && fb.includes('See it on the tree'), fb.slice(0, 400));
+      ok('tree progress: a solved problem counts on the tree, said in "What you just practiced" under "You solved it"', (await text(page, '#tree-strip')).includes(NAME('found-combine-like-terms') + ': 1 of 3 solved on your own.') && fb.includes('Every step checks out'), fb.slice(0, 400));
       // the owner's done rule (Part 2, item 4a) wants one solve after two problems of other skills and one with a
       // different first move than the problem before: two equations (undo a number) between the first and the second
       await page.click('#tab-linear');
@@ -4538,14 +4538,14 @@ let browser;
       ok('tree progress: the third is new too', !!p3 && p3.id !== p1.id && p3.id !== p2.id, p3 && p3.id);
       await typeLines(page, p3.solution);
       fb = await text(page, '#feedback-body');
-      ok('tree progress: after 3 problems, the note asks for one explained step', fb.includes('3 of 3 problems with no hints.') && fb.includes('Now explain one step below to finish it.'), fb.slice(0, 400));
+      ok('tree progress: after 3 problems, the note asks for one explained step', (await text(page, '#tree-strip')).includes(': 3 of 3 solved on your own.') && fb.includes('Now explain one step below to finish it.'), fb.slice(0, 400));
       ok('tree progress: not done before the explanation', (await statusOf(page, 'found-combine-like-terms')).startsWith('open|'));
       await page.fill('#explain-text', 'I put the x terms together');
       await page.click('[data-fk="explain-done"]');
       fb = await text(page, '#feedback-body');
       ok('tree progress: "Done explaining" (no AI coach) finishes the skill, said in the feedback', fb.includes('Skill tree: ' + NAME('found-combine-like-terms') + ' is done!') && fb.includes('Thanks! You can read it with your tutor.'), fb.slice(0, 500));
-      await page.click('.tree-note__go');
-      ok('tree progress: "See it on the tree" opens the tree on the done skill, marked "Done"', await page.evaluate(() => {
+      await page.click('#tree-strip .tree-strip__go');
+      ok('tree progress: "Open it on your tree" opens the tree on the done skill, marked "Done"', await page.evaluate(() => {
         const b = document.querySelector('.tree-node[data-id="found-combine-like-terms"]');
         return !document.getElementById('view-tree').hidden && b.dataset.status === 'done' && b.textContent.includes('Done') && b.getAttribute('aria-current') === 'true' && document.activeElement.id === 'te-panel-title' &&
           document.getElementById('tree-details').textContent.includes('This skill stays done.');
@@ -4612,8 +4612,8 @@ let browser;
       await page.fill('#custom-problem', 'Simplify 4(x + 5) + x');
       await page.click('#topic-body .custom-row button');
       await typeLines(page, ['4x + 20 + x', '5x + 20']);
-      ok('tree progress: a typed problem counts for the skills of its shape (expr-1 fixed alone, then the typed one: 2 of 3)', (await text(page, '#feedback-body')).includes('Skill tree: ' + NAME('found-distribute') + ', 2 of 3 problems with no hints.'),
-        (await text(page, '#feedback-body')).slice(0, 300));
+      ok('tree progress: a typed problem counts for the skills of its shape (expr-1 fixed alone, then the typed one: 2 of 3)', (await text(page, '#tree-strip')).includes(NAME('found-distribute') + ': 2 of 3 solved on your own.'),
+        (await text(page, '#tree-strip')).slice(0, 300));
       ok('tree progress: nothing stored but the teacher toggle', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher')));
       ok('tree progress: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
@@ -4643,7 +4643,7 @@ let browser;
       }
       await page.click('#btn-check');
       const fb = await text(page, '#feedback-body');
-      ok('tree progress: a problem finished after asking for a hint does not count (0 of 3)', fb.includes('0 of 3 problems with no hints.'), fb.slice(0, 400));
+      ok('tree progress: a problem finished after asking for a hint does not count', (await text(page, '#tree-strip')).includes(': solved with help.') && fb.includes('Every step checks out'), fb.slice(0, 400));
       await page.fill('#explain-text', 'I multiplied both sides by 6');
       await page.click('#feedback-body .explain button:has-text("Check my reason")');
       await page.click('#view-tab-tree');
@@ -4696,6 +4696,9 @@ let browser;
         ok('on your tree: a bank problem solved alone shows one strip (role="status") with the skill and "1 of 3 solved on your own"', st.n === 1 && st.role === 'status' &&
           st.text === NAME('lin-distribute') + ': 1 of 3 solved on your own.' && st.btn === 'Open it on your tree' && st.aria === 'Open ' + NAME('lin-distribute') + ' on your tree', JSON.stringify(st));
         ok('on your tree: the strip sits outside the feedback box, so it is read once', await page.evaluate(() => !document.getElementById('feedback-body').contains(document.getElementById('tree-strip'))));
+        const note = await page.evaluate(() => { const n = document.querySelector('#feedback-body .tree-note'); return n ? { text: n.textContent, btn: !!n.querySelector('button') } : null; });
+        ok('on your tree: the "You solved it" box leaves the progress line and the tree button to the card below it (so the progress is said once) and keeps the streak and the XP',
+          !!note && !note.btn && !/problems with no hints|See it on the tree/.test(note.text) && note.text.includes('Streak started') && note.text.includes('+10 XP'), JSON.stringify(note));
         const eqCount = require('../data/skills.json').filter((x) => x.unit === 'linear-equations').length;
         ok('what you just practiced: "What you just practiced", a mini-map of the region (a picture with its words) with the skill lit, and the region\'s name',
           st.title === 'What you just practiced' && st.mapRole === 'img' && st.map === 'Map of Equations and inequalities. ' + NAME('lin-distribute') + ' is lit.' && st.lit.join() === 'lin-distribute' &&
