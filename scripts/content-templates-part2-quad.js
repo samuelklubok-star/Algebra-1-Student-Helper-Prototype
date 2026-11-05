@@ -297,7 +297,7 @@ T['quad-sqrt-binomial'] = [
     const h = ri(r, 1, 7), k = ri(r, 2, 8);
     return { text: `Solve ${bin(h)}² = ${k * k}`, solution: [`x + ${h} = ±${k}`, roots(n(k - h), n(-k - h))], sample: [`x + ${h} = ±${k}`, roots(k + h, n(h - k))], mistake: 'zero-product' };
   } },
-  { name: 'number to move first', level: 2, topic: 'quadratic', moves: ['undo-add-sub', 'square-root'], make(r) {
+  { name: 'number to move first', level: 2, topic: 'quadratic', moves: ['undo-add-sub', 'square-root'], steps: ['undo-add-sub', 'square-root', 'undo-add-sub'], make(r) {
     const h = ri(r, 1, 6), k = ri(r, 2, 7), c = ri(r, 1, 9);
     return { text: `Solve ${bin(-h)}² ${M} ${c} = ${k * k - c}`, solution: [`${bin(-h)}² = ${k * k}`, `x ${M} ${h} = ±${k}`, roots(h + k, n(h - k))], sample: [`${bin(-h)}² = ${k * k - 2 * c}`], mistake: 'move-term-sign' };
   } },
@@ -305,7 +305,7 @@ T['quad-sqrt-binomial'] = [
     const h = ri(r, 1, 6), m = pick(r, [2, 3, 5, 7]);
     return { text: `Solve ${bin(h)}² = ${m}`, solution: [`x + ${h} = ±√${m}`, `x = ${n(-h)} ± √${m}`], sample: [`x + ${h} = √${m}`, `x = ${n(-h)} + √${m}`], mistake: 'forgot-plus-minus' };
   } },
-  { name: 'simplify the root', level: 3, topic: 'quadratic', moves: ['square-root', 'undo-add-sub'], make(r) {
+  { name: 'simplify the root', level: 3, topic: 'quadratic', moves: ['square-root', 'undo-add-sub'], steps: ['square-root', 'square-root', 'undo-add-sub'], make(r) {
     const h = ri(r, 1, 6), s = pick(r, [2, 3]), m = pick(r, [2, 3, 5]);
     return { text: `Solve ${bin(-h)}² = ${s * s * m}`, solution: [`x ${M} ${h} = ±√${s * s * m}`, `x ${M} ${h} = ±${s}√${m}`, `x = ${h} ± ${s}√${m}`], sample: [`x ${M} ${h} = ±√${s * s * m}`, `x ${M} ${h} = ±${s * s}√${m}`], mistake: 'arithmetic' };
   } },
@@ -314,7 +314,7 @@ T['quad-sqrt-binomial'] = [
     return Object.assign(story('A square with a border', 'Un cuadrado con borde', `A square's side is x ${M} ${h} and its area is ${k * k}, so ${bin(-h)}² = ${k * k}. Find every value of x that solves it.${ifNeg(neg, SENSE.length)}`, `El lado de un cuadrado es x ${M} ${h} y su área es ${k * k}, así que ${bin(-h)}² = ${k * k}. Halla todos los valores de x que la resuelven.${ifNeg(neg, SENSE.lengthEs)}`, `Solve ${bin(-h)}² = ${k * k}`),
       { solution: [`${bin(-h)}² = ${k * k}`, `x ${M} ${h} = ±${k}`, roots(h + k, n(h - k))], sample: [`${bin(-h)}² = ${k * k}`, `x ${M} ${h} = ${k}`, `x = ${h + k}`], mistake: 'forgot-plus-minus' });
   } },
-  { name: 'target distance', level: 2, topic: 'word', word: true, moves: ['undo-add-sub', 'square-root'], make(r) {
+  { name: 'target distance', level: 2, topic: 'word', word: true, moves: ['undo-add-sub', 'square-root'], steps: ['undo-add-sub', 'undo-add-sub', 'square-root', 'undo-add-sub'], make(r) {
     const h = ri(r, 1, 5), k = ri(r, 2, 6), c = ri(r, 1, 8);
     return Object.assign(story('A target', 'Un blanco', `A game's rule gives ${bin(-h)}² ${M} ${c} = ${k * k - c}, where x is a position in meters. Find every value of x that solves it.`, `La regla de un juego da ${bin(-h)}² ${M} ${c} = ${k * k - c}, donde x es una posición en metros. Halla todos los valores de x que la resuelven.`, `Solve ${bin(-h)}² ${M} ${c} = ${k * k - c}`),
       { solution: [`${bin(-h)}² ${M} ${c} = ${k * k - c}`, `${bin(-h)}² = ${k * k}`, `x ${M} ${h} = ±${k}`, roots(h + k, n(h - k))], sample: [`${bin(-h)}² ${M} ${c} = ${k * k - c}`, `${bin(-h)}² = ${k * k - 2 * c}`], mistake: 'move-term-sign' });
