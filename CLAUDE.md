@@ -193,6 +193,12 @@ the student fixes it themselves. See `README.md` for the full picture and
   "next on your path" skip it (`GM.path`'s `isStuck`), the node panel offers `suggest()`'s prerequisite and sibling
   (both marked on the tree), the coach box offers the warm-up first, and the teacher card flags it. A clean solve
   clears it. The save code and `snapshot()` are unchanged.
+  Naming the skills (Part B): a `named` event (`id`, `result`: match / close / different / notsure, `scope`, `key`,
+  `step`, and for different `picked`, `move`, `seen`, ids only) counts "Named it on your own" per node for the visit
+  (`view().named`, a close pick half; once per key and step); with `progress.identifyCountsAsExplained` (default false) a
+  step's match counts as a step explained, off the done rule is unchanged; a named node's hand-off row carries `named`
+  (the counts and the different picks as id pairs). `src/game.js` `namedXp(meta, comparisons, given)`: `game.xp.named`
+  per match, `game.xp.namedClose` per close pick, at most `game.namedCap` per problem. The save code is unchanged.
 - `src/diagnostic.js` – the check-up (T3) in the tree tab: `plan()` (one non-word practice problem for each skill that
   can be finished now and has a plain problem or a check-up item a guess can't answer: 125 of the 141; a question a guess can answer is never asked: `guessKinds` in
   the config (the classify kind, an association asked alone, a meaning question, a graph pick by letter or by f or g)
@@ -354,6 +360,15 @@ the student fixes it themselves. See `README.md` for the full picture and
   filled-in quadratic formula is `simplify-number`. Tested by `test/steps.js` (every bank problem, every level, leak tests
   in both languages, the hand cases, and a printed measurement of how often the plan matches each worked example's
   labeled move, which never fails) and `test/e2e.js` (4l).
+  Naming the skills (Part B, the logic; no page yet): `moveTaken(P, prevText, lineText, {word})` names the move between
+  two correct lines as `data/moves.json` ids (`{ moves, sure }`, read exactly with `StepCheck.terms` or parsed sides;
+  two moves only when both are clear; else not sure with a reason; unrelated to `src/which.js`'s bins),
+  `skillForMove(move, problemSkills, map)` (the problem's skills, then their prerequisites nearest first, by each skill's
+  `moves`; null, never a guess), `skillsUsed(P, lines, {skills, map})` (the problem's skills plus the sure steps' skills,
+  each with where it came from) and `compareSkills(picks, seen, map)` (match / close / different / extra / notsure, and
+  missed; "close" depth: the `naming` section of `src/steps-config.js`). Words: the `nm-` keys of `src/strings.js`.
+  `test/steps.js` runs `moveTaken` on every labeled step of the merged worked examples: when sure it must agree with the
+  label at least 95% of the time (it prints how often it is sure, per unit).
 - `src/visuals.js` – the visual hints (small steps, part 1, section 3): seven more pictures drawn by code from one line
   (balance scale, area model, tape diagram, function machine, table + graph, parabola sketch, dot plot), each a plain-data
   `scene(vis, opts)` or a refusal with a reason; only `draw()` touches the DOM (SVG, `role="img"`, the words as its label).
@@ -417,7 +432,9 @@ the student fixes it themselves. See `README.md` for the full picture and
   plans from the items (`plan(cat, problems, { items, used })`; the page keeps the used keys in memory so a retake gets
   new questions); `game.bosses` holds two missions for the foundations and linear-equations branches. Run
   `node scripts/content-gen.js` after editing a template: `npm test` (`test/content.js`) fails while the committed
-  files differ from what it writes. Never edit the pool by hand.
+  files differ from what it writes. Never edit the pool by hand. A template's `steps` (an array, or a function of the
+  candidate) names the move of each solution line, setup line included, for its worked example; without it the
+  template's `moves` are spread over the lines in order (a guess past the list).
 - `data/moves.json` – the moves (small steps, part 1): one name for each kind of change from one line to the next
   (distribute, combine like terms, undo adding or subtracting, ...), English and Spanish, used by hints, menus, examples
   and the tree. Each skill lists its moves (`moves` in `data/skills.json`, written by `scripts/skill-moves.js`). Every
