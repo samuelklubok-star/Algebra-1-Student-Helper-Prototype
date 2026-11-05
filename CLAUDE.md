@@ -135,6 +135,27 @@ the student fixes it themselves. See `README.md` for the full picture and
   (`window.StepCheckTree`, `window.StepCheckTreeConfig`), plain ES5. `src/app.js`'s skill-tree section shows the tab
   (switching only hides and shows, so work is never lost), the details panel and the English-only map review switch.
   Tested by `test/tree.js` and `test/e2e.js`.
+- `src/tree-explorer.js`, `src/tree-explorer-config.js`, `src/tree-explorer.html`, `src/tree-explorer.css` – the skill tree
+  explorer (`dist/tree-explorer.html`): a clickable audit mockup of a redesigned skill tree from the real map, everything
+  open. Not the student app and linked from no page (noindex; the owner publishes it for teachers). `model(data)` (plain
+  data: regions in the config's tiers, each branch's climb by same-branch depth then `order`, same-branch lines,
+  cross-branch chips, roads from the cross-branch counts (main roads at `roads.main` links, else a region's strongest,
+  ties by the branch order; none from Ground work) laid out with a lane wherever a road passes a tier, so no road crosses
+  another or runs under a card), `light()` (a skill's needs and opens, a goal's `route()`, a problem's skills and the
+  route under them, a standard's skills), the audit flags (`off-branch`, `mistake-not-listed`, the note
+  `mistake-from-below`, `no-main-problem`), standards coverage, `filter()`, `search()`, `miniMap()` ("What you just
+  practiced"), `studentStates()` (labeled example progress through the real `src/progress.js` rules and `src/game.js`
+  `path()`), `notesText()`, `parseHash()` (#map, #branch-…, #skill-…, #problem-…, #standard-…), and `mount(doc, data)`,
+  the only DOM code. Notes live in memory and are copied only on request; nothing is stored or sent; no clock. Every number,
+  tier, color token and state word is in `src/tree-explorer-config.js`. UMD (`window.StepCheckTreeExplorer`), plain ES5.
+- `scripts/tree-explorer-data.js` – builds the explorer's one data blob from the real files (read only): the map, Spanish
+  names, branch names, every bank and pool problem with its skills and planted mistake (a hand-written problem's is the
+  one the engine names on its sample, worked out here so the page needs no math.js), the catalog labels, per-skill counts
+  of check-up items, worked examples and warm-ups, `typedSkillIds`, `docs/content-report.md`'s "Dropped" reasons and
+  extensions, and `data/nys-algebra1-standards.json` (the 51 Algebra I standards, scope notes, the A.REI.4b methods).
+  `scripts/tree-audit.js` writes `docs/tree-audit.md` from the same model (per branch, per standard, every flag, coming
+  soon, odd links); `scripts/check-skills.js` fails while it is out of date (run `node scripts/tree-audit.js`).
+  Tested by `test/tree-explorer.js` (in `npm test`) and `test/e2e.js` (`E2E_ONLY=explorer` runs those checks alone).
 - `src/progress.js` – progress on the skill tree for one visit (T2): `catalog()` (which skills can be finished now;
   the rest are "coming soon" and never block), a pure `step(cat, state, ev)` (solved, flagged, help, explained, the
   tutor's unlock and relock, mark-done), `status()` (locked, open, working on it, done, ready for a refresh, coming
@@ -228,8 +249,8 @@ the student fixes it themselves. See `README.md` for the full picture and
   template. Update the review when the dashboard collects or shows anything new.
 - `build.js` – builds `dist/algebra-step-checker.html` (Claude Artifact; with the pictures, explore, fading and
   click-record code inline, each skill's prerequisites as `window.StepCheckSkillPrereqs`, and the skill tree with the
-  whole skill map as `window.StepCheckSkillMap`), `dist/standalone.html`, `dist/teacher.html` and `dist/pictures-dev.html` (it copies
-  the math.js `<script>` line from `src/shell.html`). `dist/` is committed; rebuild
+  whole skill map as `window.StepCheckSkillMap`), `dist/standalone.html`, `dist/teacher.html`, `dist/pictures-dev.html` (it copies
+  the math.js `<script>` line from `src/shell.html`) and `dist/tree-explorer.html` (no math.js). `dist/` is committed; rebuild
   before committing.
 - `test/cases.js`, `test/run.js`, `test/terms-check.js` – engine tests (terms-check.js
   holds the rules every `StepCheck.terms()` result must keep; `cases.js` also holds the
@@ -278,7 +299,8 @@ the student fixes it themselves. See `README.md` for the full picture and
   no card or explore button, the why question, "Open the frame", Spanish, phone, dark, forced colors, the teacher
   rows, nothing stored or sent, five-field "custom" class bodies and nothing for Watch) and the skill tree tab (T1:
   every skill and line once, keyboard, work kept across tabs, no page scroll sideways at 320 to 1280 px, Spanish,
-  dark, forced colors, `dist/standalone.html`).
+  dark, forced colors, `dist/standalone.html`) and the skill tree explorer (the map and each branch against the model,
+  keyboard only, problems, standards, the student preview, notes, 320 to 1280 px, dark, forced colors, Spanish).
 - `test/wording.js` – every student-facing string in both languages (strings, hints, stories, examples, warm-ups,
   engine messages): at most two sentences (a story at most three plus the question), never "wrong", "incorrect" or
   "failed", a line pointed at is named by its number. In `npm test`.

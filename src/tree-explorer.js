@@ -1,0 +1,1313 @@
+/*
+ * Algebra Step Checker: the skill tree explorer (dist/tree-explorer.html), a clickable mockup of a redesigned skill tree
+ * made from the real skill map, with everything open so teachers and the owner can audit the skills, the branches, the
+ * links, the standards and which practice problems land where. It is not the student app and changes nothing in it.
+ *  - model(data, opts): everything the page shows, as plain data, from the blob scripts/tree-explorer-data.js builds:
+ *    the regions (Ground work and the ten branches) in tiers, each branch's climb (a skill's row is its depth among
+ *    same-branch prerequisites, then `order`), the same-branch lines, the cross-branch chips, the roads between regions
+ *    (main roads with `roads.main` links or more, plus each region's strongest road when it has no main road), the map
+ *    geometry (no two roads cross, no road runs under a card), the problems, the audit flags, the standards coverage.
+ *    Which skills can be practiced now is src/progress.js catalog()'s answer (the real rules).
+ *  - ancestors(M, id) / descendants(M, id): everything a skill needs, all the way down, and everything it opens, across
+ *    branches. route(M, id): the goal route, from the bottom of the map up to the skill. light(M, kind, id): what to
+ *    light for a skill, a goal, a problem or a standard. filter(M, id), search(M, text), miniMap(M, unit, id).
+ *  - studentStates(M, exampleId): labeled example progress (not real data), made by sending real events through
+ *    src/progress.js (`step`, `status`, `view`) with the rules of src/tree-config.js; the recommended next skill is
+ *    src/game.js path()'s first.
+ *  - notesText(M, notes): the audit notes as plain text (skill id, name, note; then standards).
+ *  - mount(doc, data, opts): the only DOM code (createElement and textContent, never innerHTML with data).
+ * Nothing is stored or sent: notes live in memory and are copied only when the reader asks. No clock (the examples are
+ * read on the config's day), no storage, no network.
+ * Numbers, tiers, tokens and words: src/tree-explorer-config.js. UMD (window.StepCheckTreeExplorer). Plain ES5.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./tree-explorer-config.js'), require('./tree-config.js'), require('./progress.js'), require('./game.js'));
+  else root.StepCheckTreeExplorer = factory(root.StepCheckTreeExplorerConfig, root.StepCheckTreeConfig, root.StepCheckProgress, root.StepCheckGame);
+}(typeof self !== 'undefined' ? self : this, function (CONFIG, TREE, PG, GM) {
+  'use strict';
+
+  // ------------------------------------------------------------------ helpers
+  function isObj(x) { return x && typeof x === 'object' && !(x instanceof Array); }
+  function merge(base, over) {
+    var out = {}, k;
+    for (k in base) if (Object.prototype.hasOwnProperty.call(base, k)) out[k] = base[k];
+    for (k in over || {}) if (Object.prototype.hasOwnProperty.call(over, k)) out[k] = isObj(base[k]) && isObj(over[k]) ? merge(base[k], over[k]) : over[k];
+    return out;
+  }
+  function has(list, x) { return list.indexOf(x) >= 0; }
+  function keys(o) { var out = []; for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) out.push(k); return out; }
+  function norm(t) {
+    var s = String(t || '').toLowerCase(), from = 'áàäâãéèëêíìïîóòöôõúùüûñç', to = 'aaaaaeeeeiiiiooooouuuunc', out = '';
+    for (var i = 0; i < s.length; i++) { var j = from.indexOf(s.charAt(i)); out += j >= 0 ? to.charAt(j) : s.charAt(i); }
+    return out;
+  }
+  function sum(list) { var n = 0; for (var i = 0; i < list.length; i++) n += list[i]; return n; }
+  function pairKey(a, b) { return a < b ? a + '~' + b : b + '~' + a; }
+
+  // ------------------------------------------------------------------ the model
+  function model(data, opts) {
+    opts = opts || {};
+    var C = merge(CONFIG, opts.config || {});
+    var lang = opts.lang === 'es' ? 'es' : 'en';
+    var M = { C: C, lang: lang, data: data, ids: [], skills: {}, units: [], regions: {}, edges: [], chips: [], problems: [], problemById: {}, mistakes: data.mistakes || {} };
+    var es = data.skillsEs || {}, i, j;
+    // regions, in the student tree's branch order (src/tree-config.js), Ground work first
+    var order = [TREE.roots].concat(TREE.branches);
+    data.skills.forEach(function (s) { if (!has(order, s.unit)) order.push(s.unit); });
+    M.units = order.filter(function (u) { return data.skills.some(function (s) { return s.unit === u; }); });
+    M.branchOrder = M.units.slice(1);
+    var tierOf = {};
+    C.tiers.forEach(function (list, t) { list.forEach(function (u) { tierOf[u] = t; }); });
+    M.units.forEach(function (u, k) {
+      var spec = C.regions[u] || {};
+      M.regions[u] = { id: u, index: k, name: (data.branchNames[lang] || {})[u] || data.branchNames.en[u] || u, nameEn: data.branchNames.en[u] || u,
+        tier: tierOf.hasOwnProperty(u) ? tierOf[u] : C.tiers.length - 1, token: spec.token || '--r-other', icon: spec.icon || { text: '•' }, skills: [], boss: null };
+    });
+    // skills
+    data.skills.forEach(function (s) {
+      var e = es[s.id] || {};
+      M.ids.push(s.id);
+      M.skills[s.id] = { id: s.id, unit: s.unit, order: s.order, nameEn: s.name, name: lang === 'es' && e.name ? e.name : s.name, desc: lang === 'es' && e.studentDescription ? e.studentDescription : s.studentDescription,
+        descEn: s.studentDescription, standards: s.standards.slice(), engine: s.engineSupport, prereqs: s.prerequisites.slice(), opens: [], mistakes: s.commonMistakes.slice(),
+        reviewNotes: s.reviewNotes || '', enrichment: /\[enrichment\]/.test(s.name) || /\[enrichment\]/.test(s.reviewNotes || ''), main: [], also: [],
+        items: (data.counts.items || {})[s.id] || 0, examples: (data.counts.examples || {})[s.id] || 0,
+        warmups: s.commonMistakes.reduce(function (n, m) { return n + ((data.counts.warmups || {})[m] || 0); }, 0),
+        dropped: (data.dropped || {})[s.id] || [] };
+    });
+    M.ids.forEach(function (id) { M.skills[id].prereqs.forEach(function (p) { if (M.skills[p]) M.skills[p].opens.push(id); }); });
+    // the real rules: which skills can be practiced now (src/progress.js catalog)
+    M.cat = PG.catalog(data.skills, data.problems, data.typedSkillIds || []);
+    M.ids.forEach(function (id) { M.skills[id].canFinish = !!(M.cat.byId[id] && M.cat.byId[id].canFinish); });
+    // problems
+    data.problems.forEach(function (p) {
+      var q = { id: p.id, text: p.text || '', title: p.title || '', story: p.story || '', skills: (p.skills || []).filter(function (id) { return !!M.skills[id]; }), mistake: p.mistake || null, pool: !!p.pool, flags: [] };
+      q.main = q.skills[0] || null;
+      q.unit = q.main ? M.skills[q.main].unit : null;
+      M.problems.push(q);
+      M.problemById[q.id] = q;
+      q.skills.forEach(function (id, k) { M.skills[id][k ? 'also' : 'main'].push(q.id); });
+    });
+    // same-branch depth (a skill's row in its branch's climb), global depth (for the goal route)
+    var depth = {}, gdepth = {};
+    function sameDepth(id, seen) {
+      if (depth.hasOwnProperty(id)) return depth[id];
+      seen = seen || {};
+      if (seen[id]) return 0;   // scripts/check-skills.js keeps the map free of loops; this only stops one from running forever
+      seen[id] = true;
+      var s = M.skills[id], d = 0;
+      s.prereqs.forEach(function (p) { if (M.skills[p] && M.skills[p].unit === s.unit) d = Math.max(d, sameDepth(p, seen) + 1); });
+      return (depth[id] = d);
+    }
+    function allDepth(id, seen) {
+      if (gdepth.hasOwnProperty(id)) return gdepth[id];
+      seen = seen || {};
+      if (seen[id]) return 0;
+      seen[id] = true;
+      var d = 0;
+      M.skills[id].prereqs.forEach(function (p) { if (M.skills[p]) d = Math.max(d, allDepth(p, seen) + 1); });
+      return (gdepth[id] = d);
+    }
+    M.ids.forEach(function (id) { M.skills[id].depth = sameDepth(id); M.skills[id].gdepth = allDepth(id); });
+    M.ids.forEach(function (id) { var s = M.skills[id]; M.regions[s.unit].skills.push(id); });
+    M.units.forEach(function (u) {
+      var R = M.regions[u];
+      R.skills.sort(function (a, b) { return M.skills[a].depth - M.skills[b].depth || M.skills[a].order - M.skills[b].order || (a < b ? -1 : 1); });
+      R.rows = [];
+      R.skills.forEach(function (id) { var d = M.skills[id].depth; (R.rows[d] = R.rows[d] || []).push(id); });
+      for (j = 0; j < R.rows.length; j++) R.rows[j] = R.rows[j] || [];
+      R.depth = R.rows.length - 1;
+      R.practice = R.skills.filter(function (id) { return M.skills[id].canFinish; }).length;
+      R.soon = R.skills.length - R.practice;
+      var probs = {};
+      R.skills.forEach(function (id) { M.skills[id].main.forEach(function (p) { probs[p] = true; }); });
+      R.problems = keys(probs).length;
+    });
+    // the boss missions (src/tree-config.js game.bosses)
+    ((GM && GM.config && GM.config.bosses) || []).forEach(function (b) { if (M.regions[b.branch]) M.regions[b.branch].boss = { problem: b.problem, problems: (b.problems || [b.problem]).slice() }; });
+    // lines in a branch, chips across branches
+    M.ids.forEach(function (id) {
+      var s = M.skills[id];
+      s.chips = [];
+      s.prereqs.forEach(function (p) {
+        if (!M.skills[p]) return;
+        if (M.skills[p].unit === s.unit) M.edges.push({ from: p, to: id, unit: s.unit });
+        else { var c = { skill: id, needs: p, unit: M.skills[p].unit }; M.chips.push(c); s.chips.push(c); }
+      });
+    });
+    M.links = { total: M.edges.length + M.chips.length, same: M.edges.length, cross: M.chips.length };
+    M.roads = roads(M, C);
+    M.map = mapLayout(M, C);
+    M.flags = flags(M);
+    M.standards = standards(M, data.standards || { standards: [] });
+    M.oddities = oddities(M);
+    return M;
+  }
+
+  // ------------------------------------------------------------------ roads
+  // Cross-branch link counts between two regions (either direction), Ground work left out. Main roads: `roads.main`
+  // links or more. A region with no main road gets its strongest road; a tie goes to the partner first in the branch
+  // order (src/tree-config.js `branches`), then by id.
+  function roads(M, C) {
+    var counts = {}, list = [], root = M.units[0];
+    M.chips.forEach(function (c) {
+      var a = M.skills[c.skill].unit, b = c.unit;
+      if (a === root || b === root) return;
+      var k = pairKey(a, b);
+      if (!counts[k]) counts[k] = { a: a < b ? a : b, b: a < b ? b : a, count: 0, ab: 0, ba: 0 };
+      counts[k].count++;
+      if (a < b) counts[k].ab++; else counts[k].ba++;   // ab: links where the first region's skill needs the second's
+    });
+    keys(counts).forEach(function (k) { list.push(counts[k]); });
+    var rank = function (u) { var i = M.branchOrder.indexOf(u); return i < 0 ? 999 : i; };
+    list.sort(function (x, y) { return y.count - x.count || rank(x.a) - rank(y.a) || rank(x.b) - rank(y.b) || (x.a + x.b < y.a + y.b ? -1 : 1); });
+    var drawn = list.filter(function (r) { return r.count >= C.roads.main; }).map(function (r) { return { a: r.a, b: r.b, count: r.count, why: 'main' }; });
+    var touched = function (u) { return drawn.some(function (r) { return r.a === u || r.b === u; }); };
+    M.branchOrder.forEach(function (u) {
+      if (touched(u)) return;
+      var best = null;
+      list.forEach(function (r) {
+        if (r.a !== u && r.b !== u) return;
+        var other = r.a === u ? r.b : r.a;
+        if (!best || r.count > best.r.count || (r.count === best.r.count && (rank(other) < rank(best.other) || (rank(other) === rank(best.other) && other < best.other)))) best = { r: r, other: other };
+      });
+      if (best && !drawn.some(function (d) { return d.a === best.r.a && d.b === best.r.b; })) drawn.push({ a: best.r.a, b: best.r.b, count: best.r.count, why: 'strongest', for: u });
+    });
+    var ground = {};
+    M.chips.forEach(function (c) { if (c.unit === root && M.skills[c.skill].unit !== root) ground[M.skills[c.skill].unit] = (ground[M.skills[c.skill].unit] || 0) + 1; });
+    return { all: list, drawn: drawn, ground: ground };
+  }
+
+  // ------------------------------------------------------------------ the world map's geometry
+  // Tiers from the config (bottom up). A road between tiers more than one apart keeps a lane in every tier it passes.
+  // Each tier above the first is sorted by the barycenter of where its roads come from below (a road's lane counts as
+  // where it comes from), same-tier road partners kept side by side; ties keep the config order. x positions: the first
+  // tier spread evenly, every other item at its barycenter, then pushed apart and kept on the board. Returns the cards,
+  // the road paths (map units), their sampled points, and the crossings and runs under a card found (both 0 on the map).
+  function mapLayout(M, C) {
+    var G = C.map, root = M.units[0], tiers = [], t, i;
+    var top = 0;
+    M.units.forEach(function (u) { if (u !== root) top = Math.max(top, M.regions[u].tier); });
+    for (t = 1; t <= top; t++) tiers.push([]);
+    M.units.forEach(function (u) { if (u !== root) tiers[M.regions[u].tier - 1].push({ kind: 'card', unit: u, w: G.cardW, cfg: C.tiers[M.regions[u].tier] ? C.tiers[M.regions[u].tier].indexOf(u) : 99 }); });
+    var roadsUp = M.roads.drawn.map(function (r, k) {
+      var lo = M.regions[r.a].tier <= M.regions[r.b].tier ? r.a : r.b, hi = lo === r.a ? r.b : r.a;
+      return { k: k, lo: lo, hi: hi, same: M.regions[lo].tier === M.regions[hi].tier, lanes: [] };
+    });
+    roadsUp.forEach(function (r) {
+      for (var tt = M.regions[r.lo].tier + 1; tt < M.regions[r.hi].tier; tt++) {
+        var lane = { kind: 'lane', road: r.k, w: G.laneW, cfg: 50 + r.k };
+        tiers[tt - 1].push(lane);
+        r.lanes.push(lane);
+      }
+    });
+    var itemOf = function (u) { for (var a = 0; a < tiers.length; a++) for (var b = 0; b < tiers[a].length; b++) if (tiers[a][b].unit === u) return tiers[a][b]; return null; };
+    // what each item connects to below (cards and lanes)
+    roadsUp.forEach(function (r) {
+      if (r.same) return;
+      var chain = [itemOf(r.lo)].concat(r.lanes, [itemOf(r.hi)]);
+      for (var c = 1; c < chain.length; c++) (chain[c].down = chain[c].down || []).push(chain[c - 1]);
+    });
+    var partner = {};
+    roadsUp.forEach(function (r) { if (r.same) { partner[r.lo] = r.hi; partner[r.hi] = r.lo; } });
+    function place(row, wantX) {
+      // items in order, each wanting wantX[i]: pushed apart left to right (kept off the left edge), then right to left
+      // (kept off the right edge); a tier always fits, since its cards, lanes and gaps add up to less than the width
+      var x = row.map(function (it, k) { return wantX[k]; }), k;
+      for (k = 0; k < x.length; k++) x[k] = Math.max(x[k], k ? x[k - 1] + (row[k - 1].w + row[k].w) / 2 + G.minGap : row[0].w / 2);
+      for (k = x.length - 1; k >= 0; k--) x[k] = Math.min(x[k], k < x.length - 1 ? x[k + 1] - (row[k].w + row[k + 1].w) / 2 - G.minGap : G.width - row[k].w / 2);
+      row.forEach(function (it, n) { it.x = x[n]; });
+    }
+    // what each item connects to above (for the tie-break of the second pass)
+    roadsUp.forEach(function (r) {
+      if (r.same) return;
+      var chain = [itemOf(r.lo)].concat(r.lanes, [itemOf(r.hi)]);
+      for (var c = 0; c < chain.length - 1; c++) (chain[c].up = chain[c].up || []).push(chain[c + 1]);
+    });
+    var mean = function (list) { return list && list.length ? sum(list.map(function (x) { return x.x; })) / list.length : null; };
+    // two passes up the tiers: the second breaks ties (two lanes from one card) by where they go above
+    for (var pass = 0; pass < 2; pass++) {
+      for (t = 0; t < tiers.length; t++) {
+        var row = tiers[t];
+        if (t === 0) {
+          row.sort(function (a, b) { return a.cfg - b.cfg; });
+          var total = sum(row.map(function (it) { return it.w; })), gap = (G.width - total) / row.length, cur = gap / 2;
+          row.forEach(function (it) { it.x = cur + it.w / 2; cur += it.w + gap; });
+          continue;
+        }
+        row.forEach(function (it) { it.bary = mean(it.down); it.upX = pass ? mean(it.up) : null; });
+        row.forEach(function (it) { if (it.bary === null && it.unit && partner[it.unit]) { var p = itemOf(partner[it.unit]); if (p && p.bary !== null && row.indexOf(p) >= 0) it.bary = p.bary; } });
+        row.forEach(function (it) { if (it.bary === null) it.bary = G.width / 2; });
+        // a same-tier pair sorts as one block, at the mean of its barycenters
+        row.forEach(function (it) {
+          it.key = it.bary;
+          if (it.unit && partner[it.unit]) { var p2 = itemOf(partner[it.unit]); if (p2 && row.indexOf(p2) >= 0) it.key = (it.bary + p2.bary) / 2; }
+        });
+        row.sort(function (a, b) {
+          var ua = a.upX === null || a.upX === undefined ? null : a.upX, ub = b.upX === null || b.upX === undefined ? null : b.upX;
+          return a.key - b.key || (ua !== null && ub !== null ? ua - ub : 0) || a.cfg - b.cfg;
+        });
+        place(row, row.map(function (it) { return it.bary; }));
+      }
+    }
+    // y: top tier at 0; Ground work at the bottom
+    var yOf = function (tier) { return (top - tier) * (G.rowH + G.rowGap); };
+    var groundY = yOf(1) + G.rowH + G.groundGap, H = groundY + G.groundH;
+    var cards = {};
+    tiers.forEach(function (row, k) { row.forEach(function (it) { it.y = yOf(k + 1); if (it.kind === 'card') cards[it.unit] = { unit: it.unit, x: it.x - it.w / 2, y: it.y, w: it.w, h: G.rowH, tier: k + 1 }; }); });
+    cards[root] = { unit: root, x: 0, y: groundY, w: G.width, h: G.groundH, tier: 0 };
+    // ports: a card's roads leave its top (or arrive at its bottom) spread by where they go, in order
+    var ups = {}, downs = {};
+    roadsUp.forEach(function (r) {
+      if (r.same) return;
+      var firstUp = r.lanes.length ? r.lanes[0] : itemOf(r.hi), lastDown = r.lanes.length ? r.lanes[r.lanes.length - 1] : itemOf(r.lo);
+      (ups[r.lo] = ups[r.lo] || []).push({ r: r, to: firstUp.x });
+      (downs[r.hi] = downs[r.hi] || []).push({ r: r, from: lastDown.x });
+    });
+    function portX(card, list, key, r) {
+      list.sort(function (a, b) { return a[key] - b[key] || a.r.k - b.r.k; });
+      var n = list.length, k = 0;
+      for (var q = 0; q < n; q++) if (list[q].r === r) k = q;
+      return card.x + card.w * (0.2 + 0.6 * (k + 1) / (n + 1));
+    }
+    var paths = roadsUp.map(function (r) {
+      var A = cards[r.lo], B = cards[r.hi], pts, d;
+      if (r.same) {
+        var left = A.x < B.x ? A : B, right = left === A ? B : A, y = A.y + A.h / 2;
+        pts = [[left.x + left.w, y], [right.x, y]];
+        d = 'M' + fmt(pts[0]) + 'L' + fmt(pts[1]);
+        return { a: M.roads.drawn[r.k].a, b: M.roads.drawn[r.k].b, count: M.roads.drawn[r.k].count, why: M.roads.drawn[r.k].why, d: d, points: pts, mid: [(pts[0][0] + pts[1][0]) / 2, y], lanes: 0 };
+      }
+      var way = [[portX(A, ups[r.lo], 'to', r), A.y]];
+      r.lanes.forEach(function (ln) { way.push([ln.x, ln.y + G.rowH]); way.push([ln.x, ln.y]); });
+      way.push([portX(B, downs[r.hi], 'from', r), B.y + B.h]);
+      d = 'M' + fmt(way[0]);
+      pts = [way[0]];
+      for (var w = 1; w < way.length; w++) {
+        var p0 = way[w - 1], p1 = way[w];
+        if (p0[0] === p1[0]) { d += 'L' + fmt(p1); pts.push(p1); continue; }   // straight up a lane
+        var my = (p0[1] + p1[1]) / 2, c1 = [p0[0], my], c2 = [p1[0], my];
+        d += 'C' + fmt(c1) + ' ' + fmt(c2) + ' ' + fmt(p1);
+        for (var s = 1; s <= G.samples; s++) pts.push(bez(p0, c1, c2, p1, s / G.samples));
+      }
+      return { a: M.roads.drawn[r.k].a, b: M.roads.drawn[r.k].b, count: M.roads.drawn[r.k].count, why: M.roads.drawn[r.k].why, d: d, points: pts, mid: midpoint(pts), lanes: r.lanes.length };
+    });
+    var crossings = [], under = [];
+    for (i = 0; i < paths.length; i++) {
+      for (var o = i + 1; o < paths.length; o++) if (polyCross(paths[i].points, paths[o].points)) crossings.push(paths[i].a + '~' + paths[i].b + ' × ' + paths[o].a + '~' + paths[o].b);
+      for (var u in cards) {
+        if (!Object.prototype.hasOwnProperty.call(cards, u) || u === paths[i].a || u === paths[i].b) continue;
+        if (polyInRect(paths[i].points, cards[u])) under.push(paths[i].a + '~' + paths[i].b + ' under ' + u);
+      }
+    }
+    return { width: G.width, height: H, cards: cards, roads: paths, crossings: crossings, under: under, tiers: tiers.map(function (row) { return row.filter(function (it) { return it.kind === 'card'; }).map(function (it) { return it.unit; }); }) };
+  }
+  function fmt(p) { return (Math.round(p[0] * 100) / 100) + ' ' + (Math.round(p[1] * 100) / 100); }
+  function bez(p0, c1, c2, p1, t) {
+    var u = 1 - t;
+    return [u * u * u * p0[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * p1[0], u * u * u * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p1[1]];
+  }
+  function midpoint(pts) {
+    var len = 0, i, seg = [];
+    for (i = 1; i < pts.length; i++) { var l = Math.sqrt(Math.pow(pts[i][0] - pts[i - 1][0], 2) + Math.pow(pts[i][1] - pts[i - 1][1], 2)); seg.push(l); len += l; }
+    var half = len / 2;
+    for (i = 0; i < seg.length; i++) {
+      if (half <= seg[i]) { var f = seg[i] ? half / seg[i] : 0; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f]; }
+      half -= seg[i];
+    }
+    return pts[pts.length - 1];
+  }
+  function segCross(a, b, c, d) {
+    var o = function (p, q, r) { return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); };
+    var d1 = o(c, d, a), d2 = o(c, d, b), d3 = o(a, b, c), d4 = o(a, b, d);
+    return ((d1 > 1e-9 && d2 < -1e-9) || (d1 < -1e-9 && d2 > 1e-9)) && ((d3 > 1e-9 && d4 < -1e-9) || (d3 < -1e-9 && d4 > 1e-9));
+  }
+  function polyCross(P, Q) {
+    for (var i = 1; i < P.length; i++) for (var j = 1; j < Q.length; j++) if (segCross(P[i - 1], P[i], Q[j - 1], Q[j])) return true;
+    return false;
+  }
+  function polyInRect(P, r) {
+    var pad = 0.3;
+    for (var i = 0; i < P.length; i++) {
+      var next = P[i + 1] || P[i];
+      for (var s = 0; s <= 4; s++) {
+        var x = P[i][0] + (next[0] - P[i][0]) * s / 4, y = P[i][1] + (next[1] - P[i][1]) * s / 4;
+        if (x > r.x + pad && x < r.x + r.w - pad && y > r.y + pad && y < r.y + r.h - pad) return true;
+      }
+    }
+    return false;
+  }
+
+  // ------------------------------------------------------------------ paths through the map
+  function walk(M, id, dir) {
+    var out = [], seen = {}, stack = (M.skills[id] ? M.skills[id][dir] : []).slice();
+    seen[id] = true;
+    while (stack.length) {
+      var x = stack.shift();
+      if (seen[x] || !M.skills[x]) continue;
+      seen[x] = true;
+      out.push(x);
+      stack = stack.concat(M.skills[x][dir]);
+    }
+    return out;
+  }
+  function ancestors(M, id) { return walk(M, id, 'prereqs'); }
+  function descendants(M, id) { return walk(M, id, 'opens'); }
+  // The goal route: every skill under the goal, from the bottom of the map up (by how deep each sits on the whole map,
+  // then its region's tier, the branch order and `order`), the goal last
+  function route(M, id) {
+    if (!M.skills[id]) return [];
+    var list = ancestors(M, id).concat([id]);
+    return list.sort(function (a, b) {
+      var A = M.skills[a], B = M.skills[b];
+      return A.gdepth - B.gdepth || M.regions[A.unit].tier - M.regions[B.unit].tier || M.regions[A.unit].index - M.regions[B.unit].index || A.order - B.order || (a < b ? -1 : 1);
+    });
+  }
+  // What to light for a skill (it, what it needs and what it opens), a goal (its route), a problem (its main skill, its
+  // other skills and the route under them) or a standard (its skills). roles: { id: 'selected' | 'need' | 'opens' |
+  // 'main' | 'also' | 'route' | 'goal' | 'standard' }; regions: { unit: number of lit skills }.
+  function light(M, kind, id) {
+    var roles = {}, words = '';
+    if (kind === 'skill' && M.skills[id]) {
+      ancestors(M, id).forEach(function (x) { roles[x] = 'need'; });
+      descendants(M, id).forEach(function (x) { roles[x] = 'opens'; });
+      roles[id] = 'selected';
+    } else if (kind === 'goal' && M.skills[id]) {
+      route(M, id).forEach(function (x) { roles[x] = 'route'; });
+      roles[id] = 'goal';
+    } else if (kind === 'problem' && M.problemById[id]) {
+      var p = M.problemById[id];
+      p.skills.forEach(function (s) { ancestors(M, s).forEach(function (x) { roles[x] = 'route'; }); });
+      p.skills.forEach(function (s, k) { roles[s] = k ? 'also' : 'main'; });
+      words = practiceWords(M, p);
+    } else if (kind === 'standard') {
+      var st = null;
+      (M.standards.list || []).forEach(function (x) { if (x.code === id) st = x; });
+      if (st) st.skills.forEach(function (x) { roles[x] = 'standard'; });
+    }
+    var regions = {};
+    keys(roles).forEach(function (x) { var u = M.skills[x].unit; regions[u] = (regions[u] || 0) + 1; });
+    return { kind: kind, id: id, roles: roles, regions: regions, words: words };
+  }
+  function practiceWords(M, p) {
+    if (!p.main) return 'This problem practices no skill on the map.';
+    var also = p.skills.slice(1).map(function (s) { return M.skills[s].name; });
+    return 'This problem practices: ' + M.skills[p.main].name + ' (main)' + (also.length ? ', ' + also.join(', ') + ' (also)' : '') + '.';
+  }
+
+  // ------------------------------------------------------------------ audit flags
+  // problems: 'off-branch' (a skill that isn't in the main skill's branch, under the main skill, or in a branch the
+  // main skill's branch builds on: its region-level prerequisites, all the way down, Ground work included);
+  // 'mistake-not-listed' (the planted mistake is in the commonMistakes of none of its skills nor of any skill under
+  // them) and 'mistake-from-below' (a note, not a flag: the mistake comes from a skill under its skills, which the
+  // convention in CLAUDE.md allows). skills: 'no-main-problem' (no problem has it as its main skill).
+  function flags(M) {
+    var out = { problems: [], skills: [], byProblem: {}, bySkill: {} };
+    var builds = {};
+    M.chips.forEach(function (c) { var a = M.skills[c.skill].unit; (builds[a] = builds[a] || {})[c.unit] = true; });
+    function below(u) {
+      var seen = {}, stack = keys(builds[u] || {});
+      while (stack.length) { var x = stack.shift(); if (seen[x]) continue; seen[x] = true; stack = stack.concat(keys(builds[x] || {})); }
+      return seen;
+    }
+    var belowMemo = {};
+    function add(list, idx, key, f) { list.push(f); (idx[key] = idx[key] || []).push(f); }
+    M.problems.forEach(function (p) {
+      p.flags = [];
+      if (!p.main) return;
+      var main = M.skills[p.main], under = ancestors(M, p.main), bu = belowMemo[main.unit] || (belowMemo[main.unit] = below(main.unit));
+      p.skills.slice(1).forEach(function (s) {
+        var u = M.skills[s].unit;
+        if (u === main.unit || has(under, s) || bu[u]) return;
+        var f = { problem: p.id, kind: 'off-branch', level: 'flag', skill: s, text: M.skills[s].nameEn + ' (' + M.regions[u].nameEn + ') is not in ' + M.regions[main.unit].nameEn + ', not under ' + main.nameEn + ', and not in a branch it builds on' };
+        add(out.problems, out.byProblem, p.id, f); p.flags.push(f);
+      });
+      if (p.mistake && p.mistake !== 'other') {
+        var own = p.skills.some(function (s) { return has(M.skills[s].mistakes, p.mistake); });
+        if (!own) {
+          var from = null;
+          p.skills.forEach(function (s) { ancestors(M, s).forEach(function (x) { if (!from && has(M.skills[x].mistakes, p.mistake)) from = x; }); });
+          var label = (M.mistakes[p.mistake] || {}).label || p.mistake;
+          var g = from ? { problem: p.id, kind: 'mistake-from-below', level: 'note', mistake: p.mistake, from: from, text: 'Planted mistake "' + label + '" is listed by ' + M.skills[from].nameEn + ', a skill under it (allowed)' }
+            : { problem: p.id, kind: 'mistake-not-listed', level: 'flag', mistake: p.mistake, text: 'Planted mistake "' + label + '" is not a common mistake of its skills or any skill under them' };
+          add(out.problems, out.byProblem, p.id, g); p.flags.push(g);
+        }
+      }
+    });
+    M.ids.forEach(function (id) {
+      if (!M.skills[id].main.length) add(out.skills, out.bySkill, id, { skill: id, kind: 'no-main-problem', level: 'flag', text: 'No practice problem has this as its main skill' });
+    });
+    // a skill is flagged when it has a flag of its own or is the main skill of a problem with a flag (notes don't count)
+    out.flaggedSkills = {};
+    out.skills.forEach(function (f) { out.flaggedSkills[f.skill] = true; });
+    out.problems.forEach(function (f) { if (f.level === 'flag') out.flaggedSkills[M.problemById[f.problem].main] = true; });
+    out.flaggedProblems = M.problems.filter(function (p) { return p.flags.some(function (f) { return f.level === 'flag'; }); }).map(function (p) { return p.id; });
+    return out;
+  }
+
+  // ------------------------------------------------------------------ the NY standards
+  function standards(M, S) {
+    var prefix = S.prefix || 'AI-', list = [], known = {};
+    (S.standards || []).forEach(function (st) {
+      known[prefix + st.code] = true;
+      var sk = M.ids.filter(function (id) { return has(M.skills[id].standards, prefix + st.code); });
+      var now = sk.filter(function (id) { return M.skills[id].canFinish; });
+      list.push({ code: st.code, group: st.group, title: st.title, skills: sk, practice: now, practicable: now.length > 0, tagged: sk.length > 0,
+        mainProblems: sk.reduce(function (n, id) { return n + M.skills[id].main.length; }, 0),
+        notes: (S.scopeNotes || []).filter(function (n) { return has(n.standards || [], st.code); }).map(function (n) { return n.id; }) });
+    });
+    var other = {}, unknown = {};
+    M.ids.forEach(function (id) {
+      M.skills[id].standards.forEach(function (code) {
+        if (code.indexOf(prefix) === 0) { if (!known[code]) (unknown[code] = unknown[code] || []).push(id); }
+        else if (!/^NY-/.test(code)) (other[code] = other[code] || []).push(id);
+      });
+    });
+    var scope = {};
+    (S.scopeNotes || []).forEach(function (n) { (n.skills || []).forEach(function (id) { (scope[id] = scope[id] || []).push(n.id); }); });
+    return { source: S.source || '', groups: S.groups || [], list: list, untagged: list.filter(function (x) { return !x.tagged; }).map(function (x) { return x.code; }),
+      noPractice: list.filter(function (x) { return !x.practicable; }).map(function (x) { return x.code; }),
+      other: keys(other).sort().map(function (code) { return { code: code, skills: other[code] }; }),
+      unknown: keys(unknown).sort().map(function (code) { return { code: code, skills: unknown[code] }; }),
+      scopeNotes: S.scopeNotes || [], scopeBySkill: scope, methods: S.reiMethods || [], noReal: S.noRealSolutions || null };
+  }
+
+  // ------------------------------------------------------------------ things in the map that look odd (for the audit)
+  // regions that need each other (links both ways), and skills that need a skill from a region placed higher on the map
+  function oddities(M) {
+    var both = [], up = [], seen = {};
+    M.roads.all.forEach(function (r) { if (r.ab && r.ba) both.push({ a: r.a, b: r.b, ab: r.ab, ba: r.ba }); });
+    M.chips.forEach(function (c) {
+      var su = M.skills[c.skill].unit;
+      if (M.regions[c.unit].tier > M.regions[su].tier) { var k = c.skill + '>' + c.needs; if (!seen[k]) { seen[k] = true; up.push(c); } }
+    });
+    return { both: both, up: up };
+  }
+
+  // ------------------------------------------------------------------ filters and search
+  function filter(M, id) {
+    var out = [];
+    M.ids.forEach(function (s) {
+      var k = M.skills[s];
+      if ((id === 'soon' && !k.canFinish) || (id === 'practice' && k.canFinish) || (id === 'no-problems' && !k.main.length && !k.also.length) || (id === 'flagged' && M.flags.flaggedSkills[s])) out.push(s);
+    });
+    return out;
+  }
+  function search(M, text, max) {
+    var q = norm(text).replace(/^\s+|\s+$/g, '');
+    if (!q) return [];
+    var hits = [];
+    M.ids.forEach(function (id) {
+      var s = M.skills[id], names = [norm(s.name), norm(s.nameEn)], score = -1;
+      names.forEach(function (n) {
+        if (n.indexOf(q) === 0) score = Math.max(score, 3);
+        else if (new RegExp('(^|[^a-z0-9])' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(n)) score = Math.max(score, 2);
+        else if (n.indexOf(q) >= 0) score = Math.max(score, 1);
+      });
+      if (score < 0 && id.indexOf(q) >= 0) score = 0;
+      if (score >= 0) hits.push({ id: id, score: score });
+    });
+    hits.sort(function (a, b) { return b.score - a.score || M.regions[M.skills[a.id].unit].index - M.regions[M.skills[b.id].unit].index || M.skills[a.id].depth - M.skills[b.id].depth || M.skills[a.id].order - M.skills[b.id].order; });
+    return hits.slice(0, max || M.C.searchResults).map(function (h) { return h.id; });
+  }
+  function searchProblems(M, text, unit, flaggedOnly) {
+    var q = norm(text).replace(/^\s+|\s+$/g, '');
+    return M.problems.filter(function (p) {
+      if (unit && p.unit !== unit) return false;
+      if (flaggedOnly && !p.flags.some(function (f) { return f.level === 'flag'; })) return false;
+      if (!q) return true;
+      return norm(p.id + ' ' + p.text + ' ' + p.title + ' ' + p.story + ' ' + p.skills.map(function (s) { return M.skills[s].name + ' ' + M.skills[s].nameEn; }).join(' ')).indexOf(q) >= 0;
+    });
+  }
+
+  // ------------------------------------------------------------------ "What you just practiced": the mini-map
+  // The branch's climb as dots (rows bottom up), its lines, the skill lit
+  function miniMap(M, unit, id) {
+    var R = M.regions[unit], W = 260, rowH = 26, pad = 12, dots = [], lines = [];
+    if (!R) return null;
+    var H = pad * 2 + Math.max(0, R.rows.length - 1) * rowH, pos = {};
+    R.rows.forEach(function (row, d) {
+      row.forEach(function (sid, k) {
+        var x = pad + (W - 2 * pad) * (k + 1) / (row.length + 1), y = H - pad - d * rowH;
+        pos[sid] = [x, y];
+        dots.push({ id: sid, x: Math.round(x * 10) / 10, y: y, lit: sid === id });
+      });
+    });
+    M.edges.forEach(function (e) { if (e.unit === unit) lines.push({ from: e.from, to: e.to, x1: pos[e.from][0], y1: pos[e.from][1], x2: pos[e.to][0], y2: pos[e.to][1] }); });
+    return { unit: unit, w: W, h: H, dots: dots, lines: lines, label: 'Mini-map of ' + R.name + ': ' + (M.skills[id] ? M.skills[id].name : '') + ' is lit, ' + (M.skills[id] ? 'row ' + (M.skills[id].depth + 1) + ' of ' + R.rows.length : '') + '.' };
+  }
+
+  // ------------------------------------------------------------------ "See it as a student": example progress
+  function studentStates(M, exampleId, opts) {
+    var C = M.C, E = C.examples, cat = M.cat, prog = PG.init(), today = E.day, i;
+    var step = function (ev) { prog = PG.step(cat, prog, ev); };
+    if (exampleId === 'midway') {
+      var X = E.midway, w = X.working, root = M.units[0];
+      var under = ancestors(M, w);
+      var found = M.regions[root].skills.slice().sort(function (a, b) { return M.skills[a].order - M.skills[b].order; });
+      var skipped = found.filter(function (id) { return !has(under, id); }).slice(-X.skipFoundations);
+      found.forEach(function (id) { if (!has(skipped, id)) step({ type: 'mark-done', id: id, source: 'practice', today: today }); });
+      under.forEach(function (id) { step({ type: 'mark-done', id: id, source: 'practice', today: today }); });
+      var keysOf = (cat.byId[w] || { main: [] }).main;
+      for (i = 0; i < X.clean && i < keysOf.length; i++) {
+        step({ type: 'attempt', key: keysOf[i], skills: [w] });
+        step({ type: 'solved', key: keysOf[i], skills: [w], help: [], today: today });
+      }
+      var home = (M.mistakes[X.stumble] || {}).skill || w;
+      step({ type: 'stumble', id: home });
+    }
+    var status = {}, view = {};
+    M.ids.forEach(function (id) { status[id] = PG.status(cat, prog, id, today); view[id] = PG.view(cat, prog, id, today); });
+    var weights = GM.weights(M.data.skills);
+    var path = GM.path(cat.ids, weights, function (id) { return status[id]; });
+    var counts = {};
+    M.units.forEach(function (u) {
+      var R = M.regions[u], done = R.skills.filter(function (id) { return status[id] === 'done' || status[id] === 'refresh'; }).length;
+      counts[u] = { done: done, total: R.skills.length };
+    });
+    var here = null;
+    for (i = 0; i < M.ids.length && !here; i++) if (status[M.ids[i]] === 'working') here = M.ids[i];
+    var next = path[0] || null;
+    return { example: exampleId, day: today, status: status, view: view, next: next, here: here || next, hereUnit: (here || next) ? M.skills[here || next].unit : null, counts: counts, record: prog };
+  }
+
+  // ------------------------------------------------------------------ the audit notes as plain text
+  function notesText(M, notes) {
+    var lines = [], sk = (notes && notes.skills) || {}, st = (notes && notes.standards) || {};
+    var sIds = M.ids.filter(function (id) { return sk[id] && String(sk[id]).replace(/\s+/g, ''); });
+    var stCodes = M.standards.list.filter(function (x) { return st[x.code] && String(st[x.code]).replace(/\s+/g, ''); });
+    lines.push('Skill tree explorer: audit notes');
+    lines.push('');
+    lines.push('Skills (' + sIds.length + ')');
+    sIds.forEach(function (id) { lines.push(id + ' | ' + M.skills[id].nameEn + ' | ' + String(sk[id]).replace(/\s+/g, ' ').replace(/^ | $/g, '')); });
+    lines.push('');
+    lines.push('Standards (' + stCodes.length + ')');
+    stCodes.forEach(function (x) { lines.push(x.code + ' | ' + x.title + ' | ' + String(st[x.code]).replace(/\s+/g, ' ').replace(/^ | $/g, '')); });
+    return lines.join('\n') + '\n';
+  }
+
+  // The view a hash link names: #map, #branch-<unit>, #skill-<id>, #problem-<id>, #standard-<code>
+  function parseHash(M, hash) {
+    var h = String(hash || '').replace(/^#/, '');
+    try { h = decodeURIComponent(h); } catch (e) { /* keep it as typed */ }
+    var m = /^(branch|skill|problem|standard)-(.+)$/.exec(h);
+    if (m && m[1] === 'branch' && M.regions[m[2]]) return { view: 'branch', unit: m[2] };
+    if (m && m[1] === 'skill' && M.skills[m[2]]) return { view: 'branch', unit: M.skills[m[2]].unit, skill: m[2] };
+    if (m && m[1] === 'problem' && M.problemById[m[2]]) return { view: null, problem: m[2] };
+    if (m && m[1] === 'standard' && M.standards.list.some(function (x) { return x.code === m[2]; })) return { view: null, standard: m[2] };
+    return { view: 'map' };
+  }
+
+  var API = { model: model, ancestors: ancestors, descendants: descendants, route: route, light: light, filter: filter, search: search, searchProblems: searchProblems,
+    miniMap: miniMap, studentStates: studentStates, notesText: notesText, parseHash: parseHash, practiceWords: practiceWords, config: CONFIG };
+  // ------------------------------------------------------------------ the page (the only DOM code)
+  // mount(doc, data, opts): builds the explorer into #te-root. opts.config merges into src/tree-explorer-config.js.
+  // Every element is made with createElement / createElementNS and textContent. Nothing is stored or sent: the notes,
+  // the mode and the filters live in this closure until the page is closed.
+  function mount(doc, data, opts) {
+    opts = opts || {};
+    var win = doc.defaultView || {}, loc = win.location || { search: '', hash: '' };
+    var lang = /[?&]lang=es\b/.test(loc.search || '') ? 'es' : 'en';
+    var M = model(data, { lang: lang, config: opts.config });
+    var C = M.C, rootEl = doc.getElementById('te-root');
+    var SVGNS = 'http://www.w3.org/2000/svg';
+    var st = { view: 'map', unit: null, skill: null, goal: null, light: null, filter: null, student: false, example: 'new', showSoon: false,
+      panel: null, opener: null, notes: { skills: {}, standards: {} }, pq: '', pu: '', pf: false, shown: C.problemsPage, demo: false, copyText: '' };
+    var studentCache = {}, linesObserver = null, els = {};
+    M.api = API;
+
+    // ---------------------------------------------------------------- little builders
+    function h(tag, attrs, kids) {
+      var e = doc.createElement(tag);
+      keys(attrs || {}).forEach(function (k) {
+        var v = attrs[k];
+        if (v === null || v === undefined || v === false) return;
+        if (k === 'text') e.textContent = v;
+        else if (k === 'on') keys(v).forEach(function (ev) { e.addEventListener(ev, v[ev]); });
+        else if (k === 'style') keys(v).forEach(function (p) { e.style.setProperty(p, v[p]); });
+        else e.setAttribute(k, v === true ? '' : String(v));
+      });
+      (kids || []).forEach(function (c) { if (c !== null && c !== undefined && c !== false) e.appendChild(typeof c === 'string' ? doc.createTextNode(c) : c); });
+      return e;
+    }
+    function s(tag, attrs, kids) {
+      var e = doc.createElementNS(SVGNS, tag);
+      keys(attrs || {}).forEach(function (k) { if (attrs[k] !== null && attrs[k] !== undefined) { if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, String(attrs[k])); } });
+      (kids || []).forEach(function (c) { if (c) e.appendChild(c); });
+      return e;
+    }
+    function clear(e) { while (e.firstChild) e.removeChild(e.firstChild); return e; }
+    function plural(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
+    function langAttr() { return lang === 'es' ? 'es' : null; }
+    function skillName(id) { return h('span', { lang: langAttr(), text: M.skills[id].name }); }
+    function regionName(u) { return h('span', { lang: langAttr(), text: M.regions[u].name }); }
+    function icon(u, cls) {
+      var ic = M.regions[u].icon, box = h('span', { 'class': 'te-icon ' + (cls || ''), 'aria-hidden': 'true' });
+      if (ic.text) { box.appendChild(h('span', { 'class': 'te-icon__text', text: ic.text })); return box; }
+      var svg = s('svg', { viewBox: '0 0 24 24', width: 24, height: 24, focusable: 'false' });
+      (ic.paths || []).forEach(function (d) { svg.appendChild(s('path', { d: d, 'class': 'te-icon__line' })); });
+      if (ic.dot) svg.appendChild(s('circle', { cx: ic.dot[0], cy: ic.dot[1], r: 2.4, 'class': 'te-icon__dot' }));
+      (ic.bars || []).forEach(function (b) { svg.appendChild(s('rect', { x: b[0] - 2, y: b[1], width: 4, height: 21 - b[1], 'class': 'te-icon__bar' })); });
+      box.appendChild(svg);
+      return box;
+    }
+    function regionStyle(u) { var o = {}; o['--rc'] = 'var(' + M.regions[u].token + ')'; o['--rc-soft'] = 'var(' + M.regions[u].token + '-soft)'; return o; }
+    function focusKey(key, noScroll) {
+      if (!key) return false;
+      var e = rootEl.querySelector('[data-key="' + String(key).replace(/["\\]/g, '\\$&') + '"]');
+      if (e && e.offsetParent !== null) { e.focus({ preventScroll: !!noScroll }); return true; }
+      return false;
+    }
+    function go(hash) {
+      if (('#' + String(loc.hash || '').replace(/^#/, '')) === hash) onHash(); else loc.hash = hash;
+    }
+    function students() { return studentCache[st.example] || (studentCache[st.example] = studentStates(M, st.example)); }
+    function currentLight() { return st.light ? light(M, st.light.kind, st.light.id) : null; }
+    function filterSet() { var o = {}; if (st.filter) filter(M, st.filter).forEach(function (id) { o[id] = true; }); return o; }
+    function hiddenSoon(id) { return st.student && !st.showSoon && !M.skills[id].canFinish; }
+
+    // ---------------------------------------------------------------- the frame
+    clear(rootEl);
+    var head = h('header', { 'class': 'masthead te-mast' }, [
+      h('div', { 'class': 'masthead__top' }, [
+        h('span', { 'class': 'eyebrow', text: 'Algebra Step Checker · Audit mockup' }),
+        h('span', { 'class': 'te-mast__tools' }, [
+          h('label', { 'class': 'te-inline', 'for': 'te-theme' }, ['Theme ']),
+          els.theme = h('select', { id: 'te-theme', on: { change: function () { var v = els.theme.value; if (v === 'auto') doc.documentElement.removeAttribute('data-theme'); else doc.documentElement.setAttribute('data-theme', v); } } },
+            [h('option', { value: 'auto', text: 'Auto' }), h('option', { value: 'light', text: 'Light' }), h('option', { value: 'dark', text: 'Dark' })]),
+          h('a', { 'class': 'lang-btn te-lang', href: (lang === 'es' ? '?lang=en' : '?lang=es') + (loc.hash || ''), lang: lang === 'es' ? 'en' : 'es', text: lang === 'es' ? 'English' : 'Español' })
+        ])
+      ]),
+      h('h1', { text: 'Skill tree explorer' }),
+      h('p', { 'class': 'lede', text: 'A clickable mockup of a redesigned skill tree, made from the real skill map. Everything is open, so you can check the skills, the branches, the links, the standards and which practice problems land where. Notes stay on this page: nothing is stored or sent.' })
+    ]);
+    rootEl.appendChild(head);
+    els.bar = h('div', { 'class': 'te-bar', role: 'region', 'aria-label': 'Find, filter and modes' });
+    rootEl.appendChild(els.bar);
+    els.results = h('div', { 'class': 'te-results', 'aria-live': 'polite' });
+    rootEl.appendChild(els.results);
+    els.body = h('div', { 'class': 'te-body' });
+    els.view = h('main', { 'class': 'te-view', id: 'te-view', tabindex: '-1' });
+    els.panel = h('aside', { 'class': 'te-panel panel', id: 'te-panel', 'aria-labelledby': 'te-panel-title', hidden: true });
+    els.body.appendChild(els.view);
+    els.body.appendChild(els.panel);
+    rootEl.appendChild(els.body);
+    els.live = h('p', { 'class': 'sr-only', 'aria-live': 'polite', id: 'te-live' });
+    rootEl.appendChild(els.live);
+
+    // ---------------------------------------------------------------- the toolbar: search, filters, modes, panels
+    function buildBar() {
+      clear(els.bar);
+      var searchBox = h('div', { 'class': 'te-search' });
+      searchBox.appendChild(h('label', { 'for': 'te-search', text: 'Find a skill' }));
+      els.search = h('input', { id: 'te-search', type: 'search', autocomplete: 'off', placeholder: 'Try “slope” or “factor”', 'aria-describedby': 'te-search-help', 'aria-controls': 'te-search-list' });
+      els.searchList = h('ul', { 'class': 'te-search__list', id: 'te-search-list', hidden: true, 'aria-label': 'Matching skills' });
+      searchBox.appendChild(els.search);
+      searchBox.appendChild(h('span', { 'class': 'sr-only', id: 'te-search-help', text: 'Type part of a skill name. Press Enter to go to the first match, or the down arrow to pick one.' }));
+      searchBox.appendChild(els.searchList);
+      els.search.addEventListener('input', renderSearch);
+      els.search.addEventListener('keydown', function (e) {
+        var first = els.searchList.querySelector('button');
+        if (e.key === 'Enter') { e.preventDefault(); if (first) first.click(); }
+        else if (e.key === 'ArrowDown' && first) { e.preventDefault(); first.focus(); }
+        else if (e.key === 'Escape' && els.search.value) { e.preventDefault(); e.stopPropagation(); els.search.value = ''; renderSearch(); }
+      });
+      els.bar.appendChild(searchBox);
+
+      var fs = h('div', { 'class': 'te-filters', role: 'group', 'aria-label': 'Filters (one at a time)' }, [h('span', { 'class': 'te-group-label', 'aria-hidden': 'true', text: 'Filters' })]);
+      C.filters.forEach(function (f) {
+        fs.appendChild(h('button', { type: 'button', 'class': 'te-toggle', 'data-key': 'filter-' + f.id, 'data-filter': f.id, 'aria-pressed': st.filter === f.id ? 'true' : 'false', text: f.label,
+          on: { click: function () { st.filter = st.filter === f.id ? null : f.id; buildBar(); renderResults(); renderView(); focusKey('filter-' + f.id); } } }));
+      });
+      els.bar.appendChild(fs);
+
+      var modes = h('div', { 'class': 'te-modes', role: 'group', 'aria-label': 'Mode' });
+      modes.appendChild(h('button', { type: 'button', 'class': 'te-toggle te-toggle--mode', 'data-key': 'mode-student', 'aria-pressed': st.student ? 'true' : 'false', text: 'See it as a student',
+        on: { click: function () { st.student = !st.student; buildBar(); renderView(); if (st.panel) renderPanel(); focusKey('mode-student'); say(st.student ? 'Student preview on: example progress, not real data.' : 'Audit mode: everything is open.'); } } }));
+      if (st.student) {
+        var sel = h('select', { id: 'te-example', 'data-key': 'example', on: { change: function () { st.example = sel.value; renderView(); if (st.panel) renderPanel(); } } });
+        C.examples.list.forEach(function (x) { sel.appendChild(h('option', { value: x.id, selected: st.example === x.id ? true : null, text: x.label })); });
+        modes.appendChild(h('label', { 'class': 'te-inline', 'for': 'te-example', text: 'Example' }));
+        modes.appendChild(sel);
+        modes.appendChild(h('span', { 'class': 'te-example-note', text: 'Example progress, not real data' }));
+        var cb = h('input', { type: 'checkbox', id: 'te-soon', 'data-key': 'show-soon', checked: st.showSoon ? true : null, on: { change: function () { st.showSoon = cb.checked; renderView(); } } });
+        modes.appendChild(h('label', { 'class': 'te-check', 'for': 'te-soon' }, [cb, ' Show coming soon']));
+      } else modes.appendChild(h('span', { 'class': 'te-example-note', text: 'Audit mode: everything is open' }));
+      els.bar.appendChild(modes);
+
+      var tools = h('div', { 'class': 'te-tools', role: 'group', 'aria-label': 'Panels' });
+      [['problems', 'Problems'], ['standards', 'Standards'], ['notes', 'Notes']].forEach(function (p) {
+        tools.appendChild(h('button', { type: 'button', 'class': 'btn btn--ghost te-tool', 'data-key': 'tool-' + p[0], 'aria-pressed': st.panel === p[0] ? 'true' : 'false', 'aria-controls': 'te-panel', text: p[1],
+          on: { click: function () { if (st.panel === p[0]) closePanel(); else openPanel(p[0], 'tool-' + p[0]); } } }));
+      });
+      els.bar.appendChild(tools);
+    }
+    function renderSearch() {
+      var ids = search(M, els.search.value);
+      clear(els.searchList);
+      els.searchList.hidden = !els.search.value;
+      if (els.search.value && !ids.length) els.searchList.appendChild(h('li', { 'class': 'te-search__none', text: 'No skill matches.' }));
+      ids.forEach(function (id, k) {
+        var b = h('button', { type: 'button', 'class': 'te-search__hit', 'data-id': id, on: {
+          click: function () { els.search.value = ''; renderSearch(); st.opener = 'skill-' + id; go('#skill-' + id); },
+          keydown: function (e) {
+            var all = els.searchList.querySelectorAll('button');
+            if (e.key === 'ArrowDown' && all[k + 1]) { e.preventDefault(); all[k + 1].focus(); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); (all[k - 1] || els.search).focus(); }
+            else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); els.search.focus(); }
+          } } }, [skillName(id), h('span', { 'class': 'te-search__where' }, [' · ', regionName(M.skills[id].unit)])]);
+        els.searchList.appendChild(h('li', {}, [b]));
+      });
+    }
+    function renderResults() {
+      clear(els.results);
+      if (!st.filter) return;
+      var ids = filter(M, st.filter), label = '';
+      C.filters.forEach(function (f) { if (f.id === st.filter) label = f.label; });
+      var p = h('p', { 'class': 'te-results__line' }, [h('strong', { text: plural(ids.length, 'skill') + ' match “' + label + '”.' }), ids.length ? ' They are marked on the map and in each branch; the rest are faded.' : ' Nothing to mark.']);
+      els.results.appendChild(p);
+      if (!ids.length) return;
+      var det = h('details', { 'class': 'te-results__list' }, [h('summary', { text: 'List them' })]);
+      var ul = h('ul', { 'class': 'te-chiplist' });
+      ids.forEach(function (id) { ul.appendChild(h('li', {}, [skillButton(id, 'res')])); });
+      det.appendChild(ul);
+      els.results.appendChild(det);
+    }
+    function skillButton(id, prefix, extra) {
+      return h('button', { type: 'button', 'class': 'te-link', 'data-key': prefix + '-' + id, 'data-id': id, style: regionStyle(M.skills[id].unit),
+        on: { click: function () { st.opener = prefix + '-' + id; go('#skill-' + id); } } }, [icon(M.skills[id].unit, 'te-icon--sm'), skillName(id), extra ? h('span', { 'class': 'te-link__extra' }, [' · ', extra]) : null]);
+    }
+    function say(text) { els.live.textContent = ''; els.live.textContent = text; }
+
+    // ---------------------------------------------------------------- the view: world map or branch
+    function renderView() {
+      var active = doc.activeElement, key = active && active.getAttribute ? active.getAttribute('data-key') : null;
+      if (linesObserver) { linesObserver.disconnect(); linesObserver = null; }
+      clear(els.view);
+      if (st.view === 'branch' && M.regions[st.unit]) renderBranch(st.unit); else renderMap();
+      if (key && rootEl.contains(active) === false) focusKey(key);
+    }
+
+    function regionInfo(u, L, F) {
+      var R = M.regions[u], bits = [], lit = L ? (L.regions[u] || 0) : 0, matches = 0;
+      R.skills.forEach(function (id) { if (F[id]) matches++; });
+      bits.push(plural(R.skills.length, 'skill'));
+      bits.push(R.practice + ' practice now, ' + R.soon + ' coming soon');
+      bits.push(plural(R.problems, 'practice problem'));
+      if (R.boss) bits.push('boss mission');
+      return { bits: bits, lit: lit, matches: matches };
+    }
+    function cardBody(u, L, F, S) {
+      var R = M.regions[u], info = regionInfo(u, L, F), kids = [];
+      kids.push(h('span', { 'class': 'te-card__head' }, [icon(u), h('span', { 'class': 'te-card__name' }, [regionName(u)])]));
+      if (S) {
+        var c = S.counts[u], frac = c.total ? c.done / c.total : 0, r = 9, len = 2 * Math.PI * r;
+        var ring = s('svg', { 'class': 'te-ring', viewBox: '0 0 24 24', width: 24, height: 24, 'aria-hidden': 'true', focusable: 'false' }, [
+          s('circle', { cx: 12, cy: 12, r: r, 'class': 'te-ring__track' }),
+          frac > 0 ? s('circle', { cx: 12, cy: 12, r: r, 'class': 'te-ring__fill', 'stroke-dasharray': (len * frac).toFixed(2) + ' ' + len.toFixed(2), transform: 'rotate(-90 12 12)' }) : null]);
+        kids.push(h('span', { 'class': 'te-card__ring' }, [ring, h('span', { text: c.done + ' of ' + c.total + ' done' })]));
+        if (S.hereUnit === u) kids.push(h('span', { 'class': 'te-badge te-badge--here', text: '📍︎ You are here' }));
+      }
+      kids.push(h('span', { 'class': 'te-card__short', 'aria-hidden': 'true', text: plural(R.skills.length, 'skill') + ' · ' + R.practice + ' now' + (R.soon ? ' · ' + R.soon + ' soon' : '') + ' · ' + plural(R.problems, 'problem') }));
+      kids.push(h('span', { 'class': 'te-card__stat', text: plural(R.skills.length, 'skill') }));
+      kids.push(h('span', { 'class': 'te-card__stat', text: R.practice + ' practice now · ' + R.soon + ' coming soon' }));
+      kids.push(h('span', { 'class': 'te-card__stat', text: plural(R.problems, 'problem') }));
+      if (R.boss) kids.push(h('span', { 'class': 'te-card__boss', title: R.boss.problem }, [h('span', { 'aria-hidden': 'true', text: '♛ ' }), 'Boss mission']));
+      if (info.lit) kids.push(h('span', { 'class': 'te-badge te-badge--lit', text: '★ ' + info.lit + ' lit' }));
+      if (st.filter && info.matches) kids.push(h('span', { 'class': 'te-badge te-badge--match', text: '⚑ ' + info.matches + ' match' }));
+      return { kids: kids, info: info };
+    }
+    function cardLabel(u, info, S) {
+      var R = M.regions[u], t = R.name + ': ' + info.bits.join(', ') + '.';
+      if (S) t += ' ' + S.counts[u].done + ' of ' + S.counts[u].total + ' done' + (S.hereUnit === u ? ', you are here' : '') + '.';
+      if (info.lit) t += ' ' + info.lit + ' lit.';
+      if (st.filter) t += ' ' + info.matches + ' match the filter.';
+      return t + ' Open this region.';
+    }
+    function renderMap() {
+      var L = currentLight(), F = filterSet(), S = st.student ? students() : null, root = M.units[0], G = M.map;
+      var wrap = h('section', { 'class': 'te-map', 'aria-labelledby': 'te-map-title' });
+      wrap.appendChild(h('div', { 'class': 'te-view__head' }, [
+        h('h2', { id: 'te-map-title', 'class': 'step-title', text: 'World map' }),
+        h('p', { 'class': 'te-note', text: 'Tap a region to climb it. Roads join regions with ' + C.roads.main + ' or more prerequisite links (the number on the road); a region with no such road gets its strongest one. Every region also builds on Ground work.' })
+      ]));
+      if (L) wrap.appendChild(lightNote(L));
+      // the board (wide views)
+      var board = h('div', { 'class': 'te-board' });
+      var svg = s('svg', { 'class': 'te-roads', viewBox: '0 0 ' + G.width + ' ' + G.height, preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' });
+      G.roads.forEach(function (r) {
+        var lit = L && L.regions[r.a] && L.regions[r.b];
+        svg.appendChild(s('path', { d: r.d, 'class': 'te-road__bed' + (lit ? ' is-lit' : '') }));
+        svg.appendChild(s('path', { d: r.d, 'class': 'te-road' + (lit ? ' is-lit' : '') + (r.why === 'strongest' ? ' te-road--minor' : ''), 'data-a': r.a, 'data-b': r.b, 'data-count': r.count }));
+      });
+      board.appendChild(svg);
+      G.roads.forEach(function (r) {
+        board.appendChild(h('span', { 'class': 'te-road__n', 'aria-hidden': 'true', style: { left: (r.mid[0] / G.width * 100) + '%', top: (r.mid[1] / G.height * 100) + '%' }, text: String(r.count) }));
+      });
+      M.units.forEach(function (u) {
+        var c = G.cards[u], body = cardBody(u, L, F, S);
+        var b = h('button', { type: 'button', 'class': 'te-card' + (u === root ? ' te-card--ground' : '') + (L ? (body.info.lit ? ' is-lit' : ' is-dim') : '') + (st.filter && !body.info.matches ? ' is-filtered-out' : ''),
+          'data-unit': u, 'data-key': 'card-' + u, 'aria-label': cardLabel(u, body.info, S) + (u === root ? ' Everything starts here.' : ''),
+          style: merge(regionStyle(u), { left: (c.x / G.width * 100) + '%', top: (c.y / G.height * 100) + '%', width: (c.w / G.width * 100) + '%', height: (c.h / G.height * 100) + '%' }),
+          on: { click: function () { go('#branch-' + u); } } }, body.kids);
+        if (u === root) b.appendChild(h('span', { 'class': 'te-card__ground-note', text: 'Everything starts here. Direct links into it: ' + M.branchOrder.map(function (x) { return M.regions[x].name + ' ' + (M.roads.ground[x] || 0); }).join(' · ') + ' links.' }));
+        board.appendChild(b);
+      });
+      wrap.appendChild(board);
+      wrap.appendChild(h('p', { 'class': 'sr-only te-roadlist', text: 'Roads: ' + G.roads.map(function (r) { return M.regions[r.a].name + ' and ' + M.regions[r.b].name + ', ' + plural(r.count, 'link') + (r.why === 'strongest' ? ' (the strongest road of ' + M.regions[r.for || r.a].name + ')' : ''); }).join('; ') + '.' }));
+      // the list (phones and narrow views): grouped by tier, top tier first, no roads
+      var list = h('div', { 'class': 'te-list' });
+      for (var t = C.tiers.length - 1; t >= 0; t--) {
+        var units = M.units.filter(function (u) { return M.regions[u].tier === t; });
+        if (!units.length) continue;
+        var sec = h('section', { 'class': 'te-tier', 'aria-label': C.tierNames[t] || ('Tier ' + t) }, [h('h3', { 'class': 'te-tier__name', text: C.tierNames[t] || ('Tier ' + t) })]);
+        var ul = h('ul', { 'class': 'te-tier__list' });
+        units.forEach(function (u) {
+          var body = cardBody(u, L, F, S), rd = G.roads.filter(function (r) { return r.a === u || r.b === u; });
+          body.kids.push(h('span', { 'class': 'te-card__stat te-card__roads', text: u === root ? 'Everything starts here.' : 'Roads: ' + (rd.length ? rd.map(function (r) { return M.regions[r.a === u ? r.b : r.a].name + ' (' + r.count + ')'; }).join(', ') : 'none') }));
+          ul.appendChild(h('li', {}, [h('button', { type: 'button', 'class': 'te-card te-lcard' + (L ? (body.info.lit ? ' is-lit' : ' is-dim') : '') + (st.filter && !body.info.matches ? ' is-filtered-out' : ''), 'data-unit': u, 'data-key': 'lcard-' + u,
+            'aria-label': cardLabel(u, body.info, S), style: regionStyle(u), on: { click: function () { go('#branch-' + u); } } }, body.kids)]));
+        });
+        sec.appendChild(ul);
+        list.appendChild(sec);
+      }
+      wrap.appendChild(list);
+      els.view.appendChild(wrap);
+    }
+    function lightNote(L) {
+      var t = '', p = h('div', { 'class': 'te-lightnote', role: 'status' });
+      if (L.kind === 'skill') t = 'Lit: ' + M.skills[L.id].name + ', what it needs (↓) and what it opens (↑). The rest is faded.';
+      else if (L.kind === 'goal') t = 'Goal: ' + M.skills[L.id].name + '. Its route is lit, numbered from the bottom of the map up.';
+      else if (L.kind === 'problem') t = L.words + ' The route under them is lit.';
+      else if (L.kind === 'standard') t = 'Lit: the skills tagged ' + L.id + '.';
+      p.appendChild(h('p', { text: t }));
+      p.appendChild(h('button', { type: 'button', 'class': 'btn btn--quiet', 'data-key': 'light-clear', text: 'Clear the highlight', on: { click: function () { st.light = null; if (L.kind === 'goal') st.goal = null; renderView(); if (st.panel) renderPanel(); focusKey('light-clear') || els.view.focus(); } } }));
+      return p;
+    }
+
+    // one skill in a branch's climb: its button (name, status in words and an icon) and its chips
+    function roleTag(role, n) {
+      var t = { selected: '● Selected', need: '↓ Needed', opens: '↑ Opens', main: '◆ Main skill', also: '◇ Also', route: n ? 'Step ' + n : '↓ Route', goal: '★ Goal' + (n ? ', step ' + n : ''), standard: '§ Tagged' }[role];
+      return t ? h('span', { 'class': 'te-tag te-tag--' + role, text: t }) : null;
+    }
+    function statusBits(id, S) {
+      var k = M.skills[id];
+      if (!S) return { cls: k.canFinish ? 'te-st-practice' : 'te-st-soon', icon: k.canFinish ? '✓' : '◌', words: k.canFinish ? 'Practice now' : 'Coming soon' };
+      var code = S.status[id], def = C.states[code] || { label: code, icon: '' };
+      return { cls: 'te-st-' + code, icon: def.icon, words: def.label, code: code };
+    }
+    function nodeFor(id, L, F, S, steps) {
+      var k = M.skills[id], role = L ? L.roles[id] : null, sb = statusBits(id, S), isNext = S && S.next === id;
+      var cls = 'te-node ' + sb.cls + (role ? ' is-' + role : (L ? ' is-dim' : '')) + (st.filter && !F[id] ? ' is-filtered-out' : '') + (st.filter && F[id] ? ' is-match' : '') + (isNext ? ' is-next' : '') + (st.skill === id ? ' is-current' : '');
+      var node = h('div', { 'class': cls, 'data-id': id, style: regionStyle(k.unit) });
+      var bits = [h('span', { 'class': 'te-skill__name' }, [skillName(id)]), h('span', { 'class': 'te-skill__status' }, [h('span', { 'class': 'te-skill__icon', 'aria-hidden': 'true', text: sb.icon }), ' ' + sb.words])];
+      var label = k.name + '. ' + sb.words + '.';
+      if (S && sb.code === 'working') {
+        var v = S.view[id], dots = h('span', { 'class': 'te-dots', 'aria-hidden': 'true' });
+        for (var d = 0; d < v.need; d++) dots.appendChild(h('span', { 'class': d < v.clean ? 'is-on' : '', text: d < v.clean ? '●' : '○' }));
+        bits.push(h('span', { 'class': 'te-skill__progress' }, [dots, ' ' + v.clean + ' of ' + v.need + ' on your own']));
+        label += ' ' + v.clean + ' of ' + v.need + ' on your own.';
+      }
+      if (isNext) { bits.push(h('span', { 'class': 'te-tag te-tag--next', text: '★ Recommended next' })); label += ' Recommended next.'; }
+      if (!S && k.engine === 'partial') bits.push(h('span', { 'class': 'te-tag te-tag--quiet', text: 'engine: partial' }));
+      if (!S && M.flags.flaggedSkills[id]) { bits.push(h('span', { 'class': 'te-tag te-tag--flag', text: '⚑ Audit flag' })); label += ' Has an audit flag.'; }
+      if (k.enrichment) bits.push(h('span', { 'class': 'te-tag te-tag--quiet', text: 'enrichment' }));
+      var n = steps ? steps[id] : 0, tag = roleTag(role, n);
+      if (tag) { bits.push(tag); label += ' ' + tag.textContent + '.'; }
+      if (st.filter && F[id]) label += ' Matches the filter.';
+      label += ' Needs ' + k.prereqs.length + ', opens ' + k.opens.length + '.';
+      node.appendChild(h('button', { type: 'button', 'class': 'te-skill', 'data-key': 'skill-' + id, 'data-id': id, 'aria-label': label, 'aria-current': st.skill === id ? 'true' : null,
+        on: { click: function () { st.opener = 'skill-' + id; go('#skill-' + id); }, keydown: climbKeys } }, bits));
+      if (k.chips.length) {
+        var ul = h('ul', { 'class': 'te-chips', 'aria-label': 'Needs from other branches' });
+        k.chips.forEach(function (c) {
+          var lit = L && L.roles[c.needs];
+          ul.appendChild(h('li', {}, [h('button', { type: 'button', 'class': 'te-chip' + (lit ? ' is-lit' : ''), 'data-key': 'chip-' + id + '-' + c.needs, 'data-needs': c.needs, style: regionStyle(c.unit),
+            'aria-label': 'Needs: ' + M.skills[c.needs].name + ', in ' + M.regions[c.unit].name + (lit ? ' (lit)' : '') + '. Go there.',
+            on: { click: function () { st.opener = 'skill-' + c.needs; go('#skill-' + c.needs); } } }, [icon(c.unit, 'te-icon--sm'), h('span', { text: 'Needs: ' }), skillName(c.needs), h('span', { 'class': 'te-chip__where' }, [' · ', regionName(c.unit)])])]));
+        });
+        node.appendChild(ul);
+      }
+      return node;
+    }
+    function renderBranch(u) {
+      var R = M.regions[u], L = currentLight(), F = filterSet(), S = st.student ? students() : null, at = M.units.indexOf(u);
+      var prev = M.units[(at - 1 + M.units.length) % M.units.length], next = M.units[(at + 1) % M.units.length];
+      var steps = null;
+      if (L && L.kind === 'goal') { steps = {}; route(M, L.id).forEach(function (id, k) { steps[id] = k + 1; }); }
+      var sec = h('section', { 'class': 'te-branch', 'aria-labelledby': 'te-branch-title', style: regionStyle(u), 'data-unit': u });
+      sec.appendChild(h('nav', { 'class': 'te-branch__nav', 'aria-label': 'Regions' }, [
+        h('button', { type: 'button', 'class': 'btn btn--ghost', 'data-key': 'nav-map', text: '← World map', on: { click: function () { go('#map'); } } }),
+        h('button', { type: 'button', 'class': 'btn btn--quiet', 'data-key': 'nav-prev', on: { click: function () { go('#branch-' + prev); } } }, ['← Previous region: ', regionName(prev)]),
+        h('button', { type: 'button', 'class': 'btn btn--quiet', 'data-key': 'nav-next', on: { click: function () { go('#branch-' + next); } } }, ['Next region: ', regionName(next), ' →'])
+      ]));
+      var hidden = R.skills.filter(hiddenSoon).length;
+      sec.appendChild(h('div', { 'class': 'te-view__head' }, [
+        h('h2', { id: 'te-branch-title', 'class': 'step-title te-branch__title' }, [icon(u), regionName(u)]),
+        h('p', { 'class': 'te-note', text: plural(R.skills.length, 'skill') + ' in ' + plural(R.rows.length, 'row') + ', climbing from the bottom up. Lines join skills in this branch; a chip names a skill it needs from another branch (tap it to go there). Arrow keys move between skills.' + (hidden ? ' ' + plural(hidden, 'coming-soon skill') + ' hidden.' : '') })
+      ]));
+      if (L) sec.appendChild(lightNote(L));
+      var climb = h('div', { 'class': 'te-climb' });
+      var lines = s('svg', { 'class': 'te-lines', 'aria-hidden': 'true', focusable: 'false' });
+      climb.appendChild(lines);
+      var rows = h('div', { 'class': 'te-rows' });
+      if (R.boss) rows.appendChild(h('div', { 'class': 'te-boss' }, [h('span', { 'class': 'te-boss__crown', 'aria-hidden': 'true', text: '♛' }), h('span', {}, [h('strong', { text: 'Boss mission' }), ' at the top of the climb: ', h('span', { 'class': 'te-boss__problem', text: R.boss.problem })])]));
+      for (var d = R.rows.length - 1; d >= 0; d--) {
+        var row = h('div', { 'class': 'te-row', 'data-depth': d }, [h('span', { 'class': 'te-row__label', 'aria-hidden': 'true', text: 'Row ' + (d + 1) })]);
+        var list = h('div', { 'class': 'te-row__nodes' });
+        R.rows[d].forEach(function (id) { if (!hiddenSoon(id)) list.appendChild(nodeFor(id, L, F, S, steps)); });
+        row.appendChild(list);
+        rows.appendChild(row);
+      }
+      climb.appendChild(rows);
+      sec.appendChild(climb);
+      els.view.appendChild(sec);
+      var draw = function () { drawLines(u, climb, lines, L); };
+      draw();
+      if (win.requestAnimationFrame) win.requestAnimationFrame(draw);
+      if (win.ResizeObserver) { linesObserver = new win.ResizeObserver(function () { draw(); }); linesObserver.observe(climb); }
+      if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(draw);
+    }
+    // the same-branch lines, measured from the laid-out buttons: from the top of a prerequisite to the bottom of the skill
+    function drawLines(u, climb, svg, L) {
+      if (!climb.isConnected) return;
+      clear(svg);
+      var box = climb.getBoundingClientRect();
+      svg.setAttribute('width', Math.round(box.width));
+      svg.setAttribute('height', Math.round(box.height));
+      svg.setAttribute('viewBox', '0 0 ' + Math.round(box.width) + ' ' + Math.round(box.height));
+      M.edges.forEach(function (e) {
+        if (e.unit !== u) return;
+        var a = climb.querySelector('.te-node[data-id="' + e.from + '"] .te-skill'), b = climb.querySelector('.te-node[data-id="' + e.to + '"] .te-skill');
+        if (!a || !b) return;
+        var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+        var x1 = ra.left + ra.width / 2 - box.left, y1 = ra.top - box.top, x2 = rb.left + rb.width / 2 - box.left, y2 = rb.bottom - box.top, my = (y1 + y2) / 2;
+        var lit = L && L.roles[e.from] && L.roles[e.to];
+        svg.appendChild(s('path', { d: 'M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'C' + x1.toFixed(1) + ' ' + my.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + my.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1),
+          'class': 'te-line' + (lit ? ' is-lit' : '') + (L && !lit ? ' is-dim' : ''), 'data-from': e.from, 'data-to': e.to }));
+      });
+    }
+    // arrow keys in the climb: left and right along a row, up and down to the nearest skill in the row above or below
+    function climbKeys(e) {
+      var btn = e.currentTarget, climb = btn.closest ? btn.closest('.te-climb') : null;
+      if (!climb || ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].indexOf(e.key) < 0) return;
+      var all = Array.prototype.slice.call(climb.querySelectorAll('.te-skill'));
+      var rowOf = function (b) { return Number(b.closest('.te-row').getAttribute('data-depth')); };
+      var mid = function (b) { var r = b.getBoundingClientRect(); return r.left + r.width / 2; };
+      var me = rowOf(btn), target = null;
+      if (e.key === 'Home') target = all[all.length - 1] && all.filter(function (b) { return rowOf(b) === 0; })[0];
+      else if (e.key === 'End') target = all[0];
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        var same = all.filter(function (b) { return rowOf(b) === me; }), i = same.indexOf(btn);
+        target = same[i + (e.key === 'ArrowLeft' ? -1 : 1)] || null;
+      } else {
+        var want = me + (e.key === 'ArrowUp' ? 1 : -1), cands = all.filter(function (b) { return rowOf(b) === want; }), x = mid(btn), best = null;
+        cands.forEach(function (b) { if (!best || Math.abs(mid(b) - x) < Math.abs(mid(best) - x)) best = b; });
+        target = best;
+      }
+      if (target) { e.preventDefault(); target.focus(); }
+    }
+
+    // ---------------------------------------------------------------- the side panel (a bottom sheet on a phone)
+    function openPanel(kind, opener) {
+      st.panel = kind;
+      if (opener) st.opener = opener;
+      renderPanel();
+      buildBar();
+      var t = doc.getElementById('te-panel-title');
+      if (t) t.focus();
+    }
+    function closePanel() {
+      var back = st.opener;
+      st.panel = null;
+      st.demo = false;
+      els.panel.hidden = true;
+      els.body.classList.remove('has-panel');
+      buildBar();
+      if (!focusKey(back) && !(st.skill && focusKey('skill-' + st.skill))) els.view.focus();
+    }
+    function renderPanel() {
+      clear(els.panel);
+      if (!st.panel) { els.panel.hidden = true; els.body.classList.remove('has-panel'); return; }
+      els.panel.hidden = false;
+      els.body.classList.add('has-panel');
+      var tabs = h('div', { 'class': 'te-panel__top' });
+      var names = { skill: 'Skill', problems: 'Problems', standards: 'Standards', notes: 'Notes' };
+      var tabRow = h('div', { 'class': 'te-panel__tabs', role: 'group', 'aria-label': 'Panel' });
+      ['skill', 'problems', 'standards', 'notes'].forEach(function (k) {
+        if (k === 'skill' && !st.skill) return;
+        tabRow.appendChild(h('button', { type: 'button', 'class': 'tab', 'data-key': 'ptab-' + k, 'aria-pressed': st.panel === k ? 'true' : 'false', text: names[k], on: { click: function () { st.panel = k; renderPanel(); buildBar(); focusKey('ptab-' + k); } } }));
+      });
+      tabs.appendChild(tabRow);
+      tabs.appendChild(h('button', { type: 'button', 'class': 'btn btn--quiet te-panel__close', 'data-key': 'panel-close', 'aria-label': 'Close the panel (Escape)', text: '✕ Close', on: { click: closePanel } }));
+      els.panel.appendChild(tabs);
+      var body = h('div', { 'class': 'te-panel__body' });
+      els.panel.appendChild(body);
+      if (st.panel === 'skill' && st.skill) skillPanel(body, st.skill);
+      else if (st.panel === 'problems') problemsPanel(body);
+      else if (st.panel === 'standards') standardsPanel(body);
+      else notesPanel(body);
+    }
+    function section(title, kids) { return h('section', { 'class': 'te-sec' }, [h('h3', { text: title })].concat(kids)); }
+    function noteBox(kind, id, label) {
+      var store = st.notes[kind], ta = h('textarea', { id: 'te-note-' + kind + '-' + id, rows: 2, 'data-key': 'note-' + kind + '-' + id, placeholder: 'OK, or what should change' });
+      ta.value = store[id] || '';
+      ta.addEventListener('input', function () { store[id] = ta.value; });
+      return h('div', { 'class': 'te-notebox' }, [h('label', { 'for': 'te-note-' + kind + '-' + id, text: label }), ta, h('span', { 'class': 'te-note', text: 'Kept on this page only; nothing is stored or sent.' })]);
+    }
+    function skillPanel(body, id) {
+      var k = M.skills[id], S = st.student ? students() : null, R = M.regions[k.unit];
+      body.appendChild(h('h2', { id: 'te-panel-title', tabindex: '-1', 'class': 'te-panel__title' }, [skillName(id)]));
+      body.appendChild(h('p', { 'class': 'te-panel__where', style: regionStyle(k.unit) }, [icon(k.unit, 'te-icon--sm'), regionName(k.unit), ' · row ' + (k.depth + 1) + ' of ' + R.rows.length + ' · ', h('code', { text: id })]));
+      body.appendChild(h('p', { 'class': 'te-panel__desc', lang: langAttr(), text: k.desc }));
+      var goalOn = st.light && st.light.kind === 'goal' && st.light.id === id;
+      body.appendChild(h('div', { 'class': 'te-actions' }, [
+        h('button', { type: 'button', 'class': 'btn btn--primary te-goal', 'data-key': 'goal', 'aria-pressed': goalOn ? 'true' : 'false', text: goalOn ? '★ Goal set: clear it' : '☆ Set as goal',
+          on: { click: function () { if (goalOn) { st.goal = null; st.light = { kind: 'skill', id: id }; } else { st.goal = id; st.light = { kind: 'goal', id: id }; } renderView(); renderPanel(); focusKey('goal'); say(goalOn ? 'Goal cleared.' : 'Goal set. Its route is lit and listed below.'); } } })
+      ]));
+      if (goalOn) {
+        var rt = route(M, id), ol = h('ol', { 'class': 'te-route' });
+        rt.forEach(function (x, n) { ol.appendChild(h('li', {}, [skillButton(x, 'route', regionName(M.skills[x].unit))])); });
+        body.appendChild(section('Route to this goal (' + plural(rt.length, 'step') + ', from the bottom of the map up)', [ol]));
+      }
+      var status = [];
+      status.push(h('p', {}, [h('strong', { text: k.canFinish ? '✓ Practice now' : '◌ Coming soon' }), k.canFinish ? ': it has enough practice for the done rule.' : ': not enough practice yet, so it never blocks the skills after it.']));
+      if (S) {
+        var v = S.view[id], sb = statusBits(id, S);
+        status.push(h('p', {}, [h('strong', { text: 'Example student: ' + sb.icon + ' ' + sb.words }), v.status === 'working' || v.clean ? ' · ' + v.clean + ' of ' + v.need + ' on your own' : '', S.next === id ? ' · ★ recommended next' : '', ' (example progress, not real data)']));
+      }
+      if (!k.canFinish) status.push(soonReason(id));
+      status.push(h('p', {}, ['Engine support: ', h('strong', { text: k.engine === 'checkable' ? 'checkable' : k.engine === 'partial' ? 'partial' : 'not yet' }), ' (' + ({ checkable: 'every line and the finished answer are checked', partial: 'every line is checked; the finished form is judged more loosely' }[k.engine] || 'the engine does not read it yet') + ').']));
+      body.appendChild(section('Status', status));
+      var stds = h('ul', { 'class': 'te-plain' });
+      k.standards.forEach(function (code) {
+        var hit = null; M.standards.list.forEach(function (x) { if ('AI-' + x.code === code) hit = x; });
+        var words = hit ? hit.title : /^NY-/.test(code) ? 'grades 6–8 standard' : /^AII-/.test(code) ? 'Algebra II code: not on the Algebra I Regents' : '';
+        stds.appendChild(h('li', {}, [h('code', { text: code }), words ? ' ' + words : '', hit ? ' ' : null, hit ? h('button', { type: 'button', 'class': 'te-link te-link--small', 'data-key': 'std-' + id + '-' + hit.code, text: 'Light up', on: { click: function () { go('#standard-' + hit.code); } } }) : null]));
+      });
+      var scope = (M.standards.scopeBySkill[id] || []).map(function (nid) { var n = null; M.standards.scopeNotes.forEach(function (x) { if (x.id === nid) n = x; }); return n ? h('p', { 'class': 'te-scope' }, [h('strong', { text: 'Scope: ' }), n.text]) : null; });
+      body.appendChild(section('NY standards', [stds].concat(scope, k.enrichment ? [h('p', { 'class': 'te-scope' }, [h('strong', { text: 'Enrichment: ' }), 'not on the Algebra I Regents.'])] : [])));
+      var needs = h('ul', { 'class': 'te-chiplist' }), opens = h('ul', { 'class': 'te-chiplist' });
+      k.prereqs.forEach(function (x) { needs.appendChild(h('li', {}, [skillButton(x, 'needs', regionName(M.skills[x].unit))])); });
+      k.opens.forEach(function (x) { opens.appendChild(h('li', {}, [skillButton(x, 'opens', regionName(M.skills[x].unit))])); });
+      var anc = ancestors(M, id), dsc = descendants(M, id), ancUnits = {};
+      anc.forEach(function (x) { ancUnits[M.skills[x].unit] = true; });
+      body.appendChild(section('What it needs', [k.prereqs.length ? needs : h('p', { text: 'Nothing: it is a starting skill.' }), h('p', { 'class': 'te-note', text: 'All the way down: ' + plural(anc.length, 'skill') + ' in ' + plural(keys(ancUnits).length, 'region') + '.' })]));
+      body.appendChild(section('What it opens', [k.opens.length ? opens : h('p', { text: 'Nothing yet: it is a top skill.' }), h('p', { 'class': 'te-note', text: 'All the way up: ' + plural(dsc.length, 'skill') + '.' })]));
+      var ml = h('ul', { 'class': 'te-plain' });
+      k.mistakes.forEach(function (m) {
+        var w = (data.counts.warmups || {})[m] || 0, home = (M.mistakes[m] || {}).skill;
+        ml.appendChild(h('li', {}, [(M.mistakes[m] || {}).label || m, ' ', h('code', { text: m }), ' · ' + plural(w, 'warm-up'), home && home !== id ? ' · home skill: ' + M.skills[home].nameEn : '']));
+      });
+      body.appendChild(section('Common mistakes', [k.mistakes.length ? ml : h('p', { text: 'None listed.' })]));
+      var counts = h('dl', { 'class': 'te-counts' });
+      [['Practice problems where it is the main skill', k.main.length], ['Practice problems where it is a secondary skill', k.also.length], ['Check-up items', k.items], ['Worked examples', k.examples], ['Warm-ups for its mistakes', k.warmups]].forEach(function (r) {
+        counts.appendChild(h('dt', { text: r[0] })); counts.appendChild(h('dd', { text: String(r[1]) }));
+      });
+      body.appendChild(section('Content', [counts, k.main.length ? h('button', { type: 'button', 'class': 'btn btn--ghost', 'data-key': 'show-problems', text: 'Show its problems', on: { click: function () { st.pq = id; st.pu = ''; st.pf = false; st.shown = C.problemsPage; openPanel('problems', 'show-problems'); } } }) : null]));
+      var fl = (M.flags.bySkill[id] || []).slice(), mainFlags = [];
+      k.main.forEach(function (p) { (M.flags.byProblem[p] || []).forEach(function (f) { if (f.level === 'flag') mainFlags.push(f); }); });
+      var flagKids = [];
+      fl.forEach(function (f) { flagKids.push(h('p', { 'class': 'te-flag' }, ['⚑ ' + f.text + '.'])); });
+      if (mainFlags.length) flagKids.push(h('p', { 'class': 'te-flag' }, ['⚑ ' + plural(mainFlags.length, 'problem') + ' with this main skill carry a flag: ' + mainFlags.map(function (f) { return f.problem; }).join(', ') + '.']));
+      if (k.dropped.length) flagKids.push(h('p', { 'class': 'te-note' }, ['Content report, dropped while generating: ' + k.dropped.map(function (x) { return x.reason + (x.items ? ' (check-up item)' : '') + ' ×' + x.n; }).join('; ') + '.']));
+      if (k.reviewNotes) flagKids.push(h('p', { 'class': 'te-note' }, [h('strong', { text: 'Map review note: ' }), k.reviewNotes]));
+      body.appendChild(section('Audit', flagKids.length ? flagKids : [h('p', { text: 'No audit flags.' })]));
+      body.appendChild(noteBox('skills', id, 'Your note on this skill'));
+    }
+    function soonReason(id) {
+      var k = M.skills[id], c = M.cat.byId[id], R = TREE.progress.canFinish, ext = null;
+      (data.extensions || []).forEach(function (x) { if (!ext && !x.done && has(x.skills, id)) ext = x; });
+      var kids = [h('strong', { text: 'Why it is coming soon: ' }), 'it has ' + plural(c.problems.length, 'practice problem') + ' (the done rule needs ' + R.problems + (c.typed ? ', or ' + R.withTyped + ' with typed problems' : '') + ').'];
+      if (k.dropped.length) kids.push(' Content report: ' + k.dropped.map(function (x) { return x.reason; }).join('; ') + '.');
+      kids.push(ext ? ' It waits on engine extension ' + ext.n + ': ' + ext.title + '.' : ' No engine extension is listed for it.');
+      return h('p', { 'class': 'te-soon' }, kids);
+    }
+    function problemsPanel(body) {
+      body.appendChild(h('h2', { id: 'te-panel-title', tabindex: '-1', 'class': 'te-panel__title', text: 'Practice problems' }));
+      body.appendChild(h('p', { 'class': 'te-note', text: M.problems.length + ' problems: ' + M.problems.filter(function (p) { return !p.pool; }).length + ' hand-written, ' + M.problems.filter(function (p) { return p.pool; }).length + ' generated. Pick one to light its skills on the map.' }));
+      var picked = st.light && st.light.kind === 'problem' ? M.problemById[st.light.id] : null;
+      if (picked) body.appendChild(pickedBox(picked));
+      var form = h('div', { 'class': 'te-pform' });
+      var q = h('input', { id: 'te-pq', type: 'search', 'data-key': 'pq', autocomplete: 'off', value: st.pq });
+      q.value = st.pq;
+      var sel = h('select', { id: 'te-pu', 'data-key': 'pu' }, [h('option', { value: '', text: 'All branches' })]);
+      M.units.forEach(function (u) { sel.appendChild(h('option', { value: u, selected: st.pu === u ? true : null, text: M.regions[u].nameEn })); });
+      var cb = h('input', { type: 'checkbox', id: 'te-pf', 'data-key': 'pf', checked: st.pf ? true : null });
+      form.appendChild(h('label', { 'for': 'te-pq', text: 'Search problems' }));
+      form.appendChild(q);
+      form.appendChild(h('div', { 'class': 'te-pform__row' }, [h('label', { 'for': 'te-pu', text: 'Branch' }), sel, h('label', { 'class': 'te-check', 'for': 'te-pf' }, [cb, ' Audit flags only'])]));
+      body.appendChild(form);
+      var listBox = h('div', { 'class': 'te-plist', 'aria-live': 'polite' });
+      body.appendChild(listBox);
+      function list() {
+        clear(listBox);
+        var hits = searchProblems(M, st.pq, st.pu, st.pf);
+        listBox.appendChild(h('p', { 'class': 'te-note', text: plural(hits.length, 'problem') + ' match.' }));
+        var ul = h('ul', { 'class': 'te-problems' });
+        hits.slice(0, st.shown).forEach(function (p) {
+          var fl = p.flags.filter(function (f) { return f.level === 'flag'; }).length, isOn = picked && picked.id === p.id;
+          ul.appendChild(h('li', {}, [h('button', { type: 'button', 'class': 'te-problem', 'data-key': 'problem-' + p.id, 'data-id': p.id, 'aria-pressed': isOn ? 'true' : 'false', style: p.unit ? regionStyle(p.unit) : null,
+            on: { click: function () { go('#problem-' + p.id); } } }, [
+            h('span', { 'class': 'te-problem__id' }, [p.unit ? icon(p.unit, 'te-icon--sm') : null, p.id, p.pool ? ' · generated' : ' · hand-written', fl ? h('span', { 'class': 'te-tag te-tag--flag', text: ' ⚑ flag' }) : null]),
+            h('span', { 'class': 'te-problem__text', text: (p.title ? p.title + ': ' : '') + (p.story || p.text) }),
+            p.main ? h('span', { 'class': 'te-problem__skill' }, ['Main: ', skillName(p.main)]) : null])]));
+        });
+        listBox.appendChild(ul);
+        if (hits.length > st.shown) listBox.appendChild(h('button', { type: 'button', 'class': 'btn btn--ghost', 'data-key': 'pmore', text: 'Show ' + Math.min(C.problemsPage, hits.length - st.shown) + ' more', on: { click: function () { st.shown += C.problemsPage; list(); focusKey('pmore'); } } }));
+      }
+      q.addEventListener('input', function () { st.pq = q.value; st.shown = C.problemsPage; list(); });
+      sel.addEventListener('change', function () { st.pu = sel.value; st.shown = C.problemsPage; list(); });
+      cb.addEventListener('change', function () { st.pf = cb.checked; st.shown = C.problemsPage; list(); });
+      list();
+    }
+    function pickedBox(p) {
+      var box = h('div', { 'class': 'te-picked', style: p.unit ? regionStyle(p.unit) : null });
+      box.appendChild(h('h3', { text: 'Picked: ' + p.id }));
+      box.appendChild(h('p', { 'class': 'te-picked__text', text: (p.title ? p.title + ': ' : '') + (p.story || p.text) }));
+      var words = h('p', { 'class': 'te-picked__words' }, ['This problem practices: ']);
+      p.skills.forEach(function (sid, n) {
+        if (n) words.appendChild(doc.createTextNode(', '));
+        words.appendChild(skillButton(sid, 'pp', n ? 'also' : 'main'));
+      });
+      box.appendChild(words);
+      box.appendChild(h('p', { 'class': 'sr-only', text: practiceWords(M, p) }));
+      if (p.mistake) box.appendChild(h('p', { 'class': 'te-note', text: 'Planted mistake: ' + ((M.mistakes[p.mistake] || {}).label || p.mistake) + ' (' + p.mistake + ')' + (p.pool ? '' : ', as the engine names it on the sample') + '.' }));
+      p.flags.forEach(function (f) { box.appendChild(h('p', { 'class': f.level === 'flag' ? 'te-flag' : 'te-note' }, [(f.level === 'flag' ? '⚑ ' : 'Note: ') + f.text + '.'])); });
+      box.appendChild(h('div', { 'class': 'te-actions' }, [
+        h('button', { type: 'button', 'class': 'btn btn--primary', 'data-key': 'solve-demo', 'aria-pressed': st.demo ? 'true' : 'false', text: st.demo ? 'Hide the demo' : 'Solve it (demo)', on: { click: function () { st.demo = !st.demo; renderPanel(); focusKey(st.demo ? 'open-tree' : 'solve-demo'); } } }),
+        h('button', { type: 'button', 'class': 'btn btn--quiet', 'data-key': 'pick-clear', text: 'Clear', on: { click: function () { st.light = null; st.demo = false; renderView(); renderPanel(); focusKey('pq'); } } })
+      ]));
+      if (st.demo && p.main) box.appendChild(practicedPreview(p));
+      return box;
+    }
+    // "What you just practiced": how the real app could show a solved problem later
+    function practicedPreview(p) {
+      var u = M.skills[p.main].unit, mm = miniMap(M, u, p.main);
+      var svg = s('svg', { 'class': 'te-mini', viewBox: '0 0 ' + mm.w + ' ' + mm.h, width: mm.w, height: mm.h, role: 'img', 'aria-label': mm.label, focusable: 'false' });
+      mm.lines.forEach(function (l) { svg.appendChild(s('line', { x1: l.x1, y1: l.y1, x2: l.x2, y2: l.y2, 'class': 'te-mini__line' })); });
+      mm.dots.forEach(function (d) { svg.appendChild(s('circle', { cx: d.x, cy: d.y, r: d.lit ? 7 : 4.5, 'class': 'te-mini__dot' + (d.lit ? ' is-lit' : ''), 'data-id': d.id })); });
+      var lit = null; mm.dots.forEach(function (d) { if (d.lit) lit = d; });
+      if (lit) svg.appendChild(s('text', { x: lit.x, y: lit.y + 3.2, 'text-anchor': 'middle', 'class': 'te-mini__star', text: '★' }));
+      return h('div', { 'class': 'te-practiced', role: 'group', 'aria-labelledby': 'te-practiced-title', style: regionStyle(u) }, [
+        h('p', { 'class': 'eyebrow', id: 'te-practiced-title', text: 'Demo · What you just practiced' }),
+        svg,
+        h('p', { 'class': 'te-practiced__line' }, ['You practiced ', h('strong', {}, [skillName(p.main)]), ' in ', regionName(u), '.']),
+        h('button', { type: 'button', 'class': 'btn btn--ghost', 'data-key': 'open-tree', text: 'Open it on your tree', on: { click: function () { st.opener = 'skill-' + p.main; go('#skill-' + p.main); } } })
+      ]);
+    }
+    function standardsPanel(body) {
+      var SD = M.standards;
+      body.appendChild(h('h2', { id: 'te-panel-title', tabindex: '-1', 'class': 'te-panel__title', text: 'NY standards' }));
+      body.appendChild(h('p', { 'class': 'te-note', text: SD.list.length + ' NYS Next Generation Algebra I standards (' + SD.source + '). Tagged by a skill: ' + (SD.list.length - SD.untagged.length) + '. With a skill that can be practiced now: ' + (SD.list.length - SD.noPractice.length) + '. Tap a standard to light up its skills.' }));
+      if (SD.untagged.length) body.appendChild(h('p', { 'class': 'te-flag', text: '⚑ No skill carries: ' + SD.untagged.join(', ') + '.' }));
+      body.appendChild(h('p', { 'class': SD.noPractice.length ? 'te-flag' : 'te-note', text: SD.noPractice.length ? '⚑ No skill students can practice yet: ' + SD.noPractice.join(', ') + '.' : '✓ Every standard has at least one skill students can practice now.' }));
+      SD.other.forEach(function (o) {
+        body.appendChild(h('p', { 'class': 'te-scope' }, [h('strong', { text: o.code + ': ' }), 'not an Algebra I code. Carried by ', o.skills.map(function (x) { return M.skills[x].nameEn + (M.skills[x].enrichment ? ' (enrichment: not on the Algebra I Regents)' : ''); }).join(', '), '.']));
+      });
+      SD.unknown.forEach(function (o) { body.appendChild(h('p', { 'class': 'te-flag', text: '⚑ ' + o.code + ' is not in the standards list (carried by ' + o.skills.join(', ') + ').' })); });
+      SD.groups.forEach(function (g) {
+        var items = SD.list.filter(function (x) { return x.group === g.id; });
+        if (!items.length) return;
+        var sec = h('section', { 'class': 'te-sec' }, [h('h3', { text: g.name })]);
+        items.forEach(function (x) {
+          var on = st.light && st.light.kind === 'standard' && st.light.id === x.code;
+          var row = h('div', { 'class': 'te-std' + (on ? ' is-on' : '') });
+          row.appendChild(h('button', { type: 'button', 'class': 'te-std__btn', 'data-key': 'stdbtn-' + x.code, 'aria-pressed': on ? 'true' : 'false', on: { click: function () { if (on) { st.light = null; renderView(); renderPanel(); focusKey('stdbtn-' + x.code); } else go('#standard-' + x.code); } } }, [
+            h('strong', { text: x.code }), ' ' + x.title]));
+          row.appendChild(h('p', { 'class': x.practicable ? 'te-ok' : 'te-flag', text: x.practicable ? '✓ Practice now: ' + x.practice.length + ' of ' + plural(x.skills.length, 'skill') + ' · ' + plural(x.mainProblems, 'problem') : x.tagged ? '✗ No skill to practice yet (' + plural(x.skills.length, 'skill') + ')' : '✗ No skill carries it' }));
+          var ul = h('ul', { 'class': 'te-chiplist' });
+          x.skills.forEach(function (sid) { ul.appendChild(h('li', {}, [skillButton(sid, 'stds-' + x.code, M.skills[sid].canFinish ? null : 'coming soon')])); });
+          row.appendChild(ul);
+          x.notes.forEach(function (nid) { SD.scopeNotes.forEach(function (n) { if (n.id === nid) row.appendChild(h('p', { 'class': 'te-scope' }, [h('strong', { text: 'Scope: ' }), n.text])); }); });
+          if (x.code === 'A.REI.4b') row.appendChild(methodsTable());
+          row.appendChild(noteBox('standards', x.code, 'Your note on ' + x.code));
+          sec.appendChild(row);
+        });
+        body.appendChild(sec);
+      });
+    }
+    function methodsTable() {
+      var SD = M.standards, tb = h('tbody', {});
+      SD.methods.forEach(function (m) {
+        var cell = h('td', {}), now = m.skills.filter(function (x) { return M.skills[x] && M.skills[x].canFinish; }).length;
+        m.skills.forEach(function (x, n) { if (!M.skills[x]) return; if (n) cell.appendChild(doc.createTextNode(' ')); cell.appendChild(skillButton(x, 'meth-' + m.method, has(M.skills[x].standards, 'AI-A.REI.4b') ? null : 'not tagged A.REI.4b')); });
+        tb.appendChild(h('tr', {}, [h('th', { scope: 'row', text: m.method }), cell, h('td', { text: now ? '✓ ' + now + ' now' : '✗ none yet' })]));
+      });
+      var t = h('table', { 'class': 'te-methods' }, [h('caption', { text: 'A.REI.4b: the six methods and the skills that cover each' }), h('thead', {}, [h('tr', {}, [h('th', { scope: 'col', text: 'Method' }), h('th', { scope: 'col', text: 'Skills' }), h('th', { scope: 'col', text: 'Practice' })])]), tb]);
+      var wrap = h('div', { 'class': 'te-tablewrap' }, [t]);
+      if (SD.noReal) wrap.appendChild(h('p', { 'class': 'te-note', text: SD.noReal.text + ' Skills: ' + SD.noReal.skills.map(function (x) { return M.skills[x] ? M.skills[x].nameEn : x; }).join(', ') + '.' }));
+      return wrap;
+    }
+    function notesPanel(body) {
+      var text = notesText(M, st.notes), n = keys(st.notes.skills).filter(function (k) { return String(st.notes.skills[k]).replace(/\s+/g, ''); }).length + keys(st.notes.standards).filter(function (k) { return String(st.notes.standards[k]).replace(/\s+/g, ''); }).length;
+      body.appendChild(h('h2', { id: 'te-panel-title', tabindex: '-1', 'class': 'te-panel__title', text: 'Audit notes' }));
+      body.appendChild(h('p', { 'class': 'te-note', text: 'Write a note on any skill (in its panel) or standard (in the Standards panel): OK, or what should change. Notes stay on this page only. Nothing is stored or sent, and closing the page clears them.' }));
+      body.appendChild(h('p', { text: plural(n, 'note') + ' so far.' }));
+      var status = h('p', { 'class': 'te-copy-status', role: 'status' });
+      var fallback = h('textarea', { id: 'te-copy-text', 'class': 'te-copy-text', readonly: true, rows: 8, hidden: true, 'aria-label': 'All notes as plain text' });
+      body.appendChild(h('button', { type: 'button', 'class': 'btn btn--primary', 'data-key': 'copy-notes', text: 'Copy all notes', on: { click: function () {
+        var all = notesText(M, st.notes);
+        st.copyText = all;
+        var show = function () { fallback.hidden = false; fallback.value = all; fallback.focus(); fallback.select(); status.textContent = 'Copying is blocked here: the notes are selected below, so press Ctrl+C (or ⌘+C).'; };
+        try {
+          if (win.navigator && win.navigator.clipboard && win.navigator.clipboard.writeText) win.navigator.clipboard.writeText(all).then(function () { status.textContent = 'Copied ' + plural(n, 'note') + ' as plain text.'; }, show);
+          else show();
+        } catch (e) { show(); }
+      } } }));
+      body.appendChild(status);
+      body.appendChild(fallback);
+      body.appendChild(h('pre', { 'class': 'te-notes-preview', 'aria-label': 'Preview' , text: text }));
+    }
+
+    // ---------------------------------------------------------------- hash links: one per view
+    // onHash draws the view the link names; data-shown then says which link is drawn (the hashchange event comes a moment
+    // after the hash is set, so a check that acts on the new view waits for data-shown to match location.hash)
+    function onHash() {
+      showHash();
+      rootEl.setAttribute('data-shown', String(loc.hash || ''));
+    }
+    function showHash() {
+      var r = parseHash(M, loc.hash);
+      if (r.problem) { st.light = { kind: 'problem', id: r.problem }; st.demo = false; st.panel = 'problems'; }
+      else if (r.standard) { st.light = { kind: 'standard', id: r.standard }; st.panel = 'standards'; }
+      else if (r.skill) {
+        st.view = 'branch'; st.unit = r.unit; st.skill = r.skill; st.panel = 'skill';
+        if (!(st.light && st.light.kind === 'goal' && st.light.id === r.skill)) st.light = { kind: 'skill', id: r.skill };
+      } else if (r.view === 'branch') { st.view = 'branch'; st.unit = r.unit; if (st.skill && M.skills[st.skill].unit !== r.unit && st.panel === 'skill') st.panel = null; }
+      else { st.view = 'map'; st.unit = null; if (st.panel === 'skill') st.panel = null; }
+      if (r.view === 'map' || r.view === 'branch') { if (!r.skill && st.light && st.light.kind === 'skill') st.light = null; }
+      buildBar();
+      renderResults();
+      renderView();
+      renderPanel();
+      if (r.skill) {
+        // keep the skill in view: above the bottom sheet on a phone, nearest on a wide screen
+        var nb = rootEl.querySelector('.te-node[data-id="' + r.skill + '"]');
+        var sheet = win.getComputedStyle && win.getComputedStyle(els.panel).position === 'fixed';
+        if (nb && nb.scrollIntoView) nb.scrollIntoView({ block: sheet ? 'start' : 'nearest' });
+      }
+      if (r.skill || r.problem || r.standard) {
+        var t = doc.getElementById('te-panel-title');
+        if (r.problem && focusKey('problem-' + r.problem)) return;
+        if (r.standard && focusKey('stdbtn-' + r.standard)) return;
+        if (t) t.focus({ preventScroll: true });
+      } else if (r.view === 'branch') { focusKey('skill-' + (M.regions[r.unit].rows[0] || [])[0]) || els.view.focus(); }
+      else if (st.unit === null && st.lastUnit) focusKey('card-' + st.lastUnit) || focusKey('lcard-' + st.lastUnit) || els.view.focus();
+      st.lastUnit = r.view === 'branch' ? r.unit : st.lastUnit;
+    }
+    doc.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !st.panel) return;
+      var t = e.target;
+      if (t && t.tagName === 'TEXTAREA' && t.value && !e.shiftKey) { /* Escape in a note still closes: the note is kept */ }
+      e.preventDefault();
+      closePanel();
+    });
+    if (win.addEventListener) win.addEventListener('hashchange', onHash);
+    buildBar();
+    onHash();
+    if (!loc.hash) els.view.focus && null;
+    return { model: M, state: st, render: function () { buildBar(); renderResults(); renderView(); renderPanel(); }, notes: function () { return notesText(M, st.notes); } };
+  }
+  API.mount = mount;
+  return API;
+}));

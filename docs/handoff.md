@@ -1073,6 +1073,69 @@ practice problems (64 hand-written, 1278 generated), 1128 check-up items, 423 wo
 - The data and graph readers refuse some phrasings rather than guess (a missing value, "mean absolute deviation", a
   compound number line); those problems get a kind "I can't read this" message.
 
+## Skill tree explorer: an audit mockup of a redesigned tree (November 4, 2026; branch `step-e-tree-explorer`, PR #42)
+
+A clickable mockup of a redesigned skill tree, `dist/tree-explorer.html`, made from the real skill map with
+everything open, so the owner and teachers can audit the skills, the branches, the links, the standards and which
+practice problems land where. It changes nothing in the student app (the tree tab, `src/app.js`, `src/tree.js` and the
+rules in `src/progress.js` are untouched), adds no skill node, no dependency and no math.js, and stores or sends
+nothing. It is noindex and linked from no page; the owner publishes it for the teachers.
+
+- **Files:** `src/tree-explorer.js` (the model as plain data, plus `mount()`, the only DOM code),
+  `src/tree-explorer-config.js` (tiers, the road threshold, map sizes, region color tokens and icons, the example
+  progress, filters, state words), `src/tree-explorer.html` and `src/tree-explorer.css` (the app's tokens and fonts from
+  `src/style.css` / `src/shell.html`, a light and a dark value for each region color), `scripts/tree-explorer-data.js`
+  (the one inline data blob, built from the real files by `build.js`), `data/nys-algebra1-standards.json` (the 51 NYS
+  Next Generation Algebra I standards, 2017, updated June 2019, with the scope notes and the A.REI.4b methods),
+  `scripts/tree-audit.js` → `docs/tree-audit.md` (checked up to date by `scripts/check-skills.js`), `test/tree-explorer.js`
+  (in `npm test`) and new checks in `test/e2e.js`.
+- **World map:** 11 region cards, Ground work a wide base, the branches in three tiers above it (Numbers, Expressions,
+  Equations, Functions; Systems, Lines and graphs, Growth and decay, Patterns; Quadratics and Data and statistics on top),
+  each with its color, a code-drawn icon, its skill count, practice now vs. coming soon, problems and boss mission.
+  Roads come from the cross-branch link counts: 7 main roads (3 or more links) plus the strongest road of Numbers
+  (Quadratics, 2; a tie with Data and statistics goes to the branch order), Patterns (Functions, 2) and Data and
+  statistics (Numbers, 2; a tie with Lines and graphs). A road that skips a tier keeps a lane in it, so no two roads
+  cross and none runs under a card (`test/tree-explorer.js` checks the geometry). On a phone the map is a list by tier.
+- **Branch view:** one branch as a climb (row = depth among same-branch prerequisites, then `order`), lines only inside
+  the branch, chips for what a skill needs from other branches ("Needs: … · Ground work", tap to jump there), the boss
+  at the top, previous / next region, arrow keys between skills.
+- **Selecting a skill:** lights everything it needs (all the way down, across branches: chips and map regions too) and
+  everything it opens; the side drawer (a bottom sheet on a phone) has the description, branch, standards, engine
+  support, needs and opens, common mistakes with catalog labels, the content counts, the content report's notes, the
+  map review note, flags and a note field; "Set as goal" numbers the route from the bottom of the map up.
+- **Problems:** all 1342 bank and pool problems, searchable, by branch, "Audit flags only"; picking one lights its
+  skills and the route under them and says "This problem practices: … (main), … (also)"; "Solve it (demo)" plays the
+  "What you just practiced" preview (a mini-map of the branch with the skill lit, one line, "Open it on your tree").
+- **Modes and filters:** audit mode by default (everything open); "See it as a student" with two labeled examples (a
+  new student; a student midway: 18 of 21 Ground work skills done, `lin-combine-first` in progress at 2 of 3 on your own
+  after an `inverse-inside-side` stumble), computed with the real `src/progress.js` rules and `src/game.js` `path()` for
+  the recommended next; search; filters "Coming soon only", "Practice now", "No problems yet", "Has an audit flag".
+- **Standards and notes:** every standard with its skills and whether any can be practiced now (tap to light them), the
+  scope notes beside the skills they affect, the A.REI.4b methods table; a note on every skill and standard, kept in
+  memory, "Copy all notes" as plain text (with a selectable fallback). One hash link per view (#map, #branch-quadratics,
+  #skill-lin-combine-first, #problem-lin-4, #standard-A.REI.4b).
+
+**Audit findings on this branch** (all recomputed by the model; `docs/tree-audit.md` has the details):
+- 253 prerequisite links (the brief said 252), 111 between branches (the brief said 110).
+- Every one of the 51 Algebra I standards is tagged, and since Part 4 every one has a skill students can practice now
+  (on main before Part 3, 16 had none; after Part 3, 11). Coming soon: 0 in every branch.
+- `quad-factor-a-not-1` carries the Algebra II code `AII-A.SSE.3a`; it is enrichment ("not on the Algebra I Regents"),
+  as is `lin-ineq-compound`.
+- Problem flags: 4. `pool-exp-evaluate-1`, `-5`, `-6` and `-7` plant `add-vs-multiply`, which `exp-evaluate` and the
+  skills under it don't list (the engine names those samples `arithmetic`). No problem has a skill outside its main
+  branch and the branches that branch builds on; every skill is the main skill of at least one problem. 109 notes: a
+  planted mistake listed only by a skill under the problem's skills, which the convention allows.
+- Things that look odd: Functions and Lines and graphs need each other (2 links one way, 3 the other); three skills need
+  a skill from a region placed higher on the map (`sys-linquad-solve` → `quad-factor-rearrange`, `func-avg-rate` →
+  `linf-slope-points`, `func-piecewise-graph` → `linf-graph-slope-intercept`); `stat-mean-median` needs
+  `found-inequality-graph`, which looks like a stray prerequisite; Systems has no direct link into Ground work; the
+  A.REI.4b "graphing" method's `quad-graph-features` is tagged F.IF.7a only.
+
+**Proposed next step (not built here):** the same design replaces the student tree tab: the world map, the branch view,
+chips instead of cross-branch lines, the side drawer, "Set as goal", coming soon hidden by default, bosses at the top of
+their branches and the rocket traveling the map; after every solved problem the Practice tab shows the "What you just
+practiced" mini-map, building on Part 1's "On your tree" strip. The save code and the progress rules don't change.
+
 ## Planned next work (from `docs/starter-issues.md`)
 
 - **#11 Engine gaps:** done in steps 9a and 9b, except one item:

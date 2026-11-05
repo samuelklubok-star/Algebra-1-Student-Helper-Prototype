@@ -1,10 +1,13 @@
 /*
- * Builds four files from src/:
+ * Builds five files from src/:
  *  - dist/algebra-step-checker.html  page content for a Claude Artifact (the host adds <html>, <head>, <body>)
  *  - dist/standalone.html            a complete page for any web host or for opening locally (AI coach off)
  *  - dist/teacher.html               the teacher page that server/index.js serves at /teacher (class totals)
  *  - dist/pictures-dev.html          the hidden dev page for reviewing the visual models (src/pictures*.js):
  *                                    not linked from any page and not served by server/index.js
+ *  - dist/tree-explorer.html         the skill tree explorer (src/tree-explorer*): an audit mockup of a redesigned
+ *                                    skill tree with the skill map, the problems and the content counts inline
+ *                                    (scripts/tree-explorer-data.js), no math.js; noindex, linked from no page
  * The dev page loads math.js with the <script> line copied from src/shell.html, so the math.js version stays
  * pinned in three places only (package.json, src/shell.html, test/e2e.js).
  */
@@ -71,6 +74,15 @@ const dev = fill(devTemplate.replace('<!--@@MATHJS@@-->', () => mathjsTag), { '/
   '/*@@ENGINE@@*/': src('engine.js'), '/*@@STRINGS@@*/': src('strings.js'), '/*@@PICTURES_CONFIG@@*/': src('pictures-config.js'),
   '/*@@PICTURES@@*/': src('pictures.js'), '/*@@DEV@@*/': src('pictures-dev.js') });
 
+// The skill tree explorer: its data built from the real files once, here (the engine names each hand-written problem's
+// planted mistake now, so the page needs no math.js), then the real progress rules (src/tree-config.js,
+// src/progress.js, src/game.js) for the student preview, the explorer's config and the explorer.
+const explorerData = '(function (root) { root.StepCheckTreeExplorerData = ' + JSON.stringify(require('./scripts/tree-explorer-data.js').build(), null, 0) +
+  '; }(typeof self !== \'undefined\' ? self : this));';
+const explorer = fill(src('tree-explorer.html'), { '/*@@CSS@@*/': src('style.css'), '/*@@EXPLORER_CSS@@*/': src('tree-explorer.css'),
+  '/*@@TREE_CONFIG@@*/': src('tree-config.js'), '/*@@PROGRESS@@*/': src('progress.js'), '/*@@GAME@@*/': src('game.js'),
+  '/*@@EXPLORER_CONFIG@@*/': src('tree-explorer-config.js'), '/*@@DATA@@*/': explorerData, '/*@@EXPLORER@@*/': src('tree-explorer.js') });
+
 const split = html.indexOf('<div class="page">');
 if (split < 0) throw new Error('page wrapper not found in shell.html');
 const standalone = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
@@ -82,6 +94,7 @@ fs.writeFileSync(path.join(__dirname, 'dist', 'algebra-step-checker.html'), html
 fs.writeFileSync(path.join(__dirname, 'dist', 'standalone.html'), standalone);
 fs.writeFileSync(path.join(__dirname, 'dist', 'teacher.html'), teacher);
 fs.writeFileSync(path.join(__dirname, 'dist', 'pictures-dev.html'), dev);
+fs.writeFileSync(path.join(__dirname, 'dist', 'tree-explorer.html'), explorer);
 // sizes in bytes as written (UTF-8), not characters: the math signs and the Spanish words take more than one byte
 const kb = (text) => (Buffer.byteLength(text, 'utf8') / 1024).toFixed(1) + ' KB';
-console.log('built dist/algebra-step-checker.html (' + kb(html) + '), dist/standalone.html (' + kb(standalone) + '), dist/teacher.html (' + kb(teacher) + ') and dist/pictures-dev.html (' + kb(dev) + ')');
+console.log('built dist/algebra-step-checker.html (' + kb(html) + '), dist/standalone.html (' + kb(standalone) + '), dist/teacher.html (' + kb(teacher) + '), dist/pictures-dev.html (' + kb(dev) + ') and dist/tree-explorer.html (' + kb(explorer) + ')');
