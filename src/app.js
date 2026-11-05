@@ -5319,7 +5319,9 @@
   function nmBuild(r) {
     var lines = nmLines(r), used = NX.skillsUsed(r.problem, lines, { skills: attemptSkills(), map: nmMapBy(), word: !!wordProblem() });
     if (!used.ok) return null;
-    return { sig: nmSig(r), key: problemKey(), pkey: progressKey(), P: r.problem, problem: r.problem.raw, word: !!wordProblem(), lines: lines, used: used, steps: used.steps,
+    // a word problem shows its story, never its hidden target equation
+    var wp = wordProblem();
+    return { sig: nmSig(r), key: problemKey(), pkey: progressKey(), P: r.problem, problem: r.problem.raw, story: wp ? wp : null, word: !!wp, lines: lines, used: used, steps: used.steps,
       at: 0, picks: used.steps.map(function () { return []; }), unsure: used.steps.map(function () { return false; }), adding: false,
       extra: [], removed: [], phase: used.steps.length ? 'step' : 'whole', out: null, status: '', active: false };
   }
@@ -5429,7 +5431,7 @@
     if (st) {
       var cur = NM.picks[NM.at];
       if (cur.indexOf(id) < 0) {
-        if (NM.adding && cur.length < max) cur.push(id);
+        if (NM.adding) { if (cur.length < max) cur.push(id); }
         else if (!cur.length) cur.push(id);
         else NM.picks[NM.at] = [id];   // a new pick takes the place of the one before, unless "Add another" was pressed
       }
@@ -5597,7 +5599,7 @@
   function nmPair(st) {
     var dl = h('dl', { class: 'nm-pair' });
     dl.appendChild(h('dt', { text: st.from === 0 ? cap(t('the-problem')) : t('nm-line', { n: st.from }) }));
-    dl.appendChild(h('dd', null, st.from === 0 ? problemNodes(NM.problem) : mathNodes(NM.lines[st.from - 1])));
+    dl.appendChild(h('dd', null, st.from === 0 ? (NM.story ? h('span', { class: 'story', text: problemWords(NM.story).story }) : problemNodes(NM.problem)) : mathNodes(NM.lines[st.from - 1])));
     dl.appendChild(h('dt', { text: t('nm-line', { n: st.to }) }));
     dl.appendChild(h('dd', null, mathNodes(NM.lines[st.to - 1])));
     return dl;
@@ -6070,6 +6072,7 @@
     }
     renderAll();
     renderTree();
+    if (NM && NM.active && NM.phase !== 'done') nmTree(false);   // the picker's "Used again" in the new language (Part B)
   }
 
   function renderAll(focusIndex) {

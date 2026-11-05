@@ -92,13 +92,14 @@
       <h2 class="step-title" id="tree-title"><span data-i18n="tree-title">Your skill tree</span></h2>
       <p class="tree-intro" data-i18n="tree-intro">Each region on the map is one part of Algebra 1. Open a region to climb it one skill at a time, from the bottom up.</p>
       <p class="tree-scroll-note" data-i18n="tree-scroll">Pick a skill to see what it needs first and what it opens up.</p>
+      <section class="diag" id="tree-diag" aria-label="Check-up" data-i18n-aria="diag-aria" hidden></section>
+      <ul class="tree-legend" id="tree-legend" aria-label="What the marks mean" data-i18n-aria="tree-legend"></ul>
+      <div class="tree-tutor-summary" id="tree-tutor-summary" lang="en" hidden></div>
+      <!-- "My own problem" (Part B): after the check-up, right above the world map -->
       <div class="tree-own" id="tree-own-box">
         <button type="button" class="btn btn--ghost tree-own__btn" id="tree-own" aria-describedby="tree-own-note"><span class="tree-own__icon" aria-hidden="true">&#9998;</span> <span data-i18n="own-title">My own problem</span></button>
         <p class="field-note tree-own__note" id="tree-own-note" data-i18n="own-map-note">Have a problem from class? Add it here and solve it one step at a time.</p>
       </div>
-      <section class="diag" id="tree-diag" aria-label="Check-up" data-i18n-aria="diag-aria" hidden></section>
-      <ul class="tree-legend" id="tree-legend" aria-label="What the marks mean" data-i18n-aria="tree-legend"></ul>
-      <div class="tree-tutor-summary" id="tree-tutor-summary" lang="en" hidden></div>
       <!-- naming the skills (Part B): the bar over the tree while the student picks the skill of each step -->
       <section class="nm-bar" id="tree-name" aria-labelledby="nm-bar-title" hidden></section>
       <!-- the world map, a climb per region and the side drawer with the skill's panel (src/tree-explorer.js, student mode) -->

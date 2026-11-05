@@ -87,6 +87,23 @@ the student fixes it themselves. See `README.md` for the full picture and
   `pathNoCards()`, `pathPictures()` switch the hint, cards and explore button by stage) and its "did it click"
   section feeds `state.clicked` (`ckHelp`, `ckCheck`, the why question `state.ckWhy`) and the teacher view's "Did it
   click?" tables. Path problems count as "custom" in class totals; Watch problems never count.
+  Part B ("My own problem" and naming the skills): the custom topic is "My own problem" (its tab on Practice, and a
+  button on the tree tab, `ownGo`): typed text goes through `S.analyzeProblem`; one it can't read gets a kind note, three
+  forms it reads (`own-ex-*`, each a button that fills the box) and the engine's tip (`renderOwnBox`, `useCustom`); a photo
+  of the problem is read through the `AI` object on the existing `transcribe` task (`ownReadPhoto`, `ownPhotoPrompt`;
+  only while `AI.images()`) into the same box as "Is this your problem?", and the button is always the student's yes
+  (the AI not sure: the student types it). After a finished problem (not the path, a meaning question, a classification
+  or a graph), "Which skills did you use?" (`nmOfferBox`) opens a bar over the tree (`#tree-name`, `renderNameBar`), one
+  line pair at a time (both lines as written, nothing marked), then the whole problem: the tree is the picker
+  (`tree.x.pick` with `details: nmDetails`: the skill's description, a short example of the skill from `src/examples.js`
+  `pick`, never this problem, and "Use this skill for line n"); it opens on the world map or the region the student last
+  picked from (`tree.nameLastUnit`), never the one the checker expects; "I'm not sure", "Add another" (`naming.maxPicks`
+  in `src/steps-config.js`), "Used again". "Check my skills" (`nmCheck`) compares with `src/steps.js` `skillsUsed` /
+  `compareSkills`, sends `named` events (a whole-problem pick only for a skill no step named), adds `GM.namedXp` (capped
+  per problem by `tree.nmXp`), lights matched skills on the tree (`treeDecorate`: "Named on your own") and in "What you just
+  practiced" (`state.strip.named`), and the drawer says "Named it on your own: n". "Different" names the student's own
+  terms for combine like terms (`nmCombined`, from `StepCheck.terms`). The hand-off rows add "named it: matched / close /
+  different / not sure" and each different pick (English, ids and labels only). `NM` lives in memory only.
 - `src/style.css`, `src/shell.html` – styles (light/dark CSS variables) and markup.
 - `src/pictures.js` – visual models (algebra tiles, term groups, number line, symbol
   chips, labeled shapes), all drawn from `StepCheck.terms()`. UMD (`window.StepCheckPictures`),
@@ -157,7 +174,8 @@ the student fixes it themselves. See `README.md` for the full picture and
   builds the model in the browser with `pageData()` (no second copy of the map or the problems is inlined) and the states
   with `realStates()` (the visit's `src/progress.js` record, `src/game.js` `path()`). The api: `render`, `show(hash)`,
   `select(id)`, `focusSkill(id)`, `close`, `setModel` (language) and `pick({ onPick, used, usedText, picked })`, the hook a
-  later caller (Part B) uses to open the tree as a skill picker (taps call onPick, "used again" chips; no picker UI here).
+  later caller (Part B) uses to open the tree as a skill picker (taps call onPick, "used again" chips, and `details(el, id)`
+  fills the drawer while picking in place of the page's panel and the goal box; the picker UI is `src/app.js`'s).
   "What you just practiced" on the Practice tab (`renderStrip` in `src/app.js`, `#tree-strip`) draws `miniMap()` with the
   skill lit, its region and Part 1's strip words.
 - `scripts/tree-explorer-data.js` – builds the explorer's one data blob from the real files (read only): the map, Spanish
@@ -316,7 +334,11 @@ the student fixes it themselves. See `README.md` for the full picture and
   the world map, every skill and link once across the climbs (a line or a chip), keyboard, the drawer, hash links and
   Back, search, "Set as goal", the picker hook, no audit pieces, work kept across tabs, no page scroll sideways at 320 to
   1280 px, Spanish, dark, forced colors, `dist/standalone.html`; "What you just practiced" with its mini-map; the helpers
-  `treeShow`/`treeOpen`/`treeStatus` show a skill's region through its hash link first) and the skill tree explorer (the map and each branch against the model,
+  `treeShow`/`treeOpen`/`treeStatus` show a skill's region through its hash link first), "My own problem" and naming the skills (Part B,
+  section 4s, `E2E_ONLY=own`: the box, the kind note and its forms, the photo path with the mock and hidden with the AI off, type → solve
+  → each step named on the tree → the whole → check, the picker never opening on the checker's region, the feedback, counts, XP, the lit
+  skill, the done rule unchanged, the teacher card rows, keyboard only, Spanish, 320 and 390 px, dark, forced colors, nothing stored or
+  sent, five-field "custom" class bodies) and the skill tree explorer (the map and each branch against the model,
   keyboard only, problems, standards, the student preview, notes, 320 to 1280 px, dark, forced colors, Spanish).
 - `test/wording.js` – every student-facing string in both languages (strings, hints, stories, examples, warm-ups,
   engine messages): at most two sentences (a story at most three plus the question), never "wrong", "incorrect" or
@@ -360,7 +382,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   filled-in quadratic formula is `simplify-number`. Tested by `test/steps.js` (every bank problem, every level, leak tests
   in both languages, the hand cases, and a printed measurement of how often the plan matches each worked example's
   labeled move, which never fails) and `test/e2e.js` (4l).
-  Naming the skills (Part B, the logic; no page yet): `moveTaken(P, prevText, lineText, {word})` names the move between
+  Naming the skills (Part B; the page is `src/app.js`'s naming section): `moveTaken(P, prevText, lineText, {word})` names the move between
   two correct lines as `data/moves.json` ids (`{ moves, sure }`, read exactly with `StepCheck.terms` or parsed sides;
   two moves only when both are clear; else not sure with a reason; unrelated to `src/which.js`'s bins),
   `skillForMove(move, problemSkills, map)` (the problem's skills, then their prerequisites nearest first, by each skill's

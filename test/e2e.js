@@ -994,6 +994,21 @@ async function ownChecks(browser) {
     ok('own: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // ---- a bank word problem: naming works on any finished problem, and its first step shows the story, never the hidden equation
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const W1 = require('../src/problems.js').problems.find((p) => p.id === 'word-1');
+    await page.click('#tab-word');
+    await page.click('.problem-btn[data-id="word-1"]');
+    await solveOnPage(page, W1);
+    await page.waitForSelector('#nm-open');
+    await page.click('#nm-open');
+    await page.waitForSelector('#nm-bar-title');
+    const first = await page.evaluate(() => Array.from(document.querySelectorAll('#tree-name .nm-pair dd')).map((d) => d.textContent));
+    ok('own naming (a word problem): the first step shows the story as "The problem", never its hidden equation', first.length === 2 && first[0].length > 40 && !first[0].includes('25 + 8w') && first[1] === '25 + 8w = 89', JSON.stringify(first));
+    ok('own naming (a word problem): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
   // ---- the mock AI coach: the photo of the problem, "Is this your problem?", the AI not sure
   {
     const { page, ctx, errors } = await newPage(browser, { mock: true });
@@ -4422,8 +4437,8 @@ let browser;
       const pf = await page.evaluate(pageFacts);
       ok('skill tree: no page scroll sideways at 1280 px on the world map', pf.pageW <= pf.winW && pf.cards === 11, JSON.stringify(pf));
       const ord = await page.evaluate(treeOrder);
-      ok('skill tree: the check-up comes first and the tree right after it (the legend and the tutor summary between); the rocket bar, the quest, the missions, the save code and the toolbox follow, in the markup and on the screen',
-        ord.domOrder && ord.screenOrder && ord.first === 'tree-diag' && ord.between.join() === 'tree-legend,tree-tutor-summary' && ord.shown.includes('tree-hud') && ord.shown.includes('tree-save'), JSON.stringify(ord));
+      ok('skill tree: the check-up comes first and the tree right after it (the legend, the tutor summary, "My own problem" and the naming bar between); the rocket bar, the quest, the missions, the save code and the toolbox follow, in the markup and on the screen',
+        ord.domOrder && ord.screenOrder && ord.first === 'tree-diag' && ord.between.join() === 'tree-legend,tree-tutor-summary,tree-own-box,tree-name' && ord.shown.includes('tree-hud') && ord.shown.includes('tree-save'), JSON.stringify(ord));
       const small = await page.evaluate(treeSmallText);
       ok('skill tree at 1280 px: no visible words under 12 px on the world map (the cards, the rocket\'s words)', small.length === 0, small.slice(0, 8).join(' | '));
       // every region's climb: every skill once, every link once (a line inside a region, a chip across regions)
