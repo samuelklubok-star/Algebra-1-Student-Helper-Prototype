@@ -168,6 +168,8 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-card--ground .te-card__head { width: auto; }
 .te-card__ground-note { flex: 1 1 100%; color: var(--ink-2); }
 .te-card.is-dim { opacity: .5; }
+/* a jump to a skill never leaves it flush with the window's edge, where a late font swap could push it just out of view */
+.te-node { scroll-margin: 1rem; }
 .te-node.is-dim .te-skill { color: var(--ink-3); border-color: var(--rule); border-left-color: var(--rule); }
 .te-node.is-dim .te-skill__status, .te-node.is-dim .te-tag { color: var(--ink-3); }
 .te-card.is-lit { box-shadow: 0 0 0 3px var(--pen), var(--shadow); }

@@ -89,8 +89,9 @@ async function newPage(browser, opts) {
   await page.route('https://artifact.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: page_html }));
   await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(MATHJS) }));
   await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: fontCss }));
-  await page.route('https://fonts.gstatic.com/local/**', (r) => {
+  await page.route('https://fonts.gstatic.com/local/**', async (r) => {
     const rel = r.request().url().split('/local/')[1];
+    if (opts.fontDelay) await new Promise((res) => setTimeout(res, opts.fontDelay));   // fonts that arrive late, as on a slow runner
     r.fulfill({ status: 200, contentType: 'font/woff2', body: fs.readFileSync(path.join(FONT_DIR, rel)) });
   });
   if (opts.mock) await page.addInitScript(MOCK);
@@ -5218,6 +5219,24 @@ let browser;
         });
         ok('on your tree: "Open it on your tree" by keyboard opens the tree tab at the skill: its region, picked and in view, its panel in the drawer with focus', went.tree && went.tab === 'true' && went.current === 'true' && went.focused && went.inView &&
           went.details === NAME('lin-distribute') && went.hash === '#skill-lin-distribute', JSON.stringify(went));
+        {
+          // the tree's fonts load when it first shows; when they arrive late (a slow runner), their swap must not push the
+          // skill out of view: it keeps a margin from the window's edge, and it is brought back once the fonts are in
+          const late = await newPage(browser, { fontDelay: 400 });
+          await late.page.click('#btn-clear');
+          for (let i = 0; i < prob('lin-1').solution.length; i++) { if (i > 0) await late.page.click('#btn-add'); await late.page.fill('#line-' + i, prob('lin-1').solution[i]); }
+          await late.page.click('#btn-check');
+          await late.page.waitForSelector('.tree-strip__go');
+          await late.page.focus('.tree-strip__go');
+          await late.page.keyboard.press('Enter');
+          const box = () => late.page.evaluate(() => { const r = document.querySelector('.tree-node[data-id="lin-distribute"]').getBoundingClientRect(); return { top: r.top, bottom: r.bottom, h: window.innerHeight, fonts: document.fonts.status }; });
+          const lv0 = await box();
+          await late.page.evaluate(() => document.fonts.ready);
+          await late.page.waitForTimeout(100);
+          const lv = await box();
+          ok('on your tree: with the fonts arriving late, "Open it on your tree" leaves the skill fully in view while they load and after they swap in', lv0.top >= 0 && lv0.bottom <= lv0.h && lv.fonts === 'loaded' && lv.top >= 0 && lv.bottom <= lv.h, JSON.stringify([lv0, lv]));
+          await late.ctx.close();
+        }
         // a new problem clears the strip; a flagged line fixed alone: the strip again, and "Came up this visit" on the slip's home skill
         await page.click('#view-tab-practice');
         await page.click('.problem-btn[data-id="lin-2"]');

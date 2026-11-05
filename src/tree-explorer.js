@@ -1514,6 +1514,15 @@
         var nb = rootEl.querySelector('.te-node[data-id="' + r.skill + '"]');
         var sheet = win.getComputedStyle && win.getComputedStyle(els.panel).position === 'fixed';
         if (nb && nb.scrollIntoView) nb.scrollIntoView({ block: sheet ? 'start' : 'nearest' });
+        // the tree's fonts load when it first shows; once they swap in, bring the skill back into view if the new text
+        // sizes moved it out (and the same skill is still the one shown)
+        if (nb && doc.fonts && doc.fonts.status !== 'loaded' && doc.fonts.ready && typeof doc.fonts.ready.then === 'function') {
+          doc.fonts.ready.then(function () {
+            if (st.skill !== r.skill || !nb.isConnected || !nb.getBoundingClientRect) return;
+            var box = nb.getBoundingClientRect(), vh = win.innerHeight || doc.documentElement.clientHeight;
+            if (box.top < 0 || box.bottom > vh) nb.scrollIntoView({ block: sheet ? 'start' : 'nearest' });
+          });
+        }
       }
       if (r.skill || r.problem || r.standard) {
         var t = doc.getElementById('te-panel-title');
