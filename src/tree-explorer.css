@@ -308,7 +308,8 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 /* ------------------------------------------------------------ the student tree tab (src/app.js, student mode) */
 .te-student { display: flex; flex-direction: column; gap: .8rem; min-width: 0; }
 .te-student .te-bar { box-shadow: none; padding: .6rem .8rem; }
-.te-student .te-board { height: clamp(560px, 62cqw, 760px); }
+.te-student .te-board { height: clamp(500px, 50cqw, 620px); }
+.te-student .te-skill { scroll-margin-top: 12px; }
 .te-rocket { flex: none; width: 1.1rem; height: 1.1rem; vertical-align: -.2em; overflow: visible; }
 .te-rocket__body { fill: var(--rc, var(--pen)); stroke: var(--ink); stroke-width: 1.2; }
 .te-rocket__fins { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }

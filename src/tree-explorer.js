@@ -981,11 +981,14 @@
       });
       wrap.appendChild(board);
       if (!student) wrap.appendChild(h('p', { 'class': 'sr-only te-roadlist', text: 'Roads: ' + G.roads.map(function (r) { return M.regions[r.a].name + ' and ' + M.regions[r.b].name + ', ' + plural(r.count, 'link') + (r.why === 'strongest' ? ' (the strongest road of ' + M.regions[r.for || r.a].name + ')' : ''); }).join('; ') + '.' }));
-      // the list (phones and narrow views): grouped by tier, top tier first, no roads
-      var list = h('div', { 'class': 'te-list' });
-      for (var t = C.tiers.length - 1; t >= 0; t--) {
+      // the list (phones and narrow views): grouped by tier, the top tier first for the audit; a student reads it from
+      // where they start (Ground work, "Start here") up, so the rocket is near the top for a new student
+      var list = h('div', { 'class': 'te-list' }), tierOrder = [];
+      for (var tt0 = 0; tt0 < C.tiers.length; tt0++) tierOrder.push(tt0);
+      if (!student) tierOrder.reverse();
+      tierOrder.forEach(function (t) {
         var units = M.units.filter(function (u) { return M.regions[u].tier === t; });
-        if (!units.length) continue;
+        if (!units.length) return;
         var tierName = student ? W('tx-tier-' + t) : C.tierNames[t] || ('Tier ' + t);
         var sec = h('section', { 'class': 'te-tier', 'aria-label': tierName }, [h(student ? 'h4' : 'h3', { 'class': 'te-tier__name', text: tierName })]);
         var ul = h('ul', { 'class': 'te-tier__list' });
@@ -998,7 +1001,7 @@
         });
         sec.appendChild(ul);
         list.appendChild(sec);
-      }
+      });
       wrap.appendChild(list);
       els.view.appendChild(wrap);
     }
