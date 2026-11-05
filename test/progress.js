@@ -822,6 +822,57 @@ ok(Object.keys(sx).sort().join() === 'lastMove,recent,skills' && sx.recent.every
   }
 }
 
+// ------------------------------------------------------------------ 4y. naming the skills (Part B)
+// a 'named' event counts "Named it on your own" per node for the visit (a close pick half); the switch
+// progress.identifyCountsAsExplained makes a step's match count as a step explained (off: the done rule exactly as before);
+// the hand-off card shows the counts and each different pick as ids; snapshot() carries nothing new
+{
+  const N = ONE;
+  const named = (state, result, extra, opts) => send(state, Object.assign({ type: 'named', id: N, result, key: 'p1', step: 1 }, extra || {}), opts);
+  ok(CFG.progress.identifyCountsAsExplained === false, 'identifyCountsAsExplained is off in the config');
+  let x = P.init();
+  ok(P.view(cat, x, N, DAY).named === 0, 'nothing named: 0');
+  x = named(x, 'match', { step: 1 });
+  x = named(x, 'close', { step: 2 });
+  x = named(x, 'close', { step: 3 });
+  x = named(x, 'different', { step: 4, picked: 'found-powers', move: 'add-signed', seen: N });
+  x = named(x, 'notsure', { step: 5 });
+  ok(P.view(cat, x, N, DAY).named === 2, `a match counts 1 and each close half: 1 + 0.5 + 0.5 = ${P.view(cat, x, N, DAY).named}`);
+  const again = named(x, 'match', { step: 1 });
+  ok(P.view(cat, again, N, DAY).named === 2, 'the same step named again (after the feedback) counts once');
+  ok(P.view(cat, named(x, 'match', { key: 'p2', step: 1 }), N, DAY).named === 3, 'the same step number of another problem counts');
+  ok(JSON.stringify(send(x, { type: 'named', id: N, result: 'extra', key: 'p1', step: 9 })) === JSON.stringify(x) && JSON.stringify(send(x, { type: 'named', id: 'no-such-skill', result: 'match' })) === JSON.stringify(x) && JSON.stringify(send(x, { type: 'named', id: N, result: 'wrong-kind' })) === JSON.stringify(x), 'an extra pick, an unknown skill or result changes nothing');
+  // the done rule with the switch off: a matched step is not an explanation; with it on, a step's match is (not a problem's)
+  let y = P.init();
+  for (let i = 0; i < CFG.progress.done.problems; i++) y = solve(y, [N], 'nm:' + i);
+  ok(st(y, N) !== 'done' && !P.view(cat, y, N, DAY).explained, 'three clean solves and no explanation: not done');
+  const off = named(y, 'match');
+  ok(st(off, N) !== 'done' && !P.view(cat, off, N, DAY).explained, 'the switch off: a matched step does not count as explained, the done rule is as before');
+  const ON = { config: { identifyCountsAsExplained: true } };
+  const on = named(y, 'match', {}, ON);
+  ok(P.view(cat, on, N, DAY).explained && P.status(cat, on, N, DAY, plain(ON)) === 'done', 'the switch on: a matched step counts like an explanation and the skill is done');
+  ok(!P.view(cat, named(y, 'close', {}, ON), N, DAY).explained && !P.view(cat, named(y, 'match', { scope: 'problem' }, ON), N, DAY).explained && !P.view(cat, named(y, 'different', {}, ON), N, DAY).explained, 'the switch on: a close pick, a different pick or the whole problem matched is not an explanation');
+  const both = explain(y, [N]);
+  ok(st(both, N) === 'done' && st(named(both, 'different'), N) === 'done', 'an explanation still finishes it, and a different pick never takes done away');
+  // with the switch off, a whole visit with naming events reaches exactly the states it reaches without them
+  let a = P.init(), b = P.init();
+  for (let i = 0; i < 6; i++) {
+    const ev = i % 3 === 2 ? { type: 'explained', skills: [N], words: 5 } : { type: 'solved', key: 'v' + i, skills: [N], help: i === 1 ? [{ kind: 'hint-1', asked: true }] : [] };
+    a = send(a, ev); b = send(b, ev);
+    b = send(b, { type: 'named', id: N, result: ['match', 'close', 'different', 'notsure'][i % 4], key: 'v' + i, step: 1 });
+    ok(st(a, N) === st(b, N) && P.view(cat, a, N, DAY).clean === P.view(cat, b, N, DAY).clean && P.view(cat, a, N, DAY).explained === P.view(cat, b, N, DAY).explained, `switch off, event ${i}: naming changes no status (${st(a, N)} / ${st(b, N)})`);
+  }
+  // the hand-off card
+  const row = P.handoff(cat, x, { units: {} }, { today: DAY }).rows.find((r) => r.id === N);
+  ok(row && row.named && row.named.match === 1 && row.named.close === 2 && row.named.different === 1 && row.named.notsure === 1 && row.named.score === 2, `handoff(): "Named it: matched / close / different / not sure" (${JSON.stringify(row && row.named)})`);
+  ok(row.named.pairs.length === 1 && JSON.stringify(row.named.pairs[0]) === JSON.stringify({ picked: 'found-powers', move: 'add-signed', seen: N }), `handoff(): the different pick as ids (${JSON.stringify(row.named.pairs)})`);
+  const plainRow = P.handoff(cat, solve(P.init(), [N], 'q1'), { units: {} }, { today: DAY }).rows.find((r) => r.id === N);
+  ok(plainRow && !('named' in plainRow), 'handoff(): a node not named this visit has no named field (the card is as before)');
+  const dump = JSON.stringify(x);
+  ok(!/Solve|Simplify|Factor|[=+]/.test(dump), 'the naming record holds ids, keys and counts only, no problem text or work');
+  ok(JSON.stringify(P.snapshot(cat, x)) === JSON.stringify(P.snapshot(cat, P.init())) && Object.keys(P.snapshot(cat, on)).sort().join() === 'done,fresh', 'snapshot() carries nothing about naming');
+}
+
 // ------------------------------------------------------------------ 4z. one-word classifications (extension 7)
 // a reason picked in the "Why?" box that does not fit, before the one that does, is not help: like a flagged line the
 // student fixes alone, the student finds the right reason alone (the done rule's help list in src/tree-config.js has no

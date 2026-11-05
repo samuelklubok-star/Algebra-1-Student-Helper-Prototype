@@ -233,6 +233,47 @@ ok(!/document|window\.|localStorage|fetch\(|Date\.now|new Date\(\)/.test(src), '
   ok(back.ok && back.snapshot.solved === 3 && !('helped' in back.snapshot), 'the save code still carries one problems-solved count and nothing about help');
 }
 
+// ------------------------------------------------------------------ 8. naming the skills (Part B)
+// `named` XP per match, `namedClose` per close pick, at most `namedCap` per problem; misses, extras and "not sure" cost
+// nothing, and XP never goes down
+{
+  const X = CFG.game.xp;
+  ok(X.named === 2 && X.namedClose === 1 && CFG.game.namedCap === 6, `naming XP in the config: named 2, namedClose 1, namedCap 6 (${X.named}, ${X.namedClose}, ${CFG.game.namedCap})`);
+  const cmp = (results) => ({ sure: true, results: results.map((r) => ({ pick: 'x', result: r })), missed: [] });
+  let r = GM.namedXp(m0, cmp(['match']));
+  ok(r.xp === 2 && r.meta.xp === (m0.xp || 0) + 2, `one match: +2 (${r.xp})`);
+  r = GM.namedXp(m0, cmp(['close']));
+  ok(r.xp === 1, `one close pick: +1 (${r.xp})`);
+  r = GM.namedXp(m0, cmp(['different', 'extra', 'notsure']));
+  ok(r.xp === 0 && r.meta.xp === (m0.xp || 0), 'different, extra and not sure: nothing, and nothing taken away');
+  r = GM.namedXp(m0, [cmp(['match', 'match']), cmp(['match', 'close'])]);
+  ok(r.xp === 6, `a problem's comparisons together: 2 + 2 + 2 + 1 = 7, capped at 6 (${r.xp})`);
+  r = GM.namedXp(m0, cmp(['match', 'match']), 4);
+  ok(r.xp === 2, `4 XP already given for this problem: 2 more reach the cap (${r.xp})`);
+  r = GM.namedXp({ xp: 50 }, cmp(['match']), 6);
+  ok(r.xp === 0 && r.meta.xp === 50, 'the cap reached: nothing more, nothing taken away');
+  r = GM.namedXp({ xp: 50 }, cmp(['match']), 99);
+  ok(r.xp === 0 && r.meta.xp === 50, 'more given than the cap (never negative)');
+  r = GM.namedXp(m0, cmp(['match']).results);
+  ok(r.xp === 2, 'a list of results works too');
+  const frozen2 = JSON.stringify(m0);
+  GM.namedXp(m0, cmp(['match', 'close']));
+  ok(JSON.stringify(m0) === frozen2, 'namedXp() changes nothing it is given');
+  // 300 random comparisons: never down, never past the cap per problem
+  let m = { xp: 0 }, bad = 0;
+  const KINDS = ['match', 'close', 'different', 'extra', 'notsure', 'missed'];
+  for (let i = 0; i < 300; i++) {
+    const list = Array.from({ length: (i % 5) + 1 }, (_, j) => KINDS[(i * 7 + j * 3) % KINDS.length]);
+    const given = i % 4 === 0 ? 0 : (i * 3) % 7;
+    const n = GM.namedXp(m, cmp(list), given);
+    if (n.meta.xp < m.xp || n.xp < 0 || n.xp > Math.max(0, CFG.game.namedCap - given) || n.meta.xp !== m.xp + n.xp) bad++;
+    m = n.meta;
+  }
+  ok(bad === 0, `300 random comparisons: XP never goes down and never past the cap per problem (${bad} bad)`);
+  const back = C.decode(C.encode({ day: DAY, done: [], fresh: {}, xp: 14, streak: 1, freezes: 0, abilities: [], solved: 3, quests: 0 }));
+  ok(back.ok && back.snapshot.xp === 14, 'the save code is unchanged (XP is the one count it carries)');
+}
+
 fails.slice(0, 30).forEach((f) => console.log('FAIL game: ' + f));
 console.log(`Game layer: Regents weights from NYSED (N ${(mids.N / midTotal * 100).toFixed(1)}%, A ${(mids.A / midTotal * 100).toFixed(1)}%, F ${(mids.F / midTotal * 100).toFixed(1)}%, S ${(mids.S / midTotal * 100).toFixed(1)}%), streaks, abilities, 5 boss problems; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;
