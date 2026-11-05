@@ -15473,6 +15473,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'nm-back-work': 'Back to my work',
     'nm-results': 'How your picks compare',
     'nm-counts': 'Match {m} · Close {c} · Different {d} · Not sure {u}',
+    'nm-counts-note': 'Each skill counts once, so a skill you named for a step isn’t counted again for the whole problem.',
+    'nm-in-step': 'Counted in a step.',
+    'nm-again-note': 'You named these steps before, so this time is just for practice.',
     'nm-tag-match': 'Match',
     'nm-tag-close': 'Close',
     'nm-tag-different': 'Different',
@@ -16670,6 +16673,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'nm-back-work': 'Volver a mi trabajo',
     'nm-results': 'Cómo se comparan tus elecciones',
     'nm-counts': 'Coincide {m} · Cerca {c} · Diferente {d} · No seguro {u}',
+    'nm-counts-note': 'Cada habilidad cuenta una vez, así que una que nombraste en un paso no se cuenta otra vez para todo el problema.',
+    'nm-in-step': 'Ya contó en un paso.',
+    'nm-again-note': 'Ya nombraste estos pasos antes, así que esta vez es solo para practicar.',
     'nm-tag-match': 'Coincide',
     'nm-tag-close': 'Cerca',
     'nm-tag-different': 'Diferente',
@@ -18385,17 +18391,20 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   }
   // Naming the skills (Part B): the XP a comparison earns (src/steps.js compareSkills: one, a list of them, or their
   // results), `xp.named` per match and `xp.namedClose` per close pick, at most `namedCap` for the problem counting the
-  // `given` XP it already earned from naming. -> { meta (XP up, never down), xp: the XP added }. Nothing else counts.
+  // `given` XP it already earned from naming. A result with `from` (the whole problem's match of a skill a step named as
+  // close or different) earns only the difference: an upgrade, never the same skill paid twice.
+  // -> { meta (XP up, never down), xp: the XP added }. Nothing else counts.
   function namedXp(meta, comparisons, given) {
     var list = [], gained = 0, m = copy(meta);
+    var worth = function (r) { return r === 'match' ? (G.xp.named || 0) : r === 'close' ? (G.xp.namedClose || 0) : 0; };
     var add = function (c) {
       if (!c) return;
       if (c instanceof Array) { c.forEach(add); return; }
       if (c.results instanceof Array) { c.results.forEach(add); return; }
-      if (typeof c.result === 'string') list.push(c.result);
+      if (typeof c.result === 'string') list.push(c);
     };
     add(comparisons);
-    list.forEach(function (r) { gained += r === 'match' ? (G.xp.named || 0) : r === 'close' ? (G.xp.namedClose || 0) : 0; });
+    list.forEach(function (c) { gained += Math.max(0, worth(c.result) - (typeof c.from === 'string' ? worth(c.from) : 0)); });
     var room = Math.max(0, (typeof G.namedCap === 'number' ? G.namedCap : Infinity) - Math.max(0, Number(given) || 0));
     gained = Math.max(0, Math.min(gained, room));
     m.xp = (m.xp || 0) + gained;
@@ -20196,10 +20205,16 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     // (clean or with help, never one reached through the full solution) of each skill in `unlockAfter` this visit, or
     // when both are done.
     // Naming the skills (Part B): after solving their own problem, the student names the skills each step used, then the
-    // whole problem. A pick is "close" when the picked skill lists the move the checker saw and is that skill's
-    // prerequisite, or depends on it, at most `closeDepth` prerequisite links away (src/steps.js compareSkills). On the
-    // page (src/app.js) a step holds at most `maxPicks` skills ("Add another" for a line that does two things at once).
-    naming: { closeDepth: 2, maxPicks: 3 },
+    // whole problem. A step's move goes to the problem's own skill that lists it, except a move in `genericMoves` (the
+    // small moves every later skill reuses) when a skill under the problem's skill lists it too: then to the move's
+    // simplest home under the problem (the fewest skills under it, then the fewest moves). The skills in `notHome` are
+    // never a step's home (src/steps.js skillForMove). A pick is "close" when the picked skill lists the move the checker
+    // saw and sits under the problem's skills or the seen skill, or, outside those, at most `closeDepth` prerequisite
+    // links above or below the seen skill (src/steps.js compareSkills). On the page (src/app.js) a step holds at most
+    // `maxPicks` skills ("Add another" for a line that does two things at once).
+    naming: { closeDepth: 2, maxPicks: 3,
+      genericMoves: ['undo-add-sub', 'undo-mult-div', 'add-signed', 'multiply-signed', 'simplify-number'],
+      notHome: ['found-term-meaning'] },
     which: { sortItems: 10, mixedItems: 4, passSort: 9, unlockAfter: ['lin-combine-first', 'lin-vars-both-sides'],
       mixedSkills: ['lin-combine-first', 'lin-vars-both-sides', 'lin-distribute'], askMoveBeforeLine1: true },
     // Data lists (Part 4, item 13; the math engine reads this section, src/engine.js readData / checkData):
@@ -21070,6 +21085,20 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   // the same line written the same way: spaces, '*' and a written coefficient 1 ("1x", "1(x + 3)") aside
   function plainText(a) { return squash(S.normalize(a)).replace(/\*/g, '').replace(/(^|[^0-9.)])1(?=[a-z(])/g, '$1'); }
   function sameText(a, b) { return plainText(a) === plainText(b); }
+  // the same line up to parentheses that change nothing, a written '*' and a negative number added: "x + (2x) = 9" and
+  // "x + 2x = 9", "(6) + y = 10" and "6 + y = 10", "2x + (−3) = 1" and "2x − 3 = 1" (never "2(−3)" and "2 − 3", or
+  // "x − (x + 3)" and "x − x + 3"), read with math.js
+  function shapeOf(text) {
+    var L = S.parseLine(text), sh = function (sd) { return sd.node.toString({ parenthesis: 'auto', implicit: 'show' }).replace(/\+ -/g, '- ').replace(/- -/g, '+ '); };
+    if (!L || L.error) return null;
+    if (L.kind === 'expr') return L.node ? sh(L) : null;
+    var pt = onePart(L);
+    return pt ? pt.sides.map(sh).join(' ' + (pt.ops || []).join() + ' ') : null;
+  }
+  function sameShape(a, b) {
+    if (sameText(a, b)) return true;
+    try { var x = shapeOf(a); return x != null && x === shapeOf(b); } catch (e) { return false; }
+  }
   function systemEquations(P) { return String(P.body || '').split(/\s+and\s+|\s*,\s*|\s*;\s*/).filter(function (x) { return /=/.test(x); }); }
   function isolated(text) {
     var m = /^\s*([a-z])\s*=\s*(.+)$/i.exec(S.normalize(text)) || /^\s*(.+?)\s*=\s*([a-z])\s*$/i.exec(S.normalize(text));
@@ -21087,7 +21116,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       var src = sources[i];
       if (sameText(eqs[j], src.v + '=' + src.expr)) continue;
       if (!hasLetter(eqs[j], src.v) || hasLetter(line, src.v)) continue;
-      if (sameText(swapIn(eqs[j], src.v, src.expr), line)) return sure(['substitute']);
+      if (sameShape(swapIn(eqs[j], src.v, src.expr), line)) return sure(['substitute']);
     }
     // two equations that both give the same letter (y = 4x + 5 and y = x + 8): their other sides set equal
     for (i = 0; i < sources.length; i++) for (j = i + 1; j < sources.length; j++) {
@@ -21197,50 +21226,92 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   }
 
   // ------------------------------------------------------------- naming the skills (Part B)
-  // skillForMove(move, problemSkills, map) -> { id, from: 'problem' | 'prereq', depth, also: [ids] } or null
-  //   the skill on the tree a move belongs to here: the problem's own skills first (in their order: the main skill
-  //   first), then their prerequisites, nearest first (depth 1 = a direct prerequisite), each skill's `moves` in
-  //   data/skills.json deciding. `also` lists the other skills at that same depth that list the move. null when no skill
-  //   of the problem or under it lists the move: it never invents one. map: data/skills.json (an array) or { id: skill }.
+  // skillForMove(move, problemSkills, map, { inequality, config }) -> { id, from: 'problem' | 'prereq', depth, also: [ids] } or null
+  //   the skill on the tree a move belongs to here. The candidates are the problem's own skills and every skill under
+  //   them (their prerequisites, at any depth) that lists the move in `moves` (data/skills.json); never a skill outside
+  //   that set, so a step is never put on a skill that has nothing to do with it, and null when no candidate lists it.
+  //   1. The problem's own skills first, in their order (the main skill first): an own skill that lists the move keeps
+  //      it (depth 0), unless the move is one of `naming.genericMoves` (the small moves every later skill reuses:
+  //      undo adding, undo multiplying, adding and multiplying signed numbers, simplifying a number) and a skill under
+  //      it lists the move too: then the own skill only borrowed the move, and step 2 decides.
+  //   2. Otherwise the move's simplest home among the candidates: the skill with the fewest skills under it (its whole
+  //      prerequisite set), then the fewest moves, then the nearest (fewest links from the problem's skills), then the
+  //      map's order. So "8x = 16 → x = 2" in a combine-like-terms problem is "Solve a one-step linear equation", and
+  //      "6 + y = 10 → y = 4" in a system is too (never "needs the distributive property", which only borrowed it).
+  //   Two filters come first: the skills in `naming.notHome` are never a step's home (reading a term lists combining,
+  //   but no step is "reading a term"), and a step whose line is an inequality (opts.inequality) goes to a skill about
+  //   inequalities (an id with "ineq") when one is a candidate; a step whose line is not, to one that isn't.
+  //   `also`: the other candidates of the same tier (own skills that list the move too, or skills tied on every rank),
+  //   which compareSkills counts as a match. map: data/skills.json (an array) or { id: skill }.
   // skillsUsed(P, lines, { skills, map, word }) -> { ok, problem: [ids], steps: [step], skills: [entry] }
   //   skills: the problem's own skills (StepCheckData.skillsFor or the bank problem's `skills`). Each step between two
   //   lines the engine accepts (from: 0 is the problem, else a line number; to: the next line's number; a line copied
-  //   unchanged is no step): { from, to, moves, sure, reason, skills: [{ id, move, from, depth }], unmapped: [moves] }.
-  //   Each entry: { id, from: 'problem' | 'step', steps: [the `to` of each step it came from], moves }; the problem's own
-  //   skills first, then the skills of the steps it was sure about.
-  // compareSkills(picks, seen, map, { config }) -> { sure, results: [{ pick, result, seen, move }], missed: [{ id, move }] }
-  //   picks: the skill ids the student tapped; seen: a step of skillsUsed (or { sure, skills: [ids or { id, moves }] } for
-  //   the whole problem). A pick is 'match' (a skill the checker saw), 'close' (the picked skill lists a move the checker
-  //   saw, and it is that skill's prerequisite or depends on it, at most `naming.closeDepth` levels away), 'different'
-  //   (the checker saw another move: one per seen skill not named), 'extra' (more picks than that) or 'notsure' (the
-  //   checker is not sure of the step: the pick stands). missed: the seen skills no pick reached.
+  //   unchanged is no step): { from, to, moves, sure, reason, problem: [ids], skills: [{ id, move, from, depth, also }],
+  //   unmapped: [moves] }. Each entry: { id, from: 'problem' | 'step', steps: [the `to` of each step it came from], moves,
+  //   also }; the problem's own skills first, then the skills of the steps it was sure about.
+  // compareSkills(picks, seen, map, { config, problem }) -> { sure, results: [{ pick, result, seen, move }], missed: [{ id, move }] }
+  //   picks: the skill ids the student tapped; seen: a step of skillsUsed (or { sure, skills: [ids or { id, moves, also }],
+  //   problem } for the whole problem); problem: the problem's own skills (else seen.problem). A pick is
+  //   'match': a skill the checker saw, or one of its `also` (the same move at the same tier);
+  //   'close': the same move at a nearby level of the tree (the owner's words): the picked skill lists a move the checker
+  //     saw and sits under the problem's skills or under the seen skill (any depth: the move the student used is on that
+  //     path), or, outside that set, is at most `naming.closeDepth` prerequisite links above the problem's skills (above
+  //     or below the seen skill when the problem's skills are not given);
+  //   'different': the checker saw another move (one per seen skill not named); 'extra': more picks than that;
+  //   'notsure': the checker is not sure of the step, so the pick stands. missed: the seen skills no pick reached.
   function config() { var c = typeof getConfig === 'function' ? getConfig() : null; return c && c.naming ? c.naming : {}; }
+  function namingCfg(opts) { return (opts && opts.config && opts.config.naming) || config(); }
   function mapIndex(map) {
     if (!map) return null;
     if (Object.prototype.toString.call(map) === '[object Array]') { var by = {}; map.forEach(function (sk) { if (sk && sk.id) by[sk.id] = sk; }); return by; }
     return map.byId || map;
   }
   function lists(sk, move) { return !!sk && (sk.moves || []).indexOf(move) >= 0; }
-  function skillForMove(move, problemSkills, map) {
-    var by = mapIndex(map), own = (problemSkills || []).filter(function (id) { return by && by[id]; }), i;
-    if (!move || !by) return null;
-    for (i = 0; i < own.length; i++) if (lists(by[own[i]], move)) return { id: own[i], from: 'problem', depth: 0, also: [] };
-    var seen = {}, level = [], depth = 1;
-    own.forEach(function (id) { seen[id] = true; });
-    own.forEach(function (id) { (by[id].prerequisites || []).forEach(function (q) { level.push(q); }); });
+  // every skill under the given ones (their prerequisites, at any depth), with how many links away: { id: depth }
+  function under(by, ids) {
+    var out = {}, level = [], depth = 1;
+    ids.forEach(function (id) { (by[id] && by[id].prerequisites || []).forEach(function (q) { level.push(q); }); });
     while (level.length) {
-      var found = [], deeper = [];
-      for (i = 0; i < level.length; i++) {
+      var deeper = [];
+      for (var i = 0; i < level.length; i++) {
         var q = level[i];
-        if (seen[q] || !by[q]) continue;
-        seen[q] = true;
-        if (lists(by[q], move)) found.push(q);
+        if (Object.prototype.hasOwnProperty.call(out, q) || ids.indexOf(q) >= 0 || !by[q]) continue;
+        out[q] = depth;
         (by[q].prerequisites || []).forEach(function (r) { deeper.push(r); });
       }
-      if (found.length) return { id: found[0], from: 'prereq', depth: depth, also: found.slice(1) };
       level = deeper; depth++;
     }
-    return null;
+    return out;
+  }
+  // how many skills sit under one skill (its whole prerequisite set), kept per map
+  var weights = { by: null, memo: {} };
+  function weight(by, id) {
+    if (weights.by !== by) { weights.by = by; weights.memo = {}; }
+    if (!Object.prototype.hasOwnProperty.call(weights.memo, id)) weights.memo[id] = Object.keys(under(by, [id])).length;
+    return weights.memo[id];
+  }
+  function isIneq(id) { return /(^|-)ineq(-|$)/.test(id); }
+  function skillForMove(move, problemSkills, map, opts) {
+    var by = mapIndex(map), cfg = namingCfg(opts);
+    if (!move || !by) return null;
+    var own = (problemSkills || []).filter(function (id) { return !!by[id]; });
+    var generic = (cfg.genericMoves || []).indexOf(move) >= 0, notHome = cfg.notHome || [];
+    var below = under(by, own), order = {};
+    Object.keys(by).forEach(function (id, j) { order[id] = j; });
+    var ownList = own.filter(function (id) { return lists(by[id], move); });
+    var cands = ownList.concat(Object.keys(below).filter(function (id) { return lists(by[id], move) && notHome.indexOf(id) < 0; }));
+    if (!cands.length) return null;
+    // a step of the same kind: an inequality's step to an inequality skill when one fits, any other step to one that isn't
+    var wantIneq = !!(opts && opts.inequality), kind = cands.filter(function (id) { return isIneq(id) === wantIneq; });
+    if (kind.length) { cands = kind; ownList = ownList.filter(function (id) { return isIneq(id) === wantIneq; }); }
+    var borrowed = generic && cands.some(function (id) { return ownList.indexOf(id) < 0; });
+    if (ownList.length && !borrowed) return { id: ownList[0], from: 'problem', depth: 0, also: ownList.slice(1) };
+    var rank = function (id) { return [weight(by, id), (by[id].moves || []).length, ownList.indexOf(id) >= 0 ? 0 : below[id]]; };
+    var cmp = function (a, b) { var ra = rank(a), rb = rank(b); for (var j = 0; j < ra.length; j++) if (ra[j] !== rb[j]) return ra[j] - rb[j]; return order[a] - order[b]; };
+    var sorted = cands.slice().sort(cmp), best = sorted[0], rb0 = rank(best);
+    var also = sorted.slice(1).filter(function (id) { var r = rank(id); return r[0] === rb0[0] && r[1] === rb0[1]; });
+    var isOwn = ownList.indexOf(best) >= 0;
+    return { id: best, from: isOwn ? 'problem' : 'prereq', depth: isOwn ? 0 : below[best], also: also };
   }
   function skillsUsed(P, lines, opts) {
     opts = opts || {};
@@ -21253,19 +21324,22 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     if (res && res.ok) { while (okCount < res.lines.length && res.lines[okCount].status === 'ok') okCount++; }
     out.ok = true;
     out.problem = own.slice();
-    var entries = own.map(function (id) { return { id: id, from: 'problem', steps: [], moves: [] }; });
-    function entryFor(id) { for (var j = 0; j < entries.length; j++) if (entries[j].id === id) return entries[j]; var e = { id: id, from: 'step', steps: [], moves: [] }; entries.push(e); return e; }
+    var entries = own.map(function (id) { return { id: id, from: 'problem', steps: [], moves: [], also: [] }; });
+    function entryFor(id) { for (var j = 0; j < entries.length; j++) if (entries[j].id === id) return entries[j]; var e = { id: id, from: 'step', steps: [], moves: [], also: [] }; entries.push(e); return e; }
     for (i = 0; i < okCount; i++) {
       var r = moveTaken(P, i === 0 ? null : list[i - 1], list[i], { word: opts.word });
       if (!r.sure && r.reason === 'unchanged') continue;
-      var st = { from: i, to: i + 1, moves: r.moves.slice(), sure: r.sure, reason: r.sure ? null : r.reason, skills: [], unmapped: [] };
+      var st = { from: i, to: i + 1, moves: r.moves.slice(), sure: r.sure, reason: r.sure ? null : r.reason, problem: own.slice(), skills: [], unmapped: [] };
+      // an inequality's step goes to an inequality skill when one fits (skillForMove)
+      var ineq = /[<>≤≥]/.test(S.normalize(String(list[i])));
       for (var k = 0; k < r.moves.length; k++) {
-        var sk = by ? skillForMove(r.moves[k], own, by) : null;
+        var sk = by ? skillForMove(r.moves[k], own, by, { inequality: ineq, config: opts.config }) : null;
         if (!sk) { st.unmapped.push(r.moves[k]); continue; }
-        if (!st.skills.some(function (x) { return x.id === sk.id; })) st.skills.push({ id: sk.id, move: r.moves[k], from: sk.from, depth: sk.depth });
+        if (!st.skills.some(function (x) { return x.id === sk.id; })) st.skills.push({ id: sk.id, move: r.moves[k], from: sk.from, depth: sk.depth, also: sk.also.slice() });
         var e = entryFor(sk.id);
         if (e.steps.indexOf(st.to) < 0) e.steps.push(st.to);
         if (e.moves.indexOf(r.moves[k]) < 0) e.moves.push(r.moves[k]);
+        sk.also.forEach(function (a) { if (e.also.indexOf(a) < 0) e.also.push(a); });
       }
       out.steps.push(st);
     }
@@ -21288,18 +21362,29 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     return -1;
   }
   function compareSkills(picks, seen, map, opts) {
-    var by = mapIndex(map) || {}, cfg = (opts && opts.config && opts.config.naming) || config();
+    var by = mapIndex(map) || {}, cfg = namingCfg(opts);
     var depth = typeof cfg.closeDepth === 'number' ? cfg.closeDepth : 2;
     var ps = [];
     (picks || []).forEach(function (p) { if (p && ps.indexOf(p) < 0) ps.push(p); });
     var list = ((seen && seen.skills) || []).map(function (x) {
-      if (typeof x === 'string') return { id: x, moves: (by[x] && by[x].moves || []).slice() };
-      return { id: x.id, moves: x.moves && x.moves.length ? x.moves.slice() : x.move ? [x.move] : (by[x.id] && by[x.id].moves || []).slice() };
+      if (typeof x === 'string') return { id: x, moves: (by[x] && by[x].moves || []).slice(), also: [] };
+      return { id: x.id, moves: x.moves && x.moves.length ? x.moves.slice() : x.move ? [x.move] : (by[x.id] && by[x.id].moves || []).slice(), also: (x.also || []).slice() };
     }).filter(function (x) { return !!x.id; });
     if (!seen || !seen.sure || !list.length) return { sure: false, results: ps.map(function (p) { return { pick: p, result: 'notsure', seen: null, move: null }; }), missed: [] };
+    // the skills under the problem's own skills (and the skills themselves): a pick there that lists the move is close
+    var own = ((opts && opts.problem) || (seen && seen.problem) || []).filter(function (id) { return !!by[id]; });
+    var path = under(by, own);
+    own.forEach(function (id) { path[id] = 0; });
     var results = ps.map(function (p) { return { pick: p, result: null, seen: null, move: null }; }), covered = {};
     var findSeen = function (id) { for (var j = 0; j < list.length; j++) if (list[j].id === id) return list[j]; return null; };
+    // a match: the seen skill itself first; then a skill of the same tier (`also`), for a seen skill no pick named yet
     results.forEach(function (r) { var e = findSeen(r.pick); if (e) { r.result = 'match'; r.seen = e.id; r.move = e.moves[0] || null; covered[e.id] = true; } });
+    results.forEach(function (r) {
+      if (r.result) return;
+      var best = null;
+      for (var j = 0; j < list.length; j++) if (list[j].also.indexOf(r.pick) >= 0 && (!best || (covered[best.id] && !covered[list[j].id]))) best = list[j];
+      if (best) { r.result = 'match'; r.seen = best.id; r.move = best.moves[0] || null; covered[best.id] = true; }
+    });
     results.forEach(function (r) {
       if (r.result) return;
       var best = null, bestMove = null;
@@ -21307,7 +21392,12 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
         var e = list[j], shared = null;
         for (var m = 0; m < e.moves.length && !shared; m++) if (lists(by[r.pick], e.moves[m])) shared = e.moves[m];
         if (!shared) continue;
-        var near = downTo(by, e.id, r.pick, depth) >= 0 || downTo(by, r.pick, e.id, depth) >= 0;
+        // outside the problem's skills and the seen skill's: a neighbor of the problem's skills (of the seen skill when
+        // the problem's are not given), at most `closeDepth` links above or below; never a neighbor of a root skill
+        // like the one-step equation, which half the tree builds on
+        var anchors = own.length ? own : [e.id];
+        var near = Object.prototype.hasOwnProperty.call(path, r.pick) || Object.prototype.hasOwnProperty.call(under(by, [e.id]), r.pick) ||
+          anchors.some(function (a) { return downTo(by, a, r.pick, depth) >= 0 || downTo(by, r.pick, a, depth) >= 0; });
         if (!near) continue;
         if (!best || (covered[best.id] && !covered[e.id])) { best = e; bestMove = shared; }
       }
@@ -28779,6 +28869,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       if (r.state === 'complete' && !opts.auto && !opts.byModel) ckWhyStart();
     }
     applyStatuses(); renderFeedback(); renderSession(); renderTeacher();
+    nmOnReset();   // naming the skills of work that changed (a line edited, a line flagged) ends (Part B)
     // the explore flow hears about every check of the sheet, the student's and the pictures' own
     if (r.ok && state.explore && state.explore.p) exploreSend({ type: 'sheetChecked', result: r, lines: state.lines.slice() }, { fromCheck: true });
   }
@@ -33201,10 +33292,10 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     }
   }
   function nmStopPicking() { if (tree.x) tree.x.pick(null); }
+  // "Used again": the skills picked for the steps before this one (on the whole problem: for every step)
   function nmAllPicked() {
-    var out = [];
-    NM.picks.forEach(function (p) { p.forEach(function (id) { if (out.indexOf(id) < 0) out.push(id); }); });
-    nmWholeList().forEach(function (id) { if (out.indexOf(id) < 0) out.push(id); });
+    var out = [], upto = NM.phase === 'step' ? NM.at : NM.picks.length;
+    NM.picks.slice(0, upto).forEach(function (p) { p.forEach(function (id) { if (out.indexOf(id) < 0) out.push(id); }); });
     return out;
   }
   function nmWholeList() {
@@ -33263,6 +33354,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   }
   function nmUse(id) {
     if (!NM || NM.phase === 'done') return;
+    if (nmEndIfStale()) { renderNameBar(); return; }
     var st = nmStep(), max = NMC().maxPicks || 3;
     if (st) {
       var cur = NM.picks[NM.at];
@@ -33352,48 +33444,66 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     var k = 'nm-what-' + move, w = t(k);
     return w === k ? '' : w;
   }
-  // "Check my skills": every step's picks and the whole list against what the checker saw; the events, the XP, the lights
+  // "Check my skills": every step's picks and the whole list against what the checker saw; the events, the XP, the lights.
+  // One act counts once, by the rule src/progress.js keeps (a node counts the first naming of each key and step): a step
+  // sends one event per skill the checker saw there; the whole problem sends one only for a skill no step named, or a
+  // match of a skill a step named close or different (an upgrade: the XP is the difference). The counts the student
+  // reads are those events, so they agree with the teacher card. XP is given once per problem and step this visit
+  // (tree.nmXpKeys, memory only): once the feedback was shown, naming the same steps again earns nothing.
   function nmCheck() {
     if (!NM || NM.phase === 'done') return;
-    var by = nmMapBy(), out = { steps: [], whole: null, xp: 0, counts: { m: 0, c: 0, d: 0, u: 0 }, lit: [] }, evs = [], covered = {}, list = [];
-    var count = function (res) { if (res === 'match') out.counts.m++; else if (res === 'close') out.counts.c++; else if (res === 'different') out.counts.d++; else if (res === 'notsure') out.counts.u++; };
-    var seenIds = function (st) { return st.sure ? st.skills.map(function (x) { return x.id; }) : []; };
+    if (nmEndIfStale()) { renderNameBar(); return; }
+    var by = nmMapBy(), out = { steps: [], whole: null, xp: 0, counts: { m: 0, c: 0, d: 0, u: 0 }, lit: [], again: false }, evs = [];
+    var stepBest = {};   // a seen skill's best step result: 'match' beats 'close' beats 'different'
+    var RANK = { match: 3, close: 2, different: 1 };
+    var note = function (id, res) { if (!stepBest[id] || RANK[res] > RANK[stepBest[id]]) stepBest[id] = res; };
     NM.steps.forEach(function (st, i) {
       if (NM.unsure[i] || !NM.picks[i].length) {
-        // "I'm not sure": never a cost; the node the checker saw hears it as not sure
-        out.steps.push({ unsure: true, seen: seenIds(st) });
-        out.counts.u++;
-        seenIds(st).forEach(function (id) { evs.push({ type: 'named', id: id, result: 'notsure', scope: 'step', key: NM.pkey, step: st.to }); });
+        // "I'm not sure": never a cost; the first skill the checker saw hears it once, as not sure
+        var seen = st.sure ? st.skills.map(function (x) { return x.id; }) : [];
+        out.steps.push({ unsure: true, seen: seen });
+        if (seen.length) evs.push({ type: 'named', id: seen[0], result: 'notsure', scope: 'step', key: NM.pkey, step: st.to });
         return;
       }
-      var cmp = NX.compareSkills(NM.picks[i], st, by);
+      var cmp = NX.compareSkills(NM.picks[i], st, by, { problem: NM.used.problem });
       out.steps.push(cmp);
-      list.push(cmp);
       cmp.results.forEach(function (r) {
-        count(r.result);
-        if (r.result === 'match' || r.result === 'close' || r.result === 'different') { covered[r.seen] = true; evs.push({ type: 'named', id: r.seen, result: r.result, scope: 'step', key: NM.pkey, step: st.to, picked: r.pick, move: r.move, seen: r.seen }); }
+        if (r.result === 'match' || r.result === 'close' || r.result === 'different') { note(r.seen, r.result); evs.push({ type: 'named', id: r.seen, result: r.result, scope: 'step', key: NM.pkey, step: st.to, picked: r.pick, move: r.move, seen: r.seen }); }
         else if (r.result === 'notsure') evs.push({ type: 'named', id: r.pick, result: 'notsure', scope: 'step', key: NM.pkey, step: st.to, picked: r.pick });
         if (r.result === 'match' && out.lit.indexOf(r.seen) < 0) out.lit.push(r.seen);
       });
     });
-    var whole = NX.compareSkills(nmWholeList(), { sure: NM.used.skills.length > 0, skills: NM.used.skills }, by);
+    var whole = NX.compareSkills(nmWholeList(), { sure: NM.used.skills.length > 0, skills: NM.used.skills, problem: NM.used.problem }, by);
     out.whole = whole;
-    var wholeNew = [];
     whole.results.forEach(function (r) {
-      count(r.result);
       if (r.result === 'match' && out.lit.indexOf(r.seen) < 0) out.lit.push(r.seen);
-      // the whole problem counts a skill once: one a step already named counts there
-      if ((r.result === 'match' || r.result === 'close' || r.result === 'different') && !covered[r.seen]) { wholeNew.push(r); evs.push({ type: 'named', id: r.seen, result: r.result, scope: 'problem', key: NM.pkey, step: null, picked: r.pick, move: r.move, seen: r.seen }); }
-      else if (r.result === 'notsure') evs.push({ type: 'named', id: r.pick, result: 'notsure', scope: 'problem', key: NM.pkey, step: null, picked: r.pick });
+      var named = r.seen ? stepBest[r.seen] : null;
+      // the whole problem counts a skill a step already named only to upgrade it to a match
+      if (r.result === 'match' || r.result === 'close' || r.result === 'different') {
+        if (!named || (r.result === 'match' && named !== 'match')) { r.counted = true; r.from = named || null; evs.push({ type: 'named', id: r.seen, result: r.result, scope: 'problem', key: NM.pkey, step: null, picked: r.pick, move: r.move, seen: r.seen, from: named || null }); }
+      } else if (r.result === 'notsure') { r.counted = true; evs.push({ type: 'named', id: r.pick, result: 'notsure', scope: 'problem', key: NM.pkey, step: null, picked: r.pick }); }
     });
-    list.push({ results: wholeNew });
+    // the counts: the events, each node and key and step once (as progress counts them)
+    var once = {}, xpList = [], gk = tree.nmXpKeys || (tree.nmXpKeys = {});
+    evs.forEach(function (ev) {
+      var k = ev.id + '|' + (ev.step == null ? 'all' : ev.step);
+      if (once[k]) { ev.dup = true; return; }
+      once[k] = true;
+      var C = out.counts;
+      if (ev.result === 'match') C.m++; else if (ev.result === 'close') C.c++; else if (ev.result === 'different') C.d++; else if (ev.result === 'notsure') C.u++;
+      if (!gk[NM.pkey + '|' + (ev.step == null ? 'all' : ev.step)]) xpList.push({ result: ev.result, from: ev.from || null });
+    });
+    out.again = NM.steps.some(function (st) { return gk[NM.pkey + '|' + st.to]; }) || !!gk[NM.pkey + '|all'];
     var changes = [];
-    evs.forEach(function (ev) { changes = changes.concat(progSend(ev)); });
+    evs.forEach(function (ev) { if (!ev.dup) { var e2 = {}; for (var f in ev) if (f !== 'dup' && f !== 'from') e2[f] = ev[f]; changes = changes.concat(progSend(e2)); } });
     if (gameReady()) {
-      var given = (tree.nmXp || (tree.nmXp = {}))[NM.pkey] || 0, res = GM.namedXp(tree.meta, list, given);
+      var given = (tree.nmXp || (tree.nmXp = {}))[NM.pkey] || 0, res = GM.namedXp(tree.meta, xpList, given);
       tree.meta = res.meta; tree.nmXp[NM.pkey] = given + res.xp; out.xp = res.xp;
       if (changes.length) gameExplainedDone(changes);   // only with progress.identifyCountsAsExplained on can naming finish a skill
     }
+    // the feedback is shown: these steps (and the whole problem) earn no more XP this visit
+    NM.steps.forEach(function (st) { gk[NM.pkey + '|' + st.to] = true; });
+    gk[NM.pkey + '|all'] = true;
     NM.out = out; NM.phase = 'done'; NM.status = '';
     nmStopPicking();
     if (state.strip && state.strip.key === NM.key) state.strip.named = out.lit.slice();
@@ -33405,11 +33515,13 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   }
   // one feedback row: an icon and the status in words, the student's pick, the sentence
   var NM_ICON = { match: '✓', close: '≈', different: '↔', extra: '+', missed: '○', notsure: '?' };
-  function nmRow(kind, pick, text, tagged) {
+  function nmRow(kind, pick, text, tagged, inStep) {
     var li = h('li', { class: 'nm-row nm-row--' + kind, 'data-result': kind }, h('span', { class: 'nm-row__icon', 'aria-hidden': 'true', text: NM_ICON[kind] || '•' }));
     var col = h('div', { class: 'nm-row__col' });
     if (pick) col.appendChild(h('p', { class: 'nm-row__pick' }, h('span', { text: t('nm-picked-label') + ' ' }), h('strong', { text: skillName(pick) })));
     col.appendChild(h('p', { class: 'nm-row__text' }, tagged ? h('strong', { class: 'nm-row__tag', text: t('nm-tag-' + kind) + ' · ' }) : null, mathNodes(text, true)));
+    // a whole-problem row for a skill a step already counted: said, so the counts add up
+    if (inStep) { li.setAttribute('data-in-step', 'true'); col.appendChild(h('p', { class: 'field-note nm-row__note', text: t('nm-in-step') })); }
     li.appendChild(col);
     return li;
   }
@@ -33421,9 +33533,10 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       return ul;
     }
     cmp.results.forEach(function (r) {
-      if (r.result === 'match') ul.appendChild(nmRow('match', null, t('nm-match', { skill: skillName(r.pick) }), false));
-      else if (r.result === 'close') ul.appendChild(nmRow('close', r.pick, t(st ? 'nm-close' : 'nm-close-whole', { skill: skillName(r.seen) }), false));
-      else if (r.result === 'different') ul.appendChild(nmRow('different', r.pick, st ? t('nm-different', { move: moveName(r.move), n: st.to, what: nmWhat(r.move, st) }) : t('nm-different-whole', { move: moveName(r.move), what: nmWhat(r.move, null) }), true));
+      var inStep = !st && !r.counted && (r.result === 'match' || r.result === 'close' || r.result === 'different');
+      if (r.result === 'match') ul.appendChild(nmRow('match', null, t('nm-match', { skill: skillName(r.pick) }), false, inStep));
+      else if (r.result === 'close') ul.appendChild(nmRow('close', r.pick, t(st ? 'nm-close' : 'nm-close-whole', { skill: skillName(r.seen) }), false, inStep));
+      else if (r.result === 'different') ul.appendChild(nmRow('different', r.pick, st ? t('nm-different', { move: moveName(r.move), n: st.to, what: nmWhat(r.move, st) }) : t('nm-different-whole', { move: moveName(r.move), what: nmWhat(r.move, null) }), true, inStep));
       else if (r.result === 'extra') ul.appendChild(nmRow('extra', null, t('nm-extra', { skill: skillName(r.pick) }), true));
       else ul.appendChild(nmRow('notsure', r.pick, t('nm-notsure'), true));
     });
@@ -33460,6 +33573,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     if (keep && $(keep) && document.activeElement !== $(keep) && !bar.contains(document.activeElement)) $(keep).focus({ preventScroll: true });
   }
   function renderNameBarIn(bar) {
+    nmEndIfStale();
     var on = !!(NM && NM.active && tree.view === 'tree');
     bar.hidden = !on;
     if ($('tree-diag')) $('tree-diag').classList.toggle('is-naming', on);
@@ -33474,7 +33588,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       bar.appendChild(nmPair(st));
       bar.appendChild(h('p', { class: 'nm-ask', text: st.from === 0 ? t('nm-ask-step-first', { n: st.to }) : t('nm-ask-step', { p: st.from, n: st.to }) }));
       bar.appendChild(nmPickList(NM.picks[NM.at], t('nm-picks', { n: st.to })));
-      if (NM.adding) bar.appendChild(h('p', { class: 'field-note nm-adding', text: t('nm-add-note') }));
+      if (NM.adding) bar.appendChild(h('p', { class: 'field-note nm-adding', id: 'nm-add-note', tabindex: '-1', text: t('nm-add-note') }));
       // "used again": the skills already picked on this problem, one tap to use one again for this step
       var again = nmAllPicked().filter(function (id) { return NM.picks[NM.at].indexOf(id) < 0; });
       if (again.length) {
@@ -33487,12 +33601,11 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       }
       var acts = h('div', { class: 'coach-actions nm-acts' });
       if (NM.picks[NM.at].length) acts.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'nm-next', onclick: function () { nmGo(NM.at + 1); } }, NM.at + 1 < n ? t('nm-next') : t('nm-to-whole')));
-      if (NM.picks[NM.at].length && NM.picks[NM.at].length < (NMC().maxPicks || 3) && !NM.adding) acts.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'nm-add', onclick: function () { NM.adding = true; renderNameBar(); nmFocus('nm-add-target'); } }, t('nm-add')));
+      if (NM.picks[NM.at].length && NM.picks[NM.at].length < (NMC().maxPicks || 3) && !NM.adding) acts.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'nm-add', onclick: function () { NM.adding = true; renderNameBar(); nmFocus('nm-add-note'); } }, t('nm-add')));
       acts.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'nm-unsure', onclick: nmUnsure }, t('nm-unsure')));
       if (NM.at > 0) acts.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'nm-prev', onclick: function () { nmGo(NM.at - 1); } }, t('nm-back-step')));
       acts.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'nm-back', onclick: nmBack }, t('nm-back-work')));
       bar.appendChild(acts);
-      if (NM.adding) { var nt = h('span', { class: 'sr-only', id: 'nm-add-target', tabindex: '-1', text: t('nm-add-note') }); bar.appendChild(nt); }
     } else {
       bar.appendChild(h('h3', { class: 'nm-bar__title', id: 'nm-bar-title', tabindex: '-1', text: t('nm-whole') }));
       bar.appendChild(h('p', { class: 'nm-ask', text: t('nm-ask-whole') }));
@@ -33516,7 +33629,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       h('span', { class: 'nm-count nm-count--close' }, h('span', { 'aria-hidden': 'true', text: NM_ICON.close + ' ' }), t('nm-tag-close') + ' ' + c.c),
       h('span', { class: 'nm-count nm-count--different' }, h('span', { 'aria-hidden': 'true', text: NM_ICON.different + ' ' }), t('nm-tag-different') + ' ' + c.d),
       h('span', { class: 'nm-count nm-count--notsure' }, h('span', { 'aria-hidden': 'true', text: NM_ICON.notsure + ' ' }), t('nm-tag-notsure') + ' ' + c.u)));
+    bar.appendChild(h('p', { class: 'field-note nm-counts-note', id: 'nm-counts-note', text: t('nm-counts-note') }));
     if (O.xp > 0) bar.appendChild(h('p', { class: 'nm-xp', id: 'nm-xp' }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-xp', { n: O.xp })));
+    else if (O.again) bar.appendChild(h('p', { class: 'field-note nm-again-note', id: 'nm-again-note', text: t('nm-again-note') }));
     bar.appendChild(h('p', { class: 'field-note', text: t('nm-free') }));
     NM.steps.forEach(function (st, i) {
       var sec = h('section', { class: 'nm-res', 'data-step': st.to }, h('h4', { text: nmStepTitle(st) }));
@@ -33537,14 +33652,16 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     var b = $('custom-problem');
     if (b) b.focus({ preventScroll: true });
   }
-  // a new problem (or Clear) ends a naming that belongs to other work
-  function nmOnReset() {
-    if (!NM || !NM.active) return;
-    if (NM.key === problemKey() && state.result && state.result.ok && state.result.state === 'complete' && NM.sig === nmSig(state.result)) return;
+  // a new problem, Clear, or a check of changed work ends a naming that belongs to other work: the naming stays open only
+  // while the finished work it names is the work on the sheet (the same problem and lines, still finished)
+  function nmStale() { return !!NM && (!nmOffered(state.result) || NM.sig !== nmSig(state.result)); }
+  function nmEndIfStale() {
+    if (!NM || !NM.active || !nmStale()) return false;
     NM.active = false;
     nmStopPicking();
-    renderNameBar();
+    return true;
   }
+  function nmOnReset() { if (nmEndIfStale()) renderNameBar(); }
   // "Named it on your own" this visit for a node (a close pick counts half), as the student reads it
   function nmScore(id) { var r = progReady() && tree.prog.skills[id]; return r && r.named ? r.named.match + r.named.close / 2 : 0; }
   function nmNumber(x) { var s = String(Math.round(x * 10) / 10); return lang === 'es' ? s.replace('.', ',') : s; }

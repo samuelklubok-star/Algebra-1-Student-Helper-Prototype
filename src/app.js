@@ -946,6 +946,7 @@
       if (r.state === 'complete' && !opts.auto && !opts.byModel) ckWhyStart();
     }
     applyStatuses(); renderFeedback(); renderSession(); renderTeacher();
+    nmOnReset();   // naming the skills of work that changed (a line edited, a line flagged) ends (Part B)
     // the explore flow hears about every check of the sheet, the student's and the pictures' own
     if (r.ok && state.explore && state.explore.p) exploreSend({ type: 'sheetChecked', result: r, lines: state.lines.slice() }, { fromCheck: true });
   }
@@ -5368,10 +5369,10 @@
     }
   }
   function nmStopPicking() { if (tree.x) tree.x.pick(null); }
+  // "Used again": the skills picked for the steps before this one (on the whole problem: for every step)
   function nmAllPicked() {
-    var out = [];
-    NM.picks.forEach(function (p) { p.forEach(function (id) { if (out.indexOf(id) < 0) out.push(id); }); });
-    nmWholeList().forEach(function (id) { if (out.indexOf(id) < 0) out.push(id); });
+    var out = [], upto = NM.phase === 'step' ? NM.at : NM.picks.length;
+    NM.picks.slice(0, upto).forEach(function (p) { p.forEach(function (id) { if (out.indexOf(id) < 0) out.push(id); }); });
     return out;
   }
   function nmWholeList() {
@@ -5430,6 +5431,7 @@
   }
   function nmUse(id) {
     if (!NM || NM.phase === 'done') return;
+    if (nmEndIfStale()) { renderNameBar(); return; }
     var st = nmStep(), max = NMC().maxPicks || 3;
     if (st) {
       var cur = NM.picks[NM.at];
@@ -5519,48 +5521,66 @@
     var k = 'nm-what-' + move, w = t(k);
     return w === k ? '' : w;
   }
-  // "Check my skills": every step's picks and the whole list against what the checker saw; the events, the XP, the lights
+  // "Check my skills": every step's picks and the whole list against what the checker saw; the events, the XP, the lights.
+  // One act counts once, by the rule src/progress.js keeps (a node counts the first naming of each key and step): a step
+  // sends one event per skill the checker saw there; the whole problem sends one only for a skill no step named, or a
+  // match of a skill a step named close or different (an upgrade: the XP is the difference). The counts the student
+  // reads are those events, so they agree with the teacher card. XP is given once per problem and step this visit
+  // (tree.nmXpKeys, memory only): once the feedback was shown, naming the same steps again earns nothing.
   function nmCheck() {
     if (!NM || NM.phase === 'done') return;
-    var by = nmMapBy(), out = { steps: [], whole: null, xp: 0, counts: { m: 0, c: 0, d: 0, u: 0 }, lit: [] }, evs = [], covered = {}, list = [];
-    var count = function (res) { if (res === 'match') out.counts.m++; else if (res === 'close') out.counts.c++; else if (res === 'different') out.counts.d++; else if (res === 'notsure') out.counts.u++; };
-    var seenIds = function (st) { return st.sure ? st.skills.map(function (x) { return x.id; }) : []; };
+    if (nmEndIfStale()) { renderNameBar(); return; }
+    var by = nmMapBy(), out = { steps: [], whole: null, xp: 0, counts: { m: 0, c: 0, d: 0, u: 0 }, lit: [], again: false }, evs = [];
+    var stepBest = {};   // a seen skill's best step result: 'match' beats 'close' beats 'different'
+    var RANK = { match: 3, close: 2, different: 1 };
+    var note = function (id, res) { if (!stepBest[id] || RANK[res] > RANK[stepBest[id]]) stepBest[id] = res; };
     NM.steps.forEach(function (st, i) {
       if (NM.unsure[i] || !NM.picks[i].length) {
-        // "I'm not sure": never a cost; the node the checker saw hears it as not sure
-        out.steps.push({ unsure: true, seen: seenIds(st) });
-        out.counts.u++;
-        seenIds(st).forEach(function (id) { evs.push({ type: 'named', id: id, result: 'notsure', scope: 'step', key: NM.pkey, step: st.to }); });
+        // "I'm not sure": never a cost; the first skill the checker saw hears it once, as not sure
+        var seen = st.sure ? st.skills.map(function (x) { return x.id; }) : [];
+        out.steps.push({ unsure: true, seen: seen });
+        if (seen.length) evs.push({ type: 'named', id: seen[0], result: 'notsure', scope: 'step', key: NM.pkey, step: st.to });
         return;
       }
-      var cmp = NX.compareSkills(NM.picks[i], st, by);
+      var cmp = NX.compareSkills(NM.picks[i], st, by, { problem: NM.used.problem });
       out.steps.push(cmp);
-      list.push(cmp);
       cmp.results.forEach(function (r) {
-        count(r.result);
-        if (r.result === 'match' || r.result === 'close' || r.result === 'different') { covered[r.seen] = true; evs.push({ type: 'named', id: r.seen, result: r.result, scope: 'step', key: NM.pkey, step: st.to, picked: r.pick, move: r.move, seen: r.seen }); }
+        if (r.result === 'match' || r.result === 'close' || r.result === 'different') { note(r.seen, r.result); evs.push({ type: 'named', id: r.seen, result: r.result, scope: 'step', key: NM.pkey, step: st.to, picked: r.pick, move: r.move, seen: r.seen }); }
         else if (r.result === 'notsure') evs.push({ type: 'named', id: r.pick, result: 'notsure', scope: 'step', key: NM.pkey, step: st.to, picked: r.pick });
         if (r.result === 'match' && out.lit.indexOf(r.seen) < 0) out.lit.push(r.seen);
       });
     });
-    var whole = NX.compareSkills(nmWholeList(), { sure: NM.used.skills.length > 0, skills: NM.used.skills }, by);
+    var whole = NX.compareSkills(nmWholeList(), { sure: NM.used.skills.length > 0, skills: NM.used.skills, problem: NM.used.problem }, by);
     out.whole = whole;
-    var wholeNew = [];
     whole.results.forEach(function (r) {
-      count(r.result);
       if (r.result === 'match' && out.lit.indexOf(r.seen) < 0) out.lit.push(r.seen);
-      // the whole problem counts a skill once: one a step already named counts there
-      if ((r.result === 'match' || r.result === 'close' || r.result === 'different') && !covered[r.seen]) { wholeNew.push(r); evs.push({ type: 'named', id: r.seen, result: r.result, scope: 'problem', key: NM.pkey, step: null, picked: r.pick, move: r.move, seen: r.seen }); }
-      else if (r.result === 'notsure') evs.push({ type: 'named', id: r.pick, result: 'notsure', scope: 'problem', key: NM.pkey, step: null, picked: r.pick });
+      var named = r.seen ? stepBest[r.seen] : null;
+      // the whole problem counts a skill a step already named only to upgrade it to a match
+      if (r.result === 'match' || r.result === 'close' || r.result === 'different') {
+        if (!named || (r.result === 'match' && named !== 'match')) { r.counted = true; r.from = named || null; evs.push({ type: 'named', id: r.seen, result: r.result, scope: 'problem', key: NM.pkey, step: null, picked: r.pick, move: r.move, seen: r.seen, from: named || null }); }
+      } else if (r.result === 'notsure') { r.counted = true; evs.push({ type: 'named', id: r.pick, result: 'notsure', scope: 'problem', key: NM.pkey, step: null, picked: r.pick }); }
     });
-    list.push({ results: wholeNew });
+    // the counts: the events, each node and key and step once (as progress counts them)
+    var once = {}, xpList = [], gk = tree.nmXpKeys || (tree.nmXpKeys = {});
+    evs.forEach(function (ev) {
+      var k = ev.id + '|' + (ev.step == null ? 'all' : ev.step);
+      if (once[k]) { ev.dup = true; return; }
+      once[k] = true;
+      var C = out.counts;
+      if (ev.result === 'match') C.m++; else if (ev.result === 'close') C.c++; else if (ev.result === 'different') C.d++; else if (ev.result === 'notsure') C.u++;
+      if (!gk[NM.pkey + '|' + (ev.step == null ? 'all' : ev.step)]) xpList.push({ result: ev.result, from: ev.from || null });
+    });
+    out.again = NM.steps.some(function (st) { return gk[NM.pkey + '|' + st.to]; }) || !!gk[NM.pkey + '|all'];
     var changes = [];
-    evs.forEach(function (ev) { changes = changes.concat(progSend(ev)); });
+    evs.forEach(function (ev) { if (!ev.dup) { var e2 = {}; for (var f in ev) if (f !== 'dup' && f !== 'from') e2[f] = ev[f]; changes = changes.concat(progSend(e2)); } });
     if (gameReady()) {
-      var given = (tree.nmXp || (tree.nmXp = {}))[NM.pkey] || 0, res = GM.namedXp(tree.meta, list, given);
+      var given = (tree.nmXp || (tree.nmXp = {}))[NM.pkey] || 0, res = GM.namedXp(tree.meta, xpList, given);
       tree.meta = res.meta; tree.nmXp[NM.pkey] = given + res.xp; out.xp = res.xp;
       if (changes.length) gameExplainedDone(changes);   // only with progress.identifyCountsAsExplained on can naming finish a skill
     }
+    // the feedback is shown: these steps (and the whole problem) earn no more XP this visit
+    NM.steps.forEach(function (st) { gk[NM.pkey + '|' + st.to] = true; });
+    gk[NM.pkey + '|all'] = true;
     NM.out = out; NM.phase = 'done'; NM.status = '';
     nmStopPicking();
     if (state.strip && state.strip.key === NM.key) state.strip.named = out.lit.slice();
@@ -5572,11 +5592,13 @@
   }
   // one feedback row: an icon and the status in words, the student's pick, the sentence
   var NM_ICON = { match: '✓', close: '≈', different: '↔', extra: '+', missed: '○', notsure: '?' };
-  function nmRow(kind, pick, text, tagged) {
+  function nmRow(kind, pick, text, tagged, inStep) {
     var li = h('li', { class: 'nm-row nm-row--' + kind, 'data-result': kind }, h('span', { class: 'nm-row__icon', 'aria-hidden': 'true', text: NM_ICON[kind] || '•' }));
     var col = h('div', { class: 'nm-row__col' });
     if (pick) col.appendChild(h('p', { class: 'nm-row__pick' }, h('span', { text: t('nm-picked-label') + ' ' }), h('strong', { text: skillName(pick) })));
     col.appendChild(h('p', { class: 'nm-row__text' }, tagged ? h('strong', { class: 'nm-row__tag', text: t('nm-tag-' + kind) + ' · ' }) : null, mathNodes(text, true)));
+    // a whole-problem row for a skill a step already counted: said, so the counts add up
+    if (inStep) { li.setAttribute('data-in-step', 'true'); col.appendChild(h('p', { class: 'field-note nm-row__note', text: t('nm-in-step') })); }
     li.appendChild(col);
     return li;
   }
@@ -5588,9 +5610,10 @@
       return ul;
     }
     cmp.results.forEach(function (r) {
-      if (r.result === 'match') ul.appendChild(nmRow('match', null, t('nm-match', { skill: skillName(r.pick) }), false));
-      else if (r.result === 'close') ul.appendChild(nmRow('close', r.pick, t(st ? 'nm-close' : 'nm-close-whole', { skill: skillName(r.seen) }), false));
-      else if (r.result === 'different') ul.appendChild(nmRow('different', r.pick, st ? t('nm-different', { move: moveName(r.move), n: st.to, what: nmWhat(r.move, st) }) : t('nm-different-whole', { move: moveName(r.move), what: nmWhat(r.move, null) }), true));
+      var inStep = !st && !r.counted && (r.result === 'match' || r.result === 'close' || r.result === 'different');
+      if (r.result === 'match') ul.appendChild(nmRow('match', null, t('nm-match', { skill: skillName(r.pick) }), false, inStep));
+      else if (r.result === 'close') ul.appendChild(nmRow('close', r.pick, t(st ? 'nm-close' : 'nm-close-whole', { skill: skillName(r.seen) }), false, inStep));
+      else if (r.result === 'different') ul.appendChild(nmRow('different', r.pick, st ? t('nm-different', { move: moveName(r.move), n: st.to, what: nmWhat(r.move, st) }) : t('nm-different-whole', { move: moveName(r.move), what: nmWhat(r.move, null) }), true, inStep));
       else if (r.result === 'extra') ul.appendChild(nmRow('extra', null, t('nm-extra', { skill: skillName(r.pick) }), true));
       else ul.appendChild(nmRow('notsure', r.pick, t('nm-notsure'), true));
     });
@@ -5627,6 +5650,7 @@
     if (keep && $(keep) && document.activeElement !== $(keep) && !bar.contains(document.activeElement)) $(keep).focus({ preventScroll: true });
   }
   function renderNameBarIn(bar) {
+    nmEndIfStale();
     var on = !!(NM && NM.active && tree.view === 'tree');
     bar.hidden = !on;
     if ($('tree-diag')) $('tree-diag').classList.toggle('is-naming', on);
@@ -5641,7 +5665,7 @@
       bar.appendChild(nmPair(st));
       bar.appendChild(h('p', { class: 'nm-ask', text: st.from === 0 ? t('nm-ask-step-first', { n: st.to }) : t('nm-ask-step', { p: st.from, n: st.to }) }));
       bar.appendChild(nmPickList(NM.picks[NM.at], t('nm-picks', { n: st.to })));
-      if (NM.adding) bar.appendChild(h('p', { class: 'field-note nm-adding', text: t('nm-add-note') }));
+      if (NM.adding) bar.appendChild(h('p', { class: 'field-note nm-adding', id: 'nm-add-note', tabindex: '-1', text: t('nm-add-note') }));
       // "used again": the skills already picked on this problem, one tap to use one again for this step
       var again = nmAllPicked().filter(function (id) { return NM.picks[NM.at].indexOf(id) < 0; });
       if (again.length) {
@@ -5654,12 +5678,11 @@
       }
       var acts = h('div', { class: 'coach-actions nm-acts' });
       if (NM.picks[NM.at].length) acts.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'nm-next', onclick: function () { nmGo(NM.at + 1); } }, NM.at + 1 < n ? t('nm-next') : t('nm-to-whole')));
-      if (NM.picks[NM.at].length && NM.picks[NM.at].length < (NMC().maxPicks || 3) && !NM.adding) acts.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'nm-add', onclick: function () { NM.adding = true; renderNameBar(); nmFocus('nm-add-target'); } }, t('nm-add')));
+      if (NM.picks[NM.at].length && NM.picks[NM.at].length < (NMC().maxPicks || 3) && !NM.adding) acts.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'nm-add', onclick: function () { NM.adding = true; renderNameBar(); nmFocus('nm-add-note'); } }, t('nm-add')));
       acts.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'nm-unsure', onclick: nmUnsure }, t('nm-unsure')));
       if (NM.at > 0) acts.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'nm-prev', onclick: function () { nmGo(NM.at - 1); } }, t('nm-back-step')));
       acts.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'nm-back', onclick: nmBack }, t('nm-back-work')));
       bar.appendChild(acts);
-      if (NM.adding) { var nt = h('span', { class: 'sr-only', id: 'nm-add-target', tabindex: '-1', text: t('nm-add-note') }); bar.appendChild(nt); }
     } else {
       bar.appendChild(h('h3', { class: 'nm-bar__title', id: 'nm-bar-title', tabindex: '-1', text: t('nm-whole') }));
       bar.appendChild(h('p', { class: 'nm-ask', text: t('nm-ask-whole') }));
@@ -5683,7 +5706,9 @@
       h('span', { class: 'nm-count nm-count--close' }, h('span', { 'aria-hidden': 'true', text: NM_ICON.close + ' ' }), t('nm-tag-close') + ' ' + c.c),
       h('span', { class: 'nm-count nm-count--different' }, h('span', { 'aria-hidden': 'true', text: NM_ICON.different + ' ' }), t('nm-tag-different') + ' ' + c.d),
       h('span', { class: 'nm-count nm-count--notsure' }, h('span', { 'aria-hidden': 'true', text: NM_ICON.notsure + ' ' }), t('nm-tag-notsure') + ' ' + c.u)));
+    bar.appendChild(h('p', { class: 'field-note nm-counts-note', id: 'nm-counts-note', text: t('nm-counts-note') }));
     if (O.xp > 0) bar.appendChild(h('p', { class: 'nm-xp', id: 'nm-xp' }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-xp', { n: O.xp })));
+    else if (O.again) bar.appendChild(h('p', { class: 'field-note nm-again-note', id: 'nm-again-note', text: t('nm-again-note') }));
     bar.appendChild(h('p', { class: 'field-note', text: t('nm-free') }));
     NM.steps.forEach(function (st, i) {
       var sec = h('section', { class: 'nm-res', 'data-step': st.to }, h('h4', { text: nmStepTitle(st) }));
@@ -5704,14 +5729,16 @@
     var b = $('custom-problem');
     if (b) b.focus({ preventScroll: true });
   }
-  // a new problem (or Clear) ends a naming that belongs to other work
-  function nmOnReset() {
-    if (!NM || !NM.active) return;
-    if (NM.key === problemKey() && state.result && state.result.ok && state.result.state === 'complete' && NM.sig === nmSig(state.result)) return;
+  // a new problem, Clear, or a check of changed work ends a naming that belongs to other work: the naming stays open only
+  // while the finished work it names is the work on the sheet (the same problem and lines, still finished)
+  function nmStale() { return !!NM && (!nmOffered(state.result) || NM.sig !== nmSig(state.result)); }
+  function nmEndIfStale() {
+    if (!NM || !NM.active || !nmStale()) return false;
     NM.active = false;
     nmStopPicking();
-    renderNameBar();
+    return true;
   }
+  function nmOnReset() { if (nmEndIfStale()) renderNameBar(); }
   // "Named it on your own" this visit for a node (a close pick counts half), as the student reads it
   function nmScore(id) { var r = progReady() && tree.prog.skills[id]; return r && r.named ? r.named.match + r.named.close / 2 : 0; }
   function nmNumber(x) { var s = String(Math.round(x * 10) / 10); return lang === 'es' ? s.replace('.', ',') : s; }

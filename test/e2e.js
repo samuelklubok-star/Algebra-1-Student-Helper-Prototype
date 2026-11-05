@@ -431,10 +431,16 @@ async function pickProblem(page, text) {
   await page.click('#tab-expression');
   await page.click('.problem-btn:has-text("' + text + '")');
 }
+// "My own problem": the student presses "Use this problem", sees how the checker read it under "Is this your problem?",
+// and presses "Yes, use this problem" (Part B review: a typed problem never starts before the student confirms it)
+async function useTyped(page) {
+  await page.click('#own-use');
+  if (await page.$('#own-box[data-stage="confirm"] #own-reading')) await page.click('#own-use');
+}
 async function customProblem(page, text) {
   await page.click('#tab-custom');
   await page.fill('#custom-problem', text);
-  await page.click('#topic-body .custom-row button');
+  await useTyped(page);
 }
 // "Simplify 3x + 5 − x + 2" (expr-13) all the way with the mouse: sort, guess, one zero pair, put the units together
 async function explore13(page) {
@@ -851,7 +857,7 @@ const OWN_PROBLEM = '3x + 5x + 4 = 20', OWN_LINES = ['8x + 4 = 20', '8x = 16', '
 async function ownType(page, problem) {
   await page.click('#tab-custom');
   await page.fill('#custom-problem', problem || OWN_PROBLEM);
-  await page.click('#own-use');
+  await useTyped(page);
 }
 async function ownSolve(page, lines) {
   lines = lines || OWN_LINES;
@@ -923,6 +929,8 @@ async function ownChecks(browser) {
     await page.waitForSelector('#tree-name .nm-chip[data-id="found-one-step-equation"]');
     const after1 = await page.evaluate(() => ({ focus: document.activeElement.id, status: document.getElementById('nm-status').textContent, drawer: !document.getElementById('te-panel').hidden }));
     ok('own naming: "Use this skill" lists the pick, says so, closes the drawer and moves focus to "Next step"', after1.focus === 'nm-next' && after1.status === 'Added ' + SK('found-one-step-equation') + ' for line 1.' && !after1.drawer, JSON.stringify(after1));
+    const sameStep = await page.evaluate(() => ({ chip: !!document.querySelector('#tree-explorer .tree-node[data-id="found-one-step-equation"] .te-tag--used'), row: document.querySelectorAll('#tree-name .nm-again__btn').length }));
+    ok('own naming: a skill picked for this step is not "Used again" on this step (only earlier steps\' picks are)', !sameStep.chip && sameStep.row === 0, JSON.stringify(sameStep));
     const pressed = await page.evaluate(() => { const b = document.querySelector('#tree-explorer .tree-node[data-id="found-one-step-equation"]'); return b ? { pressed: b.getAttribute('aria-pressed'), label: b.getAttribute('aria-label') } : null; });
     ok('own naming: the picked skill is pressed on the tree and every skill is a labeled button', pressed && pressed.pressed === 'true' && await page.$$eval('#tree-explorer .tree-node', (bs) => bs.every((b) => b.tagName === 'BUTTON' && b.getAttribute('aria-label') && b.hasAttribute('aria-pressed'))), JSON.stringify(pressed));
     await page.click('#nm-next');
@@ -932,7 +940,8 @@ async function ownChecks(browser) {
     ok('own naming: skills already picked carry "Used again" on the tree and as a one-tap row in the bar', used.chip === 'Used again' && used.again.length === 1 && used.again[0] === 'Use ' + SK('found-one-step-equation') + ' again for line 2', JSON.stringify(used));
     await ownPick(page, 'lin-combine-first');
     await page.click('#nm-add');
-    ok('own naming: "Add another" says to tap one more skill', (await text(page, '#tree-name')).includes('Tap one more skill on the tree.'));
+    const addF = await page.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(); return { id: a.id, text: a.textContent, w: r.width, h: r.height, sr: a.classList.contains('sr-only') }; });
+    ok('own naming: "Add another" says to tap one more skill, and the focus goes to that visible note', (await text(page, '#tree-name')).includes('Tap one more skill on the tree.') && addF.id === 'nm-add-note' && addF.text.startsWith('Tap one more skill on the tree.') && addF.w > 20 && addF.h > 8 && !addF.sr, JSON.stringify(addF));
     await ownPick(page, 'found-combine-like-terms');
     ok('own naming: with "Add another" a line keeps two skills', await page.$$eval('#tree-name .nm-chip', (cs) => cs.map((c) => c.dataset.id).join(',')) === 'lin-combine-first,found-combine-like-terms');
     await page.click('#nm-next');
@@ -964,18 +973,23 @@ async function ownChecks(browser) {
     const res = await page.evaluate(() => ({ text: document.getElementById('tree-name').textContent, focus: document.activeElement.id, counts: Object.assign({}, document.querySelector('#tree-name .nm-counts').dataset),
       rows: Array.from(document.querySelectorAll('#tree-name .nm-res')).map((s) => s.dataset.step + ':' + Array.from(s.querySelectorAll('.nm-row')).map((r) => r.dataset.result + (r.querySelector('.nm-row__icon').textContent ? '' : '!')).join('/')),
       xp: (document.getElementById('nm-xp') || {}).textContent || '', picking: !!document.querySelector('#tree-explorer .tree-node[aria-pressed]') }));
-    ok('own feedback: per step and for the whole problem, each pick named in words with an icon', res.rows.join(' ') === '1:different 2:match/extra 3:notsure/missed whole:close/match/close' && res.focus === 'nm-results-title', JSON.stringify(res.rows));
+    // line 2 (8x + 4 = 20 → 8x = 16) is a one-step equation: "Combine like terms first" is close (the problem's skill,
+    // the right move); the whole problem matches both skills, and the close pick of a skill line 1 already counted says so
+    ok('own feedback: per step and for the whole problem, each pick named in words with an icon', res.rows.join(' ') === '1:different 2:close/extra 3:notsure/missed whole:match/match/close' && res.focus === 'nm-results-title', JSON.stringify(res.rows));
+    const inStep = await page.evaluate(() => Array.from(document.querySelectorAll('#tree-name .nm-res[data-step="whole"] .nm-row')).map((r) => r.dataset.result + ':' + (r.dataset.inStep || '') + ':' + ((r.querySelector('.nm-row__note') || {}).textContent || '')));
+    ok('own feedback: a whole-problem row for a skill a step already counted says "Counted in a step.", and the counts say each skill counts once', inStep.join(' ') === 'match:: match:: close:true:Counted in a step.' && res.text.includes('Each skill counts once, so a skill you named for a step isn’t counted again for the whole problem.'), JSON.stringify(inStep));
     ok('own feedback: "Different" names the move and what it did with the student\'s own terms', res.text.includes('The checker saw “Combine like terms” on line 1: putting 3x and 5x together on one side.'), res.text);
     ok('own feedback: match, extra (gently), not sure (stands) and the whole problem\'s close pick are worded kindly', res.text.includes('Match: you named ' + SK('lin-combine-first') + ', the skill the checker saw.') && res.text.includes('The checker didn’t see it here, and that’s okay.') &&
       res.text.includes('You said “I’m not sure,” and that’s okay.') && res.text.includes('On the tree this problem uses ' + SK('lin-combine-first') + '.') && !/wrong|incorrect|failed/i.test(res.text), res.text);
-    ok('own feedback: the counts, the XP for the match (2) and "never costs anything"', res.counts.m === '2' && res.counts.c === '2' && res.counts.d === '1' && res.counts.u === '1' && res.xp.includes('+2 XP') && res.text.includes('never costs anything') && !res.picking, JSON.stringify(res));
+    // XP: line 2's close pick 1; the whole problem upgrades it to a match (+1 more) and line 1's different pick (+2)
+    ok('own feedback: the counts, the XP (a close pick 1, the whole problem\'s matches upgrade it and the different one: 1 + 2) and "never costs anything"', res.counts.m === '2' && res.counts.c === '1' && res.counts.d === '1' && res.counts.u === '1' && res.xp.includes('+4 XP') && res.text.includes('never costs anything') && !res.picking, JSON.stringify(res));
     const xpAfter = await page.evaluate(() => Number((document.getElementById('hud-xp') || {}).textContent || 0));
-    ok('own feedback: the XP goes into the score', xpAfter - xpBefore === 2, xpBefore + ' -> ' + xpAfter);
+    ok('own feedback: the XP goes into the score', xpAfter - xpBefore === 4, xpBefore + ' -> ' + xpAfter);
     await ownShot(page, 'own-feedback-1280-light-en');
     // matched skills light up on the tree; the drawer says "Named it on your own: 1"; the done rule is unchanged
     await treeShow(page, 'lin-combine-first');
     const lit = await page.evaluate(() => { const b = document.querySelector('#tree-explorer .tree-node[data-id="lin-combine-first"]'); return { named: b.classList.contains('tree-node--named'), tag: (b.querySelector('.tree-node__named') || {}).textContent, label: b.getAttribute('aria-label'), status: b.dataset.status, other: document.querySelectorAll('#tree-explorer .tree-node--named').length }; });
-    ok('own: the matched skill lights up on the tree, in words as well as its look', lit.named && lit.tag.includes('Named on your own') && lit.label.includes('Named on your own.') && lit.other === 1, JSON.stringify(lit));
+    ok('own: the matched skill lights up on the tree, in words as well as its look (one on this region; the other is in Ground work)', lit.named && lit.tag.includes('Named on your own') && lit.label.includes('Named on your own.') && lit.other === 1, JSON.stringify(lit));
     await page.click('#tree-explorer .tree-node[data-id="lin-combine-first"]');
     await page.waitForSelector('#tree-details .tree-named');
     const det = await text(page, '#tree-details');
@@ -993,17 +1007,82 @@ async function ownChecks(browser) {
     await page.click('#view-tab-tree');
     await page.click('#view-tab-practice');
     const strip = await text(page, '#tree-strip');
-    ok('own: "What you just practiced" lights the matched skill too', strip.includes('Named on your own: ' + SK('lin-combine-first') + '.'), strip);
+    ok('own: "What you just practiced" lights the matched skills too', /Named on your own: [^.]*/.test(strip) && strip.match(/Named on your own: [^★]*/)[0].includes(SK('lin-combine-first')), strip);
     const offer2 = await text(page, '#nm-offer');
-    ok('own: the offer under "You solved it" keeps the counts and "See your skills"', offer2.includes('Match 2 · Close 2 · Different 1 · Not sure 1') && offer2.includes('See your skills'), offer2);
+    ok('own: the offer under "You solved it" keeps the counts and "See your skills"', offer2.includes('Match 2 · Close 1 · Different 1 · Not sure 1') && offer2.includes('See your skills'), offer2);
     await page.click('#ho-show');
     const card = await page.evaluate(() => { const li = document.querySelector('#ho-card li[data-skill="lin-combine-first"]'); return { row: li ? li.textContent : '', all: document.getElementById('ho-card').textContent }; });
-    ok('own: the teacher card row says "Named it: matched / close / different / not sure" and the different pick', card.row.includes('named it: matched 1 / close 0 / different 1 / not sure 1') && card.row.includes('picked “' + SK('found-one-step-equation') + '” where the checker saw “Combine like terms”'), card.row);
+    ok('own: the teacher card row says "Named it: matched / close / different / not sure" and the different pick', card.row.includes('named it: matched 1 / close 0 / different 1 / not sure 0') && card.row.includes('picked “' + SK('found-one-step-equation') + '” where the checker saw “Combine like terms”'), card.row);
+    // the student's counts are the card's rows added up (one act counts once on both)
+    const sum = [0, 0, 0, 0];
+    (card.all.match(/named it: matched \d+ \/ close \d+ \/ different \d+ \/ not sure \d+/g) || []).forEach((m) => m.match(/\d+/g).forEach((n, i) => { sum[i] += Number(n); }));
+    ok('own: the student\'s counts agree with the teacher card (its rows added up: match 2, close 1, different 1, not sure 1)', sum.join() === '2,1,1,1', sum.join() + ' ' + card.all);
     ok('own: the teacher card holds ids and labels only, never the problem or the lines', !card.all.includes('3x') && !card.all.includes('8x') && !card.all.includes('= 20'), card.all);
     // "Back to my work" from the bar lands on the offer; naming the same problem again counts nothing new
     const storage = await page.evaluate(() => { const o = {}; try { for (let i = 0; i < localStorage.length; i++) o[localStorage.key(i)] = 1; } catch (e) { /* none */ } let ss = 0; try { ss = sessionStorage.length; } catch (e) { /* none */ } return { local: Object.keys(o), session: ss }; });
     ok('own: nothing is stored (only the teacher-view toggle may be) and nothing is sent', storage.local.every((k) => k === 'stepcheck-teacher') && storage.session === 0 && sent.length === 0, JSON.stringify(storage) + ' ' + sent.join(', '));
     ok('own: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- naming again after the feedback earns nothing; a naming ends when the work it names changes (review findings 2, 3)
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const hud = () => page.evaluate(() => Number((document.getElementById('hud-xp') || {}).textContent || 0));
+    await ownType(page);
+    await ownSolve(page);
+    await page.click('#nm-open');
+    await page.waitForSelector('#nm-bar-title');
+    for (let i = 0; i < 3; i++) await page.click('#nm-unsure');
+    await page.click('#nm-check');
+    await page.waitForSelector('#nm-results-title');
+    const r1 = await page.evaluate(() => ({ xp: !!document.getElementById('nm-xp'), rows: Array.from(document.querySelectorAll('#tree-name .nm-res')).map((x) => x.dataset.step + ':' + Array.from(x.querySelectorAll('.nm-row')).map((r) => r.dataset.result).join('/')) }));
+    ok('own again: "I’m not sure" for every step earns nothing and shows what the checker saw', !r1.xp && r1.rows[0] === '1:notsure/missed', JSON.stringify(r1));
+    const xp0 = await hud();
+    await page.click('#nm-back');
+    // the same work written a little differently is a fresh naming, but the steps were named once already
+    await page.fill('#line-2', 'x=2');
+    await page.click('#btn-check');
+    await page.waitForSelector('#nm-open');
+    ok('own again: changed lines open a fresh naming', (await text(page, '#nm-open')) === 'Name the skills');
+    await page.click('#nm-open');
+    await page.waitForSelector('#nm-bar-title');
+    await ownPick(page, 'lin-combine-first');
+    await page.click('#nm-next');
+    await ownPick(page, 'found-one-step-equation');
+    await page.click('#nm-next');
+    await ownPick(page, 'found-one-step-equation');
+    await page.click('#nm-next');
+    await page.click('#nm-check');
+    await page.waitForSelector('#nm-results-title');
+    const r2 = await page.evaluate(() => ({ xp: !!document.getElementById('nm-xp'), again: (document.getElementById('nm-again-note') || {}).textContent || '', counts: Object.assign({}, document.querySelector('#tree-name .nm-counts').dataset) }));
+    ok('own again: naming the same steps again after the feedback earns no XP, and says it is just for practice', !r2.xp && r2.again === 'You named these steps before, so this time is just for practice.' && r2.counts.m === '3' && (await hud()) === xp0, JSON.stringify(r2) + ' ' + xp0);
+    await treeShow(page, 'lin-combine-first');
+    await page.click('#tree-explorer .tree-node[data-id="lin-combine-first"]');
+    await page.waitForSelector('#tree-details');
+    ok('own again: "Named it on your own" stays as it was (the first naming of each step counts)', !(await text(page, '#tree-details')).includes('Named it on your own'), (await text(page, '#tree-details')).slice(0, 200));
+    await page.keyboard.press('Escape');
+    // a naming in progress ends when the work becomes unfinished on the Practice tab
+    await page.click('#view-tab-practice');
+    await ownType(page, 'Solve 2(x + 3) = 14');
+    await ownSolve(page, ['2x + 6 = 14', '2x = 8', 'x = 4']);
+    await page.click('#nm-open');
+    await page.waitForSelector('#nm-bar-title');
+    await ownPick(page, 'lin-distribute');
+    await page.click('#view-tab-practice');
+    await page.fill('#line-2', 'x = 3');
+    await page.click('#btn-check');
+    await page.waitForSelector('#line-2.is-wrong, #lines .is-wrong');
+    const xp1 = await hud();
+    await page.click('#view-tab-tree');
+    const gone = await page.evaluate(() => ({ bar: document.getElementById('tree-name').hidden, check: !!document.getElementById('nm-check'), next: !!document.getElementById('nm-next'), pressed: document.querySelectorAll('#tree-explorer .tree-node[aria-pressed]').length, own: !document.getElementById('tree-own-box').hidden }));
+    ok('own changed work: a flagged line ends the naming (no bar, no picker, the tree as usual)', gone.bar && !gone.check && !gone.next && gone.pressed === 0 && gone.own, JSON.stringify(gone));
+    // back to the finished work: the naming can open again, and nothing was counted for the changed work
+    await page.click('#view-tab-practice');
+    await page.fill('#line-2', 'x = 4');
+    await page.click('#btn-check');
+    await page.waitForSelector('#nm-open');
+    ok('own changed work: no XP while the work was unfinished, and the finished work can be named again', (await hud()) === xp1 && /Name the skills|Keep naming/.test(await text(page, '#nm-open')), await text(page, '#nm-open'));
+    ok('own again: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
   // ---- a bank word problem: naming works on any finished problem, and its first step shows the story, never the hidden equation
@@ -1081,23 +1160,28 @@ async function ownChecks(browser) {
     await press('Enter');
     await page.waitForSelector('#tree-name .nm-chip[data-id="lin-combine-first"]');
     const kb1 = await page.evaluate(() => document.activeElement.id);
+    // the bar's buttons by real Tab presses from where the focus lands (the step's title)
+    const tabTo = async (id) => { for (let i = 0; i < 12; i++) { if (await page.evaluate((x) => document.activeElement.id === x, id)) return true; await press('Tab'); } return page.evaluate((x) => document.activeElement.id === x, id); };
+    const tabs = [];
+    await press('Enter');   // "Next step" (focused after "Use this skill")
+    await page.waitForSelector('#nm-bar-title:has-text("Step 2 of 3")');
+    tabs.push(await tabTo('nm-unsure'));
+    await press('Enter');
+    await page.waitForSelector('#nm-bar-title:has-text("Step 3 of 3")');
+    tabs.push(await tabTo('nm-unsure'));
+    await press('Enter');
+    await page.waitForSelector('#nm-check');
+    tabs.push(await tabTo('nm-check'));
+    await press('Enter');
+    await page.waitForSelector('#nm-results-title');
+    const kb2 = await page.evaluate(() => ({ focus: document.activeElement.id, rows: document.querySelectorAll('#tree-name .nm-row').length }));
+    ok('own (keyboard only): type, solve, open the naming, search a skill, use it, move on, "I’m not sure", check, by Tab and Enter', kb0 === 'nm-bar-title' && reached && onUse && kb1 === 'nm-next' && tabs.every(Boolean) && kb2.focus === 'nm-results-title' && kb2.rows > 0, JSON.stringify({ kb0, reached, onUse, kb1, tabs, kb2 }));
     // arrow keys move between skills on the climb
     await page.focus('#tree-explorer .tree-node[data-id="lin-combine-first"]');
     const focused = () => page.evaluate(() => { const a = document.activeElement; return a && a.classList.contains('tree-node') ? a.dataset.id : null; });
     await press('ArrowDown');
     let moved = await focused();
     if (moved === 'lin-combine-first') { await press('ArrowUp'); moved = await focused(); }
-    await page.focus('#nm-next');
-    await press('Enter');
-    await page.focus('#nm-unsure');
-    await press('Enter');
-    await page.focus('#nm-unsure');
-    await press('Enter');
-    await page.focus('#nm-check');
-    await press('Enter');
-    await page.waitForSelector('#nm-results-title');
-    const kb2 = await page.evaluate(() => ({ focus: document.activeElement.id, rows: document.querySelectorAll('#tree-name .nm-row').length }));
-    ok('own (keyboard only): type, solve, open the naming, search a skill, use it, move on, "I’m not sure", check', kb0 === 'nm-bar-title' && reached && onUse && kb1 === 'nm-next' && kb2.focus === 'nm-results-title' && kb2.rows > 0, JSON.stringify({ kb0, reached, onUse, kb1, kb2 }));
     ok('own (keyboard only): arrow keys move between the skills on the tree', !!moved && moved !== 'lin-combine-first', String(moved));
     await page.focus('#nm-back');
     await press('Enter');
@@ -1254,7 +1338,7 @@ let browser;
     // custom problem
     await page.click('#tab-custom');
     await page.fill('#custom-problem', 'Solve 3x − 7 = 11');
-    await page.click('text=Use this problem');
+    await useTyped(page);
     await page.fill('#line-0', '3x = 18');
     await page.press('#line-0', 'Enter');
     await page.fill('#line-1', 'x = 6');
@@ -1276,7 +1360,7 @@ let browser;
     await page.click('#tab-custom');
     // an equation with no solution ends without x by itself, and the finish message says so
     await page.fill('#custom-problem', 'Solve 2(x + 4) = 2x + 5');
-    await page.click('text=Use this problem');
+    await useTyped(page);
     await page.fill('#line-0', '2x + 8 = 2x + 5');
     await page.press('#line-0', 'Enter');
     await page.fill('#line-1', '8 = 5');
@@ -1291,7 +1375,7 @@ let browser;
     ok('no-AI: a number line that changes the gap doesn’t follow', gapFb.includes('Line 2 doesn’t follow from line 1') && !gapFb.includes('isn’t a true statement'), gapFb.slice(0, 200));
     // the owner's example: after 2x + 6 = 2x + 5, "6 = 4" changes the gap between the sides (6 = 5 keeps it)
     await page.fill('#custom-problem', 'Solve 2(x + 3) = 2x + 5');
-    await page.click('text=Use this problem');
+    await useTyped(page);
     await page.fill('#line-0', '2x + 6 = 2x + 5');
     await page.press('#line-0', 'Enter');
     await page.fill('#line-1', '6 = 4');
@@ -1303,7 +1387,7 @@ let browser;
     ok('no-AI: a gap-changed line keeps the usual status icons and labels', isOkMark(gapMarks[0]) && isWrongMark(gapMarks[1]), JSON.stringify(gapMarks));
     // excluded values: x = 2 makes the bottom 0, so a final answer that keeps it says why (it does follow from line 1)
     await page.fill('#custom-problem', 'Solve (x^2 - 4)/(x - 2) = 4');
-    await page.click('text=Use this problem');
+    await useTyped(page);
     await page.fill('#line-0', 'x + 2 = 4');
     await page.press('#line-0', 'Enter');
     await page.fill('#line-1', 'x = 2');
@@ -1314,7 +1398,7 @@ let browser;
     const exMarks = await marks(page, 2);
     ok('no-AI: an excluded-value line keeps the usual status icons and labels', isOkMark(exMarks[0]) && isWrongMark(exMarks[1]), JSON.stringify(exMarks));
     await page.fill('#custom-problem', 'Solve (x^2 - 4)/(x - 2) = x + 2');
-    await page.click('text=Use this problem');
+    await useTyped(page);
     await page.fill('#line-0', 'x + 2 = x + 2');
     await page.press('#line-0', 'Enter');
     await page.fill('#line-1', 'all real numbers except 2');
@@ -1325,7 +1409,7 @@ let browser;
     ok('no-AI: "all real numbers except 2" shows the usual check marks', allButMarks.every(isOkMark), JSON.stringify(allButMarks));
     // no real solution: a square root of a negative number asks what it means, instead of "simplify"
     await page.fill('#custom-problem', 'Solve x^2 + 4 = 0');
-    await page.click('text=Use this problem');
+    await useTyped(page);
     await page.fill('#line-0', 'x^2 = -4');
     await page.press('#line-0', 'Enter');
     await page.fill('#line-1', 'x = ±√(−4)');
@@ -1336,7 +1420,7 @@ let browser;
     ok('no-AI: lines with a square root of a negative number show the usual check marks', sqrtMarks.every(isOkMark), JSON.stringify(sqrtMarks));
     // the two special answers mixed up in one equation: the special-case hint, not a distributing slip
     await page.fill('#custom-problem', 'Solve 2(x + 3) = 2x + 6');
-    await page.click('text=Use this problem');
+    await useTyped(page);
     await page.fill('#line-0', 'no solution');
     await page.click('#btn-check');
     await askHint(page);
@@ -1344,14 +1428,14 @@ let browser;
     ok('no-AI: "no solution" for an equation every number solves gets the special-case hint', mixFb.includes('When the letters drop out, is the statement that is left true or false?') && !mixFb.includes('parentheses'), mixFb.slice(0, 200));
     // a Factor problem that can't be factored is finished with "prime"; "prime" for one that factors gets its own hint
     await page.fill('#custom-problem', 'Factor x^2 + 49');
-    await page.click('text=Use this problem');
+    await useTyped(page);
     await page.fill('#line-0', 'prime');
     await page.click('#btn-check');
     const primeFb = await text(page, '#feedback-body');
     ok('no-AI: "prime" for x² + 49 finishes with a fitting message', primeFb.includes('Every step is correct, and your last line shows it can’t be factored. You solved it.') && !primeFb.includes('It’s factored') && !primeFb.includes('is by itself'), primeFb.slice(0, 200));
     ok('no-AI: a finished "prime" line shows the usual check mark', (await marks(page, 1)).every(isOkMark));
     await page.fill('#custom-problem', 'Factor x^2 - 49');
-    await page.click('text=Use this problem');
+    await useTyped(page);
     await page.fill('#line-0', 'prime');
     await page.click('#btn-check');
     await askHint(page);
@@ -1365,14 +1449,14 @@ let browser;
     ok('no-AI: the called-prime nudge names the line', calledNudge.includes('In line 1, you said it can’t be factored. Check for a common factor first, then try the factoring patterns you know.'), calledNudge.slice(0, 300));
     // a product with "is prime" after it is the factored answer with a note about its sums, not the "prime" answer
     await page.fill('#custom-problem', 'Factor 2x^2 + 8');
-    await page.click('text=Use this problem');
+    await useTyped(page);
     await page.fill('#line-0', '2(x^2 + 4) is prime');
     await page.click('#btn-check');
     const productFb = await text(page, '#feedback-body');
     ok('no-AI: "2(x² + 4) is prime" finishes as a factored answer', productFb.includes('It’s factored') && !productFb.includes('can’t be factored'), productFb.slice(0, 200));
     // a product whose factors still factor is correct but not finished (fin-factor-more); every factor out finishes it
     await page.fill('#custom-problem', 'Factor x⁴ − 13x² + 36');
-    await page.click('text=Use this problem');
+    await useTyped(page);
     await page.fill('#line-0', '(x² − 9)(x² − 4)');
     await page.click('#btn-check');
     const moreFb = await text(page, '#feedback-body');
@@ -1384,7 +1468,7 @@ let browser;
     ok('no-AI: every factor out finishes it', allFb.includes('It’s factored'), allFb.slice(0, 200));
     // a, b and c named for the quadratic formula: a side line, and the formula work after it is checked
     await page.fill('#custom-problem', 'Solve 2x^2 + 5x - 3 = 0 using the quadratic formula');
-    await page.click('text=Use this problem');
+    await useTyped(page);
     await page.fill('#line-0', 'a = 2, b = 5, c = −3');
     await page.press('#line-0', 'Enter');
     await page.fill('#line-1', 'x = (−5 ± √49)/4');
@@ -1401,7 +1485,7 @@ let browser;
     ok('no-AI: a sign slip in an a, b, c line gets the usual mark and the sign-slip question', isWrongMark((await marks(page, 1))[0]) && abcWrongFb.includes('Line 1 doesn’t follow from the problem.') && abcWrongFb.includes('Which signs changed between the problem and line 1?'), abcWrongFb.slice(0, 300));
     // "0x = −1" is read as 0·x = −1 where the x terms cancel
     await page.fill('#custom-problem', 'Solve 2x + 6 = 2x + 5');
-    await page.click('text=Use this problem');
+    await useTyped(page);
     await page.fill('#line-0', '0x = −1');
     await page.press('#line-0', 'Enter');
     await page.fill('#line-1', 'no solution');
@@ -1410,7 +1494,7 @@ let browser;
     ok('no-AI: "0x = −1", then "no solution" finishes', zeroFb.includes('your last line shows there is no solution') && (await marks(page, 2)).every(isOkMark), zeroFb.slice(0, 200));
     // "0x = −5" after 2x + 6 = 2x + 5 changes the gap between the sides, as "6 = 4" does
     await page.fill('#custom-problem', 'Solve 2(x + 3) = 2x + 5');
-    await page.click('text=Use this problem');
+    await useTyped(page);
     await page.fill('#line-0', '2x + 6 = 2x + 5');
     await page.press('#line-0', 'Enter');
     await page.fill('#line-1', '0x = −5');
@@ -1422,7 +1506,7 @@ let browser;
     // a growth factor near 1: 1000(1.04)^t = 2000 has a solution (t ≈ 17.673), so "no solution" needs another
     // look, and an accurate decimal answer finishes with the usual message, not the no-solution one
     await page.fill('#custom-problem', 'Solve 1000(1.04)^t = 2000');
-    await page.click('text=Use this problem');
+    await useTyped(page);
     await page.fill('#line-0', 'no solution');
     await page.click('#btn-check');
     const expFb = await text(page, '#feedback-body');
@@ -1433,7 +1517,7 @@ let browser;
     ok('no-AI: an accurate decimal answer for 1000(1.04)^t = 2000 finishes', expDone.includes('You solved it') && !expDone.includes('there is no solution') && (await marks(page, 1)).every(isOkMark), expDone.slice(0, 200));
     // bad custom problem
     await page.fill('#custom-problem', 'Solve 2x + 3y = 7');
-    await page.click('text=Use this problem');
+    await useTyped(page);
     ok('no-AI: two-variable problem refused', (await text(page, '#topic-body')).includes('one variable'));
     // inequality flip, teacher view
     await page.click('#tab-inequality');
@@ -1616,7 +1700,7 @@ let browser;
     ok('es: systems are shown in Spanish', sysEs.includes('Resuelve el sistema: y = 2x + 1, x + y = 7') && !sysEs.includes('the system') && !sysEs.includes(' and '), sysEs.slice(0, 300));
     await page.click('#tab-custom');
     await page.fill('#custom-problem', 'Resuelve (x^2 - 4)/(x - 2) = 4');
-    await page.click('text=Usar este problema');
+    await useTyped(page);
     await page.fill('#line-0', 'x + 2 = 4');
     await page.press('#line-0', 'Enter');
     await page.fill('#line-1', 'x = 2');
@@ -1626,19 +1710,19 @@ let browser;
     const exEs = await text(page, '#feedback-body');
     ok('es: an excluded value in the answer is explained in Spanish', exEs.includes('La línea 2 incluye un número que no funciona en el problema original'), exEs.slice(0, 200));
     await page.fill('#custom-problem', 'Resuelve (x^2 - 4)/(x - 2) = x + 2');
-    await page.click('text=Usar este problema');
+    await useTyped(page);
     await page.fill('#line-0', 'x ≠ 2');
     await page.click('#btn-check');
     const allButEs = await text(page, '#feedback-body');
     ok('es: every number except an excluded value finishes in Spanish', allButEs.includes('tu última línea muestra qué números funcionan'), allButEs.slice(0, 200));
     await page.fill('#custom-problem', 'Resuelve x² + 4 = 0');
-    await page.click('text=Usar este problema');
+    await useTyped(page);
     await page.fill('#line-0', 'x = ±√(−4)');
     await page.click('#btn-check');
     const sqrtEs = await text(page, '#feedback-body');
     ok('es: a square root of a negative number asks its question in Spanish', sqrtEs.includes('¿Qué te dice un número negativo dentro de la raíz cuadrada sobre las soluciones?'), sqrtEs.slice(0, 200));
     await page.fill('#custom-problem', 'Factoriza x^2 + 49');
-    await page.click('text=Usar este problema');
+    await useTyped(page);
     await page.fill('#line-0', 'no se puede factorizar');
     await page.click('#btn-check');
     const primeEs = await text(page, '#feedback-body');
@@ -1648,7 +1732,7 @@ let browser;
     const primoEs = await text(page, '#feedback-body');
     ok('es: "primo" for x² + 49 shows the same Spanish message', primoEs.includes('Todos los pasos están bien, y tu última línea muestra que no se puede factorizar. ¡Lo resolviste!'), primoEs.slice(0, 200));
     await page.fill('#custom-problem', 'Resuelve 3x − 7 = 11');
-    await page.click('text=Usar este problema');
+    await useTyped(page);
     await page.fill('#line-0', '3x = 18');
     await page.press('#line-0', 'Enter');
     await page.fill('#line-1', 'x = 6');
@@ -3961,7 +4045,7 @@ let browser;
     await ES.page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
     await ES.page.click('#tab-custom');
     await ES.page.fill('#custom-problem', 'Resuelve 2(x + 3) = 14');
-    await ES.page.click('#topic-body .custom-row button');
+    await useTyped(ES.page);
     await ES.page.fill('#line-0', '2x + 3 = 14');
     await ES.page.click('#btn-check');
     await tryAgain(ES.page);
@@ -4052,7 +4136,7 @@ let browser;
     await ES.page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
     await ES.page.click('#tab-custom');
     await ES.page.fill('#custom-problem', 'Resuelve 2x + 3 = 11');
-    await ES.page.click('#topic-body .custom-row button');
+    await useTyped(ES.page);
     await ES.page.click('#btn-example');
     const es = await ES.page.evaluate(() => { const x = document.querySelector('#feedback-body .exm'); return { btn: document.getElementById('btn-example').textContent, text: x ? x.textContent : null, problem: x && x.querySelector('.ex-problem') ? x.querySelector('.ex-problem').textContent : null }; });
     ok('s4, Spanish: the button, the problem (the verb translated), the moves and whys in Spanish', es.btn === 'Ver un ejemplo' && es.problem === 'Resuelve 5x − 7 = 18' && /Uno típico/.test(es.text) && /Movimiento Deshacer una suma o resta/.test(es.text) && /Por qué Se quitó 7, así que suma 7 en los dos lados\./.test(es.text) && /Una balanza\./.test(await ES.page.$eval('#feedback-body .exm svg', (s) => s.getAttribute('aria-label'))), JSON.stringify(es).slice(0, 400));
@@ -4994,7 +5078,7 @@ let browser;
       await typeLines(page, pd.solution);
       await page.click('#tab-custom');
       await page.fill('#custom-problem', 'Simplify 4(x + 5) + x');
-      await page.click('#topic-body .custom-row button');
+      await useTyped(page);
       await typeLines(page, ['4x + 20 + x', '5x + 20']);
       ok('tree progress: a typed problem counts for the skills of its shape (expr-1 fixed alone, then the typed one: 2 of 3)', (await text(page, '#tree-strip')).includes(NAME('found-distribute') + ': 2 of 3 solved on your own.'),
         (await text(page, '#tree-strip')).slice(0, 300));
@@ -6392,7 +6476,7 @@ let browser;
       await R.page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
       await R.page.click('#tab-custom');
       await R.page.fill('#custom-problem', 'Resuelve 3x + 5x + 4 = 20');
-      await R.page.click('#topic-body .custom-row button');
+      await useTyped(R.page);
       await R.page.fill('#line-0', '2x + 4 = 20');
       await R.page.click('#btn-check');
       const rm = await R.page.evaluate(() => {
@@ -6524,7 +6608,7 @@ let browser;
       await page.click('#view-tab-practice');
       await page.click('#tab-custom');
       await page.fill('#custom-problem', problem);
-      await page.click('#topic-body .custom-row button');
+      await useTyped(page);
       await typeLines(page, [line]);
     }
     const SK = 'lin-combine-first';
@@ -6543,7 +6627,7 @@ let browser;
         await page.click('#view-tab-practice');
         await page.click('#tab-custom');
         await page.fill('#custom-problem', problem);
-        await page.click('#topic-body .custom-row button');
+        await useTyped(page);
         await typeLines(page, lines);
       }
       const LCF = [['Solve 3x + 2x = 40', ['5x = 40', 'x = 8']], ['Solve 4x + 3x = 21', ['7x = 21', 'x = 3']], ['Solve 2x + 5x = 14', ['7x = 14', 'x = 2']], ['Solve 6x + 2x = 32', ['8x = 32', 'x = 4']]];
