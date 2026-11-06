@@ -19,40 +19,40 @@ const eqn = (a, b, c) => `${tm(a, 'x')} ${b >= 0 ? '+ ' + tm(b, 'y') : M + ' ' +
 
 // ======================================================================= systems
 T['sys-substitution'] = [
-  { name: 'y given', level: 1, topic: 'system', moves: ['substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
+  { name: 'y given', level: 1, topic: 'system', moves: ['substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['substitute', 'distribute', 'undo-add-sub', 'undo-mult-div', 'substitute', 'simplify-number'], make(r) {
     const a = ri(r, 1, 4), b = nz(r, -5, 5), x0 = ri(r, 1, 6), y0 = a * x0 + b, c = ri(r, 1, 4), d = ri(r, 2, 3), e = c * x0 + d * y0;
     const k = c + d * a;
     return { text: sys(`y = ${lin(a, b, 'x')}`, eqn(c, d, e)), solution: [`${c}x + ${d}(${lin(a, b, 'x')}) = ${e}`, `${tm(k, 'x')} ${d * b >= 0 ? '+ ' + d * b : M + ' ' + (-d * b)} = ${e}`, `${tm(k, 'x')} = ${e - d * b}`, `x = ${x0}`, `y = ${a}(${x0}) ${b >= 0 ? '+ ' + b : M + ' ' + (-b)}`, `y = ${n(y0)}`], sample: [`${c}x + ${d}(${lin(a, b, 'x')}) = ${e}`, `${tm(k, 'x')} ${b >= 0 ? '+ ' + b : M + ' ' + (-b)} = ${e}`], mistake: 'distribute-partial' };
   } },
-  { name: 'x given', level: 2, topic: 'system', moves: ['substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
+  { name: 'x given', level: 2, topic: 'system', moves: ['substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['substitute', 'distribute', 'undo-add-sub', 'undo-mult-div', 'substitute', 'simplify-number'], make(r) {
     const a = ri(r, 1, 3), b = nz(r, -4, 4), y0 = ri(r, 1, 5), x0 = a * y0 + b, c = ri(r, 1, 3), d = ri(r, 1, 4), e = c * x0 + d * y0;
     const k = c * a + d;
     return { text: sys(`x = ${lin(a, b, 'y')}`, eqn(c, d, e)), solution: [`${c}(${lin(a, b, 'y')}) + ${d}y = ${e}`, `${tm(k, 'y')} ${c * b >= 0 ? '+ ' + c * b : M + ' ' + (-c * b)} = ${e}`, `${tm(k, 'y')} = ${e - c * b}`, `y = ${y0}`, `x = ${a}(${y0}) ${b >= 0 ? '+ ' + b : M + ' ' + (-b)}`, `x = ${n(x0)}`], sample: [`${c}(${lin(a, b, 'y')}) + ${d}y = ${e}`, `${tm(k, 'y')} ${c * b >= 0 ? '+ ' + c * b : M + ' ' + (-c * b)} = ${e}`, `${tm(k, 'y')} = ${e + c * b}`], mistake: 'move-term-sign' };
   } },
-  { name: 'minus a group', level: 2, topic: 'system', moves: ['substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
+  { name: 'minus a group', level: 2, topic: 'system', moves: ['substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['substitute', 'distribute', 'combine-like-terms', 'undo-add-sub', 'undo-mult-div', 'substitute', 'simplify-number'], make(r) {
     const a = ri(r, 1, 3), b = ri(r, 1, 5), x0 = ri(r, 2, 6), y0 = a * x0 - b, c = ri(r, 2, 4), d = ri(r, 1, 3), e = c * x0 - d * y0; if (y0 <= 0 || c - d * a <= 0) return null;
     const k = c - d * a;
     return { text: sys(`y = ${lin(a, -b, 'x')}`, eqn(c, -d, e)), solution: [`${c}x ${M} ${d}(${lin(a, -b, 'x')}) = ${n(e)}`, `${c}x ${M} ${d * a}x + ${d * b} = ${n(e)}`, `${tm(k, 'x')} + ${d * b} = ${n(e)}`, `${tm(k, 'x')} = ${n(e - d * b)}`, `x = ${x0}`, `y = ${a}(${x0}) ${M} ${b}`, `y = ${y0}`], sample: [`${c}x ${M} ${d}(${lin(a, -b, 'x')}) = ${n(e)}`, `${c}x ${M} ${d * a}x ${M} ${d * b} = ${n(e)}`], mistake: 'distribute-negative' };
   } },
-  { name: 'solve for a letter first', level: 3, topic: 'system', moves: ['undo-add-sub', 'substitute', 'undo-mult-div'], make(r) {
+  { name: 'solve for a letter first', level: 3, topic: 'system', moves: ['undo-add-sub', 'substitute', 'undo-mult-div'], steps: ['undo-add-sub', 'substitute', 'distribute', 'combine-like-terms', 'undo-add-sub', 'undo-mult-div', 'substitute'], make(r) {
     const x0 = ri(r, 1, 6), y0 = ri(r, 1, 6), s = x0 + y0, c = ri(r, 2, 4), d = ri(r, 1, 3), e = c * x0 + d * y0; if (c === d) return null;
     return { text: sys(`x + y = ${s}`, eqn(c, d, e)), solution: [`x = ${s} ${M} y`, `${c}(${s} ${M} y) + ${d}y = ${e}`, `${c * s} ${M} ${c}y + ${d}y = ${e}`, `${c * s} ${tm(d - c, 'y').replace(/^−/, M + ' ').replace(/^(\d|y)/, '+ $1')} = ${e}`, `${tm(d - c, 'y')} = ${n(e - c * s)}`, `y = ${y0}`, `x = ${x0}`], sample: [`x = ${s} ${M} y`, `${c}(${s} ${M} y) + ${d}y = ${e}`, `${c * s} ${M} ${c}y + ${d}y = ${e}`, `${c * s} ${tm(d - c, 'y').replace(/^−/, M + ' ').replace(/^(\d|y)/, '+ $1')} = ${e}`, `${tm(d - c, 'y')} = ${n(e + c * s)}`], mistake: 'move-term-sign' };
   } },
-  { name: 'same equation twice', level: 3, topic: 'system', moves: ['substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
+  { name: 'same equation twice', level: 3, topic: 'system', moves: ['substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['substitute', 'combine-like-terms', 'undo-add-sub', 'undo-mult-div', 'substitute', 'simplify-number'], make(r) {
     const a = ri(r, 2, 4), b = nz(r, -5, 5), x0 = ri(r, 1, 5), y0 = a * x0 + b, c = ri(r, 1, 3), e = c * x0 + y0;
     return { text: sys(`y = ${lin(a, b, 'x')}`, eqn(c, 1, e)), solution: [`${c}x + ${lin(a, b, 'x')} = ${e}`, `${tm(c + a, 'x')} ${b >= 0 ? '+ ' + b : M + ' ' + (-b)} = ${e}`, `${tm(c + a, 'x')} = ${e - b}`, `x = ${x0}`, `y = ${a}(${x0}) ${b >= 0 ? '+ ' + b : M + ' ' + (-b)}`, `y = ${n(y0)}`], sample: [`${lin(a, b, 'x')} = ${lin(a, b, 'x')}`], mistake: 'substituted-same-equation' };
   } },
-  { name: 'tickets', level: 1, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
+  { name: 'tickets', level: 1, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['substitute', 'distribute', 'combine-like-terms', 'undo-add-sub', 'undo-mult-div', 'substitute'], make(r) {
     const a0 = ri(r, 2, 8), c0 = ri(r, 2, 8), pa = ri(r, 6, 12), pc = ri(r, 2, pa - 1), N = a0 + c0, Tt = pa * a0 + pc * c0;
     return Object.assign(story('Adult and child tickets', 'Boletos de adulto y de niño', `${N} tickets sold for $${Tt}. Adult tickets cost $${pa} and child tickets $${pc}. With a = ${N} ${M} c, how many child tickets c were sold?`, `Se vendieron ${N} boletos por $${Tt}. Los de adulto cuestan $${pa} y los de niño $${pc}. Con a = ${N} ${M} c, ¿cuántos boletos de niño c se vendieron?`, sys(`a = ${N} ${M} c`, `${pa}a + ${pc}c = ${Tt}`)),
       { solution: [`${pa}(${N} ${M} c) + ${pc}c = ${Tt}`, `${pa * N} ${M} ${pa}c + ${pc}c = ${Tt}`, `${pa * N} ${M} ${pa - pc}c = ${Tt}`, `${M}${pa - pc}c = ${n(Tt - pa * N)}`, `c = ${c0}`, `a = ${a0}`], sample: [`${pa}(${N} ${M} c) + ${pc}c = ${Tt}`, `${pa * N} ${M} c + ${pc}c = ${Tt}`], mistake: 'distribute-partial' });
   } },
-  { name: 'two numbers', level: 2, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
+  { name: 'two numbers', level: 2, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['substitute', 'combine-like-terms', 'undo-add-sub', 'undo-mult-div', 'substitute'], make(r) {
     const x0 = ri(r, 2, 9), k = ri(r, 1, 6), y0 = x0 + k, s = x0 + y0;
     return Object.assign(story('Two numbers', 'Dos números', `Two numbers add to ${s}, and y is ${k} more than x, so y = x + ${k}. Find x and y.`, `Dos números suman ${s}, y y es ${k} más que x, así que y = x + ${k}. Halla x y y.`, sys(`y = x + ${k}`, `x + y = ${s}`)),
       { solution: [`x + x + ${k} = ${s}`, `2x + ${k} = ${s}`, `2x = ${s - k}`, `x = ${x0}`, `y = ${y0}`], sample: [`x + x + ${k} = ${s}`, `2x + ${k} = ${s}`, `2x = ${s + k}`], mistake: 'move-term-sign' });
   } },
-  { name: 'phone plans', level: 3, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
+  { name: 'phone plans', level: 3, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['substitute', 'undo-add-sub', 'undo-add-sub', 'undo-mult-div', 'substitute'], make(r) {
     const f1 = pick(r, [10, 20, 30]), k1 = ri(r, 2, 4), k2 = k1 + ri(r, 1, 3), g = ri(r, 2, 8), f2 = f1 - (k2 - k1) * g; if (f2 <= 0) return null;
     return Object.assign(story('Two phone plans', 'Dos planes de teléfono', `Plan A costs c = ${f1} + ${k1}g dollars for g gigabytes and plan B costs c = ${f2} + ${k2}g. For how many gigabytes g do they cost the same, and what is that cost c?`, `El plan A cuesta c = ${f1} + ${k1}g dólares por g gigabytes y el plan B cuesta c = ${f2} + ${k2}g. ¿Para cuántos gigabytes g cuestan lo mismo, y cuál es ese costo c?`, sys(`c = ${f1} + ${k1}g`, `c = ${f2} + ${k2}g`)),
       { solution: [`${f1} + ${k1}g = ${f2} + ${k2}g`, `${f1} = ${f2} + ${k2 - k1}g`, `${f1 - f2} = ${k2 - k1}g`, `g = ${g}`, `c = ${f1 + k1 * g}`], sample: [`${f1} + ${k1}g = ${f1} + ${k1}g`], mistake: 'substituted-same-equation' });
@@ -60,37 +60,37 @@ T['sys-substitution'] = [
 ];
 
 T['sys-elimination'] = [
-  { name: 'add to cancel y', level: 1, topic: 'system', moves: ['add-equations', 'undo-mult-div', 'substitute'], make(r) {
+  { name: 'add to cancel y', level: 1, topic: 'system', moves: ['add-equations', 'undo-mult-div', 'substitute'], steps: ['add-equations', 'undo-mult-div', 'substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const a = ri(r, 1, 4), c = ri(r, 1, 4), b = ri(r, 1, 5), x0 = ri(r, 1, 6), y0 = nz(r, -5, 5), e = a * x0 + b * y0, f = c * x0 - b * y0;
     return { text: sys(eqn(a, b, e), eqn(c, -b, f)), solution: [`${tm(a + c, 'x')} = ${n(e + f)}`, `x = ${x0}`, `${a}(${x0}) + ${b}y = ${n(e)}`, `${b}y = ${n(e - a * x0)}`, `y = ${n(y0)}`], sample: [`${tm(a + c, 'x')} = ${n(e - f)}`], mistake: 'sign-slip' };
   } },
-  { name: 'subtract to cancel x', level: 2, topic: 'system', moves: ['add-equations', 'undo-mult-div', 'substitute'], make(r) {
+  { name: 'subtract to cancel x', level: 2, topic: 'system', moves: ['add-equations', 'undo-mult-div', 'substitute'], steps: ['add-equations', 'undo-mult-div', 'substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const a = ri(r, 2, 5), b = ri(r, 1, 4), d = ri(r, b + 1, 7), x0 = ri(r, 1, 5), y0 = ri(r, 1, 5), e = a * x0 + b * y0, f = a * x0 + d * y0;
     return { text: sys(eqn(a, b, e), eqn(a, d, f)), solution: [`${tm(d - b, 'y')} = ${f - e}`, `y = ${y0}`, `${a}x + ${b}(${y0}) = ${e}`, `${a}x = ${e - b * y0}`, `x = ${x0}`], sample: [`${tm(d - b, 'y')} = ${f - e}`, `y = ${y0}`, `${a}x + ${b}(${y0}) = ${e}`, `${a}x = ${e + b * y0}`], mistake: 'move-term-sign' };
   } },
-  { name: 'multiply one equation', level: 2, topic: 'system', moves: ['undo-mult-div', 'add-equations', 'substitute'], make(r) {
+  { name: 'multiply one equation', level: 2, topic: 'system', moves: ['undo-mult-div', 'add-equations', 'substitute'], steps: ['undo-mult-div', 'add-equations', 'undo-mult-div', 'substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const a = ri(r, 1, 3), b = ri(r, 1, 3), k = pick(r, [2, 3]), c = ri(r, 1, 4), x0 = ri(r, 1, 5), y0 = ri(r, 1, 5), e = a * x0 + b * y0, f = c * x0 - k * b * y0; if (c + k * a === 0) return null;
     return { text: sys(eqn(a, b, e), eqn(c, -k * b, f)), solution: [`${tm(k * a, 'x')} + ${tm(k * b, 'y')} = ${k * e}`, `${tm(k * a + c, 'x')} = ${n(k * e + f)}`, `x = ${x0}`, `${a}(${x0}) + ${b}y = ${e}`.replace(/^1\(/, '('), `${tm(b, 'y')} = ${e - a * x0}`, `y = ${y0}`], sample: [`${tm(k * a, 'x')} + ${tm(b, 'y')} = ${k * e}`], mistake: 'distribute-partial' };
   } },
-  { name: 'line up like terms', level: 3, topic: 'system', moves: ['add-equations', 'undo-mult-div', 'substitute'], make(r) {
+  { name: 'line up like terms', level: 3, topic: 'system', moves: ['add-equations', 'undo-mult-div', 'substitute'], steps: ['add-equations', 'undo-mult-div', 'substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const a = ri(r, 2, 4), b = ri(r, 1, 4), d = ri(r, 1, 5), x0 = ri(r, 1, 5), y0 = ri(r, 1, 5), e = a * x0 + b * y0, f = d * y0 - a * x0; if (b + d === a || b === a) return null;
     return { text: sys(eqn(a, b, e), `${d}y ${M} ${a}x = ${n(f)}`), solution: [`${tm(b + d, 'y')} = ${n(e + f)}`, `y = ${y0}`, `${a}x + ${b}(${y0}) = ${e}`, `${a}x = ${e - b * y0}`, `x = ${x0}`], sample: [`${tm(a + d, 'x')} ${b - a >= 0 ? '+ ' + tm(b - a, 'y') : M + ' ' + tm(a - b, 'y')} = ${n(e + f)}`], mistake: 'elimination-alignment' };
   } },
-  { name: 'multiply both', level: 3, topic: 'system', moves: ['undo-mult-div', 'add-equations', 'substitute'], make(r) {
+  { name: 'multiply both', level: 3, topic: 'system', moves: ['undo-mult-div', 'add-equations', 'substitute'], steps: ['undo-mult-div', 'undo-mult-div', 'add-equations', 'undo-mult-div', 'substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const x0 = ri(r, 1, 5), y0 = ri(r, 1, 5), a = 2, b = 3, c = 3, d = -2, e = a * x0 + b * y0, f = c * x0 + d * y0; if (!f) return null;
     return { text: sys(eqn(a, b, e), eqn(c, d, f)), solution: [`4x + 6y = ${2 * e}`, `9x ${M} 6y = ${n(3 * f)}`, `13x = ${n(2 * e + 3 * f)}`, `x = ${x0}`, `2(${x0}) + 3y = ${e}`, `3y = ${e - 2 * x0}`, `y = ${y0}`], sample: [`4x + 6y = ${2 * e}`, `9x ${M} 6y = ${n(3 * f)}`, `13x = ${n(2 * e - 3 * f)}`], mistake: 'sign-slip' };
   } },
-  { name: 'pens and pencils', level: 1, topic: 'word', word: true, moves: ['add-equations', 'undo-mult-div', 'substitute'], make(r) {
+  { name: 'pens and pencils', level: 1, topic: 'word', word: true, moves: ['add-equations', 'undo-mult-div', 'substitute'], steps: ['add-equations', 'undo-mult-div', 'substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const p0 = ri(r, 1, 6), q0 = ri(r, 1, 6), a = ri(r, 2, 4), b = ri(r, 1, 3), e = a * p0 + b * q0, f = a * p0 - b * q0; if (f <= 0) return null;
     return Object.assign(story('Pens and pencils', 'Bolígrafos y lápices', `${a} pens and ${b} pencils cost $${e}; ${a} pens cost $${f} more than ${b} pencils. Let p be a pen's price and q a pencil's. Find both.`, `${a} bolígrafos y ${b} lápices cuestan $${e}; ${a} bolígrafos cuestan $${f} más que ${b} lápices. Sea p el precio de un bolígrafo y q el de un lápiz. Halla los dos.`, sys(`${a}p + ${b}q = ${e}`, `${a}p ${M} ${b}q = ${f}`)),
       { solution: [`${2 * a}p = ${e + f}`, `p = ${p0}`, `${a}(${p0}) + ${b}q = ${e}`, `${b}q = ${e - a * p0}`, `q = ${q0}`], sample: [`${2 * a}p = ${e - f}`], mistake: 'sign-slip' });
   } },
-  { name: 'two kinds of fruit', level: 2, topic: 'word', word: true, moves: ['add-equations', 'undo-mult-div', 'substitute'], make(r) {
+  { name: 'two kinds of fruit', level: 2, topic: 'word', word: true, moves: ['add-equations', 'undo-mult-div', 'substitute'], steps: ['add-equations', 'undo-mult-div', 'substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const a0 = ri(r, 1, 6), b0 = ri(r, 1, 6), k1 = ri(r, 2, 4), k2 = ri(r, 1, 3), k3 = ri(r, k2 + 1, 6), e = k1 * a0 + k2 * b0, f = k1 * a0 + k3 * b0;
     return Object.assign(story('Apples and bananas', 'Manzanas y plátanos', `${k1} apples and ${k2} bananas cost $${e}; ${k1} apples and ${k3} bananas cost $${f}. Let a be an apple's price and b a banana's. Find both.`, `${k1} manzanas y ${k2} plátanos cuestan $${e}; ${k1} manzanas y ${k3} plátanos cuestan $${f}. Sea a el precio de una manzana y b el de un plátano. Halla los dos.`, sys(`${k1}a + ${k2}b = ${e}`, `${k1}a + ${k3}b = ${f}`)),
       { solution: [`${tm(k3 - k2, 'b')} = ${f - e}`, `b = ${b0}`, `${k1}a + ${k2}(${b0}) = ${e}`, `${k1}a = ${e - k2 * b0}`, `a = ${a0}`], sample: [`${tm(k3 - k2, 'b')} = ${f - e}`, `b = ${b0}`, `${k1}a + ${k2}(${b0}) = ${e}`, `${k1}a = ${e + k2 * b0}`], mistake: 'move-term-sign' });
   } },
-  { name: 'coins', level: 3, topic: 'word', word: true, moves: ['undo-mult-div', 'add-equations', 'substitute'], make(r) {
+  { name: 'coins', level: 3, topic: 'word', word: true, moves: ['undo-mult-div', 'add-equations', 'substitute'], steps: ['undo-mult-div', 'add-equations', 'undo-mult-div', 'substitute', 'undo-add-sub'], make(r) {
     const d0 = ri(r, 2, 9), q0 = ri(r, 1, 8), N = d0 + q0, V = 10 * d0 + 25 * q0;
     return Object.assign(story('Dimes and quarters', 'Monedas de 10 y de 25', `A jar has ${N} coins, dimes and quarters, worth ${V} cents. Let d be the dimes and q the quarters. Find both.`, `Un frasco tiene ${N} monedas, de 10 y de 25 centavos, que valen ${V} centavos. Sea d las de 10 y q las de 25. Halla las dos.`, sys(`d + q = ${N}`, `10d + 25q = ${V}`)),
       { solution: [`10d + 10q = ${10 * N}`, `15q = ${V - 10 * N}`, `q = ${q0}`, `d + ${q0} = ${N}`, `d = ${d0}`], sample: [`10d + q = ${10 * N}`], mistake: 'distribute-partial' });
@@ -98,37 +98,37 @@ T['sys-elimination'] = [
 ];
 
 T['sys-number-of-solutions'] = [
-  { name: 'parallel lines', level: 1, topic: 'system', moves: ['substitute', 'classify'], make(r) {
+  { name: 'parallel lines', level: 1, topic: 'system', moves: ['substitute', 'classify'], steps: ['substitute', 'undo-add-sub', 'classify'], make(r) {
     const a = ri(r, 1, 5), b = ri(r, 1, 6), c = ri(r, b + 1, 12);
     return { text: sys(`y = ${lin(a, b, 'x')}`, `y = ${lin(a, c, 'x')}`), solution: [`${lin(a, b, 'x')} = ${lin(a, c, 'x')}`, `${b} = ${c}`, 'no solution'], sample: [`${lin(a, b, 'x')} = ${lin(a, c, 'x')}`, `${b} = ${c}`, 'infinitely many solutions'], mistake: 'special-case-mixup' };
   } },
-  { name: 'same line', level: 2, topic: 'system', moves: ['substitute', 'distribute', 'classify'], make(r) {
+  { name: 'same line', level: 2, topic: 'system', moves: ['substitute', 'distribute', 'classify'], steps: ['substitute', 'distribute', 'combine-like-terms', 'classify'], make(r) {
     const a = ri(r, 1, 4), b = ri(r, 1, 6), k = pick(r, [2, 3]);
     return { text: sys(`y = ${lin(a, b, 'x')}`, `${k}y ${M} ${k * a}x = ${k * b}`), solution: [`${k}(${lin(a, b, 'x')}) ${M} ${k * a}x = ${k * b}`, `${k * a}x + ${k * b} ${M} ${k * a}x = ${k * b}`, `${k * b} = ${k * b}`, 'infinitely many solutions'], sample: [`${k}(${lin(a, b, 'x')}) ${M} ${k * a}x = ${k * b}`, `${k * a}x + ${k * b} ${M} ${k * a}x = ${k * b}`, `${k * b} = ${k * b}`, 'no solution'], mistake: 'special-case-mixup' };
   } },
-  { name: 'one solution', level: 2, topic: 'system', moves: ['substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
+  { name: 'one solution', level: 2, topic: 'system', moves: ['substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['substitute', 'undo-add-sub', 'undo-add-sub', 'undo-mult-div', 'substitute'], make(r) {
     const a = ri(r, 1, 4), c = ri(r, 1, 4), x0 = ri(r, 1, 5), d = ri(r, 1, 9), b = d + (c - a) * x0, y0 = a * x0 + b; if (a === c || b <= 0) return null;
     return { text: sys(`y = ${lin(a, b, 'x')}`, `y = ${lin(c, d, 'x')}`), solution: [`${lin(a, b, 'x')} = ${lin(c, d, 'x')}`, `${b} = ${tm(c - a, 'x')} + ${d}`, `${b - d} = ${tm(c - a, 'x')}`, `x = ${x0}`, `y = ${y0}`], sample: [`${lin(a, b, 'x')} = ${lin(c, d, 'x')}`, `${b} = ${tm(c - a, 'x')} + ${d}`, `${b + d} = ${tm(c - a, 'x')}`], mistake: 'move-term-sign' };
   } },
-  { name: 'standard form parallel', level: 3, topic: 'system', moves: ['add-equations', 'classify'], make(r) {
+  { name: 'standard form parallel', level: 3, topic: 'system', moves: ['add-equations', 'classify'], steps: ['undo-mult-div', 'add-equations', 'classify'], make(r) {
     const a = ri(r, 1, 4), b = ri(r, 1, 4), e = ri(r, 1, 9), k = pick(r, [2, 3]), f = k * e + ri(r, 1, 5);
     return { text: sys(eqn(a, b, e), eqn(k * a, k * b, f)), solution: [`${tm(k * a, 'x')} + ${tm(k * b, 'y')} = ${k * e}`, `0 = ${f - k * e}`, 'no solution'], sample: [`${tm(k * a, 'x')} + ${tm(k * b, 'y')} = ${k * e}`, `0 = ${f - k * e}`, 'infinitely many solutions'], mistake: 'special-case-mixup' };
   } },
-  { name: 'standard form same line', level: 3, topic: 'system', moves: ['add-equations', 'classify'], make(r) {
+  { name: 'standard form same line', level: 3, topic: 'system', moves: ['add-equations', 'classify'], steps: ['undo-mult-div', 'add-equations', 'classify'], make(r) {
     const a = ri(r, 1, 4), b = ri(r, 1, 4), e = ri(r, 1, 9), k = pick(r, [2, 3, 4]);
     return { text: sys(eqn(a, b, e), eqn(k * a, k * b, k * e)), solution: [`${tm(k * a, 'x')} + ${tm(k * b, 'y')} = ${k * e}`, `0 = 0`, 'infinitely many solutions'], sample: [`${tm(k * a, 'x')} + ${tm(k * b, 'y')} = ${k * e}`, `0 = 0`, 'no solution'], mistake: 'special-case-mixup' };
   } },
-  { name: 'two runners', level: 1, topic: 'word', word: true, moves: ['substitute', 'classify'], make(r) {
+  { name: 'two runners', level: 1, topic: 'word', word: true, moves: ['substitute', 'classify'], steps: ['substitute', 'undo-add-sub', 'classify'], make(r) {
     const a = ri(r, 2, 6), b = ri(r, 1, 5), c = ri(r, b + 1, 12);
     return Object.assign(story('Two runners', 'Dos corredores', `Two runners go ${a} meters a second. One starts ${b} meters ahead of the line, the other ${c} meters ahead: d = ${lin(a, b, 't')} and d = ${lin(a, c, 't')}. When are they at the same distance d?`, `Dos corredores van a ${a} metros por segundo. Uno empieza ${b} metros adelante de la línea, el otro ${c} metros: d = ${lin(a, b, 't')} y d = ${lin(a, c, 't')}. ¿Cuándo están a la misma distancia d?`, sys(`d = ${lin(a, b, 't')}`, `d = ${lin(a, c, 't')}`)),
       { solution: [`${lin(a, b, 't')} = ${lin(a, c, 't')}`, `${b} = ${c}`, 'no solution'], sample: [`${lin(a, b, 't')} = ${lin(a, c, 't')}`, `${b} = ${c}`, 'infinitely many solutions'], mistake: 'special-case-mixup' });
   } },
-  { name: 'same plan twice', level: 2, topic: 'word', word: true, moves: ['substitute', 'distribute', 'classify'], make(r) {
+  { name: 'same plan twice', level: 2, topic: 'word', word: true, moves: ['substitute', 'distribute', 'classify'], steps: ['substitute', 'distribute', 'combine-like-terms', 'classify'], make(r) {
     const a = ri(r, 2, 5), b = pick(r, [10, 15, 20]), k = pick(r, [2, 3]);
     return Object.assign(story('Two plans', 'Dos planes', `Plan A costs c = ${lin(a, b, 'm')} for m months. Plan B's cost satisfies ${k}c ${M} ${k * a}m = ${k * b}. For which months m do they cost the same c?`, `El plan A cuesta c = ${lin(a, b, 'm')} por m meses. El costo del plan B cumple ${k}c ${M} ${k * a}m = ${k * b}. ¿Para qué meses m cuestan lo mismo c?`, sys(`c = ${lin(a, b, 'm')}`, `${k}c ${M} ${k * a}m = ${k * b}`)),
       { solution: [`${k}(${lin(a, b, 'm')}) ${M} ${k * a}m = ${k * b}`, `${k * a}m + ${k * b} ${M} ${k * a}m = ${k * b}`, `${k * b} = ${k * b}`, 'infinitely many solutions'], sample: [`${k}(${lin(a, b, 'm')}) ${M} ${k * a}m = ${k * b}`, `${k * a}m + ${k * b} ${M} ${k * a}m = ${k * b}`, `${k * b} = ${k * b}`, 'no solution'], mistake: 'special-case-mixup' });
   } },
-  { name: 'two savers', level: 3, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
+  { name: 'two savers', level: 3, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['substitute', 'undo-add-sub', 'undo-add-sub', 'undo-mult-div', 'substitute'], make(r) {
     const a = ri(r, 2, 6), c = ri(r, 2, 6), w0 = ri(r, 2, 8), d = pick(r, [10, 20, 30]), b = d + (c - a) * w0; if (a === c || b <= 0) return null;
     const s0 = a * w0 + b;
     return Object.assign(story('Two savers', 'Dos ahorradores', `Ana's savings are s = ${lin(a, b, 'w')} after w weeks and Ben's are s = ${lin(c, d, 'w')}. After how many weeks w do they have the same amount s?`, `Los ahorros de Ana son s = ${lin(a, b, 'w')} después de w semanas y los de Ben s = ${lin(c, d, 'w')}. ¿Después de cuántas semanas w tienen la misma cantidad s?`, sys(`s = ${lin(a, b, 'w')}`, `s = ${lin(c, d, 'w')}`)),
@@ -137,32 +137,32 @@ T['sys-number-of-solutions'] = [
 ];
 
 T['sys-create'] = [
-  { name: 'tickets', level: 1, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
+  { name: 'tickets', level: 1, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'write-equation', 'undo-add-sub', 'substitute', 'distribute', 'undo-mult-div', 'substitute'], make(r) {
     const a0 = ri(r, 2, 9), c0 = ri(r, 2, 9), pa = ri(r, 6, 12), pc = ri(r, 2, pa - 2), N = a0 + c0, Tt = pa * a0 + pc * c0; if (a0 === c0) return null;
     return Object.assign(story('Writing a ticket system', 'Escribir un sistema de boletos', `${N} tickets sold for $${Tt}. Adults paid $${pa} each and children $${pc} each. Let a be the adult tickets and c the child tickets. Write two equations and solve them.`, `Se vendieron ${N} boletos por $${Tt}. Los adultos pagaron $${pa} cada uno y los niños $${pc}. Sea a los boletos de adulto y c los de niño. Escribe dos ecuaciones y resuélvelas.`, sys(`a + c = ${N}`, `${pa}a + ${pc}c = ${Tt}`)),
       { solution: [`a + c = ${N}`, `${pa}a + ${pc}c = ${Tt}`, `a = ${N} ${M} c`, `${pa}(${N} ${M} c) + ${pc}c = ${Tt}`, `${pa * N} ${M} ${pa - pc}c = ${Tt}`, `c = ${c0}`, `a = ${a0}`], sample: [`a + c = ${N}`, `${pc}a + ${pa}c = ${Tt}`], mistake: 'setup-wrong-operation' });
   } },
-  { name: 'sum and difference', level: 1, topic: 'word', word: true, moves: ['write-equation', 'add-equations', 'undo-mult-div', 'substitute'], make(r) {
+  { name: 'sum and difference', level: 1, topic: 'word', word: true, moves: ['write-equation', 'add-equations', 'undo-mult-div', 'substitute'], steps: ['write-equation', 'write-equation', 'add-equations', 'undo-mult-div', 'substitute'], make(r) {
     const y0 = ri(r, 1, 9), x0 = y0 + ri(r, 1, 9), s = x0 + y0, d = x0 - y0;
     return Object.assign(story('Sum and difference', 'Suma y diferencia', `Two numbers x and y add to ${s}, and x minus y is ${d}. Write two equations and find both numbers.`, `Dos números x y y suman ${s}, y x menos y es ${d}. Escribe dos ecuaciones y halla los dos números.`, sys(`x + y = ${s}`, `x ${M} y = ${d}`)),
       { solution: [`x + y = ${s}`, `x ${M} y = ${d}`, `2x = ${s + d}`, `x = ${x0}`, `y = ${y0}`], sample: [`x + y = ${s}`, `y ${M} x = ${d}`], mistake: 'setup-wrong-operation' });
   } },
-  { name: 'perimeter', level: 2, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
+  { name: 'perimeter', level: 2, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'write-equation', 'substitute', 'distribute', 'undo-add-sub', 'undo-mult-div', 'substitute'], make(r) {
     const w0 = ri(r, 2, 8), k = ri(r, 1, 6), l0 = w0 + k, P = 2 * l0 + 2 * w0;
     return Object.assign(story('A rectangle from its perimeter', 'Un rectángulo a partir de su perímetro', `A rectangle's length l is ${k} more than its width w, and its perimeter is ${P}. Write two equations and find l and w.`, `El largo l de un rectángulo es ${k} más que su ancho w, y su perímetro es ${P}. Escribe dos ecuaciones y halla l y w.`, sys(`l = w + ${k}`, `2l + 2w = ${P}`)),
       { solution: [`l = w + ${k}`, `2l + 2w = ${P}`, `2(w + ${k}) + 2w = ${P}`, `4w + ${2 * k} = ${P}`, `4w = ${P - 2 * k}`, `w = ${w0}`, `l = ${l0}`], sample: [`l = w + ${k}`, `l + w = ${P}`], mistake: 'setup-wrong-operation' });
   } },
-  { name: 'coins', level: 2, topic: 'word', word: true, moves: ['write-equation', 'add-equations', 'undo-mult-div', 'substitute'], make(r) {
+  { name: 'coins', level: 2, topic: 'word', word: true, moves: ['write-equation', 'add-equations', 'undo-mult-div', 'substitute'], steps: ['write-equation', 'write-equation', 'undo-mult-div', 'add-equations', 'undo-mult-div', 'substitute'], make(r) {
     const n0 = ri(r, 2, 9), d0 = ri(r, 2, 9), N = n0 + d0, V = 5 * n0 + 10 * d0; if (n0 === d0) return null;
     return Object.assign(story('Nickels and dimes', 'Monedas de 5 y de 10', `${N} coins, nickels and dimes, are worth ${V} cents. Let n be the nickels and d the dimes. Write two equations and solve them.`, `${N} monedas, de 5 y de 10 centavos, valen ${V} centavos. Sea n las de 5 y d las de 10. Escribe dos ecuaciones y resuélvelas.`, sys(`n + d = ${N}`, `5n + 10d = ${V}`)),
       { solution: [`n + d = ${N}`, `5n + 10d = ${V}`, `5n + 5d = ${5 * N}`, `5d = ${V - 5 * N}`, `d = ${d0}`, `n = ${n0}`], sample: [`n + d = ${N}`, `10n + 5d = ${V}`], mistake: 'setup-wrong-operation' });
   } },
-  { name: 'two jobs', level: 3, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
+  { name: 'two jobs', level: 3, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'write-equation', 'undo-add-sub', 'substitute', 'distribute', 'undo-mult-div', 'substitute'], make(r) {
     const h1 = ri(r, 2, 8), h2 = ri(r, 2, 8), p1 = ri(r, 9, 15), p2 = ri(r, 10, 16), Hh = h1 + h2, E = p1 * h1 + p2 * h2; if (p1 === p2) return null;
     return Object.assign(story('Two jobs', 'Dos trabajos', `Lee worked ${Hh} hours in a week, some at $${p1} an hour and the rest at $${p2} an hour, and earned $${E}. Let a be the hours at $${p1} and b the hours at $${p2}. Write two equations and solve them.`, `Lee trabajó ${Hh} horas en una semana, unas a $${p1} la hora y el resto a $${p2} la hora, y ganó $${E}. Sea a las horas a $${p1} y b las horas a $${p2}. Escribe dos ecuaciones y resuélvelas.`, sys(`a + b = ${Hh}`, `${p1}a + ${p2}b = ${E}`)),
       { solution: [`a + b = ${Hh}`, `${p1}a + ${p2}b = ${E}`, `a = ${Hh} ${M} b`, `${p1}(${Hh} ${M} b) + ${p2}b = ${E}`, `${p1 * Hh} + ${p2 - p1}b = ${E}`.replace('+ −', M + ' '), `b = ${h2}`, `a = ${h1}`], sample: [`a + b = ${Hh}`, `${p1}a + ${p2}b = ${Hh}`], mistake: 'setup-wrong-operation' });
   } },
-  { name: 'mixing prices', level: 3, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
+  { name: 'mixing prices', level: 3, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'write-equation', 'undo-add-sub', 'substitute', 'distribute', 'undo-mult-div', 'substitute'], make(r) {
     const x0 = ri(r, 2, 8), y0 = ri(r, 2, 8), p = ri(r, 3, 6), q = ri(r, 7, 10), W = x0 + y0, C = p * x0 + q * y0; if (x0 === y0) return null;
     return Object.assign(story('Mixing two nut kinds', 'Mezclar dos tipos de nueces', `A ${W}-pound mix of peanuts at $${p} a pound and cashews at $${q} a pound costs $${C}. Let x be the pounds of peanuts and y the pounds of cashews. Write two equations and solve them.`, `Una mezcla de ${W} libras de cacahuates a $${p} la libra y nueces de la India a $${q} la libra cuesta $${C}. Sea x las libras de cacahuates y y las de nueces de la India. Escribe dos ecuaciones y resuélvelas.`, sys(`x + y = ${W}`, `${p}x + ${q}y = ${C}`)),
       { solution: [`x + y = ${W}`, `${p}x + ${q}y = ${C}`, `x = ${W} ${M} y`, `${p}(${W} ${M} y) + ${q}y = ${C}`, `${p * W} + ${q - p}y = ${C}`, `y = ${y0}`, `x = ${x0}`], sample: [`x + y = ${W}`, `${q}x + ${p}y = ${C}`], mistake: 'setup-wrong-operation' });
@@ -170,32 +170,32 @@ T['sys-create'] = [
 ];
 
 T['sys-linquad-solve'] = [
-  { name: 'parabola and line', level: 1, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub', 'factor', 'zero-product'], make(r) {
+  { name: 'parabola and line', level: 1, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub', 'factor', 'zero-product'], steps: ['substitute', 'undo-add-sub', 'factor', 'zero-product'], make(r) {
     const q = ri(r, 1, 5), p = q + 1, k = p * q;   // x² = x + k ⇔ (x − p)(x + q) = 0
     return Object.assign(story('A parabola and a line', 'Una parábola y una recta', `Where do y = x² and y = x + ${k} meet? Set the two expressions for y equal and find every x.`, `¿Dónde se cruzan y = x² y y = x + ${k}? Iguala las dos expresiones de y y halla cada x.`, `Solve x² = x + ${k}`),
       { solution: [`x² = x + ${k}`, `x² ${M} x ${M} ${k} = 0`, `${bin(-p)}${bin(q)} = 0`, `x = ${p} or x = ${n(-q)}`], sample: [`x² = x + ${k}`, `x² + x + ${k} = 0`], mistake: 'move-term-sign' });
   } },
-  { name: 'line with a slope', level: 2, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub', 'factor', 'zero-product'], make(r) {
+  { name: 'line with a slope', level: 2, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub', 'factor', 'zero-product'], steps: ['substitute', 'undo-add-sub', 'factor', 'zero-product'], make(r) {
     const p = ri(r, 1, 5), q = ri(r, 1, 5), m = p + q, k = -p * q; if (p === q) return null;   // x² = mx + k ⇔ x² − mx − k = 0 = (x − p)(x − q)
     return Object.assign(story('A parabola and a sloped line', 'Una parábola y una recta inclinada', `Where do y = x² and y = ${m}x ${M} ${p * q} meet? Set the two expressions for y equal and find every x.`, `¿Dónde se cruzan y = x² y y = ${m}x ${M} ${p * q}? Iguala las dos expresiones de y y halla cada x.`, `Solve x² = ${m}x ${M} ${p * q}`),
       { solution: [`x² = ${m}x ${M} ${p * q}`, `x² ${M} ${m}x + ${p * q} = 0`, `${bin(-p)}${bin(-q)} = 0`, `x = ${p} or x = ${q}`], sample: [`x² = ${m}x ${M} ${p * q}`, `x² ${M} ${m}x + ${p * q} = 0`, `${bin(-p)}${bin(-q)} = 0`, `x = ${n(-p)} or x = ${n(-q)}`], mistake: 'zero-product' });
   } },
-  { name: 'one touch', level: 2, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub', 'factor', 'zero-product'], make(r) {
+  { name: 'one touch', level: 2, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub', 'factor', 'zero-product'], steps: ['substitute', 'undo-add-sub', 'factor', 'zero-product'], make(r) {
     const p = ri(r, 1, 6);   // x² = 2px − p² ⇔ (x − p)² = 0
     return Object.assign(story('A line that touches', 'Una recta que toca', `Where do y = x² and y = ${2 * p}x ${M} ${p * p} meet? Set the two expressions for y equal and find every x.`, `¿Dónde se cruzan y = x² y y = ${2 * p}x ${M} ${p * p}? Iguala las dos expresiones de y y halla cada x.`, `Solve x² = ${2 * p}x ${M} ${p * p}`),
       { solution: [`x² = ${2 * p}x ${M} ${p * p}`, `x² ${M} ${2 * p}x + ${p * p} = 0`, `${bin(-p)}${bin(-p)} = 0`, `x = ${p}`], sample: [`x² = ${2 * p}x ${M} ${p * p}`, `x² ${M} ${2 * p}x ${M} ${p * p} = 0`], mistake: 'move-term-sign' });
   } },
-  { name: 'shifted parabola', level: 3, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub', 'factor', 'zero-product'], make(r) {
+  { name: 'shifted parabola', level: 3, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub', 'factor', 'zero-product'], steps: ['substitute', 'undo-add-sub', 'factor', 'zero-product'], make(r) {
     const p = ri(r, 1, 4), q = -ri(r, 1, 5), c = ri(r, 1, 6), b = p + q, d = c - p * q; if (!b) return null;   // x² + c = −bx... : x² + bx + c = d ... keep: x² + c = −bx + d ⇔ x² + bx + (c − d) = 0 with c − d = pq
     return Object.assign(story('A shifted parabola', 'Una parábola desplazada', `Where do y = x² + ${c} and y = ${lin(-b, d, 'x')} meet? Set the two expressions for y equal and find every x.`, `¿Dónde se cruzan y = x² + ${c} y y = ${lin(-b, d, 'x')}? Iguala las dos expresiones de y y halla cada x.`, `Solve x² + ${c} = ${lin(-b, d, 'x')}`),
       { solution: [`x² + ${c} = ${lin(-b, d, 'x')}`, `${poly(1, b, p * q)} = 0`, `${bin(p)}${bin(q)} = 0`, `x = ${n(-p)} or x = ${n(-q)}`], sample: [`x² + ${c} = ${lin(-b, d, 'x')}`, `${poly(1, b, p * q)} = 0`, `${bin(p)}${bin(q)} = 0`, `x = ${n(-p)}`], mistake: 'lost-solution' });
   } },
-  { name: 'no meeting', level: 3, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub', 'classify'], make(r) {
+  { name: 'no meeting', level: 3, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub', 'classify'], steps: ['substitute', 'classify'], make(r) {
     const k = ri(r, 1, 6);
     return Object.assign(story('A line below', 'Una recta por debajo', `Do y = x² and y = ${M}${k} meet? Set the two expressions for y equal and find every real x, or say there is none.`, `¿Se cruzan y = x² y y = ${M}${k}? Iguala las dos expresiones de y y halla cada x real, o di que no hay ninguno.`, `Solve x² = ${M}${k}`),
       { solution: [`x² = ${M}${k}`, 'no real solution'], sample: [`x² = ${M}${k}`, `x = ±√${k}`], mistake: 'sign-slip' });
   } },
-  { name: 'ball and ramp', level: 1, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub', 'factor', 'zero-product'], make(r) {
+  { name: 'ball and ramp', level: 1, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub', 'factor', 'zero-product'], steps: ['substitute', 'undo-add-sub', 'factor', 'zero-product'], make(r) {
     const q = ri(r, 1, 4), p = q + 2, k = p * q;   // x² = 2x + k ⇔ (x − p)(x + q) = 0
     return Object.assign(story('A ball and a ramp', 'Una pelota y una rampa', `A ball's path is y = x² and a ramp is y = 2x + ${k}. Set the two expressions for y equal and find every x where they meet.`, `La trayectoria de una pelota es y = x² y una rampa es y = 2x + ${k}. Iguala las dos expresiones de y y halla cada x donde se cruzan.`, `Solve x² = 2x + ${k}`),
       { solution: [`x² = 2x + ${k}`, `x² ${M} 2x ${M} ${k} = 0`, `${bin(-p)}${bin(q)} = 0`, `x = ${p} or x = ${n(-q)}`], sample: [`x² = 2x + ${k}`, `x² ${M} 2x ${M} ${k} = 0`, `${bin(-p)}${bin(q)} = 0`, `x = ${n(-p)} or x = ${q}`], mistake: 'zero-product' });
@@ -421,32 +421,32 @@ T['seq-arith-write'] = [
 ];
 
 T['seq-arith-find-n'] = [
-  { name: 'which term', level: 1, topic: 'word', word: true, moves: ['write-equation', 'undo-add-sub', 'undo-mult-div'], make(r) {
+  { name: 'which term', level: 1, topic: 'word', word: true, moves: ['write-equation', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'undo-add-sub', 'undo-mult-div', 'undo-add-sub'], make(r) {
     const a = ri(r, 1, 9), d = ri(r, 2, 7), k = ri(r, 6, 15), v = a + (k - 1) * d;
     return Object.assign(story('Which term is it', 'Qué término es', `A sequence has a₁ = ${a} and common difference ${d}, so the nth term is ${a} + ${d}(n ${M} 1). Which term equals ${v}? Write an equation and solve for n.`, `Una sucesión tiene a₁ = ${a} y diferencia común ${d}, así que el término n es ${a} + ${d}(n ${M} 1). ¿Qué término es igual a ${v}? Escribe una ecuación y despeja n.`, `Solve ${a} + ${d}(n ${M} 1) = ${v}`),
       { solution: [`${a} + ${d}(n ${M} 1) = ${v}`, `${d}(n ${M} 1) = ${v - a}`, `n ${M} 1 = ${k - 1}`, `n = ${k}`], sample: [`${a} + ${d}n = ${v}`], mistake: 'word-setup' });
   } },
-  { name: 'distribute first', level: 2, topic: 'word', word: true, moves: ['write-equation', 'distribute', 'undo-add-sub', 'undo-mult-div'], make(r) {
+  { name: 'distribute first', level: 2, topic: 'word', word: true, moves: ['write-equation', 'distribute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'distribute', 'combine-like-terms', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const a = ri(r, 2, 9), d = ri(r, 3, 8), k = ri(r, 5, 14), v = a + (k - 1) * d;
     return Object.assign(story('Term number by distributing', 'Número de término al distribuir', `The nth term of a sequence is ${a} + ${d}(n ${M} 1). Which term equals ${v}? Write an equation and solve for n.`, `El término n de una sucesión es ${a} + ${d}(n ${M} 1). ¿Qué término es igual a ${v}? Escribe una ecuación y despeja n.`, `Solve ${a} + ${d}(n ${M} 1) = ${v}`),
       { solution: [`${a} + ${d}(n ${M} 1) = ${v}`, `${a} + ${d}n ${M} ${d} = ${v}`, `${d}n ${M} ${d - a} = ${v}`.replace(M + ' ' + M, '+ ').replace(/ − 0 /, ' '), `${d}n = ${v - a + d}`, `n = ${k}`], sample: [`${a} + ${d}(n ${M} 1) = ${v}`, `${a} + ${d}n ${M} 1 = ${v}`], mistake: 'distribute-partial' });
   } },
-  { name: 'going down', level: 3, topic: 'word', word: true, moves: ['write-equation', 'undo-add-sub', 'undo-mult-div'], make(r) {
+  { name: 'going down', level: 3, topic: 'word', word: true, moves: ['write-equation', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'undo-add-sub', 'undo-mult-div', 'undo-add-sub'], make(r) {
     const a = ri(r, 40, 90), d = -ri(r, 2, 6), k = ri(r, 5, 12), v = a + (k - 1) * d; if (v <= 0) return null;
     return Object.assign(story('A countdown', 'Una cuenta regresiva', `A sequence has a₁ = ${a} and common difference ${n(d)}, so the nth term is ${a} ${M} ${-d}(n ${M} 1). Which term equals ${v}? Write an equation and solve for n.`, `Una sucesión tiene a₁ = ${a} y diferencia común ${n(d)}, así que el término n es ${a} ${M} ${-d}(n ${M} 1). ¿Qué término es igual a ${v}? Escribe una ecuación y despeja n.`, `Solve ${a} ${M} ${-d}(n ${M} 1) = ${v}`),
       { solution: [`${a} ${M} ${-d}(n ${M} 1) = ${v}`, `${M}${-d}(n ${M} 1) = ${n(v - a)}`, `n ${M} 1 = ${k - 1}`, `n = ${k}`], sample: [`${a} ${M} ${-d}(n ${M} 1) = ${v}`, `${M}${-d}(n ${M} 1) = ${n(v - a)}`, `n ${M} 1 = ${n(1 - k)}`, `n = ${n(2 - k)}`], mistake: 'sign-slip' });
   } },
-  { name: 'rows of seats', level: 1, topic: 'word', word: true, moves: ['write-equation', 'undo-add-sub', 'undo-mult-div'], make(r) {
+  { name: 'rows of seats', level: 1, topic: 'word', word: true, moves: ['write-equation', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'undo-add-sub', 'undo-mult-div', 'undo-add-sub'], make(r) {
     const a = ri(r, 10, 20), d = ri(r, 2, 4), k = ri(r, 5, 15), v = a + (k - 1) * d;
     return Object.assign(story('Which row', 'Qué fila', `Row 1 of a theater has ${a} seats and each row has ${d} more than the one before: row n has ${a} + ${d}(n ${M} 1) seats. Which row has ${v} seats? Write an equation and solve for n.`, `La fila 1 de un teatro tiene ${a} asientos y cada fila tiene ${d} más que la fila de delante: la fila n tiene ${a} + ${d}(n ${M} 1) asientos. ¿Qué fila tiene ${v} asientos? Escribe una ecuación y despeja n.`, `Solve ${a} + ${d}(n ${M} 1) = ${v}`),
       { solution: [`${a} + ${d}(n ${M} 1) = ${v}`, `${d}(n ${M} 1) = ${v - a}`, `n ${M} 1 = ${k - 1}`, `n = ${k}`], sample: [`${a} + ${d}(n ${M} 1) = ${v}`, `${d}(n ${M} 1) = ${v - a}`, `n ${M} 1 = ${v - a - d}`], mistake: 'inverse-operation' });
   } },
-  { name: 'savings goal', level: 2, topic: 'word', word: true, moves: ['write-equation', 'undo-add-sub', 'undo-mult-div'], make(r) {
+  { name: 'savings goal', level: 2, topic: 'word', word: true, moves: ['write-equation', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'undo-add-sub', 'undo-mult-div', 'undo-add-sub'], make(r) {
     const a = pick(r, [10, 15, 20]), d = pick(r, [5, 6, 8]), k = ri(r, 6, 14), v = a + (k - 1) * d;
     return Object.assign(story('Reaching a savings goal', 'Llegar a una meta de ahorro', `Jo has $${a} after week 1 and adds $${d} each week, so after week n Jo has ${a} + ${d}(n ${M} 1) dollars. After which week does Jo have $${v}? Write an equation and solve for n.`, `Jo tiene $${a} después de la semana 1 y agrega $${d} cada semana, así que después de la semana n tiene ${a} + ${d}(n ${M} 1) dólares. ¿Después de qué semana tiene $${v}? Escribe una ecuación y despeja n.`, `Solve ${a} + ${d}(n ${M} 1) = ${v}`),
       { solution: [`${a} + ${d}(n ${M} 1) = ${v}`, `${d}(n ${M} 1) = ${v - a}`, `n ${M} 1 = ${k - 1}`, `n = ${k}`], sample: [`${a} + ${d}(n ${M} 1) = ${v}`, `${d}(n ${M} 1) = ${v + a}`], mistake: 'move-term-sign' });
   } },
-  { name: 'stack height', level: 3, topic: 'word', word: true, moves: ['write-equation', 'distribute', 'undo-add-sub', 'undo-mult-div'], make(r) {
+  { name: 'stack height', level: 3, topic: 'word', word: true, moves: ['write-equation', 'distribute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'distribute', 'combine-like-terms', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const a = ri(r, 6, 12), d = ri(r, 2, 3), k = ri(r, 5, 15), v = a + (k - 1) * d;
     return Object.assign(story('How many cups', 'Cuántos vasos', `One cup is ${a} cm tall and each added cup adds ${d} cm, so n cups are ${a} + ${d}(n ${M} 1) cm tall. How many cups make a stack ${v} cm tall? Write an equation and solve for n.`, `Un vaso mide ${a} cm y cada vaso agregado suma ${d} cm, así que n vasos miden ${a} + ${d}(n ${M} 1) cm. ¿Cuántos vasos hacen una pila de ${v} cm? Escribe una ecuación y despeja n.`, `Solve ${a} + ${d}(n ${M} 1) = ${v}`),
       { solution: [`${a} + ${d}(n ${M} 1) = ${v}`, `${a} + ${d}n ${M} ${d} = ${v}`, `${d}n + ${a - d} = ${v}`, `${d}n = ${v - a + d}`, `n = ${k}`], sample: [`${a} + ${d}(n ${M} 1) = ${v}`, `${a} + ${d}n ${M} ${d} = ${v}`, `${d}n + ${a - d} = ${v}`, `${d}n = ${v + a - d}`], mistake: 'move-term-sign' });
@@ -585,7 +585,7 @@ T['linf-graph-intercepts'] = [
     return Object.assign(story('A negative y-intercept', 'Una intersección negativa con el eje y', `Find the y-intercept of ${a}x + ${b}y = ${n(c)}: put x = 0 and solve for y.`, `Halla la intersección con el eje y de ${a}x + ${b}y = ${n(c)}: pon x = 0 y despeja y.`, `Solve ${a}(0) + ${b}y = ${n(c)}`),
       { solution: [`${a}(0) + ${b}y = ${n(c)}`, `${b}y = ${n(c)}`, `y = ${n(y0)}`], sample: [`${a}(0) + ${b}y = ${n(c)}`, `${b}y = ${n(c)}`, `y = ${n(-y0)}`], mistake: 'sign-slip' });
   } },
-  { name: 'slope-intercept x-intercept', level: 3, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
+  { name: 'slope-intercept x-intercept', level: 3, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const m = ri(r, 2, 5), x0 = nz(r, -5, 5), b = -m * x0;
     return Object.assign(story('Where a line crosses the x-axis', 'Dónde cruza una recta el eje x', `Find the x-intercept of y = ${lin(m, b, 'x')}: put y = 0 and solve for x.`, `Halla la intersección con el eje x de y = ${lin(m, b, 'x')}: pon y = 0 y despeja x.`, `Solve 0 = ${lin(m, b, 'x')}`),
       { solution: [`0 = ${lin(m, b, 'x')}`, `${n(-b)} = ${m}x`, `x = ${n(x0)}`], sample: [`0 = ${lin(m, b, 'x')}`, `${n(b)} = ${m}x`, `x = ${n(-x0)}`], mistake: 'move-term-sign' });
@@ -608,7 +608,7 @@ T['linf-write-equation'] = [
     return Object.assign(story('A falling line through a point', 'Una recta que baja por un punto', `A line has slope ${n(m)} and passes through ${pt(p, q)}. In y = ${n(m)}x + b, put in the point and solve for b.`, `Una recta tiene pendiente ${n(m)} y pasa por ${pt(p, q)}. En y = ${n(m)}x + b, pon el punto y despeja b.`, `Solve ${n(q)} = ${n(m)}(${p}) + b`),
       { solution: [`${n(q)} = ${n(m)}(${p}) + b`, `${n(q)} = ${n(m * p)} + b`, `b = ${b}`], sample: [`${n(q)} = ${n(m)}(${p}) + b`, `${n(q)} = ${-m * p} + b`, `b = ${n(q + m * p)}`], mistake: 'sign-slip' });
   } },
-  { name: 'two points, m and b', level: 3, topic: 'word', word: true, moves: ['substitute', 'add-equations', 'undo-mult-div'], make(r) {
+  { name: 'two points, m and b', level: 3, topic: 'word', word: true, moves: ['substitute', 'add-equations', 'undo-mult-div'], steps: ['add-equations', 'undo-mult-div', 'substitute', 'undo-add-sub'], make(r) {
     const x1 = ri(r, 1, 3), dx = ri(r, 1, 3), m = ri(r, 1, 5), b = nz(r, -6, 6), x2 = x1 + dx, y1 = m * x1 + b, y2 = m * x2 + b;
     return Object.assign(story('A line through two points', 'Una recta por dos puntos', `A line passes through ${pt(x1, y1)} and ${pt(x2, y2)}. Each point gives an equation in y = mx + b. Find m and b.`, `Una recta pasa por ${pt(x1, y1)} y ${pt(x2, y2)}. Cada punto da una ecuación en y = mx + b. Halla m y b.`, sys(`${n(y1)} = ${tm(x1, 'm')} + b`, `${n(y2)} = ${tm(x2, 'm')} + b`)),
       { solution: [`${n(y2 - y1)} = ${tm(dx, 'm')}`, `m = ${m}`, `${n(y1)} = ${m * x1} + b`, `b = ${n(b)}`], sample: [`${n(y2 - y1)} = ${tm(dx, 'm')}`, `m = ${m}`, `${n(y1)} = ${m * x1} + b`, `b = ${n(y1 + m * x1)}`], mistake: 'move-term-sign' });
@@ -714,11 +714,11 @@ T['func-avg-rate'] = [
 ];
 
 T['func-piecewise'] = [
-  { name: 'pick the piece', level: 1, topic: 'word', word: true, moves: ['compare', 'substitute', 'simplify-number'], make(r) {
+  { name: 'pick the piece', level: 1, topic: 'word', word: true, moves: ['compare', 'substitute', 'simplify-number'], steps: ['substitute', 'simplify-number'], make(r) {
     const m = ri(r, 2, 5), b = ri(r, 1, 6), c = ri(r, 1, 9), cut = ri(r, 2, 5), k = cut + ri(r, 1, 4); if (m * k - b === k + c || [m, b, c, cut, k, m * k].includes(m * k - b)) return null;
     return numStory('A function in two pieces', 'Una función en dos partes', `f(x) = ${lin(m, -b, 'x')} when x ≥ ${cut}, and f(x) = x + ${c} when x < ${cut}. Find f(${k}): pick the rule for x = ${k} and use it.`, `f(x) = ${lin(m, -b, 'x')} cuando x ≥ ${cut}, y f(x) = x + ${c} cuando x < ${cut}. Halla f(${k}): elige la regla para x = ${k} y úsala.`, `Evaluate ${lin(m, -b, 'x')} for x = ${k}`, [`${m}(${k}) ${M} ${b}`, n(m * k - b)], [`${k} + ${c}`, n(k + c)], 'inequality-endpoint');
   } },
-  { name: 'at the boundary', level: 2, topic: 'word', word: true, moves: ['compare', 'substitute', 'simplify-number'], make(r) {
+  { name: 'at the boundary', level: 2, topic: 'word', word: true, moves: ['compare', 'substitute', 'simplify-number'], steps: ['substitute', 'simplify-number'], make(r) {
     const m = ri(r, 2, 5), b = ri(r, 1, 6), c = ri(r, 1, 9), cut = ri(r, 2, 6); if (m * cut - b === cut + c || [m, b, c, cut, m * cut].includes(m * cut - b)) return null;
     return numStory('Right at the boundary', 'Justo en la frontera', `f(x) = ${lin(m, -b, 'x')} when x ≥ ${cut}, and f(x) = x + ${c} when x < ${cut}. Find f(${cut}): which rule includes x = ${cut}?`, `f(x) = ${lin(m, -b, 'x')} cuando x ≥ ${cut}, y f(x) = x + ${c} cuando x < ${cut}. Halla f(${cut}): ¿qué regla incluye x = ${cut}?`, `Evaluate ${lin(m, -b, 'x')} for x = ${cut}`, [`${m}(${cut}) ${M} ${b}`, n(m * cut - b)], [`${cut} + ${c}`, n(cut + c)], 'inequality-endpoint');
   } },
@@ -726,11 +726,11 @@ T['func-piecewise'] = [
     const base = pick(r, [2, 3, 5]), per = pick(r, [1, 2]), w = ri(r, 3, 6), extra = ri(r, 1, 3);
     return numStory('A parking fee', 'Una tarifa de estacionamiento', `A lot charges $${base} for the first hour and $${per} for each extra hour or part of an hour, so ${w} hours and ${extra * 10} minutes count as ${w + 1} hours. Find the fee: ${base} + ${per}(${w + 1} ${M} 1).`, `Un estacionamiento cobra $${base} por la primera hora y $${per} por cada hora extra o fracción, así que ${w} horas y ${extra * 10} minutos cuentan como ${w + 1} horas. Halla la tarifa: ${base} + ${per}(${w + 1} ${M} 1).`, `Simplify ${base} + ${per}(${w + 1} ${M} 1)`, [`${base} + ${per}(${w})`, n(base + per * w)], [`${base} + ${per}(${w - 1})`, n(base + per * (w - 1))], 'inequality-endpoint');
   } },
-  { name: 'pick the other piece', level: 1, topic: 'word', word: true, moves: ['compare', 'substitute', 'simplify-number'], make(r) {
+  { name: 'pick the other piece', level: 1, topic: 'word', word: true, moves: ['compare', 'substitute', 'simplify-number'], steps: ['substitute', 'simplify-number'], make(r) {
     const m = ri(r, 2, 5), b = ri(r, 1, 6), c = ri(r, 1, 9), cut = ri(r, 3, 6), k = ri(r, 0, cut - 1); if (m * k - b === k + c || [m, b, c, cut, k, m * k].includes(k + c)) return null;
     return numStory('The lower piece', 'La parte de abajo', `g(x) = ${lin(m, -b, 'x')} when x ≥ ${cut}, and g(x) = x + ${c} when x < ${cut}. Find g(${k}): pick the rule for x = ${k} and use it.`, `g(x) = ${lin(m, -b, 'x')} cuando x ≥ ${cut}, y g(x) = x + ${c} cuando x < ${cut}. Halla g(${k}): elige la regla para x = ${k} y úsala.`, `Evaluate x + ${c} for x = ${k}`, [`${k} + ${c}`, n(k + c)], [`${m}(${k}) ${M} ${b}`, n(m * k - b)], 'inequality-endpoint');
   } },
-  { name: 'evaluate plain', level: 2, topic: 'expression', moves: ['substitute', 'simplify-number'], make(r) {
+  { name: 'evaluate plain', level: 2, topic: 'expression', moves: ['substitute', 'simplify-number'], steps: ['substitute', 'simplify-number'], make(r) {
     const m = ri(r, 2, 5), b = ri(r, 1, 6), k = ri(r, 2, 8); if ([m, b, k, m * k].includes(m * k - b)) return null;
     return { text: `Evaluate ${lin(m, -b, 'x')} for x = ${k}`, solution: [`${m}(${k}) ${M} ${b}`, n(m * k - b)], sample: [`${m}(${k}) ${M} ${b}`, n(m * k + b)], mistake: 'sign-slip' };
   } },

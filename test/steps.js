@@ -238,6 +238,291 @@ ok(T.en['nx-wrong'] === 'That’s not the move this hint has in mind. Try anothe
   console.log('  most common disagreements (labeled <- planned): ' + top.map((k) => k + ' ' + mismatch[k]).join(', '));
 }());
 
+// ------------------------------------------------------------- naming the skills (Part B)
+// moveTaken on every labeled step of the worked examples the page uses (data/examples.json, then data/examples-pool.json
+// for the skills it does not cover: src/examples.js merges them the same way), read from the line before it (or the
+// problem). When it is sure, it must agree with the label (the label is one of the moves it names) at least 95% of the
+// time. How often it is sure is printed per unit (the unit of the example's skill), and never fails the build.
+const X = require('../src/examples.js');
+const SKILLS = require('../data/skills.json');
+const skillById = Object.fromEntries(SKILLS.map((sk) => [sk.id, sk]));
+(function moveTakenOnExamples() {
+  const handSkills = new Set(Object.keys(require('../data/examples.json').skills));
+  const units = {}, wrong = [];
+  let steps = 0, handSteps = 0, sure = 0, agree = 0, two = 0;
+  X.skillsWithExamples().forEach((skill) => X.forSkill(skill).forEach((e) => {
+    const P = S.analyzeProblem(e.problem);
+    e.steps.forEach((st, i) => {
+      if (!st.move) return;
+      steps++;
+      if (handSkills.has(skill)) handSteps++;
+      const u = (skillById[skill] && skillById[skill].unit) || '(no unit)', row = (units[u] = units[u] || { steps: 0, sure: 0, agree: 0 });
+      row.steps++;
+      let r;
+      try { r = ST.moveTaken(P, i === 0 ? null : e.steps[i - 1].line, st.line); } catch (err) { r = { moves: [], sure: false, reason: 'threw: ' + err.message }; }
+      ok(r && typeof r.sure === 'boolean' && Array.isArray(r.moves) && (r.sure ? r.moves.length >= 1 && r.moves.length <= 2 : r.moves.length === 0 && !!r.reason), `moveTaken ${e.problem} step ${i + 1}: a well-formed answer (${JSON.stringify(r)})`);
+      if (!r.sure) return;
+      ok(r.moves.every((m) => !!moveById[m]), `moveTaken ${e.problem} step ${i + 1}: moves from data/moves.json (${r.moves})`);
+      sure++; row.sure++;
+      if (r.moves.length === 2) two++;
+      if (r.moves.includes(st.move)) { agree++; row.agree++; } else wrong.push(`${skill}: ${i === 0 ? e.problem : e.steps[i - 1].line} → ${st.line}: labeled ${st.move}, read ${r.moves}`);
+    });
+  }));
+  ok(handSteps >= 217, `the hand-written examples hold at least 217 labeled steps (${handSteps})`);
+  ok(sure > 0 && agree / sure >= 0.95, `moveTaken agrees with the label at least 95% of the time when it is sure (${agree} of ${sure})`);
+  const pct = (a, b) => (b ? (100 * a / b).toFixed(1) : '0.0') + '%';
+  console.log('moveTaken on the labeled steps of the worked examples (sure: how often it names the move; agrees: of those, how often the label is one of them):');
+  console.log('  unit'.padEnd(22) + 'steps'.padStart(6) + 'sure'.padStart(8) + 'agrees'.padStart(9));
+  Object.keys(units).sort().forEach((u) => { const r = units[u]; console.log(('  ' + u).padEnd(22) + String(r.steps).padStart(6) + pct(r.sure, r.steps).padStart(8) + pct(r.agree, r.sure).padStart(9)); });
+  console.log('  overall'.padEnd(22) + String(steps).padStart(6) + pct(sure, steps).padStart(8) + pct(agree, sure).padStart(9) + `   (${sure} sure of ${steps} steps, ${agree} agree, ${two} name two moves)`);
+  if (wrong.length) console.log('  disagreements: ' + wrong.join('; '));
+}());
+
+// hand cases: [problem, the line before (null: the problem), the line, the moves (null: not sure), opts]
+[
+  ['Solve 3x + 5x + 4 = 20', null, '8x + 4 = 20', ['combine-like-terms']],
+  ['Solve 3x + 5x + 4 = 20', '8x + 4 = 20', '8x = 16', ['undo-add-sub']],
+  ['Solve 3x + 5x + 4 = 20', '8x = 16', 'x = 2', ['undo-mult-div']],
+  ['Solve 3x + 5x + 4 = 20', '8x + 4 = 20', '4x + 2 = 10', ['undo-mult-div']],
+  ['Solve 3x + 5x + 4 = 20', null, '8x = 16', ['undo-add-sub', 'combine-like-terms']],   // two at once, both clear
+  ['Solve 2(x + 3) = 14', null, '2x + 6 = 14', ['distribute']],
+  ['Solve 2(x + 3) + 4x = 20', null, '6x + 6 = 20', ['distribute', 'combine-like-terms']],
+  ['Solve 3(x + 2) = 15', null, 'x + 2 = 5', ['undo-mult-div']],
+  ['Solve −2x ≤ 8', null, 'x ≥ −4', ['flip-inequality']],
+  ['Solve 7 ≥ x + 9', '−2 ≥ x', 'x ≤ −2', ['rewrite-form']],
+  ['Solve x/3 + 2 = 5', null, 'x + 6 = 15', ['clear-fractions']],
+  ['Evaluate 3x + 2 for x = 4', null, '3(4) + 2', ['substitute']],
+  ['Simplify 7 − (x − 4)', null, '7 − x + 4', ['distribute']],
+  ['Simplify (x + 5)(x + 2)', null, 'x² + 7x + 10', ['distribute', 'combine-like-terms']],
+  ['Simplify (5x³)(3x²)', null, '15x^5', ['exponent-rule']],
+  ['Factor 2x + 8', null, '2(x + 4)', ['factor']],
+  ['Solve x² + x − 12 = 0', null, '(x + 4)(x − 3) = 0', ['factor']],
+  ['Solve (x − 2)(x + 7) = 0', null, 'x − 2 = 0 or x + 7 = 0', ['zero-product']],
+  ['Solve x² = 121', null, 'x = ±11', ['square-root']],
+  ['Solve (x − 5)² = 49', 'x − 5 = ±7', 'x = 12 or x = −2', ['undo-add-sub']],
+  ['Solve x² + 10x = 24', null, 'x² + 10x + 25 = 49', ['complete-square']],
+  ['Solve x² − 4x − 1 = 0', null, 'x = (4 ± √20)/2', ['quadratic-formula']],
+  ['Solve x + 1 = x + 2', '1 = 2', 'no solution', ['classify']],
+  ['Solve the system: x + y = 4 and 2x − y = 14', null, '3x = 18', ['add-equations']],
+  ['Solve the system: y = x + 3 and x + 2y = 21', null, 'x + 2(x + 3) = 21', ['substitute']],
+  ['Solve the system: y = 4x + 5 and y = x + 8', null, '4x + 5 = x + 8', ['substitute']],
+  // a substitution written without parentheses that change nothing (review of Part B, finding 4): never add-equations
+  ['Solve y = 2x and x + y = 9', null, 'x + 2x = 9', ['substitute']],
+  ['Solve y = 2x and x + y = 9', null, 'x + (2x) = 9', ['substitute']],
+  ['Solve x + y = 10 and x - y = 2', 'x = 6', '6 + y = 10', ['substitute']],
+  ['Solve the system: y = -3 and 2x + y = 1', null, '2x - 3 = 1', ['substitute']],
+  ['Solve the system: x = -3 and 2x + y = 1', null, '2(-3) + y = 1', ['substitute']],
+  ['Solve x + y = 10 and x - y = 2', null, '2x = 12', ['add-equations']],
+  ['Solve the system: y = x + 3 and x - y = 1', null, 'x - x + 3 = 1', null],
+  ['Solve the system: x = -3 and 2x + y = 1', null, '2 - 3 + y = 1', null],
+  // not sure: arithmetic on numbers alone, two steps the reading can't separate, a reorder, an unchanged copy, a story's
+  // own first line, a graph, a power written as a product, an empty or unreadable line, a problem that can't be read
+  ['Simplify 2 + 3 · 4', null, '2 + 12', null],
+  ['Solve 2x = 6 + 4', null, '2x = 10', null],
+  ['Solve 2x + 4 = 10', null, 'x = 3', null],
+  ['Solve 8 − 2x = 4', null, '−2x + 8 = 4', null],
+  ['Solve 3x + 5x + 4 = 20', '8x + 4 = 20', '8x + 4 = 20', null],
+  ['Solve 2x + 4 = 10', null, 'x + 2 = 5', null, { word: true }],
+  ['Graph y = 2x + 1', null, 'y = 2x + 1', null],
+  ['Solve the system: y = 3 and x + y = 5', 'y = 3', 'x = 2', null],
+  ['Simplify (x + 7)²', null, '(x + 7)(x + 7)', null],
+  ['Solve 2x + 4 = 10', null, '', null],
+  ['Solve 2x + 4 = 10', null, '3x +', null],
+  ['Solve', null, 'x = 3', null]
+].forEach(([text, prev, line, want, opts]) => {
+  const r = ST.moveTaken(text, prev, line, opts), where = `moveTaken hand case ${text}: ${prev || 'the problem'} → "${line}"`;
+  if (want) ok(r.sure && r.moves.join() === want.join(), `${where}: ${want} (got ${r.sure ? r.moves : 'not sure: ' + r.reason})`);
+  else ok(!r.sure && r.moves.length === 0 && typeof r.reason === 'string', `${where}: not sure (got ${JSON.stringify(r)})`);
+});
+// the problem may come read (StepCheck.analyzeProblem) or as text; the answer is the same
+ok(JSON.stringify(ST.moveTaken(S.analyzeProblem('Solve 3x + 5x + 4 = 20'), '8x + 4 = 20', '8x = 16')) === JSON.stringify(ST.moveTaken('Solve 3x + 5x + 4 = 20', '8x + 4 = 20', '8x = 16')), 'moveTaken reads a problem given as text or already read');
+
+// skillForMove: the problem's own skills first, then their prerequisites, nearest first; null when none lists the move
+{
+  const f = ST.skillForMove;
+  const a = f('combine-like-terms', ['lin-combine-first'], SKILLS);
+  ok(a && a.id === 'lin-combine-first' && a.from === 'problem' && a.depth === 0, `skillForMove: the problem's own skill lists the move (${JSON.stringify(a)})`);
+  const b = f('combine-like-terms', ['lin-two-step', 'found-combine-like-terms'], SKILLS);
+  ok(b && b.id === 'found-combine-like-terms' && b.from === 'problem', `skillForMove: the first of the problem's skills that lists it, in order (${JSON.stringify(b)})`);
+  const c = f('combine-like-terms', ['expr-interpret-context'], SKILLS);
+  ok(c && c.id === 'found-combine-like-terms' && c.from === 'prereq' && c.depth === 2, `skillForMove: a prerequisite when no skill of the problem lists it: the move's simplest home under it (${JSON.stringify(c)})`);
+  const c2 = f('add-signed', ['expr-add-sub-poly'], SKILLS);
+  ok(c2 && c2.id === 'found-integer-add-sub' && c2.from === 'prereq' && c2.depth === 3, `skillForMove: the simplest home, however deep (${JSON.stringify(c2)})`);
+  // the problem's own skill keeps a move it lists, unless the move is one of the small ones it only borrowed
+  const d = f('distribute', ['lin-distribute'], SKILLS);
+  ok(d && d.id === 'lin-distribute' && d.from === 'problem', `skillForMove: the problem's skill keeps its own move (${JSON.stringify(d)})`);
+  const d2 = f('undo-add-sub', ['lin-distribute'], SKILLS);
+  ok(d2 && d2.id === 'found-one-step-equation' && d2.from === 'prereq', `skillForMove: a generic move the problem's skill borrowed goes to its simplest home (${JSON.stringify(d2)})`);
+  const d3 = f('undo-mult-div', ['found-one-step-equation'], SKILLS);
+  ok(d3 && d3.id === 'found-one-step-equation' && d3.from === 'problem' && d3.depth === 0, `skillForMove: the problem's skill is the generic move's clear home (${JSON.stringify(d3)})`);
+  const d4 = f('undo-add-sub', ['lin-distribute'], SKILLS, { config: { naming: { genericMoves: [] } } });
+  ok(d4 && d4.id === 'lin-distribute', `skillForMove: with no generic moves in the config the problem's skill keeps every move it lists (${JSON.stringify(d4)})`);
+  // a system's small steps: the simplest home, never a skill that only borrowed the move (the reviewer's lin-distribute)
+  const d5 = f('undo-add-sub', ['sys-elimination'], SKILLS), d6 = f('combine-like-terms', ['sys-substitution'], SKILLS);
+  ok(d5 && d5.id === 'found-one-step-equation' && d6 && d6.id === 'found-combine-like-terms', `skillForMove: a system's undo step and combine step (${JSON.stringify([d5, d6])})`);
+  // naming.notHome: reading a term lists combining, but no step is "reading a term"
+  const d7 = f('combine-like-terms', ['sys-substitution'], SKILLS, { config: { naming: { notHome: [] } } });
+  ok(d7 && d7.id === 'found-term-meaning', `skillForMove: without notHome the root that lists the move would win (${JSON.stringify(d7)})`);
+  // an inequality's step goes to an inequality skill when one fits; an equation's to one that isn't
+  const e1 = f('undo-add-sub', ['lin-ineq-flip'], SKILLS, { inequality: true }), e2 = f('undo-add-sub', ['lin-ineq-two-step'], SKILLS, { inequality: true });
+  const e3 = f('undo-add-sub', ['lin-ineq-flip'], SKILLS);
+  ok(e1 && e1.id === 'lin-ineq-two-step' && e2 && e2.id === 'lin-ineq-two-step' && e2.from === 'problem' && e3 && e3.id === 'found-one-step-equation', `skillForMove: inequality steps (${JSON.stringify([e1, e2, e3])})`);
+  ok(f('combine-like-terms', ['lin-two-step'], SKILLS) === null, 'skillForMove: null when neither the problem\'s skills nor anything under them lists the move');
+  ok(f('quadratic-formula', [], SKILLS) === null && f(null, ['lin-two-step'], SKILLS) === null && f('distribute', ['no-such-skill'], SKILLS) === null, 'skillForMove: null with no skills, no move, or an unknown skill: it never invents one');
+  const byId = f('combine-like-terms', ['lin-combine-first'], skillById);
+  ok(byId && byId.id === 'lin-combine-first', 'skillForMove takes the map as a list or by id');
+  // every prerequisite it names really lists the move and sits under the problem's skill
+  let checked = 0;
+  D.problems.slice(0, 120).forEach((p) => (p.skills || []).length && MOVES.forEach((m) => {
+    const r = f(m.id, p.skills, SKILLS);
+    if (!r) return;
+    checked++;
+    ok(skillById[r.id].moves.includes(m.id), `skillForMove ${p.id} ${m.id}: ${r.id} lists the move`);
+  }));
+  ok(checked > 100, `skillForMove over the bank's skills and every move (${checked} answers checked)`);
+}
+
+// skillsUsed: the problem's skills plus the skills of the steps it was sure about, each with where it came from
+{
+  const text = 'Solve 2(x + 3) + 4x = 20', own = D.skillsFor(text, S);
+  const u = ST.skillsUsed(text, ['6x + 6 = 20', '6x = 14', 'x = 7/3'], { skills: own, map: SKILLS });
+  ok(u.ok && u.problem.join() === own.join(), `skillsUsed: the problem's own skills (${u.problem})`);
+  ok(u.steps.length === 3 && u.steps[0].from === 0 && u.steps[0].to === 1 && u.steps[1].from === 1 && u.steps[1].to === 2, 'skillsUsed: one step per line, from the problem (0) and then from line to line');
+  ok(u.steps[0].sure && u.steps[0].moves.join() === 'distribute,combine-like-terms' && u.steps[0].skills.every((x) => skillById[x.id].moves.includes(x.move)), `skillsUsed: a step's moves and their skills (${JSON.stringify(u.steps[0])})`);
+  ok(u.skills[0].from === 'problem' && u.skills.every((e) => e.from === 'problem' || e.from === 'step') && u.skills.some((e) => e.steps.includes(1)), `skillsUsed: each skill with where it came from (${JSON.stringify(u.skills)})`);
+  // a line after the first one that doesn't follow is never read; an unchanged copy is no step
+  const v = ST.skillsUsed('Solve 3x + 5x + 4 = 20', ['3x + 5x + 4 = 20', '8x + 4 = 20', '8x = 20', 'x = 2.5'], { skills: ['lin-combine-first'], map: SKILLS });
+  ok(v.steps.length === 1 && v.steps[0].from === 1 && v.steps[0].to === 2 && v.steps[0].moves.join() === 'combine-like-terms', `skillsUsed: a copied line is no step, and nothing after a line that doesn't follow (${JSON.stringify(v.steps)})`);
+  // a step whose move no skill of the problem (or under it) lists: the move stays, unmapped, never a guessed skill
+  const w = ST.skillsUsed('Solve 3x + 5x + 4 = 20', ['8x + 4 = 20'], { skills: ['lin-two-step'], map: SKILLS });
+  ok(w.steps[0].sure && w.steps[0].skills.length === 0 && w.steps[0].unmapped.join() === 'combine-like-terms' && w.skills.length === 1, `skillsUsed: a move with no skill here stays unmapped (${JSON.stringify(w.steps[0])})`);
+  // a step from a prerequisite joins the list as a step skill
+  const y = ST.skillsUsed('Solve the system: y = x + 3 and x + 2y = 21', ['x + 2(x + 3) = 21', '3x + 6 = 21', '3x = 15', 'x = 5'], { skills: ['sys-substitution'], map: SKILLS });
+  ok(y.steps.length === 4 && y.steps[0].moves.join() === 'substitute' && y.steps[0].skills[0].id === 'sys-substitution', `skillsUsed on a system: substitute first (${JSON.stringify(y.steps[0])})`);
+  ok(y.skills.some((e) => e.from === 'step' && e.id !== 'sys-substitution'), `skillsUsed on a system: the steps' prerequisite skills join (${y.skills.map((e) => e.id + ':' + e.from)})`);
+  ok(!ST.skillsUsed('Solve', ['x = 1'], { skills: [], map: SKILLS }).ok, 'skillsUsed: a problem that can\'t be read gives nothing');
+}
+
+// compareSkills: each outcome
+{
+  const step = { sure: true, moves: ['combine-like-terms'], skills: [{ id: 'lin-combine-first', move: 'combine-like-terms' }] };
+  const c = (picks, seen, opts) => ST.compareSkills(picks, seen, SKILLS, opts);
+  let r = c(['lin-combine-first'], step);
+  ok(r.sure && r.results.length === 1 && r.results[0].result === 'match' && r.missed.length === 0, `compareSkills: match (${JSON.stringify(r)})`);
+  r = c(['found-combine-like-terms'], step);
+  ok(r.results[0].result === 'close' && r.results[0].seen === 'lin-combine-first' && r.results[0].move === 'combine-like-terms' && r.missed.length === 0, `compareSkills: close, the same move one level down (${JSON.stringify(r)})`);
+  r = c(['lin-vars-both-sides'], step);
+  ok(r.results[0].result === 'close', `compareSkills: close, the same move one level up (${JSON.stringify(r)})`);
+  r = c(['lin-vars-both-sides'], step, { config: { naming: { closeDepth: 0 } } });
+  ok(r.results[0].result === 'different', `compareSkills: closeDepth 0 turns close off above the seen skill (${JSON.stringify(r)})`);
+  r = c(['found-combine-like-terms'], step, { config: { naming: { closeDepth: 0 } } });
+  ok(r.results[0].result === 'close', `compareSkills: a skill under the seen skill that lists the move is close at any closeDepth (${JSON.stringify(r)})`);
+  r = c(['found-term-meaning'], step);
+  ok(r.results[0].result === 'close', `compareSkills: close three links down, still under the seen skill (${JSON.stringify(r)})`);
+  // the same tier: a seen skill's `also` is a match
+  r = c(['found-distribute'], { sure: true, moves: ['distribute'], skills: [{ id: 'lin-distribute', move: 'distribute', also: ['found-distribute'] }] });
+  ok(r.results[0].result === 'match' && r.results[0].seen === 'lin-distribute' && r.missed.length === 0, `compareSkills: a skill in the seen skill's also list is a match (${JSON.stringify(r)})`);
+  // under the problem's skills: close at any depth (the problem from seen.problem or opts.problem)
+  const borrowed = { sure: true, moves: ['undo-mult-div'], problem: ['lin-distribute'], skills: [{ id: 'found-one-step-equation', move: 'undo-mult-div' }] };
+  r = c(['lin-two-step'], borrowed, { config: { naming: { closeDepth: 0 } } });
+  ok(r.results[0].result === 'close' && r.results[0].seen === 'found-one-step-equation', `compareSkills: a skill under the problem's skill that lists the move is close (${JSON.stringify(r)})`);
+  r = c(['lin-distribute'], borrowed, { config: { naming: { closeDepth: 0 } } });
+  ok(r.results[0].result === 'close', `compareSkills: the problem's own skill that lists the move is close (${JSON.stringify(r)})`);
+  r = c(['quad-zero-product'], borrowed);
+  ok(r.results[0].result === 'different', `compareSkills: a skill that lists the move but has nothing to do with the problem is different (${JSON.stringify(r)})`);
+  r = c(['lin-two-step'], { sure: true, moves: ['undo-mult-div'], skills: [{ id: 'found-one-step-equation', move: 'undo-mult-div' }] }, { problem: ['lin-distribute'], config: { naming: { closeDepth: 0 } } });
+  ok(r.results[0].result === 'close', `compareSkills: the problem's skills from opts.problem (${JSON.stringify(r)})`);
+  r = c(['expr-add-sub-poly'], step);
+  ok(r.results[0].result === 'different', `compareSkills: the same move far away on the tree is different, not close (${JSON.stringify(r)})`);
+  r = c(['found-one-step-equation'], step);
+  ok(r.results[0].result === 'different' && r.results[0].seen === 'lin-combine-first' && r.results[0].move === 'combine-like-terms' && r.missed.length === 0, `compareSkills: different, the checker saw another move (${JSON.stringify(r)})`);
+  r = c(['found-one-step-equation', 'found-powers'], step);
+  ok(r.results[0].result === 'different' && r.results[1].result === 'extra' && r.results[1].seen === null, `compareSkills: a pick past the seen skills is extra (${JSON.stringify(r)})`);
+  r = c(['lin-combine-first', 'found-powers'], step);
+  ok(r.results[0].result === 'match' && r.results[1].result === 'extra', `compareSkills: a match and an extra (${JSON.stringify(r)})`);
+  r = c([], step);
+  ok(r.results.length === 0 && r.missed.length === 1 && r.missed[0].id === 'lin-combine-first' && r.missed[0].move === 'combine-like-terms', `compareSkills: missed, nothing picked (${JSON.stringify(r)})`);
+  const two = { sure: true, moves: ['distribute', 'combine-like-terms'], skills: [{ id: 'lin-distribute', move: 'distribute' }, { id: 'found-combine-like-terms', move: 'combine-like-terms' }] };
+  r = c(['lin-distribute'], two);
+  ok(r.results[0].result === 'match' && r.missed.length === 1 && r.missed[0].id === 'found-combine-like-terms', `compareSkills: one of two seen named, the other missed (${JSON.stringify(r)})`);
+  r = c(['lin-distribute'], { sure: false, moves: [], skills: [] });
+  ok(!r.sure && r.results[0].result === 'notsure' && r.missed.length === 0, `compareSkills: the checker isn't sure, the pick stands (${JSON.stringify(r)})`);
+  r = c(['lin-distribute', 'lin-distribute', ''], step);
+  ok(r.results.length === 1, 'compareSkills: a repeated or empty pick counts once');
+  // the whole problem: seen as the skill list of skillsUsed
+  const u = ST.skillsUsed('Solve 2(x + 3) + 4x = 20', ['6x + 6 = 20', '6x = 14', 'x = 7/3'], { skills: D.skillsFor('Solve 2(x + 3) + 4x = 20', S), map: SKILLS });
+  r = c(u.skills.map((e) => e.id), { sure: true, skills: u.skills });
+  ok(r.results.every((x) => x.result === 'match') && r.missed.length === 0, `compareSkills: the whole problem, every skill named (${JSON.stringify(r)})`);
+  ok(JSON.stringify(step) === JSON.stringify({ sure: true, moves: ['combine-like-terms'], skills: [{ id: 'lin-combine-first', move: 'combine-like-terms' }] }), 'compareSkills changes nothing it is given');
+}
+
+// realistic picks (review of Part B, finding 1): a "natural" pick for a step never reads Different. The reviewer's
+// examples by hand, then every bank step the checker is sure of: each skill that lists the move the checker saw and is
+// the problem's own skill or sits under it is a natural pick (the one a student who knows the move could tap)
+{
+  const SK = {}; SKILLS.forEach((sk) => { SK[sk.id] = sk; });
+  const used = (text, lines, skills) => ST.skillsUsed(text, lines, { skills: skills || D.skillsFor(text, S, { prereqs: Object.fromEntries(SKILLS.map((sk) => [sk.id, sk.prerequisites || []])) }), map: SKILLS });
+  const res = (u, i, pick) => ST.compareSkills([pick], u.steps[i], SKILLS).results[0];
+  let u = used('Solve 2(x + 3) = 14', ['2x + 6 = 14', '2x = 8', 'x = 4'], ['lin-distribute']);
+  ok(res(u, 1, 'found-one-step-equation').result === 'match' && res(u, 2, 'found-one-step-equation').result === 'match', 'picks: "Solve a one-step linear equation" for 2x + 6 = 14 → 2x = 8 and 2x = 8 → x = 4 is a match');
+  ok(res(u, 1, 'lin-two-step').result === 'close' && res(u, 2, 'lin-distribute').result === 'close' && res(u, 0, 'found-distribute').result === 'close', 'picks: the problem\'s own skill and the skills under it that list the move are close');
+  ok(res(u, 0, 'lin-distribute').result === 'match' && res(u, 1, 'quad-zero-product').result === 'different', 'picks: the problem\'s skill for its own move matches; a skill from another unit is different');
+  u = used('Solve x + y = 10 and x - y = 2', ['2x = 12', 'x = 6', '6 + y = 10', 'y = 4'], ['sys-elimination']);
+  ok(u.steps[2].sure && u.steps[2].skills[0].id === 'sys-elimination' && u.steps[3].skills[0].id === 'found-one-step-equation' && !u.skills.some((e) => e.id === 'lin-distribute'), `picks: a system's back-substitution and its last step (${u.steps.map((st) => st.skills.map((x) => x.id)).join(' | ')})`);
+  ok(res(u, 3, 'found-one-step-equation').result === 'match' && res(u, 3, 'sys-substitution').seen === 'found-one-step-equation', 'picks: "6 + y = 10 → y = 4" is a one-step equation, whatever is picked');
+  u = used('Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', '8x = 16', 'x = 2'], ['lin-combine-first']);
+  ok(u.steps.map((st) => st.skills[0].id).join() === 'lin-combine-first,found-one-step-equation,found-one-step-equation', `picks: 3x + 5x + 4 = 20, the skill of each step (${u.steps.map((st) => st.skills[0].id)})`);
+  ok(res(u, 0, 'lin-combine-first').result === 'match' && res(u, 0, 'found-combine-like-terms').result === 'close' && res(u, 2, 'lin-combine-first').result === 'close' && res(u, 2, 'lin-two-step').result === 'close', 'picks: 3x + 5x + 4 = 20, "Combine like terms first" matches line 1 and is close on line 3');
+  u = used('Solve y = 2x and x + y = 9', ['x + 2x = 9', '3x = 9', 'x = 3', 'y = 6'], ['sys-substitution']);
+  ok(u.steps[0].skills[0].id === 'sys-substitution' && res(u, 0, 'sys-substitution').result === 'match' && u.steps[1].skills[0].id === 'found-combine-like-terms', `picks: a substitution with no parentheses names substitution (${u.steps.map((st) => st.skills.map((x) => x.id)).join(' | ')})`);
+  u = used('Solve -2x + 5 > 11', ['-2x > 6', 'x < -3'], ['lin-ineq-flip']);
+  ok(u.steps[0].skills[0].id === 'lin-ineq-two-step' && res(u, 0, 'found-one-step-equation').result === 'close', 'picks: an inequality\'s undo step stays on an inequality skill; the one-step equation is close');
+  // the whole bank
+  const tally = { match: 0, close: 0, different: 0, extra: 0, notsure: 0 }, perUnit = {}, ownTally = { match: 0, close: 0, different: 0 };
+  let sureSteps = 0, mapped = 0, diffs = [];
+  D.problems.forEach((p) => {
+    if (!p.solution || !(p.skills || []).length) return;
+    const text = p.target || p.text, P = S.analyzeProblem(text);
+    if (!P.ok) return;
+    const uu = ST.skillsUsed(P, p.solution, { skills: p.skills, map: SKILLS, word: !!p.story });
+    const under = new Set(p.skills), stack = p.skills.slice();
+    while (stack.length) { const x = stack.pop(); (SK[x] ? SK[x].prerequisites || [] : []).forEach((q) => { if (!under.has(q)) { under.add(q); stack.push(q); } }); }
+    const unit = SK[p.skills[0]] ? SK[p.skills[0]].unit : '?';
+    uu.steps.forEach((st) => {
+      if (!st.sure) return;
+      sureSteps++;
+      if (!st.skills.length) return;
+      mapped++;
+      // every skill a seen step names lists that step's move and is the problem's skill or under it (never unrelated)
+      st.skills.forEach((x) => ok(SK[x.id].moves.includes(x.move) && under.has(x.id), `picks ${p.id}: step ${st.to} ${x.id} lists ${x.move} and sits under the problem`));
+      st.skills.forEach((x) => [...under].filter((id) => SK[id] && SK[id].moves.includes(x.move)).forEach((id) => {
+        const r = ST.compareSkills([id], { sure: true, moves: st.moves, problem: st.problem, skills: [x] }, SKILLS).results[0];
+        tally[r.result]++;
+        (perUnit[unit] = perUnit[unit] || { match: 0, close: 0, different: 0 })[r.result] = ((perUnit[unit] || {})[r.result] || 0) + 1;
+        if (p.skills.includes(id)) ownTally[r.result] = (ownTally[r.result] || 0) + 1;
+        if (r.result === 'different' && diffs.length < 5) diffs.push(`${p.id} step ${st.to}: ${id} for ${x.id} (${x.move})`);
+      }));
+    });
+  });
+  ok(tally.different === 0 && tally.match > 0 && tally.close > 0, `picks: no natural pick over the bank is Different (${diffs.join('; ')})`);
+  console.log(`Naming, realistic picks over the bank: ${sureSteps} steps the checker is sure of (${mapped} on a skill); natural picks (a skill under the problem that lists the step's move): match ${tally.match}, close ${tally.close}, different ${tally.different}; the problem's own skill as the pick: match ${ownTally.match}, close ${ownTally.close}, different ${ownTally.different}`);
+  console.log('  by unit (match / close / different): ' + Object.keys(perUnit).sort().map((k) => `${k} ${perUnit[k].match || 0}/${perUnit[k].close || 0}/${perUnit[k].different || 0}`).join(', '));
+}
+
+// the naming words (Part B), English and Spanish: a "what it does" phrase for every move, and the feedback filled in
+{
+  MOVES.forEach((m) => ok(T.en['nm-what-' + m.id] && T.es['nm-what-' + m.id], `nm-what-${m.id}: what the move does, in both languages`));
+  const filled = t('en', 'nm-different', { move: moveById['combine-like-terms'].name, n: 2, what: t('en', 'nm-what-combine-like-terms') });
+  ok(filled === 'The checker saw “Combine like terms” on line 2: putting terms of the same kind together on one side.', `the Different sentence reads "${filled}"`);
+  const filledEs = t('es', 'nm-different', { move: moveById['combine-like-terms'].es, n: 2, what: t('es', 'nm-what-combine-like-terms') });
+  ok(filledEs === 'El revisor vio «Combinar términos semejantes» en la línea 2: juntar los términos del mismo tipo en un lado.', `the Spanish Different sentence reads "${filledEs}"`);
+  ['nm-match', 'nm-close', 'nm-different', 'nm-different-whole', 'nm-extra', 'nm-missed', 'nm-missed-whole', 'nm-notsure', 'nm-xp'].forEach((k) => ['en', 'es'].forEach((lang) => {
+    const w = t(lang, k, { skill: 'X', move: 'Y', what: 'z', n: 2, p: 1 });
+    ok(w.split(/[.!?](\s|$)/).filter((x) => x && x.trim()).length <= 2 && !/\b(wrong|incorrect|failed|incorrecto|incorrecta|fallaste)\b/i.test(w), `${k} (${lang}): short and kind: "${w}"`);
+  }));
+  ok(CFG.naming && typeof CFG.naming.closeDepth === 'number', 'the config holds the naming numbers (naming.closeDepth)');
+}
+
 // config and code
 ok(CFG.next.levels === 4 && CFG.next.menuSize >= 3 && CFG.next.idleSeconds > 0 && CFG.tries.name < CFG.tries.warm && CFG.warm.questions === 3, 'the config holds the numbers');
 ['steps.js', 'steps-config.js'].forEach((f) => {

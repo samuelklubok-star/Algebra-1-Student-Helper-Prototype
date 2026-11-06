@@ -180,11 +180,17 @@ function exampleFrom(c, tpl, level, skillId) {
   const graph = (() => { try { return S.analyzeProblem(problem).kind === 'graph'; } catch (e) { return false; } })();
   if (!VERBS_ES.test(problem) && !WRITE_ES.test(problem) && !fromWords && !graph) return null;
   let lines = c.solution.slice();
-  if (lines.length > 1 && norm(lines[0]) === norm(body(problem))) lines = lines.slice(1);   // a story's setup line is the problem itself
+  // a template's `steps` names the move of each solution line (the setup line included); without it, the template's
+  // `moves` are spread over the lines in order (the older way, a guess for any line past the list)
+  // (`steps` may be a function of the candidate, for a template whose solution length varies)
+  const named = typeof tpl.steps === 'function' ? tpl.steps(c) : tpl.steps;
+  if (named != null && (!Array.isArray(named) || named.length !== lines.length || !named.every((m) => moveById[m]))) throw new Error(`${skillId} "${tpl.name}": steps does not name one move of data/moves.json for each of the ${lines.length} solution lines`);
+  let perLine = Array.isArray(named) ? named.slice() : null;
+  if (lines.length > 1 && norm(lines[0]) === norm(body(problem))) { lines = lines.slice(1); if (perLine) perLine = perLine.slice(1); }   // a story's setup line is the problem itself
   const moves = (tpl.moves || []).filter((m) => moveById[m] && (fromWords || m !== 'write-equation'));
   if (!moves.length) return null;
   const steps = lines.map((line, i) => {
-    const m = moves.length === lines.length ? moves[i] : moves[Math.min(i, moves.length - 1)];
+    const m = perLine ? perLine[i] : moves.length === lines.length ? moves[i] : moves[Math.min(i, moves.length - 1)];
     return { line, move: m, why: moveById[m].description, whyEs: moveById[m].descriptionEs };
   });
   const v = S.verifyExample(problem, lines);

@@ -70,6 +70,10 @@
       // sends guess: { firstTry }, keeping the first check per problem in memory for the visit). A later right answer is
       // fine and kind, but counts toward nothing and is never help. `firstTry: false` turns this rule off.
       guess: { firstTry: true },
+      // Naming the skills (Part B): a step the student names on the tree as the checker saw it ("match") counts like a
+      // step explained in their own words for the done rule when this is true; false keeps the done rule exactly as it
+      // was. Either way each node counts "Named it on your own" for the visit (a close pick counts half).
+      identifyCountsAsExplained: false,
       interpret: {
         skills: ['expr-interpret-context', 'func-interpret-notation', 'func-domain-context', 'linf-interpret', 'quad-interpret-context',
           'stat-compare-distributions', 'stat-interpret-slope-intercept', 'stat-correlation-causation', 'exp-compare-growth'],
@@ -112,7 +116,11 @@
       // a problem solved with no help (solvedAlone) or with help (solvedWithHelp: smaller, never zero; Algebra 1 plan,
       // Part 2, item 5), a skill done, the daily quest, a launch (a branch's boss problem solved with no help).
       // Nothing is ever taken away: no kind is zero or negative, and no hint costs XP.
-      xp: { attempt: 2, fixed: 10, solvedAlone: 10, solvedWithHelp: 4, skillDone: 100, quest: 50, launch: 200 },
+      // Naming the skills (Part B): `named` for each skill named as the checker saw it, `namedClose` for a close pick (the
+      // right move, a nearby skill on the tree), at most `namedCap` XP from naming per problem. A miss, an extra pick or
+      // "I'm not sure" costs nothing.
+      xp: { attempt: 2, fixed: 10, solvedAlone: 10, solvedWithHelp: 4, skillDone: 100, quest: 50, launch: 200, named: 2, namedClose: 1 },
+      namedCap: 6,
       // A streak counts days with at least one problem solved. A freeze day covers one missed day; one is earned at
       // every `freezeEvery` days of streak, `maxFreezes` at most.
       streak: { freezeEvery: 7, maxFreezes: 3 },

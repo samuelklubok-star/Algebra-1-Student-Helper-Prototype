@@ -10,6 +10,8 @@
  *  - xp(meta, kind) -> meta with the XP for an attempt, a fixed line, a problem solved with no help ('solvedAlone') or
  *    with help ('solvedWithHelp', smaller, never zero: Part 2, item 5), a done skill, the quest, a launch. XP only
  *    ever goes up: an unknown kind adds nothing, and nothing is taken away.
+ *  - namedXp(meta, comparisons, given) -> { meta, xp }: the XP for naming the skills of a problem (Part B): `xp.named`
+ *    per match, `xp.namedClose` per close pick, capped at `namedCap` per problem (given: the XP it earned already).
  *  - dayDone(meta, today) -> meta after a day with a problem solved: the streak goes on (a missed day uses a freeze
  *    day, if there is one; otherwise the streak starts again at 1), and a freeze day is earned every `freezeEvery` days.
  *    streakNow(meta, today): the streak as it stands today (0 when it has lapsed with no freeze days to cover it).
@@ -74,6 +76,27 @@
     var m = copy(meta);
     m.xp = (m.xp || 0) + (G.xp[kind] || 0);
     return m;
+  }
+  // Naming the skills (Part B): the XP a comparison earns (src/steps.js compareSkills: one, a list of them, or their
+  // results), `xp.named` per match and `xp.namedClose` per close pick, at most `namedCap` for the problem counting the
+  // `given` XP it already earned from naming. A result with `from` (the whole problem's match of a skill a step named as
+  // close or different) earns only the difference: an upgrade, never the same skill paid twice.
+  // -> { meta (XP up, never down), xp: the XP added }. Nothing else counts.
+  function namedXp(meta, comparisons, given) {
+    var list = [], gained = 0, m = copy(meta);
+    var worth = function (r) { return r === 'match' ? (G.xp.named || 0) : r === 'close' ? (G.xp.namedClose || 0) : 0; };
+    var add = function (c) {
+      if (!c) return;
+      if (c instanceof Array) { c.forEach(add); return; }
+      if (c.results instanceof Array) { c.results.forEach(add); return; }
+      if (typeof c.result === 'string') list.push(c);
+    };
+    add(comparisons);
+    list.forEach(function (c) { gained += Math.max(0, worth(c.result) - (typeof c.from === 'string' ? worth(c.from) : 0)); });
+    var room = Math.max(0, (typeof G.namedCap === 'number' ? G.namedCap : Infinity) - Math.max(0, Number(given) || 0));
+    gained = Math.max(0, Math.min(gained, room));
+    m.xp = (m.xp || 0) + gained;
+    return { meta: m, xp: gained };
   }
   function streakNow(meta, today) {
     var gap = days(meta.streakDay, today);
@@ -146,6 +169,6 @@
     return { day: today, skill: pathIds[0] || null, need: G.quest.problems, refresh: leastFresh || null, solved: 0, refreshed: false, done: false };
   }
 
-  return { weights: weights, regentsReady: regentsReady, path: path, xp: xp, dayDone: dayDone, streakNow: streakNow, abilitiesFor: abilitiesFor,
+  return { weights: weights, regentsReady: regentsReady, path: path, xp: xp, namedXp: namedXp, dayDone: dayDone, streakNow: streakNow, abilitiesFor: abilitiesFor,
     rocketParts: rocketParts, rocket: rocket, bosses: bosses, quest: quest, category: category, days: days, config: G };
 }));
