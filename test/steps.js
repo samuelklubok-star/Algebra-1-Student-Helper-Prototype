@@ -403,6 +403,40 @@ ok(JSON.stringify(ST.moveTaken(S.analyzeProblem('Solve 3x + 5x + 4 = 20'), '8x +
   ok(!ST.skillsUsed('Solve', ['x = 1'], { skills: [], map: SKILLS }).ok, 'skillsUsed: a problem that can\'t be read gives nothing');
 }
 
+// Used skills ("What you just practiced" in src/app.js lights them after a finished problem): the ids of skillsUsed on the
+// student's own lines, the main skill first, then only the skills of steps moveTaken was sure about
+{
+  const pre = Object.fromEntries(SKILLS.map((sk) => [sk.id, sk.prerequisites || []]));
+  const lit = (text, lines, skills, word) => { const u = ST.skillsUsed(text, lines, { skills: skills || D.skillsFor(text, S, { prereqs: pre }), map: SKILLS, word: !!word }); return u.ok ? u.skills.map((e) => e.id) : []; };
+  const same = (got, want, what) => ok(got.join() === want.join(), `used skills: ${what} (${got.join(', ')})`);
+  same(lit('Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', '8x = 16', 'x = 2']), ['lin-combine-first', 'found-one-step-equation'], '3x + 5x + 4 = 20 lights combining first and a one-step equation');
+  same(lit('Solve 2(x + 3) = 14', ['2x + 6 = 14', '2x = 8', 'x = 4']), ['lin-distribute', 'found-one-step-equation'], '2(x + 3) = 14 lights the distributive property and a one-step equation');
+  same(lit('Solve the system: y = x + 3 and x + 2y = 21', ['x + 2(x + 3) = 21', '3x + 6 = 21', '3x = 15', 'x = 5'], ['sys-substitution']),
+    ['sys-substitution', 'found-distribute', 'found-combine-like-terms', 'found-one-step-equation'], 'a system by substitution lights its steps\' skills under it');
+  same(lit('Solve x^2 - 5x + 6 = 0', ['(x - 2)(x - 3) = 0', 'x - 2 = 0 or x - 3 = 0', 'x = 2 or x = 3']).slice(0, 1), ['quad-factor-solve'], 'a quadratic by factoring keeps its own skill first');
+  const quad = D.problems.find((p) => p.id === 'quad-1');
+  same(lit(quad.text, quad.solution, quad.skills), ['quad-factor-solve', 'found-one-step-equation'], 'quad-1 (a quadratic from the bank) lights its skill and a one-step equation');
+  // a meaning question: its lines are picks, so only the problem's own skill is used
+  const mean = D.problems.find((p) => S.analyzeProblem(p.text).kind === 'interpret' && p.skills.length === 1);
+  same(lit(mean.text, mean.solution, mean.skills), mean.skills, 'a meaning question (' + mean.id + ') lights only the problem\'s skill');
+  // never a skill a step wasn't sure of: an unread line adds nothing
+  same(lit('Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', 'x = 7'], ['lin-combine-first']), ['lin-combine-first'], 'a line that doesn\'t follow adds no skill, and neither does any line after it');
+  // the bank: how many problems light more than one skill on their own solutions (printed; it moves with the content)
+  let more = 0, regions = 0, all = 0;
+  const unitOf = Object.fromEntries(SKILLS.map((sk) => [sk.id, sk.unit]));
+  D.problems.forEach((p) => {
+    if (!p.solution || !(p.skills || []).length) return;
+    const text = p.target || p.text;
+    if (!S.analyzeProblem(text).ok) return;
+    all++;
+    const ids = lit(text, p.solution, p.skills, !!p.story);
+    ok(ids[0] === p.skills[0] && ids.every((id) => unitOf[id]), `used skills ${p.id}: the main skill first, every id on the map`);
+    if (ids.length > 1) more++;
+    if (new Set(ids.map((id) => unitOf[id])).size > 1) regions++;
+  });
+  console.log(`Used skills: ${more} of ${all} bank problems light more than one skill on their own solutions (${regions} across more than one region)`);
+}
+
 // compareSkills: each outcome
 {
   const step = { sure: true, moves: ['combine-like-terms'], skills: [{ id: 'lin-combine-first', move: 'combine-like-terms' }] };
@@ -545,6 +579,152 @@ ok(CFG.next.levels === 4 && CFG.next.menuSize >= 3 && CFG.next.idleSeconds > 0 &
   ok(shown > 0 && own === 0, `vertex form, h < 0: ${own} of ${shown} template examples show the student's own square (x + 1)²`);
 }
 
+// sameProblem (used skills review, 5 of 5): after "Show the skills it used", the same problem typed again another way
+// offers no naming, and any different problem still does. The engine reads both problems.
+let samePairs = 0, sameBank = 0, sameBankCompared = 0, templateSummary = 'template check: not run';
+if (ok(typeof ST.sameProblem === 'function' && typeof ST.readProblem === 'function', 'sameProblem and readProblem are exported')) {
+  const R = ST.readProblem, same = (a, b) => { const A = R(a), B = R(b), s1 = ST.sameProblem(A, B), s2 = ST.sameProblem(B, A); samePairs++; ok(s1 === s2, `sameProblem is symmetric: "${a}" / "${b}"`); return s1; };
+  const SAME = [
+    // the old text key's bypasses
+    ['Solve the system: y = 2x + 1 and x + y = 7', 'y = 2x + 1, x + y = 7'], ['Solve the system: y = 2x + 1 and x + y = 7', 'y = 2x + 1; x + y = 7'],
+    ['y = 2x + 1 and x + y = 7', 'x + y = 7 and y = 2x + 1'], ['25 + 8w = 89', '89 = 8w + 25'],
+    ['3x + 5x + 4 = 20', '(3x + 5x + 4) = 20'], ['3x + 5x + 4 = 20', '3x + 5x + 4 = (20)'], ['3x + 5x + 4 = 20', '3x+5x+4 = 20.0'], ['3x + 5x + 4 = 20', '3x + 5x + 4 = 020'],
+    ['Evaluate 3x + 2 for x = 4', 'Evaluate 3x + 2 for x = +4'], ['Evaluate 3x + 2 for x = 4', 'Evaluate 3x + 2 for x = 4.0'], ['Evaluate 3x + 2 for x = 4', 'Evalúa 3*x + 2 para x = 4'],
+    ['Solve x^2 - 5x + 6 = 0', 'Solve x*x - 5x + 6 = 0'], ['Solve x² − 5x + 6 = 0', 'x^2-5x+6=0'],
+    ['Subtract 2x + 1 from 5x + 3', 'Simplify 5x + 3 − (2x + 1)'], ['Subtract 2x + 1 from 5x + 3', '5x + 3 - (2x + 1)'],
+    // swapped sides, terms in another order, "*" or not, the verb, Spanish (the old key's known limits too)
+    ['3x + 5x + 4 = 20', '20 = 3x + 5x + 4'], ['3x + 5x + 4 = 20', '5x + 4 + 3x = 20'], ['3x + 5x + 4 = 20', 'Solve 3*x + 5·x + 4 = 20'], ['3x + 5x + 4 = 20', 'Resuelve 3x + 5x + 4 = 20'],
+    ['Solve 2(x + 3) = 14', '2(3 + x) = 14'], ['Simplify 3(x − 4) + 2x', 'Simplify 2x + 3(x - 4)'], ['Factor x^2 - 5x + 6', 'Factor 6 - 5x + x^2'],
+    ['Solve 5x + y = 18 for x', 'Solve for x: y + 5x = 18'], ['Solve d = rt for t', 'Solve for t: d = r*t'],
+    ['Solve 2x + 3 > 7', 'Solve 7 < 2x + 3'], ['Solve 1 < 2x + 3 < 7', 'Solve 7 > 3 + 2x > 1'], ['Solve x < 1 or x > 4', 'Solve x > 4 or x < 1'],
+    ['Solve 3x = 10. Round to the nearest tenth.', 'Solve 3x = 10. Round to the nearest tenth'],
+    ['f(x) = 3x + 5. Find f(2).', 'If f(x) = 3*x + 5, find f(2).'], ['f(x) = x^2 and g(x) = f(x) + 9. How does the graph of g compare to the graph of f?', 'f(x) = x² and g(x) = f(x) + 9. How does the graph of g compare to the graph of f?'],
+    ['Find the vertex of y = (x − 4)² + 6', 'Find the vertex of f(x) = (x - 4)^2 + 6'], ['Make a dot plot of 3, 6, 7, 3, 3, 2, 3, 6. Find the mode.', 'Make a dot plot of 6, 3, 7, 3, 3, 2, 6, 3. Find the mode.'],
+    ['Solve x² − 5x + 6 = 0 by factoring', 'Solve x^2 - 5x + 6 = 0 by factoring'], ['Find the slope of (1, 2) and (3, 8)', 'find the slope of (1,2) and (3,8)']];
+  const DIFF = [
+    // the old text key's collisions
+    ['Make a dot plot of 3, 6, 7, 3, 3, 2, 3, 6. Find the mode.', 'Make a dot plot of 3, 6, 7, 3, 3, 2, 3, 6. Find the mean.'], ['Find the mean of 3, 6, 7, 3, 3, 2, 3, 6', 'Find the median of 3, 6, 7, 3, 3, 2, 3, 6'],
+    ['Simplify x/2*(x+1)', 'Simplify x/2(x+1)'], ['Solve x/2*(x + 1) = 3', 'Solve x/2(x + 1) = 3'], ['Evaluate x/2*(x + 4) for x = 2', 'Evaluate x/2(x + 4) for x = 2'],
+    ['f(x) = x^2 and g(x) = f(x) + 9. How does the graph of g compare to the graph of f?', 'f(x) = 2x and g(x) = f(x) + 9. How does the graph of g compare to the graph of f?'],
+    ['f(x) = x^2 and g(x) = f(x) + 9. How does the graph of g compare to the graph of f?', 'g(x) = f(x) + 9. How does the graph of g compare to the graph of f?'],
+    // a step already done, a Simplify problem and its own answer, another instruction
+    ['3x + 5x + 4 = 20', '8x + 4 = 20'], ['3x + 4 = 20', '3x = 20 - 4'], ['Simplify 2(x + 3)', 'Simplify 2x + 6'], ['Simplify (x − 1)(x − 1)', 'Simplify (x − 1)²'], ['Solve 2x + 3 > 7', 'Solve -2x - 3 < -7'],
+    ['Solve (x + 1)² = 2', 'Solve x² + 2x = 1'], ['Solve x² = x + 20', 'Solve x² − x = 20'], ['Simplify √2 · √8', 'Simplify 8/2'],
+    ['Solve for x: 2x + 3y = 6', 'Solve for y: 2x + 3y = 6'], ['Solve 5x + y = 18 for x', 'Solve x + 5y = 18 for x'], ['Simplify 6x + 9', 'Factor 6x + 9'], ['Expand (x + 2)(x + 3)', 'Simplify (x + 2)(x + 3)'],
+    ['Evaluate 3x + 2 for x = 4', 'Evaluate 3t + 2 for t = 4'], ['Evaluate 3x + 2 for x = 4', 'Evaluate 3x + 2 for x = -4'], ['Evaluate 3x + 2 for x = 4', 'Simplify 3(4) + 2'],
+    ['Solve 3x = 10. Round to the nearest tenth.', 'Solve 3x = 10. Round to the nearest hundredth.'], ['Solve 3x = 10. Round to the nearest tenth.', 'Solve 3x = 10'],
+    ['f(x) = 3x + 5. Find f(2).', 'f(x) = 3x + 5. Find x when f(x) = 2.'], ['f(x) = 3x + 5. Find f(2).', 'g(x) = 3x + 5. Find g(2).'],
+    ['Solve the system: y = 2x + 1 and x + y = 7', 'Solve the system: b = 2a + 1 and a + b = 7'], ['Solve the system: y = 2x + 1 and x + y = 7', 'Solve the system: y = 2x + 1 and x + y = 8'],
+    ['Solve 2x + 3 = 7', 'Solve 2x + 3 > 7'], ['Solve 2x + 3 > 7', 'Solve 7 > 2x + 3'], ['Solve 1 < 2x + 3 < 7', 'Solve 1 <= 2x + 3 < 7'], ['Solve x < 1 or x > 4', 'Solve x < 1 and x > 4'],
+    ['Solve x² − 5x + 6 = 0 by factoring', 'Solve x² − 5x + 6 = 0 using the quadratic formula'], ['Solve x² − 5x + 6 = 0', 'Factor x² − 5x + 6'],
+    ['Find the vertex of y = x² − 4x + 1', 'Write y = x² − 4x + 1 in vertex form'], ['Write an expression for 5 fewer than a number s', 'Write an expression for 5 more than a number s'],
+    ['25 + 8w = 89', '25 + 8x = 89'], ['Find the slope of (1, 2) and (3, 8)', 'Find the slope of (2, 1) and (8, 3)'], ['Find the slope of (1, 2) and (3, 8)', '3x + 5x + 4 = 20'], ['', ''],
+    // review 6 of 6: the sign in front of a group, a coefficient 1 with its sign, division and powers in their places
+    ['Simplify x(x + 2) + 3x', 'Simplify x(x + 3) + 2x'], ['2(x + 1) - (x + 3) = 7', '3x - (2x + 1) = 7'], ['Simplify 12 / 3 * 2', 'Simplify 12 * 2 / 3'],
+    ['6/2/3', '6/3/2'], ['(x^3)^2', '(x^2)^3'], ['-3(x + 5) - x', '5(-x - 3) + x'], ['2(x + 4) + 1x', '4(x + 2) - 1x'],
+    ['Simplify 2(x + 4) + 1x', 'Simplify 4(x + 2) - 1x'], ['Solve 2(x + 4) + 1x = 9', 'Solve 4(x + 2) - 1x = 9'], ['Solve -3(x + 5) - x < 2', 'Solve 5(-x - 3) + x < 2'],
+    ['Simplify 2(x + 1) - (x + 3)', 'Simplify 2(x + 1) + (x + 3)'], ['Simplify 5x - (2x - 3)', 'Simplify 5x - 2x + 3'], ['Solve 5x + 5(0) = 20', 'Solve 5x − 4(0) = 20'],
+    ['Simplify x/2*(x+1)', 'Simplify (x + 1)/2 * x'], ['Solve 6/x/2 = 1', 'Solve 6/2/x = 1'], ['Simplify (x + 1) - x', 'Simplify (-x + 1) + x'], ['Simplify 1 + (x - 1)', 'Simplify (x + 1) - 1']];
+  // review 6 of 6: written the same way, so still the same problem
+  SAME.push(['Simplify 2(x + 4) + 1x', 'Simplify x + 2(4 + x)'], ['Simplify 2(x + 4) - 1x', 'Simplify 2(x+4) - x'], ['Simplify 3x + 2', 'Simplify 2 + x*3'],
+    ['Simplify 3x + 2', 'Simplify 3x + 2 + 0'], ['Simplify 3x + 2', 'Simplify 1(3x + 2)'], ['Simplify 3x + 2', 'Simplify 3x + 2.'], ['3x + 4 = 20', '20 =   4 + 3x'],
+    ['Simplify 3x - 2', 'Simplify 3x + -2'], ['Simplify 2(x + 1) - (x + 3)', 'Simplify -(3 + x) + 2(1 + x)'], ['Simplify 12 / 3 * 2', 'Simplify 2 * (12/3)'], ['(x^3)^2', '(x ^ 3) ^ 2'],
+    ['Subtract 2 from 5x', 'Simplify 5x - 2'], ['Simplify (x + 1) - x', 'Simplify -x + (1 + x)']);
+  SAME.forEach(([a, b]) => ok(same(a, b), `sameProblem: "${a}" and "${b}" are the same problem`));
+  DIFF.forEach(([a, b]) => ok(!same(a, b), `sameProblem: "${a}" and "${b}" are different problems`));
+  // review 6 of 6, a template check: small linear and polynomial expressions built as trees, two random ways of writing
+  // each (terms and factors in another order, spaces, "*" or not); every pair the engine calls equivalent is the same
+  // problem only when the two trees differ by order alone (as Simplify, as "= 7" and as "< 7")
+  (function templateCheck() {
+    let seed = 20261107;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    const pickOne = (a) => a[Math.floor(rnd() * a.length)];
+    const shuffle = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = b[i]; b[i] = b[j]; b[j] = t; } return b; };
+    const N = [2, 3, 4, 6], num = (v) => ({ t: 'num', v }), X = { t: 'x' }, prod = (...fs) => ({ t: 'prod', fs }), term = (neg, e) => ({ neg, e });
+    const sum = (...terms) => ({ t: 'sum', terms }), div = (a, b) => ({ t: 'div', a, b }), pow = (b, e) => ({ t: 'pow', b, e });
+    const simple = () => pickOne([() => num(pickOne(N)), () => X, () => prod(num(pickOne(N)), X)])();
+    const group = () => { let a = simple(), b = simple(); while (a.t === b.t) b = simple(); return sum(term(false, a), term(rnd() < 0.5, b)); };
+    const piece = () => pickOne([
+      () => num(pickOne(N)), () => X, () => prod(num(pickOne(N)), X), () => prod(num(pickOne(N)), group()), () => prod(X, group()),
+      () => div(pickOne([num(pickOne(N)), X, prod(num(pickOne(N)), X)]), num(pickOne(N))), () => div(div(num(pickOne(N)), num(pickOne(N))), num(pickOne(N))),
+      () => prod(div(num(pickOne(N)), num(pickOne(N))), num(pickOne(N))), () => pow(X, num(pickOne([2, 3]))), () => pow(pow(X, num(pickOne([2, 3]))), num(pickOne([2, 3]))),
+      () => prod(num(pickOne(N)), pow(X, num(2)))])();
+    const top = () => {
+      const n = 2 + Math.floor(rnd() * 2), terms = [];
+      for (let i = 0; i < n; i++) { if (rnd() < 0.2) terms.push(term(rnd() < 0.6, group())); else terms.push(term(rnd() < 0.4, piece())); }
+      return sum(...terms);
+    };
+    // the oracle: a tree's key with sums and products in sorted order, and nothing else changed
+    const key = (e) => e.t === 'num' ? String(e.v) : e.t === 'x' ? 'x'
+      : e.t === 'sum' ? 'S[' + e.terms.map((t) => (t.neg ? '-' : '+') + key(t.e)).sort().join(',') + ']'
+      : e.t === 'prod' ? 'P[' + e.fs.map(key).sort().join(',') + ']' : e.t === 'div' ? 'D(' + key(e.a) + ',' + key(e.b) + ')' : 'W(' + key(e.b) + ',' + key(e.e) + ')';
+    const val = (e, x) => e.t === 'num' ? e.v : e.t === 'x' ? x : e.t === 'sum' ? e.terms.reduce((s, t) => s + (t.neg ? -1 : 1) * val(t.e, x), 0)
+      : e.t === 'prod' ? e.fs.reduce((p, f) => p * val(f, x), 1) : e.t === 'div' ? val(e.a, x) / val(e.b, x) : Math.pow(val(e.b, x), val(e.e, x));
+    const sp = () => pickOne(['', ' ', ' ', '  ']);
+    const write = (e) => {
+      if (e.t === 'num') return String(e.v);
+      if (e.t === 'x') return 'x';
+      if (e.t === 'sum') return shuffle(e.terms).map((t, i) => { const w = t.e.t === 'sum' ? '(' + write(t.e) + ')' : write(t.e); return i === 0 ? (t.neg ? '-' : '') + w : sp() + (t.neg ? '-' : '+') + sp() + w; }).join('');
+      if (e.t === 'prod') {
+        const fs = shuffle(e.fs);
+        return fs.map((f, i) => {
+          const w = f.t === 'sum' || f.t === 'div' ? '(' + write(f) + ')' : write(f);
+          if (i === 0) return w;
+          const prev = fs[i - 1], implicit = (prev.t === 'num' && f.t !== 'num') || (prev.t === 'x' && f.t === 'sum');
+          return (implicit && rnd() < 0.6 ? '' : sp() + '*' + sp()) + w;
+        }).join('');
+      }
+      if (e.t === 'div') return (e.a.t === 'prod' ? '(' + write(e.a) + ')' : write(e.a)) + sp() + '/' + sp() + (e.b.t === 'num' || e.b.t === 'x' ? write(e.b) : '(' + write(e.b) + ')');
+      return (e.b.t === 'x' ? 'x' : '(' + write(e.b) + ')') + sp() + '^' + sp() + write(e.e);
+    };
+    const XS = [0.37, 1.91, -2.3, 3.7];
+    const buckets = {};
+    for (let i = 0; i < 4000; i++) {
+      const e = top(), vs = XS.map((x) => val(e, x));
+      if (!vs.every(isFinite)) continue;
+      const fp = vs.map((v) => v.toFixed(6)).join('|');
+      (buckets[fp] = buckets[fp] || []).push(e);
+    }
+    const reads = new Map(), read = (t) => { if (!reads.has(t)) reads.set(t, R(t)); return reads.get(t); };
+    const tally = { pairs: 0, orderOnly: 0, orderOnlySame: 0, written: 0, writtenSame: 0, notEngine: 0 }, bad = [];
+    const comparePair = (e1, e2) => {
+      const t1 = write(e1), t2 = write(e2);
+      if (t1 === t2) return;
+      const L1 = S.parseLine(t1), L2 = S.parseLine(t2);
+      if (L1.kind !== 'expr' || L2.kind !== 'expr' || !S.sameExpr(L1, L2)) { tally.notEngine++; return; }
+      tally.pairs++;
+      const order = key(e1) === key(e2);
+      const forms = L1.vars.length ? [['Simplify ', ''], ['Solve ', ' = 7'], ['Solve ', ' < 7']] : [['Simplify ', '']];   // no letter: nothing to solve
+      forms.forEach(([a, b]) => {
+        const r = ST.sameProblem(read(a + t1 + b), read(a + t2 + b));
+        if (order) { tally.orderOnly++; if (r) tally.orderOnlySame++; else bad.push('same expected: ' + a + t1 + b + ' / ' + a + t2 + b); }
+        else { tally.written++; if (r) { tally.writtenSame++; bad.push('different expected: ' + a + t1 + b + ' / ' + a + t2 + b); } }
+      });
+    };
+    Object.keys(buckets).forEach((fp) => {
+      const L = buckets[fp].slice(0, 10);
+      for (let i = 0; i < L.length; i++) { comparePair(L[i], L[i]); for (let j = i + 1; j < L.length; j++) comparePair(L[i], L[j]); }
+    });
+    ok(tally.written > 300 && tally.orderOnly > 300, `sameProblem template check: enough pairs (${tally.written} written differently, ${tally.orderOnly} by order alone)`);
+    ok(bad.length === 0, `sameProblem template check: every pair as the trees say (${bad.slice(0, 6).join('; ')})`);
+    templateSummary = `template check: ${tally.pairs} equivalent pairs the engine reads (${Object.keys(buckets).length} values), as Simplify, "= 7" and "< 7": ` +
+      `${tally.written} written differently (${tally.writtenSame} called the same), ${tally.orderOnly} the same up to order, spaces and "*" (${tally.orderOnlySame} called the same)`;
+  }());
+  // a bank word problem is the same problem as its target typed in (the page reads a word problem by its target)
+  const w1 = D.problems.find((p) => p.id === 'word-1');
+  ok(ST.sameProblem(R(w1.target), R('25 + 8w = 89')) && ST.sameProblem(R(w1.target), R('8w + 25 = 89')), 'sameProblem: word-1 (its target) and "25 + 8w = 89" / "8w + 25 = 89" typed in are the same problem');
+  // the bank: every problem is the same problem as itself, and no two different bank problems are the same problem
+  const reads = D.problems.map((p) => ({ p, P: R(p.target || p.text) })), buckets = {};
+  reads.forEach((r) => { ok(!r.P.ok || ST.sameProblem(r.P, r.P), `sameProblem: ${r.p.id} is the same problem as itself`); const k = r.P.ok ? r.P.kind + '|' + r.P.verb : 'unread'; (buckets[k] = buckets[k] || []).push(r); });
+  const pairs = [];
+  Object.keys(buckets).forEach((k) => { const L = buckets[k]; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { sameBankCompared++; if (ST.sameProblem(L[i].P, L[j].P)) pairs.push(L[i].p.id + ' = ' + L[j].p.id); } });
+  sameBank = pairs.length;
+  ok(pairs.length === 0, `sameProblem: no two different bank problems are the same problem (${pairs.slice(0, 8).join(', ')})`);
+  // problems of other kinds are never the same problem (a reading and an unreadable text, two kinds)
+  ok(!ST.sameProblem(R('3x + 5x + 4 = 20'), R('Find x: 3x + 5x + 4 = 20')), 'sameProblem: a reading and an unreadable text are different problems');
+  ok(!ST.sameProblem(null, R('3x = 6')) && !ST.sameProblem(R('3x = 6'), undefined), 'sameProblem: no reading is never the same problem');
+}
+
 fails.slice(0, 30).forEach((f) => console.log('FAIL steps: ' + f));
-console.log(`What's next?: ${plans} plans over ${D.problems.length} problems (${finished} finished), ${examples} examples finished by the engine, ${leakChecks} words through the leak guard in English and Spanish, moves: ${Object.keys(byMove).map((k) => k + ' ' + byMove[k]).join(', ')}; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
+console.log(`What's next?: ${plans} plans over ${D.problems.length} problems (${finished} finished), ${examples} examples finished by the engine, ${leakChecks} words through the leak guard in English and Spanish, moves: ${Object.keys(byMove).map((k) => k + ' ' + byMove[k]).join(', ')}; sameProblem: ${samePairs} hand pairs, ${sameBankCompared} bank pairs compared (${sameBank} the same problem), ${templateSummary}; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

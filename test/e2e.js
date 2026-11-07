@@ -95,6 +95,7 @@ async function newPage(browser, opts) {
     r.fulfill({ status: 200, contentType: 'font/woff2', body: fs.readFileSync(path.join(FONT_DIR, rel)) });
   });
   if (opts.mock) await page.addInitScript(MOCK);
+  if (opts.init) await page.addInitScript(opts.init);   // a script that runs before the page's own (a config override)
   if (opts.before) { await page.route('https://other.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p id="other">another page</p>' })); await page.goto('https://other.test/'); }   // a page before the app in the history
   if (opts.clock) await page.clock.install({ time: new Date('2026-10-01T09:00:00Z') });   // timers move only when the test says
   dbg('goto');
@@ -1309,6 +1310,712 @@ async function ownChecks(browser) {
   }
 }
 
+// ------------------------------------------------ 4t. Used skills light up on "What you just practiced"
+// After a finished problem the card lights every skill the problem used (src/steps.js skillsUsed on the student's own
+// lines), the main skill starred; while naming the skills is offered, only the main skill until the student names them
+// or presses "Show the skills it used" (which ends the naming with no naming XP). The tree tags the lit skills "Just
+// used" while the card shows. Display only: the progress record is the same. E2E_ONLY=used runs these checks alone.
+const USED_SHOTS = process.env.USED_SHOTS || null;   // a folder for the review screenshots (not part of the checks)
+async function usedShot(page, name) {
+  if (!USED_SHOTS) return;
+  fs.mkdirSync(USED_SHOTS, { recursive: true });
+  const el = await page.$('#tree-strip');
+  await el.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(100);
+  await el.screenshot({ path: path.join(USED_SHOTS, name + '.png') });
+}
+const usedCard = (page) => page.evaluate(() => {
+  const el = document.getElementById('tree-strip'), line = el.querySelector('#us-line'), show = el.querySelector('#us-show');
+  const maps = Array.from(el.querySelectorAll('svg')).map((s) => ({ aria: s.getAttribute('aria-label'), role: s.getAttribute('role'), lit: Array.from(s.querySelectorAll('.is-lit')).map((d) => d.dataset.id), used: Array.from(s.querySelectorAll('.is-used')).map((d) => d.dataset.id + ':' + d.tagName) }));
+  const r = el.getBoundingClientRect();
+  return { role: el.getAttribute('role'), live: el.querySelectorAll('[role="status"], [aria-live]').length, text: el.textContent, maps, regions: Array.from(el.querySelectorAll('.us-map')).map((m) => m.dataset.unit),
+    line: line ? line.textContent : '', btns: line ? Array.from(line.querySelectorAll('button')).map((b) => ({ id: b.dataset.id, label: b.getAttribute('aria-label'), main: b.classList.contains('us-skill--main'), icon: b.querySelector('[aria-hidden]').textContent, h: b.getBoundingClientRect().height })) : [],
+    wait: (el.querySelector('#us-wait') || {}).textContent || '', show: show ? { text: show.textContent, desc: (document.getElementById(show.getAttribute('aria-describedby')) || {}).textContent || '', h: show.getBoundingClientRect().height } : null,
+    go: (el.querySelector('.tree-strip__go') || {}).textContent || '', right: r.right, w: document.documentElement.clientWidth, sw: document.documentElement.scrollWidth, offer: !!document.getElementById('nm-open'), focus: document.activeElement.id };
+});
+// the skills tagged "Just used" in the region shown (the tag in words with its icon, and in the button's label)
+const justUsed = (page) => page.$$eval('#tree-explorer .tree-node', (bs) => bs.filter((b) => b.classList.contains('tree-node--justused')).map((b) => b.dataset.id + (b.querySelector('.tree-node__justused').textContent.startsWith('◆') ? '' : '!') + (/Just used\.$|Recién usada\.$/.test(b.getAttribute('aria-label')) ? '' : '?')));
+async function usedTreeTags(page, ids) {
+  const out = [];
+  for (const id of ids) { await treeShow(page, id); out.push(...(await justUsed(page))); }
+  return Array.from(new Set(out)).sort();
+}
+const OWN_USED = ['lin-combine-first', 'found-one-step-equation'];
+// the computed value of a color as the page resolves it (a reference element: a CSS variable or a system color)
+const usColorOf = (page, value) => page.evaluate((v) => { const s = document.createElement('span'); s.style.color = v; document.body.appendChild(s); const c = getComputedStyle(s).color; s.remove(); return c; }, value);
+// the named and used diamond (found-one-step-equation on Ground work's small map) has the fill of `want`
+async function usedNamedDiamond(page, want) {
+  const ref = await usColorOf(page, want);
+  const d = await page.evaluate(() => { const e = document.querySelector('#tree-strip polygon.is-used.is-named[data-id="found-one-step-equation"]'); return e ? getComputedStyle(e).fill : null; });
+  if (d !== ref) console.log('named diamond fill ' + d + ', want ' + want + ' = ' + ref);
+  return !!d && d === ref;
+}
+// name both skills of OWN_PROBLEM (both right), check, back to the work
+async function usedNameBoth(page) {
+  await page.click('#nm-open');
+  await page.waitForSelector('#nm-bar-title');
+  await ownPick(page, 'lin-combine-first');
+  await page.click('#nm-next');
+  await ownPick(page, 'found-one-step-equation');
+  await page.click('#nm-next');
+  await page.click('#tree-name .nm-again__btn[data-again="found-one-step-equation"]');
+  await page.click('#nm-next');
+  await page.click('#nm-check');
+  await page.waitForSelector('#nm-results-title');
+  await page.click('#nm-back');
+}
+async function usedChecks(browser) {
+  const SK = (id) => SKILL_NAME[id].replace(/\s*\[enrichment\]\s*$/, '');
+  const ES = (id) => ES_SKILLS[id].name;
+  const PDATA = require('../src/problems.js');
+  const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); };
+  const xp = (page) => page.evaluate(() => Number((document.getElementById('hud-xp') || {}).textContent || 0));
+  const storageOf = (page) => page.evaluate(() => { const o = []; try { for (let i = 0; i < localStorage.length; i++) o.push(localStorage.key(i)); } catch (e) { /* none */ } let ss = 0; try { ss = sessionStorage.length; } catch (e) { /* none */ } return { local: o, session: ss }; });
+  // ---- naming offered ("My own problem" 3x + 5x + 4 = 20): the main skill only and the note; naming, then the full set
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const sent = [];
+    page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+    await ownType(page);
+    await ownSolve(page);
+    let c = await usedCard(page);
+    ok('used: with naming offered, the card lights only the main skill (starred) and says to name the skills first', c.role === 'status' && c.live === 0 && c.maps.length === 1 && c.maps[0].lit.join() === 'lin-combine-first' && c.maps[0].used.length === 0 &&
+      c.maps[0].aria === 'Map of Equations and inequalities. ' + SK('lin-combine-first') + ' is lit.' && c.wait.includes('Name the skills to see every skill this problem used.') && c.line === '' && c.regions.length === 0 && c.offer, JSON.stringify(c));
+    ok('used: "Show the skills it used" is a labeled button whose description says it ends naming with no naming XP; "Open it on your tree" stays', c.show && c.show.text === 'Show the skills it used' && c.show.desc === 'This ends naming for this problem, with no naming XP.' && c.show.h >= 44 && c.go === 'Open it on your tree', JSON.stringify(c.show));
+    ok('used: the card\'s words never name the other used skill before the naming', !c.text.includes(SK('found-one-step-equation')), c.text);
+    await usedShot(page, 'used-naming-offered-before-1280-light');
+    // the tree: only the main skill is "Just used" while the naming is open
+    ok('used: on the tree, only the main skill carries "Just used" (words and an icon) while naming is offered', (await usedTreeTags(page, OWN_USED)).join() === 'lin-combine-first');
+    await page.click('#view-tab-practice');
+    // name the skills; while the tree is the picker, no "Just used" tag shows
+    await page.click('#nm-open');
+    await page.waitForSelector('#nm-bar-title');
+    await ownPick(page, 'lin-combine-first');
+    ok('used: while the tree is the naming\'s picker, no skill carries "Just used"', (await justUsed(page)).length === 0);
+    await page.click('#nm-next');
+    await ownPick(page, 'found-one-step-equation');
+    await page.click('#nm-next');
+    await page.click('#tree-name .nm-again__btn[data-again="found-one-step-equation"]');
+    await page.click('#nm-next');
+    const x0 = await xp(page);
+    await page.click('#nm-check');
+    await page.waitForSelector('#nm-results-title');
+    ok('used: naming still earns its XP as before (+6)', (await xp(page)) - x0 === 6, x0 + ' -> ' + (await xp(page)));
+    await page.click('#nm-back');
+    c = await usedCard(page);
+    ok('used: after "Check my skills" the card lights every skill the problem used: the main one starred and "(main)", the other a diamond', c.line === 'This problem used: ★' + SK('lin-combine-first') + ' (main), ◆' + SK('found-one-step-equation') + '.' &&
+      c.btns.map((b) => b.id + ':' + b.main + ':' + b.icon).join() === 'lin-combine-first:true:★,found-one-step-equation:false:◆' && c.wait === '' && !c.show, JSON.stringify(c));
+    ok('used: each skill name is a labeled button that opens it on the tree', c.btns[0].label === 'Open ' + SK('lin-combine-first') + ' (main) on your tree' && c.btns[1].label === 'Open ' + SK('found-one-step-equation') + ' on your tree' && c.btns.every((b) => b.h >= 24), JSON.stringify(c.btns));
+    ok('used: two regions: the main skill\'s map, and a small map of Ground work with the one-step equation as a diamond; each picture\'s label lists its lit skills', c.maps.length === 2 && c.regions.join() === 'foundations' &&
+      c.maps[0].lit.join() === 'lin-combine-first' && c.maps[1].used.join() === 'found-one-step-equation:polygon' && c.maps[1].lit.length === 0 && c.maps.every((m) => m.role === 'img') &&
+      c.maps[1].aria === 'Map of ' + require('../src/strings.js').en['branch-foundations'] + '. Lit: ' + SK('found-one-step-equation') + '.' && c.text.includes('Also used in:'), JSON.stringify(c.maps));
+    await usedShot(page, 'used-naming-offered-after-1280-light');
+    ok('used: a used skill the student named stays green (the "named" color) on its diamond', await usedNamedDiamond(page, 'var(--ok)'));
+    ok('used: on the tree, every used skill carries "Just used" after the naming', (await usedTreeTags(page, OWN_USED)).join() === OWN_USED.slice().sort().join());
+    await page.click('#view-tab-practice');
+    // a skill's button opens it on the tree
+    await page.click('#us-line button[data-id="found-one-step-equation"]');
+    await page.waitForSelector('#tree-details #te-panel-title');
+    ok('used: a used skill\'s button opens it on the tree, its panel focused', (await page.evaluate(() => ({ h: location.hash, f: document.activeElement.id, t: document.getElementById('te-panel-title').textContent }))).h === '#skill-found-one-step-equation' &&
+      (await page.evaluate(() => document.activeElement.id)) === 'te-panel-title');
+    await page.keyboard.press('Escape');
+    await page.click('#view-tab-practice');
+    // a new problem: the card and the tags go
+    await page.click('#btn-clear');
+    c = await usedCard(page);
+    ok('used: Clear takes the card away', c.maps.length === 0 && c.line === '' && !c.text, JSON.stringify(c));
+    ok('used: and the "Just used" tags with it', (await usedTreeTags(page, OWN_USED)).length === 0);
+    const st = await storageOf(page);
+    ok('used: nothing is stored (only the teacher-view toggle may be) and nothing is sent', st.local.every((k) => k === 'stepcheck-teacher') && st.session === 0 && sent.length === 0, JSON.stringify(st) + ' ' + sent.join(', '));
+    ok('used (naming offered): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- "Show the skills it used": the full set at once, the naming ends with no naming XP, and can't come back for XP
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await ownType(page);
+    await ownSolve(page);
+    // the student starts naming and comes back to the work first: the button still ends it
+    await page.click('#nm-open');
+    await page.waitForSelector('#nm-bar-title');
+    await ownPick(page, 'lin-combine-first');
+    await page.click('#nm-back');
+    const x0 = await xp(page);
+    await page.focus('#us-show');
+    await page.keyboard.press('Enter');
+    let c = await usedCard(page);
+    ok('used: "Show the skills it used" (by keyboard) lights every used skill and moves focus to their line', c.line === 'This problem used: ★' + SK('lin-combine-first') + ' (main), ◆' + SK('found-one-step-equation') + '.' && c.focus === 'us-line' && !c.show && c.wait === '' && c.regions.join() === 'foundations', JSON.stringify(c));
+    ok('used: it ends the naming of this problem ("Which skills did you use?" is gone) and gives no XP', !c.offer && !(await page.$('#nm-offer')) && (await xp(page)) === x0, x0 + ' ' + (await xp(page)));
+    await page.click('#view-tab-tree');
+    ok('used: the naming bar over the tree is closed and the tree is no picker', await page.evaluate(() => document.getElementById('tree-name').hidden && !document.querySelector('#tree-explorer .tree-node[aria-pressed]')));
+    ok('used: on the tree every used skill carries "Just used"', (await usedTreeTags(page, OWN_USED)).join() === OWN_USED.slice().sort().join());
+    await page.click('#view-tab-practice');
+    // Clear and solve it again the same way: still no naming (so no way to name for XP after seeing them), the full set at once
+    await page.click('#btn-clear');
+    await page.fill('#line-0', OWN_LINES[0]); await page.press('#line-0', 'Enter'); await page.fill('#line-1', OWN_LINES[1]); await page.press('#line-1', 'Enter'); await page.fill('#line-2', OWN_LINES[2]);
+    await page.click('#btn-check');
+    await page.waitForSelector('#us-line');
+    c = await usedCard(page);
+    ok('used: solved again after "Show the skills it used": naming is not offered again and the card lights the full set at once', !c.offer && c.btns.length === 2 && !c.show, JSON.stringify(c));
+    ok('used: after it, no naming XP for this problem at all', (await xp(page)) === x0, x0 + ' ' + (await xp(page)));
+    // a new problem: the card goes, and so do the tags
+    await page.click('#tab-linear');
+    await page.click('#btn-clear');
+    ok('used: a new problem clears the card and the "Just used" tags', (await usedCard(page)).maps.length === 0 && (await usedTreeTags(page, OWN_USED)).length === 0);
+    ok('used (show): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- review fixes. Type a problem and its lines and check, whether naming is offered or not.
+  const usSolve = async (page, problem, lines) => {
+    if (problem) await ownType(page, problem);
+    await page.click('#btn-clear');
+    await typeLines(page, lines);
+    await page.waitForSelector('#tree-strip[data-sig]');
+  };
+  // (1) a problem that used only its main skill still waits (hiding the note would say no other skill was used); the
+  // reveal draws the line with the main skill alone and focus lands on it, never on the page
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await usSolve(page, '2x = 8', ['x = 4']);
+    let c = await usedCard(page);
+    const main = c.maps.length ? c.maps[0].lit[0] : '';
+    ok('used (one skill): the card still waits with the note and the button, as for any problem with naming offered', !!main && !!c.show && c.wait.includes('Name the skills to see every skill this problem used.') && c.line === '' && c.offer, JSON.stringify(c));
+    await page.focus('#us-show');
+    await page.keyboard.press('Enter');
+    c = await usedCard(page);
+    ok('used (one skill): "Show the skills it used" draws the line with the main skill alone, and focus lands on it', c.line === 'This problem used: ★' + SK(main) + ' (main).' && c.btns.length === 1 && c.btns[0].main && c.btns[0].id === main &&
+      c.focus === 'us-line' && !c.show && c.wait === '' && !c.offer, JSON.stringify(c));
+    ok('used: the card\'s title takes focus as a fallback (tabindex="-1"), so a reveal never drops focus to the page', await page.$eval('#tree-strip .tree-strip__title', (e) => e.id === 'tree-strip-title' && e.getAttribute('tabindex') === '-1'));
+    ok('used (one skill): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // (2) the card follows the work on the sheet: a later check that flags a line, or work no longer finished, brings back
+  // the card as it was before used skills (the main skill alone, no note, no button, only the main skill "Just used")
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await ownType(page);
+    await ownSolve(page);
+    const flagged = async (what) => {
+      const c = await usedCard(page);
+      ok('used (stale, ' + what + '): the card is as before used skills: the main skill alone, no note, no button, no other map', c.maps.length === 1 && c.maps[0].lit.join() === 'lin-combine-first' && c.maps[0].used.length === 0 &&
+        c.wait === '' && !c.show && c.line === '' && c.regions.length === 0 && !c.offer && c.text.includes(SK('lin-combine-first')), JSON.stringify(c));
+      ok('used (stale, ' + what + '): only the main skill is "Just used" on the tree', (await usedTreeTags(page, OWN_USED)).join() === 'lin-combine-first');
+      await page.click('#view-tab-practice');
+    };
+    await page.fill('#line-1', '8x = 17');
+    await page.click('#btn-check');
+    await flagged('a line flagged before the reveal');
+    await page.fill('#line-1', OWN_LINES[1]);
+    await page.click('#btn-check');
+    let c = await usedCard(page);
+    ok('used (stale): finished again, the card waits again with the note and the button', !!c.show && c.wait !== '' && c.offer && c.line === '', JSON.stringify(c));
+    await page.click('#us-show');
+    c = await usedCard(page);
+    ok('used (stale): then "Show the skills it used" lights both', c.btns.length === 2, JSON.stringify(c));
+    await page.fill('#line-1', '8x = 17');
+    await page.click('#btn-check');
+    await flagged('a line flagged after the reveal');
+    await page.fill('#line-1', OWN_LINES[1]);
+    await page.fill('#line-2', '');
+    await page.click('#btn-check');
+    await flagged('work no longer finished');
+    await page.fill('#line-2', OWN_LINES[2]);
+    await page.click('#btn-check');
+    c = await usedCard(page);
+    ok('used (stale): the same work finished again lights both again (the reveal holds)', c.btns.length === 2 && !c.show && !c.offer, JSON.stringify(c));
+    ok('used (stale): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // (3) after "Show the skills it used", the same problem typed again with other spacing or with its verb, or a bank
+  // problem's own text, offers no naming (so no naming XP); the bank problem after its typed text the same
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await ownType(page);
+    await ownSolve(page);
+    const x0 = await xp(page);
+    await page.click('#us-show');
+    for (const v of ['3x+5x+4=20', 'Solve 3x + 5x + 4 = 20', 'solve: 3x + 5x + 4 = 20']) {
+      await usSolve(page, v, OWN_LINES);
+      const c = await usedCard(page);
+      ok('used (retyped "' + v + '"): naming is not offered again and the card lights the full set at once', !c.offer && !(await page.$('#nm-offer')) && !c.show && c.btns.length === 2, JSON.stringify(c));
+    }
+    ok('used (retyped): no naming XP for any of them', (await xp(page)) === x0, x0 + ' ' + (await xp(page)));
+    // a bank problem, then its own text typed in "My own problem"
+    const q1 = PDATA.problems.find((p) => p.id === 'quad-1');
+    await page.click('#tab-quadratic');
+    await page.click('.problem-btn[data-id="quad-1"]');
+    await usSolve(page, null, q1.solution);
+    await page.click('#us-show');
+    await usSolve(page, q1.text, q1.solution);
+    let c = await usedCard(page);
+    ok('used (retyped): a bank problem\'s own text typed after its reveal offers no naming', !c.offer && !c.show && c.btns.length >= 1, JSON.stringify(c));
+    // the other way: a bank problem's text typed and revealed, then the bank problem itself
+    const l8 = PDATA.problems.find((p) => p.id === 'lin-8');
+    await usSolve(page, l8.text, l8.solution);
+    ok('used (retyped): lin-8\'s text typed offers naming before its reveal', !!(await usedCard(page)).offer);
+    await page.click('#us-show');
+    await page.click('#tab-linear');
+    await page.click('.problem-btn[data-id="lin-8"]');
+    await usSolve(page, null, l8.solution);
+    c = await usedCard(page);
+    ok('used (retyped): then the bank problem lin-8 itself offers no naming', !c.offer && !c.show && c.btns.length >= 1, JSON.stringify(c));
+    ok('used (retyped): still no naming XP', (await xp(page)) === x0, x0 + ' ' + (await xp(page)));
+    ok('used (retyped): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // (4) the first card after a finished problem is drawn in a live region that speaks; "Show the skills it used" redraws
+  // the card (and the feedback box) with their live regions quiet and moves focus to the line, so it is read once
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await ownType(page);
+    // every change in the two live regions, with the region's aria-live at that moment (rebuilt from the old values)
+    await page.evaluate(() => {
+      const L = window.__live = { recs: [], init: {} };
+      ['tree-strip', 'feedback-body'].forEach((id) => {
+        const el = document.getElementById(id);
+        L.init[id] = el.getAttribute('aria-live');
+        new MutationObserver((ms) => ms.forEach((m) => { if (m.type === 'childList' || m.target === el) L.recs.push({ id, type: m.type, old: m.oldValue }); }))
+          .observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-live'], attributeOldValue: true });
+      });
+      window.__liveTake = () => {
+        const out = { strip: [], feedback: [], now: {} };
+        const ids = { 'tree-strip': 'strip', 'feedback-body': 'feedback' };
+        Object.keys(ids).forEach((id) => {
+          const recs = L.recs.filter((r) => r.id === id), cur = document.getElementById(id).getAttribute('aria-live');
+          let live = L.init[id];
+          recs.forEach((r, i) => {
+            if (r.type === 'attributes') { const next = recs.slice(i + 1).find((x) => x.type === 'attributes'); live = next ? next.old : cur; } else out[ids[id]].push(live);
+          });
+          out.now[ids[id]] = cur; L.init[id] = cur;
+        });
+        L.recs = [];
+        return out;
+      };
+    });
+    const frames = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 150)))));
+    await ownSolve(page);
+    await frames();
+    let L = await page.evaluate(() => window.__liveTake());
+    ok('used (announce): the first card after a finished problem is drawn in its live region, which speaks', L.strip.length > 0 && L.strip.every((v) => v !== 'off') && L.now.strip !== 'off', JSON.stringify(L));
+    await page.click('#us-show');
+    const during = await page.evaluate(() => document.getElementById('tree-strip').getAttribute('aria-live'));
+    await frames();
+    L = await page.evaluate(() => window.__liveTake());
+    ok('used (announce): "Show the skills it used" redraws the card and the feedback box with their live regions quiet, and focus moves to the line (read once)',
+      L.strip.length > 0 && L.strip.every((v) => v === 'off') && L.feedback.every((v) => v === 'off') && during === 'off' && (await page.evaluate(() => document.activeElement.id)) === 'us-line', JSON.stringify(L) + ' ' + during);
+    ok('used (announce): a moment later both regions speak again', L.now.strip !== 'off' && L.now.feedback === 'polite', JSON.stringify(L.now));
+    // the next finished problem's card is read again
+    await usSolve(page, '2x = 8', ['x = 4']);
+    await frames();
+    L = await page.evaluate(() => window.__liveTake());
+    ok('used (announce): the next problem\'s first card speaks again', L.strip.length > 0 && L.strip.every((v) => v !== 'off'), JSON.stringify(L));
+    ok('used (announce): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // (8) usedSkills.maxRegions (src/tree-config.js) caps the small maps; the line still names every used skill
+  for (const n of [0, 1]) {
+    const init = '(() => { let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return c; }, set(v) { if (v && v.usedSkills) v.usedSkills.maxRegions = ' + n + '; c = v; } }); })();';
+    const { page, ctx, errors } = await newPage(browser, { init });
+    await ownType(page);
+    await ownSolve(page);
+    await page.click('#us-show');
+    const c = await usedCard(page);
+    ok('used (maxRegions ' + n + '): ' + (n ? 'one small map, of Ground work' : 'no small map and no "Also used in:"') + ', and the line still names every used skill',
+      c.btns.map((b) => b.id).join() === OWN_USED.join() && (n === 0 ? c.regions.length === 0 && !c.text.includes('Also used in:') && !(await page.$('#tree-strip .us-map')) : c.regions.join() === 'foundations' && c.text.includes('Also used in:')), JSON.stringify(c));
+    ok('used (maxRegions ' + n + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // (9) the card is redrawn when only its "This problem used" line comes or goes (the line is part of the card's sig)
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    // a one-skill problem: revealed, then a flagged line takes the line away; fixed, the line comes back (the reveal holds)
+    await usSolve(page, '2x = 8', ['x = 4']);
+    await page.click('#us-show');
+    let c = await usedCard(page);
+    const main = c.btns.length ? c.btns[0].id : '';
+    ok('used (line redraw): the one-skill problem\'s reveal draws the line', !!main && c.line === 'This problem used: ★' + SK(main) + ' (main).', JSON.stringify(c));
+    await page.fill('#line-0', 'x = 5');
+    await page.click('#btn-check');
+    await page.waitForTimeout(150);
+    c = await usedCard(page);
+    ok('used (line redraw): a flagged line after the reveal takes the line away: the card as before used skills', c.line === '' && c.btns.length === 0 && !c.show && c.wait === '' && c.maps.length === 1 && c.maps[0].lit.join() === main, JSON.stringify(c));
+    await page.fill('#line-0', 'x = 4');
+    await page.click('#btn-check');
+    await page.waitForTimeout(150);
+    c = await usedCard(page);
+    ok('used (line redraw): fixed, the line comes back (the reveal holds)', c.line === 'This problem used: ★' + SK(main) + ' (main).' && !c.show && !c.offer, JSON.stringify(c));
+    // the other way: revealed, a line flagged, then the work cut to the answer alone: the line shows, the reveal holds
+    await ownType(page);
+    await ownSolve(page);
+    await page.click('#us-show');
+    await page.fill('#line-1', '8x = 17');
+    await page.click('#btn-check');
+    await page.waitForTimeout(150);
+    c = await usedCard(page);
+    ok('used (line redraw): revealed, then a flagged line: no line', c.line === '' && c.maps.length === 1, JSON.stringify(c));
+    await page.fill('#line-0', 'x = 2');
+    await page.fill('#line-1', '');
+    await page.fill('#line-2', '');
+    await page.click('#btn-check');
+    await page.waitForTimeout(150);
+    c = await usedCard(page);
+    ok('used (line redraw): the work cut to "x = 2" alone and finished: the line shows (the reveal holds), with no note or button', c.line.startsWith('This problem used: ★' + SK('lin-combine-first') + ' (main)') && c.btns.length >= 1 && c.btns[0].main && !c.show && c.wait === '' && !c.offer, JSON.stringify(c));
+    ok('used (line redraw): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // (10) the problem a reveal ends naming for is read by the engine (its kind, verb, the letter it solves for or is
+  // evaluated at, its math): other problems with the same math still offer naming, the same problem with a "*" or "·"
+  // between a number and a letter does not, and two bank problems never block each other
+  {
+    const usOpen = async (page, P) => {
+      if (!P.bank) { await usSolve(page, P.p, P.lines); return; }
+      await page.click('#tab-' + P.bank[0]);
+      if (!(await page.$('.problem-btn[data-id="' + P.bank[1] + '"]'))) await page.click('#more-practice');
+      await page.click('.problem-btn[data-id="' + P.bank[1] + '"]');
+      await usSolve(page, null, P.lines);
+    };
+    const usOffer = async (first, second, label, want) => {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await usOpen(page, first);
+      let c = await usedCard(page);
+      const could = !!c.show && c.offer;
+      await page.click('#us-show');
+      const x0 = await xp(page);
+      await usOpen(page, second);
+      c = await usedCard(page);
+      ok('used (canon, ' + label + '): ' + (want ? 'naming is offered' : 'naming is not offered and the card shows the full set at once'),
+        could && (want ? c.offer && !!c.show && c.line === '' : !c.offer && !c.show && c.btns.length >= 1) && (await xp(page)) === x0, could + ' ' + JSON.stringify(c));
+      ok('used (canon, ' + label + '): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    };
+    const LIT_X = ['2x = 4 - y', 'x = (4 - y)/2'], LIT_Y = ['y = 4 - 2x'];
+    await usOffer({ p: 'Solve for x: 2x + y = 4', lines: LIT_X }, { p: 'Solve for y: 2x + y = 4', lines: LIT_Y }, '"Solve for x:" then "Solve for y:"', true);
+    await usOffer({ p: 'Solve 2x + y = 4 for y', lines: LIT_Y }, { p: 'Solve 2x + y = 4 for x', lines: LIT_X }, '"… for y" then "… for x"', true);
+    await usOffer({ p: 'Factor 6x + 9', lines: ['3(2x + 3)'] }, { p: 'Simplify 6x + 9', lines: ['6x + 9'] }, '"Factor 6x + 9" then "Simplify 6x + 9"', true);
+    const EV = PDATA.problems.find((p) => p.id === 'pool-exp-evaluate-5').solution;
+    await usOffer({ bank: ['exponential', 'pool-exp-evaluate-5'], lines: EV }, { bank: ['word', 'pool-exp-evaluate-1'], lines: EV }, 'bank pool-exp-evaluate-5, then the story pool-exp-evaluate-1 with the same numbers', true);
+    await usOffer({ p: 'Evaluate 60(1.5)^x for x = 3', lines: EV }, { p: 'Evaluate 60(1.5)^t for t = 3', lines: EV }, 'evaluated for x, then for t', true);
+    await usOffer({ p: OWN_PROBLEM, lines: OWN_LINES }, { p: '3*x + 5*x + 4 = 20', lines: OWN_LINES }, '"3*x + 5*x + 4 = 20" is the same problem', false);
+    await usOffer({ p: OWN_PROBLEM, lines: OWN_LINES }, { p: '3·x + 5·x + 4 = 20', lines: OWN_LINES }, '"3·x + 5·x + 4 = 20" is the same problem', false);
+    await usOffer({ p: '3*x + 5*x + 4 = 20', lines: OWN_LINES }, { p: 'Solve 3x+5x+4=20', lines: OWN_LINES }, '"3*x …" revealed, then "Solve 3x+5x+4=20"', false);
+    // a different problem still offers naming, and naming it earns XP
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await usSolve(page, OWN_PROBLEM, OWN_LINES);
+      await page.click('#us-show');
+      await usSolve(page, '3x + 5x + 4 = 28', ['8x + 4 = 28', '8x = 24', 'x = 3']);
+      ok('used (canon): a different problem (3x + 5x + 4 = 28) still offers naming', (await usedCard(page)).offer);
+      const x0 = await xp(page);
+      await usedNameBoth(page);
+      ok('used (canon): and naming it earns XP', (await xp(page)) > x0, x0 + ' ' + (await xp(page)));
+      ok('used (canon, different): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+  // (11) the skills the student named stay on the card ("★ You named" and the named color) when the same work is
+  // checked again, or flagged and fixed; a different problem's card has none
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await ownType(page);
+    await ownSolve(page);
+    await usedNameBoth(page);
+    const named = () => page.evaluate(() => ({ row: (document.getElementById('tree-strip-named') || {}).textContent || '', dots: Array.from(document.querySelectorAll('#tree-strip .is-named')).map((d) => d.dataset.id).sort().join() }));
+    const n0 = await named();
+    ok('used (named kept): after naming, the card has the "You named" row and the named color', n0.row.includes(SK('found-one-step-equation')) && n0.dots.includes('found-one-step-equation'), JSON.stringify(n0));
+    await page.click('#btn-check');
+    await page.waitForTimeout(150);
+    let n = await named();
+    ok('used (named kept): checked again unchanged, the row and the named color stay', n.row === n0.row && n.dots === n0.dots, JSON.stringify(n));
+    await page.fill('#line-1', '8x = 17');
+    await page.click('#btn-check');
+    await page.waitForTimeout(150);
+    await page.fill('#line-1', OWN_LINES[1]);
+    await page.click('#btn-check');
+    await page.waitForTimeout(150);
+    n = await named();
+    ok('used (named kept): flagged and fixed, the row and the named color stay', n.row === n0.row && n.dots === n0.dots, JSON.stringify(n));
+    await usSolve(page, '2x = 8', ['x = 4']);
+    n = await named();
+    ok('used (named kept): a different problem\'s card has no "You named" row', n.row === '' && n.dots === '', JSON.stringify(n));
+    ok('used (named kept): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // (12) the same problem is read by the engine (src/steps.js sameProblem): after "Show the skills it used", the same
+  // problem typed again another way (a system with "," or ";", a bank word problem's target typed in and the other way
+  // around, redundant parentheses, 20.0, x = +4, x*x, "Subtract A from B", swapped sides, terms in another order)
+  // offers no naming and no naming XP; a different problem the old text key took for it (mean and mode of one list,
+  // a "*" dropped after a denominator, another f with the same g, a step already done) still offers naming
+  {
+    const SYS = PDATA.problems.find((p) => p.id === 'sys-1').solution, W1 = PDATA.problems.find((p) => p.id === 'word-1');
+    const usOpen = async (page, P) => {
+      if (!P.bank) { await usSolve(page, P.p, P.lines); return; }
+      await page.click('#tab-' + P.bank[0]);
+      if (!(await page.$('.problem-btn[data-id="' + P.bank[1] + '"]'))) await page.click('#more-practice');
+      await page.click('.problem-btn[data-id="' + P.bank[1] + '"]');
+      await usSolve(page, null, P.lines);
+    };
+    const usPair = async (first, second, label, want) => {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await usOpen(page, first);
+      let c = await usedCard(page);
+      const could = !!c.show && c.offer;
+      await page.click('#us-show');
+      const x0 = await xp(page);
+      await usOpen(page, second);
+      c = await usedCard(page);
+      ok('used (same problem, ' + label + '): ' + (want ? 'naming is offered' : 'naming is not offered, no naming XP, and the card shows the full set at once'),
+        could && (want ? c.offer && !!c.show && c.line === '' : !c.offer && !(await page.$('#nm-offer')) && !c.show && c.btns.length >= 1) && (await xp(page)) === x0, could + ' ' + JSON.stringify(c));
+      ok('used (same problem, ' + label + '): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    };
+    const SYS_P = 'Solve the system: y = 2x + 1 and x + y = 7', QL = ['(x - 2)(x - 3) = 0', 'x = 2 or x = 3'];
+    // bypasses of the old text key: each one the same problem
+    await usPair({ p: SYS_P, lines: SYS }, { p: 'y = 2x + 1, x + y = 7', lines: SYS }, 'a system typed with ","', false);
+    await usPair({ p: SYS_P, lines: SYS }, { p: 'y = 2x + 1; x + y = 7', lines: SYS }, 'a system typed with ";"', false);
+    await usPair({ p: 'x + y = 7; y = 2x + 1', lines: SYS }, { p: SYS_P, lines: SYS }, 'a system with its equations in the other order', false);
+    await usPair({ bank: ['word', 'word-1'], lines: W1.solution }, { p: W1.target, lines: W1.solution }, 'the bank word problem word-1, then its target "25 + 8w = 89" typed', false);
+    await usPair({ p: W1.target, lines: W1.solution }, { bank: ['word', 'word-1'], lines: W1.solution }, '"25 + 8w = 89" typed, then the bank word problem word-1', false);
+    await usPair({ p: OWN_PROBLEM, lines: OWN_LINES }, { p: '(3x + 5x + 4) = 20', lines: OWN_LINES }, 'redundant parentheses', false);
+    await usPair({ p: OWN_PROBLEM, lines: OWN_LINES }, { p: '3x + 5x + 4 = 20.0', lines: OWN_LINES }, '"20.0" for "20"', false);
+    await usPair({ p: OWN_PROBLEM, lines: OWN_LINES }, { p: '20 = 3x + 5x + 4', lines: OWN_LINES }, 'the sides swapped', false);
+    await usPair({ p: OWN_PROBLEM, lines: OWN_LINES }, { p: '5x + 4 + 3x = 20', lines: OWN_LINES }, 'the terms in another order', false);
+    await usPair({ p: 'Evaluate 3x + 2 for x = 4', lines: ['3(4) + 2', '12 + 2', '14'] }, { p: 'Evaluate 3x + 2 for x = +4', lines: ['3(4) + 2', '12 + 2', '14'] }, '"x = +4" for "x = 4"', false);
+    await usPair({ p: 'x^2 - 5x + 6 = 0', lines: QL }, { p: 'x*x - 5x + 6 = 0', lines: QL }, '"x*x" for "x^2"', false);
+    await usPair({ p: 'Subtract 2x + 1 from 5x + 3', lines: ['5x + 3 - 2x - 1', '3x + 2'] }, { p: '5x + 3 − (2x + 1)', lines: ['5x + 3 - 2x - 1', '3x + 2'] }, '"Subtract A from B", then B − (A)', false);
+    // collisions of the old text key: each one a different problem
+    const DOT = 'Make a dot plot of 3, 6, 7, 3, 3, 2, 3, 6. Find the ';
+    await usPair({ p: DOT + 'mode.', lines: ['mode = 3'] }, { p: DOT + 'mean.', lines: ['33/8', 'mean = 4.125'] }, 'the mode, then the mean of the same list', true);
+    await usPair({ p: 'Evaluate x/2*(x + 4) for x = 2', lines: ['(2/2)(2 + 4)', '1(6)', '6'] }, { p: 'Evaluate x/2(x + 4) for x = 2', lines: ['2/(2(2 + 4))', '2/12', '1/6'] }, '"x/2*(x + 4)", then "x/2(x + 4)" (x over 2(x + 4)) for x = 2', true);
+    const CMP = ' and g(x) = f(x) + 9. How does the graph of g compare to the graph of f?';
+    await usPair({ p: 'f(x) = x^2' + CMP, lines: ['up 9'] }, { p: 'f(x) = 2x' + CMP, lines: ['up 9'] }, 'another f with the same g', true);
+    await usPair({ p: OWN_PROBLEM, lines: OWN_LINES }, { p: '8x + 4 = 20', lines: ['8x = 16', 'x = 2'] }, '"8x + 4 = 20" (a step already done) after 3x + 5x + 4 = 20', true);
+    // the page carries src/steps.js sameProblem, and the reveal keeps readings only (memory, nothing stored)
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      const r = await page.evaluate(() => { try { const N = window.StepCheckSteps, R = N.readProblem; return { sys: N.sameProblem(R('y = 2x + 1 and x + y = 7'), R('y = 2x + 1, x + y = 7')), star: N.sameProblem(R('Simplify x/2*(x+1)'), R('Simplify x/2(x+1)')) }; } catch (e) { return { err: String(e) }; } });
+      ok('used (same problem): the page\'s sameProblem reads "," and "and" as one system and x/2*(x+1), x/2(x+1) as two expressions', r.sys === true && r.star === false, JSON.stringify(r));
+      ok('used (same problem): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+  // (13) the named marks follow the finished work: after naming, the same problem with other lines ("x = 2" alone)
+  // has no "Named on your own" row or named color, and the same lines back (in place, or after Clear) bring them back,
+  // so the naming box ("Match 3 …") and the card agree; a flagged check shows none
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await ownType(page);
+    await ownSolve(page);
+    await usedNameBoth(page);
+    const named = () => page.evaluate(() => ({ row: (document.getElementById('tree-strip-named') || {}).textContent || '', dots: Array.from(document.querySelectorAll('#tree-strip .is-named')).map((d) => d.dataset.id).sort().join(), counts: (document.querySelector('#nm-offer .nm-offer__counts') || {}).textContent || '' }));
+    const recheck = async () => { await page.click('#btn-check'); await page.waitForTimeout(150); };
+    const n0 = await named();
+    ok('used (named follow): after naming, the row and the named color show, and the naming box has the counts', n0.row.includes(SK('found-one-step-equation')) && n0.row.includes(SK('lin-combine-first')) && n0.dots.includes('found-one-step-equation') && n0.counts.includes('3'), JSON.stringify(n0));
+    await page.fill('#line-0', 'x = 2');
+    await page.fill('#line-1', '');
+    await page.fill('#line-2', '');
+    await recheck();
+    let n = await named();
+    ok('used (named follow): the lines changed in place to "x = 2" alone: no "Named on your own" row and no named color', n.row === '' && n.dots === '' && !n.row.includes(SK('found-one-step-equation')), JSON.stringify(n));
+    await page.fill('#line-0', OWN_LINES[0]);
+    await page.fill('#line-1', OWN_LINES[1]);
+    await page.fill('#line-2', OWN_LINES[2]);
+    await recheck();
+    n = await named();
+    ok('used (named follow): the named lines back in place: the row and the named color are back', n.row === n0.row && n.dots === n0.dots, JSON.stringify(n));
+    await page.fill('#line-1', '8x = 17');
+    await recheck();
+    n = await named();
+    ok('used (named follow): a flagged check shows no named row', n.row === '' && n.dots === '', JSON.stringify(n));
+    await page.click('#btn-clear');
+    await typeLines(page, OWN_LINES);
+    await page.waitForTimeout(150);
+    n = await named();
+    ok('used (named follow): after Clear, the same lines again: the naming box\'s counts and the card\'s named row agree', n.counts === n0.counts && n.counts.includes('3') && n.row === n0.row && n.dots === n0.dots, JSON.stringify(n));
+    await page.click('#btn-clear');
+    await typeLines(page, ['8x = 16', 'x = 2']);
+    await page.waitForTimeout(150);
+    n = await named();
+    ok('used (named follow): after Clear, other lines for the same problem: no named row and no counts', n.row === '' && n.dots === '' && n.counts === '', JSON.stringify(n));
+    // the card shows every skill then (the problem was named), and the box agrees: naming these lines is practice
+    const other = await page.evaluate(() => ({ again: (document.querySelector('#nm-offer .nm-offer__again') || {}).textContent || '', btn: (document.getElementById('nm-open') || {}).textContent || '', line: (document.getElementById('us-line') || {}).textContent || '' }));
+    ok('used (named follow): other lines for a problem already named: the card lists every skill and the box says naming them is just for practice',
+      other.line.includes(SK('found-one-step-equation')) && other.again === 'You named the skills of this problem before. Naming these lines is just for practice.' && other.btn === 'Name the skills', JSON.stringify(other));
+    ok('used (named follow): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // (14) the naming box and the card agree after another problem's naming: name 3x + 5x + 4 = 20, open the naming of
+  // 2x + 3 = 7 (it replaces the naming in progress), then the first work again: the card's "Named on your own" row and
+  // the box's counts with "See your skills" (its results, no naming XP again), never a fresh "Name the skills"
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const sent = [];
+    page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+    await ownType(page);
+    await ownSolve(page);
+    await usedNameBoth(page);
+    const box = () => page.evaluate(() => ({ counts: (document.querySelector('#nm-offer .nm-offer__counts') || {}).textContent || '', btn: (document.getElementById('nm-open') || {}).textContent || '',
+      row: (document.getElementById('tree-strip-named') || {}).textContent || '', dots: Array.from(document.querySelectorAll('#tree-strip .is-named')).map((d) => d.dataset.id).sort().join() }));
+    const b0 = await box();
+    ok('used (box agrees): after naming, the box has the counts and "See your skills", the card the named row', b0.counts.startsWith('Match 3') && b0.btn === 'See your skills' && b0.row.includes(SK('lin-combine-first')), JSON.stringify(b0));
+    await usSolve(page, '2x + 3 = 7', ['2x = 4', 'x = 2']);
+    await page.click('#nm-open');
+    await page.waitForSelector('#nm-bar-title');
+    await page.click('#view-tab-practice');
+    await usSolve(page, OWN_PROBLEM, OWN_LINES);
+    let b = await box();
+    await page.click('#view-tab-tree');   // the XP after the solve (a solve again earns its own XP, as before), on the tree tab's HUD
+    const x0 = await xp(page);
+    await page.click('#view-tab-practice');
+    ok('used (box agrees): the named work again after another problem\'s naming: the card\'s named row and the box\'s counts and "See your skills"',
+      b.row === b0.row && b.dots === b0.dots && b.counts === b0.counts && b.btn === 'See your skills' && !(await page.$('#nm-offer .nm-offer__again')), JSON.stringify(b));
+    await page.click('#nm-open');
+    await page.waitForSelector('#nm-results-title');
+    const res = await page.evaluate(() => ({ f: document.activeElement.id, m: document.querySelector('#tree-name .nm-counts').dataset.m, check: !!document.getElementById('nm-check') }));
+    ok('used (box agrees): "See your skills" shows that naming\'s results (focus on them), with no naming to do again', res.f === 'nm-results-title' && res.m === '3' && !res.check, JSON.stringify(res));
+    await page.click('#nm-back');
+    ok('used (box agrees): "See your skills" and back earn no naming XP again', (await xp(page)) === x0, x0 + ' -> ' + (await xp(page)));
+    // the other problem's naming, left open, is still there to finish (its own box)
+    await usSolve(page, '2x + 3 = 7', ['2x = 4', 'x = 2']);
+    b = await box();
+    ok('used (box agrees): the other problem\'s box offers its own naming again', b.counts === '' && /Name the skills|Keep naming/.test(b.btn), JSON.stringify(b));
+    const st = await storageOf(page);
+    ok('used (box agrees): nothing is stored (only the teacher-view toggle may be) and nothing is sent', st.local.every((k) => k === 'stepcheck-teacher') && st.session === 0 && sent.length === 0, JSON.stringify(st) + ' ' + sent.join(', '));
+    ok('used (box agrees): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- naming not offered: a bank meaning question lights its skill at once with no note; a bank problem named
+  // before lights every used skill at once when it is solved again; the progress record is the same with the display off
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    // quad-1 from the bank: x² + 5x + 6 = 0 by factoring uses a one-step equation (Ground work) too
+    const q1 = PDATA.problems.find((p) => p.id === 'quad-1');
+    await page.click('#tab-quadratic');
+    await page.click('.problem-btn[data-id="quad-1"]');
+    await page.click('#btn-clear');
+    await typeLines(page, q1.solution);
+    let c = await usedCard(page);
+    ok('used: a bank problem with naming offered waits too (main skill only, the note)', c.maps.length === 1 && c.maps[0].lit.join() === 'quad-factor-solve' && !!c.show && c.offer, JSON.stringify(c));
+    await page.click('#nm-open');
+    await page.waitForSelector('#nm-bar-title');
+    while (await page.$('#nm-unsure')) await page.click('#nm-unsure');
+    await page.click('#nm-check');
+    await page.waitForSelector('#nm-results-title');
+    await page.click('#nm-back');
+    await page.click('#btn-clear');
+    await typeLines(page, q1.solution);
+    c = await usedCard(page);
+    ok('used: a bank problem the student already named lights every skill it used at once (no note, no button)', c.btns.map((b) => b.id).join() === 'quad-factor-solve,found-one-step-equation' && !c.show && c.wait === '' && c.regions.join() === 'foundations', JSON.stringify(c));
+    await usedShot(page, 'used-named-before-1280-light');
+    ok('used (bank): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- the progress record after a solve is the same with the new display and without it (usedSkills.light: false)
+  {
+    const OFF = '(() => { let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return c; }, set(v) { if (v && v.usedSkills) v.usedSkills.light = false; c = v; } }); })();';
+    const record = async (init) => {
+      const P = await newPage(browser, init ? { init } : {});
+      await ownType(P.page);
+      await ownSolve(P.page);
+      const card = await usedCard(P.page);
+      if (await P.page.$('#us-show')) await P.page.click('#us-show');
+      const after = await usedCard(P.page);
+      await P.page.click('#ho-show');
+      const out = await P.page.evaluate(() => ({ card: document.getElementById('ho-card').textContent, xp: (document.getElementById('hud-xp') || {}).textContent }));
+      await P.page.click('#view-tab-tree');
+      for (const id of OWN_USED) { await treeShow(P.page, id); out[id] = await P.page.$eval('#tree-explorer .tree-node[data-id="' + id + '"]', (b) => b.dataset.status); }
+      out.save = await P.page.$eval('#save-code', (e) => e.textContent);
+      out.errors = P.errors.length;
+      await P.ctx.close();
+      return { out, card, after };
+    };
+    const on = await record(null), off = await record(OFF);
+    ok('used: with the display off (usedSkills.light: false) the card is as before: the main skill alone, no note, no button', off.card.maps.length === 1 && !off.card.show && off.after.line === '' && off.after.regions.length === 0 && on.after.btns.length === 2, JSON.stringify(off.card));
+    ok('used: the progress record after the solve is the same with the new display and without it (the teacher card, XP, each used skill\'s status, the save code)',
+      JSON.stringify(on.out) === JSON.stringify(off.out) && on.out['found-one-step-equation'] && on.out.errors === 0, JSON.stringify(on.out) + ' vs ' + JSON.stringify(off.out));
+  }
+  // ---- Spanish, 320 px, dark, forced colors, reduced motion: the card after "Show the skills it used"
+  for (const mode of [{ name: 'es', query: '?lang=es' }, { name: '320', viewport: { width: 320, height: 800 } }, { name: '390-dark', viewport: { width: 390, height: 844 }, dark: true }, { name: 'forced', forced: true, reduced: true }, { name: '1280-dark', dark: true }]) {
+    const { page, ctx, errors } = await newPage(browser, mode);
+    if (mode.name === 'es') {
+      await page.click('#tab-custom');
+      await page.fill('#custom-problem', OWN_PROBLEM);
+      await useTyped(page);
+    } else await ownType(page);
+    await ownSolve(page);
+    let c = await usedCard(page);
+    if (mode.name === 'es') {
+      ok('used (es): the note and the button in Spanish', c.wait.includes('Nombra las habilidades para ver todas las que usó este problema.') && c.show.text === 'Mostrar las habilidades que usó' && c.show.desc === 'Así terminas de nombrar en este problema, sin XP por nombrar.', JSON.stringify(c));
+    }
+    if (mode.name === '390-dark') await usedShot(page, 'used-naming-offered-before-390-dark');
+    if (mode.name === '1280-dark') await usedShot(page, 'used-naming-offered-before-1280-dark');
+    await page.click('#us-show');
+    c = await usedCard(page);
+    if (mode.name === 'es') {
+      ok('used (es): the line, the labels and the tree tag in Spanish', c.line === 'Este problema usó: ★' + ES('lin-combine-first') + ' (principal), ◆' + ES('found-one-step-equation') + '.' && c.btns[1].label === 'Abrir ' + ES('found-one-step-equation') + ' en tu árbol' &&
+        c.maps[1].aria === 'Mapa de ' + (require('../src/strings.js').es['branch-foundations']) + '. Habilidades iluminadas: ' + ES('found-one-step-equation') + '.' && c.text.includes('También se usó en:'), JSON.stringify(c));
+      await treeShow(page, 'found-one-step-equation');
+      ok('used (es): "Recién usada" on the tree', (await page.$eval('#tree-explorer .tree-node[data-id="found-one-step-equation"] .tree-node__justused', (e) => e.textContent)) === '◆ Recién usada');
+    } else {
+      ok('used (' + mode.name + '): the card fits with no page scroll sideways, every used skill named', c.btns.length === 2 && c.right <= c.w + 1 && c.sw <= c.w + 1, JSON.stringify({ right: c.right, w: c.w, sw: c.sw }));
+    }
+    if (mode.name === 'forced') {
+      // against reference elements of the system colors, so the check fails when the forced-colors rules go
+      const want = { canvasText: await usColorOf(page, 'CanvasText'), buttonText: await usColorOf(page, 'ButtonText') };
+      const look = await page.evaluate(() => { const d = document.querySelector('#tree-strip .is-used'), b = document.querySelector('#us-line .us-skill'); return { fill: getComputedStyle(d).fill, border: getComputedStyle(b).borderTopStyle + ' ' + getComputedStyle(b).borderTopWidth, borderColor: getComputedStyle(b).borderTopColor, icon: b.querySelector('[aria-hidden]').textContent }; });
+      ok('used (forced colors): the diamonds take CanvasText, the buttons keep a ButtonText border and their icons', look.fill === want.canvasText && look.borderColor === want.buttonText && look.border.startsWith('solid') && look.icon === '★', JSON.stringify([look, want]));
+      await treeShow(page, 'lin-combine-first');
+      const tag = await page.evaluate(() => { const b = document.querySelector('#tree-explorer .tree-node[data-id="lin-combine-first"]'); return { tag: b.querySelector('.tree-node__justused').textContent, outline: getComputedStyle(b).outlineStyle }; });
+      ok('used (forced colors): "Just used" on the tree is words and an icon with an outline', tag.tag === '◆ Just used' && tag.outline === 'dashed', JSON.stringify(tag));
+    }
+    if (mode.name === '390-dark') await usedShot(page, 'used-two-regions-390-dark');
+    if (mode.name === '1280-dark') await usedShot(page, 'used-two-regions-1280-dark');
+    if (mode.name === '320') await usedShot(page, 'used-two-regions-320-light');
+    ok('used (' + mode.name + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- forced colors: a used skill the student named keeps the "named" system color (Highlight) on its diamond
+  {
+    const { page, ctx, errors } = await newPage(browser, { forced: true });
+    await ownType(page);
+    await ownSolve(page);
+    await usedNameBoth(page);
+    ok('used (forced colors): a used skill the student named keeps the "named" color (Highlight) on its diamond', await usedNamedDiamond(page, 'Highlight'));
+    ok('used (forced colors, named): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- keyboard only: Tab to "Show the skills it used", Enter, then Tab through the skills and open one with Enter
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 390, height: 844 } });
+    await ownType(page);
+    await ownSolve(page);
+    await usedShot(page, 'used-naming-offered-before-390-light');
+    await page.focus('#btn-check');
+    let seen = [];
+    for (let i = 0; i < 60 && (await page.evaluate(() => document.activeElement.id)) !== 'us-show'; i++) { await page.keyboard.press('Tab'); seen.push(await page.evaluate(() => document.activeElement.id || document.activeElement.className)); }
+    ok('used (keyboard): Tab reaches "Show the skills it used"', (await page.evaluate(() => document.activeElement.id)) === 'us-show', seen.join(' '));
+    await page.keyboard.press('Enter');
+    ok('used (keyboard): Enter shows the skills, focus on their line', (await page.evaluate(() => document.activeElement.id)) === 'us-line');
+    await usedShot(page, 'used-two-regions-390-light');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    const f = await page.evaluate(() => document.activeElement.dataset.id);
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#tree-details #te-panel-title');
+    ok('used (keyboard): Tab moves through the skill buttons and Enter opens one on the tree', f === 'found-one-step-equation' && (await page.evaluate(() => location.hash)) === '#skill-found-one-step-equation', f);
+    ok('used (keyboard): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- 1280 light: the two-region card after "Show the skills it used" (a screenshot only)
+  if (USED_SHOTS) {
+    const { page, ctx } = await newPage(browser, {});
+    await ownType(page);
+    await ownSolve(page);
+    await page.click('#us-show');
+    await usedShot(page, 'used-two-regions-1280-light');
+    await ctx.close();
+  }
+}
+
 async function finish() {
   await browser.close();
   const failed = results.filter((r) => !r.pass);
@@ -1324,6 +2031,8 @@ let browser;
   if (process.env.E2E_ONLY === 'explorer') { await explorerChecks(browser); await finish(); return; }
   // E2E_ONLY=own runs Part B's checks alone ("My own problem" and naming the skills)
   if (process.env.E2E_ONLY === 'own') { await ownChecks(browser); await finish(); return; }
+  // E2E_ONLY=used runs the used-skills checks alone ("What you just practiced" lights every skill the problem used)
+  if (process.env.E2E_ONLY === 'used') { await usedChecks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -5185,7 +5894,7 @@ let browser;
       const prob = (id) => PDATA.problems.find((p) => p.id === id);
       // the planted slip of a bank problem's sample: its id, home skill and label in both languages
       const slip = (id) => { const p = prob(id), r = ENG1.check(p.text, p.sample), mid = PDATA.pickMistake(r); return { mid, skill: PDATA.skillOfMistake(mid), en: PDATA.mistakeById(mid).label, es: (STR1.es.mistakes[mid] || [])[0] }; };
-      const strip = (page) => page.evaluate(() => { const el = document.getElementById('tree-strip'); const b = el.querySelector('button'); return { n: document.querySelectorAll('#tree-strip').length, role: el.getAttribute('role'), text: (el.querySelector('.tree-strip__text') || {}).textContent || '', btn: b ? b.textContent : null, aria: b ? b.getAttribute('aria-label') : null, empty: el.childNodes.length === 0, h: el.offsetHeight, right: el.getBoundingClientRect().right,
+      const strip = (page) => page.evaluate(() => { const el = document.getElementById('tree-strip'); const b = el.querySelector('.tree-strip__go'); /* "Open it on your tree" (the card may also have "Show the skills it used") */ return { n: document.querySelectorAll('#tree-strip').length, role: el.getAttribute('role'), text: (el.querySelector('.tree-strip__text') || {}).textContent || '', btn: b ? b.textContent : null, aria: b ? b.getAttribute('aria-label') : null, empty: el.childNodes.length === 0, h: el.offsetHeight, right: el.getBoundingClientRect().right,
         title: (el.querySelector('.tree-strip__title') || {}).textContent || '', where: (el.querySelector('.tree-strip__where') || {}).textContent || '', map: el.querySelector('svg') ? el.querySelector('svg').getAttribute('aria-label') : null,
         mapRole: el.querySelector('svg') ? el.querySelector('svg').getAttribute('role') : null, lit: Array.from(el.querySelectorAll('svg .is-lit')).map((d) => d.dataset.id), dots: el.querySelectorAll('svg circle').length }; });
       const fixLines = async (page, p) => { for (let i = 0; i < Math.max(p.sample.length, p.solution.length); i++) { if (i >= p.sample.length) await page.click('#btn-add'); await page.fill('#line-' + i, p.solution[i] || ''); } await page.click('#btn-check'); };
@@ -7507,6 +8216,9 @@ let browser;
 
   // ------------------------------------------------ 4s. Part B: "My own problem" and naming the skills on the tree
   await ownChecks(browser);
+
+  // ------------------------------------------------ 4t. Used skills light up on "What you just practiced"
+  await usedChecks(browser);
 
   // ------------------------------------------------ the skill tree explorer (dist/tree-explorer.html)
   await explorerChecks(browser);

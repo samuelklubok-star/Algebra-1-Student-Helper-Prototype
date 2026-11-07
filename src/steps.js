@@ -1152,6 +1152,255 @@
     return { sure: true, results: results, missed: list.filter(function (e) { return !covered[e.id]; }).map(function (e) { return { id: e.id, move: e.moves[0] || null }; }) };
   }
 
+  // ------------------------------------------------------------- the same problem ("Show the skills it used")
+  // sameProblem(P1, P2) -> true only when two readings (StepCheck.analyzeProblem, or readProblem below, which keeps the
+  // text of a problem the engine can't read) are the same problem, so a reveal of one ends the naming of the other:
+  //  - the same instruction: the same kind, verb, letter solved for (a literal equation's target, a system's letters),
+  //    "for x = 3" (the letter, the value as a number, the expression), rounding place, method named ("by factoring",
+  //    "using the quadratic formula", ...), function question (its mode, its ask, every rule f, g, ... and every point
+  //    given), vertex question (its asks; y = or f(x) = in front is the same) and data question (the values or pairs as a multiset, the asks, the
+  //    plot, the bins);
+  //  - the same math, read by the engine: an equation or inequality as L − R, equal to ±(L − R) of the other (the
+  //    relation flipped with its sides for an inequality: 2x + 3 > 7 and 7 < 2x + 3), a system equation by equation in
+  //    any order, an expression (Simplify, Factor, Expand, Evaluate) as itself, with StepCheck.sameExpr, so swapped
+  //    sides, terms in another order, redundant parentheses, "*" written or not, x·x and x², 20.0 and 20, "x = +4" and
+  //    "Subtract A from B" and B − (A) are the same problem. Each side must also be written the same way (spForm: the
+  //    engine's tree in a canonical form, terms and factors in any order, with the sign in front of each term and group,
+  //    a coefficient 1 with its sign, division and powers in their places), so a problem with a step already done
+  //    (8x + 4 = 20 for 3x + 5x + 4 = 20, 3x = 20 − 4 for 3x + 4 = 20), a Simplify problem and its own answer (2x + 6 for
+  //    2(x + 3)), −2x − 3 < −7 for 2x + 3 > 7 (its inequality turns when it is divided by a negative), (x − 1)² for
+  //    (x − 1)(x − 1), 2(x + 1) − (x + 3) for 3x − (2x + 1), 2(x + 4) + 1x for 4(x + 2) − 1x, 12/3·2 for 12·2/3 and
+  //    (x³)² for (x²)³ stay different problems. Known limit: a retype padded with arithmetic (10 + 10 for 20, 2·10)
+  //    is a different problem, and ½x and 0.5x are different problems;
+  //  - a word problem is read by its hidden target (the page passes the target), so its story and its target typed in
+  //    are one problem; a problem the engine can't read, a meaning question, a classification, a graph and a
+  //    "write an expression" sentence are the same only with the same text (S.normalize, spaces and case aside).
+  // Plain data in, true or false out; no state. Readings are the caller's to keep (the page keeps one per text).
+  function readProblem(text) {
+    var P = null;
+    try { P = S.analyzeProblem(text); } catch (e) { P = null; }
+    if (P && P.ok) return P;
+    var out = { ok: false, raw: String(text == null ? '' : text) };
+    if (P) for (var k in P) if (k !== 'raw' && Object.prototype.hasOwnProperty.call(P, k)) out[k] = P[k];
+    return out;
+  }
+  function spTextKey(P) {
+    var t = P && P.raw != null ? P.raw : '';
+    var n = '';
+    try { n = S.normalize(t); } catch (e) { n = String(t).toLowerCase(); }
+    return String(n).replace(/\s+/g, '').toLowerCase();
+  }
+  // plain data as text with sorted keys, without the fields that only hold how a number was written
+  function spPlain(x) {
+    if (x == null) return 'null';
+    if (typeof x === 'number') return isFinite(x) ? String(+x.toPrecision(12)) : String(x);
+    if (typeof x !== 'object') return JSON.stringify(x);
+    if (Array.isArray(x)) return '[' + x.map(spPlain).join(',') + ']';
+    var keys = Object.keys(x).filter(function (k) { return k !== 'text' && k !== 'atText' && k !== 'raw' && typeof x[k] !== 'function'; }).sort();
+    return '{' + keys.map(function (k) { return k + ':' + spPlain(x[k]); }).join(',') + '}';
+  }
+  // how a piece of math is written (spForm): the engine's own reading (math.js, through StepCheck.parseLine) as a tree in
+  // a canonical form. A sum is the list of its terms, each with its sign, in any order; a group of terms stays one term
+  // with the sign in front of it ("(x + 1) − x" and "(−x + 1) + x" stay apart; parentheses around a whole side are no
+  // group); "− 1x" is −x. A product is the list of its factors in any order ("x*3" and "3x"), the signs of its factors
+  // brought to the front. A division, a power and a function keep their parts in their places (12/3*2 and 12*2/3,
+  // 6/2/3 and 6/3/2, (x³)² and (x²)³ stay apart). Parentheses around one term, a factor 1 ("1(…)", "1x"), a 0 written
+  // alone as a term ("+ 0") and "/1" change nothing; numbers are read as numbers (20.0 and 020 are 20); x·x is x² (a
+  // letter times itself, not a group). Nothing is worked out: 2x + 6 is not 2(x + 3), 8x is not 3x + 5x.
+  function spNum(v) { return String(+v.toPrecision(12)); }
+  function spIs(n, fn) { return !!n && n.isOperatorNode && n.fn === fn; }
+  function spBare(n) { while (n && n.isParenthesisNode) n = n.content; return n; }
+  function spTree(n) {
+    var c, a, b, i;
+    if (!n) return { neg: false, body: '?' };
+    if (n.isParenthesisNode) return spTree(n.content);
+    if (n.isConstantNode) {
+      var v = Number(n.value);
+      return isFinite(v) ? { neg: v < 0, body: spNum(Math.abs(v)) } : { neg: false, body: String(n.value) };
+    }
+    if (n.isSymbolNode) return { neg: false, body: n.name };
+    if (n.isFunctionNode) {
+      return { neg: false, body: (n.fn && n.fn.name || n.name || 'f') + '(' + (n.args || []).map(spFull).join(',') + ')' };
+    }
+    if (!n.isOperatorNode) return { neg: false, body: String(n.toString()) };
+    if (n.fn === 'unaryMinus') { c = spTree(n.args[0]); return { neg: !c.neg, body: c.body }; }
+    if (n.fn === 'unaryPlus') return spTree(n.args[0]);
+    if (n.fn === 'add' || n.fn === 'subtract') {
+      var terms = [];
+      var collect = function (m, neg) {
+        if (spIs(m, 'add') || spIs(m, 'subtract')) { collect(m.args[0], neg); collect(m.args[1], m.fn === 'subtract' ? !neg : neg); return; }
+        // a group stays one term with the sign in front of it ("(x + 1) − x" is not "(−x + 1) + x")
+        var bare = spBare(m), t = spTree(m);
+        // a 0 written alone ("+ 0") changes nothing; 5(0) or 0x keeps what it is written with
+        if (!(bare && bare.isConstantNode && t.body === '0')) terms.push((t.neg !== neg ? '-' : '+') + t.body);
+      };
+      collect(n, false);
+      if (!terms.length) return { neg: false, body: '0' };
+      if (terms.length === 1) return { neg: terms[0].charAt(0) === '-', body: terms[0].slice(1) };
+      return { neg: false, body: 'sum[' + terms.sort().join(',') + ']' };
+    }
+    if (n.fn === 'multiply') {
+      var fs = [], neg = false;
+      var collectF = function (m) {
+        if (spIs(m, 'multiply')) { collectF(m.args[0]); collectF(m.args[1]); return; }
+        var t = spTree(m);
+        if (t.neg) neg = !neg;
+        if (t.body !== '1') fs.push(t.body);
+      };
+      collectF(n);
+      fs.sort();
+      var out = [];
+      for (i = 0; i < fs.length; i++) {
+        var k = 1;
+        // x·x is x² (a letter times itself); (x − 1)(x − 1) stays apart from (x − 1)²
+        while (/^[a-z]$/.test(fs[i]) && i + 1 < fs.length && fs[i + 1] === fs[i]) { k++; i++; }
+        out.push(k > 1 ? 'pow(' + fs[i] + ',' + k + ')' : fs[i]);
+      }
+      if (!out.length) return { neg: neg, body: '1' };
+      return { neg: neg, body: out.length === 1 ? out[0] : 'prod[' + out.sort().join(',') + ']' };
+    }
+    if (n.fn === 'divide') {
+      a = spTree(n.args[0]); b = spTree(n.args[1]);
+      return { neg: a.neg !== b.neg, body: b.body === '1' ? a.body : 'div(' + a.body + ',' + b.body + ')' };
+    }
+    if (n.fn === 'pow') return { neg: false, body: 'pow(' + spFull(n.args[0]) + ',' + spFull(n.args[1]) + ')' };
+    return { neg: false, body: n.fn + '(' + (n.args || []).map(spFull).join(',') + ')' };
+  }
+  function spFull(n) { var t = spTree(n); return (t.neg ? '-' : '') + t.body; }
+  // the written form of one piece of math (a side, an expression); text the engine can't read keeps its own text
+  function spForm(text) {
+    var L = spExpr(text);
+    if (L && L.node) { try { return 'tree:' + spFull(L.node); } catch (e) { /* the text below */ } }
+    return 'text:' + spTextKey({ raw: text });
+  }
+  function spExpr(text) {
+    var L = null;
+    try { L = S.parseLine(String(text)); } catch (e) { L = null; }
+    return L && !L.error && L.kind === 'expr' ? L : null;
+  }
+  // every letter replaced by its own line in x (two different sets of lines), for StepCheck.sameExpr, which puts every
+  // letter at one value: so 5x + y and x + 5y stay apart
+  var SP_LINES = [[1.3719, 0.4142], [0.6180, 1.7321]];
+  function spSubst(text, vars, set) {
+    return String(text).replace(/[a-z]+/g, function (w) {
+      var i = w.length === 1 ? vars.indexOf(w) : -1;
+      if (i < 0) return w;
+      var c = w.charCodeAt(0) - 96, a = SP_LINES[set][0] + 0.0731 * c, b = SP_LINES[set][1] - 0.0593 * c;
+      return '(' + a.toFixed(4) + '*x + ' + b.toFixed(4) + ')';
+    });
+  }
+  // the engine's equivalence of two pieces of math (sign -1: the first is the other's opposite; 0: either one)
+  function spSame(t1, t2, sign) {
+    if (!sign) return spSame(t1, t2, 1) || spSame(t1, t2, -1);
+    var b2 = sign < 0 ? '-(' + t2 + ')' : t2, a = spExpr(t1), b = spExpr(b2);
+    if (!a || !b) return false;
+    var vars = a.vars.slice();
+    b.vars.forEach(function (v) { if (vars.indexOf(v) < 0) vars.push(v); });
+    try {
+      if (vars.length <= 1) return S.sameExpr(a, b);
+      for (var set = 0; set < SP_LINES.length; set++) {
+        var a2 = spExpr(spSubst(a.text, vars, set)), b3 = spExpr(spSubst(b.text, vars, set));
+        if (!a2 || !b3 || !S.sameExpr(a2, b3)) return false;
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+  var SP_FLIP = { '<': '>', '>': '<', '<=': '>=', '>=': '<=', '=': '=', '!=': '!=' };
+  function spSides(c) { return c.sides.map(function (sd) { return sd.text; }); }
+  // one chain (a = b, a < b, 1 < x < 5) of each problem
+  function spChain(c1, c2) {
+    var o1 = c1.ops || [], o2 = c2.ops || [], s1 = spSides(c1), s2 = spSides(c2), i;
+    if (o1.length !== o2.length || !o1.length) return false;
+    if (o1.join() === o2.join() && s1.map(function (t) { return spTextKey({ raw: t }); }).join('|') === s2.map(function (t) { return spTextKey({ raw: t }); }).join('|')) return true;
+    var b1 = s1.map(spForm), b2 = s2.map(spForm);
+    if (o1.length === 1) {
+      if (!((b1[0] === b2[0] && b1[1] === b2[1]) || (b1[0] === b2[1] && b1[1] === b2[0]))) return false;
+      var d1 = '(' + s1[0] + ') - (' + s1[1] + ')', d2 = '(' + s2[0] + ') - (' + s2[1] + ')';
+      if (o1[0] === o2[0]) return spSame(d1, d2, o1[0] === '=' || o1[0] === '!=' ? 0 : 1);
+      return SP_FLIP[o1[0]] === o2[0] && spSame(d1, d2, -1);
+    }
+    var fwd = true, back = true;
+    for (i = 0; i < o1.length; i++) { if (o1[i] !== o2[i]) fwd = false; if (SP_FLIP[o1[i]] !== o2[o2.length - 1 - i]) back = false; }
+    for (i = 0; i < s1.length && fwd; i++) fwd = b1[i] === b2[i] && spSame(s1[i], s2[i], 1);
+    for (i = 0; i < s1.length && back && !fwd; i++) back = b1[i] === b2[s2.length - 1 - i] && spSame(s1[i], s2[s2.length - 1 - i], 1);
+    return fwd || back;
+  }
+  // every chain of one statement matched to its own chain of the other (any order): a system, "x < 1 or x > 4"
+  function spStatement(A, B) {
+    if (!A || !B || A.kind !== 'statement' || B.kind !== 'statement' || A.special || B.special) return false;
+    var pa = A.parts || [], pb = B.parts || [];
+    if (pa.length !== pb.length || !pa.length || (pa.length > 1 && A.conn !== B.conn)) return false;
+    var used = pb.map(function () { return false; });
+    return pa.every(function (c) {
+      for (var j = 0; j < pb.length; j++) if (!used[j] && spChain(c, pb[j])) { used[j] = true; return true; }
+      return false;
+    });
+  }
+  // the same text needs no numbers (5(−2)^(n − 1) has a value only at whole n, where StepCheck.sameExpr doesn't look)
+  function spExprSame(t1, t2) {
+    if (t1 == null || t2 == null) return false;
+    return spTextKey({ raw: t1 }) === spTextKey({ raw: t2 }) || (spForm(t1) === spForm(t2) && spSame(t1, t2, 1));
+  }
+  // the method a problem names ("by factoring"); the engine reads the problem the same way with or without it
+  var SP_METHODS = [['factoring', /\bby factoring\b|\bfactorizando\b/], ['formula', /\bquadratic formula\b|\bf[oó]rmula cuadr[aá]tica\b/],
+    ['square', /\bcompleting the square\b|\bcompletando el cuadrado\b/], ['roots', /\bsquare roots?\b|\bra[ií]z cuadrada\b|\bra[ií]ces cuadradas\b/],
+    ['graphing', /\bby graphing\b|\bgraficando\b/], ['substitution', /\bsubstitution\b|\bsustituci[oó]n\b/], ['elimination', /\belimination\b|\beliminaci[oó]n\b/]];
+  function spMethod(P) {
+    var t = String(P.raw || '').toLowerCase();
+    return SP_METHODS.filter(function (m) { return m[1].test(t); }).map(function (m) { return m[0]; }).join(',');
+  }
+  function spData(P) {
+    var d = P.data || {}, num = function (a, b) { return a - b; };
+    var pairs = d.pairs ? d.pairs.map(function (p) { return p.slice(); }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }) : null;
+    return spPlain({ values: d.values ? d.values.slice().sort(num) : null, pairs: pairs, asks: (d.asks || []).slice().sort(), plot: d.plot || null,
+      count: d.count == null ? null : d.count, bins: d.bins || null, width: d.width == null ? null : d.width, strength: !!d.strengthAsked });
+  }
+  function spFuncs(A, B) {
+    var fa = A.funcs || {}, fb = B.funcs || {}, da = fa.defs || {}, db = fb.defs || {};
+    var na = Object.keys(da).sort(), nb = Object.keys(db).sort();
+    if (na.join() !== nb.join()) return false;
+    if (spPlain(fa.points || {}) !== spPlain(fb.points || {}) || spPlain(A.ask) !== spPlain(B.ask) || spPlain(A.shape || null) !== spPlain(B.shape || null)) return false;
+    return na.every(function (n) {
+      var r1 = da[n] && da[n].raw, r2 = db[n] && db[n].raw;
+      return r1 != null && r2 != null && (spTextKey({ raw: r1 }) === spTextKey({ raw: r2 }) || spExprSame(r1, r2));
+    });
+  }
+  // "Subtract A from B" is written B − (A): the engine's own parentheses around B are no group the student wrote
+  function spExprText(P) { var sf = P.subtractFrom; return sf && sf.a != null && sf.b != null ? sf.b + ' - (' + sf.a + ')' : P.expr.text; }
+  function spLetter(P) { return String((typeof P.target === 'string' ? P.target : P.variable) || ''); }
+  function sameProblem(A, B) {
+    if (!A || !B) return false;
+    if (!A.ok || !B.ok) return !A.ok && !B.ok && spTextKey(A) !== '' && spTextKey(A) === spTextKey(B);
+    // the instruction
+    if (A.kind !== B.kind || (A.verb || '') !== (B.verb || '') || (A.mode || '') !== (B.mode || '')) return false;
+    if (spLetter(A) !== spLetter(B)) return false;
+    if ((A.variables || []).slice().sort().join() !== (B.variables || []).slice().sort().join()) return false;
+    if ((A.round ? A.round.place : 0) !== (B.round ? B.round.place : 0)) return false;
+    if (spMethod(A) !== spMethod(B)) return false;
+    var ea = A.evaluate, eb = B.evaluate;
+    if (!!ea !== !!eb) return false;
+    if (ea && (ea.variable !== eb.variable || Math.abs(ea.value - eb.value) > 1e-12 * Math.max(1, Math.abs(ea.value)) || !spExprSame(ea.expression, eb.expression))) return false;
+    // the math, by kind
+    switch (A.kind) {
+      case 'statement': case 'literal': case 'system':
+        return spStatement(A.stmt, B.stmt);
+      case 'expr':
+        return ea ? true : !!A.expr && !!B.expr && spExprSame(spExprText(A), spExprText(B));
+      case 'func':
+        return spFuncs(A, B);
+      case 'data':
+        return spData(A) === spData(B);
+      case 'vertex-point': case 'vertex-form':
+        return spPlain(A.asks || null) === spPlain(B.asks || null) &&
+          !!A.expr && !!B.expr && spExprSame(A.expr.text, B.expr.text);
+      case 'expwrite':
+        return (A.fname || '') === (B.fname || '') && !!A.seq === !!B.seq && !!A.recursive === !!B.recursive && spPlain(A.ew || null) === spPlain(B.ew || null);
+      default:   // words, classify, interpret, graph and any later kind: the same text
+        return spTextKey(A) !== '' && spTextKey(A) === spTextKey(B);
+    }
+  }
+
   return { plan: plan, menu: menu, visual: visual, example: example, families: FAMILIES, builders: Object.keys(BUILD),
-    moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills };
+    moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills,
+    readProblem: readProblem, sameProblem: sameProblem };
 }));

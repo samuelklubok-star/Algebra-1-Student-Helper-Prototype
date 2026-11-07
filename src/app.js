@@ -458,6 +458,7 @@
     // (StepCheckClicked state) and the why question after a problem done on one's own
     path: null, pathProblem: '', pathSet: null, pathPrereq: null, pathAttempt: null, clicked: null, ckWhy: null,
     feedbackLive: false, // the student's own Check found a line to look at: the feedback box speaks even with the panel open
+    liveQuiet: false,    // a redraw the screen reader should not hear again (liveQuiet: "Show the skills it used" moves focus instead)
     morePractice: {},    // section 5: which topic lists show the generated pool ("More practice"); memory only
     guardLog: [],
     teacher: false,
@@ -1957,11 +1958,13 @@
       if (land) land.focus();
     }
   }
+  // the feedback box speaks politely, except while the picture helper is open or a redraw is kept quiet (liveQuiet)
+  function feedbackLiveValue() { return state.liveQuiet || (exploreIsOpen() && !state.feedbackLive) ? 'off' : 'polite'; }
   function renderFeedbackBox(body) {
     var r = state.result;
     // while the picture helper is open, only its own status line speaks: the feedback box updates quietly, except
     // after the student's own Check of a line that needs another look (its hint is read too; set before the change)
-    body.setAttribute('aria-live', exploreIsOpen() && !state.feedbackLive ? 'off' : 'polite');
+    body.setAttribute('aria-live', feedbackLiveValue());
     // while the flagged line is edited, a picture card stays where it is (V3, decision 6): nothing is read again
     if (r && state.stale && pmKeepWhileEditing(body)) { renderEntry(); return; }
     // the same flagged line, a hint more or a hint on its way: only the coach box's tail changes
@@ -3600,7 +3603,10 @@
     if (r.state !== 'complete') return;
     if (clWaits(r)) return;   // a one-word classification counts once its reason is picked (extension 7)
     if (inWaits(r)) return;   // a meaning question counts once the student's own words are saved (Part 4, item 14)
-    if (A.progressed) { if (A.stripInfo) state.strip = { key: problemKey(), skill: A.stripInfo.skill, clean: A.stripInfo.clean, guess: A.stripInfo.guess }; return; }   // solved again (after Clear): the same strip
+    if (A.progressed) {   // solved again (checked again, fixed, or after Clear): the same strip (the used skills of these lines)
+      if (A.stripInfo) state.strip = stripRecord(r, A.stripInfo);   // with the skills named for this work (stripRecord)
+      return;
+    }
     A.progressed = true;
     var help = A.help.slice();
     if (state.topic === 'path' && state.pathSet && state.pathSet.prefill && state.pathSet.prefill.length) help.push({ kind: 'partial', asked: true });
@@ -3615,8 +3621,123 @@
     state.treeNote = { key: problemKey(), skill: main, view: v, done: changes.filter(function (c) { return c.now === 'done'; }).map(function (c) { return c.id; }),
       opened: changes.filter(function (c) { return c.was === 'locked' && (c.now === 'open' || c.now === 'working'); }).map(function (c) { return c.id; }), game: game };
     var guessed = guessIs(r) && !guessFirstRight();   // right on a later try: counts toward nothing (Part 4 review)
-    state.strip = { key: problemKey(), skill: main, clean: clean, guess: guessed };   // the "On your tree" strip (Tree, part 1)
     A.stripInfo = { skill: main, clean: clean, guess: guessed };
+    state.strip = stripRecord(r, A.stripInfo);   // the "On your tree" strip (Tree, part 1), with the skills the problem used
+  }
+  // Used skills: "What you just practiced" lights every skill the finished problem used, src/steps.js skillsUsed on the
+  // student's own lines (nmUsed, the same call naming the skills makes): the problem's skills, the main one first, then
+  // the skills of the steps moveTaken was sure about, never a guess. Display only: the solve above counted toward the
+  // problem's own skills, as before. `nameable`: naming the skills was offered for this problem when it was finished, so
+  // the card waits (stripHidden) until the student names them or asks to see them. `sig`: the finished work (nmSig) the
+  // used set belongs to; the card shows it only while the sheet's last check is that work (stripFresh). `named`: the
+  // skills the student named for this same work ("★ Named on your own", the named color), from tree.nmNamedSig by the
+  // work's sig, so they follow the finished work: checked again, flagged and fixed, or cleared and written again, the
+  // marks come back; other lines for the same problem ("x = 2" alone) have none. Memory only.
+  // Its numbers live only in src/tree-config.js (usedSkills); without it, the display is on with no small maps.
+  function usCfg() { var C = window.StepCheckTreeConfig && window.StepCheckTreeConfig.usedSkills; return C || {}; }
+  function stripRecord(r, info) {
+    var out = { key: problemKey(), pkey: progressKey(), sig: nmSig(r), skill: info.skill, clean: info.clean, guess: info.guess, used: [info.skill], steps: [], nameable: false };
+    var nm = tree.nmNamedSig && Object.prototype.hasOwnProperty.call(tree.nmNamedSig, out.sig) ? tree.nmNamedSig[out.sig] : null;
+    if (nm && nm.length) out.named = nm.slice();
+    if (usCfg().light === false) return out;   // the main skill alone, as before
+    try { out.nameable = nmOffered(r); } catch (e) { out.nameable = false; }
+    var u = null;
+    try { u = NX && NX.skillsUsed ? nmUsed(r) : null; } catch (e) { u = null; }
+    if (!u || !u.ok) return out;
+    u.skills.forEach(function (e) { if (out.used.indexOf(e.id) < 0 && treeIndex()[e.id]) out.used.push(e.id); });
+    out.steps = u.steps.map(function (st) { return st.to; });
+    return out;
+  }
+  // the card waits while naming is offered for this problem and the student hasn't named the skills ("Check my skills")
+  // or asked to see them ("Show the skills it used", usReveal)
+  function nmNamedAll(pkey) { return !!(tree.nmXpKeys && tree.nmXpKeys[pkey + '|all']); }
+  function nmShownFor(pkey) { return !!(tree.nmShown && tree.nmShown[pkey]); }
+  // "Show the skills it used" was pressed for the problem on the sheet, by its key (nmShownFor) or as the same problem
+  // typed again another way: each reveal keeps the revealed problem's reading (tree.nmRevealed: its key and
+  // NX.readProblem of its text, a word problem's hidden target, never its story) and the problem on the sheet is
+  // compared with each one by src/steps.js sameProblem. The engine reads both: the same instruction (kind, verb, the
+  // letter solved for, "for x = 3", rounding, method, function and data asks) and the same math (an equation's L − R
+  // equal to ±(L − R) of the other, a system equation by equation in any order, an expression as itself, each side
+  // written with the same numbers and letters), so swapped sides, terms in another order, redundant parentheses, "*" or
+  // not, x·x and x², 20.0 and 20, "x = +4", "," or ";" or "and" in a system, "Subtract A from B" and B − (A), and a bank
+  // word problem and its target typed in are each one problem, while a step already done (8x + 4 = 20 for
+  // 3x + 5x + 4 = 20), mean and mode of one list, and another f with the same g are not. Two problems the engine can't
+  // read are the same only with the same text. Two bank problems block each other only when sameProblem says they are
+  // the same math (no two of the bank's problems are: test/steps.js). This (in nmOffered) is what keeps naming, and so
+  // naming XP, from coming back after a reveal; the spent XP keys in usReveal and nmCheck's own refusal are defense in
+  // depth. A reading is kept per text and the last answer per sheet; memory only, never sent. progressKey stays as it
+  // is, so solve credit and the done rule are unchanged.
+  var nmReads = {}, nmReadsN = 0, nmSameLast = null;
+  function nmRead(text) {
+    text = String(text || '');
+    if (Object.prototype.hasOwnProperty.call(nmReads, text)) return nmReads[text];
+    if (nmReadsN >= 200) { nmReads = {}; nmReadsN = 0; }
+    var P = null;
+    try { P = NX && NX.readProblem ? NX.readProblem(text) : null; } catch (e) { P = null; }
+    nmReadsN++;
+    return (nmReads[text] = P);
+  }
+  function nmShownNow() {
+    if (nmShownFor(progressKey())) return true;
+    var list = tree.nmRevealed || [];
+    if (!list.length || !NX || !NX.sameProblem) return false;
+    var text = problemText() || '';
+    if (nmSameLast && nmSameLast.text === text && nmSameLast.n === list.length) return nmSameLast.same;
+    var P = nmRead(text), same = false;
+    for (var i = 0; P && !same && i < list.length; i++) { try { same = !!NX.sameProblem(list[i].P, P); } catch (e) { same = false; } }
+    nmSameLast = { text: text, n: list.length, same: same };
+    return same;
+  }
+  // the used set belongs to the work the sheet's last check finished: a later check that flags a line or leaves the work
+  // unfinished brings back the card as it was before used skills (the main skill alone, no note, no button)
+  function stripFresh(Sp) { var r = state.result; return !!Sp && !!r && !!r.ok && r.state === 'complete' && nmSig(r) === Sp.sig; }
+  function stripHidden(Sp) { return !!Sp && !!Sp.nameable && stripFresh(Sp) && !nmNamedAll(Sp.pkey) && !nmShownFor(Sp.pkey); }
+  // the skills lit now: every used skill, or the main skill alone while the card waits or the work has changed; none once
+  // the card is gone
+  function stripLit() {
+    var Sp = state.strip;
+    if (!Sp || !stripText()) return [];
+    return stripHidden(Sp) || !stripFresh(Sp) ? [Sp.skill] : (Sp.used || [Sp.skill]).slice();
+  }
+  // "Just used" on the tree: the lit skills while the card shows; none while the tree is the naming's picker
+  function usedOnTree() { return NM && NM.active && NM.phase !== 'done' ? [] : stripLit(); }
+  // "Show the skills it used": the full set at once, and the naming of this problem ends with no naming XP (its steps and
+  // the whole problem count as named for XP this visit, and naming isn't offered for it again), so seeing the skills is
+  // never a way to name them for XP
+  // The redraw is quiet (liveQuiet): focus moves to the line, which is read, and the card and the feedback box are not
+  // read again as live regions.
+  function usReveal() {
+    var Sp = state.strip;
+    if (!Sp || !stripHidden(Sp)) return;
+    var shown = tree.nmShown || (tree.nmShown = {});
+    shown[Sp.pkey] = true;
+    (tree.nmRevealed || (tree.nmRevealed = [])).push({ pkey: Sp.pkey, P: nmRead(problemText()) });   // the same problem typed again (nmShownNow)
+    var gk = tree.nmXpKeys || (tree.nmXpKeys = {});
+    gk[Sp.pkey + '|all'] = true;
+    Sp.steps.forEach(function (n) { gk[Sp.pkey + '|' + n] = true; });
+    if (NM && NM.pkey === Sp.pkey) { NM.active = false; nmStopPicking(); NM = null; }
+    liveQuiet(function () { renderNameBar(); renderFeedback(); });
+    var go = $('us-line') || $('tree-strip-title');
+    if (go) { go.focus({ preventScroll: true }); if (go.scrollIntoView) go.scrollIntoView({ block: 'nearest' }); }
+  }
+  // Redraw with the feedback box and the card quiet as live regions (aria-live="off"), then let them speak again a
+  // moment later, after the screen reader has seen the redraw (two frames and a short wait).
+  var liveQuietTimer = null;
+  function liveQuiet(fn) {
+    var strip = $('tree-strip');
+    state.liveQuiet = true;
+    if (strip) strip.setAttribute('aria-live', 'off');
+    try { fn(); } finally {
+      var done = function () {
+        state.liveQuiet = false;
+        var s2 = $('tree-strip'), body = $('feedback-body');
+        if (s2) s2.removeAttribute('aria-live');   // role="status" speaks again (politely)
+        if (body) body.setAttribute('aria-live', feedbackLiveValue());
+      };
+      var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
+      if (liveQuietTimer) clearTimeout(liveQuietTimer);
+      raf(function () { raf(function () { liveQuietTimer = setTimeout(done, 100); }); });
+    }
   }
   // "What you just practiced" (Part A; it replaces Part 1's "On your tree" strip and keeps its words): after a Check that
   // finished a problem, near the feedback box, a mini-map of the main skill's region with the skill lit (drawn from the
@@ -3638,17 +3759,30 @@
   var SVG_NS = 'http://www.w3.org/2000/svg';
   function svgNode(name, attrs) { var e = document.createElementNS(SVG_NS, name); Object.keys(attrs).forEach(function (k) { if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, String(attrs[k])); }); return e; }
   // the mini-map: the region's climb as dots (bottom row first), its lines, the skill lit and starred; a picture with
-  // its words as its label
-  function practicedMap(id, named) {
-    var M = treeModel(), unit = treeIndex()[id] && treeIndex()[id].unit, mm = M && unit ? TE.miniMap(M, unit, id) : null;
+  // its words as its label. Used skills: the other skills the problem used in this region are diamonds (a shape, not
+  // only a color), and the label lists every lit skill. unit: another region's small map (no main skill on it).
+  function practicedMap(id, named, used, unit) {
+    var M = treeModel(), own = !unit;
+    unit = unit || (treeIndex()[id] && treeIndex()[id].unit);
+    var mm = M && unit ? TE.miniMap(M, unit, own ? id : null) : null;
     if (!mm) return null;
-    var svg = svgNode('svg', { 'class': 'te-mini tree-strip__map', viewBox: '0 0 ' + mm.w + ' ' + mm.h, width: mm.w, height: mm.h, role: 'img', focusable: 'false',
-      'aria-label': t('tx-mini-aria', { branch: branchName(unit), skill: skillName(id) }) });
+    used = used || [];
+    var here = mm.dots.filter(function (d) { return d.lit || used.indexOf(d.id) >= 0; }).map(function (d) { return d.id; });
+    // the lit skills in the label, the main one first and marked
+    var list = (own && here.indexOf(id) >= 0 ? [id] : []).concat(here.filter(function (x) { return !own || x !== id; }));
+    var aria = own && list.length <= 1 ? t('tx-mini-aria', { branch: branchName(unit), skill: skillName(id) })
+      : t('us-mini-aria', { branch: branchName(unit), list: list.map(function (x) { return own && x === id ? t('us-main', { skill: skillName(x) }) : skillName(x); }).join(', ') });
+    var svg = svgNode('svg', { 'class': 'te-mini tree-strip__map' + (own ? '' : ' us-map__svg'), viewBox: '0 0 ' + mm.w + ' ' + mm.h, width: mm.w, height: mm.h, role: 'img', focusable: 'false', 'aria-label': aria });
     mm.lines.forEach(function (l) { svg.appendChild(svgNode('line', { x1: l.x1, y1: l.y1, x2: l.x2, y2: l.y2, 'class': 'te-mini__line' })); });
     var lit = null;
     mm.dots.forEach(function (d) {
       if (d.lit) lit = d;
       var nmd = !d.lit && named && named.indexOf(d.id) >= 0;   // a skill named on its own (Part B) lights up too
+      if (!d.lit && used.indexOf(d.id) >= 0) {
+        var r = own ? 7.5 : 11;   // a small map is drawn smaller, so its diamonds are bigger
+        svg.appendChild(svgNode('polygon', { points: [d.x, d.y - r, d.x + r, d.y, d.x, d.y + r, d.x - r, d.y].join(' '), 'class': 'te-mini__dot is-used' + (nmd ? ' is-named' : ''), 'data-id': d.id }));
+        return;
+      }
       svg.appendChild(svgNode('circle', { cx: d.x, cy: d.y, r: d.lit ? 7 : nmd ? 6 : 4.5, 'class': 'te-mini__dot' + (d.lit ? ' is-lit' : nmd ? ' is-named' : ''), 'data-id': d.id }));
     });
     if (lit) svg.appendChild(svgNode('text', { x: lit.x, y: lit.y + 3.2, 'text-anchor': 'middle', 'class': 'te-mini__star', 'aria-hidden': 'true', text: '★' }));
@@ -3656,23 +3790,68 @@
     st['--rc'] = 'var(' + R.token + ')'; st['--rc-soft'] = 'var(' + R.token + '-soft)';
     return { svg: svg, unit: unit, style: Object.keys(st).map(function (k) { return k + ':' + st[k]; }).join(';') };
   }
+  // the card's line of used skills: each name a button that opens it on the tree, the main one starred and "(main)", the
+  // others a diamond, in the sentence "This problem used: …."
+  function usLine(Sp, lit) {
+    var tpl = t('us-line', { list: '\u0001' }).split('\u0001');
+    var p = h('p', { class: 'us-line', id: 'us-line', tabindex: '-1' }, tpl[0]);
+    lit.forEach(function (id, i) {
+      if (i) p.appendChild(document.createTextNode(' '));
+      var main = id === Sp.skill;
+      var b = h('button', { type: 'button', class: 'us-skill' + (main ? ' us-skill--main' : ''), 'data-id': id, 'aria-label': t('strip-go-aria', { skill: main ? t('us-main', { skill: skillName(id) }) : skillName(id) }),
+        onclick: function () { selectSkill(id, true); } }, h('span', { class: 'us-skill__icon', 'aria-hidden': 'true', text: main ? '★' : '◆' }), h('span', { text: main ? t('us-main', { skill: skillName(id) }) : skillName(id) }));
+      // the comma (or the sentence's end) stays with its button when the line wraps
+      p.appendChild(h('span', { class: 'us-item' }, b, i < lit.length - 1 ? ',' : (tpl[1] || '')));
+    });
+    return p;
+  }
   function renderStrip() {
     var el = $('tree-strip');
     if (!el) return;
-    var words = stripText(), named = words && state.strip.named && state.strip.named.length ? state.strip.named : [];
-    var sig = words ? lang + '|' + state.strip.skill + '|' + words + '|' + named.join(',') : '';
+    var words = stripText(), Sp = state.strip, hidden = words ? stripHidden(Sp) : false, lit = words ? stripLit() : [];
+    // the named marks of this work, only while the card shows this work, and only for skills lit now
+    var named = words && Sp.named && stripFresh(Sp) ? Sp.named.filter(function (id) { return lit.indexOf(id) >= 0; }) : [];
+    // the "This problem used" line: every lit skill, or after a reveal even the main skill alone (so a one-skill problem's
+    // line can come and go while the lit skills stay the same); the sig holds everything the card is drawn from
+    var line = !!words && !hidden && (lit.length > 1 || (stripFresh(Sp) && nmShownNow()));
+    var sig = words ? lang + '|' + Sp.skill + '|' + words + '|' + named.join(',') + '|' + (hidden ? 'wait' : lit.join(',')) + '|' + (line ? 'line' : '') + '|' + (usCfg().maxRegions || 0) : '';
     if ((el.getAttribute('data-sig') || '') === sig) return;
     clear(el);
     el.removeAttribute('style');
     if (!sig) { el.removeAttribute('data-sig'); return; }
     el.setAttribute('data-sig', sig);
-    var skill = state.strip.skill, mm = practicedMap(skill, named);
+    var skill = Sp.skill, mm = practicedMap(skill, named, lit);
     if (mm) el.setAttribute('style', mm.style);
-    el.appendChild(h('p', { class: 'eyebrow tree-strip__title', text: t('tx-practiced') }));
+    // the title takes focus when there is nothing more fitting (tabindex -1: never a Tab stop)
+    el.appendChild(h('p', { class: 'eyebrow tree-strip__title', id: 'tree-strip-title', tabindex: '-1', text: t('tx-practiced') }));
     var row = h('div', { class: 'tree-strip__row' });
-    if (mm) row.appendChild(h('div', { class: 'tree-strip__pic' }, mm.svg, h('p', { class: 'tree-strip__where' }, h('span', { class: 'tree-strip__icon', 'aria-hidden': 'true', text: '▲' }), h('span', { text: branchName(mm.unit) }))));
+    if (mm) {
+      var pic = h('div', { class: 'tree-strip__pic' }, mm.svg, h('p', { class: 'tree-strip__where' }, h('span', { class: 'tree-strip__icon', 'aria-hidden': 'true', text: '▲' }), h('span', { text: branchName(mm.unit) })));
+      // used skills in other regions: one small map per region, at most usedSkills.maxRegions (the words name them all)
+      var others = [];
+      lit.forEach(function (id) { var u = unitOf(id); if (u && u !== mm.unit && others.indexOf(u) < 0) others.push(u); });
+      others = others.slice(0, Math.max(0, usCfg().maxRegions || 0));
+      if (others.length) {
+        var more = h('div', { class: 'us-more' }, h('p', { class: 'us-more__label', text: t('us-more') }));
+        var maps = h('div', { class: 'us-more__maps' });
+        others.forEach(function (u) {
+          var m2 = practicedMap(null, named, lit, u);
+          if (!m2) return;
+          maps.appendChild(h('div', { class: 'us-map', 'data-unit': u, style: m2.style }, m2.svg, h('p', { class: 'us-map__where' }, h('span', { class: 'tree-strip__icon', 'aria-hidden': 'true', text: '▲' }), h('span', { text: branchName(u) }))));
+        });
+        more.appendChild(maps);
+        pic.appendChild(more);
+      }
+      row.appendChild(pic);
+    }
     var col = h('div', { class: 'tree-strip__col' });
     col.appendChild(h('p', { class: 'tree-strip__text', text: words }));
+    if (hidden) {
+      // naming the skills is offered for this problem: the main skill only, until the student names them or asks
+      col.appendChild(h('p', { class: 'us-wait', id: 'us-wait' }, h('span', { 'aria-hidden': 'true', text: '▲ ' }), t('us-wait')));
+      col.appendChild(h('button', { type: 'button', class: 'btn btn--ghost us-show', id: 'us-show', 'aria-describedby': 'us-show-note', onclick: usReveal }, t('us-show')));
+      col.appendChild(h('p', { class: 'field-note us-show-note', id: 'us-show-note', text: t('us-show-note') }));
+    } else if (line) col.appendChild(usLine(Sp, lit));   // after a reveal, even the main skill alone
     // naming the skills (Part B): the skills matched on this problem light up here too
     if (named.length) col.appendChild(h('p', { class: 'tree-strip__named', id: 'tree-strip-named' }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-strip', { skills: named.map(skillName).join(', ') })));
     col.appendChild(h('button', { type: 'button', class: 'btn btn--ghost tree-strip__go', 'aria-label': t('strip-go-aria', { skill: skillName(skill) }),
@@ -5330,12 +5509,22 @@
   // question, a one-word classification or a graph (their lines are picks and claims, not rewrites)
   function nmOffered(r) {
     if (!nmReady() || !r || !r.ok || r.state !== 'complete' || state.topic === 'path') return false;
+    if (nmShownNow()) return false;   // "Show the skills it used" ended the naming of this problem (also typed another way)
     var k = r.problem.kind;
     if (k === 'interpret' || k === 'classify' || k === 'graph') return false;
     return r.lastOkIndex >= 0 && attemptSkills().length > 0;
   }
+  // what the checker saw on the student's own lines (src/steps.js skillsUsed): the naming compares with it, and "What
+  // you just practiced" lights it (stripRecord); one call per finished work (kept for the last one, memory only)
+  function nmUsed(r) {
+    var sig = nmSig(r);
+    if (tree.nmUsedLast && tree.nmUsedLast.sig === sig) return tree.nmUsedLast.used;
+    var used = NX.skillsUsed(r.problem, nmLines(r), { skills: attemptSkills(), map: nmMapBy(), word: !!wordProblem() });
+    tree.nmUsedLast = { sig: sig, used: used };
+    return used;
+  }
   function nmBuild(r) {
-    var lines = nmLines(r), used = NX.skillsUsed(r.problem, lines, { skills: attemptSkills(), map: nmMapBy(), word: !!wordProblem() });
+    var lines = nmLines(r), used = nmUsed(r);
     if (!used.ok) return null;
     // a word problem shows its story, never its hidden target equation
     var wp = wordProblem();
@@ -5343,14 +5532,24 @@
       at: 0, picks: used.steps.map(function () { return []; }), unsure: used.steps.map(function () { return false; }), adding: false,
       extra: [], removed: [], phase: used.steps.length ? 'step' : 'whole', out: null, status: '', active: false };
   }
-  // "Which skills did you use?" under "You solved it"
+  // a naming already checked for this finished work (the card's tree.nmNamedSig names the same work): kept by its sig in
+  // tree.nmDone (memory only), so the box and the card agree even after another problem's naming replaced NM
+  function nmDoneFor(sig) {
+    if (!tree.nmNamedSig || !Object.prototype.hasOwnProperty.call(tree.nmNamedSig, sig)) return null;
+    var d = tree.nmDone && Object.prototype.hasOwnProperty.call(tree.nmDone, sig) ? tree.nmDone[sig] : null;
+    return d && d.out ? d : null;
+  }
+  // "Which skills did you use?" under "You solved it": the naming of this work (going, or checked: its counts and "See
+  // your skills", never a fresh offer once it was checked); other lines for a problem already named say naming them is
+  // practice (the card shows the full set then, and the spent XP keys give no naming XP again)
   function nmOfferBox(body, r) {
     if (!nmOffered(r)) return;
-    var mine = NM && NM.sig === nmSig(r) ? NM : null;
+    var sig = nmSig(r), mine = NM && NM.sig === sig ? NM : nmDoneFor(sig);
     var box = h('div', { class: 'nm-offer', id: 'nm-offer' }, h('span', { class: 'nm-offer__icon', 'aria-hidden': 'true', text: '▲' }));
     var col = h('div');
     col.appendChild(h('h3', { class: 'nm-offer__title', text: t('nm-open-title') }));
     if (mine && mine.out) col.appendChild(h('p', { class: 'nm-offer__counts', text: t('nm-counts', mine.out.counts) }));
+    else if (nmNamedAll(progressKey())) col.appendChild(h('p', { class: 'nm-offer__again', text: t('nm-open-again') }));
     else col.appendChild(h('p', { text: t('nm-open-note') }));
     col.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'nm-open', 'data-fk': 'nm-open', onclick: nmOpen },
       mine && mine.out ? t('nm-see-btn') : mine && (mine.picks.some(function (p) { return p.length; }) || mine.unsure.some(Boolean)) ? t('nm-resume-btn') : t('nm-open-btn')));
@@ -5360,7 +5559,7 @@
   function nmOpen() {
     var r = state.result;
     if (!nmOffered(r)) return;
-    if (!NM || NM.sig !== nmSig(r)) { nmStopPicking(); NM = nmBuild(r); }
+    if (!NM || NM.sig !== nmSig(r)) { nmStopPicking(); NM = nmDoneFor(nmSig(r)) || nmBuild(r); }   // a checked naming shows its results
     if (!NM) return;
     NM.active = true;
     var target = tree.nameLastUnit ? '#branch-' + tree.nameLastUnit : '#map';
@@ -5368,7 +5567,7 @@
     showView('tree');
     nmTree(true);
     renderNameBar();
-    nmFocus('nm-bar-title');
+    nmFocus(NM.phase === 'done' ? 'nm-results-title' : 'nm-bar-title');
   }
   // the tree as the picker: the world map, or the region the student last picked from (never the one the checker expects)
   function nmTree(move) {
@@ -5543,6 +5742,7 @@
   function nmCheck() {
     if (!NM || NM.phase === 'done') return;
     if (nmEndIfStale()) { renderNameBar(); return; }
+    if (nmShownFor(NM.pkey)) { NM.active = false; nmStopPicking(); renderNameBar(); return; }   // the skills were shown: no naming XP
     var by = nmMapBy(), out = { steps: [], whole: null, xp: 0, counts: { m: 0, c: 0, d: 0, u: 0 }, lit: [], again: false }, evs = [];
     var stepBest = {};   // a seen skill's best step result: 'match' beats 'close' beats 'different'
     var RANK = { match: 3, close: 2, different: 1 };
@@ -5596,7 +5796,9 @@
     gk[NM.pkey + '|all'] = true;
     NM.out = out; NM.phase = 'done'; NM.status = '';
     nmStopPicking();
-    if (state.strip && state.strip.key === NM.key) state.strip.named = out.lit.slice();
+    (tree.nmNamedSig || (tree.nmNamedSig = {}))[NM.sig] = out.lit.slice();   // the named marks follow this work (stripRecord)
+    (tree.nmDone || (tree.nmDone = {}))[NM.sig] = NM;   // and so does the naming box's result (nmDoneFor)
+    if (state.strip && state.strip.sig === NM.sig) state.strip.named = out.lit.slice();
     renderTree();
     renderNameBar();
     renderFeedback();
@@ -5873,6 +6075,14 @@
       btn.setAttribute('data-named', nmNumber(nmScore(id)));
       btn.appendChild(h('span', { class: 'tree-node__named' }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-node-tag')));
       btn.setAttribute('aria-label', (btn.getAttribute('aria-label') || '') + ' ' + t('nm-node-tag') + '.');
+    }
+    // used skills: the skills "What you just practiced" lights carry "Just used" while it shows (memory only; it goes
+    // with the card when a new problem starts)
+    if (usedOnTree().indexOf(id) >= 0) {
+      btn.classList.add('tree-node--justused');
+      btn.setAttribute('data-just-used', 'true');
+      btn.appendChild(h('span', { class: 'tree-node__justused' }, h('span', { 'aria-hidden': 'true', text: '◆ ' }), t('us-node-tag')));
+      btn.setAttribute('aria-label', (btn.getAttribute('aria-label') || '') + ' ' + t('us-node-tag') + '.');
     }
     if (tree.review || tree.tutor) {
       var bits = [];

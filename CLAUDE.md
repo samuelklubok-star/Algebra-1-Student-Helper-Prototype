@@ -108,6 +108,46 @@ the student fixes it themselves. See `README.md` for the full picture and
   practiced" (`state.strip.named`), and the drawer says "Named it on your own: n". "Different" names the student's own
   terms for combine like terms (`nmCombined`, from `StepCheck.terms`). The hand-off rows add "named it: matched / close /
   different / not sure" and each different pick (English, ids and labels only). `NM` lives in memory only.
+  Used skills light up (branch `step-h-used-skills`): after a finished problem "What you just practiced" lights every skill
+  the problem used, `src/steps.js` `skillsUsed` on the student's own lines through the naming's own call (`nmUsed`, kept for
+  the last work), recorded on the strip by `stripRecord` (`used`, the main skill first; `steps`; `nameable`). The main
+  skill is starred and "(main)", the others are diamonds on the mini-maps and "◆" buttons in "This problem used: …."
+  (`usLine`; each opens the skill on the tree); the main skill's region gets the card's map, up to `usedSkills.maxRegions`
+  other regions a small one each ("Also used in:"). While naming is offered for the problem and not yet done
+  (`stripHidden`: `nameable`, no `tree.nmXpKeys[key|all]`, no `tree.nmShown[key]`), only the main skill lights, with "Name
+  the skills to see every skill this problem used." and "Show the skills it used" (`usReveal`: the full set, and the
+  naming of that problem ends with no naming XP). The load-bearing guard is `nmOffered` checking `nmShownNow()`:
+  `tree.nmShown` by the problem's key (`nmShownFor`) or any problem revealed this visit (`tree.nmRevealed`: its
+  key and its reading, `src/steps.js` `readProblem`, kept per text) that `src/steps.js` `sameProblem(P1, P2)` calls the
+  same problem. The engine reads both: the same kind, verb, letter solved for (a system's letters), Evaluate letter and
+  value (as numbers), rounding place, method named, function asks (every rule and point) and data asks (values as a
+  multiset); the same math: an equation's or inequality's L − R equal to ±(L − R) of the other (flipped with its sides)
+  by `StepCheck.sameExpr` (several letters: each put on its own line in one letter first), a system equation by
+  equation in any order, an expression as itself, and each side written the same way (`spForm`: the engine's math.js tree
+  in a canonical form, sums and products as sorted lists, the sign in front of each term and group kept, a coefficient 1
+  with its sign, division and powers in their places). So swapped sides, terms in another order, redundant parentheses, "*" or not, x·x and x², 20.0
+  and 20, "x = +4", "," / ";" / "and" in a system, "Subtract A from B" and B − (A), and a bank word problem and its
+  target typed in are each one problem; a step already done (8x + 4 = 20 for 3x + 5x + 4 = 20), a Simplify problem and
+  its own answer, mean and mode of one list, x/2*(x + 4) and x/2(x + 4), another f with the same g, 2(x + 1) − (x + 3)
+  and 3x − (2x + 1), 2(x + 4) + 1x and 4(x + 2) − 1x, 12/3·2 and 12·2/3, and (x³)² and (x²)³ are not. Not caught:
+  problems the engine can't read are the same only with the same text ("Find x: …"); ½x and 0.5x, a retype padded
+  with arithmetic (10 + 10 for 20), and a step's worth of rewriting, read as other problems. Two bank problems block each other only when `sameProblem` says
+  so (none of the 1,342 today, `test/steps.js`). The spent XP keys and `nmCheck`'s refusal are
+  defense in depth. A one-skill problem waits too (hiding the note would tell that no other skill was used); after a
+  reveal the line always shows, even with the main skill alone, and takes focus (the title, `tabindex="-1"`, is the
+  fallback); the redraw is quiet (`liveQuiet`: the card and the feedback box are `aria-live="off"` for a moment), so it is
+  read once. The used set belongs to the work it came from (`sig`, `stripFresh`): after a later check that flags a line
+  or leaves the work unfinished, the card is as before (the main skill alone, no note, no button). The card's `data-sig`
+  holds everything it is drawn from, the line included. The named skills (`named`) follow the finished work:
+  `tree.nmNamedSig[nmSig]` (memory only) holds what was named for those lines, so the same lines checked again, fixed, or
+  written again after Clear bring the "Named on your own" row back, while other lines for the same problem, a flagged
+  check or a skill not lit now show none. The naming box agrees: a checked naming is kept by its sig too
+  (`tree.nmDone`, `nmDoneFor`, memory only), so that work's box shows its counts and "See your skills" (its results, no
+  naming XP again) even after another problem's naming replaced `NM`; other lines for a problem already named keep the
+  offer, and the box says naming them is just for practice (`nm-open-again`).
+  On the tree the lit skills carry "◆ Just used" (`treeDecorate`, `usedOnTree`; none while the tree is the naming's
+  picker); it goes with the strip. Display only: a solve counts toward the problem's own skills, as before. The switches
+  are `usedSkills` in `src/tree-config.js` (`light: false` brings back the main skill alone); the words are the `us-` keys.
 - `src/style.css`, `src/shell.html` – styles (light/dark CSS variables) and markup.
 - `src/pictures.js` – visual models (algebra tiles, term groups, number line, symbol
   chips, labeled shapes), all drawn from `StepCheck.terms()`. UMD (`window.StepCheckPictures`),
@@ -181,7 +221,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   later caller (Part B) uses to open the tree as a skill picker (taps call onPick, "used again" chips, and `details(el, id)`
   fills the drawer while picking in place of the page's panel and the goal box; the picker UI is `src/app.js`'s).
   "What you just practiced" on the Practice tab (`renderStrip` in `src/app.js`, `#tree-strip`) draws `miniMap()` with the
-  skill lit, its region and Part 1's strip words.
+  skill lit, its region and Part 1's strip words (and, since "Used skills light up", every skill the problem used).
 - `scripts/tree-explorer-data.js` – builds the explorer's one data blob from the real files (read only): the map, Spanish
   names, branch names, every bank and pool problem with its skills and planted mistake (a hand-written problem's is the
   one the engine names on its sample, worked out here so the page needs no math.js), the catalog labels, per-skill counts
@@ -342,7 +382,15 @@ the student fixes it themselves. See `README.md` for the full picture and
   section 4s, `E2E_ONLY=own`: the box, the kind note and its forms, the photo path with the mock and hidden with the AI off, type → solve
   → each step named on the tree → the whole → check, the picker never opening on the checker's region, the feedback, counts, XP, the lit
   skill, the done rule unchanged, the teacher card rows, keyboard only, Spanish, 320 and 390 px, dark, forced colors, nothing stored or
-  sent, five-field "custom" class bodies) and the skill tree explorer (the map and each branch against the model,
+  sent, five-field "custom" class bodies), used skills on "What you just practiced" (section 4t, `E2E_ONLY=used`: the main skill
+  alone and the note while naming is offered, the full set after "Check my skills", "Show the skills it used" ending the naming
+  with no XP even after Clear, a bank problem named before, "Just used" on the tree and cleared with the card, the progress
+  record the same with `usedSkills.light` off, keyboard only, Spanish, 320 / 390 px, dark, forced colors, nothing stored or sent;
+  the review fixes: a one-skill reveal, the card after a later check, the problem retyped, read once, a named diamond's
+  color, the forced colors against system-color references, `usedSkills.maxRegions` at 0 and 1, the card redrawn when only
+  its line changes, the same problem typed again (`sameProblem`: twelve bypasses blocked, four different problems still
+  offered), the named skills following the finished work, the naming box agreeing with the card)
+  and the skill tree explorer (the map and each branch against the model,
   keyboard only, problems, standards, the student preview, notes, 320 to 1280 px, dark, forced colors, Spanish).
 - `test/wording.js` – every student-facing string in both languages (strings, hints, stories, examples, warm-ups,
   engine messages): at most two sentences (a story at most three plus the question), never "wrong", "incorrect" or
@@ -399,6 +447,14 @@ the student fixes it themselves. See `README.md` for the full picture and
   `naming` section of `src/steps-config.js`; `test/steps.js` prints the realistic-picks table (no natural pick Different). Words: the `nm-` keys of `src/strings.js`.
   `test/steps.js` runs `moveTaken` on every labeled step of the merged worked examples: when sure it must agree with the
   label at least 95% of the time (it prints how often it is sure, per unit).
+  `readProblem(text)` (`StepCheck.analyzeProblem`, keeping the text when the engine can't read it) and
+  `sameProblem(P1, P2)` (true only for the same problem: the same instruction and the same math read by the engine, each
+  side written the same way, `spForm`'s canonical tree; the rules are in its comment and under "Used skills" above) are
+  what `src/app.js`'s `nmShownNow` uses after "Show the skills it used". `test/steps.js` checks 104 hand pairs both ways
+  (the old text key's bypasses and collisions, and the sign, coefficient-1, division and power pairs among them), the
+  bank word problem and its target, every bank problem against itself, all 188,544 pairs of bank problems of one kind and
+  verb (none the same problem), and a template check (generated linear and polynomial expressions the engine calls
+  equivalent: the same problem only when the trees differ by order, spaces and "*" alone).
 - `src/visuals.js` – the visual hints (small steps, part 1, section 3): seven more pictures drawn by code from one line
   (balance scale, area model, tape diagram, function machine, table + graph, parabola sketch, dot plot), each a plain-data
   `scene(vis, opts)` or a refusal with a reason; only `draw()` touches the DOM (SVG, `role="img"`, the words as its label).

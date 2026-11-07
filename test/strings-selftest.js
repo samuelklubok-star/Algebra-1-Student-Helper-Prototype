@@ -37,11 +37,11 @@ Object.keys(S.messages).forEach((k) => same('engine ' + k, S.messages[k], T.es.e
 
 // The picture helper's words (lab-…, V2 explore mode), the picture cards for mistakes (pm-…, V3), and the practice path and
 // its why question (fd-…, ck-…, V4), the skill tree (tree-…, branch-…, view-…, T1) and naming the skills and "My own problem"
-// (nm-…, own-…, Part B): short and kind. At most 2 sentences (a {placeholder}
+// (nm-…, own-…, Part B) and the used skills on "What you just practiced" (us-…): short and kind. At most 2 sentences (a {placeholder}
 // counts as a word, 0.5 is not a sentence end) and none of the words a student should never read from it.
 const BANNED = { en: /\b(wrong|incorrect|incorrectly|mistakes?|errors?)\b/i, es: /(^|[^a-záéíóúñ])(mal|incorrect[oa]s?|equivocad[oa]s?|err[oó]r(es)?)(?![a-záéíóúñ])/i };
 const sentences = (s) => s.replace(/\{\w+\}/g, 'X').replace(/(\d)\.(\d)/g, '$1$2').split(/(?<=[.?!…])\s+(?=\S)/).filter((p) => p.trim()).length;
-const labKeys = Object.keys(T.en).filter((k) => /^(lab|pm|fd|ck|tree|tx|branch|view|diag|save|hud|quest|mission|tool|ab|game|nick|nm|own)-/.test(k));
+const labKeys = Object.keys(T.en).filter((k) => /^(lab|pm|fd|ck|tree|tx|branch|view|diag|save|hud|quest|mission|tool|ab|game|nick|nm|own|us)-/.test(k));
 labKeys.forEach((k) => {
   ['en', 'es'].forEach((lang) => {
     const s = T[lang][k];
@@ -74,5 +74,5 @@ Object.keys(ES_SKILLS).filter((id) => !SKILLS.some((k) => k.id === id)).forEach(
 
 problems.forEach((p) => console.log('FAIL strings: ' + p));
 const total = Object.keys(T.en).length + D.topics.length + D.mistakes.length * 3 + D.problems.filter((p) => p.story).length * 2 + Object.keys(S.messages).length;
-console.log(`Spanish strings: ${problems.length ? problems.length + ' problems' : 'all ' + total + ' translated'}; picture, path and skill tree words (lab-, pm-, fd-, ck-, tree-, tx-, branch-, view-, diag-, save-, hud-, quest-, mission-, tool-, ab-, game-, nick-, nm-, own-): ${labKeys.length} keys, each at most 2 sentences with no banned words; ${SKILLS.length} skill names and descriptions in Spanish`);
+console.log(`Spanish strings: ${problems.length ? problems.length + ' problems' : 'all ' + total + ' translated'}; picture, path and skill tree words (lab-, pm-, fd-, ck-, tree-, tx-, branch-, view-, diag-, save-, hud-, quest-, mission-, tool-, ab-, game-, nick-, nm-, own-, us-): ${labKeys.length} keys, each at most 2 sentences with no banned words; ${SKILLS.length} skill names and descriptions in Spanish`);
 process.exitCode = problems.length ? 1 : 0;

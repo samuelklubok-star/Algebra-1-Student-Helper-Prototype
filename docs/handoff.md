@@ -1313,6 +1313,237 @@ dependency, no math.js change, no new AI channel or endpoint, nothing new stored
   Tests: "What's next?" (with the naming core) 253,857 → 254,930 checks, game 847 → 849, browser 1,183 (this branch after
   merging Part A's review fixes) → 1,197, and 1,198 with Part A's late-fonts check merged in.
 
+## Used skills light up (November 7, 2026; branch `step-h-used-skills`, PR #46)
+
+The owner asked that "What you just practiced" light every skill a problem used, not only its main skill. The checker
+already knew them: `src/steps.js` `skillsUsed(P, lines, {skills, map, word})` gives the problem's own skills plus the
+skills of the steps `moveTaken` was sure about. This step shows them. No skill node, link, done rule or save code changed
+(save code v1 loads as before), no dependency, no math.js change, nothing new stored or sent, no new AI call.
+
+- **What lights up:** after a finished problem, `skillsUsed` on the student's own correct lines, through the same call
+  the naming uses (`nmUsed` in `src/app.js`, which `nmBuild` now calls too; it keeps the last answer by the work's
+  signature, memory only). `stripRecord` puts it on the strip (`used`: the main skill first, then the problem's other
+  skills, then the step skills; `steps`; `nameable`). Never a skill a step wasn't sure of (a line that doesn't follow
+  adds nothing, and neither does any line after it).
+- **What a student sees** (screenshots in the PR):
+  - *Naming not offered* (the practice path, a meaning question, a classification, a graph, or a problem the student
+    already named or asked to see): every used skill at once. The main skill's region gets the card's mini-map with the
+    main skill starred and the other used skills there as diamonds; the line "This problem used: ★ {main} (main), ◆ {a},
+    ◆ {b}." (each name a button that opens it on the tree); "Open it on your tree" still opens the main skill.
+  - *Naming offered and not done yet*: only the main skill lights, as before, and the card says "Name the skills to see
+    every skill this problem used." with **Show the skills it used** (its description: "This ends naming for this
+    problem, with no naming XP."). After **Check my skills** the full set lights.
+  - *Show the skills it used*: the full set at once, focus on the line of skills; "Which skills did you use?" goes away
+    for that problem (`tree.nmShown`, so `nmOffered` is false for it), an open naming bar closes, and the problem's XP
+    keys (`tree.nmXpKeys`, each step and the whole) are spent, so seeing the skills is never a way to name them for XP:
+    Clear and solve it again and naming is still not offered. The load-bearing guard is `nmOffered` checking
+    `nmShownNow()`: `tree.nmShown` by the problem's key (`nmShownFor`) or a revealed problem that `src/steps.js`
+    `sameProblem` calls the same problem (see fix 5 below; fix 4's canonical key `nmCanon` is gone). The spent XP keys and `nmCheck`'s own refusal are defense in depth: with `nmOffered` off, an
+    open naming ends as stale before `nmCheck` reaches its refusal, so neither is reached today.
+  - *Several regions* (decision 2): one small map per extra region, at most `usedSkills.maxRegions` (3), under "Also used
+    in:" below the main map, each with its region's name; the words name every used skill anyway. I chose small maps
+    over region chips: at 320 px they stack under the main map (200 px wide at most) and still show where the skill sits
+    in its region; the line of skill buttons carries the names. No bank problem uses more than two regions today, so in
+    practice there is at most one extra map.
+  - *On the tree*: the lit skills carry "◆ Just used" (words and an icon; in their button's label too) while the card
+    shows; none while the tree is the naming's picker (a tag there would give the answers away), only the main skill while
+    the card waits. It goes with the card (Clear, a new problem), memory only.
+  - The mini-map's picture label lists every lit skill ("Map of Equations and inequalities. Lit: … (main), …."); a card
+    with the main skill alone keeps the old label. The card is still one `role="status"` region, drawn again only when its
+    words change.
+- **Credit doesn't change** (decision 6): display only. A solve counts toward the problem's own skills, as before. I did
+  not add a `usedSkillsCount` switch: it would change what a solve counts toward, so it is a follow-up for the owner to
+  decide (`progressCheck` would send the step skills in the `solved` event; `test/progress.js` and the done rule's
+  tests would need to cover it). The one switch added is `usedSkills.light` (default true; false brings back the main
+  skill alone), which the browser test uses to show the progress record is the same either way.
+- **Words added** (English | Spanish): "This problem used: {list}." | "Este problema usó: {list}."; "{skill} (main)" |
+  "{skill} (principal)"; "Name the skills to see every skill this problem used." | "Nombra las habilidades para ver todas
+  las que usó este problema."; "Show the skills it used" | "Mostrar las habilidades que usó"; "This ends naming for this
+  problem, with no naming XP." | "Así terminas de nombrar en este problema, sin XP por nombrar."; "Map of {branch}. Lit:
+  {list}." | "Mapa de {branch}. Habilidades iluminadas: {list}."; "Also used in:" | "También se usó en:"; "Just used" | "Recién usada". The
+  skill buttons reuse "Open {skill} on your tree" | "Abrir {skill} en tu árbol". The `us-` keys are linted with the others.
+- **Files:** `src/app.js` (`nmUsed`, `stripRecord`, `stripHidden`, `stripLit`, `usedOnTree`, `usReveal`, `usLine`,
+  `practicedMap(id, named, used, unit)`, `renderStrip`, `treeDecorate`, `nmOffered`, `nmCheck`), `src/tree-config.js`
+  (`usedSkills`), `src/strings.js` (`us-` keys), `src/style.css`, `test/steps.js` (the hand cases and the bank count),
+  `test/strings-selftest.js` (lints `us-`), `test/e2e.js` (section 4t, `E2E_ONLY=used`; `newPage` takes `init`, a script run
+  before the page's own), CLAUDE.md, `.github/copilot-instructions.md`.
+- **How many problems light more than one skill:** 280 of the 1,342 bank problems on their own solutions (38 of the 64
+  hand-written ones, 242 of the 1,278 pool ones); 238 of them across two regions (none across three). `test/steps.js`
+  prints it.
+- **Tests:** `npm run check` all pass. "What's next?" (with the naming core) 254,930 → 256,279 checks (the used-skills hand
+  cases: `3x + 5x + 4 = 20`, `2(x + 3) = 14`, a system, two quadratics, a meaning question, a line that doesn't follow; and
+  every bank problem's set starts with its main skill); strings lint 561 → 569 keys (2,819 → 2,827 translated); wording
+  9,083 → 9,099 strings (31,319 → 31,367 checks); browser checks 1,198 → 1,244 (46 new in section 4t: naming offered before and
+  after, "Show the skills it used" with no XP even after Clear, a bank problem named before, "Just used" on the tree and
+  cleared, the progress record the same with the display off, Spanish, 320 / 390 px, dark, forced colors with reduced
+  motion, keyboard only, nothing stored or sent, no page errors). One older check ("What you just practiced" in section 4f)
+  now reads the card's "Open it on your tree" button by its class, since the card can also hold "Show the skills it used".
+- **Check by hand:** the screenshots (naming offered before and after, naming not offered, two regions; 1280 and 390 px,
+  light and dark; Spanish; "Just used" on the tree) are listed in the PR.
+- **Review fixes** (after an independent review; each with a browser check in section 4t that failed before the fix):
+  - *A one-skill problem:* it still waits with the note and the button (decision: hiding them would tell the student no
+    other skill was used, a naming hint). After "Show the skills it used" the line always shows, even with the main skill
+    alone ("This problem used: ★ {main} (main)."), and takes focus; the card's title (`#tree-strip-title`,
+    `tabindex="-1"`) is the fallback, so focus never falls to the page.
+  - *The card after a later check:* the strip keeps the finished work's signature (`sig`, from `nmSig`); the used set,
+    the note and the button show only while the sheet's last check is that finished work (`stripFresh`). After a check
+    that flags a line or leaves the work unfinished, the card is as before used skills: the main skill alone, no note, no
+    button, and only the main skill "Just used" on the tree.
+  - *The problem typed again:* the reveal also records the problem's canonical form (`nmCanon`), and `nmOffered` checks
+    it, so "3x+5x+4=20", "Solve 3x + 5x + 4 = 20" and a bank problem's own text typed in "My own problem" (or the other
+    way: a bank problem after its text was typed and revealed) offer no naming again. A bank problem is checked by the
+    canonical form of its own text, so no table of the whole bank is built. `progressKey` is unchanged, so solve credit
+    and the done rule are exactly as before. The key as of fix 4 is below.
+  - *Read once:* the reveal redraws the card and the feedback box with `aria-live="off"` (`liveQuiet`; the feedback box
+    through `feedbackLiveValue`) and lets them speak again two frames and 100 ms later; focus on the line is what is read.
+    The first card after a finished problem still speaks. The check rebuilds each region's `aria-live` at every change
+    with a MutationObserver.
+  - *A named and used skill* keeps the "named" green on its diamond (Highlight in forced colors).
+  - *Spanish:* "También se usó en:"; "Mapa de {branch}. Habilidades iluminadas: {list}." (a list label, right for one
+    skill or several).
+  - *The forced-colors check* compares the diamond's fill and the skill button's border with reference elements resolved
+    from `CanvasText` / `ButtonText`. Removing the forced-colors rules makes it fail (the diamond's fill). Chromium forces
+    a button's border color by itself, so removing only the `.us-skill { border-color: ButtonText }` line changes nothing
+    on screen and can't fail it.
+  - *`usedSkills.maxRegions`* is checked at 0 (no small map, no "Also used in:", both skill buttons) and 1; `usCfg`'s
+    fallback holds no numbers, so the number lives only in `src/tree-config.js`.
+  - *A note on `test/steps.js`:* its used-skills cases describe the existing `skillsUsed` (this branch doesn't change
+    `src/steps.js`); they pin its order and results for the card.
+  - *Tests after the fixes:* `npm run check` all pass; browser checks 1,244 → 1,279 (section 4t 46 → 81); the Node
+    counts are unchanged (strings lint 569 keys, wording 9,099 strings / 31,367 checks).
+  - *Fix 4 (a second review):*
+    - *The card is redrawn when only its line changes.* The card's `data-sig` now holds whether the "This problem used"
+      line is drawn (`line` in `renderStrip`: every lit skill, or after a reveal the main skill alone while the work is
+      fresh) and `usedSkills.maxRegions`, besides the language, the main skill, the words, the named skills and the lit
+      set. Before, a one-skill problem revealed and then flagged kept its line, and a revealed problem cut to "x = 2"
+      alone after a flagged check showed none.
+    - *The canonical key reads what the problem asks* (`nmCanon`): `S.analyzeProblem`'s `kind`, its `verb`, the letter
+      it solves for (`target`, else `variable`), a system's `variables`, an Evaluate problem's letter, value and
+      expression (`evaluate`), "Subtract A from B" (`subtractFrom`), a rounding place (`round.place`), a function
+      question's `ask` (mode and name), a vertex question's `asks`, whether it is a story (a bank word problem), and its
+      math: `normalized` with every space taken out, lowercased, and a "*" dropped between a number or ")" and a letter
+      or "(" (never between two numbers, never after "^"), so "3*x" and "3·x" (read as "3*x") are "3x". A text the
+      engine can't read keys on its normalized text. So "Solve for x:" and "Solve for y:" of one equation, "… for x" and
+      "… for y", "Factor 6x + 9" and "Simplify 6x + 9", and pool-exp-evaluate-1 (a story, letter t) and
+      pool-exp-evaluate-5 (letter x), all `60(1.5)^(3)` before, are now different problems; over the 1,342 bank problems
+      no two different texts share a key.
+    - *Two bank problems never block each other.* `tree.nmCanonShown[key]` records where each reveal of a form came
+      from: `'typed'` for a typed (or made) problem, the bank id for a bank problem (`nmCanonSource`). A bank problem is
+      blocked by its own id (`tree.nmShown`) or by its form revealed while typed (or by itself); a typed problem by its
+      form whatever revealed it.
+    - *Documented limits (unchanged):* the sides swapped ("20 = 3x + 5x + 4") and terms in another order
+      ("5x + 3x + 4 = 20") read as other problems, so naming (and its XP) is offered for them after a reveal; catching
+      them would need the engine to compare two problems, and such a problem is a little new work.
+    - *The named skills stay.* After the student names the skills, checking the same work again (unchanged, or flagged
+      and fixed) kept the used set but dropped "★ You named …" and the named color, since the strip was rebuilt without
+      `named`; `progressCheck` now carries `named` over for the same problem key (a new problem's card starts without).
+    - *Tests:* `npm run check` all pass; browser checks 1,279 → 1,309 (section 4t 81 → 111: the line redraw both ways, eight canonical-key pairs and a different problem
+      that still earns naming XP, the named row kept); each failed before its fix.
+  - *Fix 5 (a third review):*
+    - *The same problem is read by the engine* (`src/steps.js` `sameProblem(P1, P2)`, with `readProblem(text)`; the
+      text key `nmCanon` and `tree.nmCanonShown` are gone). Each reveal keeps its problem's reading in
+      `tree.nmRevealed` (with its key; memory only, a reading kept per text), and `nmShownNow()` asks whether the problem
+      on the sheet is `sameProblem` with any of them, after the bank-id check (`tree.nmShown`). Same problem means:
+      - the same instruction: kind, verb, the letter solved for (a literal equation's target, a system's letters), an
+        Evaluate problem's letter, value (as a number: "x = +4" and "x = 4.0" are 4) and expression, the rounding place,
+        a method named ("by factoring", "using the quadratic formula", "by completing the square", substitution,
+        elimination, graphing, square roots), a function question's mode, ask, shape, every rule (f's and g's) and
+        every point given, a vertex question's asks (`y =` or `f(x) =` in front is the same), a data question's values
+        or pairs (as a multiset), asks, plot and bins;
+      - the same math by kind: an equation or inequality as L − R, equivalent to ±(L − R) of the other
+        (`StepCheck.sameExpr`; an inequality with the relation flipped and its sides swapped; a chain such as
+        1 < 2x + 3 < 7 side by side or read from the other end; "or" / "and" parts matched in any order); a system
+        equation by equation in any order whatever separates them ("and", ",", ";"); an expression (Simplify, Factor,
+        Expand, an Evaluate's expression) as itself. With more than one letter, each letter is first put on its own
+        line in one letter (two sets of lines), since `StepCheck.sameExpr` puts every letter at one value, so 5x + y and
+        x + 5y stay apart. Each side must also be written with the same numbers, letters and functions (`spAtoms`: any
+        order, the minus written in front of each, a number as a number, an exponent marked, a 0 and a coefficient 1
+        left out, x·x written x²). That keeps a step already done (8x + 4 = 20 for 3x + 5x + 4 = 20, 3x = 20 − 4 for
+        3x + 4 = 20), a Simplify problem and its own answer (2x + 6 for 2(x + 3)), (x − 1)² for (x − 1)(x − 1), and
+        −2x − 3 < −7 for 2x + 3 > 7 apart: without it every Simplify problem and its answer, and many bank pairs
+        (x² = x + 20 and x² − x = 20, (x + 1)² = 2 and x² + 2x = 1, √2 · √8 and 8/2), would be "the same";
+      - a word problem by its hidden target (the page reads it by `problemText()`), so word-1 and "25 + 8w = 89" typed
+        in are one problem both ways; a "write an expression" sentence, a meaning question, a classification, a graph,
+        an exponential-function question by its data, and text the engine can't read by equal normalized text only.
+    - *The old key's bypasses, now blocked:* a system with "," or ";" (and its equations in the other order), word-1
+      and its target typed in (both ways), redundant parentheses, "20.0" for "20", "x = +4", "x*x" for "x^2",
+      "Subtract A from B" then B − (A), and the old documented limits: the sides swapped and terms in another order.
+    - *The old key's collisions, now different problems:* the mode and the mean (or median) of one list,
+      "x/2*(x + 4)" and "x/2(x + 4)" (math.js reads the second as x over 2(x + 4)), another f with the same g in a
+      function-compare question. A genuinely different problem still offers naming and earns XP (section 4t).
+    - *Two bank problems* block each other only when `sameProblem` calls them the same, which would mean the same math
+      to do. `test/steps.js` compares all 188,544 pairs of bank problems of one kind and verb: none are the same
+      problem, and every one is the same problem as itself.
+    - *Still not caught (documented):* problems the engine can't read ("Find x: …", "Resuelve el sistema: … y …", a
+      slope question) are the same only with the same normalized text; ½x and 0.5x, x/2 and (1/2)x, and a problem with
+      a step's worth of rewriting (terms moved across the "=") read as other problems, so naming is offered for them. A
+      method word is read from the text, so "by factoring" and no method are two problems.
+    - *The named marks follow the finished work.* `progressCheck` no longer carries `state.strip.named` over by problem
+      key. `nmCheck` records what was named in `tree.nmNamedSig[NM.sig]` (memory only), and `stripRecord` puts it on the
+      strip only for that same work (`nmSig`: the problem key and the lines). The card shows the named row and the named
+      color only while the card shows that finished work (`stripFresh`) and only for skills lit now. So after naming,
+      changing the lines in place to "x = 2" alone shows no "Named on your own" row; the named lines back (in place, or
+      after Clear) bring it back, so the naming box's "Match 3 …" and the card agree (before, after Clear the box said
+      "Match 3" while the card had no row); a flagged check shows none.
+    - *Tests:* `npm run check` all pass; "What's next?" (with the naming core) 256,279 → 257,774 checks (`sameProblem`:
+      74 hand pairs both ways, word-1 and its target, every bank problem against itself and every pair of bank problems);
+      browser checks 1,309 → 1,350 (section 4t 111 → 152: twelve bypasses blocked, four different problems offered, the
+      page's own `sameProblem`, and six checks of the named marks following the work). All 19 checks of the bypasses,
+      collisions and named marks that the old code got wrong failed before the fix (the different problem with a step
+      already done and the other lines after Clear passed before too, as guards).
+  - *Fix 6 (a fourth review):*
+    - *`sameProblem` compares the engine's tree, not a bag of atoms.* `spAtoms` (each number, letter and function with
+      the minus written right in front of it, in any order) lost the minus in front of a group ("− (x + 3)") and the sign
+      of "− 1x" (the 1 was dropped and its minus with it), and knew nothing of grouping or order for division and
+      powers, so `Simplify x(x + 2) + 3x` and `x(x + 3) + 2x`, `2(x + 1) − (x + 3) = 7` and `3x − (2x + 1) = 7`,
+      `12 / 3 * 2` and `12 * 2 / 3`, `6/2/3` and `6/3/2`, `(x^3)^2` and `(x^2)^3`, `−3(x + 5) − x` and `5(−x − 3) + x`,
+      and `2(x + 4) + 1x` and `4(x + 2) − 1x` were "the same problem" (about 500 such pairs over small linear
+      templates). `spForm` replaces it: each side is read by the engine (`StepCheck.parseLine`, math.js) and written as
+      a canonical tree: a sum is the sorted list of its terms, each with its sign; a group of terms stays one term with
+      the sign in front of it (with + in front too: "(x + 1) − x" and "(−x + 1) + x" stay apart; parentheses around a
+      whole side are no group); a product is the sorted list of its factors with their signs brought to the front;
+      division, powers and functions keep their parts in place. Still the same: terms or factors in another order,
+      swapped sides, spaces, `x*3` and `3x`, "+ 0" (a 0 written alone as a term), `1(…)` and `1x`, "/1", 20.0 and 020,
+      x·x and x² (a letter times itself; (x − 1)(x − 1) and (x − 1)² stay apart), a trailing ".". "Subtract A from B"
+      is compared as B − (A) as the student would write it (`spExprText`), so "Subtract 2x + 1 from 5x + 3" and
+      "5x + 3 − (2x + 1)" stay one problem. 5x + 5(0) = 20 and 5x − 4(0) = 20 stay apart (a 0 is dropped only when
+      written alone). The engine check (`spSame`) is unchanged.
+    - *The naming box agrees with the card.* The card reads `tree.nmNamedSig` (by the work's sig); the box read only the
+      last naming (`NM`), so after naming 3x + 5x + 4 = 20, opening the naming of 2x + 3 = 7 (which replaces `NM`), and
+      writing the first work again, the card said "★ Named on your own" while the box offered a fresh "Name the skills".
+      A checked naming is now kept by its sig as well (`tree.nmDone`, `nmDoneFor`, memory only): that work's box shows
+      its counts and "See your skills", which opens its results (focus on the results title) and earns no naming XP
+      again (no naming is redone, and the spent XP keys hold anyway). Other lines for a problem already named (8x = 16 /
+      x = 2 after naming 8x + 4 = 20 / 8x = 16 / x = 2): the card lists every used skill (the problem's naming is done,
+      `nmNamedAll`), and the box still offers naming, since those are other steps to name; decision: that is
+      consistent once the box says so, so its note there is "You named the skills of this problem before. Naming these
+      lines is just for practice." (`nm-open-again`, English and Spanish). Naming the new lines earns XP only for a step
+      number not named before for that problem (the spent XP keys are per problem key and step number).
+    - *Known limits (documented, not fixed):*
+      - *Padding retypes:* a problem retyped with arithmetic padding (`3x + 5x + 4 = 10 + 10`, `2*10`, `20 + x − x`,
+        `+ 0x`) reads as another problem after "Show the skills it used", so naming is offered for it (it is the same
+        math written with more to do). `20*1`, `/1`, `1(…)` and `+ 0` are caught.
+      - *Naming XP after a retype of a named problem:* `sameProblem` guards the reveal only. A problem named and then
+        typed again another way (sides swapped, terms reordered) has another problem key, so naming it earns naming XP
+        again, like the older solve XP on a retype. Whether either should count is an owner policy question.
+      - *½x and 0.5x* (and x/2 and (1/2)x) read as different problems: the tree keeps ½ as 1/2.
+      - *A method named:* "Solve … by factoring" and "Solve …" with no method are two problems (the method is read from
+        the text).
+    - *Tests:* `npm run check` all pass. "What's next?" (with the naming core) 257,774 → 257,836 checks: `sameProblem`
+      74 → 104 hand pairs both ways (the seven reported pairs and more, as Simplify, "= 7" and "< 7"; the seven reported
+      pairs and seven more different pairs failed before, as did one new same pair, `2(x + 4) − 1x` and `2(x+4) − x`;
+      the rest are guards that passed before too), and a template
+      check: 4,000 generated small linear and polynomial expression trees (terms, groups with either sign, products,
+      division, powers, numbers 2, 3, 4, 6), bucketed by value, each written two random ways (terms and factors
+      shuffled, spaces, "*" or not); every pair the engine calls equivalent must be the same problem exactly when the
+      two trees differ by order alone. It prints: "template check: 13169 equivalent pairs the
+      engine reads (875 values), as Simplify, "= 7" and "< 7": 4171 written differently (0 called the same), 34618 the
+      same up to order, spaces and "*" (34618 called the same)". Before the fix the same check called 36 differently
+      written pairs the same problem. The verifier's own template probe (1,459,844 non-trivial pairs over eight
+      linear and quadratic templates) went from 336 pairs called the same, for each of Simplify, "= 7" and "< 7", to 0.
+      Browser checks 1,350 → 1,358 (section 4t 152 → 160: the repro, the results with focus, no naming XP again, the other
+      problem's own box, nothing stored or sent, and the practice note for other lines); each failed before its fix.
+
 ## Planned next work (from `docs/starter-issues.md`)
 
 - **#11 Engine gaps:** done in steps 9a and 9b, except one item:

@@ -177,6 +177,14 @@
       ]
     },
 
+    // "What you just practiced" (src/app.js renderStrip): after a finished problem the card lights every skill the problem
+    // used (src/steps.js skillsUsed on the student's own lines; the main skill first and starred), or only the main skill
+    // while naming the skills is offered for the problem. `light: false` brings back the main skill alone (test/e2e.js
+    // uses it to show the progress record is the same either way). The main skill's region gets the card's mini-map; up
+    // to `maxRegions` other regions get a small one each (a used skill past that is still named in the card's words).
+    // Display only: a solve counts toward the problem's own skills, as before, never toward the other used skills.
+    usedSkills: { light: true, maxRegions: 3 },
+
     // The teacher hand-off card (Algebra 1 plan, Part 2, item 1; src/progress.js handoff()): one row per tree node
     // touched this visit, computed from memory only and never stored or sent. Each flag's threshold lives here.
     handoff: {
