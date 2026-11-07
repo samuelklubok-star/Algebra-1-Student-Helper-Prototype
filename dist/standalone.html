@@ -2849,7 +2849,9 @@ html:has(.te-page) { scrollbar-gutter: stable; }
     combina: 'simplify', combinar: 'simplify', reduce: 'simplify', reducir: 'simplify',
     'evalúa': 'evaluate', evalua: 'evaluate', evaluar: 'evaluate', calcula: 'evaluate', calcular: 'evaluate', 'halla el valor de': 'evaluate',
     'work out': 'evaluate', 'find the value of': 'evaluate' };
-  var VERB_STRIP = /^\s*(?:solve|simplify|expand|factor(?:ise|ize)?|multiply(?: out)?|combine like terms(?: in)?|combine|write(?: in standard form)?|evaluate|work out|find the value of|resuelve|resolver|simplifica|simplificar|factoriza|factorizar|desarrolla|desarrollar|multiplica|multiplicar|combina|combinar|reduce|reducir|eval[uú]a|evaluar|calcula|calcular|halla el valor de)(?![a-záéíóúñ])(?:\s+(?:completely|fully|completamente|(?:los\s+)?t[eé]rminos\s+semejantes(?:\s+(?:en|de)(?![a-záéíóúñ]))?|(?:el\s+)?sistema(?:\s+de\s+ecuaciones(?:\s+lineales)?)?|(?:la\s+)?(?:expresi[oó]n|ecuaci[oó]n|desigualdad)|para\s+[a-z]\b|(?:the\s+)?system(?:\s+of\s+(?:linear\s+)?equations)?|(?:by|using|with)\s+(?:the\s+)?(?:completing\s+the\s+square|quadratic\s+formula|factoring|substitution|elimination|graphing)|completando\s+el\s+cuadrado|(?:usando|con)\s+la\s+f[oó]rmula\s+cuadr[aá]tica|factorizando|por\s+sustituci[oó]n|por\s+eliminaci[oó]n|graficando|the (?:expression|equation|inequality)|for\s+[a-z]\b))*\s*[:.,]?\s*/i;
+  // The punctuation after the words ("Solve:", "Solve.", "Solve,") goes; a '.' right before a digit is a decimal point
+  // and stays ("Solve .5x + 3 = 7", "Simplify .25x + .5x").
+  var VERB_STRIP = /^\s*(?:solve|simplify|expand|factor(?:ise|ize)?|multiply(?: out)?|combine like terms(?: in)?|combine|write(?: in standard form)?|evaluate|work out|find the value of|resuelve|resolver|simplifica|simplificar|factoriza|factorizar|desarrolla|desarrollar|multiplica|multiplicar|combina|combinar|reduce|reducir|eval[uú]a|evaluar|calcula|calcular|halla el valor de)(?![a-záéíóúñ])(?:\s+(?:completely|fully|completamente|(?:los\s+)?t[eé]rminos\s+semejantes(?:\s+(?:en|de)(?![a-záéíóúñ]))?|(?:el\s+)?sistema(?:\s+de\s+ecuaciones(?:\s+lineales)?)?|(?:la\s+)?(?:expresi[oó]n|ecuaci[oó]n|desigualdad)|para\s+[a-z]\b|(?:the\s+)?system(?:\s+of\s+(?:linear\s+)?equations)?|(?:by|using|with)\s+(?:the\s+)?(?:completing\s+the\s+square|quadratic\s+formula|factoring|substitution|elimination|graphing)|completando\s+el\s+cuadrado|(?:usando|con)\s+la\s+f[oó]rmula\s+cuadr[aá]tica|factorizando|por\s+sustituci[oó]n|por\s+eliminaci[oó]n|graficando|the (?:expression|equation|inequality)|for\s+[a-z]\b))*\s*(?:[:,]|\.(?!\d))?\s*/i;
 
   // the tail of an Evaluate problem: "for x = 4", "when x = -2", "if a = 1/2", "para x = 4", "cuando x = −2", "si x = 3"
   var EVAL_TAIL = /\s*,?\s*(for|when|if|at|where|with|para|cuando|si|con|donde)\s+([a-z])\s*=\s*([^=<>]+?)\s*\.?\s*$/i;
@@ -7789,7 +7791,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
   var CL_RAT_S = /^(?:classify|clasifica|clasifique)\s+(?:the number\s+|el n[uú]mero\s+)?([^a-wyz]+?)\s*\.?\s*$/i;
   var CL_LIN_EXP = /\b(?:linear or exponential|exponential or linear|lineal o exponencial|exponencial o lineal)\b/i;
   var CL_TABLE_S = /^(?:classify|clasifica|clasifique)\s+(?:the table|this table|la tabla|esta tabla)\b/i;
-  var CL_CTX_S = /^(?:classify|clasifica|clasifique)\s+(?:the change|this change|the situation|el cambio|este cambio|la situaci[oó]n)\s*[:.]?\s*/i;
+  var CL_CTX_S = /^(?:classify|clasifica|clasifique)\s+(?:the change|this change|the situation|el cambio|este cambio|la situaci[oó]n)\s*(?::|\.(?!\d))?\s*/i;
   var CL_FUNC_Q = /^(?:is|does|¿?\s*es|¿?\s*(?:esta|la) relaci[oó]n es)\b[^?{(]*?\b(?:a function|function|una funci[oó]n|funci[oó]n)\b[^?{(]*\?/i;
   // "Is the relation {(1, 2), (2, 3), (1, 4)} a function?": the set written before the question word
   var CL_FUNC_SET = /^(?:is|¿?\s*es)\s+(?:the relation\s+|this relation\s+|the set\s+|la relaci[oó]n\s+|esta relaci[oó]n\s+|el conjunto\s+)?\{[^{}?]*\}\s+(?:a function|una funci[oó]n)\s*\?\s*$/i;
@@ -9484,10 +9486,10 @@ html:has(.te-page) { scrollbar-gutter: stable; }
   var VF_WRAP = /^\s*(?:the\s+)?(?:quadratic\s+)?(?:function|equation|expression|parabola|funci[oó]n|ecuaci[oó]n|expresi[oó]n|par[aá]bola)\s+/i;
   var VF_FORM = [
     /^\s*(?:re)?write\s+(.+?)\s+in\s+vertex\s+form\s*[.?!]?\s*$/i,
-    /^\s*(?:re)?write\s+in\s+vertex\s+form\s*[:.,]?\s*(.+?)\s*[.?!]?\s*$/i,
+    /^\s*(?:re)?write\s+in\s+vertex\s+form\s*(?:[:,]|\.(?!\d))?\s*(.+?)\s*[.?!]?\s*$/i,
     /^\s*(?:complete\s+the\s+square\s+to\s+(?:re)?write|put|express|convert|change)\s+(.+?)\s+(?:in|into|to)\s+vertex\s+form\s*[.?!]?\s*$/i,
     /^\s*(?:re)?escribe\s+(.+?)\s+en\s+(?:la\s+)?forma\s+(?:de\s+)?v[eé]rtice\s*[.?!]?\s*$/i,
-    /^\s*(?:re)?escribe\s+en\s+(?:la\s+)?forma\s+(?:de\s+)?v[eé]rtice\s*[:.,]?\s*(.+?)\s*[.?!]?\s*$/i,
+    /^\s*(?:re)?escribe\s+en\s+(?:la\s+)?forma\s+(?:de\s+)?v[eé]rtice\s*(?:[:,]|\.(?!\d))?\s*(.+?)\s*[.?!]?\s*$/i,
     /^\s*completa\s+el\s+cuadrado\s+para\s+(?:re)?escribir\s+(.+?)\s+en\s+(?:la\s+)?forma\s+(?:de\s+)?v[eé]rtice\s*[.?!]?\s*$/i
   ];
   var VP_TAIL_EN = '(?:\\s*[,.;?]?\\s*(?:and\\s+)?(?:is\\s+it|(?:say|tell|state|decide|determine)\\s+(?:whether|if)\\s+it\\s+is|whether\\s+it\\s+is)\\s+a\\s+maximum\\s+or\\s+(?:a\\s+)?minimum)?';
