@@ -14,8 +14,7 @@ on:
 jobs:
   # The job must be called copilot-setup-steps, or Copilot will not use it.
   copilot-setup-steps:
-    # Pinned: Playwright 1.56.0 cannot install Chromium on Ubuntu 26.04 (ubuntu-latest from November 2026).
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: read
