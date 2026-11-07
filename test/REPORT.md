@@ -1,13 +1,13 @@
 # Math checker test report
 
-Engine version 0.13.0, run 2026-11-05.
+Engine version 0.13.0, run 2026-11-07.
 
 ```
-Step cases: 1292
-  First wrong step found in the right place: 1292/1292 (100%)
-  Finished / unfinished state correct: 1292/1292 (100%)
+Step cases: 1309
+  First wrong step found in the right place: 1309/1309 (100%)
+  Finished / unfinished state correct: 1309/1309 (100%)
   Mistake type detected (where specified): 441/441 (100%)
-  Cases fully passing: 1292/1292 (100%)
+  Cases fully passing: 1309/1309 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -512,6 +512,18 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | P22 | parsing | guard: an improper "3 5/4" is not a mixed number and stays unreadable | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | P23 | parsing | guard: a letter before the fraction ("x 1/2") is not a mixed number | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | P24 | parsing | guard: 2x/3 is untouched | none | none (complete) |  | pass |
+| P25 | parsing | ".5x" right after "Solve" keeps its decimal point | none | none (complete) |  | pass |
+| P26 | parsing | ".5x" after "Solve", the student writes 0.5x | none | none (complete) |  | pass |
+| P27 | parsing | guard: the colon after "Solve" is still taken off | none | none (complete) |  | pass |
+| P28 | parsing | guard: a period and a space after "Solve" are still taken off | none | none (complete) |  | pass |
+| P29 | parsing | guard: a colon, then ".5x": the colon goes, the decimal point stays | none | none (complete) |  | pass |
+| P30 | parsing | guard: "-.5x" after "Solve" (the minus sign was always kept) | none | none (complete) |  | pass |
+| P31 | parsing | ".5x" after "Solve for x" | none | none (complete) |  | pass |
+| P32 | parsing | ".25" (a number, no letter) right after "Solve" | none | none (complete) |  | pass |
+| P33 | parsing | ".25x" right after "Simplify" | none | none (complete) |  | pass |
+| P34 | parsing | ".5x" right after "Evaluate" | none | none (complete) |  | pass |
+| P35 | parsing | ".5x²" right after "Factor" | none | none (complete) |  | pass |
+| P36 | parsing | ".5x²" right after "Write in vertex form" | none | none (complete) |  | pass |
 | EX01 | exponential | 1000(1.04)^t = 2000 has a solution (t ≈ 17.673): "no solution" is not it | line 1 | line 1 (wrong) |  | pass |
 | EX02 | exponential | 5000(1.02)^t = 7000: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
 | EX03 | exponential | decay factor 0.98: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
@@ -548,6 +560,11 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | X32 | spanish | "Combine los términos semejantes de" (the formal "combine") | none | none (complete) |  | pass |
 | X33 | spanish | lower case, "terminos" without the accent, then "en la expresión" | none | none (complete) |  | pass |
 | X34 | spanish | "Reduce" with a sign slip on the x terms | line 1 | line 1 (wrong) | combine-sign, sign | pass |
+| X35 | spanish | ".5x" right after "Resuelve" keeps its decimal point | none | none (complete) |  | pass |
+| X36 | spanish | ".25x" right after "Simplifica" | none | none (complete) |  | pass |
+| X37 | spanish | ".5x" right after "Evalúa" | none | none (complete) |  | pass |
+| X38 | spanish | ".5x²" right after "Factoriza" | none | none (complete) |  | pass |
+| X39 | spanish | "Resuelve:" with a colon: the colon is still taken off | none | none (complete) |  | pass |
 | N01 | numeric | order of operations, finished | none | none (complete) |  | pass |
 | N02 | numeric | added before multiplying (left to right) | line 1 | line 1 (wrong) | order-of-operations | pass |
 | N03 | numeric | subtracted before multiplying | line 1 | line 1 (wrong) | order-of-operations | pass |

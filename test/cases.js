@@ -565,6 +565,20 @@ module.exports = {
     { id: 'P22', group: 'parsing', note: 'guard: an improper "3 5/4" is not a mixed number and stays unreadable', problem: 'Simplify 3 + 5/4', lines: ['3 5/4'], expect: { firstWrong: -1, firstUnreadable: 0, state: 'unreadable', lineMessageKey: 'err-syntax' } },
     { id: 'P23', group: 'parsing', note: 'guard: a letter before the fraction ("x 1/2") is not a mixed number', problem: 'Solve x + 1 1/2 = 4', lines: ['x 1/2'], expect: { firstWrong: -1, firstUnreadable: 0, state: 'unreadable', lineMessageKey: 'err-one-side' } },
     { id: 'P24', group: 'parsing', note: 'guard: 2x/3 is untouched', problem: 'Solve 2x/3 = 4', lines: ['x = 6'], expect: { firstWrong: -1, state: 'complete', answerText: 'x = 6' } },
+    // a decimal with no 0 in front, right after the instruction word: the word's punctuation ("Solve:", "Solve.") is taken
+    // off, the decimal point is not ("Solve .5x + 3 = 7" was read as 5x + 3 = 7 and flagged correct work)
+    { id: 'P25', group: 'parsing', note: '".5x" right after "Solve" keeps its decimal point', problem: 'Solve .5x + 3 = 7', lines: ['.5x = 4', 'x = 8'], expect: { firstWrong: -1, state: 'complete', answerText: 'x = 8' } },
+    { id: 'P26', group: 'parsing', note: '".5x" after "Solve", the student writes 0.5x', problem: 'Solve .5x + 3 = 7', lines: ['0.5x = 4', 'x = 8'], expect: { firstWrong: -1, state: 'complete', answerText: 'x = 8' } },
+    { id: 'P27', group: 'parsing', note: 'guard: the colon after "Solve" is still taken off', problem: 'Solve: 2x = 4', lines: ['x = 2'], expect: { firstWrong: -1, state: 'complete', answerText: 'x = 2' } },
+    { id: 'P28', group: 'parsing', note: 'guard: a period and a space after "Solve" are still taken off', problem: 'Solve. 2x = 4', lines: ['x = 2'], expect: { firstWrong: -1, state: 'complete', answerText: 'x = 2' } },
+    { id: 'P29', group: 'parsing', note: 'guard: a colon, then ".5x": the colon goes, the decimal point stays', problem: 'Solve: .5x = 4', lines: ['x = 8'], expect: { firstWrong: -1, state: 'complete', answerText: 'x = 8' } },
+    { id: 'P30', group: 'parsing', note: 'guard: "-.5x" after "Solve" (the minus sign was always kept)', problem: 'Solve -.5x + 3 = 7', lines: ['-.5x = 4', 'x = -8'], expect: { firstWrong: -1, state: 'complete', answerText: 'x = -8' } },
+    { id: 'P31', group: 'parsing', note: '".5x" after "Solve for x"', problem: 'Solve for x .5x = 4', lines: ['x = 8'], expect: { firstWrong: -1, state: 'complete', answerText: 'x = 8' } },
+    { id: 'P32', group: 'parsing', note: '".25" (a number, no letter) right after "Solve"', problem: 'Solve .25 + x = 1', lines: ['x = 1 - .25', 'x = .75'], expect: { firstWrong: -1, state: 'complete', answerText: 'x = 3/4' } },
+    { id: 'P33', group: 'parsing', note: '".25x" right after "Simplify"', problem: 'Simplify .25x + .5x', lines: ['.75x'], expect: { firstWrong: -1, state: 'complete', answerText: '(3/4)x' } },
+    { id: 'P34', group: 'parsing', note: '".5x" right after "Evaluate"', problem: 'Evaluate .5x + 3 for x = 4', lines: ['.5(4) + 3', '2 + 3', '5'], expect: { firstWrong: -1, state: 'complete', answerText: '5' } },
+    { id: 'P35', group: 'parsing', note: '".5x²" right after "Factor"', problem: 'Factor .5x^2 - 2', lines: ['.5(x^2 - 4)', '.5(x - 2)(x + 2)'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'P36', group: 'parsing', note: '".5x²" right after "Write in vertex form"', problem: 'Write in vertex form .5x^2 + 2x', lines: ['.5(x^2 + 4x)', '.5(x^2 + 4x + 4) - 2', '.5(x + 2)^2 - 2'], expect: { firstWrong: -1, state: 'complete' } },
     // exponential equations with a growth factor near 1 (1.04^t): a polynomial fits so closely on the sample
     // points that its roots were taken as the solutions, so the problem looked like "no solution"
     { id: 'EX01', group: 'exponential', note: '1000(1.04)^t = 2000 has a solution (t ≈ 17.673): "no solution" is not it', problem: 'Solve 1000(1.04)^t = 2000', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong', answerText: 't = 17.673' } },
@@ -604,6 +618,11 @@ module.exports = {
     { id: 'X32', group: 'spanish', note: '"Combine los términos semejantes de" (the formal "combine")', problem: 'Combine los términos semejantes de 3x + 5 − 2x', lines: ['3x − 2x + 5', 'x + 5'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'X33', group: 'spanish', note: 'lower case, "terminos" without the accent, then "en la expresión"', problem: 'combina los terminos semejantes en la expresión 3x + 5 − x + 2', lines: ['2x + 7'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'X34', group: 'spanish', note: '"Reduce" with a sign slip on the x terms', problem: 'Reduce 2x − 5x + 4 − 6', lines: ['3x − 2'], expect: { firstWrong: 0, state: 'wrong', tags: ['sign'], mistake: 'sign-slip' } },
+    { id: 'X35', group: 'spanish', note: '".5x" right after "Resuelve" keeps its decimal point', problem: 'Resuelve .5x + 3 = 7', lines: ['.5x = 4', 'x = 8'], expect: { firstWrong: -1, state: 'complete', answerText: 'x = 8' } },
+    { id: 'X36', group: 'spanish', note: '".25x" right after "Simplifica"', problem: 'Simplifica .25x + .5x', lines: ['.75x'], expect: { firstWrong: -1, state: 'complete', answerText: '(3/4)x' } },
+    { id: 'X37', group: 'spanish', note: '".5x" right after "Evalúa"', problem: 'Evalúa .5x + 3 para x = 4', lines: ['.5(4) + 3', '5'], expect: { firstWrong: -1, state: 'complete', answerText: '5' } },
+    { id: 'X38', group: 'spanish', note: '".5x²" right after "Factoriza"', problem: 'Factoriza .5x^2 - 2', lines: ['.5(x^2 - 4)', '.5(x - 2)(x + 2)'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'X39', group: 'spanish', note: '"Resuelve:" with a colon: the colon is still taken off', problem: 'Resuelve: 2x = 4', lines: ['x = 2'], expect: { firstWrong: -1, state: 'complete', answerText: 'x = 2' } },
 
     // ---------------------------------------------------------------- number-only problems (small steps, part 1)
     // A Simplify or Evaluate problem with no letter: every line is checked like an expression's, and the answer is one
