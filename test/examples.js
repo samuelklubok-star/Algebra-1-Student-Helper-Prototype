@@ -170,6 +170,11 @@ D.problems.forEach((p) => {
   const other = S.analyzeProblem('In C = 8h + 25, C is the cost in dollars to rent a kayak for h hours. What does 25 mean? (A) the cost for each hour (B) the number of hours (C) the fee paid once to rent [key C]');
   ok(X.choiceKey(rock) === X.choiceKey(rock2) && X.fits(exR, S.analyzeProblem(rock), {}).ok === false, 'fits: the student\'s own meaning question with its choices reordered is refused');
   ok(X.fits(exR, other, { exclude: [rock] }).reason === 'in-practice-set', 'fits: a practice-set question with its choices reordered is refused');
+  // a decimal with no 0 in front right after "Solve" keeps its point (the reader once read "Solve .5x + 3 = 7" as
+  // 5x + 3 = 7, so an example on 5x + 3 = 7 was refused as the student's own problem)
+  const half = S.analyzeProblem('Solve .5x + 3 = 7');
+  ok(X.fits({ level: 'typical', problem: 'Solve 5x + 3 = 7', steps: [{ line: '5x = 4', move: 'undo-add-sub', why: 'x', whyEs: 'x' }, { line: 'x = 4/5', move: 'undo-mult-div', why: 'x', whyEs: 'x' }] }, half, {}).reason !== 'same-problem', 'fits: "Solve 5x + 3 = 7" is not the same problem as "Solve .5x + 3 = 7"');
+  ok(!X.fits({ level: 'typical', problem: 'Solve 0.5x + 3 = 7', steps: [{ line: '0.5x = 4', move: 'undo-add-sub', why: 'x', whyEs: 'x' }, { line: 'x = 8', move: 'undo-mult-div', why: 'x', whyEs: 'x' }] }, half, {}).ok, 'fits: "Solve 0.5x + 3 = 7" is refused for "Solve .5x + 3 = 7" (the same equation)');
   const g1 = 'Which graph shows y = 3x + 5? A: the line through (0, 5) and (1, 8). B: the line through (5, 0) and (6, 3). C: the line through (0, 5) and (3, 6).';
   const g2 = 'Which graph shows y = 3x + 5? A: the line through (0, 5) and (1, 8). B: the line through (0, 5) and (3, 6). C: the line through (5, 0) and (6, 3).';
   ok(X.choiceKey(g1) === X.choiceKey(g2) && X.choiceKey(g1) !== X.choiceKey(g1.replace('3x + 5', '3x + 4')) && X.choiceKey('Solve 2x + 3 = 7') === null, 'choiceKey: a graph to choose with its choices reordered is the same question; another question or no choices is not');
