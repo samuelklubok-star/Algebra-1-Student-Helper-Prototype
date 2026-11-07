@@ -7,7 +7,10 @@ Status as of October 27, 2026.
 A practice tool for high school students who struggle with Algebra 1 (NY Algebra I Regents). A student writes their work one step per line, by typing or uploading a photo. A math engine finds the first step that went wrong. An AI coach then asks a short guiding question, so the student fixes the step themselves instead of being given the answer.
 
 - **Code:** https://github.com/samuelklubok-star/Algebra-1-Student-Helper-Prototype (branch `main`)
-- **Live app (Claude Artifact, version 5, step 9b / engine 0.8.0, republished October 22, 2026, anyone with the link can open it):** https://claude.ai/artifact/7GJXisDNG3FU33XXviSfCo
+- **Apps (Claude Artifacts):**
+  - **Presentation build, republished November 7, 2026 from `main` e841b87 (after PRs #49 and #50):** https://claude.ai/artifact/RiRuQSqBTRwnj1rTx6m75A. It has the skill tree world map, all 141 skills with practice, "My own problem", naming the skills and used-skill credit, and keeps the AI coach (the `sample` capability). Private: only the owner can open it until it is shared from its Share menu.
+  - **Skill tree audit view, published November 7, 2026:** https://claude.ai/artifact/Vuvh2RvjWXUt7iQZJDDJVH (`dist/tree-explorer.html` from the same build): every skill open, with its problems, standards, audit flags and note boxes, for the teachers' audit of the tree. Private until shared.
+  - **Live app (anyone with the link can open it; shared with one teacher):** https://claude.ai/artifact/7GJXisDNG3FU33XXviSfCo. Still step 9b / engine 0.8.0 from October 22, 2026: it was not republished on November 7, because updating a public link is the owner's call.
 - **No-account version:** `dist/standalone.html`. It opens in any browser and uses built-in hints only, with no AI coach and no photo reading.
 - **Project rules:** `CLAUDE.md` in the repo (short version) and `.github/copilot-instructions.md` (full version; it wins if they disagree). Planned work is in `docs/starter-issues.md`.
 
@@ -131,7 +134,7 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 
 ## Where things stand
 
-- **Live app:** republished with step 9b (engine 0.8.0) on October 22, 2026 (version 5; anyone with the link can open it). It's shared with one teacher, a friend, for informal feedback on made-up work only. V1 added nothing students can see. V2 (merged October 23, 2026) does, and so do V3, V4 and V5 (merged October 24, 2026): the live app can be republished from `dist/algebra-step-checker.html` (engine 0.12.0) whenever the owner chooses, and students opening it would then see "Explore with pictures" on like-terms problems, a picture card in the coach box when a like-terms slip is flagged, the "Like terms practice" tab and the 10 pilot problems.
+- **Apps:** the links are at the top of this file. On November 7, 2026 the presentation build (`RiRuQ…`, private) was republished from `main` e841b87 (it was last republished October 28, after PR #35) and the skill tree audit view was published (`Vuvh2…`, private). Both rebuilt byte for byte from `main` (`npm run build`), and a scan of both pages found no keys or emails and no outside resources but the pinned math.js and Google Fonts. The public live app (`7GJX…`) still runs step 9b (engine 0.8.0); republishing it from `dist/algebra-step-checker.html` would give its viewers everything since, and is the owner's decision.
 - **Teacher dashboard:** built but not deployed. It needs a hosted server, an Anthropic API key (a cost), HTTPS, and a signed data-privacy agreement with the school before real students use it.
 - **The Artifact version:**
   - Has the AI coach. It runs on the viewer's own Claude account.
