@@ -294,7 +294,13 @@
   // A Watch problem is never checked, so it is never counted. id, flagged and hintTop are for the page itself (the
   // path's next move and the "did it click" record) and are never sent.
   var attemptSeq = 0;
+  // a new problem: the step skills the problem before held for credit 'used' are sent now (usLeave)
   function startAttempt() {
+    var prev = state.attempt;
+    startAttemptNow();
+    if (prev && prev !== state.attempt && prev.usPkey) usLeave(prev.usPkey);
+  }
+  function startAttemptNow() {
     reportAttempt('unfinished');
     // back on the practice tab with the same problem: the same attempt (its hints, flagged checks and help still count)
     if (state.topic === 'path' && state.pathAttempt && state.pathAttempt.key === problemKey()) { state.attempt = state.pathAttempt; return; }
@@ -3614,7 +3620,18 @@
     var solvedEv = { type: 'solved', key: progressKey(), skills: skills, help: help }, inF = inSolvedFields(r);
     if (inF) solvedEv.interpret = inF;   // a meaning question: first pick right, words saved (Part 4, item 14)
     if (guessIs(r)) solvedEv.guess = { firstTry: guessFirstRight() };   // a problem a guess can answer (Part 4 review)
-    var changes = progSend(msSolvedEvent(whichSolvedEvent(solvedEv)));   // item 4a: the first move taken, when item 2 did not set it
+    // credit 'used' (step K): the step skills of this work count too; while naming the skills is offered they wait
+    var stepIds = usStepSkills(r, skills), hold = stepIds.length > 0 && usHold(r);
+    if (stepIds.length && !hold) solvedEv.used = stepIds;
+    var sev = msSolvedEvent(whichSolvedEvent(solvedEv)), prevMove = tree.prog.lastMove || null;   // item 4a: the first move taken, when item 2 did not set it
+    var changes = progSend(sev);
+    A.usCredited = hold ? [] : stepIds;   // the explanation after it counts for them too (progressExplained)
+    if (hold) {
+      var held = tree.usHeld || (tree.usHeld = {}), pk = progressKey();
+      A.usPkey = pk;
+      if (!Object.prototype.hasOwnProperty.call(held, pk)) held[pk] = { key: sev.key, pkey: pk, tkey: problemKey(), skills: skills.slice(), used: stepIds, words: 0, P: nmRead(problemText()), steps: usStepNumbers(r),
+        help: help.slice(), mixed: sev.mixed === true, firstMove: typeof sev.firstMove === 'string' ? sev.firstMove : null, prevMove: prevMove, interpret: sev.interpret || null, guess: sev.guess || null };
+    }
     var R = PG.config.done, clean = !help.some(function (x) { return R.help.indexOf(x.kind) >= 0 && (x.asked || R.autoHelpCounts); });
     var game = gameReady() ? gameSolved(skills, clean, changes) : null;
     var main = skills[0], v = PG.view(tree.cat, tree.prog, main, today());
@@ -3626,8 +3643,8 @@
   }
   // Used skills: "What you just practiced" lights every skill the finished problem used, src/steps.js skillsUsed on the
   // student's own lines (nmUsed, the same call naming the skills makes): the problem's skills, the main one first, then
-  // the skills of the steps moveTaken was sure about, never a guess. Display only: the solve above counted toward the
-  // problem's own skills, as before. `nameable`: naming the skills was offered for this problem when it was finished, so
+  // the skills of the steps moveTaken was sure about, never a guess. The solve above counted toward them with credit 'used' (step
+  // K; held while naming is offered: usHold, usRelease), or toward the problem's own skills only with 'all'. `nameable`: naming the skills was offered for this problem when it was finished, so
   // the card waits (stripHidden) until the student names them or asks to see them. `sig`: the finished work (nmSig) the
   // used set belongs to; the card shows it only while the sheet's last check is that work (stripFresh). `named`: the
   // skills the student named for this same work ("★ Named on your own", the named color), from tree.nmNamedSig by the
@@ -3716,9 +3733,67 @@
     gk[Sp.pkey + '|all'] = true;
     Sp.steps.forEach(function (n) { gk[Sp.pkey + '|' + n] = true; });
     if (NM && NM.pkey === Sp.pkey) { NM.active = false; nmStopPicking(); NM = null; }
+    usRelease(Sp.pkey, false);   // credit 'used': the step skills count now
     liveQuiet(function () { renderNameBar(); renderFeedback(); });
     var go = $('us-line') || $('tree-strip-title');
     if (go) { go.focus({ preventScroll: true }); if (go.scrollIntoView) go.scrollIntoView({ block: 'nearest' }); }
+  }
+  // ---- credit 'used' (step K; progress.done.credit in src/tree-config.js). A finished problem counts toward its own
+  // skills and the skills of the steps skillsUsed was sure of on the student's own correct lines (nmUsed: the set the
+  // card lights, never a step it wasn't sure of), with the same help, key and done rule. While "Which skills did you
+  // use?" is offered and not done (usHold), nothing on the page may say which step skills the problem used, so their
+  // credit waits (tree.usHeld by the problem's key, memory only: ids, the key, the solve's help and first moves, the
+  // count of words explained; the first finished work's, the one whose solve counted) and is sent as a 'used' event
+  // (src/progress.js) when the student checks the naming (nmCheck) or presses "Show the skills it used" (usReveal), or
+  // moves on to another problem without having opened its naming (usLeave). Moving on ends the naming of that problem as
+  // the reveal does (no naming offered for it again, its naming XP keys spent), since the tree now shows its step skills.
+  // A naming the student opened and left stays there to finish (Part B, fix 6), so its credit waits for it. Until then
+  // the tree, its counts, the tutor view, the teacher card, the save code, the XP and every word on the page are what
+  // credit 'all' gives.
+  function usCreditOn() { return !!(PG && PG.config && PG.config.done && PG.config.done.credit === 'used'); }
+  function usStepSkills(r, listed) {
+    if (!usCreditOn() || !NX || !NX.skillsUsed || !tree.cat) return [];
+    var u = null, out = [];
+    try { u = nmUsed(r); } catch (e) { u = null; }
+    if (!u || !u.ok) return [];
+    u.skills.forEach(function (e) { if (listed.indexOf(e.id) < 0 && out.indexOf(e.id) < 0 && tree.cat.byId[e.id]) out.push(e.id); });
+    return out;
+  }
+  function usStepNumbers(r) { var u = null; try { u = nmUsed(r); } catch (e) { u = null; } return u && u.ok ? u.steps.map(function (st) { return st.to; }) : []; }
+  function usHold(r) { var on = false; try { on = nmOffered(r); } catch (e) { on = false; } return on && !nmNamedAll(progressKey()); }
+  function usHeldFor(pkey) { return tree.usHeld && Object.prototype.hasOwnProperty.call(tree.usHeld, pkey) ? tree.usHeld[pkey] : null; }
+  // the student moved on from a problem whose step skills wait: sent now, unless its naming is open (left to finish)
+  function usLeave(pkey) {
+    var H = usHeldFor(pkey);
+    if (H && !(NM && NM.pkey === pkey)) usRelease(pkey, true);
+  }
+  // send the held step skills (a 'used' event, and the explanation if one came while they waited); leaving: the student
+  // moved on, so the naming of that problem ends as "Show the skills it used" ends it
+  function usRelease(pkey, leaving) {
+    var H = usHeldFor(pkey);
+    if (!H) return;
+    delete tree.usHeld[pkey];
+    if (state.attempt && state.attempt.usPkey === pkey) state.attempt.usCredited = H.used.slice();
+    if (!progReady()) return;
+    if (leaving) {
+      (tree.nmShown || (tree.nmShown = {}))[H.pkey] = true;
+      (tree.nmRevealed || (tree.nmRevealed = [])).push({ pkey: H.pkey, P: H.P });
+      var gk = tree.nmXpKeys || (tree.nmXpKeys = {});
+      gk[H.pkey + '|all'] = true;
+      H.steps.forEach(function (n) { gk[H.pkey + '|' + n] = true; });
+      if (NM && NM.pkey === H.pkey) { NM.active = false; nmStopPicking(); NM = null; }
+    }
+    var ev = { type: 'used', key: H.key, skills: H.skills, used: H.used, help: H.help, mixed: H.mixed, firstMove: H.firstMove, prevMove: H.prevMove };
+    if (H.interpret) ev.interpret = H.interpret;
+    if (H.guess) ev.guess = H.guess;
+    var changes = progSend(ev);
+    if (H.words) changes = changes.concat(progSend({ type: 'explained', skills: [], used: H.used, words: H.words }));
+    var g = gameReady() ? gameExplainedDone(changes) : null;   // a skill done earns its XP, as from a solve
+    var N = state.treeNote;
+    if (!leaving && N && N.key === H.tkey && N.key === problemKey()) {
+      changes.forEach(function (c) { if (c.now === 'done' && N.done.indexOf(c.id) < 0) N.done.push(c.id); else if (c.was === 'locked' && c.now !== 'locked' && N.opened.indexOf(c.id) < 0) N.opened.push(c.id); });
+      if (g && N.game) { N.game.xp += g.xp; N.game.abilities = N.game.abilities.concat(g.abilities); }
+    }
   }
   // Redraw with the feedback box and the card quiet as live regions (aria-live="off"), then let them speak again a
   // moment later, after the screen reader has seen the redraw (two frames and a short wait).
@@ -3862,7 +3937,11 @@
   function progressExplained(text) {
     var words = String(text || '').trim().split(/\s+/).filter(Boolean).length, skills = attemptSkills();
     if (!skills.length) return;
-    var changes = progSend({ type: 'explained', skills: skills, words: words });
+    // credit 'used': the step skills the solve counted for hear the explanation too; held ones keep it for usRelease
+    var A = state.attempt, ev = { type: 'explained', skills: skills, words: words }, H = usHeldFor(progressKey());
+    if (H) H.words = Math.max(H.words, words);
+    else if (A && A.key === problemKey() && A.usCredited && A.usCredited.length) ev.used = A.usCredited.slice();
+    var changes = progSend(ev);
     var g2 = gameReady() ? gameExplainedDone(changes) : null;
     if (state.treeNote && state.treeNote.key === problemKey()) {
       state.treeNote.view = PG.view(tree.cat, tree.prog, state.treeNote.skill, today());
@@ -5794,6 +5873,7 @@
     // the feedback is shown: these steps (and the whole problem) earn no more XP this visit
     NM.steps.forEach(function (st) { gk[NM.pkey + '|' + st.to] = true; });
     gk[NM.pkey + '|all'] = true;
+    usRelease(NM.pkey, false);   // credit 'used': named, so the step skills count now
     NM.out = out; NM.phase = 'done'; NM.status = '';
     nmStopPicking();
     (tree.nmNamedSig || (tree.nmNamedSig = {}))[NM.sig] = out.lit.slice();   // the named marks follow this work (stripRecord)

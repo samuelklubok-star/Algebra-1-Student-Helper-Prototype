@@ -919,6 +919,18 @@ ok(Object.keys(sx).sort().join() === 'lastMove,lastPrev,recent,skills' && Object
     ok(v.clean === 4 && v.helped === 1 && v.varied >= 1 && v.spaced >= 1 && st(now, STEP) === 'done' && now.lastMove === 'combine', `credit "used": with the real rule a step skill gets varied and spaced solves and is done (clean ${v.clean}, varied ${v.varied}, spaced ${v.spaced})`);
     ok(now.recent.find((e) => e.key === 'p1').skills.join() === [ONE, STEP].join(), 'credit "used": a sitting lists the step skills it credited (the spacing rule sees them)');
   }
+  // sent after other problems (a naming left open and finished later): the page's prevMove keeps the solve's varied check
+  {
+    const go = (state, ev) => P.step(cat, state, Object.assign({ today: DAY }, ev));
+    let x = P.init();
+    x = go(x, { type: 'solved', key: 'q0', skills: [ONE], help: [], firstMove: 'combine' });
+    x = go(x, { type: 'solved', key: 'q1', skills: [ONE], help: [], firstMove: 'distribute' });
+    x = go(x, { type: 'solved', key: 'q2', skills: ['found-term-meaning'], help: [], firstMove: 'distribute' });
+    const y = go(x, { type: 'used', key: 'q1', skills: [ONE], used: [STEP], help: [], firstMove: 'distribute', prevMove: null });
+    x = go(x, { type: 'used', key: 'q1', skills: [ONE], used: [STEP], help: [], firstMove: 'distribute', prevMove: 'combine' });
+    ok(P.view(cat, x, STEP, DAY).clean === 1 && P.view(cat, x, STEP, DAY).varied === 1 && P.view(cat, y, STEP, DAY).varied === 0 && x.lastMove === 'distribute' && x.recent.find((e) => e.key === 'q1').skills.includes(STEP),
+      'credit "used": a "used" event sent after other problems is varied against the move before its own solve (prevMove), and leaves the last move');
+  }
   // a fuzz with step skills and late events: done never goes back, done only by the whole rule, ids only in the record
   {
     let seed = 23;

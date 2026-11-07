@@ -13,12 +13,13 @@
  *                                                                        (Part 4, item 14): its skill counts it only when both
  *                                                                        guess: { firstTry } on a problem a guess can answer
  *                                                                        (Part 4 review, `guess`): counts only when firstTry
- *      { type: 'used', key, used, help, mixed, firstMove, interpret, guess }
+ *      { type: 'used', key, used, help, mixed, firstMove, prevMove, interpret, guess }
  *                                                                        the step skills of a problem solved earlier (credit 'used'),
  *                                                                        sent late because the page held them while naming the
  *                                                                        skills was offered: counted as that solve was (the same
- *                                                                        help and fields; varied against the problem solved before
- *                                                                        it); the last move and the order of tries stay
+ *                                                                        help and fields; varied against prevMove, the first move
+ *                                                                        of the problem solved before it, when given); the last
+ *                                                                        move and the order of tries stay
  *      { type: 'attempt', key, skills }                                  the first check of a problem (the spacing rule, the guard)
  *      { type: 'flagged', key, skills }                                  a check flagged a line
  *      { type: 'help', key, skills, kind, asked }                        some help came up
@@ -232,9 +233,10 @@
       var helped = (ev.help || []).some(function (h) { return countsAsHelp(R, h); });
       var full = (ev.help || []).some(function (h) { return h && h.kind === 'hint-5'; });
       // the problem before: the last one solved; a 'used' event is counted as its solve was, so it compares with the
-      // problem solved before that solve (lastPrev, kept by key) and leaves the last move as it is
+      // first move of the problem solved before that solve (ev.prevMove from the page, else lastPrev, kept by key) and
+      // leaves the last move as it is
       var move = typeof ev.firstMove === 'string' && ev.firstMove ? ev.firstMove : null, last = next.lastMove || null;
-      if (late) last = next.lastPrev && next.lastPrev.key === evKey ? next.lastPrev.prev : null;
+      if (late) last = typeof ev.prevMove === 'string' && ev.prevMove ? ev.prevMove : ev.prevMove === null ? null : next.lastPrev && next.lastPrev.key === evKey ? next.lastPrev.prev : null;
       // a problem a guess can answer (Part 4 review): only a solve whose first check that picked was right counts; a later
       // right answer counts toward nothing (not clean, not help, the guard and the counts untouched), for every skill
       var guessOff = !!(R.guess && R.guess.firstTry !== false && ev.guess && ev.guess.firstTry !== true);
