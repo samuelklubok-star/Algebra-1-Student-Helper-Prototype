@@ -1491,6 +1491,58 @@ skills of the steps `moveTaken` was sure about. This step shows them. No skill n
       page's own `sameProblem`, and six checks of the named marks following the work). All 19 checks of the bypasses,
       collisions and named marks that the old code got wrong failed before the fix (the different problem with a step
       already done and the other lines after Clear passed before too, as guards).
+  - *Fix 6 (a fourth review):*
+    - *`sameProblem` compares the engine's tree, not a bag of atoms.* `spAtoms` (each number, letter and function with
+      the minus written right in front of it, in any order) lost the minus in front of a group ("− (x + 3)") and the sign
+      of "− 1x" (the 1 was dropped and its minus with it), and knew nothing of grouping or order for division and
+      powers, so `Simplify x(x + 2) + 3x` and `x(x + 3) + 2x`, `2(x + 1) − (x + 3) = 7` and `3x − (2x + 1) = 7`,
+      `12 / 3 * 2` and `12 * 2 / 3`, `6/2/3` and `6/3/2`, `(x^3)^2` and `(x^2)^3`, `−3(x + 5) − x` and `5(−x − 3) + x`,
+      and `2(x + 4) + 1x` and `4(x + 2) − 1x` were "the same problem" (about 500 such pairs over small linear
+      templates). `spForm` replaces it: each side is read by the engine (`StepCheck.parseLine`, math.js) and written as
+      a canonical tree: a sum is the sorted list of its terms, each with its sign; a group of terms stays one term with
+      the sign in front of it (with + in front too: "(x + 1) − x" and "(−x + 1) + x" stay apart; parentheses around a
+      whole side are no group); a product is the sorted list of its factors with their signs brought to the front;
+      division, powers and functions keep their parts in place. Still the same: terms or factors in another order,
+      swapped sides, spaces, `x*3` and `3x`, "+ 0" (a 0 written alone as a term), `1(…)` and `1x`, "/1", 20.0 and 020,
+      x·x and x² (a letter times itself; (x − 1)(x − 1) and (x − 1)² stay apart), a trailing ".". "Subtract A from B"
+      is compared as B − (A) as the student would write it (`spExprText`), so "Subtract 2x + 1 from 5x + 3" and
+      "5x + 3 − (2x + 1)" stay one problem. 5x + 5(0) = 20 and 5x − 4(0) = 20 stay apart (a 0 is dropped only when
+      written alone). The engine check (`spSame`) is unchanged.
+    - *The naming box agrees with the card.* The card reads `tree.nmNamedSig` (by the work's sig); the box read only the
+      last naming (`NM`), so after naming 3x + 5x + 4 = 20, opening the naming of 2x + 3 = 7 (which replaces `NM`), and
+      writing the first work again, the card said "★ Named on your own" while the box offered a fresh "Name the skills".
+      A checked naming is now kept by its sig as well (`tree.nmDone`, `nmDoneFor`, memory only): that work's box shows
+      its counts and "See your skills", which opens its results (focus on the results title) and earns no naming XP
+      again (no naming is redone, and the spent XP keys hold anyway). Other lines for a problem already named (8x = 16 /
+      x = 2 after naming 8x + 4 = 20 / 8x = 16 / x = 2): the card lists every used skill (the problem's naming is done,
+      `nmNamedAll`), and the box still offers naming, since those are other steps to name; decision: that is
+      consistent once the box says so, so its note there is "You named the skills of this problem before. Naming these
+      lines is just for practice." (`nm-open-again`, English and Spanish). Naming the new lines earns XP only for a step
+      number not named before for that problem (the spent XP keys are per problem key and step number).
+    - *Known limits (documented, not fixed):*
+      - *Padding retypes:* a problem retyped with arithmetic padding (`3x + 5x + 4 = 10 + 10`, `2*10`, `20 + x − x`,
+        `+ 0x`) reads as another problem after "Show the skills it used", so naming is offered for it (it is the same
+        math written with more to do). `20*1`, `/1`, `1(…)` and `+ 0` are caught.
+      - *Naming XP after a retype of a named problem:* `sameProblem` guards the reveal only. A problem named and then
+        typed again another way (sides swapped, terms reordered) has another problem key, so naming it earns naming XP
+        again, like the older solve XP on a retype. Whether either should count is an owner policy question.
+      - *½x and 0.5x* (and x/2 and (1/2)x) read as different problems: the tree keeps ½ as 1/2.
+      - *A method named:* "Solve … by factoring" and "Solve …" with no method are two problems (the method is read from
+        the text).
+    - *Tests:* `npm run check` all pass. "What's next?" (with the naming core) 257,774 → 257,836 checks: `sameProblem`
+      74 → 104 hand pairs both ways (the seven reported pairs and more, as Simplify, "= 7" and "< 7"; the seven reported
+      pairs and seven more different pairs failed before, as did one new same pair, `2(x + 4) − 1x` and `2(x+4) − x`;
+      the rest are guards that passed before too), and a template
+      check: 4,000 generated small linear and polynomial expression trees (terms, groups with either sign, products,
+      division, powers, numbers 2, 3, 4, 6), bucketed by value, each written two random ways (terms and factors
+      shuffled, spaces, "*" or not); every pair the engine calls equivalent must be the same problem exactly when the
+      two trees differ by order alone. It prints: "template check: 13169 equivalent pairs the
+      engine reads (875 values), as Simplify, "= 7" and "< 7": 4171 written differently (0 called the same), 34618 the
+      same up to order, spaces and "*" (34618 called the same)". Before the fix the same check called 36 differently
+      written pairs the same problem. The verifier's own template probe (1,459,844 non-trivial pairs over eight
+      linear and quadratic templates) went from 336 pairs called the same, for each of Simplify, "= 7" and "< 7", to 0.
+      Browser checks 1,350 → 1,358 (section 4t 152 → 160: the repro, the results with focus, no naming XP again, the other
+      problem's own box, nothing stored or sent, and the practice note for other lines); each failed before its fix.
 
 ## Planned next work (from `docs/starter-issues.md`)
 

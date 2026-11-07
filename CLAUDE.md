@@ -123,13 +123,15 @@ the student fixes it themselves. See `README.md` for the full picture and
   value (as numbers), rounding place, method named, function asks (every rule and point) and data asks (values as a
   multiset); the same math: an equation's or inequality's L − R equal to ±(L − R) of the other (flipped with its sides)
   by `StepCheck.sameExpr` (several letters: each put on its own line in one letter first), a system equation by
-  equation in any order, an expression as itself, and each side written with the same numbers, letters and functions
-  (`spAtoms`, any order). So swapped sides, terms in another order, redundant parentheses, "*" or not, x·x and x², 20.0
+  equation in any order, an expression as itself, and each side written the same way (`spForm`: the engine's math.js tree
+  in a canonical form, sums and products as sorted lists, the sign in front of each term and group kept, a coefficient 1
+  with its sign, division and powers in their places). So swapped sides, terms in another order, redundant parentheses, "*" or not, x·x and x², 20.0
   and 20, "x = +4", "," / ";" / "and" in a system, "Subtract A from B" and B − (A), and a bank word problem and its
   target typed in are each one problem; a step already done (8x + 4 = 20 for 3x + 5x + 4 = 20), a Simplify problem and
-  its own answer, mean and mode of one list, x/2*(x + 4) and x/2(x + 4), and another f with the same g are not. Not
-  caught: problems the engine can't read are the same only with the same text ("Find x: …"); ½x and 0.5x, and a
-  step's worth of rewriting, read as other problems. Two bank problems block each other only when `sameProblem` says
+  its own answer, mean and mode of one list, x/2*(x + 4) and x/2(x + 4), another f with the same g, 2(x + 1) − (x + 3)
+  and 3x − (2x + 1), 2(x + 4) + 1x and 4(x + 2) − 1x, 12/3·2 and 12·2/3, and (x³)² and (x²)³ are not. Not caught:
+  problems the engine can't read are the same only with the same text ("Find x: …"); ½x and 0.5x, a retype padded
+  with arithmetic (10 + 10 for 20), and a step's worth of rewriting, read as other problems. Two bank problems block each other only when `sameProblem` says
   so (none of the 1,342 today, `test/steps.js`). The spent XP keys and `nmCheck`'s refusal are
   defense in depth. A one-skill problem waits too (hiding the note would tell that no other skill was used); after a
   reveal the line always shows, even with the main skill alone, and takes focus (the title, `tabindex="-1"`, is the
@@ -138,8 +140,11 @@ the student fixes it themselves. See `README.md` for the full picture and
   or leaves the work unfinished, the card is as before (the main skill alone, no note, no button). The card's `data-sig`
   holds everything it is drawn from, the line included. The named skills (`named`) follow the finished work:
   `tree.nmNamedSig[nmSig]` (memory only) holds what was named for those lines, so the same lines checked again, fixed, or
-  written again after Clear bring the "Named on your own" row back (it agrees with the naming box's counts), while other
-  lines for the same problem, a flagged check or a skill not lit now show none.
+  written again after Clear bring the "Named on your own" row back, while other lines for the same problem, a flagged
+  check or a skill not lit now show none. The naming box agrees: a checked naming is kept by its sig too
+  (`tree.nmDone`, `nmDoneFor`, memory only), so that work's box shows its counts and "See your skills" (its results, no
+  naming XP again) even after another problem's naming replaced `NM`; other lines for a problem already named keep the
+  offer, and the box says naming them is just for practice (`nm-open-again`).
   On the tree the lit skills carry "◆ Just used" (`treeDecorate`, `usedOnTree`; none while the tree is the naming's
   picker); it goes with the strip. Display only: a solve counts toward the problem's own skills, as before. The switches
   are `usedSkills` in `src/tree-config.js` (`light: false` brings back the main skill alone); the words are the `us-` keys.
@@ -384,7 +389,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   the review fixes: a one-skill reveal, the card after a later check, the problem retyped, read once, a named diamond's
   color, the forced colors against system-color references, `usedSkills.maxRegions` at 0 and 1, the card redrawn when only
   its line changes, the same problem typed again (`sameProblem`: twelve bypasses blocked, four different problems still
-  offered), the named skills following the finished work)
+  offered), the named skills following the finished work, the naming box agreeing with the card)
   and the skill tree explorer (the map and each branch against the model,
   keyboard only, problems, standards, the student preview, notes, 320 to 1280 px, dark, forced colors, Spanish).
 - `test/wording.js` – every student-facing string in both languages (strings, hints, stories, examples, warm-ups,
@@ -444,10 +449,12 @@ the student fixes it themselves. See `README.md` for the full picture and
   label at least 95% of the time (it prints how often it is sure, per unit).
   `readProblem(text)` (`StepCheck.analyzeProblem`, keeping the text when the engine can't read it) and
   `sameProblem(P1, P2)` (true only for the same problem: the same instruction and the same math read by the engine, each
-  side written with the same numbers and letters; the rules are in its comment and under "Used skills" above) are what
-  `src/app.js`'s `nmShownNow` uses after "Show the skills it used". `test/steps.js` checks 74 hand pairs both ways (the
-  old text key's bypasses and collisions among them), the bank word problem and its target, every bank problem against
-  itself, and all 188,544 pairs of bank problems of one kind and verb (none the same problem).
+  side written the same way, `spForm`'s canonical tree; the rules are in its comment and under "Used skills" above) are
+  what `src/app.js`'s `nmShownNow` uses after "Show the skills it used". `test/steps.js` checks 104 hand pairs both ways
+  (the old text key's bypasses and collisions, and the sign, coefficient-1, division and power pairs among them), the
+  bank word problem and its target, every bank problem against itself, all 188,544 pairs of bank problems of one kind and
+  verb (none the same problem), and a template check (generated linear and polynomial expressions the engine calls
+  equivalent: the same problem only when the trees differ by order, spaces and "*" alone).
 - `src/visuals.js` – the visual hints (small steps, part 1, section 3): seven more pictures drawn by code from one line
   (balance scale, area model, tape diagram, function machine, table + graph, parabola sketch, dot plot), each a plain-data
   `scene(vis, opts)` or a refusal with a reason; only `draw()` touches the DOM (SVG, `role="img"`, the words as its label).
