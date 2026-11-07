@@ -1313,7 +1313,7 @@ dependency, no math.js change, no new AI channel or endpoint, nothing new stored
   Tests: "What's next?" (with the naming core) 253,857 → 254,930 checks, game 847 → 849, browser 1,183 (this branch after
   merging Part A's review fixes) → 1,197, and 1,198 with Part A's late-fonts check merged in.
 
-## Used skills light up (November 7, 2026; branch `step-h-used-skills`, PR #PRNUM)
+## Used skills light up (November 7, 2026; branch `step-h-used-skills`, PR #46)
 
 The owner asked that "What you just practiced" light every skill a problem used, not only its main skill. The checker
 already knew them: `src/steps.js` `skillsUsed(P, lines, {skills, map, word})` gives the problem's own skills plus the
