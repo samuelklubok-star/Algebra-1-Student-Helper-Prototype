@@ -146,8 +146,9 @@ the student fixes it themselves. See `README.md` for the full picture and
   naming XP again) even after another problem's naming replaced `NM`; other lines for a problem already named keep the
   offer, and the box says naming them is just for practice (`nm-open-again`).
   On the tree the lit skills carry "◆ Just used" (`treeDecorate`, `usedOnTree`; none while the tree is the naming's
-  picker); it goes with the strip. Display only: a solve counts toward the problem's own skills, as before. The switches
-  are `usedSkills` in `src/tree-config.js` (`light: false` brings back the main skill alone); the words are the `us-` keys.
+  picker); it goes with the strip. The switches are `usedSkills` in `src/tree-config.js` (`light: false` brings back the
+  main skill alone); the words are the `us-` keys. Since step K the used skills also count toward finishing them
+  (`progress.done.credit: 'used'`, below under `src/progress.js`; `'all'` brings back the problem's own skills only).
 - `src/style.css`, `src/shell.html` – styles (light/dark CSS variables) and markup.
 - `src/pictures.js` – visual models (algebra tiles, term groups, number line, symbol
   chips, labeled shapes), all drawn from `StepCheck.terms()`. UMD (`window.StepCheckPictures`),
@@ -239,6 +240,17 @@ the student fixes it themselves. See `README.md` for the full picture and
   the Practice tab (`noteHelp`, `progressCheck`, the explanation; the sample the page opens with is not help) and opens
   a skill's problems from the tree ("Practice this skill"; none left: "Your own" with an example). The tutor view
   (English only) shows gaps and help and can unlock a skill for the visit. Tested by `test/progress.js`.
+  Credit (step K, `progress.done.credit`): `'used'` (the default) counts a solve, and the step explained after it, for
+  the skills the problem lists and the step skills the page sends (`used`: `src/steps.js` `skillsUsed` on the student's
+  own correct lines, the set "What you just practiced" lights, never a step it wasn't sure of); `'all'` the listed
+  skills only, `'main'` the first. The same help rule (a solve with help counts for none), problem key and done rule;
+  attempts, flagged checks and help events stay with the listed skills. Locked and coming-soon step skills keep the work
+  and finish only once open, as a listed skill does. While "Which skills did you use?" is offered and not done
+  (`usHold` in `src/app.js`), the page holds the step skills (`tree.usHeld` by problem key, memory only) and sends them
+  as a `'used'` event (counted as the solve was, varied against the move before it, `prevMove`) when the student checks
+  the naming, presses "Show the skills it used", or moves on to another problem (`usLeave`; that problem's naming then
+  ends like a reveal; a naming the student opened and left keeps them waiting for it). Until then nothing on the page
+  differs from `'all'` (`test/e2e.js` section 4u, `E2E_ONLY=usedcredit`).
   Algebra 1 plan, Part 2: (item 1) a pure `handoff(cat, state, extra, {today, config})` beside `tutor()` gives the
   teacher hand-off card as data (one row per node touched this visit: solved alone, with help, the mistakes that
   came up and how many were fixed alone, the deepest hint rung, full solutions, flags and one suggested teacher move
@@ -389,7 +401,11 @@ the student fixes it themselves. See `README.md` for the full picture and
   the review fixes: a one-skill reveal, the card after a later check, the problem retyped, read once, a named diamond's
   color, the forced colors against system-color references, `usedSkills.maxRegions` at 0 and 1, the card redrawn when only
   its line changes, the same problem typed again (`sameProblem`: twelve bypasses blocked, four different problems still
-  offered), the named skills following the finished work, the naming box agreeing with the card)
+  offered), the named skills following the finished work, the naming box agreeing with the card), the used skills counting
+  toward finishing them (section 4u, `E2E_ONLY=usedcredit`: with naming offered every word, label, live region, status, the
+  teacher card, tutor view, XP and save code the same as credit `'all'`, also with a step explained and with the tree as
+  the picker, in English and Spanish; the credit landing on "Check my skills", "Show the skills it used" and moving on;
+  a naming left open keeping it; at once when naming isn't offered; help counting for none; nothing stored or sent)
   and the skill tree explorer (the map and each branch against the model,
   keyboard only, problems, standards, the student preview, notes, 320 to 1280 px, dark, forced colors, Spanish).
 - `test/wording.js` – every student-facing string in both languages (strings, hints, stories, examples, warm-ups,

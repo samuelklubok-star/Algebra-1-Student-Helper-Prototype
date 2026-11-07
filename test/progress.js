@@ -173,7 +173,7 @@ ok(P.view(cat, solve(s0, [ONE], 'q', [{ kind: 'hint-1', asked: false }], { confi
 const mainOnly = solve(s0, ['found-distribute', ONE], 'm', [], { config: { done: { credit: 'main' } } });
 ok(P.view(cat, mainOnly, 'found-distribute', DAY).clean === 1 && P.view(cat, mainOnly, ONE, DAY).clean === 0, 'config credit "main": only the first skill counts');
 const allCredit = solve(s0, ['found-distribute', ONE], 'm');
-ok(P.view(cat, allCredit, 'found-distribute', DAY).clean === 1 && P.view(cat, allCredit, ONE, DAY).clean === 1, 'credit "all": every skill the problem lists counts');
+ok(P.view(cat, allCredit, 'found-distribute', DAY).clean === 1 && P.view(cat, allCredit, ONE, DAY).clean === 1, 'credit "used" (the default) and "all": every skill the problem lists counts');
 ok(CFG.progress.done.problems === 3, 'overrides leave the config as it was');
 ok(JSON.stringify(solve(s0, ['no-such-skill'], 'n').skills) === '{}', 'unknown skill ids are ignored');
 ok(Object.keys(solve(s0, [ONE], '').skills).length === 0 || P.view(cat, solve(s0, [ONE], ''), ONE, DAY).clean === 0, 'a solve with no key counts nothing');
@@ -402,7 +402,7 @@ ok(!/Solve|Simplify|Factor|[=+]/.test(dump), 'the record holds no problem text o
 const recKeys = new Set();
 Object.values(sx.skills).forEach((r) => Object.keys(r).forEach((k) => recKeys.add(k)));
 ok([...recKeys].sort().join() === 'clean,doneOn,explained,flagged,freshOn,help,helped,source,unlocked,unlockedBy,done,stale,varied,spaced,attempts,fulls,stuck,fullKeys'.split(',').sort().join(), `only these fields per skill (${[...recKeys].sort()})`);
-ok(Object.keys(sx).sort().join() === 'lastMove,recent,skills' && sx.recent.every((e) => Object.keys(e).sort().join() === 'key,skills'), 'the record keeps the skills, the last first move and the problems tried (keys and skill ids), nothing else');
+ok(Object.keys(sx).sort().join() === 'lastMove,lastPrev,recent,skills' && Object.keys(sx.lastPrev).sort().join() === 'key,prev' && sx.recent.every((e) => Object.keys(e).sort().join() === 'key,skills'), 'the record keeps the skills, the last first move (and the one before it, for a late "used" event), the problems tried (keys and skill ids), nothing else');
 
 // ------------------------------------------------------------------ 4b. a stumble (small steps, section 1e)
 {
@@ -819,6 +819,149 @@ ok(Object.keys(sx).sort().join() === 'lastMove,recent,skills' && sx.recent.every
     for (let i = 1; i <= G.attempts; i++) x = at(x, A, 'n' + i);
     x = sv(x, B, 'm1', { mixed: true });
     ok(Object.keys(P.snapshot(cat, x)).sort().join() === 'done,fresh' && P.snapshot(cat, x).done.length === 0, 'the save code snapshot still carries done and fresh only');
+  }
+}
+
+// ------------------------------------------------------------------ 4u. credit "used" (step K: the skills a problem used count)
+// A solve counts for the skills the problem lists and the step skills the page sends (ev.used: src/steps.js skillsUsed on
+// the student's own lines). The same help rule, key and done rule; 'all' and 'main' give the old record. A 'used' event
+// (the step skills the page held while naming the skills was offered) counts exactly as if they had come with the solve.
+{
+  const STEP = 'found-gcf';   // open at the start; here a skill the problems used in a step but don't list
+  const canon = (x) => JSON.stringify(x, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((o, kk) => { o[kk] = v[kk]; return o; }, {}) : v));
+  ok(CFG.progress.done.credit === 'used', 'config: credit "used" is the default');
+  const su = (state, key, used, help, opts, more) => send(state, Object.assign({ type: 'solved', key, skills: [ONE], used, help: help || [] }, more || {}), opts);
+  let u = s0;
+  for (const k of ['u1', 'u2']) u = su(u, k, [STEP]);
+  ok(P.view(cat, u, STEP, DAY).clean === 2 && st(u, STEP) === 'open', 'credit "used": two problems that used a step skill: 2 counted, still open');
+  u = su(u, 'u2', [STEP]);
+  ok(P.view(cat, u, STEP, DAY).clean === 2, 'credit "used": the same problem again does not count twice for a step skill');
+  u = su(u, 'u3', [STEP]);
+  ok(P.view(cat, u, STEP, DAY).clean === 3 && P.view(cat, u, ONE, DAY).clean === 3 && st(u, STEP) !== 'done', 'credit "used": three different problems count for the step skill as for the listed one; no explanation yet: not done');
+  u = send(u, { type: 'explained', skills: [ONE], used: [STEP], words: 6 });
+  ok(st(u, STEP) === 'done' && st(u, ONE) === 'done' && P.view(cat, u, STEP, DAY).source === 'practice', 'credit "used": the step explained after them finishes the step skill too (by practice): finishable the same way');
+  ok(P.view(cat, send(su(su(su(s0, 'u1', [STEP]), 'u2', [STEP]), 'u3', [STEP]), { type: 'explained', skills: [ONE], words: 6 }), STEP, DAY).explained === false, 'credit "used": an explanation counts for a step skill only when the page sends it with the step skills');
+  // help: a solve with help counts for none of them (the step skill is "working on it", as a listed skill is)
+  let uh = s0;
+  for (const k of ['h1', 'h2', 'h3']) uh = su(uh, k, [STEP], [{ kind: 'hint-2', asked: true }]);
+  uh = send(uh, { type: 'explained', skills: [ONE], used: [STEP], words: 6 });
+  ok(P.view(cat, uh, STEP, DAY).clean === 0 && P.view(cat, uh, STEP, DAY).helped === 3 && st(uh, STEP) === 'working' && st(uh, ONE) === 'working', 'credit "used": with help, a solve counts for none of the skills; the step skill is "working on it" like the listed one');
+  ok(P.view(cat, su(s0, 'h', [STEP], [{ kind: 'hint-1', asked: false }]), STEP, DAY).clean === 1, 'credit "used": help that opened by itself is not help for a step skill either');
+  // unknown step skills are ignored; a step skill the problem also lists counts once
+  ok(Object.keys(su(s0, 'x', ['no-such-skill']).skills).join() === ONE, 'credit "used": an unknown step skill id is ignored');
+  ok(P.view(cat, su(s0, 'x', [ONE]), ONE, DAY).clean === 1, 'credit "used": a listed skill sent as a step skill too counts once');
+  // 'all' and 'main': the step skills (and a late 'used' event) change nothing, so the record is the old one
+  for (const mode of ['all', 'main']) {
+    const o = { config: { done: { credit: mode } } };
+    let a = s0, b = s0;
+    ['a1', 'a2', 'a3'].forEach((k) => { a = su(a, k, [STEP], [], o); b = send(b, { type: 'solved', key: k, skills: [ONE], help: [] }, o); });
+    a = send(a, { type: 'explained', skills: [ONE], used: [STEP], words: 6 }, o); b = send(b, { type: 'explained', skills: [ONE], words: 6 }, o);
+    a = send(a, { type: 'used', key: 'a3', used: [STEP], help: [] }, o);
+    ok(canon(a) === canon(b) && !a.skills[STEP], `credit "${mode}": the step skills and a late "used" event change nothing: the old record`);
+  }
+  // locked and coming soon: as 'all' does for a listed skill (work is kept; done only once it opens; coming soon stays so)
+  let ul = s0;
+  for (const k of ['l1', 'l2', 'l3']) ul = su(ul, k, [LOCKED]);
+  ul = send(ul, { type: 'explained', skills: [ONE], used: [LOCKED], words: 6 });
+  ok(st(ul, LOCKED) === 'locked' && P.view(cat, ul, LOCKED, DAY).clean === 3, 'credit "used": a locked step skill keeps the work but stays locked (no new way to open it)');
+  NEEDS.forEach((id) => { ul = finishDeep(ul, id); });
+  ok(st(ul, LOCKED) === 'done', 'credit "used": when what it needs is done, it opens and is done at once, as a listed skill would be');
+  {
+    let us = P.init();
+    for (const k of ['s1', 's2', 's3']) us = P.step(catS, us, { type: 'solved', key: k, skills: [ONE], used: ['found-plot-points'], help: [], today: DAY }, plain());
+    us = P.step(catS, us, { type: 'explained', skills: [ONE], used: ['found-plot-points'], words: 6, today: DAY }, plain());
+    ok(stS(us, 'found-plot-points') === 'soon' && (us.skills['found-plot-points'] || { clean: [] }).clean.length === 3, 'credit "used": a coming-soon step skill stays coming soon (the work is kept)');
+  }
+  // the refresh glow: a clean solve that used a done skill keeps it fresh and clears "ready for a refresh"
+  {
+    const later = (n) => { const d = new Date(Date.UTC(2026, 9, 26 + n)); return d.toISOString().slice(0, 10); };
+    const days = CFG.progress.refresh.days;
+    let rf = send(u, { type: 'stumble', id: STEP });
+    ok(st(rf, STEP) === 'refresh', 'a stumble on a done step skill: ready for a refresh');
+    rf = send(rf, { type: 'solved', key: 'r1', skills: [ONE], used: [STEP], help: [], today: later(days) });
+    ok(st(rf, STEP, later(days)) === 'done' && st(rf, STEP, later(2 * days - 1)) === 'done', 'credit "used": a clean solve that used it clears the glow and keeps it fresh');
+    ok(st(send(send(u, { type: 'stumble', id: STEP }), { type: 'solved', key: 'r1', skills: [ONE], used: [STEP], help: [{ kind: 'hint-2', asked: true }] }), STEP) === 'refresh', 'credit "used": with help it stays ready for a refresh');
+  }
+  // the tutor's gaps take a step skill solved with help, like a listed one
+  ok(P.tutor(cat, su(s0, 'g', [STEP], [{ kind: 'hint-3', asked: true }]), DAY).gaps.map((g) => g.id).sort().join() === [ONE, STEP].sort().join(), 'credit "used": the tutor\'s gaps list a step skill solved with help');
+  // the save code: done and fresh only, the step skill done with them
+  ok(canon(P.snapshot(cat, u)) === canon({ done: cat.ids.filter((id) => id === ONE || id === STEP), fresh: { [ONE]: DAY, [STEP]: DAY } }), 'credit "used": the save code snapshot is done and fresh only, with the step skill done');
+  // held and sent late ('used' event) = sent with the solve: the same record, with the real rule (varied, spaced, tries)
+  {
+    const go = (state, ev) => P.step(cat, state, Object.assign({ today: DAY }, ev));
+    const PROBS = [
+      { key: 'p1', skills: [ONE], used: [STEP], move: 'combine' },
+      { key: 'p2', skills: ['found-term-meaning'], used: [], move: 'other' },
+      { key: 'p3', skills: ['found-plot-points'], used: [STEP], move: 'both-sides', help: [{ kind: 'hint-2', asked: true }] },
+      { key: 'p4', skills: ['found-term-meaning'], used: [], move: 'other' },
+      { key: 'p5', skills: ['found-plot-points'], used: [], move: 'other' },
+      { key: 'p6', skills: [ONE], used: [STEP], move: 'distribute', explain: true },
+      { key: 'p7', skills: [ONE], used: [STEP], move: 'distribute', mixed: true },
+      { key: 'p8', skills: ['found-term-meaning'], used: [STEP], move: 'combine' }
+    ];
+    const run = (late) => {
+      let x = P.init();
+      PROBS.forEach((p) => {
+        x = go(x, { type: 'attempt', key: p.key, skills: p.skills });
+        const base = { key: p.key, help: p.help || [], firstMove: p.move, mixed: !!p.mixed };
+        if (!late) x = go(x, Object.assign({ type: 'solved', skills: p.skills, used: p.used }, base));
+        else x = go(x, Object.assign({ type: 'solved', skills: p.skills }, base));
+        if (p.explain) x = go(x, late ? { type: 'explained', skills: p.skills, words: 6 } : { type: 'explained', skills: p.skills, used: p.used, words: 6 });
+        if (late && p.used.length) {
+          x = go(x, Object.assign({ type: 'used', skills: p.skills, used: p.used }, base));
+          if (p.explain) x = go(x, { type: 'explained', skills: [], used: p.used, words: 6 });
+        }
+      });
+      return x;
+    };
+    const now = run(false), held = run(true), v = P.view(cat, now, STEP, DAY);
+    ok(canon(now) === canon(held), 'credit "used": the step skills held and sent late (a "used" event) give the same record as sent with the solve (real rule)');
+    ok(v.clean === 4 && v.helped === 1 && v.varied >= 1 && v.spaced >= 1 && st(now, STEP) === 'done' && now.lastMove === 'combine', `credit "used": with the real rule a step skill gets varied and spaced solves and is done (clean ${v.clean}, varied ${v.varied}, spaced ${v.spaced})`);
+    ok(now.recent.find((e) => e.key === 'p1').skills.join() === [ONE, STEP].join(), 'credit "used": a sitting lists the step skills it credited (the spacing rule sees them)');
+  }
+  // sent after other problems (a naming left open and finished later): the page's prevMove keeps the solve's varied check
+  {
+    const go = (state, ev) => P.step(cat, state, Object.assign({ today: DAY }, ev));
+    let x = P.init();
+    x = go(x, { type: 'solved', key: 'q0', skills: [ONE], help: [], firstMove: 'combine' });
+    x = go(x, { type: 'solved', key: 'q1', skills: [ONE], help: [], firstMove: 'distribute' });
+    x = go(x, { type: 'solved', key: 'q2', skills: ['found-term-meaning'], help: [], firstMove: 'distribute' });
+    const y = go(x, { type: 'used', key: 'q1', skills: [ONE], used: [STEP], help: [], firstMove: 'distribute', prevMove: null });
+    x = go(x, { type: 'used', key: 'q1', skills: [ONE], used: [STEP], help: [], firstMove: 'distribute', prevMove: 'combine' });
+    ok(P.view(cat, x, STEP, DAY).clean === 1 && P.view(cat, x, STEP, DAY).varied === 1 && P.view(cat, y, STEP, DAY).varied === 0 && x.lastMove === 'distribute' && x.recent.find((e) => e.key === 'q1').skills.includes(STEP),
+      'credit "used": a "used" event sent after other problems is varied against the move before its own solve (prevMove), and leaves the last move');
+  }
+  // a fuzz with step skills and late events: done never goes back, done only by the whole rule, ids only in the record
+  {
+    let seed = 23;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    const kinds = CFG.progress.done.help, MOVES = ['distribute', 'combine', 'both-sides', 'other', null];
+    let sx = P.init(), wasDone = new Set(), sawDone = 0, sawStep = 0;
+    const pick = () => cat.ids[Math.floor(rnd() * cat.ids.length)];
+    for (let i = 0; i < 4000; i++) {
+      const id = pick(), r = rnd(), key = 'k' + Math.floor(rnd() * 12), used = rnd() < 0.7 ? [pick(), pick()].slice(0, 1 + Math.floor(rnd() * 2)) : [];
+      const help = rnd() < 0.3 ? [{ kind: kinds[Math.floor(rnd() * kinds.length)], asked: rnd() < 0.5 }] : [];
+      const ev = r < 0.3 ? { type: 'solved', key, skills: [id], used, help, mixed: rnd() < 0.15, firstMove: MOVES[Math.floor(rnd() * MOVES.length)] }
+        : r < 0.42 ? { type: 'used', key, used, help, firstMove: MOVES[Math.floor(rnd() * MOVES.length)] }
+          : r < 0.55 ? { type: 'attempt', key, skills: [id] } : r < 0.62 ? { type: 'flagged', key, skills: [id] } : r < 0.75 ? { type: 'explained', skills: [id], used, words: Math.floor(rnd() * 6) }
+            : r < 0.87 ? { type: 'help', key, skills: [id], kind: kinds[Math.floor(rnd() * kinds.length)], asked: rnd() < 0.6 }
+              : r < 0.94 ? { type: 'unlock', id } : { type: 'relock', id };
+      sx = P.step(cat, sx, Object.assign({ today: DAY }, ev));
+      if (i % 200 === 0 || i === 3999) {
+        cat.ids.forEach((k) => {
+          const v = P.view(cat, sx, k, DAY), rec = sx.skills[k];
+          if (wasDone.has(k)) ok(v.status === 'done', `fuzz 4u: ${k} stayed done`);
+          if (v.status === 'done') {
+            if (!wasDone.has(k)) sawDone++;
+            wasDone.add(k);
+            if (rec.source === 'practice') ok(rec.clean.length >= 3 && rec.explained && rec.varied >= 1 && rec.spaced >= 1, `fuzz 4u: ${k} done only by the whole rule`);
+          }
+        });
+      }
+      if (ev.type === 'used' && ev.used.length) sawStep++;
+    }
+    ok(sawDone > 0 && sawStep > 0, `fuzz 4u: skills got done (${sawDone}) and late events came (${sawStep})`);
+    ok(!/Solve|Simplify|Factor|[=+]/.test(JSON.stringify(sx)) && sx.recent.every((e) => Object.keys(e).sort().join() === 'key,skills' && e.skills.every((k) => cat.byId[k])), 'fuzz 4u: the record holds keys and skill ids only');
   }
 }
 

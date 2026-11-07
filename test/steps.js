@@ -422,7 +422,8 @@ ok(JSON.stringify(ST.moveTaken(S.analyzeProblem('Solve 3x + 5x + 4 = 20'), '8x +
   // never a skill a step wasn't sure of: an unread line adds nothing
   same(lit('Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', 'x = 7'], ['lin-combine-first']), ['lin-combine-first'], 'a line that doesn\'t follow adds no skill, and neither does any line after it');
   // the bank: how many problems light more than one skill on their own solutions (printed; it moves with the content)
-  let more = 0, regions = 0, all = 0;
+  let more = 0, regions = 0, all = 0, creditMore = 0;
+  const stepCredit = {};
   const unitOf = Object.fromEntries(SKILLS.map((sk) => [sk.id, sk.unit]));
   D.problems.forEach((p) => {
     if (!p.solution || !(p.skills || []).length) return;
@@ -433,8 +434,13 @@ ok(JSON.stringify(ST.moveTaken(S.analyzeProblem('Solve 3x + 5x + 4 = 20'), '8x +
     ok(ids[0] === p.skills[0] && ids.every((id) => unitOf[id]), `used skills ${p.id}: the main skill first, every id on the map`);
     if (ids.length > 1) more++;
     if (new Set(ids.map((id) => unitOf[id])).size > 1) regions++;
+    // credit 'used' (step K): the step skills a problem doesn't list count toward finishing them too
+    const extra = ids.filter((id) => !p.skills.includes(id));
+    if (extra.length) { creditMore++; extra.forEach((id) => { stepCredit[id] = (stepCredit[id] || 0) + 1; }); }
   });
   console.log(`Used skills: ${more} of ${all} bank problems light more than one skill on their own solutions (${regions} across more than one region)`);
+  const sc = Object.keys(stepCredit);
+  console.log(`Credit "used": ${creditMore} of ${all} bank problems count toward skills they don't list (${sc.length} skills, ${sc.filter((id) => stepCredit[id] >= 3).length} of them from 3 or more such problems)`);
 }
 
 // compareSkills: each outcome

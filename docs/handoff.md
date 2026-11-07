@@ -1544,6 +1544,100 @@ skills of the steps `moveTaken` was sure about. This step shows them. No skill n
       Browser checks 1,350 → 1,358 (section 4t 152 → 160: the repro, the results with focus, no naming XP again, the other
       problem's own box, nothing stored or sent, and the practice note for other lines); each failed before its fix.
 
+## Used skills count toward finishing them (November 7, 2026; branch `step-k-used-credit`, PR #50)
+
+The owner decided that the skills a problem *used* should count toward finishing them, not only the problem's own listed
+skills. A finished problem now counts toward its listed skills plus the skills of the steps `src/steps.js` `skillsUsed`
+was sure of on the student's own correct lines: the same set "What you just practiced" lights (PR #46), never a step it
+wasn't sure of. No skill node, link, done rule or save-code format changed, no dependency, no math.js change, nothing new
+stored or sent, no new AI call, no new words.
+
+- **The switch:** `progress.done.credit` in `src/tree-config.js` has a third value, `'used'`, now the default. `'all'`
+  (the listed skills) and `'main'` (the first listed skill) give the old record exactly: `src/progress.js` ignores the
+  step skills under them (`test/progress.js` and the browser test compare the records).
+- **How it flows:** `progressCheck` (in `src/app.js`) adds `used` (the step skills: `nmUsed`'s skills that the problem
+  doesn't list, ids the map knows) to the `solved` event; `src/progress.js` `credited(R, cat, ev)` counts them with the
+  listed ones. The same help rule (a solve with help counts for none of them, as today), the same problem key for every
+  skill, the same done rule (3 different problems with no help, one varied, one spaced, and an explanation). The credit
+  comes from the first finished work of the problem, the one whose solve counted (a re-solve counts nothing new, as
+  before).
+- **No naming leak (decision):** while "Which skills did you use?" is offered and not done (`usHold`: `nmOffered` and
+  no `tree.nmXpKeys[key|all]`), the page holds the step skills (`tree.usHeld` by the problem's key, memory only: ids,
+  the key, the solve's help, first move and the move before it, and the words of an explanation given meanwhile) and
+  sends them later as a `'used'` event:
+  - on **"Check my skills"** (`nmCheck`) or **"Show the skills it used"** (`usReveal`): the student sees the skills then
+    anyway; a skill finished by it is said under "You solved it" with its XP, as a skill finished by a solve is;
+  - when the student **moves on to another problem** (`startAttempt` → `usLeave`). Since the tree then shows the step
+    skills' counts, that problem's naming ends as a reveal ends it (`tree.nmShown`, `tree.nmRevealed`, its naming XP
+    keys spent): back on it, naming is not offered and the card shows every used skill at once. I chose this over
+    holding the credit until the student names the problem, which would lose it for every problem the student doesn't
+    name, and over sending it while keeping the naming, which would leak on a return;
+  - except when the student **opened the naming and left it** (`NM.pkey` is that problem): Part B fix 6 keeps such a
+    naming there to finish, so the credit waits for it ("Check my skills" or "Show the skills it used" later). If the
+    student never comes back to it, those step skills get nothing from that problem (documented limit; it needs the
+    student to open the naming and walk away).
+  Until the release, nothing on the page differs from credit `'all'`: the tree's statuses, every count, "working on it",
+  the done celebration, the XP, the save code, the tutor view, the teacher card, every word, label and live region
+  (browser section 4u compares the two pages whole, in English and Spanish, also after a step explained and with the
+  tree as the naming's picker). A problem with no naming offered (the practice path, a meaning question, a
+  classification, a graph, a problem already named or shown) counts its step skills at once.
+- **The `'used'` event** (`src/progress.js`): `{ type: 'used', key, used, help, mixed, firstMove, prevMove, interpret,
+  guess }` counts the step skills exactly as if they had come with the solve: the same help, guess and meaning-question
+  rules; varied against `prevMove` (the first move of the problem solved before that solve; else the record's
+  `lastPrev`, kept by key); spaced from the problem's latest sitting, whose entry gains the step skills; the last move
+  and the order of tries stay. Sent before another problem is tried (every release but a naming left open and finished
+  later), it gives the very record the solve would have given (`test/progress.js` compares them under the real rule).
+  The record gains one field, `lastPrev: { key, prev }` (a key and a move word).
+- **Interactions (decisions):**
+  - *Locked and coming soon:* as `'all'` does for a listed skill: a locked step skill keeps the work and is done only
+    once it opens (if it meets the rule then); a coming-soon skill stays coming soon. No new unlock path.
+  - *The explanation:* a step skill is finishable the same way: the explanation after a solve counts for the skills that
+    solve counted for, step skills included (`explained` carries `used`; one given while the step skills wait goes with
+    them). Under `'all'` an explanation counts for the listed skills only, as before.
+  - *The refresh glow:* a clean solve that used a done skill keeps it fresh and clears "ready for a refresh", as a listed
+    skill's does; with help it stays ready for a refresh.
+  - *Stumble and "working on it":* a stumble still goes to the mistake's home skill. A solve with help adds the problem to
+    a step skill's helped list, so it shows "working on it" like a listed skill (the same help rule). Attempts, flagged
+    checks and help events stay with the listed skills: the step skills are known only once the work is finished, so a
+    step skill's wheel-spinning guard counts only finished problems that used it.
+  - *The save code:* no change; it carries done skills, and a step skill done this way is one of them.
+  - *The tutor view and the teacher card:* they read the record, so a step skill with credit shows its count, its helped
+    solves among the gaps, and a teacher-card row; the card's totals count each problem once, as before.
+  - *XP, launches, bosses, quests:* the solve's XP, launches and bosses are unchanged. A step skill that becomes done earns
+    the "skill done" XP like any done skill, and what reads the done set follows it: abilities, rocket parts, "next on
+    your path", the quest's choice of skill and "Regents ready". The quest's own progress still counts the problem's
+    listed skills only (it doesn't read the done set), so a problem that only used the quest's skill as a step doesn't
+    advance it: a follow-up for the owner if wanted.
+  - *`canFinish`:* unchanged (by listed problems). All 141 skills could already be finished, so no skill became
+    finishable and no skill's status at the start changed.
+- **How many bank problems count toward more skills:** 266 of the 1,342 (27 hand-written, 239 from the pool) count
+  toward at least one skill they don't list, on their own solutions, over 7 skills: `found-one-step-equation` (201
+  problems), `found-distribute` (41), `found-combine-like-terms` (34), `found-evaluate-expression` (23),
+  `lin-ineq-two-step` (21), `quad-zero-product` (9), `num-simplify-sqrt` (2). `test/steps.js` prints it.
+- **Files:** `src/tree-config.js` (`progress.done.credit`), `src/progress.js` (`credited`, the `'used'` event,
+  `noteTried` merging a sitting's skills, `spacedCount`'s latest sitting, `lastPrev`), `src/app.js` (`progressCheck`,
+  `progressExplained`, `startAttempt`, `usCreditOn`, `usStepSkills`, `usHold`, `usHeldFor`, `usLeave`, `usRelease`,
+  `usReveal`, `nmCheck`), `test/progress.js` (section 4u), `test/steps.js` (the printed count), `test/e2e.js` (section 4u,
+  `E2E_ONLY=usedcredit`; section 4t's "the progress record is the same with the display off" now runs both pages under
+  credit `'all'`, since with `'used'` "Show the skills it used" sends credit), CLAUDE.md, `.github/copilot-instructions.md`.
+- **Tests:** `npm run check` all pass. Skill tree progress 7,165 → 9,238 checks (section 4u: a step skill done after 3
+  different no-help problems that used it and the explanation, the same key once, help counting for none and "working on
+  it", help that opened by itself, unknown ids, `'all'` and `'main'` giving the old record, a locked and a coming-soon step
+  skill, the refresh glow, the tutor's gaps, the save code, a late `'used'` event the same record as sent with the solve
+  under the real rule, one sent after other problems varied against `prevMove`, a 4,000-event fuzz with late events; the
+  record-fields check now lists `lastPrev`); every new-behavior check failed before the change (18), the rest are guards.
+  "What's next?" 257,836 checks (unchanged; it now also prints the credit count). Wording 9,101 strings / 31,373 checks
+  and the strings lint unchanged (no new words). Browser checks 1,358 → 1,393 (section 4u, 35: with naming offered the
+  whole page the same as credit `'all'`, also after a step explained and with the tree as the picker, English and
+  Spanish; the credit on "Check my skills", "Show the skills it used" and moving on, then no naming for that problem; at
+  once with no naming offered; a naming left open keeping it; help; the teacher card row; nothing stored or sent; no
+  page errors). 9 of them failed on `main` (the credit landing); the leak comparisons pass there too (both pages are
+  `'all'`) and fail when the page sends the step skills at once (checked by a mutation).
+- **Check by hand:** solve "3x + 5x + 4 = 20" in "My own problem", leave naming alone and pick another problem: the tree's
+  tutor view shows "Solve a one-step linear equation" with 1 solved with no help; back on the first problem, naming is not
+  offered. With naming offered, nothing on the tree or the teacher card mentions the one-step equation until "Check my
+  skills" or "Show the skills it used".
+
 ## Planned next work (from `docs/starter-issues.md`)
 
 - **#11 Engine gaps:** done in steps 9a and 9b, except one item:

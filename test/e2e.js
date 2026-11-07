@@ -1909,9 +1909,12 @@ async function usedChecks(browser) {
     ok('used (bank): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
-  // ---- the progress record after a solve is the same with the new display and without it (usedSkills.light: false)
+  // ---- the progress record after a solve is the same with the new display and without it (usedSkills.light: false).
+  // Both under credit 'all' (step K made 'used' the default: "Show the skills it used" then sends the step skills'
+  // credit, which section 4u checks), so this still shows the display alone changes no credit.
   {
-    const OFF = '(() => { let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return c; }, set(v) { if (v && v.usedSkills) v.usedSkills.light = false; c = v; } }); })();';
+    const ALL = '(() => { let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return c; }, set(v) { if (v && v.progress) v.progress.done.credit = "all"; c = v; } }); })();';
+    const OFF = '(() => { let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return c; }, set(v) { if (v && v.usedSkills) v.usedSkills.light = false; if (v && v.progress) v.progress.done.credit = "all"; c = v; } }); })();';
     const record = async (init) => {
       const P = await newPage(browser, init ? { init } : {});
       await ownType(P.page);
@@ -1928,7 +1931,7 @@ async function usedChecks(browser) {
       await P.ctx.close();
       return { out, card, after };
     };
-    const on = await record(null), off = await record(OFF);
+    const on = await record(ALL), off = await record(OFF);
     ok('used: with the display off (usedSkills.light: false) the card is as before: the main skill alone, no note, no button', off.card.maps.length === 1 && !off.card.show && off.after.line === '' && off.after.regions.length === 0 && on.after.btns.length === 2, JSON.stringify(off.card));
     ok('used: the progress record after the solve is the same with the new display and without it (the teacher card, XP, each used skill\'s status, the save code)',
       JSON.stringify(on.out) === JSON.stringify(off.out) && on.out['found-one-step-equation'] && on.out.errors === 0, JSON.stringify(on.out) + ' vs ' + JSON.stringify(off.out));
@@ -2016,6 +2019,172 @@ async function usedChecks(browser) {
   }
 }
 
+// ------------------------------------------------ 4u. The skills a problem used count toward finishing them (step K)
+// progress.done.credit 'used' (the default): a finished problem counts for its own skills and the skills of the steps the
+// checker was sure of on the student's own lines. While "Which skills did you use?" is offered and not done, the step
+// skills' credit waits, so nothing on the page differs from credit 'all' (the tree, every count and status, the tutor
+// view, the teacher card, the save code, the XP, every word and label); it lands when the skills are named, shown, or the
+// student moves on. Credit 'all' gives the old record. E2E_ONLY=usedcredit runs these checks alone.
+async function usedCreditChecks(browser) {
+  const STEP = 'found-one-step-equation';   // 3x + 5x + 4 = 20 lists lin-combine-first; its last step is a one-step equation
+  const ALL = '(() => { let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return c; }, set(v) { if (v && v.progress) v.progress.done.credit = "all"; c = v; } }); })();';
+  const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); };
+  const solveTyped = async (page, problem, lines) => { await ownType(page, problem); await page.click('#btn-clear'); await typeLines(page, lines || OWN_LINES); await page.waitForSelector('#tree-strip[data-sig]'); };
+  const watch = (page) => { const sent = []; page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); }); return sent; };
+  const storageOf = (page) => page.evaluate(() => { const o = []; try { for (let i = 0; i < localStorage.length; i++) o.push(localStorage.key(i)); } catch (e) { /* none */ } let ss = 0; try { ss = sessionStorage.length; } catch (e) { /* none */ } return { local: o, session: ss }; });
+  // the step skill's panel on the tree with the tutor view on (English only; the skill is locked, so its own panel shows
+  // no count): "Solved with no help: n of 3, step explained / no step explained yet"; back on the tab that was open
+  const panel = async (page) => {
+    const onPractice = await page.evaluate(() => document.getElementById('view-tree').hidden);
+    if (onPractice) await page.click('#view-tab-tree');
+    const tut = await page.isChecked('#tree-tutor');
+    if (!tut) await page.check('#tree-tutor');
+    await treeOpen(page, STEP);
+    await page.waitForSelector('#tree-details .tree-tutor-box');
+    const t = await text(page, '#tree-details');
+    await page.keyboard.press('Escape');
+    if (!tut) await page.uncheck('#tree-tutor');
+    if (onPractice) await page.click('#view-tab-practice');
+    return t;
+  };
+  const countOf = (t) => { const m = /Solved with no help\s*(\d+) of 3/.exec(t); return m ? Number(m[1]) : -1; };
+  // everything the page can show about progress: the Practice tab's words, every label and live region, the teacher
+  // card, every skill's status, the tree tab's words (XP, save code, streak), the tutor view, the step skill's panel
+  const snap = async (page) => {
+    const out = {};
+    out.practice = await page.evaluate(() => document.getElementById('view-practice').innerText);
+    out.labels = await page.evaluate(() => Array.from(document.querySelectorAll('[aria-label]')).map((e) => e.getAttribute('aria-label')).join('|'));
+    out.live = await page.evaluate(() => Array.from(document.querySelectorAll('[aria-live], [role="status"], [role="alert"]')).map((e) => e.textContent).join('|'));
+    if (await page.$('#ho-show')) { await page.click('#ho-show'); out.ho = await text(page, '#ho-card'); await page.click('#ho-show'); }
+    out.status = await treeAllStatus(page);
+    await page.click('#view-tab-tree');
+    out.tree = await page.evaluate(() => document.getElementById('view-tree').innerText);
+    await page.check('#tree-tutor');
+    out.tutor = await text(page, '#tree-tutor-summary');
+    out.panel = await panel(page);
+    await page.uncheck('#tree-tutor');
+    await treeOpen(page, STEP);
+    out.own = await text(page, '#tree-details');   // the step skill's own panel, as the student sees it
+    await page.keyboard.press('Escape');
+    await page.click('#view-tab-practice');
+    return out;
+  };
+  const diff = (a, b) => Object.keys(a).filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k])).map((k) => k + ': ' + JSON.stringify(a[k]).slice(0, 300) + ' vs ' + JSON.stringify(b[k]).slice(0, 300)).join(' || ');
+  // ---- naming offered: credit 'used' and credit 'all' side by side, in English and Spanish
+  for (const lang of ['en', 'es']) {
+    const q = lang === 'es' ? '?lang=es' : '';
+    const U = await newPage(browser, { query: q }), A = await newPage(browser, { query: q, init: ALL });
+    const sentU = watch(U.page), sentA = watch(A.page);
+    for (const P of [U, A]) {
+      await P.page.click('#tab-custom');
+      await P.page.fill('#custom-problem', OWN_PROBLEM);
+      await useTyped(P.page);
+      await ownSolve(P.page);
+    }
+    let su = await snap(U.page), sa = await snap(A.page);
+    ok('used credit (' + lang + '): while naming is offered, nothing on the page differs from credit "all" (every word, label and live region, the teacher card, every skill\'s status, XP, save code, tutor view, the step skill\'s panel)',
+      diff(su, sa) === '' && countOf(su.panel) === 0 && !!(await U.page.$('#nm-open')) && Object.keys(su.status).length === 141, diff(su, sa) || su.panel.slice(0, 200));
+    // the step explained in the student's own words while naming waits: still nothing differs
+    for (const P of [U, A]) { await P.page.fill('#explain-text', lang === 'es' ? 'junté los términos con x' : 'I put the x terms together'); await P.page.click('[data-fk="explain-done"]'); }
+    su = await snap(U.page); sa = await snap(A.page);
+    ok('used credit (' + lang + '): a step explained while naming waits: still nothing differs', diff(su, sa) === '', diff(su, sa));
+    // the naming open on the tree (the picker), one skill picked: nothing differs either
+    for (const P of [U, A]) { await P.page.click('#nm-open'); await P.page.waitForSelector('#nm-bar-title'); await ownPick(P.page, 'lin-combine-first'); }
+    const pick = (page) => page.evaluate(() => ({ tree: document.getElementById('view-tree').innerText, labels: Array.from(document.querySelectorAll('#view-tree [aria-label]')).map((e) => e.getAttribute('aria-label')).join('|'), st: Array.from(document.querySelectorAll('#tree-explorer .tree-node')).map((b) => b.dataset.id + ':' + b.dataset.status).join() }));
+    const pu = await pick(U.page), pa = await pick(A.page);
+    ok('used credit (' + lang + '): with the tree as the naming\'s picker, nothing differs (words, labels, statuses)', JSON.stringify(pu) === JSON.stringify(pa), JSON.stringify(pu).slice(0, 300));
+    for (const P of [U, A]) { await P.page.click('#nm-back'); await P.page.waitForSelector('#us-show'); await P.page.click('#us-show'); }
+    // "Show the skills it used": the credit lands with 'used'; 'all' gives the old record
+    const pU = await panel(U.page), pA = await panel(A.page);
+    const explained = /step explained(?! yet)/;
+    ok('used credit (' + lang + '): "Show the skills it used" sends the step skill\'s credit: 1 solved on its own, the explanation counted', countOf(pU) === 1 && explained.test(pU), pU.slice(0, 300));
+    ok('used credit (' + lang + '): with credit "all" the step skill gets nothing (the old record)', countOf(pA) === 0 && !explained.test(pA), pA.slice(0, 300));
+    if (lang === 'en') {
+      await U.page.click('#ho-show');
+      const row = await U.page.evaluate((id) => (document.querySelector('#ho-card li[data-skill="' + id + '"]') || {}).textContent || '', STEP);
+      await A.page.click('#ho-show');
+      const rowA = await A.page.evaluate((id) => (document.querySelector('#ho-card li[data-skill="' + id + '"]') || {}).textContent || '', STEP);
+      ok('used credit: the teacher card has the step skill\'s row (alone 1) with credit "used", none with "all"', /alone 1/.test(row) && rowA === '', row + ' | ' + rowA);
+      ok('used credit: the XP is the same either way (no skill done yet)', (await U.page.$eval('#hud-xp', (e) => e.textContent)) === (await A.page.$eval('#hud-xp', (e) => e.textContent)));
+    }
+    for (const [P, sent, name] of [[U, sentU, 'used'], [A, sentA, 'all']]) {
+      const st = await storageOf(P.page);
+      ok('used credit (' + lang + ', ' + name + '): nothing stored (only the teacher-view toggle may be) and nothing sent', st.local.every((k) => k === 'stepcheck-teacher') && st.session === 0 && sent.length === 0, JSON.stringify(st) + ' ' + sent.join(', '));
+      ok('used credit (' + lang + ', ' + name + '): no page errors', P.errors.length === 0, P.errors.join(' | '));
+      await P.ctx.close();
+    }
+  }
+  // ---- named: "Check my skills" sends the credit
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await ownType(page);
+    await ownSolve(page);
+    ok('used credit (named): before the naming, the step skill has nothing', countOf(await panel(page)) === 0);
+    await usedNameBoth(page);
+    ok('used credit (named): after "Check my skills", the step skill counts the solve', countOf(await panel(page)) === 1);
+    ok('used credit (named): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- moving on: the credit lands when the student goes to another problem, and that problem's naming ends
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const sent = watch(page);
+    await ownType(page);
+    await ownSolve(page);
+    await page.click('#tab-linear');   // another problem
+    ok('used credit (moved on): another problem sends the step skill\'s credit', countOf(await panel(page)) === 1);
+    await solveTyped(page, OWN_PROBLEM, OWN_LINES);
+    const c = await usedCard(page);
+    ok('used credit (moved on): back to the problem, naming is not offered again (its skills are on the tree now) and the card shows every used skill', !c.offer && !c.show && c.btns.map((b) => b.id).join() === 'lin-combine-first,' + STEP, JSON.stringify(c));
+    ok('used credit (moved on): the same problem solved again counts once', countOf(await panel(page)) === 1);
+    // a problem whose naming is not offered (the same problem typed another way after its skills were shown): at once
+    await solveTyped(page, '5x + 3x + 4 = 20', OWN_LINES);
+    ok('used credit (no naming offered): the step skill counts at once', !(await page.$('#nm-open')) && countOf(await panel(page)) === 2);
+    const st = await storageOf(page);
+    ok('used credit (moved on): nothing stored and nothing sent', st.local.every((k) => k === 'stepcheck-teacher') && st.session === 0 && sent.length === 0, JSON.stringify(st) + ' ' + sent.join(', '));
+    ok('used credit (moved on): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- a naming opened and left: it stays there to finish (Part B), so the credit waits for it
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await ownType(page);
+    await ownSolve(page);
+    await page.click('#nm-open');
+    await page.waitForSelector('#nm-bar-title');
+    await ownPick(page, 'lin-combine-first');
+    await page.click('#nm-back');
+    await page.click('#tab-linear');
+    ok('used credit (naming left open): moving on keeps the credit waiting for the naming', countOf(await panel(page)) === 0);
+    await solveTyped(page, OWN_PROBLEM, OWN_LINES);
+    ok('used credit (naming left open): back to the problem, its naming is there to finish', /Keep naming|Name the skills/.test(await text(page, '#nm-open')));
+    await page.click('#us-show');
+    ok('used credit (naming left open): "Show the skills it used" then sends it', countOf(await panel(page)) === 1);
+    ok('used credit (naming left open): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- help: a solve with a hint counts for none of the skills (the step skill gets no solve on its own)
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await ownType(page);
+    await typeLines(page, ['8x + 4 = 20', '8x = 17']);
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+    await page.waitForSelector('#feedback-body .coach');
+    await page.click('[data-fk="still-stuck"]');
+    await page.waitForSelector('[data-fk="hint-2"]');
+    await page.fill('#line-1', '8x = 16');
+    await page.click('#btn-add');
+    await page.fill('#line-2', 'x = 2');
+    await page.click('#btn-check');
+    await page.waitForSelector('#tree-strip[data-sig]');
+    if (await page.$('#us-show')) await page.click('#us-show');
+    const p = await panel(page);
+    ok('used credit (help): after a hint, the step skill counts no solve on its own', countOf(p) === 0, p.slice(0, 300));
+    ok('used credit (help): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 async function finish() {
   await browser.close();
   const failed = results.filter((r) => !r.pass);
@@ -2033,6 +2202,8 @@ let browser;
   if (process.env.E2E_ONLY === 'own') { await ownChecks(browser); await finish(); return; }
   // E2E_ONLY=used runs the used-skills checks alone ("What you just practiced" lights every skill the problem used)
   if (process.env.E2E_ONLY === 'used') { await usedChecks(browser); await finish(); return; }
+  // E2E_ONLY=usedcredit runs the checks that the skills a problem used count toward finishing them (step K)
+  if (process.env.E2E_ONLY === 'usedcredit') { await usedCreditChecks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -8219,6 +8390,9 @@ let browser;
 
   // ------------------------------------------------ 4t. Used skills light up on "What you just practiced"
   await usedChecks(browser);
+
+  // ------------------------------------------------ 4u. The skills a problem used count toward finishing them (step K)
+  await usedCreditChecks(browser);
 
   // ------------------------------------------------ the skill tree explorer (dist/tree-explorer.html)
   await explorerChecks(browser);
