@@ -1389,13 +1389,11 @@ skills of the steps `moveTaken` was sure about. This step shows them. No skill n
     the note and the button show only while the sheet's last check is that finished work (`stripFresh`). After a check
     that flags a line or leaves the work unfinished, the card is as before used skills: the main skill alone, no note, no
     button, and only the main skill "Just used" on the tree.
-  - *The problem typed again:* the reveal also records the problem's canonical form (`nmCanon`: `S.analyzeProblem`'s
-    reading with the verb and every space taken out, lowercased), and `nmOffered` checks it, so "3x+5x+4=20",
-    "Solve 3x + 5x + 4 = 20" and a bank problem's own text typed in "My own problem" (or the other way: a bank problem
-    after its text was typed and revealed) offer no naming again. A bank problem is checked by the canonical form of its
-    own text, so no table of the whole bank is built. `progressKey` is unchanged, so solve credit and the done rule are
-    exactly as before. Terms in another order ("5x + 3x + 4 = 20") are not caught; that would need the engine to compare
-    two problems, and a reordered problem is a little new work.
+  - *The problem typed again:* the reveal also records the problem's canonical form (`nmCanon`), and `nmOffered` checks
+    it, so "3x+5x+4=20", "Solve 3x + 5x + 4 = 20" and a bank problem's own text typed in "My own problem" (or the other
+    way: a bank problem after its text was typed and revealed) offer no naming again. A bank problem is checked by the
+    canonical form of its own text, so no table of the whole bank is built. `progressKey` is unchanged, so solve credit
+    and the done rule are exactly as before. The key as of fix 4 is below.
   - *Read once:* the reveal redraws the card and the feedback box with `aria-live="off"` (`liveQuiet`; the feedback box
     through `feedbackLiveValue`) and lets them speak again two frames and 100 ms later; focus on the line is what is read.
     The first card after a finished problem still speaks. The check rebuilds each region's `aria-live` at every change
@@ -1413,6 +1411,34 @@ skills of the steps `moveTaken` was sure about. This step shows them. No skill n
     `src/steps.js`); they pin its order and results for the card.
   - *Tests after the fixes:* `npm run check` all pass; browser checks 1,244 → 1,279 (section 4t 46 → 81); the Node
     counts are unchanged (strings lint 569 keys, wording 9,099 strings / 31,367 checks).
+  - *Fix 4 (a second review):*
+    - *The card is redrawn when only its line changes.* The card's `data-sig` now holds whether the "This problem used"
+      line is drawn (`line` in `renderStrip`: every lit skill, or after a reveal the main skill alone while the work is
+      fresh) and `usedSkills.maxRegions`, besides the language, the main skill, the words, the named skills and the lit
+      set. Before, a one-skill problem revealed and then flagged kept its line, and a revealed problem cut to "x = 2"
+      alone after a flagged check showed none.
+    - *The canonical key reads what the problem asks* (`nmCanon`): `S.analyzeProblem`'s `kind`, its `verb`, the letter
+      it solves for (`target`, else `variable`), a system's `variables`, an Evaluate problem's letter, value and
+      expression (`evaluate`), "Subtract A from B" (`subtractFrom`), a rounding place (`round.place`), a function
+      question's `ask` (mode and name), a vertex question's `asks`, whether it is a story (a bank word problem), and its
+      math: `normalized` with every space taken out, lowercased, and a "*" dropped between a number or ")" and a letter
+      or "(" (never between two numbers, never after "^"), so "3*x" and "3·x" (read as "3*x") are "3x". A text the
+      engine can't read keys on its normalized text. So "Solve for x:" and "Solve for y:" of one equation, "… for x" and
+      "… for y", "Factor 6x + 9" and "Simplify 6x + 9", and pool-exp-evaluate-1 (a story, letter t) and
+      pool-exp-evaluate-5 (letter x), all `60(1.5)^(3)` before, are now different problems; over the 1,342 bank problems
+      no two different texts share a key.
+    - *Two bank problems never block each other.* `tree.nmCanonShown[key]` records where each reveal of a form came
+      from: `'typed'` for a typed (or made) problem, the bank id for a bank problem (`nmCanonSource`). A bank problem is
+      blocked by its own id (`tree.nmShown`) or by its form revealed while typed (or by itself); a typed problem by its
+      form whatever revealed it.
+    - *Documented limits (unchanged):* the sides swapped ("20 = 3x + 5x + 4") and terms in another order
+      ("5x + 3x + 4 = 20") read as other problems, so naming (and its XP) is offered for them after a reveal; catching
+      them would need the engine to compare two problems, and such a problem is a little new work.
+    - *The named skills stay.* After the student names the skills, checking the same work again (unchanged, or flagged
+      and fixed) kept the used set but dropped "★ You named …" and the named color, since the strip was rebuilt without
+      `named`; `progressCheck` now carries `named` over for the same problem key (a new problem's card starts without).
+    - *Tests:* `npm run check` all pass; browser checks 1,279 → 1,309 (section 4t 81 → 111: the line redraw both ways, eight canonical-key pairs and a different problem
+      that still earns naming XP, the named row kept); each failed before its fix.
 
 ## Planned next work (from `docs/starter-issues.md`)
 

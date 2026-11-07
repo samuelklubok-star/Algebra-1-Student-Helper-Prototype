@@ -31600,7 +31600,15 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     if (r.state !== 'complete') return;
     if (clWaits(r)) return;   // a one-word classification counts once its reason is picked (extension 7)
     if (inWaits(r)) return;   // a meaning question counts once the student's own words are saved (Part 4, item 14)
-    if (A.progressed) { if (A.stripInfo) state.strip = stripRecord(r, A.stripInfo); return; }   // solved again (after Clear): the same strip (the used skills of these lines)
+    if (A.progressed) {   // solved again (checked again, fixed, or after Clear): the same strip (the used skills of these lines)
+      if (A.stripInfo) {
+        var was = state.strip;
+        state.strip = stripRecord(r, A.stripInfo);
+        // the skills the student named ("★ You named", the named color) stay for the same problem, never another one's
+        if (was && was.named && was.key === state.strip.key) state.strip.named = was.named.slice();
+      }
+      return;
+    }
     A.progressed = true;
     var help = A.help.slice();
     if (state.topic === 'path' && state.pathSet && state.pathSet.prefill && state.pathSet.prefill.length) help.push({ kind: 'partial', asked: true });
@@ -31641,27 +31649,53 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   // or asked to see them ("Show the skills it used", usReveal)
   function nmNamedAll(pkey) { return !!(tree.nmXpKeys && tree.nmXpKeys[pkey + '|all']); }
   function nmShownFor(pkey) { return !!(tree.nmShown && tree.nmShown[pkey]); }
-  // The problem as the engine reads it, for "Show the skills it used": its body with the instruction verb ("Solve",
-  // "Simplify", ...) and every space taken out, lowercased, so "3x+5x+4=20", "Solve 3x + 5x + 4 = 20" and a bank
-  // problem's own text typed in "My own problem" are one problem. A bank problem is checked by the canonical form of its
-  // own text too, so a bank id and the same text typed meet here both ways. Terms in another order ("5x + 3x + 4 = 20")
-  // are not caught: that would need the engine to compare the problems, and a reordered problem is a little new work.
-  // Memory only; never sent. progressKey stays as it is, so solve credit and the done rule are unchanged.
+  // The problem as the engine reads it, for "Show the skills it used": what it asks (S.analyzeProblem's kind, its verb,
+  // the letter it solves for or the letters of a system, "for x = 3" with the expression it fills in, "Subtract A from
+  // B", a rounding place, a function question's ask, a vertex question's asks, a story) and its math (the normalized
+  // body with every space taken out, lowercased, and a "*" dropped between a number or ")" and a letter or "(", never
+  // between two numbers or after an exponent). So "3x+5x+4=20", "Solve 3x + 5x + 4 = 20", "3*x + 5*x + 4 = 20" and
+  // "3·x + 5·x + 4 = 20" are one problem, while "Solve for x:" and "Solve for y:" of the same equation, "Factor 6x + 9"
+  // and "Simplify 6x + 9", or one expression evaluated for x and for t are not. Known limits: the sides swapped
+  // ("20 = 3x + 5x + 4") or the terms in another order ("5x + 3x + 4 = 20") read as another problem; that would need
+  // the engine to compare the problems, and such a problem is a little new work. Memory only; never sent. progressKey
+  // stays as it is, so solve credit and the done rule are unchanged.
+  function nmCanonMath(s) {
+    s = String(s == null ? '' : s).replace(/\s+/g, '').toLowerCase();
+    return s.replace(/(\^?)(\d+(?:\.\d+)?|\))\*(?=[a-z(])/g, function (all, up, left) { return up ? all : left; });
+  }
   var nmCanonLast = null;
   function nmCanon() {
-    var text = problemText() || '';
-    if (nmCanonLast && nmCanonLast.text === text) return nmCanonLast.key;
+    var text = problemText() || '', word = wordProblem() ? 1 : 0;
+    if (nmCanonLast && nmCanonLast.text === text && nmCanonLast.word === word) return nmCanonLast.key;
     var P = null;
     try { P = S.analyzeProblem(text); } catch (e) { P = null; }
-    var body = P && P.ok && typeof P.normalized === 'string' ? P.normalized : S.normalize(text);
-    var key = 'canon:' + String(body).replace(/\s+/g, '').toLowerCase();
-    nmCanonLast = { text: text, key: key };
+    var parts;
+    if (P && P.ok && typeof P.normalized === 'string') {
+      var ev = P.evaluate, sf = P.subtractFrom, ask = P.ask, asks = P.asks;
+      parts = ['k=' + (P.kind || ''), 'v=' + (P.verb || ''), 'for=' + (P.target || P.variable || ''), P.variables ? 'vars=' + P.variables.join(',') : '',
+        ev ? 'ev=' + ev.variable + ':' + nmCanonMath(ev.valueText != null ? ev.valueText : ev.value) + ':' + nmCanonMath(ev.expression) : '',
+        sf ? 'from' : '', P.round ? 'round=' + P.round.place : '', ask ? 'ask=' + (ask.mode || '') + ':' + (ask.name || '') : '',
+        asks ? 'asks=' + (asks.point ? 'p' : '') + (asks.extreme ? 'e' : '') : '', word ? 'story' : '', 'm=' + nmCanonMath(P.normalized)];
+    } else parts = ['raw', word ? 'story' : '', 'm=' + nmCanonMath(S.normalize(text))];
+    var key = 'canon:' + parts.filter(Boolean).join('|').toLowerCase();
+    nmCanonLast = { text: text, word: word, key: key };
     return key;
   }
-  // "Show the skills it used" was pressed for the problem on the sheet: by its key or by its canonical form. This (in
+  // "Show the skills it used" was pressed for the problem on the sheet: by its key, or by its canonical form (nmCanon).
+  // tree.nmCanonShown[canon] holds where each reveal of that form came from: 'typed' for a typed (or made) problem, the
+  // bank id for a bank problem. A typed problem is blocked by any reveal of its form; a bank problem by a reveal of its
+  // own id or of its form typed, never by another bank id (two bank problems are always two problems). This (in
   // nmOffered) is what keeps naming, and so naming XP, from coming back after a reveal; the spent XP keys in usReveal
   // and nmCheck's own refusal are defense in depth.
-  function nmShownNow() { return nmShownFor(progressKey()) || nmShownFor(nmCanon()); }
+  function nmCanonSource(pkey) { return state.topic === 'custom' || state.topic === 'path' || /^(typed|path|which):/.test(pkey) ? 'typed' : pkey; }
+  function nmShownNow() {
+    var pk = progressKey();
+    if (nmShownFor(pk)) return true;
+    var rec = tree.nmCanonShown && tree.nmCanonShown[nmCanon()];
+    if (!rec) return false;
+    var src = nmCanonSource(pk);
+    return src === 'typed' ? true : !!(rec.typed || rec[src]);
+  }
   // the used set belongs to the work the sheet's last check finished: a later check that flags a line or leaves the work
   // unfinished brings back the card as it was before used skills (the main skill alone, no note, no button)
   function stripFresh(Sp) { var r = state.result; return !!Sp && !!r && !!r.ok && r.state === 'complete' && nmSig(r) === Sp.sig; }
@@ -31685,7 +31719,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     if (!Sp || !stripHidden(Sp)) return;
     var shown = tree.nmShown || (tree.nmShown = {});
     shown[Sp.pkey] = true;
-    shown[nmCanon()] = true;   // the same problem typed again another way (nmShownNow)
+    var cs = tree.nmCanonShown || (tree.nmCanonShown = {}), ck = nmCanon();
+    (cs[ck] || (cs[ck] = {}))[nmCanonSource(Sp.pkey)] = true;   // the same problem typed again another way (nmShownNow)
     var gk = tree.nmXpKeys || (tree.nmXpKeys = {});
     gk[Sp.pkey + '|all'] = true;
     Sp.steps.forEach(function (n) { gk[Sp.pkey + '|' + n] = true; });
@@ -31784,7 +31819,10 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     if (!el) return;
     var words = stripText(), named = words && state.strip.named && state.strip.named.length ? state.strip.named : [];
     var Sp = state.strip, hidden = words ? stripHidden(Sp) : false, lit = words ? stripLit() : [];
-    var sig = words ? lang + '|' + Sp.skill + '|' + words + '|' + named.join(',') + '|' + (hidden ? 'wait' : lit.join(',')) : '';
+    // the "This problem used" line: every lit skill, or after a reveal even the main skill alone (so a one-skill problem's
+    // line can come and go while the lit skills stay the same); the sig holds everything the card is drawn from
+    var line = !!words && !hidden && (lit.length > 1 || (stripFresh(Sp) && nmShownNow()));
+    var sig = words ? lang + '|' + Sp.skill + '|' + words + '|' + named.join(',') + '|' + (hidden ? 'wait' : lit.join(',')) + '|' + (line ? 'line' : '') + '|' + (usCfg().maxRegions || 0) : '';
     if ((el.getAttribute('data-sig') || '') === sig) return;
     clear(el);
     el.removeAttribute('style');
@@ -31821,7 +31859,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       col.appendChild(h('p', { class: 'us-wait', id: 'us-wait' }, h('span', { 'aria-hidden': 'true', text: '▲ ' }), t('us-wait')));
       col.appendChild(h('button', { type: 'button', class: 'btn btn--ghost us-show', id: 'us-show', 'aria-describedby': 'us-show-note', onclick: usReveal }, t('us-show')));
       col.appendChild(h('p', { class: 'field-note us-show-note', id: 'us-show-note', text: t('us-show-note') }));
-    } else if (lit.length > 1 || (stripFresh(Sp) && nmShownNow())) col.appendChild(usLine(Sp, lit));   // after a reveal, even the main skill alone
+    } else if (line) col.appendChild(usLine(Sp, lit));   // after a reveal, even the main skill alone
     // naming the skills (Part B): the skills matched on this problem light up here too
     if (named.length) col.appendChild(h('p', { class: 'tree-strip__named', id: 'tree-strip-named' }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-strip', { skills: named.map(skillName).join(', ') })));
     col.appendChild(h('button', { type: 'button', class: 'btn btn--ghost tree-strip__go', 'aria-label': t('strip-go-aria', { skill: skillName(skill) }),

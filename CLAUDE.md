@@ -117,14 +117,19 @@ the student fixes it themselves. See `README.md` for the full picture and
   (`stripHidden`: `nameable`, no `tree.nmXpKeys[key|all]`, no `tree.nmShown[key]`), only the main skill lights, with "Name
   the skills to see every skill this problem used." and "Show the skills it used" (`usReveal`: the full set, and the
   naming of that problem ends with no naming XP). The load-bearing guard is `nmOffered` checking `nmShownNow()`:
-  `tree.nmShown` by the problem's key (`nmShownFor`) or by its canonical form (`nmCanon`: the engine's reading with the
-  verb and every space taken out, lowercased, so other spacing, "Solve …" and a bank problem's own text typed in "My own
-  problem" are the same problem; terms in another order are not caught). The spent XP keys and `nmCheck`'s refusal are
+  `tree.nmShown` by the problem's key (`nmShownFor`) or by its canonical form (`nmCanon`: `S.analyzeProblem`'s kind, verb,
+  solve-for letter, system letters, Evaluate letter / value / expression, "Subtract … from", rounding place, function and
+  vertex asks, story or not, and the normalized math without spaces, lowercased, a "*" dropped between a number or ")"
+  and a letter or "(", so other spacing, "Solve …", "3*x" / "3·x" and a bank problem's own text typed in "My own problem"
+  are the same problem; swapped sides and terms in another order are not caught). `tree.nmCanonShown[key]` records each
+  reveal's source ('typed' or the bank id): a typed problem is blocked by any, a bank problem only by its own id or a
+  typed reveal, so two bank problems never block each other. The spent XP keys and `nmCheck`'s refusal are
   defense in depth. A one-skill problem waits too (hiding the note would tell that no other skill was used); after a
   reveal the line always shows, even with the main skill alone, and takes focus (the title, `tabindex="-1"`, is the
   fallback); the redraw is quiet (`liveQuiet`: the card and the feedback box are `aria-live="off"` for a moment), so it is
   read once. The used set belongs to the work it came from (`sig`, `stripFresh`): after a later check that flags a line
-  or leaves the work unfinished, the card is as before (the main skill alone, no note, no button).
+  or leaves the work unfinished, the card is as before (the main skill alone, no note, no button). The card's `data-sig`
+  holds everything it is drawn from, the line included; the named skills (`named`) stay for the same problem on a later check.
   On the tree the lit skills carry "◆ Just used" (`treeDecorate`, `usedOnTree`; none while the tree is the naming's
   picker); it goes with the strip. Display only: a solve counts toward the problem's own skills, as before. The switches
   are `usedSkills` in `src/tree-config.js` (`light: false` brings back the main skill alone); the words are the `us-` keys.
@@ -367,7 +372,8 @@ the student fixes it themselves. See `README.md` for the full picture and
   with no XP even after Clear, a bank problem named before, "Just used" on the tree and cleared with the card, the progress
   record the same with `usedSkills.light` off, keyboard only, Spanish, 320 / 390 px, dark, forced colors, nothing stored or sent;
   the review fixes: a one-skill reveal, the card after a later check, the problem retyped, read once, a named diamond's
-  color, the forced colors against system-color references, `usedSkills.maxRegions` at 0 and 1)
+  color, the forced colors against system-color references, `usedSkills.maxRegions` at 0 and 1, the card redrawn when only
+  its line changes, the canonical key's pairs, the named skills kept on a later check)
   and the skill tree explorer (the map and each branch against the model,
   keyboard only, problems, standards, the student preview, notes, 320 to 1280 px, dark, forced colors, Spanish).
 - `test/wording.js` – every student-facing string in both languages (strings, hints, stories, examples, warm-ups,

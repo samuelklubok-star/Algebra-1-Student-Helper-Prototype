@@ -1625,6 +1625,121 @@ async function usedChecks(browser) {
     ok('used (maxRegions ' + n + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // (9) the card is redrawn when only its "This problem used" line comes or goes (the line is part of the card's sig)
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    // a one-skill problem: revealed, then a flagged line takes the line away; fixed, the line comes back (the reveal holds)
+    await usSolve(page, '2x = 8', ['x = 4']);
+    await page.click('#us-show');
+    let c = await usedCard(page);
+    const main = c.btns.length ? c.btns[0].id : '';
+    ok('used (line redraw): the one-skill problem\'s reveal draws the line', !!main && c.line === 'This problem used: ★' + SK(main) + ' (main).', JSON.stringify(c));
+    await page.fill('#line-0', 'x = 5');
+    await page.click('#btn-check');
+    await page.waitForTimeout(150);
+    c = await usedCard(page);
+    ok('used (line redraw): a flagged line after the reveal takes the line away: the card as before used skills', c.line === '' && c.btns.length === 0 && !c.show && c.wait === '' && c.maps.length === 1 && c.maps[0].lit.join() === main, JSON.stringify(c));
+    await page.fill('#line-0', 'x = 4');
+    await page.click('#btn-check');
+    await page.waitForTimeout(150);
+    c = await usedCard(page);
+    ok('used (line redraw): fixed, the line comes back (the reveal holds)', c.line === 'This problem used: ★' + SK(main) + ' (main).' && !c.show && !c.offer, JSON.stringify(c));
+    // the other way: revealed, a line flagged, then the work cut to the answer alone: the line shows, the reveal holds
+    await ownType(page);
+    await ownSolve(page);
+    await page.click('#us-show');
+    await page.fill('#line-1', '8x = 17');
+    await page.click('#btn-check');
+    await page.waitForTimeout(150);
+    c = await usedCard(page);
+    ok('used (line redraw): revealed, then a flagged line: no line', c.line === '' && c.maps.length === 1, JSON.stringify(c));
+    await page.fill('#line-0', 'x = 2');
+    await page.fill('#line-1', '');
+    await page.fill('#line-2', '');
+    await page.click('#btn-check');
+    await page.waitForTimeout(150);
+    c = await usedCard(page);
+    ok('used (line redraw): the work cut to "x = 2" alone and finished: the line shows (the reveal holds), with no note or button', c.line.startsWith('This problem used: ★' + SK('lin-combine-first') + ' (main)') && c.btns.length >= 1 && c.btns[0].main && !c.show && c.wait === '' && !c.offer, JSON.stringify(c));
+    ok('used (line redraw): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // (10) the problem a reveal ends naming for is read by the engine (its kind, verb, the letter it solves for or is
+  // evaluated at, its math): other problems with the same math still offer naming, the same problem with a "*" or "·"
+  // between a number and a letter does not, and two bank problems never block each other
+  {
+    const usOpen = async (page, P) => {
+      if (!P.bank) { await usSolve(page, P.p, P.lines); return; }
+      await page.click('#tab-' + P.bank[0]);
+      if (!(await page.$('.problem-btn[data-id="' + P.bank[1] + '"]'))) await page.click('#more-practice');
+      await page.click('.problem-btn[data-id="' + P.bank[1] + '"]');
+      await usSolve(page, null, P.lines);
+    };
+    const usOffer = async (first, second, label, want) => {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await usOpen(page, first);
+      let c = await usedCard(page);
+      const could = !!c.show && c.offer;
+      await page.click('#us-show');
+      const x0 = await xp(page);
+      await usOpen(page, second);
+      c = await usedCard(page);
+      ok('used (canon, ' + label + '): ' + (want ? 'naming is offered' : 'naming is not offered and the card shows the full set at once'),
+        could && (want ? c.offer && !!c.show && c.line === '' : !c.offer && !c.show && c.btns.length >= 1) && (await xp(page)) === x0, could + ' ' + JSON.stringify(c));
+      ok('used (canon, ' + label + '): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    };
+    const LIT_X = ['2x = 4 - y', 'x = (4 - y)/2'], LIT_Y = ['y = 4 - 2x'];
+    await usOffer({ p: 'Solve for x: 2x + y = 4', lines: LIT_X }, { p: 'Solve for y: 2x + y = 4', lines: LIT_Y }, '"Solve for x:" then "Solve for y:"', true);
+    await usOffer({ p: 'Solve 2x + y = 4 for y', lines: LIT_Y }, { p: 'Solve 2x + y = 4 for x', lines: LIT_X }, '"… for y" then "… for x"', true);
+    await usOffer({ p: 'Factor 6x + 9', lines: ['3(2x + 3)'] }, { p: 'Simplify 6x + 9', lines: ['6x + 9'] }, '"Factor 6x + 9" then "Simplify 6x + 9"', true);
+    const EV = PDATA.problems.find((p) => p.id === 'pool-exp-evaluate-5').solution;
+    await usOffer({ bank: ['exponential', 'pool-exp-evaluate-5'], lines: EV }, { bank: ['word', 'pool-exp-evaluate-1'], lines: EV }, 'bank pool-exp-evaluate-5, then the story pool-exp-evaluate-1 with the same numbers', true);
+    await usOffer({ p: 'Evaluate 60(1.5)^x for x = 3', lines: EV }, { p: 'Evaluate 60(1.5)^t for t = 3', lines: EV }, 'evaluated for x, then for t', true);
+    await usOffer({ p: OWN_PROBLEM, lines: OWN_LINES }, { p: '3*x + 5*x + 4 = 20', lines: OWN_LINES }, '"3*x + 5*x + 4 = 20" is the same problem', false);
+    await usOffer({ p: OWN_PROBLEM, lines: OWN_LINES }, { p: '3·x + 5·x + 4 = 20', lines: OWN_LINES }, '"3·x + 5·x + 4 = 20" is the same problem', false);
+    await usOffer({ p: '3*x + 5*x + 4 = 20', lines: OWN_LINES }, { p: 'Solve 3x+5x+4=20', lines: OWN_LINES }, '"3*x …" revealed, then "Solve 3x+5x+4=20"', false);
+    // a different problem still offers naming, and naming it earns XP
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await usSolve(page, OWN_PROBLEM, OWN_LINES);
+      await page.click('#us-show');
+      await usSolve(page, '3x + 5x + 4 = 28', ['8x + 4 = 28', '8x = 24', 'x = 3']);
+      ok('used (canon): a different problem (3x + 5x + 4 = 28) still offers naming', (await usedCard(page)).offer);
+      const x0 = await xp(page);
+      await usedNameBoth(page);
+      ok('used (canon): and naming it earns XP', (await xp(page)) > x0, x0 + ' ' + (await xp(page)));
+      ok('used (canon, different): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+  // (11) the skills the student named stay on the card ("★ You named" and the named color) when the same work is
+  // checked again, or flagged and fixed; a different problem's card has none
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await ownType(page);
+    await ownSolve(page);
+    await usedNameBoth(page);
+    const named = () => page.evaluate(() => ({ row: (document.getElementById('tree-strip-named') || {}).textContent || '', dots: Array.from(document.querySelectorAll('#tree-strip .is-named')).map((d) => d.dataset.id).sort().join() }));
+    const n0 = await named();
+    ok('used (named kept): after naming, the card has the "You named" row and the named color', n0.row.includes(SK('found-one-step-equation')) && n0.dots.includes('found-one-step-equation'), JSON.stringify(n0));
+    await page.click('#btn-check');
+    await page.waitForTimeout(150);
+    let n = await named();
+    ok('used (named kept): checked again unchanged, the row and the named color stay', n.row === n0.row && n.dots === n0.dots, JSON.stringify(n));
+    await page.fill('#line-1', '8x = 17');
+    await page.click('#btn-check');
+    await page.waitForTimeout(150);
+    await page.fill('#line-1', OWN_LINES[1]);
+    await page.click('#btn-check');
+    await page.waitForTimeout(150);
+    n = await named();
+    ok('used (named kept): flagged and fixed, the row and the named color stay', n.row === n0.row && n.dots === n0.dots, JSON.stringify(n));
+    await usSolve(page, '2x = 8', ['x = 4']);
+    n = await named();
+    ok('used (named kept): a different problem\'s card has no "You named" row', n.row === '' && n.dots === '', JSON.stringify(n));
+    ok('used (named kept): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
   // ---- naming not offered: a bank meaning question lights its skill at once with no note; a bank problem named
   // before lights every used skill at once when it is solved again; the progress record is the same with the display off
   {
