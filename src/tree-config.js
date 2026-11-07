@@ -32,8 +32,14 @@
         help: ['hint-1', 'hint-2', 'hint-3', 'hint-4', 'hint-5', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
         // a hint 1 or picture card that opened by itself when a line was flagged: help only when true
         autoHelpCounts: false,
-        // a solved problem counts for every skill it lists ('all'), or only its main skill ('main')
-        credit: 'all',
+        // which skills a solved problem (and the step explained after it) counts for (the owner's decision, step K):
+        // 'used': every skill it lists and the skills of the steps src/steps.js skillsUsed was sure of on the student's
+        // own correct lines (the set "What you just practiced" lights; never a step it wasn't sure of); 'all': every
+        // skill it lists; 'main': only its main skill. The same help rule for all of them (a solve with help counts for
+        // none), the same problem key, the same done rule. While "Which skills did you use?" is offered and not done,
+        // src/app.js holds the step skills and sends them (a 'used' event) once the skills are named, shown, or the
+        // student moves on to another problem (which ends the naming of that one, like "Show the skills it used").
+        credit: 'used',
         // the explanation: one step explained after a problem of the skill was solved, at least minWords words
         explanation: { need: true, minWords: 3 },
         // Mastery within a visit (Algebra 1 plan, Part 2, item 4a, the owner's decision): of the clean solves, at least

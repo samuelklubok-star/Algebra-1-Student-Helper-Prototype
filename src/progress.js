@@ -4,7 +4,7 @@
  *    its built-in practice problems (main skill first) and whether it can be finished now. A skill that can't is
  *    "coming soon" and never blocks the skills after it: they need only what is under it.
  *  - init(): an empty record. step(cat, state, ev, opts) -> the next record (the one given is never changed). Events:
- *      { type: 'solved', key, skills, help: [{ kind, asked }], today, mixed, firstMove, interpret, guess }
+ *      { type: 'solved', key, skills, used, help: [{ kind, asked }], today, mixed, firstMove, interpret, guess }
  *                                                                        a problem finished (every line checks out); mixed: true
  *                                                                        from the mixed set of "Which move comes first?";
  *                                                                        firstMove: 'distribute' | 'combine' | 'both-sides' | ...
@@ -13,10 +13,16 @@
  *                                                                        (Part 4, item 14): its skill counts it only when both
  *                                                                        guess: { firstTry } on a problem a guess can answer
  *                                                                        (Part 4 review, `guess`): counts only when firstTry
+ *      { type: 'used', key, used, help, mixed, firstMove, interpret, guess }
+ *                                                                        the step skills of a problem solved earlier (credit 'used'),
+ *                                                                        sent late because the page held them while naming the
+ *                                                                        skills was offered: counted as that solve was (the same
+ *                                                                        help and fields; varied against the problem solved before
+ *                                                                        it); the last move and the order of tries stay
  *      { type: 'attempt', key, skills }                                  the first check of a problem (the spacing rule, the guard)
  *      { type: 'flagged', key, skills }                                  a check flagged a line
  *      { type: 'help', key, skills, kind, asked }                        some help came up
- *      { type: 'explained', skills, words, today }                       a step explained in the student's own words
+ *      { type: 'explained', skills, used, words, today }                 a step explained in the student's own words
  *      { type: 'unlock', id } / { type: 'relock', id }                   the tutor opens a locked skill, or undoes it
  *      { type: 'unlock-check', id }                                       the unlock check passed (part 2, section 6)
  *      { type: 'mark-done', id, source, today }                          the check-up (T3)
@@ -28,6 +34,10 @@
  *                                                                        node id; once per key and step; with the switch
  *                                                                        progress.identifyCountsAsExplained, a step's match
  *                                                                        counts as a step explained
+ *    Credit (progress.done.credit): 'used' (the default) counts a solve, and an explanation, for the skills the problem
+ *    lists and the step skills the event carries (`used`: the skills of the steps src/steps.js skillsUsed was sure of on
+ *    the student's own lines); 'all' for the listed skills only; 'main' for the first. Attempts, flagged checks and help
+ *    stay with the listed skills (the step skills are known only once the work is finished).
  *    After each event every skill that is open and meets the done rule becomes done (a done skill opens others,
  *    which may meet it already). A done skill never goes back.
  *    The done rule (Algebra 1 plan, Part 2, item 4a): `problems` different problems solved with no help, one step
@@ -144,15 +154,26 @@
   // sitting, one entry; a problem checked again after other problems is a new entry at the end, so "the last try of
   // the skill" is its latest check of any of its problems. spacedCount says how many problems came between the last
   // earlier try of `id` and this sitting (-1 when this is the first try of the skill).
+  // A sitting's entry gains the skills a later event of it credits (the step skills of credit 'used'; with 'all' or
+  // 'main' every event of a problem credits the same skills, so nothing changes).
   function noteTried(state, key, ids) {
     if (!key) return;
     if (!(state.recent instanceof Array)) state.recent = [];
-    var last = state.recent[state.recent.length - 1];
-    if (last && last.key === key) return;
+    var last = state.recent[state.recent.length - 1], i;
+    if (last && last.key === key) { for (i = 0; i < ids.length; i++) if (!has(last.skills, ids[i])) last.skills.push(ids[i]); return; }
     state.recent.push({ key: key, skills: ids.slice() });
   }
-  function spacedCount(state, key, id) {
+  // the latest sitting of `key` gains `ids` (a 'used' event: the step skills of a problem solved earlier)
+  function noteTriedLate(state, key, ids) {
+    var list = state.recent instanceof Array ? state.recent : [], at = list.length - 1, i;
+    while (at >= 0 && list[at].key !== key) at--;
+    if (at < 0) return;
+    for (i = 0; i < ids.length; i++) if (!has(list[at].skills, ids[i])) list[at].skills.push(ids[i]);
+  }
+  // late: the sitting is the latest one of `key`, not only the last one (a 'used' event)
+  function spacedCount(state, key, id, late) {
     var list = state.recent || [], at = list.length - 1, i;
+    if (late) while (at >= 0 && list[at].key !== key) at--;
     if (at < 0 || list[at].key !== key) return -1;
     for (i = at - 1; i >= 0; i--) if (has(list[i].skills, id)) return at - i - 1;
     return -1;
@@ -170,9 +191,19 @@
   function countsAsHelp(R, h) {
     return has(R.done.help, h.kind) && (h.asked || R.done.autoHelpCounts);
   }
-  function credited(R, cat, skills) {
-    var list = (skills || []).filter(function (id) { return !!cat.byId[id]; });
-    return R.done.credit === 'main' ? list.slice(0, 1) : list;
+  // The skills an event counts for (progress.done.credit): 'main' the first skill it lists, 'all' every skill it lists,
+  // 'used' every skill it lists and the step skills it carries (ev.used: the skills of the steps src/steps.js skillsUsed
+  // was sure of on the student's own lines, never a guess). A 'used' event (the step skills of a problem solved earlier,
+  // held while naming the skills was offered) counts for its step skills only, and only under 'used'.
+  function known(cat) { return function (id) { return !!cat.byId[id]; }; }
+  function credited(R, cat, ev) {
+    var list = ev.type === 'used' ? [] : (ev.skills instanceof Array ? ev.skills : []).filter(known(cat)), i;
+    if (R.done.credit === 'main') list = list.slice(0, 1);
+    if (R.done.credit === 'used' && ev.used instanceof Array) {
+      var own = ev.skills instanceof Array ? ev.skills : [];
+      for (i = 0; i < ev.used.length; i++) if (cat.byId[ev.used[i]] && !has(list, ev.used[i]) && !(ev.type === 'used' && has(own, ev.used[i]))) list.push(ev.used[i]);
+    }
+    return list;
   }
   function settle(R, cat, state, today) {
     var changed = true;
@@ -190,16 +221,20 @@
   function step(cat, state, ev, opts) {
     var R = rules(opts), next = copy(state || init()), i;
     if (!ev || !ev.type) return next;
-    var ids = credited(R, cat, ev.skills), evKey = String(ev.key || '');
-    // the problems tried, in order, and each skill's attempts (item 4a: the spacing rule and the guard)
-    if ((ev.type === 'attempt' || ev.type === 'flagged' || ev.type === 'solved') && evKey) {
-      noteTried(next, evKey, ids);
+    var ids = credited(R, cat, ev), evKey = String(ev.key || ''), late = ev.type === 'used';
+    // the problems tried, in order, and each skill's attempts (item 4a: the spacing rule and the guard); a 'used' event
+    // adds its step skills to the problem's own sitting (it is not a new try)
+    if ((ev.type === 'attempt' || ev.type === 'flagged' || ev.type === 'solved' || late) && evKey) {
+      if (late) noteTriedLate(next, evKey, ids); else noteTried(next, evKey, ids);
       for (i = 0; i < ids.length; i++) { var ar = fill(rec(next, ids[i])); if (!has(ar.attempts, evKey)) ar.attempts.push(evKey); }
     }
-    if (ev.type === 'solved') {
+    if (ev.type === 'solved' || (late && ids.length)) {
       var helped = (ev.help || []).some(function (h) { return countsAsHelp(R, h); });
       var full = (ev.help || []).some(function (h) { return h && h.kind === 'hint-5'; });
+      // the problem before: the last one solved; a 'used' event is counted as its solve was, so it compares with the
+      // problem solved before that solve (lastPrev, kept by key) and leaves the last move as it is
       var move = typeof ev.firstMove === 'string' && ev.firstMove ? ev.firstMove : null, last = next.lastMove || null;
+      if (late) last = next.lastPrev && next.lastPrev.key === evKey ? next.lastPrev.prev : null;
       // a problem a guess can answer (Part 4 review): only a solve whose first check that picked was right counts; a later
       // right answer counts toward nothing (not clean, not help, the guard and the counts untouched), for every skill
       var guessOff = !!(R.guess && R.guess.firstTry !== false && ev.guess && ev.guess.firstTry !== true);
@@ -219,13 +254,16 @@
           // both known); spaced: `others` or more problems of other skills since the last try of this skill
           if (ev.mixed === true || (move && last && move !== last)) r.varied++;
           var others = R.done.spaced && typeof R.done.spaced.others === 'number' ? R.done.spaced.others : 0;
-          if (spacedCount(next, key, ids[i]) >= others) r.spaced++;
+          if (spacedCount(next, key, ids[i], late) >= others) r.spaced++;
         }
         if (!helped) { r.stuck = false; r.fulls = []; r.attempts = []; }   // a clean solve clears the guard and starts its counts again
         if (!helped && r.done && ev.today) r.freshOn = ev.today;   // solving it again keeps a done skill fresh
         if (!helped && r.done) r.stale = false;                     // and clears a "ready for a refresh" from a slip
       }
-      next.lastMove = move;   // the problem before the next one, whatever it was (a problem with no first move too)
+      if (!late) {
+        next.lastMove = move;   // the problem before the next one, whatever it was (a problem with no first move too)
+        next.lastPrev = evKey ? { key: evKey, prev: last } : null;   // for a 'used' event of this problem (a key and a move word only)
+      }
     } else if (ev.type === 'flagged') {
       for (i = 0; i < ids.length; i++) rec(next, ids[i]).flagged++;
     } else if (ev.type === 'help') {
