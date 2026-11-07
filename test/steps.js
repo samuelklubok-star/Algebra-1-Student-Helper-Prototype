@@ -403,6 +403,40 @@ ok(JSON.stringify(ST.moveTaken(S.analyzeProblem('Solve 3x + 5x + 4 = 20'), '8x +
   ok(!ST.skillsUsed('Solve', ['x = 1'], { skills: [], map: SKILLS }).ok, 'skillsUsed: a problem that can\'t be read gives nothing');
 }
 
+// Used skills ("What you just practiced" in src/app.js lights them after a finished problem): the ids of skillsUsed on the
+// student's own lines, the main skill first, then only the skills of steps moveTaken was sure about
+{
+  const pre = Object.fromEntries(SKILLS.map((sk) => [sk.id, sk.prerequisites || []]));
+  const lit = (text, lines, skills, word) => { const u = ST.skillsUsed(text, lines, { skills: skills || D.skillsFor(text, S, { prereqs: pre }), map: SKILLS, word: !!word }); return u.ok ? u.skills.map((e) => e.id) : []; };
+  const same = (got, want, what) => ok(got.join() === want.join(), `used skills: ${what} (${got.join(', ')})`);
+  same(lit('Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', '8x = 16', 'x = 2']), ['lin-combine-first', 'found-one-step-equation'], '3x + 5x + 4 = 20 lights combining first and a one-step equation');
+  same(lit('Solve 2(x + 3) = 14', ['2x + 6 = 14', '2x = 8', 'x = 4']), ['lin-distribute', 'found-one-step-equation'], '2(x + 3) = 14 lights the distributive property and a one-step equation');
+  same(lit('Solve the system: y = x + 3 and x + 2y = 21', ['x + 2(x + 3) = 21', '3x + 6 = 21', '3x = 15', 'x = 5'], ['sys-substitution']),
+    ['sys-substitution', 'found-distribute', 'found-combine-like-terms', 'found-one-step-equation'], 'a system by substitution lights its steps\' skills under it');
+  same(lit('Solve x^2 - 5x + 6 = 0', ['(x - 2)(x - 3) = 0', 'x - 2 = 0 or x - 3 = 0', 'x = 2 or x = 3']).slice(0, 1), ['quad-factor-solve'], 'a quadratic by factoring keeps its own skill first');
+  const quad = D.problems.find((p) => p.id === 'quad-1');
+  same(lit(quad.text, quad.solution, quad.skills), ['quad-factor-solve', 'found-one-step-equation'], 'quad-1 (a quadratic from the bank) lights its skill and a one-step equation');
+  // a meaning question: its lines are picks, so only the problem's own skill is used
+  const mean = D.problems.find((p) => S.analyzeProblem(p.text).kind === 'interpret' && p.skills.length === 1);
+  same(lit(mean.text, mean.solution, mean.skills), mean.skills, 'a meaning question (' + mean.id + ') lights only the problem\'s skill');
+  // never a skill a step wasn't sure of: an unread line adds nothing
+  same(lit('Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', 'x = 7'], ['lin-combine-first']), ['lin-combine-first'], 'a line that doesn\'t follow adds no skill, and neither does any line after it');
+  // the bank: how many problems light more than one skill on their own solutions (printed; it moves with the content)
+  let more = 0, regions = 0, all = 0;
+  const unitOf = Object.fromEntries(SKILLS.map((sk) => [sk.id, sk.unit]));
+  D.problems.forEach((p) => {
+    if (!p.solution || !(p.skills || []).length) return;
+    const text = p.target || p.text;
+    if (!S.analyzeProblem(text).ok) return;
+    all++;
+    const ids = lit(text, p.solution, p.skills, !!p.story);
+    ok(ids[0] === p.skills[0] && ids.every((id) => unitOf[id]), `used skills ${p.id}: the main skill first, every id on the map`);
+    if (ids.length > 1) more++;
+    if (new Set(ids.map((id) => unitOf[id])).size > 1) regions++;
+  });
+  console.log(`Used skills: ${more} of ${all} bank problems light more than one skill on their own solutions (${regions} across more than one region)`);
+}
+
 // compareSkills: each outcome
 {
   const step = { sure: true, moves: ['combine-like-terms'], skills: [{ id: 'lin-combine-first', move: 'combine-like-terms' }] };
