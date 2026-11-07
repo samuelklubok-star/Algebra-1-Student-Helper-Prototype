@@ -21504,11 +21504,14 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   //    relation flipped with its sides for an inequality: 2x + 3 > 7 and 7 < 2x + 3), a system equation by equation in
   //    any order, an expression (Simplify, Factor, Expand, Evaluate) as itself, with StepCheck.sameExpr, so swapped
   //    sides, terms in another order, redundant parentheses, "*" written or not, x·x and x², 20.0 and 20, "x = +4" and
-  //    "Subtract A from B" and B − (A) are the same problem. Each side is also written with the same numbers, letters and
-  //    functions (spAtoms: in any order, with the minus in front of each), so a problem with a step already done
+  //    "Subtract A from B" and B − (A) are the same problem. Each side must also be written the same way (spForm: the
+  //    engine's tree in a canonical form, terms and factors in any order, with the sign in front of each term and group,
+  //    a coefficient 1 with its sign, division and powers in their places), so a problem with a step already done
   //    (8x + 4 = 20 for 3x + 5x + 4 = 20, 3x = 20 − 4 for 3x + 4 = 20), a Simplify problem and its own answer (2x + 6 for
-  //    2(x + 3)), −2x − 3 < −7 for 2x + 3 > 7 (its inequality turns when it is divided by a negative) and (x − 1)² for
-  //    (x − 1)(x − 1) stay different problems;
+  //    2(x + 3)), −2x − 3 < −7 for 2x + 3 > 7 (its inequality turns when it is divided by a negative), (x − 1)² for
+  //    (x − 1)(x − 1), 2(x + 1) − (x + 3) for 3x − (2x + 1), 2(x + 4) + 1x for 4(x + 2) − 1x, 12/3·2 for 12·2/3 and
+  //    (x³)² for (x²)³ stay different problems. Known limit: a retype padded with arithmetic (10 + 10 for 20, 2·10)
+  //    is a different problem, and ½x and 0.5x are different problems;
   //  - a word problem is read by its hidden target (the page passes the target), so its story and its target typed in
   //    are one problem; a problem the engine can't read, a meaning question, a classification, a graph and a
   //    "write an expression" sentence are the same only with the same text (S.normalize, spaces and case aside).
@@ -21536,28 +21539,79 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     var keys = Object.keys(x).filter(function (k) { return k !== 'text' && k !== 'atText' && k !== 'raw' && typeof x[k] !== 'function'; }).sort();
     return '{' + keys.map(function (k) { return k + ':' + spPlain(x[k]); }).join(',') + '}';
   }
-  // what a piece of math is written with (spAtoms): each number (as a number, so 20.0 is 20 and 020 is 20), each letter
-  // and each function name, with the minus written right in front of it ("4 − 3x" has −3 and x, "x² − x" has −x) and
-  // "^" in front of an exponent, in any order; a 0 and a 1 in front of a letter ("1·3x") left out, and x·x written x²
-  function spAtoms(text) {
-    var s = '', out = [], m, re = /\d+(?:\.\d+)?|\.\d+|[a-z]+/g;
-    try { s = S.normalize(String(text == null ? '' : text)); } catch (e) { s = String(text || ''); }
-    s = s.replace(/(^|[^a-z^])([a-z])\s*\*\s*\2(?![a-z(^])/g, '$1$2^2');
-    while ((m = re.exec(s))) {
-      var w = m[0], at = m.index, end = at + w.length, j = at - 1, k = at - 1;
-      while (j >= 0 && /[\s(\-+]/.test(s.charAt(j))) j--;
-      while (k >= 0 && s.charAt(k) === ' ') k--;
-      var up = j >= 0 && s.charAt(j) === '^', minus = k >= 0 && s.charAt(k) === '-';
-      if (/^[\d.]/.test(w)) {
-        var v = parseFloat(w);
-        if (!isFinite(v)) continue;
-        if (!up && v === 0) continue;
-        if (!up && v === 1 && /^\s*(?:\*|[a-z(])/.test(s.slice(end))) continue;
-        w = String(+v.toPrecision(12));
-      }
-      out.push((up ? '^' : '') + (minus ? '-' : '') + w);
+  // how a piece of math is written (spForm): the engine's own reading (math.js, through StepCheck.parseLine) as a tree in
+  // a canonical form. A sum is the list of its terms, each with its sign, in any order; a group of terms stays one term
+  // with the sign in front of it ("(x + 1) − x" and "(−x + 1) + x" stay apart; parentheses around a whole side are no
+  // group); "− 1x" is −x. A product is the list of its factors in any order ("x*3" and "3x"), the signs of its factors
+  // brought to the front. A division, a power and a function keep their parts in their places (12/3*2 and 12*2/3,
+  // 6/2/3 and 6/3/2, (x³)² and (x²)³ stay apart). Parentheses around one term, a factor 1 ("1(…)", "1x"), a 0 written
+  // alone as a term ("+ 0") and "/1" change nothing; numbers are read as numbers (20.0 and 020 are 20); x·x is x² (a
+  // letter times itself, not a group). Nothing is worked out: 2x + 6 is not 2(x + 3), 8x is not 3x + 5x.
+  function spNum(v) { return String(+v.toPrecision(12)); }
+  function spIs(n, fn) { return !!n && n.isOperatorNode && n.fn === fn; }
+  function spBare(n) { while (n && n.isParenthesisNode) n = n.content; return n; }
+  function spTree(n) {
+    var c, a, b, i;
+    if (!n) return { neg: false, body: '?' };
+    if (n.isParenthesisNode) return spTree(n.content);
+    if (n.isConstantNode) {
+      var v = Number(n.value);
+      return isFinite(v) ? { neg: v < 0, body: spNum(Math.abs(v)) } : { neg: false, body: String(n.value) };
     }
-    return out.sort().join(',');
+    if (n.isSymbolNode) return { neg: false, body: n.name };
+    if (n.isFunctionNode) {
+      return { neg: false, body: (n.fn && n.fn.name || n.name || 'f') + '(' + (n.args || []).map(spFull).join(',') + ')' };
+    }
+    if (!n.isOperatorNode) return { neg: false, body: String(n.toString()) };
+    if (n.fn === 'unaryMinus') { c = spTree(n.args[0]); return { neg: !c.neg, body: c.body }; }
+    if (n.fn === 'unaryPlus') return spTree(n.args[0]);
+    if (n.fn === 'add' || n.fn === 'subtract') {
+      var terms = [];
+      var collect = function (m, neg) {
+        if (spIs(m, 'add') || spIs(m, 'subtract')) { collect(m.args[0], neg); collect(m.args[1], m.fn === 'subtract' ? !neg : neg); return; }
+        // a group stays one term with the sign in front of it ("(x + 1) − x" is not "(−x + 1) + x")
+        var bare = spBare(m), t = spTree(m);
+        // a 0 written alone ("+ 0") changes nothing; 5(0) or 0x keeps what it is written with
+        if (!(bare && bare.isConstantNode && t.body === '0')) terms.push((t.neg !== neg ? '-' : '+') + t.body);
+      };
+      collect(n, false);
+      if (!terms.length) return { neg: false, body: '0' };
+      if (terms.length === 1) return { neg: terms[0].charAt(0) === '-', body: terms[0].slice(1) };
+      return { neg: false, body: 'sum[' + terms.sort().join(',') + ']' };
+    }
+    if (n.fn === 'multiply') {
+      var fs = [], neg = false;
+      var collectF = function (m) {
+        if (spIs(m, 'multiply')) { collectF(m.args[0]); collectF(m.args[1]); return; }
+        var t = spTree(m);
+        if (t.neg) neg = !neg;
+        if (t.body !== '1') fs.push(t.body);
+      };
+      collectF(n);
+      fs.sort();
+      var out = [];
+      for (i = 0; i < fs.length; i++) {
+        var k = 1;
+        // x·x is x² (a letter times itself); (x − 1)(x − 1) stays apart from (x − 1)²
+        while (/^[a-z]$/.test(fs[i]) && i + 1 < fs.length && fs[i + 1] === fs[i]) { k++; i++; }
+        out.push(k > 1 ? 'pow(' + fs[i] + ',' + k + ')' : fs[i]);
+      }
+      if (!out.length) return { neg: neg, body: '1' };
+      return { neg: neg, body: out.length === 1 ? out[0] : 'prod[' + out.sort().join(',') + ']' };
+    }
+    if (n.fn === 'divide') {
+      a = spTree(n.args[0]); b = spTree(n.args[1]);
+      return { neg: a.neg !== b.neg, body: b.body === '1' ? a.body : 'div(' + a.body + ',' + b.body + ')' };
+    }
+    if (n.fn === 'pow') return { neg: false, body: 'pow(' + spFull(n.args[0]) + ',' + spFull(n.args[1]) + ')' };
+    return { neg: false, body: n.fn + '(' + (n.args || []).map(spFull).join(',') + ')' };
+  }
+  function spFull(n) { var t = spTree(n); return (t.neg ? '-' : '') + t.body; }
+  // the written form of one piece of math (a side, an expression); text the engine can't read keeps its own text
+  function spForm(text) {
+    var L = spExpr(text);
+    if (L && L.node) { try { return 'tree:' + spFull(L.node); } catch (e) { /* the text below */ } }
+    return 'text:' + spTextKey({ raw: text });
   }
   function spExpr(text) {
     var L = null;
@@ -21598,7 +21652,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     var o1 = c1.ops || [], o2 = c2.ops || [], s1 = spSides(c1), s2 = spSides(c2), i;
     if (o1.length !== o2.length || !o1.length) return false;
     if (o1.join() === o2.join() && s1.map(function (t) { return spTextKey({ raw: t }); }).join('|') === s2.map(function (t) { return spTextKey({ raw: t }); }).join('|')) return true;
-    var b1 = s1.map(spAtoms), b2 = s2.map(spAtoms);
+    var b1 = s1.map(spForm), b2 = s2.map(spForm);
     if (o1.length === 1) {
       if (!((b1[0] === b2[0] && b1[1] === b2[1]) || (b1[0] === b2[1] && b1[1] === b2[0]))) return false;
       var d1 = '(' + s1[0] + ') - (' + s1[1] + ')', d2 = '(' + s2[0] + ') - (' + s2[1] + ')';
@@ -21625,7 +21679,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   // the same text needs no numbers (5(−2)^(n − 1) has a value only at whole n, where StepCheck.sameExpr doesn't look)
   function spExprSame(t1, t2) {
     if (t1 == null || t2 == null) return false;
-    return spTextKey({ raw: t1 }) === spTextKey({ raw: t2 }) || (spAtoms(t1) === spAtoms(t2) && spSame(t1, t2, 1));
+    return spTextKey({ raw: t1 }) === spTextKey({ raw: t2 }) || (spForm(t1) === spForm(t2) && spSame(t1, t2, 1));
   }
   // the method a problem names ("by factoring"); the engine reads the problem the same way with or without it
   var SP_METHODS = [['factoring', /\bby factoring\b|\bfactorizando\b/], ['formula', /\bquadratic formula\b|\bf[oó]rmula cuadr[aá]tica\b/],
@@ -21651,6 +21705,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       return r1 != null && r2 != null && (spTextKey({ raw: r1 }) === spTextKey({ raw: r2 }) || spExprSame(r1, r2));
     });
   }
+  // "Subtract A from B" is written B − (A): the engine's own parentheses around B are no group the student wrote
+  function spExprText(P) { var sf = P.subtractFrom; return sf && sf.a != null && sf.b != null ? sf.b + ' - (' + sf.a + ')' : P.expr.text; }
   function spLetter(P) { return String((typeof P.target === 'string' ? P.target : P.variable) || ''); }
   function sameProblem(A, B) {
     if (!A || !B) return false;
@@ -21669,7 +21725,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       case 'statement': case 'literal': case 'system':
         return spStatement(A.stmt, B.stmt);
       case 'expr':
-        return ea ? true : !!A.expr && !!B.expr && spExprSame(A.expr.text, B.expr.text);
+        return ea ? true : !!A.expr && !!B.expr && spExprSame(spExprText(A), spExprText(B));
       case 'func':
         return spFuncs(A, B);
       case 'data':
