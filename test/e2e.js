@@ -1341,6 +1341,29 @@ async function usedTreeTags(page, ids) {
   return Array.from(new Set(out)).sort();
 }
 const OWN_USED = ['lin-combine-first', 'found-one-step-equation'];
+// the computed value of a color as the page resolves it (a reference element: a CSS variable or a system color)
+const usColorOf = (page, value) => page.evaluate((v) => { const s = document.createElement('span'); s.style.color = v; document.body.appendChild(s); const c = getComputedStyle(s).color; s.remove(); return c; }, value);
+// the named and used diamond (found-one-step-equation on Ground work's small map) has the fill of `want`
+async function usedNamedDiamond(page, want) {
+  const ref = await usColorOf(page, want);
+  const d = await page.evaluate(() => { const e = document.querySelector('#tree-strip polygon.is-used.is-named[data-id="found-one-step-equation"]'); return e ? getComputedStyle(e).fill : null; });
+  if (d !== ref) console.log('named diamond fill ' + d + ', want ' + want + ' = ' + ref);
+  return !!d && d === ref;
+}
+// name both skills of OWN_PROBLEM (both right), check, back to the work
+async function usedNameBoth(page) {
+  await page.click('#nm-open');
+  await page.waitForSelector('#nm-bar-title');
+  await ownPick(page, 'lin-combine-first');
+  await page.click('#nm-next');
+  await ownPick(page, 'found-one-step-equation');
+  await page.click('#nm-next');
+  await page.click('#tree-name .nm-again__btn[data-again="found-one-step-equation"]');
+  await page.click('#nm-next');
+  await page.click('#nm-check');
+  await page.waitForSelector('#nm-results-title');
+  await page.click('#nm-back');
+}
 async function usedChecks(browser) {
   const SK = (id) => SKILL_NAME[id].replace(/\s*\[enrichment\]\s*$/, '');
   const ES = (id) => ES_SKILLS[id].name;
@@ -1387,6 +1410,7 @@ async function usedChecks(browser) {
       c.maps[0].lit.join() === 'lin-combine-first' && c.maps[1].used.join() === 'found-one-step-equation:polygon' && c.maps[1].lit.length === 0 && c.maps.every((m) => m.role === 'img') &&
       c.maps[1].aria === 'Map of ' + require('../src/strings.js').en['branch-foundations'] + '. Lit: ' + SK('found-one-step-equation') + '.' && c.text.includes('Also used in:'), JSON.stringify(c.maps));
     await usedShot(page, 'used-naming-offered-after-1280-light');
+    ok('used: a used skill the student named stays green (the "named" color) on its diamond', await usedNamedDiamond(page, 'var(--ok)'));
     ok('used: on the tree, every used skill carries "Just used" after the naming', (await usedTreeTags(page, OWN_USED)).join() === OWN_USED.slice().sort().join());
     await page.click('#view-tab-practice');
     // a skill's button opens it on the tree
@@ -1670,15 +1694,17 @@ async function usedChecks(browser) {
     c = await usedCard(page);
     if (mode.name === 'es') {
       ok('used (es): the line, the labels and the tree tag in Spanish', c.line === 'Este problema usó: ★' + ES('lin-combine-first') + ' (principal), ◆' + ES('found-one-step-equation') + '.' && c.btns[1].label === 'Abrir ' + ES('found-one-step-equation') + ' en tu árbol' &&
-        c.maps[1].aria === 'Mapa de ' + (require('../src/strings.js').es['branch-foundations']) + '. Iluminadas: ' + ES('found-one-step-equation') + '.' && c.text.includes('También usó:'), JSON.stringify(c));
+        c.maps[1].aria === 'Mapa de ' + (require('../src/strings.js').es['branch-foundations']) + '. Habilidades iluminadas: ' + ES('found-one-step-equation') + '.' && c.text.includes('También se usó en:'), JSON.stringify(c));
       await treeShow(page, 'found-one-step-equation');
       ok('used (es): "Recién usada" on the tree', (await page.$eval('#tree-explorer .tree-node[data-id="found-one-step-equation"] .tree-node__justused', (e) => e.textContent)) === '◆ Recién usada');
     } else {
       ok('used (' + mode.name + '): the card fits with no page scroll sideways, every used skill named', c.btns.length === 2 && c.right <= c.w + 1 && c.sw <= c.w + 1, JSON.stringify({ right: c.right, w: c.w, sw: c.sw }));
     }
     if (mode.name === 'forced') {
-      const look = await page.evaluate(() => { const d = document.querySelector('#tree-strip .is-used'), b = document.querySelector('#us-line .us-skill'); return { fill: getComputedStyle(d).fill, border: getComputedStyle(b).borderTopStyle + ' ' + getComputedStyle(b).borderTopWidth, icon: b.querySelector('[aria-hidden]').textContent }; });
-      ok('used (forced colors): the diamonds take a system color, the buttons keep a border and their icons', look.fill !== 'none' && look.border.startsWith('solid') && look.icon === '★', JSON.stringify(look));
+      // against reference elements of the system colors, so the check fails when the forced-colors rules go
+      const want = { canvasText: await usColorOf(page, 'CanvasText'), buttonText: await usColorOf(page, 'ButtonText') };
+      const look = await page.evaluate(() => { const d = document.querySelector('#tree-strip .is-used'), b = document.querySelector('#us-line .us-skill'); return { fill: getComputedStyle(d).fill, border: getComputedStyle(b).borderTopStyle + ' ' + getComputedStyle(b).borderTopWidth, borderColor: getComputedStyle(b).borderTopColor, icon: b.querySelector('[aria-hidden]').textContent }; });
+      ok('used (forced colors): the diamonds take CanvasText, the buttons keep a ButtonText border and their icons', look.fill === want.canvasText && look.borderColor === want.buttonText && look.border.startsWith('solid') && look.icon === '★', JSON.stringify([look, want]));
       await treeShow(page, 'lin-combine-first');
       const tag = await page.evaluate(() => { const b = document.querySelector('#tree-explorer .tree-node[data-id="lin-combine-first"]'); return { tag: b.querySelector('.tree-node__justused').textContent, outline: getComputedStyle(b).outlineStyle }; });
       ok('used (forced colors): "Just used" on the tree is words and an icon with an outline', tag.tag === '◆ Just used' && tag.outline === 'dashed', JSON.stringify(tag));
@@ -1687,6 +1713,16 @@ async function usedChecks(browser) {
     if (mode.name === '1280-dark') await usedShot(page, 'used-two-regions-1280-dark');
     if (mode.name === '320') await usedShot(page, 'used-two-regions-320-light');
     ok('used (' + mode.name + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- forced colors: a used skill the student named keeps the "named" system color (Highlight) on its diamond
+  {
+    const { page, ctx, errors } = await newPage(browser, { forced: true });
+    await ownType(page);
+    await ownSolve(page);
+    await usedNameBoth(page);
+    ok('used (forced colors): a used skill the student named keeps the "named" color (Highlight) on its diamond', await usedNamedDiamond(page, 'Highlight'));
+    ok('used (forced colors, named): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
   // ---- keyboard only: Tab to "Show the skills it used", Enter, then Tab through the skills and open one with Enter

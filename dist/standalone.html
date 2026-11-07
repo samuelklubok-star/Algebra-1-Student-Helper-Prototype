@@ -820,6 +820,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 /* used skills on "What you just practiced": the other skills the problem used are diamonds on the mini-maps and named,
    each a button, in one line; "Just used" on the tree (words and an icon, not only a color) */
 .te-mini__dot.is-used { fill: var(--rc); stroke: var(--sheet); stroke-width: 1.5; }
+.te-mini__dot.is-used.is-named { fill: var(--ok); }   /* a used skill the student named keeps the "named" green */
 .us-line { margin: 0; line-height: 2; overflow-wrap: anywhere; }
 .us-line:focus { outline: none; }
 .us-line:focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; border-radius: 4px; }
@@ -846,6 +847,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   .us-skill { border-color: ButtonText; }
   .us-skill__icon, .us-wait span, .tree-node__justused { color: CanvasText; }
   .te-mini__dot.is-used { fill: CanvasText; stroke: Canvas; }
+  .te-mini__dot.is-used.is-named { fill: Highlight; }
   .tree-node--justused { box-shadow: none; outline: 2px dashed Highlight; outline-offset: -4px; }
 }
 .diag.is-naming { display: none; }
@@ -16749,8 +16751,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'us-wait': 'Nombra las habilidades para ver todas las que usó este problema.',
     'us-show': 'Mostrar las habilidades que usó',
     'us-show-note': 'Así terminas de nombrar en este problema, sin XP por nombrar.',
-    'us-mini-aria': 'Mapa de {branch}. Iluminadas: {list}.',
-    'us-more': 'También usó:',
+    'us-mini-aria': 'Mapa de {branch}. Habilidades iluminadas: {list}.',
+    'us-more': 'También se usó en:',
     'us-node-tag': 'Recién usada',
     'nm-done-note': 'Las habilidades que coinciden ahora se iluminan en tu árbol.',
     'nm-added': 'Agregaste {skill} para la línea {n}.',
