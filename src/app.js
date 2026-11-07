@@ -3604,12 +3604,7 @@
     if (clWaits(r)) return;   // a one-word classification counts once its reason is picked (extension 7)
     if (inWaits(r)) return;   // a meaning question counts once the student's own words are saved (Part 4, item 14)
     if (A.progressed) {   // solved again (checked again, fixed, or after Clear): the same strip (the used skills of these lines)
-      if (A.stripInfo) {
-        var was = state.strip;
-        state.strip = stripRecord(r, A.stripInfo);
-        // the skills the student named ("★ You named", the named color) stay for the same problem, never another one's
-        if (was && was.named && was.key === state.strip.key) state.strip.named = was.named.slice();
-      }
+      if (A.stripInfo) state.strip = stripRecord(r, A.stripInfo);   // with the skills named for this work (stripRecord)
       return;
     }
     A.progressed = true;
@@ -3634,11 +3629,16 @@
   // the skills of the steps moveTaken was sure about, never a guess. Display only: the solve above counted toward the
   // problem's own skills, as before. `nameable`: naming the skills was offered for this problem when it was finished, so
   // the card waits (stripHidden) until the student names them or asks to see them. `sig`: the finished work (nmSig) the
-  // used set belongs to; the card shows it only while the sheet's last check is that work (stripFresh). Memory only.
+  // used set belongs to; the card shows it only while the sheet's last check is that work (stripFresh). `named`: the
+  // skills the student named for this same work ("★ Named on your own", the named color), from tree.nmNamedSig by the
+  // work's sig, so they follow the finished work: checked again, flagged and fixed, or cleared and written again, the
+  // marks come back; other lines for the same problem ("x = 2" alone) have none. Memory only.
   // Its numbers live only in src/tree-config.js (usedSkills); without it, the display is on with no small maps.
   function usCfg() { var C = window.StepCheckTreeConfig && window.StepCheckTreeConfig.usedSkills; return C || {}; }
   function stripRecord(r, info) {
     var out = { key: problemKey(), pkey: progressKey(), sig: nmSig(r), skill: info.skill, clean: info.clean, guess: info.guess, used: [info.skill], steps: [], nameable: false };
+    var nm = tree.nmNamedSig && Object.prototype.hasOwnProperty.call(tree.nmNamedSig, out.sig) ? tree.nmNamedSig[out.sig] : null;
+    if (nm && nm.length) out.named = nm.slice();
     if (usCfg().light === false) return out;   // the main skill alone, as before
     try { out.nameable = nmOffered(r); } catch (e) { out.nameable = false; }
     var u = null;
@@ -3652,52 +3652,41 @@
   // or asked to see them ("Show the skills it used", usReveal)
   function nmNamedAll(pkey) { return !!(tree.nmXpKeys && tree.nmXpKeys[pkey + '|all']); }
   function nmShownFor(pkey) { return !!(tree.nmShown && tree.nmShown[pkey]); }
-  // The problem as the engine reads it, for "Show the skills it used": what it asks (S.analyzeProblem's kind, its verb,
-  // the letter it solves for or the letters of a system, "for x = 3" with the expression it fills in, "Subtract A from
-  // B", a rounding place, a function question's ask, a vertex question's asks, a story) and its math (the normalized
-  // body with every space taken out, lowercased, and a "*" dropped between a number or ")" and a letter or "(", never
-  // between two numbers or after an exponent). So "3x+5x+4=20", "Solve 3x + 5x + 4 = 20", "3*x + 5*x + 4 = 20" and
-  // "3·x + 5·x + 4 = 20" are one problem, while "Solve for x:" and "Solve for y:" of the same equation, "Factor 6x + 9"
-  // and "Simplify 6x + 9", or one expression evaluated for x and for t are not. Known limits: the sides swapped
-  // ("20 = 3x + 5x + 4") or the terms in another order ("5x + 3x + 4 = 20") read as another problem; that would need
-  // the engine to compare the problems, and such a problem is a little new work. Memory only; never sent. progressKey
-  // stays as it is, so solve credit and the done rule are unchanged.
-  function nmCanonMath(s) {
-    s = String(s == null ? '' : s).replace(/\s+/g, '').toLowerCase();
-    return s.replace(/(\^?)(\d+(?:\.\d+)?|\))\*(?=[a-z(])/g, function (all, up, left) { return up ? all : left; });
-  }
-  var nmCanonLast = null;
-  function nmCanon() {
-    var text = problemText() || '', word = wordProblem() ? 1 : 0;
-    if (nmCanonLast && nmCanonLast.text === text && nmCanonLast.word === word) return nmCanonLast.key;
+  // "Show the skills it used" was pressed for the problem on the sheet, by its key (nmShownFor) or as the same problem
+  // typed again another way: each reveal keeps the revealed problem's reading (tree.nmRevealed: its key and
+  // NX.readProblem of its text, a word problem's hidden target, never its story) and the problem on the sheet is
+  // compared with each one by src/steps.js sameProblem. The engine reads both: the same instruction (kind, verb, the
+  // letter solved for, "for x = 3", rounding, method, function and data asks) and the same math (an equation's L − R
+  // equal to ±(L − R) of the other, a system equation by equation in any order, an expression as itself, each side
+  // written with the same numbers and letters), so swapped sides, terms in another order, redundant parentheses, "*" or
+  // not, x·x and x², 20.0 and 20, "x = +4", "," or ";" or "and" in a system, "Subtract A from B" and B − (A), and a bank
+  // word problem and its target typed in are each one problem, while a step already done (8x + 4 = 20 for
+  // 3x + 5x + 4 = 20), mean and mode of one list, and another f with the same g are not. Two problems the engine can't
+  // read are the same only with the same text. Two bank problems block each other only when sameProblem says they are
+  // the same math (no two of the bank's problems are: test/steps.js). This (in nmOffered) is what keeps naming, and so
+  // naming XP, from coming back after a reveal; the spent XP keys in usReveal and nmCheck's own refusal are defense in
+  // depth. A reading is kept per text and the last answer per sheet; memory only, never sent. progressKey stays as it
+  // is, so solve credit and the done rule are unchanged.
+  var nmReads = {}, nmReadsN = 0, nmSameLast = null;
+  function nmRead(text) {
+    text = String(text || '');
+    if (Object.prototype.hasOwnProperty.call(nmReads, text)) return nmReads[text];
+    if (nmReadsN >= 200) { nmReads = {}; nmReadsN = 0; }
     var P = null;
-    try { P = S.analyzeProblem(text); } catch (e) { P = null; }
-    var parts;
-    if (P && P.ok && typeof P.normalized === 'string') {
-      var ev = P.evaluate, sf = P.subtractFrom, ask = P.ask, asks = P.asks;
-      parts = ['k=' + (P.kind || ''), 'v=' + (P.verb || ''), 'for=' + (P.target || P.variable || ''), P.variables ? 'vars=' + P.variables.join(',') : '',
-        ev ? 'ev=' + ev.variable + ':' + nmCanonMath(ev.valueText != null ? ev.valueText : ev.value) + ':' + nmCanonMath(ev.expression) : '',
-        sf ? 'from' : '', P.round ? 'round=' + P.round.place : '', ask ? 'ask=' + (ask.mode || '') + ':' + (ask.name || '') : '',
-        asks ? 'asks=' + (asks.point ? 'p' : '') + (asks.extreme ? 'e' : '') : '', word ? 'story' : '', 'm=' + nmCanonMath(P.normalized)];
-    } else parts = ['raw', word ? 'story' : '', 'm=' + nmCanonMath(S.normalize(text))];
-    var key = 'canon:' + parts.filter(Boolean).join('|').toLowerCase();
-    nmCanonLast = { text: text, word: word, key: key };
-    return key;
+    try { P = NX && NX.readProblem ? NX.readProblem(text) : null; } catch (e) { P = null; }
+    nmReadsN++;
+    return (nmReads[text] = P);
   }
-  // "Show the skills it used" was pressed for the problem on the sheet: by its key, or by its canonical form (nmCanon).
-  // tree.nmCanonShown[canon] holds where each reveal of that form came from: 'typed' for a typed (or made) problem, the
-  // bank id for a bank problem. A typed problem is blocked by any reveal of its form; a bank problem by a reveal of its
-  // own id or of its form typed, never by another bank id (two bank problems are always two problems). This (in
-  // nmOffered) is what keeps naming, and so naming XP, from coming back after a reveal; the spent XP keys in usReveal
-  // and nmCheck's own refusal are defense in depth.
-  function nmCanonSource(pkey) { return state.topic === 'custom' || state.topic === 'path' || /^(typed|path|which):/.test(pkey) ? 'typed' : pkey; }
   function nmShownNow() {
-    var pk = progressKey();
-    if (nmShownFor(pk)) return true;
-    var rec = tree.nmCanonShown && tree.nmCanonShown[nmCanon()];
-    if (!rec) return false;
-    var src = nmCanonSource(pk);
-    return src === 'typed' ? true : !!(rec.typed || rec[src]);
+    if (nmShownFor(progressKey())) return true;
+    var list = tree.nmRevealed || [];
+    if (!list.length || !NX || !NX.sameProblem) return false;
+    var text = problemText() || '';
+    if (nmSameLast && nmSameLast.text === text && nmSameLast.n === list.length) return nmSameLast.same;
+    var P = nmRead(text), same = false;
+    for (var i = 0; P && !same && i < list.length; i++) { try { same = !!NX.sameProblem(list[i].P, P); } catch (e) { same = false; } }
+    nmSameLast = { text: text, n: list.length, same: same };
+    return same;
   }
   // the used set belongs to the work the sheet's last check finished: a later check that flags a line or leaves the work
   // unfinished brings back the card as it was before used skills (the main skill alone, no note, no button)
@@ -3722,8 +3711,7 @@
     if (!Sp || !stripHidden(Sp)) return;
     var shown = tree.nmShown || (tree.nmShown = {});
     shown[Sp.pkey] = true;
-    var cs = tree.nmCanonShown || (tree.nmCanonShown = {}), ck = nmCanon();
-    (cs[ck] || (cs[ck] = {}))[nmCanonSource(Sp.pkey)] = true;   // the same problem typed again another way (nmShownNow)
+    (tree.nmRevealed || (tree.nmRevealed = [])).push({ pkey: Sp.pkey, P: nmRead(problemText()) });   // the same problem typed again (nmShownNow)
     var gk = tree.nmXpKeys || (tree.nmXpKeys = {});
     gk[Sp.pkey + '|all'] = true;
     Sp.steps.forEach(function (n) { gk[Sp.pkey + '|' + n] = true; });
@@ -3820,8 +3808,9 @@
   function renderStrip() {
     var el = $('tree-strip');
     if (!el) return;
-    var words = stripText(), named = words && state.strip.named && state.strip.named.length ? state.strip.named : [];
-    var Sp = state.strip, hidden = words ? stripHidden(Sp) : false, lit = words ? stripLit() : [];
+    var words = stripText(), Sp = state.strip, hidden = words ? stripHidden(Sp) : false, lit = words ? stripLit() : [];
+    // the named marks of this work, only while the card shows this work, and only for skills lit now
+    var named = words && Sp.named && stripFresh(Sp) ? Sp.named.filter(function (id) { return lit.indexOf(id) >= 0; }) : [];
     // the "This problem used" line: every lit skill, or after a reveal even the main skill alone (so a one-skill problem's
     // line can come and go while the lit skills stay the same); the sig holds everything the card is drawn from
     var line = !!words && !hidden && (lit.length > 1 || (stripFresh(Sp) && nmShownNow()));
@@ -5797,7 +5786,8 @@
     gk[NM.pkey + '|all'] = true;
     NM.out = out; NM.phase = 'done'; NM.status = '';
     nmStopPicking();
-    if (state.strip && state.strip.key === NM.key) state.strip.named = out.lit.slice();
+    (tree.nmNamedSig || (tree.nmNamedSig = {}))[NM.sig] = out.lit.slice();   // the named marks follow this work (stripRecord)
+    if (state.strip && state.strip.sig === NM.sig) state.strip.named = out.lit.slice();
     renderTree();
     renderNameBar();
     renderFeedback();

@@ -1740,6 +1740,105 @@ async function usedChecks(browser) {
     ok('used (named kept): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // (12) the same problem is read by the engine (src/steps.js sameProblem): after "Show the skills it used", the same
+  // problem typed again another way (a system with "," or ";", a bank word problem's target typed in and the other way
+  // around, redundant parentheses, 20.0, x = +4, x*x, "Subtract A from B", swapped sides, terms in another order)
+  // offers no naming and no naming XP; a different problem the old text key took for it (mean and mode of one list,
+  // a "*" dropped after a denominator, another f with the same g, a step already done) still offers naming
+  {
+    const SYS = PDATA.problems.find((p) => p.id === 'sys-1').solution, W1 = PDATA.problems.find((p) => p.id === 'word-1');
+    const usOpen = async (page, P) => {
+      if (!P.bank) { await usSolve(page, P.p, P.lines); return; }
+      await page.click('#tab-' + P.bank[0]);
+      if (!(await page.$('.problem-btn[data-id="' + P.bank[1] + '"]'))) await page.click('#more-practice');
+      await page.click('.problem-btn[data-id="' + P.bank[1] + '"]');
+      await usSolve(page, null, P.lines);
+    };
+    const usPair = async (first, second, label, want) => {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await usOpen(page, first);
+      let c = await usedCard(page);
+      const could = !!c.show && c.offer;
+      await page.click('#us-show');
+      const x0 = await xp(page);
+      await usOpen(page, second);
+      c = await usedCard(page);
+      ok('used (same problem, ' + label + '): ' + (want ? 'naming is offered' : 'naming is not offered, no naming XP, and the card shows the full set at once'),
+        could && (want ? c.offer && !!c.show && c.line === '' : !c.offer && !(await page.$('#nm-offer')) && !c.show && c.btns.length >= 1) && (await xp(page)) === x0, could + ' ' + JSON.stringify(c));
+      ok('used (same problem, ' + label + '): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    };
+    const SYS_P = 'Solve the system: y = 2x + 1 and x + y = 7', QL = ['(x - 2)(x - 3) = 0', 'x = 2 or x = 3'];
+    // bypasses of the old text key: each one the same problem
+    await usPair({ p: SYS_P, lines: SYS }, { p: 'y = 2x + 1, x + y = 7', lines: SYS }, 'a system typed with ","', false);
+    await usPair({ p: SYS_P, lines: SYS }, { p: 'y = 2x + 1; x + y = 7', lines: SYS }, 'a system typed with ";"', false);
+    await usPair({ p: 'x + y = 7; y = 2x + 1', lines: SYS }, { p: SYS_P, lines: SYS }, 'a system with its equations in the other order', false);
+    await usPair({ bank: ['word', 'word-1'], lines: W1.solution }, { p: W1.target, lines: W1.solution }, 'the bank word problem word-1, then its target "25 + 8w = 89" typed', false);
+    await usPair({ p: W1.target, lines: W1.solution }, { bank: ['word', 'word-1'], lines: W1.solution }, '"25 + 8w = 89" typed, then the bank word problem word-1', false);
+    await usPair({ p: OWN_PROBLEM, lines: OWN_LINES }, { p: '(3x + 5x + 4) = 20', lines: OWN_LINES }, 'redundant parentheses', false);
+    await usPair({ p: OWN_PROBLEM, lines: OWN_LINES }, { p: '3x + 5x + 4 = 20.0', lines: OWN_LINES }, '"20.0" for "20"', false);
+    await usPair({ p: OWN_PROBLEM, lines: OWN_LINES }, { p: '20 = 3x + 5x + 4', lines: OWN_LINES }, 'the sides swapped', false);
+    await usPair({ p: OWN_PROBLEM, lines: OWN_LINES }, { p: '5x + 4 + 3x = 20', lines: OWN_LINES }, 'the terms in another order', false);
+    await usPair({ p: 'Evaluate 3x + 2 for x = 4', lines: ['3(4) + 2', '12 + 2', '14'] }, { p: 'Evaluate 3x + 2 for x = +4', lines: ['3(4) + 2', '12 + 2', '14'] }, '"x = +4" for "x = 4"', false);
+    await usPair({ p: 'x^2 - 5x + 6 = 0', lines: QL }, { p: 'x*x - 5x + 6 = 0', lines: QL }, '"x*x" for "x^2"', false);
+    await usPair({ p: 'Subtract 2x + 1 from 5x + 3', lines: ['5x + 3 - 2x - 1', '3x + 2'] }, { p: '5x + 3 − (2x + 1)', lines: ['5x + 3 - 2x - 1', '3x + 2'] }, '"Subtract A from B", then B − (A)', false);
+    // collisions of the old text key: each one a different problem
+    const DOT = 'Make a dot plot of 3, 6, 7, 3, 3, 2, 3, 6. Find the ';
+    await usPair({ p: DOT + 'mode.', lines: ['mode = 3'] }, { p: DOT + 'mean.', lines: ['33/8', 'mean = 4.125'] }, 'the mode, then the mean of the same list', true);
+    await usPair({ p: 'Evaluate x/2*(x + 4) for x = 2', lines: ['(2/2)(2 + 4)', '1(6)', '6'] }, { p: 'Evaluate x/2(x + 4) for x = 2', lines: ['2/(2(2 + 4))', '2/12', '1/6'] }, '"x/2*(x + 4)", then "x/2(x + 4)" (x over 2(x + 4)) for x = 2', true);
+    const CMP = ' and g(x) = f(x) + 9. How does the graph of g compare to the graph of f?';
+    await usPair({ p: 'f(x) = x^2' + CMP, lines: ['up 9'] }, { p: 'f(x) = 2x' + CMP, lines: ['up 9'] }, 'another f with the same g', true);
+    await usPair({ p: OWN_PROBLEM, lines: OWN_LINES }, { p: '8x + 4 = 20', lines: ['8x = 16', 'x = 2'] }, '"8x + 4 = 20" (a step already done) after 3x + 5x + 4 = 20', true);
+    // the page carries src/steps.js sameProblem, and the reveal keeps readings only (memory, nothing stored)
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      const r = await page.evaluate(() => { try { const N = window.StepCheckSteps, R = N.readProblem; return { sys: N.sameProblem(R('y = 2x + 1 and x + y = 7'), R('y = 2x + 1, x + y = 7')), star: N.sameProblem(R('Simplify x/2*(x+1)'), R('Simplify x/2(x+1)')) }; } catch (e) { return { err: String(e) }; } });
+      ok('used (same problem): the page\'s sameProblem reads "," and "and" as one system and x/2*(x+1), x/2(x+1) as two expressions', r.sys === true && r.star === false, JSON.stringify(r));
+      ok('used (same problem): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+  // (13) the named marks follow the finished work: after naming, the same problem with other lines ("x = 2" alone)
+  // has no "Named on your own" row or named color, and the same lines back (in place, or after Clear) bring them back,
+  // so the naming box ("Match 3 …") and the card agree; a flagged check shows none
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await ownType(page);
+    await ownSolve(page);
+    await usedNameBoth(page);
+    const named = () => page.evaluate(() => ({ row: (document.getElementById('tree-strip-named') || {}).textContent || '', dots: Array.from(document.querySelectorAll('#tree-strip .is-named')).map((d) => d.dataset.id).sort().join(), counts: (document.querySelector('#nm-offer .nm-offer__counts') || {}).textContent || '' }));
+    const recheck = async () => { await page.click('#btn-check'); await page.waitForTimeout(150); };
+    const n0 = await named();
+    ok('used (named follow): after naming, the row and the named color show, and the naming box has the counts', n0.row.includes(SK('found-one-step-equation')) && n0.row.includes(SK('lin-combine-first')) && n0.dots.includes('found-one-step-equation') && n0.counts.includes('3'), JSON.stringify(n0));
+    await page.fill('#line-0', 'x = 2');
+    await page.fill('#line-1', '');
+    await page.fill('#line-2', '');
+    await recheck();
+    let n = await named();
+    ok('used (named follow): the lines changed in place to "x = 2" alone: no "Named on your own" row and no named color', n.row === '' && n.dots === '' && !n.row.includes(SK('found-one-step-equation')), JSON.stringify(n));
+    await page.fill('#line-0', OWN_LINES[0]);
+    await page.fill('#line-1', OWN_LINES[1]);
+    await page.fill('#line-2', OWN_LINES[2]);
+    await recheck();
+    n = await named();
+    ok('used (named follow): the named lines back in place: the row and the named color are back', n.row === n0.row && n.dots === n0.dots, JSON.stringify(n));
+    await page.fill('#line-1', '8x = 17');
+    await recheck();
+    n = await named();
+    ok('used (named follow): a flagged check shows no named row', n.row === '' && n.dots === '', JSON.stringify(n));
+    await page.click('#btn-clear');
+    await typeLines(page, OWN_LINES);
+    await page.waitForTimeout(150);
+    n = await named();
+    ok('used (named follow): after Clear, the same lines again: the naming box\'s counts and the card\'s named row agree', n.counts === n0.counts && n.counts.includes('3') && n.row === n0.row && n.dots === n0.dots, JSON.stringify(n));
+    await page.click('#btn-clear');
+    await typeLines(page, ['8x = 16', 'x = 2']);
+    await page.waitForTimeout(150);
+    n = await named();
+    ok('used (named follow): after Clear, other lines for the same problem: no named row and no counts', n.row === '' && n.dots === '' && n.counts === '', JSON.stringify(n));
+    ok('used (named follow): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
   // ---- naming not offered: a bank meaning question lights its skill at once with no note; a bank problem named
   // before lights every used skill at once when it is solved again; the progress record is the same with the display off
   {

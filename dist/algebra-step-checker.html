@@ -21485,8 +21485,201 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     return { sure: true, results: results, missed: list.filter(function (e) { return !covered[e.id]; }).map(function (e) { return { id: e.id, move: e.moves[0] || null }; }) };
   }
 
+  // ------------------------------------------------------------- the same problem ("Show the skills it used")
+  // sameProblem(P1, P2) -> true only when two readings (StepCheck.analyzeProblem, or readProblem below, which keeps the
+  // text of a problem the engine can't read) are the same problem, so a reveal of one ends the naming of the other:
+  //  - the same instruction: the same kind, verb, letter solved for (a literal equation's target, a system's letters),
+  //    "for x = 3" (the letter, the value as a number, the expression), rounding place, method named ("by factoring",
+  //    "using the quadratic formula", ...), function question (its mode, its ask, every rule f, g, ... and every point
+  //    given), vertex question (its asks; y = or f(x) = in front is the same) and data question (the values or pairs as a multiset, the asks, the
+  //    plot, the bins);
+  //  - the same math, read by the engine: an equation or inequality as L − R, equal to ±(L − R) of the other (the
+  //    relation flipped with its sides for an inequality: 2x + 3 > 7 and 7 < 2x + 3), a system equation by equation in
+  //    any order, an expression (Simplify, Factor, Expand, Evaluate) as itself, with StepCheck.sameExpr, so swapped
+  //    sides, terms in another order, redundant parentheses, "*" written or not, x·x and x², 20.0 and 20, "x = +4" and
+  //    "Subtract A from B" and B − (A) are the same problem. Each side is also written with the same numbers, letters and
+  //    functions (spAtoms: in any order, with the minus in front of each), so a problem with a step already done
+  //    (8x + 4 = 20 for 3x + 5x + 4 = 20, 3x = 20 − 4 for 3x + 4 = 20), a Simplify problem and its own answer (2x + 6 for
+  //    2(x + 3)), −2x − 3 < −7 for 2x + 3 > 7 (its inequality turns when it is divided by a negative) and (x − 1)² for
+  //    (x − 1)(x − 1) stay different problems;
+  //  - a word problem is read by its hidden target (the page passes the target), so its story and its target typed in
+  //    are one problem; a problem the engine can't read, a meaning question, a classification, a graph and a
+  //    "write an expression" sentence are the same only with the same text (S.normalize, spaces and case aside).
+  // Plain data in, true or false out; no state. Readings are the caller's to keep (the page keeps one per text).
+  function readProblem(text) {
+    var P = null;
+    try { P = S.analyzeProblem(text); } catch (e) { P = null; }
+    if (P && P.ok) return P;
+    var out = { ok: false, raw: String(text == null ? '' : text) };
+    if (P) for (var k in P) if (k !== 'raw' && Object.prototype.hasOwnProperty.call(P, k)) out[k] = P[k];
+    return out;
+  }
+  function spTextKey(P) {
+    var t = P && P.raw != null ? P.raw : '';
+    var n = '';
+    try { n = S.normalize(t); } catch (e) { n = String(t).toLowerCase(); }
+    return String(n).replace(/\s+/g, '').toLowerCase();
+  }
+  // plain data as text with sorted keys, without the fields that only hold how a number was written
+  function spPlain(x) {
+    if (x == null) return 'null';
+    if (typeof x === 'number') return isFinite(x) ? String(+x.toPrecision(12)) : String(x);
+    if (typeof x !== 'object') return JSON.stringify(x);
+    if (Array.isArray(x)) return '[' + x.map(spPlain).join(',') + ']';
+    var keys = Object.keys(x).filter(function (k) { return k !== 'text' && k !== 'atText' && k !== 'raw' && typeof x[k] !== 'function'; }).sort();
+    return '{' + keys.map(function (k) { return k + ':' + spPlain(x[k]); }).join(',') + '}';
+  }
+  // what a piece of math is written with (spAtoms): each number (as a number, so 20.0 is 20 and 020 is 20), each letter
+  // and each function name, with the minus written right in front of it ("4 − 3x" has −3 and x, "x² − x" has −x) and
+  // "^" in front of an exponent, in any order; a 0 and a 1 in front of a letter ("1·3x") left out, and x·x written x²
+  function spAtoms(text) {
+    var s = '', out = [], m, re = /\d+(?:\.\d+)?|\.\d+|[a-z]+/g;
+    try { s = S.normalize(String(text == null ? '' : text)); } catch (e) { s = String(text || ''); }
+    s = s.replace(/(^|[^a-z^])([a-z])\s*\*\s*\2(?![a-z(^])/g, '$1$2^2');
+    while ((m = re.exec(s))) {
+      var w = m[0], at = m.index, end = at + w.length, j = at - 1, k = at - 1;
+      while (j >= 0 && /[\s(\-+]/.test(s.charAt(j))) j--;
+      while (k >= 0 && s.charAt(k) === ' ') k--;
+      var up = j >= 0 && s.charAt(j) === '^', minus = k >= 0 && s.charAt(k) === '-';
+      if (/^[\d.]/.test(w)) {
+        var v = parseFloat(w);
+        if (!isFinite(v)) continue;
+        if (!up && v === 0) continue;
+        if (!up && v === 1 && /^\s*(?:\*|[a-z(])/.test(s.slice(end))) continue;
+        w = String(+v.toPrecision(12));
+      }
+      out.push((up ? '^' : '') + (minus ? '-' : '') + w);
+    }
+    return out.sort().join(',');
+  }
+  function spExpr(text) {
+    var L = null;
+    try { L = S.parseLine(String(text)); } catch (e) { L = null; }
+    return L && !L.error && L.kind === 'expr' ? L : null;
+  }
+  // every letter replaced by its own line in x (two different sets of lines), for StepCheck.sameExpr, which puts every
+  // letter at one value: so 5x + y and x + 5y stay apart
+  var SP_LINES = [[1.3719, 0.4142], [0.6180, 1.7321]];
+  function spSubst(text, vars, set) {
+    return String(text).replace(/[a-z]+/g, function (w) {
+      var i = w.length === 1 ? vars.indexOf(w) : -1;
+      if (i < 0) return w;
+      var c = w.charCodeAt(0) - 96, a = SP_LINES[set][0] + 0.0731 * c, b = SP_LINES[set][1] - 0.0593 * c;
+      return '(' + a.toFixed(4) + '*x + ' + b.toFixed(4) + ')';
+    });
+  }
+  // the engine's equivalence of two pieces of math (sign -1: the first is the other's opposite; 0: either one)
+  function spSame(t1, t2, sign) {
+    if (!sign) return spSame(t1, t2, 1) || spSame(t1, t2, -1);
+    var b2 = sign < 0 ? '-(' + t2 + ')' : t2, a = spExpr(t1), b = spExpr(b2);
+    if (!a || !b) return false;
+    var vars = a.vars.slice();
+    b.vars.forEach(function (v) { if (vars.indexOf(v) < 0) vars.push(v); });
+    try {
+      if (vars.length <= 1) return S.sameExpr(a, b);
+      for (var set = 0; set < SP_LINES.length; set++) {
+        var a2 = spExpr(spSubst(a.text, vars, set)), b3 = spExpr(spSubst(b.text, vars, set));
+        if (!a2 || !b3 || !S.sameExpr(a2, b3)) return false;
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+  var SP_FLIP = { '<': '>', '>': '<', '<=': '>=', '>=': '<=', '=': '=', '!=': '!=' };
+  function spSides(c) { return c.sides.map(function (sd) { return sd.text; }); }
+  // one chain (a = b, a < b, 1 < x < 5) of each problem
+  function spChain(c1, c2) {
+    var o1 = c1.ops || [], o2 = c2.ops || [], s1 = spSides(c1), s2 = spSides(c2), i;
+    if (o1.length !== o2.length || !o1.length) return false;
+    if (o1.join() === o2.join() && s1.map(function (t) { return spTextKey({ raw: t }); }).join('|') === s2.map(function (t) { return spTextKey({ raw: t }); }).join('|')) return true;
+    var b1 = s1.map(spAtoms), b2 = s2.map(spAtoms);
+    if (o1.length === 1) {
+      if (!((b1[0] === b2[0] && b1[1] === b2[1]) || (b1[0] === b2[1] && b1[1] === b2[0]))) return false;
+      var d1 = '(' + s1[0] + ') - (' + s1[1] + ')', d2 = '(' + s2[0] + ') - (' + s2[1] + ')';
+      if (o1[0] === o2[0]) return spSame(d1, d2, o1[0] === '=' || o1[0] === '!=' ? 0 : 1);
+      return SP_FLIP[o1[0]] === o2[0] && spSame(d1, d2, -1);
+    }
+    var fwd = true, back = true;
+    for (i = 0; i < o1.length; i++) { if (o1[i] !== o2[i]) fwd = false; if (SP_FLIP[o1[i]] !== o2[o2.length - 1 - i]) back = false; }
+    for (i = 0; i < s1.length && fwd; i++) fwd = b1[i] === b2[i] && spSame(s1[i], s2[i], 1);
+    for (i = 0; i < s1.length && back && !fwd; i++) back = b1[i] === b2[s2.length - 1 - i] && spSame(s1[i], s2[s2.length - 1 - i], 1);
+    return fwd || back;
+  }
+  // every chain of one statement matched to its own chain of the other (any order): a system, "x < 1 or x > 4"
+  function spStatement(A, B) {
+    if (!A || !B || A.kind !== 'statement' || B.kind !== 'statement' || A.special || B.special) return false;
+    var pa = A.parts || [], pb = B.parts || [];
+    if (pa.length !== pb.length || !pa.length || (pa.length > 1 && A.conn !== B.conn)) return false;
+    var used = pb.map(function () { return false; });
+    return pa.every(function (c) {
+      for (var j = 0; j < pb.length; j++) if (!used[j] && spChain(c, pb[j])) { used[j] = true; return true; }
+      return false;
+    });
+  }
+  // the same text needs no numbers (5(−2)^(n − 1) has a value only at whole n, where StepCheck.sameExpr doesn't look)
+  function spExprSame(t1, t2) {
+    if (t1 == null || t2 == null) return false;
+    return spTextKey({ raw: t1 }) === spTextKey({ raw: t2 }) || (spAtoms(t1) === spAtoms(t2) && spSame(t1, t2, 1));
+  }
+  // the method a problem names ("by factoring"); the engine reads the problem the same way with or without it
+  var SP_METHODS = [['factoring', /\bby factoring\b|\bfactorizando\b/], ['formula', /\bquadratic formula\b|\bf[oó]rmula cuadr[aá]tica\b/],
+    ['square', /\bcompleting the square\b|\bcompletando el cuadrado\b/], ['roots', /\bsquare roots?\b|\bra[ií]z cuadrada\b|\bra[ií]ces cuadradas\b/],
+    ['graphing', /\bby graphing\b|\bgraficando\b/], ['substitution', /\bsubstitution\b|\bsustituci[oó]n\b/], ['elimination', /\belimination\b|\beliminaci[oó]n\b/]];
+  function spMethod(P) {
+    var t = String(P.raw || '').toLowerCase();
+    return SP_METHODS.filter(function (m) { return m[1].test(t); }).map(function (m) { return m[0]; }).join(',');
+  }
+  function spData(P) {
+    var d = P.data || {}, num = function (a, b) { return a - b; };
+    var pairs = d.pairs ? d.pairs.map(function (p) { return p.slice(); }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }) : null;
+    return spPlain({ values: d.values ? d.values.slice().sort(num) : null, pairs: pairs, asks: (d.asks || []).slice().sort(), plot: d.plot || null,
+      count: d.count == null ? null : d.count, bins: d.bins || null, width: d.width == null ? null : d.width, strength: !!d.strengthAsked });
+  }
+  function spFuncs(A, B) {
+    var fa = A.funcs || {}, fb = B.funcs || {}, da = fa.defs || {}, db = fb.defs || {};
+    var na = Object.keys(da).sort(), nb = Object.keys(db).sort();
+    if (na.join() !== nb.join()) return false;
+    if (spPlain(fa.points || {}) !== spPlain(fb.points || {}) || spPlain(A.ask) !== spPlain(B.ask) || spPlain(A.shape || null) !== spPlain(B.shape || null)) return false;
+    return na.every(function (n) {
+      var r1 = da[n] && da[n].raw, r2 = db[n] && db[n].raw;
+      return r1 != null && r2 != null && (spTextKey({ raw: r1 }) === spTextKey({ raw: r2 }) || spExprSame(r1, r2));
+    });
+  }
+  function spLetter(P) { return String((typeof P.target === 'string' ? P.target : P.variable) || ''); }
+  function sameProblem(A, B) {
+    if (!A || !B) return false;
+    if (!A.ok || !B.ok) return !A.ok && !B.ok && spTextKey(A) !== '' && spTextKey(A) === spTextKey(B);
+    // the instruction
+    if (A.kind !== B.kind || (A.verb || '') !== (B.verb || '') || (A.mode || '') !== (B.mode || '')) return false;
+    if (spLetter(A) !== spLetter(B)) return false;
+    if ((A.variables || []).slice().sort().join() !== (B.variables || []).slice().sort().join()) return false;
+    if ((A.round ? A.round.place : 0) !== (B.round ? B.round.place : 0)) return false;
+    if (spMethod(A) !== spMethod(B)) return false;
+    var ea = A.evaluate, eb = B.evaluate;
+    if (!!ea !== !!eb) return false;
+    if (ea && (ea.variable !== eb.variable || Math.abs(ea.value - eb.value) > 1e-12 * Math.max(1, Math.abs(ea.value)) || !spExprSame(ea.expression, eb.expression))) return false;
+    // the math, by kind
+    switch (A.kind) {
+      case 'statement': case 'literal': case 'system':
+        return spStatement(A.stmt, B.stmt);
+      case 'expr':
+        return ea ? true : !!A.expr && !!B.expr && spExprSame(A.expr.text, B.expr.text);
+      case 'func':
+        return spFuncs(A, B);
+      case 'data':
+        return spData(A) === spData(B);
+      case 'vertex-point': case 'vertex-form':
+        return spPlain(A.asks || null) === spPlain(B.asks || null) &&
+          !!A.expr && !!B.expr && spExprSame(A.expr.text, B.expr.text);
+      case 'expwrite':
+        return (A.fname || '') === (B.fname || '') && !!A.seq === !!B.seq && !!A.recursive === !!B.recursive && spPlain(A.ew || null) === spPlain(B.ew || null);
+      default:   // words, classify, interpret, graph and any later kind: the same text
+        return spTextKey(A) !== '' && spTextKey(A) === spTextKey(B);
+    }
+  }
+
   return { plan: plan, menu: menu, visual: visual, example: example, families: FAMILIES, builders: Object.keys(BUILD),
-    moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills };
+    moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills,
+    readProblem: readProblem, sameProblem: sameProblem };
 }));
 
 </script>
@@ -31601,12 +31794,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     if (clWaits(r)) return;   // a one-word classification counts once its reason is picked (extension 7)
     if (inWaits(r)) return;   // a meaning question counts once the student's own words are saved (Part 4, item 14)
     if (A.progressed) {   // solved again (checked again, fixed, or after Clear): the same strip (the used skills of these lines)
-      if (A.stripInfo) {
-        var was = state.strip;
-        state.strip = stripRecord(r, A.stripInfo);
-        // the skills the student named ("★ You named", the named color) stay for the same problem, never another one's
-        if (was && was.named && was.key === state.strip.key) state.strip.named = was.named.slice();
-      }
+      if (A.stripInfo) state.strip = stripRecord(r, A.stripInfo);   // with the skills named for this work (stripRecord)
       return;
     }
     A.progressed = true;
@@ -31631,11 +31819,16 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   // the skills of the steps moveTaken was sure about, never a guess. Display only: the solve above counted toward the
   // problem's own skills, as before. `nameable`: naming the skills was offered for this problem when it was finished, so
   // the card waits (stripHidden) until the student names them or asks to see them. `sig`: the finished work (nmSig) the
-  // used set belongs to; the card shows it only while the sheet's last check is that work (stripFresh). Memory only.
+  // used set belongs to; the card shows it only while the sheet's last check is that work (stripFresh). `named`: the
+  // skills the student named for this same work ("★ Named on your own", the named color), from tree.nmNamedSig by the
+  // work's sig, so they follow the finished work: checked again, flagged and fixed, or cleared and written again, the
+  // marks come back; other lines for the same problem ("x = 2" alone) have none. Memory only.
   // Its numbers live only in src/tree-config.js (usedSkills); without it, the display is on with no small maps.
   function usCfg() { var C = window.StepCheckTreeConfig && window.StepCheckTreeConfig.usedSkills; return C || {}; }
   function stripRecord(r, info) {
     var out = { key: problemKey(), pkey: progressKey(), sig: nmSig(r), skill: info.skill, clean: info.clean, guess: info.guess, used: [info.skill], steps: [], nameable: false };
+    var nm = tree.nmNamedSig && Object.prototype.hasOwnProperty.call(tree.nmNamedSig, out.sig) ? tree.nmNamedSig[out.sig] : null;
+    if (nm && nm.length) out.named = nm.slice();
     if (usCfg().light === false) return out;   // the main skill alone, as before
     try { out.nameable = nmOffered(r); } catch (e) { out.nameable = false; }
     var u = null;
@@ -31649,52 +31842,41 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   // or asked to see them ("Show the skills it used", usReveal)
   function nmNamedAll(pkey) { return !!(tree.nmXpKeys && tree.nmXpKeys[pkey + '|all']); }
   function nmShownFor(pkey) { return !!(tree.nmShown && tree.nmShown[pkey]); }
-  // The problem as the engine reads it, for "Show the skills it used": what it asks (S.analyzeProblem's kind, its verb,
-  // the letter it solves for or the letters of a system, "for x = 3" with the expression it fills in, "Subtract A from
-  // B", a rounding place, a function question's ask, a vertex question's asks, a story) and its math (the normalized
-  // body with every space taken out, lowercased, and a "*" dropped between a number or ")" and a letter or "(", never
-  // between two numbers or after an exponent). So "3x+5x+4=20", "Solve 3x + 5x + 4 = 20", "3*x + 5*x + 4 = 20" and
-  // "3·x + 5·x + 4 = 20" are one problem, while "Solve for x:" and "Solve for y:" of the same equation, "Factor 6x + 9"
-  // and "Simplify 6x + 9", or one expression evaluated for x and for t are not. Known limits: the sides swapped
-  // ("20 = 3x + 5x + 4") or the terms in another order ("5x + 3x + 4 = 20") read as another problem; that would need
-  // the engine to compare the problems, and such a problem is a little new work. Memory only; never sent. progressKey
-  // stays as it is, so solve credit and the done rule are unchanged.
-  function nmCanonMath(s) {
-    s = String(s == null ? '' : s).replace(/\s+/g, '').toLowerCase();
-    return s.replace(/(\^?)(\d+(?:\.\d+)?|\))\*(?=[a-z(])/g, function (all, up, left) { return up ? all : left; });
-  }
-  var nmCanonLast = null;
-  function nmCanon() {
-    var text = problemText() || '', word = wordProblem() ? 1 : 0;
-    if (nmCanonLast && nmCanonLast.text === text && nmCanonLast.word === word) return nmCanonLast.key;
+  // "Show the skills it used" was pressed for the problem on the sheet, by its key (nmShownFor) or as the same problem
+  // typed again another way: each reveal keeps the revealed problem's reading (tree.nmRevealed: its key and
+  // NX.readProblem of its text, a word problem's hidden target, never its story) and the problem on the sheet is
+  // compared with each one by src/steps.js sameProblem. The engine reads both: the same instruction (kind, verb, the
+  // letter solved for, "for x = 3", rounding, method, function and data asks) and the same math (an equation's L − R
+  // equal to ±(L − R) of the other, a system equation by equation in any order, an expression as itself, each side
+  // written with the same numbers and letters), so swapped sides, terms in another order, redundant parentheses, "*" or
+  // not, x·x and x², 20.0 and 20, "x = +4", "," or ";" or "and" in a system, "Subtract A from B" and B − (A), and a bank
+  // word problem and its target typed in are each one problem, while a step already done (8x + 4 = 20 for
+  // 3x + 5x + 4 = 20), mean and mode of one list, and another f with the same g are not. Two problems the engine can't
+  // read are the same only with the same text. Two bank problems block each other only when sameProblem says they are
+  // the same math (no two of the bank's problems are: test/steps.js). This (in nmOffered) is what keeps naming, and so
+  // naming XP, from coming back after a reveal; the spent XP keys in usReveal and nmCheck's own refusal are defense in
+  // depth. A reading is kept per text and the last answer per sheet; memory only, never sent. progressKey stays as it
+  // is, so solve credit and the done rule are unchanged.
+  var nmReads = {}, nmReadsN = 0, nmSameLast = null;
+  function nmRead(text) {
+    text = String(text || '');
+    if (Object.prototype.hasOwnProperty.call(nmReads, text)) return nmReads[text];
+    if (nmReadsN >= 200) { nmReads = {}; nmReadsN = 0; }
     var P = null;
-    try { P = S.analyzeProblem(text); } catch (e) { P = null; }
-    var parts;
-    if (P && P.ok && typeof P.normalized === 'string') {
-      var ev = P.evaluate, sf = P.subtractFrom, ask = P.ask, asks = P.asks;
-      parts = ['k=' + (P.kind || ''), 'v=' + (P.verb || ''), 'for=' + (P.target || P.variable || ''), P.variables ? 'vars=' + P.variables.join(',') : '',
-        ev ? 'ev=' + ev.variable + ':' + nmCanonMath(ev.valueText != null ? ev.valueText : ev.value) + ':' + nmCanonMath(ev.expression) : '',
-        sf ? 'from' : '', P.round ? 'round=' + P.round.place : '', ask ? 'ask=' + (ask.mode || '') + ':' + (ask.name || '') : '',
-        asks ? 'asks=' + (asks.point ? 'p' : '') + (asks.extreme ? 'e' : '') : '', word ? 'story' : '', 'm=' + nmCanonMath(P.normalized)];
-    } else parts = ['raw', word ? 'story' : '', 'm=' + nmCanonMath(S.normalize(text))];
-    var key = 'canon:' + parts.filter(Boolean).join('|').toLowerCase();
-    nmCanonLast = { text: text, word: word, key: key };
-    return key;
+    try { P = NX && NX.readProblem ? NX.readProblem(text) : null; } catch (e) { P = null; }
+    nmReadsN++;
+    return (nmReads[text] = P);
   }
-  // "Show the skills it used" was pressed for the problem on the sheet: by its key, or by its canonical form (nmCanon).
-  // tree.nmCanonShown[canon] holds where each reveal of that form came from: 'typed' for a typed (or made) problem, the
-  // bank id for a bank problem. A typed problem is blocked by any reveal of its form; a bank problem by a reveal of its
-  // own id or of its form typed, never by another bank id (two bank problems are always two problems). This (in
-  // nmOffered) is what keeps naming, and so naming XP, from coming back after a reveal; the spent XP keys in usReveal
-  // and nmCheck's own refusal are defense in depth.
-  function nmCanonSource(pkey) { return state.topic === 'custom' || state.topic === 'path' || /^(typed|path|which):/.test(pkey) ? 'typed' : pkey; }
   function nmShownNow() {
-    var pk = progressKey();
-    if (nmShownFor(pk)) return true;
-    var rec = tree.nmCanonShown && tree.nmCanonShown[nmCanon()];
-    if (!rec) return false;
-    var src = nmCanonSource(pk);
-    return src === 'typed' ? true : !!(rec.typed || rec[src]);
+    if (nmShownFor(progressKey())) return true;
+    var list = tree.nmRevealed || [];
+    if (!list.length || !NX || !NX.sameProblem) return false;
+    var text = problemText() || '';
+    if (nmSameLast && nmSameLast.text === text && nmSameLast.n === list.length) return nmSameLast.same;
+    var P = nmRead(text), same = false;
+    for (var i = 0; P && !same && i < list.length; i++) { try { same = !!NX.sameProblem(list[i].P, P); } catch (e) { same = false; } }
+    nmSameLast = { text: text, n: list.length, same: same };
+    return same;
   }
   // the used set belongs to the work the sheet's last check finished: a later check that flags a line or leaves the work
   // unfinished brings back the card as it was before used skills (the main skill alone, no note, no button)
@@ -31719,8 +31901,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     if (!Sp || !stripHidden(Sp)) return;
     var shown = tree.nmShown || (tree.nmShown = {});
     shown[Sp.pkey] = true;
-    var cs = tree.nmCanonShown || (tree.nmCanonShown = {}), ck = nmCanon();
-    (cs[ck] || (cs[ck] = {}))[nmCanonSource(Sp.pkey)] = true;   // the same problem typed again another way (nmShownNow)
+    (tree.nmRevealed || (tree.nmRevealed = [])).push({ pkey: Sp.pkey, P: nmRead(problemText()) });   // the same problem typed again (nmShownNow)
     var gk = tree.nmXpKeys || (tree.nmXpKeys = {});
     gk[Sp.pkey + '|all'] = true;
     Sp.steps.forEach(function (n) { gk[Sp.pkey + '|' + n] = true; });
@@ -31817,8 +31998,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   function renderStrip() {
     var el = $('tree-strip');
     if (!el) return;
-    var words = stripText(), named = words && state.strip.named && state.strip.named.length ? state.strip.named : [];
-    var Sp = state.strip, hidden = words ? stripHidden(Sp) : false, lit = words ? stripLit() : [];
+    var words = stripText(), Sp = state.strip, hidden = words ? stripHidden(Sp) : false, lit = words ? stripLit() : [];
+    // the named marks of this work, only while the card shows this work, and only for skills lit now
+    var named = words && Sp.named && stripFresh(Sp) ? Sp.named.filter(function (id) { return lit.indexOf(id) >= 0; }) : [];
     // the "This problem used" line: every lit skill, or after a reveal even the main skill alone (so a one-skill problem's
     // line can come and go while the lit skills stay the same); the sig holds everything the card is drawn from
     var line = !!words && !hidden && (lit.length > 1 || (stripFresh(Sp) && nmShownNow()));
@@ -33794,7 +33976,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     gk[NM.pkey + '|all'] = true;
     NM.out = out; NM.phase = 'done'; NM.status = '';
     nmStopPicking();
-    if (state.strip && state.strip.key === NM.key) state.strip.named = out.lit.slice();
+    (tree.nmNamedSig || (tree.nmNamedSig = {}))[NM.sig] = out.lit.slice();   // the named marks follow this work (stripRecord)
+    if (state.strip && state.strip.sig === NM.sig) state.strip.named = out.lit.slice();
     renderTree();
     renderNameBar();
     renderFeedback();
