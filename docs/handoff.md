@@ -1544,7 +1544,7 @@ skills of the steps `moveTaken` was sure about. This step shows them. No skill n
       Browser checks 1,350 → 1,358 (section 4t 152 → 160: the repro, the results with focus, no naming XP again, the other
       problem's own box, nothing stored or sent, and the practice note for other lines); each failed before its fix.
 
-## Used skills count toward finishing them (November 7, 2026; branch `step-k-used-credit`, PR #PRNUM)
+## Used skills count toward finishing them (November 7, 2026; branch `step-k-used-credit`, PR #50)
 
 The owner decided that the skills a problem *used* should count toward finishing them, not only the problem's own listed
 skills. A finished problem now counts toward its listed skills plus the skills of the steps `src/steps.js` `skillsUsed`
