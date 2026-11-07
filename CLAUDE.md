@@ -108,6 +108,18 @@ the student fixes it themselves. See `README.md` for the full picture and
   practiced" (`state.strip.named`), and the drawer says "Named it on your own: n". "Different" names the student's own
   terms for combine like terms (`nmCombined`, from `StepCheck.terms`). The hand-off rows add "named it: matched / close /
   different / not sure" and each different pick (English, ids and labels only). `NM` lives in memory only.
+  Used skills light up (branch `step-h-used-skills`): after a finished problem "What you just practiced" lights every skill
+  the problem used, `src/steps.js` `skillsUsed` on the student's own lines through the naming's own call (`nmUsed`, kept for
+  the last work), recorded on the strip by `stripRecord` (`used`, the main skill first; `steps`; `nameable`). The main
+  skill is starred and "(main)", the others are diamonds on the mini-maps and "◆" buttons in "This problem used: …."
+  (`usLine`; each opens the skill on the tree); the main skill's region gets the card's map, up to `usedSkills.maxRegions`
+  other regions a small one each ("Also used in:"). While naming is offered for the problem and not yet done
+  (`stripHidden`: `nameable`, no `tree.nmXpKeys[key|all]`, no `tree.nmShown[key]`), only the main skill lights, with "Name
+  the skills to see every skill this problem used." and "Show the skills it used" (`usReveal`: the full set, and the
+  naming of that problem ends with no naming XP: `tree.nmShown` turns `nmOffered` off for it and its XP keys are spent).
+  On the tree the lit skills carry "◆ Just used" (`treeDecorate`, `usedOnTree`; none while the tree is the naming's
+  picker); it goes with the strip. Display only: a solve counts toward the problem's own skills, as before. The switches
+  are `usedSkills` in `src/tree-config.js` (`light: false` brings back the main skill alone); the words are the `us-` keys.
 - `src/style.css`, `src/shell.html` – styles (light/dark CSS variables) and markup.
 - `src/pictures.js` – visual models (algebra tiles, term groups, number line, symbol
   chips, labeled shapes), all drawn from `StepCheck.terms()`. UMD (`window.StepCheckPictures`),
@@ -181,7 +193,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   later caller (Part B) uses to open the tree as a skill picker (taps call onPick, "used again" chips, and `details(el, id)`
   fills the drawer while picking in place of the page's panel and the goal box; the picker UI is `src/app.js`'s).
   "What you just practiced" on the Practice tab (`renderStrip` in `src/app.js`, `#tree-strip`) draws `miniMap()` with the
-  skill lit, its region and Part 1's strip words.
+  skill lit, its region and Part 1's strip words (and, since "Used skills light up", every skill the problem used).
 - `scripts/tree-explorer-data.js` – builds the explorer's one data blob from the real files (read only): the map, Spanish
   names, branch names, every bank and pool problem with its skills and planted mistake (a hand-written problem's is the
   one the engine names on its sample, worked out here so the page needs no math.js), the catalog labels, per-skill counts
@@ -342,7 +354,11 @@ the student fixes it themselves. See `README.md` for the full picture and
   section 4s, `E2E_ONLY=own`: the box, the kind note and its forms, the photo path with the mock and hidden with the AI off, type → solve
   → each step named on the tree → the whole → check, the picker never opening on the checker's region, the feedback, counts, XP, the lit
   skill, the done rule unchanged, the teacher card rows, keyboard only, Spanish, 320 and 390 px, dark, forced colors, nothing stored or
-  sent, five-field "custom" class bodies) and the skill tree explorer (the map and each branch against the model,
+  sent, five-field "custom" class bodies), used skills on "What you just practiced" (section 4t, `E2E_ONLY=used`: the main skill
+  alone and the note while naming is offered, the full set after "Check my skills", "Show the skills it used" ending the naming
+  with no XP even after Clear, a bank problem named before, "Just used" on the tree and cleared with the card, the progress
+  record the same with `usedSkills.light` off, keyboard only, Spanish, 320 / 390 px, dark, forced colors, nothing stored or sent)
+  and the skill tree explorer (the map and each branch against the model,
   keyboard only, problems, standards, the student preview, notes, 320 to 1280 px, dark, forced colors, Spanish).
 - `test/wording.js` – every student-facing string in both languages (strings, hints, stories, examples, warm-ups,
   engine messages): at most two sentences (a story at most three plus the question), never "wrong", "incorrect" or

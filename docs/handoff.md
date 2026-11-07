@@ -1313,6 +1313,71 @@ dependency, no math.js change, no new AI channel or endpoint, nothing new stored
   Tests: "What's next?" (with the naming core) 253,857 → 254,930 checks, game 847 → 849, browser 1,183 (this branch after
   merging Part A's review fixes) → 1,197, and 1,198 with Part A's late-fonts check merged in.
 
+## Used skills light up (November 7, 2026; branch `step-h-used-skills`, PR #PRNUM)
+
+The owner asked that "What you just practiced" light every skill a problem used, not only its main skill. The checker
+already knew them: `src/steps.js` `skillsUsed(P, lines, {skills, map, word})` gives the problem's own skills plus the
+skills of the steps `moveTaken` was sure about. This step shows them. No skill node, link, done rule or save code changed
+(save code v1 loads as before), no dependency, no math.js change, nothing new stored or sent, no new AI call.
+
+- **What lights up:** after a finished problem, `skillsUsed` on the student's own correct lines, through the same call
+  the naming uses (`nmUsed` in `src/app.js`, which `nmBuild` now calls too; it keeps the last answer by the work's
+  signature, memory only). `stripRecord` puts it on the strip (`used`: the main skill first, then the problem's other
+  skills, then the step skills; `steps`; `nameable`). Never a skill a step wasn't sure of (a line that doesn't follow
+  adds nothing, and neither does any line after it).
+- **What a student sees** (screenshots in the PR):
+  - *Naming not offered* (the practice path, a meaning question, a classification, a graph, or a problem the student
+    already named or asked to see): every used skill at once. The main skill's region gets the card's mini-map with the
+    main skill starred and the other used skills there as diamonds; the line "This problem used: ★ {main} (main), ◆ {a},
+    ◆ {b}." (each name a button that opens it on the tree); "Open it on your tree" still opens the main skill.
+  - *Naming offered and not done yet*: only the main skill lights, as before, and the card says "Name the skills to see
+    every skill this problem used." with **Show the skills it used** (its description: "This ends naming for this
+    problem, with no naming XP."). After **Check my skills** the full set lights.
+  - *Show the skills it used*: the full set at once, focus on the line of skills; "Which skills did you use?" goes away
+    for that problem (`tree.nmShown`, so `nmOffered` is false for it), an open naming bar closes, and the problem's XP
+    keys (`tree.nmXpKeys`, each step and the whole) are spent, so seeing the skills is never a way to name them for XP:
+    Clear and solve it again and naming is still not offered. `nmCheck` refuses too, if it is ever reached.
+  - *Several regions* (decision 2): one small map per extra region, at most `usedSkills.maxRegions` (3), under "Also used
+    in:" below the main map, each with its region's name; the words name every used skill anyway. I chose small maps
+    over region chips: at 320 px they stack under the main map (200 px wide at most) and still show where the skill sits
+    in its region; the line of skill buttons carries the names. No bank problem uses more than two regions today, so in
+    practice there is at most one extra map.
+  - *On the tree*: the lit skills carry "◆ Just used" (words and an icon; in their button's label too) while the card
+    shows; none while the tree is the naming's picker (a tag there would give the answers away), only the main skill while
+    the card waits. It goes with the card (Clear, a new problem), memory only.
+  - The mini-map's picture label lists every lit skill ("Map of Equations and inequalities. Lit: … (main), …."); a card
+    with the main skill alone keeps the old label. The card is still one `role="status"` region, drawn again only when its
+    words change.
+- **Credit doesn't change** (decision 6): display only. A solve counts toward the problem's own skills, as before. I did
+  not add a `usedSkillsCount` switch: it would change what a solve counts toward, so it is a follow-up for the owner to
+  decide (`progressCheck` would send the step skills in the `solved` event; `test/progress.js` and the done rule's
+  tests would need to cover it). The one switch added is `usedSkills.light` (default true; false brings back the main
+  skill alone), which the browser test uses to show the progress record is the same either way.
+- **Words added** (English | Spanish): "This problem used: {list}." | "Este problema usó: {list}."; "{skill} (main)" |
+  "{skill} (principal)"; "Name the skills to see every skill this problem used." | "Nombra las habilidades para ver todas
+  las que usó este problema."; "Show the skills it used" | "Mostrar las habilidades que usó"; "This ends naming for this
+  problem, with no naming XP." | "Así terminas de nombrar en este problema, sin XP por nombrar."; "Map of {branch}. Lit:
+  {list}." | "Mapa de {branch}. Iluminadas: {list}."; "Also used in:" | "También usó:"; "Just used" | "Recién usada". The
+  skill buttons reuse "Open {skill} on your tree" | "Abrir {skill} en tu árbol". The `us-` keys are linted with the others.
+- **Files:** `src/app.js` (`nmUsed`, `stripRecord`, `stripHidden`, `stripLit`, `usedOnTree`, `usReveal`, `usLine`,
+  `practicedMap(id, named, used, unit)`, `renderStrip`, `treeDecorate`, `nmOffered`, `nmCheck`), `src/tree-config.js`
+  (`usedSkills`), `src/strings.js` (`us-` keys), `src/style.css`, `test/steps.js` (the hand cases and the bank count),
+  `test/strings-selftest.js` (lints `us-`), `test/e2e.js` (section 4t, `E2E_ONLY=used`; `newPage` takes `init`, a script run
+  before the page's own), CLAUDE.md, `.github/copilot-instructions.md`.
+- **How many problems light more than one skill:** 280 of the 1,342 bank problems on their own solutions (38 of the 64
+  hand-written ones, 242 of the 1,278 pool ones); 238 of them across two regions (none across three). `test/steps.js`
+  prints it.
+- **Tests:** `npm run check` all pass. "What's next?" (with the naming core) 254,930 → 256,279 checks (the used-skills hand
+  cases: `3x + 5x + 4 = 20`, `2(x + 3) = 14`, a system, two quadratics, a meaning question, a line that doesn't follow; and
+  every bank problem's set starts with its main skill); strings lint 561 → 569 keys (2,819 → 2,827 translated); wording
+  9,083 → 9,099 strings (31,319 → 31,367 checks); browser checks 1,198 → 1,244 (46 new in section 4t: naming offered before and
+  after, "Show the skills it used" with no XP even after Clear, a bank problem named before, "Just used" on the tree and
+  cleared, the progress record the same with the display off, Spanish, 320 / 390 px, dark, forced colors with reduced
+  motion, keyboard only, nothing stored or sent, no page errors). One older check ("What you just practiced" in section 4f)
+  now reads the card's "Open it on your tree" button by its class, since the card can also hold "Show the skills it used".
+- **Check by hand:** the screenshots (naming offered before and after, naming not offered, two regions; 1280 and 390 px,
+  light and dark; Spanish; "Just used" on the tree) are listed in the PR.
+
 ## Planned next work (from `docs/starter-issues.md`)
 
 - **#11 Engine gaps:** done in steps 9a and 9b, except one item:
