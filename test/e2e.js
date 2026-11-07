@@ -1836,7 +1836,51 @@ async function usedChecks(browser) {
     await page.waitForTimeout(150);
     n = await named();
     ok('used (named follow): after Clear, other lines for the same problem: no named row and no counts', n.row === '' && n.dots === '' && n.counts === '', JSON.stringify(n));
+    // the card shows every skill then (the problem was named), and the box agrees: naming these lines is practice
+    const other = await page.evaluate(() => ({ again: (document.querySelector('#nm-offer .nm-offer__again') || {}).textContent || '', btn: (document.getElementById('nm-open') || {}).textContent || '', line: (document.getElementById('us-line') || {}).textContent || '' }));
+    ok('used (named follow): other lines for a problem already named: the card lists every skill and the box says naming them is just for practice',
+      other.line.includes(SK('found-one-step-equation')) && other.again === 'You named the skills of this problem before. Naming these lines is just for practice.' && other.btn === 'Name the skills', JSON.stringify(other));
     ok('used (named follow): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // (14) the naming box and the card agree after another problem's naming: name 3x + 5x + 4 = 20, open the naming of
+  // 2x + 3 = 7 (it replaces the naming in progress), then the first work again: the card's "Named on your own" row and
+  // the box's counts with "See your skills" (its results, no naming XP again), never a fresh "Name the skills"
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const sent = [];
+    page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+    await ownType(page);
+    await ownSolve(page);
+    await usedNameBoth(page);
+    const box = () => page.evaluate(() => ({ counts: (document.querySelector('#nm-offer .nm-offer__counts') || {}).textContent || '', btn: (document.getElementById('nm-open') || {}).textContent || '',
+      row: (document.getElementById('tree-strip-named') || {}).textContent || '', dots: Array.from(document.querySelectorAll('#tree-strip .is-named')).map((d) => d.dataset.id).sort().join() }));
+    const b0 = await box();
+    ok('used (box agrees): after naming, the box has the counts and "See your skills", the card the named row', b0.counts.startsWith('Match 3') && b0.btn === 'See your skills' && b0.row.includes(SK('lin-combine-first')), JSON.stringify(b0));
+    await usSolve(page, '2x + 3 = 7', ['2x = 4', 'x = 2']);
+    await page.click('#nm-open');
+    await page.waitForSelector('#nm-bar-title');
+    await page.click('#view-tab-practice');
+    await usSolve(page, OWN_PROBLEM, OWN_LINES);
+    let b = await box();
+    await page.click('#view-tab-tree');   // the XP after the solve (a solve again earns its own XP, as before), on the tree tab's HUD
+    const x0 = await xp(page);
+    await page.click('#view-tab-practice');
+    ok('used (box agrees): the named work again after another problem\'s naming: the card\'s named row and the box\'s counts and "See your skills"',
+      b.row === b0.row && b.dots === b0.dots && b.counts === b0.counts && b.btn === 'See your skills' && !(await page.$('#nm-offer .nm-offer__again')), JSON.stringify(b));
+    await page.click('#nm-open');
+    await page.waitForSelector('#nm-results-title');
+    const res = await page.evaluate(() => ({ f: document.activeElement.id, m: document.querySelector('#tree-name .nm-counts').dataset.m, check: !!document.getElementById('nm-check') }));
+    ok('used (box agrees): "See your skills" shows that naming\'s results (focus on them), with no naming to do again', res.f === 'nm-results-title' && res.m === '3' && !res.check, JSON.stringify(res));
+    await page.click('#nm-back');
+    ok('used (box agrees): "See your skills" and back earn no naming XP again', (await xp(page)) === x0, x0 + ' -> ' + (await xp(page)));
+    // the other problem's naming, left open, is still there to finish (its own box)
+    await usSolve(page, '2x + 3 = 7', ['2x = 4', 'x = 2']);
+    b = await box();
+    ok('used (box agrees): the other problem\'s box offers its own naming again', b.counts === '' && /Name the skills|Keep naming/.test(b.btn), JSON.stringify(b));
+    const st = await storageOf(page);
+    ok('used (box agrees): nothing is stored (only the teacher-view toggle may be) and nothing is sent', st.local.every((k) => k === 'stepcheck-teacher') && st.session === 0 && sent.length === 0, JSON.stringify(st) + ' ' + sent.join(', '));
+    ok('used (box agrees): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
   // ---- naming not offered: a bank meaning question lights its skill at once with no note; a bank problem named

@@ -902,6 +902,7 @@
     // nm-what-combine-terms names the student's own terms ({terms}: "3x and 5x", joined with nm-and) when the engine reads them
     'nm-open-title': 'Which skills did you use?',
     'nm-open-note': 'Name each step on your skill tree, then the whole problem.',
+    'nm-open-again': 'You named the skills of this problem before. Naming these lines is just for practice.',
     'nm-open-btn': 'Name the skills',
     'nm-resume-btn': 'Keep naming',
     'nm-see-btn': 'See your skills',
@@ -2113,6 +2114,7 @@
     'nm-what-interpret': 'decir qué significa en la historia',
     'nm-open-title': '¿Qué habilidades usaste?',
     'nm-open-note': 'Nombra cada paso en tu árbol de habilidades y luego todo el problema.',
+    'nm-open-again': 'Ya nombraste las habilidades de este problema. Nombrar estas líneas es solo para practicar.',
     'nm-open-btn': 'Nombrar las habilidades',
     'nm-resume-btn': 'Seguir nombrando',
     'nm-see-btn': 'Ver tus habilidades',

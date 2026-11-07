@@ -15484,6 +15484,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     // nm-what-combine-terms names the student's own terms ({terms}: "3x and 5x", joined with nm-and) when the engine reads them
     'nm-open-title': 'Which skills did you use?',
     'nm-open-note': 'Name each step on your skill tree, then the whole problem.',
+    'nm-open-again': 'You named the skills of this problem before. Naming these lines is just for practice.',
     'nm-open-btn': 'Name the skills',
     'nm-resume-btn': 'Keep naming',
     'nm-see-btn': 'See your skills',
@@ -16695,6 +16696,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'nm-what-interpret': 'decir qué significa en la historia',
     'nm-open-title': '¿Qué habilidades usaste?',
     'nm-open-note': 'Nombra cada paso en tu árbol de habilidades y luego todo el problema.',
+    'nm-open-again': 'Ya nombraste las habilidades de este problema. Nombrar estas líneas es solo para practicar.',
     'nm-open-btn': 'Nombrar las habilidades',
     'nm-resume-btn': 'Seguir nombrando',
     'nm-see-btn': 'Ver tus habilidades',
@@ -33778,14 +33780,24 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       at: 0, picks: used.steps.map(function () { return []; }), unsure: used.steps.map(function () { return false; }), adding: false,
       extra: [], removed: [], phase: used.steps.length ? 'step' : 'whole', out: null, status: '', active: false };
   }
-  // "Which skills did you use?" under "You solved it"
+  // a naming already checked for this finished work (the card's tree.nmNamedSig names the same work): kept by its sig in
+  // tree.nmDone (memory only), so the box and the card agree even after another problem's naming replaced NM
+  function nmDoneFor(sig) {
+    if (!tree.nmNamedSig || !Object.prototype.hasOwnProperty.call(tree.nmNamedSig, sig)) return null;
+    var d = tree.nmDone && Object.prototype.hasOwnProperty.call(tree.nmDone, sig) ? tree.nmDone[sig] : null;
+    return d && d.out ? d : null;
+  }
+  // "Which skills did you use?" under "You solved it": the naming of this work (going, or checked: its counts and "See
+  // your skills", never a fresh offer once it was checked); other lines for a problem already named say naming them is
+  // practice (the card shows the full set then, and the spent XP keys give no naming XP again)
   function nmOfferBox(body, r) {
     if (!nmOffered(r)) return;
-    var mine = NM && NM.sig === nmSig(r) ? NM : null;
+    var sig = nmSig(r), mine = NM && NM.sig === sig ? NM : nmDoneFor(sig);
     var box = h('div', { class: 'nm-offer', id: 'nm-offer' }, h('span', { class: 'nm-offer__icon', 'aria-hidden': 'true', text: '▲' }));
     var col = h('div');
     col.appendChild(h('h3', { class: 'nm-offer__title', text: t('nm-open-title') }));
     if (mine && mine.out) col.appendChild(h('p', { class: 'nm-offer__counts', text: t('nm-counts', mine.out.counts) }));
+    else if (nmNamedAll(progressKey())) col.appendChild(h('p', { class: 'nm-offer__again', text: t('nm-open-again') }));
     else col.appendChild(h('p', { text: t('nm-open-note') }));
     col.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'nm-open', 'data-fk': 'nm-open', onclick: nmOpen },
       mine && mine.out ? t('nm-see-btn') : mine && (mine.picks.some(function (p) { return p.length; }) || mine.unsure.some(Boolean)) ? t('nm-resume-btn') : t('nm-open-btn')));
@@ -33795,7 +33807,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   function nmOpen() {
     var r = state.result;
     if (!nmOffered(r)) return;
-    if (!NM || NM.sig !== nmSig(r)) { nmStopPicking(); NM = nmBuild(r); }
+    if (!NM || NM.sig !== nmSig(r)) { nmStopPicking(); NM = nmDoneFor(nmSig(r)) || nmBuild(r); }   // a checked naming shows its results
     if (!NM) return;
     NM.active = true;
     var target = tree.nameLastUnit ? '#branch-' + tree.nameLastUnit : '#map';
@@ -33803,7 +33815,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     showView('tree');
     nmTree(true);
     renderNameBar();
-    nmFocus('nm-bar-title');
+    nmFocus(NM.phase === 'done' ? 'nm-results-title' : 'nm-bar-title');
   }
   // the tree as the picker: the world map, or the region the student last picked from (never the one the checker expects)
   function nmTree(move) {
@@ -34033,6 +34045,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     NM.out = out; NM.phase = 'done'; NM.status = '';
     nmStopPicking();
     (tree.nmNamedSig || (tree.nmNamedSig = {}))[NM.sig] = out.lit.slice();   // the named marks follow this work (stripRecord)
+    (tree.nmDone || (tree.nmDone = {}))[NM.sig] = NM;   // and so does the naming box's result (nmDoneFor)
     if (state.strip && state.strip.sig === NM.sig) state.strip.named = out.lit.slice();
     renderTree();
     renderNameBar();
