@@ -1441,6 +1441,166 @@ async function usedChecks(browser) {
     ok('used (show): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // ---- review fixes. Type a problem and its lines and check, whether naming is offered or not.
+  const usSolve = async (page, problem, lines) => {
+    if (problem) await ownType(page, problem);
+    await page.click('#btn-clear');
+    await typeLines(page, lines);
+    await page.waitForSelector('#tree-strip[data-sig]');
+  };
+  // (1) a problem that used only its main skill still waits (hiding the note would say no other skill was used); the
+  // reveal draws the line with the main skill alone and focus lands on it, never on the page
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await usSolve(page, '2x = 8', ['x = 4']);
+    let c = await usedCard(page);
+    const main = c.maps.length ? c.maps[0].lit[0] : '';
+    ok('used (one skill): the card still waits with the note and the button, as for any problem with naming offered', !!main && !!c.show && c.wait.includes('Name the skills to see every skill this problem used.') && c.line === '' && c.offer, JSON.stringify(c));
+    await page.focus('#us-show');
+    await page.keyboard.press('Enter');
+    c = await usedCard(page);
+    ok('used (one skill): "Show the skills it used" draws the line with the main skill alone, and focus lands on it', c.line === 'This problem used: ★' + SK(main) + ' (main).' && c.btns.length === 1 && c.btns[0].main && c.btns[0].id === main &&
+      c.focus === 'us-line' && !c.show && c.wait === '' && !c.offer, JSON.stringify(c));
+    ok('used: the card\'s title takes focus as a fallback (tabindex="-1"), so a reveal never drops focus to the page', await page.$eval('#tree-strip .tree-strip__title', (e) => e.id === 'tree-strip-title' && e.getAttribute('tabindex') === '-1'));
+    ok('used (one skill): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // (2) the card follows the work on the sheet: a later check that flags a line, or work no longer finished, brings back
+  // the card as it was before used skills (the main skill alone, no note, no button, only the main skill "Just used")
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await ownType(page);
+    await ownSolve(page);
+    const flagged = async (what) => {
+      const c = await usedCard(page);
+      ok('used (stale, ' + what + '): the card is as before used skills: the main skill alone, no note, no button, no other map', c.maps.length === 1 && c.maps[0].lit.join() === 'lin-combine-first' && c.maps[0].used.length === 0 &&
+        c.wait === '' && !c.show && c.line === '' && c.regions.length === 0 && !c.offer && c.text.includes(SK('lin-combine-first')), JSON.stringify(c));
+      ok('used (stale, ' + what + '): only the main skill is "Just used" on the tree', (await usedTreeTags(page, OWN_USED)).join() === 'lin-combine-first');
+      await page.click('#view-tab-practice');
+    };
+    await page.fill('#line-1', '8x = 17');
+    await page.click('#btn-check');
+    await flagged('a line flagged before the reveal');
+    await page.fill('#line-1', OWN_LINES[1]);
+    await page.click('#btn-check');
+    let c = await usedCard(page);
+    ok('used (stale): finished again, the card waits again with the note and the button', !!c.show && c.wait !== '' && c.offer && c.line === '', JSON.stringify(c));
+    await page.click('#us-show');
+    c = await usedCard(page);
+    ok('used (stale): then "Show the skills it used" lights both', c.btns.length === 2, JSON.stringify(c));
+    await page.fill('#line-1', '8x = 17');
+    await page.click('#btn-check');
+    await flagged('a line flagged after the reveal');
+    await page.fill('#line-1', OWN_LINES[1]);
+    await page.fill('#line-2', '');
+    await page.click('#btn-check');
+    await flagged('work no longer finished');
+    await page.fill('#line-2', OWN_LINES[2]);
+    await page.click('#btn-check');
+    c = await usedCard(page);
+    ok('used (stale): the same work finished again lights both again (the reveal holds)', c.btns.length === 2 && !c.show && !c.offer, JSON.stringify(c));
+    ok('used (stale): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // (3) after "Show the skills it used", the same problem typed again with other spacing or with its verb, or a bank
+  // problem's own text, offers no naming (so no naming XP); the bank problem after its typed text the same
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await ownType(page);
+    await ownSolve(page);
+    const x0 = await xp(page);
+    await page.click('#us-show');
+    for (const v of ['3x+5x+4=20', 'Solve 3x + 5x + 4 = 20', 'solve: 3x + 5x + 4 = 20']) {
+      await usSolve(page, v, OWN_LINES);
+      const c = await usedCard(page);
+      ok('used (retyped "' + v + '"): naming is not offered again and the card lights the full set at once', !c.offer && !(await page.$('#nm-offer')) && !c.show && c.btns.length === 2, JSON.stringify(c));
+    }
+    ok('used (retyped): no naming XP for any of them', (await xp(page)) === x0, x0 + ' ' + (await xp(page)));
+    // a bank problem, then its own text typed in "My own problem"
+    const q1 = PDATA.problems.find((p) => p.id === 'quad-1');
+    await page.click('#tab-quadratic');
+    await page.click('.problem-btn[data-id="quad-1"]');
+    await usSolve(page, null, q1.solution);
+    await page.click('#us-show');
+    await usSolve(page, q1.text, q1.solution);
+    let c = await usedCard(page);
+    ok('used (retyped): a bank problem\'s own text typed after its reveal offers no naming', !c.offer && !c.show && c.btns.length >= 1, JSON.stringify(c));
+    // the other way: a bank problem's text typed and revealed, then the bank problem itself
+    const l8 = PDATA.problems.find((p) => p.id === 'lin-8');
+    await usSolve(page, l8.text, l8.solution);
+    ok('used (retyped): lin-8\'s text typed offers naming before its reveal', !!(await usedCard(page)).offer);
+    await page.click('#us-show');
+    await page.click('#tab-linear');
+    await page.click('.problem-btn[data-id="lin-8"]');
+    await usSolve(page, null, l8.solution);
+    c = await usedCard(page);
+    ok('used (retyped): then the bank problem lin-8 itself offers no naming', !c.offer && !c.show && c.btns.length >= 1, JSON.stringify(c));
+    ok('used (retyped): still no naming XP', (await xp(page)) === x0, x0 + ' ' + (await xp(page)));
+    ok('used (retyped): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // (4) the first card after a finished problem is drawn in a live region that speaks; "Show the skills it used" redraws
+  // the card (and the feedback box) with their live regions quiet and moves focus to the line, so it is read once
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await ownType(page);
+    // every change in the two live regions, with the region's aria-live at that moment (rebuilt from the old values)
+    await page.evaluate(() => {
+      const L = window.__live = { recs: [], init: {} };
+      ['tree-strip', 'feedback-body'].forEach((id) => {
+        const el = document.getElementById(id);
+        L.init[id] = el.getAttribute('aria-live');
+        new MutationObserver((ms) => ms.forEach((m) => { if (m.type === 'childList' || m.target === el) L.recs.push({ id, type: m.type, old: m.oldValue }); }))
+          .observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-live'], attributeOldValue: true });
+      });
+      window.__liveTake = () => {
+        const out = { strip: [], feedback: [], now: {} };
+        const ids = { 'tree-strip': 'strip', 'feedback-body': 'feedback' };
+        Object.keys(ids).forEach((id) => {
+          const recs = L.recs.filter((r) => r.id === id), cur = document.getElementById(id).getAttribute('aria-live');
+          let live = L.init[id];
+          recs.forEach((r, i) => {
+            if (r.type === 'attributes') { const next = recs.slice(i + 1).find((x) => x.type === 'attributes'); live = next ? next.old : cur; } else out[ids[id]].push(live);
+          });
+          out.now[ids[id]] = cur; L.init[id] = cur;
+        });
+        L.recs = [];
+        return out;
+      };
+    });
+    const frames = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 150)))));
+    await ownSolve(page);
+    await frames();
+    let L = await page.evaluate(() => window.__liveTake());
+    ok('used (announce): the first card after a finished problem is drawn in its live region, which speaks', L.strip.length > 0 && L.strip.every((v) => v !== 'off') && L.now.strip !== 'off', JSON.stringify(L));
+    await page.click('#us-show');
+    const during = await page.evaluate(() => document.getElementById('tree-strip').getAttribute('aria-live'));
+    await frames();
+    L = await page.evaluate(() => window.__liveTake());
+    ok('used (announce): "Show the skills it used" redraws the card and the feedback box with their live regions quiet, and focus moves to the line (read once)',
+      L.strip.length > 0 && L.strip.every((v) => v === 'off') && L.feedback.every((v) => v === 'off') && during === 'off' && (await page.evaluate(() => document.activeElement.id)) === 'us-line', JSON.stringify(L) + ' ' + during);
+    ok('used (announce): a moment later both regions speak again', L.now.strip !== 'off' && L.now.feedback === 'polite', JSON.stringify(L.now));
+    // the next finished problem's card is read again
+    await usSolve(page, '2x = 8', ['x = 4']);
+    await frames();
+    L = await page.evaluate(() => window.__liveTake());
+    ok('used (announce): the next problem\'s first card speaks again', L.strip.length > 0 && L.strip.every((v) => v !== 'off'), JSON.stringify(L));
+    ok('used (announce): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // (8) usedSkills.maxRegions (src/tree-config.js) caps the small maps; the line still names every used skill
+  for (const n of [0, 1]) {
+    const init = '(() => { let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return c; }, set(v) { if (v && v.usedSkills) v.usedSkills.maxRegions = ' + n + '; c = v; } }); })();';
+    const { page, ctx, errors } = await newPage(browser, { init });
+    await ownType(page);
+    await ownSolve(page);
+    await page.click('#us-show');
+    const c = await usedCard(page);
+    ok('used (maxRegions ' + n + '): ' + (n ? 'one small map, of Ground work' : 'no small map and no "Also used in:"') + ', and the line still names every used skill',
+      c.btns.map((b) => b.id).join() === OWN_USED.join() && (n === 0 ? c.regions.length === 0 && !c.text.includes('Also used in:') && !(await page.$('#tree-strip .us-map')) : c.regions.join() === 'foundations' && c.text.includes('Also used in:')), JSON.stringify(c));
+    ok('used (maxRegions ' + n + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
   // ---- naming not offered: a bank meaning question lights its skill at once with no note; a bank problem named
   // before lights every used skill at once when it is solved again; the progress record is the same with the display off
   {

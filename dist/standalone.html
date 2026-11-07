@@ -28460,6 +28460,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     // (StepCheckClicked state) and the why question after a problem done on one's own
     path: null, pathProblem: '', pathSet: null, pathPrereq: null, pathAttempt: null, clicked: null, ckWhy: null,
     feedbackLive: false, // the student's own Check found a line to look at: the feedback box speaks even with the panel open
+    liveQuiet: false,    // a redraw the screen reader should not hear again (liveQuiet: "Show the skills it used" moves focus instead)
     morePractice: {},    // section 5: which topic lists show the generated pool ("More practice"); memory only
     guardLog: [],
     teacher: false,
@@ -29959,11 +29960,13 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       if (land) land.focus();
     }
   }
+  // the feedback box speaks politely, except while the picture helper is open or a redraw is kept quiet (liveQuiet)
+  function feedbackLiveValue() { return state.liveQuiet || (exploreIsOpen() && !state.feedbackLive) ? 'off' : 'polite'; }
   function renderFeedbackBox(body) {
     var r = state.result;
     // while the picture helper is open, only its own status line speaks: the feedback box updates quietly, except
     // after the student's own Check of a line that needs another look (its hint is read too; set before the change)
-    body.setAttribute('aria-live', exploreIsOpen() && !state.feedbackLive ? 'off' : 'polite');
+    body.setAttribute('aria-live', feedbackLiveValue());
     // while the flagged line is edited, a picture card stays where it is (V3, decision 6): nothing is read again
     if (r && state.stale && pmKeepWhileEditing(body)) { renderEntry(); return; }
     // the same flagged line, a hint more or a hint on its way: only the coach box's tail changes
@@ -31624,10 +31627,12 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   // student's own lines (nmUsed, the same call naming the skills makes): the problem's skills, the main one first, then
   // the skills of the steps moveTaken was sure about, never a guess. Display only: the solve above counted toward the
   // problem's own skills, as before. `nameable`: naming the skills was offered for this problem when it was finished, so
-  // the card waits (stripHidden) until the student names them or asks to see them. Memory only.
-  function usCfg() { var C = window.StepCheckTreeConfig && window.StepCheckTreeConfig.usedSkills; return C || { light: true, maxRegions: 3 }; }
+  // the card waits (stripHidden) until the student names them or asks to see them. `sig`: the finished work (nmSig) the
+  // used set belongs to; the card shows it only while the sheet's last check is that work (stripFresh). Memory only.
+  // Its numbers live only in src/tree-config.js (usedSkills); without it, the display is on with no small maps.
+  function usCfg() { var C = window.StepCheckTreeConfig && window.StepCheckTreeConfig.usedSkills; return C || {}; }
   function stripRecord(r, info) {
-    var out = { key: problemKey(), pkey: progressKey(), skill: info.skill, clean: info.clean, guess: info.guess, used: [info.skill], steps: [], nameable: false };
+    var out = { key: problemKey(), pkey: progressKey(), sig: nmSig(r), skill: info.skill, clean: info.clean, guess: info.guess, used: [info.skill], steps: [], nameable: false };
     if (usCfg().light === false) return out;   // the main skill alone, as before
     try { out.nameable = nmOffered(r); } catch (e) { out.nameable = false; }
     var u = null;
@@ -31641,30 +31646,77 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   // or asked to see them ("Show the skills it used", usReveal)
   function nmNamedAll(pkey) { return !!(tree.nmXpKeys && tree.nmXpKeys[pkey + '|all']); }
   function nmShownFor(pkey) { return !!(tree.nmShown && tree.nmShown[pkey]); }
-  function stripHidden(Sp) { return !!Sp && !!Sp.nameable && !nmNamedAll(Sp.pkey) && !nmShownFor(Sp.pkey); }
-  // the skills lit now: every used skill, or the main skill alone while the card waits; none once the card is gone
+  // The problem as the engine reads it, for "Show the skills it used": its body with the instruction verb ("Solve",
+  // "Simplify", ...) and every space taken out, lowercased, so "3x+5x+4=20", "Solve 3x + 5x + 4 = 20" and a bank
+  // problem's own text typed in "My own problem" are one problem. A bank problem is checked by the canonical form of its
+  // own text too, so a bank id and the same text typed meet here both ways. Terms in another order ("5x + 3x + 4 = 20")
+  // are not caught: that would need the engine to compare the problems, and a reordered problem is a little new work.
+  // Memory only; never sent. progressKey stays as it is, so solve credit and the done rule are unchanged.
+  var nmCanonLast = null;
+  function nmCanon() {
+    var text = problemText() || '';
+    if (nmCanonLast && nmCanonLast.text === text) return nmCanonLast.key;
+    var P = null;
+    try { P = S.analyzeProblem(text); } catch (e) { P = null; }
+    var body = P && P.ok && typeof P.normalized === 'string' ? P.normalized : S.normalize(text);
+    var key = 'canon:' + String(body).replace(/\s+/g, '').toLowerCase();
+    nmCanonLast = { text: text, key: key };
+    return key;
+  }
+  // "Show the skills it used" was pressed for the problem on the sheet: by its key or by its canonical form. This (in
+  // nmOffered) is what keeps naming, and so naming XP, from coming back after a reveal; the spent XP keys in usReveal
+  // and nmCheck's own refusal are defense in depth.
+  function nmShownNow() { return nmShownFor(progressKey()) || nmShownFor(nmCanon()); }
+  // the used set belongs to the work the sheet's last check finished: a later check that flags a line or leaves the work
+  // unfinished brings back the card as it was before used skills (the main skill alone, no note, no button)
+  function stripFresh(Sp) { var r = state.result; return !!Sp && !!r && !!r.ok && r.state === 'complete' && nmSig(r) === Sp.sig; }
+  function stripHidden(Sp) { return !!Sp && !!Sp.nameable && stripFresh(Sp) && !nmNamedAll(Sp.pkey) && !nmShownFor(Sp.pkey); }
+  // the skills lit now: every used skill, or the main skill alone while the card waits or the work has changed; none once
+  // the card is gone
   function stripLit() {
     var Sp = state.strip;
     if (!Sp || !stripText()) return [];
-    return stripHidden(Sp) ? [Sp.skill] : (Sp.used || [Sp.skill]).slice();
+    return stripHidden(Sp) || !stripFresh(Sp) ? [Sp.skill] : (Sp.used || [Sp.skill]).slice();
   }
   // "Just used" on the tree: the lit skills while the card shows; none while the tree is the naming's picker
   function usedOnTree() { return NM && NM.active && NM.phase !== 'done' ? [] : stripLit(); }
   // "Show the skills it used": the full set at once, and the naming of this problem ends with no naming XP (its steps and
   // the whole problem count as named for XP this visit, and naming isn't offered for it again), so seeing the skills is
   // never a way to name them for XP
+  // The redraw is quiet (liveQuiet): focus moves to the line, which is read, and the card and the feedback box are not
+  // read again as live regions.
   function usReveal() {
     var Sp = state.strip;
     if (!Sp || !stripHidden(Sp)) return;
-    (tree.nmShown || (tree.nmShown = {}))[Sp.pkey] = true;
+    var shown = tree.nmShown || (tree.nmShown = {});
+    shown[Sp.pkey] = true;
+    shown[nmCanon()] = true;   // the same problem typed again another way (nmShownNow)
     var gk = tree.nmXpKeys || (tree.nmXpKeys = {});
     gk[Sp.pkey + '|all'] = true;
     Sp.steps.forEach(function (n) { gk[Sp.pkey + '|' + n] = true; });
     if (NM && NM.pkey === Sp.pkey) { NM.active = false; nmStopPicking(); NM = null; }
-    renderNameBar();
-    renderFeedback();
-    var go = $('us-line') || $('tree-strip');
+    liveQuiet(function () { renderNameBar(); renderFeedback(); });
+    var go = $('us-line') || $('tree-strip-title');
     if (go) { go.focus({ preventScroll: true }); if (go.scrollIntoView) go.scrollIntoView({ block: 'nearest' }); }
+  }
+  // Redraw with the feedback box and the card quiet as live regions (aria-live="off"), then let them speak again a
+  // moment later, after the screen reader has seen the redraw (two frames and a short wait).
+  var liveQuietTimer = null;
+  function liveQuiet(fn) {
+    var strip = $('tree-strip');
+    state.liveQuiet = true;
+    if (strip) strip.setAttribute('aria-live', 'off');
+    try { fn(); } finally {
+      var done = function () {
+        state.liveQuiet = false;
+        var s2 = $('tree-strip'), body = $('feedback-body');
+        if (s2) s2.removeAttribute('aria-live');   // role="status" speaks again (politely)
+        if (body) body.setAttribute('aria-live', feedbackLiveValue());
+      };
+      var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
+      if (liveQuietTimer) clearTimeout(liveQuietTimer);
+      raf(function () { raf(function () { liveQuietTimer = setTimeout(done, 100); }); });
+    }
   }
   // "What you just practiced" (Part A; it replaces Part 1's "On your tree" strip and keeps its words): after a Check that
   // finished a problem, near the feedback box, a mini-map of the main skill's region with the skill lit (drawn from the
@@ -31745,7 +31797,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     el.setAttribute('data-sig', sig);
     var skill = Sp.skill, mm = practicedMap(skill, named, lit);
     if (mm) el.setAttribute('style', mm.style);
-    el.appendChild(h('p', { class: 'eyebrow tree-strip__title', text: t('tx-practiced') }));
+    // the title takes focus when there is nothing more fitting (tabindex -1: never a Tab stop)
+    el.appendChild(h('p', { class: 'eyebrow tree-strip__title', id: 'tree-strip-title', tabindex: '-1', text: t('tx-practiced') }));
     var row = h('div', { class: 'tree-strip__row' });
     if (mm) {
       var pic = h('div', { class: 'tree-strip__pic' }, mm.svg, h('p', { class: 'tree-strip__where' }, h('span', { class: 'tree-strip__icon', 'aria-hidden': 'true', text: '▲' }), h('span', { text: branchName(mm.unit) })));
@@ -31773,7 +31826,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       col.appendChild(h('p', { class: 'us-wait', id: 'us-wait' }, h('span', { 'aria-hidden': 'true', text: '▲ ' }), t('us-wait')));
       col.appendChild(h('button', { type: 'button', class: 'btn btn--ghost us-show', id: 'us-show', 'aria-describedby': 'us-show-note', onclick: usReveal }, t('us-show')));
       col.appendChild(h('p', { class: 'field-note us-show-note', id: 'us-show-note', text: t('us-show-note') }));
-    } else if (lit.length > 1) col.appendChild(usLine(Sp, lit));
+    } else if (lit.length > 1 || (stripFresh(Sp) && nmShownNow())) col.appendChild(usLine(Sp, lit));   // after a reveal, even the main skill alone
     // naming the skills (Part B): the skills matched on this problem light up here too
     if (named.length) col.appendChild(h('p', { class: 'tree-strip__named', id: 'tree-strip-named' }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-strip', { skills: named.map(skillName).join(', ') })));
     col.appendChild(h('button', { type: 'button', class: 'btn btn--ghost tree-strip__go', 'aria-label': t('strip-go-aria', { skill: skillName(skill) }),
@@ -33431,7 +33484,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   // question, a one-word classification or a graph (their lines are picks and claims, not rewrites)
   function nmOffered(r) {
     if (!nmReady() || !r || !r.ok || r.state !== 'complete' || state.topic === 'path') return false;
-    if (nmShownFor(progressKey())) return false;   // "Show the skills it used" ended the naming of this problem
+    if (nmShownNow()) return false;   // "Show the skills it used" ended the naming of this problem (also typed another way)
     var k = r.problem.kind;
     if (k === 'interpret' || k === 'classify' || k === 'graph') return false;
     return r.lastOkIndex >= 0 && attemptSkills().length > 0;
