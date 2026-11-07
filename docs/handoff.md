@@ -1336,7 +1336,10 @@ skills of the steps `moveTaken` was sure about. This step shows them. No skill n
   - *Show the skills it used*: the full set at once, focus on the line of skills; "Which skills did you use?" goes away
     for that problem (`tree.nmShown`, so `nmOffered` is false for it), an open naming bar closes, and the problem's XP
     keys (`tree.nmXpKeys`, each step and the whole) are spent, so seeing the skills is never a way to name them for XP:
-    Clear and solve it again and naming is still not offered. `nmCheck` refuses too, if it is ever reached.
+    Clear and solve it again and naming is still not offered. The load-bearing guard is `nmOffered` checking
+    `nmShownNow()`: `tree.nmShown` by the problem's key (`nmShownFor`) or by its canonical form (`nmCanon`, see the
+    review fixes below). The spent XP keys and `nmCheck`'s own refusal are defense in depth: with `nmOffered` off, an
+    open naming ends as stale before `nmCheck` reaches its refusal, so neither is reached today.
   - *Several regions* (decision 2): one small map per extra region, at most `usedSkills.maxRegions` (3), under "Also used
     in:" below the main map, each with its region's name; the words name every used skill anyway. I chose small maps
     over region chips: at 320 px they stack under the main map (200 px wide at most) and still show where the skill sits
@@ -1357,7 +1360,7 @@ skills of the steps `moveTaken` was sure about. This step shows them. No skill n
   "{skill} (principal)"; "Name the skills to see every skill this problem used." | "Nombra las habilidades para ver todas
   las que usó este problema."; "Show the skills it used" | "Mostrar las habilidades que usó"; "This ends naming for this
   problem, with no naming XP." | "Así terminas de nombrar en este problema, sin XP por nombrar."; "Map of {branch}. Lit:
-  {list}." | "Mapa de {branch}. Iluminadas: {list}."; "Also used in:" | "También usó:"; "Just used" | "Recién usada". The
+  {list}." | "Mapa de {branch}. Habilidades iluminadas: {list}."; "Also used in:" | "También se usó en:"; "Just used" | "Recién usada". The
   skill buttons reuse "Open {skill} on your tree" | "Abrir {skill} en tu árbol". The `us-` keys are linted with the others.
 - **Files:** `src/app.js` (`nmUsed`, `stripRecord`, `stripHidden`, `stripLit`, `usedOnTree`, `usReveal`, `usLine`,
   `practicedMap(id, named, used, unit)`, `renderStrip`, `treeDecorate`, `nmOffered`, `nmCheck`), `src/tree-config.js`
@@ -1377,6 +1380,39 @@ skills of the steps `moveTaken` was sure about. This step shows them. No skill n
   now reads the card's "Open it on your tree" button by its class, since the card can also hold "Show the skills it used".
 - **Check by hand:** the screenshots (naming offered before and after, naming not offered, two regions; 1280 and 390 px,
   light and dark; Spanish; "Just used" on the tree) are listed in the PR.
+- **Review fixes** (after an independent review; each with a browser check in section 4t that failed before the fix):
+  - *A one-skill problem:* it still waits with the note and the button (decision: hiding them would tell the student no
+    other skill was used, a naming hint). After "Show the skills it used" the line always shows, even with the main skill
+    alone ("This problem used: ★ {main} (main)."), and takes focus; the card's title (`#tree-strip-title`,
+    `tabindex="-1"`) is the fallback, so focus never falls to the page.
+  - *The card after a later check:* the strip keeps the finished work's signature (`sig`, from `nmSig`); the used set,
+    the note and the button show only while the sheet's last check is that finished work (`stripFresh`). After a check
+    that flags a line or leaves the work unfinished, the card is as before used skills: the main skill alone, no note, no
+    button, and only the main skill "Just used" on the tree.
+  - *The problem typed again:* the reveal also records the problem's canonical form (`nmCanon`: `S.analyzeProblem`'s
+    reading with the verb and every space taken out, lowercased), and `nmOffered` checks it, so "3x+5x+4=20",
+    "Solve 3x + 5x + 4 = 20" and a bank problem's own text typed in "My own problem" (or the other way: a bank problem
+    after its text was typed and revealed) offer no naming again. A bank problem is checked by the canonical form of its
+    own text, so no table of the whole bank is built. `progressKey` is unchanged, so solve credit and the done rule are
+    exactly as before. Terms in another order ("5x + 3x + 4 = 20") are not caught; that would need the engine to compare
+    two problems, and a reordered problem is a little new work.
+  - *Read once:* the reveal redraws the card and the feedback box with `aria-live="off"` (`liveQuiet`; the feedback box
+    through `feedbackLiveValue`) and lets them speak again two frames and 100 ms later; focus on the line is what is read.
+    The first card after a finished problem still speaks. The check rebuilds each region's `aria-live` at every change
+    with a MutationObserver.
+  - *A named and used skill* keeps the "named" green on its diamond (Highlight in forced colors).
+  - *Spanish:* "También se usó en:"; "Mapa de {branch}. Habilidades iluminadas: {list}." (a list label, right for one
+    skill or several).
+  - *The forced-colors check* compares the diamond's fill and the skill button's border with reference elements resolved
+    from `CanvasText` / `ButtonText`. Removing the forced-colors rules makes it fail (the diamond's fill). Chromium forces
+    a button's border color by itself, so removing only the `.us-skill { border-color: ButtonText }` line changes nothing
+    on screen and can't fail it.
+  - *`usedSkills.maxRegions`* is checked at 0 (no small map, no "Also used in:", both skill buttons) and 1; `usCfg`'s
+    fallback holds no numbers, so the number lives only in `src/tree-config.js`.
+  - *A note on `test/steps.js`:* its used-skills cases describe the existing `skillsUsed` (this branch doesn't change
+    `src/steps.js`); they pin its order and results for the card.
+  - *Tests after the fixes:* `npm run check` all pass; browser checks 1,244 → 1,279 (section 4t 46 → 81); the Node
+    counts are unchanged (strings lint 569 keys, wording 9,099 strings / 31,367 checks).
 
 ## Planned next work (from `docs/starter-issues.md`)
 
