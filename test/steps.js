@@ -193,7 +193,7 @@ Object.keys(T.en).filter((k) => /^(nx-|why-|copy-|keys-)/.test(k)).forEach((k) =
     ok(!threw && pl && typeof pl.ok === 'boolean', `a function problem plans from "${from}" without a crash`);
   });
 }
-ok(T.en['nx-wrong'] === 'That’s not the move this hint has in mind. Try another one.' && T.es['nx-wrong'] === 'Ese no es el movimiento que esta pista tiene en mente. Prueba otro.', 'the softer nx-wrong wording in both languages');
+ok(T.en['nx-wrong'] === 'That’s not the move this hint has in mind. Try another one.' && T.es['nx-wrong'] === 'Ese no es el movimiento que esta pista tiene en mente. Intenta otro.', 'the softer nx-wrong wording in both languages');
 
 // A measurement that never fails the build: how often the planner agrees with the hand-labeled move of every worked
 // example (data/examples.json and data/examples-pool.json: each step carries its move), planned from the line before it

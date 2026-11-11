@@ -787,8 +787,8 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - Pick a test point, like (0, 0). Does it make the inequality true?
   - In {n}, put a test point into the inequality. If it makes it true, shade the side with that point.
   - undefined
-  - Elige un punto de prueba, como (0, 0). ¿Hace verdadera la desigualdad?
-  - En {n}, pon un punto de prueba en la desigualdad. Si la hace verdadera, sombrea el lado de ese punto.
+  - Elige un punto para comprobar, como (0, 0). ¿Hace verdadera la desigualdad?
+  - En {n}, pon un punto para comprobar en la desigualdad. Si la hace verdadera, sombrea el lado de ese punto.
 - `shift-direction` (Shifted the graph the opposite way for f(x + k)):
   - For f(x + k), which x makes x + k equal 0? Is that x to the left or to the right of 0?
   - In {n}, check the sign that goes with k. Put x + k in for x just as it is written, then look again.
