@@ -4348,14 +4348,14 @@
     // "Show your teacher": the hand-off card, even before any problem is finished
     var row = h('div', { class: 'qc-foot' });
     if (hoReady()) row.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ho-show qc-btn', id: 'qc-teacher', 'aria-expanded': Gq.teacher ? 'true' : 'false', 'aria-controls': Gq.teacher ? 'ho-card-qc' : null,
-      onclick: function () { Gq.teacher = !Gq.teacher; renderQuick(false); var tg = Gq.teacher ? $('ho-card-qc') && $('ho-card-qc').querySelector('.ho-card__title') : $('qc-teacher'); if (tg) tg.focus(); } }, t('ho-show')));
+      onclick: function () { Gq.teacher = !Gq.teacher; hoDetailsOpen['ho-card-qc'] = false; renderQuick(false); var tg = Gq.teacher ? $('ho-card-qc') && $('ho-card-qc').querySelector('.ho-card__title') : $('qc-teacher'); if (tg) tg.focus(); } }, t('ho-show')));
     row.appendChild(h('button', { type: 'button', class: 'btn btn--quiet qc-btn', id: 'qc-close', onclick: function () {
       Gq.closed = true; renderQuick(false);
       var at = qcShownIds()[0] || first;
       if (at) focusSkill(at);
     } }, t('diag-close')));
     el.appendChild(row);
-    if (Gq.teacher) { var hc = hoCard({ id: 'ho-card-qc', close: function () { Gq.teacher = false; renderQuick(false); if ($('qc-teacher')) $('qc-teacher').focus(); } }); if (hc) el.appendChild(hc); }
+    if (Gq.teacher) { var hc = hoCard({ id: 'ho-card-qc', close: function () { Gq.teacher = false; hoDetailsOpen['ho-card-qc'] = false; renderQuick(false); if ($('qc-teacher')) $('qc-teacher').focus(); } }); if (hc) el.appendChild(hc); }
     if (focus) title.focus();
   }
   // the region check's quiet offer in a region's header (src/tree-explorer.js regionNote): only after a tap on that region
@@ -4791,8 +4791,9 @@
   // ---------------------------------------------------------------- the teacher hand-off card (Algebra 1 plan, Part 2, item 1)
   // One row per tree node touched this visit, from PG.handoff (src/progress.js) over the progress record plus what the
   // page keeps beside it (the "came up" spots, the warm-ups run, the rapid hint count): ids and counts only, memory
-  // only, never stored or sent. Shown behind "Show your teacher" in the session summary once a problem is finished,
-  // and always in the tutor view's summary. Teacher text, English only (lang="en"), like the tutor view. No names, no
+  // only, never stored or sent. Shown behind "Show your teacher" in the session summary once a problem is finished
+  // (the short card: at most five items, the rows under "Details"), and always in the tutor view's summary (every row
+  // open). Teacher text, English only (lang="en"), like the tutor view. No names, no
   // problem text, no work, no clock values: the student's lines never reach it. Every threshold and the move table are
   // the `handoff` section of src/tree-config.js; only the English words for the codes live here.
   var HO_MOVES = { 'balance-objects': 'a 3-minute balance re-teach with real objects', 'number-line': 'a number-line repair with the same numbers',
@@ -4867,42 +4868,88 @@
     bits.push('try: ' + hoMoveWords(row.suggest));
     return bits.join('; ');
   }
-  // the card (teacher text, English only): the same in the session summary (with Close) and the tutor view's summary
+  // the card (teacher text, English only). Two layouts from the same data:
+  //  - the short card (behind "Show your teacher": the session summary and the check-up's done screen), Reviewer 5 point
+  //    B: closed, it shows at most five items (PG.handoff().short: finished alone / with help, the exit question's result
+  //    when there was one, the ONE skill that most needs the teacher with its move, mistakes that came up twice or more,
+  //    "Recheck on paper another day"); everything else (one row per skill, the full check-up row, the line to copy onto a
+  //    group sheet) sits in a native <details>, "Details", that starts closed each time the card is opened;
+  //  - the full card (opts.full: the tutor view's summary), every row open as before.
+  // A feature that needs the teacher adds at most one clause under Details; its full rows go in the tutor view.
+  var hoDetailsOpen = {};   // which short cards have "Details" open (by card id), so a redraw keeps it; memory only
+  function hoWhy(x) { return '(' + (HO_REASONS[x.reason] || x.reason) + (x.from ? ' on ' + skillNameEn(x.from) : '') + ')'; }
+  function hoRecheckWords(ids) { return 'Recheck on paper another day: ' + (ids.length ? ids.map(skillNameEn).join('; ') : 'none yet') + '.'; }
+  // the at most five items of the closed card, in the spec's order; each an <li> with data-item
+  function hoShortList(d) {
+    var S = d.short, cfg = hoConfig(), times = ((cfg.short || {}).repeatMistake || {}).times, ul = h('ul', { class: 'ho-short' });
+    var item = function (kind, words, cls, attrs) { var li = h('li', attrs || null); li.className = 'ho-item' + (cls ? ' ' + cls : ''); li.setAttribute('data-item', kind); li.textContent = words; ul.appendChild(li); };
+    // 1. problems finished alone and with help
+    item('finished', 'Finished alone: ' + S.totals.alone + '. With help: ' + S.totals.helped + '.', 'ho-totals');
+    // 2. the exit question's result, if there was one (PG.handoff's extra.exit; "Today's session" in Part 2 sets it)
+    if (S.exit) item('exit', 'Exit question on ' + skillNameEn(S.exit.id) + ': ' + (S.exit.ok ? 'solved on the first check.' : 'not yet on the first check.'));
+    // 3. the one skill that most needs the teacher, with its move: the top flagged row, else the check-up's first Start here
+    if (S.focus) {
+      var F = S.focus, row = null;
+      d.rows.forEach(function (r) { if (!row && r.id === F.id) row = r; });
+      var whyWords = F.source === 'flagged' ? (row ? hoFlagWords(row).join(', ') : F.flags.join(', ')) : 'where the check-up starts ' + hoWhy(F);
+      item('focus', 'Needs you most: ' + skillNameEn(F.id) + ' — ' + whyWords + ' — try: ' + hoMoveWords(F.move), null, { 'data-focus': F.id, 'data-source': F.source });
+    }
+    // 4. mistakes that came up twice or more (the threshold: handoff.short.repeatMistake.times)
+    if (S.repeats.length) {
+      item('repeats', 'Came up ' + (times === 2 ? 'twice' : times + ' times') + ' or more: ' + S.repeats.map(function (m) { return cap(D.mistakeById(m.id).label) + ' (' + m.n + ' times; fixed alone ' + m.alone + ')'; }).join(', ') +
+        (S.repeatsMore ? ', and ' + S.repeatsMore + ' more under Details' : '') + '.');
+    }
+    // 5. "Recheck on paper another day": the first few skills by name; the whole list under Details when there are more
+    if (S.recheckMore) item('recheck', 'Recheck on paper another day: ' + S.recheck.map(skillNameEn).join('; ') + '; and ' + S.recheckMore + ' more under Details.', 'ho-recheck-short');
+    else item('recheck', hoRecheckWords(d.recheck), 'ho-recheck');
+    return ul;
+  }
   function hoCard(opts) {
     var d = hoData();
     if (!d) return null;
-    var card = h('section', { class: 'ho-card', lang: 'en', role: 'region', 'aria-label': 'For your teacher', id: opts && opts.id });
+    var full = !!(opts && opts.full), cid = (opts && opts.id) || 'ho-card', pre = opts && opts.id ? opts.id + '-' : '';
+    var card = h('section', { class: 'ho-card' + (full ? '' : ' ho-card--short'), lang: 'en', role: 'region', 'aria-label': 'For your teacher', id: opts && opts.id });
     card.appendChild(h('h3', { class: 'ho-card__title', tabindex: '-1', text: 'For your teacher' }));
-    card.appendChild(h('p', { class: 'ho-totals', text: 'Finished alone: ' + d.totals.alone + '. With help: ' + d.totals.helped + '.' }));
+    // one row per skill touched this visit
+    var rowsEl;
     if (d.rows.length) {
-      var ul = h('ul', { class: 'ho-rows' });
+      rowsEl = h('ul', { class: 'ho-rows' });
       d.rows.forEach(function (row) {
-        ul.appendChild(h('li', { 'data-skill': row.id, 'data-flags': row.flags.join(' ') },
+        rowsEl.appendChild(h('li', { 'data-skill': row.id, 'data-flags': row.flags.join(' ') },
           h('button', { type: 'button', class: 'tree-go ho-go', 'aria-label': 'Open ' + skillNameEn(row.id) + ' on the tree', onclick: function () { selectSkill(row.id, true); } },
             h('span', { class: 'tree-go__arrow', 'aria-hidden': 'true', text: '→ ' }), h('span', { text: skillNameEn(row.id) })),
           h('span', { class: 'ho-row__words', text: ' — ' + hoRowWords(row) })));
       });
-      card.appendChild(ul);
-    } else card.appendChild(h('p', { text: 'No skill touched yet this visit.' }));
-    card.appendChild(h('p', { class: 'ho-recheck', text: 'Recheck on paper another day: ' + (d.recheck.length ? d.recheck.map(skillNameEn).join('; ') : 'none yet') + '.' }));
+    } else rowsEl = h('p', { class: 'ho-norows', text: 'No skill touched yet this visit.' });
     // step N: the check-up row, neutral (the student is the one showing the card), and one line to copy onto a group sheet
-    var C = d.checkup;
+    var C = d.checkup, cu = null;
     if (C) {
-      var cu = h('div', { class: 'ho-checkup', id: (opts && opts.id ? opts.id + '-' : '') + 'checkup' }, h('h4', { text: 'Check-up' }));
+      cu = h('div', { class: 'ho-checkup', id: pre + 'checkup' }, h('h4', { text: 'Check-up' }));
       cu.appendChild(h('p', { class: 'ho-checked', text: 'Checked: answered right: ' + (C.checked.length ? C.checked.map(skillNameEn).join('; ') : 'none') + '.' }));
       cu.appendChild(h('p', { class: 'ho-credited', text: 'Credited from a right answer: ' + (C.credited.length ? C.credited.map(skillNameEn).join('; ') : 'none') + '.' }));
       var su = h('ul', { class: 'ho-starting', 'aria-label': 'Starting at' });
       // why: the reason, and the skill it belongs to when Start here moved down from it to a skill it needs
-      var why = function (x) { return '(' + (HO_REASONS[x.reason] || x.reason) + (x.from ? ' on ' + skillNameEn(x.from) : '') + ')'; };
-      C.starting.forEach(function (x) { su.appendChild(h('li', { 'data-skill': x.id, 'data-reason': x.reason, text: skillNameEn(x.id) + ' ' + why(x) + ' — try: ' + hoMoveWords(x.move) })); });
+      C.starting.forEach(function (x) { su.appendChild(h('li', { 'data-skill': x.id, 'data-reason': x.reason, text: skillNameEn(x.id) + ' ' + hoWhy(x) + ' — try: ' + hoMoveWords(x.move) })); });
       cu.appendChild(h('p', { text: 'Starting at:' + (C.starting.length ? '' : ' no place yet.') }));
       if (C.starting.length) cu.appendChild(su);
-      var line = C.starting.length ? 'Start here: ' + skillNameEn(C.starting[0].id) + ' ' + why(C.starting[0]) : 'Start here: none yet';
+      var line = C.starting.length ? 'Start here: ' + skillNameEn(C.starting[0].id) + ' ' + hoWhy(C.starting[0]) : 'Start here: none yet';
       line += '; also: ' + (C.starting.length > 1 ? C.starting.slice(1).map(function (x) { return skillNameEn(x.id); }).join(', ') : 'none');
       line += '; checked once, recheck another day: ' + (C.recheck.length ? C.recheck.map(skillNameEn).join(', ') : 'none');
       cu.appendChild(h('p', { class: 'ho-copy-label', text: 'To copy onto a group sheet:' }));
-      cu.appendChild(h('p', { class: 'ho-copy', id: (opts && opts.id ? opts.id + '-' : '') + 'copy', text: line }));
-      card.appendChild(cu);
+      cu.appendChild(h('p', { class: 'ho-copy', id: pre + 'copy', text: line }));
+    }
+    if (full) {
+      card.appendChild(h('p', { class: 'ho-totals', text: 'Finished alone: ' + d.totals.alone + '. With help: ' + d.totals.helped + '.' }));
+      card.appendChild(rowsEl);
+      card.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck) }));
+      if (cu) card.appendChild(cu);
+    } else {
+      card.appendChild(hoShortList(d));
+      var det = h('details', { class: 'ho-details', id: pre + 'details', open: !!hoDetailsOpen[cid], ontoggle: function () { hoDetailsOpen[cid] = det.open; } },
+        h('summary', { class: 'ho-details__summary', text: 'Details' }), h('h4', { text: 'Each skill worked on' }), rowsEl);
+      if (d.short.recheckMore) det.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck) }));
+      if (cu) det.appendChild(cu);
+      card.appendChild(det);
     }
     card.appendChild(h('p', { class: 'field-note', text: 'This visit only; nothing here is stored or sent, and the app does not remember students between visits.' }));
     if (opts && opts.close) card.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'ho-close', onclick: opts.close }, 'Close'));
@@ -4933,6 +4980,7 @@
   }
   function hoToggle(open) {
     state.hoOpen = open;
+    hoDetailsOpen['ho-card'] = false;   // "Details" starts closed each time the card is opened
     renderSession();
     var target = open ? ($('ho-card') && $('ho-card').querySelector('.ho-card__title')) : $('ho-show');
     if (target) target.focus();
@@ -6729,7 +6777,7 @@
     var log = tree.nextLog || {}, moves = Object.keys(log).sort(function (a, b) { return log[b] - log[a]; });
     el.appendChild(h('h4', { text: '“What’s next?” this visit, by move' }));
     el.appendChild(h('p', { text: moves.length ? moves.map(function (m) { return (window.StepCheckMoves || []).filter(function (x) { return x.id === m; }).map(function (x) { return x.name; })[0] + ' × ' + log[m]; }).join('; ') : 'Not used yet this visit.' }));
-    var hc = hoCard({ id: 'ho-card-tutor' });   // the teacher hand-off card, the same as behind "Show your teacher" (Part 2, item 1)
+    var hc = hoCard({ id: 'ho-card-tutor', full: true });   // the teacher hand-off card with every row open (behind "Show your teacher" the same rows sit under Details)
     if (hc) el.appendChild(hc);
     whichTutorRows(el);
   }

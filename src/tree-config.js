@@ -249,6 +249,17 @@
       // "Recheck on paper another day": the skills done today by these sources only (never 'code', a skill restored from a
       // save code, whatever day the code carries; never 'tutor', a skill the tutor marked done)
       recheckSources: ['practice', 'diagnostic', 'unlock-check'],
+      // The closed card (the short card a student shows a teacher; handoff().short): at most five items. Everything else
+      // (one row per skill, the full check-up row, the line to copy) sits under "Details", which starts closed.
+      short: {
+        // item 4, "mistakes that came up twice or more": a mistake id that came up `times` or more this visit (every
+        // skill together); at most `show` are named, most often first; an id in `skip` is never listed (two slips the
+        // checker could not name are not one mistake)
+        repeatMistake: { times: 2, show: 3, skip: ['other'] },
+        // item 5, "Recheck on paper another day": at most `show` skills are named on the closed card; the full list is
+        // under Details
+        recheck: { show: 3 }
+      },
       // the one suggested teacher move: the first rule that matches, in this order ('same-mistake' looks up the mistake's
       // own id first, then its own row); the codes' English words are in src/app.js (HO_MOVES)
       order: ['stuck', 'same-mistake', 'rapid-hints', 'prerequisite-gap', 'warm-up-not-cleared', 'default'],

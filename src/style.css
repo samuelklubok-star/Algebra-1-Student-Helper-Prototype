@@ -655,8 +655,17 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .ho-rows .tree-go { width: auto; }
 .ho-row__words { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
 .ho-rows li[data-flags]:not([data-flags=""]) .tree-go { border-left: 4px solid var(--pen); }
+/* the short card (behind "Show your teacher"): at most five items, then "Details", a native <details> that starts closed */
+.ho-short { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+.ho-short li { overflow-wrap: anywhere; }
+.ho-short li[data-item="focus"] { border-left: 4px solid var(--pen); padding-left: .5rem; }
+.ho-details { border-top: 1px solid var(--rule); }
+.ho-details > summary { min-height: 44px; box-sizing: border-box; padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--ink); }
+.ho-details > * + * { margin-top: .45rem; }
+.ho-details h4 { font-size: .88rem; margin-bottom: 0; color: var(--ink-2); }
+.ho-details .ho-copy, .ho-details p { overflow-wrap: anywhere; }
 #ho-close { align-self: flex-start; }
-@media (forced-colors: active) { .ho-card { border-color: CanvasText; } .ho-rows li[data-flags]:not([data-flags=""]) .tree-go { border-left-color: Highlight; } }
+@media (forced-colors: active) { .ho-card { border-color: CanvasText; } .ho-rows li[data-flags]:not([data-flags=""]) .tree-go, .ho-short li[data-item="focus"] { border-left-color: Highlight; } .ho-details { border-top-color: CanvasText; } }
 /* "Which move comes first?" (Algebra 1 plan, part 2, item 2): the sort, the reason, mixed practice, the move picker over the
    sheet and the small box on a tree node. Status shows as an icon and words, never color alone. */
 .which { display: flex; flex-direction: column; gap: .8rem; margin-top: .9rem; }

@@ -1656,6 +1656,119 @@ async function quickChecks(browser) {
   }
 }
 
+// ------------------------------------------------ 4s-2. The short hand-off card (Reviewer 5, point B)
+// Behind "Show your teacher" the closed card shows at most five items (finished alone / with help, the exit question's
+// result when there was one, the one skill that most needs the teacher with its move, mistakes that came up twice or
+// more, "Recheck on paper another day"); the rows by skill, the full check-up row and the line to copy onto a group
+// sheet sit under "Details", a native <details> that starts closed. The tutor view keeps every row open. On a 320 px
+// phone, with a quick check-up and problems done. E2E_ONLY=handoff runs these checks alone.
+async function handoffShortChecks(browser) {
+  const PDATA = require('../src/problems.js');
+  const HCFG = require('../src/tree-config.js').handoff;
+  const SK = (id) => SKILL_NAME[id].replace(/\s*\[enrichment\]\s*$/, '');
+  // what a person looking at the card sees: every list item and paragraph that takes room, the note on privacy left out
+  const cardView = (page, sel) => page.evaluate((x) => {
+    const c = document.querySelector(x);
+    if (!c) return null;
+    // (a closed <details> keeps its content's boxes: checkVisibility() is what says it is not drawn)
+    const shown = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && e.checkVisibility(); };
+    const det = c.querySelector('details.ho-details'), sum = det && det.querySelector('summary');
+    const inDet = (q) => { const e = c.querySelector(q); return !!(e && det && det.contains(e)); };
+    return {
+      items: Array.from(c.querySelectorAll('.ho-short > li')).map((li) => ({ kind: li.dataset.item, text: li.textContent, focus: li.dataset.focus || null, source: li.dataset.source || null, shown: shown(li) })),
+      seen: Array.from(c.querySelectorAll('li, p')).filter((e) => shown(e) && !e.classList.contains('field-note')).length,
+      details: det ? { open: det.open, summary: sum.textContent, summaryH: sum.getBoundingClientRect().height, tag: det.tagName } : null,
+      rowsIn: inDet('.ho-rows') || inDet('.ho-norows'), rowsShown: Array.from(c.querySelectorAll('.ho-rows li, .ho-norows')).some(shown),
+      checkupIn: inDet('.ho-checkup'), copyIn: inDet('.ho-copy'), copy: (c.querySelector('.ho-copy') || {}).textContent || '', copyShown: !!c.querySelector('.ho-copy') && shown(c.querySelector('.ho-copy')),
+      firstStart: (c.querySelector('.ho-starting li') || { dataset: {} }).dataset.skill || null, recheckFull: (c.querySelector('.ho-recheck') || {}).textContent || null, recheckFullIn: inDet('.ho-recheck'),
+      text: c.textContent, pageW: document.documentElement.scrollWidth, winW: window.innerWidth, right: Math.max(...Array.from(c.querySelectorAll('*')).map((e) => e.getBoundingClientRect().right)),
+      active: document.activeElement ? (document.activeElement.tagName + (document.activeElement.id ? '#' + document.activeElement.id : '')) : null
+    };
+  }, sel);
+  const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); };
+  const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport: { width: 320, height: 720 }, scale: 2 });
+  const sent = []; page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  // ---- a quick check-up alone (no problem yet): the card from its done screen
+  await qcOpen(page);
+  await page.click('#qc-start');
+  await qcDrive(page, (x) => (x.kind === 'card' ? (x.skill && /^(found|lin|expr-mult|expr-mono)/.test(x.skill) ? 'can' : 'not-sure') : x.kind === 'question' ? (/^(found|lin|expr)/.test(x.skill) ? 'right' : 'miss') : x.kind === 'anyway' ? 'yes' : 'next'), 40);
+  await page.click('#qc-teacher');
+  let v = await cardView(page, '#ho-card-qc');
+  ok('short card, 320 px, check-up only: the closed card shows five items or fewer (finished, the one skill, recheck), and nothing else but the note', !!v && v.items.length <= 5 && v.items.every((x) => x.shown) && v.seen === v.items.length &&
+    v.items.map((x) => x.kind).join() === 'finished,focus,recheck', JSON.stringify(v && { items: v.items, seen: v.seen }));
+  ok('short card: "Details" is a native <details> that starts closed, its summary at least 44 px tall', !!v.details && v.details.tag === 'DETAILS' && v.details.open === false && v.details.summary === 'Details' && v.details.summaryH >= 44, JSON.stringify(v.details));
+  const foc = v.items.find((x) => x.kind === 'focus');
+  ok('short card: with no flagged skill, the one skill is the check-up\'s first Start here skill, with its reason and one move', !!foc && foc.source === 'checkup' && !!v.firstStart && foc.focus === v.firstStart &&
+    foc.text.startsWith('Needs you most: ' + SK(v.firstStart) + ' — where the check-up starts (') && / — try: [a-z0-9]/.test(foc.text), JSON.stringify(foc) + ' / ' + v.firstStart);
+  ok('short card: the full check-up row and the line to copy are inside Details, out of sight while it is closed', v.checkupIn && v.copyIn && !v.copyShown && !v.rowsShown && /^Start here: .+; also: .+; checked once, recheck another day: /.test(v.copy), JSON.stringify({ in: [v.checkupIn, v.copyIn], shown: [v.copyShown, v.rowsShown], copy: v.copy }));
+  ok('short card: the words the full card had are all still on the card or under Details', ['Finished alone: 0. With help: 0.', 'Recheck on paper another day:', 'Check-up', 'Checked: answered right:', 'Credited from a right answer:', 'Starting at:', 'To copy onto a group sheet:', 'This visit only; nothing here is stored or sent'].every((w) => v.text.includes(w)), v.text);
+  const rc = v.items.find((x) => x.kind === 'recheck');
+  const named = rc.text.replace(/^Recheck on paper another day: /, '').replace(/; and \d+ more under Details\.$|\.$/, '').split('; ').filter((x) => x && x !== 'none yet');
+  ok('short card: "Recheck on paper another day" names at most ' + HCFG.short.recheck.show + ' skills; with more, it says how many and the whole list is under Details', named.length <= HCFG.short.recheck.show &&
+    (/ more under Details\.$/.test(rc.text) ? v.recheckFullIn && named.every((n) => v.recheckFull.includes(n)) : v.recheckFull === rc.text && !v.recheckFullIn), rc.text + ' / ' + v.recheckFull);
+  ok('short card, 320 px: no sideways page scroll, nothing on the card past the edge', v.pageW <= v.winW && v.right <= v.winW, JSON.stringify({ pageW: v.pageW, winW: v.winW, right: v.right }));
+  // Details by keyboard: Tab from the heading reaches it, Enter opens it, the line to copy is on show, Enter closes it
+  await page.evaluate(() => document.querySelector('#ho-card-qc .ho-card__title').focus());
+  await page.keyboard.press('Tab');
+  ok('short card, keyboard: Tab from the heading reaches "Details" (nothing to tab through before it)', await page.evaluate(() => document.activeElement === document.querySelector('#ho-card-qc details.ho-details > summary')));
+  await page.keyboard.press('Enter');
+  v = await cardView(page, '#ho-card-qc');
+  ok('short card, keyboard: Enter opens Details: the check-up row and the line to copy show', v.details.open && v.copyShown && v.copyIn && v.rowsShown, JSON.stringify({ d: v.details, copyShown: v.copyShown, rowsShown: v.rowsShown }));
+  ok('short card, 320 px, Details open: still no sideways scroll', v.pageW <= v.winW && v.right <= v.winW, JSON.stringify({ pageW: v.pageW, winW: v.winW, right: v.right }));
+  await page.screenshot({ path: path.join(SHOTS, 'handoff-short-320-details.png'), fullPage: false });
+  await page.keyboard.press('Enter');
+  v = await cardView(page, '#ho-card-qc');
+  ok('short card, keyboard: Enter again closes Details, focus stays on it', !v.details.open && !v.copyShown && v.active === 'SUMMARY', JSON.stringify({ d: v.details, active: v.active }));
+  await page.click('#ho-card-qc #ho-close');
+  // ---- a problem done after the check-up: the card behind "Show your teacher" in the session summary
+  await page.click('#view-tab-practice');
+  await page.click('#btn-clear');
+  await typeLines(page, PDATA.problems.find((p) => p.id === 'lin-1').solution);
+  await page.focus('#ho-show');
+  await page.keyboard.press('Enter');
+  v = await cardView(page, '#ho-card');
+  ok('short card, 320 px, a check-up and a problem done: five items or fewer on the closed card, "Finished alone: 1. With help: 0." first', !!v && v.items.length <= 5 && v.seen === v.items.length && v.items[0].kind === 'finished' &&
+    v.items[0].text === 'Finished alone: 1. With help: 0.' && v.items[v.items.length - 1].kind === 'recheck' && !v.details.open, JSON.stringify(v && { items: v.items, seen: v.seen, d: v.details }));
+  ok('short card: the row for the skill worked on, the check-up row and the line to copy are inside Details', v.rowsIn && v.checkupIn && v.copyIn && !v.copyShown && !v.rowsShown && v.text.includes('alone 1, with help 0') && v.text.includes('try: watch one problem start to finish'), JSON.stringify({ in: [v.rowsIn, v.checkupIn, v.copyIn] }));
+  ok('short card: no exit question yet, so no exit item (the slot is filled by "Today\'s session")', !v.items.some((x) => x.kind === 'exit'));
+  await page.screenshot({ path: path.join(SHOTS, 'handoff-short-320.png'), fullPage: false });
+  // open Details by keyboard (Space this time), then the same slip twice on typed problems: the card redraws, Details stays open
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Space');
+  ok('short card, keyboard: Space opens Details in the session card too', await page.evaluate(() => document.activeElement.tagName === 'SUMMARY' && document.getElementById('ho-card-details').open));
+  await customProblem(page, 'Solve −3(x − 5) = 9');
+  await typeLines(page, ['−3x − 15 = 9']);
+  await customProblem(page, 'Solve −4(x − 2) = 12');
+  await typeLines(page, ['−4x − 8 = 12']);
+  v = await cardView(page, '#ho-card');
+  const label = PDATA.mistakeById('distribute-negative').label, capLabel = label.charAt(0).toUpperCase() + label.slice(1);
+  const rep = v && v.items.find((x) => x.kind === 'repeats'), foc2 = v && v.items.find((x) => x.kind === 'focus');
+  ok('short card: the same slip twice: "Came up twice or more: <label> (2 times; fixed alone 0)."', !!rep && rep.text === 'Came up twice or more: ' + capLabel + ' (2 times; fixed alone 0).', JSON.stringify(rep));
+  ok('short card: a flagged skill is now the one that most needs the teacher (before the check-up\'s Start here), with its flag in words and its move', !!foc2 && foc2.source === 'flagged' && foc2.focus === 'lin-distribute' &&
+    foc2.text.startsWith('Needs you most: ' + SK('lin-distribute') + ' — ') && foc2.text.includes('a prerequisite gap (a foundation skill)') && foc2.text.includes(' — try: '), JSON.stringify(foc2));
+  ok('short card, 320 px, every item that can show today: still five or fewer, in order, and Details stayed open through the redraws', v.items.length <= 5 && v.items.map((x) => x.kind).join() === 'finished,focus,repeats,recheck' && v.details.open && v.copyShown &&
+    v.pageW <= v.winW && v.right <= v.winW, JSON.stringify({ kinds: v.items.map((x) => x.kind), d: v.details, pageW: v.pageW, right: v.right }));
+  ok('short card: the card has none of the typed problems or lines', !/[=]|−3x|−4x|\d{4}-\d{2}-\d{2}/.test(v.text), v.text.slice(0, 300));
+  // a row's button (under Details) still opens the skill on the tree; back on Practice the card is as it was
+  await page.click('#ho-card .ho-go');
+  ok('short card: a row\'s button under Details opens the tree tab with that skill selected', await page.evaluate(() => !document.getElementById('view-tree').hidden && document.activeElement.id === 'te-panel-title'));
+  await page.keyboard.press('Escape');
+  // the tutor view keeps every row open: no Details, no short list
+  await page.check('#tree-tutor');
+  const tut = await page.evaluate(() => { const c = document.getElementById('ho-card-tutor'); return c ? { details: !!c.querySelector('details'), short: !!c.querySelector('.ho-short'), rows: c.querySelectorAll('.ho-rows li').length, shown: Array.from(c.querySelectorAll('.ho-rows li, .ho-copy, .ho-totals, .ho-recheck')).every((e) => e.getBoundingClientRect().height > 0 && e.checkVisibility()), copy: !!c.querySelector('.ho-copy'), text: c.textContent } : null; });
+  ok('short card: the tutor view keeps the full card: every row, the check-up row and the line to copy open, no Details', !!tut && !tut.details && !tut.short && tut.rows >= 2 && tut.shown && tut.copy && tut.text.includes('Finished alone: 1. With help: 0.') && tut.text.includes('Starting at:'), JSON.stringify(tut).slice(0, 400));
+  await page.uncheck('#tree-tutor');
+  await page.click('#view-tab-practice');
+  // Close, then open again: Details starts closed each time
+  await page.click('#ho-close');
+  await page.click('#ho-show');
+  v = await cardView(page, '#ho-card');
+  ok('short card: closed and opened again, Details starts closed', !!v && v.details.open === false && !v.copyShown && v.seen === v.items.length && v.items.length <= 5, JSON.stringify(v && { d: v.details, seen: v.seen }));
+  ok('short card: nothing sent, nothing stored but the teacher toggle, no page errors', sent.length === 0 && errors.length === 0 &&
+    await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0), sent.concat(errors).join(' | '));
+  await ctx.close();
+}
+
 // ------------------------------------------------ 4t. Used skills light up on "What you just practiced"
 // After a finished problem the card lights every skill the problem used (src/steps.js skillsUsed on the student's own
 // lines), the main skill starred; while naming the skills is offered, only the main skill until the student names them
@@ -2552,6 +2665,8 @@ let browser;
   if (process.env.E2E_ONLY === 'usedcredit') { await usedCreditChecks(browser); await finish(); return; }
   // E2E_ONLY=quick runs the quick check-up's checks alone (step N)
   if (process.env.E2E_ONLY === 'quick') { await quickChecks(browser); await finish(); return; }
+  // E2E_ONLY=handoff runs the short hand-off card's checks alone (five items, then Details)
+  if (process.env.E2E_ONLY === 'handoff') { await handoffShortChecks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -7187,6 +7302,7 @@ let browser;
       ok('hand-off: flagged nodes come first; "Finished alone: 2."', c && c.rows.every((r, i) => !r.flags || c.rows.slice(0, i).every((q) => !!q.flags)) && c.rows[0].flags !== '' && c.text.includes('Finished alone: 2. With help: 0.'), JSON.stringify(c && c.rows.map((r) => r.skill + ':' + r.flags)));
       ok('hand-off: the card has none of the typed problem or work, no dates and no student lines', c && !/1234|9999|8700|8765|\d{4}-\d{2}-\d{2}|[=]/.test(c.text) && !c.text.includes('2x − 7'), c && c.text.slice(0, 400));
       // the row's button opens the node on the tree (reuses the tree's own pick)
+      await page.click('#ho-card-details > summary');   // the rows sit under "Details" on the short card
       await page.click('#ho-card .ho-go');
       ok('hand-off: a row\'s button opens the tree tab with that node selected and its panel focused', await page.evaluate(() => {
         const b = document.querySelector('.tree-node[data-id="lin-vars-both-sides"]');
@@ -7252,6 +7368,7 @@ let browser;
       ok('hand-off, es: the button reads "Muéstraselo a tu maestro"', (await text(page, '#ho-show')) === 'Muéstraselo a tu maestro');
       await page.click('#ho-show');
       const c = await cardInfo(page, '#ho-card');
+      await page.click('#ho-card-details > summary');   // the rows sit under "Details" on the short card: open it to measure them
       const fit = await page.evaluate(() => ({ pageW: document.documentElement.scrollWidth, winW: window.innerWidth, right: document.getElementById('ho-card').getBoundingClientRect().right, rowRight: Math.max(...Array.from(document.querySelectorAll('#ho-card .ho-rows li *')).map((e) => e.getBoundingClientRect().right)) }));
       ok('hand-off, es: the card itself stays English (lang="en") with the same words', c && c.lang === 'en' && c.text.includes('Finished alone: 1. With help: 0.') && c.text.includes('Recheck on paper another day'), JSON.stringify(c).slice(0, 300));
       ok('hand-off, es, 390 px: no sideways page scroll, the card and its rows fit', fit.pageW <= fit.winW && fit.right <= fit.winW && fit.rowRight <= fit.winW, JSON.stringify(fit));
@@ -8744,6 +8861,7 @@ let browser;
 
   // ------------------------------------------------ 4v. The quick check-up (step N): cards, Start here, region checks
   await quickChecks(browser);
+  await handoffShortChecks(browser);
 
   // ------------------------------------------------ the skill tree explorer (dist/tree-explorer.html)
   await explorerChecks(browser);

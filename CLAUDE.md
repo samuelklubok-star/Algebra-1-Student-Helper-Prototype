@@ -256,7 +256,14 @@ the student fixes it themselves. See `README.md` for the full picture and
   came up and how many were fixed alone, the deepest hint rung, full solutions, flags and one suggested teacher move
   from the `handoff` table of `src/tree-config.js`; `recheck`, the skills done today, for the teacher's paper check
   another day); the page shows it behind "Show your teacher" in the session summary and always in the tutor view
-  (English, memory only). (item 3) The done rule also needs one clean solve that is *varied* (from the mixed set of
+  (English, memory only). The card behind "Show your teacher" stays short: `handoff().short` gives at most five items
+  (finished alone and with help; `exit`, the exit question's result, a slot "Today's session" fills through
+  `extra.exit`; `focus`, the one skill that most needs the teacher with its move, the top flagged row or else the
+  check-up's first Start here skill; mistakes that came up twice or more; the first skills to recheck; the numbers are
+  `handoff.short` in `src/tree-config.js`), and `hoCard` puts the rows by skill, the full check-up row and the line to
+  copy under "Details", a native `<details>` that starts closed. A new feature adds at most one clause under Details;
+  full rows go only in the tutor view (`hoCard({ full: true })`). `test/e2e.js` `E2E_ONLY=handoff` checks it at 320 px.
+  (item 3) The done rule also needs one clean solve that is *varied* (from the mixed set of
   "Which move comes first?", or a first move unlike the one of the last problem solved, any skill:
   `StepCheckWhich.firstMoveOf`, the student's move else the problem's own from the "What's next?" plan, so every bank
   problem has one and all 141 skills can be done by practice, which `test/progress.js` walks) and one that is
