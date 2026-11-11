@@ -538,6 +538,33 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .diag-answer { max-width: 22rem; width: 100%; border: 1px solid var(--rule); border-radius: var(--radius); padding: .6rem .8rem; background: var(--sheet); font-size: 1.1rem; min-height: 44px; }
 .diag-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .diag-actions button { min-height: 44px; }
+/* the quick check-up (step N): one card per screen, three labeled buttons with icons, at least 44 px tall */
+.qc .qc-head { font-size: 1.15rem; line-height: 1.35; }
+.qc .qc-ask { font-weight: 600; margin: 0; }
+.qc-sample { border-left: 4px solid var(--pen); padding: .3rem .7rem; background: var(--sheet); border-radius: 6px; }
+.qc-sample__label { margin: 0; font-size: .85rem; color: var(--ink-2); font-weight: 600; }
+.qc-sample__problem { margin: .15rem 0 0; overflow-wrap: anywhere; }
+.qc-choices, .qc-foot, .qc-done-acts, .qc-offer__acts { display: flex; flex-wrap: wrap; gap: .5rem; }
+.qc .qc-btn, .qc-btn { min-height: 44px; display: inline-flex; align-items: center; gap: .4rem; text-align: left; }
+.qc-btn__icon { font-weight: 700; min-width: 1.1em; text-align: center; }
+.qc .qc-go { font-size: 1.05rem; }
+.qc-others summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+.qc-others ul { list-style: none; padding: 0; margin: .3rem 0 0; display: flex; flex-direction: column; gap: .35rem; }
+.qc-keys { display: flex; flex-wrap: wrap; gap: .35rem; }
+.qc-keys .key--more { display: none; }
+.qc-keys.is-open .key--more { display: inline-flex; }
+.qc-region { margin: 0; }
+.qc-offer { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: .4rem 0 .6rem; padding: .45rem .7rem; border: 1px dashed var(--pen); border-radius: 10px; background: var(--pen-soft); }
+.qc-offer__text { margin: 0; font-size: .95rem; }
+.qc-panel { margin: .5rem 0; }
+.tree-node--start { outline: 3px solid var(--pen); outline-offset: 3px; }
+.tree-node__start { display: inline-block; margin-top: .2rem; padding: 0 .45rem; border-radius: 999px; font-size: .78rem; font-weight: 700; color: var(--sheet); background: var(--pen); }
+@media (forced-colors: active) {
+  .qc-sample, .qc-offer { border-color: CanvasText; }
+  .tree-node--start { outline: 3px solid Highlight; }
+  .tree-node__start { forced-color-adjust: none; color: HighlightText; background: Highlight; }
+  .qc-btn { border: 1px solid ButtonText; }
+}
 .save { border: 1px solid var(--rule); border-radius: 12px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .5rem; }
 .save h3 { font-size: 1.05rem; }
 .save-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
@@ -14699,6 +14726,36 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'diag-done-none': 'Your tree is ready. Start with an open skill.',
     'diag-stopped': 'You stopped the check-up. The skills found so far are marked done.',
     'diag-close': 'See my tree',
+    // the quick check-up (step N): cards along short chains, a done screen with Start here, region checks
+    'qc-aria': 'Quick check-up',
+    'qc-title': 'New here? Start with a quick check-up',
+    'qc-intro': 'Show what you already know, so you can skip it. About {minutes} minutes.',
+    'qc-start': 'Start the quick check-up',
+    'qc-again-title': 'Quick check-up',
+    'qc-again-text': 'You can run it again. It only adds done skills and never takes any away.',
+    'qc-again': 'Run the quick check-up again',
+    'qc-count': 'Card {n} of up to {max}',
+    'qc-ask': 'Can you do this?',
+    'qc-example': 'For example:',
+    'qc-can': 'I can do this', 'qc-not-sure': 'Not sure', 'qc-new': 'New to me',
+    'qc-back': 'Go back', 'qc-stop': 'Stop for now',
+    'qc-turn': 'Your turn',
+    'qc-anyway': 'Want to try one anyway?',
+    'qc-yes': 'Yes', 'qc-skip': 'Skip',
+    'qc-end': 'Got it. We\u2019ll work on this one together.',
+    'qc-next': 'Next',
+    'qc-done-some': 'You already know {n} skills. They are marked done on your tree.',
+    'qc-done-one': 'You already know 1 skill. It is marked done on your tree.',
+    'qc-done-none': 'Your tree is ready. We picked a good place to start.',
+    'qc-stopped': 'You stopped for now. You can keep going any time during this visit.',
+    'qc-keep-going': 'Keep going',
+    'qc-start-here': 'Start here: {skill}',
+    'qc-others': 'Other places to start',
+    'qc-tag': 'Start here', 'qc-tag-aria': 'A good place to start.',
+    'qc-node-checked': 'Checked once in the check-up.',
+    'qc-region-offer': 'Quick check for this region: about {minutes} minutes.',
+    'qc-region-go': 'Check this region', 'qc-region-not-now': 'Not now',
+    'qc-region-title': 'Quick check: {region}',
     // the unlock check for a locked skill (part 2, section 6)
     'unl-offer': 'Unlock with a quick check',
     'unl-text': 'A few typed questions on this skill and the ones under it. Get them right and the skill opens today.',
@@ -15753,9 +15810,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'ai-rate': 'Hay demasiadas solicitudes ahora. Espera un minuto y vuelve a intentarlo.',
     'ai-timeout': 'El tutor de IA tardó demasiado. Inténtalo otra vez en un momento.',
     'ai-session': 'Vuelve a iniciar sesión en Claude para usar el tutor de IA.',
-    'ai-image': 'No se pudo usar esa foto. Prueba un JPG o PNG de menos de 20 MB.',
+    'ai-image': 'No se pudo usar esa foto. Intenta con un JPG o PNG de menos de 20 MB.',
     'ai-images-unavailable': 'Aquí no se pueden leer fotos. Escribe tus pasos.',
-    'ai-refused': 'El tutor de IA no pudo ayudar con eso. Prueba con otra cosa.',
+    'ai-refused': 'El tutor de IA no pudo ayudar con eso. Intenta con otra cosa.',
     'ai-invalid': 'El tutor de IA envió algo que no pude usar. Inténtalo otra vez.',
     'ai-default': 'El tutor de IA no respondió. Inténtalo otra vez en un momento.',
     'tab-custom': 'Mi propio problema',
@@ -15780,8 +15837,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'stuck-prereq': 'Probemos primero un paso más pequeño. {prereq} está un nivel abajo en tu árbol.',
     'stuck-sibling': 'Probemos primero un paso más pequeño. {sibling} es buena para mezclar.',
     'stuck-none': 'Probemos primero un paso más pequeño. Cualquier otra habilidad abierta de tu árbol es un buen lugar por un rato.',
-    'stuck-warm': 'Prueba primero un paso más pequeño',
-    'tree-suggest-mark': 'Prueba esta', 'tree-suggest-aria': 'Un buen paso siguiente.',
+    'stuck-warm': 'Intenta primero un paso más pequeño',
+    'tree-suggest-mark': 'Intenta esta', 'tree-suggest-aria': 'Un buen paso siguiente.',
     'tree-explained-yes': 'Explicaste un paso con tus propias palabras.', 'tree-explained-no': 'Falta: explica un paso con tus propias palabras.',
     'tree-practice': 'Practicar esta habilidad',
     'tree-fb-progress': 'Árbol de habilidades: {skill}, {n} de {need} problemas sin pistas.', 'tree-fb-explain': 'Ahora explica un paso abajo para terminarla.',
@@ -15797,29 +15854,58 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'tree-came-once': 'una vez', 'tree-came-n': '{n} veces',
     'tree-came-fixed-0': 'todavía no corregido por tu cuenta', 'tree-came-fixed-once': 'corregido por tu cuenta una vez', 'tree-came-fixed-n': 'corregido por tu cuenta {n} veces',
     'explain-done': 'Ya lo expliqué', 'explain-saved': '¡Gracias! Puedes leerlo con tu tutor.',
-    'diag-aria': 'Prueba inicial',
-    'diag-title': '¿Eres nuevo? Empieza con una prueba rápida',
+    'diag-aria': 'Revisión inicial',
+    'diag-title': '¿Eres nuevo? Empieza con una revisión rápida',
     'diag-text': 'Toma unos {minutes} minutos y encuentra las habilidades que ya sabes. Algunas preguntas son difíciles a propósito, así que presiona Todavía no sé cuando quieras.',
-    'diag-start': 'Empezar la prueba',
-    'diag-again-title': 'Prueba inicial',
-    'diag-again-text': 'Puedes hacer la prueba otra vez. Solo agrega habilidades hechas y nunca quita ninguna.',
-    'diag-again': 'Hacer la prueba otra vez',
+    'diag-start': 'Empezar la revisión',
+    'diag-again-title': 'Revisión inicial',
+    'diag-again-text': 'Puedes hacer la revisión otra vez. Solo agrega habilidades hechas y nunca quita ninguna.',
+    'diag-again': 'Hacer la revisión otra vez',
     'diag-q': 'Pregunta {n} de {max} como máximo',
     'diag-prompt': 'Resuélvelo en papel. Luego escribe solo tu respuesta final.',
     'diag-answer-aria': 'Tu respuesta final', 'diag-placeholder': 'Como x = 5',
     'diag-submit': 'Siguiente', 'diag-skip': 'Todavía no sé', 'diag-stop': 'Parar por ahora',
     'diag-empty': 'Escribe una respuesta, o pulsa Todavía no sé.',
-    'diag-unreadable': 'Todavía no puedo leer eso. Prueba a escribirlo como x = 5.',
+    'diag-unreadable': 'Todavía no puedo leer eso. Intenta escribirlo como x = 5.',
     'diag-incomplete': 'Parece un paso del camino. Escribe tu respuesta final.',
-    'diag-done-title': 'Prueba terminada',
+    'diag-done-title': 'Revisión terminada',
     'diag-done-some': 'Ya sabes {n} habilidades. Están marcadas como hechas en tu árbol.',
     'diag-done-none': 'Tu árbol está listo. Empieza con una habilidad abierta.',
-    'diag-stopped': 'Paraste la prueba. Las habilidades encontradas hasta ahora están marcadas como hechas.',
+    'diag-stopped': 'Paraste la revisión. Las habilidades encontradas hasta ahora están marcadas como hechas.',
     'diag-close': 'Ver mi árbol',
-    'unl-offer': 'Desbloquear con una prueba rápida',
+    'qc-aria': 'Revisión rápida',
+    'qc-title': '¿Eres nuevo? Empieza con una revisión rápida',
+    'qc-intro': 'Muestra lo que ya sabes para saltarlo. Unos {minutes} minutos.',
+    'qc-start': 'Empezar la revisión rápida',
+    'qc-again-title': 'Revisión rápida',
+    'qc-again-text': 'Puedes hacerla otra vez. Solo agrega habilidades hechas y nunca quita ninguna.',
+    'qc-again': 'Hacer la revisión rápida otra vez',
+    'qc-count': 'Tarjeta {n} de {max} como máximo',
+    'qc-ask': '¿Sabes hacer esto?',
+    'qc-example': 'Por ejemplo:',
+    'qc-can': 'Sé hacerlo', 'qc-not-sure': 'No estoy seguro', 'qc-new': 'Es nuevo para mí',
+    'qc-back': 'Volver atrás', 'qc-stop': 'Parar por ahora',
+    'qc-turn': 'Tu turno',
+    'qc-anyway': '¿Quieres intentar una de todos modos?',
+    'qc-yes': 'Sí', 'qc-skip': 'Saltar',
+    'qc-end': 'Entendido. Vamos a practicar esta juntos.',
+    'qc-next': 'Siguiente',
+    'qc-done-some': 'Ya sabes {n} habilidades. Están marcadas como hechas en tu árbol.',
+    'qc-done-one': 'Ya sabes 1 habilidad. Está marcada como hecha en tu árbol.',
+    'qc-done-none': 'Tu árbol está listo. Elegimos un buen lugar para empezar.',
+    'qc-stopped': 'Paraste por ahora. Puedes seguir cuando quieras durante esta visita.',
+    'qc-keep-going': 'Seguir',
+    'qc-start-here': 'Empieza aquí: {skill}',
+    'qc-others': 'Otros lugares para empezar',
+    'qc-tag': 'Empieza aquí', 'qc-tag-aria': 'Un buen lugar para empezar.',
+    'qc-node-checked': 'Revisada una vez en la revisión rápida.',
+    'qc-region-offer': 'Revisión rápida de esta región: unos {minutes} minutos.',
+    'qc-region-go': 'Revisar esta región', 'qc-region-not-now': 'Ahora no',
+    'qc-region-title': 'Revisión rápida: {region}',
+    'unl-offer': 'Desbloquear con una revisión rápida',
     'unl-text': 'Unas pocas preguntas escritas sobre esta habilidad y las de abajo. Acierta y la habilidad se abre hoy.',
-    'unl-aria': 'Prueba para desbloquear',
-    'unl-title': 'Prueba rápida: {skill}',
+    'unl-aria': 'Revisión para desbloquear',
+    'unl-title': 'Revisión rápida: {skill}',
     'unl-q': 'Pregunta {n} de {max} como máximo',
     'unl-on': 'Esta es sobre: {skill}.',
     'unl-prompt': 'Resuélvelo en papel. Luego escribe solo tu respuesta final.',
@@ -15831,17 +15917,17 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'unl-failed-title': 'Todavía no, y está bien',
     'unl-failed': 'Primero vamos a reforzar {skill}. Es el paso que esta habilidad necesita.',
     'unl-practice': 'Practicar {skill}',
-    'unl-again': 'Intentar la prueba otra vez',
-    'unl-stopped': 'Paraste la prueba. Puedes intentarla otra vez cuando quieras.',
+    'unl-again': 'Intentar la revisión otra vez',
+    'unl-stopped': 'Paraste la revisión. Puedes intentarla otra vez cuando quieras.',
     'unl-close': 'Volver a la habilidad',
-    'tree-unlocked-check': 'Hoy abriste esta habilidad con una prueba rápida.',
+    'tree-unlocked-check': 'Hoy abriste esta habilidad con una revisión rápida.',
     'save-title': 'Tu código para guardar',
     'save-text': 'Anota este código o tómale una foto. La próxima vez, escríbelo abajo para recuperar tu árbol.',
     'save-code-aria': 'Código: {code}', 'save-copy': 'Copiar código', 'save-copied': 'Copiado.',
     'save-copy-failed': 'Este navegador no puede copiarlo. Anótalo en papel.',
     'save-load-label': '¿Tienes un código? Escríbelo aquí.', 'save-placeholder': 'Como 0H58-04W8-0S00', 'save-load': 'Cargar mi árbol',
     'save-empty': 'Primero escribe tu código.',
-    'save-typo': 'Ese código no coincide. Revisa cada letra y número, y prueba otra vez.',
+    'save-typo': 'Ese código no coincide. Revisa cada letra y número, e intenta otra vez.',
     'save-newer': 'Este código es de una versión más nueva de la app. Pregúntale a tu tutor.',
     'save-loaded': '¡Bienvenido de nuevo! Tu árbol está cargado con {n} habilidades hechas.',
     'hud-aria': 'Tu cohete y tus puntos',
@@ -15851,7 +15937,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'hud-freezes': 'días de pausa', 'hud-freezes-one': 'día de pausa',
     'hud-ready': 'Listo para el Regents: {n}%',
     'hud-ready-aria': 'Listo para el Regents',
-    'hud-ready-note': 'La parte del Regents de Álgebra 1 que cubren tus habilidades hechas, según cuánto cuenta cada tema en el examen.',
+    'hud-ready-note': 'La parte del Regents de Álgebra 1 que cubren tus habilidades hechas, según cuánto cuenta cada tema en el Regents.',
     'hud-rocket': 'Cohete: {parts} de {all} piezas, {upgrades} mejoras, {decorations} adornos. Lanzamientos: {launches} de {missions}, ahora en {stop}.',
     'rk-aria': 'Tu cohete: {parts} de {all} piezas armadas, {upgrades} mejoras, {trail} llamas en la estela, {decorations} adornos.',
     'rk-map-aria': 'Mapa del viaje: en {stop}, parada {n} de {all}.',
@@ -15875,7 +15961,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'quest-skill': 'Resuelve {n} problemas de {skill} sin pistas.',
     'quest-count': '({n} de {need})',
     'quest-refresh': 'Repasa {skill}: resuelve un problema sin pistas.',
-    'quest-none': 'Haz la prueba inicial o practica cualquier habilidad abierta.',
+    'quest-none': 'Haz la revisión inicial o practica cualquier habilidad abierta.',
     'quest-reward': 'Termina el reto y gana {xp} XP.',
     'quest-done': '¡Reto terminado! Ganaste {xp} XP hoy.',
     'quest-go': 'Empezar el reto',
@@ -15951,13 +16037,13 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'nick-quad-complete-square': 'Completar el cuadrado',
     'nick-quad-formula-rational': 'Motor de la fórmula',
     'nick-quad-formula-irrational': 'Fórmula del espacio profundo',
-    'tree-bonus': 'Extra', 'tree-bonus-note': 'Una habilidad extra. Va más allá del examen Regents de Álgebra 1.',
+    'tree-bonus': 'Extra', 'tree-bonus-note': 'Una habilidad extra. Va más allá del Regents de Álgebra 1.',
     'tree-pick': 'Elige una habilidad para ver qué necesita antes y qué abre.',
     'tree-needs': 'Necesita antes', 'tree-opens': 'Abre',
     'tree-needs-none': 'Nada. Es una habilidad de inicio.', 'tree-opens-none': 'Nada más. Es una habilidad de arriba.',
     'tree-go-aria': 'Ir a {name} en el árbol',
     'tx-bar-aria': 'Busca una habilidad', 'tx-panel-aria': 'Sobre esta habilidad',
-    'tx-search': 'Busca una habilidad', 'tx-search-try': 'Prueba «pendiente» o «factorizar»', 'tx-search-list': 'Habilidades que coinciden', 'tx-search-none': 'Ninguna habilidad coincide.',
+    'tx-search': 'Busca una habilidad', 'tx-search-try': 'Intenta «pendiente» o «factorizar»', 'tx-search-list': 'Habilidades que coinciden', 'tx-search-none': 'Ninguna habilidad coincide.',
     'tx-search-help': 'Escribe parte del nombre de una habilidad. Pulsa Enter para ir a la primera, o la flecha hacia abajo para elegir una.',
     'tx-show-soon': 'Mostrar las que llegan pronto',
     'tx-map': 'Mapa del mundo', 'tx-map-note': 'Toca una región para subirla. Cada región se apoya en las Bases.',
@@ -15998,7 +16084,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'pick-first': 'Primero elige un problema de práctica o escribe el tuyo.',
     'line': 'la línea {n}', 'the-problem': 'el problema',
     'false-arith': '{L} no es una afirmación verdadera. Calcula cada lado otra vez: ¿de verdad son iguales?',
-    'try-value': 'Prueba x = {x} en las dos: {p} da {a}, pero {n} da {b}. Las expresiones iguales siempre coinciden.',
+    'try-value': 'Usa x = {x} en las dos: {p} da {a}, pero {n} da {b}. Las expresiones iguales siempre coinciden.',
     'ex-word': 'Lee la historia una oración a la vez y escribe qué significa cada número, como “$25 al principio” o “$8 cada semana”. Luego arma {n} otra vez con esas partes.',
     'ex-notes': 'Busca en tus apuntes un ejemplo resuelto de este tipo de paso, o pide a tu maestro que te muestre uno. Luego intenta {n} otra vez.',
     'hint-1': 'Pista 1', 'hint-2': 'Pista 2', 'hint-3': 'Pista 3', 'hint-4': 'Pista 4', 'hint-5': 'Solución',
@@ -16012,11 +16098,11 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'solution-intro': 'Aquí está este problema resuelto, un cambio por línea.',
     'solution-after': 'Lee cada línea y pregúntate qué cambió. Luego borra tu trabajo e inténtalo otra vez sin mirar.',
     'solution-src': 'Solución revisada paso a paso por el revisor de matemáticas',
-    'solution-none': 'No hay una solución resuelta para un problema que escribiste. Prueba Muéstrame un ejemplo parecido o pregúntale a tu maestro.',
+    'solution-none': 'No hay una solución resuelta para un problema que escribiste. Intenta Muéstrame un ejemplo parecido o pregúntale a tu maestro.',
     'stop': 'Parar', 'still-stuck': 'Todavía no lo entiendo', 'show-example': 'Muéstrame un ejemplo parecido', 'ladder': 'Pista {n} de 5',
     'explain-from-line': 'Línea {n}', 'explain-from-problem': 'El problema', 'explain-to': '{from} → línea {n}',
     'explain-aria': 'Paso para explicar', 'explain-placeholder': 'Hice esto porque…', 'explain-label': 'Explica un paso con tus propias palabras',
-    'explain-note': 'Decir por qué funciona un paso te ayuda a recordarlo en el examen.', 'explain-busy': 'Leyendo tu razón…', 'explain-check': 'Revisar mi razón',
+    'explain-note': 'Decir por qué funciona un paso te ayuda a recordarlo más tarde.', 'explain-busy': 'Leyendo tu razón…', 'explain-check': 'Revisar mi razón',
     'next-problem': 'Probar otro problema', 'fb-good': 'Buen razonamiento. ', 'fb-partly': 'Casi. ', 'fb-not': 'Todavía no. ',
     'explain-offline': 'Escribe tu razón y compárala con tus apuntes de clase.', 'explain-empty': 'Primero escribe una oración.',
     'ready-t': 'Listo cuando tú quieras', 'ready-b': 'Escribe un paso por línea y presiona Revisar mi trabajo. El revisor mira cada paso en orden.',
@@ -16041,7 +16127,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'session': 'Esta sesión:', 'checks-1': '1 revisión', 'checks-n': '{n} revisiones', 'finished-1': '1 problema terminado', 'finished-n': '{n} problemas terminados',
     'fixed-1': '1 error encontrado y arreglado', 'fixed-n': '{n} errores encontrados y arreglados',
     'photo-ready': 'La foto está lista. Presiona Leer mi trabajo.', 'photo-reading': 'Leyendo tu letra. Esto puede tardar de 10 a 30 segundos…',
-    'photo-none': 'No encontré matemáticas en esa foto. Prueba una foto más cerca y con más luz.',
+    'photo-none': 'No encontré matemáticas en esa foto. Intenta con una foto más cerca y con más luz.',
     'photo-check': 'Revisa que cada línea sea igual a tu hoja. Luego presiona Revisar mi trabajo.',
     'photo-check-unclear': 'Revisa que cada línea sea igual a tu hoja (las líneas marcadas en azul eran difíciles de leer). Luego presiona Revisar mi trabajo.',
     'photo-stopped': 'Detenido.', 'photo-back': 'Volvieron tus líneas escritas.',
@@ -16142,7 +16228,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     // V2 explore mode (src/explore.js): the picture helper's words, word for word from the approved list
     // opening and the sheet
     'lab-open': 'Explorar con dibujos',
-    'lab-offer': '¿No sabes cómo empezar? Prueba los dibujos.',
+    'lab-offer': '¿No sabes cómo empezar? Intenta con los dibujos.',
     'lab-panel': 'Ayuda con dibujos',
     'lab-close': 'Volver a escribir',
     'lab-chips': 'Términos de la línea {n}',
@@ -16390,7 +16476,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'warm-good': 'Bien.',
     'warm-not-yet': 'Todavía no. Probemos la siguiente.',
     'warm-same': 'Es el mismo desliz. Aquí está la ayuda otra vez.',
-    'warm-retry': 'Todavía no. Lee la pista y prueba esta una vez más.',
+    'warm-retry': 'Todavía no. Lee la pista e intenta esta una vez más.',
     'warm-again': 'Revisar otra vez',
     'warm-show-btn': 'Muéstrame cómo',
     'warm-show': 'Así queda. Compáralo con tu respuesta.',
@@ -16407,8 +16493,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'nx-l1': 'Mira esta parte de la línea {n}.',
     'nx-l1-problem': 'Mira esta parte del problema.',
     'nx-l2': '¿Qué movimiento sigue?',
-    'nx-right': 'Sí, ese es el movimiento. Pruébalo en tu siguiente línea.',
-    'nx-wrong': 'Ese no es el movimiento que esta pista tiene en mente. Prueba otro.',
+    'nx-right': 'Sí, ese es el movimiento. Inténtalo en tu siguiente línea.',
+    'nx-wrong': 'Ese no es el movimiento que esta pista tiene en mente. Intenta otro.',
     'nx-l3': 'Aquí hay un dibujo para ese movimiento.',
     'nx-l3-none': 'Todavía no hay dibujo para este movimiento. El siguiente toque muestra un ejemplo.',
     'nx-l4': 'Aquí está el mismo movimiento con otros números.',
@@ -16538,7 +16624,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'cl-r-ctx-grows-multiplies': 'La cantidad crece, y todo lo que crece se multiplica.',
     'cl-r-ctx-shrinks-divides': 'La cantidad baja, y todo lo que baja se divide.',
     'cl-r-input-twice': 'La entrada {x} va con dos salidas, {a} y {b}.',
-    'cl-r-list-of-pairs': 'Toda lista de pares pasa esta prueba.',
+    'cl-r-list-of-pairs': 'Toda lista de pares cumple esta condición.',
     'cl-r-output-twice-wrong': 'La salida {y} aparece dos veces, y eso rompe la regla.',
     'cl-r-rule-outputs': 'La regla es sobre las salidas: dos entradas nunca pueden compartir una salida.',
     'cl-r-inputs-once': 'Cada entrada va con una sola salida.',
@@ -16581,7 +16667,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'in-words-save': 'Guardar mis palabras',
     'in-words-empty': 'Primero escribe algunas palabras.',
     'in-words-saved': 'Guardado. Decirlo con tus palabras te ayuda a recordarlo.',
-    'in-not-first': 'Esta necesitó más de un intento, así que no cuenta para la habilidad. Prueba otra parecida.',
+    'in-not-first': 'Esta necesitó más de un intento, así que no cuenta para la habilidad. Intenta otra parecida.',
     'in-first': 'La elegiste en tu primer intento.',
     'in-line': 'la opción de la línea {n}',
     'tree-in-count': 'Bien en la primera elección, con tus palabras: {n} de {need}',
@@ -16769,7 +16855,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'own-reading': 'El revisor lee:',
     'own-confirm-note': 'Corrige lo que no sea igual a tu hoja. Luego presiona Sí, usar este problema.',
     'own-yes': 'Sí, usar este problema',
-    'own-cant-read': 'El revisor todavía no puede leer ese. Prueba escribirlo como uno de estos:',
+    'own-cant-read': 'El revisor todavía no puede leer ese. Intenta escribirlo como uno de estos:',
     'own-ex-1': 'Resuelve 3x − 7 = 11',
     'own-ex-2': 'Simplifica 2(x + 4) − x',
     'own-ex-3': 'Factoriza x^2 + 5x + 6',
@@ -16796,7 +16882,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       'inequality-endpoint': ['Cambió si el número del borde está incluido (< o ≤)', '¿El número del borde es una solución? ¿Qué símbolo lo muestra?', 'Compara los símbolos de desigualdad en {p} y {n}. ¿Algún paso cambió si el borde está incluido?'],
       'square-binomial': ['Elevó al cuadrado una suma término por término', '¿Qué significa (a + b)² si lo escribes como una multiplicación?', 'En {n}, escribe el cuadrado como dos copias del grupo multiplicadas, y multiplica cada término por cada término.'],
       'factoring': ['Los factores no dan la expresión original al multiplicarlos', 'Si vuelves a multiplicar tus factores, ¿te da la expresión de {p}?', 'Revisa {n} multiplicando los factores. Mira bien el término del medio y su signo.'],
-      'called-prime': ['Dijo que no se puede factorizar, pero sí se puede', '¿Todos los términos tienen un factor común? ¿Se parece a un patrón que conoces, como (x + a)(x + b) o una diferencia de dos cuadrados?', 'En {n}, dijiste que no se puede factorizar. Busca primero un factor común y luego prueba los patrones de factorización que conoces.'],
+      'called-prime': ['Dijo que no se puede factorizar, pero sí se puede', '¿Todos los términos tienen un factor común? ¿Se parece a un patrón que conoces, como (x + a)(x + b) o una diferencia de dos cuadrados?', 'En {n}, dijiste que no se puede factorizar. Busca primero un factor común y luego intenta los patrones de factorización que conoces.'],
       'zero-product': ['Resolvió los factores con el signo volteado', 'Si (x − a) = 0, ¿qué valor de x hace que ese factor sea cero?', 'En {n}, iguala cada factor a 0 y resuelve cada ecuación pequeña por separado.'],
       'lost-solution': ['Perdió una solución', '¿Podría funcionar otro valor de x? ¿Qué pasa cuando divides entre algo que tiene x, o sacas raíz cuadrada?', 'Revisa {n}: una raíz cuadrada tiene una respuesta positiva y una negativa, y dividir entre x puede perder x = 0.'],
       'extra-solution': ['Agregó un valor que no funciona', '¿Cada valor que encontraste hace verdadero el problema original?', 'Sustituye cada valor de {n} en el problema original y mira cuáles funcionan.'],
@@ -16840,7 +16926,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       'slope-flipped': ['Puso el cambio en x sobre el cambio en y', '¿Qué cambio va arriba cuando hallas la pendiente: el cambio en x o el cambio en y?', 'En {n}, el cambio en x quedó arriba. La pendiente es cuánto cambia y por cada paso de 1 en x, así que ¿qué cambio va arriba?'],
       'rate-ignores-x-step': ['Usó el cambio en y sin dividir entre el cambio en x', 'Mira cuánto se movió x entre los dos puntos. ¿Fue 1 paso, o más de 1?', 'En {n}, y cambió la cantidad completa mientras x se movió más de 1 paso. ¿Cuánto cambia y por cada paso de 1 en x?'],
       // plan item 8 (A4)
-      'variable-canceled-to-zero': ['Escribió x = 0 cuando los términos con x se cancelaron', 'Cuando los términos con x se cancelan en los dos lados, lo que queda es una afirmación verdadera sin x. ¿Qué te dice eso sobre qué números funcionan?', 'Prueba dos números distintos para la letra en el problema. Si los dos lo hacen verdadero, el 0 de {n} no es la única respuesta.'],
+      'variable-canceled-to-zero': ['Escribió x = 0 cuando los términos con x se cancelaron', 'Cuando los términos con x se cancelan en los dos lados, lo que queda es una afirmación verdadera sin x. ¿Qué te dice eso sobre qué números funcionan?', 'Usa dos números distintos para la letra en el problema. Si los dos lo hacen verdadero, el 0 de {n} no es la única respuesta.'],
       // function notation (Algebra 1 plan, Part 3, item 12)
       'shift-direction': ['Movió la gráfica hacia el lado contrario en f(x + k)', 'En f(x + k), ¿qué x hace que x + k sea 0? ¿Esa x está a la izquierda o a la derecha del 0?', 'En {n}, revisa el signo que va con k. Pon x + k en lugar de x tal como está escrito y vuelve a mirar.'],
       // explicaciones escritas (Parte 4, punto 14; extensión 9)
@@ -16854,7 +16940,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       // graphs (Part 4, item 15a; extension 6)
       'coordinates-swapped': ['Cambió el orden de x y y en un punto', 'En un punto (x, y), ¿qué número dice cuánto ir a la izquierda o a la derecha, y cuál dice cuánto subir o bajar?', 'En {n}, revisa el orden del punto. Primero va el valor de x y luego el de y.'],
       'boundary-dashed-solid': ['Usó una línea discontinua con ≤ o ≥, o una continua con < o >', '¿Los puntos de la línea del borde son soluciones? ¿Qué signo te lo dice?', 'En {n}, mira el signo de desigualdad. Con < o > la línea es discontinua, y con ≤ o ≥ es continua.'],
-      'shaded-wrong-side': ['Sombreó el otro lado del borde', 'Elige un punto de prueba, como (0, 0). ¿Hace verdadera la desigualdad?', 'En {n}, pon un punto de prueba en la desigualdad. Si la hace verdadera, sombrea el lado de ese punto.'],
+      'shaded-wrong-side': ['Sombreó el otro lado del borde', 'Elige un punto para comprobar, como (0, 0). ¿Hace verdadera la desigualdad?', 'En {n}, pon un punto para comprobar en la desigualdad. Si la hace verdadera, sombrea el lado de ese punto.'],
       'interval-uses-y': ['Escribió un intervalo con valores de y en vez de valores de x', 'Donde una gráfica sube o baja es un conjunto de valores de x. ¿Qué valor de x hay en la vuelta?', 'En {n}, usa el valor de x del punto donde la gráfica da la vuelta, no su valor de y.'],
       'compare-wrong-feature': ['Comparó una característica distinta de la que se pregunta', '¿Qué característica te pide comparar la pregunta?', 'Halla esa característica para cada función, una al lado de la otra. Luego compara solo esos dos números.']
     },
@@ -16912,11 +16998,11 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       'problem-literal-nonlinear': 'Este prototipo despeja {v} cuando {v} no está al cuadrado ni multiplicada por sí misma, como en 3x + y = 12.',
       'problem-literal-degenerate': 'No puedo despejar {v} aquí: {v} se cancela.',
       'problem-literal-ineq-letter': 'Para despejar {v} en esta desigualdad, lo que multiplica a {v} tiene que ser un número, no una letra.',
-      'problem-literal-case': 'Este prototipo lee {u} y {l} como la misma letra. Prueba el problema con otra letra para una de ellas.',
+      'problem-literal-case': 'Este prototipo lee {u} y {l} como la misma letra. Intenta el problema con otra letra para una de ellas.',
       'fin-literal-isolate': 'Todos los pasos están bien hasta ahora. Sigue hasta que {v} quede sola en un lado.',
       'fin-literal-both': 'Todos los pasos están bien hasta ahora. {v} sigue en los dos lados: pasa los términos con {v} a un solo lado.',
       'fin-literal-zero': 'Todos los pasos están bien hasta ahora. ¿Puedes escribirlo sin dividir entre una letra que podría ser 0?',
-      'problem-words': 'Todavía no puedo leer estas palabras. Prueba una frase como “5 más que el doble de un número.”',
+      'problem-words': 'Todavía no puedo leer estas palabras. Intenta una frase como “5 más que el doble de un número.”',
       'problem-words-two-ways': 'Estas palabras se pueden leer de dos maneras. Una coma puede mostrar qué parte va junta.',
       'cl-why-rational': 'Vuelve a mirar {x}. ¿Se puede escribir como una fracción de dos números enteros, o su decimal sigue para siempre sin un patrón?',
       'cl-why-table': 'Mira cómo cambian las salidas de un paso al siguiente. ¿Se suma la misma cantidad cada vez, o se multiplican por el mismo número?',
@@ -16954,7 +17040,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       'in-nudge-correlation-as-cause': '¿Qué más podría hacer que ambas cosas cambien juntas? Lee de nuevo cada opción pensando en eso.',
       'in-nudge-early-values-only': 'Mira más allá de los primeros valores. ¿Qué sucede con cada una cuando las entradas siguen creciendo?',
       // graphs (Part 4, item 15a; extension 6)
-      'problem-graph': 'No puedo leer este problema de gráficas. Prueba uno como «Grafica y = 2x + 1» o «Ubica el punto (2, 3)».',
+      'problem-graph': 'No puedo leer este problema de gráficas. Intenta uno como «Grafica y = 2x + 1» o «Ubica el punto (2, 3)».',
       'problem-graph-config': 'Esta página no puede revisar problemas de gráficas.',
       'err-graph-line-plot': 'Escribe cada punto como (x, y), como un punto en la cuadrícula, o un número para una recta numérica.',
       'err-graph-line-line': 'Escribe un punto como (x, y), la ecuación de la recta, o «pasa por (a, b) y (c, d)».',
@@ -16969,7 +17055,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       'gr-why-target': 'La línea {n} tiene un punto que el problema no pide. Revisa cada número otra vez.',
       'gr-why-line': 'La línea {n} da una recta que no es la del problema. Revisa la pendiente y dónde cruza el eje y.',
       'gr-why-boundary': 'La línea {n} tiene una línea del borde que no va. Revisa el signo: < y > dan un tipo de línea, ≤ y ≥ el otro.',
-      'gr-why-side': 'La línea {n} sombrea un lado que no va. Prueba un punto, como (0, 0), en la desigualdad.',
+      'gr-why-side': 'La línea {n} sombrea un lado que no va. Usa un punto, como (0, 0), en la desigualdad.',
       'gr-why-label': 'La línea {n} nombra un punto que está en la gráfica, pero no es el punto que dice la etiqueta.',
       'gr-why-dot': 'La línea {n} tiene un punto que no va. ¿Ese extremo es parte de la gráfica o no?',
       'gr-why-set': 'La línea {n} da un conjunto de números que no va con la gráfica. Revisa los extremos y hacia dónde va.',
@@ -17213,7 +17299,55 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     // practice under its own done rule. 'graph-choose' and 'graph-compare' (Part 4, item 15a, extension 6): a graph
     // problem that picks a letter (A, B, C) or a function's name (f or g), the engine's guessAs; a compare problem whose
     // answer is a number is not one.
-    diagnostic: { maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'] },
+    // mode (step N, the quick check-up): 'quick' (the default: the card flow below) or 'full' (the 17-question walk above,
+    // unchanged; the tutor view's "Full check-up" switches to it for the visit).
+    // quick: the quick start (src/diagnostic.js quick). One card per skill ("I can do this" / "Not sure" / "New to me"); "I
+    // can do this" opens one typed question. `spine` maps each region to a chain, each skill a prerequisite of the next
+    // (test/diagnostic.js checks it); `branches` are the regions the quick start walks, in order; `entry` is where each
+    // region's bracket starts (the lowest skill left gets the easy warm-up card first, unless the entry is that skill). The
+    // spec's default is about the middle of the chain; setting D, measured best of A to E, starts Ground work, Equations
+    // and Expressions at the top (a strong student clears them with one question) and Lines and graphs and Functions at
+    // the bottom (no warm-up card there);
+    // `perBranch` caps the skills asked in a region (second tries and probes don't count toward it, only toward
+    // `maxQuestions`); `maxQuestions` counts every typed question (second tries and probes too), `maxCards` every card.
+    // `level`: the item level a card's sample and its question come from (the nearest level with `minItems` items).
+    // Credit in quick mode: a right answer credits the skill asked; the `credit.levels` skills below it are credited only
+    // when a second right answer confirms them (one higher in the same chain, a gate question or a probe in that region).
+    // `probes`: 'branch' serves the credit rule's probe at the end of its region, while questions are left ('end': after
+    // the last region). `gates`: 'now' asks, at a region's end, about a prerequisite that keeps its Start here skill
+    // locked (no card; right credits it; missed moves Start here down to it), 'end' after the last region, false never.
+    // The values below are setting D of the step N report: of the settings A to E it meets the most bars
+    // (scripts/quick-checkup-sim.js prints every setting's table; test/diagnostic.js checks the bars).
+    // The minutes shown: maxQuestions × secondsEach + maxCards × secondsPerCard.
+    // region: the region check (a quiet offer in a region's header, or "Check this region" in the node panel): the same
+    // cards and rules along that region's chain, at most `maxQuestions` questions and `maxCards` cards; `spine` and `entry`
+    // override quick.spine and quick.entry for a region check.
+    diagnostic: { mode: 'quick', maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
+      quick: {
+        branches: ['foundations', 'linear-equations', 'expressions', 'linear-functions', 'functions'],
+        spine: {
+          foundations: ['found-integer-add-sub', 'found-integer-mult-div', 'found-one-step-equation'],
+          'linear-equations': ['lin-two-step', 'lin-ineq-two-step', 'lin-ineq-flip', 'lin-ineq-compound'],
+          expressions: ['expr-mult-monomials', 'expr-mono-times-poly', 'expr-binomial-product', 'expr-square-binomial', 'expr-factor-trinomial'],
+          'linear-functions': ['linf-slope-graph', 'linf-slope-points', 'linf-write-equation'],
+          functions: ['func-evaluate', 'func-intercepts-sign', 'func-increase-decrease', 'func-graph-abs-sqrt', 'func-transform-vertical'],
+          number: ['num-simplify-sqrt', 'num-mult-div-radicals', 'num-rationalize'],
+          systems: ['sys-substitution', 'sys-number-of-solutions'],
+          exponential: ['exp-evaluate', 'exp-graph', 'exp-write-points'],
+          sequences: ['seq-identify-type', 'seq-geom-term', 'seq-geom-write'],
+          quadratics: ['quad-zero-product', 'quad-factor-solve', 'quad-factor-a-not-1'],
+          statistics: ['stat-mean-median', 'stat-five-number-iqr', 'stat-box-plot']
+        },
+        entry: { foundations: 'found-one-step-equation', 'linear-equations': 'lin-ineq-compound', expressions: 'expr-factor-trinomial', 'linear-functions': 'linf-slope-graph',
+          functions: 'func-evaluate', number: 'num-mult-div-radicals', systems: 'sys-number-of-solutions', exponential: 'exp-graph', sequences: 'seq-geom-term',
+          quadratics: 'quad-factor-solve', statistics: 'stat-five-number-iqr' },
+        perBranch: { foundations: 2, 'linear-equations': 2, expressions: 1, 'linear-functions': 1, functions: 1 },
+        maxQuestions: 6, maxCards: 10, secondsPerCard: 8, level: 2, minItems: 3, probes: 'branch', gates: 'now', maxStartHere: 3
+      },
+      // the Equations region check walks the equation-solving chain (distributing, then fractions and decimals), so those
+      // skills are reachable from a check even though the quick start's Equations chain is the inequalities one
+      region: { maxQuestions: 4, maxCards: 5, spine: { 'linear-equations': ['lin-two-step', 'lin-combine-first', 'lin-distribute', 'lin-fractions-decimals'] },
+        entry: { functions: 'func-increase-decrease', 'linear-equations': 'lin-distribute' } } },
 
     // The unlock check for a locked skill (part 2, section 6, src/unlock.js): minQuestions to maxQuestions typed
     // questions over the skill and the skills under it that are not done, the target first (up to targetQuestions
@@ -17322,7 +17456,13 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
         'rapid-hints': 'sit-one-line',
         'prerequisite-gap': 'warm-up-prereq',
         'warm-up-not-cleared': 'retry-warm-up',
-        default: 'watch-one-problem'
+        default: 'watch-one-problem',
+        // the check-up row (step N): one move for each Start here skill, by why it is there ('missed' becomes
+        // 'checkup-missed-under' when a skill it needs is also Start here or was not checked)
+        'checkup-new': 'first-teach',
+        'checkup-not-sure': 'watch-one-problem',
+        'checkup-missed': 'redo-aloud',
+        'checkup-missed-under': 'prerequisite-first'
       }
     }
   };
@@ -17719,13 +17859,14 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   }
 
   // The teacher hand-off card (Algebra 1 plan, Part 2, item 1): one row per node touched this visit, as plain data.
-  //   handoff(cat, state, extra, { today, config }) -> { rows, recheck, totals }
+  //   handoff(cat, state, extra, { today, config }) -> { rows, recheck, totals, checkup }
   //   extra (what the page keeps outside the record, ids and counts only):
   //     cameUp:  { nodeId: { mistakeId: { n, alone, home } } }   mistakes that came up while working on the node (home: the
   //              mistake's home skill when it differs from the node)
   //     warmups: [{ skill, mistake, cleared }]                   warm-ups run and whether the spot was fixed after
   //     rapid:   { nodeId: count }                               hint rungs asked less than handoff.rapidHints.seconds after the one before
   //     units:   { skillId: unit }                               each skill's unit (for the prerequisite gap)
+  //     checkup: { right, credited, startHere }                   the quick check-up's row (step N; checkupRow below)
   //   A row: { id, alone, helped, flagged, mistakes: [{ id, n, alone }], deepest (0..rungs: the deepest hint rung asked),
   //   fulls (full solutions shown), flags: [codes], suggest: code, and on a node named this visit (Part B) named: { match,
   //   close, different, notsure, score, pairs: [{ picked, move, seen }] } }. Flags: 'stuck' (the record's stuck mark, set by the
@@ -17800,7 +17941,34 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     // the rows a teacher should see first: flagged nodes, then the most help and mistakes
     var weight = function (row) { var n = 0; for (var j = 0; j < row.mistakes.length; j++) n += row.mistakes[j].n; return row.flags.length * 100 + row.helped * 3 + n * 2 + row.deepest; };
     rows = rows.map(function (row, idx) { return { row: row, idx: idx }; }).sort(function (a, b) { return (weight(b.row) - weight(a.row)) || (a.idx - b.idx); }).map(function (x) { return x.row; });
-    return { rows: rows, recheck: recheck, totals: { alone: aloneKeys.length, helped: helpedKeys.filter(function (key) { return !has(aloneKeys, key); }).length } };
+    return { rows: rows, recheck: recheck, totals: { alone: aloneKeys.length, helped: helpedKeys.filter(function (key) { return !has(aloneKeys, key); }).length },
+      checkup: checkupRow(cat, state, X.checkup, H, recheck) };
+  }
+  // The check-up row (step N): what the quick check-up found, kept neutral (the student shows the card). extra.checkup =
+  // { right: [ids asked and answered right], credited: [ids credited from them], startHere: [{ id, reason }] } (memory
+  // only). -> null, or { checked, credited, starting: [{ id, reason, from, move }], recheck } (from: the chain skill the
+  // reason belongs to, when Start here moved down from it to a prerequisite; else null) where checked and credited keep only
+  // skills still done, `move` is the handoff.moves code ('checkup-new', 'checkup-not-sure', 'checkup-missed', or
+  // 'checkup-missed-under' when a skill under it is also Start here or not done) and recheck lists the check-up's skills
+  // among the card's "Recheck on paper another day" (all of them: a check-up credit is checked once).
+  function checkupRow(cat, state, C, H, recheck) {
+    if (!C || !(C.right || C.credited || C.startHere)) return null;
+    var M = H.moves || {}, done = function (id) { var r = state.skills[id]; return !!(r && r.done); };
+    var starts = (C.startHere || []).filter(function (s) { return s && cat.byId[s.id] && !done(s.id); });
+    var startIds = starts.map(function (s) { return s.id; });
+    function under(id) {
+      var seen = {}, out = [];
+      (function down(k) { var c = cat.byId[k]; (c ? c.prerequisites : []).forEach(function (p) { if (!seen[p]) { seen[p] = true; out.push(p); down(p); } }); }(id));
+      return out;
+    }
+    var checked = (C.right || []).filter(done), credited = (C.credited || []).filter(function (id) { return done(id) && !has(checked, id); });
+    return { checked: checked, credited: credited,
+      starting: starts.map(function (s) {
+        var code = s.reason === 'new' ? 'checkup-new' : s.reason === 'not-sure' ? 'checkup-not-sure' : 'checkup-missed';
+        if (s.reason === 'missed' && under(s.id).some(function (u) { var c = cat.byId[u]; return has(startIds, u) || (c && c.canFinish && !done(u)); })) code = 'checkup-missed-under';
+        return { id: s.id, reason: s.reason, from: s.from && s.from !== s.id ? s.from : null, move: M[code] || M['default'] || null };
+      }),
+      recheck: recheck.filter(function (id) { return has(checked, id) || has(credited, id); }) };
   }
 
   // What a save code keeps (T4): the done skills and how fresh each one is. Nothing else from the record.
@@ -18038,6 +18206,409 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     return nx;
   }
   function stop(state) { var nx = copy(state || init()); nx.stopped = true; return nx; }
+
+  // ---- quick mode (step N, the quick check-up): a short card flow over a few chains that finds where each student
+  // should start. The full walk above stays as it is (diagnostic.mode 'full').
+  //  - quickPlan(cat, problems, { items, used, config, region }) -> Q: the chains (diagnostic.quick.spine, each skill a
+  //    prerequisite of the next; a skill with no fair, non-story item is left out), each chain skill's items at one level
+  //    (the card's sample, the question and its second try), the limits, and the plan() above for the credit rule. With
+  //    `region`, a region check along that region's chain only (diagnostic.region).
+  //  - quickInit(Q, { done }) -> the record, on its first screen. A screen is { kind: 'card' | 'question' | 'anyway' |
+  //    'end' | 'done', skill, branch, ... }; quickAct(Q, st, action) -> the next record (the one given is never changed).
+  //    Actions: { type: 'rate', value: 'can' | 'not-sure' | 'new' } on a card, { type: 'answer', right } on a question
+  //    ("Not sure yet" is a miss), { type: 'anyway', yes } at the bottom of a chain, { type: 'next' } after a region ends,
+  //    { type: 'back' } (undoes the last tap or answer, credit too; an item asked stays used, so a question answered is
+  //    never asked again), { type: 'stop' } and { type: 'resume' } (on at the next region's first card).
+  //  - The rules: a region starts with an easy warm-up card (the lowest skill left in its chain), then the card at its
+  //    entry (about the middle). "I can do this" opens the question; right credits it by the credit rule above (one
+  //    level down, and the probe), then the next card up. A first miss asks a second question on the same skill (another
+  //    item at the same level); a second miss marks only that skill "not yet" and steps down once, to the nearest skill
+  //    below it in the chain that isn't decided. "Not sure" or "New to me" steps down one card instead; at the bottom,
+  //    "Want to try one anyway?" (Yes: the question; Skip: the region ends there). A self-rating never credits anything.
+  //    A region ends when its climb stops, a step down has nowhere to go, or `perBranch` skills were asked in it.
+  //    Probes (no card) come after the last region, while questions are left: right credits as the credit rule says;
+  //    missed decides nothing. `maxQuestions` counts every question (second tries and probes too), `maxCards` every card.
+  //  - quickResult(Q, st, { isDone, route }) -> what to mark done (`known`), the skills asked and answered right
+  //    (`right`), the ones credited from them (`credited`), `notYet`, the self-ratings, and `startHere`: per region, the
+  //    lowest chain skill "not yet" or rated "Not sure" / "New to me" (only after a question in that region, or a Skip),
+  //    moved down its route (ancestors from the bottom of the map up, the page's light().route order) to the lowest skill
+  //    not done whose prerequisites are done (and, when there is one, that no done skill is over) while one of its own
+  //    prerequisites isn't done, so a Start here skill is never locked; lowest first (global depth, then branch order).
+  //  - quickMinutes(Q): maxQuestions × secondsEach + maxCards × secondsPerCard, in minutes.
+  var RATED = { 'not-sure': true, 'new': true };
+  function quickPlan(cat, problems, opts) {
+    opts = opts || {};
+    var R = merge(CONFIG.diagnostic, opts.config || {}), Qc = R.quick || {}, Rg = R.region || {}, guess = guessTest(R.guessKinds);
+    var P = plan(cat, problems, { items: opts.items, used: opts.used, config: opts.config });
+    // a region check may walk its own chain (diagnostic.region.spine), else the quick start's
+    var region = opts.region || null, spine = region ? merge(Qc.spine || {}, Rg.spine || {}) : Qc.spine || {}, i, k;
+    // every skill's fair items (no story, no guess), grouped by level; a skill with none takes its practice problems
+    var byLevel = {};
+    (opts.items || []).forEach(function (it, n) {
+      if (!it || !it.skill || !it.text || it.story || guess(it.text)) return;
+      var lv = it.level || 2, s = byLevel[it.skill] = byLevel[it.skill] || {};
+      (s[lv] = s[lv] || []).push({ key: 'item:' + it.skill + ':' + n, text: it.text, textEs: it.textEs || null, level: lv });
+    });
+    (problems || []).forEach(function (p) {
+      var id = p && p.skills && p.skills[0];
+      if (!id || byLevel[id] || !p.text || p.story || guess(p.text)) return;
+      var s = byLevel['bank:' + id] = byLevel['bank:' + id] || { 0: [] };
+      s[0].push({ key: p.id, text: p.text, textEs: p.textEs || null, level: 0 });
+    });
+    var want = Qc.level || 2, need = Qc.minItems || 3, items = {};
+    function itemsOf(id) {
+      if (own(items, id)) return items[id];
+      var s = byLevel[id] || byLevel['bank:' + id] || {}, lvls = Object.keys(s).map(Number);
+      lvls.sort(function (a, b) { return Math.abs(a - want) - Math.abs(b - want) || a - b; });
+      var pick = null;
+      for (var m = 0; m < lvls.length && pick === null; m++) if (s[lvls[m]].length >= need) pick = lvls[m];
+      if (pick === null) lvls.forEach(function (l) { if (pick === null || s[l].length > s[pick].length) pick = l; });
+      return (items[id] = pick === null ? [] : s[pick].slice());
+    }
+    // global depth over the whole map (0 at the bottom), for the route and the Start here order
+    var gdepth = {};
+    function gd(id) {
+      if (own(gdepth, id)) return gdepth[id];
+      gdepth[id] = 0;
+      var c = cat.byId[id], d = 0;
+      for (var m = 0; c && m < c.prerequisites.length; m++) d = Math.max(d, 1 + gd(c.prerequisites[m]));
+      return (gdepth[id] = d);
+    }
+    cat.ids.forEach(gd);
+    var branchOrder = [CONFIG.roots].concat(CONFIG.branches || []), chains = {};
+    for (k in spine) if (own(spine, k)) chains[k] = (spine[k] || []).filter(function (id) { return cat.byId[id] && cat.byId[id].canFinish && P.item[id] && itemsOf(id).length > 0; });
+    var order = region ? [region] : (Qc.branches || []).slice(), entry = merge(Qc.entry || {}, region ? Rg.entry || {} : {}), per = {};
+    for (i = 0; i < order.length; i++) per[order[i]] = region ? (Rg.maxQuestions || 4) : ((Qc.perBranch || {})[order[i]] || 1);
+    for (i = 0; i < P.ids.length; i++) itemsOf(P.ids[i]);
+    return { P: P, cat: cat, region: region, order: order, chains: chains, entry: entry, perBranch: per, items: items, gdepth: gdepth,
+      branchOrder: branchOrder, maxQuestions: region ? (Rg.maxQuestions || 4) : (Qc.maxQuestions || 6), maxCards: region ? (Rg.maxCards || 5) : (Qc.maxCards || 10),
+      secondsEach: R.secondsEach, secondsPerCard: Qc.secondsPerCard || 8, probes: Qc.probes || 'end', gates: Qc.gates === undefined ? 'end' : Qc.gates, maxStartHere: Qc.maxStartHere || 3 };
+  }
+  function quickMinutes(Q) { return Math.max(1, Math.round((Q.maxQuestions * Q.secondsEach + Q.maxCards * Q.secondsPerCard) / 60)); }
+  function qKnown(st, id) { return st.decided[id] === true; }
+  function qChain(Q, b) { return Q.chains[b] || []; }
+  // the chain skills not decided yet below `id`, nearest first
+  function qLower(Q, st, b, id) {
+    var c = qChain(Q, b), out = [];
+    for (var i = c.indexOf(id) - 1; i >= 0; i--) {
+      if (st.decided[c[i]] === true) break;   // never below a skill already known: nothing under it is in question
+      if (!own(st.decided, c[i])) out.push(c[i]);
+    }
+    return out;
+  }
+  function qCapped(Q, st) { return st.b.asked.length >= (Q.perBranch[st.b.id] || 1); }
+  function qDone(st) { st.screen = { kind: 'done', stopped: !!st.stopped }; return st; }
+  function qCard(Q, st, id, warm) {
+    if (st.cards >= Q.maxCards || st.questions >= Q.maxQuestions) return qProbes(Q, st, true);
+    st.cards++;
+    if (!has(st.seen, st.b.id)) st.seen.push(st.b.id);
+    // the sample: an item of the same level, never the one asked (kept as used, so it is never asked either)
+    var list = (Q.items[id] || []).filter(function (it) { return !st.used[it.key]; }), sample = list.length > 1 ? list[0] : null;
+    if (sample) st.used[sample.key] = true;
+    st.screen = { kind: 'card', skill: id, branch: st.b.id, warm: !!warm, n: st.cards, sample: sample ? { key: sample.key, text: sample.text, textEs: sample.textEs } : null };
+    return st;
+  }
+  function qQuestion(Q, st, id, how) {
+    how = how || {};
+    if (st.questions >= Q.maxQuestions) return how.probe ? qDone(st) : qProbes(Q, st, true);
+    var list = (Q.items[id] || []).filter(function (it) { return !st.used[it.key]; });
+    if (!list.length) {
+      // no item left: a probe or a second try is simply not asked (nothing is decided); a first question ends the region
+      if (how.probe) { st.confirm = st.confirm.filter(function (c) { return c.probe !== id; }); return qProbes(Q, st); }
+      if (how.gate) return Q.gates === 'now' ? qEnd(Q, st) : qProbes(Q, st);
+      if (how.retry) { st.screen = { kind: 'end', branch: st.b.id }; return st; }
+      return qEnd(Q, st);
+    }
+    var it = list[0];
+    st.used[it.key] = true;
+    st.questions++;
+    if (!how.probe && !how.gate && !has(st.b.asked, id)) st.b.asked.push(id);
+    st.screen = { kind: 'question', skill: id, branch: how.branch || (how.probe ? null : st.b.id), key: it.key, text: it.text, textEs: it.textEs, retry: !!how.retry, probe: !!how.probe, gate: !!how.gate, root: how.root || null };
+    return st;
+  }
+  // a region's Start here candidate: its lowest chain skill not done that is "not yet", or rated "Not sure" / "New to me"
+  // after a question in that region (or a Skip at the bottom)
+  function qCandidate(Q, st, b, isDone) {
+    var c = qChain(Q, b);
+    for (var m = 0; m < c.length; m++) {
+      if (isDone(c[m])) continue;
+      if (st.decided[c[m]] === false) return { id: c[m], why: 'missed' };
+      if (RATED[st.ratings[c[m]]] && (st.answered[b] || st.skipped[c[m]])) return { id: c[m], why: st.ratings[c[m]] };
+    }
+    return null;
+  }
+  // The gate (a probe on a locked Start here): when a region's Start here skill is locked by a prerequisite that isn't
+  // done, one question on that prerequisite (no card; it counts toward maxQuestions, never toward perBranch). Right: it
+  // is credited by the credit rule, so the skill opens; missed: nothing is decided, and Start here moves down its route.
+  // From a locked Start here skill down through the prerequisites the check-up found missing (a gate missed, or "not
+  // yet"), to the skill where Start here would sit; while it is still locked, the next prerequisite to ask about (the
+  // deepest first: a right answer credits it and the level under it)
+  function qDescend(Q, st, x, isDone) {
+    function met(y) { var c = Q.cat.byId[y]; return isDone(y) || !!(c && !c.canFinish); }
+    for (var guard = 0; guard < 40; guard++) {
+      var c = Q.cat.byId[x], bl = (c ? c.prerequisites : []).filter(function (y) { return !met(y); });
+      if (!bl.length) return { at: x, open: true, gate: null };
+      // a prerequisite found missing: "not yet", or a gate question on it missed (a missed probe decides nothing)
+      var miss = bl.filter(function (y) { return st.decided[y] === false || (st.gated[y] && st.knows[y] === false); }).sort(function (a, b) { return Q.gdepth[b] - Q.gdepth[a] || (a < b ? -1 : 1); });
+      if (miss.length) { x = miss[0]; continue; }
+      var fresh = bl.filter(function (y) { return !st.gated[y] && (Q.items[y] || []).some(function (it) { return !st.used[it.key]; }); })
+        .sort(function (a, b) { return Q.gdepth[b] - Q.gdepth[a] || (a < b ? -1 : 1); });
+      return { at: x, open: false, gate: fresh.length ? fresh[0] : null };
+    }
+    return { at: x, open: false, gate: null };
+  }
+  // no gate when a region before it already has a Start here under this one: that place comes first anyway, so the
+  // question would only add to the student's load (a student who taps "New to me" everywhere gets none)
+  function qGate(Q, st, b) {
+    var isDone = function (x) { return st.decided[x] === true; }, cand = qCandidate(Q, st, b, isDone);
+    if (!cand) return null;
+    var under = Q.P.all[cand.id] || [];
+    for (var j = 0; j < Q.order.length && Q.order[j] !== b; j++) {
+      var c0 = qCandidate(Q, st, Q.order[j], isDone);
+      if (c0 && (has(under, c0.id) || has(under, qDescend(Q, st, c0.id, isDone).at))) return null;
+    }
+    return qDescend(Q, st, cand.id, isDone).gate;
+  }
+  function qEnd(Q, st) {
+    var b = st.b.id, g = Q.gates === 'now' && st.questions < Q.maxQuestions ? qGate(Q, st, b) : null;
+    if (g) { st.gated[g] = true; return qQuestion(Q, st, g, { gate: true, branch: b }); }
+    if (Q.probes === 'branch' && st.questions < Q.maxQuestions) {
+      for (var i = 0; i < st.confirm.length; i++) if (!own(st.decided, st.confirm[i].probe) && (Q.items[st.confirm[i].probe] || []).some(function (it) { return !st.used[it.key]; })) return qQuestion(Q, st, st.confirm[i].probe, { probe: true, root: st.confirm[i].root, branch: b });
+    }
+    st.screen = { kind: 'end', branch: b };
+    return st;
+  }
+  function qBranch(Q, st) {
+    st.bi++;
+    if (st.bi >= Q.order.length) { st.b = null; return qProbes(Q, st); }
+    var b = Q.order[st.bi], c = qChain(Q, b), live = c.filter(function (x) { return !own(st.decided, x); });
+    if (!live.length) return qBranch(Q, st);
+    var e = Q.entry[b], ei = c.indexOf(e), entry = live[live.length - 1];
+    for (var i = 0; i < live.length; i++) if (c.indexOf(live[i]) >= ei) { entry = live[i]; break; }
+    st.b = { id: b, asked: [], entry: entry, warm: live[0] !== entry ? live[0] : null };
+    return qCard(Q, st, st.b.warm || entry, !!st.b.warm);
+  }
+  // the probes, after the last region (or when the cards or questions run out: then none is asked)
+  function qProbes(Q, st, out) {
+    if (out || st.questions >= Q.maxQuestions) return qDone(st);
+    st.b = st.b || { id: null, asked: [] };
+    if (Q.gates === 'end') {
+      for (var j = 0; j < Math.min(Q.order.length, st.bi + 1); j++) {
+        var g = qGate(Q, st, Q.order[j]);
+        if (g) { st.gated[g] = true; return qQuestion(Q, st, g, { gate: true, branch: Q.order[j] }); }
+      }
+    }
+    if (Q.probes !== 'end' && Q.probes !== 'branch') return qDone(st);
+    for (var i = 0; i < st.confirm.length; i++) {
+      var c = st.confirm[i];
+      if (!own(st.decided, c.probe)) return qQuestion(Q, st, c.probe, { probe: true, root: c.root });
+    }
+    return qDone(st);
+  }
+  // The quick-mode credit rule (step N, the owner's decision): a right answer credits the skill asked; the skills
+  // `credit.levels` below it are held, and credited only when a second right answer confirms them: a right answer higher
+  // in the same chain, or a right gate question or probe in that region. Full mode keeps its own rule.
+  function qConfirm(Q, st, b, test) {
+    for (var i = 0; i < st.holds.length; i++) {
+      var hd = st.holds[i];
+      if (hd.done || hd.branch !== b || !test(hd)) continue;
+      hd.done = true;
+      for (var j = 0; j < hd.skills.length; j++) if (!own(st.decided, hd.skills[j])) st.decided[hd.skills[j]] = true;
+    }
+  }
+  function qCredit(Q, st, id, b) {
+    var P = Q.P, i;
+    st.decided[id] = true;
+    // the level below: its askable skills and the ones between with no fair question (P.bridge)
+    var credit = creditOf(P, id).concat(P.bridge[id] || []).filter(function (x, n, all) { return !own(st.decided, x) && all.indexOf(x) === n; });
+    if (credit.length) st.holds.push({ root: id, branch: b, skills: credit, done: false });
+    if (P.credit && P.credit.confirm) {
+      var pr = probeFor(P, st, id);
+      if (pr) { st.confirm.push({ root: id, probe: pr.probe }); for (i = 0; i < pr.deep.length; i++) if (!own(st.pending, pr.deep[i])) st.pending[pr.deep[i]] = id; }
+    }
+    qTidy(Q, st);
+  }
+  function qTidy(Q, st) {
+    var P = Q.P, k, i, x, n;
+    for (k in st.pending) if (own(st.pending, k) && own(st.decided, k)) delete st.pending[k];
+    st.confirm = st.confirm.filter(function (c) { return !own(st.decided, c.probe); });
+    for (i = 0; i < st.confirm.length; i++) {
+      for (x = 0, n = 0; x < P.under[st.confirm[i].root].length; x++) if (!own(st.decided, P.under[st.confirm[i].root][x])) n++;
+      if (!n) { st.confirm.splice(i, 1); i--; }
+    }
+  }
+  // after a right answer: the next card up the chain, unless the region's climb stops here
+  function qClimb(Q, st, id) {
+    var c = qChain(Q, st.b.id);
+    for (var i = c.indexOf(id) + 1; i < c.length; i++) {
+      var a = c[i];
+      if (st.decided[a] === true) continue;
+      if (st.decided[a] === false || RATED[st.ratings[a]] || qCapped(Q, st)) return qEnd(Q, st);
+      return qCard(Q, st, a, false);
+    }
+    return qEnd(Q, st);
+  }
+  // one step down to a chain skill: its question at once when its card already said "I can do this" (the warm-up)
+  function qStepDown(Q, st, id) {
+    if (qCapped(Q, st) && !has(st.b.asked, id)) return qEnd(Q, st);
+    return st.ratings[id] === 'can' ? qQuestion(Q, st, id) : qCard(Q, st, id, false);
+  }
+  function quickInit(Q, opts) {
+    var st = { decided: {}, pre: [], knows: {}, asked: [], right: [], misses: {}, ratings: {}, skipped: {}, answered: {}, gated: {}, confirm: [], pending: {},
+      holds: [], questions: 0, cards: 0, bi: -1, b: null, seen: [], screen: null, stopped: false, used: copy((opts && opts.used) || {}), hist: [] };
+    var done = (opts && opts.done) || {};
+    for (var id in done) if (own(done, id) && done[id]) { st.decided[id] = true; st.pre.push(id); }
+    return qBranch(Q, st);
+  }
+  function quickAct(Q, state, action) {
+    var a = action || {}, used = state.used;
+    if (a.type === 'back') {
+      if (!state.hist.length) return copy(state);
+      var prev = copy(state.hist[state.hist.length - 1]);
+      prev.hist = state.hist.slice(0, -1);
+      prev.used = copy(used);   // an item asked stays used: a question answered is never asked again
+      prev.answeredKeys = copy(state.answeredKeys || {});
+      // the question being left unanswered gives its item back (answered items and card samples stay used)
+      var cur = state.screen;
+      if (cur && cur.kind === 'question' && cur.key && !prev.answeredKeys[cur.key]) delete prev.used[cur.key];
+      var ps = prev.screen;
+      if (ps && ps.kind === 'question' && prev.answeredKeys[ps.key]) {
+        // back to a question already answered: the same skill with a fresh item, or one more step back when none is left
+        var fresh = (Q.items[ps.skill] || []).filter(function (it) { return !prev.used[it.key]; })[0];
+        if (!fresh) return quickAct(Q, prev, { type: 'back' });
+        prev.used[fresh.key] = true;
+        prev.screen = merge(ps, { key: fresh.key, text: fresh.text, textEs: fresh.textEs });
+      }
+      return prev;
+    }
+    var bare = {}, key;
+    for (key in state) if (own(state, key) && key !== 'hist') bare[key] = state[key];
+    var snap = copy(bare), st = copy(bare), s = st.screen || {}, id = s.skill;
+    st.hist = state.hist.concat([snap]);   // earlier snapshots are shared, never changed
+    if (a.type === 'stop') { st.stopped = true; st.resumeAt = s.kind; st.resumeSkill = s.skill || null; st.resumeProbe = !!s.probe; return qDone(st); }
+    if (a.type === 'resume') {
+      if (!st.stopped) return state;
+      st.stopped = false;
+      st.hist = state.hist.slice();   // Go back after Keep going returns to the screen the student stopped on
+      // on at the next card: up the chain from the skill the student stopped on (never that card or question again); a
+      // region that had ended goes on to the next region; probes go on with the probes
+      if (st.resumeProbe || !st.b || st.b.id === null) return qProbes(Q, st);
+      if (st.resumeAt === 'end' || !st.resumeSkill) return qBranch(Q, st);
+      // stopped on the warm-up card: on at the region's entry card, as "I can do this" there would have gone
+      if (st.resumeSkill === st.b.warm && !own(st.decided, st.b.entry) && st.b.entry !== st.resumeSkill) return qCard(Q, st, st.b.entry, false);
+      return qClimb(Q, st, st.resumeSkill);
+    }
+    if (a.type === 'next' && s.kind === 'end') return qBranch(Q, st);
+    if (a.type === 'rate' && s.kind === 'card') {
+      if (a.value === 'can') {
+        st.ratings[id] = 'can';
+        return s.warm ? (st.decided[st.b.entry] === undefined ? qCard(Q, st, st.b.entry, false) : qEnd(Q, st)) : qQuestion(Q, st, id);
+      }
+      if (!RATED[a.value]) return state;
+      st.ratings[id] = a.value;
+      var low = qLower(Q, st, st.b.id, id);
+      if (!low.length) { st.screen = { kind: 'anyway', skill: id, branch: st.b.id }; return st; }
+      return qStepDown(Q, st, low[0]);
+    }
+    if (a.type === 'anyway' && s.kind === 'anyway') {
+      if (a.yes) return qQuestion(Q, st, id);
+      st.skipped[id] = true;
+      return qEnd(Q, st);
+    }
+    if (a.type === 'answer' && s.kind === 'question') {
+      st.asked.push(id);
+      st.answeredKeys = st.answeredKeys || {};
+      st.answeredKeys[s.key] = true;
+      if (s.probe) {
+        // a probe: right credits everything still undecided under its root; missed decides nothing
+        st.knows[id] = !!a.right;
+        if (a.right) {
+          st.right.push(id);
+          var all = Q.P.under[s.root].concat([s.root]);
+          for (var i = 0; i < all.length; i++) {
+            if (!own(st.decided, all[i])) st.decided[all[i]] = true;
+            (Q.P.bridge[all[i]] || []).forEach(function (x) { if (!own(st.decided, x)) st.decided[x] = true; });
+          }
+          var pb = null;
+          st.holds.forEach(function (hd) { if (hd.root === s.root) pb = hd.branch; });
+          if (pb !== null) qConfirm(Q, st, pb, function () { return true; });
+        }
+        st.confirm = st.confirm.filter(function (c) { return c.probe !== id; });
+        qTidy(Q, st);
+        return Q.probes === 'branch' && s.branch && st.b && st.b.id === s.branch ? qEnd(Q, st) : qProbes(Q, st);
+      }
+      if (s.gate) {
+        st.knows[id] = !!a.right;
+        if (a.right) {
+          st.right.push(id);
+          qConfirm(Q, st, s.branch, function () { return true; });
+          qCredit(Q, st, id, s.branch);
+        }
+        return Q.gates === 'now' ? qEnd(Q, st) : qProbes(Q, st);
+      }
+      st.answered[st.b.id] = true;
+      if (a.right) {
+        st.knows[id] = true; st.right.push(id);
+        var ch = qChain(Q, st.b.id), at = ch.indexOf(id);
+        qConfirm(Q, st, st.b.id, function (hd) { var r = ch.indexOf(hd.root); return r >= 0 && r < at; });
+        qCredit(Q, st, id, st.b.id);
+        return qClimb(Q, st, id);
+      }
+      st.misses[id] = (st.misses[id] || 0) + 1;
+      if (st.misses[id] < 2) return qQuestion(Q, st, id, { retry: true });   // a miss never decides alone
+      st.knows[id] = false;
+      st.decided[id] = false;   // only this skill: nothing over it is marked
+      var below = qLower(Q, st, st.b.id, id);
+      return below.length ? qStepDown(Q, st, below[0]) : qEnd(Q, st);
+    }
+    return state;
+  }
+  function quickRoute(Q, id) {
+    var seen = {}, list = [];
+    (function down(k) { var c = Q.cat.byId[k]; (c ? c.prerequisites : []).forEach(function (p) { if (!seen[p]) { seen[p] = true; list.push(p); down(p); } }); }(id));
+    list.push(id);
+    return list.sort(function (a, b) { return Q.gdepth[a] - Q.gdepth[b] || qUnit(Q, a) - qUnit(Q, b) || (a < b ? -1 : 1); });
+  }
+  function qUnit(Q, id) { var u = Q.cat.byId[id] && Q.cat.byId[id].unit, i = Q.branchOrder.indexOf(u); return i < 0 ? Q.branchOrder.length : i; }
+  function quickResult(Q, st, opts) {
+    var P = Q.P, known = {}, notYet = [], id, i;
+    for (id in st.decided) {
+      if (!own(st.decided, id) || has(st.pre, id)) continue;
+      if (st.decided[id]) known[id] = true;   // the level below only once confirmed (held skills stay undecided)
+      else notYet.push(id);
+    }
+    var right = [];
+    st.right.forEach(function (x) { if (!has(right, x)) right.push(x); });
+    var knownIds = Object.keys(known).sort();
+    var isDone = (opts && opts.isDone) || function (x) { return has(st.pre, x) || !!known[x]; };
+    var route = (opts && opts.route) || function (x) { return quickRoute(Q, x); };
+    function met(x) { var c = Q.cat.byId[x]; return isDone(x) || !!(c && !c.canFinish); }
+    function open(x) { var c = Q.cat.byId[x]; return !!c && c.prerequisites.every(met); }
+    var doneList = Q.cat.ids.filter(isDone);
+    function covered(x) { for (var m = 0; m < doneList.length; m++) if (has(P.all[doneList[m]] || [], x)) return true; return false; }
+    var start = [], branches = Q.order.slice(0, Math.min(Q.order.length, st.bi + 1));
+    branches.forEach(function (b) {
+      var cand = qCandidate(Q, st, b, isDone);
+      if (!cand) return;
+      var x = cand.id, why = cand.why;
+      var dn = qDescend(Q, st, x, isDone), at = dn.at;
+      // a locked skill with a Start here from an earlier region under it: that place comes first, so no marker here
+      if (!dn.open && start.some(function (s0) { return has(P.all[at] || [], s0.id) || has(P.all[x] || [], s0.id); })) return;
+      if (!dn.open) {
+        var r = route(at).filter(function (y) { return y !== x && !isDone(y) && Q.cat.byId[y] && Q.cat.byId[y].canFinish; });
+        var fits = r.filter(open), clear = fits.filter(function (y) { return !covered(y); });
+        at = clear[0] || fits[0] || r[0] || at;
+      }
+      if (!start.some(function (s) { return s.id === at; })) start.push({ id: at, reason: why, branch: b, from: x });
+    });
+    start.sort(function (a, b) { return Q.gdepth[a.id] - Q.gdepth[b.id] || qUnit(Q, a.id) - qUnit(Q, b.id) || (a.id < b.id ? -1 : 1); });
+    var ratings = { can: [], 'not-sure': [], 'new': [] };
+    for (id in st.ratings) if (own(st.ratings, id) && ratings[st.ratings[id]]) ratings[st.ratings[id]].push(id);
+    return { known: knownIds, right: right, credited: knownIds.filter(function (x) { return !has(right, x); }), notYet: notYet.sort(),
+      asked: st.asked.slice(), questions: st.questions, cards: st.cards, reached: st.seen.slice(), ratings: ratings, startHere: start,
+      canThenStart: start.filter(function (s) { return st.ratings[s.from] === 'can' || st.ratings[s.id] === 'can'; }).map(function (s) { return s.id; }),
+      over: !!(st.screen && st.screen.kind === 'done' && !st.stopped) };
+  }
   // What to mark done: every skill answered or decided as known, plus the coming-soon skills between it and its direct
   // prerequisites (a student who can do the skill over them knows them; with confirm off, everything under it on the
   // whole map), and what is still to learn; `confirm` lists the easy questions still waiting
@@ -18056,7 +18627,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       confirm: confirm, over: next(P, state) === null };
   }
 
-  return { plan: plan, guessable: function (text, kinds) { return guessTest(kinds || CONFIG.diagnostic.guessKinds)(text); }, init: init, next: next, answer: answer, stop: stop, result: result, config: CONFIG.diagnostic };
+  return { plan: plan, guessable: function (text, kinds) { return guessTest(kinds || CONFIG.diagnostic.guessKinds)(text); }, init: init, next: next, answer: answer, stop: stop, result: result,
+    quick: { plan: quickPlan, init: quickInit, act: quickAct, result: quickResult, minutes: quickMinutes, route: quickRoute }, config: CONFIG.diagnostic };
 }));
 
 </script>
@@ -18438,8 +19010,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
  *   meta = { xp, streak, streakDay ('YYYY-MM-DD' of the last day that counted), freezes, abilities: [ids and launches] }
  *  - weights(skills, opts): each Algebra I skill's share of the Regents (percent; they add up to 100), from the
  *    `regents` section of src/tree-config.js (a named NYSED source). regentsReady(weights, isDone) -> 0..100.
- *  - path(ids, weights, statusOf, isStuck): the skills to work on next, best first: open ones before locked ones, the
- *    bigger Regents share first, never a skill isStuck(id) says is stuck (the wheel-spinning guard, Part 2, item 4a).
+ *  - path(ids, weights, statusOf, isStuck, startHere): the skills to work on next, best first: open ones before locked
+ *    ones, the quick check-up's Start here skills first within a rank (optional, lowest first), then the bigger Regents
+ *    share first, never a skill isStuck(id) says is stuck (the wheel-spinning guard, Part 2, item 4a).
  *    The first is "next on your path".
  *  - xp(meta, kind) -> meta with the XP for an attempt, a fixed line, a problem solved with no help ('solvedAlone') or
  *    with help ('solvedWithHelp', smaller, never zero: Part 2, item 5), a done skill, the quest, a launch. XP only
@@ -18497,13 +19070,17 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     for (var id in w) if (Object.prototype.hasOwnProperty.call(w, id) && isDone(id)) sum += w[id];
     return Math.min(100, Math.round(sum));
   }
-  function path(ids, w, statusOf, isStuck) {
+  // startHere (step N, optional): the quick check-up's Start here skills, lowest first (global depth, then branch order, as
+  // src/diagnostic.js quick result() sorts them); within one rank they come first, in that order. Without it, as before.
+  function path(ids, w, statusOf, isStuck, startHere) {
+    var sh = startHere instanceof Array ? startHere : [];
+    function shRank(id) { var i = sh.indexOf(id); return i < 0 ? sh.length : i; }
     var rank = { refresh: 0, working: 1, open: 1, locked: 3 };
     // every skill with a Regents weight, plus the ones open now even without one (the foundations, section 5): a student
     // always has a next skill to work on; a skill the wheel-spinning guard marked stuck (Part 2, item 4a) is left out
     // while it is stuck (isStuck(id), optional), so the path, the quest and "next on your path" stop serving it
     return ids.filter(function (id) { var s = statusOf(id); return (w[id] || s === 'open' || s === 'working') && rank.hasOwnProperty(s) && s !== 'refresh' && !(isStuck && isStuck(id)); })
-      .sort(function (a, b) { return rank[statusOf(a)] - rank[statusOf(b)] || (w[b] || 0) - (w[a] || 0) || ids.indexOf(a) - ids.indexOf(b); });
+      .sort(function (a, b) { return rank[statusOf(a)] - rank[statusOf(b)] || shRank(a) - shRank(b) || (w[b] || 0) - (w[a] || 0) || ids.indexOf(a) - ids.indexOf(b); });
   }
 
   function xp(meta, kind) {
@@ -19295,7 +19872,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   }
   // The states the page shows, from the page's own record: fns.status(id) and fns.view(id) (src/progress.js status() and
   // view() on the visit's record), fns.next (next on the path: src/game.js path()'s first). Each region's done count;
-  // `here`, the first skill being worked on, else next on the path (the rocket's region on the world map).
+  // `here`, the first skill being worked on, else next on the path (the rocket's region on the world map); fns.start (step
+  // N, the quick check-up's first Start here skill) comes before both.
   function realStates(M, fns) {
     var status = {}, view = {}, i;
     M.ids.forEach(function (id) { status[id] = fns.status(id); view[id] = fns.view ? fns.view(id) : null; });
@@ -19308,6 +19886,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     var here = null;
     for (i = 0; i < M.ids.length && !here; i++) if (status[M.ids[i]] === 'working') here = M.ids[i];
     var next = fns.next && M.skills[fns.next] ? fns.next : null;
+    if (fns.start && M.skills[fns.start]) here = fns.start;
     return { status: status, view: view, next: next, here: here || next, hereUnit: (here || next) ? M.skills[here || next].unit : null, counts: counts };
   }
   // A region as a student sees it: its rows bottom up with the coming-soon skills left out unless the switch is on, and
@@ -19394,6 +19973,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   //   opts.markers() { quest: [skill ids], missions: { unit: { status, words, go } } } for the map and the climbs
   //   opts.onShow(route) told before a hash link is drawn (the page opens the tree tab: switching only hides and shows)
   //   opts.onSelect(id) told when a skill is picked or let go (null)
+  //   opts.onRegionTap(unit) told when the student taps a region's card on the world map (step N; never a hash link or chip)
+  //   opts.regionNote(unit) -> a node for the region's header, or null (step N: the region check's quiet offer)
+  //   opts.onRoute(route) told of every view shown ({ view, unit, skill }), just before it is drawn (step N)
   // It returns { model, state, render, show(hash), select(id), focusSkill(id), pick(p), setModel(M) }. pick(p) opens the
   // tree as a skill picker for a later caller: p = { onPick(id), used: [ids], usedText, picked: [ids] }; a tap on a skill
   // calls onPick instead of opening the drawer, and a skill in `used` carries a chip with usedText; pick(null) ends it.
@@ -19699,7 +20281,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
         var b = h('button', { type: 'button', 'class': 'te-card' + (u === root ? ' te-card--ground' : '') + (L ? (body.info.lit ? ' is-lit' : ' is-dim') : '') + (st.filter && !body.info.matches ? ' is-filtered-out' : ''),
           'data-unit': u, 'data-key': 'card-' + u, 'aria-label': cardLabel(u, body.info, S, body) + (u === root ? ' ' + (student ? W('tx-ground') : 'Everything starts here.') : ''),
           style: merge(regionStyle(u), { left: (c.x / G.width * 100) + '%', top: (c.y / G.height * 100) + '%', width: (c.w / G.width * 100) + '%', height: (c.h / G.height * 100) + '%' }),
-          on: { click: function () { go('#branch-' + u); } } }, body.kids);
+          on: { click: function () { if (student && opts.onRegionTap) opts.onRegionTap(u); go('#branch-' + u); } } }, body.kids);
         if (u === root) b.appendChild(h('span', { 'class': 'te-card__ground-note', text: student ? W('tx-ground') : 'Everything starts here. Direct links into it: ' + M.branchOrder.map(function (x) { return M.regions[x].name + ' ' + (M.roads.ground[x] || 0); }).join(' · ') + ' links.' }));
         board.appendChild(b);
       });
@@ -19721,7 +20303,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
           if (!student) body.kids.push(h('span', { 'class': 'te-card__stat te-card__roads', text: u === root ? 'Everything starts here.' : 'Roads: ' + (rd.length ? rd.map(function (r) { return M.regions[r.a === u ? r.b : r.a].name + ' (' + r.count + ')'; }).join(', ') : 'none') }));
           else if (u === root) body.kids.push(h('span', { 'class': 'te-card__stat', text: W('tx-ground') }));
           ul.appendChild(h('li', {}, [h('button', { type: 'button', 'class': 'te-card te-lcard' + (L ? (body.info.lit ? ' is-lit' : ' is-dim') : '') + (st.filter && !body.info.matches ? ' is-filtered-out' : ''), 'data-unit': u, 'data-key': 'lcard-' + u,
-            'aria-label': cardLabel(u, body.info, S, body), style: regionStyle(u), on: { click: function () { go('#branch-' + u); } } }, body.kids)]));
+            'aria-label': cardLabel(u, body.info, S, body), style: regionStyle(u), on: { click: function () { if (student && opts.onRegionTap) opts.onRegionTap(u); go('#branch-' + u); } } }, body.kids)]));
         });
         sec.appendChild(ul);
         list.appendChild(sec);
@@ -19816,6 +20398,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
         student ? h('p', { 'class': 'te-note', text: W(R.skills.length === 1 ? 'tx-climb-one' : 'tx-climb', { n: R.skills.length - hidden }) + ' ' + W('tx-climb-help') + (hidden ? ' ' + W('tx-soon-hidden', { n: hidden }) : '') }) :
         h('p', { 'class': 'te-note', text: plural(R.skills.length, 'skill') + ' in ' + plural(R.rows.length, 'row') + ', climbing from the bottom up. Lines join skills in this branch; a chip names a skill it needs from another branch (tap it to go there). Arrow keys move between skills.' + (hidden ? ' ' + plural(hidden, 'coming-soon skill') + ' hidden.' : '') })
       ]));
+      // step N: the page's quiet line in the region's header (the region check's offer), never a pop-up
+      var rnote = student && opts.regionNote ? opts.regionNote(u) : null;
+      if (rnote) sec.appendChild(rnote);
       if (L) sec.appendChild(lightNote(L));
       var climb = h('div', { 'class': 'te-climb' });
       var lines = s('svg', { 'class': 'te-lines', 'aria-hidden': 'true', focusable: 'false' });
@@ -20208,6 +20793,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       var r = parseHash(M, hash, true);
       if (r.view === null) return;
       if (opts.onShow) opts.onShow(r);
+      if (student && opts.onRoute) opts.onRoute(r);
       showHash(hash);
       st.shownHash = hash;
       rootEl.setAttribute('data-shown', hash);
@@ -32372,7 +32958,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     G.state = DG.answer(tree.diagPlan, G.state, G.current, knows);
     diagNext();
   }
-  function renderDiag(focus) {
+  function renderDiagFull(focus) {
     var el = clear($('tree-diag'));
     el.hidden = !diagReady();
     if (el.hidden) return;
@@ -32416,6 +33002,286 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     if (focus) input.focus();
   }
 
+  // ---- the quick check-up (step N): diagnostic.mode 'quick' (the default; 'full' keeps the 17-question check-up above,
+  // and the tutor view can switch to it). StepCheckDiagnostic.quick (src/diagnostic.js) walks short chains with one card
+  // per skill ("I can do this" / "Not sure" / "New to me"); "I can do this" opens one typed question that the math engine
+  // checks (finished = right). The page never shows a verdict: every region ends with the same line. The done screen marks
+  // the skills found as done (source 'diagnostic', checked once: the node panel says so until a problem there is solved),
+  // and offers "Start here" (tree.startHere: at most quick.maxStartHere shown, lowest first, never a locked skill; memory
+  // only; emptied by a save code), "Show your teacher" (the hand-off card's check-up row) and "Keep going" after "Stop for
+  // now". Region checks run the same cards along one region's chain, from a quiet offer in the region's header (once a
+  // visit, only after a tap on the world map) or the node panel's "Check this region". Nothing is stored or sent.
+  var QK = DG && DG.quick;
+  function qcMode() { return tree.diagForce || (DG && DG.config && DG.config.mode) || 'quick'; }
+  function qcReady() { return !!(diagReady() && QK); }
+  function qcIsDone(id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }
+  function qcDoneMap() { var m = {}; tree.cat.ids.forEach(function (id) { if (qcIsDone(id)) m[id] = true; }); return m; }
+  // the plans, one per region check and one for the quick start, made once a visit (the items asked are passed to init)
+  function qcPlan(region) {
+    var P0 = tree.qcPlans || (tree.qcPlans = {}), k = region || '*';
+    return P0[k] || (P0[k] = QK.plan(tree.cat, D.problems, { items: diagItems(), region: region || null }));
+  }
+  function qcRunning() { return !!(tree.qc && !tree.qc.finished); }
+  function qcBusy() { return qcRunning() || !!(tree.diag && !tree.diag.finished && tree.diag.current) || !!(tree.unlock && !tree.unlock.finished); }
+  function qcCfg() { return (DG && DG.config && DG.config.quick) || {}; }
+  // the skill's student description cut to its first sentence (the card's heading)
+  function qcFirstSentence(id) {
+    var sk = MAP.filter(function (x) { return x.id === id; })[0], d = sk ? String(skillDescription(sk) || '') : '';
+    var m = /^[\s\S]*?[.!?](\s|$)/.exec(d);
+    return (m ? m[0] : d).trim() || skillName(id);
+  }
+  function qcStart(region) {
+    if (qcBusy()) return;   // never two checks at once (an unlock check or another check-up open)
+    // a stopped check-up is kept for the visit, so "Keep going" stays possible after a region check
+    if (tree.qc && tree.qc.stopped) tree.qcPaused = tree.qc;
+    tree.diagUsed = tree.diagUsed || {};
+    var Q = qcPlan(region);
+    tree.qc = { Q: Q, st: QK.init(Q, { done: qcDoneMap(), used: tree.diagUsed }), region: region || null, note: '', typed: '', again: false, finished: false, stopped: false, marked: 0, teacher: false, otherOpen: false };
+    if (tree.qc.st.screen.kind === 'done') { qcFinish(); return; }
+    renderTree();
+    renderQuick(true);
+  }
+  function qcAct(action) {
+    var Gq = tree.qc;
+    if (!Gq) return;
+    Gq.st = QK.act(Gq.Q, Gq.st, action);
+    Gq.note = ''; Gq.typed = ''; Gq.again = false;
+    if (Gq.st.screen.kind === 'done') { qcFinish(); return; }
+    renderQuick(true);
+  }
+  // the Start here list: the skills from every check-up of this visit, lowest first, done ones dropped
+  function qcStartHere() {
+    if (!tree.startHere || !progReady()) return [];
+    return tree.startHere.filter(function (s) { return !qcIsDone(s.id); });
+  }
+  // the ones shown (on the tree, on the done screen, on the path): open or worked on, at most maxStartHere
+  function qcShown() {
+    return qcStartHere().filter(function (s) { var st = nodeStatus(s.id); return st === 'open' || st === 'working'; }).slice(0, qcCfg().maxStartHere || 3);
+  }
+  function qcShownIds() { return qcShown().map(function (s) { return s.id; }); }
+  function qcFinish() {
+    var Gq = tree.qc, Q = Gq.Q, st = Gq.st, M = treeModel();
+    var res = QK.result(Q, st, { route: M ? function (x) { return TE.route(M, x); } : null });
+    var before = tree.cat.ids.filter(qcIsDone).length;
+    progSendMany(res.known.filter(function (id) { return tree.cat.byId[id] && !qcIsDone(id); }).map(function (id) { return { type: 'mark-done', id: id, source: 'diagnostic' }; }));
+    Gq.marked = (Gq.marked || 0) + tree.cat.ids.filter(qcIsDone).length - before;   // the whole run, across Stop and Keep going
+    // every item shown or asked is used for the visit, so a retake or a region check gets new questions
+    Object.keys(st.used || {}).forEach(function (k) { tree.diagUsed[k] = true; });
+    Gq.finished = true; Gq.stopped = !!st.stopped; Gq.result = res;
+    // what the check-ups found this visit (memory only): for the teacher card, the tutor view and the region offers
+    var F = tree.qcFound || (tree.qcFound = { right: [], credited: [], canThen: [], newTo: [], units: {} });
+    res.right.forEach(function (id) { if (F.right.indexOf(id) < 0) F.right.push(id); F.units[unitOf(id)] = true; });
+    res.credited.forEach(function (id) { if (F.credited.indexOf(id) < 0 && F.right.indexOf(id) < 0) F.credited.push(id); });
+    res.canThenStart.forEach(function (id) { if (F.canThen.indexOf(id) < 0) F.canThen.push(id); });
+    res.ratings['new'].forEach(function (id) { if (F.newTo.indexOf(id) < 0) F.newTo.push(id); });
+    var list = (tree.startHere || []).slice();
+    res.startHere.forEach(function (s) { if (!list.some(function (x) { return x.id === s.id; })) list.push({ id: s.id, reason: s.reason, from: s.from }); });
+    var TC = window.StepCheckTreeConfig || {}, order = [TC.roots || 'foundations'].concat(TC.branches || []);
+    list.sort(function (a, b) { return (Q.gdepth[a.id] || 0) - (Q.gdepth[b.id] || 0) || order.indexOf(unitOf(a.id)) - order.indexOf(unitOf(b.id)) || (a.id < b.id ? -1 : 1); });
+    tree.startHere = list;
+    renderTree();
+    renderSession();   // an open teacher card on the Practice tab follows the record (Part 2, item 1)
+    renderQuick(true);
+  }
+  // the answer box's phone keys ("More keys"), as on the Practice tab: the first keys, the rest behind the toggle
+  function qcKeys() {
+    var box = h('div', { class: 'keys qc-keys' + (tree.qcKeysOpen ? ' is-open' : ''), id: 'qc-keys', role: 'group', 'aria-label': t('qc-turn') }), first = NXC.keyboard.first || [];
+    KEYS.forEach(function (k) {
+      var label = k[0] === 'key-or' ? t('key-or') : k[0];
+      var b = h('button', { type: 'button', class: 'key' + (first.indexOf(k[0]) >= 0 ? ' key--first' : ' key--more'), 'aria-label': t('key-insert', { k: label }) }, label);
+      b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      b.addEventListener('click', function () {
+        var el = $('qc-answer');
+        if (!el) return;
+        var a0 = el.selectionStart == null ? el.value.length : el.selectionStart, b0 = el.selectionEnd == null ? a0 : el.selectionEnd;
+        el.value = el.value.slice(0, a0) + k[1] + el.value.slice(b0);
+        el.focus();
+        try { el.setSelectionRange(a0 + k[1].length, a0 + k[1].length); } catch (e) { /* fine */ }
+      });
+      box.appendChild(b);
+    });
+    var more = h('button', { type: 'button', class: 'key keys-toggle', id: 'qc-keys-more', 'aria-expanded': tree.qcKeysOpen ? 'true' : 'false', 'aria-controls': 'qc-keys' }, t(tree.qcKeysOpen ? 'keys-fewer' : 'keys-more'));
+    more.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    more.addEventListener('click', function () {
+      tree.qcKeysOpen = !tree.qcKeysOpen;
+      var el = $('qc-answer'), typed = el ? el.value : '';
+      renderQuick(false);
+      if ($('qc-answer')) $('qc-answer').value = typed;
+      if ($('qc-keys-more')) $('qc-keys-more').focus();
+    });
+    box.appendChild(more);
+    return box;
+  }
+  function qcAnswer(notSure) {
+    var Gq = tree.qc, s = Gq && Gq.st.screen, input = $('qc-answer');
+    if (!s || s.kind !== 'question') return;
+    if (notSure) { qcAct({ type: 'answer', right: false }); return; }   // "Not sure yet" counts as a miss
+    var text = input ? input.value.trim() : '';
+    if (!text) { Gq.note = 'diag-empty'; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
+    var r = S.check(s.text, [text]);
+    // an answer the checker can't read, or a step on the way, gets one more try (as in the full check-up)
+    if (!r.ok || r.state === 'unreadable') { Gq.typed = text; Gq.note = 'diag-unreadable'; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
+    if (r.state === 'incomplete' && !Gq.again) { Gq.typed = text; Gq.note = 'diag-incomplete'; Gq.again = true; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
+    qcAct({ type: 'answer', right: r.state === 'complete' });
+  }
+  // one button with an icon (hidden from screen readers) and its words
+  function qcBtn(id, cls, icon, words, fn) {
+    return h('button', { type: 'button', class: 'btn qc-btn ' + cls, id: id, onclick: fn }, icon ? h('span', { class: 'qc-btn__icon', 'aria-hidden': 'true', text: icon }) : null, h('span', { text: words }));
+  }
+  function qcFoot(box) {
+    var Gq = tree.qc, row = h('div', { class: 'qc-foot' });
+    if (Gq.st.hist.length) row.appendChild(qcBtn('qc-back', 'btn--quiet', '↶', t('qc-back'), function () { qcAct({ type: 'back' }); }));
+    row.appendChild(qcBtn('qc-stop', 'btn--quiet', '❚❚', t('qc-stop'), function () { qcAct({ type: 'stop' }); }));
+    box.appendChild(row);
+  }
+  // a stopped check-up the student can pick up again this visit: the one on screen, or one kept while a region check ran
+  function qcResumable() { return tree.qc && tree.qc.finished && tree.qc.stopped ? tree.qc : tree.qcPaused || null; }
+  function qcResume(P) {
+    if (!P || qcBusy()) return;
+    if (P !== tree.qc) { tree.qcPaused = tree.qc && tree.qc.stopped ? tree.qc : null; tree.qc = P; }
+    else if (tree.qcPaused === P) tree.qcPaused = null;
+    P.closed = false; P.finished = false; P.stopped = false; P.teacher = false;
+    qcAct({ type: 'resume' });
+  }
+  function renderDiag(focus) {
+    if (qcMode() === 'full' || !QK) { renderDiagFull(focus); return; }
+    renderQuick(focus);
+  }
+  function renderQuick(focus) {
+    var el = clear($('tree-diag'));
+    el.hidden = !qcReady();
+    if (el.hidden) return;
+    el.setAttribute('aria-label', t('qc-aria'));
+    el.classList.add('qc');
+    var Gq = tree.qc, head = null;
+    if (!Gq || (Gq.finished && Gq.closed)) {
+      var any = tree.cat.ids.some(qcIsDone), Q0 = qcPlan(null);
+      el.appendChild(h('h3', { text: any ? t('qc-again-title') : t('qc-title') }));
+      el.appendChild(h('p', { text: any ? t('qc-again-text') : t('qc-intro', { minutes: QK.minutes(Q0) }) }));
+      var paused = qcResumable();
+      if (paused) el.appendChild(h('p', { text: t('qc-stopped') }));
+      var row0 = h('div', { class: 'qc-done-acts' });
+      if (paused) row0.appendChild(qcBtn('qc-resume', 'btn--primary', '→', t('qc-keep-going'), function () { qcResume(paused); }));
+      row0.appendChild(h('button', { type: 'button', class: any || paused ? 'btn btn--ghost qc-btn' : 'btn btn--primary qc-btn', id: 'qc-start', onclick: function () { tree.qcPaused = qcResumable(); qcStart(null); } }, any ? t('qc-again') : t('qc-start')));
+      el.appendChild(row0);
+      return;
+    }
+    if (Gq.region) el.appendChild(h('p', { class: 'eyebrow qc-region', text: t('qc-region-title', { region: branchName(Gq.region) }) }));
+    if (Gq.finished) { renderQuickDone(el, focus); return; }
+    var s = Gq.st.screen, max = Gq.Q.maxCards;
+    if (s.kind === 'card') {
+      el.appendChild(h('p', { class: 'diag-count qc-count', id: 'qc-count', text: t('qc-count', { n: s.n, max: max }) }));
+      head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, text: qcFirstSentence(s.skill) });
+      el.appendChild(head);
+      el.appendChild(h('p', { class: 'qc-ask', text: t('qc-ask') }));
+      if (s.sample) el.appendChild(h('div', { class: 'qc-sample' }, h('p', { class: 'qc-sample__label', text: t('qc-example') }), h('p', { class: 'diag-problem qc-sample__problem', id: 'qc-sample', 'data-key': s.sample.key }, problemNodes(s.sample.text, s.sample.textEs))));
+      el.appendChild(h('div', { class: 'qc-choices', role: 'group', 'aria-labelledby': 'qc-head' },
+        qcBtn('qc-can', 'btn--primary', '✓', t('qc-can'), function () { qcAct({ type: 'rate', value: 'can' }); }),
+        qcBtn('qc-not-sure', 'btn--ghost', '?', t('qc-not-sure'), function () { qcAct({ type: 'rate', value: 'not-sure' }); }),
+        qcBtn('qc-new', 'btn--ghost', '✦', t('qc-new'), function () { qcAct({ type: 'rate', value: 'new' }); })));
+      qcFoot(el);
+    } else if (s.kind === 'question') {
+      el.appendChild(h('p', { class: 'diag-count qc-count', id: 'qc-count', text: t('qc-count', { n: Math.max(1, Gq.st.cards), max: max }) }));
+      head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, 'data-kind': s.gate ? 'gate' : s.probe ? 'probe' : s.retry ? 'retry' : 'question', text: t('qc-turn') });
+      el.appendChild(head);
+      el.appendChild(h('p', { class: 'diag-problem', id: 'qc-problem', 'data-key': s.key }, problemNodes(s.text, s.textEs)));
+      el.appendChild(h('p', { class: 'field-note', id: 'qc-prompt', text: t('diag-prompt') }));
+      var input = h('input', { type: 'text', id: 'qc-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+        'aria-label': t('diag-answer-aria'), 'aria-describedby': 'qc-problem qc-prompt' + (Gq.note ? ' qc-note' : ''), placeholder: t('diag-placeholder') });
+      input.value = Gq.typed || '';
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); qcAnswer(false); } });
+      el.appendChild(input);
+      el.appendChild(qcKeys());
+      if (Gq.note) el.appendChild(h('p', { class: 'field-note diag-note', id: 'qc-note', role: 'status', text: t(Gq.note) }));
+      el.appendChild(h('div', { class: 'qc-choices' },
+        qcBtn('qc-submit', 'btn--primary', '→', t('diag-submit'), function () { qcAnswer(false); }),
+        qcBtn('qc-notsure-yet', 'btn--ghost', '?', t('diag-skip'), function () { qcAnswer(true); })));
+      qcFoot(el);
+    } else if (s.kind === 'anyway') {
+      head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, text: t('qc-anyway') });
+      el.appendChild(head);
+      el.appendChild(h('p', { class: 'qc-ask', text: qcFirstSentence(s.skill) }));
+      el.appendChild(h('div', { class: 'qc-choices' },
+        qcBtn('qc-yes', 'btn--primary', '✓', t('qc-yes'), function () { qcAct({ type: 'anyway', yes: true }); }),
+        qcBtn('qc-skip', 'btn--ghost', '→', t('qc-skip'), function () { qcAct({ type: 'anyway', yes: false }); })));
+      qcFoot(el);
+    } else if (s.kind === 'end') {
+      // the same line on every path: a miss, "Not sure", "New to me" or a climb that stopped reveal nothing
+      head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-end': s.branch, text: t('qc-end') });
+      el.appendChild(head);
+      el.appendChild(h('div', { class: 'qc-choices' }, qcBtn('qc-next', 'btn--primary', '→', t('qc-next'), function () { qcAct({ type: 'next' }); })));
+      qcFoot(el);
+    }
+    if (focus && head) head.focus();
+  }
+  function renderQuickDone(el, focus) {
+    var Gq = tree.qc, n = Gq.marked, shown = qcShown();
+    var title = h('h3', { id: 'qc-done', class: 'qc-head', tabindex: '-1', text: n > 1 ? t('qc-done-some', { n: n }) : n === 1 ? t('qc-done-one') : t('qc-done-none') });
+    el.appendChild(title);
+    if (Gq.stopped) el.appendChild(h('p', { text: t('qc-stopped') }));
+    var acts = h('div', { class: 'qc-done-acts' });
+    // one big "Start here", the others collapsed; else the first open skill on the path
+    var first = shown[0] ? shown[0].id : (gameReady() ? gamePath() : tree.cat.ids).filter(function (id) { var st = nodeStatus(id); return st === 'open' || st === 'working'; })[0];
+    if (first) acts.appendChild(qcBtn('qc-go', 'btn--primary qc-go', '▶', t('qc-start-here', { skill: skillName(first) }), function () { tree.qc.closed = true; renderQuick(false); practiceSkill(first); }));
+    if (Gq.stopped) acts.appendChild(qcBtn('qc-resume', 'btn--ghost', '→', t('qc-keep-going'), function () { qcResume(Gq); }));
+    el.appendChild(acts);
+    if (shown.length > 1) {
+      var det = h('details', { class: 'qc-others', id: 'qc-others' }, h('summary', { text: t('qc-others') }));
+      if (Gq.otherOpen) det.setAttribute('open', '');
+      det.addEventListener('toggle', function () { Gq.otherOpen = det.open; });
+      var ul = h('ul');
+      shown.slice(1).forEach(function (sh) { ul.appendChild(h('li', null, qcBtn('qc-other-' + sh.id, 'btn--quiet', '▶', t('qc-start-here', { skill: skillName(sh.id) }), function () { tree.qc.closed = true; renderQuick(false); practiceSkill(sh.id); }))); });
+      det.appendChild(ul);
+      el.appendChild(det);
+    }
+    // "Show your teacher": the hand-off card, even before any problem is finished
+    var row = h('div', { class: 'qc-foot' });
+    if (hoReady()) row.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ho-show qc-btn', id: 'qc-teacher', 'aria-expanded': Gq.teacher ? 'true' : 'false', 'aria-controls': Gq.teacher ? 'ho-card-qc' : null,
+      onclick: function () { Gq.teacher = !Gq.teacher; renderQuick(false); var tg = Gq.teacher ? $('ho-card-qc') && $('ho-card-qc').querySelector('.ho-card__title') : $('qc-teacher'); if (tg) tg.focus(); } }, t('ho-show')));
+    row.appendChild(h('button', { type: 'button', class: 'btn btn--quiet qc-btn', id: 'qc-close', onclick: function () {
+      Gq.closed = true; renderQuick(false);
+      var at = qcShownIds()[0] || first;
+      if (at) focusSkill(at);
+    } }, t('diag-close')));
+    el.appendChild(row);
+    if (Gq.teacher) { var hc = hoCard({ id: 'ho-card-qc', close: function () { Gq.teacher = false; renderQuick(false); if ($('qc-teacher')) $('qc-teacher').focus(); } }); if (hc) el.appendChild(hc); }
+    if (focus) title.focus();
+  }
+  // the region check's quiet offer in a region's header (src/tree-explorer.js regionNote): only after a tap on that region
+  // on the world map, when no skill there was answered right in a check-up, no Start here skill sits below it, no save
+  // code was loaded, no other offer was shown this visit, "Not now" was not pressed, and no check is open
+  function qcRegionLive(u) {
+    var c = (qcPlan(u).chains[u] || []);   // the chain the region check walks (diagnostic.region.spine, else quick.spine)
+    return c.length > 0 && c.some(function (id) { return !qcIsDone(id); });
+  }
+  function qcBelow(u) {
+    var M = treeModel(), sh = qcShownIds();
+    if (!M || !sh.length) return false;
+    var under = {};
+    tree.cat.ids.forEach(function (id) { if (unitOf(id) === u) { under[id] = true; TE.ancestors(M, id).forEach(function (a) { under[a] = true; }); } });
+    return sh.some(function (id) { return under[id]; });
+  }
+  function qcOfferOk(u) {
+    var O = tree.qcOffer || (tree.qcOffer = { shown: null, off: false });
+    return qcMode() === 'quick' && qcReady() && tree.qcTapped === u && !O.off && (!O.shown || O.shown === u) && !tree.codeLoaded && !qcBusy() &&
+      !(tree.qcFound && tree.qcFound.units[u]) && !qcBelow(u) && qcRegionLive(u) && !(NM && NM.active && NM.phase !== 'done');
+  }
+  function qcRegionNote(u) {
+    if (!progReady() || !qcOfferOk(u)) return null;
+    tree.qcOffer.shown = u;
+    var Qr = qcPlan(u);
+    return h('div', { class: 'qc-offer', id: 'qc-offer', 'data-unit': u },
+      h('p', { class: 'qc-offer__text' }, h('span', { 'aria-hidden': 'true', text: '◇ ' }), t('qc-region-offer', { minutes: QK.minutes(Qr) })),
+      h('div', { class: 'qc-offer__acts' },
+        h('button', { type: 'button', class: 'btn btn--ghost qc-btn', id: 'qc-offer-go', onclick: function () { if (!qcBusy()) qcStart(u); } }, t('qc-region-go')),
+        h('button', { type: 'button', class: 'btn btn--quiet qc-btn', id: 'qc-offer-no', onclick: function () {
+          tree.qcOffer.off = true;   // no more automatic offers this visit; the node panel's button stays
+          if (tree.x) tree.x.renderView();
+          var b = document.querySelector('[data-key="nav-map"]');
+          if (b) b.focus();
+        } }, t('qc-region-not-now'))));
+  }
+
   // ---- the unlock check for a locked skill (part 2, section 6): StepCheckUnlock (src/unlock.js) plans a few typed
   // questions over the skill and the skills under it, the target first and a step down after a miss; the math engine
   // decides each answer (finished = right); a pass opens the skill for the visit and marks the prerequisites answered
@@ -32429,6 +33295,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     tree.unlockUsed = tree.unlockUsed || {};
     var plan = UNL.plan(tree.cat, tree.prog, id, { items: diagItems(), used: tree.unlockUsed, problems: D.problems });
     tree.unlock = { id: id, plan: plan, state: UNL.init(), current: null, note: '', typed: '', finished: false, result: null, again: false };
+    var qo = $('qc-offer');   // step N: no region-check offer while an unlock check is open
+    if (qo && qo.parentNode) qo.parentNode.removeChild(qo);
     unlockNext();
   }
   function unlockQuestion() {
@@ -32537,6 +33405,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     if (sn.streak > m.streak) { m.streak = sn.streak; m.streakDay = sn.day; }
     if (gameReady()) gameAbilities();
     tree.saveNote = { key: 'save-loaded', n: sn.done.length };
+    tree.startHere = []; tree.codeLoaded = true;   // step N: after a save code the path works as before, and no region check is offered
     tree.saveTyped = '';
     if (tree.onLoaded) tree.onLoaded(sn);
     renderTree();
@@ -32581,7 +33450,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   function gameWeights() { return tree.weights || (tree.weights = GM.weights(MAP)); }
   function unitOf(id) { var n = treeIndex()[id]; return n ? n.unit : null; }
   function gameXp(kind) { if (gameReady()) tree.meta = GM.xp(tree.meta, kind); }
-  function gamePath() { return GM.path(tree.cat.ids, gameWeights(), function (id) { return PG.status(tree.cat, tree.prog, id, today()); }, isStuckId); }   // never a stuck skill (item 4a)
+  function gamePath() { return GM.path(tree.cat.ids, gameWeights(), function (id) { return PG.status(tree.cat, tree.prog, id, today()); }, isStuckId, qcMode() === 'quick' && QK ? qcShownIds() : []); }   // never a stuck skill (item 4a)
   function leastFresh() {
     var best = null, bestDay = null;
     tree.cat.ids.forEach(function (id) {
@@ -32819,7 +33688,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'sit-one-line': 'sit with the student for one line', 'prerequisite-first': 'go one skill down the tree: practice the prerequisite first',
     'warm-up-prereq': 'a 2-minute warm-up on the foundation skill, then back to this one', 'area-model': 'draw the area model together, then watch one problem',
     'redo-aloud': 'have the student redo one line aloud while you watch', 'retry-warm-up': 'retry the warm-up questions together on paper',
-    'watch-one-problem': 'watch one problem start to finish' };
+    'watch-one-problem': 'watch one problem start to finish', 'first-teach': 'teach this move from the start, then watch one problem' };
+  var HO_REASONS = { missed: 'missed', 'not-sure': 'not sure', 'new': 'new to them' };
   var HO_FLAGS = { 'same-mistake': 'the same mistake {n} times', 'warm-up-not-cleared': 'a warm-up that did not clear it', 'rapid-hints': 'rapid hint clicks',
     'prerequisite-gap': 'a prerequisite gap (a foundation skill)', stuck: 'stuck (many tries, no solve alone)' };
   var hoLast = { key: null, at: 0 };   // the last hint rung asked: which problem and when it landed, for the interval only
@@ -32852,7 +33722,10 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     });
     (tree.mistakes || []).forEach(function (m) { if (m.practiced && m.skill) warm.push({ skill: m.skill, mistake: m.type, cleared: !!m.cleared }); });
     MAP.forEach(function (s) { units[s.id] = s.unit; });
-    return { cameUp: cameUp, warmups: warm, rapid: tree.rapid || {}, units: units };
+    var X = { cameUp: cameUp, warmups: warm, rapid: tree.rapid || {}, units: units };
+    // step N: the check-up row (what the quick check-ups found this visit, and the Start here skills)
+    if (tree.qcFound || (tree.startHere && tree.startHere.length)) { var F0 = tree.qcFound || { right: [], credited: [] }; X.checkup = { right: F0.right.slice(), credited: F0.credited.slice(), startHere: qcStartHere() }; }
+    return X;
   }
   function hoData() { return hoReady() ? PG.handoff(tree.cat, tree.prog, hoExtra(), { today: today() }) : null; }
   function hoRow(id) {
@@ -32901,6 +33774,25 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       card.appendChild(ul);
     } else card.appendChild(h('p', { text: 'No skill touched yet this visit.' }));
     card.appendChild(h('p', { class: 'ho-recheck', text: 'Recheck on paper another day: ' + (d.recheck.length ? d.recheck.map(skillNameEn).join('; ') : 'none yet') + '.' }));
+    // step N: the check-up row, neutral (the student is the one showing the card), and one line to copy onto a group sheet
+    var C = d.checkup;
+    if (C) {
+      var cu = h('div', { class: 'ho-checkup', id: (opts && opts.id ? opts.id + '-' : '') + 'checkup' }, h('h4', { text: 'Check-up' }));
+      cu.appendChild(h('p', { class: 'ho-checked', text: 'Checked: answered right: ' + (C.checked.length ? C.checked.map(skillNameEn).join('; ') : 'none') + '.' }));
+      cu.appendChild(h('p', { class: 'ho-credited', text: 'Credited from a right answer: ' + (C.credited.length ? C.credited.map(skillNameEn).join('; ') : 'none') + '.' }));
+      var su = h('ul', { class: 'ho-starting', 'aria-label': 'Starting at' });
+      // why: the reason, and the skill it belongs to when Start here moved down from it to a skill it needs
+      var why = function (x) { return '(' + (HO_REASONS[x.reason] || x.reason) + (x.from ? ' on ' + skillNameEn(x.from) : '') + ')'; };
+      C.starting.forEach(function (x) { su.appendChild(h('li', { 'data-skill': x.id, 'data-reason': x.reason, text: skillNameEn(x.id) + ' ' + why(x) + ' — try: ' + hoMoveWords(x.move) })); });
+      cu.appendChild(h('p', { text: 'Starting at:' + (C.starting.length ? '' : ' no place yet.') }));
+      if (C.starting.length) cu.appendChild(su);
+      var line = C.starting.length ? 'Start here: ' + skillNameEn(C.starting[0].id) + ' ' + why(C.starting[0]) : 'Start here: none yet';
+      line += '; also: ' + (C.starting.length > 1 ? C.starting.slice(1).map(function (x) { return skillNameEn(x.id); }).join(', ') : 'none');
+      line += '; checked once, recheck another day: ' + (C.recheck.length ? C.recheck.map(skillNameEn).join(', ') : 'none');
+      cu.appendChild(h('p', { class: 'ho-copy-label', text: 'To copy onto a group sheet:' }));
+      cu.appendChild(h('p', { class: 'ho-copy', id: (opts && opts.id ? opts.id + '-' : '') + 'copy', text: line }));
+      card.appendChild(cu);
+    }
     card.appendChild(h('p', { class: 'field-note', text: 'This visit only; nothing here is stored or sent, and the app does not remember students between visits.' }));
     if (opts && opts.close) card.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'ho-close', onclick: opts.close }, 'Close'));
     return card;
@@ -34434,7 +35326,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     // a skill that opened keeps its mark until its climb is drawn once (treeDecorate takes it off)
     var M = treeModel(), nowSt = {}, prev = tree.prevStatus || null, marks = { suggest: {}, opened: (tree.marks && tree.marks.opened) || {} };
     var out = TE.realStates(M, { status: function (id) { return (nowSt[id] = nodeStatus(id) || 'open'); }, view: function (id) { return progReady() ? PG.view(tree.cat, tree.prog, id, today()) : null; },
-      next: gameReady() ? gamePath()[0] || null : null });
+      next: gameReady() ? gamePath()[0] || null : null, start: progReady() && QK && qcMode() === 'quick' ? qcShownIds()[0] || null : null });   // "You are here" follows the first Start here (step N)
     if (prev) tree.cat.ids.forEach(function (id) { if (prev[id] === 'locked' && (nowSt[id] === 'open' || nowSt[id] === 'working')) marks.opened[id] = true; });
     tree.prevStatus = nowSt;
     marks.suggest = msMarks();
@@ -34467,6 +35359,13 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       btn.appendChild(h('span', { class: 'tree-node__justused' }, h('span', { 'aria-hidden': 'true', text: '◆ ' }), t('us-node-tag')));
       btn.setAttribute('aria-label', (btn.getAttribute('aria-label') || '') + ' ' + t('us-node-tag') + '.');
     }
+    // the quick check-up's Start here (step N): at most quick.maxStartHere at a time, in words as well as its look
+    if (progReady() && QK && qcMode() === 'quick' && qcShownIds().indexOf(id) >= 0) {
+      btn.classList.add('tree-node--start');
+      btn.setAttribute('data-start-here', 'true');
+      btn.appendChild(h('span', { class: 'tree-node__start' }, h('span', { 'aria-hidden': 'true', text: '▶ ' }), t('qc-tag')));
+      btn.setAttribute('aria-label', (btn.getAttribute('aria-label') || '') + ' ' + t('qc-tag') + '. ' + t('qc-tag-aria'));
+    }
     if (tree.review || tree.tutor) {
       var bits = [];
       if (tree.review) { var p = skillProblems()[id], count = p ? p.main.length + p.also.length : 0; bits.push(id + ' · ' + count + (count === 1 ? ' problem' : ' problems')); }
@@ -34494,7 +35393,10 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     tree.x = TE.mount(document, null, { mode: 'student', root: $('tree-explorer'), model: treeModel(), lang: lang, t: t, start: start,
       states: treeStates, details: renderTreeDetails, decorate: treeDecorate, markers: treeMarkers,
       onShow: function () { if (tree.view !== 'tree') showView('tree', false, true); },
-      onSelect: function (id) { tree.selected = id; } });
+      onSelect: function (id) { tree.selected = id; },
+      onRegionTap: function (u) { tree.qcTapped = u; tree.qcTapNow = true; }, regionNote: qcRegionNote,
+      // a view reached any other way (a hash link, a chip, the goal route, Back) forgets an earlier tap on another region
+      onRoute: function (r) { if (!tree.qcTapNow && r && r.unit !== tree.qcTapped) tree.qcTapped = null; tree.qcTapNow = false; } });   // the region check's offer (step N)
     tree.xLang = lang;
     return tree.x;
   }
@@ -34516,7 +35418,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     renderTreeLegend();
     renderNameBar();   // naming the skills (Part B): the bar over the tree while picking
     renderGame();
-    if (!tree.diag || tree.diag.finished) renderDiag();   // a question in progress keeps its input as it is
+    // a question in progress keeps its input as it is
+    if (qcMode() === 'full' || !QK ? !tree.diag || tree.diag.finished : !(qcRunning() && tree.qc.st.screen.kind === 'question')) renderDiag();
     if (!document.activeElement || !$('tree-save').contains(document.activeElement)) renderSave();   // typing a code: left as it is
   }
   function renderTreeLegend() {
@@ -34589,7 +35492,11 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       if (v.status === 'open' || v.status === 'working' || v.status === 'refresh' || v.unlocked && v.status === 'locked') {
         stBox.appendChild(h('button', { type: 'button', class: 'btn btn--primary tree-practice', onclick: function () { practiceSkill(n.id); } }, t('tree-practice')));
       }
+      // step N: a check-up credit is checked once, until a problem of the skill is solved
+      if ((v.status === 'done' || v.status === 'refresh') && v.source === 'diagnostic' && !v.clean) stBox.appendChild(h('p', { class: 'tree-status__note qc-checked', 'data-checked-once': 'true', text: t('qc-node-checked') }));
       el.appendChild(stBox);
+      // the region check from the panel: always there in quick mode (no check open), whatever the automatic offer did
+      if (qcMode() === 'quick' && qcReady() && !qcBusy() && qcRegionLive(n.unit)) el.appendChild(h('p', { class: 'qc-panel' }, h('button', { type: 'button', class: 'btn btn--ghost qc-btn', id: 'qc-region-panel', 'data-unit': n.unit, onclick: function () { qcStart(n.unit); } }, h('span', { 'aria-hidden': 'true', text: '◇ ' }), t('qc-region-go'))));
       // naming the skills (Part B): this visit's count for the node (a close pick counts half)
       if (v.named > 0) el.appendChild(h('p', { class: 'tree-named', 'data-named': nmNumber(v.named) }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-node', { n: nmNumber(v.named) })));
     }
@@ -34693,6 +35600,18 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     el.appendChild(h('p', { text: T2.done.length ? T2.done.map(skillNameEn).join('; ') : 'None yet.' }));
     if (T2.unlocked.length) { el.appendChild(h('h4', { text: 'Unlocked by you' })); el.appendChild(h('p', { text: T2.unlocked.map(skillNameEn).join('; ') })); }
     renderTutorMistakes(el);
+    // the quick check-up (step N), tutor only (never on the card): what the self-ratings did, and the full check-up
+    if (QK) {
+      var F = tree.qcFound || { canThen: [], newTo: [] };
+      el.appendChild(h('h4', { text: 'Quick check-up (tutor view only)' }));
+      el.appendChild(h('p', { id: 'qc-tutor-can', text: 'Picked I can do this, then started here: ' + (F.canThen.length ? F.canThen.map(skillNameEn).join('; ') : 'none') + '.' }));
+      el.appendChild(h('p', { id: 'qc-tutor-new', text: 'Picked New to me: ' + (F.newTo.length ? F.newTo.map(skillNameEn).join('; ') : 'none') + '.' }));
+      el.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'qc-full', disabled: qcBusy(), onclick: function () {
+        tree.diagForce = qcMode() === 'full' ? null : 'full';
+        renderTree();
+        var b = $('qc-full'); if (b) b.focus();
+      } }, qcMode() === 'full' ? 'Back to the quick check-up' : 'Full check-up (up to ' + ((DG.config || {}).maxQuestions || 17) + ' questions)'));
+    }
     var xl = tree.exampleLog || {}, xs = Object.keys(xl).sort(function (a, b) { return xl[b] - xl[a]; });
     el.appendChild(h('h4', { text: 'Worked examples this visit, by skill' }));
     el.appendChild(h('p', { text: xs.length ? xs.map(function (id) { return skillName(id) + ' (' + xl[id] + ')'; }).join(', ') : 'None yet this visit.' }));

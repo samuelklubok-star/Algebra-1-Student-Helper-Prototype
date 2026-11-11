@@ -3,7 +3,9 @@
  * Usage: node test/wording.js
  *
  *  - at most two sentences (the page's lead paragraph and the help panel's longer notes are listed below with the reason);
- *  - never "wrong", "incorrect" or "failed" (nor the Spanish equivalents);
+ *  - never "wrong", "incorrect" or "failed" (nor the Spanish equivalents); never "prueba", "examen", "nota", "calificación" or
+ *    "puntaje" outside problem statements (step N: the check-up is a "revisión rápida"), and never "test" or "score" in the
+ *    quick check-up's words (qc- keys);
  *  - a line is named by its number ("line 2", "line {n}"), never as "that line" or "the previous line";
  * over: every key in src/strings.js (both languages), the mistake catalog's hints (English in src/problems.js, Spanish in
  * src/strings.js), the word-problem stories of the bank and the generated pool, the worked examples' whys and stories
@@ -26,6 +28,10 @@ function ok(cond, what) { checks++; if (!cond) fails.push(what); return !!cond; 
 // sentence pieces: text between . ! ? followed by a space or the end ("$8 each week.” Then" counts the quote as an end)
 const sentences = (s) => String(s).replace(/[”"]/g, '').split(/[.!?](\s|$)/).filter((x) => x && x.trim()).length;
 const BANNED = /\b(wrong|incorrect|failed|incorrecto|incorrecta|equivocad[oa]s?|mal hecho|fallaste|fallido)\b/i;
+// step N: the app never calls anything a test (Spanish here; the quick check-up's own English words, qc- keys, add "test" and
+// "score" below). A word problem may still be about a test score: problem statements, stories and choices are math content.
+const BANNED_ES = /\b(prueba|examen|nota|calificación|puntaje)\b/i, BANNED_QC = /\b(test|tests|score|scores)\b/i;
+const CONTENT = /^(story|example .* story|warm-up .* story|check-up .* story|meaning question|problem |example pool .* choice|check-up item .* choice)/;
 // "this line" is fine where the words sit on that line (a picture's note, the line's own hint); pointing at another
 // line needs its number
 // (a string that already names a line by its number, {n} or {p}, may say "the line before it")
@@ -48,6 +54,8 @@ function check(where, text, lang) {
   const n = sentences(text), limit = LONGER[where.replace(/^(en|es):/, '')] ? 3 : /^(story|example .* story|warm-up .* story|check-up .* story|meaning question)/.test(where) ? 4 : 2;
   ok(n <= limit, `${where}: ${n} sentences (at most ${limit}): "${text}"`);
   ok(!BANNED.test(text), `${where}: a banned word: "${text}"`);
+  if (!CONTENT.test(where)) ok(!BANNED_ES.test(text), `${where}: a banned word (never "prueba", "examen", "nota", "calificación", "puntaje"): "${text}"`);
+  if (/^(en|es):qc-/.test(where)) ok(!BANNED_QC.test(text), `${where}: the quick check-up never says "test" or "score": "${text}"`);
   ok(NAMED.test(text) || VAGUE_OK[where.replace(/^(en|es):/, '')] || !(lang === 'es' ? VAGUE_LINE_ES : VAGUE_LINE).test(text), `${where}: names a line without its number: "${text}"`);
 }
 // a meaning question (Part 4, item 14; extension 9): the question (a problem statement, like a story: at most three short

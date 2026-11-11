@@ -528,6 +528,33 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .diag-answer { max-width: 22rem; width: 100%; border: 1px solid var(--rule); border-radius: var(--radius); padding: .6rem .8rem; background: var(--sheet); font-size: 1.1rem; min-height: 44px; }
 .diag-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .diag-actions button { min-height: 44px; }
+/* the quick check-up (step N): one card per screen, three labeled buttons with icons, at least 44 px tall */
+.qc .qc-head { font-size: 1.15rem; line-height: 1.35; }
+.qc .qc-ask { font-weight: 600; margin: 0; }
+.qc-sample { border-left: 4px solid var(--pen); padding: .3rem .7rem; background: var(--sheet); border-radius: 6px; }
+.qc-sample__label { margin: 0; font-size: .85rem; color: var(--ink-2); font-weight: 600; }
+.qc-sample__problem { margin: .15rem 0 0; overflow-wrap: anywhere; }
+.qc-choices, .qc-foot, .qc-done-acts, .qc-offer__acts { display: flex; flex-wrap: wrap; gap: .5rem; }
+.qc .qc-btn, .qc-btn { min-height: 44px; display: inline-flex; align-items: center; gap: .4rem; text-align: left; }
+.qc-btn__icon { font-weight: 700; min-width: 1.1em; text-align: center; }
+.qc .qc-go { font-size: 1.05rem; }
+.qc-others summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+.qc-others ul { list-style: none; padding: 0; margin: .3rem 0 0; display: flex; flex-direction: column; gap: .35rem; }
+.qc-keys { display: flex; flex-wrap: wrap; gap: .35rem; }
+.qc-keys .key--more { display: none; }
+.qc-keys.is-open .key--more { display: inline-flex; }
+.qc-region { margin: 0; }
+.qc-offer { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: .4rem 0 .6rem; padding: .45rem .7rem; border: 1px dashed var(--pen); border-radius: 10px; background: var(--pen-soft); }
+.qc-offer__text { margin: 0; font-size: .95rem; }
+.qc-panel { margin: .5rem 0; }
+.tree-node--start { outline: 3px solid var(--pen); outline-offset: 3px; }
+.tree-node__start { display: inline-block; margin-top: .2rem; padding: 0 .45rem; border-radius: 999px; font-size: .78rem; font-weight: 700; color: var(--sheet); background: var(--pen); }
+@media (forced-colors: active) {
+  .qc-sample, .qc-offer { border-color: CanvasText; }
+  .tree-node--start { outline: 3px solid Highlight; }
+  .tree-node__start { forced-color-adjust: none; color: HighlightText; background: Highlight; }
+  .qc-btn { border: 1px solid ButtonText; }
+}
 .save { border: 1px solid var(--rule); border-radius: 12px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .5rem; }
 .save h3 { font-size: 1.05rem; }
 .save-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }

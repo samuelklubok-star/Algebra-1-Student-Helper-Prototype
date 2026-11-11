@@ -218,6 +218,409 @@
     return nx;
   }
   function stop(state) { var nx = copy(state || init()); nx.stopped = true; return nx; }
+
+  // ---- quick mode (step N, the quick check-up): a short card flow over a few chains that finds where each student
+  // should start. The full walk above stays as it is (diagnostic.mode 'full').
+  //  - quickPlan(cat, problems, { items, used, config, region }) -> Q: the chains (diagnostic.quick.spine, each skill a
+  //    prerequisite of the next; a skill with no fair, non-story item is left out), each chain skill's items at one level
+  //    (the card's sample, the question and its second try), the limits, and the plan() above for the credit rule. With
+  //    `region`, a region check along that region's chain only (diagnostic.region).
+  //  - quickInit(Q, { done }) -> the record, on its first screen. A screen is { kind: 'card' | 'question' | 'anyway' |
+  //    'end' | 'done', skill, branch, ... }; quickAct(Q, st, action) -> the next record (the one given is never changed).
+  //    Actions: { type: 'rate', value: 'can' | 'not-sure' | 'new' } on a card, { type: 'answer', right } on a question
+  //    ("Not sure yet" is a miss), { type: 'anyway', yes } at the bottom of a chain, { type: 'next' } after a region ends,
+  //    { type: 'back' } (undoes the last tap or answer, credit too; an item asked stays used, so a question answered is
+  //    never asked again), { type: 'stop' } and { type: 'resume' } (on at the next region's first card).
+  //  - The rules: a region starts with an easy warm-up card (the lowest skill left in its chain), then the card at its
+  //    entry (about the middle). "I can do this" opens the question; right credits it by the credit rule above (one
+  //    level down, and the probe), then the next card up. A first miss asks a second question on the same skill (another
+  //    item at the same level); a second miss marks only that skill "not yet" and steps down once, to the nearest skill
+  //    below it in the chain that isn't decided. "Not sure" or "New to me" steps down one card instead; at the bottom,
+  //    "Want to try one anyway?" (Yes: the question; Skip: the region ends there). A self-rating never credits anything.
+  //    A region ends when its climb stops, a step down has nowhere to go, or `perBranch` skills were asked in it.
+  //    Probes (no card) come after the last region, while questions are left: right credits as the credit rule says;
+  //    missed decides nothing. `maxQuestions` counts every question (second tries and probes too), `maxCards` every card.
+  //  - quickResult(Q, st, { isDone, route }) -> what to mark done (`known`), the skills asked and answered right
+  //    (`right`), the ones credited from them (`credited`), `notYet`, the self-ratings, and `startHere`: per region, the
+  //    lowest chain skill "not yet" or rated "Not sure" / "New to me" (only after a question in that region, or a Skip),
+  //    moved down its route (ancestors from the bottom of the map up, the page's light().route order) to the lowest skill
+  //    not done whose prerequisites are done (and, when there is one, that no done skill is over) while one of its own
+  //    prerequisites isn't done, so a Start here skill is never locked; lowest first (global depth, then branch order).
+  //  - quickMinutes(Q): maxQuestions × secondsEach + maxCards × secondsPerCard, in minutes.
+  var RATED = { 'not-sure': true, 'new': true };
+  function quickPlan(cat, problems, opts) {
+    opts = opts || {};
+    var R = merge(CONFIG.diagnostic, opts.config || {}), Qc = R.quick || {}, Rg = R.region || {}, guess = guessTest(R.guessKinds);
+    var P = plan(cat, problems, { items: opts.items, used: opts.used, config: opts.config });
+    // a region check may walk its own chain (diagnostic.region.spine), else the quick start's
+    var region = opts.region || null, spine = region ? merge(Qc.spine || {}, Rg.spine || {}) : Qc.spine || {}, i, k;
+    // every skill's fair items (no story, no guess), grouped by level; a skill with none takes its practice problems
+    var byLevel = {};
+    (opts.items || []).forEach(function (it, n) {
+      if (!it || !it.skill || !it.text || it.story || guess(it.text)) return;
+      var lv = it.level || 2, s = byLevel[it.skill] = byLevel[it.skill] || {};
+      (s[lv] = s[lv] || []).push({ key: 'item:' + it.skill + ':' + n, text: it.text, textEs: it.textEs || null, level: lv });
+    });
+    (problems || []).forEach(function (p) {
+      var id = p && p.skills && p.skills[0];
+      if (!id || byLevel[id] || !p.text || p.story || guess(p.text)) return;
+      var s = byLevel['bank:' + id] = byLevel['bank:' + id] || { 0: [] };
+      s[0].push({ key: p.id, text: p.text, textEs: p.textEs || null, level: 0 });
+    });
+    var want = Qc.level || 2, need = Qc.minItems || 3, items = {};
+    function itemsOf(id) {
+      if (own(items, id)) return items[id];
+      var s = byLevel[id] || byLevel['bank:' + id] || {}, lvls = Object.keys(s).map(Number);
+      lvls.sort(function (a, b) { return Math.abs(a - want) - Math.abs(b - want) || a - b; });
+      var pick = null;
+      for (var m = 0; m < lvls.length && pick === null; m++) if (s[lvls[m]].length >= need) pick = lvls[m];
+      if (pick === null) lvls.forEach(function (l) { if (pick === null || s[l].length > s[pick].length) pick = l; });
+      return (items[id] = pick === null ? [] : s[pick].slice());
+    }
+    // global depth over the whole map (0 at the bottom), for the route and the Start here order
+    var gdepth = {};
+    function gd(id) {
+      if (own(gdepth, id)) return gdepth[id];
+      gdepth[id] = 0;
+      var c = cat.byId[id], d = 0;
+      for (var m = 0; c && m < c.prerequisites.length; m++) d = Math.max(d, 1 + gd(c.prerequisites[m]));
+      return (gdepth[id] = d);
+    }
+    cat.ids.forEach(gd);
+    var branchOrder = [CONFIG.roots].concat(CONFIG.branches || []), chains = {};
+    for (k in spine) if (own(spine, k)) chains[k] = (spine[k] || []).filter(function (id) { return cat.byId[id] && cat.byId[id].canFinish && P.item[id] && itemsOf(id).length > 0; });
+    var order = region ? [region] : (Qc.branches || []).slice(), entry = merge(Qc.entry || {}, region ? Rg.entry || {} : {}), per = {};
+    for (i = 0; i < order.length; i++) per[order[i]] = region ? (Rg.maxQuestions || 4) : ((Qc.perBranch || {})[order[i]] || 1);
+    for (i = 0; i < P.ids.length; i++) itemsOf(P.ids[i]);
+    return { P: P, cat: cat, region: region, order: order, chains: chains, entry: entry, perBranch: per, items: items, gdepth: gdepth,
+      branchOrder: branchOrder, maxQuestions: region ? (Rg.maxQuestions || 4) : (Qc.maxQuestions || 6), maxCards: region ? (Rg.maxCards || 5) : (Qc.maxCards || 10),
+      secondsEach: R.secondsEach, secondsPerCard: Qc.secondsPerCard || 8, probes: Qc.probes || 'end', gates: Qc.gates === undefined ? 'end' : Qc.gates, maxStartHere: Qc.maxStartHere || 3 };
+  }
+  function quickMinutes(Q) { return Math.max(1, Math.round((Q.maxQuestions * Q.secondsEach + Q.maxCards * Q.secondsPerCard) / 60)); }
+  function qKnown(st, id) { return st.decided[id] === true; }
+  function qChain(Q, b) { return Q.chains[b] || []; }
+  // the chain skills not decided yet below `id`, nearest first
+  function qLower(Q, st, b, id) {
+    var c = qChain(Q, b), out = [];
+    for (var i = c.indexOf(id) - 1; i >= 0; i--) {
+      if (st.decided[c[i]] === true) break;   // never below a skill already known: nothing under it is in question
+      if (!own(st.decided, c[i])) out.push(c[i]);
+    }
+    return out;
+  }
+  function qCapped(Q, st) { return st.b.asked.length >= (Q.perBranch[st.b.id] || 1); }
+  function qDone(st) { st.screen = { kind: 'done', stopped: !!st.stopped }; return st; }
+  function qCard(Q, st, id, warm) {
+    if (st.cards >= Q.maxCards || st.questions >= Q.maxQuestions) return qProbes(Q, st, true);
+    st.cards++;
+    if (!has(st.seen, st.b.id)) st.seen.push(st.b.id);
+    // the sample: an item of the same level, never the one asked (kept as used, so it is never asked either)
+    var list = (Q.items[id] || []).filter(function (it) { return !st.used[it.key]; }), sample = list.length > 1 ? list[0] : null;
+    if (sample) st.used[sample.key] = true;
+    st.screen = { kind: 'card', skill: id, branch: st.b.id, warm: !!warm, n: st.cards, sample: sample ? { key: sample.key, text: sample.text, textEs: sample.textEs } : null };
+    return st;
+  }
+  function qQuestion(Q, st, id, how) {
+    how = how || {};
+    if (st.questions >= Q.maxQuestions) return how.probe ? qDone(st) : qProbes(Q, st, true);
+    var list = (Q.items[id] || []).filter(function (it) { return !st.used[it.key]; });
+    if (!list.length) {
+      // no item left: a probe or a second try is simply not asked (nothing is decided); a first question ends the region
+      if (how.probe) { st.confirm = st.confirm.filter(function (c) { return c.probe !== id; }); return qProbes(Q, st); }
+      if (how.gate) return Q.gates === 'now' ? qEnd(Q, st) : qProbes(Q, st);
+      if (how.retry) { st.screen = { kind: 'end', branch: st.b.id }; return st; }
+      return qEnd(Q, st);
+    }
+    var it = list[0];
+    st.used[it.key] = true;
+    st.questions++;
+    if (!how.probe && !how.gate && !has(st.b.asked, id)) st.b.asked.push(id);
+    st.screen = { kind: 'question', skill: id, branch: how.branch || (how.probe ? null : st.b.id), key: it.key, text: it.text, textEs: it.textEs, retry: !!how.retry, probe: !!how.probe, gate: !!how.gate, root: how.root || null };
+    return st;
+  }
+  // a region's Start here candidate: its lowest chain skill not done that is "not yet", or rated "Not sure" / "New to me"
+  // after a question in that region (or a Skip at the bottom)
+  function qCandidate(Q, st, b, isDone) {
+    var c = qChain(Q, b);
+    for (var m = 0; m < c.length; m++) {
+      if (isDone(c[m])) continue;
+      if (st.decided[c[m]] === false) return { id: c[m], why: 'missed' };
+      if (RATED[st.ratings[c[m]]] && (st.answered[b] || st.skipped[c[m]])) return { id: c[m], why: st.ratings[c[m]] };
+    }
+    return null;
+  }
+  // The gate (a probe on a locked Start here): when a region's Start here skill is locked by a prerequisite that isn't
+  // done, one question on that prerequisite (no card; it counts toward maxQuestions, never toward perBranch). Right: it
+  // is credited by the credit rule, so the skill opens; missed: nothing is decided, and Start here moves down its route.
+  // From a locked Start here skill down through the prerequisites the check-up found missing (a gate missed, or "not
+  // yet"), to the skill where Start here would sit; while it is still locked, the next prerequisite to ask about (the
+  // deepest first: a right answer credits it and the level under it)
+  function qDescend(Q, st, x, isDone) {
+    function met(y) { var c = Q.cat.byId[y]; return isDone(y) || !!(c && !c.canFinish); }
+    for (var guard = 0; guard < 40; guard++) {
+      var c = Q.cat.byId[x], bl = (c ? c.prerequisites : []).filter(function (y) { return !met(y); });
+      if (!bl.length) return { at: x, open: true, gate: null };
+      // a prerequisite found missing: "not yet", or a gate question on it missed (a missed probe decides nothing)
+      var miss = bl.filter(function (y) { return st.decided[y] === false || (st.gated[y] && st.knows[y] === false); }).sort(function (a, b) { return Q.gdepth[b] - Q.gdepth[a] || (a < b ? -1 : 1); });
+      if (miss.length) { x = miss[0]; continue; }
+      var fresh = bl.filter(function (y) { return !st.gated[y] && (Q.items[y] || []).some(function (it) { return !st.used[it.key]; }); })
+        .sort(function (a, b) { return Q.gdepth[b] - Q.gdepth[a] || (a < b ? -1 : 1); });
+      return { at: x, open: false, gate: fresh.length ? fresh[0] : null };
+    }
+    return { at: x, open: false, gate: null };
+  }
+  // no gate when a region before it already has a Start here under this one: that place comes first anyway, so the
+  // question would only add to the student's load (a student who taps "New to me" everywhere gets none)
+  function qGate(Q, st, b) {
+    var isDone = function (x) { return st.decided[x] === true; }, cand = qCandidate(Q, st, b, isDone);
+    if (!cand) return null;
+    var under = Q.P.all[cand.id] || [];
+    for (var j = 0; j < Q.order.length && Q.order[j] !== b; j++) {
+      var c0 = qCandidate(Q, st, Q.order[j], isDone);
+      if (c0 && (has(under, c0.id) || has(under, qDescend(Q, st, c0.id, isDone).at))) return null;
+    }
+    return qDescend(Q, st, cand.id, isDone).gate;
+  }
+  function qEnd(Q, st) {
+    var b = st.b.id, g = Q.gates === 'now' && st.questions < Q.maxQuestions ? qGate(Q, st, b) : null;
+    if (g) { st.gated[g] = true; return qQuestion(Q, st, g, { gate: true, branch: b }); }
+    if (Q.probes === 'branch' && st.questions < Q.maxQuestions) {
+      for (var i = 0; i < st.confirm.length; i++) if (!own(st.decided, st.confirm[i].probe) && (Q.items[st.confirm[i].probe] || []).some(function (it) { return !st.used[it.key]; })) return qQuestion(Q, st, st.confirm[i].probe, { probe: true, root: st.confirm[i].root, branch: b });
+    }
+    st.screen = { kind: 'end', branch: b };
+    return st;
+  }
+  function qBranch(Q, st) {
+    st.bi++;
+    if (st.bi >= Q.order.length) { st.b = null; return qProbes(Q, st); }
+    var b = Q.order[st.bi], c = qChain(Q, b), live = c.filter(function (x) { return !own(st.decided, x); });
+    if (!live.length) return qBranch(Q, st);
+    var e = Q.entry[b], ei = c.indexOf(e), entry = live[live.length - 1];
+    for (var i = 0; i < live.length; i++) if (c.indexOf(live[i]) >= ei) { entry = live[i]; break; }
+    st.b = { id: b, asked: [], entry: entry, warm: live[0] !== entry ? live[0] : null };
+    return qCard(Q, st, st.b.warm || entry, !!st.b.warm);
+  }
+  // the probes, after the last region (or when the cards or questions run out: then none is asked)
+  function qProbes(Q, st, out) {
+    if (out || st.questions >= Q.maxQuestions) return qDone(st);
+    st.b = st.b || { id: null, asked: [] };
+    if (Q.gates === 'end') {
+      for (var j = 0; j < Math.min(Q.order.length, st.bi + 1); j++) {
+        var g = qGate(Q, st, Q.order[j]);
+        if (g) { st.gated[g] = true; return qQuestion(Q, st, g, { gate: true, branch: Q.order[j] }); }
+      }
+    }
+    if (Q.probes !== 'end' && Q.probes !== 'branch') return qDone(st);
+    for (var i = 0; i < st.confirm.length; i++) {
+      var c = st.confirm[i];
+      if (!own(st.decided, c.probe)) return qQuestion(Q, st, c.probe, { probe: true, root: c.root });
+    }
+    return qDone(st);
+  }
+  // The quick-mode credit rule (step N, the owner's decision): a right answer credits the skill asked; the skills
+  // `credit.levels` below it are held, and credited only when a second right answer confirms them: a right answer higher
+  // in the same chain, or a right gate question or probe in that region. Full mode keeps its own rule.
+  function qConfirm(Q, st, b, test) {
+    for (var i = 0; i < st.holds.length; i++) {
+      var hd = st.holds[i];
+      if (hd.done || hd.branch !== b || !test(hd)) continue;
+      hd.done = true;
+      for (var j = 0; j < hd.skills.length; j++) if (!own(st.decided, hd.skills[j])) st.decided[hd.skills[j]] = true;
+    }
+  }
+  function qCredit(Q, st, id, b) {
+    var P = Q.P, i;
+    st.decided[id] = true;
+    // the level below: its askable skills and the ones between with no fair question (P.bridge)
+    var credit = creditOf(P, id).concat(P.bridge[id] || []).filter(function (x, n, all) { return !own(st.decided, x) && all.indexOf(x) === n; });
+    if (credit.length) st.holds.push({ root: id, branch: b, skills: credit, done: false });
+    if (P.credit && P.credit.confirm) {
+      var pr = probeFor(P, st, id);
+      if (pr) { st.confirm.push({ root: id, probe: pr.probe }); for (i = 0; i < pr.deep.length; i++) if (!own(st.pending, pr.deep[i])) st.pending[pr.deep[i]] = id; }
+    }
+    qTidy(Q, st);
+  }
+  function qTidy(Q, st) {
+    var P = Q.P, k, i, x, n;
+    for (k in st.pending) if (own(st.pending, k) && own(st.decided, k)) delete st.pending[k];
+    st.confirm = st.confirm.filter(function (c) { return !own(st.decided, c.probe); });
+    for (i = 0; i < st.confirm.length; i++) {
+      for (x = 0, n = 0; x < P.under[st.confirm[i].root].length; x++) if (!own(st.decided, P.under[st.confirm[i].root][x])) n++;
+      if (!n) { st.confirm.splice(i, 1); i--; }
+    }
+  }
+  // after a right answer: the next card up the chain, unless the region's climb stops here
+  function qClimb(Q, st, id) {
+    var c = qChain(Q, st.b.id);
+    for (var i = c.indexOf(id) + 1; i < c.length; i++) {
+      var a = c[i];
+      if (st.decided[a] === true) continue;
+      if (st.decided[a] === false || RATED[st.ratings[a]] || qCapped(Q, st)) return qEnd(Q, st);
+      return qCard(Q, st, a, false);
+    }
+    return qEnd(Q, st);
+  }
+  // one step down to a chain skill: its question at once when its card already said "I can do this" (the warm-up)
+  function qStepDown(Q, st, id) {
+    if (qCapped(Q, st) && !has(st.b.asked, id)) return qEnd(Q, st);
+    return st.ratings[id] === 'can' ? qQuestion(Q, st, id) : qCard(Q, st, id, false);
+  }
+  function quickInit(Q, opts) {
+    var st = { decided: {}, pre: [], knows: {}, asked: [], right: [], misses: {}, ratings: {}, skipped: {}, answered: {}, gated: {}, confirm: [], pending: {},
+      holds: [], questions: 0, cards: 0, bi: -1, b: null, seen: [], screen: null, stopped: false, used: copy((opts && opts.used) || {}), hist: [] };
+    var done = (opts && opts.done) || {};
+    for (var id in done) if (own(done, id) && done[id]) { st.decided[id] = true; st.pre.push(id); }
+    return qBranch(Q, st);
+  }
+  function quickAct(Q, state, action) {
+    var a = action || {}, used = state.used;
+    if (a.type === 'back') {
+      if (!state.hist.length) return copy(state);
+      var prev = copy(state.hist[state.hist.length - 1]);
+      prev.hist = state.hist.slice(0, -1);
+      prev.used = copy(used);   // an item asked stays used: a question answered is never asked again
+      prev.answeredKeys = copy(state.answeredKeys || {});
+      // the question being left unanswered gives its item back (answered items and card samples stay used)
+      var cur = state.screen;
+      if (cur && cur.kind === 'question' && cur.key && !prev.answeredKeys[cur.key]) delete prev.used[cur.key];
+      var ps = prev.screen;
+      if (ps && ps.kind === 'question' && prev.answeredKeys[ps.key]) {
+        // back to a question already answered: the same skill with a fresh item, or one more step back when none is left
+        var fresh = (Q.items[ps.skill] || []).filter(function (it) { return !prev.used[it.key]; })[0];
+        if (!fresh) return quickAct(Q, prev, { type: 'back' });
+        prev.used[fresh.key] = true;
+        prev.screen = merge(ps, { key: fresh.key, text: fresh.text, textEs: fresh.textEs });
+      }
+      return prev;
+    }
+    var bare = {}, key;
+    for (key in state) if (own(state, key) && key !== 'hist') bare[key] = state[key];
+    var snap = copy(bare), st = copy(bare), s = st.screen || {}, id = s.skill;
+    st.hist = state.hist.concat([snap]);   // earlier snapshots are shared, never changed
+    if (a.type === 'stop') { st.stopped = true; st.resumeAt = s.kind; st.resumeSkill = s.skill || null; st.resumeProbe = !!s.probe; return qDone(st); }
+    if (a.type === 'resume') {
+      if (!st.stopped) return state;
+      st.stopped = false;
+      st.hist = state.hist.slice();   // Go back after Keep going returns to the screen the student stopped on
+      // on at the next card: up the chain from the skill the student stopped on (never that card or question again); a
+      // region that had ended goes on to the next region; probes go on with the probes
+      if (st.resumeProbe || !st.b || st.b.id === null) return qProbes(Q, st);
+      if (st.resumeAt === 'end' || !st.resumeSkill) return qBranch(Q, st);
+      // stopped on the warm-up card: on at the region's entry card, as "I can do this" there would have gone
+      if (st.resumeSkill === st.b.warm && !own(st.decided, st.b.entry) && st.b.entry !== st.resumeSkill) return qCard(Q, st, st.b.entry, false);
+      return qClimb(Q, st, st.resumeSkill);
+    }
+    if (a.type === 'next' && s.kind === 'end') return qBranch(Q, st);
+    if (a.type === 'rate' && s.kind === 'card') {
+      if (a.value === 'can') {
+        st.ratings[id] = 'can';
+        return s.warm ? (st.decided[st.b.entry] === undefined ? qCard(Q, st, st.b.entry, false) : qEnd(Q, st)) : qQuestion(Q, st, id);
+      }
+      if (!RATED[a.value]) return state;
+      st.ratings[id] = a.value;
+      var low = qLower(Q, st, st.b.id, id);
+      if (!low.length) { st.screen = { kind: 'anyway', skill: id, branch: st.b.id }; return st; }
+      return qStepDown(Q, st, low[0]);
+    }
+    if (a.type === 'anyway' && s.kind === 'anyway') {
+      if (a.yes) return qQuestion(Q, st, id);
+      st.skipped[id] = true;
+      return qEnd(Q, st);
+    }
+    if (a.type === 'answer' && s.kind === 'question') {
+      st.asked.push(id);
+      st.answeredKeys = st.answeredKeys || {};
+      st.answeredKeys[s.key] = true;
+      if (s.probe) {
+        // a probe: right credits everything still undecided under its root; missed decides nothing
+        st.knows[id] = !!a.right;
+        if (a.right) {
+          st.right.push(id);
+          var all = Q.P.under[s.root].concat([s.root]);
+          for (var i = 0; i < all.length; i++) {
+            if (!own(st.decided, all[i])) st.decided[all[i]] = true;
+            (Q.P.bridge[all[i]] || []).forEach(function (x) { if (!own(st.decided, x)) st.decided[x] = true; });
+          }
+          var pb = null;
+          st.holds.forEach(function (hd) { if (hd.root === s.root) pb = hd.branch; });
+          if (pb !== null) qConfirm(Q, st, pb, function () { return true; });
+        }
+        st.confirm = st.confirm.filter(function (c) { return c.probe !== id; });
+        qTidy(Q, st);
+        return Q.probes === 'branch' && s.branch && st.b && st.b.id === s.branch ? qEnd(Q, st) : qProbes(Q, st);
+      }
+      if (s.gate) {
+        st.knows[id] = !!a.right;
+        if (a.right) {
+          st.right.push(id);
+          qConfirm(Q, st, s.branch, function () { return true; });
+          qCredit(Q, st, id, s.branch);
+        }
+        return Q.gates === 'now' ? qEnd(Q, st) : qProbes(Q, st);
+      }
+      st.answered[st.b.id] = true;
+      if (a.right) {
+        st.knows[id] = true; st.right.push(id);
+        var ch = qChain(Q, st.b.id), at = ch.indexOf(id);
+        qConfirm(Q, st, st.b.id, function (hd) { var r = ch.indexOf(hd.root); return r >= 0 && r < at; });
+        qCredit(Q, st, id, st.b.id);
+        return qClimb(Q, st, id);
+      }
+      st.misses[id] = (st.misses[id] || 0) + 1;
+      if (st.misses[id] < 2) return qQuestion(Q, st, id, { retry: true });   // a miss never decides alone
+      st.knows[id] = false;
+      st.decided[id] = false;   // only this skill: nothing over it is marked
+      var below = qLower(Q, st, st.b.id, id);
+      return below.length ? qStepDown(Q, st, below[0]) : qEnd(Q, st);
+    }
+    return state;
+  }
+  function quickRoute(Q, id) {
+    var seen = {}, list = [];
+    (function down(k) { var c = Q.cat.byId[k]; (c ? c.prerequisites : []).forEach(function (p) { if (!seen[p]) { seen[p] = true; list.push(p); down(p); } }); }(id));
+    list.push(id);
+    return list.sort(function (a, b) { return Q.gdepth[a] - Q.gdepth[b] || qUnit(Q, a) - qUnit(Q, b) || (a < b ? -1 : 1); });
+  }
+  function qUnit(Q, id) { var u = Q.cat.byId[id] && Q.cat.byId[id].unit, i = Q.branchOrder.indexOf(u); return i < 0 ? Q.branchOrder.length : i; }
+  function quickResult(Q, st, opts) {
+    var P = Q.P, known = {}, notYet = [], id, i;
+    for (id in st.decided) {
+      if (!own(st.decided, id) || has(st.pre, id)) continue;
+      if (st.decided[id]) known[id] = true;   // the level below only once confirmed (held skills stay undecided)
+      else notYet.push(id);
+    }
+    var right = [];
+    st.right.forEach(function (x) { if (!has(right, x)) right.push(x); });
+    var knownIds = Object.keys(known).sort();
+    var isDone = (opts && opts.isDone) || function (x) { return has(st.pre, x) || !!known[x]; };
+    var route = (opts && opts.route) || function (x) { return quickRoute(Q, x); };
+    function met(x) { var c = Q.cat.byId[x]; return isDone(x) || !!(c && !c.canFinish); }
+    function open(x) { var c = Q.cat.byId[x]; return !!c && c.prerequisites.every(met); }
+    var doneList = Q.cat.ids.filter(isDone);
+    function covered(x) { for (var m = 0; m < doneList.length; m++) if (has(P.all[doneList[m]] || [], x)) return true; return false; }
+    var start = [], branches = Q.order.slice(0, Math.min(Q.order.length, st.bi + 1));
+    branches.forEach(function (b) {
+      var cand = qCandidate(Q, st, b, isDone);
+      if (!cand) return;
+      var x = cand.id, why = cand.why;
+      var dn = qDescend(Q, st, x, isDone), at = dn.at;
+      // a locked skill with a Start here from an earlier region under it: that place comes first, so no marker here
+      if (!dn.open && start.some(function (s0) { return has(P.all[at] || [], s0.id) || has(P.all[x] || [], s0.id); })) return;
+      if (!dn.open) {
+        var r = route(at).filter(function (y) { return y !== x && !isDone(y) && Q.cat.byId[y] && Q.cat.byId[y].canFinish; });
+        var fits = r.filter(open), clear = fits.filter(function (y) { return !covered(y); });
+        at = clear[0] || fits[0] || r[0] || at;
+      }
+      if (!start.some(function (s) { return s.id === at; })) start.push({ id: at, reason: why, branch: b, from: x });
+    });
+    start.sort(function (a, b) { return Q.gdepth[a.id] - Q.gdepth[b.id] || qUnit(Q, a.id) - qUnit(Q, b.id) || (a.id < b.id ? -1 : 1); });
+    var ratings = { can: [], 'not-sure': [], 'new': [] };
+    for (id in st.ratings) if (own(st.ratings, id) && ratings[st.ratings[id]]) ratings[st.ratings[id]].push(id);
+    return { known: knownIds, right: right, credited: knownIds.filter(function (x) { return !has(right, x); }), notYet: notYet.sort(),
+      asked: st.asked.slice(), questions: st.questions, cards: st.cards, reached: st.seen.slice(), ratings: ratings, startHere: start,
+      canThenStart: start.filter(function (s) { return st.ratings[s.from] === 'can' || st.ratings[s.id] === 'can'; }).map(function (s) { return s.id; }),
+      over: !!(st.screen && st.screen.kind === 'done' && !st.stopped) };
+  }
   // What to mark done: every skill answered or decided as known, plus the coming-soon skills between it and its direct
   // prerequisites (a student who can do the skill over them knows them; with confirm off, everything under it on the
   // whole map), and what is still to learn; `confirm` lists the easy questions still waiting
@@ -236,5 +639,6 @@
       confirm: confirm, over: next(P, state) === null };
   }
 
-  return { plan: plan, guessable: function (text, kinds) { return guessTest(kinds || CONFIG.diagnostic.guessKinds)(text); }, init: init, next: next, answer: answer, stop: stop, result: result, config: CONFIG.diagnostic };
+  return { plan: plan, guessable: function (text, kinds) { return guessTest(kinds || CONFIG.diagnostic.guessKinds)(text); }, init: init, next: next, answer: answer, stop: stop, result: result,
+    quick: { plan: quickPlan, init: quickInit, act: quickAct, result: quickResult, minutes: quickMinutes, route: quickRoute }, config: CONFIG.diagnostic };
 }));

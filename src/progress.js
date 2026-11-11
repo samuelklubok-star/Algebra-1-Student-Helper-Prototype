@@ -387,13 +387,14 @@
   }
 
   // The teacher hand-off card (Algebra 1 plan, Part 2, item 1): one row per node touched this visit, as plain data.
-  //   handoff(cat, state, extra, { today, config }) -> { rows, recheck, totals }
+  //   handoff(cat, state, extra, { today, config }) -> { rows, recheck, totals, checkup }
   //   extra (what the page keeps outside the record, ids and counts only):
   //     cameUp:  { nodeId: { mistakeId: { n, alone, home } } }   mistakes that came up while working on the node (home: the
   //              mistake's home skill when it differs from the node)
   //     warmups: [{ skill, mistake, cleared }]                   warm-ups run and whether the spot was fixed after
   //     rapid:   { nodeId: count }                               hint rungs asked less than handoff.rapidHints.seconds after the one before
   //     units:   { skillId: unit }                               each skill's unit (for the prerequisite gap)
+  //     checkup: { right, credited, startHere }                   the quick check-up's row (step N; checkupRow below)
   //   A row: { id, alone, helped, flagged, mistakes: [{ id, n, alone }], deepest (0..rungs: the deepest hint rung asked),
   //   fulls (full solutions shown), flags: [codes], suggest: code, and on a node named this visit (Part B) named: { match,
   //   close, different, notsure, score, pairs: [{ picked, move, seen }] } }. Flags: 'stuck' (the record's stuck mark, set by the
@@ -468,7 +469,34 @@
     // the rows a teacher should see first: flagged nodes, then the most help and mistakes
     var weight = function (row) { var n = 0; for (var j = 0; j < row.mistakes.length; j++) n += row.mistakes[j].n; return row.flags.length * 100 + row.helped * 3 + n * 2 + row.deepest; };
     rows = rows.map(function (row, idx) { return { row: row, idx: idx }; }).sort(function (a, b) { return (weight(b.row) - weight(a.row)) || (a.idx - b.idx); }).map(function (x) { return x.row; });
-    return { rows: rows, recheck: recheck, totals: { alone: aloneKeys.length, helped: helpedKeys.filter(function (key) { return !has(aloneKeys, key); }).length } };
+    return { rows: rows, recheck: recheck, totals: { alone: aloneKeys.length, helped: helpedKeys.filter(function (key) { return !has(aloneKeys, key); }).length },
+      checkup: checkupRow(cat, state, X.checkup, H, recheck) };
+  }
+  // The check-up row (step N): what the quick check-up found, kept neutral (the student shows the card). extra.checkup =
+  // { right: [ids asked and answered right], credited: [ids credited from them], startHere: [{ id, reason }] } (memory
+  // only). -> null, or { checked, credited, starting: [{ id, reason, from, move }], recheck } (from: the chain skill the
+  // reason belongs to, when Start here moved down from it to a prerequisite; else null) where checked and credited keep only
+  // skills still done, `move` is the handoff.moves code ('checkup-new', 'checkup-not-sure', 'checkup-missed', or
+  // 'checkup-missed-under' when a skill under it is also Start here or not done) and recheck lists the check-up's skills
+  // among the card's "Recheck on paper another day" (all of them: a check-up credit is checked once).
+  function checkupRow(cat, state, C, H, recheck) {
+    if (!C || !(C.right || C.credited || C.startHere)) return null;
+    var M = H.moves || {}, done = function (id) { var r = state.skills[id]; return !!(r && r.done); };
+    var starts = (C.startHere || []).filter(function (s) { return s && cat.byId[s.id] && !done(s.id); });
+    var startIds = starts.map(function (s) { return s.id; });
+    function under(id) {
+      var seen = {}, out = [];
+      (function down(k) { var c = cat.byId[k]; (c ? c.prerequisites : []).forEach(function (p) { if (!seen[p]) { seen[p] = true; out.push(p); down(p); } }); }(id));
+      return out;
+    }
+    var checked = (C.right || []).filter(done), credited = (C.credited || []).filter(function (id) { return done(id) && !has(checked, id); });
+    return { checked: checked, credited: credited,
+      starting: starts.map(function (s) {
+        var code = s.reason === 'new' ? 'checkup-new' : s.reason === 'not-sure' ? 'checkup-not-sure' : 'checkup-missed';
+        if (s.reason === 'missed' && under(s.id).some(function (u) { var c = cat.byId[u]; return has(startIds, u) || (c && c.canFinish && !done(u)); })) code = 'checkup-missed-under';
+        return { id: s.id, reason: s.reason, from: s.from && s.from !== s.id ? s.from : null, move: M[code] || M['default'] || null };
+      }),
+      recheck: recheck.filter(function (id) { return has(checked, id) || has(credited, id); }) };
   }
 
   // What a save code keeps (T4): the done skills and how fresh each one is. Nothing else from the record.

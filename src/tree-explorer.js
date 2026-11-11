@@ -576,7 +576,8 @@
   }
   // The states the page shows, from the page's own record: fns.status(id) and fns.view(id) (src/progress.js status() and
   // view() on the visit's record), fns.next (next on the path: src/game.js path()'s first). Each region's done count;
-  // `here`, the first skill being worked on, else next on the path (the rocket's region on the world map).
+  // `here`, the first skill being worked on, else next on the path (the rocket's region on the world map); fns.start (step
+  // N, the quick check-up's first Start here skill) comes before both.
   function realStates(M, fns) {
     var status = {}, view = {}, i;
     M.ids.forEach(function (id) { status[id] = fns.status(id); view[id] = fns.view ? fns.view(id) : null; });
@@ -589,6 +590,7 @@
     var here = null;
     for (i = 0; i < M.ids.length && !here; i++) if (status[M.ids[i]] === 'working') here = M.ids[i];
     var next = fns.next && M.skills[fns.next] ? fns.next : null;
+    if (fns.start && M.skills[fns.start]) here = fns.start;
     return { status: status, view: view, next: next, here: here || next, hereUnit: (here || next) ? M.skills[here || next].unit : null, counts: counts };
   }
   // A region as a student sees it: its rows bottom up with the coming-soon skills left out unless the switch is on, and
@@ -675,6 +677,9 @@
   //   opts.markers() { quest: [skill ids], missions: { unit: { status, words, go } } } for the map and the climbs
   //   opts.onShow(route) told before a hash link is drawn (the page opens the tree tab: switching only hides and shows)
   //   opts.onSelect(id) told when a skill is picked or let go (null)
+  //   opts.onRegionTap(unit) told when the student taps a region's card on the world map (step N; never a hash link or chip)
+  //   opts.regionNote(unit) -> a node for the region's header, or null (step N: the region check's quiet offer)
+  //   opts.onRoute(route) told of every view shown ({ view, unit, skill }), just before it is drawn (step N)
   // It returns { model, state, render, show(hash), select(id), focusSkill(id), pick(p), setModel(M) }. pick(p) opens the
   // tree as a skill picker for a later caller: p = { onPick(id), used: [ids], usedText, picked: [ids] }; a tap on a skill
   // calls onPick instead of opening the drawer, and a skill in `used` carries a chip with usedText; pick(null) ends it.
@@ -980,7 +985,7 @@
         var b = h('button', { type: 'button', 'class': 'te-card' + (u === root ? ' te-card--ground' : '') + (L ? (body.info.lit ? ' is-lit' : ' is-dim') : '') + (st.filter && !body.info.matches ? ' is-filtered-out' : ''),
           'data-unit': u, 'data-key': 'card-' + u, 'aria-label': cardLabel(u, body.info, S, body) + (u === root ? ' ' + (student ? W('tx-ground') : 'Everything starts here.') : ''),
           style: merge(regionStyle(u), { left: (c.x / G.width * 100) + '%', top: (c.y / G.height * 100) + '%', width: (c.w / G.width * 100) + '%', height: (c.h / G.height * 100) + '%' }),
-          on: { click: function () { go('#branch-' + u); } } }, body.kids);
+          on: { click: function () { if (student && opts.onRegionTap) opts.onRegionTap(u); go('#branch-' + u); } } }, body.kids);
         if (u === root) b.appendChild(h('span', { 'class': 'te-card__ground-note', text: student ? W('tx-ground') : 'Everything starts here. Direct links into it: ' + M.branchOrder.map(function (x) { return M.regions[x].name + ' ' + (M.roads.ground[x] || 0); }).join(' · ') + ' links.' }));
         board.appendChild(b);
       });
@@ -1002,7 +1007,7 @@
           if (!student) body.kids.push(h('span', { 'class': 'te-card__stat te-card__roads', text: u === root ? 'Everything starts here.' : 'Roads: ' + (rd.length ? rd.map(function (r) { return M.regions[r.a === u ? r.b : r.a].name + ' (' + r.count + ')'; }).join(', ') : 'none') }));
           else if (u === root) body.kids.push(h('span', { 'class': 'te-card__stat', text: W('tx-ground') }));
           ul.appendChild(h('li', {}, [h('button', { type: 'button', 'class': 'te-card te-lcard' + (L ? (body.info.lit ? ' is-lit' : ' is-dim') : '') + (st.filter && !body.info.matches ? ' is-filtered-out' : ''), 'data-unit': u, 'data-key': 'lcard-' + u,
-            'aria-label': cardLabel(u, body.info, S, body), style: regionStyle(u), on: { click: function () { go('#branch-' + u); } } }, body.kids)]));
+            'aria-label': cardLabel(u, body.info, S, body), style: regionStyle(u), on: { click: function () { if (student && opts.onRegionTap) opts.onRegionTap(u); go('#branch-' + u); } } }, body.kids)]));
         });
         sec.appendChild(ul);
         list.appendChild(sec);
@@ -1097,6 +1102,9 @@
         student ? h('p', { 'class': 'te-note', text: W(R.skills.length === 1 ? 'tx-climb-one' : 'tx-climb', { n: R.skills.length - hidden }) + ' ' + W('tx-climb-help') + (hidden ? ' ' + W('tx-soon-hidden', { n: hidden }) : '') }) :
         h('p', { 'class': 'te-note', text: plural(R.skills.length, 'skill') + ' in ' + plural(R.rows.length, 'row') + ', climbing from the bottom up. Lines join skills in this branch; a chip names a skill it needs from another branch (tap it to go there). Arrow keys move between skills.' + (hidden ? ' ' + plural(hidden, 'coming-soon skill') + ' hidden.' : '') })
       ]));
+      // step N: the page's quiet line in the region's header (the region check's offer), never a pop-up
+      var rnote = student && opts.regionNote ? opts.regionNote(u) : null;
+      if (rnote) sec.appendChild(rnote);
       if (L) sec.appendChild(lightNote(L));
       var climb = h('div', { 'class': 'te-climb' });
       var lines = s('svg', { 'class': 'te-lines', 'aria-hidden': 'true', focusable: 'false' });
@@ -1489,6 +1497,7 @@
       var r = parseHash(M, hash, true);
       if (r.view === null) return;
       if (opts.onShow) opts.onShow(r);
+      if (student && opts.onRoute) opts.onRoute(r);
       showHash(hash);
       st.shownHash = hash;
       rootEl.setAttribute('data-shown', hash);

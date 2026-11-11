@@ -78,6 +78,10 @@ function ok(name, cond, detail) {
   if (process.env.VERBOSE) console.log((cond ? 'pass ' : 'FAIL ') + name);
 }
 
+// Step N: the page's default check-up is the quick one (diagnostic.mode 'quick'). Every check written before it runs the
+// full check-up, through this init script (it wraps an opts.init override of the same config, if there is one); the quick
+// check-up's own checks (4v) pass { mode: 'quick' } and get the page's default.
+const FULL_MODE = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.diagnostic) v.diagnostic.mode = "full"; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
 async function newPage(browser, opts) {
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, colorScheme: opts.dark ? 'dark' : 'light', deviceScaleFactor: opts.scale || 1,
     forcedColors: opts.forced ? 'active' : 'none', reducedMotion: opts.reduced ? 'reduce' : 'no-preference' });
@@ -96,6 +100,7 @@ async function newPage(browser, opts) {
   });
   if (opts.mock) await page.addInitScript(MOCK);
   if (opts.init) await page.addInitScript(opts.init);   // a script that runs before the page's own (a config override)
+  if (opts.mode !== 'quick') await page.addInitScript(FULL_MODE);   // step N: the checks written for the full check-up run it (4h, 4o, the plan)
   if (opts.before) { await page.route('https://other.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p id="other">another page</p>' })); await page.goto('https://other.test/'); }   // a page before the app in the history
   if (opts.clock) await page.clock.install({ time: new Date('2026-10-01T09:00:00Z') });   // timers move only when the test says
   dbg('goto');
@@ -242,6 +247,7 @@ async function serverPage(browser, url, opts) {
     const rel = r.request().url().split('/local/')[1];
     r.fulfill({ status: 200, contentType: 'font/woff2', body: fs.readFileSync(path.join(FONT_DIR, rel)) });
   });
+  if (opts.mode !== 'quick') await page.addInitScript(FULL_MODE);   // step N, as in newPage
   await page.goto(url, { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => Promise.race([document.fonts.ready.then(() => true), new Promise((r) => setTimeout(() => r(false), 3000))]));
   return { page, ctx, errors };
@@ -1310,6 +1316,346 @@ async function ownChecks(browser) {
   }
 }
 
+// ------------------------------------------------ 4v. The quick check-up (step N): cards, Start here, region checks
+// The page's default check-up (diagnostic.mode 'quick'): one card per skill along short chains, "I can do this" opening
+// one typed question the engine checks, a second try after a first miss, a step down after a second, the same line at
+// every region's end, Go back, Stop and Keep going, the done screen (n = 0 and n ≥ 1) with Start here and "Show your
+// teacher", Start here on the tree and the path (never locked), the region check's quiet offer and "Not now", the tutor's
+// lines, phone keys at 320 px, Spanish, dark, forced colors, nothing stored or sent, five-field class bodies.
+// E2E_ONLY=quick runs these checks alone.
+const QC_ITEMS = require('../data/diagnostic-items.json').items;
+const QC_CFG = require('../src/tree-config.js').diagnostic.quick;
+// the screen the check-up shows: { kind, skill, key, n, focus, text }
+async function qcScreen(page) {
+  return page.evaluate(() => {
+    const el = document.getElementById('tree-diag'), hd = document.getElementById('qc-head'), pr = document.getElementById('qc-problem');
+    const kind = document.getElementById('qc-done') ? 'done' : document.getElementById('qc-can') ? 'card' : document.getElementById('qc-answer') ? 'question' : document.getElementById('qc-yes') ? 'anyway' : document.getElementById('qc-next') ? 'end' : document.getElementById('qc-start') ? 'intro' : 'none';
+    const cnt = document.getElementById('qc-count');
+    return { kind, skill: hd ? hd.dataset.skill : null, qkind: hd ? hd.dataset.kind || null : null, key: pr ? pr.dataset.key : null, n: cnt ? cnt.textContent : null,
+      focus: document.activeElement ? document.activeElement.id : null, text: el ? el.innerText.replace(/\s+/g, ' ').trim() : '' };
+  });
+}
+const qcAnswerOf = (key) => { const m = /^item:[^:]+:(\d+)$/.exec(key || ''); return m ? QC_ITEMS[Number(m[1])].answer : null; };
+async function qcRight(page) { const s = await qcScreen(page); await page.fill('#qc-answer', qcAnswerOf(s.key)); await page.press('#qc-answer', 'Enter'); }
+async function qcMiss(page) { await page.fill('#qc-answer', '9999'); await page.press('#qc-answer', 'Enter'); }
+// drive the check-up to its done screen: policy(screen) -> 'can' | 'not-sure' | 'new' | 'right' | 'miss' | 'yes' | 'skip' | 'next'
+async function qcDrive(page, policy, max) {
+  const seen = [];
+  for (let i = 0; i < (max || 40); i++) {
+    const sc = await qcScreen(page);
+    seen.push(sc);
+    if (sc.kind === 'done' || sc.kind === 'intro' || sc.kind === 'none') break;
+    const a = policy(sc, seen);
+    if (!a) break;
+    if (a === 'right') await qcRight(page); else if (a === 'miss') await qcMiss(page);
+    else await page.click({ can: '#qc-can', 'not-sure': '#qc-not-sure', new: '#qc-new', yes: '#qc-yes', skip: '#qc-skip', next: '#qc-next', stop: '#qc-stop', back: '#qc-back', notyet: '#qc-notsure-yet' }[a]);
+  }
+  return seen;
+}
+async function qcOpen(page) {
+  await page.click('#view-tab-tree');
+  await page.waitForSelector('#qc-start');
+}
+const QC_END = 'Got it. We’ll work on this one together.';
+async function quickChecks(browser) {
+  const F = QC_CFG.spine.foundations;
+  // ---- the intro, then the card flow by keyboard only
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+    await qcOpen(page);
+    const intro = await text(page, '#tree-diag');
+    const minutes = Math.round((QC_CFG.maxQuestions * 35 + QC_CFG.maxCards * QC_CFG.secondsPerCard) / 60);
+    ok('quick: the intro says what it is for and how long, never "test"', intro.includes('Show what you already know, so you can skip it. About ' + minutes + ' minutes.') && !/\btest\b|\bscore\b/i.test(intro), intro);
+    await page.focus('#qc-start');
+    await page.keyboard.press('Enter');
+    let sc = await qcScreen(page);
+    ok('quick, keyboard: card 1 of up to 10, focus on its heading, the warm-up skill, a sample', sc.kind === 'card' && sc.n === 'Card 1 of up to 10' && sc.focus === 'qc-head' && sc.skill === F[0] && !!(await page.$('#qc-sample')), JSON.stringify(sc));
+    const desc = require('../data/skills.json').find((x) => x.id === F[0]).studentDescription;
+    ok('quick: the card shows the first sentence of the student description, not the name', (await text(page, '#qc-head')) === desc.split(/(?<=[.!?])\s/)[0].trim(), await text(page, '#qc-head'));
+    const labels = await page.$$eval('.qc-choices button', (bs) => bs.map((b) => ({ t: b.textContent, h: b.getBoundingClientRect().height, icon: !!b.querySelector('[aria-hidden="true"]') })));
+    ok('quick: three buttons in words with icons, each at least 44 px tall', labels.map((x) => x.t.replace(/^\W+/, '')).join('|') === 'I can do this|Not sure|New to me' && labels.every((x) => x.h >= 44 && x.icon), JSON.stringify(labels));
+    await page.keyboard.press('Tab');
+    ok('quick, keyboard: Tab from the heading reaches "I can do this"', (await page.evaluate(() => document.activeElement.id)) === 'qc-can');
+    await page.keyboard.press('Enter');
+    sc = await qcScreen(page);
+    ok('quick, keyboard: "I can do this" on the warm-up: the entry\'s card next, focus on its heading', sc.kind === 'card' && sc.skill === QC_CFG.entry.foundations && sc.focus === 'qc-head' && sc.n === 'Card 2 of up to 10', JSON.stringify(sc));
+    await page.keyboard.press('Tab'); await page.keyboard.press('Enter');
+    sc = await qcScreen(page);
+    ok('quick, keyboard: "I can do this": the question, focus on its heading', sc.kind === 'question' && sc.skill === QC_CFG.entry.foundations && sc.focus === 'qc-head', JSON.stringify(sc));
+    await page.keyboard.press('Tab');
+    ok('quick, keyboard: Tab reaches the answer box (labelled)', await page.evaluate(() => document.activeElement.id === 'qc-answer' && document.activeElement.getAttribute('aria-label') === 'Your final answer'));
+    await page.keyboard.type('%%%'); await page.keyboard.press('Enter');
+    ok('quick: an answer the checker can\'t read gets one more try, focus stays in the box', (await qcScreen(page)).key === sc.key && (await text(page, '#qc-note')).includes('can’t read') && (await page.evaluate(() => document.activeElement.id)) === 'qc-answer');
+    await page.fill('#qc-answer', qcAnswerOf(sc.key)); await page.keyboard.press('Enter');
+    const after = await qcScreen(page);
+    ok('quick, keyboard: a right answer moves on (no verdict shown)', after.key !== sc.key && !/right|correct|wrong|incorrect/i.test(after.text), JSON.stringify(after));
+    ok('quick: no page errors (keyboard)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- each button's path, the second try, stepping down, "Want to try one anyway?", the shared line, Go back
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+    await qcOpen(page);
+    await page.click('#qc-start');
+    // "New to me" on card 1 (the bottom of its chain): "Want to try one anyway?", then Skip: the region ends with the line
+    await page.click('#qc-new');
+    let sc = await qcScreen(page);
+    ok('quick: "New to me" on card 1: "Want to try one anyway?" with Yes and Skip', sc.kind === 'anyway' && sc.text.includes('Want to try one anyway?') && sc.focus === 'qc-head', JSON.stringify(sc));
+    await page.click('#qc-yes');
+    ok('quick: Yes: the question', (await qcScreen(page)).kind === 'question');
+    await page.click('#qc-back');
+    ok('quick: Go back from the question: "Want to try one anyway?" again', (await qcScreen(page)).kind === 'anyway');
+    await page.click('#qc-skip');
+    sc = await qcScreen(page);
+    const endNew = sc.text;
+    ok('quick: Skip: the shared line and Next', sc.kind === 'end' && sc.text.includes(QC_END) && sc.focus === 'qc-head', JSON.stringify(sc));
+    await page.click('#qc-back'); await page.click('#qc-back');
+    sc = await qcScreen(page);
+    ok('quick: Go back twice: card 1 again, with no Go back on it', sc.kind === 'card' && sc.skill === F[0] && !(await page.$('#qc-back')), JSON.stringify(sc));
+    // "I can do this" twice, then a miss: a second question on the same skill, another item
+    await page.click('#qc-can'); await page.click('#qc-can');
+    const q1 = await qcScreen(page);
+    await qcMiss(page);
+    const q2 = await qcScreen(page);
+    ok('quick: a first miss: one more question on the same skill, another item, no verdict', q2.kind === 'question' && q2.skill === q1.skill && q2.key !== q1.key && q2.qkind === 'retry' && !/wrong|incorrect|not right/i.test(q2.text), JSON.stringify([q1, q2]));
+    await qcMiss(page);
+    const down = await qcScreen(page), below = F[F.indexOf(q1.skill) - 1];
+    ok('quick: a second miss steps down once, to the skill under it in the chain', [down.skill].includes(below) && (down.kind === 'card' || down.kind === 'question'), JSON.stringify(down));
+    // Go back undoes the answer (its "not yet" too); the question answered is never asked again
+    await page.click('#qc-back');
+    const q2b = await qcScreen(page);
+    ok('quick: Go back after an answer: the same skill, never an item already answered', q2b.kind === 'question' && q2b.skill === q1.skill && ![q1.key, q2.key].includes(q2b.key), JSON.stringify(q2b));
+    await qcMiss(page);
+    // finish the region by missing: the line again
+    const rest = await qcDrive(page, (x) => (x.kind === 'card' ? 'can' : x.kind === 'question' ? 'miss' : x.kind === 'anyway' ? 'skip' : null), 12);
+    const endMiss = rest.find((x) => x.kind === 'end');
+    ok('quick: the region ends after misses with the same line', !!endMiss && endMiss.text.includes(QC_END), JSON.stringify(rest.map((x) => x.kind)));
+    ok('quick: the end screen is the same after "New to me" and after misses (nothing revealed)', !!endMiss && endMiss.text === endNew, endMiss && endMiss.text + ' / ' + endNew);
+    ok('quick: no page errors (paths)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- "Not sure" steps down a card; the line on that path too; Stop for now and Keep going
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+    await qcOpen(page);
+    await page.click('#qc-start');
+    await page.click('#qc-can');   // warm-up
+    await page.click('#qc-not-sure');   // the entry
+    let sc = await qcScreen(page);
+    ok('quick: "Not sure" on the entry: an easier one, one step down the chain', sc.skill === F[F.indexOf(QC_CFG.entry.foundations) - 1], JSON.stringify(sc));
+    const seen = await qcDrive(page, (x) => (x.kind === 'card' ? 'not-sure' : x.kind === 'question' ? 'right' : x.kind === 'anyway' ? 'skip' : null), 10);
+    const end = seen.find((x) => x.kind === 'end');
+    ok('quick: the region ends after "Not sure" with the same line', !!end && end.text.startsWith(QC_END), JSON.stringify(seen.map((x) => x.kind)));
+    await page.click('#qc-next');
+    sc = await qcScreen(page);
+    const nBefore = sc.n;
+    await page.click('#qc-stop');
+    ok('quick: Stop for now: the done screen, with Keep going and Start here', !!(await page.$('#qc-done')) && !!(await page.$('#qc-resume')) && !!(await page.$('#qc-go')) && (await page.evaluate(() => document.activeElement.id)) === 'qc-done');
+    await page.click('#qc-close');
+    ok('quick: after closing the done screen, "Keep going" is still there for the visit', !!(await page.$('#qc-resume')) && (await text(page, '#tree-diag')).includes('You can keep going any time during this visit.'));
+    await page.click('#qc-resume');
+    const kg = await qcScreen(page);
+    ok('quick: Keep going: the next card, never the one stopped on', (kg.kind === 'card' || kg.kind === 'end') && kg.n !== nBefore && kg.skill !== sc.skill, JSON.stringify([sc, kg]));
+    if (kg.kind === 'card') {
+      await page.click('#qc-back');
+      const bk = await qcScreen(page);
+      ok('quick: Go back after Keep going: the card stopped on, never the done screen', bk.kind === 'card' && bk.skill === sc.skill, JSON.stringify(bk));
+    }
+    ok('quick: no page errors (not sure, stop)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- the done screens (n = 0 and n ≥ 1), "Show your teacher" before any problem, Start here on the tree and the path
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+    const sent = []; page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+    await qcOpen(page);
+    await page.click('#qc-start');
+    await qcDrive(page, (x) => (x.kind === 'card' ? 'new' : x.kind === 'question' ? 'miss' : x.kind === 'anyway' ? 'skip' : 'next'), 40);
+    ok('quick: "New to me" everywhere: n = 0 done screen, one big Start here, no score or count of misses', (await text(page, '#qc-done')) === 'Your tree is ready. We picked a good place to start.' &&
+      (await text(page, '#qc-go')).includes('Start here:') && !/\d+ (missed|wrong)|score|\d+ of \d+ right/i.test(await text(page, '#tree-diag')), await text(page, '#tree-diag'));
+    await page.click('#qc-teacher');
+    const card = await text(page, '#ho-card-qc');
+    ok('quick: "Show your teacher" before any problem is finished: the card with the check-up row and a line to copy', card.includes('Check-up') && card.includes('Starting at:') && card.includes('(new to them)') &&
+      card.includes('teach this move from the start, then watch one problem') && /Start here: .+ \(new to them\); also: .+; checked once, recheck another day: none/.test(card), card);
+    ok('quick: the card never shows the tutor-only lines', !card.includes('Picked I can do this') && !card.includes('Picked New to me'), card);
+    await ctx.close();
+    // n ≥ 1: an honest strong student
+    const P2 = await newPage(browser, { mode: 'quick' }), p2 = P2.page;
+    const sent2 = []; p2.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent2.push(r.method() + ' ' + u); });
+    await qcOpen(p2);
+    await p2.click('#qc-start');
+    await qcDrive(p2, (x) => (x.kind === 'card' ? (x.skill && /^(found|lin|expr-mult|expr-mono)/.test(x.skill) ? 'can' : 'not-sure') : x.kind === 'question' ? (/^(found|lin|expr)/.test(x.skill) ? 'right' : 'miss') : x.kind === 'anyway' ? 'yes' : 'next'), 40);
+    const done = await text(p2, '#qc-done');
+    ok('quick: n ≥ 1 done screen: "You already know {n} skills. They are marked done on your tree."', /^You already know (\d+ skills\. They are|1 skill\. It is) marked done on your tree\.$/.test(done), done);
+    const others = await p2.$('#qc-others');
+    ok('quick: other places to start are collapsed', !others || !(await p2.$eval('#qc-others', (d) => d.open)));
+    await p2.click('#qc-close');
+    const starts = await p2.evaluate(() => Array.from(document.querySelectorAll('[data-start-here]')).map((b) => ({ id: b.dataset.id, st: b.dataset.status, label: b.getAttribute('aria-label') })));
+    ok('quick: Start here on the tree, in words, never on a locked skill, at most 3', starts.length >= 1 && starts.length <= 3 && starts.every((x) => (x.st === 'open' || x.st === 'working') && /Start here\. A good place to start\./.test(x.label)), JSON.stringify(starts));
+    const hudNext = await p2.$eval('.hud-next', (e) => e.textContent).catch(() => '');
+    const firstName = starts.length ? await p2.$eval('[data-start-here] .tree-node__name', (e) => e.textContent) : '';
+    ok('quick: "Next on your path" is the first Start here skill', !!firstName && hudNext.includes(firstName), hudNext + ' / ' + firstName);
+    const here = await p2.evaluate(() => { location.hash = '#map'; return true; }).then(() => p2.waitForSelector('[data-here="true"]')).then(() => p2.$eval('[data-here="true"]', (e) => e.closest('[data-unit]').dataset.unit)).catch(() => null);
+    ok('quick: "You are here" on the world map is the first Start here skill\'s region', !!here && starts.length && SKILL_UNIT[starts[0].id] === here, here + ' / ' + JSON.stringify(starts[0]));
+    // the node panel: "Checked once in the check-up" on a skill the check-up found
+    const doneIds = await p2.evaluate(() => Array.from(document.querySelectorAll('.tree-node[data-status="done"]')).map((b) => b.dataset.id));
+    const foundOne = doneIds[0] || 'found-integer-add-sub';
+    await treeOpen(p2, foundOne);
+    ok('quick: the node panel says "Checked once in the check-up" on a skill it found', (await text(p2, '#tree-details')).includes('Checked once in the check-up.'), await text(p2, '#tree-details'));
+    await p2.keyboard.press('Escape');
+    // the tutor-only lines
+    await p2.check('#tree-tutor');
+    const tut = await text(p2, '#tree-tutor-summary');
+    ok('quick: the tutor view has "Picked I can do this, then started here" and "Picked New to me", and the full check-up', tut.includes('Picked I can do this, then started here:') && tut.includes('Picked New to me:') && !!(await p2.$('#qc-full')), tut.slice(0, 400));
+    await p2.click('#qc-full');
+    ok('quick: the tutor\'s "Full check-up" switches to the 17-question check-up', !!(await p2.$('#diag-start')) && (await text(p2, '#qc-full')).includes('Back to the quick check-up'));
+    ok('quick: nothing sent during either check-up (no request beyond the page)', sent.length === 0 && sent2.length === 0 && P2.errors.length === 0, sent.concat(sent2).join(' | ') + P2.errors.join(' | '));
+    const store = await p2.evaluate(() => { const o = []; try { for (let i = 0; i < localStorage.length; i++) o.push(localStorage.key(i)); } catch (e) { /* none */ } let ss = 0; try { ss = sessionStorage.length; } catch (e) { /* none */ } return { local: o, session: ss }; });
+    ok('quick: nothing stored (only the teacher-view toggle may be)', store.local.every((k) => k === 'stepcheck-teacher') && store.session === 0, JSON.stringify(store));
+    ok('quick: no page errors (done screens)', errors.length === 0, errors.join(' | '));
+    await P2.ctx.close();
+  }
+  // ---- the region check's offer: only after a tap on the world map, once a visit, "Not now", the panel's button
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+    await qcOpen(page);
+    await page.evaluate(() => { location.hash = '#branch-expressions'; });
+    await page.waitForSelector('.te-branch[data-unit="expressions"]');
+    ok('quick: a hash link to a region never brings the offer', !(await page.$('#qc-offer')));
+    await page.evaluate(() => { location.hash = '#map'; });
+    await page.waitForSelector('.te-card[data-unit="expressions"]');
+    await page.click('.te-card[data-unit="expressions"]:visible');
+    await page.waitForSelector('.te-branch[data-unit="expressions"]');
+    const offer = await page.$('#qc-offer');
+    ok('quick: a tap on the world map: the quiet line in the region\'s header, focus never on it', !!offer && (await text(page, '#qc-offer')).includes('Quick check for this region: about') &&
+      (await page.evaluate(() => !document.getElementById('qc-offer').contains(document.activeElement))) && !(await page.$('#qc-offer[role="dialog"], #qc-offer[role="alert"]')));
+    await page.click('#qc-offer-no');
+    ok('quick: "Not now": the line goes', !(await page.$('#qc-offer')));
+    await page.evaluate(() => { location.hash = '#map'; });
+    await page.waitForSelector('.te-card[data-unit="number"]');
+    await page.click('.te-card[data-unit="number"]:visible');
+    await page.waitForSelector('.te-branch[data-unit="number"]');
+    ok('quick: after "Not now", no automatic offer again this visit', !(await page.$('#qc-offer')));
+    await treeOpen(page, 'num-simplify-sqrt');
+    ok('quick: the node panel\'s "Check this region" stays', !!(await page.$('#qc-region-panel')));
+    await page.click('#qc-region-panel');
+    const rs = await qcScreen(page);
+    ok('quick: "Check this region": the same cards along that region\'s chain, under its name', rs.kind === 'card' && QC_CFG.spine.number.includes(rs.skill) && (await text(page, '.qc-region')) === 'Quick check: Numbers and roots', JSON.stringify(rs));
+    await page.click('#qc-stop');
+    await page.click('#qc-resume');
+    const rk = await qcScreen(page);
+    ok('quick: a region check, Stop for now then Keep going: another card of that region, not the end', (rk.kind === 'card' || rk.kind === 'question') && rk.skill !== rs.skill, JSON.stringify(rk));
+    const rseen = await qcDrive(page, (x) => (x.kind === 'card' ? 'can' : x.kind === 'question' ? 'right' : x.kind === 'anyway' ? 'yes' : 'next'), 20);
+    ok('quick: a region check asks at most ' + require('../src/tree-config.js').diagnostic.region.maxQuestions + ' questions', rseen.filter((x) => x.kind === 'question').length <= require('../src/tree-config.js').diagnostic.region.maxQuestions && rseen[rseen.length - 1].kind === 'done', JSON.stringify(rseen.map((x) => x.kind)));
+    ok('quick: no page errors (region check)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+    // a save code loaded this visit: no offer
+    const P3 = await newPage(browser, { mode: 'quick' }), p3 = P3.page;
+    await qcOpen(p3);
+    const code = await text(p3, '#save-code');
+    await p3.fill('#save-input', code); await p3.click('#save-load');
+    await p3.evaluate(() => { location.hash = '#map'; });
+    await p3.waitForSelector('.te-card[data-unit="expressions"]');
+    await p3.click('.te-card[data-unit="expressions"]:visible');
+    await p3.waitForSelector('.te-branch[data-unit="expressions"]');
+    ok('quick: no offer once a save code was loaded this visit', !(await p3.$('#qc-offer')));
+    await P3.ctx.close();
+    // a tap on one region, then another region reached by a hash link: no offer there (the tap is forgotten)
+    const P4 = await newPage(browser, { mode: 'quick' }), p4 = P4.page;
+    await qcOpen(p4);
+    await p4.evaluate(() => { location.hash = '#map'; });
+    await p4.waitForSelector('.te-card[data-unit="expressions"]');
+    await p4.click('.te-card[data-unit="expressions"]:visible');
+    await p4.waitForSelector('#qc-offer');
+    await p4.evaluate(() => { location.hash = '#branch-quadratics'; });
+    await p4.waitForSelector('.te-branch[data-unit="quadratics"]');
+    ok('quick: a tap on one region, then a hash link to another: no offer there', !(await p4.$('#qc-offer')));
+    await p4.evaluate(() => { location.hash = '#branch-expressions'; });
+    await p4.waitForSelector('.te-branch[data-unit="expressions"]');
+    ok('quick: back to the tapped region by a hash link: no offer either (the tap was forgotten)', !(await p4.$('#qc-offer')));
+    await P4.ctx.close();
+    // an unlock check opened while the offer shows takes the offer down, and no region check can start under it
+    const P5 = await newPage(browser, { mode: 'quick' }), p5 = P5.page;
+    await qcOpen(p5);
+    await p5.evaluate(() => { location.hash = '#map'; });
+    await p5.waitForSelector('.te-card[data-unit="expressions"]');
+    await p5.click('.te-card[data-unit="expressions"]:visible');
+    await p5.waitForSelector('#qc-offer');
+    await treeOpen(p5, 'expr-factor-structure');
+    await p5.click('#unl-offer');
+    await p5.waitForSelector('#unl-answer');
+    ok('quick: an unlock check opened: the region offer goes, and the panel has no "Check this region"', !(await p5.$('#qc-offer')) && !(await p5.$('#qc-region-panel')));
+    ok('quick: no page errors (offer and unlock)', P5.errors.length === 0 && P4.errors.length === 0, P5.errors.concat(P4.errors).join(' | '));
+    await P5.ctx.close();
+  }
+  // ---- 320 px with phone keys, Spanish, dark mode, forced colors
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport: { width: 320, height: 700 }, query: '?lang=es' });
+    await qcOpen(page);
+    ok('quick, Spanish: the intro', (await text(page, '#tree-diag')).includes('Muestra lo que ya sabes para saltarlo. Unos') && !/prueba|examen|puntaje|calificación/i.test(await text(page, '#tree-diag')));
+    await page.click('#qc-start');
+    const es = await page.$$eval('.qc-choices button', (bs) => bs.map((b) => b.textContent.replace(/^\W+/, '')));
+    ok('quick, Spanish: Sé hacerlo, No estoy seguro, Es nuevo para mí', es.join('|') === 'Sé hacerlo|No estoy seguro|Es nuevo para mí', es.join('|'));
+    ok('quick, Spanish: Tarjeta 1 de 10 como máximo', (await text(page, '#qc-count')) === 'Tarjeta 1 de 10 como máximo');
+    await page.click('#qc-can'); await page.click('#qc-can');
+    ok('quick, 320 px: the phone keys with "More keys" on the question', !!(await page.$('#qc-keys-more')) && (await page.$$eval('#qc-keys .key--more', (k) => k.every((x) => x.offsetParent === null))));
+    await page.click('#qc-keys-more');
+    ok('quick, 320 px: "More keys" opens the rest', (await page.$$eval('#qc-keys .key--more', (k) => k.some((x) => x.offsetParent !== null))) && (await page.getAttribute('#qc-keys-more', 'aria-expanded')) === 'true');
+    await page.click('#qc-keys .key--first');
+    ok('quick, 320 px: a key writes into the answer box', (await page.inputValue('#qc-answer')).length > 0);
+    ok('quick, 320 px: no sideways scroll, buttons at least 44 px', await page.evaluate(() => document.documentElement.scrollWidth <= 320 && Array.from(document.querySelectorAll('#tree-diag .qc-btn')).every((b) => b.getBoundingClientRect().height >= 44)));
+    await page.click('#qc-notsure-yet');
+    await qcMiss(page).catch(() => {});
+    await qcDrive(page, (x) => (x.kind === 'card' ? 'new' : x.kind === 'question' ? 'miss' : x.kind === 'anyway' ? 'skip' : 'next'), 40);
+    ok('quick, Spanish: the done screen and Start here', (await text(page, '#qc-go')).includes('Empieza aquí:'), await text(page, '#tree-diag'));
+    ok('quick: no page errors (Spanish, 320 px)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+    for (const mode of ['dark', 'forced']) {
+      const D2 = await newPage(browser, { mode: 'quick', dark: mode === 'dark' });
+      if (mode === 'forced') await D2.page.emulateMedia({ forcedColors: 'active' });
+      await qcOpen(D2.page);
+      await D2.page.click('#qc-start');
+      const look = await D2.page.evaluate(() => Array.from(document.querySelectorAll('.qc-choices button')).map((b) => { const c = getComputedStyle(b); return { color: c.color, bg: c.backgroundColor, h: b.getBoundingClientRect().height, vis: b.offsetParent !== null }; }));
+      ok('quick, ' + mode + ': the three buttons show, labeled and tall enough', look.length === 3 && look.every((x) => x.vis && x.h >= 44 && x.color !== x.bg), JSON.stringify(look));
+      ok('quick, ' + mode + ': no page errors', D2.errors.length === 0, D2.errors.join(' | '));
+      await D2.ctx.close();
+    }
+  }
+  // ---- the class server: the check-up sends nothing; a problem after it, five-field bodies only
+  {
+    const os = require('os');
+    const { createServer } = require('../server/index.js');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-qc-'));
+    const server = createServer({ client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
+      classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } } });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const made = await (await fetch(base + '/api/class', { method: 'POST' })).json();
+    const S1 = await serverPage(browser, base + '/?class=' + made.code, { mode: 'quick' });
+    const sp = S1.page;
+    await sp.waitForSelector('#class-leave');
+    const sent = [];
+    sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
+    await qcOpen(sp);
+    await sp.click('#qc-start');
+    await qcDrive(sp, (x) => (x.kind === 'card' ? 'can' : x.kind === 'question' ? 'right' : x.kind === 'anyway' ? 'yes' : 'next'), 40);
+    const during = sent.length;
+    await sp.click('#qc-go');
+    await sp.waitForSelector('#row-0', { state: 'visible' });
+    const shown = (await text(sp, '#problem-line')).replace(/\s+/g, ' ').trim();
+    // then a plain bank problem solved on the Practice tab (the Start here problem may be a story)
+    const prob = require('../src/problems.js').problems.find((x) => /3x \+ 5 − x \+ 2/.test(String(x.text || '')));
+    if (prob) { await pickProblem(sp, '3x + 5 − x + 2'); await sp.click('#btn-clear').catch(() => {}); await solveOnPage(sp, prob); await sp.waitForTimeout(400); }
+    const events = sent.filter((x) => x.what === 'POST /api/class/event').map((x) => JSON.parse(x.body));
+    const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'];
+    ok('class + quick: the check-up sends nothing; a bank problem solved after it (from the Start here problem\'s Practice tab) sends five-field class bodies only', during === 0 && !!prob && events.length >= 1 && sent.every((x) => x.what === 'POST /api/class/event') && events.every((b) => Object.keys(b).every((k) => FIELDS.includes(k))), shown + ' ' + JSON.stringify(sent));
+    ok('class + quick: no page errors', S1.errors.length === 0, S1.errors.join(' | '));
+    await S1.ctx.close();
+    await new Promise((r) => server.close(r));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 // ------------------------------------------------ 4t. Used skills light up on "What you just practiced"
 // After a finished problem the card lights every skill the problem used (src/steps.js skillsUsed on the student's own
 // lines), the main skill starred; while naming the skills is offered, only the main skill until the student names them
@@ -2204,6 +2550,8 @@ let browser;
   if (process.env.E2E_ONLY === 'used') { await usedChecks(browser); await finish(); return; }
   // E2E_ONLY=usedcredit runs the checks that the skills a problem used count toward finishing them (step K)
   if (process.env.E2E_ONLY === 'usedcredit') { await usedCreditChecks(browser); await finish(); return; }
+  // E2E_ONLY=quick runs the quick check-up's checks alone (step N)
+  if (process.env.E2E_ONLY === 'quick') { await quickChecks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -5340,7 +5688,7 @@ let browser;
       const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 }, scale: 2 });
       await page.click('#view-tab-tree');
       await treeOpen(page, 'lin-distribute');
-      ok('unlock check, Spanish: the offer', (await text(page, '#unl-offer')) === 'Desbloquear con una prueba rápida');
+      ok('unlock check, Spanish: the offer', (await text(page, '#unl-offer')) === 'Desbloquear con una revisión rápida');
       await page.click('#unl-offer');
       const es = await page.evaluate(() => ({ count: document.getElementById('unl-count').textContent, w: document.documentElement.scrollWidth, small: Array.from(document.querySelectorAll('#tree-unlock-check button, #unl-answer')).filter((b) => b.getBoundingClientRect().height < 44).length }));
       ok('unlock check, Spanish on a phone: the question in Spanish, fits, 44 px controls', es.count === 'Pregunta 1 de 6 como máximo' && es.w <= 390 && es.small === 0, JSON.stringify(es));
@@ -6302,7 +6650,7 @@ let browser;
     {
       const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 }, scale: 2 });
       await page.click('#view-tab-tree');
-      ok('check-up, Spanish: the offer', (await text(page, '#tree-diag')).includes('¿Eres nuevo? Empieza con una prueba rápida'));
+      ok('check-up, Spanish: the offer', (await text(page, '#tree-diag')).includes('¿Eres nuevo? Empieza con una revisión rápida'));
       await page.click('#diag-start');
       const es = await page.evaluate(() => ({ count: document.getElementById('diag-count').textContent, skip: document.getElementById('diag-skip').textContent,
         ph: document.getElementById('diag-answer').placeholder, w: document.documentElement.scrollWidth,
@@ -7707,7 +8055,7 @@ let browser;
       const es = await openNode(page, 'found-integer-add-sub');
       ok('mastery, Spanish on a phone: the progress line in Spanish and the smaller-step message, one link (no prerequisite under a root skill), no sideways scroll',
         es.progress === '0 de 3 por tu cuenta · 0 mixtos · 0 más tarde en esta visita' && !!es.stuck && es.stuck.text === 'Probemos primero un paso más pequeño. ' + ES_SKILLS['found-plot-points'].name + ' es buena para mezclar.' && es.stuck.links.length === 1 &&
-        await page.evaluate(() => document.documentElement.scrollWidth <= 390 && document.querySelector('.tree-node--suggest .tree-node__suggest').textContent === 'Prueba esta'), JSON.stringify(es));
+        await page.evaluate(() => document.documentElement.scrollWidth <= 390 && document.querySelector('.tree-node--suggest .tree-node__suggest').textContent === 'Intenta esta'), JSON.stringify(es));
       // stuck, the skill leaves the path: the quest names the first skill on the path without it (worked out as the page does)
       const questEs = await text(page, '#tree-quest'), nextEs = pathOnNewVisit(['found-integer-add-sub'])[0];
       ok('mastery, Spanish: the quest that named the stuck skill moves to the next skill on the path', pathOnNewVisit([]).indexOf('found-integer-add-sub') >= 0 && !!nextEs && nextEs !== 'found-integer-add-sub' &&
@@ -8393,6 +8741,9 @@ let browser;
 
   // ------------------------------------------------ 4u. The skills a problem used count toward finishing them (step K)
   await usedCreditChecks(browser);
+
+  // ------------------------------------------------ 4v. The quick check-up (step N): cards, Start here, region checks
+  await quickChecks(browser);
 
   // ------------------------------------------------ the skill tree explorer (dist/tree-explorer.html)
   await explorerChecks(browser);

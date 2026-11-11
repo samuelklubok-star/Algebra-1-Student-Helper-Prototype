@@ -107,7 +107,55 @@
     // practice under its own done rule. 'graph-choose' and 'graph-compare' (Part 4, item 15a, extension 6): a graph
     // problem that picks a letter (A, B, C) or a function's name (f or g), the engine's guessAs; a compare problem whose
     // answer is a number is not one.
-    diagnostic: { maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'] },
+    // mode (step N, the quick check-up): 'quick' (the default: the card flow below) or 'full' (the 17-question walk above,
+    // unchanged; the tutor view's "Full check-up" switches to it for the visit).
+    // quick: the quick start (src/diagnostic.js quick). One card per skill ("I can do this" / "Not sure" / "New to me"); "I
+    // can do this" opens one typed question. `spine` maps each region to a chain, each skill a prerequisite of the next
+    // (test/diagnostic.js checks it); `branches` are the regions the quick start walks, in order; `entry` is where each
+    // region's bracket starts (the lowest skill left gets the easy warm-up card first, unless the entry is that skill). The
+    // spec's default is about the middle of the chain; setting D, measured best of A to E, starts Ground work, Equations
+    // and Expressions at the top (a strong student clears them with one question) and Lines and graphs and Functions at
+    // the bottom (no warm-up card there);
+    // `perBranch` caps the skills asked in a region (second tries and probes don't count toward it, only toward
+    // `maxQuestions`); `maxQuestions` counts every typed question (second tries and probes too), `maxCards` every card.
+    // `level`: the item level a card's sample and its question come from (the nearest level with `minItems` items).
+    // Credit in quick mode: a right answer credits the skill asked; the `credit.levels` skills below it are credited only
+    // when a second right answer confirms them (one higher in the same chain, a gate question or a probe in that region).
+    // `probes`: 'branch' serves the credit rule's probe at the end of its region, while questions are left ('end': after
+    // the last region). `gates`: 'now' asks, at a region's end, about a prerequisite that keeps its Start here skill
+    // locked (no card; right credits it; missed moves Start here down to it), 'end' after the last region, false never.
+    // The values below are setting D of the step N report: of the settings A to E it meets the most bars
+    // (scripts/quick-checkup-sim.js prints every setting's table; test/diagnostic.js checks the bars).
+    // The minutes shown: maxQuestions × secondsEach + maxCards × secondsPerCard.
+    // region: the region check (a quiet offer in a region's header, or "Check this region" in the node panel): the same
+    // cards and rules along that region's chain, at most `maxQuestions` questions and `maxCards` cards; `spine` and `entry`
+    // override quick.spine and quick.entry for a region check.
+    diagnostic: { mode: 'quick', maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
+      quick: {
+        branches: ['foundations', 'linear-equations', 'expressions', 'linear-functions', 'functions'],
+        spine: {
+          foundations: ['found-integer-add-sub', 'found-integer-mult-div', 'found-one-step-equation'],
+          'linear-equations': ['lin-two-step', 'lin-ineq-two-step', 'lin-ineq-flip', 'lin-ineq-compound'],
+          expressions: ['expr-mult-monomials', 'expr-mono-times-poly', 'expr-binomial-product', 'expr-square-binomial', 'expr-factor-trinomial'],
+          'linear-functions': ['linf-slope-graph', 'linf-slope-points', 'linf-write-equation'],
+          functions: ['func-evaluate', 'func-intercepts-sign', 'func-increase-decrease', 'func-graph-abs-sqrt', 'func-transform-vertical'],
+          number: ['num-simplify-sqrt', 'num-mult-div-radicals', 'num-rationalize'],
+          systems: ['sys-substitution', 'sys-number-of-solutions'],
+          exponential: ['exp-evaluate', 'exp-graph', 'exp-write-points'],
+          sequences: ['seq-identify-type', 'seq-geom-term', 'seq-geom-write'],
+          quadratics: ['quad-zero-product', 'quad-factor-solve', 'quad-factor-a-not-1'],
+          statistics: ['stat-mean-median', 'stat-five-number-iqr', 'stat-box-plot']
+        },
+        entry: { foundations: 'found-one-step-equation', 'linear-equations': 'lin-ineq-compound', expressions: 'expr-factor-trinomial', 'linear-functions': 'linf-slope-graph',
+          functions: 'func-evaluate', number: 'num-mult-div-radicals', systems: 'sys-number-of-solutions', exponential: 'exp-graph', sequences: 'seq-geom-term',
+          quadratics: 'quad-factor-solve', statistics: 'stat-five-number-iqr' },
+        perBranch: { foundations: 2, 'linear-equations': 2, expressions: 1, 'linear-functions': 1, functions: 1 },
+        maxQuestions: 6, maxCards: 10, secondsPerCard: 8, level: 2, minItems: 3, probes: 'branch', gates: 'now', maxStartHere: 3
+      },
+      // the Equations region check walks the equation-solving chain (distributing, then fractions and decimals), so those
+      // skills are reachable from a check even though the quick start's Equations chain is the inequalities one
+      region: { maxQuestions: 4, maxCards: 5, spine: { 'linear-equations': ['lin-two-step', 'lin-combine-first', 'lin-distribute', 'lin-fractions-decimals'] },
+        entry: { functions: 'func-increase-decrease', 'linear-equations': 'lin-distribute' } } },
 
     // The unlock check for a locked skill (part 2, section 6, src/unlock.js): minQuestions to maxQuestions typed
     // questions over the skill and the skills under it that are not done, the target first (up to targetQuestions
@@ -216,7 +264,13 @@
         'rapid-hints': 'sit-one-line',
         'prerequisite-gap': 'warm-up-prereq',
         'warm-up-not-cleared': 'retry-warm-up',
-        default: 'watch-one-problem'
+        default: 'watch-one-problem',
+        // the check-up row (step N): one move for each Start here skill, by why it is there ('missed' becomes
+        // 'checkup-missed-under' when a skill it needs is also Start here or was not checked)
+        'checkup-new': 'first-teach',
+        'checkup-not-sure': 'watch-one-problem',
+        'checkup-missed': 'redo-aloud',
+        'checkup-missed-under': 'prerequisite-first'
       }
     }
   };
