@@ -679,6 +679,7 @@
   //   opts.onSelect(id) told when a skill is picked or let go (null)
   //   opts.onRegionTap(unit) told when the student taps a region's card on the world map (step N; never a hash link or chip)
   //   opts.regionNote(unit) -> a node for the region's header, or null (step N: the region check's quiet offer)
+  //   opts.onRoute(route) told of every view shown ({ view, unit, skill }), just before it is drawn (step N)
   // It returns { model, state, render, show(hash), select(id), focusSkill(id), pick(p), setModel(M) }. pick(p) opens the
   // tree as a skill picker for a later caller: p = { onPick(id), used: [ids], usedText, picked: [ids] }; a tap on a skill
   // calls onPick instead of opening the drawer, and a skill in `used` carries a chip with usedText; pick(null) ends it.
@@ -1496,6 +1497,7 @@
       var r = parseHash(M, hash, true);
       if (r.view === null) return;
       if (opts.onShow) opts.onShow(r);
+      if (student && opts.onRoute) opts.onRoute(r);
       showHash(hash);
       st.shownHash = hash;
       rootEl.setAttribute('data-shown', hash);

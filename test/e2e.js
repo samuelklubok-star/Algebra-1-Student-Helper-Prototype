@@ -1451,9 +1451,16 @@ async function quickChecks(browser) {
     const nBefore = sc.n;
     await page.click('#qc-stop');
     ok('quick: Stop for now: the done screen, with Keep going and Start here', !!(await page.$('#qc-done')) && !!(await page.$('#qc-resume')) && !!(await page.$('#qc-go')) && (await page.evaluate(() => document.activeElement.id)) === 'qc-done');
+    await page.click('#qc-close');
+    ok('quick: after closing the done screen, "Keep going" is still there for the visit', !!(await page.$('#qc-resume')) && (await text(page, '#tree-diag')).includes('You can keep going any time during this visit.'));
     await page.click('#qc-resume');
     const kg = await qcScreen(page);
-    ok('quick: Keep going: the next card, never the one stopped on', kg.kind === 'card' && kg.n !== nBefore && kg.skill !== sc.skill, JSON.stringify([sc, kg]));
+    ok('quick: Keep going: the next card, never the one stopped on', (kg.kind === 'card' || kg.kind === 'end') && kg.n !== nBefore && kg.skill !== sc.skill, JSON.stringify([sc, kg]));
+    if (kg.kind === 'card') {
+      await page.click('#qc-back');
+      const bk = await qcScreen(page);
+      ok('quick: Go back after Keep going: the card stopped on, never the done screen', bk.kind === 'card' && bk.skill === sc.skill, JSON.stringify(bk));
+    }
     ok('quick: no page errors (not sure, stop)', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -1474,6 +1481,7 @@ async function quickChecks(browser) {
     await ctx.close();
     // n ≥ 1: an honest strong student
     const P2 = await newPage(browser, { mode: 'quick' }), p2 = P2.page;
+    const sent2 = []; p2.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent2.push(r.method() + ' ' + u); });
     await qcOpen(p2);
     await p2.click('#qc-start');
     await qcDrive(p2, (x) => (x.kind === 'card' ? (x.skill && /^(found|lin|expr-mult|expr-mono)/.test(x.skill) ? 'can' : 'not-sure') : x.kind === 'question' ? (/^(found|lin|expr)/.test(x.skill) ? 'right' : 'miss') : x.kind === 'anyway' ? 'yes' : 'next'), 40);
@@ -1501,7 +1509,7 @@ async function quickChecks(browser) {
     ok('quick: the tutor view has "Picked I can do this, then started here" and "Picked New to me", and the full check-up', tut.includes('Picked I can do this, then started here:') && tut.includes('Picked New to me:') && !!(await p2.$('#qc-full')), tut.slice(0, 400));
     await p2.click('#qc-full');
     ok('quick: the tutor\'s "Full check-up" switches to the 17-question check-up', !!(await p2.$('#diag-start')) && (await text(p2, '#qc-full')).includes('Back to the quick check-up'));
-    ok('quick: nothing sent during the check-up (no request beyond the page)', sent.length === 0 && P2.errors.length === 0, sent.join(' | ') + P2.errors.join(' | '));
+    ok('quick: nothing sent during either check-up (no request beyond the page)', sent.length === 0 && sent2.length === 0 && P2.errors.length === 0, sent.concat(sent2).join(' | ') + P2.errors.join(' | '));
     const store = await p2.evaluate(() => { const o = []; try { for (let i = 0; i < localStorage.length; i++) o.push(localStorage.key(i)); } catch (e) { /* none */ } let ss = 0; try { ss = sessionStorage.length; } catch (e) { /* none */ } return { local: o, session: ss }; });
     ok('quick: nothing stored (only the teacher-view toggle may be)', store.local.every((k) => k === 'stepcheck-teacher') && store.session === 0, JSON.stringify(store));
     ok('quick: no page errors (done screens)', errors.length === 0, errors.join(' | '));
@@ -1533,6 +1541,10 @@ async function quickChecks(browser) {
     await page.click('#qc-region-panel');
     const rs = await qcScreen(page);
     ok('quick: "Check this region": the same cards along that region\'s chain, under its name', rs.kind === 'card' && QC_CFG.spine.number.includes(rs.skill) && (await text(page, '.qc-region')) === 'Quick check: Numbers and roots', JSON.stringify(rs));
+    await page.click('#qc-stop');
+    await page.click('#qc-resume');
+    const rk = await qcScreen(page);
+    ok('quick: a region check, Stop for now then Keep going: another card of that region, not the end', (rk.kind === 'card' || rk.kind === 'question') && rk.skill !== rs.skill, JSON.stringify(rk));
     const rseen = await qcDrive(page, (x) => (x.kind === 'card' ? 'can' : x.kind === 'question' ? 'right' : x.kind === 'anyway' ? 'yes' : 'next'), 20);
     ok('quick: a region check asks at most ' + require('../src/tree-config.js').diagnostic.region.maxQuestions + ' questions', rseen.filter((x) => x.kind === 'question').length <= require('../src/tree-config.js').diagnostic.region.maxQuestions && rseen[rseen.length - 1].kind === 'done', JSON.stringify(rseen.map((x) => x.kind)));
     ok('quick: no page errors (region check)', errors.length === 0, errors.join(' | '));
@@ -1548,6 +1560,33 @@ async function quickChecks(browser) {
     await p3.waitForSelector('.te-branch[data-unit="expressions"]');
     ok('quick: no offer once a save code was loaded this visit', !(await p3.$('#qc-offer')));
     await P3.ctx.close();
+    // a tap on one region, then another region reached by a hash link: no offer there (the tap is forgotten)
+    const P4 = await newPage(browser, { mode: 'quick' }), p4 = P4.page;
+    await qcOpen(p4);
+    await p4.evaluate(() => { location.hash = '#map'; });
+    await p4.waitForSelector('.te-card[data-unit="expressions"]');
+    await p4.click('.te-card[data-unit="expressions"]:visible');
+    await p4.waitForSelector('#qc-offer');
+    await p4.evaluate(() => { location.hash = '#branch-quadratics'; });
+    await p4.waitForSelector('.te-branch[data-unit="quadratics"]');
+    ok('quick: a tap on one region, then a hash link to another: no offer there', !(await p4.$('#qc-offer')));
+    await p4.evaluate(() => { location.hash = '#branch-expressions'; });
+    await p4.waitForSelector('.te-branch[data-unit="expressions"]');
+    ok('quick: back to the tapped region by a hash link: no offer either (the tap was forgotten)', !(await p4.$('#qc-offer')));
+    await P4.ctx.close();
+    // an unlock check opened while the offer shows takes the offer down, and no region check can start under it
+    const P5 = await newPage(browser, { mode: 'quick' }), p5 = P5.page;
+    await qcOpen(p5);
+    await p5.evaluate(() => { location.hash = '#map'; });
+    await p5.waitForSelector('.te-card[data-unit="expressions"]');
+    await p5.click('.te-card[data-unit="expressions"]:visible');
+    await p5.waitForSelector('#qc-offer');
+    await treeOpen(p5, 'expr-factor-structure');
+    await p5.click('#unl-offer');
+    await p5.waitForSelector('#unl-answer');
+    ok('quick: an unlock check opened: the region offer goes, and the panel has no "Check this region"', !(await p5.$('#qc-offer')) && !(await p5.$('#qc-region-panel')));
+    ok('quick: no page errors (offer and unlock)', P5.errors.length === 0 && P4.errors.length === 0, P5.errors.concat(P4.errors).join(' | '));
+    await P5.ctx.close();
   }
   // ---- 320 px with phone keys, Spanish, dark mode, forced colors
   {
@@ -1609,7 +1648,7 @@ async function quickChecks(browser) {
     if (prob) { await pickProblem(sp, '3x + 5 − x + 2'); await sp.click('#btn-clear').catch(() => {}); await solveOnPage(sp, prob); await sp.waitForTimeout(400); }
     const events = sent.filter((x) => x.what === 'POST /api/class/event').map((x) => JSON.parse(x.body));
     const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'];
-    ok('class + quick: the check-up sends nothing; the Start here problem solved after it sends five-field class bodies only', during === 0 && !!prob && events.length >= 1 && sent.every((x) => x.what === 'POST /api/class/event') && events.every((b) => Object.keys(b).every((k) => FIELDS.includes(k))), shown + ' ' + JSON.stringify(sent));
+    ok('class + quick: the check-up sends nothing; a bank problem solved after it (from the Start here problem\'s Practice tab) sends five-field class bodies only', during === 0 && !!prob && events.length >= 1 && sent.every((x) => x.what === 'POST /api/class/event') && events.every((b) => Object.keys(b).every((k) => FIELDS.includes(k))), shown + ' ' + JSON.stringify(sent));
     ok('class + quick: no page errors', S1.errors.length === 0, S1.errors.join(' | '));
     await S1.ctx.close();
     await new Promise((r) => server.close(r));

@@ -360,7 +360,8 @@
     for (var guard = 0; guard < 40; guard++) {
       var c = Q.cat.byId[x], bl = (c ? c.prerequisites : []).filter(function (y) { return !met(y); });
       if (!bl.length) return { at: x, open: true, gate: null };
-      var miss = bl.filter(function (y) { return st.decided[y] === false || st.knows[y] === false; }).sort(function (a, b) { return Q.gdepth[b] - Q.gdepth[a] || (a < b ? -1 : 1); });
+      // a prerequisite found missing: "not yet", or a gate question on it missed (a missed probe decides nothing)
+      var miss = bl.filter(function (y) { return st.decided[y] === false || (st.gated[y] && st.knows[y] === false); }).sort(function (a, b) { return Q.gdepth[b] - Q.gdepth[a] || (a < b ? -1 : 1); });
       if (miss.length) { x = miss[0]; continue; }
       var fresh = bl.filter(function (y) { return !st.gated[y] && (Q.items[y] || []).some(function (it) { return !st.used[it.key]; }); })
         .sort(function (a, b) { return Q.gdepth[b] - Q.gdepth[a] || (a < b ? -1 : 1); });
@@ -479,6 +480,9 @@
       prev.hist = state.hist.slice(0, -1);
       prev.used = copy(used);   // an item asked stays used: a question answered is never asked again
       prev.answeredKeys = copy(state.answeredKeys || {});
+      // the question being left unanswered gives its item back (answered items and card samples stay used)
+      var cur = state.screen;
+      if (cur && cur.kind === 'question' && cur.key && !prev.answeredKeys[cur.key]) delete prev.used[cur.key];
       var ps = prev.screen;
       if (ps && ps.kind === 'question' && prev.answeredKeys[ps.key]) {
         // back to a question already answered: the same skill with a fresh item, or one more step back when none is left
@@ -493,12 +497,18 @@
     for (key in state) if (own(state, key) && key !== 'hist') bare[key] = state[key];
     var snap = copy(bare), st = copy(bare), s = st.screen || {}, id = s.skill;
     st.hist = state.hist.concat([snap]);   // earlier snapshots are shared, never changed
-    if (a.type === 'stop') { st.stopped = true; st.resumeAt = s.kind; return qDone(st); }
+    if (a.type === 'stop') { st.stopped = true; st.resumeAt = s.kind; st.resumeSkill = s.skill || null; st.resumeProbe = !!s.probe; return qDone(st); }
     if (a.type === 'resume') {
       if (!st.stopped) return state;
       st.stopped = false;
-      // on at the next region's first card: never the card or question the student stopped on
-      return st.resumeAt === 'question' && s.probe ? qProbes(Q, st) : st.b && st.b.id !== null && st.bi < Q.order.length ? qBranch(Q, st) : qProbes(Q, st);
+      st.hist = state.hist.slice();   // Go back after Keep going returns to the screen the student stopped on
+      // on at the next card: up the chain from the skill the student stopped on (never that card or question again); a
+      // region that had ended goes on to the next region; probes go on with the probes
+      if (st.resumeProbe || !st.b || st.b.id === null) return qProbes(Q, st);
+      if (st.resumeAt === 'end' || !st.resumeSkill) return qBranch(Q, st);
+      // stopped on the warm-up card: on at the region's entry card, as "I can do this" there would have gone
+      if (st.resumeSkill === st.b.warm && !own(st.decided, st.b.entry) && st.b.entry !== st.resumeSkill) return qCard(Q, st, st.b.entry, false);
+      return qClimb(Q, st, st.resumeSkill);
     }
     if (a.type === 'next' && s.kind === 'end') return qBranch(Q, st);
     if (a.type === 'rate' && s.kind === 'card') {

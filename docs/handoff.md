@@ -1669,8 +1669,16 @@ save code is the same.
   Start here and which skills were "New to me".
 - **The setting:** setting D of five (A to E) measured in `scripts/quick-checkup-sim.js`; it meets 8 of 11 bars. The
   misses are listed in the PR: reaching Lines and graphs within 6 questions (about a quarter of students), and false
-  credit with noise (2.1% in the quick start, 6.2% with every region check added, both for over-raters). The simulation
+  credit with noise (2.1% in the quick start, 5.5% with every region check added, both for over-raters). The simulation
   is our model of students, not real students: it shows the rules work as designed. The pilot below is the real test.
+- **A review before the PR** (five reviewers, each finding checked by a skeptic) found and fixed: a missed probe could
+  set a Start here (it now decides nothing); "Keep going" skipped the rest of the region and ended a region check at once
+  (it now goes on to the next card in the same region, and stays available after the done screen is closed or a region
+  check runs); Go back used up an unanswered question's item; the items a quick check-up asked were not kept for the
+  visit, so a region check could ask them again; the region offer stayed up when an unlock check opened; a tap on one
+  region could make the offer appear later on a region reached by a link; the done count after Keep going; the full
+  check-up switch left Start here marks on; and test gaps (a request log watched on the wrong page, a purity check that
+  could not fail).
 - **Spanish** calls it a "revisión rápida". Every string that said "prueba" (and "examen") was reworded, and
   `test/wording.js` now bans "prueba", "examen", "nota", "calificación" and "puntaje" outside problem statements.
 

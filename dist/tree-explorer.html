@@ -1358,7 +1358,10 @@ html:has(.te-page) { scrollbar-gutter: stable; }
     // quick: the quick start (src/diagnostic.js quick). One card per skill ("I can do this" / "Not sure" / "New to me"); "I
     // can do this" opens one typed question. `spine` maps each region to a chain, each skill a prerequisite of the next
     // (test/diagnostic.js checks it); `branches` are the regions the quick start walks, in order; `entry` is where each
-    // region's bracket starts (about the middle of its chain; the lowest skill left gets the easy warm-up card first);
+    // region's bracket starts (the lowest skill left gets the easy warm-up card first, unless the entry is that skill). The
+    // spec's default is about the middle of the chain; setting D, measured best of A to E, starts Ground work, Equations
+    // and Expressions at the top (a strong student clears them with one question) and Lines and graphs and Functions at
+    // the bottom (no warm-up card there);
     // `perBranch` caps the skills asked in a region (second tries and probes don't count toward it, only toward
     // `maxQuestions`); `maxQuestions` counts every typed question (second tries and probes too), `maxCards` every card.
     // `level`: the item level a card's sample and its question come from (the nearest level with `minItems` items).
@@ -3011,6 +3014,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
   //   opts.onSelect(id) told when a skill is picked or let go (null)
   //   opts.onRegionTap(unit) told when the student taps a region's card on the world map (step N; never a hash link or chip)
   //   opts.regionNote(unit) -> a node for the region's header, or null (step N: the region check's quiet offer)
+  //   opts.onRoute(route) told of every view shown ({ view, unit, skill }), just before it is drawn (step N)
   // It returns { model, state, render, show(hash), select(id), focusSkill(id), pick(p), setModel(M) }. pick(p) opens the
   // tree as a skill picker for a later caller: p = { onPick(id), used: [ids], usedText, picked: [ids] }; a tap on a skill
   // calls onPick instead of opening the drawer, and a skill in `used` carries a chip with usedText; pick(null) ends it.
@@ -3828,6 +3832,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
       var r = parseHash(M, hash, true);
       if (r.view === null) return;
       if (opts.onShow) opts.onShow(r);
+      if (student && opts.onRoute) opts.onRoute(r);
       showHash(hash);
       st.shownHash = hash;
       rootEl.setAttribute('data-shown', hash);

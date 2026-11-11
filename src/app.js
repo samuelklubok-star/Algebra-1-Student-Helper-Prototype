@@ -4142,6 +4142,9 @@
     return (m ? m[0] : d).trim() || skillName(id);
   }
   function qcStart(region) {
+    if (qcBusy()) return;   // never two checks at once (an unlock check or another check-up open)
+    // a stopped check-up is kept for the visit, so "Keep going" stays possible after a region check
+    if (tree.qc && tree.qc.stopped) tree.qcPaused = tree.qc;
     tree.diagUsed = tree.diagUsed || {};
     var Q = qcPlan(region);
     tree.qc = { Q: Q, st: QK.init(Q, { done: qcDoneMap(), used: tree.diagUsed }), region: region || null, note: '', typed: '', again: false, finished: false, stopped: false, marked: 0, teacher: false, otherOpen: false };
@@ -4172,7 +4175,9 @@
     var res = QK.result(Q, st, { route: M ? function (x) { return TE.route(M, x); } : null });
     var before = tree.cat.ids.filter(qcIsDone).length;
     progSendMany(res.known.filter(function (id) { return tree.cat.byId[id] && !qcIsDone(id); }).map(function (id) { return { type: 'mark-done', id: id, source: 'diagnostic' }; }));
-    Gq.marked = tree.cat.ids.filter(qcIsDone).length - before;
+    Gq.marked = (Gq.marked || 0) + tree.cat.ids.filter(qcIsDone).length - before;   // the whole run, across Stop and Keep going
+    // every item shown or asked is used for the visit, so a retake or a region check gets new questions
+    Object.keys(st.used || {}).forEach(function (k) { tree.diagUsed[k] = true; });
     Gq.finished = true; Gq.stopped = !!st.stopped; Gq.result = res;
     // what the check-ups found this visit (memory only): for the teacher card, the tutor view and the region offers
     var F = tree.qcFound || (tree.qcFound = { right: [], credited: [], canThen: [], newTo: [], units: {} });
@@ -4240,6 +4245,15 @@
     row.appendChild(qcBtn('qc-stop', 'btn--quiet', '❚❚', t('qc-stop'), function () { qcAct({ type: 'stop' }); }));
     box.appendChild(row);
   }
+  // a stopped check-up the student can pick up again this visit: the one on screen, or one kept while a region check ran
+  function qcResumable() { return tree.qc && tree.qc.finished && tree.qc.stopped ? tree.qc : tree.qcPaused || null; }
+  function qcResume(P) {
+    if (!P || qcBusy()) return;
+    if (P !== tree.qc) { tree.qcPaused = tree.qc && tree.qc.stopped ? tree.qc : null; tree.qc = P; }
+    else if (tree.qcPaused === P) tree.qcPaused = null;
+    P.closed = false; P.finished = false; P.stopped = false; P.teacher = false;
+    qcAct({ type: 'resume' });
+  }
   function renderDiag(focus) {
     if (qcMode() === 'full' || !QK) { renderDiagFull(focus); return; }
     renderQuick(focus);
@@ -4255,7 +4269,12 @@
       var any = tree.cat.ids.some(qcIsDone), Q0 = qcPlan(null);
       el.appendChild(h('h3', { text: any ? t('qc-again-title') : t('qc-title') }));
       el.appendChild(h('p', { text: any ? t('qc-again-text') : t('qc-intro', { minutes: QK.minutes(Q0) }) }));
-      el.appendChild(h('button', { type: 'button', class: any ? 'btn btn--ghost qc-btn' : 'btn btn--primary qc-btn', id: 'qc-start', onclick: function () { qcStart(null); } }, any ? t('qc-again') : t('qc-start')));
+      var paused = qcResumable();
+      if (paused) el.appendChild(h('p', { text: t('qc-stopped') }));
+      var row0 = h('div', { class: 'qc-done-acts' });
+      if (paused) row0.appendChild(qcBtn('qc-resume', 'btn--primary', '→', t('qc-keep-going'), function () { qcResume(paused); }));
+      row0.appendChild(h('button', { type: 'button', class: any || paused ? 'btn btn--ghost qc-btn' : 'btn btn--primary qc-btn', id: 'qc-start', onclick: function () { tree.qcPaused = qcResumable(); qcStart(null); } }, any ? t('qc-again') : t('qc-start')));
+      el.appendChild(row0);
       return;
     }
     if (Gq.region) el.appendChild(h('p', { class: 'eyebrow qc-region', text: t('qc-region-title', { region: branchName(Gq.region) }) }));
@@ -4315,7 +4334,7 @@
     // one big "Start here", the others collapsed; else the first open skill on the path
     var first = shown[0] ? shown[0].id : (gameReady() ? gamePath() : tree.cat.ids).filter(function (id) { var st = nodeStatus(id); return st === 'open' || st === 'working'; })[0];
     if (first) acts.appendChild(qcBtn('qc-go', 'btn--primary qc-go', '▶', t('qc-start-here', { skill: skillName(first) }), function () { tree.qc.closed = true; renderQuick(false); practiceSkill(first); }));
-    if (Gq.stopped) acts.appendChild(qcBtn('qc-resume', 'btn--ghost', '→', t('qc-keep-going'), function () { Gq.finished = false; Gq.stopped = false; qcAct({ type: 'resume' }); }));
+    if (Gq.stopped) acts.appendChild(qcBtn('qc-resume', 'btn--ghost', '→', t('qc-keep-going'), function () { qcResume(Gq); }));
     el.appendChild(acts);
     if (shown.length > 1) {
       var det = h('details', { class: 'qc-others', id: 'qc-others' }, h('summary', { text: t('qc-others') }));
@@ -4328,9 +4347,9 @@
     }
     // "Show your teacher": the hand-off card, even before any problem is finished
     var row = h('div', { class: 'qc-foot' });
-    if (hoReady()) row.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ho-show', id: 'qc-teacher', 'aria-expanded': Gq.teacher ? 'true' : 'false', 'aria-controls': Gq.teacher ? 'ho-card-qc' : null,
+    if (hoReady()) row.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ho-show qc-btn', id: 'qc-teacher', 'aria-expanded': Gq.teacher ? 'true' : 'false', 'aria-controls': Gq.teacher ? 'ho-card-qc' : null,
       onclick: function () { Gq.teacher = !Gq.teacher; renderQuick(false); var tg = Gq.teacher ? $('ho-card-qc') && $('ho-card-qc').querySelector('.ho-card__title') : $('qc-teacher'); if (tg) tg.focus(); } }, t('ho-show')));
-    row.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'qc-close', onclick: function () {
+    row.appendChild(h('button', { type: 'button', class: 'btn btn--quiet qc-btn', id: 'qc-close', onclick: function () {
       Gq.closed = true; renderQuick(false);
       var at = qcShownIds()[0] || first;
       if (at) focusSkill(at);
@@ -4343,7 +4362,7 @@
   // on the world map, when no skill there was answered right in a check-up, no Start here skill sits below it, no save
   // code was loaded, no other offer was shown this visit, "Not now" was not pressed, and no check is open
   function qcRegionLive(u) {
-    var c = ((qcCfg().spine || {})[u] || []).filter(function (id) { return tree.cat.byId[id]; });
+    var c = (qcPlan(u).chains[u] || []);   // the chain the region check walks (diagnostic.region.spine, else quick.spine)
     return c.length > 0 && c.some(function (id) { return !qcIsDone(id); });
   }
   function qcBelow(u) {
@@ -4365,7 +4384,7 @@
     return h('div', { class: 'qc-offer', id: 'qc-offer', 'data-unit': u },
       h('p', { class: 'qc-offer__text' }, h('span', { 'aria-hidden': 'true', text: '◇ ' }), t('qc-region-offer', { minutes: QK.minutes(Qr) })),
       h('div', { class: 'qc-offer__acts' },
-        h('button', { type: 'button', class: 'btn btn--ghost qc-btn', id: 'qc-offer-go', onclick: function () { qcStart(u); } }, t('qc-region-go')),
+        h('button', { type: 'button', class: 'btn btn--ghost qc-btn', id: 'qc-offer-go', onclick: function () { if (!qcBusy()) qcStart(u); } }, t('qc-region-go')),
         h('button', { type: 'button', class: 'btn btn--quiet qc-btn', id: 'qc-offer-no', onclick: function () {
           tree.qcOffer.off = true;   // no more automatic offers this visit; the node panel's button stays
           if (tree.x) tree.x.renderView();
@@ -4387,6 +4406,8 @@
     tree.unlockUsed = tree.unlockUsed || {};
     var plan = UNL.plan(tree.cat, tree.prog, id, { items: diagItems(), used: tree.unlockUsed, problems: D.problems });
     tree.unlock = { id: id, plan: plan, state: UNL.init(), current: null, note: '', typed: '', finished: false, result: null, again: false };
+    var qo = $('qc-offer');   // step N: no region-check offer while an unlock check is open
+    if (qo && qo.parentNode) qo.parentNode.removeChild(qo);
     unlockNext();
   }
   function unlockQuestion() {
@@ -6416,7 +6437,7 @@
     // a skill that opened keeps its mark until its climb is drawn once (treeDecorate takes it off)
     var M = treeModel(), nowSt = {}, prev = tree.prevStatus || null, marks = { suggest: {}, opened: (tree.marks && tree.marks.opened) || {} };
     var out = TE.realStates(M, { status: function (id) { return (nowSt[id] = nodeStatus(id) || 'open'); }, view: function (id) { return progReady() ? PG.view(tree.cat, tree.prog, id, today()) : null; },
-      next: gameReady() ? gamePath()[0] || null : null, start: progReady() && QK ? qcShownIds()[0] || null : null });   // "You are here" follows the first Start here (step N)
+      next: gameReady() ? gamePath()[0] || null : null, start: progReady() && QK && qcMode() === 'quick' ? qcShownIds()[0] || null : null });   // "You are here" follows the first Start here (step N)
     if (prev) tree.cat.ids.forEach(function (id) { if (prev[id] === 'locked' && (nowSt[id] === 'open' || nowSt[id] === 'working')) marks.opened[id] = true; });
     tree.prevStatus = nowSt;
     marks.suggest = msMarks();
@@ -6450,7 +6471,7 @@
       btn.setAttribute('aria-label', (btn.getAttribute('aria-label') || '') + ' ' + t('us-node-tag') + '.');
     }
     // the quick check-up's Start here (step N): at most quick.maxStartHere at a time, in words as well as its look
-    if (progReady() && QK && qcShownIds().indexOf(id) >= 0) {
+    if (progReady() && QK && qcMode() === 'quick' && qcShownIds().indexOf(id) >= 0) {
       btn.classList.add('tree-node--start');
       btn.setAttribute('data-start-here', 'true');
       btn.appendChild(h('span', { class: 'tree-node__start' }, h('span', { 'aria-hidden': 'true', text: '▶ ' }), t('qc-tag')));
@@ -6484,7 +6505,9 @@
       states: treeStates, details: renderTreeDetails, decorate: treeDecorate, markers: treeMarkers,
       onShow: function () { if (tree.view !== 'tree') showView('tree', false, true); },
       onSelect: function (id) { tree.selected = id; },
-      onRegionTap: function (u) { tree.qcTapped = u; }, regionNote: qcRegionNote });   // the region check's offer (step N)
+      onRegionTap: function (u) { tree.qcTapped = u; tree.qcTapNow = true; }, regionNote: qcRegionNote,
+      // a view reached any other way (a hash link, a chip, the goal route, Back) forgets an earlier tap on another region
+      onRoute: function (r) { if (!tree.qcTapNow && r && r.unit !== tree.qcTapped) tree.qcTapped = null; tree.qcTapNow = false; } });   // the region check's offer (step N)
     tree.xLang = lang;
     return tree.x;
   }

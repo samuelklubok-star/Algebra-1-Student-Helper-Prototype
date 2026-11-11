@@ -188,7 +188,10 @@ function bars(S, n) {
   const noisy = others.filter((o) => o.noise);
   const maxNoisy = (w) => noisy.reduce((m, o) => Math.max(m, o.r[w].falseCredit), 0);
   const single = H.quick.single + others.reduce((m, o) => m + o.r.quick.single, 0);
-  return [
+  const rows = [];
+  SIM_ROWS(rows, 'honest', H); others.forEach((o) => SIM_ROWS(rows, o.k, o.r)); SIM_ROWS(rows, 'knows almost nothing', none);
+  rows.push({ setting: 'honest', run: 'full check-up', questions: full.questions.toFixed(2), cards: '0', credited: full.credited.toFixed(2) });
+  const out = [
     { bar: 'Skills credited, quick start (honest)', value: H.quick.credited.toFixed(2), need: '≥ 7', pass: H.quick.credited >= 7 },
     { bar: 'Skills credited, quick start + region checks (honest; full check-up ' + full.credited.toFixed(2) + ')', value: H.both.credited.toFixed(2), need: '≥ 10', pass: H.both.credited >= 10 },
     { bar: 'Know lin-two-step, start in Ground work at a skill they know (honest)', value: pct(H.quick.gwKnown) + ' (every Ground work start: ' + pct(H.quick.gwAll) + ')', need: '≤ 5%', pass: H.quick.gwKnown <= 0.05, hard: true },
@@ -202,5 +205,8 @@ function bars(S, n) {
     { bar: 'Knows almost nothing: a done screen within 6 questions, and a Start here', value: pct(none.quick.doneShare) + ' done, ' + pct(none.quick.withStart) + ' with a Start here, at most ' + none.quick.maxQuestions + ' questions',
       need: '100%, 100%, ≤ 6', pass: none.quick.doneShare === 1 && none.quick.withStart === 1 && none.quick.maxQuestions <= 6 }
   ];
+  out.rows = rows;
+  return out;
 }
+function SIM_ROWS(rows, label, r) { tableRows(label, r).forEach((x) => rows.push(x)); }
 module.exports.bars = bars;

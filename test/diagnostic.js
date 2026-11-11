@@ -336,11 +336,13 @@ const Qp = QK.plan(cat, D.problems, { items: ITEMS });
   const act = (st, a) => QK.act(Qp, st, a);
   const F = Qp.chains.foundations, entry = QC.entry.foundations;
   let st = QK.init(Qp, {});
+  const stBefore = JSON.stringify(st);
   ok(st.screen.kind === 'card' && st.screen.warm && st.screen.skill === F[0] && st.screen.n === 1, `card 1 is the warm-up: ${F[0]}`);
   ok(st.screen.sample && Qp.items[F[0]].some((it) => it.key === st.screen.sample.key), 'the card shows a sample item of that skill');
   const s1 = act(st, { type: 'rate', value: 'can' });
   ok(s1.screen.kind === 'card' && s1.screen.skill === entry && !s1.screen.warm && Object.keys(s1.decided).length === 0, `"I can do this" on the warm-up: the entry's card (${entry}), nothing credited`);
-  ok(JSON.stringify(st.screen.kind) === '"card"', 'act() never changes the record it is given');
+  act(st, { type: 'rate', value: 'new' }); act(st, { type: 'stop' }); act(st, { type: 'back' });
+  ok(JSON.stringify(st) === stBefore, 'act() never changes the record it is given (rate, stop, back)');
   const q1 = act(s1, { type: 'rate', value: 'can' });
   ok(q1.screen.kind === 'question' && q1.screen.skill === entry && q1.screen.key !== s1.screen.sample.key, '"I can do this": the question, never the sample');
   // right: the skill asked is credited, the level below only held
@@ -374,11 +376,31 @@ const Qp = QK.plan(cat, D.problems, { items: ITEMS });
   ok(bk.used[q1.screen.key] === true, 'Go back: the item answered stays used');
   const bk2 = act(act(bk, { type: 'back' }), { type: 'rate', value: 'can' });
   ok(bk2.screen.kind === 'question' && bk2.screen.key !== q1.screen.key, 'Go back to the card, "I can do this" again: another item, never the one answered');
-  // Stop for now, Keep going: on at the next region's first card
+  // Stop for now, Keep going: on at the next card, never the one stopped on, in the same region
   const sp = act(s1, { type: 'stop' });
   ok(sp.screen.kind === 'done' && sp.screen.stopped, 'Stop for now: the done screen');
   const kg = act(sp, { type: 'resume' });
-  ok(kg.screen.kind === 'card' && kg.screen.branch === QC.branches[1] && kg.screen.n === s1.screen.n + 1, `Keep going: the next region's first card (${kg.screen.skill}), card ${kg.screen.n}`);
+  const aboveEntry = F.slice(F.indexOf(entry) + 1);
+  ok(kg.screen.skill !== s1.screen.skill && (aboveEntry.length ? kg.screen.kind === 'card' && kg.screen.skill === aboveEntry[0] : ['end', 'question'].includes(kg.screen.kind)) && (kg.screen.branch || 'foundations') === 'foundations',
+    `Keep going after a stop on ${entry}: the next card up its chain, or the region's end (${kg.screen.kind} ${kg.screen.skill || ''})`);
+  const kgw = act(act(st, { type: 'stop' }), { type: 'resume' });
+  ok(kgw.screen.kind === 'card' && kgw.screen.skill === entry, `Keep going after a stop on the warm-up: the entry's card (${kgw.screen.skill})`);
+  const kgb = act(kgw, { type: 'back' });
+  ok(kgb.screen.kind === 'card' && kgb.screen.skill === F[0] && !kgb.stopped, 'Go back after Keep going: the card the student stopped on, never the done screen');
+  // a region check keeps going too (it has one region: Keep going never ends it with nothing asked)
+  ['expressions', 'linear-equations', 'linear-functions', 'functions', 'foundations'].forEach((rg) => {
+    const Qr = QK.plan(cat, D.problems, { items: ITEMS, region: rg });
+    const r0 = QK.init(Qr, {}), r1 = QK.act(Qr, QK.act(Qr, r0, { type: 'stop' }), { type: 'resume' });
+    ok(['card', 'question'].includes(r1.screen.kind) && r1.screen.skill !== r0.screen.skill, `region check ${rg}: Stop on card 1, Keep going: another card (${r1.screen.kind} ${r1.screen.skill})`);
+  });
+  // Go back from a question not answered gives its item back: back and forth never uses up the pool or a second try
+  {
+    let w = act(st, { type: 'rate', value: 'can' }), lost = 0;
+    for (let i = 0; i < 6; i++) { w = act(w, { type: 'rate', value: 'can' }); if (w.screen.kind !== 'question') lost++; w = act(w, { type: 'back' }); }
+    ok(lost === 0 && w.screen.kind === 'card', `"I can do this" then Go back six times on ${entry}: a question every time (${lost} lost)`);
+    const w2 = act(act(w, { type: 'rate', value: 'can' }), { type: 'answer', right: false });
+    ok(w2.screen.kind === 'question' && w2.screen.retry, 'after those backs, a first miss still gets its second try');
+  }
   // a self-rating alone never credits, and a branch ends by every path with the same screen
   let honestStop = QK.init(Qp, {}); let guard = 0;
   let gateQs = 0;
@@ -412,6 +434,26 @@ const Qp = QK.plan(cat, D.problems, { items: ITEMS });
   }
 }
 {
+  // a missed probe decides nothing: it never puts a Start here on the probed skill (a missed gate question does move it)
+  const runActs = (acts) => { let z = QK.init(Qp, {}); for (const a of acts) { if (z.screen.kind === 'done') break; z = QK.act(Qp, z, a(z.screen)); } return z; };
+  let probeMissStarts = 0, probeMisses = 0;
+  const rnd = SIM.makeRng(77);
+  for (let i = 0; i < 400; i++) {
+    const knows = SIM.student(Qp.P, rnd, false, false);
+    let z = QK.init(Qp, {}), g = 0;
+    const missedProbes = [];
+    while (z.screen.kind !== 'done' && g++ < 80) {
+      const s0 = z.screen, k = knows.has(s0.skill);
+      if (s0.kind === 'question' && s0.probe && !k) missedProbes.push(s0.skill);
+      z = QK.act(Qp, z, s0.kind === 'card' ? { type: 'rate', value: k ? 'can' : 'new' } : s0.kind === 'anyway' ? { type: 'anyway', yes: false } : s0.kind === 'question' ? { type: 'answer', right: k } : { type: 'next' });
+    }
+    probeMisses += missedProbes.length;
+    QK.result(Qp, z).startHere.forEach((x) => { if (missedProbes.includes(x.id) && !z.gated[x.id] && z.decided[x.id] !== false) probeMissStarts++; });
+  }
+  ok(probeMissStarts === 0, `400 students, ${probeMisses} probes missed: none puts a Start here on the probed skill (${probeMissStarts})`);
+  void runActs;
+}
+{
   // game.path's fifth argument: Start here first within a rank, in its order; without it, as before
   const GM = require('../src/game.js');
   const w = GM.weights(skills), stF = (id) => (cat.byId[id].prerequisites.length ? 'locked' : 'open');
@@ -441,6 +483,9 @@ const Qp = QK.plan(cat, D.problems, { items: ITEMS });
 // the simulation: the bars of step N on the config (every setting's table: node scripts/quick-checkup-sim.js)
 const KNOWN_MISSES = ['Reach Lines and graphs (honest)', 'False credit with noise, quick start (worst kind)', 'False credit with noise, with region checks (worst kind)'];   // the PR's table of misses
 const BARS = SIM.bars(SIM.setup(null), 600);
+// the table the spec asks for: every kind of student, quick start alone and with every region check, and the full check-up
+console.log('  Quick check-up, setting D (scripts/quick-checkup-sim.js prints settings A to E):');
+console.table(BARS.rows);
 BARS.forEach((b) => {
   const known = KNOWN_MISSES.includes(b.bar);
   console.log(`  ${b.pass ? 'ok  ' : known ? 'MISS' : 'FAIL'} ${b.bar}: ${b.value} (need ${b.need})${!b.pass && known ? ' — listed in the PR\'s table of misses' : ''}`);

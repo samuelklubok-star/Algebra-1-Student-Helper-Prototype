@@ -112,7 +112,10 @@
     // quick: the quick start (src/diagnostic.js quick). One card per skill ("I can do this" / "Not sure" / "New to me"); "I
     // can do this" opens one typed question. `spine` maps each region to a chain, each skill a prerequisite of the next
     // (test/diagnostic.js checks it); `branches` are the regions the quick start walks, in order; `entry` is where each
-    // region's bracket starts (about the middle of its chain; the lowest skill left gets the easy warm-up card first);
+    // region's bracket starts (the lowest skill left gets the easy warm-up card first, unless the entry is that skill). The
+    // spec's default is about the middle of the chain; setting D, measured best of A to E, starts Ground work, Equations
+    // and Expressions at the top (a strong student clears them with one question) and Lines and graphs and Functions at
+    // the bottom (no warm-up card there);
     // `perBranch` caps the skills asked in a region (second tries and probes don't count toward it, only toward
     // `maxQuestions`); `maxQuestions` counts every typed question (second tries and probes too), `maxCards` every card.
     // `level`: the item level a card's sample and its question come from (the nearest level with `minItems` items).
