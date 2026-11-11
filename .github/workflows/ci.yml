@@ -9,7 +9,7 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -19,5 +19,14 @@ jobs:
           node-version: "22"
           cache: "npm"
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      # The browser comes from Playwright's own download. Its system packages come from Ubuntu's mirrors, which can be
+      # unreachable from the runner for a while (November 11, 2026: every mirror failed to resolve, twice, and the job died
+      # before any test ran). The runner image already has Chromium's libraries: that day only nine optional font packages
+      # were left to install, and the browser tests serve their own fonts. So the packages get their own step, which warns
+      # instead of failing; a library that is really missing still fails the tests below.
+      - run: npx playwright install chromium
+      - name: Chromium's system packages (a warning, not a failure, when Ubuntu's mirrors are unreachable)
+        run: npx playwright install-deps chromium
+        timeout-minutes: 10
+        continue-on-error: true
       - run: npm run check
