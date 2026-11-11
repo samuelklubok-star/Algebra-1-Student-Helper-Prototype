@@ -116,10 +116,13 @@
     // `perBranch` caps the skills asked in a region (second tries and probes don't count toward it, only toward
     // `maxQuestions`); `maxQuestions` counts every typed question (second tries and probes too), `maxCards` every card.
     // `level`: the item level a card's sample and its question come from (the nearest level with `minItems` items).
-    // `probes`: 'end' serves the credit rule's probes after the last region, while questions are left ('branch': at each
-    // region's end). `gates`: 'now' asks, at a region's end, about a prerequisite that keeps its Start here skill locked
-    // (no card; right credits it; missed moves Start here down to it), 'end' after the last region, false never.
-    // The values below are setting A of the step N report (scripts/quick-checkup-sim.js prints its numbers).
+    // Credit in quick mode: a right answer credits the skill asked; the `credit.levels` skills below it are credited only
+    // when a second right answer confirms them (one higher in the same chain, a gate question or a probe in that region).
+    // `probes`: 'branch' serves the credit rule's probe at the end of its region, while questions are left ('end': after
+    // the last region). `gates`: 'now' asks, at a region's end, about a prerequisite that keeps its Start here skill
+    // locked (no card; right credits it; missed moves Start here down to it), 'end' after the last region, false never.
+    // The values below are setting D of the step N report: of the settings A to E it meets the most bars
+    // (scripts/quick-checkup-sim.js prints every setting's table; test/diagnostic.js checks the bars).
     // The minutes shown: maxQuestions × secondsEach + maxCards × secondsPerCard.
     // region: the region check (a quiet offer in a region's header, or "Check this region" in the node panel): the same
     // cards and rules along that region's chain, at most `maxQuestions` questions and `maxCards` cards; `entry` overrides
@@ -136,15 +139,15 @@
           number: ['num-simplify-sqrt', 'num-mult-div-radicals', 'num-rationalize'],
           systems: ['sys-substitution', 'sys-number-of-solutions'],
           exponential: ['exp-evaluate', 'exp-graph', 'exp-write-points'],
-          sequences: ['seq-identify-type', 'seq-arith-term', 'seq-arith-write'],
+          sequences: ['seq-identify-type', 'seq-geom-term', 'seq-geom-write'],
           quadratics: ['quad-zero-product', 'quad-factor-solve', 'quad-factor-a-not-1'],
           statistics: ['stat-mean-median', 'stat-five-number-iqr', 'stat-box-plot']
         },
         entry: { foundations: 'found-one-step-equation', 'linear-equations': 'lin-ineq-compound', expressions: 'expr-factor-trinomial', 'linear-functions': 'linf-slope-graph',
-          functions: 'func-evaluate', number: 'num-mult-div-radicals', systems: 'sys-number-of-solutions', exponential: 'exp-graph', sequences: 'seq-arith-term',
+          functions: 'func-evaluate', number: 'num-mult-div-radicals', systems: 'sys-number-of-solutions', exponential: 'exp-graph', sequences: 'seq-geom-term',
           quadratics: 'quad-factor-solve', statistics: 'stat-five-number-iqr' },
         perBranch: { foundations: 2, 'linear-equations': 2, expressions: 1, 'linear-functions': 1, functions: 1 },
-        maxQuestions: 6, maxCards: 10, secondsPerCard: 8, level: 2, minItems: 3, probes: 'end', gates: 'now', maxStartHere: 3
+        maxQuestions: 6, maxCards: 10, secondsPerCard: 8, level: 2, minItems: 3, probes: 'branch', gates: 'now', maxStartHere: 3
       },
       region: { maxQuestions: 4, maxCards: 5, entry: { functions: 'func-increase-decrease' } } },
 

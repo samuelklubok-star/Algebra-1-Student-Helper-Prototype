@@ -301,7 +301,10 @@
   // the chain skills not decided yet below `id`, nearest first
   function qLower(Q, st, b, id) {
     var c = qChain(Q, b), out = [];
-    for (var i = c.indexOf(id) - 1; i >= 0; i--) if (!own(st.decided, c[i])) out.push(c[i]);
+    for (var i = c.indexOf(id) - 1; i >= 0; i--) {
+      if (st.decided[c[i]] === true) break;   // never below a skill already known: nothing under it is in question
+      if (!own(st.decided, c[i])) out.push(c[i]);
+    }
     return out;
   }
   function qCapped(Q, st) { return st.b.asked.length >= (Q.perBranch[st.b.id] || 1); }
@@ -404,11 +407,23 @@
     }
     return qDone(st);
   }
-  function qCredit(Q, st, id) {
+  // The quick-mode credit rule (step N, the owner's decision): a right answer credits the skill asked; the skills
+  // `credit.levels` below it are held, and credited only when a second right answer confirms them: a right answer higher
+  // in the same chain, or a right gate question or probe in that region. Full mode keeps its own rule.
+  function qConfirm(Q, st, b, test) {
+    for (var i = 0; i < st.holds.length; i++) {
+      var hd = st.holds[i];
+      if (hd.done || hd.branch !== b || !test(hd)) continue;
+      hd.done = true;
+      for (var j = 0; j < hd.skills.length; j++) if (!own(st.decided, hd.skills[j])) st.decided[hd.skills[j]] = true;
+    }
+  }
+  function qCredit(Q, st, id, b) {
     var P = Q.P, i;
     st.decided[id] = true;
-    var credit = creditOf(P, id);
-    for (i = 0; i < credit.length; i++) if (!own(st.decided, credit[i])) st.decided[credit[i]] = true;
+    // the level below: its askable skills and the ones between with no fair question (P.bridge)
+    var credit = creditOf(P, id).concat(P.bridge[id] || []).filter(function (x, n, all) { return !own(st.decided, x) && all.indexOf(x) === n; });
+    if (credit.length) st.holds.push({ root: id, branch: b, skills: credit, done: false });
     if (P.credit && P.credit.confirm) {
       var pr = probeFor(P, st, id);
       if (pr) { st.confirm.push({ root: id, probe: pr.probe }); for (i = 0; i < pr.deep.length; i++) if (!own(st.pending, pr.deep[i])) st.pending[pr.deep[i]] = id; }
@@ -442,7 +457,7 @@
   }
   function quickInit(Q, opts) {
     var st = { decided: {}, pre: [], knows: {}, asked: [], right: [], misses: {}, ratings: {}, skipped: {}, answered: {}, gated: {}, confirm: [], pending: {},
-      questions: 0, cards: 0, bi: -1, b: null, seen: [], screen: null, stopped: false, used: copy((opts && opts.used) || {}), hist: [] };
+      holds: [], questions: 0, cards: 0, bi: -1, b: null, seen: [], screen: null, stopped: false, used: copy((opts && opts.used) || {}), hist: [] };
     var done = (opts && opts.done) || {};
     for (var id in done) if (own(done, id) && done[id]) { st.decided[id] = true; st.pre.push(id); }
     return qBranch(Q, st);
@@ -452,14 +467,14 @@
     if (a.type === 'back') {
       if (!state.hist.length) return copy(state);
       var prev = copy(state.hist[state.hist.length - 1]);
-      prev.hist = copy(state.hist.slice(0, -1));
+      prev.hist = state.hist.slice(0, -1);
       prev.used = copy(used);   // an item asked stays used: a question answered is never asked again
       return prev;
     }
-    var snap = copy(state);
-    delete snap.hist;
-    var st = copy(state), s = st.screen || {}, id = s.skill;
-    st.hist.push(snap);
+    var bare = {}, key;
+    for (key in state) if (own(state, key) && key !== 'hist') bare[key] = state[key];
+    var snap = copy(bare), st = copy(bare), s = st.screen || {}, id = s.skill;
+    st.hist = state.hist.concat([snap]);   // earlier snapshots are shared, never changed
     if (a.type === 'stop') { st.stopped = true; st.resumeAt = s.kind; return qDone(st); }
     if (a.type === 'resume') {
       if (!st.stopped) return state;
@@ -489,18 +504,38 @@
       if (s.probe) {
         // a probe: right credits everything still undecided under its root; missed decides nothing
         st.knows[id] = !!a.right;
-        if (a.right) { st.right.push(id); for (var i = 0; i < Q.P.under[s.root].length; i++) if (!own(st.decided, Q.P.under[s.root][i])) st.decided[Q.P.under[s.root][i]] = true; st.decided[id] = true; }
+        if (a.right) {
+          st.right.push(id);
+          var all = Q.P.under[s.root].concat([s.root]);
+          for (var i = 0; i < all.length; i++) {
+            if (!own(st.decided, all[i])) st.decided[all[i]] = true;
+            (Q.P.bridge[all[i]] || []).forEach(function (x) { if (!own(st.decided, x)) st.decided[x] = true; });
+          }
+          var pb = null;
+          st.holds.forEach(function (hd) { if (hd.root === s.root) pb = hd.branch; });
+          if (pb !== null) qConfirm(Q, st, pb, function () { return true; });
+        }
         st.confirm = st.confirm.filter(function (c) { return c.probe !== id; });
         qTidy(Q, st);
         return Q.probes === 'branch' && s.branch && st.b && st.b.id === s.branch ? qEnd(Q, st) : qProbes(Q, st);
       }
       if (s.gate) {
         st.knows[id] = !!a.right;
-        if (a.right) { st.right.push(id); qCredit(Q, st, id); }
+        if (a.right) {
+          st.right.push(id);
+          qConfirm(Q, st, s.branch, function () { return true; });
+          qCredit(Q, st, id, s.branch);
+        }
         return Q.gates === 'now' ? qEnd(Q, st) : qProbes(Q, st);
       }
       st.answered[st.b.id] = true;
-      if (a.right) { st.knows[id] = true; st.right.push(id); qCredit(Q, st, id); return qClimb(Q, st, id); }
+      if (a.right) {
+        st.knows[id] = true; st.right.push(id);
+        var ch = qChain(Q, st.b.id), at = ch.indexOf(id);
+        qConfirm(Q, st, st.b.id, function (hd) { var r = ch.indexOf(hd.root); return r >= 0 && r < at; });
+        qCredit(Q, st, id, st.b.id);
+        return qClimb(Q, st, id);
+      }
       st.misses[id] = (st.misses[id] || 0) + 1;
       if (st.misses[id] < 2) return qQuestion(Q, st, id, { retry: true });   // a miss never decides alone
       st.knows[id] = false;
@@ -521,7 +556,7 @@
     var P = Q.P, known = {}, notYet = [], id, i;
     for (id in st.decided) {
       if (!own(st.decided, id) || has(st.pre, id)) continue;
-      if (st.decided[id]) { known[id] = true; (P.bridge[id] || []).forEach(function (b) { if (!has(st.pre, b)) known[b] = true; }); }
+      if (st.decided[id]) known[id] = true;   // the level below only once confirmed (held skills stay undecided)
       else notYet.push(id);
     }
     var right = [];
