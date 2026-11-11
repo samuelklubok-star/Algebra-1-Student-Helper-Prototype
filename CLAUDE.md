@@ -429,6 +429,9 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `test/wording.js` – every student-facing string in both languages (strings, hints, stories, examples, warm-ups,
   engine messages): at most two sentences (a story at most three plus the question), never "wrong", "incorrect" or
   "failed", a line pointed at is named by its number. In `npm test`.
+- `test/size.js`, `test/size-budget.json` – the size budget (in `npm test`): prints `dist/standalone.html`'s raw and
+  gzipped size and fails when the raw size is more than `allowKB` (50) over the recorded one. A commit that grows the
+  page on purpose runs `node test/size.js --record` after the build and says so in its message.
 - `test/real/` – real-work test set: anonymized student work in `work/*.json`
   (format and privacy rules in its `README.md`); `run.js` writes `REPORT.md`.
   No names or personal details in these files, ever.
