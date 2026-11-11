@@ -433,6 +433,8 @@ const Qp = QK.plan(cat, D.problems, { items: ITEMS });
   ok(mv['found-term-meaning'] === 'first-teach' && mv['found-gcf'] === 'watch-one-problem' && mv['found-one-step-equation'] === 'redo-aloud', `moves: new → first-teach, not-sure → watch-one-problem, missed → redo-aloud (${JSON.stringify(mv)})`);
   const ho2 = P.handoff(cat, P.init(), { checkup: { right: [], credited: [], startHere: [{ id: 'found-one-step-equation', reason: 'missed' }] } }, { today: '2026-11-11' });
   ok(ho2.checkup.starting[0].move === 'prerequisite-first', 'missed with a skill under it not done: prerequisite-first');
+  const ho3 = P.handoff(cat, P.init(), { checkup: { right: [], credited: [], startHere: [{ id: 'found-unit-rate', reason: 'missed', from: 'linf-slope-graph' }, { id: 'found-gcf', reason: 'new', from: 'found-gcf' }] } }, { today: '2026-11-11' });
+  ok(ho3.checkup.starting[0].from === 'linf-slope-graph' && ho3.checkup.starting[1].from === null, 'a Start here moved down from another skill names it (from); one that did not move has none');
   ok(C.recheck.sort().join() === 'found-integer-add-sub,found-integer-mult-div', 'every check-up credit is under "Recheck on paper another day"');
   ok(P.handoff(cat, prog, {}, { today: '2026-11-11' }).checkup === null, 'no check-up: no row');
 }

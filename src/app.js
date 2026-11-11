@@ -4181,7 +4181,7 @@
     res.canThenStart.forEach(function (id) { if (F.canThen.indexOf(id) < 0) F.canThen.push(id); });
     res.ratings['new'].forEach(function (id) { if (F.newTo.indexOf(id) < 0) F.newTo.push(id); });
     var list = (tree.startHere || []).slice();
-    res.startHere.forEach(function (s) { if (!list.some(function (x) { return x.id === s.id; })) list.push({ id: s.id, reason: s.reason }); });
+    res.startHere.forEach(function (s) { if (!list.some(function (x) { return x.id === s.id; })) list.push({ id: s.id, reason: s.reason, from: s.from }); });
     var TC = window.StepCheckTreeConfig || {}, order = [TC.roots || 'foundations'].concat(TC.branches || []);
     list.sort(function (a, b) { return (Q.gdepth[a.id] || 0) - (Q.gdepth[b.id] || 0) || order.indexOf(unitOf(a.id)) - order.indexOf(unitOf(b.id)) || (a.id < b.id ? -1 : 1); });
     tree.startHere = list;
@@ -4871,10 +4871,12 @@
       cu.appendChild(h('p', { class: 'ho-checked', text: 'Checked: answered right: ' + (C.checked.length ? C.checked.map(skillNameEn).join('; ') : 'none') + '.' }));
       cu.appendChild(h('p', { class: 'ho-credited', text: 'Credited from a right answer: ' + (C.credited.length ? C.credited.map(skillNameEn).join('; ') : 'none') + '.' }));
       var su = h('ul', { class: 'ho-starting', 'aria-label': 'Starting at' });
-      C.starting.forEach(function (x) { su.appendChild(h('li', { 'data-skill': x.id, 'data-reason': x.reason, text: skillNameEn(x.id) + ' (' + (HO_REASONS[x.reason] || x.reason) + ') — try: ' + hoMoveWords(x.move) })); });
+      // why: the reason, and the skill it belongs to when Start here moved down from it to a skill it needs
+      var why = function (x) { return '(' + (HO_REASONS[x.reason] || x.reason) + (x.from ? ' on ' + skillNameEn(x.from) : '') + ')'; };
+      C.starting.forEach(function (x) { su.appendChild(h('li', { 'data-skill': x.id, 'data-reason': x.reason, text: skillNameEn(x.id) + ' ' + why(x) + ' — try: ' + hoMoveWords(x.move) })); });
       cu.appendChild(h('p', { text: 'Starting at:' + (C.starting.length ? '' : ' no place yet.') }));
       if (C.starting.length) cu.appendChild(su);
-      var line = C.starting.length ? 'Start here: ' + skillNameEn(C.starting[0].id) + ' (' + (HO_REASONS[C.starting[0].reason] || C.starting[0].reason) + ')' : 'Start here: none yet';
+      var line = C.starting.length ? 'Start here: ' + skillNameEn(C.starting[0].id) + ' ' + why(C.starting[0]) : 'Start here: none yet';
       line += '; also: ' + (C.starting.length > 1 ? C.starting.slice(1).map(function (x) { return skillNameEn(x.id); }).join(', ') : 'none');
       line += '; checked once, recheck another day: ' + (C.recheck.length ? C.recheck.map(skillNameEn).join(', ') : 'none');
       cu.appendChild(h('p', { class: 'ho-copy-label', text: 'To copy onto a group sheet:' }));

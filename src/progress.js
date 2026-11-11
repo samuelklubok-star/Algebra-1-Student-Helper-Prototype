@@ -474,7 +474,8 @@
   }
   // The check-up row (step N): what the quick check-up found, kept neutral (the student shows the card). extra.checkup =
   // { right: [ids asked and answered right], credited: [ids credited from them], startHere: [{ id, reason }] } (memory
-  // only). -> null, or { checked, credited, starting: [{ id, reason, move }], recheck } where checked and credited keep only
+  // only). -> null, or { checked, credited, starting: [{ id, reason, from, move }], recheck } (from: the chain skill the
+  // reason belongs to, when Start here moved down from it to a prerequisite; else null) where checked and credited keep only
   // skills still done, `move` is the handoff.moves code ('checkup-new', 'checkup-not-sure', 'checkup-missed', or
   // 'checkup-missed-under' when a skill under it is also Start here or not done) and recheck lists the check-up's skills
   // among the card's "Recheck on paper another day" (all of them: a check-up credit is checked once).
@@ -493,7 +494,7 @@
       starting: starts.map(function (s) {
         var code = s.reason === 'new' ? 'checkup-new' : s.reason === 'not-sure' ? 'checkup-not-sure' : 'checkup-missed';
         if (s.reason === 'missed' && under(s.id).some(function (u) { var c = cat.byId[u]; return has(startIds, u) || (c && c.canFinish && !done(u)); })) code = 'checkup-missed-under';
-        return { id: s.id, reason: s.reason, move: M[code] || M['default'] || null };
+        return { id: s.id, reason: s.reason, from: s.from && s.from !== s.id ? s.from : null, move: M[code] || M['default'] || null };
       }),
       recheck: recheck.filter(function (id) { return has(checked, id) || has(credited, id); }) };
   }
