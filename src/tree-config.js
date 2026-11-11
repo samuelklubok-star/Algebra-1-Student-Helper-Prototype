@@ -125,8 +125,8 @@
     // (scripts/quick-checkup-sim.js prints every setting's table; test/diagnostic.js checks the bars).
     // The minutes shown: maxQuestions × secondsEach + maxCards × secondsPerCard.
     // region: the region check (a quiet offer in a region's header, or "Check this region" in the node panel): the same
-    // cards and rules along that region's chain, at most `maxQuestions` questions and `maxCards` cards; `entry` overrides
-    // quick.entry for a region check.
+    // cards and rules along that region's chain, at most `maxQuestions` questions and `maxCards` cards; `spine` and `entry`
+    // override quick.spine and quick.entry for a region check.
     diagnostic: { mode: 'quick', maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
       quick: {
         branches: ['foundations', 'linear-equations', 'expressions', 'linear-functions', 'functions'],
@@ -149,7 +149,10 @@
         perBranch: { foundations: 2, 'linear-equations': 2, expressions: 1, 'linear-functions': 1, functions: 1 },
         maxQuestions: 6, maxCards: 10, secondsPerCard: 8, level: 2, minItems: 3, probes: 'branch', gates: 'now', maxStartHere: 3
       },
-      region: { maxQuestions: 4, maxCards: 5, entry: { functions: 'func-increase-decrease' } } },
+      // the Equations region check walks the equation-solving chain (distributing, then fractions and decimals), so those
+      // skills are reachable from a check even though the quick start's Equations chain is the inequalities one
+      region: { maxQuestions: 4, maxCards: 5, spine: { 'linear-equations': ['lin-two-step', 'lin-combine-first', 'lin-distribute', 'lin-fractions-decimals'] },
+        entry: { functions: 'func-increase-decrease', 'linear-equations': 'lin-distribute' } } },
 
     // The unlock check for a locked skill (part 2, section 6, src/unlock.js): minQuestions to maxQuestions typed
     // questions over the skill and the skills under it that are not done, the target first (up to targetQuestions

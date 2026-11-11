@@ -135,6 +135,7 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 ## Where things stand
 
 - **Apps:** the links are at the top of this file. On November 7, 2026 the presentation build (`RiRuQ…`, private) was republished from `main` e841b87 (it was last republished October 28, after PR #35) and the skill tree audit view was published (`Vuvh2…`, private). Both rebuilt byte for byte from `main` (`npm run build`), and a scan of both pages found no keys or emails and no outside resources but the pinned math.js and Google Fonts. The public live app (`7GJX…`) was republished the same day from the same build, with the owner's one-time approval (it had run step 9b, engine 0.8.0, since October 22).
+- **Check-up:** the quick check-up is the default (November 11, branch `step-n-quick-checkup`); the full one stays in the tutor view. Not republished yet.
 - **Teacher dashboard:** built but not deployed. It needs a hosted server, an Anthropic API key (a cost), HTTPS, and a signed data-privacy agreement with the school before real students use it.
 - **The Artifact version:**
   - Has the AI coach. It runs on the viewer's own Claude account.
@@ -1640,6 +1641,50 @@ stored or sent, no new AI call, no new words.
   tutor view shows "Solve a one-step linear equation" with 1 solved with no help; back on the first problem, naming is not
   offered. With naming offered, nothing on the tree or the teacher card mentions the one-step equation until "Check my
   skills" or "Show the skills it used".
+
+## The quick check-up (November 11, 2026; branch `step-n-quick-checkup`)
+
+The skill tree's check-up is short now, and it finds where each student should start. The old 17-question check-up is
+kept unchanged as the "full" mode (`diagnostic.mode: 'full'`), behind "Full check-up" in the tutor view; the default is
+`'quick'`. No dependency, no math.js change, no workflow change, no new skill node, nothing new stored or sent, and the
+save code is the same.
+
+- **What a student sees:** "Show what you already know, so you can skip it. About 5 minutes." Then one card per screen
+  ("Card 1 of up to 10"): the skill's first sentence, one sample problem, and three buttons: **I can do this**, **Not
+  sure**, **New to me**. "I can do this" opens one question (work on paper, type only the final answer). Every region
+  ends with the same line, "Got it. We'll work on this one together.", whatever happened, so nothing is given away. Go
+  back, Stop for now and Keep going work on every card. The done screen says how many skills were found (or "Your tree is
+  ready. We picked a good place to start."), gives one big **Start here** button, and "Show your teacher".
+- **The rules** (`src/diagnostic.js` `quick`, numbers in the `diagnostic.quick` and `diagnostic.region` sections of
+  `src/tree-config.js`): chains of skills, each a prerequisite of the next; a warm-up card at the bottom, then the
+  middle; right answers climb, a first miss gets a second item at the same level, a second miss marks only that skill
+  "not yet" and steps down once; "Not sure" / "New to me" step down a card; "Want to try one anyway?" at the bottom.
+  Self-ratings never credit anything. In quick mode a right answer credits the skill asked; the level below only after a
+  second right answer confirms it. A gate question (no card) checks the prerequisite that keeps a Start here locked.
+  At most 6 questions and 10 cards. Region checks run the same rules on one region (at most 4 questions).
+- **Start here** lives in `tree.startHere` (memory only): at most 3 shown on the tree, the first one is "Next on your
+  path" and where "You are here" sits. A save code empties it.
+- **The teacher card** gets a check-up row: checked (answered right), credited, starting at (with the reason and one
+  move), and one line to copy onto a group sheet. The tutor view alone shows which "I can do this" ratings ended at a
+  Start here and which skills were "New to me".
+- **The setting:** setting D of five (A to E) measured in `scripts/quick-checkup-sim.js`; it meets 8 of 11 bars. The
+  misses are listed in the PR: reaching Lines and graphs within 6 questions (about a quarter of students), and false
+  credit with noise (2.1% in the quick start, 6.2% with every region check added, both for over-raters). The simulation
+  is our model of students, not real students: it shows the rules work as designed. The pilot below is the real test.
+- **Spanish** calls it a "revisión rápida". Every string that said "prueba" (and "examen") was reworded, and
+  `test/wording.js` now bans "prueba", "examen", "nota", "calificación" and "puntaje" outside problem statements.
+
+### Pilot: the paper comparison (nothing is recorded by the app)
+
+1. Before the check-up, the teacher picks 2 or 3 students and writes, on paper, where they think each one should start
+   (one skill, in their own words).
+2. Each student runs the quick check-up. At the end the student presses "Show your teacher".
+3. The teacher compares the card's "Start here" (and the line to copy) with their own guess and notes on the same paper:
+   same skill, one step apart, or far apart, and why.
+4. After the first problem or two at Start here, the teacher notes whether the start felt right (too easy, about right,
+   too hard).
+5. The paper stays with the teacher. The app records nothing: no names, no guesses, no comparison. Bring the notes (with
+   no student names) to the next planning session.
 
 ## Planned next work (from `docs/starter-issues.md`)
 

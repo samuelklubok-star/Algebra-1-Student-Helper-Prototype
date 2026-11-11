@@ -318,6 +318,14 @@ const Qp = QK.plan(cat, D.problems, { items: ITEMS });
     });
   });
   ok([CFG.roots].concat(CFG.branches).every((r) => (QC.spine[r] || []).length >= 2), 'every region has a chain (region checks)');
+  // the region checks' own chains (diagnostic.region.spine): the Equations one reaches fractions and decimals
+  const RS = CFG.diagnostic.region.spine || {};
+  Object.keys(RS).forEach((b) => {
+    const c = RS[b], Qr = QK.plan(cat, D.problems, { items: ITEMS, region: b });
+    ok(c.every((id, i) => !i || cat.byId[id].prerequisites.includes(c[i - 1])) && c.every((id) => cat.byId[id].unit === b), `region spine ${b}: each skill needs the one before it, all in that region`);
+    ok(Qr.chains[b].join() === c.join() && Qr.order.join() === b, `region check ${b} walks its own chain (${Qr.chains[b].join(' → ')})`);
+  });
+  ok((RS['linear-equations'] || []).includes('lin-fractions-decimals'), 'the Equations region check reaches lin-fractions-decimals');
   ok(QC.branches.join() === 'foundations,linear-equations,expressions,linear-functions,functions', 'the quick start walks Ground work, Equations, Expressions, Lines and graphs, one Functions skill');
   ok(QC.maxQuestions === 6 && QC.maxCards === 10 && CFG.diagnostic.region.maxQuestions === 4, 'limits: 6 questions, 10 cards; a region check 4 questions');
   ok(QK.minutes(Qp) === Math.max(1, Math.round((QC.maxQuestions * CFG.diagnostic.secondsEach + QC.maxCards * QC.secondsPerCard) / 60)), `minutes: ${QK.minutes(Qp)}`);

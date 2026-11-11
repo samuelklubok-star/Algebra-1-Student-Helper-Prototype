@@ -252,7 +252,8 @@
     opts = opts || {};
     var R = merge(CONFIG.diagnostic, opts.config || {}), Qc = R.quick || {}, Rg = R.region || {}, guess = guessTest(R.guessKinds);
     var P = plan(cat, problems, { items: opts.items, used: opts.used, config: opts.config });
-    var region = opts.region || null, spine = Qc.spine || {}, i, k;
+    // a region check may walk its own chain (diagnostic.region.spine), else the quick start's
+    var region = opts.region || null, spine = region ? merge(Qc.spine || {}, Rg.spine || {}) : Qc.spine || {}, i, k;
     // every skill's fair items (no story, no guess), grouped by level; a skill with none takes its practice problems
     var byLevel = {};
     (opts.items || []).forEach(function (it, n) {
