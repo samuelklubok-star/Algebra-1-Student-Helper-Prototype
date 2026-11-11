@@ -135,7 +135,8 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 ## Where things stand
 
 - **Apps:** the links are at the top of this file. On November 7, 2026 the presentation build (`RiRuQ…`, private) was republished from `main` e841b87 (it was last republished October 28, after PR #35) and the skill tree audit view was published (`Vuvh2…`, private). Both rebuilt byte for byte from `main` (`npm run build`), and a scan of both pages found no keys or emails and no outside resources but the pinned math.js and Google Fonts. The public live app (`7GJX…`) was republished the same day from the same build, with the owner's one-time approval (it had run step 9b, engine 0.8.0, since October 22).
-- **Check-up:** the quick check-up is the default (November 11, branch `step-n-quick-checkup`); the full one stays in the tutor view. Not republished yet.
+- **Check-up:** the quick check-up is the default (November 11, merged as PR #52); the full one stays in the tutor view. Not republished yet.
+- **CI (November 11, branch `step-o-ci-browser`):** Ubuntu's package mirrors were unreachable from GitHub's runner, so `playwright install --with-deps` failed before any test ran. The browser now installs from Playwright's own download, and its system packages (that day only nine optional font packages) are a separate step that warns instead of failing. A library that is really missing still fails the browser tests.
 - **Teacher dashboard:** built but not deployed. It needs a hosted server, an Anthropic API key (a cost), HTTPS, and a signed data-privacy agreement with the school before real students use it.
 - **The Artifact version:**
   - Has the AI coach. It runs on the viewer's own Claude account.
