@@ -1326,7 +1326,46 @@ html:has(.te-page) { scrollbar-gutter: stable; }
     // practice under its own done rule. 'graph-choose' and 'graph-compare' (Part 4, item 15a, extension 6): a graph
     // problem that picks a letter (A, B, C) or a function's name (f or g), the engine's guessAs; a compare problem whose
     // answer is a number is not one.
-    diagnostic: { maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'] },
+    // mode (step N, the quick check-up, IN PROGRESS: the page has no cards yet, so it stays 'full' until it does):
+    // 'quick' (the card flow below) or 'full' (the 17-question walk above, unchanged).
+    // quick: the quick start (src/diagnostic.js quick). One card per skill ("I can do this" / "Not sure" / "New to me"); "I
+    // can do this" opens one typed question. `spine` maps each region to a chain, each skill a prerequisite of the next
+    // (test/diagnostic.js checks it); `branches` are the regions the quick start walks, in order; `entry` is where each
+    // region's bracket starts (about the middle of its chain; the lowest skill left gets the easy warm-up card first);
+    // `perBranch` caps the skills asked in a region (second tries and probes don't count toward it, only toward
+    // `maxQuestions`); `maxQuestions` counts every typed question (second tries and probes too), `maxCards` every card.
+    // `level`: the item level a card's sample and its question come from (the nearest level with `minItems` items).
+    // `probes`: 'end' serves the credit rule's probes after the last region, while questions are left ('branch': at each
+    // region's end). `gates`: 'now' asks, at a region's end, about a prerequisite that keeps its Start here skill locked
+    // (no card; right credits it; missed moves Start here down to it), 'end' after the last region, false never.
+    // The values below are setting A of the step N report (scripts/quick-checkup-sim.js prints its numbers).
+    // The minutes shown: maxQuestions × secondsEach + maxCards × secondsPerCard.
+    // region: the region check (a quiet offer in a region's header, or "Check this region" in the node panel): the same
+    // cards and rules along that region's chain, at most `maxQuestions` questions and `maxCards` cards; `entry` overrides
+    // quick.entry for a region check.
+    diagnostic: { mode: 'full', maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
+      quick: {
+        branches: ['foundations', 'linear-equations', 'expressions', 'linear-functions', 'functions'],
+        spine: {
+          foundations: ['found-integer-add-sub', 'found-integer-mult-div', 'found-one-step-equation'],
+          'linear-equations': ['lin-two-step', 'lin-ineq-two-step', 'lin-ineq-flip', 'lin-ineq-compound'],
+          expressions: ['expr-mult-monomials', 'expr-mono-times-poly', 'expr-binomial-product', 'expr-square-binomial', 'expr-factor-trinomial'],
+          'linear-functions': ['linf-slope-graph', 'linf-slope-points', 'linf-write-equation'],
+          functions: ['func-evaluate', 'func-intercepts-sign', 'func-increase-decrease', 'func-graph-abs-sqrt', 'func-transform-vertical'],
+          number: ['num-simplify-sqrt', 'num-mult-div-radicals', 'num-rationalize'],
+          systems: ['sys-substitution', 'sys-number-of-solutions'],
+          exponential: ['exp-evaluate', 'exp-graph', 'exp-write-points'],
+          sequences: ['seq-identify-type', 'seq-arith-term', 'seq-arith-write'],
+          quadratics: ['quad-zero-product', 'quad-factor-solve', 'quad-factor-a-not-1'],
+          statistics: ['stat-mean-median', 'stat-five-number-iqr', 'stat-box-plot']
+        },
+        entry: { foundations: 'found-one-step-equation', 'linear-equations': 'lin-ineq-compound', expressions: 'expr-factor-trinomial', 'linear-functions': 'linf-slope-graph',
+          functions: 'func-evaluate', number: 'num-mult-div-radicals', systems: 'sys-number-of-solutions', exponential: 'exp-graph', sequences: 'seq-arith-term',
+          quadratics: 'quad-factor-solve', statistics: 'stat-five-number-iqr' },
+        perBranch: { foundations: 2, 'linear-equations': 2, expressions: 1, 'linear-functions': 1, functions: 1 },
+        maxQuestions: 6, maxCards: 10, secondsPerCard: 8, level: 2, minItems: 3, probes: 'end', gates: 'now', maxStartHere: 3
+      },
+      region: { maxQuestions: 4, maxCards: 5, entry: { functions: 'func-increase-decrease' } } },
 
     // The unlock check for a locked skill (part 2, section 6, src/unlock.js): minQuestions to maxQuestions typed
     // questions over the skill and the skills under it that are not done, the target first (up to targetQuestions
@@ -1435,7 +1474,13 @@ html:has(.te-page) { scrollbar-gutter: stable; }
         'rapid-hints': 'sit-one-line',
         'prerequisite-gap': 'warm-up-prereq',
         'warm-up-not-cleared': 'retry-warm-up',
-        default: 'watch-one-problem'
+        default: 'watch-one-problem',
+        // the check-up row (step N): one move for each Start here skill, by why it is there ('missed' becomes
+        // 'checkup-missed-under' when a skill it needs is also Start here or was not checked)
+        'checkup-new': 'first-teach',
+        'checkup-not-sure': 'watch-one-problem',
+        'checkup-missed': 'redo-aloud',
+        'checkup-missed-under': 'prerequisite-first'
       }
     }
   };
