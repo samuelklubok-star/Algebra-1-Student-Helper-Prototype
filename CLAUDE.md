@@ -285,6 +285,24 @@ the student fixes it themselves. See `README.md` for the full picture and
   checks the typed final answer with `StepCheck.check` (finished = knows), never shows a verdict, and marks the known
   skills done with source 'diagnostic'. Ids and true / false only; memory only. UMD (`window.StepCheckDiagnostic`),
   plain ES5. Tested by `test/diagnostic.js`.
+- Step N, the quick check-up (the default, `diagnostic.mode: 'quick'`; 'full' is the check-up above, unchanged, behind
+  "Full check-up" in the tutor view): `src/diagnostic.js` `quick` (`plan`, `init`, `act`, `result`, `minutes`, `route`).
+  One card per skill along short chains (`diagnostic.quick.spine`, each skill a prerequisite of the next; `branches`,
+  `entry`, `perBranch`): an easy warm-up card, then the entry about the middle; "I can do this" opens one typed question
+  (`StepCheck.check`: finished = right); a first miss asks a second item at the same level, a second miss marks only that
+  skill "not yet" and steps down once; "Not sure" / "New to me" step down a card; at the bottom "Want to try one
+  anyway?" (Yes / Skip). Credit in quick mode: the skill asked; the level below only after a second right answer
+  confirms it (higher in the chain, a gate question or a probe). A gate question (no card) asks about the prerequisite
+  that keeps a Start here skill locked, unless a Start here from an earlier region sits under it. `result()` gives what
+  to mark done and `startHere` (never locked, lowest first). At most 6 questions and 10 cards; region checks
+  (`diagnostic.region`) run the same rules on one region's chain. `src/app.js` (`renderQuick`, `qc…`) shows the cards in
+  `#tree-diag`, the shared line "Got it. We'll work on this one together." at every region's end, the done screen (Start
+  here, "Show your teacher" before any problem, Keep going), `tree.startHere` (memory only, at most 3 shown, on the tree
+  and first on the path via `game.path`'s fifth argument, "You are here" follows it; emptied by a save code), the region
+  check's quiet offer in a region's header (`tree-explorer.js` `regionNote` / `onRegionTap`: only after a world-map tap,
+  once a visit, "Not now") and "Check this region" in the panel. The hand-off card's check-up row is `src/progress.js`
+  `handoff().checkup`. `test/quick-sim.js` holds the simulation (settings A to E); `scripts/quick-checkup-sim.js` prints
+  their tables; `test/diagnostic.js` checks the bars (the misses it allows are listed in it and in the PR).
 - `src/unlock.js` – the unlock check for a locked skill (small steps, part 2, section 6): `plan(cat, state, id, {items, used,
   problems})` (the target, then its prerequisites not done, nearest first; questions from the check-up item pool, the keys
   asked skipped on a retake), `next()`, `question()`, `answer()`, `stop()`, `result()` (passed when every target question

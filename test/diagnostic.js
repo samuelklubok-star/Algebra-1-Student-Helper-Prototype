@@ -393,10 +393,14 @@ const Qp = QK.plan(cat, D.problems, { items: ITEMS });
     while (g.screen.kind !== 'done' && guard2++ < 80) {
       const s2 = g.screen;
       if (s2.kind === 'question' && s2.gate) seenGate = s2;
-      g = act(g, s2.kind === 'card' ? { type: 'rate', value: s2.branch === 'linear-functions' ? 'new' : 'new' } : s2.kind === 'anyway' ? { type: 'anyway', yes: false } : s2.kind === 'question' ? { type: 'answer', right: knows.has(s2.skill) } : { type: 'next' });
+      g = act(g, s2.kind === 'card' ? { type: 'rate', value: knows.has(s2.skill) ? 'can' : 'new' } : s2.kind === 'anyway' ? { type: 'anyway', yes: false } : s2.kind === 'question' ? { type: 'answer', right: knows.has(s2.skill) } : { type: 'next' });
     }
     ok(!!seenGate && !Qp.chains[seenGate.branch].includes(seenGate.skill), `a gate question on a prerequisite outside the chain, no card (${seenGate && seenGate.skill})`);
     ok(L.length === 3, 'Lines and graphs chain: three skills');
+    // a student who taps "New to me" everywhere gets no gate question: the Start here under it comes first anyway
+    let z = QK.init(Qp, {}), zq = 0, guard3 = 0;
+    while (z.screen.kind !== 'done' && guard3++ < 80) { if (z.screen.kind === 'question') zq++; z = act(z, z.screen.kind === 'card' ? { type: 'rate', value: 'new' } : z.screen.kind === 'anyway' ? { type: 'anyway', yes: false } : z.screen.kind === 'question' ? { type: 'answer', right: false } : { type: 'next' }); }
+    ok(zq === 0 && QK.result(Qp, z).startHere.length === 1, `"New to me" and Skip on every card: no question at all, one Start here (${zq} questions)`);
   }
 }
 {

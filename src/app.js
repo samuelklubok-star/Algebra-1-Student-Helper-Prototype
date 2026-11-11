@@ -4069,7 +4069,7 @@
     G.state = DG.answer(tree.diagPlan, G.state, G.current, knows);
     diagNext();
   }
-  function renderDiag(focus) {
+  function renderDiagFull(focus) {
     var el = clear($('tree-diag'));
     el.hidden = !diagReady();
     if (el.hidden) return;
@@ -4111,6 +4111,267 @@
       h('button', { type: 'button', class: 'btn btn--ghost', id: 'diag-skip', onclick: function () { diagAnswer(true); } }, t('diag-skip')),
       h('button', { type: 'button', class: 'btn btn--quiet', id: 'diag-stop', onclick: function () { diagFinish(true); } }, t('diag-stop'))));
     if (focus) input.focus();
+  }
+
+  // ---- the quick check-up (step N): diagnostic.mode 'quick' (the default; 'full' keeps the 17-question check-up above,
+  // and the tutor view can switch to it). StepCheckDiagnostic.quick (src/diagnostic.js) walks short chains with one card
+  // per skill ("I can do this" / "Not sure" / "New to me"); "I can do this" opens one typed question that the math engine
+  // checks (finished = right). The page never shows a verdict: every region ends with the same line. The done screen marks
+  // the skills found as done (source 'diagnostic', checked once: the node panel says so until a problem there is solved),
+  // and offers "Start here" (tree.startHere: at most quick.maxStartHere shown, lowest first, never a locked skill; memory
+  // only; emptied by a save code), "Show your teacher" (the hand-off card's check-up row) and "Keep going" after "Stop for
+  // now". Region checks run the same cards along one region's chain, from a quiet offer in the region's header (once a
+  // visit, only after a tap on the world map) or the node panel's "Check this region". Nothing is stored or sent.
+  var QK = DG && DG.quick;
+  function qcMode() { return tree.diagForce || (DG && DG.config && DG.config.mode) || 'quick'; }
+  function qcReady() { return !!(diagReady() && QK); }
+  function qcIsDone(id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }
+  function qcDoneMap() { var m = {}; tree.cat.ids.forEach(function (id) { if (qcIsDone(id)) m[id] = true; }); return m; }
+  // the plans, one per region check and one for the quick start, made once a visit (the items asked are passed to init)
+  function qcPlan(region) {
+    var P0 = tree.qcPlans || (tree.qcPlans = {}), k = region || '*';
+    return P0[k] || (P0[k] = QK.plan(tree.cat, D.problems, { items: diagItems(), region: region || null }));
+  }
+  function qcRunning() { return !!(tree.qc && !tree.qc.finished); }
+  function qcBusy() { return qcRunning() || !!(tree.diag && !tree.diag.finished && tree.diag.current) || !!(tree.unlock && !tree.unlock.finished); }
+  function qcCfg() { return (DG && DG.config && DG.config.quick) || {}; }
+  // the skill's student description cut to its first sentence (the card's heading)
+  function qcFirstSentence(id) {
+    var sk = MAP.filter(function (x) { return x.id === id; })[0], d = sk ? String(skillDescription(sk) || '') : '';
+    var m = /^[\s\S]*?[.!?](\s|$)/.exec(d);
+    return (m ? m[0] : d).trim() || skillName(id);
+  }
+  function qcStart(region) {
+    tree.diagUsed = tree.diagUsed || {};
+    var Q = qcPlan(region);
+    tree.qc = { Q: Q, st: QK.init(Q, { done: qcDoneMap(), used: tree.diagUsed }), region: region || null, note: '', typed: '', again: false, finished: false, stopped: false, marked: 0, teacher: false, otherOpen: false };
+    if (tree.qc.st.screen.kind === 'done') { qcFinish(); return; }
+    renderTree();
+    renderQuick(true);
+  }
+  function qcAct(action) {
+    var Gq = tree.qc;
+    if (!Gq) return;
+    Gq.st = QK.act(Gq.Q, Gq.st, action);
+    Gq.note = ''; Gq.typed = ''; Gq.again = false;
+    if (Gq.st.screen.kind === 'done') { qcFinish(); return; }
+    renderQuick(true);
+  }
+  // the Start here list: the skills from every check-up of this visit, lowest first, done ones dropped
+  function qcStartHere() {
+    if (!tree.startHere || !progReady()) return [];
+    return tree.startHere.filter(function (s) { return !qcIsDone(s.id); });
+  }
+  // the ones shown (on the tree, on the done screen, on the path): open or worked on, at most maxStartHere
+  function qcShown() {
+    return qcStartHere().filter(function (s) { var st = nodeStatus(s.id); return st === 'open' || st === 'working'; }).slice(0, qcCfg().maxStartHere || 3);
+  }
+  function qcShownIds() { return qcShown().map(function (s) { return s.id; }); }
+  function qcFinish() {
+    var Gq = tree.qc, Q = Gq.Q, st = Gq.st, M = treeModel();
+    var res = QK.result(Q, st, { route: M ? function (x) { return TE.route(M, x); } : null });
+    var before = tree.cat.ids.filter(qcIsDone).length;
+    progSendMany(res.known.filter(function (id) { return tree.cat.byId[id] && !qcIsDone(id); }).map(function (id) { return { type: 'mark-done', id: id, source: 'diagnostic' }; }));
+    Gq.marked = tree.cat.ids.filter(qcIsDone).length - before;
+    Gq.finished = true; Gq.stopped = !!st.stopped; Gq.result = res;
+    // what the check-ups found this visit (memory only): for the teacher card, the tutor view and the region offers
+    var F = tree.qcFound || (tree.qcFound = { right: [], credited: [], canThen: [], newTo: [], units: {} });
+    res.right.forEach(function (id) { if (F.right.indexOf(id) < 0) F.right.push(id); F.units[unitOf(id)] = true; });
+    res.credited.forEach(function (id) { if (F.credited.indexOf(id) < 0 && F.right.indexOf(id) < 0) F.credited.push(id); });
+    res.canThenStart.forEach(function (id) { if (F.canThen.indexOf(id) < 0) F.canThen.push(id); });
+    res.ratings['new'].forEach(function (id) { if (F.newTo.indexOf(id) < 0) F.newTo.push(id); });
+    var list = (tree.startHere || []).slice();
+    res.startHere.forEach(function (s) { if (!list.some(function (x) { return x.id === s.id; })) list.push({ id: s.id, reason: s.reason }); });
+    var TC = window.StepCheckTreeConfig || {}, order = [TC.roots || 'foundations'].concat(TC.branches || []);
+    list.sort(function (a, b) { return (Q.gdepth[a.id] || 0) - (Q.gdepth[b.id] || 0) || order.indexOf(unitOf(a.id)) - order.indexOf(unitOf(b.id)) || (a.id < b.id ? -1 : 1); });
+    tree.startHere = list;
+    renderTree();
+    renderSession();   // an open teacher card on the Practice tab follows the record (Part 2, item 1)
+    renderQuick(true);
+  }
+  // the answer box's phone keys ("More keys"), as on the Practice tab: the first keys, the rest behind the toggle
+  function qcKeys() {
+    var box = h('div', { class: 'keys qc-keys' + (tree.qcKeysOpen ? ' is-open' : ''), id: 'qc-keys', role: 'group', 'aria-label': t('qc-turn') }), first = NXC.keyboard.first || [];
+    KEYS.forEach(function (k) {
+      var label = k[0] === 'key-or' ? t('key-or') : k[0];
+      var b = h('button', { type: 'button', class: 'key' + (first.indexOf(k[0]) >= 0 ? ' key--first' : ' key--more'), 'aria-label': t('key-insert', { k: label }) }, label);
+      b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      b.addEventListener('click', function () {
+        var el = $('qc-answer');
+        if (!el) return;
+        var a0 = el.selectionStart == null ? el.value.length : el.selectionStart, b0 = el.selectionEnd == null ? a0 : el.selectionEnd;
+        el.value = el.value.slice(0, a0) + k[1] + el.value.slice(b0);
+        el.focus();
+        try { el.setSelectionRange(a0 + k[1].length, a0 + k[1].length); } catch (e) { /* fine */ }
+      });
+      box.appendChild(b);
+    });
+    var more = h('button', { type: 'button', class: 'key keys-toggle', id: 'qc-keys-more', 'aria-expanded': tree.qcKeysOpen ? 'true' : 'false', 'aria-controls': 'qc-keys' }, t(tree.qcKeysOpen ? 'keys-fewer' : 'keys-more'));
+    more.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    more.addEventListener('click', function () {
+      tree.qcKeysOpen = !tree.qcKeysOpen;
+      var el = $('qc-answer'), typed = el ? el.value : '';
+      renderQuick(false);
+      if ($('qc-answer')) $('qc-answer').value = typed;
+      if ($('qc-keys-more')) $('qc-keys-more').focus();
+    });
+    box.appendChild(more);
+    return box;
+  }
+  function qcAnswer(notSure) {
+    var Gq = tree.qc, s = Gq && Gq.st.screen, input = $('qc-answer');
+    if (!s || s.kind !== 'question') return;
+    if (notSure) { qcAct({ type: 'answer', right: false }); return; }   // "Not sure yet" counts as a miss
+    var text = input ? input.value.trim() : '';
+    if (!text) { Gq.note = 'diag-empty'; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
+    var r = S.check(s.text, [text]);
+    // an answer the checker can't read, or a step on the way, gets one more try (as in the full check-up)
+    if (!r.ok || r.state === 'unreadable') { Gq.typed = text; Gq.note = 'diag-unreadable'; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
+    if (r.state === 'incomplete' && !Gq.again) { Gq.typed = text; Gq.note = 'diag-incomplete'; Gq.again = true; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
+    qcAct({ type: 'answer', right: r.state === 'complete' });
+  }
+  // one button with an icon (hidden from screen readers) and its words
+  function qcBtn(id, cls, icon, words, fn) {
+    return h('button', { type: 'button', class: 'btn qc-btn ' + cls, id: id, onclick: fn }, icon ? h('span', { class: 'qc-btn__icon', 'aria-hidden': 'true', text: icon }) : null, h('span', { text: words }));
+  }
+  function qcFoot(box) {
+    var Gq = tree.qc, row = h('div', { class: 'qc-foot' });
+    if (Gq.st.hist.length) row.appendChild(qcBtn('qc-back', 'btn--quiet', '↶', t('qc-back'), function () { qcAct({ type: 'back' }); }));
+    row.appendChild(qcBtn('qc-stop', 'btn--quiet', '❚❚', t('qc-stop'), function () { qcAct({ type: 'stop' }); }));
+    box.appendChild(row);
+  }
+  function renderDiag(focus) {
+    if (qcMode() === 'full' || !QK) { renderDiagFull(focus); return; }
+    renderQuick(focus);
+  }
+  function renderQuick(focus) {
+    var el = clear($('tree-diag'));
+    el.hidden = !qcReady();
+    if (el.hidden) return;
+    el.setAttribute('aria-label', t('qc-aria'));
+    el.classList.add('qc');
+    var Gq = tree.qc, head = null;
+    if (!Gq || (Gq.finished && Gq.closed)) {
+      var any = tree.cat.ids.some(qcIsDone), Q0 = qcPlan(null);
+      el.appendChild(h('h3', { text: any ? t('qc-again-title') : t('qc-title') }));
+      el.appendChild(h('p', { text: any ? t('qc-again-text') : t('qc-intro', { minutes: QK.minutes(Q0) }) }));
+      el.appendChild(h('button', { type: 'button', class: any ? 'btn btn--ghost qc-btn' : 'btn btn--primary qc-btn', id: 'qc-start', onclick: function () { qcStart(null); } }, any ? t('qc-again') : t('qc-start')));
+      return;
+    }
+    if (Gq.region) el.appendChild(h('p', { class: 'eyebrow qc-region', text: t('qc-region-title', { region: branchName(Gq.region) }) }));
+    if (Gq.finished) { renderQuickDone(el, focus); return; }
+    var s = Gq.st.screen, max = Gq.Q.maxCards;
+    if (s.kind === 'card') {
+      el.appendChild(h('p', { class: 'diag-count qc-count', id: 'qc-count', text: t('qc-count', { n: s.n, max: max }) }));
+      head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, text: qcFirstSentence(s.skill) });
+      el.appendChild(head);
+      el.appendChild(h('p', { class: 'qc-ask', text: t('qc-ask') }));
+      if (s.sample) el.appendChild(h('div', { class: 'qc-sample' }, h('p', { class: 'qc-sample__label', text: t('qc-example') }), h('p', { class: 'diag-problem qc-sample__problem', id: 'qc-sample', 'data-key': s.sample.key }, problemNodes(s.sample.text, s.sample.textEs))));
+      el.appendChild(h('div', { class: 'qc-choices', role: 'group', 'aria-labelledby': 'qc-head' },
+        qcBtn('qc-can', 'btn--primary', '✓', t('qc-can'), function () { qcAct({ type: 'rate', value: 'can' }); }),
+        qcBtn('qc-not-sure', 'btn--ghost', '?', t('qc-not-sure'), function () { qcAct({ type: 'rate', value: 'not-sure' }); }),
+        qcBtn('qc-new', 'btn--ghost', '✦', t('qc-new'), function () { qcAct({ type: 'rate', value: 'new' }); })));
+      qcFoot(el);
+    } else if (s.kind === 'question') {
+      el.appendChild(h('p', { class: 'diag-count qc-count', id: 'qc-count', text: t('qc-count', { n: Math.max(1, Gq.st.cards), max: max }) }));
+      head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, 'data-kind': s.gate ? 'gate' : s.probe ? 'probe' : s.retry ? 'retry' : 'question', text: t('qc-turn') });
+      el.appendChild(head);
+      el.appendChild(h('p', { class: 'diag-problem', id: 'qc-problem', 'data-key': s.key }, problemNodes(s.text, s.textEs)));
+      el.appendChild(h('p', { class: 'field-note', id: 'qc-prompt', text: t('diag-prompt') }));
+      var input = h('input', { type: 'text', id: 'qc-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+        'aria-label': t('diag-answer-aria'), 'aria-describedby': 'qc-problem qc-prompt' + (Gq.note ? ' qc-note' : ''), placeholder: t('diag-placeholder') });
+      input.value = Gq.typed || '';
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); qcAnswer(false); } });
+      el.appendChild(input);
+      el.appendChild(qcKeys());
+      if (Gq.note) el.appendChild(h('p', { class: 'field-note diag-note', id: 'qc-note', role: 'status', text: t(Gq.note) }));
+      el.appendChild(h('div', { class: 'qc-choices' },
+        qcBtn('qc-submit', 'btn--primary', '→', t('diag-submit'), function () { qcAnswer(false); }),
+        qcBtn('qc-notsure-yet', 'btn--ghost', '?', t('diag-skip'), function () { qcAnswer(true); })));
+      qcFoot(el);
+    } else if (s.kind === 'anyway') {
+      head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, text: t('qc-anyway') });
+      el.appendChild(head);
+      el.appendChild(h('p', { class: 'qc-ask', text: qcFirstSentence(s.skill) }));
+      el.appendChild(h('div', { class: 'qc-choices' },
+        qcBtn('qc-yes', 'btn--primary', '✓', t('qc-yes'), function () { qcAct({ type: 'anyway', yes: true }); }),
+        qcBtn('qc-skip', 'btn--ghost', '→', t('qc-skip'), function () { qcAct({ type: 'anyway', yes: false }); })));
+      qcFoot(el);
+    } else if (s.kind === 'end') {
+      // the same line on every path: a miss, "Not sure", "New to me" or a climb that stopped reveal nothing
+      head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-end': s.branch, text: t('qc-end') });
+      el.appendChild(head);
+      el.appendChild(h('div', { class: 'qc-choices' }, qcBtn('qc-next', 'btn--primary', '→', t('qc-next'), function () { qcAct({ type: 'next' }); })));
+      qcFoot(el);
+    }
+    if (focus && head) head.focus();
+  }
+  function renderQuickDone(el, focus) {
+    var Gq = tree.qc, n = Gq.marked, shown = qcShown();
+    var title = h('h3', { id: 'qc-done', class: 'qc-head', tabindex: '-1', text: n > 1 ? t('qc-done-some', { n: n }) : n === 1 ? t('qc-done-one') : t('qc-done-none') });
+    el.appendChild(title);
+    if (Gq.stopped) el.appendChild(h('p', { text: t('qc-stopped') }));
+    var acts = h('div', { class: 'qc-done-acts' });
+    // one big "Start here", the others collapsed; else the first open skill on the path
+    var first = shown[0] ? shown[0].id : (gameReady() ? gamePath() : tree.cat.ids).filter(function (id) { var st = nodeStatus(id); return st === 'open' || st === 'working'; })[0];
+    if (first) acts.appendChild(qcBtn('qc-go', 'btn--primary qc-go', '▶', t('qc-start-here', { skill: skillName(first) }), function () { tree.qc.closed = true; renderQuick(false); practiceSkill(first); }));
+    if (Gq.stopped) acts.appendChild(qcBtn('qc-resume', 'btn--ghost', '→', t('qc-keep-going'), function () { Gq.finished = false; Gq.stopped = false; qcAct({ type: 'resume' }); }));
+    el.appendChild(acts);
+    if (shown.length > 1) {
+      var det = h('details', { class: 'qc-others', id: 'qc-others' }, h('summary', { text: t('qc-others') }));
+      if (Gq.otherOpen) det.setAttribute('open', '');
+      det.addEventListener('toggle', function () { Gq.otherOpen = det.open; });
+      var ul = h('ul');
+      shown.slice(1).forEach(function (sh) { ul.appendChild(h('li', null, qcBtn('qc-other-' + sh.id, 'btn--quiet', '▶', t('qc-start-here', { skill: skillName(sh.id) }), function () { tree.qc.closed = true; renderQuick(false); practiceSkill(sh.id); }))); });
+      det.appendChild(ul);
+      el.appendChild(det);
+    }
+    // "Show your teacher": the hand-off card, even before any problem is finished
+    var row = h('div', { class: 'qc-foot' });
+    if (hoReady()) row.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ho-show', id: 'qc-teacher', 'aria-expanded': Gq.teacher ? 'true' : 'false', 'aria-controls': Gq.teacher ? 'ho-card-qc' : null,
+      onclick: function () { Gq.teacher = !Gq.teacher; renderQuick(false); var tg = Gq.teacher ? $('ho-card-qc') && $('ho-card-qc').querySelector('.ho-card__title') : $('qc-teacher'); if (tg) tg.focus(); } }, t('ho-show')));
+    row.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'qc-close', onclick: function () {
+      Gq.closed = true; renderQuick(false);
+      var at = qcShownIds()[0] || first;
+      if (at) focusSkill(at);
+    } }, t('diag-close')));
+    el.appendChild(row);
+    if (Gq.teacher) { var hc = hoCard({ id: 'ho-card-qc', close: function () { Gq.teacher = false; renderQuick(false); if ($('qc-teacher')) $('qc-teacher').focus(); } }); if (hc) el.appendChild(hc); }
+    if (focus) title.focus();
+  }
+  // the region check's quiet offer in a region's header (src/tree-explorer.js regionNote): only after a tap on that region
+  // on the world map, when no skill there was answered right in a check-up, no Start here skill sits below it, no save
+  // code was loaded, no other offer was shown this visit, "Not now" was not pressed, and no check is open
+  function qcRegionLive(u) {
+    var c = ((qcCfg().spine || {})[u] || []).filter(function (id) { return tree.cat.byId[id]; });
+    return c.length > 0 && c.some(function (id) { return !qcIsDone(id); });
+  }
+  function qcBelow(u) {
+    var M = treeModel(), sh = qcShownIds();
+    if (!M || !sh.length) return false;
+    var under = {};
+    tree.cat.ids.forEach(function (id) { if (unitOf(id) === u) { under[id] = true; TE.ancestors(M, id).forEach(function (a) { under[a] = true; }); } });
+    return sh.some(function (id) { return under[id]; });
+  }
+  function qcOfferOk(u) {
+    var O = tree.qcOffer || (tree.qcOffer = { shown: null, off: false });
+    return qcMode() === 'quick' && qcReady() && tree.qcTapped === u && !O.off && (!O.shown || O.shown === u) && !tree.codeLoaded && !qcBusy() &&
+      !(tree.qcFound && tree.qcFound.units[u]) && !qcBelow(u) && qcRegionLive(u) && !(NM && NM.active && NM.phase !== 'done');
+  }
+  function qcRegionNote(u) {
+    if (!progReady() || !qcOfferOk(u)) return null;
+    tree.qcOffer.shown = u;
+    var Qr = qcPlan(u);
+    return h('div', { class: 'qc-offer', id: 'qc-offer', 'data-unit': u },
+      h('p', { class: 'qc-offer__text' }, h('span', { 'aria-hidden': 'true', text: '◇ ' }), t('qc-region-offer', { minutes: QK.minutes(Qr) })),
+      h('div', { class: 'qc-offer__acts' },
+        h('button', { type: 'button', class: 'btn btn--ghost qc-btn', id: 'qc-offer-go', onclick: function () { qcStart(u); } }, t('qc-region-go')),
+        h('button', { type: 'button', class: 'btn btn--quiet qc-btn', id: 'qc-offer-no', onclick: function () {
+          tree.qcOffer.off = true;   // no more automatic offers this visit; the node panel's button stays
+          if (tree.x) tree.x.renderView();
+          var b = document.querySelector('[data-key="nav-map"]');
+          if (b) b.focus();
+        } }, t('qc-region-not-now'))));
   }
 
   // ---- the unlock check for a locked skill (part 2, section 6): StepCheckUnlock (src/unlock.js) plans a few typed
@@ -4234,6 +4495,7 @@
     if (sn.streak > m.streak) { m.streak = sn.streak; m.streakDay = sn.day; }
     if (gameReady()) gameAbilities();
     tree.saveNote = { key: 'save-loaded', n: sn.done.length };
+    tree.startHere = []; tree.codeLoaded = true;   // step N: after a save code the path works as before, and no region check is offered
     tree.saveTyped = '';
     if (tree.onLoaded) tree.onLoaded(sn);
     renderTree();
@@ -4278,7 +4540,7 @@
   function gameWeights() { return tree.weights || (tree.weights = GM.weights(MAP)); }
   function unitOf(id) { var n = treeIndex()[id]; return n ? n.unit : null; }
   function gameXp(kind) { if (gameReady()) tree.meta = GM.xp(tree.meta, kind); }
-  function gamePath() { return GM.path(tree.cat.ids, gameWeights(), function (id) { return PG.status(tree.cat, tree.prog, id, today()); }, isStuckId); }   // never a stuck skill (item 4a)
+  function gamePath() { return GM.path(tree.cat.ids, gameWeights(), function (id) { return PG.status(tree.cat, tree.prog, id, today()); }, isStuckId, qcMode() === 'quick' && QK ? qcShownIds() : []); }   // never a stuck skill (item 4a)
   function leastFresh() {
     var best = null, bestDay = null;
     tree.cat.ids.forEach(function (id) {
@@ -4516,7 +4778,8 @@
     'sit-one-line': 'sit with the student for one line', 'prerequisite-first': 'go one skill down the tree: practice the prerequisite first',
     'warm-up-prereq': 'a 2-minute warm-up on the foundation skill, then back to this one', 'area-model': 'draw the area model together, then watch one problem',
     'redo-aloud': 'have the student redo one line aloud while you watch', 'retry-warm-up': 'retry the warm-up questions together on paper',
-    'watch-one-problem': 'watch one problem start to finish' };
+    'watch-one-problem': 'watch one problem start to finish', 'first-teach': 'teach this move from the start, then watch one problem' };
+  var HO_REASONS = { missed: 'missed', 'not-sure': 'not sure', 'new': 'new to them' };
   var HO_FLAGS = { 'same-mistake': 'the same mistake {n} times', 'warm-up-not-cleared': 'a warm-up that did not clear it', 'rapid-hints': 'rapid hint clicks',
     'prerequisite-gap': 'a prerequisite gap (a foundation skill)', stuck: 'stuck (many tries, no solve alone)' };
   var hoLast = { key: null, at: 0 };   // the last hint rung asked: which problem and when it landed, for the interval only
@@ -4549,7 +4812,10 @@
     });
     (tree.mistakes || []).forEach(function (m) { if (m.practiced && m.skill) warm.push({ skill: m.skill, mistake: m.type, cleared: !!m.cleared }); });
     MAP.forEach(function (s) { units[s.id] = s.unit; });
-    return { cameUp: cameUp, warmups: warm, rapid: tree.rapid || {}, units: units };
+    var X = { cameUp: cameUp, warmups: warm, rapid: tree.rapid || {}, units: units };
+    // step N: the check-up row (what the quick check-ups found this visit, and the Start here skills)
+    if (tree.qcFound || (tree.startHere && tree.startHere.length)) { var F0 = tree.qcFound || { right: [], credited: [] }; X.checkup = { right: F0.right.slice(), credited: F0.credited.slice(), startHere: qcStartHere() }; }
+    return X;
   }
   function hoData() { return hoReady() ? PG.handoff(tree.cat, tree.prog, hoExtra(), { today: today() }) : null; }
   function hoRow(id) {
@@ -4598,6 +4864,23 @@
       card.appendChild(ul);
     } else card.appendChild(h('p', { text: 'No skill touched yet this visit.' }));
     card.appendChild(h('p', { class: 'ho-recheck', text: 'Recheck on paper another day: ' + (d.recheck.length ? d.recheck.map(skillNameEn).join('; ') : 'none yet') + '.' }));
+    // step N: the check-up row, neutral (the student is the one showing the card), and one line to copy onto a group sheet
+    var C = d.checkup;
+    if (C) {
+      var cu = h('div', { class: 'ho-checkup', id: (opts && opts.id ? opts.id + '-' : '') + 'checkup' }, h('h4', { text: 'Check-up' }));
+      cu.appendChild(h('p', { class: 'ho-checked', text: 'Checked: answered right: ' + (C.checked.length ? C.checked.map(skillNameEn).join('; ') : 'none') + '.' }));
+      cu.appendChild(h('p', { class: 'ho-credited', text: 'Credited from a right answer: ' + (C.credited.length ? C.credited.map(skillNameEn).join('; ') : 'none') + '.' }));
+      var su = h('ul', { class: 'ho-starting', 'aria-label': 'Starting at' });
+      C.starting.forEach(function (x) { su.appendChild(h('li', { 'data-skill': x.id, 'data-reason': x.reason, text: skillNameEn(x.id) + ' (' + (HO_REASONS[x.reason] || x.reason) + ') — try: ' + hoMoveWords(x.move) })); });
+      cu.appendChild(h('p', { text: 'Starting at:' + (C.starting.length ? '' : ' no place yet.') }));
+      if (C.starting.length) cu.appendChild(su);
+      var line = C.starting.length ? 'Start here: ' + skillNameEn(C.starting[0].id) + ' (' + (HO_REASONS[C.starting[0].reason] || C.starting[0].reason) + ')' : 'Start here: none yet';
+      line += '; also: ' + (C.starting.length > 1 ? C.starting.slice(1).map(function (x) { return skillNameEn(x.id); }).join(', ') : 'none');
+      line += '; checked once, recheck another day: ' + (C.recheck.length ? C.recheck.map(skillNameEn).join(', ') : 'none');
+      cu.appendChild(h('p', { class: 'ho-copy-label', text: 'To copy onto a group sheet:' }));
+      cu.appendChild(h('p', { class: 'ho-copy', id: (opts && opts.id ? opts.id + '-' : '') + 'copy', text: line }));
+      card.appendChild(cu);
+    }
     card.appendChild(h('p', { class: 'field-note', text: 'This visit only; nothing here is stored or sent, and the app does not remember students between visits.' }));
     if (opts && opts.close) card.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'ho-close', onclick: opts.close }, 'Close'));
     return card;
@@ -6131,7 +6414,7 @@
     // a skill that opened keeps its mark until its climb is drawn once (treeDecorate takes it off)
     var M = treeModel(), nowSt = {}, prev = tree.prevStatus || null, marks = { suggest: {}, opened: (tree.marks && tree.marks.opened) || {} };
     var out = TE.realStates(M, { status: function (id) { return (nowSt[id] = nodeStatus(id) || 'open'); }, view: function (id) { return progReady() ? PG.view(tree.cat, tree.prog, id, today()) : null; },
-      next: gameReady() ? gamePath()[0] || null : null });
+      next: gameReady() ? gamePath()[0] || null : null, start: progReady() && QK ? qcShownIds()[0] || null : null });   // "You are here" follows the first Start here (step N)
     if (prev) tree.cat.ids.forEach(function (id) { if (prev[id] === 'locked' && (nowSt[id] === 'open' || nowSt[id] === 'working')) marks.opened[id] = true; });
     tree.prevStatus = nowSt;
     marks.suggest = msMarks();
@@ -6164,6 +6447,13 @@
       btn.appendChild(h('span', { class: 'tree-node__justused' }, h('span', { 'aria-hidden': 'true', text: '◆ ' }), t('us-node-tag')));
       btn.setAttribute('aria-label', (btn.getAttribute('aria-label') || '') + ' ' + t('us-node-tag') + '.');
     }
+    // the quick check-up's Start here (step N): at most quick.maxStartHere at a time, in words as well as its look
+    if (progReady() && QK && qcShownIds().indexOf(id) >= 0) {
+      btn.classList.add('tree-node--start');
+      btn.setAttribute('data-start-here', 'true');
+      btn.appendChild(h('span', { class: 'tree-node__start' }, h('span', { 'aria-hidden': 'true', text: '▶ ' }), t('qc-tag')));
+      btn.setAttribute('aria-label', (btn.getAttribute('aria-label') || '') + ' ' + t('qc-tag') + '. ' + t('qc-tag-aria'));
+    }
     if (tree.review || tree.tutor) {
       var bits = [];
       if (tree.review) { var p = skillProblems()[id], count = p ? p.main.length + p.also.length : 0; bits.push(id + ' · ' + count + (count === 1 ? ' problem' : ' problems')); }
@@ -6191,7 +6481,8 @@
     tree.x = TE.mount(document, null, { mode: 'student', root: $('tree-explorer'), model: treeModel(), lang: lang, t: t, start: start,
       states: treeStates, details: renderTreeDetails, decorate: treeDecorate, markers: treeMarkers,
       onShow: function () { if (tree.view !== 'tree') showView('tree', false, true); },
-      onSelect: function (id) { tree.selected = id; } });
+      onSelect: function (id) { tree.selected = id; },
+      onRegionTap: function (u) { tree.qcTapped = u; }, regionNote: qcRegionNote });   // the region check's offer (step N)
     tree.xLang = lang;
     return tree.x;
   }
@@ -6213,7 +6504,8 @@
     renderTreeLegend();
     renderNameBar();   // naming the skills (Part B): the bar over the tree while picking
     renderGame();
-    if (!tree.diag || tree.diag.finished) renderDiag();   // a question in progress keeps its input as it is
+    // a question in progress keeps its input as it is
+    if (qcMode() === 'full' || !QK ? !tree.diag || tree.diag.finished : !(qcRunning() && tree.qc.st.screen.kind === 'question')) renderDiag();
     if (!document.activeElement || !$('tree-save').contains(document.activeElement)) renderSave();   // typing a code: left as it is
   }
   function renderTreeLegend() {
@@ -6286,7 +6578,11 @@
       if (v.status === 'open' || v.status === 'working' || v.status === 'refresh' || v.unlocked && v.status === 'locked') {
         stBox.appendChild(h('button', { type: 'button', class: 'btn btn--primary tree-practice', onclick: function () { practiceSkill(n.id); } }, t('tree-practice')));
       }
+      // step N: a check-up credit is checked once, until a problem of the skill is solved
+      if ((v.status === 'done' || v.status === 'refresh') && v.source === 'diagnostic' && !v.clean) stBox.appendChild(h('p', { class: 'tree-status__note qc-checked', 'data-checked-once': 'true', text: t('qc-node-checked') }));
       el.appendChild(stBox);
+      // the region check from the panel: always there in quick mode (no check open), whatever the automatic offer did
+      if (qcMode() === 'quick' && qcReady() && !qcBusy() && qcRegionLive(n.unit)) el.appendChild(h('p', { class: 'qc-panel' }, h('button', { type: 'button', class: 'btn btn--ghost qc-btn', id: 'qc-region-panel', 'data-unit': n.unit, onclick: function () { qcStart(n.unit); } }, h('span', { 'aria-hidden': 'true', text: '◇ ' }), t('qc-region-go'))));
       // naming the skills (Part B): this visit's count for the node (a close pick counts half)
       if (v.named > 0) el.appendChild(h('p', { class: 'tree-named', 'data-named': nmNumber(v.named) }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-node', { n: nmNumber(v.named) })));
     }
@@ -6390,6 +6686,18 @@
     el.appendChild(h('p', { text: T2.done.length ? T2.done.map(skillNameEn).join('; ') : 'None yet.' }));
     if (T2.unlocked.length) { el.appendChild(h('h4', { text: 'Unlocked by you' })); el.appendChild(h('p', { text: T2.unlocked.map(skillNameEn).join('; ') })); }
     renderTutorMistakes(el);
+    // the quick check-up (step N), tutor only (never on the card): what the self-ratings did, and the full check-up
+    if (QK) {
+      var F = tree.qcFound || { canThen: [], newTo: [] };
+      el.appendChild(h('h4', { text: 'Quick check-up (tutor view only)' }));
+      el.appendChild(h('p', { id: 'qc-tutor-can', text: 'Picked I can do this, then started here: ' + (F.canThen.length ? F.canThen.map(skillNameEn).join('; ') : 'none') + '.' }));
+      el.appendChild(h('p', { id: 'qc-tutor-new', text: 'Picked New to me: ' + (F.newTo.length ? F.newTo.map(skillNameEn).join('; ') : 'none') + '.' }));
+      el.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'qc-full', disabled: qcBusy(), onclick: function () {
+        tree.diagForce = qcMode() === 'full' ? null : 'full';
+        renderTree();
+        var b = $('qc-full'); if (b) b.focus();
+      } }, qcMode() === 'full' ? 'Back to the quick check-up' : 'Full check-up (up to ' + ((DG.config || {}).maxQuestions || 17) + ' questions)'));
+    }
     var xl = tree.exampleLog || {}, xs = Object.keys(xl).sort(function (a, b) { return xl[b] - xl[a]; });
     el.appendChild(h('h4', { text: 'Worked examples this visit, by skill' }));
     el.appendChild(h('p', { text: xs.length ? xs.map(function (id) { return skillName(id) + ' (' + xl[id] + ')'; }).join(', ') : 'None yet this visit.' }));

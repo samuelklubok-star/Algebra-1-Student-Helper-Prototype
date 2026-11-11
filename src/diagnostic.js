@@ -367,9 +367,17 @@
     }
     return { at: x, open: false, gate: null };
   }
+  // no gate when a region before it already has a Start here under this one: that place comes first anyway, so the
+  // question would only add to the student's load (a student who taps "New to me" everywhere gets none)
   function qGate(Q, st, b) {
     var isDone = function (x) { return st.decided[x] === true; }, cand = qCandidate(Q, st, b, isDone);
-    return cand ? qDescend(Q, st, cand.id, isDone).gate : null;
+    if (!cand) return null;
+    var under = Q.P.all[cand.id] || [];
+    for (var j = 0; j < Q.order.length && Q.order[j] !== b; j++) {
+      var c0 = qCandidate(Q, st, Q.order[j], isDone);
+      if (c0 && (has(under, c0.id) || has(under, qDescend(Q, st, c0.id, isDone).at))) return null;
+    }
+    return qDescend(Q, st, cand.id, isDone).gate;
   }
   function qEnd(Q, st) {
     var b = st.b.id, g = Q.gates === 'now' && st.questions < Q.maxQuestions ? qGate(Q, st, b) : null;
@@ -469,6 +477,15 @@
       var prev = copy(state.hist[state.hist.length - 1]);
       prev.hist = state.hist.slice(0, -1);
       prev.used = copy(used);   // an item asked stays used: a question answered is never asked again
+      prev.answeredKeys = copy(state.answeredKeys || {});
+      var ps = prev.screen;
+      if (ps && ps.kind === 'question' && prev.answeredKeys[ps.key]) {
+        // back to a question already answered: the same skill with a fresh item, or one more step back when none is left
+        var fresh = (Q.items[ps.skill] || []).filter(function (it) { return !prev.used[it.key]; })[0];
+        if (!fresh) return quickAct(Q, prev, { type: 'back' });
+        prev.used[fresh.key] = true;
+        prev.screen = merge(ps, { key: fresh.key, text: fresh.text, textEs: fresh.textEs });
+      }
       return prev;
     }
     var bare = {}, key;
@@ -501,6 +518,8 @@
     }
     if (a.type === 'answer' && s.kind === 'question') {
       st.asked.push(id);
+      st.answeredKeys = st.answeredKeys || {};
+      st.answeredKeys[s.key] = true;
       if (s.probe) {
         // a probe: right credits everything still undecided under its root; missed decides nothing
         st.knows[id] = !!a.right;
@@ -574,6 +593,8 @@
       if (!cand) return;
       var x = cand.id, why = cand.why;
       var dn = qDescend(Q, st, x, isDone), at = dn.at;
+      // a locked skill with a Start here from an earlier region under it: that place comes first, so no marker here
+      if (!dn.open && start.some(function (s0) { return has(P.all[at] || [], s0.id) || has(P.all[x] || [], s0.id); })) return;
       if (!dn.open) {
         var r = route(at).filter(function (y) { return y !== x && !isDone(y) && Q.cat.byId[y] && Q.cat.byId[y].canFinish; });
         var fits = r.filter(open), clear = fits.filter(function (y) { return !covered(y); });

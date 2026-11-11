@@ -65,7 +65,32 @@ The two counts (part 2) are totals only: not which problems, not when, not wheth
 
 **What it never holds:** no name, no student number, no school or class, no problem text, no work, no answers, no explanations, no hints, no times of day, nothing about the device. The same progress makes the same code for any student, so a code can't identify who it belongs to. Someone who sees a code learns only which skills are done and those numbers.
 
-**If a code is lost,** the check-up rebuilds most of the tree in about 10 minutes.
+**If a code is lost,** the quick check-up (about 5 minutes) and a region check or two rebuild most of the tree; the tutor
+view's full check-up (17 questions, about 10 minutes) is still there.
+
+## The quick check-up (step N, November 2026)
+
+The skill tree's check-up is now short by default: at most 6 typed questions and 10 cards, shown as "about 5 minutes"
+(6 × 35 seconds + 10 × 8 seconds). Each card names a skill in one sentence with one sample problem and three buttons
+("I can do this", "Not sure", "New to me"); "I can do this" opens one question, answered on paper with only the final
+answer typed and checked by the math engine in the page. A region check (a quiet offer in a region's header, or "Check
+this region" in a skill's panel) runs the same cards along one region, at most 4 questions. The 17-question check-up is
+kept behind "Full check-up" in the tutor view.
+
+**What it keeps, and where:** only in the open page's memory, for the visit: skill ids, true or false for each answer,
+the self-rating tapped on each card, the item keys asked (so a question answered is never asked again), and the "Start
+here" list (skill ids with a reason: missed, not sure or new). Nothing is stored in the browser and nothing is sent. The
+save code is unchanged: it does not carry the Start here list, the self-ratings or the answers (after a code is loaded,
+the Start here list is empty). The class totals are unchanged: the check-up sends nothing, and practice afterwards sends
+the same five fields as before.
+
+**What it shows the teacher:** the hand-off card ("Show your teacher", also on the check-up's done screen before any
+problem is finished) gets a check-up row, kept neutral because the student is the one showing it: the skills checked
+and answered right, the skills credited from a right answer, and where to start, each with its reason and one suggested
+teacher move, ending with one line the teacher can copy onto a group sheet. No score and no count of misses is shown
+anywhere. Which skills the student rated "I can do this" and then started at, and which they rated "New to me", show only
+in the tutor view on the student's own device, never on the card. Every skill the check-up marks done is listed under
+"Recheck on paper another day" (checked once). The card is in the open page only; it is never stored or sent.
 
 
 - **The teacher with the private dashboard link.** The key is after the `#` in the link, so browsers don't send it with the page request, and it never shows up in server logs.

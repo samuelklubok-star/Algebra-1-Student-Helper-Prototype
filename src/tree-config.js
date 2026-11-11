@@ -107,8 +107,8 @@
     // practice under its own done rule. 'graph-choose' and 'graph-compare' (Part 4, item 15a, extension 6): a graph
     // problem that picks a letter (A, B, C) or a function's name (f or g), the engine's guessAs; a compare problem whose
     // answer is a number is not one.
-    // mode (step N, the quick check-up, IN PROGRESS: the page has no cards yet, so it stays 'full' until it does):
-    // 'quick' (the card flow below) or 'full' (the 17-question walk above, unchanged).
+    // mode (step N, the quick check-up): 'quick' (the default: the card flow below) or 'full' (the 17-question walk above,
+    // unchanged; the tutor view's "Full check-up" switches to it for the visit).
     // quick: the quick start (src/diagnostic.js quick). One card per skill ("I can do this" / "Not sure" / "New to me"); "I
     // can do this" opens one typed question. `spine` maps each region to a chain, each skill a prerequisite of the next
     // (test/diagnostic.js checks it); `branches` are the regions the quick start walks, in order; `entry` is where each
@@ -127,7 +127,7 @@
     // region: the region check (a quiet offer in a region's header, or "Check this region" in the node panel): the same
     // cards and rules along that region's chain, at most `maxQuestions` questions and `maxCards` cards; `entry` overrides
     // quick.entry for a region check.
-    diagnostic: { mode: 'full', maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
+    diagnostic: { mode: 'quick', maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
       quick: {
         branches: ['foundations', 'linear-equations', 'expressions', 'linear-functions', 'functions'],
         spine: {

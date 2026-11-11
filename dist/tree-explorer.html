@@ -539,6 +539,33 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .diag-answer { max-width: 22rem; width: 100%; border: 1px solid var(--rule); border-radius: var(--radius); padding: .6rem .8rem; background: var(--sheet); font-size: 1.1rem; min-height: 44px; }
 .diag-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .diag-actions button { min-height: 44px; }
+/* the quick check-up (step N): one card per screen, three labeled buttons with icons, at least 44 px tall */
+.qc .qc-head { font-size: 1.15rem; line-height: 1.35; }
+.qc .qc-ask { font-weight: 600; margin: 0; }
+.qc-sample { border-left: 4px solid var(--pen); padding: .3rem .7rem; background: var(--sheet); border-radius: 6px; }
+.qc-sample__label { margin: 0; font-size: .85rem; color: var(--ink-2); font-weight: 600; }
+.qc-sample__problem { margin: .15rem 0 0; overflow-wrap: anywhere; }
+.qc-choices, .qc-foot, .qc-done-acts, .qc-offer__acts { display: flex; flex-wrap: wrap; gap: .5rem; }
+.qc .qc-btn, .qc-btn { min-height: 44px; display: inline-flex; align-items: center; gap: .4rem; text-align: left; }
+.qc-btn__icon { font-weight: 700; min-width: 1.1em; text-align: center; }
+.qc .qc-go { font-size: 1.05rem; }
+.qc-others summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+.qc-others ul { list-style: none; padding: 0; margin: .3rem 0 0; display: flex; flex-direction: column; gap: .35rem; }
+.qc-keys { display: flex; flex-wrap: wrap; gap: .35rem; }
+.qc-keys .key--more { display: none; }
+.qc-keys.is-open .key--more { display: inline-flex; }
+.qc-region { margin: 0; }
+.qc-offer { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: .4rem 0 .6rem; padding: .45rem .7rem; border: 1px dashed var(--pen); border-radius: 10px; background: var(--pen-soft); }
+.qc-offer__text { margin: 0; font-size: .95rem; }
+.qc-panel { margin: .5rem 0; }
+.tree-node--start { outline: 3px solid var(--pen); outline-offset: 3px; }
+.tree-node__start { display: inline-block; margin-top: .2rem; padding: 0 .45rem; border-radius: 999px; font-size: .78rem; font-weight: 700; color: var(--sheet); background: var(--pen); }
+@media (forced-colors: active) {
+  .qc-sample, .qc-offer { border-color: CanvasText; }
+  .tree-node--start { outline: 3px solid Highlight; }
+  .tree-node__start { forced-color-adjust: none; color: HighlightText; background: Highlight; }
+  .qc-btn { border: 1px solid ButtonText; }
+}
 .save { border: 1px solid var(--rule); border-radius: 12px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .5rem; }
 .save h3 { font-size: 1.05rem; }
 .save-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
@@ -1326,8 +1353,8 @@ html:has(.te-page) { scrollbar-gutter: stable; }
     // practice under its own done rule. 'graph-choose' and 'graph-compare' (Part 4, item 15a, extension 6): a graph
     // problem that picks a letter (A, B, C) or a function's name (f or g), the engine's guessAs; a compare problem whose
     // answer is a number is not one.
-    // mode (step N, the quick check-up, IN PROGRESS: the page has no cards yet, so it stays 'full' until it does):
-    // 'quick' (the card flow below) or 'full' (the 17-question walk above, unchanged).
+    // mode (step N, the quick check-up): 'quick' (the default: the card flow below) or 'full' (the 17-question walk above,
+    // unchanged; the tutor view's "Full check-up" switches to it for the visit).
     // quick: the quick start (src/diagnostic.js quick). One card per skill ("I can do this" / "Not sure" / "New to me"); "I
     // can do this" opens one typed question. `spine` maps each region to a chain, each skill a prerequisite of the next
     // (test/diagnostic.js checks it); `branches` are the regions the quick start walks, in order; `entry` is where each
@@ -1335,15 +1362,18 @@ html:has(.te-page) { scrollbar-gutter: stable; }
     // `perBranch` caps the skills asked in a region (second tries and probes don't count toward it, only toward
     // `maxQuestions`); `maxQuestions` counts every typed question (second tries and probes too), `maxCards` every card.
     // `level`: the item level a card's sample and its question come from (the nearest level with `minItems` items).
-    // `probes`: 'end' serves the credit rule's probes after the last region, while questions are left ('branch': at each
-    // region's end). `gates`: 'now' asks, at a region's end, about a prerequisite that keeps its Start here skill locked
-    // (no card; right credits it; missed moves Start here down to it), 'end' after the last region, false never.
-    // The values below are setting A of the step N report (scripts/quick-checkup-sim.js prints its numbers).
+    // Credit in quick mode: a right answer credits the skill asked; the `credit.levels` skills below it are credited only
+    // when a second right answer confirms them (one higher in the same chain, a gate question or a probe in that region).
+    // `probes`: 'branch' serves the credit rule's probe at the end of its region, while questions are left ('end': after
+    // the last region). `gates`: 'now' asks, at a region's end, about a prerequisite that keeps its Start here skill
+    // locked (no card; right credits it; missed moves Start here down to it), 'end' after the last region, false never.
+    // The values below are setting D of the step N report: of the settings A to E it meets the most bars
+    // (scripts/quick-checkup-sim.js prints every setting's table; test/diagnostic.js checks the bars).
     // The minutes shown: maxQuestions × secondsEach + maxCards × secondsPerCard.
     // region: the region check (a quiet offer in a region's header, or "Check this region" in the node panel): the same
     // cards and rules along that region's chain, at most `maxQuestions` questions and `maxCards` cards; `entry` overrides
     // quick.entry for a region check.
-    diagnostic: { mode: 'full', maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
+    diagnostic: { mode: 'quick', maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
       quick: {
         branches: ['foundations', 'linear-equations', 'expressions', 'linear-functions', 'functions'],
         spine: {
@@ -1355,15 +1385,15 @@ html:has(.te-page) { scrollbar-gutter: stable; }
           number: ['num-simplify-sqrt', 'num-mult-div-radicals', 'num-rationalize'],
           systems: ['sys-substitution', 'sys-number-of-solutions'],
           exponential: ['exp-evaluate', 'exp-graph', 'exp-write-points'],
-          sequences: ['seq-identify-type', 'seq-arith-term', 'seq-arith-write'],
+          sequences: ['seq-identify-type', 'seq-geom-term', 'seq-geom-write'],
           quadratics: ['quad-zero-product', 'quad-factor-solve', 'quad-factor-a-not-1'],
           statistics: ['stat-mean-median', 'stat-five-number-iqr', 'stat-box-plot']
         },
         entry: { foundations: 'found-one-step-equation', 'linear-equations': 'lin-ineq-compound', expressions: 'expr-factor-trinomial', 'linear-functions': 'linf-slope-graph',
-          functions: 'func-evaluate', number: 'num-mult-div-radicals', systems: 'sys-number-of-solutions', exponential: 'exp-graph', sequences: 'seq-arith-term',
+          functions: 'func-evaluate', number: 'num-mult-div-radicals', systems: 'sys-number-of-solutions', exponential: 'exp-graph', sequences: 'seq-geom-term',
           quadratics: 'quad-factor-solve', statistics: 'stat-five-number-iqr' },
         perBranch: { foundations: 2, 'linear-equations': 2, expressions: 1, 'linear-functions': 1, functions: 1 },
-        maxQuestions: 6, maxCards: 10, secondsPerCard: 8, level: 2, minItems: 3, probes: 'end', gates: 'now', maxStartHere: 3
+        maxQuestions: 6, maxCards: 10, secondsPerCard: 8, level: 2, minItems: 3, probes: 'branch', gates: 'now', maxStartHere: 3
       },
       region: { maxQuestions: 4, maxCards: 5, entry: { functions: 'func-increase-decrease' } } },
 
@@ -1877,13 +1907,14 @@ html:has(.te-page) { scrollbar-gutter: stable; }
   }
 
   // The teacher hand-off card (Algebra 1 plan, Part 2, item 1): one row per node touched this visit, as plain data.
-  //   handoff(cat, state, extra, { today, config }) -> { rows, recheck, totals }
+  //   handoff(cat, state, extra, { today, config }) -> { rows, recheck, totals, checkup }
   //   extra (what the page keeps outside the record, ids and counts only):
   //     cameUp:  { nodeId: { mistakeId: { n, alone, home } } }   mistakes that came up while working on the node (home: the
   //              mistake's home skill when it differs from the node)
   //     warmups: [{ skill, mistake, cleared }]                   warm-ups run and whether the spot was fixed after
   //     rapid:   { nodeId: count }                               hint rungs asked less than handoff.rapidHints.seconds after the one before
   //     units:   { skillId: unit }                               each skill's unit (for the prerequisite gap)
+  //     checkup: { right, credited, startHere }                   the quick check-up's row (step N; checkupRow below)
   //   A row: { id, alone, helped, flagged, mistakes: [{ id, n, alone }], deepest (0..rungs: the deepest hint rung asked),
   //   fulls (full solutions shown), flags: [codes], suggest: code, and on a node named this visit (Part B) named: { match,
   //   close, different, notsure, score, pairs: [{ picked, move, seen }] } }. Flags: 'stuck' (the record's stuck mark, set by the
@@ -1958,7 +1989,33 @@ html:has(.te-page) { scrollbar-gutter: stable; }
     // the rows a teacher should see first: flagged nodes, then the most help and mistakes
     var weight = function (row) { var n = 0; for (var j = 0; j < row.mistakes.length; j++) n += row.mistakes[j].n; return row.flags.length * 100 + row.helped * 3 + n * 2 + row.deepest; };
     rows = rows.map(function (row, idx) { return { row: row, idx: idx }; }).sort(function (a, b) { return (weight(b.row) - weight(a.row)) || (a.idx - b.idx); }).map(function (x) { return x.row; });
-    return { rows: rows, recheck: recheck, totals: { alone: aloneKeys.length, helped: helpedKeys.filter(function (key) { return !has(aloneKeys, key); }).length } };
+    return { rows: rows, recheck: recheck, totals: { alone: aloneKeys.length, helped: helpedKeys.filter(function (key) { return !has(aloneKeys, key); }).length },
+      checkup: checkupRow(cat, state, X.checkup, H, recheck) };
+  }
+  // The check-up row (step N): what the quick check-up found, kept neutral (the student shows the card). extra.checkup =
+  // { right: [ids asked and answered right], credited: [ids credited from them], startHere: [{ id, reason }] } (memory
+  // only). -> null, or { checked, credited, starting: [{ id, reason, move }], recheck } where checked and credited keep only
+  // skills still done, `move` is the handoff.moves code ('checkup-new', 'checkup-not-sure', 'checkup-missed', or
+  // 'checkup-missed-under' when a skill under it is also Start here or not done) and recheck lists the check-up's skills
+  // among the card's "Recheck on paper another day" (all of them: a check-up credit is checked once).
+  function checkupRow(cat, state, C, H, recheck) {
+    if (!C || !(C.right || C.credited || C.startHere)) return null;
+    var M = H.moves || {}, done = function (id) { var r = state.skills[id]; return !!(r && r.done); };
+    var starts = (C.startHere || []).filter(function (s) { return s && cat.byId[s.id] && !done(s.id); });
+    var startIds = starts.map(function (s) { return s.id; });
+    function under(id) {
+      var seen = {}, out = [];
+      (function down(k) { var c = cat.byId[k]; (c ? c.prerequisites : []).forEach(function (p) { if (!seen[p]) { seen[p] = true; out.push(p); down(p); } }); }(id));
+      return out;
+    }
+    var checked = (C.right || []).filter(done), credited = (C.credited || []).filter(function (id) { return done(id) && !has(checked, id); });
+    return { checked: checked, credited: credited,
+      starting: starts.map(function (s) {
+        var code = s.reason === 'new' ? 'checkup-new' : s.reason === 'not-sure' ? 'checkup-not-sure' : 'checkup-missed';
+        if (s.reason === 'missed' && under(s.id).some(function (u) { var c = cat.byId[u]; return has(startIds, u) || (c && c.canFinish && !done(u)); })) code = 'checkup-missed-under';
+        return { id: s.id, reason: s.reason, move: M[code] || M['default'] || null };
+      }),
+      recheck: recheck.filter(function (id) { return has(checked, id) || has(credited, id); }) };
   }
 
   // What a save code keeps (T4): the done skills and how fresh each one is. Nothing else from the record.
@@ -1982,8 +2039,9 @@ html:has(.te-page) { scrollbar-gutter: stable; }
  *   meta = { xp, streak, streakDay ('YYYY-MM-DD' of the last day that counted), freezes, abilities: [ids and launches] }
  *  - weights(skills, opts): each Algebra I skill's share of the Regents (percent; they add up to 100), from the
  *    `regents` section of src/tree-config.js (a named NYSED source). regentsReady(weights, isDone) -> 0..100.
- *  - path(ids, weights, statusOf, isStuck): the skills to work on next, best first: open ones before locked ones, the
- *    bigger Regents share first, never a skill isStuck(id) says is stuck (the wheel-spinning guard, Part 2, item 4a).
+ *  - path(ids, weights, statusOf, isStuck, startHere): the skills to work on next, best first: open ones before locked
+ *    ones, the quick check-up's Start here skills first within a rank (optional, lowest first), then the bigger Regents
+ *    share first, never a skill isStuck(id) says is stuck (the wheel-spinning guard, Part 2, item 4a).
  *    The first is "next on your path".
  *  - xp(meta, kind) -> meta with the XP for an attempt, a fixed line, a problem solved with no help ('solvedAlone') or
  *    with help ('solvedWithHelp', smaller, never zero: Part 2, item 5), a done skill, the quest, a launch. XP only
@@ -2041,13 +2099,17 @@ html:has(.te-page) { scrollbar-gutter: stable; }
     for (var id in w) if (Object.prototype.hasOwnProperty.call(w, id) && isDone(id)) sum += w[id];
     return Math.min(100, Math.round(sum));
   }
-  function path(ids, w, statusOf, isStuck) {
+  // startHere (step N, optional): the quick check-up's Start here skills, lowest first (global depth, then branch order, as
+  // src/diagnostic.js quick result() sorts them); within one rank they come first, in that order. Without it, as before.
+  function path(ids, w, statusOf, isStuck, startHere) {
+    var sh = startHere instanceof Array ? startHere : [];
+    function shRank(id) { var i = sh.indexOf(id); return i < 0 ? sh.length : i; }
     var rank = { refresh: 0, working: 1, open: 1, locked: 3 };
     // every skill with a Regents weight, plus the ones open now even without one (the foundations, section 5): a student
     // always has a next skill to work on; a skill the wheel-spinning guard marked stuck (Part 2, item 4a) is left out
     // while it is stuck (isStuck(id), optional), so the path, the quest and "next on your path" stop serving it
     return ids.filter(function (id) { var s = statusOf(id); return (w[id] || s === 'open' || s === 'working') && rank.hasOwnProperty(s) && s !== 'refresh' && !(isStuck && isStuck(id)); })
-      .sort(function (a, b) { return rank[statusOf(a)] - rank[statusOf(b)] || (w[b] || 0) - (w[a] || 0) || ids.indexOf(a) - ids.indexOf(b); });
+      .sort(function (a, b) { return rank[statusOf(a)] - rank[statusOf(b)] || shRank(a) - shRank(b) || (w[b] || 0) - (w[a] || 0) || ids.indexOf(a) - ids.indexOf(b); });
   }
 
   function xp(meta, kind) {
@@ -2842,7 +2904,8 @@ html:has(.te-page) { scrollbar-gutter: stable; }
   }
   // The states the page shows, from the page's own record: fns.status(id) and fns.view(id) (src/progress.js status() and
   // view() on the visit's record), fns.next (next on the path: src/game.js path()'s first). Each region's done count;
-  // `here`, the first skill being worked on, else next on the path (the rocket's region on the world map).
+  // `here`, the first skill being worked on, else next on the path (the rocket's region on the world map); fns.start (step
+  // N, the quick check-up's first Start here skill) comes before both.
   function realStates(M, fns) {
     var status = {}, view = {}, i;
     M.ids.forEach(function (id) { status[id] = fns.status(id); view[id] = fns.view ? fns.view(id) : null; });
@@ -2855,6 +2918,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
     var here = null;
     for (i = 0; i < M.ids.length && !here; i++) if (status[M.ids[i]] === 'working') here = M.ids[i];
     var next = fns.next && M.skills[fns.next] ? fns.next : null;
+    if (fns.start && M.skills[fns.start]) here = fns.start;
     return { status: status, view: view, next: next, here: here || next, hereUnit: (here || next) ? M.skills[here || next].unit : null, counts: counts };
   }
   // A region as a student sees it: its rows bottom up with the coming-soon skills left out unless the switch is on, and
@@ -2941,6 +3005,8 @@ html:has(.te-page) { scrollbar-gutter: stable; }
   //   opts.markers() { quest: [skill ids], missions: { unit: { status, words, go } } } for the map and the climbs
   //   opts.onShow(route) told before a hash link is drawn (the page opens the tree tab: switching only hides and shows)
   //   opts.onSelect(id) told when a skill is picked or let go (null)
+  //   opts.onRegionTap(unit) told when the student taps a region's card on the world map (step N; never a hash link or chip)
+  //   opts.regionNote(unit) -> a node for the region's header, or null (step N: the region check's quiet offer)
   // It returns { model, state, render, show(hash), select(id), focusSkill(id), pick(p), setModel(M) }. pick(p) opens the
   // tree as a skill picker for a later caller: p = { onPick(id), used: [ids], usedText, picked: [ids] }; a tap on a skill
   // calls onPick instead of opening the drawer, and a skill in `used` carries a chip with usedText; pick(null) ends it.
@@ -3246,7 +3312,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
         var b = h('button', { type: 'button', 'class': 'te-card' + (u === root ? ' te-card--ground' : '') + (L ? (body.info.lit ? ' is-lit' : ' is-dim') : '') + (st.filter && !body.info.matches ? ' is-filtered-out' : ''),
           'data-unit': u, 'data-key': 'card-' + u, 'aria-label': cardLabel(u, body.info, S, body) + (u === root ? ' ' + (student ? W('tx-ground') : 'Everything starts here.') : ''),
           style: merge(regionStyle(u), { left: (c.x / G.width * 100) + '%', top: (c.y / G.height * 100) + '%', width: (c.w / G.width * 100) + '%', height: (c.h / G.height * 100) + '%' }),
-          on: { click: function () { go('#branch-' + u); } } }, body.kids);
+          on: { click: function () { if (student && opts.onRegionTap) opts.onRegionTap(u); go('#branch-' + u); } } }, body.kids);
         if (u === root) b.appendChild(h('span', { 'class': 'te-card__ground-note', text: student ? W('tx-ground') : 'Everything starts here. Direct links into it: ' + M.branchOrder.map(function (x) { return M.regions[x].name + ' ' + (M.roads.ground[x] || 0); }).join(' · ') + ' links.' }));
         board.appendChild(b);
       });
@@ -3268,7 +3334,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
           if (!student) body.kids.push(h('span', { 'class': 'te-card__stat te-card__roads', text: u === root ? 'Everything starts here.' : 'Roads: ' + (rd.length ? rd.map(function (r) { return M.regions[r.a === u ? r.b : r.a].name + ' (' + r.count + ')'; }).join(', ') : 'none') }));
           else if (u === root) body.kids.push(h('span', { 'class': 'te-card__stat', text: W('tx-ground') }));
           ul.appendChild(h('li', {}, [h('button', { type: 'button', 'class': 'te-card te-lcard' + (L ? (body.info.lit ? ' is-lit' : ' is-dim') : '') + (st.filter && !body.info.matches ? ' is-filtered-out' : ''), 'data-unit': u, 'data-key': 'lcard-' + u,
-            'aria-label': cardLabel(u, body.info, S, body), style: regionStyle(u), on: { click: function () { go('#branch-' + u); } } }, body.kids)]));
+            'aria-label': cardLabel(u, body.info, S, body), style: regionStyle(u), on: { click: function () { if (student && opts.onRegionTap) opts.onRegionTap(u); go('#branch-' + u); } } }, body.kids)]));
         });
         sec.appendChild(ul);
         list.appendChild(sec);
@@ -3363,6 +3429,9 @@ html:has(.te-page) { scrollbar-gutter: stable; }
         student ? h('p', { 'class': 'te-note', text: W(R.skills.length === 1 ? 'tx-climb-one' : 'tx-climb', { n: R.skills.length - hidden }) + ' ' + W('tx-climb-help') + (hidden ? ' ' + W('tx-soon-hidden', { n: hidden }) : '') }) :
         h('p', { 'class': 'te-note', text: plural(R.skills.length, 'skill') + ' in ' + plural(R.rows.length, 'row') + ', climbing from the bottom up. Lines join skills in this branch; a chip names a skill it needs from another branch (tap it to go there). Arrow keys move between skills.' + (hidden ? ' ' + plural(hidden, 'coming-soon skill') + ' hidden.' : '') })
       ]));
+      // step N: the page's quiet line in the region's header (the region check's offer), never a pop-up
+      var rnote = student && opts.regionNote ? opts.regionNote(u) : null;
+      if (rnote) sec.appendChild(rnote);
       if (L) sec.appendChild(lightNote(L));
       var climb = h('div', { 'class': 'te-climb' });
       var lines = s('svg', { 'class': 'te-lines', 'aria-hidden': 'true', focusable: 'false' });
