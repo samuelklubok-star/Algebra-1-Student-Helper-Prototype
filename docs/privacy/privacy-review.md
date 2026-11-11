@@ -98,6 +98,26 @@ in the tutor view on the student's own device, never on the card. Every skill th
 - **Students** see nothing from the totals.
 - **Anyone with the class code** can add counts, but can't read them.
 
+## "Find the mistake" (six improvements, Part 1, November 2026)
+
+A student looks at a sample of work from the app's own problem bank (never another student's real work), taps the line
+with the first slip, chooses what happened from three choices, says in their own words what the line should have done,
+and writes the corrected line. The math engine in the page checks the tap and the corrected line.
+
+**What stays in memory, for the visit only:** which bank problem was shown (its id), the skill, the mistake's id, counts
+(taps on other lines, tries at the fix, the number of words written) and yes or no for each step (spotted on the first
+tap, the line marked for them, the hint asked, fixed or shown). The student's own words stay in the open page until the
+round ends and are then dropped: they are never graded, never kept in the record (only how many words there were) and
+never shown to the teacher. The typed corrected line is checked and not kept. Nothing is stored in the browser.
+
+**What is sent:** nothing. A round is not a problem attempt, so the class totals hear nothing from it; the fresh problem
+the student solves afterwards sends the same five fields as any other problem. The AI coach is not used: the hint is
+the built-in question for that mistake. The save code is unchanged apart from the XP total it already carries.
+
+**What it shows the teacher:** one clause under "Details" on the hand-off card ("Find the mistake: spotted n of m; fixed
+k") and, in the tutor view on the student's own device, one row per round (the skill, the mistake by its label, spotted
+or marked for them, fixed or shown, how many words). In the open page only; never stored or sent.
+
 ## How long it is kept, and how to delete it
 
 - Day counts older than 30 days are deleted automatically. The server checks every hour and whenever the class is used.

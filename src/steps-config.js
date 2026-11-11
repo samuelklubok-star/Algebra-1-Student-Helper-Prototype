@@ -77,6 +77,120 @@
       window: { pad: 2, min: 10 },
       // a typed problem with more points than this to plot is not read
       maxPoints: 12
+    },
+    // "Find the mistake" (six improvements, Part 1, item 3; src/find.js). A bank problem's planted sample is shown as
+    // "a student's work"; the student taps the line with the first slip, picks what happened from `choices` labels,
+    // says in their own words what the line should have done, and writes the corrected line.
+    //  - minLines: a sample shorter than this is not offered (one line leaves nothing to find);
+    //  - tapsBeforeMark: after this many taps on other lines, the slip line is marked and the flow goes on (not "spotted");
+    //  - pickTries: picks at "what happened" before the matching label is shown (2: one more try after a miss);
+    //  - sayMinWords: "What should line n have done?" goes on once the student has written this many words (as a
+    //    meaning question does; the words stay on the page, are never graded, and only their count is kept; 0 lets
+    //    an empty box go on);
+    //  - fixTries: tries at the corrected line before the slip line and the corrected line are shown side by side;
+    //  - offer: Find the mistake is offered for a skill whose status is one of `statuses`, or with at least `solves`
+    //    solves of it this visit (it comes after some practice, never as the first thing on a new skill);
+    //  - skipKinds: problems a guess could fix are never used (the same kinds as the check-up's `guessKinds` in
+    //    src/tree-config.js: keep the two lists alike);
+    //  - notChoices: labels that fit too many lines to be a fair other choice: never one of the two other choices (a
+    //    mistake listed here can still be the planted one, except 'other' and 'arithmetic', which are never offered);
+    //  - confusable: the hand-checked lists of mistakes whose labels can describe the same line; such a label is never
+    //    one of the other choices. `both`: in each row the first mistake and every other mistake of the row can stand
+    //    for each other, whichever of the two is planted. `oneWay`: when the first mistake of a row is the planted one,
+    //    the others are never choices (their label is wider and fits its line too), but not the other way round.
+    //    A TEACHER SHOULD CONFIRM THESE LISTS: this is a first careful pass, read from the catalog's labels in
+    //    src/problems.js and from the planted lines of the bank; when in doubt, a pair is on a list.
+    //  - loose: lines the planted label fits only loosely (see the list): not offered.
+    find: {
+      minLines: 2, tapsBeforeMark: 2, choices: 3, pickTries: 2, sayMinWords: 1, fixTries: 2,
+      // the page fills the topic's list of skills a few at a time (each needs the engine): this many skills per turn
+      listBatch: 8,
+      offer: { statuses: ['working', 'done', 'refresh'], solves: 1 },
+      skipKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
+      notChoices: ['other', 'arithmetic', 'one-side-only', 'word-setup', 'extra-solution', 'non-viable-answer'],
+      confusable: {
+        both: [
+          // "Lost or changed a negative sign" and the slips that are a sign coming out the other way
+          ['sign-slip', 'distribute-negative', 'discriminant-sign', 'neg-b-dropped', 'vertex-sign', 'zero-product', 'shift-direction',
+            'setup-wrong-operation', 'setup-reversed-order', 'less-than-order', 'inequality-flip', 'inverse-operation', 'factoring',
+            'complete-square-take-away', 'inverse-inside-side', 'association-sign', 'r-sign-strength'],
+          // undoing a step ("Used an opposite operation that doesn't undo the step" and "Used an operation that doesn't
+          // match the words" also read alike)
+          ['move-term-sign', 'inverse-operation', 'neg-b-dropped'],
+          ['inverse-operation', 'fraction-divide-flip', 'setup-wrong-operation'],
+          // a number that reaches only some of the terms (multiplying in, dividing every term, clearing a fraction)
+          ['distribute-partial', 'distribute-negative', 'divide-one-term', 'fraction-clearing'],
+          ['divide-one-term', 'fraction-clearing'],
+          // like terms and the letter
+          ['combine-unlike', 'dropped-variable'],
+          ['inverse-inside-side', 'dropped-variable'],
+          // the symbol between the sides, and the words that choose it
+          ['changed-symbol', 'changed-type', 'inequality-endpoint', 'inequality-words', 'shaded-wrong-side'],
+          ['inequality-words', 'inequality-flip', 'inequality-endpoint', 'setup-wrong-operation'],
+          ['boundary-dashed-solid', 'inequality-endpoint'],
+          ['shaded-wrong-side', 'inequality-flip'],
+          // setting up from words
+          ['setup-reversed-order', 'less-than-order', 'distribute-negative'],
+          ['less-than-order', 'distribute-negative'],
+          ['add-vs-multiply', 'setup-wrong-operation'],
+          // quadratics
+          ['lost-solution', 'forgot-plus-minus'],
+          ['square-binomial', 'factoring'],
+          ['complete-square-unbalanced', 'complete-square-take-away', 'complete-square-half'],
+          ['complete-square-take-away', 'complete-square-half'],
+          ['discriminant-sign', 'negative-square'],
+          ['shift-direction', 'vertex-sign'],
+          // x and y mixed up, in a point, a slope or an intercept
+          ['coordinates-swapped', 'input-output-swap', 'intercept-axis-swap', 'slope-flipped', 'freq-vs-value'],
+          ['input-output-swap', 'intercept-axis-swap', 'interval-uses-y', 'slope-flipped'],
+          // data
+          ['compare-wrong-feature', 'intercept-axis-swap', 'mixed-measures'],
+          ['mean-median-mixup', 'mixed-measures'],
+          ['association-sign', 'r-sign-strength']
+        ],
+        oneWay: [
+          // the planted line also reads as a lost or changed negative sign
+          ['move-term-sign', 'sign-slip'],
+          ['negative-square', 'sign-slip', 'exponent-rules', 'order-of-operations'],
+          ['inverse-inside-side', 'inverse-operation'],
+          ['forgot-plus-minus', 'sign-slip'],
+          ['lost-solution', 'sign-slip'],
+          ['non-viable-answer', 'sign-slip'],
+          // a factor solved with its sign flipped is also a term moved with its sign kept
+          ['zero-product', 'move-term-sign', 'inverse-operation'],
+          // 15 − 3 for 3x = 15 also reads as two unlike terms put together
+          ['inverse-operation', 'combine-unlike'],
+          ['one-side-only', 'move-term-sign', 'inverse-operation', 'inverse-inside-side', 'divide-one-term', 'fraction-clearing',
+            'complete-square-unbalanced'],
+          // "Exponent rule error" fits every slip with an exponent
+          ['square-binomial', 'distribute-partial', 'exponent-rules'],
+          ['like-terms-exponent', 'exponent-rules'],
+          ['order-of-operations', 'exponent-rules'],
+          ['combine-unlike', 'like-terms-exponent'],
+          ['elimination-alignment', 'combine-unlike'],
+          // "Equation doesn't match the story" is planted when no setup slip could be named: any of them may fit
+          ['word-setup', 'rate-start-swap', 'setup-wrong-operation', 'setup-reversed-order', 'less-than-order', 'inequality-words',
+            'add-vs-multiply', 'growth-factor-rate', 'sign-slip'],
+          ['extra-solution', 'zero-product', 'variable-canceled-to-zero', 'special-case-mixup', 'non-viable-answer'],
+          ['special-case-mixup', 'lost-solution'],
+          ['variable-canceled-to-zero', 'lost-solution'],
+          // factors that don't multiply back: a number taken out of only one term, a sign in the factors, a difference of
+          // squares written as a square
+          ['factoring', 'zero-product', 'distribute-negative', 'distribute-partial', 'divide-one-term', 'exponent-rules'],
+          ['interval-uses-y', 'coordinates-swapped']
+        ]
+      },
+      // the planted label fits these lines only loosely, so they are not offered (hand-checked, for the teacher to
+      // confirm): a mistake together with a tag the flagged line also carries, or a mistake on a main skill.
+      //  - "at most" written as "<" is a slip with the boundary, not "at least" for "at most";
+      //  - x + 2 = ±√5 written as x = 2 ± √5 has no quadratic formula in it; x + 2 = ±3 solved as x = 5 or x = −1 has
+      //    no factors; (x + 4)(x + 5) written as x² + 20 is not a square.
+      loose: [
+        { mistake: 'inequality-words', tag: 'endpoint' },
+        { mistake: 'neg-b-dropped', skill: 'quad-complete-square' },
+        { mistake: 'zero-product', skill: 'quad-sqrt-binomial' },
+        { mistake: 'square-binomial', skill: 'expr-binomial-product' }
+      ]
     }
   };
 }));

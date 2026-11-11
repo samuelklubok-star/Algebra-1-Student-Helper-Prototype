@@ -31,6 +31,9 @@ const BANNED = /\b(wrong|incorrect|failed|incorrecto|incorrecta|equivocad[oa]s?|
 // step N: the app never calls anything a test (Spanish here; the quick check-up's own English words, qc- keys, add "test" and
 // "score" below). A word problem may still be about a test score: problem statements, stories and choices are math content.
 const BANNED_ES = /\b(prueba|examen|nota|calificación|puntaje)\b/i, BANNED_QC = /\b(test|tests|score|scores)\b/i;
+// six improvements (step O onward): the key prefixes of the new features ("Find the mistake": find-)
+const NEW_KEYS = /^(en|es):(find)-/;
+let newStrings = 0;
 const CONTENT = /^(story|example .* story|warm-up .* story|check-up .* story|meaning question|problem |example pool .* choice|check-up item .* choice)/;
 // "this line" is fine where the words sit on that line (a picture's note, the line's own hint); pointing at another
 // line needs its number
@@ -56,6 +59,8 @@ function check(where, text, lang) {
   ok(!BANNED.test(text), `${where}: a banned word: "${text}"`);
   if (!CONTENT.test(where)) ok(!BANNED_ES.test(text), `${where}: a banned word (never "prueba", "examen", "nota", "calificación", "puntaje"): "${text}"`);
   if (/^(en|es):qc-/.test(where)) ok(!BANNED_QC.test(text), `${where}: the quick check-up never says "test" or "score": "${text}"`);
+  // six improvements: every new student-facing string never says "test" or "score" either (the new key prefixes; one per feature)
+  if (NEW_KEYS.test(where)) { newStrings++; ok(!BANNED_QC.test(text), `${where}: a new string never says "test" or "score": "${text}"`); }
   ok(NAMED.test(text) || VAGUE_OK[where.replace(/^(en|es):/, '')] || !(lang === 'es' ? VAGUE_LINE_ES : VAGUE_LINE).test(text), `${where}: names a line without its number: "${text}"`);
 }
 // a meaning question (Part 4, item 14; extension 9): the question (a problem statement, like a story: at most three short
@@ -163,6 +168,7 @@ let meaningHints = 0;
   ok(seenQ.size >= 150 && meaningHints >= 1500, `the built-in hints of every meaning question go through the leak guard (${seenQ.size} questions, ${meaningHints} hints)`);
 }
 
+ok(newStrings >= 2 * 50, `the new features' strings are checked for "test" and "score" (${newStrings}, English and Spanish)`);
 fails.slice(0, 40).forEach((f) => console.log('FAIL wording: ' + f));
 ok(meaning >= 9 * 9 + 9 * 8 + 9 * 3 + 21, `the meaning questions of the pool, the check-up items, the worked examples and the warm-ups are read (${meaning})`);
 console.log(`Wording: ${strings} student-facing strings in English and Spanish, each at most two sentences (${Object.keys(LONGER).length} listed as longer; ${meaning} meaning questions, question and choices), no banned words, lines by number; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);

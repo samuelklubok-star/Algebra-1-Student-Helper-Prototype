@@ -717,6 +717,70 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   .which-pick, .which-item, .tree-which { border-color: CanvasText; }
   .which-item__st .which-ico { border-color: CanvasText; }
 }
+/* "Find the mistake" (six improvements, Part 1, item 3): a student's work in the topic's body, the steps under it, and
+   the box in a skill's drawer. Every control is at least 44 px tall; a mark is words (and a sign) as well as color. */
+.find { display: flex; flex-direction: column; gap: .7rem; margin-top: .9rem; min-width: 0; }
+.find-title { font-size: 1.15rem; }
+.find-title:focus, .find-step:focus, .find-hint:focus { outline: none; }
+.find-title:focus-visible, .find-step:focus-visible, .find-hint:focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }
+.find-lede, .find-intro { color: var(--ink-2); }
+.find-problem { margin: 0; }
+.find-skill { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 .3rem; }
+.find-skill__n { color: var(--ok); font-weight: 700; }
+.find-step { margin: .4rem 0 0; font-family: var(--font-display); font-size: 1.08rem; text-wrap: balance; }
+.find-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+.find-line { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: center; gap: .1rem .6rem; width: 100%; min-height: 44px; padding: .5rem .8rem; text-align: left;
+  border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); font-size: 1.12rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+button.find-line { cursor: pointer; }
+button.find-line:hover:not([aria-disabled="true"]) { border-color: var(--ink-3); }
+button.find-line[aria-disabled="true"] { cursor: default; }
+.find-line__no { font-family: var(--font-hand); font-size: 1.3rem; color: var(--ink-3); text-align: center; }
+.find-line__mark { grid-column: 2; font-size: .88rem; font-weight: 700; color: var(--ink-2); }
+.find-line[data-mark="slip"] { border: 2px solid var(--mark); background: var(--mark-soft); box-shadow: inset 4px 0 0 var(--mark); }
+.find-line[data-mark="slip"] .find-line__mark { color: var(--warn); }
+.find-line[data-mark="checks-out"] .find-line__mark { color: var(--ok); }
+.find-msg { margin: 0; padding: .5rem .75rem; border-left: 4px solid var(--pen); background: var(--pen-soft); border-radius: 6px; }
+.find-msg.is-yes { border-left-color: var(--ok); background: var(--ok-soft); }
+.find-xp { font-weight: 700; color: var(--ok); }
+.find-q { font-weight: 700; margin-top: .3rem; }
+.find-choices { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+.find-choice { display: block; width: 100%; min-height: 44px; padding: .55rem .8rem; text-align: left; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); overflow-wrap: anywhere; }
+button.find-choice { cursor: pointer; font-weight: 600; }
+button.find-choice:hover:not([aria-disabled="true"]) { border-color: var(--ink-3); }
+button.find-choice[aria-disabled="true"] { cursor: default; color: var(--ink-3); border-style: dashed; }
+.find-choice__mark { font-size: .88rem; font-weight: 700; color: var(--ink-2); }
+.find-choice--still { min-height: 0; padding: .4rem .8rem; color: var(--ink-2); }
+.find-choice--still.is-right { color: var(--ink); border: 2px solid var(--ok); }
+.find-choice--still.is-right .find-choice__mark { color: var(--ok); }
+.find-words { max-width: 34rem; }
+.find-said { color: var(--ink-2); overflow-wrap: anywhere; }
+.find-fix { min-height: 44px; }
+.find-keys .key { min-width: 44px; height: 44px; }
+.find-keys .keys-toggle { height: 44px; }
+.find-actions .btn { min-height: 44px; }
+.find-hint { padding: .55rem .75rem; border: 1px dashed var(--rule); border-radius: var(--radius); }
+.find-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); gap: .6rem; }
+.find-side__col { display: flex; flex-direction: column; gap: .25rem; min-width: 0; padding: .65rem .8rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); }
+.find-side__col--slip { border: 2px solid var(--mark); background: var(--mark-soft); }
+.find-side__col--fixed { border: 2px solid var(--ok); }
+.find-side__title { font-size: .8rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); }
+.find-side__line { font-size: 1.15rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.find-side__move, .find-side__what { font-size: .92rem; color: var(--ink-2); }
+.find-picture { margin: 0; }
+.find-next { font-weight: 700; }
+.tree-find { margin-top: .9rem; padding: .7rem .9rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--pen-soft); }
+.tree-find h4 { margin: 0 0 .3rem; }
+.tree-find p { margin: 0 0 .5rem; }
+.tree-find[data-find="wait"] p:last-child { margin-bottom: 0; }
+.tree-find__n { font-weight: 700; color: var(--ok); }
+.tree-find__go { min-height: 44px; }
+.ho-find { margin: .5rem 0 0; }
+@media (forced-colors: active) {
+  .find-line, .find-choice, .find-side__col, .tree-find, .find-hint { border-color: CanvasText; }
+  .find-line[data-mark="slip"], .find-side__col--slip, .find-choice--still.is-right, .find-side__col--fixed { border-color: Highlight; box-shadow: none; }
+  .find-msg { border-left-color: CanvasText; }
+  .find-line__mark, .find-choice__mark, .find-xp, .find-skill__n, .tree-find__n { color: CanvasText; }
+}
 /* Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance in the coach box and under a tree node */
 .ct-pics { display: block; }
 .ct-pics .vz--contrast { max-width: 100%; height: auto; }
@@ -14053,6 +14117,62 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'wm-tree-title': 'Which move comes first?',
     'wm-tree-note': 'Sort ten equations by their first move, then solve a mixed set.',
     'wm-tree-go': 'Try it',
+    // "Find the mistake" (six improvements, Part 1, item 3; src/find.js decides, src/app.js shows it): a student's work,
+    // tap the line with the first slip, choose what happened, say it in your own words, write the corrected line, then
+    // one fresh problem. {n} is a line number; {p} is the line before it ("line 1" / "the problem"). The choices are the
+    // mistake catalog's labels. Never "wrong", "incorrect", "failed", "test" or "score" (test/wording.js, test/find.js).
+    'find-title': 'Find the mistake',
+    'find-btn': 'Find the mistake',
+    'find-lede': 'Look at a student’s work and find the first slip.',
+    'find-pick-skill': 'Pick a skill you have practiced.',
+    'find-looking': 'Looking for the skills you have practiced…',
+    'find-none-yet': 'Find the mistake opens after you practice a skill. Solve one problem first, then come back.',
+    'find-tree-wait': 'Solve one problem of this skill first. Then you can find the slip in a student’s work.',
+    'find-intro': 'Here is a student’s work.',
+    'find-line': 'Line {n}: {line}',
+    'find-step-1': 'Tap the line where the first slip is.',
+    'find-spot-yes': 'You spotted it. The first slip is on line {n}.',
+    'find-spot-found': 'Yes, the first slip is on line {n}.',
+    'find-spot-before': 'Line {n} checks out. Look at the line after it.',
+    'find-spot-after': 'Line {n} comes after the first slip. Look earlier.',
+    'find-spot-marked': 'The first slip is on line {n}. It is marked for you.',
+    'find-xp': 'Spotted on the first tap: +{n} XP.',
+    'find-mark-ok': 'checks out',
+    'find-mark-after': 'after the first slip',
+    'find-mark-slip': 'first slip',
+    'find-step-2': 'What happened on line {n}?',
+    'find-choice-no': 'not this one',
+    'find-choice-yes': 'this one matches',
+    'find-pick-yes': 'Yes, that is what happened on line {n}.',
+    'find-pick-again': 'Look at line {n} again. Which choice matches what changed?',
+    'find-pick-shown': 'Here is what happened on line {n}. The choice that matches is marked.',
+    'find-step-3': 'What should line {n} have done?',
+    'find-say-note': 'Say it in your own words. Your words stay on this page.',
+    'find-say-btn': 'Go on',
+    'find-say-more': 'Write a few words about line {n} first.',
+    'find-say-kept': 'Thanks. Now fix line {n}.',
+    'find-said-label': 'Your words:',
+    'find-step-4': 'Write line {n} the way it should be.',
+    'find-fix-start': 'Now fix line {n}.',
+    'find-fix-btn': 'Check my line',
+    'find-hint-tag': 'Hint',
+    'find-fix-change': 'Change the part of line {n} that slipped. Then check your line.',
+    'find-fix-yes': 'Line {n} checks out now. You fixed it.',
+    'find-fix-again': 'Not yet. Compare line {n} with {p} and try again.',
+    'find-fix-same': 'That says the same as {p}. Write what line {n} should be.',
+    'find-fix-side': 'That is side work. Write the whole line {n}.',
+    'find-fix-unread': 'The checker can’t read that yet. Try writing line {n} another way.',
+    'find-fix-shown': 'Here are line {n} as written and line {n} fixed, side by side.',
+    'find-step-5': 'Line {n}, side by side',
+    'find-side-slip': 'Line {n} as written',
+    'find-side-fixed': 'Line {n} fixed',
+    'find-side-move': 'The move: {move}',
+    'find-next': 'Now try one like it on your own.',
+    'find-next-btn': 'Try one like it',
+    'find-none-left': 'There is no other problem like this one yet. Pick any problem to keep going.',
+    'find-spotted-count': 'Spotted it: {n}',
+    'find-stop-btn': 'Stop for now',
+    'find-back-btn': 'Back to the list',
     // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance (src/visuals.js contrast). The words of each
     // frame for a screen reader, its caption, the three sentences, and the buttons. No total, no next line.
     'vz-contrast': 'A balance scale, before and after.',
@@ -15318,6 +15438,59 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'wm-tree-title': '¿Qué paso va primero?',
     'wm-tree-note': 'Ordena diez ecuaciones por su primer paso y luego resuelve un grupo mixto.',
     'wm-tree-go': 'Probarlo',
+    // "Encuentra el desliz" (six improvements, Part 1, item 3)
+    'find-title': 'Encuentra el desliz',
+    'find-btn': 'Encuentra el desliz',
+    'find-lede': 'Mira el trabajo de un estudiante y encuentra el primer desliz.',
+    'find-pick-skill': 'Elige una habilidad que ya practicaste.',
+    'find-looking': 'Buscando las habilidades que ya practicaste…',
+    'find-none-yet': 'Encuentra el desliz se abre después de practicar una habilidad. Resuelve un problema primero y luego vuelve.',
+    'find-tree-wait': 'Primero resuelve un problema de esta habilidad. Después podrás encontrar el desliz en el trabajo de un estudiante.',
+    'find-intro': 'Este es el trabajo de un estudiante.',
+    'find-line': 'Línea {n}: {line}',
+    'find-step-1': 'Toca la línea donde está el primer desliz.',
+    'find-spot-yes': 'Lo encontraste. El primer desliz está en la línea {n}.',
+    'find-spot-found': 'Sí, el primer desliz está en la línea {n}.',
+    'find-spot-before': 'La línea {n} está bien. Mira la línea que sigue.',
+    'find-spot-after': 'La línea {n} viene después del primer desliz. Mira más arriba.',
+    'find-spot-marked': 'El primer desliz está en la línea {n}. Ya está marcada para ti.',
+    'find-xp': 'Lo viste al primer toque: +{n} XP.',
+    'find-mark-ok': 'está bien',
+    'find-mark-after': 'después del primer desliz',
+    'find-mark-slip': 'primer desliz',
+    'find-step-2': '¿Qué pasó en la línea {n}?',
+    'find-choice-no': 'esta no',
+    'find-choice-yes': 'esta coincide',
+    'find-pick-yes': 'Sí, eso fue lo que pasó en la línea {n}.',
+    'find-pick-again': 'Mira la línea {n} otra vez. ¿Qué opción coincide con lo que cambió?',
+    'find-pick-shown': 'Esto fue lo que pasó en la línea {n}. La opción que coincide está marcada.',
+    'find-step-3': '¿Qué debió hacer la línea {n}?',
+    'find-say-note': 'Dilo con tus propias palabras. Tus palabras se quedan en esta página.',
+    'find-say-btn': 'Seguir',
+    'find-say-more': 'Primero escribe unas palabras sobre la línea {n}.',
+    'find-say-kept': 'Gracias. Ahora corrige la línea {n}.',
+    'find-said-label': 'Tus palabras:',
+    'find-step-4': 'Escribe la línea {n} como debe ser.',
+    'find-fix-start': 'Ahora corrige la línea {n}.',
+    'find-fix-btn': 'Revisar mi línea',
+    'find-hint-tag': 'Pista',
+    'find-fix-change': 'Cambia la parte de la línea {n} que tuvo el desliz. Luego revisa tu línea.',
+    'find-fix-yes': 'La línea {n} ya está bien. La corregiste.',
+    'find-fix-again': 'Todavía no. Compara la línea {n} con {p} e inténtalo otra vez.',
+    'find-fix-same': 'Eso dice lo mismo que {p}. Escribe lo que debe decir la línea {n}.',
+    'find-fix-side': 'Eso es un cálculo aparte. Escribe la línea {n} completa.',
+    'find-fix-unread': 'El revisor todavía no puede leer eso. Intenta escribir la línea {n} de otra forma.',
+    'find-fix-shown': 'Aquí están la línea {n} como se escribió y la línea {n} corregida, lado a lado.',
+    'find-step-5': 'La línea {n}, lado a lado',
+    'find-side-slip': 'La línea {n} como se escribió',
+    'find-side-fixed': 'La línea {n} corregida',
+    'find-side-move': 'El movimiento: {move}',
+    'find-next': 'Ahora intenta uno parecido por tu cuenta.',
+    'find-next-btn': 'Intentar uno parecido',
+    'find-none-left': 'Todavía no hay otro problema como este. Elige cualquier problema para seguir.',
+    'find-spotted-count': 'Lo encontraste: {n}',
+    'find-stop-btn': 'Parar por ahora',
+    'find-back-btn': 'Volver a la lista',
     // rewards (Part 2, item 5): the XP line under "You solved it" and the bar under the tree
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
     'game-xp-help': 'Resuelto con ayuda: +{n} XP. La ayuda nunca se quita.',

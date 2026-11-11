@@ -306,7 +306,7 @@
     if (state.topic === 'path' && state.pathAttempt && state.pathAttempt.key === problemKey()) { state.attempt = state.pathAttempt; return; }
     if (state.topic === 'which' && WMS.attempt && WMS.attempt.key === problemKey()) { state.attempt = WMS.attempt; return; }
     state.attempt = {
-      key: problemKey(), problem: state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' ? 'custom' : state.problemId,
+      key: problemKey(), problem: state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find' ? 'custom' : state.problemId,
       counted: false, done: false, sample: false, mistakes: {}, sent: {}, reported: null, id: ++attemptSeq, flagged: 0, hintTop: 0,
       help: [], progressed: false
     };
@@ -483,12 +483,13 @@
     if (state.topic === 'custom') return state.custom;
     if (state.topic === 'path') return state.pathProblem || '';
     if (state.topic === 'which') return WMS.cur ? WMS.cur.text : '';
+    if (state.topic === 'find') return '';   // "Find the mistake" shows a student's work in place of the sheet: no problem is on it
     var p = practice(state.problemId);
     return p ? (p.target || p.text) : '';
   }
   // The word problem being worked on, or null. Its story is shown; its target equation stays hidden.
   function wordProblem() {
-    var p = state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' ? null : practice(state.problemId);
+    var p = state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find' ? null : practice(state.problemId);
     return p && p.story ? p : null;
   }
   // Skill ids for the typed problem, from its shape; [] when not sure. Only the teacher view and the click record use them.
@@ -498,13 +499,14 @@
   function problemKey() {
     if (state.topic === 'path') return 'path:' + S.normalize(state.pathProblem || '');
     if (state.topic === 'which') return 'which:' + S.normalize(WMS.cur ? WMS.cur.text : '');
+    if (state.topic === 'find') return 'find:';
     return state.topic === 'custom' ? 'custom:' + S.normalize(state.custom) : state.problemId;
   }
 
   // ---------------------------------------------------------------- problem picker
   function renderTabs() {
     var tabs = clear($('topic-tabs'));
-    D.topics.concat([{ id: 'custom', label: t('tab-custom') }], whichReady() ? [{ id: 'which', label: t('tab-which') }] : [], pathReady() ? [{ id: 'path', label: t('tab-path') }] : []).forEach(function (tp) {
+    D.topics.concat([{ id: 'custom', label: t('tab-custom') }], findReady() ? [{ id: 'find', label: t('find-title') }] : [], whichReady() ? [{ id: 'which', label: t('tab-which') }] : [], pathReady() ? [{ id: 'path', label: t('tab-path') }] : []).forEach(function (tp) {
       tabs.appendChild(h('button', {
         type: 'button', class: 'tab', role: 'tab', id: 'tab-' + tp.id,
         'aria-selected': state.topic === tp.id ? 'true' : 'false',
@@ -516,10 +518,12 @@
   function renderTopicBody() {
     var body = clear($('topic-body'));
     // the practice path's Watch stage has no sheet to type on and nothing to check yet (V4)
-    $('work').hidden = pathWatching() || whichNoSheet();
-    $('feedback').hidden = pathWatching() || whichNoSheet();
+    // "Find the mistake" has its own screen in the topic's body: a student's work, not the student's own sheet
+    $('work').hidden = pathWatching() || whichNoSheet() || state.topic === 'find';
+    $('feedback').hidden = pathWatching() || whichNoSheet() || state.topic === 'find';
     if (state.topic === 'path') { renderPath(body); return; }
     if (state.topic === 'which') { renderWhich(body); return; }
+    if (state.topic === 'find') { renderFind(body); return; }
     if (state.topic === 'custom') { renderOwnBox(body); return; }   // "My own problem" (Part B)
     var list = h('div', { class: 'problems', role: 'tabpanel', 'aria-labelledby': 'tab-' + state.topic });
     // the hand-written problems of the topic, then the generated pool (section 5) behind "More practice"; the pool shows
@@ -555,7 +559,7 @@
       note.appendChild(h('strong', { text: t('sample-a') }));
       note.appendChild(document.createTextNode(t('sample-b')));
     }
-    $('btn-sample').disabled = state.topic === 'custom' || state.topic === 'path' || state.topic === 'which';
+    $('btn-sample').disabled = state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find';
     dataPlotRender();   // the plot a data problem names (Part 4, item 13)
   }
 
@@ -584,6 +588,7 @@
     state.customLike = null;
     if (id === 'path') { pathEnter(); return; }
     if (id === 'which') { whichEnter(); return; }
+    if (id === 'find') { findEnter(); return; }
     if (id !== 'custom') {
       var first = D.problems.filter(function (p) { return p.topic === id; })[0];
       state.problemId = first.id;
@@ -1524,7 +1529,7 @@
   // The bank's own stored solution for the problem on the sheet (none for a typed or path problem), only when the
   // engine finishes it step by step; else null and level 5 says there is none.
   function solutionFor(r) {
-    if (state.topic === 'custom' || state.topic === 'path' || state.topic === 'which') return null;
+    if (state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find') return null;
     var pr = practice(state.problemId);
     if (!pr || !pr.solution || !pr.solution.length) return null;
     try {
@@ -1943,6 +1948,7 @@
   function nextProblem() {
     if (state.topic === 'path') { pathNext(); return; }
     if (state.topic === 'which') { whichNext(); return; }
+    if (state.topic === 'find') return;
     if (state.topic === 'custom') { state.custom = ''; ownReset(); resetWork(['']); renderAll(); return; }
     var list = D.problems.filter(function (p) { return p.topic === state.topic; });
     var idx = list.map(function (p) { return p.id; }).indexOf(state.problemId);
@@ -2093,7 +2099,7 @@
     }
     inTeacherRows(row);   // a meaning question: the key, the picks and the student's own words (Part 4, item 14)
     // Skills from the skill map (data/skills.json) that this practice problem is tagged with, main skill first.
-    var tagged = state.topic === 'custom' ? null : state.topic === 'path' ? { skills: state.pathSet ? state.pathSet.skills : [] } : state.topic === 'which' ? { skills: attemptSkills() } : practice(state.problemId);
+    var tagged = state.topic === 'custom' ? null : state.topic === 'path' ? { skills: state.pathSet ? state.pathSet.skills : [] } : state.topic === 'which' ? { skills: attemptSkills() } : state.topic === 'find' ? null : practice(state.problemId);
     var skillNames = function (ids) { return ids.map(function (id) { return window.StepCheckSkills[id] || id; }).join('; '); };
     if (tagged && tagged.skills && tagged.skills.length && window.StepCheckSkills) row('Skills', skillNames(tagged.skills));
     // A typed problem gets its skills from its shape (StepCheckData.skillsFor); none means the shape isn't one it knows.
@@ -3575,6 +3581,7 @@
   function attemptSkills() {
     if (state.topic === 'path') return state.pathSet ? state.pathSet.skills || [] : [];
     if (state.topic === 'which') return WMS.cur ? (WMS.cur.skills || []).slice() : [];
+    if (state.topic === 'find') return [];
     if (state.topic === 'custom') return typedSkills();
     var p = practice(state.problemId);
     return p && p.skills ? p.skills.slice() : [];
@@ -3582,7 +3589,7 @@
   // a problem's key in the record: its practice id (a mixed problem's bank id too), or a short hash of a typed or made
   // problem (never its text)
   function progressKey() {
-    if (state.topic !== 'custom' && state.topic !== 'path' && state.topic !== 'which') return state.problemId;
+    if (state.topic !== 'custom' && state.topic !== 'path' && state.topic !== 'which' && state.topic !== 'find') return state.problemId;
     // a mixed problem of "Which move comes first?" is a bank problem: its bank id, so one equation never counts twice
     if (state.topic === 'which' && WMS.cur && WMS.cur.id) return WMS.cur.id;
     var text = S.normalize(problemText()), hsh = 5381;
@@ -4938,16 +4945,20 @@
       cu.appendChild(h('p', { class: 'ho-copy-label', text: 'To copy onto a group sheet:' }));
       cu.appendChild(h('p', { class: 'ho-copy', id: pre + 'copy', text: line }));
     }
+    // "Find the mistake" (six improvements, Part 1, item 3): one clause, under Details on the short card (Reviewer 5.B)
+    var fmClause = findTeacherClause(), fmEl = fmClause ? h('p', { class: 'ho-find', id: pre + 'find', text: fmClause }) : null;
     if (full) {
       card.appendChild(h('p', { class: 'ho-totals', text: 'Finished alone: ' + d.totals.alone + '. With help: ' + d.totals.helped + '.' }));
       card.appendChild(rowsEl);
       card.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck) }));
+      if (fmEl) card.appendChild(fmEl);
       if (cu) card.appendChild(cu);
     } else {
       card.appendChild(hoShortList(d));
       var det = h('details', { class: 'ho-details', id: pre + 'details', open: !!hoDetailsOpen[cid], ontoggle: function () { hoDetailsOpen[cid] = det.open; } },
         h('summary', { class: 'ho-details__summary', text: 'Details' }), h('h4', { text: 'Each skill worked on' }), rowsEl);
       if (d.short.recheckMore) det.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck) }));
+      if (fmEl) det.appendChild(fmEl);
       if (cu) det.appendChild(cu);
       card.appendChild(det);
     }
@@ -5221,6 +5232,460 @@
       return r.n + ': ' + r.pick + (r.verdict === 'recommended' ? ' (recommended)' : r.verdict === 'legal' ? ' (allowed; recommended ' + r.recommended + ')' : ' (not a first move; recommended ' + r.recommended + ')') +
         (r.solved ? (r.clean ? ', solved alone' : ', solved with help') : ', not solved');
     }).join('; ') : 'Mixed practice: not started yet.' }));
+  }
+
+  // ---------------------------------------------------------------- "Find the mistake" (six improvements, Part 1, item 3)
+  // StepCheckFind (src/find.js; numbers in the `find` section of src/steps-config.js) decides everything: which bank
+  // problems are offered (the engine names the planted slip, the other two choices are fair), which line is the first
+  // slip, whether a typed fix follows the lines before it, and the flow (tap the line, choose what happened, say it in
+  // your own words, write the corrected line, then one fresh problem with the same move). This section shows it: its
+  // own Practice topic (a list of the skills the rules offer, then the round in place of the sheet) and a box in each
+  // skill's drawer on the tree. A skill is offered once it is working or done, or has one solve this visit; before that
+  // the drawer says so kindly. The page draws from FM.view() only, so the corrected line is on screen only once the fix
+  // step is over; every word shown before that goes through the leak guard again here (fmSafe). Credit: `game.xp.find`
+  // XP and "Spotted it" only when the first tap was the slip line; a round never counts toward done unless
+  // `progress.findCountsAsSolve` is true (src/tree-config.js). The student's own words stay in this page's memory until
+  // the round ends: never graded, stored or sent; the module gets their count only. A round is not a problem attempt:
+  // it runs no check of the sheet, so it sends nothing to the class totals. Teacher rows: FMS.rows (ids, counts and
+  // true / false only, memory only).
+  var FM = window.StepCheckFind, FMC = NXC.find || null;
+  var FMS = { st: null, seed: 0, n: 0, rows: [], row: -1, seen: {}, has: {}, words: '', fix: null, typed: '', hint: null, xp: 0, note: null, engine: '', keysOpen: false, fill: 0, P: null };
+  function findReady() { return !!(FM && FMC && NX && progReady()); }
+  // the Spanish labels and hints go through the module's leak guard too, whatever the page's language is now
+  function fmOpts(extra) {
+    var o = { es: (T.es && T.es.mistakes) || null };
+    Object.keys(extra || {}).forEach(function (k) { o[k] = extra[k]; });
+    return o;
+  }
+  // does the skill have an item? (the engine works through its problems until one qualifies: asked once per skill a visit)
+  function fmHas(id) {
+    if (!Object.prototype.hasOwnProperty.call(FMS.has, id)) { var has = false; try { has = FM.has(id, fmOpts()); } catch (e) { has = false; } FMS.has[id] = has; }
+    return FMS.has[id];
+  }
+  function fmSolves(id) { var r = progReady() ? tree.prog.skills[id] : null; return r ? (r.clean || []).length + (r.helped || []).length : 0; }
+  function fmOffered(id) { return findReady() && FM.offered(nodeStatus(id), fmSolves(id)); }
+  function fmSpotted(id) { return FM.spottedBySkill(FMS.rows)[id] || 0; }
+  function fmView() { return findReady() && FMS.st ? FM.view(FMS.st) : null; }
+  // the round's bank problem: its words for the screen, and its hidden text read by the engine for the leak guard and
+  // the picture (a story's equation is never drawn or written by the page)
+  function fmProblem(v) {
+    if (FMS.P && FMS.P.id === v.item) return FMS.P;
+    var p = practice(v.item), text = p ? (p.target || p.text) : '', P0 = null;
+    try { P0 = text ? S.analyzeProblem(text) : null; } catch (e) { P0 = null; }
+    return (FMS.P = { id: v.item, p: p, text: text, P: P0 && P0.ok ? P0 : null, word: !!(p && p.story), lo: p && p.story ? { model: text } : undefined });
+  }
+  function fmSafe(v, text) {
+    var X = fmProblem(v);
+    if (!text) return true;
+    if (!X.P) return false;
+    try { return !S.leakCheck(String(text), X.P, X.lo); } catch (e) { return false; }
+  }
+  // a { key, params } of the module in the page's words: {p} is the line before by its name ("line 1" / "the problem")
+  function fmWords(m) {
+    var pr = {};
+    Object.keys(m.params || {}).forEach(function (k) { pr[k] = k === 'p' ? lineLabel(m.params[k] - 1) : m.params[k]; });
+    return t(m.key, pr);
+  }
+  function fmSameLine(a, b) {
+    var sq = function (x) { var n = String(x == null ? '' : x); try { n = S.normalize(n); } catch (e) { /* as typed */ } return n.replace(/\s+/g, '').replace(/\*/g, '').toLowerCase(); };
+    return sq(a) === sq(b);
+  }
+  // the problems solved this visit are never the fresh problem
+  function fmSolved() {
+    var ex = {};
+    Object.keys(state.session.finished).forEach(function (k) { if (practice(k)) ex[k] = true; });
+    return ex;
+  }
+  function fmClear() { FMS.st = null; FMS.row = -1; FMS.words = ''; FMS.fix = null; FMS.typed = ''; FMS.hint = null; FMS.xp = 0; FMS.note = null; FMS.engine = ''; FMS.P = null; }
+  // a round ends: stopped (true) marks a round under way as stopped in its row; the student's words go with it
+  function fmEnd(stopped) {
+    if (FMS.st && stopped && FMS.st.phase !== 'done' && FMS.st.phase !== 'after') fmSend({ type: 'stop' });
+    fmClear();
+  }
+  // a new round for a skill: an item not seen this visit (when every one was seen, they come round again), in an order
+  // seeded here once per visit, so the items differ from visit to visit
+  function findStart(skill) {
+    if (!findReady()) return false;
+    fmEnd(true);
+    if (!FMS.seed) FMS.seed = Math.floor(Math.random() * 2147483646) + 1;
+    var it = null, seed = FMS.seed + '|' + FMS.n, skip = fmSolved();   // first an item not seen and not solved by the student this visit
+    Object.keys(FMS.seen).forEach(function (k) { skip[k] = true; });
+    try { it = FM.pick(skill, seed, fmOpts({ exclude: skip })) || FM.pick(skill, seed, fmOpts({ exclude: FMS.seen })) || FM.pick(skill, seed, fmOpts()); } catch (e) { it = null; }
+    if (!it) return false;
+    FMS.n++;
+    FMS.seen[it.id] = true;
+    FMS.st = FM.init(it, { seed: seed, exclude: fmSolved() });
+    return !!FMS.st;
+  }
+  // one event through the record; what it changes on the page is carried out here. The round's row for the teacher is
+  // kept from its first tap on (a round opened and left with no tap is not a row).
+  function fmSend(ev) {
+    var out = { says: [], fx: {}, changed: false };
+    if (!findReady() || !FMS.st) return out;
+    var r = FM.step(FMS.st, ev);
+    if (r.state === FMS.st) return out;   // the event did not fit the step: nothing changes
+    FMS.st = r.state;
+    out.changed = true;
+    FMS.note = null; FMS.engine = '';
+    r.effects.forEach(function (fx) {
+      out.fx[fx.type] = fx;
+      if (fx.type === 'say') out.says.push(fx);
+      else if (fx.type === 'spotted') { var before = tree.meta.xp; gameXp('find'); FMS.xp = tree.meta.xp - before; }   // XP only here: the first tap was the slip line
+      else if (fx.type === 'hint') FMS.hint = { mistake: fx.mistake, n: fx.n, p: fx.p };
+      else if (fx.type === 'unreadable' && fx.message && fx.message.key && S.messages[fx.message.key]) {
+        FMS.engine = engineText({ messageKey: fx.message.key, messageParams: fx.message.params || {}, message: S.fillMessage(S.messages[fx.message.key], fx.message.params || {}) });
+      }
+    });
+    if (FMS.row < 0 && ev.type !== 'stop') { FMS.rows.push(null); FMS.row = FMS.rows.length - 1; }
+    if (FMS.row >= 0) FMS.rows[FMS.row] = FM.record(FMS.st);
+    if (state.hoOpen) renderSession();   // an open hand-off card follows the round (its clause under Details)
+    return out;
+  }
+  function fmAnnounce(out, extra) {
+    var words = out.says.map(fmWords).concat(extra ? [extra] : []).join(' ');
+    if (words) pathStatus(words);
+  }
+  function fmRender(focusSel) {
+    renderTopicBody();
+    var el = focusSel ? document.querySelector(focusSel) : null;
+    if (el) { el.focus(); if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }
+  }
+  // the topic is picked: a round under way is as it was; else the list of skills
+  function findEnter() {
+    if (!findReady()) return;
+    resetWork(['']);
+    renderAll();
+  }
+  // a skill's button (the topic's list, or the box in the tree's drawer): the Practice tab, this topic, a new round
+  function findGo(skill) {
+    if (!findReady()) return;
+    showView('practice');
+    if (state.topic !== 'find') selectTopic('find');
+    var started = findStart(skill);
+    renderAll();
+    $('pick-title').scrollIntoView({ block: 'start' });
+    var go = $(started ? 'find-title' : 'find-list-title');
+    if (go) go.focus({ preventScroll: true });
+    if (started) pathStatus(t('find-intro') + ' ' + t('find-step-1'));
+  }
+  function fmTap(k) {
+    var out = fmSend({ type: 'tap', line: k }), v = fmView();
+    if (!v || !out.changed) return;
+    fmRender(v.phase === 'spot' ? '#find-line-' + (k + 1) : '#find-step');
+    fmAnnounce(out, out.fx.spotted && FMS.xp ? t('find-xp', { n: FMS.xp }) : '');
+  }
+  function fmPick(id) {
+    var out = fmSend({ type: 'pick', id: id }), v = fmView();
+    if (!v || !out.changed) return;
+    fmRender(v.phase === 'label' ? '#find-choices [data-id="' + id + '"]' : '#find-step');
+    fmAnnounce(out);
+  }
+  // "What should line n have done?": the words stay here (FMS.words, until the round ends); the module hears how many
+  function fmSay() {
+    var ta = $('find-words'), text = ta ? ta.value : FMS.words;
+    FMS.words = text;
+    var out = fmSend({ type: 'say', words: text.trim() ? text.trim().split(/\s+/).length : 0 }), v = fmView();
+    if (!v || !out.changed) return;
+    fmRender(v.phase === 'say' ? '#find-words' : '#find-step');
+    fmAnnounce(out);
+  }
+  function fmFix() {
+    var inp = $('find-fix'), v0 = fmView();
+    if (!inp || !v0 || !v0.fix || !v0.fix.open) return;
+    var text = inp.value;
+    FMS.fix = text;
+    if (!text.trim()) { inp.focus(); return; }
+    // the box starts with the line as written: checked unchanged, it is not a try
+    if (fmSameLine(text, v0.lines[v0.slip - 1].text)) {
+      FMS.note = { key: 'find-fix-change', params: { n: v0.slip } }; FMS.engine = '';
+      fmRender('#find-fix');
+      pathStatus(fmWords(FMS.note));
+      return;
+    }
+    var out = fmSend({ type: 'fix', text: text }), v = fmView();
+    if (!v || !out.changed) return;
+    if (out.fx.fixed) { FMS.typed = text; fmCountSolve(); }
+    fmRender(v.phase === 'fix' ? '#find-fix' : '#find-step');
+    fmAnnounce(out, FMS.engine);
+  }
+  function fmHint() {
+    var out = fmSend({ type: 'hint' });
+    if (!out.changed) return;
+    fmRender('#find-hint');
+  }
+  function fmShow() {
+    var out = fmSend({ type: 'show' });
+    if (!out.changed) return;
+    fmRender('#find-step');
+    fmAnnounce(out);
+  }
+  // "Try one like it": the fresh problem on the normal sheet, empty (never its planted sample), so the last thing on
+  // screen is the student's own work. It is a problem like any other from here on, and the round was not help on it.
+  function fmNext() {
+    var out = fmSend({ type: 'next' }), id = out.fx.open ? out.fx.open.problem : null, p = id ? practice(id) : null;
+    fmClear();
+    if (!p) { fmRender('#find-list-title'); return; }
+    selectTopic(p.topic);
+    selectProblem(id);
+    $('work-title').scrollIntoView({ block: 'start' });
+    focusLine(0);
+  }
+  function fmBack(stopped) {
+    fmEnd(!!stopped);
+    fmRender('#find-list-title');
+  }
+  // progress.findCountsAsSolve (default false): a round spotted on the first tap and fixed with no hint and no "Show me
+  // how" counts as one solve with no help of the item's main skill, by the bank problem's id
+  function fmCountSolve() {
+    var rec = FMS.st ? FM.record(FMS.st) : null;
+    if (!rec || !PG.config.findCountsAsSolve || !rec.spotted || rec.fixed !== 'alone' || rec.hint) return;
+    progSend({ type: 'solved', key: rec.item, skills: [rec.skill], help: [] });
+  }
+  // Up and Down (Home, End) move between the lines or the choices; Enter and Space press, as on any button
+  function fmArrows(el, sel) {
+    el.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+      if (!d && e.key !== 'Home' && e.key !== 'End') return;
+      var list = Array.prototype.slice.call(el.querySelectorAll(sel)), i = list.indexOf(document.activeElement);
+      if (i < 0) return;
+      e.preventDefault();
+      list[e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : Math.max(0, Math.min(list.length - 1, i + d))].focus();
+    });
+  }
+  // the math keys for the fix box: the sheet's own keys, writing into this box
+  function fmKeys(input) {
+    var box = h('div', { class: 'keys find-keys' + (FMS.keysOpen ? ' is-open' : ''), id: 'find-keys', role: 'group', 'aria-label': t('aria-keys') }), first = NXC.keyboard.first || [];
+    KEYS.forEach(function (k) {
+      var label = k[0] === 'key-or' ? t('key-or') : k[0];
+      var b = h('button', { type: 'button', class: 'key' + (first.indexOf(k[0]) >= 0 ? ' key--first' : ' key--more'), 'aria-label': t('key-insert', { k: label }) }, label);
+      b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      b.addEventListener('click', function () {
+        var start = input.selectionStart == null ? input.value.length : input.selectionStart, end = input.selectionEnd == null ? start : input.selectionEnd;
+        input.value = input.value.slice(0, start) + k[1] + input.value.slice(end);
+        input.focus();
+        try { input.setSelectionRange(start + k[1].length, start + k[1].length); } catch (e) { /* ignore */ }
+        FMS.fix = input.value;
+      });
+      box.appendChild(b);
+    });
+    var more = h('button', { type: 'button', class: 'key keys-toggle', id: 'find-keys-more', 'aria-expanded': FMS.keysOpen ? 'true' : 'false', 'aria-controls': 'find-keys' }, t(FMS.keysOpen ? 'keys-fewer' : 'keys-more'));
+    more.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    more.addEventListener('click', function () { FMS.keysOpen = !FMS.keysOpen; FMS.fix = input.value; fmRender('#find-keys-more'); });
+    box.appendChild(more);
+    return box;
+  }
+  // the topic: the round under way, or the list of the skills the rules offer
+  function renderFind(body) {
+    var box = h('div', { class: 'find', id: 'find', role: 'tabpanel', 'aria-labelledby': 'tab-find' });
+    body.appendChild(box);
+    if (!findReady()) return;
+    var v = fmView();
+    if (v) renderFindRound(box, v); else renderFindList(box);
+  }
+  // The list: one button per skill that is offered now and has an item. Whether a skill has one takes the engine, so
+  // the skills not asked yet this visit are worked out a few per turn (find.listBatch), each button added as it is found.
+  function renderFindList(box) {
+    box.setAttribute('data-phase', 'list');
+    box.appendChild(h('h3', { class: 'find-title', id: 'find-list-title', tabindex: '-1', text: t('find-title') }));
+    box.appendChild(h('p', { class: 'find-lede', text: t('find-lede') }));
+    var note = h('p', { class: 'field-note find-note', id: 'find-list-note', text: t('find-looking') }), list = h('div', { class: 'problems find-skills', id: 'find-skills', role: 'group', 'aria-labelledby': 'find-list-note' });
+    box.appendChild(note);
+    box.appendChild(list);
+    var ids = MAP.map(function (sk) { return sk.id; }).filter(fmOffered), token = ++FMS.fill, i = 0, shown = 0, batch = Math.max(1, FMC.listBatch || 1);
+    function turn() {
+      if (token !== FMS.fill) return;   // the list was drawn again: that drawing goes on
+      var asked = 0;
+      while (i < ids.length && asked < batch) {
+        var id = ids[i++], known = Object.prototype.hasOwnProperty.call(FMS.has, id);
+        if (fmHas(id)) { list.appendChild(findSkillButton(id)); shown++; }
+        if (!known) asked++;
+      }
+      if (i < ids.length) { setTimeout(turn, 0); return; }
+      note.textContent = t(shown ? 'find-pick-skill' : 'find-none-yet');
+      list.hidden = !shown;
+      box.setAttribute('data-ready', 'true');
+    }
+    turn();
+  }
+  function findSkillButton(id) {
+    var n = fmSpotted(id);
+    return h('button', { type: 'button', class: 'problem-btn find-skill', 'data-skill': id, onclick: function () { findGo(id); } },
+      h('span', { class: 'find-skill__name', text: skillName(id) }), n ? h('span', { class: 'find-skill__n', text: ' · ' + t('find-spotted-count', { n: n }) }) : null);
+  }
+  function findStepHead(k, text) { return h('h4', { class: 'find-step', id: 'find-step', tabindex: '-1', 'data-step': String(k), text: text }); }
+  var FM_GOOD = { 'find-spot-yes': 1, 'find-spot-found': 1, 'find-pick-yes': 1, 'find-say-kept': 1, 'find-fix-yes': 1 };
+  function renderFindRound(box, v) {
+    var X = fmProblem(v), p = X.p, n = v.slip, over = v.phase === 'after' || v.phase === 'done';
+    box.setAttribute('data-phase', v.phase); box.setAttribute('data-item', v.item); box.setAttribute('data-skill', v.skill);
+    box.appendChild(h('h3', { class: 'find-title', id: 'find-title', tabindex: '-1', text: t('find-title') }));
+    box.appendChild(h('p', { class: 'find-intro', id: 'find-intro', text: t('find-intro') }));
+    // the problem as the student of the sample read it: a story by its words (its equation stays hidden)
+    var prob = h('p', { class: 'problem-line find-problem', id: 'find-problem' });
+    if (v.word) prob.appendChild(h('span', { class: 'story', text: p ? problemWords(p).story : '' }));
+    else prob.appendChild(problemNodes(v.problem, p && p.text === v.problem ? p.textEs : null));
+    box.appendChild(prob);
+    if (v.phase === 'spot') box.appendChild(findStepHead(1, t('find-step-1')));
+    // the sample's lines, numbered: buttons while the first slip is looked for, then the same lines with their marks
+    var ol = h('ol', { class: 'find-lines', id: 'find-lines', 'aria-labelledby': 'find-intro' });
+    v.lines.forEach(function (L) {
+      var mark = L.mark === 'slip' ? t('find-mark-slip') : L.mark === 'checks-out' ? t('find-mark-ok') : L.mark === 'after' ? t('find-mark-after') : '';
+      var inner = [h('span', { class: 'find-line__no', 'aria-hidden': 'true', text: String(L.n) }), h('span', { class: 'find-line__text' }, mathNodes(L.text)),
+        mark ? h('span', { class: 'find-line__mark' }, h('span', { 'aria-hidden': 'true', text: L.mark === 'slip' ? '● ' : L.mark === 'checks-out' ? '✓ ' : '↑ ' }), mark) : null];
+      var label = t('find-line', { n: L.n, line: L.text }) + (mark ? ', ' + mark : '');
+      if (v.phase === 'spot') {
+        ol.appendChild(h('li', null, h('button', { type: 'button', class: 'find-line', id: 'find-line-' + L.n, 'data-line': String(L.n), 'data-mark': L.mark || '', 'aria-label': label,
+          'aria-disabled': L.tappable ? null : 'true', onclick: L.tappable ? function () { fmTap(L.n - 1); } : null }, inner)));
+      } else {
+        ol.appendChild(h('li', { class: 'find-line find-line--still', id: 'find-line-' + L.n, 'data-line': String(L.n), 'data-mark': L.mark || '' },
+          h('span', { class: 'sr-only', text: cap(t('line', { n: L.n })) + ': ' }), inner));
+      }
+    });
+    if (v.phase === 'spot') fmArrows(ol, 'button.find-line');
+    box.appendChild(ol);
+    // the latest feedback, in words: under the lines while a line is looked for, then under the step's heading
+    var m = FMS.note || v.message, words = m ? fmWords(m) : '';
+    var msg = words && (over || fmSafe(v, words)) ? h('p', { class: 'find-msg' + (FM_GOOD[m.key] ? ' is-yes' : ''), id: 'find-msg', 'data-key': m.key, text: words }) : null;
+    var stop = h('button', { type: 'button', class: 'btn btn--quiet', id: 'find-stop', onclick: function () { fmBack(true); } }, t('find-stop-btn'));
+    if (v.phase === 'spot') {
+      if (msg) box.appendChild(msg);
+      box.appendChild(h('div', { class: 'coach-actions find-actions' }, stop));
+      return;
+    }
+    // what happened: three choices while it is asked, then the same three with the one that matches marked
+    var asking = v.phase === 'label';
+    if (asking) { box.appendChild(findStepHead(2, t('find-step-2', { n: n }))); if (msg) box.appendChild(msg); }
+    else box.appendChild(h('p', { class: 'find-q', id: 'find-what', text: t('find-step-2', { n: n }) }));
+    if (asking && FMS.xp && v.spotted && fmSafe(v, t('find-xp', { n: FMS.xp }))) box.appendChild(h('p', { class: 'find-xp', id: 'find-xp' }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('find-xp', { n: FMS.xp })));
+    var ul = h('ul', { class: 'find-choices' + (asking ? '' : ' find-choices--still'), id: 'find-choices', 'aria-labelledby': asking ? 'find-step' : 'find-what' });
+    v.choices.forEach(function (c) {
+      var label = cap(mistakeText(c.id, 'label'));
+      if (!over && !fmSafe(v, label)) return;   // src/find.js offers no such item; were one to slip through, its label stays off the screen
+      var note = c.right ? t('find-choice-yes') : c.tried ? t('find-choice-no') : '';
+      var inner = [h('span', { class: 'find-choice__text', text: label }), note ? h('span', { class: 'find-choice__mark' }, h('span', { 'aria-hidden': 'true', text: c.right ? ' ✓ ' : ' · ' }), h('span', { class: 'sr-only', text: ', ' }), note) : null];
+      if (asking) {
+        ul.appendChild(h('li', null, h('button', { type: 'button', class: 'find-choice', 'data-id': c.id, 'data-tried': c.tried ? 'true' : 'false', 'aria-disabled': c.open ? null : 'true',
+          onclick: c.open ? function () { fmPick(c.id); } : null }, inner)));
+      } else ul.appendChild(h('li', { class: 'find-choice find-choice--still' + (c.right ? ' is-right' : ''), 'data-id': c.id, 'data-right': c.right ? 'true' : 'false', 'data-tried': c.tried ? 'true' : 'false' }, inner));
+    });
+    if (asking) fmArrows(ul, 'button.find-choice');
+    box.appendChild(ul);
+    if (asking) { box.appendChild(h('div', { class: 'coach-actions find-actions' }, stop)); return; }
+    // in the student's own words (page only: never graded, stored or sent)
+    if (v.phase === 'say') {
+      box.appendChild(findStepHead(3, t('find-step-3', { n: n })));
+      if (msg) box.appendChild(msg);
+      var ta = h('textarea', { id: 'find-words', class: 'in-words__text find-words', maxlength: '300', rows: '3', 'aria-labelledby': 'find-step', 'aria-describedby': 'find-say-note' });
+      ta.value = FMS.words;
+      ta.addEventListener('input', function () { FMS.words = ta.value; });
+      box.appendChild(ta);
+      box.appendChild(h('p', { class: 'field-note', id: 'find-say-note', text: t('find-say-note') }));
+      box.appendChild(h('div', { class: 'coach-actions find-actions' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'find-say-go', onclick: fmSay }, t('find-say-btn')), stop));
+      return;
+    }
+    if (FMS.words.trim()) box.appendChild(h('p', { class: 'find-said', id: 'find-said' }, h('strong', { text: t('find-said-label') + ' ' }), h('span', { text: FMS.words.trim() })));
+    if (v.phase === 'fix') {
+      box.appendChild(findStepHead(4, t('find-step-4', { n: n })));
+      if (msg) box.appendChild(msg);
+      if (FMS.engine && fmSafe(v, FMS.engine)) box.appendChild(h('p', { class: 'field-note find-engine', id: 'find-engine', text: FMS.engine }));
+      // the mistake's built-in question, behind "I'd like a hint"
+      var hintText = FMS.hint ? cap(mistakeText(FMS.hint.mistake, 'question').replace(/\{n\}/g, lineLabel(FMS.hint.n - 1)).replace(/\{p\}/g, lineLabel(FMS.hint.p - 1))) : '';
+      if (hintText && !fmSafe(v, hintText)) hintText = '';
+      if (hintText) box.appendChild(h('div', { class: 'hint find-hint', id: 'find-hint', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('find-hint-tag') }), h('p', { class: 'hint-text' }, mathNodes(hintText, true))));
+      var inp = h('input', { type: 'text', id: 'find-fix', class: 'warm-input find-fix', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-labelledby': 'find-step', 'aria-describedby': msg ? 'find-msg' : null });
+      inp.value = FMS.fix == null ? v.lines[n - 1].text : FMS.fix;   // it starts as the line was written: change the part that slipped
+      inp.addEventListener('input', function () { FMS.fix = inp.value; });
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); fmFix(); } });
+      box.appendChild(inp);
+      box.appendChild(fmKeys(inp));
+      box.appendChild(h('div', { class: 'coach-actions find-actions' },
+        h('button', { type: 'button', class: 'btn btn--primary', id: 'find-fix-go', onclick: fmFix }, t('find-fix-btn')),
+        v.fix.hint.used ? null : h('button', { type: 'button', class: 'btn btn--ghost', id: 'find-hint-go', onclick: fmHint }, t('pm-hint')),
+        h('button', { type: 'button', class: 'btn btn--ghost', id: 'find-show', onclick: fmShow }, t('warm-show-btn')), stop));
+      return;
+    }
+    // the fix step is over: the slip line and the corrected line side by side, each with the move of the step; then the
+    // mistake's picture where one exists; then one fresh problem with the same move
+    box.appendChild(findStepHead(5, t('find-step-5', { n: n })));
+    if (msg) box.appendChild(msg);
+    var side = v.side, mv = side.slip.move ? t('find-side-move', { move: moveName(side.slip.move) }) : '';
+    var fixedLine = v.fix.fixed && FMS.typed ? FMS.typed : side.fixed.line;   // fixed alone: the student's own line
+    box.appendChild(h('div', { class: 'find-side', id: 'find-side', role: 'group', 'aria-labelledby': 'find-step', 'data-shown': side.shown ? 'true' : 'false' },
+      h('div', { class: 'find-side__col find-side__col--slip' }, h('p', { class: 'find-side__title', text: t('find-side-slip', { n: n }) }), h('p', { class: 'find-side__line' }, mathNodes(side.slip.line)),
+        mv ? h('p', { class: 'find-side__move', text: mv }) : null, h('p', { class: 'find-side__what', text: cap(mistakeText(side.slip.mistake, 'label')) })),
+      h('div', { class: 'find-side__col find-side__col--fixed' }, h('p', { class: 'find-side__title', text: t('find-side-fixed', { n: n }) }), h('p', { class: 'find-side__line' }, mathNodes(fixedLine)),
+        mv ? h('p', { class: 'find-side__move', text: mv }) : null)));
+    fmPicture(box, v, X);
+    if (v.fresh && practice(v.fresh.id)) {
+      box.appendChild(h('p', { class: 'find-next', id: 'find-next-note', text: t('find-next') }));
+      box.appendChild(h('div', { class: 'coach-actions find-actions' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'find-next', onclick: fmNext }, t('find-next-btn')),
+        h('button', { type: 'button', class: 'btn btn--quiet', id: 'find-back', onclick: function () { fmBack(false); } }, t('find-back-btn'))));
+    } else {
+      box.appendChild(h('p', { class: 'find-next', id: 'find-next-note', 'data-none': 'true', text: t('find-none-left') }));
+      box.appendChild(h('div', { class: 'coach-actions find-actions' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'find-back', onclick: function () { fmSend({ type: 'next' }); fmBack(false); } }, t('find-back-btn'))));
+    }
+  }
+  // After the fix step: the mistake's picture card (StepCheckExplore.forMistake, a like-terms slip) or the picture of
+  // its home skill (the balance for a term taken away inside one side), drawn from the line before the slip as the
+  // coach box draws it, with the same guards (vzSafe; never a story's hidden equation). Nothing when none fits.
+  function fmPicture(parent, v, X) {
+    var k = v.slip - 1, r = null, card = null, H = null, sc = null;
+    if (!X.P) return;
+    try { r = S.check(X.text, v.lines.slice(0, v.slip).map(function (L) { return L.text; }), X.word ? { word: true } : undefined); } catch (e) { r = null; }
+    if (!r || !r.ok || r.firstWrong !== k) return;
+    var wrap = h('div', { class: 'coach find-picture', id: 'find-picture' });
+    parent.appendChild(wrap);   // in the page first, so a picture is laid out for the width it gets
+    if (pmReady()) { try { card = E.forMistake(r, { count: 0 }); } catch (e) { card = null; } }
+    if (card) { pmFigure(wrap, { picture: card, demo: false }, true); return; }
+    var line = r.lines[k], mid = v.side.slip.mistake, skill = D.skillOfMistake(mid);
+    var mine = PC && PC.visuals && PC.visuals.byMistake ? PC.visuals.byMistake[mid] : null;
+    if (typeof mine === 'string') mine = [mine];
+    var map = skill && VMAP[skill], models = V ? (mine || (map && map.visuals) || []).filter(function (x) { return V.models.indexOf(x) >= 0; }) : [];
+    if (models.length && !(line.prevIndex < 0 && (r.problem.subtractFrom || X.word))) {
+      var fromLine = line.prevIndex >= 0 ? r.lines[line.prevIndex].raw : r.problem.body || r.problem.raw, lineNo = line.prevIndex >= 0 ? line.prevIndex + 1 : 0;
+      if (models.indexOf('contrast') >= 0) {
+        sc = ctScene(fromLine, 'one-pan', line.raw, 'same-pan', r.problem, PC && PC.width);
+        if (sc) H = { visual: { scene: sc, model: 'contrast', mode: 'one-pan', also: 'same-pan', line: fromLine, after: line.raw, problem: r.problem, kind: null, lineNo: lineNo, skill: skill, wait: false } };
+        else models = models.filter(function (x) { return x !== 'contrast'; });
+      }
+      if (!H && models.length) {
+        try { sc = V.first(models, fromLine, { problem: r.problem, width: PC && PC.width }); } catch (e) { sc = null; }
+        if (sc && vzSafe(sc, r.problem)) H = { visual: { scene: sc, model: sc.model, kind: sc.kind || null, lineNo: lineNo, skill: skill } };
+      }
+    }
+    if (!H || !vzFigure(wrap, H)) parent.removeChild(wrap);
+  }
+  // the box in a skill's drawer on the tree: the way in when the rules offer the skill, a kind line before that, and
+  // "Spotted it: n" for the visit. A skill with no item gets no box.
+  function findTreeBox(el, id) {
+    if (!findReady() || !fmHas(id)) return;
+    var open = fmOffered(id), n = fmSpotted(id), box = h('div', { class: 'tree-find', id: 'tree-find', 'data-find': open ? 'open' : 'wait' }, h('h4', { text: t('find-title') }));
+    box.appendChild(h('p', { class: 'tree-find__note', text: t(open ? 'find-lede' : 'find-tree-wait') }));
+    if (n) box.appendChild(h('p', { class: 'tree-find__n', id: 'tree-find-n', 'data-n': String(n) }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('find-spotted-count', { n: n })));
+    if (open) box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost tree-find__go', id: 'tree-find-go', onclick: function () { findGo(id); } }, t('find-btn')));
+    el.appendChild(box);
+  }
+  // Teacher text (English only; ids, catalog labels and counts, memory only). The hand-off card gets one clause under
+  // Details; the tutor view gets a row per round.
+  function findTeacherClause() {
+    var rows = FMS.rows.filter(function (r) { return !!r; });
+    if (!findReady() || !rows.length) return '';
+    var ts = FM.teacherSummary(rows);
+    return 'Find the mistake: spotted ' + ts.spotted + ' of ' + ts.rounds + '; fixed ' + ts.fixedAlone + '.';
+  }
+  function findTutorRows(el) {
+    if (!findReady()) return;
+    el.appendChild(h('h4', { text: '“Find the mistake” this visit' }));
+    var ts = FM.teacherSummary(FMS.rows);
+    if (!ts.rounds) { el.appendChild(h('p', { id: 'find-tutor-none', text: 'Not used yet this visit.' })); return; }
+    el.appendChild(h('p', { id: 'find-tutor-line', text: ts.line + '.' }));
+    var table = h('table', { id: 'find-tutor-table' }, h('thead', null, h('tr', null, h('th', { text: 'Skill' }), h('th', { text: 'Mistake' }), h('th', { text: 'Spotted' }), h('th', { text: 'Picked what happened' }), h('th', { text: 'Own words' }), h('th', { text: 'Fixed' })))), tb = h('tbody');
+    ts.rows.forEach(function (r) {
+      tb.appendChild(h('tr', { 'data-problem': r.problem }, h('td', { text: skillNameEn(r.skill) }), h('td', { text: cap(r.mistakeLabel) }),
+        h('td', { text: r.spotted === 'no, the line was marked' ? 'no, marked for them' : r.spotted }), h('td', { text: r.label }), h('td', { text: r.ownWords }), h('td', { text: r.fixed })));
+    });
+    table.appendChild(tb);
+    el.appendChild(h('div', { class: 'table-wrap' }, table));
+    el.appendChild(h('p', { class: 'field-note', text: 'Counts and labels only: the student’s own words are never kept. Nothing here is stored or sent.' }));
   }
 
   // ---------------------------------------------------------------- the "same pan vs both pans" balance (Part 2, item 4)
@@ -5549,7 +6014,7 @@
   }
   // the untouched sample work the page put on the sheet: its planted pick is not the student's own
   function inSampleOnSheet() {
-    var p = state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' ? null : practice(state.problemId);
+    var p = state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find' ? null : practice(state.problemId);
     if (!p || !p.sample || !state.sampleShown) return false;
     var a = state.lines.filter(function (x) { return String(x || '').trim(); }), b = p.sample;
     return a.length === b.length && a.every(function (x, i) { return sameRaw(x, b[i]); });
@@ -6664,6 +7129,7 @@
     el.appendChild(h('div', { class: 'tree-details__lists' }, list(t('tree-needs'), n.prerequisites, t('tree-needs-none')), list(t('tree-opens'), n.needs, t('tree-opens-none'))));
     cameUpBox(el, n.id);
     whichTreeBox(el, n.id);
+    findTreeBox(el, n.id);   // "Find the mistake" (six improvements, Part 1, item 3)
     ctTreePanel(el, n.id);   // the "same pan vs both pans" balance of the config example (Part 2, item 4)
     if (tree.tutor && v) el.appendChild(tutorDetails(n, v));
     if (!tree.review) return;
@@ -6780,6 +7246,7 @@
     var hc = hoCard({ id: 'ho-card-tutor', full: true });   // the teacher hand-off card with every row open (behind "Show your teacher" the same rows sit under Details)
     if (hc) el.appendChild(hc);
     whichTutorRows(el);
+    findTutorRows(el);
   }
 
   // The words written in shell.html: elements carry data-i18n (text), data-i18n-aria and data-i18n-alt.
@@ -6831,7 +7298,7 @@
     $('btn-add').addEventListener('click', function () { addCopiedLine(state.lines.length - 1); });
     $('btn-sample').addEventListener('click', function () {
       var p = practice(state.problemId);
-      if (!p || state.topic === 'custom' || state.topic === 'path' || state.topic === 'which') return;
+      if (!p || state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find') return;
       resetWork(p.sample, true);
       renderAll();
     });

@@ -354,6 +354,31 @@ the student fixes it themselves. See `README.md` for the full picture and
   mastery rule, `view()` and `teacherSummary()`.
   Numbers: the `which` section of `src/steps-config.js`. UMD (`window.StepCheckWhich`), plain ES5. Tested by
   `test/which.js` and `test/e2e.js`.
+- `src/find.js` – "Find the mistake" (six improvements, Part 1, item 3): a bank problem's planted sample shown as "a
+  student's work". `item(problem, opts)` says whether a problem is offered and why not (the engine names the planted
+  mistake, never "other" or "arithmetic"; the first flagged line is the planted line; at least `minLines` lines; every
+  line before the slip checks out; two other catalog labels from the main skill's `commonMistakes`, or failing that the
+  skills directly under it, that are fair: not mapped from the flagged line's tags, not on the hand-checked
+  `find.confusable` lists, not in `find.notChoices`; labels, hint and line numbers pass the leak guard in English and,
+  with `opts.es`, Spanish; a corrected line the engine accepts): 444 items in 82 skills today (`node test/find.js`
+  prints the table). `has()`, `pick()`, `choices()`, `checkFix()` (the typed line after the lines before the slip, by
+  `StepCheck.check`), `fresh()` (a bank problem of the same skill whose worked solution uses the same move),
+  `offered(status, solves)` (working, done or ready for a refresh, or one solve this visit), and a pure
+  `init / step / view / record` flow: tap the line (two taps on other lines: the slip line is marked), pick what
+  happened (one more try, then shown), "What should line n have done?" (the page counts the words; the words never
+  reach the module), the fix (`fixTries` tries or "Show me how": the slip line and the corrected line side by side with
+  their move name), then one fresh problem. `view()` holds the corrected line only once the fix step is over: the page
+  draws from it and never from `state.item`. Numbers and the hand-checked lists: the `find` section of
+  `src/steps-config.js`. UMD (`window.StepCheckFind`), plain ES5. `src/app.js`'s "Find the mistake" section (`FM`,
+  `FMS`) shows its Practice topic (the skills offered, filled a few per turn; the round in place of the sheet) and the
+  box in a skill's drawer (`findTreeBox`: the button, or a kind line before the skill is practiced; "Spotted it: n"),
+  runs every word shown before the fix through `StepCheck.leakCheck` again (`fmSafe`), gives `game.xp.find` XP and
+  "Spotted it" only when the first tap was the slip line, shows the mistake's picture card or the skill's picture after
+  the fix (`fmPicture`), opens the fresh problem on an empty sheet, and never counts a round toward done unless
+  `progress.findCountsAsSolve` (`src/tree-config.js`, default false) is true. A round runs no check of the sheet, so
+  the class totals hear nothing. Teacher text: one clause under the hand-off card's Details (`findTeacherClause`) and a
+  row per round in the tutor view (`findTutorRows`); ids, catalog labels and counts, memory only. Tested by
+  `test/find.js` and `test/e2e.js` (4w, `E2E_ONLY=find`).
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
   (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
   tests it with the API mocked. Also serves `/teacher` and the `/api/class` routes.
@@ -403,6 +428,11 @@ the student fixes it themselves. See `README.md` for the full picture and
   and freeze days, abilities, the rocket (helped solves at half weight), bosses (original, finished by the engine), the
   quest, the XP kinds (never zero, never taken away), ES5. `test/which.js` – "Which move comes first?" in Node (in
   `npm test`): S1–S10 verified by the engine, the bins, the state machine, the unlock rule, mixed sets, `moveTaken`, `firstMoveOf`.
+- `test/find.js` – "Find the mistake" in Node (in `npm test`, about 25 seconds): every offered item checked again
+  without the module (first flagged line = the planted line, the planted mistake named, the choices real, different and
+  fair), every fix path through the engine, the fresh problem's move, scripted and random rounds, the leak guard on
+  every message, label, hint and page word in English and Spanish, the teacher rows (ids and counts only), the words
+  (every `find-` key of `src/strings.js`), ES5. Prints the per-skill table.
 - `test/e2e.js` – Playwright browser tests with a mock of Claude's `sample` capability;
   also the teacher page, the pictures dev page (counts, labels, contrast, forced colors) and the
   explore panel (mouse, keyboard only, Spanish, phone, nothing stored or sent) and the picture cards for
@@ -435,7 +465,8 @@ the student fixes it themselves. See `README.md` for the full picture and
   keyboard only, problems, standards, the student preview, notes, 320 to 1280 px, dark, forced colors, Spanish).
 - `test/wording.js` – every student-facing string in both languages (strings, hints, stories, examples, warm-ups,
   engine messages): at most two sentences (a story at most three plus the question), never "wrong", "incorrect" or
-  "failed", a line pointed at is named by its number. In `npm test`.
+  "failed", a line pointed at is named by its number; the new features' keys (`NEW_KEYS`: `find-`) never say "test"
+  or "score" either. In `npm test`.
 - `test/size.js`, `test/size-budget.json` – the size budget (in `npm test`): prints `dist/standalone.html`'s raw and
   gzipped size and fails when the raw size is more than `allowKB` (50) over the recorded one. A commit that grows the
   page on purpose runs `node test/size.js --record` after the build and says so in its message.
@@ -594,7 +625,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
-  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js` and `src/examples.js` stay plain ES5 (`var`, `function`).
+  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js` and `src/find.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.
