@@ -59,9 +59,11 @@
     // meaning. For a problem whose answer is a word or a choice (`wordAnswerKinds`, and any problem the engine marks as
     // one a guess can answer) the popover shows the meaning only, never an example, whatever the answer is. An example
     // that looks like the problem is held back too (`alike`): one that shares a number of `digits` or more digits with
-    // the problem, or `shared` or more different numbers (0 turns either rule off).
+    // the problem, or `shared` or more different numbers (0 turns either rule off). `answer`: an example that states a
+    // result (its term's `gives` list in data/glossary.json: "crosses the x-axis at (2, 0)" gives 2) is held back next to
+    // a problem whose answer is just those numbers (false turns it off).
     glossary: { perBlock: 2, dataKinds: ['data'], dataUnits: ['statistics'], wordAnswerKinds: ['classify', 'interpret'],
-      alike: { digits: 2, shared: 3 } },
+      alike: { digits: 2, shared: 3, answer: true } },
     // Graphs (extension 6, Part 4; src/engine.js reads this section through its config getter). A "Graph …" problem whose
     // answer is a curve is finished when every key point of its kind is given (labeled or not) and `points` points of
     // the graph in all, exactly on it: a quadratic its vertex, zeros (when it has real ones) and y-intercept; an
@@ -194,13 +196,26 @@
       // confirm): a mistake together with a tag the flagged line also carries, or a mistake on a main skill.
       //  - "at most" written as "<" is a slip with the boundary, not "at least" for "at most";
       //  - x + 2 = ±√5 written as x = 2 ± √5 has no quadratic formula in it; x + 2 = ±3 solved as x = 5 or x = −1 has
-      //    no factors; (x + 4)(x + 5) written as x² + 20 is not a square.
+      //    no factors; (x + 4)(x + 5) written as x² + 20 is not a square;
+      //  - one problem by its id: x/d = p − 6 written as x = dp − 6 is a multiplication that missed a term: nothing is
+      //    divided, so "Divided only some of the terms" does not say what happened.
       loose: [
         { mistake: 'inequality-words', tag: 'endpoint' },
         { mistake: 'neg-b-dropped', skill: 'quad-complete-square' },
         { mistake: 'zero-product', skill: 'quad-sqrt-binomial' },
-        { mistake: 'square-binomial', skill: 'expr-binomial-product' }
-      ]
+        { mistake: 'square-binomial', skill: 'expr-binomial-product' },
+        { mistake: 'divide-one-term', id: 'pool-lin-literal-coef-6' }
+      ],
+      // The move named on the side-by-side ("The move: ...") for the items where the planner's reading of the line does
+      // not fit the step (hand-checked; a data/moves.json id per problem id). The fresh problem is still found by the
+      // planner's move. (x − 5)² − 4 = 12 to (x − 5)² = 16 adds 4 to both sides; 5√3 − 2√3 puts like radicals
+      // together; x² − 4x + 17 written with (x² − 4x + 4) completes the square; −3y ≤ −6 + 3x is divided by −3.
+      moveNames: {
+        'pool-quad-sqrt-binomial-4': 'undo-add-sub',
+        'pool-num-add-sub-radicals-4': 'combine-like-terms',
+        'pool-quad-vertex-form-convert-1': 'complete-square',
+        'pool-sys-ineq-graph-8': 'undo-mult-div'
+      }
     },
     // "Read aloud" (six improvements, Part 1, item 1; src/speak.js): the browser's own speechSynthesis reads a card,
     // with a voice that is on the device only (a cloud voice would send the text away). `rate` is the speed (1 is the

@@ -1860,6 +1860,13 @@ async function findChecks(browser) {
     return null;
   };
   const wrongLine = (it) => it.lines[it.slip] + ' + 1';   // readable, and not what the line should be
+  // each line's number: its color and the color behind it (the line's own background, else the nearest one behind)
+  const lineNoColors = (page) => page.evaluate(() => Array.from(document.querySelectorAll('#find-lines .find-line')).map((li) => {
+    const no = li.querySelector('.find-line__no');
+    let e = li, bg = getComputedStyle(e).backgroundColor;
+    while (e.parentElement && (bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent')) { e = e.parentElement; bg = getComputedStyle(e).backgroundColor; }
+    return { mark: li.dataset.mark || '', ink: getComputedStyle(no).color, bg, px: parseFloat(getComputedStyle(no).fontSize) };
+  }));
   const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
   const outside = (page, sent) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
 
@@ -1917,6 +1924,8 @@ async function findChecks(browser) {
     await page.waitForSelector('#find[data-phase="label"]');
     v = await view(page);
     await scan('label');
+    const noLight = await lineNoColors(page);
+    ok('find: the line numbers read at 4.5:1 or better, on the marked slip line too (light)', noLight.length === it.lines.length && noLight.some((x) => x.mark === 'slip') && noLight.every((x) => contrast(x.ink, x.bg) >= 4.5), JSON.stringify(noLight.map((x) => x.mark + ' ' + contrast(x.ink, x.bg).toFixed(2))));
     const xpLine = say('en', 'find-xp', { n: XP });
     ok('find: the first tap on the slip line: "You spotted it. The first slip is on line n.", focus on the next step\'s heading, the line marked in words', v.msg === say('en', 'find-spot-yes', { n }) && v.key === 'find-spot-yes' &&
       v.active === 'find-step' && v.step === say('en', 'find-step-2', { n }) && v.status.startsWith(v.msg) && v.lines[it.slip].mark === 'slip' && v.lines[it.slip].text.includes(STR.en['find-mark-slip']) && v.lines.every((l) => l.tag === 'LI'), JSON.stringify({ msg: v.msg, a: v.active, step: v.step, st: v.status, l: v.lines }));
@@ -1952,13 +1961,17 @@ async function findChecks(browser) {
     v = await view(page);
     await scan('fix');
     ok('find: the words are kept on the page ("Your words: …"), then "Write line n the way it should be." with focus on it', v.said === STR.en['find-said-label'] + ' ' + WORDS && v.msg === say('en', 'find-say-kept', { n }) && v.active === 'find-step' && v.step === say('en', 'find-step-4', { n }), JSON.stringify({ said: v.said, msg: v.msg, a: v.active, step: v.step }));
-    const fixBox = await page.evaluate(() => { const i = document.getElementById('find-fix'), k = document.getElementById('find-keys'); return { value: i.value, by: i.getAttribute('aria-labelledby'), keys: k ? k.querySelectorAll('button.key:not(.keys-toggle)').length : 0, keyLabel: k ? k.querySelector('button.key').getAttribute('aria-label') : '' }; });
-    ok('find: the fix box starts as the line was written, is labeled by the step, and has the usual math keys', fixBox.value === it.lines[it.slip] && fixBox.by === 'find-step' && fixBox.keys === 18 && fixBox.keyLabel === 'Insert x', JSON.stringify(fixBox));
+    const fixBox = await page.evaluate(() => { const i = document.getElementById('find-fix'), k = document.getElementById('find-keys'); return { value: i.value, by: i.getAttribute('aria-labelledby'), desc: i.getAttribute('aria-describedby'), keys: k ? k.querySelectorAll('button.key:not(.keys-toggle)').length : 0, keyLabel: k ? k.querySelector('button.key').getAttribute('aria-label') : '' }; });
+    ok('find: the fix box starts as the line was written, is labeled by the step, and has the usual math keys', fixBox.value === it.lines[it.slip] && fixBox.by === 'find-step' && fixBox.desc === null && fixBox.keys === 18 && fixBox.keyLabel === 'Insert x', JSON.stringify(fixBox));
     ok('find: every control on the screen is at least 44 px tall (lines, choices, boxes, keys, buttons)', v.low.length === 0, v.low.join(' | '));
     await tabUntil(page, () => document.activeElement.id === 'find-fix');
     await page.keyboard.press('Enter');
     v = await view(page);
     ok('find: the line checked as it was written is not a try: "Change the part of line n that slipped. Then check your line."', v.phase === 'fix' && v.msg === say('en', 'find-fix-change', { n }) && v.active === 'find-fix' && v.status === v.msg, JSON.stringify({ p: v.phase, msg: v.msg, a: v.active }));
+    // a screen reader hears the feedback once: the status region says it, so the box (which has the focus) does not
+    // carry it as its description too
+    const heard = await page.evaluate(() => { const i = document.getElementById('find-fix'), d = i.getAttribute('aria-describedby'), m = document.getElementById('find-msg'); return { desc: d, descText: d && document.getElementById(d) ? document.getElementById(d).textContent : '', msg: m ? m.textContent : '', status: document.getElementById('path-status').textContent.trim() }; });
+    ok('find: after a check that stays on the fix step the feedback is announced once (the status region; the focused box has no description that repeats it)', heard.msg !== '' && heard.status === heard.msg && heard.desc === null && heard.descText === '', JSON.stringify(heard));
     // the hint: the mistake's built-in question, behind "I'd like a hint"
     ok('find: no hint is on the screen before it is asked for', v.hint === '' && v.hintBtn);
     await tabUntil(page, () => document.activeElement.id === 'find-hint-go');
@@ -1976,12 +1989,12 @@ async function findChecks(browser) {
     v = await view(page);
     ok('find: before the fix step is over, nothing on the screen held the corrected line (the page\'s text, every label, every box, the live regions; scanned at each step)', leaks.length === 0, leaks.join(', ') + ' / ' + it.corrected);
     ok('find: the corrected line is accepted: "Line n checks out now. You fixed it.", focus on the side-by-side heading', v.msg === say('en', 'find-fix-yes', { n }) && v.active === 'find-step' && v.step === say('en', 'find-step-5', { n }), JSON.stringify({ msg: v.msg, a: v.active, step: v.step }));
-    const mv = it.move ? say('en', 'find-side-move', { move: moveOf(it.move, 'en') }) : null;
+    const mv = it.moveName ? say('en', 'find-side-move', { move: moveOf(it.moveName, 'en') }) : null;
     ok('find: the slip line and the student\'s own corrected line side by side, each with its move name; the slip line with its label', !!v.side && v.side.shown === 'false' && v.side.cols.length === 2 &&
       v.side.cols[0][0] === say('en', 'find-side-slip', { n }) && v.side.cols[0][1] === it.lines[it.slip] && (!mv || v.side.cols[0][2] === mv) && v.side.cols[0][v.side.cols[0].length - 1] === labelOf(it.mistake, 'en') &&
       v.side.cols[1][0] === say('en', 'find-side-fixed', { n }) && squash(v.side.cols[1][1]) === squash(it.corrected) && (!mv || v.side.cols[1][2] === mv), JSON.stringify(v.side) + ' ' + mv);
-    const card = (() => { const r = ENG.check(it.text, it.lines.slice(0, it.slip + 1), it.word ? { word: true } : undefined); try { return !!require('../src/explore.js').forMistake(r, { count: 0 }); } catch (e) { return false; } })();
-    ok('find: after the fix a picture shows where one exists (the mistake\'s picture card whenever the like-terms chooser has one)', !card || v.picture, JSON.stringify({ card, pic: v.picture }));
+    // every lin-distribute item has a picture (the area model or the balance), so this fails when fmPicture draws nothing
+    ok('find: after the fix the mistake\'s picture shows (the area model or the balance for this skill)', v.picture === true, JSON.stringify({ item: it.id, pic: v.picture }));
     ok('find: then "Now try one like it on your own." with a button', v.next === STR.en['find-next'] && await page.evaluate(() => !!document.getElementById('find-next')));
     await page.screenshot({ path: path.join(SHOTS, 'find-after.png'), fullPage: true });
     await tabUntil(page, () => document.activeElement.id === 'find-next');
@@ -2052,7 +2065,7 @@ async function findChecks(browser) {
     await page.waitForSelector('#find[data-phase="after"]');
     v = await view(page);
     ok('find: after two tries: "Here are line n as written and line n fixed, side by side." with the slip line, the corrected line and their move names', v.msg === say('en', 'find-fix-shown', { n: bn }) && !!v.side && v.side.shown === 'true' &&
-      v.side.cols[0][1] === b.lines[b.slip] && v.side.cols[1][1] === b.corrected && (!b.move || (v.side.cols[0][2] === say('en', 'find-side-move', { move: moveOf(b.move, 'en') }) && v.side.cols[1][2] === v.side.cols[0][2])) && v.active === 'find-step', JSON.stringify({ msg: v.msg, side: v.side }));
+      v.side.cols[0][1] === b.lines[b.slip] && v.side.cols[1][1] === b.corrected && (!b.moveName || (v.side.cols[0][2] === say('en', 'find-side-move', { move: moveOf(b.moveName, 'en') }) && v.side.cols[1][2] === v.side.cols[0][2])) && v.active === 'find-step', JSON.stringify({ msg: v.msg, side: v.side }));
     await page.click('#find-back');
     await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
     // B2: a line after the slip, then the slip line (found, not on the first tap); then "Show me how"
@@ -2110,8 +2123,9 @@ async function findChecks(browser) {
     await ctx.close();
   }
 
-  // ---- C. progress.findCountsAsSolve: false, a clean round counts nothing; true, it counts like a solve with no help
-  {
+  // ---- C. progress.findCountsAsSolve: false, a clean round counts nothing; true, it counts like a solve with no help.
+  //         And an item that comes round again (a skill with one item) is practice only: no XP, no "Spotted it", no solve.
+  for (const pass of ['repeat', 'counts']) {
     const { page, ctx, errors } = await newPage(browser, {});
     const SK2 = 'found-term-meaning';
     await treeOpen(page, SK2);
@@ -2119,11 +2133,14 @@ async function findChecks(browser) {
     await page.waitForSelector('#row-0', { state: 'visible' });
     const pid = await page.evaluate(() => (document.querySelector('.problem-btn[aria-pressed="true"]') || { dataset: {} }).dataset.id);
     await solveOnPage(page, PDATA.problems.find((p) => p.id === pid));
-    const count = async () => { await treeOpen(page, SK2); const t0 = await text(page, '#tree-details .tree-status__progress'); await page.keyboard.press('Escape'); await page.click('#view-tab-practice'); return t0; };
-    const clean = async () => {
+    const count = async (sk) => { await treeOpen(page, sk || SK2); const t0 = await text(page, '#tree-details .tree-status__progress'); await page.keyboard.press('Escape'); await page.click('#view-tab-practice'); return t0; };
+    // one clean round (first tap on the slip line, the right label, fixed with no hint); what the screen said at the tap
+    const clean = async (sk) => {
       await openList(page);
-      const x = await startRound(page, SK2);
+      const x = await startRound(page, sk || SK2);
       await page.click('#find-line-' + (x.slip + 1));
+      await page.waitForSelector('#find[data-phase="label"]');
+      const at = await view(page);
       await page.click('#find-choices [data-id="' + x.mistake + '"]');
       await page.fill('#find-words', 'say what the part means');
       await page.click('#find-say-go');
@@ -2131,16 +2148,46 @@ async function findChecks(browser) {
       await page.click('#find-fix-go');
       await page.waitForSelector('#find[data-phase="after"]');
       await page.click('#find-back');
+      await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
+      return { item: x.id, n: x.slip + 1, key: at.key, msg: at.msg, xp: at.xp, status: at.status, listed: ((await view(page)).skills.find((k) => k.id === (sk || SK2)) || {}).text || '' };
     };
-    const c0 = await count();
-    await clean();
-    const c1 = await count();
-    await page.evaluate(() => { window.StepCheckTreeConfig.progress.findCountsAsSolve = true; });
-    await clean();
-    const c2 = await count();
     const num = (s) => Number((/\d+/.exec(s) || [NaN])[0]);
-    ok('find: with progress.findCountsAsSolve false a clean round adds no solve; with true it counts like one solve with no help', num(c0) === 1 && c1 === c0 && num(c2) === 2, [pid, c0, c1, c2].join(' | '));
-    ok('find (counts as solve): no page errors', errors.length === 0, errors.join(' | '));
+    if (pass === 'counts') {
+      // a clean round on an item not seen before does count as one solve with no help
+      await page.evaluate(() => { window.StepCheckTreeConfig.progress.findCountsAsSolve = true; });
+      const d0 = await count();
+      const r3 = await clean();
+      const d1 = await count();
+      ok('find: with progress.findCountsAsSolve true a clean round on a new item counts like one solve with no help', r3.key === 'find-spot-yes' && num(d0) === 1 && num(d1) === 2, [pid, d0, d1, JSON.stringify(r3)].join(' | '));
+      ok('find (counts as solve): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+      continue;
+    }
+    ok('find: ' + SK2 + ' has one item, so its second round is the same item again', FND.forSkill(SK2, { es: STR.es.mistakes }).length === 1);
+    const c0 = await count(), x0 = await hudXp(page);
+    const r1 = await clean();
+    const c1 = await count(), x1 = await hudXp(page);
+    ok('find: with progress.findCountsAsSolve false a clean round adds no solve (and pays the XP for the spot)', num(c0) === 1 && c1 === c0 && x1 - x0 === XP && r1.key === 'find-spot-yes' && r1.xp.includes(say('en', 'find-xp', { n: XP })) && r1.listed.includes(say('en', 'find-spotted-count', { n: 1 })), [pid, c0, c1, x0, x1, JSON.stringify(r1)].join(' | '));
+    // the same item again (the skeptic review): she was shown its slip line a moment ago, so finding it now is practice
+    // only: no "Spotted it", no XP, the plain "Yes, the first slip is on line n.", and never a solve
+    await page.evaluate(() => { window.StepCheckTreeConfig.progress.findCountsAsSolve = true; });
+    const r2 = await clean();
+    const c2 = await count(), x2 = await hudXp(page);
+    ok('find: the same item a second time pays no XP and adds no "Spotted it" (still "Spotted it: 1"); the tap gets the plain "Yes, the first slip is on line n."', r2.item === r1.item && x2 === x1 && r2.key === 'find-spot-found' && r2.msg === say('en', 'find-spot-found', { n: r2.n }) && r2.xp === '' && !r2.status.includes('XP') &&
+      r2.listed.includes(say('en', 'find-spotted-count', { n: 1 })) && !/Spotted it: [2-9]/.test(r2.listed), [x1, x2, JSON.stringify(r2)].join(' | '));
+    ok('find: with progress.findCountsAsSolve true, too, a repeat of an item is not a solve', c2 === c0, [c0, c2].join(' | '));
+    // the teacher: the repeat is a row marked "seen before this visit" and is left out of the counts
+    await page.click('#ho-show');
+    const ho2 = await page.evaluate(() => (document.querySelector('#ho-card .ho-find') || {}).textContent || null);
+    await page.click('#ho-close');
+    await page.click('#view-tab-tree');
+    await page.check('#tree-tutor');
+    const tut2 = await page.evaluate(() => { const t = document.getElementById('find-tutor-table'); return t ? { rows: Array.from(t.querySelectorAll('tbody tr')).map((r) => Array.from(r.children).map((z) => z.textContent)), line: document.getElementById('find-tutor-line').textContent } : null; });
+    await page.uncheck('#tree-tutor');
+    await page.click('#view-tab-practice');
+    ok('find (teacher): the repeat is not counted: "spotted 1 of 1; fixed 1." on the card, a tutor row "seen before this visit", and the tutor line says one more round was on an item seen before', ho2 === 'Find the mistake: spotted 1 of 1; fixed 1.' && !!tut2 && tut2.rows.length === 2 &&
+      tut2.rows[0][2] === 'yes, first tap' && tut2.rows[1][2] === 'seen before this visit' && tut2.line.startsWith('Find the mistake: spotted 1 of 1 on the first tap; fixed 1 alone') && tut2.line.includes('1 more round on an item seen before this visit (not counted)'), JSON.stringify({ ho2, tut2 }));
+    ok('find (an item again): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
 
@@ -2204,7 +2251,7 @@ async function findChecks(browser) {
     v = await view(page); fit('after', v);
     ok('find (es, 320): nothing on the screen held the corrected line before the fix step was over', leaks.length === 0, leaks.join(', '));
     ok('find (es, 320): the side-by-side in Spanish with the move\'s Spanish name', v.msg === say('es', 'find-fix-yes', { n }) && v.side.cols[0][0] === say('es', 'find-side-slip', { n }) && v.side.cols[1][0] === say('es', 'find-side-fixed', { n }) &&
-      (!it.move || v.side.cols[0][2] === say('es', 'find-side-move', { move: moveOf(it.move, 'es') })) && v.side.cols[0][v.side.cols[0].length - 1] === labelOf(it.mistake, 'es') && v.next === STR.es['find-next'], JSON.stringify(v.side));
+      (!it.moveName || v.side.cols[0][2] === say('es', 'find-side-move', { move: moveOf(it.moveName, 'es') })) && v.side.cols[0][v.side.cols[0].length - 1] === labelOf(it.mistake, 'es') && v.next === STR.es['find-next'], JSON.stringify(v.side));
     await page.screenshot({ path: path.join(SHOTS, 'find-es-320-after.png'), fullPage: true });
     ok('find (es, 320): no sideways scroll at any step', wide.length === 0, wide.join(' | '));
     ok('find (es, 320): every control at least 44 px tall at every step', low.length === 0, low.join(' | '));
@@ -2240,6 +2287,10 @@ async function findChecks(browser) {
       return { slipBorder: css(slip, 'borderTopColor'), okBorder: css(okL, 'borderTopColor'), slipBg: css(slip, 'backgroundColor'), okBg: css(okL, 'backgroundColor'), ink: css(okL, 'color'), hl, moving,
         slipWords: slip.querySelector('.find-line__mark').textContent, okWords: okL.querySelector('.find-line__mark').textContent, choiceBg: css(document.querySelector('button.find-choice'), 'backgroundColor') };
     });
+    if (mode === 'dark') {
+      const noDark = await lineNoColors(page);
+      ok('find (dark): the line numbers read at 4.5:1 or better, on the marked slip line too', noDark.some((z) => z.mark === 'slip') && noDark.some((z) => z.mark === 'checks-out') && noDark.every((z) => contrast(z.ink, z.bg) >= 4.5), JSON.stringify(noDark.map((z) => z.mark + ' ' + contrast(z.ink, z.bg).toFixed(2))));
+    }
     if (mode === 'dark') ok('find (dark): the lines and choices take the dark sheet color with light ink; the slip line still stands apart, and says so in words', look.okBg === 'rgb(21, 28, 38)' && look.choiceBg === 'rgb(21, 28, 38)' && look.ink === 'rgb(231, 236, 243)' && look.slipBg !== look.okBg && look.slipWords.includes(STR.en['find-mark-slip']) && look.okWords.includes(STR.en['find-mark-ok']), JSON.stringify(look));
     else ok('find (forced colors): the slip line\'s border is the system highlight, the other lines\' the text color, and each mark is words', look.slipBorder === look.hl && look.okBorder !== look.hl && look.slipWords.includes(STR.en['find-mark-slip']) && look.okWords.includes(STR.en['find-mark-ok']), JSON.stringify(look));
     ok('find (' + mode + ', reduced motion): nothing on the screen moves', look.moving === 0, String(look.moving));
@@ -2508,14 +2559,66 @@ async function speakChecks(browser) {
     from = (await speech(page)).spoken.length;
     await page.click(btn('find'));
     sp = await speech(page);
-    const work = await page.evaluate(() => [document.getElementById('find-intro').textContent, document.getElementById('find-problem').textContent].concat(
-      Array.from(document.querySelectorAll('#find-lines .find-line')).map((l) => 'Line ' + l.dataset.line + ': ' + l.querySelector('.find-line__text').textContent)).join('\n'));
-    ok('speak: it reads "Here is a student’s work.", the problem and each line by its number', said(sp, from, 'en', work) && work.split('\n').length >= 4 && /^Here is a student’s work\.\n/.test(work) && /\nLine 1: /.test(work), detail(sp, from, 'en', work));
+    // what the sheet shows, read by the check itself: the intro, the problem, the step's words where they are on screen
+    // (before the lines while a line is looked for, after them later), each line by its number with its mark in words,
+    // the choices while one is picked, and the open hint without its tag
+    const sheet = (page) => page.evaluate(() => {
+      const el = (id) => document.getElementById(id), tx = (e) => (e ? e.textContent.replace(/\s+/g, ' ').trim() : '');
+      const phase = el('find').dataset.phase, step = tx(el('find-step'));
+      const lines = Array.from(document.querySelectorAll('#find-lines .find-line')).map((l) => {
+        const mk = l.querySelector('.find-line__mark'), words = mk ? Array.from(mk.childNodes).filter((x) => !(x.nodeType === 1 && x.getAttribute('aria-hidden') === 'true')).map((x) => x.textContent).join('').trim() : '';
+        return 'Line ' + l.dataset.line + ': ' + l.querySelector('.find-line__text').textContent + (words ? ', ' + words : '');
+      });
+      const choices = phase === 'label' ? Array.from(document.querySelectorAll('#find-choices .find-choice__text')).map(tx) : [];
+      const hint = tx(document.querySelector('#find-hint .hint-text'));
+      return { phase, step, choices, hint, text: [tx(el('find-intro')), tx(el('find-problem'))].concat(phase === 'spot' ? [step] : [], lines, phase === 'spot' ? [] : [step], choices, hint ? [hint] : []).join('\n') };
+    });
+    let sh = await sheet(page);
+    const work = sh.text;
+    ok('speak: it reads "Here is a student’s work.", the problem, "Tap the line where the first slip is." and each line by its number', said(sp, from, 'en', work) && work.split('\n').length >= 5 && /^Here is a student’s work\.\n/.test(work) && /\nLine 1: /.test(work) &&
+      work.split('\n')[2] === STR.en['find-step-1'], detail(sp, from, 'en', work));
     c0 = sp.cancels;
-    const wrongTap = await page.evaluate(() => { const b = Array.from(document.querySelectorAll('button.find-line')); return b[b.length - 1].id; });
+    const findItem = await page.getAttribute('#find', 'data-item');
+    const fit = require('../src/find.js').item(PDATA.problems.find((p) => p.id === findItem), { es: STR.es.mistakes }), slipNo = fit.slip + 1;
+    const wrongTap = await page.evaluate((n) => { const b = Array.from(document.querySelectorAll('button.find-line')).filter((x) => x.dataset.line !== String(n)); return b[b.length - 1].id; }, slipNo);
     await page.click('#' + wrongTap);
     await page.waitForFunction((c) => window.__speech.cancels > c, c0);
     ok('speak: a tap on a line (the sheet changed) cancels the reading', (await buttons(page)).every((b) => !b.on));
+    // the step in hand is read too (the skeptic review): "What happened on line n?" with its three choices, the most
+    // reading on the sheet, then the fix step's words and the hint once it is open. One button still.
+    await page.click('#find-line-' + slipNo);
+    await page.waitForSelector('#find[data-phase="label"]');
+    from = (await speech(page)).spoken.length;
+    await page.click(btn('find'));
+    sp = await speech(page);
+    sh = await sheet(page);
+    const heardLabel = sp.spoken.slice(from).map((u) => u.text).join(' ');
+    ok('speak: while a choice is picked it reads the question "What happened on line n?" and the three choices in their words, after the lines with their marks', said(sp, from, 'en', sh.text) && sh.step === fill('en', 'find-step-2', { n: slipNo }) && sh.choices.length === 3 &&
+      heardLabel.includes(SP.say(sh.step, 'en')) && sh.choices.every((c) => c.length > 5 && heardLabel.includes(SP.say(c, 'en'))) && heardLabel.includes(STR.en['find-mark-slip']) && (await buttons(page)).length === 1, detail(sp, from, 'en', sh.text));
+    await page.click(btn('find'));   // a second press stops
+    await page.click('#find-choices [data-id="' + fit.mistake + '"]');
+    await page.fill('#find-words', 'multiply every part');
+    await page.click('#find-say-go');
+    await page.waitForSelector('#find[data-phase="fix"]');
+    from = (await speech(page)).spoken.length;
+    await page.click(btn('find'));
+    sp = await speech(page);
+    sh = await sheet(page);
+    ok('speak: at the fix step it reads "Write line n the way it should be." (no choices any more, no hint before it is asked for)', said(sp, from, 'en', sh.text) && sh.step === fill('en', 'find-step-4', { n: slipNo }) && sh.choices.length === 0 && sh.hint === '' &&
+      sp.spoken.slice(from).map((u) => u.text).join(' ').includes(SP.say(sh.step, 'en')), detail(sp, from, 'en', sh.text));
+    c0 = sp.cancels;
+    await page.click('#find-hint-go');
+    await page.waitForSelector('#find-hint');
+    await page.waitForFunction((c) => window.__speech.cancels > c, c0);
+    ok('speak: opening the hint (the sheet changed) cancels the reading', (await buttons(page)).every((b) => !b.on));
+    from = (await speech(page)).spoken.length;
+    await page.click(btn('find'));
+    sp = await speech(page);
+    sh = await sheet(page);
+    const heardHint = sp.spoken.slice(from).map((u) => u.text).join(' ');
+    ok('speak: once the hint is open the one button reads it too, in its own words and without its "Hint" tag', said(sp, from, 'en', sh.text) && sh.hint.length > 20 && heardHint.includes(SP.say(sh.hint, 'en')) && !/\bHint\b/.test(heardHint.replace(SP.say(sh.hint, 'en'), '')) &&
+      (await buttons(page)).length === 1, detail(sp, from, 'en', sh.text));
+    await page.click(btn('find'));
     await page.click('#find-stop');
 
     // the language switches
@@ -3090,6 +3193,35 @@ async function glossChecks(browser) {
       await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
       await page.waitForSelector('[data-fk="hint-1"]');
       ws = await words(page);
+      // Two dotted words on neighbouring lines (the skeptic review: "paréntesis" right above "términos" in hint 1): each
+      // button is about 50 px tall on a 26 px line, so the boxes overlap; a tap on a word's letters (their middle, their
+      // top and their bottom) must still land on that word's own button, and open its own card.
+      const taps = await page.evaluate(() => {
+        const bs = Array.from(document.querySelectorAll('#feedback-body .hint .gl-term'));
+        const boxes = bs.map((b) => b.getBoundingClientRect());
+        let overlap = false;
+        boxes.forEach((a, i) => boxes.forEach((b, j) => { if (i < j && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) overlap = true; }));
+        const out = bs.map((b) => {
+          b.scrollIntoView({ block: 'center' });
+          const miss = [];
+          Array.from(b.querySelector('.gl-term__w').getClientRects()).forEach((r) => {
+            [['middle', r.top + r.height / 2], ['top', r.top + 2], ['bottom', r.bottom - 2]].forEach((at) => {
+              const hit = document.elementFromPoint(r.left + r.width / 2, at[1]), own = hit ? hit.closest('.gl-term') : null;
+              if (own !== b) miss.push(at[0] + ' -> ' + (own ? own.textContent : hit ? hit.tagName : 'nothing'));
+            });
+          });
+          return { text: b.textContent, term: b.dataset.term || b.getAttribute('data-gl') || '', h: Math.round(b.getBoundingClientRect().height), miss };
+        });
+        return { overlap, out };
+      });
+      ok('gloss, Spanish, 320 px: two dotted words of the hint sit on neighbouring lines with their 44 px boxes overlapping, and a tap on the letters of each word still lands on its own button', taps.out.length >= 2 && taps.overlap && taps.out.every((w) => w.h >= 44 && w.miss.length === 0), JSON.stringify(taps));
+      {
+        const first = await page.evaluate(() => { const b = document.querySelector('#feedback-body .hint .gl-term'); b.scrollIntoView({ block: 'center' }); const r = b.querySelector('.gl-term__w').getClientRects()[0]; return { x: r.left + r.width / 2, y: r.top + r.height / 2, text: b.textContent }; });
+        await page.mouse.click(first.x, first.y);
+        const opened = await page.evaluate(() => { const b = document.querySelector('.gl-term[aria-expanded="true"]'); return b ? b.textContent : null; });
+        ok('gloss, Spanish, 320 px: a tap in the middle of the first word’s letters opens that word’s own card', opened === first.text && !!(await card(page)), first.text + ' -> ' + opened);
+        await page.keyboard.press('Escape');
+      }
       ok('gloss, Spanish, 320 px: the hint’s Spanish words are marked, at most ' + CFG.perBlock + ' a block, all inside the screen', ws.filter((w) => /hint-text/.test(w.where)).length >= 1 && fine(ws, CFG.perBlock) && ws.every((w) => w.left >= 0 && w.right <= 320) && await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), JSON.stringify(ws));
     }
     ok('gloss, Spanish, 320 px, ' + mode.name + ': nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));

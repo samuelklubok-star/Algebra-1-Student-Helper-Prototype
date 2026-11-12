@@ -85,7 +85,8 @@ the Start here list is empty). The class totals are unchanged: the check-up send
 the same five fields as before.
 
 **What it shows the teacher:** the hand-off card ("Show your teacher", also on the check-up's done screen before any
-problem is finished) gets a check-up row, kept neutral because the student is the one showing it: the skills checked
+problem is finished) gets a check-up row (since the short card of Part 1: under "Details", with the first Start here
+skill among the card's five items when no other skill is flagged), kept neutral because the student is the one showing it: the skills checked
 and answered right, the skills credited from a right answer, and where to start, each with its reason and one suggested
 teacher move, ending with one line the teacher can copy onto a group sheet. No score and no count of misses is shown
 anywhere. Which skills the student rated "I can do this" and then started at, and which they rated "New to me", show only
@@ -106,9 +107,11 @@ and writes the corrected line. The math engine in the page checks the tap and th
 
 **What stays in memory, for the visit only:** which bank problem was shown (its id), the skill, the mistake's id, counts
 (taps on other lines, tries at the fix, the number of words written) and yes or no for each step (spotted on the first
-tap, the line marked for them, the hint asked, fixed or shown). The student's own words stay in the open page until the
+tap, the line marked for them, the hint asked, fixed or shown, and whether the same problem had already been shown in
+this visit: then the round is practice only and is left out of the counts). The student's own words stay in the open page until the
 round ends and are then dropped: they are never graded, never kept in the record (only how many words there were) and
-never shown to the teacher. The typed corrected line is checked and not kept. Nothing is stored in the browser.
+never shown to the teacher. The typed corrected line is checked, shown beside the slip line until
+the round ends, and then dropped: it is never in the record and never shown to the teacher. Nothing is stored in the browser.
 
 **What is sent:** nothing. A round is not a problem attempt, so the class totals hear nothing from it; the fresh problem
 the student solves afterwards sends the same five fields as any other problem. The AI coach is not used: the hint is
@@ -130,8 +133,11 @@ would leave the device. The app never uses one. It speaks only with a voice the 
 (`localService` is true), sets that voice on every piece it speaks, and checks it again right before speaking; it never
 lets the browser pick its default voice. When the device has no such voice for the page's language there is no button at
 all, and one line under the problem says so ("Read aloud needs a voice on this device. Your teacher can add one in
-settings."); the help text explains why. One caution: `localService` is only the browser's own report about a voice.
-The app cannot check it from the outside, so it trusts nothing looser than an exact "true".
+settings."); the help text explains why. English uses a U.S. English voice when the device has one, otherwise another
+English voice on the device; Spanish uses a U.S. Spanish voice, then a Mexican Spanish one, then any Spanish voice on
+the device. One caution: `localService` is only the browser's own report about a voice. The app cannot check it from
+the outside, so it trusts nothing looser than an exact "true". Before real students use Read aloud, a person should
+check on the school's own devices which voices the browser lists as on the device.
 
 **What stays in memory, for the visit only:** whether the headphones reminder was shown yet, and which card is being
 read right now. Nothing about what was read is kept, and nothing is stored in the browser.
@@ -156,6 +162,24 @@ coach (the coach's own hints get dotted words too, but the page finds them itsel
 
 **What it shows the teacher:** nothing.
 
+## The short hand-off card (six improvements, Part 1, November 2026)
+
+The card a student opens with "Show your teacher" is shorter. Closed, it shows at most five items: problems finished
+alone and with help; the exit question's result (an empty slot until "Today's session" exists); the one skill that most
+needs the teacher, with why and one move to try; mistakes that came up twice or more; and the first skills to recheck
+on paper another day. Everything the card showed before (one row per skill, the check-up row, the line to copy onto a
+group sheet) is under "Details", which starts closed. It is the same information as before, rearranged: the card
+collects nothing new.
+
+**What stays in memory, for the visit only:** nothing new. The five items are worked out from the visit's progress
+record each time the card is opened (skill ids, mistake ids, counts, yes or no), and the page remembers whether
+"Details" is open so a redraw keeps it. Nothing is stored in the browser.
+
+**What is sent:** nothing. The card is never sent anywhere; the student shows the screen.
+
+**What it shows the teacher:** skill names, mistake labels, counts and one suggested move from a fixed table. No name,
+no problem text, no work, no typed words, no score and no times. A new feature may add one clause under "Details"
+("Find the mistake: spotted 2 of 3; fixed 1."); its full rows show only in the tutor view on the student's own device.
 ## The "Quick review" (six improvements, Part 2, November 2026)
 
 After a save code from an earlier day is loaded, the page may offer "Quick review: 3 questions" on skills that are

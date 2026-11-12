@@ -8,7 +8,8 @@
  *   item(problem, opts) -> { ok: true, id, skill, skills, pool, word, text, lines (the sample as written), slip (0-based),
  *       mistake, tags, distractors: [ids] (every fair other choice, the main skill's first), fromUnder (true when the
  *       skills directly under the main skill had to help), corrected (the line the slip line should have been: NEVER
- *       shown before the fix step is over), move (a data/moves.json id or null) } or { ok: false, reason }.
+ *       shown before the fix step is over), move (a data/moves.json id or null: it finds the fresh problem), moveName
+ *       (the move named on the side-by-side: find.moveNames[id] where it is listed, else move) } or { ok: false, reason }.
  *     An item qualifies only when ALL of these hold (the reason names the first that does not):
  *       'no-sample'     the problem has a sample and a solution;
  *       'short'         the sample has at least find.minLines lines;
@@ -20,7 +21,8 @@
  *                       is true);
  *       'guessable'     the problem is not one a guess could fix (find.skipKinds);
  *       'no-skill'      the main skill is on the map;
- *       'loose-label'   the item is not on find.loose (the hand-checked list of lines the label fits only loosely);
+ *       'loose-label'   the item is not on find.loose (the hand-checked list of lines the label fits only loosely: a
+ *                       mistake with a tag, a main skill or one problem id);
  *       'no-fix'        the problem's own solution gives a corrected line that the engine accepts after the lines before
  *                       the slip (the planted line is not accepted), and that changes something;
  *       'shows-answer'  no line shown from the slip on is the corrected line or a later line of the solution;
@@ -41,14 +43,17 @@
  *   choices(item, seed, opts) -> the three mistake ids to show, in a seeded order (the planted one and two distractors).
  *   checkFix(item, text) -> { ok, reason: null | 'empty' | 'unreadable' | 'side' | 'same' | 'not-yet', message } : the
  *     typed line after the sample's lines before the slip, by StepCheck.check; ok only when the engine says ok and the
- *     line is not a copy of the line before it.
+ *     line does not just say an earlier line or the problem again, as written or with its sides swapped ('same', with
+ *     `as`: that line's number, 0 for the problem).
  *   fresh(item, opts) -> { id, sameMove: true } : a bank problem of the same main skill whose worked solution uses the
  *     item's move (never the same problem, never one in opts.exclude), in a seeded order, or null when there is none.
  *   offered(status, solvesThisVisit, opts) -> true only for a skill that is working or done (or ready for a refresh), or
  *     that has at least one solve this visit (find.offer).
  *
  * The flow is a pure state machine (the record given is never changed):
- *   init(item, { seed, fresh, exclude, config }) -> state        step(state, event) -> { state, effects }
+ *   init(item, { seed, fresh, exclude, config, again }) -> state (again: the page showed this item earlier in the visit;
+ *   finding its line then earns no "Spotted it" and no XP, and its row is left out of the teacher's counts)
+ *   step(state, event) -> { state, effects }
  *   view(state) -> plain data for the page       record(state) -> one row for the teacher view (ids and counts only)
  *   teacherSummary(rows) -> the tutor view's rows and one English line;  spottedBySkill(rows) -> { skill: n }
  * Events: { type: 'tap', line } (0-based) | { type: 'pick', id } | { type: 'say', words: n } (the page counts the words;
@@ -56,13 +61,13 @@
  * how") | { type: 'next' } | { type: 'stop' }. An event that does not fit the phase changes nothing.
  * Phases: 'spot' -> 'label' -> 'say' -> 'fix' -> 'after' -> 'done'.
  * Effects: { type: 'say', key, params } (a find- key of src/strings.js) | { type: 'spotted', xp: true } (only when the
- * first tap is the slip line) | { type: 'marked', line } | { type: 'label', right, shown } | { type: 'hint', mistake,
+ * first tap is the slip line, on an item not seen before this visit) | { type: 'marked', line } | { type: 'label', right, shown } | { type: 'hint', mistake,
  * field: 'question', n, p } (p: the line before, 0 for the problem) | { type: 'unreadable', message } (the engine's own
  * message key for a line it cannot read; not a try) | { type: 'fixed', line } | { type: 'side-by-side' } |
  * { type: 'feedback', mistake } (the page may now show the mistake's picture card) | { type: 'open', problem, sameMove }
  * | { type: 'none-left' }.
- * Tries: only a line the engine reads and does not accept is a try at the fix; an empty box, side work, a copy of the
- * line before and unreadable text are not. A line tapped twice counts once. Every number is the `find` section of
+ * Tries: only a line the engine reads and does not accept is a try at the fix; an empty box, side work, an earlier line
+ * or the problem said again and unreadable text are not. A line tapped twice counts once. Every number is the `find` section of
  * src/steps-config.js (opts.config overrides it).
  * The state keeps ids, counts and true / false only: never the student's words, never a typed line.
  * UMD (window.StepCheckFind). Plain ES5. No DOM, storage, clock or network.
@@ -205,7 +210,8 @@
     if (!sk) return no('no-skill');
     var tags = (r.lines[slip].diag && r.lines[slip].diag.tags) || [], loose = R.loose || [];
     for (i = 0; i < loose.length; i++) {
-      if (loose[i].mistake === mistake && (!loose[i].tag || has(tags, loose[i].tag)) && (!loose[i].skill || loose[i].skill === skill)) return no('loose-label');
+      if (loose[i].mistake === mistake && (!loose[i].tag || has(tags, loose[i].tag)) && (!loose[i].skill || loose[i].skill === skill) &&
+        (!loose[i].id || loose[i].id === p.id)) return no('loose-label');
     }
 
     // the corrected line: the solution's own line at the slip (then a later one), accepted by the engine after the
@@ -257,6 +263,9 @@
     item.fromUnder = fromUnder;
     item.corrected = corrected;
     item.move = moveOf(P, prev, corrected, word, before);
+    // the move's name on the side-by-side: the hand-checked find.moveNames entry where the planner's reading of the
+    // line does not fit the step (item.move still finds the fresh problem)
+    item.moveName = own(R.moveNames || {}, p.id) ? R.moveNames[p.id] : item.move;
     return item;
   }
   // built items are kept by problem id while the default bank, map and config are used (the bank never changes on a page)
@@ -316,6 +325,36 @@
   }
 
   // ------------------------------------------------------------------ the fix: the engine checks the typed line
+  // an equation with its two sides swapped ("28 = 6x − 2" for "6x − 2 = 28"), or null when the line is not one equation.
+  // An inequality turned round ("x ≤ 3" for "3 ≥ x") is a step of its own, and some items' corrected line: never here.
+  function swapped(line) {
+    var m = /^([^=<>≤≥]+)=([^=<>≤≥]+)$/.exec(String(line));
+    return m ? m[2] + ' = ' + m[1] : null;
+  }
+  // Does the typed line only say an earlier line of the sheet or the problem again, as written or with its sides
+  // swapped? The number of that line (the nearest), 0 for the problem, or null. A story's equation is not on the
+  // sheet until a line writes it, so a story's problem is only asked through the planner ("unchanged").
+  function saidAgain(it, P, line) {
+    var flipText = swapped(line), me = squash(line), flip = flipText === null ? null : squash(flipText), k, mv, given = [], rows;
+    function hit(text) { var e = squash(text); return !!e && (e === me || e === flip); }
+    for (k = it.slip - 1; k >= 0; k--) if (hit(it.lines[k])) return k + 1;
+    if (P && !it.word) {
+      if (typeof P.body === 'string') {
+        given.push(P.body);
+        rows = P.body.split(/\s+and\s+/i);   // a system: either equation alone, or the two in the other order
+        if (rows.length > 1) given = given.concat(rows, [rows.slice().reverse().join(' and ')]);
+      }
+      if (P.graph && P.graph.given) given = given.concat(P.graph.given);   // "Graph y ≤ 3x + 3.": the inequality itself
+      for (k = 0; k < given.length; k++) if (hit(given[k])) return 0;
+    }
+    var tries = flipText === null ? [line] : [line, flipText];
+    for (k = 0; k < tries.length; k++) {
+      mv = null;
+      try { mv = ST.moveTaken(P, null, tries[k], { word: it.word }); } catch (e2) { mv = null; }
+      if (mv && !mv.sure && mv.reason === 'unchanged') return 0;
+    }
+    return null;
+  }
   function checkFix(it, text) {
     var line = String(text == null ? '' : text);
     if (!line.trim()) return { ok: false, reason: 'empty', message: null };
@@ -328,13 +367,10 @@
     if (L.status === 'empty') return { ok: false, reason: 'empty', message: null };
     if (L.status === 'side') return { ok: false, reason: 'side', message: null };
     if (L.status !== 'ok') return { ok: false, reason: 'not-yet', message: null };
-    // a copy of the line before it (or of the problem, for line 1) is not a fix
-    var prev = it.slip ? it.lines[it.slip - 1] : null, mv = null;
-    if (prev !== null && squash(prev) === squash(line)) return { ok: false, reason: 'same', message: null };
-    if (prev === null) {
-      try { mv = ST.moveTaken(r.problem, null, line, { word: it.word }); } catch (e2) { mv = null; }
-      if (mv && !mv.sure && mv.reason === 'unchanged') return { ok: false, reason: 'same', message: null };
-    }
+    // a line that only says an earlier line or the problem again (as written, or with its sides swapped) is not a fix;
+    // `as` names what it repeats: an earlier line by its number, 0 for the problem
+    var as = saidAgain(it, r.problem, line);
+    if (as !== null) return { ok: false, reason: 'same', as: as, message: null };
     return { ok: true, reason: null, message: null };
   }
 
@@ -365,7 +401,9 @@
     return {
       item: copy(it), seed: seed, phase: 'spot',
       limits: { taps: R.tapsBeforeMark, picks: R.pickTries, fixes: R.fixTries, words: R.sayMinWords || 0 },
-      taps: [], others: 0, spotted: false, marked: false,
+      // again: the page showed this item earlier in the visit (its slip line was tapped for or marked), so finding the
+      // line now is not spotting it
+      again: !!opts.again, taps: [], others: 0, spotted: false, marked: false,
       choices: choices(it, seed, opts), picks: [], labelRight: false, labelFirst: false, labelShown: false,
       said: false, words: 0,
       hint: false, fixTries: 0, fixed: false, shown: false,
@@ -390,7 +428,7 @@
       if (s.taps.indexOf(k) >= 0) return same;   // a line already tapped is not counted twice
       s.taps.push(k);
       if (k === it.slip) {
-        s.spotted = s.taps.length === 1;   // "Spotted it" and the XP only when the first tap is the slip line
+        s.spotted = s.taps.length === 1 && !s.again;   // "Spotted it" and the XP only when the first tap is the slip line, and never on an item seen before this visit
         s.phase = 'label';
         if (s.spotted) fx.push({ type: 'spotted', xp: true });
         fx.push(say(s.spotted ? 'find-spot-yes' : 'find-spot-found', { n: n }));
@@ -462,7 +500,7 @@
       }
       if (res.reason === 'unreadable') { fx.push({ type: 'unreadable', message: res.message }); fx.push(say('find-fix-unread', { n: n })); return out(); }
       if (res.reason === 'side') { fx.push(say('find-fix-side', { n: n })); return out(); }
-      if (res.reason === 'same') { fx.push(say('find-fix-same', { n: n, p: it.slip })); return out(); }
+      if (res.reason === 'same') { fx.push(say('find-fix-same', { n: n, p: res.as == null ? it.slip : res.as })); return out(); }
       s.fixTries++;
       if (s.fixTries >= s.limits.fixes) {
         s.shown = true;
@@ -531,8 +569,9 @@
     }
     if (over) {
       // only now: the corrected line, next to the slip line, each with the move of the step (the slip line was trying it)
-      v.move = it.move;
-      v.side = { slip: { n: n, line: it.lines[it.slip], move: it.move, mistake: it.mistake }, fixed: { n: n, line: it.corrected, move: it.move }, shown: state.shown };
+      var mv = own(it, 'moveName') ? it.moveName : it.move;
+      v.move = mv;
+      v.side = { slip: { n: n, line: it.lines[it.slip], move: mv, mistake: it.mistake }, fixed: { n: n, line: it.corrected, move: mv }, shown: state.shown };
       v.fresh = state.fresh ? { id: state.fresh.id, sameMove: !!state.fresh.sameMove, opened: state.opened } : null;
     }
     return v;
@@ -542,7 +581,7 @@
   function record(state) {
     if (!state) return null;
     var it = state.item;
-    return { item: it.id, skill: it.skill, mistake: it.mistake, phase: state.phase, spotted: !!state.spotted, found: state.taps.indexOf(it.slip) >= 0, marked: !!state.marked, otherTaps: state.others,
+    return { item: it.id, skill: it.skill, mistake: it.mistake, phase: state.phase, again: !!state.again, spotted: !!state.spotted, found: state.taps.indexOf(it.slip) >= 0, marked: !!state.marked, otherTaps: state.others,
       label: state.labelRight ? (state.labelFirst ? 'first' : 'second') : state.labelShown ? 'shown' : 'none',
       said: !!state.said, words: state.words, hint: !!state.hint, fixTries: state.fixTries,
       fixed: state.fixed ? 'alone' : state.shown ? 'shown' : 'no', fresh: state.opened ? state.fresh.id : null, stopped: !!state.stopped };
@@ -554,27 +593,34 @@
   }
   function teacherSummary(rows) {
     var list = (rows || []).filter(function (r) { return !!r; }), by = {}, order = [];
-    var out = { rounds: list.length, spotted: 0, marked: 0, labelFirst: 0, fixedAlone: 0, shown: 0, notFixed: 0, mistakes: [], rows: [], line: '' };
+    // `rounds` counts every round; the other counts leave out a round on an item seen before this visit (`again`: she
+    // had been shown its slip line and maybe its fix), so they are "of `first`"
+    var out = { rounds: list.length, first: 0, again: 0, spotted: 0, marked: 0, labelFirst: 0, fixedAlone: 0, shown: 0, notFixed: 0, mistakes: [], rows: [], line: '' };
     list.forEach(function (r) {
-      if (r.spotted) out.spotted++;
-      if (r.marked) out.marked++;
-      if (r.label === 'first') out.labelFirst++;
-      if (r.fixed === 'alone') out.fixedAlone++; else if (r.fixed === 'shown') out.shown++; else out.notFixed++;
-      if (!by[r.mistake]) { by[r.mistake] = { id: r.mistake, label: D.mistakeById(r.mistake).label, n: 0, spotted: 0, fixed: 0 }; order.push(r.mistake); }
-      by[r.mistake].n++;
-      if (r.spotted) by[r.mistake].spotted++;
-      if (r.fixed === 'alone') by[r.mistake].fixed++;
+      if (r.again) out.again++;
+      else {
+        out.first++;
+        if (r.spotted) out.spotted++;
+        if (r.marked) out.marked++;
+        if (r.label === 'first') out.labelFirst++;
+        if (r.fixed === 'alone') out.fixedAlone++; else if (r.fixed === 'shown') out.shown++; else out.notFixed++;
+        if (!by[r.mistake]) { by[r.mistake] = { id: r.mistake, label: D.mistakeById(r.mistake).label, n: 0, spotted: 0, fixed: 0 }; order.push(r.mistake); }
+        by[r.mistake].n++;
+        if (r.spotted) by[r.mistake].spotted++;
+        if (r.fixed === 'alone') by[r.mistake].fixed++;
+      }
       out.rows.push({ problem: r.item, skill: r.skill, mistake: r.mistake, mistakeLabel: D.mistakeById(r.mistake).label,
-        spotted: r.spotted ? 'yes, first tap' : r.found ? 'yes, after another tap' : r.marked ? 'no, the line was marked' : 'not reached',
+        spotted: r.again ? 'seen before this visit' : r.spotted ? 'yes, first tap' : r.found ? 'yes, after another tap' : r.marked ? 'no, the line was marked' : 'not reached',
         label: r.label === 'first' ? 'first pick' : r.label === 'second' ? 'second pick' : r.label === 'shown' ? 'shown' : 'not reached',
         ownWords: r.said ? r.words + (r.words === 1 ? ' word' : ' words') : 'none',
         fixed: r.fixed === 'alone' ? 'yes' + (r.fixTries ? ', after ' + r.fixTries + (r.fixTries === 1 ? ' try' : ' tries') : '') + (r.hint ? ', with the hint' : '') : r.fixed === 'shown' ? 'no, shown how' : 'no' });
     });
     out.mistakes = order.map(function (id) { return by[id]; });
     if (list.length) {
-      out.line = 'Find the mistake: spotted ' + out.spotted + ' of ' + out.rounds + ' on the first tap; fixed ' + out.fixedAlone + ' alone' +
-        (out.shown ? ', shown how ' + out.shown : '') + '; mistakes: ' +
-        out.mistakes.map(function (m) { return m.label + ' (' + m.n + ')'; }).join(', ');
+      out.line = 'Find the mistake: spotted ' + out.spotted + ' of ' + out.first + ' on the first tap; fixed ' + out.fixedAlone + ' alone' +
+        (out.shown ? ', shown how ' + out.shown : '') + (out.mistakes.length ? '; mistakes: ' +
+        out.mistakes.map(function (m) { return m.label + ' (' + m.n + ')'; }).join(', ') : '') +
+        (out.again ? '; ' + out.again + (out.again === 1 ? ' more round' : ' more rounds') + ' on an item seen before this visit (not counted)' : '');
     }
     return out;
   }

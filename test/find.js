@@ -107,7 +107,7 @@ const questionOf = (lang, id, n, p) => (lang === 'es' ? ES[id][1] : D.mistakeByI
   ok(rows.every((row) => row.indexOf(row[0], 1) < 0 && new Set(row).size === row.length), 'no confusable row repeats an id');
   ok(R.notChoices.every(real) && R.notChoices.includes('other') && R.notChoices.includes('arithmetic'), 'notChoices holds catalog ids, with "other" and "arithmetic"');
   ok(same(R.skipKinds, require('../src/tree-config.js').diagnostic.guessKinds), 'skipKinds is the check-up\'s list of problems a guess can answer');
-  ok(R.loose.every((x) => real(x.mistake) && (!x.skill || bySkill[x.skill]) && (x.skill || x.tag)), 'every loose entry names a catalog mistake and a skill of the map or a tag');
+  ok(R.loose.every((x) => real(x.mistake) && (!x.skill || bySkill[x.skill]) && (!x.id || byProblem[x.id]) && (x.skill || x.tag || x.id)), 'every loose entry names a catalog mistake and a skill of the map, a tag or a bank problem');
   ok(R.loose.every((x) => !x.tag || Object.prototype.hasOwnProperty.call(D.tagToMistake, x.tag)), 'every loose tag is an engine tag');
   // both ways for `both`, one way for `oneWay`
   ok(F.confusable('sign-slip', 'distribute-negative') && F.confusable('distribute-negative', 'sign-slip'), 'a `both` pair counts both ways');
@@ -208,6 +208,19 @@ const mixedFor = (planted) => {
 
 // ---------------------------------------------------------------- 4. the fix: every path is the engine's
 let fixChecks = 0;
+// the problem's own line (an equation or inequality written in the problem, as the engine reads it), for the items
+// where the engine accepts it as a line: typed in the fix box it changes nothing
+const PROBLEM_LINE = {}, sameChecks = { line: 0, swapped: 0, problem: 0, problemSwapped: 0 };
+ITEMS.forEach((it) => {
+  if (it.word) return;
+  let P = null;
+  try { P = S.analyzeProblem(it.text); } catch (e) { P = null; }
+  const given = P && P.ok && P.graph && P.graph.given ? [].concat(P.graph.given)[0] : null;
+  const body = given || (P && P.ok && typeof P.body === 'string' && /[=<>≤≥]/.test(P.body) ? P.body : null);
+  if (!body) return;
+  const r = S.check(it.text, [body]);
+  if (r.ok && r.lines[0].status === 'ok') PROBLEM_LINE[it.id] = body;
+});
 ITEMS.forEach((it) => {
   const tag = it.id, before = it.lines.slice(0, it.slip), wo = it.word ? { word: true } : undefined;
   const good = S.check(it.text, before.concat([it.corrected]), wo), bad = S.check(it.text, before.concat([it.lines[it.slip]]), wo);
@@ -219,11 +232,50 @@ ITEMS.forEach((it) => {
   ok(byProblem[it.id].solution.includes(it.corrected), `${tag}: the corrected line is a line of the problem's own solution`);
   ok(squash(it.corrected) !== squash(it.lines[it.slip]) && it.lines.slice(it.slip).every((l) => squash(l) !== squash(it.corrected)), `${tag}: no line shown from the slip on is the corrected line`);
   if (it.slip > 0) { const cp = F.checkFix(it, it.lines[it.slip - 1]); ok(cp.ok === false && (cp.reason === 'same' || cp.reason === 'side'), `${tag}: a copy of line ${it.slip} is not a fix (${cp.reason})`); }
+  // a line that only says an earlier line again, as written or with its sides swapped, is not a fix either (the skeptic
+  // review: "28 = 6x − 2" for line 1 "6x − 2 = 28" was "You fixed it"), and neither is the problem said again
+  const notFix = (r) => r.ok === false && (r.reason === 'same' || r.reason === 'side' || r.reason === 'unreadable' || r.reason === 'not-yet');
+  const swap = (l) => { const m = /^([^=<>≤≥]+)=([^=<>≤≥]+)$/.exec(String(l)); return m ? m[2].trim() + ' = ' + m[1].trim() : null; };
+  for (let k = 0; k < it.slip; k++) {
+    const again = F.checkFix(it, it.lines[k]), sw = swap(it.lines[k]);
+    ok(notFix(again), `${tag}: line ${k + 1} said again is not a fix of line ${it.slip + 1} (${again.reason})`);
+    if (again.reason === 'same') { ok(again.as >= 1 && again.as <= it.slip && (squash(it.lines[again.as - 1]) === squash(it.lines[k]) || (sw !== null && squash(it.lines[again.as - 1]) === squash(sw))), `${tag}: "same" names an earlier line that reads like line ${k + 1} (${again.as})`); sameChecks.line++; }
+    if (sw === null) continue;
+    const back = F.checkFix(it, sw);
+    ok(notFix(back), `${tag}: line ${k + 1} with its sides swapped ("${sw}") is not a fix (${back.reason})`);
+    if (back.reason === 'same') { ok(back.as >= 0 && back.as <= it.slip, `${tag}: "same" names an earlier line or the problem for the swapped copy (${back.as})`); sameChecks.swapped++; }
+  }
+  if (!it.word && PROBLEM_LINE[it.id]) {
+    const pl = PROBLEM_LINE[it.id], re = F.checkFix(it, pl), sw = swap(pl);
+    ok(notFix(re), `${tag}: the problem said again ("${pl}") is not a fix (${re.reason})`);
+    if (re.reason === 'same') sameChecks.problem++;
+    if (sw !== null) { const rb = F.checkFix(it, sw); ok(notFix(rb), `${tag}: the problem with its sides swapped ("${sw}") is not a fix (${rb.reason})`); if (rb.reason === 'same') sameChecks.problemSwapped++; }
+  }
   ok(F.checkFix(it, '').reason === 'empty' && F.checkFix(it, '   ').reason === 'empty' && F.checkFix(it, null).reason === 'empty', `${tag}: an empty box is not a try`);
   const junk = F.checkFix(it, '???');
   ok(junk.ok === false && junk.reason === 'unreadable', `${tag}: text the engine cannot read is not a fix (${junk.reason})`);
   fixChecks += 5;
 });
+
+// an inequality turned round is a step of its own (two items' corrected line is one): never "the same"
+['pool-found-inequality-graph-5', 'pool-lin-ineq-two-step-6'].forEach((id) => { const it = ITEMS.find((x) => x.id === id); ok(!!it && F.checkFix(it, it.corrected).ok === true, `${id}: an inequality turned round ("${it && it.corrected}") is still a fix`); });
+ok(sameChecks.line >= 300 && sameChecks.swapped >= 200 && sameChecks.problem >= 60 && sameChecks.problemSwapped >= 40, `an earlier line or the problem said again is "same": ${JSON.stringify(sameChecks)}`);
+{
+  // the reviewer's item, by hand: what is refused and what still passes
+  const it = F.item(byProblem['pool-lin-distribute-5'], OPTS);
+  if (ok(it.ok && it.slip === 1 && it.lines[0] === '6x − 2 = 28', 'pool-lin-distribute-5 is offered, with the slip on line 2')) {
+    [['2(3x − 1) = 28', 0], ['28 = 2(3x − 1)', 0], ['28 = 6x − 2', 1], ['6x − 2 = 28', 1], ['6x-2=28', 1]].forEach(([line, as]) => {
+      const r = F.checkFix(it, line);
+      ok(r.ok === false && r.reason === 'same' && r.as === as, `pool-lin-distribute-5: "${line}" says ${as ? 'line ' + as : 'the problem'} again (${r.reason}, ${r.as})`);
+    });
+    ['6x = 30', '30 = 6x', 'x = 5', '6x − 2 + 2 = 28 + 2', '3x − 1 = 14'].forEach((line) => ok(F.checkFix(it, line).ok === true, `pool-lin-distribute-5: "${line}" is a fix`));
+    // the message names what was said again: the problem (p 0), not the line before
+    let st = F.step(F.step(F.step(F.init(it, { seed: 1, fresh: null }), { type: 'tap', line: 1 }).state, { type: 'pick', id: it.mistake }).state, { type: 'say', words: 3 }).state;
+    const a = F.step(st, { type: 'fix', text: '2(3x − 1) = 28' }), b = F.step(st, { type: 'fix', text: '28 = 6x − 2' });
+    ok(a.state.phase === 'fix' && a.state.fixTries === 0 && a.effects[0].key === 'find-fix-same' && a.effects[0].params.p === 0, 'the problem typed again: not a try, and the message says "the problem"');
+    ok(b.state.phase === 'fix' && b.state.fixTries === 0 && b.effects[0].key === 'find-fix-same' && b.effects[0].params.p === 1, 'line 1 with its sides swapped: not a try, and the message says "line 1"');
+  }
+}
 
 // ---------------------------------------------------------------- 5. the fresh problem with the same move
 let withFresh = 0, noFresh = 0, noMove = 0;
@@ -231,6 +283,7 @@ const moveIds = MOVES.map((m) => m.id);
 ITEMS.forEach((it) => {
   const tag = it.id;
   ok(it.move === null || moveIds.includes(it.move), `${tag}: the move is a data/moves.json id or none (${it.move})`);
+  ok(it.moveName === (Object.prototype.hasOwnProperty.call(R.moveNames, it.id) ? R.moveNames[it.id] : it.move), `${tag}: the move named on the side-by-side is the hand-checked one where there is one, else the move (${it.moveName})`);
   if (!it.move) noMove++;
   const f = F.fresh(it, { seed: 3 });
   if (f === null) { noFresh++; ok(F.init(it, { seed: 3 }).fresh === null, `${tag}: with no fresh problem the record says none`); return; }
@@ -248,6 +301,22 @@ ITEMS.forEach((it) => {
   ok(g === null || g.id !== f.id, `${tag}: a problem already used this visit is skipped`);
   ok(same(F.fresh(it, { seed: 3 }), f), `${tag}: the same seed gives the same fresh problem`);
 });
+{
+  // find.moveNames (hand-checked): each key an offered item, each value a move of data/moves.json that differs from the
+  // planner's reading; a pool that is drawn again and loses one of these ids fails here
+  const names = Object.keys(R.moveNames);
+  ok(names.length >= 4 && names.every((id) => ITEMS.some((it) => it.id === id)), `every find.moveNames key is an offered item (${names.filter((id) => !ITEMS.some((it) => it.id === id)).join(', ') || 'all'})`);
+  ok(names.every((id) => moveIds.includes(R.moveNames[id])), 'every find.moveNames value is a data/moves.json id');
+  names.forEach((id) => { const it = ITEMS.find((x) => x.id === id); ok(!!it && it.moveName === R.moveNames[id] && it.move !== it.moveName, `${id}: named "${R.moveNames[id]}", not the planner's "${it && it.move}"`); });
+  const q = ITEMS.find((x) => x.id === 'pool-quad-sqrt-binomial-4');
+  if (ok(!!q, 'pool-quad-sqrt-binomial-4 is offered')) {
+    let st = F.init(q, { seed: 1 });
+    [{ type: 'tap', line: q.slip }, { type: 'pick', id: q.mistake }, { type: 'say', words: 4 }, { type: 'show' }].forEach((ev) => { st = F.step(st, ev).state; });
+    const v = F.view(st);
+    ok(v.phase === 'after' && v.move === 'undo-add-sub' && v.side.slip.move === 'undo-add-sub' && v.side.fixed.move === 'undo-add-sub', `(x − 5)² − 4 = 12 to (x − 5)² = 16 is named "undo adding or subtracting", not the quadratic formula (${v.move})`);
+    ok(q.move === 'quadratic-formula' ? true : moveIds.includes(q.move), 'the fresh problem is still found by the planner\'s move');
+  }
+}
 ok(withFresh >= ITEMS.length * 0.9, `at least 9 in 10 items have a fresh problem with the same move (${withFresh} of ${ITEMS.length})`);
 
 // ---------------------------------------------------------------- 6. the flow: scripted students
@@ -344,8 +413,8 @@ ITEMS.forEach((it) => {
   ok(same(types(a.results[3]), ['hint']) && a.results[3].effects[0].mistake === it.mistake && a.results[3].effects[0].field === 'question' && a.results[3].effects[0].n === n && a.results[3].effects[0].p === it.slip, `${tag} (a): the hint is the mistake's built-in question for line ${n}`);
   ok(same(types(a.results[4]), ['fixed', 'find-fix-yes', 'feedback']) && a.results[4].state.phase === 'after', `${tag} (a): the corrected line is accepted, and the picture may show now`);
   ok(a.state.phase === 'done' && (a.state.fresh ? same(types(a.results[5]), ['open']) && a.results[5].effects[0].problem === a.state.fresh.id : same(types(a.results[5]), ['none-left'])), `${tag} (a): then the fresh problem (or none left)`);
-  ok(same(a.record, { item: it.id, skill: it.skill, mistake: it.mistake, phase: 'done', spotted: true, found: true, marked: false, otherTaps: 0, label: 'first', said: true, words: 6, hint: true, fixTries: 0, fixed: 'alone', fresh: a.state.fresh ? a.state.fresh.id : null, stopped: false }), `${tag} (a): the record`);
-  ok(a.view.side && a.view.side.slip.line === it.lines[it.slip] && a.view.side.fixed.line === it.corrected && a.view.side.slip.move === it.move && a.view.side.fixed.move === it.move && a.view.side.slip.n === n && a.view.side.slip.mistake === it.mistake, `${tag} (a): after the fix the view holds both lines, each with the move`);
+  ok(same(a.record, { item: it.id, skill: it.skill, mistake: it.mistake, phase: 'done', again: false, spotted: true, found: true, marked: false, otherTaps: 0, label: 'first', said: true, words: 6, hint: true, fixTries: 0, fixed: 'alone', fresh: a.state.fresh ? a.state.fresh.id : null, stopped: false }), `${tag} (a): the record`);
+  ok(a.view.side && a.view.side.slip.line === it.lines[it.slip] && a.view.side.fixed.line === it.corrected && a.view.side.slip.move === it.moveName && a.view.side.fixed.move === it.moveName && a.view.move === it.moveName && a.view.side.slip.n === n && a.view.side.slip.mistake === it.mistake, `${tag} (a): after the fix the view holds both lines, each with the move`);
 
   // (b) two taps on other lines, then the slip line is marked (not spotted); with only two lines, the other line and
   //     then the slip line (found, not spotted). Then a label that does not match, and the right one
@@ -419,7 +488,26 @@ ITEMS.forEach((it) => {
   ok(F.item(byProblem[it.id], { es: ES, config: { minLines: 99 } }).reason === 'short', 'minLines from the config');
   ok(F.item(byProblem[it.id], { es: ES, config: { notChoices: R.notChoices.concat(it.distractors) } }).reason === 'few-choices', 'with every other choice ruled out the item is not offered');
   ok(F.item(byProblem[it.id], { es: ES, config: { loose: [{ mistake: it.mistake, skill: it.skill }] } }).reason === 'loose-label', 'a loose-label rule takes the item out');
+  ok(F.item(byProblem[it.id], { es: ES, config: { loose: [{ mistake: it.mistake, id: it.id }] } }).reason === 'loose-label' && F.item(byProblem[it.id], { es: ES, config: { loose: [{ mistake: it.mistake, id: 'no-such-problem' }] } }).ok === true, 'a loose-label rule may name one problem by its id, and then takes out only that problem');
+  // x/d = p − 6 written as x = dp − 6: nothing is divided, so "Divided only some of the terms" is not offered for it;
+  // the skill's real divisions stay
+  ok(F.item(byProblem['pool-lin-literal-coef-6'], OPTS).reason === 'loose-label', 'pool-lin-literal-coef-6 (a multiplication that missed a term) is not offered');
+  ok(['pool-lin-literal-coef-3', 'pool-lin-literal-coef-9'].every((id) => { const x = F.item(byProblem[id], OPTS); return x.ok && x.mistake === 'divide-one-term'; }), 'the two real "divided only some of the terms" items of lin-literal-coef stay');
   ok(F.init(it, { seed: 1, fresh: null }).fresh === null && F.init(it, { seed: 1, fresh: { id: 'lin-1', sameMove: true } }).fresh.id === 'lin-1', 'the page may hand init() the fresh problem it chose');
+  // an item seen before this visit (again): finding its line is not "spotted", pays no XP and is left out of the counts
+  {
+    const first = F.step(F.init(it, { seed: 1, fresh: null }), { type: 'tap', line: it.slip }), rep2 = F.step(F.init(it, { seed: 1, fresh: null, again: true }), { type: 'tap', line: it.slip });
+    ok(first.state.spotted === true && first.effects.some((e) => e.type === 'spotted'), 'the first round: the first tap on the slip line is spotted');
+    ok(rep2.state.again === true && rep2.state.spotted === false && rep2.state.phase === 'label' && !rep2.effects.some((e) => e.type === 'spotted') && same(types(rep2), ['find-spot-found']), 'the same item again: no "spotted" effect (so no XP), and the plain "Yes, the first slip is on line n."');
+    const r1 = F.record(first.state), r2 = F.record(rep2.state);
+    ok(r1.again === false && r1.spotted === true && r2.again === true && r2.spotted === false && r2.found === true, 'the repeat\'s row says "again" and not "spotted"');
+    const one = F.spottedBySkill([r1]), two = F.spottedBySkill([r1, r2, r2, r2]);
+    ok(same(one, two) && one[it.skill] === 1, '"Spotted it: n" does not grow with repeats');
+    const sum = F.teacherSummary([r1, r2, r2, r2]);
+    ok(sum.rounds === 4 && sum.first === 1 && sum.again === 3 && sum.spotted === 1 && sum.mistakes.reduce((n, m) => n + m.n, 0) === 1, 'the teacher counts leave the repeats out');
+    ok(/spotted 1 of 1 on the first tap/.test(sum.line) && /3 more rounds on an item seen before this visit \(not counted\)/.test(sum.line), `the teacher line says so ("${sum.line}")`);
+    ok(sum.rows.length === 4 && sum.rows[0].spotted === 'yes, first tap' && sum.rows.slice(1).every((row) => row.spotted === 'seen before this visit'), 'the tutor rows mark each repeat "seen before this visit"');
+  }
 }
 // offered(): only for a skill that is working or done, or with one solve this visit
 {
@@ -439,7 +527,7 @@ let fuzzSteps = 0, fuzzRounds = 0;
   const ORDER = F.phases;
   for (let round = 0; round < 600; round++) {
     const it = pickOf(ITEMS);
-    let st = F.init(it, Object.assign({ seed: round }, round % 20 ? { fresh: null } : {})), spottedFx = 0, threw = null;
+    let st = F.init(it, Object.assign({ seed: round, again: round % 7 === 3 }, round % 20 ? { fresh: null } : {})), spottedFx = 0, threw = null;
     const firstTap = { line: null };
     for (let i = 0; i < 40 && st.phase !== 'done'; i++) {
       const kind = pickOf(['tap', 'tap', 'pick', 'pick', 'say', 'hint', 'fix', 'fix', 'show', 'next', 'stop', 'junk']);
@@ -463,7 +551,7 @@ let fuzzSteps = 0, fuzzRounds = 0;
       st = res.state;
     }
     ok(threw === null, `fuzz ${round}: no step throws (${threw && threw.message})`);
-    ok(st.spotted === (firstTap.line === it.slip) && spottedFx === (st.spotted ? 1 : 0), `fuzz ${round}: "spotted" exactly when the first tap is the slip line, and the XP once`);
+    ok(st.spotted === (firstTap.line === it.slip && !st.again) && st.again === (round % 7 === 3) && spottedFx === (st.spotted ? 1 : 0), `fuzz ${round}: "spotted" exactly when the first tap is the slip line on an item not seen before, and the XP once`);
     ok(!(st.spotted && st.marked) && !(st.fixed && st.shown) && st.fixTries <= R.fixTries && st.others <= R.tapsBeforeMark && st.picks.length <= R.pickTries, `fuzz ${round}: the counts stay inside the config`);
     ok(JSON.stringify(st).indexOf(SECRET) < 0 && JSON.stringify(F.record(st)).indexOf(SECRET) < 0 && JSON.stringify(F.view(st)).indexOf(SECRET) < 0, `fuzz ${round}: the student's words and typed lines are never kept`);
     rows.push(F.record(st));
@@ -471,18 +559,19 @@ let fuzzSteps = 0, fuzzRounds = 0;
   }
   // the teacher's rows: ids, labels and counts only
   const sum = F.teacherSummary(rows);
-  ok(sum.rounds === rows.length && sum.rows.length === rows.length && sum.spotted === rows.filter((r) => r.spotted).length && sum.fixedAlone === rows.filter((r) => r.fixed === 'alone').length && sum.shown === rows.filter((r) => r.fixed === 'shown').length, 'the teacher summary counts the rounds, the spotted ones and the fixes');
-  ok(sum.fixedAlone + sum.shown + sum.notFixed === sum.rounds && sum.mistakes.reduce((n, m) => n + m.n, 0) === sum.rounds, 'the teacher summary adds up');
+  const firsts = rows.filter((r) => !r.again);
+  ok(sum.rounds === rows.length && sum.rows.length === rows.length && sum.first === firsts.length && sum.again === rows.length - firsts.length && sum.again > 0 && sum.spotted === rows.filter((r) => r.spotted).length && sum.fixedAlone === firsts.filter((r) => r.fixed === 'alone').length && sum.shown === firsts.filter((r) => r.fixed === 'shown').length, 'the teacher summary counts the rounds, the spotted ones and the fixes');
+  ok(sum.fixedAlone + sum.shown + sum.notFixed === sum.first && sum.mistakes.reduce((n, m) => n + m.n, 0) === sum.first && sum.first + sum.again === sum.rounds, 'the teacher summary adds up (rounds on an item seen before are left out of the counts)');
   ok(sum.mistakes.every((m) => D.mistakeById(m.id).label === m.label) && /^Find the mistake: spotted \d+ of \d+ on the first tap; fixed \d+ alone/.test(sum.line), `the teacher line is English, with catalog labels ("${sum.line.slice(0, 90)}…")`);
   ok(JSON.stringify(sum).indexOf(SECRET) < 0, 'the teacher summary holds none of the student\'s words');
-  const KEYS = ['item', 'skill', 'mistake', 'phase', 'spotted', 'found', 'marked', 'otherTaps', 'label', 'said', 'words', 'hint', 'fixTries', 'fixed', 'fresh', 'stopped'];
+  const KEYS = ['item', 'skill', 'mistake', 'phase', 'again', 'spotted', 'found', 'marked', 'otherTaps', 'label', 'said', 'words', 'hint', 'fixTries', 'fixed', 'fresh', 'stopped'];
   ok(rows.every((r) => same(Object.keys(r), KEYS) && Object.keys(r).every((k) => r[k] === null || typeof r[k] === 'boolean' || typeof r[k] === 'number' || (typeof r[k] === 'string' && /^[a-z0-9-]+$/i.test(r[k])))), 'a record row holds ids, counts and true / false only');
   const bySk = F.spottedBySkill(rows);
   ok(Object.keys(bySk).reduce((n, k) => n + bySk[k], 0) === sum.spotted && Object.keys(bySk).every((k) => !!bySkill[k]), '"Spotted it: n" per skill adds up to the spotted rounds');
   // the "spotted" column of the tutor view's rows, one of each kind
-  const kinds = { 'yes, first tap': 0, 'yes, after another tap': 0, 'no, the line was marked': 0, 'not reached': 0 };
-  sum.rows.forEach((row, i) => { kinds[row.spotted]++; ok(row.spotted === (rows[i].spotted ? 'yes, first tap' : rows[i].found ? 'yes, after another tap' : rows[i].marked ? 'no, the line was marked' : 'not reached'), `teacher row ${i}: the spotted column (${row.spotted})`); });
-  ok(Object.keys(kinds).length === 4 && Object.keys(kinds).every((k) => kinds[k] > 0), `the random rounds reach every kind of teacher row (${JSON.stringify(kinds)})`);
+  const kinds = { 'seen before this visit': 0, 'yes, first tap': 0, 'yes, after another tap': 0, 'no, the line was marked': 0, 'not reached': 0 };
+  sum.rows.forEach((row, i) => { kinds[row.spotted]++; ok(row.spotted === (rows[i].again ? 'seen before this visit' : rows[i].spotted ? 'yes, first tap' : rows[i].found ? 'yes, after another tap' : rows[i].marked ? 'no, the line was marked' : 'not reached'), `teacher row ${i}: the spotted column (${row.spotted})`); });
+  ok(Object.keys(kinds).length === 5 && Object.keys(kinds).every((k) => kinds[k] > 0), `the random rounds reach every kind of teacher row (${JSON.stringify(kinds)})`);
   ok(sum.rows.every((row) => /^(yes|no)/.test(row.fixed) && /^(first pick|second pick|shown|not reached)$/.test(row.label) && /^(none|\d+ words?)$/.test(row.ownWords) && D.mistakeById(row.mistake).label === row.mistakeLabel), 'each teacher row: the mistake by its catalog label, the label pick, a word count, fixed or not');
   ok(F.teacherSummary([]).line === '' && F.teacherSummary(null).rounds === 0 && same(F.spottedBySkill(null), {}), 'no rounds, no teacher line');
   // the state holds no typed line and no words even right after a fix

@@ -333,10 +333,12 @@
   // "4ac", "mx", "lw": letters multiplied, not a word
   function splits(n, p, q, inGroup) {
     var t = n.t;
-    if (!/^[a-z]{2,3}$/.test(t)) return false;
+    // small letters, or a capital with small letters and no vowel ("Bh" in V = (1/3)Bh)
+    if (!/^[a-z]{2,3}$/.test(t) && !(/^[A-Za-z]{2,3}$/.test(t) && /[a-z]/.test(t) && !/[aeiouy]/i.test(t))) return false;
     if (p && p.k === 'num' && !n.sp) return !has(SMALL, t);
     if (has(SMALL, t)) return false;
-    var opBefore = isOp(p) || (!!p && p.k === 'sup'), opAfter = isOp(q) || (!!q && q.k === 'sup');
+    // math right before: a sign, a raised power, or a ")" the letters are written against ("(1/3)Bh")
+    var opBefore = isOp(p) || (!!p && (p.k === 'sup' || (p.k === 'g' && p.open === '(' && !n.sp))), opAfter = isOp(q) || (!!q && q.k === 'sup');
     var edgeBefore = !p || (p.k === 'p' && p.t === ','), edgeAfter = !q || isPause(q);
     if (!/[aeiouy]/.test(t) && (opBefore || opAfter)) return true;
     if ((opBefore && (opAfter || edgeAfter)) || (opAfter && edgeBefore)) return true;
@@ -438,6 +440,9 @@
     if (!q || isPause(q)) return true;
     if (!p || (p.k === 'p' && /[.?!¿¡:;]/.test(p.t))) return true;
     if (p.k !== 'w') return false;
+    if (p.t === 'y') return p.c === 'conj';   // "de y y halla": after the letter y, the next y is "and"; after "and", the letter
+    if (/^(?:menos|más)$/i.test(p.t)) return !!p2 && (p2.k === 'num' || p2.k === 'sup' || p2.k === 'g' || isVar(p2));   // "x menos y es 7"
+    if (p.t.toLowerCase() === 'la') return true;   // "la y sola"
     if (has(Y_AFTER, p.t.toLowerCase())) return true;
     return has(Y_NOUN, p.t.toLowerCase()) && q.k === 'w' && has(Y_NEXT, q.t.toLowerCase());
   }
@@ -660,7 +665,8 @@
     if (type === 'prose' || type === 'aside') { pauseHere(R); R.glue = false; seq(kids, R); if (follows(q)) pauseHere(R); R.glue = false; return; }
     if (type === 'hole') { R.glue = false; seq(kids, R); R.glue = false; return; }
     if (g.lead === 'power' || g.lead === 'sub' || g.lead === 'root' || g.lead === 'abs') {
-      quantity = g.lead === 'root' && hasSum(kids);
+      // a sum under a root or in an exponent is named as one quantity: 2^(x + 3) is not 2^x + 3
+      quantity = (g.lead === 'root' || g.lead === 'power') && hasSum(kids);
       if (quantity) emitWord(R, W.qty);
       R.glue = false; seq(kids, R); R.glue = false;
       if ((quantity || kids.length > 1) && follows(q)) pauseHere(R);
