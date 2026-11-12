@@ -106,9 +106,11 @@ and writes the corrected line. The math engine in the page checks the tap and th
 
 **What stays in memory, for the visit only:** which bank problem was shown (its id), the skill, the mistake's id, counts
 (taps on other lines, tries at the fix, the number of words written) and yes or no for each step (spotted on the first
-tap, the line marked for them, the hint asked, fixed or shown). The student's own words stay in the open page until the
+tap, the line marked for them, the hint asked, fixed or shown, and whether the same problem had already been shown in
+this visit: then the round is practice only and is left out of the counts). The student's own words stay in the open page until the
 round ends and are then dropped: they are never graded, never kept in the record (only how many words there were) and
-never shown to the teacher. The typed corrected line is checked and not kept. Nothing is stored in the browser.
+never shown to the teacher. The typed corrected line is checked, shown beside the slip line until
+the round ends, and then dropped: it is never in the record and never shown to the teacher. Nothing is stored in the browser.
 
 **What is sent:** nothing. A round is not a problem attempt, so the class totals hear nothing from it; the fresh problem
 the student solves afterwards sends the same five fields as any other problem. The AI coach is not used: the hint is

@@ -88,6 +88,14 @@ terms.forEach((t) => {
   });
   ok(mathOf(t.en.example) === mathOf(t.es.example), `${t.id}: the math of the Spanish example matches the English ("${mathOf(t.en.example)}" / "${mathOf(t.es.example)}")`);
   ok(mathOf(t.en.meaning) === mathOf(t.es.meaning), `${t.id}: the math of the Spanish meaning matches the English`);
+  // "gives": the numbers the example states or works out as its result (plain numbers; written in both examples, or
+  // the result of the one subtraction or division the example leaves unworked)
+  if (t.gives !== undefined) {
+    const nums = (x) => String(x).replace(/²/g, ' 2 ').match(/\d+(?:\.\d+)?/g) || [];
+    const worked = (x) => { const m = /(\d+) ([−÷]) (\d+)/.exec(x); return m ? [String(m[2] === '−' ? m[1] - m[3] : m[1] / m[3])] : []; };
+    ok(Array.isArray(t.gives) && t.gives.length > 0 && t.gives.every((x) => typeof x === 'string' && /^\d+(\.\d+)?$/.test(x)), `${t.id}: "gives" is a list of plain numbers`);
+    ['en', 'es'].forEach((lg) => ok(t.gives.every((x) => nums(t[lg].example).concat(worked(t[lg].example)).includes(x)), `${t.id} ${lg}: every "gives" number is the example's own result (${t.gives.join(', ')})`));
+  }
   // an example writes its letter as n or x (y for a second one), so safeExample() can try it in the problem's letter
   ['en', 'es'].forEach((lg) => {
     const single = (t[lg].example.match(/(?<![\p{L}])[\p{L}](?![\p{L}])/gu) || []).filter((ch) => !/^[nxyaAUeoπ]$/.test(ch));
@@ -139,6 +147,8 @@ hand('What does the slope mean in this story?', 'en', null, 'What does the [slop
 hand('Find the mean of 2, 4 and 9.', 'en', null, 'Find the [mean|mean] of 2, 4 and 9.', 'the mean');
 hand('Which center is best, the mean or the median?', 'en', null, 'Which center is best, the [mean|mean] or the [median|median]?', 'mean and median');
 hand('Write y in terms of x.', 'en', null, 'Write y in terms of x.', '"in terms of" is not a term');
+hand('Find the rate of change, in lowest terms.', 'en', null, 'Find the rate of change, in lowest terms.', '"lowest terms" is about a fraction: not a term');
+hand('Write 6/8 in simplest terms, then name the terms of 4x + 7.', 'en', null, 'Write 6/8 in simplest terms, then name the [terms|term] of 4x + 7.', '"simplest terms" is skipped, a real term after it is marked');
 hand('Find the average rate of change of the function.', 'en', null, 'Find the average rate of change of the [function|function].', '"average rate" is not the mean');
 hand('The temperature is 5 degrees below zero, and a zero pair is left.', 'en', null, 'The temperature is 5 degrees below zero, and a zero pair is left.', 'the number zero is not a zero of a function');
 hand('Find the zeros of y = (x − 2)(x + 5).', 'en', null, 'Find the [zeros|zero] of y = (x − 2)(x + 5).', 'the zeros of a function');
@@ -298,7 +308,8 @@ ok(blocks === corpus.length && blocks > 10000, `mark() ran over every block stud
   const leak = (text, P, o) => { try { return !!S.leakCheck(text, P, o); } catch (e) { return true; } };
   const inLetter = (text, v) => String(text).replace(/(^|[^A-Za-z\u00c0-\u024f])([nx])(?![A-Za-z\u00c0-\u024f])/g, (m, pre) => pre + v);
   const numbersIn = (text) => Array.from(new Set(String(text).replace(/²/g, ' 2 ').replace(/³/g, ' 3 ').match(/\d+(?:\.\d+)?/g) || []));
-  let alikeHeld = 0;
+  let alikeHeld = 0, givesHeld = 0;
+  const statesAnswer = (t, P) => { const an = numbersIn(P.answerText == null ? '' : P.answerText); return !!t.gives && an.length > 0 && an.every((x) => t.gives.includes(x)); };
   let read = 0, wordAnswer = 0, shown = 0, held = 0, meaningsHeld = 0;
   const wordIs = (P) => P.kind === 'classify' || P.kind === 'interpret' || !!P.guessAs || !!(P.data && P.data.answers && P.data.answers.association) || !!P.effect;
   const heldBy = {};
@@ -325,10 +336,12 @@ ok(blocks === corpus.length && blocks > 10000, `mark() ran over every block stud
       if (got[t.id + 'en'] === null || got[t.id + 'es'] === null) { ok(false, `${p.id}: the example of ${t.id} shows in one language only`); return; }
       if (leak(t.en.example, P, o.leak) || leak(t.es.example, P, o.leak)) ok(false, `${p.id}: the example of ${t.id} fails the leak guard and is shown`); else checks++;
       if (typeof P.variable === 'string' && P.variable.length === 1 && (leak(inLetter(t.en.example, P.variable), P, o.leak) || leak(inLetter(t.es.example, P.variable), P, o.leak))) ok(false, `${p.id}: the example of ${t.id}, written in ${P.variable}, fails the leak guard and is shown`); else checks++;
+      // the skeptic review: "crosses the x-axis at (2, 0)" next to a problem whose answer is x = 2
+      if (statesAnswer(t, P)) ok(false, `${p.id}: the example of ${t.id} states the problem's answer (${P.answerText}) and is shown`); else checks++;
       const both = numbersIn(t.en.example).filter((x) => numbersIn(P.raw).indexOf(x) >= 0);
       if (both.some((x) => x.replace('.', '').length >= CONFIG.glossary.alike.digits) || both.length >= CONFIG.glossary.alike.shared) ok(false, `${p.id}: the example of ${t.id} looks like the problem (${both.join(', ')}) and is shown`); else checks++;
     });
-    if (!wordIs(P)) terms.forEach((t) => { if (got[t.id + 'en'] === null && !leak(t.en.example, P, o.leak) && !leak(t.es.example, P, o.leak)) alikeHeld++; });
+    if (!wordIs(P)) terms.forEach((t) => { if (got[t.id + 'en'] === null && !leak(t.en.example, P, o.leak) && !leak(t.es.example, P, o.leak)) { if (statesAnswer(t, P)) givesHeld++; else alikeHeld++; } });
     // an answer that is a word or a choice: all or nothing, so what is missing says nothing
     const isWord = wordIs(P);
     if (isWord) { wordAnswer++; if (!none) ok(false, `${p.id} (${P.kind}): an answer in words, and an example shows`); else checks++; }
@@ -347,8 +360,34 @@ ok(blocks === corpus.length && blocks > 10000, `mark() ran over every block stud
   ok(heldElse / pairs < 0.08, `on the other problems an example is held back rarely (${heldElse} of ${pairs})`);
   const worst = Object.keys(heldBy).map((id) => [id, heldBy[id] - wordAnswer]).sort((a, b) => b[1] - a[1]).slice(0, 5);
   console.log(`Glossary examples: ${read} bank problems; ${wordAnswer} have an answer in words (no example for any term); on the other ${read - wordAnswer}, ` +
-    `${heldElse} of ${pairs} term-and-problem pairs (${(100 * heldElse / pairs).toFixed(1)}%) hold the example back: ${heldElse - alikeHeld} because it would show the answer, ` +
+    `${heldElse} of ${pairs} term-and-problem pairs (${(100 * heldElse / pairs).toFixed(1)}%) hold the example back: ${heldElse - alikeHeld - givesHeld} because it fails the leak guard, ${givesHeld} because the number it states is the problem's whole answer, ` +
     `${alikeHeld} because it looks like the problem (most often: ${worst.map((w) => w[0] + ' ' + w[1]).join(', ')}). ${leakCalls} leak checks.`);
+  ok(givesHeld > 100, `an example that states the problem's answer is held back (${givesHeld} term-and-problem pairs)`);
+  // the check-up's questions too (data/diagnostic-items.json: only the final answer is checked there, so a card that
+  // says the answer would hand out credit): what shows passes the leak guard and never states the answer
+  {
+    const DI = require('../data/diagnostic-items.json').items;
+    let tried = 0, shownDi = 0;
+    DI.forEach((it, i) => {
+      let P = null;
+      try { P = S.analyzeProblem(it.text); } catch (e) { P = null; }
+      if (!P || !P.ok) return;
+      tried++;
+      const o = it.story ? { leak: { model: it.text } } : {};
+      // the item's own answer, when it is one plain number ("x = 2", "−7")
+      const pm = /^(?:[a-z] = )?[−-]?(\d+(?:\.\d+)?)$/.exec(String(it.answer == null ? '' : it.answer).trim()), plain = pm ? pm[1] : null;
+      terms.forEach((t) => {
+        const en = G.safeExample(t.id, 'en', P, o), es = G.safeExample(t.id, 'es', P, o);
+        if (en === null && es === null) return;
+        shownDi++;
+        if (en === null || es === null) ok(false, `check-up item ${i} (${it.skill}): the example of ${t.id} shows in one language only`);
+        else if (statesAnswer(t, P) || (t.gives && plain !== null && t.gives.includes(plain))) ok(false, `check-up item ${i} (${it.skill}, "${it.text}"): the example of ${t.id} states the answer (${it.answer}) and is shown`);
+        else if (leak(t.en.example, P, o.leak) || leak(t.es.example, P, o.leak)) ok(false, `check-up item ${i} (${it.skill}): the example of ${t.id} fails the leak guard and is shown`);
+        else checks++;
+      });
+    });
+    ok(tried > 800 && shownDi > 20000, `every check-up item the engine reads is tried with every term (${tried} items, ${shownDi} examples shown)`);
+  }
   S.leakCheck = realLeak;
   // hand cases
   eq(G.safeExample('coefficient', 'en', 'Simplify 3x + x + 7'), null, 'the coefficient example writes 4x + 7, the answer of "Simplify 3x + x + 7": held back');
@@ -362,13 +401,28 @@ ok(blocks === corpus.length && blocks > 10000, `mark() ran over every block stud
   eq(G.safeExample('coefficient', 'es', 'Simplify 3t + t + 7'), null, 'and in Spanish, in any letter');
   eq(G.safeExample('median', 'en', 'Find the median of 9, 2, 4.'), null, 'the median example uses 2, 4 and 9: held back next to a list with the same numbers');
   eq(G.safeExample('median', 'en', 'Find the median of 9, 2, 4.', { shown: 'x' }), null, 'opts.shown adds text to compare with');
-  eq(G.safeExample('slope', 'en', 'Solve 2x + 3 = 7', { shown: 'A line goes up 2 feet for each 1 foot. It starts at 12.' }), G.entry('slope', 'en').example, 'opts.shown: two small numbers in common are not a look-alike');
-  eq(G.safeExample('slope', 'en', 'Solve 2x + 3 = 7'), terms.find((t) => t.id === 'slope').en.example, 'an example that has nothing to do with the answer');
+  eq(G.safeExample('slope', 'en', 'Solve 2x + 3 = 9', { shown: 'A line goes up 2 feet for each 1 foot. It starts at 12.' }), G.entry('slope', 'en').example, 'opts.shown: two small numbers in common are not a look-alike');
+  eq(G.safeExample('slope', 'en', 'Solve 2x + 3 = 9'), terms.find((t) => t.id === 'slope').en.example, 'an example that has nothing to do with the answer');
+  // an example that states a result is held back next to a problem whose answer is that number (the skeptic review)
+  const xi = D.problems.find((p) => p.id === 'pool-linf-graph-intercepts-8');
+  ok(xi && /x-intercept/.test(xi.story) && S.analyzeProblem(xi.target || xi.text).answerText === 'x = 2', 'pool-linf-graph-intercepts-8 asks for an x-intercept, and its answer is x = 2');
+  eq(G.safeExample('x-intercept', 'en', xi.target || xi.text), null, '"crosses the x-axis at (2, 0)" is the answer of "Find the x-intercept of y = 5x − 10": held back');
+  eq(G.safeExample('x-intercept', 'es', xi.target || xi.text), null, 'held back in Spanish too');
+  eq(G.safeEntry('x-intercept', 'en', xi.target || xi.text), { id: 'x-intercept', word: G.entry('x-intercept', 'en').word, meaning: G.entry('x-intercept', 'en').meaning, example: null }, 'the card still shows the meaning');
+  eq(G.safeExample('x-intercept', 'en', 'Solve 0 = 5x − 10'), null, 'the same line as a plain equation');
+  eq(G.safeExample('x-intercept', 'en', 'Solve 0 = 5x − 15'), G.entry('x-intercept', 'en').example, 'shown when the answer is another number (x = 3)');
+  eq(G.safeExample('solve', 'en', 'Solve 5x + 8 = 43'), null, '"the number that makes it true: 7" next to "Solve 5x + 8 = 43" (x = 7): held back');
+  eq(G.safeExample('solve', 'es', 'Solve 5x + 8 = 43'), null, 'and in Spanish');
+  eq(G.safeExample('solution', 'en', 'Solve 5x + 8 = 43'), null, 'the solution example says 7 too');
+  eq(G.safeExample('solve', 'en', 'Solve x + 9 = 2'), null, 'the sign does not matter: held back next to x = −7');
+  eq(G.safeExample('solve', 'en', 'Solve 5x + 8 = 48'), G.entry('solve', 'en').example, 'shown next to a problem with another answer (x = 8)');
+  eq(G.safeExample('solve', 'en', 'Solve 5x + 8 = 43', { config: { alike: { digits: 2, shared: 3, answer: false } } }), G.entry('solve', 'en').example, 'the rule can be turned off in the config (alike.answer)');
+  eq(G.safeExample('term', 'en', 'Solve 5x + 8 = 43'), G.entry('term', 'en').example, 'an example that states no result is not touched by the rule');
   eq(G.safeExample('slope', 'en', ''), G.entry('slope', 'en').example, 'no problem: nothing to give away');
   eq(G.safeExample('slope', 'en', 'this is not a problem the engine reads'), G.entry('slope', 'en').example, 'a problem the engine does not read');
   eq(G.safeExample('no-such-term', 'en', 'Solve 2x + 3 = 7'), null, 'an unknown id');
   eq(G.safeEntry('no-such-term', 'en', 'Solve 2x + 3 = 7'), null, 'safeEntry of an unknown id');
-  eq(G.safeEntry('slope', 'es', 'Solve 2x + 3 = 7'), G.entry('slope', 'es'), 'safeEntry: the whole entry when it is safe');
+  eq(G.safeEntry('slope', 'es', 'Solve 2x + 3 = 9'), G.entry('slope', 'es'), 'safeEntry: the whole entry when it is safe');
   const cl = D.problems.find((p) => { try { return S.analyzeProblem(p.target || p.text).kind === 'classify'; } catch (e) { return false; } });
   ok(cl && ids.every((id) => G.safeExample(id, 'en', cl.target || cl.text) === null), 'a classification: no example for any term');
   ok(cl && G.safeEntry('linear', 'en', cl.target || cl.text).meaning === G.entry('linear', 'en').meaning, 'a classification: the meaning still shows');

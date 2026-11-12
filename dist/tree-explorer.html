@@ -735,7 +735,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
    card sits right under the block, in the flow of the page: it covers nothing and is as wide as a phone allows. */
 .gl-term { display: inline-block; min-height: 44px; padding: 12px 2px; margin: -12px -2px; border: 0; border-radius: 6px; background: none; font: inherit; letter-spacing: inherit; color: inherit;
   text-align: inherit; white-space: normal; overflow-wrap: anywhere; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.gl-term__w { border-radius: 3px; text-decoration: underline dotted var(--pen); text-decoration-thickness: 2px; text-underline-offset: .2em; }
+/* positioned (no z-index), so a word's letters sit above the see-through padding of a dotted word on the line above or
+   below (each button is about 50 px tall on a 26 px line): a tap on the letters always opens that word's own card */
+.gl-term__w { position: relative; border-radius: 3px; text-decoration: underline dotted var(--pen); text-decoration-thickness: 2px; text-underline-offset: .2em; }
 .gl-term:hover .gl-term__w, .gl-term[aria-expanded="true"] .gl-term__w { background: var(--pen-soft); }
 .gl-term[aria-expanded="true"] .gl-term__w { text-decoration-style: solid; }
 .gl-term:focus-visible { outline: none; }
@@ -770,7 +772,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 button.find-line { cursor: pointer; }
 button.find-line:hover:not([aria-disabled="true"]) { border-color: var(--ink-3); }
 button.find-line[aria-disabled="true"] { cursor: default; }
-.find-line__no { font-family: var(--font-hand); font-size: 1.3rem; color: var(--ink-3); text-align: center; }
+/* --ink-2: the number is how a line is found (every message names "line n"), so it reads at 4.5:1 or better, on the
+   marked slip line too */
+.find-line__no { font-family: var(--font-hand); font-size: 1.3rem; color: var(--ink-2); text-align: center; }
 .find-line__mark { grid-column: 2; font-size: .88rem; font-weight: 700; color: var(--ink-2); }
 .find-line[data-mark="slip"] { border: 2px solid var(--mark); background: var(--mark-soft); box-shadow: inset 4px 0 0 var(--mark); }
 .find-line[data-mark="slip"] .find-line__mark { color: var(--warn); }

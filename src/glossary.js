@@ -286,7 +286,7 @@
   }
   // An example that looks like the problem (the same two-digit number, or three of the same numbers) could work the
   // student's problem for them by chance ("The square root of 49 is 7" next to "Solve x² = 49"): it is held back.
-  // This looks at the problem as written only, never at its answer.
+  // This looks at the problem as written only; givesAnswer() below looks at its answer.
   function alike(example, P, opts) {
     var a = conf(opts).alike, ex, pr, i, n = 0;
     if (!a || !P) return false;
@@ -299,6 +299,15 @@
     }
     return !!a.shared && n >= a.shared;
   }
+  // An example that states a result ("crosses the x-axis at (2, 0)", "the number that makes it true: 7") lists it in
+  // the term's "gives" list. Next to a problem whose answer is just those numbers (x = 2; the sign does not matter) the
+  // example would say the answer for the very word the problem asks about: it is held back (alike.answer in the config).
+  function givesAnswer(t, P, opts) {
+    var a = conf(opts).alike, an;
+    if (!a || !a.answer || !t || !(t.gives instanceof Array) || !t.gives.length || !P || P.answerText == null) return false;
+    an = numbersIn(P.answerText);
+    return an.length > 0 && an.every(function (x) { return t.gives.indexOf(x) >= 0; });
+  }
   function safeExample(id, lang, problem, opts) {
     var t = byId(id), P, e, k, langs = ['en', 'es'];
     if (!t) return null;
@@ -307,6 +316,7 @@
     P = readProblem(problem);
     if (!P || !P.ok) return e.example;        // no problem the engine reads: nothing to give away
     if (wordAnswer(P, opts)) return null;
+    if (givesAnswer(t, P, opts)) return null;
     // both languages, so the Spanish page and the English page hold back the same examples
     for (k = 0; k < langs.length; k++) {
       if (t[langs[k]] && (alike(t[langs[k]].example, P, opts) || leaksAnyLetter(t[langs[k]].example, P, opts))) return null;

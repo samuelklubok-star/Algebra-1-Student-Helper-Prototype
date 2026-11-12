@@ -360,20 +360,25 @@ the student fixes it themselves. See `README.md` for the full picture and
   line before the slip checks out; two other catalog labels from the main skill's `commonMistakes`, or failing that the
   skills directly under it, that are fair: not mapped from the flagged line's tags, not on the hand-checked
   `find.confusable` lists, not in `find.notChoices`; labels, hint and line numbers pass the leak guard in English and,
-  with `opts.es`, Spanish; a corrected line the engine accepts): 444 items in 82 skills today (`node test/find.js`
-  prints the table). `has()`, `pick()`, `choices()`, `checkFix()` (the typed line after the lines before the slip, by
-  `StepCheck.check`), `fresh()` (a bank problem of the same skill whose worked solution uses the same move),
+  with `opts.es`, Spanish; a corrected line the engine accepts): 443 items in 82 skills today (`node test/find.js`
+  prints the table). `find.loose` may also name one problem by its id. `has()`, `pick()`, `choices()`, `checkFix()` (the
+  typed line after the lines before the slip, by `StepCheck.check`; a line that only says an earlier line or the problem
+  again, as written or with the sides of its equation swapped, is "same": not a fix and not a try), `fresh()` (a bank problem of the same skill whose worked solution uses the same move),
   `offered(status, solves)` (working, done or ready for a refresh, or one solve this visit), and a pure
   `init / step / view / record` flow: tap the line (two taps on other lines: the slip line is marked), pick what
   happened (one more try, then shown), "What should line n have done?" (the page counts the words; the words never
   reach the module), the fix (`fixTries` tries or "Show me how": the slip line and the corrected line side by side with
-  their move name), then one fresh problem. `view()` holds the corrected line only once the fix step is over: the page
+  their move name: `item.moveName`, the hand-checked `find.moveNames` entry where the planner's reading does not fit the
+  step, else `item.move`, which always finds the fresh problem), then one fresh problem. `init(item, { again: true })`
+  is a round on an item the page showed earlier in the visit: finding its line is not "spotted" (no effect, no XP) and
+  `teacherSummary()` leaves the row out of its counts ("seen before this visit"). `view()` holds the corrected line only once the fix step is over: the page
   draws from it and never from `state.item`. Numbers and the hand-checked lists: the `find` section of
   `src/steps-config.js`. UMD (`window.StepCheckFind`), plain ES5. `src/app.js`'s "Find the mistake" section (`FM`,
   `FMS`) shows its Practice topic (the skills offered, filled a few per turn; the round in place of the sheet) and the
   box in a skill's drawer (`findTreeBox`: the button, or a kind line before the skill is practiced; "Spotted it: n"),
   runs every word shown before the fix through `StepCheck.leakCheck` again (`fmSafe`), gives `game.xp.find` XP and
-  "Spotted it" only when the first tap was the slip line, shows the mistake's picture card or the skill's picture after
+  "Spotted it" only when the first tap was the slip line of an item not played before this visit (`FMS.played`: an
+  item that comes round again is practice only, and never a solve), shows the mistake's picture card or the skill's picture after
   the fix (`fmPicture`), opens the fresh problem on an empty sheet, and never counts a round toward done unless
   `progress.findCountsAsSolve` (`src/tree-config.js`, default false) is true. A round runs no check of the sheet, so
   the class totals hear nothing. Teacher text: one clause under the hand-off card's Details (`findTeacherClause`) and a
@@ -389,7 +394,9 @@ the student fixes it themselves. See `README.md` for the full picture and
   `maxChars`, `prefer`). UMD (`window.StepCheckSpeak`), plain ES5, no DOM, speech, storage, clock or network.
   `src/app.js`'s "Read aloud" section (`RA`, `raPress`, `raSlot`) is the only code that touches `speechSynthesis`: one
   button per card (the problem line, the coach box's newest hint or message, the example panel, the check-up card, the
-  "Find the mistake" sheet; none in the problem list or on the student's lines), each with its own words
+  "Find the mistake" sheet: the problem, the numbered lines, the step's question, the three choices while one is
+  picked and the hint once it is open; none in the problem list or on the student's lines; the warm-up and the unlock
+  check have no button), each with its own words
   (`speak-` keys); a press reads `say()` of the words the card shows, taken from the page itself (`RA_TEXT`), a second
   press stops. The privacy rules are rules: never `speak()` without an explicit voice whose `localService` is true,
   checked again right before speaking; voices looked at on `voiceschanged`, after `speech.voiceWaitMs` and on every
@@ -453,7 +460,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   fair), every fix path through the engine, the fresh problem's move, scripted and random rounds, the leak guard on
   every message, label, hint and page word in English and Spanish, the teacher rows (ids and counts only), the words
   (every `find-` key of `src/strings.js`), ES5. Prints the per-skill table.
-- `test/speak.js` – reading math as words in Node (in `npm test`, about 4 seconds): 154 English and 144 Spanish table
+- `test/speak.js` – reading math as words in Node (in `npm test`, about 4 seconds): 164 English and 152 Spanish table
   cases, every spelling the engine reads and every key of the math keyboard, every text of the app read in its
   language (never thrown, empty or with a raw symbol; only words and digits from the text), 20,000 random strings,
   and the voice choice (never a voice that is not on the device, never another language), ES5.
@@ -465,7 +472,9 @@ the student fixes it themselves. See `README.md` for the full picture and
   everyday language only when the words around it fit (the `near` / `avoid` / `needs` / `skip` lists are data in the
   file). `safeEntry(id, lang, problem, {leak, shown})` gives the card's words with the example only when it is safe next
   to the problem: it passes `StepCheck.leakCheck` (also with its letter changed to the problem's), does not look like the
-  problem (`glossary.alike`), and the problem is not answered with a word or a choice (then no example for any term, so
+  problem (`glossary.alike`), does not state a result that is the problem's whole answer (the term's `gives` list in the
+  data file, `alike.answer`: "crosses the x-axis at (2, 0)" is held back next to a problem whose answer is x = 2), and
+  the problem is not answered with a word or a choice (then no example for any term, so
   a missing example never points at the answer). `dataProblem()` / `dataSkill()` say when "range" is the data meaning.
   The numbers are the `glossary` section of `src/steps-config.js`. UMD (`window.StepCheckGlossary`, the data as
   `window.StepCheckGlossaryData`, inlined by `build.js` without the file's `about` note), plain ES5, no DOM, storage,
@@ -517,7 +526,8 @@ the student fixes it themselves. See `README.md` for the full picture and
   keyboard only, problems, standards, the student preview, notes, 320 to 1280 px, dark, forced colors, Spanish).
 - `test/wording.js` – every student-facing string in both languages (strings, hints, stories, examples, warm-ups,
   engine messages): at most two sentences (a story at most three plus the question), never "wrong", "incorrect" or
-  "failed", a line pointed at is named by its number; the new features' keys (`NEW_KEYS`: `find-`) never say "test"
+  "failed", a line pointed at is named by its number; the new features' keys (`NEW_KEYS`: `find-`, `speak-`, `gl-`, `how-speak`,
+  and the meanings and examples in `data/glossary.json`) never say "test"
   or "score" either. In `npm test`.
 - `test/size.js`, `test/size-budget.json` – the size budget (in `npm test`): prints `dist/standalone.html`'s raw and
   gzipped size and fails when the raw size is more than `allowKB` (50) over the recorded one. A commit that grows the

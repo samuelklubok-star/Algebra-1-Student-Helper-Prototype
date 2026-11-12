@@ -3579,15 +3579,22 @@
     example: function () { return raRead([$('feedback-body').querySelector('.exm .exm-card')]); },
     // the check-up card or question: its heading, its words and its problem (not the count, the answer box or the buttons)
     checkup: function () { var el = $('tree-diag'); return el && !el.hidden ? raRead([el], '.diag-count, .qc-region, .qc-choices, .qc-foot, .qc-done-acts, .keys, .diag-actions, .diag-note') : ''; },
-    // "Find the mistake": the problem, then each line of the work by its number, with the mark it has on screen
+    // "Find the mistake": the problem, then each line of the work by its number, with the mark it has on screen, then
+    // the step in hand in its own words (before the lines while a line is looked for, as on screen), the three choices
+    // while one is picked, and the hint once it is open. All of it is on screen: the choices are read by their words
+    // (raWalk leaves buttons out), the hint without its "Hint" tag.
     find: function () {
-      var ol = $('find-lines'), out = [raRead([$('find-intro'), $('find-problem')])];
+      var ol = $('find-lines'), box = $('find'), phase = box ? box.getAttribute('data-phase') : '', out = [raRead([$('find-intro'), $('find-problem')])];
       if (!ol) return '';
+      if (phase === 'spot') out.push(raRead([$('find-step')]));
       Array.prototype.forEach.call(ol.querySelectorAll('[data-line]'), function (li) {
         var mk = li.querySelector('.find-line__mark');
         out.push(t('find-line', { n: li.getAttribute('data-line'), line: raRead([li.querySelector('.find-line__text')]) }) + (mk ? ', ' + raRead([mk]) : ''));
       });
-      return out.join('\n');
+      if (phase !== 'spot') out.push(raRead([$('find-step')]));
+      if (phase === 'label') Array.prototype.forEach.call(document.querySelectorAll('#find-choices .find-choice__text'), function (c) { out.push(raRead([c])); });
+      out.push(raRead([document.querySelector('#find-hint .hint-text')]));
+      return out.filter(Boolean).join('\n');
     }
   };
   function raWrap(card) { return document.querySelector('[data-speak="' + card + '"]'); }
@@ -5677,7 +5684,7 @@
   // it runs no check of the sheet, so it sends nothing to the class totals. Teacher rows: FMS.rows (ids, counts and
   // true / false only, memory only).
   var FM = window.StepCheckFind, FMC = NXC.find || null;
-  var FMS = { st: null, seed: 0, n: 0, rows: [], row: -1, seen: {}, has: {}, words: '', fix: null, typed: '', hint: null, xp: 0, note: null, engine: '', keysOpen: false, fill: 0, P: null };
+  var FMS = { st: null, seed: 0, n: 0, rows: [], row: -1, seen: {}, played: {}, has: {}, words: '', fix: null, typed: '', hint: null, xp: 0, note: null, engine: '', keysOpen: false, fill: 0, P: null };
   function findReady() { return !!(FM && FMC && NX && progReady()); }
   // the Spanish labels and hints go through the module's leak guard too, whatever the page's language is now
   function fmOpts(extra) {
@@ -5731,7 +5738,9 @@
     fmClear();
   }
   // a new round for a skill: an item not seen this visit (when every one was seen, they come round again), in an order
-  // seeded here once per visit, so the items differ from visit to visit
+  // seeded here once per visit, so the items differ from visit to visit. An item that comes round again after a round
+  // in which a line was tapped (FMS.played: she was told which lines check out, or shown the slip line) is practice
+  // only: no "Spotted it", no XP, and its row is left out of the teacher's counts (`again` in src/find.js).
   function findStart(skill) {
     if (!findReady()) return false;
     fmEnd(true);
@@ -5742,7 +5751,7 @@
     if (!it) return false;
     FMS.n++;
     FMS.seen[it.id] = true;
-    FMS.st = FM.init(it, { seed: seed, exclude: fmSolved() });
+    FMS.st = FM.init(it, { seed: seed, exclude: fmSolved(), again: Object.prototype.hasOwnProperty.call(FMS.played, it.id) });
     return !!FMS.st;
   }
   // one event through the record; what it changes on the page is carried out here. The round's row for the teacher is
@@ -5754,6 +5763,7 @@
     if (r.state === FMS.st) return out;   // the event did not fit the step: nothing changes
     FMS.st = r.state;
     out.changed = true;
+    if (ev.type !== 'stop') FMS.played[r.state.item.id] = true;   // a line was tapped in this round (ids only, memory only)
     FMS.note = null; FMS.engine = '';
     r.effects.forEach(function (fx) {
       out.fx[fx.type] = fx;
@@ -5953,7 +5963,7 @@
     else prob.appendChild(problemNodes(v.problem, p && p.text === v.problem ? p.textEs : null));
     glMark(prob, glData(X.text, p ? p.skills : null));   // math words you can tap, in the problem only (the work's lines are a student's lines)
     box.appendChild(prob);
-    add(box, raSlot('find', 'speak-find'));   // "Read the work aloud": the problem and the lines, as they are on screen
+    add(box, raSlot('find', 'speak-find'));   // "Read the work aloud": the problem, the lines, the step's question, its choices and the open hint, as they are on screen
     if (v.phase === 'spot') box.appendChild(findStepHead(1, t('find-step-1')));
     // the sample's lines, numbered: buttons while the first slip is looked for, then the same lines with their marks
     var ol = h('ol', { class: 'find-lines', id: 'find-lines', 'aria-labelledby': 'find-intro' });
@@ -6021,7 +6031,7 @@
       var hintText = FMS.hint ? cap(mistakeText(FMS.hint.mistake, 'question').replace(/\{n\}/g, lineLabel(FMS.hint.n - 1)).replace(/\{p\}/g, lineLabel(FMS.hint.p - 1))) : '';
       if (hintText && !fmSafe(v, hintText)) hintText = '';
       if (hintText) box.appendChild(h('div', { class: 'hint find-hint', id: 'find-hint', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('find-hint-tag') }), glMark(h('p', { class: 'hint-text' }, mathNodes(hintText, true)), glData(X.text, p ? p.skills : null))));
-      var inp = h('input', { type: 'text', id: 'find-fix', class: 'warm-input find-fix', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-labelledby': 'find-step', 'aria-describedby': msg ? 'find-msg' : null });
+      var inp = h('input', { type: 'text', id: 'find-fix', class: 'warm-input find-fix', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-labelledby': 'find-step' });   // no description: the feedback is said once, by the status region (fmAnnounce)
       inp.value = FMS.fix == null ? v.lines[n - 1].text : FMS.fix;   // it starts as the line was written: change the part that slipped
       inp.addEventListener('input', function () { FMS.fix = inp.value; });
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); fmFix(); } });
@@ -6100,7 +6110,7 @@
     var rows = FMS.rows.filter(function (r) { return !!r; });
     if (!findReady() || !rows.length) return '';
     var ts = FM.teacherSummary(rows);
-    return 'Find the mistake: spotted ' + ts.spotted + ' of ' + ts.rounds + '; fixed ' + ts.fixedAlone + '.';
+    return 'Find the mistake: spotted ' + ts.spotted + ' of ' + ts.first + '; fixed ' + ts.fixedAlone + '.';   // rounds on an item seen before this visit are not counted
   }
   function findTutorRows(el) {
     if (!findReady()) return;

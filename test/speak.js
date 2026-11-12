@@ -103,7 +103,19 @@ const EN = [
   ['−3²', 'negative 3 squared'],
   ['(2x)³', 'the quantity 2 x, cubed'],
   ['100(2)^h = 3200', '100 times 2 to the power h equals 3200'],
-  ['a_n = 3(4)^(n − 1)', 'a sub n equals 3 times 4 to the power n minus 1'],
+  ['a_n = 3(4)^(n − 1)', 'a sub n equals 3 times 4 to the power the quantity n minus 1'],
+  // a sum in an exponent is one quantity: 2^(x + 3) and 2^x + 3 are different functions and are read differently
+  ['2^(x + 3)', '2 to the power the quantity x plus 3'],
+  ['2^x + 3', '2 to the power x plus 3'],
+  ['y = 20(1/2)^x + 3', 'y equals 20 times the quantity 1 over 2, to the power x plus 3'],
+  ['3(3)^(5 − 1)', '3 times 3 to the power the quantity 5 minus 1'],
+  ['2^(3x) + 1', '2 to the power 3 x, plus 1'],
+  // letters multiplied after a fraction in parentheses: "times", and each letter by itself
+  ['V = (1/3)Bh', 'V equals 1 over 3 times B h'],
+  ['3V = Bh', '3 V equals B h'],
+  ['Rewrite A = (1/2)bh for b', 'Rewrite A equals 1 over 2 times b h for b'],
+  ['d = rt', 'd equals r t'],
+  ['Is −4 a solution?', 'Is negative 4 a solution?'],
   ['x² + 7x − 1 = 0', 'x squared plus 7 x minus 1 equals 0'],
   // roots
   ['√(x + 1)', 'the square root of the quantity x plus 1'],
@@ -277,7 +289,18 @@ const ES = [
   ['(−3)²', 'la cantidad menos 3, al cuadrado'],
   ['(2x)³', 'la cantidad 2 x, al cubo'],
   ['y = 700(2)^h', 'i griega es igual a 700 por 2 elevado a h'],
-  ['a_n = 3(4)^(n − 1)', 'a sub n es igual a 3 por 4 elevado a n menos 1'],
+  ['a_n = 3(4)^(n − 1)', 'a sub n es igual a 3 por 4 elevado a la cantidad n menos 1'],
+  // una suma en un exponente es una sola cantidad: 2^(x + 3) no es 2^x + 3
+  ['2^(x + 3)', '2 elevado a la cantidad x más 3'],
+  ['2^x + 3', '2 elevado a x más 3'],
+  // letras multiplicadas después de una fracción entre paréntesis
+  ['V = (1/3)Bh', 'V es igual a 1 sobre 3 por B h'],
+  ['3V = Bh', '3 V es igual a B h'],
+  // la letra y y la palabra "y" en la misma oración
+  ['Iguala las dos expresiones de y y halla cada x.', 'Iguala las dos expresiones de i griega y halla cada x.'],
+  ['Dos números x y y suman 19, y x menos y es 7.', 'Dos números x y i griega suman 19, y x menos i griega es 7.'],
+  ['Trata a la y como un número.', 'Trata a la i griega como un número.'],
+  ['cuestan $6 cada una y las de pimiento', 'cuestan 6 dólares cada una y las de pimiento'],
   ['x² + 7x − 1 = 0', 'x al cuadrado más 7 x menos 1 es igual a 0'],
   // raíces
   ['√(x + 1)', 'la raíz cuadrada de la cantidad x más 1'],
