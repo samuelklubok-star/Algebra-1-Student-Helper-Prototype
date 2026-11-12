@@ -728,6 +728,31 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .speak-note, .speak-none { margin: 0; }
 .speak-area { display: flex; flex-direction: column; justify-content: center; gap: .3rem; min-height: 44px; margin-top: -.35rem; }
 @media (forced-colors: active) { .speak-btn { border-color: CanvasText; } .speak-btn[data-speaking="true"] { border-color: Highlight; box-shadow: none; } }
+
+/* "Math words you can tap" (six improvements, Part 1, item 2): a math word inside a sentence is a button that looks
+   like the text around it, with a dotted underline. Its box is 44 px tall or more (padding above and below, taken
+   back by the same margin, so the lines of the sentence stay where they are). Open, its underline is solid and its
+   card sits right under the block, in the flow of the page: it covers nothing and is as wide as a phone allows. */
+.gl-term { display: inline-block; min-height: 44px; padding: 12px 2px; margin: -12px -2px; border: 0; border-radius: 6px; background: none; font: inherit; letter-spacing: inherit; color: inherit;
+  text-align: inherit; white-space: normal; overflow-wrap: anywhere; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.gl-term__w { border-radius: 3px; text-decoration: underline dotted var(--pen); text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.gl-term:hover .gl-term__w, .gl-term[aria-expanded="true"] .gl-term__w { background: var(--pen-soft); }
+.gl-term[aria-expanded="true"] .gl-term__w { text-decoration-style: solid; }
+.gl-term:focus-visible { outline: none; }
+.gl-term:focus-visible .gl-term__w { outline: 3px solid var(--pen); outline-offset: 2px; }
+.gl-pop { display: block; width: 100%; max-width: min(22rem, 100%); margin: .45rem 0 .6rem; padding: .7rem .85rem .35rem; border: 1px solid var(--rule); border-left: 4px solid var(--pen); border-radius: var(--radius);
+  background: var(--sheet); box-shadow: var(--shadow); color: var(--ink); font-family: var(--font-body); font-size: 1rem; font-weight: 400; line-height: 1.5; text-align: left; overflow-wrap: anywhere; }
+.hint > .gl-pop { grid-column: 1 / -1; }
+.gl-pop p { margin: 0 0 .35rem; color: var(--ink); font-size: 1rem; }
+.gl-pop .gl-pop__title { font-weight: 700; }
+.gl-pop__tag { font-weight: 700; color: var(--ink-2); }
+.gl-close { min-height: 44px; margin-left: -.7rem; }
+@media (forced-colors: active) {
+  .gl-term { forced-color-adjust: none; background: transparent; color: CanvasText; }
+  .gl-term__w { text-decoration-color: LinkText; background: transparent !important; }
+  .gl-term:focus-visible .gl-term__w { outline-color: Highlight; }
+  .gl-pop { border-color: CanvasText; }
+}
 /* "Find the mistake" (six improvements, Part 1, item 3): a student's work in the topic's body, the steps under it, and
    the box in a skill's drawer. Every control is at least 44 px tall; a mark is words (and a sign) as well as color. */
 .find { display: flex; flex-direction: column; gap: .7rem; margin-top: .9rem; min-width: 0; }
@@ -14199,6 +14224,12 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'speak-headphones': 'Use headphones in class if you can.',
     'speak-no-voice': 'Read aloud needs a voice on this device. Your teacher can add one in settings.',
     'how-speak': 'The Read aloud button shows only when this device has its own voice for your language. That way the words stay on this device.',
+    // "Math words you can tap" (six improvements, Part 1, item 2): the popover of a word with a dotted underline. The
+    // meanings and the examples themselves are data/glossary.json (test/glossary.js runs the wording rules on them).
+    'gl-title': 'Math word: {word}',
+    'gl-example': 'Example:',
+    'gl-close': 'Close',
+    'gl-help': 'Tap a word with dots under it to see what it means.',
     // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance (src/visuals.js contrast). The words of each
     // frame for a screen reader, its caption, the three sentences, and the buttons. No total, no next line.
     'vz-contrast': 'A balance scale, before and after.',
@@ -15530,6 +15561,10 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'speak-headphones': 'Usa audífonos en clase si puedes.',
     'speak-no-voice': 'Leer en voz alta necesita una voz en este dispositivo. Tu maestro puede agregar una en la configuración.',
     'how-speak': 'El botón Leer en voz alta aparece solo cuando este dispositivo tiene su propia voz para tu idioma. Así las palabras se quedan en este dispositivo.',
+    'gl-title': 'Palabra de matemáticas: {word}',
+    'gl-example': 'Ejemplo:',
+    'gl-close': 'Cerrar',
+    'gl-help': 'Toca una palabra con puntos debajo para ver qué significa.',
     // rewards (Part 2, item 5): the XP line under "You solved it" and the bar under the tree
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
     'game-xp-help': 'Resuelto con ayuda: +{n} XP. La ayuda nunca se quita.',

@@ -38,6 +38,9 @@ const skillNames = '(function (root) { root.StepCheckSkills = ' + JSON.stringify
   '; root.StepCheckExamplesData = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'examples.json'), 'utf8')), null, 0) +
   // the generated examples (part 2, section 5), from data/examples-pool.json
   '; root.StepCheckExamplesPool = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'examples-pool.json'), 'utf8')), null, 0) +
+  // the glossary behind "math words you can tap" (six improvements, Part 1, item 2), from data/glossary.json: the skip
+  // phrases and the terms; the file's note to its readers (`about`) stays out of the page
+  '; root.StepCheckGlossaryData = ' + JSON.stringify((function (g) { return { version: g.version, skip: g.skip, terms: g.terms }; }(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'glossary.json'), 'utf8')))), null, 0) +
   // the sort items of "Which move comes first?" (Algebra 1 plan, part 2, item 2), from data/which-move.json: the ids,
   // equations and bins only; the example first lines and the solutions are for test/which.js and never reach the page
   '; root.StepCheckWhichItems = ' + JSON.stringify((function (w) { return { bins: w.bins, items: w.items.map((it) => ({ id: it.id, text: it.text, bins: it.bins })) }; }(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'which-move.json'), 'utf8')))), null, 0) +
@@ -58,15 +61,16 @@ function fill(template, parts) {
 // inlined twice) its progress (T2: src/progress.js) and
 // the check-up (T3: src/diagnostic.js) the save code (T4: src/savecode.js) and the game layer
 // (T5: src/game.js), "Find the mistake" (src/find.js, after src/steps.js, which it reads), "Read aloud" (src/speak.js:
-// the words to speak and the choice of a voice on the device; after src/steps-config.js, which holds its numbers), then
-// the page logic.
+// the words to speak and the choice of a voice on the device; after src/steps-config.js, which holds its numbers), "math
+// words you can tap" (src/glossary.js: which words of a block get the dotted underline and what the popover says; after
+// the engine, the skill data above, which carries data/glossary.json, and src/steps-config.js), then the page logic.
 // the generated practice pool and the check-up items (section 5), in front of src/problems.js, which appends the pool
 const poolScript = '(function (root) { root.StepCheckProblemPool = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'problems-pool.json'), 'utf8')), null, 0) +
   '; root.StepCheckDiagnosticItems = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'diagnostic-items.json'), 'utf8')), null, 0) + '; }(typeof self !== \'undefined\' ? self : this));\n';
 html = fill(html, { '/*@@CSS@@*/': src('style.css'), '/*@@PICTURES_CSS@@*/': src('pictures.css'), '/*@@EXPLORER_CSS@@*/': src('tree-explorer.css'), '/*@@ENGINE@@*/': src('engine.js'),
   '/*@@PROBLEMS@@*/': poolScript + src('problems.js'), '/*@@STRINGS@@*/': src('strings.js'), '/*@@SKILLS@@*/': skillNames,
   '/*@@PICTURES_CONFIG@@*/': src('pictures-config.js'), '/*@@PICTURES@@*/': src('pictures.js'), '/*@@VISUALS@@*/': src('visuals.js'), '/*@@EXAMPLES@@*/': src('examples.js'), '/*@@EXPLORE@@*/': src('explore.js'),
-  '/*@@TREE_CONFIG@@*/': src('tree-config.js'), '/*@@PROGRESS@@*/': src('progress.js'), '/*@@DIAGNOSTIC@@*/': src('diagnostic.js'), '/*@@UNLOCK@@*/': src('unlock.js'), '/*@@SAVECODE@@*/': src('savecode.js'), '/*@@GAME@@*/': src('game.js'), '/*@@EXPLORER_CONFIG@@*/': src('tree-explorer-config.js'), '/*@@EXPLORER@@*/': src('tree-explorer.js'), '/*@@STEPS_CONFIG@@*/': src('steps-config.js'), '/*@@STEPS@@*/': src('steps.js'), '/*@@SPEAK@@*/': src('speak.js'), '/*@@FADING@@*/': src('fading.js'), '/*@@CLICKED@@*/': src('clicked.js'), '/*@@WHICH@@*/': src('which.js'), '/*@@FIND@@*/': src('find.js'), '/*@@APP@@*/': src('app.js') });
+  '/*@@TREE_CONFIG@@*/': src('tree-config.js'), '/*@@PROGRESS@@*/': src('progress.js'), '/*@@DIAGNOSTIC@@*/': src('diagnostic.js'), '/*@@UNLOCK@@*/': src('unlock.js'), '/*@@SAVECODE@@*/': src('savecode.js'), '/*@@GAME@@*/': src('game.js'), '/*@@EXPLORER_CONFIG@@*/': src('tree-explorer-config.js'), '/*@@EXPLORER@@*/': src('tree-explorer.js'), '/*@@STEPS_CONFIG@@*/': src('steps-config.js'), '/*@@STEPS@@*/': src('steps.js'), '/*@@SPEAK@@*/': src('speak.js'), '/*@@GLOSSARY@@*/': src('glossary.js'), '/*@@FADING@@*/': src('fading.js'), '/*@@CLICKED@@*/': src('clicked.js'), '/*@@WHICH@@*/': src('which.js'), '/*@@FIND@@*/': src('find.js'), '/*@@APP@@*/': src('app.js') });
 const teacher = fill(src('teacher.html'), { '/*@@CSS@@*/': src('style.css'), '/*@@TEACHER_CSS@@*/': src('teacher.css'), '/*@@PROBLEMS@@*/': src('problems.js'), '/*@@TEACHER@@*/': src('teacher.js') });
 
 // The dev page: the math.js line from shell.html, then the same engine and strings as the student page plus the pictures.

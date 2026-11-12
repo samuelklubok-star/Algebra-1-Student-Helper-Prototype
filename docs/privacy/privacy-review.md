@@ -142,6 +142,20 @@ hidden or closed.
 
 **What it shows the teacher:** nothing.
 
+## "Math words you can tap" (six improvements, Part 1, November 2026)
+
+A math word with a dotted underline (in a problem, a story, a hint, a check-up question or a skill's description) opens
+a small card with the word, its meaning and a tiny example. The words, meanings and examples are a fixed list inside the
+page (46 words, English and Spanish): the same for every student, written ahead of time, with nothing about a student.
+
+**What stays in memory, for the visit only:** which card is open right now. Which words a student tapped is not counted
+or kept anywhere, and nothing is stored in the browser.
+
+**What is sent:** nothing. Opening a card makes no request, adds nothing to the class totals and does not use the AI
+coach (the coach's own hints get dotted words too, but the page finds them itself in the text it already has).
+
+**What it shows the teacher:** nothing.
+
 ## How long it is kept, and how to delete it
 
 - Day counts older than 30 days are deleted automatically. The server checks every hour and whenever the class is used.

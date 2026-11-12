@@ -457,6 +457,34 @@ the student fixes it themselves. See `README.md` for the full picture and
   cases, every spelling the engine reads and every key of the math keyboard, every text of the app read in its
   language (never thrown, empty or with a raw symbol; only words and digits from the text), 20,000 random strings,
   and the voice choice (never a voice that is not on the device, never another language), ES5.
+- `src/glossary.js`, `data/glossary.json` – "Math words you can tap" (six improvements, Part 1, item 2): 46 terms in
+  English and Spanish, each with the forms that match, a one-sentence meaning and a tiny example ("range" has two
+  entries: the data meaning and the function meaning). `mark(text, lang, {data, seen})` cuts one block of text into
+  pieces, `{text}` or `{text, term}`, that always join back to the text: whole words only, the longest term first, the
+  first time a term is written, at most `glossary.perBlock` (2) a block, never against math, and a word that is also
+  everyday language only when the words around it fit (the `near` / `avoid` / `needs` / `skip` lists are data in the
+  file). `safeEntry(id, lang, problem, {leak, shown})` gives the card's words with the example only when it is safe next
+  to the problem: it passes `StepCheck.leakCheck` (also with its letter changed to the problem's), does not look like the
+  problem (`glossary.alike`), and the problem is not answered with a word or a choice (then no example for any term, so
+  a missing example never points at the answer). `dataProblem()` / `dataSkill()` say when "range" is the data meaning.
+  The numbers are the `glossary` section of `src/steps-config.js`. UMD (`window.StepCheckGlossary`, the data as
+  `window.StepCheckGlossaryData`, inlined by `build.js` without the file's `about` note), plain ES5, no DOM, storage,
+  clock or network. `src/app.js`'s "math words you can tap" section: `glMark(el, data)` turns the math words of a block
+  already on the page into buttons (`.gl-term`: the name is the word as written, so the sentence reads the same and
+  "Read aloud" reads it whole) in the problem line, a story, a hint (the AI coach's too, as text pieces), the coach's
+  message over the box, the check-up's and the unlock check's question, the warm-up, the "Find the mistake" problem and
+  the skill's description in the tree's drawer; never in another button, a choice, a title or the student's lines.
+  `glOpen` shows one card (`#gl-pop`, a labeled dialog in the page's flow right under the block, so it covers no line
+  and fits 320 px), `glEntry` checks the example against every problem open right now (`glProblems`: the Practice tab's,
+  a warm-up's, the check-up's, an unlock question's), and Close, Escape, a tap outside, a second press, Check, a new
+  problem, the tab or the language close it, with the focus back on the word. Words: `gl-` keys. Nothing is stored or
+  sent. `scripts/glossary-count.js` counts the math words in everything students read (the list was chosen from it).
+  Tested by `test/glossary.js` and `test/e2e.js` (4y, `E2E_ONLY=gloss`); the older browser checks step over the dotted
+  words when they press Tab (`tabKey`).
+- `test/glossary.js` – the glossary in Node (in `npm test`, about 20 seconds): the list against the count, every form
+  found, `mark()` over every text of the app (pieces join back, at most two a block, never in math), the context rules,
+  the two meanings of "range", every bank problem × every term for the examples (leak guard, look-alike, word answers),
+  the wording rules on every meaning and example in both languages, ES5.
 - `test/e2e.js` – Playwright browser tests with a mock of Claude's `sample` capability;
   also the teacher page, the pictures dev page (counts, labels, contrast, forced colors) and the
   explore panel (mouse, keyboard only, Spanish, phone, nothing stored or sent) and the picture cards for
@@ -649,7 +677,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
-  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js` and `src/speak.js` stay plain ES5 (`var`, `function`).
+  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js` and `src/glossary.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.

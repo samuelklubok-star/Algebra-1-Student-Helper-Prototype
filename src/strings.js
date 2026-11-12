@@ -920,6 +920,12 @@
     'speak-headphones': 'Use headphones in class if you can.',
     'speak-no-voice': 'Read aloud needs a voice on this device. Your teacher can add one in settings.',
     'how-speak': 'The Read aloud button shows only when this device has its own voice for your language. That way the words stay on this device.',
+    // "Math words you can tap" (six improvements, Part 1, item 2): the popover of a word with a dotted underline. The
+    // meanings and the examples themselves are data/glossary.json (test/glossary.js runs the wording rules on them).
+    'gl-title': 'Math word: {word}',
+    'gl-example': 'Example:',
+    'gl-close': 'Close',
+    'gl-help': 'Tap a word with dots under it to see what it means.',
     // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance (src/visuals.js contrast). The words of each
     // frame for a screen reader, its caption, the three sentences, and the buttons. No total, no next line.
     'vz-contrast': 'A balance scale, before and after.',
@@ -2251,6 +2257,10 @@
     'speak-headphones': 'Usa audífonos en clase si puedes.',
     'speak-no-voice': 'Leer en voz alta necesita una voz en este dispositivo. Tu maestro puede agregar una en la configuración.',
     'how-speak': 'El botón Leer en voz alta aparece solo cuando este dispositivo tiene su propia voz para tu idioma. Así las palabras se quedan en este dispositivo.',
+    'gl-title': 'Palabra de matemáticas: {word}',
+    'gl-example': 'Ejemplo:',
+    'gl-close': 'Cerrar',
+    'gl-help': 'Toca una palabra con puntos debajo para ver qué significa.',
     // rewards (Part 2, item 5): the XP line under "You solved it" and the bar under the tree
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
     'game-xp-help': 'Resuelto con ayuda: +{n} XP. La ayuda nunca se quita.',

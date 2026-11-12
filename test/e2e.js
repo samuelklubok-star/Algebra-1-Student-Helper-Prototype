@@ -469,10 +469,19 @@ async function explore13(page) {
   await guessTiles(page, 7);
   await exBtn(page, 'join');
 }
+// One press of Tab (or Shift+Tab) as the checks written before "math words you can tap" mean it: on to the next control
+// of the page. A math word with a dotted underline is a button inside a sentence, so it is a stop of its own between two
+// controls; these checks step over it (the glossary's own checks, 4y, press the key itself and land on the words).
+async function tabKey(page, back) {
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.press(back ? 'Shift+Tab' : 'Tab');
+    if (!(await page.evaluate(() => !!document.activeElement && document.activeElement.classList.contains('gl-term')))) return;
+  }
+}
 async function tabUntil(page, pred, back) {
   for (let i = 0; i < 40; i++) {
     if (await page.evaluate(pred)) return true;
-    await page.keyboard.press(back ? 'Shift+Tab' : 'Tab');
+    await tabKey(page, back);
   }
   return page.evaluate(pred);
 }
@@ -609,7 +618,7 @@ async function explorerChecks(browser) {
   {
     const { page, ctx, errors } = await explorerPage(browser, {});
     let reached = false;
-    for (let i = 0; i < 40 && !reached; i++) { await page.keyboard.press('Tab'); reached = (await focusKey(page)) === 'card-expressions'; }
+    for (let i = 0; i < 40 && !reached; i++) { await tabKey(page); reached = (await focusKey(page)) === 'card-expressions'; }
     ok('explorer, keyboard: Tab reaches a region card', reached);
     await page.keyboard.press('Enter');
     await shown(page);
@@ -1381,15 +1390,15 @@ async function quickChecks(browser) {
     ok('quick: the card shows the first sentence of the student description, not the name', (await text(page, '#qc-head')) === desc.split(/(?<=[.!?])\s/)[0].trim(), await text(page, '#qc-head'));
     const labels = await page.$$eval('.qc-choices button', (bs) => bs.map((b) => ({ t: b.textContent, h: b.getBoundingClientRect().height, icon: !!b.querySelector('[aria-hidden="true"]') })));
     ok('quick: three buttons in words with icons, each at least 44 px tall', labels.map((x) => x.t.replace(/^\W+/, '')).join('|') === 'I can do this|Not sure|New to me' && labels.every((x) => x.h >= 44 && x.icon), JSON.stringify(labels));
-    await page.keyboard.press('Tab');
+    await tabKey(page);
     ok('quick, keyboard: Tab from the heading reaches "I can do this"', (await page.evaluate(() => document.activeElement.id)) === 'qc-can');
     await page.keyboard.press('Enter');
     sc = await qcScreen(page);
     ok('quick, keyboard: "I can do this" on the warm-up: the entry\'s card next, focus on its heading', sc.kind === 'card' && sc.skill === QC_CFG.entry.foundations && sc.focus === 'qc-head' && sc.n === 'Card 2 of up to 10', JSON.stringify(sc));
-    await page.keyboard.press('Tab'); await page.keyboard.press('Enter');
+    await tabKey(page); await page.keyboard.press('Enter');
     sc = await qcScreen(page);
     ok('quick, keyboard: "I can do this": the question, focus on its heading', sc.kind === 'question' && sc.skill === QC_CFG.entry.foundations && sc.focus === 'qc-head', JSON.stringify(sc));
-    await page.keyboard.press('Tab');
+    await tabKey(page);
     ok('quick, keyboard: Tab reaches the answer box (labelled)', await page.evaluate(() => document.activeElement.id === 'qc-answer' && document.activeElement.getAttribute('aria-label') === 'Your final answer'));
     await page.keyboard.type('%%%'); await page.keyboard.press('Enter');
     ok('quick: an answer the checker can\'t read gets one more try, focus stays in the box', (await qcScreen(page)).key === sc.key && (await text(page, '#qc-note')).includes('can’t read') && (await page.evaluate(() => document.activeElement.id)) === 'qc-answer');
@@ -1716,7 +1725,7 @@ async function handoffShortChecks(browser) {
   ok('short card, 320 px: no sideways page scroll, nothing on the card past the edge', v.pageW <= v.winW && v.right <= v.winW, JSON.stringify({ pageW: v.pageW, winW: v.winW, right: v.right }));
   // Details by keyboard: Tab from the heading reaches it, Enter opens it, the line to copy is on show, Enter closes it
   await page.evaluate(() => document.querySelector('#ho-card-qc .ho-card__title').focus());
-  await page.keyboard.press('Tab');
+  await tabKey(page);
   ok('short card, keyboard: Tab from the heading reaches "Details" (nothing to tab through before it)', await page.evaluate(() => document.activeElement === document.querySelector('#ho-card-qc details.ho-details > summary')));
   await page.keyboard.press('Enter');
   v = await cardView(page, '#ho-card-qc');
@@ -1740,7 +1749,7 @@ async function handoffShortChecks(browser) {
   ok('short card: no exit question yet, so no exit item (the slot is filled by "Today\'s session")', !v.items.some((x) => x.kind === 'exit'));
   await page.screenshot({ path: path.join(SHOTS, 'handoff-short-320.png'), fullPage: false });
   // open Details by keyboard (Space this time), then the same slip twice on typed problems: the card redraws, Details stays open
-  await page.keyboard.press('Tab');
+  await tabKey(page);
   await page.keyboard.press('Space');
   ok('short card, keyboard: Space opens Details in the session card too', await page.evaluate(() => document.activeElement.tagName === 'SUMMARY' && document.getElementById('ho-card-details').open));
   await customProblem(page, 'Solve −3(x − 5) = 9');
@@ -2339,7 +2348,8 @@ async function speakChecks(browser) {
   // each without what only a screen reader gets or what is hidden from it, a raised power written with "^"
   const seen = (page, sel) => page.evaluate((s) => Array.from(document.querySelectorAll(s)).filter((e) => e.checkVisibility()).map((e) => {
     const c = e.cloneNode(true);
-    Array.from(c.querySelectorAll('[aria-hidden="true"], .sr-only, button, svg, .speak, .hint-tag, .hint-src')).forEach((x) => x.remove());
+    // (a math word you can tap is a button inside the sentence: it is read with it; its open card is not part of the card)
+    Array.from(c.querySelectorAll('[aria-hidden="true"], .sr-only, button:not(.gl-term), svg, .speak, .gl-pop, .hint-tag, .hint-src')).forEach((x) => x.remove());
     Array.from(c.querySelectorAll('sup')).forEach((x) => x.replaceWith('^' + x.textContent));
     return c.textContent.replace(/\s+/g, ' ').trim();
   }).filter((x) => x).join('\n'), sel);
@@ -2655,6 +2665,437 @@ async function speakChecks(browser) {
       await page.screenshot({ path: path.join(SHOTS, 'speak-320-es.png'), fullPage: true });
     }
     ok('speak, 320 px, ' + mode.name + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
+// ------------------------------------------------ 4y. "Math words you can tap" (six improvements, Part 1, item 2)
+// A math word of the glossary (data/glossary.json) is a button with a dotted underline the first time it is written in
+// a problem line, a story, a hint, the coach's message or a skill's description: at most glossary.perBlock words a
+// block, never inside another button, a choice or the student's lines. A press opens a small labeled card under the
+// block with the word, its meaning and, when it is safe next to the problem, a tiny example. Close, Escape, a tap
+// outside and a second press close it and the focus goes back to the word. "range" is the data meaning in a data
+// problem only. Spanish; 320 px; dark; forced colors; nothing stored or sent. E2E_ONLY=gloss runs these checks alone.
+function glossConfig(patch) {
+  // a config override before the page's own scripts: the page reads glossary.perBlock from src/steps-config.js
+  return '(() => { let c; Object.defineProperty(window, "StepCheckStepsConfig", { configurable: true, get() { return c; }, set(v) { if (v && v.glossary) Object.assign(v.glossary, ' + JSON.stringify(patch) + '); c = v; } }); })();';
+}
+async function glossChecks(browser) {
+  const GLO = require('../src/glossary.js'), STR = require('../src/strings.js'), ENG = require('../src/engine.js'), PDATA = require('../src/problems.js'), SP = require('../src/speak.js');
+  const CFG = require('../src/steps-config.js').glossary, WORDS = require('../data/glossary.json').terms;
+  const say = (lang, key, params) => ENG.fillMessage(STR[lang][key], params);
+  const outside = (page, sent) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  // every math word on screen: its text, its term, the block it sits in, its size, and where it must never be
+  const words = (page, scope) => page.evaluate((sc) => Array.from(document.querySelectorAll((sc ? sc + ' ' : '') + '.gl-term')).filter((b) => b.checkVisibility()).map((b) => {
+    const r = b.getBoundingClientRect(), blk = b.closest('p, li, dd, figcaption') || b.parentNode, blocks = Array.from(document.querySelectorAll('p, li, dd, figcaption'));
+    return { text: b.textContent, term: b.dataset.term, block: blocks.indexOf(blk), where: blk.id || blk.className || blk.tagName, h: Math.round(r.height * 10) / 10, left: r.left, right: r.right,
+      tag: b.tagName, type: b.getAttribute('type'), label: b.getAttribute('aria-label'), popup: b.getAttribute('aria-haspopup'), open: b.getAttribute('aria-expanded'),
+      underline: getComputedStyle(b.firstElementChild).textDecorationLine + ' ' + getComputedStyle(b.firstElementChild).textDecorationStyle,
+      inControl: !!b.parentNode.closest('button, a, label, summary, select, [role="tab"], [role="radio"], [role="option"], [role="button"]'),
+      inChoice: !!b.closest('.in-opts, .qc-choices, .qc-foot, .diag-actions, .find-choices, .find-choice, .nx-menu, .problems, #topic-tabs, .which-pick'),
+      inLines: !!b.closest('#lines, .row, .sheet, #find-lines, .find-line, input, textarea'), inTitle: !!b.closest('h1, h2, h3, h4') };
+  }), scope || '');
+  // per block: how many words, and whether a term is there twice
+  const perBlock = (list) => { const by = {}; list.forEach((w) => { (by[w.block] = by[w.block] || []).push(w.term); }); return Object.keys(by).map((k) => ({ n: by[k].length, twice: new Set(by[k]).size !== by[k].length })); };
+  const fine = (list, limit) => perBlock(list).every((b) => b.n <= limit && !b.twice) && list.every((w) => !w.inControl && !w.inChoice && !w.inLines && !w.inTitle && w.h >= 44 && w.tag === 'BUTTON' && w.type === 'button' && w.label === null && w.popup === 'dialog');
+  // the open card, as the page shows it
+  const card = (page) => page.evaluate(() => {
+    const p = document.getElementById('gl-pop');
+    if (!p) return null;
+    const r = p.getBoundingClientRect(), btn = document.querySelector('.gl-term[aria-expanded="true"]'), blk = btn ? btn.closest('p, li, dd, figcaption') : null, cl = p.querySelector('#gl-close');
+    const name = (p.getAttribute('aria-labelledby') || '').split(' ').map((id) => (document.getElementById(id) || {}).textContent || '').join(' ');
+    const lines = Array.from(document.querySelectorAll('.line-input, #qc-answer, #diag-answer, #find-fix')).filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect());
+    const cs = getComputedStyle(p);
+    return { n: document.querySelectorAll('.gl-pop').length, term: p.dataset.term, lang: p.dataset.lang, role: p.getAttribute('role'), name, live: p.getAttribute('aria-live'), modal: p.getAttribute('aria-modal'),
+      title: (p.querySelector('.gl-pop__title') || {}).textContent || '', meaning: (p.querySelector('.gl-pop__meaning') || {}).textContent || '',
+      example: p.querySelector('.gl-pop__example') ? p.querySelector('.gl-pop__example').textContent : null, close: cl ? cl.textContent : null, closeH: cl ? Math.round(cl.getBoundingClientRect().height * 10) / 10 : 0,
+      focused: document.activeElement === p, focusInside: p.contains(document.activeElement), word: btn ? btn.textContent : null, controls: btn ? btn.getAttribute('aria-controls') : null,
+      afterBlock: !!blk && blk.nextElementSibling === p, left: r.left, right: r.right, top: r.top, bottom: r.bottom, w: r.width, winW: window.innerWidth, winH: window.innerHeight, pageW: document.documentElement.scrollWidth,
+      overLine: lines.some((l) => !(l.right <= r.left || l.left >= r.right || l.bottom <= r.top || l.top >= r.bottom)), nLines: lines.length,
+      bg: cs.backgroundColor, ink: getComputedStyle(p.querySelector('.gl-pop__meaning')).color, border: cs.borderTopStyle + ' ' + cs.borderTopWidth, text: p.innerText };
+  });
+  const focusOn = (page) => page.evaluate(() => { const a = document.activeElement; return !a || a === document.body ? 'body' : a.classList.contains('gl-term') ? 'word:' + a.textContent : a.id || a.getAttribute('data-fk') || a.tagName; });
+  const entry = (id, lang) => GLO.entry(id, lang);
+  const openProblem = async (page, p) => {
+    await page.click('#tab-' + p.topic);
+    if (!(await page.$('.problem-btn[data-id="' + p.id + '"]'))) await page.click('#more-practice');
+    await page.click('.problem-btn[data-id="' + p.id + '"]');
+  };
+  const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); };
+  const SOLVE = entry('solve', 'en'), LINE = '#problem-line .gl-term';
+
+  // ---- A. desktop, English: the opening sample (Solve 2(x + 3) = 14, line 1 flagged)
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const sent = []; outside(page, sent);
+    await page.waitForSelector(LINE);
+    let ws = await words(page);
+    ok('gloss: on the opening page the problem line’s "Solve" and the coach’s "distributive property" have the dotted underline; nothing is open',
+      ws.map((w) => w.text + ':' + w.term).join() === 'Solve:solve,distributive property:distribute' && (await card(page)) === null && ws.every((w) => w.open === 'false' && /underline/.test(w.underline) && /dotted/.test(w.underline)), JSON.stringify(ws));
+    ok('gloss: each word is a real button named by the word itself (no other label), at least 44 px tall, in no other button, choice, title or line of the sheet', fine(ws, CFG.perBlock) && CFG.perBlock === 2, JSON.stringify(ws));
+    ok('gloss: the sentence is the same sentence: the problem line and the coach’s message read as before', (await text(page, '#problem-line')) === 'Solve 2(x + 3) = 14' &&
+      (await text(page, '#feedback-body .verdict p')) === 'This looks like a slip with the distributive property. Line 1 doesn’t follow from the problem.');
+    // what a screen reader gets for the sentence: the same words, the word as a button named by the word itself
+    const snapLine = await page.locator('#problem-line').ariaSnapshot();
+    ok('gloss, screen reader: the problem line is still one paragraph with the same words; the word is a button named "Solve" (not a question about the word)', /button "Solve"/.test(snapLine) && /2\(x \+ 3\) = 14/.test(snapLine) && !/mean|Math word/i.test(snapLine), snapLine);
+    ok('gloss: no math word in the problem list, the topic tabs or the sheet', (await page.$$('#topic-body .gl-term, #topic-tabs .gl-term, #lines .gl-term, .keys .gl-term')).length === 0 && (await page.$$eval('.problem-btn', (bs) => bs.filter((b) => /^Solve/.test(b.textContent)).length)) >= 5);
+    ok('gloss: the help text says once what the dotted words are', (await text(page, '#gl-help')) === STR.en['gl-help'] && (await page.$$eval('.foot details p', (ps, s) => ps.filter((p) => p.textContent === s).length, STR.en['gl-help'])) === 1);
+
+    // keyboard: Tab reaches the word, Enter opens, Escape closes, focus returns
+    await page.focus('#btn-clear');
+    await page.keyboard.press('Tab');
+    ok('gloss, keyboard: Tab from "Clear" lands on the word "Solve"', (await focusOn(page)) === 'word:Solve', await focusOn(page));
+    await page.keyboard.press('Enter');
+    let c = await card(page);
+    ok('gloss, keyboard: Enter opens one card with the word, its meaning and its example, right under the problem line',
+      !!c && c.n === 1 && c.term === 'solve' && c.title === 'Math word: solve' && c.meaning === SOLVE.meaning && c.example === 'Example: ' + SOLVE.example && c.afterBlock && c.word === 'Solve', JSON.stringify(c));
+    ok('gloss: the card is a labeled dialog that took the focus (not a hover tip): role dialog, named "Math word: solve", not modal, and the word says it is open',
+      !!c && c.role === 'dialog' && c.name === 'Math word: solve' && c.focused && c.modal === null && c.controls === 'gl-pop' && c.live === 'off' && c.close === 'Close' && c.closeH >= 44, JSON.stringify(c));
+    const snapCard = await page.locator('#gl-pop').ariaSnapshot(), snapOpen = await page.locator('#problem-line').ariaSnapshot();
+    ok('gloss, screen reader: the card is a dialog named "Math word: solve" with its meaning, its example and a "Close" button; the word’s button says it is expanded',
+      /dialog "Math word: solve"/.test(snapCard) && snapCard.indexOf(SOLVE.meaning) >= 0 && /button "Close"/.test(snapCard) && /button "Solve" \[expanded\]/.test(snapOpen), snapCard + snapOpen);
+    ok('gloss: the open word’s underline is solid (its state is not shown by color alone)', /solid/.test((await words(page, '#problem-line'))[0].underline) && (await words(page, '#problem-line'))[0].open === 'true');
+    ok('gloss: the card sits in the page’s flow: over no line of the sheet, inside the window', !!c && !c.overLine && c.nLines >= 1 && c.left >= 0 && c.right <= c.winW && c.pageW <= c.winW, JSON.stringify(c));
+    ok('gloss: the sentence still reads the same with the card open', (await text(page, '#problem-line')) === 'Solve 2(x + 3) = 14');
+    await page.keyboard.press('Escape');
+    ok('gloss, keyboard: Escape closes the card and the focus goes back to the word', (await card(page)) === null && (await focusOn(page)) === 'word:Solve' && (await words(page, '#problem-line'))[0].open === 'false', await focusOn(page));
+    // Space opens; Tab goes to Close; Enter closes; focus returns
+    await page.keyboard.press('Space');
+    c = await card(page);
+    await page.keyboard.press('Tab');
+    const onClose = await focusOn(page);
+    await page.keyboard.press('Enter');
+    ok('gloss, keyboard: Space opens it too; Tab goes to "Close"; Enter on it closes the card and the focus goes back to the word', !!c && c.focused && onClose === 'gl-close' && (await card(page)) === null && (await focusOn(page)) === 'word:Solve', onClose + ' → ' + await focusOn(page));
+    // a second press on the word closes
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Shift+Tab');
+    const back = await focusOn(page);
+    await page.keyboard.press('Enter');
+    ok('gloss, keyboard: Shift+Tab from the card is the word again, and a second press on the word closes the card', back === 'word:Solve' && (await card(page)) === null && (await focusOn(page)) === 'word:Solve', back);
+
+    // a tap outside
+    await page.click(LINE);
+    const opened = await card(page);
+    await page.click('#feedback h2, #feedback .step-title, #feedback', { position: { x: 5, y: 5 } });
+    ok('gloss, mouse: a tap on the word opens the card; a tap outside (on plain page) closes it and the focus goes back to the word', !!opened && opened.focused && (await card(page)) === null && (await focusOn(page)) === 'word:Solve', await focusOn(page));
+    await page.click(LINE);
+    await page.click('#line-1');
+    ok('gloss, mouse: a tap on a line of the sheet closes the card and the line keeps the focus (the word does not take it back)', (await card(page)) === null && (await focusOn(page)) === 'line-1', await focusOn(page));
+    // a tap far down the page: the card closes and the page stays where the student is (it does not jump back to the word)
+    await page.click(LINE);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const far = await page.evaluate(() => ({ y: window.scrollY, card: document.getElementById('gl-pop').getBoundingClientRect().height, wordGone: document.querySelector('#problem-line .gl-term').getBoundingClientRect().bottom < 0 }));
+    await page.mouse.click(3, 897);
+    const farAfter = await page.evaluate(() => ({ y: window.scrollY, wordGone: document.querySelector('#problem-line .gl-term').getBoundingClientRect().bottom < 0 }));
+    ok('gloss, mouse: a tap far down the page closes the card without scrolling the page back up to the word', far.wordGone && far.y > 300 && (await card(page)) === null && farAfter.wordGone && farAfter.y >= far.y - far.card - 40 && (await focusOn(page)) === 'word:Solve', JSON.stringify([far, farAfter, await focusOn(page)]));
+    await page.evaluate(() => window.scrollTo(0, 0));
+    // the Close button by mouse
+    await page.click(LINE);
+    await page.click('#gl-close');
+    ok('gloss, mouse: "Close" closes the card and the focus goes back to the word', (await card(page)) === null && (await focusOn(page)) === 'word:Solve');
+    // one card at a time
+    await page.click(LINE);
+    await page.click('#feedback-body .verdict .gl-term');
+    c = await card(page);
+    ok('gloss: one card at a time: a tap on another word closes the first card and opens its own, under the coach’s message',
+      !!c && c.n === 1 && c.term === 'distribute' && c.title === 'Math word: distribute' && c.meaning === entry('distribute', 'en').meaning && c.afterBlock && (await words(page, '#problem-line'))[0].open === 'false', JSON.stringify(c));
+    // Check runs: the card closes
+    await page.click('#btn-check');
+    ok('gloss: the card closes when Check runs', (await card(page)) === null);
+
+    // hints: the words of a hint, at most two; a new hint takes the open card with it
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+    await page.waitForSelector('[data-fk="hint-1"] .gl-term');
+    ws = await words(page);
+    const inHint = ws.filter((w) => /hint-text/.test(w.where));
+    ok('gloss: hint 1 has its own math words, at most ' + CFG.perBlock + ' in the hint, each term once', inHint.length >= 1 && inHint.length <= CFG.perBlock && fine(ws, CFG.perBlock), JSON.stringify(ws));
+    await page.click('[data-fk="hint-1"] .gl-term');
+    c = await card(page);
+    ok('gloss: a hint’s word opens its card inside the hint, right under the hint’s sentence, silent in the feedback box’s live region (the focus reads it once)',
+      !!c && c.afterBlock && c.live === 'off' && c.focused && c.term === inHint[0].term && c.meaning === entry(inHint[0].term, 'en').meaning && await page.$eval('#gl-pop', (p) => !!p.closest('[data-fk="hint-1"]')), JSON.stringify(c));
+    await page.click('[data-fk="still-stuck"]');
+    await page.waitForSelector('[data-fk="hint-2"]');
+    ok('gloss: when the coach box is drawn again (hint 2), no card is left behind and the words of both hints are marked again', (await card(page)) === null && (await page.$$('.gl-pop')).length === 0 && fine(await words(page), CFG.perBlock) && (await page.$$('[data-fk="hint-1"] .gl-term')).length === inHint.length);
+
+    // the tab switches: the card closes; the tree's drawer: a skill's description
+    await page.click(LINE);
+    await page.click('#view-tab-tree');
+    ok('gloss: the card closes when the tab switches', (await page.$$('.gl-pop')).length === 0);
+    await treeOpen(page, 'func-domain-range');
+    await page.waitForSelector('#tree-desc .gl-term');
+    ws = await words(page, '#tree-details');
+    ok('gloss, tree: the skill’s description in the drawer has its math words ("domain", "range"), at most ' + CFG.perBlock + ', and none in the drawer’s buttons',
+      ws.map((w) => w.text + ':' + w.term).join() === 'domain:domain,range:range-function' && fine(ws, CFG.perBlock) && ws.every((w) => w.where === 'tree-desc') && (await page.$$('#tree-explorer .tree-node .gl-term, #tree-details button:not(.gl-term) .gl-term, #tree-details h3 .gl-term')).length === 0, JSON.stringify(ws));
+    await page.focus('#tree-desc .gl-term[data-term="range-function"]');
+    await page.keyboard.press('Enter');
+    c = await card(page);
+    ok('gloss, tree: "range" in a function skill opens the function meaning, under the description', !!c && c.term === 'range-function' && c.meaning === entry('range-function', 'en').meaning && c.afterBlock && c.focused && c.left >= 0 && c.right <= c.winW, JSON.stringify(c));
+    await page.keyboard.press('Escape');
+    ok('gloss, tree: Escape closes the card only: the drawer stays open and the focus is on the word', (await card(page)) === null && (await focusOn(page)) === 'word:range' && await page.$eval('#tree-desc', (e) => e.checkVisibility()), await focusOn(page));
+    await treeOpen(page, 'stat-five-number-iqr');
+    await page.waitForSelector('#tree-desc .gl-term');
+    ws = await words(page, '#tree-details');
+    ok('gloss, tree: a statistics skill’s description marks "median" and "IQR" (the interquartile range)', ws.map((w) => w.text + ':' + w.term).join() === 'median:median,IQR:interquartile-range', JSON.stringify(ws));
+    ok('gloss: nothing is stored and nothing is sent', await stored(page) && sent.length === 0, sent.join(' | '));
+    ok('gloss: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- B. "range": the data meaning in a data problem, the function meaning in a function problem; at most two a block
+  {
+    const UNIT = SKILL_UNIT, shown = (p) => p.story || p.text;
+    const marksOf = (p) => { const P = ENG.analyzeProblem(p.target || p.text); return GLO.mark(shown(p), 'en', { data: GLO.dataProblem(P, (p.skills || []).map((s) => UNIT[s])) }).filter((x) => x.term).map((x) => x.term); };
+    const dataP = PDATA.problems.find((p) => !p.story && marksOf(p).indexOf('range-data') >= 0 && GLO.find(shown(p), 'en', { data: true }).length >= 2);
+    const funcP = PDATA.problems.find((p) => !p.story && marksOf(p).indexOf('range-function') >= 0);
+    const many = PDATA.problems.filter((p) => new Set(GLO.find(shown(p), 'en').map((x) => x.term)).size > CFG.perBlock).slice(0, 6);
+    const { page, ctx, errors } = await newPage(browser, {});
+    ok('gloss, range: the bank has a data problem and a function problem that say "range", and problems with more than ' + CFG.perBlock + ' math words', !!dataP && !!funcP && many.length >= 3, JSON.stringify([dataP && dataP.id, funcP && funcP.id, many.length]));
+    await openProblem(page, dataP);
+    await page.waitForSelector(LINE + '[data-term="range-data"]');
+    let ws = await words(page, '#problem-line');
+    await page.click(LINE + '[data-term="range-data"]');
+    let c = await card(page);
+    const safeData = GLO.safeEntry('range-data', 'en', dataP.text);
+    ok('gloss, range: in a data problem ("' + dataP.text.slice(0, 40) + '…") "range" opens the data meaning', !!c && c.term === 'range-data' && c.meaning === entry('range-data', 'en').meaning && c.meaning !== entry('range-function', 'en').meaning && fine(ws, CFG.perBlock) &&
+      (c.example === null) === (safeData.example === null), JSON.stringify([ws, c]));
+    await page.keyboard.press('Escape');
+    await openProblem(page, funcP);
+    await page.waitForSelector(LINE + '[data-term="range-function"]');
+    ws = await words(page, '#problem-line');
+    await page.click(LINE + '[data-term="range-function"]');
+    c = await card(page);
+    const safeFunc = GLO.safeEntry('range-function', 'en', funcP.text);
+    ok('gloss, range: in a function problem ("' + funcP.text.slice(-34) + '") "range" opens the function meaning', !!c && c.term === 'range-function' && c.meaning === entry('range-function', 'en').meaning && fine(ws, CFG.perBlock) && (c.example === null) === (safeFunc.example === null), JSON.stringify([ws, c]));
+    await page.keyboard.press('Escape');
+    // problems with more math words than the limit: the first ones written, never more than the limit, each once
+    const seen = [];
+    for (const p of many) {
+      await openProblem(page, p);
+      await page.waitForFunction((id) => (document.querySelector('.problem-btn[aria-pressed="true"]') || { dataset: {} }).dataset.id === id, p.id);
+      const w = await words(page, '#problem-line');
+      seen.push({ id: p.id, n: w.length, ok: fine(w, CFG.perBlock) && w.length >= 1 && w.length <= CFG.perBlock });
+    }
+    ok('gloss: a problem with more than ' + CFG.perBlock + ' math words gets at most ' + CFG.perBlock + ' dotted words, each term once (' + many.length + ' problems)', seen.every((s) => s.ok) && seen.some((s) => s.n === CFG.perBlock), JSON.stringify(seen));
+    ok('gloss, range: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // the limit is the config's number: with perBlock 1 every block has at most one; with 0 there is none and the page reads the same
+  {
+    const one = await newPage(browser, { init: glossConfig({ perBlock: 1 }) });
+    await one.page.waitForSelector(LINE);
+    await one.page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+    await one.page.waitForSelector('[data-fk="hint-1"]');
+    const w1 = await words(one.page);
+    ok('gloss, config: with glossary.perBlock 1 every block has at most one dotted word', w1.length >= 2 && fine(w1, 1), JSON.stringify(w1));
+    const texts = (page) => page.evaluate(() => ['#problem-line', '#feedback-body .verdict p', '[data-fk="hint-1"] .hint-text'].map((s) => document.querySelector(s).textContent));
+    const t1 = await texts(one.page);
+    await one.ctx.close();
+    const none = await newPage(browser, { init: glossConfig({ perBlock: 0 }) });
+    await none.page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+    await none.page.waitForSelector('[data-fk="hint-1"]');
+    ok('gloss, config: with glossary.perBlock 0 there is no dotted word, and every sentence reads exactly as it does with them', (await none.page.$$('.gl-term')).length === 0 && JSON.stringify(await texts(none.page)) === JSON.stringify(t1) && none.errors.length === 0 && one.errors.length === 0, JSON.stringify(t1));
+    await none.ctx.close();
+  }
+
+  // ---- C. never in a choice, a check-up card's buttons or a student's lines; an example that would leak is not shown
+  {
+    const { page, ctx, errors } = await newPage(browser, { mock: true });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    // a meaning question: its choices hold math words and stay plain; its answer is a choice, so no example shows
+    const pick = PDATA.problems.find((p) => {
+      const P = ENG.analyzeProblem(p.target || p.text);
+      if (p.story || !P.ok || P.kind !== 'interpret') return false;
+      const sh = ENG.interpretShow(p.text, 'en');
+      return sh.options.some((o) => GLO.find(o.text, 'en', { data: true }).length) && GLO.mark(sh.stem, 'en', { data: true }).some((x) => x.term);
+    });
+    await openProblem(page, pick);
+    await page.waitForSelector(LINE);
+    let ws = await words(page);
+    const optText = await page.$$eval('#problem-line .in-opt', (os) => os.map((o) => o.textContent).join(' | '));
+    ok('gloss, choices: a meaning question’s choices hold math words ("' + pick.id + '") and none of them is a button; the question’s own words are', !!pick && GLO.find(optText, 'en', { data: true }).length >= 1 && (await page.$$('#problem-line .in-opts .gl-term')).length === 0 &&
+      ws.length >= 1 && fine(ws, CFG.perBlock) && ws.every((w) => w.where === 'problem-line' || /in-q/.test(w.where)), JSON.stringify(ws) + optText);
+    await page.click(LINE);
+    let c = await card(page);
+    ok('gloss, leak: next to a question answered with a choice the card shows the meaning alone: no example, and no line that says one is missing',
+      !!c && c.example === null && c.meaning === entry(c.term, 'en').meaning && !!entry(c.term, 'en').example && c.text.replace(/\s+/g, ' ').trim() === c.title + ' ' + c.meaning + ' Close', JSON.stringify(c));
+    await page.keyboard.press('Escape');
+
+    // an example that would give the answer away: "Simplify 3x + x + 7" comes out to 4x + 7, the example of "term"
+    const LEAKY = 'Simplify 3x + x + 7', TERM = entry('term', 'en'), PL = ENG.analyzeProblem(LEAKY);
+    ok('gloss, leak (the case): the example of "term" ("' + TERM.example + '") holds the answer of "' + LEAKY + '": the leak guard flags it, and the glossary holds it back',
+      !!ENG.leakCheck(TERM.example, PL) && GLO.safeEntry('term', 'en', LEAKY).example === null && GLO.safeEntry('term', 'en', LEAKY).meaning === TERM.meaning && !!GLO.safeEntry('term', 'en', 'Simplify 5x + 2x + 1').example);
+    await customProblem(page, LEAKY);
+    await page.fill('#line-0', '4x + 8');
+    await page.click('#btn-check');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+    await page.waitForSelector('text=From the AI coach');
+    await page.waitForSelector('[data-fk="hint-1"] .gl-term[data-term="term"]');
+    ws = await words(page, '[data-fk="hint-1"]');
+    ok('gloss: the AI coach’s hint has its math words too ("parentheses", "terms"), cut out of its text as plain text pieces', ws.map((w) => w.text).join() === 'parentheses,terms' && fine(ws, CFG.perBlock) &&
+      (await text(page, '[data-fk="hint-1"] .hint-text')) === 'In line 1, the 2 is outside the parentheses. Which terms inside should it multiply?' && (await page.$$eval('[data-fk="hint-1"] .hint-text *', (els) => els.every((e) => e.matches('.gl-term, .gl-term__w')))), JSON.stringify(ws));
+    await page.click('[data-fk="hint-1"] .gl-term[data-term="term"]');
+    c = await card(page);
+    const pageText = await page.evaluate(() => document.body.innerText);
+    ok('gloss, leak: on the page the card of "terms" shows the meaning and no example; the example’s words are nowhere on screen', !!c && c.term === 'term' && c.meaning === TERM.meaning && c.example === null && !/Example:/.test(c.text) && pageText.indexOf(TERM.example) < 0 && pageText.indexOf('4x + 7') < 0, JSON.stringify(c));
+    await page.keyboard.press('Escape');
+    // the same word next to another problem shows its example
+    await customProblem(page, 'Simplify 5x + 2x + 1');
+    await page.fill('#line-0', '7x + 2');
+    await page.click('#btn-check');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+    await page.waitForSelector('[data-fk="hint-1"] .gl-term[data-term="term"]');
+    await page.click('[data-fk="hint-1"] .gl-term[data-term="term"]');
+    c = await card(page);
+    ok('gloss, leak: next to a problem it cannot give away, the same word shows its example', !!c && c.example === 'Example: ' + TERM.example, JSON.stringify(c));
+    await page.keyboard.press('Escape');
+
+    // a held-back example stays held back on the tree tab while its problem is open on the Practice tab
+    await customProblem(page, 'Is √81 rational or irrational?');
+    await page.waitForSelector(LINE + '[data-term="rational"]');
+    await page.click(LINE + '[data-term="rational"]');
+    c = await card(page);
+    const noEx = !!c && c.example === null && c.meaning === entry('rational', 'en').meaning;
+    await page.keyboard.press('Escape');
+    await treeOpen(page, 'found-classify-rational');
+    await page.waitForSelector('#tree-desc .gl-term[data-term="rational"]');
+    await page.click('#tree-desc .gl-term[data-term="rational"]');
+    c = await card(page);
+    ok('gloss, leak: with "Is √81 rational or irrational?" open, "rational" shows no example on the problem line, and none in the skill’s description on the tree tab either', noEx && !!c && c.example === null && c.meaning === entry('rational', 'en').meaning, JSON.stringify(c));
+    await page.keyboard.press('Escape');
+    ok('gloss, choices and leaks: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // the same description with no such problem open: the example shows
+  {
+    const { page, ctx } = await newPage(browser, {});
+    await treeOpen(page, 'found-classify-rational');
+    await page.click('#tree-desc .gl-term[data-term="rational"]');
+    const c = await card(page);
+    ok('gloss, leak: with another problem open, the same word in the same description shows its example', !!c && c.example === 'Example: ' + entry('rational', 'en').example, JSON.stringify(c));
+    await ctx.close();
+  }
+  // "Find the mistake": the problem's words, never the student's lines; the check-up: the question, never its buttons
+  {
+    const LIN1 = PDATA.problems.find((p) => p.id === 'lin-1');
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+    await page.click('#btn-clear');
+    await typeLines(page, LIN1.solution);
+    await page.click('#tab-find');
+    await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
+    // a round whose problem is written with a math word ("Solve …"; a story of this skill has none)
+    let storyRound = null;
+    for (let i = 0; i < 14; i++) {
+      await page.click('.find-skill[data-skill="lin-distribute"]');
+      await page.waitForSelector('#find[data-phase="spot"]');
+      if (await page.$('#find-problem .gl-term')) break;
+      storyRound = { text: await text(page, '#find-problem'), words: (await words(page, '#find')).length };
+      await page.click('#find-stop');
+      await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
+    }
+    ok('gloss, Find the mistake: a round whose story has no math word in it has no dotted word', !storyRound || (storyRound.words === 0 && GLO.mark(storyRound.text, 'en').every((x) => !x.term)), JSON.stringify(storyRound));
+    let ws = await words(page, '#find');
+    ok('gloss, Find the mistake: the problem over the work has its math word; the student’s lines (the buttons to tap) and the title have none',
+      ws.length >= 1 && ws.every((w) => w.where.indexOf('find-problem') >= 0) && fine(ws, CFG.perBlock) && (await page.$$('#find-lines .gl-term, .find-line .gl-term, #find-title .gl-term')).length === 0 && (await page.$$('#find-lines .find-line')).length >= 2, JSON.stringify(ws));
+    await page.click('#find-problem .gl-term');
+    let c = await card(page);
+    ok('gloss, Find the mistake: its card opens under the problem, over none of the lines', !!c && c.afterBlock && c.focused && await page.$eval('#gl-pop', (p) => { const r = p.getBoundingClientRect(); return Array.from(document.querySelectorAll('#find-lines .find-line')).every((l) => { const q = l.getBoundingClientRect(); return q.top >= r.bottom || q.bottom <= r.top; }); }), JSON.stringify(c));
+    await page.keyboard.press('Escape');
+    // the quick check-up: cards and questions
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#qc-start');
+    await page.click('#qc-start');
+    const rows = [];
+    let asked = null;
+    for (let i = 0; i < 12 && !asked; i++) {
+      await page.waitForSelector('#qc-head');
+      const kind = await page.evaluate(() => (document.getElementById('qc-can') ? 'card' : document.getElementById('qc-answer') ? 'question' : document.getElementById('qc-next') ? 'end' : document.getElementById('qc-yes') ? 'anyway' : 'other'));
+      const w = await words(page, '#tree-diag');
+      rows.push({ kind, n: w.length, fine: fine(w, CFG.perBlock), where: w.map((x) => x.where).join(), placed: w.every((x) => x.where === 'qc-sample' || x.where === 'qc-problem'), inButtons: (await page.$$('#tree-diag button:not(.gl-term) .gl-term, #tree-diag .qc-choices .gl-term, #tree-diag .qc-foot .gl-term, #tree-diag h3 .gl-term')).length });
+      if (kind === 'question' && w.length) { asked = w; break; }
+      if (kind === 'card') await page.click('#qc-can'); else if (kind === 'question') await page.click('#qc-notsure-yet'); else if (kind === 'end') await page.click('#qc-next'); else if (kind === 'anyway') await page.click('#qc-yes'); else break;
+    }
+    ok('gloss, check-up: on every card and question the dotted words are in the example or the question only, never in a button, a choice or the heading',
+      rows.length >= 2 && rows.every((r) => r.fine && r.inButtons === 0 && r.placed) && rows.some((r) => r.kind === 'card') && !!asked, JSON.stringify(rows));
+    c = null;
+    let escaped = false;
+    if (asked) {
+      await page.focus('#qc-problem .gl-term');
+      await page.keyboard.press('Enter');
+      c = await card(page);
+      await page.keyboard.press('Escape');
+      escaped = (await card(page)) === null && /^word:/.test(await focusOn(page)) && !!(await page.$('#qc-answer'));
+    }
+    ok('gloss, check-up: by keyboard the question’s word opens its card between the question and the answer box, not over the box; Escape closes the card only and gives the focus back to the word',
+      !!c && c.afterBlock && c.focused && !c.overLine && c.nLines >= 1 && escaped, JSON.stringify(c));
+    ok('gloss, Find the mistake and the check-up: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- D. "Read aloud" still reads the whole sentence, with the word in it, and an open card is not read with it
+  {
+    const { page, ctx, errors } = await newPage(browser, { speech: true, init: speakMock('mixed') });
+    await page.waitForSelector('[data-speak="problem"] .speak-btn');
+    await page.click('[data-speak="problem"] .speak-btn');
+    const before = await page.evaluate(() => JSON.parse(JSON.stringify(window.__speech)));
+    await page.click(LINE);
+    const c = await card(page), after = await page.evaluate(() => JSON.parse(JSON.stringify(window.__speech)));
+    ok('gloss, Read aloud: "Read the problem aloud" reads the whole sentence, the dotted word included ("' + SP.say('Solve 2(x + 3) = 14', 'en') + '")', before.spoken.map((u) => u.text).join(' ') === SP.say('Solve 2(x + 3) = 14', 'en') && /^Solve /.test(before.spoken[0].text), JSON.stringify(before.spoken));
+    ok('gloss, Read aloud: opening a word’s card while the problem is read does not stop the reading or change what is read', !!c && after.cancels === before.cancels && after.spoken.length === before.spoken.length && await page.$eval('[data-speak="problem"] .speak-btn', (b) => b.dataset.speaking === 'true'), JSON.stringify(after.events));
+    ok('gloss, Read aloud: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- E. Spanish on a 320 px phone: light, dark, forced colors
+  for (const mode of [{ name: 'light' }, { name: 'dark', dark: true }, { name: 'forced colors', forced: true }]) {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 320, height: 640 }, dark: mode.dark, forced: mode.forced, reduced: true });
+    const sent = []; outside(page, sent);
+    await page.waitForSelector(LINE);
+    const ES = entry('solve', 'es');
+    let ws = await words(page);
+    ok('gloss, Spanish, 320 px, ' + mode.name + ': the Spanish words have the dotted underline ("Resuelve", "propiedad distributiva"), at least 44 px tall, inside the screen',
+      ws.map((w) => w.text + ':' + w.term).join() === 'Resuelve:solve,propiedad distributiva:distribute' && fine(ws, CFG.perBlock) && ws.every((w) => w.left >= 0 && w.right <= 320 && /underline/.test(w.underline) && /dotted/.test(w.underline)), JSON.stringify(ws));
+    // a line of the sheet has the focus, then the word is opened by keyboard
+    await page.focus('#line-0');
+    await page.focus(LINE);
+    await page.keyboard.press('Enter');
+    let c = await card(page);
+    ok('gloss, Spanish, 320 px, ' + mode.name + ': the card is in Spanish ("Palabra de matemáticas: resolver", the Spanish meaning and example, "Cerrar")',
+      !!c && c.lang === 'es' && c.title === 'Palabra de matemáticas: resolver' && c.name === c.title && c.meaning === ES.meaning && c.example === 'Ejemplo: ' + ES.example && c.close === 'Cerrar' && c.closeH >= 44, JSON.stringify(c));
+    ok('gloss, Spanish, 320 px, ' + mode.name + ': the card is inside the window (left, right, top and bottom), the page does not scroll sideways, and it is over no line of the sheet',
+      !!c && c.left >= 0 && c.right <= 320 && c.top >= 0 && c.bottom <= c.winH && c.pageW <= 320 && c.w <= 320 && !c.overLine && c.nLines >= 1, JSON.stringify(c));
+    if (mode.dark) ok('gloss, dark: the card’s words stand out from its background (contrast at least 4.5), and the card is not white', !!c && contrast(c.ink, c.bg) >= 4.5 && c.bg !== 'rgb(255, 255, 255)', c ? c.ink + ' on ' + c.bg : '');
+    if (mode.forced) ok('gloss, forced colors: the card keeps a border and the word keeps its underline (solid while open)', !!c && /solid/.test(c.border) && parseFloat(c.border.split(' ')[1]) >= 1 && /underline solid/.test((await words(page, '#problem-line'))[0].underline), c ? c.border : '');
+    await page.screenshot({ path: path.join(SHOTS, 'gloss-320-es-' + mode.name.replace(/ /g, '-') + '.png') });
+    // a line gets the focus while the card is open: the card still covers no line
+    await page.focus('#line-0');
+    c = await card(page);
+    ok('gloss, Spanish, 320 px, ' + mode.name + ': with a line of the sheet focused the card covers no line', !!c && !c.overLine && (await focusOn(page)) === 'line-0', JSON.stringify(c));
+    await page.keyboard.press('Escape');
+    ok('gloss, Spanish, 320 px, ' + mode.name + ': Escape closes the card while a line is being typed, and the line keeps the focus', (await card(page)) === null && (await focusOn(page)) === 'line-0', await focusOn(page));
+    if (!mode.dark && !mode.forced) {
+      // the language switches while a card is open: it closes, and the word and the help line are English
+      await page.click(LINE);
+      await page.click('#lang-toggle');
+      await page.waitForFunction(() => document.querySelector('#problem-line .gl-term').textContent === 'Solve');
+      ok('gloss: the card closes when the language switches; the words are marked again in the other language', (await page.$$('.gl-pop')).length === 0 && (await text(page, '#gl-help')) === STR.en['gl-help'] && fine(await words(page), CFG.perBlock));
+      await page.click('#lang-toggle');
+      await page.waitForFunction(() => document.querySelector('#problem-line .gl-term').textContent === 'Resuelve');
+      ok('gloss, Spanish: the help line is in Spanish', (await text(page, '#gl-help')) === STR.es['gl-help']);
+      // "rango" in a data problem, in Spanish
+      await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+      await page.waitForSelector('[data-fk="hint-1"]');
+      ws = await words(page);
+      ok('gloss, Spanish, 320 px: the hint’s Spanish words are marked, at most ' + CFG.perBlock + ' a block, all inside the screen', ws.filter((w) => /hint-text/.test(w.where)).length >= 1 && fine(ws, CFG.perBlock) && ws.every((w) => w.left >= 0 && w.right <= 320) && await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), JSON.stringify(ws));
+    }
+    ok('gloss, Spanish, 320 px, ' + mode.name + ': nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+  // every word of the glossary has a card in both languages (the page's own data, as built)
+  {
+    const { page, ctx } = await newPage(browser, {});
+    const got = await page.evaluate(() => window.StepCheckGlossary.ids().map((id) => ['en', 'es'].map((lg) => { const e = window.StepCheckGlossary.entry(id, lg); return !!e && !!e.word && !!e.meaning && !!e.example; }).join()).filter((x) => x !== 'true,true').length + '/' + window.StepCheckGlossary.ids().length + '/' + (window.StepCheckGlossaryData.about ? 'about' : 'data'));
+    ok('gloss: the built page carries the whole glossary (' + WORDS.length + ' words, English and Spanish, each with a meaning and an example) and not the file’s notes', got === '0/' + WORDS.length + '/data', got);
     await ctx.close();
   }
 }
@@ -3343,13 +3784,13 @@ async function usedChecks(browser) {
     await usedShot(page, 'used-naming-offered-before-390-light');
     await page.focus('#btn-check');
     let seen = [];
-    for (let i = 0; i < 60 && (await page.evaluate(() => document.activeElement.id)) !== 'us-show'; i++) { await page.keyboard.press('Tab'); seen.push(await page.evaluate(() => document.activeElement.id || document.activeElement.className)); }
+    for (let i = 0; i < 60 && (await page.evaluate(() => document.activeElement.id)) !== 'us-show'; i++) { await tabKey(page); seen.push(await page.evaluate(() => document.activeElement.id || document.activeElement.className)); }
     ok('used (keyboard): Tab reaches "Show the skills it used"', (await page.evaluate(() => document.activeElement.id)) === 'us-show', seen.join(' '));
     await page.keyboard.press('Enter');
     ok('used (keyboard): Enter shows the skills, focus on their line', (await page.evaluate(() => document.activeElement.id)) === 'us-line');
     await usedShot(page, 'used-two-regions-390-light');
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
+    await tabKey(page);
+    await tabKey(page);
     const f = await page.evaluate(() => document.activeElement.dataset.id);
     await page.keyboard.press('Enter');
     await page.waitForSelector('#tree-details #te-panel-title');
@@ -3561,6 +4002,8 @@ let browser;
   if (process.env.E2E_ONLY === 'find') { await findChecks(browser); await finish(); return; }
   // E2E_ONLY=speak runs the "Read aloud" checks alone (six improvements, Part 1, item 1)
   if (process.env.E2E_ONLY === 'speak') { await speakChecks(browser); await finish(); return; }
+  // E2E_ONLY=gloss runs the "math words you can tap" checks alone (six improvements, Part 1, item 2)
+  if (process.env.E2E_ONLY === 'gloss') { await glossChecks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -4525,12 +4968,12 @@ let browser;
     const { page, ctx, errors } = await newPage(browser, {});
     await pickProblem(page, '2x − 5x + 4 − 6');
     await page.focus('#btn-sample');
-    await page.keyboard.press('Tab');
+    await tabKey(page);
     const onEntry = await page.evaluate(() => document.activeElement.id);
     await page.keyboard.press('Enter');
     let v = await exView(page);
     ok('keyboard: Tab from "Load sample work" reaches "Explore with pictures"; Enter opens the panel with focus on the prompt', onEntry === 'btn-explore' && v.open && v.focus === 'prompt', onEntry + JSON.stringify(v));
-    await page.keyboard.press('Tab');
+    await tabKey(page);
     ok('keyboard: Tab goes from the prompt to the term chips', (await exView(page)).focus === 'chip:t0.0');
     await page.keyboard.press('Enter');                      // 2x
     await page.keyboard.press('ArrowRight');
@@ -4545,10 +4988,10 @@ let browser;
     ok('keyboard: after sorting nothing looks picked or outlined (the last tap\'s outline goes, too, when no line is written)',
       v.chips.every((c) => !c.pressed && !c.outlined && !c.check) && v.hits.every((x) => !x.pressed && !x.outlined) && !v.marked.length && !v.outlinedTiles.length, JSON.stringify(v));
     await page.keyboard.type('3');
-    await page.keyboard.press('Tab');                        // the sign choices (radios)
+    await tabKey(page);                        // the sign choices (radios)
     await page.keyboard.press('ArrowRight');                 // Negative
     const signFocus = await page.evaluate(() => document.activeElement.value + '|' + document.activeElement.checked);
-    await page.keyboard.press('Tab');
+    await tabKey(page);
     await page.keyboard.press('Enter');                      // That's my guess
     v = await exView(page);
     ok('keyboard: number, sign (arrow keys in the radio group) and "That’s my guess"; focus moves to the buttons over the tiles', signFocus === '-1|true' && v.focus === 'hit:t0.0/c1' &&
@@ -4581,9 +5024,9 @@ let browser;
     ok('keyboard: the second pair finishes the x terms (line 2), and the explanation matches the guess', v.lines.join(' | ') === 'x − 4x + 4 − 6 | −3x + 4 − 6' &&
       v.notes.includes('You guessed −3, and the tiles show −3. Each zero pair made 0.') && v.focus === 'guess', JSON.stringify(v));
     await page.keyboard.type('2');
-    await page.keyboard.press('Tab');
+    await tabKey(page);
     await page.keyboard.press('ArrowRight');
-    await page.keyboard.press('Tab');
+    await tabKey(page);
     await page.keyboard.press('Enter');
     await pair(1);                                           // 4 and −6 (−3x is first)
     v = await exView(page);
@@ -5181,12 +5624,12 @@ let browser;
     await page.locator('#feedback').screenshot({ path: path.join(SHOTS, 'pm-tiles-light.png') });
     // keyboard: Check → "What's next?" → "See an example" → the flip → "I'd like a hint"
     await page.focus('#btn-example');
-    await page.keyboard.press('Tab');
+    await tabKey(page);
     const f1 = (await pmv(page)).focus;
-    await page.keyboard.press('Tab');
+    await tabKey(page);
     const f2 = (await pmv(page)).focus;
     ok('pm: Tab goes from "See an example" (after Check and "What’s next?") to the flip button, then to "I’d like a hint"', f1 === 'pm-demo' && f2 === 'pm-hint', f1 + ' → ' + f2);
-    await page.keyboard.press('Shift+Tab');
+    await tabKey(page, true);
     await page.keyboard.press('Enter');
     v = await pmv(page);
     ok('pm: Enter on the flip shows a different group with other numbers, closed and then flipped, in words; focus stays on the button, now styled on and reading "Show my group again" (a plain button, no aria-pressed: its name and state never disagree)',
@@ -5290,14 +5733,14 @@ let browser;
     await page.waitForSelector('text=From the AI coach');
     v = await pmv(page);
     ok('pm, focus: Enter on "I’d like a hint" puts focus on the thinking row while the coach writes, then on hint 1 when it arrives; the ladder says "Picture, then hint 1 of 3"', f0 === 'pm-thinking' && v.focus === 'hint-1' && v.hints.join() === 'Hint 1' && v.ladder === 'Picture, then hint 1 of 5', f0 + ' → ' + v.focus + ' ' + v.ladder);
-    await page.keyboard.press('Tab');
+    await tabKey(page);
     ok('pm, focus: Tab from hint 1 reaches "I’m still stuck"', (await pmv(page)).focus === 'still-stuck', (await pmv(page)).focus);
     await page.keyboard.press('Enter');
     const f1 = await page.evaluate(() => document.activeElement && (document.activeElement.getAttribute('data-fk') || document.activeElement.tagName));
     await page.waitForSelector('text=Hint 2');
     v = await pmv(page);
     ok('pm, focus: "I’m still stuck" → the thinking row, then hint 2', f1 === 'pm-thinking' && v.focus === 'hint-2', f1 + ' → ' + v.focus);
-    await page.keyboard.press('Tab');
+    await tabKey(page);
     ok('pm, focus: Tab from hint 2 reaches "Show me a similar example"', (await pmv(page)).focus === 'show-example', (await pmv(page)).focus);
     await page.keyboard.press('Enter');
     await page.waitForSelector('text=Hint 3');
@@ -5499,7 +5942,7 @@ let browser;
     ok('pm, forced colors: the frame in focus and the outlined tiles take the system highlight; the flip button while the demo shows does too (and says so in words)',
       fc.active && fc.frame === fc.sys.hi && fc.tile === fc.sys.hi && fc.btnBg === fc.sys.hi && fc.btnText === fc.sys.hiText && fc.on === true && fc.text === 'Show my group again', JSON.stringify(fc));
     await page.focus('#btn-example');
-    await page.keyboard.press('Tab');
+    await tabKey(page);
     const ring = await page.evaluate(() => {
       const d = document.createElement('div');
       d.style.color = 'CanvasText';
@@ -6481,7 +6924,7 @@ let browser;
     });
     const lv = () => lvOf(page);
     // Tab until the coach box's button is focused (through the example's own buttons on the way), then Enter
-    const tabTo = async (fk) => { for (let i = 0; i < 60; i++) { if (await page.evaluate((fk) => !!document.activeElement && document.activeElement.getAttribute('data-fk') === fk, fk)) return true; await page.keyboard.press('Tab'); } return false; };
+    const tabTo = async (fk) => { for (let i = 0; i < 60; i++) { if (await page.evaluate((fk) => !!document.activeElement && document.activeElement.getAttribute('data-fk') === fk, fk)) return true; await tabKey(page); } return false; };
     await page.focus('#line-0');
     const r1 = await tabTo('pm-hint'); await page.keyboard.press('Enter'); await page.waitForSelector('[data-fk="hint-1"]');
     const r2 = await tabTo('still-stuck'); await page.keyboard.press('Enter'); await page.waitForSelector('[data-fk="hint-2"]');
@@ -6579,7 +7022,7 @@ let browser;
     await page.fill('#line-0', 'x = 1000000');
     await page.click('#btn-check');
     ok('s5: a pool problem is checked by the engine (a line that doesn’t follow is marked)', !!(await page.$('.row.is-wrong')));
-    await page.keyboard.press('Tab');
+    await tabKey(page);
     await page.click('#more-practice');
     ok('s5: "Fewer problems" hides the pool again but keeps the problem being worked on in the list', (await page.$$eval('.problem-btn--pool', (b) => b.length)) === 1 && (await page.$eval('#more-practice', (b) => b.getAttribute('aria-expanded'))) === 'false');
     // the Numbers topic is new and all pool: its first problem opens, so its list shows
@@ -6862,11 +7305,11 @@ let browser;
       ok('skill tree: Home goes back to the first skill at the bottom', await page.evaluate((id) => document.activeElement.dataset.id === id, bottom));
       // chips: Tab from a skill goes on to its own chips, then out of the climb (no other skill or chip on the way)
       await page.focus('.tree-node[data-id="lin-distribute"]');
-      await page.keyboard.press('Tab');
+      await tabKey(page);
       const tab1 = await page.evaluate(() => { const a = document.activeElement; return { chip: a.classList.contains('te-chip'), of: a.closest('.te-node') && a.closest('.te-node').dataset.id }; });
       const nChips = await page.$$eval('.te-node[data-id="lin-distribute"] .te-chip', (cs) => cs.length);
-      for (let i = 1; i < nChips; i++) await page.keyboard.press('Tab');
-      await page.keyboard.press('Tab');
+      for (let i = 1; i < nChips; i++) await tabKey(page);
+      await tabKey(page);
       const tab2 = await page.evaluate(() => ({ inClimb: !!document.activeElement.closest('.te-climb'), tag: document.activeElement.tagName + '#' + document.activeElement.id + '.' + document.activeElement.className }));
       ok('skill tree: Tab from a skill goes on to its own chips ("Needs: …"), then out of the climb', tab1.chip && tab1.of === 'lin-distribute' && nChips > 0 && !tab2.inClimb, JSON.stringify([tab1, nChips, tab2]));
       // pick a skill by keyboard: the drawer, then "go to" one it needs
@@ -7905,7 +8348,7 @@ let browser;
     // Desktop, light: the whole named matrix, typed in with the keyboard
     {
       const { page, ctx, errors } = await devPage(browser, {});
-      await page.keyboard.press('Tab');
+      await tabKey(page);
       ok('dev page: Tab reaches the expression box first', await page.evaluate(() => document.activeElement && document.activeElement.id === 'pd-input'));
       const items = DEV.matrix.flatMap((g) => g.items), missing = [], counts = [], aria = [], refusals = [], marks = [], geometry = [], views = {};
       let pictures = 0, negTiles = 0, posTiles = 0, refusedLines = 0;
@@ -8469,7 +8912,7 @@ let browser;
         mx.btns.join('|') === 'Distribute first|Combine like terms first, on one side|Same thing to both sides first' && mx.line && mx.check && mx.next && mx.example && mx.add && mx.sample && mx.items === 0 && !!p1 && /^Solve /.test(mx.problem), JSON.stringify(mx) + ' ' + (p1 && p1.id));
       ok('which, mixed: the problem is one of the three skills and not one solved this visit', !!p1 && ['lin-combine-first', 'lin-vars-both-sides', 'lin-distribute'].includes(p1.skills[0]) && p1.id !== 'lin-9' && p1.id !== 'lin-2', p1 && p1.id + ' ' + p1.skills);
       // the pick by keyboard: the second button (combine) by Tab and Enter; the words, then the sheet opens with focus on line 1
-      await page.keyboard.press('Tab');
+      await tabKey(page);
       await page.keyboard.press('Enter');
       await page.waitForFunction(() => !document.getElementById('line-0').disabled);
       const pk = await page.evaluate(() => ({ picked: document.getElementById('which-picked').textContent, fb: document.getElementById('which-pick-fb').textContent, verdict: document.getElementById('which-pick-fb').getAttribute('data-verdict'),
@@ -8544,7 +8987,7 @@ let browser;
       await page.focus('#which-pick button[data-bin="both-sides"]');
       const seen = [];
       for (let i = 0; i < 6; i++) {
-        await page.keyboard.press('Tab');
+        await tabKey(page);
         seen.push(await page.evaluate(() => { const a = document.activeElement; return a ? (a.id || a.className || a.tagName) + (a.closest('#keys') ? '@keys' : '') + (a.classList.contains('row-del') ? '@row' : '') : ''; }));
       }
       ok('which, picker waiting: Tab from the last move button never lands on a math key or a row ×', seen.every((x) => !/@keys|@row/.test(x)), seen.join(' | '));
@@ -9108,7 +9551,7 @@ let browser;
     for (let k = 0; k < wrongIdx; k++) await page.keyboard.press('ArrowDown');
     const afterArrows = await page.evaluate(() => ({ status: document.querySelector('.cl-why__status').textContent, tried: document.querySelectorAll('.cl-why__choice.is-tried').length }));
     ok('classify: arrowing through the reasons never checks one', afterArrows.status === '' && afterArrows.tried === 0, JSON.stringify(afterArrows));
-    await page.keyboard.press('Tab');
+    await tabKey(page);
     const onBtn = await page.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-fk'));
     await page.keyboard.press('Enter');
     await page.waitForSelector('.cl-why__status:not(:empty)');
@@ -9590,7 +10033,7 @@ let browser;
     // keyboard only: Tab from the sheet's last control reaches the board
     await page.focus('#line-0');
     let tabs = 0;
-    while (tabs < 40 && (await page.evaluate(() => document.activeElement && document.activeElement.id)) !== 'gd-board') { await page.keyboard.press('Tab'); tabs++; }
+    while (tabs < 40 && (await page.evaluate(() => document.activeElement && document.activeElement.id)) !== 'gd-board') { await tabKey(page); tabs++; }
     ok('4q grid: Tab reaches the grid', (await page.evaluate(() => document.activeElement.id)) === 'gd-board', 'tabs ' + tabs);
     for (const k of ['ArrowUp', 'Enter', 'ArrowRight', 'ArrowUp', 'ArrowUp']) await page.keyboard.press(k);
     st = await gridState();
@@ -9598,7 +10041,7 @@ let browser;
     await page.keyboard.press('Enter');
     st = await gridState();
     ok('4q grid: Enter places a point and says so; the picture\'s words name the student\'s points', /^Point placed at \(1, 3\)\.\s?$/.test(st.status) && st.marks.join('|') === '(0, 1)|(1, 3)' && /Your points: \(0, 1\), \(1, 3\)\./.test(st.label) && !!(await page.$('#gd-board .gd-userline')), JSON.stringify(st));
-    await page.keyboard.press('Tab');
+    await tabKey(page);
     ok('4q grid: the next Tab lands on "Write this line"', (await page.evaluate(() => document.activeElement.getAttribute('data-fk'))) === 'gd-write');
     await page.keyboard.press('Enter');
     await page.waitForSelector('#feedback-body .verdict');
@@ -9760,6 +10203,7 @@ let browser;
   // ------------------------------------------------ 4w. "Find the mistake" (six improvements, Part 1, item 3)
   await findChecks(browser);
   await speakChecks(browser);
+  await glossChecks(browser);
 
   // ------------------------------------------------ the skill tree explorer (dist/tree-explorer.html)
   await explorerChecks(browser);

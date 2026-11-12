@@ -52,6 +52,16 @@
     //  - sdUnspecified: what "standard deviation" alone asks for: 'sample' (s), 'population' (σ) or 'either';
     //  - maxValues: a longer list is refused (the plots stay readable and the check stays quick).
     data: { strength: { strong: 0.8, weak: 0.5, none: 0.2 }, unroundedDecimals: 2, sdUnspecified: 'either', maxValues: 40 },
+    // "Math words you can tap" (six improvements, Part 1, item 2; src/glossary.js reads this section, the words are
+    // data/glossary.json): in one block of text (a problem line, a story, a hint, a skill description) at most
+    // `perBlock` words get the dotted underline, each the first time it is written. "range" is the data meaning for a
+    // problem the engine reads as one of `dataKinds` or whose skill is in one of `dataUnits`, otherwise the function
+    // meaning. For a problem whose answer is a word or a choice (`wordAnswerKinds`, and any problem the engine marks as
+    // one a guess can answer) the popover shows the meaning only, never an example, whatever the answer is. An example
+    // that looks like the problem is held back too (`alike`): one that shares a number of `digits` or more digits with
+    // the problem, or `shared` or more different numbers (0 turns either rule off).
+    glossary: { perBlock: 2, dataKinds: ['data'], dataUnits: ['statistics'], wordAnswerKinds: ['classify', 'interpret'],
+      alike: { digits: 2, shared: 3 } },
     // Graphs (extension 6, Part 4; src/engine.js reads this section through its config getter). A "Graph …" problem whose
     // answer is a curve is finished when every key point of its kind is given (labeled or not) and `points` points of
     // the graph in all, exactly on it: a quadratic its vertex, zeros (when it has real ones) and y-intercept; an

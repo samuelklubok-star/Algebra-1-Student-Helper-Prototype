@@ -552,8 +552,10 @@
   function renderProblemLine() {
     var el = clear($('problem-line'));
     var text = problemText(), wp = wordProblem();
-    if (wp) { el.appendChild(h('span', { class: 'story', text: problemWords(wp).story })); var inC = inStoryChoices(wp); if (inC) el.appendChild(inC); }   // a meaning question's choices (Part 4, item 14)
-    else if (text) { var pr = practice(state.problemId); el.appendChild(problemNodes(text, pr && pr.text === text ? pr.textEs : null)); }   // a practice problem's own Spanish words
+    glClose(false);   // a math word's open card goes with the problem line it sat under
+    // (the story's and the problem's math words can be tapped: glMark, "math words you can tap"; never a choice)
+    if (wp) { el.appendChild(glMark(h('span', { class: 'story', text: problemWords(wp).story }), glMainData())); var inC = inStoryChoices(wp); if (inC) el.appendChild(inC); }   // a meaning question's choices (Part 4, item 14)
+    else if (text) { var pr = practice(state.problemId); el.appendChild(glMark(problemNodes(text, pr && pr.text === text ? pr.textEs : null), glMainData())); }   // a practice problem's own Spanish words
     else el.appendChild(h('span', { class: 'verb', text: t('type-own') }));
     var note = $('example-note');
     note.hidden = !state.sampleShown;
@@ -589,6 +591,7 @@
   function selectTopic(id) {
     if (state.topic === id) return;
     raCancel();   // "Read aloud" stops with the card it was reading
+    glClose(false);   // and a math word's open card closes
     state.topic = id;
     state.customLike = null;
     if (id === 'path') { pathEnter(); return; }
@@ -603,6 +606,7 @@
   }
   function selectProblem(id) {
     raCancel();
+    glClose(false);
     state.problemId = id;
     resetWork(['']);
     renderAll();
@@ -905,6 +909,7 @@
   function runCheck(opts) {
     opts = opts || {};
     raCancel();   // "Read aloud" stops when Check runs
+    glClose(false);   // a math word's open card closes when Check runs
     var text = problemText();
     if (!text) {
       state.result = { ok: false, problem: { message: t('pick-first') } };
@@ -1163,7 +1168,7 @@
       return;
     }
     var q = h('div', { class: 'warm-q' }, h('span', { class: 'hint-tag', text: t('warm-q', { i: Wm.at + 1, n: n }) }));
-    q.appendChild(h('p', { class: 'warm-problem' }, item.story ? h('span', { class: 'story', text: lang === 'es' && item.storyEs ? item.storyEs : item.story }) : problemNodes(item.text, item.textEs)));
+    q.appendChild(glMark(h('p', { class: 'warm-problem' }, item.story ? h('span', { class: 'story', text: lang === 'es' && item.storyEs ? item.storyEs : item.story }) : problemNodes(item.text, item.textEs)), glData(item.text)));
     var input = h('input', { type: 'text', id: 'warm-input', class: 'warm-input', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
       'aria-label': t('warm-input-aria', { i: Wm.at + 1 }), placeholder: t('warm-placeholder') });
     input.value = Wm.answer;
@@ -1174,7 +1179,7 @@
     // the message, the hint after a miss, and the answer when it is shown ("Answer" tag)
     if (Wm.msg) {
       q.appendChild(h('p', { class: 'warm-msg', role: 'status', 'data-fk': 'warm-msg', tabindex: '-1', text: t(Wm.msg.key) }));
-      if (Wm.help) q.appendChild(h('div', { class: 'hint' }, h('span', { class: 'hint-tag', text: t('hint-1') }), h('p', { class: 'hint-text' }, mathNodes(Wm.help, true))));
+      if (Wm.help) q.appendChild(h('div', { class: 'hint' }, h('span', { class: 'hint-tag', text: t('hint-1') }), glMark(h('p', { class: 'hint-text' }, mathNodes(Wm.help, true)), glData(item.text))));
       if (Wm.shown) q.appendChild(h('p', { class: 'warm-shown' }, h('span', { class: 'hint-tag', text: t('warm-answer-tag') }), ' ', mathNodes(Wm.shown, true)));
     }
     // no answer checked yet: Check and Skip; after the first miss: Check again and Show me how; then the way on
@@ -1753,7 +1758,7 @@
     var node = h('div', { class: 'hint' }, h('span', { class: 'hint-tag', text: tag }));
     // level 4: the move to make, named and explained, and the note to write only that one change
     if (item.kind === 'guided') {
-      node.appendChild(h('div', { class: 'hint-text' }, h('p', null, mathNodes(item.text, true)), item.note ? h('p', { class: 'field-note' }, item.note) : null));
+      node.appendChild(h('div', { class: 'hint-text' }, glMark(h('p', null, mathNodes(item.text, true)), glMainData()), item.note ? h('p', { class: 'field-note' }, item.note) : null));
       node.appendChild(h('span', { class: 'hint-src', text: t('src-builtin') }));
       return node;
     }
@@ -1777,9 +1782,10 @@
       item.example.steps.forEach(function (s) { ol.appendChild(h('li', null, mathNodes(s))); });
       node.appendChild(h('div', { class: 'hint-text' }, h('p', null, t('ex-intro'))));
       node.appendChild(h('div', { class: 'example' }, h('p', { class: 'ex-problem' }, problemNodes(item.example.problem)), ol,
-        item.text ? h('p', null, mathNodes(item.text, true)) : null));
+        item.text ? glMark(h('p', null, mathNodes(item.text, true)), glMainData()) : null));
     } else {
-      node.appendChild(h('p', { class: 'hint-text' }, mathNodes(item.text, true)));
+      // a hint's math words can be tapped (the coach's own words too: they are text nodes here, cut into pieces, never markup)
+      node.appendChild(glMark(h('p', { class: 'hint-text' }, mathNodes(item.text, true)), glMainData()));
     }
     node.appendChild(h('span', { class: 'hint-src', text: item.source === 'ai' ? (item.kind === 'example' ? t('src-ai-example') : t('src-ai')) : t('src-builtin') }));
     return node;
@@ -1870,7 +1876,13 @@
   // the verdict of the first wrong line: at tries.name tries (1: right away) it names the kind of slip and gives the
   // engine's reason (section 1c); with a slip the engine can't name, the reason and "fix that line" alone; before
   // tries.name (the student asked for a hint on a line that is only marked) it says what it said before section 1
+  // the coach's message over the box: its sentence (not its title) can have math words to tap
   function wrongVerdict(r) {
+    var v = wrongVerdictPlain(r);
+    glMark(v.querySelector('p'), glMainData());
+    return v;
+  }
+  function wrongVerdictPlain(r) {
     var k = r.firstWrong, line = r.lines[k], L = state.look, why = whyText(r, k);
     if (L && L.key === problemKey() && L.lineIndex === k && lookNamed(L)) {
       // the engine's name for the slip, never the coach's: the verdict stays the same node through the hint ladder
@@ -3541,7 +3553,8 @@
     if (node.nodeType === 3) { out.push(node.nodeValue); return; }
     if (node.nodeType !== 1) return;
     tag = node.tagName.toLowerCase();
-    if (RA_SKIP[tag] || node.hidden || node.getAttribute('aria-hidden') === 'true' || node.classList.contains('sr-only') || node.classList.contains('speak') || (skip && node.matches(skip))) return;
+    // a math word you can tap (a button inside the sentence) is read with its sentence; its open card is not part of the card read
+    if ((RA_SKIP[tag] && !node.classList.contains('gl-term')) || node.hidden || node.getAttribute('aria-hidden') === 'true' || node.classList.contains('sr-only') || node.classList.contains('speak') || node.classList.contains('gl-pop') || (skip && node.matches(skip))) return;
     if (tag === 'sup') { exp = node.textContent; out.push(/^[−-]?[0-9a-z.]+$/.test(exp) ? '^' + exp : '^(' + exp + ')'); return; }
     if (RA_BLOCK[tag]) out.push('\n');
     for (i = 0; i < node.childNodes.length; i++) raWalk(node.childNodes[i], skip, out);
@@ -3699,6 +3712,207 @@
     if (!RA.decided) RA.timer = setTimeout(function () { RA.timer = null; raLook(true); }, SPK.settings().voiceWaitMs);
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') raCancel(); });
     window.addEventListener('pagehide', raCancel);
+  }
+
+  // ---------------------------------------------------------------- "Math words you can tap" (six improvements, Part 1, item 2)
+  // In a problem line, a story, a hint or the coach's message and a skill's description in the tree's drawer, a math
+  // word of the glossary (data/glossary.json) becomes a button with a dotted underline the first time it is written in
+  // that block, at most glossary.perBlock words a block (src/steps-config.js; StepCheckGlossary.mark, src/glossary.js,
+  // decides which). Never inside another button, a choice, a title or the student's own lines: glMark is only called on
+  // those blocks and skips controls and choices inside them. The words of the block stay exactly as they were (the
+  // button's name is the word as written, so a screen reader hears the same sentence, and "Read aloud" reads it whole).
+  // A press opens one small card right under the block, in the page's flow, so it never covers the line being typed
+  // and fits a phone: the word, its meaning in one sentence and a tiny example. The example shows only when it is safe
+  // next to every problem open right now (StepCheckGlossary.safeEntry: the leak guard, an example that looks like the
+  // problem, a problem answered with a word): otherwise the meaning alone, with no line that says so. The card is a
+  // labeled dialog that takes the focus; Close, Escape, a tap outside or a second press on the word closes it and the
+  // focus goes back to the word. It also closes when Check runs, the problem, the tab or the language changes, or its
+  // word leaves the page. Nothing is stored or sent: which card is open lives in this page's memory.
+  var GL = window.StepCheckGlossary;
+  var GLS = { open: null, sig: null, cache: {}, read: {}, units: null, watch: null };
+  var GL_SKIP = { button: 1, a: 1, input: 1, select: 1, textarea: 1, label: 1, svg: 1, img: 1, script: 1, style: 1, summary: 1 };
+  function glReady() { return !!(GL && GL.mark && GL.safeEntry); }
+  function glOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  // the engine's reading of a problem, kept while that problem stays open
+  function glRead(text) {
+    if (!glOwn(GLS.read, text)) { try { GLS.read[text] = S.analyzeProblem(text); } catch (e) { GLS.read[text] = null; } }
+    return GLS.read[text];
+  }
+  function glUnits(ids) {
+    var out = [];
+    if (!GLS.units) { GLS.units = {}; (window.StepCheckSkillMap || []).forEach(function (sk) { GLS.units[sk.id] = sk.unit; }); }
+    (ids || []).forEach(function (id) { if (GLS.units[id] && out.indexOf(GLS.units[id]) < 0) out.push(GLS.units[id]); });
+    return out;
+  }
+  // "range" is the data meaning in a data problem (the engine reads it as one, or its skill is a statistics skill)
+  function glData(text, skills) { return !!(glReady() && text && GL.dataProblem(glRead(String(text)), glUnits(skills))); }
+  function glBankProblem() { return state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find' ? null : practice(state.problemId); }
+  function glMainData() { var p = glBankProblem(); return glData(problemText(), p ? p.skills : null); }
+  // every problem open right now: the one on the Practice tab (or the "Find the mistake" round), a warm-up question,
+  // the check-up's question or card, an unlock question. An example shows only when it is safe next to all of them, so
+  // a word read on the tree tab can't show what is held back next to the problem on the Practice tab.
+  function glProblems() {
+    var out = [], push = function (text, leak, shown) { if (text) out.push({ text: String(text), leak: leak, shown: shown || '' }); };
+    var wp, v, X, W, G, q, s;
+    if (state.topic === 'find') { v = fmView(); X = v ? fmProblem(v) : null; if (X) push(X.text, X.lo, X.word && X.p ? problemWords(X.p).story : ''); }
+    else { wp = wordProblem(); push(problemText(), leakOpts(), wp ? problemWords(wp).story : ''); }
+    W = state.warm && !state.warm.done ? warmItem() : null;
+    if (W) push(W.text, W.story ? { model: W.text } : undefined, W.story ? (lang === 'es' && W.storyEs ? W.storyEs : W.story) : '');
+    if (treeReady()) {
+      G = tree.diag;
+      if (G && !G.finished && G.current && tree.diagPlan) { q = diagQuestion(tree.diagPlan, G.current); if (q) push(q.text, q.story ? { model: q.text } : undefined, q.story); }
+      s = tree.qc && !tree.qc.finished && tree.qc.st ? tree.qc.st.screen : null;
+      if (s && s.kind === 'question') push(s.text);
+      if (s && s.kind === 'card' && s.sample) push(s.sample.text);
+      if (tree.unlock && !tree.unlock.finished && tree.unlock.current) { q = unlockQuestion(); if (q) push(q.text, q.story ? { model: q.text } : undefined, q.story); }
+    }
+    return out;
+  }
+  // the card's words for a term: { id, word, meaning, example }, the example null when it is held back; null when the
+  // meaning itself is not safe (then the word stays plain text). Kept while the same problems stay open.
+  function glEntry(term) {
+    var probs = glProblems(), sig = lang + '\n' + probs.map(function (x) { return x.text + '|' + ((x.leak && x.leak.model) || '') + '|' + x.shown; }).join('\n');
+    var keep = {}, out, e, P, i;
+    if (sig !== GLS.sig) {
+      GLS.sig = sig; GLS.cache = {};
+      probs.forEach(function (x) { if (glOwn(GLS.read, x.text)) keep[x.text] = GLS.read[x.text]; });
+      GLS.read = keep;
+    }
+    if (glOwn(GLS.cache, term)) return GLS.cache[term];
+    out = GL.entry(term, lang);
+    for (i = 0; i < probs.length && out; i++) {
+      P = glRead(probs[i].text);
+      if (!P || !P.ok) continue;   // not a problem the engine reads: nothing to give away
+      e = GL.safeEntry(term, lang, P, { leak: probs[i].leak, shown: probs[i].shown });
+      if (!e) out = null;
+      else if (!e.example) out = { id: out.id, word: out.word, meaning: out.meaning, example: null };
+    }
+    return (GLS.cache[term] = out);
+  }
+  // One block of text already on the page (built with text nodes): its math words become buttons. `data`: true when
+  // the block belongs to a data problem or a statistics skill. The block's own text is not changed.
+  function glMark(el, data) {
+    if (!glReady() || !el) return el;
+    var parts = [], joined = '', todo = [], at = 0, pieces, i, j, pc, part, node, mid, btn;
+    (function walk(n) {
+      var k, c, tag;
+      for (k = 0; k < n.childNodes.length; k++) {
+        c = n.childNodes[k];
+        if (c.nodeType === 3) { parts.push({ node: c, at: joined.length, end: joined.length + c.nodeValue.length }); joined += c.nodeValue; }
+        else if (c.nodeType === 1) {
+          tag = c.tagName.toLowerCase();
+          if (tag === 'sup') joined += '^(' + c.textContent + ')';   // a raised power is math: no word in it or against it
+          else if (GL_SKIP[tag] || c.hidden || c.getAttribute('aria-hidden') === 'true' || /(^|\s)(sr-only|in-opts|gl-pop|speak|hint-tag|hint-src|ex-tag)(\s|$)/.test(c.className || '')) joined += '\n';
+          else walk(c);
+        }
+      }
+    }(el));
+    if (!joined) return el;
+    pieces = GL.mark(joined, lang, { data: !!data });
+    for (i = 0; i < pieces.length; i++) {
+      pc = pieces[i];
+      if (pc.term && glEntry(pc.term)) {
+        // only a word that sits whole in one piece of text
+        for (j = 0, part = null; j < parts.length && !part; j++) if (parts[j].at <= at && at + pc.text.length <= parts[j].end) part = parts[j];
+        if (part) todo.push({ part: part, from: at - part.at, to: at - part.at + pc.text.length, term: pc.term });
+      }
+      at += pc.text.length;
+    }
+    // from the last to the first, so the places in each piece of text stay true
+    for (i = todo.length - 1; i >= 0; i--) {
+      node = todo[i].part.node;
+      node.splitText(todo[i].to);
+      mid = node.splitText(todo[i].from);
+      btn = h('button', { type: 'button', class: 'gl-term', 'data-term': todo[i].term, 'aria-haspopup': 'dialog', 'aria-expanded': 'false', onclick: glPress }, h('span', { class: 'gl-term__w', text: mid.nodeValue }));
+      mid.parentNode.replaceChild(btn, mid);
+    }
+    return el;
+  }
+  function glPress(e) {
+    var btn = e.currentTarget;
+    if (GLS.open && GLS.open.btn === btn) { glClose(true); return; }
+    glOpen(btn);
+  }
+  function glOpen(btn) {
+    var term = btn.getAttribute('data-term'), e, block, pop, host;
+    glClose(false);
+    e = glEntry(term);
+    if (!e) {   // not safe next to a problem opened since the word was drawn: it goes back to plain text
+      if (btn.parentNode) btn.parentNode.replaceChild(document.createTextNode(btn.textContent), btn);
+      return;
+    }
+    block = btn.closest('p, li, dd, figcaption') || btn.parentNode;
+    pop = h('div', { class: 'gl-pop', id: 'gl-pop', role: 'dialog', 'aria-labelledby': 'gl-pop-title', 'aria-describedby': 'gl-pop-meaning', 'aria-live': 'off', tabindex: '-1', 'data-term': term, 'data-lang': lang },
+      h('p', { class: 'gl-pop__title', id: 'gl-pop-title', text: t('gl-title', { word: e.word }) }),
+      h('p', { class: 'gl-pop__meaning', id: 'gl-pop-meaning', text: e.meaning }),
+      e.example ? h('p', { class: 'gl-pop__example', id: 'gl-pop-example' }, h('span', { class: 'gl-pop__tag', text: t('gl-example') }), ' ', mathNodes(e.example, true)) : null,
+      h('button', { type: 'button', class: 'btn btn--quiet gl-close', id: 'gl-close', onclick: function () { glClose(true); } }, t('gl-close')));
+    block.parentNode.insertBefore(pop, block.nextSibling);
+    btn.setAttribute('aria-expanded', 'true');
+    btn.setAttribute('aria-controls', 'gl-pop');
+    for (host = block.parentNode; host && host !== document.body && !host.id; host = host.parentNode) { /* the nearest part of the page with a name */ }
+    GLS.open = { btn: btn, pop: pop, term: term, host: host && host !== document.body ? host : null, inside: false };
+    // is the focus inside the card? (kept up to date, so a card that is drawn away while it holds the focus is told
+    // apart from one the student already left)
+    var O = GLS.open;
+    pop.addEventListener('focusin', function () { O.inside = true; });
+    pop.addEventListener('focusout', function () { if (document.body.contains(pop)) O.inside = false; });
+    pop.focus();
+    if (pop.scrollIntoView) { try { pop.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (err) { /* an old browser: the focus already brought it into view */ } }
+    glWatch(true);
+  }
+  // focus: the focus goes back to the word (it always does when the focus was inside the card); still: without
+  // scrolling the page back to the word (a tap far from it closed the card)
+  function glClose(focus, still) {
+    var O = GLS.open, had;
+    if (!O) return;
+    GLS.open = null;
+    glWatch(false);
+    had = O.pop.contains(document.activeElement);
+    if (O.pop.parentNode) O.pop.parentNode.removeChild(O.pop);
+    if (!document.body.contains(O.btn)) return;
+    O.btn.setAttribute('aria-expanded', 'false');
+    O.btn.removeAttribute('aria-controls');
+    if ((focus || had) && O.btn.getClientRects().length) { if (still) O.btn.focus({ preventScroll: true }); else O.btn.focus(); }
+  }
+  // While a card is open the page is watched: when its word is drawn again or hidden, the card goes with it (and the
+  // focus goes to the same word in the new drawing, when it is there).
+  function glWatch(on) {
+    if (!on) { if (GLS.watch) { GLS.watch.disconnect(); GLS.watch = null; } return; }
+    if (GLS.watch || typeof window.MutationObserver !== 'function') return;
+    GLS.watch = new window.MutationObserver(glStillThere);
+    GLS.watch.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  }
+  function glStillThere() {
+    var O = GLS.open, had, again;
+    if (!O) return;
+    if (document.body.contains(O.btn) && document.body.contains(O.pop) && O.btn.getClientRects().length) return;
+    had = O.inside;
+    glClose(false);
+    again = had && O.host && document.body.contains(O.host) ? O.host.querySelector('.gl-term[data-term="' + O.term + '"]') : null;
+    if (again && again.getClientRects().length) again.focus();
+  }
+  function initGloss() {
+    if (!glReady()) return;
+    // Escape closes the open card, before anything else on the page hears the key
+    document.addEventListener('keydown', function (e) {
+      var O = GLS.open, a = document.activeElement;
+      if (!O || e.key !== 'Escape') return;
+      if (!O.pop.getClientRects().length) { glClose(false); return; }
+      e.preventDefault(); e.stopPropagation();
+      glClose(O.pop.contains(a) || a === O.btn || a === document.body);
+    }, true);
+    // a tap anywhere else closes it; the focus goes back to the word unless the tap put it somewhere (a line, a button)
+    var outside = function (e) {
+      var O = GLS.open, a;
+      if (!O || O.pop.contains(e.target) || O.btn.contains(e.target)) return;
+      a = document.activeElement;
+      glClose(!a || a === document.body || O.pop.contains(a), true);
+    };
+    document.addEventListener('click', outside, true);
+    // (a click listener on the page's own wrapper too: some phones only send a tap on plain text to the page when one is there)
+    var page = document.querySelector('.page');
+    if (page) page.addEventListener('click', outside, true);
   }
 
   // ---------------------------------------------------------------- top level
@@ -4311,8 +4525,9 @@
     }
     var p = diagQuestion(plan, G.current), n = G.state.asked.length + 1;
     el.appendChild(h('p', { class: 'diag-count', id: 'diag-count', text: t('diag-q', { n: n, max: plan.maxQuestions }) }));
-    if (p.story) el.appendChild(h('p', { class: 'diag-story story', id: 'diag-story', text: p.story }));
-    el.appendChild(h('p', { class: 'diag-problem', id: 'diag-problem', 'data-problem': p.id }, p.story ? h('span', { class: 'sr-only', text: p.text }) : problemNodes(p.text, p.textEs)));
+    var gd = glData(p.text, [G.current]);   // math words you can tap: in the story and the problem, never in the buttons
+    if (p.story) el.appendChild(glMark(h('p', { class: 'diag-story story', id: 'diag-story', text: p.story }), gd));
+    el.appendChild(glMark(h('p', { class: 'diag-problem', id: 'diag-problem', 'data-problem': p.id }, p.story ? h('span', { class: 'sr-only', text: p.text }) : problemNodes(p.text, p.textEs)), gd));
     el.appendChild(h('p', { class: 'field-note', text: t(p.story ? 'diag-story' : 'diag-prompt') }));
     add(el, raSlot('checkup', 'speak-question'));   // "Read the question aloud"
     var input = h('input', { type: 'text', id: 'diag-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
@@ -4500,7 +4715,7 @@
       head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, text: qcFirstSentence(s.skill) });
       el.appendChild(head);
       el.appendChild(h('p', { class: 'qc-ask', text: t('qc-ask') }));
-      if (s.sample) el.appendChild(h('div', { class: 'qc-sample' }, h('p', { class: 'qc-sample__label', text: t('qc-example') }), h('p', { class: 'diag-problem qc-sample__problem', id: 'qc-sample', 'data-key': s.sample.key }, problemNodes(s.sample.text, s.sample.textEs))));
+      if (s.sample) el.appendChild(h('div', { class: 'qc-sample' }, h('p', { class: 'qc-sample__label', text: t('qc-example') }), glMark(h('p', { class: 'diag-problem qc-sample__problem', id: 'qc-sample', 'data-key': s.sample.key }, problemNodes(s.sample.text, s.sample.textEs)), glData(s.sample.text, [s.skill]))));
       add(el, raSlot('checkup', 'speak-card'));   // "Read the card aloud"
       el.appendChild(h('div', { class: 'qc-choices', role: 'group', 'aria-labelledby': 'qc-head' },
         qcBtn('qc-can', 'btn--primary', '✓', t('qc-can'), function () { qcAct({ type: 'rate', value: 'can' }); }),
@@ -4511,7 +4726,7 @@
       el.appendChild(h('p', { class: 'diag-count qc-count', id: 'qc-count', text: t('qc-count', { n: Math.max(1, Gq.st.cards), max: max }) }));
       head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, 'data-kind': s.gate ? 'gate' : s.probe ? 'probe' : s.retry ? 'retry' : 'question', text: t('qc-turn') });
       el.appendChild(head);
-      el.appendChild(h('p', { class: 'diag-problem', id: 'qc-problem', 'data-key': s.key }, problemNodes(s.text, s.textEs)));
+      el.appendChild(glMark(h('p', { class: 'diag-problem', id: 'qc-problem', 'data-key': s.key }, problemNodes(s.text, s.textEs)), glData(s.text, [s.skill])));
       el.appendChild(h('p', { class: 'field-note', id: 'qc-prompt', text: t('diag-prompt') }));
       add(el, raSlot('checkup', 'speak-question'));   // "Read the question aloud"
       var input = h('input', { type: 'text', id: 'qc-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
@@ -4697,8 +4912,9 @@
     box.appendChild(h('h4', { text: t('unl-title', { skill: skillName(n.id) }) }));
     box.appendChild(h('p', { class: 'diag-count', id: 'unl-count', text: t('unl-q', { n: k, max: U.plan.maxQuestions }) }));
     box.appendChild(h('p', { class: 'field-note', id: 'unl-on', text: t('unl-on', { skill: skillName(U.current) }) }));
-    if (q.story) box.appendChild(h('p', { class: 'diag-story story', id: 'unl-story', text: q.story }));
-    box.appendChild(h('p', { class: 'diag-problem', id: 'unl-problem', 'data-key': q.key }, q.story ? h('span', { class: 'sr-only', text: q.text }) : problemNodes(q.text, q.textEs)));
+    var gd = glData(q.text, [U.current]);   // math words you can tap: in the story and the problem
+    if (q.story) box.appendChild(glMark(h('p', { class: 'diag-story story', id: 'unl-story', text: q.story }), gd));
+    box.appendChild(glMark(h('p', { class: 'diag-problem', id: 'unl-problem', 'data-key': q.key }, q.story ? h('span', { class: 'sr-only', text: q.text }) : problemNodes(q.text, q.textEs)), gd));
     box.appendChild(h('p', { class: 'field-note', text: t(q.story ? 'diag-story' : 'unl-prompt') }));
     var input = h('input', { type: 'text', id: 'unl-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
       'aria-label': t('diag-answer-aria'), 'aria-describedby': 'unl-count unl-on unl-problem' + (U.note ? ' unl-note' : ''), placeholder: t('diag-placeholder') });
@@ -5735,6 +5951,7 @@
     var prob = h('p', { class: 'problem-line find-problem', id: 'find-problem' });
     if (v.word) prob.appendChild(h('span', { class: 'story', text: p ? problemWords(p).story : '' }));
     else prob.appendChild(problemNodes(v.problem, p && p.text === v.problem ? p.textEs : null));
+    glMark(prob, glData(X.text, p ? p.skills : null));   // math words you can tap, in the problem only (the work's lines are a student's lines)
     box.appendChild(prob);
     add(box, raSlot('find', 'speak-find'));   // "Read the work aloud": the problem and the lines, as they are on screen
     if (v.phase === 'spot') box.appendChild(findStepHead(1, t('find-step-1')));
@@ -5803,7 +6020,7 @@
       // the mistake's built-in question, behind "I'd like a hint"
       var hintText = FMS.hint ? cap(mistakeText(FMS.hint.mistake, 'question').replace(/\{n\}/g, lineLabel(FMS.hint.n - 1)).replace(/\{p\}/g, lineLabel(FMS.hint.p - 1))) : '';
       if (hintText && !fmSafe(v, hintText)) hintText = '';
-      if (hintText) box.appendChild(h('div', { class: 'hint find-hint', id: 'find-hint', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('find-hint-tag') }), h('p', { class: 'hint-text' }, mathNodes(hintText, true))));
+      if (hintText) box.appendChild(h('div', { class: 'hint find-hint', id: 'find-hint', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('find-hint-tag') }), glMark(h('p', { class: 'hint-text' }, mathNodes(hintText, true)), glData(X.text, p ? p.skills : null))));
       var inp = h('input', { type: 'text', id: 'find-fix', class: 'warm-input find-fix', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-labelledby': 'find-step', 'aria-describedby': msg ? 'find-msg' : null });
       inp.value = FMS.fix == null ? v.lines[n - 1].text : FMS.fix;   // it starts as the line was written: change the part that slipped
       inp.addEventListener('input', function () { FMS.fix = inp.value; });
@@ -7076,6 +7293,7 @@
     if (!treeReady()) name = 'practice';
     var was = tree.view;
     raCancel();   // "Read aloud" stops when the tab switches
+    glClose(false);   // a math word's open card closes too
     tree.view = name;
     ['practice', 'tree'].forEach(function (v) {
       var tab = $('view-tab-' + v), on = v === name;
@@ -7338,7 +7556,8 @@
       // naming the skills (Part B): this visit's count for the node (a close pick counts half)
       if (v.named > 0) el.appendChild(h('p', { class: 'tree-named', 'data-named': nmNumber(v.named) }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-node', { n: nmNumber(v.named) })));
     }
-    if (sk.studentDescription) el.appendChild(h('p', { text: skillDescription(sk) }));
+    // the skill's description: its math words can be tapped ("range" is the data meaning for a statistics skill)
+    if (sk.studentDescription) el.appendChild(glMark(h('p', { class: 'tree-desc', id: 'tree-desc', text: skillDescription(sk) }), glReady() && GL.dataSkill(sk)));
     var list = function (title, ids, none) { return h('div', null, h('h4', { text: title }), ids.length ? goList(ids) : h('p', { text: none })); };
     el.appendChild(h('div', { class: 'tree-details__lists' }, list(t('tree-needs'), n.prerequisites, t('tree-needs-none')), list(t('tree-opens'), n.needs, t('tree-opens-none'))));
     cameUpBox(el, n.id);
@@ -7476,6 +7695,7 @@
     if (next === lang || !T[next]) return;
     lang = next;
     raCancel(); raLook(false);   // "Read aloud" stops, and the voices are looked at again for the new language
+    glClose(false);   // a math word's open card closes: its words are in the other language
     if (state.hint && state.hint.ctl) state.hint.ctl.abort();
     applyStaticText(); renderKeys(); renderAiPill(); renderClassBar();
     // Built-in hints are rebuilt in the new language; AI hints stay as written and the next one uses the new language.
@@ -7534,6 +7754,7 @@
     window.addEventListener('pagehide', function () { reportAttempt('unfinished', true); });
     lang = startLang();
     initSpeak();   // "Read aloud": the device's voices are looked for now, and the buttons show when one can read the page
+    initGloss();   // "math words you can tap": Escape and a tap outside close the open card
     $('lang-toggle').addEventListener('click', function () { setLang(lang === 'es' ? 'en' : 'es'); });
     applyStaticText();
     renderKeys();
