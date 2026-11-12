@@ -34,9 +34,9 @@ const BANNED_ES = /\b(prueba|examen|nota|calificación|puntaje)\b/i, BANNED_QC =
 // six improvements (step O onward): the key prefixes of the new features ("Find the mistake": find-; "Read aloud": speak-
 // and its line in the help text, how-speak; "math words you can tap": gl-, and the meanings and examples themselves,
 // data/glossary.json, below)
-// (step P: the "Quick review", rv-)
+// (step P: the "Quick review", rv-, and "Today's session", ss-)
 // (step Q: "Regents practice", rg-, and the words of its formula sheet and its questions, below; the word "Regents" is fine)
-const NEW_KEYS = /^(en|es):(?:(?:find|speak|gl|rv|rg)-|how-speak$|glossary |regents )/;
+const NEW_KEYS = /^(en|es):(?:(?:find|speak|gl|rv|ss|rg)-|how-speak$|glossary |regents )/;
 let newStrings = 0;
 const CONTENT = /^(story|example .* story|warm-up .* story|check-up .* story|meaning question|problem |example pool .* choice|check-up item .* choice)/;
 // "this line" is fine where the words sit on that line (a picture's note, the line's own hint); pointing at another
@@ -178,11 +178,22 @@ require('../data/glossary.json').terms.forEach((g) => ['en', 'es'].forEach((lg) 
   check(lg + ':glossary ' + g.id + ' meaning', g[lg].meaning, lg);
   check(lg + ':glossary ' + g.id + ' example', g[lg].example, lg);
 }));
-ok(newStrings >= 2 * (50 + 12 + 4 + 2 * 46 + 37), `the new features' strings are checked for "test" and "score" (${newStrings}, English and Spanish)`);
+ok(newStrings >= 2 * (50 + 12 + 4 + 2 * 46 + 37 + 46), `the new features' strings are checked for "test" and "score" (${newStrings}, English and Spanish)`);
 // the "Quick review" (step P): every rv- key is in both languages
 {
   const rvEn = Object.keys(T.en).filter((k) => /^rv-/.test(k)), rvEs = Object.keys(T.es).filter((k) => /^rv-/.test(k));
   ok(rvEn.length >= 37 && rvEn.every((k) => typeof T.es[k] === 'string' && T.es[k].trim()) && rvEs.every((k) => typeof T.en[k] === 'string'), `every "Quick review" string is in English and Spanish (${rvEn.length} keys)`);
+}
+// "Today's session" (step P): every ss- key is in both languages; no button or title carries minutes; the closing
+// sentences about the last question say "today" ("hoy") and never count right answers
+{
+  const ssEn = Object.keys(T.en).filter((k) => /^ss-/.test(k)), ssEs = Object.keys(T.es).filter((k) => /^ss-/.test(k));
+  ok(ssEn.length >= 46 && ssEn.every((k) => typeof T.es[k] === 'string' && T.es[k].trim()) && ssEs.every((k) => typeof T.en[k] === 'string'), `every "Today's session" string is in English and Spanish (${ssEn.length} keys)`);
+  ssEn.concat(['quest-title', 'quest-go']).forEach((k) => ['en', 'es'].forEach((lg) => ok(!/\b(minutes?|minutos?|min)\b/i.test(T[lg][k]), `${lg}:${k}: no minutes on a session or quest button or title: "${T[lg][k]}"`)));
+  ['ss-close-right', 'ss-close-notyet'].forEach((k) => { ok(/\btoday\b/i.test(T.en[k]), `en:${k} says "today": "${T.en[k]}"`); ok(/\bhoy\b/i.test(T.es[k]), `es:${k} says "hoy": "${T.es[k]}"`); });
+  ssEn.forEach((k) => ['en', 'es'].forEach((lg) => ok(!/\d+\s*(of|de|\/)\s*\d+\s*(right|correct|bien|correct[ao]s)/i.test(T[lg][k]) && !/\b(right answers|respuestas correctas)\b/i.test(T[lg][k]), `${lg}:${k}: never a count of right answers: "${T[lg][k]}"`)));
+  // the check-up's markers say "Your starting point" (the tree's lowest tier keeps "Start here")
+  ok(T.en['qc-tag'] === 'Your starting point' && /^Your starting point: /.test(T.en['qc-start-here']) && T.es['qc-tag'] === 'Tu punto de partida' && /^Tu punto de partida: /.test(T.es['qc-start-here']) && T.en['tx-tier-0'] === 'Start here', 'the check-up\'s markers say "Your starting point"; the lowest tier keeps "Start here"');
 }
 // "Regents practice" (step Q): every rg- key is in both languages; the formula sheet's headings, names and link words
 // (data/regents-reference.json) and every question's story, tasks and worded choices (data/regents-items.json) are short

@@ -65,8 +65,9 @@ function fill(template, parts) {
 // words you can tap" (src/glossary.js: which words of a block get the dotted underline and what the popover says; after
 // the engine, the skill data above, which carries data/glossary.json, and src/steps-config.js), the "Quick review"
 // (src/review.js: which done skills are due, the questions and the flow; after src/tree-config.js, the engine,
-// src/diagnostic.js and src/steps.js, which it reads), "Regents practice" (src/regents.js with its items and the
-// reference sheet, below), then the page logic.
+// src/diagnostic.js and src/steps.js, which it reads), "Today's session" (src/session.js: the plan of one session and
+// its flow; right after src/steps-config.js, which holds its numbers and is all it reads), "Regents practice"
+// (src/regents.js with its items and the reference sheet, below), then the page logic.
 // the generated practice pool and the check-up items (section 5), in front of src/problems.js, which appends the pool
 const poolScript = '(function (root) { root.StepCheckProblemPool = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'problems-pool.json'), 'utf8')), null, 0) +
   '; root.StepCheckDiagnosticItems = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'diagnostic-items.json'), 'utf8')), null, 0) + '; }(typeof self !== \'undefined\' ? self : this));\n';
@@ -82,7 +83,7 @@ const regentsData = '(function (root) { root.StepCheckRegentsItems = ' + JSON.st
 html = fill(html, { '/*@@CSS@@*/': src('style.css'), '/*@@PICTURES_CSS@@*/': src('pictures.css'), '/*@@EXPLORER_CSS@@*/': src('tree-explorer.css'), '/*@@ENGINE@@*/': src('engine.js'),
   '/*@@PROBLEMS@@*/': poolScript + src('problems.js'), '/*@@STRINGS@@*/': src('strings.js'), '/*@@SKILLS@@*/': skillNames,
   '/*@@PICTURES_CONFIG@@*/': src('pictures-config.js'), '/*@@PICTURES@@*/': src('pictures.js'), '/*@@VISUALS@@*/': src('visuals.js'), '/*@@EXAMPLES@@*/': src('examples.js'), '/*@@EXPLORE@@*/': src('explore.js'),
-  '/*@@TREE_CONFIG@@*/': src('tree-config.js'), '/*@@PROGRESS@@*/': src('progress.js'), '/*@@DIAGNOSTIC@@*/': src('diagnostic.js'), '/*@@UNLOCK@@*/': src('unlock.js'), '/*@@SAVECODE@@*/': src('savecode.js'), '/*@@GAME@@*/': src('game.js'), '/*@@EXPLORER_CONFIG@@*/': src('tree-explorer-config.js'), '/*@@EXPLORER@@*/': src('tree-explorer.js'), '/*@@STEPS_CONFIG@@*/': src('steps-config.js'), '/*@@STEPS@@*/': src('steps.js'), '/*@@SPEAK@@*/': src('speak.js'), '/*@@GLOSSARY@@*/': src('glossary.js'), '/*@@FADING@@*/': src('fading.js'), '/*@@CLICKED@@*/': src('clicked.js'), '/*@@WHICH@@*/': src('which.js'), '/*@@FIND@@*/': src('find.js'), '/*@@REVIEW@@*/': src('review.js'),
+  '/*@@TREE_CONFIG@@*/': src('tree-config.js'), '/*@@PROGRESS@@*/': src('progress.js'), '/*@@DIAGNOSTIC@@*/': src('diagnostic.js'), '/*@@UNLOCK@@*/': src('unlock.js'), '/*@@SAVECODE@@*/': src('savecode.js'), '/*@@GAME@@*/': src('game.js'), '/*@@EXPLORER_CONFIG@@*/': src('tree-explorer-config.js'), '/*@@EXPLORER@@*/': src('tree-explorer.js'), '/*@@STEPS_CONFIG@@*/': src('steps-config.js'), '/*@@STEPS@@*/': src('steps.js'), '/*@@SESSION@@*/': src('session.js'), '/*@@SPEAK@@*/': src('speak.js'), '/*@@GLOSSARY@@*/': src('glossary.js'), '/*@@FADING@@*/': src('fading.js'), '/*@@CLICKED@@*/': src('clicked.js'), '/*@@WHICH@@*/': src('which.js'), '/*@@FIND@@*/': src('find.js'), '/*@@REVIEW@@*/': src('review.js'),
   '/*@@REGENTS@@*/': regentsData + src('regents.js'), '/*@@APP@@*/': src('app.js') });
 const teacher = fill(src('teacher.html'), { '/*@@CSS@@*/': src('style.css'), '/*@@TEACHER_CSS@@*/': src('teacher.css'), '/*@@PROBLEMS@@*/': src('problems.js'), '/*@@TEACHER@@*/': src('teacher.js') });
 

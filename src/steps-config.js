@@ -59,9 +59,11 @@
     // meaning. For a problem whose answer is a word or a choice (`wordAnswerKinds`, and any problem the engine marks as
     // one a guess can answer) the popover shows the meaning only, never an example, whatever the answer is. An example
     // that looks like the problem is held back too (`alike`): one that shares a number of `digits` or more digits with
-    // the problem, or `shared` or more different numbers (0 turns either rule off).
+    // the problem, or `shared` or more different numbers (0 turns either rule off). `answer`: an example that states a
+    // result (its term's `gives` list in data/glossary.json: "crosses the x-axis at (2, 0)" gives 2) is held back next to
+    // a problem whose answer is just those numbers (false turns it off).
     glossary: { perBlock: 2, dataKinds: ['data'], dataUnits: ['statistics'], wordAnswerKinds: ['classify', 'interpret'],
-      alike: { digits: 2, shared: 3 } },
+      alike: { digits: 2, shared: 3, answer: true } },
     // Graphs (extension 6, Part 4; src/engine.js reads this section through its config getter). A "Graph …" problem whose
     // answer is a curve is finished when every key point of its kind is given (labeled or not) and `points` points of
     // the graph in all, exactly on it: a quadratic its vertex, zeros (when it has real ones) and y-intercept; an
@@ -194,13 +196,26 @@
       // confirm): a mistake together with a tag the flagged line also carries, or a mistake on a main skill.
       //  - "at most" written as "<" is a slip with the boundary, not "at least" for "at most";
       //  - x + 2 = ±√5 written as x = 2 ± √5 has no quadratic formula in it; x + 2 = ±3 solved as x = 5 or x = −1 has
-      //    no factors; (x + 4)(x + 5) written as x² + 20 is not a square.
+      //    no factors; (x + 4)(x + 5) written as x² + 20 is not a square;
+      //  - one problem by its id: x/d = p − 6 written as x = dp − 6 is a multiplication that missed a term: nothing is
+      //    divided, so "Divided only some of the terms" does not say what happened.
       loose: [
         { mistake: 'inequality-words', tag: 'endpoint' },
         { mistake: 'neg-b-dropped', skill: 'quad-complete-square' },
         { mistake: 'zero-product', skill: 'quad-sqrt-binomial' },
-        { mistake: 'square-binomial', skill: 'expr-binomial-product' }
-      ]
+        { mistake: 'square-binomial', skill: 'expr-binomial-product' },
+        { mistake: 'divide-one-term', id: 'pool-lin-literal-coef-6' }
+      ],
+      // The move named on the side-by-side ("The move: ...") for the items where the planner's reading of the line does
+      // not fit the step (hand-checked; a data/moves.json id per problem id). The fresh problem is still found by the
+      // planner's move. (x − 5)² − 4 = 12 to (x − 5)² = 16 adds 4 to both sides; 5√3 − 2√3 puts like radicals
+      // together; x² − 4x + 17 written with (x² − 4x + 4) completes the square; −3y ≤ −6 + 3x is divided by −3.
+      moveNames: {
+        'pool-quad-sqrt-binomial-4': 'undo-add-sub',
+        'pool-num-add-sub-radicals-4': 'combine-like-terms',
+        'pool-quad-vertex-form-convert-1': 'complete-square',
+        'pool-sys-ineq-graph-8': 'undo-mult-div'
+      }
     },
     // "Read aloud" (six improvements, Part 1, item 1; src/speak.js): the browser's own speechSynthesis reads a card,
     // with a voice that is on the device only (a cloud voice would send the text away). `rate` is the speed (1 is the
@@ -208,6 +223,50 @@
     // `voiceWaitMs` have passed, then decides whether the button shows. `prefer` is the order of voice languages to
     // try for each page language (a short tag such as 'en' means any voice of that language). A long text is spoken in
     // pieces of at most about `maxChars` characters, cut at sentence ends.
-    speech: { rate: 0.9, voiceWaitMs: 1500, maxChars: 220, prefer: { en: ['en-US', 'en'], es: ['es-US', 'es-MX', 'es'] } }
+    speech: { rate: 0.9, voiceWaitMs: 1500, maxChars: 220, prefer: { en: ['en-US', 'en'], es: ['es-US', 'es-MX', 'es'] } },
+    // "Today's session" (six improvements, Part 2, item 5; src/session.js): one ready-made session on one target skill
+    // (the check-up's first starting-point skill that is not done, else the next skill on the path). Every number and
+    // list here is a proposal: change it here, never in src/session.js or src/app.js.
+    //  - steps: the order of the steps that can happen; a step with nothing to do is left out (no review due, no
+    //    worked example, no done related skill, no problem left). 'mixed' is the interleaved problem (one problem of an
+    //    already-done related skill): it sits right before the exit question.
+    //  - review: the review questions at the start (the questions themselves are src/review.js's); practice: the
+    //    problems of the target skill; interleave: the problems mixed in from done related skills (one per skill).
+    //  - line: the progress line names at most `max` steps, in `order`; the mixed problem shows as part of `mixedAs`.
+    //    No timer and no minutes anywhere.
+    //  - targetStatuses: a skill can be the target only while its status is one of these (never a done, locked or
+    //    coming-soon skill).
+    //  - levels: the level each practice problem aims for, easy to harder (the nearest level the skill still has, a
+    //    lower one first; with more practice problems than entries the last entry repeats), and the level of the exit
+    //    question and of the mixed problem (2: a typical problem, never harder than what was just practiced).
+    //  - finish: when the target skill has no attempts yet, practice problem 1 is a "Finish" problem, line 1 done for
+    //    the student from the problem's own solution; only a problem whose solution has at least `minLines` lines
+    //    (and whose line 1 the math engine calls right and not finished) can be one.
+    //  - exit, "One more on your own": the question is decided on its first Check.
+    //      ask: 'once' = Check is never switched off; a first press with no "How sure are you?" pick asks once and
+    //        checks nothing; the next press checks anyway. 'required' = no check until she picks; 'optional' = never asks.
+    //      unfinishedTries: a first Check that finds every line right but the problem not finished says so once and is
+    //        not the deciding Check (as in the check-up; 0 makes the very first Check decide whatever it finds).
+    //        A line the engine cannot read never decides (as in the check-up).
+    //      guessable: 'last' = a problem a guess can answer (src/tree-config.js diagnostic.guessKinds) is the exit
+    //        question only when the skill has nothing else (the plan marks it); 'never' = then there is no exit question.
+    //      hide: what the page takes away until the first Check that decides (then all of it comes back);
+    //      keep: reading help that stays the whole time.
+    //  - confidence: the three picks of "How sure are you about this answer?", most sure first.
+    //  - related: the mixed problem comes from a done prerequisite of the target (nearest first), else, with
+    //    `sameBranch`, another done skill of its branch.
+    session: {
+      steps: ['review', 'learn', 'practice', 'mixed', 'exit'],
+      review: 2, practice: 4, interleave: 1,
+      line: { max: 5, order: ['review', 'learn', 'practice', 'exit', 'done'], mixedAs: 'practice' },
+      targetStatuses: ['open', 'working'],
+      levels: { practice: [1, 2, 2, 3], exit: 2, mixed: 2 },
+      finish: { minLines: 2 },
+      exit: { ask: 'once', unfinishedTries: 1, guessable: 'last',
+        hide: ['hint', 'example', 'whats-next', 'whats-next-idle', 'explore', 'picture-cards', 'coach', 'find'],
+        keep: ['glossary', 'read-aloud'] },
+      confidence: ['very', 'kind', 'not-very'],
+      related: { sameBranch: true }
+    }
   };
 }));

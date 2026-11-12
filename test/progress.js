@@ -596,6 +596,13 @@ ok(Object.keys(sx).sort().join() === 'lastMove,lastPrev,recent,skills' && Object
   K = ho(many, {});
   ok(K.recheck.length === 5 && K.short.recheck.join() === K.recheck.slice(0, 3).join() && K.short.recheckMore === 2, `item 5: five skills to recheck: three named, two counted (${K.short.recheck} + ${K.short.recheckMore})`);
   ok(ho(many, {}, { config: { short: { recheck: { show: 5 } } } }).short.recheckMore === 0, 'config: how many skills the closed card names');
+  // "Today's session" (extra.recheck): its target skill goes on the list whatever its record says, in front, once; an id
+  // that is not in the catalog, or not a string, is left out; nothing else on the card changes
+  K = ho(many, { recheck: [LIN, 'no-such-skill', 7, LIN] });
+  ok(K.recheck.length === 6 && K.recheck[0] === LIN && K.recheck.slice(1).join() === ho(many, {}).recheck.join() && K.short.recheck[0] === LIN && K.short.recheckMore === 3, `extra.recheck: the session's target skill is first on "Recheck on paper another day" (${K.recheck})`);
+  K = ho(many, { recheck: ['found-gcf'] });
+  ok(K.recheck.length === 5 && K.recheck[0] === 'found-gcf' && K.recheck.filter((x) => x === 'found-gcf').length === 1, 'extra.recheck: a skill already on the list moves to the front and is named once');
+  ok(ho(P.init(), { recheck: [LIN] }).recheck.join() === LIN && ho(P.init(), { recheck: [LIN] }).rows.length === 0 && ho(P.init(), { recheck: 'x' }).recheck.length === 0, 'extra.recheck: no record needed; it adds no row; anything but a list is nothing');
   // every feature at once: five items, never more; ids, counts and codes only; pure
   const allX = Object.assign({ checkup: CU, exit: { id: LIN, ok: false }, warmups: [{ skill: LIN, mistake: 'distribute-partial', cleared: false }] }, came(3, 1), { rapid: { [LIN]: 3 } });
   const fullState = solve(many, [LIN], 'p9', [{ kind: 'hint-5', asked: true }]);

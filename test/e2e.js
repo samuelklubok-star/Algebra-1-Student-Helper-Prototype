@@ -1487,12 +1487,14 @@ async function quickChecks(browser) {
     await qcOpen(page);
     await page.click('#qc-start');
     await qcDrive(page, (x) => (x.kind === 'card' ? 'new' : x.kind === 'question' ? 'miss' : x.kind === 'anyway' ? 'skip' : 'next'), 40);
-    ok('quick: "New to me" everywhere: n = 0 done screen, one big Start here, no score or count of misses', (await text(page, '#qc-done')) === 'Your tree is ready. We picked a good place to start.' &&
-      (await text(page, '#qc-go')).includes('Start here:') && !/\d+ (missed|wrong)|score|\d+ of \d+ right/i.test(await text(page, '#tree-diag')), await text(page, '#tree-diag'));
+    // (step P: the skill is named "Your starting point: …" and the one primary button starts today's session on it)
+    ok('quick: "New to me" everywhere: n = 0 done screen, "Your starting point: …" and one big "Start today\'s session", no score or count of misses', (await text(page, '#qc-done')) === 'Your tree is ready. We picked a good place to start.' &&
+      (await text(page, '#qc-start-point')).includes('Your starting point: ') && (await text(page, '#qc-go')).includes('Start today’s session') && !(await text(page, '#tree-diag')).includes('Start here') &&
+      !/\d+ (missed|wrong)|score|\d+ of \d+ right/i.test(await text(page, '#tree-diag')), await text(page, '#tree-diag'));
     await page.click('#qc-teacher');
     const card = await text(page, '#ho-card-qc');
     ok('quick: "Show your teacher" before any problem is finished: the card with the check-up row and a line to copy', card.includes('Check-up') && card.includes('Starting at:') && card.includes('(new to them)') &&
-      card.includes('teach this move from the start, then watch one problem') && /Start here: .+ \(new to them\); also: .+; checked once, recheck another day: none/.test(card), card);
+      card.includes('teach this move from the start, then watch one problem') && /Starting point: .+ \(new to them\); also: .+; checked once, recheck another day: none/.test(card), card);
     ok('quick: the card never shows the tutor-only lines', !card.includes('Picked I can do this') && !card.includes('Picked New to me'), card);
     await ctx.close();
     // n ≥ 1: an honest strong student
@@ -1507,7 +1509,7 @@ async function quickChecks(browser) {
     ok('quick: other places to start are collapsed', !others || !(await p2.$eval('#qc-others', (d) => d.open)));
     await p2.click('#qc-close');
     const starts = await p2.evaluate(() => Array.from(document.querySelectorAll('[data-start-here]')).map((b) => ({ id: b.dataset.id, st: b.dataset.status, label: b.getAttribute('aria-label') })));
-    ok('quick: Start here on the tree, in words, never on a locked skill, at most 3', starts.length >= 1 && starts.length <= 3 && starts.every((x) => (x.st === 'open' || x.st === 'working') && /Start here\. A good place to start\./.test(x.label)), JSON.stringify(starts));
+    ok('quick: Start here on the tree, in words, never on a locked skill, at most 3', starts.length >= 1 && starts.length <= 3 && starts.every((x) => (x.st === 'open' || x.st === 'working') && /Your starting point\. A good place to start\./.test(x.label)), JSON.stringify(starts));
     const hudNext = await p2.$eval('.hud-next', (e) => e.textContent).catch(() => '');
     const firstName = starts.length ? await p2.$eval('[data-start-here] .tree-node__name', (e) => e.textContent) : '';
     ok('quick: "Next on your path" is the first Start here skill', !!firstName && hudNext.includes(firstName), hudNext + ' / ' + firstName);
@@ -1623,7 +1625,7 @@ async function quickChecks(browser) {
     await page.click('#qc-notsure-yet');
     await qcMiss(page).catch(() => {});
     await qcDrive(page, (x) => (x.kind === 'card' ? 'new' : x.kind === 'question' ? 'miss' : x.kind === 'anyway' ? 'skip' : 'next'), 40);
-    ok('quick, Spanish: the done screen and Start here', (await text(page, '#qc-go')).includes('Empieza aquí:'), await text(page, '#tree-diag'));
+    ok('quick, Spanish: the done screen: "Tu punto de partida: …" and "Empezar la sesión de hoy"', (await text(page, '#qc-start-point')).includes('Tu punto de partida: ') && (await text(page, '#qc-go')).includes('Empezar la sesión de hoy') && !(await text(page, '#tree-diag')).includes('Empieza aquí'), await text(page, '#tree-diag'));
     ok('quick: no page errors (Spanish, 320 px)', errors.length === 0, errors.join(' | '));
     await ctx.close();
     for (const mode of ['dark', 'forced']) {
@@ -1656,15 +1658,17 @@ async function quickChecks(browser) {
     await sp.click('#qc-start');
     await qcDrive(sp, (x) => (x.kind === 'card' ? 'can' : x.kind === 'question' ? 'right' : x.kind === 'anyway' ? 'yes' : 'next'), 40);
     const during = sent.length;
-    await sp.click('#qc-go');
+    // (step P: the done screen's big button starts today's session now; this check is about a problem solved outside one)
+    await sp.click('#qc-close');
+    await sp.click('#view-tab-practice');
     await sp.waitForSelector('#row-0', { state: 'visible' });
     const shown = (await text(sp, '#problem-line')).replace(/\s+/g, ' ').trim();
-    // then a plain bank problem solved on the Practice tab (the Start here problem may be a story)
+    // then a plain bank problem solved on the Practice tab
     const prob = require('../src/problems.js').problems.find((x) => /3x \+ 5 − x \+ 2/.test(String(x.text || '')));
     if (prob) { await pickProblem(sp, '3x + 5 − x + 2'); await sp.click('#btn-clear').catch(() => {}); await solveOnPage(sp, prob); await sp.waitForTimeout(400); }
     const events = sent.filter((x) => x.what === 'POST /api/class/event').map((x) => JSON.parse(x.body));
     const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'];
-    ok('class + quick: the check-up sends nothing; a bank problem solved after it (from the Start here problem\'s Practice tab) sends five-field class bodies only', during === 0 && !!prob && events.length >= 1 && sent.every((x) => x.what === 'POST /api/class/event') && events.every((b) => Object.keys(b).every((k) => FIELDS.includes(k))), shown + ' ' + JSON.stringify(sent));
+    ok('class + quick: the check-up sends nothing; a bank problem solved after it on the Practice tab sends five-field class bodies only', during === 0 && !!prob && events.length >= 1 && sent.every((x) => x.what === 'POST /api/class/event') && events.every((b) => Object.keys(b).every((k) => FIELDS.includes(k))), shown + ' ' + JSON.stringify(sent));
     ok('class + quick: no page errors', S1.errors.length === 0, S1.errors.join(' | '));
     await S1.ctx.close();
     await new Promise((r) => server.close(r));
@@ -1716,7 +1720,7 @@ async function handoffShortChecks(browser) {
   const foc = v.items.find((x) => x.kind === 'focus');
   ok('short card: with no flagged skill, the one skill is the check-up\'s first Start here skill, with its reason and one move', !!foc && foc.source === 'checkup' && !!v.firstStart && foc.focus === v.firstStart &&
     foc.text.startsWith('Needs you most: ' + SK(v.firstStart) + ' — where the check-up starts (') && / — try: [a-z0-9]/.test(foc.text), JSON.stringify(foc) + ' / ' + v.firstStart);
-  ok('short card: the full check-up row and the line to copy are inside Details, out of sight while it is closed', v.checkupIn && v.copyIn && !v.copyShown && !v.rowsShown && /^Start here: .+; also: .+; checked once, recheck another day: /.test(v.copy), JSON.stringify({ in: [v.checkupIn, v.copyIn], shown: [v.copyShown, v.rowsShown], copy: v.copy }));
+  ok('short card: the full check-up row and the line to copy are inside Details, out of sight while it is closed', v.checkupIn && v.copyIn && !v.copyShown && !v.rowsShown && /^Starting point: .+; also: .+; checked once, recheck another day: /.test(v.copy), JSON.stringify({ in: [v.checkupIn, v.copyIn], shown: [v.copyShown, v.rowsShown], copy: v.copy }));
   ok('short card: the words the full card had are all still on the card or under Details', ['Finished alone: 0. With help: 0.', 'Recheck on paper another day:', 'Check-up', 'Checked: answered right:', 'Credited from a right answer:', 'Starting at:', 'To copy onto a group sheet:', 'This visit only; nothing here is stored or sent'].every((w) => v.text.includes(w)), v.text);
   const rc = v.items.find((x) => x.kind === 'recheck');
   const named = rc.text.replace(/^Recheck on paper another day: /, '').replace(/; and \d+ more under Details\.$|\.$/, '').split('; ').filter((x) => x && x !== 'none yet');
@@ -1856,6 +1860,13 @@ async function findChecks(browser) {
     return null;
   };
   const wrongLine = (it) => it.lines[it.slip] + ' + 1';   // readable, and not what the line should be
+  // each line's number: its color and the color behind it (the line's own background, else the nearest one behind)
+  const lineNoColors = (page) => page.evaluate(() => Array.from(document.querySelectorAll('#find-lines .find-line')).map((li) => {
+    const no = li.querySelector('.find-line__no');
+    let e = li, bg = getComputedStyle(e).backgroundColor;
+    while (e.parentElement && (bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent')) { e = e.parentElement; bg = getComputedStyle(e).backgroundColor; }
+    return { mark: li.dataset.mark || '', ink: getComputedStyle(no).color, bg, px: parseFloat(getComputedStyle(no).fontSize) };
+  }));
   const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
   const outside = (page, sent) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
 
@@ -1913,6 +1924,8 @@ async function findChecks(browser) {
     await page.waitForSelector('#find[data-phase="label"]');
     v = await view(page);
     await scan('label');
+    const noLight = await lineNoColors(page);
+    ok('find: the line numbers read at 4.5:1 or better, on the marked slip line too (light)', noLight.length === it.lines.length && noLight.some((x) => x.mark === 'slip') && noLight.every((x) => contrast(x.ink, x.bg) >= 4.5), JSON.stringify(noLight.map((x) => x.mark + ' ' + contrast(x.ink, x.bg).toFixed(2))));
     const xpLine = say('en', 'find-xp', { n: XP });
     ok('find: the first tap on the slip line: "You spotted it. The first slip is on line n.", focus on the next step\'s heading, the line marked in words', v.msg === say('en', 'find-spot-yes', { n }) && v.key === 'find-spot-yes' &&
       v.active === 'find-step' && v.step === say('en', 'find-step-2', { n }) && v.status.startsWith(v.msg) && v.lines[it.slip].mark === 'slip' && v.lines[it.slip].text.includes(STR.en['find-mark-slip']) && v.lines.every((l) => l.tag === 'LI'), JSON.stringify({ msg: v.msg, a: v.active, step: v.step, st: v.status, l: v.lines }));
@@ -1948,13 +1961,17 @@ async function findChecks(browser) {
     v = await view(page);
     await scan('fix');
     ok('find: the words are kept on the page ("Your words: …"), then "Write line n the way it should be." with focus on it', v.said === STR.en['find-said-label'] + ' ' + WORDS && v.msg === say('en', 'find-say-kept', { n }) && v.active === 'find-step' && v.step === say('en', 'find-step-4', { n }), JSON.stringify({ said: v.said, msg: v.msg, a: v.active, step: v.step }));
-    const fixBox = await page.evaluate(() => { const i = document.getElementById('find-fix'), k = document.getElementById('find-keys'); return { value: i.value, by: i.getAttribute('aria-labelledby'), keys: k ? k.querySelectorAll('button.key:not(.keys-toggle)').length : 0, keyLabel: k ? k.querySelector('button.key').getAttribute('aria-label') : '' }; });
-    ok('find: the fix box starts as the line was written, is labeled by the step, and has the usual math keys', fixBox.value === it.lines[it.slip] && fixBox.by === 'find-step' && fixBox.keys === 18 && fixBox.keyLabel === 'Insert x', JSON.stringify(fixBox));
+    const fixBox = await page.evaluate(() => { const i = document.getElementById('find-fix'), k = document.getElementById('find-keys'); return { value: i.value, by: i.getAttribute('aria-labelledby'), desc: i.getAttribute('aria-describedby'), keys: k ? k.querySelectorAll('button.key:not(.keys-toggle)').length : 0, keyLabel: k ? k.querySelector('button.key').getAttribute('aria-label') : '' }; });
+    ok('find: the fix box starts as the line was written, is labeled by the step, and has the usual math keys', fixBox.value === it.lines[it.slip] && fixBox.by === 'find-step' && fixBox.desc === null && fixBox.keys === 18 && fixBox.keyLabel === 'Insert x', JSON.stringify(fixBox));
     ok('find: every control on the screen is at least 44 px tall (lines, choices, boxes, keys, buttons)', v.low.length === 0, v.low.join(' | '));
     await tabUntil(page, () => document.activeElement.id === 'find-fix');
     await page.keyboard.press('Enter');
     v = await view(page);
     ok('find: the line checked as it was written is not a try: "Change the part of line n that slipped. Then check your line."', v.phase === 'fix' && v.msg === say('en', 'find-fix-change', { n }) && v.active === 'find-fix' && v.status === v.msg, JSON.stringify({ p: v.phase, msg: v.msg, a: v.active }));
+    // a screen reader hears the feedback once: the status region says it, so the box (which has the focus) does not
+    // carry it as its description too
+    const heard = await page.evaluate(() => { const i = document.getElementById('find-fix'), d = i.getAttribute('aria-describedby'), m = document.getElementById('find-msg'); return { desc: d, descText: d && document.getElementById(d) ? document.getElementById(d).textContent : '', msg: m ? m.textContent : '', status: document.getElementById('path-status').textContent.trim() }; });
+    ok('find: after a check that stays on the fix step the feedback is announced once (the status region; the focused box has no description that repeats it)', heard.msg !== '' && heard.status === heard.msg && heard.desc === null && heard.descText === '', JSON.stringify(heard));
     // the hint: the mistake's built-in question, behind "I'd like a hint"
     ok('find: no hint is on the screen before it is asked for', v.hint === '' && v.hintBtn);
     await tabUntil(page, () => document.activeElement.id === 'find-hint-go');
@@ -1972,12 +1989,12 @@ async function findChecks(browser) {
     v = await view(page);
     ok('find: before the fix step is over, nothing on the screen held the corrected line (the page\'s text, every label, every box, the live regions; scanned at each step)', leaks.length === 0, leaks.join(', ') + ' / ' + it.corrected);
     ok('find: the corrected line is accepted: "Line n checks out now. You fixed it.", focus on the side-by-side heading', v.msg === say('en', 'find-fix-yes', { n }) && v.active === 'find-step' && v.step === say('en', 'find-step-5', { n }), JSON.stringify({ msg: v.msg, a: v.active, step: v.step }));
-    const mv = it.move ? say('en', 'find-side-move', { move: moveOf(it.move, 'en') }) : null;
+    const mv = it.moveName ? say('en', 'find-side-move', { move: moveOf(it.moveName, 'en') }) : null;
     ok('find: the slip line and the student\'s own corrected line side by side, each with its move name; the slip line with its label', !!v.side && v.side.shown === 'false' && v.side.cols.length === 2 &&
       v.side.cols[0][0] === say('en', 'find-side-slip', { n }) && v.side.cols[0][1] === it.lines[it.slip] && (!mv || v.side.cols[0][2] === mv) && v.side.cols[0][v.side.cols[0].length - 1] === labelOf(it.mistake, 'en') &&
       v.side.cols[1][0] === say('en', 'find-side-fixed', { n }) && squash(v.side.cols[1][1]) === squash(it.corrected) && (!mv || v.side.cols[1][2] === mv), JSON.stringify(v.side) + ' ' + mv);
-    const card = (() => { const r = ENG.check(it.text, it.lines.slice(0, it.slip + 1), it.word ? { word: true } : undefined); try { return !!require('../src/explore.js').forMistake(r, { count: 0 }); } catch (e) { return false; } })();
-    ok('find: after the fix a picture shows where one exists (the mistake\'s picture card whenever the like-terms chooser has one)', !card || v.picture, JSON.stringify({ card, pic: v.picture }));
+    // every lin-distribute item has a picture (the area model or the balance), so this fails when fmPicture draws nothing
+    ok('find: after the fix the mistake\'s picture shows (the area model or the balance for this skill)', v.picture === true, JSON.stringify({ item: it.id, pic: v.picture }));
     ok('find: then "Now try one like it on your own." with a button', v.next === STR.en['find-next'] && await page.evaluate(() => !!document.getElementById('find-next')));
     await page.screenshot({ path: path.join(SHOTS, 'find-after.png'), fullPage: true });
     await tabUntil(page, () => document.activeElement.id === 'find-next');
@@ -2048,7 +2065,7 @@ async function findChecks(browser) {
     await page.waitForSelector('#find[data-phase="after"]');
     v = await view(page);
     ok('find: after two tries: "Here are line n as written and line n fixed, side by side." with the slip line, the corrected line and their move names', v.msg === say('en', 'find-fix-shown', { n: bn }) && !!v.side && v.side.shown === 'true' &&
-      v.side.cols[0][1] === b.lines[b.slip] && v.side.cols[1][1] === b.corrected && (!b.move || (v.side.cols[0][2] === say('en', 'find-side-move', { move: moveOf(b.move, 'en') }) && v.side.cols[1][2] === v.side.cols[0][2])) && v.active === 'find-step', JSON.stringify({ msg: v.msg, side: v.side }));
+      v.side.cols[0][1] === b.lines[b.slip] && v.side.cols[1][1] === b.corrected && (!b.moveName || (v.side.cols[0][2] === say('en', 'find-side-move', { move: moveOf(b.moveName, 'en') }) && v.side.cols[1][2] === v.side.cols[0][2])) && v.active === 'find-step', JSON.stringify({ msg: v.msg, side: v.side }));
     await page.click('#find-back');
     await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
     // B2: a line after the slip, then the slip line (found, not on the first tap); then "Show me how"
@@ -2106,8 +2123,9 @@ async function findChecks(browser) {
     await ctx.close();
   }
 
-  // ---- C. progress.findCountsAsSolve: false, a clean round counts nothing; true, it counts like a solve with no help
-  {
+  // ---- C. progress.findCountsAsSolve: false, a clean round counts nothing; true, it counts like a solve with no help.
+  //         And an item that comes round again (a skill with one item) is practice only: no XP, no "Spotted it", no solve.
+  for (const pass of ['repeat', 'counts']) {
     const { page, ctx, errors } = await newPage(browser, {});
     const SK2 = 'found-term-meaning';
     await treeOpen(page, SK2);
@@ -2115,11 +2133,14 @@ async function findChecks(browser) {
     await page.waitForSelector('#row-0', { state: 'visible' });
     const pid = await page.evaluate(() => (document.querySelector('.problem-btn[aria-pressed="true"]') || { dataset: {} }).dataset.id);
     await solveOnPage(page, PDATA.problems.find((p) => p.id === pid));
-    const count = async () => { await treeOpen(page, SK2); const t0 = await text(page, '#tree-details .tree-status__progress'); await page.keyboard.press('Escape'); await page.click('#view-tab-practice'); return t0; };
-    const clean = async () => {
+    const count = async (sk) => { await treeOpen(page, sk || SK2); const t0 = await text(page, '#tree-details .tree-status__progress'); await page.keyboard.press('Escape'); await page.click('#view-tab-practice'); return t0; };
+    // one clean round (first tap on the slip line, the right label, fixed with no hint); what the screen said at the tap
+    const clean = async (sk) => {
       await openList(page);
-      const x = await startRound(page, SK2);
+      const x = await startRound(page, sk || SK2);
       await page.click('#find-line-' + (x.slip + 1));
+      await page.waitForSelector('#find[data-phase="label"]');
+      const at = await view(page);
       await page.click('#find-choices [data-id="' + x.mistake + '"]');
       await page.fill('#find-words', 'say what the part means');
       await page.click('#find-say-go');
@@ -2127,16 +2148,46 @@ async function findChecks(browser) {
       await page.click('#find-fix-go');
       await page.waitForSelector('#find[data-phase="after"]');
       await page.click('#find-back');
+      await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
+      return { item: x.id, n: x.slip + 1, key: at.key, msg: at.msg, xp: at.xp, status: at.status, listed: ((await view(page)).skills.find((k) => k.id === (sk || SK2)) || {}).text || '' };
     };
-    const c0 = await count();
-    await clean();
-    const c1 = await count();
-    await page.evaluate(() => { window.StepCheckTreeConfig.progress.findCountsAsSolve = true; });
-    await clean();
-    const c2 = await count();
     const num = (s) => Number((/\d+/.exec(s) || [NaN])[0]);
-    ok('find: with progress.findCountsAsSolve false a clean round adds no solve; with true it counts like one solve with no help', num(c0) === 1 && c1 === c0 && num(c2) === 2, [pid, c0, c1, c2].join(' | '));
-    ok('find (counts as solve): no page errors', errors.length === 0, errors.join(' | '));
+    if (pass === 'counts') {
+      // a clean round on an item not seen before does count as one solve with no help
+      await page.evaluate(() => { window.StepCheckTreeConfig.progress.findCountsAsSolve = true; });
+      const d0 = await count();
+      const r3 = await clean();
+      const d1 = await count();
+      ok('find: with progress.findCountsAsSolve true a clean round on a new item counts like one solve with no help', r3.key === 'find-spot-yes' && num(d0) === 1 && num(d1) === 2, [pid, d0, d1, JSON.stringify(r3)].join(' | '));
+      ok('find (counts as solve): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+      continue;
+    }
+    ok('find: ' + SK2 + ' has one item, so its second round is the same item again', FND.forSkill(SK2, { es: STR.es.mistakes }).length === 1);
+    const c0 = await count(), x0 = await hudXp(page);
+    const r1 = await clean();
+    const c1 = await count(), x1 = await hudXp(page);
+    ok('find: with progress.findCountsAsSolve false a clean round adds no solve (and pays the XP for the spot)', num(c0) === 1 && c1 === c0 && x1 - x0 === XP && r1.key === 'find-spot-yes' && r1.xp.includes(say('en', 'find-xp', { n: XP })) && r1.listed.includes(say('en', 'find-spotted-count', { n: 1 })), [pid, c0, c1, x0, x1, JSON.stringify(r1)].join(' | '));
+    // the same item again (the skeptic review): she was shown its slip line a moment ago, so finding it now is practice
+    // only: no "Spotted it", no XP, the plain "Yes, the first slip is on line n.", and never a solve
+    await page.evaluate(() => { window.StepCheckTreeConfig.progress.findCountsAsSolve = true; });
+    const r2 = await clean();
+    const c2 = await count(), x2 = await hudXp(page);
+    ok('find: the same item a second time pays no XP and adds no "Spotted it" (still "Spotted it: 1"); the tap gets the plain "Yes, the first slip is on line n."', r2.item === r1.item && x2 === x1 && r2.key === 'find-spot-found' && r2.msg === say('en', 'find-spot-found', { n: r2.n }) && r2.xp === '' && !r2.status.includes('XP') &&
+      r2.listed.includes(say('en', 'find-spotted-count', { n: 1 })) && !/Spotted it: [2-9]/.test(r2.listed), [x1, x2, JSON.stringify(r2)].join(' | '));
+    ok('find: with progress.findCountsAsSolve true, too, a repeat of an item is not a solve', c2 === c0, [c0, c2].join(' | '));
+    // the teacher: the repeat is a row marked "seen before this visit" and is left out of the counts
+    await page.click('#ho-show');
+    const ho2 = await page.evaluate(() => (document.querySelector('#ho-card .ho-find') || {}).textContent || null);
+    await page.click('#ho-close');
+    await page.click('#view-tab-tree');
+    await page.check('#tree-tutor');
+    const tut2 = await page.evaluate(() => { const t = document.getElementById('find-tutor-table'); return t ? { rows: Array.from(t.querySelectorAll('tbody tr')).map((r) => Array.from(r.children).map((z) => z.textContent)), line: document.getElementById('find-tutor-line').textContent } : null; });
+    await page.uncheck('#tree-tutor');
+    await page.click('#view-tab-practice');
+    ok('find (teacher): the repeat is not counted: "spotted 1 of 1; fixed 1." on the card, a tutor row "seen before this visit", and the tutor line says one more round was on an item seen before', ho2 === 'Find the mistake: spotted 1 of 1; fixed 1.' && !!tut2 && tut2.rows.length === 2 &&
+      tut2.rows[0][2] === 'yes, first tap' && tut2.rows[1][2] === 'seen before this visit' && tut2.line.startsWith('Find the mistake: spotted 1 of 1 on the first tap; fixed 1 alone') && tut2.line.includes('1 more round on an item seen before this visit (not counted)'), JSON.stringify({ ho2, tut2 }));
+    ok('find (an item again): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
 
@@ -2200,7 +2251,7 @@ async function findChecks(browser) {
     v = await view(page); fit('after', v);
     ok('find (es, 320): nothing on the screen held the corrected line before the fix step was over', leaks.length === 0, leaks.join(', '));
     ok('find (es, 320): the side-by-side in Spanish with the move\'s Spanish name', v.msg === say('es', 'find-fix-yes', { n }) && v.side.cols[0][0] === say('es', 'find-side-slip', { n }) && v.side.cols[1][0] === say('es', 'find-side-fixed', { n }) &&
-      (!it.move || v.side.cols[0][2] === say('es', 'find-side-move', { move: moveOf(it.move, 'es') })) && v.side.cols[0][v.side.cols[0].length - 1] === labelOf(it.mistake, 'es') && v.next === STR.es['find-next'], JSON.stringify(v.side));
+      (!it.moveName || v.side.cols[0][2] === say('es', 'find-side-move', { move: moveOf(it.moveName, 'es') })) && v.side.cols[0][v.side.cols[0].length - 1] === labelOf(it.mistake, 'es') && v.next === STR.es['find-next'], JSON.stringify(v.side));
     await page.screenshot({ path: path.join(SHOTS, 'find-es-320-after.png'), fullPage: true });
     ok('find (es, 320): no sideways scroll at any step', wide.length === 0, wide.join(' | '));
     ok('find (es, 320): every control at least 44 px tall at every step', low.length === 0, low.join(' | '));
@@ -2236,6 +2287,10 @@ async function findChecks(browser) {
       return { slipBorder: css(slip, 'borderTopColor'), okBorder: css(okL, 'borderTopColor'), slipBg: css(slip, 'backgroundColor'), okBg: css(okL, 'backgroundColor'), ink: css(okL, 'color'), hl, moving,
         slipWords: slip.querySelector('.find-line__mark').textContent, okWords: okL.querySelector('.find-line__mark').textContent, choiceBg: css(document.querySelector('button.find-choice'), 'backgroundColor') };
     });
+    if (mode === 'dark') {
+      const noDark = await lineNoColors(page);
+      ok('find (dark): the line numbers read at 4.5:1 or better, on the marked slip line too', noDark.some((z) => z.mark === 'slip') && noDark.some((z) => z.mark === 'checks-out') && noDark.every((z) => contrast(z.ink, z.bg) >= 4.5), JSON.stringify(noDark.map((z) => z.mark + ' ' + contrast(z.ink, z.bg).toFixed(2))));
+    }
     if (mode === 'dark') ok('find (dark): the lines and choices take the dark sheet color with light ink; the slip line still stands apart, and says so in words', look.okBg === 'rgb(21, 28, 38)' && look.choiceBg === 'rgb(21, 28, 38)' && look.ink === 'rgb(231, 236, 243)' && look.slipBg !== look.okBg && look.slipWords.includes(STR.en['find-mark-slip']) && look.okWords.includes(STR.en['find-mark-ok']), JSON.stringify(look));
     else ok('find (forced colors): the slip line\'s border is the system highlight, the other lines\' the text color, and each mark is words', look.slipBorder === look.hl && look.okBorder !== look.hl && look.slipWords.includes(STR.en['find-mark-slip']) && look.okWords.includes(STR.en['find-mark-ok']), JSON.stringify(look));
     ok('find (' + mode + ', reduced motion): nothing on the screen moves', look.moving === 0, String(look.moving));
@@ -2504,14 +2559,66 @@ async function speakChecks(browser) {
     from = (await speech(page)).spoken.length;
     await page.click(btn('find'));
     sp = await speech(page);
-    const work = await page.evaluate(() => [document.getElementById('find-intro').textContent, document.getElementById('find-problem').textContent].concat(
-      Array.from(document.querySelectorAll('#find-lines .find-line')).map((l) => 'Line ' + l.dataset.line + ': ' + l.querySelector('.find-line__text').textContent)).join('\n'));
-    ok('speak: it reads "Here is a student’s work.", the problem and each line by its number', said(sp, from, 'en', work) && work.split('\n').length >= 4 && /^Here is a student’s work\.\n/.test(work) && /\nLine 1: /.test(work), detail(sp, from, 'en', work));
+    // what the sheet shows, read by the check itself: the intro, the problem, the step's words where they are on screen
+    // (before the lines while a line is looked for, after them later), each line by its number with its mark in words,
+    // the choices while one is picked, and the open hint without its tag
+    const sheet = (page) => page.evaluate(() => {
+      const el = (id) => document.getElementById(id), tx = (e) => (e ? e.textContent.replace(/\s+/g, ' ').trim() : '');
+      const phase = el('find').dataset.phase, step = tx(el('find-step'));
+      const lines = Array.from(document.querySelectorAll('#find-lines .find-line')).map((l) => {
+        const mk = l.querySelector('.find-line__mark'), words = mk ? Array.from(mk.childNodes).filter((x) => !(x.nodeType === 1 && x.getAttribute('aria-hidden') === 'true')).map((x) => x.textContent).join('').trim() : '';
+        return 'Line ' + l.dataset.line + ': ' + l.querySelector('.find-line__text').textContent + (words ? ', ' + words : '');
+      });
+      const choices = phase === 'label' ? Array.from(document.querySelectorAll('#find-choices .find-choice__text')).map(tx) : [];
+      const hint = tx(document.querySelector('#find-hint .hint-text'));
+      return { phase, step, choices, hint, text: [tx(el('find-intro')), tx(el('find-problem'))].concat(phase === 'spot' ? [step] : [], lines, phase === 'spot' ? [] : [step], choices, hint ? [hint] : []).join('\n') };
+    });
+    let sh = await sheet(page);
+    const work = sh.text;
+    ok('speak: it reads "Here is a student’s work.", the problem, "Tap the line where the first slip is." and each line by its number', said(sp, from, 'en', work) && work.split('\n').length >= 5 && /^Here is a student’s work\.\n/.test(work) && /\nLine 1: /.test(work) &&
+      work.split('\n')[2] === STR.en['find-step-1'], detail(sp, from, 'en', work));
     c0 = sp.cancels;
-    const wrongTap = await page.evaluate(() => { const b = Array.from(document.querySelectorAll('button.find-line')); return b[b.length - 1].id; });
+    const findItem = await page.getAttribute('#find', 'data-item');
+    const fit = require('../src/find.js').item(PDATA.problems.find((p) => p.id === findItem), { es: STR.es.mistakes }), slipNo = fit.slip + 1;
+    const wrongTap = await page.evaluate((n) => { const b = Array.from(document.querySelectorAll('button.find-line')).filter((x) => x.dataset.line !== String(n)); return b[b.length - 1].id; }, slipNo);
     await page.click('#' + wrongTap);
     await page.waitForFunction((c) => window.__speech.cancels > c, c0);
     ok('speak: a tap on a line (the sheet changed) cancels the reading', (await buttons(page)).every((b) => !b.on));
+    // the step in hand is read too (the skeptic review): "What happened on line n?" with its three choices, the most
+    // reading on the sheet, then the fix step's words and the hint once it is open. One button still.
+    await page.click('#find-line-' + slipNo);
+    await page.waitForSelector('#find[data-phase="label"]');
+    from = (await speech(page)).spoken.length;
+    await page.click(btn('find'));
+    sp = await speech(page);
+    sh = await sheet(page);
+    const heardLabel = sp.spoken.slice(from).map((u) => u.text).join(' ');
+    ok('speak: while a choice is picked it reads the question "What happened on line n?" and the three choices in their words, after the lines with their marks', said(sp, from, 'en', sh.text) && sh.step === fill('en', 'find-step-2', { n: slipNo }) && sh.choices.length === 3 &&
+      heardLabel.includes(SP.say(sh.step, 'en')) && sh.choices.every((c) => c.length > 5 && heardLabel.includes(SP.say(c, 'en'))) && heardLabel.includes(STR.en['find-mark-slip']) && (await buttons(page)).length === 1, detail(sp, from, 'en', sh.text));
+    await page.click(btn('find'));   // a second press stops
+    await page.click('#find-choices [data-id="' + fit.mistake + '"]');
+    await page.fill('#find-words', 'multiply every part');
+    await page.click('#find-say-go');
+    await page.waitForSelector('#find[data-phase="fix"]');
+    from = (await speech(page)).spoken.length;
+    await page.click(btn('find'));
+    sp = await speech(page);
+    sh = await sheet(page);
+    ok('speak: at the fix step it reads "Write line n the way it should be." (no choices any more, no hint before it is asked for)', said(sp, from, 'en', sh.text) && sh.step === fill('en', 'find-step-4', { n: slipNo }) && sh.choices.length === 0 && sh.hint === '' &&
+      sp.spoken.slice(from).map((u) => u.text).join(' ').includes(SP.say(sh.step, 'en')), detail(sp, from, 'en', sh.text));
+    c0 = sp.cancels;
+    await page.click('#find-hint-go');
+    await page.waitForSelector('#find-hint');
+    await page.waitForFunction((c) => window.__speech.cancels > c, c0);
+    ok('speak: opening the hint (the sheet changed) cancels the reading', (await buttons(page)).every((b) => !b.on));
+    from = (await speech(page)).spoken.length;
+    await page.click(btn('find'));
+    sp = await speech(page);
+    sh = await sheet(page);
+    const heardHint = sp.spoken.slice(from).map((u) => u.text).join(' ');
+    ok('speak: once the hint is open the one button reads it too, in its own words and without its "Hint" tag', said(sp, from, 'en', sh.text) && sh.hint.length > 20 && heardHint.includes(SP.say(sh.hint, 'en')) && !/\bHint\b/.test(heardHint.replace(SP.say(sh.hint, 'en'), '')) &&
+      (await buttons(page)).length === 1, detail(sp, from, 'en', sh.text));
+    await page.click(btn('find'));
     await page.click('#find-stop');
 
     // the language switches
@@ -3086,6 +3193,35 @@ async function glossChecks(browser) {
       await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
       await page.waitForSelector('[data-fk="hint-1"]');
       ws = await words(page);
+      // Two dotted words on neighbouring lines (the skeptic review: "paréntesis" right above "términos" in hint 1): each
+      // button is about 50 px tall on a 26 px line, so the boxes overlap; a tap on a word's letters (their middle, their
+      // top and their bottom) must still land on that word's own button, and open its own card.
+      const taps = await page.evaluate(() => {
+        const bs = Array.from(document.querySelectorAll('#feedback-body .hint .gl-term'));
+        const boxes = bs.map((b) => b.getBoundingClientRect());
+        let overlap = false;
+        boxes.forEach((a, i) => boxes.forEach((b, j) => { if (i < j && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) overlap = true; }));
+        const out = bs.map((b) => {
+          b.scrollIntoView({ block: 'center' });
+          const miss = [];
+          Array.from(b.querySelector('.gl-term__w').getClientRects()).forEach((r) => {
+            [['middle', r.top + r.height / 2], ['top', r.top + 2], ['bottom', r.bottom - 2]].forEach((at) => {
+              const hit = document.elementFromPoint(r.left + r.width / 2, at[1]), own = hit ? hit.closest('.gl-term') : null;
+              if (own !== b) miss.push(at[0] + ' -> ' + (own ? own.textContent : hit ? hit.tagName : 'nothing'));
+            });
+          });
+          return { text: b.textContent, term: b.dataset.term || b.getAttribute('data-gl') || '', h: Math.round(b.getBoundingClientRect().height), miss };
+        });
+        return { overlap, out };
+      });
+      ok('gloss, Spanish, 320 px: two dotted words of the hint sit on neighbouring lines with their 44 px boxes overlapping, and a tap on the letters of each word still lands on its own button', taps.out.length >= 2 && taps.overlap && taps.out.every((w) => w.h >= 44 && w.miss.length === 0), JSON.stringify(taps));
+      {
+        const first = await page.evaluate(() => { const b = document.querySelector('#feedback-body .hint .gl-term'); b.scrollIntoView({ block: 'center' }); const r = b.querySelector('.gl-term__w').getClientRects()[0]; return { x: r.left + r.width / 2, y: r.top + r.height / 2, text: b.textContent }; });
+        await page.mouse.click(first.x, first.y);
+        const opened = await page.evaluate(() => { const b = document.querySelector('.gl-term[aria-expanded="true"]'); return b ? b.textContent : null; });
+        ok('gloss, Spanish, 320 px: a tap in the middle of the first word’s letters opens that word’s own card', opened === first.text && !!(await card(page)), first.text + ' -> ' + opened);
+        await page.keyboard.press('Escape');
+      }
       ok('gloss, Spanish, 320 px: the hint’s Spanish words are marked, at most ' + CFG.perBlock + ' a block, all inside the screen', ws.filter((w) => /hint-text/.test(w.where)).length >= 1 && fine(ws, CFG.perBlock) && ws.every((w) => w.left >= 0 && w.right <= 320) && await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), JSON.stringify(ws));
     }
     ok('gloss, Spanish, 320 px, ' + mode.name + ': nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
@@ -4491,6 +4627,760 @@ async function reviewChecks(browser) {
   }
 }
 
+// ------------------------------------------------ 4zb. "Today's session" (six improvements, Part 2, item 5)
+// One way in: each tab has ONE primary start button (the check-up for a new student; "Start today's session" once the
+// check-up is done or stopped, or a save code is loaded), and the quest box and "Next on your path" open the session.
+// The whole session by keyboard only: Review, Learn, Practice (problem 1 with line 1 "Done for you" for a skill first
+// seen today), the mixed problem right before the last question, "One more on your own" with "How sure are you about
+// this answer?" before Check and no hint, example, What's next, Explore, picture card, coach or Find the mistake until
+// its first Check (all of them back after), then the closing screen. The first Check decides and stays; Check with no
+// pick asks once; "Stop for now" and "Keep going" at a practice problem and at the last question; every skip rule that
+// can be staged (no review due, a skill with attempts, one problem left). The teacher's card (item 2, the recheck list,
+// one clause under Details), the tutor view's rows and its private line. Progress and class messages equal to the same
+// solves outside a session. Nothing stored; Spanish; 320 px; dark; forced colors. E2E_ONLY=session runs these alone.
+async function sessionChecks(browser) {
+  const PDATA = require('../src/problems.js'), RVN = require('../src/review.js'), STR = require('../src/strings.js'), SCODE = require('../src/savecode.js'), ENG = require('../src/engine.js');
+  const SCFG = require('../src/steps-config.js').session, MAPN = require('../data/skills.json');
+  const SK = (id) => SKILL_NAME[id].replace(/\s*\[enrichment\]\s*$/, ''), SKES = (id) => (ES_SKILLS[id] && ES_SKILLS[id].name) || SK(id);
+  const byId = Object.fromEntries(PDATA.problems.map((p) => [p.id, p]));
+  const fill = (lg, key, params) => ENG.fillMessage(STR[lg][key], params);
+  const dayStr = (back) => { const d = new Date(); d.setDate(d.getDate() - (back || 0)); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  const TODAY = dayStr(0), OLD = dayStr(10), ALL = MAPN.map((s) => s.id), TARGET = 'lin-two-step', LIKE = 'found-combine-like-terms';
+  // a save code with every skill done but one: that one skill is the next on the path, so it is the session's skill
+  const codeFor = (day, done) => SCODE.encode({ day: day, done: done, fresh: Object.fromEntries(done.map((id) => [id, day])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
+  const allBut = (x) => ALL.filter((id) => id !== x);
+  const watch = (page) => { const sent = []; page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); }); return sent; };
+  const stored = (page) => page.evaluate(async () => {
+    const dbs = window.indexedDB && indexedDB.databases ? await indexedDB.databases() : [];
+    return { local: Object.keys(localStorage).filter((k) => k !== 'stepcheck-teacher'), session: sessionStorage.length, cookie: document.cookie, dbs: dbs.length };
+  });
+  const clean = (s) => s.local.length === 0 && s.session === 0 && s.cookie === '' && s.dbs === 0;
+  // the session as a person sees it
+  const ss = (page) => page.evaluate(() => {
+    const $ = (id) => document.getElementById(id), b = $('ss-box'), tt = $('ss-step-title'), a = document.activeElement, vis = (e) => !!e && e.getClientRects().length > 0, box = (e) => e.getBoundingClientRect();
+    const sure = $('ss-sure'), tx = (id) => { const e = $(id); return e && vis(e) ? e.textContent : null; };
+    const btns = (root) => Array.from(root.querySelectorAll('button')).filter((x) => vis(x) && !x.classList.contains('gl-term') && !x.classList.contains('key')).map((x) => ({ id: x.id || x.className, words: x.textContent, h: Math.round(box(x).height), left: Math.round(box(x).left), right: Math.round(box(x).right),
+      primary: x.classList.contains('btn--primary'), pressed: x.getAttribute('aria-pressed'), label: x.getAttribute('aria-label') }));
+    const stage = $('ss-stage'), line = $('ss-line');
+    return { hidden: b.hidden, mode: b.dataset.mode, label: b.getAttribute('aria-label'), line: Array.from(b.querySelectorAll('.ss-line__step')).map((x) => ({ id: x.dataset.step, state: x.dataset.state, text: x.textContent, cur: x.getAttribute('aria-current') })),
+      lineLabel: line ? line.getAttribute('aria-label') : null, title: tt ? tt.textContent : null, step: tt ? tt.dataset.step : null, key: tt ? tt.dataset.key || null : null, skill: tt ? tt.dataset.skill || null : null,
+      entry: tx('ss-title'), note: tx('ss-note'), target: $('ss-note') ? $('ss-note').dataset.skill || null : null, notes: Array.from(b.querySelectorAll('#ss-head .ss-note')).map((x) => x.textContent), buttons: btns(b), focus: a ? a.id || a.tagName : null,
+      workHidden: $('work').hidden, fbHidden: $('feedback').hidden, pickHidden: $('pick-panel').hidden,
+      lines: Array.from(document.querySelectorAll('.line-input')).map((x) => x.value), badge: (document.querySelector('.row-badge--done') || {}).textContent || null, problem: $('problem-line').textContent,
+      sure: sure.hidden ? null : { text: sure.textContent, decided: sure.dataset.decided, ask: tx('ss-sure-ask'), note: tx('ss-exit-note'), verdict: tx('ss-exit-verdict'), buttons: btns(sure), group: (sure.querySelector('[role="group"]') || { getAttribute() { return null; } }).getAttribute('aria-labelledby') },
+      skip: vis($('ss-exit-skip')), skipH: vis($('ss-exit-skip')) ? Math.round(box($('ss-exit-skip')).height) : null,
+      help: { next: vis($('btn-next')), example: vis($('btn-example')), sample: vis($('btn-sample')), explore: vis($('btn-explore')), exploreFb: vis($('btn-explore-fb')), offer: vis($('next-offer')), exploreOffer: vis($('explore-offer')),
+        hint: !!document.querySelector('#feedback-body [data-fk="pm-hint"], #feedback-body [data-fk="look-hint"]'), coach: !!document.querySelector('#feedback-body .coach'), card: !!document.querySelector('#feedback-body figure.pm, #feedback-body figure.vz'),
+        photo: vis($('photo')), find: vis($('tab-find')), gloss: document.querySelectorAll('#problem-line .gl-term').length, speak: vis($('speak-area')) },
+      marks: Array.from(document.querySelectorAll('#lines .row')).map((r) => ['ok', 'wrong', 'side', 'unreadable'].filter((s) => r.classList.contains('is-' + s)).join('')),
+      fb: $('feedback-body').textContent, stage: stage && !stage.hidden ? stage.textContent : null, stageButtons: stage && !stage.hidden ? btns(stage) : [],
+      nextFb: vis($('ss-next-fb')), summary: $('session').textContent, right: Math.round(box(b).right), left: Math.round(box(b).left), pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
+  });
+  // the closing screen
+  const closing = (page) => page.evaluate(() => {
+    const $ = (id) => document.getElementById(id), st = $('ss-stage'), tx = (id) => ($(id) ? $(id).textContent : null), map = st.querySelector('svg[role="img"]');
+    return { title: tx('ss-close-title'), sentence: tx('ss-close-sentence'), exit: $('ss-close-sentence') ? $('ss-close-sentence').dataset.exit : null, extra: tx('ss-close-extra'), quest: tx('ss-close-quest'), text: st.textContent,
+      practiced: Array.from(st.querySelectorAll('.ss-practiced__list button')).map((b) => ({ id: b.dataset.id, words: b.textContent, label: b.getAttribute('aria-label'), h: Math.round(b.getBoundingClientRect().height) })),
+      heading: (st.querySelector('.ss-practiced__title') || {}).textContent || null, map: map ? map.getAttribute('aria-label') : null, lit: map ? Array.from(map.querySelectorAll('.is-lit')).map((d) => d.getAttribute('data-id')) : [],
+      buttons: Array.from(st.querySelectorAll('button')).filter((x) => x.getClientRects().length && !x.closest('.ss-practiced') && !x.closest('.ho-card')).map((x) => ({ id: x.id, words: x.textContent, h: Math.round(x.getBoundingClientRect().height) })),
+      focus: document.activeElement ? document.activeElement.id : null, line: Array.from(document.querySelectorAll('#ss-line .ss-line__step')).map((x) => x.dataset.step + ':' + x.dataset.state).join(' '), workHidden: $('work').hidden,
+      summary: $('session').textContent, pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
+  });
+  // the teacher's short card, as shown
+  const cardOf = (page, id) => page.evaluate((cid) => {
+    const c = document.getElementById(cid);
+    if (!c) return null;
+    const shownEl = (e) => e.checkVisibility() && e.getBoundingClientRect().height > 0, d = c.querySelector('details');
+    return { items: Array.from(c.querySelectorAll('.ho-short > li')).filter(shownEl).map((li) => ({ kind: li.dataset.item, text: li.textContent })), open: d ? d.open : null, session: (c.querySelector('.ho-session') || {}).textContent || null,
+      sessionIn: !!(d && c.querySelector('.ho-session') && d.contains(c.querySelector('.ho-session'))), sessionShown: !!c.querySelector('.ho-session') && shownEl(c.querySelector('.ho-session')), text: c.textContent, lang: c.getAttribute('lang'),
+      right: Math.round(c.getBoundingClientRect().right), pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
+  }, id);
+  const tutorRows = async (page) => {
+    if (await page.evaluate(() => document.getElementById('view-tree').hidden)) await page.click('#view-tab-tree');
+    if (!(await page.isChecked('#tree-tutor'))) await page.check('#tree-tutor');
+    return page.evaluate(() => ({ rows: Array.from(document.querySelectorAll('#tree-tutor-summary .ss-tutor li')).map((li) => li.textContent), priv: Array.from(document.querySelectorAll('#tree-tutor-summary .ss-tutor li[data-private="true"]')).map((li) => li.textContent),
+      none: (document.getElementById('ss-tutor-none') || {}).textContent || null, full: (document.querySelector('#ho-card-tutor .ho-session') || {}).textContent || null, recheck: (document.querySelector('#ho-card-tutor .ho-recheck') || {}).textContent || null }));
+  };
+  // the primary start buttons a tab shows now (the Check button is no start button)
+  const primaries = (page, view) => page.evaluate((v) => Array.from(document.querySelectorAll('#view-' + v + ' .btn--primary')).filter((b) => b.getClientRects().length && b.id !== 'btn-check' && !b.closest('#te-drawer, .te-drawer, #tree-details')).map((b) => b.id || b.className), view);
+  const loadCode = async (page, code) => { if (await page.evaluate(() => document.getElementById('view-tree').hidden)) await page.click('#view-tab-tree'); await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); };
+  const fits = (v) => v.pageW <= v.winW && v.right <= v.winW && v.left >= 0 && v.buttons.every((b) => b.right <= v.winW && b.left >= 0);
+  const tall = (list) => list.every((b) => b.h >= 44);
+  const lineStr = (v) => v.line.map((x) => x.id + ':' + x.state).join(' ');
+  // the solution of the session's problem typed in (line 1 stays when it was done for her), then Check
+  const solveHere = async (page, lang) => {
+    const key = await page.getAttribute('#ss-step-title', 'data-key'), p = byId[key], have = await page.$$eval('.line-input', (xs) => xs.map((x) => x.value));
+    if (!(have[0] && have[0].trim())) { await solveOnPage(page, p, lang); return key; }
+    for (let k = 1; k < p.solution.length; k++) { if (!(await page.$('#line-' + k))) await page.click('#btn-add'); await page.fill('#line-' + k, p.solution[k]); }
+    await page.click('#btn-check');
+    return key;
+  };
+  // the lines of a solution with the last one changed to something the checker flags
+  const wrongLines = (p) => { const bad = ['x = 987', '987', 'y = 987', '987x'].find((c) => { const r = ENG.check(p.target || p.text, p.solution.slice(0, -1).concat([c]), p.story ? { word: true } : undefined); return r.ok && r.firstWrong === p.solution.length - 1; }); return bad ? p.solution.slice(0, -1).concat([bad]) : null; };
+  const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } };
+  const openBank = async (page, id) => {
+    const p = byId[id];
+    await page.click('#tab-' + p.topic);
+    if (!(await page.$('.problem-btn[data-id="' + id + '"]'))) await page.click('#more-practice');
+    await page.click('.problem-btn[data-id="' + id + '"]');
+  };
+  // by keyboard: Tab (or Shift+Tab) until the control with this id has the focus (a math word's own stop is stepped over)
+  const tabTo = async (page, id, back) => {
+    const at = () => page.evaluate((x) => !!document.activeElement && document.activeElement.id === x, id);
+    for (let i = 0; i < 60; i++) { if (await at()) return true; await tabKey(page, back); }
+    return at();
+  };
+  const focusId = (page, id) => tabTo(page, id, false), focusBack = (page, id) => tabTo(page, id, true);
+  // by keyboard: the lines typed from line `from` on (a new line starts as a copy: it is typed over), then Check
+  const kbLines = async (page, lines, from) => {
+    await focusId(page, 'line-' + from);
+    for (let k = from; k < lines.length; k++) {
+      await page.keyboard.press('Control+A');
+      await page.keyboard.type(lines[k]);
+      if (k < lines.length - 1) await page.keyboard.press('Enter');
+    }
+    await focusId(page, 'btn-check');
+    await page.keyboard.press('Enter');
+  };
+  const idOf = (list) => list.map((b) => b.id).join();
+
+  // ---- A. one primary start button on each tab, in each state
+  {
+    // a new student (the quick check-up is the page's own): the check-up is the one way in
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+    let v = await ss(page);
+    ok('session, new student: the Practice tab\'s one start button is the check-up\'s ("Start the quick check-up"), in its own box at the top', v.mode === 'checkup' && !v.hidden && v.entry === STR.en['qc-title'] && idOf(v.buttons) === 'ss-checkup' && v.buttons[0].primary &&
+      v.buttons[0].words.includes(STR.en['qc-start']) && v.label === STR.en['qc-aria'] && (await primaries(page, 'practice')).join() === 'ss-checkup' && tall(v.buttons) && !v.pickHidden && !v.workHidden, JSON.stringify(v.buttons) + (await primaries(page, 'practice')));
+    ok('session, new student: no "Start today\'s session" anywhere yet, and no minutes on the button', !(await page.$('#ss-start')) && !/minute/i.test(v.buttons[0].words));
+    await page.click('#view-tab-tree');
+    ok('session, new student: the world map\'s one primary start button is the check-up\'s; "Next on your path" keeps "Practice this skill" as a plain button; no session box', (await primaries(page, 'tree')).join() === 'qc-start' &&
+      await page.evaluate(() => document.getElementById('ss-tree').hidden && !!document.getElementById('hud-practice') && !document.getElementById('hud-practice').classList.contains('btn--primary') && !document.getElementById('ss-path-go') && !document.getElementById('ss-quest-go')), (await primaries(page, 'tree')).join());
+    ok('session: the quest title has no minutes ("Today’s quest")', (await text(page, '#tree-quest h3')).replace(/^\W+/, '') === 'Today’s quest' && !/minute/i.test(await text(page, '#tree-quest')), await text(page, '#tree-quest'));
+    // the Practice tab's button opens the check-up on the tree tab
+    await page.click('#view-tab-practice');
+    await page.focus('#ss-checkup');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#qc-head');
+    ok('session, new student: the Practice tab\'s button opens the check-up on the tree tab, the focus on its first card', await page.evaluate(() => !document.getElementById('view-tree').hidden && document.activeElement.id === 'qc-head' && !!document.getElementById('qc-can')));
+    await page.click('#view-tab-practice');
+    v = await ss(page);
+    ok('session: while the check-up runs, the Practice tab\'s button says "Keep going" and goes back to it', v.mode === 'checkup' && v.buttons[0].words.includes(STR.en['qc-keep-going']) && (await primaries(page, 'practice')).join() === 'ss-checkup');
+    await page.click('#ss-checkup');
+    ok('session: ... and the same card is still open (nothing restarted)', await page.evaluate(() => !document.getElementById('view-tree').hidden && !!document.getElementById('qc-can') && document.getElementById('qc-count').textContent.includes('1')));
+    // "New to me" everywhere: the done screen names the starting point and its one big button starts today's session
+    await qcDrive(page, (x) => (x.kind === 'card' ? 'new' : x.kind === 'question' ? 'miss' : x.kind === 'anyway' ? 'skip' : 'next'), 40);
+    const done = await page.evaluate(() => ({ point: document.getElementById('qc-start-point').textContent, skill: document.getElementById('qc-start-point').dataset.skill, go: document.getElementById('qc-go').textContent, text: document.getElementById('tree-diag').textContent, treeBox: document.getElementById('ss-tree').hidden }));
+    ok('session, after the check-up: the done screen says "Your starting point: {skill}" and its one primary button is "Start today\'s session"', done.point.includes(fill('en', 'qc-start-here', { skill: SK(done.skill) })) && done.point.includes('Your starting point: ') && done.go.includes(STR.en['ss-start']) &&
+      !done.text.includes('Start here') && (await primaries(page, 'tree')).join() === 'qc-go' && done.treeBox, JSON.stringify(done) + (await primaries(page, 'tree')));
+    await page.click('#qc-close');
+    const tree1 = await page.evaluate(() => ({ box: document.getElementById('ss-tree').hidden, note: (document.getElementById('ss-tree-note') || {}).textContent, target: (document.getElementById('ss-tree-note') || { dataset: {} }).dataset.skill, btn: (document.getElementById('ss-start-tree') || {}).textContent,
+      next: document.querySelector('.hud-next').textContent, pathGo: (document.getElementById('ss-path-go') || {}).className, questGo: (document.getElementById('ss-quest-go') || {}).className, hud: !!document.getElementById('hud-practice'), oldQuest: !!document.getElementById('quest-go'),
+      quest: document.getElementById('tree-quest').textContent, qcStart: document.getElementById('qc-start').className, h: ['ss-start-tree', 'ss-path-go', 'ss-quest-go'].map((id) => Math.round(document.getElementById(id).getBoundingClientRect().height)) }));
+    ok('session, after the check-up: the world map\'s one primary start button is "Start today\'s session" (the check-up\'s "again" is a plain one)', (await primaries(page, 'tree')).join() === 'ss-start-tree' && !tree1.box && tree1.btn.includes(STR.en['ss-start']) &&
+      tree1.target === done.skill && tree1.note.includes(SK(done.skill)) && !/btn--primary/.test(tree1.qcStart), JSON.stringify(tree1) + (await primaries(page, 'tree')));
+    ok('session: "Next on your path" and the quest box each show a plain "Open today’s session" button (no "Practice this skill", no "Start the quest"), at least 44 px tall', /btn--ghost/.test(tree1.pathGo) && /btn--ghost/.test(tree1.questGo) && !tree1.hud && !tree1.oldQuest &&
+      tree1.next.includes(STR.en['ss-quest-go']) && tree1.quest.includes(STR.en['ss-quest-go']) && tree1.h.every((x) => x >= 44), JSON.stringify(tree1));
+    ok('session: the session is today\'s quest: the quest names the session\'s skill', tree1.quest.includes(SK(done.skill)) && tree1.next.includes(SK(done.skill)), tree1.quest + ' / ' + tree1.next);
+    const starts = await page.evaluate(() => Array.from(document.querySelectorAll('[data-start-here]')).map((b) => ({ id: b.dataset.id, label: b.getAttribute('aria-label'), tag: (b.querySelector('.tree-node__start') || {}).textContent })));
+    ok('session: the check-up\'s marker on the tree says "Your starting point" (in its label too), never "Start here"', starts.length >= 1 && starts.every((x) => /Your starting point\. A good place to start\./.test(x.label) && x.tag.includes('Your starting point') && !/Start here/.test(x.label)), JSON.stringify(starts));
+    ok('session: the tree\'s lowest tier keeps its own "Start here"', STR.en['tx-tier-0'] === 'Start here' && STR.es['tx-tier-0'] === 'Empieza aquí');
+    await page.click('#view-tab-practice');
+    v = await ss(page);
+    ok('session, after the check-up: the Practice tab\'s one primary start button is "Start today\'s session", with "Not today" beside it and the skill named', v.mode === 'session' && idOf(v.buttons) === 'ss-start,ss-not-today' && v.buttons[0].primary && !v.buttons[1].primary &&
+      v.buttons[0].words.includes('Start today’s session') && v.buttons[1].words === 'Not today' && v.entry === 'Today’s session' && v.target === done.skill && v.note === fill('en', 'ss-intro', { skill: SK(done.skill) }) && (await primaries(page, 'practice')).join() === 'ss-start' && tall(v.buttons), JSON.stringify(v.buttons) + v.note);
+    // "Not today": a kind line, the button stays, nothing else changes
+    await page.click('#ss-not-today');
+    v = await ss(page);
+    ok('session: "Not today": "Okay. Today’s session can wait." (the focus on it), the start button stays, "Not today" is gone, no review card (nothing is old)', v.note === STR.en['ss-put-away'] && v.focus === 'ss-note' && idOf(v.buttons) === 'ss-start' && !(await page.$('#rv-box')), JSON.stringify(v));
+    const tut = await tutorRows(page);
+    ok('session, tutor view: "Offered; the student said “Not today”."', tut.none === 'Offered; the student said “Not today”.' && tut.rows.length === 0, JSON.stringify(tut));
+    ok('session, states: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+
+    // the check-up stopped: the session is the way in too, and "Keep going" (the check-up's) is a plain button
+    const B = await newPage(browser, { mode: 'quick' }), pb = B.page;
+    await qcOpen(pb);
+    await pb.click('#qc-start');
+    await pb.click('#qc-stop');
+    await pb.waitForSelector('#qc-done');
+    ok('session, check-up stopped: the done screen\'s one primary button starts today\'s session; the check-up\'s "Keep going" is a plain one', (await primaries(pb, 'tree')).join() === 'qc-go' && (await text(pb, '#qc-go')).includes(STR.en['ss-start']) && !!(await pb.$('#qc-resume')), (await primaries(pb, 'tree')).join());
+    await pb.click('#qc-close');
+    ok('session, check-up stopped: on the world map "Start today\'s session" is the one primary start button', (await primaries(pb, 'tree')).join() === 'ss-start-tree' && !!(await pb.$('#qc-resume')), (await primaries(pb, 'tree')).join());
+    ok('session, check-up stopped: no page errors', B.errors.length === 0, B.errors.join(' | '));
+    await B.ctx.close();
+
+    // a loaded save code (the full check-up's page): the session at once, on both tabs; the review card's Start is a plain one
+    const C = await newPage(browser, {}), pc = C.page;
+    v = await ss(pc);
+    ok('session, new student (full check-up): the Practice tab\'s button says "Start the check-up" and opens it', v.mode === 'checkup' && v.buttons[0].words.includes(STR.en['diag-start']) && v.label === STR.en['diag-aria']);
+    await pc.click('#ss-checkup');
+    await pc.waitForSelector('#diag-answer');
+    ok('session, new student (full check-up): its first question is open on the tree tab', await pc.evaluate(() => !document.getElementById('view-tree').hidden && document.activeElement.id === 'diag-answer'));
+    await pc.click('#diag-stop');
+    ok('session, full check-up stopped: no "Start today\'s session" box beside its end screen', await pc.evaluate(() => document.getElementById('ss-tree').hidden));
+    await pc.click('#diag-close');
+    ok('session, full check-up stopped and closed: "Start today\'s session" is the world map\'s one primary start button', (await primaries(pc, 'tree')).join() === 'ss-start-tree', (await primaries(pc, 'tree')).join());
+    await C.ctx.close();
+    const D = await newPage(browser, {}), pd = D.page;
+    await loadCode(pd, codeFor(OLD, allBut(TARGET)));
+    await pd.waitForSelector('#rv-box');
+    const treeC = await pd.evaluate(() => ({ target: document.getElementById('ss-tree-note').dataset.skill, rvStart: document.getElementById('rv-start').className, missions: Array.from(document.querySelectorAll('.mission__go')).map((b) => b.className), quest: !!document.getElementById('ss-quest-go'), path: !!document.getElementById('ss-path-go') }));
+    ok('session, after a code load: "Start today\'s session" is the world map\'s one primary start button (the review card\'s Start and the missions\' buttons are plain ones), on the next skill of the path', (await primaries(pd, 'tree')).join() === 'ss-start-tree' && treeC.target === TARGET &&
+      !/btn--primary/.test(treeC.rvStart) && treeC.missions.length >= 1 && treeC.missions.every((c) => !/btn--primary/.test(c)) && treeC.quest && treeC.path, JSON.stringify(treeC) + (await primaries(pd, 'tree')));
+    await pd.click('#view-tab-practice');
+    v = await ss(pd);
+    ok('session, after a code load: the Practice tab\'s one primary start button is "Start today\'s session"', v.mode === 'session' && (await primaries(pd, 'practice')).join() === 'ss-start' && v.target === TARGET, JSON.stringify(v.buttons));
+    ok('session, after a code load: no page errors', D.errors.length === 0, D.errors.join(' | '));
+    await D.ctx.close();
+  }
+
+  // ---- B. the whole session by keyboard only: review due, a skill first seen today, the mixed problem, sure and right
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const sent = watch(page);
+    await loadCode(page, codeFor(OLD, allBut(TARGET)));
+    await page.waitForSelector('#rv-box');
+    const xp0 = Number(await text(page, '#hud-xp'));
+    await focusBack(page, 'view-tab-tree');
+    await page.keyboard.press('ArrowLeft');
+    // "Not today" first: the stand-alone "Quick review" card shows at the top of Practice, and gives way when she starts after all
+    await focusId(page, 'ss-not-today');
+    await page.keyboard.press('Enter');
+    let v = await ss(page);
+    const rvTop = await page.evaluate(() => { const b = document.getElementById('rv-box'); return b ? { slot: b.parentNode.id, phase: b.dataset.phase, start: document.getElementById('rv-start').className } : null; });
+    ok('session, keyboard: "Not today" on the session: the "Quick review" card shows at the top of Practice (its Start a plain button), the focus on "Okay. Today’s session can wait."', !!rvTop && rvTop.slot === 'rv-slot-top' && rvTop.phase === 'offer' && !/btn--primary/.test(rvTop.start) &&
+      v.focus === 'ss-note' && v.note === STR.en['ss-put-away'] && (await primaries(page, 'practice')).join() === 'ss-start', JSON.stringify(rvTop) + v.focus);
+    await focusId(page, 'ss-start');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#ss-stage #rv-answer');
+    v = await ss(page);
+    ok('session, keyboard: Enter on "Start today\'s session": the progress line names the five steps that will happen, Review first, no timer and no minutes', lineStr(v) === 'review:now learn:todo practice:todo exit:todo done:todo' && v.line[0].cur === 'step' &&
+      v.line.map((x) => x.text).join('|') === '●Review (you are here)|○Learn (coming up)|○Practice (coming up)|○One more on your own (coming up)|○Done (coming up)' && v.lineLabel === 'Today’s session, step 1 of 5: Review.' && !/minute|\d+:\d\d/i.test(v.line.map((x) => x.text).join(' ') + v.title), JSON.stringify(v.line) + v.lineLabel);
+    const rv1 = await page.evaluate(() => { const b = document.getElementById('rv-box'), tt = document.getElementById('rv-title'); return { inStage: document.getElementById('ss-stage').contains(b), title: tt.textContent, key: tt.dataset.key, skill: tt.dataset.skill, focus: document.activeElement.id, stop: !!document.getElementById('rv-stop'), top: document.getElementById('rv-slot-top').hidden }; });
+    ok('session, keyboard: the review is the first step, inside the session\'s box: "Question 1 of ' + SCFG.review + '" (the focus on it), on a skill done before; the stand-alone card is gone; the picker and the sheet are out of the way', rv1.inStage && rv1.title === 'Question 1 of ' + SCFG.review && rv1.focus === 'rv-title' &&
+      rv1.skill !== TARGET && rv1.top && !rv1.stop && v.mode === 'run' && v.pickHidden && v.workHidden && v.fbHidden && v.step === 'review' && v.title === 'Review' && idOf(v.buttons.filter((b) => /^ss-/.test(b.id))) === 'ss-stop', JSON.stringify(rv1) + JSON.stringify(v.buttons.map((b) => b.id)));
+    // question 1 right, question 2 not right (its worked lines), then the one more like it
+    await focusId(page, 'rv-answer');
+    await page.keyboard.type(RVN.finalAnswer(byId[rv1.key]));
+    await page.keyboard.press('Enter');
+    await focusId(page, 'rv-next');
+    await page.keyboard.press('Enter');
+    const rv2 = await page.evaluate(() => ({ key: document.getElementById('rv-title').dataset.key, skill: document.getElementById('rv-title').dataset.skill }));
+    await focusId(page, 'rv-answer');
+    await page.keyboard.type(['x = 987', '987', '987x', 'y = 987'].find((c) => RVN.judge({ check: byId[rv2.key].story ? byId[rv2.key].target : byId[rv2.key].text }, c).ok === false));
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#rv-worked');
+    ok('session, review: a miss shows the worked lines; "Practice this skill" and the review\'s own "Stop for now" are not offered inside a session', await page.evaluate(() => !document.getElementById('rv-practice') && !document.getElementById('rv-stop') && document.querySelectorAll('#rv-worked li').length >= 2));
+    await focusId(page, 'rv-next');
+    await page.keyboard.press('Enter');
+    for (let i = 0; i < 2 && await page.$('#ss-stage #rv-answer'); i++) {   // the one more like it (one try), when the skill has another problem
+      const k3 = await page.getAttribute('#rv-title', 'data-key');
+      await focusId(page, 'rv-answer');
+      await page.keyboard.type(RVN.finalAnswer(byId[k3]));
+      await page.keyboard.press('Enter');
+      await focusId(page, 'rv-next');
+      await page.keyboard.press('Enter');
+    }
+    // Learn
+    await page.waitForSelector('#ss-learn-go');
+    v = await ss(page);
+    const learn = await page.evaluate(() => { const st = document.getElementById('ss-stage'); return { cards: st.querySelectorAll('.exm-card').length, steps: st.querySelectorAll('.exm-steps li').length, moves: st.querySelectorAll('.ex-move').length, whys: st.querySelectorAll('.ex-why').length, problem: (st.querySelector('.ex-problem') || {}).textContent, pic: !!st.querySelector('.next-pic svg'), rv: !!document.getElementById('rv-box') }; });
+    ok('session, keyboard: after the review, Learn: the focus on "First, look at one example", one worked example in the page\'s example card (each step with its move and its why), "I read it. Start practicing"', v.step === 'learn' && v.title === STR.en['ss-learn-title'] && v.focus === 'ss-step-title' &&
+      lineStr(v) === 'review:done learn:now practice:todo exit:todo done:todo' && learn.cards === 1 && learn.steps >= 2 && learn.moves >= 2 && learn.whys >= 2 && !learn.rv && idOf(v.stageButtons) === 'ss-learn-go' && v.stageButtons[0].words.includes(STR.en['ss-learn-go']) && v.workHidden && tall(v.stageButtons), JSON.stringify(learn) + JSON.stringify(v.stageButtons));
+    ok('session, Learn: the example is none of the bank\'s problems of the skill (so never a session problem)', !!learn.problem && !PDATA.problems.some((p) => (p.skills || []).includes(TARGET) && learn.problem.replace(/\s+/g, '') === String(p.text || '').replace(/\s+/g, '')), learn.problem);
+    await page.screenshot({ path: path.join(SHOTS, 'session-learn.png'), fullPage: true });
+    await focusId(page, 'ss-learn-go');
+    await page.keyboard.press('Enter');
+    // Practice, problem 1: line 1 done for her
+    v = await ss(page);
+    const m = SCFG.practice + SCFG.interleave, keys = [], p1 = byId[v.key];
+    ok('session, keyboard: Practice, "Problem 1 of ' + m + '" (the focus on the heading): a skill first seen today gets line 1 done for her, with the "Done for you" badge and "Line 1 is done for you. Finish the problem, then press Check my work."', v.step === 'practice' && v.title === 'Practice: Problem 1 of ' + m && v.focus === 'ss-step-title' &&
+      v.skill === TARGET && !!p1 && p1.skills.includes(TARGET) && v.lines.length === 2 && v.lines[0] === p1.solution[0] && v.lines[1] === '' && v.badge.includes(STR.en['fd-badge']) && v.notes.includes(STR.en['fd-partial-start']) && p1.solution.length >= SCFG.finish.minLines && v.marks[0] === 'ok', JSON.stringify(v));
+    ok('session, Practice: the usual sheet with all the usual help ("What’s next?", "See an example", the sample work), the picker out of the way, "Skip this one" and "Stop for now" in the session\'s box', v.help.next && v.help.example && v.help.sample && !v.workHidden && v.pickHidden &&
+      idOf(v.buttons) === 'ss-next,ss-stop' && v.buttons[0].words === STR.en['ss-leave'] && tall(v.buttons), JSON.stringify(v.help) + JSON.stringify(v.buttons));
+    keys.push(v.key);
+    await kbLines(page, p1.solution, 1);
+    await page.waitForSelector('#ss-next-fb');
+    v = await ss(page);
+    ok('session, Practice: solved: the usual feedback ("You solved it"), "What you just practiced" says it had help (line 1 was given), and the session\'s Next sits right under the feedback', v.fb.includes(STR.en['done-t']) && (await text(page, '#tree-strip')).includes(fill('en', 'strip-help', { skill: SK(TARGET) })) &&
+      v.nextFb && v.buttons[0].id === 'ss-next' && v.buttons[0].words.includes(STR.en['ss-next']) && v.buttons[0].primary && !/Try another problem/.test(v.fb), v.fb.slice(0, 200) + (await text(page, '#tree-strip')));
+    await focusId(page, 'ss-next-fb');
+    await page.keyboard.press('Enter');
+    // problem 2: a flagged line first: the usual marks, coach box and hints; then fixed
+    v = await ss(page);
+    const p2 = byId[v.key], bad2 = wrongLines(p2);
+    ok('session, keyboard: Next opens "Problem 2 of ' + m + '" on an empty sheet (no line done for her), the focus on the heading', v.title === 'Practice: Problem 2 of ' + m && v.focus === 'ss-step-title' && v.lines.join('') === '' && !v.badge && !keys.includes(v.key) && !!bad2, JSON.stringify(v.lines) + v.key);
+    keys.push(v.key);
+    await kbLines(page, bad2, 0);
+    await page.waitForSelector('#feedback-body .coach');
+    v = await ss(page);
+    ok('session, Practice: a flagged line gets the usual feedback: the line marked, the coach box with "I’d like a hint"; no Next under it yet', v.marks[bad2.length - 1] === 'wrong' && v.help.coach && v.help.hint && !v.nextFb && v.buttons[0].words === STR.en['ss-leave'], JSON.stringify(v.marks));
+    await focusId(page, 'btn-pm-hint');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('[data-fk="hint-1"]');
+    await page.fill('#line-' + (bad2.length - 1), p2.solution[p2.solution.length - 1]);
+    await page.focus('#btn-check');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#ss-next-fb');
+    await focusId(page, 'ss-next-fb');
+    await page.keyboard.press('Enter');
+    // problems 3 and 4 on her own; then the mixed problem, right before the last question
+    for (let i = 3; i <= SCFG.practice; i++) {
+      v = await ss(page);
+      keys.push(v.key);
+      await kbLines(page, byId[v.key].solution, 0);
+      await page.waitForSelector('#ss-next-fb');
+      await page.focus('#ss-next');   // the Next in the session's box works too
+      await page.keyboard.press('Enter');
+    }
+    ok('session, Practice: the ' + SCFG.practice + ' practice problems are different problems of the skill', new Set(keys).size === SCFG.practice && keys.every((k) => byId[k].skills.includes(TARGET)), keys.join());
+    v = await ss(page);
+    const mixedKey = v.key, mixedSkill = v.skill;
+    ok('session, keyboard: the mixed problem is "Problem ' + m + ' of ' + m + '", from another skill that is already done, with "Here is one from a skill you already finished. Mixing skills helps you remember."; the progress line still says Practice', v.step === 'mixed' && v.title === 'Practice: Problem ' + m + ' of ' + m &&
+      mixedSkill !== TARGET && !byId[mixedKey].skills.includes(TARGET) && byId[mixedKey].skills.includes(mixedSkill) && v.notes.includes(STR.en['ss-mixed-note']) && lineStr(v) === 'review:done learn:done practice:now exit:todo done:todo' && v.focus === 'ss-step-title', JSON.stringify({ k: v.key, s: v.skill, n: v.notes }));
+    await kbLines(page, byId[mixedKey].solution, 0);
+    await page.waitForSelector('#ss-next-fb');
+    await focusId(page, 'ss-next-fb');
+    await page.keyboard.press('Enter');
+    // "One more on your own"
+    v = await ss(page);
+    const exitKey = v.key, pe = byId[exitKey];
+    ok('session, keyboard: right after the mixed problem comes "One more on your own" (the focus on the heading): a new problem of the skill, an empty sheet, its two lines of words', v.step === 'exit' && v.title === STR.en['ss-step-exit'] && v.focus === 'ss-step-title' && v.skill === TARGET && pe.skills.includes(TARGET) &&
+      !keys.includes(exitKey) && exitKey !== mixedKey && v.lines.join('') === '' && v.notes.join('|') === STR.en['ss-exit-intro'] + '|' + STR.en['ss-exit-nohelp'] && lineStr(v) === 'review:done learn:done practice:done exit:now done:todo' && v.lineLabel === 'Today’s session, step 4 of 5: One more on your own.', JSON.stringify(v.notes) + v.key);
+    ok('session, last question: "How sure are you about this answer?" with "Very sure", "Kind of sure", "Not very sure" sits right over Check, and "Not sure yet" beside Check', !!v.sure && v.sure.decided === 'false' && v.sure.ask === STR.en['ss-sure-ask'] && idOf(v.sure.buttons) === 'ss-sure-very,ss-sure-kind,ss-sure-not-very' &&
+      v.sure.buttons.map((b) => b.words.replace(/^[○●]/, '')).join('|') === 'Very sure|Kind of sure|Not very sure' && v.sure.buttons.every((b) => b.pressed === 'false') && v.sure.group === 'ss-sure-ask' && v.skip && (await text(page, '#ss-exit-skip')) === 'Not sure yet' &&
+      await page.evaluate(() => { const s = document.getElementById('ss-sure'), c = document.getElementById('btn-check'), k = document.getElementById('ss-exit-skip'); return !!(s.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING) && c.nextElementSibling === k && !c.disabled; }) && tall(v.sure.buttons) && v.skipH >= 44, JSON.stringify(v.sure));
+    ok('session, last question: until its first Check there is no hint button, no "See an example", no sample work, no "What’s next?", no Explore, no picture card, no coach box, no photo reader and no "Find the mistake"', !v.help.next && !v.help.example && !v.help.sample && !v.help.explore && !v.help.exploreFb &&
+      !v.help.hint && !v.help.coach && !v.help.card && !v.help.photo && !v.help.find && !v.help.offer && !v.help.exploreOffer && idOf(v.buttons) === 'ss-stop', JSON.stringify(v.help));
+    ok('session, last question: the math words and the read-aloud place stay', v.help.gloss >= 1 && v.help.speak, JSON.stringify(v.help));
+    await treeOpen(page, TARGET);
+    const findBefore = await page.evaluate(() => !!document.getElementById('tree-find'));
+    await page.click('#view-tab-practice');
+    v = await ss(page);
+    ok('session, last question: on the tree the skill\'s panel has no "Find the mistake" box; back on Practice the question is still there (switching tabs keeps the place)', !findBefore && v.step === 'exit' && v.key === exitKey && !!v.sure && v.pickHidden, String(findBefore));
+    await page.screenshot({ path: path.join(SHOTS, 'session-last-question.png'), fullPage: true });
+    // Check with no pick: asked once, nothing checked
+    const allButLast = pe.solution.slice(0, -1);
+    await focusId(page, 'line-0');
+    for (let k = 0; k < allButLast.length; k++) { await page.keyboard.press('Control+A'); await page.keyboard.type(allButLast[k]); if (k < allButLast.length - 1) await page.keyboard.press('Enter'); }
+    await focusId(page, 'btn-check');
+    await page.keyboard.press('Enter');
+    v = await ss(page);
+    ok('session, last question: Check with no pick checks nothing and asks once: "First pick how sure you are. Then press Check my work again." (the focus on the question); no line is marked', v.sure.note === STR.en['ss-sure-first'] && v.focus === 'ss-sure-ask' && v.sure.decided === 'false' &&
+      v.marks.every((x) => x === '') && v.fb.includes(STR.en['ready-t']) && !v.help.example && !v.help.hint, JSON.stringify(v.sure) + JSON.stringify(v.marks));
+    // she picks "Not very sure" by keyboard; a Check of unfinished work is not the deciding one
+    await focusId(page, 'ss-sure-not-very');
+    await page.keyboard.press('Enter');
+    v = await ss(page);
+    ok('session, keyboard: the pick is marked in words for a screen reader (aria-pressed) and with a filled mark, and the focus stays on it', v.sure.buttons.map((b) => b.pressed).join() === 'false,false,true' && v.sure.buttons[2].words.startsWith('●') && v.sure.buttons[0].words.startsWith('○') && v.focus === 'ss-sure-not-very', JSON.stringify(v.sure.buttons));
+    if (allButLast.length) {
+      await focusId(page, 'btn-check');
+      await page.keyboard.press('Enter');
+      v = await ss(page);
+      ok('session, last question: a Check of work that is right so far but not finished says only "This is not finished yet. Keep going, then press Check my work.": no marks, nothing decided, the help still away', v.sure.note === STR.en['ss-exit-unfinished'] && v.sure.decided === 'false' && v.marks.every((x) => x === '') &&
+        !v.help.example && !v.help.next && v.fb.includes(STR.en['ready-t']), JSON.stringify(v.sure) + JSON.stringify(v.marks));
+    }
+    // the last line, then the deciding Check
+    await focusBack(page, 'line-' + Math.max(0, allButLast.length - 1));
+    if (allButLast.length) await page.keyboard.press('Enter');
+    await page.keyboard.press('Control+A');
+    await page.keyboard.type(pe.solution[pe.solution.length - 1]);
+    await focusId(page, 'btn-check');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#ss-exit-verdict');
+    v = await ss(page);
+    ok('session, last question: the first Check that finds it finished decides: "You solved it on your first check." (the focus on it), then "Finish today’s session"', v.sure.decided === 'true' && v.sure.verdict.includes(STR.en['ss-exit-right']) && v.focus === 'ss-exit-verdict' && idOf(v.sure.buttons) === 'ss-finish' &&
+      v.sure.buttons[0].words.includes(STR.en['ss-finish']) && !v.skip && tall(v.sure.buttons), JSON.stringify(v.sure));
+    ok('session, last question: after the first Check the usual feedback and help are back (the marks, "You solved it", "See an example", "What’s next?", the sample work)', v.marks.every((x) => x === 'ok') && v.fb.includes(STR.en['done-t']) && v.help.example && v.help.next && v.help.sample && v.notes.length === 0, JSON.stringify(v.help) + JSON.stringify(v.marks));
+    await treeOpen(page, TARGET);
+    ok('session, last question: ... and the skill\'s "Find the mistake" box is back on the tree', await page.evaluate(() => !!document.getElementById('tree-find')));
+    await page.click('#view-tab-practice');
+    // the closing screen
+    await focusId(page, 'ss-finish');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#ss-close-title');
+    let c = await closing(page);
+    ok('session, keyboard: the closing screen: "That’s today’s session" (the focus on it), every step done on the progress line, the sheet put away', c.title === STR.en['ss-close-title'] && c.focus === 'ss-close-title' && c.line === 'review:done learn:done practice:done exit:done done:now' && c.workHidden, JSON.stringify(c));
+    ok('session, closing: "What you just practiced" with the skill lit on its region\'s small map and both skills by name (the session\'s skill first)', c.heading === STR.en['tx-practiced'] && c.practiced.map((x) => x.id).join() === TARGET + ',' + mixedSkill && c.lit.join() === TARGET &&
+      c.map.includes(SK(TARGET)) && c.practiced[0].words.includes(SK(TARGET)) && c.practiced[1].label === fill('en', 'strip-go-aria', { skill: SK(mixedSkill) }) && c.practiced.every((x) => x.h >= 44), JSON.stringify(c.practiced) + c.map);
+    ok('session, closing: ONE sentence about the last question, with "today": "You solved one more on your own today."; and, because she was not very sure, "You weren’t sure, and you solved it on your own."', c.sentence === STR.en['ss-close-right'] && /today/.test(c.sentence) && c.exit === 'right' && c.extra === STR.en['ss-close-unsure'], c.sentence + ' / ' + c.extra);
+    ok('session, closing: never a count of right answers, no "score", and the page\'s own counts are out of the way', !/\d+\s*(of|out of|\/)\s*\d+/.test(c.text) && !/score|right answers|\d+ (right|correct)/i.test(c.text) && c.summary === '', c.text + ' / ' + c.summary);
+    ok('session, closing: the usual ways on: "Show your teacher" and Close, each at least 44 px tall', idOf(c.buttons) === 'ss-teacher,ss-close' && c.buttons[0].words === STR.en['ho-show'] && c.buttons[1].words === STR.en['ss-close-btn'] && tall(c.buttons), JSON.stringify(c.buttons));
+    ok('session, closing: the session is today\'s quest, and it is done', c.quest === null || c.quest.includes(STR.en['game-quest']), String(c.quest));
+    await page.screenshot({ path: path.join(SHOTS, 'session-closing.png'), fullPage: true });
+    // the teacher's card: item 2, the recheck list, one clause under Details
+    await focusId(page, 'ss-teacher');
+    await page.keyboard.press('Enter');
+    const card = await cardOf(page, 'ho-card-ss');
+    const item = (k) => (card.items.find((x) => x.kind === k) || {}).text || '';
+    ok('session, teacher card: item 2 is the last question\'s result as first checked: "Exit question on ' + SK(TARGET) + ': solved on the first check."', card.items.length <= 5 && card.items[1].kind === 'exit' && item('exit') === 'Exit question on ' + SK(TARGET) + ': solved on the first check.' && card.lang === 'en', JSON.stringify(card.items));
+    ok('session, teacher card: the session\'s skill is on "Recheck on paper another day"', item('recheck').includes('Recheck on paper another day: ') && item('recheck').includes(SK(TARGET)), item('recheck'));
+    ok('session, teacher card: under Details (closed), one clause: the skill, "first seen in the app today", the review, practice alone and with help, how sure she felt', card.open === false && card.sessionIn && !card.sessionShown &&
+      /^Today's session on Solve a two-step linear equation \(first seen in the app today\): review: still got it 1, needs a refresh 1; practice alone 2, with help 2; before checking the exit question the student felt not very sure\.$/.test(card.session), String(card.session));
+    ok('session, teacher card: nothing private on it', !/Private|very sure, but/.test(card.text), card.text);
+    await page.keyboard.press('Shift+Tab');   // from the card's title back to "Show your teacher"
+    await focusId(page, 'ss-close');
+    await page.keyboard.press('Enter');
+    v = await ss(page);
+    ok('session, keyboard: Close: the usual page is back (the picker, the sheet, "Try another problem"), the focus on "Pick a problem"', v.mode === 'session' && !v.pickHidden && !v.workHidden && v.focus === 'pick-title' && v.sure === null && /Try another problem/.test(v.fb), JSON.stringify({ m: v.mode, f: v.focus }));
+    // the tutor view: the full rows
+    const tut = await tutorRows(page);
+    ok('session, tutor view: the full rows: the target skill ("first seen in the app today"), the review by skill, practice alone / with help with "line 1 done by the app", the mixed problem, the last question, how sure', tut.rows.length === 6 &&
+      tut.rows[0] === 'Target skill: ' + SK(TARGET) + ' (first seen in the app today).' && /^Review: still got it 1, needs a refresh 1 \(.+: still got it; .+: needs a refresh\)\.$/.test(tut.rows[1]) && tut.rows[1].includes(SK(rv1.skill) + ': still got it') && tut.rows[1].includes(SK(rv2.skill) + ': needs a refresh') &&
+      tut.rows[2] === 'Practice: alone 2, with help 2 (of 4); problem 1 had line 1 done by the app.' && tut.rows[3] === 'Mixed in from ' + SK(mixedSkill) + ': solved alone.' && tut.rows[4] === 'Exit question: solved on the first check.' && tut.rows[5] === 'Before checking, the student felt: not very sure.', JSON.stringify(tut.rows));
+    ok('session, tutor view: no private line when the last question was solved; the full card carries the clause and the recheck list', tut.priv.length === 0 && /^Today's session on /.test(tut.full) && tut.recheck.includes(SK(TARGET)), JSON.stringify(tut));
+    ok('session: the quest box says the quest is done', (await text(page, '#tree-quest')).includes(fill('en', 'quest-done', { xp: require('../src/tree-config.js').game.xp.quest })), await text(page, '#tree-quest'));
+    ok('session: the XP went up (the review\'s right answer, the solves, the quest); nothing was taken away', Number(await text(page, '#hud-xp')) > xp0);
+    ok('session: nothing was sent anywhere, and nothing is stored', sent.length === 0 && clean(await stored(page)), sent.join() + JSON.stringify(await stored(page)));
+    ok('session, keyboard: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- C. a skill with attempts and no review due; Stop and Keep going; a first Check that is not right stays "not yet"
+  {
+    // (the idle offer of "What's next?" comes after 1 second here, so its absence before the first Check can be seen)
+    const IDLE = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckStepsConfig"); let c; Object.defineProperty(window, "StepCheckStepsConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.next) v.next.idleSeconds = 1; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+    const { page, ctx, errors } = await newPage(browser, { mock: true, init: IDLE });
+    await loadCode(page, codeFor(TODAY, allBut(TARGET)));
+    ok('session, no review due: a code made today brings no review card', !(await page.$('#rv-box')));
+    // one problem of the skill tried (a flagged line) before the session: the skill has attempts
+    const pre = PDATA.problems.find((p) => p.skills[0] === TARGET && !p.story && !p.pool && wrongLines(p));
+    await page.click('#view-tab-practice');
+    await openBank(page, pre.id);
+    await typeLines(page, wrongLines(pre));
+    await page.click('#btn-check');
+    await page.waitForSelector('.row.is-wrong');
+    // the quest box opens the session
+    await page.click('#view-tab-tree');
+    await page.click('#ss-quest-go');
+    await page.waitForSelector('#ss-learn-go');
+    let v = await ss(page);
+    ok('session, skip rule (no review due): the quest box\'s button starts it on the Practice tab, and the progress line has four steps, Learn first', await page.evaluate(() => !document.getElementById('view-practice').hidden) && lineStr(v) === 'learn:now practice:todo exit:todo done:todo' &&
+      v.lineLabel === 'Today’s session, step 1 of 4: Learn.' && v.step === 'learn' && v.focus === 'ss-step-title', lineStr(v) + ' ' + v.lineLabel);
+    await page.click('#ss-learn-go');
+    v = await ss(page);
+    const k1 = v.key;
+    ok('session, skip rule (a skill with attempts): problem 1 is a plain problem: an empty sheet, no "Done for you", no "Line 1 is done for you"', v.step === 'practice' && v.lines.join('') === '' && !v.badge && !v.notes.includes(STR.en['fd-partial-start']), JSON.stringify(v));
+    // "Stop for now" at a practice problem: the usual page, the place kept; "Keep going" picks it up with her work
+    const part = byId[k1].solution[0];
+    await page.fill('#line-0', part);
+    await page.click('#ss-stop');
+    v = await ss(page);
+    ok('session: "Stop for now" at a practice problem: the usual page is back (the picker), with "You stopped for now. Your place is kept for this visit." and "Keep going" (the focus on it); her line is still on the sheet', v.mode === 'session' && !v.pickHidden && v.note === STR.en['ss-stopped'] &&
+      idOf(v.buttons) === 'ss-keep-going' && v.buttons[0].primary && v.focus === 'ss-keep-going' && v.lines[0] === part && (await primaries(page, 'practice')).join() === 'ss-keep-going' && v.line.length === 0, JSON.stringify(v.buttons) + v.focus);
+    await page.click('#view-tab-tree');
+    ok('session, stopped: the world map\'s one start button says "Keep going" too', (await primaries(page, 'tree')).join() === 'ss-start-tree' && (await text(page, '#ss-start-tree')).includes(STR.en['ss-keep-going']) && (await text(page, '#ss-tree-note')) === STR.en['ss-stopped']);
+    await page.click('#ss-start-tree');
+    v = await ss(page);
+    ok('session: "Keep going": the same problem, her line still there, nothing repeated, the focus on the heading', v.mode === 'run' && v.key === k1 && v.title === 'Practice: Problem 1 of ' + (SCFG.practice + SCFG.interleave) && v.lines[0] === part && v.focus === 'ss-step-title' && v.pickHidden &&
+      await page.evaluate(() => !document.getElementById('view-practice').hidden), JSON.stringify({ k: v.key, l: v.lines, f: v.focus }));
+    await solveHere(page);
+    await page.click('#ss-next-fb');
+    // problem 2: a problem opened from the tree (a mission) stops the session for now; "Keep going" comes back to problem 2
+    v = await ss(page);
+    const k2 = v.key, shown2 = v.problem;
+    await page.click('#view-tab-tree');
+    await page.click('.mission__go');
+    await page.waitForSelector('#row-0', { state: 'visible' });
+    v = await ss(page);
+    ok('session: a problem opened from the tree (a mission) stops the session for now: that problem is on the sheet, the picker is back, "Keep going" waits', v.mode === 'session' && idOf(v.buttons) === 'ss-keep-going' && !v.pickHidden && v.sure === null &&
+      !!v.problem && v.problem !== shown2 && await page.evaluate(() => !document.getElementById('view-practice').hidden), JSON.stringify(v.buttons) + v.problem);
+    await page.click('#ss-keep-going');
+    v = await ss(page);
+    ok('session: "Keep going" comes back to problem 2 (problem 1, finished, is not repeated)', v.mode === 'run' && v.key === k2 && v.title.startsWith('Practice: Problem 2 of '), v.key + ' ' + v.title);
+    // "Skip this one" leaves a problem unfinished; the rest solved
+    await page.click('#ss-next');
+    v = await ss(page);
+    ok('session: "Skip this one" goes on to problem 3 (a student is never held on a problem)', v.title.startsWith('Practice: Problem 3 of ') && v.key !== k2, v.title);
+    for (let i = 0; i < 6; i++) {
+      v = await ss(page);
+      if (v.step === 'exit') break;
+      await solveHere(page);
+      await page.waitForSelector('#ss-next-fb');
+      await page.click('#ss-next-fb');
+    }
+    v = await ss(page);
+    const exitKey = v.key, pe = byId[exitKey], badExit = wrongLines(pe);
+    ok('session: the last question is a problem not seen this visit (never the one tried before the session)', v.step === 'exit' && exitKey !== pre.id && exitKey !== k1 && exitKey !== k2 && !!badExit, exitKey);
+    const calls0 = await page.evaluate(() => window.__calls.length);
+    await page.waitForTimeout(1600);
+    v = await ss(page);
+    ok('session, last question: the "What’s next?" offer does not come while it waits (it would after 1 second here), and the photo reader is away', !v.help.offer && !v.help.photo && !v.help.next, JSON.stringify(v.help));
+    // "Stop for now" at the last question: it leaves the sheet; "Keep going" brings it back with her lines
+    await page.fill('#line-0', badExit[0]);
+    await page.click('#ss-stop');
+    v = await ss(page);
+    ok('session: "Stop for now" at the last question: another problem takes its place on the sheet (not one of the session\'s), the help is back, "Keep going" waits', v.mode === 'session' && idOf(v.buttons) === 'ss-keep-going' && v.sure === null && !v.skip && v.help.example && v.help.next && v.lines.join('') === '' &&
+      (await text(page, '#problem-line')).replace(/\s+/g, '') !== (pe.story || pe.text).replace(/\s+/g, ''), v.problem);
+    await page.click('#ss-keep-going');
+    v = await ss(page);
+    ok('session: "Keep going" brings the last question back with her line, and the help is away again', v.mode === 'run' && v.step === 'exit' && v.key === exitKey && v.lines[0] === badExit[0] && !!v.sure && v.sure.decided === 'false' && !v.help.example && !v.help.next && !v.help.sample && v.focus === 'ss-step-title', JSON.stringify(v.lines) + JSON.stringify(v.help));
+    // "Very sure", then a first Check that is not right
+    await page.click('#ss-sure-very');
+    await typeLines(page, badExit);
+    ok('session, last question: no call went to the AI coach before the first Check', (await page.evaluate(() => window.__calls.length)) === calls0);
+    await page.click('#btn-check');
+    await page.waitForSelector('#ss-exit-verdict');
+    v = await ss(page);
+    ok('session, last question: a first Check that is not right: "Not yet on the first check. Now you can use hints and fix it." (the focus on it); the usual feedback is back: the line marked, the coach box, "I’d like a hint", "See an example", "What’s next?"', v.sure.verdict.includes(STR.en['ss-exit-notyet']) && v.focus === 'ss-exit-verdict' &&
+      v.marks[badExit.length - 1] === 'wrong' && v.help.coach && v.help.hint && v.help.example && v.help.next && v.help.sample && v.help.photo && idOf(v.sure.buttons) === 'ss-finish', JSON.stringify(v.help) + JSON.stringify(v.sure));
+    await page.waitForTimeout(1600);
+    ok('session, last question: now the "What’s next?" offer comes as usual', (await ss(page)).help.offer);
+    await askHint(page);
+    ok('session, last question: and the AI coach answers a hint request again', (await page.evaluate(() => window.__calls.length)) > calls0);
+    // she fixes it: solved, but the result stays as first checked
+    await page.fill('#line-' + (badExit.length - 1), pe.solution[pe.solution.length - 1]);
+    await page.click('#btn-check');
+    await page.waitForSelector('.verdict--ok');
+    v = await ss(page);
+    ok('session, last question: after she fixes it the sheet says "You solved it", and the session still says "Not yet on the first check."', v.fb.includes(STR.en['done-t']) && v.sure.verdict.includes(STR.en['ss-exit-notyet']) && idOf(v.sure.buttons) === 'ss-finish', v.sure.verdict);
+    await page.click('#ss-finish');
+    await page.waitForSelector('#ss-close-title');
+    const c = await closing(page);
+    ok('session, closing after a first Check that was not right: "Today’s last problem needs another look next time." (with "today"), no extra line, nothing about how sure she was', c.sentence === STR.en['ss-close-notyet'] && /Today/.test(c.sentence) && c.exit === 'not-yet' && c.extra === null && !/sure/i.test(c.text), c.text);
+    await page.click('#ss-teacher');
+    const card = await cardOf(page, 'ho-card-ss');
+    ok('session, teacher card: item 2 stays "not yet on the first check" after the fix; the clause has no "first seen in the app today"; nothing private', card.items[1].kind === 'exit' && card.items[1].text === 'Exit question on ' + SK(TARGET) + ': not yet on the first check.' && card.items.length <= 5 &&
+      /^Today's session on Solve a two-step linear equation: practice alone \d, with help \d; before checking the exit question the student felt very sure\.$/.test(card.session) && !/first seen/.test(card.session) && !/Private|very sure, but|fixed the exit/.test(card.text), JSON.stringify(card.items) + card.session);
+    await page.click('#ss-close');
+    const tut = await tutorRows(page);
+    ok('session, tutor view only: "The student fixed the exit question afterwards (the result above is the first check)." and the private line "Private: very sure, but the exit question needs another look."', tut.priv.join() === 'Private: very sure, but the exit question needs another look.' &&
+      tut.rows.includes('Exit question: not yet on the first check.') && tut.rows.includes('The student fixed the exit question afterwards (the result above is the first check).') && tut.rows.includes('Before checking, the student felt: very sure.') &&
+      tut.rows[0] === 'Target skill: ' + SK(TARGET) + '.' && tut.rows.some((r) => /^Practice: alone \d, with help \d, left unfinished 1 \(of 4\)\.$/.test(r)) && !tut.rows.some((r) => /^Review/.test(r)), JSON.stringify(tut.rows));
+    const everywhere = await page.evaluate(() => { document.getElementById('tree-tutor').click(); return document.body.innerText; });
+    ok('session: with the tutor view off, the private line is nowhere on the page', !/Private: very sure|very sure, but/.test(everywhere));
+    ok('session, not yet: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- D. one problem of the skill left: no practice step; "Not sure yet"; the quest is done when the session ends
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const mine = PDATA.problems.filter((p) => (p.skills || []).includes(TARGET)), keep = mine.filter((p) => p.id !== 'lin-1' && !p.story)[mine.length > 3 ? 2 : 0];
+    await page.click('#btn-clear');
+    for (const p of mine.filter((x) => x.id !== keep.id)) { await openBank(page, p.id); await solveOnPage(page, p); await page.waitForSelector('.verdict--ok'); }
+    await loadCode(page, codeFor(TODAY, allBut(TARGET)));
+    const questBefore = await text(page, '#tree-quest');
+    await page.click('#ss-path-go');
+    await page.waitForSelector('#ss-learn-go');
+    let v = await ss(page);
+    ok('session, skip rule (one problem left): "Next on your path" opens it; the worked example comes first and its button says "I read it. Go on" (there is no practice of the skill left)', v.step === 'learn' && v.stageButtons[0].words.includes(STR.en['ss-learn-on']) && v.line.map((x) => x.id).includes('exit'), JSON.stringify(v.line) + JSON.stringify(v.stageButtons));
+    await page.click('#ss-learn-go');
+    v = await ss(page);
+    const hasMixed = v.step === 'mixed';
+    ok('session, skip rule (one problem left): only the mixed problem stands before the last question ("Problem 1 of 1")', hasMixed && v.title === 'Practice: Problem 1 of 1' && !byId[v.key].skills.includes(TARGET), v.step + ' ' + v.title);
+    const mixedSkill = v.skill;
+    if (hasMixed) { await solveHere(page); await page.waitForSelector('#ss-next-fb'); await page.click('#ss-next-fb'); }
+    v = await ss(page);
+    ok('session, skip rule (one problem left): the one problem left is "One more on your own"', v.step === 'exit' && v.key === keep.id, v.step + ' ' + v.key);
+    // "Not sure yet" stays, and counts as not yet
+    await page.click('#ss-exit-skip');
+    v = await ss(page);
+    ok('session, last question: "Not sure yet" counts as not yet, kindly: "That is okay. Now you can use hints and work on it." (the focus on it); the help is back; nothing was checked', v.sure.decided === 'true' && v.sure.verdict.includes(STR.en['ss-exit-skipped']) && v.focus === 'ss-exit-verdict' &&
+      v.help.example && v.help.next && v.marks.every((x) => x === '') && idOf(v.sure.buttons) === 'ss-finish', JSON.stringify(v.sure) + JSON.stringify(v.help));
+    await page.click('#ss-finish');
+    await page.waitForSelector('#ss-close-title');
+    const c = await closing(page);
+    ok('session, closing after "Not sure yet": "Today’s last problem needs another look next time.", no extra line; what was practiced is the mixed skill and the session\'s own', c.sentence === STR.en['ss-close-notyet'] && c.extra === null && c.practiced.map((x) => x.id).join() === TARGET + ',' + mixedSkill, JSON.stringify(c.practiced) + c.sentence);
+    ok('session: the quest was not done before (0 of its problems), and it is done when the session ends: "Today’s quest is done!"', /\(0 of \d\)/.test(questBefore) && !!c.quest && c.quest.includes(STR.en['game-quest']), questBefore + ' / ' + c.quest);
+    await page.click('#ss-close');
+    const tut = await tutorRows(page);
+    ok('session, tutor view: "Exit question: not yet (the student chose "Not sure yet")." and no private line', tut.rows.includes('Exit question: not yet (the student chose "Not sure yet").') && tut.priv.length === 0 && !tut.rows.some((r) => /^Before checking/.test(r)), JSON.stringify(tut.rows));
+    ok('session: the quest box says done, and the quest\'s XP was given once', (await text(page, '#tree-quest')).includes('Quest done!'), await text(page, '#tree-quest'));
+    ok('session, one problem left: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- E. counting: the same solves in a session and outside one give the same progress and the same class messages
+  {
+    const os = require('os');
+    const { createServer } = require('../server/index.js');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-ss-'));
+    const server = createServer({ client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
+      classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } } });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'], IDS = new Set(PDATA.problems.map((p) => p.id).concat(['custom']));
+    const pre = PDATA.problems.find((p) => p.skills[0] === TARGET && !p.story && !p.pool && wrongLines(p));
+    const record = async (page) => {
+      await page.click('#view-tab-tree');
+      if (!(await page.isChecked('#tree-tutor'))) await page.check('#tree-tutor');
+      const out = await page.evaluate(() => ({ code: document.getElementById('save-code').textContent, xp: document.getElementById('hud-xp').textContent, totals: document.querySelector('#ho-card-tutor .ho-totals').textContent,
+        rows: Array.from(document.querySelectorAll('#ho-card-tutor .ho-rows > li')).map((li) => li.textContent).sort() }));
+      await page.click('#view-tab-practice');
+      return out;
+    };
+    const open = async () => {
+      const made = await (await fetch(base + '/api/class', { method: 'POST' })).json();
+      const P = await serverPage(browser, base + '/?class=' + made.code, {});
+      await P.page.waitForSelector('#class-leave');
+      const sent = [];
+      P.page.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
+      await loadCode(P.page, codeFor(TODAY, allBut(TARGET)));
+      // the same start on both pages: one problem of the skill tried first (so no line is done for her in the session)
+      await P.page.click('#view-tab-practice');
+      await openBank(P.page, pre.id);
+      await typeLines(P.page, wrongLines(pre));
+      await P.page.click('#btn-check');
+      await P.page.waitForSelector('.row.is-wrong');
+      return { page: P.page, ctx: P.ctx, errors: P.errors, sent: sent, code: made.code };
+    };
+    const bodies = (S1) => S1.sent.filter((x) => x.what === 'POST /api/class/event').map((x) => { const b = JSON.parse(x.body); delete b.code; return b; });
+    // in a session: every practice problem, the mixed problem and the last question solved with no help
+    const A = await open(), keys = [];
+    await A.page.click('#ss-start');
+    await A.page.waitForSelector('#ss-learn-go');
+    await A.page.click('#ss-learn-go');
+    for (let i = 0; i < 8; i++) {
+      const v = await ss(A.page);
+      keys.push(v.key);
+      if (v.step === 'exit') { await A.page.click('#ss-sure-kind'); await typeLines(A.page, byId[v.key].solution); await A.page.click('#btn-check'); await A.page.waitForSelector('#ss-exit-verdict'); break; }
+      await A.page.click('#btn-clear');
+      await solveOnPage(A.page, byId[v.key]);
+      await A.page.waitForSelector('#ss-next-fb');
+      await A.page.click('#ss-next-fb');
+    }
+    await A.page.waitForTimeout(300);
+    const recA = await record(A.page);
+    const vA = await ss(A.page);
+    ok('session, counting: after a look at the tree the last question is still there, decided, with "Finish today’s session" (switching tabs never loses the place)', vA.step === 'exit' && !!vA.sure && vA.sure.decided === 'true' && keys.length === SCFG.practice + SCFG.interleave + 1, JSON.stringify(keys));
+    // outside a session: the same problems, in the same order, solved the same way
+    const B = await open();
+    for (const k of keys) { await openBank(B.page, k); await B.page.click('#btn-clear'); await solveOnPage(B.page, byId[k]); await B.page.waitForSelector('.verdict--ok'); }
+    await B.page.waitForTimeout(300);
+    const recB = await record(B.page);
+    ok('session, counting: progress is the same as for the same solves outside a session: the same save code (done skills, XP, problems solved), the same XP, the same totals and rows for the teacher', recA.code === recB.code && recA.xp === recB.xp && recA.totals === recB.totals &&
+      JSON.stringify(recA.rows) === JSON.stringify(recB.rows) && recA.rows.length >= 2, JSON.stringify(recA) + ' / ' + JSON.stringify(recB));
+    const bA = bodies(A), bB = bodies(B);
+    ok('session, counting: the class messages are the same as outside a session, message for message', JSON.stringify(bA) === JSON.stringify(bB) && bA.filter((b) => b.outcome === 'finished').length === keys.length, JSON.stringify(bA) + ' / ' + JSON.stringify(bB));
+    ok('session, counting: every class message has the five fields only and a practice id; the session sends nothing else', A.sent.every((x) => x.what === 'POST /api/class/event') && A.sent.map((x) => JSON.parse(x.body)).every((b) => Object.keys(b).every((k) => FIELDS.includes(k)) && IDS.has(b.problem) && b.code === A.code) &&
+      keys.every((k) => bA.some((b) => b.problem === k && b.outcome === 'finished')), JSON.stringify(A.sent));
+    // the rest of the session (the closing screen, the card) sends nothing more
+    const n0 = A.sent.length;
+    await A.page.click('#ss-finish');
+    await A.page.waitForSelector('#ss-close-title');
+    await A.page.click('#ss-teacher');
+    await A.page.click('#ss-close');
+    await A.page.waitForTimeout(300);
+    ok('session, counting: finishing the session, the closing screen and the teacher\'s card send nothing', A.sent.length === n0, JSON.stringify(A.sent.slice(n0)));
+    ok('session, counting: no page errors', A.errors.length === 0 && B.errors.length === 0, A.errors.concat(B.errors).join(' | '));
+    await A.ctx.close(); await B.ctx.close();
+    await new Promise((r) => server.close(r));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+
+  // ---- F. Spanish on a 320 px phone in dark colors: the check-up's big button starts it; every feature on the teacher's card
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick', query: '?lang=es', viewport: { width: 320, height: 800 }, dark: true });
+    const sent = watch(page);
+    let v = await ss(page);
+    ok('session, Spanish, 320 px: a new student\'s one start button says "Empezar la revisión rápida"; it fits and is 44 px tall', v.mode === 'checkup' && v.buttons[0].words.includes(STR.es['qc-start']) && fits(v) && tall(v.buttons), JSON.stringify(v.buttons));
+    await page.click('#ss-checkup');
+    await page.waitForSelector('#qc-head');
+    await qcDrive(page, (x) => (x.kind === 'card' ? 'new' : x.kind === 'question' ? 'miss' : x.kind === 'anyway' ? 'skip' : 'next'), 40);
+    const point = await page.evaluate(() => ({ text: document.getElementById('qc-start-point').textContent, skill: document.getElementById('qc-start-point').dataset.skill, go: document.getElementById('qc-go').textContent, w: document.documentElement.scrollWidth }));
+    const goal = point.skill;
+    ok('session, Spanish, 320 px: the done screen says "Tu punto de partida: {habilidad}" and "Empezar la sesión de hoy"', point.text.includes(fill('es', 'qc-start-here', { skill: SKES(goal) })) && point.go.includes(STR.es['ss-start']) && point.w <= 320, JSON.stringify(point));
+    await page.click('#qc-go');
+    await page.waitForSelector('#ss-learn-go');
+    v = await ss(page);
+    ok('session, Spanish, 320 px: the check-up\'s big button starts the session on the starting point; the progress line and the Learn step are in Spanish and fit', v.step === 'learn' && v.title === STR.es['ss-learn-title'] && v.line.map((x) => x.text.replace(/^[○●✓]/, '')).join('|') === 'Aprende (estás aquí)|Practica (sigue después)|Uno más por tu cuenta (sigue después)|Listo (sigue después)' &&
+      v.lineLabel === 'Sesión de hoy, paso 1 de 4: Aprende.' && v.label === STR.es['ss-aria'] && fits(v) && tall(v.buttons.concat(v.stageButtons)) && v.stageButtons[0].words.includes(STR.es['ss-learn-go']), JSON.stringify(v.line) + v.lineLabel + JSON.stringify(v.stageButtons));
+    await page.click('#ss-learn-go');
+    // practice: the same kind of slip on two problems (it comes up twice), each fixed; the rest solved
+    let slips = 0, mixedSeen = false;
+    const slipOf = (p) => { const w = wrongLines(p); if (!w) return null; const r = ENG.check(p.target || p.text, w, p.story ? { word: true } : undefined); const id = PDATA.pickMistake(r); return id && id !== 'other' ? { lines: w, id: id } : null; };
+    let slipId = null;
+    for (let i = 0; i < 8; i++) {
+      v = await ss(page);
+      if (v.step === 'exit') break;
+      if (v.step === 'mixed') mixedSeen = true;
+      if (i === 0) ok('session, Spanish, 320 px: "Practica: Problema 1 de ' + v.title.split(' de ')[1] + '" fits, with "Saltar este" and "Parar por ahora" at least 44 px tall', v.title.startsWith('Practica: Problema 1 de ') && fits(v) && tall(v.buttons) &&
+        v.buttons.map((b) => b.words.replace(/^[^A-Za-zÁÉÍÓÚáéíóúñ¿]+/, '')).join('|') === STR.es['ss-leave'] + '|' + STR.es['ss-stop'], JSON.stringify(v.buttons) + v.title);
+      const p = byId[v.key], sl = !(v.lines[0] && v.lines[0].trim()) ? slipOf(p) : null;
+      if (sl && slips < 2 && (!slipId || sl.id === slipId)) {
+        slipId = sl.id; slips++;
+        await typeLines(page, sl.lines);
+        await page.click('#btn-check');
+        await page.waitForSelector('.row.is-wrong');
+        await page.fill('#line-' + (sl.lines.length - 1), p.solution[p.solution.length - 1]);
+        await page.click('#btn-check');
+      } else await solveHere(page, 'es');
+      await page.waitForSelector('#ss-next-fb');
+      await page.click('#ss-next-fb');
+    }
+    v = await ss(page);
+    ok('session, Spanish, 320 px: "Uno más por tu cuenta": "¿Cuánto confías en esta respuesta?" with "Mucho", "Más o menos", "No mucho" over "Revisar mi trabajo", and "Todavía no sé"; all of it fits and is 44 px tall', v.step === 'exit' && v.title === STR.es['ss-step-exit'] && v.sure.ask === STR.es['ss-sure-ask'] &&
+      v.sure.buttons.map((b) => b.words.replace(/^[○●]/, '')).join('|') === 'Mucho|Más o menos|No mucho' && (await text(page, '#ss-exit-skip')) === STR.es['ss-exit-skip'] && fits(v) && tall(v.buttons.concat(v.sure.buttons)) && v.skipH >= 44 &&
+      v.notes.join('|') === STR.es['ss-exit-intro'] + '|' + STR.es['ss-exit-nohelp'] && !v.help.example && !v.help.next, JSON.stringify(v.sure) + v.pageW);
+    const look = await page.evaluate(() => { const css = (e, p) => getComputedStyle(e)[p], b = document.getElementById('ss-box'), s = document.getElementById('ss-sure'); return { bg: css(b, 'backgroundColor'), ink: css(document.getElementById('ss-step-title'), 'color'), note: css(b.querySelector('.ss-note'), 'color'),
+      sureBg: css(s, 'backgroundColor'), ask: css(document.getElementById('ss-sure-ask'), 'color'), line: css(b.querySelector('.ss-line__step.is-done') || b.querySelector('.ss-line__step'), 'color') }; });
+    ok('session (dark): the session\'s box and the "How sure" box take the dark colors with light ink, readable (contrast 4.5 or more)', look.bg === 'rgb(29, 39, 72)' && look.sureBg === 'rgb(29, 39, 72)' && contrast(look.ink, look.bg) >= 4.5 && contrast(look.note, look.bg) >= 4.5 && contrast(look.ask, look.sureBg) >= 4.5 && contrast(look.line, look.bg) >= 4.5, JSON.stringify(look));
+    await page.screenshot({ path: path.join(SHOTS, 'session-es-320-dark.png'), fullPage: true });
+    const pe = byId[v.key];
+    await page.click('#ss-sure-very');
+    await solveOnPage(page, pe, 'es');
+    await page.waitForSelector('#ss-exit-verdict');
+    v = await ss(page);
+    ok('session, Spanish, 320 px: "Lo resolviste en tu primera revisión." and "Terminar la sesión de hoy"; it fits', v.sure.verdict.includes(STR.es['ss-exit-right']) && v.sure.buttons[0].words.includes(STR.es['ss-finish']) && fits(v) && tall(v.sure.buttons), JSON.stringify(v.sure));
+    await page.click('#ss-finish');
+    await page.waitForSelector('#ss-close-title');
+    const c = await closing(page);
+    ok('session, Spanish, 320 px: the closing screen: "Esa fue la sesión de hoy", "Lo que acabas de practicar" with the skill by its Spanish name, "Hoy resolviste uno más por tu cuenta."; no extra line (she was sure); it fits', c.title === STR.es['ss-close-title'] && c.heading === STR.es['tx-practiced'] &&
+      c.practiced[0].id === goal && c.practiced[0].words.includes(SKES(goal)) && c.sentence === STR.es['ss-close-right'] && /\bHoy\b/.test(c.sentence) && c.extra === null && c.pageW <= 320 && tall(c.buttons) && c.practiced.every((x) => x.h >= 44), JSON.stringify(c));
+    // the teacher's card with every feature used once: five items or fewer, in English, no sideways scroll
+    await page.click('#ss-teacher');
+    const card = await cardOf(page, 'ho-card-ss');
+    ok('session, teacher card at 320 px with the check-up, a session, its last question and a slip that came up twice: the closed card shows five items, never more, in English, and fits', card.items.length === 5 && card.items.map((x) => x.kind).join() === 'finished,exit,focus,repeats,recheck' && card.open === false &&
+      card.lang === 'en' && card.right <= 320 && card.pageW <= 320 && slips === 2, JSON.stringify(card.items) + ' slips ' + slips + ' ' + slipId);
+    ok('session, teacher card: item 2 and the recheck list name the session\'s skill in English; the session\'s clause waits under Details', card.items[1].text === 'Exit question on ' + SK(goal) + ': solved on the first check.' && card.items[4].text.includes(SK(goal)) && card.sessionIn && !card.sessionShown && /^Today's session on /.test(card.session), JSON.stringify(card.items) + card.session);
+    await page.click('#ss-close');
+    ok('session, Spanish, 320 px: nothing was sent anywhere, nothing is stored, no page errors', sent.length === 0 && clean(await stored(page)) && errors.length === 0, sent.join() + errors.join(' | '));
+    ok('session, Spanish: the mixed problem needs a done skill, and a new student has none yet (so it was left out)', mixedSeen === false);
+    await ctx.close();
+  }
+
+  // ---- G. forced colors and reduced motion, on a like-terms skill: Explore and the picture card are away, then back
+  {
+    const { page, ctx, errors } = await newPage(browser, { forced: true, reduced: true });
+    await loadCode(page, codeFor(TODAY, allBut(LIKE)));
+    await page.click('#view-tab-practice');
+    await page.click('#ss-start');
+    await page.waitForSelector('#ss-learn-go');
+    await page.click('#ss-learn-go');
+    let v = await ss(page);
+    ok('session, like terms: on a practice problem "Explore with pictures" is offered as usual', v.step === 'practice' && v.skill === LIKE && (v.help.explore || !!v.badge), JSON.stringify(v.help));
+    for (let i = 0; i < 8 && v.step !== 'exit'; i++) { await page.click('#ss-next'); v = await ss(page); }
+    const pe = byId[v.key];
+    ok('session, like terms: every practice problem can be skipped; the last question waits with no "Explore with pictures"', v.step === 'exit' && !v.help.explore && !v.help.exploreFb && !v.help.exploreOffer && !v.help.card, JSON.stringify(v.help));
+    await page.click('#ss-sure-kind');
+    const look = await page.evaluate(() => {
+      const css = (e, p) => getComputedStyle(e)[p], b = document.getElementById('ss-box'), s = document.getElementById('ss-sure'), picked = document.getElementById('ss-sure-kind'), other = document.getElementById('ss-sure-very'), stop = document.getElementById('ss-stop');
+      const probe = (c) => { const x = document.createElement('span'); x.style.color = c; document.body.appendChild(x); const out = getComputedStyle(x).color; x.remove(); return out; };
+      const moving = Array.from(b.querySelectorAll('*')).concat(Array.from(s.querySelectorAll('*')), [b, s]).filter((e) => css(e, 'animationName') !== 'none' || parseFloat(css(e, 'transitionDuration')) > 0).length;
+      return { border: css(b, 'borderTopColor'), sure: css(s, 'borderTopColor'), picked: css(picked, 'borderTopColor'), pickedW: parseFloat(css(picked, 'borderTopWidth')), otherW: parseFloat(css(other, 'borderTopWidth')), stop: css(stop, 'borderTopColor'), stopW: parseFloat(css(stop, 'borderTopWidth')),
+        hl: probe('Highlight'), canvasText: probe('CanvasText'), buttonText: probe('ButtonText'), pressed: picked.getAttribute('aria-pressed'), mark: picked.textContent.charAt(0), moving: moving };
+    });
+    ok('session (forced colors): the session\'s box and the "How sure" box have the system text color as their border, the buttons a border, and the pick a thicker highlight border as well as its filled mark and aria-pressed', look.border === look.canvasText && look.sure === look.canvasText && look.stop === look.buttonText && look.stopW >= 1 &&
+      look.picked === look.hl && look.pickedW > look.otherW && look.pressed === 'true' && look.mark === '●', JSON.stringify(look));
+    ok('session (reduced motion): nothing in the session\'s boxes moves', look.moving === 0, String(look.moving));
+    // a like-terms slip on the first Check: the picture card and the hint button are back
+    // (a sign flipped in the last line: the first such slip the picture cards' own rules, src/explore.js forMistake, give a card for)
+    const EXPL = require('../src/explore.js'), PCFG = require('../src/pictures-config.js'), last = pe.solution[pe.solution.length - 1], flips = [];
+    for (let i = 0; i < last.length; i++) { if (last[i] === '−' || last[i] === '-') flips.push(last.slice(0, i) + '+' + last.slice(i + 1)); else if (last[i] === '+') flips.push(last.slice(0, i) + '−' + last.slice(i + 1)); }
+    flips.push(/^[−-]/.test(last) ? last.slice(1) : '−' + last);
+    const slip = flips.map((c) => pe.solution.slice(0, -1).concat([c])).find((ls) => { const r = ENG.check(pe.target || pe.text, ls, pe.story ? { word: true } : undefined); if (!r.ok || r.firstWrong < 0) return false; let cd = null; try { cd = EXPL.forMistake(r, { config: PCFG }); } catch (e) { cd = null; } return !!(cd && cd.ok !== false && cd.model); });
+    await typeLines(page, slip);
+    await page.click('#btn-check');
+    await page.waitForSelector('#ss-exit-verdict');
+    v = await ss(page);
+    ok('session, like terms: after the first Check (a sign slip) the coach box is back with its picture card and its hint button', !!slip && v.sure.verdict.includes(STR.en['ss-exit-notyet']) && v.help.coach && v.help.hint && v.help.example && v.help.card, JSON.stringify(v.help) + JSON.stringify(slip));
+    await page.screenshot({ path: path.join(SHOTS, 'session-forced.png'), fullPage: true });
+    ok('session, forced colors: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 // ------------------------------------------------ 4aa. "Regents practice" (six improvements, Part 3, item 6)
 // A button under the "Regents ready" bar from 8 done skills (never a tab), with the real number of questions and the
 // "Mix in every topic" switch; a set on the Practice tab: multiple choice (a right first pick, a pick that is not
@@ -5253,6 +6143,89 @@ async function regentsChecks(browser) {
   }
 }
 
+// ------------------------------------------------ 4ab. "Today's session" and "Regents practice" side by side
+// The two were built beside each other and share the Practice tab: both ways in show on the world map; a set opened
+// while a session runs stops the session for now (the lines typed on "One more on your own" are kept); a session
+// started or picked up while a set is open leaves the set for later, at the same question; "Pick a problem" stays away
+// while either has the tab, and the set's panel never shows beside a session step. E2E_ONLY=both runs these alone.
+async function sessionRegentsChecks(browser) {
+  const SCODE = require('../src/savecode.js'), STR = require('../src/strings.js'), ALL = require('../data/skills.json').map((s) => s.id), TARGET = 'lin-two-step';
+  const dayStr = (back) => { const d = new Date(); d.setDate(d.getDate() - back); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  const done = ALL.filter((id) => id !== TARGET);
+  const codeFor = (day) => SCODE.encode({ day: day, done: done, fresh: Object.fromEntries(done.map((id) => [id, day])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
+  const loadCode = async (page, code) => { if (await page.evaluate(() => document.getElementById('view-tree').hidden)) await page.click('#view-tab-tree'); await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); };
+  const see = (page) => page.evaluate(() => {
+    const $ = (id) => document.getElementById(id), vis = (e) => !!e && e.getClientRects().length > 0, tt = $('ss-step-title');
+    return { regents: vis($('regents')), rgTitle: vis($('rg-title')) ? $('rg-title').textContent : null, pick: vis($('pick-panel')), work: vis($('work')), mode: $('ss-box').dataset.mode, step: tt && vis(tt) ? tt.dataset.step : null,
+      keep: vis($('ss-keep-going')), start: vis($('ss-start')), stage: vis($('ss-stage')), lines: Array.from(document.querySelectorAll('.line-input')).map((x) => x.value),
+      helpOff: ['btn-next', 'btn-example', 'btn-sample'].filter((id) => $(id).hidden).join(), sure: vis($('ss-sure')), practice: !$('view-practice').hidden };
+  });
+  const toTree = async (page) => { if (await page.evaluate(() => document.getElementById('view-tree').hidden)) await page.click('#view-tab-tree'); };
+
+  // ---- a review due (the session's first step has no sheet): the set and the session take turns on the Practice tab
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await loadCode(page, codeFor(dayStr(10)));
+    const ways = await page.evaluate(() => { const vis = (e) => !!e && e.getClientRects().length > 0, a = document.getElementById('rg-start'), b = document.querySelector('#ss-tree .btn--primary'), side = document.querySelector('.hud-side');
+      return { regents: vis(a), plain: !!a && !a.classList.contains('btn--primary'), under: !!a && !!side && side.contains(a), session: vis(b), primaries: Array.from(document.querySelectorAll('#view-tree .btn--primary')).filter((x) => vis(x) && !x.closest('#te-drawer, .te-drawer, #tree-details')).map((x) => x.id) }; });
+    ok('session + regents: the world map shows both ways in: the session\'s one primary start button, and "Regents practice" as a plain button under the "Regents ready" bar', ways.regents && ways.plain && ways.under && ways.session && ways.primaries.length === 1, JSON.stringify(ways));
+    await page.click('#rg-start');
+    await page.waitForSelector('#rg-title');
+    let v = await see(page);
+    const q1 = v.rgTitle;
+    ok('session + regents: a set opened before any session: its panel in place of "Pick a problem"; the session\'s start button stays at the top of Practice', v.practice && v.regents && !v.pick && v.start && v.mode === 'session', JSON.stringify(v));
+    await page.click('#ss-start');
+    await page.waitForFunction(() => document.getElementById('ss-box').dataset.mode === 'run');
+    v = await see(page);
+    ok('session + regents: "Start today\'s session" while a set is open: the session\'s first step has the tab; the set\'s panel, "Pick a problem" and the sheet are away', v.mode === 'run' && v.stage && !v.regents && !v.pick && !v.work, JSON.stringify(v));
+    await toTree(page);
+    ok('session + regents: the set was left for later: its button under the bar goes back to the same question', (await text(page, '#rg-entry-count')) === q1, await text(page, '#rg-entry-count'));
+    await page.click('#rg-start');
+    await page.waitForSelector('#rg-title');
+    v = await see(page);
+    ok('session + regents: back in the set while the session runs: the same question; the session is stopped for now ("Keep going" at the top), "Pick a problem" still away', v.regents && v.rgTitle === q1 && v.keep && v.mode !== 'run' && !v.pick && !v.stage, JSON.stringify(v));
+    await page.click('#ss-keep-going');
+    await page.waitForFunction(() => document.getElementById('ss-box').dataset.mode === 'run');
+    v = await see(page);
+    ok('session + regents: "Keep going" picks the session up at its step; the set is left for later again', v.mode === 'run' && v.stage && !v.regents && !v.pick && !v.work, JSON.stringify(v));
+    await page.click('#ss-stop');
+    await page.waitForSelector('#ss-keep-going');
+    v = await see(page);
+    ok('session + regents: "Stop for now" gives the usual page back ("Pick a problem", the sheet), not the set\'s panel', v.pick && v.work && !v.regents && v.keep, JSON.stringify(v));
+    ok('session + regents (review first): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- "One more on your own": a set opened from it stops the session; the lines typed wait; the help is back meanwhile
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await loadCode(page, codeFor(dayStr(0)));
+    await page.click('#ss-tree .btn--primary');
+    await page.waitForFunction(() => document.getElementById('ss-box').dataset.mode === 'run');
+    for (let i = 0; i < 12; i++) {
+      const at = await see(page);
+      if (at.step === 'exit') break;
+      if (await page.$('#ss-learn-go')) await page.click('#ss-learn-go'); else await page.click('#ss-next');
+    }
+    let v = await see(page);
+    ok('session + regents: the session is at "One more on your own" (the help is away until its first Check)', v.step === 'exit' && v.sure && v.helpOff === 'btn-next,btn-example,btn-sample', JSON.stringify(v));
+    await page.fill('#line-0', '2x = 6');
+    await toTree(page);
+    await page.click('#rg-start');
+    await page.waitForSelector('#rg-title');
+    v = await see(page);
+    ok('session + regents: a set opened from "One more on your own": the session is stopped for now, its question is off the page, and nothing is taken away from the set\'s questions', v.regents && v.keep && !v.sure && !v.pick && v.helpOff.indexOf('btn-next') < 0 && v.helpOff.indexOf('btn-example') < 0, JSON.stringify(v));
+    await page.click('#ss-keep-going');
+    await page.waitForFunction(() => document.getElementById('ss-box').dataset.mode === 'run');
+    v = await see(page);
+    ok('session + regents: "Keep going" puts the last question back with the line she typed, still before its first Check', v.step === 'exit' && v.sure && v.lines[0] === '2x = 6' && !v.regents && v.helpOff === 'btn-next,btn-example,btn-sample', JSON.stringify(v));
+    await toTree(page);
+    ok('session + regents: the set still waits at its question', (await text(page, '#rg-entry-count')) === STR.en['rg-progress'].replace('{n}', '1').replace(/\{count\}/, (await text(page, '#rg-entry-count')).replace(/^.*\D(\d+)\D*$/, '$1')), await text(page, '#rg-entry-count'));
+    ok('session + regents (last question): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 async function finish() {
   await browser.close();
   const failed = results.filter((r) => !r.pass);
@@ -5284,8 +6257,12 @@ let browser;
   if (process.env.E2E_ONLY === 'gloss') { await glossChecks(browser); await finish(); return; }
   // E2E_ONLY=review runs the "Quick review" checks alone (six improvements, Part 2, item 4)
   if (process.env.E2E_ONLY === 'review') { await reviewChecks(browser); await finish(); return; }
+  // E2E_ONLY=session runs the "Today's session" checks alone (six improvements, Part 2, item 5)
+  if (process.env.E2E_ONLY === 'session') { await sessionChecks(browser); await finish(); return; }
   // E2E_ONLY=regents runs the "Regents practice" checks alone (six improvements, Part 3, item 6)
   if (process.env.E2E_ONLY === 'regents') { await regentsChecks(browser); await finish(); return; }
+  // E2E_ONLY=both runs the checks of "Today's session" and "Regents practice" side by side alone
+  if (process.env.E2E_ONLY === 'both') { await sessionRegentsChecks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -8555,7 +9532,7 @@ let browser;
       ok('skill tree: no page scroll sideways at 1280 px on the world map', pf.pageW <= pf.winW && pf.cards === 11, JSON.stringify(pf));
       const ord = await page.evaluate(treeOrder);
       ok('skill tree: the check-up comes first and the tree right after it (the legend, the tutor summary, "My own problem" and the naming bar between); the rocket bar, the quest, the missions, the save code and the toolbox follow, in the markup and on the screen',
-        ord.domOrder && ord.screenOrder && ord.first === 'tree-diag' && ord.between.join() === 'tree-legend,tree-tutor-summary,tree-own-box,tree-name' && ord.shown.includes('tree-hud') && ord.shown.includes('tree-save'), JSON.stringify(ord));
+        ord.domOrder && ord.screenOrder && ord.first === 'tree-diag' && ord.between.join() === 'ss-tree,tree-legend,tree-tutor-summary,tree-own-box,tree-name' && /* (step P: the session's start box sits right under the check-up) */ ord.shown.includes('tree-hud') && ord.shown.includes('tree-save'), JSON.stringify(ord));
       const small = await page.evaluate(treeSmallText);
       ok('skill tree at 1280 px: no visible words under 12 px on the world map (the cards, the rocket\'s words)', small.length === 0, small.slice(0, 8).join(' | '));
       // every region's climb: every skill once, every link once (a line inside a region, a chip across regions)
@@ -9486,7 +10463,7 @@ let browser;
       ok('rocket: drawn as a picture with its words, the journey map at the launch pad, and the next upgrade and next part in view', rk0.svg === 'Your rocket: 0 of 12 parts built, 0 upgrades, 0 flames on the trail, 0 decorations.' &&
         rk0.map === 'Journey map: at the launch pad, stop 1 of 7.' && /^Next( upgrade)?: /.test(rk0.next) && rk0.part === 'Next part: finish one more skill for the launch pad.' && rk0.parts === 0 && rk0.ups === 0, JSON.stringify(rk0));
       ok('rocket: the journey map has its 7 stops and no tiny words under them (the stop is named in its label)', rk0.mapStops === 7 && rk0.mapWords === 0, JSON.stringify(rk0));
-      ok('game: the quest, 6 missions locked (the foundations one is new), 8 tools to earn', (await text(page, '#tree-quest')).includes('Today’s quest (about 10 minutes)') &&
+      ok('game: the quest, 6 missions locked (the foundations one is new), 8 tools to earn', (await text(page, '#tree-quest')).includes('Today’s quest') && !/minutes/.test(await text(page, '#tree-quest')) &&   // (step P: no minutes on a title)
         await page.$$eval('.mission--locked', (x) => x.length) === 6 && await page.$$eval('.tool:not(.is-earned)', (x) => x.length) === 8);
       // next on the path: practice, solve it with no hints
       await page.click('#hud-practice');
@@ -11487,7 +12464,9 @@ let browser;
   await speakChecks(browser);
   await glossChecks(browser);
   await reviewChecks(browser);
+  await sessionChecks(browser);
   await regentsChecks(browser);   // "Regents practice" (six improvements, Part 3, item 6)
+  await sessionRegentsChecks(browser);   // the two side by side on the Practice tab
 
   // ------------------------------------------------ the skill tree explorer (dist/tree-explorer.html)
   await explorerChecks(browser);

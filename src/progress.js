@@ -408,7 +408,10 @@
   //     rapid:   { nodeId: count }                               hint rungs asked less than handoff.rapidHints.seconds after the one before
   //     units:   { skillId: unit }                               each skill's unit (for the prerequisite gap)
   //     checkup: { right, credited, startHere }                   the quick check-up's row (step N; checkupRow below)
-  //     exit:    { id, ok }                                       the exit question's result (a slot for Part 2; shortCard below)
+  //     exit:    { id, ok }                                       the exit question's result ("Today's session"; shortCard below)
+  //     recheck: [skillId]                                        skills to put on "Recheck on paper another day" whatever their
+  //              record says ("Today's session": its target skill, first seen in the app today or not); ids in the
+  //              catalog only, each once, in front of the skills done today
   //   A row: { id, alone, helped, flagged, mistakes: [{ id, n, alone }], deepest (0..rungs: the deepest hint rung asked),
   //   fulls (full solutions shown), flags: [codes], suggest: code, and on a node named this visit (Part B) named: { match,
   //   close, different, notsure, score, pairs: [{ picked, move, seen }] } }. Flags: 'stuck' (the record's stuck mark, set by the
@@ -484,6 +487,10 @@
     var weight = function (row) { var n = 0; for (var j = 0; j < row.mistakes.length; j++) n += row.mistakes[j].n; return row.flags.length * 100 + row.helped * 3 + n * 2 + row.deepest; };
     rows = rows.map(function (row, idx) { return { row: row, idx: idx }; }).sort(function (a, b) { return (weight(b.row) - weight(a.row)) || (a.idx - b.idx); }).map(function (x) { return x.row; });
     var totals = { alone: aloneKeys.length, helped: helpedKeys.filter(function (key) { return !has(aloneKeys, key); }).length };
+    // extra.recheck ("Today's session": its target skill): in front, so the closed card names it
+    var asked = [];
+    if (X.recheck instanceof Array) for (i = 0; i < X.recheck.length; i++) if (typeof X.recheck[i] === 'string' && cat.byId[X.recheck[i]] && !has(asked, X.recheck[i])) asked.push(X.recheck[i]);
+    if (asked.length) recheck = asked.concat(recheck.filter(function (x) { return !has(asked, x); }));
     var checkup = checkupRow(cat, state, X.checkup, H, recheck);
     return { rows: rows, recheck: recheck, totals: totals, checkup: checkup, short: shortCard(cat, H, rows, recheck, totals, checkup, X.exit) };
   }
@@ -491,9 +498,9 @@
   // as plain data. The page puts everything else (the rows, the full check-up row, the line to copy) under "Details".
   //   short: { totals, exit, focus, repeats, repeatsMore, recheck, recheckMore, items }
   //   1 totals   { alone, helped }: problems finished alone and with help (always shown)
-  //   2 exit     the exit question's result, or null. A NAMED SLOT: nothing sets it yet. "Today's session" (Part 2)
-  //              passes extra.exit = { id: the session's target skill, ok: true | false, as first checked } and it comes
-  //              back here as { id, ok }; anything else (no id in the catalog, no true / false) is null.
+  //   2 exit     the exit question's result, or null. "Today's session" (src/session.js teacherSummary().exit) passes
+  //              extra.exit = { id: the session's target skill, ok: true | false, as first checked } and it comes back
+  //              here as { id, ok }; anything else (no id in the catalog, no true / false) is null.
   //   3 focus    the ONE skill that most needs the teacher, or null: the top flagged row { id, source: 'flagged', flags,
   //              move }, or, when no row is flagged, the check-up's first Start here skill { id, source: 'checkup',
   //              reason, from, move }
