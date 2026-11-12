@@ -505,6 +505,30 @@ the student fixes it themselves. See `README.md` for the full picture and
   (`reviewTeacherClause`), the rows in the tutor view (`reviewTutorRows`). Words: `rv-` keys. Memory only; nothing is
   stored or sent. Tested by `test/review.js` (in `npm test`, about 15 seconds) and `test/e2e.js` (4z,
   `E2E_ONLY=review`).
+- `src/session.js` – "Today's session" (six improvements, Part 2, item 5): one ready-made session on ONE target skill.
+  `target({ startHere, path, statusOf })` (the check-up's first starting-point skill that is not done, else the next on
+  the path), `primary()` (the ONE primary start button of a tab: the check-up for a new student, then the session),
+  `reviewCard()` (the stand-alone "Quick review" card only after "Not today" on the session, or on the tree tab beside a
+  just-loaded code), `gather()` / `plan()` (the steps that will really happen: Review, Learn, Practice with a "Finish"
+  problem 1 when the skill has no attempts yet, the mixed problem from a done related skill right before the last
+  question, "One more on your own", Done; a progress line, no timer), a pure `step(state, event)` with `view()`
+  (`view().hide`: what the page takes away until the first Check of the last question), `closing()` (ONE sentence about
+  the last question, never a count), `teacherSummary()` / `teacherWords()` (ids, counts, yes / no; the `tutorOnly` part
+  never reaches the card or the student), `questCounts()`, `exitVerdict()`, `finishLine()`. UMD
+  (`window.StepCheckSession`), plain ES5, reads only the `session` section of `src/steps-config.js`. `src/app.js`'s
+  "Today's session" section shows it: `ssWay()` (the one start button; `#ss-box` on Practice, `#ss-tree` on the world
+  map, the quest box's and "Next on your path"'s plain button), `ssSend` / `ssEffect` (the effects), session problems on
+  the usual sheet (`ssOpen`; they go through `runCheck`, `progressCheck` and the class totals like any problem; a
+  Finish problem counts as help `partial`), the last question (`ssExitPending` sends the student's Check through
+  `ssExitCheck`; `ssHides(what)` guards the hint ladder, "See an example", "What's next?" and its idle offer, Explore,
+  picture cards, every `AI.json` call and Find the mistake; `#ss-sure` holds "How sure are you about this answer?" by
+  the Check button), "Stop for now" / "Keep going" (a problem opened outside the session stops it for now: `ssLeft`),
+  the closing screen, and the teacher text (`ssTeacherExtra` for the card's item 2 and the recheck list through
+  `handoff()`'s `extra.exit` / `extra.recheck`, `ssTeacherClause` under Details, `ssTutorRows` with the private line).
+  The session is today's quest (done when it ends or by the quest's old rule). The check-up's student-facing markers
+  say "Your starting point" (`qc-tag`, `qc-start-here`; `tx-tier-0` keeps "Start here"). Words: `ss-` keys. Memory
+  only; nothing is stored or sent. Tested by `test/session.js` (in `npm test`, about 7 seconds) and `test/e2e.js`
+  (4zb, `E2E_ONLY=session`).
 - `test/glossary.js` – the glossary in Node (in `npm test`, about 20 seconds): the list against the count, every form
   found, `mark()` over every text of the app (pieces join back, at most two a block, never in math), the context rules,
   the two meanings of "range", every bank problem × every term for the examples (leak guard, look-alike, word answers),

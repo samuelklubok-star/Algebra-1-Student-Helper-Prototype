@@ -1036,6 +1036,50 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   .rv-verdict[data-ok="true"] .rv-verdict__icon, .rv-done-right > span:first-child { color: CanvasText; }
 }
 
+/* "Today's session" (six improvements, Part 2, item 5): the one start button of each tab, and the running session's
+   progress line, step heading, worked example and closing screen. Marks and words as well as color; every control at
+   least 44 px tall; nothing wider than a 320 px phone. */
+.ss { border: 2px solid var(--pen); border-radius: 12px; padding: .9rem 1rem; margin: .8rem 0; background: var(--pen-soft); min-width: 0; }
+.ss-head, .ss-stage { display: flex; flex-direction: column; gap: .55rem; min-width: 0; }
+.ss-stage { margin-top: .7rem; }
+.ss p, .ss h3 { margin: 0; }
+.ss-title { font-size: 1.15rem; line-height: 1.35; }
+.ss-title:focus, .ss-note:focus, .ss-sure__ask:focus, .ss-sure__verdict:focus { outline: none; }
+.ss-title:focus-visible, .ss-note:focus-visible, .ss-sure__ask:focus-visible, .ss-sure__verdict:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
+.ss-acts { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-start; }
+.ss-btn { min-height: 44px; display: inline-flex; align-items: center; gap: .4rem; text-align: left; }
+.ss-btn__icon { font-weight: 700; min-width: 1.1em; text-align: center; }
+.ss-go { min-height: 44px; }
+.ss-line { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-size: .92rem; }
+.ss-line__step { display: inline-flex; align-items: center; gap: .3rem; color: var(--ink-2); }
+.ss-line__step.is-now { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: .25em; }
+.ss-line__step.is-done .ss-line__mark { color: var(--ok); }
+.ss-line__mark { font-weight: 700; }
+.ss-stage .exm-card { background: var(--sheet); }
+.ss-practiced { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; border: 1px solid var(--rule); border-radius: var(--radius); padding: .6rem .8rem; background: var(--sheet); }
+.ss-practiced__title { flex-basis: 100%; }
+.ss-practiced__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+.ss-skill { min-height: 44px; text-align: left; }
+.ss-close__line { font-size: 1.05rem; }
+.ss-sure { margin: .8rem 0 .2rem; padding: .7rem .8rem; border: 2px solid var(--pen); border-radius: 12px; background: var(--pen-soft); display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
+.ss-sure p { margin: 0; }
+.ss-sure__ask { font-weight: 700; }
+.ss-sure__choices { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ss-sure__btn.is-picked { border-color: var(--pen); border-width: 2px; font-weight: 700; }
+.ss-sure__note { font-weight: 600; color: var(--ink); }
+.ss-sure__verdict { font-weight: 700; }
+.ss-sure__verdict[data-ok="true"] > span:first-child { color: var(--ok); }
+.ss-fb { margin-top: .6rem; }
+.qc-start-point { font-weight: 700; }
+.ss-tutor { margin: .3rem 0 .5rem 1.1rem; padding: 0; }
+@media (max-width: 30rem) { .ss .btn--primary, .ss-sure .btn--primary { width: auto; } }
+@media (forced-colors: active) {
+  .ss, .ss-sure, .ss-practiced { border-color: CanvasText; }
+  .ss-btn, .ss-go { border: 1px solid ButtonText; }
+  .ss-sure__btn.is-picked { border: 3px solid Highlight; }
+  .ss-line__step.is-done .ss-line__mark, .ss-sure__verdict[data-ok="true"] > span:first-child { color: CanvasText; }
+}
+
 /* The skill tree explorer (dist/tree-explorer.html). Builds on the tokens in style.css (desk, sheet, ink, pen, rule,
    the fonts). Each region has a color as two custom properties, a strong one (borders, icons, lit marks: at least 3:1
    on the sheet) and a soft one (fills), each with a light and a dark value. Color is never the only signal: every card
@@ -2130,7 +2174,10 @@ html:has(.te-page) { scrollbar-gutter: stable; }
   //     rapid:   { nodeId: count }                               hint rungs asked less than handoff.rapidHints.seconds after the one before
   //     units:   { skillId: unit }                               each skill's unit (for the prerequisite gap)
   //     checkup: { right, credited, startHere }                   the quick check-up's row (step N; checkupRow below)
-  //     exit:    { id, ok }                                       the exit question's result (a slot for Part 2; shortCard below)
+  //     exit:    { id, ok }                                       the exit question's result ("Today's session"; shortCard below)
+  //     recheck: [skillId]                                        skills to put on "Recheck on paper another day" whatever their
+  //              record says ("Today's session": its target skill, first seen in the app today or not); ids in the
+  //              catalog only, each once, in front of the skills done today
   //   A row: { id, alone, helped, flagged, mistakes: [{ id, n, alone }], deepest (0..rungs: the deepest hint rung asked),
   //   fulls (full solutions shown), flags: [codes], suggest: code, and on a node named this visit (Part B) named: { match,
   //   close, different, notsure, score, pairs: [{ picked, move, seen }] } }. Flags: 'stuck' (the record's stuck mark, set by the
@@ -2206,6 +2253,10 @@ html:has(.te-page) { scrollbar-gutter: stable; }
     var weight = function (row) { var n = 0; for (var j = 0; j < row.mistakes.length; j++) n += row.mistakes[j].n; return row.flags.length * 100 + row.helped * 3 + n * 2 + row.deepest; };
     rows = rows.map(function (row, idx) { return { row: row, idx: idx }; }).sort(function (a, b) { return (weight(b.row) - weight(a.row)) || (a.idx - b.idx); }).map(function (x) { return x.row; });
     var totals = { alone: aloneKeys.length, helped: helpedKeys.filter(function (key) { return !has(aloneKeys, key); }).length };
+    // extra.recheck ("Today's session": its target skill): in front, so the closed card names it
+    var asked = [];
+    if (X.recheck instanceof Array) for (i = 0; i < X.recheck.length; i++) if (typeof X.recheck[i] === 'string' && cat.byId[X.recheck[i]] && !has(asked, X.recheck[i])) asked.push(X.recheck[i]);
+    if (asked.length) recheck = asked.concat(recheck.filter(function (x) { return !has(asked, x); }));
     var checkup = checkupRow(cat, state, X.checkup, H, recheck);
     return { rows: rows, recheck: recheck, totals: totals, checkup: checkup, short: shortCard(cat, H, rows, recheck, totals, checkup, X.exit) };
   }
@@ -2213,9 +2264,9 @@ html:has(.te-page) { scrollbar-gutter: stable; }
   // as plain data. The page puts everything else (the rows, the full check-up row, the line to copy) under "Details".
   //   short: { totals, exit, focus, repeats, repeatsMore, recheck, recheckMore, items }
   //   1 totals   { alone, helped }: problems finished alone and with help (always shown)
-  //   2 exit     the exit question's result, or null. A NAMED SLOT: nothing sets it yet. "Today's session" (Part 2)
-  //              passes extra.exit = { id: the session's target skill, ok: true | false, as first checked } and it comes
-  //              back here as { id, ok }; anything else (no id in the catalog, no true / false) is null.
+  //   2 exit     the exit question's result, or null. "Today's session" (src/session.js teacherSummary().exit) passes
+  //              extra.exit = { id: the session's target skill, ok: true | false, as first checked } and it comes back
+  //              here as { id, ok }; anything else (no id in the catalog, no true / false) is null.
   //   3 focus    the ONE skill that most needs the teacher, or null: the top flagged row { id, source: 'flagged', flags,
   //              move }, or, when no row is flagged, the check-up's first Start here skill { id, source: 'checkup',
   //              reason, from, move }

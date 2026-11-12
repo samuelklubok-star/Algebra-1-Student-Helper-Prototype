@@ -1024,3 +1024,47 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   .rv-btn { border: 1px solid ButtonText; }
   .rv-verdict[data-ok="true"] .rv-verdict__icon, .rv-done-right > span:first-child { color: CanvasText; }
 }
+
+/* "Today's session" (six improvements, Part 2, item 5): the one start button of each tab, and the running session's
+   progress line, step heading, worked example and closing screen. Marks and words as well as color; every control at
+   least 44 px tall; nothing wider than a 320 px phone. */
+.ss { border: 2px solid var(--pen); border-radius: 12px; padding: .9rem 1rem; margin: .8rem 0; background: var(--pen-soft); min-width: 0; }
+.ss-head, .ss-stage { display: flex; flex-direction: column; gap: .55rem; min-width: 0; }
+.ss-stage { margin-top: .7rem; }
+.ss p, .ss h3 { margin: 0; }
+.ss-title { font-size: 1.15rem; line-height: 1.35; }
+.ss-title:focus, .ss-note:focus, .ss-sure__ask:focus, .ss-sure__verdict:focus { outline: none; }
+.ss-title:focus-visible, .ss-note:focus-visible, .ss-sure__ask:focus-visible, .ss-sure__verdict:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
+.ss-acts { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-start; }
+.ss-btn { min-height: 44px; display: inline-flex; align-items: center; gap: .4rem; text-align: left; }
+.ss-btn__icon { font-weight: 700; min-width: 1.1em; text-align: center; }
+.ss-go { min-height: 44px; }
+.ss-line { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-size: .92rem; }
+.ss-line__step { display: inline-flex; align-items: center; gap: .3rem; color: var(--ink-2); }
+.ss-line__step.is-now { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: .25em; }
+.ss-line__step.is-done .ss-line__mark { color: var(--ok); }
+.ss-line__mark { font-weight: 700; }
+.ss-stage .exm-card { background: var(--sheet); }
+.ss-practiced { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; border: 1px solid var(--rule); border-radius: var(--radius); padding: .6rem .8rem; background: var(--sheet); }
+.ss-practiced__title { flex-basis: 100%; }
+.ss-practiced__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+.ss-skill { min-height: 44px; text-align: left; }
+.ss-close__line { font-size: 1.05rem; }
+.ss-sure { margin: .8rem 0 .2rem; padding: .7rem .8rem; border: 2px solid var(--pen); border-radius: 12px; background: var(--pen-soft); display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
+.ss-sure p { margin: 0; }
+.ss-sure__ask { font-weight: 700; }
+.ss-sure__choices { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ss-sure__btn.is-picked { border-color: var(--pen); border-width: 2px; font-weight: 700; }
+.ss-sure__note { font-weight: 600; color: var(--ink); }
+.ss-sure__verdict { font-weight: 700; }
+.ss-sure__verdict[data-ok="true"] > span:first-child { color: var(--ok); }
+.ss-fb { margin-top: .6rem; }
+.qc-start-point { font-weight: 700; }
+.ss-tutor { margin: .3rem 0 .5rem 1.1rem; padding: 0; }
+@media (max-width: 30rem) { .ss .btn--primary, .ss-sure .btn--primary { width: auto; } }
+@media (forced-colors: active) {
+  .ss, .ss-sure, .ss-practiced { border-color: CanvasText; }
+  .ss-btn, .ss-go { border: 1px solid ButtonText; }
+  .ss-sure__btn.is-picked { border: 3px solid Highlight; }
+  .ss-line__step.is-done .ss-line__mark, .ss-sure__verdict[data-ok="true"] > span:first-child { color: CanvasText; }
+}

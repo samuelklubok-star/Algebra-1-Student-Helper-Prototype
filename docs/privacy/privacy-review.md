@@ -175,6 +175,31 @@ carries the new week for the skills answered right. It holds nothing new: no ans
 refresh: …." or "Quick review: review declined."), and in the tutor view a row per skill reviewed. Skill names and yes /
 no only, on the student's own screen, for this visit.
 
+## "Today's session" (six improvements, Part 2, November 2026)
+
+One button starts a ready-made session on one skill: a short review (when something is due), one worked example, a few
+practice problems, and one last problem "on your own" with the question "How sure are you about this answer?".
+
+**What stays in memory, for the visit only:** the session's skill (its id), the ids of the problems it planned, for
+each one whether it was finished alone or with help, the last problem's result as first checked (yes / no), which of the
+three "how sure" buttons was pressed (one of three words), and whether the session was stopped. No problem text, no
+work, no words the student wrote. The lines typed on the last problem are kept only while "Stop for now" is on, so
+"Keep going" can put them back, and then dropped.
+
+**What is sent:** nothing new. A session problem sends the same five-field class message it would send outside a
+session (a browser check solves the same problems both ways on the class server and compares the messages one by
+one). The session's own steps (the example, the "how sure" pick, the closing screen, the teacher's card) send nothing.
+Until the first check of the last problem the AI coach is not called at all.
+
+**What is stored:** nothing. The save code holds nothing about a session.
+
+**What it shows the teacher:** on the hand-off card, the last problem's result as first checked ("Exit question on …:
+solved on the first check." or "not yet on the first check.") and the session's skill under "Recheck on paper another
+day"; one clause under "Details" (the skill, "first seen in the app today", the review, practice alone and with help,
+how sure the student felt). In the tutor view, the full rows and one private line when the student felt very sure and
+the last problem was not right. That line is only in the tutor view: it is never on the card the student shows and the
+student never sees it. Skill names, counts and yes / no only, on the student's own screen, for this visit.
+
 ## How long it is kept, and how to delete it
 
 - Day counts older than 30 days are deleted automatically. The server checks every hour and whenever the class is used.
