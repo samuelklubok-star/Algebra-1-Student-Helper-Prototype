@@ -29,6 +29,9 @@
  *      { type: 'mark-done', id, source, today }                          the check-up (T3)
  *      { type: 'restore', id, doneOn, freshOn }                          a save code (T4)
  *      { type: 'stumble', id, flagged }                                   a mistake of this skill's kind (small steps, 1e)
+ *      { type: 'reviewed', id, ok, today }                                a review question on a done skill (src/review.js):
+ *                                                                        ok: fresh today, "ready for a refresh" cleared;
+ *                                                                        not ok: "ready for a refresh"; nothing else changes
  *      { type: 'named', id, result, scope, key, step, picked, move, seen } a step ('step') or the whole problem ('problem')
  *                                                                        named on the tree (Part B; src/steps.js compareSkills):
  *                                                                        result 'match' | 'close' | 'different' | 'notsure' on
@@ -308,6 +311,16 @@
       // until it is solved again with no help; a skill not done yet counts it as a flagged line ("working on it")
       var sm = rec(next, ev.id);
       if (sm.done) sm.stale = true; else if (!ev.flagged) sm.flagged++;   // ev.flagged: this check's flagged event already counted it
+    } else if (ev.type === 'reviewed' && cat.byId[ev.id]) {
+      // a review question at the start of a session (six improvements, Part 2, item 4; src/review.js), on a done skill
+      // only. Right: the skill is fresh today and a "ready for a refresh" is cleared. Not right: "ready for a refresh"
+      // (the date it was last fresh stays, so it is due again next time). Done never goes back, and nothing else
+      // changes: a review answer is not a solve (no clean solve, no help, no attempt).
+      var rv = next.skills[ev.id];
+      if (rv && rv.done) {
+        if (ev.ok === true) { if (ev.today && (!rv.freshOn || ev.today > rv.freshOn)) rv.freshOn = ev.today; rv.stale = false; }
+        else rv.stale = true;
+      }
     }
     settle(R, cat, next, ev.today);
     for (i = 0; i < ids.length; i++) guard(R, rec(next, ids[i]));

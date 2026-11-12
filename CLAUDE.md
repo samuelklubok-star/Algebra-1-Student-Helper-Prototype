@@ -481,6 +481,30 @@ the student fixes it themselves. See `README.md` for the full picture and
   sent. `scripts/glossary-count.js` counts the math words in everything students read (the list was chosen from it).
   Tested by `test/glossary.js` and `test/e2e.js` (4y, `E2E_ONLY=gloss`); the older browser checks step over the dotted
   words when they press Tab (`tabKey`).
+- `src/review.js` – the "Quick review" (six improvements, Part 2, item 4): retrieval practice on skills that are
+  already done. `due(cat, state, today)` (done skills last fresh `review.minDays` or more days ago, oldest first),
+  `pick(cat, state, today, { problems, seed, count, codeDay, used, skip })` (`review.count` questions, never two from a
+  skill, one slot for a skill whose freshness is the save code's day, the rest oldest first, branches interleaved; a
+  question is a bank or pool problem of that main skill with a worked solution of `minLines` lines, never one a guess
+  can answer, a plain one before a story, then one with `preferLines` (3) worked lines or more when the skill has such
+  a one left, never a used key, its final answer finished by the engine), `judge(question, typed)` (`StepCheck.check`:
+  finished = right; unreadable or a step on the way = one more try) and a pure `init` / `step` / `view` / `offerAgain`
+  / `teacherSummary`. Right: "Still got it", a `reviewed` event to `src/progress.js` (fresh today, "ready for a refresh"
+  cleared; done never goes back) and `review.xp`. Not right: the problem's own worked lines with their move names,
+  `reviewed` not ok ("ready for a refresh"), "Practice this skill" and one redo of the same skill as the last question
+  (one try; it never changes freshness or XP). Ids and true / false only; every number is the `review` section of
+  `src/tree-config.js`. UMD (`window.StepCheckReview`), plain ES5, no DOM, storage, clock or network. `src/app.js`'s
+  "Quick review" section draws one box (`#rv-box`) in one of three places: beside a just-loaded save code on the tree
+  tab (`reviewOnCode`), under the feedback of the first problem solved after "Not today" (`reviewSolved`; a second
+  "Not today" ends it for the visit), and at the top of Practice when "Today's session" asks
+  (`reviewOfferOnPractice(focus)`); `reviewRunInSession(host, { count, onDone, stop, practice })` runs it as the
+  session's first step. No hint, example or coach on a question; "Read aloud" and the math words stay
+  (`reviewOpenProblem` is one of `glProblems`). A problem whose worked lines were shown counts as solved with help if
+  it is solved later this visit, and "Practice this skill" opens another one. A review answer is not a solved problem
+  (no streak, quest or count) and the class totals hear nothing. Teacher: one clause under the hand-off card's Details
+  (`reviewTeacherClause`), the rows in the tutor view (`reviewTutorRows`). Words: `rv-` keys. Memory only; nothing is
+  stored or sent. Tested by `test/review.js` (in `npm test`, about 15 seconds) and `test/e2e.js` (4z,
+  `E2E_ONLY=review`).
 - `test/glossary.js` – the glossary in Node (in `npm test`, about 20 seconds): the list against the count, every form
   found, `mark()` over every text of the app (pieces join back, at most two a block, never in math), the context rules,
   the two meanings of "range", every bank problem × every term for the examples (leak guard, look-alike, word answers),
@@ -677,7 +701,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
-  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js` and `src/glossary.js` stay plain ES5 (`var`, `function`).
+  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js`, `src/glossary.js` and `src/review.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.

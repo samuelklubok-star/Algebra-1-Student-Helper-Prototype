@@ -996,6 +996,46 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   .te-mini__dot.is-named { fill: Highlight; }
 }
 
+/* ---------------------------------------------------------------- the "Quick review" (six improvements, Part 2, item 4)
+   One box in one of three places (beside the save code on the tree tab, the top of Practice, under the feedback of a
+   solved problem). Every control at least 44 px tall; status in words and an icon as well as color; no animation. */
+.rv-slot { margin: .8rem 0; min-width: 0; }
+.rv { border: 2px solid var(--pen); border-radius: 12px; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .55rem; background: var(--pen-soft); min-width: 0; }
+.rv p, .rv h3, .rv h4 { margin: 0; }
+.rv-title { font-size: 1.15rem; line-height: 1.35; }
+.rv-title:focus, .rv-away:focus { outline: none; }
+.rv-title:focus-visible, .rv-away:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
+.rv-problem { font-size: 1.25rem; overflow-wrap: anywhere; }
+.rv-problem.story { font-size: 1.05rem; line-height: 1.55; }
+.rv-answer { max-width: 22rem; width: 100%; border: 1px solid var(--rule); border-radius: var(--radius); padding: .6rem .8rem; background: var(--sheet); color: var(--ink); font-size: 1.1rem; min-height: 44px; }
+.rv-keys .key { min-width: 44px; height: 44px; }
+.rv-keys .key--more { display: none; }
+.rv-keys.is-open .key--more { display: inline-block; }
+.rv-keys .keys-toggle { display: inline-flex; align-items: center; height: 44px; font-size: .9rem; }
+.rv-acts { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-start; }
+.rv-btn { min-height: 44px; display: inline-flex; align-items: center; gap: .4rem; text-align: left; align-self: flex-start; }
+.rv-btn__icon { font-weight: 700; min-width: 1.1em; text-align: center; }
+.rv-note { font-weight: 600; color: var(--ink); }
+.rv-verdict[data-ok="true"] .rv-verdict__icon, .rv-done-right > span:first-child { color: var(--ok); }
+.rv-xp { font-weight: 700; }
+.rv-yours__text { font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.rv-worked-label { font-size: .95rem; }
+.rv-worked { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+.rv-worked__row { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr); column-gap: .6rem; padding: .45rem .7rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); }
+.rv-worked__n { font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); align-self: center; }
+.rv-worked__line { font-size: 1.15rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.rv-worked__move { grid-column: 2; font-size: .92rem; color: var(--ink-2); }
+.rv-refresh { border-left: 4px solid var(--mark); padding-left: .6rem; }
+.rv-away { color: var(--ink-2); }
+.ho-review { margin: .4rem 0 0; }
+@media (max-width: 30rem) { .rv .btn--primary { width: auto; } }
+@media (forced-colors: active) {
+  .rv, .rv-worked__row, .rv-answer { border-color: CanvasText; }
+  .rv-refresh { border-left-color: Highlight; }
+  .rv-btn { border: 1px solid ButtonText; }
+  .rv-verdict[data-ok="true"] .rv-verdict__icon, .rv-done-right > span:first-child { color: CanvasText; }
+}
+
 /* Visual models (src/pictures.js): algebra tiles, term groups, number lines, symbol chips.
    Builds on the tokens in style.css (--sheet, --ink, --ink-2, --ink-3, --font-body).
    The kind of a term is shown by shape, a letter or label, and color. The sign of a tile is shown by stripes
@@ -14230,6 +14270,46 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'gl-example': 'Example:',
     'gl-close': 'Close',
     'gl-help': 'Tap a word with dots under it to see what it means.',
+    // "Quick review" (six improvements, Part 2, item 4; src/review.js): a few typed final-answer questions on skills
+    // that are already done, offered and never forced. No hints before answering. Right: "Still got it." Not right: how
+    // it comes out, line by line, each line with its move, and one more like it at the end.
+    'rv-aria': 'Quick review',
+    'rv-offer-title': 'Quick review: {n} questions',
+    'rv-offer-title-one': 'Quick review: 1 question',
+    'rv-offer-body': 'These are from skills you finished before. No hints here, just what you remember.',
+    'rv-start': 'Start',
+    'rv-not-today': 'Not today',
+    'rv-put-away': 'Okay. The review can wait.',
+    'rv-offer-again': 'Nice work on that problem. Want to try the quick review now?',
+    'rv-progress': 'Question {n} of {total}',
+    'rv-how': 'Work it out on paper. Then type your final answer.',
+    'rv-answer-label': 'Your final answer',
+    'rv-check': 'Check',
+    'rv-empty': 'Type your answer first.',
+    'rv-again': 'I can’t read that as a final answer yet. Try one more time.',
+    'rv-right': 'Still got it.',
+    'rv-xp': '+{n} XP',
+    'rv-miss': 'Here is how it comes out. Compare it with your answer.',
+    'rv-yours': 'Your answer:',
+    'rv-worked-label': 'How it comes out, line by line',
+    'rv-worked-line': 'Line {n}',
+    'rv-worked-move': 'The move: {move}',
+    'rv-refresh': 'This skill is ready for a refresh.',
+    'rv-practice': 'Practice this skill',
+    'rv-practice-named': 'Practice this skill: {skill}',
+    'rv-redo-added': 'You will get one more like it at the end.',
+    'rv-redo-intro': 'One more like the one from before. Give it a fresh try.',
+    'rv-redo-right': 'You got this one. That is a good way to end.',
+    'rv-redo-not-yet': 'Not yet. Here is how this one comes out.',
+    'rv-next': 'Next question',
+    'rv-finish': 'Finish the review',
+    'rv-stop': 'Stop for now',
+    'rv-done-all': 'Review done. You still know every one.',
+    'rv-done-some': 'Review done. Thanks for trying each one.',
+    'rv-done-right': 'Still got it: {skills}',
+    'rv-done-refresh': 'Ready for a refresh: {skills}',
+    'rv-stopped': 'You stopped the review. What you answered still counts.',
+    'rv-close': 'Close',
     // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance (src/visuals.js contrast). The words of each
     // frame for a screen reader, its caption, the three sentences, and the buttons. No total, no next line.
     'vz-contrast': 'A balance scale, before and after.',
@@ -15565,6 +15645,44 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'gl-example': 'Ejemplo:',
     'gl-close': 'Cerrar',
     'gl-help': 'Toca una palabra con puntos debajo para ver qué significa.',
+    // "Repaso rápido" (six improvements, Part 2, item 4)
+    'rv-aria': 'Repaso rápido',
+    'rv-offer-title': 'Repaso rápido: {n} preguntas',
+    'rv-offer-title-one': 'Repaso rápido: 1 pregunta',
+    'rv-offer-body': 'Son de habilidades que ya terminaste. Aquí no hay pistas, solo lo que recuerdas.',
+    'rv-start': 'Empezar',
+    'rv-not-today': 'Hoy no',
+    'rv-put-away': 'Está bien. El repaso puede esperar.',
+    'rv-offer-again': 'Buen trabajo con ese problema. ¿Quieres hacer el repaso rápido ahora?',
+    'rv-progress': 'Pregunta {n} de {total}',
+    'rv-how': 'Resuélvelo en papel. Luego escribe tu respuesta final.',
+    'rv-answer-label': 'Tu respuesta final',
+    'rv-check': 'Revisar',
+    'rv-empty': 'Primero escribe tu respuesta.',
+    'rv-again': 'Todavía no puedo leer eso como respuesta final. Inténtalo una vez más.',
+    'rv-right': 'Todavía lo sabes.',
+    'rv-xp': '+{n} XP',
+    'rv-miss': 'Así es como sale. Compáralo con tu respuesta.',
+    'rv-yours': 'Tu respuesta:',
+    'rv-worked-label': 'Cómo sale, línea por línea',
+    'rv-worked-line': 'Línea {n}',
+    'rv-worked-move': 'El movimiento: {move}',
+    'rv-refresh': 'Esta habilidad está lista para repasar.',
+    'rv-practice': 'Practicar esta habilidad',
+    'rv-practice-named': 'Practicar esta habilidad: {skill}',
+    'rv-redo-added': 'Al final tendrás una más como esta.',
+    'rv-redo-intro': 'Una más como la de antes. Inténtala de nuevo.',
+    'rv-redo-right': 'Esta te salió. Es una buena manera de terminar.',
+    'rv-redo-not-yet': 'Todavía no. Así es como sale esta.',
+    'rv-next': 'Siguiente pregunta',
+    'rv-finish': 'Terminar el repaso',
+    'rv-stop': 'Parar por ahora',
+    'rv-done-all': 'Repaso terminado. Todavía las sabes todas.',
+    'rv-done-some': 'Repaso terminado. Gracias por intentar cada una.',
+    'rv-done-right': 'Todavía lo sabes: {skills}',
+    'rv-done-refresh': 'Listas para repasar: {skills}',
+    'rv-stopped': 'Paraste el repaso. Lo que respondiste sí cuenta.',
+    'rv-close': 'Cerrar',
     // rewards (Part 2, item 5): the XP line under "You solved it" and the bar under the tree
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
     'game-xp-help': 'Resuelto con ayuda: +{n} XP. La ayuda nunca se quita.',

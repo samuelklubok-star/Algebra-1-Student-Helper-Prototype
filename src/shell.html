@@ -28,6 +28,9 @@
 
   <div class="view" id="view-practice" role="tabpanel" aria-labelledby="view-tab-practice">
 
+  <!-- the "Quick review" card's place at the top of Practice (after "Not today" on today's session): empty until then -->
+  <div class="rv-slot" id="rv-slot-top" hidden></div>
+
   <section class="panel" aria-labelledby="pick-title">
     <h2 class="step-title" id="pick-title"><span class="step-no" aria-hidden="true">1</span><span data-i18n="step1">Pick a problem</span></h2>
     <div class="tabs" role="tablist" aria-label="Topics" data-i18n-aria="aria-topics" id="topic-tabs"></div>
@@ -90,6 +93,9 @@
     <div id="tree-strip" class="tree-strip" role="status"></div>
   </section>
 
+  <!-- the "Quick review" card's place after a solved problem (its second offer): empty until then -->
+  <div class="rv-slot" id="rv-slot-after" hidden></div>
+
   <div class="session" id="session"></div>
   </div>
 
@@ -116,6 +122,8 @@
         <section class="missions-box" id="tree-missions" aria-label="Missions" data-i18n-aria="missions-aria" hidden></section>
       </div>
       <section class="save" id="tree-save" aria-labelledby="save-title" hidden></section>
+      <!-- the "Quick review" card's place beside a just-loaded save code: empty until a loaded code has skills old enough -->
+      <div class="rv-slot" id="rv-slot-tree" hidden></div>
       <section class="tools-box" id="tree-tools" aria-label="Your toolbox" data-i18n-aria="tools-aria" hidden></section>
       <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-tutor"> <span>Tutor view: gaps, the help each skill needed, and unlocking a skill for this session (English only)</span></label>
       <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-review"> <span>Map review for teachers: show skill ids, practice problems and what the checker can do (English only)</span></label>
@@ -211,6 +219,9 @@
 </script>
 <script>
 /*@@FIND@@*/
+</script>
+<script>
+/*@@REVIEW@@*/
 </script>
 <script>
 /*@@APP@@*/

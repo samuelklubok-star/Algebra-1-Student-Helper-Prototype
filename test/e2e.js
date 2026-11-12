@@ -3975,6 +3975,522 @@ async function usedCreditChecks(browser) {
   }
 }
 
+// ------------------------------------------------ 4z. the "Quick review" (six improvements, Part 2, item 4)
+// The card "Quick review: n questions" beside a just-loaded save code that has done skills a day old or more (none when
+// nothing is old enough), Start and Not today, never forced. Questions like the check-up's (type the final answer, the
+// phone keys, one more try for an answer the checker can't read), with no hint, example or coach before answering.
+// Right: "Still got it.", fresh today, XP. Not right: her answer, the worked lines with their move names, "ready for a
+// refresh", "Practice this skill", and one more like it as the last question. "Not today": offered once more after a
+// solved problem; a second "Not today" ends it. The teacher's short card stays five items; one clause under Details;
+// the rows in the tutor view. Nothing sent (also on the class server), nothing stored; a save code made after it
+// carries the new freshness. Keyboard only, Spanish at 320 px, dark, forced colors. E2E_ONLY=review runs these alone.
+async function reviewChecks(browser) {
+  const PDATA = require('../src/problems.js'), RVN = require('../src/review.js'), STR = require('../src/strings.js'), SCODE = require('../src/savecode.js'), ENG = require('../src/engine.js');
+  const MOVES = require('../data/moves.json'), RCFG = require('../src/tree-config.js').review;
+  const SK = (id) => SKILL_NAME[id].replace(/\s*\[enrichment\]\s*$/, ''), SKES = (id) => (ES_SKILLS[id] && ES_SKILLS[id].name) || SK(id);
+  const byId = Object.fromEntries(PDATA.problems.map((p) => [p.id, p])), textOf = (p) => (p.story ? p.target : p.text);
+  const fill = (lg, key, params) => ENG.fillMessage(STR[lg][key], params);
+  const dayStr = (back) => { const d = new Date(); d.setDate(d.getDate() - (back || 0)); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  // five done skills from four regions, all last fresh on the day the code was made, ten days ago
+  const DONE = ['found-combine-like-terms', 'found-distribute', 'lin-two-step', 'expr-binomial-product', 'quad-zero-product'], OLD = dayStr(10), TODAY = dayStr(0), XP0 = 40;
+  const codeFor = (day, done) => SCODE.encode({ day: day, done: done, fresh: Object.fromEntries(done.map((id) => [id, day])), xp: XP0, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
+  const answerOf = (key) => RVN.finalAnswer(byId[key]);
+  const missOf = (key) => ['x = 987', '987', '987x', 'y = 987', 'x = 987 or x = 986'].find((c) => RVN.judge({ check: textOf(byId[key]) }, c).ok === false);
+  const UNREAD = '2x +* = ';
+  const shown = (s) => String(s).replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/\*/g, '·').replace(/-/g, '−').replace(/[\s^()]/g, '');
+  const moveName = (id, lg) => { const m = MOVES.find((x) => x.id === id); return m ? (lg === 'es' ? m.es : m.name) : null; };
+  const watch = (page) => { const sent = []; page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); }); return sent; };
+  const stored = (page) => page.evaluate(async () => {
+    const dbs = window.indexedDB && indexedDB.databases ? await indexedDB.databases() : [];
+    return { local: Object.keys(localStorage).filter((k) => k !== 'stepcheck-teacher'), session: sessionStorage.length, cookie: document.cookie, dbs: dbs.length };
+  });
+  const clean = (s) => s.local.length === 0 && s.session === 0 && s.cookie === '' && s.dbs === 0;
+  // the card as a person sees it
+  const rv = (page) => page.evaluate(() => {
+    const b = document.getElementById('rv-box');
+    if (!b) return null;
+    const tt = b.querySelector('#rv-title'), a = document.activeElement, tx = (s) => { const e = b.querySelector(s); return e ? e.textContent : null; }, box = (e) => e.getBoundingClientRect();
+    const inp = b.querySelector('#rv-answer');
+    return { phase: b.dataset.phase, place: b.dataset.place, slot: b.parentNode.id, label: b.getAttribute('aria-label'), title: tt ? tt.textContent : null, skill: tt ? tt.dataset.skill || null : null, key: tt ? tt.dataset.key || null : null,
+      kind: tt ? tt.dataset.kind || null : null, ok: tt ? tt.dataset.ok || null : null, done: tt ? tt.dataset.done || null : null, focus: a ? a.id || a.tagName : null, focusIn: !!a && b.contains(a), text: b.textContent,
+      body: tx('#rv-body'), second: !!b.querySelector('#rv-body[data-second="true"]'), problem: tx('#rv-problem'), how: tx('#rv-how'), note: tx('#rv-note'), xp: tx('#rv-xp'), yours: tx('#rv-yours'), refresh: tx('#rv-refresh'), redoAdded: tx('#rv-redo-added'),
+      redoIntro: tx('#rv-redo'), away: tx('#rv-away'), doneRight: tx('#rv-done-right'), doneRefresh: tx('#rv-done-refresh'),
+      worked: Array.from(b.querySelectorAll('#rv-worked li')).map((li) => ({ n: li.querySelector('.rv-worked__n').textContent, line: li.querySelector('.rv-worked__line').textContent, move: li.querySelector('.rv-worked__move') ? li.querySelector('.rv-worked__move').textContent : null, id: li.dataset.move || null })),
+      buttons: Array.from(b.querySelectorAll('button')).filter((x) => x.getClientRects().length && !x.classList.contains('gl-term')).map((x) => ({ id: x.id || (x.classList.contains('key') ? 'key' : x.className), words: x.textContent, h: Math.round(box(x).height), left: Math.round(box(x).left), right: Math.round(box(x).right), label: x.getAttribute('aria-label') })),
+      input: inp ? { value: inp.value, h: Math.round(box(inp).height), label: inp.getAttribute('aria-label'), described: inp.getAttribute('aria-describedby') } : null,
+      right: Math.round(box(b).right), left: Math.round(box(b).left), pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
+  });
+  const fits = (v) => v.pageW <= v.winW && v.right <= v.winW && v.left >= 0 && v.buttons.every((b) => b.right <= v.winW && b.left >= 0);
+  const tall = (v) => v.buttons.every((b) => b.h >= 44) && (!v.input || v.input.h >= 44);
+  const loadCode = async (page, code) => { if (await page.evaluate(() => document.getElementById('view-tree').hidden)) await page.click('#view-tab-tree'); await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); };
+  const answer = async (page, text) => { await page.fill('#rv-answer', text); await page.press('#rv-answer', 'Enter'); };
+  const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); };
+  const solveBank = async (page, id) => {
+    const p = byId[id];
+    await page.click('#view-tab-practice'); await page.click('#btn-clear'); await page.click('#tab-' + p.topic);
+    if (!(await page.$('.problem-btn[data-id="' + id + '"]'))) await page.click('#more-practice');
+    await page.click('.problem-btn[data-id="' + id + '"]');
+    await solveOnPage(page, p);
+  };
+  const hudXp = async (page) => Number(await text(page, '#hud-xp'));
+
+  // ---- A. nothing old enough: no card
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#view-tab-tree');
+    ok('review: before any save code there is no card anywhere', (await rv(page)) === null && await page.evaluate(() => ['rv-slot-tree', 'rv-slot-top', 'rv-slot-after'].every((id) => document.getElementById(id).hidden && !document.getElementById(id).firstChild)));
+    await loadCode(page, codeFor(TODAY, DONE));
+    ok('review: a code made today (every skill fresh today): no card', (await rv(page)) === null && (await text(page, '#save-note')) === fill('en', 'save-loaded', { n: DONE.length }), JSON.stringify(await rv(page)));
+    await solveBank(page, 'lin-8');
+    ok('review: and no card after a solved problem either', (await rv(page)) === null);
+    ok('review, nothing old: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+    const B = await newPage(browser, {});
+    await loadCode(B.page, SCODE.encode({ day: OLD, done: [], fresh: {}, xp: 5, streak: 0, freezes: 0, abilities: [] }));
+    ok('review: an old code with no done skill: no card', (await rv(B.page)) === null && B.errors.length === 0, B.errors.join(' | '));
+    await B.ctx.close();
+  }
+
+  // ---- B. the whole review by keyboard, on the tree tab beside the loaded code
+  let codeAfter = null, reviewed = null;
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const sent = watch(page);
+    await page.click('#view-tab-tree');
+    await page.focus('#save-input');
+    await page.keyboard.type(codeFor(OLD, DONE));
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#rv-box');
+    let v = await rv(page);
+    ok('review: a code from ten days ago with five done skills: the card "Quick review: 3 questions" shows beside the save code, with Start and Not today', v.phase === 'offer' && v.slot === 'rv-slot-tree' && v.title === fill('en', 'rv-offer-title', { n: RCFG.count }) && v.title === 'Quick review: 3 questions' &&
+      v.body === STR.en['rv-offer-body'] && v.buttons.map((b) => b.id).join() === 'rv-start,rv-not-today' && v.buttons[0].words.includes('Start') && v.buttons[1].words === 'Not today' && v.label === 'Quick review', JSON.stringify(v));
+    ok('review: the card never takes the focus (it stays on the "Welcome back" line), and it sits right after the save code', v.focus === 'save-note' && !v.focusIn &&
+      await page.evaluate(() => document.getElementById('tree-save').nextElementSibling.id === 'rv-slot-tree'), v.focus);
+    ok('review: Start and Not today are at least 44 px tall', tall(v), JSON.stringify(v.buttons));
+    await page.screenshot({ path: path.join(SHOTS, 'review-offer.png'), fullPage: false });
+    const xp0 = await hudXp(page);
+    // Start by keyboard only: Tab from the "Welcome back" line reaches Start; Enter starts
+    const reached = await tabUntil(page, () => document.activeElement && document.activeElement.id === 'rv-start');
+    await page.keyboard.press('Enter');
+    v = await rv(page);
+    ok('review, keyboard: Tab reaches Start, Enter opens question 1, and the focus is on its heading "Question 1 of 3"', reached && v.phase === 'question' && v.title === 'Question 1 of 3' && v.focus === 'rv-title' && v.kind === 'question' && DONE.includes(v.skill), JSON.stringify(v));
+    const q1 = v;
+    ok('review: the question is a bank problem of that skill, shown as the problem alone with "Work it out on paper. Then type your final answer."', !!byId[q1.key] && byId[q1.key].skills[0] === q1.skill && q1.how === STR.en['rv-how'] && !!q1.problem &&
+      q1.input.label === 'Your final answer' && q1.input.described === 'rv-problem rv-how', JSON.stringify(q1));
+    ok('review: no hint, no example, no coach and no pictures on the question: only the keys, "More keys", Check and "Stop for now"', v.buttons.every((b) => ['key', 'rv-keys-more', 'rv-check', 'rv-stop'].includes(b.id)) &&
+      v.buttons.filter((b) => b.id !== 'key').map((b) => b.id).join() === 'rv-keys-more,rv-check,rv-stop' && !/hint|example|coach/i.test(v.text) && v.worked.length === 0 &&
+      await page.evaluate(() => !document.querySelector('#rv-box [data-fk], #rv-box svg, #rv-box .coach, #rv-box .exm')), JSON.stringify(v.buttons.filter((b) => b.id !== 'key')));
+    ok('review: nothing on the question gives its answer away (no worked line, no answer text)', !shown(v.text.replace(v.title, '')).includes(shown(answerOf(v.key))) || shown(answerOf(v.key)).length < 3, answerOf(v.key) + ' / ' + v.text);
+    ok('review: every control on the question is at least 44 px tall', tall(v), JSON.stringify(v.buttons.filter((b) => b.h < 44)) + JSON.stringify(v.input));
+    await page.screenshot({ path: path.join(SHOTS, 'review-question.png'), fullPage: false });
+    // an empty box sends nothing; an answer the checker can't read gets one more try, the typed text kept
+    await tabUntil(page, () => document.activeElement && document.activeElement.id === 'rv-answer');
+    await page.keyboard.press('Enter');
+    v = await rv(page);
+    ok('review, keyboard: Enter on an empty box says "Type your answer first." and stays on the question', v.phase === 'question' && v.note === STR.en['rv-empty'] && v.focus === 'rv-answer' && v.key === q1.key, JSON.stringify(v.note));
+    await page.keyboard.type(UNREAD);
+    await page.keyboard.press('Enter');
+    v = await rv(page);
+    ok('review: an answer the checker can\'t read: "I can’t read that as a final answer yet. Try one more time.", the same question, the typed text still in the box, the focus in the box', v.phase === 'question' && v.key === q1.key &&
+      v.note === STR.en['rv-again'] && v.input.value === UNREAD && v.focus === 'rv-answer' && v.input.described === 'rv-problem rv-how rv-note', JSON.stringify(v));
+    // a phone key writes into the box
+    await page.fill('#rv-answer', '');
+    await page.click('#rv-keys .key--first');
+    ok('review: a math key writes into the answer box', (await page.inputValue('#rv-answer')).length > 0);
+    // the one more try, right this time (typed, then Check by keyboard)
+    await page.fill('#rv-answer', answerOf(q1.key));
+    await tabUntil(page, () => document.activeElement && document.activeElement.id === 'rv-check');
+    await page.keyboard.press('Enter');
+    v = await rv(page);
+    ok('review: right on the one more try: "Still got it." (the focus on it), "+' + RCFG.xp + ' XP", "Next question"', v.phase === 'feedback' && v.ok === 'true' && v.title.includes(STR.en['rv-right']) && v.focus === 'rv-title' && v.xp === '+' + RCFG.xp + ' XP' &&
+      v.worked.length === 0 && v.buttons.map((b) => b.id).join() === 'rv-next,rv-stop' && v.buttons[0].words.includes('Next question'), JSON.stringify(v));
+    ok('review: the XP on the tree went up by ' + RCFG.xp + ' (review.xp)', (await hudXp(page)) === xp0 + RCFG.xp && xp0 === XP0, (await hudXp(page)) + ' / ' + xp0);
+    ok('review: the tree shows that skill as done (fresh again)', (await treeStatus(page, q1.skill)) === 'done');
+    // question 2: not right
+    await tabUntil(page, () => document.activeElement && document.activeElement.id === 'rv-next');
+    await page.keyboard.press('Enter');
+    v = await rv(page);
+    const q2 = v, miss2 = missOf(q2.key);
+    ok('review, keyboard: Enter on "Next question" opens question 2 of 3, on another skill, the focus on its heading, the box empty', v.phase === 'question' && v.title === 'Question 2 of 3' && v.focus === 'rv-title' && v.skill !== q1.skill && DONE.includes(v.skill) && v.input.value === '' && !v.note, JSON.stringify(v));
+    await answer(page, miss2);
+    v = await rv(page);
+    const W2 = RVN.worked(byId[q2.key]);
+    ok('review: not right: "Here is how it comes out. Compare it with your answer." (the focus on it), the problem again and "Your answer: ' + miss2 + '"', v.phase === 'feedback' && v.ok === 'false' && v.title.includes(STR.en['rv-miss']) && v.focus === 'rv-title' &&
+      v.problem === q2.problem && shown(v.yours) === shown(STR.en['rv-yours'] + miss2) && v.xp === null, JSON.stringify({ t: v.title, y: v.yours, p: v.problem }));
+    ok('review: the worked lines are the problem\'s own solution, "Line 1" to "Line ' + W2.length + '", each with its move name from data/moves.json', v.worked.length === W2.length && W2.length >= 2 &&
+      v.worked.every((w, i) => w.n === 'Line ' + (i + 1) && shown(w.line) === shown(W2[i].line) && (W2[i].move ? w.move === 'The move: ' + moveName(W2[i].move, 'en') && w.id === W2[i].move : w.move === null)) && v.worked.some((w) => w.move), JSON.stringify(v.worked) + JSON.stringify(W2));
+    ok('review: the skill is named "ready for a refresh", one more like it is promised, and "Practice this skill" is there (its label names the skill)', v.refresh.includes(SK(q2.skill)) && v.refresh.includes(STR.en['rv-refresh']) && v.redoAdded === STR.en['rv-redo-added'] &&
+      v.buttons.map((b) => b.id).join() === 'rv-next,rv-practice,rv-stop' && v.buttons[1].words === 'Practice this skill' && v.buttons[1].label === 'Practice this skill: ' + SK(q2.skill) && tall(v), JSON.stringify(v.buttons) + v.refresh);
+    ok('review: no XP for it, and nothing was taken away', (await hudXp(page)) === xp0 + RCFG.xp);
+    ok('review: the tree shows that skill as "ready for a refresh" (still done: done never goes back)', (await treeStatus(page, q2.skill)) === 'refresh');
+    await page.screenshot({ path: path.join(SHOTS, 'review-worked.png'), fullPage: false });
+    // question 3 (now "of 4": the redo was added): can't be read twice, so it counts as not yet
+    await page.click('#rv-next');
+    v = await rv(page);
+    const q3 = v;
+    ok('review: question 3 of 4 (the redo is the fourth), on a third skill', v.title === 'Question 3 of 4' && v.kind === 'question' && new Set([q1.skill, q2.skill, v.skill]).size === 3 && DONE.includes(v.skill), JSON.stringify(v.title + ' ' + v.skill));
+    await answer(page, answerOf(q3.key));
+    v = await rv(page);
+    ok('review: question 3 right: "Still got it.", XP again; the last question is still to come ("Next question")', v.ok === 'true' && v.title.includes(STR.en['rv-right']) && (await hudXp(page)) === xp0 + 2 * RCFG.xp && v.buttons[0].words.includes('Next question'), JSON.stringify(v.title));
+    ok('review: the picks never repeat a skill, and each question is a different bank problem with that main skill', new Set([q1.skill, q2.skill, q3.skill]).size === 3 && new Set([q1.key, q2.key, q3.key]).size === 3 &&
+      [q1, q2, q3].every((q) => byId[q.key].skills[0] === q.skill), [q1.skill, q2.skill, q3.skill].join());
+    // the redo comes back as the last question: one try, no hints, changes nothing
+    await page.click('#rv-next');
+    v = await rv(page);
+    const q4 = v;
+    ok('review: the redo is the last question: "Question 4 of 4", another problem of the missed skill, "One more like the one from before. Give it a fresh try.", no worked lines', v.title === 'Question 4 of 4' && v.kind === 'redo' && v.skill === q2.skill && v.key !== q2.key &&
+      byId[v.key].skills[0] === q2.skill && v.redoIntro === STR.en['rv-redo-intro'] && v.worked.length === 0 && v.focus === 'rv-title' && v.buttons.filter((b) => b.id !== 'key').map((b) => b.id).join() === 'rv-keys-more,rv-check,rv-stop', JSON.stringify(v));
+    await answer(page, UNREAD);
+    v = await rv(page);
+    const W4 = RVN.worked(byId[q4.key]);
+    ok('review: the redo gets one try: an answer that can\'t be read is "Not yet. Here is how this one comes out." with its worked lines and "Practice this skill"; no promise of another', v.phase === 'feedback' && v.ok === 'false' && v.kind === 'redo' && v.title.includes(STR.en['rv-redo-not-yet']) &&
+      v.worked.length === W4.length && v.worked.every((w, i) => shown(w.line) === shown(W4[i].line)) && v.redoAdded === null && v.refresh === null && v.buttons.map((b) => b.id).join() === 'rv-next,rv-practice' && v.buttons[0].words.includes('Finish the review'), JSON.stringify(v));
+    ok('review: the redo changes nothing: the same XP, the skill still "ready for a refresh"', (await hudXp(page)) === xp0 + 2 * RCFG.xp && (await treeStatus(page, q2.skill)) === 'refresh');
+    await page.focus('#rv-next');
+    await page.keyboard.press('Enter');
+    v = await rv(page);
+    ok('review: the end: "Review done. Thanks for trying each one." (the focus on it), "Still got it: …", "Ready for a refresh: …", the XP earned, a "Practice this skill: …" button and Close', v.phase === 'done' && v.done === 'finished' && v.title === STR.en['rv-done-some'] && v.focus === 'rv-title' &&
+      v.doneRight.includes(fill('en', 'rv-done-right', { skills: [q1.skill, q3.skill].map(SK).join('; ') })) && v.doneRefresh.includes(fill('en', 'rv-done-refresh', { skills: SK(q2.skill) })) && v.xp === '+' + 2 * RCFG.xp + ' XP' &&
+      v.buttons.map((b) => b.words).join('|') === 'Practice this skill: ' + SK(q2.skill) + '|Close' && tall(v), JSON.stringify(v));
+    await page.screenshot({ path: path.join(SHOTS, 'review-done.png'), fullPage: false });
+    reviewed = { right: [q1.skill, q3.skill], miss: q2.skill };
+    // the tutor view: the full rows; the teacher card: one clause
+    await page.check('#tree-tutor');
+    const tut = await page.evaluate(() => {
+      const rows = Array.from(document.querySelectorAll('#rv-tutor-table tbody tr')).map((tr) => ({ skill: tr.dataset.skill, ok: tr.dataset.ok, cells: Array.from(tr.children).map((td) => td.textContent) }));
+      const card = document.getElementById('ho-card-tutor'), cl = card && card.querySelector('.ho-review');
+      return { rows, clause: cl ? cl.textContent : null, lang: (document.getElementById('tree-tutor-summary') || {}).lang, notes: (document.getElementById('rv-tutor-notes') || {}).textContent || null };
+    });
+    ok('review, tutor view: a row per skill reviewed (still got it / needs a refresh), the later-day check marked on one, the redo "not yet"; English', tut.rows.length === 3 && tut.rows.map((r) => r.skill).join() === [q1.skill, q2.skill, q3.skill].join() &&
+      tut.rows.map((r) => r.cells[1]).join() === 'still got it,needs a refresh,still got it' && tut.rows.every((r) => r.cells[0] === SK(r.skill)) && tut.rows.filter((r) => /^yes/.test(r.cells[2])).length === RCFG.laterDaySlots &&
+      tut.rows[1].cells[3] === 'not yet' && tut.lang === 'en' && tut.notes === null, JSON.stringify(tut));
+    ok('review, teacher card (tutor view, every row open): one clause, "Quick review: still got it: …. Needs a refresh: …."', tut.clause === 'Quick review: still got it: ' + [q1.skill, q3.skill].map(SK).join('; ') + '. Needs a refresh: ' + SK(q2.skill) + '.', tut.clause);
+    await page.uncheck('#tree-tutor');
+    // the save code made now carries the new freshness
+    codeAfter = await text(page, '#save-code');
+    const dec = SCODE.decode(codeAfter);
+    ok('review: the save code on the page now carries it: the two skills still got are fresh today, the missed one keeps its old week and stays done', dec.ok && dec.snapshot.day === TODAY && DONE.every((id) => dec.snapshot.done.includes(id)) &&
+      reviewed.right.every((id) => dec.snapshot.fresh[id] === TODAY) && dec.snapshot.fresh[reviewed.miss] < TODAY && dec.snapshot.xp === xp0 + 2 * RCFG.xp, JSON.stringify(dec.snapshot && { fresh: dec.snapshot.fresh, xp: dec.snapshot.xp }));
+    // "Copy code" copies that same code (when this browser lets the page use the clipboard)
+    await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'https://artifact.test' }).catch(() => {});
+    await page.click('#save-copy');
+    await page.waitForFunction((w) => w.includes((document.getElementById('save-note') || {}).textContent), [STR.en['save-copied'], STR.en['save-copy-failed']]);
+    const copied = await page.evaluate(async (want) => { const note = document.getElementById('save-note').textContent; let clip = null; try { clip = await navigator.clipboard.readText(); } catch (e) { clip = null; } return { note, clip, want }; }, codeAfter);
+    ok('review: "Copy code" copies the code with the new freshness', copied.note === STR.en['save-copied'] && copied.clip === codeAfter, JSON.stringify(copied));
+    // Close: back to the tree, on the skill that needs a refresh
+    await page.click('#rv-close');
+    ok('review: Close takes the card away and puts the focus on the missed skill on the tree', (await rv(page)) === null && await page.evaluate((id) => !!document.activeElement && document.activeElement.dataset.id === id && document.activeElement.dataset.status === 'refresh', q2.skill),
+      await page.evaluate(() => document.activeElement && (document.activeElement.dataset.id || document.activeElement.id)));
+    await page.waitForTimeout(300);
+    const st = await stored(page);
+    ok('review: nothing was sent during the whole review and nothing is stored (no local or session storage, cookie or database)', sent.length === 0 && clean(st), sent.join(' | ') + JSON.stringify(st));
+    ok('review, the whole run: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- C. a new visit with the code copied after the review: the skills still got are fresh; the review asks the others
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await loadCode(page, codeAfter);
+    await page.waitForSelector('#rv-box');
+    let v = await rv(page);
+    ok('review, the code loaded on a new visit: the two skills reviewed right are done and fresh; the missed one glows again from its old week', (await treeStatus(page, reviewed.right[0])) === 'done' && (await treeStatus(page, reviewed.right[1])) === 'done', '');
+    const left = DONE.filter((id) => !reviewed.right.includes(id));
+    ok('review, the code loaded on a new visit: the card offers the three other skills only (the two fresh ones are not due)', v.phase === 'offer' && v.title === fill('en', 'rv-offer-title', { n: left.length }), v.title);
+    await page.click('#rv-start');
+    const asked = [];
+    for (let i = 0; i < 6; i++) {
+      v = await rv(page);
+      if (!v || v.phase !== 'question') break;
+      asked.push(v.skill);
+      await answer(page, answerOf(v.key));
+      await page.click('#rv-next');
+    }
+    v = await rv(page);
+    ok('review, the code loaded on a new visit: it asks exactly the three skills that were not fresh, the missed one among them', asked.slice().sort().join() === left.slice().sort().join() && asked.includes(reviewed.miss), asked.join());
+    ok('review: every answer right: "Review done. You still know every one.", and that skill is done again on the tree', v.phase === 'done' && v.title === STR.en['rv-done-all'] && v.doneRefresh === null && v.buttons.map((b) => b.id).join() === 'rv-close' &&
+      (await treeStatus(page, reviewed.miss)) === 'done', JSON.stringify(v && v.title));
+    ok('review, new visit: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- D. "Not today", the second offer after a solved problem, the second "Not today"; the short teacher card at 320 px
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 320, height: 720 }, scale: 2 });
+    const sent = watch(page);
+    await loadCode(page, codeFor(OLD, DONE));
+    await page.waitForSelector('#rv-box');
+    let v = await rv(page);
+    ok('review, 320 px: the card fits (no sideways scroll, the buttons inside the screen, at least 44 px tall)', v.phase === 'offer' && fits(v) && tall(v), JSON.stringify(v && { r: v.right, w: v.pageW, b: v.buttons }));
+    await page.focus('#rv-not-today');
+    await page.keyboard.press('Enter');
+    v = await rv(page);
+    ok('review: "Not today" puts the card away: "Okay. The review can wait." takes the focus, with no button', v.away === STR.en['rv-put-away'] && v.focus === 'rv-away' && v.buttons.length === 0 && v.phase === 'away', JSON.stringify(v));
+    await page.click('#view-tab-practice');
+    ok('review: the line goes when the focus leaves it; no card on the Practice tab', (await rv(page)) === null);
+    // her first solved problem: the card is offered once more, under the feedback, and the focus stays on her work
+    await page.click('#btn-clear');
+    await typeLines(page, byId['lin-1'].solution);
+    await page.waitForSelector('#rv-box');
+    v = await rv(page);
+    ok('review: after her first solved problem the card is offered once more, under the feedback: "Nice work on that problem. Want to try the quick review now?"', v.phase === 'offer' && v.slot === 'rv-slot-after' && v.second && v.body === STR.en['rv-offer-again'] &&
+      v.title === 'Quick review: 3 questions' && v.buttons.map((b) => b.id).join() === 'rv-start,rv-not-today' && await page.evaluate(() => document.getElementById('feedback').nextElementSibling.id === 'rv-slot-after'), JSON.stringify(v));
+    ok('review: the second offer does not take the focus, fits 320 px and its buttons are at least 44 px tall', !v.focusIn && fits(v) && tall(v), JSON.stringify({ f: v.focus, r: v.right, w: v.pageW }));
+    await page.screenshot({ path: path.join(SHOTS, 'review-second-offer-320.png'), fullPage: false });
+    // the teacher's short card: five items or fewer while closed; "review declined" is one clause under Details
+    await page.click('#ho-show');
+    const card = () => page.evaluate(() => {
+      const c = document.getElementById('ho-card'), shownEl = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && e.checkVisibility(); };
+      const det = c.querySelector('details.ho-details'), cl = c.querySelector('.ho-review');
+      return { items: Array.from(c.querySelectorAll('.ho-short > li')).filter(shownEl).map((li) => li.dataset.item), seen: Array.from(c.querySelectorAll('li, p')).filter((e) => shownEl(e) && !e.classList.contains('field-note')).length,
+        open: det.open, clause: cl ? cl.textContent : null, clauseIn: !!cl && det.contains(cl), clauseShown: !!cl && shownEl(cl), pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
+    });
+    let c = await card();
+    ok('review, teacher card at 320 px: the closed card still shows five items or fewer, and nothing about the review', c.items.length <= 5 && c.seen === c.items.length && !c.open && !c.clauseShown && c.pageW <= c.winW, JSON.stringify(c));
+    ok('review, teacher card: "Quick review: review declined." is one clause inside Details (not taken yet after "Not today")', c.clause === 'Quick review: review declined.' && c.clauseIn, JSON.stringify(c));
+    await page.click('#ho-card details.ho-details > summary');
+    c = await card();
+    ok('review, teacher card: with Details open the clause shows, and the page still fits 320 px', c.open && c.clauseShown && c.pageW <= c.winW, JSON.stringify(c));
+    await page.click('#ho-close');
+    // the second "Not today" ends it for the visit
+    await page.focus('#rv-not-today');
+    await page.keyboard.press('Enter');
+    v = await rv(page);
+    ok('review: the second "Not today": the same kind line, and that is the end for the visit', v.away === STR.en['rv-put-away'] && v.focus === 'rv-away' && v.buttons.length === 0, JSON.stringify(v));
+    await solveBank(page, 'lin-8');
+    ok('review: another solved problem brings no third offer', (await rv(page)) === null);
+    await loadCode(page, codeFor(OLD, DONE));
+    ok('review: nor does loading the code again', (await rv(page)) === null);
+    await page.check('#tree-tutor');
+    const tn = await page.evaluate(() => ({ notes: (document.getElementById('rv-tutor-notes') || {}).textContent || null, table: !!document.getElementById('rv-tutor-table'), clause: (document.querySelector('#ho-card-tutor .ho-review') || {}).textContent || null }));
+    ok('review, tutor view: "Review declined", no rows; the teacher card says "Quick review: review declined."', /^Review declined/.test(tn.notes || '') && !tn.table && tn.clause === 'Quick review: review declined.', JSON.stringify(tn));
+    const st = await stored(page);
+    ok('review, "Not today" twice: nothing sent, nothing stored, no page errors', sent.length === 0 && clean(st) && errors.length === 0, sent.concat(errors).join(' | ') + JSON.stringify(st));
+    await ctx.close();
+  }
+
+  // ---- E. Spanish on a 320 px phone: "Hoy no", the second offer taken, a right answer, a miss, "Practicar esta habilidad"
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 320, height: 720 }, scale: 2, reduced: true });
+    await loadCode(page, codeFor(OLD, DONE));
+    await page.waitForSelector('#rv-box');
+    let v = await rv(page);
+    ok('review, Spanish, 320 px: "Repaso rápido: 3 preguntas", "Empezar", "Hoy no"; it fits and the buttons are at least 44 px tall', v.title === 'Repaso rápido: 3 preguntas' && v.body === STR.es['rv-offer-body'] && v.buttons[0].words.includes('Empezar') && v.buttons[1].words === 'Hoy no' &&
+      v.label === 'Repaso rápido' && fits(v) && tall(v), JSON.stringify(v));
+    await page.click('#rv-not-today');
+    ok('review, Spanish: "Está bien. El repaso puede esperar."', (await rv(page)).away === STR.es['rv-put-away']);
+    await page.click('#view-tab-practice');
+    await page.click('#btn-clear');
+    await typeLines(page, byId['lin-1'].solution);
+    await page.waitForSelector('#rv-box');
+    v = await rv(page);
+    ok('review, Spanish: the second offer after a solved problem, in Spanish', v.second && v.body === STR.es['rv-offer-again'] && v.slot === 'rv-slot-after' && fits(v), JSON.stringify(v));
+    // taken this time, by keyboard
+    await page.focus('#rv-start');
+    await page.keyboard.press('Enter');
+    v = await rv(page);
+    const s1 = v;
+    ok('review, Spanish, 320 px: "Pregunta 1 de 3" under her solved problem, the focus on it; the question fits and every control is at least 44 px tall', v.title === 'Pregunta 1 de 3' && v.focus === 'rv-title' && v.slot === 'rv-slot-after' && v.how === STR.es['rv-how'] &&
+      v.input.label === STR.es['rv-answer-label'] && fits(v) && tall(v) && v.buttons.find((b) => b.id === 'rv-check').words.includes('Revisar') && v.buttons.find((b) => b.id === 'rv-stop').words.includes('Parar por ahora'), JSON.stringify(v));
+    await page.click('#rv-keys-more');
+    v = await rv(page);
+    ok('review, Spanish, 320 px: "Más teclas" opens the other keys, the focus stays on that button, and the card still fits', v.focus === 'rv-keys-more' && v.buttons.filter((b) => b.id === 'key').length >= 15 && fits(v) && tall(v), JSON.stringify({ f: v.focus, n: v.buttons.length, w: v.pageW }));
+    await page.screenshot({ path: path.join(SHOTS, 'review-es-320-question.png'), fullPage: false });
+    await answer(page, answerOf(s1.key));
+    v = await rv(page);
+    ok('review, Spanish: right: "Todavía lo sabes." and "+' + RCFG.xp + ' XP"', v.ok === 'true' && v.title.includes(STR.es['rv-right']) && v.xp === '+' + RCFG.xp + ' XP' && v.buttons[0].words.includes('Siguiente pregunta') && fits(v), JSON.stringify(v.title));
+    await page.click('#rv-next');
+    v = await rv(page);
+    const s2 = v;
+    await answer(page, missOf(s2.key));
+    v = await rv(page);
+    const WS = RVN.worked(byId[s2.key]);
+    ok('review, Spanish, 320 px: a miss: "Así es como sale. Compáralo con tu respuesta.", "Tu respuesta:", "Línea 1" …, "El movimiento: …" in Spanish, "Esta habilidad está lista para repasar."', v.ok === 'false' && v.title.includes(STR.es['rv-miss']) && v.yours.startsWith(STR.es['rv-yours']) &&
+      v.worked.length === WS.length && v.worked.every((w, i) => w.n === 'Línea ' + (i + 1) && (WS[i].move ? w.move === 'El movimiento: ' + moveName(WS[i].move, 'es') : w.move === null)) && v.refresh.includes(SKES(s2.skill)) && v.refresh.includes(STR.es['rv-refresh']) &&
+      v.redoAdded === STR.es['rv-redo-added'] && fits(v) && tall(v), JSON.stringify(v));
+    await page.screenshot({ path: path.join(SHOTS, 'review-es-320-worked.png'), fullPage: false });
+    // "Practicar esta habilidad" stops the review first, then opens a problem of that skill on the Practice tab
+    const pb = v.buttons.find((b) => b.id === 'rv-practice');
+    ok('review, Spanish: "Practicar esta habilidad" names the skill for a screen reader', !!pb && pb.words === STR.es['rv-practice'] && pb.label === fill('es', 'rv-practice-named', { skill: SKES(s2.skill) }), JSON.stringify(pb));
+    await page.focus('#rv-practice');
+    await page.keyboard.press('Enter');
+    const after = await page.evaluate(() => ({ box: !!document.getElementById('rv-box'), practice: !document.getElementById('view-practice').hidden, id: (document.querySelector('.problem-btn[aria-pressed="true"]') || { dataset: {} }).dataset.id || null, w: document.documentElement.scrollWidth, win: window.innerWidth }));
+    ok('review, Spanish: "Practice this skill" stops the review (the card is gone) and opens a problem of that skill on the Practice tab', !after.box && after.practice && !!after.id && byId[after.id].skills.includes(s2.skill) && after.id !== s2.key && after.w <= after.win, JSON.stringify(after));
+    // the teacher's short card at 320 px with a review taken: still five items or fewer while closed; the clause is under Details, in English
+    await page.click('#btn-clear');
+    await typeLines(page, byId['lin-1'].solution);
+    await page.click('#ho-show');
+    const hc = await page.evaluate(() => {
+      const c = document.getElementById('ho-card'), shownEl = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && e.checkVisibility(); }, det = c.querySelector('details.ho-details'), cl = c.querySelector('.ho-review');
+      return { items: Array.from(c.querySelectorAll('.ho-short > li')).filter(shownEl).length, seen: Array.from(c.querySelectorAll('li, p')).filter((e) => shownEl(e) && !e.classList.contains('field-note')).length, open: det.open, lang: c.lang,
+        clause: cl ? cl.textContent : null, clauseIn: !!cl && det.contains(cl), clauseShown: !!cl && shownEl(cl), pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
+    });
+    ok('review, teacher card at 320 px after a review (Spanish page): the closed card shows five items or fewer; the one clause is inside Details, in English', hc.items <= 5 && hc.seen === hc.items && !hc.open && hc.clauseIn && !hc.clauseShown && hc.lang === 'en' && hc.pageW <= hc.winW &&
+      hc.clause === 'Quick review: still got it: ' + SK(s1.skill) + '. Needs a refresh: ' + SK(s2.skill) + '.', JSON.stringify(hc));
+    await page.click('#ho-close');
+    await page.click('#view-tab-tree');
+    await page.check('#tree-tutor');
+    const tn = await page.evaluate(() => ({ notes: (document.getElementById('rv-tutor-notes') || {}).textContent || null, rows: Array.from(document.querySelectorAll('#rv-tutor-table tbody tr')).map((tr) => tr.dataset.skill + ':' + tr.dataset.ok + ':' + tr.lastChild.textContent), clause: (document.querySelector('#ho-card-tutor .ho-review') || {}).textContent || null }));
+    ok('review, tutor view (English on a Spanish page): "Not today" first, then taken; stopped early; two rows, the redo "not asked"; the card is not called declined', /Not today.+then took it/.test(tn.notes || '') && /Stopped early/.test(tn.notes) && !/declined/i.test(tn.clause || '') &&
+      tn.rows.join() === s1.skill + ':true:—,' + s2.skill + ':false:not asked' && tn.clause === 'Quick review: still got it: ' + SK(s1.skill) + '. Needs a refresh: ' + SK(s2.skill) + '.', JSON.stringify(tn));
+    ok('review, Spanish, reduced motion: nothing in the card moved, no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- F. dark and forced colors
+  for (const mode of ['dark', 'forced']) {
+    const { page, ctx, errors } = await newPage(browser, mode === 'dark' ? { dark: true, reduced: true } : { forced: true, reduced: true });
+    await loadCode(page, codeFor(OLD, DONE));
+    await page.waitForSelector('#rv-box');
+    await page.click('#rv-start');
+    let v = await rv(page);
+    const missed = v;
+    await answer(page, missOf(v.key));
+    await page.waitForSelector('#rv-worked');
+    const look = await page.evaluate(() => {
+      const css = (e, p) => getComputedStyle(e)[p], b = document.getElementById('rv-box'), row = b.querySelector('.rv-worked__row'), rf = b.querySelector('.rv-refresh'), nx = document.getElementById('rv-next');
+      const probe = (c) => { const s = document.createElement('span'); s.style.color = c; document.body.appendChild(s); const out = getComputedStyle(s).color; s.remove(); return out; };
+      const moving = Array.from(b.querySelectorAll('*')).concat([b]).filter((e) => css(e, 'animationName') !== 'none' || parseFloat(css(e, 'transitionDuration')) > 0).length;
+      return { bg: css(b, 'backgroundColor'), ink: css(b.querySelector('#rv-title'), 'color'), border: css(b, 'borderTopColor'), rowBg: css(row, 'backgroundColor'), rowInk: css(row.querySelector('.rv-worked__line'), 'color'), rowBorder: css(row, 'borderTopColor'),
+        move: css(row.querySelector('.rv-worked__move') || row, 'color'), refresh: css(rf, 'borderLeftColor'), next: css(nx, 'borderTopColor'), nextW: css(nx, 'borderTopWidth'), hl: probe('Highlight'), canvasText: probe('CanvasText'), buttonText: probe('ButtonText'), moving,
+        words: rf.textContent };
+    });
+    if (mode === 'dark') ok('review (dark): the card and the worked lines take the dark colors with light ink, readable (contrast 4.5 or more)', look.bg === 'rgb(29, 39, 72)' && look.rowBg === 'rgb(21, 28, 38)' && contrast(look.ink, look.bg) >= 4.5 && contrast(look.rowInk, look.rowBg) >= 4.5 && contrast(look.move, look.rowBg) >= 4.5, JSON.stringify(look));
+    else ok('review (forced colors): the card and the worked lines have the system text color as their border, "ready for a refresh" the highlight, the buttons a border; the state is in words', look.border === look.canvasText && look.rowBorder === look.canvasText && look.refresh === look.hl &&
+      look.next === look.buttonText && parseFloat(look.nextW) >= 1 && look.words.includes(STR.en['rv-refresh']), JSON.stringify(look));
+    ok('review (' + mode + ', reduced motion): nothing in the card moves', look.moving === 0, String(look.moving));
+    await page.screenshot({ path: path.join(SHOTS, 'review-' + mode + '.png'), fullPage: false });
+    // "Stop for now" in the middle: what was answered stays
+    await page.click('#rv-stop');
+    v = await rv(page);
+    ok('review (' + mode + '): "Stop for now" ends it: "You stopped the review. What you answered still counts.", the missed skill listed, Close', v.phase === 'done' && v.done === 'stopped' && v.title === STR.en['rv-stopped'] && v.focus === 'rv-title' && !!v.doneRefresh && v.buttons[v.buttons.length - 1].id === 'rv-close', JSON.stringify(v));
+    if (mode === 'dark') {
+      // "Practice this skill: …" on the end screen opens another problem of the skill, never the one whose worked lines were just shown
+      const skill = await page.$eval('.rv-practice-btn', (b) => b.dataset.skill), words = await text(page, '.rv-practice-btn');
+      await page.click('.rv-practice-btn');
+      const opened = await page.evaluate(() => ({ box: !!document.getElementById('rv-box'), practice: !document.getElementById('view-practice').hidden, id: (document.querySelector('.problem-btn[aria-pressed="true"]') || { dataset: {} }).dataset.id || null }));
+      ok('review: "Practice this skill: <name>" on the end screen opens a problem of that skill on the Practice tab, not the one whose worked lines were shown', words === 'Practice this skill: ' + SK(skill) && !opened.box && opened.practice && !!opened.id &&
+        byId[opened.id].skills.includes(skill) && skill === missed.skill && opened.id !== missed.key, JSON.stringify(opened) + ' ' + missed.key);
+      // the problem whose worked lines were shown, solved afterwards: with help, never "on your own" (so it cannot clear the refresh by copying)
+      await solveBank(page, missed.key);
+      await page.click('#ho-show');
+      const totals = await text(page, '#ho-card .ho-totals');
+      ok('review: the problem whose worked lines were shown, solved afterwards, counts as solved with help', totals === 'Finished alone: 0. With help: 1.' && (await treeStatus(page, skill)) === 'refresh', totals);
+    }
+    ok('review (' + mode + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- H. one skill due: "1 question"; "Read the question aloud" reads only what the card shows; a math word's example is held back when it would give the question away
+  {
+    const SP = require('../src/speak.js'), GLN = require('../src/glossary.js'), ONE = 'linf-slope-points';
+    const { page, ctx, errors } = await newPage(browser, { speech: true, init: speakMock('mixed') });
+    await loadCode(page, codeFor(OLD, [ONE]));
+    await page.waitForSelector('#rv-box');
+    let v = await rv(page);
+    ok('review, one skill due: the card says "Quick review: 1 question"; no "Read aloud" button on the offer', v.title === STR.en['rv-offer-title-one'] && !(await page.$('#rv-box .speak-btn')), v.title);
+    await page.click('#rv-start');
+    await page.waitForSelector('[data-speak="review"] .speak-btn');
+    v = await rv(page);
+    const P = ENG.analyzeProblem(textOf(byId[v.key]));
+    ok('review, one skill due: "Question 1 of 1", a plain problem of the skill', v.title === 'Question 1 of 1' && v.skill === ONE && !byId[v.key].story, JSON.stringify(v.title + ' ' + v.key));
+    const words = await page.evaluate(() => { const c = document.getElementById('rv-problem').cloneNode(true); Array.from(c.querySelectorAll('sup')).forEach((x) => x.replaceWith('^' + x.textContent)); return c.textContent.replace(/\s+/g, ' ').trim() + '\n' + document.getElementById('rv-how').textContent; });
+    const before = (await page.evaluate(() => window.__speech.spoken.length));
+    const sb = await page.$eval('[data-speak="review"] .speak-btn', (b) => ({ words: b.textContent, h: b.getBoundingClientRect().height }));
+    await page.focus('[data-speak="review"] .speak-btn');
+    await page.keyboard.press('Enter');
+    const sp = await page.evaluate(() => JSON.parse(JSON.stringify(window.__speech)));
+    const us = sp.spoken.slice(before);
+    ok('review: "Read the question aloud" (keyboard) reads the problem and the line under it, nothing else, with the voice on the device', sb.words === STR.en['speak-question'] && sb.h >= 44 && us.length > 0 && us.every((u) => u.voice === 'Device English' && u.local === true) &&
+      us.map((u) => u.text).join(' ') === SP.say(words, 'en') && !/Question 1|Check|Stop/.test(us.map((u) => u.text).join(' ')), JSON.stringify(us) + ' WANT ' + SP.say(words, 'en'));
+    // the math word "Simplify": its example ("10n + 5n simplifies to 15n.") would show this question's numbers, so the card has the meaning alone
+    const full = GLN.entry('simplify', 'en'), nextTo = GLN.safeEntry('simplify', 'en', P, {}), lin1 = GLN.safeEntry('simplify', 'en', ENG.analyzeProblem(textOf(byId['lin-1'])), {});
+    await page.click('#rv-problem .gl-term[data-term="simplify"]');
+    const pop = await page.evaluate(() => { const p = document.getElementById('gl-pop'); return p ? { inBox: !!p.closest('#rv-box'), meaning: p.querySelector('.gl-pop__meaning').textContent, example: p.querySelector('.gl-pop__example') ? p.querySelector('.gl-pop__example').textContent : null } : null; });
+    ok('review: a math word on the question opens its card, and its example is held back because it would give this question away (it is safe next to the problem on the Practice tab)', !!pop && pop.inBox && pop.meaning === full.meaning && pop.example === null &&
+      !!full.example && !!nextTo && nextTo.example === null && !!lin1 && !!lin1.example, JSON.stringify({ pop, full, nextTo, lin1 }));
+    await page.keyboard.press('Escape');
+    const reading = await page.evaluate(() => ({ on: document.querySelector('[data-speak="review"] .speak-btn').dataset.speaking, pop: !!document.getElementById('gl-pop'), cancels: window.__speech.cancels }));
+    await answer(page, answerOf(v.key));
+    v = await rv(page);
+    ok('review: Escape closes the word\'s card; the reading goes on until Check, which stops it', reading.on === 'true' && !reading.pop && (await page.evaluate(() => window.__speech.cancels)) > reading.cancels, JSON.stringify(reading));
+    ok('review, one skill due: right: "Still got it.", "Finish the review", no "Read aloud" button on the feedback', v.ok === 'true' && v.buttons.map((b) => b.id).join() === 'rv-next' && v.buttons[0].words.includes('Finish the review') && !(await page.$('#rv-box .speak-btn')), JSON.stringify(v.buttons));
+    // a skill asked with a story (it has no plain problem): the story's words, never its equation; two answers the checker can't read count as not yet
+    const STORY = 'lin-create-equation';
+    await page.click('#rv-next');
+    await page.click('#rv-close');
+    await loadCode(page, codeFor(OLD, [STORY]));
+    await page.waitForSelector('#rv-start');
+    await page.click('#rv-start');
+    v = await rv(page);
+    const sp0 = byId[v.key], eq = String(sp0.target).replace(/^Solve\s+/, '');
+    ok('review, a story question: the story is shown by its words, and its equation is nowhere on the card', v.skill === STORY && !!sp0.story && v.problem === sp0.story && await page.evaluate(() => document.getElementById('rv-problem').classList.contains('story')) &&
+      !shown(v.text).includes(shown(eq)), JSON.stringify({ key: v.key, problem: v.problem, eq }));
+    await answer(page, UNREAD);
+    v = await rv(page);
+    ok('review, a story question: the first answer that can\'t be read gets one more try', v.phase === 'question' && v.note === STR.en['rv-again'] && v.input.value === UNREAD, JSON.stringify(v.note));
+    await answer(page, UNREAD);
+    v = await rv(page);
+    const WQ = RVN.worked(sp0);
+    ok('review, a story question: the second one counts as not yet (review.retries is ' + RCFG.retries + '): the worked lines start from the equation, and her answer is shown as typed', v.phase === 'feedback' && v.ok === 'false' && v.title.includes(STR.en['rv-miss']) &&
+      v.problem === sp0.story && shown(v.yours) === shown(STR.en['rv-yours'] + UNREAD) && v.worked.length === WQ.length && shown(v.worked[0].line) === shown(sp0.solution[0]) && shown(v.worked[0].line).includes(shown(eq)), JSON.stringify(v));
+    ok('review, read aloud and the math word: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- G. the class server: a whole review sends nothing; a problem solved after it sends its five-field bodies as before
+  {
+    const os = require('os');
+    const { createServer } = require('../server/index.js');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-review-'));
+    const server = createServer({ client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
+      classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } } });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const made = await (await fetch(base + '/api/class', { method: 'POST' })).json();
+    const S1 = await serverPage(browser, base + '/?class=' + made.code, {});
+    const sp = S1.page;
+    await sp.waitForSelector('#class-leave');
+    await loadCode(sp, codeFor(OLD, DONE));
+    await sp.waitForSelector('#rv-box');
+    await sp.waitForTimeout(300);
+    const sent = [];
+    sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
+    await sp.click('#rv-start');
+    let v = await rv(sp);
+    await answer(sp, UNREAD);
+    await answer(sp, answerOf(v.key));
+    await sp.click('#rv-next');
+    v = await rv(sp);
+    const missed = v.skill;
+    await answer(sp, missOf(v.key));
+    await sp.click('#rv-next');
+    v = await rv(sp);
+    await answer(sp, answerOf(v.key));
+    await sp.click('#rv-next');
+    v = await rv(sp);
+    await answer(sp, answerOf(v.key));   // the redo, right this time
+    v = await rv(sp);
+    ok('class + review: the redo answered right: "You got this one. That is a good way to end."; the skill stays "ready for a refresh"', v.kind === 'redo' && v.ok === 'true' && v.title.includes(STR.en['rv-redo-right']) && v.xp === null && v.worked.length === 0 && (await treeStatus(sp, missed)) === 'refresh', JSON.stringify(v && v.title));
+    await sp.click('#rv-next');
+    await sp.click('#rv-close');
+    await sp.waitForTimeout(400);
+    const during = sent.slice(), st = await stored(sp);
+    ok('class + review: in a class, a whole review (start, an answer that can\'t be read, right answers, a miss, the redo, the end) sends nothing at all', during.length === 0, JSON.stringify(during));
+    ok('class + review: and stores nothing', clean(st), JSON.stringify(st));
+    await solveBank(sp, 'lin-8');
+    await sp.waitForTimeout(400);
+    const events = sent.filter((y) => y.what === 'POST /api/class/event').map((y) => JSON.parse(y.body));
+    const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'];
+    ok('class + review: a problem solved after it sends five-field bodies only, for that problem, as before', events.length >= 1 && sent.every((y) => y.what === 'POST /api/class/event') &&
+      events.every((e) => Object.keys(e).every((k) => FIELDS.includes(k)) && e.code === made.code) && events[events.length - 1].problem === 'lin-8' && events[events.length - 1].outcome === 'finished', JSON.stringify(sent));
+    ok('class + review: no page errors', S1.errors.length === 0, S1.errors.join(' | '));
+    await S1.ctx.close();
+    await new Promise((r) => server.close(r));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 async function finish() {
   await browser.close();
   const failed = results.filter((r) => !r.pass);
@@ -4004,6 +4520,8 @@ let browser;
   if (process.env.E2E_ONLY === 'speak') { await speakChecks(browser); await finish(); return; }
   // E2E_ONLY=gloss runs the "math words you can tap" checks alone (six improvements, Part 1, item 2)
   if (process.env.E2E_ONLY === 'gloss') { await glossChecks(browser); await finish(); return; }
+  // E2E_ONLY=review runs the "Quick review" checks alone (six improvements, Part 2, item 4)
+  if (process.env.E2E_ONLY === 'review') { await reviewChecks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -10204,6 +10722,7 @@ let browser;
   await findChecks(browser);
   await speakChecks(browser);
   await glossChecks(browser);
+  await reviewChecks(browser);
 
   // ------------------------------------------------ the skill tree explorer (dist/tree-explorer.html)
   await explorerChecks(browser);

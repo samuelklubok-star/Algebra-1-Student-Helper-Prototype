@@ -996,6 +996,46 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   .te-mini__dot.is-named { fill: Highlight; }
 }
 
+/* ---------------------------------------------------------------- the "Quick review" (six improvements, Part 2, item 4)
+   One box in one of three places (beside the save code on the tree tab, the top of Practice, under the feedback of a
+   solved problem). Every control at least 44 px tall; status in words and an icon as well as color; no animation. */
+.rv-slot { margin: .8rem 0; min-width: 0; }
+.rv { border: 2px solid var(--pen); border-radius: 12px; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .55rem; background: var(--pen-soft); min-width: 0; }
+.rv p, .rv h3, .rv h4 { margin: 0; }
+.rv-title { font-size: 1.15rem; line-height: 1.35; }
+.rv-title:focus, .rv-away:focus { outline: none; }
+.rv-title:focus-visible, .rv-away:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
+.rv-problem { font-size: 1.25rem; overflow-wrap: anywhere; }
+.rv-problem.story { font-size: 1.05rem; line-height: 1.55; }
+.rv-answer { max-width: 22rem; width: 100%; border: 1px solid var(--rule); border-radius: var(--radius); padding: .6rem .8rem; background: var(--sheet); color: var(--ink); font-size: 1.1rem; min-height: 44px; }
+.rv-keys .key { min-width: 44px; height: 44px; }
+.rv-keys .key--more { display: none; }
+.rv-keys.is-open .key--more { display: inline-block; }
+.rv-keys .keys-toggle { display: inline-flex; align-items: center; height: 44px; font-size: .9rem; }
+.rv-acts { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-start; }
+.rv-btn { min-height: 44px; display: inline-flex; align-items: center; gap: .4rem; text-align: left; align-self: flex-start; }
+.rv-btn__icon { font-weight: 700; min-width: 1.1em; text-align: center; }
+.rv-note { font-weight: 600; color: var(--ink); }
+.rv-verdict[data-ok="true"] .rv-verdict__icon, .rv-done-right > span:first-child { color: var(--ok); }
+.rv-xp { font-weight: 700; }
+.rv-yours__text { font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.rv-worked-label { font-size: .95rem; }
+.rv-worked { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+.rv-worked__row { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr); column-gap: .6rem; padding: .45rem .7rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); }
+.rv-worked__n { font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); align-self: center; }
+.rv-worked__line { font-size: 1.15rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.rv-worked__move { grid-column: 2; font-size: .92rem; color: var(--ink-2); }
+.rv-refresh { border-left: 4px solid var(--mark); padding-left: .6rem; }
+.rv-away { color: var(--ink-2); }
+.ho-review { margin: .4rem 0 0; }
+@media (max-width: 30rem) { .rv .btn--primary { width: auto; } }
+@media (forced-colors: active) {
+  .rv, .rv-worked__row, .rv-answer { border-color: CanvasText; }
+  .rv-refresh { border-left-color: Highlight; }
+  .rv-btn { border: 1px solid ButtonText; }
+  .rv-verdict[data-ok="true"] .rv-verdict__icon, .rv-done-right > span:first-child { color: CanvasText; }
+}
+
 /* The skill tree explorer (dist/tree-explorer.html). Builds on the tokens in style.css (desk, sheet, ink, pen, rule,
    the fonts). Each region has a color as two custom properties, a strong one (borders, icons, lit marks: at least 3:1
    on the sheet) and a soft one (fills), each with a light and a dark value. Color is never the only signal: every card
@@ -1524,6 +1564,34 @@ html:has(.te-page) { scrollbar-gutter: stable; }
     // prerequisites answered right as done; otherwise the first prerequisite missed is the gap to practice.
     unlock: { minQuestions: 4, maxQuestions: 6, targetQuestions: 2, maxMisses: 1 },
 
+    // A short review at the start of a session (six improvements, Part 2, item 4; src/review.js): retrieval practice on
+    // skills that are already done. Never forced ("Start" / "Not today"), no hints before answering.
+    //  minDays        a done skill is due when it was last fresh (done, solved again with no help, or reviewed and still
+    //                 got it) at least this many days before today. A save code carries freshness by week, decoded as the
+    //                 code's day, 7 days before it or 14 days before it, so a code loaded on a later day makes its skills due.
+    //  count          questions in one review ("Today's session" asks for fewer through pick()'s `count`); never two from
+    //                 the same skill; fewer when fewer skills are due; none due means no review is offered
+    //  laterDaySlots  of those, the slots saved for a skill whose freshness is the save code's own day: the later-day
+    //                 check of a skill learned most recently. The other slots go to the oldest freshness first.
+    //  xp             XP for each review question answered right (small; a miss costs nothing, and a redo gives none)
+    //  redo           after a miss, one more problem of the same skill comes back as the LAST question (no hints, one
+    //                 try), so the last thing the student does on that skill is a fresh try; false leaves it out
+    //  minLines       a review question is a bank or pool problem with a worked solution of at least this many lines (a
+    //                 miss shows those lines, each with its move name)
+    //  retries        an answer the checker can't read, or a step on the way, gets this many more tries on the same
+    //                 question before it counts as "not yet" (a redo never gets one)
+    //  levels         which problem level to ask first (the generated pool's 1 easy, 2 typical, 3 harder; a hand-written
+    //                 bank problem counts as the first level listed): a typical problem is the fair question for "do you
+    //                 still have this skill?"
+    //  preferLines    among a skill's plain problems (and among its stories, when only stories are left) one whose worked
+    //                 solution has at least this many lines is asked first, so a miss has more to show; a shorter one
+    //                 (minLines or more) only when the skill has no other left. A soft preference: no skill loses its
+    //                 review. 0 turns it off.
+    //  skipKinds      problem kinds (the math engine's: 'graph', 'data', ...) that are never a review question, on top of
+    //                 the kinds a guess can answer (diagnostic.guessKinds below, never asked either). Empty: the review
+    //                 asks what the check-up asks.
+    review: { minDays: 1, count: 3, xp: 2, redo: true, laterDaySlots: 1, minLines: 2, preferLines: 3, retries: 1, levels: [2, 1, 3], skipKinds: [] },
+
     // The game layer (T5, src/game.js). Every number here can change after testing.
     game: {
       // XP for: a problem the student checked at least once (an attempt), a flagged line fixed with no help asked,
@@ -1683,6 +1751,9 @@ html:has(.te-page) { scrollbar-gutter: stable; }
  *      { type: 'mark-done', id, source, today }                          the check-up (T3)
  *      { type: 'restore', id, doneOn, freshOn }                          a save code (T4)
  *      { type: 'stumble', id, flagged }                                   a mistake of this skill's kind (small steps, 1e)
+ *      { type: 'reviewed', id, ok, today }                                a review question on a done skill (src/review.js):
+ *                                                                        ok: fresh today, "ready for a refresh" cleared;
+ *                                                                        not ok: "ready for a refresh"; nothing else changes
  *      { type: 'named', id, result, scope, key, step, picked, move, seen } a step ('step') or the whole problem ('problem')
  *                                                                        named on the tree (Part B; src/steps.js compareSkills):
  *                                                                        result 'match' | 'close' | 'different' | 'notsure' on
@@ -1962,6 +2033,16 @@ html:has(.te-page) { scrollbar-gutter: stable; }
       // until it is solved again with no help; a skill not done yet counts it as a flagged line ("working on it")
       var sm = rec(next, ev.id);
       if (sm.done) sm.stale = true; else if (!ev.flagged) sm.flagged++;   // ev.flagged: this check's flagged event already counted it
+    } else if (ev.type === 'reviewed' && cat.byId[ev.id]) {
+      // a review question at the start of a session (six improvements, Part 2, item 4; src/review.js), on a done skill
+      // only. Right: the skill is fresh today and a "ready for a refresh" is cleared. Not right: "ready for a refresh"
+      // (the date it was last fresh stays, so it is due again next time). Done never goes back, and nothing else
+      // changes: a review answer is not a solve (no clean solve, no help, no attempt).
+      var rv = next.skills[ev.id];
+      if (rv && rv.done) {
+        if (ev.ok === true) { if (ev.today && (!rv.freshOn || ev.today > rv.freshOn)) rv.freshOn = ev.today; rv.stale = false; }
+        else rv.stale = true;
+      }
     }
     settle(R, cat, next, ev.today);
     for (i = 0; i < ids.length; i++) guard(R, rec(next, ids[i]));

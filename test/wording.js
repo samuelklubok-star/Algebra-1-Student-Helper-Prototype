@@ -34,7 +34,8 @@ const BANNED_ES = /\b(prueba|examen|nota|calificación|puntaje)\b/i, BANNED_QC =
 // six improvements (step O onward): the key prefixes of the new features ("Find the mistake": find-; "Read aloud": speak-
 // and its line in the help text, how-speak; "math words you can tap": gl-, and the meanings and examples themselves,
 // data/glossary.json, below)
-const NEW_KEYS = /^(en|es):(?:(?:find|speak|gl)-|how-speak$|glossary )/;
+// (step P: the "Quick review", rv-)
+const NEW_KEYS = /^(en|es):(?:(?:find|speak|gl|rv)-|how-speak$|glossary )/;
 let newStrings = 0;
 const CONTENT = /^(story|example .* story|warm-up .* story|check-up .* story|meaning question|problem |example pool .* choice|check-up item .* choice)/;
 // "this line" is fine where the words sit on that line (a picture's note, the line's own hint); pointing at another
@@ -176,7 +177,12 @@ require('../data/glossary.json').terms.forEach((g) => ['en', 'es'].forEach((lg) 
   check(lg + ':glossary ' + g.id + ' meaning', g[lg].meaning, lg);
   check(lg + ':glossary ' + g.id + ' example', g[lg].example, lg);
 }));
-ok(newStrings >= 2 * (50 + 12 + 4 + 2 * 46), `the new features' strings are checked for "test" and "score" (${newStrings}, English and Spanish)`);
+ok(newStrings >= 2 * (50 + 12 + 4 + 2 * 46 + 37), `the new features' strings are checked for "test" and "score" (${newStrings}, English and Spanish)`);
+// the "Quick review" (step P): every rv- key is in both languages
+{
+  const rvEn = Object.keys(T.en).filter((k) => /^rv-/.test(k)), rvEs = Object.keys(T.es).filter((k) => /^rv-/.test(k));
+  ok(rvEn.length >= 37 && rvEn.every((k) => typeof T.es[k] === 'string' && T.es[k].trim()) && rvEs.every((k) => typeof T.en[k] === 'string'), `every "Quick review" string is in English and Spanish (${rvEn.length} keys)`);
+}
 fails.slice(0, 40).forEach((f) => console.log('FAIL wording: ' + f));
 ok(meaning >= 9 * 9 + 9 * 8 + 9 * 3 + 21, `the meaning questions of the pool, the check-up items, the worked examples and the warm-ups are read (${meaning})`);
 console.log(`Wording: ${strings} student-facing strings in English and Spanish, each at most two sentences (${Object.keys(LONGER).length} listed as longer; ${meaning} meaning questions, question and choices), no banned words, lines by number; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);

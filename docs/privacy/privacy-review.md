@@ -156,6 +156,25 @@ coach (the coach's own hints get dotted words too, but the page finds them itsel
 
 **What it shows the teacher:** nothing.
 
+## The "Quick review" (six improvements, Part 2, November 2026)
+
+After a save code from an earlier day is loaded, the page may offer "Quick review: 3 questions" on skills that are
+already done. The student types a final answer; the math engine on the page checks it.
+
+**What stays in memory, for the visit only:** which skills were reviewed and whether each answer was right (skill ids and
+yes / no), which problems were asked, whether the student said "Not today", and the answer just typed, which is shown
+back once beside the worked lines ("Your answer: …") and then dropped. No typed answer is kept in any record.
+
+**What is sent:** nothing. A review question never reaches the class totals (a browser check runs a whole review on the
+class server and sees no request), and the AI coach is not used.
+
+**What is stored:** nothing. The save code already carried how fresh each done skill is, by week; after a review it
+carries the new week for the skills answered right. It holds nothing new: no answers, no questions, no review results.
+
+**What it shows the teacher:** one clause under "Details" on the hand-off card ("Quick review: still got it: …. Needs a
+refresh: …." or "Quick review: review declined."), and in the tutor view a row per skill reviewed. Skill names and yes /
+no only, on the student's own screen, for this visit.
+
 ## How long it is kept, and how to delete it
 
 - Day counts older than 30 days are deleted automatically. The server checks every hour and whenever the class is used.

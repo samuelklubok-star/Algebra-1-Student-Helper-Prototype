@@ -9,6 +9,8 @@
  *    the explanation, only on an open skill, a done skill never goes back; config overrides;
  *  - hard locks, the tutor's unlock and undo, "working on it", the refresh glow by date, mark-done;
  *  - a scripted student who finishes every skill that can be finished, in order; random events never break the rules;
+ *  - a review question (the 'reviewed' event): fresh today or "ready for a refresh", only on a done skill, nothing else
+ *    moves, and a save-code round trip keeps the new freshness;
  *  - step() never changes the record it is given; the record holds ids, keys, counts and dates only; ES5.
  */
 'use strict';
@@ -1085,6 +1087,74 @@ ok(Object.keys(sx).sort().join() === 'lastMove,lastPrev,recent,skills' && Object
   ok(P.view(cat, c, ONE, DAY).clean === 1 && P.view(cat, c, ONE, DAY).helped === 0, 'a classification solved after a reason that did not fit still counts as solved alone, even if an old page logged it');
   c = solve(c, [ONE], 'cl-2', [{ kind: 'hint-1', asked: true }]);
   ok(P.view(cat, c, ONE, DAY).clean === 1 && P.view(cat, c, ONE, DAY).helped === 1 && st(c, ONE) !== 'locked', 'one solved after a hint is a solve with help (nothing taken away)');
+}
+
+// ------------------------------------------------------------------ 4r. a review question (six improvements, Part 2, item 4)
+// { type: 'reviewed', id, ok, today } from src/review.js, on a done skill only. Right: fresh today, "ready for a refresh"
+// cleared. Not right: "ready for a refresh". Done never goes back and nothing else changes: it is not a solve.
+{
+  const SCODE = require('../src/savecode.js');
+  const A = 'found-integer-add-sub', B = 'found-integer-mult-div', C = 'found-distribute', OLD = '2026-10-01', WEEK = '2026-10-19';
+  const others = (r) => JSON.stringify(Object.assign({}, r, { freshOn: null, stale: null }));
+  let base = P.init();
+  base = send(base, { type: 'restore', id: A, doneOn: OLD, freshOn: OLD });
+  base = send(base, { type: 'restore', id: B, doneOn: WEEK, freshOn: WEEK });
+  base = send(base, { type: 'restore', id: C, doneOn: OLD, freshOn: OLD });
+  ok(st(base, A) === 'refresh' && st(base, B) === 'done', 'from a code: a skill 25 days old is ready for a refresh, one a week old is done');
+  // right: fresh today
+  let r1 = send(base, { type: 'reviewed', id: A, ok: true });
+  ok(r1.skills[A].freshOn === DAY && r1.skills[A].stale === false && st(r1, A) === 'done', 'reviewed and still got it: fresh today, the refresh glow is gone');
+  ok(r1.skills[A].done && r1.skills[A].doneOn === OLD && r1.skills[A].source === 'code' && others(r1.skills[A]) === others(base.skills[A]), 'nothing else in its record moves: not a solve, no help, no attempt, the day it was done stays');
+  ok(JSON.stringify(Object.assign({}, r1, { skills: null })) === JSON.stringify(Object.assign({}, base, { skills: null })) && JSON.stringify(r1.skills[B]) === JSON.stringify(base.skills[B]) && JSON.stringify(r1.skills[C]) === JSON.stringify(base.skills[C]) && Object.keys(r1.skills).length === 3, 'no other skill and nothing else in the record moves');
+  ok(P.view(cat, r1, A, DAY).clean === 0 && P.view(cat, r1, A, DAY).helped === 0 && P.view(cat, r1, A, DAY).attempts === 0, 'a review answer is no clean solve, no solve with help and no attempt');
+  // not right: ready for a refresh, as fresh as before, still done
+  let r2 = send(base, { type: 'reviewed', id: B, ok: false });
+  ok(r2.skills[B].stale === true && r2.skills[B].freshOn === WEEK && r2.skills[B].done && st(r2, B) === 'refresh', 'reviewed and not yet: ready for a refresh, the date it was last fresh stays, done stays');
+  ok(others(r2.skills[B]) === others(base.skills[B]) && JSON.stringify(r2.skills[A]) === JSON.stringify(base.skills[A]), 'again nothing else moves');
+  ok(send(base, { type: 'reviewed', id: B }).skills[B].stale === true && send(base, { type: 'reviewed', id: B, ok: null }).skills[B].stale === true && send(base, { type: 'reviewed', id: B, ok: 'yes' }).skills[B].stale === true, 'only ok: true counts as right');
+  // right clears a "ready for a refresh" from a slip or from an earlier review; a solve with no help does too, as before
+  let r3 = send(send(base, { type: 'stumble', id: B }), { type: 'reviewed', id: B, ok: true });
+  ok(r3.skills[B].stale === false && r3.skills[B].freshOn === DAY && st(r3, B) === 'done', 'still got it clears a "ready for a refresh" from a slip');
+  let r4 = send(r2, { type: 'reviewed', id: B, ok: true });
+  ok(r4.skills[B].stale === false && r4.skills[B].freshOn === DAY, 'and one from an earlier review');
+  let r5 = solve(r2, [B], 'rv-solve');
+  ok(r5.skills[B].stale === false && r5.skills[B].freshOn === DAY && r5.skills[B].done, 'after a review that was not yet, a solve with no help refreshes the skill (the existing rule)');
+  // the date only moves forward; with no date the glow is cleared and the date stays
+  let r6 = send(r1, { type: 'reviewed', id: A, ok: true, today: '2026-10-20' });
+  ok(r6.skills[A].freshOn === DAY, 'an older date never makes a skill less fresh');
+  let r7 = send(send(base, { type: 'stumble', id: B }), { type: 'reviewed', id: B, ok: true, today: null });
+  ok(r7.skills[B].stale === false && r7.skills[B].freshOn === WEEK, 'right with no date: the glow is cleared, the date stays');
+  // only on a done skill: one not done, one never touched, an unknown id
+  let nd = solve(P.init(), [ONE], 'rv-1');
+  const ndBefore = JSON.stringify(nd);
+  ok(JSON.stringify(send(nd, { type: 'reviewed', id: ONE, ok: true })) === ndBefore && JSON.stringify(send(nd, { type: 'reviewed', id: ONE, ok: false })) === ndBefore, 'a review of a skill that is not done changes nothing');
+  ok(JSON.stringify(send(P.init(), { type: 'reviewed', id: A, ok: false })) === JSON.stringify(P.init()) && JSON.stringify(send(P.init(), { type: 'reviewed', id: 'no-such-skill', ok: true })) === JSON.stringify(P.init()), 'a skill never touched, or an unknown id: no record is made');
+  // done never goes back, whatever the reviews say; and a skill done by practice is reviewed the same way
+  let many = base;
+  for (let i = 0; i < 6; i++) many = send(many, { type: 'reviewed', id: A, ok: i % 2 === 0 });
+  ok(many.skills[A].done && many.skills[A].doneOn === OLD && many.skills[A].stale === true && many.skills[A].freshOn === DAY && st(many, A) === 'refresh', 'six reviews, right and not: still done; the last one (not yet) leaves it ready for a refresh');
+  let byPractice = finish(P.init(), ONE, 'rv-p');
+  ok(st(byPractice, ONE) === 'done', 'a skill done by practice');
+  byPractice = send(byPractice, { type: 'reviewed', id: ONE, ok: false, today: '2026-10-27' });
+  ok(st(byPractice, ONE, '2026-10-27') === 'refresh' && byPractice.skills[ONE].clean.length === CFG.progress.done.problems && byPractice.skills[ONE].source === 'practice', 'reviewed not yet the next day: ready for a refresh, its solves untouched');
+  byPractice = send(byPractice, { type: 'reviewed', id: ONE, ok: true, today: '2026-10-28' });
+  ok(st(byPractice, ONE, '2026-10-28') === 'done' && byPractice.skills[ONE].freshOn === '2026-10-28' && byPractice.skills[ONE].doneOn === DAY, 'then still got it: done and fresh that day');
+  // the hand-off card: a review never puts a skill restored from a code on "recheck on paper", and adds no row
+  const H = P.handoff(cat, r1, { units: {} }, { today: DAY });
+  ok(H.recheck.length === 0 && H.rows.length === 0, 'the hand-off card: a reviewed skill is no row and no paper recheck');
+  // the save code round trip: snapshot -> encode -> decode -> restore keeps the new freshness
+  let rec = send(send(base, { type: 'reviewed', id: A, ok: true }), { type: 'reviewed', id: B, ok: false });
+  const snap = Object.assign({}, P.snapshot(cat, rec), { day: DAY, xp: 12, streak: 1, freezes: 0, abilities: [], solved: 3, quests: 0 });
+  ok(snap.fresh[A] === DAY && snap.fresh[B] === WEEK && snap.fresh[C] === OLD && snap.done.length === 3 && !/stale/.test(JSON.stringify(snap)), 'snapshot(): the reviewed skill is fresh today; the code carries no "ready for a refresh" mark');
+  const dec = SCODE.decode(SCODE.encode(snap));
+  ok(dec.ok && dec.snapshot.day === DAY && dec.snapshot.fresh[A] === DAY && dec.snapshot.fresh[B] === WEEK && dec.snapshot.fresh[C] === '2026-10-12', `the save code carries it by week: today, a week ago, two weeks ago or more (${dec.ok && JSON.stringify(dec.snapshot.fresh)})`);
+  let back = P.init();
+  dec.snapshot.done.forEach((id) => { back = send(back, { type: 'restore', id, doneOn: dec.snapshot.fresh[id], freshOn: dec.snapshot.fresh[id] }); });
+  ok(back.skills[A].done && back.skills[A].freshOn === DAY && st(back, A) === 'done', 'after the round trip the skill reviewed right is done and fresh on the code\'s day');
+  ok(back.skills[B].done && back.skills[B].freshOn === WEEK && back.skills[C].done && st(back, C) === 'refresh', 'the one reviewed not yet is still done and as old as before; the old one still glows');
+  // without the review the same code would carry the old week for A
+  const plainCode = SCODE.decode(SCODE.encode(Object.assign({}, P.snapshot(cat, base), { day: DAY, xp: 12, streak: 1, freezes: 0, abilities: [], solved: 3, quests: 0 })));
+  ok(plainCode.ok && plainCode.snapshot.fresh[A] === '2026-10-12', 'without the review, the code would carry two weeks ago for that skill');
 }
 
 // ------------------------------------------------------------------ 5. code

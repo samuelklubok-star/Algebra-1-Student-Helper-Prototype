@@ -995,6 +995,46 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   .te-mini__dot.is-named { fill: Highlight; }
 }
 
+/* ---------------------------------------------------------------- the "Quick review" (six improvements, Part 2, item 4)
+   One box in one of three places (beside the save code on the tree tab, the top of Practice, under the feedback of a
+   solved problem). Every control at least 44 px tall; status in words and an icon as well as color; no animation. */
+.rv-slot { margin: .8rem 0; min-width: 0; }
+.rv { border: 2px solid var(--pen); border-radius: 12px; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .55rem; background: var(--pen-soft); min-width: 0; }
+.rv p, .rv h3, .rv h4 { margin: 0; }
+.rv-title { font-size: 1.15rem; line-height: 1.35; }
+.rv-title:focus, .rv-away:focus { outline: none; }
+.rv-title:focus-visible, .rv-away:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
+.rv-problem { font-size: 1.25rem; overflow-wrap: anywhere; }
+.rv-problem.story { font-size: 1.05rem; line-height: 1.55; }
+.rv-answer { max-width: 22rem; width: 100%; border: 1px solid var(--rule); border-radius: var(--radius); padding: .6rem .8rem; background: var(--sheet); color: var(--ink); font-size: 1.1rem; min-height: 44px; }
+.rv-keys .key { min-width: 44px; height: 44px; }
+.rv-keys .key--more { display: none; }
+.rv-keys.is-open .key--more { display: inline-block; }
+.rv-keys .keys-toggle { display: inline-flex; align-items: center; height: 44px; font-size: .9rem; }
+.rv-acts { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-start; }
+.rv-btn { min-height: 44px; display: inline-flex; align-items: center; gap: .4rem; text-align: left; align-self: flex-start; }
+.rv-btn__icon { font-weight: 700; min-width: 1.1em; text-align: center; }
+.rv-note { font-weight: 600; color: var(--ink); }
+.rv-verdict[data-ok="true"] .rv-verdict__icon, .rv-done-right > span:first-child { color: var(--ok); }
+.rv-xp { font-weight: 700; }
+.rv-yours__text { font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.rv-worked-label { font-size: .95rem; }
+.rv-worked { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+.rv-worked__row { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr); column-gap: .6rem; padding: .45rem .7rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); }
+.rv-worked__n { font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); align-self: center; }
+.rv-worked__line { font-size: 1.15rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.rv-worked__move { grid-column: 2; font-size: .92rem; color: var(--ink-2); }
+.rv-refresh { border-left: 4px solid var(--mark); padding-left: .6rem; }
+.rv-away { color: var(--ink-2); }
+.ho-review { margin: .4rem 0 0; }
+@media (max-width: 30rem) { .rv .btn--primary { width: auto; } }
+@media (forced-colors: active) {
+  .rv, .rv-worked__row, .rv-answer { border-color: CanvasText; }
+  .rv-refresh { border-left-color: Highlight; }
+  .rv-btn { border: 1px solid ButtonText; }
+  .rv-verdict[data-ok="true"] .rv-verdict__icon, .rv-done-right > span:first-child { color: CanvasText; }
+}
+
 /* Visual models (src/pictures.js): algebra tiles, term groups, number lines, symbol chips.
    Builds on the tokens in style.css (--sheet, --ink, --ink-2, --ink-3, --font-body).
    The kind of a term is shown by shape, a letter or label, and color. The sign of a tile is shown by stripes
@@ -1638,6 +1678,9 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 
   <div class="view" id="view-practice" role="tabpanel" aria-labelledby="view-tab-practice">
 
+  <!-- the "Quick review" card's place at the top of Practice (after "Not today" on today's session): empty until then -->
+  <div class="rv-slot" id="rv-slot-top" hidden></div>
+
   <section class="panel" aria-labelledby="pick-title">
     <h2 class="step-title" id="pick-title"><span class="step-no" aria-hidden="true">1</span><span data-i18n="step1">Pick a problem</span></h2>
     <div class="tabs" role="tablist" aria-label="Topics" data-i18n-aria="aria-topics" id="topic-tabs"></div>
@@ -1700,6 +1743,9 @@ html:has(.te-page) { scrollbar-gutter: stable; }
     <div id="tree-strip" class="tree-strip" role="status"></div>
   </section>
 
+  <!-- the "Quick review" card's place after a solved problem (its second offer): empty until then -->
+  <div class="rv-slot" id="rv-slot-after" hidden></div>
+
   <div class="session" id="session"></div>
   </div>
 
@@ -1726,6 +1772,8 @@ html:has(.te-page) { scrollbar-gutter: stable; }
         <section class="missions-box" id="tree-missions" aria-label="Missions" data-i18n-aria="missions-aria" hidden></section>
       </div>
       <section class="save" id="tree-save" aria-labelledby="save-title" hidden></section>
+      <!-- the "Quick review" card's place beside a just-loaded save code: empty until a loaded code has skills old enough -->
+      <div class="rv-slot" id="rv-slot-tree" hidden></div>
       <section class="tools-box" id="tree-tools" aria-label="Your toolbox" data-i18n-aria="tools-aria" hidden></section>
       <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-tutor"> <span>Tutor view: gaps, the help each skill needed, and unlocking a skill for this session (English only)</span></label>
       <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-review"> <span>Map review for teachers: show skill ids, practice problems and what the checker can do (English only)</span></label>
@@ -15661,6 +15709,46 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'gl-example': 'Example:',
     'gl-close': 'Close',
     'gl-help': 'Tap a word with dots under it to see what it means.',
+    // "Quick review" (six improvements, Part 2, item 4; src/review.js): a few typed final-answer questions on skills
+    // that are already done, offered and never forced. No hints before answering. Right: "Still got it." Not right: how
+    // it comes out, line by line, each line with its move, and one more like it at the end.
+    'rv-aria': 'Quick review',
+    'rv-offer-title': 'Quick review: {n} questions',
+    'rv-offer-title-one': 'Quick review: 1 question',
+    'rv-offer-body': 'These are from skills you finished before. No hints here, just what you remember.',
+    'rv-start': 'Start',
+    'rv-not-today': 'Not today',
+    'rv-put-away': 'Okay. The review can wait.',
+    'rv-offer-again': 'Nice work on that problem. Want to try the quick review now?',
+    'rv-progress': 'Question {n} of {total}',
+    'rv-how': 'Work it out on paper. Then type your final answer.',
+    'rv-answer-label': 'Your final answer',
+    'rv-check': 'Check',
+    'rv-empty': 'Type your answer first.',
+    'rv-again': 'I can’t read that as a final answer yet. Try one more time.',
+    'rv-right': 'Still got it.',
+    'rv-xp': '+{n} XP',
+    'rv-miss': 'Here is how it comes out. Compare it with your answer.',
+    'rv-yours': 'Your answer:',
+    'rv-worked-label': 'How it comes out, line by line',
+    'rv-worked-line': 'Line {n}',
+    'rv-worked-move': 'The move: {move}',
+    'rv-refresh': 'This skill is ready for a refresh.',
+    'rv-practice': 'Practice this skill',
+    'rv-practice-named': 'Practice this skill: {skill}',
+    'rv-redo-added': 'You will get one more like it at the end.',
+    'rv-redo-intro': 'One more like the one from before. Give it a fresh try.',
+    'rv-redo-right': 'You got this one. That is a good way to end.',
+    'rv-redo-not-yet': 'Not yet. Here is how this one comes out.',
+    'rv-next': 'Next question',
+    'rv-finish': 'Finish the review',
+    'rv-stop': 'Stop for now',
+    'rv-done-all': 'Review done. You still know every one.',
+    'rv-done-some': 'Review done. Thanks for trying each one.',
+    'rv-done-right': 'Still got it: {skills}',
+    'rv-done-refresh': 'Ready for a refresh: {skills}',
+    'rv-stopped': 'You stopped the review. What you answered still counts.',
+    'rv-close': 'Close',
     // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance (src/visuals.js contrast). The words of each
     // frame for a screen reader, its caption, the three sentences, and the buttons. No total, no next line.
     'vz-contrast': 'A balance scale, before and after.',
@@ -16996,6 +17084,44 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'gl-example': 'Ejemplo:',
     'gl-close': 'Cerrar',
     'gl-help': 'Toca una palabra con puntos debajo para ver qué significa.',
+    // "Repaso rápido" (six improvements, Part 2, item 4)
+    'rv-aria': 'Repaso rápido',
+    'rv-offer-title': 'Repaso rápido: {n} preguntas',
+    'rv-offer-title-one': 'Repaso rápido: 1 pregunta',
+    'rv-offer-body': 'Son de habilidades que ya terminaste. Aquí no hay pistas, solo lo que recuerdas.',
+    'rv-start': 'Empezar',
+    'rv-not-today': 'Hoy no',
+    'rv-put-away': 'Está bien. El repaso puede esperar.',
+    'rv-offer-again': 'Buen trabajo con ese problema. ¿Quieres hacer el repaso rápido ahora?',
+    'rv-progress': 'Pregunta {n} de {total}',
+    'rv-how': 'Resuélvelo en papel. Luego escribe tu respuesta final.',
+    'rv-answer-label': 'Tu respuesta final',
+    'rv-check': 'Revisar',
+    'rv-empty': 'Primero escribe tu respuesta.',
+    'rv-again': 'Todavía no puedo leer eso como respuesta final. Inténtalo una vez más.',
+    'rv-right': 'Todavía lo sabes.',
+    'rv-xp': '+{n} XP',
+    'rv-miss': 'Así es como sale. Compáralo con tu respuesta.',
+    'rv-yours': 'Tu respuesta:',
+    'rv-worked-label': 'Cómo sale, línea por línea',
+    'rv-worked-line': 'Línea {n}',
+    'rv-worked-move': 'El movimiento: {move}',
+    'rv-refresh': 'Esta habilidad está lista para repasar.',
+    'rv-practice': 'Practicar esta habilidad',
+    'rv-practice-named': 'Practicar esta habilidad: {skill}',
+    'rv-redo-added': 'Al final tendrás una más como esta.',
+    'rv-redo-intro': 'Una más como la de antes. Inténtala de nuevo.',
+    'rv-redo-right': 'Esta te salió. Es una buena manera de terminar.',
+    'rv-redo-not-yet': 'Todavía no. Así es como sale esta.',
+    'rv-next': 'Siguiente pregunta',
+    'rv-finish': 'Terminar el repaso',
+    'rv-stop': 'Parar por ahora',
+    'rv-done-all': 'Repaso terminado. Todavía las sabes todas.',
+    'rv-done-some': 'Repaso terminado. Gracias por intentar cada una.',
+    'rv-done-right': 'Todavía lo sabes: {skills}',
+    'rv-done-refresh': 'Listas para repasar: {skills}',
+    'rv-stopped': 'Paraste el repaso. Lo que respondiste sí cuenta.',
+    'rv-close': 'Cerrar',
     // rewards (Part 2, item 5): the XP line under "You solved it" and the bar under the tree
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
     'game-xp-help': 'Resuelto con ayuda: +{n} XP. La ayuda nunca se quita.',
@@ -17625,6 +17751,34 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     // prerequisites answered right as done; otherwise the first prerequisite missed is the gap to practice.
     unlock: { minQuestions: 4, maxQuestions: 6, targetQuestions: 2, maxMisses: 1 },
 
+    // A short review at the start of a session (six improvements, Part 2, item 4; src/review.js): retrieval practice on
+    // skills that are already done. Never forced ("Start" / "Not today"), no hints before answering.
+    //  minDays        a done skill is due when it was last fresh (done, solved again with no help, or reviewed and still
+    //                 got it) at least this many days before today. A save code carries freshness by week, decoded as the
+    //                 code's day, 7 days before it or 14 days before it, so a code loaded on a later day makes its skills due.
+    //  count          questions in one review ("Today's session" asks for fewer through pick()'s `count`); never two from
+    //                 the same skill; fewer when fewer skills are due; none due means no review is offered
+    //  laterDaySlots  of those, the slots saved for a skill whose freshness is the save code's own day: the later-day
+    //                 check of a skill learned most recently. The other slots go to the oldest freshness first.
+    //  xp             XP for each review question answered right (small; a miss costs nothing, and a redo gives none)
+    //  redo           after a miss, one more problem of the same skill comes back as the LAST question (no hints, one
+    //                 try), so the last thing the student does on that skill is a fresh try; false leaves it out
+    //  minLines       a review question is a bank or pool problem with a worked solution of at least this many lines (a
+    //                 miss shows those lines, each with its move name)
+    //  retries        an answer the checker can't read, or a step on the way, gets this many more tries on the same
+    //                 question before it counts as "not yet" (a redo never gets one)
+    //  levels         which problem level to ask first (the generated pool's 1 easy, 2 typical, 3 harder; a hand-written
+    //                 bank problem counts as the first level listed): a typical problem is the fair question for "do you
+    //                 still have this skill?"
+    //  preferLines    among a skill's plain problems (and among its stories, when only stories are left) one whose worked
+    //                 solution has at least this many lines is asked first, so a miss has more to show; a shorter one
+    //                 (minLines or more) only when the skill has no other left. A soft preference: no skill loses its
+    //                 review. 0 turns it off.
+    //  skipKinds      problem kinds (the math engine's: 'graph', 'data', ...) that are never a review question, on top of
+    //                 the kinds a guess can answer (diagnostic.guessKinds below, never asked either). Empty: the review
+    //                 asks what the check-up asks.
+    review: { minDays: 1, count: 3, xp: 2, redo: true, laterDaySlots: 1, minLines: 2, preferLines: 3, retries: 1, levels: [2, 1, 3], skipKinds: [] },
+
     // The game layer (T5, src/game.js). Every number here can change after testing.
     game: {
       // XP for: a problem the student checked at least once (an attempt), a flagged line fixed with no help asked,
@@ -17784,6 +17938,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
  *      { type: 'mark-done', id, source, today }                          the check-up (T3)
  *      { type: 'restore', id, doneOn, freshOn }                          a save code (T4)
  *      { type: 'stumble', id, flagged }                                   a mistake of this skill's kind (small steps, 1e)
+ *      { type: 'reviewed', id, ok, today }                                a review question on a done skill (src/review.js):
+ *                                                                        ok: fresh today, "ready for a refresh" cleared;
+ *                                                                        not ok: "ready for a refresh"; nothing else changes
  *      { type: 'named', id, result, scope, key, step, picked, move, seen } a step ('step') or the whole problem ('problem')
  *                                                                        named on the tree (Part B; src/steps.js compareSkills):
  *                                                                        result 'match' | 'close' | 'different' | 'notsure' on
@@ -18063,6 +18220,16 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       // until it is solved again with no help; a skill not done yet counts it as a flagged line ("working on it")
       var sm = rec(next, ev.id);
       if (sm.done) sm.stale = true; else if (!ev.flagged) sm.flagged++;   // ev.flagged: this check's flagged event already counted it
+    } else if (ev.type === 'reviewed' && cat.byId[ev.id]) {
+      // a review question at the start of a session (six improvements, Part 2, item 4; src/review.js), on a done skill
+      // only. Right: the skill is fresh today and a "ready for a refresh" is cleared. Not right: "ready for a refresh"
+      // (the date it was last fresh stays, so it is due again next time). Done never goes back, and nothing else
+      // changes: a review answer is not a solve (no clean solve, no help, no attempt).
+      var rv = next.skills[ev.id];
+      if (rv && rv.done) {
+        if (ev.ok === true) { if (ev.today && (!rv.freshOn || ev.today > rv.freshOn)) rv.freshOn = ev.today; rv.stale = false; }
+        else rv.stale = true;
+      }
     }
     settle(R, cat, next, ev.today);
     for (i = 0; i < ids.length; i++) guard(R, rec(next, ids[i]));
@@ -31144,6 +31311,383 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
 </script>
 <script>
 /*
+ * Algebra Step Checker: the rules of "a short review at the start of a session" (six improvements, Part 2, item 4).
+ * Retrieval practice on skills that are already done: a few typed final-answer questions, no hints before answering.
+ * Never forced: "Start" or "Not today". The math engine decides right and not yet: the page checks the typed answer
+ * with StepCheck.check (judge() below does exactly that) and tells this module only true, false or null.
+ *
+ *   due(cat, state, today, opts) -> [skill ids], oldest freshness first (ties: map order). A done skill is due when its
+ *     freshOn is at least review.minDays days before today. opts: { config, skip: [skill ids reviewed this visit] }.
+ *     Nothing due: no review is offered.
+ *   pick(cat, state, today, { problems, seed, count, codeDay, used, skip, config }) -> [question]
+ *     review.count questions (opts.count overrides it: "Today's session" asks 2), never two from one skill.
+ *     - review.laterDaySlots (1) slot is saved for a due skill whose freshOn equals the save code's day (codeDay: the
+ *       later-day check of a skill learned most recently; among several, the seed chooses);
+ *     - the rest: the oldest freshness first; among skills equally old, a branch (unit) not chosen yet first, then the
+ *       seed's order;
+ *     - the questions are then put in an order where two in a row are never from the same branch while another branch
+ *       has one left.
+ *     A question is a bank or pool problem whose MAIN skill is that skill, with a worked solution of at least
+ *     review.minLines lines, not one a guess can answer (src/diagnostic.js guessable; review.skipKinds adds kinds),
+ *     not a story when a plain one is left, with review.preferLines worked lines or more when such a one is left, not in `used` (the keys asked or solved this visit: a problem id, or
+ *     'problem:' + id; a map or a list),
+ *     whose final answer the engine takes as finished, at the level review.levels prefers, in the seed's order. A skill
+ *     with no such problem is skipped and the next oldest takes its slot. Fewer than count is fine; [] means no review.
+ *     A question: { skill, branch, id, key, check (the text the engine reads: the story's hidden target for a story),
+ *     text, textEs, story, storyEs, title, titleEs, level, laterDay, redo: false, worked: [{ n, line, move }] (the
+ *     problem's own solution, each line with its move, a data/moves.json id or null: NEVER shown before the answer),
+ *     alt: the redo question (another problem of the same skill by the same rules, redo: true) or null }.
+ *   worked(problem) -> [{ n, line, move }]     finalAnswer(problem) -> the text of its final answer
+ *   judge(question, typed) -> { ok: true | false | null, reason: null | 'empty' | 'unreadable' | 'unfinished' }
+ *     StepCheck.check(question.check, [typed]): finished = true; a line the engine reads that is not the answer = false;
+ *     unreadable or a step on the way = null. 'empty' is not an answer at all: the page asks again and sends nothing.
+ *
+ * The flow is a pure state machine (the record given is never changed):
+ *   init(questions, { config }) -> state     step(state, event) -> { state, effects }     view(state) -> plain data
+ *   offerAgain(state, solvedThisVisit) -> true exactly once: after "Not today", once a problem is solved this visit
+ *   teacherSummary(state) -> ids and true / false only
+ * Phases: 'none' (nothing to review) | 'offer' | 'away' (put away after "Not today") | 'question' | 'feedback' | 'done'.
+ * Events (one that does not fit the phase changes nothing):
+ *   { type: 'start' }        from the offer: the first question
+ *   { type: 'not-today' }    the first time: put away ('away'); the second time: over for the visit
+ *   { type: 'offer-again' }  the page shows the offer once more (send it when offerAgain() is true)
+ *   { type: 'answer', ok }   true: right; false: not right; null: unreadable or unfinished, which gets review.retries
+ *                            (1) more try on the same question and then counts as not yet (on a redo: at once)
+ *   { type: 'next' }         from the feedback: the next question, or the end
+ *   { type: 'stop' }         in the middle: over; what was answered stays, the open question counts for nothing
+ * Effects:
+ *   { type: 'question', index, skill, id, key, redo }   show this question (the page adds `key` to its used keys)
+ *   { type: 'again', skill, key: 'rv-again' }           one more try on the same question
+ *   { type: 'still-got-it', skill, key: 'rv-right' }    with { type: 'reviewed', id, ok: true } (send it to
+ *                                                       src/progress.js with today's date) and { type: 'xp', amount }
+ *   { type: 'worked', skill, id, lines, key }           the worked lines to show (rv-miss; on a redo rv-redo-not-yet), with
+ *                                                       { type: 'reviewed', id, ok: false }, { type: 'practice', skill }
+ *                                                       ("Practice this skill") and, when one is added,
+ *                                                       { type: 'redo-added', skill, id }
+ *   { type: 'redo', skill, ok }                         a redo answered: it never changes freshness and gives no XP
+ *   { type: 'offer', second } | { type: 'put-away', again } | { type: 'done', stopped, declined }
+ * The redo (review.redo): after a miss, the question's `alt` comes back as the LAST question, at most one per skill, with
+ * no hints and one try. It is there so the last thing the student does on that skill is a fresh try; it sends no
+ * 'reviewed' event and no XP either way. When the skill has no other problem, there is no redo.
+ * The state keeps the questions (bank text), ids and true / false: never a typed answer. Every number is the `review`
+ * section of src/tree-config.js (opts.config overrides merge into it).
+ * UMD (window.StepCheckReview). Plain ES5. No DOM, storage, clock or network: the page passes today's date and the seed.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./tree-config.js'), require('./engine.js'), require('./diagnostic.js'), require('./steps.js'));
+  else root.StepCheckReview = factory(root.StepCheckTreeConfig, root.StepCheck, root.StepCheckDiagnostic, root.StepCheckSteps);
+}(typeof self !== 'undefined' ? self : this, function (CONFIG, S, DG, ST) {
+  'use strict';
+
+  function isObj(x) { return x && typeof x === 'object' && !(x instanceof Array); }
+  function merge(base, over) {
+    var out = {}, k;
+    for (k in base) if (Object.prototype.hasOwnProperty.call(base, k)) out[k] = base[k];
+    for (k in over || {}) {
+      if (Object.prototype.hasOwnProperty.call(over, k)) out[k] = isObj(base[k]) && isObj(over[k]) ? merge(base[k], over[k]) : over[k];
+    }
+    return out;
+  }
+  function rules(opts) { return merge(CONFIG.review, (opts && opts.config) || {}); }
+  function has(list, x) { return list.indexOf(x) >= 0; }
+  function own(obj, k) { return Object.prototype.hasOwnProperty.call(obj, k); }
+  function copy(x) { return JSON.parse(JSON.stringify(x)); }
+  var DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+  function days(from, to) {
+    var a = DATE.exec(from || ''), b = DATE.exec(to || '');
+    if (!a || !b) return null;
+    return Math.round((Date.UTC(+b[1], b[2] - 1, +b[3]) - Date.UTC(+a[1], a[2] - 1, +a[3])) / 86400000);
+  }
+  // a seeded order (the page picks the seed once a visit): the same seed always gives the same picks
+  function hash(text) {
+    var s = String(text), x = 2166136261, i;
+    for (i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = (x + (x << 1) + (x << 4) + (x << 7) + (x << 8) + (x << 24)) >>> 0; }
+    return x >>> 0;
+  }
+  function rng(seed) { var x = hash(seed); return function () { x = (x * 69069 + 1) % 4294967296; return x / 4294967296; }; }
+  function shuffled(list, seed) {
+    var out = list.slice(), r = rng(seed), i, j, t;
+    for (i = out.length - 1; i > 0; i--) { j = Math.floor(r() * (i + 1)); t = out[i]; out[i] = out[j]; out[j] = t; }
+    return out;
+  }
+
+  // ------------------------------------------------------------------ when a review is due
+  function dueRows(cat, state, today, opts) {
+    var R = rules(opts), skip = (opts && opts.skip) || [], out = [], i;
+    if (!cat || !state || !state.skills || !DATE.test(today || '')) return out;
+    for (i = 0; i < cat.ids.length; i++) {
+      var id = cat.ids[i], r = state.skills[id], d = r && r.done ? days(r.freshOn, today) : null;
+      if (d === null || d < R.minDays || has(skip, id)) continue;
+      out.push({ id: id, on: r.freshOn, at: i });
+    }
+    out.sort(function (a, b) { return a.on < b.on ? -1 : a.on > b.on ? 1 : a.at - b.at; });
+    return out;
+  }
+  function due(cat, state, today, opts) { return dueRows(cat, state, today, opts).map(function (x) { return x.id; }); }
+
+  // ------------------------------------------------------------------ the questions
+  function textOf(p) { return p.story ? p.target : p.text; }
+  // the final answer of a problem: its solution's last line (a system: the engine's own answer, both letters)
+  function finalAnswer(p) {
+    var P = null;
+    try { P = S.analyzeProblem(textOf(p)); } catch (e) { P = null; }
+    if (P && P.ok && P.kind === 'system' && P.answerText) return P.answerText;
+    return p.solution[p.solution.length - 1];
+  }
+  // the engine takes the final answer, typed alone, as finished (the page checks a typed answer the same way)
+  var FINISHES = {};
+  function finishes(p) {
+    var key = p.id + '|' + textOf(p) + '|' + p.solution.join('|');
+    if (!own(FINISHES, key)) {
+      var r = null;
+      try { r = S.check(textOf(p), [finalAnswer(p)]); } catch (e) { r = null; }
+      FINISHES[key] = !!(r && r.ok && r.state === 'complete');
+    }
+    return FINISHES[key];
+  }
+  // the worked lines of a problem's own solution, each with the move of its step: read from the two lines when the
+  // checker is sure, else the move the line before calls for ("What's next?"), else null (the line is shown alone)
+  function worked(p) {
+    var text = textOf(p), word = !!p.story, P = null, out = [], i;
+    try { P = S.analyzeProblem(text); } catch (e) { P = null; }
+    for (i = 0; i < p.solution.length; i++) {
+      var move = null, prev = i ? p.solution[i - 1] : null, r = null, pl = null;
+      if (P && P.ok && ST) {
+        try { r = ST.moveTaken(P, prev, p.solution[i], { word: word }); } catch (e1) { r = null; }
+        if (r && r.sure && r.moves && r.moves.length) move = r.moves[0];
+        else {
+          try { pl = ST.plan(P, prev, { word: word, lines: p.solution.slice(0, i) }); } catch (e2) { pl = null; }
+          if (pl && pl.ok && pl.move) move = pl.move;
+        }
+      }
+      out.push({ n: i + 1, line: p.solution[i], move: move });
+    }
+    return out;
+  }
+  function usedTest(used) {
+    if (used instanceof Array) return function (id) { return has(used, id) || has(used, 'problem:' + id); };
+    used = used || {};
+    return function (id) { return !!(used[id] || used['problem:' + id]); };
+  }
+  function fair(R) {
+    // a question a guess can answer is never asked: the check-up's list of kinds (src/tree-config.js diagnostic.guessKinds),
+    // and the kinds review.skipKinds adds
+    var kinds = ((CONFIG.diagnostic && CONFIG.diagnostic.guessKinds) || []).concat(R.skipKinds instanceof Array ? R.skipKinds : []);
+    return function (p) {
+      if (!p || !(p.solution instanceof Array) || p.solution.length < R.minLines || !textOf(p)) return false;
+      return !(DG && DG.guessable && DG.guessable(textOf(p), kinds));
+    };
+  }
+  // a skill's possible questions, best first: plain problems before stories, then a worked solution of review.preferLines
+  // lines or more (a miss has more to show; a shorter one only when no other is left), then the level review.levels
+  // prefers, then the seed's order. Only problems whose main skill it is.
+  function candidates(cat, id, byProblem, R, isFair, isUsed, seed) {
+    var c = cat.byId[id], ids = c ? c.main : [], levels = R.levels instanceof Array && R.levels.length ? R.levels : [2], list = [], i;
+    for (i = 0; i < ids.length; i++) {
+      var p = byProblem[ids[i]];
+      if (!p || !isFair(p) || isUsed(p.id)) continue;
+      var lv = levels.indexOf(typeof p.level === 'number' ? p.level : levels[0]);
+      list.push({ p: p, story: p.story ? 1 : 0, short: R.preferLines > 0 && p.solution.length < R.preferLines ? 1 : 0, level: lv < 0 ? levels.length : lv });
+    }
+    list = shuffled(list, 'q|' + id + '|' + seed).map(function (x, k) { x.at = k; return x; });
+    list.sort(function (a, b) { return (a.story - b.story) || (a.short - b.short) || (a.level - b.level) || (a.at - b.at); });
+    return list.map(function (x) { return x.p; });
+  }
+  function build(p, skill, branch, laterDay, redo) {
+    return { skill: skill, branch: branch, id: p.id, key: p.id, check: textOf(p), text: p.story ? null : p.text, textEs: p.story ? null : p.textEs || null,
+      story: p.story || null, storyEs: p.storyEs || null, title: p.title || null, titleEs: p.titleEs || null, level: typeof p.level === 'number' ? p.level : null,
+      laterDay: !!laterDay, redo: !!redo, worked: worked(p), alt: null };
+  }
+  // two in a row never from the same branch while another branch has one left: the branch with the most left goes next
+  // (never the branch just asked, unless it is the only one left); ties keep the order given
+  function interleave(qs) {
+    var left = qs.slice(), out = [], prev = null, i;
+    while (left.length) {
+      var n = {}, best = -1;
+      for (i = 0; i < left.length; i++) n[left[i].branch] = (n[left[i].branch] || 0) + 1;
+      for (i = 0; i < left.length; i++) {
+        if (left[i].branch === prev) continue;
+        if (best < 0 || n[left[i].branch] > n[left[best].branch]) best = i;
+      }
+      if (best < 0) best = 0;
+      prev = left[best].branch;
+      out.push(left.splice(best, 1)[0]);
+    }
+    return out;
+  }
+  function pick(cat, state, today, opts) {
+    opts = opts || {};
+    var R = rules(opts), count = typeof opts.count === 'number' ? opts.count : R.count, seed = opts.seed == null ? 0 : opts.seed;
+    var rows = dueRows(cat, state, today, opts), byProblem = {}, taken = {}, i;
+    if (!rows.length || !(count > 0)) return [];
+    for (i = 0; i < (opts.problems || []).length; i++) byProblem[opts.problems[i].id] = opts.problems[i];
+    var isFair = fair(R), isUsed = usedTest(opts.used);
+    function questionFor(id, laterDay) {
+      var list = candidates(cat, id, byProblem, R, isFair, isUsed, seed), first = null, alt = null, k;
+      for (k = 0; k < list.length && !alt; k++) {
+        if (taken[list[k].id] || !finishes(list[k])) continue;
+        if (!first) first = list[k]; else alt = list[k];
+      }
+      if (!first) return null;
+      var branch = (cat.byId[id] && cat.byId[id].unit) || '', q = build(first, id, branch, laterDay, false);
+      taken[first.id] = true;
+      if (alt) { taken[alt.id] = true; q.alt = build(alt, id, branch, laterDay, true); }
+      return q;
+    }
+    var chosen = [], later = [], left = rows.slice(), rank = {}, q;
+    shuffled(rows.map(function (x) { return x.id; }), 'tie|' + seed).forEach(function (id, k) { rank[id] = k; });
+    // the later-day slot: a due skill whose freshness is the save code's own day
+    var slots = opts.codeDay ? Math.min(R.laterDaySlots, count) : 0;
+    if (slots > 0) {
+      var recent = left.filter(function (x) { return x.on === opts.codeDay; }).sort(function (a, b) { return rank[a.id] - rank[b.id]; });
+      for (i = 0; i < recent.length && later.length < slots; i++) {
+        q = questionFor(recent[i].id, true);
+        left.splice(left.indexOf(recent[i]), 1);
+        if (q) later.push(q);
+      }
+    }
+    // the rest: the oldest first; among skills equally old, a branch not chosen yet first, then the seed's order
+    function branchChosen(id) {
+      var b = (cat.byId[id] && cat.byId[id].unit) || '';
+      return chosen.concat(later).some(function (x) { return x.branch === b; }) ? 1 : 0;
+    }
+    while (chosen.length + later.length < count && left.length) {
+      var oldest = left[0].on, group = left.filter(function (x) { return x.on === oldest; });
+      group.sort(function (a, b) { return (branchChosen(a.id) - branchChosen(b.id)) || (rank[a.id] - rank[b.id]); });
+      left.splice(left.indexOf(group[0]), 1);
+      q = questionFor(group[0].id, false);   // no question: the skill is skipped and the next oldest takes its slot
+      if (q) chosen.push(q);
+    }
+    return interleave(chosen.concat(later));
+  }
+  // the typed final answer, as the check-up reads one: the engine's call
+  function judge(question, typed) {
+    var text = String(typed == null ? '' : typed).replace(/^\s+|\s+$/g, ''), r = null;
+    if (!text) return { ok: null, reason: 'empty' };
+    try { r = S.check(question.check, [text]); } catch (e) { r = null; }
+    if (!r || !r.ok || r.state === 'unreadable' || r.firstUnreadable >= 0) return { ok: null, reason: 'unreadable' };
+    if (r.state === 'complete') return { ok: true, reason: null };
+    if (r.firstWrong >= 0) return { ok: false, reason: null };
+    return { ok: null, reason: r.state === 'empty' ? 'empty' : 'unfinished' };
+  }
+
+  // ------------------------------------------------------------------ the flow
+  function init(questions, opts) {
+    var R = rules(opts), qs = copy(questions || []).filter(function (q) { return q && q.skill && q.id; });
+    return { phase: qs.length ? 'offer' : 'none', questions: qs, at: 0, tries: 0, results: [], redone: {}, last: null,
+      started: false, notToday: 0, reoffered: false, stopped: false, xp: 0,
+      cfg: { xp: R.xp, redo: R.redo !== false, retries: R.retries } };
+  }
+  function ask(st) { var q = st.questions[st.at]; return { type: 'question', index: st.at, skill: q.skill, id: q.id, key: q.key, redo: !!q.redo }; }
+  function step(state, ev) {
+    var st = copy(state || init([])), fx = [], q = st.questions[st.at] || null;
+    if (!ev || !ev.type) return { state: st, effects: fx };
+    if (ev.type === 'start' && st.phase === 'offer') {
+      st.phase = 'question'; st.started = true; st.at = 0; st.tries = 0;
+      fx.push(ask(st));
+    } else if (ev.type === 'not-today' && st.phase === 'offer') {
+      st.notToday++;
+      // the first "Not today" puts the review away (one more offer after the first solved problem); the second ends it
+      if (st.notToday === 1 && !st.reoffered) { st.phase = 'away'; fx.push({ type: 'put-away', again: true, key: 'rv-put-away' }); }
+      else { st.phase = 'done'; fx.push({ type: 'put-away', again: false, key: 'rv-put-away' }); fx.push({ type: 'done', stopped: false, declined: true }); }
+    } else if (ev.type === 'offer-again' && st.phase === 'away' && !st.reoffered) {
+      st.phase = 'offer'; st.reoffered = true;
+      fx.push({ type: 'offer', second: true, key: 'rv-offer-again' });
+    } else if (ev.type === 'answer' && st.phase === 'question' && q) {
+      var ok = ev.ok === true ? true : ev.ok === false ? false : null;
+      if (ok === null && !q.redo && st.tries < st.cfg.retries) {
+        st.tries++;
+        fx.push({ type: 'again', skill: q.skill, key: 'rv-again' });
+      } else {
+        var right = ok === true, added = false;
+        st.results.push({ skill: q.skill, ok: right, redo: !!q.redo, laterDay: !!q.laterDay });
+        if (q.redo) {
+          if (!right) fx.push({ type: 'worked', skill: q.skill, id: q.id, lines: copy(q.worked || []), key: 'rv-redo-not-yet' });
+          fx.push({ type: 'redo', skill: q.skill, ok: right, key: right ? 'rv-redo-right' : 'rv-redo-not-yet' });
+          if (!right) fx.push({ type: 'practice', skill: q.skill });
+        } else if (right) {
+          st.xp += st.cfg.xp;
+          fx.push({ type: 'still-got-it', skill: q.skill, key: 'rv-right' });
+          fx.push({ type: 'reviewed', id: q.skill, ok: true });
+          fx.push({ type: 'xp', amount: st.cfg.xp });
+        } else {
+          fx.push({ type: 'worked', skill: q.skill, id: q.id, lines: copy(q.worked || []), key: 'rv-miss' });
+          fx.push({ type: 'reviewed', id: q.skill, ok: false });
+          fx.push({ type: 'practice', skill: q.skill });
+          // one redo, as the LAST question: another problem of the same skill, so the last try on it is a fresh one
+          if (st.cfg.redo && q.alt && !st.redone[q.skill]) {
+            var redo = copy(q.alt);
+            redo.redo = true; redo.alt = null;
+            st.questions.push(redo);
+            st.redone[q.skill] = true;
+            added = true;
+            fx.push({ type: 'redo-added', skill: q.skill, id: redo.id, key: 'rv-redo-added' });
+          }
+        }
+        st.last = { skill: q.skill, ok: right, redo: !!q.redo, redoAdded: added, xp: right && !q.redo ? st.cfg.xp : 0 };
+        st.phase = 'feedback';
+      }
+    } else if (ev.type === 'next' && st.phase === 'feedback') {
+      st.at++; st.tries = 0; st.last = null;
+      if (st.at < st.questions.length) { st.phase = 'question'; fx.push(ask(st)); }
+      else { st.phase = 'done'; fx.push({ type: 'done', stopped: false, declined: false }); }
+    } else if (ev.type === 'stop' && (st.phase === 'question' || st.phase === 'feedback')) {
+      // stopping after the last question's feedback is simply the end
+      st.stopped = !(st.phase === 'feedback' && st.at >= st.questions.length - 1);
+      st.phase = 'done'; st.last = null;
+      fx.push({ type: 'done', stopped: st.stopped, declined: false });
+    }
+    return { state: st, effects: fx };
+  }
+  // after "Not today": true once a problem is solved this visit, until the page shows the offer again ('offer-again')
+  function offerAgain(state, solvedThisVisit) {
+    return !!(state && state.phase === 'away' && !state.reoffered && state.notToday === 1 && (solvedThisVisit === true || solvedThisVisit > 0));
+  }
+  function idsOf(state, ok) {
+    var out = [];
+    state.results.forEach(function (r) { if (!r.redo && r.ok === ok && !has(out, r.skill)) out.push(r.skill); });
+    return out;
+  }
+  // what the page shows: never the worked lines before the answer, never the redo waiting behind a question
+  function showQ(q, st) {
+    return { skill: q.skill, branch: q.branch, id: q.id, key: q.key, check: q.check, text: q.text, textEs: q.textEs, story: q.story, storyEs: q.storyEs,
+      title: q.title, titleEs: q.titleEs, redo: !!q.redo, laterDay: !!q.laterDay, again: st.phase === 'question' && st.tries > 0 };
+  }
+  function view(state) {
+    var st = state || init([]), q = st.questions[st.at] || null, asking = st.phase === 'question' || st.phase === 'feedback';
+    var v = { phase: st.phase, offer: null, index: null, number: null, total: st.questions.length, question: null, feedback: null, done: null,
+      canStop: asking, xp: st.xp };
+    if (st.phase === 'offer') v.offer = { count: st.questions.length, second: !!st.reoffered };
+    if (asking && q) { v.index = st.at; v.number = st.at + 1; v.question = showQ(q, st); }
+    if (st.phase === 'feedback' && q && st.last) {
+      v.feedback = { ok: st.last.ok, skill: q.skill, redo: !!q.redo, worked: st.last.ok ? null : copy(q.worked || []), practice: !st.last.ok,
+        redoAdded: !!st.last.redoAdded, xp: st.last.xp, last: st.at >= st.questions.length - 1,
+        key: q.redo ? (st.last.ok ? 'rv-redo-right' : 'rv-redo-not-yet') : (st.last.ok ? 'rv-right' : 'rv-miss') };
+    }
+    if (st.phase === 'done') {
+      v.done = { stopped: !!st.stopped, declined: !st.started && st.notToday > 0, stillGotIt: idsOf(st, true), refresh: idsOf(st, false), xp: st.xp };
+    }
+    return v;
+  }
+  // for the hand-off card and the tutor view (English, built by the page): skill ids and true / false only
+  function teacherSummary(state) {
+    var st = state || init([]), reviewed = [], redo = [];
+    st.results.forEach(function (r) {
+      if (r.redo) redo.push({ id: r.skill, ok: !!r.ok });
+      else reviewed.push({ id: r.skill, ok: !!r.ok, laterDay: !!r.laterDay });
+    });
+    return { offered: st.questions.length > 0, started: !!st.started, declined: !st.started && st.notToday > 0, declinedFirst: st.notToday > 0,
+      stopped: !!st.stopped, finished: st.phase === 'done' && !!st.started && !st.stopped,
+      reviewed: reviewed, stillGotIt: idsOf(st, true), refresh: idsOf(st, false), redo: redo };
+  }
+
+  return { due: due, pick: pick, worked: worked, finalAnswer: finalAnswer, judge: judge, interleave: interleave,
+    init: init, step: step, view: view, offerAgain: offerAgain, teacherSummary: teacherSummary, config: CONFIG.review };
+}));
+
+</script>
+<script>
+/*
  * Algebra Step Checker: page logic.
  * Needs math.js, StepCheck (the math engine) and StepCheckData (problems + mistake catalog).
  * Every call to Claude goes through the AI object below. It has two modes: Claude's in-page sample
@@ -31460,6 +32004,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     };
     if (state.topic === 'path') state.pathAttempt = state.attempt;
     if (state.topic === 'which') WMS.attempt = state.attempt;
+    rvNoteOpened(state.attempt.problem);   // the "Quick review" never asks a problem opened this visit (Part 2, item 4)
     ckStart();
   }
   function countCheck(r) {
@@ -32126,6 +32671,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     }
     applyStatuses(); renderFeedback(); renderSession(); renderTeacher();
     nmOnReset();   // naming the skills of work that changed (a line edited, a line flagged) ends (Part B)
+    if (r.ok && r.state === 'complete' && !opts.auto) reviewSolved();   // the "Quick review": offered once more after a solved problem (Part 2, item 4)
     // the explore flow hears about every check of the sheet, the student's and the pictures' own
     if (r.ok && state.explore && state.explore.p) exploreSend({ type: 'sheetChecked', result: r, lines: state.lines.slice() }, { fromCheck: true });
   }
@@ -34911,6 +35457,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       if (s && s.kind === 'card' && s.sample) push(s.sample.text);
       if (tree.unlock && !tree.unlock.finished && tree.unlock.current) { q = unlockQuestion(); if (q) push(q.text, q.story ? { model: q.text } : undefined, q.story); }
     }
+    X = reviewOpenProblem();   // the "Quick review" question on screen (Part 2, item 4)
+    if (X) push(X.text, X.leak, X.shown);
     return out;
   }
   // the card's words for a term: { id, word, meaning, example }, the example null when it is held back; null when the
@@ -35568,7 +36116,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   }
   function practiceSkill(id) {
     var v = PG.view(tree.cat, tree.prog, id, today()), solved = (tree.prog.skills[id] || { clean: [] }).clean;
-    var next = gradedProblems(v.problems).filter(function (pid) { return solved.indexOf(pid) < 0 && practice(pid); })[0];
+    var next = gradedProblems(v.problems).filter(function (pid) { return solved.indexOf(pid) < 0 && practice(pid) && !reviewShown(pid); })[0];   // never one whose worked lines the "Quick review" showed this visit
     showView('practice');
     if (next) {
       selectTopic(practice(next).topic);
@@ -36099,6 +36647,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     tree.startHere = []; tree.codeLoaded = true;   // step N: after a save code the path works as before, and no region check is offered
     tree.saveTyped = '';
     if (tree.onLoaded) tree.onLoaded(sn);
+    reviewOnCode(sn);   // the "Quick review" card beside the just-loaded code, when it has skills old enough (Part 2, item 4)
     renderTree();
     renderSession();   // an open teacher card on the Practice tab follows the record (Part 2, item 1)
     renderSave(true);
@@ -36520,11 +37069,14 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     }
     // "Find the mistake" (six improvements, Part 1, item 3): one clause, under Details on the short card (Reviewer 5.B)
     var fmClause = findTeacherClause(), fmEl = fmClause ? h('p', { class: 'ho-find', id: pre + 'find', text: fmClause }) : null;
+    // the "Quick review" (six improvements, Part 2, item 4): one clause, under Details on the short card too
+    var rvClause = reviewTeacherClause(), rvEl = rvClause ? h('p', { class: 'ho-review', id: pre + 'review', text: rvClause }) : null;
     if (full) {
       card.appendChild(h('p', { class: 'ho-totals', text: 'Finished alone: ' + d.totals.alone + '. With help: ' + d.totals.helped + '.' }));
       card.appendChild(rowsEl);
       card.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck) }));
       if (fmEl) card.appendChild(fmEl);
+      if (rvEl) card.appendChild(rvEl);
       if (cu) card.appendChild(cu);
     } else {
       card.appendChild(hoShortList(d));
@@ -36532,6 +37084,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
         h('summary', { class: 'ho-details__summary', text: 'Details' }), h('h4', { text: 'Each skill worked on' }), rowsEl);
       if (d.short.recheckMore) det.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck) }));
       if (fmEl) det.appendChild(fmEl);
+      if (rvEl) det.appendChild(rvEl);
       if (cu) det.appendChild(cu);
       card.appendChild(det);
     }
@@ -37261,6 +37814,422 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     table.appendChild(tb);
     el.appendChild(h('div', { class: 'table-wrap' }, table));
     el.appendChild(h('p', { class: 'field-note', text: 'Counts and labels only: the student’s own words are never kept. Nothing here is stored or sent.' }));
+  }
+
+  // ---------------------------------------------------------------- the "Quick review" (six improvements, Part 2, item 4)
+  // A few typed final-answer questions on skills that are already done and were last fresh a day or more ago, which in
+  // practice means right after a save code is loaded. StepCheckReview (src/review.js; every number is the `review`
+  // section of src/tree-config.js) picks the questions and runs the flow; the math engine decides each answer
+  // (RV.judge: StepCheck.check on the typed final answer). Never forced: "Start" or "Not today".
+  //  - Where the card shows (the session is the one way in; this card is the stand-alone one): on the tree tab beside
+  //    a just-loaded save code (reviewOnCode), and on the Practice tab when "Today's session" asks for it
+  //    (reviewOfferOnPractice, after "Not today" on the session). After "Not today" on this card it is offered once
+  //    more, under the feedback of her first solved problem (reviewSolved); a second "Not today" ends it for the visit.
+  //  - A question: the problem (a story by its words, never its equation), one answer box with the phone keys, Check
+  //    and "Stop for now". No hint, no example, no picture, no coach before answering: this is retrieval practice.
+  //    "Read aloud" and the math words stay (they read only what is shown; a math word's example is held back when it
+  //    would give this question away: reviewOpenProblem in glProblems). An empty box sends nothing; an answer the
+  //    checker can't read, or a step on the way, gets one more try.
+  //  - Right: "Still got it.", the skill is fresh today (the 'reviewed' event of src/progress.js) and review.xp.
+  //    Not right: "Here is how it comes out. Compare it with your answer.", her answer, the problem's own worked lines
+  //    with their move names, the skill becomes "ready for a refresh" with "Practice this skill" (which stops the
+  //    review first), and one more problem of the skill comes back as the last question (one try; it changes nothing).
+  //  - A review answer is not a solved problem: no streak, no quest, no "problems solved", and the class totals hear
+  //    NOTHING from a review (no call into reportAttempt or the Classes code from here).
+  //  - Teacher (English only): one clause under the hand-off card's Details (reviewTeacherClause) and the full rows in
+  //    the tutor view (reviewTutorRows). Skill ids and yes / no only.
+  // Everything is in this page's memory for the visit (RVS): the flow's state, the keys asked, the skills reviewed and
+  // the typed answer of the question on screen, which is shown back once and then dropped. Nothing is stored or sent.
+  // For "Today's session" (the next item): reviewOfferOnPractice(focus) and reviewRunInSession(host, opts), below.
+  var RV = window.StepCheckReview;
+  var RVS = { cur: null, runs: [], seed: 0, used: {}, opened: {}, shown: {}, skip: [], solvedAt: 0, keysOpen: false, drawing: false };
+  function reviewReady() { return !!(progReady() && RV && RV.pick && RV.judge); }
+  function rvOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function rvSolvedCount() { return Object.keys(state.session.finished).length; }
+  // a bank problem opened on the Practice tab this visit (startAttemptNow): never a review question later. And a
+  // problem whose worked lines a review showed this visit: solving it afterwards counts as solved with help (the kind
+  // 'worked', a worked problem), never as solved alone, and "Practice this skill" opens another one (reviewShown).
+  function rvNoteOpened(id) {
+    if (!id || id === 'custom') return;
+    RVS.opened[id] = true;
+    if (RVS.shown[id] && state.attempt && state.attempt.problem === id) state.attempt.help.push({ kind: 'worked', asked: true });
+  }
+  function reviewShown(id) { return !!RVS.shown[id]; }
+  // every key asked, opened or solved this visit: the check-ups' and the unlock checks' items, the problems opened, the
+  // problems the progress record counted, and the review's own questions
+  function rvUsed() {
+    var used = {}, k;
+    [tree.diagUsed, tree.unlockUsed, RVS.opened, RVS.used].forEach(function (m) { for (k in m || {}) if (rvOwn(m, k)) used[k] = true; });
+    Object.keys(tree.prog.skills || {}).forEach(function (id) {
+      var r = tree.prog.skills[id];
+      (r.clean || []).concat(r.helped || []).forEach(function (key) { used[key] = true; });
+    });
+    Object.keys(state.session.finished).forEach(function (key) { used[key] = true; });
+    return used;
+  }
+  // the questions of a new review (count: left out for review.count; "Today's session" passes session.review). The seed
+  // is picked here once a visit, so the picks differ from visit to visit; a skill reviewed this visit is never asked again.
+  function rvPick(count) {
+    if (!RVS.seed) RVS.seed = Math.floor(Math.random() * 2147483646) + 1;
+    var opts = { problems: D.problems, seed: RVS.seed + '|' + RVS.runs.length, used: rvUsed(), skip: RVS.skip.slice() }, qs = [];
+    if (tree.codeDay) opts.codeDay = tree.codeDay;
+    if (typeof count === 'number') opts.count = count;
+    try { qs = RV.pick(tree.cat, tree.prog, today(), opts); } catch (e) { qs = []; }
+    return qs;
+  }
+  // a new review, in its place: 'tree' (beside the save code), 'top' (the top of Practice), 'after' (under the feedback
+  // of a solved problem) or the element "Today's session" gave
+  function rvNew(qs, place, session) {
+    var run = { st: RV.init(qs), place: place, session: session || null, typed: '', yours: '', note: '', closed: false };
+    RVS.cur = run;
+    RVS.runs.push(run);
+    return run;
+  }
+  function rvView() { return RVS.cur ? RV.view(RVS.cur.st) : null; }
+  function rvPhase() { return RVS.cur ? RVS.cur.st.phase : 'none'; }
+  // a review with a question or its feedback on screen
+  function reviewBusy() { var ph = rvPhase(); return ph === 'question' || ph === 'feedback'; }
+  // the question open right now, for "math words you can tap": a word's example never gives it away (glProblems)
+  function reviewOpenProblem() {
+    var v = reviewReady() && rvPhase() === 'question' ? rvView() : null, q = v && v.question, p = q ? practice(q.id) : null;
+    if (!q) return null;
+    return { text: q.check, leak: q.story ? { model: q.check } : undefined, shown: q.story ? problemWords(p || q).story : '' };
+  }
+  // one event to the flow, and what it asks of the page. The typed answer is never part of an event.
+  function rvSend(ev) {
+    var run = RVS.cur, r = RV.step(run.st, ev), changed = false;
+    run.st = r.state;
+    r.effects.forEach(function (e) {
+      if (e.type === 'question') { RVS.used[e.key] = true; run.typed = ''; run.yours = ''; run.note = ''; }
+      else if (e.type === 'again') run.note = 'rv-again';
+      else if (e.type === 'worked') {
+        // its worked lines are on screen now: a later solve of this problem is a solve with help (rvNoteOpened)
+        RVS.shown[e.id] = true;
+        if (state.attempt && state.attempt.problem === e.id && state.attempt.key === problemKey() && !state.attempt.progressed) state.attempt.help.push({ kind: 'worked', asked: true });
+      } else if (e.type === 'reviewed') {
+        // right: fresh today; not right: "ready for a refresh". Done never goes back; nothing else in the record moves.
+        tree.prog = PG.step(tree.cat, tree.prog, { type: 'reviewed', id: e.id, ok: e.ok, today: today() });
+        if (RVS.skip.indexOf(e.id) < 0) RVS.skip.push(e.id);
+        changed = true;
+      } else if (e.type === 'xp') { tree.meta.xp = (tree.meta.xp || 0) + e.amount; changed = true; }
+      else if (e.type === 'put-away' || e.type === 'done') changed = true;
+    });
+    if (changed) {
+      if (tree.view === 'tree') renderTree();   // the skill's look, the XP and the save code follow the record
+      renderSession();                          // an open teacher card too
+    }
+    return r.effects;
+  }
+  function rvSlotEl(place) {
+    if (place && place.nodeType === 1) return place;
+    return $(place === 'tree' ? 'rv-slot-tree' : place === 'after' ? 'rv-slot-after' : 'rv-slot-top');
+  }
+  function rvBtn(id, cls, words, fn, icon) {
+    return h('button', { type: 'button', class: 'btn rv-btn ' + cls, id: id, onclick: fn }, icon ? h('span', { class: 'rv-btn__icon', 'aria-hidden': 'true', text: icon }) : null, h('span', { text: words }));
+  }
+  // ---- the buttons
+  function rvStart() {
+    if (rvPhase() !== 'offer') return;
+    rvSend({ type: 'start' });
+    reviewRender(true);
+  }
+  function rvNotToday() {
+    var run = RVS.cur;
+    if (!run || rvPhase() !== 'offer') return;
+    rvSend({ type: 'not-today' });
+    RVS.solvedAt = rvSolvedCount();   // "her first solved problem" is the first one after this
+    run.note = 'rv-put-away';
+    reviewRender(true);
+  }
+  function rvCheck() {
+    var run = RVS.cur, v = rvView(), input = $('rv-answer');
+    if (!run || !v || !v.question) return;
+    var typed = input ? input.value : '', j = RV.judge(v.question, typed), back = function () { reviewRender(false); if ($('rv-answer')) $('rv-answer').focus(); };
+    raCancel();   // "Read aloud" stops when Check runs
+    glClose(false);
+    run.typed = typed;
+    if (j.reason === 'empty') { run.typed = ''; run.note = 'rv-empty'; back(); return; }   // not an answer: nothing is sent
+    var fx = rvSend({ type: 'answer', ok: j.ok });
+    if (fx.some(function (e) { return e.type === 'again'; })) { back(); return; }   // one more try, the typed text kept
+    run.yours = typed.replace(/^\s+|\s+$/g, ''); run.typed = ''; run.note = '';
+    reviewRender(true);
+  }
+  function rvNext() {
+    if (rvPhase() !== 'feedback') return;
+    rvSend({ type: 'next' });
+    if (!rvSessionEnd(null)) reviewRender(true);
+  }
+  function rvStop() {
+    if (!reviewBusy()) return;
+    raCancel(); glClose(false);
+    rvSend({ type: 'stop' });
+    if (!rvSessionEnd(null)) reviewRender(true);
+  }
+  // "Practice this skill" in the middle of a review: the review stops first (what was answered stays), then the
+  // skill's next problem opens on the Practice tab. In "Today's session" the session decides what comes next.
+  function rvPractice(skill) {
+    var run = RVS.cur;
+    if (!run) return;
+    if (reviewBusy()) { raCancel(); glClose(false); rvSend({ type: 'stop' }); }
+    if (rvSessionEnd(skill)) return;
+    run.closed = true;
+    reviewRender(false);
+    practiceSkill(skill);
+  }
+  // the review of "Today's session" is over: its box goes, and the session hears it once, with what was reviewed (ids
+  // only). true when the session took over.
+  function rvSessionEnd(practice) {
+    var run = RVS.cur, v = rvView();
+    if (!run || !run.session || !v || v.phase !== 'done' || run.session.told) return false;
+    run.session.told = true; run.closed = true;
+    reviewRender(false);
+    var sum = { stopped: v.done.stopped, stillGotIt: v.done.stillGotIt.slice(), refresh: v.done.refresh.slice(), xp: v.done.xp, practice: practice || null };
+    if (typeof run.session.onDone === 'function') run.session.onDone(sum);
+    return true;
+  }
+  function rvClose() {
+    var run = RVS.cur, v = rvView(), place = run ? run.place : null;
+    if (!run) return;
+    run.closed = true;
+    reviewRender(false);
+    // back to where the card was: on the tree, the first skill of the review; on Practice, the problem picker
+    var first = v && v.done ? v.done.refresh[0] || v.done.stillGotIt[0] : null, pt = $('pick-title');
+    if (place === 'tree' && first) focusSkill(first);
+    else if (place === 'tree' && $('save-title')) { $('save-title').setAttribute('tabindex', '-1'); $('save-title').focus(); }
+    else if (pt) { pt.setAttribute('tabindex', '-1'); pt.focus(); }
+  }
+  // the answer box's phone keys, as in the check-up: the first keys, the rest behind "More keys"
+  function rvKeys() {
+    var box = h('div', { class: 'keys rv-keys' + (RVS.keysOpen ? ' is-open' : ''), id: 'rv-keys', role: 'group', 'aria-label': t('rv-answer-label') }), first = NXC.keyboard.first || [];
+    KEYS.forEach(function (k) {
+      var label = k[0] === 'key-or' ? t('key-or') : k[0];
+      var b = h('button', { type: 'button', class: 'key' + (first.indexOf(k[0]) >= 0 ? ' key--first' : ' key--more'), 'aria-label': t('key-insert', { k: label }) }, label);
+      b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      b.addEventListener('click', function () {
+        var el = $('rv-answer');
+        if (!el) return;
+        var a0 = el.selectionStart == null ? el.value.length : el.selectionStart, b0 = el.selectionEnd == null ? a0 : el.selectionEnd;
+        el.value = el.value.slice(0, a0) + k[1] + el.value.slice(b0);
+        el.focus();
+        try { el.setSelectionRange(a0 + k[1].length, a0 + k[1].length); } catch (e) { /* fine */ }
+      });
+      box.appendChild(b);
+    });
+    var more = h('button', { type: 'button', class: 'key keys-toggle', id: 'rv-keys-more', 'aria-expanded': RVS.keysOpen ? 'true' : 'false', 'aria-controls': 'rv-keys' }, t(RVS.keysOpen ? 'keys-fewer' : 'keys-more'));
+    more.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    more.addEventListener('click', function () {
+      RVS.keysOpen = !RVS.keysOpen;
+      reviewRender(false);
+      if ($('rv-keys-more')) $('rv-keys-more').focus();
+    });
+    box.appendChild(more);
+    return box;
+  }
+  // ---- drawing: one box, in the place the review has (the other places stay empty)
+  function reviewRender(focus) {
+    var run = RVS.cur, inp = $('rv-answer'), old = $('rv-box'), a = document.activeElement;
+    if (inp && run) run.typed = inp.value;   // a redraw in the middle of typing (the language, "More keys") keeps the text
+    var keep = focus !== true && old && a && a.id && old.contains(a) ? a.id : null;   // ... and the focus where it was
+    RVS.drawing = true;   // taking the old box away can blur the "Not today" line inside it: that blur is not the student leaving
+    try { if (old && old.parentNode) old.parentNode.removeChild(old); } finally { RVS.drawing = false; }
+    ['rv-slot-tree', 'rv-slot-after', 'rv-slot-top'].forEach(function (id) { var s = $(id); if (s) { clear(s); s.hidden = true; } });
+    if (!run || !reviewReady()) return;
+    var v = RV.view(run.st), slot = rvSlotEl(run.place), over = v.phase === 'away' || (v.phase === 'done' && v.done.declined);
+    if (!slot || v.phase === 'none' || run.closed || (over && !run.note)) return;
+    var box = h('section', { class: 'rv', id: 'rv-box', 'aria-label': t('rv-aria'), 'data-phase': v.phase, 'data-place': typeof run.place === 'string' ? run.place : 'session' }), head = null;
+    if (over) {
+      // "Not today": one kind line where the card was; it goes when the focus leaves it
+      head = h('p', { class: 'rv-away', id: 'rv-away', tabindex: '-1', text: t(run.note) });
+      head.addEventListener('blur', function () { if (RVS.drawing) return; run.note = ''; if (RVS.cur === run && $('rv-box') === box) reviewRender(false); });
+      box.appendChild(head);
+    } else if (v.phase === 'offer') head = rvDrawOffer(box, v);
+    else if (v.phase === 'question') head = rvDrawQuestion(box, run, v);
+    else if (v.phase === 'feedback') head = rvDrawFeedback(box, run, v);
+    else if (v.phase === 'done') head = rvDrawDone(box, v);
+    slot.hidden = false;
+    slot.appendChild(box);
+    if (focus === true && head) { head.focus({ preventScroll: true }); if (box.scrollIntoView) box.scrollIntoView({ block: 'nearest' }); }
+    else if (keep && $(keep)) $(keep).focus({ preventScroll: true });
+  }
+  function rvDrawOffer(box, v) {
+    var n = v.offer.count, head = h('h3', { class: 'rv-title', id: 'rv-title', tabindex: '-1', text: n === 1 ? t('rv-offer-title-one') : t('rv-offer-title', { n: n }) });
+    box.appendChild(head);
+    // the second offer comes by itself under a solved problem: said politely, the focus stays on her work
+    box.appendChild(h('p', { class: 'rv-body', id: 'rv-body', role: v.offer.second ? 'status' : null, 'data-second': v.offer.second ? 'true' : null, text: t(v.offer.second ? 'rv-offer-again' : 'rv-offer-body') }));
+    var start = rvBtn('rv-start', 'btn--primary', t('rv-start'), rvStart, '▶'), no = rvBtn('rv-not-today', 'btn--ghost', t('rv-not-today'), rvNotToday);
+    start.setAttribute('aria-describedby', 'rv-title'); no.setAttribute('aria-describedby', 'rv-title');
+    box.appendChild(h('div', { class: 'rv-acts' }, start, no));
+    return head;
+  }
+  function rvDrawQuestion(box, run, v) {
+    var q = v.question, p = practice(q.id), story = q.story ? problemWords(p || q).story : null, data = glData(q.check, [q.skill]);
+    var head = h('h3', { class: 'rv-title', id: 'rv-title', tabindex: '-1', 'data-skill': q.skill, 'data-key': q.key, 'data-kind': q.redo ? 'redo' : 'question', text: t('rv-progress', { n: v.number, total: v.total }) });
+    box.appendChild(head);
+    if (q.redo) box.appendChild(h('p', { class: 'rv-redo', id: 'rv-redo', text: t('rv-redo-intro') }));
+    // a story by its words (its equation is never on the page); a plain problem as the Practice tab writes it
+    if (story) box.appendChild(glMark(h('p', { class: 'rv-problem story', id: 'rv-problem', text: story }), data));
+    else box.appendChild(glMark(h('p', { class: 'rv-problem', id: 'rv-problem' }, problemNodes(q.text, q.textEs)), data));
+    box.appendChild(h('p', { class: 'field-note', id: 'rv-how', text: t('rv-how') }));
+    add(box, raSlot('review', 'speak-question'));   // "Read the question aloud"
+    var input = h('input', { type: 'text', id: 'rv-answer', class: 'rv-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+      'aria-label': t('rv-answer-label'), 'aria-describedby': 'rv-problem rv-how' + (run.note ? ' rv-note' : ''), placeholder: t('diag-placeholder') });
+    input.value = run.typed || '';
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); rvCheck(); } });
+    box.appendChild(input);
+    box.appendChild(rvKeys());
+    if (run.note) box.appendChild(h('p', { class: 'field-note rv-note', id: 'rv-note', role: 'status', text: t(run.note) }));
+    box.appendChild(h('div', { class: 'rv-acts' }, rvBtn('rv-check', 'btn--primary', t('rv-check'), rvCheck, '→'),
+      run.session && run.session.stop === false ? null : rvBtn('rv-stop', 'btn--quiet', t('rv-stop'), rvStop, '❚❚')));
+    return head;
+  }
+  function rvMoveName(id) {
+    var m = id ? (window.StepCheckMoves || []).filter(function (x) { return x.id === id; })[0] : null;
+    return m ? (lang === 'es' && m.es ? m.es : m.name) : '';
+  }
+  function rvDrawFeedback(box, run, v) {
+    var f = v.feedback, q = v.question, head = h('h3', { class: 'rv-title rv-verdict', id: 'rv-title', tabindex: '-1', 'data-ok': f.ok ? 'true' : 'false', 'data-skill': f.skill, 'data-kind': f.redo ? 'redo' : 'question' },
+      h('span', { class: 'rv-verdict__icon', 'aria-hidden': 'true', text: f.ok ? '✓ ' : '→ ' }), t(f.key));
+    box.appendChild(head);
+    if (f.ok && f.xp) box.appendChild(h('p', { class: 'rv-xp', id: 'rv-xp', text: t('rv-xp', { n: f.xp }) }));
+    if (!f.ok) {
+      // the problem again, her answer beside it, then how it comes out: each line of the problem's own solution with its move
+      var p = practice(q.id), story = q.story ? problemWords(p || q).story : null;
+      if (story) box.appendChild(h('p', { class: 'rv-problem story', id: 'rv-problem', text: story }));
+      else box.appendChild(h('p', { class: 'rv-problem', id: 'rv-problem' }, problemNodes(q.text, q.textEs)));
+      if (run.yours) box.appendChild(h('p', { class: 'rv-yours', id: 'rv-yours' }, h('span', { class: 'rv-yours__label', text: t('rv-yours') + ' ' }), h('span', { class: 'rv-yours__text' }, mathNodes(run.yours))));
+      box.appendChild(h('h4', { class: 'rv-worked-label', id: 'rv-worked-label', text: t('rv-worked-label') }));
+      var ol = h('ol', { class: 'rv-worked', id: 'rv-worked', 'aria-labelledby': 'rv-worked-label' });
+      (f.worked || []).forEach(function (w) {
+        var mv = rvMoveName(w.move);
+        ol.appendChild(h('li', { class: 'rv-worked__row', 'data-line': String(w.n), 'data-move': w.move || null },
+          h('span', { class: 'rv-worked__n', text: t('rv-worked-line', { n: w.n }) }), h('span', { class: 'rv-worked__line' }, mathNodes(w.line)),
+          mv ? h('span', { class: 'rv-worked__move', text: t('rv-worked-move', { move: mv }) }) : null));
+      });
+      box.appendChild(ol);
+      if (!f.redo) box.appendChild(h('p', { class: 'rv-refresh', id: 'rv-refresh' }, h('span', { 'aria-hidden': 'true', text: '↻ ' }), h('strong', { text: skillName(f.skill) + '. ' }), t('rv-refresh')));
+      if (f.redoAdded) box.appendChild(h('p', { class: 'rv-redo-added', id: 'rv-redo-added', text: t('rv-redo-added') }));
+    }
+    var acts = h('div', { class: 'rv-acts' }, rvBtn('rv-next', 'btn--primary', t(f.last ? 'rv-finish' : 'rv-next'), rvNext, '→'));
+    if (f.practice && !(run.session && run.session.practice === false)) {
+      var pb = rvBtn('rv-practice', 'btn--ghost', t('rv-practice'), function () { rvPractice(f.skill); });
+      pb.setAttribute('aria-label', t('rv-practice-named', { skill: skillName(f.skill) }));
+      acts.appendChild(pb);
+    }
+    if (!f.last && !(run.session && run.session.stop === false)) acts.appendChild(rvBtn('rv-stop', 'btn--quiet', t('rv-stop'), rvStop, '❚❚'));
+    box.appendChild(acts);
+    return head;
+  }
+  function rvDrawDone(box, v) {
+    var d = v.done, names = function (ids) { return ids.map(skillName).join('; '); };
+    var head = h('h3', { class: 'rv-title', id: 'rv-title', tabindex: '-1', 'data-done': d.stopped ? 'stopped' : 'finished', text: t(d.stopped ? 'rv-stopped' : d.refresh.length ? 'rv-done-some' : 'rv-done-all') });
+    box.appendChild(head);
+    if (d.stillGotIt.length) box.appendChild(h('p', { class: 'rv-done-right', id: 'rv-done-right' }, h('span', { 'aria-hidden': 'true', text: '✓ ' }), t('rv-done-right', { skills: names(d.stillGotIt) })));
+    if (d.refresh.length) box.appendChild(h('p', { class: 'rv-done-refresh', id: 'rv-done-refresh' }, h('span', { 'aria-hidden': 'true', text: '↻ ' }), t('rv-done-refresh', { skills: names(d.refresh) })));
+    if (d.xp) box.appendChild(h('p', { class: 'rv-xp', id: 'rv-xp', text: t('rv-xp', { n: d.xp }) }));
+    var acts = h('div', { class: 'rv-acts' });
+    d.refresh.forEach(function (id) { acts.appendChild(h('button', { type: 'button', class: 'btn btn--ghost rv-btn rv-practice-btn', 'data-skill': id, onclick: function () { rvPractice(id); } }, t('rv-practice-named', { skill: skillName(id) }))); });
+    acts.appendChild(rvBtn('rv-close', d.refresh.length ? 'btn--quiet' : 'btn--primary', t('rv-close'), rvClose));
+    box.appendChild(acts);
+    return head;
+  }
+  // "Read the question aloud": the question as the card shows it (not the count, the answer box, the keys or the buttons)
+  if (typeof RA_TEXT === 'object') RA_TEXT.review = function () { var el = $('rv-box'); return el && rvPhase() === 'question' ? raRead([el], '.rv-title, .rv-acts, .keys, .rv-note') : ''; };
+  // ---- when the card comes
+  // a save code was just loaded (loadCode): when it has done skills old enough, the card shows beside it on the tree tab
+  function reviewOnCode(sn) {
+    if (!reviewReady()) return;
+    tree.codeDay = sn && sn.day ? sn.day : tree.codeDay || null;
+    var run = RVS.cur, ph = rvPhase();
+    // a review that is open, put away or declined stays as it is; one not answered yet is picked again from the new record
+    if (run && (run.session || ph === 'question' || ph === 'feedback' || ph === 'away' || (ph === 'done' && RV.view(run.st).done.declined))) return;
+    if (run && ph === 'offer' && run.st.reoffered) return;
+    if (run && ph === 'offer') RVS.runs.pop();
+    rvNew(rvPick(), 'tree', null);
+    reviewRender(false);
+  }
+  // a problem was just solved on the Practice tab (runCheck): after "Not today", the card is offered once more, under the feedback
+  function reviewSolved() {
+    var run = RVS.cur;
+    if (!run || run.session || !reviewReady() || !RV.offerAgain(run.st, rvSolvedCount() - RVS.solvedAt)) return;
+    rvSend({ type: 'offer-again' });
+    run.place = 'after'; run.note = '';
+    reviewRender(false);
+  }
+  // For "Today's session": show the stand-alone card at the top of the Practice tab (after "Not today" on the session).
+  // true when the card is showing there now; false when nothing is old enough, or a review was already taken, put
+  // away or declined this visit.
+  function reviewOfferOnPractice(focus) {
+    if (!reviewReady() || reviewBusy()) return false;
+    var run = RVS.cur, ph = rvPhase(), had = RVS.runs.some(function (r) { var s = RV.teacherSummary(r.st); return s.started || s.declinedFirst; });
+    if (had) return false;   // taken, put away or declined already this visit: not offered again here
+    if (!run || ph !== 'offer') run = rvNew(rvPick(), 'top', null);
+    if (run.st.phase !== 'offer') return false;
+    run.place = 'top';
+    reviewRender(!!focus);
+    return true;
+  }
+  // For "Today's session": run the review as the session's first step, inside `host` (an element of the session's own).
+  //   opts.count     how many questions (session.review); left out: review.count
+  //   opts.onDone    called once when the review ends, with { stopped, stillGotIt: [ids], refresh: [ids], xp,
+  //                  practice: a skill id when "Practice this skill" ended it (the session decides what to open) or null }
+  //   opts.stop      false hides the review's own "Stop for now" (the session has its own)
+  //   opts.practice  false hides "Practice this skill"
+  // The questions come at once (starting the session was the yes). false when nothing is old enough or another review
+  // is open: the session skips the step. A stand-alone card not answered yet gives way to the session.
+  function reviewRunInSession(host, opts) {
+    opts = opts || {};
+    if (!reviewReady() || !host || reviewBusy()) return false;
+    var qs = rvPick(typeof opts.count === 'number' ? opts.count : undefined);
+    if (!qs.length) return false;
+    if (RVS.cur && rvPhase() === 'offer') RVS.runs.pop();   // the card not answered yet: the session takes its place
+    clear(host);
+    rvNew(qs, host, { onDone: opts.onDone || null, stop: opts.stop !== false, practice: opts.practice !== false, told: false });
+    rvSend({ type: 'start' });
+    reviewRender(true);
+    return true;
+  }
+  // ---- teacher text (English only; skill names from ids, yes / no; memory only)
+  function reviewTeacher() {
+    var out = { offered: false, started: false, declined: false, declinedFirst: false, stopped: false, reviewed: [], redo: [] }, said = false;
+    if (!reviewReady()) return out;
+    RVS.runs.forEach(function (run) {
+      var s = RV.teacherSummary(run.st);
+      out.offered = out.offered || s.offered; out.started = out.started || s.started; out.stopped = out.stopped || s.stopped;
+      said = said || s.declinedFirst;
+      out.reviewed = out.reviewed.concat(s.reviewed); out.redo = out.redo.concat(s.redo);
+    });
+    out.declined = said && !out.started;   // "Not today" and never taken; taken later, it is not called declined
+    out.declinedFirst = said;
+    return out;
+  }
+  // the hand-off card: one clause, under Details on the short card (Reviewer 5.B)
+  function reviewTeacherClause() {
+    var s = reviewTeacher(), names = function (ok) { var l = s.reviewed.filter(function (r) { return r.ok === ok; }).map(function (r) { return skillNameEn(r.id); }); return l.length ? l.join('; ') : 'none'; };
+    if (s.reviewed.length) return 'Quick review: still got it: ' + names(true) + '. Needs a refresh: ' + names(false) + '.';
+    return s.declined ? 'Quick review: review declined.' : '';
+  }
+  // the tutor view: a row per skill reviewed, the later-day check marked, the redo, declined, stopped
+  function reviewTutorRows(el) {
+    if (!reviewReady()) return;
+    var s = reviewTeacher();
+    el.appendChild(h('h4', { text: 'Quick review this visit' }));
+    if (!s.offered) { el.appendChild(h('p', { id: 'rv-tutor-none', text: 'Not offered this visit (no done skill is a day old or more; a save code from an earlier day brings them).' })); return; }
+    var notes = [];
+    if (s.declined) notes.push('Review declined (“Not today” both times, or not taken yet after the first).');
+    else if (s.declinedFirst) notes.push('Said “Not today” at the first offer, then took it.');
+    if (s.stopped) notes.push('Stopped early.');
+    if (!s.reviewed.length && !notes.length) notes.push(s.started ? 'Started; no question answered yet.' : 'Offered; not answered yet.');
+    if (notes.length) el.appendChild(h('p', { id: 'rv-tutor-notes', text: notes.join(' ') }));
+    if (!s.reviewed.length) return;
+    var table = h('table', { id: 'rv-tutor-table' }, h('thead', null, h('tr', null, h('th', { text: 'Skill' }), h('th', { text: 'Result' }), h('th', { text: 'Later-day check' }), h('th', { text: 'One more like it' })))), tb = h('tbody');
+    s.reviewed.forEach(function (r) {
+      var rd = s.redo.filter(function (x) { return x.id === r.id; })[0];
+      tb.appendChild(h('tr', { 'data-skill': r.id, 'data-ok': r.ok ? 'true' : 'false' }, h('td', { text: skillNameEn(r.id) }), h('td', { text: r.ok ? 'still got it' : 'needs a refresh' }),
+        h('td', { text: r.laterDay ? 'yes: fresh on the day the save code was made' : 'no' }), h('td', { text: r.ok ? '—' : rd ? (rd.ok ? 'right' : 'not yet') : 'not asked' })));
+    });
+    table.appendChild(tb);
+    el.appendChild(h('div', { class: 'table-wrap' }, table));
+    el.appendChild(h('p', { class: 'field-note', text: 'Skill names and yes / no only: typed answers are never kept. A redo changes nothing on the tree. Nothing here is stored or sent.' }));
   }
 
   // ---------------------------------------------------------------- the "same pan vs both pans" balance (Part 2, item 4)
@@ -38825,6 +39794,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     if (hc) el.appendChild(hc);
     whichTutorRows(el);
     findTutorRows(el);
+    reviewTutorRows(el);   // the "Quick review" (Part 2, item 4)
   }
 
   // The words written in shell.html: elements carry data-i18n (text), data-i18n-aria and data-i18n-alt.
@@ -38849,6 +39819,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     }
     renderAll();
     renderTree();
+    reviewRender(false);   // the "Quick review" card in the new language (Part 2, item 4)
     if (NM && NM.active && NM.phase !== 'done') nmTree(false);   // the picker's "Used again" in the new language (Part B)
   }
 
