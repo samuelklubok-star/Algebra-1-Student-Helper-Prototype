@@ -85,7 +85,8 @@ the Start here list is empty). The class totals are unchanged: the check-up send
 the same five fields as before.
 
 **What it shows the teacher:** the hand-off card ("Show your teacher", also on the check-up's done screen before any
-problem is finished) gets a check-up row, kept neutral because the student is the one showing it: the skills checked
+problem is finished) gets a check-up row (since the short card of Part 1: under "Details", with the first Start here
+skill among the card's five items when no other skill is flagged), kept neutral because the student is the one showing it: the skills checked
 and answered right, the skills credited from a right answer, and where to start, each with its reason and one suggested
 teacher move, ending with one line the teacher can copy onto a group sheet. No score and no count of misses is shown
 anywhere. Which skills the student rated "I can do this" and then started at, and which they rated "New to me", show only
@@ -132,8 +133,11 @@ would leave the device. The app never uses one. It speaks only with a voice the 
 (`localService` is true), sets that voice on every piece it speaks, and checks it again right before speaking; it never
 lets the browser pick its default voice. When the device has no such voice for the page's language there is no button at
 all, and one line under the problem says so ("Read aloud needs a voice on this device. Your teacher can add one in
-settings."); the help text explains why. One caution: `localService` is only the browser's own report about a voice.
-The app cannot check it from the outside, so it trusts nothing looser than an exact "true".
+settings."); the help text explains why. English uses a U.S. English voice when the device has one, otherwise another
+English voice on the device; Spanish uses a U.S. Spanish voice, then a Mexican Spanish one, then any Spanish voice on
+the device. One caution: `localService` is only the browser's own report about a voice. The app cannot check it from
+the outside, so it trusts nothing looser than an exact "true". Before real students use Read aloud, a person should
+check on the school's own devices which voices the browser lists as on the device.
 
 **What stays in memory, for the visit only:** whether the headphones reminder was shown yet, and which card is being
 read right now. Nothing about what was read is kept, and nothing is stored in the browser.
@@ -157,6 +161,25 @@ or kept anywhere, and nothing is stored in the browser.
 coach (the coach's own hints get dotted words too, but the page finds them itself in the text it already has).
 
 **What it shows the teacher:** nothing.
+
+## The short hand-off card (six improvements, Part 1, November 2026)
+
+The card a student opens with "Show your teacher" is shorter. Closed, it shows at most five items: problems finished
+alone and with help; the exit question's result (an empty slot until "Today's session" exists); the one skill that most
+needs the teacher, with why and one move to try; mistakes that came up twice or more; and the first skills to recheck
+on paper another day. Everything the card showed before (one row per skill, the check-up row, the line to copy onto a
+group sheet) is under "Details", which starts closed. It is the same information as before, rearranged: the card
+collects nothing new.
+
+**What stays in memory, for the visit only:** nothing new. The five items are worked out from the visit's progress
+record each time the card is opened (skill ids, mistake ids, counts, yes or no), and the page remembers whether
+"Details" is open so a redraw keeps it. Nothing is stored in the browser.
+
+**What is sent:** nothing. The card is never sent anywhere; the student shows the screen.
+
+**What it shows the teacher:** skill names, mistake labels, counts and one suggested move from a fixed table. No name,
+no problem text, no work, no typed words, no score and no times. A new feature may add one clause under "Details"
+("Find the mistake: spotted 2 of 3; fixed 1."); its full rows show only in the tutor view on the student's own device.
 
 ## How long it is kept, and how to delete it
 

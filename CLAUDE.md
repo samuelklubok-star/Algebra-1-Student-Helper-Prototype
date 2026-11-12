@@ -67,7 +67,9 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `src/strings.js` – every student-facing word in English and Spanish, plus Spanish
   engine messages, mistake hints and word-problem stories. UMD (`window.StepCheckStrings`).
   The language comes from `?lang=` or the browser and is not stored. The AI coach
-  answers in the chosen language; the teacher view stays in English.
+  answers in the chosen language; the teacher view stays in English. The six improvements' words (Part 1): the `find-`
+  keys ("Find the mistake"), the `speak-` keys and `how-speak` ("Read aloud") and the `gl-` keys (math words you can
+  tap); the glossary's own words, meanings and examples are data (`data/glossary.json`), checked by the same wording test.
 - `src/app.js` – page logic and the `AI` adapter. Vanilla JS; build DOM with
   `h()` and `textContent`. Never put student input or AI output in `innerHTML`. Its explore
   section shows the "Explore with pictures" panel in step 2 and carries out `src/explore.js`'s
@@ -196,6 +198,9 @@ the student fixes it themselves. See `README.md` for the full picture and
   and `test/e2e.js`). `src/app.js`'s skill-tree section mounts it (`treeMount`, switching tabs only hides and shows, so work
   is never lost), fills the drawer with the page's own panel (`renderTreeDetails`), adds its marks to each skill
   (`treeDecorate`) and the missions and today's quest as markers (`treeMarkers`), and keeps the English-only map review.
+  Six improvements, Part 1: `game.xp.find` (the XP for a slip line found on the first tap), `progress.findCountsAsSolve`
+  (false: a "Find the mistake" round never counts toward done) and `handoff.short` (the short teacher card: how often a
+  mistake must come up to be named, how many are named, how many skills to recheck are named).
 - `src/tree-explorer.js`, `src/tree-explorer-config.js`, `src/tree-explorer.html`, `src/tree-explorer.css` – the skill tree
   explorer (`dist/tree-explorer.html`): a clickable audit mockup of a redesigned skill tree from the real map, everything
   open. Not the student app and linked from no page (noindex; the owner publishes it for teachers). `model(data)` (plain
@@ -415,12 +420,17 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `src/teacher.html`, `src/teacher.js`, `src/teacher.css` – the teacher page (make a
   class code, 7/30-day totals, delete all). English only, like the teacher view.
 - `docs/privacy/` – privacy review of the dashboard and a data-privacy agreement
-  template. Update the review when the dashboard collects or shows anything new.
+  template. Update the review when the dashboard collects or shows anything new, and for every new feature: one
+  paragraph on what stays in the page's memory and what is sent (the six improvements' Part 1 has one each for "Find the
+  mistake", "Read aloud", the math words you can tap and the short hand-off card).
 - `build.js` – builds `dist/algebra-step-checker.html` (Claude Artifact; with the pictures, explore, fading and
   click-record code inline, each skill's prerequisites as `window.StepCheckSkillPrereqs`, and the skill tree with the
   whole skill map as `window.StepCheckSkillMap`, drawn by `src/tree-explorer*.js`/`.css` in student mode), `dist/standalone.html`, `dist/teacher.html`, `dist/pictures-dev.html` (it copies
   the math.js `<script>` line from `src/shell.html`) and `dist/tree-explorer.html` (no math.js). `dist/` is committed; rebuild
-  before committing.
+  before committing. Six improvements, Part 1: the student page also carries `src/speak.js`, `src/glossary.js` and
+  `src/find.js` inline (after `src/steps-config.js` and `src/steps.js`, which they read) and `data/glossary.json` as
+  `window.StepCheckGlossaryData` (without the file's `about` note). `test/size.js` then checks the page's size against
+  `test/size-budget.json`: a commit that grows the page on purpose re-records it (`node test/size.js --record`).
 - `test/cases.js`, `test/run.js`, `test/terms-check.js` – engine tests (terms-check.js
   holds the rules every `StepCheck.terms()` result must keep; `cases.js` also holds the
   `rewrite` hand cases, and `run.js` fuzzes `StepCheck.rewrite`); writes `test/REPORT.md`. A case's
@@ -524,6 +534,16 @@ the student fixes it themselves. See `README.md` for the full picture and
   a naming left open keeping it; at once when naming isn't offered; help counting for none; nothing stored or sent)
   and the skill tree explorer (the map and each branch against the model,
   keyboard only, problems, standards, the student preview, notes, 320 to 1280 px, dark, forced colors, Spanish).
+  Six improvements, Part 1: the short teacher card (`E2E_ONLY=handoff`: five items or fewer at 320 px, "Details" by
+  keyboard, nothing stored or sent), "Find the mistake" (section 4w, `E2E_ONLY=find`: a round by keyboard only, in
+  Spanish at 320 px, dark and forced colors, the line numbers' contrast, an item that comes round again, a line typed
+  again, nothing on screen holding the corrected line before the fix, the teacher clause and tutor rows, nothing stored
+  or sent), "Read aloud" (section 4x, `E2E_ONLY=speak`: a mocked `speechSynthesis` whose default voice is remote, every
+  utterance with a device voice, no button and one line with remote voices only, a second press stops, cancel on Check,
+  a new card, the tab and the language, Spanish at 320 px) and the math words (section 4y, `E2E_ONLY=gloss`: open and
+  close by keyboard, mouse, Escape and a tap outside, the example held back, words on neighbouring lines, never in
+  another button or the student's lines, Spanish, 320 px, forced colors). Every other check runs with no speech in the
+  browser (`NO_SPEECH`) and presses Tab through `tabKey`, which steps over the dotted words.
 - `test/wording.js` – every student-facing string in both languages (strings, hints, stories, examples, warm-ups,
   engine messages): at most two sentences (a story at most three plus the question), never "wrong", "incorrect" or
   "failed", a line pointed at is named by its number; the new features' keys (`NEW_KEYS`: `find-`, `speak-`, `gl-`, `how-speak`,
@@ -562,6 +582,11 @@ the student fixes it themselves. See `README.md` for the full picture and
   `src/app.js`'s "What's next?" section shows the four levels (`state.next`, `renderNextPanel`), the gentle offer
   (`nextIdleArm`), copy-down lines (`addCopiedLine`; an unchanged copy isn't checked), the phone keyboard ("More keys")
   and graded practice sets (`gradedProblems`). UMD (`window.StepCheckSteps`, `window.StepCheckStepsConfig`), plain ES5.
+  `src/steps-config.js` is also the one config file for the six improvements' Part 1: its `find` section ("Find the
+  mistake": the tries, when it is offered, the hand-checked lists `confusable`, `notChoices`, `loose` and `moveNames`,
+  which a teacher should confirm), its `speech` section ("Read aloud": the rate, the wait for voices, the piece length,
+  the voice order) and its `glossary` section (dotted words per block, the data meaning of "range", when an example is
+  held back). Never hard-code one of these in `src/find.js`, `src/speak.js`, `src/glossary.js` or `src/app.js`.
   The owner's review (October 2026): a letter in an exponent is never the quadratic formula (undo the number in front,
   then `rewrite-form` or `read-table`; finished when the letter is alone); an Evaluate problem starts with `substitute`
   on the expression alone, the letter marked (the page drops "for x = …" from the marked line), with multiply-signed,

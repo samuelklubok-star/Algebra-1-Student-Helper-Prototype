@@ -136,6 +136,8 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 
 - **Apps:** the links are at the top of this file. On November 7, 2026 the presentation build (`RiRuQ…`, private) was republished from `main` e841b87 (it was last republished October 28, after PR #35) and the skill tree audit view was published (`Vuvh2…`, private). Both rebuilt byte for byte from `main` (`npm run build`), and a scan of both pages found no keys or emails and no outside resources but the pinned math.js and Google Fonts. The public live app (`7GJX…`) was republished the same day from the same build, with the owner's one-time approval (it had run step 9b, engine 0.8.0, since October 22).
 - **Check-up:** the quick check-up is the default (November 11, merged as PR #52); the full one stays in the tutor view. Not republished yet.
+- **Six improvements (November 12):** the owner's prompt for six improvements is being built as four pull requests, each sitting on the one before. **Part 1** (branch `step-o-reading-mistakes`, on `main`) is built, reviewed and waiting for the owner to merge: "Find the mistake", "Read aloud", math words you can tap, the short teacher card and a size budget for the page. Its section is near the end of this file. Parts 2 to 4 follow on their own branches (`step-p-review-session`, `step-q-regents`, `step-r-quality`); merge them in that order. Nothing from them is republished: the apps above still run the November 7 build.
+- **Before a classroom uses Read aloud:** a person has to listen to it. The test browser has no voices, so the tests use a stand-in; which school devices have a voice of their own is not known yet.
 - **CI (November 11, branch `step-o-ci-browser`):** Ubuntu's package mirrors were unreachable from GitHub's runner, so `playwright install --with-deps` failed before any test ran. The browser now installs from Playwright's own download, and its system packages (that day only nine optional font packages) are a separate step that warns instead of failing. A library that is really missing still fails the browser tests.
 - **Teacher dashboard:** built but not deployed. It needs a hosted server, an Anthropic API key (a cost), HTTPS, and a signed data-privacy agreement with the school before real students use it.
 - **The Artifact version:**
@@ -1695,6 +1697,169 @@ save code is the same.
 5. The paper stays with the teacher. The app records nothing: no names, no guesses, no comparison. Bring the notes (with
    no student names) to the next planning session.
 
+## Six improvements, Part 1: reading help and "Find the mistake" (November 12, 2026; branch `step-o-reading-mistakes`, on `main`)
+
+The owner's "six improvements" prompt is built as four pull requests, each sitting on the one before: Part 1 (this one,
+on `main`), Part 2 (a short review and "Today's session", `step-p-review-session`), Part 3 (Regents practice,
+`step-q-regents`) and Part 4 (page size, screen readers, the coach check, `step-r-quality`). Part 1 has one commit per
+item, so any item can be undone on its own. No dependency, no math.js change, no workflow change, no new skill node,
+nothing new stored or sent, and the save code is the same.
+
+**What a student sees**
+
+- **"Find the mistake"**: a new Practice topic, and a box with the same name in each skill's drawer on the tree. It
+  opens for a skill the student is working on or has finished, or has solved one problem of this visit; before that a
+  kind line says to solve one problem first. The screen says "Here is a student's work." (a practice problem's sample
+  work with its planted slip, never a real student's work), with numbered lines. Then, in order:
+  1. tap the line with the first slip (a line that checks out says so; after two such taps the slip line is marked);
+  2. choose what happened from three choices in student words (one more try after a choice that does not match, then
+     the matching one is marked);
+  3. "What should line 2 have done?" in the student's own words (never graded; the words stay on the page);
+  4. write the corrected line, which the math engine checks. The mistake's built-in question waits behind "I'd like a
+     hint". After two tries, or "Show me how", the slip line and the corrected line show side by side with the name of
+     the move;
+  5. the mistake's picture where one exists, and "Try one like it": one fresh problem with the same move, so the last
+     thing on screen is correct work.
+  "Spotted it: n" on the skill and 3 XP come only when the first tap was the slip line. A round never counts toward
+  finishing a skill. In Spanish it is "Encuentra el desliz". Today 443 problems in 82 skills are offered; the other 59
+  skills have nothing fair to offer yet and show no box.
+- **"Read aloud"**: one speaker button per card, each with its own words ("Read the problem aloud", "Read hint 2
+  aloud", "Read the example aloud", "Read the card aloud" on the check-up, "Read the work aloud" on Find the mistake).
+  It reads the words that card shows, with math turned into words first ("3x² − 5 ≤ 7" is read "3 x squared minus 5 is
+  less than or equal to 7"), a little slowly. The button turns into "Stop reading" while it reads. Nothing is read
+  without a press, and there is no button on the student's own lines or in the problem list. The first press of a
+  visit shows "Use headphones in class if you can." A device with no voice of its own for the page's language shows no
+  button, and one line says why: "Read aloud needs a voice on this device. Your teacher can add one in settings."
+- **Math words you can tap**: a math word in a problem, a story, a hint or a skill's description has a dotted
+  underline the first time it is written there (at most two in one block of text). A tap, Enter or Space opens a small
+  card under the sentence: "Math word: slope", a one-sentence meaning and a tiny example. Close, Escape, a tap outside
+  or a second tap closes it. 46 words, in English and Spanish. The example is left off (the meaning stays) whenever it
+  could give away the open problem's answer.
+
+**What the teacher sees**
+
+- **The card behind "Show your teacher" is short now.** Closed, it shows at most five items: (1) problems finished
+  alone and with help; (2) the exit question's result (an empty slot until Part 2's "Today's session"); (3) "Needs you
+  most": the one skill that most needs the teacher, with why and one move to try (the top flagged skill, or else the
+  check-up's first Start here skill); (4) mistakes that came up twice or more; (5) "Recheck on paper another day" (the
+  first three skills). Everything else (one row per skill, the full check-up row, the line to copy onto a group sheet)
+  is under "Details", which starts closed. The tutor view still shows every row.
+- **Find the mistake** adds one clause under Details ("Find the mistake: spotted 2 of 3; fixed 1.") and one row per
+  round in the tutor view: the skill, the mistake by its label, spotted or marked for them, fixed or shown, and how
+  many words the student wrote (never the words). A round on a problem already seen this visit is marked "seen before
+  this visit" and left out of the counts.
+- **Read aloud and the math words** show the teacher nothing: no count of presses or taps is kept.
+
+**The rules**
+
+- The math engine decides everything in Find the mistake: which problems are offered (its first flagged line is the
+  planted line and it names the planted mistake), each tap, and the corrected line. Typing an earlier line again, or
+  the problem itself, is not a fix.
+- Nothing shown before the student writes the fix holds the corrected line: every label, hint and message goes through
+  the leak guard, in the module's test and again on the page.
+- The two other choices are never ones that could also describe the slip line (hand-checked lists in the config).
+- Read aloud speaks only with a voice the browser reports as being on the device, set on every piece and checked again
+  right before speaking; never the browser's default voice. It stops when the card changes, when Check runs, and when
+  the tab, the language or the page's visibility changes. It reads only words already on the screen.
+- A math word is never a button inside another button, a choice, a title or the student's own lines. "range" opens its
+  data meaning only in a data problem.
+- Nothing is stored and nothing is sent by any of the three. A Find the mistake round sends nothing to the class
+  totals. `docs/privacy/privacy-review.md` has one paragraph per feature.
+- Help is never penalized and nothing is ever taken away: a round with a marked line or "Show me how" just earns no
+  "Spotted it".
+- The page may not grow by accident: `npm test` fails when `dist/standalone.html` is more than 50 KB over the size
+  recorded in `test/size-budget.json`. A commit that grows the page on purpose runs `node test/size.js --record` and
+  says so in its message.
+
+**Where the numbers live**
+
+- `src/steps-config.js`, section `find`: lines a sample needs (2), taps before the slip line is marked (2), choices
+  (3), tries at the label (2) and at the fix (2), words needed in "your own words" (1), when it is offered, and the
+  hand-checked lists (`confusable`, `notChoices`, `loose`, `moveNames`).
+- `src/steps-config.js`, section `speech`: the speed (0.9), how long the page waits for the browser's list of voices
+  (1.5 seconds), the length of one spoken piece (about 220 characters), and which voices to prefer (English: en-US,
+  then any English voice on the device; Spanish: es-US, es-MX, then any Spanish voice on the device).
+- `src/steps-config.js`, section `glossary`: dotted words per block (2), when "range" is the data meaning, and the
+  rules that hold an example back.
+- `src/tree-config.js`: `game.xp.find` (3 XP), `progress.findCountsAsSolve` (false; true lets a round spotted on the
+  first tap and fixed with no hint count as one solve) and `handoff.short` (the short card: a mistake counts from 2
+  times, at most 3 named; at most 3 skills to recheck).
+- `data/glossary.json`: the 46 words with their meanings and examples. `test/size-budget.json`: the recorded page size
+  and the 50 KB allowance.
+
+**The numbers**
+
+- Find the mistake: 443 items in 82 skills, out of 1,342 practice problems (the reviewer's estimate was about 413 in
+  77). `node test/find.js` prints the table per skill. Not offered, by the first rule that fails: the sample has one
+  line (515), the engine does not name the planted mistake (155), too few fair other choices (100), the slip is "other"
+  or "arithmetic" (100), the label would give away the answer (12), the label fits the line only loosely (10), a guess
+  could fix it (5), a line number reads as the answer (2).
+- Page size (`dist/standalone.html`): 3,678.7 KB → 3,913.8 KB raw (3,766,971 → 4,007,731 bytes), 912.4 KB → 980.0 KB
+  gzipped. Part 4 is where the page gets smaller.
+- Tests: `npm run check` all pass. Browser checks 1,465 → 1,732. New Node suites: `test/find.js` (381,579 checks),
+  `test/speak.js` (174,810), `test/glossary.js` (373,206), `test/size.js` (5). Wording 37,578 → 39,179 checks (9,171 → 9,491 strings); skill
+  tree progress 9,238 → 9,266.
+
+**The review before the PR.** Three reviewers who did not build the part went through it, and a second reviewer tried
+to refute each finding. 14 findings held up and all are fixed in one commit (`8053e59`): 13 with a check that fails
+on the old code, and one that was itself a check that could not fail, now tightened (a fifteenth was that these notes
+were missing). The ones a student would have met: two dotted words on neighbouring lines of a phone could open each
+other's card; a word's example could state the open problem's answer ("crosses the x-axis at (2, 0)" beside "Find the
+x-intercept of y = 5x − 10"); the same Find the mistake item coming round again paid XP each time; typing the problem
+again was accepted as "You fixed it"; four items named the wrong move on the side-by-side; the line numbers were too
+faint; 2^(x + 3) and 2^x + 3 were read the same way. Findings judged not to be defects and left alone: the long
+glossary meanings for "factor" and "irrational" (a wording preference; both are one sentence under the 30-word limit),
+and English falling back to another English voice on a device with no U.S. English one (the voice is still on the
+device, and the other choice would be no Read aloud there).
+
+**Set aside, and open for the owner or a teacher**
+
+- **Nobody has heard Read aloud.** The test browser has no voices, so the tests use a stand-in. A person should listen
+  to about ten problems in each language on a Chromebook and a phone ("i griega" for the letter y in Spanish, "menos 4",
+  "más menos", decimals), and see which school devices report a voice of their own. On one that reports none there is
+  no button. `localService` is only the browser's own report about a voice; the app cannot check it from outside.
+- **Read aloud has no button** on the warm-up, the unlock check or the "What's next?" panel (the brief names the
+  problem, the coach box, the example, the check-up card and the Find the mistake sheet). A product under a fraction
+  bar, like 3/(2(2)), is not yet read as one quantity.
+- **Find the mistake's hand-checked lists** (`find.confusable`, `find.notChoices`, `find.loose`, `find.moveNames`) are
+  a first careful pass: a teacher should read them. The move names of the other 439 items come from the "What's next?"
+  planner and were not read one by one.
+- **Two-line items.** 257 of the 443 items show only two lines, so the first tap is close to a coin flip and still
+  earns "Spotted it" and 3 XP. With `find.minLines` at 3 there would be about 186 items in 62 skills. The spec's 2 is
+  kept: the owner's call.
+- **59 skills offer nothing**, among them distributing and one-step equations, because their only choices describe the
+  same line. Opening them needs another common mistake on those skills in the skill map (a map change, not made here).
+  The 12 "no solution / infinitely many" items are left out because their label names the answer words.
+- **A real move that is not the fix.** In "Solve 2(3x − 1) = 28", writing both sides doubled ("12x − 4 = 56") for the
+  slip line is still accepted: it is true and it is not an earlier line, and no safe rule to refuse it was found.
+- **The Spanish name** is "Encuentra el desliz" (the app's word for a slip); "Encuentra el error" is the more common
+  phrase. The 92 Spanish glossary sentences should be read once by a Spanish-speaking teacher.
+- **The glossary has 46 words**, not "about 40", and "Solve", "Simplify" and "Evaluate" are among them, so almost every
+  plain problem line has one dotted word. Dotted words are not added in picture captions, the "What's next?" panel or
+  worked examples. On a real phone, try tapping two dotted words on neighbouring lines, and a tap outside the card on
+  an iPhone.
+- **The exit question's slot** on the short card is empty until Part 2 fills it.
+- Nothing hit a hard stop: no dependency, no math.js change, no workflow change, nothing stored or sent, no new skill.
+
+**Files.** New: `src/find.js`, `src/speak.js`, `src/glossary.js`, `data/glossary.json`, `scripts/glossary-count.js`,
+`test/find.js`, `test/speak.js`, `test/glossary.js`, `test/size.js`, `test/size-budget.json`. Changed: `src/app.js`
+(the sections "Find the mistake", "Read aloud", "Math words you can tap" and the short card in `hoCard`),
+`src/progress.js` (`handoff().short`), `src/steps-config.js`, `src/tree-config.js`, `src/strings.js` (68 new strings in
+each language), `src/style.css`, `src/shell.html`, `build.js`, `package.json` (the `test` script only),
+`test/e2e.js` (sections 4w `E2E_ONLY=find`, 4x `speak`, 4y `gloss`, and `handoff`), `test/progress.js`,
+`test/wording.js`, the docs and `dist/`.
+
+**Check by hand**
+
+1. Finish the problem the page opens with ("Solve 2(x + 3) = 14"), open **Find the mistake** from the Practice topics,
+   pick its skill and play a round: tap a line that is not the slip first, then the slip line; pick a choice; write a few
+   words; fix the line.
+2. On a phone or Chromebook with sound, press **Read the problem aloud** on a story problem, then again to stop. Try
+   it in Spanish too. Is the voice clear, and is the math read the way a teacher would say it?
+3. Tap a dotted word in a problem and in a hint. Close the card with Escape, with a tap outside, and with Close.
+4. After a check-up and a problem or two, press **Show your teacher**: five items or fewer, then open **Details**.
+5. At 320 px wide in Spanish, do a Find the mistake round with the keyboard only (arrow keys on the lines, Enter).
+
 ## Planned next work (from `docs/starter-issues.md`)
 
 - **#11 Engine gaps:** done in steps 9a and 9b, except one item:
@@ -1713,4 +1878,4 @@ save code is the same.
 
 ## Suggested prompt for the next session
 
-> I'm continuing the Algebra Step Checker project (repo: samuelklubok-star/Algebra-1-Student-Helper-Prototype). Read `CLAUDE.md`, `README.md`, `docs/handoff.md` and `docs/starter-issues.md` first, and follow every rule in `CLAUDE.md`. Steps 0-10, the visual-models track (V1-V5) and the skill-tree track (T1-T6) are merged. [Paste any feedback from the presentation or the teacher here.] Propose the next step (starter issue #13, practice problems for the coming-soon skills, is the biggest gap; or the owner's open reviews in "The skill tree track"): what it covers and any decision you need from me. Work on one branch with one pull request, run `npm run check` before opening it, and write the PR description in plain words.
+> I'm continuing the Algebra Step Checker project (repo: samuelklubok-star/Algebra-1-Student-Helper-Prototype). Read `CLAUDE.md`, `README.md`, `docs/handoff.md` and `docs/starter-issues.md` first, and follow every rule in `CLAUDE.md`. Steps 0-10, the visual-models track (V1-V5), the skill-tree track (T1-T6) and the quick check-up are merged; the "six improvements" are four stacked pull requests (Part 1, `step-o-reading-mistakes`, then Parts 2 to 4): check which are merged before starting anything new. [Paste any feedback from the presentation or the teacher here.] Propose the next step (starter issue #13, practice problems for the coming-soon skills, is the biggest gap; or the owner's open reviews in "The skill tree track"): what it covers and any decision you need from me. Work on one branch with one pull request, run `npm run check` before opening it, and write the PR description in plain words.
