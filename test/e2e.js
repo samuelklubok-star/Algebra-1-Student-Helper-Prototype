@@ -82,6 +82,11 @@ function ok(name, cond, detail) {
 // full check-up, through this init script (it wraps an opts.init override of the same config, if there is one); the quick
 // check-up's own checks (4v) pass { mode: 'quick' } and get the page's default.
 const FULL_MODE = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.diagnostic) v.diagnostic.mode = "full"; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+// "Read aloud" (six improvements, Part 1): headless Chromium has speechSynthesis with no voices, so the page would wait
+// speech.voiceWaitMs and then show its "needs a voice" line, in the middle of whatever a check is doing. Every check that
+// is not about reading aloud runs with no speech in the browser instead: the same line, there from the start. The
+// read-aloud checks (4x) pass { speech: true } and bring their own mocked speechSynthesis (and the real wait, by the clock).
+const NO_SPEECH = '(() => { try { Object.defineProperty(window, "speechSynthesis", { configurable: true, get() { return undefined; } }); } catch (e) { /* as it is */ } })();';
 async function newPage(browser, opts) {
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, colorScheme: opts.dark ? 'dark' : 'light', deviceScaleFactor: opts.scale || 1,
     forcedColors: opts.forced ? 'active' : 'none', reducedMotion: opts.reduced ? 'reduce' : 'no-preference' });
@@ -99,6 +104,7 @@ async function newPage(browser, opts) {
     r.fulfill({ status: 200, contentType: 'font/woff2', body: fs.readFileSync(path.join(FONT_DIR, rel)) });
   });
   if (opts.mock) await page.addInitScript(MOCK);
+  if (!opts.speech) await page.addInitScript(NO_SPEECH);
   if (opts.init) await page.addInitScript(opts.init);   // a script that runs before the page's own (a config override)
   if (opts.mode !== 'quick') await page.addInitScript(FULL_MODE);   // step N: the checks written for the full check-up run it (4h, 4o, the plan)
   if (opts.before) { await page.route('https://other.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p id="other">another page</p>' })); await page.goto('https://other.test/'); }   // a page before the app in the history
@@ -248,6 +254,7 @@ async function serverPage(browser, url, opts) {
     r.fulfill({ status: 200, contentType: 'font/woff2', body: fs.readFileSync(path.join(FONT_DIR, rel)) });
   });
   if (opts.mode !== 'quick') await page.addInitScript(FULL_MODE);   // step N, as in newPage
+  await page.addInitScript(NO_SPEECH);   // as in newPage
   await page.goto(url, { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => Promise.race([document.fonts.ready.then(() => true), new Promise((r) => setTimeout(() => r(false), 3000))]));
   return { page, ctx, errors };
@@ -2279,6 +2286,379 @@ async function findChecks(browser) {
   }
 }
 
+// ------------------------------------------------ 4x. "Read aloud" (six improvements, Part 1, item 1)
+// One "Read aloud" button per card (the problem line, the coach box, a worked example, the check-up card, the "Find
+// the mistake" sheet), none in the problem list or on the student's lines. Headless Chromium has no voices, so
+// speechSynthesis is mocked: a list whose DEFAULT voice is remote, with a device voice for en-US and one for es-MX
+// (every utterance must carry the device voice of the page's language and the config's rate, and its text is exactly
+// StepCheckSpeak.say() of the words on screen); a list with only remote voices (no button, the line once, speak() never
+// called); a list that fills later. cancel() before every speak and on a card change, a tab switch, a language switch
+// and Check; a second press stops; keyboard; Spanish; 320 px; nothing stored or sent. E2E_ONLY=speak runs these alone.
+function speakMock(kind) {
+  return `(() => {
+    const V = (name, lang, local, def) => ({ name, lang, localService: local, default: !!def, voiceURI: name });
+    const LISTS = {
+      mixed: [V('Cloud English', 'en-US', false, true), V('Cloud Spanish', 'es-ES', false), V('Device English', 'en-US', true), V('Device Spanish', 'es-MX', true)],
+      remote: [V('Cloud English', 'en-US', false, true), V('Cloud Spanish', 'es-MX', false), V('Cloud Spanish 2', 'es-US', false)],
+      late: []
+    };
+    let voices = LISTS[${JSON.stringify(kind)}] || [];
+    const log = window.__speech = { spoken: [], cancels: 0, events: [], asked: 0 };
+    const on = {};
+    let queue = [];
+    const synth = {
+      speaking: false, pending: false, paused: false,
+      getVoices() { log.asked++; return voices.slice(); },
+      speak(u) { log.spoken.push({ text: u.text, voice: u.voice ? u.voice.name : null, local: u.voice ? u.voice.localService : null, lang: u.lang, rate: u.rate }); log.events.push('speak'); queue.push(u); synth.speaking = true; },
+      cancel() { log.cancels++; log.events.push('cancel'); queue = []; synth.speaking = false; },
+      pause() {}, resume() {},
+      addEventListener(type, fn) { (on[type] = on[type] || []).push(fn); }, removeEventListener() {},
+      // for the checks: the voices change (with or without the browser saying so), and a reading ends by itself
+      _set(name, quiet) { voices = LISTS[name] || []; if (!quiet) (on.voiceschanged || []).forEach((fn) => fn({ type: 'voiceschanged' })); },
+      _end() { const q = queue; queue = []; synth.speaking = false; q.forEach((u) => { if (u.onend) u.onend({ type: 'end' }); }); }
+    };
+    ${kind === 'none' ? 'Object.defineProperty(window, "speechSynthesis", { configurable: true, get() { return undefined; } }); return;' : ''}
+    Object.defineProperty(window, 'speechSynthesis', { configurable: true, get() { return synth; } });
+    window.SpeechSynthesisUtterance = function (text) { this.text = text; this.voice = null; this.lang = ''; this.rate = 1; this.pitch = 1; this.volume = 1; this.onend = null; this.onerror = null; };
+  })();`;
+}
+async function speakChecks(browser) {
+  const SP = require('../src/speak.js'), STR = require('../src/strings.js'), ENG = require('../src/engine.js'), PDATA = require('../src/problems.js');
+  const CFG = require('../src/steps-config.js').speech, LIN1 = PDATA.problems.find((p) => p.id === 'lin-1');
+  const fill = (lang, key, params) => ENG.fillMessage(STR[lang][key], params);
+  const speech = (page) => page.evaluate(() => JSON.parse(JSON.stringify(window.__speech)));
+  const btn = (card) => '[data-speak="' + card + '"] .speak-btn';
+  // every "Read aloud" button on screen: its card, its words (its name: it has no other label), whether it is reading
+  const buttons = (page) => page.evaluate(() => Array.from(document.querySelectorAll('.speak-btn')).filter((b) => b.checkVisibility()).map((b) => {
+    const r = b.getBoundingClientRect();
+    return { card: b.closest('[data-speak]').dataset.speak, words: b.textContent, label: b.getAttribute('aria-label'), on: b.dataset.speaking === 'true', pressed: b.getAttribute('aria-pressed'), h: Math.round(r.height * 10) / 10,
+      left: r.left, right: r.right, inList: !!b.closest('#topic-tabs, #topic-body .problems, .find-skills'), inLines: !!b.closest('#lines, .row'), focused: document.activeElement === b };
+  }));
+  const cardsOf = (list) => list.map((b) => b.card).sort().join(',');
+  // the words a card shows, read by the check itself (not by the page's own reader): the listed elements in page order,
+  // each without what only a screen reader gets or what is hidden from it, a raised power written with "^"
+  const seen = (page, sel) => page.evaluate((s) => Array.from(document.querySelectorAll(s)).filter((e) => e.checkVisibility()).map((e) => {
+    const c = e.cloneNode(true);
+    Array.from(c.querySelectorAll('[aria-hidden="true"], .sr-only, button, svg, .speak, .hint-tag, .hint-src')).forEach((x) => x.remove());
+    Array.from(c.querySelectorAll('sup')).forEach((x) => x.replaceWith('^' + x.textContent));
+    return c.textContent.replace(/\s+/g, ' ').trim();
+  }).filter((x) => x).join('\n'), sel);
+  // the utterances since `from`: all with the device voice of the language, the config's rate, and say() of `words`
+  const said = (sp, from, lang, words) => {
+    const us = sp.spoken.slice(from), voice = lang === 'es' ? 'Device Spanish' : 'Device English', tag = lang === 'es' ? 'es-MX' : 'en-US';
+    return us.length > 0 && us.every((u) => u.voice === voice && u.local === true && u.rate === CFG.rate && u.lang === tag) && us.map((u) => u.text).join(' ') === SP.say(words, lang) && SP.say(words, lang).length > 0;
+  };
+  const detail = (sp, from, lang, words) => JSON.stringify(sp.spoken.slice(from)) + ' WANT ' + SP.say(words, lang);
+  const outside = (page, sent) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); };
+  const PROBLEM = 'Solve 2(x + 3) = 14', PROBLEM_SAID = 'Solve 2 times the quantity x plus 3, equals 14';
+
+  // ---- A. a device with a remote default voice and a device voice for each language (desktop, English)
+  {
+    const { page, ctx, errors } = await newPage(browser, { speech: true, init: speakMock('mixed') });
+    const sent = []; outside(page, sent);
+    await page.waitForSelector(btn('problem'));
+    let sp = await speech(page), bs = await buttons(page);
+    ok('speak: nothing is read before a press (no autoplay)', sp.spoken.length === 0, JSON.stringify(sp.spoken));
+    ok('speak: one button for the problem and one for the coach box, each with its own words, none in the problem list or on the student’s lines',
+      cardsOf(bs) === 'coach,problem' && bs.find((b) => b.card === 'problem').words === 'Read the problem aloud' && bs.find((b) => b.card === 'coach').words === 'Read the coach’s message aloud' &&
+      bs.every((b) => !b.inList && !b.inLines && !b.on && b.h >= 44 && b.label === null && b.pressed === null) && (await page.$$('#lines .speak-btn, #topic-body .speak-btn, #topic-tabs .speak-btn')).length === 0, JSON.stringify(bs));
+    ok('speak: with a voice on the device there is no "needs a voice" line', await page.$eval('#speak-none', (e) => e.hidden && e.textContent === ''));
+    ok('speak: the help text has one line that says why the button can be missing', (await page.$eval('#how-speak', (e) => e.textContent)) === STR.en['how-speak'] && (await page.$$eval('.foot details p', (ps, s) => ps.filter((p) => p.textContent.includes(s)).length, 'Read aloud')) === 1);
+
+    // keyboard: Enter reads, Space stops
+    await page.focus(btn('problem'));
+    let from = sp.spoken.length, c0 = sp.cancels;
+    await page.keyboard.press('Enter');
+    sp = await speech(page); bs = await buttons(page);
+    ok('speak, keyboard: Enter on "Read the problem aloud" speaks say() of the problem on screen, with the device voice (the default voice is remote) at the config rate',
+      said(sp, from, 'en', await seen(page, '#problem-line')) && sp.spoken.slice(from).map((u) => u.text).join(' ') === PROBLEM_SAID && (await seen(page, '#problem-line')) === PROBLEM && CFG.rate === 0.9, detail(sp, from, 'en', PROBLEM));
+    ok('speak: cancel() is called right before the speak', sp.cancels === c0 + 1 && sp.events.slice(-2).join(',') === 'cancel,speak', sp.events.join(','));
+    ok('speak: while it reads the button says "Stop reading" (its words, not only its color) and keeps the focus', bs.find((b) => b.card === 'problem').words === 'Stop reading' && bs.find((b) => b.card === 'problem').on && bs.find((b) => b.card === 'problem').focused && bs.filter((b) => b.on).length === 1, JSON.stringify(bs));
+    ok('speak: the first press of the visit shows "Use headphones in class if you can." next to the button', (await page.$$eval('.speak-note', (ps) => ps.map((p) => p.textContent))).join('|') === STR.en['speak-headphones'] && (await page.$eval('#speak-headphones', (e) => !!e.closest('[data-speak="problem"]') && !e.getAttribute('role') && !e.getAttribute('aria-live'))));
+    from = sp.spoken.length; c0 = sp.cancels;
+    await page.keyboard.press('Space');
+    sp = await speech(page); bs = await buttons(page);
+    ok('speak, keyboard: a second press (Space) stops: cancel(), nothing new is spoken, and the button says "Read the problem aloud" again', sp.cancels === c0 + 1 && sp.spoken.length === from && bs.every((b) => !b.on) && bs.find((b) => b.card === 'problem').words === 'Read the problem aloud', JSON.stringify(sp.events) + JSON.stringify(bs));
+    // a reading that ends by itself
+    await page.click(btn('problem'));
+    c0 = (await speech(page)).cancels;
+    await page.evaluate(() => window.speechSynthesis._end());
+    sp = await speech(page); bs = await buttons(page);
+    ok('speak: when the voice finishes, the button goes back by itself', bs.every((b) => !b.on) && sp.cancels === c0 && bs.find((b) => b.card === 'problem').words === 'Read the problem aloud', JSON.stringify(bs));
+
+    // the coach box: before any hint it reads the coach's message (the verdict and the picture's words under it)
+    from = sp.spoken.length;
+    await page.click(btn('coach'));
+    sp = await speech(page);
+    const coach0 = await seen(page, '#feedback-body .verdict h3, #feedback-body .verdict p, #feedback-body .coach figcaption');
+    ok('speak: "Read the coach’s message aloud" reads the message on screen (the line to look at, the kind of slip, the picture’s words)', said(sp, from, 'en', coach0) && coach0.includes('Take another look at line 1') && coach0.includes('distributive property'), detail(sp, from, 'en', coach0));
+    ok('speak: the headphones line shows once a visit (not again on the next press)', (await page.$$('.speak-note')).length === 1);
+    // one reading at a time: pressing another card's button stops the first
+    c0 = sp.cancels; from = sp.spoken.length;
+    await page.click(btn('problem'));
+    sp = await speech(page); bs = await buttons(page);
+    ok('speak: pressing another card’s button stops the first one (cancel, then the new reading): one card is read at a time', sp.cancels === c0 + 1 && sp.spoken.length === from + 1 && bs.filter((b) => b.on).map((b) => b.card).join() === 'problem', JSON.stringify(bs));
+
+    // the card changes: another problem
+    c0 = sp.cancels;
+    await page.click('.problem-btn[data-id="lin-2"]');
+    sp = await speech(page); bs = await buttons(page);
+    ok('speak: picking another problem while its card is read cancels the reading', sp.cancels > c0 && sp.events[sp.events.length - 1] === 'cancel' && bs.every((b) => !b.on) && cardsOf(bs) === 'problem', JSON.stringify(sp.events.slice(-4)) + JSON.stringify(bs));
+    // back to the sample: hints
+    await page.click('.problem-btn[data-id="lin-1"]');
+    await page.click('#btn-sample');
+    await page.click('#btn-check');
+    await page.waitForSelector(btn('coach'));
+    await page.click(btn('coach'));
+    c0 = (await speech(page)).cancels;
+    await page.click('[data-fk="pm-hint"]');
+    await page.waitForSelector('[data-fk="hint-1"]');
+    await page.waitForFunction((c) => window.__speech.cancels > c, c0);
+    sp = await speech(page); bs = await buttons(page);
+    ok('speak: a new hint in the coach box (the card changed) cancels the reading, and the box’s one button now says "Read hint 1 aloud"', sp.events[sp.events.length - 1] === 'cancel' && bs.every((b) => !b.on) && bs.filter((b) => b.card === 'coach').length === 1 && bs.find((b) => b.card === 'coach').words === 'Read hint 1 aloud', JSON.stringify(bs));
+    from = sp.spoken.length;
+    await page.click(btn('coach'));
+    sp = await speech(page);
+    const hint1 = await seen(page, '[data-fk="hint-1"]');
+    ok('speak: "Read hint 1 aloud" reads the hint (not its tag or where it came from)', said(sp, from, 'en', hint1) && hint1 === 'When a number multiplies a group in parentheses, which terms inside the group does it multiply?', detail(sp, from, 'en', hint1));
+    c0 = sp.cancels;
+    await page.click('[data-fk="still-stuck"]');
+    await page.waitForSelector('[data-fk="hint-2"]');
+    await page.waitForFunction((c) => window.__speech.cancels > c, c0);
+    sp = await speech(page); bs = await buttons(page);
+    from = sp.spoken.length;
+    await page.click(btn('coach'));
+    sp = await speech(page);
+    const hint2 = await seen(page, '[data-fk="hint-2"]');
+    ok('speak: with two hints the box still has one button, "Read hint 2 aloud", and it reads the newest hint only', bs.filter((b) => b.card === 'coach').length === 1 && bs.find((b) => b.card === 'coach').words === 'Read hint 2 aloud' && said(sp, from, 'en', hint2) && !SP.say(hint2, 'en').includes(SP.say(hint1, 'en')), JSON.stringify(bs) + detail(sp, from, 'en', hint2));
+    // Check runs
+    c0 = sp.cancels;
+    await page.click('#btn-check');
+    sp = await speech(page); bs = await buttons(page);
+    ok('speak: Check cancels the reading', sp.cancels > c0 && sp.events[sp.events.length - 1] === 'cancel' && bs.every((b) => !b.on), JSON.stringify(sp.events.slice(-3)));
+    // the tab switches
+    await page.click(btn('problem'));
+    c0 = (await speech(page)).cancels;
+    await page.click('#view-tab-tree');
+    sp = await speech(page);
+    ok('speak: switching to the Skill tree tab cancels the reading', sp.cancels > c0 && sp.events[sp.events.length - 1] === 'cancel' && (await buttons(page)).every((b) => !b.on), JSON.stringify(sp.events.slice(-3)));
+    await page.click('#view-tab-practice');
+
+    // a worked example
+    await page.click('#btn-example');
+    await page.waitForSelector(btn('example'));
+    bs = await buttons(page);
+    ok('speak: the worked example has its own single button, "Read the example aloud"', bs.filter((b) => b.card === 'example').length === 1 && bs.find((b) => b.card === 'example').words === 'Read the example aloud' && cardsOf(bs) === 'coach,example,problem', JSON.stringify(bs));
+    from = (await speech(page)).spoken.length;
+    await page.click(btn('example'));
+    sp = await speech(page);
+    const ex = await seen(page, '.exm .exm-card > .ex-move, .exm .exm-card > .story, .exm .exm-card > .ex-problem, .exm .exm-card li > .exm-line, .exm .exm-card li > .ex-move, .exm .exm-card li > .ex-why, .exm .exm-card > .ex-why');
+    ok('speak: it reads the example on screen: its problem, then each line with its move and its why', said(sp, from, 'en', ex) && ex.split('\n').length >= 5 && /(^|\n)Move /.test(ex) && /\nWhy /.test(ex), detail(sp, from, 'en', ex));
+    c0 = sp.cancels;
+    const other = await page.$('[data-fk="exm-easier"], [data-fk="exm-harder"]');
+    await other.click();
+    await page.waitForFunction((c) => window.__speech.cancels > c, c0);
+    ok('speak: another example (the card changed) cancels the reading', (await buttons(page)).every((b) => !b.on));
+    await page.click('[data-fk="exm-close"]');
+
+    // a raised power is read as a power, and a story by its words
+    await customProblem(page, 'Solve x^2 = 49');
+    await page.waitForSelector(btn('problem'));
+    from = (await speech(page)).spoken.length;
+    await page.click(btn('problem'));
+    sp = await speech(page);
+    ok('speak: x with a raised 2 on screen is read "x squared"', sp.spoken.slice(from).map((u) => u.text).join(' ') === 'Solve x squared equals 49' && (await page.$eval('#problem-line sup', (e) => e.textContent)) === '2', detail(sp, from, 'en', 'Solve x^2 = 49'));
+    await page.click('#tab-word');
+    await page.click('.problem-btn[data-id="word-1"]');
+    from = (await speech(page)).spoken.length;
+    await page.click(btn('problem'));
+    sp = await speech(page);
+    const story = PDATA.problems.find((p) => p.id === 'word-1');
+    ok('speak: a story problem is read by its words (dollars as words), never its hidden equation', said(sp, from, 'en', story.story) && (await seen(page, '#problem-line')) === story.story && sp.spoken.slice(from).map((u) => u.text).join(' ').includes('25 dollars') &&
+      !sp.spoken.slice(from).some((u) => /equals/.test(u.text)), detail(sp, from, 'en', story.story));
+    ok('speak: a long text is spoken in pieces, each with the device voice', sp.spoken.slice(from).length === SP.parts(story.story, 'en').length);
+
+    // "Find the mistake": one button for the sheet; it reads the problem and the numbered lines
+    await page.click('#tab-linear');
+    await page.click('.problem-btn[data-id="lin-1"]');
+    await typeLines(page, LIN1.solution);
+    await page.click('#tab-find');
+    await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
+    ok('speak: the list of skills has no button', (await buttons(page)).length === 0);
+    await page.click('.find-skill[data-skill="lin-distribute"]');
+    await page.waitForSelector('#find[data-phase="spot"]');
+    bs = await buttons(page);
+    ok('speak: the "Find the mistake" sheet has one button, "Read the work aloud" (the sheet’s lines have none of their own)', bs.length === 1 && bs[0].card === 'find' && bs[0].words === 'Read the work aloud' && (await page.$$('#find-lines .speak-btn')).length === 0, JSON.stringify(bs));
+    from = (await speech(page)).spoken.length;
+    await page.click(btn('find'));
+    sp = await speech(page);
+    const work = await page.evaluate(() => [document.getElementById('find-intro').textContent, document.getElementById('find-problem').textContent].concat(
+      Array.from(document.querySelectorAll('#find-lines .find-line')).map((l) => 'Line ' + l.dataset.line + ': ' + l.querySelector('.find-line__text').textContent)).join('\n'));
+    ok('speak: it reads "Here is a student’s work.", the problem and each line by its number', said(sp, from, 'en', work) && work.split('\n').length >= 4 && /^Here is a student’s work\.\n/.test(work) && /\nLine 1: /.test(work), detail(sp, from, 'en', work));
+    c0 = sp.cancels;
+    const wrongTap = await page.evaluate(() => { const b = Array.from(document.querySelectorAll('button.find-line')); return b[b.length - 1].id; });
+    await page.click('#' + wrongTap);
+    await page.waitForFunction((c) => window.__speech.cancels > c, c0);
+    ok('speak: a tap on a line (the sheet changed) cancels the reading', (await buttons(page)).every((b) => !b.on));
+    await page.click('#find-stop');
+
+    // the language switches
+    await page.click('#tab-linear');
+    await page.click('.problem-btn[data-id="lin-1"]');
+    await page.click(btn('problem'));
+    c0 = (await speech(page)).cancels;
+    await page.click('#lang-toggle');
+    await page.waitForFunction(() => document.documentElement.lang === 'es');
+    sp = await speech(page); bs = await buttons(page);
+    ok('speak: switching the language cancels the reading, and the button is in Spanish', sp.cancels > c0 && sp.events[sp.events.length - 1] === 'cancel' && bs.every((b) => !b.on) && bs.find((b) => b.card === 'problem').words === 'Leer el problema en voz alta', JSON.stringify(bs));
+    from = sp.spoken.length;
+    await page.click(btn('problem'));
+    sp = await speech(page);
+    const es = await seen(page, '#problem-line');
+    ok('speak, Spanish: the Spanish page is read by the device’s Spanish voice (es-MX), in Spanish words', said(sp, from, 'es', es) && es === 'Resuelve 2(x + 3) = 14' && sp.spoken.slice(from).map((u) => u.text).join(' ') === 'Resuelve 2 por la cantidad x más 3, es igual a 14', detail(sp, from, 'es', es));
+    ok('speak, Spanish: while it reads the button says "Dejar de leer"', (await buttons(page)).find((b) => b.card === 'problem').words === 'Dejar de leer');
+    await page.click(btn('problem'));
+    sp = await speech(page);
+    ok('speak: every utterance of the visit carried a device voice (never the remote default) and came right after a cancel()', sp.spoken.length >= 12 && sp.spoken.every((u) => u.local === true && /^Device /.test(u.voice) && u.rate === CFG.rate) &&
+      sp.events.every((e, i) => e !== 'speak' || sp.events[i - 1] === 'cancel' || sp.events[i - 1] === 'speak'), JSON.stringify(sp.spoken.map((u) => u.voice)));
+    ok('speak: nothing is stored and nothing is sent while a card is read', sent.length === 0 && await stored(page), sent.join(' | '));
+    ok('speak: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- B. the check-up card and its question (the quick check-up)
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick', speech: true, init: speakMock('mixed') });
+    await qcOpen(page);
+    ok('speak: the check-up’s opening screen has no button', (await buttons(page)).length === 0);
+    await page.click('#qc-start');
+    await page.waitForSelector(btn('checkup'));
+    let bs = await buttons(page), from = (await speech(page)).spoken.length;
+    ok('speak: a check-up card has one button, "Read the card aloud"', bs.length === 1 && bs[0].card === 'checkup' && bs[0].words === 'Read the card aloud' && bs[0].h >= 44, JSON.stringify(bs));
+    await page.click(btn('checkup'));
+    let sp = await speech(page);
+    const card = await seen(page, '#qc-head, #tree-diag .qc-ask, #tree-diag .qc-sample__label, #qc-sample');
+    ok('speak: it reads the card: the skill, "Can you do this?" and the example problem (not the count or the choices)', said(sp, from, 'en', card) && card.includes('Can you do this?') && !/Card 1/.test(SP.say(card, 'en')), detail(sp, from, 'en', card));
+    let c0 = sp.cancels;
+    await page.click('#qc-can');
+    await page.waitForFunction((c) => window.__speech.cancels > c, c0);
+    bs = await buttons(page);
+    ok('speak: the next card cancels the reading, and has its own one button', (await qcScreen(page)).kind === 'card' && bs.length === 1 && !bs[0].on && bs[0].words === 'Read the card aloud', JSON.stringify(bs));
+    await page.click('#qc-can');
+    await page.waitForSelector('#qc-answer');
+    bs = await buttons(page);
+    ok('speak: the check-up’s question has one button, "Read the question aloud"', bs.length === 1 && !bs[0].on && bs[0].words === 'Read the question aloud', JSON.stringify(bs));
+    from = (await speech(page)).spoken.length;
+    await page.click(btn('checkup'));
+    sp = await speech(page);
+    const q = await seen(page, '#qc-head, #qc-problem, #qc-prompt');
+    ok('speak: it reads "Your turn", the question and what to type', said(sp, from, 'en', q) && q.split('\n').length === 3, detail(sp, from, 'en', q));
+    ok('speak, check-up: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // the longer check-up (the one the tutor view can switch to): its question has the same one button
+  {
+    const { page, ctx, errors } = await newPage(browser, { speech: true, init: speakMock('mixed') });
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#diag-start');
+    ok('speak: the longer check-up’s opening screen has no button', (await buttons(page)).length === 0);
+    await page.click('#diag-start');
+    await page.waitForSelector(btn('checkup'));
+    let bs = await buttons(page), from = (await speech(page)).spoken.length;
+    ok('speak: a question of the longer check-up has one button, "Read the question aloud"', bs.length === 1 && bs[0].card === 'checkup' && bs[0].words === 'Read the question aloud' && bs[0].h >= 44, JSON.stringify(bs));
+    await page.click(btn('checkup'));
+    let sp = await speech(page);
+    const q = await seen(page, '#diag-story, #diag-problem, #tree-diag > p.field-note:not(.diag-note)');
+    ok('speak: it reads the question and what to type (not the count, the answer box or the buttons)', said(sp, from, 'en', q) && q.split('\n').length >= 2 && !/Question 1/.test(sp.spoken.slice(from).map((u) => u.text).join(' ')), detail(sp, from, 'en', q));
+    const c0 = sp.cancels;
+    await page.click('#diag-skip');
+    await page.waitForFunction((c) => window.__speech.cancels > c, c0);
+    bs = await buttons(page);
+    ok('speak: the next question cancels the reading, and has its own one button', bs.length === 1 && !bs[0].on && bs[0].words === 'Read the question aloud', JSON.stringify(bs));
+    ok('speak, longer check-up: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- C. a device with only remote voices: no button anywhere, the line once, speak() never called
+  {
+    const { page, ctx, errors } = await newPage(browser, { speech: true, init: speakMock('remote') });
+    await page.waitForSelector('#speak-none:not([hidden])');
+    const line = STR.en['speak-no-voice'];
+    const count = (lg) => page.evaluate((s) => document.body.innerText.split(s).length - 1, STR[lg]['speak-no-voice']);
+    ok('speak, remote voices only: no button, and under the problem one line says "Read aloud needs a voice on this device. Your teacher can add one in settings."',
+      (await page.$$('.speak-btn')).length === 0 && (await text(page, '#speak-none')) === line && line === 'Read aloud needs a voice on this device. Your teacher can add one in settings.' && (await count('en')) === 1 &&
+      await page.evaluate(() => { const n = document.getElementById('speak-none'), p = document.getElementById('problem-line'); return n.checkVisibility() && n.closest('#work') === p.closest('#work') && !!(p.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING); }));
+    await askHint(page);
+    await page.click('#btn-example');
+    await page.waitForSelector('.exm');
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#diag-start');
+    await page.click('#diag-start');
+    await page.waitForSelector('#diag-answer');
+    ok('speak, remote voices only: still no button on a hint, an example or a check-up question, and the line shows once', (await page.$$('.speak-btn')).length === 0 && (await page.$$('.speak-none')).length === 1);
+    await page.click('#view-tab-practice');
+    await page.click('#lang-toggle');
+    await page.waitForFunction(() => document.documentElement.lang === 'es');
+    ok('speak, remote voices only, Spanish: the line in Spanish, once, and no button', (await text(page, '#speak-none')) === STR.es['speak-no-voice'] && (await count('es')) === 1 && (await page.$$('.speak-btn')).length === 0, await text(page, '#speak-none'));
+    const sp = await speech(page);
+    ok('speak, remote voices only: speak() is never called', sp.spoken.length === 0 && sp.events.indexOf('speak') < 0 && sp.asked > 0, JSON.stringify(sp));
+    ok('speak, remote voices only: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- D. voices that arrive late, and voices that change before a press (the timers move only when the check says)
+  {
+    const { page, ctx, errors } = await newPage(browser, { speech: true, init: speakMock('late'), clock: true });
+    ok('speak, no voices yet: no button and no line while the page waits for the list', (await page.$$('.speak-btn')).length === 0 && await page.$eval('#speak-none', (e) => e.hidden));
+    await page.clock.runFor(CFG.voiceWaitMs + 100);
+    ok('speak: after speech.voiceWaitMs with no voice on the device, the line shows', await page.$eval('#speak-none', (e) => !e.hidden) && (await text(page, '#speak-none')) === STR.en['speak-no-voice'] && (await page.$$('.speak-btn')).length === 0);
+    await page.evaluate(() => window.speechSynthesis._set('mixed'));
+    await page.waitForSelector(btn('problem'));
+    ok('speak: when the browser says its voices changed and one is on the device, the buttons take the line’s place', await page.$eval('#speak-none', (e) => e.hidden) && cardsOf(await buttons(page)) === 'coach,problem');
+    // the voices change without a word from the browser: the press looks again, and never speaks with a remote voice
+    await page.evaluate(() => window.speechSynthesis._set('remote', true));
+    await page.click(btn('problem'));
+    const sp = await speech(page);
+    ok('speak: the voices are looked at again on the press: with only remote voices left nothing is spoken, the buttons go and the line shows', sp.spoken.length === 0 && (await page.$$('.speak-btn')).length === 0 && await page.$eval('#speak-none', (e) => !e.hidden), JSON.stringify(sp));
+    ok('speak, late voices: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // a browser with no speechSynthesis at all: the same line, no button
+  {
+    const { page, ctx, errors } = await newPage(browser, { speech: true, init: speakMock('none') });
+    await page.waitForSelector('#speak-none:not([hidden])');
+    ok('speak, no speech in the browser: no button, the line once', (await page.$$('.speak-btn')).length === 0 && (await text(page, '#speak-none')) === STR.en['speak-no-voice'] && errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- E. Spanish on a 320 px phone, by keyboard: the buttons fit, are at least 44 px tall, and read with the Spanish voice
+  for (const mode of [{ name: 'light' }, { name: 'dark', dark: true }, { name: 'forced colors', forced: true }]) {
+    const { page, ctx, errors } = await newPage(browser, { speech: true, init: speakMock('mixed'), query: '?lang=es', viewport: { width: 320, height: 640 }, dark: mode.dark, forced: mode.forced, reduced: true });
+    await page.waitForSelector(btn('coach'));
+    let bs = await buttons(page);
+    const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+    ok('speak, Spanish, 320 px, ' + mode.name + ': the buttons are in Spanish, at least 44 px tall, inside the screen, with no sideways scroll',
+      cardsOf(bs) === 'coach,problem' && bs.find((b) => b.card === 'problem').words === fill('es', 'speak-problem') && bs.find((b) => b.card === 'coach').words === fill('es', 'speak-coach') &&
+      bs.every((b) => b.h >= 44 && b.left >= 0 && b.right <= 320) && await fits(), JSON.stringify(bs));
+    if (!mode.dark && !mode.forced) {
+      await page.focus(btn('problem'));
+      const from = (await speech(page)).spoken.length;
+      await page.keyboard.press('Enter');
+      const sp = await speech(page);
+      ok('speak, Spanish, 320 px, keyboard: Enter reads the problem with the device’s Spanish voice; the headphones line is in Spanish and still fits', said(sp, from, 'es', await seen(page, '#problem-line')) && (await text(page, '#speak-headphones')) === STR.es['speak-headphones'] && await fits(), detail(sp, from, 'es', ''));
+      await page.click('[data-fk="pm-hint"]');
+      await page.waitForSelector('[data-fk="hint-1"]');
+      bs = await buttons(page);
+      ok('speak, Spanish: the coach box’s button says "Leer la pista 1 en voz alta"', bs.find((b) => b.card === 'coach').words === 'Leer la pista 1 en voz alta' && bs.every((b) => b.right <= 320) && await fits(), JSON.stringify(bs));
+      await page.screenshot({ path: path.join(SHOTS, 'speak-320-es.png'), fullPage: true });
+    }
+    ok('speak, 320 px, ' + mode.name + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 // ------------------------------------------------ 4t. Used skills light up on "What you just practiced"
 // After a finished problem the card lights every skill the problem used (src/steps.js skillsUsed on the student's own
 // lines), the main skill starred; while naming the skills is offered, only the main skill until the student names them
@@ -3179,6 +3559,8 @@ let browser;
   if (process.env.E2E_ONLY === 'handoff') { await handoffShortChecks(browser); await finish(); return; }
   // E2E_ONLY=find runs the "Find the mistake" checks alone (six improvements, Part 1, item 3)
   if (process.env.E2E_ONLY === 'find') { await findChecks(browser); await finish(); return; }
+  // E2E_ONLY=speak runs the "Read aloud" checks alone (six improvements, Part 1, item 1)
+  if (process.env.E2E_ONLY === 'speak') { await speakChecks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -9377,6 +9759,7 @@ let browser;
 
   // ------------------------------------------------ 4w. "Find the mistake" (six improvements, Part 1, item 3)
   await findChecks(browser);
+  await speakChecks(browser);
 
   // ------------------------------------------------ the skill tree explorer (dist/tree-explorer.html)
   await explorerChecks(browser);

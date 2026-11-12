@@ -379,6 +379,26 @@ the student fixes it themselves. See `README.md` for the full picture and
   the class totals hear nothing. Teacher text: one clause under the hand-off card's Details (`findTeacherClause`) and a
   row per round in the tutor view (`findTutorRows`); ids, catalog labels and counts, memory only. Tested by
   `test/find.js` and `test/e2e.js` (4w, `E2E_ONLY=find`).
+- `src/speak.js` – "Read aloud" (six improvements, Part 1, item 1): the words to speak and the choice of a voice, as a
+  pure module. `say(text, lang)` turns a text with math into words in English or Spanish ("3x² − 5 ≤ 7" → "3 x squared
+  minus 5 is less than or equal to 7"; the reading choices are one line each in `WORDS` at the top), adding only words
+  from its own short list, so it can say nothing that is not in the text; `parts()` cuts a long text at sentence ends;
+  `pickVoice(voices, lang)` returns only a voice whose `localService` is exactly `true`, of the page's language (the
+  `speech.prefer` order), or null; `canSpeak()`, `isLocal()`, `plan(text, lang, voices)` (voice, tag, rate, pieces, or
+  null: stay silent). Its numbers are the `speech` section of `src/steps-config.js` (rate 0.9, `voiceWaitMs`,
+  `maxChars`, `prefer`). UMD (`window.StepCheckSpeak`), plain ES5, no DOM, speech, storage, clock or network.
+  `src/app.js`'s "Read aloud" section (`RA`, `raPress`, `raSlot`) is the only code that touches `speechSynthesis`: one
+  button per card (the problem line, the coach box's newest hint or message, the example panel, the check-up card, the
+  "Find the mistake" sheet; none in the problem list or on the student's lines), each with its own words
+  (`speak-` keys); a press reads `say()` of the words the card shows, taken from the page itself (`RA_TEXT`), a second
+  press stops. The privacy rules are rules: never `speak()` without an explicit voice whose `localService` is true,
+  checked again right before speaking; voices looked at on `voiceschanged`, after `speech.voiceWaitMs` and on every
+  press; with no device voice no button and one line under the problem (`speak-no-voice`), plus `how-speak` in the help
+  text; `cancel()` before every speak and when the card changes (`raWatch`), the tab or the language switches, Check
+  runs or the page is hidden. Nothing is stored or sent. Tested by `test/speak.js` and `test/e2e.js` (4x,
+  `E2E_ONLY=speak`, with a mocked `speechSynthesis`: headless Chromium has no voices; every other browser check runs
+  with no speech in the browser, `NO_SPEECH` in `newPage`, so the "needs a voice" line is there from the start and
+  never appears in the middle of a check).
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
   (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
   tests it with the API mocked. Also serves `/teacher` and the `/api/class` routes.
@@ -433,6 +453,10 @@ the student fixes it themselves. See `README.md` for the full picture and
   fair), every fix path through the engine, the fresh problem's move, scripted and random rounds, the leak guard on
   every message, label, hint and page word in English and Spanish, the teacher rows (ids and counts only), the words
   (every `find-` key of `src/strings.js`), ES5. Prints the per-skill table.
+- `test/speak.js` – reading math as words in Node (in `npm test`, about 4 seconds): 154 English and 144 Spanish table
+  cases, every spelling the engine reads and every key of the math keyboard, every text of the app read in its
+  language (never thrown, empty or with a raw symbol; only words and digits from the text), 20,000 random strings,
+  and the voice choice (never a voice that is not on the device, never another language), ES5.
 - `test/e2e.js` – Playwright browser tests with a mock of Claude's `sample` capability;
   also the teacher page, the pictures dev page (counts, labels, contrast, forced colors) and the
   explore panel (mouse, keyboard only, Spanish, phone, nothing stored or sent) and the picture cards for
@@ -625,7 +649,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
-  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js` and `src/find.js` stay plain ES5 (`var`, `function`).
+  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js` and `src/speak.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.

@@ -191,6 +191,13 @@
         { mistake: 'zero-product', skill: 'quad-sqrt-binomial' },
         { mistake: 'square-binomial', skill: 'expr-binomial-product' }
       ]
-    }
+    },
+    // "Read aloud" (six improvements, Part 1, item 1; src/speak.js): the browser's own speechSynthesis reads a card,
+    // with a voice that is on the device only (a cloud voice would send the text away). `rate` is the speed (1 is the
+    // voice's normal speed; 0.9 is a little slow). The page waits for the browser's list of voices until it changes or
+    // `voiceWaitMs` have passed, then decides whether the button shows. `prefer` is the order of voice languages to
+    // try for each page language (a short tag such as 'en' means any voice of that language). A long text is spoken in
+    // pieces of at most about `maxChars` characters, cut at sentence ends.
+    speech: { rate: 0.9, voiceWaitMs: 1500, maxChars: 220, prefer: { en: ['en-US', 'en'], es: ['es-US', 'es-MX', 'es'] } }
   };
 }));

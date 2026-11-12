@@ -717,6 +717,17 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   .which-pick, .which-item, .tree-which { border-color: CanvasText; }
   .which-item__st .which-ico { border-color: CanvasText; }
 }
+/* "Read aloud" (six improvements, Part 1, item 1): one button per card, at least 44 px tall, a speaker and its own
+   words; while its card is read the words say "Stop reading" and the icon is a square (never color alone). The note
+   on the first press and the line for a device with no voice of its own are plain small text. */
+.speak { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .75rem; margin: 0; }
+.speak-btn { min-height: 44px; border-color: var(--rule); color: var(--ink); font-family: var(--font-body); font-size: .95rem; text-align: left; }
+.speak-btn__ico, .speak-btn .ico { display: inline-grid; flex: none; }
+.speak-btn .ico svg { width: 1.25rem; height: 1.25rem; }
+.speak-btn[data-speaking="true"] { border-color: var(--pen); box-shadow: inset 0 0 0 1px var(--pen); background: var(--pen-soft); }
+.speak-note, .speak-none { margin: 0; }
+.speak-area { display: flex; flex-direction: column; justify-content: center; gap: .3rem; min-height: 44px; margin-top: -.35rem; }
+@media (forced-colors: active) { .speak-btn { border-color: CanvasText; } .speak-btn[data-speaking="true"] { border-color: Highlight; box-shadow: none; } }
 /* "Find the mistake" (six improvements, Part 1, item 3): a student's work in the topic's body, the steps under it, and
    the box in a skill's drawer. Every control is at least 44 px tall; a mark is words (and a sign) as well as color. */
 .find { display: flex; flex-direction: column; gap: .7rem; margin-top: .9rem; min-width: 0; }

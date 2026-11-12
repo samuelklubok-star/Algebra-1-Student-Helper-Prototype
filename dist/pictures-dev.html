@@ -717,6 +717,17 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   .which-pick, .which-item, .tree-which { border-color: CanvasText; }
   .which-item__st .which-ico { border-color: CanvasText; }
 }
+/* "Read aloud" (six improvements, Part 1, item 1): one button per card, at least 44 px tall, a speaker and its own
+   words; while its card is read the words say "Stop reading" and the icon is a square (never color alone). The note
+   on the first press and the line for a device with no voice of its own are plain small text. */
+.speak { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .75rem; margin: 0; }
+.speak-btn { min-height: 44px; border-color: var(--rule); color: var(--ink); font-family: var(--font-body); font-size: .95rem; text-align: left; }
+.speak-btn__ico, .speak-btn .ico { display: inline-grid; flex: none; }
+.speak-btn .ico svg { width: 1.25rem; height: 1.25rem; }
+.speak-btn[data-speaking="true"] { border-color: var(--pen); box-shadow: inset 0 0 0 1px var(--pen); background: var(--pen-soft); }
+.speak-note, .speak-none { margin: 0; }
+.speak-area { display: flex; flex-direction: column; justify-content: center; gap: .3rem; min-height: 44px; margin-top: -.35rem; }
+@media (forced-colors: active) { .speak-btn { border-color: CanvasText; } .speak-btn[data-speaking="true"] { border-color: Highlight; box-shadow: none; } }
 /* "Find the mistake" (six improvements, Part 1, item 3): a student's work in the topic's body, the steps under it, and
    the box in a skill's drawer. Every control is at least 44 px tall; a mark is words (and a sign) as well as color. */
 .find { display: flex; flex-direction: column; gap: .7rem; margin-top: .9rem; min-width: 0; }
@@ -14173,6 +14184,21 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'find-spotted-count': 'Spotted it: {n}',
     'find-stop-btn': 'Stop for now',
     'find-back-btn': 'Back to the list',
+    // "Read aloud" (six improvements, Part 1, item 1): one button per card, each with its own words; the words while it
+    // reads; the note on the first press of a visit; the line shown once, where the first button would be, when this
+    // device has no voice of its own for the page's language (a voice that is not on the device is never used)
+    'speak-problem': 'Read the problem aloud',
+    'speak-hint': 'Read hint {n} aloud',
+    'speak-solution': 'Read the solution aloud',
+    'speak-coach': 'Read the coach’s message aloud',
+    'speak-example': 'Read the example aloud',
+    'speak-card': 'Read the card aloud',
+    'speak-question': 'Read the question aloud',
+    'speak-find': 'Read the work aloud',
+    'speak-stop': 'Stop reading',
+    'speak-headphones': 'Use headphones in class if you can.',
+    'speak-no-voice': 'Read aloud needs a voice on this device. Your teacher can add one in settings.',
+    'how-speak': 'The Read aloud button shows only when this device has its own voice for your language. That way the words stay on this device.',
     // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance (src/visuals.js contrast). The words of each
     // frame for a screen reader, its caption, the three sentences, and the buttons. No total, no next line.
     'vz-contrast': 'A balance scale, before and after.',
@@ -15491,6 +15517,19 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'find-spotted-count': 'Lo encontraste: {n}',
     'find-stop-btn': 'Parar por ahora',
     'find-back-btn': 'Volver a la lista',
+    // "Leer en voz alta" (six improvements, Part 1, item 1)
+    'speak-problem': 'Leer el problema en voz alta',
+    'speak-hint': 'Leer la pista {n} en voz alta',
+    'speak-solution': 'Leer la solución en voz alta',
+    'speak-coach': 'Leer el mensaje del tutor en voz alta',
+    'speak-example': 'Leer el ejemplo en voz alta',
+    'speak-card': 'Leer la tarjeta en voz alta',
+    'speak-question': 'Leer la pregunta en voz alta',
+    'speak-find': 'Leer el trabajo en voz alta',
+    'speak-stop': 'Dejar de leer',
+    'speak-headphones': 'Usa audífonos en clase si puedes.',
+    'speak-no-voice': 'Leer en voz alta necesita una voz en este dispositivo. Tu maestro puede agregar una en la configuración.',
+    'how-speak': 'El botón Leer en voz alta aparece solo cuando este dispositivo tiene su propia voz para tu idioma. Así las palabras se quedan en este dispositivo.',
     // rewards (Part 2, item 5): the XP line under "You solved it" and the bar under the tree
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
     'game-xp-help': 'Resuelto con ayuda: +{n} XP. La ayuda nunca se quita.',

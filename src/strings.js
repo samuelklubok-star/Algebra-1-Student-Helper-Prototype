@@ -905,6 +905,21 @@
     'find-spotted-count': 'Spotted it: {n}',
     'find-stop-btn': 'Stop for now',
     'find-back-btn': 'Back to the list',
+    // "Read aloud" (six improvements, Part 1, item 1): one button per card, each with its own words; the words while it
+    // reads; the note on the first press of a visit; the line shown once, where the first button would be, when this
+    // device has no voice of its own for the page's language (a voice that is not on the device is never used)
+    'speak-problem': 'Read the problem aloud',
+    'speak-hint': 'Read hint {n} aloud',
+    'speak-solution': 'Read the solution aloud',
+    'speak-coach': 'Read the coach’s message aloud',
+    'speak-example': 'Read the example aloud',
+    'speak-card': 'Read the card aloud',
+    'speak-question': 'Read the question aloud',
+    'speak-find': 'Read the work aloud',
+    'speak-stop': 'Stop reading',
+    'speak-headphones': 'Use headphones in class if you can.',
+    'speak-no-voice': 'Read aloud needs a voice on this device. Your teacher can add one in settings.',
+    'how-speak': 'The Read aloud button shows only when this device has its own voice for your language. That way the words stay on this device.',
     // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance (src/visuals.js contrast). The words of each
     // frame for a screen reader, its caption, the three sentences, and the buttons. No total, no next line.
     'vz-contrast': 'A balance scale, before and after.',
@@ -2223,6 +2238,19 @@
     'find-spotted-count': 'Lo encontraste: {n}',
     'find-stop-btn': 'Parar por ahora',
     'find-back-btn': 'Volver a la lista',
+    // "Leer en voz alta" (six improvements, Part 1, item 1)
+    'speak-problem': 'Leer el problema en voz alta',
+    'speak-hint': 'Leer la pista {n} en voz alta',
+    'speak-solution': 'Leer la solución en voz alta',
+    'speak-coach': 'Leer el mensaje del tutor en voz alta',
+    'speak-example': 'Leer el ejemplo en voz alta',
+    'speak-card': 'Leer la tarjeta en voz alta',
+    'speak-question': 'Leer la pregunta en voz alta',
+    'speak-find': 'Leer el trabajo en voz alta',
+    'speak-stop': 'Dejar de leer',
+    'speak-headphones': 'Usa audífonos en clase si puedes.',
+    'speak-no-voice': 'Leer en voz alta necesita una voz en este dispositivo. Tu maestro puede agregar una en la configuración.',
+    'how-speak': 'El botón Leer en voz alta aparece solo cuando este dispositivo tiene su propia voz para tu idioma. Así las palabras se quedan en este dispositivo.',
     // rewards (Part 2, item 5): the XP line under "You solved it" and the bar under the tree
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
     'game-xp-help': 'Resuelto con ayuda: +{n} XP. La ayuda nunca se quita.',

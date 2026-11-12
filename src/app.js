@@ -93,6 +93,9 @@
     // two tiles: a line written with the pictures, and the "Show another way" button when it is suggested
     tiles: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="6" height="12" rx="1.5"/><rect x="12" y="10" width="8" height="8" rx="1.5"/></svg>'
   };
+  // "Read aloud": a speaker, and a square while a card is read
+  ICONS.speaker = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18 6.5a7.8 7.8 0 0 1 0 11"/></svg>';
+  ICONS.stop = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="currentColor"/></svg>';
   function icon(name) { var s = h('span', { class: 'ico' }); s.innerHTML = ICONS[name]; return s; } // static, trusted markup only
 
   // Show math nicely: real minus signs, ≤ ≥, · for times, superscript powers.
@@ -561,6 +564,7 @@
     }
     $('btn-sample').disabled = state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find';
     dataPlotRender();   // the plot a data problem names (Part 4, item 13)
+    raProblem(!!(wp || text));   // "Read the problem aloud"
   }
 
   // opened: the page opened with this sample (the student didn't ask for it, so the skill tree doesn't count it as help)
@@ -584,6 +588,7 @@
 
   function selectTopic(id) {
     if (state.topic === id) return;
+    raCancel();   // "Read aloud" stops with the card it was reading
     state.topic = id;
     state.customLike = null;
     if (id === 'path') { pathEnter(); return; }
@@ -597,6 +602,7 @@
     renderAll();
   }
   function selectProblem(id) {
+    raCancel();
     state.problemId = id;
     resetWork(['']);
     renderAll();
@@ -898,6 +904,7 @@
   // ---------------------------------------------------------------- checking
   function runCheck(opts) {
     opts = opts || {};
+    raCancel();   // "Read aloud" stops when Check runs
     var text = problemText();
     if (!text) {
       state.result = { ok: false, problem: { message: t('pick-first') } };
@@ -1394,6 +1401,7 @@
     var ex = X.items.length ? X.items[X.at] : X.template;
     if (ex) {
       if (X.items.length) box.appendChild(h('p', { class: 'field-note exm-level', text: t('exm-level-' + ex.level) }));
+      add(box, raSlot('example', 'speak-example'));   // "Read the example aloud"
       box.appendChild(exampleCard(ex, { skill: X.skill }));
     }
     var actions = h('div', { class: 'coach-actions' });
@@ -1792,6 +1800,11 @@
   }
   function coachTail(coach, H) {
     H.items.forEach(function (it, i) { var n = hintNode(it); n.setAttribute('data-fk', 'hint-' + (i + 1)); coach.appendChild(n); });
+    // "Read aloud": one button for the box, under its label (the picture card stays right over the hints and the
+    // buttons); it reads the newest hint, or the coach's message so far
+    var newest = H.items.length ? H.items[H.items.length - 1] : null, lab = coach.querySelector('.coach-label');
+    var slot = raSlot('coach', !newest ? 'speak-coach' : newest.kind === 'solution' ? 'speak-solution' : 'speak-hint', newest ? { n: newest.level } : null);
+    if (slot) coach.insertBefore(slot, lab ? lab.nextSibling : coach.firstChild);
     if (H.loading) {
       var label = H.loadingLevel === 3 ? t('thinking-example') : t('thinking-question');
       var row = h('div', { class: 'thinking', role: 'status', tabindex: '-1', 'data-fk': 'pm-thinking' }, h('span', { class: 'dots', 'aria-hidden': 'true' }, h('span'), h('span'), h('span')), label);
@@ -3494,6 +3507,200 @@
     s.notes.forEach(function (x) { el.appendChild(h('p', { class: 'explore-rows__head', text: x })); });
   }
 
+  // ---------------------------------------------------------------- "Read aloud" (six improvements, Part 1, item 1)
+  // One "Read aloud" button per card, each with its own words: the problem line ("Read the problem aloud"), the coach
+  // box (its newest hint, "Read hint 2 aloud", or the coach's message before any hint), a worked example, the check-up
+  // card and the "Find the mistake" sheet. None in the problem list, and never on the student's own lines. A press
+  // speaks StepCheckSpeak.say() (src/speak.js) of the words that card shows right now, read from the page itself
+  // (RA_TEXT: nothing hidden is ever passed), with the browser's own speechSynthesis at the config's rate
+  // (`speech` in src/steps-config.js). A second press stops. Nothing ever starts by itself.
+  // The privacy rules (rules, not preferences):
+  //  - speak() is never called without an explicit voice whose localService is exactly true (a voice on this device:
+  //    another voice could send the words to a server), and that is checked again on the utterance itself right
+  //    before speak();
+  //  - the voices are looked at when the browser says they changed (voiceschanged) or after speech.voiceWaitMs, and
+  //    again on every press; with no voice on the device for the page's language there is no button anywhere, and one
+  //    line, once, where the problem's button would be, says why (the help text says it too);
+  //  - speechSynthesis.cancel() comes before every speak, and whenever the card changes (raWatch), the tab or the
+  //    language switches, Check runs, or the page is hidden.
+  // The first press of a visit shows "Use headphones in class if you can." (a flag in memory). Nothing is stored or sent.
+  var SPK = window.StepCheckSpeak;
+  var RA = { api: false, decided: false, can: false, timer: null, cur: null, run: 0, headphones: false, watch: null };
+  function raSynth() { try { return window.speechSynthesis || null; } catch (e) { return null; } }
+  function raVoices() {
+    var s = raSynth(), v = null;
+    try { v = s && typeof s.getVoices === 'function' ? s.getVoices() : null; } catch (e) { v = null; }
+    return v || [];
+  }
+  // the words a card shows, as text: controls, pictures, marks for screen readers only and anything hidden are left
+  // out; a raised power is written back as "^" so it is read as a power; each block is its own sentence
+  var RA_SKIP = { button: 1, input: 1, select: 1, textarea: 1, svg: 1, img: 1, script: 1, style: 1 };
+  var RA_BLOCK = { p: 1, div: 1, li: 1, ol: 1, ul: 1, h1: 1, h2: 1, h3: 1, h4: 1, h5: 1, section: 1, figure: 1, figcaption: 1, table: 1, tr: 1, br: 1 };
+  function raWalk(node, skip, out) {
+    var tag, i, exp;
+    if (node.nodeType === 3) { out.push(node.nodeValue); return; }
+    if (node.nodeType !== 1) return;
+    tag = node.tagName.toLowerCase();
+    if (RA_SKIP[tag] || node.hidden || node.getAttribute('aria-hidden') === 'true' || node.classList.contains('sr-only') || node.classList.contains('speak') || (skip && node.matches(skip))) return;
+    if (tag === 'sup') { exp = node.textContent; out.push(/^[−-]?[0-9a-z.]+$/.test(exp) ? '^' + exp : '^(' + exp + ')'); return; }
+    if (RA_BLOCK[tag]) out.push('\n');
+    for (i = 0; i < node.childNodes.length; i++) raWalk(node.childNodes[i], skip, out);
+    if (RA_BLOCK[tag]) out.push('\n');
+  }
+  function raRead(els, skip) {
+    var out = [];
+    (els || []).forEach(function (el) { if (el) { out.push('\n'); raWalk(el, skip, out); } });
+    return out.join('').replace(/[ \t ]+/g, ' ').replace(/ ?\n[\n ]*/g, '\n').replace(/^\s+|\s+$/g, '');
+  }
+  function raCoach() { return $('feedback-body').querySelector('.coach:not(.pm-confirm)'); }
+  var RA_TEXT = {
+    // the problem as the problem line shows it: a story by its words (its equation is never on the page)
+    problem: function () { return raRead([$('problem-line')]); },
+    // the newest hint; before any hint, the coach's message (the verdict over the box and the picture's caption)
+    coach: function () {
+      var c = raCoach(), hs = c ? c.querySelectorAll('[data-fk^="hint-"]') : [];
+      if (!c) return '';
+      if (hs.length) return raRead([hs[hs.length - 1]], '.hint-tag, .hint-src');
+      return raRead([$('feedback-body').querySelector('.verdict'), c.querySelector('figcaption')]);
+    },
+    example: function () { return raRead([$('feedback-body').querySelector('.exm .exm-card')]); },
+    // the check-up card or question: its heading, its words and its problem (not the count, the answer box or the buttons)
+    checkup: function () { var el = $('tree-diag'); return el && !el.hidden ? raRead([el], '.diag-count, .qc-region, .qc-choices, .qc-foot, .qc-done-acts, .keys, .diag-actions, .diag-note') : ''; },
+    // "Find the mistake": the problem, then each line of the work by its number, with the mark it has on screen
+    find: function () {
+      var ol = $('find-lines'), out = [raRead([$('find-intro'), $('find-problem')])];
+      if (!ol) return '';
+      Array.prototype.forEach.call(ol.querySelectorAll('[data-line]'), function (li) {
+        var mk = li.querySelector('.find-line__mark');
+        out.push(t('find-line', { n: li.getAttribute('data-line'), line: raRead([li.querySelector('.find-line__text')]) }) + (mk ? ', ' + raRead([mk]) : ''));
+      });
+      return out.join('\n');
+    }
+  };
+  function raWrap(card) { return document.querySelector('[data-speak="' + card + '"]'); }
+  // A card's slot: the button when a voice on this device can read the page's language, else nothing. While its card is
+  // read the button's words say what a press does next ("Stop reading"): its name and its state can never disagree.
+  function raFill(w) {
+    var card = w.getAttribute('data-speak'), label = w.getAttribute('data-speak-label'), b = w.querySelector('.speak-btn');
+    if (!SPK || !RA.can || !label) { if (w.firstChild) clear(w); w.hidden = true; w.removeAttribute('aria-live'); return; }
+    w.hidden = false;
+    // inside the feedback box (a live region) the button's new words and the headphones line are not announced over the voice
+    w.setAttribute('aria-live', 'off');
+    if (!b) {
+      b = h('button', { type: 'button', class: 'btn btn--quiet speak-btn', 'data-fk': 'speak-' + card, onclick: function () { raPress(card); } }, h('span', { class: 'speak-btn__ico' }), h('span', { class: 'speak-btn__words' }));
+      w.insertBefore(b, w.firstChild);
+    }
+    var on = !!(RA.cur && RA.cur.card === card), words = on ? t('speak-stop') : label;
+    if (b.getAttribute('data-speaking') === (on ? 'true' : 'false') && b.lastChild.textContent === words) return;   // as it is: nothing is written twice
+    b.setAttribute('data-speaking', on ? 'true' : 'false');
+    clear(b.firstChild).appendChild(icon(on ? 'stop' : 'speaker'));
+    b.lastChild.textContent = words;
+  }
+  function raSlot(card, key, params) {
+    if (!SPK) return null;
+    var w = h('div', { class: 'speak', 'data-speak': card, 'data-speak-label': t(key, params), hidden: true });
+    raFill(w);
+    return w;
+  }
+  // the problem card's own slot (in shell.html, under the problem line): no button while there is no problem to read
+  function raProblem(has) {
+    var w = $('speak-problem');
+    if (!w) return;
+    clear(w);
+    if (has) w.setAttribute('data-speak-label', t('speak-problem')); else w.removeAttribute('data-speak-label');
+    raApply();
+  }
+  // every slot on the page, and the one line that says why there is no button (once: under the problem line only).
+  // While the page still waits for the browser's voices, the place under the problem line is kept free, so the button
+  // or the line does not push the sheet down when it comes.
+  function raApply() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-speak]'), raFill);
+    var none = $('speak-none'), area = $('speak-area'), slot = $('speak-problem'), show = !!SPK && RA.decided && !RA.can;
+    if (none) { none.hidden = !show; none.textContent = show ? t('speak-no-voice') : ''; }
+    if (area) area.hidden = !SPK || (RA.decided && !show && !(slot && !slot.hidden));
+  }
+  // look at the device's voices (again); `final`: the wait is over, so with no voice on the device the line shows
+  function raLook(final) {
+    if (!SPK) return;
+    var can = RA.api && SPK.canSpeak(raSynth(), raVoices(), lang);
+    if (can || final) RA.decided = true;
+    if (!can && RA.cur) raCancel();
+    RA.can = !!can;
+    raApply();
+  }
+  // stop: cancel() whatever is being read, and every button says "Read … aloud" again
+  function raCancel() {
+    var synth = raSynth();
+    RA.run++;
+    if (SPK && synth && typeof synth.cancel === 'function') { try { synth.cancel(); } catch (e) { /* nothing was being read */ } }
+    raWatch(false);
+    if (RA.cur) { RA.cur = null; raApply(); }
+  }
+  // While a card is read, any change on the page is looked at: when the card is gone, hidden, or shows other words, the
+  // reading stops (a card drawn again with the same words keeps its "Stop reading" button).
+  function raWatch(on) {
+    if (!on) { if (RA.watch) { RA.watch.disconnect(); RA.watch = null; } return; }
+    if (RA.watch || typeof window.MutationObserver !== 'function') return;
+    RA.watch = new window.MutationObserver(raCardCheck);
+    RA.watch.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
+  }
+  function raCardCheck() {
+    var c = RA.cur, w = c ? raWrap(c.card) : null;
+    if (!c) return;
+    if (!w || !w.querySelector('.speak-btn') || !w.getClientRects().length || RA_TEXT[c.card]() !== c.text) { raCancel(); return; }
+    raFill(w);
+  }
+  function raEnded(run, failed) {
+    return function () {
+      if (!RA.cur || RA.cur.run !== run) return;   // an older reading, already stopped
+      if (failed) { raCancel(); return; }
+      RA.cur = null; raWatch(false); raApply();
+    };
+  }
+  // One press, from the student's own click or key only.
+  function raPress(card) {
+    var synth = raSynth(), was = !!(RA.cur && RA.cur.card === card), text, voices, plan, run, w, u, i;
+    raCancel();                                   // cancel() first, always
+    if (was || !SPK || !RA.api || !synth) return; // the second press was the stop
+    text = RA_TEXT[card] ? RA_TEXT[card]() : '';
+    voices = raVoices();                          // the voices as they are now, not as they were when the page opened
+    plan = text ? SPK.plan(text, lang, voices) : null;
+    if (!plan || !SPK.isLocal(plan.voice)) {
+      // no voice on this device for the page's language (any more): the buttons go, and the line says why
+      if (!SPK.canSpeak(synth, voices, lang)) { RA.decided = true; RA.can = false; raApply(); }
+      return;
+    }
+    w = raWrap(card);
+    if (!RA.headphones && w) { RA.headphones = true; w.appendChild(h('p', { class: 'field-note speak-note', id: 'speak-headphones', text: t('speak-headphones') })); }
+    run = ++RA.run;
+    RA.cur = { card: card, text: text, run: run, said: [] };   // `said` keeps the utterances alive until they end
+    for (i = 0; i < plan.pieces.length; i++) {
+      u = new window.SpeechSynthesisUtterance(plan.pieces[i]);
+      u.voice = plan.voice; u.lang = plan.lang; u.rate = plan.rate;
+      u.onerror = raEnded(run, true);
+      if (i === plan.pieces.length - 1) u.onend = raEnded(run, false);
+      // the rule, checked on the utterance itself right before it is spoken: an explicit voice that is on this device
+      if (!u.voice || !SPK.isLocal(u.voice)) { raCancel(); return; }
+      RA.cur.said.push(u);
+      synth.speak(u);
+    }
+    raApply();
+    raWatch(true);
+  }
+  function initSpeak() {
+    if (!SPK) return;
+    var synth = raSynth();
+    RA.api = !!(synth && typeof synth.speak === 'function' && typeof synth.cancel === 'function' && typeof synth.getVoices === 'function' && typeof window.SpeechSynthesisUtterance === 'function');
+    if (!RA.api) { raLook(true); return; }
+    var changed = function () { raLook(false); };
+    if (typeof synth.addEventListener === 'function') synth.addEventListener('voiceschanged', changed);
+    else { try { synth.onvoiceschanged = changed; } catch (e) { /* the wait below decides */ } }
+    raLook(false);
+    if (!RA.decided) RA.timer = setTimeout(function () { RA.timer = null; raLook(true); }, SPK.settings().voiceWaitMs);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') raCancel(); });
+    window.addEventListener('pagehide', raCancel);
+  }
+
   // ---------------------------------------------------------------- top level
   function renderAiPill() {
     var pill = $('ai-pill');
@@ -4107,6 +4314,7 @@
     if (p.story) el.appendChild(h('p', { class: 'diag-story story', id: 'diag-story', text: p.story }));
     el.appendChild(h('p', { class: 'diag-problem', id: 'diag-problem', 'data-problem': p.id }, p.story ? h('span', { class: 'sr-only', text: p.text }) : problemNodes(p.text, p.textEs)));
     el.appendChild(h('p', { class: 'field-note', text: t(p.story ? 'diag-story' : 'diag-prompt') }));
+    add(el, raSlot('checkup', 'speak-question'));   // "Read the question aloud"
     var input = h('input', { type: 'text', id: 'diag-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
       'aria-label': t('diag-answer-aria'), 'aria-describedby': 'diag-count diag-problem' + (G.note ? ' diag-note' : ''), placeholder: t('diag-placeholder') });
     input.value = G.typed || '';
@@ -4293,6 +4501,7 @@
       el.appendChild(head);
       el.appendChild(h('p', { class: 'qc-ask', text: t('qc-ask') }));
       if (s.sample) el.appendChild(h('div', { class: 'qc-sample' }, h('p', { class: 'qc-sample__label', text: t('qc-example') }), h('p', { class: 'diag-problem qc-sample__problem', id: 'qc-sample', 'data-key': s.sample.key }, problemNodes(s.sample.text, s.sample.textEs))));
+      add(el, raSlot('checkup', 'speak-card'));   // "Read the card aloud"
       el.appendChild(h('div', { class: 'qc-choices', role: 'group', 'aria-labelledby': 'qc-head' },
         qcBtn('qc-can', 'btn--primary', '✓', t('qc-can'), function () { qcAct({ type: 'rate', value: 'can' }); }),
         qcBtn('qc-not-sure', 'btn--ghost', '?', t('qc-not-sure'), function () { qcAct({ type: 'rate', value: 'not-sure' }); }),
@@ -4304,6 +4513,7 @@
       el.appendChild(head);
       el.appendChild(h('p', { class: 'diag-problem', id: 'qc-problem', 'data-key': s.key }, problemNodes(s.text, s.textEs)));
       el.appendChild(h('p', { class: 'field-note', id: 'qc-prompt', text: t('diag-prompt') }));
+      add(el, raSlot('checkup', 'speak-question'));   // "Read the question aloud"
       var input = h('input', { type: 'text', id: 'qc-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
         'aria-label': t('diag-answer-aria'), 'aria-describedby': 'qc-problem qc-prompt' + (Gq.note ? ' qc-note' : ''), placeholder: t('diag-placeholder') });
       input.value = Gq.typed || '';
@@ -4319,6 +4529,7 @@
       head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, text: t('qc-anyway') });
       el.appendChild(head);
       el.appendChild(h('p', { class: 'qc-ask', text: qcFirstSentence(s.skill) }));
+      add(el, raSlot('checkup', 'speak-card'));
       el.appendChild(h('div', { class: 'qc-choices' },
         qcBtn('qc-yes', 'btn--primary', '✓', t('qc-yes'), function () { qcAct({ type: 'anyway', yes: true }); }),
         qcBtn('qc-skip', 'btn--ghost', '→', t('qc-skip'), function () { qcAct({ type: 'anyway', yes: false }); })));
@@ -4327,6 +4538,7 @@
       // the same line on every path: a miss, "Not sure", "New to me" or a climb that stopped reveal nothing
       head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-end': s.branch, text: t('qc-end') });
       el.appendChild(head);
+      add(el, raSlot('checkup', 'speak-card'));
       el.appendChild(h('div', { class: 'qc-choices' }, qcBtn('qc-next', 'btn--primary', '→', t('qc-next'), function () { qcAct({ type: 'next' }); })));
       qcFoot(el);
     }
@@ -5524,6 +5736,7 @@
     if (v.word) prob.appendChild(h('span', { class: 'story', text: p ? problemWords(p).story : '' }));
     else prob.appendChild(problemNodes(v.problem, p && p.text === v.problem ? p.textEs : null));
     box.appendChild(prob);
+    add(box, raSlot('find', 'speak-find'));   // "Read the work aloud": the problem and the lines, as they are on screen
     if (v.phase === 'spot') box.appendChild(findStepHead(1, t('find-step-1')));
     // the sample's lines, numbered: buttons while the first slip is looked for, then the same lines with their marks
     var ol = h('ol', { class: 'find-lines', id: 'find-lines', 'aria-labelledby': 'find-intro' });
@@ -6862,6 +7075,7 @@
   function showView(name, focusTab, fromTree) {
     if (!treeReady()) name = 'practice';
     var was = tree.view;
+    raCancel();   // "Read aloud" stops when the tab switches
     tree.view = name;
     ['practice', 'tree'].forEach(function (v) {
       var tab = $('view-tab-' + v), on = v === name;
@@ -7261,6 +7475,7 @@
   function setLang(next) {
     if (next === lang || !T[next]) return;
     lang = next;
+    raCancel(); raLook(false);   // "Read aloud" stops, and the voices are looked at again for the new language
     if (state.hint && state.hint.ctl) state.hint.ctl.abort();
     applyStaticText(); renderKeys(); renderAiPill(); renderClassBar();
     // Built-in hints are rebuilt in the new language; AI hints stay as written and the next one uses the new language.
@@ -7318,6 +7533,7 @@
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') reportAttempt('unfinished', true); });
     window.addEventListener('pagehide', function () { reportAttempt('unfinished', true); });
     lang = startLang();
+    initSpeak();   // "Read aloud": the device's voices are looked for now, and the buttons show when one can read the page
     $('lang-toggle').addEventListener('click', function () { setLang(lang === 'es' ? 'en' : 'es'); });
     applyStaticText();
     renderKeys();

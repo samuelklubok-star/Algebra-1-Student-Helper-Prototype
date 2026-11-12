@@ -118,6 +118,30 @@ the built-in question for that mistake. The save code is unchanged apart from th
 k") and, in the tutor view on the student's own device, one row per round (the skill, the mistake by its label, spotted
 or marked for them, fixed or shown, how many words). In the open page only; never stored or sent.
 
+## "Read aloud" (six improvements, Part 1, November 2026)
+
+A "Read aloud" button on the problem, the coach box, a worked example, the check-up card and the "Find the mistake"
+sheet reads the words that card shows, with the browser's own built-in speech (`speechSynthesis`). Math is turned into
+words in the page first ("3x² − 5 ≤ 7" becomes "3 x squared minus 5 is less than or equal to 7"). There is no button on
+the student's own lines, and nothing is ever read without a press.
+
+**Voices on the device only.** Some browsers offer voices that run on a company's server: with one of those, the words
+would leave the device. The app never uses one. It speaks only with a voice the browser reports as being on the device
+(`localService` is true), sets that voice on every piece it speaks, and checks it again right before speaking; it never
+lets the browser pick its default voice. When the device has no such voice for the page's language there is no button at
+all, and one line under the problem says so ("Read aloud needs a voice on this device. Your teacher can add one in
+settings."); the help text explains why. One caution: `localService` is only the browser's own report about a voice.
+The app cannot check it from the outside, so it trusts nothing looser than an exact "true".
+
+**What stays in memory, for the visit only:** whether the headphones reminder was shown yet, and which card is being
+read right now. Nothing about what was read is kept, and nothing is stored in the browser.
+
+**What is sent:** nothing. Read aloud makes no request, adds nothing to the class totals and does not use the AI coach.
+The reading stops when the card changes, when Check runs, when the tab or the language switches, and when the page is
+hidden or closed.
+
+**What it shows the teacher:** nothing.
+
 ## How long it is kept, and how to delete it
 
 - Day counts older than 30 days are deleted automatically. The server checks every hour and whenever the class is used.
