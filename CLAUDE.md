@@ -511,13 +511,16 @@ the student fixes it themselves. See `README.md` for the full picture and
   / `teacherSummary`. Right: "Still got it", a `reviewed` event to `src/progress.js` (fresh today, "ready for a refresh"
   cleared; done never goes back) and `review.xp`. Not right: the problem's own worked lines with their move names,
   `reviewed` not ok ("ready for a refresh"), "Practice this skill" and one redo of the same skill as the last question
-  (one try; it never changes freshness or XP). Ids and true / false only; every number is the `review` section of
+  (one try; it never changes freshness or XP). An `opened` event (a question's problem was opened on the Practice tab,
+  where every help is: `rvOpened` in `src/app.js`) swaps a question still to come for another problem of its skill, or
+  leaves it out with no result. Ids and true / false only; every number is the `review` section of
   `src/tree-config.js`. UMD (`window.StepCheckReview`), plain ES5, no DOM, storage, clock or network. `src/app.js`'s
   "Quick review" section draws one box (`#rv-box`) in one of three places: beside a just-loaded save code on the tree
   tab (`reviewOnCode`), under the feedback of the first problem solved after "Not today" (`reviewSolved`; a second
   "Not today" ends it for the visit), and at the top of Practice when "Today's session" asks
-  (`reviewOfferOnPractice(focus)`); `reviewRunInSession(host, { count, onDone, stop, practice })` runs it as the
-  session's first step. No hint, example or coach on a question; "Read aloud" and the math words stay
+  (`reviewOfferOnPractice(focus)`); `reviewRunInSession(host, { count, questions, onDone, stop, practice })` runs it
+  as the session's first step (not when the stand-alone review was taken, or declined twice, this visit:
+  `reviewHadCard`). What was typed is kept only while it is on screen (`run.typed`, `run.yours`). No hint, example or coach on a question; "Read aloud" and the math words stay
   (`reviewOpenProblem` is one of `glProblems`). A problem whose worked lines were shown counts as solved with help if
   it is solved later this visit, and "Practice this skill" opens another one. A review answer is not a solved problem
   (no streak, quest or count) and the class totals hear nothing. Teacher: one clause under the hand-off card's Details
@@ -541,9 +544,15 @@ the student fixes it themselves. See `README.md` for the full picture and
   Finish problem counts as help `partial`), the last question (`ssExitPending` sends the student's Check through
   `ssExitCheck`; `ssHides(what)` guards the hint ladder, "See an example", "What's next?" and its idle offer, Explore,
   picture cards, every `AI.json` call and Find the mistake; `#ss-sure` holds "How sure are you about this answer?" by
-  the Check button), "Stop for now" / "Keep going" (a problem opened outside the session stops it for now: `ssLeft`),
+  the Check button; a Check that does not count, which includes a story's answer written with no equation yet, puts
+  the focus on the one line that says why), "Stop for now" / "Keep going" (a problem opened outside the session stops
+  it for now: `ssLeft`; the last question worked on meanwhile, from its topic list or as a typed copy under "My own
+  problem", is left out: `ssOutside`), the plan's problems (never a problem the review step asks or its redo:
+  `ssGather` picks the review's questions with the plan; a problem shown in "Find the mistake" is never the last
+  question),
   the closing screen, and the teacher text (`ssTeacherExtra` for the card's item 2 and the recheck list through
-  `handoff()`'s `extra.exit` / `extra.recheck`, `ssTeacherClause` under Details, `ssTutorRows` with the private line).
+  `handoff()`'s `extra.exit` / `extra.recheck`, `ssTeacherClause` under Details, `ssTutorRows` with the private line;
+  "first seen in the app today" is said only when no save code was loaded this visit).
   The session is today's quest (done when it ends or by the quest's old rule). The check-up's student-facing markers
   say "Your starting point" (`qc-tag`, `qc-start-here`; `tx-tier-0` keeps "Start here"). Words: `ss-` keys. Memory
   only; nothing is stored or sent. Tested by `test/session.js` (in `npm test`, about 7 seconds) and `test/e2e.js`

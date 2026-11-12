@@ -358,6 +358,32 @@ function toExit(plan, opts) {
   ok(SS.exitVerdict(S.check(text, ['2x + 6 = 14', '2x = ='])) === 'unreadable', 'exitVerdict: a line the engine cannot read');
   ok(SS.exitVerdict(S.check(text, [''])) === 'empty' && SS.exitVerdict(S.check(text, [])) === 'empty' && SS.exitVerdict(null) === 'empty', 'exitVerdict: nothing written');
   ok(SS.exitVerdict(S.check(text, ['x = 4'])) === 'right', 'exitVerdict: the answer alone is finished');
+  // a story with only its final answer written: the engine flags nothing and says "Write the equation first"
+  // ('need-equation'). That is not finished work, never "not yet" (skeptic review, Part 2).
+  const story = D.problems.find((p) => p.story && p.skills.indexOf('lin-create-equation') >= 0), last = (p) => p.solution[p.solution.length - 1];
+  const alone = S.check(story.target, [last(story)], { word: true });
+  ok(alone.ok && alone.state === 'need-equation' && alone.firstWrong < 0 && alone.firstUnreadable < 0, 'exitVerdict: a story\'s answer alone is "need-equation" for the engine, with no line flagged');
+  ok(SS.exitVerdict(alone) === 'unfinished', 'exitVerdict: a story\'s right answer typed alone is unfinished work, not "not yet"');
+  ok(SS.exitVerdict({ ok: true, state: 'no-steps', firstWrong: -1, firstUnreadable: -1 }) === 'unfinished', 'exitVerdict: a line that is not a whole step (nothing flagged) is unfinished work too');
+  ok(SS.exitVerdict({ ok: true, state: 'need-equation', firstWrong: 0, firstUnreadable: -1 }) === 'not-yet' && SS.exitVerdict({ ok: true, state: 'odd', firstWrong: -1, firstUnreadable: -1 }) === 'not-yet', 'exitVerdict: a flagged line is still "not yet", and so is a state it does not know');
+  let stories = 0, notYet = 0;
+  D.problems.forEach((p) => {
+    if (!p.story) return;
+    const r = S.check(p.target, [last(p)], { word: true });
+    if (r.state !== 'need-equation' || r.firstWrong >= 0) return;
+    stories++;
+    if (SS.exitVerdict(r) !== 'unfinished') notYet++;
+  });
+  ok(stories >= 100 && notYet === 0, 'exitVerdict: for every bank story whose answer alone the engine does not flag (' + stories + '), the answer alone is unfinished work');
+  // the flow: that Check asks again and decides nothing; the full solution afterwards decides "right"
+  const atExit = SS.step(toExit(SS.plan(FULL)).state, { type: 'confidence', level: 'very' }).state;
+  let r = SS.step(atExit, { type: 'exit-checked', ok: false, verdict: SS.exitVerdict(alone) });
+  ok(same(r.effects, [{ type: 'exit-again', reason: 'unfinished', key: 'ss-exit-unfinished' }]) && r.state.exit.decided === false && same(SS.view(r.state).hide, HIDE), 'exit: a story\'s answer typed alone, "Very sure", Check: one more try, nothing decided, the help still away');
+  const again = SS.step(r.state, { type: 'exit-checked', ok: false, verdict: SS.exitVerdict(alone) });
+  ok(again.state.exit.decided === true && again.state.exit.ok === false, 'exit: a second answer-only Check decides "not yet" (never a loop)');
+  r = SS.step(r.state, { type: 'exit-checked', ok: true, verdict: SS.exitVerdict(S.check(story.target, story.solution, { word: true })) });
+  ok(r.state.exit.decided === true && r.state.exit.ok === true && SS.closing(r.state).sentence === 'ss-close-right' && SS.teacherSummary(r.state).exit.ok === true && !SS.teacherSummary(r.state).tutorOnly.sureButNotYet,
+    'exit: ... and the full solution after that one try decides "right": no "needs another look", no private line');
 }
 
 // ---------------------------------------------------------------- 5. Stop then Keep going at every step
