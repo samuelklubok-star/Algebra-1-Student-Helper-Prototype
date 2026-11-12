@@ -1,0 +1,329 @@
+/*
+ * Checks the Regents practice items (data/regents-items.json, written by scripts/regents-gen.js from
+ * scripts/regents-templates*.js; six improvements, Part 3, item 6) in Node.
+ * Usage: node test/regents-items.js
+ *
+ *  - the committed file is exactly what the generator writes now (run node scripts/regents-gen.js);
+ *  - every item keeps every rule of the item format (StepCheckRegents.validate), has a unique id, skills from the
+ *    skill map with an Algebra I main skill, the category of that skill, and carries its template and seed;
+ *  - multiple choice: four different choices; the right one is finished work for the engine; each of the other three
+ *    is flagged by the engine as line 1 AND named by StepCheckData.pickMistake as the catalog mistake the item says
+ *    (never "other"); a choice shown that is not its own line does not fail to follow from that line and is not a
+ *    right answer; a question in words with a `proof` (an ordinary engine problem behind it) has that proof run again;
+ *  - shown work: the engine finishes the solution line by line with no line flagged; credit() gives full credit for
+ *    the item's own solution; every planted slip of the item's template earns exactly the credit the template states;
+ *    a calculator item gives full credit for its answer line alone;
+ *  - words: both languages wherever there are words, the same numbers in the Spanish as in the English, a story of at
+ *    most three sentences plus the question, one sentence per task, none of the banned words; an item with no story
+ *    has a text the page can show in Spanish;
+ *  - the pool is big enough: at least 40 two-credit, 20 four-credit and 8 six-credit items, a grid item in each of
+ *    parts II, III and IV, calculator items, every category in the parts it can have, at least three multiple-choice
+ *    items for each skill listed as covered; StepCheckRegents.set() fills 9 items, one on the grid, on 500 seeds (and
+ *    the six-credit item on every third set), with the categories near the game.regents midpoints;
+ *  - nothing is copied: no item shares a run of words and numbers with a released exam (the hashed fingerprint in
+ *    test/regents-exam-fingerprint.json). With the exam as plain text on the machine and REGENTS_EXAM_TXT set to its
+ *    path, also a line-by-line check of shared numbers and names (the exam's text is never in this repository);
+ *  - docs/regents-practice.md has the counts table and the clusters with no template.
+ * Prints the table: items by part and category, by skill, and the candidates the generator dropped and why.
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const S = require('../src/engine.js');
+const D = require('../src/problems.js');
+const GM = require('../src/game.js');
+const V = require('../src/visuals.js');
+const X = require('../src/examples.js');
+const RG = require('../src/regents.js');
+const CFG = require('../src/tree-config.js');
+const SKILLS = require('../data/skills.json');
+const GEN = require('../scripts/regents-gen.js');
+const FP = require('../scripts/regents-exam-fingerprint.js');
+const FINGER = require('./regents-exam-fingerprint.json');
+
+let checks = 0;
+const fails = [];
+function ok(cond, what) { checks++; if (!cond) fails.push(what); return !!cond; }
+const FILE = path.join(__dirname, '..', 'data', 'regents-items.json');
+const raw = fs.readFileSync(FILE, 'utf8');
+const POOL = JSON.parse(raw), items = POOL.items;
+const byId = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
+const DEPS = { skills: SKILLS, gridFrame: V.gridFrame };
+const norm = (t) => S.normalize(String(t == null ? '' : t)).replace(/\s+/g, '');
+const check = (text, lines, opts) => { try { return S.check(text, lines, opts); } catch (e) { return null; } };
+const fine = (r) => !!r && r.ok && r.firstWrong < 0 && r.firstUnreadable < 0;
+
+// ------------------------------------------------------------------ 1. the committed file is what the generator writes
+const G = GEN.generate();
+ok(JSON.stringify(G.out, null, 1) + '\n' === raw, 'data/regents-items.json is what the generator writes now (run node scripts/regents-gen.js)');
+ok(POOL.version === 1 && typeof POOL.note === 'string' && /never edit by hand/.test(POOL.note) && POOL.seed === GEN.SEED, 'the file says its version, its seed and that it is generated');
+ok(G.short.length === 0, 'every template gave the items it was asked for (' + G.short.map((s) => s.template + ' ' + s.got + '/' + s.want).join(', ') + ')');
+ok(items.length >= 400, items.length + ' items');
+
+// ------------------------------------------------------------------ 2. every item
+const BANNED = /\b(wrong|incorrect|failed|tests?|scores?)\b/i, BANNED_ES = /\b(prueba|pruebas|examen|exámenes|nota|notas|calificación|calificaciones|puntaje|puntajes)\b/i;
+const sentences = (t) => String(t || '').split(/[.!?](\s|$)/).filter((x) => x && x.trim()).length;
+// the numbers of a text, in order of size (the Spanish must have the same ones as the English)
+const numbers = (t) => (String(t || '').replace(/[−–]/g, '-').match(/\d+(?:\.\d+)?/g) || []).map(Number).sort((a, b) => a - b).join(' ');
+// the math of a text that is not words: every run of digits, letters next to digits, and math signs
+const mathOf = (t) => (String(t || '').match(/[0-9=<>≤≥+−·÷√²³⁴⁵⁶⁷⁸⁹^()|/]+/g) || []).join('').replace(/[().,]/g, '');
+const seenIds = {}, seenQ = {};
+let proofs = 0, slipsRun = 0, distractors = 0;
+const mistakeUse = {};
+items.forEach((it) => {
+  const id = it && it.id, bad = RG.validate(it, DEPS);
+  ok(bad.length === 0, `${id}: keeps every rule of the format (${bad.join('; ')})`);
+  ok(!seenIds[id], `${id}: the id is used once`); seenIds[id] = true;
+  ok(/^rg-[1-4]-[a-z0-9-]+-\d+$/.test(id) && id.indexOf('rg-' + it.part + '-' + it.template + '-') === 0, `${id}: the id is rg-<part>-<template>-<n>`);
+  ok(Number.isInteger(it.seed) && it.seed >= 1 && typeof it.template === 'string', `${id}: template and seed`);
+  ok(it.skills.every((k) => byId[k]), `${id}: every skill is in data/skills.json`);
+  const main = byId[it.skills[0]];
+  ok(main && main.unit !== 'foundations' && GM.category(main) === it.category, `${id}: the category is its main skill's`);
+  ok(it.part === 1 ? it.type === 'mc' && it.credits === 2 : it.type === 'cr' && it.credits === { 2: 2, 3: 4, 4: 6 }[it.part], `${id}: part, type and credits go together`);
+  const P = S.analyzeProblem(it.text), opts = RG.checkOpts(it);
+  let gf = null; try { gf = V.gridFrame(P); } catch (e) { gf = null; }
+  ok(P.ok && (it.kind === 'graph') === !!(gf && gf.ok), `${id}: kind is "graph" exactly when the page shows the grid`);
+  const q = norm(it.text) + '|' + (it.story || '') + '|' + (it.tasks || []).join(' ');
+  ok(!seenQ[q], `${id}: the question is not an earlier item's`); seenQ[q] = true;
+  // the candidate behind the item, made again from its template and seed (its proof, its planted slips)
+  let cand = null; try { cand = GEN.candidateOf(it); } catch (e) { cand = null; }
+  ok(cand && cand.text === it.text, `${id}: the template and seed make this item again`);
+
+  // ---- words
+  ok((it.story == null) === (it.storyEs == null), `${id}: a story has its Spanish`);
+  if (it.story) {
+    ok(sentences(it.story) <= 4 && sentences(it.storyEs) <= 4, `${id}: the story is at most three sentences plus the question (${sentences(it.story)}, ${sentences(it.storyEs)})`);
+    ok(numbers(it.story) === numbers(it.storyEs), `${id}: the Spanish story has the same numbers as the English (${numbers(it.story)} / ${numbers(it.storyEs)})`);
+    ok(mathOf(it.story) === mathOf(it.storyEs), `${id}: the math in the Spanish story matches the English`);
+    ok(it.story !== it.storyEs, `${id}: the Spanish story is in Spanish`);
+  } else {
+    let es = null; try { es = X.esProblem(it.text); } catch (e) { es = null; }
+    ok(typeof es === 'string' && es !== it.text && numbers(es) === numbers(it.text), `${id}: with no story, the page can show the text in Spanish (${es})`);
+  }
+  (it.tasks || []).forEach((t, i) => {
+    const e = (it.tasksEs || [])[i];
+    ok(typeof e === 'string' && e && e !== t && numbers(t) === numbers(e), `${id}: task ${i + 1} in both languages, the same numbers`);
+    ok(sentences(t) <= 2 && sentences(e) <= 2, `${id}: task ${i + 1} is one or two short sentences`);
+  });
+  const en = [it.story, it.story ? null : it.text].concat(it.tasks || []), esT = [it.storyEs, it.textEs].concat(it.tasksEs || []);
+  (it.choices || []).forEach((c) => { en.push(c.text); esT.push(c.textEs); });
+  ok(!en.some((t) => typeof t === 'string' && BANNED.test(t)), `${id}: no banned word in English`);
+  ok(!esT.some((t) => typeof t === 'string' && BANNED_ES.test(t)), `${id}: no banned word in Spanish`);
+
+  // ---- multiple choice
+  if (it.type === 'mc') {
+    const ch = it.choices || [];
+    if (!ok(ch.length === 4 && ch.filter((c) => c.mistake === null).length === 1, `${id}: four choices, one of them right`)) return;
+    ok(new Set(ch.map((c) => norm(c.text))).size === 4 && new Set(ch.map((c) => norm(c.line))).size === 4, `${id}: the four choices are different`);
+    ch.forEach((c, i) => {
+      const r = check(it.text, [c.line], opts);
+      if (c.mistake === null) {
+        ok(fine(r) && r.state === 'complete', `${id}: the right choice (${c.line}) is finished work for the engine`);
+      } else {
+        distractors++;
+        const m = D.mistakeById(c.mistake);
+        ok(m && m.id === c.mistake && c.mistake !== 'other', `${id}: choice ${i + 1} names a catalog mistake (${c.mistake})`);
+        ok(!!r && r.ok && r.firstWrong === 0, `${id}: choice ${i + 1} (${c.line}) is flagged as line 1`);
+        ok(!!r && r.ok && r.firstWrong === 0 && D.pickMistake(r) === c.mistake, `${id}: the engine names choice ${i + 1} ${c.mistake} (${r && r.ok && r.firstWrong === 0 ? D.pickMistake(r) : 'not flagged'})`);
+        mistakeUse[c.mistake] = (mistakeUse[c.mistake] || 0) + 1;
+        if (norm(c.text) !== norm(c.line)) {
+          let fl = null; try { fl = S.follows(c.line, c.text, P); } catch (e) { fl = null; }
+          const ra = check(it.text, [c.text], opts);
+          ok(fl !== false, `${id}: choice ${i + 1} follows from its line`);
+          ok(!(fine(ra) && ra.state === 'complete'), `${id}: choice ${i + 1} as shown is not a right answer`);
+        }
+      }
+      // a choice with a word in it has its Spanish, with the same numbers
+      if (/[A-Za-z]{3,}/.test(c.text.replace(/a_n/g, ''))) ok(typeof c.textEs === 'string' && c.textEs && numbers(c.textEs) === numbers(c.text), `${id}: choice ${i + 1} (${c.text}) has its Spanish with the same numbers`);
+      else ok(c.textEs === undefined || numbers(c.textEs) === numbers(c.text), `${id}: choice ${i + 1} has the same numbers in Spanish`);
+    });
+    // a question in words (the engine reads its options from the question's own text): the proof behind it, run again
+    [].concat((cand && cand.proof) || []).forEach((pf) => {
+      proofs++;
+      const po = pf.word ? { word: true } : undefined;
+      if (pf.complete) { const r = check(pf.text, [].concat(pf.complete), po); ok(fine(r) && r.state === 'complete', `${id}: proof: the engine finishes "${pf.text}" with ${[].concat(pf.complete).join(' | ')}`); }
+      (pf.ok || []).forEach((l) => { const r = check(pf.text, [l], po); ok(fine(r) && r.lines[0] && (r.lines[0].status === 'ok' || r.lines[0].status === 'side'), `${id}: proof: the engine accepts ${l} for "${pf.text}"`); });
+      (pf.wrong || []).forEach((x) => {
+        const line = Array.isArray(x) ? x[0] : x, want = Array.isArray(x) ? x[1] : null, r = check(pf.text, [line], po);
+        ok(!!r && r.ok && r.firstWrong === 0 && (!want || D.pickMistake(r) === want), `${id}: proof: the engine flags ${line} for "${pf.text}"${want ? ' and names it ' + want : ''}`);
+      });
+    });
+    return;
+  }
+
+  // ---- shown work
+  const sol = it.solution || [], r = check(it.text, sol, opts);
+  if (!ok(fine(r) && r.state === 'complete' && r.lines.every((l) => l.status === 'ok' || l.status === 'side'), `${id}: the engine finishes the solution line by line (${r ? r.state + ', first flagged ' + r.firstWrong : 'no result'})`)) return;
+  const of = it.credits - (it.teacherChecks || []).reduce((a, t) => a + t.credits, 0), full = RG.credit(it, r, sol);
+  ok(full.key === 'full' && full.earned === of && full.of === of && full.line === null, `${id}: its own solution earns full credit (${full.earned} of ${of}, ${full.key})`);
+  ok((it.teacherChecks || []).every((t) => CFG.regents.teacherChecks.indexOf(t.id) >= 0) && of >= 1, `${id}: the teacher's pieces are from the list and leave credit to earn`);
+  if (it.calculator) {
+    const last = [sol[sol.length - 1]], rl = check(it.text, last, opts), cl = rl && RG.credit(it, rl, last);
+    ok(cl && cl.key === 'full' && cl.earned === of, `${id}: a calculator item gives full credit for the answer line alone`);
+  } else ok(sol.length >= 2, `${id}: at least two lines of work in the solution`);
+  const slips = (cand && cand.slips) || [];
+  ok(slips.length >= 1, `${id}: the template plants at least one slip`);
+  slips.forEach((sl) => {
+    slipsRun++;
+    const rs = check(it.text, sl.lines, opts), cs = rs && RG.credit(it, rs, sl.lines);
+    ok(cs && cs.earned === sl.earned && (!sl.key || cs.key === sl.key), `${id}: the planted slip (${sl.lines.join(' | ')}) earns ${sl.earned}${sl.key ? ' (' + sl.key + ')' : ''}: got ${cs ? cs.earned + ' (' + cs.key + ')' : 'nothing'}`);
+    ok(cs && cs.earned <= of && (cs.earned < of || sl.key === 'full'), `${id}: a planted slip never earns more than the item, and less than full unless it is another full answer`);
+  });
+});
+
+// ------------------------------------------------------------------ 3. the pool is big enough
+const count = (f) => items.filter(f).length;
+const parts = { 1: count((i) => i.part === 1), 2: count((i) => i.part === 2), 3: count((i) => i.part === 3), 4: count((i) => i.part === 4) };
+ok(parts[2] >= 40 && parts[3] >= 20 && parts[4] >= 8, `at least 40 two-credit, 20 four-credit and 8 six-credit items (${parts[2]}, ${parts[3]}, ${parts[4]})`);
+[2, 3, 4].forEach((p) => ok(count((i) => i.part === p && i.kind === 'graph') >= 2, `part ${p} has items done on the grid`));
+ok(items.filter((i) => i.part === 4).every((i) => i.kind === 'graph' && (i.tasks || []).length >= 3 && i.story && i.teacherChecks.length === 1), 'every six-credit item is a story with tasks, done on the grid, with one piece the teacher checks');
+ok(count((i) => i.calculator) >= 6 && items.filter((i) => i.calculator).every((i) => /Round to the nearest|correlation coefficient/.test(i.text)), 'calculator items: a rounded root, r or a standard deviation, where the answer line alone earns full credit');
+ok(count((i) => i.type === 'mc' && i.kind === 'graph') === 0, 'no multiple-choice item needs the grid');
+const need = { N: [1, 2], A: [1, 2, 3, 4], F: [1, 2, 3, 4], S: [1, 2, 3] };
+Object.keys(need).forEach((c) => need[c].forEach((p) => ok(count((i) => i.category === c && i.part === p) >= 2, `category ${c} has items of part ${p}`)));
+// the share of each category among the shown-work items, next to the game.regents midpoints (within 12 points)
+const mids = {}, cats = CFG.game.regents.categories;
+Object.keys(cats).forEach((c) => { mids[c] = (cats[c][0] + cats[c][1]) / 2; });
+const midSum = Object.values(mids).reduce((a, b) => a + b, 0);
+[1, 2, 3].forEach((p) => Object.keys(mids).forEach((c) => {
+  const share = 100 * count((i) => i.part === p && i.category === c) / parts[p], want = 100 * mids[c] / midSum;
+  ok(Math.abs(share - want) <= 12, `part ${p}: category ${c} is ${share.toFixed(0)}% of the items, near its ${want.toFixed(0)}% of the exam`);
+}));
+// at least three multiple-choice items for every Algebra I skill, except the ones the doc lists with the reason
+const NO_CHOICE = ['num-classify-sum-product', 'lin-justify-steps', 'stat-two-way-table', 'stat-conditional-association'];
+const algebraI = SKILLS.filter((s) => s.unit !== 'foundations' && GM.category(s) && !/\[enrichment\]\s*$/.test(s.name));
+const mcBy = {}, crBy = {}, anyBy = {};
+items.forEach((i) => { (i.type === 'mc' ? mcBy : crBy)[i.skills[0]] = ((i.type === 'mc' ? mcBy : crBy)[i.skills[0]] || 0) + 1; i.skills.forEach((k) => { anyBy[k] = (anyBy[k] || 0) + 1; }); });
+algebraI.forEach((s) => {
+  if (NO_CHOICE.indexOf(s.id) >= 0) ok(!mcBy[s.id], `${s.id}: listed as having no multiple-choice item, and has none`);
+  else ok((mcBy[s.id] || 0) >= 3, `${s.id}: at least 3 multiple-choice items (${mcBy[s.id] || 0})`);
+});
+ok(NO_CHOICE.filter((id) => anyBy[id]).length >= 2, 'two of the skills with no multiple-choice item have shown-work items');
+
+// ------------------------------------------------------------------ 4. the set, with the real file
+{
+  const seenItems = new Set(), share = { N: 0, A: 0, F: 0, S: 0 };
+  let n = 0, bad = 0, noGrid = 0, sixOff = 0, repeat = 0;
+  for (let seed = 1; seed <= 500; seed++) {
+    const setNumber = 1 + (seed % 3), st = RG.set({ items, seed, setNumber });
+    if (st.count !== 9 || st.short) bad++;
+    if (st.grid < 1) noGrid++;
+    if (st.six !== (setNumber % CFG.regents.set.sixEvery === 0)) sixOff++;
+    if (new Set(st.items.map((x) => x.id)).size !== st.items.length) repeat++;
+    const k = st.slots.map((x) => x.kind).join(' ');
+    if (!/^(mc ){6}two two (four|six)$/.test(k)) bad++;
+    st.slots.forEach((x) => { share[x.category]++; n++; seenItems.add(x.id); });
+  }
+  ok(bad === 0, `set() fills 9 items (6 multiple choice, 2 two-credit, 1 four- or six-credit) on 500 seeds (${bad} did not)`);
+  ok(noGrid === 0, 'every one of the 500 sets has an item done on the grid');
+  ok(sixOff === 0, 'every third set has the six-credit item, and only those');
+  ok(repeat === 0, 'no set repeats an item');
+  Object.keys(share).forEach((c) => ok(Math.abs(100 * share[c] / n - 100 * mids[c] / midSum) <= 4, `the sets' ${c} share is ${(100 * share[c] / n).toFixed(1)}%, near ${(100 * mids[c] / midSum).toFixed(1)}%`));
+  ok(seenItems.size >= items.length * 0.6, `the 500 sets use ${seenItems.size} of the ${items.length} items`);
+  // a student with only a few done skills still gets a set from them, never an item of another skill
+  const done = ['lin-two-step', 'lin-combine-first', 'lin-distribute', 'lin-vars-both-sides', 'lin-ineq-two-step', 'lin-ineq-flip', 'expr-add-sub-poly', 'quad-factor-solve'];
+  let outside = 0, small = 0;
+  for (let seed = 1; seed <= 100; seed++) {
+    const st = RG.set({ items, seed, setNumber: 1, statusOf: (id) => (done.indexOf(id) >= 0 ? 'done' : 'locked') });
+    if (st.items.some((x) => done.indexOf(x.skills[0]) < 0)) outside++;
+    if (st.count < 9) small++;
+  }
+  ok(outside === 0 && small === 0, `a student with 8 done skills gets 9 items from those skills on 100 seeds (${small} short, ${outside} with another skill)`);
+}
+
+// ------------------------------------------------------------------ 5. nothing is copied from a released exam
+{
+  ok(FINGER.withNumber === FP.WITH_NUMBER && FINGER.words === FP.WORDS && FINGER.exams.length >= 1 && FINGER.exams.every((e) => e.hashes.length > 500), 'the exam fingerprint is there (hashes only, no exam text)');
+  ok(!/[A-Z][a-z]+ [a-z]+ [a-z]+ [a-z]+/.test(JSON.stringify(FINGER.exams)), 'the fingerprint holds no sentence');
+  const set = new Set();
+  FINGER.exams.forEach((e) => e.hashes.forEach((h) => set.add(h)));
+  const hits = [];
+  items.forEach((it) => {
+    [it.story, it.storyEs, it.story ? null : it.text].concat(it.tasks || [], it.tasksEs || [], (it.choices || []).map((c) => c.text)).forEach((t) => {
+      if (t) FP.runs(t).forEach((x) => { if (set.has(x.key)) hits.push(it.id + ': "' + x.words + '"'); });
+    });
+  });
+  ok(hits.length === 0, `no item shares a run of words and numbers with a released exam (${hits.slice(0, 5).join('; ')})`);
+  // when the exam's text is on this machine: the fingerprint is that exam's, and a line-by-line look at numbers and names
+  const examPath = process.env.REGENTS_EXAM_TXT || '';   // the exam as plain text, when someone has it: REGENTS_EXAM_TXT=<path> node test/regents-items.js
+  if (examPath && fs.existsSync(examPath)) {
+    const exam = fs.readFileSync(examPath, 'utf8'), lines = exam.split('\n').map((l) => l.trim()).filter((l) => l.split(/\s+/).length >= 6);
+    const mine = new Set();
+    exam.split(/\n\s*\n/).forEach((b) => FP.runs(b).forEach((x) => mine.add(x.key)));
+    ok(Array.from(mine).every((h) => set.has(h)), 'the committed fingerprint covers this exam text');
+    // a line of the exam and an item with three or more of the same numbers (each of two digits or more) and three or
+    // more of the same longer words: the same question with the same numbers
+    const big = (t) => new Set((String(t).replace(/[−–]/g, '-').match(/\d+(?:\.\d+)?/g) || []).filter((x) => x.replace('.', '').length >= 2));
+    const longWords = (t) => new Set((String(t).toLowerCase().match(/[a-z]{5,}/g) || []));
+    const overlap = [];
+    items.forEach((it) => {
+      const text = [it.story || it.text].concat(it.tasks || []).join(' '), nb = big(text), lw = longWords(text);
+      lines.forEach((l) => {
+        const en = Array.from(big(l)).filter((x) => nb.has(x)), ew = Array.from(longWords(l)).filter((x) => lw.has(x));
+        if (en.length >= 3 && ew.length >= 3) overlap.push(it.id + ' ~ numbers ' + en.join(', '));
+      });
+    });
+    ok(overlap.length === 0, `no item shares three numbers and three longer words with a line of the exam (${overlap.slice(0, 3).join('; ')})`);
+    // the names in the items' stories are not names in the exam
+    const examWords = new Set(exam.match(/[A-Z][a-zé]+/g) || []);
+    const used = GEN.templates.helpers.NAMES.filter((nm) => examWords.has(nm));
+    ok(used.length === 0, `no name in the stories is a name in the exam (${used.join(', ')})`);
+    console.log('  REGENTS_EXAM_TXT is set: checked line by line as well (' + lines.length + ' lines)');
+  } else console.log('  REGENTS_EXAM_TXT is not set: checked against the hashed fingerprint only');
+}
+
+// ------------------------------------------------------------------ 6. the teacher's doc
+{
+  const doc = fs.readFileSync(path.join(__dirname, '..', 'docs', 'regents-practice.md'), 'utf8');
+  ok(/## Clusters with no template yet/.test(doc) && !/To be filled in by the step that writes the questions/.test(doc), 'docs/regents-practice.md: "Clusters with no template yet" is filled in');
+  const m = /<!-- item counts: (\{[^>]*\}) -->/.exec(doc);
+  const want = { items: items.length, part1: parts[1], part2: parts[2], part3: parts[3], part4: parts[4], grid: count((i) => i.kind === 'graph'), calculator: count((i) => i.calculator) };
+  ok(m && JSON.stringify(JSON.parse(m[1])) === JSON.stringify(want), 'docs/regents-practice.md: the counts are the file\'s (' + JSON.stringify(want) + ')');
+  NO_CHOICE.forEach((id) => ok(doc.indexOf('`' + id + '`') >= 0, `docs/regents-practice.md names ${id} among the skills with no multiple-choice question`));
+  // the numbers the doc says about the questions are the file's (so the doc cannot drift from the data)
+  const flat = doc.replace(/\s+/g, ' '), CATS = ['N', 'A', 'F', 'S'];
+  const row = (p, name) => `| ${name} | ${CATS.map((c) => count((i) => i.part === p && i.category === c)).join(' | ')} | **${parts[p]}** | ${count((i) => i.part === p && i.kind === 'graph')} | ${count((i) => i.part === p && i.calculator)} |`;
+  const inWords = items.filter((i) => i.type === 'mc' && S.analyzeProblem(i.text).kind === 'interpret'), own = parts[1] - inWords.length;
+  const withProof = inWords.filter((i) => { const c = GEN.candidateOf(i); return !!(c && c.proof); });
+  let alsoNamed = 0;
+  withProof.forEach((i) => [].concat(GEN.candidateOf(i).proof).forEach((pf) => (pf.wrong || []).forEach((x) => { if (Array.isArray(x) && x[1]) alsoNamed++; })));
+  const plain = (p) => count((i) => i.part === p && ['statement', 'expr'].indexOf(S.analyzeProblem(i.text).kind) >= 0);
+  const short = G.dropped.filter((d) => /fewer than three distractors/.test(d.why)).length, fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const top = Object.keys(mistakeUse).sort((a, b) => mistakeUse[b] - mistakeUse[a]).slice(0, 4).map((m) => mistakeUse[m]);
+  [
+    `**${items.length} questions from ${GEN.templates.list.length} templates.**`,
+    row(1, 'Like Part I: multiple choice, 2 credits'), row(2, 'Like Part II: shown work, 2 credits'), row(3, 'Like Part III: shown work, 4 credits'), row(4, 'Like Part IV: shown work, 6 credits'),
+    `Each of the ${fmt(distractors)} other choices`, `away (${short} were)`,
+    `(${own} questions, ${own * 3} other choices`, `(${inWords.length} questions, ${inWords.length * 3} other choices`, `${withProof.length} of them also carry`, `(${proofs} such checks`, `${alsoNamed} of those choices`, `remaining ${inWords.length - withProof.length} are pure meaning questions`,
+    `plants slips (${slipsRun} in all)`, `${plain(2)} of the ${parts[2]} two-credit questions and ${plain(3)} of the ${parts[3]} four-credit ones`,
+    `sign (${top[0]})`, `reverse (${top[1]})`, `back (${top[2]})`, `arithmetic slip (${top[3]})`,
+    `${algebraI.length - NO_CHOICE.length} of the ${algebraI.length} Algebra I skills`,
+    `${count((i) => i.calculator)} are calculator questions`
+  ].forEach((t) => ok(flat.indexOf(t) >= 0, `docs/regents-practice.md says "${t}"`));
+  ok(/as quoted in the owner's prompt, not yet checked against NYSED/.test(flat), 'docs/regents-practice.md marks the Educator Guide figures as not yet checked against NYSED');
+}
+
+// ------------------------------------------------------------------ the table
+{
+  const pad = (s, n) => String(s).padEnd(n), CATS = ['N', 'A', 'F', 'S'];
+  console.log('\nItems by part and category (' + items.length + ' in all; ' + distractors + ' wrong choices, each named by the engine; ' + proofs + ' proofs run; ' + slipsRun + ' planted slips run)');
+  console.log('  ' + pad('', 34) + CATS.map((c) => pad(c, 6)).join('') + 'all   on the grid  calculator');
+  [[1, 'Part I, multiple choice (2)'], [2, 'Part II, shown work (2)'], [3, 'Part III, shown work (4)'], [4, 'Part IV, shown work (6)']].forEach(([p, name]) => {
+    console.log('  ' + pad(name, 34) + CATS.map((c) => pad(count((i) => i.part === p && i.category === c), 6)).join('') + pad(parts[p], 6) + pad(count((i) => i.part === p && i.kind === 'graph'), 13) + count((i) => i.part === p && i.calculator));
+  });
+  console.log('\nItems by main skill (multiple choice / shown work)');
+  const rows = algebraI.map((s) => pad(s.id, 30) + pad((mcBy[s.id] || 0) + ' / ' + (crBy[s.id] || 0), 9));
+  for (let i = 0; i < rows.length; i += 3) console.log('  ' + rows.slice(i, i + 3).join('  '));
+  console.log('\nThe mistakes behind the wrong choices: ' + Object.keys(mistakeUse).sort((a, b) => mistakeUse[b] - mistakeUse[a]).map((m) => m + ' ' + mistakeUse[m]).join(', '));
+  console.log('\nCandidates the generator dropped (' + G.dropped.length + '), by reason');
+  const why = {};
+  G.dropped.forEach((d) => { const k = d.why.replace(/\([^)]*\)/g, '(…)').replace(/"[^"]*"/g, '"…"').replace(/ for .*$/, '').replace(/earns .*$/, 'earns another credit than the template states'); (why[k] = why[k] || { n: 0, t: {} }).n++; why[k].t[d.template] = (why[k].t[d.template] || 0) + 1; });
+  Object.keys(why).sort((a, b) => why[b].n - why[a].n).forEach((k) => console.log('  ' + pad(why[k].n, 4) + k + '  [' + Object.keys(why[k].t).map((t) => t + ' ' + why[k].t[t]).join(', ') + ']'));
+}
+
+if (fails.length) {
+  console.error(`\nregents-items: ${fails.length} of ${checks} checks failed:`);
+  fails.slice(0, 60).forEach((f) => console.error('  ✗ ' + f));
+  process.exit(1);
+}
+console.log(`\nregents-items: all ${checks} checks passed`);

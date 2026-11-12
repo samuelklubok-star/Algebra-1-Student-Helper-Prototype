@@ -175,6 +175,35 @@ carries the new week for the skills answered right. It holds nothing new: no ans
 refresh: …." or "Quick review: review declined."), and in the tutor view a row per skill reviewed. Skill names and yes /
 no only, on the student's own screen, for this visit.
 
+## "Regents practice" (six improvements, Part 3, November 2026)
+
+Once 8 skills are done, a button under the "Regents ready" bar starts a short set of our own questions in the format of
+the Regents Examination in Algebra I: multiple choice, and questions where the student shows work on the usual sheet.
+The questions, the formula sheet and the credit rules are all inside the page; the math engine on the page checks
+every answer.
+
+**What stays in memory, for the visit only:** which questions the set holds and, for each, how many tries, the credits
+it would likely earn, whether the first pick was right, and the catalog ids of the mistakes that came up (ids, counts
+and yes / no); the lines typed for a question the student left with "Stop for now", so they are there when she comes
+back; how many sets were started. Closing or reloading the page clears all of it.
+
+**What is sent:** only what any problem sends, and only when the student has joined a class: one message per question
+with the usual five fields (`code, problem, outcome, was, mistakes`). The problem is always `custom`, never the
+question's id, so a teacher's totals cannot tell which question it was; the mistake types are catalog ids. No question,
+choice, line of work or credit is sent (a browser check runs a set on the class server and reads every message). The AI
+coach is used only if the student asks for a hint on a shown-work question, exactly as on any problem.
+
+**What is stored:** nothing. The save code is unchanged: it carries done skills, and a right first pick or a solved
+question counts toward a skill the same way a practice problem does.
+
+**What it shows the teacher:** nothing new on the short hand-off card; one clause under "Details" (questions tried by
+part, credits, the set's share next to about 35% labeled "rough guide from one short set", the skills behind the missed
+credits); in the tutor view a row per question. Skill names, catalog labels and counts only, on the student's own
+screen, for this visit. No scale score is ever worked out or shown.
+
+**Links out:** the formula sheet has one link to NYSED's own Algebra I page (nysedregents.org). It opens in a new tab
+only when pressed; the page asks nothing of that site by itself.
+
 ## How long it is kept, and how to delete it
 
 - Day counts older than 30 days are deleted automatically. The server checks every hour and whenever the class is used.

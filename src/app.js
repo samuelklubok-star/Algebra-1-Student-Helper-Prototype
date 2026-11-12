@@ -309,7 +309,7 @@
     if (state.topic === 'path' && state.pathAttempt && state.pathAttempt.key === problemKey()) { state.attempt = state.pathAttempt; return; }
     if (state.topic === 'which' && WMS.attempt && WMS.attempt.key === problemKey()) { state.attempt = WMS.attempt; return; }
     state.attempt = {
-      key: problemKey(), problem: state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find' ? 'custom' : state.problemId,
+      key: problemKey(), problem: state.topic === 'regents' ? rgClassProblem() : state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find' ? 'custom' : state.problemId,
       counted: false, done: false, sample: false, mistakes: {}, sent: {}, reported: null, id: ++attemptSeq, flagged: 0, hintTop: 0,
       help: [], progressed: false
     };
@@ -481,7 +481,7 @@
 
   function practice(id) {
     for (var i = 0; i < D.problems.length; i++) if (D.problems[i].id === id) return D.problems[i];
-    return null;
+    return rgBank(id);   // "Regents practice": the question with shown work that is on the sheet now, else null
   }
   function problemText() {
     if (state.topic === 'custom') return state.custom;
@@ -498,7 +498,7 @@
   }
   // Skill ids for the typed problem, from its shape; [] when not sure. Only the teacher view and the click record use them.
   function typedSkills() { return D.skillsFor ? D.skillsFor(problemText(), S, { prereqs: window.StepCheckSkillPrereqs || null }) : []; }
-  function checkOpts() { return wordProblem() ? { word: true } : undefined; }
+  function checkOpts() { if (state.topic === 'regents') return rgCheckOpts(); return wordProblem() ? { word: true } : undefined; }   // a Regents question says itself whether its first line is the student's own equation
   function leakOpts() { var w = wordProblem(); return w ? { model: w.target } : undefined; }
   function problemKey() {
     if (state.topic === 'path') return 'path:' + S.normalize(state.pathProblem || '');
@@ -525,6 +525,7 @@
     // "Find the mistake" has its own screen in the topic's body: a student's work, not the student's own sheet
     $('work').hidden = pathWatching() || whichNoSheet() || state.topic === 'find';
     $('feedback').hidden = pathWatching() || whichNoSheet() || state.topic === 'find';
+    if (state.topic === 'regents') { rgTopicBody(); return; }   // "Regents practice": its own panel (rgRender); nothing to pick here
     if (state.topic === 'path') { renderPath(body); return; }
     if (state.topic === 'which') { renderWhich(body); return; }
     if (state.topic === 'find') { renderFind(body); return; }
@@ -568,10 +569,12 @@
     $('btn-sample').disabled = state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find';
     dataPlotRender();   // the plot a data problem names (Part 4, item 13)
     raProblem(!!(wp || text));   // "Read the problem aloud"
+    rgProblemExtras();   // "Regents practice": a multi-step question's numbered tasks
   }
 
   // opened: the page opened with this sample (the student didn't ask for it, so the skill tree doesn't count it as help)
   function resetWork(lines, sample, opened) {
+    rgKeepLines();   // "Regents practice": the lines of a question left for later stay with it
     if (state.hint && state.hint.ctl) state.hint.ctl.abort();
     if (!state.attempt || state.attempt.key !== problemKey()) startAttempt();
     state.attempt.sample = !!sample;
@@ -654,7 +657,7 @@
       var input = h('input', {
         class: 'line-input', id: 'line-' + i, type: 'text', autocomplete: 'off', autocapitalize: 'off',
         spellcheck: 'false', 'aria-label': t('aria-step', { n: i + 1 }),
-        placeholder: i === 0 ? (inIsText(problemText()) ? t('in-placeholder') : wordProblem() ? t('placeholder-word', { v: S.analyzeProblem(problemText()).variable || 'x' }) : t('placeholder-first')) : (i === state.lines.length - 1 ? t('placeholder-next') : '')
+        placeholder: i === 0 ? (inIsText(problemText()) ? t('in-placeholder') : wordProblem() && checkOpts() ? t('placeholder-word', { v: S.analyzeProblem(problemText()).variable || 'x' }) : t('placeholder-first')) : (i === state.lines.length - 1 ? t('placeholder-next') : '')
       });
       input.value = text;
       if (whichPickerUp()) input.disabled = true;   // "Which move comes first?": the first move is picked before line 1
@@ -928,6 +931,7 @@
     if (!opts.auto) { if (!opts.byModel) state.session.checks++; countCheck(r); }
     if (!opts.auto && !opts.byModel && r.ok) ckCheck(r);
     if (!opts.auto && r.ok) progressCheck(r, opts);
+    rgChecked(r, opts);   // "Regents practice": how this work would likely earn credit
     state.confirm = null;   // a "Yes" picture shows for the one check that fixed the line
     if (r.ok) {
       if (!opts.auto && !opts.byModel) pmCountCheck(key, r);
@@ -1976,6 +1980,7 @@
     if (state.topic === 'path') { pathNext(); return; }
     if (state.topic === 'which') { whichNext(); return; }
     if (state.topic === 'find') return;
+    if (state.topic === 'regents') { rgNext(); return; }   // "Regents practice": on to the next question of the set
     if (state.topic === 'custom') { state.custom = ''; ownReset(); resetWork(['']); renderAll(); return; }
     var list = D.problems.filter(function (p) { return p.topic === state.topic; });
     var idx = list.map(function (p) { return p.id; }).indexOf(state.problemId);
@@ -1992,6 +1997,7 @@
     renderNextPanel(body);
     renderExamplePanel(body);
     renderStrip();
+    rgAfterRender();   // "Regents practice": "How this would earn credit", "Next question", "Stop for now"
     if (fk && !body.contains(document.activeElement)) {
       var land = body.querySelector('[data-fk="' + fk.replace(/"/g, '') + '"]');
       if (land) land.focus();
@@ -3388,7 +3394,7 @@
   function ckStart() {
     var A = state.attempt, path = state.topic === 'path', custom = state.topic === 'custom', tagged = custom || path ? null : practice(state.problemId), set = path ? state.pathSet : null;
     if (!A || !ckReady() || wordProblem()) return;
-    ckSend({ type: 'start', id: A.id, problem: path ? 'path' : state.topic === 'custom' ? 'custom' : state.problemId, text: problemText(),
+    ckSend({ type: 'start', id: A.id, problem: path ? 'path' : state.topic === 'custom' || state.topic === 'regents' ? 'custom' : state.problemId, text: problemText(),
       skills: set ? set.skills : tagged ? tagged.skills : custom ? typedSkills() : [], source: path ? 'path' : 'page', level: set ? set.level : null, stage: set ? set.stage : null,
       prefilled: set ? set.prefill.length > 0 : null });
   }
@@ -5187,7 +5193,7 @@
         nextBox.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'hud-practice', onclick: function () { practiceSkill(next); } }, t('tree-practice')));
       } else nextBox.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', onclick: function () { selectSkill(next, true); } }, t('hud-see')));
     }
-    hud.appendChild(h('div', { class: 'hud-main' }, rocket, h('div', { class: 'hud-side' }, stats, bar, nextBox)));
+    hud.appendChild(h('div', { class: 'hud-main' }, rocket, h('div', { class: 'hud-side' }, stats, bar, rgEntry(), nextBox)));   // rgEntry: "Regents practice", under the bar
     tree.justLaunched = false;
     // the day's quest
     var Q = gameQuest();
@@ -5226,6 +5232,7 @@
         h('span', { class: 'tool__body' }, h('strong', { text: t('ab-' + a.id) }), ' ', has ? t('ab-' + a.id + '-tip') : t('tool-locked', { skill: skillName(a.skill) }))));
     });
     tel.appendChild(tl);
+    rgToolSheet(tel);   // the formula sheet ("Regents practice"), in the toolbox too
   }
 
   // ---------------------------------------------------------------- the teacher hand-off card (Algebra 1 plan, Part 2, item 1)
@@ -5382,12 +5389,15 @@
     var fmClause = findTeacherClause(), fmEl = fmClause ? h('p', { class: 'ho-find', id: pre + 'find', text: fmClause }) : null;
     // the "Quick review" (six improvements, Part 2, item 4): one clause, under Details on the short card too
     var rvClause = reviewTeacherClause(), rvEl = rvClause ? h('p', { class: 'ho-review', id: pre + 'review', text: rvClause }) : null;
+    // "Regents practice" (six improvements, Part 3, item 6): one clause, under Details on the short card too
+    var rgClause = regentsTeacherClause(), rgEl = rgClause ? h('p', { class: 'ho-regents', id: pre + 'regents', text: rgClause }) : null;
     if (full) {
       card.appendChild(h('p', { class: 'ho-totals', text: 'Finished alone: ' + d.totals.alone + '. With help: ' + d.totals.helped + '.' }));
       card.appendChild(rowsEl);
       card.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck) }));
       if (fmEl) card.appendChild(fmEl);
       if (rvEl) card.appendChild(rvEl);
+      if (rgEl) card.appendChild(rgEl);
       if (cu) card.appendChild(cu);
     } else {
       card.appendChild(hoShortList(d));
@@ -5396,6 +5406,7 @@
       if (d.short.recheckMore) det.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck) }));
       if (fmEl) det.appendChild(fmEl);
       if (rvEl) det.appendChild(rvEl);
+      if (rgEl) det.appendChild(rgEl);
       if (cu) det.appendChild(cu);
       card.appendChild(det);
     }
@@ -7261,7 +7272,7 @@
   // a finished problem whose steps can be named: not the practice path (its lines can be done for you), not a meaning
   // question, a one-word classification or a graph (their lines are picks and claims, not rewrites)
   function nmOffered(r) {
-    if (!nmReady() || !r || !r.ok || r.state !== 'complete' || state.topic === 'path') return false;
+    if (!nmReady() || !r || !r.ok || r.state !== 'complete' || state.topic === 'path' || state.topic === 'regents') return false;   // (nor inside a Regents practice set)
     if (nmShownNow()) return false;   // "Show the skills it used" ended the naming of this problem (also typed another way)
     var k = r.problem.kind;
     if (k === 'interpret' || k === 'classify' || k === 'graph') return false;
@@ -7712,6 +7723,511 @@
   function nmScore(id) { var r = progReady() && tree.prog.skills[id]; return r && r.named ? r.named.match + r.named.close / 2 : 0; }
   function nmNumber(x) { var s = String(Math.round(x * 10) / 10); return lang === 'es' ? s.replace('.', ',') : s; }
 
+  // ---------------------------------------------------------------- "Regents practice" (six improvements, Part 3, item 6)
+  // StepCheckRegents (src/regents.js; numbers in the `regents` section of src/tree-config.js) decides everything: when
+  // the button is offered, which questions a set holds, whether a pick is right and which mistake leads to another
+  // choice, how many credits shown work would likely earn, the flow of a set and its end screen. This section shows
+  // it. The way in is one button under the "Regents ready" bar on the tree tab (never a new tab or pill), with the real
+  // number of questions and the "Mix in every topic" switch. A set runs on the Practice tab in its own panel
+  // (#regents, in place of "Pick a problem"): a multiple-choice question is the panel itself; a question with shown
+  // work is the usual sheet under it, checked as any problem is (state.topic 'regents', the item as the sheet's
+  // problem through practice() and rgBank), with "How this would earn credit" after each of the student's checks
+  // (#rg-after) and the grid for a graph item. A question's words are its `story` (the engine's `text` of such an item
+  // is never shown anywhere: it can hold the key), a choice's are its `text`, in the place the visit's seed gives it;
+  // no key, mistake id or item id is on the page, in a label or in an attribute. Credits: a right FIRST pick earns a
+  // multiple-choice item's credits and counts as a guessable problem does (the 'solved' event with `guess`); shown
+  // work keeps the most credits a check showed. Nothing is ever taken away, nothing is timed, and no number on a scale
+  // is ever shown. The set, its record (ids, counts and true / false), the lines typed for a question left for later
+  // and the set counter live in this page's memory only (RGS): never stored, and the class totals hear "custom" with
+  // their usual five fields. Teacher text (English only): one clause under the hand-off card's Details and the rows
+  // in the tutor view.
+  var RG = window.StepCheckRegents, RGI = (window.StepCheckRegentsItems && window.StepCheckRegentsItems.items) || [], RGREF = window.StepCheckRegentsReference || null;
+  var RGS = { n: 0, seed: 0, mix: false, set: null, flow: null, prob: null, sheetId: null, lines: {}, best: {}, pick: {}, msg: null, sheetOpen: null, toolOpen: false, hist: [], preview: null, flip: false };
+  var RG_PART = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
+  function rgReady() { return !!(RG && RGI.length && progReady() && GM); }
+  function rgCfg() { return (RG && RG.config) || {}; }
+  function rgOn() { return state.topic === 'regents' && !!RGS.flow; }
+  function rgView() { return RGS.flow ? RG.view(RGS.flow) : null; }
+  // the question on the page now (type: 'mc' or 'cr' to ask for that kind only), or null
+  function rgItem(type) {
+    if (!rgOn()) return null;
+    var v = rgView(), item = v && v.phase === 'item' ? RGS.set.items[v.index] : null;
+    return item && (!type || item.type === type) ? item : null;
+  }
+  // the sheet's problem while a question with shown work is open: practice() answers with it (and with nothing else),
+  // so the sheet, the hints, the skills and the progress key (the item's id) work as for a bank problem
+  function rgBank(id) { return state.topic === 'regents' && RGS.prob && RGS.prob.id === id ? RGS.prob : null; }
+  function rgProblemOf(item) {
+    var p = { id: item.id, topic: 'regents', text: item.text, skills: (item.skills || []).slice(), solution: (item.solution || []).slice() };
+    if (item.textEs) p.textEs = item.textEs;
+    // a story is what the student reads; the engine's text stays hidden, like a bank word problem's equation
+    if (item.story) { p.title = ''; p.story = item.story; p.storyEs = item.storyEs; p.target = item.text; }
+    return p;
+  }
+  function rgCheckOpts() { var item = rgItem('cr'); return item ? RG.checkOpts(item) : undefined; }
+  function rgClassProblem() { return RG ? RG.classProblem() : 'custom'; }
+  function rgSeed() {
+    if (!RGS.seed) { var fixed = rgCfg().seed; RGS.seed = typeof fixed === 'number' && fixed > 0 ? fixed : Math.floor(Math.random() * 2147483646) + 1; }
+    return RGS.seed;
+  }
+  function rgStatusOf(id) { try { return PG.status(tree.cat, tree.prog, id, today()); } catch (e) { return null; } }
+  function rgDoneCount() { return tree.cat.ids.filter(function (id) { return isDoneId(id) && tree.cat.byId[id].canFinish; }).length; }
+  function rgOffered() { return rgReady() && (!!RGS.flow || RG.offered(rgDoneCount())); }
+  // a set still has questions to go (stopped for now, or left for another topic): the button goes back to it
+  function rgUnderWay() { var v = rgView(); return !!v && v.left > 0; }
+  // the set the button would start now (the title shows its real number of questions); kept while nothing it is drawn
+  // from changes
+  function rgPreview() {
+    var n = RGS.n + 1, sig = n + '|' + (RGS.mix ? 1 : 0) + '|' + tree.cat.ids.map(rgStatusOf).join(',');
+    if (RGS.preview && RGS.preview.sig === sig) return RGS.preview.set;
+    var set = RG.set({ items: RGI, seed: rgSeed(), statusOf: rgStatusOf, mixAll: RGS.mix, setNumber: n });
+    RGS.preview = { sig: sig, set: set };
+    return set;
+  }
+  function rgCountWords(n) { return n === 1 ? t('rg-count-one') : t('rg-count', { n: n }); }
+  function rgSay(text) {
+    var el = $('rg-live');
+    if (!el || !text) return;
+    RGS.flip = !RGS.flip;   // the same words twice in a row are still read
+    el.textContent = text + (RGS.flip ? ' ' : '');
+  }
+  // an open hand-off card follows the set (its clause under Details)
+  function rgChanged() { if (RGS.n > 0) RGS.hist[RGS.n - 1] = RGS.flow; if (state.hoOpen) renderSession(); }
+
+  // ---- the way in: under the "Regents ready" bar (renderGame)
+  function rgEntry() {
+    if (!rgOffered()) return null;
+    var box = h('div', { class: 'rg-entry', id: 'rg-entry' }), v = rgView(), going = rgUnderWay();
+    var set = going ? null : rgPreview(), count = going ? v.count : set.count;
+    var btn = h('button', { type: 'button', class: 'btn btn--ghost rg-entry__btn', id: 'rg-start', 'aria-describedby': 'rg-open-note', 'aria-disabled': !going && !count ? 'true' : null, onclick: function () { if (going || count) rgStart(); } },
+      h('span', { class: 'rg-entry__icon', 'aria-hidden': 'true', text: '✎' }), h('span', { class: 'rg-entry__name', text: t('rg-open') }),
+      h('span', { class: 'rg-entry__count', id: 'rg-entry-count', text: going ? t('rg-progress', { n: Math.max(1, v.number || (v.count - v.left + 1)), count: v.count }) : rgCountWords(count) }));
+    box.appendChild(btn);
+    box.appendChild(h('p', { class: 'field-note rg-entry__note', id: 'rg-open-note', text: t('rg-open-note') }));
+    if (going) return box;
+    // "Mix in every topic": a switch. When her own skills give too few questions the set mixes by itself, and says so
+    var auto = !!set.autoMix, sw = h('input', { type: 'checkbox', role: 'switch', id: 'rg-mix', class: 'rg-switch__input', 'aria-describedby': 'rg-mix-note' + (auto ? ' rg-entry-line' : ''), disabled: auto ? true : null });
+    sw.checked = RGS.mix || auto;
+    sw.addEventListener('change', function () { RGS.mix = sw.checked; renderGame(); var again = $('rg-mix'); if (again) again.focus(); });
+    box.appendChild(h('label', { class: 'rg-switch', for: 'rg-mix' }, sw, h('span', { class: 'rg-switch__track', 'aria-hidden': 'true' }), h('span', { class: 'rg-switch__words', text: t('rg-mix') })));
+    box.appendChild(h('p', { class: 'field-note rg-entry__note', id: 'rg-mix-note', text: t('rg-mix-note') }));
+    var line = !count ? t('rg-none') : auto ? t('rg-short-mix') : set.short ? t('rg-short', { n: count }) : '';
+    if (line) box.appendChild(h('p', { class: 'rg-entry__line', id: 'rg-entry-line', text: line }));
+    return box;
+  }
+  function rgStart() {
+    if (!rgReady()) return;
+    if (rgUnderWay()) { rgResume(); return; }
+    var set = rgPreview();
+    if (!set.count) return;
+    RGS.n++;
+    RGS.set = set; RGS.flow = RG.init(set);
+    RGS.lines = {}; RGS.best = {}; RGS.pick = {}; RGS.msg = null; RGS.preview = null;
+    rgChanged();
+    rgOpen();
+  }
+  function rgResume() {
+    if (RGS.flow.phase !== 'item') { var out = RG.step(RGS.flow, { type: 'keep-going' }); RGS.flow = out.state; rgChanged(); }
+    rgOpen();
+  }
+  // the Practice tab, the question the set is at (or its end screen), focus on its heading
+  function rgOpen() {
+    showView('practice');
+    rgShow();
+    rgFocusTitle();
+  }
+  function rgFocusTitle() {
+    var sec = $('regents'), tt = $('rg-title');
+    if (sec && sec.scrollIntoView) sec.scrollIntoView({ block: 'start' });
+    if (tt) tt.focus({ preventScroll: true });
+  }
+  // the lines typed for a question go with it when the sheet moves on to something else (resetWork calls this first),
+  // and come back when the question is shown again this visit
+  function rgKeepLines() {
+    if (!RGS.sheetId) return;
+    if (problemKey() !== RGS.sheetId) { RGS.lines[RGS.sheetId] = state.lines.slice(); RGS.sheetId = null; }
+  }
+  function rgShow() {
+    var v = rgView();
+    if (!v) return;
+    raCancel(); glClose(false);
+    var item = v.phase === 'item' ? RGS.set.items[v.index] : null, cr = !!item && item.type === 'cr';
+    state.topic = 'regents'; state.customLike = null;
+    RGS.prob = cr ? rgProblemOf(item) : null;
+    state.problemId = item ? item.id : 'rg-end';
+    var kept = cr && RGS.lines[item.id] && RGS.lines[item.id].some(function (l) { return String(l || '').trim(); }) ? RGS.lines[item.id] : null;
+    resetWork(kept || ['']);
+    RGS.sheetId = cr ? item.id : null;
+    RGS.msg = null;
+    var live = $('rg-live');
+    if (live) live.textContent = '';   // what was said about the question before does not stay behind
+    renderAll();
+    if (kept) runCheck({ auto: true });   // the marks come back with the lines; not one of the student's checks
+  }
+  function rgNext() {
+    if (!rgItem()) return;
+    var out = RG.step(RGS.flow, { type: 'next' });
+    RGS.flow = out.state; rgChanged();
+    rgShow(); rgFocusTitle();
+  }
+  function rgStop() {
+    if (!rgItem()) return;
+    var out = RG.step(RGS.flow, { type: 'stop' });
+    RGS.flow = out.state; rgChanged();
+    rgShow(); rgFocusTitle();
+  }
+  // from the end screen: back to the first question left, or a new set (with the switch as it stands)
+  function rgKeepGoing() {
+    if (!rgOn() || RGS.flow.phase !== 'done') return;
+    var out = RG.step(RGS.flow, { type: 'keep-going' }), fresh = out.effects.some(function (fx) { return fx.type === 'new-set'; });
+    if (fresh) { RGS.preview = null; rgStart(); return; }
+    RGS.flow = out.state; rgChanged();
+    rgShow(); rgFocusTitle();
+  }
+  function rgClose() {
+    var first = D.topics[0].id;
+    selectTopic(first);
+    var tb = $('tab-' + first);
+    if (tb) tb.focus();
+  }
+
+  // ---- a multiple-choice pick
+  function rgOrder(item) { return RG.choiceOrder(item, rgSeed()); }
+  function rgPickState(id) { return RGS.pick[id] || (RGS.pick[id] = { tried: {}, last: null, done: [], xp: 0 }); }
+  // the mistake's own question (hint 1), with "that choice" and "the problem" for its line names; only when it passes
+  // the leak guard for this question
+  function rgMistakeQuestion(item, mistake) {
+    var q = '';
+    try { q = cap(String(mistakeText(mistake, 'question') || '').replace(/\{n\}/g, t('rg-mc-n')).replace(/\{p\}/g, t('rg-mc-p'))); } catch (e) { q = ''; }
+    if (!q) return '';
+    try {
+      var P = S.analyzeProblem(item.text);
+      if (!P || !P.ok || S.leakCheck(q, P, item.story ? { model: item.text } : undefined)) return '';
+    } catch (e2) { return ''; }
+    return q;
+  }
+  function rgPickWords(item, P) {
+    var L = P.last, out = [];
+    if (!L) return out;
+    if (L.right && L.first) {
+      out.push(t('rg-mc-right', { n: item.credits }));
+      P.done.forEach(function (id) { out.push(t('tree-fb-done', { skill: skillName(id) })); });
+      if (P.xp) out.push(t('game-xp', { n: P.xp }));
+    } else if (L.right) out.push(t('rg-mc-later'));
+    else {
+      var what = L.mistake && T.en['mt-' + L.mistake] ? t('mt-' + L.mistake) : '';
+      if (what) out.push(t('rg-mc-miss', { what: what }));
+      var q = L.mistake ? rgMistakeQuestion(item, L.mistake) : '';
+      if (q) out.push(q);
+      out.push(t('rg-mc-again'));
+    }
+    return out;
+  }
+  function rgPick(pos) {
+    var item = rgItem('mc'), v = rgView();
+    if (!item || !v.canPick) return;
+    var P = rgPickState(item.id), orig = rgOrder(item)[pos];
+    if (P.tried[pos] || orig == null) return;
+    var res = RG.mc(item, orig, v.tries === 0), out = RG.step(RGS.flow, { type: 'pick', choice: orig });
+    if (!res.ok) return;
+    RGS.flow = out.state;
+    P.tried[pos] = true;
+    P.last = { pos: pos, right: res.right, first: res.firstTry, mistake: res.mistake };
+    // the class totals: the question counts once it is tried, finished once the right choice is picked (five fields)
+    var A = state.attempt, skills = (item.skills || []).slice();
+    if (A && A.key === problemKey()) {
+      A.counted = true;
+      if (!res.right && res.mistake) A.mistakes[res.mistake] = true;
+      if (res.right && !A.done) { A.done = true; reportAttempt('finished'); }
+    }
+    // the tree: a try, then a right pick as a guessable problem's solve (toward done only when it was the first pick),
+    // or the pick's mistake as a flagged check and a stumble on its home skill
+    if (progReady()) {
+      if (A && A.key === problemKey() && !A.attempted) { A.attempted = true; progSend({ type: 'attempt', key: item.id, skills: skills }); }
+      if (res.right) {
+        var changes = progSend({ type: 'solved', key: item.id, skills: skills, help: [], guess: res.progress.guess });
+        if (res.firstTry) {
+          var g = gameReady() ? gameSolved(skills, true, changes) : null;
+          P.done = changes.filter(function (c) { return c.now === 'done'; }).map(function (c) { return c.id; });
+          P.xp = g ? g.xp : 0;
+        }
+      } else {
+        progSend({ type: 'flagged', key: item.id, skills: skills });
+        var home = res.mistake ? D.skillOfMistake(res.mistake) : null;
+        if (home) progSend({ type: 'stumble', id: home, flagged: skills.indexOf(home) >= 0 });
+      }
+    }
+    rgChanged();
+    rgRender();
+    var go = res.right ? $('rg-next') : document.querySelector('#rg-choices [data-choice="' + pos + '"]');
+    if (go) go.focus();
+    rgSay(rgPickWords(item, P).join(' '));
+  }
+
+  // ---- shown work: after each of the student's checks, how the sheet would likely earn credit (runCheck calls this)
+  function rgChecked(r, opts) {
+    var item = rgItem('cr');
+    if (!item || (opts && opts.auto) || !r || !r.ok) return;
+    var c = null;
+    try { c = RG.credit(item, r, linesToCheck()); } catch (e) { c = null; }
+    if (!c) return;
+    var out = RG.step(RGS.flow, { type: 'checked', credit: c });
+    RGS.flow = out.state;
+    var best = RGS.best[item.id];
+    if (!best || c.earned >= best.earned) RGS.best[item.id] = c;   // as the record does: the most credits a check showed
+    RGS.msg = { id: item.id, credit: c };
+    rgChanged();
+  }
+  function rgTeacherWords(c) {
+    var tl = RG.teacherLine(c);
+    if (!tl) return '';
+    return t(tl.key, { n: tl.params.n, what: tl.ids.map(function (id) { return t('rg-tc-' + id); }).join(t('rg-tc-and')) });
+  }
+  // #rg-after, under the feedback: the credit sentence (a status, drawn again only when its words change), then
+  // "Next question" and "Stop for now"
+  function rgAfterRender() {
+    var box = $('rg-after');
+    if (!box) return;
+    var item = rgItem('cr'), v = item ? rgView() : null;
+    if (!item) { if (!box.hidden || box.firstChild) { box.hidden = true; clear(box); box.removeAttribute('data-sig'); box.removeAttribute('data-at'); } return; }
+    var M = RGS.msg && RGS.msg.id === item.id && !state.stale && state.result ? RGS.msg : null;
+    var m = M ? RG.message(M.credit) : null, words = m ? t(m.key, m.params) : '', teach = M && words ? rgTeacherWords(M.credit) : '';
+    // (the question by its place in the set, never by its id: nothing on the page names an item)
+    var at = lang + '|' + RGS.n + '|' + v.index, sig = [at, words, teach, v.last ? 1 : 0].join('|');
+    box.hidden = false;
+    if (box.getAttribute('data-sig') === sig && box.firstChild) return;
+    var fresh = box.getAttribute('data-at') !== at || !$('rg-credit') || !$('rg-nav-work');
+    box.setAttribute('data-sig', sig);
+    if (fresh) {
+      box.setAttribute('data-at', at);
+      clear(box);
+      box.appendChild(h('div', { class: 'rg-credit', id: 'rg-credit', role: 'status' }));
+      box.appendChild(h('div', { class: 'rg-nav', id: 'rg-nav-work' }));
+    }
+    var cred = clear($('rg-credit')), nav = $('rg-nav-work');
+    cred.className = 'rg-credit' + (words ? ' is-on' : '');
+    if (words) {
+      var key = M.credit.key;
+      cred.setAttribute('data-level', key === 'full' ? 'full' : key === 'teacher' ? 'teacher' : M.credit.earned > 0 ? 'some' : 'none');
+      cred.appendChild(h('h3', { class: 'rg-credit__h', text: t('rg-credit-h') }));
+      cred.appendChild(h('p', { class: 'rg-credit__msg', id: 'rg-credit-msg' }, h('span', { class: 'rg-credit__icon', 'aria-hidden': 'true', text: key === 'full' ? '✓' : '◆' }), h('span', { text: words })));
+      if (teach) cred.appendChild(h('p', { class: 'rg-credit__teacher', id: 'rg-credit-teacher' }, h('span', { class: 'rg-credit__icon', 'aria-hidden': 'true', text: '✎' }), h('span', { text: teach })));
+    } else cred.removeAttribute('data-level');
+    // the buttons stay the same nodes while the question is the same (focus stays where it is)
+    if (fresh || nav.getAttribute('data-last') !== (v.last ? '1' : '0')) {
+      clear(nav);
+      nav.setAttribute('data-last', v.last ? '1' : '0');
+      nav.appendChild(h('button', { type: 'button', class: 'btn btn--primary rg-btn', id: 'rg-next', onclick: rgNext }, t(v.last ? 'rg-finish' : 'rg-next')));
+      nav.appendChild(h('button', { type: 'button', class: 'btn btn--quiet rg-btn', id: 'rg-stop', onclick: rgStop }, t('rg-stop')));
+    }
+  }
+  // under the problem line: a multi-step question's numbered tasks (renderProblemLine calls this)
+  function rgProblemExtras() {
+    var box = $('rg-tasks');
+    if (!box) return;
+    var item = rgItem('cr'), tasks = item ? (lang === 'es' && item.tasksEs ? item.tasksEs : item.tasks) : null;
+    clear(box);
+    box.hidden = !(tasks && tasks.length);
+    if (state.topic === 'regents') $('btn-sample').disabled = true;   // a question has no sample work
+    if (box.hidden) return;
+    box.appendChild(h('h3', { class: 'rg-tasks__h', id: 'rg-tasks-h', text: t('rg-tasks-h') }));
+    var ol = h('ol', { class: 'rg-tasks__list', 'aria-labelledby': 'rg-tasks-h' });
+    tasks.forEach(function (x) { ol.appendChild(h('li', null, mathNodes(x, true))); });
+    box.appendChild(ol);
+  }
+  // renderTopicBody: nothing to pick while a set is on; the sheet and the feedback show for shown work only
+  function rgTopicBody() {
+    var cr = !!rgItem('cr');
+    $('work').hidden = !cr;
+    $('feedback').hidden = !cr;
+  }
+
+  // ---- the formula sheet: our own layout of NYSED's reference sheet (data/regents-reference.json), a real list under
+  // headings; each formula also has its words for a screen reader. level: the heading level of its title.
+  function rgSheetOpenNow() { return RGS.sheetOpen == null ? window.innerWidth >= (rgCfg().sheetClosedBelowPx || 0) : RGS.sheetOpen; }
+  function rgSheet(pre, level) {
+    var es = lang === 'es', R = RGREF;
+    var box = h('section', { class: 'rg-ref', id: pre + '-sheet', 'aria-labelledby': pre + '-sheet-title' }, h('h' + level, { class: 'rg-ref__title', id: pre + '-sheet-title', text: t('rg-sheet-title') }));
+    R.groups.forEach(function (g) {
+      box.appendChild(h('h' + (level + 1), { class: 'rg-ref__group', text: es && g.labelEs ? g.labelEs : g.label }));
+      var ul = h('ul', { class: 'rg-ref__list' });
+      g.entries.forEach(function (e) {
+        ul.appendChild(h('li', { class: 'rg-ref__entry', 'data-ref': e.id },
+          h('span', { class: 'rg-ref__label', text: (es && e.labelEs ? e.labelEs : e.label) + ':' }), ' ',
+          h('span', { class: 'rg-ref__formula', role: 'math', 'aria-label': es && e.wordsEs ? e.wordsEs : e.words, text: es && e.formulaEs ? e.formulaEs : e.formula })));
+      });
+      box.appendChild(ul);
+    });
+    box.appendChild(h('p', { class: 'field-note rg-ref__source' },
+      h('a', { class: 'rg-ref__link', href: R.source.url, target: '_blank', rel: 'noopener', text: t('rg-sheet-link') }), ' ',
+      h('span', { text: (es && R.source.linkLabelEs ? R.source.linkLabelEs : R.source.linkLabel) + '.' })));
+    return box;
+  }
+  function rgSheetBox(pre, level, open, toggle) {
+    if (!RGREF || !RGREF.groups) return null;
+    var wrap = h('div', { class: 'rg-sheet', id: pre + '-box' });
+    wrap.appendChild(h('button', { type: 'button', class: 'btn btn--ghost rg-btn rg-sheet__toggle', id: pre + '-toggle', 'aria-expanded': open ? 'true' : 'false', 'aria-controls': open ? pre + '-sheet' : null, onclick: toggle },
+      h('span', { 'aria-hidden': 'true', text: open ? '▾ ' : '▸ ' }), t(open ? 'rg-sheet-hide' : 'rg-sheet-show')));
+    if (open) wrap.appendChild(rgSheet(pre, level));
+    return wrap;
+  }
+  // in the toolbox on the tree tab (renderGame): there for every student, closed until asked for
+  function rgToolSheet(el) {
+    var box = rgSheetBox('rg-tool', 4, RGS.toolOpen, function () { RGS.toolOpen = !RGS.toolOpen; renderGame(); var b = $('rg-tool-toggle'); if (b) b.focus(); });
+    if (box) el.appendChild(box);
+  }
+
+  // ---- the panel: one question, or the end screen. Drawn again only when what it shows changes, so focus stays put.
+  function rgRender() {
+    var sec = $('regents'), pick = $('pick-title') ? $('pick-title').parentNode : null;
+    if (!sec) return;
+    var on = rgOn();
+    sec.hidden = !on;
+    if (pick) pick.hidden = on;
+    if (!on) { if (sec.firstChild) { clear(sec); sec.removeAttribute('data-sig'); } rgAfterRender(); return; }
+    var v = rgView(), item = rgItem(), P = item && item.type === 'mc' ? rgPickState(item.id) : null;
+    var open = rgSheetOpenNow();
+    var sig = [lang, RGS.n, v.phase, v.index, v.tries, v.right ? 1 : 0, v.left, open ? 1 : 0, P ? Object.keys(P.tried).join('.') : '', v.phase === 'done' ? JSON.stringify(RGS.flow.items.map(function (x) { return [x.earned, x.tries, x.passed ? 1 : 0]; })) : ''].join('|');
+    if (sec.getAttribute('data-sig') === sig) { rgAfterRender(); return; }
+    sec.setAttribute('data-sig', sig);
+    var body = $('rg-body'), live = $('rg-live');
+    if (!body) {
+      body = h('div', { class: 'rg-body', id: 'rg-body' });
+      live = h('p', { class: 'sr-only', id: 'rg-live', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
+      sec.appendChild(body); sec.appendChild(live);
+    }
+    clear(body);
+    sec.setAttribute('data-phase', v.phase === 'item' ? item.type : 'end');
+    body.appendChild(h('p', { class: 'eyebrow rg-eyebrow', id: 'rg-eyebrow' }, h('span', { text: t('rg-open') }), ' · ', h('span', { id: 'rg-count', text: rgCountWords(v.count) })));
+    if (v.phase === 'item') rgRenderItem(body, v, item, P, open); else rgRenderEnd(body);
+    rgAfterRender();
+  }
+  function rgRenderItem(body, v, item, P, open) {
+    body.appendChild(h('h2', { class: 'rg-title', id: 'rg-title', tabindex: '-1', text: t('rg-progress', { n: v.number, count: v.count }) }));
+    body.appendChild(h('p', { class: 'rg-part', id: 'rg-part', text: t(item.type === 'mc' ? 'rg-part-mc' : 'rg-part-cr', { n: item.credits }) }));
+    var notes = h('div', { class: 'rg-notes' });
+    if (v.calculator) notes.appendChild(h('p', { class: 'rg-note', id: 'rg-calc-item' }, h('span', { class: 'rg-note__icon', 'aria-hidden': 'true', text: '▦ ' }), t('rg-calc-item')));
+    if (v.grid) notes.appendChild(h('p', { class: 'rg-note', id: 'rg-grid-item' }, h('span', { class: 'rg-note__icon', 'aria-hidden': 'true', text: '▦ ' }), t('rg-grid-item')));
+    // the piece of credit the app can't check is said up front too: the student writes it on paper for her teacher
+    var teach = item.type === 'cr' ? rgTeacherWords(RG.credit(item, null)) : '';
+    if (teach) notes.appendChild(h('p', { class: 'rg-note rg-note--teacher', id: 'rg-teacher-note' }, h('span', { class: 'rg-note__icon', 'aria-hidden': 'true', text: '✎ ' }), teach));
+    if (notes.firstChild) body.appendChild(notes);
+    var sheet = rgSheetBox('rg-item', 3, open, function () { RGS.sheetOpen = !rgSheetOpenNow(); rgRender(); var b = $('rg-item-toggle'); if (b) b.focus(); });
+    if (sheet) body.appendChild(sheet);
+    if (item.type === 'mc') {
+      // the question's own words, never the engine's text; the choices in the place the visit's seed gives each
+      body.appendChild(h('p', { class: 'rg-question story', id: 'rg-question' }, mathNodes(lang === 'es' && item.storyEs ? item.storyEs : item.story || '', true)));
+      body.appendChild(h('p', { class: 'rg-ask', id: 'rg-ask', text: t('rg-mc-ask') }));
+      var group = h('div', { class: 'rg-choices', id: 'rg-choices', role: 'group', 'aria-label': t('rg-choices-h'), 'aria-describedby': 'rg-question rg-ask' });
+      rgOrder(item).forEach(function (orig, pos) {
+        var c = item.choices[orig], tried = !!P.tried[pos], mine = !!(P.last && P.last.right && P.last.pos === pos), off = tried || v.right;
+        var b = h('button', { type: 'button', class: 'rg-choice' + (mine ? ' is-right' : tried ? ' is-tried' : ''), 'data-choice': String(pos), 'aria-disabled': off ? 'true' : null,
+          onclick: function () { rgPick(pos); } },
+          h('span', { class: 'rg-choice__n', text: '(' + (pos + 1) + ')' }), h('span', { class: 'rg-choice__text' }, mathNodes(lang === 'es' && c.textEs ? c.textEs : c.text, true)));
+        if (mine) b.appendChild(h('span', { class: 'rg-choice__tag' }, h('span', { 'aria-hidden': 'true', text: '✓ ' }), t('rg-mc-yours')));
+        else if (tried) b.appendChild(h('span', { class: 'rg-choice__tag' }, h('span', { 'aria-hidden': 'true', text: '↺ ' }), t('rg-mc-tried')));
+        group.appendChild(b);
+      });
+      body.appendChild(group);
+      var words = rgPickWords(item, P);
+      if (words.length) {
+        var fb = h('div', { class: 'rg-fb' + (P.last.right ? ' rg-fb--right' : ' rg-fb--look'), id: 'rg-fb', 'data-right': P.last.right ? 'true' : 'false' }, h('span', { class: 'rg-fb__icon' }, icon(P.last.right ? 'check' : 'look')));
+        var col = h('div', { class: 'rg-fb__words' });
+        words.forEach(function (w) { col.appendChild(h('p', null, mathNodes(w, true))); });
+        fb.appendChild(col);
+        body.appendChild(fb);
+      }
+      body.appendChild(h('div', { class: 'rg-nav', id: 'rg-nav' },
+        h('button', { type: 'button', class: 'btn ' + (v.right ? 'btn--primary' : 'btn--ghost') + ' rg-btn', id: 'rg-next', onclick: rgNext }, t(v.last ? 'rg-finish' : 'rg-next')),
+        h('button', { type: 'button', class: 'btn btn--quiet rg-btn', id: 'rg-stop', onclick: rgStop }, t('rg-stop'))));
+    }
+    body.appendChild(h('p', { class: 'field-note rg-calc', id: 'rg-calc', text: t('rg-calc') }));
+  }
+  // the end screen, in this order: the questions that earned credit, the skills to practice (each opens on the tree),
+  // the sentences (credits next to the pass line, never a number on a scale), then credits by part behind a switch
+  function rgRenderEnd(body) {
+    var E = RG.ending(RGS.flow), at = {};
+    RGS.flow.items.forEach(function (x, i) { at[x.id] = i; });
+    body.appendChild(h('h2', { class: 'rg-title', id: 'rg-title', tabindex: '-1', text: t(E.stopped ? 'rg-end-title-stopped' : 'rg-end-title') }));
+    var earned = h('section', { class: 'rg-end__part', id: 'rg-end-earned', 'aria-labelledby': 'rg-end-earned-h' }, h('h3', { id: 'rg-end-earned-h', text: t('rg-end-earned-h') }));
+    if (E.earned.length) {
+      var ul = h('ul', { class: 'rg-end__list' });
+      E.earned.forEach(function (x) {
+        var li = h('li', { 'data-n': String(at[x.id] + 1) }, h('span', { class: 'rg-end__icon', 'aria-hidden': 'true', text: '✓ ' }), h('span', { text: t('rg-end-item', { n: at[x.id] + 1, earned: x.earned, of: x.of }) }));
+        // shown work that earned part of its credits: how it would likely be read ("... line 3 has one slip.")
+        var best = RGS.best[x.id], am = best && x.earned < x.of ? RG.message(best, { when: 'after' }) : null;
+        if (am) li.appendChild(h('span', { class: 'rg-end__after', text: ' ' + t(am.key, am.params) }));
+        ul.appendChild(li);
+      });
+      earned.appendChild(ul);
+    } else earned.appendChild(h('p', { id: 'rg-end-earned-none', text: t('rg-end-earned-none') }));
+    body.appendChild(earned);
+    var prac = h('section', { class: 'rg-end__part', id: 'rg-end-practice', 'aria-labelledby': 'rg-end-practice-h' }, h('h3', { id: 'rg-end-practice-h', text: t('rg-end-practice-h') }));
+    if (E.practice.length) {
+      var pl = h('ul', { class: 'rg-end__skills' });
+      E.practice.forEach(function (id) {
+        pl.appendChild(h('li', null, h('button', { type: 'button', class: 'tree-go rg-end__skill', 'data-id': id, 'aria-label': t('rg-end-go', { skill: skillName(id) }), onclick: function () { selectSkill(id, true); } },
+          h('span', { class: 'tree-go__arrow', 'aria-hidden': 'true', text: '→ ' }), h('span', { text: skillName(id) }))));
+      });
+      prac.appendChild(pl);
+    } else prac.appendChild(h('p', { id: 'rg-end-practice-none', text: t('rg-end-practice-none') }));
+    body.appendChild(prac);
+    var lines = h('div', { class: 'rg-end__lines', id: 'rg-end-lines' });
+    E.lines.forEach(function (ln) {
+      if (ln.key === 'rg-end-credits' && !E.total.of) return;   // nothing tried yet: no credits to count
+      lines.appendChild(h('p', { 'data-line': ln.key, text: t(ln.key, ln.params) }));
+    });
+    body.appendChild(lines);
+    var det = h('details', { class: 'rg-end__byparts', id: 'rg-end-parts' }, h('summary', { class: 'rg-end__summary', text: t('rg-end-by-part') }));
+    var bl = h('ul', { class: 'rg-end__list' });
+    E.byPart.forEach(function (p) { bl.appendChild(h('li', { 'data-part': String(p.part), text: t('rg-end-part', { part: RG_PART[p.part] || p.part, earned: p.earned, of: p.of }) })); });
+    det.appendChild(bl);
+    body.appendChild(det);
+    body.appendChild(h('div', { class: 'rg-nav', id: 'rg-nav' },
+      h('button', { type: 'button', class: 'btn btn--primary rg-btn', id: 'rg-keep', onclick: rgKeepGoing }, t(E.left > 0 ? 'rg-keep-going' : 'rg-new-set')),
+      h('button', { type: 'button', class: 'btn btn--quiet rg-btn', id: 'rg-back', onclick: rgClose }, t('rg-back'))));
+  }
+
+  // ---- teacher text (English only; ids, catalog labels, counts and yes / no; memory only)
+  var RG_GUIDE = { 'rough-guide-one-short-set': 'rough guide from one short set' };
+  function rgTried(F) { return !!F && F.items.some(function (x) { return x.tries > 0 || x.passed; }); }
+  // one clause for the hand-off card's Details: the latest set with a question tried
+  function regentsTeacherClause() {
+    if (!RG) return '';
+    var F = null;
+    RGS.hist.forEach(function (x) { if (rgTried(x)) F = x; });
+    if (!F) return '';
+    var S2 = RG.teacherSummary(F);
+    var parts = S2.byPart.map(function (p) { return 'Part ' + (RG_PART[p.part] || p.part) + ': ' + p.tried + ' of ' + p.items + ' tried, ' + p.earned + ' of ' + p.of + ' credits'; }).join('; ');
+    return 'Regents practice, set ' + S2.setNumber + ': ' + S2.tried + ' of ' + S2.items + ' questions tried (' + parts + '); ' + S2.credits.earned + ' of ' + S2.credits.of + ' credits' +
+      (S2.share != null ? ', ' + S2.share + '% next to about ' + S2.passShare + '% to pass (' + (RG_GUIDE[S2.guide] || S2.guide) + ')' : '') +
+      '; skills behind the missed credits: ' + (S2.skills.length ? S2.skills.map(function (x) { return skillNameEn(x.id); }).join('; ') : 'none') + '.';
+  }
+  // the tutor view: every set of the visit, a row per question
+  function regentsTutorRows(el) {
+    if (!RG) return;
+    var sets = RGS.hist.filter(rgTried);
+    el.appendChild(h('h4', { text: 'Regents practice (tutor view only)' }));
+    if (!sets.length) { el.appendChild(h('p', { id: 'rg-tutor-none', text: 'No Regents practice yet this visit.' })); return; }
+    sets.forEach(function (F) {
+      var S2 = RG.teacherSummary(F);
+      el.appendChild(h('p', { class: 'rg-tutor__sum', 'data-set': String(S2.setNumber), text: 'Set ' + S2.setNumber + (S2.mixAll ? ' (every topic mixed in)' : '') + (S2.six ? ' (with a six-credit question)' : '') + ': ' + S2.tried + ' of ' + S2.items + ' questions tried' +
+        (S2.stopped ? ', stopped for now' : S2.done ? ', finished' : ', under way') + '; ' + S2.credits.earned + ' of ' + S2.credits.of + ' credits' +
+        (S2.share != null ? ' (' + S2.share + '%, next to about ' + S2.passShare + '% to pass: ' + (RG_GUIDE[S2.guide] || S2.guide) + ')' : '') +
+        '; multiple choice right on the first pick: ' + S2.firstTry.right + ' of ' + S2.firstTry.of + '; credits a teacher checks: ' + S2.teacherChecks + '; questions where a teacher would decide: ' + S2.decide + '.' }));
+      var table = h('table', { class: 'rg-tutor__table' }, h('thead', null, h('tr', null, h('th', { text: '#' }), h('th', { text: 'Part' }), h('th', { text: 'Skill' }), h('th', { text: 'Kind' }), h('th', { text: 'Tries' }), h('th', { text: 'Credits' }), h('th', { text: 'Mistakes named' }))));
+      var tb = h('tbody');
+      F.items.forEach(function (x, i) {
+        var kind = x.type === 'mc' ? 'multiple choice' + (x.tries ? (x.first === x.of ? ', first pick right' : ', first pick not right') : '') : 'shown work' + (x.grid ? ', on the grid' : '') + (x.calculator ? ', calculator' : '') + (x.teacher ? ', ' + x.teacher + ' for the teacher' : '') + (x.decide ? ', a teacher would decide' : '');
+        tb.appendChild(h('tr', { 'data-n': String(i + 1) }, h('td', { text: String(i + 1) }), h('td', { text: RG_PART[x.part] || String(x.part) }), h('td', { text: x.skill ? skillNameEn(x.skill) : '—' }), h('td', { text: kind }),
+          h('td', { text: x.tries ? String(x.tries) : x.passed ? 'passed' : 'not yet' }), h('td', { text: x.tries || x.passed ? x.earned + ' of ' + x.of : '—' }),
+          h('td', { text: x.mistakes.length ? x.mistakes.map(function (m) { return cap(D.mistakeById(m).label); }).join('; ') : '—' })));
+      });
+      table.appendChild(tb);
+      el.appendChild(h('div', { class: 'table-wrap' }, table));
+    });
+  }
+
   // ---- the tabs
   // fromTree: the tree asked (a tree link being drawn), so it draws itself right after
   function showView(name, focusTab, fromTree) {
@@ -8106,6 +8622,7 @@
     whichTutorRows(el);
     findTutorRows(el);
     reviewTutorRows(el);   // the "Quick review" (Part 2, item 4)
+    regentsTutorRows(el);   // "Regents practice" (Part 3, item 6)
   }
 
   // The words written in shell.html: elements carry data-i18n (text), data-i18n-aria and data-i18n-alt.
@@ -8140,6 +8657,7 @@
     renderExplore(null);
     whichRenderPicker();
     gdRender();   // the grid on the page for a graph problem (Part 4, item 15b)
+    rgRender();   // "Regents practice": its panel, in place of "Pick a problem" while a set is on
   }
 
   function boot() {

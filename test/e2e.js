@@ -4491,6 +4491,768 @@ async function reviewChecks(browser) {
   }
 }
 
+// ------------------------------------------------ 4aa. "Regents practice" (six improvements, Part 3, item 6)
+// A button under the "Regents ready" bar from 8 done skills (never a tab), with the real number of questions and the
+// "Mix in every topic" switch; a set on the Practice tab: multiple choice (a right first pick, a pick that is not
+// right: the mistake's question, the credits as first picked), shown work on the usual sheet with "How this would earn
+// credit" (full work, one slip the rest follows, the answer alone, a four-credit item at two levels, a grid item, a
+// calculator item, a piece the teacher checks), the formula sheet, the calculator line, Stop for now and Keep going,
+// the end screen and its pass-line sentences, the six-credit item in the third set, the short-set rule. No key, markup,
+// mistake id or item id on the page before a pick. Every set here is worked out again in Node with the same rules
+// (src/regents.js) and the same seed, so each check knows which question is on the page without the page saying so.
+// Teacher: the closed card stays five items at 320 px, one clause under Details, the rows in the tutor view. Class
+// totals: five-field "custom" bodies only. Nothing stored. Keyboard only, Spanish, 320 px, dark, forced colors.
+// E2E_ONLY=regents runs these checks alone.
+async function regentsChecks(browser) {
+  const RGN = require('../src/regents.js'), STR = require('../src/strings.js'), SCODE = require('../src/savecode.js'), ENG = require('../src/engine.js'), PDATA = require('../src/problems.js');
+  const GEN = require('../scripts/regents-gen.js'), ITEMS = require('../data/regents-items.json').items, REF = require('../data/regents-reference.json'), RCFG = require('../src/tree-config.js').regents;
+  const SKILLS = require('../data/skills.json');
+  const SK = (id) => SKILL_NAME[id].replace(/\s*\[enrichment\]\s*$/, ''), SKES = (id) => (ES_SKILLS[id] && ES_SKILLS[id].name) || SK(id);
+  const fill = (lg, key, params) => ENG.fillMessage(STR[lg][key], params);
+  const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+  const today = (() => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); })();
+  const codeFor = (done) => SCODE.encode({ day: today, done: done, fresh: Object.fromEntries(done.map((id) => [id, today])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
+  const loadCode = async (page, done) => { if (await page.evaluate(() => document.getElementById('view-tree').hidden)) await page.click('#view-tab-tree'); await page.fill('#save-input', codeFor(done)); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); };
+  // the page's config for one check, set before the button first shows (the page reads the seed once, then)
+  const setCfg = (page, over) => page.evaluate((o) => {
+    const c = window.StepCheckTreeConfig.regents;
+    Object.keys(o).forEach((k) => { if (k === 'set') Object.keys(o.set).forEach((j) => { c.set[j] = o.set[j]; }); else c[k] = o[k]; });
+  }, over);
+  // the same set in Node. With nothing done the set mixes in every topic by itself, so its pool is every question.
+  const nodeSet = (seed, n, over, done, mix) => RGN.set({ items: ITEMS, seed: seed, setNumber: n, mixAll: !!mix, statusOf: (id) => (done && done.indexOf(id) >= 0 ? 'done' : 'locked'), config: over ? { set: over.set || {} } : undefined });
+  const findSeed = (over, pred, n) => { for (let s = 1; s < 6000; s++) { const st = nodeSet(s, n || 1, over, null, false); if (pred(st)) return s; } throw new Error('no seed for ' + JSON.stringify(over)); };
+  const check = (item, lines) => ENG.check(item.text, lines, RGN.checkOpts(item));
+  const creditOf = (item, lines) => RGN.credit(item, check(item, lines), lines);
+  const msgOf = (lg, item, lines) => { const m = RGN.message(creditOf(item, lines)); return m ? fill(lg, m.key, m.params) : ''; };
+  const teacherOf = (lg, c) => { const tl = RGN.teacherLine(c); return tl ? fill(lg, tl.key, { n: tl.params.n, what: tl.ids.map((id) => STR[lg]['rg-tc-' + id]).join(STR[lg]['rg-tc-and']) }) : ''; };
+  const shown = (s) => String(s).replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/\*/g, '·').replace(/-/g, '−').replace(/[\s^()]/g, '');
+  const keyAt = (item) => item.choices.findIndex((c) => c.mistake === null);
+  // where a choice sits on the page (the visit's seed gives each its place)
+  const posOf = (item, seed, orig) => RGN.choiceOrder(item, seed).indexOf(orig);
+  const missWords = (lg, item, orig) => {
+    const m = item.choices[orig].mistake, cat = PDATA.mistakeById(m), q0 = lg === 'es' ? STR.es.mistakes[m][1] : cat.question;
+    const q = cap(q0.replace(/\{n\}/g, STR[lg]['rg-mc-n']).replace(/\{p\}/g, STR[lg]['rg-mc-p']));
+    return [fill(lg, 'rg-mc-miss', { what: STR[lg]['mt-' + m] }), q, STR[lg]['rg-mc-again']];
+  };
+  const watch = (page) => { const sent = []; page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); }); return sent; };
+  const stored = (page) => page.evaluate(async () => {
+    const dbs = window.indexedDB && indexedDB.databases ? await indexedDB.databases() : [];
+    return { local: Object.keys(localStorage).filter((k) => k !== 'stepcheck-teacher'), session: sessionStorage.length, cookie: document.cookie, dbs: dbs.length };
+  });
+  const clean = (s) => s.local.length === 0 && s.session === 0 && s.cookie === '' && s.dbs === 0;
+  // the panel as a person sees it
+  const rg = (page) => page.evaluate(() => {
+    const s = document.getElementById('regents'), tx = (q) => { const e = document.querySelector(q); return e && e.getClientRects().length ? e.textContent : null; }, box = (e) => e.getBoundingClientRect();
+    const a = document.activeElement, after = document.getElementById('rg-after');
+    const vis = (e) => e.getClientRects().length > 0;
+    const btns = Array.from(document.querySelectorAll('#regents button, #regents summary, #regents a, #rg-after button')).filter(vis);
+    return {
+      on: !s.hidden, phase: s.dataset.phase || null, pickHidden: document.getElementById('pick-title').parentNode.hidden, work: !document.getElementById('work').hidden, feedback: !document.getElementById('feedback').hidden,
+      eyebrow: tx('#rg-eyebrow'), count: tx('#rg-count'), title: tx('#rg-title'), part: tx('#rg-part'), question: tx('#rg-question'), ask: tx('#rg-ask'), calc: tx('#rg-calc'), calcItem: tx('#rg-calc-item'), gridItem: tx('#rg-grid-item'), teacherNote: tx('#rg-teacher-note'),
+      choices: Array.from(document.querySelectorAll('#rg-choices .rg-choice')).map((b) => ({ pos: b.dataset.choice, text: b.querySelector('.rg-choice__text').textContent, off: b.getAttribute('aria-disabled') === 'true', cls: b.className, tag: b.querySelector('.rg-choice__tag') ? b.querySelector('.rg-choice__tag').textContent : null, attrs: Array.from(b.attributes).map((x) => x.name).sort().join(','), h: Math.round(box(b).height), type: b.getAttribute('type'), tagName: b.tagName })),
+      group: (() => { const g = document.getElementById('rg-choices'); return g ? { role: g.getAttribute('role'), label: g.getAttribute('aria-label'), described: g.getAttribute('aria-describedby') } : null; })(),
+      fb: document.getElementById('rg-fb') ? Array.from(document.querySelectorAll('#rg-fb .rg-fb__words p')).map((p) => p.textContent) : null, fbRight: document.getElementById('rg-fb') ? document.getElementById('rg-fb').dataset.right : null,
+      live: (document.getElementById('rg-live') || {}).textContent || '',
+      sheetOpen: document.getElementById('rg-item-toggle') ? document.getElementById('rg-item-toggle').getAttribute('aria-expanded') : null, sheetWords: tx('#rg-item-toggle'), sheet: !!document.getElementById('rg-item-sheet'),
+      problem: tx('#problem-line'), tasks: Array.from(document.querySelectorAll('#rg-tasks li')).filter(vis).map((li) => li.textContent), tasksList: (document.querySelector('#rg-tasks ol') || {}).tagName || null, tasksH: tx('#rg-tasks-h'),
+      grid: !document.getElementById('grid-panel').hidden && !!document.getElementById('gd-board'),
+      credit: after && !after.hidden && document.getElementById('rg-credit') && document.getElementById('rg-credit').classList.contains('is-on') ? { h: tx('.rg-credit__h'), msg: tx('#rg-credit-msg span:last-child'), teacher: tx('#rg-credit-teacher span:last-child'), level: document.getElementById('rg-credit').dataset.level, role: document.getElementById('rg-credit').getAttribute('role') } : null,
+      nav: Array.from(document.querySelectorAll('#rg-nav button, #rg-nav-work button')).filter(vis).map((b) => b.id + ':' + b.textContent),
+      sample: document.getElementById('btn-sample').disabled, flagged: Array.from(document.querySelectorAll('#lines .row.is-wrong')).map((r) => r.id),
+      focus: a ? a.id || a.className || a.tagName : null,
+      buttons: btns.map((b) => ({ id: b.id || b.className, h: Math.round(box(b).height), left: Math.round(box(b).left), right: Math.round(box(b).right), words: b.textContent })),
+      pageW: document.documentElement.scrollWidth, winW: window.innerWidth, text: s.textContent
+    };
+  });
+  const end = (page) => page.evaluate(() => {
+    const s = document.getElementById('regents'), tx = (q) => { const e = s.querySelector(q); return e ? e.textContent : null; }, a = document.activeElement;
+    const order = ['rg-end-earned', 'rg-end-practice', 'rg-end-lines', 'rg-end-parts'].map((id) => { const e = document.getElementById(id); return e ? e.getBoundingClientRect().top : null; });
+    const det = document.getElementById('rg-end-parts');
+    return { phase: s.dataset.phase, title: tx('#rg-title'), earnedH: tx('#rg-end-earned-h'), earned: Array.from(s.querySelectorAll('#rg-end-earned li')).map((li) => li.textContent), earnedNone: tx('#rg-end-earned-none'),
+      practiceH: tx('#rg-end-practice-h'), practice: Array.from(s.querySelectorAll('#rg-end-practice button')).map((b) => ({ id: b.dataset.id, words: b.textContent, label: b.getAttribute('aria-label'), h: Math.round(b.getBoundingClientRect().height) })), practiceNone: tx('#rg-end-practice-none'),
+      lines: Array.from(s.querySelectorAll('#rg-end-lines p')).map((p) => p.textContent), order: order,
+      parts: det ? { open: det.open, tag: det.tagName, summary: det.querySelector('summary').textContent, summaryH: Math.round(det.querySelector('summary').getBoundingClientRect().height), rows: Array.from(det.querySelectorAll('li')).map((li) => li.textContent), rowsShown: Array.from(det.querySelectorAll('li')).some((li) => li.checkVisibility()) } : null,
+      nav: Array.from(s.querySelectorAll('#rg-nav button')).map((b) => b.id + ':' + b.textContent), focus: a ? a.id || a.tagName : null, text: s.textContent, work: !document.getElementById('work').hidden,
+      pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
+  });
+  const entry = (page) => page.evaluate(() => {
+    const e = document.getElementById('rg-entry');
+    if (!e) return null;
+    const b = document.getElementById('rg-start'), sw = document.getElementById('rg-mix'), bar = document.querySelector('.hud-ready'), box = (x) => x.getBoundingClientRect();
+    return { btn: b.textContent, name: b.querySelector('.rg-entry__name').textContent, count: document.getElementById('rg-entry-count').textContent, note: document.getElementById('rg-open-note').textContent, btnH: Math.round(box(b).height), tag: b.tagName,
+      underBar: !!bar && bar.parentNode === e.parentNode && box(e).top >= box(bar).bottom - 1, sw: sw ? { checked: sw.checked, disabled: sw.disabled, role: sw.getAttribute('role'), type: sw.type, label: (document.querySelector('label[for="rg-mix"]') || {}).textContent, h: Math.round(box(document.querySelector('label[for="rg-mix"]')).height) } : null,
+      mixNote: (document.getElementById('rg-mix-note') || {}).textContent || null, line: (document.getElementById('rg-entry-line') || {}).textContent || null, text: e.textContent,
+      tabs: Array.from(document.querySelectorAll('#view-tabs [role="tab"]')).length, pills: Array.from(document.querySelectorAll('.pill')).length, topicTabs: Array.from(document.querySelectorAll('#topic-tabs .tab')).map((x) => x.id) };
+  });
+  // every word and attribute on the page outside its scripts and styles: which of these needles are there?
+  const scan = (page, needles) => page.evaluate((list) => {
+    const texts = [], attrs = [];
+    const walk = (el) => {
+      if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;
+      Array.from(el.attributes || []).forEach((a) => attrs.push(a.name + '=' + a.value));
+      Array.from(el.childNodes).forEach((n) => { if (n.nodeType === 3) texts.push(n.nodeValue); else if (n.nodeType === 1) walk(n); });
+    };
+    walk(document.body);
+    const all = texts.join('\n') + '\n' + attrs.join('\n');
+    return list.filter((x) => x && all.indexOf(x) >= 0);
+  }, needles);
+  // what must never be on the page before the pick: the engine's text of a question with its own words (it can hold
+  // the key), the markup, the item's id, each other choice's mistake id, and any mark that tells the choices apart
+  const needlesOf = (item) => ['[key', '[tag', item.id, item.text].concat(item.choices.filter((c) => c.mistake).map((c) => c.mistake));
+  // the names of every attribute inside the Regents panel (none may tell a choice apart or name an item or a mistake)
+  const panelAttrs = (page) => page.evaluate(() => Array.from(new Set(Array.from(document.querySelectorAll('#regents, #regents *, #rg-after, #rg-after *, #rg-tasks, #rg-tasks *')).reduce((a, el) => a.concat(Array.from(el.attributes).map((x) => x.name)), []))).sort());
+  const plainAttrs = (list) => list.every((n) => !/mistake|key|right|answer|item|orig|correct/i.test(n));
+  const typeLines = async (page, lines) => { await page.click('#btn-clear'); for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); };
+  const tabTo = async (page, sel, max) => {
+    for (let i = 0; i < (max || 120); i++) {
+      if (await page.evaluate((q) => !!document.activeElement && document.activeElement.matches(q), sel)) return true;
+      await page.keyboard.press('Tab');
+    }
+    return page.evaluate((q) => !!document.activeElement && document.activeElement.matches(q), sel);
+  };
+  const fits = (v) => v.pageW <= v.winW && v.buttons.every((b) => b.right <= v.winW && b.left >= 0);
+  const tall = (v) => v.buttons.every((b) => b.h >= 44) && v.choices.every((c) => c.h >= 44);
+  const start = async (page) => { if (await page.evaluate(() => document.getElementById('view-tree').hidden)) await page.click('#view-tab-tree'); await page.click('#rg-start'); await page.waitForSelector('#rg-title'); };
+  // a page with one small set of chosen kinds, nothing done (the set mixes in every topic by itself)
+  const small = async (over, pred, opts) => {
+    const seed = findSeed(over, pred), P = await newPage(browser, opts || {});
+    await setCfg(P.page, Object.assign({ seed: seed, minDone: 0 }, over));
+    return Object.assign(P, { seed: seed, set: nodeSet(seed, 1, over, null, false) });
+  };
+  const slipsOf = (item) => (GEN.candidateOf(item).slips || []).map((s) => Object.assign({}, s, { credit: creditOf(item, s.lines) }));
+  const ONE_TWO = { set: { mc: 0, two: 1, four: 0, minGrid: 0 } }, ONE_FOUR = { set: { mc: 0, two: 0, four: 1, minGrid: 0 } };
+
+  // ---- A. the way in: only from 8 done skills, under the "Regents ready" bar, never a tab or a pill
+  const DONE10 = (() => {
+    // ten done skills that give a full set of their own: 6 multiple choice, 2 two-credit, 1 four-credit, one on the grid
+    const have = (id, f) => ITEMS.some((it) => it.skills[0] === id && f(it));
+    const pick = [], add = (f, n) => { SKILLS.forEach((s) => { if (n > 0 && pick.indexOf(s.id) < 0 && f(s.id)) { pick.push(s.id); n--; } }); };
+    add((id) => have(id, (it) => it.part === 2 && it.kind === 'graph'), 1);
+    add((id) => have(id, (it) => it.part === 2 && it.kind === 'plain' && !it.story && !it.calculator), 2);
+    add((id) => have(id, (it) => it.part === 3 && it.kind === 'plain' && !it.story && !it.teacherChecks.length), 2);
+    add((id) => have(id, (it) => it.part === 1), 5);
+    return pick;
+  })();
+  const SEED = 11;
+  {
+    const A = await newPage(browser, {});
+    await setCfg(A.page, { seed: SEED });
+    await A.page.click('#view-tab-tree');
+    ok('regents: with no skill done there is no "Regents practice" button', (await entry(A.page)) === null && await A.page.evaluate(() => !!document.querySelector('.hud-ready')));
+    await loadCode(A.page, DONE10.slice(0, RCFG.minDone - 1));
+    ok('regents: with ' + (RCFG.minDone - 1) + ' skills done there is still none', (await entry(A.page)) === null && (await text(A.page, '#save-note')) === fill('en', 'save-loaded', { n: RCFG.minDone - 1 }));
+    ok('regents, before: the Regents panel is not on the page and "Pick a problem" is', await A.page.evaluate(() => document.getElementById('regents').hidden && !document.getElementById('pick-title').parentNode.hidden && document.getElementById('rg-after').hidden && document.getElementById('rg-tasks').hidden));
+    await loadCode(A.page, DONE10.slice(0, RCFG.minDone));
+    const e = await entry(A.page), tabsBefore = e ? e.topicTabs.length : 0;
+    ok('regents: with ' + RCFG.minDone + ' skills done the "Regents practice" button is there, a real button right under the "Regents ready" bar, at least 44 px tall', !!e && e.tag === 'BUTTON' && e.name === STR.en['rg-open'] && e.underBar && e.btnH >= 44, JSON.stringify(e));
+    const st8 = nodeSet(SEED, 1, null, DONE10.slice(0, RCFG.minDone), false);
+    ok('regents: its title shows the real number of questions ("' + fill('en', st8.count === 1 ? 'rg-count-one' : 'rg-count', { n: st8.count }) + '"), never minutes; the note says nothing is timed', !!e && e.count === fill('en', 'rg-count', { n: st8.count }) && e.note === STR.en['rg-open-note'] && !/minute|min\b|\d+\s*m\b/i.test(e.text), JSON.stringify(e && [e.count, e.text]));
+    ok('regents: "Mix in every topic" is a switch (a checkbox with the switch role), off at first, with its label in words, at least 44 px tall', !!e && !!e.sw && e.sw.role === 'switch' && e.sw.type === 'checkbox' && e.sw.checked === st8.autoMix && e.sw.label === STR.en['rg-mix'] && e.sw.h >= 44 && e.mixNote === STR.en['rg-mix-note'], JSON.stringify(e && e.sw));
+    ok('regents: it is not a new tab or pill: two view tabs, one pill (the AI coach), and no topic tab for it', !!e && e.tabs === 2 && e.pills === 1 && !e.topicTabs.some((x) => /regent|rg/i.test(x)), JSON.stringify(e && [e.tabs, e.pills, e.topicTabs]));
+    ok('regents, the way in: no page errors', A.errors.length === 0, A.errors.join(' | '));
+    await A.ctx.close();
+  }
+
+  // ---- B. a whole set by keyboard only (ten done skills, the student's own set), every kind of answer on the way
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const sent = watch(page);
+    await setCfg(page, { seed: SEED });
+    await loadCode(page, DONE10);
+    const set = nodeSet(SEED, 1, null, DONE10, false), items = set.items;
+    let sim = RGN.init(set);
+    const step = (ev) => { sim = RGN.step(sim, ev).state; };
+    ok('regents set: ten done skills give a set of their own: 6 multiple choice, 2 two-credit, 1 four-credit, at least one on the grid, every question from a done skill', set.count === 9 && !set.autoMix && !set.short && set.slots.map((s) => s.kind).join() === 'mc,mc,mc,mc,mc,mc,two,two,four' && set.grid >= 1 && items.every((it) => DONE10.indexOf(it.skills[0]) >= 0), JSON.stringify(set.slots.map((s) => [s.kind, s.skill, s.grid])));
+    let e = await entry(page);
+    ok('regents set: the button says "9 questions"', !!e && e.count === fill('en', 'rg-count', { n: 9 }) && e.line === null && e.sw.checked === false, JSON.stringify(e));
+    await page.check('#tree-tutor');
+    const hud0 = Number(await text(page, '#hud-xp'));
+    await page.focus('#rg-start');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#rg-title');
+    let v = await rg(page);
+    ok('regents set, keyboard: Enter on the button opens the Practice tab with question 1; focus is on its heading, "Question 1 of 9"', v.on && v.focus === 'rg-title' && v.title === fill('en', 'rg-progress', { n: 1, count: 9 }) && await page.evaluate(() => !document.getElementById('view-practice').hidden), JSON.stringify([v.focus, v.title]));
+    ok('regents set: the set has its own panel in place of "Pick a problem"; a multiple-choice question has no sheet under it', v.pickHidden && v.phase === 'mc' && !v.work && !v.feedback && v.eyebrow === STR.en['rg-open'] + ' · ' + fill('en', 'rg-count', { n: 9 }) && v.part === fill('en', 'rg-part-mc', { n: 2 }), JSON.stringify([v.pickHidden, v.phase, v.work, v.eyebrow, v.part]));
+    ok('regents set: the calculator line is on the question: "' + STR.en['rg-calc'] + '"', v.calc === STR.en['rg-calc'] && STR.en['rg-calc'] === 'You can use a graphing calculator, like on the Regents. If you don’t have one, ask your teacher.', v.calc);
+    ok('regents set: nothing is timed: no clock, no timer and no minutes on the panel', RCFG.timer === false && !/\d+:\d\d|timer|minute/i.test(v.text) && await page.evaluate(() => !document.querySelector('#regents [role="timer"], #regents time')), v.text.slice(0, 200));
+    // -- question 1: what is on the page before any pick
+    const q1 = items[0], k1 = keyAt(q1), order1 = RGN.choiceOrder(q1, SEED);
+    ok('regents choice: the question is its own words (its story), and the four choices are its choices in the order the visit\'s seed gives', shown(v.question) === shown(q1.story) && v.choices.length === 4 && v.choices.map((c) => shown(c.text)).join('|') === order1.map((i) => shown(q1.choices[i].text)).join('|'), JSON.stringify([v.question, v.choices.map((c) => c.text)]));
+    ok('regents choice: four real buttons in a labeled group ("' + STR.en['rg-choices-h'] + '", described by the question), each with its words, each at least 44 px tall, none marked', v.group && v.group.role === 'group' && v.group.label === STR.en['rg-choices-h'] && v.group.described === 'rg-question rg-ask' && v.ask === STR.en['rg-mc-ask'] &&
+      v.choices.every((c) => c.tagName === 'BUTTON' && c.type === 'button' && c.h >= 44 && !c.off && c.tag === null && c.text.trim()) && new Set(v.choices.map((c) => c.attrs)).size === 1 && new Set(v.choices.map((c) => c.cls)).size === 1, JSON.stringify(v.choices));
+    const found1 = await scan(page, needlesOf(q1));
+    const attrs1 = await panelAttrs(page);
+    ok('regents choice: before the pick, no key, no markup, no item id, no mistake id and nothing that tells the choices apart is on the page, in a label or in an attribute', found1.length === 0 && plainAttrs(attrs1), JSON.stringify([found1, attrs1]));
+    // a right first pick, by keyboard
+    ok('regents choice, keyboard: Tab reaches the choices', await tabTo(page, '#rg-choices [data-choice="' + posOf(q1, SEED, k1) + '"]'));
+    await page.keyboard.press('Enter');
+    step({ type: 'pick', choice: k1 });
+    v = await rg(page);
+    ok('regents choice: a right first pick: "That\'s it! On the Regents, this earns 2 credits."; the choice is marked in words ("' + STR.en['rg-mc-yours'] + '"); focus moves to "Next question"', v.fbRight === 'true' && v.fb[0] === fill('en', 'rg-mc-right', { n: 2 }) && v.choices[posOf(q1, SEED, k1)].tag.includes(STR.en['rg-mc-yours']) && v.choices.every((c) => c.off) && v.focus === 'rg-next' && v.live.trim().startsWith(fill('en', 'rg-mc-right', { n: 2 })), JSON.stringify([v.fb, v.focus, v.live]));
+    const XPA = require('../src/tree-config.js').game.xp.solvedAlone;
+    ok('regents choice: a right first pick counts like a solve of a guessable problem: the XP of a problem solved alone ("' + fill('en', 'game-xp', { n: XPA }) + '")', v.fb.indexOf(fill('en', 'game-xp', { n: XPA })) >= 0, JSON.stringify(v.fb));
+    ok('regents choice, keyboard: Enter on "Next question" shows question 2, focus on its heading', (await page.keyboard.press('Enter'), step({ type: 'next' }), (v = await rg(page)).title === fill('en', 'rg-progress', { n: 2, count: 9 }) && v.focus === 'rg-title' && v.fb === null && v.live.trim() === ''), JSON.stringify([v.title, v.focus, v.live]));
+    // -- question 2: a pick that is not right, then the right one
+    const q2 = items[1], k2 = keyAt(q2), w2 = q2.choices.findIndex((c) => c.mistake);
+    const found2 = await scan(page, needlesOf(q2));
+    ok('regents choice: question 2, before the pick: no key, markup or mistake id on the page either', found2.length === 0, JSON.stringify(found2));
+    await tabTo(page, '#rg-choices [data-choice="' + posOf(q2, SEED, w2) + '"]');
+    await page.keyboard.press('Space');
+    step({ type: 'pick', choice: w2 });
+    v = await rg(page);
+    const mw = missWords('en', q2, w2);
+    ok('regents choice: a pick that is not right shows which mistake leads to that choice, with that mistake\'s own question: "' + mw[0] + ' ' + mw[1] + '", then "' + mw[2] + '"', v.fbRight === 'false' && JSON.stringify(v.fb) === JSON.stringify(mw) && v.live.trim() === mw.join(' '), JSON.stringify([v.fb, mw]));
+    ok('regents choice: never "wrong" or "incorrect"; only the choice picked is off ("' + STR.en['rg-mc-tried'] + '"), focus stays on it, and no other choice is marked', !/wrong|incorrect|failed/i.test(v.text) && v.choices.filter((c) => c.off).length === 1 && v.choices[posOf(q2, SEED, w2)].off && v.choices[posOf(q2, SEED, w2)].tag.includes(STR.en['rg-mc-tried']) && v.choices.filter((c) => c.tag).length === 1 && /rg-choice/.test(v.focus), JSON.stringify([v.choices, v.focus]));
+    await page.keyboard.press('Enter');   // the same choice again: nothing happens
+    ok('regents choice: the choice already tried does nothing when pressed again', JSON.stringify((await rg(page)).fb) === JSON.stringify(mw));
+    await tabTo(page, '#rg-choices [data-choice="' + posOf(q2, SEED, k2) + '"]');
+    if (!(await page.evaluate((p) => document.activeElement.matches('#rg-choices [data-choice="' + p + '"]'), posOf(q2, SEED, k2)))) await page.focus('#rg-choices [data-choice="' + posOf(q2, SEED, k2) + '"]');
+    await page.keyboard.press('Enter');
+    step({ type: 'pick', choice: k2 });
+    v = await rg(page);
+    ok('regents choice: the right choice on a later pick: "' + STR.en['rg-mc-later'] + '"; the credits stay as first picked (no XP, nothing earned)', v.fbRight === 'true' && v.fb.length === 1 && v.fb[0] === STR.en['rg-mc-later'] && RGN.view(sim).earned === 0, JSON.stringify(v.fb));
+    await page.click('#rg-next'); step({ type: 'next' });
+    // -- question 3: a pick that is not right, then on with no right pick
+    const q3 = items[2], w3 = q3.choices.findIndex((c) => c.mistake);
+    await page.click('#rg-choices [data-choice="' + posOf(q3, SEED, w3) + '"]'); step({ type: 'pick', choice: w3 });
+    v = await rg(page);
+    ok('regents choice: by mouse too: the mistake\'s question for that choice; "Next question" is there before any right pick', JSON.stringify(v.fb) === JSON.stringify(missWords('en', q3, w3)) && v.nav.join() === 'rg-next:' + STR.en['rg-next'] + ',rg-stop:' + STR.en['rg-stop'], JSON.stringify([v.fb, v.nav]));
+    await page.click('#rg-next'); step({ type: 'next' });
+    // -- questions 4 to 6: right first picks; the tree hears them
+    for (let i = 3; i < 6; i++) {
+      const it = items[i];
+      await page.click('#rg-choices [data-choice="' + posOf(it, SEED, keyAt(it)) + '"]'); step({ type: 'pick', choice: keyAt(it) });
+      await page.click('#rg-next'); step({ type: 'next' });
+    }
+    ok('regents choice: the right choice is not always in the same place', new Set(items.slice(0, 6).map((it) => posOf(it, SEED, keyAt(it)))).size > 1);
+    const meta = async (id) => { await treeShow(page, id); const m = await page.$eval('#tree-explorer .tree-node[data-id="' + id + '"]', (b) => (b.querySelector('.tree-node__meta') || {}).textContent || ''); await page.click('#view-tab-practice'); return m; };
+    // (right first picks so far: questions 1, 4, 5 and 6)
+    const cleanOf = (id) => [0, 3, 4, 5].filter((i) => items[i].skills[0] === id).length, said = (m) => { const x = /(\d+) clean/.exec(m); return x ? Number(x[1]) : 0; };
+    const m1 = await meta(q1.skills[0]), m2 = await meta(q2.skills[0]), m3 = await meta(q3.skills[0]);
+    ok('regents choice: four right first picks earned the XP of four problems solved alone, and the right pick that came later none', Number(await page.evaluate(() => document.getElementById('hud-xp').textContent)) === hud0 + 4 * XPA, (await page.evaluate(() => document.getElementById('hud-xp').textContent)) + ' / ' + hud0);
+    ok('regents choice: the tree counts a right first pick as a solve with no help for the question\'s skill; a right pick that came later counts toward nothing; a pick that is not right is a flagged check', said(m1) === cleanOf(q1.skills[0]) && said(m1) >= 1 && said(m2) === cleanOf(q2.skills[0]) && said(m3) === cleanOf(q3.skills[0]) && /flagged/.test(m2) && /flagged/.test(m3), JSON.stringify([m1, m2, m3]));
+    // -- question 7: shown work on the usual sheet, by keyboard
+    v = await rg(page);
+    const q7 = items[6], q8 = items[7], q9 = items[8];
+    ok('regents work: question 7 is shown work: "Show your work · 2 credits", the usual sheet and feedback under the panel, no sample work to load', v.phase === 'cr' && v.part === fill('en', 'rg-part-cr', { n: 2 }) && v.work && v.feedback && v.sample === true && v.title === fill('en', 'rg-progress', { n: 7, count: 9 }) && v.nav.join() === 'rg-next:' + STR.en['rg-next'] + ',rg-stop:' + STR.en['rg-stop'] && v.credit === null, JSON.stringify([v.phase, v.part, v.work, v.sample, v.nav, v.credit]));
+    ok('regents work: the problem line shows the question' + (q7.story ? '\'s own words' : ' as the bank shows a problem') + ', and the item\'s id and any hidden text are nowhere on the page', (q7.story ? v.problem.includes(q7.story) : shown(v.problem).includes(shown(q7.text.replace(/^(Solve|Simplify|Factor|Graph)\s+/, '').replace(/\.$/, '')))) && (await scan(page, [q7.id].concat(q7.story ? [q7.text] : []))).length === 0, v.problem + ' / ' + q7.text);
+    const keyLines = async (lines) => {
+      await tabTo(page, '#line-0');
+      for (let i = 0; i < lines.length; i++) {
+        if (i > 0) { await page.keyboard.press('Enter'); await page.keyboard.press('Control+A'); }
+        await page.keyboard.type(lines[i]);
+      }
+      await tabTo(page, '#btn-check');
+      await page.keyboard.press('Enter');
+    };
+    const grid7 = v.grid === (q7.kind === 'graph') && (q7.kind !== 'graph' || (v.gridItem || '').includes(STR.en['rg-grid-item']));
+    await keyLines(q7.solution);
+    step({ type: 'checked', credit: creditOf(q7, q7.solution) });
+    v = await rg(page);
+    ok('regents work, keyboard: the full work typed and checked: "How this would earn credit": "' + msgOf('en', q7, q7.solution) + '"', !!v.credit && v.credit.h === STR.en['rg-credit-h'] && v.credit.msg === msgOf('en', q7, q7.solution) && v.credit.msg === fill('en', 'rg-msg-full', { of: creditOf(q7, q7.solution).of }) && v.credit.level === 'full' && v.credit.role === 'status' && v.flagged.length === 0, JSON.stringify(v.credit));
+    ok('regents work: the usual feedback is there too ("' + STR.en['done-t'] + '"), and naming the skills is not offered inside a set', (await text(page, '#feedback-body')).includes(STR.en['done-t']) && !(await page.$('#nm-offer, .nm-offer')), (await text(page, '#feedback-body')).slice(0, 120));
+    ok('regents work, keyboard: Tab reaches "Next question" under the credit sentence, and Enter shows question 8', await tabTo(page, '#rg-next') && (await page.keyboard.press('Enter'), step({ type: 'next' }), (v = await rg(page)).title === fill('en', 'rg-progress', { n: 8, count: 9 }) && v.focus === 'rg-title' && v.credit === null), JSON.stringify([v.title, v.focus]));
+    // -- question 8: work that earns part of its credits (a planted line of its template, or the answer alone)
+    let gridOk = grid7 && v.grid === (q8.kind === 'graph');
+    const part8 = slipsOf(q8).find((s) => s.credit.earned > 0 && s.credit.earned < s.credit.of), last8 = part8 ? part8.lines : [q8.solution[q8.solution.length - 1]], c8 = creditOf(q8, last8);
+    await keyLines(last8);
+    step({ type: 'checked', credit: c8 });
+    v = await rg(page);
+    ok('regents work: question 8, part of the work: "' + msgOf('en', q8, last8) + '"', !!v.credit && v.credit.msg === msgOf('en', q8, last8) && c8.earned > 0 && c8.earned < c8.of && v.credit.level === 'some', JSON.stringify([v.credit, c8.key, c8.earned, q8.id]));
+    await tabTo(page, '#rg-next'); await page.keyboard.press('Enter'); step({ type: 'next' });
+    // -- question 9: the four-credit question, full work; then the end
+    v = await rg(page);
+    ok('regents work: question 9 is the four-credit one; its last button says "' + STR.en['rg-finish'] + '"', v.part === fill('en', 'rg-part-cr', { n: 4 }) && v.nav[0] === 'rg-next:' + STR.en['rg-finish'], JSON.stringify([v.part, v.nav]));
+    gridOk = gridOk && v.grid === (q9.kind === 'graph');
+    ok('regents set: one question of the set is done on the grid: the page\'s grid shows for it (with "' + STR.en['rg-grid-item'] + '") and for no other question', [q7, q8, q9].some((x) => x.kind === 'graph') && gridOk, JSON.stringify([q7.kind, q8.kind, q9.kind, gridOk]));
+    await keyLines(q9.solution);
+    step({ type: 'checked', credit: creditOf(q9, q9.solution) });
+    v = await rg(page);
+    ok('regents work: the four-credit question with its full work: "' + msgOf('en', q9, q9.solution) + '"', !!v.credit && v.credit.msg === msgOf('en', q9, q9.solution) && v.credit.level === 'full', JSON.stringify(v.credit));
+    await tabTo(page, '#rg-next'); await page.keyboard.press('Enter'); step({ type: 'next' });
+    // -- the end screen
+    let E = await end(page);
+    const X = RGN.ending(sim), at = Object.fromEntries(sim.items.map((x, i) => [x.id, i + 1]));
+    ok('regents end, keyboard: after the last question the end screen shows, focus on its heading "' + STR.en['rg-end-title'] + '"; no sheet under it', E.phase === 'end' && E.title === STR.en['rg-end-title'] && E.focus === 'rg-title' && !E.work, JSON.stringify([E.phase, E.title, E.focus, E.work]));
+    ok('regents end: first the questions that earned credit ("' + STR.en['rg-end-earned-h'] + '"), each with its credits; the question whose right pick came later and the one left are not there', E.earnedH === STR.en['rg-end-earned-h'] && E.earned.length === X.earned.length && X.earned.every((x, i) => E.earned[i].includes(fill('en', 'rg-end-item', { n: at[x.id], earned: x.earned, of: x.of }))) && !E.earned.some((t) => t.includes(fill('en', 'rg-end-item', { n: 2, earned: 0, of: 2 }).slice(0, 11))) && X.earned.length === 7, JSON.stringify([E.earned, X.earned]));
+    const am8 = RGN.message(c8, { when: 'after' });
+    ok('regents end: shown work that earned part of its credits says how it would likely be read: "' + fill('en', am8.key, am8.params) + '"', E.earned.some((t) => t.includes(fill('en', 'rg-end-item', { n: 8, earned: c8.earned, of: c8.of })) && t.includes(fill('en', am8.key, am8.params))) && /^This would likely earn \d of \d credits/.test(fill('en', am8.key, am8.params)), JSON.stringify(E.earned));
+    ok('regents end: then the skills to practice ("' + STR.en['rg-end-practice-h'] + '"): the skills behind the missed credits, each a button at least 44 px tall that says where it goes', E.practiceH === STR.en['rg-end-practice-h'] && E.practice.map((p) => p.id).join() === X.practice.join() && X.practice.length >= 1 && E.practice.every((p) => p.words.includes(SK(p.id)) && p.label === fill('en', 'rg-end-go', { skill: SK(p.id) }) && p.h >= 44), JSON.stringify([E.practice, X.practice]));
+    const creditsLine = fill('en', 'rg-end-credits', { earned: X.total.earned, of: X.total.of, one: 1, outOf: 3 });
+    ok('regents end: then the sentences: "' + creditsLine + '" and "' + STR.en['rg-end-partial'] + '"', E.lines[0] === creditsLine && E.lines[1] === STR.en['rg-end-partial'] && /^You earned \d+ of 20 credits\. On recent Regents, about 1 in 3 credits was enough to pass\.$/.test(creditsLine) && STR.en['rg-end-partial'] === 'Partial work earns credits too. Write what you can on every part.', JSON.stringify(E.lines));
+    ok('regents end: the three parts come in that order, and credits by part wait behind "' + STR.en['rg-end-by-part'] + '" (a native <details>, closed, at least 44 px tall)', E.order.every((y, i) => y !== null && (i === 0 || y > E.order[i - 1])) && !!E.parts && E.parts.tag === 'DETAILS' && E.parts.open === false && E.parts.summary === STR.en['rg-end-by-part'] && E.parts.summaryH >= 44 && !E.parts.rowsShown, JSON.stringify([E.order, E.parts]));
+    ok('regents end: never a number on a scale: no 65, no 82, no percent, no "scale", no "score" and no minutes anywhere on the end screen', !/\b65\b|\b82\b|%|scale|score|minute|grade/i.test(E.text), E.text);
+    await tabTo(page, '#rg-end-parts summary');
+    await page.keyboard.press('Enter');
+    E = await end(page);
+    const ROM = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
+    ok('regents end, keyboard: Enter opens "See credits by part": ' + X.byPart.map((p) => fill('en', 'rg-end-part', { part: ROM[p.part], earned: p.earned, of: p.of })).join('; '), E.parts.open && E.parts.rowsShown && E.parts.rows.join('|') === X.byPart.map((p) => fill('en', 'rg-end-part', { part: ROM[p.part], earned: p.earned, of: p.of })).join('|') && X.byPart.length === 3, JSON.stringify(E.parts.rows));
+    ok('regents end: its buttons are "' + STR.en['rg-new-set'] + '" and "' + STR.en['rg-back'] + '"', E.nav.join() === 'rg-keep:' + STR.en['rg-new-set'] + ',rg-back:' + STR.en['rg-back'], E.nav.join());
+    await page.screenshot({ path: path.join(SHOTS, 'regents-end.png'), fullPage: true });
+    // a skill to practice opens on the tree; back on Practice the end screen is as it was
+    await page.click('#rg-end-practice button');
+    ok('regents end: a skill to practice opens on the tree, its panel in the drawer', await page.evaluate((id) => !document.getElementById('view-tree').hidden && document.getElementById('tree-explorer').getAttribute('data-shown') === '#skill-' + id, X.practice[0]));
+    // -- the tutor view's rows and the entry after a finished set
+    const tut = await page.evaluate(() => { const el = document.getElementById('tree-tutor-summary'), sum = el.querySelector('.rg-tutor__sum'), rows = Array.from(el.querySelectorAll('.rg-tutor__table tbody tr')).map((tr) => Array.from(tr.children).map((td) => td.textContent)); return { lang: el.getAttribute('lang'), sum: sum ? sum.textContent : null, rows: rows, clause: (document.getElementById('ho-card-tutor-regents') || {}).textContent || null }; });
+    const TS = RGN.teacherSummary(sim);
+    ok('regents tutor view: a row for every question of the set: its part, its skill by name, its kind, its tries and credits, the mistakes named (English only)', tut.lang === 'en' && tut.rows.length === 9 && tut.rows[0][1] === 'I' && tut.rows[0][2] === SK(q1.skills[0]) && /multiple choice, first pick right/.test(tut.rows[0][3]) && tut.rows[0][5] === '2 of 2' &&
+      /first pick not right/.test(tut.rows[1][3]) && tut.rows[1][4] === '2' && tut.rows[1][5] === '0 of 2' && tut.rows[1][6] === cap(PDATA.mistakeById(q2.choices[w2].mistake).label) && tut.rows[8][1] === 'III' && tut.rows[8][5] === sim.items[8].earned + ' of ' + sim.items[8].of && /shown work/.test(tut.rows[6][3]), JSON.stringify(tut.rows));
+    ok('regents tutor view: the set\'s line: tried, credits, the share next to about 35% as a "rough guide from one short set", first picks', !!tut.sum && tut.sum.startsWith('Set 1: 9 of 9 questions tried, finished; ' + TS.credits.earned + ' of ' + TS.credits.of + ' credits (' + TS.share + '%, next to about 35% to pass: rough guide from one short set)') && tut.sum.includes('multiple choice right on the first pick: 4 of 6'), tut.sum);
+    const clause = 'Regents practice, set 1: 9 of 9 questions tried (' + TS.byPart.map((p) => 'Part ' + ROM[p.part] + ': ' + p.tried + ' of ' + p.items + ' tried, ' + p.earned + ' of ' + p.of + ' credits').join('; ') + '); ' + TS.credits.earned + ' of ' + TS.credits.of + ' credits, ' + TS.share + '% next to about 35% to pass (rough guide from one short set); skills behind the missed credits: ' + TS.skills.map((x) => SK(x.id)).join('; ') + '.';
+    ok('regents tutor view: the full hand-off card has the one clause: "' + clause.slice(0, 80) + '…"', tut.clause === clause, tut.clause + ' / ' + clause);
+    e = await entry(page);
+    ok('regents: after a finished set the button offers the next one with its own count, and the switch is back', !!e && /^\d+ questions?$/.test(e.count) && !!e.sw, JSON.stringify(e && e.count));
+    await page.uncheck('#tree-tutor');
+    // -- the teacher's short card at 320 px: five items or fewer, the Regents clause under Details
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.click('#view-tab-practice');
+    E = await end(page);
+    ok('regents end: back on the Practice tab the end screen is as it was (switching tabs loses nothing); at 320 px nothing runs past the edge', E.phase === 'end' && E.lines[0] === creditsLine && E.pageW <= E.winW, JSON.stringify([E.phase, E.pageW, E.winW]));
+    await page.click('#ho-show');
+    const card = await page.evaluate(() => {
+      const c = document.getElementById('ho-card'), shown = (x) => { const r = x.getBoundingClientRect(); return r.width > 0 && r.height > 0 && x.checkVisibility(); }, det = c.querySelector('details.ho-details'), cl = document.getElementById('ho-card-regents');
+      return { items: Array.from(c.querySelectorAll('.ho-short > li')).map((li) => li.dataset.item), itemsText: Array.from(c.querySelectorAll('.ho-short > li')).map((li) => li.textContent).join(' | '), allShown: Array.from(c.querySelectorAll('.ho-short > li')).every(shown), seen: Array.from(c.querySelectorAll('li, p')).filter((x) => shown(x) && !x.classList.contains('field-note')).length,
+        open: det.open, clause: cl ? cl.textContent : null, clauseIn: !!cl && det.contains(cl), clauseShown: !!cl && shown(cl), lang: c.getAttribute('lang'), text: c.textContent, pageW: document.documentElement.scrollWidth, winW: window.innerWidth, right: Math.max(...Array.from(c.querySelectorAll('*')).map((x) => x.getBoundingClientRect().right)) };
+    });
+    ok('regents + teacher card, 320 px: after a whole set the closed card still shows five items or fewer and nothing new: no Regents word outside Details', card.items.length <= 5 && card.allShown && card.seen === card.items.length && !card.open && !/Regents|credit/i.test(card.itemsText) && card.pageW <= card.winW && card.right <= card.winW, JSON.stringify(card));
+    ok('regents + teacher card: one clause inside Details (English): questions tried by part, credits, the share next to about 35% labeled "rough guide from one short set", the skills behind the missed credits', card.clauseIn && !card.clauseShown && card.clause === clause && card.lang === 'en' && /Part I: 6 of 6 tried/.test(card.clause) && /rough guide from one short set/.test(card.clause) && /skills behind the missed credits: /.test(card.clause), card.clause);
+    ok('regents + teacher card: the clause holds ids\' names and counts only: no question, no line of work, no date', !/[=<>≤≥]|x\s*[+−]|\d{4}-\d{2}-\d{2}/.test(card.clause), card.clause);
+    await page.click('#ho-card details.ho-details > summary');
+    ok('regents + teacher card, 320 px: with Details open the clause shows and nothing runs past the edge', await page.evaluate(() => { const cl = document.getElementById('ho-card-regents'), c = document.getElementById('ho-card'); return cl.checkVisibility() && cl.getBoundingClientRect().height > 0 && document.documentElement.scrollWidth <= window.innerWidth && Math.max(...Array.from(c.querySelectorAll('*')).map((x) => x.getBoundingClientRect().right)) <= window.innerWidth; }));
+    await page.click('#ho-close');
+    await page.setViewportSize({ width: 1280, height: 900 });
+    // "Back to practice": the topics are back, the set's panel is gone
+    await page.click('#rg-back');
+    ok('regents end: "Back to practice" brings back "Pick a problem" with its first topic; the Regents panel is gone and focus is on the topic', await page.evaluate(() => document.getElementById('regents').hidden && !document.getElementById('pick-title').parentNode.hidden && !document.getElementById('work').hidden && document.activeElement === document.querySelector('#topic-tabs .tab') && document.activeElement.getAttribute('aria-selected') === 'true' && document.getElementById('rg-after').hidden));
+    const st = await stored(page);
+    ok('regents set: a whole set stores nothing and sends nothing (no class joined)', clean(st) && sent.length === 0, JSON.stringify(st) + ' ' + sent.join(' | '));
+    ok('regents set: XP went up through the set; no page errors', Number(await text(page, '#hud-xp')) > hud0 && errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- C. a two-credit question at every level: full work, one slip the rest follows, the answer alone
+  {
+    const P = await small(ONE_TWO, (st) => st.count === 1 && st.items[0].kind === 'plain' && !st.items[0].story && !st.items[0].calculator && /^Solve /.test(st.items[0].text) &&
+      slipsOf(st.items[0]).some((s) => s.credit.key === 'slip' && s.credit.earned === 1 && s.credit.line !== null && s.lines.length >= 3));
+    const page = P.page, item = P.set.items[0], slip = slipsOf(item).find((s) => s.credit.key === 'slip' && s.credit.earned === 1 && s.lines.length >= 3);
+    await page.click('#view-tab-tree');
+    let e = await entry(page);
+    ok('regents short set: with nothing of her own to draw from, the set mixes in every topic by itself: the switch shows on, and one kind line says so: "' + STR.en['rg-short-mix'] + '"', !!e && e.sw.checked && e.sw.disabled && e.line === STR.en['rg-short-mix'] && e.count === STR.en['rg-count-one'], JSON.stringify(e));
+    await start(page);
+    let v = await rg(page);
+    ok('regents two credits: a set of one question: "Question 1 of 1", "1 question", "Show your work · 2 credits", its button already "' + STR.en['rg-finish'] + '"', v.title === fill('en', 'rg-progress', { n: 1, count: 1 }) && v.count === STR.en['rg-count-one'] && v.part === fill('en', 'rg-part-cr', { n: 2 }) && v.nav[0] === 'rg-next:' + STR.en['rg-finish'], JSON.stringify([v.title, v.count, v.part, v.nav]));
+    // one planted slip, the rest follows
+    await typeLines(page, slip.lines);
+    v = await rg(page);
+    const n = slip.credit.line;
+    ok('regents two credits: one slip and the rest follows: "On the Regents, this would earn 1 of 2 credits. Fix line ' + n + ' to earn both."', !!v.credit && v.credit.msg === fill('en', 'rg-msg-fix-both', { earned: 1, of: 2, n: n }) && v.credit.msg === 'On the Regents, this would earn 1 of 2 credits. Fix line ' + n + ' to earn both.' && v.credit.level === 'some', JSON.stringify(v.credit));
+    ok('regents two credits: the line the sentence names is the line marked on the sheet, and the usual coach box is there for it', v.flagged.join() === 'row-' + (n - 1) && !!(await page.$('#feedback-body .coach, #feedback-body .look-box')) && !/wrong|incorrect/i.test(v.credit.msg + (await text(page, '#feedback-body'))), JSON.stringify(v.flagged));
+    // while the line is being fixed the sentence steps aside; then the full work
+    await page.fill('#line-' + (n - 1), item.solution[n - 1] || slip.lines[n - 1]);
+    v = await rg(page);
+    ok('regents two credits: while a line is edited the credit sentence steps aside (it was about the last check)', v.credit === null);
+    await typeLines(page, item.solution);
+    v = await rg(page);
+    ok('regents two credits: correct work and a correct answer: "On the Regents, this would earn all 2 credits."', !!v.credit && v.credit.msg === 'On the Regents, this would earn all 2 credits.' && v.credit.level === 'full', JSON.stringify(v.credit));
+    // the answer alone, after full credit: the sentence is about this check; the record keeps the most
+    const last = [item.solution[item.solution.length - 1]];
+    await typeLines(page, last);
+    v = await rg(page);
+    ok('regents two credits: the answer with no work: "' + fill('en', 'rg-msg-answer-only', { earned: 1, of: 2 }) + '"', !!v.credit && v.credit.msg === fill('en', 'rg-msg-answer-only', { earned: 1, of: 2 }) && creditOf(item, last).key === 'answer-only', JSON.stringify(v.credit));
+    await page.click('#rg-next');
+    const E = await end(page);
+    ok('regents two credits: nothing is taken away: the end screen keeps the most credits a check showed ("' + fill('en', 'rg-end-item', { n: 1, earned: 2, of: 2 }) + '")', E.phase === 'end' && E.earned.length === 1 && E.earned[0].includes(fill('en', 'rg-end-item', { n: 1, earned: 2, of: 2 })) && E.practiceNone === STR.en['rg-end-practice-none'] && E.lines[0] === fill('en', 'rg-end-credits', { earned: 2, of: 2, one: 1, outOf: 3 }), JSON.stringify(E));
+    ok('regents two credits: no page errors', P.errors.length === 0, P.errors.join(' | '));
+    await P.ctx.close();
+  }
+
+  // ---- D. a four-credit question at two levels (one slip: 3 of 4; work that stops at a step: 2 of 4), then all 4
+  {
+    const P = await small(ONE_FOUR, (st) => st.count === 1 && st.items[0].kind === 'plain' && !st.items[0].story && !st.items[0].teacherChecks.length &&
+      slipsOf(st.items[0]).some((s) => s.credit.key === 'slip' && s.credit.earned === 3) && slipsOf(st.items[0]).some((s) => s.credit.key === 'step' && s.credit.earned === 2));
+    const page = P.page, item = P.set.items[0], S3 = slipsOf(item).find((s) => s.credit.key === 'slip' && s.credit.earned === 3), S2 = slipsOf(item).find((s) => s.credit.key === 'step' && s.credit.earned === 2);
+    await start(page);
+    let v = await rg(page);
+    ok('regents four credits: "Show your work · 4 credits"', v.part === fill('en', 'rg-part-cr', { n: 4 }) && v.phase === 'cr', v.part);
+    await typeLines(page, S3.lines);
+    v = await rg(page);
+    ok('regents four credits: one slip, the rest following: "' + fill('en', 'rg-msg-fix-all', { earned: 3, of: 4, n: S3.credit.line, all: 4 }) + '"', !!v.credit && v.credit.msg === 'On the Regents, this would earn 3 of 4 credits. Fix line ' + S3.credit.line + ' to earn all 4.' && v.flagged.join() === 'row-' + (S3.credit.line - 1), JSON.stringify(v.credit));
+    await typeLines(page, S2.lines);
+    v = await rg(page);
+    ok('regents four credits: correct work that stops at a step of its rubric: "' + fill('en', 'rg-msg-step', { earned: 2, of: 4 }) + '"', !!v.credit && v.credit.msg === fill('en', 'rg-msg-step', { earned: 2, of: 4 }) && v.flagged.length === 0 && v.credit.level === 'some', JSON.stringify(v.credit));
+    await page.click('#rg-next');
+    let E = await end(page);
+    const am = RGN.message(S3.credit, { when: 'after' });
+    ok('regents four credits: looking back, the end screen says "This would likely earn 3 of 4 credits: line ' + S3.credit.line + ' has one slip."', E.earned.length === 1 && E.earned[0].includes(fill('en', 'rg-end-item', { n: 1, earned: 3, of: 4 })) && E.earned[0].includes('This would likely earn 3 of 4 credits: line ' + S3.credit.line + ' has one slip.') && am.key === 'rg-after-one', JSON.stringify(E.earned));
+    ok('regents four credits: no page errors', P.errors.length === 0, P.errors.join(' | '));
+    await P.ctx.close();
+  }
+
+  // ---- E. a grid item: the page's own grid, by keyboard, then the credit; and "a teacher would decide"
+  {
+    const P = await small(ONE_TWO, (st) => st.count === 1 && st.items[0].kind === 'graph' && /^Graph y = /.test(st.items[0].text) && !st.items[0].story && st.items[0].solution.some((l) => /^through /.test(l)));
+    const page = P.page, item = P.set.items[0];
+    await start(page);
+    let v = await rg(page);
+    ok('regents grid: a graph question shows the page\'s grid under the sheet, and says so: "' + STR.en['rg-grid-item'] + '"', v.grid && v.gridItem && v.gridItem.includes(STR.en['rg-grid-item']) && v.phase === 'cr', JSON.stringify([v.grid, v.gridItem]));
+    // two points of the line by keyboard on the grid, then "Write this line": the sheet gets the line and is checked
+    const pts = item.solution.find((l) => /^through /.test(l)).match(/\((−?\d+), (−?\d+)\)/g).map((p) => p.replace(/−/g, '-').match(/-?\d+/g).map(Number));
+    await page.focus('#gd-board');
+    const cur = async () => page.evaluate(() => { const m = /\((−?[\d.]+), (−?[\d.]+)\)/.exec(document.getElementById('gd-status').textContent || ''); return m ? [Number(m[1].replace('−', '-')), Number(m[2].replace('−', '-'))] : null; });
+    const moveTo = async (x, y) => {
+      await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowLeft');
+      let at = await cur();
+      for (let i = 0; i < 60 && at && at[0] !== x; i++) { await page.keyboard.press(at[0] < x ? 'ArrowRight' : 'ArrowLeft'); at = await cur(); }
+      for (let i = 0; i < 60 && at && at[1] !== y; i++) { await page.keyboard.press(at[1] < y ? 'ArrowUp' : 'ArrowDown'); at = await cur(); }
+      await page.keyboard.press('Enter');
+    };
+    await moveTo(pts[0][0], pts[0][1]);
+    await moveTo(pts[1][0], pts[1][1]);
+    await page.click('[data-fk="gd-write"]');
+    v = await rg(page);
+    const wrote = await page.evaluate(() => Array.from(document.querySelectorAll('#lines .line-input')).map((i) => i.value));
+    const cg = creditOf(item, wrote), mg = RGN.message(cg);
+    ok('regents grid, keyboard: two points put down with the arrow keys and Enter, "Write this line": the line goes on the sheet, is checked, and the credit sentence follows the sheet: "' + (mg ? fill('en', mg.key, mg.params) : '') + '"', wrote.some((l) => /through/.test(l)) && !!v.credit && !!mg && v.credit.msg === fill('en', mg.key, mg.params) && cg.earned === cg.of && v.credit.level === 'full', JSON.stringify([wrote, v.credit, cg.key]));
+    // a flagged line on a graph: the app can't tell how the rest would be read
+    const TD = slipsOf(item).find((s) => s.credit.key === 'teacher');
+    if (TD) {
+      await typeLines(page, TD.lines);
+      v = await rg(page);
+      ok('regents grid: a flagged line the engine can\'t carry on from: "' + fill('en', 'rg-msg-teacher', { n: TD.credit.line }) + '" (no partial credit is made up)', !!v.credit && v.credit.msg === fill('en', 'rg-msg-teacher', { n: TD.credit.line }) && /a teacher would decide/.test(v.credit.msg) && v.credit.level === 'teacher', JSON.stringify(v.credit));
+    } else ok('regents grid: this item has a planted line where a teacher would decide', false, item.id);
+    ok('regents grid: no page errors', P.errors.length === 0, P.errors.join(' | '));
+    await P.ctx.close();
+  }
+
+  // ---- F. a calculator item: named as such, and the answer line alone earns all its credits
+  {
+    const P = await small(ONE_TWO, (st) => st.count === 1 && st.items[0].calculator === true && st.items[0].teacherChecks.length === 0);
+    const page = P.page, item = P.set.items[0], last = [item.solution[item.solution.length - 1]];
+    await start(page);
+    let v = await rg(page);
+    ok('regents calculator: a question done on a calculator is named as one: "' + STR.en['rg-calc-item'] + '", with the calculator line under it', !!v.calcItem && v.calcItem.includes(STR.en['rg-calc-item']) && v.calc === STR.en['rg-calc'], JSON.stringify([v.calcItem, v.calc]));
+    await typeLines(page, last);
+    v = await rg(page);
+    ok('regents calculator: the answer line alone earns all its credits: "' + fill('en', 'rg-msg-full', { of: 2 }) + '"', !!v.credit && v.credit.msg === fill('en', 'rg-msg-full', { of: 2 }) && v.credit.level === 'full' && creditOf(item, last).key === 'full', JSON.stringify(v.credit));
+    ok('regents calculator: a question that is not a calculator one does not say so (checked on the set above); no page errors', P.errors.length === 0, P.errors.join(' | '));
+    await P.ctx.close();
+  }
+
+  // ---- G. a piece of credit the teacher checks: shown apart, never earned or lost
+  {
+    const P = await small(ONE_FOUR, (st) => st.count === 1 && st.items[0].teacherChecks.length === 1 && st.items[0].kind === 'plain' && !!st.items[0].story && st.items[0].word === true);
+    const page = P.page, item = P.set.items[0], full = creditOf(item, item.solution), tw = teacherOf('en', full);
+    await start(page);
+    let v = await rg(page);
+    ok('regents teacher\'s piece: the question says up front what the teacher checks: "' + tw + '"', !!v.teacherNote && v.teacherNote.includes(tw) && /^Your teacher checks this: /.test(tw), JSON.stringify(v.teacherNote));
+    ok('regents teacher\'s piece: a story question shows its story, never its hidden equation', v.problem.includes(item.story) && (await scan(page, [item.text, item.id])).length === 0, v.problem);
+    await typeLines(page, item.solution);
+    v = await rg(page);
+    ok('regents teacher\'s piece: full work earns all the credits the app can check ("' + fill('en', 'rg-msg-full', { of: full.of }) + '"), and the teacher\'s piece is shown apart: "' + tw + '"', !!v.credit && v.credit.msg === fill('en', 'rg-msg-full', { of: full.of }) && full.of === item.credits - 1 && v.credit.teacher === tw, JSON.stringify(v.credit));
+    await page.click('#rg-next');
+    const E = await end(page);
+    ok('regents teacher\'s piece: the end screen counts the checked credits (' + full.of + ' of ' + full.of + ') and says "' + STR.en['rg-end-teacher-one'] + '"', E.lines[0] === fill('en', 'rg-end-credits', { earned: full.of, of: full.of, one: 1, outOf: 3 }) && E.lines.indexOf(STR.en['rg-end-teacher-one']) >= 0, JSON.stringify(E.lines));
+    ok('regents teacher\'s piece: no page errors', P.errors.length === 0, P.errors.join(' | '));
+    await P.ctx.close();
+  }
+
+  // ---- H. the formula sheet: a toggle above the question (closed below 600 px, open on a wide page), every entry in
+  // both languages, a real list under headings, the link to NYSED; and in the toolbox
+  {
+    const entries = REF.groups.reduce((a, g) => a.concat(g.entries), []);
+    const sheet = (page, pre) => page.evaluate((p) => {
+      const s = document.getElementById(p + '-sheet'), tg = document.getElementById(p + '-toggle');
+      if (!s) return { open: tg ? tg.getAttribute('aria-expanded') : null, words: tg ? tg.textContent : null, h: tg ? Math.round(tg.getBoundingClientRect().height) : 0, sheet: false };
+      const link = s.querySelector('a');
+      return { open: tg.getAttribute('aria-expanded'), words: tg.textContent, controls: tg.getAttribute('aria-controls'), h: Math.round(tg.getBoundingClientRect().height), sheet: true, title: s.querySelector('.rg-ref__title').textContent, titleTag: s.querySelector('.rg-ref__title').tagName, labelled: s.getAttribute('aria-labelledby') === s.querySelector('.rg-ref__title').id,
+        groups: Array.from(s.querySelectorAll('.rg-ref__group')).map((g) => g.tagName + ':' + g.textContent), lists: s.querySelectorAll('ul').length,
+        rows: Array.from(s.querySelectorAll('li')).map((li) => ({ id: li.dataset.ref, label: li.querySelector('.rg-ref__label').textContent, formula: li.querySelector('.rg-ref__formula').textContent, words: li.querySelector('.rg-ref__formula').getAttribute('aria-label'), role: li.querySelector('.rg-ref__formula').getAttribute('role') })),
+        link: link ? { href: link.getAttribute('href'), words: link.textContent, target: link.getAttribute('target'), rel: link.getAttribute('rel'), h: Math.round(link.getBoundingClientRect().height) } : null,
+        right: Math.max(...Array.from(s.querySelectorAll('*')).map((x) => x.getBoundingClientRect().right)), pageW: document.documentElement.scrollWidth, winW: window.innerWidth, focus: document.activeElement.id };
+    }, pre);
+    const allIn = (v, lg) => v.rows.length === 23 && entries.every((e, i) => v.rows[i].id === e.id && v.rows[i].label === (lg === 'es' ? e.labelEs : e.label) + ':' && v.rows[i].formula === (lg === 'es' && e.formulaEs ? e.formulaEs : e.formula) && v.rows[i].words === (lg === 'es' ? e.wordsEs : e.words) && v.rows[i].role === 'math') &&
+      v.groups.length === 7 && REF.groups.every((g, i) => v.groups[i].endsWith(':' + (lg === 'es' ? g.labelEs : g.label))) && v.lists === 7;
+    const W = await small({ set: { mc: 1, two: 0, four: 0, minGrid: 0 } }, (st) => st.count === 1, {});
+    await W.page.click('#view-tab-tree');
+    let tool = await sheet(W.page, 'rg-tool');
+    ok('formula sheet: it is in the toolbox too, for every student, closed until asked for ("' + STR.en['rg-sheet-show'] + '", at least 44 px tall)', tool.open === 'false' && !tool.sheet && tool.words.includes(STR.en['rg-sheet-show']) && tool.h >= 44 && await W.page.evaluate(() => document.getElementById('tree-tools').contains(document.getElementById('rg-tool-toggle'))), JSON.stringify(tool));
+    await W.page.focus('#rg-tool-toggle');
+    await W.page.keyboard.press('Enter');
+    tool = await sheet(W.page, 'rg-tool');
+    ok('formula sheet, toolbox, keyboard: Enter opens it; focus stays on the button, now "' + STR.en['rg-sheet-hide'] + '"; all 23 entries under their 7 headings', tool.open === 'true' && tool.sheet && tool.focus === 'rg-tool-toggle' && tool.words.includes(STR.en['rg-sheet-hide']) && tool.controls === 'rg-tool-sheet' && allIn(tool, 'en'), JSON.stringify(tool).slice(0, 400));
+    await W.page.keyboard.press('Enter');
+    ok('formula sheet, toolbox, keyboard: Enter again closes it', (await sheet(W.page, 'rg-tool')).open === 'false');
+    await start(W.page);
+    let s = await sheet(W.page, 'rg-item');
+    ok('formula sheet: above a question on a wide page it starts open (the page is ' + 1280 + ' px, the line is ' + RCFG.sheetClosedBelowPx + ')', s.open === 'true' && s.sheet && RCFG.sheetClosedBelowPx === 600, JSON.stringify([s.open, s.sheet]));
+    ok('formula sheet: our own layout: the title "' + STR.en['rg-sheet-title'] + '" as a heading that names the region, 7 group headings one level down, 7 real lists, 23 entries each with its name, its formula and its words for a screen reader', s.title === STR.en['rg-sheet-title'] && s.titleTag === 'H3' && s.labelled && s.groups.every((g) => g.startsWith('H4:')) && allIn(s, 'en'), JSON.stringify(s).slice(0, 500));
+    ok('formula sheet: the link to NYSED\'s own page ("' + STR.en['rg-sheet-link'] + '"), in a new tab, at least 44 px tall', !!s.link && s.link.href === 'https://www.nysedregents.org/algebraone/' && s.link.href === REF.source.url && s.link.words === STR.en['rg-sheet-link'] && s.link.target === '_blank' && /noopener/.test(s.link.rel) && s.link.h >= 44, JSON.stringify(s.link));
+    await W.page.click('#lang-toggle');
+    s = await sheet(W.page, 'rg-item');
+    ok('formula sheet: in Spanish every heading, name, conversion and reading is the Spanish one ("' + STR.es['rg-sheet-title'] + '")', s.title === STR.es['rg-sheet-title'] && allIn(s, 'es') && s.link.words === STR.es['rg-sheet-link'] && s.words.includes(STR.es['rg-sheet-hide']), JSON.stringify(s).slice(0, 500));
+    await W.page.click('#lang-toggle');
+    await W.page.focus('#rg-item-toggle');
+    await W.page.keyboard.press('Space');
+    s = await sheet(W.page, 'rg-item');
+    ok('formula sheet, keyboard: Space on the toggle closes it; focus stays on the toggle', s.open === 'false' && !s.sheet && await W.page.evaluate(() => document.activeElement.id === 'rg-item-toggle'), JSON.stringify(s));
+    ok('formula sheet, wide: no page errors', W.errors.length === 0, W.errors.join(' | '));
+    await W.ctx.close();
+    const N = await small({ set: { mc: 1, two: 0, four: 0, minGrid: 0 } }, (st) => st.count === 1, { viewport: { width: 320, height: 720 } });
+    await start(N.page);
+    s = await sheet(N.page, 'rg-item');
+    ok('formula sheet, 320 px: above a question it starts closed ("' + STR.en['rg-sheet-show'] + '")', s.open === 'false' && !s.sheet && s.words.includes(STR.en['rg-sheet-show']) && s.h >= 44, JSON.stringify(s));
+    await N.page.click('#rg-item-toggle');
+    s = await sheet(N.page, 'rg-item');
+    ok('formula sheet, 320 px: opened, every entry is readable with no sideways scroll, nothing past the edge', s.open === 'true' && allIn(s, 'en') && s.pageW <= s.winW && s.right <= s.winW, JSON.stringify([s.pageW, s.winW, s.right]));
+    await N.page.screenshot({ path: path.join(SHOTS, 'regents-sheet-320.png'), fullPage: true });
+    ok('formula sheet, 320 px: no page errors', N.errors.length === 0, N.errors.join(' | '));
+    await N.ctx.close();
+  }
+
+  // ---- I. Stop for now and Keep going: the place is kept, also from the tree's button, and the lines typed stay
+  {
+    const over = { set: { mc: 2, two: 1, four: 0, minGrid: 0 } };
+    const P = await small(over, (st) => st.count === 3 && st.items[2].kind === 'plain' && !st.items[2].story && st.items[2].solution.length >= 3, {});
+    const page = P.page, items = P.set.items, seed = P.seed;
+    await start(page);
+    await page.click('#rg-choices [data-choice="' + posOf(items[0], seed, keyAt(items[0])) + '"]');
+    await page.click('#rg-next');
+    let v = await rg(page);
+    ok('regents stop: on question 2 the buttons are "' + STR.en['rg-next'] + '" and "' + STR.en['rg-stop'] + '"', v.title === fill('en', 'rg-progress', { n: 2, count: 3 }) && v.nav.join() === 'rg-next:' + STR.en['rg-next'] + ',rg-stop:' + STR.en['rg-stop'], JSON.stringify(v.nav));
+    await page.focus('#rg-stop');
+    await page.keyboard.press('Enter');
+    let E = await end(page);
+    ok('regents stop, keyboard: "Stop for now" shows how it went so far ("' + STR.en['rg-end-title-stopped'] + '"), counting only what was tried: "' + fill('en', 'rg-end-credits', { earned: 2, of: 2, one: 1, outOf: 3 }) + '"', E.phase === 'end' && E.title === STR.en['rg-end-title-stopped'] && E.focus === 'rg-title' && E.lines[0] === fill('en', 'rg-end-credits', { earned: 2, of: 2, one: 1, outOf: 3 }) && E.nav.join() === 'rg-keep:' + STR.en['rg-keep-going'] + ',rg-back:' + STR.en['rg-back'], JSON.stringify(E));
+    await page.click('#view-tab-tree');
+    let e = await entry(page);
+    ok('regents stop: on the tree tab the button now says where the set is ("' + fill('en', 'rg-progress', { n: 2, count: 3 }) + '") and the switch waits for the next set', !!e && e.count === fill('en', 'rg-progress', { n: 2, count: 3 }) && e.sw === null, JSON.stringify(e));
+    await page.click('#view-tab-practice');
+    E = await end(page);
+    ok('regents stop: switching tabs loses nothing: the same screen is there', E.phase === 'end' && E.title === STR.en['rg-end-title-stopped']);
+    await page.focus('#rg-keep');
+    await page.keyboard.press('Enter');
+    v = await rg(page);
+    ok('regents stop, keyboard: "Keep going" goes back to question 2, the place it stopped, focus on its heading', v.phase === 'mc' && v.title === fill('en', 'rg-progress', { n: 2, count: 3 }) && v.focus === 'rg-title', JSON.stringify([v.title, v.focus]));
+    // on to the shown-work question: type two lines, stop, come back from the tree's button: the lines are there
+    await page.click('#rg-next');
+    const two = items[2].solution.slice(0, 2);
+    await page.fill('#line-0', two[0]); await page.click('#btn-add'); await page.fill('#line-1', two[1]);
+    await page.click('#rg-stop');
+    await page.click('#view-tab-tree');
+    await page.click('#rg-start');
+    v = await rg(page);
+    const back = await page.evaluate(() => Array.from(document.querySelectorAll('#lines .line-input')).map((i) => i.value));
+    ok('regents stop: stopped on a shown-work question with lines typed, then back through the tree\'s button: the same question, and the lines typed are still on the sheet', v.phase === 'cr' && v.title === fill('en', 'rg-progress', { n: 3, count: 3 }) && back.join('|') === two.join('|') && v.focus === 'rg-title', JSON.stringify([v.title, back]));
+    // leaving the set for another problem keeps the place too
+    await page.fill('#line-1', two[1]);
+    await page.click('#rg-stop');
+    await page.click('#rg-back');
+    await page.click('#tab-linear'); await page.click('.problem-btn[data-id="lin-2"]');
+    await page.click('#view-tab-tree');
+    e = await entry(page);
+    ok('regents stop: after "Back to practice" and another problem, the tree\'s button still leads back to question 3', !!e && e.count === fill('en', 'rg-progress', { n: 3, count: 3 }), JSON.stringify(e && e.count));
+    await page.click('#rg-start');
+    v = await rg(page);
+    ok('regents stop: and there it is, with its lines', v.phase === 'cr' && v.title === fill('en', 'rg-progress', { n: 3, count: 3 }) && (await page.evaluate(() => document.getElementById('line-0').value)) === two[0], v.title);
+    ok('regents stop: no page errors', P.errors.length === 0, P.errors.join(' | '));
+    await P.ctx.close();
+  }
+
+  // ---- J. the six-credit item in the third set, with its numbered tasks, on the grid
+  {
+    const over = { set: { mc: 1, two: 0, four: 1, minGrid: 0 } };
+    let seed = 0;
+    for (let s = 1; s < 400 && !seed; s++) { const s3 = nodeSet(s, 3, over, null, false); if (s3.six && nodeSet(s, 1, over, null, false).count === 2 && slipsOf(s3.items[1]).some((x) => x.credit.key === 'step' && x.credit.earned >= 2 && x.credit.earned < creditOf(s3.items[1], s3.items[1].solution).of)) seed = s; }
+    const P = await newPage(browser, {});
+    const page = P.page;
+    await setCfg(page, Object.assign({ seed: seed, minDone: 0 }, over));
+    const sets = [1, 2, 3].map((n) => nodeSet(seed, n, over, null, false));
+    ok('regents third set: in Node, sets 1 and 2 end with a four-credit question and set 3 swaps it for a six-credit one (every ' + RCFG.set.sixEvery + 'rd set)', RCFG.set.sixEvery === 3 && sets[0].slots[1].kind === 'four' && sets[1].slots[1].kind === 'four' && sets[2].slots[1].kind === 'six' && sets[2].six && !sets[0].six, JSON.stringify(sets.map((s) => s.slots.map((x) => x.kind))));
+    await start(page);
+    let v = null;
+    for (let n = 0; n < 2; n++) {
+      await page.click('#rg-next');
+      v = await rg(page);
+      if (n === 0) ok('regents third set: set 1 ends with "Show your work · 4 credits"', v.part === fill('en', 'rg-part-cr', { n: 4 }), v.part);
+      await page.click('#rg-next');
+      const E = await end(page);
+      if (n === 0) ok('regents third set: a set passed through with nothing tried says so kindly: "' + STR.en['rg-end-earned-none'] + '", and "' + STR.en['rg-end-partial'] + '"', E.earnedNone === STR.en['rg-end-earned-none'] && E.lines.indexOf(STR.en['rg-end-partial']) >= 0 && E.nav[0] === 'rg-keep:' + STR.en['rg-new-set'] && !/\b0 of 0\b/.test(E.text), JSON.stringify(E));
+      await page.click('#rg-keep');   // "Try another set"
+    }
+    await page.click('#rg-next');
+    v = await rg(page);
+    const six = sets[2].items[1], fullSix = creditOf(six, six.solution);
+    ok('regents third set: the third set\'s last question is the six-credit one: "Show your work · 6 credits", on the grid', v.phase === 'cr' && v.part === fill('en', 'rg-part-cr', { n: 6 }) && v.grid && six.part === 4 && six.credits === 6 && six.kind === 'graph', JSON.stringify([v.part, v.grid, six.id]));
+    ok('regents third set: it shows its story and its numbered tasks ("' + STR.en['rg-tasks-h'] + '": write, graph, state, explain) as a real numbered list, and never its hidden text', v.problem.includes(six.story) && v.tasksH === STR.en['rg-tasks-h'] && v.tasksList === 'OL' && v.tasks.length === six.tasks.length && v.tasks.every((x, i) => x === six.tasks[i]) && v.tasks.length >= 3 && (await scan(page, [six.text, six.id])).length === 0, JSON.stringify([v.tasks, v.problem]));
+    ok('regents third set: the piece its teacher checks is said up front', !!v.teacherNote && v.teacherNote.includes(teacherOf('en', fullSix)), v.teacherNote);
+    await typeLines(page, six.solution);
+    v = await rg(page);
+    ok('regents third set: its full work earns all the credits the app can check: "' + fill('en', 'rg-msg-full', { of: fullSix.of }) + '", the teacher\'s piece apart', !!v.credit && v.credit.msg === fill('en', 'rg-msg-full', { of: fullSix.of }) && fullSix.of === 6 - fullSix.teacher.credits && v.credit.teacher === teacherOf('en', fullSix), JSON.stringify(v.credit));
+    const stepSlip = slipsOf(six).find((s) => s.credit.key === 'step' && s.credit.earned >= 2 && s.credit.earned < fullSix.of);
+    await typeLines(page, stepSlip.lines);
+    v = await rg(page);
+    ok('regents third set: part of the work earns part of the credits: "' + fill('en', 'rg-msg-step', { earned: stepSlip.credit.earned, of: fullSix.of }) + '"', !!v.credit && v.credit.msg === fill('en', 'rg-msg-step', { earned: stepSlip.credit.earned, of: fullSix.of }), JSON.stringify(v.credit));
+    await page.click('#rg-next');
+    const E3 = await end(page);
+    await page.click('#rg-end-parts summary');
+    ok('regents third set: credits by part name Part IV', (await end(page)).parts.rows.some((r) => r === fill('en', 'rg-end-part', { part: 'IV', earned: fullSix.of, of: fullSix.of })) && E3.phase === 'end', JSON.stringify((await end(page)).parts.rows));
+    await page.click('#view-tab-tree');
+    await page.check('#tree-tutor');
+    const sums = await page.evaluate(() => Array.from(document.querySelectorAll('#tree-tutor-summary .rg-tutor__sum')).map((p) => p.textContent));
+    ok('regents third set: the tutor view keeps a row block for each set of the visit; set 3 says it had a six-credit question and every topic mixed in', sums.length === 3 && /^Set 3 \(with a six-credit question\)/.test(sums[2].replace(' (every topic mixed in)', '')) && /every topic mixed in/.test(sums[2]) && /^Set 1/.test(sums[0]), JSON.stringify(sums));
+    ok('regents third set: no page errors', P.errors.length === 0, P.errors.join(' | '));
+    await P.ctx.close();
+  }
+
+  // ---- K. the short-set rule and "Mix in every topic"
+  {
+    // eight done skills that have multiple choice only: a set of six of her own (short, but enough: 5 or more)
+    const mcOnly = SKILLS.map((s) => s.id).filter((id) => ITEMS.some((it) => it.skills[0] === id && it.part === 1) && !ITEMS.some((it) => it.skills[0] === id && it.part > 1)).slice(0, 8);
+    const A = await newPage(browser, {});
+    await setCfg(A.page, { seed: 5 });
+    await loadCode(A.page, mcOnly);
+    const own = nodeSet(5, 1, null, mcOnly, false), mixed = nodeSet(5, 1, null, mcOnly, true);
+    let e = await entry(A.page);
+    ok('regents short set: eight done skills with multiple choice only give ' + own.count + ' questions of her own (' + RCFG.set.minItems + ' or more is enough): the title says "' + fill('en', 'rg-count', { n: own.count }) + '" and one kind line says "' + fill('en', 'rg-short', { n: own.count }) + '"',
+      mcOnly.length === 8 && own.count === 6 && own.short && !own.autoMix && !!e && e.count === fill('en', 'rg-count', { n: 6 }) && e.line === fill('en', 'rg-short', { n: 6 }) && !e.sw.checked && !e.sw.disabled, JSON.stringify([e, own.count]));
+    // the switch, by keyboard: every topic mixed in
+    await A.page.focus('#rg-mix');
+    await A.page.keyboard.press('Space');
+    e = await entry(A.page);
+    ok('regents mix, keyboard: Space turns "Mix in every topic" on; the title now says "' + fill('en', 'rg-count', { n: mixed.count }) + '", the kind line goes, and focus stays on the switch', !!e && e.sw.checked && e.count === fill('en', 'rg-count', { n: 9 }) && mixed.count === 9 && e.line === null && await A.page.evaluate(() => document.activeElement.id === 'rg-mix'), JSON.stringify(e));
+    await start(A.page);
+    let v = await rg(A.page);
+    ok('regents mix: the set that starts is the mixed one: its first question is the one the rules give with every topic in' + (mixed.items.some((it) => mcOnly.indexOf(it.skills[0]) < 0) ? ', and it has questions from skills she has not finished' : ''), shown(v.question) === shown(mixed.items[0].story) && v.count === fill('en', 'rg-count', { n: 9 }) && mixed.items.some((it) => mcOnly.indexOf(it.skills[0]) < 0) && mixed.items.map((i) => i.id).join() !== own.items.map((i) => i.id).join(), JSON.stringify([v.question, mixed.items[0].story]));
+    ok('regents mix: no page errors', A.errors.length === 0, A.errors.join(' | '));
+    await A.ctx.close();
+    // eight done foundations skills: none of the questions is hers, so the set mixes by itself
+    const found = SKILLS.filter((s) => !ITEMS.some((it) => it.skills[0] === s.id)).map((s) => s.id).slice(0, 8);
+    const B = await newPage(browser, {});
+    await setCfg(B.page, { seed: 5 });
+    await loadCode(B.page, found);
+    const auto = nodeSet(5, 1, null, found, false);
+    e = await entry(B.page);
+    ok('regents short set: eight done skills with no Regents question of their own (fewer than ' + RCFG.set.minItems + ' questions): the set switches "Mix in every topic" on by itself, says so in one kind line, and the title shows the real count ("9 questions")',
+      found.length === 8 && auto.autoMix && auto.count === 9 && RCFG.set.minItems === 5 && !!e && e.sw.checked && e.sw.disabled && e.line === STR.en['rg-short-mix'] && e.count === fill('en', 'rg-count', { n: 9 }), JSON.stringify([e, auto.count, auto.autoMix]));
+    await start(B.page);
+    v = await rg(B.page);
+    ok('regents short set: and that is the set that starts', shown(v.question) === shown(auto.items[0].story) && v.title === fill('en', 'rg-progress', { n: 1, count: 9 }) && B.errors.length === 0, JSON.stringify([v.question, B.errors]));
+    await B.ctx.close();
+  }
+
+  // ---- L. Spanish at 320 px; dark; forced colors; reduced motion
+  {
+    const over = { set: { mc: 1, two: 1, four: 0, minGrid: 0 } };
+    const pred = (st) => st.count === 2 && st.items[1].kind === 'plain' && !st.items[1].story && /^Solve /.test(st.items[1].text) && slipsOf(st.items[1]).some((s) => s.credit.key === 'slip' && s.credit.earned === 1);
+    const S = await small(over, pred, { query: '?lang=es', viewport: { width: 320, height: 720 } });
+    let page = S.page, items = S.set.items, seed = S.seed;
+    await page.click('#view-tab-tree');
+    let e = await entry(page);
+    ok('regents, Spanish, 320 px: the button is "' + STR.es['rg-open'] + '" with "' + fill('es', 'rg-count', { n: 2 }) + '", the switch "' + STR.es['rg-mix'] + '", and the kind line in Spanish', !!e && e.name === STR.es['rg-open'] && e.count === fill('es', 'rg-count', { n: 2 }) && e.sw.label === STR.es['rg-mix'] && e.line === STR.es['rg-short-mix'] && e.note === STR.es['rg-open-note'] && e.btnH >= 44, JSON.stringify(e));
+    ok('regents, Spanish, 320 px: the tree tab has no sideways scroll with the button on it', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth && document.getElementById('rg-entry').getBoundingClientRect().right <= window.innerWidth));
+    await start(page);
+    let v = await rg(page);
+    const q = items[0], w = q.choices.findIndex((c) => c.mistake);
+    ok('regents, Spanish, 320 px: "' + fill('es', 'rg-progress', { n: 1, count: 2 }) + '", "' + fill('es', 'rg-part-mc', { n: 2 }) + '", the question and its choices in Spanish, the calculator line in Spanish, the formula sheet closed', v.title === fill('es', 'rg-progress', { n: 1, count: 2 }) && v.part === fill('es', 'rg-part-mc', { n: 2 }) && shown(v.question) === shown(q.storyEs) &&
+      v.choices.map((c) => shown(c.text)).join('|') === RGN.choiceOrder(q, seed).map((i) => shown(q.choices[i].textEs || q.choices[i].text)).join('|') && v.calc === STR.es['rg-calc'] && v.ask === STR.es['rg-mc-ask'] && v.sheetOpen === 'false' && v.group.label === STR.es['rg-choices-h'], JSON.stringify([v.title, v.part, v.question, v.choices.map((c) => c.text), v.sheetOpen]));
+    ok('regents, Spanish, 320 px: no sideways scroll, every button and choice at least 44 px tall and inside the page', fits(v) && tall(v), JSON.stringify([v.pageW, v.winW, v.buttons, v.choices.map((c) => c.h)]));
+    await page.click('#rg-choices [data-choice="' + posOf(q, seed, w) + '"]');
+    v = await rg(page);
+    const mwEs = missWords('es', q, w);
+    ok('regents, Spanish: a pick that is not right: the mistake\'s question in Spanish: "' + mwEs.join(' ') + '"', JSON.stringify(v.fb) === JSON.stringify(mwEs) && v.choices[posOf(q, seed, w)].tag.includes(STR.es['rg-mc-tried']) && !/\b(prueba|examen|nota|calificación|puntaje|incorrect[oa])\b/i.test(v.text), JSON.stringify([v.fb, mwEs]));
+    ok('regents, Spanish, 320 px: with the feedback on the page there is still no sideways scroll', fits(v) && tall(v), JSON.stringify([v.pageW, v.winW]));
+    await page.screenshot({ path: path.join(SHOTS, 'regents-es-320.png'), fullPage: true });
+    await page.click('#rg-next');
+    const it2 = items[1], slip = slipsOf(it2).find((s) => s.credit.key === 'slip' && s.credit.earned === 1);
+    await typeLines(page, slip.lines);
+    v = await rg(page);
+    ok('regents, Spanish: shown work with one slip: "' + STR.es['rg-credit-h'] + '": "' + fill('es', 'rg-msg-fix-both', { earned: 1, of: 2, n: slip.credit.line }) + '"', !!v.credit && v.credit.h === STR.es['rg-credit-h'] && v.credit.msg === fill('es', 'rg-msg-fix-both', { earned: 1, of: 2, n: slip.credit.line }) && v.part === fill('es', 'rg-part-cr', { n: 2 }) && v.nav.join() === 'rg-next:' + STR.es['rg-finish'] + ',rg-stop:' + STR.es['rg-stop'], JSON.stringify([v.credit, v.nav]));
+    ok('regents, Spanish, 320 px: the sheet, the credit sentence and its buttons fit the page', fits(v) && v.buttons.every((b) => b.h >= 44), JSON.stringify([v.pageW, v.winW, v.buttons]));
+    await page.click('#rg-next');
+    const E = await end(page);
+    ok('regents, Spanish, 320 px: the end screen in Spanish: "' + STR.es['rg-end-title'] + '", "' + fill('es', 'rg-end-credits', { earned: 1, of: 4, one: 1, outOf: 3 }) + '", "' + STR.es['rg-end-partial'] + '", the skills by their Spanish names, no sideways scroll', E.title === STR.es['rg-end-title'] && E.earnedH === STR.es['rg-end-earned-h'] && E.practiceH === STR.es['rg-end-practice-h'] && E.lines[0] === fill('es', 'rg-end-credits', { earned: 1, of: 4, one: 1, outOf: 3 }) && E.lines[1] === STR.es['rg-end-partial'] &&
+      E.practice.length >= 1 && E.practice.every((p) => p.words.includes(SKES(p.id)) && p.h >= 44) && E.parts.summary === STR.es['rg-end-by-part'] && E.nav.join() === 'rg-keep:' + STR.es['rg-new-set'] + ',rg-back:' + STR.es['rg-back'] && E.pageW <= E.winW && !/\b(prueba|examen|nota|calificación|puntaje)\b/i.test(E.text), JSON.stringify(E));
+    ok('regents, Spanish, 320 px: no page errors', S.errors.length === 0, S.errors.join(' | '));
+    await S.ctx.close();
+    for (const mode of [{ name: 'dark', dark: true }, { name: 'forced colors', forced: true }, { name: 'reduced motion', reduced: true }]) {
+      const M = await small(over, pred, mode);
+      page = M.page; items = M.set.items; seed = M.seed;
+      await start(page);
+      const q0 = items[0], w0 = q0.choices.findIndex((c) => c.mistake);
+      await page.click('#rg-choices [data-choice="' + posOf(q0, seed, w0) + '"]');
+      const look = await page.evaluate(() => {
+        const cs = (el) => getComputedStyle(el), bgOf = (el) => { let x = el; while (x) { const b = cs(x).backgroundColor; if (b && b !== 'rgba(0, 0, 0, 0)' && b !== 'transparent') return b; x = x.parentElement; } return cs(document.body).backgroundColor; };
+        const pair = (q) => { const el = document.querySelector(q); return el ? { fg: cs(el).color, bg: bgOf(el), border: cs(el).borderTopWidth + ' ' + cs(el).borderTopStyle, anim: cs(el).animationName, trans: cs(el).transitionDuration } : null; };
+        return { choice: pair('#rg-choices .rg-choice:not(.is-tried)'), tried: pair('#rg-choices .rg-choice.is-tried'), triedTag: (document.querySelector('.rg-choice.is-tried .rg-choice__tag') || {}).textContent || '', fb: pair('#rg-fb .rg-fb__words p'), title: pair('#rg-title'), part: pair('#rg-part'), calc: pair('#rg-calc'), toggle: pair('#rg-item-toggle'),
+          moving: Array.from(document.querySelectorAll('#regents *')).filter((el) => cs(el).animationName !== 'none' || parseFloat(cs(el).transitionDuration) > 0).length };
+      });
+      if (mode.forced) ok('regents, forced colors: every choice keeps a visible border, the tried one a dashed one and its words ("' + STR.en['rg-mc-tried'] + '"): status never by color alone', !!look.choice && /^[1-9].* solid$/.test(look.choice.border) && /dashed$/.test(look.tried.border) && look.triedTag.includes(STR.en['rg-mc-tried']), JSON.stringify(look));
+      else ok('regents, ' + mode.name + ': the heading, the part line, the choices, the feedback and the calculator line are readable (contrast at least 4.5 to 1)', ['title', 'part', 'choice', 'tried', 'fb', 'calc', 'toggle'].every((k) => look[k] && contrast(look[k].fg, look[k].bg) >= 4.5), JSON.stringify(['title', 'part', 'choice', 'tried', 'fb', 'calc', 'toggle'].map((k) => [k, look[k] && Math.round(contrast(look[k].fg, look[k].bg) * 10) / 10])));
+      if (mode.reduced) ok('regents, reduced motion: nothing in the panel moves (no animation, no transition)', look.moving === 0, String(look.moving));
+      await page.click('#rg-next');
+      await typeLines(page, items[1].solution);
+      const cred = await page.evaluate(() => { const cs = (el) => getComputedStyle(el), m = document.getElementById('rg-credit-msg'), box = document.getElementById('rg-credit'); return { fg: cs(m).color, bg: cs(box).backgroundColor, border: cs(box).borderTopWidth + ' ' + cs(box).borderTopStyle, icon: (m.querySelector('.rg-credit__icon') || {}).textContent, words: m.textContent }; });
+      if (mode.forced) ok('regents, forced colors: the credit sentence keeps its border, its mark and its words', /^[1-9].* solid$/.test(cred.border) && cred.icon === '✓' && cred.words.includes(fill('en', 'rg-msg-full', { of: 2 })), JSON.stringify(cred));
+      else ok('regents, ' + mode.name + ': the credit sentence is readable (contrast at least 4.5 to 1)', contrast(cred.fg, cred.bg) >= 4.5, JSON.stringify(cred));
+      if (!mode.reduced) await page.screenshot({ path: path.join(SHOTS, 'regents-' + mode.name.replace(/\s+/g, '-') + '.png'), fullPage: true });
+      ok('regents, ' + mode.name + ': no page errors', M.errors.length === 0, M.errors.join(' | '));
+      await M.ctx.close();
+    }
+  }
+
+  // ---- M. the class server: every message a set sends is a five-field "custom" body, and nothing else is sent or stored
+  {
+    const os = require('os');
+    const { createServer } = require('../server/index.js');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-regents-'));
+    const server = createServer({ client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
+      classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } } });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const made = await (await fetch(base + '/api/class', { method: 'POST' })).json();
+    const over = { set: { mc: 3, two: 1, four: 0, minGrid: 0 } };
+    const seed = findSeed(over, (st) => st.count === 4 && st.items[3].kind === 'plain' && !st.items[3].story && /^Solve /.test(st.items[3].text) && slipsOf(st.items[3]).some((s) => s.credit.key === 'slip')), set = nodeSet(seed, 1, over, null, false), items = set.items;
+    const S1 = await serverPage(browser, base + '/?class=' + made.code, {});
+    const sp = S1.page;
+    await sp.waitForSelector('#class-leave');
+    await setCfg(sp, Object.assign({ seed: seed, minDone: 0 }, over));
+    const sent = [], answers = [];
+    sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
+    sp.on('response', (r) => { if (/\/api\/class\/event$/.test(r.url())) answers.push(r.status()); });
+    await start(sp);
+    const w0 = items[0].choices.findIndex((c) => c.mistake), w2 = items[2].choices.findIndex((c) => c.mistake);
+    // question 1: a pick that is not right, then the right one; question 2: right at once; question 3: not right, then on
+    await sp.click('#rg-choices [data-choice="' + posOf(items[0], seed, w0) + '"]');
+    await sp.click('#rg-choices [data-choice="' + posOf(items[0], seed, keyAt(items[0])) + '"]');
+    await sp.click('#rg-next');
+    await sp.click('#rg-choices [data-choice="' + posOf(items[1], seed, keyAt(items[1])) + '"]');
+    await sp.click('#rg-next');
+    await sp.click('#rg-choices [data-choice="' + posOf(items[2], seed, w2) + '"]');
+    await sp.click('#rg-next');
+    // question 4: shown work with a slip, then the full work
+    const slip = slipsOf(items[3]).find((s) => s.credit.key === 'slip');
+    await typeLines(sp, slip.lines);
+    await typeLines(sp, items[3].solution);
+    await sp.click('#rg-next');
+    await sp.waitForSelector('#rg-end-earned');
+    await sp.click('#rg-end-parts summary');
+    await sp.waitForTimeout(500);
+    const events = sent.filter((y) => y.what === 'POST /api/class/event').map((y) => JSON.parse(y.body));
+    const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'], known = PDATA.mistakes.map((m) => m.id);
+    ok('class + regents: a set in a class sends only /api/class/event messages, each with the five usual fields and nothing else', sent.length >= 4 && sent.every((y) => y.what === 'POST /api/class/event') && events.every((ev) => Object.keys(ev).every((k) => FIELDS.includes(k)) && ev.code === made.code), JSON.stringify(sent));
+    ok('class + regents: every Regents question is sent as "' + RCFG.classProblem + '" (never its id): three finished, the one left without a right pick unfinished', RCFG.classProblem === 'custom' && events.length === 4 && events.every((ev) => ev.problem === 'custom') && events.filter((ev) => ev.outcome === 'finished').length === 3 && events.filter((ev) => ev.outcome === 'unfinished').length === 1, JSON.stringify(events));
+    ok('class + regents: the mistake types are catalog ids only: the one behind the choice picked on question 1, and on question 3', events.every((ev) => (ev.mistakes || []).every((m) => known.includes(m))) && (events[0].mistakes || []).join() === items[0].choices[w0].mistake && events.some((ev) => ev.outcome === 'unfinished' && (ev.mistakes || []).join() === items[2].choices[w2].mistake) && (events[1].mistakes || []).length === 0, JSON.stringify(events));
+    ok('class + regents: no message holds a question, a choice, a line of work or a credit', !/rg-|credit|Solve|=|\d{3}/.test(JSON.stringify(events.map((ev) => { const o = Object.assign({}, ev); delete o.code; return o; }))), JSON.stringify(events));
+    const st = await stored(sp);
+    ok('class + regents: nothing is stored (no local or session storage, cookie or database)', clean(st), JSON.stringify(st));
+    ok('class + regents: the class server accepted every one of them', answers.length === 4 && answers.every((c) => c >= 200 && c < 300), JSON.stringify(answers));
+    ok('class + regents: no page errors', S1.errors.length === 0, S1.errors.join(' | '));
+    await S1.ctx.close();
+    await new Promise((r) => server.close(r));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 async function finish() {
   await browser.close();
   const failed = results.filter((r) => !r.pass);
@@ -4522,6 +5284,8 @@ let browser;
   if (process.env.E2E_ONLY === 'gloss') { await glossChecks(browser); await finish(); return; }
   // E2E_ONLY=review runs the "Quick review" checks alone (six improvements, Part 2, item 4)
   if (process.env.E2E_ONLY === 'review') { await reviewChecks(browser); await finish(); return; }
+  // E2E_ONLY=regents runs the "Regents practice" checks alone (six improvements, Part 3, item 6)
+  if (process.env.E2E_ONLY === 'regents') { await regentsChecks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -10723,6 +11487,7 @@ let browser;
   await speakChecks(browser);
   await glossChecks(browser);
   await reviewChecks(browser);
+  await regentsChecks(browser);   // "Regents practice" (six improvements, Part 3, item 6)
 
   // ------------------------------------------------ the skill tree explorer (dist/tree-explorer.html)
   await explorerChecks(browser);

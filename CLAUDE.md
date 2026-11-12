@@ -505,6 +505,57 @@ the student fixes it themselves. See `README.md` for the full picture and
   (`reviewTeacherClause`), the rows in the tutor view (`reviewTutorRows`). Words: `rv-` keys. Memory only; nothing is
   stored or sent. Tested by `test/review.js` (in `npm test`, about 15 seconds) and `test/e2e.js` (4z,
   `E2E_ONLY=review`).
+- `src/regents.js`, `data/regents-items.json`, `data/regents-reference.json` – "Regents practice" (six improvements,
+  Part 3, item 6): a short mixed set in the format of the Regents Examination in Algebra I, original questions only.
+  The rules, as a pure module: `offered(doneCount)` (from `regents.minDone`, 8, done skills), `set({ items, seed,
+  statusOf, mixAll, setNumber })` (6 multiple choice, 2 two-credit, 1 four-credit; every third set a six-credit Part IV
+  item in its place; at least one grid item; each slot's category by the `game.regents` midpoints, then a skill, then an
+  item; done and working skills only unless "Mix in every topic"; fewer than `set.minItems`, 5, questions and the set
+  mixes in every topic by itself, `autoMix`), `choiceOrder(item, seed)`, `mc(item, choice, isFirstTry)` (a right first
+  pick earns the 2 credits and is a guessable problem's solve; another pick names the catalog mistake behind that
+  choice), `credit(item, checkResult, lines)` (modeled on the June 2026 Rating Guide's General Rules: full credit; 1
+  off for each computational, rounding or graphing error, at most 2 on 4 credits and 3 on 6; half for one conceptual
+  error; 1 for the answer with no work; a rubric step for correct work that stops early; no partial credit, "a teacher
+  would decide", when `StepCheck.follows` cannot compare; the pieces in `teacherChecks` reported apart, never earned or
+  lost; the answer line alone is enough on a `calculator` item), `message()` / `teacherLine()` (which sentence), a pure
+  `init` / `step` / `view` flow (pick, checked, next, stop, keep-going; nothing is ever taken away), `ending()` (what
+  earned credit, the skills to practice, credits by part, the pass-line sentence's numbers; never a scale score),
+  `teacherSummary()` and `validate(item)`. Every mistake in the catalog carries `errorType` (`src/problems.js`). Every
+  number, the pass line's six conversion charts included, is the `regents` section of `src/tree-config.js`. UMD
+  (`window.StepCheckRegents`), plain ES5, no DOM, storage, clock or network. `build.js` inlines the items minified
+  (without each item's `template` and `seed`) as `window.StepCheckRegentsItems` and the sheet as
+  `window.StepCheckRegentsReference`. `src/app.js`'s "Regents practice" section (`RGS`, `rg…`): the one way in is the
+  button under the "Regents ready" bar (`rgEntry` in `renderGame`: the real number of questions, never minutes, and the
+  "Mix in every topic" switch; never a tab or a pill); a set runs on the Practice tab in its own panel (`#regents`, in
+  place of "Pick a problem"; `state.topic` is `'regents'`). A multiple-choice question is the panel itself: its `story`
+  and four choice buttons in the place the visit's seed gives each; after a pick that is not right, that mistake's
+  built-in question (through the leak guard), and only that choice goes off. NEVER show `item.text` of an item with a
+  story (it is engine markup and can hold the key), and put no key, mistake id or item id in the DOM, a label or an
+  attribute: a browser check scans for them. A shown-work question is the usual sheet (`practice()` answers with it
+  through `rgBank`, so the checking, the hints, the grid and the progress key work as for a bank problem;
+  `checkOpts()` follows the item's `word`), with "How this would earn credit" after each of the student's checks
+  (`rgChecked` from `runCheck`, `#rg-after`), the numbered tasks of a Part IV item (`#rg-tasks`) and "Next question" /
+  "Stop for now" (the place and the lines typed are kept for the visit: `rgKeepLines`). The end screen is `ending()` in
+  its order, credits by part in a closed `<details>`. The formula sheet (`rgSheet`: our own layout, a list under
+  headings, each formula with its words) is a toggle above every question, closed below `regents.sheetClosedBelowPx`,
+  and in the toolbox. Counting: a right first pick sends the `solved` event with `guess`, a miss `flagged` and a
+  `stumble`; shown work goes through `progressCheck`; the class totals hear `regents.classProblem` (`custom`) with
+  their five fields. Teacher (English): one clause under the hand-off card's Details (`regentsTeacherClause`), the
+  rows in the tutor view (`regentsTutorRows`). Words: `rg-` keys. Memory only; nothing is stored. Tested by
+  `test/regents.js` (the rules, every item through `validate`, 1,888 checks), `test/regents-items.js` and `test/e2e.js`
+  (4aa, `E2E_ONLY=regents`). `docs/regents-practice.md` is the page for a teacher (sources, the error-type table to
+  confirm, the pass line, what to check by hand).
+- `scripts/regents-gen.js`, `scripts/regents-templates*.js` – the Regents practice items: 177 templates by category
+  (Part I multiple choice in `-algebra`, `-functions`, `-number-stats`; shown work in `-work`), a seeded generator that
+  keeps a candidate only when the engine agrees (the right choice finished; each other choice flagged at line 1 and
+  named as its catalog mistake, at least three; the solution finished line by line; each planted slip earning the
+  credit the template states) and writes `data/regents-items.json` (538 items). Each item is made from its template and
+  seed alone, so adding a template never changes an item. Original questions only:
+  `scripts/regents-exam-fingerprint.js` writes hashes of a released exam's runs of words
+  (`test/regents-exam-fingerprint.json`) and `test/regents-items.js` fails when an item shares one. Run
+  `node scripts/regents-gen.js` after editing a template, the engine, the mistake catalog or `src/regents.js`:
+  `npm test` fails while the file, or the numbers in `docs/regents-practice.md`, are out of date. Never edit the items
+  by hand.
 - `test/glossary.js` – the glossary in Node (in `npm test`, about 20 seconds): the list against the count, every form
   found, `mark()` over every text of the app (pieces join back, at most two a block, never in math), the context rules,
   the two meanings of "range", every bank problem × every term for the examples (leak guard, look-alike, word answers),
@@ -701,7 +752,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
-  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js`, `src/glossary.js` and `src/review.js` stay plain ES5 (`var`, `function`).
+  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js`, `src/glossary.js`, `src/review.js` and `src/regents.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.

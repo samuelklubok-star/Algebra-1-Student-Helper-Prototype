@@ -38,6 +38,10 @@
     <p class="sr-only" id="path-status" role="status" aria-live="polite" aria-atomic="true"></p>
   </section>
 
+  <!-- "Regents practice" (six improvements, Part 3, item 6; src/app.js, the Regents section): one question of the set
+       at a time, or the end screen. Hidden until a set is started from the button under the "Regents ready" bar. -->
+  <section class="panel rg" id="regents" aria-labelledby="rg-title" hidden></section>
+
   <section class="panel" id="work" aria-labelledby="work-title">
     <div class="sheet-head">
       <h2 class="step-title" id="work-title"><span class="step-no" aria-hidden="true">2</span><span data-i18n="step2">Show your work</span></h2>
@@ -48,6 +52,8 @@
       </div>
     </div>
     <p class="problem-line" id="problem-line"></p>
+    <!-- a Regents practice item's numbered tasks ("What to do"), under its story -->
+    <div class="rg-tasks" id="rg-tasks" hidden></div>
     <!-- "Read aloud" for the problem (src/app.js, the read-aloud section): the button when this device has a voice of
          its own for the page's language; else, once, the line that says why there is none -->
     <div class="speak-area" id="speak-area" hidden>
@@ -90,6 +96,8 @@
   <section class="panel" id="feedback" aria-labelledby="fb-title">
     <h2 class="step-title" id="fb-title"><span class="step-no" aria-hidden="true">3</span><span data-i18n="step3">Feedback</span></h2>
     <div id="feedback-body" aria-live="polite"></div>
+    <!-- Regents practice: "How this would earn credit" after a check, then "Next question" and "Stop for now" -->
+    <div class="rg-after" id="rg-after" hidden></div>
     <div id="tree-strip" class="tree-strip" role="status"></div>
   </section>
 
@@ -222,6 +230,9 @@
 </script>
 <script>
 /*@@REVIEW@@*/
+</script>
+<script>
+/*@@REGENTS@@*/
 </script>
 <script>
 /*@@APP@@*/
