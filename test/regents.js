@@ -19,6 +19,11 @@
  *    never go down; the end screen's data (never a scale score) and the teacher's row hold ids, counts and booleans only;
  *  - data/regents-reference.json: every entry in both languages, every formula of NYSED's sheet;
  *  - ES5, no DOM, storage, network or clock.
+ *  - the skeptic review's fixes, each with hand cases: copying the question is not work shown; "Round to ..." with an
+ *    unrounded answer is one rounding error; the rubric step reached before a slip is kept where the engine cannot
+ *    compare lines; the teacher's piece typed under finished work is never a slip; one of two solutions found is 1
+ *    credit off; the six-credit rubric (equations AND graphs for full credit, the same marks the same credits on one
+ *    line or three); "find r" needs the strength; the grid swap of set() on the real pool.
  */
 'use strict';
 const fs = require('fs');
@@ -105,19 +110,23 @@ const FOUR = { id: 'rg-3-quad-rearrange-1', part: 3, type: 'cr', credits: 4, ski
     { id: 'standard-form', credits: 1, needs: [['2x² − 6x − 20 = 0', 'x² − 3x − 10 = 0']] },
     { id: 'factored', credits: 2, needs: [['(x − 5)(x + 2) = 0', '(x + 2)(x − 5) = 0', '2(x − 5)(x + 2) = 0', '2(x + 2)(x − 5) = 0']] }] },
   template: 'quad-rearrange', seed: 1 };
-const EQ_A = ['y = −2x + 10', 'y = 10 − 2x'], EQ_B = ['y = −x + 7', 'y = 7 − x'], PT = ['(3, 4)', 'x = 3, y = 4'];
+// (the rubric of the six-credit templates: the equations written AND graphed and the point for full credit; the point
+// read by the engine from the whole problem, so it counts inside a line of marks; graph-only steps of 1, 2 and 3)
+const EQ_A = ['y = −2x + 10', 'y = 10 − 2x'], EQ_B = ['y = −x + 7', 'y = 7 − x'], SIX_TEXT = 'Graph y = −2x + 10 and y = −x + 7. Where do the lines cross?';
+const PT = { problem: SIX_TEXT }, G_A = { problem: 'Graph y = −2x + 10.' }, G_B = { problem: 'Graph y = −x + 7.' };
 const SIX = { id: 'rg-4-candles-1', part: 4, type: 'cr', credits: 6, skills: ['sys-graph-solve', 'sys-create'], category: 'A', kind: 'graph',
-  text: 'Graph y = −2x + 10 and y = −x + 7. Where do the lines cross?',
+  text: SIX_TEXT,
   story: 'Candle A is 10 inches tall and burns down 2 inches each hour. Candle B is 7 inches tall and burns down 1 inch each hour.',
   storyEs: 'La vela A mide 10 pulgadas y baja 2 pulgadas cada hora. La vela B mide 7 pulgadas y baja 1 pulgada cada hora.',
   tasks: ['Write an equation for the height y of each candle after x hours.', 'Graph both equations on the grid.', 'State the point where the lines cross.', 'Explain what that point means for the candles.'],
   tasksEs: ['Escribe una ecuación para la altura y de cada vela después de x horas.', 'Grafica las dos ecuaciones en la cuadrícula.', 'Di en qué punto se cruzan las rectas.', 'Explica qué significa ese punto para las velas.'],
   solution: ['y = −2x + 10', 'y = −x + 7', 'through (0, 10) and (1, 8)', 'through (0, 7) and (1, 6)', '(3, 4)'], calculator: false,
   teacherChecks: [{ id: 'explanation', credits: 1 }],
-  rubric: { full: [{ problem: 'Graph y = −2x + 10.' }, { problem: 'Graph y = −x + 7.' }, PT],
-    steps: [{ id: 'equation-a', credits: 1, needs: [EQ_A] }, { id: 'equation-b', credits: 1, needs: [EQ_B] }, { id: 'system', credits: 2, needs: [EQ_A, EQ_B] },
-      { id: 'system-point', credits: 3, needs: [EQ_A, EQ_B, PT] },
-      { id: 'system-graphed', credits: 4, needs: [EQ_A, EQ_B, { problem: 'Graph y = −2x + 10.' }, { problem: 'Graph y = −x + 7.' }] }] },
+  rubric: { full: [EQ_A, EQ_B, G_A, G_B, PT],
+    steps: [{ id: 'equation-a', credits: 1, needs: [EQ_A] }, { id: 'equation-b', credits: 1, needs: [EQ_B] }, { id: 'graph-a', credits: 1, needs: [G_A] }, { id: 'graph-b', credits: 1, needs: [G_B] },
+      { id: 'system', credits: 2, needs: [EQ_A, EQ_B] }, { id: 'graphs', credits: 2, needs: [G_A, G_B] },
+      { id: 'system-point', credits: 3, needs: [EQ_A, EQ_B, PT] }, { id: 'graphs-point', credits: 3, needs: [G_A, G_B, PT] },
+      { id: 'system-graphed', credits: 4, needs: [EQ_A, EQ_B, G_A, G_B] }] },
   template: 'candles', seed: 1 };
 // test-only items, to reach every level where the engine can compare lines (one letter): a 6-credit long equation,
 // the same with a piece the teacher checks, a 4-credit one with a teacher's piece, a story, a system
@@ -131,7 +140,29 @@ const STORY = { id: 'rg-2-saving-1', part: 2, type: 'cr', credits: 2, skills: ['
   solution: ['25 + 8w = 89', '8w = 64', 'w = 8'], calculator: false, teacherChecks: [], rubric: {}, template: 'saving', seed: 1 };
 const SYS = { id: 'rg-3-system-1', part: 3, type: 'cr', credits: 4, skills: ['sys-substitution'], category: 'A', kind: 'plain', text: 'Solve the system: y = 2x and x + y = 6',
   solution: ['x + 2x = 6', '3x = 6', 'x = 2', 'y = 4', 'x = 2 and y = 4'], calculator: false, teacherChecks: [], rubric: {}, template: 'system', seed: 1 };
-const HAND = [MC1, MC2, TWO, CALC, FOUR, SIX, LONG, LONG_T, FOUR_T, STORY, SYS];
+// (skeptic review) completing the square (the conceptual error left on a 4-credit item: the ± forgotten), the same with
+// a piece the teacher checks, a story inequality whose last task is the teacher's, a calculator question that says
+// "Round to ...", a system with rubric steps, and "find r and describe the strength and direction"
+const SQ = { id: 'rg-3-complete-square-1', part: 3, type: 'cr', credits: 4, skills: ['quad-complete-square'], category: 'A', kind: 'plain', text: 'Solve x² + 4x − 5 = 0 by completing the square',
+  solution: ['x² + 4x = 5', 'x² + 4x + 4 = 9', '(x + 2)² = 9', 'x + 2 = ±3', 'x = 1 or x = −5'], calculator: false, teacherChecks: [],
+  rubric: { steps: [{ id: 'square-completed', credits: 2, needs: [['x² + 4x + 4 = 9', '(x + 2)² = 9']] }, { id: 'constant-moved', credits: 1, needs: ['x² + 4x = 5'] }] }, template: 'complete-square', seed: 1 };
+const SQ_T = Object.assign(clone(SQ), { id: 'rg-3-complete-square-2', teacherChecks: [{ id: 'justification', credits: 1 }], rubric: {} });
+const INEQ = { id: 'rg-3-boat-1', part: 3, type: 'cr', credits: 4, skills: ['lin-ineq-create', 'lin-interpret-solution'], category: 'A', kind: 'plain', text: '130 + 80c ≤ 810', word: true,
+  story: 'A small boat can carry at most 810 pounds. Its gear weighs 130 pounds, and each crate of fish weighs 80 pounds.',
+  storyEs: 'Un bote pequeño puede llevar como máximo 810 libras. Su equipo pesa 130 libras, y cada caja de pescado pesa 80 libras.',
+  tasks: ['Write an inequality for the number of crates, c.', 'Solve your inequality.', 'Tell your teacher what the solution means for the whole crates the boat can carry.'],
+  tasksEs: ['Escribe una desigualdad para el número de cajas, c.', 'Resuelve tu desigualdad.', 'Dile a tu maestro qué significa la solución para las cajas completas que el bote puede llevar.'],
+  solution: ['130 + 80c ≤ 810', '80c ≤ 680', 'c ≤ 8.5'], calculator: false, teacherChecks: [{ id: 'explanation', credits: 1 }],
+  rubric: { steps: [{ id: 'inequality-written', credits: 1, needs: [['130 + 80c ≤ 810', '80c + 130 ≤ 810']] }] }, template: 'boat', seed: 1 };
+const ROUND = { id: 'rg-2-rounded-roots-9', part: 2, type: 'cr', credits: 2, skills: ['quad-formula-irrational'], category: 'A', kind: 'plain', text: 'Solve x² + 3x − 2 = 0. Round to the nearest hundredth.',
+  solution: ['x ≈ 0.56 or x ≈ −3.56'], calculator: true, teacherChecks: [], rubric: {}, template: 'rounded-roots', seed: 9 };
+const SYS_R = Object.assign(clone(SYS), { id: 'rg-3-system-2', rubric: { steps: [{ id: 'one-equation-one-letter', credits: 1, needs: [['x + 2x = 6', '3x = 6']] }, { id: 'one-value', credits: 2, needs: ['x = 2'] }] } });
+const RPTS = '(1, 8), (2, 17), (3, 13), (4, 22), (5, 19), (6, 28)';
+const RDESC = { id: 'rg-3-r-describe-9', part: 3, type: 'cr', credits: 4, skills: ['stat-correlation-r', 'stat-scatter-association'], category: 'S', kind: 'plain',
+  text: 'Find the correlation coefficient r for ' + RPTS + ' and describe the strength and direction of the association. Round to the nearest hundredth.',
+  solution: ['r ≈ 0.88', 'r ≈ 0.88, strong positive association'], calculator: true, teacherChecks: [],
+  rubric: { steps: [{ id: 'r-found', credits: 2, needs: [['r ≈ 0.88', 'r = 0.88', 'r ≈ 0.88, positive', 'r = 0.88, positive', 'r ≈ 0.88, positive association', 'r = 0.88, positive association']] }] }, template: 'r-describe', seed: 9 };
+const HAND = [MC1, MC2, TWO, CALC, FOUR, SIX, LONG, LONG_T, FOUR_T, STORY, SYS, SQ, SQ_T, INEQ, ROUND, SYS_R, RDESC];
 HAND.forEach((it) => { const bad = RG.validate(it, DEPS); ok(bad.length === 0, `${it.id} keeps every rule of the format (${bad.join('; ')})`); });
 ok(RG.validate(TWO).length === 0, 'validate() works without the skill map and the grid');
 // broken copies are refused, each for its own reason
@@ -202,6 +233,7 @@ function level(item, lines, earned, key, what, more) {
   return c;
 }
 const types = (c) => c.errors.map((e) => e.type).join(',');
+function msg0(item, lines, when) { const m = RG.message(cr(item, lines), when ? { when } : undefined); return m ? m.key + ' ' + JSON.stringify(m.params) : null; }
 // --- 2 credits (Rating Guide, June 2026, Part II rubrics: questions 25 to 30)
 level(TWO, TWO.solution, 2, 'full', 'correct work and a correct answer', (c) => c.of === 2 && c.line === null && c.decide === null && c.finished && c.teacher.credits === 0);
 level(TWO, ['5x − 3x − 12 = 20', '2x − 12 = 20', '2x = 32', 'x = 16'], 1, 'slip', 'one computational slip, the rest following', (c) => c.line === 1 && types(c) === 'computational' && c.errors[0].mistake === 'distribute-negative');
@@ -209,6 +241,18 @@ level(TWO, ['5x − 3x + 12 = 20', '2x + 12 = 20', '2x = 8', 'x = 5'], 1, 'slip'
 level(TWO, ['5x − 3x − 12 = 20', '2x − 12 = 20', '2x = 8', 'x = 4'], 0, 'slip', 'two slips (the second one lands on the right answer: no credit for that)', (c) => c.lines.join() === '1,3' && c.errors.length === 2);
 level(TWO, ['5x − 3x + 12 = 20', '5x + 12 = 20', '5x = 8', 'x = 8/5'], 1, 'idea', 'one conceptual error', (c) => types(c) === 'conceptual' && c.line === 2);
 level(TWO, ['x = 4'], 1, 'answer-only', 'a correct answer with no work', (c) => c.line === null && c.finished);
+// (skeptic review) a line that only copies the question as shown, or repeats a line, is not work shown: the exam's own
+// directions for Parts II to IV say "a correct numerical answer with no work shown will receive only 1 credit"
+level(TWO, ['5x − 3(x − 4) = 20', 'x = 4'], 1, 'answer-only', 'the question copied, then the right answer: the answer with no work', (c) => c.finished);
+level(TWO, ['5x − 3(x − 4) = 20', 'x = 5'], 0, 'none', 'the question copied, then an answer that is not right: nothing', (c) => c.line === 2 && c.decide === null);
+level(TWO, ['20 = 5x − 3(x − 4)', 'x = 4'], 1, 'answer-only', 'the question copied with its sides the other way round');
+level(TWO, ['x = 4', 'x = 4'], 1, 'answer-only', 'the answer written twice');
+level(TWO, ['5x − 3(x − 4) = 20', '5x − 3x + 12 = 20', 'x = 4'], 2, 'full', 'the question copied, then a real step and the answer: work shown');
+level(FOUR, ['2x² − 6x = 20', 'x = 5 or x = −2'], 1, 'answer-only', 'the question copied on a 4-credit item: 1 of 4, not all 4');
+level(FOUR, ['2x² − 6x = 20', 'x = 5 or x = 2'], 0, 'none', 'the question copied on a 4-credit item, then answers that are not right: 0, not 3');
+level(SYS, ['y = 2x', 'x + y = 6', 'x = 2 and y = 4'], 1, 'answer-only', 'both equations of a system copied, then the answer');
+level(SYS, ['y = 2x and x + y = 6', 'x = 2 and y = 4'], 1, 'answer-only', 'the system copied on one line, then the answer');
+ok(/^rg-msg-answer-only /.test(msg0(TWO, ['5x − 3(x − 4) = 20', 'x = 4'])) && /^rg-msg-fix-go /.test(msg0(TWO, ['5x − 3(x − 4) = 20', 'x = 5'])), 'the sentences: "an answer with no work earns 1 of 2 credits", and the line to fix (never "1 of 2" for a copied question and an answer that is not right)');
 level(TWO, ['5x − 3x − 12 = 20', '2x − 12 = 20'], 0, 'none', 'a slip not carried to an answer', (c) => c.line === 1 && !c.finished);
 level(TWO, ['x = 5'], 0, 'none', 'an answer that is not right, with no work', (c) => c.line === 1);
 level(TWO, ['5x − 3x + 12 = 20', '2x + 12 = 20'], 0, 'none', 'correct so far, not finished', (c) => c.line === null);
@@ -220,6 +264,22 @@ level(CALC, ['r ≈ 0.99'], 2, 'full', 'a calculator item, the answer line alone
 level(CALC, ['r ≈ 0.9'], 1, 'slip', 'a calculator item, one rounding error', (c) => types(c) === 'rounding' && c.line === 1);
 level(CALC, ['r ≈ −0.99'], 0, 'teacher', 'a calculator item, a slip the engine cannot follow', (c) => c.decide === 'teacher');
 ok(cr(Object.assign(clone(CALC), { calculator: false }), ['r ≈ 0.99']).key === 'answer-only', 'the same answer line on an item that is not a calculator item is "the answer with no work"');
+// (skeptic review) "Round to the nearest hundredth": a right answer that was never rounded is one rounding error
+level(ROUND, ROUND.solution, 2, 'full', 'rounded roots, the rounded answer line alone');
+level(ROUND, ['x = (−3 ± √17)/2'], 1, 'slip', 'rounded roots, the exact roots left unrounded: one rounding error', (c) => types(c) === 'rounding' && c.errors[0].mistake === 'rounding-precision' && c.line === 1 && c.round === true && c.decide === null);
+level(ROUND, ['x ≈ 0.5616 or x ≈ −3.5616'], 1, 'slip', 'rounded roots, more places than asked', (c) => types(c) === 'rounding');
+level(ROUND, ['x ≈ 0.6 or x ≈ −3.6'], 1, 'slip', 'rounded roots, rounded to the tenths place (the engine flags it)', (c) => types(c) === 'rounding' && !c.round);
+level(ROUND, ['x = (−3 ± √17)/2', 'x ≈ 0.56 or x ≈ −3.56'], 2, 'full', 'rounded roots, the exact line and then the rounded line');
+ok(msg0(ROUND, ['x = (−3 ± √17)/2']) === 'rg-msg-round {"earned":1,"of":2,"n":1,"all":2}' && /^rg-after-likely /.test(msg0(ROUND, ['x = (−3 ± √17)/2'], 'after')), 'an unrounded answer: "... 1 of 2 credits. Round your answer the way the question asks ..." (nothing to fix on the line)');
+ok((cr(ROUND, ['x = (−3 ± √17)/2'], { config: { credit: { roundMistake: 'arithmetic' } } }).errors[0] || {}).mistake === 'arithmetic', 'the mistake recorded for an unrounded answer comes from the config');
+ok(cr(Object.assign(clone(ROUND), { calculator: false }), ['x = (−3 ± √17)/2']).key === 'answer-only', 'the unrounded answer alone on an item that is not a calculator item stays "the answer with no work"');
+// (skeptic review) "find r and describe the strength and direction": the app checks every credit, and the strength is needed
+level(RDESC, ['r ≈ 0.88, strong positive association'], 4, 'full', 'r, the strength and the direction: all 4 (nothing left for the teacher)', (c) => c.of === 4 && c.teacher.credits === 0);
+level(RDESC, ['r ≈ 0.88, positive'], 2, 'step', 'r and the direction, no strength: the r-found step (it was full credit)', (c) => c.step === 'r-found' && !c.finished);
+level(RDESC, ['r ≈ 0.88'], 2, 'step', 'r alone', (c) => c.step === 'r-found');
+level(RDESC, ['r ≈ 0.88', 'r ≈ 0.88, weak positive association'], 2, 'step', 'r, then a strength that is not right: the step reached before it', (c) => c.line === 2 && c.decide === null);
+level(RDESC, ['r ≈ 0.88, weak positive association'], 0, 'teacher', 'a strength that is not right on the only line: a teacher would decide', (c) => c.decide === 'teacher');
+ok(RG.teacherLine(cr(RDESC, RDESC.solution)) === null, 'no "your teacher checks this" on the r question');
 // --- a story: the equation, then the work
 level(STORY, STORY.solution, 2, 'full', 'a story, the equation and the work');
 level(STORY, ['w = 8'], 1, 'answer-only', 'a story, the answer with no equation');
@@ -230,21 +290,48 @@ level(FOUR, FOUR.solution, 4, 'full', 'correct work and a correct answer');
 level(FOUR, ['2x² − 6x − 20 = 0', 'x² − 3x − 10 = 0', '(x + 5)(x − 2) = 0', 'x = −5 or x = 2'], 3, 'slip', 'one computational or factoring slip, the rest following', (c) => c.line === 3 && c.errors[0].mistake === 'factoring');
 level(FOUR, ['2x² − 6x − 20 = 0', 'x² − 3x − 10 = 0', '(x + 5)(x − 2) = 0', 'x = 5 or x = −2'], 2, 'slip', 'two slips', (c) => c.lines.join() === '3,4');
 level(FOUR, ['2x² − 6x + 20 = 0', 'x² − 3x + 5 = 0', '(x − 5)(x + 2) = 0', 'x = 5 or x = 2'], 2, 'slip', 'three slips: at most 2 credits off', (c) => c.errors.length === 3 && types(c) === 'computational,computational,computational');
-level(FOUR, ['2x² − 6x − 20 = 0', 'x² − 3x − 10 = 0', '(x − 5)(x + 2) = 0', 'x = 5'], 2, 'idea', 'one conceptual error (a solution lost)', (c) => c.errors[0].mistake === 'lost-solution' && c.line === 4);
+// (skeptic review) Rating Guide June 2026, question 32, level 3: "appropriate work is shown to find either" solution
+level(FOUR, ['2x² − 6x − 20 = 0', 'x² − 3x − 10 = 0', '(x − 5)(x + 2) = 0', 'x = 5'], 3, 'slip', 'one of the two solutions found (Rating Guide June 2026, question 32, level 3)', (c) => c.errors[0].mistake === 'lost-solution' && types(c) === 'computational' && c.line === 4);
+level(SQ, SQ.solution, 4, 'full', 'completing the square, correct work');
+level(SQ, ['x² + 4x = 5', 'x² + 4x + 4 = 9', '(x + 2)² = 9', 'x + 2 = 3', 'x = 1'], 2, 'idea', 'one conceptual error (the ± forgotten)', (c) => c.errors[0].mistake === 'forgot-plus-minus' && types(c) === 'conceptual' && c.line === 4);
 level(FOUR, ['2x² − 6x − 20 = 0', 'x² − 3x − 10 = 0', '(x − 5)(x + 2) = 0'], 2, 'step', 'correct to the factored line, no further', (c) => c.step === 'factored' && c.line === null);
 level(FOUR, ['0 = 2x² − 6x − 20'], 1, 'step', 'correct to standard form (sides the other way round), no further', (c) => c.step === 'standard-form');
 level(FOUR, ['x = 5 or x = −2'], 1, 'answer-only', 'the answers with no work');
 level(FOUR, ['2x² − 6x − 20 = 0', 'x = −2 or x = 5'], 4, 'full', 'two correct lines are work shown');
 level(FOUR, ['x = −2 or x = 5', '2x² − 6x − 20 = 0'], 1, 'step', 'the answers, then a line that is not an answer: the engine says not finished, so the step it reached');
-level(FOUR, ['2x² − 6x − 20 = 0', 'x² − 3x − 10 = 0', '(x + 5)(x − 2) = 0', 'x = 5 or x = 2', 'x = 5'], 1, 'step', 'two slips and a conceptual error: only the step reached before them', (c) => c.step === 'standard-form' && c.line === 3);
+level(FOUR, ['2x² − 6x − 20 = 0', 'x² − 3x − 10 = 0', '(x + 5)(x − 2) = 0', 'x = 5 or x = 2', 'x = 5'], 2, 'slip', 'three slips, the last a solution lost: at most 2 credits off', (c) => c.errors.length === 3 && c.line === 3);
+level(SQ, ['x² + 4x = 5', 'x² + 4x + 4 = 9', '(x + 2)² = 9', 'x + 2 = 3', 'x = 5'], 2, 'step', 'a conceptual error and a slip (1 by the rules): the step reached before them is worth more', (c) => c.step === 'square-completed' && c.line === 4 && types(c) === 'conceptual,computational');
+level(SQ, ['x² + 4x = 5', 'x² + 4x + 4 = 5', '(x + 2)² = 5', 'x + 2 = √5', 'x = −2 + √5'], 1, 'step', 'two different conceptual errors: only the step reached before them', (c) => c.step === 'constant-moved' && c.line === 2 && types(c) === 'conceptual,conceptual');
 level(FOUR, ['2x² − 6x + 20 = 0', 'x² − 3x + 10 = 0'], 0, 'none', 'a slip on line 1 and nothing finished');
 level(FOUR, ['x = 7'], 0, 'none', 'nothing right');
 // --- the teacher's pieces are counted apart: never earned, never lost
 level(FOUR_T, FOUR_T.solution, 3, 'full', 'full credit with 1 credit the teacher checks', (c) => c.of === 3 && c.teacher.credits === 1 && c.teacher.checks[0].id === 'justification');
 level(FOUR_T, ['2x² − 6x − 20 = 0', 'x² − 3x − 10 = 0', '(x + 5)(x − 2) = 0', 'x = −5 or x = 2'], 2, 'slip', 'one slip with 1 credit the teacher checks', (c) => c.of === 3);
-level(FOUR_T, ['2x² − 6x − 20 = 0', 'x² − 3x − 10 = 0', '(x − 5)(x + 2) = 0', 'x = 5'], 1, 'idea', 'one conceptual error with 1 credit the teacher checks (half of 4, less the teacher\'s credit)', (c) => c.of === 3);
-// --- a system: the engine cannot compare lines with two letters, so a flagged line is for a teacher
+level(FOUR_T, ['2x² − 6x − 20 = 0', 'x² − 3x − 10 = 0', '(x − 5)(x + 2) = 0', 'x = 5'], 2, 'slip', 'one of the two solutions found, with 1 credit the teacher checks', (c) => c.of === 3);
+level(SQ_T, ['x² + 4x = 5', 'x² + 4x + 4 = 9', '(x + 2)² = 9', 'x + 2 = 3', 'x = 1'], 1, 'idea', 'one conceptual error with 1 credit the teacher checks (half of 4, less the teacher\'s credit)', (c) => c.of === 3);
+// (skeptic review) the piece the teacher checks, typed on the sheet after finished work, is never a slip: the lines
+// above it are scored alone, and `after` names the line left to the teacher
+level(SQ_T, SQ.solution.concat(['both values check in the first equation']), 3, 'full', 'finished work, then the justification in words (a line the engine cannot read)', (c) => c.after === 6 && c.line === null && c.finished && c.teacher.credits === 1);
+level(INEQ, INEQ.solution, 3, 'full', 'the story inequality, correct work', (c) => c.of === 3 && c.after === undefined);
+level(INEQ, INEQ.solution.concat(['c ≤ 8']), 3, 'full', 'the story inequality, then what it means for whole crates (c ≤ 8)', (c) => c.after === 4 && c.decide === null);
+level(INEQ, INEQ.solution.concat(['8']), 3, 'full', 'the story inequality, then the whole number alone', (c) => c.after === 4);
+level(INEQ, INEQ.solution.concat(['c = 8']), 3, 'full', 'the story inequality, then c = 8');
+level(INEQ, INEQ.solution.concat(['8 crates']), 3, 'full', 'the story inequality, then "8 crates" (a line the engine cannot read)', (c) => c.after === 4);
+level(INEQ, ['130 + 80c ≤ 810', '80c ≤ 680', 'c ≤ 8'], 2, 'slip', 'the same line IN the work, in place of the answer, is still a slip', (c) => c.line === 3 && c.after === undefined);
+level(INEQ, ['130 + 80c ≤ 810', '8 crates'], 1, 'unreadable', 'words before the work is finished: the line to fix, as before (the inequality keeps its step)', (c) => c.line === 2 && c.after === undefined);
+ok(msg0(INEQ, INEQ.solution.concat(['8 crates'])) === 'rg-msg-full-above {"earned":3,"of":3,"n":4,"all":3}' && /^rg-msg-full-above /.test(msg0(INEQ, INEQ.solution.concat(['c ≤ 8']))) && (RG.teacherLine(cr(INEQ, INEQ.solution.concat(['8']))) || {}).key === 'rg-msg-teacher-checks-one'
+  && /^rg-msg-full /.test(msg0(INEQ, INEQ.solution)) && /^rg-after-full /.test(msg0(INEQ, INEQ.solution.concat(['8 crates']), 'after')),
+  '"your work above line 4 would earn all 3 credits", with "your teacher checks this", when the meaning is typed on the sheet (it was "2 of 3", "a teacher would decide" or no sentence)');
+level(FOUR, FOUR.solution.concat(['x = 7']), 3, 'slip', 'an item with no piece for the teacher: a line after the finished work is a slip, as before', (c) => c.line === 5 && c.after === undefined);
+// --- a system: the engine cannot compare lines with two letters, so a flagged line is for a teacher, unless the
+// correct lines before it reached a step of the item's rubric
 level(SYS, SYS.solution, 4, 'full', 'a system, correct work');
+// (skeptic review) the rubric-step credit the correct lines reached is kept when a later line has a slip
+level(SYS_R, ['x + 2x = 6', '3x = 6', 'x = 2', 'y = 5'], 2, 'step', 'a system with steps, a slip on the last line: the step reached before it (it was 0, "a teacher would decide")', (c) => c.step === 'one-value' && c.line === 4 && c.decide === null && c.errors.length === 1);
+level(SYS_R, ['x + 2x = 6', '3x = 6', 'x = 2'], 2, 'step', 'the same lines without the last one earn the same', (c) => c.step === 'one-value' && c.line === null);
+level(SYS_R, ['x + 2x = 6', '3x = 7', 'x = 7/3', 'y = 14/3'], 1, 'step', 'a system with steps, a slip then more lines (follows is null): the step reached before the slip', (c) => c.step === 'one-equation-one-letter' && c.line === 2 && c.decide === null);
+level(SYS_R, ['x + 3x = 6', 'x = 3/2'], 0, 'teacher', 'a system with steps, a slip on line 1: no step reached, a teacher would decide', (c) => c.decide === 'teacher' && c.line === 1);
+ok(/^rg-msg-step-fix /.test(msg0(SYS_R, ['x + 2x = 6', '3x = 6', 'x = 2', 'y = 5'])) && /"earned":2,"of":4,"n":4/.test(msg0(SYS_R, ['x + 2x = 6', '3x = 6', 'x = 2', 'y = 5'])), '"your work before line 4 would earn 2 of 4 credits. Fix line 4 to earn more."');
 level(SYS, ['x + 2x = 6', '2x = 6', 'x = 3', 'y = 6'], 0, 'teacher', 'a system, a slip then more lines: follows is null', (c) => c.decide === 'teacher' && c.line === 2);
 level(SYS, ['x = 2 and y = 4'], 1, 'answer-only', 'a system, the answer with no work');
 level(SYS, ['x + 2x = 6', '3x = 6', 'x = 3'], 0, 'teacher', 'a system, a slip on the last line: the engine cannot say a system\'s line is finished work', (c) => c.decide === 'teacher' && c.line === 3);
@@ -273,15 +360,24 @@ level(LONG_T, ['6x − 4 + 5x = 2x + 14 + 10', '11x − 4 = 2x + 24', '9x − 4 
 level(LONG_T, ['6x − 12 + 5x = 2x + 14 + 10', '11x − 12 = 2x + 24', '9x − 12 = 24', '9x = 36', 'x = 27'], 1, 'idea', 'one conceptual error with 2 credits the teacher checks (half of 6, less 2)');
 // --- 6 credits on the grid, with steps and a piece the teacher checks
 level(SIX, SIX.solution, 5, 'full', 'the grid item: both lines graphed and the point stated', (c) => c.of === 5 && c.teacher.credits === 1);
-level(SIX, ['(0, 10), (1, 8), (0, 7), (1, 6)', '(3, 4)'], 5, 'full', 'the grid item: the marks as the grid writes them (one line of points), then the point');
-level(SIX, ['(0, 10), (0, 7)', '(3, 4)'], 5, 'full', 'the grid item: one more point on each line, and the point where they cross');
+// (skeptic review) full credit needs the equations written AND graphed (Rating Guide June 2026, question 35); the
+// same marks earn the same credits on one line or on three; graphs with no equation written are steps of 1, 2 and 3
+level(SIX, ['(0, 10), (1, 8), (0, 7), (1, 6)', '(3, 4)'], 3, 'step', 'the grid item: both graphs and the point, no equation written (it was all 5 credits)', (c) => c.step === 'graphs-point');
+level(SIX, ['(0, 10), (1, 8), (0, 7), (1, 6), (3, 4)'], 3, 'step', 'the grid item: the same marks on ONE line earn the same (it was 1, "an answer with no work")', (c) => c.step === 'graphs-point');
+level(SIX, ['(0, 10), (1, 8)', '(0, 7), (1, 6)', '(3, 4)'], 3, 'step', 'the grid item: the same marks on three lines earn the same', (c) => c.step === 'graphs-point');
+level(SIX, ['y = −2x + 10', 'y = −x + 7', '(0, 10), (1, 8), (0, 7), (1, 6), (3, 4)'], 5, 'full', 'the grid item: the equations, then every mark on one line (it was 4)');
+level(SIX, ['(0, 10), (1, 8), (0, 7), (1, 6)'], 2, 'step', 'the grid item: both graphs, nothing else', (c) => c.step === 'graphs');
+level(SIX, ['(0, 10), (1, 8)'], 1, 'step', 'the grid item: one graph', (c) => c.step === 'graph-a');
+ok(/^rg-msg-step /.test(msg0(SIX, ['(0, 10), (1, 8), (0, 7), (1, 6), (3, 4)'])), 'graphs and the point with no equation: "this much work would earn 3 of 5 credits. Keep going ..." (never "an answer with no work")');
 level(SIX, ['y = −2x + 10', 'y = −x + 7', 'through (0, 10) and (1, 8)', '(0, 7), (1, 6)'], 4, 'step', 'the system written and graphed, no point', (c) => c.step === 'system-graphed');
 level(SIX, ['y = −2x + 10', 'y = −x + 7', '(3, 4)'], 3, 'step', 'the system written and the point stated, no graph', (c) => c.step === 'system-point');
 level(SIX, ['y = 10 − 2x', 'y = 7 − x'], 2, 'step', 'the system written (another written form)', (c) => c.step === 'system');
 level(SIX, ['y = −x + 7'], 1, 'step', 'one equation written', (c) => c.step === 'equation-b');
 level(SIX, ['(3, 4)'], 1, 'answer-only', 'the point with no work');
-level(SIX, ['(4, 3)', '(3, 4)'], 1, 'answer-only', 'the point and one line only: the work for full credit is not all there');
-level(SIX, ['y = −2x + 10', 'y = −x + 7', 'through (0, 10) and (1, 9)', '(3, 4)'], 0, 'teacher', 'a graphing slip with more lines after it: a teacher would decide', (c) => c.decide === 'teacher' && c.errors[0].type === 'graphing' && c.line === 3);
+level(SIX, ['y = −2x + 10', 'y = −x + 7', 'through (0, 10) and (1, 9)', '(3, 4)'], 2, 'step', 'a graphing slip with more lines after it: the system written before it keeps its step', (c) => c.step === 'system' && c.decide === null && c.errors[0].type === 'graphing' && c.line === 3);
+level(SIX, ['y = −2x + 10', 'y = −x + 7', 'through (0, 10) and (1, 8)', 'through (0, 7) and (1, 6)', '(5, 5)'], 4, 'step', 'the point misstated on the last line: the work before it keeps its 4 credits (it was 0)', (c) => c.step === 'system-graphed' && c.line === 5 && c.decide === null);
+level(SIX, ['through (0, 10) and (1, 9)', '(3, 4)'], 0, 'teacher', 'a graphing slip on line 1, then more: no step reached, a teacher would decide', (c) => c.decide === 'teacher' && c.line === 1);
+level(SIX, SIX.solution.concat(['both candles are 4 inches tall after 3 hours']), 5, 'full', 'the explanation typed on the sheet after the finished work: the teacher\'s piece', (c) => c.after === 6);
 level(SIX, ['(9, 9)'], 0, 'teacher', 'a point that is not right, alone: the engine cannot say it is finished work', (c) => c.decide === 'teacher');
 // --- never more than the item, never less than 0, whatever the lines; a result is new data each time
 {
@@ -320,7 +416,7 @@ ok(/^rg-msg-fix-first /.test(msg(FOUR, ['2x² − 6x − 20 = 0', 'x² − 3x �
 ok(/^rg-msg-fix-go /.test(msg(TWO, ['5x − 3x − 12 = 20', '2x − 12 = 20'])) && /^rg-msg-fix-go /.test(msg(TWO, ['x = 5'])), 'a flagged line that earns nothing yet: never "0 of 2", just the line to fix');
 ok(/^rg-msg-answer-only /.test(msg(TWO, ['x = 4'])), 'the answer with no work');
 ok(/^rg-msg-step /.test(msg(FOUR, ['0 = 2x² − 6x − 20'])) && /^rg-msg-none /.test(msg(TWO, ['2x + 12 = 20'])), 'correct so far: what it would earn, or "keep going"');
-ok(/^rg-msg-step-fix /.test(msg(FOUR, ['2x² − 6x − 20 = 0', 'x² − 3x − 10 = 0', '(x + 5)(x − 2) = 0', 'x = 5 or x = 2', 'x = 5'])), 'a step reached, then a flagged line');
+ok(/^rg-msg-step-fix /.test(msg(SQ, ['x² + 4x = 5', 'x² + 4x + 4 = 9', '(x + 2)² = 9', 'x + 2 = 3', 'x = 5'])), 'a step reached, then a flagged line');
 ok(/^rg-msg-teacher /.test(msg(SYS, ['x + 2x = 6', '2x = 6', 'x = 3', 'y = 6'])) && /^rg-after-teacher /.test(msg(SYS, ['x + 2x = 6', '2x = 6', 'x = 3', 'y = 6'], 'after')), 'the teacher-would-decide line');
 ok(msg(TWO, ['5x − 3x + 12 = 20', '2x + 12 = = 20']) === null, 'an unreadable line: no credit sentence (the page says how to fix the line)');
 ok(/^rg-after-full /.test(msg(TWO, TWO.solution, 'after')) && /^rg-after-likely /.test(msg(TWO, ['x = 4'], 'after')), 'looking back: full, or what it would likely earn');
@@ -416,12 +512,37 @@ const BIG = fakePool(6);
   ok(JSON.stringify(a.slots) === JSON.stringify(b.slots) && differs.size >= 38, `the same seed gives the same set; 40 seeds give ${differs.size} different sets`);
   ok(RG.set({ items: BIG, seed: 77, setNumber: 2, mixAll: true }).items.map((i) => i.id).join() !== RG.set({ items: BIG, seed: 77, setNumber: 4, mixAll: true }).items.map((i) => i.id).join(), 'the next set of the same visit is another set');
   // a skill comes up once in a set while other skills are left
-  // (a pool with no grid item, so no slot is swapped for one: the swap keeps the category and may reuse a skill)
+  // (a pool with no grid item, so no slot is swapped for one: the swap may reuse a skill)
   let dup = 0;
   // 12 skills a category (7 for Number, all it has), so no category runs out of skills in a set of 9
   const plainPool = fakePool(12).map((it) => Object.assign({}, it, { kind: 'plain' }));
   for (let seed = 1; seed <= 100; seed++) { const st = RG.set({ items: plainPool, seed, mixAll: true }); if (st.count !== 9 || new Set(st.slots.map((s) => s.skill)).size !== st.count) dup++; }
   ok(dup === 0, `with a wide pool every item of a set is on another skill (${dup} sets with a skill twice)`);
+}
+// (skeptic review) the "at least one grid question" swap, on the real pool: it must not take over the four-credit slot
+// (it did in about four sets of five, always with the same nine questions of three skills) nor one skill
+if (POOL.length) {
+  const bySkill = {}, byItem = {}, gridSkill = {};
+  let n = 0, fourGrid = 0, noGrid = 0, off = 0, twoGrid = 0;
+  for (let seed = 1; seed <= 250; seed++) {
+    [1, 2].forEach((k) => {
+      const st = RG.set({ items: POOL, seed, mixAll: true, setNumber: k }), four = st.slots.filter((x) => x.kind === 'four')[0];
+      n++;
+      if (st.slots.map((x) => x.kind).join() !== 'mc,mc,mc,mc,mc,mc,two,two,four' || new Set(st.slots.map((x) => x.id)).size !== 9) off++;
+      if (st.grid < 1) noGrid++;
+      if (!four) return;
+      bySkill[four.skill] = (bySkill[four.skill] || 0) + 1; byItem[four.id] = (byItem[four.id] || 0) + 1;
+      if (four.grid) fourGrid++;
+      if (st.slots.some((x) => x.kind === 'two' && x.grid)) twoGrid++;
+      st.slots.filter((x) => x.grid).forEach((x) => { gridSkill[x.skill] = (gridSkill[x.skill] || 0) + 1; });
+    });
+  }
+  const top = (o) => Math.max.apply(null, Object.keys(o).map((k) => o[k])) / n * 100, pct = (v) => (v / n * 100).toFixed(1) + '%';
+  ok(off === 0 && noGrid === 0, `500 sets from the real pool: 6 / 2 / 1 in the exam's order, no repeat, a grid question in each (${off} off, ${noGrid} with none)`);
+  ok(top(bySkill) <= 25, `no skill holds the four-credit slot in more than a quarter of the sets (the most: ${top(bySkill).toFixed(1)}%; it was 52%)`);
+  ok(top(byItem) <= 10, `no question holds the four-credit slot in more than one set in ten (the most: ${top(byItem).toFixed(1)}%; it was 18%)`);
+  ok(fourGrid / n <= 0.6 && twoGrid / n >= 0.3, `the grid question is not always the four-credit one (four-credit on the grid in ${pct(fourGrid)} of sets, a two-credit one in ${pct(twoGrid)})`);
+  ok(Object.keys(gridSkill).length >= 7 && top(gridSkill) <= 25, `${Object.keys(gridSkill).length} grid skills come up, none in more than a quarter of the sets (the most: ${top(gridSkill).toFixed(1)}%)`);
 }
 {
   // done and working skills only, unless "Mix in every topic"

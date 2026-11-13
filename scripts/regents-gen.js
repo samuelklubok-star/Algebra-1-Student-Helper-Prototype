@@ -19,7 +19,8 @@
  *                     list two names for one slip; the engine's own name is the one stored); when the choice
  *                     shown is where that line leads, StepCheck.follows must not say it does not follow, and the
  *                     engine must not accept it as an answer; fewer than three kept, or two choices that read the
- *                     same, and the candidate is dropped;
+ *                     same, and the candidate is dropped; a question with the same words and the same four choices
+ *                     as an earlier item (in any order) is dropped too;
  *   shown work        the engine finishes the solution line by line (StepCheck.check: "complete", no line flagged),
  *                     every need of the item's rubric is met by the solution, credit() gives full credit for it, and
  *                     each planted slip of the template earns exactly the credit the template states;
@@ -100,6 +101,7 @@ function buildMc(tpl, c, base, debug) {
     }
     seen[key] = true;
     const ch = { text: w.text, mistake: got, line };
+    if (w.plain) ch.plain = true;   // no catalog question fits this choice: the page names the slip and asks nothing
     if (w.textEs || T.esMath(w.text) !== w.text) ch.textEs = w.textEs || T.esMath(w.text);
     kept.push(ch);
     say('kept');
@@ -184,9 +186,12 @@ function generate(opts) {
       if (!b.item && stats) whys[b.why.replace(/\([^)]*\)/g, '(…)').slice(0, 150)] = (whys[b.why.replace(/\([^)]*\)/g, '(…)').slice(0, 150)] || 0) + 1;
       if (!b.item) { dropped.push({ template: tpl.id, part: tpl.part, seed, why: b.why }); if (opts.debug) console.log('   -> dropped: ' + b.why); continue; }
       const key = norm(b.item.text) + '|' + (b.item.story || '') + '|' + (b.item.tasks || []).join(' ');
-      if (seen.has(key)) { dropped.push({ template: tpl.id, part: tpl.part, seed, why: 'the same question as an earlier item' }); continue; }
+      // a multiple-choice question is also the same when its words and its four choices are, in any order (the text
+      // of a question in words carries the order of its options, so the first key alone lets a reshuffle through)
+      const key2 = b.item.choices ? 'mc|' + (b.item.story || norm(b.item.text)) + '|' + b.item.choices.map((c) => norm(c.text)).sort().join('~') : key;
+      if (seen.has(key) || seen.has(key2)) { dropped.push({ template: tpl.id, part: tpl.part, seed, why: 'the same question as an earlier item' }); continue; }
       if (practice.has(norm(b.item.text) + '|' + (b.item.story || '')) && !b.item.story) { dropped.push({ template: tpl.id, part: tpl.part, seed, why: 'the same text as a practice problem' }); continue; }
-      seen.add(key);
+      seen.add(key); seen.add(key2);
       got++;
       b.item.id = 'rg-' + tpl.part + '-' + tpl.id + '-' + got;
       // the fields in the format's order

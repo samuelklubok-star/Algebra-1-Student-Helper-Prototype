@@ -7,25 +7,33 @@
  *  - offered(doneCount): the button shows once `regents.minDone` skills are done.
  *  - set({ items, seed, statusOf, mixAll, setNumber }): the items of one set, in order: `set.mc` multiple choice,
  *    `set.two` two-credit, `set.four` four-credit; every `set.sixEvery`-th set swaps the four-credit item for a
- *    six-credit one; at least `set.minGrid` item done on the grid when the pool has one. For each slot the category
- *    (N, A, F, S) is drawn by the `game.regents` midpoints (the numbers StepCheckGame.weights uses), then a skill of
- *    that category, then an item of that skill. Only skills that are done or being worked on, unless mixAll ("Mix in
- *    every topic"). Fewer items when the pool is short; never a repeat. Fewer than `set.minItems`: the set mixes in
- *    every topic by itself (`autoMix`).
+ *    six-credit one. For each slot the category (N, A, F, S) is drawn by the `game.regents` midpoints (the numbers
+ *    StepCheckGame.weights uses), then a skill of that category, then an item of that skill. At least `set.minGrid`
+ *    item done on the grid when the pool has one: when the draw gave none, a grid skill is picked evenly among the
+ *    grid items of the kinds in the set, then an item of it, and it takes the place of one slot of its kind (so the
+ *    grid question is not always the four-credit one, nor always the same few). Only skills that are done or being
+ *    worked on, unless mixAll ("Mix in every topic"). Fewer items when the pool is short; never a repeat. Fewer than
+ *    `set.minItems`: the set mixes in every topic by itself (`autoMix`).
  *  - mc(item, choiceIndex, isFirstTry): right or not; for a pick that is not right, the mistake that leads to that
  *    choice (the page shows that mistake's question). A right first pick counts as a guessable problem does today
  *    (the `progress` piece goes on the page's 'solved' event). choiceOrder(item, seed): the shuffle.
  *  - credit(item, checkResult, lines): { earned, of, key, line, teacher, decide } for a constructed-response item,
  *    from StepCheck.check's result on the student's lines. Modeled on the General Rules for Applying Mathematics
  *    Rubrics of the June 2026 Rating Guide (docs/regents-practice.md has the pages and two worked examples):
- *      full credit   finished correct work, with the work shown (or the answer line alone on a `calculator` item);
- *      slips         each computational, rounding or graphing error costs 1 credit, at most cap[credits] in all;
+ *      full credit   finished correct work, with the work shown (or the answer line alone on a `calculator` item).
+ *                    A line that only copies the question as shown, or repeats a line, is not work;
+ *      slips         each computational, rounding or graphing error costs 1 credit, at most cap[credits] in all.
+ *                    "Round to ..." and a right answer left unrounded (or with more places) is one rounding error;
  *      one idea      ONE conceptual error earns half the item's credits (less 1 for each other slip);
  *      answer only   a correct answer with no work shown earns 1 credit;
  *      steps         correct but unfinished work earns what the item's own rubric says for the step it reached;
  *      a teacher     a flagged line counts as "one error, the rest following correctly" only when StepCheck.follows
  *                    says every later line keeps the line before it (true) or is a new slip (false). When follows
- *                    cannot compare (null) there is no partial credit: decide 'teacher' ("a teacher would decide");
+ *                    cannot compare (null), the correct lines before the slip keep the rubric step they reached;
+ *                    with no step reached there is no partial credit: decide 'teacher' ("a teacher would decide");
+ *      the teacher's on an item with `teacherChecks`, when the lines above the first flagged or unreadable line are
+ *      piece         finished work by themselves, those lines are scored alone (an explanation typed on the sheet is
+ *                    the teacher's to read, never a slip): `after` is the number of that line;
  *      0             otherwise (not enough correct work).
  *    The error type is the mistake's `errorType` in the catalog (src/problems.js). Credit in the item's
  *    `teacherChecks` (an explanation, a label) is reported apart, as "your teacher checks this": never earned or lost.
@@ -218,10 +226,24 @@
     if (!item || item.type !== 'cr' || !R || !R.ok || !(R.lines instanceof Array)) return out;
     var P = R.problem, rubric = item.rubric || {}, i;
     lines = lines instanceof Array ? lines : R.lines.map(function (l) { return l.raw; });
-    var okLines = [], work = 0, written = 0;
+    // a piece the teacher checks (an explanation) typed on the sheet: when the lines above the first flagged or
+    // unreadable line are finished work by themselves, those lines are the response, and the rest is the teacher's
+    var stop = R.firstWrong >= 0 && R.firstUnreadable >= 0 ? Math.min(R.firstWrong, R.firstUnreadable) : Math.max(R.firstWrong, R.firstUnreadable);
+    if (tc.checks.length && stop > 0 && !(opts && opts.head)) {
+      var headLines = lines.slice(0, stop), hr = safeCheck(item.text, headLines, checkOpts(item));
+      if (hr && hr.ok && hr.firstWrong < 0 && hr.firstUnreadable < 0 && hr.state === 'complete') {
+        var hc = credit(item, hr, headLines, { config: opts && opts.config, head: true });
+        hc.after = stop + 1;
+        return hc;
+      }
+    }
+    // a line that only copies the question, or repeats a line already written, is not work
+    var okLines = [], work = 0, written = 0, mine = 0, given = givenOf(item, P), seen = {}, cn, fresh;
     for (i = 0; i < R.lines.length; i++) {
-      if (norm(R.lines[i].raw)) written++;
-      if (R.lines[i].status === 'ok') { work++; okLines.push(R.lines[i].raw); }
+      cn = norm(R.lines[i].raw) ? canon(R.lines[i].raw) : '';
+      fresh = !!cn && !copies(given, cn) && !own(seen, cn);
+      if (cn) { written++; seen[cn] = true; if (fresh) mine++; }
+      if (R.lines[i].status === 'ok') { if (fresh) work++; okLines.push(R.lines[i].raw); }
       else if (R.lines[i].status === 'side') okLines.push(R.lines[i].raw);
     }
     if (!written) return out;
@@ -240,6 +262,14 @@
       if (R.firstUnreadable >= 0) { out.line = R.firstUnreadable + 1; return end('unreadable', 0); }
       if (R.state === 'complete') {
         out.finished = true;
+        // asked to round: an exact value, or one with more places than asked, is one rounding error
+        var li = -1;
+        for (i = 0; i < R.lines.length; i++) if (norm(R.lines[i].raw)) li = i;
+        if (P && P.round && li >= 0 && mine >= need && notRounded(R.lines[li].raw, P.round.place)) {
+          out.line = li + 1; out.lines = [li + 1]; out.round = true;
+          out.errors = [{ line: li + 1, mistake: K.roundMistake, type: 'rounding' }];
+          return end('slip', of - K.each);
+        }
         var shown = item.calculator || (rubric.full instanceof Array && rubric.full.length ? needsMet(rubric.full, okLines) : work >= need);
         return shown ? end('full', of) : end('answer-only', K.answerOnly);
       }
@@ -256,9 +286,11 @@
       if (!norm(lines[i])) continue;
       try { f = S.follows(prev, lines[i], P); } catch (e) { f = null; }
       if (f !== true && f !== false) {
-        // the engine cannot compare this line with the one before: no partial credit, a teacher would decide
-        out.decide = 'teacher'; out.errors = errorsOf(slips); out.lines = linesOf(slips);
-        out.key = 'teacher'; out.earned = 0;
+        // the engine cannot compare this line with the one before: the correct lines before the slip keep the step of
+        // the rubric they reached; with no step reached there is no partial credit, a teacher would decide
+        out.errors = errorsOf(slips); out.lines = linesOf(slips);
+        if (step) return end('step', 0);
+        out.decide = 'teacher'; out.key = 'teacher'; out.earned = 0;
         return out;
       }
       if (f === false) {
@@ -275,11 +307,15 @@
       var text = derive(P, lines[last]), dr = text ? safeCheck(text, [lines[last]]) : null;
       if (dr && dr.ok && dr.firstWrong < 0 && dr.firstUnreadable < 0) fin = dr.state === 'complete';
     }
-    if (fin === null) { out.decide = 'teacher'; out.key = 'teacher'; out.earned = 0; return out; }
+    if (fin === null) {
+      if (step) return end('step', 0);
+      out.decide = 'teacher'; out.key = 'teacher'; out.earned = 0;
+      return out;
+    }
     if (!fin) return end(floor ? 'step' : 'none', 0);
     out.finished = true;
     // "appropriate work is shown, but ...": the response is complete; count the errors
-    if (written < need) return end('none', 0);
+    if (mine < need) return end('none', 0);
     var mech = 0, ideas = [];
     for (i = 0; i < slips.length; i++) {
       if (has(K.mechanical, slips[i].type)) mech++;
@@ -289,6 +325,30 @@
     if (!ideas.length) return end('slip', of - off);
     if (ideas.length > K.conceptualMax) return end('none', 0);
     return end('idea', Math.floor(total * K.conceptualShare) - tc.credits - off);
+  }
+  // the question's own math as a student would copy it: one equation or expression, or the equations of a system.
+  // Nothing for a story (its text is never shown), for a list of data (putting it in order is work) or when the
+  // engine's body is its own rewriting of the question (f(−2) filled in: writing that is work).
+  function givenOf(item, P) {
+    var out = {}, flat = function (t) { return norm(t).replace(/\s+/g, '').toLowerCase(); };
+    if (!item || item.story || !P || typeof P.body !== 'string' || !P.body || typeof item.text !== 'string') return out;
+    if (flat(item.text).indexOf(flat(P.body)) < 0) return out;
+    var parts = canon(P.body).split('|');
+    if (parts.length > 1 && P.kind !== 'system') return out;
+    for (var i = 0; i < parts.length; i++) if (parts[i]) out[parts[i]] = true;
+    return out;
+  }
+  function copies(given, cn) {
+    var parts = cn.split('|'), any = false;
+    for (var i = 0; i < parts.length; i++) { if (!parts[i]) continue; if (!own(given, parts[i])) return false; any = true; }
+    return any;
+  }
+  // was the value left as it came (a root, a fraction, a power) or with more decimal places than the question asks?
+  function notRounded(raw, place) {
+    var t = norm(raw), d = place < 1 ? Math.round(-Math.log(place) / Math.LN10) : 0, m = t.match(/\.\d+/g) || [];
+    if (/sqrt|√|\/|\^|±/.test(t)) return true;
+    for (var j = 0; j < m.length; j++) if (m[j].length - 1 > d) return true;
+    return false;
   }
   function errorsOf(slips) { return slips.map(function (s) { return { line: s.index + 1, mistake: s.mistake, type: s.type }; }); }
   function linesOf(slips) { return slips.map(function (s) { return s.index + 1; }); }
@@ -309,12 +369,15 @@
     var p = { earned: res.earned, of: res.of, n: res.line, all: res.of };
     if (res.key === 'unreadable') return null;
     if (res.key === 'teacher') return { key: after ? 'rg-after-teacher' : 'rg-msg-teacher', params: p };
+    // finished work with the teacher's piece typed under it: "your work above line 4 would earn all 3 credits"
+    if (res.key === 'full' && !after && isInt(res.after)) return { key: 'rg-msg-full-above', params: { earned: res.earned, of: res.of, n: res.after, all: res.of } };
     if (res.key === 'full') return { key: after ? 'rg-after-full' : 'rg-msg-full', params: p };
     if (after) {
-      if ((res.key === 'slip' || res.key === 'idea') && res.errors.length === 1) return { key: 'rg-after-one', params: p };
+      if ((res.key === 'slip' || res.key === 'idea') && res.errors.length === 1 && !res.round) return { key: 'rg-after-one', params: p };
       return { key: 'rg-after-likely', params: p };
     }
     if (res.key === 'answer-only') return { key: 'rg-msg-answer-only', params: p };
+    if (res.round && res.earned > 0) return { key: 'rg-msg-round', params: p };   // a right answer left unrounded: nothing to fix, only to round
     if (res.line === null) return { key: res.earned > 0 ? 'rg-msg-step' : 'rg-msg-none', params: p };
     if (res.earned <= 0) return { key: 'rg-msg-fix-go', params: p };
     if (res.key === 'step') return { key: 'rg-msg-step-fix', params: p };
@@ -349,18 +412,15 @@
     }
     // one slot: a category by the midpoints (among those with an item left), then a skill (one not in the set yet
     // when there is one), then an item
-    function draw(kind, gridOnly, wantCat) {
-      var cand = pool[kind].filter(function (x) { return !used[x.id] && (!gridOnly || isGrid(x)); });
+    function draw(kind) {
+      var cand = pool[kind].filter(function (x) { return !used[x.id]; });
       if (!cand.length) return null;
       var byCat = {}, cats = [], sum = 0, j;
       cand.forEach(function (x) { (byCat[x.category] = byCat[x.category] || []).push(x); });
       for (j = 0; j < order.length; j++) if (byCat[order[j]]) { cats.push(order[j]); sum += mid[order[j]]; }
-      var cat = wantCat && byCat[wantCat] ? wantCat : null;
-      if (!cat) {
-        var at = r() * sum, acc = 0;
-        for (j = 0; j < cats.length; j++) { acc += mid[cats[j]]; if (at < acc) { cat = cats[j]; break; } }
-        if (!cat) cat = cats[cats.length - 1];
-      }
+      var cat = null, at = r() * sum, acc = 0;
+      for (j = 0; j < cats.length; j++) { acc += mid[cats[j]]; if (at < acc) { cat = cats[j]; break; } }
+      if (!cat) cat = cats[cats.length - 1];
       var skills = [], fresh = [];
       byCat[cat].forEach(function (x) { if (!has(skills, x.skills[0])) skills.push(x.skills[0]); });
       skills.sort();
@@ -376,23 +436,32 @@
     for (i = 0; i < M.four; i++) want.push(sixTurn ? 'six' : 'four');
     var six = false;
     for (i = 0; i < want.length; i++) {
-      var kind = want[i], got = draw(kind, false);
-      if (!got && kind === 'six') { kind = 'four'; got = draw(kind, false); }   // no six-credit item left: the four-credit one stays
+      var kind = want[i], got = draw(kind);
+      if (!got && kind === 'six') { kind = 'four'; got = draw(kind); }   // no six-credit item left: the four-credit one stays
       if (!got) continue;
       if (kind === 'six') six = true;
       take(got);
       slots.push({ kind: kind, item: got });
     }
-    // at least `minGrid` items on the grid: swap a slot for a grid item of the same kind (the same category when one
-    // is there), the constructed-response slots first, the last one first
+    // at least `minGrid` items on the grid. When the draw gave too few: a grid skill, picked evenly among the unused
+    // grid items of the kinds in the set's other slots, then an item of that skill, in the place of one slot of its
+    // kind. (Swapping the last slot for a grid item of its own category made the four-credit question one of the same
+    // few grid questions in about four sets of five.)
     function gridCount() { return slots.filter(function (s) { return isGrid(s.item); }).length; }
-    for (i = slots.length - 1; i >= 0 && gridCount() < M.minGrid; i--) {
-      if (isGrid(slots[i].item)) continue;
-      var old = slots[i].item, swap = draw(slots[i].kind, true, old.category);
-      if (!swap) continue;
-      delete used[old.id];
+    while (gridCount() < M.minGrid) {
+      var open = [], gridItems = [], gskills = [];
+      for (i = 0; i < slots.length; i++) if (!isGrid(slots[i].item)) open.push(i);
+      open.forEach(function (ix) {
+        pool[slots[ix].kind].forEach(function (x) { if (isGrid(x) && !used[x.id] && !has(gridItems, x)) gridItems.push(x); });
+      });
+      if (!gridItems.length) break;
+      gridItems.forEach(function (x) { if (!has(gskills, x.skills[0])) gskills.push(x.skills[0]); });
+      gskills.sort();
+      var gs = pickOne(gskills, r), swap = pickOne(gridItems.filter(function (x) { return x.skills[0] === gs; }), r), sk = slotOf(swap);
+      var spot = pickOne(open.filter(function (ix) { return slots[ix].kind === sk; }), r);
+      delete used[slots[spot].item.id];
       take(swap);
-      slots[i] = { kind: slots[i].kind, item: swap };
+      slots[spot] = { kind: sk, item: swap };
     }
     // too few questions from the student's own skills (fewer than `minItems`): the set mixes in every topic by itself,
     // and says so (`autoMix`: the page shows one kind line and the switch as on)

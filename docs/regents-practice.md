@@ -79,28 +79,38 @@ replace reading the Educator Guide.
 The math engine decides which lines are right, exactly as it does everywhere in the app. The credit rules only turn
 that into credits, the way the Rating Guide's General Rules do.
 
-1. **Full credit**: the work is correct, finished, and shown.
+1. **Full credit**: the work is correct, finished, and shown. A line that only copies the question as it is shown,
+   or repeats a line already written, does not count as work shown: the question copied and then the right answer is
+   "a correct answer with no work" (rule 4), and the question copied and then another answer earns nothing.
 2. **Each computational, rounding or graphing error costs 1 credit**, when the rest of the work follows correctly
    from it. At most 2 credits come off a 4-credit question and 3 off a 6-credit question. On a 2-credit question, one
-   such error earns 1 and two earn 0.
+   such error earns 1 and two earn 0. When a question says "Round to the nearest hundredth" and the answer line is
+   right but was never rounded (the exact roots, or more decimal places than asked), that is one rounding error; the
+   student reads "Round your answer the way the question asks to earn more."
 3. **One conceptual error earns half credit** (1 of 2, 2 of 4, 3 of 6), when the rest follows. A conceptual error
    and another slip both count (for example 1 of 4). The same conceptual error made twice counts once. Two different
    conceptual errors: no credit from this rule.
 4. **A correct answer with no work shown earns 1 credit**, as the exam's own directions say. The exception is a
    question that is naturally done on a calculator (see below): there the answer line alone earns full credit.
 5. **Correct work that stops early** earns what the question's own rubric says for the point it reached (the Rating
-   Guide's "..., but no further correct work is shown" lines). Each question carries those levels as data.
+   Guide's "..., but no further correct work is shown" lines). Each question carries those levels as data. Correct
+   work followed by a line with a slip never earns less than the level its correct lines had already reached: the
+   student reads "your work before line 5 would earn 4 of 5 credits. Fix line 5 to earn more."
 6. **Otherwise 0**: not enough correct work.
 
 Two limits, said plainly to the student:
 
 - **"A teacher would decide."** After a flagged line, the app counts "one error, the rest following correctly" only
   when the engine can compare each later line with the line before it. For some work it cannot: systems with two
-  letters, graphs, data lists, lines like "no solution". Then it gives no partial credit and says that on the Regents
-  a teacher would decide.
+  letters, graphs, data lists, lines like "no solution". Then the work before the flagged line keeps the credit its
+  rubric level had reached (rule 5). Only when it had reached no level does the app give no partial credit and say
+  that on the Regents a teacher would decide.
 - **"Your teacher checks this."** An explanation, a justification or a label is credit the app cannot check. It is
   shown apart, with its credits, and is never counted as earned or lost. A 6-credit question with a 1-credit
-  explanation is shown as "5 credits" plus "your teacher checks 1 more".
+  explanation is shown as "5 credits" plus "your teacher checks 1 more". If a student types that explanation (or
+  what the answer means, such as "8 crates") on the sheet under finished work, the finished work is scored by itself
+  and the extra line is left for the teacher; it is never counted as a slip. The sheet may still mark that line
+  "take another look", because the engine cannot read it as math.
 
 What the app cannot see at all: whether a required method was used ("algebraically", "graphically": the General Rules
 give half credit for another method), and whether the work is laid out so a rater can follow it.
@@ -116,6 +126,8 @@ Solve 5x − 3(x − 4) = 20.
 | 5x − 3x + 12 = 20, then 2x + 12 = 20, then 2x = 8, then x = 4 | every line is right, and it is finished | 2 of 2 | correct work and a correct answer |
 | 5x − 3x − 12 = 20, then 2x − 12 = 20, then 2x = 32, then x = 16 | line 1 has a slip (a sign lost while distributing: computational); lines 2 to 4 each follow from the line before; x = 16 is finished work on those numbers | 1 of 2 | "Appropriate work is shown, but one computational error is made." The message: "On the Regents, this would earn 1 of 2 credits. Fix line 1 to earn both." |
 | x = 4 | right, finished, but one line | 1 of 2 | the answer with no work shown |
+| 5x − 3(x − 4) = 20, then x = 4 | both lines are right, and it is finished | 1 of 2 | copying the question is not work: still the answer with no work shown |
+| 5x − 3(x − 4) = 20, then x = 5 | line 2 has a slip | 0 of 2 | copying the question is not work, and the answer is not right. "Fix line 2 first. ..." |
 | 5x − 3x − 12 = 20, then 2x − 12 = 20, then 2x = 8, then x = 4 | line 1 has a slip; line 3 does not follow from line 2 (a second slip) | 0 of 2 | two errors; the right answer came from work that does not lead to it |
 | 5x − 3x − 12 = 20, then 2x − 12 = 20 | line 1 has a slip, and the work is not finished | 0 of 2 | not enough correct work. The message never says "0": "Fix line 1 first. On the Regents, each correct step can earn credit." |
 
@@ -129,7 +141,7 @@ and the factored equation (2).
 | 2x² − 6x − 20 = 0, then x² − 3x − 10 = 0, then (x − 5)(x + 2) = 0, then x = 5 or x = −2 | 4 of 4 | correct work and both answers |
 | ..., then (x + 5)(x − 2) = 0, then x = −5 or x = 2 | 3 of 4 | one factoring error, the rest following (the Rating Guide groups "one computational or factoring error") |
 | ..., then (x + 5)(x − 2) = 0, then x = 5 or x = −2 | 2 of 4 | two errors |
-| ..., then (x − 5)(x + 2) = 0, then x = 5 | 2 of 4 | one conceptual error: a solution lost |
+| ..., then (x − 5)(x + 2) = 0, then x = 5 | 3 of 4 | one of the two solutions found (the Rating Guide, June 2026, question 32, level 3: "appropriate work is shown to find either" point) |
 | 2x² − 6x − 20 = 0, then x² − 3x − 10 = 0, then (x − 5)(x + 2) = 0 and no more | 2 of 4 | correct up to the factored equation, no further correct work |
 | 2x² − 6x − 20 = 0 and no more | 1 of 4 | a correct equation in standard form, no further correct work |
 | x = 5 or x = −2 alone | 1 of 4 | the answers with no work |
@@ -155,7 +167,7 @@ conceptual. Where we were least sure, the last column says "please confirm". A c
 The type matters only on 4- and 6-credit questions (on a 2-credit question either kind of single error earns 1).
 
 <!-- the table is checked by test/regents.js: every mistake, its label and its type -->
-The 73 mistakes: 19 computational, 49 conceptual, 1 rounding, 4 graphing. 16 rows are marked "please confirm".
+The 73 mistakes: 20 computational, 48 conceptual, 1 rounding, 4 graphing. 16 rows are marked "please confirm".
 
 | Mistake | What it is | Type | Why | |
 |---|---|---|---|---|
@@ -173,7 +185,7 @@ The 73 mistakes: 19 computational, 49 conceptual, 1 rounding, 4 graphing. 16 row
 | `factoring` | Factors don’t multiply back to the original | computational | The Rating Guide groups 'one computational or factoring error' together at 1 credit off (June 2026, question 32). |  |
 | `called-prime` | Said it can’t be factored when it can | conceptual | Saying it cannot be factored when it can: the method was not tried. |  |
 | `zero-product` | Solved the factors with the sign flipped | computational | Each factor set to zero, with a sign slip in the small equation. | please confirm |
-| `lost-solution` | Lost a solution | conceptual | A solution thrown away by dividing by the variable or taking one root: part of the answer's meaning is missing. | please confirm |
+| `lost-solution` | Lost a solution | computational | One of two solutions found with correct work. The Rating Guide takes 1 credit for it (June 2026, question 32, level 3: "appropriate work is shown to find either (0, 3) or (3, −3)"), not half. | please confirm |
 | `extra-solution` | Added a value that doesn’t work | conceptual | A value kept that does not make the problem true. |  |
 | `exponent-rules` | Exponent rule error | conceptual | The Rating Guide's own example of a conceptual error: multiplying exponents instead of adding them. |  |
 | `like-terms-exponent` | Changed the exponent when adding like terms | conceptual | x + x written as x²: adding treated as multiplying. |  |
@@ -275,9 +287,12 @@ credit (the Rating Guide's regression rubric, June 2026 question 33, asks only f
   standard deviation.
 
 In the questions written so far, 12 are calculator questions: 3 with rounded roots of a quadratic, 3 that ask for r,
-3 that ask for r and the direction of the association, and 3 with a sample standard deviation.
+3 that ask for r and the strength and direction of the association, and 3 with a sample standard deviation.
 
-A rounding slip on such an answer still costs 1 credit. Every other question follows the exam's rule: the answer with
+A rounding slip on such an answer still costs 1 credit, and so does an answer that was never rounded (the exact
+roots where the question says "Round to the nearest hundredth"). On the r questions the app checks all 4 credits,
+with nothing left for the teacher: r and the direction with no word for the strength earns 2 of 4, because the
+Rating Guide's last credit is for "strong" (June 2026, question 33). Every other question follows the exam's rule: the answer with
 no work earns 1 credit.
 
 ## The formula sheet
@@ -305,6 +320,10 @@ and never reproduces one.
    students really make? (See the last paragraph of "The questions".)
 6. The rubric steps of a few 4- and 6-credit questions (in `data/regents-items.json`, under `rubric`): they are our
    reading of the "..., but no further correct work is shown" lines of the Rating Guides.
+7. The 6-credit questions' levels for graphs with no equation written (see "The 6-credit questions" below): the
+   Rating Guide has no exact level for that paper, so 1, 2 and 3 are our reading. Please confirm.
+8. A known limit of the grid on the 6-credit questions: it marks points and does not draw the two lines, so a
+   student does not see the graphs cross on the screen. She marks two points of each line and the crossing point.
 
 ## The questions
 
@@ -328,8 +347,14 @@ How the share of each category compares with the exam's own mix (Number 7%, Alge
 11%, the middle of each range, **as quoted in the owner's prompt, not yet checked against NYSED**): multiple choice
 5 / 51 / 33 / 11, two-credit 8 / 46 / 29 / 17, four-credit 4 / 57 / 26 / 13. A set does not depend on these shares:
 it draws the category of each question by the exam's mix first, then a skill, then a question. Over 500 sets made
-from this file the questions came out Number 6%, Algebra 55%, Functions 29%, Statistics 10%, every set had 9
-questions, and every set had one on the grid.
+from this file the questions came out Number 6%, Algebra 53%, Functions 31%, Statistics 10%, every set had 9
+questions, and every set had one on the grid. When the draw gives no grid question, one is put in: a grid skill
+picked evenly among the grid questions of the kinds in the set, then a question of it, in place of one question of
+its kind. So the grid question is the four-credit one in about 4 sets of 10 and a two-credit one in about 6 of 10,
+and no skill has the four-credit place in more than about 1 set in 6. (Before this, the four-credit question was a
+grid question in about 8 sets of 10, and one skill, graphing a system of inequalities, had it in half of them.) The
+cost: the four-credit place leans a little toward Functions (the grid skills are mostly there). More grid templates
+in Algebra would even that out.
 
 What each kind of question is:
 
@@ -347,9 +372,13 @@ What each kind of question is:
     engine works out: the right choice must finish it and each other choice must be flagged (219 such checks, and for
     165 of those choices the engine's own detectors gave the same name). The remaining 24 are pure meaning questions
     (what a number in a formula stands for, whether a link proves a cause): nothing there can be worked out, so a
-    teacher's eye is the check.
+    teacher's eye is the check. After a pick, the app names the slip and shows that mistake's guiding question. For
+    39 of these other choices no question in the catalog fits (an x in the exponent, a unit conversion with no x,
+    "how many solutions"), so the app names the slip and only says "Look again and choose another answer."
+  - No question is in the file twice: two questions with the same words and the same four choices, in any order,
+    count as one, and the generator keeps the first.
 - **Shown work.** Each has its worked solution, which the engine finishes line by line, and its own rubric data.
-  Each template also plants slips (349 in all): work with one real mistake in it, or work that stops early, with the
+  Each template also plants slips (411 in all): work with one real mistake in it, or work that stops early, with the
   credit that the rubric gives it. The generator and the test both check that the credit rule gives exactly that.
 - **On the grid.** Graph a line, an inequality, an absolute value function, an exponential function (2 credits);
   graph a system of inequalities, a parabola with its vertex, zeros and y-intercept, a function in two pieces (4
@@ -357,13 +386,19 @@ What each kind of question is:
 - **The 6-credit questions** are a short story, then a numbered list: write the two equations (or the two
   inequalities), graph them on the grid, state the point (or a pair that works), and explain. The explanation is
   1 credit that the app shows as "your teacher checks this". Three kinds: two amounts that go down, two plans or
-  plants that go up, and two limits (a system of inequalities).
+  plants that go up, and two limits (a system of inequalities). Of the 5 credits the app checks, all 5 need the
+  equations written and graphed and the point stated (Rating Guide, June 2026, question 35: "written and graphed
+  correctly"). Work that stops early: both equations and both graphs 4; both equations and the point 3; both
+  equations 2; one equation 1; the point alone 1. For graphs with no equation written, our reading, for a teacher
+  to confirm: one graph 1, both graphs 2, both graphs and the point 3. The marks on the grid earn the same credits
+  whether "Write this line" puts them on one line or on several.
 - **Calculator questions** (the answer line alone earns full credit): roots rounded to the nearest hundredth, the
-  correlation coefficient r, r with the direction of the association, and a sample standard deviation.
+  correlation coefficient r, r with the strength and direction of the association, and a sample standard deviation.
 
 Where the app is stricter than a rater, because of what the engine can compare: for systems, graphs, data lists,
-formulas with several letters and function notation, a flagged line gets "a teacher would decide" instead of partial
-credit. Those questions earn their partial credit from correct work that stops early (their rubric steps). 63 of the 108 two-credit questions and 26 of
+formulas with several letters and function notation, the app cannot count "one error, the rest following
+correctly". There, work with a flagged line keeps the credit of the rubric step its correct lines reached before
+that line, and gets "a teacher would decide" only when it reached none. 63 of the 108 two-credit questions and 26 of
 the 47 four-credit ones are plain solve, simplify or factor problems in one letter, where "one slip, the rest
 following" is counted.
 

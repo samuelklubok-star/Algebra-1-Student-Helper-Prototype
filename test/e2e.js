@@ -5522,7 +5522,8 @@ async function sessionChecks(browser) {
     const c = await closing(page);
     ok('session, Spanish, 320 px: the closing screen: "Esa fue la sesión de hoy", "Lo que acabas de practicar" with the skill by its Spanish name, "Hoy resolviste uno más por tu cuenta."; no extra line (she was sure); it fits', c.title === STR.es['ss-close-title'] && c.heading === STR.es['tx-practiced'] &&
       c.practiced[0].id === goal && c.practiced[0].words.includes(SKES(goal)) && c.sentence === STR.es['ss-close-right'] && /\bHoy\b/.test(c.sentence) && c.extra === null && c.pageW <= 320 && tall(c.buttons) && c.practiced.every((x) => x.h >= 44), JSON.stringify(c));
-    // the teacher's card with every feature used once: five items or fewer, in English, no sideways scroll
+    // the teacher's card after the check-up, a session, its exit question and a repeated slip: five items or fewer,
+    // in English, no sideways scroll (the visit with EVERY feature used once is in the Regents checks, section N7)
     await page.click('#ss-teacher');
     const card = await cardOf(page, 'ho-card-ss');
     ok('session, teacher card at 320 px with the check-up, a session, its last question and a slip that came up twice: the closed card shows five items, never more, in English, and fits', card.items.length === 5 && card.items.map((x) => x.kind).join() === 'finished,exit,focus,repeats,recheck' && card.open === false &&
@@ -5586,6 +5587,9 @@ async function sessionChecks(browser) {
 // (src/regents.js) and the same seed, so each check knows which question is on the page without the page saying so.
 // Teacher: the closed card stays five items at 320 px, one clause under Details, the rows in the tutor view. Class
 // totals: five-field "custom" bodies only. Nothing stored. Keyboard only, Spanish, 320 px, dark, forced colors.
+// Section N: the skeptic review's fixes on the page (a power heard in words, a plain choice, "del problema", the
+// question copied, an unrounded answer, a last-line slip, "find r", the six-credit marks, and the closed teacher card
+// at 320 px after every feature was used once in one visit).
 // E2E_ONLY=regents runs these checks alone.
 async function regentsChecks(browser) {
   const RGN = require('../src/regents.js'), STR = require('../src/strings.js'), SCODE = require('../src/savecode.js'), ENG = require('../src/engine.js'), PDATA = require('../src/problems.js');
@@ -5613,10 +5617,11 @@ async function regentsChecks(browser) {
   const keyAt = (item) => item.choices.findIndex((c) => c.mistake === null);
   // where a choice sits on the page (the visit's seed gives each its place)
   const posOf = (item, seed, orig) => RGN.choiceOrder(item, seed).indexOf(orig);
+  // (a choice marked `plain` has no question; Spanish "de el problema" reads "del problema")
   const missWords = (lg, item, orig) => {
     const m = item.choices[orig].mistake, cat = PDATA.mistakeById(m), q0 = lg === 'es' ? STR.es.mistakes[m][1] : cat.question;
-    const q = cap(q0.replace(/\{n\}/g, STR[lg]['rg-mc-n']).replace(/\{p\}/g, STR[lg]['rg-mc-p']));
-    return [fill(lg, 'rg-mc-miss', { what: STR[lg]['mt-' + m] }), q, STR[lg]['rg-mc-again']];
+    const q = cap(q0.replace(/\{n\}/g, STR[lg]['rg-mc-n']).replace(/\{p\}/g, STR[lg]['rg-mc-p']).replace(/\bde el\b/g, 'del'));
+    return item.choices[orig].plain ? [fill(lg, 'rg-mc-miss', { what: STR[lg]['mt-' + m] }), STR[lg]['rg-mc-again']] : [fill(lg, 'rg-mc-miss', { what: STR[lg]['mt-' + m] }), q, STR[lg]['rg-mc-again']];
   };
   const watch = (page) => { const sent = []; page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); }); return sent; };
   const stored = (page) => page.evaluate(async () => {
@@ -5627,15 +5632,18 @@ async function regentsChecks(browser) {
   // the panel as a person sees it
   const rg = (page) => page.evaluate(() => {
     const s = document.getElementById('regents'), tx = (q) => { const e = document.querySelector(q); return e && e.getClientRects().length ? e.textContent : null; }, box = (e) => e.getBoundingClientRect();
+    // what a person SEES of a question, a choice or a feedback line: math with a power also carries its words for a
+    // screen reader (.rg-math__say), which are not on the screen
+    const see = (e) => { if (!e) return null; const c = e.cloneNode(true); c.querySelectorAll('.rg-math__say').forEach((x) => x.remove()); return c.textContent; };
     const a = document.activeElement, after = document.getElementById('rg-after');
     const vis = (e) => e.getClientRects().length > 0;
     const btns = Array.from(document.querySelectorAll('#regents button, #regents summary, #regents a, #rg-after button')).filter(vis);
     return {
       on: !s.hidden, phase: s.dataset.phase || null, pickHidden: document.getElementById('pick-title').parentNode.hidden, work: !document.getElementById('work').hidden, feedback: !document.getElementById('feedback').hidden,
-      eyebrow: tx('#rg-eyebrow'), count: tx('#rg-count'), title: tx('#rg-title'), part: tx('#rg-part'), question: tx('#rg-question'), ask: tx('#rg-ask'), calc: tx('#rg-calc'), calcItem: tx('#rg-calc-item'), gridItem: tx('#rg-grid-item'), teacherNote: tx('#rg-teacher-note'),
-      choices: Array.from(document.querySelectorAll('#rg-choices .rg-choice')).map((b) => ({ pos: b.dataset.choice, text: b.querySelector('.rg-choice__text').textContent, off: b.getAttribute('aria-disabled') === 'true', cls: b.className, tag: b.querySelector('.rg-choice__tag') ? b.querySelector('.rg-choice__tag').textContent : null, attrs: Array.from(b.attributes).map((x) => x.name).sort().join(','), h: Math.round(box(b).height), type: b.getAttribute('type'), tagName: b.tagName })),
+      eyebrow: tx('#rg-eyebrow'), count: tx('#rg-count'), title: tx('#rg-title'), part: tx('#rg-part'), question: tx('#rg-question') === null ? null : see(document.querySelector('#rg-question')), ask: tx('#rg-ask'), calc: tx('#rg-calc'), calcItem: tx('#rg-calc-item'), gridItem: tx('#rg-grid-item'), teacherNote: tx('#rg-teacher-note'),
+      choices: Array.from(document.querySelectorAll('#rg-choices .rg-choice')).map((b) => ({ pos: b.dataset.choice, text: see(b.querySelector('.rg-choice__text')), off: b.getAttribute('aria-disabled') === 'true', cls: b.className, tag: b.querySelector('.rg-choice__tag') ? b.querySelector('.rg-choice__tag').textContent : null, attrs: Array.from(b.attributes).map((x) => x.name).sort().join(','), h: Math.round(box(b).height), type: b.getAttribute('type'), tagName: b.tagName })),
       group: (() => { const g = document.getElementById('rg-choices'); return g ? { role: g.getAttribute('role'), label: g.getAttribute('aria-label'), described: g.getAttribute('aria-describedby') } : null; })(),
-      fb: document.getElementById('rg-fb') ? Array.from(document.querySelectorAll('#rg-fb .rg-fb__words p')).map((p) => p.textContent) : null, fbRight: document.getElementById('rg-fb') ? document.getElementById('rg-fb').dataset.right : null,
+      fb: document.getElementById('rg-fb') ? Array.from(document.querySelectorAll('#rg-fb .rg-fb__words p')).map((p) => see(p)) : null, fbRight: document.getElementById('rg-fb') ? document.getElementById('rg-fb').dataset.right : null,
       live: (document.getElementById('rg-live') || {}).textContent || '',
       sheetOpen: document.getElementById('rg-item-toggle') ? document.getElementById('rg-item-toggle').getAttribute('aria-expanded') : null, sheetWords: tx('#rg-item-toggle'), sheet: !!document.getElementById('rg-item-sheet'),
       problem: tx('#problem-line'), tasks: Array.from(document.querySelectorAll('#rg-tasks li')).filter(vis).map((li) => li.textContent), tasksList: (document.querySelector('#rg-tasks ol') || {}).tagName || null, tasksH: tx('#rg-tasks-h'),
@@ -5858,9 +5866,11 @@ async function regentsChecks(browser) {
     let E = await end(page);
     const X = RGN.ending(sim), at = Object.fromEntries(sim.items.map((x, i) => [x.id, i + 1]));
     ok('regents end, keyboard: after the last question the end screen shows, focus on its heading "' + STR.en['rg-end-title'] + '"; no sheet under it', E.phase === 'end' && E.title === STR.en['rg-end-title'] && E.focus === 'rg-title' && !E.work, JSON.stringify([E.phase, E.title, E.focus, E.work]));
-    ok('regents end: first the questions that earned credit ("' + STR.en['rg-end-earned-h'] + '"), each with its credits; the question whose right pick came later and the one left are not there', E.earnedH === STR.en['rg-end-earned-h'] && E.earned.length === X.earned.length && X.earned.every((x, i) => E.earned[i].includes(fill('en', 'rg-end-item', { n: at[x.id], earned: x.earned, of: x.of }))) && !E.earned.some((t) => t.includes(fill('en', 'rg-end-item', { n: 2, earned: 0, of: 2 }).slice(0, 11))) && X.earned.length === 7, JSON.stringify([E.earned, X.earned]));
+    ok('regents end: first the questions that earned credit ("' + STR.en['rg-end-earned-h'] + '"), each with its credits; the question whose right pick came later and the one left are not there', E.earnedH === STR.en['rg-end-earned-h'] && E.earned.length === X.earned.length && X.earned.every((x, i) => E.earned[i].includes(x.earned < x.of ? fill('en', 'rg-end-item-n', { n: at[x.id] }) : fill('en', 'rg-end-item', { n: at[x.id], earned: x.earned, of: x.of }))) && !E.earned.some((t) => t.includes(fill('en', 'rg-end-item', { n: 2, earned: 0, of: 2 }).slice(0, 11))) && X.earned.length === 7, JSON.stringify([E.earned, X.earned]));
     const am8 = RGN.message(c8, { when: 'after' });
-    ok('regents end: shown work that earned part of its credits says how it would likely be read: "' + fill('en', am8.key, am8.params) + '"', E.earned.some((t) => t.includes(fill('en', 'rg-end-item', { n: 8, earned: c8.earned, of: c8.of })) && t.includes(fill('en', am8.key, am8.params))) && /^This would likely earn \d of \d credits/.test(fill('en', am8.key, am8.params)), JSON.stringify(E.earned));
+    ok('regents end: shown work that earned part of its credits says how it would likely be read: "' + fill('en', am8.key, am8.params) + '"', E.earned.some((t) => t.includes(fill('en', 'rg-end-item-n', { n: 8 })) && t.includes(fill('en', am8.key, am8.params))) && /^This would likely earn \d of \d credits/.test(fill('en', am8.key, am8.params)), JSON.stringify(E.earned));
+    // (skeptic review) the row said the credits twice and ran two sentences together: "Question 8: 1 of 2 credits This would likely earn 1 of 2 credits: ..."
+    ok('regents end: that row says its credits once, in one sentence: "' + fill('en', 'rg-end-item-n', { n: 8 }) + ' ' + fill('en', am8.key, am8.params) + '"', E.earned.some((t) => t.replace(/^\S+\s/, '') === fill('en', 'rg-end-item-n', { n: 8 }) + ' ' + fill('en', am8.key, am8.params) && (t.match(/\d of \d credits/g) || []).length === 1) && E.earned.every((t) => (t.match(/\d of \d credits/g) || []).length === 1), JSON.stringify(E.earned));
     ok('regents end: then the skills to practice ("' + STR.en['rg-end-practice-h'] + '"): the skills behind the missed credits, each a button at least 44 px tall that says where it goes', E.practiceH === STR.en['rg-end-practice-h'] && E.practice.map((p) => p.id).join() === X.practice.join() && X.practice.length >= 1 && E.practice.every((p) => p.words.includes(SK(p.id)) && p.label === fill('en', 'rg-end-go', { skill: SK(p.id) }) && p.h >= 44), JSON.stringify([E.practice, X.practice]));
     const creditsLine = fill('en', 'rg-end-credits', { earned: X.total.earned, of: X.total.of, one: 1, outOf: 3 });
     ok('regents end: then the sentences: "' + creditsLine + '" and "' + STR.en['rg-end-partial'] + '"', E.lines[0] === creditsLine && E.lines[1] === STR.en['rg-end-partial'] && /^You earned \d+ of 20 credits\. On recent Regents, about 1 in 3 credits was enough to pass\.$/.test(creditsLine) && STR.en['rg-end-partial'] === 'Partial work earns credits too. Write what you can on every part.', JSON.stringify(E.lines));
@@ -5967,7 +5977,7 @@ async function regentsChecks(browser) {
     await page.click('#rg-next');
     let E = await end(page);
     const am = RGN.message(S3.credit, { when: 'after' });
-    ok('regents four credits: looking back, the end screen says "This would likely earn 3 of 4 credits: line ' + S3.credit.line + ' has one slip."', E.earned.length === 1 && E.earned[0].includes(fill('en', 'rg-end-item', { n: 1, earned: 3, of: 4 })) && E.earned[0].includes('This would likely earn 3 of 4 credits: line ' + S3.credit.line + ' has one slip.') && am.key === 'rg-after-one', JSON.stringify(E.earned));
+    ok('regents four credits: looking back, the end screen says "This would likely earn 3 of 4 credits: line ' + S3.credit.line + ' has one slip."', E.earned.length === 1 && E.earned[0].replace(/^\S+\s/, '') === fill('en', 'rg-end-item-n', { n: 1 }) + ' This would likely earn 3 of 4 credits: line ' + S3.credit.line + ' has one slip.' && am.key === 'rg-after-one', JSON.stringify(E.earned));
     ok('regents four credits: no page errors', P.errors.length === 0, P.errors.join(' | '));
     await P.ctx.close();
   }
@@ -6033,6 +6043,12 @@ async function regentsChecks(browser) {
     await typeLines(page, item.solution);
     v = await rg(page);
     ok('regents teacher\'s piece: full work earns all the credits the app can check ("' + fill('en', 'rg-msg-full', { of: full.of }) + '"), and the teacher\'s piece is shown apart: "' + tw + '"', !!v.credit && v.credit.msg === fill('en', 'rg-msg-full', { of: full.of }) && full.of === item.credits - 1 && v.credit.teacher === tw, JSON.stringify(v.credit));
+    // (skeptic review) what the solution means, typed on the sheet under the finished work, is the teacher's piece
+    const meant = item.solution.concat(['about that many']), cm = creditOf(item, meant), n4 = item.solution.length + 1;
+    await typeLines(page, meant);
+    v = await rg(page);
+    ok('regents teacher\'s piece: the meaning typed on the sheet under the finished work costs nothing: "' + fill('en', 'rg-msg-full-above', { n: n4, of: full.of }) + '", with the teacher\'s line (there was no sentence at all)', !!v.credit && v.credit.msg === fill('en', 'rg-msg-full-above', { n: n4, of: full.of }) && v.credit.msg === 'On the Regents, your work above line ' + n4 + ' would earn all ' + full.of + ' credits.' && v.credit.teacher === tw && v.credit.level === 'full' && cm.key === 'full' && cm.after === n4, JSON.stringify([v.credit, cm.key, cm.after]));
+    if (item.template === 'w4-story-inequality') ok('regents teacher\'s piece: the last task says where the explanation goes: "' + item.tasks[2] + '"', /^Tell your teacher what the solution means/.test(item.tasks[2]) && /^Dile a tu maestro qué significa la solución/.test(item.tasksEs[2]) && v.tasks[2] === item.tasks[2], JSON.stringify(v.tasks));
     await page.click('#rg-next');
     const E = await end(page);
     ok('regents teacher\'s piece: the end screen counts the checked credits (' + full.of + ' of ' + full.of + ') and says "' + STR.en['rg-end-teacher-one'] + '"', E.lines[0] === fill('en', 'rg-end-credits', { earned: full.of, of: full.of, one: 1, outOf: 3 }) && E.lines.indexOf(STR.en['rg-end-teacher-one']) >= 0, JSON.stringify(E.lines));
@@ -6281,6 +6297,181 @@ async function regentsChecks(browser) {
       if (!mode.reduced) await page.screenshot({ path: path.join(SHOTS, 'regents-' + mode.name.replace(/\s+/g, '-') + '.png'), fullPage: true });
       ok('regents, ' + mode.name + ': no page errors', M.errors.length === 0, M.errors.join(' | '));
       await M.ctx.close();
+    }
+  }
+
+  // ---- N. the skeptic review's fixes, each on the page
+  {
+    // N1. a power in a question and its choices has words for a screen reader; a `plain` choice names the slip only
+    const ONE_MC = { set: { mc: 1, two: 0, four: 0, minGrid: 0 } };
+    const heard = (page) => page.evaluate(() => {
+      const say = (e) => { const c = e.cloneNode(true); c.querySelectorAll('[aria-hidden="true"]').forEach((x) => x.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); };
+      const bare = Array.from(document.querySelectorAll('#regents sup')).filter((x) => !x.closest('[aria-hidden="true"]')).length;
+      return { question: say(document.getElementById('rg-question')), choices: Array.from(document.querySelectorAll('#rg-choices .rg-choice')).map(say), fb: Array.from(document.querySelectorAll('#rg-fb .rg-fb__words p')).map(say), bare: bare,
+        sups: document.querySelectorAll('#regents sup').length, pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
+    });
+    for (const lg of ['en', 'es']) {
+      const power = lg === 'en' ? 'to the power' : 'elevado a';
+      const P = await small(ONE_MC, (st) => st.count === 1 && st.items[0].template === 'exp-rewrite', lg === 'es' ? { query: '?lang=es', viewport: { width: 320, height: 720 } } : {});
+      const page = P.page, q = P.set.items[0], order = RGN.choiceOrder(q, P.seed), wq = q.choices.findIndex((c) => c.mistake && c.plain);
+      await start(page);
+      const v = await rg(page), hd = await heard(page), snap = await page.locator('#rg-choices').ariaSnapshot();
+      const names = (snap.match(/- button "[^"]*"/g) || []).map((x) => x.replace(/^- button "|"$/g, ''));
+      const flat = (t) => t.replace(/[\s^()]/g, '');   // what a raised power read as: "5^(2x)" heard as "52x"
+      ok('regents power, ' + lg + ': the question and its choices look as before (the power raised): ' + (lg === 'es' ? q.storyEs : q.story), shown(v.question) === shown(lg === 'es' ? q.storyEs : q.story) && v.choices.map((c) => shown(c.text)).join('|') === order.map((i) => shown(q.choices[i].textEs || q.choices[i].text)).join('|') && hd.sups >= 5, JSON.stringify([v.question, v.choices.map((c) => c.text), hd.sups]));
+      ok('regents power, ' + lg + ': a screen reader hears each choice in words ("' + (names[0] || '') + '"), never the power run into its base ("' + flat(q.choices[order[0]].text) + '")', names.length === 4 && names.every((nm, i) => nm.includes(power) && nm.startsWith('(' + (i + 1) + ') ') && !nm.includes(flat(q.choices[order[i]].text))) && hd.choices.every((c) => c.includes(power)), JSON.stringify([names, hd.choices]));
+      ok('regents power, ' + lg + ': the group\'s description, the question, is heard in words too: "' + hd.question + '"', hd.question.includes(power) && !hd.question.includes(flat((lg === 'es' ? q.storyEs : q.story).replace(/^.*?(\d+\^\(.*\)).*$/, '$1'))) && /\?$/.test(hd.question) && v.group.described === 'rg-question rg-ask', hd.question);
+      ok('regents power, ' + lg + ': no raised power on the panel is left without its words, and the words take no room (no sideways scroll)', hd.bare === 0 && hd.pageW <= hd.winW, JSON.stringify(hd));
+      ok('regents power, ' + lg + ': before the pick, still no key, markup or mistake id on the page', (await scan(page, needlesOf(q))).length === 0);
+      // the wrong choices of this question are marked plain: the catalog question for the slip talks of writing out every x
+      await page.click('#rg-choices [data-choice="' + order.indexOf(wq) + '"]');
+      const v2 = await rg(page), mw = missWords(lg, q, wq);
+      ok('regents plain choice, ' + lg + ': the slip is named and nothing is asked: "' + mw.join(' ') + '" (it asked "' + (lg === 'es' ? STR.es.mistakes[q.choices[wq].mistake][1] : PDATA.mistakeById(q.choices[wq].mistake).question) + '")', wq >= 0 && mw.length === 2 && JSON.stringify(v2.fb) === JSON.stringify(mw) && v2.live.trim() === mw.join(' ') && v2.fb[0] === fill(lg, 'rg-mc-miss', { what: STR[lg]['mt-' + q.choices[wq].mistake] }) && v2.fb[1] === STR[lg]['rg-mc-again'], JSON.stringify([v2.fb, mw]));
+      ok('regents plain choice, ' + lg + ': no page errors', P.errors.length === 0, P.errors.join(' | '));
+      await P.ctx.close();
+    }
+    // N2. Spanish: "del problema", never "de el problema"
+    {
+      const P = await small(ONE_MC, (st) => st.count === 1 && st.items[0].choices.some((c) => c.mistake === 'factoring' && !c.plain), { query: '?lang=es' });
+      const page = P.page, q = P.set.items[0], wq = q.choices.findIndex((c) => c.mistake === 'factoring');
+      await start(page);
+      await page.click('#rg-choices [data-choice="' + posOf(q, P.seed, wq) + '"]');
+      const v = await rg(page), mw = missWords('es', q, wq);
+      ok('regents, Spanish: the mistake\'s question says "del problema", never "de el problema": "' + mw[1] + '"', /\bde \{p\}/.test(STR.es.mistakes.factoring[1]) && JSON.stringify(v.fb) === JSON.stringify(mw) && /\bdel problema\b/.test(v.fb[1]) && !/\bde el\b/.test(v.fb.join(' ') + ' ' + v.live), JSON.stringify(v.fb));
+      await P.ctx.close();
+    }
+    // N3. copying the question is not work shown
+    {
+      const P = await small(ONE_TWO, (st) => st.count === 1 && st.items[0].kind === 'plain' && !st.items[0].story && !st.items[0].calculator && /^Solve [^.]*=[^.]*$/.test(st.items[0].text) && !/system|for /.test(st.items[0].text) && /^x = /.test(st.items[0].solution[st.items[0].solution.length - 1]));
+      const page = P.page, item = P.set.items[0], given = item.text.replace(/^Solve /, ''), ans = item.solution[item.solution.length - 1];
+      await start(page);
+      await typeLines(page, [given, ans]);
+      let v = await rg(page);
+      ok('regents copied question: the question copied and then the right answer is an answer with no work: "' + fill('en', 'rg-msg-answer-only', { earned: 1, of: 2 }) + '" (it said "all 2 credits")', !!v.credit && v.credit.msg === fill('en', 'rg-msg-answer-only', { earned: 1, of: 2 }) && v.credit.level === 'some' && creditOf(item, [given, ans]).earned === 1, JSON.stringify(v.credit));
+      await typeLines(page, [given, 'x = 97']);
+      v = await rg(page);
+      ok('regents copied question: the question copied and then another answer earns nothing: "' + fill('en', 'rg-msg-fix-go', { n: 2 }) + '" (it said "1 of 2 credits")', !!v.credit && v.credit.msg === fill('en', 'rg-msg-fix-go', { n: 2 }) && v.credit.level === 'none' && !/\d of \d/.test(v.credit.msg) && creditOf(item, [given, 'x = 97']).earned === 0, JSON.stringify(v.credit));
+      await typeLines(page, [given].concat(item.solution));
+      v = await rg(page);
+      ok('regents copied question: with the real steps under it the work earns all 2 credits', !!v.credit && v.credit.msg === fill('en', 'rg-msg-full', { of: 2 }), JSON.stringify(v.credit));
+      ok('regents copied question: no page errors', P.errors.length === 0, P.errors.join(' | '));
+      await P.ctx.close();
+    }
+    // N4. "Round to the nearest hundredth": the exact roots are one rounding error
+    {
+      const P = await small(ONE_TWO, (st) => st.count === 1 && st.items[0].template === 'w2-rounded-roots');
+      const page = P.page, item = P.set.items[0], m = /^Solve x² ([+−]) (\d*)x ([+−]) (\d+) = 0/.exec(item.text);
+      // the exact roots as the engine takes them: the square root simplified, the fraction reduced
+      const exactOf = (b, c0) => { const D = b * b - 4 * c0; let sq = 1; for (let k = 2; k * k <= D; k++) if (D % (k * k) === 0) sq = k; const d = D / (sq * sq), mn = (v) => String(v).replace('-', '−');
+        return b % 2 === 0 && sq % 2 === 0 ? 'x = ' + mn(-b / 2) + ' ± ' + (sq / 2 === 1 ? '' : sq / 2) + '√' + d : 'x = (' + mn(-b) + ' ± ' + (sq === 1 ? '' : sq) + '√' + d + ')/2'; };
+      const b = (m[1] === '−' ? -1 : 1) * Number(m[2] || 1), c = (m[3] === '−' ? -1 : 1) * Number(m[4]), exact = exactOf(b, c);
+      await start(page);
+      await typeLines(page, [exact]);
+      let v = await rg(page);
+      ok('regents rounding: the exact roots (' + exact + ') on "' + item.text + '": "' + fill('en', 'rg-msg-round', { earned: 1, of: 2 }) + '" (it said "all 2 credits")', !!v.credit && v.credit.msg === fill('en', 'rg-msg-round', { earned: 1, of: 2 }) && v.credit.msg === 'On the Regents, this would earn 1 of 2 credits. Round your answer the way the question asks to earn more.' && v.credit.level === 'some' && v.flagged.length === 0, JSON.stringify([v.credit, v.flagged]));
+      await typeLines(page, [exact, item.solution[0]]);
+      v = await rg(page);
+      ok('regents rounding: with the rounded line under it: all 2 credits', !!v.credit && v.credit.msg === fill('en', 'rg-msg-full', { of: 2 }), JSON.stringify(v.credit));
+      await page.click('#rg-next');
+      ok('regents rounding: no page errors', P.errors.length === 0, P.errors.join(' | '));
+      await P.ctx.close();
+    }
+    // N5. a slip on the last line keeps the credit the correct lines had reached (a system; then "find r")
+    {
+      const P = await small(ONE_FOUR, (st) => st.count === 1 && st.items[0].template === 'w4-system-substitution');
+      const page = P.page, item = P.set.items[0], sol = item.solution, bad = sol.slice(0, sol.length - 1).concat(['y = 97']);
+      await start(page);
+      await typeLines(page, bad);
+      let v = await rg(page);
+      const cb = creditOf(item, bad), without = creditOf(item, sol.slice(0, sol.length - 1));
+      ok('regents last-line slip: a system worked right to x, then y misstated: "' + fill('en', 'rg-msg-step-fix', { earned: 2, of: 4, n: sol.length }) + '" (it said "a teacher would decide" and recorded 0)', !!v.credit && v.credit.msg === fill('en', 'rg-msg-step-fix', { earned: 2, of: 4, n: sol.length }) && v.credit.level === 'some' && cb.earned === 2 && cb.earned === without.earned && v.flagged.join() === 'row-' + (sol.length - 1), JSON.stringify([v.credit, cb.earned, without.earned]));
+      await page.click('#rg-next');
+      const E = await end(page);
+      ok('regents last-line slip: the end screen keeps those 2 of 4 credits', E.lines[0] === fill('en', 'rg-end-credits', { earned: 2, of: 4, one: 1, outOf: 3 }) && E.earned.length === 1, JSON.stringify([E.lines, E.earned]));
+      await P.ctx.close();
+    }
+    {
+      const P = await small(ONE_FOUR, (st) => st.count === 1 && st.items[0].template === 'w4-r-describe');
+      const page = P.page, item = P.set.items[0], rLine = item.solution[0], dir = /negative/.test(item.solution[1]) ? 'negative' : 'positive';
+      await start(page);
+      let v = await rg(page);
+      ok('regents r: the question asks for the strength and the direction, is a calculator question, and leaves nothing for the teacher (4 credits the app checks)', /describe the strength and direction of the association/.test(v.problem) && !!v.calcItem && v.teacherNote === null && creditOf(item, item.solution).of === 4, JSON.stringify([v.problem, v.teacherNote]));
+      await typeLines(page, [rLine + ', ' + dir]);
+      v = await rg(page);
+      ok('regents r: r and the direction with no strength: "' + fill('en', 'rg-msg-step', { earned: 2, of: 4 }) + '" (it said "all 3 credits")', !!v.credit && v.credit.msg === fill('en', 'rg-msg-step', { earned: 2, of: 4 }) && v.credit.teacher === null, JSON.stringify(v.credit));
+      await typeLines(page, [item.solution[1]]);
+      v = await rg(page);
+      ok('regents r: with "strong": "' + fill('en', 'rg-msg-full', { of: 4 }) + '"', !!v.credit && v.credit.msg === fill('en', 'rg-msg-full', { of: 4 }) && v.credit.teacher === null, JSON.stringify(v.credit));
+      ok('regents r: no page errors', P.errors.length === 0, P.errors.join(' | '));
+      await P.ctx.close();
+    }
+    // N6. a six-credit question: the same marks earn the same credits on one line or on three, and never all of them
+    //     without the equations
+    {
+      const P = await small({ set: { mc: 0, two: 0, four: 1, minGrid: 0, sixEvery: 1 } }, (st) => st.count === 1 && st.six && /^w6-two-(drains|plans)$/.test(st.items[0].template));
+      const page = P.page, six = P.set.items[0], sol = six.solution, pts = (l) => l.match(/\([^)]*\)/g).join(', '), mA = pts(sol[2]), mB = pts(sol[3]), cross = sol[4];
+      await start(page);
+      ok('regents six credits: the grid marks points and draws no line, so the note says how to show two lines: "' + STR.en['rg-grid-cross'] + '"', ((await rg(page)).gridItem || '').includes(STR.en['rg-grid-cross']) && STR.en['rg-grid-cross'].startsWith(STR.en['rg-grid-item']) && /Marca dos puntos de cada recta/.test(STR.es['rg-grid-cross']), (await rg(page)).gridItem);
+      const want3 = fill('en', 'rg-msg-step', { earned: 3, of: 5 });
+      await typeLines(page, [mA + ', ' + mB + ', ' + cross]);
+      let v = await rg(page);
+      ok('regents six credits: both graphs and the crossing point as ONE line of marks, no equation written: "' + want3 + '" (it said "an answer with no work earns 1 of 5")', !!v.credit && v.credit.msg === want3 && v.flagged.length === 0, JSON.stringify(v.credit));
+      await typeLines(page, [mA, mB, cross]);
+      v = await rg(page);
+      ok('regents six credits: the same marks on three lines earn the same (it said "all 5 credits")', !!v.credit && v.credit.msg === want3, JSON.stringify(v.credit));
+      await typeLines(page, [sol[0], sol[1], mA + ', ' + mB + ', ' + cross]);
+      v = await rg(page);
+      ok('regents six credits: with both equations written above the marks: "' + fill('en', 'rg-msg-full', { of: 5 }) + '"', !!v.credit && v.credit.msg === fill('en', 'rg-msg-full', { of: 5 }) && v.credit.level === 'full', JSON.stringify(v.credit));
+      const off = sol.slice(0, 4).concat(['(9, 9)']);
+      await typeLines(page, off);
+      v = await rg(page);
+      ok('regents six credits: equations and graphs right, the point misstated: "' + fill('en', 'rg-msg-step-fix', { earned: 4, of: 5, n: 5 }) + '" (it said "a teacher would decide" and recorded 0)', !!v.credit && v.credit.msg === fill('en', 'rg-msg-step-fix', { earned: 4, of: 5, n: 5 }) && creditOf(six, off).earned === creditOf(six, sol.slice(0, 4)).earned, JSON.stringify(v.credit));
+      ok('regents six credits: no page errors', P.errors.length === 0, P.errors.join(' | '));
+      await P.ctx.close();
+    }
+    // N7. every feature used once in one visit (a review, a solved problem, Find the mistake, a Regents set, a
+    //     session), then the closed teacher card at 320 px (Reviewer 5.B's own check)
+    {
+      const d = new Date(Date.now() - 10 * 864e5), OLD = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      const P = await newPage(browser, { viewport: { width: 320, height: 800 } }), page = P.page;
+      await setCfg(page, { seed: SEED });
+      await page.click('#view-tab-tree');
+      await page.fill('#save-input', SCODE.encode({ day: OLD, done: DONE10, fresh: Object.fromEntries(DONE10.map((id) => [id, OLD])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 }));
+      await page.press('#save-input', 'Enter');
+      await page.waitForSelector('#save-note');
+      // the review (offered beside the code, which is ten days old)
+      await page.click('#rv-start'); await page.waitForSelector('#rv-answer');
+      const rvKey = await page.evaluate(() => document.getElementById('rv-title').dataset.key);
+      await page.fill('#rv-answer', require('../src/review.js').finalAnswer(PDATA.problems.find((q) => q.id === rvKey))); await page.click('#rv-check');
+      await page.waitForSelector('#rv-next'); await page.click('#rv-stop');   // one question answered, then "Stop for now"
+      // a problem solved
+      await page.click('#view-tab-practice');
+      const pid = await page.evaluate(() => { const x = document.querySelector('.problem-btn[aria-pressed="true"]'); return x ? x.dataset.id : null; }), prob = PDATA.problems.find((q) => q.id === pid);
+      await page.click('#btn-clear');
+      for (let i = 0; i < prob.solution.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, prob.solution[i]); }
+      await page.click('#btn-check'); await page.waitForSelector('#ho-show');
+      // Find the mistake: one tap, then stop
+      await page.click('#tab-find'); await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
+      await page.click('.find-skill'); await page.waitForSelector('#find[data-phase="spot"]');
+      await page.click('#find-line-1'); await page.click('#find-stop');
+      // a Regents set: one pick, then stop
+      await page.click('#view-tab-tree'); await page.click('#rg-start'); await page.waitForSelector('#rg-title');
+      await page.click('#rg-choices [data-choice="0"]'); await page.click('#rg-stop'); await page.waitForSelector('#rg-back'); await page.click('#rg-back');
+      // today's session, started
+      await page.click('#view-tab-tree'); await page.click('#ss-start-tree'); await page.waitForSelector('#ho-show', { state: 'visible' });
+      await page.click('#ho-show'); await page.waitForSelector('#ho-card');
+      const card = await page.evaluate(() => {
+        const c = document.getElementById('ho-card'), vis = (x) => { const r = x.getBoundingClientRect(); return r.width > 0 && r.height > 0 && x.checkVisibility(); }, det = c.querySelector('details.ho-details');
+        const cl = (q) => { const e = det.querySelector(q); return e ? { inside: true, shown: vis(e) } : null; };
+        return { items: Array.from(c.querySelectorAll('.ho-short > li')).map((li) => li.dataset.item), seen: Array.from(c.querySelectorAll('li, p')).filter((x) => vis(x) && !x.classList.contains('field-note')).length, open: det.open, lang: c.getAttribute('lang'),
+          find: cl('.ho-find'), review: cl('.ho-review'), session: cl('.ho-session'), regents: cl('.ho-regents'), pageW: document.documentElement.scrollWidth, winW: window.innerWidth,
+          right: Math.max(...Array.from(c.querySelectorAll('*')).filter(vis).map((x) => x.getBoundingClientRect().right)) };
+      });
+      ok('every feature once, teacher card at 320 px: after a review, a solved problem, Find the mistake, a Regents set and a session in one visit, the closed card shows five items or fewer and nothing else', card.items.length >= 1 && card.items.length <= 5 && card.seen === card.items.length && card.open === false && card.lang === 'en', JSON.stringify(card));
+      ok('every feature once, teacher card: each feature\'s one clause is there, inside Details, and not shown while Details is closed (Find the mistake, the review, the session, Regents practice)', ['find', 'review', 'session', 'regents'].every((k) => card[k] && card[k].inside && !card[k].shown), JSON.stringify([card.find, card.review, card.session, card.regents]));
+      ok('every feature once, teacher card at 320 px: no sideways scroll and nothing past the right edge', card.pageW <= card.winW && card.right <= card.winW, JSON.stringify([card.pageW, card.winW, card.right]));
+      ok('every feature once: no page errors', P.errors.length === 0, P.errors.join(' | '));
+      await P.ctx.close();
     }
   }
 

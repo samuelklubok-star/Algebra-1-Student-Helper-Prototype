@@ -16,7 +16,8 @@
  *               very mistake; with fewer than three kept the candidate is dropped. Never a random number.
  *     ask()     a question in words with four options, in the markup the engine reads as a meaning question; it
  *               needs exactly three wrong options, each with the mistake behind it (pick one whose guiding question
- *               makes sense for that option: the page shows it after the pick).
+ *               makes sense for that option: the page shows it after the pick; or mark the option `plain: true`
+ *               when no catalog question fits, and the page names the slip and asks nothing).
  *     proof     for an ask() question: an ordinary engine problem behind it, which the right choice must finish and
  *               every wrong one must be flagged on (scripts/regents-gen.js says how). Leave it out only for a pure
  *               meaning question, where nothing can be worked out.
@@ -75,12 +76,12 @@ const TAG_OF = { 'sign-slip': 'sign', 'exponent-rules': 'exponent', 'inequality-
   'setup-reversed-order': 'subtract-order', 'special-case-mixup': 'special-mixup', 'rounding-precision': 'rounding-place', 'elimination-alignment': 'misaligned-terms',
   'add-across-fractions': 'added-across', 'fraction-divide-flip': 'no-reciprocal' };   // the engine's tag for a mistake whose id is not its own tag
 const ask = (r, o) => {
-  const L = 'ABCD', opts = shuffle(r, [{ en: o.key.en, es: o.key.es || esMath(o.key.en), tag: null }].concat(o.wrong.map((x) => ({ en: x.en, es: x.es || esMath(x.en), tag: x.tag }))));
+  const L = 'ABCD', opts = shuffle(r, [{ en: o.key.en, es: o.key.es || esMath(o.key.en), tag: null }].concat(o.wrong.map((x) => ({ en: x.en, es: x.es || esMath(x.en), tag: x.tag, plain: !!x.plain }))));
   if (opts.length !== 4) return null;
   const k = opts.findIndex((x) => x.tag === null);
   let text = o.stem + opts.map((x, i) => ' (' + L[i] + ') ' + x.en).join('') + ' [es] ' + o.stemEs + opts.map((x, i) => ' (' + L[i] + ') ' + x.es).join('') + ' [key ' + L[k] + '] [skill ' + o.skill + ']';
   opts.forEach((x, i) => { if (x.tag) text += ' [tag ' + L[i] + ' ' + (TAG_OF[x.tag] || x.tag) + ']'; });
-  const ch = (x, i) => Object.assign({ text: x.en, line: L[i] }, x.es !== x.en ? { textEs: x.es } : {}, x.tag ? { mistake: x.tag } : {});
+  const ch = (x, i) => Object.assign({ text: x.en, line: L[i] }, x.es !== x.en ? { textEs: x.es } : {}, x.tag ? { mistake: x.tag } : {}, x.plain ? { plain: true } : {});
   return { text, story: o.stem, storyEs: o.stemEs, right: ch(opts[k], k), wrong: opts.map(ch).filter((x, i) => i !== k), proof: o.proof };
 };
 // everyday names and things for the stories (ours; none from an exam)

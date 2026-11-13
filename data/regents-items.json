@@ -2012,6 +2012,7 @@
      "text": "exactly one solution, where x = 1",
      "mistake": "extra-solution",
      "line": "A",
+     "plain": true,
      "textEs": "exactamente una solución, donde x = 1"
     },
     {
@@ -2054,6 +2055,7 @@
      "text": "exactly one solution, where x = 3",
      "mistake": "extra-solution",
      "line": "A",
+     "plain": true,
      "textEs": "exactamente una solución, donde x = 3"
     },
     {
@@ -2102,6 +2104,7 @@
      "text": "exactly one solution, where x = 1",
      "mistake": "extra-solution",
      "line": "C",
+     "plain": true,
      "textEs": "exactamente una solución, donde x = 1"
     },
     {
@@ -2138,6 +2141,7 @@
      "text": "xy = 18 and 4x + 2y = 58",
      "mistake": "setup-wrong-operation",
      "line": "B",
+     "plain": true,
      "textEs": "xy = 18; 4x + 2y = 58"
     },
     {
@@ -2180,6 +2184,7 @@
      "text": "xy = 11 and 12x + 6y = 90",
      "mistake": "setup-wrong-operation",
      "line": "B",
+     "plain": true,
      "textEs": "xy = 11; 12x + 6y = 90"
     },
     {
@@ -2228,6 +2233,7 @@
      "text": "xy = 13 and 4x + 3y = 43",
      "mistake": "setup-wrong-operation",
      "line": "A",
+     "plain": true,
      "textEs": "xy = 13; 4x + 3y = 43"
     },
     {
@@ -6572,17 +6578,20 @@
     {
      "text": "3^x + 9",
      "mistake": "exponent-rules",
-     "line": "A"
+     "line": "A",
+     "plain": true
     },
     {
      "text": "6 · 3^x",
      "mistake": "exponent-rules",
-     "line": "B"
+     "line": "B",
+     "plain": true
     },
     {
      "text": "3^(2x)",
      "mistake": "exponent-rules",
-     "line": "C"
+     "line": "C",
+     "plain": true
     },
     {
      "text": "9 · 3^x",
@@ -6610,17 +6619,20 @@
     {
      "text": "5^(2x)",
      "mistake": "exponent-rules",
-     "line": "A"
+     "line": "A",
+     "plain": true
     },
     {
      "text": "10 · 5^x",
      "mistake": "exponent-rules",
-     "line": "B"
+     "line": "B",
+     "plain": true
     },
     {
      "text": "5^x + 25",
      "mistake": "exponent-rules",
-     "line": "D"
+     "line": "D",
+     "plain": true
     },
     {
      "text": "25 · 5^x",
@@ -6641,33 +6653,36 @@
    ],
    "category": "A",
    "kind": "plain",
-   "text": "Which expression is equal to 5^(x + 2)? (A) 25 · 5^x (B) 5^x + 25 (C) 5^(2x) (D) 10 · 5^x [es] ¿Qué expresión es igual a 5^(x + 2)? (A) 25 · 5^x (B) 5^x + 25 (C) 5^(2x) (D) 10 · 5^x [key A] [skill expr-exp-rewrite] [tag B exponent] [tag C exponent] [tag D exponent]",
-   "story": "Which expression is equal to 5^(x + 2)?",
-   "storyEs": "¿Qué expresión es igual a 5^(x + 2)?",
+   "text": "Which expression is equal to 2^(x + 3)? (A) 8 · 2^x (B) 2^x + 8 (C) 6 · 2^x (D) 2^(3x) [es] ¿Qué expresión es igual a 2^(x + 3)? (A) 8 · 2^x (B) 2^x + 8 (C) 6 · 2^x (D) 2^(3x) [key A] [skill expr-exp-rewrite] [tag B exponent] [tag C exponent] [tag D exponent]",
+   "story": "Which expression is equal to 2^(x + 3)?",
+   "storyEs": "¿Qué expresión es igual a 2^(x + 3)?",
    "choices": [
     {
-     "text": "5^x + 25",
-     "mistake": "exponent-rules",
-     "line": "B"
-    },
-    {
-     "text": "5^(2x)",
-     "mistake": "exponent-rules",
-     "line": "C"
-    },
-    {
-     "text": "10 · 5^x",
-     "mistake": "exponent-rules",
-     "line": "D"
-    },
-    {
-     "text": "25 · 5^x",
+     "text": "8 · 2^x",
      "mistake": null,
      "line": "A"
+    },
+    {
+     "text": "2^x + 8",
+     "mistake": "exponent-rules",
+     "line": "B",
+     "plain": true
+    },
+    {
+     "text": "6 · 2^x",
+     "mistake": "exponent-rules",
+     "line": "C",
+     "plain": true
+    },
+    {
+     "text": "2^(3x)",
+     "mistake": "exponent-rules",
+     "line": "D",
+     "plain": true
     }
    ],
    "template": "exp-rewrite",
-   "seed": 3
+   "seed": 6
   },
   {
    "id": "rg-1-interpret-expression-1",
@@ -7159,7 +7174,8 @@
     {
      "text": "9",
      "mistake": "exponent-rules",
-     "line": "B"
+     "line": "B",
+     "plain": true
     },
     {
      "text": "3",
@@ -7202,7 +7218,8 @@
     {
      "text": "8",
      "mistake": "exponent-rules",
-     "line": "C"
+     "line": "C",
+     "plain": true
     },
     {
      "text": "4",
@@ -7235,7 +7252,8 @@
     {
      "text": "81",
      "mistake": "exponent-rules",
-     "line": "A"
+     "line": "A",
+     "plain": true
     },
     {
      "text": "243",
@@ -8922,7 +8940,8 @@
     {
      "text": "g(x) = 10x + 2",
      "mistake": "setup-wrong-operation",
-     "line": "C"
+     "line": "C",
+     "plain": true
     },
     {
      "text": "g(x) = 5x − 15",
@@ -8955,7 +8974,8 @@
     {
      "text": "g(x) = 6x + 7",
      "mistake": "setup-wrong-operation",
-     "line": "D"
+     "line": "D",
+     "plain": true
     },
     {
      "text": "g(x) = 8x + 10",
@@ -8993,7 +9013,8 @@
     {
      "text": "g(x) = 10x − 1",
      "mistake": "setup-wrong-operation",
-     "line": "C"
+     "line": "C",
+     "plain": true
     },
     {
      "text": "g(x) = 24x − 20",
@@ -10088,7 +10109,8 @@
     {
      "text": "320",
      "mistake": "exponent-rules",
-     "line": "B"
+     "line": "B",
+     "plain": true
     },
     {
      "text": "48",
@@ -10126,7 +10148,8 @@
     {
      "text": "640",
      "mistake": "exponent-rules",
-     "line": "A"
+     "line": "A",
+     "plain": true
     },
     {
      "text": "88",
@@ -10164,7 +10187,8 @@
     {
      "text": "70",
      "mistake": "exponent-rules",
-     "line": "B"
+     "line": "B",
+     "plain": true
     },
     {
      "text": "17.5",
@@ -11141,7 +11165,8 @@
     {
      "text": "12",
      "mistake": "exponent-rules",
-     "line": "D"
+     "line": "D",
+     "plain": true
     }
    ],
    "template": "geom-term",
@@ -11164,7 +11189,8 @@
     {
      "text": "54",
      "mistake": "exponent-rules",
-     "line": "A"
+     "line": "A",
+     "plain": true
     },
     {
      "text": "15",
@@ -11212,7 +11238,8 @@
     {
      "text": "30",
      "mistake": "exponent-rules",
-     "line": "D"
+     "line": "D",
+     "plain": true
     },
     {
      "text": "40",
@@ -12637,17 +12664,20 @@
     {
      "text": "30 ÷ 4 ÷ 60",
      "mistake": "inverse-operation",
-     "line": "B"
+     "line": "B",
+     "plain": true
     },
     {
      "text": "30 · 60 ÷ 4",
      "mistake": "inverse-operation",
-     "line": "C"
+     "line": "C",
+     "plain": true
     },
     {
      "text": "30 · 4 · 60",
      "mistake": "inverse-operation",
-     "line": "D"
+     "line": "D",
+     "plain": true
     }
    ],
    "template": "unit-conversion",
@@ -12675,17 +12705,20 @@
     {
      "text": "45 ÷ 5280 ÷ 3600",
      "mistake": "inverse-operation",
-     "line": "A"
+     "line": "A",
+     "plain": true
     },
     {
      "text": "45 · 3600 ÷ 5280",
      "mistake": "inverse-operation",
-     "line": "B"
+     "line": "B",
+     "plain": true
     },
     {
      "text": "45 · 5280 · 3600",
      "mistake": "inverse-operation",
-     "line": "C"
+     "line": "C",
+     "plain": true
     }
    ],
    "template": "unit-conversion",
@@ -12708,17 +12741,20 @@
     {
      "text": "30 · 12 · 60",
      "mistake": "inverse-operation",
-     "line": "B"
+     "line": "B",
+     "plain": true
     },
     {
      "text": "30 · 60 ÷ 12",
      "mistake": "inverse-operation",
-     "line": "C"
+     "line": "C",
+     "plain": true
     },
     {
      "text": "30 ÷ 12 ÷ 60",
      "mistake": "inverse-operation",
-     "line": "D"
+     "line": "D",
+     "plain": true
     },
     {
      "text": "30 · 12 ÷ 60",
@@ -13794,7 +13830,8 @@
     {
      "text": "29.5",
      "mistake": "setup-wrong-operation",
-     "line": "C"
+     "line": "C",
+     "plain": true
     },
     {
      "text": "39",
@@ -13832,7 +13869,8 @@
     {
      "text": "27.5",
      "mistake": "setup-wrong-operation",
-     "line": "D"
+     "line": "D",
+     "plain": true
     },
     {
      "text": "49",
@@ -13860,7 +13898,8 @@
     {
      "text": "30.5",
      "mistake": "setup-wrong-operation",
-     "line": "B"
+     "line": "B",
+     "plain": true
     },
     {
      "text": "198.5",
@@ -14101,37 +14140,37 @@
    ],
    "category": "S",
    "kind": "plain",
-   "text": "A study finds r = 0.88 between shoe size and spelling skill in a school. A writer says bigger feet cause better spelling. Is the writer right? (A) Yes, because the two go up together (B) No, a link in data does not prove a cause (C) Yes, a link in data proves a cause (D) Yes, because r is close to 1 [es] Un estudio halla r = 0.88 entre la talla de zapato y la ortografía en una escuela. Un autor dice que los pies más grandes causan mejor ortografía. ¿Tiene razón el autor? (A) Sí, porque los dos suben juntos (B) No, una relación en los datos no demuestra una causa (C) Sí, una relación en los datos demuestra una causa (D) Sí, porque r está cerca de 1 [key B] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag C correlation-as-cause] [tag D correlation-as-cause]",
-   "story": "A study finds r = 0.88 between shoe size and spelling skill in a school. A writer says bigger feet cause better spelling. Is the writer right?",
-   "storyEs": "Un estudio halla r = 0.88 entre la talla de zapato y la ortografía en una escuela. Un autor dice que los pies más grandes causan mejor ortografía. ¿Tiene razón el autor?",
+   "text": "A study finds r = 0.91 between the number of books in a home and reading grades. A writer says owning more books causes better reading. Is the writer right? (A) Yes, because r is close to 1 (B) Yes, a link in data proves a cause (C) No, a link in data does not prove a cause (D) Yes, because the two go up together [es] Un estudio halla r = 0.91 entre el número de libros en una casa y el nivel de lectura. Un autor dice que tener más libros causa una mejor lectura. ¿Tiene razón el autor? (A) Sí, porque r está cerca de 1 (B) Sí, una relación en los datos demuestra una causa (C) No, una relación en los datos no demuestra una causa (D) Sí, porque los dos suben juntos [key C] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag B correlation-as-cause] [tag D correlation-as-cause]",
+   "story": "A study finds r = 0.91 between the number of books in a home and reading grades. A writer says owning more books causes better reading. Is the writer right?",
+   "storyEs": "Un estudio halla r = 0.91 entre el número de libros en una casa y el nivel de lectura. Un autor dice que tener más libros causa una mejor lectura. ¿Tiene razón el autor?",
    "choices": [
     {
      "text": "No, a link in data does not prove a cause",
      "mistake": null,
-     "line": "B",
-     "textEs": "No, una relación en los datos no demuestra una causa"
-    },
-    {
-     "text": "Yes, because the two go up together",
-     "mistake": "correlation-as-cause",
-     "line": "A",
-     "textEs": "Sí, porque los dos suben juntos"
-    },
-    {
-     "text": "Yes, a link in data proves a cause",
-     "mistake": "correlation-as-cause",
      "line": "C",
-     "textEs": "Sí, una relación en los datos demuestra una causa"
+     "textEs": "No, una relación en los datos no demuestra una causa"
     },
     {
      "text": "Yes, because r is close to 1",
      "mistake": "correlation-as-cause",
-     "line": "D",
+     "line": "A",
      "textEs": "Sí, porque r está cerca de 1"
+    },
+    {
+     "text": "Yes, a link in data proves a cause",
+     "mistake": "correlation-as-cause",
+     "line": "B",
+     "textEs": "Sí, una relación en los datos demuestra una causa"
+    },
+    {
+     "text": "Yes, because the two go up together",
+     "mistake": "correlation-as-cause",
+     "line": "D",
+     "textEs": "Sí, porque los dos suben juntos"
     }
    ],
    "template": "correlation-causation",
-   "seed": 3
+   "seed": 4
   },
   {
    "id": "rg-1-shape-center-1",
@@ -18031,12 +18070,12 @@
    "tasks": [
     "Write an inequality for the number of crates, c.",
     "Solve your inequality.",
-    "Explain what the solution means for the whole crates the boat can carry."
+    "Tell your teacher what the solution means for the whole crates the boat can carry."
    ],
    "tasksEs": [
     "Escribe una desigualdad para el número de cajas, c.",
     "Resuelve tu desigualdad.",
-    "Explica qué significa la solución para las cajas completas que el bote puede llevar."
+    "Dile a tu maestro qué significa la solución para las cajas completas que el bote puede llevar."
    ],
    "word": true,
    "solution": [
@@ -18085,12 +18124,12 @@
    "tasks": [
     "Write an inequality for the number of hours, h.",
     "Solve your inequality.",
-    "Explain what the solution means for the whole hours Jalen can pay for."
+    "Tell your teacher what the solution means for the whole hours Jalen can pay for."
    ],
    "tasksEs": [
     "Escribe una desigualdad para el número de horas, h.",
     "Resuelve tu desigualdad.",
-    "Explica qué significa la solución para las horas completas que Jalen puede pagar."
+    "Dile a tu maestro qué significa la solución para las horas completas que Jalen puede pagar."
    ],
    "word": true,
    "solution": [
@@ -18139,12 +18178,12 @@
    "tasks": [
     "Write an inequality for the number of hours, h.",
     "Solve your inequality.",
-    "Explain what the solution means for the whole hours Tomás can pay for."
+    "Tell your teacher what the solution means for the whole hours Tomás can pay for."
    ],
    "tasksEs": [
     "Escribe una desigualdad para el número de horas, h.",
     "Resuelve tu desigualdad.",
-    "Explica qué significa la solución para las horas completas que Tomás puede pagar."
+    "Dile a tu maestro qué significa la solución para las horas completas que Tomás puede pagar."
    ],
    "word": true,
    "solution": [
@@ -19665,18 +19704,13 @@
    ],
    "category": "S",
    "kind": "plain",
-   "text": "Find the correlation coefficient r for (1, 37), (2, 33), (3, 27), (4, 16), (5, 18), (6, 8) and describe the association. Round to the nearest hundredth.",
+   "text": "Find the correlation coefficient r for (1, 37), (2, 33), (3, 27), (4, 16), (5, 18), (6, 8) and describe the strength and direction of the association. Round to the nearest hundredth.",
    "solution": [
     "r ≈ −0.97",
     "r ≈ −0.97, strong negative association"
    ],
    "calculator": true,
-   "teacherChecks": [
-    {
-     "id": "explanation",
-     "credits": 1
-    }
-   ],
+   "teacherChecks": [],
    "rubric": {
     "steps": [
      {
@@ -19685,7 +19719,11 @@
       "needs": [
        [
         "r ≈ −0.97",
-        "r = −0.97"
+        "r ≈ −0.97, negative",
+        "r ≈ −0.97, negative association",
+        "r = −0.97",
+        "r = −0.97, negative",
+        "r = −0.97, negative association"
        ]
       ]
      }
@@ -19705,18 +19743,13 @@
    ],
    "category": "S",
    "kind": "plain",
-   "text": "Find the correlation coefficient r for (1, 48), (2, 43), (3, 42), (4, 32), (5, 33), (6, 22) and describe the association. Round to the nearest hundredth.",
+   "text": "Find the correlation coefficient r for (1, 48), (2, 43), (3, 42), (4, 32), (5, 33), (6, 22) and describe the strength and direction of the association. Round to the nearest hundredth.",
    "solution": [
     "r ≈ −0.96",
     "r ≈ −0.96, strong negative association"
    ],
    "calculator": true,
-   "teacherChecks": [
-    {
-     "id": "explanation",
-     "credits": 1
-    }
-   ],
+   "teacherChecks": [],
    "rubric": {
     "steps": [
      {
@@ -19725,7 +19758,11 @@
       "needs": [
        [
         "r ≈ −0.96",
-        "r = −0.96"
+        "r ≈ −0.96, negative",
+        "r ≈ −0.96, negative association",
+        "r = −0.96",
+        "r = −0.96, negative",
+        "r = −0.96, negative association"
        ]
       ]
      }
@@ -19745,18 +19782,13 @@
    ],
    "category": "S",
    "kind": "plain",
-   "text": "Find the correlation coefficient r for (1, 8), (2, 17), (3, 13), (4, 22), (5, 19), (6, 28) and describe the association. Round to the nearest hundredth.",
+   "text": "Find the correlation coefficient r for (1, 8), (2, 17), (3, 13), (4, 22), (5, 19), (6, 28) and describe the strength and direction of the association. Round to the nearest hundredth.",
    "solution": [
     "r ≈ 0.88",
     "r ≈ 0.88, strong positive association"
    ],
    "calculator": true,
-   "teacherChecks": [
-    {
-     "id": "explanation",
-     "credits": 1
-    }
-   ],
+   "teacherChecks": [],
    "rubric": {
     "steps": [
      {
@@ -19765,7 +19797,11 @@
       "needs": [
        [
         "r ≈ 0.88",
-        "r = 0.88"
+        "r ≈ 0.88, positive",
+        "r ≈ 0.88, positive association",
+        "r = 0.88",
+        "r = 0.88, positive",
+        "r = 0.88, positive association"
        ]
       ]
      }
@@ -19880,16 +19916,23 @@
    ],
    "rubric": {
     "full": [
+     [
+      "y = −3x + 8",
+      "y = 8 − 3x"
+     ],
+     [
+      "y = −x + 4",
+      "y = 4 − x"
+     ],
      {
       "problem": "Graph y = −3x + 8."
      },
      {
       "problem": "Graph y = −x + 4."
      },
-     [
-      "(2, 2)",
-      "x = 2, y = 2"
-     ]
+     {
+      "problem": "Graph y = −3x + 8 and y = −x + 4. Where do the lines cross?"
+     }
     ],
     "steps": [
      {
@@ -19913,6 +19956,24 @@
       ]
      },
      {
+      "id": "graph-a",
+      "credits": 1,
+      "needs": [
+       {
+        "problem": "Graph y = −3x + 8."
+       }
+      ]
+     },
+     {
+      "id": "graph-b",
+      "credits": 1,
+      "needs": [
+       {
+        "problem": "Graph y = −x + 4."
+       }
+      ]
+     },
+     {
       "id": "system",
       "credits": 2,
       "needs": [
@@ -19927,6 +19988,18 @@
       ]
      },
      {
+      "id": "graphs",
+      "credits": 2,
+      "needs": [
+       {
+        "problem": "Graph y = −3x + 8."
+       },
+       {
+        "problem": "Graph y = −x + 4."
+       }
+      ]
+     },
+     {
       "id": "system-point",
       "credits": 3,
       "needs": [
@@ -19938,10 +20011,24 @@
         "y = −x + 4",
         "y = 4 − x"
        ],
-       [
-        "(2, 2)",
-        "x = 2, y = 2"
-       ]
+       {
+        "problem": "Graph y = −3x + 8 and y = −x + 4. Where do the lines cross?"
+       }
+      ]
+     },
+     {
+      "id": "graphs-point",
+      "credits": 3,
+      "needs": [
+       {
+        "problem": "Graph y = −3x + 8."
+       },
+       {
+        "problem": "Graph y = −x + 4."
+       },
+       {
+        "problem": "Graph y = −3x + 8 and y = −x + 4. Where do the lines cross?"
+       }
       ]
      },
      {
@@ -20011,16 +20098,23 @@
    ],
    "rubric": {
     "full": [
+     [
+      "y = −2x + 6",
+      "y = 6 − 2x"
+     ],
+     [
+      "y = −x + 4",
+      "y = 4 − x"
+     ],
      {
       "problem": "Graph y = −2x + 6."
      },
      {
       "problem": "Graph y = −x + 4."
      },
-     [
-      "(2, 2)",
-      "x = 2, y = 2"
-     ]
+     {
+      "problem": "Graph y = −2x + 6 and y = −x + 4. Where do the lines cross?"
+     }
     ],
     "steps": [
      {
@@ -20044,6 +20138,24 @@
       ]
      },
      {
+      "id": "graph-a",
+      "credits": 1,
+      "needs": [
+       {
+        "problem": "Graph y = −2x + 6."
+       }
+      ]
+     },
+     {
+      "id": "graph-b",
+      "credits": 1,
+      "needs": [
+       {
+        "problem": "Graph y = −x + 4."
+       }
+      ]
+     },
+     {
       "id": "system",
       "credits": 2,
       "needs": [
@@ -20058,6 +20170,18 @@
       ]
      },
      {
+      "id": "graphs",
+      "credits": 2,
+      "needs": [
+       {
+        "problem": "Graph y = −2x + 6."
+       },
+       {
+        "problem": "Graph y = −x + 4."
+       }
+      ]
+     },
+     {
       "id": "system-point",
       "credits": 3,
       "needs": [
@@ -20069,10 +20193,24 @@
         "y = −x + 4",
         "y = 4 − x"
        ],
-       [
-        "(2, 2)",
-        "x = 2, y = 2"
-       ]
+       {
+        "problem": "Graph y = −2x + 6 and y = −x + 4. Where do the lines cross?"
+       }
+      ]
+     },
+     {
+      "id": "graphs-point",
+      "credits": 3,
+      "needs": [
+       {
+        "problem": "Graph y = −2x + 6."
+       },
+       {
+        "problem": "Graph y = −x + 4."
+       },
+       {
+        "problem": "Graph y = −2x + 6 and y = −x + 4. Where do the lines cross?"
+       }
       ]
      },
      {
@@ -20142,16 +20280,23 @@
    ],
    "rubric": {
     "full": [
+     [
+      "y = −2x + 7",
+      "y = 7 − 2x"
+     ],
+     [
+      "y = −x + 5",
+      "y = 5 − x"
+     ],
      {
       "problem": "Graph y = −2x + 7."
      },
      {
       "problem": "Graph y = −x + 5."
      },
-     [
-      "(2, 3)",
-      "x = 2, y = 3"
-     ]
+     {
+      "problem": "Graph y = −2x + 7 and y = −x + 5. Where do the lines cross?"
+     }
     ],
     "steps": [
      {
@@ -20175,6 +20320,24 @@
       ]
      },
      {
+      "id": "graph-a",
+      "credits": 1,
+      "needs": [
+       {
+        "problem": "Graph y = −2x + 7."
+       }
+      ]
+     },
+     {
+      "id": "graph-b",
+      "credits": 1,
+      "needs": [
+       {
+        "problem": "Graph y = −x + 5."
+       }
+      ]
+     },
+     {
       "id": "system",
       "credits": 2,
       "needs": [
@@ -20189,6 +20352,18 @@
       ]
      },
      {
+      "id": "graphs",
+      "credits": 2,
+      "needs": [
+       {
+        "problem": "Graph y = −2x + 7."
+       },
+       {
+        "problem": "Graph y = −x + 5."
+       }
+      ]
+     },
+     {
       "id": "system-point",
       "credits": 3,
       "needs": [
@@ -20200,10 +20375,24 @@
         "y = −x + 5",
         "y = 5 − x"
        ],
-       [
-        "(2, 3)",
-        "x = 2, y = 3"
-       ]
+       {
+        "problem": "Graph y = −2x + 7 and y = −x + 5. Where do the lines cross?"
+       }
+      ]
+     },
+     {
+      "id": "graphs-point",
+      "credits": 3,
+      "needs": [
+       {
+        "problem": "Graph y = −2x + 7."
+       },
+       {
+        "problem": "Graph y = −x + 5."
+       },
+       {
+        "problem": "Graph y = −2x + 7 and y = −x + 5. Where do the lines cross?"
+       }
       ]
      },
      {
@@ -20273,16 +20462,23 @@
    ],
    "rubric": {
     "full": [
+     [
+      "y = −3x + 10",
+      "y = 10 − 3x"
+     ],
+     [
+      "y = −x + 6",
+      "y = 6 − x"
+     ],
      {
       "problem": "Graph y = −3x + 10."
      },
      {
       "problem": "Graph y = −x + 6."
      },
-     [
-      "(2, 4)",
-      "x = 2, y = 4"
-     ]
+     {
+      "problem": "Graph y = −3x + 10 and y = −x + 6. Where do the lines cross?"
+     }
     ],
     "steps": [
      {
@@ -20306,6 +20502,24 @@
       ]
      },
      {
+      "id": "graph-a",
+      "credits": 1,
+      "needs": [
+       {
+        "problem": "Graph y = −3x + 10."
+       }
+      ]
+     },
+     {
+      "id": "graph-b",
+      "credits": 1,
+      "needs": [
+       {
+        "problem": "Graph y = −x + 6."
+       }
+      ]
+     },
+     {
       "id": "system",
       "credits": 2,
       "needs": [
@@ -20320,6 +20534,18 @@
       ]
      },
      {
+      "id": "graphs",
+      "credits": 2,
+      "needs": [
+       {
+        "problem": "Graph y = −3x + 10."
+       },
+       {
+        "problem": "Graph y = −x + 6."
+       }
+      ]
+     },
+     {
       "id": "system-point",
       "credits": 3,
       "needs": [
@@ -20331,10 +20557,24 @@
         "y = −x + 6",
         "y = 6 − x"
        ],
-       [
-        "(2, 4)",
-        "x = 2, y = 4"
-       ]
+       {
+        "problem": "Graph y = −3x + 10 and y = −x + 6. Where do the lines cross?"
+       }
+      ]
+     },
+     {
+      "id": "graphs-point",
+      "credits": 3,
+      "needs": [
+       {
+        "problem": "Graph y = −3x + 10."
+       },
+       {
+        "problem": "Graph y = −x + 6."
+       },
+       {
+        "problem": "Graph y = −3x + 10 and y = −x + 6. Where do the lines cross?"
+       }
       ]
      },
      {
@@ -20404,16 +20644,23 @@
    ],
    "rubric": {
     "full": [
+     [
+      "y = −2x + 7",
+      "y = 7 − 2x"
+     ],
+     [
+      "y = −x + 5",
+      "y = 5 − x"
+     ],
      {
       "problem": "Graph y = −2x + 7."
      },
      {
       "problem": "Graph y = −x + 5."
      },
-     [
-      "(2, 3)",
-      "x = 2, y = 3"
-     ]
+     {
+      "problem": "Graph y = −2x + 7 and y = −x + 5. Where do the lines cross?"
+     }
     ],
     "steps": [
      {
@@ -20437,6 +20684,24 @@
       ]
      },
      {
+      "id": "graph-a",
+      "credits": 1,
+      "needs": [
+       {
+        "problem": "Graph y = −2x + 7."
+       }
+      ]
+     },
+     {
+      "id": "graph-b",
+      "credits": 1,
+      "needs": [
+       {
+        "problem": "Graph y = −x + 5."
+       }
+      ]
+     },
+     {
       "id": "system",
       "credits": 2,
       "needs": [
@@ -20451,6 +20716,18 @@
       ]
      },
      {
+      "id": "graphs",
+      "credits": 2,
+      "needs": [
+       {
+        "problem": "Graph y = −2x + 7."
+       },
+       {
+        "problem": "Graph y = −x + 5."
+       }
+      ]
+     },
+     {
       "id": "system-point",
       "credits": 3,
       "needs": [
@@ -20462,10 +20739,24 @@
         "y = −x + 5",
         "y = 5 − x"
        ],
-       [
-        "(2, 3)",
-        "x = 2, y = 3"
-       ]
+       {
+        "problem": "Graph y = −2x + 7 and y = −x + 5. Where do the lines cross?"
+       }
+      ]
+     },
+     {
+      "id": "graphs-point",
+      "credits": 3,
+      "needs": [
+       {
+        "problem": "Graph y = −2x + 7."
+       },
+       {
+        "problem": "Graph y = −x + 5."
+       },
+       {
+        "problem": "Graph y = −2x + 7 and y = −x + 5. Where do the lines cross?"
+       }
       ]
      },
      {
@@ -20536,16 +20827,23 @@
    ],
    "rubric": {
     "full": [
+     [
+      "y = x + 5",
+      "y = 5 + x"
+     ],
+     [
+      "y = 2x + 3",
+      "y = 3 + 2x"
+     ],
      {
       "problem": "Graph y = x + 5."
      },
      {
       "problem": "Graph y = 2x + 3."
      },
-     [
-      "(2, 7)",
-      "x = 2, y = 7"
-     ]
+     {
+      "problem": "Graph y = x + 5 and y = 2x + 3. Where do the lines cross?"
+     }
     ],
     "steps": [
      {
@@ -20569,6 +20867,24 @@
       ]
      },
      {
+      "id": "graph-a",
+      "credits": 1,
+      "needs": [
+       {
+        "problem": "Graph y = x + 5."
+       }
+      ]
+     },
+     {
+      "id": "graph-b",
+      "credits": 1,
+      "needs": [
+       {
+        "problem": "Graph y = 2x + 3."
+       }
+      ]
+     },
+     {
       "id": "system",
       "credits": 2,
       "needs": [
@@ -20583,6 +20899,18 @@
       ]
      },
      {
+      "id": "graphs",
+      "credits": 2,
+      "needs": [
+       {
+        "problem": "Graph y = x + 5."
+       },
+       {
+        "problem": "Graph y = 2x + 3."
+       }
+      ]
+     },
+     {
       "id": "system-point",
       "credits": 3,
       "needs": [
@@ -20594,10 +20922,24 @@
         "y = 2x + 3",
         "y = 3 + 2x"
        ],
-       [
-        "(2, 7)",
-        "x = 2, y = 7"
-       ]
+       {
+        "problem": "Graph y = x + 5 and y = 2x + 3. Where do the lines cross?"
+       }
+      ]
+     },
+     {
+      "id": "graphs-point",
+      "credits": 3,
+      "needs": [
+       {
+        "problem": "Graph y = x + 5."
+       },
+       {
+        "problem": "Graph y = 2x + 3."
+       },
+       {
+        "problem": "Graph y = x + 5 and y = 2x + 3. Where do the lines cross?"
+       }
       ]
      },
      {
@@ -20668,16 +21010,23 @@
    ],
    "rubric": {
     "full": [
+     [
+      "y = x + 3",
+      "y = 3 + x"
+     ],
+     [
+      "y = 2x + 1",
+      "y = 1 + 2x"
+     ],
      {
       "problem": "Graph y = x + 3."
      },
      {
       "problem": "Graph y = 2x + 1."
      },
-     [
-      "(2, 5)",
-      "x = 2, y = 5"
-     ]
+     {
+      "problem": "Graph y = x + 3 and y = 2x + 1. Where do the lines cross?"
+     }
     ],
     "steps": [
      {
@@ -20701,6 +21050,24 @@
       ]
      },
      {
+      "id": "graph-a",
+      "credits": 1,
+      "needs": [
+       {
+        "problem": "Graph y = x + 3."
+       }
+      ]
+     },
+     {
+      "id": "graph-b",
+      "credits": 1,
+      "needs": [
+       {
+        "problem": "Graph y = 2x + 1."
+       }
+      ]
+     },
+     {
       "id": "system",
       "credits": 2,
       "needs": [
@@ -20715,6 +21082,18 @@
       ]
      },
      {
+      "id": "graphs",
+      "credits": 2,
+      "needs": [
+       {
+        "problem": "Graph y = x + 3."
+       },
+       {
+        "problem": "Graph y = 2x + 1."
+       }
+      ]
+     },
+     {
       "id": "system-point",
       "credits": 3,
       "needs": [
@@ -20726,10 +21105,24 @@
         "y = 2x + 1",
         "y = 1 + 2x"
        ],
-       [
-        "(2, 5)",
-        "x = 2, y = 5"
-       ]
+       {
+        "problem": "Graph y = x + 3 and y = 2x + 1. Where do the lines cross?"
+       }
+      ]
+     },
+     {
+      "id": "graphs-point",
+      "credits": 3,
+      "needs": [
+       {
+        "problem": "Graph y = x + 3."
+       },
+       {
+        "problem": "Graph y = 2x + 1."
+       },
+       {
+        "problem": "Graph y = x + 3 and y = 2x + 1. Where do the lines cross?"
+       }
       ]
      },
      {
@@ -20800,16 +21193,23 @@
    ],
    "rubric": {
     "full": [
+     [
+      "y = x + 7",
+      "y = 7 + x"
+     ],
+     [
+      "y = 3x + 3",
+      "y = 3 + 3x"
+     ],
      {
       "problem": "Graph y = x + 7."
      },
      {
       "problem": "Graph y = 3x + 3."
      },
-     [
-      "(2, 9)",
-      "x = 2, y = 9"
-     ]
+     {
+      "problem": "Graph y = x + 7 and y = 3x + 3. Where do the lines cross?"
+     }
     ],
     "steps": [
      {
@@ -20833,6 +21233,24 @@
       ]
      },
      {
+      "id": "graph-a",
+      "credits": 1,
+      "needs": [
+       {
+        "problem": "Graph y = x + 7."
+       }
+      ]
+     },
+     {
+      "id": "graph-b",
+      "credits": 1,
+      "needs": [
+       {
+        "problem": "Graph y = 3x + 3."
+       }
+      ]
+     },
+     {
       "id": "system",
       "credits": 2,
       "needs": [
@@ -20847,6 +21265,18 @@
       ]
      },
      {
+      "id": "graphs",
+      "credits": 2,
+      "needs": [
+       {
+        "problem": "Graph y = x + 7."
+       },
+       {
+        "problem": "Graph y = 3x + 3."
+       }
+      ]
+     },
+     {
       "id": "system-point",
       "credits": 3,
       "needs": [
@@ -20858,10 +21288,24 @@
         "y = 3x + 3",
         "y = 3 + 3x"
        ],
-       [
-        "(2, 9)",
-        "x = 2, y = 9"
-       ]
+       {
+        "problem": "Graph y = x + 7 and y = 3x + 3. Where do the lines cross?"
+       }
+      ]
+     },
+     {
+      "id": "graphs-point",
+      "credits": 3,
+      "needs": [
+       {
+        "problem": "Graph y = x + 7."
+       },
+       {
+        "problem": "Graph y = 3x + 3."
+       },
+       {
+        "problem": "Graph y = x + 7 and y = 3x + 3. Where do the lines cross?"
+       }
       ]
      },
      {
@@ -20932,16 +21376,23 @@
    ],
    "rubric": {
     "full": [
+     [
+      "y = 2x + 4",
+      "y = 4 + 2x"
+     ],
+     [
+      "y = 3x + 1",
+      "y = 1 + 3x"
+     ],
      {
       "problem": "Graph y = 2x + 4."
      },
      {
       "problem": "Graph y = 3x + 1."
      },
-     [
-      "(3, 10)",
-      "x = 3, y = 10"
-     ]
+     {
+      "problem": "Graph y = 2x + 4 and y = 3x + 1. Where do the lines cross?"
+     }
     ],
     "steps": [
      {
@@ -20965,6 +21416,24 @@
       ]
      },
      {
+      "id": "graph-a",
+      "credits": 1,
+      "needs": [
+       {
+        "problem": "Graph y = 2x + 4."
+       }
+      ]
+     },
+     {
+      "id": "graph-b",
+      "credits": 1,
+      "needs": [
+       {
+        "problem": "Graph y = 3x + 1."
+       }
+      ]
+     },
+     {
       "id": "system",
       "credits": 2,
       "needs": [
@@ -20979,6 +21448,18 @@
       ]
      },
      {
+      "id": "graphs",
+      "credits": 2,
+      "needs": [
+       {
+        "problem": "Graph y = 2x + 4."
+       },
+       {
+        "problem": "Graph y = 3x + 1."
+       }
+      ]
+     },
+     {
       "id": "system-point",
       "credits": 3,
       "needs": [
@@ -20990,10 +21471,24 @@
         "y = 3x + 1",
         "y = 1 + 3x"
        ],
-       [
-        "(3, 10)",
-        "x = 3, y = 10"
-       ]
+       {
+        "problem": "Graph y = 2x + 4 and y = 3x + 1. Where do the lines cross?"
+       }
+      ]
+     },
+     {
+      "id": "graphs-point",
+      "credits": 3,
+      "needs": [
+       {
+        "problem": "Graph y = 2x + 4."
+       },
+       {
+        "problem": "Graph y = 3x + 1."
+       },
+       {
+        "problem": "Graph y = 2x + 4 and y = 3x + 1. Where do the lines cross?"
+       }
       ]
      },
      {
@@ -21148,6 +21643,24 @@
       ]
      },
      {
+      "id": "graph-a",
+      "credits": 1,
+      "needs": [
+       {
+        "problem": "Graph x + y ≤ 10."
+       }
+      ]
+     },
+     {
+      "id": "graph-b",
+      "credits": 1,
+      "needs": [
+       {
+        "problem": "Graph 2x + 5y ≥ 20."
+       }
+      ]
+     },
+     {
       "id": "system",
       "credits": 2,
       "needs": [
@@ -21162,6 +21675,18 @@
         "5y + 2x ≥ 20",
         "y ≥ −(2/5)x + 4"
        ]
+      ]
+     },
+     {
+      "id": "graphs",
+      "credits": 2,
+      "needs": [
+       {
+        "problem": "Graph x + y ≤ 10."
+       },
+       {
+        "problem": "Graph 2x + 5y ≥ 20."
+       }
       ]
      },
      {
@@ -21182,6 +21707,60 @@
        {
         "problem": "Graph x + y ≤ 10."
        }
+      ]
+     },
+     {
+      "id": "graphs-point",
+      "credits": 3,
+      "needs": [
+       {
+        "problem": "Graph x + y ≤ 10."
+       },
+       {
+        "problem": "Graph 2x + 5y ≥ 20."
+       },
+       [
+        "(0, 4) is in the solution",
+        "(0, 5) is in the solution",
+        "(0, 6) is in the solution",
+        "(0, 7) is in the solution",
+        "(0, 8) is in the solution",
+        "(0, 9) is in the solution",
+        "(0, 10) is in the solution",
+        "(1, 4) is in the solution",
+        "(1, 5) is in the solution",
+        "(1, 6) is in the solution",
+        "(1, 7) is in the solution",
+        "(1, 8) is in the solution",
+        "(1, 9) is in the solution",
+        "(2, 4) is in the solution",
+        "(2, 5) is in the solution",
+        "(2, 6) is in the solution",
+        "(2, 7) is in the solution",
+        "(2, 8) is in the solution",
+        "(3, 3) is in the solution",
+        "(3, 4) is in the solution",
+        "(3, 5) is in the solution",
+        "(3, 6) is in the solution",
+        "(3, 7) is in the solution",
+        "(4, 3) is in the solution",
+        "(4, 4) is in the solution",
+        "(4, 5) is in the solution",
+        "(4, 6) is in the solution",
+        "(5, 2) is in the solution",
+        "(5, 3) is in the solution",
+        "(5, 4) is in the solution",
+        "(5, 5) is in the solution",
+        "(6, 2) is in the solution",
+        "(6, 3) is in the solution",
+        "(6, 4) is in the solution",
+        "(7, 2) is in the solution",
+        "(7, 3) is in the solution",
+        "(8, 1) is in the solution",
+        "(8, 2) is in the solution",
+        "(9, 1) is in the solution",
+        "(10, 0) is in the solution"
+       ]
       ]
      },
      {
@@ -21328,6 +21907,24 @@
       ]
      },
      {
+      "id": "graph-a",
+      "credits": 1,
+      "needs": [
+       {
+        "problem": "Graph x + y ≤ 10."
+       }
+      ]
+     },
+     {
+      "id": "graph-b",
+      "credits": 1,
+      "needs": [
+       {
+        "problem": "Graph 3x + 5y ≥ 30."
+       }
+      ]
+     },
+     {
       "id": "system",
       "credits": 2,
       "needs": [
@@ -21342,6 +21939,18 @@
         "5y + 3x ≥ 30",
         "y ≥ −(3/5)x + 6"
        ]
+      ]
+     },
+     {
+      "id": "graphs",
+      "credits": 2,
+      "needs": [
+       {
+        "problem": "Graph x + y ≤ 10."
+       },
+       {
+        "problem": "Graph 3x + 5y ≥ 30."
+       }
       ]
      },
      {
@@ -21362,6 +21971,49 @@
        {
         "problem": "Graph x + y ≤ 10."
        }
+      ]
+     },
+     {
+      "id": "graphs-point",
+      "credits": 3,
+      "needs": [
+       {
+        "problem": "Graph x + y ≤ 10."
+       },
+       {
+        "problem": "Graph 3x + 5y ≥ 30."
+       },
+       [
+        "(0, 6) is in the solution",
+        "(0, 7) is in the solution",
+        "(0, 8) is in the solution",
+        "(0, 9) is in the solution",
+        "(0, 10) is in the solution",
+        "(1, 6) is in the solution",
+        "(1, 7) is in the solution",
+        "(1, 8) is in the solution",
+        "(1, 9) is in the solution",
+        "(2, 5) is in the solution",
+        "(2, 6) is in the solution",
+        "(2, 7) is in the solution",
+        "(2, 8) is in the solution",
+        "(3, 5) is in the solution",
+        "(3, 6) is in the solution",
+        "(3, 7) is in the solution",
+        "(4, 4) is in the solution",
+        "(4, 5) is in the solution",
+        "(4, 6) is in the solution",
+        "(5, 3) is in the solution",
+        "(5, 4) is in the solution",
+        "(5, 5) is in the solution",
+        "(6, 3) is in the solution",
+        "(6, 4) is in the solution",
+        "(7, 2) is in the solution",
+        "(7, 3) is in the solution",
+        "(8, 2) is in the solution",
+        "(9, 1) is in the solution",
+        "(10, 0) is in the solution"
+       ]
       ]
      },
      {
@@ -21508,6 +22160,24 @@
       ]
      },
      {
+      "id": "graph-a",
+      "credits": 1,
+      "needs": [
+       {
+        "problem": "Graph x + y ≤ 10."
+       }
+      ]
+     },
+     {
+      "id": "graph-b",
+      "credits": 1,
+      "needs": [
+       {
+        "problem": "Graph 3x + 5y ≥ 30."
+       }
+      ]
+     },
+     {
       "id": "system",
       "credits": 2,
       "needs": [
@@ -21522,6 +22192,18 @@
         "5y + 3x ≥ 30",
         "y ≥ −(3/5)x + 6"
        ]
+      ]
+     },
+     {
+      "id": "graphs",
+      "credits": 2,
+      "needs": [
+       {
+        "problem": "Graph x + y ≤ 10."
+       },
+       {
+        "problem": "Graph 3x + 5y ≥ 30."
+       }
       ]
      },
      {
@@ -21542,6 +22224,49 @@
        {
         "problem": "Graph x + y ≤ 10."
        }
+      ]
+     },
+     {
+      "id": "graphs-point",
+      "credits": 3,
+      "needs": [
+       {
+        "problem": "Graph x + y ≤ 10."
+       },
+       {
+        "problem": "Graph 3x + 5y ≥ 30."
+       },
+       [
+        "(0, 6) is in the solution",
+        "(0, 7) is in the solution",
+        "(0, 8) is in the solution",
+        "(0, 9) is in the solution",
+        "(0, 10) is in the solution",
+        "(1, 6) is in the solution",
+        "(1, 7) is in the solution",
+        "(1, 8) is in the solution",
+        "(1, 9) is in the solution",
+        "(2, 5) is in the solution",
+        "(2, 6) is in the solution",
+        "(2, 7) is in the solution",
+        "(2, 8) is in the solution",
+        "(3, 5) is in the solution",
+        "(3, 6) is in the solution",
+        "(3, 7) is in the solution",
+        "(4, 4) is in the solution",
+        "(4, 5) is in the solution",
+        "(4, 6) is in the solution",
+        "(5, 3) is in the solution",
+        "(5, 4) is in the solution",
+        "(5, 5) is in the solution",
+        "(6, 3) is in the solution",
+        "(6, 4) is in the solution",
+        "(7, 2) is in the solution",
+        "(7, 3) is in the solution",
+        "(8, 2) is in the solution",
+        "(9, 1) is in the solution",
+        "(10, 0) is in the solution"
+       ]
       ]
      },
      {
@@ -21696,6 +22421,24 @@
       ]
      },
      {
+      "id": "graph-a",
+      "credits": 1,
+      "needs": [
+       {
+        "problem": "Graph x + y ≤ 9."
+       }
+      ]
+     },
+     {
+      "id": "graph-b",
+      "credits": 1,
+      "needs": [
+       {
+        "problem": "Graph x + 3y ≥ 9."
+       }
+      ]
+     },
+     {
       "id": "system",
       "credits": 2,
       "needs": [
@@ -21710,6 +22453,18 @@
         "3y + x ≥ 9",
         "y ≥ −(1/3)x + 3"
        ]
+      ]
+     },
+     {
+      "id": "graphs",
+      "credits": 2,
+      "needs": [
+       {
+        "problem": "Graph x + y ≤ 9."
+       },
+       {
+        "problem": "Graph x + 3y ≥ 9."
+       }
       ]
      },
      {
@@ -21730,6 +22485,57 @@
        {
         "problem": "Graph x + y ≤ 9."
        }
+      ]
+     },
+     {
+      "id": "graphs-point",
+      "credits": 3,
+      "needs": [
+       {
+        "problem": "Graph x + y ≤ 9."
+       },
+       {
+        "problem": "Graph x + 3y ≥ 9."
+       },
+       [
+        "(0, 3) is in the solution",
+        "(0, 4) is in the solution",
+        "(0, 5) is in the solution",
+        "(0, 6) is in the solution",
+        "(0, 7) is in the solution",
+        "(0, 8) is in the solution",
+        "(0, 9) is in the solution",
+        "(1, 3) is in the solution",
+        "(1, 4) is in the solution",
+        "(1, 5) is in the solution",
+        "(1, 6) is in the solution",
+        "(1, 7) is in the solution",
+        "(1, 8) is in the solution",
+        "(2, 3) is in the solution",
+        "(2, 4) is in the solution",
+        "(2, 5) is in the solution",
+        "(2, 6) is in the solution",
+        "(2, 7) is in the solution",
+        "(3, 2) is in the solution",
+        "(3, 3) is in the solution",
+        "(3, 4) is in the solution",
+        "(3, 5) is in the solution",
+        "(3, 6) is in the solution",
+        "(4, 2) is in the solution",
+        "(4, 3) is in the solution",
+        "(4, 4) is in the solution",
+        "(4, 5) is in the solution",
+        "(5, 2) is in the solution",
+        "(5, 3) is in the solution",
+        "(5, 4) is in the solution",
+        "(6, 1) is in the solution",
+        "(6, 2) is in the solution",
+        "(6, 3) is in the solution",
+        "(7, 1) is in the solution",
+        "(7, 2) is in the solution",
+        "(8, 1) is in the solution",
+        "(9, 0) is in the solution"
+       ]
       ]
      },
      {

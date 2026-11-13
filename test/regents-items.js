@@ -23,7 +23,11 @@
  *  - nothing is copied: no item shares a run of words and numbers with a released exam (the hashed fingerprint in
  *    test/regents-exam-fingerprint.json). With the exam as plain text on the machine and REGENTS_EXAM_TXT set to its
  *    path, also a line-by-line check of shared numbers and names (the exam's text is never in this repository);
- *  - docs/regents-practice.md has the counts table and the clusters with no template.
+ *  - docs/regents-practice.md has the counts table and the clusters with no template;
+ *  - the skeptic review: no multiple-choice question twice (the same words and four choices in any order); `plain`
+ *    only on the wrong choices listed; and the credit a rater would give on the real questions (the question copied,
+ *    the six-credit marks, the teacher's piece on the sheet, r without the strength, unrounded roots, one of two
+ *    solutions, a system's last line).
  * Prints the table: items by part and category, by skill, and the candidates the generator dropped and why.
  */
 'use strict';
@@ -199,6 +203,107 @@ algebraI.forEach((s) => {
   else ok((mcBy[s.id] || 0) >= 3, `${s.id}: at least 3 multiple-choice items (${mcBy[s.id] || 0})`);
 });
 ok(NO_CHOICE.filter((id) => anyBy[id]).length >= 2, 'two of the skills with no multiple-choice item have shown-work items');
+
+// (skeptic review) no multiple-choice question is there twice under two ids: the same words and the same four choices,
+// in any order (a student who asks for another set must not get the identical question again as a new one)
+{
+  const seenQ = {}, twice = [];
+  items.filter((i) => i.type === 'mc').forEach((i) => {
+    const k = (i.story || norm(i.text)) + '|' + i.choices.map((c) => norm(c.text)).sort().join('~');
+    if (seenQ[k]) twice.push(seenQ[k] + ' = ' + i.id);
+    seenQ[k] = i.id;
+  });
+  ok(twice.length === 0, `no multiple-choice question is in the file twice (${twice.join('; ')})`);
+  ok(Object.keys(seenQ).length === parts[1], `the ${parts[1]} multiple-choice questions are ${Object.keys(seenQ).length} different questions`);
+}
+// (skeptic review) `plain`: a wrong choice whose mistake has no catalog question that fits the question (an x in the
+// exponent, a unit conversion with no x, "how many solutions"). The page then names the slip and asks nothing. Only
+// on a wrong choice of a question in words, and exactly on the choices listed here (template -> the mistakes).
+{
+  const PLAIN = { 'exp-rewrite': ['exponent-rules'], 'exp-solve-table': ['exponent-rules'], 'exp-evaluate': ['exponent-rules'], 'geom-term': ['exponent-rules'],
+    'system-count': ['extra-solution'], 'transform-stretch': ['setup-wrong-operation'], 'regression-predict': ['setup-wrong-operation'], 'unit-conversion': ['inverse-operation'] };
+  let plainN = 0;
+  items.forEach((i) => {
+    (i.choices || []).forEach((c, k) => {
+      const want = i.template === 'system-create' ? /^xy = /.test(c.text) : (PLAIN[i.template] || []).indexOf(c.mistake) >= 0;
+      ok((c.plain === true) === want && (c.plain === undefined || c.plain === true), `${i.id}: choice ${k + 1} (${c.mistake}) is ${want ? '' : 'not '}marked plain`);
+      if (c.plain) { plainN++; ok(c.mistake !== null && i.type === 'mc' && !!i.story, `${i.id}: plain is only on a wrong choice of a question in words`); }
+    });
+    ok(i.type === 'mc' || i.plain === undefined, `${i.id}: no plain on shown work`);
+  });
+  ok(plainN >= 30, `${plainN} wrong choices show the slip's name with no question`);
+  ok(fs.readFileSync(path.join(__dirname, '..', 'docs', 'regents-practice.md'), 'utf8').replace(/\s+/g, ' ').indexOf(`${plainN} of these other choices no question in the catalog fits`) >= 0, `docs/regents-practice.md says how many (${plainN})`);
+}
+
+// (skeptic review) the credit a rater would give, on the real questions (each of these was off before the review):
+{
+  const cr = (it, lines) => RG.credit(it, check(it.text, lines, RG.checkOpts(it)), lines);
+  const says = (it, lines) => { const c = cr(it, lines); return c.earned + ' of ' + c.of + ' (' + c.key + ')'; };
+  let n = { copied: 0, six: 0, limits: 0, teacher: 0, r: 0, round: 0, roots: 0, system: 0 };
+  items.filter((i) => i.type === 'cr').forEach((it) => {
+    const sol = it.solution, P = S.analyzeProblem(it.text), last = sol[sol.length - 1], of = it.credits - (it.teacherChecks || []).reduce((a, t) => a + t.credits, 0);
+    // copying the question is not work shown: the question, then the answer, is "the answer with no work" (1 credit)
+    if (!it.story && !it.calculator && P.kind === 'statement' && sol.length >= 2) {
+      n.copied++;
+      const c = cr(it, [P.body, last]);
+      ok(c.key === 'answer-only' && c.earned === 1, `${it.id}: the question copied and then the answer earns 1, the answer with no work: ${says(it, [P.body, last])}`);
+    }
+    // six credits, two lines that cross: the same marks earn the same on one line or three; never all without the equations
+    if (/^w6-two-(drains|plans)$/.test(it.template)) {
+      n.six++;
+      const pts = (l) => l.match(/\([^)]*\)/g).join(', '), mA = pts(sol[2]), mB = pts(sol[3]), one = cr(it, [mA + ', ' + mB + ', ' + sol[4]]), three = cr(it, [mA, mB, sol[4]]);
+      ok(one.earned === 3 && three.earned === 3 && one.key === 'step' && three.key === 'step', `${it.id}: both graphs and the point, no equation written: 3 of 5 on one line of marks and on three (${one.earned} ${one.key}, ${three.earned} ${three.key})`);
+      ok(cr(it, [sol[0], sol[1], mA + ', ' + mB + ', ' + sol[4]]).key === 'full', `${it.id}: the equations, then every mark on one line: full credit (${says(it, [sol[0], sol[1], mA + ', ' + mB + ', ' + sol[4]])})`);
+      ok(cr(it, sol.slice(0, 4).concat(['(9, 9)'])).earned === 4 && cr(it, sol.slice(0, 4)).earned === 4, `${it.id}: the point misstated keeps the 4 credits of the work before it (${says(it, sol.slice(0, 4).concat(['(9, 9)']))})`);
+      ok(it.rubric.full.length === 5, `${it.id}: full credit needs both equations, both graphs and the point`);
+    }
+    if (it.template === 'w6-two-limits') {
+      n.limits++;
+      ok(cr(it, sol.slice(2)).earned === 3 && cr(it, sol.slice(2)).key === 'step', `${it.id}: both graphs and a point, no inequality written: 3 of 5 (${says(it, sol.slice(2))})`);
+    }
+    // the teacher's piece typed on the sheet under finished work is never a slip
+    if ((it.teacherChecks || []).length) {
+      n.teacher++;
+      const c = cr(it, sol.concat(['this is what it means']));
+      ok(c.key === 'full' && c.earned === of && c.after === sol.length + 1 && !!RG.message(c) && !!RG.teacherLine(c), `${it.id}: an explanation in words under the finished work leaves the credit as it was (${c.earned} of ${c.of}, ${c.key})`);
+    }
+    if (it.template === 'w4-story-inequality') {
+      const whole = String(Math.floor(Number(/([\d.]+)$/.exec(last)[1]))), v = last.charAt(0);
+      [v + ' ≤ ' + whole, whole, v + ' = ' + whole].forEach((extra) => ok(cr(it, sol.concat([extra])).earned === of && cr(it, sol.concat([extra])).key === 'full', `${it.id}: the meaning for whole things (${extra}) after the answer keeps all ${of} credits (${says(it, sol.concat([extra]))})`));
+      ok(/^Tell your teacher /.test(it.tasks[2]) && /^Dile a tu maestro /.test(it.tasksEs[2]), `${it.id}: the last task says the explanation is for the teacher`);
+    }
+    // "find r and describe": the strength is needed, and nothing is left for the teacher
+    if (it.template === 'w4-r-describe') {
+      n.r++;
+      const dir = /negative/.test(sol[1]) ? 'negative' : 'positive', c = cr(it, [sol[0] + ', ' + dir]);
+      ok(it.teacherChecks.length === 0 && of === 4 && /describe the strength and direction of the association/.test(it.text), `${it.id}: asks for the strength and the direction, all 4 credits checked by the app`);
+      ok(c.earned === 2 && c.key === 'step' && cr(it, [sol[1]]).key === 'full', `${it.id}: r and the direction without the strength earns 2 of 4, with "strong" all 4 (${c.earned} ${c.key})`);
+    }
+    // "Round to the nearest hundredth": the exact roots are one rounding error
+    if (it.template === 'w2-rounded-roots') {
+      n.round++;
+      const m = /^Solve x² ([+−]) (\d*)x ([+−]) (\d+) = 0/.exec(it.text), b = (m[1] === '−' ? -1 : 1) * Number(m[2] || 1), c0 = (m[3] === '−' ? -1 : 1) * Number(m[4]);
+      // the exact roots as the engine takes them: the square root simplified, the fraction reduced
+      const exactOf = (b, c0) => { const D = b * b - 4 * c0; let sq = 1; for (let k = 2; k * k <= D; k++) if (D % (k * k) === 0) sq = k; const d = D / (sq * sq), mn = (v) => String(v).replace('-', '−');
+        return b % 2 === 0 && sq % 2 === 0 ? 'x = ' + mn(-b / 2) + ' ± ' + (sq / 2 === 1 ? '' : sq / 2) + '√' + d : 'x = (' + mn(-b) + ' ± ' + (sq === 1 ? '' : sq) + '√' + d + ')/2'; };
+      const exact = exactOf(b, c0), c = cr(it, [exact]);
+      ok(c.earned === 1 && c.key === 'slip' && c.errors[0].type === 'rounding' && cr(it, [exact, sol[0]]).key === 'full', `${it.id}: the exact roots (${exact}) earn 1 of 2 as a rounding error, and full credit once rounded (${c.earned} ${c.key})`);
+    }
+    // one of the two solutions found with correct work: 1 credit off (Rating Guide June 2026, question 32, level 3)
+    if (it.template === 'w4-quad-rearrange' || it.template === 'w4-linquad') {
+      n.roots++;
+      const one = sol.slice(0, sol.length - 1).concat([last.split(' or ')[0]]), c = cr(it, one);
+      ok(c.earned === 3 && c.key === 'slip' && c.errors[0].mistake === 'lost-solution', `${it.id}: correct work that ends with one of the two solutions earns 3 of 4 (${c.earned} ${c.key})`);
+    }
+    // a system: a slip on the last line keeps the step the correct lines reached
+    if (it.template === 'w4-system-substitution' || it.template === 'w4-system-elimination') {
+      n.system++;
+      const bad = sol.slice(0, sol.length - 1).concat(['y = 97']), c = cr(it, bad), before = cr(it, sol.slice(0, sol.length - 1));
+      ok(c.earned === 2 && c.key === 'step' && c.decide === null && before.earned === 2, `${it.id}: y misstated on the last line keeps the 2 credits reached before it (${c.earned} ${c.key})`);
+    }
+  });
+  ok(n.copied >= 20 && n.six >= 8 && n.limits >= 3 && n.teacher >= 15 && n.r === 3 && n.round === 3 && n.roots === 6 && n.system === 6, `the review's cases ran on the real questions (${JSON.stringify(n)})`);
+}
 
 // ------------------------------------------------------------------ 4. the set, with the real file
 {

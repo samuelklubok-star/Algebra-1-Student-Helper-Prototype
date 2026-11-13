@@ -163,7 +163,7 @@ add({ id: 'transform-stretch', part: 1, skills: ['func-transform-stretch'], coun
   const a = nz(r, 2, 6), b = nz(r, -8, 8), k = nz(r, 2, 5), f = lin(a, 'x', b), G = (t) => 'g(x) = ' + t;
   const key = G(lin(k * a, 'x', k * b)), o1 = G(lin(k * a, 'x', b)), o2 = G(lin(a, 'x', k * b)), o3 = G(lin(a + k, 'x', b + k));
   return ask(r, { stem: 'If f(x) = ' + f + ' and g(x) = ' + k + 'f(x), which is g(x)?', stemEs: 'Si f(x) = ' + f + ' y g(x) = ' + k + 'f(x), ¿cuál es g(x)?', skill: 'func-transform-stretch', key: { en: key },
-    wrong: [{ en: o1, tag: 'distribute-partial' }, { en: o2, tag: 'distribute-partial' }, { en: o3, tag: 'setup-wrong-operation' }],
+    wrong: [{ en: o1, tag: 'distribute-partial' }, { en: o2, tag: 'distribute-partial' }, { en: o3, tag: 'setup-wrong-operation', plain: true }],   // plain: no story here goes "up or down"
     proof: { text: 'f(x) = ' + f + ' and g(x) = ' + k + 'f(x). Write g(x).', complete: [key], wrong: [[o1, 'distribute-partial'], o2, o3] } });
 } });
 
@@ -269,7 +269,7 @@ add({ id: 'exp-evaluate', part: 1, skills: ['exp-evaluate'], count: 3, make(r) {
   const o1 = a * b * t, o2 = a + b * t, o3 = Math.pow(a * b, t);
   if (new Set([v, o1, o2, o3]).size < 4) return null;
   return ask(r, { stem: 'A population is modeled by P(t) = ' + e + '. What is P(' + t + ')?', stemEs: 'Una población se modela con P(t) = ' + e + '. ¿Cuánto es P(' + t + ')?', skill: 'exp-evaluate', key: { en: n(v) },
-    wrong: [{ en: n(o1), tag: 'exponent-rules' }, { en: n(o2), tag: 'add-vs-multiply' }, { en: n(o3), tag: 'order-of-operations' }],
+    wrong: [{ en: n(o1), tag: 'exponent-rules', plain: true }, { en: n(o2), tag: 'add-vs-multiply' }, { en: n(o3), tag: 'order-of-operations' }],   // plain: there is no x to write out
     proof: { text: 'Evaluate ' + e + ' for t = ' + t, complete: [n(v)], wrong: [n(o1), n(o2), n(o3)] } });
 } });
 
@@ -348,7 +348,7 @@ add({ id: 'geom-term', part: 1, skills: ['seq-geom-term'], count: 3, make(r) {
   const a = nz(r, 2, 6), q = pick(r, [2, 3]), k = nz(r, 4, 5), v = a * Math.pow(q, k - 1), o1 = a * q * (k - 1), o2 = a + q * (k - 1), o3 = Math.pow(a * q, k - 1);
   if (new Set([v, o1, o2, o3]).size < 4) return null;
   return ask(r, { stem: 'What is term number ' + k + ' of the geometric sequence ' + seq([a, a * q, a * q * q]) + '?', stemEs: '¿Cuál es el término número ' + k + ' de la sucesión geométrica ' + seq([a, a * q, a * q * q]) + '?', skill: 'seq-geom-term', key: { en: n(v) },
-    wrong: [{ en: n(o1), tag: 'exponent-rules' }, { en: n(o2), tag: 'add-vs-multiply' }, { en: n(o3), tag: 'order-of-operations' }],
+    wrong: [{ en: n(o1), tag: 'exponent-rules', plain: true }, { en: n(o2), tag: 'add-vs-multiply' }, { en: n(o3), tag: 'order-of-operations' }],   // plain: there is no x to write out
     proof: { text: 'Evaluate ' + a + '(' + q + ')^(n ' + M + ' 1) for n = ' + k, complete: [n(v)], wrong: [n(o1), n(o2), n(o3)] } });
 } });
 
