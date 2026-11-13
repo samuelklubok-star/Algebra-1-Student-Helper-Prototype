@@ -70,6 +70,8 @@ the student fixes it themselves. See `README.md` for the full picture and
   answers in the chosen language; the teacher view stays in English. The six improvements' words (Part 1): the `find-`
   keys ("Find the mistake"), the `speak-` keys and `how-speak` ("Read aloud") and the `gl-` keys (math words you can
   tap); the glossary's own words, meanings and examples are data (`data/glossary.json`), checked by the same wording test.
+  Part 2: the `rv-` keys (the "Quick review") and the `ss-` keys ("Today's session"); the check-up's markers say "Your
+  starting point" (`qc-tag`, `qc-start-here`, `qc-others`) and `quest-title` carries no minutes.
 - `src/app.js` – page logic and the `AI` adapter. Vanilla JS; build DOM with
   `h()` and `textContent`. Never put student input or AI output in `innerHTML`. Its explore
   section shows the "Explore with pictures" panel in step 2 and carries out `src/explore.js`'s
@@ -200,7 +202,9 @@ the student fixes it themselves. See `README.md` for the full picture and
   (`treeDecorate`) and the missions and today's quest as markers (`treeMarkers`), and keeps the English-only map review.
   Six improvements, Part 1: `game.xp.find` (the XP for a slip line found on the first tap), `progress.findCountsAsSolve`
   (false: a "Find the mistake" round never counts toward done) and `handoff.short` (the short teacher card: how often a
-  mistake must come up to be named, how many are named, how many skills to recheck are named).
+  mistake must come up to be named, how many are named, how many skills to recheck are named). Part 2: the `review`
+  section (the "Quick review": `minDays` 1, `count` 3, `laterDaySlots` 1, `xp` 2, `redo`, `minLines` 2, `preferLines` 3,
+  `retries` 1, `levels`, `skipKinds`); never hard-code one of these in `src/review.js` or `src/app.js`.
 - `src/tree-explorer.js`, `src/tree-explorer-config.js`, `src/tree-explorer.html`, `src/tree-explorer.css` – the skill tree
   explorer (`dist/tree-explorer.html`): a clickable audit mockup of a redesigned skill tree from the real map, everything
   open. Not the student app and linked from no page (noindex; the owner publishes it for teachers). `model(data)` (plain
@@ -285,6 +289,11 @@ the student fixes it themselves. See `README.md` for the full picture and
   step's match counts as a step explained, off the done rule is unchanged; a named node's hand-off row carries `named`
   (the counts and the different picks as id pairs). `src/game.js` `namedXp(meta, comparisons, given)`: `game.xp.named`
   per match, `game.xp.namedClose` per close pick, at most `game.namedCap` per problem. The save code is unchanged.
+  Six improvements, Part 2: a `reviewed` event (`id`, `ok`, `today`; the "Quick review") on a done skill only: ok makes
+  it fresh today and clears "ready for a refresh", not ok sets "ready for a refresh" (the day it was last fresh stays);
+  done never goes back and nothing else in the record moves. `handoff()` takes `extra.exit` (the short card's item 2)
+  and `extra.recheck` (ids put in front of "Recheck on paper another day"), both from "Today's session". The save code
+  is unchanged (it already carried freshness).
 - `src/diagnostic.js` – the check-up (T3) in the tree tab: `plan()` (one non-word practice problem for each skill that
   can be finished now and has a plain problem or a check-up item a guess can't answer: 125 of the 141; a question a guess can answer is never asked: `guessKinds` in
   the config (the classify kind, an association asked alone, a meaning question, a graph pick by letter or by f or g)
@@ -308,8 +317,9 @@ the student fixes it themselves. See `README.md` for the full picture and
   that keeps a Start here skill locked, unless a Start here from an earlier region sits under it. `result()` gives what
   to mark done and `startHere` (never locked, lowest first). At most 6 questions and 10 cards; region checks
   (`diagnostic.region`) run the same rules on one region's chain. `src/app.js` (`renderQuick`, `qc…`) shows the cards in
-  `#tree-diag`, the shared line "Got it. We'll work on this one together." at every region's end, the done screen (Start
-  here, "Show your teacher" before any problem, Keep going), `tree.startHere` (memory only, at most 3 shown, on the tree
+  `#tree-diag`, the shared line "Got it. We'll work on this one together." at every region's end, the done screen ("Your
+  starting point: {skill}" over "Start today's session" since the six improvements' Part 2, "Show your teacher" before
+  any problem, Keep going), `tree.startHere` (memory only, at most 3 shown, on the tree
   and first on the path via `game.path`'s fifth argument, "You are here" follows it; emptied by a save code), the region
   check's quiet offer in a region's header (`tree-explorer.js` `regionNote` / `onRegionTap`: only after a world-map tap,
   once a visit, "Not now") and "Check this region" in the panel. The hand-off card's check-up row is `src/progress.js`
@@ -422,7 +432,8 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `docs/privacy/` – privacy review of the dashboard and a data-privacy agreement
   template. Update the review when the dashboard collects or shows anything new, and for every new feature: one
   paragraph on what stays in the page's memory and what is sent (the six improvements' Part 1 has one each for "Find the
-  mistake", "Read aloud", the math words you can tap and the short hand-off card).
+  mistake", "Read aloud", the math words you can tap and the short hand-off card; Part 2 one each for the "Quick
+  review" and "Today's session").
 - `build.js` – builds `dist/algebra-step-checker.html` (Claude Artifact; with the pictures, explore, fading and
   click-record code inline, each skill's prerequisites as `window.StepCheckSkillPrereqs`, and the skill tree with the
   whole skill map as `window.StepCheckSkillMap`, drawn by `src/tree-explorer*.js`/`.css` in student mode), `dist/standalone.html`, `dist/teacher.html`, `dist/pictures-dev.html` (it copies
@@ -431,6 +442,8 @@ the student fixes it themselves. See `README.md` for the full picture and
   `src/find.js` inline (after `src/steps-config.js` and `src/steps.js`, which they read) and `data/glossary.json` as
   `window.StepCheckGlossaryData` (without the file's `about` note). `test/size.js` then checks the page's size against
   `test/size-budget.json`: a commit that grows the page on purpose re-records it (`node test/size.js --record`).
+  Part 2: `src/review.js` (after `src/tree-config.js`, the engine, `src/diagnostic.js` and `src/steps.js`, which it
+  reads) and `src/session.js` (after `src/steps-config.js`) are inline too.
 - `test/cases.js`, `test/run.js`, `test/terms-check.js` – engine tests (terms-check.js
   holds the rules every `StepCheck.terms()` result must keep; `cases.js` also holds the
   `rewrite` hand cases, and `run.js` fuzzes `StepCheck.rewrite`); writes `test/REPORT.md`. A case's
@@ -452,7 +465,9 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `test/progress.js` – the skill tree's progress rules in Node (in `npm test`): the catalog (all 141 can be finished
   now since Part 4, none coming soon, 4 open at the start; coming soon is tested on a trimmed catalog; the numbers move with the content and are printed by the test), the done rule and its config, locks, the tutor's unlock, working on it, the
   refresh glow, a student who finishes everything in order, a 4,000-event fuzz, privacy, ES5; Part 2 adds the
-  hand-off card at every flag's threshold, the varied and spaced conditions, the wheel-spinning guard and `suggest()`.
+  hand-off card at every flag's threshold, the varied and spaced conditions, the wheel-spinning guard and `suggest()`;
+  the six improvements' Part 2 adds the `reviewed` event (section 4r, with the save code round trip) and
+  `handoff()`'s `extra.recheck`.
 - `test/diagnostic.js` – the check-up in Node (in `npm test`): the plan, each question's final answer accepted by the
   engine, never a question a guess can answer, 600 simulated students on the page's plan (with the check-up items) and on
   the bank-only plan (no false credit; all decided with no cap; at least 80% right with the cap of 17 on the page's plan:
@@ -474,6 +489,19 @@ the student fixes it themselves. See `README.md` for the full picture and
   cases, every spelling the engine reads and every key of the math keyboard, every text of the app read in its
   language (never thrown, empty or with a raw symbol; only words and digits from the text), 20,000 random strings,
   and the voice choice (never a voice that is not on the device, never another language), ES5.
+- `test/review.js` – the "Quick review" in Node (in `npm test`, about 15 seconds): which skills are due, the picks on
+  hand-made and random records (oldest first, the later-day slot, branches interleaved, never two from a skill, never a
+  guessable or used problem, the three-line preference), every problem that can be asked finished by the engine and
+  each worked line checked, scripted and random students through the flow (the redo, "Not today" and the second offer,
+  the `opened` swap), the save code round trip, the teacher summary (ids and yes / no only), ES5. Prints how many
+  skills can be reviewed (122 of 141 today) and why the others cannot.
+- `test/session.js` – "Today's session" in Node (in `npm test`, about 7 seconds): the target and the one start button,
+  the plan for every skill of the real bank (the steps, every skip rule, the Finish problem checked by the engine, the
+  mixed problem right before the last question, never a problem the review asks), the flow (the last question decided
+  on its first Check, the hide list, a story's answer with no equation, Stop and Keep going, the last question left
+  out), the closing data (one sentence, never a count), the teacher's data and words (the tutor-only line), the quest
+  counts, scripted and random students, the `ss-` words in both languages, ES5. Prints the table of full, shortened
+  and no sessions per kind of student.
 - `src/glossary.js`, `data/glossary.json` – "Math words you can tap" (six improvements, Part 1, item 2): 46 terms in
   English and Spanish, each with the forms that match, a one-sentence meaning and a tiny example ("range" has two
   entries: the data meaning and the function meaning). `mark(text, lang, {data, seen})` cuts one block of text into
@@ -500,6 +528,63 @@ the student fixes it themselves. See `README.md` for the full picture and
   sent. `scripts/glossary-count.js` counts the math words in everything students read (the list was chosen from it).
   Tested by `test/glossary.js` and `test/e2e.js` (4y, `E2E_ONLY=gloss`); the older browser checks step over the dotted
   words when they press Tab (`tabKey`).
+- `src/review.js` – the "Quick review" (six improvements, Part 2, item 4): retrieval practice on skills that are
+  already done. `due(cat, state, today)` (done skills last fresh `review.minDays` or more days ago, oldest first),
+  `pick(cat, state, today, { problems, seed, count, codeDay, used, skip })` (`review.count` questions, never two from a
+  skill, one slot for a skill whose freshness is the save code's day, the rest oldest first, branches interleaved; a
+  question is a bank or pool problem of that main skill with a worked solution of `minLines` lines, never one a guess
+  can answer, a plain one before a story, then one with `preferLines` (3) worked lines or more when the skill has such
+  a one left, never a used key, its final answer finished by the engine), `judge(question, typed)` (`StepCheck.check`:
+  finished = right; unreadable or a step on the way = one more try) and a pure `init` / `step` / `view` / `offerAgain`
+  / `teacherSummary`. Right: "Still got it", a `reviewed` event to `src/progress.js` (fresh today, "ready for a refresh"
+  cleared; done never goes back) and `review.xp`. Not right: the problem's own worked lines with their move names,
+  `reviewed` not ok ("ready for a refresh"), "Practice this skill" and one redo of the same skill as the last question
+  (one try; it never changes freshness or XP). An `opened` event (a question's problem was opened on the Practice tab,
+  where every help is: `rvOpened` in `src/app.js`) swaps a question still to come for another problem of its skill, or
+  leaves it out with no result. Ids and true / false only; every number is the `review` section of
+  `src/tree-config.js`. UMD (`window.StepCheckReview`), plain ES5, no DOM, storage, clock or network. `src/app.js`'s
+  "Quick review" section draws one box (`#rv-box`) in one of three places: beside a just-loaded save code on the tree
+  tab (`reviewOnCode`), under the feedback of the first problem solved after "Not today" (`reviewSolved`; a second
+  "Not today" ends it for the visit), and at the top of Practice when "Today's session" asks
+  (`reviewOfferOnPractice(focus)`); `reviewRunInSession(host, { count, questions, onDone, stop, practice })` runs it
+  as the session's first step (not when the stand-alone review was taken, or declined twice, this visit:
+  `reviewHadCard`). What was typed is kept only while it is on screen (`run.typed`, `run.yours`). No hint, example or coach on a question; "Read aloud" and the math words stay
+  (`reviewOpenProblem` is one of `glProblems`). A problem whose worked lines were shown counts as solved with help if
+  it is solved later this visit, and "Practice this skill" opens another one. A review answer is not a solved problem
+  (no streak, quest or count) and the class totals hear nothing. Teacher: one clause under the hand-off card's Details
+  (`reviewTeacherClause`), the rows in the tutor view (`reviewTutorRows`). Words: `rv-` keys. Memory only; nothing is
+  stored or sent. Tested by `test/review.js` (in `npm test`, about 15 seconds) and `test/e2e.js` (4z,
+  `E2E_ONLY=review`).
+- `src/session.js` – "Today's session" (six improvements, Part 2, item 5): one ready-made session on ONE target skill.
+  `target({ startHere, path, statusOf })` (the check-up's first starting-point skill that is not done, else the next on
+  the path), `primary()` (the ONE primary start button of a tab: the check-up for a new student, then the session),
+  `reviewCard()` (the stand-alone "Quick review" card only after "Not today" on the session, or on the tree tab beside a
+  just-loaded code), `gather()` / `plan()` (the steps that will really happen: Review, Learn, Practice with a "Finish"
+  problem 1 when the skill has no attempts yet, the mixed problem from a done related skill right before the last
+  question, "One more on your own", Done; a progress line, no timer), a pure `step(state, event)` with `view()`
+  (`view().hide`: what the page takes away until the first Check of the last question), `closing()` (ONE sentence about
+  the last question, never a count), `teacherSummary()` / `teacherWords()` (ids, counts, yes / no; the `tutorOnly` part
+  never reaches the card or the student), `questCounts()`, `exitVerdict()`, `finishLine()`. UMD
+  (`window.StepCheckSession`), plain ES5, reads only the `session` section of `src/steps-config.js`. `src/app.js`'s
+  "Today's session" section shows it: `ssWay()` (the one start button; `#ss-box` on Practice, `#ss-tree` on the world
+  map, the quest box's and "Next on your path"'s plain button), `ssSend` / `ssEffect` (the effects), session problems on
+  the usual sheet (`ssOpen`; they go through `runCheck`, `progressCheck` and the class totals like any problem; a
+  Finish problem counts as help `partial`), the last question (`ssExitPending` sends the student's Check through
+  `ssExitCheck`; `ssHides(what)` guards the hint ladder, "See an example", "What's next?" and its idle offer, Explore,
+  picture cards, every `AI.json` call and Find the mistake; `#ss-sure` holds "How sure are you about this answer?" by
+  the Check button; a Check that does not count, which includes a story's answer written with no equation yet, puts
+  the focus on the one line that says why), "Stop for now" / "Keep going" (a problem opened outside the session stops
+  it for now: `ssLeft`; the last question worked on meanwhile, from its topic list or as a typed copy under "My own
+  problem", is left out: `ssOutside`), the plan's problems (never a problem the review step asks or its redo:
+  `ssGather` picks the review's questions with the plan; a problem shown in "Find the mistake" is never the last
+  question),
+  the closing screen, and the teacher text (`ssTeacherExtra` for the card's item 2 and the recheck list through
+  `handoff()`'s `extra.exit` / `extra.recheck`, `ssTeacherClause` under Details, `ssTutorRows` with the private line;
+  "first seen in the app today" is said only when no save code was loaded this visit).
+  The session is today's quest (done when it ends or by the quest's old rule). The check-up's student-facing markers
+  say "Your starting point" (`qc-tag`, `qc-start-here`; `tx-tier-0` keeps "Start here"). Words: `ss-` keys. Memory
+  only; nothing is stored or sent. Tested by `test/session.js` (in `npm test`, about 7 seconds) and `test/e2e.js`
+  (4zb, `E2E_ONLY=session`).
 - `test/glossary.js` – the glossary in Node (in `npm test`, about 20 seconds): the list against the count, every form
   found, `mark()` over every text of the app (pieces join back, at most two a block, never in math), the context rules,
   the two meanings of "range", every bank problem × every term for the examples (leak guard, look-alike, word answers),
@@ -544,11 +629,22 @@ the student fixes it themselves. See `README.md` for the full picture and
   close by keyboard, mouse, Escape and a tap outside, the example held back, words on neighbouring lines, never in
   another button or the student's lines, Spanish, 320 px, forced colors). Every other check runs with no speech in the
   browser (`NO_SPEECH`) and presses Tab through `tabKey`, which steps over the dotted words.
+  Six improvements, Part 2: the "Quick review" (section 4z, `E2E_ONLY=review`: the card beside a loaded save code, a
+  right answer, a miss with its worked lines and the redo, "Not today" and the second offer, a question whose problem
+  was opened on Practice, nothing typed left in the page's memory (`pageMemory`, read from outside the page), Spanish
+  at 320 px, the teacher clause and tutor rows, a whole review on the class server sending nothing) and "Today's
+  session" (section 4zb, `E2E_ONLY=session`: the one start button on each tab, a whole session by keyboard only, the
+  last question with everything on the hide list off the page until its first Check and the result kept as first
+  checked, Check with no "how sure" pick, a story's answer with no equation, Stop for now and Keep going, the last
+  question left out, the closing screen, the card's item 2 and recheck list, the private line in the tutor view only,
+  the same solves inside and outside a session giving the same save code, XP, teacher rows and five-field class
+  messages, Spanish, 320 px, dark, forced colors, nothing stored or sent).
 - `test/wording.js` – every student-facing string in both languages (strings, hints, stories, examples, warm-ups,
   engine messages): at most two sentences (a story at most three plus the question), never "wrong", "incorrect" or
   "failed", a line pointed at is named by its number; the new features' keys (`NEW_KEYS`: `find-`, `speak-`, `gl-`, `how-speak`,
-  and the meanings and examples in `data/glossary.json`) never say "test"
-  or "score" either. In `npm test`.
+  `rv-`, `ss-`, and the meanings and examples in `data/glossary.json`) never say "test"
+  or "score" either. Part 2: no session or quest button or title carries minutes, and the closing sentences about the
+  last question say "today". In `npm test`.
 - `test/size.js`, `test/size-budget.json` – the size budget (in `npm test`): prints `dist/standalone.html`'s raw and
   gzipped size and fails when the raw size is more than `allowKB` (50) over the recorded one. A commit that grows the
   page on purpose runs `node test/size.js --record` after the build and says so in its message.
@@ -587,6 +683,10 @@ the student fixes it themselves. See `README.md` for the full picture and
   which a teacher should confirm), its `speech` section ("Read aloud": the rate, the wait for voices, the piece length,
   the voice order) and its `glossary` section (dotted words per block, the data meaning of "range", when an example is
   held back). Never hard-code one of these in `src/find.js`, `src/speak.js`, `src/glossary.js` or `src/app.js`.
+  Part 2: its `session` section ("Today's session": the steps and their order, `review` 2, `practice` 4, `interleave` 1,
+  the progress line, `targetStatuses`, the problem `levels`, `finish.minLines`, the last question's rules `exit` (`ask`,
+  `unfinishedTries`, `guessable`, the `hide` and `keep` lists), the three `confidence` picks, `related`); never
+  hard-code one in `src/session.js` or `src/app.js`.
   The owner's review (October 2026): a letter in an exponent is never the quadratic formula (undo the number in front,
   then `rewrite-form` or `read-table`; finished when the letter is alone); an Evaluate problem starts with `substitute`
   on the expression alone, the letter marked (the page drops "for x = …" from the marked line), with multiply-signed,
@@ -712,7 +812,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
-  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js` and `src/glossary.js` stay plain ES5 (`var`, `function`).
+  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js`, `src/glossary.js`, `src/review.js` and `src/session.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.

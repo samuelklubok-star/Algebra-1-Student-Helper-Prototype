@@ -169,6 +169,34 @@
     // prerequisites answered right as done; otherwise the first prerequisite missed is the gap to practice.
     unlock: { minQuestions: 4, maxQuestions: 6, targetQuestions: 2, maxMisses: 1 },
 
+    // A short review at the start of a session (six improvements, Part 2, item 4; src/review.js): retrieval practice on
+    // skills that are already done. Never forced ("Start" / "Not today"), no hints before answering.
+    //  minDays        a done skill is due when it was last fresh (done, solved again with no help, or reviewed and still
+    //                 got it) at least this many days before today. A save code carries freshness by week, decoded as the
+    //                 code's day, 7 days before it or 14 days before it, so a code loaded on a later day makes its skills due.
+    //  count          questions in one review ("Today's session" asks for fewer through pick()'s `count`); never two from
+    //                 the same skill; fewer when fewer skills are due; none due means no review is offered
+    //  laterDaySlots  of those, the slots saved for a skill whose freshness is the save code's own day: the later-day
+    //                 check of a skill learned most recently. The other slots go to the oldest freshness first.
+    //  xp             XP for each review question answered right (small; a miss costs nothing, and a redo gives none)
+    //  redo           after a miss, one more problem of the same skill comes back as the LAST question (no hints, one
+    //                 try), so the last thing the student does on that skill is a fresh try; false leaves it out
+    //  minLines       a review question is a bank or pool problem with a worked solution of at least this many lines (a
+    //                 miss shows those lines, each with its move name)
+    //  retries        an answer the checker can't read, or a step on the way, gets this many more tries on the same
+    //                 question before it counts as "not yet" (a redo never gets one)
+    //  levels         which problem level to ask first (the generated pool's 1 easy, 2 typical, 3 harder; a hand-written
+    //                 bank problem counts as the first level listed): a typical problem is the fair question for "do you
+    //                 still have this skill?"
+    //  preferLines    among a skill's plain problems (and among its stories, when only stories are left) one whose worked
+    //                 solution has at least this many lines is asked first, so a miss has more to show; a shorter one
+    //                 (minLines or more) only when the skill has no other left. A soft preference: no skill loses its
+    //                 review. 0 turns it off.
+    //  skipKinds      problem kinds (the math engine's: 'graph', 'data', ...) that are never a review question, on top of
+    //                 the kinds a guess can answer (diagnostic.guessKinds below, never asked either). Empty: the review
+    //                 asks what the check-up asks.
+    review: { minDays: 1, count: 3, xp: 2, redo: true, laterDaySlots: 1, minLines: 2, preferLines: 3, retries: 1, levels: [2, 1, 3], skipKinds: [] },
+
     // The game layer (T5, src/game.js). Every number here can change after testing.
     game: {
       // XP for: a problem the student checked at least once (an attempt), a flagged line fixed with no help asked,

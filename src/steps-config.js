@@ -223,6 +223,50 @@
     // `voiceWaitMs` have passed, then decides whether the button shows. `prefer` is the order of voice languages to
     // try for each page language (a short tag such as 'en' means any voice of that language). A long text is spoken in
     // pieces of at most about `maxChars` characters, cut at sentence ends.
-    speech: { rate: 0.9, voiceWaitMs: 1500, maxChars: 220, prefer: { en: ['en-US', 'en'], es: ['es-US', 'es-MX', 'es'] } }
+    speech: { rate: 0.9, voiceWaitMs: 1500, maxChars: 220, prefer: { en: ['en-US', 'en'], es: ['es-US', 'es-MX', 'es'] } },
+    // "Today's session" (six improvements, Part 2, item 5; src/session.js): one ready-made session on one target skill
+    // (the check-up's first starting-point skill that is not done, else the next skill on the path). Every number and
+    // list here is a proposal: change it here, never in src/session.js or src/app.js.
+    //  - steps: the order of the steps that can happen; a step with nothing to do is left out (no review due, no
+    //    worked example, no done related skill, no problem left). 'mixed' is the interleaved problem (one problem of an
+    //    already-done related skill): it sits right before the exit question.
+    //  - review: the review questions at the start (the questions themselves are src/review.js's); practice: the
+    //    problems of the target skill; interleave: the problems mixed in from done related skills (one per skill).
+    //  - line: the progress line names at most `max` steps, in `order`; the mixed problem shows as part of `mixedAs`.
+    //    No timer and no minutes anywhere.
+    //  - targetStatuses: a skill can be the target only while its status is one of these (never a done, locked or
+    //    coming-soon skill).
+    //  - levels: the level each practice problem aims for, easy to harder (the nearest level the skill still has, a
+    //    lower one first; with more practice problems than entries the last entry repeats), and the level of the exit
+    //    question and of the mixed problem (2: a typical problem, never harder than what was just practiced).
+    //  - finish: when the target skill has no attempts yet, practice problem 1 is a "Finish" problem, line 1 done for
+    //    the student from the problem's own solution; only a problem whose solution has at least `minLines` lines
+    //    (and whose line 1 the math engine calls right and not finished) can be one.
+    //  - exit, "One more on your own": the question is decided on its first Check.
+    //      ask: 'once' = Check is never switched off; a first press with no "How sure are you?" pick asks once and
+    //        checks nothing; the next press checks anyway. 'required' = no check until she picks; 'optional' = never asks.
+    //      unfinishedTries: a first Check that finds every line right but the problem not finished says so once and is
+    //        not the deciding Check (as in the check-up; 0 makes the very first Check decide whatever it finds).
+    //        A line the engine cannot read never decides (as in the check-up).
+    //      guessable: 'last' = a problem a guess can answer (src/tree-config.js diagnostic.guessKinds) is the exit
+    //        question only when the skill has nothing else (the plan marks it); 'never' = then there is no exit question.
+    //      hide: what the page takes away until the first Check that decides (then all of it comes back);
+    //      keep: reading help that stays the whole time.
+    //  - confidence: the three picks of "How sure are you about this answer?", most sure first.
+    //  - related: the mixed problem comes from a done prerequisite of the target (nearest first), else, with
+    //    `sameBranch`, another done skill of its branch.
+    session: {
+      steps: ['review', 'learn', 'practice', 'mixed', 'exit'],
+      review: 2, practice: 4, interleave: 1,
+      line: { max: 5, order: ['review', 'learn', 'practice', 'exit', 'done'], mixedAs: 'practice' },
+      targetStatuses: ['open', 'working'],
+      levels: { practice: [1, 2, 2, 3], exit: 2, mixed: 2 },
+      finish: { minLines: 2 },
+      exit: { ask: 'once', unfinishedTries: 1, guessable: 'last',
+        hide: ['hint', 'example', 'whats-next', 'whats-next-idle', 'explore', 'picture-cards', 'coach', 'find'],
+        keep: ['glossary', 'read-aloud'] },
+      confidence: ['very', 'kind', 'not-very'],
+      related: { sameBranch: true }
+    }
   };
 }));

@@ -234,7 +234,8 @@
     usable: function () { return this.ready && !this.off; },
     images: function () { return this.usable() && !!(this.limits && this.limits.images); },
     // opts.task names the request for the server: hint, example, transcribe, or explain.
-    json: function (prompt, opts) { return this.server ? serverJson(prompt, opts || {}) : this.sample.json(prompt, opts || {}); }
+    // ("Today's session": no call at all while "One more on your own" waits for its first Check)
+    json: function (prompt, opts) { if (ssHides('coach')) return Promise.reject({ code: 'cancelled' }); return this.server ? serverJson(prompt, opts || {}) : this.sample.json(prompt, opts || {}); }
   };
 
   function fileToBase64(file) {
@@ -305,6 +306,7 @@
   }
   function startAttemptNow() {
     reportAttempt('unfinished');
+    ssLeft();   // "Today's session": a problem opened outside it stops it for now (its place is kept)
     // back on the practice tab with the same problem: the same attempt (its hints, flagged checks and help still count)
     if (state.topic === 'path' && state.pathAttempt && state.pathAttempt.key === problemKey()) { state.attempt = state.pathAttempt; return; }
     if (state.topic === 'which' && WMS.attempt && WMS.attempt.key === problemKey()) { state.attempt = WMS.attempt; return; }
@@ -315,6 +317,7 @@
     };
     if (state.topic === 'path') state.pathAttempt = state.attempt;
     if (state.topic === 'which') WMS.attempt = state.attempt;
+    rvNoteOpened(state.attempt.problem);   // the "Quick review" never asks a problem opened this visit (Part 2, item 4)
     ckStart();
   }
   function countCheck(r) {
@@ -509,7 +512,7 @@
   // ---------------------------------------------------------------- problem picker
   function renderTabs() {
     var tabs = clear($('topic-tabs'));
-    D.topics.concat([{ id: 'custom', label: t('tab-custom') }], findReady() ? [{ id: 'find', label: t('find-title') }] : [], whichReady() ? [{ id: 'which', label: t('tab-which') }] : [], pathReady() ? [{ id: 'path', label: t('tab-path') }] : []).forEach(function (tp) {
+    D.topics.concat([{ id: 'custom', label: t('tab-custom') }], findReady() && !ssHides('find') ? [{ id: 'find', label: t('find-title') }] : [], whichReady() ? [{ id: 'which', label: t('tab-which') }] : [], pathReady() ? [{ id: 'path', label: t('tab-path') }] : []).forEach(function (tp) {
       tabs.appendChild(h('button', {
         type: 'button', class: 'tab', role: 'tab', id: 'tab-' + tp.id,
         'aria-selected': state.topic === tp.id ? 'true' : 'false',
@@ -522,8 +525,10 @@
     var body = clear($('topic-body'));
     // the practice path's Watch stage has no sheet to type on and nothing to check yet (V4)
     // "Find the mistake" has its own screen in the topic's body: a student's work, not the student's own sheet
-    $('work').hidden = pathWatching() || whichNoSheet() || state.topic === 'find';
-    $('feedback').hidden = pathWatching() || whichNoSheet() || state.topic === 'find';
+    // (and "Today's session" on a step with no sheet: its review, its worked example, its closing screen)
+    $('work').hidden = pathWatching() || whichNoSheet() || state.topic === 'find' || ssNoSheet();
+    $('feedback').hidden = pathWatching() || whichNoSheet() || state.topic === 'find' || ssNoSheet();
+    ssRender();   // "Today's session": its box follows the topic (a topic opened outside it stops it for now)
     if (state.topic === 'path') { renderPath(body); return; }
     if (state.topic === 'which') { renderWhich(body); return; }
     if (state.topic === 'find') { renderFind(body); return; }
@@ -590,6 +595,7 @@
 
   function selectTopic(id) {
     if (state.topic === id) return;
+    ssLeft();   // "Today's session": another topic opened outside it stops it for now
     raCancel();   // "Read aloud" stops with the card it was reading
     glClose(false);   // and a math word's open card closes
     state.topic = id;
@@ -607,6 +613,7 @@
   function selectProblem(id) {
     raCancel();
     glClose(false);
+    ssLeft();   // "Today's session": a problem picked outside it stops it for now (the session opens its own with ssOpen)
     state.problemId = id;
     resetWork(['']);
     renderAll();
@@ -910,6 +917,8 @@
     opts = opts || {};
     raCancel();   // "Read aloud" stops when Check runs
     glClose(false);   // a math word's open card closes when Check runs
+    // "Today's session": until "One more on your own" is decided, the student's Check goes through the session first
+    if (!opts.auto && !opts.byModel && ssExitPending()) { ssExitPress(); return; }
     var text = problemText();
     if (!text) {
       state.result = { ok: false, problem: { message: t('pick-first') } };
@@ -926,6 +935,7 @@
     // it isn't one of the student's checks.
     if (!opts.auto) { if (!opts.byModel) state.session.checks++; countCheck(r); }
     if (!opts.auto && !opts.byModel && r.ok) ckCheck(r);
+    if (!opts.auto) ssOutside();   // "Today's session": a session problem checked while it is stopped
     if (!opts.auto && r.ok) progressCheck(r, opts);
     state.confirm = null;   // a "Yes" picture shows for the one check that fixed the line
     if (r.ok) {
@@ -981,6 +991,7 @@
     }
     applyStatuses(); renderFeedback(); renderSession(); renderTeacher();
     nmOnReset();   // naming the skills of work that changed (a line edited, a line flagged) ends (Part B)
+    if (r.ok && r.state === 'complete' && !opts.auto) reviewSolved();   // the "Quick review": offered once more after a solved problem (Part 2, item 4)
     // the explore flow hears about every check of the sheet, the student's and the pictures' own
     if (r.ok && state.explore && state.explore.p) exploreSend({ type: 'sheetChecked', result: r, lines: state.lines.slice() }, { fromCheck: true });
   }
@@ -1026,7 +1037,7 @@
   // the student asks for a hint on a line that is only marked so far: the coach box opens with the hint ladder
   function lookAskHint() {
     var r = state.result;
-    if (!r || !r.ok || r.firstWrong < 0 || state.stale) return;
+    if (!r || !r.ok || r.firstWrong < 0 || state.stale || ssHides('hint')) return;
     var key = problemKey(), line = r.lines[r.firstWrong], mid = D.pickMistake(r);
     if (!state.hint) {
       state.hint = { key: key, lineIndex: r.firstWrong, raw: line.raw, level: 0, items: [], builtInMistake: mid, aiMistake: null, loading: false, error: '', picture: null, demo: false, record: null };
@@ -1207,7 +1218,7 @@
     var offer = $('next-offer');
     if (offer) { offer.hidden = true; offer.textContent = ''; }
     var secs = NXC.next && NXC.next.idleSeconds;
-    if (!secs || !NX || !problemText() || pathWatching() || whichPickerUp()) return;   // never while the move picker waits ("What's next?" is off then)
+    if (!secs || !NX || !problemText() || pathWatching() || whichPickerUp() || ssHides('whats-next-idle') || ssNoSheet()) return;   // never while the move picker waits ("What's next?" is off then), nor before the first Check of "One more on your own"
     nextIdleTimer = setTimeout(function () {
       nextIdleTimer = null;
       var r = state.result;
@@ -1219,7 +1230,7 @@
   function nextClose() { if (state.next) { state.next = null; renderFeedback(); } }
   function nextLogMove(move) { var log = tree.nextLog || (tree.nextLog = {}); log[move] = (log[move] || 0) + 1; }
   function nextPress() {
-    if (!NX) return;
+    if (!NX || ssHides('whats-next')) return;
     var text = problemText();
     if (!text) return;
     nextIdleArm();
@@ -1324,7 +1335,7 @@
   function exampleLog(skill) { var log = tree.exampleLog || (tree.exampleLog = {}); log[skill] = (log[skill] || 0) + 1; }
   function examplePress() {
     var text = problemText();
-    if (!text) return;
+    if (!text || ssHides('example')) return;
     nextIdleArm();
     var key = problemKey(), X = state.example;
     if (X && X.key === key) { renderFeedback(); pmLand('[data-fk="exm-top"]'); return; }
@@ -1705,7 +1716,7 @@
 
   function requestHint(level, opts) {
     var H = state.hint;
-    if (!H || H.loading) return;
+    if (!H || H.loading || ssHides('hint')) return;
     // focus follows the request only when it came from a control in the feedback box (the ladder's buttons): a
     // keyboard user lands on the thinking row and then on the new hint, not back at the top of the page. A check
     // or a sample's own first hint moves nothing.
@@ -1931,7 +1942,7 @@
         progressExplained(E.text); E.saved = true; E.error = ''; renderFeedback();
       } }, t('explain-done')));
     }
-    btnRow.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', onclick: nextProblem }, t('next-problem')));
+    if (!ssOnSheet()) btnRow.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', onclick: nextProblem }, t('next-problem')));   // in "Today's session" the session's own Next is the way on
     box.appendChild(btnRow);
     if (E.saved && !E.error) box.appendChild(h('p', { class: 'field-note', role: 'status', text: t('explain-saved') }));
     if (E.error) box.appendChild(h('p', { class: 'field-note', text: E.error }));
@@ -1971,6 +1982,7 @@
   }
 
   function nextProblem() {
+    if (ssOnSheet()) { ssNext(); return; }   // "Today's session": the session decides what comes next
     if (state.topic === 'path') { pathNext(); return; }
     if (state.topic === 'which') { whichNext(); return; }
     if (state.topic === 'find') return;
@@ -2075,6 +2087,7 @@
         // its own why question, "own words" box and "Try another problem" at its end: one of each on the page
         // (a meaning question has its own words box above, kept on the page: never the explanation box the AI coach reads)
         if (!explorePanelEnds() && r.problem.kind !== 'interpret') { ckWhyBox(body); renderExplain(body, r); }
+        ssFeedbackNext(body);   // "Today's session": its Next, right under the feedback
         break;
       }
       case 'need-equation':
@@ -2092,7 +2105,7 @@
   // ---------------------------------------------------------------- session + teacher view
   function renderSession() {
     var el = clear($('session')), s = state.session;
-    if (!s.checks) return;
+    if (!s.checks || ssClosing()) { ssRender(); return; }   // (the closing screen of "Today's session" has its own "Show your teacher" and no counts)
     var finished = Object.keys(s.finished).length;
     var fixed = Object.keys(s.fixed);
     var fixedCount = fixed.reduce(function (a, k) { return a + s.fixed[k]; }, 0);
@@ -2103,6 +2116,7 @@
     el.appendChild(h('span', { class: 'chip', text: count(fixedCount, 'fixed') }));
     fixed.forEach(function (k) { el.appendChild(h('span', { class: 'chip', text: mistakeText(k, 'label') + (s.fixed[k] > 1 ? ' ×' + s.fixed[k] : '') })); });
     hoSessionPart(el, finished);   // the teacher hand-off card (Part 2, item 1)
+    ssRender();   // "Today's session": its box and the one start button follow the record too
   }
 
   function renderTeacher() {
@@ -2197,7 +2211,7 @@
   // mistakes.maxPerProblem); nothing when forMistake has no picture for this slip
   function pmAttach(r, key) {
     var H = state.hint, card = null;
-    if (!H || !pmReady() || pathNoCards()) return;   // no cards On your own in the practice path (V4)
+    if (!H || !pmReady() || pathNoCards() || ssHides('picture-cards')) return;   // no cards On your own in the practice path (V4)
     try { card = E.forMistake(r, { count: pmRecords(key).length }); } catch (e) { card = null; }
     if (!card) { vzAttach(r, H); return; }
     H.picture = card; H.demo = false;
@@ -2217,7 +2231,7 @@
     return true;
   }
   function vzAttach(r, H) {
-    if (!V || pathNoCards() || inIs(r)) return;   // a meaning question (Part 4, item 14): a picture would show the answer
+    if (!V || pathNoCards() || inIs(r) || ssHides('picture-cards')) return;   // a meaning question (Part 4, item 14): a picture would show the answer
     var k = r.firstWrong, line = r.lines[k], mid = (state.look && state.look.mistake) || H.builtInMistake, skill = D.skillOfMistake(mid);
     // the slip's own pictures when the config names them (visuals.byMistake; [] = none), else its home skill's
     var own = PC && PC.visuals && PC.visuals.byMistake ? PC.visuals.byMistake[mid] : null;
@@ -2592,6 +2606,7 @@
     var text = problemText();
     if (!text || wordProblem()) return null;
     if (state.topic === 'path' && !pathPictures()) return null;   // the practice path: pictures only in Finish (V4)
+    if (ssHides('explore')) return null;   // "Today's session": not before the first Check of "One more on your own"
     var empty = sheetEmpty(), fresh = !!(state.result && state.result.ok && !state.stale);
     if (!empty && !fresh) return null;
     var key = text + '\n' + (empty ? '' : state.lines.join('\n')) + '\n' + (fresh ? state.result.state : '-');
@@ -3773,6 +3788,8 @@
       if (s && s.kind === 'card' && s.sample) push(s.sample.text);
       if (tree.unlock && !tree.unlock.finished && tree.unlock.current) { q = unlockQuestion(); if (q) push(q.text, q.story ? { model: q.text } : undefined, q.story); }
     }
+    X = reviewOpenProblem();   // the "Quick review" question on screen (Part 2, item 4)
+    if (X) push(X.text, X.leak, X.shown);
     return out;
   }
   // the card's words for a term: { id, word, meaning, example }, the example null when it is held back; null when the
@@ -4031,6 +4048,7 @@
     var A = state.attempt;
     if (A && A.key === problemKey()) A.help.push({ kind: kind, asked: !!asked });
     progSend({ type: 'help', key: progressKey(), skills: attemptSkills(), kind: kind, asked: !!asked });
+    ssOutside();   // "Today's session": help on a session problem while it is stopped
   }
   // A check of the sheet: a flagged line marks "working on it"; a finished problem counts once, with its help
   function progressCheck(r, opts) {
@@ -4051,6 +4069,7 @@
     A.progressed = true;
     var help = A.help.slice();
     if (state.topic === 'path' && state.pathSet && state.pathSet.prefill && state.pathSet.prefill.length) help.push({ kind: 'partial', asked: true });
+    if (ssLineGiven(progressKey())) help.push({ kind: 'partial', asked: true });   // "Today's session": line 1 was done for her, as on the path
     if (A.sample) help.push({ kind: 'sample', asked: A.help.some(function (x) { return x.kind === 'sample' && x.asked; }) });
     var solvedEv = { type: 'solved', key: progressKey(), skills: skills, help: help }, inF = inSolvedFields(r);
     if (inF) solvedEv.interpret = inF;   // a meaning question: first pick right, words saved (Part 4, item 14)
@@ -4075,6 +4094,7 @@
     var guessed = guessIs(r) && !guessFirstRight();   // right on a later try: counts toward nothing (Part 4 review)
     A.stripInfo = { skill: main, clean: clean, guess: guessed };
     state.strip = stripRecord(r, A.stripInfo);   // the "On your tree" strip (Tree, part 1), with the skills the problem used
+    ssProblemDone(progressKey(), clean, main);   // "Today's session" keeps alone / with help (it counts nothing itself)
   }
   // Used skills: "What you just practiced" lights every skill the finished problem used, src/steps.js skillsUsed on the
   // student's own lines (nmUsed, the same call naming the skills makes): the problem's skills, the main one first, then
@@ -4430,7 +4450,7 @@
   }
   function practiceSkill(id) {
     var v = PG.view(tree.cat, tree.prog, id, today()), solved = (tree.prog.skills[id] || { clean: [] }).clean;
-    var next = gradedProblems(v.problems).filter(function (pid) { return solved.indexOf(pid) < 0 && practice(pid); })[0];
+    var next = gradedProblems(v.problems).filter(function (pid) { return solved.indexOf(pid) < 0 && practice(pid) && !reviewShown(pid); })[0];   // never one whose worked lines the "Quick review" showed this visit
     showView('practice');
     if (next) {
       selectTopic(practice(next).topic);
@@ -4513,7 +4533,9 @@
       var any = tree.cat.ids.some(function (id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; });
       el.appendChild(h('h3', { text: any ? t('diag-again-title') : t('diag-title') }));
       el.appendChild(h('p', { text: any ? t('diag-again-text') : t('diag-text', { minutes: Math.round(plan.maxQuestions * plan.secondsEach / 60) }) }));
-      el.appendChild(h('button', { type: 'button', class: any ? 'btn btn--ghost' : 'btn btn--primary', id: 'diag-start', onclick: function () { diagStart(); } }, any ? t('diag-again') : t('diag-start')));
+      // one primary start button on the tab ("Today's session"): the check-up's only while it is the way in
+      el.appendChild(h('button', { type: 'button', class: any || ssPrimaryNow() === 'session' ? 'btn btn--ghost' : 'btn btn--primary', id: 'diag-start', onclick: function () { diagStart(); } }, any ? t('diag-again') : t('diag-start')));
+      ssRenderTree();
       return;
     }
     if (G.finished) {
@@ -4527,9 +4549,11 @@
         var first = (gameReady() ? gamePath() : tree.cat.ids).filter(function (id) { var st = nodeStatus(id); return st === 'open' || st === 'working'; })[0];
         if (first) focusSkill(first);
       } }, t('diag-close')));
+      ssRenderTree();
       if (focus) title.focus();
       return;
     }
+    ssRenderTree();
     var p = diagQuestion(plan, G.current), n = G.state.asked.length + 1;
     el.appendChild(h('p', { class: 'diag-count', id: 'diag-count', text: t('diag-q', { n: n, max: plan.maxQuestions }) }));
     var gd = glData(p.text, [G.current]);   // math words you can tap: in the story and the problem, never in the buttons
@@ -4701,7 +4725,8 @@
     if (el.hidden) return;
     el.setAttribute('aria-label', t('qc-aria'));
     el.classList.add('qc');
-    var Gq = tree.qc, head = null;
+    ssRenderTree();   // "Today's session": its start button on this tab shows only while no check-up screen is open
+    var Gq = tree.qc, head = null, ssWay = ssPrimaryNow() === 'session';   // one primary start button on the tab
     if (!Gq || (Gq.finished && Gq.closed)) {
       var any = tree.cat.ids.some(qcIsDone), Q0 = qcPlan(null);
       el.appendChild(h('h3', { text: any ? t('qc-again-title') : t('qc-title') }));
@@ -4709,8 +4734,8 @@
       var paused = qcResumable();
       if (paused) el.appendChild(h('p', { text: t('qc-stopped') }));
       var row0 = h('div', { class: 'qc-done-acts' });
-      if (paused) row0.appendChild(qcBtn('qc-resume', 'btn--primary', '→', t('qc-keep-going'), function () { qcResume(paused); }));
-      row0.appendChild(h('button', { type: 'button', class: any || paused ? 'btn btn--ghost qc-btn' : 'btn btn--primary qc-btn', id: 'qc-start', onclick: function () { tree.qcPaused = qcResumable(); qcStart(null); } }, any ? t('qc-again') : t('qc-start')));
+      if (paused) row0.appendChild(qcBtn('qc-resume', ssWay ? 'btn--ghost' : 'btn--primary', '→', t('qc-keep-going'), function () { qcResume(paused); }));
+      row0.appendChild(h('button', { type: 'button', class: any || paused || ssWay ? 'btn btn--ghost qc-btn' : 'btn btn--primary qc-btn', id: 'qc-start', onclick: function () { tree.qcPaused = qcResumable(); qcStart(null); } }, any ? t('qc-again') : t('qc-start')));
       el.appendChild(row0);
       return;
     }
@@ -4774,15 +4799,21 @@
     var acts = h('div', { class: 'qc-done-acts' });
     // one big "Start here", the others collapsed; else the first open skill on the path
     var first = shown[0] ? shown[0].id : (gameReady() ? gamePath() : tree.cat.ids).filter(function (id) { var st = nodeStatus(id); return st === 'open' || st === 'working'; })[0];
-    if (first) acts.appendChild(qcBtn('qc-go', 'btn--primary qc-go', '▶', t('qc-start-here', { skill: skillName(first) }), function () { tree.qc.closed = true; renderQuick(false); practiceSkill(first); }));
+    // "Today's session" is the one way in: the skill is named in words ("Your starting point: …") and the one primary
+    // button starts the session on it; with no session to offer, the button opens the skill's practice as before
+    var ssGoal = ssPrimaryNow() === 'session' ? ssTarget() : null;
+    if (ssGoal) {
+      el.appendChild(h('p', { class: 'qc-start-point', id: 'qc-start-point', 'data-skill': ssGoal }, h('span', { 'aria-hidden': 'true', text: '▶ ' }), t('qc-start-here', { skill: skillName(ssGoal) })));
+      acts.appendChild(qcBtn('qc-go', 'btn--primary qc-go', '▶', t('ss-start'), function () { tree.qc.closed = true; renderQuick(false); ssStart(); }));
+    } else if (first) acts.appendChild(qcBtn('qc-go', 'btn--primary qc-go', '▶', t('qc-start-here', { skill: skillName(first) }), function () { tree.qc.closed = true; renderQuick(false); practiceSkill(first); }));
     if (Gq.stopped) acts.appendChild(qcBtn('qc-resume', 'btn--ghost', '→', t('qc-keep-going'), function () { qcResume(Gq); }));
     el.appendChild(acts);
-    if (shown.length > 1) {
+    if (shown.filter(function (sh) { return sh.id !== (ssGoal || first); }).length) {
       var det = h('details', { class: 'qc-others', id: 'qc-others' }, h('summary', { text: t('qc-others') }));
       if (Gq.otherOpen) det.setAttribute('open', '');
       det.addEventListener('toggle', function () { Gq.otherOpen = det.open; });
       var ul = h('ul');
-      shown.slice(1).forEach(function (sh) { ul.appendChild(h('li', null, qcBtn('qc-other-' + sh.id, 'btn--quiet', '▶', t('qc-start-here', { skill: skillName(sh.id) }), function () { tree.qc.closed = true; renderQuick(false); practiceSkill(sh.id); }))); });
+      shown.filter(function (sh) { return sh.id !== (ssGoal || first); }).forEach(function (sh) { ul.appendChild(h('li', null, qcBtn('qc-other-' + sh.id, 'btn--quiet', '▶', t('qc-start-here', { skill: skillName(sh.id) }), function () { tree.qc.closed = true; renderQuick(false); practiceSkill(sh.id); }))); });
       det.appendChild(ul);
       el.appendChild(det);
     }
@@ -4961,6 +4992,8 @@
     tree.startHere = []; tree.codeLoaded = true;   // step N: after a save code the path works as before, and no region check is offered
     tree.saveTyped = '';
     if (tree.onLoaded) tree.onLoaded(sn);
+    if (ssReviewCard('tree', true)) reviewOnCode(sn);   // the "Quick review" card beside the just-loaded code, when it has skills old enough (Part 2, item 4)
+    else tree.codeDay = sn && sn.day ? sn.day : tree.codeDay || null;   // (a session is on: its own review step asks instead)
     renderTree();
     renderSession();   // an open teacher card on the Practice tab follows the record (Part 2, item 1)
     renderSave(true);
@@ -5182,17 +5215,21 @@
       h('p', { class: 'hud-rocket__next', id: 'hud-rocket-next', text: rocketNextText(R, R.next) }),
       h('p', { class: 'hud-rocket__next', id: 'hud-rocket-part', text: rocketNextText(R, R.nextTrip && R.stop === 0 && R.parts >= 3 ? R.nextTrip : R.nextPart) }),
       rocketMap(R));
-    var nextBox = h('div', { class: 'hud-next' });
+    // "Today's session" is the one way in: with a session to offer, this box and the quest box get a plain button that
+    // opens it; the one primary start button of the tab is the check-up's or the session's (ssPrimaryNow)
+    var wayNow = ssWay(), way = wayNow.way, nextBox = h('div', { class: 'hud-next' });
     if (next) {
       nextBox.appendChild(h('p', null, h('strong', { text: t('hud-next') + ' ' }), h('span', { text: skillName(next) })));
-      if (PG.status(tree.cat, tree.prog, next, today()) !== 'locked') {
-        nextBox.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'hud-practice', onclick: function () { practiceSkill(next); } }, t('tree-practice')));
+      if (way === 'session') nextBox.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ss-go', id: 'ss-path-go', onclick: ssGo }, t('ss-quest-go')));
+      else if (PG.status(tree.cat, tree.prog, next, today()) !== 'locked') {
+        nextBox.appendChild(h('button', { type: 'button', class: way ? 'btn btn--ghost' : 'btn btn--primary', id: 'hud-practice', onclick: function () { practiceSkill(next); } }, t('tree-practice')));
       } else nextBox.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', onclick: function () { selectSkill(next, true); } }, t('hud-see')));
     }
     hud.appendChild(h('div', { class: 'hud-main' }, rocket, h('div', { class: 'hud-side' }, stats, bar, nextBox)));
     tree.justLaunched = false;
-    // the day's quest
+    // the day's quest ("Today's session" is the quest: one not begun yet names the session's skill)
     var Q = gameQuest();
+    if (way === 'session' && wayNow.target && !Q.done && !Q.solved && Q.skill !== wayNow.target) Q.skill = wayNow.target;
     qel.appendChild(h('h3', null, h('span', { 'aria-hidden': 'true', text: '◆ ' }), t('quest-title')));
     var ql = h('ul', { class: 'quest-list' });
     if (Q.skill) ql.appendChild(h('li', { class: Q.solved >= Q.need || Q.done ? 'is-done' : '' }, h('span', { class: 'quest-mark', 'aria-hidden': 'true', text: Q.solved >= Q.need || Q.done ? '✓' : '○' }),
@@ -5202,7 +5239,8 @@
     if (!Q.skill && !Q.refresh) ql.appendChild(h('li', { text: t('quest-none') }));
     qel.appendChild(ql);
     qel.appendChild(h('p', { class: 'field-note', text: Q.done ? t('quest-done', { xp: GM.config.xp.quest }) : t('quest-reward', { xp: GM.config.xp.quest }) }));
-    if (!Q.done && (Q.skill || Q.refresh)) {
+    if (!Q.done && way === 'session') qel.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ss-go', id: 'ss-quest-go', onclick: ssGo }, t('ss-quest-go')));
+    else if (!Q.done && (Q.skill || Q.refresh)) {
       var target = Q.skill && Q.solved < Q.need ? Q.skill : Q.refresh;
       if (target && PG.status(tree.cat, tree.prog, target, today()) !== 'locked') qel.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'quest-go', onclick: function () { practiceSkill(target); } }, t('quest-go')));
     }
@@ -5214,7 +5252,7 @@
         h('span', { class: 'mission__mark', 'aria-hidden': 'true', text: b.status === 'launched' ? '✓' : b.status === 'ready' ? '▲' : '○' }),
         h('span', { class: 'mission__name', text: branchName(b.branch) }),
         h('span', { class: 'mission__state', text: b.status === 'launched' ? t('mission-launched') : b.status === 'ready' ? t('mission-ready') : t('mission-locked', { n: b.left.length }) }));
-      if (b.status === 'ready') li.appendChild(h('button', { type: 'button', class: 'btn btn--primary mission__go', onclick: function () { practiceBoss(b); } }, t('mission-go')));
+      if (b.status === 'ready') li.appendChild(h('button', { type: 'button', class: (way ? 'btn btn--ghost' : 'btn btn--primary') + ' mission__go', onclick: function () { practiceBoss(b); } }, t('mission-go')));
       ml.appendChild(li);
     });
     mel.appendChild(ml);
@@ -5279,6 +5317,11 @@
     var X = { cameUp: cameUp, warmups: warm, rapid: tree.rapid || {}, units: units };
     // step N: the check-up row (what the quick check-ups found this visit, and the Start here skills)
     if (tree.qcFound || (tree.startHere && tree.startHere.length)) { var F0 = tree.qcFound || { right: [], credited: [] }; X.checkup = { right: F0.right.slice(), credited: F0.credited.slice(), startHere: qcStartHere() }; }
+    // "Today's session": the exit question's result as first checked (the closed card's item 2) and its target skill on
+    // "Recheck on paper another day". Never the tutor-only part of the summary.
+    var sx = ssTeacherExtra();
+    if (sx.exit) X.exit = sx.exit;
+    if (sx.recheck.length) X.recheck = sx.recheck;
     return X;
   }
   function hoData() { return hoReady() ? PG.handoff(tree.cat, tree.prog, hoExtra(), { today: today() }) : null; }
@@ -5374,7 +5417,7 @@
       C.starting.forEach(function (x) { su.appendChild(h('li', { 'data-skill': x.id, 'data-reason': x.reason, text: skillNameEn(x.id) + ' ' + hoWhy(x) + ' — try: ' + hoMoveWords(x.move) })); });
       cu.appendChild(h('p', { text: 'Starting at:' + (C.starting.length ? '' : ' no place yet.') }));
       if (C.starting.length) cu.appendChild(su);
-      var line = C.starting.length ? 'Start here: ' + skillNameEn(C.starting[0].id) + ' ' + hoWhy(C.starting[0]) : 'Start here: none yet';
+      var line = C.starting.length ? 'Starting point: ' + skillNameEn(C.starting[0].id) + ' ' + hoWhy(C.starting[0]) : 'Starting point: none yet';
       line += '; also: ' + (C.starting.length > 1 ? C.starting.slice(1).map(function (x) { return skillNameEn(x.id); }).join(', ') : 'none');
       line += '; checked once, recheck another day: ' + (C.recheck.length ? C.recheck.map(skillNameEn).join(', ') : 'none');
       cu.appendChild(h('p', { class: 'ho-copy-label', text: 'To copy onto a group sheet:' }));
@@ -5382,11 +5425,17 @@
     }
     // "Find the mistake" (six improvements, Part 1, item 3): one clause, under Details on the short card (Reviewer 5.B)
     var fmClause = findTeacherClause(), fmEl = fmClause ? h('p', { class: 'ho-find', id: pre + 'find', text: fmClause }) : null;
+    // the "Quick review" (six improvements, Part 2, item 4): one clause, under Details on the short card too
+    var rvClause = reviewTeacherClause(), rvEl = rvClause ? h('p', { class: 'ho-review', id: pre + 'review', text: rvClause }) : null;
+    // "Today's session" (six improvements, Part 2, item 5): one clause, under Details on the short card too
+    var ssClause = ssTeacherClause(), ssEl = ssClause ? h('p', { class: 'ho-session', id: pre + 'session', text: ssClause }) : null;
     if (full) {
       card.appendChild(h('p', { class: 'ho-totals', text: 'Finished alone: ' + d.totals.alone + '. With help: ' + d.totals.helped + '.' }));
       card.appendChild(rowsEl);
       card.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck) }));
       if (fmEl) card.appendChild(fmEl);
+      if (rvEl) card.appendChild(rvEl);
+      if (ssEl) card.appendChild(ssEl);
       if (cu) card.appendChild(cu);
     } else {
       card.appendChild(hoShortList(d));
@@ -5394,6 +5443,8 @@
         h('summary', { class: 'ho-details__summary', text: 'Details' }), h('h4', { text: 'Each skill worked on' }), rowsEl);
       if (d.short.recheckMore) det.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck) }));
       if (fmEl) det.appendChild(fmEl);
+      if (rvEl) det.appendChild(rvEl);
+      if (ssEl) det.appendChild(ssEl);
       if (cu) det.appendChild(cu);
       card.appendChild(det);
     }
@@ -5796,7 +5847,7 @@
   }
   // a skill's button (the topic's list, or the box in the tree's drawer): the Practice tab, this topic, a new round
   function findGo(skill) {
-    if (!findReady()) return;
+    if (!findReady() || ssHides('find')) return;
     showView('practice');
     if (state.topic !== 'find') selectTopic('find');
     var started = findStart(skill);
@@ -6097,6 +6148,7 @@
   // the box in a skill's drawer on the tree: the way in when the rules offer the skill, a kind line before that, and
   // "Spotted it: n" for the visit. A skill with no item gets no box.
   function findTreeBox(el, id) {
+    if (ssHides('find')) return;   // "Today's session": not before the first Check of "One more on your own"
     if (!findReady() || !fmHas(id)) return;
     var open = fmOffered(id), n = fmSpotted(id), box = h('div', { class: 'tree-find', id: 'tree-find', 'data-find': open ? 'open' : 'wait' }, h('h4', { text: t('find-title') }));
     box.appendChild(h('p', { class: 'tree-find__note', text: t(open ? 'find-lede' : 'find-tree-wait') }));
@@ -6126,6 +6178,1036 @@
     table.appendChild(tb);
     el.appendChild(h('div', { class: 'table-wrap' }, table));
     el.appendChild(h('p', { class: 'field-note', text: 'Counts and labels only: the student’s own words are never kept. Nothing here is stored or sent.' }));
+  }
+
+  // ---------------------------------------------------------------- the "Quick review" (six improvements, Part 2, item 4)
+  // A few typed final-answer questions on skills that are already done and were last fresh a day or more ago, which in
+  // practice means right after a save code is loaded. StepCheckReview (src/review.js; every number is the `review`
+  // section of src/tree-config.js) picks the questions and runs the flow; the math engine decides each answer
+  // (RV.judge: StepCheck.check on the typed final answer). Never forced: "Start" or "Not today".
+  //  - Where the card shows (the session is the one way in; this card is the stand-alone one): on the tree tab beside
+  //    a just-loaded save code (reviewOnCode), and on the Practice tab when "Today's session" asks for it
+  //    (reviewOfferOnPractice, after "Not today" on the session). After "Not today" on this card it is offered once
+  //    more, under the feedback of her first solved problem (reviewSolved); a second "Not today" ends it for the visit.
+  //  - A question: the problem (a story by its words, never its equation), one answer box with the phone keys, Check
+  //    and "Stop for now". No hint, no example, no picture, no coach before answering: this is retrieval practice.
+  //    "Read aloud" and the math words stay (they read only what is shown; a math word's example is held back when it
+  //    would give this question away: reviewOpenProblem in glProblems). An empty box sends nothing; an answer the
+  //    checker can't read, or a step on the way, gets one more try.
+  //  - Right: "Still got it.", the skill is fresh today (the 'reviewed' event of src/progress.js) and review.xp.
+  //    Not right: "Here is how it comes out. Compare it with your answer.", her answer, the problem's own worked lines
+  //    with their move names, the skill becomes "ready for a refresh" with "Practice this skill" (which stops the
+  //    review first), and one more problem of the skill comes back as the last question (one try; it changes nothing).
+  //  - A review answer is not a solved problem: no streak, no quest, no "problems solved", and the class totals hear
+  //    NOTHING from a review (no call into reportAttempt or the Classes code from here).
+  //  - Teacher (English only): one clause under the hand-off card's Details (reviewTeacherClause) and the full rows in
+  //    the tutor view (reviewTutorRows). Skill ids and yes / no only.
+  // Everything is in this page's memory for the visit (RVS): the flow's state, the keys asked, the skills reviewed and
+  // the typed answer of the question on screen, which is shown back once and then dropped. Nothing is stored or sent.
+  // For "Today's session" (the next item): reviewOfferOnPractice(focus) and reviewRunInSession(host, opts), below.
+  var RV = window.StepCheckReview;
+  var RVS = { cur: null, runs: [], seed: 0, used: {}, opened: {}, shown: {}, skip: [], solvedAt: 0, keysOpen: false, drawing: false };
+  function reviewReady() { return !!(progReady() && RV && RV.pick && RV.judge); }
+  function rvOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function rvSolvedCount() { return Object.keys(state.session.finished).length; }
+  // a bank problem opened on the Practice tab this visit (startAttemptNow): never a review question later. And a
+  // problem whose worked lines a review showed this visit: solving it afterwards counts as solved with help (the kind
+  // 'worked', a worked problem), never as solved alone, and "Practice this skill" opens another one (reviewShown).
+  function rvNoteOpened(id) {
+    if (!id || id === 'custom') return;
+    RVS.opened[id] = true;
+    if (RVS.shown[id] && state.attempt && state.attempt.problem === id) state.attempt.help.push({ kind: 'worked', asked: true });
+    rvOpened(id);
+  }
+  // ... and when it is a question of the review that is open, offered or put away now, the review no longer asks it: on
+  // the Practice tab every help is there, and a review answer must be her own. The question gives way to another
+  // problem of its skill, or is left out with no result and no XP (src/review.js, 'opened'). Quiet: the caller draws
+  // the page; only the review's own box is drawn again here. A session's review that ends this way while the session
+  // is stopped tells the session at "Keep going" (ssRunReview).
+  function rvOpened(id) {
+    var run = RVS.cur;
+    if (!run || run.closed || !reviewReady()) return;
+    var r = RV.step(run.st, { type: 'opened', key: id });
+    if (!r.effects.length) return;
+    run.st = r.state;
+    r.effects.forEach(function (e) { if (e.type === 'question') RVS.used[e.key] = true; });
+    if (r.effects.some(function (e) { return e.type === 'question' || e.type === 'done'; })) {
+      // another question takes the open one's place: what was typed for the old one goes
+      run.typed = ''; run.yours = ''; run.note = '';
+      if ($('rv-answer')) $('rv-answer').value = '';
+    }
+    if (rvPhase() === 'done') {
+      if (rvSessionEnd(null)) return;
+      var d = RV.view(run.st).done;
+      if (!d.stillGotIt.length && !d.refresh.length) run.closed = true;   // nothing was answered: no end card
+    }
+    if (!run.session) reviewRender(false);
+  }
+  function reviewShown(id) { return !!RVS.shown[id]; }
+  // every key asked, opened, shown or solved this visit: the check-ups' and the unlock checks' items, the problems
+  // opened, the problems whose work "Find the mistake" showed, the problems the progress record counted, and the
+  // review's own questions
+  function rvUsed() {
+    var used = {}, k;
+    [tree.diagUsed, tree.unlockUsed, RVS.opened, RVS.used, FMS.seen].forEach(function (m) { for (k in m || {}) if (rvOwn(m, k)) used[k] = true; });
+    Object.keys(tree.prog.skills || {}).forEach(function (id) {
+      var r = tree.prog.skills[id];
+      (r.clean || []).concat(r.helped || []).forEach(function (key) { used[key] = true; });
+    });
+    Object.keys(state.session.finished).forEach(function (key) { used[key] = true; });
+    return used;
+  }
+  // the questions of a new review (count: left out for review.count; "Today's session" passes session.review). The seed
+  // is picked here once a visit, so the picks differ from visit to visit; a skill reviewed this visit is never asked again.
+  function rvPick(count) {
+    if (!RVS.seed) RVS.seed = Math.floor(Math.random() * 2147483646) + 1;
+    var opts = { problems: D.problems, seed: RVS.seed + '|' + RVS.runs.length, used: rvUsed(), skip: RVS.skip.slice() }, qs = [];
+    if (tree.codeDay) opts.codeDay = tree.codeDay;
+    if (typeof count === 'number') opts.count = count;
+    try { qs = RV.pick(tree.cat, tree.prog, today(), opts); } catch (e) { qs = []; }
+    return qs;
+  }
+  // a new review, in its place: 'tree' (beside the save code), 'top' (the top of Practice), 'after' (under the feedback
+  // of a solved problem) or the element "Today's session" gave
+  function rvNew(qs, place, session) {
+    var run = { st: RV.init(qs), place: place, session: session || null, typed: '', yours: '', note: '', closed: false };
+    RVS.cur = run;
+    RVS.runs.push(run);
+    return run;
+  }
+  function rvView() { return RVS.cur ? RV.view(RVS.cur.st) : null; }
+  function rvPhase() { return RVS.cur ? RVS.cur.st.phase : 'none'; }
+  // a review with a question or its feedback on screen
+  function reviewBusy() { var ph = rvPhase(); return ph === 'question' || ph === 'feedback'; }
+  // the stand-alone "Quick review" was taken this visit (even when stopped early), or ended by the second "Not today":
+  // "Today's session" does not ask a review again (never forced; a session's review is 2 questions, not 2 more). One
+  // "Not today" alone leaves it open: starting the session is then the yes.
+  function reviewHadCard() {
+    return RVS.runs.some(function (r) { if (r.session) return false; var s = RV.teacherSummary(r.st); return s.started || (s.declined && r.st.phase === 'done'); });
+  }
+  // the question open right now, for "math words you can tap": a word's example never gives it away (glProblems)
+  function reviewOpenProblem() {
+    var v = reviewReady() && rvPhase() === 'question' ? rvView() : null, q = v && v.question, p = q ? practice(q.id) : null;
+    if (!q) return null;
+    return { text: q.check, leak: q.story ? { model: q.check } : undefined, shown: q.story ? problemWords(p || q).story : '' };
+  }
+  // one event to the flow, and what it asks of the page. The typed answer is never part of an event.
+  function rvSend(ev) {
+    var run = RVS.cur, r = RV.step(run.st, ev), changed = false;
+    run.st = r.state;
+    r.effects.forEach(function (e) {
+      if (e.type === 'question') { RVS.used[e.key] = true; run.typed = ''; run.yours = ''; run.note = ''; }
+      else if (e.type === 'again') run.note = 'rv-again';
+      else if (e.type === 'worked') {
+        // its worked lines are on screen now: a later solve of this problem is a solve with help (rvNoteOpened)
+        RVS.shown[e.id] = true;
+        if (state.attempt && state.attempt.problem === e.id && state.attempt.key === problemKey() && !state.attempt.progressed) state.attempt.help.push({ kind: 'worked', asked: true });
+      } else if (e.type === 'reviewed') {
+        // right: fresh today; not right: "ready for a refresh". Done never goes back; nothing else in the record moves.
+        tree.prog = PG.step(tree.cat, tree.prog, { type: 'reviewed', id: e.id, ok: e.ok, today: today() });
+        if (RVS.skip.indexOf(e.id) < 0) RVS.skip.push(e.id);
+        changed = true;
+      } else if (e.type === 'xp') { tree.meta.xp = (tree.meta.xp || 0) + e.amount; changed = true; }
+      else if (e.type === 'put-away' || e.type === 'done') changed = true;
+    });
+    // what she typed is kept only while it is on screen: the box of the open question, and "Your answer" beside the
+    // worked lines of a miss. Once that is over it is dropped (the runs are kept all visit for the teacher's rows).
+    if (run.st.phase !== 'question') run.typed = '';
+    if (run.st.phase !== 'feedback') run.yours = '';
+    if (changed) {
+      if (tree.view === 'tree') renderTree();   // the skill's look, the XP and the save code follow the record
+      renderSession();                          // an open teacher card too
+    }
+    return r.effects;
+  }
+  function rvSlotEl(place) {
+    if (place && place.nodeType === 1) return place;
+    return $(place === 'tree' ? 'rv-slot-tree' : place === 'after' ? 'rv-slot-after' : 'rv-slot-top');
+  }
+  function rvBtn(id, cls, words, fn, icon) {
+    return h('button', { type: 'button', class: 'btn rv-btn ' + cls, id: id, onclick: fn }, icon ? h('span', { class: 'rv-btn__icon', 'aria-hidden': 'true', text: icon }) : null, h('span', { text: words }));
+  }
+  // ---- the buttons
+  function rvStart() {
+    if (rvPhase() !== 'offer') return;
+    rvSend({ type: 'start' });
+    reviewRender(true);
+  }
+  function rvNotToday() {
+    var run = RVS.cur;
+    if (!run || rvPhase() !== 'offer') return;
+    rvSend({ type: 'not-today' });
+    RVS.solvedAt = rvSolvedCount();   // "her first solved problem" is the first one after this
+    run.note = 'rv-put-away';
+    reviewRender(true);
+  }
+  function rvCheck() {
+    var run = RVS.cur, v = rvView(), input = $('rv-answer');
+    if (!run || !v || !v.question) return;
+    var typed = input ? input.value : '', j = RV.judge(v.question, typed), back = function () { reviewRender(false); if ($('rv-answer')) $('rv-answer').focus(); };
+    raCancel();   // "Read aloud" stops when Check runs
+    glClose(false);
+    run.typed = typed;
+    if (j.reason === 'empty') { run.typed = ''; run.note = 'rv-empty'; back(); return; }   // not an answer: nothing is sent
+    var fx = rvSend({ type: 'answer', ok: j.ok });
+    if (fx.some(function (e) { return e.type === 'again'; })) { back(); return; }   // one more try, the typed text kept
+    run.yours = j.ok ? '' : typed.replace(/^\s+|\s+$/g, ''); run.typed = ''; run.note = '';   // shown back only beside the worked lines of a miss
+    reviewRender(true);
+  }
+  function rvNext() {
+    if (rvPhase() !== 'feedback') return;
+    rvSend({ type: 'next' });
+    if (!rvSessionEnd(null)) reviewRender(true);
+  }
+  function rvStop() {
+    if (!reviewBusy()) return;
+    raCancel(); glClose(false);
+    rvSend({ type: 'stop' });
+    if (!rvSessionEnd(null)) reviewRender(true);
+  }
+  // "Practice this skill" in the middle of a review: the review stops first (what was answered stays), then the
+  // skill's next problem opens on the Practice tab. In "Today's session" the session decides what comes next.
+  function rvPractice(skill) {
+    var run = RVS.cur;
+    if (!run) return;
+    if (reviewBusy()) { raCancel(); glClose(false); rvSend({ type: 'stop' }); }
+    if (rvSessionEnd(skill)) return;
+    run.closed = true;
+    reviewRender(false);
+    practiceSkill(skill);
+  }
+  // the review of "Today's session" is over: its box goes, and the session hears it once, with what was reviewed (ids
+  // only). true when the session took over.
+  function rvSessionEnd(practice) {
+    var run = RVS.cur, v = rvView();
+    if (!run || !run.session || !v || v.phase !== 'done' || run.session.told) return false;
+    run.session.told = true; run.closed = true;
+    reviewRender(false);
+    var sum = { stopped: v.done.stopped, stillGotIt: v.done.stillGotIt.slice(), refresh: v.done.refresh.slice(), xp: v.done.xp, practice: practice || null };
+    if (typeof run.session.onDone === 'function') run.session.onDone(sum);
+    return true;
+  }
+  function rvClose() {
+    var run = RVS.cur, v = rvView(), place = run ? run.place : null;
+    if (!run) return;
+    run.closed = true;
+    reviewRender(false);
+    // back to where the card was: on the tree, the first skill of the review; on Practice, the problem picker
+    var first = v && v.done ? v.done.refresh[0] || v.done.stillGotIt[0] : null, pt = $('pick-title');
+    if (place === 'tree' && first) focusSkill(first);
+    else if (place === 'tree' && $('save-title')) { $('save-title').setAttribute('tabindex', '-1'); $('save-title').focus(); }
+    else if (pt) { pt.setAttribute('tabindex', '-1'); pt.focus(); }
+  }
+  // the answer box's phone keys, as in the check-up: the first keys, the rest behind "More keys"
+  function rvKeys() {
+    var box = h('div', { class: 'keys rv-keys' + (RVS.keysOpen ? ' is-open' : ''), id: 'rv-keys', role: 'group', 'aria-label': t('rv-answer-label') }), first = NXC.keyboard.first || [];
+    KEYS.forEach(function (k) {
+      var label = k[0] === 'key-or' ? t('key-or') : k[0];
+      var b = h('button', { type: 'button', class: 'key' + (first.indexOf(k[0]) >= 0 ? ' key--first' : ' key--more'), 'aria-label': t('key-insert', { k: label }) }, label);
+      b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      b.addEventListener('click', function () {
+        var el = $('rv-answer');
+        if (!el) return;
+        var a0 = el.selectionStart == null ? el.value.length : el.selectionStart, b0 = el.selectionEnd == null ? a0 : el.selectionEnd;
+        el.value = el.value.slice(0, a0) + k[1] + el.value.slice(b0);
+        el.focus();
+        try { el.setSelectionRange(a0 + k[1].length, a0 + k[1].length); } catch (e) { /* fine */ }
+      });
+      box.appendChild(b);
+    });
+    var more = h('button', { type: 'button', class: 'key keys-toggle', id: 'rv-keys-more', 'aria-expanded': RVS.keysOpen ? 'true' : 'false', 'aria-controls': 'rv-keys' }, t(RVS.keysOpen ? 'keys-fewer' : 'keys-more'));
+    more.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    more.addEventListener('click', function () {
+      RVS.keysOpen = !RVS.keysOpen;
+      reviewRender(false);
+      if ($('rv-keys-more')) $('rv-keys-more').focus();
+    });
+    box.appendChild(more);
+    return box;
+  }
+  // ---- drawing: one box, in the place the review has (the other places stay empty)
+  function reviewRender(focus) {
+    var run = RVS.cur, inp = $('rv-answer'), old = $('rv-box'), a = document.activeElement;
+    if (inp && run && rvPhase() === 'question') run.typed = inp.value;   // a redraw in the middle of typing (the language, "More keys") keeps the text
+    var keep = focus !== true && old && a && a.id && old.contains(a) ? a.id : null;   // ... and the focus where it was
+    RVS.drawing = true;   // taking the old box away can blur the "Not today" line inside it: that blur is not the student leaving
+    try { if (old && old.parentNode) old.parentNode.removeChild(old); } finally { RVS.drawing = false; }
+    ['rv-slot-tree', 'rv-slot-after', 'rv-slot-top'].forEach(function (id) { var s = $(id); if (s) { clear(s); s.hidden = true; } });
+    if (!run || !reviewReady()) return;
+    var v = RV.view(run.st), slot = rvSlotEl(run.place), over = v.phase === 'away' || (v.phase === 'done' && v.done.declined);
+    if (!slot || v.phase === 'none' || run.closed || (over && !run.note)) return;
+    var box = h('section', { class: 'rv', id: 'rv-box', 'aria-label': t('rv-aria'), 'data-phase': v.phase, 'data-place': typeof run.place === 'string' ? run.place : 'session' }), head = null;
+    if (over) {
+      // "Not today": one kind line where the card was; it goes when the focus leaves it
+      head = h('p', { class: 'rv-away', id: 'rv-away', tabindex: '-1', text: t(run.note) });
+      head.addEventListener('blur', function () { if (RVS.drawing) return; run.note = ''; if (RVS.cur === run && $('rv-box') === box) reviewRender(false); });
+      box.appendChild(head);
+    } else if (v.phase === 'offer') head = rvDrawOffer(box, v);
+    else if (v.phase === 'question') head = rvDrawQuestion(box, run, v);
+    else if (v.phase === 'feedback') head = rvDrawFeedback(box, run, v);
+    else if (v.phase === 'done') head = rvDrawDone(box, v);
+    slot.hidden = false;
+    slot.appendChild(box);
+    if (focus === true && head) { head.focus({ preventScroll: true }); if (box.scrollIntoView) box.scrollIntoView({ block: 'nearest' }); }
+    else if (keep && $(keep)) $(keep).focus({ preventScroll: true });
+  }
+  function rvDrawOffer(box, v) {
+    var n = v.offer.count, head = h('h3', { class: 'rv-title', id: 'rv-title', tabindex: '-1', text: n === 1 ? t('rv-offer-title-one') : t('rv-offer-title', { n: n }) });
+    box.appendChild(head);
+    // the second offer comes by itself under a solved problem: said politely, the focus stays on her work
+    box.appendChild(h('p', { class: 'rv-body', id: 'rv-body', role: v.offer.second ? 'status' : null, 'data-second': v.offer.second ? 'true' : null, text: t(v.offer.second ? 'rv-offer-again' : 'rv-offer-body') }));
+    // (one primary start button on a tab: while the check-up's or "Today's session"'s is there, this Start is a plain one)
+    var start = rvBtn('rv-start', ssPrimaryNow() ? 'btn--ghost' : 'btn--primary', t('rv-start'), rvStart, '▶'), no = rvBtn('rv-not-today', ssPrimaryNow() ? 'btn--quiet' : 'btn--ghost', t('rv-not-today'), rvNotToday);
+    start.setAttribute('aria-describedby', 'rv-title'); no.setAttribute('aria-describedby', 'rv-title');
+    box.appendChild(h('div', { class: 'rv-acts' }, start, no));
+    return head;
+  }
+  function rvDrawQuestion(box, run, v) {
+    var q = v.question, p = practice(q.id), story = q.story ? problemWords(p || q).story : null, data = glData(q.check, [q.skill]);
+    var head = h('h3', { class: 'rv-title', id: 'rv-title', tabindex: '-1', 'data-skill': q.skill, 'data-key': q.key, 'data-kind': q.redo ? 'redo' : 'question', text: t('rv-progress', { n: v.number, total: v.total }) });
+    box.appendChild(head);
+    if (q.redo) box.appendChild(h('p', { class: 'rv-redo', id: 'rv-redo', text: t('rv-redo-intro') }));
+    // a story by its words (its equation is never on the page); a plain problem as the Practice tab writes it
+    if (story) box.appendChild(glMark(h('p', { class: 'rv-problem story', id: 'rv-problem', text: story }), data));
+    else box.appendChild(glMark(h('p', { class: 'rv-problem', id: 'rv-problem' }, problemNodes(q.text, q.textEs)), data));
+    box.appendChild(h('p', { class: 'field-note', id: 'rv-how', text: t('rv-how') }));
+    add(box, raSlot('review', 'speak-question'));   // "Read the question aloud"
+    var input = h('input', { type: 'text', id: 'rv-answer', class: 'rv-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+      'aria-label': t('rv-answer-label'), 'aria-describedby': 'rv-problem rv-how' + (run.note ? ' rv-note' : ''), placeholder: t('diag-placeholder') });
+    input.value = run.typed || '';
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); rvCheck(); } });
+    box.appendChild(input);
+    box.appendChild(rvKeys());
+    if (run.note) box.appendChild(h('p', { class: 'field-note rv-note', id: 'rv-note', role: 'status', text: t(run.note) }));
+    box.appendChild(h('div', { class: 'rv-acts' }, rvBtn('rv-check', 'btn--primary', t('rv-check'), rvCheck, '→'),
+      run.session && run.session.stop === false ? null : rvBtn('rv-stop', 'btn--quiet', t('rv-stop'), rvStop, '❚❚')));
+    return head;
+  }
+  function rvMoveName(id) {
+    var m = id ? (window.StepCheckMoves || []).filter(function (x) { return x.id === id; })[0] : null;
+    return m ? (lang === 'es' && m.es ? m.es : m.name) : '';
+  }
+  function rvDrawFeedback(box, run, v) {
+    var f = v.feedback, q = v.question, head = h('h3', { class: 'rv-title rv-verdict', id: 'rv-title', tabindex: '-1', 'data-ok': f.ok ? 'true' : 'false', 'data-skill': f.skill, 'data-kind': f.redo ? 'redo' : 'question' },
+      h('span', { class: 'rv-verdict__icon', 'aria-hidden': 'true', text: f.ok ? '✓ ' : '→ ' }), t(f.key));
+    box.appendChild(head);
+    if (f.ok && f.xp) box.appendChild(h('p', { class: 'rv-xp', id: 'rv-xp', text: t('rv-xp', { n: f.xp }) }));
+    if (!f.ok) {
+      // the problem again, her answer beside it, then how it comes out: each line of the problem's own solution with its move
+      var p = practice(q.id), story = q.story ? problemWords(p || q).story : null;
+      if (story) box.appendChild(h('p', { class: 'rv-problem story', id: 'rv-problem', text: story }));
+      else box.appendChild(h('p', { class: 'rv-problem', id: 'rv-problem' }, problemNodes(q.text, q.textEs)));
+      if (run.yours) box.appendChild(h('p', { class: 'rv-yours', id: 'rv-yours' }, h('span', { class: 'rv-yours__label', text: t('rv-yours') + ' ' }), h('span', { class: 'rv-yours__text' }, mathNodes(run.yours))));
+      box.appendChild(h('h4', { class: 'rv-worked-label', id: 'rv-worked-label', text: t('rv-worked-label') }));
+      var ol = h('ol', { class: 'rv-worked', id: 'rv-worked', 'aria-labelledby': 'rv-worked-label' });
+      (f.worked || []).forEach(function (w) {
+        var mv = rvMoveName(w.move);
+        ol.appendChild(h('li', { class: 'rv-worked__row', 'data-line': String(w.n), 'data-move': w.move || null },
+          h('span', { class: 'rv-worked__n', text: t('rv-worked-line', { n: w.n }) }), h('span', { class: 'rv-worked__line' }, mathNodes(w.line)),
+          mv ? h('span', { class: 'rv-worked__move', text: t('rv-worked-move', { move: mv }) }) : null));
+      });
+      box.appendChild(ol);
+      if (!f.redo) box.appendChild(h('p', { class: 'rv-refresh', id: 'rv-refresh' }, h('span', { 'aria-hidden': 'true', text: '↻ ' }), h('strong', { text: skillName(f.skill) + '. ' }), t('rv-refresh')));
+      if (f.redoAdded) box.appendChild(h('p', { class: 'rv-redo-added', id: 'rv-redo-added', text: t('rv-redo-added') }));
+    }
+    var acts = h('div', { class: 'rv-acts' }, rvBtn('rv-next', 'btn--primary', t(f.last ? 'rv-finish' : 'rv-next'), rvNext, '→'));
+    if (f.practice && !(run.session && run.session.practice === false)) {
+      var pb = rvBtn('rv-practice', 'btn--ghost', t('rv-practice'), function () { rvPractice(f.skill); });
+      pb.setAttribute('aria-label', t('rv-practice-named', { skill: skillName(f.skill) }));
+      acts.appendChild(pb);
+    }
+    if (!f.last && !(run.session && run.session.stop === false)) acts.appendChild(rvBtn('rv-stop', 'btn--quiet', t('rv-stop'), rvStop, '❚❚'));
+    box.appendChild(acts);
+    return head;
+  }
+  function rvDrawDone(box, v) {
+    var d = v.done, names = function (ids) { return ids.map(skillName).join('; '); };
+    var head = h('h3', { class: 'rv-title', id: 'rv-title', tabindex: '-1', 'data-done': d.stopped ? 'stopped' : 'finished', text: t(d.stopped ? 'rv-stopped' : d.refresh.length ? 'rv-done-some' : 'rv-done-all') });
+    box.appendChild(head);
+    if (d.stillGotIt.length) box.appendChild(h('p', { class: 'rv-done-right', id: 'rv-done-right' }, h('span', { 'aria-hidden': 'true', text: '✓ ' }), t('rv-done-right', { skills: names(d.stillGotIt) })));
+    if (d.refresh.length) box.appendChild(h('p', { class: 'rv-done-refresh', id: 'rv-done-refresh' }, h('span', { 'aria-hidden': 'true', text: '↻ ' }), t('rv-done-refresh', { skills: names(d.refresh) })));
+    if (d.xp) box.appendChild(h('p', { class: 'rv-xp', id: 'rv-xp', text: t('rv-xp', { n: d.xp }) }));
+    var acts = h('div', { class: 'rv-acts' });
+    d.refresh.forEach(function (id) { acts.appendChild(h('button', { type: 'button', class: 'btn btn--ghost rv-btn rv-practice-btn', 'data-skill': id, onclick: function () { rvPractice(id); } }, t('rv-practice-named', { skill: skillName(id) }))); });
+    acts.appendChild(rvBtn('rv-close', d.refresh.length ? 'btn--quiet' : 'btn--primary', t('rv-close'), rvClose));
+    box.appendChild(acts);
+    return head;
+  }
+  // "Read the question aloud": the question as the card shows it (not the count, the answer box, the keys or the buttons)
+  if (typeof RA_TEXT === 'object') RA_TEXT.review = function () { var el = $('rv-box'); return el && rvPhase() === 'question' ? raRead([el], '.rv-title, .rv-acts, .keys, .rv-note') : ''; };
+  // ---- when the card comes
+  // a save code was just loaded (loadCode): when it has done skills old enough, the card shows beside it on the tree tab
+  function reviewOnCode(sn) {
+    if (!reviewReady()) return;
+    tree.codeDay = sn && sn.day ? sn.day : tree.codeDay || null;
+    var run = RVS.cur, ph = rvPhase();
+    // a review that is open, put away or declined stays as it is; one not answered yet is picked again from the new record
+    if (run && (run.session || ph === 'question' || ph === 'feedback' || ph === 'away' || (ph === 'done' && RV.view(run.st).done.declined))) return;
+    if (run && ph === 'offer' && run.st.reoffered) return;
+    if (run && ph === 'offer') RVS.runs.pop();
+    rvNew(rvPick(), 'tree', null);
+    reviewRender(false);
+  }
+  // a problem was just solved on the Practice tab (runCheck): after "Not today", the card is offered once more, under the feedback
+  function reviewSolved() {
+    var run = RVS.cur;
+    if (!run || run.session || !reviewReady() || !RV.offerAgain(run.st, rvSolvedCount() - RVS.solvedAt)) return;
+    rvSend({ type: 'offer-again' });
+    run.place = 'after'; run.note = '';
+    reviewRender(false);
+  }
+  // For "Today's session": show the stand-alone card at the top of the Practice tab (after "Not today" on the session).
+  // true when the card is showing there now; false when nothing is old enough, or a review was already taken, put
+  // away or declined this visit.
+  function reviewOfferOnPractice(focus) {
+    if (!reviewReady() || reviewBusy()) return false;
+    var run = RVS.cur, ph = rvPhase(), had = RVS.runs.some(function (r) { var s = RV.teacherSummary(r.st); return s.started || s.declinedFirst; });
+    if (had) return false;   // taken, put away or declined already this visit: not offered again here
+    if (!run || ph !== 'offer') run = rvNew(rvPick(), 'top', null);
+    if (run.st.phase !== 'offer') return false;
+    run.place = 'top';
+    reviewRender(!!focus);
+    return true;
+  }
+  // For "Today's session": run the review as the session's first step, inside `host` (an element of the session's own).
+  //   opts.count     how many questions (session.review); left out: review.count
+  //   opts.onDone    called once when the review ends, with { stopped, stillGotIt: [ids], refresh: [ids], xp,
+  //                  practice: a skill id when "Practice this skill" ended it (the session decides what to open) or null }
+  //   opts.stop      false hides the review's own "Stop for now" (the session has its own)
+  //   opts.practice  false hides "Practice this skill"
+  //   opts.questions the questions picked when the session's plan was made (so the plan could keep them out of its
+  //                  own problems); left out: picked now
+  // The questions come at once (starting the session was the yes). false when nothing is old enough, another review
+  // is open, or the stand-alone review was taken or declined twice this visit: the session skips the step. A
+  // stand-alone card not answered yet gives way to the session.
+  function reviewRunInSession(host, opts) {
+    opts = opts || {};
+    if (!reviewReady() || !host || reviewBusy() || reviewHadCard()) return false;
+    var qs = opts.questions && opts.questions.length ? opts.questions : rvPick(typeof opts.count === 'number' ? opts.count : undefined);
+    if (!qs.length) return false;
+    if (RVS.cur && rvPhase() === 'offer') RVS.runs.pop();   // the card not answered yet: the session takes its place
+    clear(host);
+    rvNew(qs, host, { onDone: opts.onDone || null, stop: opts.stop !== false, practice: opts.practice !== false, told: false });
+    rvSend({ type: 'start' });
+    reviewRender(true);
+    return true;
+  }
+  // ---- teacher text (English only; skill names from ids, yes / no; memory only)
+  function reviewTeacher() {
+    var out = { offered: false, started: false, declined: false, declinedFirst: false, stopped: false, reviewed: [], redo: [] }, said = false;
+    if (!reviewReady()) return out;
+    RVS.runs.forEach(function (run) {
+      var s = RV.teacherSummary(run.st);
+      out.offered = out.offered || s.offered; out.started = out.started || s.started; out.stopped = out.stopped || s.stopped;
+      said = said || s.declinedFirst;
+      out.reviewed = out.reviewed.concat(s.reviewed); out.redo = out.redo.concat(s.redo);
+    });
+    out.declined = said && !out.started;   // "Not today" and never taken; taken later, it is not called declined
+    out.declinedFirst = said;
+    return out;
+  }
+  // the hand-off card: one clause, under Details on the short card (Reviewer 5.B)
+  function reviewTeacherClause() {
+    var s = reviewTeacher(), names = function (ok) { var l = s.reviewed.filter(function (r) { return r.ok === ok; }).map(function (r) { return skillNameEn(r.id); }); return l.length ? l.join('; ') : 'none'; };
+    if (s.reviewed.length) return 'Quick review: still got it: ' + names(true) + '. Needs a refresh: ' + names(false) + '.';
+    return s.declined ? 'Quick review: review declined.' : '';
+  }
+  // the tutor view: a row per skill reviewed, the later-day check marked, the redo, declined, stopped
+  function reviewTutorRows(el) {
+    if (!reviewReady()) return;
+    var s = reviewTeacher();
+    el.appendChild(h('h4', { text: 'Quick review this visit' }));
+    if (!s.offered) { el.appendChild(h('p', { id: 'rv-tutor-none', text: 'Not offered this visit (no done skill is a day old or more; a save code from an earlier day brings them).' })); return; }
+    var notes = [];
+    if (s.declined) notes.push('Review declined (“Not today” both times, or not taken yet after the first).');
+    else if (s.declinedFirst) notes.push('Said “Not today” at the first offer, then took it.');
+    if (s.stopped) notes.push('Stopped early.');
+    if (!s.reviewed.length && !notes.length) notes.push(s.started ? 'Started; no question answered yet.' : 'Offered; not answered yet.');
+    if (notes.length) el.appendChild(h('p', { id: 'rv-tutor-notes', text: notes.join(' ') }));
+    if (!s.reviewed.length) return;
+    var table = h('table', { id: 'rv-tutor-table' }, h('thead', null, h('tr', null, h('th', { text: 'Skill' }), h('th', { text: 'Result' }), h('th', { text: 'Later-day check' }), h('th', { text: 'One more like it' })))), tb = h('tbody');
+    s.reviewed.forEach(function (r) {
+      var rd = s.redo.filter(function (x) { return x.id === r.id; })[0];
+      tb.appendChild(h('tr', { 'data-skill': r.id, 'data-ok': r.ok ? 'true' : 'false' }, h('td', { text: skillNameEn(r.id) }), h('td', { text: r.ok ? 'still got it' : 'needs a refresh' }),
+        h('td', { text: r.laterDay ? 'yes: fresh on the day the save code was made' : 'no' }), h('td', { text: r.ok ? '—' : rd ? (rd.ok ? 'right' : 'not yet') : 'not asked' })));
+    });
+    table.appendChild(tb);
+    el.appendChild(h('div', { class: 'table-wrap' }, table));
+    el.appendChild(h('p', { class: 'field-note', text: 'Skill names and yes / no only: typed answers are never kept. A redo changes nothing on the tree. Nothing here is stored or sent.' }));
+  }
+
+  // ---------------------------------------------------------------- "Today's session" (six improvements, Part 2, item 5)
+  // One ready-made session on ONE target skill: a short review (when something is due), one worked example, a few
+  // practice problems with one problem of an already-done related skill mixed in, "One more on your own", and a closing
+  // screen. StepCheckSession (src/session.js; every number is the `session` section of src/steps-config.js) makes the
+  // plan and runs the flow; this section shows it and carries out its effects. The math engine decides everything.
+  //  - One way in (Reviewer 2): each tab has ONE primary start button (ssWay). With no done skill and no save code it
+  //    is the check-up's; once the check-up is done or stopped (or skills are done, or a code is loaded) it is "Start
+  //    today's session". The quest box and "Next on your path" get a plain button that opens the session (renderGame),
+  //    and the session is today's quest: the quest is done when the session ends or by its old rule, whichever comes first.
+  //  - The target skill: the check-up's first starting-point skill that is not done, else the next skill on the path.
+  //  - The steps, each only when it will really happen, named on a progress line (no timer, no minutes): Review (the
+  //    "Quick review" as the first step: reviewRunInSession), Learn (one worked example in the page's own example card,
+  //    with the skill's picture where the page has one), Practice (the plan's problems on the usual sheet, with all the
+  //    usual feedback, hints and pictures; for a skill with no attempts yet problem 1 has line 1 done, "Done for you",
+  //    and counts as solved with help, as on the like-terms path), the mixed problem right before the last question,
+  //    then "One more on your own".
+  //  - "One more on your own" (Reviewer 1): "How sure are you about this answer?" is asked BEFORE Check (Check is
+  //    never switched off: a first press with no pick asks once). Until its first Check everything in view().hide is
+  //    off the page (ssHides: the hint button and the ladder, "See an example" and the sample work, "What's next?" and
+  //    its idle offer, Explore, picture cards, every call to the AI coach and the photo reader, Find the mistake); the
+  //    math words and read aloud stay. The first Check decides (ssExitCheck: the engine's result, read by
+  //    SS.exitVerdict); then the same check runs as any check does (runCheck: feedback, progress, class totals) and
+  //    the usual help comes back, but the result stays as first checked.
+  //  - "Stop for now" keeps the place for the visit and gives the usual page back; "Keep going" resumes at the same step
+  //    and never repeats a finished problem. A problem opened outside the session stops it for now too (ssLeft).
+  //    Switching tabs only hides and shows, so the place is never lost.
+  //  - Counting: a session problem goes through runCheck, progressCheck, gameSolved and the class totals exactly as the
+  //    same problem does outside a session. The session itself counts nothing and sends nothing; it only keeps, in this
+  //    page's memory (SSN), the plan (problem ids), alone / with help per problem, the exit result as first checked, the
+  //    confidence picked and whether it was stopped. Nothing is stored.
+  //  - Teacher (English only): the exit question's result is the closed hand-off card's item 2 and the target skill is on
+  //    "Recheck on paper another day" (ssTeacherExtra, read by hoExtra); one clause under Details (ssTeacherClause); the
+  //    full rows in the tutor view, with the one private line (ssTutorRows) that is never on the card and never shown to
+  //    the student.
+  var SS = window.StepCheckSession, SSC = NXC.session || null;
+  // st: the running or stopped session (StepCheckSession's state) or null; past: the sessions closed this visit (for the
+  // teacher); given: session problems whose line 1 was done for her; keep: the lines typed on "One more on your own"
+  // when it was stopped; note / verdict: the words by the Check button; learn: the worked example picked for the Learn step
+  // rvQs: the review questions picked with the plan; rvDone: the results of a review that ended while the session was stopped
+  var SSN = { st: null, past: [], seed: 0, declined: false, opening: false, given: {}, keep: null, note: null, verdict: null, learn: null, rv: null, rvQs: null, rvDone: null, drawn: '', questDone: false, teacher: false, photoHid: false, unread: 1, engine: null };
+  function ssReady() { return !!(SS && SSC && progReady() && gameReady()); }
+  function ssView() { return SSN.st && SS ? SS.view(SSN.st) : null; }
+  function ssBankTopic() { return state.topic !== 'custom' && state.topic !== 'path' && state.topic !== 'which' && state.topic !== 'find'; }
+  // what the page takes away until the first Check of "One more on your own" (empty at every other moment)
+  function ssHides(what) { var v = ssView(); return !!v && v.hide.indexOf(what) >= 0; }
+  // the session's current problem is the one on the sheet
+  function ssOnSheet() { var v = ssView(); return !!v && v.phase === 'running' && !!v.problem && ssBankTopic() && state.problemId === v.problem.key; }
+  function ssExitPending() { var v = ssView(); return !!v && v.hide.length > 0 && ssOnSheet(); }
+  // a step with no sheet: the review, the worked example, the closing screen
+  function ssNoSheet() { var v = ssView(); return !!v && ((v.phase === 'running' && (v.step === 'review' || v.step === 'learn')) || v.phase === 'done'); }
+  function ssLineGiven(key) { return !!SSN.given[key]; }
+  function ssClosing() { var v = ssView(); return !!v && v.phase === 'done'; }
+  function ssFocus(id) {
+    var el = $(id);
+    if (!el) return;
+    if (!el.hasAttribute('tabindex') && !/^(BUTTON|INPUT|A|SELECT|TEXTAREA)$/.test(el.tagName)) el.setAttribute('tabindex', '-1');
+    el.focus({ preventScroll: true });
+    if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+  }
+  // ---- where to start
+  function ssTarget() { return ssReady() ? SS.target({ startHere: qcStartHere(), path: gamePath(), statusOf: nodeStatus }) : null; }
+  function ssCheckup() {
+    if (qcMode() === 'full' || !QK) return { finished: !!tree.diagLast && !(tree.diag && tree.diag.stopped), stopped: !!(tree.diag && tree.diag.finished && tree.diag.stopped), available: diagReady() };
+    return { finished: !!tree.qcFound, stopped: !!(tree.qc && tree.qc.finished && tree.qc.stopped) || !!tree.qcPaused, available: qcReady() };
+  }
+  // the problems solved this visit, and the ones seen (asked in a check-up or a review, opened on the Practice tab,
+  // shown in "Find the mistake", on the sheet now): a solved one is never served again, a seen one is never "One more
+  // on your own"
+  function ssSolvedKeys() {
+    var m = {};
+    Object.keys(state.session.finished).forEach(function (k) { m[k] = true; });
+    Object.keys(tree.prog.skills || {}).forEach(function (id) { var r = tree.prog.skills[id]; (r.clean || []).concat(r.helped || []).forEach(function (k) { m[k] = true; }); });
+    return m;
+  }
+  function ssSeenKeys() {
+    var m = {}, used = reviewReady() ? rvUsed() : ssSolvedKeys();
+    Object.keys(used).forEach(function (k) { m[k.replace(/^problem:/, '')] = true; });
+    Object.keys(FMS.seen).forEach(function (k) { m[k] = true; });   // its worked lines were on screen in "Find the mistake"
+    if (ssBankTopic() && state.problemId) m[state.problemId] = true;
+    return m;
+  }
+  // the review questions the session's first step would ask now ([]: no review step): none while a review is open, and
+  // none when the stand-alone review was already taken, or declined twice, this visit
+  function ssReviewQs() { return reviewReady() && !reviewBusy() && !reviewHadCard() ? rvPick(SSC.review) : []; }
+  // the worked example of the Learn step: one of the skill's examples that is none of the session's problems and holds
+  // no answer of `ref` (the last question, else the first practice problem); null when none fits
+  function ssExampleFor(skill, ref, keys) {
+    if (!EXM) return null;
+    var P = null;
+    try { P = ref ? S.analyzeProblem(ref.target || ref.text) : null; } catch (e) { P = null; }
+    var exclude = D.problems.filter(function (p) { return (p.skills || []).indexOf(skill) >= 0 || keys.indexOf(p.id) >= 0; }).map(function (p) { return p.target || p.text; });
+    var pk = null;
+    try { pk = EXM.pick([skill], P && P.ok ? P : null, { exclude: exclude, leak: ref && ref.story ? { model: ref.target } : undefined, level: 'typical', lang: lang }); } catch (e2) { pk = null; }
+    return pk && pk.items && pk.items.length ? pk : null;
+  }
+  // what the plan is made from (ids, levels and true / false only). full: with the engine's word on "line 1 done", the
+  // review due now and a worked example that fits; without it, the cheap look that only says whether a session can be offered
+  function ssGather(target, full) {
+    // the review step asks these a moment later (ssRunReview hands them over): none of them, and no redo waiting
+    // behind one, is a session problem (the mixed problem comes from the same done skills the review draws from)
+    var qs = full ? ssReviewQs() : [], asked = {};
+    qs.forEach(function (q) { asked[q.id] = true; if (q.alt) asked[q.alt.id] = true; });
+    SSN.rvQs = full ? qs : SSN.rvQs;
+    return SS.gather({ target: target, cat: tree.cat, problems: D.problems.filter(function (p) { return !reviewShown(p.id) && !asked[p.id]; }), statusOf: nodeStatus,
+      solved: ssSolvedKeys(), seen: ssSeenKeys(), guessable: DG && DG.guessable ? function (text) { return DG.guessable(text); } : null, check: full ? S.check : null,
+      hasAttempts: full ? SS.hasAttempts(tree.prog.skills[target]) : true, reviewDue: full ? qs.length : 0, example: full ? !!ssExampleFor(target, null, []) : true,
+      seed: SSN.seed + '|' + SSN.past.length });
+  }
+  // the ONE primary start button of each tab: { way: 'checkup' | 'session' | null, target, full }
+  function ssWay() {
+    if (!ssReady()) return { way: null, target: null, full: false };
+    if (SSN.st) return { way: 'session', target: SSN.st.plan.target, full: SSN.st.plan.kind === 'full' };
+    var way = SS.primary({ doneCount: tree.cat.ids.filter(isDoneId).length, codeLoaded: !!tree.codeLoaded, checkup: ssCheckup() });
+    if (way !== 'session') return { way: way, target: null, full: false };
+    var tg = ssTarget(), plan = tg ? SS.plan(ssGather(tg, false)) : null;
+    return plan && plan.ok ? { way: 'session', target: tg, full: plan.kind === 'full' } : { way: null, target: null, full: false };
+  }
+  function ssPrimaryNow() { return ssWay().way; }
+  // the separate "Quick review" card may show (Reviewer 2): only after "Not today" on the session, or on the tree tab
+  // beside a just-loaded save code; never while a session is on
+  function ssReviewCard(tab, justLoaded) {
+    if (!SS || !reviewReady()) return true;
+    var due = [];
+    try { due = RV.due(tree.cat, tree.prog, today(), { skip: RVS.skip.slice() }); } catch (e) { due = []; }
+    return SS.reviewCard({ tab: tab, reviewDue: due, sessionDeclined: SSN.declined, codeJustLoaded: !!justLoaded, sessionOn: !!SSN.st });
+  }
+  // ---- the buttons
+  function ssStart() {
+    if (!ssReady()) return;
+    if (SSN.st) { ssGo(); return; }
+    var tg = ssTarget();
+    if (!tg) return;
+    if (!SSN.seed) SSN.seed = Math.floor(Math.random() * 2147483646) + 1;   // once a visit: the problems differ from visit to visit
+    SSN.rvQs = null; SSN.rvDone = null;
+    var plan = SS.plan(ssGather(tg, true));
+    if (!plan.ok) { SSN.rvQs = null; ssRender(); return; }
+    SSN.st = SS.init(plan);
+    SSN.given = {}; SSN.keep = null; SSN.note = null; SSN.verdict = null; SSN.learn = null; SSN.rv = null; SSN.questDone = false; SSN.teacher = false;
+    // the session is today's quest: a quest not begun yet names the session's skill
+    var Q = gameQuest();
+    if (!Q.done && !Q.solved && Q.skill !== tg) Q.skill = tg;
+    if (tree.view !== 'practice') showView('practice');
+    ssSend({ type: 'start' });
+  }
+  // the quest box, "Next on your path" and the world map's button: start it, pick it up again, or go back to it
+  function ssGo() {
+    var v = ssView();
+    if (!v) { ssStart(); return; }
+    if (tree.view !== 'practice') showView('practice');
+    if (v.paused) { ssKeepGoing(); return; }
+    ssFocus(v.phase === 'done' ? 'ss-close-title' : $('rv-title') && v.step === 'review' ? 'rv-title' : 'ss-step-title');
+  }
+  function ssNotToday() {
+    SSN.declined = true;
+    ssRender();
+    if (ssReviewCard('practice', false)) reviewOfferOnPractice(false);   // the stand-alone "Quick review" card, at the top of Practice
+    ssFocus('ss-note');
+  }
+  function ssGoCheckup() {
+    showView('tree');
+    if (qcMode() === 'full' || !QK) { if (!tree.diag || tree.diag.finished) diagStart(); else renderDiag(true); }
+    else if (qcRunning()) renderQuick(true);
+    else qcStart(null);
+    var box = $('tree-diag');
+    if (box && box.scrollIntoView) box.scrollIntoView({ block: 'nearest' });
+  }
+  function ssStop() {
+    var v = ssView();
+    if (!v || !v.canStop) return;
+    raCancel(); glClose(false);
+    // the lines typed on "One more on your own" wait for "Keep going" (the question leaves the sheet meanwhile)
+    if (v.step === 'exit' && v.exit && !v.exit.decided && ssOnSheet()) SSN.keep = { key: v.exit.key, lines: state.lines.slice() };
+    ssSend({ type: 'stop' });
+  }
+  function ssKeepGoing() { if (ssView() && ssView().canKeepGoing) { if (tree.view !== 'practice') showView('practice'); ssSend({ type: 'keep-going' }); } }
+  function ssNext() { var v = ssView(); if (v && v.canNext) { raCancel(); glClose(false); ssSend({ type: 'next' }); } }
+  function ssClose() { ssSend({ type: 'close' }); }
+  function ssPickSure(level) { ssSend({ type: 'confidence', level: level }); }
+  function ssExitPress() { ssSend({ type: 'exit-press' }); }
+  function ssExitSkip() { if (ssExitPending()) ssSend({ type: 'exit-skip' }); }
+  // the Check that may decide "One more on your own": the engine reads the sheet; nothing is marked and nothing counts
+  // unless it decides. When it does, the same check runs as any check (feedback, progress, class totals).
+  function ssExitCheck() {
+    var r = null;
+    try { r = S.check(problemText(), linesToCheck(), checkOpts()); } catch (e) { r = null; }
+    var verdict = SS.exitVerdict(r);
+    SSN.unread = r && r.firstUnreadable >= 0 ? r.firstUnreadable + 1 : 1;
+    // a story's answer with no equation yet: the note by Check is the engine's own sentence (it says what is missing);
+    // a line that is not a whole step: the page's own words for that
+    SSN.engine = r && r.state === 'need-equation' ? { message: r.message, messageKey: r.messageKey, messageParams: r.messageParams } : r && r.state === 'no-steps' ? { words: 'nosteps-b' } : null;
+    var fx = ssSend({ type: 'exit-checked', ok: verdict === 'right', verdict: verdict });
+    if (!fx.some(function (e) { return e.type === 'exit-decided'; })) return;
+    runCheck();
+    ssFocus('ss-exit-verdict');
+  }
+  // ---- what the rest of the page tells the session
+  // a problem or topic opened outside the session (the picker, "Practice this skill", a mission, ...): the session stops
+  // for now and keeps its place; the closing screen just closes. Quiet: the caller draws the page.
+  function ssLeft() {
+    if (!SSN.st || SSN.opening) return;
+    var v = ssView();
+    if (v.phase === 'done') { SSN.past.push(SS.step(SSN.st, { type: 'close' }).state); SSN.st = null; SSN.drawn = ''; SSN.keep = null; return; }
+    if (v.phase !== 'running') return;
+    if (v.step === 'exit' && v.exit && !v.exit.decided && ssOnSheet()) SSN.keep = { key: v.exit.key, lines: state.lines.slice() };
+    SSN.st = SS.step(SSN.st, { type: 'stop' }).state;
+    SSN.note = null;
+  }
+  // help on, or a check of, a session problem while the session is stopped: "One more on your own" is then no longer
+  // new. The same holds for a copy of it typed under "My own problem" (the same problem as the checker reads it).
+  function ssOutside() {
+    if (!SSN.st || SSN.opening || !ssView().paused) return;
+    var X = SSN.st.exit, p = state.topic === 'custom' && X ? practice(X.key) : null;
+    var key = ssBankTopic() ? state.problemId : p && ssSameProblem(p.target || p.text, problemText()) ? X.key : null;
+    if (key) SSN.st = SS.step(SSN.st, { type: 'outside', key: key }).state;
+  }
+  // two problem texts the checker reads as the same problem: the same thing to do with the same body, spaces aside
+  // ("3+2d=25" is "Solve 3 + 2d = 25")
+  function ssSameProblem(a, b) {
+    var read = function (x) {
+      var P = null, n = '';
+      try { P = S.analyzeProblem(x); } catch (e) { P = null; }
+      try { n = P && P.ok && P.normalized ? (P.verb || '') + '|' + P.normalized : S.normalize(String(x || '')); } catch (e2) { n = String(x || ''); }
+      return n.replace(/\s+/g, '').toLowerCase();
+    };
+    var ra = read(a);
+    return !!ra && ra === read(b);
+  }
+  // a problem finished (progressCheck, which has counted it as it counts any problem): alone or with help
+  function ssProblemDone(key, alone, skill) {
+    if (!SSN.st || !ssBankTopic()) return;
+    ssSend({ type: 'problem-done', key: key, alone: !!alone, skill: skill });
+  }
+  // ---- one event to the flow, and what it asks of the page
+  function ssSend(ev) {
+    if (!SSN.st) return [];
+    var r = SS.step(SSN.st, ev), A = { all: false, auto: false, focus: null, resumed: false, review: 0, none: false, check: false, closed: false };
+    SSN.st = r.state;
+    r.effects.forEach(function (e) { ssEffect(e, A); });
+    // her lines of "One more on your own" wait only for "Keep going" (ssShowProblem has put them back by now)
+    if (A.resumed || A.closed) SSN.keep = null;
+    if (A.closed) { SSN.past.push(SSN.st); SSN.st = null; SSN.drawn = ''; }
+    if (A.all) renderAll(); else ssRender();
+    if (A.auto) runCheck({ auto: true });   // line 1 of a Finish problem shows as checked (it counts nothing)
+    if (A.review) { ssRunReview(A.review); return r.effects; }
+    if (A.none) { ssSend({ type: 'example-seen', none: true }); return r.effects; }
+    if (A.check) { ssExitCheck(); return r.effects; }
+    if (A.focus) ssFocus(A.focus);
+    return r.effects;
+  }
+  function ssEffect(e, A) {
+    if (e.type === 'resumed') A.resumed = true;
+    else if (e.type === 'review') { A.all = true; A.review = e.count; }
+    else if (e.type === 'example') {
+      var plan = SSN.st.plan, keys = plan.practice.concat(plan.mixed).map(function (x) { return x.key; }).concat(plan.exit ? [plan.exit.key] : []);
+      SSN.learn = ssExampleFor(e.skill, practice(plan.exit ? plan.exit.key : keys[0]), keys);
+      A.all = true;
+      if (SSN.learn) A.focus = 'ss-step-title'; else A.none = true;
+    } else if (e.type === 'problem') ssShowProblem(e, A);
+    else if (e.type === 'ask-confidence') { SSN.note = { key: e.key, ask: true }; A.focus = 'ss-sure-ask'; }
+    // she picked: the line that asked her to pick first has done its job (the other notes still hold after a pick)
+    else if (e.type === 'confidence') { if (SSN.note && SSN.note.ask) SSN.note = null; }
+    // a Check that does not count: the focus goes to the one line that says why, so a screen reader reads it
+    else if (e.type === 'exit-again') { SSN.note = { key: e.key, n: SSN.unread, engine: e.reason === 'unfinished' ? SSN.engine : null }; A.focus = 'ss-exit-note'; }
+    else if (e.type === 'check') A.check = true;
+    else if (e.type === 'exit-decided') { SSN.note = null; SSN.verdict = e.ok ? 'ss-exit-right' : e.skipped ? 'ss-exit-skipped' : 'ss-exit-notyet'; A.all = true; A.focus = 'ss-exit-verdict'; }
+    else if (e.type === 'paused') {
+      SSN.note = null;
+      if (e.leaveProblem) ssOpenNeutral();   // "One more on your own" leaves the sheet: the usual help is back on the page
+      A.all = true; A.focus = 'ss-keep-going';
+    } else if (e.type === 'closing') {
+      // the session is today's quest: done when the session ends (or by the quest's old rule, whichever came first)
+      var q = SS.questCounts(SSN.st), Q = gameQuest();
+      if (!Q.done && q.finished && q.problems > 0) { Q.done = true; gameXp('quest'); tree.meta.quests = (tree.meta.quests || 0) + 1; SSN.questDone = true; }
+      SSN.teacher = false; hoDetailsOpen['ho-card-ss'] = false;
+      A.all = true; A.focus = 'ss-close-title';
+    } else if (e.type === 'closed') { A.closed = true; A.all = true; A.focus = 'pick-title'; }
+  }
+  // a session problem goes on the usual sheet (the session's own opening is not "a problem opened outside it")
+  function ssOpen(p, lines) {
+    SSN.opening = true;
+    try {
+      raCancel(); glClose(false);
+      state.topic = p.topic; state.problemId = p.id; state.customLike = null;
+      resetWork(lines && lines.length ? lines : ['']);
+    } finally { SSN.opening = false; }
+  }
+  // "Stop for now" on "One more on your own": a problem that is not part of the session takes its place on the sheet
+  function ssOpenNeutral() {
+    var plan = SSN.st.plan, keys = {}, ex = plan.exit ? practice(plan.exit.key) : null;
+    plan.practice.concat(plan.mixed).forEach(function (x) { keys[x.key] = true; });
+    if (plan.exit) keys[plan.exit.key] = true;
+    var free = D.problems.filter(function (p) { return !keys[p.id] && !p.pool; });
+    var p = free.filter(function (x) { return ex && x.topic === ex.topic; })[0] || free[0];
+    if (p) ssOpen(p, ['']);
+  }
+  function ssShowProblem(e, A) {
+    var p = practice(e.key);
+    SSN.note = null; SSN.verdict = null;
+    A.all = true; A.focus = 'ss-step-title';
+    if (!p) return;
+    if (e.role === 'exit') {
+      var kept = SSN.keep && SSN.keep.key === e.key ? SSN.keep.lines : null;   // "Keep going": her lines are back
+      SSN.keep = null;
+      ssOpen(p, kept || ['']);
+      return;
+    }
+    // "Keep going" with the same problem still on the sheet: her work stays as it is
+    if (A.resumed && ssBankTopic() && state.problemId === e.key) return;
+    var fl = e.finish ? SS.finishLine(p, S.check) : null;
+    if (fl && fl.ok) {
+      // a skill with no attempts yet: line 1 of problem 1 is done for her ("Done for you"), as on the like-terms path
+      ssOpen(p, [fl.line, '']);
+      state.prefilled = { 0: true };
+      SSN.given[e.key] = true;
+      A.auto = true;
+    } else ssOpen(p, ['']);
+  }
+  // the review as the session's first step, inside the session's own box; the session hears its results once (ids, yes / no)
+  function ssRunReview(count) {
+    var host = $('ss-stage'), qs = SSN.rvQs;
+    SSN.rvQs = null;
+    // the review ended while the session was stopped (the problem of its last question was opened): on from here
+    if (SSN.rvDone) { var res = SSN.rvDone; SSN.rvDone = null; SSN.rv = null; ssSend({ type: 'review-done', results: res }); return; }
+    // "Keep going": the same question (another one when its problem was opened meanwhile: rvOpened)
+    if (SSN.rv && RVS.cur === SSN.rv && reviewBusy()) { host.hidden = false; reviewRender(true); return; }
+    SSN.rv = null;
+    var on = host && reviewRunInSession(host, { count: count, questions: qs, stop: false, practice: false, onDone: function (sum) {
+      var results = sum.stillGotIt.map(function (id) { return { id: id, ok: true }; }).concat(sum.refresh.map(function (id) { return { id: id, ok: false }; })), v = ssView();
+      SSN.rv = null;
+      if (v && v.paused) { SSN.rvDone = results; return; }   // the session hears it at "Keep going"
+      ssSend({ type: 'review-done', results: results });
+    } });
+    if (on) SSN.rv = RVS.cur; else ssSend({ type: 'review-done', results: [] });   // nothing old enough after all: on to the next step
+  }
+  // ---- drawing
+  // The session's box at the top of Practice: the one start button (entry), or the running session's progress line, step
+  // heading and buttons (#ss-head, drawn again each time) over its stage (#ss-stage: the review, the worked example, the
+  // closing screen; drawn only when the step changes, so a review question being typed stays as it is).
+  function ssRender(redraw) {
+    var box = $('ss-box');
+    if (!box) return;
+    ssApplyHide();
+    var W = ssWay(), v = ssView(), on = !!v && (v.phase === 'running' || v.phase === 'done');
+    var head = $('ss-head'), stage = $('ss-stage');
+    if (!head) { head = h('div', { class: 'ss-head', id: 'ss-head' }); stage = h('div', { class: 'ss-stage', id: 'ss-stage', hidden: true }); box.appendChild(head); box.appendChild(stage); }
+    var a = document.activeElement, keep = a && a.id && head.contains(a) ? a.id : null;
+    clear(head);
+    if ($('pick-panel')) $('pick-panel').hidden = on;   // the session has the tab: the picker comes back with "Stop for now"
+    box.hidden = !W.way;
+    box.setAttribute('data-mode', on ? 'run' : W.way || 'none');
+    box.setAttribute('aria-label', t(W.way === 'checkup' ? (qcMode() === 'full' || !QK ? 'diag-aria' : 'qc-aria') : 'ss-aria'));
+    if (on) ssHeadRun(head, v);
+    else if (W.way === 'checkup') ssHeadCheckup(head);
+    else if (W.way === 'session') ssHeadEntry(head, v, W);
+    ssStage(stage, v, on, redraw === true);
+    ssRenderSure(v);
+    if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
+  }
+  function ssBtn(id, cls, words, fn, icon) {
+    return h('button', { type: 'button', class: 'btn ss-btn ' + cls, id: id, onclick: fn }, icon ? h('span', { class: 'ss-btn__icon', 'aria-hidden': 'true', text: icon }) : null, h('span', { text: words }));
+  }
+  // until the first Check of "One more on your own": the buttons that are off the page (the rest is guarded where it starts)
+  function ssApplyHide() {
+    var bn = $('btn-next'), be = $('btn-example'), bs = $('btn-sample'), ph = $('photo'), coach = ssHides('coach');
+    if (bn) bn.hidden = ssHides('whats-next');
+    if (be) be.hidden = ssHides('example');
+    if (bs) bs.hidden = ssHides('example');   // the sample work is a worked example of this very problem
+    if (ph && coach) ph.hidden = true;        // the photo reader is the AI coach too
+    if (SSN.photoHid && !coach) setupPhoto();
+    SSN.photoHid = coach;
+  }
+  function ssHeadCheckup(head) {
+    var full = qcMode() === 'full' || !QK, running = full ? !!(tree.diag && !tree.diag.finished) : qcRunning();
+    head.appendChild(h('h3', { class: 'ss-title', id: 'ss-title', tabindex: '-1', text: t(full ? 'diag-title' : 'qc-title') }));
+    head.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-checkup', 'btn--primary', t(running ? 'qc-keep-going' : full ? 'diag-start' : 'qc-start'), ssGoCheckup, '▶')));
+  }
+  function ssHeadEntry(head, v, W) {
+    head.appendChild(h('h3', { class: 'ss-title', id: 'ss-title', tabindex: '-1', text: t('ss-aria') }));
+    var acts = h('div', { class: 'ss-acts' });
+    if (v && v.paused) {
+      head.appendChild(h('p', { class: 'ss-note', id: 'ss-note', text: t('ss-stopped') }));
+      acts.appendChild(ssBtn('ss-keep-going', 'btn--primary', t('ss-keep-going'), ssKeepGoing, '▶'));
+    } else {
+      head.appendChild(h('p', { class: 'ss-note', id: 'ss-note', tabindex: '-1', 'data-skill': W.target, text: SSN.declined ? t('ss-put-away') : t(W.full ? 'ss-intro' : 'ss-intro-short', { skill: skillName(W.target) }) }));
+      acts.appendChild(ssBtn('ss-start', 'btn--primary', t('ss-start'), ssStart, '▶'));
+      if (!SSN.declined) acts.appendChild(ssBtn('ss-not-today', 'btn--quiet', t('ss-not-today'), ssNotToday));
+    }
+    acts.firstChild.setAttribute('aria-describedby', 'ss-note');
+    head.appendChild(acts);
+  }
+  // the progress line: the steps that will really happen, each with its state in words as well as its mark
+  function ssLine(v) {
+    var ol = h('ol', { class: 'ss-line', id: 'ss-line', 'aria-label': t('ss-line-aria', { n: v.lineAt || v.lineOf, m: v.lineOf, step: v.lineStep && SS.keys.steps[v.lineStep] ? t(SS.keys.steps[v.lineStep]) : '' }) });
+    v.line.forEach(function (x) {
+      ol.appendChild(h('li', { class: 'ss-line__step is-' + x.state, 'data-step': x.id, 'data-state': x.state, 'aria-current': x.state === 'now' ? 'step' : null },
+        h('span', { class: 'ss-line__mark', 'aria-hidden': 'true', text: x.state === 'done' ? '✓' : x.state === 'now' ? '●' : '○' }), h('span', { class: 'ss-line__name', text: t(x.key) }),
+        h('span', { class: 'sr-only', text: ' (' + t('ss-line-' + x.state) + ')' })));
+    });
+    return ol;
+  }
+  function ssHeadRun(head, v) {
+    head.appendChild(ssLine(v));
+    if (v.phase === 'done') return;   // the closing screen has its own heading, in the stage
+    var P = v.problem, isProblem = v.step === 'practice' || v.step === 'mixed';
+    var words = v.step === 'learn' ? t('ss-learn-title') : isProblem ? t('ss-step-practice') + ': ' + t('ss-count', { n: v.n, m: v.m }) : t(SS.keys.steps[v.step] || 'ss-aria');
+    head.appendChild(h('h3', { class: 'ss-title', id: 'ss-step-title', tabindex: '-1', 'data-step': v.step, 'data-key': P ? P.key : null, 'data-skill': P ? P.skill : v.target, text: words }));
+    if (v.step === 'mixed') head.appendChild(h('p', { class: 'ss-note', id: 'ss-mixed-note', text: t('ss-mixed-note') }));
+    if (isProblem && P.finish && SSN.given[P.key] && !P.finished && state.prefilled[0] && ssOnSheet()) head.appendChild(h('p', { class: 'ss-note', id: 'ss-finish-note', text: t('fd-partial-start') }));
+    if (v.step === 'exit' && v.exit && !v.exit.decided) {
+      head.appendChild(h('p', { class: 'ss-note', id: 'ss-exit-intro', text: t('ss-exit-intro') }));
+      head.appendChild(h('p', { class: 'field-note ss-note', id: 'ss-exit-nohelp', text: t('ss-exit-nohelp') }));
+    }
+    var acts = h('div', { class: 'ss-acts' });
+    // (on "One more on your own" the way on, "Finish today's session", sits by the Check button: ssRenderSure)
+    if (v.canNext && isProblem) acts.appendChild(ssBtn('ss-next', v.next === 'leave' ? 'btn--quiet' : 'btn--primary', t(v.next === 'leave' ? 'ss-leave' : 'ss-next'), ssNext, v.next === 'leave' ? null : '→'));
+    if (v.canStop) acts.appendChild(ssBtn('ss-stop', 'btn--quiet', t('ss-stop'), ssStop, '❚❚'));
+    head.appendChild(acts);
+  }
+  // by the Check button, on "One more on your own": "How sure are you about this answer?" with its three picks, the one
+  // line the session may say before the first Check, and "Not sure yet" beside Check; after the first Check, its result
+  // in words and the way on
+  function ssRenderSure(v) {
+    var el = $('ss-sure'), skip = $('ss-exit-skip');
+    if (!el) return;
+    var a = document.activeElement, keep = a && a.id && el.contains(a) ? a.id : null;
+    clear(el);
+    if (skip && skip.parentNode) skip.parentNode.removeChild(skip);
+    var X = v && v.phase === 'running' && v.step === 'exit' && ssOnSheet() ? v.exit : null;
+    el.hidden = !X;
+    if (!X) return;
+    el.setAttribute('data-decided', X.decided ? 'true' : 'false');
+    if (!X.decided) {
+      el.appendChild(h('p', { class: 'ss-sure__ask', id: 'ss-sure-ask', tabindex: '-1', text: t('ss-sure-ask') }));
+      var row = h('div', { class: 'ss-sure__choices', role: 'group', 'aria-labelledby': 'ss-sure-ask' });
+      X.choices.forEach(function (c) {
+        row.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ss-btn ss-sure__btn' + (c.picked ? ' is-picked' : ''), id: 'ss-sure-' + c.level, 'aria-pressed': c.picked ? 'true' : 'false', onclick: function () { ssPickSure(c.level); } },
+          h('span', { class: 'ss-btn__icon', 'aria-hidden': 'true', text: c.picked ? '●' : '○' }), h('span', { text: t(c.key) })));
+      });
+      el.appendChild(row);
+      if (SSN.note) {
+        var ng = SSN.note.engine;
+        el.appendChild(h('p', { class: 'field-note ss-sure__note', id: 'ss-exit-note', role: 'status', tabindex: '-1', 'data-note': ng ? ng.words || 'need-equation' : SSN.note.key,
+          text: ng ? (ng.words ? t(ng.words) : engineText(ng)) : t(SSN.note.key, { n: SSN.note.n }) }));
+      }
+      var check = $('btn-check');
+      if (X.canSkip && check) check.parentNode.insertBefore(ssBtn('ss-exit-skip', 'btn--quiet', t('ss-exit-skip'), ssExitSkip), check.nextSibling);
+    } else {
+      el.appendChild(h('p', { class: 'ss-sure__verdict', id: 'ss-exit-verdict', tabindex: '-1', 'data-ok': X.ok ? 'true' : 'false' },
+        h('span', { 'aria-hidden': 'true', text: X.ok ? '✓ ' : '→ ' }), t(SSN.verdict || (X.ok ? 'ss-exit-right' : X.skipped ? 'ss-exit-skipped' : 'ss-exit-notyet'))));
+      el.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-finish', 'btn--primary', t('ss-finish'), ssNext, '→')));
+    }
+    if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
+  }
+  // under "You solved it" on a practice problem: the session's Next, where the feedback ends
+  function ssFeedbackNext(body) {
+    var v = ssView();
+    if (!v || !ssOnSheet() || v.step === 'exit' || !v.canNext || v.next !== 'go-on') return;
+    body.appendChild(h('div', { class: 'coach-actions ss-fb' }, h('button', { type: 'button', class: 'btn btn--primary ss-btn', id: 'ss-next-fb', 'data-fk': 'ss-next-fb', onclick: ssNext },
+      h('span', { class: 'ss-btn__icon', 'aria-hidden': 'true', text: '→' }), h('span', { text: t('ss-next') }))));
+  }
+  function ssStage(stage, v, on, redraw) {
+    var sig = !on ? '' : v.phase === 'done' ? 'done|' + lang + '|' + (SSN.teacher ? 1 : 0) : v.step === 'review' ? 'review' : v.step === 'learn' ? 'learn|' + lang : '';
+    if (sig === 'review') { if (SSN.drawn !== 'review') clear(stage); SSN.drawn = sig; stage.hidden = false; return; }   // the review draws itself in here
+    if (sig === SSN.drawn && !redraw) { stage.hidden = !sig; return; }
+    SSN.drawn = sig;
+    clear(stage);
+    stage.hidden = !sig;
+    if (!sig) return;
+    if (v.phase === 'done') ssDrawClosing(stage);
+    else ssDrawLearn(stage);
+  }
+  // Learn: the worked example in the page's own example card (its story, each step with its move and its why, and the
+  // skill's picture where the page has one). A one-word skill shows its balanced set, as "See an example" does.
+  function ssDrawLearn(stage) {
+    var L = SSN.learn, plan = SSN.st.plan;
+    if (!L) return;
+    add(stage, raSlot('session', 'speak-example'));   // "Read the example aloud"
+    (L.balanced ? L.items : [L.items[L.at]]).forEach(function (ex) { stage.appendChild(exampleCard(ex, { skill: L.skill })); });
+    stage.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-learn-go', 'btn--primary', t(plan.practice.length ? 'ss-learn-go' : 'ss-learn-on'), function () { raCancel(); ssSend({ type: 'example-seen' }); }, '→')));
+  }
+  if (typeof RA_TEXT === 'object') RA_TEXT.session = function () { var el = $('ss-stage'); return el && !el.hidden ? raRead(Array.prototype.slice.call(el.querySelectorAll('.exm-card'))) : ''; };
+  // The closing screen: what was practiced, lit on "What you just practiced" (the same mini-map as after a solve), ONE
+  // sentence about the last question (with the word "today"), the extra line only for "not very sure, and solved it",
+  // never a count of right answers; then the usual ways on.
+  function ssDrawClosing(stage) {
+    var c = SS.closing(SSN.st);
+    stage.appendChild(h('h3', { class: 'ss-title', id: 'ss-close-title', tabindex: '-1', text: t('ss-close-title') }));
+    if (c.practiced.length) {
+      var wrap = h('div', { class: 'ss-practiced', id: 'ss-practiced' }, h('p', { class: 'eyebrow ss-practiced__title', text: t('tx-practiced') })), mm = null;
+      try { mm = practicedMap(c.practiced[0], [], c.practiced); } catch (e) { mm = null; }
+      if (mm) {
+        wrap.setAttribute('style', mm.style);
+        wrap.appendChild(h('div', { class: 'tree-strip__pic' }, mm.svg, h('p', { class: 'tree-strip__where' }, h('span', { class: 'tree-strip__icon', 'aria-hidden': 'true', text: '▲' }), h('span', { text: branchName(mm.unit) }))));
+      }
+      var ul = h('ul', { class: 'ss-practiced__list' });
+      c.practiced.forEach(function (id, i) {
+        ul.appendChild(h('li', null, h('button', { type: 'button', class: 'us-skill ss-skill' + (i ? '' : ' us-skill--main'), 'data-id': id, 'aria-label': t('strip-go-aria', { skill: skillName(id) }), onclick: function () { selectSkill(id, true); } },
+          h('span', { class: 'us-skill__icon', 'aria-hidden': 'true', text: i ? '◆' : '★' }), h('span', { text: skillName(id) }))));
+      });
+      wrap.appendChild(ul);
+      stage.appendChild(wrap);
+    }
+    if (c.sentence) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-sentence', 'data-exit': c.exit, text: t(c.sentence) }));
+    if (c.extra) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-extra', text: t(c.extra) }));
+    if (SSN.questDone) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-quest' }, h('span', { 'aria-hidden': 'true', text: '◆ ' }), t('game-quest')));
+    var acts = h('div', { class: 'ss-acts' });
+    if (hoReady()) acts.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ho-show ss-btn', id: 'ss-teacher', 'aria-expanded': SSN.teacher ? 'true' : 'false', 'aria-controls': SSN.teacher ? 'ho-card-ss' : null,
+      onclick: function () { ssTeacherToggle(!SSN.teacher); } }, t('ho-show')));
+    acts.appendChild(ssBtn('ss-close', 'btn--primary', t('ss-close-btn'), ssClose));
+    stage.appendChild(acts);
+    if (SSN.teacher) { var hc = hoCard({ id: 'ho-card-ss', close: function () { ssTeacherToggle(false); } }); if (hc) stage.appendChild(hc); }
+  }
+  function ssTeacherToggle(open) {
+    SSN.teacher = open;
+    hoDetailsOpen['ho-card-ss'] = false;   // "Details" starts closed each time the card is opened
+    ssRender();
+    var tg = open ? $('ho-card-ss') && $('ho-card-ss').querySelector('.ho-card__title') : $('ss-teacher');
+    if (tg) tg.focus();
+  }
+  // the world map's one start button, once the check-up is done or stopped (never beside an open check-up screen)
+  function ssRenderTree() {
+    var el = $('ss-tree');
+    if (!el) return;
+    clear(el);
+    var W = ssWay(), full = qcMode() === 'full' || !QK;
+    var busy = full ? !!(tree.diag && !(tree.diag.finished && tree.diag.closed)) : !!(tree.qc && !(tree.qc.finished && tree.qc.closed));
+    el.hidden = W.way !== 'session' || busy;
+    if (el.hidden) return;
+    var v = ssView();
+    el.appendChild(h('h3', { class: 'ss-title', id: 'ss-tree-title', text: t('ss-aria') }));
+    el.appendChild(h('p', { class: 'ss-note', id: 'ss-tree-note', 'data-skill': W.target, text: v && v.paused ? t('ss-stopped') : t(W.full && !v ? 'ss-intro' : 'ss-intro-short', { skill: skillName(W.target) }) }));
+    var b = ssBtn('ss-start-tree', 'btn--primary', t(v ? 'ss-keep-going' : 'ss-start'), ssGo, '▶');
+    b.setAttribute('aria-describedby', 'ss-tree-note');
+    el.appendChild(h('div', { class: 'ss-acts' }, b));
+  }
+  // ---- teacher text (English only; skill names from ids, counts, yes / no; memory only)
+  function ssSummaries() {
+    var out = [];
+    if (!SS) return out;
+    SSN.past.concat(SSN.st ? [SSN.st] : []).forEach(function (st) {
+      var s = SS.teacherSummary(st);
+      // "first seen in the app today" means no try on record this visit. After a save code is loaded that says nothing
+      // about earlier days (a code carries finished skills, never tries), so the words are left out.
+      if (s && tree.codeLoaded) s.firstSeenToday = false;
+      if (s && s.started) out.push(s);
+    });
+    return out;
+  }
+  // for the hand-off card's data (hoExtra): the latest exit result as first checked, and every session's target skill
+  // for "Recheck on paper another day". The summary's tutor-only part is never read here.
+  function ssTeacherExtra() {
+    var out = { exit: null, recheck: [] };
+    ssSummaries().forEach(function (s) {
+      if (s.exit) out.exit = { id: s.exit.id, ok: s.exit.ok };
+      s.recheck.forEach(function (id) { if (out.recheck.indexOf(id) < 0) out.recheck.push(id); });
+    });
+    return out;
+  }
+  // the hand-off card: one clause, under Details on the short card (Reviewer 5.B)
+  function ssTeacherClause() { var list = ssSummaries(); return list.length ? SS.teacherWords(list[list.length - 1], skillNameEn).details : ''; }
+  // the tutor view: the full rows of every session this visit, and the private line (only here)
+  function ssTutorRows(el) {
+    if (!SS || !SSC) return;
+    el.appendChild(h('h4', { text: 'Today’s session this visit' }));
+    var list = ssSummaries();
+    if (!list.length) { el.appendChild(h('p', { id: 'ss-tutor-none', text: SSN.declined ? 'Offered; the student said “Not today”.' : 'Not started this visit.' })); return; }
+    list.forEach(function (s, i) {
+      var ul = h('ul', { class: 'ss-tutor', id: 'ss-tutor-' + i, 'data-target': s.target });
+      SS.teacherWords(s, skillNameEn).tutor.forEach(function (line) { ul.appendChild(h('li', { 'data-private': /^Private: /.test(line) ? 'true' : null, text: line })); });
+      el.appendChild(ul);
+    });
+    el.appendChild(h('p', { class: 'field-note', text: 'Skill names, counts and yes / no only. A “Private” line is for the tutor alone: it is never on the card the student shows, and the student never sees it. Nothing here is stored or sent.' }));
   }
 
   // ---------------------------------------------------------------- the "same pan vs both pans" balance (Part 2, item 4)
@@ -7317,6 +8399,7 @@
       try { window.history.pushState(null, '', window.location.pathname + window.location.search); } catch (e) { /* the address keeps it */ }
     }
     if (focusTab) $('view-tab-' + name).focus();
+    if (name === 'practice') ssRender();   // "Today's session": the one start button follows what happened on the tree tab (a check-up begun or ended)
     // the tree asked (Back, Forward or a typed link): the explorer draws its view next, in the page's language, and
     // the rest of the tab (the rocket bar, the quest, the missions, the save code, ...) is drawn fresh here
     if (name === 'tree' && fromTree && was !== 'tree') {
@@ -7484,6 +8567,7 @@
     renderTreeLegend();
     renderNameBar();   // naming the skills (Part B): the bar over the tree while picking
     renderGame();
+    ssRenderTree();   // "Today's session": the one start button of the world map
     // a question in progress keeps its input as it is
     if (qcMode() === 'full' || !QK ? !tree.diag || tree.diag.finished : !(qcRunning() && tree.qc.st.screen.kind === 'question')) renderDiag();
     if (!document.activeElement || !$('tree-save').contains(document.activeElement)) renderSave();   // typing a code: left as it is
@@ -7690,6 +8774,8 @@
     if (hc) el.appendChild(hc);
     whichTutorRows(el);
     findTutorRows(el);
+    reviewTutorRows(el);   // the "Quick review" (Part 2, item 4)
+    ssTutorRows(el);       // "Today's session" (Part 2, item 5): the full rows, and the one private line
   }
 
   // The words written in shell.html: elements carry data-i18n (text), data-i18n-aria and data-i18n-alt.
@@ -7714,6 +8800,8 @@
     }
     renderAll();
     renderTree();
+    reviewRender(false);   // the "Quick review" card in the new language (Part 2, item 4)
+    ssRender(true);        // "Today's session": its step in the new language (Part 2, item 5)
     if (NM && NM.active && NM.phase !== 'done') nmTree(false);   // the picker's "Used again" in the new language (Part B)
   }
 
