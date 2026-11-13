@@ -77,7 +77,8 @@ add({ id: 'unit-conversion', part: 1, skills: ['num-unit-conversion'], count: 3,
   const S = pick(r, CONVERT), a = 15 * nz(r, 1, 6);
   const key = a + ' · ' + S.up + ' ÷ ' + S.down, o1 = a + ' · ' + S.down + ' ÷ ' + S.up, o2 = a + ' · ' + S.up + ' · ' + S.down, o3 = a + ' ÷ ' + S.up + ' ÷ ' + S.down;
   return ask(r, { stem: S.en(a), stemEs: S.es(a), skill: 'num-unit-conversion', key: { en: key },
-    wrong: [{ en: o1, tag: 'inverse-operation' }, { en: o2, tag: 'inverse-operation' }, { en: o3, tag: 'inverse-operation' }],
+    // (plain: the catalog question for inverse-operation asks what connects the number to x, and there is no x)
+    wrong: [{ en: o1, tag: 'inverse-operation', plain: true }, { en: o2, tag: 'inverse-operation', plain: true }, { en: o3, tag: 'inverse-operation', plain: true }],
     proof: { text: 'Simplify ' + key, complete: [n(a * S.up / S.down)], ok: [key], wrong: [o1, o2, o3] } });
 } });
 
@@ -184,7 +185,7 @@ add({ id: 'regression-predict', part: 1, skills: ['stat-regression-line'], count
   if (new Set([v, o1, o2, o3]).size < 4) return null;
   const e = 'y = ' + n(m) + 'x + ' + b;
   return ask(r, { stem: 'A line of best fit for some data is ' + e + '. What does the line predict for y when x = ' + x + '?', stemEs: 'Una recta de mejor ajuste para unos datos es ' + e + '. ¿Qué predice la recta para y cuando x = ' + x + '?', skill: 'stat-regression-line', key: { en: n(v) },
-    wrong: [{ en: n(o1), tag: 'rate-start-swap' }, { en: n(o2), tag: 'order-of-operations' }, { en: n(o3), tag: 'setup-wrong-operation' }],
+    wrong: [{ en: n(o1), tag: 'rate-start-swap' }, { en: n(o2), tag: 'order-of-operations' }, { en: n(o3), tag: 'setup-wrong-operation', plain: true }],   // plain: no story here goes "up or down"
     proof: { text: 'Evaluate ' + n(m) + 'x + ' + b + ' for x = ' + x, complete: [n(v)], wrong: [n(o1), n(o2), n(o3)] } });
 } });
 

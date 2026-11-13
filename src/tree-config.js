@@ -306,10 +306,11 @@
       // each computational, rounding or graphing error (`mechanical`), at most cap[credits] in all; conceptualShare:
       // the share of the item's credits one conceptual error earns; more than conceptualMax different conceptual errors
       // is "not enough correct work" (0). graphFallback: a slip on a graph problem that the engine cannot name (these
-      // ids) is a graphing error.
+      // ids) is a graphing error. roundMistake: the catalog mistake recorded when a question says "Round to ..." and
+      // the answer line is right but was not rounded (one rounding error).
       credit: {
         workLines: 2, answerOnly: 1, each: 1, cap: { 2: 2, 4: 2, 6: 3 }, conceptualShare: 0.5, conceptualMax: 1,
-        mechanical: ['computational', 'rounding', 'graphing'], graphFallback: ['other', 'arithmetic']
+        mechanical: ['computational', 'rounding', 'graphing'], graphFallback: ['other', 'arithmetic'], roundMistake: 'rounding-precision'
       },
       // every mistake in the catalog (src/problems.js) carries one of these as `errorType`
       errorTypes: ['computational', 'conceptual', 'rounding', 'graphing'],

@@ -4,9 +4,10 @@
  *
  * Every candidate: the engine finishes `solution` line by line; `rubric` is this item's own data in the format's shape
  * (the General Rules need none); `slips` are planted slips, each with the credit this item's rubric gives it (the
- * generator keeps the candidate only when credit() agrees, and test/regents-items.js checks it again). A slip on a
- * problem where the engine cannot compare later lines (a system, a graph, a data list) is "a teacher would decide",
- * so those items carry `steps` for correct work that stops early.
+ * generator keeps the candidate only when credit() agrees, and test/regents-items.js checks it again). On a problem
+ * where the engine cannot compare later lines (a system, a graph, a data list), work with a slip keeps the `steps`
+ * its correct lines reached before the slip, and is "a teacher would decide" only when it reached none: so those
+ * items carry `steps`, which also serve correct work that stops early.
  */
 'use strict';
 const { M, ri, pick, nz, gcd, n, fr, sup, pw, sum, lin, quad, fac, xs, pt, shuffle, cap, w, wEs, esMath, ask, NAMES, add } = require('./regents-templates.js').helpers;
@@ -145,7 +146,7 @@ add({ id: 'w2-quad-factor-solve', part: 2, skills: ['quad-factor-solve'], count:
   return cr({ text: 'Solve ' + quad(1, -(p + q), p * q) + ' = 0', solution: [f, xs(p, q)],
     slips: [
       { lines: [f, xs(-p, -q)], earned: 1, key: 'slip' },            // each factor solved with its sign kept (zero-product: computational)
-      { lines: [f, 'x = ' + n(p)], earned: 1, key: 'idea' },          // one solution lost (conceptual): half credit
+      { lines: [f, 'x = ' + n(p)], earned: 1, key: 'slip' },          // one of the two solutions found: 1 off (Rating Guide June 2026, question 32)
       { lines: [xs(p, q)], earned: 1, key: 'answer-only' }
     ] });
 } });
@@ -183,7 +184,8 @@ add({ id: 'w2-rounded-roots', part: 2, skills: ['quad-formula-irrational'], coun
 add({ id: 'w2-graph-line', part: 2, skills: ['linf-graph-slope-intercept'], count: 4, make(r) {
   const m = nz(r, -3, 3), b = nz(r, -5, 5);
   return cr({ text: 'Graph y = ' + lin(m, 'x', b) + '.', solution: [pt(0, b), pt(1, m + b), 'through ' + pt(0, b) + ' and ' + pt(1, m + b)], rubric: { work: 1, steps: [{ id: 'one-point', credits: 1, needs: [[pt(0, b), pt(1, m + b)]] }] },
-    slips: [{ lines: [pt(0, b)], earned: 1, key: 'step' }, { lines: [pt(0, b), pt(m + b, 1)], earned: 0, key: 'teacher' }] });
+    // a point that is right, then one that is not: the first point keeps its step; a slip with nothing right before it is for a teacher
+    slips: [{ lines: [pt(0, b)], earned: 1, key: 'step' }, { lines: [pt(0, b), pt(m + b, 1)], earned: 1, key: 'step' }, { lines: [pt(m + b, 1)], earned: 0, key: 'teacher' }] });
 } });
 
 add({ id: 'w2-graph-abs', part: 2, skills: ['func-graph-abs-sqrt'], count: 3, make(r) {
@@ -336,7 +338,7 @@ add({ id: 'w4-quad-rearrange', part: 3, skills: ['quad-factor-rearrange', 'quad-
     rubric: { steps: [{ id: 'standard-form', credits: 1, needs: [[std, red]] }, { id: 'factored', credits: 2, needs: [[f1, f2, n(g) + f1, n(g) + f2]] }] },
     slips: [
       { lines: [std, red, f1, xs(-p, -q)], earned: 3, key: 'slip' },                                   // one computational slip (the factors solved with the sign kept)
-      { lines: [std, red, f1, 'x = ' + n(p)], earned: 2 },                                             // one conceptual error (a solution lost); the factored line also earns 2
+      { lines: [std, red, f1, 'x = ' + n(p)], earned: 3, key: 'slip' },                                // one of the two solutions found: 1 off (Rating Guide June 2026, question 32, level 3)
       { lines: [std, red, f1], earned: 2, key: 'step' },                                               // correct to the factored equation, no further
       { lines: [std], earned: 1, key: 'step' },                                                        // the equation in standard form, no further
       { lines: [xs(p, q)], earned: 1, key: 'answer-only' }
@@ -393,6 +395,7 @@ add({ id: 'w4-linquad', part: 3, skills: ['sys-linquad-solve', 'quad-factor-rear
     rubric: { steps: [{ id: 'standard-form', credits: 1, needs: [std] }, { id: 'factored', credits: 2, needs: [[f1, f2]] }] },
     slips: [
       { lines: [std, f1, xs(-p, -q)], earned: 3, key: 'slip' },
+      { lines: [std, f1, 'x = ' + n(q)], earned: 3, key: 'slip' },                                     // correct work that finds one of the two x-values (Rating Guide June 2026, question 32, level 3)
       { lines: [std, f1], earned: 2, key: 'step' },
       { lines: [std], earned: 1, key: 'step' },
       { lines: [xs(p, q)], earned: 1, key: 'answer-only' }
@@ -425,9 +428,9 @@ add({ id: 'w4-system-elimination', part: 3, skills: ['sys-elimination'], count: 
 
 const SEATS = [
   { en: (N, a, b, c) => N + ' rents a bike for $' + a + ' plus $' + b + ' for each hour. ' + N + ' has $' + c + '.', es: (N, a, b, c) => N + ' renta una bicicleta por $' + a + ' más $' + b + ' por cada hora. ' + N + ' tiene $' + c + '.', v: 'h',
-    t: ['Write an inequality for the number of hours, h.', 'Solve your inequality.', 'Explain what the solution means for the whole hours ' + '{N}' + ' can pay for.'], tEs: ['Escribe una desigualdad para el número de horas, h.', 'Resuelve tu desigualdad.', 'Explica qué significa la solución para las horas completas que ' + '{N}' + ' puede pagar.'] },
+    t: ['Write an inequality for the number of hours, h.', 'Solve your inequality.', 'Tell your teacher what the solution means for the whole hours ' + '{N}' + ' can pay for.'], tEs: ['Escribe una desigualdad para el número de horas, h.', 'Resuelve tu desigualdad.', 'Dile a tu maestro qué significa la solución para las horas completas que ' + '{N}' + ' puede pagar.'] },
   { en: (N, a, b, c) => 'A small boat can carry at most ' + c * 10 + ' pounds. Its gear weighs ' + a * 10 + ' pounds, and each crate of fish weighs ' + b * 10 + ' pounds.', es: (N, a, b, c) => 'Un bote pequeño puede llevar como máximo ' + c * 10 + ' libras. Su equipo pesa ' + a * 10 + ' libras, y cada caja de pescado pesa ' + b * 10 + ' libras.', v: 'c', k: 10,
-    t: ['Write an inequality for the number of crates, c.', 'Solve your inequality.', 'Explain what the solution means for the whole crates the boat can carry.'], tEs: ['Escribe una desigualdad para el número de cajas, c.', 'Resuelve tu desigualdad.', 'Explica qué significa la solución para las cajas completas que el bote puede llevar.'] }
+    t: ['Write an inequality for the number of crates, c.', 'Solve your inequality.', 'Tell your teacher what the solution means for the whole crates the boat can carry.'], tEs: ['Escribe una desigualdad para el número de cajas, c.', 'Resuelve tu desigualdad.', 'Dile a tu maestro qué significa la solución para las cajas completas que el bote puede llevar.'] }
 ];
 add({ id: 'w4-story-inequality', part: 3, skills: ['lin-ineq-create', 'lin-interpret-solution'], count: 3, make(r) {
   const S = pick(r, SEATS), N = pick(r, NAMES), f = S.k || 1, b0 = pick(r, [4, 6, 8]), a0 = nz(r, 10, 30), k = nz(r, 3, 9), c0 = a0 + b0 * k + b0 / 2, v = S.v, a = a0 * f, b = b0 * f, c = c0 * f;
@@ -438,7 +441,11 @@ add({ id: 'w4-story-inequality', part: 3, skills: ['lin-ineq-create', 'lin-inter
     slips: [
       { lines: [eq], earned: 1, key: 'step' },                                                         // a correct inequality, no further correct work
       { lines: [eq, l2, v + ' ≥ ' + n(k + 0.5)], earned: 1 },                                          // the symbol turned around for no reason (conceptual): half of 4, less the teacher's credit
-      { lines: [eq, b + v + ' ≤ ' + (c + a), v + ' ≤ ' + fr(c + a, b)], earned: 2, key: 'slip' }      // one computational slip: 1 off the 3 the app can check
+      { lines: [eq, b + v + ' ≤ ' + (c + a), v + ' ≤ ' + fr(c + a, b)], earned: 2, key: 'slip' },     // one computational slip: 1 off the 3 the app can check
+      // the meaning for whole things, typed on the sheet after the finished work: the teacher's piece, never a slip
+      { lines: [eq, l2, ans, v + ' ≤ ' + k], earned: 3, key: 'full' },
+      { lines: [eq, l2, ans, String(k)], earned: 3, key: 'full' },
+      { lines: [eq, l2, v + ' ≤ ' + k], earned: 2, key: 'slip' }                                       // the same line in place of the answer is a slip in the work
     ] });
 } });
 
@@ -519,11 +526,18 @@ add({ id: 'w4-five-number', part: 3, skills: ['stat-box-plot', 'stat-five-number
 add({ id: 'w4-r-describe', part: 3, skills: ['stat-correlation-r', 'stat-scatter-association'], count: 3, make(r) {
   const down = r() < 0.5, pts = scatter(r, down, 6), rr = pearson(pts), r2 = round(rr, 2);
   if (Math.abs(rr) > 0.994 || Math.abs(rr) < 0.85 || Math.abs(Math.abs(rr * 100) % 1 - 0.5) < 0.06 || round(rr, 1) === r2) return null;
-  const P = pts.map(([x, y]) => pt(x, y)).join(', '), dir = down ? 'negative' : 'positive';
-  return cr({ text: 'Find the correlation coefficient r for ' + P + ' and describe the association. Round to the nearest hundredth.', calculator: true,
-    solution: ['r ≈ ' + n(r2), 'r ≈ ' + n(r2) + ', strong ' + dir + ' association'], teacherChecks: [{ id: 'explanation', credits: 1 }],
-    rubric: { steps: [{ id: 'r-found', credits: 2, needs: [['r ≈ ' + n(r2), 'r = ' + n(r2)]] }] },
-    slips: [{ lines: ['r ≈ ' + n(r2)], earned: 2, key: 'step' }, { lines: ['r ≈ ' + n(r2) + ', weak ' + dir + ' association'], earned: 0, key: 'teacher' }] });
+  const P = pts.map(([x, y]) => pt(x, y)).join(', '), dir = down ? 'negative' : 'positive', rv = n(r2);
+  // The question asks for the strength AND the direction, so the engine needs both (the Rating Guide's last credit is
+  // for "strong"). The app checks every credit: nothing is left for the teacher. r with its direction and no strength
+  // is the r-found step.
+  const found = [];
+  ['r ≈ ', 'r = '].forEach((lead) => ['', ', ' + dir, ', ' + dir + ' association'].forEach((tail) => found.push(lead + rv + tail)));
+  return cr({ text: 'Find the correlation coefficient r for ' + P + ' and describe the strength and direction of the association. Round to the nearest hundredth.', calculator: true,
+    solution: ['r ≈ ' + rv, 'r ≈ ' + rv + ', strong ' + dir + ' association'],
+    rubric: { steps: [{ id: 'r-found', credits: 2, needs: [found] }] },
+    slips: [{ lines: ['r ≈ ' + rv], earned: 2, key: 'step' }, { lines: ['r ≈ ' + rv + ', ' + dir], earned: 2, key: 'step' },
+      { lines: ['r ≈ ' + rv + ', strong ' + dir + ' association'], earned: 4, key: 'full' },
+      { lines: ['r ≈ ' + rv + ', weak ' + dir + ' association'], earned: 0, key: 'teacher' }] });
 } });
 
 add({ id: 'w4-radicals', part: 3, skills: ['num-add-sub-radicals', 'num-simplify-sqrt'], count: 2, make(r) {
@@ -546,22 +560,38 @@ const TWO_LINES = [
   { en: (a, b, c, d) => 'A snow pile is ' + a + ' inches deep and melts ' + b + ' inches each hour. A second pile is ' + c + ' inches deep and melts ' + d + ' inch' + (d === 1 ? '' : 'es') + ' each hour.', es: (a, b, c, d) => 'Un montón de nieve mide ' + a + ' pulgadas y se derrite ' + b + ' pulgadas cada hora. Otro montón mide ' + c + ' pulgadas y se derrite ' + d + ' pulgada' + (d === 1 ? '' : 's') + ' cada hora.',
     t: ['Write an equation for the depth y of each pile after x hours.', 'Graph both equations on the grid.', 'State the point where the lines cross.', 'Explain what that point means for the two piles.'], tEs: ['Escribe una ecuación para la profundidad y de cada montón después de x horas.', 'Grafica las dos ecuaciones en la cuadrícula.', 'Di en qué punto se cruzan las rectas.', 'Explica qué significa ese punto para los dos montones.'], down: true }
 ];
-const sixRubric = (EA, EB, PT, gA, gB) => ({ full: [{ problem: gA }, { problem: gB }, PT],
-  steps: [{ id: 'equation-a', credits: 1, needs: [EA] }, { id: 'equation-b', credits: 1, needs: [EB] }, { id: 'system', credits: 2, needs: [EA, EB] }, { id: 'system-point', credits: 3, needs: [EA, EB, PT] }, { id: 'system-graphed', credits: 4, needs: [EA, EB, { problem: gA }, { problem: gB }] }] });
+// Full credit needs the equations written AND graphed and the point (Rating Guide June 2026, question 35). The point
+// is read by the engine from the whole problem (`text`), so it also counts inside a line that lists several marks, and
+// the same marks earn the same credits however many lines they are written on. The graph-only steps (1 / 2 / 3, for
+// graphs with no equation written) are our reading: the guide has no exact level for them.
+const sixRubric = (EA, EB, text, gA, gB) => {
+  const PT = { problem: text }, GA = { problem: gA }, GB = { problem: gB };
+  return { full: [EA, EB, GA, GB, PT],
+    steps: [{ id: 'equation-a', credits: 1, needs: [EA] }, { id: 'equation-b', credits: 1, needs: [EB] }, { id: 'graph-a', credits: 1, needs: [GA] }, { id: 'graph-b', credits: 1, needs: [GB] },
+      { id: 'system', credits: 2, needs: [EA, EB] }, { id: 'graphs', credits: 2, needs: [GA, GB] },
+      { id: 'system-point', credits: 3, needs: [EA, EB, PT] }, { id: 'graphs-point', credits: 3, needs: [GA, GB, PT] },
+      { id: 'system-graphed', credits: 4, needs: [EA, EB, GA, GB] }] };
+};
 add({ id: 'w6-two-drains', part: 4, skills: ['sys-graph-solve', 'sys-create'], count: 5, make(r) {
   const S = pick(r, TWO_LINES), d = nz(r, 1, 2), b = d + nz(r, 1, 2), x = nz(r, 2, 4), y = nz(r, 2, 5), a = y + b * x, c = y + d * x;
   if (a > 10 || a === c) return null;
   // y = a − bx and y = c − dx cross at (x, y), all on a 10 by 10 grid
-  const EA = forms(-b, a, 'y'), EB = forms(-d, c, 'y'), PT = [pt(x, y), 'x = ' + x + ', y = ' + y], gA = 'Graph ' + EA[0] + '.', gB = 'Graph ' + EB[0] + '.';
+  const EA = forms(-b, a, 'y'), EB = forms(-d, c, 'y'), gA = 'Graph ' + EA[0] + '.', gB = 'Graph ' + EB[0] + '.', text = 'Graph ' + EA[0] + ' and ' + EB[0] + '. Where do the lines cross?';
   const lA = 'through ' + pt(0, a) + ' and ' + pt(1, a - b), lB = 'through ' + pt(0, c) + ' and ' + pt(1, c - d);
-  return cr({ text: 'Graph ' + EA[0] + ' and ' + EB[0] + '. Where do the lines cross?', story: S.en(a, b, c, d), storyEs: S.es(a, b, c, d), tasks: S.t, tasksEs: S.tEs,
-    solution: [EA[0], EB[0], lA, lB, pt(x, y)], teacherChecks: [{ id: 'explanation', credits: 1 }], rubric: sixRubric(EA, EB, PT, gA, gB),
+  // the marks as the grid writes them: two points of each line and the crossing point, on one line or on three
+  const mA = pt(0, a) + ', ' + pt(1, a - b), mB = pt(0, c) + ', ' + pt(1, c - d), marks = mA + ', ' + mB + ', ' + pt(x, y);
+  return cr({ text, story: S.en(a, b, c, d), storyEs: S.es(a, b, c, d), tasks: S.t, tasksEs: S.tEs,
+    solution: [EA[0], EB[0], lA, lB, pt(x, y)], teacherChecks: [{ id: 'explanation', credits: 1 }], rubric: sixRubric(EA, EB, text, gA, gB),
     slips: [
       { lines: [EA[0], EB[0], lA, lB], earned: 4, key: 'step' },                                       // the system written and graphed, no point stated
       { lines: [EA[0], EB[0], pt(x, y)], earned: 3, key: 'step' },                                     // the system written and the point stated, no graph
       { lines: [EA[0], EB[0]], earned: 2, key: 'step' },
       { lines: [EA[0]], earned: 1, key: 'step' },
-      { lines: [pt(x, y)], earned: 1 }
+      { lines: [pt(x, y)], earned: 1 },
+      { lines: [marks], earned: 3, key: 'step' },                                                      // both graphs and the point, no equation written: one line of marks ...
+      { lines: [mA, mB, pt(x, y)], earned: 3, key: 'step' },                                           // ... or three: the same paper, the same credits
+      { lines: [EA[0], EB[0], marks], earned: 5, key: 'full' },                                        // the equations, then every mark on one line
+      { lines: [EA[0], EB[0], lA, lB, pt(x + 1, y)], earned: 4, key: 'step' }                              // the point misstated: the work before it keeps its step
     ] });
 } });
 
@@ -575,11 +605,13 @@ add({ id: 'w6-two-plans', part: 4, skills: ['linf-graph-slope-intercept', 'sys-g
   const S = pick(r, PLANS), b = nz(r, 1, 2), d = b + nz(r, 1, 2), x = nz(r, 2, 4), c = nz(r, 0, 3), y = c + d * x, a = y - b * x;
   if (y > 10 || a <= c || a > 10) return null;
   // y = a + bx (the higher start, the slower rise) and y = c + dx cross at (x, y)
-  const EA = forms(b, a, 'y'), EB = forms(d, c, 'y'), PT = [pt(x, y), 'x = ' + x + ', y = ' + y], gA = 'Graph ' + EA[0] + '.', gB = 'Graph ' + EB[0] + '.';
+  const EA = forms(b, a, 'y'), EB = forms(d, c, 'y'), gA = 'Graph ' + EA[0] + '.', gB = 'Graph ' + EB[0] + '.', text = 'Graph ' + EA[0] + ' and ' + EB[0] + '. Where do the lines cross?';
   const lA = 'through ' + pt(0, a) + ' and ' + pt(1, a + b), lB = 'through ' + pt(0, c) + ' and ' + pt(1, c + d);
-  return cr({ text: 'Graph ' + EA[0] + ' and ' + EB[0] + '. Where do the lines cross?', story: S.en(a, b, c, d), storyEs: S.es(a, b, c, d), tasks: S.t, tasksEs: S.tEs,
-    solution: [EA[0], EB[0], lA, lB, pt(x, y)], teacherChecks: [{ id: 'explanation', credits: 1 }], rubric: sixRubric(EA, EB, PT, gA, gB),
-    slips: [{ lines: [EA[0], EB[0], lA, lB], earned: 4, key: 'step' }, { lines: [EA[0], EB[0], pt(x, y)], earned: 3, key: 'step' }, { lines: [EA[0], EB[0]], earned: 2, key: 'step' }, { lines: [EB[0]], earned: 1, key: 'step' }] });
+  const mA = pt(0, a) + ', ' + pt(1, a + b), mB = pt(0, c) + ', ' + pt(1, c + d), marks = mA + ', ' + mB + ', ' + pt(x, y);
+  return cr({ text, story: S.en(a, b, c, d), storyEs: S.es(a, b, c, d), tasks: S.t, tasksEs: S.tEs,
+    solution: [EA[0], EB[0], lA, lB, pt(x, y)], teacherChecks: [{ id: 'explanation', credits: 1 }], rubric: sixRubric(EA, EB, text, gA, gB),
+    slips: [{ lines: [EA[0], EB[0], lA, lB], earned: 4, key: 'step' }, { lines: [EA[0], EB[0], pt(x, y)], earned: 3, key: 'step' }, { lines: [EA[0], EB[0]], earned: 2, key: 'step' }, { lines: [EB[0]], earned: 1, key: 'step' },
+      { lines: [marks], earned: 3, key: 'step' }, { lines: [mA, mB, pt(x, y)], earned: 3, key: 'step' }, { lines: [EA[0], EB[0], marks], earned: 5, key: 'full' }] });
 } });
 
 const TWO_LIMITS = [
@@ -602,7 +634,11 @@ add({ id: 'w6-two-limits', part: 4, skills: ['sys-ineq-system-graph', 'sys-creat
     tasksEs: ['Escribe un sistema de desigualdades para la historia.', 'Grafica el sistema en la cuadrícula.', 'Di un par de números x y y que funcione.', 'Di cómo sabes que tu par funciona.'],
     solution: [i1, i2, g1, g2, mine], teacherChecks: [{ id: 'justification', credits: 1 }],
     rubric: { full: [EA, EB, pA, pB, anyPoint],
-      steps: [{ id: 'inequality-a', credits: 1, needs: [EA] }, { id: 'inequality-b', credits: 1, needs: [EB] }, { id: 'system', credits: 2, needs: [EA, EB] }, { id: 'system-one-graph', credits: 3, needs: [EA, EB, pA] }, { id: 'system-graphed', credits: 4, needs: [EA, EB, pA, pB] }] },
+      // (the graph-only steps, for graphs with no inequality written, are our reading: see sixRubric)
+      steps: [{ id: 'inequality-a', credits: 1, needs: [EA] }, { id: 'inequality-b', credits: 1, needs: [EB] }, { id: 'graph-a', credits: 1, needs: [pA] }, { id: 'graph-b', credits: 1, needs: [pB] },
+        { id: 'system', credits: 2, needs: [EA, EB] }, { id: 'graphs', credits: 2, needs: [pA, pB] }, { id: 'system-one-graph', credits: 3, needs: [EA, EB, pA] }, { id: 'graphs-point', credits: 3, needs: [pA, pB, anyPoint] },
+        { id: 'system-graphed', credits: 4, needs: [EA, EB, pA, pB] }] },
     slips: [{ lines: [i1, i2, g1, g2], earned: 4, key: 'step' }, { lines: [i1, i2, g1], earned: 3, key: 'step' }, { lines: [i1, i2], earned: 2, key: 'step' }, { lines: [i2], earned: 1, key: 'step' },
-      { lines: [i1, i2, g1, g2, pt(2, T - 3) + ' is in the solution'], earned: 5, key: 'full' }] });
+      { lines: [i1, i2, g1, g2, pt(2, T - 3) + ' is in the solution'], earned: 5, key: 'full' },
+      { lines: [g1, g2, mine], earned: 3, key: 'step' }, { lines: [g1, g2], earned: 2, key: 'step' }] });
 } });

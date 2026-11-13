@@ -250,7 +250,8 @@ add({ id: 'system-count', part: 1, skills: ['sys-number-of-solutions'], count: 3
   const e1 = 'y = ' + lin(m, 'x', b), e2 = sum([[k * m, 'x'], [-k, 'y']]) + ' = ' + n(c), right = same ? 'infinitely many solutions' : 'no solution', other = same ? 'no solution' : 'infinitely many solutions';
   const one0 = { en: 'exactly one solution, where x = 0', es: 'exactamente una solución, donde x = 0' }, v = c + k * b || 1, oneV = { en: 'exactly one solution, where x = ' + n(v), es: 'exactamente una solución, donde x = ' + n(v) };
   return ask(r, { stem: 'How many solutions does the system ' + e1 + ' and ' + e2 + ' have?', stemEs: '¿Cuántas soluciones tiene el sistema ' + e1 + '; ' + e2 + '?', skill: 'sys-number-of-solutions', key: { en: right },
-    wrong: [{ en: other, tag: 'special-case-mixup' }, Object.assign({ tag: 'variable-canceled-to-zero' }, one0), Object.assign({ tag: 'extra-solution' }, oneV)],
+    wrong: [{ en: other, tag: 'special-case-mixup' }, Object.assign({ tag: 'variable-canceled-to-zero' }, one0),
+      Object.assign({ tag: 'extra-solution', plain: true }, oneV)],   // plain: "does every value you found work?" is answered yes when the lines are the same line
     proof: { text: 'Solve the system: ' + e1 + ' and ' + e2, complete: [right], wrong: [[other, 'special-case-mixup'], 'x = 0, y = ' + n(b), 'x = ' + n(v) + ', y = ' + n(m * v + b)] } });
 } });
 
@@ -262,9 +263,10 @@ const TWO_KINDS = [
 add({ id: 'system-create', part: 1, skills: ['sys-create'], count: 3, make(r) {
   const S = pick(r, TWO_KINDS), a = nz(r, 4, 12), b = nz(r, 2, a - 1), x = nz(r, 4, 15), y = nz(r, 4, 15, [x]), n1 = x + y, T = a * x + b * y;
   const sys = (u, v) => u + ' and ' + v, cnt = 'x + y = ' + n(n1), val = n(a) + 'x + ' + n(b) + 'y = ' + n(T);
-  const o = (u, v, tag) => Object.assign({ en: sys(u, v), es: u + '; ' + v }, tag ? { tag } : {});   // Spanish: a semicolon between the two equations
+  const o = (u, v, tag, plain) => Object.assign({ en: sys(u, v), es: u + '; ' + v }, tag ? { tag } : {}, plain ? { plain: true } : {});   // Spanish: a semicolon between the two equations
   return ask(r, { stem: S.en(n1, a, b, T), stemEs: S.es(n1, a, b, T), skill: 'sys-create', key: o(cnt, val),
-    wrong: [o(cnt, n(a) + 'x ' + M + ' ' + n(b) + 'y = ' + n(T), 'setup-wrong-operation'), o('xy = ' + n(n1), val, 'setup-wrong-operation'), o(cnt, n(a) + ' + ' + n(b) + ' = ' + n(T), 'dropped-variable')],
+    wrong: [o(cnt, n(a) + 'x ' + M + ' ' + n(b) + 'y = ' + n(T), 'setup-wrong-operation'), o('xy = ' + n(n1), val, 'setup-wrong-operation', true),   // (plain: the slip is multiplying the two counts, not "up or down")
+       o(cnt, n(a) + ' + ' + n(b) + ' = ' + n(T), 'dropped-variable')],
     proof: { text: 'Solve the system: ' + cnt + ' and ' + val, ok: [cnt, val], complete: ['x = ' + n(x) + ', y = ' + n(y)], wrong: [n(a) + 'x ' + M + ' ' + n(b) + 'y = ' + n(T)] } });
 } });
 
@@ -580,7 +582,8 @@ add({ id: 'exp-rewrite', part: 1, skills: ['expr-exp-rewrite'], count: 3, make(r
   const b = pick(r, [2, 3, 5]), k = pick(r, b === 5 ? [2] : [2, 3]), e = n(b) + '^(x + ' + k + ')', key = n(Math.pow(b, k)) + ' · ' + n(b) + '^x';
   const o1 = n(b * k) + ' · ' + n(b) + '^x', o2 = n(b) + '^x + ' + n(Math.pow(b, k)), o3 = n(b) + '^(' + k + 'x)', at = (t) => t.replace(/\^x/g, '⁴').replace(/\^\((\d)x\)/, (_, d) => '^' + (4 * d));
   return ask(r, { stem: equalStem(e).story, stemEs: equalStem(e).storyEs, skill: 'expr-exp-rewrite', key: { en: key },
-    wrong: [{ en: o1, tag: 'exponent-rules' }, { en: o2, tag: 'exponent-rules' }, { en: o3, tag: 'exponent-rules' }],
+    // (plain: the catalog question for exponent-rules counts the x's being multiplied, and here x is the exponent)
+    wrong: [{ en: o1, tag: 'exponent-rules', plain: true }, { en: o2, tag: 'exponent-rules', plain: true }, { en: o3, tag: 'exponent-rules', plain: true }],
     // checked at x = 4: the key has the same value as the expression, each other option does not
     proof: [{ text: 'Simplify ' + n(b) + '^(4 + ' + k + ')', complete: [n(Math.pow(b, 4 + k))], ok: [at(key)], wrong: [at(o1), at(o2), at(o3)] }] });
 } });
@@ -638,6 +641,6 @@ add({ id: 'exp-solve-table', part: 1, skills: ['exp-solve-table-graph'], count: 
   if (new Set([d, o1, o2, o3]).size < 4) return null;
   return ask(r, { stem: 'The number of ' + what[0] + ' after t ' + what[2] + ' is ' + a + '(' + b + ')^t. After how many ' + what[2] + ' are there ' + T + ' ' + what[0] + '?', stemEs: 'El número de ' + what[1] + ' después de t ' + what[3] + ' es ' + a + '(' + b + ')^t. ¿Después de ' + what[4] + ' ' + what[3] + ' hay ' + T + ' ' + what[1] + '?',
     skill: 'exp-solve-table-graph', key: { en: n(d) },
-    wrong: [{ en: n(o1), tag: 'exponent-rules' }, { en: n(o2), tag: 'add-vs-multiply' }, { en: n(o3), tag: 'input-output-swap' }],
+    wrong: [{ en: n(o1), tag: 'exponent-rules', plain: true }, { en: n(o2), tag: 'add-vs-multiply' }, { en: n(o3), tag: 'input-output-swap' }],   // plain: there is no x to write out
     proof: { text: 'Solve ' + a + '(' + b + ')^t = ' + T, complete: ['t = ' + n(d)], wrong: ['t = ' + n(o1), 't = ' + n(o2), 't = ' + n(o3)] } });
 } });

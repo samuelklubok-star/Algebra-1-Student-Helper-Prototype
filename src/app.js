@@ -8485,7 +8485,8 @@
   // the leak guard for this question
   function rgMistakeQuestion(item, mistake) {
     var q = '';
-    try { q = cap(String(mistakeText(mistake, 'question') || '').replace(/\{n\}/g, t('rg-mc-n')).replace(/\{p\}/g, t('rg-mc-p'))); } catch (e) { q = ''; }
+    // (Spanish: "de el problema" reads "del problema", as in the verdict's own sentence)
+    try { q = cap(String(mistakeText(mistake, 'question') || '').replace(/\{n\}/g, t('rg-mc-n')).replace(/\{p\}/g, t('rg-mc-p')).replace(/\bde el\b/g, 'del')); } catch (e) { q = ''; }
     if (!q) return '';
     try {
       var P = S.analyzeProblem(item.text);
@@ -8504,7 +8505,8 @@
     else {
       var what = L.mistake && T.en['mt-' + L.mistake] ? t('mt-' + L.mistake) : '';
       if (what) out.push(t('rg-mc-miss', { what: what }));
-      var q = L.mistake ? rgMistakeQuestion(item, L.mistake) : '';
+      // (a choice marked `plain`: no question in the catalog fits it, so the slip is named and nothing is asked)
+      var q = L.mistake && !L.plain ? rgMistakeQuestion(item, L.mistake) : '';
       if (q) out.push(q);
       out.push(t('rg-mc-again'));
     }
@@ -8519,7 +8521,7 @@
     if (!res.ok) return;
     RGS.flow = out.state;
     P.tried[pos] = true;
-    P.last = { pos: pos, right: res.right, first: res.firstTry, mistake: res.mistake };
+    P.last = { pos: pos, right: res.right, first: res.firstTry, mistake: res.mistake, plain: !!item.choices[orig].plain };
     // the class totals: the question counts once it is tried, finished once the right choice is picked (five fields)
     var A = state.attempt, skills = (item.skills || []).slice();
     if (A && A.key === problemKey()) {
@@ -8689,12 +8691,27 @@
     if (v.phase === 'item') rgRenderItem(body, v, item, P, open); else rgRenderEnd(body);
     rgAfterRender();
   }
+  // A question's or a choice's math for the eye and for the ear. mathNodes raises a power ("5^(2x)" is drawn as 5 with
+  // 2x raised), and a raised part has no words: a screen reader would say "52x". So text with a power is drawn for the
+  // eye only, with the same text in words (src/speak.js, from the item's own text, never from the drawing) beside it.
+  function rgMath(text) {
+    var words = '';
+    if (SPK && /\^|\*\*/.test(String(text == null ? '' : text))) { try { words = SPK.say(String(text), lang) || ''; } catch (e) { words = ''; } }
+    if (!words) return mathNodes(text, true);   // no power: as before
+    var f = document.createDocumentFragment();
+    f.appendChild(h('span', { class: 'rg-math__see', 'aria-hidden': 'true' }, mathNodes(text, true)));
+    f.appendChild(h('span', { class: 'sr-only rg-math__say', text: words }));
+    return f;
+  }
   function rgRenderItem(body, v, item, P, open) {
     body.appendChild(h('h2', { class: 'rg-title', id: 'rg-title', tabindex: '-1', text: t('rg-progress', { n: v.number, count: v.count }) }));
     body.appendChild(h('p', { class: 'rg-part', id: 'rg-part', text: t(item.type === 'mc' ? 'rg-part-mc' : 'rg-part-cr', { n: item.credits }) }));
     var notes = h('div', { class: 'rg-notes' });
     if (v.calculator) notes.appendChild(h('p', { class: 'rg-note', id: 'rg-calc-item' }, h('span', { class: 'rg-note__icon', 'aria-hidden': 'true', text: '▦ ' }), t('rg-calc-item')));
-    if (v.grid) notes.appendChild(h('p', { class: 'rg-note', id: 'rg-grid-item' }, h('span', { class: 'rg-note__icon', 'aria-hidden': 'true', text: '▦ ' }), t('rg-grid-item')));
+    // (two lines that cross: the grid marks points and does not draw the lines, so the note says how to show them)
+    var cross = false;
+    if (v.grid) { try { var gfr = V.gridFrame(S.analyzeProblem(item.text)); cross = !!(gfr && gfr.ok && gfr.mode === 'cross'); } catch (e) { cross = false; } }
+    if (v.grid) notes.appendChild(h('p', { class: 'rg-note', id: 'rg-grid-item' }, h('span', { class: 'rg-note__icon', 'aria-hidden': 'true', text: '▦ ' }), t(cross ? 'rg-grid-cross' : 'rg-grid-item')));
     // the piece of credit the app can't check is said up front too: the student writes it on paper for her teacher
     var teach = item.type === 'cr' ? rgTeacherWords(RG.credit(item, null)) : '';
     if (teach) notes.appendChild(h('p', { class: 'rg-note rg-note--teacher', id: 'rg-teacher-note' }, h('span', { class: 'rg-note__icon', 'aria-hidden': 'true', text: '✎ ' }), teach));
@@ -8703,14 +8720,14 @@
     if (sheet) body.appendChild(sheet);
     if (item.type === 'mc') {
       // the question's own words, never the engine's text; the choices in the place the visit's seed gives each
-      body.appendChild(h('p', { class: 'rg-question story', id: 'rg-question' }, mathNodes(lang === 'es' && item.storyEs ? item.storyEs : item.story || '', true)));
+      body.appendChild(h('p', { class: 'rg-question story', id: 'rg-question' }, rgMath(lang === 'es' && item.storyEs ? item.storyEs : item.story || '')));
       body.appendChild(h('p', { class: 'rg-ask', id: 'rg-ask', text: t('rg-mc-ask') }));
       var group = h('div', { class: 'rg-choices', id: 'rg-choices', role: 'group', 'aria-label': t('rg-choices-h'), 'aria-describedby': 'rg-question rg-ask' });
       rgOrder(item).forEach(function (orig, pos) {
         var c = item.choices[orig], tried = !!P.tried[pos], mine = !!(P.last && P.last.right && P.last.pos === pos), off = tried || v.right;
         var b = h('button', { type: 'button', class: 'rg-choice' + (mine ? ' is-right' : tried ? ' is-tried' : ''), 'data-choice': String(pos), 'aria-disabled': off ? 'true' : null,
           onclick: function () { rgPick(pos); } },
-          h('span', { class: 'rg-choice__n', text: '(' + (pos + 1) + ')' }), h('span', { class: 'rg-choice__text' }, mathNodes(lang === 'es' && c.textEs ? c.textEs : c.text, true)));
+          h('span', { class: 'rg-choice__n', text: '(' + (pos + 1) + ')' }), h('span', { class: 'rg-choice__text' }, rgMath(lang === 'es' && c.textEs ? c.textEs : c.text)));
         if (mine) b.appendChild(h('span', { class: 'rg-choice__tag' }, h('span', { 'aria-hidden': 'true', text: '✓ ' }), t('rg-mc-yours')));
         else if (tried) b.appendChild(h('span', { class: 'rg-choice__tag' }, h('span', { 'aria-hidden': 'true', text: '↺ ' }), t('rg-mc-tried')));
         group.appendChild(b);
@@ -8720,7 +8737,7 @@
       if (words.length) {
         var fb = h('div', { class: 'rg-fb' + (P.last.right ? ' rg-fb--right' : ' rg-fb--look'), id: 'rg-fb', 'data-right': P.last.right ? 'true' : 'false' }, h('span', { class: 'rg-fb__icon' }, icon(P.last.right ? 'check' : 'look')));
         var col = h('div', { class: 'rg-fb__words' });
-        words.forEach(function (w) { col.appendChild(h('p', null, mathNodes(w, true))); });
+        words.forEach(function (w) { col.appendChild(h('p', null, rgMath(w))); });
         fb.appendChild(col);
         body.appendChild(fb);
       }
@@ -8740,9 +8757,11 @@
     if (E.earned.length) {
       var ul = h('ul', { class: 'rg-end__list' });
       E.earned.forEach(function (x) {
-        var li = h('li', { 'data-n': String(at[x.id] + 1) }, h('span', { class: 'rg-end__icon', 'aria-hidden': 'true', text: '✓ ' }), h('span', { text: t('rg-end-item', { n: at[x.id] + 1, earned: x.earned, of: x.of }) }));
-        // shown work that earned part of its credits: how it would likely be read ("... line 3 has one slip.")
+        // shown work that earned part of its credits: how it would likely be read ("Question 8: This would likely earn
+        // 3 of 4 credits: line 3 has one slip."). That sentence says the credits, so the row says them once.
         var best = RGS.best[x.id], am = best && x.earned < x.of ? RG.message(best, { when: 'after' }) : null;
+        var li = h('li', { 'data-n': String(at[x.id] + 1) }, h('span', { class: 'rg-end__icon', 'aria-hidden': 'true', text: '✓ ' }),
+          h('span', { text: am ? t('rg-end-item-n', { n: at[x.id] + 1 }) : t('rg-end-item', { n: at[x.id] + 1, earned: x.earned, of: x.of }) }));
         if (am) li.appendChild(h('span', { class: 'rg-end__after', text: ' ' + t(am.key, am.params) }));
         ul.appendChild(li);
       });

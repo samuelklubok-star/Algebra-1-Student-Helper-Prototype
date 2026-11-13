@@ -207,6 +207,7 @@
   function esData(text) {
     var t = String(text), m, q;
     if ((m = /^Find the correlation coefficient r for (.+?) and describe the association\s*(\.?)$/i.exec(t)) && !/[a-z]{2,}/i.test(m[1])) return 'Halla el coeficiente de correlación r de ' + m[1] + ' y describe la asociación' + m[2];
+    if ((m = /^Find the correlation coefficient r for (.+?) and describe the strength and direction of the association\s*(\.?)$/i.exec(t)) && !/[a-z]{2,}/i.test(m[1])) return 'Halla el coeficiente de correlación r de ' + m[1] + ' y describe la fuerza y la dirección de la asociación' + m[2];
     if ((m = new RegExp('^Find the (' + DATA_STAT_RE + ') (?:of|for) (.+?)\\s*\\.?$', 'i').exec(t)) && !/[a-z]{2,}/i.test(m[2])) return 'Halla ' + dataStatEs(m[1]) + ' de ' + m[2] + (/\.\s*$/.test(t) ? '.' : '');
     if ((m = /^Make an? (dot plot|histogram|box plot|scatter plot) of (.+?) with intervals (.+?)\.\s+(\S.*)$/i.exec(t)) && (q = dataQuestionEs(m[4]))) {
       return 'Haz un ' + DATA_PLOT_ES[m[1].toLowerCase()] + ' de ' + m[2] + ' con intervalos ' + m[3].replace(/,? and /, ' y ') + '. ' + q;
