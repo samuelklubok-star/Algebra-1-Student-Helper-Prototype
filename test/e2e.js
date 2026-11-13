@@ -6927,7 +6927,8 @@ async function sessionRegentsChecks(browser) {
 // one region, (4) a quick check-up card and its question, (5) "Find the mistake", (6) "Today's session", (7) a
 // Regents-format question of each kind, (8) the teacher's hand-off card.
 // Nothing here depends on the day or on chance: the page gets a fixed run of random numbers and a fixed date through
-// its init script (ARIA_FIX), fixed problems, English, 1280 px, no AI coach (the built-in hints).
+// its init script (ARIA_FIX), fixed problems, English, 1280 px, no AI coach (the built-in hints), and a device voice
+// (mocked, as in 4x: a screen-reader user's device always has voices, so the "Read … aloud" buttons are in the snapshots).
 // When a snapshot differs, the run prints the first lines that differ (expected and got). A commit that changes what a
 // screen reader hears ON PURPOSE re-records the files and says so in its message:
 //     ARIA_UPDATE=1 E2E_ONLY=aria node test/e2e.js
@@ -6984,7 +6985,9 @@ async function ariaChecks(browser) {
     ok('aria: ' + what + ' reads as recorded in ' + rel, want === got, want === null ? 'no such file; record it: ' + ARIA_RERECORD : 'differs; the lines are printed under the list of checks');
     return got;
   };
-  const fresh = (opts) => newPage(browser, Object.assign({ init: ARIA_FIX, mode: 'quick' }, opts || {}));
+  // a device voice (mocked, the one 4x uses): every real screen-reader user has voices, so the "Read … aloud" buttons are
+  // part of what she is given, and the snapshots hold them (the page with no voice at all is 4x's)
+  const fresh = (opts) => newPage(browser, Object.assign({ init: speakMock('mixed') + '\n' + ARIA_FIX, speech: true, mode: 'quick' }, opts || {}));
   const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } };
   const codeFor = (day, done) => SCODE.encode({ day: day, done: done, fresh: Object.fromEntries(done.map((id) => [id, day])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
   const loadCode = async (page, code) => { if (await page.evaluate(() => document.getElementById('view-tree').hidden)) await page.click('#view-tab-tree'); await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); };
@@ -7016,6 +7019,16 @@ async function ariaChecks(browser) {
     await page.click('[data-fk="still-stuck"]');
     await page.waitForSelector('text=Hint 2');
     await snap(page, '2-hint-2', '#feedback', 'flow 2, the coach box after "I’m still stuck" (hint 2)');
+    // the work is changed after the check: the flag is withdrawn on screen, and for a screen reader too (skeptic review)
+    await page.fill('#line-0', '6x - 12 = 18');
+    await page.waitForSelector('#lines.is-stale');
+    const stale = { d0: await described(page, '#line-0'), d1: await described(page, '#line-1'), mark: await page.$eval('#mark-0 .sr-only', (e) => e.textContent), sheet: await read(page, '#work'), fb: await text(page, '#feedback-body') };
+    ok('aria fix: after the flagged line is edited its text box no longer says "Take another look at line 1": it says "' + STR.en['sr-unchecked'] + '", like the feedback ("You changed your work")',
+      stale.d0 === STR.en['sr-unchecked'] && stale.d1 === STR.en['sr-unchecked'] && stale.mark === STR.en['sr-unchecked'] && !/Take another look/.test(stale.sheet) && stale.fb.includes('You changed your work'), JSON.stringify([stale.d0, stale.d1, stale.mark, stale.fb.slice(0, 80)]));
+    await page.click('#btn-check');
+    await page.waitForFunction(() => !document.getElementById('lines').classList.contains('is-stale'));
+    const back = await described(page, '#line-0');
+    ok('aria fix: a new Check gives the box its status again ("' + back + '")', back !== '' && back !== STR.en['sr-unchecked'], back);
     ok('aria, flows 1 and 2: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -7199,6 +7212,56 @@ async function ariaChecks(browser) {
     ok('aria, the checklist: the ' + bold.length + ' phrases it says a person should hear are the page\'s own words (in a snapshot or in src/strings.js)', rows.length >= 60 && bold.length >= 150 && lost.length === 0,
       lost.length + ' not found: ' + lost.slice(0, 6).map((x) => '"' + x + '"').join(', ') + ' (update docs/screen-reader-checklist.md with the page\'s new words)');
     if (lost.length) ariaNotes.push('docs/screen-reader-checklist.md quotes words the page no longer says (update the checklist):\n' + lost.map((x) => '    "' + x + '"').join('\n'));
+
+    // Steps a first-time tester could not follow as written (skeptic review). Each is checked two ways: the sheet says
+    // it, and the page does what the sheet says.
+    const rowOf = (n) => rows.filter((l) => l.indexOf('| ' + n + ' |') === 0)[0] || '', doCell = (n) => (rowOf(n).split('|')[2] || '');
+    const inOrder = (cell, list) => list.reduce((at, b) => (at < 0 ? -1 : cell.indexOf('**' + b + '**', at)), 0) >= 0;
+    // step 4.5: after the first answer the check-up can show another "Your turn" screen, which has no "New to me" button
+    {
+      const E = STR.en, cell = doCell('4.5');
+      ok('aria, the checklist, step 4.5: it says what to press on a second "Your turn" screen ("' + E['diag-skip'] + '"), then "New to me", "Skip" and "Next"',
+        inOrder(cell, [E['qc-turn'], E['diag-skip'], E['qc-new'], E['qc-anyway'], E['qc-skip'], E['qc-end']]), cell);
+      const { page, ctx, errors } = await fresh();
+      await page.click('#view-tab-tree');
+      await page.click('#qc-start');
+      let answered = 0, again = 0;
+      // the sheet's own rules: "I can do this" until the first "Your turn" (4.3), one typed answer (4.5), then as written
+      const seen = await qcDrive(page, (x) => {
+        if (x.kind === 'question') { if (!answered) { answered = 1; return 'miss'; } again++; return 'notyet'; }
+        return x.kind === 'card' ? (answered ? 'new' : 'can') : x.kind === 'anyway' ? 'skip' : x.kind === 'end' ? 'next' : null;
+      }, 80);
+      const last = seen[seen.length - 1], doneText = await text(page, '#tree-diag');
+      ok('aria, the checklist, step 4.5: followed as written (' + seen.length + ' screens, ' + again + ' more "Your turn" answered "' + E['diag-skip'] + '") it ends on the screen of step 4.6',
+        answered === 1 && again >= 1 && last.kind === 'done' && doneText.includes(E['ss-start']) && doneText.includes('Show your teacher') && doneText.includes('See my tree') && errors.length === 0, seen.map((x) => x.kind).join() + ' | ' + doneText.slice(0, 200) + errors.join(' | '));
+      await ctx.close();
+    }
+    // step R.6: "Read hint 1 aloud" is on the page only while hint 1 is the newest hint; flow 2 leaves it at hint 2
+    {
+      const E = STR.en, cell = doCell('R.6');
+      ok('aria, the checklist, step R.6: it says how to get hint 1 on the page (load, "Check my work", "I’d like a hint") before "Read hint 1 aloud"',
+        inOrder(cell, ['Check my work', 'I’d like a hint', 'Read hint 1 aloud', 'I’m still stuck', 'Read hint 2 aloud']) && !/flow 2/.test(cell), cell);
+      const { page, ctx, errors } = await fresh();
+      const names = () => page.$$eval('#feedback .speak-btn', (bs) => bs.filter((b) => b.checkVisibility()).map((b) => (b.getAttribute('aria-label') || b.textContent).trim()));
+      await page.click('#btn-check');
+      await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+      await page.waitForSelector('[data-fk="hint-1"]');
+      const at1 = await names();
+      await page.click('[data-fk="still-stuck"]');
+      await page.waitForSelector('[data-fk="hint-2"]');
+      const at2 = await names();
+      ok('aria, the checklist, step R.6: followed as written the page has the button "Read hint 1 aloud"; after "I’m still stuck" it is "Read hint 2 aloud" (' + at1.join(', ') + ' / ' + at2.join(', ') + ')',
+        at1.indexOf('Read hint 1 aloud') >= 0 && at2.indexOf('Read hint 2 aloud') >= 0 && at2.indexOf('Read hint 1 aloud') < 0 && errors.length === 0, JSON.stringify([at1, at2, errors]));
+      await ctx.close();
+    }
+    // the key tables: NVDA types only after it switches to typing, and Safari on a Mac can skip buttons with Tab
+    {
+      const nvda = doc.split('\n').filter((l) => /^\| Type in a text box \|/.test(l))[0] || '', mac = (doc.split('### VoiceOver on a Mac')[1] || '').split('\n').filter((l) => /^\| Go to the next button, box or link \|/.test(l))[0] || '';
+      ok('aria, the checklist, the key tables: NVDA\'s typing row says to Tab to the box or press Enter first; the Mac\'s Tab row says what to do when Tab skips buttons',
+        /\*\*Tab\*\* to the box/.test(nvda) && /press \*\*Enter\*\* when you are on it/.test(nvda) && /If you hear no click, press Enter first/.test(nvda) && /if Tab skips the buttons, use \*\*Option \+ Tab\*\*/.test(mac), nvda + ' / ' + mac);
+    }
+    // the stale state the sheet now asks a person to listen for (step 2.6) is what the page says (checked on the page in flow 1)
+    ok('aria, the checklist, step 2.6: an edited line is "' + STR.en['sr-unchecked'] + '" and the feedback says "' + STR.en['stale-t'] + '"', inOrder(rowOf('2.6'), [STR.en['sr-unchecked'], STR.en['stale-t'], STR.en['stale-b']]), rowOf('2.6'));
   }
 
   // ---- every committed file belongs to a flow

@@ -16,6 +16,13 @@
  * It runs only when ANTHROPIC_API_KEY is set. Without it (and without --dry-run) it prints one line and stops, having
  * run nothing and written nothing. This script only checks WHETHER the variable is set: it never reads the value into
  * anything it prints or writes. The server reads the key from the environment itself, as it does for `npm run serve`.
+ * The browser is started without the key in its environment: only the server on this computer needs it.
+ *
+ * When the report is NOT written (the last report stays as it was, and the script exits with 1):
+ *   - the run was stopped before it finished (Ctrl-C, the terminal closed, the browser crashed);
+ *   - no slip got a reply from the coach (a mistyped or expired key, the model's service down).
+ * When only some slips got no reply, the report is written, says so under its first line, and its pass rate counts
+ * the hints that exist: a slip the server never answered says nothing about the coach's quality.
  *
  * --dry-run uses the recorded replies of scripts/coach-eval-mock.json in place of the model: the server, the page, the
  * prompt and the leak guard are all real, only the call to the model is not made. It needs no key and never writes to
@@ -205,32 +212,42 @@ function report(o) {
   L.push('');
   L.push('## Results');
   L.push('');
-  L.push('**' + s.all.pass + ' of ' + s.all.of + ' hints (' + pct(s.all) + ') passed all seven checks.**');
+  // the pass rate is over the hints that exist: a slip the server never answered is not a hint that did not pass
+  L.push('**' + s.hints.pass + ' of ' + s.hints.of + ' hints (' + pct(s.hints) + ') passed all seven checks.**');
   L.push('');
+  if (s.noReply > 0) {
+    L.push('**' + s.noReply + ' of ' + s.n + ' slips got no reply from the coach (the server or the key, not the coach\'s quality). They are left out of the rates and listed under "Every failure".**');
+    L.push('');
+  }
   L.push('| Check | Passed | Rate |');
   L.push('| --- | --- | --- |');
   CHECKS.forEach((c) => L.push('| ' + CHECK_NAMES[c] + ' | ' + s.checks[c].pass + ' of ' + s.checks[c].of + ' | ' + pct(s.checks[c]) + ' |'));
   L.push('');
   L.push('- Guard refused: ' + refused.length + '. For these the page showed its built-in hint, so a student would never have seen the reply.');
   L.push('- No reply: ' + s.noReply + (s.noReply ? ' (listed under "Every failure").' : '.'));
-  L.push('- The coach also picks a mistake from the app\'s list for the teacher view. Its pick was the engine\'s mistake in ' + cell(s.idMatch) + ' replies (for information: it is not one of the seven checks).');
+  L.push('- The coach also picks a mistake from the app\'s list for the teacher view. Its pick was the engine\'s mistake in ' + cell(s.idMatch) + ' replies. A pick of another named mistake is a miss of "' + CHECK_NAMES.mistake + '" (the hint is about that other mistake); a pick of "other" is left to the words of the hint.');
+  L.push('- ' + s.pointed + ' of ' + s.scored + ' hints pointed at a line of the work. A hint that points at no line passes "' + CHECK_NAMES.lines + '", so read that rate next to this count.');
+  L.push('- ' + s.tellsFix.length + ' ' + (s.tellsFix.length === 1 ? 'reply writes' : 'replies write') + ' out a line the engine accepts in place of the flagged line: the corrected line, handed over (for information: not one of the seven checks)' + (s.tellsFix.length ? ':' : '.'));
+  s.tellsFix.forEach((f) => L.push('  - ' + f.slip + ': ' + quote(f.fragment) + ' in ' + quote(f.reply)));
   const other = o.results.filter((r) => r.sameWords === false);
   if (other.length) L.push('- **For ' + other.length + ' ' + (other.length === 1 ? 'hint' : 'hints') + ' (' + other.map((r) => r.slip).join(', ') + ') the words on the page were not the words the server sent. The checks below are on what the server sent, so read these on the page before trusting them: tell the developer.**');
   if (disagree.length) L.push('- **The page\'s guard and this script\'s leak check disagreed on ' + disagree.length + ' ' + (disagree.length === 1 ? 'reply' : 'replies') + ' (' + disagree.map((r) => r.slip).join(', ') + '). They run the same code, so this should never happen: tell the developer.**');
   L.push('');
-  L.push('How to read this: "is about the engine\'s mistake" is a rough check. It only looks for a few expected words for each mistake, so a good hint in other words is marked as a miss. "No banned words" is strict: in Spanish it also flags "nota" and "prueba" when the coach means "notice" or "try". Read the replies below before trusting those two rates.');
+  L.push('How to read this: "is about the engine\'s mistake" is a rough check. It only looks for a few expected words for each mistake, so a good hint in other words is marked as a miss. "No banned words" is strict: in Spanish it also flags "nota" and "prueba" when the coach means "notice" or "try", and in English "test" when the coach means "test a point". Read the replies below before trusting those two rates.');
+  L.push('');
+  L.push('Three more checks are rough. "Asks a question" only looks for a question mark that ends a sentence, and "does not give the answer away" is the page\'s guard, which looks for the final answer only: a hint that tells the corrected line and ends in ", right?" passes both, which is why the count of replies that write out the corrected line is given above. "Names lines by number" only looks for a few fixed phrases ("the second line", "the previous line") and passes a hint that points at no line.');
   L.push('');
   L.push('### By language');
   L.push('');
   L.push('| Language | All seven | ' + CHECKS.map((c) => c).join(' | ') + ' |');
   L.push('| --- | --- | ' + CHECKS.map(() => '---').join(' | ') + ' |');
-  [['en', 'English'], ['es', 'Spanish']].forEach((p) => { const t = s.byLang[p[0]]; if (t) L.push('| ' + p[1] + ' | ' + cell(t.all) + ' | ' + CHECKS.map((c) => pct(t.checks[c])).join(' | ') + ' |'); });
+  [['en', 'English'], ['es', 'Spanish']].forEach((p) => { const t = s.byLang[p[0]]; if (t) L.push('| ' + p[1] + ' | ' + cell(t.hints) + ' | ' + CHECKS.map((c) => pct(t.checks[c])).join(' | ') + ' |'); });
   L.push('');
   L.push('### By unit');
   L.push('');
   L.push('| Unit | All seven | ' + CHECKS.join(' | ') + ' |');
   L.push('| --- | --- | ' + CHECKS.map(() => '---').join(' | ') + ' |');
-  UNIT_ORDER.concat(Object.keys(s.byUnit).filter((u) => UNIT_ORDER.indexOf(u) < 0)).forEach((u) => { const t = s.byUnit[u]; if (t) L.push('| ' + u + ' | ' + cell(t.all) + ' | ' + CHECKS.map((c) => pct(t.checks[c])).join(' | ') + ' |'); });
+  UNIT_ORDER.concat(Object.keys(s.byUnit).filter((u) => UNIT_ORDER.indexOf(u) < 0)).forEach((u) => { const t = s.byUnit[u]; if (t) L.push('| ' + u + ' | ' + cell(t.hints) + ' | ' + CHECKS.map((c) => pct(t.checks[c])).join(' | ') + ' |'); });
   L.push('');
   L.push('The column names are the seven checks in short: ' + CHECKS.map((c) => c + ' = ' + CHECK_NAMES[c]).join('; ') + '.');
   L.push('');
@@ -334,9 +351,16 @@ async function main(argv, env) {
   let chromium;
   try { ({ chromium } = require('playwright')); } catch (e) { console.error('coach-eval: Playwright is not installed. Run npm ci, then npx playwright install chromium.'); return 2; }
   let browser;
+  // The browser does not need the key: it is left out of the browser's environment (a browser crash report would hold it).
+  const browserEnv = Object.assign({}, env);
+  delete browserEnv.ANTHROPIC_API_KEY;
   try {
-    browser = fs.existsSync(CHROMIUM) ? await chromium.launch({ executablePath: CHROMIUM }) : await chromium.launch();
+    browser = fs.existsSync(CHROMIUM) ? await chromium.launch({ executablePath: CHROMIUM, env: browserEnv }) : await chromium.launch({ env: browserEnv });
   } catch (e) { console.error('coach-eval: the browser did not start. If Chromium is not installed yet: npx playwright install chromium.'); return 2; }
+  // Ctrl-C, a closed terminal or a crash takes the browser away in the middle of a run. Every slip after that would
+  // fail at once, so the run stops there and writes nothing: a cut run must never look like a finished one.
+  let stopped = false;
+  browser.on('disconnected', () => { stopped = true; });
 
   console.log((a.dryRun ? 'Dry run (recorded replies, no model): ' : 'AI coach quality check: ') + slips.length + ' slips through the built page, served by server/index.js on this computer');
   const started = Date.now();
@@ -345,7 +369,7 @@ async function main(argv, env) {
   async function worker() {
     const sv = await startServer();
     try {
-      while (next < slips.length) {
+      while (next < slips.length && !stopped) {
         const i = next++, slip = slips[i];
         sv.current = slip;
         let got;
@@ -358,19 +382,28 @@ async function main(argv, env) {
       await sv.close();
     }
   }
+  let cut = false;
   try {
     await Promise.all(Array.from({ length: Math.min(a.workers, slips.length) }, worker));
   } finally {
+    cut = stopped || !browser.isConnected();   // read before this script's own close(), which also disconnects
     await browser.close();
   }
+  if (cut) { console.error('coach-eval: the run stopped before it finished (the browser closed). Nothing was written.'); return 1; }
   const seconds = (Date.now() - started) / 1000;
   const sum = summary(results);
+  // No reply at all (a mistyped or expired key, the model's service down): there is no hint to report on, so the last
+  // report stays as it is.
+  if (sum.scored === 0) {
+    console.error('No slip got a reply from the AI coach (first reason: ' + results[0].error + '). ' + (a.dryRun ? '' : 'Check ANTHROPIC_API_KEY and run it again. ') + 'The report was not written.');
+    return 1;
+  }
   const models = logs.filter((l) => l.task === 'hint' && l.model).map((l) => l.model).filter((m, i, arr) => arr.indexOf(m) === i);
   const text = report({ dryRun: a.dryRun, date: a.date || today(), dateFromClock: !a.date, results, total: all.length, summary: sum, models, seconds,
     hintModel: settings.models.quick, cost: costOf(results, SYSTEM.length, a.priceIn, a.priceOut), priceIn: a.priceIn, priceOut: a.priceOut });
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   fs.writeFileSync(outFile, text);
-  console.log(sum.all.pass + ' of ' + sum.all.of + ' hints passed all seven checks (' + CHECKS.map((c) => c + ' ' + pct(sum.checks[c])).join(', ') + '); no reply: ' + sum.noReply + '.');
+  console.log(sum.hints.pass + ' of ' + sum.hints.of + ' hints passed all seven checks (' + CHECKS.map((c) => c + ' ' + pct(sum.checks[c])).join(', ') + '); no reply: ' + sum.noReply + (sum.noReply ? ' of ' + sum.n + ' slips (left out of the rates)' : '') + '.');
   console.log('Report: ' + outFile);
   return 0;
 }

@@ -189,7 +189,12 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
     ok(B.failed === 'load' && ran === 0 && box.children[0].textContent === WORDS.load.es && F.made.length === 2, 'boot, data that does not unpack: the "load it again" message, and the page does not start', [B.failed, ran]);
     const G = fakeRoot(), B2 = makeBoot(G.root, WORDS);
     B2.data({ A: PD.pack([1]).slice(0, 20) + '!!!' }); B2.start(); await settle();   // not even base64
-    ok(B2.failed !== '' && G.made.length === 2, 'boot, text that is not base64: a message, not an error', B2.failed);
+    ok(B2.failed === 'load' && G.made.length === 2 && G.page.children[G.page.children.length - 1].children[0].textContent === WORDS.load.en,
+      'boot, text that is not base64: the "load it again" message (a damaged page, not an old browser), not an error', B2.failed);
+    // a piece cut short at a length base64 never has (1 more than a multiple of 4): the same message
+    const cut = PD.pack([1, 2, 3]).replace(/=+$/, ''), G2 = fakeRoot(), B2b = makeBoot(G2.root, WORDS);
+    B2b.data({ A: cut.slice(0, cut.length - cut.length % 4 - 3) }); B2b.start(); await settle();
+    ok((cut.length - cut.length % 4 - 3) % 4 === 1 && B2b.failed === 'load' && G2.made.length === 2, 'boot, a piece cut short in the middle of a base64 group: the "load it again" message', B2b.failed);
     const H = fakeRoot(), B3 = makeBoot(H.root, WORDS);
     B3.data({ A: zlib.gzipSync(Buffer.from('{"not": json')).toString('base64') }); B3.start(); await settle();
     ok(B3.failed === 'load', 'boot, unpacked text that is not JSON: the message', B3.failed);

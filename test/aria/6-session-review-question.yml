@@ -13,6 +13,7 @@
       - button "Simplify"
       - text: (x + 3)²
     - paragraph: Work it out on paper. Then type your final answer.
+    - button "Read the question aloud"
     - textbox "Your final answer":
       - /placeholder: Like x = 5
     - group "Insert a math symbol":

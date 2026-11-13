@@ -2010,7 +2010,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
         typeof root.Promise !== 'function' || typeof root.atob !== 'function' || typeof root.Uint8Array !== 'function') { fail('old'); return; }
     try {
       for (k in blobs) if (Object.prototype.hasOwnProperty.call(blobs, k)) { names.push(k); jobs.push(unpack(blobs[k])); }
-    } catch (e) { fail('old'); return; }
+    } catch (e) { fail('load'); return; }
     all = root.Promise.all(jobs);
     all.then(null, function () { fail('load'); });
   }
@@ -29932,7 +29932,9 @@ StepCheckBoot.add("app.js", (function () {
         if (st.icon) mark.appendChild(icon(st.icon));
         var note = null, noteSaid = false;
         said.push('mark-' + i);
-        if (line.status === 'wrong') {
+        if (state.stale) {
+          mark.appendChild(h('span', { class: 'sr-only', text: t('sr-unchecked') }));
+        } else if (line.status === 'wrong') {
           var span = state.lookSpan, part = span && span.level !== 'line' ? lookPartText(line.raw, span) : null;
           mark.appendChild(h('span', { class: 'sr-only', text: part ? t('sr-look-part', { n: i + 1, part: part }) : t('sr-look', { n: i + 1 }) }));
           note = t('note-look'); noteSaid = true;

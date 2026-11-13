@@ -10,12 +10,17 @@ out, without a new dependency, and still as one file plus the math.js line.
 
 | | Before | After | Target |
 |---|---:|---:|---:|
-| The file on disk ("raw") | 4,633.7 KB | 2,683.9 KB | 1,800 KB: **not met by 884 KB** |
-| The file gzipped (what a web server that compresses sends) | 1,113.0 KB | 886.7 KB | |
+| The file on disk ("raw") | 4,633.7 KB | 2,694.7 KB | 1,800 KB: **not met by 895 KB** |
+| The file gzipped (what a web server that compresses sends) | 1,113.0 KB | 889.7 KB | |
 | Wait until Check is usable, from our own server (`server/index.js`) | 25.7 s (25.6 to 25.7) | 6.5 s (6.5 to 6.5) | 3 s: **not met by 3.5 s** |
 | The same wait from a host that compresses (gzip) | 7.7 s (7.6 to 7.7) | 6.5 s | |
 | The same wait from a host that does not compress | 25.7 s | 15.8 s (15.7 to 15.8) | |
 | Until the page's frame is on screen (title, tabs, the work panel) | 1.3 s | 1.2 s | |
+
+The two sizes in the After column are the page as it stands at the end of Part 4, with Regents practice (Part 3), the
+screen-reader step and the fixes from the review merged in. Those came after the load times were measured and added
+10.8 KB (3 KB gzipped): the waits in the table are for a page that much smaller, which is about 0.02 s less on this
+connection. `npm test` fails when this file's sizes are not the recorded ones (`test/size.js`).
 
 1 KB is 1,024 bytes. Each wait is the median of five cold loads (nothing cached), with the range in brackets, in
 Chromium with the network held to 1.6 Mbps down, 750 kbps up and 563 ms of delay per request ("Slow 4G") and the
@@ -24,16 +29,16 @@ other work while these ran; the times barely moved between runs because almost a
 run `node scripts/load-time.js` again on a quiet machine before quoting them.
 
 Why the first row of waits changed so much: until this step `server/index.js` sent the page uncompressed, all
-4,633.7 KB of it. It now gzips the page for every browser that reads gzip (all of them do), so 887 KB cross the network
+4,633.7 KB of it. It now gzips the page for every browser that reads gzip (all of them do), so 890 KB cross the network
 instead.
 
 ## What changed
 
 1. **The data is packed.** The practice problems, check-up items, worked examples, Regents-format questions, the skill
-   map and the rest (13 pieces, 1,701.9 KB as plain text) are gzipped when the page is built and written into the page
-   as text (376.5 KB). The browser unpacks them itself with a built-in tool (`DecompressionStream`). Nothing is fetched,
+   map and the rest (13 pieces, 1,713.2 KB as plain text) are gzipped when the page is built and written into the page
+   as text (377.3 KB). The browser unpacks them itself with a built-in tool (`DecompressionStream`). Nothing is fetched,
    stored or sent: the data is still inside the one file.
-2. **The page's own code goes in without its comments** (611 KB of notes for programmers). The source files keep
+2. **The page's own code goes in without its comments** (620 KB of notes for programmers). The source files keep
    every comment. The tool that takes them out does not trust itself: for every file, the JavaScript engine (V8, the
    one in Chrome) must compile the code with the comments blanked into exactly the same program, byte for byte, or
    that file goes into the page untouched. All 30 files pass today.
@@ -62,41 +67,41 @@ itself, about what it adds to the download; "unpacked" is a data piece's size as
 
 | Piece | Kind | In the file (KB) | Gzipped alone (KB) | Unpacked (KB) | Share of the file |
 |---|---|---:|---:|---:|---:|
-| engine.js | code | 597.5 | 162.0 |  | 22.3% |
-| app.js | code | 486.0 | 124.1 |  | 18.1% |
-| strings.js | code | 235.2 | 66.5 |  | 8.8% |
+| engine.js | code | 597.5 | 162.0 |  | 22.2% |
+| app.js | code | 490.3 | 125.2 |  | 18.2% |
+| strings.js | code | 236.0 | 66.6 |  | 8.8% |
 | StepCheckProblemPool (packed) | data | 136.2 | 102.6 | 605.2 | 5.1% |
 | tree-explorer.js | code | 105.1 | 27.5 |  | 3.9% |
 | visuals.js | code | 93.7 | 25.7 |  | 3.5% |
-| style.css | styles | 92.5 | 17.8 |  | 3.4% |
+| style.css | styles | 93.0 | 18.0 |  | 3.5% |
 | explore.js | code | 78.7 | 21.2 |  | 2.9% |
 | steps.js | code | 76.9 | 19.7 |  | 2.9% |
-| StepCheckRegentsItems (packed) | data | 69.4 | 52.2 | 433.4 | 2.6% |
-| problems.js | code | 68.7 | 16.8 |  | 2.6% |
+| StepCheckRegentsItems (packed) | data | 70.2 | 52.8 | 444.6 | 2.6% |
+| problems.js | code | 68.7 | 16.8 |  | 2.5% |
 | pictures.js | code | 58.9 | 16.6 |  | 2.2% |
-| StepCheckDiagnosticItems (packed) | data | 47.1 | 35.5 | 203.2 | 1.8% |
+| StepCheckDiagnosticItems (packed) | data | 47.1 | 35.5 | 203.2 | 1.7% |
 | speak.js | code | 44.7 | 12.8 |  | 1.7% |
-| regents.js | code | 35.1 | 10.0 |  | 1.3% |
-| session.js | code | 33.0 | 9.2 |  | 1.2% |
+| regents.js | code | 38.0 | 10.7 |  | 1.4% |
+| session.js | code | 33.0 | 9.3 |  | 1.2% |
 | StepCheckSkillMap (packed) | data | 31.6 | 23.8 | 98.5 | 1.2% |
 | diagnostic.js | code | 28.4 | 7.4 |  | 1.1% |
-| examples.js | code | 27.8 | 7.7 |  | 1.0% |
+| examples.js | code | 28.1 | 7.7 |  | 1.0% |
 | tree-explorer.css | styles | 27.6 | 6.0 |  | 1.0% |
 | StepCheckExamplesPool (packed) | data | 27.0 | 20.4 | 171.2 | 1.0% |
-| find.js | code | 25.5 | 7.3 |  | 1.0% |
+| find.js | code | 25.5 | 7.3 |  | 0.9% |
 | progress.js | code | 23.7 | 6.6 |  | 0.9% |
 | fading.js | code | 23.5 | 6.9 |  | 0.9% |
 | pictures.css | styles | 19.7 | 4.8 |  | 0.7% |
 | StepCheckExamplesData (packed) | data | 19.0 | 14.3 | 53.2 | 0.7% |
 | which.js | code | 17.7 | 5.2 |  | 0.7% |
-| review.js | code | 15.7 | 4.7 |  | 0.6% |
+| review.js | code | 16.9 | 5.0 |  | 0.6% |
 | StepCheckWarmups (packed) | data | 14.2 | 10.7 | 37.1 | 0.5% |
 | StepCheckSkillMapEs (packed) | data | 12.6 | 9.5 | 33.6 | 0.5% |
 | the page's own HTML (frame, tags) | html | 11.9 | 3.3 |  | 0.4% |
 | glossary.js | code | 11.9 | 3.7 |  | 0.4% |
 | clicked.js | code | 11.8 | 4.1 |  | 0.4% |
 | savecode.js | code | 10.0 | 3.5 |  | 0.4% |
-| tree-config.js | code | 9.4 | 3.3 |  | 0.4% |
+| tree-config.js | code | 9.5 | 3.3 |  | 0.4% |
 | StepCheckGlossaryData (packed) | data | 8.5 | 6.4 | 22.6 | 0.3% |
 | game.js | code | 8.1 | 2.8 |  | 0.3% |
 | pictures-config.js | code | 8.0 | 2.8 |  | 0.3% |
@@ -111,18 +116,18 @@ itself, about what it adds to the download; "unpacked" is a data piece's size as
 | skills (built from the skill map) | code | 0.4 | 0.2 |  | 0.0% |
 | start (one line) | code | 0.0 | 0.0 |  | 0.0% |
 
-- code: 2155.2 KB in the file in 31 pieces (80.3%), 585.2 KB gzipped piece by piece
-- data: 376.5 KB in the file in 13 pieces (14.0%), 284.0 KB gzipped piece by piece
-- styles: 139.9 KB in the file in 3 pieces (5.2%), 28.6 KB gzipped piece by piece
+- code: 2164.7 KB in the file in 31 pieces (80.3%), 587.6 KB gzipped piece by piece
+- data: 377.3 KB in the file in 13 pieces (14.0%), 284.5 KB gzipped piece by piece
+- styles: 140.4 KB in the file in 3 pieces (5.2%), 28.8 KB gzipped piece by piece
 - html: 11.9 KB in the file in 1 piece (0.4%), 3.3 KB gzipped piece by piece
-- total: 2683.9 KB raw (2748307 bytes), 886.7 KB gzipped as one file (908002 bytes)
+- total: 2694.7 KB raw (2759368 bytes), 889.7 KB gzipped as one file (911065 bytes)
 - not counted in a piece: 349 bytes
 
 Before this step the same four kinds were: code 2,758.3 KB, data 1,721.7 KB, styles 139.9 KB, HTML 13.7 KB.
 
 ## Why the targets are not met, and what the next step would cost
 
-**1,800 KB.** The page's own code is now 2,155 KB of the 2,684 KB. Everything that could be done without touching
+**1,800 KB.** The page's own code is now 2,165 KB of the 2,695 KB. Everything that could be done without touching
 the code's form is done. Left in on purpose: 14 KB of comments in the style sheets. The ways down from here, each
 one the owner's call:
 
@@ -145,7 +150,7 @@ actually shorten the wait:
   check-up items) could sit at the end of the file and be added once they arrive. The hand-written problems would be
   usable after about 5 s (an estimate). This changes how four modules read their data: several days, with care.
 - **Host the page somewhere that compresses better.** A host that serves Brotli would send roughly 700 KB instead of
-  887 KB (an estimate; Brotli is not in the browser's unpacking tool, so it cannot be used inside the file).
+  890 KB (an estimate; Brotli is not in the browser's unpacking tool, so it cannot be used inside the file).
 
 ## How to measure again
 
@@ -157,22 +162,27 @@ node scripts/load-time.js            # five cold loads each way on the slow prof
 node scripts/load-time.js --page path/to/an/older/standalone.html   # the same for an older build
 ```
 
-`test/size.js` fails when the page grows more than 50 KB past the recorded size (2,683.9 KB now). It prints the target
-line ("target 1,800 KB: not met by 884 KB") and never fails on it.
+`test/size.js` fails when the page grows more than 50 KB past the recorded size (2,694.7 KB now). It prints the target
+line ("target 1,800 KB: not met by 895 KB") and never fails on it. It also fails when this file or the README's line
+on page size no longer quotes the recorded sizes, so a re-recorded size cannot leave these numbers behind: after
+`node test/size.js --record`, put the new sizes in the table at the top, paste the output of
+`node scripts/size-report.js --md` over the table of pieces, and change the README's line.
 
 ## What was checked
 
-- `test/build.js` (236 checks, in `npm test`): each data piece packs and unpacks to the same value and is its file; the
+- `test/build.js` (237 checks, in `npm test`): each data piece packs and unpacks to the same value and is its file; the
   built pages hold each piece once; the modules stand in the order they always ran in; the start of the page with
-  data that arrives, a browser too old, and data that does not unpack; the comment tool on 17 hard cases (`//` inside
+  data that arrives, a browser too old, and data that does not unpack (not gzip, not JSON, or damaged so that it is not even base64: each gets "load it
+  again", never "too old"); the comment tool on 17 hard cases (`//` inside
   strings, web addresses, regular expressions, template text) and V8's check noticing one changed character.
 - Browser checks (`E2E_ONLY=size node test/e2e.js`, 61 checks): the page works after its start (type and check a
   problem, the tree tab, a Regents question, Spanish); the frame is on screen before the data is ready; with
   `DecompressionStream` taken away the message shows in English and Spanish, at 320 px, dark and forced colors, with no
   error; every data piece unpacked in the browser has the same fingerprint (SHA-256) as its file in `data/`; the server
   sends the page gzipped; nothing is stored or sent.
-- `test/server.js`: the page is gzipped only for a client that asks, is the same page after unzipping, and a rebuilt
-  page is never served from the old copy.
+- `test/server.js`: the page is gzipped only for a client that asks (one that names gzip only to refuse it,
+  `gzip;q=0`, gets the plain page), is the same page after unzipping, and a rebuilt page is never served from the old
+  copy.
 
 ## For a person to check
 

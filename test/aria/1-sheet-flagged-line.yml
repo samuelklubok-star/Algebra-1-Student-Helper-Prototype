@@ -5,7 +5,7 @@
   - paragraph:
     - button "Solve"
     - text: 3x + 5x + 4 = 20
-  - paragraph: Read aloud needs a voice on this device. Your teacher can add one in settings.
+  - button "Read the problem aloud"
   - list "Your steps":
     - listitem:
       - text: Take another look at line 1, at 2.

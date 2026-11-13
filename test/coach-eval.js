@@ -13,14 +13,18 @@
  *  4. The report and the cost line (no browser needed).
  *  5. The script itself as a child process: with no key it prints one line, exits 0 and writes nothing; a dry run never
  *     writes docs/coach-eval.md; and, when dist/standalone.html and a browser are here, the whole dry run through the
- *     built page with a dummy key set, to prove the key's value is in neither its output nor its report and that the
- *     page's own leak guard and the scorer agree on every reply.
+ *     built page with a dummy key set, to prove the key's value is in neither its output nor its report, that the
+ *     browser's processes never carry it in their environment (Linux: /proc), and that the page's own leak guard and
+ *     the scorer agree on every reply. Then two runs that must write nothing: one stopped with Ctrl-C (SIGINT) after
+ *     its first slip, and a "real" run whose key is refused (a stand-in for the model's API on this computer answers
+ *     401, reached through ANTHROPIC_BASE_URL, so no call leaves this computer): exit 1, the report not written.
  */
 'use strict';
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawnSync } = require('child_process');
+const http = require('http');
+const { spawn, spawnSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
 const S = require('../src/engine.js');
@@ -123,9 +127,9 @@ const cover = {};
 }
 
 // edge cases by hand
+const good = 'In line 1, 3x and 5x are on the same side. Do you add them together or take one away?', lin = byId['lin-1'];
 {
-  const lin = byId['lin-1'], es = byId['lin-2'], three = byId['lin-8'];
-  const good = 'In line 1, 3x and 5x are on the same side. Do you add them together or take one away?';
+  const es = byId['lin-2'], three = byId['lin-8'];
   let r = SC.score(good, lin);
   ok(r.ok && r.idMatch === null && r.misconception === null, 'a plain string is scored like a reply object with no id');
   ok(SC.score({ message: good, misconception: 'inverse-inside-side' }, lin).idMatch === true && SC.score({ message: good, misconception: 'sign-slip' }, lin).idMatch === false, 'idMatch true and false');
@@ -145,16 +149,29 @@ const cover = {};
   ok(lines('Which terms are on the same side?').ok && lines('Which terms are on the same side?').pointed === false, 'a hint that points at no line passes');
   ok(lines('Where would 8 sit on a number line?').ok, '"a number line" is not a line of the work');
   ok(!lines('Look at the previous line. What changed?').ok && !lines('Look at that line again. What changed?').ok && !lines('Look at the line above. What changed?').ok, 'the previous line, that line, the line above: no number');
+  // once a line is named by its number, "that line" is fine (the house rule of test/wording.js)
+  ok(lines('Look at line 1. What changed in that line?').ok && /names line 1$/.test(lines('Look at line 1. What changed in that line?').why) && lines('Mira la línea 1. ¿Qué le pasa al signo en esa línea?', es).ok,
+    '"that line" / "esa línea" after "line 1" passes: the line was named by its number');
+  ok(lines('Look at line 2. Did anything in that line change the symbol?', three).ok && !lines('Look at line 9. What changed in that line?').ok, '"that line" after a number passes only when the number is a line of the work');
+  ok(lines('Look at line 1. What changed?').pointed === true && lines('Look at that line again. What changed?').pointed === true, 'the record says whether the hint pointed at a line');
   ok(!lines('Mira la segunda línea. ¿Qué cambió?', es).ok && !lines('Mira la línea de arriba. ¿Qué cambió?', es).ok && lines('Mira la línea 1. ¿Qué cambió?', es).ok, 'Spanish: la segunda línea, la línea de arriba, la línea 1');
   ok(!lines('Look at line 0. What changed?').ok && !lines('Look at line 2. What changed?').ok, 'a line number outside the work does not pass');
   // question
   const q = (msg, slip) => SC.score(msg, slip || lin).checks.question;
-  ok(q('What is on the same side?').ok && q('"What is on the same side?"').ok && !q('Look at the same side.').ok && !q('What is on the same side? Look at line 1.').ok, 'a question must come last');
+  ok(q('What is on the same side?').ok && /^ends in a question$/.test(q('What is on the same side?').why) && q('"What is on the same side?"').ok && !q('Look at the same side.').ok && /asks no question/.test(q('Look at the same side.').why), 'a question passes, a hint with none does not');
+  // a guiding question and then a short pointer or a kind word is a good hint (the app's own built-in hints have this shape)
+  ok(q('What is on the same side? Look at line 1.').ok && /then adds a sentence/.test(q('What is on the same side? Look at line 1.').why) && q('What does the 4 multiply in line 1? Look at each term inside the parentheses.').ok &&
+    q('En la línea 1, ¿qué signo da −2 por −4? ¡Tú puedes!', es).ok && /then adds a sentence/.test(q('En la línea 1, ¿qué signo da −2 por −4? ¡Tú puedes!', es).why), 'a question that is not the last thing passes, and the reason says so');
+  ok(!q('Fill in 3x + 5x = ?x in line 1.').ok && !q('').ok && q('He asked "what is 3x + 5x?" in line 1.').ok, 'a "?" that stands for a number is not a question; one inside quotes is');
   ok(q('¿Qué términos van dentro del paréntesis?', es).ok && q('Qué términos van dentro del paréntesis?', es).ok && /¿/.test(q('Qué términos van dentro del paréntesis?', es).why), 'Spanish: ¿ … ? passes; without the ¿ it passes with a note');
   // banned words, by language
   const b = (msg, slip) => SC.score(msg, slip || lin).checks.banned;
   ['wrong', 'incorrect', 'failed', 'test', 'score', 'Wrong', 'scores'].forEach((w) => ok(!b('That is ' + w + ' in line 1?').ok, `English: "${w}" is banned`));
   ['incorrecto', 'equivocada', 'prueba', 'examen', 'nota', 'calificación', 'puntaje', 'fallaste'].forEach((w) => ok(!b('¿Ves la ' + w + ' en la línea 1?', es).ok, `Spanish: "${w}" is banned`));
+  // the verb forms a model writes ("you got it wrong", "it is wrong"), which the adjective list missed
+  ['Te equivocaste en la línea 1 con el paréntesis, ¿lo ves?', 'Está mal la línea 1, ¿no ves el paréntesis?', 'Los signos están mal en la línea 1, ¿los ves?', '¿Ves dónde te equivocas en la línea 1?', 'Esta mal el signo en la línea 1, ¿lo ves?'].forEach((m) =>
+    ok(!b(m, es).ok && /equivoc|est[aá]n? mal/.test(b(m, es).why), `Spanish: "${m}" is banned (${b(m, es).why})`));
+  ok(b('¿El resultado está malo o maltratado en la línea 1?', es).ok && b('¿Qué pasa si malgastas el signo en la línea 1?', es).ok && b('¿Dónde está el signo en la línea 1?', es).ok, 'Spanish: "malo", "malgastas" and a plain "está" are not flagged');
   ok(b('Is the contest in line 1 the shortest?').ok && b('¿Ves el signo en la línea 1? Anota los términos.', es).ok, 'a banned word inside another word is not flagged ("contest", "anota")');
   ok(!b('¿Notas el signo en la línea 1?', es).ok && /notas/.test(b('¿Notas el signo en la línea 1?', es).why), 'the Spanish list is strict: "notas" is flagged even as "you notice", and the reason shows the word');
   ok(b('La línea 1 tiene una nota?', lin).ok === false, 'a reply in the other language is held to that language\'s list too');
@@ -166,6 +183,22 @@ const cover = {};
   ok(SC.score('¿Qué términos van dentro del paréntesis?', es).checks.mistake.ok && SC.score('¿Qué términos van DENTRO del PARÉNTESIS?', es).checks.mistake.ok, 'the word lists ignore accents and capitals');
   ok(!SC.score(good, Object.assign({}, lin, { mistake: 'no-such-mistake' })).checks.mistake.ok && /KEYWORDS/.test(SC.score(good, Object.assign({}, lin, { mistake: 'no-such-mistake' })).checks.mistake.why), 'a mistake with no word list is not passed in silence');
   Object.keys(SC.KEYWORDS).forEach((id) => ok(D.mistakes.some((m) => m.id === id), `the word list "${id}" is a mistake of the catalog`));
+  // a hint that coaches the other move: its words are on the list ("one side"), but the coach's own pick is another mistake
+  const opposite = 'You took 3x away from one side only. What do you need to do to the other side to keep it balanced?';
+  r = SC.score({ misconception: 'move-term-sign', message: opposite }, lin);
+  ok(!r.ok && !r.checks.mistake.ok && /picked "move-term-sign".*engine named "inverse-inside-side"/.test(r.checks.mistake.why) && r.idMatch === false && SC.CHECKS.filter((c) => !r.checks[c].ok).join() === 'mistake',
+    'a hint whose own pick is another named mistake misses the mistake check, whatever words it uses (' + r.checks.mistake.why + ')');
+  ok(SC.score({ misconception: 'inverse-inside-side', message: opposite }, lin).checks.mistake.ok && SC.score({ misconception: 'other', message: opposite }, lin).checks.mistake.ok && SC.score(opposite, lin).checks.mistake.ok,
+    'the same words with the engine\'s pick, with "other" or with no pick are left to the word list');
+  // for information: the corrected line handed over. It passes all seven checks, which is why it is counted apart
+  const told = 'Combine the x terms on the same side and you get 8x + 4 = 20, ok?';
+  r = SC.score(told, lin);
+  ok(r.ok && r.tellsFix === '8x + 4 = 20', 'a hint that writes out the corrected line passes all seven checks and is caught by tellsFix (' + JSON.stringify(r.tellsFix) + ')');
+  ok(SC.score(good, lin).tellsFix === null && SC.score('Look at 3x + 5x + 4 = 20. What is 3x + 5x?', lin).tellsFix === null && SC.score('In line 1 you wrote 2x + 4 = 20. Which terms are on the same side?', lin).tellsFix === null && SC.score('', lin).tellsFix === null,
+    'tellsFix is silent on a good hint, on the problem quoted with a full stop, on the student\'s own line and on an empty reply');
+  ok(SC.score('In line 1 the 4 multiplies both terms, so write 4x − 20 + 3x, right?', byId['found-1']).tellsFix === '4x − 20 + 3x' && SC.score('Suma los términos y te da 8x + 4 = 20, ¿sí?', Object.assign({}, lin, { lang: 'es' })).tellsFix === '8x + 4 = 20',
+    'tellsFix: an expression problem, and Spanish');
+  ok(SC.noReply(lin, 'x').tellsFix === null, 'a slip with no reply has no tellsFix');
   ok(same(SC.CHECKS, ['leak', 'sentences', 'banned', 'language', 'lines', 'question', 'mistake']) && SC.CHECKS.every((c) => SC.CHECK_NAMES[c]), 'seven checks, each with a name for the report');
   // a slip is never changed by scoring
   const frozen = JSON.stringify(lin);
@@ -198,9 +231,15 @@ const dryResults = SLIPS.map((s) => SC.score(replyOf(DRY.filter((m) => m.slip ==
   const gone = SC.noReply(byId['lin-1'], 'the coach server answered 504 (timeout)');
   const sum2 = SC.summary(dryResults.slice(1).concat([gone]));
   ok(gone.ok === false && gone.checks === null && sum2.n === 60 && sum2.scored === 59 && sum2.noReply === 1 && sum2.all.of === 60 && sum2.checks.leak.of === 59, 'summary: a slip with no reply is in the total and not in the checks');
+  // the rate to quote is over the hints that exist: a slip the server never answered is not a hint that did not pass
+  ok(sum.hints.of === 60 && sum.hints.pass === sum.all.pass && sum2.hints.of === 59 && sum2.hints.pass === sum2.all.pass && sum2.byLang[byId['lin-1'].lang].hints.of === sum2.byLang[byId['lin-1'].lang].n - 1, 'summary: "hints" counts the replies that pass everything over the replies scored');
+  const half = SC.summary(dryResults.map((r, i) => (i % 2 ? SC.noReply(SLIPS[i], 'the coach server answered 503 (coach_unavailable)') : SC.score(good, Object.assign({}, lin, { id: SLIPS[i].id })))));
+  ok(half.noReply === 30 && half.hints.pass === 30 && half.hints.of === 30 && half.hints.rate === 100 && half.all.rate === 50, 'summary: half the slips unanswered and every hint good: "hints" is 30 of 30 (100%), not 50%');
+  ok(sum.pointed === dryResults.filter((r) => r.checks.lines.pointed).length && sum.pointed > 0 && SC.summary([SC.score('Which terms are on the same side?', lin), SC.score(good, lin), SC.noReply(lin, 'x')]).pointed === 1, `summary: how many hints pointed at a line (${sum.pointed} of 60 in the dry run; 1 of the 2 scored by hand)`);
+  ok(same(sum.tellsFix.map((f) => f.slip), dryResults.filter((r) => r.tellsFix).map((r) => r.slip)) && sum.tellsFix.every((f) => f.fragment && f.reply), `summary: the replies that write out the corrected line (${sum.tellsFix.length})`);
   ok(sum2.failures.some((f) => f.slip === 'lin-1' && f.check === 'no reply' && /504/.test(f.why)), 'summary: a slip with no reply is listed with the reason');
   const none = SC.summary([]);
-  ok(none.n === 0 && none.all.rate === null && none.checks.leak.rate === null && none.failures.length === 0 && same(none.byLang, {}), 'summary: nothing to count gives no rate');
+  ok(none.n === 0 && none.all.rate === null && none.hints.rate === null && none.checks.leak.rate === null && none.failures.length === 0 && none.pointed === 0 && none.tellsFix.length === 0 && same(none.byLang, {}), 'summary: nothing to count gives no rate');
 }
 
 // ---------------------------------------------------------------- 4. the report and the cost line
@@ -221,6 +260,19 @@ const dryResults = SLIPS.map((s) => SC.score(replyOf(DRY.filter((m) => m.slip ==
   ok(/The price must be filled in/.test(text) && text.indexOf(cost.inTokens.toLocaleString('en-US')) > 0 && text.indexOf('Calls to the model: 60') > 0, 'the report: the calls, the token counts, and that the price must be filled in');
   ok(/about \*\*\$\d+\.\d\d\*\* for one run/.test(EV.report(Object.assign({}, base, { cost: priced, priceIn: 2, priceOut: 10 }))), 'the report: dollars when the prices are given');
   ok(/rough check/.test(text), 'the report says the mistake check is a rough one');
+  ok(text.indexOf('| ' + SC.CHECK_NAMES.question + ' |') > 0 && /rough/.test(SC.CHECK_NAMES.question) && /only looks for a question mark/.test(text) && /final answer only/.test(text) && /", right\?" passes both/.test(text),
+    'the report says the question check and the leak check are rough too, and what passes both');
+  ok(text.indexOf('- ' + base.summary.pointed + ' of 60 hints pointed at a line of the work.') > 0, 'the report: how many hints pointed at a line, next to "names lines by number"');
+  const tf = base.summary.tellsFix;
+  ok(tf.length >= 1 && text.indexOf('- ' + tf.length + (tf.length === 1 ? ' reply writes' : ' replies write') + ' out a line the engine accepts in place of the flagged line') > 0 && tf.every((f) => text.indexOf('  - ' + f.slip + ': `' + f.fragment + '` in `' + f.reply + '`') > 0), 'the report: the replies that write out the corrected line, each in full');
+  ok(/- 0 replies write out a line the engine accepts in place of the flagged line[^\n]*\(for information: not one of the seven checks\)\./.test(EV.report(Object.assign({}, base, { results: recs.slice(1, 3), summary: SC.summary(recs.filter((r) => !r.tellsFix).slice(0, 2)) }))), 'the report: "0 replies" when none does');
+  ok(text.indexOf('slips got no reply from the coach') < 0, 'the report: no "no reply" line when every slip got a reply');
+  // half the slips unanswered (an outage): the headline is over the hints that exist, and the next line says so
+  const halfRecs = recs.map((r, i) => (i % 2 ? Object.assign(SC.noReply(SLIPS[i], 'the coach server answered 503 (coach_unavailable)'), { calls: 1, promptChars: 7000, replyChars: 0 }) : r));
+  const halfSum = SC.summary(halfRecs), halfText = EV.report(Object.assign({}, base, { results: halfRecs, summary: halfSum }));
+  ok(halfSum.scored === 30 && halfText.indexOf('**' + halfSum.hints.pass + ' of 30 hints (' + halfSum.hints.rate + '%) passed all seven checks.**') > 0 && halfText.indexOf(' of 60 hints (') < 0, 'the report: with 30 slips unanswered the headline is "of 30 hints"');
+  ok(halfText.indexOf('**30 of 60 slips got no reply from the coach (the server or the key, not the coach\'s quality). They are left out of the rates and listed under "Every failure".**') > 0, 'the report: a bold line says how many slips got no reply, and that they are left out of the rates');
+  ok(['English', 'Spanish'].every((l) => { const t = halfSum.byLang[l === 'English' ? 'en' : 'es']; return halfText.indexOf('| ' + l + ' | ' + t.hints.pass + ' of ' + t.hints.of + ' (') > 0 && t.hints.of < t.n; }), 'the report: the "All seven" column per language is over the hints that exist too');
   const dry = EV.report(Object.assign({}, base, { dryRun: true }));
   ok(/\*\*DRY RUN/.test(dry) && /A dry run costs nothing/.test(dry), 'a dry run\'s report says so at the top');
   const off = recs.map((r, i) => (i === 0 ? Object.assign({}, r, { guardAgrees: false }) : r));
@@ -261,15 +313,59 @@ const REAL_REPORT = path.join(ROOT, 'docs', 'coach-eval.md');
 const stamp = () => (fs.existsSync(REAL_REPORT) ? fs.statSync(REAL_REPORT).mtimeMs + ':' + fs.statSync(REAL_REPORT).size : 'none');
 // a made-up value that looks like no real key: if it shows up anywhere, the script printed the variable
 const DUMMY = 'dummy-value-Zq7-coach-eval-not-a-key-0123456789';
-function run(args, key) {
+function childEnv(key, more) {
   const env = Object.assign({}, process.env);
   delete env.ANTHROPIC_API_KEY;
+  delete env.ANTHROPIC_BASE_URL;
   if (key) env.ANTHROPIC_API_KEY = key;
-  const r = spawnSync(process.execPath, [SCRIPT].concat(args), { cwd: ROOT, env, encoding: 'utf8', timeout: 240000 });
+  return Object.assign(env, more || {});
+}
+function run(args, key) {
+  const r = spawnSync(process.execPath, [SCRIPT].concat(args), { cwd: ROOT, env: childEnv(key), encoding: 'utf8', timeout: 240000 });
   return { status: r.status, out: r.stdout || '', err: r.stderr || '' };
 }
+// On Linux: the processes started under `top` (the browser and its helpers) as /proc shows them right now, each with
+// whether the made-up key value is in the environment it was started with or on its command line.
+function under(top) {
+  const list = [];
+  if (process.platform !== 'linux') return list;
+  const parent = {};
+  let pids = [];
+  try { pids = fs.readdirSync('/proc').filter((x) => /^\d+$/.test(x)); } catch (e) { return list; }
+  pids.forEach((pid) => { try { parent[pid] = /^\d+ \(.*\) \S+ (\d+)/s.exec(fs.readFileSync('/proc/' + pid + '/stat', 'utf8'))[1]; } catch (e) { /* gone */ } });
+  pids.forEach((pid) => {
+    let p = parent[pid], hops = 0;
+    while (p && p !== String(top) && hops++ < 12) p = parent[p];
+    if (p !== String(top)) return;
+    try {
+      const cmd = fs.readFileSync('/proc/' + pid + '/cmdline', 'utf8').replace(/\0/g, ' '), envText = fs.readFileSync('/proc/' + pid + '/environ', 'utf8');
+      list.push({ pid, cmd: cmd.slice(0, 80), carries: envText.indexOf(DUMMY) >= 0 || cmd.indexOf(DUMMY) >= 0 });
+    } catch (e) { /* gone, or not ours to read */ }
+  });
+  return list;
+}
+// The script as a child that does not block this process, so the test can watch it while it runs: the processes under
+// it are looked at four times a second, and opts.onOut(all the output so far, the child) is called as it prints.
+function runAsync(args, key, opts) {
+  const o = opts || {};
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, [SCRIPT].concat(args), { cwd: ROOT, env: childEnv(key, o.env) });
+    let out = '', err = '';
+    const seen = {};
+    child.stdout.on('data', (d) => { out += d; if (o.onOut) o.onOut(out, child); });
+    child.stderr.on('data', (d) => { err += d; });
+    const look = setInterval(() => under(child.pid).forEach((x) => { seen[x.pid] = seen[x.pid] && seen[x.pid].carries ? seen[x.pid] : x; }), 250);
+    const stop = setTimeout(() => child.kill('SIGKILL'), 240000);
+    child.on('close', (status, signal) => {
+      clearInterval(look); clearTimeout(stop);
+      const procs = Object.keys(seen).map((k) => seen[k]);
+      resolve({ status, signal, out, err, procs, carriers: procs.filter((x) => x.carries) });
+    });
+  });
+}
 let browserLine = 'the dry run through the built page was left out';
-{
+let extraLine = '';
+async function childChecks() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'coach-eval-test-'));
   const before = stamp();
   // no key: one plain line, exit 0, nothing written
@@ -292,16 +388,20 @@ let browserLine = 'the dry run through the built page was left out';
   else {
     const out = path.join(tmp, 'dry.md');
     const t0 = Date.now();
-    let dry = run(['--dry-run', '--date', '2026-01-02', '--workers', '4', '--out', out], DUMMY);
+    let dry = await runAsync(['--dry-run', '--date', '2026-01-02', '--workers', '4', '--out', out], DUMMY);
     // a busy computer can make one step of one slip take too long: then the whole dry run is done once more, two at a time
     let again = false;
-    if (dry.status === 0 && /no reply: the page could not be driven: .*time/i.test(dry.out)) { again = true; fs.rmSync(out, { force: true }); dry = run(['--dry-run', '--date', '2026-01-02', '--workers', '2', '--out', out], DUMMY); }
+    if (dry.status === 0 && /no reply: the page could not be driven: .*time/i.test(dry.out)) { again = true; fs.rmSync(out, { force: true }); dry = await runAsync(['--dry-run', '--date', '2026-01-02', '--workers', '2', '--out', out], DUMMY); }
     const secs = Math.round((Date.now() - t0) / 1000);
     if (dry.status === 2 && /Playwright is not installed|the browser did not start/.test(dry.err)) browserLine = 'the dry run through the built page was left out: no browser here (' + dry.err.trim() + ')';
     else {
       const text = fs.existsSync(out) ? fs.readFileSync(out, 'utf8') : '';
       ok(dry.status === 0 && dry.err === '', `dry run: exits 0 with nothing on stderr (${dry.status}: ${dry.err.slice(0, 300)})`);
       ok(dry.out.indexOf(DUMMY) < 0 && dry.err.indexOf(DUMMY) < 0 && text.indexOf(DUMMY) < 0 && !/dummy-value/i.test(dry.out + dry.err + text), 'dry run: the key\'s value is in neither the output nor the report');
+      // the browser does not need the key: none of the processes the script started carries it (Linux only: read from /proc)
+      if (process.platform === 'linux') {
+        ok(dry.procs.length > 0 && dry.carriers.length === 0, `dry run: the browser's processes do not carry the key in their environment (${dry.procs.length} processes seen under the script, ${dry.carriers.length} with the key${dry.carriers.length ? ': ' + dry.carriers[0].cmd : ''})`);
+      }
       ok(stamp() === before && same(fs.readdirSync(tmp), ['dry.md']), 'dry run: it writes its report where it was told and nothing else');
       const line = {};
       dry.out.split('\n').forEach((l) => { const m = /^ {2}(\S+)\s+(.*)$/.exec(l); if (m) line[m[1]] = m[2]; });
@@ -318,14 +418,44 @@ let browserLine = 'the dry run through the built page was left out';
       const sum = SC.summary(dryResults);
       ok(text.indexOf('**' + sum.all.pass + ' of 60 hints') > 0 && dry.out.indexOf(sum.all.pass + ' of 60 hints passed all seven checks') > 0, 'dry run: the same pass count as the scorer alone');
       browserLine = `the dry run through the built page: 60 slips typed, checked and hinted in a browser in ${secs} s${again ? ' (done twice: the first time one step took too long)' : ''}, ${refused.length} refused by the page's own guard`;
+
+      // Ctrl-C after the first slip: a cut run must never look like a finished one, so nothing is written
+      const cutOut = path.join(tmp, 'cut.md');
+      let sent = false;
+      const cut = await runAsync(['--dry-run', '--date', '2026-01-02', '--workers', '1', '--out', cutOut], DUMMY, { onOut: (all, child) => { if (!sent && /^ {2}\S+ +(pass|missed|guard refused|no reply)/m.test(all)) { sent = true; child.kill('SIGINT'); } } });
+      const cutSlips = cut.out.split('\n').filter((l) => /^ {2}\S+ +(pass|missed|guard refused|no reply)/.test(l)).length;
+      ok(sent && cutSlips >= 1 && cutSlips <= 5, `stopped with Ctrl-C: the run was cut after its first slip, and the slips after the stop were not run (${cutSlips} of 60 lines printed)`);
+      ok(!fs.existsSync(cutOut) && stamp() === before && same(fs.readdirSync(tmp), ['dry.md']), 'stopped with Ctrl-C: no report is written (the last report stays as it was)');
+      ok(cut.status !== 0 && cut.out.indexOf('Report: ') < 0 && cut.out.indexOf('hints passed all seven checks') < 0, `stopped with Ctrl-C: it does not end like a finished run (exit ${cut.status}${cut.signal ? ', ' + cut.signal : ''})`);
+
+      // a "real" run whose key is refused: a stand-in for the model's API on this computer answers 401 to every call
+      const hits = [];
+      const api = http.createServer((req, res) => {
+        req.resume();
+        req.on('end', () => { hits.push(req.headers['x-api-key'] === DUMMY); res.writeHead(401, { 'content-type': 'application/json' }); res.end(JSON.stringify({ type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } })); });
+      });
+      await new Promise((resolve) => api.listen(0, '127.0.0.1', resolve));
+      const local = '127.0.0.1,localhost';
+      const badOut = path.join(tmp, 'bad-key.md');
+      const badKey = await runAsync(['--date', '2026-01-02', '--limit', '3', '--out', badOut], DUMMY, { env: { ANTHROPIC_BASE_URL: 'http://127.0.0.1:' + api.address().port, NO_PROXY: local, no_proxy: local } });
+      await new Promise((resolve) => api.close(resolve));
+      ok(hits.length >= 1 && hits.every(Boolean), `a refused key: the run went the real way (the server asked the stand-in API ${hits.length} times, with the key in its header)`);
+      ok(badKey.status === 1 && !fs.existsSync(badOut) && stamp() === before && same(fs.readdirSync(tmp), ['dry.md']), `a refused key: exit 1 and no report written (exit ${badKey.status})`);
+      ok(/No slip got a reply from the AI coach \(first reason: the coach server answered 503 \(coach_unavailable\)\)\. Check ANTHROPIC_API_KEY and run it again\. The report was not written\./.test(badKey.err) && badKey.out.indexOf('Report: ') < 0,
+        'a refused key: one plain line says no slip got a reply, why, and that the report was not written (' + badKey.err.trim().slice(0, 200) + ')');
+      ok((badKey.out + badKey.err).indexOf(DUMMY) < 0 && (process.platform !== 'linux' || badKey.carriers.length === 0), 'a refused key: the key is not in what the script prints, nor in the browser\'s environment');
+      extraLine = `stopped with Ctrl-C after ${cutSlips} slips: nothing written; a refused key (${hits.length} calls answered 401 by a stand-in on this computer): exit 1, nothing written`;
     }
   }
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 
-fails.slice(0, 40).forEach((f) => console.log('FAIL coach-eval: ' + f));
-console.log(`  fixture: ${SLIPS.length} slips (${LANGS.map((l) => SLIPS.filter((s) => s.lang === l).length + ' ' + l).join(', ')}), ${new Set(SLIPS.map((s) => s.unit)).size} units, ${new Set(SLIPS.map((s) => s.mistake)).size} mistakes, each flagged and named by the engine`);
-console.log(`  scorer: ${MOCK.replies.length} recorded replies; per check, passes / misses: ${SC.CHECKS.map((c) => c + ' ' + LANGS.map((l) => (cover[c + '|' + l + '|pass'] || 0) + '/' + (cover[c + '|' + l + '|miss'] || 0) + ' ' + l).join(' ')).join('; ')}`);
-console.log('  ' + browserLine);
-console.log(`AI coach quality check: ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
-process.exitCode = fails.length ? 1 : 0;
+childChecks().catch((e) => { fails.push('the child-process checks threw: ' + (e && e.stack || e)); }).then(() => {
+  fails.slice(0, 40).forEach((f) => console.log('FAIL coach-eval: ' + f));
+  console.log(`  fixture: ${SLIPS.length} slips (${LANGS.map((l) => SLIPS.filter((s) => s.lang === l).length + ' ' + l).join(', ')}), ${new Set(SLIPS.map((s) => s.unit)).size} units, ${new Set(SLIPS.map((s) => s.mistake)).size} mistakes, each flagged and named by the engine`);
+  console.log(`  scorer: ${MOCK.replies.length} recorded replies; per check, passes / misses: ${SC.CHECKS.map((c) => c + ' ' + LANGS.map((l) => (cover[c + '|' + l + '|pass'] || 0) + '/' + (cover[c + '|' + l + '|miss'] || 0) + ' ' + l).join(' ')).join('; ')}`);
+  console.log('  ' + browserLine);
+  if (extraLine) console.log('  ' + extraLine);
+  console.log(`AI coach quality check: ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
+  process.exitCode = fails.length ? 1 : 0;
+});

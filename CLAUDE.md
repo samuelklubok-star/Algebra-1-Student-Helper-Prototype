@@ -440,14 +440,23 @@ the student fixes it themselves. See `README.md` for the full picture and
   (`.hint-src`; a reply the page's leak guard refused is "guard refused"). The scorer (pure: `score()`, `noReply()`,
   `summary()`) runs seven checks: `leak` (the page's own call, `StepCheck.leakCheck(message, problem, undefined)`, and
   at most 600 characters as in `aiHint()`: change both together), `sentences` (at most two), `banned`, `language`,
-  `lines` (by number), `question` (ends in one) and `mistake` (rough: a word list per mistake, `KEYWORDS`). Only a real
+  `lines` (by number; "that line" is fine once a line is named by its number), `question` (rough: a question mark that
+  ends a sentence, last or not) and `mistake` (rough: a word list per mistake, `KEYWORDS`; the coach's own pick of
+  another named mistake is a miss whatever the words). For information, not checks: `tellsFix` (a piece of math in the
+  hint that the engine accepts in place of the flagged line: the corrected line handed over) and `pointed` (the hint
+  pointed at a line). `summary().hints` is the pass rate over the hints that exist (slips with no reply left out): the
+  report's headline. Only a real
   run writes `docs/coach-eval.md` (pass rates, every failure, tokens counted at 3.5 characters each; the price is not in
-  the repo: `--price-in` / `--price-out`). `--dry-run` uses the made-up replies of `scripts/coach-eval-mock.json` in
+  the repo: `--price-in` / `--price-out`). Nothing is written, and the exit code is 1, when the browser goes away before
+  the end (Ctrl-C, a crash: `browser.on('disconnected')`) or when no slip got a reply (a refused key). The browser is
+  launched without `ANTHROPIC_API_KEY` in its environment. `--dry-run` uses the made-up replies of `scripts/coach-eval-mock.json` in
   place of the model's client and refuses to write that file. If the page's ids for the own-problem box, the lines,
   Check, the hint button (`[data-fk="pm-hint"]`, `[data-fk="look-hint"]`), `[data-fk="hint-1"]` or the teacher view's
   "Mistake (checker)" row change, fix `runSlip()`. Tested by `test/coach-eval.js` (in `npm test`, about 30 seconds: the
   fixture proved by the engine, the scorer on the recorded replies, the report, and the whole dry run through the built
-  page with a made-up key value that must appear nowhere; the browser part is left out with a line saying so when
+  page with a made-up key value that must appear nowhere, not even in the environment of the browser's processes
+  (`/proc`, Linux); then a dry run stopped with SIGINT after its first slip and a "real" run against a stand-in API on
+  127.0.0.1 that answers 401 (through `ANTHROPIC_BASE_URL`), both of which must write nothing; the browser part is left out with a line saying so when
   `dist/standalone.html` or Chromium is missing, or with `COACH_EVAL_NO_BROWSER=1`).
 - `src/teacher.html`, `src/teacher.js`, `src/teacher.css` – the teacher page (make a
   class code, 7/30-day totals, delete all). English only, like the teacher view.
@@ -784,15 +793,20 @@ the student fixes it themselves. See `README.md` for the full picture and
   tree's world map and one region, 4 a quick check-up card and its question, 5 "Find the mistake", 6 "Today's
   session", 7 a Regents-format question, 8 the teacher's card). Each is `locator.ariaSnapshot()` of the smallest region
   that holds the flow (plain Playwright; no `@playwright/test`), on a page with a fixed run of random numbers and a
-  fixed date (`ARIA_FIX`, an init script), fixed problems, English, 1280 px, the built-in hints. A snapshot that
+  fixed date (`ARIA_FIX`, an init script), fixed problems, English, 1280 px, the built-in hints, and a mocked device
+  voice (`speakMock('mixed')`: a screen-reader user's device has voices, so the "Read … aloud" buttons are in the
+  snapshots; the page with no voice is section 4x's). A snapshot that
   differs prints the first lines that differ, expected and got. A commit that changes what a screen reader hears ON
   PURPOSE re-records them with `ARIA_UPDATE=1 E2E_ONLY=aria node test/e2e.js`, reads the changed files, and says so in
   its message; never re-record to make a failure go away. The section also fails when a YAML file is used by no flow,
   when the page's headings skip a level at any snapshot, and when `docs/screen-reader-checklist.md` (the 30-minute
   script a person runs with NVDA and VoiceOver; nobody has run it yet) names a snapshot that is not there, quotes
   words in bold that are in no snapshot and in no string of `src/strings.js`, or holds a save code that no longer
-  loads. What the first reading fixed in `src/app.js` (each with its own check there): a line's text box is described
-  by its status (`aria-describedby`: the mark, then a note of its own, the copy note, the badge), "look again" is not
+  loads, or when a step the review found unfollowable no longer says what the page does (4.5 and R.6 are driven on the
+  page as written; 2.6 and the two key tables are read). What the first reading fixed in `src/app.js` (each with its own check there): a line's text box is described
+  by its status (`aria-describedby`: the mark, then a note of its own, the copy note, the badge; once the work is
+  edited after a check, `state.stale`, every mark's words are `sr-unchecked`, "Not checked yet", because the old verdict
+  is withdrawn on screen too), "look again" is not
   read a second time (`aria-hidden` on that note only), the math keys under the check-up's and the review's answer box
   are a group named `aria-keys`, the teacher card's "Starting at" list has no name of its own, the session box's
   headings on the Practice tab are `h2` (the box comes before "Pick a problem"), and the triangle of "See credits by

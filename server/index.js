@@ -195,13 +195,18 @@ function createServer(options) {
   // A page is sent gzipped (Node's own zlib) to a browser that says it reads gzip: about a third of the bytes, which is
   // most of the wait on a slow phone connection (docs/page-size.md). The gzipped copy is kept while the file stays the same.
   const zipped = new Map();
+  // Does the client take gzip? Each part of Accept-Encoding is read with its weight: "gzip;q=0" names gzip to refuse it.
+  const readsGzip = (h) => String(h || '').split(',').some((p) => {
+    const m = /^\s*(?:x-)?gzip\s*(?:;\s*q\s*=\s*([\d.]+))?\s*$/i.exec(p);
+    return !!m && (m[1] === undefined || parseFloat(m[1]) > 0);
+  });
   function servePage(req, res, file, headers, done) {
     if (req.method !== 'GET' && req.method !== 'HEAD') { send(res, 405, { error: 'method_not_allowed' }); return; }
     fs.readFile(file, (err, html) => {
       if (err) { send(res, 500, { error: 'page_missing', hint: 'Run npm run build first.' }); done(500); return; }
       const head = Object.assign({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', vary: 'accept-encoding' }, headers);
       const end = (body, extra) => { res.writeHead(200, Object.assign(head, extra)); res.end(req.method === 'HEAD' ? undefined : body); done(200); };
-      if (!/\bgzip\b/i.test(String(req.headers['accept-encoding'] || ''))) { end(html); return; }
+      if (!readsGzip(req.headers['accept-encoding'])) { end(html); return; }
       const kept = zipped.get(file);
       if (kept && kept.raw.equals(html)) { end(kept.gz, { 'content-encoding': 'gzip' }); return; }
       zlib.gzip(html, (e, gz) => {

@@ -83,6 +83,15 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
     ok('page: gzipped for a client that asks, and the same page after unzipping', zipped.status === 200 && zipped.headers['content-encoding'] === 'gzip' && zipped.headers.vary === 'accept-encoding' &&
       (zipped.headers['content-type'] || '').includes('text/html') && require('zlib').gunzipSync(zipped.body).toString('utf8') === big && zipped.body.length < plain.body.length / 10, [zipped.headers, zipped.body.length, plain.body.length]);
     ok('page: the second gzipped answer is the same bytes', again.headers['content-encoding'] === 'gzip' && again.body.equals(zipped.body));
+    // a client that names gzip only to refuse it (q=0) gets the page as it is; a weight above 0, capitals and "x-gzip" still get gzip
+    for (const enc of ['gzip;q=0, identity', 'gzip; q=0.000, br', 'identity;q=1, *;q=0', 'br, zstd', 'notgzip, gzipped']) {
+      const refused = await raw('/', enc);
+      ok('page: sent as it is to a client that does not take gzip (Accept-Encoding: ' + enc + ')', refused.status === 200 && !refused.headers['content-encoding'] && refused.body.toString('utf8') === big && refused.headers.vary === 'accept-encoding', refused.headers);
+    }
+    for (const enc of ['GZIP;Q=0.5', 'br;q=1.0, gzip;q=0.8, *;q=0.1', 'x-gzip', 'deflate,gzip']) {
+      const taken = await raw('/', enc);
+      ok('page: gzipped for a client that takes gzip (Accept-Encoding: ' + enc + ')', taken.status === 200 && taken.headers['content-encoding'] === 'gzip' && taken.body.equals(zipped.body), taken.headers);
+    }
     fs.writeFileSync(path.join(os.tmpdir(), 'stepcheck-test-page.html'), big + '<p>new</p>');
     const fresh = await raw('/', 'gzip');
     ok('page: a rebuilt page is gzipped anew, never the old copy', require('zlib').gunzipSync(fresh.body).toString('utf8') === big + '<p>new</p>');

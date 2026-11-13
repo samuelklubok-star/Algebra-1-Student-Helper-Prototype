@@ -24,6 +24,10 @@ what you heard when it was different, and send the sheet back (the last section 
   screen reader to another, and that is fine.
 - When a step says *press* a button: with NVDA or a Mac, move to it and press **Enter** or **Space**; on an iPhone,
   move to it and **double-tap** anywhere.
+- On a device that has a voice installed (nearly every one does), many cards also have a button named **Read … aloud**,
+  for example **Read the problem aloud**, **Read the coach’s message aloud** or **Read hint 1 aloud**. The steps below
+  do not list each one: hearing such a button between two things the sheet names is as it should be. The section
+  "Read aloud and a screen reader" near the end is about them.
 - The keys and gestures in the three tables below are the standard ones for each screen reader. They were written
   down from memory of each one's own help pages and were not tried while this sheet was written. If one does not
   work on your device, the screen reader's own Help lists the current one; please note it on the sheet.
@@ -40,7 +44,7 @@ what you heard when it was different, and send the sheet back (the last section 
 | Jump to the next heading | **H** (Shift + H goes back) |
 | Jump to the next button / the next text box | **B** / **E** |
 | Press the button you are on | **Enter** or **Space** |
-| Type in a text box | Move to it and type. NVDA makes a short click sound: letters now go into the box. Press **Esc** when you are done, so H, B and E jump again. |
+| Type in a text box | **Tab** to the box, or press **Enter** when you are on it. NVDA makes a short click sound: letters now go into the box. If you hear no click, press Enter first (or H, B and E will jump around the page instead of typing). Press **Esc** when you are done, so H, B and E jump again. |
 | See what NVDA says, as text | **Insert + N**, then Tools, then **Speech viewer**. Keep it open: you can copy from it for your notes. |
 
 ### VoiceOver on an iPhone, with Safari
@@ -66,7 +70,7 @@ off.
 |---|---|
 | Turn VoiceOver on or off | **Command + F5** (on a laptop with Touch ID: hold Command and press Touch ID three times) |
 | Read the next thing / the one before | **Control + Option + Right arrow** / **Left arrow** |
-| Go to the next button, box or link | **Tab** |
+| Go to the next button, box or link | **Tab** (if Tab skips the buttons, use **Option + Tab**, or the Control + Option arrows) |
 | Press the button you are on | **Control + Option + Space** |
 | Make it stop talking | **Control** |
 | Jump to the next heading | **Control + Option + Command + H** |
@@ -106,9 +110,10 @@ Snapshots: `2-hint-1.yml`, `2-hint-2.yml`.
 | 2.3 | Read on. | **Built-in hint** (when the AI coach is on: **From the AI coach, checked for answer giveaways**), the button **I’m still stuck**, and where you are on the ladder: **Picture, then hint 1 of 5**. | ☐ | |
 | 2.4 | Press **I’m still stuck**. | **Hint 2**, then **In line 1, one side lost a term and the other side stayed the same. Put the like terms on that side together instead, and leave the other side as it is.** Then the button **Show me a similar example**. | ☐ | |
 | 2.5 | Listen to both hints again. | Each hint names the line by its number (**line 1**). Neither hint says the answer (`8x`, `x = 2`). | ☐ | |
+| 2.6 | Change Step 1 to `8x + 4 = 20` and do not press Check yet. Move to Step 2 and back to Step 1. | **Step 1** … **Not checked yet**: the old **Take another look at line 1** is gone, because the line has changed. In **Feedback**: **You changed your work**, **Press Check my work to check it again.** | ☐ | |
 
-Now fix the work, so the next flows have something to build on: change Step 1 to `8x + 4 = 20`, Step 2 to `8x = 16`,
-Step 3 to `x = 2`, and press **Check my work**. You should hear **Every step checks out**.
+Now fix the rest of the work, so the next flows have something to build on: with Step 1 now `8x + 4 = 20`, change
+Step 2 to `8x = 16` and Step 3 to `x = 2`, and press **Check my work**. You should hear **Every step checks out**.
 
 ### Flow 5: "Find the mistake" (3 minutes)
 
@@ -146,7 +151,7 @@ Snapshots: `4-check-up-card.yml`, `4-check-up-question.yml`.
 | 4.2 | Read the card. | **Can you do this?**, **For example:**, one example problem, then three buttons in a group: **I can do this**, **Not sure**, **New to me**. Then **Stop for now**. | ☐ | |
 | 4.3 | Press **I can do this** on each card until a card says **Your turn** (it comes within a few cards). | The heading **Your turn**, a problem, **Work it out on paper. Then type only your final answer.**, a text box named **Your final answer**, a group **Insert a math symbol**, and the buttons **Next**, **Not sure yet**, **Go back**, **Stop for now**. | ☐ | |
 | 4.4 | Move into the box **Your final answer**. | The box's name, and with it the problem and the sentence about working on paper (so you do not have to go back to find the problem). | ☐ | |
-| 4.5 | Type an answer and press **Next**. From here on press **New to me** on every card. When it asks **Want to try one anyway?** press **Skip**, and when it says **Got it. We’ll work on this one together.** press **Next**. | The cards count up (**Card 3 of up to 10** …) and you land on each new card's heading. Nothing ever says "wrong", "test" or "score". | ☐ | |
+| 4.5 | Type an answer and press **Next**. If another **Your turn** screen comes (now or later; it has no **New to me** button), press **Not sure yet**. On every other card press **New to me**. When it asks **Want to try one anyway?** press **Skip**, and when it says **Got it. We’ll work on this one together.** press **Next**. | The cards count up (**Card 3 of up to 10** …) and you land on each new card's heading. Nothing ever says "wrong", "test" or "score". | ☐ | |
 | 4.6 | At the end, read the screen. | A heading that says your tree is ready, **Your starting point:** and a skill's name, then **Start today’s session**, **Show your teacher**, **See my tree**. | ☐ | |
 
 ### Flow 6: "Today’s session" (5 minutes)
@@ -233,7 +238,7 @@ get in each other's way. Do this once with the screen reader **on**, in English.
 | R.3 | Listen to the two voices. | The screen reader may say the button's new name once. It should not start reading the whole card over the other voice. Write down what you heard: one voice, two voices in turn, or two at once. | ☐ | |
 | R.4 | While it reads, move the screen reader to the next thing. | Write down what happens: the page's voice goes on, stops, or the two talk at once. | ☐ | |
 | R.5 | Go back and press **Stop reading**. | The reading stops at once. The button is named **Read the problem aloud** again. | ☐ | |
-| R.6 | After a hint is on the page (flow 2), find **Read hint 1 aloud** and press it. | The hint is read with its math in words. It reads only the hint, never the answer. | ☐ | |
+| R.6 | Load the page again in English, press **Check my work** on the problem it opens with, then press **I’d like a hint**. Find **Read hint 1 aloud** and press it. (After **I’m still stuck** the button is named **Read hint 2 aloud**.) | The hint is read with its math in words. It reads only the hint, never the answer. | ☐ | |
 
 ## What to send back
 

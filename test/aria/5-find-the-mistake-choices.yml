@@ -2,6 +2,7 @@
   - heading "Find the mistake" [level=3]
   - paragraph: Here is a student’s work.
   - paragraph: A rectangle is w centimeters wide and its length is 6 centimeters more than its width. Its perimeter is 40 centimeters. Find w.
+  - button "Read the work aloud"
   - list "Here is a student’s work.":
     - listitem: "Line 1: 2(w + w + 6) = 40"
     - listitem: "Line 2: 2(2w + 6) = 40"

@@ -6,6 +6,7 @@
   - paragraph:
     - button "Simplify"
     - text: 2 − (−6)
+  - button "Read the card aloud"
   - group "Add and subtract positive and negative numbers, like -7 + 3 or 5 - (-2).":
     - button "I can do this"
     - button "Not sure"

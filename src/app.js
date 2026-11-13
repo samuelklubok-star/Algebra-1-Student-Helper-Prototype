@@ -717,7 +717,11 @@
         if (st.icon) mark.appendChild(icon(st.icon));
         var note = null, noteSaid = false;   // noteSaid: the mark's own words say the note already, so it is not read again
         said.push('mark-' + i);
-        if (line.status === 'wrong') {
+        if (state.stale) {
+          // the work was changed after the check: the old verdict is withdrawn on screen (the mark is dimmed, the note
+          // and the underline are gone), so the words for a screen reader withdraw it too, here and when the box has the focus
+          mark.appendChild(h('span', { class: 'sr-only', text: t('sr-unchecked') }));
+        } else if (line.status === 'wrong') {
           // show where, without saying anything (section 1a): the look-again marker, the part marked under the line,
           // and the words for a screen reader
           var span = state.lookSpan, part = span && span.level !== 'line' ? lookPartText(line.raw, span) : null;

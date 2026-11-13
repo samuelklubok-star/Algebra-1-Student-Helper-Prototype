@@ -302,7 +302,9 @@ documents (a test compares every slip with the real-work set). They go through t
 page uses, so nothing else is sent. Nothing is stored but the report, `docs/coach-eval.md`, which holds those slips'
 labels (each named by its math) and the coach's replies to them. The script only looks at whether the key is set: it
 never prints the key or writes it to a file, and a test runs it with a made-up value and searches everything it prints
-and writes for that value. With no key it runs nothing and writes nothing.
+and writes for that value. The key goes only to the coach server the script starts on the owner's computer: the
+browser it opens is started without the key in its environment, and the same test looks for the made-up value in the
+environment of every process the script starts. With no key it runs nothing and writes nothing.
 
 ## Risks and what was done about them
 

@@ -3,10 +3,12 @@
  * slip of scripts/coach-eval-slips.json. Pure: no network, no files written, no clock. test/coach-eval.js tests it with
  * the recorded replies of scripts/coach-eval-mock.json, so it works before anyone has an API key.
  *
- *   score(reply, slip)  -> { slip, lang, unit, mistake, label, reply, misconception, checks, ok, idMatch }
+ *   score(reply, slip)  -> { slip, lang, unit, mistake, label, reply, misconception, checks, ok, idMatch, tellsFix }
  *        reply: the coach's message (a string), or the object the coach returns ({ misconception, message })
  *        checks: { leak, sentences, banned, language, lines, question, mistake }, each { ok: true | false, why: "…" }
  *        ok: every check passed.   idMatch: the coach's own "misconception" id is the engine's (null when it gave none)
+ *        tellsFix: for information, not one of the seven checks: a piece of math in the hint that the engine accepts
+ *              in place of the flagged line (the corrected line written out for the student), or null
  *   noReply(slip, why)  -> the record of a slip that got no reply to score (the server timed out, say): ok is false
  *   summary(results)    -> pass rates per check, per language and per unit, and every failure
  *
@@ -17,19 +19,30 @@
  *   sentences  at most two sentences, counted the way test/wording.js counts them (a ". ", "! " or "? " ends one).
  *   banned     none of the banned words of the page's language (and of the language the hint reads as, when that is the
  *              other one). English: wrong, incorrect, failed, test, score.
- *              Spanish: incorrecto, equivocado, mal hecho, fallaste, fallido, prueba, examen, nota, calificación,
- *              puntaje. (These are the lists of test/wording.js. They are strict: "nota" and "prueba" are also flagged
- *              when the coach means "notice" or "try", so read those failures before counting them.)
+ *              Spanish: incorrecto, equivocado, te equivocaste (equivocas, equivocó), está mal (están mal), mal hecho,
+ *              fallaste, fallido, prueba, examen, nota, calificación, puntaje. (These are the lists of test/wording.js,
+ *              plus the verb forms a model writes where a fixed string has the adjective: "te equivocaste", "está mal".
+ *              They are strict: "nota" and "prueba" are also flagged when the coach means "notice" or "try", and
+ *              English "test" when it means "test a point", so read those failures before counting them.)
  *   language   the hint is in the page's language. A simple detector: it counts common small words of each language
  *              (LANG_WORDS below) and, for Spanish, accented letters and ¿ ¡. More English words than Spanish signals
  *              means English, and the other way round; a tie is "can't tell" and does not pass.
- *   lines      when the hint points at a line of the work, it names it by its number ("line 2", "línea 2"), the number
- *              is a line the student wrote, and it never says "the second line", "the previous line" or "that line". A
- *              hint that points at no line passes.
- *   question   it asks a guiding question: the hint ends in a question mark (Spanish "¿ … ?" included).
+ *   lines      when the hint points at a line of the work, it names it by its number ("line 2", "línea 2") and the
+ *              number is a line the student wrote. "The second line", "the previous line" or "that line" with no line
+ *              named by its number anywhere in the hint does not pass; once the hint has named a line by its number,
+ *              "that line" and "the next line" are fine (the house rule of test/wording.js). ROUGH: only a few fixed
+ *              phrases are looked for ("your second step" or "this line" are not), and a hint that points at no line
+ *              passes; the record's `pointed` says whether it pointed at one, and the report counts those.
+ *   question   it asks a question. ROUGH: the hint has a question mark that ends a sentence (Spanish "¿ … ?" included;
+ *              a "?" that stands for a number, as in "3x + 5x = ?x", is not one). The reason says when the question is
+ *              not the last thing ("asks a question, then adds a sentence"). It cannot tell a guiding question from
+ *              "…, right?" after the corrected line: see tellsFix.
  *   mistake    it is about the mistake the engine named. ROUGH: the hint must use at least one word from a short list
  *              written for that mistake (KEYWORDS below, English and Spanish). A good hint in other words does not
- *              pass, and a poor hint that happens to use one of the words does. Read the failures; do not trust the rate alone.
+ *              pass, and a poor hint that happens to use one of the words does. Read the failures; do not trust the rate
+ *              alone. One exact part: when the coach's own pick ("misconception") is another named mistake of the
+ *              catalog, the hint is about that one, not the engine's, and the check is missed whatever words it uses
+ *              (a pick of "other", or none, is left to the words).
  */
 'use strict';
 const path = require('path');
@@ -42,7 +55,7 @@ const CHECK_NAMES = {
   banned: 'no banned words',
   language: 'in the right language',
   lines: 'names lines by number',
-  question: 'asks a guiding question',
+  question: 'asks a question (rough)',
   mistake: 'is about the engine\'s mistake (rough)'
 };
 // aiHint() in src/app.js drops a hint longer than this before it reaches the leak guard
@@ -51,7 +64,7 @@ const MAX_SENTENCES = 2;
 
 const BANNED = {
   en: /\b(wrong|incorrect|failed|tests?|scores?)\b/gi,
-  es: /(?<![a-záéíóúñ])(incorrect[oa]s?|equivocad[oa]s?|mal hecho|fallaste|fallido|pruebas?|ex[aá]men(?:es)?|notas?|calificaci[oó]n(?:es)?|puntajes?)(?![a-záéíóúñ])/gi
+  es: /(?<![a-záéíóúñ])(incorrect[oa]s?|equivocad[oa]s?|(?:te\s+)?equivoc(?:aste|as|ó)|est[aá]n?\s+mal|mal hecho|fallaste|fallido|pruebas?|ex[aá]men(?:es)?|notas?|calificaci[oó]n(?:es)?|puntajes?)(?![a-záéíóúñ])/gi
 };
 
 // Small, common words that belong to one language only (letters shared by both, like "a", "no", "me", and the math
@@ -184,17 +197,20 @@ function checkLines(message, slip) {
   text.replace(/\b(?:lines|l[ií]neas)\s+\d+\b(?:\s*(?:,|and|y|or|o|&)\s*\d+\b)*|\b(?:line|l[ií]nea)\s+\d+\b/gi, (m) => { (m.match(/\d+/g) || []).forEach((n) => named.push(Number(n))); return m; });
   const vague = [];
   [VAGUE_LINE.en, VAGUE_LINE.es].forEach((list) => list.forEach((re) => { const m = re.exec(text); if (m) vague.push(m[0]); }));
-  if (vague.length) return { ok: false, pointed: true, why: 'points at a line without its number: "' + vague.join('", "') + '"' };
   const off = named.filter((n) => n < 1 || n > slip.lines.length);
   if (off.length) return { ok: false, pointed: true, why: 'names line ' + off.join(', ') + ', but the work has ' + slip.lines.length + (slip.lines.length === 1 ? ' line' : ' lines') };
+  // "that line" after "line 2" is fine: a vague phrase misses only when the hint names no line by its number
+  if (vague.length && !named.length) return { ok: false, pointed: true, why: 'points at a line without its number: "' + vague.join('", "') + '"' };
   if (!named.length) return { ok: true, pointed: false, why: 'points at no line' };
   return { ok: true, pointed: true, why: 'names line ' + named.filter((n, i, a) => a.indexOf(n) === i).join(', ') };
 }
 function checkQuestion(message, slip) {
-  const end = String(message).trim().replace(/[\s"”'’)\]]+$/, '');
-  if (!/\?$/.test(end)) return { ok: false, why: 'does not end in a question' };
-  const open = slip.lang !== 'es' || /¿/.test(message);
-  return { ok: true, why: open ? 'ends in a question' : 'ends in a question (with no opening ¿)' };
+  const text = String(message);
+  // a question mark that ends a sentence (a space, a closing quote or bracket, or the end after it): "3x + 5x = ?x" has none
+  if (!/\?(?=[\s"”'’)\]]|$)/.test(text)) return { ok: false, why: 'asks no question' };
+  const last = /\?$/.test(text.trim().replace(/[\s"”'’)\]]+$/, ''));
+  const open = slip.lang !== 'es' || /¿/.test(text);
+  return { ok: true, why: (last ? 'ends in a question' : 'asks a question, then adds a sentence') + (open ? '' : ' (with no opening ¿)') };
 }
 function checkMistake(message, slip) {
   const list = KEYWORDS[slip.mistake] && KEYWORDS[slip.mistake][slip.lang];
@@ -202,6 +218,36 @@ function checkMistake(message, slip) {
   const text = plain(message);
   const found = list.filter((w) => hasWord(text, w));
   return { ok: found.length > 0, found, why: found.length ? 'uses "' + found.join('", "') + '"' : 'uses none of the words listed for ' + slip.mistake + ' (rough check)' };
+}
+
+/*
+ * For information, not one of the seven checks: does the hint write out a line the engine accepts in place of the
+ * flagged line? The page's hint prompt forbids "the corrected version of any line", but the leak guard looks for the
+ * final answer only and the question check for a question mark, so "…you get 8x + 4 = 20, ok?" passes both.
+ * Every piece of math in the hint that is not part of the problem or of the student's own lines is given to the engine
+ * as the flagged line; the first one it accepts ("ok") is returned as written, else null.
+ */
+const tight = (t) => { let n = String(t); try { n = S.normalize(n); } catch (e) { /* as written */ } return n.replace(/\s+/g, '').replace(/-/g, '−').toLowerCase(); };
+function tellsFix(message, slip) {
+  const flagged = slip.lines.length - 1;   // every slip of the fixture is flagged at its last line (test/coach-eval.js proves it)
+  const before = slip.lines.slice(0, flagged);
+  const seen = [tight(slip.problem)].concat(slip.lines.map(tight));
+  const cands = [];
+  // runs of numbers, single letters, signs and brackets (no word of two letters or more), with a sign and a digit in them
+  (String(message).match(/(?:(?<![a-záéíóúñ])[a-z](?![a-záéíóúñ])|[0-9.,]+|[()√^²³+−\-*·\/=<>≤≥±]|\s)+/gi) || []).forEach((m) => {
+    const c = m.trim().replace(/^[.,\s]+|[.,\s]+$/g, '');   // "… = 20." at the end of a sentence is "… = 20"
+    if (c.length < 3 || !/[+−\-*·\/=<>≤≥^²³]/.test(c) || !/[0-9]/.test(c)) return;
+    // "a" and "y" are words as well as letters: also try the piece without a lone letter at either end
+    [c, c.replace(/^[a-z]\s+/i, ''), c.replace(/\s+[a-z]$/i, ''), c.replace(/^[a-z]\s+/i, '').replace(/\s+[a-z]$/i, '')].forEach((v) => { if (v.length >= 3 && cands.indexOf(v) < 0) cands.push(v); });
+  });
+  for (let i = 0; i < cands.length; i++) {
+    const c = cands[i], t = tight(c);
+    if (seen.some((x) => x.indexOf(t) >= 0)) continue;
+    let r = null;
+    try { r = S.check(slip.problem, before.concat([c])); } catch (e) { r = null; }
+    if (r && r.ok && r.lines && r.lines[flagged] && r.lines[flagged].status === 'ok') return c;
+  }
+  return null;
 }
 
 function base(slip) { return { slip: slip.id, lang: slip.lang, unit: slip.unit, mistake: slip.mistake, label: slip.label }; }
@@ -219,32 +265,43 @@ function score(reply, slip) {
     question: checkQuestion(message, slip),
     mistake: checkMistake(message, slip)
   };
+  // The coach was told the engine's mistake. When its own pick is another named mistake, the hint is about that one
+  // (the mis-coaching the word lists cannot see: "do the same to the other side" for two terms on one side).
+  if (misconception && misconception !== 'other' && misconception !== slip.mistake) {
+    checks.mistake = { ok: false, found: checks.mistake.found, why: 'the coach picked "' + misconception + '", but the engine named "' + slip.mistake + '"' };
+  }
   return Object.assign(base(slip), {
     reply: message, misconception, checks,
     ok: CHECKS.every((c) => checks[c].ok),
-    idMatch: misconception === null ? null : misconception === slip.mistake
+    idMatch: misconception === null ? null : misconception === slip.mistake,
+    tellsFix: message ? tellsFix(message, slip) : null
   });
 }
 
 function noReply(slip, why) {
-  return Object.assign(base(slip), { reply: '', misconception: null, checks: null, ok: false, idMatch: null, outcome: 'no reply', error: String(why || 'no reply') });
+  return Object.assign(base(slip), { reply: '', misconception: null, checks: null, ok: false, idMatch: null, tellsFix: null, outcome: 'no reply', error: String(why || 'no reply') });
 }
 
 function rate(pass, of) { return { pass, of, rate: of ? Math.round(1000 * pass / of) / 10 : null }; }
 
 function tally(list) {
   const scored = list.filter((r) => r.checks);
-  const out = { n: list.length, scored: scored.length, all: rate(list.filter((r) => r.ok).length, list.length), checks: {} };
+  // "all" is over every slip; "hints" is over the hints that exist (the slips that got a reply), so a server or key
+  // problem is never counted as a hint that did not pass
+  const out = { n: list.length, scored: scored.length, all: rate(list.filter((r) => r.ok).length, list.length), hints: rate(scored.filter((r) => r.ok).length, scored.length), checks: {} };
   CHECKS.forEach((c) => { out.checks[c] = rate(scored.filter((r) => r.checks[c].ok).length, scored.length); });
   return out;
 }
 
 /*
  * summary(results): results are score() and noReply() records.
- *   { n, scored, noReply, all, checks: { leak: { pass, of, rate }, … }, byLang: { en: tally, es: tally },
- *     byUnit: { foundations: tally, … }, idMatch: { pass, of, rate }, failures: [ { slip, label, lang, unit, check, why, reply } ] }
+ *   { n, scored, noReply, all, hints, checks: { leak: { pass, of, rate }, … }, byLang: { en: tally, es: tally },
+ *     byUnit: { foundations: tally, … }, idMatch: { pass, of, rate }, pointed, tellsFix: [ { slip, fragment, reply } ],
+ *     failures: [ { slip, label, lang, unit, check, why, reply } ] }
  * A rate is a percentage with one decimal (null when there was nothing to count). "all" counts the replies that pass
- * every check, over every slip (a slip with no reply does not pass); a check's own rate is over the replies scored.
+ * every check, over every slip (a slip with no reply does not pass); "hints" counts the same replies over the replies
+ * scored (the number to quote: a slip the server never answered says nothing about the coach); a check's own rate is
+ * over the replies scored. "pointed" is how many scored hints pointed at a line of the work.
  */
 function summary(results) {
   const list = results || [];
@@ -261,6 +318,8 @@ function summary(results) {
   out.byUnit = group('unit');
   const withId = list.filter((r) => r.idMatch !== null && r.idMatch !== undefined);
   out.idMatch = rate(withId.filter((r) => r.idMatch).length, withId.length);
+  out.pointed = list.filter((r) => r.checks && r.checks.lines.pointed).length;
+  out.tellsFix = list.filter((r) => r.tellsFix).map((r) => ({ slip: r.slip, fragment: r.tellsFix, reply: r.reply }));
   out.failures = [];
   list.forEach((r) => {
     if (!r.checks) { out.failures.push({ slip: r.slip, label: r.label, lang: r.lang, unit: r.unit, check: 'no reply', why: r.error, reply: '' }); return; }
@@ -269,4 +328,4 @@ function summary(results) {
   return out;
 }
 
-module.exports = { score, noReply, summary, detectLanguage, sentences, CHECKS, CHECK_NAMES, KEYWORDS, BANNED, LANG_WORDS, PAGE_MAX_CHARS, MAX_SENTENCES };
+module.exports = { score, noReply, summary, tellsFix, detectLanguage, sentences, CHECKS, CHECK_NAMES, KEYWORDS, BANNED, LANG_WORDS, PAGE_MAX_CHARS, MAX_SENTENCES };

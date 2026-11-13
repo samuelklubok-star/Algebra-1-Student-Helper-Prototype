@@ -5,6 +5,7 @@
     - button "Solve"
     - text: 7x = 21
   - paragraph: Work it out on paper. Then type only your final answer.
+  - button "Read the question aloud"
   - textbox "Your final answer":
     - /placeholder: Like x = 5
   - group "Insert a math symbol":

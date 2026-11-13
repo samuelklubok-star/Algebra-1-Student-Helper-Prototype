@@ -12,6 +12,7 @@
  *   StepCheckBoot.start()                  the page's last script: when the data is ready, run the modules in order
  *   StepCheckBoot.ready                    true once every module has run
  *   StepCheckBoot.failed                   '' or why the page did not start: 'old' (no DecompressionStream) or 'load'
+ *                                          (the data is damaged: not base64, not gzip or not JSON; loading again can help)
  *
  * While the data unpacks the page shows its frame as it always did while math.js loaded. A browser without
  * DecompressionStream (Chrome and Edge before 80, Firefox before 113, Safari before 16.4) or a page whose data does not
@@ -74,7 +75,7 @@
         typeof root.Promise !== 'function' || typeof root.atob !== 'function' || typeof root.Uint8Array !== 'function') { fail('old'); return; }
     try {
       for (k in blobs) if (Object.prototype.hasOwnProperty.call(blobs, k)) { names.push(k); jobs.push(unpack(blobs[k])); }
-    } catch (e) { fail('old'); return; }
+    } catch (e) { fail('load'); return; }   // text that is not base64: damaged data, not an old browser (those were turned away above)
     all = root.Promise.all(jobs);
     all.then(null, function () { fail('load'); });   // data that does not unpack: the message, and no error left uncaught
   }
