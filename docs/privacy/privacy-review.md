@@ -26,7 +26,7 @@ All of it is in one file on the server (`server/.data/classes.json`, or `CLASS_D
 | For each day: unfinished problems, by problem id | `{"quad-6": 2}` | "Started, not finished". |
 | For each day: mistake types | `{"distribute-partial": 3}` | "Mistakes that came up most". Each type counts once per problem. |
 
-A problem a student typed in themselves is counted as `custom`. Its text is never sent.
+A problem a student typed in themselves is counted as `custom`. Its text is never sent. A "Regents practice" question (six improvements, Part 3) is counted as `custom` too, never under an id of its own, so the totals cannot tell which question it was.
 
 ## What it never keeps or sends
 
@@ -79,10 +79,10 @@ kept behind "Full check-up" in the tutor view.
 
 **What it keeps, and where:** only in the open page's memory, for the visit: skill ids, true or false for each answer,
 the self-rating tapped on each card, the item keys asked (so a question answered is never asked again), and the "Start
-here" list (skill ids with a reason: missed, not sure or new). Nothing is stored in the browser and nothing is sent. The
-save code is unchanged: it does not carry the Start here list, the self-ratings or the answers (after a code is loaded,
-the Start here list is empty). The class totals are unchanged: the check-up sends nothing, and practice afterwards sends
-the same five fields as before.
+here" list (skill ids with a reason: missed, not sure or new; the student reads "Your starting point" on these skills).
+Nothing is stored in the browser and nothing is sent. The save code is unchanged: it does not carry the Start here list,
+the self-ratings or the answers (after a code is loaded, the Start here list is empty). The class totals are unchanged:
+the check-up sends nothing, and practice afterwards sends the same five fields as before.
 
 **What it shows the teacher:** the hand-off card ("Show your teacher", also on the check-up's done screen before any
 problem is finished) gets a check-up row (since the short card of Part 1: under "Details", with the first Start here
@@ -165,7 +165,7 @@ coach (the coach's own hints get dotted words too, but the page finds them itsel
 ## The short hand-off card (six improvements, Part 1, November 2026)
 
 The card a student opens with "Show your teacher" is shorter. Closed, it shows at most five items: problems finished
-alone and with help; the exit question's result (an empty slot until "Today's session" exists); the one skill that most
+alone and with help; the exit question's result (filled by "Today's session" since Part 2, below); the one skill that most
 needs the teacher, with why and one move to try; mistakes that came up twice or more; and the first skills to recheck
 on paper another day. Everything the card showed before (one row per skill, the check-up row, the line to copy onto a
 group sheet) is under "Details", which starts closed. It is the same information as before, rearranged: the card
@@ -180,14 +180,20 @@ record each time the card is opened (skill ids, mistake ids, counts, yes or no),
 **What it shows the teacher:** skill names, mistake labels, counts and one suggested move from a fixed table. No name,
 no problem text, no work, no typed words, no score and no times. A new feature may add one clause under "Details"
 ("Find the mistake: spotted 2 of 3; fixed 1."); its full rows show only in the tutor view on the student's own device.
+
 ## The "Quick review" (six improvements, Part 2, November 2026)
 
 After a save code from an earlier day is loaded, the page may offer "Quick review: 3 questions" on skills that are
-already done. The student types a final answer; the math engine on the page checks it.
+already done (as a card beside the code, or as the first step of "Today's session", which asks 2). The student types a
+final answer; the math engine on the page checks it.
 
 **What stays in memory, for the visit only:** which skills were reviewed and whether each answer was right (skill ids and
-yes / no), which problems were asked, whether the student said "Not today", and the answer just typed, which is shown
-back once beside the worked lines ("Your answer: …") and then dropped. No typed answer is kept in any record.
+yes / no), which problems were asked, opened on the Practice tab or shown with their worked lines (problem ids), whether
+the student said "Not today", the day the loaded save code was made, and what is typed while it is on screen: the text
+in the answer box of the open question, and after a miss the answer, shown back once beside the worked lines ("Your
+answer: …") and dropped when the next question comes. No typed answer is kept in any record (a browser check reads the
+page's memory after a right answer, after a miss and at the end of a review: a right answer is not kept at all, and
+nothing typed is left once the review is over).
 
 **What is sent:** nothing. A review question never reaches the class totals (a browser check runs a whole review on the
 class server and sees no request), and the AI coach is not used.
@@ -205,24 +211,33 @@ One button starts a ready-made session on one skill: a short review (when someth
 practice problems, and one last problem "on your own" with the question "How sure are you about this answer?".
 
 **What stays in memory, for the visit only:** the session's skill (its id), the ids of the problems it planned, for
-each one whether it was finished alone or with help, the last problem's result as first checked (yes / no), which of the
-three "how sure" buttons was pressed (one of three words), and whether the session was stopped. No problem text, no
-work, no words the student wrote. The lines typed on the last problem are kept only while "Stop for now" is on, so
-"Keep going" can put them back, and then dropped.
+each one whether it was finished alone or with help (and whether line 1 was done by the app), its review's results
+(skill ids and yes / no), the last problem's result as first checked (yes / no) and whether it was fixed afterwards,
+which of the three "how sure" buttons was pressed (one of three words), and whether the session was stopped. The same
+is kept for a session that was closed earlier in the visit, for the tutor view. No problem text, no work, no words the
+student wrote. The one exception is short-lived: the lines typed on the last problem are kept while the session is
+stopped ("Stop for now", or another problem opened), so "Keep going" can put them back, and then dropped (also when
+the last problem is left out at "Keep going"; a browser check reads the page's memory to see it).
 
 **What is sent:** nothing new. A session problem sends the same five-field class message it would send outside a
 session (a browser check solves the same problems both ways on the class server and compares the messages one by
-one). The session's own steps (the example, the "how sure" pick, the closing screen, the teacher's card) send nothing.
-Until the first check of the last problem the AI coach is not called at all.
+one). The session's own steps (the review, the example, the "how sure" pick, the closing screen, the teacher's card)
+send nothing. On the practice problems the AI coach works as it does outside a session. While the last problem waits
+for its first check, the AI coach is not called at all, and the photo reader, which uses it, is off.
 
 **What is stored:** nothing. The save code holds nothing about a session.
 
 **What it shows the teacher:** on the hand-off card, the last problem's result as first checked ("Exit question on …:
 solved on the first check." or "not yet on the first check.") and the session's skill under "Recheck on paper another
 day"; one clause under "Details" (the skill, "first seen in the app today", the review, practice alone and with help,
-how sure the student felt). In the tutor view, the full rows and one private line when the student felt very sure and
+how sure the student felt). "First seen in the app today" only means that the page has no try on record this visit, so
+it is left out whenever a save code was loaded (a code carries finished skills, never tries, and the page cannot know
+about earlier days). In the tutor view, the full rows and one private line when the student felt very sure and
 the last problem was not right. That line is only in the tutor view: it is never on the card the student shows and the
-student never sees it. Skill names, counts and yes / no only, on the student's own screen, for this visit.
+student never sees it. The two facts behind it are on the card, though: the result is item 2 and "felt very sure" is
+in the clause under "Details", so a teacher reading the card can put them together. Only the sentence that does so is
+kept to the tutor view (the "how sure" words can move to the tutor view too, if the owner prefers). Skill names,
+counts and yes / no only, on the student's own screen, for this visit.
 
 ## "Regents practice" (six improvements, Part 3, November 2026)
 
@@ -232,15 +247,26 @@ The questions, the formula sheet and the credit rules are all inside the page; t
 every answer.
 
 **What stays in memory, for the visit only:** which questions the set holds and, for each, how many tries, the credits
-it would likely earn, whether the first pick was right, and the catalog ids of the mistakes that came up (ids, counts
-and yes / no); the lines typed for a question the student left with "Stop for now", so they are there when she comes
-back; how many sets were started. Closing or reloading the page clears all of it.
+it would likely earn (with the numbers of the lines that had a slip), whether the first pick was right, which of the
+four choices were tried (so a tried one stays off), and the catalog ids of the mistakes that came up (ids, counts and
+yes / no); the lines typed for a question the student left ("Stop for now", "Next question", or another problem
+opened), so they are there when she comes back to it this visit; how many sets were started, the number the visit's
+sets are drawn from, and whether "Mix in every topic" and the formula sheet are on. The same record is kept for
+earlier sets of the visit, for the tutor view. No question text and no choice text is in any record: the questions
+are data inside the page. Closing or reloading the page clears all of it.
 
 **What is sent:** only what any problem sends, and only when the student has joined a class: one message per question
 with the usual five fields (`code, problem, outcome, was, mistakes`). The problem is always `custom`, never the
 question's id, so a teacher's totals cannot tell which question it was; the mistake types are catalog ids. No question,
-choice, line of work or credit is sent (a browser check runs a set on the class server and reads every message). The AI
-coach is used only if the student asks for a hint on a shown-work question, exactly as on any problem.
+choice, line of work or credit is sent (a browser check runs a set on the class server and reads every message: five
+fields, `custom`, and mistake ids from the fixed list). The AI coach is used only if the student asks for a hint on a
+shown-work question, exactly as on any problem; a multiple-choice question never calls it. "Read aloud" is not on a
+multiple-choice question. Starting a set, opening the formula sheet and the end screen send nothing.
+
+**Words a student may type:** some questions ask for an explanation that the app cannot check ("your teacher checks
+this"). It is meant for paper or for the teacher. If a student types it on the sheet, it is treated like any other
+typed line: read by the math engine in the page, kept only as long as the sheet's lines are, never stored, and sent
+to the AI coach only as part of a hint request the student makes (as the laws section below says of any typed line).
 
 **What is stored:** nothing. The save code is unchanged: it carries done skills, and a right first pick or a solved
 question counts toward a skill the same way a practice problem does.
@@ -248,7 +274,9 @@ question counts toward a skill the same way a practice problem does.
 **What it shows the teacher:** nothing new on the short hand-off card; one clause under "Details" (questions tried by
 part, credits, the set's share next to about 35% labeled "rough guide from one short set", the skills behind the missed
 credits); in the tutor view a row per question. Skill names, catalog labels and counts only, on the student's own
-screen, for this visit. No scale score is ever worked out or shown.
+screen, for this visit. No scale score is ever worked out or shown: the page has no conversion chart in it, only the
+six published numbers of raw credits that converted to 65 (the pass line). The percent on the card counts only the
+questions the student tried, and is labeled a rough guide.
 
 **Links out:** the formula sheet has one link to NYSED's own Algebra I page (nysedregents.org). It opens in a new tab
 only when pressed; the page asks nothing of that site by itself.

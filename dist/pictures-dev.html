@@ -1020,6 +1020,8 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .rv-btn { min-height: 44px; display: inline-flex; align-items: center; gap: .4rem; text-align: left; align-self: flex-start; }
 .rv-btn__icon { font-weight: 700; min-width: 1.1em; text-align: center; }
 .rv-note { font-weight: 600; color: var(--ink); }
+/* the small notes sit on the tinted box: the page's grey for notes (--ink-3) is 3.5:1 there, so they take --ink-2 (6:1) */
+.rv .field-note:not(.rv-note), .ss .field-note:not(.rv-note) { color: var(--ink-2); }
 .rv-verdict[data-ok="true"] .rv-verdict__icon, .rv-done-right > span:first-child { color: var(--ok); }
 .rv-xp { font-weight: 700; }
 .rv-yours__text { font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -1048,8 +1050,8 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .ss-stage { margin-top: .7rem; }
 .ss p, .ss h3 { margin: 0; }
 .ss-title { font-size: 1.15rem; line-height: 1.35; }
-.ss-title:focus, .ss-note:focus, .ss-sure__ask:focus, .ss-sure__verdict:focus { outline: none; }
-.ss-title:focus-visible, .ss-note:focus-visible, .ss-sure__ask:focus-visible, .ss-sure__verdict:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
+.ss-title:focus, .ss-note:focus, .ss-sure__ask:focus, .ss-sure__note:focus, .ss-sure__verdict:focus { outline: none; }
+.ss-title:focus-visible, .ss-note:focus-visible, .ss-sure__ask:focus-visible, .ss-sure__note:focus-visible, .ss-sure__verdict:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
 .ss-acts { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-start; }
 .ss-btn { min-height: 44px; display: inline-flex; align-items: center; gap: .4rem; text-align: left; }
 .ss-btn__icon { font-weight: 700; min-width: 1.1em; text-align: center; }

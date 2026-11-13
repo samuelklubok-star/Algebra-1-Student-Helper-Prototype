@@ -1019,6 +1019,8 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .rv-btn { min-height: 44px; display: inline-flex; align-items: center; gap: .4rem; text-align: left; align-self: flex-start; }
 .rv-btn__icon { font-weight: 700; min-width: 1.1em; text-align: center; }
 .rv-note { font-weight: 600; color: var(--ink); }
+/* the small notes sit on the tinted box: the page's grey for notes (--ink-3) is 3.5:1 there, so they take --ink-2 (6:1) */
+.rv .field-note:not(.rv-note), .ss .field-note:not(.rv-note) { color: var(--ink-2); }
 .rv-verdict[data-ok="true"] .rv-verdict__icon, .rv-done-right > span:first-child { color: var(--ok); }
 .rv-xp { font-weight: 700; }
 .rv-yours__text { font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -1047,8 +1049,8 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .ss-stage { margin-top: .7rem; }
 .ss p, .ss h3 { margin: 0; }
 .ss-title { font-size: 1.15rem; line-height: 1.35; }
-.ss-title:focus, .ss-note:focus, .ss-sure__ask:focus, .ss-sure__verdict:focus { outline: none; }
-.ss-title:focus-visible, .ss-note:focus-visible, .ss-sure__ask:focus-visible, .ss-sure__verdict:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
+.ss-title:focus, .ss-note:focus, .ss-sure__ask:focus, .ss-sure__note:focus, .ss-sure__verdict:focus { outline: none; }
+.ss-title:focus-visible, .ss-note:focus-visible, .ss-sure__ask:focus-visible, .ss-sure__note:focus-visible, .ss-sure__verdict:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
 .ss-acts { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-start; }
 .ss-btn { min-height: 44px; display: inline-flex; align-items: center; gap: .4rem; text-align: left; }
 .ss-btn__icon { font-weight: 700; min-width: 1.1em; text-align: center; }
@@ -21182,7 +21184,7 @@ StepCheckBoot.add("session.js", (function () {
     if (!r.ok || r.state === 'unreadable' || r.firstUnreadable >= 0) return 'unreadable';
     if (r.firstWrong >= 0) return 'not-yet';
     if (r.state === 'complete') return 'right';
-    if (r.state === 'incomplete') return 'unfinished';
+    if (r.state === 'incomplete' || r.state === 'need-equation' || r.state === 'no-steps') return 'unfinished';
     return 'not-yet';
   }
 
@@ -28582,6 +28584,28 @@ StepCheckBoot.add("review.js", (function () {
       st.at++; st.tries = 0; st.last = null;
       if (st.at < st.questions.length) { st.phase = 'question'; fx.push(ask(st)); }
       else { st.phase = 'done'; fx.push({ type: 'done', stopped: false, declined: false }); }
+    } else if (ev.type === 'opened' && typeof ev.key === 'string' && st.phase !== 'done' && st.phase !== 'none') {
+      var from = st.phase === 'feedback' ? st.at + 1 : st.phase === 'question' ? st.at : 0, moved = false, i;
+      for (i = st.questions.length - 1; i >= 0; i--) {
+        var w = st.questions[i];
+        if (w.alt && w.alt.key === ev.key) w.alt = null;
+        if (i < from || w.key !== ev.key) continue;
+        if (w.alt) {
+          var sw = copy(w.alt);
+          sw.redo = !!w.redo; sw.laterDay = !!w.laterDay; sw.alt = null;
+          st.questions[i] = sw;
+          fx.push({ type: 'replaced', index: i, skill: w.skill, id: sw.id });
+        } else {
+          st.questions.splice(i, 1);
+          fx.push({ type: 'left-out', index: i, skill: w.skill, id: w.id });
+        }
+        if (i === st.at && st.phase === 'question') moved = true;
+      }
+      if (moved) {
+        st.tries = 0;
+        if (st.at < st.questions.length) fx.push(ask(st));
+        else { st.phase = 'done'; st.last = null; fx.push({ type: 'done', stopped: false, declined: false }); }
+      } else if (!st.questions.length && (st.phase === 'offer' || st.phase === 'away')) st.phase = 'none';
     } else if (ev.type === 'stop' && (st.phase === 'question' || st.phase === 'feedback')) {
       st.stopped = !(st.phase === 'feedback' && st.at >= st.questions.length - 1);
       st.phase = 'done'; st.last = null;
@@ -34707,11 +34731,30 @@ StepCheckBoot.add("app.js", (function () {
     if (!id || id === 'custom') return;
     RVS.opened[id] = true;
     if (RVS.shown[id] && state.attempt && state.attempt.problem === id) state.attempt.help.push({ kind: 'worked', asked: true });
+    rvOpened(id);
+  }
+  function rvOpened(id) {
+    var run = RVS.cur;
+    if (!run || run.closed || !reviewReady()) return;
+    var r = RV.step(run.st, { type: 'opened', key: id });
+    if (!r.effects.length) return;
+    run.st = r.state;
+    r.effects.forEach(function (e) { if (e.type === 'question') RVS.used[e.key] = true; });
+    if (r.effects.some(function (e) { return e.type === 'question' || e.type === 'done'; })) {
+      run.typed = ''; run.yours = ''; run.note = '';
+      if ($('rv-answer')) $('rv-answer').value = '';
+    }
+    if (rvPhase() === 'done') {
+      if (rvSessionEnd(null)) return;
+      var d = RV.view(run.st).done;
+      if (!d.stillGotIt.length && !d.refresh.length) run.closed = true;
+    }
+    if (!run.session) reviewRender(false);
   }
   function reviewShown(id) { return !!RVS.shown[id]; }
   function rvUsed() {
     var used = {}, k;
-    [tree.diagUsed, tree.unlockUsed, RVS.opened, RVS.used].forEach(function (m) { for (k in m || {}) if (rvOwn(m, k)) used[k] = true; });
+    [tree.diagUsed, tree.unlockUsed, RVS.opened, RVS.used, FMS.seen].forEach(function (m) { for (k in m || {}) if (rvOwn(m, k)) used[k] = true; });
     Object.keys(tree.prog.skills || {}).forEach(function (id) {
       var r = tree.prog.skills[id];
       (r.clean || []).concat(r.helped || []).forEach(function (key) { used[key] = true; });
@@ -34736,6 +34779,9 @@ StepCheckBoot.add("app.js", (function () {
   function rvView() { return RVS.cur ? RV.view(RVS.cur.st) : null; }
   function rvPhase() { return RVS.cur ? RVS.cur.st.phase : 'none'; }
   function reviewBusy() { var ph = rvPhase(); return ph === 'question' || ph === 'feedback'; }
+  function reviewHadCard() {
+    return RVS.runs.some(function (r) { if (r.session) return false; var s = RV.teacherSummary(r.st); return s.started || (s.declined && r.st.phase === 'done'); });
+  }
   function reviewOpenProblem() {
     var v = reviewReady() && rvPhase() === 'question' ? rvView() : null, q = v && v.question, p = q ? practice(q.id) : null;
     if (!q) return null;
@@ -34757,6 +34803,8 @@ StepCheckBoot.add("app.js", (function () {
       } else if (e.type === 'xp') { tree.meta.xp = (tree.meta.xp || 0) + e.amount; changed = true; }
       else if (e.type === 'put-away' || e.type === 'done') changed = true;
     });
+    if (run.st.phase !== 'question') run.typed = '';
+    if (run.st.phase !== 'feedback') run.yours = '';
     if (changed) {
       if (tree.view === 'tree') renderTree();
       renderSession();
@@ -34793,7 +34841,7 @@ StepCheckBoot.add("app.js", (function () {
     if (j.reason === 'empty') { run.typed = ''; run.note = 'rv-empty'; back(); return; }
     var fx = rvSend({ type: 'answer', ok: j.ok });
     if (fx.some(function (e) { return e.type === 'again'; })) { back(); return; }
-    run.yours = typed.replace(/^\s+|\s+$/g, ''); run.typed = ''; run.note = '';
+    run.yours = j.ok ? '' : typed.replace(/^\s+|\s+$/g, ''); run.typed = ''; run.note = '';
     reviewRender(true);
   }
   function rvNext() {
@@ -34863,7 +34911,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function reviewRender(focus) {
     var run = RVS.cur, inp = $('rv-answer'), old = $('rv-box'), a = document.activeElement;
-    if (inp && run) run.typed = inp.value;
+    if (inp && run && rvPhase() === 'question') run.typed = inp.value;
     var keep = focus !== true && old && a && a.id && old.contains(a) ? a.id : null;
     RVS.drawing = true;
     try { if (old && old.parentNode) old.parentNode.removeChild(old); } finally { RVS.drawing = false; }
@@ -34993,8 +35041,8 @@ StepCheckBoot.add("app.js", (function () {
   }
   function reviewRunInSession(host, opts) {
     opts = opts || {};
-    if (!reviewReady() || !host || reviewBusy()) return false;
-    var qs = rvPick(typeof opts.count === 'number' ? opts.count : undefined);
+    if (!reviewReady() || !host || reviewBusy() || reviewHadCard()) return false;
+    var qs = opts.questions && opts.questions.length ? opts.questions : rvPick(typeof opts.count === 'number' ? opts.count : undefined);
     if (!qs.length) return false;
     if (RVS.cur && rvPhase() === 'offer') RVS.runs.pop();
     clear(host);
@@ -35045,7 +35093,7 @@ StepCheckBoot.add("app.js", (function () {
   }
 
   var SS = window.StepCheckSession, SSC = NXC.session || null;
-  var SSN = { st: null, past: [], seed: 0, declined: false, opening: false, given: {}, keep: null, note: null, verdict: null, learn: null, rv: null, drawn: '', questDone: false, teacher: false, photoHid: false, unread: 1 };
+  var SSN = { st: null, past: [], seed: 0, declined: false, opening: false, given: {}, keep: null, note: null, verdict: null, learn: null, rv: null, rvQs: null, rvDone: null, drawn: '', questDone: false, teacher: false, photoHid: false, unread: 1, engine: null };
   function ssReady() { return !!(SS && SSC && progReady() && gameReady()); }
   function ssView() { return SSN.st && SS ? SS.view(SSN.st) : null; }
   function ssBankTopic() { return state.topic !== 'custom' && state.topic !== 'path' && state.topic !== 'which' && state.topic !== 'find' && state.topic !== 'regents'; }
@@ -35078,10 +35126,11 @@ StepCheckBoot.add("app.js", (function () {
   function ssSeenKeys() {
     var m = {}, used = reviewReady() ? rvUsed() : ssSolvedKeys();
     Object.keys(used).forEach(function (k) { m[k.replace(/^problem:/, '')] = true; });
+    Object.keys(FMS.seen).forEach(function (k) { m[k] = true; });
     if (ssBankTopic() && state.problemId) m[state.problemId] = true;
     return m;
   }
-  function ssReviewDue() { return reviewReady() && !reviewBusy() ? rvPick(SSC.review).length : 0; }
+  function ssReviewQs() { return reviewReady() && !reviewBusy() && !reviewHadCard() ? rvPick(SSC.review) : []; }
   function ssExampleFor(skill, ref, keys) {
     if (!EXM) return null;
     var P = null;
@@ -35092,9 +35141,12 @@ StepCheckBoot.add("app.js", (function () {
     return pk && pk.items && pk.items.length ? pk : null;
   }
   function ssGather(target, full) {
-    return SS.gather({ target: target, cat: tree.cat, problems: D.problems.filter(function (p) { return !reviewShown(p.id); }), statusOf: nodeStatus,
+    var qs = full ? ssReviewQs() : [], asked = {};
+    qs.forEach(function (q) { asked[q.id] = true; if (q.alt) asked[q.alt.id] = true; });
+    SSN.rvQs = full ? qs : SSN.rvQs;
+    return SS.gather({ target: target, cat: tree.cat, problems: D.problems.filter(function (p) { return !reviewShown(p.id) && !asked[p.id]; }), statusOf: nodeStatus,
       solved: ssSolvedKeys(), seen: ssSeenKeys(), guessable: DG && DG.guessable ? function (text) { return DG.guessable(text); } : null, check: full ? S.check : null,
-      hasAttempts: full ? SS.hasAttempts(tree.prog.skills[target]) : true, reviewDue: full ? ssReviewDue() : 0, example: full ? !!ssExampleFor(target, null, []) : true,
+      hasAttempts: full ? SS.hasAttempts(tree.prog.skills[target]) : true, reviewDue: full ? qs.length : 0, example: full ? !!ssExampleFor(target, null, []) : true,
       seed: SSN.seed + '|' + SSN.past.length });
   }
   function ssWay() {
@@ -35118,8 +35170,9 @@ StepCheckBoot.add("app.js", (function () {
     var tg = ssTarget();
     if (!tg) return;
     if (!SSN.seed) SSN.seed = Math.floor(Math.random() * 2147483646) + 1;
+    SSN.rvQs = null; SSN.rvDone = null;
     var plan = SS.plan(ssGather(tg, true));
-    if (!plan.ok) { ssRender(); return; }
+    if (!plan.ok) { SSN.rvQs = null; ssRender(); return; }
     SSN.st = SS.init(plan);
     SSN.given = {}; SSN.keep = null; SSN.note = null; SSN.verdict = null; SSN.learn = null; SSN.rv = null; SSN.questDone = false; SSN.teacher = false;
     var Q = gameQuest();
@@ -35167,6 +35220,7 @@ StepCheckBoot.add("app.js", (function () {
     try { r = S.check(problemText(), linesToCheck(), checkOpts()); } catch (e) { r = null; }
     var verdict = SS.exitVerdict(r);
     SSN.unread = r && r.firstUnreadable >= 0 ? r.firstUnreadable + 1 : 1;
+    SSN.engine = r && r.state === 'need-equation' ? { message: r.message, messageKey: r.messageKey, messageParams: r.messageParams } : r && r.state === 'no-steps' ? { words: 'nosteps-b' } : null;
     var fx = ssSend({ type: 'exit-checked', ok: verdict === 'right', verdict: verdict });
     if (!fx.some(function (e) { return e.type === 'exit-decided'; })) return;
     runCheck();
@@ -35175,15 +35229,27 @@ StepCheckBoot.add("app.js", (function () {
   function ssLeft() {
     if (!SSN.st || SSN.opening) return;
     var v = ssView();
-    if (v.phase === 'done') { SSN.past.push(SS.step(SSN.st, { type: 'close' }).state); SSN.st = null; SSN.drawn = ''; return; }
+    if (v.phase === 'done') { SSN.past.push(SS.step(SSN.st, { type: 'close' }).state); SSN.st = null; SSN.drawn = ''; SSN.keep = null; return; }
     if (v.phase !== 'running') return;
     if (v.step === 'exit' && v.exit && !v.exit.decided && ssOnSheet()) SSN.keep = { key: v.exit.key, lines: state.lines.slice() };
     SSN.st = SS.step(SSN.st, { type: 'stop' }).state;
     SSN.note = null;
   }
   function ssOutside() {
-    if (!SSN.st || SSN.opening || !ssBankTopic() || !ssView().paused) return;
-    SSN.st = SS.step(SSN.st, { type: 'outside', key: state.problemId }).state;
+    if (!SSN.st || SSN.opening || !ssView().paused) return;
+    var X = SSN.st.exit, p = state.topic === 'custom' && X ? practice(X.key) : null;
+    var key = ssBankTopic() ? state.problemId : p && ssSameProblem(p.target || p.text, problemText()) ? X.key : null;
+    if (key) SSN.st = SS.step(SSN.st, { type: 'outside', key: key }).state;
+  }
+  function ssSameProblem(a, b) {
+    var read = function (x) {
+      var P = null, n = '';
+      try { P = S.analyzeProblem(x); } catch (e) { P = null; }
+      try { n = P && P.ok && P.normalized ? (P.verb || '') + '|' + P.normalized : S.normalize(String(x || '')); } catch (e2) { n = String(x || ''); }
+      return n.replace(/\s+/g, '').toLowerCase();
+    };
+    var ra = read(a);
+    return !!ra && ra === read(b);
   }
   function ssProblemDone(key, alone, skill) {
     if (!SSN.st || !ssBankTopic()) return;
@@ -35194,6 +35260,7 @@ StepCheckBoot.add("app.js", (function () {
     var r = SS.step(SSN.st, ev), A = { all: false, auto: false, focus: null, resumed: false, review: 0, none: false, check: false, closed: false };
     SSN.st = r.state;
     r.effects.forEach(function (e) { ssEffect(e, A); });
+    if (A.resumed || A.closed) SSN.keep = null;
     if (A.closed) { SSN.past.push(SSN.st); SSN.st = null; SSN.drawn = ''; }
     if (A.all) renderAll(); else ssRender();
     if (A.auto) runCheck({ auto: true });
@@ -35212,8 +35279,9 @@ StepCheckBoot.add("app.js", (function () {
       A.all = true;
       if (SSN.learn) A.focus = 'ss-step-title'; else A.none = true;
     } else if (e.type === 'problem') ssShowProblem(e, A);
-    else if (e.type === 'ask-confidence') { SSN.note = { key: e.key }; A.focus = 'ss-sure-ask'; }
-    else if (e.type === 'exit-again') SSN.note = { key: e.key, n: SSN.unread };
+    else if (e.type === 'ask-confidence') { SSN.note = { key: e.key, ask: true }; A.focus = 'ss-sure-ask'; }
+    else if (e.type === 'confidence') { if (SSN.note && SSN.note.ask) SSN.note = null; }
+    else if (e.type === 'exit-again') { SSN.note = { key: e.key, n: SSN.unread, engine: e.reason === 'unfinished' ? SSN.engine : null }; A.focus = 'ss-exit-note'; }
     else if (e.type === 'check') A.check = true;
     else if (e.type === 'exit-decided') { SSN.note = null; SSN.verdict = e.ok ? 'ss-exit-right' : e.skipped ? 'ss-exit-skipped' : 'ss-exit-notyet'; A.all = true; A.focus = 'ss-exit-verdict'; }
     else if (e.type === 'paused') {
@@ -35264,12 +35332,16 @@ StepCheckBoot.add("app.js", (function () {
     } else ssOpen(p, ['']);
   }
   function ssRunReview(count) {
-    var host = $('ss-stage');
+    var host = $('ss-stage'), qs = SSN.rvQs;
+    SSN.rvQs = null;
+    if (SSN.rvDone) { var res = SSN.rvDone; SSN.rvDone = null; SSN.rv = null; ssSend({ type: 'review-done', results: res }); return; }
     if (SSN.rv && RVS.cur === SSN.rv && reviewBusy()) { host.hidden = false; reviewRender(true); return; }
     SSN.rv = null;
-    var on = host && reviewRunInSession(host, { count: count, stop: false, practice: false, onDone: function (sum) {
+    var on = host && reviewRunInSession(host, { count: count, questions: qs, stop: false, practice: false, onDone: function (sum) {
+      var results = sum.stillGotIt.map(function (id) { return { id: id, ok: true }; }).concat(sum.refresh.map(function (id) { return { id: id, ok: false }; })), v = ssView();
       SSN.rv = null;
-      ssSend({ type: 'review-done', results: sum.stillGotIt.map(function (id) { return { id: id, ok: true }; }).concat(sum.refresh.map(function (id) { return { id: id, ok: false }; })) });
+      if (v && v.paused) { SSN.rvDone = results; return; }
+      ssSend({ type: 'review-done', results: results });
     } });
     if (on) SSN.rv = RVS.cur; else ssSend({ type: 'review-done', results: [] });
   }
@@ -35368,7 +35440,11 @@ StepCheckBoot.add("app.js", (function () {
           h('span', { class: 'ss-btn__icon', 'aria-hidden': 'true', text: c.picked ? '●' : '○' }), h('span', { text: t(c.key) })));
       });
       el.appendChild(row);
-      if (SSN.note) el.appendChild(h('p', { class: 'field-note ss-sure__note', id: 'ss-exit-note', role: 'status', 'data-note': SSN.note.key, text: t(SSN.note.key, { n: SSN.note.n }) }));
+      if (SSN.note) {
+        var ng = SSN.note.engine;
+        el.appendChild(h('p', { class: 'field-note ss-sure__note', id: 'ss-exit-note', role: 'status', tabindex: '-1', 'data-note': ng ? ng.words || 'need-equation' : SSN.note.key,
+          text: ng ? (ng.words ? t(ng.words) : engineText(ng)) : t(SSN.note.key, { n: SSN.note.n }) }));
+      }
       var check = $('btn-check');
       if (X.canSkip && check) check.parentNode.insertBefore(ssBtn('ss-exit-skip', 'btn--quiet', t('ss-exit-skip'), ssExitSkip), check.nextSibling);
     } else {
@@ -35456,7 +35532,11 @@ StepCheckBoot.add("app.js", (function () {
   function ssSummaries() {
     var out = [];
     if (!SS) return out;
-    SSN.past.concat(SSN.st ? [SSN.st] : []).forEach(function (st) { var s = SS.teacherSummary(st); if (s && s.started) out.push(s); });
+    SSN.past.concat(SSN.st ? [SSN.st] : []).forEach(function (st) {
+      var s = SS.teacherSummary(st);
+      if (s && tree.codeLoaded) s.firstSeenToday = false;
+      if (s && s.started) out.push(s);
+    });
     return out;
   }
   function ssTeacherExtra() {
