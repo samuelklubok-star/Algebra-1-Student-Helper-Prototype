@@ -127,6 +127,7 @@ The live numbers are in [`test/REPORT.md`](test/REPORT.md), which `npm test` rew
 - Explore mode and the picture cards for mistakes (`test/explore.js`): 41 eligibility rows, 40 guesses classified, 55 scripted students and 122 random students on the practice problems and typed ones (every written line ok in the engine, one new line per zero pair, no total named before its line is on the sheet, hints at 30 and 60 seconds and none during a break, quick-check limits, config changes, the teacher summary); 411 picture cards through the picture leak tests in English and Spanish (the student's scene drawn as written with no group open, the number line with no landing spot, every word, label, DOM text and aria label checked against the corrected line, each kind's total and the answer), 46 flip demos vouched for by the engine, 300 generated slips: 114,873 checks
 - Spanish strings: all 1,942 translated, with matching placeholders; each of the 151 picture strings (`lab-`, `pm-`) has at most 2 sentences and no banned words; example verifier: 11/11
 - Coach server and class totals: 80/80, with the Anthropic API mocked
+- AI coach quality check (`test/coach-eval.js`, no key needed): the 60 hand-written slips each flagged and named by the engine, the scorer on 105 made-up practice replies (every one of the seven checks passed and missed at least three times in each language), the report and the cost line, and the whole dry run through the built page in a browser (60 of 60 slips typed, checked and hinted; a made-up key value never printed or written): 1,748 checks. The real check has not been run: it needs the owner's key (see "Checking the AI coach")
 - Skill tree (T1): the old canvas test (`test/tree.js`) went with the canvas in Part A; the explorer's student mode is checked by `test/tree-explorer.js` (the same regions, climbs, lines, chips and map from the page's own data, real states, coming soon behind its switch, tree links only, the mini-map, branch names in both languages) and `test/e2e.js` (every skill and link once across the climbs, keyboard, no sideways scroll from 320 to 1280 px, Spanish, dark, forced colors, `dist/standalone.html`)
 - Skill tree progress (T2): all 141 skills can be finished now, none coming soon, 4 open at the start (coming soon is tested on a trimmed catalog); the done rule, locks, the tutor's unlock and the unlock check, a student who finishes all 141 in order, a 4,000-event fuzz, the teacher hand-off card at every flag's threshold, the varied and spaced conditions of the done rule, the wheel-spinning guard: 7,104 checks (`test/progress.js`)
 - The check-up (T3): 125 skills to ask about (never a question a guess can answer: the classify skills, an association asked alone, the meaning questions and the graph picks are left to practice); 600 simulated students: no skill ever marked known that the student doesn't know, every skill decided with no cap, 81.3% decided right within the 17-question cap under the one-level credit rule (80.9% over Part 3's 104 skills, 83% over part 2's 79; a skill left undecided stays open), the credit rule's probes (`test/diagnostic.js`)
@@ -201,6 +202,27 @@ To check that it really is using your key, ask for a hint and look at the server
 ### What it logs and keeps
 
 Nothing a student types or uploads is stored or logged. Each request logs one line with its path (class codes replaced by `:code`), task, model, status and duration. Client addresses are kept in memory only for the rate limits and dropped when their window ends. Photos and prompts go to Anthropic's API to produce the answer, as they do in the Artifact version. The only thing the server keeps is class totals (next section). Before real students use a hosted copy, the school needs a data-privacy agreement under NY Education Law 2-d (see Privacy below).
+
+## Checking the AI coach
+
+`scripts/coach-eval.js` checks how good the AI coach's hints are. It needs your own API key, so it has never been run on a real model in this repo: you run it.
+
+```bash
+npm run build
+node --env-file=.env scripts/coach-eval.js      # the key from the .env file `npm run serve` uses (Node 20.6 or newer)
+```
+
+Or with the key in the shell: `ANTHROPIC_API_KEY=sk-ant-... node scripts/coach-eval.js`. With no key it prints one line, runs nothing and writes nothing. The script only looks at whether the key is set; it never prints it or writes it anywhere.
+
+- **What it sends:** 60 slips written by hand for this check (`scripts/coach-eval-slips.json`): every unit, 30 in English and 30 in Spanish, each one a problem and a line of work with one mistake the math engine names. No student's work, no names, nothing from `test/real/`. One of them is `3x + 5x + 4 = 20 → 2x + 4 = 20`.
+- **How:** it starts the coach server on your computer, opens the built page in a browser and does what a student does for each slip: types the problem and the lines, presses Check, presses "I'd like a hint". So the hint comes from the page's real prompt, and the page's own guard decides whether it is shown.
+- **What it checks on each hint, seven things:** it does not give the answer away, at most two sentences, no banned words, the right language, lines named by number ("line 2"), it ends in a guiding question, and it is about the mistake the engine named. That last one is a rough check (it looks for a few expected words), so read the misses before counting them.
+- **What it writes:** `docs/coach-eval.md` only: the pass rate of each check, by language and by unit, every miss with the slip and the coach's reply, how many replies the page's guard refused, and the size of the run. That file is not in the repo until you run the check and commit it.
+- **What one run takes:** 60 calls to the model for hints (`COACH_MODEL_QUICK`), one per slip, a few minutes in all. About 114,000 tokens sent (about 1,900 per hint: the prompt carries the list of mistakes) and about 2,200 received, counted from the prompts the page writes at about 3.5 characters per token. No worked examples and no photos, so the larger model is never called.
+- **The price is not in this repo.** The report gives the sum to do with your model's price per million tokens, or does it for you when you give both prices in dollars per million tokens: `--price-in X --price-out Y`.
+- **To try it with no key:** `node scripts/coach-eval.js --dry-run` runs the same path with made-up practice replies in place of the model. It never writes `docs/coach-eval.md` and no call leaves your computer. `npm test` does this too (`test/coach-eval.js`, about 30 seconds), along with the checks of the scorer.
+
+Other options: `--date 2026-11-12` (the date in the report; today when left out), `--only lin-1,lin-2`, `--limit 10`, `--workers 4` (four slips at a time), `--out some/file.md`.
 
 ## Teacher dashboard (class totals)
 

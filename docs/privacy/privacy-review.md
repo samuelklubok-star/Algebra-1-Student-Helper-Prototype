@@ -265,6 +265,17 @@ only when pressed; the page asks nothing of that site by itself.
 
 Each request logs one line: the path (with any class code replaced by `:code`), the status and the time it took. Logs hold no class codes, keys, counts, student text or IP addresses.
 
+## The AI coach quality check (six improvements, Part 4, November 2026)
+
+`scripts/coach-eval.js` is a check the owner runs by hand on their own computer, with their own API key. No student
+ever uses it and the page does not contain it. It sends the model only the 60 slips of `scripts/coach-eval-slips.json`,
+which were written by hand for this check: no student's work, no names, and nothing from `test/real/` or the project's
+documents (a test compares every slip with the real-work set). They go through the same server and the same prompt the
+page uses, so nothing else is sent. Nothing is stored but the report, `docs/coach-eval.md`, which holds those slips'
+labels (each named by its math) and the coach's replies to them. The script only looks at whether the key is set: it
+never prints the key or writes it to a file, and a test runs it with a made-up value and searches everything it prints
+and writes for that value. With no key it runs nothing and writes nothing.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |

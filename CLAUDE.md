@@ -417,6 +417,25 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `server/classes.js` – class totals for the teacher dashboard: counts per class code
   per day in one JSON file, deleted after 30 days, dashboard key stored as a hash.
   Messages with any field beyond `code, problem, outcome, was, mistakes` are refused.
+- `scripts/coach-eval.js`, `scripts/coach-eval-score.js`, `scripts/coach-eval-slips.json`, `scripts/coach-eval-mock.json`
+  – the AI coach quality check (six improvements, Part 4, item 7c). The owner runs `node scripts/coach-eval.js` with
+  `ANTHROPIC_API_KEY` set (with none: one line, exit 0, nothing run or written; the script only tests whether the key
+  is set and never prints or writes it). It starts `server/index.js` on a free port, opens `dist/standalone.html` in
+  Chromium and, for each of the 60 hand-written slips of the fixture (all 11 units, 30 English and 30 Spanish, never
+  from `test/real/` or the docs, labeled by their math, no names), does what a student does: "My own problem", the
+  lines, Check, "I'd like a hint". It reads hint 1 from the page's own `POST /api/coach` and whether the page showed it
+  (`.hint-src`; a reply the page's leak guard refused is "guard refused"). The scorer (pure: `score()`, `noReply()`,
+  `summary()`) runs seven checks: `leak` (the page's own call, `StepCheck.leakCheck(message, problem, undefined)`, and
+  at most 600 characters as in `aiHint()`: change both together), `sentences` (at most two), `banned`, `language`,
+  `lines` (by number), `question` (ends in one) and `mistake` (rough: a word list per mistake, `KEYWORDS`). Only a real
+  run writes `docs/coach-eval.md` (pass rates, every failure, tokens counted at 3.5 characters each; the price is not in
+  the repo: `--price-in` / `--price-out`). `--dry-run` uses the made-up replies of `scripts/coach-eval-mock.json` in
+  place of the model's client and refuses to write that file. If the page's ids for the own-problem box, the lines,
+  Check, the hint button (`[data-fk="pm-hint"]`, `[data-fk="look-hint"]`), `[data-fk="hint-1"]` or the teacher view's
+  "Mistake (checker)" row change, fix `runSlip()`. Tested by `test/coach-eval.js` (in `npm test`, about 30 seconds: the
+  fixture proved by the engine, the scorer on the recorded replies, the report, and the whole dry run through the built
+  page with a made-up key value that must appear nowhere; the browser part is left out with a line saying so when
+  `dist/standalone.html` or Chromium is missing, or with `COACH_EVAL_NO_BROWSER=1`).
 - `src/teacher.html`, `src/teacher.js`, `src/teacher.css` – the teacher page (make a
   class code, 7/30-day totals, delete all). English only, like the teacher view.
 - `docs/privacy/` – privacy review of the dashboard and a data-privacy agreement
