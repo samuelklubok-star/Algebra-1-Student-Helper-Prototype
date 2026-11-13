@@ -136,11 +136,13 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 
 - **Apps:** the links are at the top of this file. On November 7, 2026 the presentation build (`RiRuQ…`, private) was republished from `main` e841b87 (it was last republished October 28, after PR #35) and the skill tree audit view was published (`Vuvh2…`, private). Both rebuilt byte for byte from `main` (`npm run build`), and a scan of both pages found no keys or emails and no outside resources but the pinned math.js and Google Fonts. The public live app (`7GJX…`) was republished the same day from the same build, with the owner's one-time approval (it had run step 9b, engine 0.8.0, since October 22).
 - **Check-up:** the quick check-up is the default (November 11, merged as PR #52); the full one stays in the tutor view. Not republished yet.
-- **Six improvements (November 12):** the owner's prompt for six improvements is being built as four pull requests, each sitting on the one before; merge them in order. **Part 1** (branch `step-o-reading-mistakes`, on `main`, PR #54) is built, reviewed and waiting for the owner to merge: "Find the mistake", "Read aloud", math words you can tap, the short teacher card and a size budget for the page. **Part 2** (branch `step-p-review-session`, on Part 1's branch) is built and reviewed too: one start button on each tab, "Today's session" (a ready-made session on one skill that ends with "One more on your own"), the "Quick review" of skills finished before, and the exit question's line on the teacher card. Each part has its own section near the end of this file. Parts 3 and 4 follow on `step-q-regents` and `step-r-quality`. Nothing from them is republished: the apps above still run the November 7 build.
+- **Six improvements (November 12 and 13):** the owner's prompt for six improvements is built as four pull requests. **Part 1** ("Find the mistake", "Read aloud", math words you can tap, the short teacher card and a size budget for the page) is **merged** into `main` as PR #54. **Part 2** (one start button on each tab, "Today's session", the "Quick review" of skills finished before, and the exit question's line on the teacher card) was PR #55: it was merged into Part 1's branch, not into `main`, so it reached `main` with Part 3's pull request. **Part 3** ("Regents practice", branch `step-q-regents`) is **merged** into `main` as PR #56, which carried Part 2. **Part 4** (a smaller page, screen readers and the AI coach quality check, branch `step-r-quality`) is **open** against `main` and waits for the owner; it is the only one left. Each part has its own section near the end of this file. Nothing from them is republished: the apps above still run the November 7 build.
 - **Before a classroom uses Today's session:** its numbers (4 practice problems, 2 review questions, one mixed problem) are first guesses that no class has tried. The Quick review shows only after a save code from an earlier day is loaded, because nothing is stored between visits.
 - **Before a classroom uses Read aloud:** a person has to listen to it. The test browser has no voices, so the tests use a stand-in; which school devices have a voice of their own is not known yet.
-- **Six improvements, Part 3 (November 13):** "Regents practice" (branch `step-q-regents`, on Part 2's branch `step-p-review-session`) is built and reviewed and waits for the owner: a short set of our own questions in the format of the Algebra I Regents, with a sentence on how each piece of work would likely earn credit, a formula sheet and an end screen with the pass line. Merge Part 1, then Part 2, then this one; Part 4 (`step-r-quality`) sits on it. Its section is near the end of this file, and `docs/regents-practice.md` is the page for a teacher. Not republished.
+- **Six improvements, Part 3 (November 13):** "Regents practice" (branch `step-q-regents`) is merged into `main` as PR #56: a short set of our own questions in the format of the Algebra I Regents, with a sentence on how each piece of work would likely earn credit, a formula sheet and an end screen with the pass line. It also brought Part 2 to `main`. Its section is near the end of this file, and `docs/regents-practice.md` is the page for a teacher. Not republished.
 - **Before a classroom uses Regents practice:** a teacher should read the error-type table in `docs/regents-practice.md` (16 rows say "please confirm") and do one set to see whether the credit sentences match what they would give. The exam's figures from NYSED's Educator Guide are still as quoted in the owner's prompt: www.nysed.gov could not be reached from here.
+- **Six improvements, Part 4 (November 13):** behind the scenes (branch `step-r-quality`), built and reviewed, and its pull request waits for the owner (Parts 1 to 3 are merged). Students get the same page, smaller and faster: 4,633.7 KB down to 2,694.7 KB, and on a slow phone connection Check can be used after 6.6 s where it took 25.8 s from our own server. A browser that is too old gets a plain message, never a blank page. **Neither target is met** (1,800 KB and 3 seconds), and no feature was cut: the next steps and what each costs are the owner's call (`docs/page-size.md`). The page is also checked for screen readers (22 recorded snapshots of 8 screens), and there is one command to check the AI coach's hints. Its section is near the end of this file. Not republished.
+- **Left for a person after Part 4** (no test can do these): (1) run `docs/screen-reader-checklist.md` with NVDA and VoiceOver, about 30 minutes: nobody has listened to the page with a screen reader yet; (2) run the AI coach quality check with a key (`node --env-file=.env scripts/coach-eval.js` after `npm run build`), read `docs/coach-eval.md` and commit it: that file does not exist until then, and the real coach has never been through the check; (3) open the page on the oldest device a student might use and on a real phone on a weak connection, and check the browser versions in the README against MDN.
 - **CI (November 11, branch `step-o-ci-browser`):** Ubuntu's package mirrors were unreachable from GitHub's runner, so `playwright install --with-deps` failed before any test ran. The browser now installs from Playwright's own download, and its system packages (that day only nine optional font packages) are a separate step that warns instead of failing. A library that is really missing still fails the browser tests.
 - **Teacher dashboard:** built but not deployed. It needs a hosted server, an Anthropic API key (a cost), HTTPS, and a signed data-privacy agreement with the school before real students use it.
 - **The Artifact version:**
@@ -2250,6 +2252,186 @@ line), `build.js`, `package.json` (the `test` script only), `test/e2e.js` (secti
 4. On a phone, press **Show the formula sheet**. Does it fit, and can you still see the question?
 5. Finish a set and open **See credits by part**. Then press "Show your teacher" and open **Details**.
 
+## Six improvements, Part 4: a smaller page, screen readers and the coach check (November 13, 2026; branch `step-r-quality`, on Part 3's branch)
+
+The last of the four pull requests. It was built on Part 3's branch (`step-q-regents`) and its pull request is opened
+against `main`. Part 3 was merged as PR #56 before this pull request was opened, so it shows only Part 4. The commits: the coach check (`c278620`), the page size (`2b1d2b9`), two merges that bring in the
+finished Part 3 (`b77d35c`, `c245b74`), the screen readers (`877d39b`), the fixes from the review before the PR
+(`f5bf3f8`) and these docs. No dependency, no math.js change, no workflow change, no new skill node, nothing new stored
+or sent, and the save code is the same. Three pages are written for the owner: `docs/page-size.md`,
+`docs/screen-reader-checklist.md` and, after the owner's own run, `docs/coach-eval.md`.
+
+**What a student sees**
+
+- **The same page, smaller and faster.** No feature was taken out. The file went from 4,633.7 KB to 2,694.7 KB, and
+  from 1,113.0 KB to 889.7 KB as a web server that compresses sends it. On a slow phone connection, **Check my work**
+  can be used after 6.6 s from our own server, where it took 25.8 s before (the server used to send the page
+  uncompressed). The page's frame (title, tabs, the work panel) is on screen after about 1.2 s (1.4 s before), and the
+  app starts inside it when the rest of the file has arrived.
+- **A plain message on a browser that is too old**, never a blank page: "This browser is too old for this page. Please
+  open the page in a newer Chrome, Edge, Firefox or Safari." If the page's data does not unpack for any other reason:
+  "The page did not finish loading. Please load it again." Both are in Spanish too. The devices most likely to see the
+  first one are iPhones and iPads that cannot go past iOS 15 and school computers held on an old Firefox.
+- **A student who listens to the page with a screen reader** now hears each line's status when its text box has the
+  focus ("Take another look at line 1, at 2."), and "Not checked yet" on every line once the work is edited after a
+  check, as the dimmed mark shows to the eye. A status is no longer read twice, the math keys under an answer box are
+  named for what they do ("Insert a math symbol"), and no heading skips a level.
+
+**What the owner can now run**
+
+- **The AI coach quality check.** `npm run build`, then `node --env-file=.env scripts/coach-eval.js` (or with the key
+  in the shell: `ANTHROPIC_API_KEY=... node scripts/coach-eval.js`). It sends 60 hand-written slips (all 11 units, 30
+  in English and 30 in Spanish, no student's work) through the real page and the real coach, scores each first hint on
+  seven checks and writes `docs/coach-eval.md`. With no key it prints one line and does nothing.
+  `node scripts/coach-eval.js --dry-run` tries the whole path with made-up replies and never writes that file. The
+  README's "Checking the AI coach" has every option.
+- **What the page is made of and how fast it loads:** `node scripts/size-report.js` and `node scripts/load-time.js`
+  (five cold loads each way on the slow profile, about 2 minutes; use a quiet computer).
+- **The screen-reader snapshots alone:** `E2E_ONLY=aria node test/e2e.js` (about 15 seconds).
+
+**What a person must do** (none of this can be done by a test)
+
+1. **Run the screen-reader checklist** (`docs/screen-reader-checklist.md`, about 30 minutes): once with NVDA on Windows
+   and once with VoiceOver on an iPhone or a Mac, and send back what its last section asks for. Nobody has run it. Its
+   key and gesture tables were written from memory and not tried on a device.
+2. **Run the coach check with a key**, read `docs/coach-eval.md` (the misses first: four of the seven checks are rough)
+   and commit that file. The real coach has never been through this check. The cost of a run is not known here: the
+   report gives the tokens and the sum to do with the model's price.
+3. **Try an old device** (an iPad or iPhone that stopped at iOS 15, an old Chromebook): the app or the plain message,
+   never a blank page. And open the page on a real phone on a weak connection. The browser versions in the README's
+   "Browser support" table are from memory: check them against MDN before quoting them to a school.
+
+**The rules** (for whoever changes the page next)
+
+- **A new data file for the page** goes into the list in `scripts/page-data.js`, never into a `<script>` as plain
+  text. The build packs it (gzip, as base64 text) and `src/boot.js` unpacks it in the browser before any module runs.
+  Nothing is fetched: the page is still one file plus the math.js line.
+- **The page's code is not compressed and not minified**, and nothing ever turns text into code. Only comments are
+  taken out, and only when the JavaScript engine compiles the result to the very same program, file by file.
+- **The size is recorded.** `npm test` fails when the page grows more than 50 KB past the recorded size, and when
+  `docs/page-size.md` or the README no longer quotes the recorded size. A commit that grows the page on purpose runs
+  `node test/size.js --record` and updates both.
+- **What a screen reader hears is recorded.** A commit that changes it on purpose re-records the snapshots
+  (`ARIA_UPDATE=1 E2E_ONLY=aria node test/e2e.js`), reads the changed files and says so in its message. Nobody
+  re-records to make a failure go away. A new control needs a name in words, a new status needs words, and a new
+  heading must not skip a level.
+- **`docs/coach-eval.md` is written only by a real run.** A dry run refuses to write it, and a run that is stopped
+  halfway or whose key is refused writes nothing. The check uses only its own hand-written slips, never `test/real/`.
+  The script only looks at whether the key is set; the browser it opens is started without it.
+
+**Where the numbers live**
+
+- `test/size-budget.json`: the recorded size (2,759,368 bytes raw, 911,065 gzipped), the 50 KB allowance and the
+  1,800 KB target.
+- `scripts/load-time.js`, at its top: the slow profile (1.6 Mbps down, 750 kbps up, 563 ms of delay per request, the
+  processor slowed 4 times) and five loads each way.
+- `scripts/page-data.js`: the 13 data pieces the page carries.
+- `scripts/coach-eval.js` and `scripts/coach-eval-score.js`, at their tops: a hint of at most 600 characters (the
+  page's own limit in `aiHint()`: change both together) and two sentences, 3.5 characters per token for the size of a
+  run, 20 seconds per step, at most 8 slips at a time; the banned words and the word list per mistake.
+- `test/e2e.js`, `ARIA_FIX`: the fixed run of random numbers and the fixed date (November 10, 2026) the snapshots are
+  recorded with.
+- No number of Part 4 is in the page's config files: nothing in it changes how the app behaves for a student.
+
+**The numbers**
+
+- **Size** (`dist/standalone.html`, 1 KB = 1,024 bytes): 4,633.7 KB → 2,694.7 KB raw, 1,113.0 KB → 889.7 KB gzipped.
+  The target of 1,800 KB is **not met**, by 895 KB. ("Before" is the page as Part 4's work found it. Part 3's review
+  fixes came in afterwards: Part 3's finished page is 4,662.1 KB and 1,119.1 KB.)
+- **Load time** (Chromium, the slow profile above, the median of five cold loads with the range, measured on
+  November 13 on a computer doing nothing else): Check usable after 25.8 s (25.7 to 25.8) → 6.6 s (6.6 to 6.7)
+  from our own server; from a host that compresses 7.7 s (7.7 to 7.7) → 6.6 s; from a host that does not
+  25.8 s → 15.9 s (15.8 to 15.9). The target of 3 seconds is **not met**, by 3.6 s.
+- **Where the bytes are now:** the page's own code 2,164.7 KB (80%), the packed data 377.3 KB (14%; 1,713.2 KB
+  unpacked), styles 140.4 KB, the HTML frame 11.9 KB. The biggest pieces are `engine.js` 597.5 KB, `app.js` 490.3 KB
+  and `strings.js` 236.0 KB.
+- **Why the targets are missed:** the code alone is bigger than the size target, and on this connection 3 seconds is
+  room for about 390 KB in all, of which math.js is 172 KB. `docs/page-size.md` lists the next steps with what each
+  costs: packing the code too (about 1,290 KB, but the browser would have to turn text into code, which the
+  engineering review said not to do), a minifier (about 1,650 to 1,750 KB, a new build dependency), starting the app
+  before all the data has arrived (several days of work), and letting the browser keep the page between visits (a few
+  lines in the server). Each is the owner's call.
+- **Screen readers:** 22 snapshots over 8 flows, each the same on five runs in a row; 7 things fixed on the page while
+  reading them; 5 left for a design decision; a checklist of about 70 steps with 207 quoted phrases, each checked
+  against the page's own words.
+- **The coach check:** 60 slips (foundations 8, number 4, expressions 7, linear equations 8, systems 5, functions 5,
+  linear functions 4, exponential 4, sequences 3, quadratics 8, statistics 4; 30 English, 30 Spanish; 40 different
+  mistakes), one of them `3x + 5x + 4 = 20 → 2x + 4 = 20`. The dry run through the built page (made-up replies, so
+  it says nothing about the real coach): all 60 slips typed, checked and hinted; 46 of 60 hints passed all seven
+  checks, and the other 14 are replies written to miss a check on purpose (one per check per language); the page's
+  own guard refused 2; none was left without a reply. One real run is 60 calls to the model for hints, about 114,000
+  tokens sent (about 1,900 per hint: the prompt carries the list of mistakes) and about 2,200 received, counted from
+  the prompts the page wrote at 3.5 characters per token. The price is not in the repo.
+- **Tests:** `npm run check` all pass. Browser checks 2,202 → 2,333 (the page's start and size 61, screen readers
+  70). New Node suites: `test/build.js` (237 checks) and `test/coach-eval.js` (1,785). Coach server 80 → 96; the size
+  test 5 → 9 checks; wording 45,439 → 45,455 checks (11,385 → 11,389 strings: the two messages in both languages);
+  Spanish strings translated 3,091 → 3,093. "Before" is Part 3's finished branch.
+
+**The review before the PR.** Three reviewers who did not build the part went through it, and a second reviewer tried
+to refute each finding. Of 19 findings, 15 held up; two of those were the same one, and all are fixed in one commit
+(`f5bf3f8`), each with a check that fails on the old code or the old docs. The ones a student or the owner would have
+met: after a flagged line was edited, its text box still told a screen reader "Take another look at line 1, at 3" while
+the eye saw the flag withdrawn; page data damaged in one particular way showed "This browser is too old" instead of
+"load it again"; stopping the coach check with Ctrl-C still wrote a report that looked like a finished run, and a run
+with a refused key wrote one whose headline counted missing replies as hints that did not pass; a hint that hands over
+the corrected line and ends in "…, right?" passes all seven checks (the report now counts and lists these for a person
+to read); good hints whose question was not the very last thing were marked as misses; the usual Spanish ways to say
+"wrong" ("te equivocaste", "está mal") were not caught; the API key was in the environment of the browser the script
+starts, which does not need it; no snapshot was taken on a page with a voice, so no "Read … aloud" button was in any
+of them; four steps of the checklist could not be followed as written; and `docs/page-size.md` and the README quoted
+sizes the page no longer had. Four findings were judged not to be defects of this part and left alone: pressing a
+topic tab by keyboard drops the focus to the page body (true, older than Part 4), the Practice tab has no `main`
+landmark (the same), the hint ladder is recorded for its first two rungs only, and snapshots that hold generated
+content will need a re-record when that content changes (what recording them means).
+
+**Set aside, and open for the owner or a teacher**
+
+- **Neither target is met.** 2,694.7 KB against 1,800 KB, and 6.6 s against 3 seconds. No feature was cut to get
+  closer, as the brief asked. The next steps and their costs are the table in `docs/page-size.md`.
+- **Nobody has run the screen-reader checklist**, and the snapshots prove names, kinds and order, not how the page
+  sounds. They are recorded with the built-in hints, not the AI coach's replies, in English at 1280 px.
+- **Five things a screen reader hears need a design decision** (listed at the end of the checklist): a region on the
+  skill tree reads its hardest skill first; a worked example reads its "Move" and "Why" tags into the sentence; in
+  Regents practice and "Find the mistake" a piece of feedback can be heard twice when reading down the page; negative
+  numbers in a skill's sentence are written with a hyphen; "Details" and "See credits by part" are announced each
+  screen reader's own way. Also noted and not changed: check marks drawn by the styles on a few pressed buttons may be
+  read as "check mark"; a topic tab pressed by keyboard loses the focus; the Practice tab has no `main` landmark.
+- **The coach check has never met the real coach**, and four of its seven checks are rough: "is about the engine's
+  mistake" looks for a few expected words; "asks a question" looks for a question mark that ends a sentence; "does not
+  give the answer away" is the page's own guard, which looks for the final answer only; "names lines by number" passes
+  a hint that points at no line and misses "your second step" and "this line". The report says so beside the numbers.
+- **Banned words in the check are stricter than the coach's prompt.** "test", "score", "nota" and "prueba" are flagged
+  in every sense ("test a point", "notice", "try"), and the prompt in `hintPrompt()` does not forbid them today. If the
+  coach should be held to them, the prompt has to say so: the owner's call, and a change to `src/app.js` not made here.
+- **Only hint 1 is checked**, one call per slip. The later hints, the worked examples and photo reading are not.
+- **The server sends the whole page again on every visit.** A few lines (an `ETag`) would make a return visit take
+  about a second. Not done: it was not in this step.
+- **Left in on purpose:** 14 KB of comments in the style sheets and the code's leading blanks (about 159 KB). The
+  teacher page, the pictures dev page and the tree explorer page are built as before.
+- **A real run's error paths** (timeout, refused, rate limit from the model's service) are tested with a stand-in on
+  this computer, never against the real service. The check that the browser does not carry the key runs on Linux only.
+- Nothing hit a hard stop: no dependency, no math.js change, no workflow change, nothing stored or sent, no new skill.
+
+**Files.** New: `src/boot.js`, `scripts/page-data.js`, `scripts/strip-comments.js`, `scripts/size-report.js`,
+`scripts/load-time.js`, `scripts/coach-eval.js`, `scripts/coach-eval-score.js`, `scripts/coach-eval-slips.json`,
+`scripts/coach-eval-mock.json`, `test/build.js`, `test/coach-eval.js`, `test/aria/` (22 files), `docs/page-size.md`,
+`docs/screen-reader-checklist.md`. Changed: `build.js` (packs the data, wraps the modules, takes the comments out),
+`server/index.js` (gzip), `src/app.js` (a line's status for a screen reader and the five other fixes), `src/shell.html`,
+`src/strings.js` (2 new strings in each language), `src/style.css`, `package.json` (the `test` script only),
+`test/e2e.js` (sections `E2E_ONLY=size` and 4ac `aria`), `test/server.js`, `test/size.js`, `test/size-budget.json`, the
+docs and `dist/`.
+
+**Check by hand**
+
+1. Open the page on a phone on a weak connection. Does the frame appear quickly, and does the app start in it without
+   a jump?
+2. Open it on the oldest device around (an iPad or iPhone that stopped at iOS 15, an old Chromebook): the app, or the
+   plain message, never a blank page.
+3. Run the first two flows of `docs/screen-reader-checklist.md` (type a problem and check it; the hint ladder), about
+   6 minutes with NVDA or VoiceOver.
+4. Run `node scripts/coach-eval.js --dry-run` and open the report it names: this is what the real one will look like.
+5. Run the real coach check with a key, read `docs/coach-eval.md` (the misses first) and commit it.
+
 ## Planned next work (from `docs/starter-issues.md`)
 
 - **#11 Engine gaps:** done in steps 9a and 9b, except one item:
@@ -2265,7 +2447,8 @@ line), `build.js`, `package.json` (the `test` script only), `test/e2e.js` (secti
 - The teacher's feedback on the app.
 - A teacher review of `docs/skill-map-review.md`.
 - More real (anonymized) student work for `test/real/`.
+- After Part 4 of the six improvements: a person's run of `docs/screen-reader-checklist.md`, the owner's run of the AI coach quality check (which writes `docs/coach-eval.md`), a try on an old device, and the owner's decision on the page's size and speed targets (`docs/page-size.md`).
 
 ## Suggested prompt for the next session
 
-> I'm continuing the Algebra Step Checker project (repo: samuelklubok-star/Algebra-1-Student-Helper-Prototype). Read `CLAUDE.md`, `README.md`, `docs/handoff.md` and `docs/starter-issues.md` first, and follow every rule in `CLAUDE.md`. Steps 0-10, the visual-models track (V1-V5), the skill-tree track (T1-T6) and the quick check-up are merged; the "six improvements" are four stacked pull requests (Part 1, `step-o-reading-mistakes`, PR #54; Part 2, `step-p-review-session`; then Parts 3 and 4): check which are merged before starting anything new. [Paste any feedback from the presentation or the teacher here.] Propose the next step (starter issue #13, practice problems for the coming-soon skills, is the biggest gap; or the owner's open reviews in "The skill tree track"): what it covers and any decision you need from me. Work on one branch with one pull request, run `npm run check` before opening it, and write the PR description in plain words.
+> I'm continuing the Algebra Step Checker project (repo: samuelklubok-star/Algebra-1-Student-Helper-Prototype). Read `CLAUDE.md`, `README.md`, `docs/handoff.md` and `docs/starter-issues.md` first, and follow every rule in `CLAUDE.md`. Steps 0-10, the visual-models track (V1-V5), the skill-tree track (T1-T6) and the quick check-up are merged; the "six improvements" are four pull requests (Part 1 is merged as PR #54; Parts 2 and 3 are merged as PR #56; Part 4, `step-r-quality`, is open): check which are merged before starting anything new, and whether the screen-reader checklist and the AI coach quality check have been run ("Left for a person after Part 4" in `docs/handoff.md`). [Paste any feedback from the presentation or the teacher here.] Propose the next step (starter issue #13, practice problems for the coming-soon skills, is the biggest gap; or the owner's open reviews in "The skill tree track"): what it covers and any decision you need from me. Work on one branch with one pull request, run `npm run check` before opening it, and write the PR description in plain words.

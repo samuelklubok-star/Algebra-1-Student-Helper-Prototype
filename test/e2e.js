@@ -2,6 +2,11 @@
  * End-to-end test of the built page in Chromium, with and without a mock of Claude's `sample` capability,
  * plus the teacher page and the hidden dev page for the pictures (dist/pictures-dev.html).
  * Usage: node test/e2e.js   (screenshots go to test/screens/)
+ *
+ * Screen readers: the ARIA snapshots of 8 key flows are the YAML files in test/aria/ (section 4ac, ariaChecks;
+ * E2E_ONLY=aria runs it alone). A commit that changes what a screen reader hears ON PURPOSE re-records them with
+ *     ARIA_UPDATE=1 E2E_ONLY=aria node test/e2e.js
+ * and says so in its message. Never re-record to make a failing check pass without reading what changed.
  */
 const fs = require('fs');
 const path = require('path');
@@ -256,8 +261,202 @@ async function serverPage(browser, url, opts) {
   if (opts.mode !== 'quick') await page.addInitScript(FULL_MODE);   // step N, as in newPage
   await page.addInitScript(NO_SPEECH);   // as in newPage
   await page.goto(url, { waitUntil: 'domcontentloaded' });
+  // the student page starts once its data is unpacked (src/boot.js): wait for the app, as newPage does with its first row
+  // (the teacher page has no start script and is ready as it loads)
+  await page.waitForFunction(() => !window.StepCheckBoot || (window.StepCheckBoot.ready && !!document.getElementById('row-0')));
   await page.evaluate(() => Promise.race([document.fonts.ready.then(() => true), new Promise((r) => setTimeout(() => r(false), 3000))]));
   return { page, ctx, errors };
+}
+
+// ------------------------------------------------ Page size and speed (six improvements, Part 4, item 7a)
+// The page's data is packed (gzip in base64, scripts/page-data.js) and the page starts once the browser has unpacked it
+// (src/boot.js). The page still works after that start (type and check a problem, the tree tab, a Regents item,
+// Spanish); the frame is on screen before the data is ready and does not move when the app starts; a browser without
+// DecompressionStream, and data that does not unpack, get the plain message in English and Spanish with no uncaught
+// error; the unpacked data is the data of the files in data/ (a hash of each piece, taken in the page the moment the
+// start script sets it, against one computed here from the files); the server sends the page gzipped; nothing is stored
+// or sent. E2E_ONLY=size runs these checks alone.
+async function sizeChecks(browser) {
+  const crypto = require('crypto'), PD = require('../scripts/page-data.js'), STR = require('../src/strings.js');
+  const sha = (t) => crypto.createHash('sha256').update(t, 'utf8').digest('hex');
+  const NAMES = PD.values().map((v) => v.name).concat(['StepCheckSkills', 'StepCheckSkillPrereqs']);
+  // before the page's own scripts: keep the JSON of each data piece as it is the moment it is put on its global
+  const CAPTURE = '(() => { const cap = window.__cap = {}; ' + JSON.stringify(NAMES) + '.forEach((k) => { Object.defineProperty(window, k, { configurable: true, enumerable: true, get() { return undefined; }, ' +
+    'set(v) { cap[k] = JSON.stringify(v); cap[k + ":app"] = !!window.StepCheckData; Object.defineProperty(window, k, { configurable: true, enumerable: true, writable: true, value: v }); } }); }); })();';
+  // before the page's own scripts: unpacking waits until the check lets it go
+  const HOLD = '(() => { const Real = window.DecompressionStream; let go; const gate = new Promise((r) => { go = r; }); window.__release = go; window.__made = 0; ' +
+    'window.DecompressionStream = function (kind) { window.__made++; const real = new Real(kind); const wait = new TransformStream({ async transform(chunk, c) { await gate; c.enqueue(chunk); } }); ' +
+    'return { writable: wait.writable, readable: wait.readable.pipeThrough(real) }; }; ' +
+    'window.__msgSeen = false; new MutationObserver(() => { if (document.getElementById("boot-msg")) window.__msgSeen = true; }).observe(document, { childList: true, subtree: true }); })();';
+  const NO_DS = '(() => { delete window.DecompressionStream; })();';
+  const BROKEN_DS = '(() => { window.DecompressionStream = function () { return new TransformStream({ transform() { throw new Error("this stream is broken"); } }); }; })();';
+  const stored = (page) => page.evaluate(async () => {
+    const dbs = window.indexedDB && indexedDB.databases ? await indexedDB.databases() : [];
+    return { local: Object.keys(localStorage).filter((k) => k !== 'stepcheck-teacher'), session: sessionStorage.length, cookie: document.cookie, dbs: dbs.length };
+  });
+  const clean = (st) => st.local.length === 0 && st.session === 0 && st.cookie === '' && st.dbs === 0;
+  const watch = (page) => { const sent = []; page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u)) sent.push(r.method() + ' ' + u.slice(0, 80)); }); return sent; };
+  // a page nobody waits for: these checks look at it before the app has started, or when it never starts
+  async function rawPage(opts) {
+    const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, locale: opts.locale || 'en-US', colorScheme: opts.dark ? 'dark' : 'light', forcedColors: opts.forced ? 'active' : 'none' });
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(15000);
+    const errors = [];
+    page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+    page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push('console ' + m.type() + ': ' + m.text()); });
+    const sent = watch(page);
+    await page.route('https://artifact.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: page_html }));
+    await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(MATHJS) }));
+    await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+    await page.addInitScript(NO_SPEECH);
+    for (const init of opts.inits || []) await page.addInitScript(init);
+    await page.goto('https://artifact.test/' + (opts.query || ''), { waitUntil: 'domcontentloaded' });
+    return { page, ctx, errors, sent };
+  }
+  const frame = (page) => page.evaluate(() => {
+    const vis = (q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+    const box = (q) => { const r = document.querySelector(q).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; };
+    const B = window.StepCheckBoot || {}, msg = document.getElementById('boot-msg');
+    return { ready: B.ready, failed: B.failed, engine: typeof window.StepCheck, app: !!document.getElementById('row-0'), h1: vis('.masthead h1'), h1Text: document.querySelector('.masthead h1').textContent, h1Box: box('.masthead h1'),
+      check: vis('#btn-check'), work: vis('#work-title'), tabs: vis('#view-tab-practice'), lede: vis('.masthead .lede'), tools: vis('.masthead__tools') || vis('.masthead .eyebrow'), foot: vis('.foot'),
+      msg: msg ? { text: msg.textContent, role: msg.getAttribute('role'), lang: msg.getAttribute('lang'), vis: vis('#boot-msg'), words: getComputedStyle(msg).color, back: getComputedStyle(msg).backgroundColor,
+        size: parseFloat(getComputedStyle(msg.querySelector('p')).fontSize), paras: msg.querySelectorAll('p').length } : null,
+      pageW: document.documentElement.scrollWidth, winW: window.innerWidth, bodyText: document.body.innerText.replace(/\s+/g, ' ').trim() };
+  });
+
+  // --- the page works after its start; the unpacked data is the data of the files; nothing stored or sent
+  {
+    const { page, ctx, errors } = await newPage(browser, { init: CAPTURE });
+    const sent = watch(page);
+    const f0 = await frame(page);
+    ok('size: the page starts by itself once its data is unpacked (ready, no message, the first line on the sheet)', f0.ready === true && f0.failed === '' && f0.app && f0.msg === null && f0.engine === 'object', JSON.stringify(f0).slice(0, 300));
+    // every piece of data, as the start script put it on its global, against the files
+    const want = Object.fromEntries(PD.values().map((v) => [v.name, sha(JSON.stringify(v.whole ? JSON.parse(fs.readFileSync(path.join(ROOT, v.file), 'utf8')) : v.value))]));
+    const got = await page.evaluate(async (names) => {
+      const hex = async (t) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))).map((b) => ('0' + b.toString(16)).slice(-2)).join('');
+      const out = {};
+      for (const k of names) out[k] = { hash: typeof window.__cap[k] === 'string' ? await hex(window.__cap[k]) : null, len: (window.__cap[k] || '').length, beforeModules: window.__cap[k + ':app'] === false };
+      return out;
+    }, NAMES);
+    PD.values().forEach((v) => ok('size: ' + v.name + ' unpacked in the browser is ' + v.file + (v.whole ? '' : ' (the part the page needs)') + ', by its hash', got[v.name].hash === want[v.name], JSON.stringify([got[v.name], want[v.name]])));
+    ok('size: every data piece is on its global before the first module that reads data runs', PD.values().every((v) => got[v.name].beforeModules), JSON.stringify(got).slice(0, 300));
+    const derived = PD.derived(PD.values().find((v) => v.name === 'StepCheckSkillMap').value);
+    ok('size: the skill names and prerequisites the page builds from the skill map are the lists it used to carry', got.StepCheckSkills.hash === sha(JSON.stringify(derived.StepCheckSkills)) && got.StepCheckSkillPrereqs.hash === sha(JSON.stringify(derived.StepCheckSkillPrereqs)) && got.StepCheckSkills.len > 3000,
+      JSON.stringify([got.StepCheckSkills, got.StepCheckSkillPrereqs]));
+    // type and check a problem
+    ok('size: the sample is checked at the start as before (line 1 flagged)', await page.$eval('#row-0', (el) => el.classList.contains('is-wrong')));
+    await page.fill('#line-0', '2x + 6 = 14');
+    await page.fill('#line-1', '2x = 8');
+    await page.fill('#line-2', 'x = 4');
+    await page.click('#btn-check');
+    ok('size: typed work is checked (every step checks out)', (await text(page, '#feedback-body')).includes('Every step checks out'), await text(page, '#feedback-body'));
+    // the tree tab (a Regents set needs done skills: for this check it opens with none, set before its button first shows)
+    await page.evaluate(() => { window.StepCheckTreeConfig.regents.minDone = 0; });
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#rg-start');
+    await treeShow(page, 'lin-two-step');
+    const tree = await page.evaluate(() => ({ cards: Array.from(document.querySelectorAll('#tree-explorer .te-board .te-card')).length, node: !!document.querySelector('#tree-explorer .tree-node[data-id="lin-two-step"]') }));
+    ok('size: the tree tab draws the map and a skill from the unpacked skill map', tree.node, JSON.stringify(tree));
+    // a Regents item
+    await page.evaluate(() => { location.hash = '#map'; });
+    await page.click('#rg-start');
+    await page.waitForSelector('#rg-title');
+    const rgItem = await page.evaluate(() => ({ title: document.getElementById('rg-title').textContent, on: !document.getElementById('regents').hidden, words: document.getElementById('regents').textContent.length }));
+    ok('size: a Regents practice question opens from the unpacked items', rgItem.on && rgItem.title.length > 0 && rgItem.words > 40, JSON.stringify(rgItem));
+    ok('size: nothing is stored and nothing is sent by the start or the work after it', clean(await stored(page)) && sent.length === 0, JSON.stringify([await stored(page), sent]));
+    ok('size: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // --- Spanish after the same start
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
+    const es = await page.evaluate(() => ({ check: document.getElementById('btn-check').textContent, step: document.querySelector('#work-title [data-i18n="step2"]').textContent, ready: window.StepCheckBoot.ready, lang: document.documentElement.lang }));
+    ok('size, Spanish: the page starts in Spanish', es.ready && es.check === STR.es['btn-check'] && es.step === STR.es.step2, JSON.stringify(es));
+    await page.fill('#line-0', '2x + 6 = 14'); await page.fill('#line-1', '2x = 8'); await page.fill('#line-2', 'x = 4');
+    await page.click('#btn-check');
+    ok('size, Spanish: typed work is checked', !(await page.$('#lines .row.is-wrong')) && (await text(page, '#feedback-body')).trim().length > 0, await text(page, '#feedback-body'));
+    ok('size, Spanish: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // --- the frame is on screen before the data is ready, and stays where it is when the app starts
+  for (const v of [{ name: 'desktop', viewport: { width: 1280, height: 900 } }, { name: 'phone', viewport: { width: 320, height: 640 } }]) {
+    const { page, ctx, errors, sent } = await rawPage({ inits: [HOLD], viewport: v.viewport });
+    await page.waitForFunction(() => window.__made > 0);
+    await page.waitForTimeout(400);
+    const before = await frame(page);
+    ok('size, ' + v.name + ': while the data unpacks the page shows its frame (title, tabs, the work panel and Check), not a blank page and not a message',
+      before.ready === false && before.failed === '' && !before.app && before.engine === 'undefined' && before.h1 && before.tabs && before.work && before.check && before.msg === null && before.bodyText.length > 200 && before.pageW <= before.winW, JSON.stringify(before).slice(0, 500));
+    await page.evaluate(() => window.__release());
+    await page.waitForSelector('#row-0');
+    await page.waitForFunction(() => window.StepCheckBoot.ready);
+    const after = await frame(page);
+    ok('size, ' + v.name + ': when the data is ready the app starts in that frame: the title has not moved, no message ever showed', after.ready && after.app && after.h1Text === before.h1Text &&
+      // (on a phone the row over the title, with the language button and the AI pill, can wrap when the pill's words change, as it always did: the title keeps its place across, its width and its height)
+      (v.name === 'phone' ? JSON.stringify([after.h1Box[0], after.h1Box[2], after.h1Box[3]]) === JSON.stringify([before.h1Box[0], before.h1Box[2], before.h1Box[3]]) : JSON.stringify(after.h1Box) === JSON.stringify(before.h1Box)) &&
+      !(await page.evaluate(() => window.__msgSeen)) && after.check && after.pageW <= after.winW, JSON.stringify([before.h1Box, after.h1Box, after.pageW, after.winW]));
+    await page.click('#btn-check');
+    ok('size, ' + v.name + ': Check answers after the late start', (await text(page, '#feedback-body')).trim().length > 0);
+    ok('size, ' + v.name + ': no errors and nothing sent', errors.length === 0 && sent.length === 0, errors.concat(sent).join(' | '));
+    await ctx.close();
+  }
+  // --- a browser without DecompressionStream: the plain message, English and Spanish, never a blank page or an uncaught error
+  for (const c of [{ name: 'English', opts: {}, lang: 'en' }, { name: 'Spanish (?lang=es)', opts: { query: '?lang=es' }, lang: 'es' }, { name: 'Spanish (the browser\'s language)', opts: { locale: 'es-MX' }, lang: 'es' },
+    { name: 'English at 320 px, dark', opts: { viewport: { width: 320, height: 640 }, dark: true }, lang: 'en' }, { name: 'Spanish at 320 px, forced colors', opts: { viewport: { width: 320, height: 640 }, forced: true, query: '?lang=es' }, lang: 'es' }]) {
+    const { page, ctx, errors, sent } = await rawPage(Object.assign({ inits: [NO_DS] }, c.opts));
+    await page.waitForSelector('#boot-msg');
+    await page.waitForTimeout(200);
+    const f = await frame(page);
+    ok('size, no DecompressionStream, ' + c.name + ': the plain message says the browser is too old and names what to use', f.failed === 'old' && f.msg && f.msg.vis && f.msg.text === STR[c.lang]['boot-old'] && f.msg.role === 'alert' && f.msg.lang === c.lang && f.msg.paras === 1 &&
+      /Chrome, Edge, Firefox/.test(f.msg.text) && f.msg.size >= 16, JSON.stringify(f.msg));
+    ok('size, no DecompressionStream, ' + c.name + ': the title stays; nothing that needs the app is left on screen (no dead Check button, no tabs), and the page does not scroll sideways',
+      f.h1 && !f.check && !f.work && !f.tabs && !f.lede && !f.tools && !f.foot && !f.app && f.engine === 'undefined' && f.ready === false && f.pageW <= f.winW && f.msg.words !== f.msg.back, JSON.stringify(f).slice(0, 400));
+    ok('size, no DecompressionStream, ' + c.name + ': the screen holds the title and the message, nothing else', f.bodyText === f.h1Text.trim() + ' ' + f.msg.text, f.bodyText);
+    ok('size, no DecompressionStream, ' + c.name + ': no uncaught error, no console error, nothing stored or sent', errors.length === 0 && sent.length === 0 && clean(await stored(page)), errors.concat(sent).join(' | '));
+    if (c.lang === 'en' && !c.opts.viewport) {
+      const snap = await page.locator('.page').ariaSnapshot();
+      ok('size, no DecompressionStream: a screen reader gets the title and the message as an alert', /heading "Algebra Step Checker"/.test(snap) && snap.indexOf('alert') >= 0 && snap.indexOf(STR.en['boot-old'].slice(0, 30)) >= 0 && !/button/.test(snap), snap);
+    }
+    await ctx.close();
+  }
+  // --- data that does not unpack: the other message
+  for (const c of [{ lang: 'en', query: '' }, { lang: 'es', query: '?lang=es' }]) {
+    const { page, ctx, errors, sent } = await rawPage({ inits: [BROKEN_DS], query: c.query });
+    await page.waitForSelector('#boot-msg');
+    await page.waitForTimeout(200);
+    const f = await frame(page);
+    ok('size, data that does not unpack (' + c.lang + '): the plain "load it again" message, the app does not start half-way', f.failed === 'load' && f.msg && f.msg.vis && f.msg.text === STR[c.lang]['boot-load'] && f.msg.lang === c.lang && !f.check && !f.app && f.engine === 'undefined', JSON.stringify(f).slice(0, 300));
+    ok('size, data that does not unpack (' + c.lang + '): no uncaught error and nothing sent', errors.length === 0 && sent.length === 0, errors.concat(sent).join(' | '));
+    await ctx.close();
+  }
+  // --- dist/standalone.html from server/index.js: sent gzipped, starts the same way
+  {
+    const { createServer } = require('../server/index.js');
+    const server = createServer({ client: null, log: () => {} });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(15000);
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const heads = {};
+    page.on('response', (r) => { if (r.url() === base + '/') Object.assign(heads, r.headers()); });
+    await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(MATHJS) }));
+    await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+    await page.addInitScript(NO_SPEECH);
+    await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#row-0');
+    const onDisk = fs.statSync(path.join(ROOT, 'dist', 'standalone.html')).size;
+    const got = await page.evaluate(() => ({ ready: window.StepCheckBoot.ready, pool: ((window.StepCheckProblemPool || {}).problems || []).length, bytes: (performance.getEntriesByType('navigation')[0] || {}).encodedBodySize || 0, html: document.documentElement.outerHTML.length }));
+    ok('size, server: dist/standalone.html comes gzipped from server/index.js (under half its size on disk) and starts', heads['content-encoding'] === 'gzip' && got.ready && got.pool === require('../data/problems-pool.json').problems.length && got.pool > 1000 && got.bytes > 0 && got.bytes < onDisk / 2,
+      JSON.stringify([heads['content-encoding'], got, onDisk]));
+    await page.fill('#line-0', '2x + 6 = 14'); await page.fill('#line-1', '2x = 8'); await page.fill('#line-2', 'x = 4');
+    await page.click('#btn-check');
+    ok('size, server: typed work is checked in dist/standalone.html', (await text(page, '#feedback-body')).includes('Every step checks out'));
+    ok('size, server: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+    await new Promise((r) => server.close(r));
+  }
 }
 
 // The dev page for the pictures, served like the main page (math.js and fonts served locally).
@@ -6720,10 +6919,361 @@ async function sessionRegentsChecks(browser) {
   }
 }
 
+// ------------------------------------------------ 4ac. Screen readers: ARIA snapshots (six improvements, Part 4, item 7b)
+// What a screen reader is given on 8 key flows: each thing's role, its name, its state and the order they come in
+// (Playwright's locator.ariaSnapshot()), compared with the YAML files committed in test/aria/, one file per snapshot,
+// named for its flow. Each snapshot is of the smallest region that holds the flow, so a change somewhere else on the
+// page does not break it. The flows: (1) type a problem and check it, (2) the hint ladder, (3) the tree's world map and
+// one region, (4) a quick check-up card and its question, (5) "Find the mistake", (6) "Today's session", (7) a
+// Regents-format question of each kind, (8) the teacher's hand-off card.
+// Nothing here depends on the day or on chance: the page gets a fixed run of random numbers and a fixed date through
+// its init script (ARIA_FIX), fixed problems, English, 1280 px, no AI coach (the built-in hints), and a device voice
+// (mocked, as in 4x: a screen-reader user's device always has voices, so the "Read … aloud" buttons are in the snapshots).
+// When a snapshot differs, the run prints the first lines that differ (expected and got). A commit that changes what a
+// screen reader hears ON PURPOSE re-records the files and says so in its message:
+//     ARIA_UPDATE=1 E2E_ONLY=aria node test/e2e.js
+// A YAML file in test/aria/ that no flow uses fails a check too (delete it, or put its flow back).
+// The snapshots prove names, roles and order, not how the page sounds: docs/screen-reader-checklist.md is the script a
+// person runs with NVDA and VoiceOver. E2E_ONLY=aria runs these checks alone.
+const ARIA_DIR = path.join(__dirname, 'aria');
+const ARIA_RERECORD = 'ARIA_UPDATE=1 E2E_ONLY=aria node test/e2e.js';
+const ARIA_DAY = '2026-11-10';   // the day the page believes it is (a Tuesday, 10 in the morning, the browser's own time zone)
+// before the page's own scripts: Math.random is a fixed run of numbers, and the clock starts at ARIA_DAY, 10:00, and runs on from there
+const ARIA_FIX = '(() => { let s = 20261110; Math.random = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; ' +
+  'const Real = Date, t0 = Real.now(), base = new Real(2026, 10, 10, 10, 0, 0).getTime(), now = () => base + (Real.now() - t0); ' +
+  'function Fixed(...a) { return new.target ? (a.length ? new Real(...a) : new Real(now())) : new Real(now()).toString(); } ' +
+  'Fixed.prototype = Real.prototype; Fixed.now = now; Fixed.parse = Real.parse; Fixed.UTC = Real.UTC; window.Date = Fixed; })();';
+const ariaNotes = [];   // the readable differences, printed after the list of checks
+// the first lines where two snapshots differ, each side with its line numbers
+function ariaDiff(want, got) {
+  const a = want.replace(/\n$/, '').split('\n'), b = got.replace(/\n$/, '').split('\n');
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  const from = Math.max(0, i - 2), rows = (list) => list.slice(from, i + 6).map((l, k) => '      ' + String(from + k + 1).padStart(3) + (from + k === i ? ' > ' : '   ') + l).join('\n') || '      (nothing here)';
+  return '    first difference at line ' + (i + 1) + ' (' + a.length + ' lines expected, ' + b.length + ' got)\n    expected:\n' + rows(a) + '\n    got:\n' + rows(b);
+}
+async function ariaChecks(browser) {
+  const PDATA = require('../src/problems.js'), STR = require('../src/strings.js'), SCODE = require('../src/savecode.js'), RVN = require('../src/review.js'), FND = require('../src/find.js');
+  const RGN = require('../src/regents.js'), GEN = require('../scripts/regents-gen.js'), ITEMS = require('../data/regents-items.json').items, MAPN = require('../data/skills.json');
+  const byId = Object.fromEntries(PDATA.problems.map((p) => [p.id, p]));
+  const used = [];
+  fs.mkdirSync(ARIA_DIR, { recursive: true });
+  // the region as a screen reader is given it, once the page has stopped changing (two readings in a row the same)
+  const read = async (page, sel) => {
+    let last = await page.locator(sel).ariaSnapshot();
+    for (let i = 0; i < 20; i++) {
+      await page.waitForTimeout(120);
+      const now = await page.locator(sel).ariaSnapshot();
+      if (now === last) return now.replace(/\s+$/, '') + '\n';
+      last = now;
+    }
+    return last.replace(/\s+$/, '') + '\n';
+  };
+  // one snapshot against its committed file (ARIA_UPDATE=1 writes the file instead)
+  const snap = async (page, name, sel, what) => {
+    const file = path.join(ARIA_DIR, name + '.yml'), rel = 'test/aria/' + name + '.yml', got = await read(page, sel);
+    used.push(name + '.yml');
+    // the whole page's headings at this moment, top to bottom: none may skip a level (h1, then h3)
+    const heads = await page.evaluate(() => Array.from(document.querySelectorAll('h1, h2, h3, h4, h5, h6')).filter((e) => e.checkVisibility() && !e.closest('[aria-hidden="true"]')).map((e) => [Number(e.tagName.slice(1)), e.textContent.trim().slice(0, 40)]));
+    const skip = heads.findIndex((x, i) => x[0] > (i ? heads[i - 1][0] : 0) + 1);
+    if (process.env.ARIA_HEADS) console.log(name + ': ' + heads.map((x) => x[0] + ' ' + x[1]).join(' | '));
+    ok('aria: ' + what + ': the page\'s headings never skip a level (' + heads.length + ' headings)', skip < 0, skip < 0 ? '' : 'h' + (skip ? heads[skip - 1][0] : 0) + ' "' + (skip ? heads[skip - 1][1] : '(the top of the page)') + '" is followed by h' + heads[skip][0] + ' "' + heads[skip][1] + '"');
+    if (process.env.ARIA_UPDATE) { fs.writeFileSync(file, got); ok('aria: ' + what + ' (' + rel + ', recorded now)', true); return got; }
+    const want = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+    if (want === null) ariaNotes.push('ARIA snapshot ' + rel + ' is not there yet. Record it: ' + ARIA_RERECORD);
+    else if (want !== got) ariaNotes.push('ARIA snapshot ' + rel + ' differs (' + what + ')\n' + ariaDiff(want, got) + '\n    Changed on purpose? Re-record and say so in the commit message: ' + ARIA_RERECORD);
+    ok('aria: ' + what + ' reads as recorded in ' + rel, want === got, want === null ? 'no such file; record it: ' + ARIA_RERECORD : 'differs; the lines are printed under the list of checks');
+    return got;
+  };
+  // a device voice (mocked, the one 4x uses): every real screen-reader user has voices, so the "Read … aloud" buttons are
+  // part of what she is given, and the snapshots hold them (the page with no voice at all is 4x's)
+  const fresh = (opts) => newPage(browser, Object.assign({ init: speakMock('mixed') + '\n' + ARIA_FIX, speech: true, mode: 'quick' }, opts || {}));
+  const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } };
+  const codeFor = (day, done) => SCODE.encode({ day: day, done: done, fresh: Object.fromEntries(done.map((id) => [id, day])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
+  const loadCode = async (page, code) => { if (await page.evaluate(() => document.getElementById('view-tree').hidden)) await page.click('#view-tab-tree'); await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); };
+  // what a text box says after its name when it has the focus: the words its aria-describedby points at
+  const described = (page, sel) => page.$eval(sel, (el) => (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean).map((id) => { const d = document.getElementById(id); return d ? d.textContent.trim() : '(no element #' + id + ')'; }).join(' | '));
+
+  // ---- flows 1 and 2: type a problem and check it; the hint ladder
+  {
+    const { page, ctx, errors } = await fresh();
+    await page.click('#tab-custom');
+    await page.fill('#custom-problem', 'Solve 3x + 5x + 4 = 20');
+    await page.click('#own-use');
+    await page.waitForSelector('#own-box[data-stage="confirm"] #own-reading');
+    await snap(page, '1-type-a-problem', '#own-box', 'flow 1, a typed problem under "Is this your problem?"');
+    await page.click('#own-use');
+    await typeLines(page, ['2x + 4 = 20', '2x = 16', 'x = 8']);
+    await page.click('#btn-check');
+    await page.waitForSelector('#row-0.is-wrong');
+    const sheet = await snap(page, '1-sheet-flagged-line', '#work', 'flow 1, the sheet with line 1 flagged');
+    await snap(page, '1-feedback', '#feedback', 'flow 1, the feedback for the flagged line');
+    // fixes found by reading these snapshots as a screen-reader user hears them
+    const d0 = await described(page, '#line-0'), d1 = await described(page, '#line-1');
+    ok('aria fix: a line\'s text box says its status when it gets the focus (it was told only beside the box): line 1 "' + d0 + '", line 2 "' + d1 + '"', /^Take another look at line 1(, at .+)?\.$/.test(d0) && d1 === STR.en['sr-unchecked'], d0 + ' / ' + d1);
+    const row0 = await page.$eval('#row-0', (r) => ({ hidden: r.querySelector('.row-note').getAttribute('aria-hidden'), note: r.querySelector('.row-note').textContent, seen: r.querySelector('.row-note').getClientRects().length > 0 }));
+    ok('aria fix: the flagged line is announced once: "look again" stays on screen, and the words for a screen reader already say it', row0.hidden === 'true' && row0.note === STR.en['note-look'] && row0.seen && !/look again/.test(sheet) && (sheet.match(/Take another look at line 1/g) || []).length === 1, JSON.stringify(row0));
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+    await page.waitForSelector('text=Hint 1');
+    await snap(page, '2-hint-1', '#feedback', 'flow 2, the coach box after "I’d like a hint" (hint 1)');
+    await page.click('[data-fk="still-stuck"]');
+    await page.waitForSelector('text=Hint 2');
+    await snap(page, '2-hint-2', '#feedback', 'flow 2, the coach box after "I’m still stuck" (hint 2)');
+    // the work is changed after the check: the flag is withdrawn on screen, and for a screen reader too (skeptic review)
+    await page.fill('#line-0', '6x - 12 = 18');
+    await page.waitForSelector('#lines.is-stale');
+    const stale = { d0: await described(page, '#line-0'), d1: await described(page, '#line-1'), mark: await page.$eval('#mark-0 .sr-only', (e) => e.textContent), sheet: await read(page, '#work'), fb: await text(page, '#feedback-body') };
+    ok('aria fix: after the flagged line is edited its text box no longer says "Take another look at line 1": it says "' + STR.en['sr-unchecked'] + '", like the feedback ("You changed your work")',
+      stale.d0 === STR.en['sr-unchecked'] && stale.d1 === STR.en['sr-unchecked'] && stale.mark === STR.en['sr-unchecked'] && !/Take another look/.test(stale.sheet) && stale.fb.includes('You changed your work'), JSON.stringify([stale.d0, stale.d1, stale.mark, stale.fb.slice(0, 80)]));
+    await page.click('#btn-check');
+    await page.waitForFunction(() => !document.getElementById('lines').classList.contains('is-stale'));
+    const back = await described(page, '#line-0');
+    ok('aria fix: a new Check gives the box its status again ("' + back + '")', back !== '' && back !== STR.en['sr-unchecked'], back);
+    ok('aria, flows 1 and 2: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- flows 3 and 4: the tree's world map and one region; a quick check-up card and its question
+  {
+    const { page, ctx, errors } = await fresh();
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#te-map-title');
+    await snap(page, '3-world-map', '#te-view', 'flow 3, the world map');
+    await page.click('#te-view .te-card[data-unit="linear-equations"]');
+    await page.waitForSelector('#tree-explorer .te-branch[data-unit="linear-equations"]');
+    await snap(page, '3-region-equations', '#te-view', 'flow 3, the region "Equations and inequalities" opened');
+    await page.evaluate(() => { location.hash = '#map'; });
+    await page.waitForSelector('#te-map-title');
+    await page.click('#qc-start');
+    await page.waitForSelector('#qc-can');
+    await snap(page, '4-check-up-card', '#tree-diag', 'flow 4, a quick check-up card');
+    const seen = await qcDrive(page, (x) => (x.kind === 'card' ? 'can' : null), 12);
+    ok('aria, flow 4: "I can do this" leads to a question to answer', seen.length > 0 && seen[seen.length - 1].kind === 'question', seen.map((s) => s.kind).join());
+    await snap(page, '4-check-up-question', '#tree-diag', 'flow 4, the check-up\'s question screen');
+    const keys = await page.$eval('#qc-keys', (g) => ({ role: g.getAttribute('role'), label: g.getAttribute('aria-label') }));
+    ok('aria fix: the check-up\'s math keys are a group named "' + STR.en['aria-keys'] + '" (it was named "' + STR.en['qc-turn'] + '", the same as the heading)', keys.role === 'group' && keys.label === STR.en['aria-keys'], JSON.stringify(keys));
+    ok('aria, flows 3 and 4: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- flow 5: "Find the mistake": the work to read, then the choices
+  {
+    const { page, ctx, errors } = await fresh();
+    await page.click('#tab-linear');
+    await page.click('#btn-clear');
+    await typeLines(page, byId['lin-1'].solution);
+    await page.click('#btn-check');
+    await page.click('#tab-find');
+    await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
+    await page.click('.find-skill[data-skill="lin-distribute"]');
+    await page.waitForSelector('#find[data-phase="spot"]');
+    const it = FND.item(byId[await page.getAttribute('#find', 'data-item')], { es: STR.es.mistakes });
+    await snap(page, '5-find-the-mistake-work', '#find', 'flow 5, "Find the mistake": the work to read');
+    await page.click('#find-line-' + (it.slip + 1));
+    await page.waitForSelector('#find[data-phase="label"]');
+    await snap(page, '5-find-the-mistake-choices', '#find', 'flow 5, "Find the mistake": what happened on the line');
+    ok('aria, flow 5: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- flow 6: "Today's session": the start, the review's question, a practice step, "One more on your own"
+  {
+    // a save code made ten days before ARIA_DAY with every skill done but one: that skill is today's, and a review is due
+    const { page, ctx, errors } = await fresh({ mode: 'full' });
+    await loadCode(page, codeFor('2026-10-31', MAPN.map((s) => s.id).filter((id) => id !== 'lin-two-step')));
+    await page.click('#view-tab-practice');
+    await page.waitForSelector('#ss-start');
+    await snap(page, '6-session-start', '#ss-box', 'flow 6, "Today’s session" before it starts');
+    await page.click('#ss-start');
+    await page.waitForSelector('#ss-stage #rv-answer');
+    await snap(page, '6-session-review-question', '#ss-box', 'flow 6, the session\'s first step, a review question');
+    const rvKeys = await page.$eval('#rv-keys', (g) => ({ role: g.getAttribute('role'), label: g.getAttribute('aria-label') }));
+    ok('aria fix: the review\'s math keys are a group named "' + STR.en['aria-keys'] + '" (it was named "' + STR.en['rv-answer-label'] + '", the same as the answer box)', rvKeys.role === 'group' && rvKeys.label === STR.en['aria-keys'], JSON.stringify(rvKeys));
+    for (let i = 0; i < 6 && await page.$('#ss-stage #rv-answer'); i++) {
+      await page.fill('#rv-answer', String(RVN.finalAnswer(byId[await page.getAttribute('#rv-title', 'data-key')])));
+      await page.press('#rv-answer', 'Enter');
+      await page.click('#rv-next');
+    }
+    await page.waitForSelector('#ss-learn-go');
+    await page.click('#ss-learn-go');
+    await page.waitForFunction(() => (document.getElementById('ss-step-title') || { dataset: {} }).dataset.step === 'practice');
+    await snap(page, '6-session-practice', '#ss-box', 'flow 6, a practice step');
+    await snap(page, '6-session-practice-lines', '#lines', 'flow 6, the practice step\'s sheet with line 1 done for her');
+    for (let i = 0; i < 12 && (await page.getAttribute('#ss-step-title', 'data-step')) !== 'exit'; i++) await page.click('#ss-next');
+    await page.waitForFunction(() => !document.getElementById('ss-sure').hidden);
+    await snap(page, '6-session-one-more', '#ss-box', 'flow 6, "One more on your own"');
+    await snap(page, '6-session-how-sure', '#ss-sure', 'flow 6, the "how sure" group under the sheet');
+    ok('aria, flow 6: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- flow 7: a Regents-format question of each kind
+  {
+    // a set of two: one multiple-choice question, then one shown-work question a plain line of work earns part of
+    const over = { set: { mc: 1, two: 1, four: 0, minGrid: 0 } };
+    const setOf = (seed) => RGN.set({ items: ITEMS, seed: seed, setNumber: 1, mixAll: false, statusOf: () => 'locked', config: { set: over.set } });
+    const part = (item) => (GEN.candidateOf(item).slips || []).find((x) => x.earned === 1 && x.key === 'step');
+    let seed = 0, set = null;
+    for (let s = 1; s < 400 && !seed; s++) { set = setOf(s); if (set.count === 2 && set.items[1].kind === 'plain' && !set.items[1].story && !(set.items[1].teacherChecks || []).length && part(set.items[1])) seed = s; }
+    ok('aria, flow 7: a seed gives the set of two this flow needs', seed > 0, 'no seed under 400');
+    if (seed) {
+      const { page, ctx, errors } = await fresh();
+      await page.evaluate((o) => { const c = window.StepCheckTreeConfig.regents; c.seed = o.seed; c.minDone = 0; Object.keys(o.set).forEach((k) => { c.set[k] = o.set[k]; }); }, { seed: seed, set: over.set });
+      await page.click('#view-tab-tree');
+      await page.click('#rg-start');
+      await page.waitForSelector('#rg-title');
+      const sheetOpen = async (want) => { if (((await page.getAttribute('#rg-item-toggle', 'aria-expanded')) === 'true') !== want) await page.click('#rg-item-toggle'); };
+      await sheetOpen(false);
+      const q1 = set.items[0], miss = RGN.choiceOrder(q1, seed).indexOf(q1.choices.findIndex((c) => c.mistake !== null));
+      await page.click('#rg-choices .rg-choice[data-choice="' + miss + '"]');
+      await page.waitForSelector('#rg-fb');
+      await snap(page, '7-regents-multiple-choice', '#regents', 'flow 7, a multiple-choice question after a pick that is not right');
+      await page.click('#rg-next');
+      await page.waitForFunction(() => document.getElementById('regents').dataset.phase === 'cr');
+      await typeLines(page, part(set.items[1]).lines);
+      await page.click('#btn-check');
+      await page.waitForSelector('#rg-credit.is-on');
+      await sheetOpen(true);
+      await snap(page, '7-regents-shown-work', '#regents', 'flow 7, a shown-work question with the formula sheet open');
+      await snap(page, '7-regents-credit', '#rg-after', 'flow 7, the credit box under the checked work');
+      // the end of the set: the line that opens the credits by part is named by its words alone (its triangle is drawn by the styles)
+      await page.click('#rg-next');
+      await page.waitForSelector('#rg-end-parts');
+      const closed = await read(page, '#rg-end-parts');
+      const drawn = await page.$eval('#rg-end-parts > summary', (e) => getComputedStyle(e, '::before').content);
+      await page.click('#rg-end-parts > summary');
+      const opened = (await read(page, '#rg-end-parts')).split('\n').slice(0, 2).join('\n');
+      ok('aria fix: "' + STR.en['rg-end-by-part'] + '" is read without its triangle, closed and open, and the triangle is still drawn (it was part of the name)', closed.trim() === '- group: ' + STR.en['rg-end-by-part'] && opened.includes('- text: ' + STR.en['rg-end-by-part']) && !/[▸▾]/.test(closed + opened) && /▸/.test(drawn), JSON.stringify([closed, opened, drawn]));
+      ok('aria, flow 7: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+
+  // ---- flow 8: the teacher's hand-off card, closed, then with Details open
+  {
+    const { page, ctx, errors } = await fresh();
+    await qcOpen(page);
+    await page.click('#qc-start');
+    await qcDrive(page, (x) => (x.kind === 'card' ? (x.skill && /^(found|lin|expr-mult|expr-mono)/.test(x.skill) ? 'can' : 'not-sure') : x.kind === 'question' ? (/^(found|lin|expr)/.test(x.skill) ? 'right' : 'miss') : x.kind === 'anyway' ? 'yes' : 'next'), 40);
+    await page.click('#qc-close');
+    // one problem finished alone, then the same slip on two typed problems
+    await page.click('#view-tab-practice');
+    await page.click('#btn-clear');
+    await typeLines(page, byId['lin-1'].solution);
+    await page.click('#btn-check');
+    for (const [problem, line] of [['Solve −3(x − 5) = 9', '−3x − 15 = 9'], ['Solve −4(x − 2) = 12', '−4x − 8 = 12']]) {
+      await customProblem(page, problem);
+      await typeLines(page, [line]);
+      await page.click('#btn-check');
+      await page.waitForSelector('#row-0.is-wrong');
+    }
+    await page.click('#ho-show');
+    await page.waitForSelector('#ho-card');
+    await snap(page, '8-hand-off-card', '#ho-card', 'flow 8, the teacher\'s card, closed');
+    await page.click('#ho-card details.ho-details > summary');
+    await page.waitForFunction(() => document.querySelector('#ho-card details.ho-details').open);
+    await snap(page, '8-hand-off-card-details', '#ho-card', 'flow 8, the teacher\'s card with Details open');
+    const start = await page.$eval('#ho-card .ho-starting', (u) => ({ label: u.getAttribute('aria-label'), before: u.previousElementSibling ? u.previousElementSibling.textContent : '' }));
+    ok('aria fix: "Starting at:" is announced once on the teacher\'s card (the list under it carried the same words as its name)', start.label === null && start.before === 'Starting at:', JSON.stringify(start));
+    ok('aria, flow 8: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- the checklist a person runs with NVDA and VoiceOver (docs/screen-reader-checklist.md) is still true to the page
+  {
+    const doc = fs.readFileSync(path.join(ROOT, 'docs', 'screen-reader-checklist.md'), 'utf8');
+    // its save code (flow 7) still loads, with enough done skills for Regents practice
+    const code = (/\*\*`([0-9A-Z-]{15,})`\*\*/.exec(doc) || [])[1], dec = code ? SCODE.decode(code) : null, minDone = require('../src/tree-config.js').regents.minDone;
+    ok('aria, the checklist: its save code still reads, with ' + (dec && dec.ok ? dec.snapshot.done.length : '?') + ' done skills (Regents practice needs ' + minDone + ')', !!dec && dec.ok && dec.snapshot.done.length >= minDone && new RegExp('with ' + dec.snapshot.done.length + ' done skills').test(doc), JSON.stringify(dec).slice(0, 200));
+    // it names every snapshot, and no file that is not there
+    const named = Array.from(new Set(doc.match(/`[0-9][a-z0-9-]*\.yml`/g) || [])).map((x) => x.slice(1, -1));
+    ok('aria, the checklist: it names every snapshot file and only files that exist (' + named.length + ')', used.every((f) => named.indexOf(f) >= 0) && named.every((f) => used.indexOf(f) >= 0), 'not named: ' + used.filter((f) => named.indexOf(f) < 0).join(', ') + '; named but not there: ' + named.filter((f) => used.indexOf(f) < 0).join(', '));
+    // the words it says a person should hear (in bold in its tables) are the page's words. A phrase passes when it is
+    // in a snapshot, or is one of the app's strings in English or Spanish (a string with a place for a number or a name,
+    // like "Card {n} of up to {max}", fits any words there), or is made of such pieces (sentences, or parts joined by
+    // " · "). A phrase with "…" in it is a pattern and is not looked up.
+    const flat = (yml) => yml.split('\n').map((l) => {
+      l = l.replace(/^\s*-\s*/, '');
+      if (/^'/.test(l)) l = l.slice(1).replace(/'(:.*)?$/, '$1').replace(/''/g, '\'');
+      const m = /^[a-z]+ "((?:[^"\\]|\\.)*)"/.exec(l), t = /^[a-z]+: ?(.*)$/.exec(l);
+      return (m ? m[1] : t ? t[1].replace(/^"(.*)"$/, '$1') : '').replace(/\\"/g, '"');
+    }).join(' ');
+    const squash = (x) => String(x).replace(/\s+/g, ' ').trim();
+    const heard = squash(used.filter((f) => fs.existsSync(path.join(ARIA_DIR, f))).map((f) => flat(fs.readFileSync(path.join(ARIA_DIR, f), 'utf8'))).join(' '));
+    const all = [], gather = (v) => { if (typeof v === 'string') all.push(squash(v)); else if (v && typeof v === 'object') Object.keys(v).forEach((k) => gather(v[k])); };
+    gather(STR.en); gather(STR.es); gather(PDATA.mistakes);
+    all.push(squash((/<title>([^<]*)<\/title>/.exec(fs.readFileSync(path.join(ROOT, 'src', 'shell.html'), 'utf8')) || [])[1] || ''));
+    const plain = new Set(all), shapes = all.filter((x) => /\{[a-z]+\}/i.test(x) && x.replace(/\{[a-z]+\}/gi, '').replace(/[^\p{L}]/gu, '').length >= 4).map((x) => new RegExp('^' + x.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/ ?\{[a-z]+\}/gi, '.*') + '$'));
+    const one = (b) => heard.indexOf(b) >= 0 || plain.has(b) || shapes.some((re) => re.test(b));
+    const known = (b) => one(b) || [/ · /, /(?<=[.?!]) /].some((cut) => { const parts = b.split(cut); return parts.length > 1 && parts.every(one); });
+    const rows = doc.split('\n').filter((l) => /^\| (\d|S|R)\.\d+b? \|/.test(l));
+    const bold = Array.from(new Set(rows.reduce((a, l) => a.concat((l.match(/\*\*[^*]+\*\*/g) || []).map((x) => squash(x.slice(2, -2)))), [])));
+    const lost = bold.filter((b) => b.indexOf('…') < 0 && !/^(Enter|Ctrl|Space|Esc|Tab)\b/.test(b) && !known(b));
+    ok('aria, the checklist: the ' + bold.length + ' phrases it says a person should hear are the page\'s own words (in a snapshot or in src/strings.js)', rows.length >= 60 && bold.length >= 150 && lost.length === 0,
+      lost.length + ' not found: ' + lost.slice(0, 6).map((x) => '"' + x + '"').join(', ') + ' (update docs/screen-reader-checklist.md with the page\'s new words)');
+    if (lost.length) ariaNotes.push('docs/screen-reader-checklist.md quotes words the page no longer says (update the checklist):\n' + lost.map((x) => '    "' + x + '"').join('\n'));
+
+    // Steps a first-time tester could not follow as written (skeptic review). Each is checked two ways: the sheet says
+    // it, and the page does what the sheet says.
+    const rowOf = (n) => rows.filter((l) => l.indexOf('| ' + n + ' |') === 0)[0] || '', doCell = (n) => (rowOf(n).split('|')[2] || '');
+    const inOrder = (cell, list) => list.reduce((at, b) => (at < 0 ? -1 : cell.indexOf('**' + b + '**', at)), 0) >= 0;
+    // step 4.5: after the first answer the check-up can show another "Your turn" screen, which has no "New to me" button
+    {
+      const E = STR.en, cell = doCell('4.5');
+      ok('aria, the checklist, step 4.5: it says what to press on a second "Your turn" screen ("' + E['diag-skip'] + '"), then "New to me", "Skip" and "Next"',
+        inOrder(cell, [E['qc-turn'], E['diag-skip'], E['qc-new'], E['qc-anyway'], E['qc-skip'], E['qc-end']]), cell);
+      const { page, ctx, errors } = await fresh();
+      await page.click('#view-tab-tree');
+      await page.click('#qc-start');
+      let answered = 0, again = 0;
+      // the sheet's own rules: "I can do this" until the first "Your turn" (4.3), one typed answer (4.5), then as written
+      const seen = await qcDrive(page, (x) => {
+        if (x.kind === 'question') { if (!answered) { answered = 1; return 'miss'; } again++; return 'notyet'; }
+        return x.kind === 'card' ? (answered ? 'new' : 'can') : x.kind === 'anyway' ? 'skip' : x.kind === 'end' ? 'next' : null;
+      }, 80);
+      const last = seen[seen.length - 1], doneText = await text(page, '#tree-diag');
+      ok('aria, the checklist, step 4.5: followed as written (' + seen.length + ' screens, ' + again + ' more "Your turn" answered "' + E['diag-skip'] + '") it ends on the screen of step 4.6',
+        answered === 1 && again >= 1 && last.kind === 'done' && doneText.includes(E['ss-start']) && doneText.includes('Show your teacher') && doneText.includes('See my tree') && errors.length === 0, seen.map((x) => x.kind).join() + ' | ' + doneText.slice(0, 200) + errors.join(' | '));
+      await ctx.close();
+    }
+    // step R.6: "Read hint 1 aloud" is on the page only while hint 1 is the newest hint; flow 2 leaves it at hint 2
+    {
+      const E = STR.en, cell = doCell('R.6');
+      ok('aria, the checklist, step R.6: it says how to get hint 1 on the page (load, "Check my work", "I’d like a hint") before "Read hint 1 aloud"',
+        inOrder(cell, ['Check my work', 'I’d like a hint', 'Read hint 1 aloud', 'I’m still stuck', 'Read hint 2 aloud']) && !/flow 2/.test(cell), cell);
+      const { page, ctx, errors } = await fresh();
+      const names = () => page.$$eval('#feedback .speak-btn', (bs) => bs.filter((b) => b.checkVisibility()).map((b) => (b.getAttribute('aria-label') || b.textContent).trim()));
+      await page.click('#btn-check');
+      await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+      await page.waitForSelector('[data-fk="hint-1"]');
+      const at1 = await names();
+      await page.click('[data-fk="still-stuck"]');
+      await page.waitForSelector('[data-fk="hint-2"]');
+      const at2 = await names();
+      ok('aria, the checklist, step R.6: followed as written the page has the button "Read hint 1 aloud"; after "I’m still stuck" it is "Read hint 2 aloud" (' + at1.join(', ') + ' / ' + at2.join(', ') + ')',
+        at1.indexOf('Read hint 1 aloud') >= 0 && at2.indexOf('Read hint 2 aloud') >= 0 && at2.indexOf('Read hint 1 aloud') < 0 && errors.length === 0, JSON.stringify([at1, at2, errors]));
+      await ctx.close();
+    }
+    // the key tables: NVDA types only after it switches to typing, and Safari on a Mac can skip buttons with Tab
+    {
+      const nvda = doc.split('\n').filter((l) => /^\| Type in a text box \|/.test(l))[0] || '', mac = (doc.split('### VoiceOver on a Mac')[1] || '').split('\n').filter((l) => /^\| Go to the next button, box or link \|/.test(l))[0] || '';
+      ok('aria, the checklist, the key tables: NVDA\'s typing row says to Tab to the box or press Enter first; the Mac\'s Tab row says what to do when Tab skips buttons',
+        /\*\*Tab\*\* to the box/.test(nvda) && /press \*\*Enter\*\* when you are on it/.test(nvda) && /If you hear no click, press Enter first/.test(nvda) && /if Tab skips the buttons, use \*\*Option \+ Tab\*\*/.test(mac), nvda + ' / ' + mac);
+    }
+    // the stale state the sheet now asks a person to listen for (step 2.6) is what the page says (checked on the page in flow 1)
+    ok('aria, the checklist, step 2.6: an edited line is "' + STR.en['sr-unchecked'] + '" and the feedback says "' + STR.en['stale-t'] + '"', inOrder(rowOf('2.6'), [STR.en['sr-unchecked'], STR.en['stale-t'], STR.en['stale-b']]), rowOf('2.6'));
+  }
+
+  // ---- every committed file belongs to a flow
+  const files = fs.readdirSync(ARIA_DIR).filter((f) => /\.ya?ml$/.test(f)), stray = files.filter((f) => used.indexOf(f) < 0);
+  ok('aria: every YAML file in test/aria/ is used by a flow (' + used.length + ' snapshots over 8 flows)', stray.length === 0 && used.length === new Set(used).size, 'not used by any flow: ' + stray.join(', '));
+}
+
 async function finish() {
   await browser.close();
   const failed = results.filter((r) => !r.pass);
   results.forEach((r) => console.log((r.pass ? 'PASS ' : 'FAIL ') + r.name + (r.detail ? '  -- ' + String(r.detail).slice(0, 400) : '')));
+  ariaNotes.forEach((n) => console.log('\n' + n));   // an ARIA snapshot that differs: the first lines that differ, and how to re-record
   console.log(`\n${results.length - failed.length}/${results.length} browser checks passed`);
   process.exitCode = failed.length ? 1 : 0;
 }
@@ -6733,6 +7283,8 @@ let browser;
   browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
   // E2E_ONLY=explorer runs the skill tree explorer's checks alone (for working on dist/tree-explorer.html)
   if (process.env.E2E_ONLY === 'explorer') { await explorerChecks(browser); await finish(); return; }
+  // E2E_ONLY=size runs the page size and speed checks alone (the packed data and the start of the page, item 7a)
+  if (process.env.E2E_ONLY === 'size') { await sizeChecks(browser); await finish(); return; }
   // E2E_ONLY=own runs Part B's checks alone ("My own problem" and naming the skills)
   if (process.env.E2E_ONLY === 'own') { await ownChecks(browser); await finish(); return; }
   // E2E_ONLY=used runs the used-skills checks alone ("What you just practiced" lights every skill the problem used)
@@ -6755,6 +7307,8 @@ let browser;
   if (process.env.E2E_ONLY === 'session') { await sessionChecks(browser); await finish(); return; }
   // E2E_ONLY=regents runs the "Regents practice" checks alone (six improvements, Part 3, item 6)
   if (process.env.E2E_ONLY === 'regents') { await regentsChecks(browser); await finish(); return; }
+  // E2E_ONLY=aria runs the ARIA snapshot checks alone (screen readers, six improvements, Part 4, item 7b); with ARIA_UPDATE=1 it re-records test/aria/
+  if (process.env.E2E_ONLY === 'aria') { await ariaChecks(browser); await finish(); return; }
   // E2E_ONLY=both runs the checks of "Today's session" and "Regents practice" side by side alone
   if (process.env.E2E_ONLY === 'both') { await sessionRegentsChecks(browser); await finish(); return; }
 
@@ -7519,7 +8073,7 @@ let browser;
     let m = await marks(page, 1);
     ok('explore: sorting by hand writes the grouped line as line 1, checked by the engine: the usual check mark plus "Written with the pictures"',
       v.lines.join(' | ') === EX13_LINES[0] && isOkMark(m[0]) && v.badges.join() === 'badge-0:Written with the pictures' && v.notes.includes('Line 1 shows the same terms in groups.') &&
-      (await page.$eval('#line-0', (i) => i.getAttribute('aria-describedby'))) === 'badge-0', JSON.stringify(v) + JSON.stringify(m));
+      (await page.$eval('#line-0', (i) => i.getAttribute('aria-describedby'))) === 'mark-0 badge-0', JSON.stringify(v) + JSON.stringify(m));   // (its status, then the badge: screen readers, item 7b)
     ok('explore: then the guess: how many x tiles will be left, positive or negative, as a number box and three labeled choices',
       v.prompt === 'How many x tiles will be left after the zero pairs go? Will they be positive or negative?' && v.pic === 'tiles' && v.focus === 'guess' &&
       (await page.$$eval('.explore-sign', (ls) => ls.map((l) => l.textContent).join('|'))) === 'Positive|Negative|None left' &&
@@ -8840,7 +9394,7 @@ let browser;
     await page.keyboard.press('Enter');
     v = await pathv(page);
     ok('path: My turn moves to Finish: a new problem, line 1 done for the student with the "Done for you" badge (read with the line), focus on line 2, the explore button is there',
-      v.strip.join() === 'Watch: done,Finish: now*,On your own: later' && !v.workHidden && v.lines[0] && v.rowBadges.join() === 'Done for you' && v.described === 'badge-0' &&
+      v.strip.join() === 'Watch: done,Finish: now*,On your own: later' && !v.workHidden && v.lines[0] && v.rowBadges.join() === 'Done for you' && /(^| )badge-0$/.test(v.described || '') &&
       v.focus === 'line-1' && v.explore && v.status.includes('Line 1 is done for you.') && v.intro === 'Line 1 is done for you. Finish the problem, then press Check my work.', JSON.stringify(v));
     await page.screenshot({ path: path.join(SHOTS, 'path-finish.png'), fullPage: true });
     await pathSolve(page);
@@ -9399,7 +9953,7 @@ let browser;
     await page.press('#line-0', 'Enter');
     v = await nx();
     ok('s2, copy: Enter starts the new line as a copy of the line above, marked as a copy, with its words for a screen reader', v.lines.join('|') === '2x + 6 = 14|2x + 6 = 14*' &&
-      (await page.$eval('#line-1', (i) => document.getElementById(i.getAttribute('aria-describedby')).textContent)) === 'Copied from the line above. Change the part you’re working on.', JSON.stringify(v.lines));
+      (await page.$eval('#line-1', (i) => document.getElementById(i.getAttribute('aria-describedby').split(' ').pop()).textContent)) === 'Copied from the line above. Change the part you’re working on.', JSON.stringify(v.lines));
     ok('s2, copy: focus is at the end of the copied line', await page.evaluate(() => document.activeElement.id === 'line-1' && document.activeElement.selectionStart === document.activeElement.value.length));
     await page.click('#btn-check');
     v = await nx();
@@ -12964,6 +13518,12 @@ let browser;
 
   // ------------------------------------------------ the skill tree explorer (dist/tree-explorer.html)
   await explorerChecks(browser);
+
+  // ------------------------------------------------ page size and speed: the packed data and the start of the page
+  await sizeChecks(browser);
+
+  // ------------------------------------------------ screen readers: the ARIA snapshots of 8 key flows (test/aria/)
+  await ariaChecks(browser);
 
   await finish();
 })().catch(async (e) => {

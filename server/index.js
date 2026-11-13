@@ -4,7 +4,7 @@
  * Serves dist/standalone.html and exposes the AI coach at POST /api/coach, so a page served by this
  * server can use Claude without each student signing in. The API key stays here, in ANTHROPIC_API_KEY.
  *
- *   GET  /                    the page (dist/standalone.html; run npm run build first)
+ *   GET  /                    the page (dist/standalone.html; run npm run build first), gzipped for a browser that reads gzip
  *   GET  /api/coach/status    { ok, configured, limits, classes } so the page knows what is on
  *   POST /api/coach           { task: "hint" | "example" | "transcribe" | "explain", prompt, image? }
  *                             -> { result: <the JSON object the prompt asked for> } or { error: code }
@@ -32,6 +32,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 const Anthropic = require('@anthropic-ai/sdk');
 const dotenv = require('dotenv');
 const { createClassStore, validateEvent, RETENTION_DAYS } = require('./classes.js');
@@ -191,13 +192,28 @@ function createServer(options) {
   const clientIp = (req) => (o.trustProxy && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress || 'unknown';
   const bearer = (req) => { const m = /^Bearer\s+(\S+)$/i.exec(String(req.headers.authorization || '')); return m ? m[1] : ''; };
 
+  // A page is sent gzipped (Node's own zlib) to a browser that says it reads gzip: about a third of the bytes, which is
+  // most of the wait on a slow phone connection (docs/page-size.md). The gzipped copy is kept while the file stays the same.
+  const zipped = new Map();
+  // Does the client take gzip? Each part of Accept-Encoding is read with its weight: "gzip;q=0" names gzip to refuse it.
+  const readsGzip = (h) => String(h || '').split(',').some((p) => {
+    const m = /^\s*(?:x-)?gzip\s*(?:;\s*q\s*=\s*([\d.]+))?\s*$/i.exec(p);
+    return !!m && (m[1] === undefined || parseFloat(m[1]) > 0);
+  });
   function servePage(req, res, file, headers, done) {
     if (req.method !== 'GET' && req.method !== 'HEAD') { send(res, 405, { error: 'method_not_allowed' }); return; }
     fs.readFile(file, (err, html) => {
       if (err) { send(res, 500, { error: 'page_missing', hint: 'Run npm run build first.' }); done(500); return; }
-      res.writeHead(200, Object.assign({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' }, headers));
-      res.end(req.method === 'HEAD' ? undefined : html);
-      done(200);
+      const head = Object.assign({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', vary: 'accept-encoding' }, headers);
+      const end = (body, extra) => { res.writeHead(200, Object.assign(head, extra)); res.end(req.method === 'HEAD' ? undefined : body); done(200); };
+      if (!readsGzip(req.headers['accept-encoding'])) { end(html); return; }
+      const kept = zipped.get(file);
+      if (kept && kept.raw.equals(html)) { end(kept.gz, { 'content-encoding': 'gzip' }); return; }
+      zlib.gzip(html, (e, gz) => {
+        if (e) { end(html); return; }
+        zipped.set(file, { raw: html, gz });
+        end(gz, { 'content-encoding': 'gzip' });
+      });
     });
   }
 

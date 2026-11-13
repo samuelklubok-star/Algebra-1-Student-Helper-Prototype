@@ -1047,7 +1047,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .ss { border: 2px solid var(--pen); border-radius: 12px; padding: .9rem 1rem; margin: .8rem 0; background: var(--pen-soft); min-width: 0; }
 .ss-head, .ss-stage { display: flex; flex-direction: column; gap: .55rem; min-width: 0; }
 .ss-stage { margin-top: .7rem; }
-.ss p, .ss h3 { margin: 0; }
+.ss p, .ss h2, .ss h3 { margin: 0; }
 .ss-title { font-size: 1.15rem; line-height: 1.35; }
 .ss-title:focus, .ss-note:focus, .ss-sure__ask:focus, .ss-sure__note:focus, .ss-sure__verdict:focus { outline: none; }
 .ss-title:focus-visible, .ss-note:focus-visible, .ss-sure__ask:focus-visible, .ss-sure__note:focus-visible, .ss-sure__verdict:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
@@ -1179,8 +1179,10 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .rg-end__lines { display: flex; flex-direction: column; gap: .3rem; border-left: 4px solid var(--pen); padding-left: .7rem; }
 .rg-end__lines p:first-child { font-weight: 600; }
 .rg-end__summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; gap: .4rem; }
-.rg-end__summary::before { content: '▸'; }
-.rg-end__byparts[open] .rg-end__summary::before { content: '▾'; }
+/* the triangle is only for the eye: the second value gives it no words, so a screen reader hears "See credits by part" alone
+   (a browser that does not know the "/" form keeps the first line) */
+.rg-end__summary::before { content: '▸'; content: '▸' / ''; }
+.rg-end__byparts[open] .rg-end__summary::before { content: '▾'; content: '▾' / ''; }
 .rg-end__summary::-webkit-details-marker { display: none; }
 .rg-end__summary { list-style: none; }
 .rg-end__summary:focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }

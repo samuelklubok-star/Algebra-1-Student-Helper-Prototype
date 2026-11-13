@@ -1,0 +1,5 @@
+- paragraph: How sure are you about this answer?
+- group "How sure are you about this answer?":
+  - button "Very sure"
+  - button "Kind of sure"
+  - button "Not very sure"

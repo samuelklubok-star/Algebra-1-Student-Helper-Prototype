@@ -1,0 +1,18 @@
+- tabpanel "Find the mistake":
+  - heading "Find the mistake" [level=3]
+  - paragraph: Here is a student’s work.
+  - paragraph: A rectangle is w centimeters wide and its length is 6 centimeters more than its width. Its perimeter is 40 centimeters. Find w.
+  - button "Read the work aloud"
+  - heading "Tap the line where the first slip is." [level=4]
+  - list "Here is a student’s work.":
+    - listitem:
+      - 'button "Line 1: 2(w + w + 6) = 40"': 2(w + w + 6) = 40
+    - listitem:
+      - 'button "Line 2: 2(2w + 6) = 40"': 2(2w + 6) = 40
+    - listitem:
+      - 'button "Line 3: 4w + 6 = 40"': 4w + 6 = 40
+    - listitem:
+      - 'button "Line 4: 4w = 34"': 4w = 34
+    - listitem:
+      - 'button "Line 5: w = 17/2"': w = 17/2
+  - button "Stop for now"

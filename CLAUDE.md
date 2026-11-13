@@ -426,17 +426,53 @@ the student fixes it themselves. See `README.md` for the full picture and
   never appears in the middle of a check).
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
   (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
-  tests it with the API mocked. Also serves `/teacher` and the `/api/class` routes.
+  tests it with the API mocked. Also serves `/teacher` and the `/api/class` routes. Since Part 4 of the six
+  improvements it sends its pages gzipped (Node's own `zlib`) to a client whose `Accept-Encoding` takes gzip
+  (`readsGzip`: "gzip;q=0" refuses it) and plain to any other; the page is the same after unzipping.
 - `server/classes.js` – class totals for the teacher dashboard: counts per class code
   per day in one JSON file, deleted after 30 days, dashboard key stored as a hash.
   Messages with any field beyond `code, problem, outcome, was, mistakes` are refused.
+- `scripts/coach-eval.js`, `scripts/coach-eval-score.js`, `scripts/coach-eval-slips.json`, `scripts/coach-eval-mock.json`
+  – the AI coach quality check (six improvements, Part 4, item 7c). The owner runs `node scripts/coach-eval.js` with
+  `ANTHROPIC_API_KEY` set (with none: one line, exit 0, nothing run or written; the script only tests whether the key
+  is set and never prints or writes it). It starts `server/index.js` on a free port, opens `dist/standalone.html` in
+  Chromium and, for each of the 60 hand-written slips of the fixture (all 11 units, 30 English and 30 Spanish, never
+  from `test/real/` or the docs, labeled by their math, no names), does what a student does: "My own problem", the
+  lines, Check, "I'd like a hint". It reads hint 1 from the page's own `POST /api/coach` and whether the page showed it
+  (`.hint-src`; a reply the page's leak guard refused is "guard refused"). The scorer (pure: `score()`, `noReply()`,
+  `summary()`) runs seven checks: `leak` (the page's own call, `StepCheck.leakCheck(message, problem, undefined)`, and
+  at most 600 characters as in `aiHint()`: change both together), `sentences` (at most two), `banned`, `language`,
+  `lines` (by number; "that line" is fine once a line is named by its number), `question` (rough: a question mark that
+  ends a sentence, last or not) and `mistake` (rough: a word list per mistake, `KEYWORDS`; the coach's own pick of
+  another named mistake is a miss whatever the words). For information, not checks: `tellsFix` (a piece of math in the
+  hint that the engine accepts in place of the flagged line: the corrected line handed over) and `pointed` (the hint
+  pointed at a line). `summary().hints` is the pass rate over the hints that exist (slips with no reply left out): the
+  report's headline. Only a real
+  run writes `docs/coach-eval.md` (pass rates, every failure, tokens counted at 3.5 characters each; the price is not in
+  the repo: `--price-in` / `--price-out`). Nothing is written, and the exit code is 1, when the browser goes away before
+  the end (Ctrl-C, a crash: `browser.on('disconnected')`) or when no slip got a reply (a refused key). The browser is
+  launched without `ANTHROPIC_API_KEY` in its environment. `--dry-run` uses the made-up replies of `scripts/coach-eval-mock.json` in
+  place of the model's client and refuses to write that file. If the page's ids for the own-problem box, the lines,
+  Check, the hint button (`[data-fk="pm-hint"]`, `[data-fk="look-hint"]`), `[data-fk="hint-1"]` or the teacher view's
+  "Mistake (checker)" row change, fix `runSlip()`. Tested by `test/coach-eval.js` (in `npm test`, about 30 seconds: the
+  fixture proved by the engine, the scorer on the recorded replies, the report, and the whole dry run through the built
+  page with a made-up key value that must appear nowhere, not even in the environment of the browser's processes
+  (`/proc`, Linux); then a dry run stopped with SIGINT after its first slip and a "real" run against a stand-in API on
+  127.0.0.1 that answers 401 (through `ANTHROPIC_BASE_URL`), both of which must write nothing; the browser part is left out with a line saying so when
+  `dist/standalone.html` or Chromium is missing, or with `COACH_EVAL_NO_BROWSER=1`).
 - `src/teacher.html`, `src/teacher.js`, `src/teacher.css` – the teacher page (make a
   class code, 7/30-day totals, delete all). English only, like the teacher view.
 - `docs/privacy/` – privacy review of the dashboard and a data-privacy agreement
   template. Update the review when the dashboard collects or shows anything new, and for every new feature: one
   paragraph on what stays in the page's memory and what is sent (the six improvements' Part 1 has one each for "Find the
   mistake", "Read aloud", the math words you can tap and the short hand-off card; Part 2 one each for the "Quick
-  review" and "Today's session").
+  review" and "Today's session"; Part 3 one for "Regents practice"; Part 4 one each for the AI coach quality check,
+  the smaller page and the screen-reader checks).
+- The six improvements' Part 4 in three docs for the owner: `docs/page-size.md` (what the page is made of, the sizes
+  and the load times before and after, the two targets, neither met, and what each next step would cost),
+  `docs/screen-reader-checklist.md` (the 30-minute script a person runs with NVDA and VoiceOver; nobody has run it yet)
+  and `docs/coach-eval.md` (written only by the owner's real run of `scripts/coach-eval.js`; not in the repo until
+  then: never write it by hand or from a dry run).
 - `build.js` – builds `dist/algebra-step-checker.html` (Claude Artifact; with the pictures, explore, fading and
   click-record code inline, each skill's prerequisites as `window.StepCheckSkillPrereqs`, and the skill tree with the
   whole skill map as `window.StepCheckSkillMap`, drawn by `src/tree-explorer*.js`/`.css` in student mode), `dist/standalone.html`, `dist/teacher.html`, `dist/pictures-dev.html` (it copies
@@ -447,6 +483,30 @@ the student fixes it themselves. See `README.md` for the full picture and
   `test/size-budget.json`: a commit that grows the page on purpose re-records it (`node test/size.js --record`).
   Part 2: `src/review.js` (after `src/tree-config.js`, the engine, `src/diagnostic.js` and `src/steps.js`, which it
   reads) and `src/session.js` (after `src/steps-config.js`) are inline too.
+  Page size and speed (six improvements, Part 4, item 7a; the numbers are in `docs/page-size.md`): the student page is
+  built in three ways the other pages are not. (1) Its data is packed: `scripts/page-data.js` is the one list of the
+  data pieces (the global, the file in `data/`, the part of the file the page needs); `build.js` gzips each with Node's
+  own `zlib` and writes it as base64 text (`StepCheckBoot.data({...})`). A new data file for the page goes in that
+  list, never as plain text in a `<script>`. (2) The page starts when the data is ready: `src/boot.js` is the page's
+  first script (before the math.js line). It unpacks the data with the browser's `DecompressionStream`, puts each piece
+  on its global, and then runs the modules, which `build.js` wraps as `StepCheckBoot.add("name", (function () {...}))`
+  in the order of the `<script>` blocks of `src/shell.html` (the order in `build.js` must match it: the build throws
+  when it does not). `StepCheckBoot.ready` is true once every module has run; a browser test that opens the page waits
+  for the first row (`#row-0`), as `newPage` does. A browser without `DecompressionStream`, or data that does not
+  unpack, gets the plain message `boot-old` / `boot-load` of `src/strings.js` in English or Spanish (`build.js` writes
+  the words into the start script), never a blank page. (3) The comments are taken out of the page's own code by
+  `scripts/strip-comments.js`, which never trusts its own reading of the code: V8 must compile the code with the
+  comments blanked to the very same program, file by file, or the file goes into the page as it is (the build prints a
+  warning). The code is not compressed or minified. `scripts/size-report.js` prints what the page is made of;
+  `scripts/load-time.js` times a cold load on a slow phone connection. `dist/teacher.html`, `dist/pictures-dev.html` and
+  `dist/tree-explorer.html` are built as before.
+- `src/boot.js` – the start of the student page (above). UMD (`window.StepCheckBoot`; in Node the factory, for
+  `test/build.js`), plain ES5, no storage, no network, never turns text into code.
+- `test/build.js` – the build in Node (in `npm test`): each data piece packs and unpacks to the same value and is its
+  file; the built pages hold every piece once, packed, and the modules in the order they always ran in; the start
+  script run with Node's own `DecompressionStream` (data before the first module, the two messages, nothing uncaught);
+  the comment stripper on hard cases (`//` in strings, URLs, regular expressions, template text) and V8's check
+  noticing one changed character in a string, a regular expression and template text of the real files.
 - `test/cases.js`, `test/run.js`, `test/terms-check.js` – engine tests (terms-check.js
   holds the rules every `StepCheck.terms()` result must keep; `cases.js` also holds the
   `rewrite` hand cases, and `run.js` fuzzes `StepCheck.rewrite`); writes `test/REPORT.md`. A case's
@@ -736,6 +796,30 @@ the student fixes it themselves. See `README.md` for the full picture and
   question left out, the closing screen, the card's item 2 and recheck list, the private line in the tutor view only,
   the same solves inside and outside a session giving the same save code, XP, teacher rows and five-field class
   messages, Spanish, 320 px, dark, forced colors, nothing stored or sent).
+- `test/aria/`, screen readers (six improvements, Part 4, item 7b; `test/e2e.js` section 4ac, `E2E_ONLY=aria`, about 15
+  seconds): 22 YAML files, one per snapshot, named for its flow (1 type a problem and check it, 2 the hint ladder, 3 the
+  tree's world map and one region, 4 a quick check-up card and its question, 5 "Find the mistake", 6 "Today's
+  session", 7 a Regents-format question, 8 the teacher's card). Each is `locator.ariaSnapshot()` of the smallest region
+  that holds the flow (plain Playwright; no `@playwright/test`), on a page with a fixed run of random numbers and a
+  fixed date (`ARIA_FIX`, an init script), fixed problems, English, 1280 px, the built-in hints, and a mocked device
+  voice (`speakMock('mixed')`: a screen-reader user's device has voices, so the "Read … aloud" buttons are in the
+  snapshots; the page with no voice is section 4x's). A snapshot that
+  differs prints the first lines that differ, expected and got. A commit that changes what a screen reader hears ON
+  PURPOSE re-records them with `ARIA_UPDATE=1 E2E_ONLY=aria node test/e2e.js`, reads the changed files, and says so in
+  its message; never re-record to make a failure go away. The section also fails when a YAML file is used by no flow,
+  when the page's headings skip a level at any snapshot, and when `docs/screen-reader-checklist.md` (the 30-minute
+  script a person runs with NVDA and VoiceOver; nobody has run it yet) names a snapshot that is not there, quotes
+  words in bold that are in no snapshot and in no string of `src/strings.js`, or holds a save code that no longer
+  loads, or when a step the review found unfollowable no longer says what the page does (4.5 and R.6 are driven on the
+  page as written; 2.6 and the two key tables are read). What the first reading fixed in `src/app.js` (each with its own check there): a line's text box is described
+  by its status (`aria-describedby`: the mark, then a note of its own, the copy note, the badge; once the work is
+  edited after a check, `state.stale`, every mark's words are `sr-unchecked`, "Not checked yet", because the old verdict
+  is withdrawn on screen too), "look again" is not
+  read a second time (`aria-hidden` on that note only), the math keys under the check-up's and the review's answer box
+  are a group named `aria-keys`, the teacher card's "Starting at" list has no name of its own, the session box's
+  headings on the Practice tab are `h2` (the box comes before "Pick a problem"), and the triangle of "See credits by
+  part" has no words (`content: '▸' / ''` in `src/style.css`). A new control needs a name in words, a new status needs
+  words, and a new heading must not skip a level.
 - `test/wording.js` – every student-facing string in both languages (strings, hints, stories, examples, warm-ups,
   engine messages): at most two sentences (a story at most three plus the question), never "wrong", "incorrect" or
   "failed", a line pointed at is named by its number; the new features' keys (`NEW_KEYS`: `find-`, `speak-`, `gl-`, `how-speak`,
@@ -745,6 +829,9 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `test/size.js`, `test/size-budget.json` – the size budget (in `npm test`): prints `dist/standalone.html`'s raw and
   gzipped size and fails when the raw size is more than `allowKB` (50) over the recorded one. A commit that grows the
   page on purpose runs `node test/size.js --record` after the build and says so in its message.
+  It also prints the target (`targetKB`, 1,800): "target 1,800 KB: met" or "not met by N KB", never a failure.
+  It fails when `docs/page-size.md` or the README's line on page size no longer quotes the recorded sizes: after
+  `--record`, put the new sizes in both (`docs/page-size.md` says how).
 - `test/real/` – real-work test set: anonymized student work in `work/*.json`
   (format and privacy rules in its `README.md`); `run.js` writes `REPORT.md`.
   No names or personal details in these files, ever.
@@ -915,11 +1002,12 @@ the student fixes it themselves. See `README.md` for the full picture and
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
-  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js`, `src/glossary.js`, `src/review.js`, `src/session.js` and `src/regents.js` stay plain ES5 (`var`, `function`).
+  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js`, `src/glossary.js`, `src/review.js`, `src/session.js`, `src/regents.js` and `src/boot.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.
-- The page must stay a single self-contained file plus the math.js script.
+- The page must stay a single self-contained file plus the math.js script. Its data is packed inside it (gzip in
+  base64 text) and unpacked by the browser itself; nothing is fetched.
 
 ## Commands
 
@@ -929,6 +1017,11 @@ npm run build        # writes dist/
 npm test             # math engine tests
 npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
+E2E_ONLY=aria node test/e2e.js                 # the screen-reader snapshots alone (test/aria/)
+ARIA_UPDATE=1 E2E_ONLY=aria node test/e2e.js   # re-record them after a change made on purpose; say so in the commit
+node scripts/size-report.js                    # what dist/standalone.html is made of, raw and gzipped
+node scripts/load-time.js                      # five cold loads each way on a slow phone connection (about 2 minutes; quiet machine)
+node scripts/coach-eval.js --dry-run           # the AI coach quality check with made-up replies (no key, writes no doc)
 ```
 
 ## How to work

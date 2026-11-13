@@ -1,0 +1,51 @@
+- region "Show your work":
+  - heading "Show your work" [level=2]
+  - button "Load sample work" [disabled]
+  - button "Clear"
+  - paragraph:
+    - button "Solve"
+    - text: 3x + 5x + 4 = 20
+  - button "Read the problem aloud"
+  - list "Your steps":
+    - listitem:
+      - text: Take another look at line 1, at 2.
+      - textbox "Step 1":
+        - /placeholder: Your first step, like 2x + 6 = 14
+        - text: 2x + 4 = 20
+      - button "Delete step 1": ×
+    - listitem:
+      - text: Not checked yet
+      - textbox "Step 2":
+        - /placeholder: ""
+        - text: 2x = 16
+      - button "Delete step 2": ×
+    - listitem:
+      - text: Not checked yet
+      - textbox "Step 3":
+        - /placeholder: Next step
+        - text: x = 8
+      - button "Delete step 3": ×
+  - button "+ Add a line"
+  - group "Insert a math symbol":
+    - button "Insert x": x
+    - button "Insert y": "y"
+    - button "Insert x²": x²
+    - button "Insert xⁿ": xⁿ
+    - button "Insert (": (
+    - button "Insert )": )
+    - button "Insert −": −
+    - button "Insert ×": ×
+    - button "Insert ÷": ÷
+    - button "Insert /": /
+    - button "Insert =": =
+    - button "Insert <": <
+    - button "Insert >": ">"
+    - button "Insert ≤": ≤
+    - button "Insert ≥": ≥
+    - button "Insert ±": ±
+    - button "Insert √": √
+    - button "Insert or": or
+  - button "Check my work"
+  - button "What’s next? One small step of help, never the next line.": What’s next?
+  - button "A worked example of this kind of problem, with other numbers. Never your own problem.": See an example
+  - text: Press Enter for a new line.

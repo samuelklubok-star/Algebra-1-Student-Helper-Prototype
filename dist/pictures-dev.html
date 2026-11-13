@@ -1048,7 +1048,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .ss { border: 2px solid var(--pen); border-radius: 12px; padding: .9rem 1rem; margin: .8rem 0; background: var(--pen-soft); min-width: 0; }
 .ss-head, .ss-stage { display: flex; flex-direction: column; gap: .55rem; min-width: 0; }
 .ss-stage { margin-top: .7rem; }
-.ss p, .ss h3 { margin: 0; }
+.ss p, .ss h2, .ss h3 { margin: 0; }
 .ss-title { font-size: 1.15rem; line-height: 1.35; }
 .ss-title:focus, .ss-note:focus, .ss-sure__ask:focus, .ss-sure__note:focus, .ss-sure__verdict:focus { outline: none; }
 .ss-title:focus-visible, .ss-note:focus-visible, .ss-sure__ask:focus-visible, .ss-sure__note:focus-visible, .ss-sure__verdict:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
@@ -1180,8 +1180,10 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .rg-end__lines { display: flex; flex-direction: column; gap: .3rem; border-left: 4px solid var(--pen); padding-left: .7rem; }
 .rg-end__lines p:first-child { font-weight: 600; }
 .rg-end__summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; gap: .4rem; }
-.rg-end__summary::before { content: '▸'; }
-.rg-end__byparts[open] .rg-end__summary::before { content: '▾'; }
+/* the triangle is only for the eye: the second value gives it no words, so a screen reader hears "See credits by part" alone
+   (a browser that does not know the "/" form keeps the first line) */
+.rg-end__summary::before { content: '▸'; content: '▸' / ''; }
+.rg-end__byparts[open] .rg-end__summary::before { content: '▾'; content: '▾' / ''; }
 .rg-end__summary::-webkit-details-marker { display: none; }
 .rg-end__summary { list-style: none; }
 .rg-end__summary:focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }
@@ -13528,6 +13530,10 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'eyebrow': 'Algebra 1 · Prototype',
     'title-a': 'Algebra ', 'title-b': 'Step', 'title-c': ' Checker',
     'lede': 'Write your work one step per line. The checker finds the first step that doesn’t follow and asks you a question so you can fix it yourself, and it never gives away the answer.',
+    // the start of the page (src/boot.js; build.js writes these two into it): a browser too old to unpack the page's
+    // data, and data that did not unpack
+    'boot-old': 'This browser is too old for this page. Please open the page in a newer Chrome, Edge, Firefox or Safari.',
+    'boot-load': 'The page did not finish loading. Please load it again.',
     'lang-switch': 'Español', 'lang-switch-aria': 'Cambiar a español',
     'step1': 'Pick a problem', 'step2': 'Show your work', 'step3': 'Feedback',
     'aria-topics': 'Topics', 'aria-steps': 'Your steps', 'aria-keys': 'Insert a math symbol',
@@ -14847,6 +14853,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'eyebrow': 'Álgebra 1 · Prototipo',
     'title-a': 'Revisor de ', 'title-b': 'pasos', 'title-c': ' de álgebra',
     'lede': 'Escribe tu trabajo, un paso por línea. El revisor encuentra el primer paso que no sigue y te hace una pregunta para que lo arregles tú, y nunca te da la respuesta.',
+    'boot-old': 'Este navegador es muy antiguo para esta página. Abre la página en un Chrome, Edge, Firefox o Safari más nuevo.',
+    'boot-load': 'La página no terminó de cargar. Vuelve a cargarla.',
     'lang-switch': 'English', 'lang-switch-aria': 'Switch to English',
     'step1': 'Elige un problema', 'step2': 'Muestra tu trabajo', 'step3': 'Comentarios',
     'aria-topics': 'Temas', 'aria-steps': 'Tus pasos', 'aria-keys': 'Insertar un símbolo matemático',
