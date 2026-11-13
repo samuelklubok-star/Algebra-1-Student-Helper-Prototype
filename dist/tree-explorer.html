@@ -666,8 +666,17 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .ho-rows .tree-go { width: auto; }
 .ho-row__words { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
 .ho-rows li[data-flags]:not([data-flags=""]) .tree-go { border-left: 4px solid var(--pen); }
+/* the short card (behind "Show your teacher"): at most five items, then "Details", a native <details> that starts closed */
+.ho-short { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+.ho-short li { overflow-wrap: anywhere; }
+.ho-short li[data-item="focus"] { border-left: 4px solid var(--pen); padding-left: .5rem; }
+.ho-details { border-top: 1px solid var(--rule); }
+.ho-details > summary { min-height: 44px; box-sizing: border-box; padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--ink); }
+.ho-details > * + * { margin-top: .45rem; }
+.ho-details h4 { font-size: .88rem; margin-bottom: 0; color: var(--ink-2); }
+.ho-details .ho-copy, .ho-details p { overflow-wrap: anywhere; }
 #ho-close { align-self: flex-start; }
-@media (forced-colors: active) { .ho-card { border-color: CanvasText; } .ho-rows li[data-flags]:not([data-flags=""]) .tree-go { border-left-color: Highlight; } }
+@media (forced-colors: active) { .ho-card { border-color: CanvasText; } .ho-rows li[data-flags]:not([data-flags=""]) .tree-go, .ho-short li[data-item="focus"] { border-left-color: Highlight; } .ho-details { border-top-color: CanvasText; } }
 /* "Which move comes first?" (Algebra 1 plan, part 2, item 2): the sort, the reason, mixed practice, the move picker over the
    sheet and the small box on a tree node. Status shows as an icon and words, never color alone. */
 .which { display: flex; flex-direction: column; gap: .8rem; margin-top: .9rem; }
@@ -707,6 +716,110 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   .which-fb { border-left-color: CanvasText; }
   .which-pick, .which-item, .tree-which { border-color: CanvasText; }
   .which-item__st .which-ico { border-color: CanvasText; }
+}
+/* "Read aloud" (six improvements, Part 1, item 1): one button per card, at least 44 px tall, a speaker and its own
+   words; while its card is read the words say "Stop reading" and the icon is a square (never color alone). The note
+   on the first press and the line for a device with no voice of its own are plain small text. */
+.speak { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .75rem; margin: 0; }
+.speak-btn { min-height: 44px; border-color: var(--rule); color: var(--ink); font-family: var(--font-body); font-size: .95rem; text-align: left; }
+.speak-btn__ico, .speak-btn .ico { display: inline-grid; flex: none; }
+.speak-btn .ico svg { width: 1.25rem; height: 1.25rem; }
+.speak-btn[data-speaking="true"] { border-color: var(--pen); box-shadow: inset 0 0 0 1px var(--pen); background: var(--pen-soft); }
+.speak-note, .speak-none { margin: 0; }
+.speak-area { display: flex; flex-direction: column; justify-content: center; gap: .3rem; min-height: 44px; margin-top: -.35rem; }
+@media (forced-colors: active) { .speak-btn { border-color: CanvasText; } .speak-btn[data-speaking="true"] { border-color: Highlight; box-shadow: none; } }
+
+/* "Math words you can tap" (six improvements, Part 1, item 2): a math word inside a sentence is a button that looks
+   like the text around it, with a dotted underline. Its box is 44 px tall or more (padding above and below, taken
+   back by the same margin, so the lines of the sentence stay where they are). Open, its underline is solid and its
+   card sits right under the block, in the flow of the page: it covers nothing and is as wide as a phone allows. */
+.gl-term { display: inline-block; min-height: 44px; padding: 12px 2px; margin: -12px -2px; border: 0; border-radius: 6px; background: none; font: inherit; letter-spacing: inherit; color: inherit;
+  text-align: inherit; white-space: normal; overflow-wrap: anywhere; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* positioned (no z-index), so a word's letters sit above the see-through padding of a dotted word on the line above or
+   below (each button is about 50 px tall on a 26 px line): a tap on the letters always opens that word's own card */
+.gl-term__w { position: relative; border-radius: 3px; text-decoration: underline dotted var(--pen); text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.gl-term:hover .gl-term__w, .gl-term[aria-expanded="true"] .gl-term__w { background: var(--pen-soft); }
+.gl-term[aria-expanded="true"] .gl-term__w { text-decoration-style: solid; }
+.gl-term:focus-visible { outline: none; }
+.gl-term:focus-visible .gl-term__w { outline: 3px solid var(--pen); outline-offset: 2px; }
+.gl-pop { display: block; width: 100%; max-width: min(22rem, 100%); margin: .45rem 0 .6rem; padding: .7rem .85rem .35rem; border: 1px solid var(--rule); border-left: 4px solid var(--pen); border-radius: var(--radius);
+  background: var(--sheet); box-shadow: var(--shadow); color: var(--ink); font-family: var(--font-body); font-size: 1rem; font-weight: 400; line-height: 1.5; text-align: left; overflow-wrap: anywhere; }
+.hint > .gl-pop { grid-column: 1 / -1; }
+.gl-pop p { margin: 0 0 .35rem; color: var(--ink); font-size: 1rem; }
+.gl-pop .gl-pop__title { font-weight: 700; }
+.gl-pop__tag { font-weight: 700; color: var(--ink-2); }
+.gl-close { min-height: 44px; margin-left: -.7rem; }
+@media (forced-colors: active) {
+  .gl-term { forced-color-adjust: none; background: transparent; color: CanvasText; }
+  .gl-term__w { text-decoration-color: LinkText; background: transparent !important; }
+  .gl-term:focus-visible .gl-term__w { outline-color: Highlight; }
+  .gl-pop { border-color: CanvasText; }
+}
+/* "Find the mistake" (six improvements, Part 1, item 3): a student's work in the topic's body, the steps under it, and
+   the box in a skill's drawer. Every control is at least 44 px tall; a mark is words (and a sign) as well as color. */
+.find { display: flex; flex-direction: column; gap: .7rem; margin-top: .9rem; min-width: 0; }
+.find-title { font-size: 1.15rem; }
+.find-title:focus, .find-step:focus, .find-hint:focus { outline: none; }
+.find-title:focus-visible, .find-step:focus-visible, .find-hint:focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }
+.find-lede, .find-intro { color: var(--ink-2); }
+.find-problem { margin: 0; }
+.find-skill { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 .3rem; }
+.find-skill__n { color: var(--ok); font-weight: 700; }
+.find-step { margin: .4rem 0 0; font-family: var(--font-display); font-size: 1.08rem; text-wrap: balance; }
+.find-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+.find-line { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: center; gap: .1rem .6rem; width: 100%; min-height: 44px; padding: .5rem .8rem; text-align: left;
+  border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); font-size: 1.12rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+button.find-line { cursor: pointer; }
+button.find-line:hover:not([aria-disabled="true"]) { border-color: var(--ink-3); }
+button.find-line[aria-disabled="true"] { cursor: default; }
+/* --ink-2: the number is how a line is found (every message names "line n"), so it reads at 4.5:1 or better, on the
+   marked slip line too */
+.find-line__no { font-family: var(--font-hand); font-size: 1.3rem; color: var(--ink-2); text-align: center; }
+.find-line__mark { grid-column: 2; font-size: .88rem; font-weight: 700; color: var(--ink-2); }
+.find-line[data-mark="slip"] { border: 2px solid var(--mark); background: var(--mark-soft); box-shadow: inset 4px 0 0 var(--mark); }
+.find-line[data-mark="slip"] .find-line__mark { color: var(--warn); }
+.find-line[data-mark="checks-out"] .find-line__mark { color: var(--ok); }
+.find-msg { margin: 0; padding: .5rem .75rem; border-left: 4px solid var(--pen); background: var(--pen-soft); border-radius: 6px; }
+.find-msg.is-yes { border-left-color: var(--ok); background: var(--ok-soft); }
+.find-xp { font-weight: 700; color: var(--ok); }
+.find-q { font-weight: 700; margin-top: .3rem; }
+.find-choices { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+.find-choice { display: block; width: 100%; min-height: 44px; padding: .55rem .8rem; text-align: left; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); overflow-wrap: anywhere; }
+button.find-choice { cursor: pointer; font-weight: 600; }
+button.find-choice:hover:not([aria-disabled="true"]) { border-color: var(--ink-3); }
+button.find-choice[aria-disabled="true"] { cursor: default; color: var(--ink-3); border-style: dashed; }
+.find-choice__mark { font-size: .88rem; font-weight: 700; color: var(--ink-2); }
+.find-choice--still { min-height: 0; padding: .4rem .8rem; color: var(--ink-2); }
+.find-choice--still.is-right { color: var(--ink); border: 2px solid var(--ok); }
+.find-choice--still.is-right .find-choice__mark { color: var(--ok); }
+.find-words { max-width: 34rem; }
+.find-said { color: var(--ink-2); overflow-wrap: anywhere; }
+.find-fix { min-height: 44px; }
+.find-keys .key { min-width: 44px; height: 44px; }
+.find-keys .keys-toggle { height: 44px; }
+.find-actions .btn { min-height: 44px; }
+.find-hint { padding: .55rem .75rem; border: 1px dashed var(--rule); border-radius: var(--radius); }
+.find-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); gap: .6rem; }
+.find-side__col { display: flex; flex-direction: column; gap: .25rem; min-width: 0; padding: .65rem .8rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); }
+.find-side__col--slip { border: 2px solid var(--mark); background: var(--mark-soft); }
+.find-side__col--fixed { border: 2px solid var(--ok); }
+.find-side__title { font-size: .8rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); }
+.find-side__line { font-size: 1.15rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.find-side__move, .find-side__what { font-size: .92rem; color: var(--ink-2); }
+.find-picture { margin: 0; }
+.find-next { font-weight: 700; }
+.tree-find { margin-top: .9rem; padding: .7rem .9rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--pen-soft); }
+.tree-find h4 { margin: 0 0 .3rem; }
+.tree-find p { margin: 0 0 .5rem; }
+.tree-find[data-find="wait"] p:last-child { margin-bottom: 0; }
+.tree-find__n { font-weight: 700; color: var(--ok); }
+.tree-find__go { min-height: 44px; }
+.ho-find { margin: .5rem 0 0; }
+@media (forced-colors: active) {
+  .find-line, .find-choice, .find-side__col, .tree-find, .find-hint { border-color: CanvasText; }
+  .find-line[data-mark="slip"], .find-side__col--slip, .find-choice--still.is-right, .find-side__col--fixed { border-color: Highlight; box-shadow: none; }
+  .find-msg { border-left-color: CanvasText; }
+  .find-line__mark, .find-choice__mark, .find-xp, .find-skill__n, .tree-find__n { color: CanvasText; }
 }
 /* Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance in the coach box and under a tree node */
 .ct-pics { display: block; }
@@ -1303,6 +1416,11 @@ html:has(.te-page) { scrollbar-gutter: stable; }
       // tree and to a sibling to mix in, the coach box leads with a picture and the warm-up, and the teacher card
       // carries the flag. A clean solve clears it; nothing else does within the visit.
       stuck: { attempts: 8, fullSolutions: 2 },
+      // "Find the mistake" (six improvements, Part 1, item 3; src/find.js): false (the default), a round never counts
+      // toward done: it is reading someone else's work, not solving. true: a round where the first tap was the slip line
+      // AND the student wrote the corrected line with no hint and without "Show me how" counts as one solve with no help
+      // of the item's main skill (its key is the bank problem's id, so the same problem solved later is not counted twice).
+      findCountsAsSolve: false,
       // A skill can be finished now when it has `problems` built-in practice problems, or `withTyped` of them and
       // typed problems reach it (StepCheckData.typedSkillIds). Any other skill is "coming soon": it never blocks the
       // skills after it (they need only what is under it), until practice for it exists.
@@ -1419,7 +1537,10 @@ html:has(.te-page) { scrollbar-gutter: stable; }
       // Naming the skills (Part B): `named` for each skill named as the checker saw it, `namedClose` for a close pick (the
       // right move, a nearby skill on the tree), at most `namedCap` XP from naming per problem. A miss, an extra pick or
       // "I'm not sure" costs nothing.
-      xp: { attempt: 2, fixed: 10, solvedAlone: 10, solvedWithHelp: 4, skillDone: 100, quest: 50, launch: 200, named: 2, namedClose: 1 },
+      // "Find the mistake" (six improvements, Part 1, item 3): `find` for a round where the FIRST line tapped was the line
+      // with the first slip, once per round. Small on purpose (between an attempt and a solve with help); a round that
+      // needed another tap or had the line marked earns none, and nothing is taken away.
+      xp: { attempt: 2, fixed: 10, solvedAlone: 10, solvedWithHelp: 4, skillDone: 100, quest: 50, launch: 200, named: 2, namedClose: 1, find: 3 },
       namedCap: 6,
       // A streak counts days with at least one problem solved. A freeze day covers one missed day; one is earned at
       // every `freezeEvery` days of streak, `maxFreezes` at most.
@@ -1495,6 +1616,17 @@ html:has(.te-page) { scrollbar-gutter: stable; }
       // "Recheck on paper another day": the skills done today by these sources only (never 'code', a skill restored from a
       // save code, whatever day the code carries; never 'tutor', a skill the tutor marked done)
       recheckSources: ['practice', 'diagnostic', 'unlock-check'],
+      // The closed card (the short card a student shows a teacher; handoff().short): at most five items. Everything else
+      // (one row per skill, the full check-up row, the line to copy) sits under "Details", which starts closed.
+      short: {
+        // item 4, "mistakes that came up twice or more": a mistake id that came up `times` or more this visit (every
+        // skill together); at most `show` are named, most often first; an id in `skip` is never listed (two slips the
+        // checker could not name are not one mistake)
+        repeatMistake: { times: 2, show: 3, skip: ['other'] },
+        // item 5, "Recheck on paper another day": at most `show` skills are named on the closed card; the full list is
+        // under Details
+        recheck: { show: 3 }
+      },
       // the one suggested teacher move: the first rule that matches, in this order ('same-mistake' looks up the mistake's
       // own id first, then its own row); the codes' English words are in src/app.js (HO_MOVES)
       order: ['stuck', 'same-mistake', 'rapid-hints', 'prerequisite-gap', 'warm-up-not-cleared', 'default'],
@@ -1913,7 +2045,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
   }
 
   // The teacher hand-off card (Algebra 1 plan, Part 2, item 1): one row per node touched this visit, as plain data.
-  //   handoff(cat, state, extra, { today, config }) -> { rows, recheck, totals, checkup }
+  //   handoff(cat, state, extra, { today, config }) -> { rows, recheck, totals, checkup, short }
   //   extra (what the page keeps outside the record, ids and counts only):
   //     cameUp:  { nodeId: { mistakeId: { n, alone, home } } }   mistakes that came up while working on the node (home: the
   //              mistake's home skill when it differs from the node)
@@ -1921,6 +2053,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
   //     rapid:   { nodeId: count }                               hint rungs asked less than handoff.rapidHints.seconds after the one before
   //     units:   { skillId: unit }                               each skill's unit (for the prerequisite gap)
   //     checkup: { right, credited, startHere }                   the quick check-up's row (step N; checkupRow below)
+  //     exit:    { id, ok }                                       the exit question's result (a slot for Part 2; shortCard below)
   //   A row: { id, alone, helped, flagged, mistakes: [{ id, n, alone }], deepest (0..rungs: the deepest hint rung asked),
   //   fulls (full solutions shown), flags: [codes], suggest: code, and on a node named this visit (Part B) named: { match,
   //   close, different, notsure, score, pairs: [{ picked, move, seen }] } }. Flags: 'stuck' (the record's stuck mark, set by the
@@ -1995,8 +2128,48 @@ html:has(.te-page) { scrollbar-gutter: stable; }
     // the rows a teacher should see first: flagged nodes, then the most help and mistakes
     var weight = function (row) { var n = 0; for (var j = 0; j < row.mistakes.length; j++) n += row.mistakes[j].n; return row.flags.length * 100 + row.helped * 3 + n * 2 + row.deepest; };
     rows = rows.map(function (row, idx) { return { row: row, idx: idx }; }).sort(function (a, b) { return (weight(b.row) - weight(a.row)) || (a.idx - b.idx); }).map(function (x) { return x.row; });
-    return { rows: rows, recheck: recheck, totals: { alone: aloneKeys.length, helped: helpedKeys.filter(function (key) { return !has(aloneKeys, key); }).length },
-      checkup: checkupRow(cat, state, X.checkup, H, recheck) };
+    var totals = { alone: aloneKeys.length, helped: helpedKeys.filter(function (key) { return !has(aloneKeys, key); }).length };
+    var checkup = checkupRow(cat, state, X.checkup, H, recheck);
+    return { rows: rows, recheck: recheck, totals: totals, checkup: checkup, short: shortCard(cat, H, rows, recheck, totals, checkup, X.exit) };
+  }
+  // The closed card (Reviewer 5, point B: "the hand-off card stays short"): the at most five items a teacher reads first,
+  // as plain data. The page puts everything else (the rows, the full check-up row, the line to copy) under "Details".
+  //   short: { totals, exit, focus, repeats, repeatsMore, recheck, recheckMore, items }
+  //   1 totals   { alone, helped }: problems finished alone and with help (always shown)
+  //   2 exit     the exit question's result, or null. A NAMED SLOT: nothing sets it yet. "Today's session" (Part 2)
+  //              passes extra.exit = { id: the session's target skill, ok: true | false, as first checked } and it comes
+  //              back here as { id, ok }; anything else (no id in the catalog, no true / false) is null.
+  //   3 focus    the ONE skill that most needs the teacher, or null: the top flagged row { id, source: 'flagged', flags,
+  //              move }, or, when no row is flagged, the check-up's first Start here skill { id, source: 'checkup',
+  //              reason, from, move }
+  //   4 repeats  [{ id, n, alone }]: mistakes that came up short.repeatMistake.times or more this visit, every skill
+  //              together, most often first, at most .show of them (repeatsMore counts the rest; an id in .skip never)
+  //   5 recheck  the first short.recheck.show ids of `recheck` (recheckMore counts the rest; always shown, "none yet")
+  //   items      how many of the five the closed card shows: totals and recheck always, the others when they hold something
+  function shortCard(cat, H, rows, recheck, totals, checkup, exit) {
+    var S = H.short || {}, RM = S.repeatMistake || {}, RC = S.recheck || {}, skip = RM.skip instanceof Array ? RM.skip : [];
+    var cap = function (list, n) { return typeof n === 'number' && n >= 0 ? list.slice(0, n) : list.slice(); };
+    var focus = null, byId = {}, order = [], repeats = [], i, j;
+    for (i = 0; i < rows.length && !focus; i++) if (rows[i].flags.length) focus = { id: rows[i].id, source: 'flagged', flags: rows[i].flags.slice(), move: rows[i].suggest };
+    if (!focus && checkup && checkup.starting.length) {
+      var st = checkup.starting[0];
+      focus = { id: st.id, source: 'checkup', reason: st.reason, from: st.from, move: st.move };
+    }
+    for (i = 0; i < rows.length; i++) for (j = 0; j < rows[i].mistakes.length; j++) {
+      var m = rows[i].mistakes[j];
+      if (has(skip, m.id)) continue;
+      if (!byId[m.id]) { byId[m.id] = { id: m.id, n: 0, alone: 0 }; order.push(m.id); }
+      byId[m.id].n += m.n;
+      byId[m.id].alone += m.alone;
+    }
+    for (i = 0; i < order.length; i++) if (typeof RM.times === 'number' && byId[order[i]].n >= RM.times) repeats.push({ item: byId[order[i]], idx: i });
+    repeats = repeats.sort(function (a, b) { return (b.item.n - a.item.n) || (a.idx - b.idx); }).map(function (x) { return x.item; });
+    var shownRepeats = cap(repeats, RM.show), shownRecheck = cap(recheck, RC.show);
+    var ex = exit && typeof exit.id === 'string' && cat.byId[exit.id] && typeof exit.ok === 'boolean' ? { id: exit.id, ok: exit.ok } : null;
+    return { totals: { alone: totals.alone, helped: totals.helped }, exit: ex, focus: focus,
+      repeats: shownRepeats, repeatsMore: repeats.length - shownRepeats.length,
+      recheck: shownRecheck, recheckMore: recheck.length - shownRecheck.length,
+      items: 2 + (ex ? 1 : 0) + (focus ? 1 : 0) + (shownRepeats.length ? 1 : 0) };
   }
   // The check-up row (step N): what the quick check-up found, kept neutral (the student shows the card). extra.checkup =
   // { right: [ids asked and answered right], credited: [ids credited from them], startHere: [{ id, reason }] } (memory

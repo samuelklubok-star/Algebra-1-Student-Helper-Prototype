@@ -542,6 +542,65 @@ ok(Object.keys(sx).sort().join() === 'lastMove,lastPrev,recent,skills' && Object
   fk = solve(fk, [LIN], 'f2', [{ kind: 'hint-2', asked: true }]);
   ok(JSON.stringify(fk.skills[LIN].fullKeys) === '["f1"]' && fk.skills[LIN].helped.join() === 'f1,f2', 'fullKeys: the key solved after hint 5, the helped list unchanged');
   ok(!('fullKeys' in solve(P.init(), [LIN], 'c').skills[LIN]), 'no full solution: no fullKeys field');
+
+  // ---- the closed card: at most five items (Reviewer 5, point B), handoff().short
+  const SC = HC.short;
+  ok(SC && SC.repeatMistake.times === 2 && SC.repeatMistake.show === 3 && SC.repeatMistake.skip.join() === 'other' && SC.recheck.show === 3, 'the short card\'s numbers live in the handoff config (twice or more, 3 mistakes named, 3 skills named)');
+  // an empty visit: the two items that always show
+  let K = ho(P.init(), {}).short;
+  ok(Object.keys(K).sort().join() === 'exit,focus,items,recheck,recheckMore,repeats,repeatsMore,totals', `short: these keys only (${Object.keys(K)})`);
+  ok(K.items === 2 && K.totals.alone === 0 && K.totals.helped === 0 && K.exit === null && K.focus === null && K.repeats.length === 0 && K.recheck.length === 0 && K.repeatsMore === 0 && K.recheckMore === 0, `an empty visit: finished and recheck only (${JSON.stringify(K)})`);
+  // item 1: the totals, the same numbers as the card's own
+  K = ho(tw, {}).short;
+  ok(K.totals.alone === 1 && K.totals.helped === 1 && K.items === 2 && K.focus === null, `item 1: finished alone 1, with help 1; a visit with no flag and no check-up names no skill (${JSON.stringify(K)})`);
+  // item 2: the exit question's slot. Nothing sets it yet; "Today's session" passes extra.exit
+  ok(ho(tw, {}).short.exit === null, 'item 2: no exit question, no item');
+  K = ho(tw, { exit: { id: LIN, ok: true, sure: 'no', text: 'Solve 2x = 6' } }).short;
+  ok(JSON.stringify(K.exit) === JSON.stringify({ id: LIN, ok: true }) && K.items === 3, `item 2: extra.exit comes back as { id, ok } and nothing else (${JSON.stringify(K.exit)})`);
+  ok(JSON.stringify(ho(tw, { exit: { id: LIN, ok: false } }).short.exit) === JSON.stringify({ id: LIN, ok: false }), 'item 2: a "not yet" result is kept as false');
+  ok(ho(tw, { exit: { id: 'no-such-skill', ok: true } }).short.exit === null && ho(tw, { exit: { id: LIN } }).short.exit === null && ho(tw, { exit: { id: LIN, ok: 'yes' } }).short.exit === null, 'item 2: an unknown skill or a result that is not true / false is no item');
+  // item 3: the ONE skill that most needs the teacher: the top flagged row
+  const flagX = { rapid: { [LIN]: 3 }, cameUp: { 'found-distribute': { 'sign-slip': { n: 1, alone: 1 } } } };
+  let Hf = ho(mixed, flagX);
+  ok(Hf.short.focus && Hf.short.focus.id === LIN && Hf.short.focus.source === 'flagged' && Hf.short.focus.flags.join() === 'rapid-hints' && Hf.short.focus.move === HC.moves['rapid-hints'] && Hf.short.focus.id === Hf.rows[0].id,
+    `item 3: the top flagged row, with its flags and its move (${JSON.stringify(Hf.short.focus)})`);
+  const twoFlags = Object.assign({}, came(3), { rapid: { [LIN]: 3, [FOUND]: 3 } });
+  Hf = ho(solve(mixed, [FOUND], 'c'), twoFlags);
+  ok(Hf.rows.filter((x) => x.flags.length).length === 2 && Hf.short.focus.id === Hf.rows[0].id && Hf.short.focus.id === LIN, `item 3: two flagged skills, one named: the one with more flags (${JSON.stringify(Hf.rows.map((x) => x.id + ':' + x.flags.length))})`);
+  // ... or, when no row is flagged, the check-up's first Start here skill with its reason and move
+  const CU = { right: [], credited: [], startHere: [{ id: 'found-unit-rate', reason: 'missed', from: 'linf-slope-graph' }, { id: 'found-gcf', reason: 'new' }] };
+  Hf = ho(mixed, { checkup: CU });
+  ok(Hf.short.focus && Hf.short.focus.source === 'checkup' && Hf.short.focus.id === 'found-unit-rate' && Hf.short.focus.reason === 'missed' && Hf.short.focus.from === 'linf-slope-graph' &&
+    Hf.short.focus.move === Hf.checkup.starting[0].move && Object.values(HC.moves).includes(Hf.short.focus.move) && Hf.short.items === 3, `item 3: no flag: the check-up's first Start here skill, its reason and its move (${JSON.stringify(Hf.short.focus)})`);
+  Hf = ho(mixed, Object.assign({ checkup: CU }, flagX));
+  ok(Hf.short.focus.source === 'flagged' && Hf.short.focus.id === LIN, 'item 3: a flagged skill comes before the check-up\'s Start here');
+  ok(ho(P.init(), { checkup: { right: [], credited: [], startHere: [] } }).short.focus === null, 'item 3: a check-up with no Start here and no flag names no skill');
+  // item 4: mistakes that came up twice or more, every skill together
+  const rep = (o) => ({ cameUp: o });
+  ok(ho(P.init(), rep({ [LIN]: { 'sign-slip': { n: 1, alone: 0 } } })).short.repeats.length === 0, 'item 4: a mistake that came up once is not listed');
+  K = ho(P.init(), rep({ [LIN]: { 'sign-slip': { n: 2, alone: 1 } } })).short;
+  ok(JSON.stringify(K.repeats) === JSON.stringify([{ id: 'sign-slip', n: 2, alone: 1 }]) && K.repeatsMore === 0 && K.items === 3, `item 4: twice on one skill is listed, with how many were fixed alone (${JSON.stringify(K.repeats)})`);
+  K = ho(P.init(), rep({ [LIN]: { 'sign-slip': { n: 1, alone: 1 } }, [FOUND]: { 'sign-slip': { n: 1, alone: 0 } } })).short;
+  ok(JSON.stringify(K.repeats) === JSON.stringify([{ id: 'sign-slip', n: 2, alone: 1 }]), `item 4: once on each of two skills is twice this visit (${JSON.stringify(K.repeats)})`);
+  K = ho(P.init(), rep({ [LIN]: { other: { n: 4, alone: 0 }, 'sign-slip': { n: 2, alone: 0 }, 'distribute-partial': { n: 5, alone: 2 }, 'move-term-sign': { n: 2, alone: 0 }, arithmetic: { n: 3, alone: 3 }, 'combine-sign': { n: 1, alone: 0 } } })).short;
+  ok(K.repeats.map((x) => x.id + ':' + x.n).join() === 'distribute-partial:5,arithmetic:3,sign-slip:2' && K.repeatsMore === 1, `item 4: most often first, at most 3 named, the rest counted, never the unnamed kind (${JSON.stringify(K.repeats)} + ${K.repeatsMore})`);
+  ok(ho(P.init(), rep({ [LIN]: { 'sign-slip': { n: 2, alone: 0 } } }), { config: { short: { repeatMistake: { times: 3 } } } }).short.repeats.length === 0 &&
+    ho(P.init(), rep({ [LIN]: { 'sign-slip': { n: 2, alone: 0 }, arithmetic: { n: 2, alone: 0 } } }), { config: { short: { repeatMistake: { show: 1 } } } }).short.repeats.length === 1, 'config: the "twice or more" threshold and how many are named');
+  // item 5: "Recheck on paper another day": the first 3 named, the rest counted, the full list still on the card's data
+  K = ho(rc, {});
+  ok(K.recheck.length === 3 && K.short.recheck.join() === K.recheck.join() && K.short.recheckMore === 0, `item 5: three skills to recheck, all named (${K.short.recheck})`);
+  let many = rc;
+  for (const id of ['found-gcf', 'found-term-meaning']) many = send(many, { type: 'mark-done', id, source: 'diagnostic' });
+  K = ho(many, {});
+  ok(K.recheck.length === 5 && K.short.recheck.join() === K.recheck.slice(0, 3).join() && K.short.recheckMore === 2, `item 5: five skills to recheck: three named, two counted (${K.short.recheck} + ${K.short.recheckMore})`);
+  ok(ho(many, {}, { config: { short: { recheck: { show: 5 } } } }).short.recheckMore === 0, 'config: how many skills the closed card names');
+  // every feature at once: five items, never more; ids, counts and codes only; pure
+  const allX = Object.assign({ checkup: CU, exit: { id: LIN, ok: false }, warmups: [{ skill: LIN, mistake: 'distribute-partial', cleared: false }] }, came(3, 1), { rapid: { [LIN]: 3 } });
+  const fullState = solve(many, [LIN], 'p9', [{ kind: 'hint-5', asked: true }]);
+  K = ho(fullState, allX);
+  ok(K.short.items === 5 && K.short.exit && K.short.focus && K.short.repeats.length === 1 && K.short.recheck.length === 3, `every feature used: five items, never more (${JSON.stringify(K.short)})`);
+  ok(!/Solve|Simplify|[=]|\d{4}-\d{2}-\d{2}/.test(JSON.stringify(K.short)), 'the short card holds no problem text, work or dates');
+  ok(JSON.stringify(ho(fullState, allX)) === JSON.stringify(K) && K.rows.length >= 1 && K.checkup.starting.length === 1 && K.checkup.starting[0].id === 'found-unit-rate', 'the short card is computed beside the rows and the check-up row, which stay as they were');
 }
 
 // ------------------------------------------------------------------ 4d. mastery within a visit (Algebra 1 plan, Part 2, item 4a), with the real config

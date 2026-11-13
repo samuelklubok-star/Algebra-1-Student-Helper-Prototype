@@ -93,6 +93,9 @@
     // two tiles: a line written with the pictures, and the "Show another way" button when it is suggested
     tiles: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="6" height="12" rx="1.5"/><rect x="12" y="10" width="8" height="8" rx="1.5"/></svg>'
   };
+  // "Read aloud": a speaker, and a square while a card is read
+  ICONS.speaker = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18 6.5a7.8 7.8 0 0 1 0 11"/></svg>';
+  ICONS.stop = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="currentColor"/></svg>';
   function icon(name) { var s = h('span', { class: 'ico' }); s.innerHTML = ICONS[name]; return s; } // static, trusted markup only
 
   // Show math nicely: real minus signs, ≤ ≥, · for times, superscript powers.
@@ -306,7 +309,7 @@
     if (state.topic === 'path' && state.pathAttempt && state.pathAttempt.key === problemKey()) { state.attempt = state.pathAttempt; return; }
     if (state.topic === 'which' && WMS.attempt && WMS.attempt.key === problemKey()) { state.attempt = WMS.attempt; return; }
     state.attempt = {
-      key: problemKey(), problem: state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' ? 'custom' : state.problemId,
+      key: problemKey(), problem: state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find' ? 'custom' : state.problemId,
       counted: false, done: false, sample: false, mistakes: {}, sent: {}, reported: null, id: ++attemptSeq, flagged: 0, hintTop: 0,
       help: [], progressed: false
     };
@@ -483,12 +486,13 @@
     if (state.topic === 'custom') return state.custom;
     if (state.topic === 'path') return state.pathProblem || '';
     if (state.topic === 'which') return WMS.cur ? WMS.cur.text : '';
+    if (state.topic === 'find') return '';   // "Find the mistake" shows a student's work in place of the sheet: no problem is on it
     var p = practice(state.problemId);
     return p ? (p.target || p.text) : '';
   }
   // The word problem being worked on, or null. Its story is shown; its target equation stays hidden.
   function wordProblem() {
-    var p = state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' ? null : practice(state.problemId);
+    var p = state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find' ? null : practice(state.problemId);
     return p && p.story ? p : null;
   }
   // Skill ids for the typed problem, from its shape; [] when not sure. Only the teacher view and the click record use them.
@@ -498,13 +502,14 @@
   function problemKey() {
     if (state.topic === 'path') return 'path:' + S.normalize(state.pathProblem || '');
     if (state.topic === 'which') return 'which:' + S.normalize(WMS.cur ? WMS.cur.text : '');
+    if (state.topic === 'find') return 'find:';
     return state.topic === 'custom' ? 'custom:' + S.normalize(state.custom) : state.problemId;
   }
 
   // ---------------------------------------------------------------- problem picker
   function renderTabs() {
     var tabs = clear($('topic-tabs'));
-    D.topics.concat([{ id: 'custom', label: t('tab-custom') }], whichReady() ? [{ id: 'which', label: t('tab-which') }] : [], pathReady() ? [{ id: 'path', label: t('tab-path') }] : []).forEach(function (tp) {
+    D.topics.concat([{ id: 'custom', label: t('tab-custom') }], findReady() ? [{ id: 'find', label: t('find-title') }] : [], whichReady() ? [{ id: 'which', label: t('tab-which') }] : [], pathReady() ? [{ id: 'path', label: t('tab-path') }] : []).forEach(function (tp) {
       tabs.appendChild(h('button', {
         type: 'button', class: 'tab', role: 'tab', id: 'tab-' + tp.id,
         'aria-selected': state.topic === tp.id ? 'true' : 'false',
@@ -516,10 +521,12 @@
   function renderTopicBody() {
     var body = clear($('topic-body'));
     // the practice path's Watch stage has no sheet to type on and nothing to check yet (V4)
-    $('work').hidden = pathWatching() || whichNoSheet();
-    $('feedback').hidden = pathWatching() || whichNoSheet();
+    // "Find the mistake" has its own screen in the topic's body: a student's work, not the student's own sheet
+    $('work').hidden = pathWatching() || whichNoSheet() || state.topic === 'find';
+    $('feedback').hidden = pathWatching() || whichNoSheet() || state.topic === 'find';
     if (state.topic === 'path') { renderPath(body); return; }
     if (state.topic === 'which') { renderWhich(body); return; }
+    if (state.topic === 'find') { renderFind(body); return; }
     if (state.topic === 'custom') { renderOwnBox(body); return; }   // "My own problem" (Part B)
     var list = h('div', { class: 'problems', role: 'tabpanel', 'aria-labelledby': 'tab-' + state.topic });
     // the hand-written problems of the topic, then the generated pool (section 5) behind "More practice"; the pool shows
@@ -545,8 +552,10 @@
   function renderProblemLine() {
     var el = clear($('problem-line'));
     var text = problemText(), wp = wordProblem();
-    if (wp) { el.appendChild(h('span', { class: 'story', text: problemWords(wp).story })); var inC = inStoryChoices(wp); if (inC) el.appendChild(inC); }   // a meaning question's choices (Part 4, item 14)
-    else if (text) { var pr = practice(state.problemId); el.appendChild(problemNodes(text, pr && pr.text === text ? pr.textEs : null)); }   // a practice problem's own Spanish words
+    glClose(false);   // a math word's open card goes with the problem line it sat under
+    // (the story's and the problem's math words can be tapped: glMark, "math words you can tap"; never a choice)
+    if (wp) { el.appendChild(glMark(h('span', { class: 'story', text: problemWords(wp).story }), glMainData())); var inC = inStoryChoices(wp); if (inC) el.appendChild(inC); }   // a meaning question's choices (Part 4, item 14)
+    else if (text) { var pr = practice(state.problemId); el.appendChild(glMark(problemNodes(text, pr && pr.text === text ? pr.textEs : null), glMainData())); }   // a practice problem's own Spanish words
     else el.appendChild(h('span', { class: 'verb', text: t('type-own') }));
     var note = $('example-note');
     note.hidden = !state.sampleShown;
@@ -555,8 +564,9 @@
       note.appendChild(h('strong', { text: t('sample-a') }));
       note.appendChild(document.createTextNode(t('sample-b')));
     }
-    $('btn-sample').disabled = state.topic === 'custom' || state.topic === 'path' || state.topic === 'which';
+    $('btn-sample').disabled = state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find';
     dataPlotRender();   // the plot a data problem names (Part 4, item 13)
+    raProblem(!!(wp || text));   // "Read the problem aloud"
   }
 
   // opened: the page opened with this sample (the student didn't ask for it, so the skill tree doesn't count it as help)
@@ -580,10 +590,13 @@
 
   function selectTopic(id) {
     if (state.topic === id) return;
+    raCancel();   // "Read aloud" stops with the card it was reading
+    glClose(false);   // and a math word's open card closes
     state.topic = id;
     state.customLike = null;
     if (id === 'path') { pathEnter(); return; }
     if (id === 'which') { whichEnter(); return; }
+    if (id === 'find') { findEnter(); return; }
     if (id !== 'custom') {
       var first = D.problems.filter(function (p) { return p.topic === id; })[0];
       state.problemId = first.id;
@@ -592,6 +605,8 @@
     renderAll();
   }
   function selectProblem(id) {
+    raCancel();
+    glClose(false);
     state.problemId = id;
     resetWork(['']);
     renderAll();
@@ -893,6 +908,8 @@
   // ---------------------------------------------------------------- checking
   function runCheck(opts) {
     opts = opts || {};
+    raCancel();   // "Read aloud" stops when Check runs
+    glClose(false);   // a math word's open card closes when Check runs
     var text = problemText();
     if (!text) {
       state.result = { ok: false, problem: { message: t('pick-first') } };
@@ -1151,7 +1168,7 @@
       return;
     }
     var q = h('div', { class: 'warm-q' }, h('span', { class: 'hint-tag', text: t('warm-q', { i: Wm.at + 1, n: n }) }));
-    q.appendChild(h('p', { class: 'warm-problem' }, item.story ? h('span', { class: 'story', text: lang === 'es' && item.storyEs ? item.storyEs : item.story }) : problemNodes(item.text, item.textEs)));
+    q.appendChild(glMark(h('p', { class: 'warm-problem' }, item.story ? h('span', { class: 'story', text: lang === 'es' && item.storyEs ? item.storyEs : item.story }) : problemNodes(item.text, item.textEs)), glData(item.text)));
     var input = h('input', { type: 'text', id: 'warm-input', class: 'warm-input', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
       'aria-label': t('warm-input-aria', { i: Wm.at + 1 }), placeholder: t('warm-placeholder') });
     input.value = Wm.answer;
@@ -1162,7 +1179,7 @@
     // the message, the hint after a miss, and the answer when it is shown ("Answer" tag)
     if (Wm.msg) {
       q.appendChild(h('p', { class: 'warm-msg', role: 'status', 'data-fk': 'warm-msg', tabindex: '-1', text: t(Wm.msg.key) }));
-      if (Wm.help) q.appendChild(h('div', { class: 'hint' }, h('span', { class: 'hint-tag', text: t('hint-1') }), h('p', { class: 'hint-text' }, mathNodes(Wm.help, true))));
+      if (Wm.help) q.appendChild(h('div', { class: 'hint' }, h('span', { class: 'hint-tag', text: t('hint-1') }), glMark(h('p', { class: 'hint-text' }, mathNodes(Wm.help, true)), glData(item.text))));
       if (Wm.shown) q.appendChild(h('p', { class: 'warm-shown' }, h('span', { class: 'hint-tag', text: t('warm-answer-tag') }), ' ', mathNodes(Wm.shown, true)));
     }
     // no answer checked yet: Check and Skip; after the first miss: Check again and Show me how; then the way on
@@ -1389,6 +1406,7 @@
     var ex = X.items.length ? X.items[X.at] : X.template;
     if (ex) {
       if (X.items.length) box.appendChild(h('p', { class: 'field-note exm-level', text: t('exm-level-' + ex.level) }));
+      add(box, raSlot('example', 'speak-example'));   // "Read the example aloud"
       box.appendChild(exampleCard(ex, { skill: X.skill }));
     }
     var actions = h('div', { class: 'coach-actions' });
@@ -1524,7 +1542,7 @@
   // The bank's own stored solution for the problem on the sheet (none for a typed or path problem), only when the
   // engine finishes it step by step; else null and level 5 says there is none.
   function solutionFor(r) {
-    if (state.topic === 'custom' || state.topic === 'path' || state.topic === 'which') return null;
+    if (state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find') return null;
     var pr = practice(state.problemId);
     if (!pr || !pr.solution || !pr.solution.length) return null;
     try {
@@ -1740,7 +1758,7 @@
     var node = h('div', { class: 'hint' }, h('span', { class: 'hint-tag', text: tag }));
     // level 4: the move to make, named and explained, and the note to write only that one change
     if (item.kind === 'guided') {
-      node.appendChild(h('div', { class: 'hint-text' }, h('p', null, mathNodes(item.text, true)), item.note ? h('p', { class: 'field-note' }, item.note) : null));
+      node.appendChild(h('div', { class: 'hint-text' }, glMark(h('p', null, mathNodes(item.text, true)), glMainData()), item.note ? h('p', { class: 'field-note' }, item.note) : null));
       node.appendChild(h('span', { class: 'hint-src', text: t('src-builtin') }));
       return node;
     }
@@ -1764,9 +1782,10 @@
       item.example.steps.forEach(function (s) { ol.appendChild(h('li', null, mathNodes(s))); });
       node.appendChild(h('div', { class: 'hint-text' }, h('p', null, t('ex-intro'))));
       node.appendChild(h('div', { class: 'example' }, h('p', { class: 'ex-problem' }, problemNodes(item.example.problem)), ol,
-        item.text ? h('p', null, mathNodes(item.text, true)) : null));
+        item.text ? glMark(h('p', null, mathNodes(item.text, true)), glMainData()) : null));
     } else {
-      node.appendChild(h('p', { class: 'hint-text' }, mathNodes(item.text, true)));
+      // a hint's math words can be tapped (the coach's own words too: they are text nodes here, cut into pieces, never markup)
+      node.appendChild(glMark(h('p', { class: 'hint-text' }, mathNodes(item.text, true)), glMainData()));
     }
     node.appendChild(h('span', { class: 'hint-src', text: item.source === 'ai' ? (item.kind === 'example' ? t('src-ai-example') : t('src-ai')) : t('src-builtin') }));
     return node;
@@ -1787,6 +1806,11 @@
   }
   function coachTail(coach, H) {
     H.items.forEach(function (it, i) { var n = hintNode(it); n.setAttribute('data-fk', 'hint-' + (i + 1)); coach.appendChild(n); });
+    // "Read aloud": one button for the box, under its label (the picture card stays right over the hints and the
+    // buttons); it reads the newest hint, or the coach's message so far
+    var newest = H.items.length ? H.items[H.items.length - 1] : null, lab = coach.querySelector('.coach-label');
+    var slot = raSlot('coach', !newest ? 'speak-coach' : newest.kind === 'solution' ? 'speak-solution' : 'speak-hint', newest ? { n: newest.level } : null);
+    if (slot) coach.insertBefore(slot, lab ? lab.nextSibling : coach.firstChild);
     if (H.loading) {
       var label = H.loadingLevel === 3 ? t('thinking-example') : t('thinking-question');
       var row = h('div', { class: 'thinking', role: 'status', tabindex: '-1', 'data-fk': 'pm-thinking' }, h('span', { class: 'dots', 'aria-hidden': 'true' }, h('span'), h('span'), h('span')), label);
@@ -1852,7 +1876,13 @@
   // the verdict of the first wrong line: at tries.name tries (1: right away) it names the kind of slip and gives the
   // engine's reason (section 1c); with a slip the engine can't name, the reason and "fix that line" alone; before
   // tries.name (the student asked for a hint on a line that is only marked) it says what it said before section 1
+  // the coach's message over the box: its sentence (not its title) can have math words to tap
   function wrongVerdict(r) {
+    var v = wrongVerdictPlain(r);
+    glMark(v.querySelector('p'), glMainData());
+    return v;
+  }
+  function wrongVerdictPlain(r) {
     var k = r.firstWrong, line = r.lines[k], L = state.look, why = whyText(r, k);
     if (L && L.key === problemKey() && L.lineIndex === k && lookNamed(L)) {
       // the engine's name for the slip, never the coach's: the verdict stays the same node through the hint ladder
@@ -1943,6 +1973,7 @@
   function nextProblem() {
     if (state.topic === 'path') { pathNext(); return; }
     if (state.topic === 'which') { whichNext(); return; }
+    if (state.topic === 'find') return;
     if (state.topic === 'custom') { state.custom = ''; ownReset(); resetWork(['']); renderAll(); return; }
     var list = D.problems.filter(function (p) { return p.topic === state.topic; });
     var idx = list.map(function (p) { return p.id; }).indexOf(state.problemId);
@@ -2093,7 +2124,7 @@
     }
     inTeacherRows(row);   // a meaning question: the key, the picks and the student's own words (Part 4, item 14)
     // Skills from the skill map (data/skills.json) that this practice problem is tagged with, main skill first.
-    var tagged = state.topic === 'custom' ? null : state.topic === 'path' ? { skills: state.pathSet ? state.pathSet.skills : [] } : state.topic === 'which' ? { skills: attemptSkills() } : practice(state.problemId);
+    var tagged = state.topic === 'custom' ? null : state.topic === 'path' ? { skills: state.pathSet ? state.pathSet.skills : [] } : state.topic === 'which' ? { skills: attemptSkills() } : state.topic === 'find' ? null : practice(state.problemId);
     var skillNames = function (ids) { return ids.map(function (id) { return window.StepCheckSkills[id] || id; }).join('; '); };
     if (tagged && tagged.skills && tagged.skills.length && window.StepCheckSkills) row('Skills', skillNames(tagged.skills));
     // A typed problem gets its skills from its shape (StepCheckData.skillsFor); none means the shape isn't one it knows.
@@ -3488,6 +3519,409 @@
     s.notes.forEach(function (x) { el.appendChild(h('p', { class: 'explore-rows__head', text: x })); });
   }
 
+  // ---------------------------------------------------------------- "Read aloud" (six improvements, Part 1, item 1)
+  // One "Read aloud" button per card, each with its own words: the problem line ("Read the problem aloud"), the coach
+  // box (its newest hint, "Read hint 2 aloud", or the coach's message before any hint), a worked example, the check-up
+  // card and the "Find the mistake" sheet. None in the problem list, and never on the student's own lines. A press
+  // speaks StepCheckSpeak.say() (src/speak.js) of the words that card shows right now, read from the page itself
+  // (RA_TEXT: nothing hidden is ever passed), with the browser's own speechSynthesis at the config's rate
+  // (`speech` in src/steps-config.js). A second press stops. Nothing ever starts by itself.
+  // The privacy rules (rules, not preferences):
+  //  - speak() is never called without an explicit voice whose localService is exactly true (a voice on this device:
+  //    another voice could send the words to a server), and that is checked again on the utterance itself right
+  //    before speak();
+  //  - the voices are looked at when the browser says they changed (voiceschanged) or after speech.voiceWaitMs, and
+  //    again on every press; with no voice on the device for the page's language there is no button anywhere, and one
+  //    line, once, where the problem's button would be, says why (the help text says it too);
+  //  - speechSynthesis.cancel() comes before every speak, and whenever the card changes (raWatch), the tab or the
+  //    language switches, Check runs, or the page is hidden.
+  // The first press of a visit shows "Use headphones in class if you can." (a flag in memory). Nothing is stored or sent.
+  var SPK = window.StepCheckSpeak;
+  var RA = { api: false, decided: false, can: false, timer: null, cur: null, run: 0, headphones: false, watch: null };
+  function raSynth() { try { return window.speechSynthesis || null; } catch (e) { return null; } }
+  function raVoices() {
+    var s = raSynth(), v = null;
+    try { v = s && typeof s.getVoices === 'function' ? s.getVoices() : null; } catch (e) { v = null; }
+    return v || [];
+  }
+  // the words a card shows, as text: controls, pictures, marks for screen readers only and anything hidden are left
+  // out; a raised power is written back as "^" so it is read as a power; each block is its own sentence
+  var RA_SKIP = { button: 1, input: 1, select: 1, textarea: 1, svg: 1, img: 1, script: 1, style: 1 };
+  var RA_BLOCK = { p: 1, div: 1, li: 1, ol: 1, ul: 1, h1: 1, h2: 1, h3: 1, h4: 1, h5: 1, section: 1, figure: 1, figcaption: 1, table: 1, tr: 1, br: 1 };
+  function raWalk(node, skip, out) {
+    var tag, i, exp;
+    if (node.nodeType === 3) { out.push(node.nodeValue); return; }
+    if (node.nodeType !== 1) return;
+    tag = node.tagName.toLowerCase();
+    // a math word you can tap (a button inside the sentence) is read with its sentence; its open card is not part of the card read
+    if ((RA_SKIP[tag] && !node.classList.contains('gl-term')) || node.hidden || node.getAttribute('aria-hidden') === 'true' || node.classList.contains('sr-only') || node.classList.contains('speak') || node.classList.contains('gl-pop') || (skip && node.matches(skip))) return;
+    if (tag === 'sup') { exp = node.textContent; out.push(/^[−-]?[0-9a-z.]+$/.test(exp) ? '^' + exp : '^(' + exp + ')'); return; }
+    if (RA_BLOCK[tag]) out.push('\n');
+    for (i = 0; i < node.childNodes.length; i++) raWalk(node.childNodes[i], skip, out);
+    if (RA_BLOCK[tag]) out.push('\n');
+  }
+  function raRead(els, skip) {
+    var out = [];
+    (els || []).forEach(function (el) { if (el) { out.push('\n'); raWalk(el, skip, out); } });
+    return out.join('').replace(/[ \t ]+/g, ' ').replace(/ ?\n[\n ]*/g, '\n').replace(/^\s+|\s+$/g, '');
+  }
+  function raCoach() { return $('feedback-body').querySelector('.coach:not(.pm-confirm)'); }
+  var RA_TEXT = {
+    // the problem as the problem line shows it: a story by its words (its equation is never on the page)
+    problem: function () { return raRead([$('problem-line')]); },
+    // the newest hint; before any hint, the coach's message (the verdict over the box and the picture's caption)
+    coach: function () {
+      var c = raCoach(), hs = c ? c.querySelectorAll('[data-fk^="hint-"]') : [];
+      if (!c) return '';
+      if (hs.length) return raRead([hs[hs.length - 1]], '.hint-tag, .hint-src');
+      return raRead([$('feedback-body').querySelector('.verdict'), c.querySelector('figcaption')]);
+    },
+    example: function () { return raRead([$('feedback-body').querySelector('.exm .exm-card')]); },
+    // the check-up card or question: its heading, its words and its problem (not the count, the answer box or the buttons)
+    checkup: function () { var el = $('tree-diag'); return el && !el.hidden ? raRead([el], '.diag-count, .qc-region, .qc-choices, .qc-foot, .qc-done-acts, .keys, .diag-actions, .diag-note') : ''; },
+    // "Find the mistake": the problem, then each line of the work by its number, with the mark it has on screen, then
+    // the step in hand in its own words (before the lines while a line is looked for, as on screen), the three choices
+    // while one is picked, and the hint once it is open. All of it is on screen: the choices are read by their words
+    // (raWalk leaves buttons out), the hint without its "Hint" tag.
+    find: function () {
+      var ol = $('find-lines'), box = $('find'), phase = box ? box.getAttribute('data-phase') : '', out = [raRead([$('find-intro'), $('find-problem')])];
+      if (!ol) return '';
+      if (phase === 'spot') out.push(raRead([$('find-step')]));
+      Array.prototype.forEach.call(ol.querySelectorAll('[data-line]'), function (li) {
+        var mk = li.querySelector('.find-line__mark');
+        out.push(t('find-line', { n: li.getAttribute('data-line'), line: raRead([li.querySelector('.find-line__text')]) }) + (mk ? ', ' + raRead([mk]) : ''));
+      });
+      if (phase !== 'spot') out.push(raRead([$('find-step')]));
+      if (phase === 'label') Array.prototype.forEach.call(document.querySelectorAll('#find-choices .find-choice__text'), function (c) { out.push(raRead([c])); });
+      out.push(raRead([document.querySelector('#find-hint .hint-text')]));
+      return out.filter(Boolean).join('\n');
+    }
+  };
+  function raWrap(card) { return document.querySelector('[data-speak="' + card + '"]'); }
+  // A card's slot: the button when a voice on this device can read the page's language, else nothing. While its card is
+  // read the button's words say what a press does next ("Stop reading"): its name and its state can never disagree.
+  function raFill(w) {
+    var card = w.getAttribute('data-speak'), label = w.getAttribute('data-speak-label'), b = w.querySelector('.speak-btn');
+    if (!SPK || !RA.can || !label) { if (w.firstChild) clear(w); w.hidden = true; w.removeAttribute('aria-live'); return; }
+    w.hidden = false;
+    // inside the feedback box (a live region) the button's new words and the headphones line are not announced over the voice
+    w.setAttribute('aria-live', 'off');
+    if (!b) {
+      b = h('button', { type: 'button', class: 'btn btn--quiet speak-btn', 'data-fk': 'speak-' + card, onclick: function () { raPress(card); } }, h('span', { class: 'speak-btn__ico' }), h('span', { class: 'speak-btn__words' }));
+      w.insertBefore(b, w.firstChild);
+    }
+    var on = !!(RA.cur && RA.cur.card === card), words = on ? t('speak-stop') : label;
+    if (b.getAttribute('data-speaking') === (on ? 'true' : 'false') && b.lastChild.textContent === words) return;   // as it is: nothing is written twice
+    b.setAttribute('data-speaking', on ? 'true' : 'false');
+    clear(b.firstChild).appendChild(icon(on ? 'stop' : 'speaker'));
+    b.lastChild.textContent = words;
+  }
+  function raSlot(card, key, params) {
+    if (!SPK) return null;
+    var w = h('div', { class: 'speak', 'data-speak': card, 'data-speak-label': t(key, params), hidden: true });
+    raFill(w);
+    return w;
+  }
+  // the problem card's own slot (in shell.html, under the problem line): no button while there is no problem to read
+  function raProblem(has) {
+    var w = $('speak-problem');
+    if (!w) return;
+    clear(w);
+    if (has) w.setAttribute('data-speak-label', t('speak-problem')); else w.removeAttribute('data-speak-label');
+    raApply();
+  }
+  // every slot on the page, and the one line that says why there is no button (once: under the problem line only).
+  // While the page still waits for the browser's voices, the place under the problem line is kept free, so the button
+  // or the line does not push the sheet down when it comes.
+  function raApply() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-speak]'), raFill);
+    var none = $('speak-none'), area = $('speak-area'), slot = $('speak-problem'), show = !!SPK && RA.decided && !RA.can;
+    if (none) { none.hidden = !show; none.textContent = show ? t('speak-no-voice') : ''; }
+    if (area) area.hidden = !SPK || (RA.decided && !show && !(slot && !slot.hidden));
+  }
+  // look at the device's voices (again); `final`: the wait is over, so with no voice on the device the line shows
+  function raLook(final) {
+    if (!SPK) return;
+    var can = RA.api && SPK.canSpeak(raSynth(), raVoices(), lang);
+    if (can || final) RA.decided = true;
+    if (!can && RA.cur) raCancel();
+    RA.can = !!can;
+    raApply();
+  }
+  // stop: cancel() whatever is being read, and every button says "Read … aloud" again
+  function raCancel() {
+    var synth = raSynth();
+    RA.run++;
+    if (SPK && synth && typeof synth.cancel === 'function') { try { synth.cancel(); } catch (e) { /* nothing was being read */ } }
+    raWatch(false);
+    if (RA.cur) { RA.cur = null; raApply(); }
+  }
+  // While a card is read, any change on the page is looked at: when the card is gone, hidden, or shows other words, the
+  // reading stops (a card drawn again with the same words keeps its "Stop reading" button).
+  function raWatch(on) {
+    if (!on) { if (RA.watch) { RA.watch.disconnect(); RA.watch = null; } return; }
+    if (RA.watch || typeof window.MutationObserver !== 'function') return;
+    RA.watch = new window.MutationObserver(raCardCheck);
+    RA.watch.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
+  }
+  function raCardCheck() {
+    var c = RA.cur, w = c ? raWrap(c.card) : null;
+    if (!c) return;
+    if (!w || !w.querySelector('.speak-btn') || !w.getClientRects().length || RA_TEXT[c.card]() !== c.text) { raCancel(); return; }
+    raFill(w);
+  }
+  function raEnded(run, failed) {
+    return function () {
+      if (!RA.cur || RA.cur.run !== run) return;   // an older reading, already stopped
+      if (failed) { raCancel(); return; }
+      RA.cur = null; raWatch(false); raApply();
+    };
+  }
+  // One press, from the student's own click or key only.
+  function raPress(card) {
+    var synth = raSynth(), was = !!(RA.cur && RA.cur.card === card), text, voices, plan, run, w, u, i;
+    raCancel();                                   // cancel() first, always
+    if (was || !SPK || !RA.api || !synth) return; // the second press was the stop
+    text = RA_TEXT[card] ? RA_TEXT[card]() : '';
+    voices = raVoices();                          // the voices as they are now, not as they were when the page opened
+    plan = text ? SPK.plan(text, lang, voices) : null;
+    if (!plan || !SPK.isLocal(plan.voice)) {
+      // no voice on this device for the page's language (any more): the buttons go, and the line says why
+      if (!SPK.canSpeak(synth, voices, lang)) { RA.decided = true; RA.can = false; raApply(); }
+      return;
+    }
+    w = raWrap(card);
+    if (!RA.headphones && w) { RA.headphones = true; w.appendChild(h('p', { class: 'field-note speak-note', id: 'speak-headphones', text: t('speak-headphones') })); }
+    run = ++RA.run;
+    RA.cur = { card: card, text: text, run: run, said: [] };   // `said` keeps the utterances alive until they end
+    for (i = 0; i < plan.pieces.length; i++) {
+      u = new window.SpeechSynthesisUtterance(plan.pieces[i]);
+      u.voice = plan.voice; u.lang = plan.lang; u.rate = plan.rate;
+      u.onerror = raEnded(run, true);
+      if (i === plan.pieces.length - 1) u.onend = raEnded(run, false);
+      // the rule, checked on the utterance itself right before it is spoken: an explicit voice that is on this device
+      if (!u.voice || !SPK.isLocal(u.voice)) { raCancel(); return; }
+      RA.cur.said.push(u);
+      synth.speak(u);
+    }
+    raApply();
+    raWatch(true);
+  }
+  function initSpeak() {
+    if (!SPK) return;
+    var synth = raSynth();
+    RA.api = !!(synth && typeof synth.speak === 'function' && typeof synth.cancel === 'function' && typeof synth.getVoices === 'function' && typeof window.SpeechSynthesisUtterance === 'function');
+    if (!RA.api) { raLook(true); return; }
+    var changed = function () { raLook(false); };
+    if (typeof synth.addEventListener === 'function') synth.addEventListener('voiceschanged', changed);
+    else { try { synth.onvoiceschanged = changed; } catch (e) { /* the wait below decides */ } }
+    raLook(false);
+    if (!RA.decided) RA.timer = setTimeout(function () { RA.timer = null; raLook(true); }, SPK.settings().voiceWaitMs);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') raCancel(); });
+    window.addEventListener('pagehide', raCancel);
+  }
+
+  // ---------------------------------------------------------------- "Math words you can tap" (six improvements, Part 1, item 2)
+  // In a problem line, a story, a hint or the coach's message and a skill's description in the tree's drawer, a math
+  // word of the glossary (data/glossary.json) becomes a button with a dotted underline the first time it is written in
+  // that block, at most glossary.perBlock words a block (src/steps-config.js; StepCheckGlossary.mark, src/glossary.js,
+  // decides which). Never inside another button, a choice, a title or the student's own lines: glMark is only called on
+  // those blocks and skips controls and choices inside them. The words of the block stay exactly as they were (the
+  // button's name is the word as written, so a screen reader hears the same sentence, and "Read aloud" reads it whole).
+  // A press opens one small card right under the block, in the page's flow, so it never covers the line being typed
+  // and fits a phone: the word, its meaning in one sentence and a tiny example. The example shows only when it is safe
+  // next to every problem open right now (StepCheckGlossary.safeEntry: the leak guard, an example that looks like the
+  // problem, a problem answered with a word): otherwise the meaning alone, with no line that says so. The card is a
+  // labeled dialog that takes the focus; Close, Escape, a tap outside or a second press on the word closes it and the
+  // focus goes back to the word. It also closes when Check runs, the problem, the tab or the language changes, or its
+  // word leaves the page. Nothing is stored or sent: which card is open lives in this page's memory.
+  var GL = window.StepCheckGlossary;
+  var GLS = { open: null, sig: null, cache: {}, read: {}, units: null, watch: null };
+  var GL_SKIP = { button: 1, a: 1, input: 1, select: 1, textarea: 1, label: 1, svg: 1, img: 1, script: 1, style: 1, summary: 1 };
+  function glReady() { return !!(GL && GL.mark && GL.safeEntry); }
+  function glOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  // the engine's reading of a problem, kept while that problem stays open
+  function glRead(text) {
+    if (!glOwn(GLS.read, text)) { try { GLS.read[text] = S.analyzeProblem(text); } catch (e) { GLS.read[text] = null; } }
+    return GLS.read[text];
+  }
+  function glUnits(ids) {
+    var out = [];
+    if (!GLS.units) { GLS.units = {}; (window.StepCheckSkillMap || []).forEach(function (sk) { GLS.units[sk.id] = sk.unit; }); }
+    (ids || []).forEach(function (id) { if (GLS.units[id] && out.indexOf(GLS.units[id]) < 0) out.push(GLS.units[id]); });
+    return out;
+  }
+  // "range" is the data meaning in a data problem (the engine reads it as one, or its skill is a statistics skill)
+  function glData(text, skills) { return !!(glReady() && text && GL.dataProblem(glRead(String(text)), glUnits(skills))); }
+  function glBankProblem() { return state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find' ? null : practice(state.problemId); }
+  function glMainData() { var p = glBankProblem(); return glData(problemText(), p ? p.skills : null); }
+  // every problem open right now: the one on the Practice tab (or the "Find the mistake" round), a warm-up question,
+  // the check-up's question or card, an unlock question. An example shows only when it is safe next to all of them, so
+  // a word read on the tree tab can't show what is held back next to the problem on the Practice tab.
+  function glProblems() {
+    var out = [], push = function (text, leak, shown) { if (text) out.push({ text: String(text), leak: leak, shown: shown || '' }); };
+    var wp, v, X, W, G, q, s;
+    if (state.topic === 'find') { v = fmView(); X = v ? fmProblem(v) : null; if (X) push(X.text, X.lo, X.word && X.p ? problemWords(X.p).story : ''); }
+    else { wp = wordProblem(); push(problemText(), leakOpts(), wp ? problemWords(wp).story : ''); }
+    W = state.warm && !state.warm.done ? warmItem() : null;
+    if (W) push(W.text, W.story ? { model: W.text } : undefined, W.story ? (lang === 'es' && W.storyEs ? W.storyEs : W.story) : '');
+    if (treeReady()) {
+      G = tree.diag;
+      if (G && !G.finished && G.current && tree.diagPlan) { q = diagQuestion(tree.diagPlan, G.current); if (q) push(q.text, q.story ? { model: q.text } : undefined, q.story); }
+      s = tree.qc && !tree.qc.finished && tree.qc.st ? tree.qc.st.screen : null;
+      if (s && s.kind === 'question') push(s.text);
+      if (s && s.kind === 'card' && s.sample) push(s.sample.text);
+      if (tree.unlock && !tree.unlock.finished && tree.unlock.current) { q = unlockQuestion(); if (q) push(q.text, q.story ? { model: q.text } : undefined, q.story); }
+    }
+    return out;
+  }
+  // the card's words for a term: { id, word, meaning, example }, the example null when it is held back; null when the
+  // meaning itself is not safe (then the word stays plain text). Kept while the same problems stay open.
+  function glEntry(term) {
+    var probs = glProblems(), sig = lang + '\n' + probs.map(function (x) { return x.text + '|' + ((x.leak && x.leak.model) || '') + '|' + x.shown; }).join('\n');
+    var keep = {}, out, e, P, i;
+    if (sig !== GLS.sig) {
+      GLS.sig = sig; GLS.cache = {};
+      probs.forEach(function (x) { if (glOwn(GLS.read, x.text)) keep[x.text] = GLS.read[x.text]; });
+      GLS.read = keep;
+    }
+    if (glOwn(GLS.cache, term)) return GLS.cache[term];
+    out = GL.entry(term, lang);
+    for (i = 0; i < probs.length && out; i++) {
+      P = glRead(probs[i].text);
+      if (!P || !P.ok) continue;   // not a problem the engine reads: nothing to give away
+      e = GL.safeEntry(term, lang, P, { leak: probs[i].leak, shown: probs[i].shown });
+      if (!e) out = null;
+      else if (!e.example) out = { id: out.id, word: out.word, meaning: out.meaning, example: null };
+    }
+    return (GLS.cache[term] = out);
+  }
+  // One block of text already on the page (built with text nodes): its math words become buttons. `data`: true when
+  // the block belongs to a data problem or a statistics skill. The block's own text is not changed.
+  function glMark(el, data) {
+    if (!glReady() || !el) return el;
+    var parts = [], joined = '', todo = [], at = 0, pieces, i, j, pc, part, node, mid, btn;
+    (function walk(n) {
+      var k, c, tag;
+      for (k = 0; k < n.childNodes.length; k++) {
+        c = n.childNodes[k];
+        if (c.nodeType === 3) { parts.push({ node: c, at: joined.length, end: joined.length + c.nodeValue.length }); joined += c.nodeValue; }
+        else if (c.nodeType === 1) {
+          tag = c.tagName.toLowerCase();
+          if (tag === 'sup') joined += '^(' + c.textContent + ')';   // a raised power is math: no word in it or against it
+          else if (GL_SKIP[tag] || c.hidden || c.getAttribute('aria-hidden') === 'true' || /(^|\s)(sr-only|in-opts|gl-pop|speak|hint-tag|hint-src|ex-tag)(\s|$)/.test(c.className || '')) joined += '\n';
+          else walk(c);
+        }
+      }
+    }(el));
+    if (!joined) return el;
+    pieces = GL.mark(joined, lang, { data: !!data });
+    for (i = 0; i < pieces.length; i++) {
+      pc = pieces[i];
+      if (pc.term && glEntry(pc.term)) {
+        // only a word that sits whole in one piece of text
+        for (j = 0, part = null; j < parts.length && !part; j++) if (parts[j].at <= at && at + pc.text.length <= parts[j].end) part = parts[j];
+        if (part) todo.push({ part: part, from: at - part.at, to: at - part.at + pc.text.length, term: pc.term });
+      }
+      at += pc.text.length;
+    }
+    // from the last to the first, so the places in each piece of text stay true
+    for (i = todo.length - 1; i >= 0; i--) {
+      node = todo[i].part.node;
+      node.splitText(todo[i].to);
+      mid = node.splitText(todo[i].from);
+      btn = h('button', { type: 'button', class: 'gl-term', 'data-term': todo[i].term, 'aria-haspopup': 'dialog', 'aria-expanded': 'false', onclick: glPress }, h('span', { class: 'gl-term__w', text: mid.nodeValue }));
+      mid.parentNode.replaceChild(btn, mid);
+    }
+    return el;
+  }
+  function glPress(e) {
+    var btn = e.currentTarget;
+    if (GLS.open && GLS.open.btn === btn) { glClose(true); return; }
+    glOpen(btn);
+  }
+  function glOpen(btn) {
+    var term = btn.getAttribute('data-term'), e, block, pop, host;
+    glClose(false);
+    e = glEntry(term);
+    if (!e) {   // not safe next to a problem opened since the word was drawn: it goes back to plain text
+      if (btn.parentNode) btn.parentNode.replaceChild(document.createTextNode(btn.textContent), btn);
+      return;
+    }
+    block = btn.closest('p, li, dd, figcaption') || btn.parentNode;
+    pop = h('div', { class: 'gl-pop', id: 'gl-pop', role: 'dialog', 'aria-labelledby': 'gl-pop-title', 'aria-describedby': 'gl-pop-meaning', 'aria-live': 'off', tabindex: '-1', 'data-term': term, 'data-lang': lang },
+      h('p', { class: 'gl-pop__title', id: 'gl-pop-title', text: t('gl-title', { word: e.word }) }),
+      h('p', { class: 'gl-pop__meaning', id: 'gl-pop-meaning', text: e.meaning }),
+      e.example ? h('p', { class: 'gl-pop__example', id: 'gl-pop-example' }, h('span', { class: 'gl-pop__tag', text: t('gl-example') }), ' ', mathNodes(e.example, true)) : null,
+      h('button', { type: 'button', class: 'btn btn--quiet gl-close', id: 'gl-close', onclick: function () { glClose(true); } }, t('gl-close')));
+    block.parentNode.insertBefore(pop, block.nextSibling);
+    btn.setAttribute('aria-expanded', 'true');
+    btn.setAttribute('aria-controls', 'gl-pop');
+    for (host = block.parentNode; host && host !== document.body && !host.id; host = host.parentNode) { /* the nearest part of the page with a name */ }
+    GLS.open = { btn: btn, pop: pop, term: term, host: host && host !== document.body ? host : null, inside: false };
+    // is the focus inside the card? (kept up to date, so a card that is drawn away while it holds the focus is told
+    // apart from one the student already left)
+    var O = GLS.open;
+    pop.addEventListener('focusin', function () { O.inside = true; });
+    pop.addEventListener('focusout', function () { if (document.body.contains(pop)) O.inside = false; });
+    pop.focus();
+    if (pop.scrollIntoView) { try { pop.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (err) { /* an old browser: the focus already brought it into view */ } }
+    glWatch(true);
+  }
+  // focus: the focus goes back to the word (it always does when the focus was inside the card); still: without
+  // scrolling the page back to the word (a tap far from it closed the card)
+  function glClose(focus, still) {
+    var O = GLS.open, had;
+    if (!O) return;
+    GLS.open = null;
+    glWatch(false);
+    had = O.pop.contains(document.activeElement);
+    if (O.pop.parentNode) O.pop.parentNode.removeChild(O.pop);
+    if (!document.body.contains(O.btn)) return;
+    O.btn.setAttribute('aria-expanded', 'false');
+    O.btn.removeAttribute('aria-controls');
+    if ((focus || had) && O.btn.getClientRects().length) { if (still) O.btn.focus({ preventScroll: true }); else O.btn.focus(); }
+  }
+  // While a card is open the page is watched: when its word is drawn again or hidden, the card goes with it (and the
+  // focus goes to the same word in the new drawing, when it is there).
+  function glWatch(on) {
+    if (!on) { if (GLS.watch) { GLS.watch.disconnect(); GLS.watch = null; } return; }
+    if (GLS.watch || typeof window.MutationObserver !== 'function') return;
+    GLS.watch = new window.MutationObserver(glStillThere);
+    GLS.watch.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  }
+  function glStillThere() {
+    var O = GLS.open, had, again;
+    if (!O) return;
+    if (document.body.contains(O.btn) && document.body.contains(O.pop) && O.btn.getClientRects().length) return;
+    had = O.inside;
+    glClose(false);
+    again = had && O.host && document.body.contains(O.host) ? O.host.querySelector('.gl-term[data-term="' + O.term + '"]') : null;
+    if (again && again.getClientRects().length) again.focus();
+  }
+  function initGloss() {
+    if (!glReady()) return;
+    // Escape closes the open card, before anything else on the page hears the key
+    document.addEventListener('keydown', function (e) {
+      var O = GLS.open, a = document.activeElement;
+      if (!O || e.key !== 'Escape') return;
+      if (!O.pop.getClientRects().length) { glClose(false); return; }
+      e.preventDefault(); e.stopPropagation();
+      glClose(O.pop.contains(a) || a === O.btn || a === document.body);
+    }, true);
+    // a tap anywhere else closes it; the focus goes back to the word unless the tap put it somewhere (a line, a button)
+    var outside = function (e) {
+      var O = GLS.open, a;
+      if (!O || O.pop.contains(e.target) || O.btn.contains(e.target)) return;
+      a = document.activeElement;
+      glClose(!a || a === document.body || O.pop.contains(a), true);
+    };
+    document.addEventListener('click', outside, true);
+    // (a click listener on the page's own wrapper too: some phones only send a tap on plain text to the page when one is there)
+    var page = document.querySelector('.page');
+    if (page) page.addEventListener('click', outside, true);
+  }
+
   // ---------------------------------------------------------------- top level
   function renderAiPill() {
     var pill = $('ai-pill');
@@ -3575,6 +4009,7 @@
   function attemptSkills() {
     if (state.topic === 'path') return state.pathSet ? state.pathSet.skills || [] : [];
     if (state.topic === 'which') return WMS.cur ? (WMS.cur.skills || []).slice() : [];
+    if (state.topic === 'find') return [];
     if (state.topic === 'custom') return typedSkills();
     var p = practice(state.problemId);
     return p && p.skills ? p.skills.slice() : [];
@@ -3582,7 +4017,7 @@
   // a problem's key in the record: its practice id (a mixed problem's bank id too), or a short hash of a typed or made
   // problem (never its text)
   function progressKey() {
-    if (state.topic !== 'custom' && state.topic !== 'path' && state.topic !== 'which') return state.problemId;
+    if (state.topic !== 'custom' && state.topic !== 'path' && state.topic !== 'which' && state.topic !== 'find') return state.problemId;
     // a mixed problem of "Which move comes first?" is a bank problem: its bank id, so one equation never counts twice
     if (state.topic === 'which' && WMS.cur && WMS.cur.id) return WMS.cur.id;
     var text = S.normalize(problemText()), hsh = 5381;
@@ -4097,9 +4532,11 @@
     }
     var p = diagQuestion(plan, G.current), n = G.state.asked.length + 1;
     el.appendChild(h('p', { class: 'diag-count', id: 'diag-count', text: t('diag-q', { n: n, max: plan.maxQuestions }) }));
-    if (p.story) el.appendChild(h('p', { class: 'diag-story story', id: 'diag-story', text: p.story }));
-    el.appendChild(h('p', { class: 'diag-problem', id: 'diag-problem', 'data-problem': p.id }, p.story ? h('span', { class: 'sr-only', text: p.text }) : problemNodes(p.text, p.textEs)));
+    var gd = glData(p.text, [G.current]);   // math words you can tap: in the story and the problem, never in the buttons
+    if (p.story) el.appendChild(glMark(h('p', { class: 'diag-story story', id: 'diag-story', text: p.story }), gd));
+    el.appendChild(glMark(h('p', { class: 'diag-problem', id: 'diag-problem', 'data-problem': p.id }, p.story ? h('span', { class: 'sr-only', text: p.text }) : problemNodes(p.text, p.textEs)), gd));
     el.appendChild(h('p', { class: 'field-note', text: t(p.story ? 'diag-story' : 'diag-prompt') }));
+    add(el, raSlot('checkup', 'speak-question'));   // "Read the question aloud"
     var input = h('input', { type: 'text', id: 'diag-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
       'aria-label': t('diag-answer-aria'), 'aria-describedby': 'diag-count diag-problem' + (G.note ? ' diag-note' : ''), placeholder: t('diag-placeholder') });
     input.value = G.typed || '';
@@ -4285,7 +4722,8 @@
       head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, text: qcFirstSentence(s.skill) });
       el.appendChild(head);
       el.appendChild(h('p', { class: 'qc-ask', text: t('qc-ask') }));
-      if (s.sample) el.appendChild(h('div', { class: 'qc-sample' }, h('p', { class: 'qc-sample__label', text: t('qc-example') }), h('p', { class: 'diag-problem qc-sample__problem', id: 'qc-sample', 'data-key': s.sample.key }, problemNodes(s.sample.text, s.sample.textEs))));
+      if (s.sample) el.appendChild(h('div', { class: 'qc-sample' }, h('p', { class: 'qc-sample__label', text: t('qc-example') }), glMark(h('p', { class: 'diag-problem qc-sample__problem', id: 'qc-sample', 'data-key': s.sample.key }, problemNodes(s.sample.text, s.sample.textEs)), glData(s.sample.text, [s.skill]))));
+      add(el, raSlot('checkup', 'speak-card'));   // "Read the card aloud"
       el.appendChild(h('div', { class: 'qc-choices', role: 'group', 'aria-labelledby': 'qc-head' },
         qcBtn('qc-can', 'btn--primary', '✓', t('qc-can'), function () { qcAct({ type: 'rate', value: 'can' }); }),
         qcBtn('qc-not-sure', 'btn--ghost', '?', t('qc-not-sure'), function () { qcAct({ type: 'rate', value: 'not-sure' }); }),
@@ -4295,8 +4733,9 @@
       el.appendChild(h('p', { class: 'diag-count qc-count', id: 'qc-count', text: t('qc-count', { n: Math.max(1, Gq.st.cards), max: max }) }));
       head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, 'data-kind': s.gate ? 'gate' : s.probe ? 'probe' : s.retry ? 'retry' : 'question', text: t('qc-turn') });
       el.appendChild(head);
-      el.appendChild(h('p', { class: 'diag-problem', id: 'qc-problem', 'data-key': s.key }, problemNodes(s.text, s.textEs)));
+      el.appendChild(glMark(h('p', { class: 'diag-problem', id: 'qc-problem', 'data-key': s.key }, problemNodes(s.text, s.textEs)), glData(s.text, [s.skill])));
       el.appendChild(h('p', { class: 'field-note', id: 'qc-prompt', text: t('diag-prompt') }));
+      add(el, raSlot('checkup', 'speak-question'));   // "Read the question aloud"
       var input = h('input', { type: 'text', id: 'qc-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
         'aria-label': t('diag-answer-aria'), 'aria-describedby': 'qc-problem qc-prompt' + (Gq.note ? ' qc-note' : ''), placeholder: t('diag-placeholder') });
       input.value = Gq.typed || '';
@@ -4312,6 +4751,7 @@
       head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, text: t('qc-anyway') });
       el.appendChild(head);
       el.appendChild(h('p', { class: 'qc-ask', text: qcFirstSentence(s.skill) }));
+      add(el, raSlot('checkup', 'speak-card'));
       el.appendChild(h('div', { class: 'qc-choices' },
         qcBtn('qc-yes', 'btn--primary', '✓', t('qc-yes'), function () { qcAct({ type: 'anyway', yes: true }); }),
         qcBtn('qc-skip', 'btn--ghost', '→', t('qc-skip'), function () { qcAct({ type: 'anyway', yes: false }); })));
@@ -4320,6 +4760,7 @@
       // the same line on every path: a miss, "Not sure", "New to me" or a climb that stopped reveal nothing
       head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-end': s.branch, text: t('qc-end') });
       el.appendChild(head);
+      add(el, raSlot('checkup', 'speak-card'));
       el.appendChild(h('div', { class: 'qc-choices' }, qcBtn('qc-next', 'btn--primary', '→', t('qc-next'), function () { qcAct({ type: 'next' }); })));
       qcFoot(el);
     }
@@ -4348,14 +4789,14 @@
     // "Show your teacher": the hand-off card, even before any problem is finished
     var row = h('div', { class: 'qc-foot' });
     if (hoReady()) row.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ho-show qc-btn', id: 'qc-teacher', 'aria-expanded': Gq.teacher ? 'true' : 'false', 'aria-controls': Gq.teacher ? 'ho-card-qc' : null,
-      onclick: function () { Gq.teacher = !Gq.teacher; renderQuick(false); var tg = Gq.teacher ? $('ho-card-qc') && $('ho-card-qc').querySelector('.ho-card__title') : $('qc-teacher'); if (tg) tg.focus(); } }, t('ho-show')));
+      onclick: function () { Gq.teacher = !Gq.teacher; hoDetailsOpen['ho-card-qc'] = false; renderQuick(false); var tg = Gq.teacher ? $('ho-card-qc') && $('ho-card-qc').querySelector('.ho-card__title') : $('qc-teacher'); if (tg) tg.focus(); } }, t('ho-show')));
     row.appendChild(h('button', { type: 'button', class: 'btn btn--quiet qc-btn', id: 'qc-close', onclick: function () {
       Gq.closed = true; renderQuick(false);
       var at = qcShownIds()[0] || first;
       if (at) focusSkill(at);
     } }, t('diag-close')));
     el.appendChild(row);
-    if (Gq.teacher) { var hc = hoCard({ id: 'ho-card-qc', close: function () { Gq.teacher = false; renderQuick(false); if ($('qc-teacher')) $('qc-teacher').focus(); } }); if (hc) el.appendChild(hc); }
+    if (Gq.teacher) { var hc = hoCard({ id: 'ho-card-qc', close: function () { Gq.teacher = false; hoDetailsOpen['ho-card-qc'] = false; renderQuick(false); if ($('qc-teacher')) $('qc-teacher').focus(); } }); if (hc) el.appendChild(hc); }
     if (focus) title.focus();
   }
   // the region check's quiet offer in a region's header (src/tree-explorer.js regionNote): only after a tap on that region
@@ -4478,8 +4919,9 @@
     box.appendChild(h('h4', { text: t('unl-title', { skill: skillName(n.id) }) }));
     box.appendChild(h('p', { class: 'diag-count', id: 'unl-count', text: t('unl-q', { n: k, max: U.plan.maxQuestions }) }));
     box.appendChild(h('p', { class: 'field-note', id: 'unl-on', text: t('unl-on', { skill: skillName(U.current) }) }));
-    if (q.story) box.appendChild(h('p', { class: 'diag-story story', id: 'unl-story', text: q.story }));
-    box.appendChild(h('p', { class: 'diag-problem', id: 'unl-problem', 'data-key': q.key }, q.story ? h('span', { class: 'sr-only', text: q.text }) : problemNodes(q.text, q.textEs)));
+    var gd = glData(q.text, [U.current]);   // math words you can tap: in the story and the problem
+    if (q.story) box.appendChild(glMark(h('p', { class: 'diag-story story', id: 'unl-story', text: q.story }), gd));
+    box.appendChild(glMark(h('p', { class: 'diag-problem', id: 'unl-problem', 'data-key': q.key }, q.story ? h('span', { class: 'sr-only', text: q.text }) : problemNodes(q.text, q.textEs)), gd));
     box.appendChild(h('p', { class: 'field-note', text: t(q.story ? 'diag-story' : 'unl-prompt') }));
     var input = h('input', { type: 'text', id: 'unl-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
       'aria-label': t('diag-answer-aria'), 'aria-describedby': 'unl-count unl-on unl-problem' + (U.note ? ' unl-note' : ''), placeholder: t('diag-placeholder') });
@@ -4791,8 +5233,9 @@
   // ---------------------------------------------------------------- the teacher hand-off card (Algebra 1 plan, Part 2, item 1)
   // One row per tree node touched this visit, from PG.handoff (src/progress.js) over the progress record plus what the
   // page keeps beside it (the "came up" spots, the warm-ups run, the rapid hint count): ids and counts only, memory
-  // only, never stored or sent. Shown behind "Show your teacher" in the session summary once a problem is finished,
-  // and always in the tutor view's summary. Teacher text, English only (lang="en"), like the tutor view. No names, no
+  // only, never stored or sent. Shown behind "Show your teacher" in the session summary once a problem is finished
+  // (the short card: at most five items, the rows under "Details"), and always in the tutor view's summary (every row
+  // open). Teacher text, English only (lang="en"), like the tutor view. No names, no
   // problem text, no work, no clock values: the student's lines never reach it. Every threshold and the move table are
   // the `handoff` section of src/tree-config.js; only the English words for the codes live here.
   var HO_MOVES = { 'balance-objects': 'a 3-minute balance re-teach with real objects', 'number-line': 'a number-line repair with the same numbers',
@@ -4867,42 +5310,92 @@
     bits.push('try: ' + hoMoveWords(row.suggest));
     return bits.join('; ');
   }
-  // the card (teacher text, English only): the same in the session summary (with Close) and the tutor view's summary
+  // the card (teacher text, English only). Two layouts from the same data:
+  //  - the short card (behind "Show your teacher": the session summary and the check-up's done screen), Reviewer 5 point
+  //    B: closed, it shows at most five items (PG.handoff().short: finished alone / with help, the exit question's result
+  //    when there was one, the ONE skill that most needs the teacher with its move, mistakes that came up twice or more,
+  //    "Recheck on paper another day"); everything else (one row per skill, the full check-up row, the line to copy onto a
+  //    group sheet) sits in a native <details>, "Details", that starts closed each time the card is opened;
+  //  - the full card (opts.full: the tutor view's summary), every row open as before.
+  // A feature that needs the teacher adds at most one clause under Details; its full rows go in the tutor view.
+  var hoDetailsOpen = {};   // which short cards have "Details" open (by card id), so a redraw keeps it; memory only
+  function hoWhy(x) { return '(' + (HO_REASONS[x.reason] || x.reason) + (x.from ? ' on ' + skillNameEn(x.from) : '') + ')'; }
+  function hoRecheckWords(ids) { return 'Recheck on paper another day: ' + (ids.length ? ids.map(skillNameEn).join('; ') : 'none yet') + '.'; }
+  // the at most five items of the closed card, in the spec's order; each an <li> with data-item
+  function hoShortList(d) {
+    var S = d.short, cfg = hoConfig(), times = ((cfg.short || {}).repeatMistake || {}).times, ul = h('ul', { class: 'ho-short' });
+    var item = function (kind, words, cls, attrs) { var li = h('li', attrs || null); li.className = 'ho-item' + (cls ? ' ' + cls : ''); li.setAttribute('data-item', kind); li.textContent = words; ul.appendChild(li); };
+    // 1. problems finished alone and with help
+    item('finished', 'Finished alone: ' + S.totals.alone + '. With help: ' + S.totals.helped + '.', 'ho-totals');
+    // 2. the exit question's result, if there was one (PG.handoff's extra.exit; "Today's session" in Part 2 sets it)
+    if (S.exit) item('exit', 'Exit question on ' + skillNameEn(S.exit.id) + ': ' + (S.exit.ok ? 'solved on the first check.' : 'not yet on the first check.'));
+    // 3. the one skill that most needs the teacher, with its move: the top flagged row, else the check-up's first Start here
+    if (S.focus) {
+      var F = S.focus, row = null;
+      d.rows.forEach(function (r) { if (!row && r.id === F.id) row = r; });
+      var whyWords = F.source === 'flagged' ? (row ? hoFlagWords(row).join(', ') : F.flags.join(', ')) : 'where the check-up starts ' + hoWhy(F);
+      item('focus', 'Needs you most: ' + skillNameEn(F.id) + ' — ' + whyWords + ' — try: ' + hoMoveWords(F.move), null, { 'data-focus': F.id, 'data-source': F.source });
+    }
+    // 4. mistakes that came up twice or more (the threshold: handoff.short.repeatMistake.times)
+    if (S.repeats.length) {
+      item('repeats', 'Came up ' + (times === 2 ? 'twice' : times + ' times') + ' or more: ' + S.repeats.map(function (m) { return cap(D.mistakeById(m.id).label) + ' (' + m.n + ' times; fixed alone ' + m.alone + ')'; }).join(', ') +
+        (S.repeatsMore ? ', and ' + S.repeatsMore + ' more under Details' : '') + '.');
+    }
+    // 5. "Recheck on paper another day": the first few skills by name; the whole list under Details when there are more
+    if (S.recheckMore) item('recheck', 'Recheck on paper another day: ' + S.recheck.map(skillNameEn).join('; ') + '; and ' + S.recheckMore + ' more under Details.', 'ho-recheck-short');
+    else item('recheck', hoRecheckWords(d.recheck), 'ho-recheck');
+    return ul;
+  }
   function hoCard(opts) {
     var d = hoData();
     if (!d) return null;
-    var card = h('section', { class: 'ho-card', lang: 'en', role: 'region', 'aria-label': 'For your teacher', id: opts && opts.id });
+    var full = !!(opts && opts.full), cid = (opts && opts.id) || 'ho-card', pre = opts && opts.id ? opts.id + '-' : '';
+    var card = h('section', { class: 'ho-card' + (full ? '' : ' ho-card--short'), lang: 'en', role: 'region', 'aria-label': 'For your teacher', id: opts && opts.id });
     card.appendChild(h('h3', { class: 'ho-card__title', tabindex: '-1', text: 'For your teacher' }));
-    card.appendChild(h('p', { class: 'ho-totals', text: 'Finished alone: ' + d.totals.alone + '. With help: ' + d.totals.helped + '.' }));
+    // one row per skill touched this visit
+    var rowsEl;
     if (d.rows.length) {
-      var ul = h('ul', { class: 'ho-rows' });
+      rowsEl = h('ul', { class: 'ho-rows' });
       d.rows.forEach(function (row) {
-        ul.appendChild(h('li', { 'data-skill': row.id, 'data-flags': row.flags.join(' ') },
+        rowsEl.appendChild(h('li', { 'data-skill': row.id, 'data-flags': row.flags.join(' ') },
           h('button', { type: 'button', class: 'tree-go ho-go', 'aria-label': 'Open ' + skillNameEn(row.id) + ' on the tree', onclick: function () { selectSkill(row.id, true); } },
             h('span', { class: 'tree-go__arrow', 'aria-hidden': 'true', text: '→ ' }), h('span', { text: skillNameEn(row.id) })),
           h('span', { class: 'ho-row__words', text: ' — ' + hoRowWords(row) })));
       });
-      card.appendChild(ul);
-    } else card.appendChild(h('p', { text: 'No skill touched yet this visit.' }));
-    card.appendChild(h('p', { class: 'ho-recheck', text: 'Recheck on paper another day: ' + (d.recheck.length ? d.recheck.map(skillNameEn).join('; ') : 'none yet') + '.' }));
+    } else rowsEl = h('p', { class: 'ho-norows', text: 'No skill touched yet this visit.' });
     // step N: the check-up row, neutral (the student is the one showing the card), and one line to copy onto a group sheet
-    var C = d.checkup;
+    var C = d.checkup, cu = null;
     if (C) {
-      var cu = h('div', { class: 'ho-checkup', id: (opts && opts.id ? opts.id + '-' : '') + 'checkup' }, h('h4', { text: 'Check-up' }));
+      cu = h('div', { class: 'ho-checkup', id: pre + 'checkup' }, h('h4', { text: 'Check-up' }));
       cu.appendChild(h('p', { class: 'ho-checked', text: 'Checked: answered right: ' + (C.checked.length ? C.checked.map(skillNameEn).join('; ') : 'none') + '.' }));
       cu.appendChild(h('p', { class: 'ho-credited', text: 'Credited from a right answer: ' + (C.credited.length ? C.credited.map(skillNameEn).join('; ') : 'none') + '.' }));
       var su = h('ul', { class: 'ho-starting', 'aria-label': 'Starting at' });
       // why: the reason, and the skill it belongs to when Start here moved down from it to a skill it needs
-      var why = function (x) { return '(' + (HO_REASONS[x.reason] || x.reason) + (x.from ? ' on ' + skillNameEn(x.from) : '') + ')'; };
-      C.starting.forEach(function (x) { su.appendChild(h('li', { 'data-skill': x.id, 'data-reason': x.reason, text: skillNameEn(x.id) + ' ' + why(x) + ' — try: ' + hoMoveWords(x.move) })); });
+      C.starting.forEach(function (x) { su.appendChild(h('li', { 'data-skill': x.id, 'data-reason': x.reason, text: skillNameEn(x.id) + ' ' + hoWhy(x) + ' — try: ' + hoMoveWords(x.move) })); });
       cu.appendChild(h('p', { text: 'Starting at:' + (C.starting.length ? '' : ' no place yet.') }));
       if (C.starting.length) cu.appendChild(su);
-      var line = C.starting.length ? 'Start here: ' + skillNameEn(C.starting[0].id) + ' ' + why(C.starting[0]) : 'Start here: none yet';
+      var line = C.starting.length ? 'Start here: ' + skillNameEn(C.starting[0].id) + ' ' + hoWhy(C.starting[0]) : 'Start here: none yet';
       line += '; also: ' + (C.starting.length > 1 ? C.starting.slice(1).map(function (x) { return skillNameEn(x.id); }).join(', ') : 'none');
       line += '; checked once, recheck another day: ' + (C.recheck.length ? C.recheck.map(skillNameEn).join(', ') : 'none');
       cu.appendChild(h('p', { class: 'ho-copy-label', text: 'To copy onto a group sheet:' }));
-      cu.appendChild(h('p', { class: 'ho-copy', id: (opts && opts.id ? opts.id + '-' : '') + 'copy', text: line }));
-      card.appendChild(cu);
+      cu.appendChild(h('p', { class: 'ho-copy', id: pre + 'copy', text: line }));
+    }
+    // "Find the mistake" (six improvements, Part 1, item 3): one clause, under Details on the short card (Reviewer 5.B)
+    var fmClause = findTeacherClause(), fmEl = fmClause ? h('p', { class: 'ho-find', id: pre + 'find', text: fmClause }) : null;
+    if (full) {
+      card.appendChild(h('p', { class: 'ho-totals', text: 'Finished alone: ' + d.totals.alone + '. With help: ' + d.totals.helped + '.' }));
+      card.appendChild(rowsEl);
+      card.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck) }));
+      if (fmEl) card.appendChild(fmEl);
+      if (cu) card.appendChild(cu);
+    } else {
+      card.appendChild(hoShortList(d));
+      var det = h('details', { class: 'ho-details', id: pre + 'details', open: !!hoDetailsOpen[cid], ontoggle: function () { hoDetailsOpen[cid] = det.open; } },
+        h('summary', { class: 'ho-details__summary', text: 'Details' }), h('h4', { text: 'Each skill worked on' }), rowsEl);
+      if (d.short.recheckMore) det.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck) }));
+      if (fmEl) det.appendChild(fmEl);
+      if (cu) det.appendChild(cu);
+      card.appendChild(det);
     }
     card.appendChild(h('p', { class: 'field-note', text: 'This visit only; nothing here is stored or sent, and the app does not remember students between visits.' }));
     if (opts && opts.close) card.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'ho-close', onclick: opts.close }, 'Close'));
@@ -4933,6 +5426,7 @@
   }
   function hoToggle(open) {
     state.hoOpen = open;
+    hoDetailsOpen['ho-card'] = false;   // "Details" starts closed each time the card is opened
     renderSession();
     var target = open ? ($('ho-card') && $('ho-card').querySelector('.ho-card__title')) : $('ho-show');
     if (target) target.focus();
@@ -5173,6 +5667,465 @@
       return r.n + ': ' + r.pick + (r.verdict === 'recommended' ? ' (recommended)' : r.verdict === 'legal' ? ' (allowed; recommended ' + r.recommended + ')' : ' (not a first move; recommended ' + r.recommended + ')') +
         (r.solved ? (r.clean ? ', solved alone' : ', solved with help') : ', not solved');
     }).join('; ') : 'Mixed practice: not started yet.' }));
+  }
+
+  // ---------------------------------------------------------------- "Find the mistake" (six improvements, Part 1, item 3)
+  // StepCheckFind (src/find.js; numbers in the `find` section of src/steps-config.js) decides everything: which bank
+  // problems are offered (the engine names the planted slip, the other two choices are fair), which line is the first
+  // slip, whether a typed fix follows the lines before it, and the flow (tap the line, choose what happened, say it in
+  // your own words, write the corrected line, then one fresh problem with the same move). This section shows it: its
+  // own Practice topic (a list of the skills the rules offer, then the round in place of the sheet) and a box in each
+  // skill's drawer on the tree. A skill is offered once it is working or done, or has one solve this visit; before that
+  // the drawer says so kindly. The page draws from FM.view() only, so the corrected line is on screen only once the fix
+  // step is over; every word shown before that goes through the leak guard again here (fmSafe). Credit: `game.xp.find`
+  // XP and "Spotted it" only when the first tap was the slip line; a round never counts toward done unless
+  // `progress.findCountsAsSolve` is true (src/tree-config.js). The student's own words stay in this page's memory until
+  // the round ends: never graded, stored or sent; the module gets their count only. A round is not a problem attempt:
+  // it runs no check of the sheet, so it sends nothing to the class totals. Teacher rows: FMS.rows (ids, counts and
+  // true / false only, memory only).
+  var FM = window.StepCheckFind, FMC = NXC.find || null;
+  var FMS = { st: null, seed: 0, n: 0, rows: [], row: -1, seen: {}, played: {}, has: {}, words: '', fix: null, typed: '', hint: null, xp: 0, note: null, engine: '', keysOpen: false, fill: 0, P: null };
+  function findReady() { return !!(FM && FMC && NX && progReady()); }
+  // the Spanish labels and hints go through the module's leak guard too, whatever the page's language is now
+  function fmOpts(extra) {
+    var o = { es: (T.es && T.es.mistakes) || null };
+    Object.keys(extra || {}).forEach(function (k) { o[k] = extra[k]; });
+    return o;
+  }
+  // does the skill have an item? (the engine works through its problems until one qualifies: asked once per skill a visit)
+  function fmHas(id) {
+    if (!Object.prototype.hasOwnProperty.call(FMS.has, id)) { var has = false; try { has = FM.has(id, fmOpts()); } catch (e) { has = false; } FMS.has[id] = has; }
+    return FMS.has[id];
+  }
+  function fmSolves(id) { var r = progReady() ? tree.prog.skills[id] : null; return r ? (r.clean || []).length + (r.helped || []).length : 0; }
+  function fmOffered(id) { return findReady() && FM.offered(nodeStatus(id), fmSolves(id)); }
+  function fmSpotted(id) { return FM.spottedBySkill(FMS.rows)[id] || 0; }
+  function fmView() { return findReady() && FMS.st ? FM.view(FMS.st) : null; }
+  // the round's bank problem: its words for the screen, and its hidden text read by the engine for the leak guard and
+  // the picture (a story's equation is never drawn or written by the page)
+  function fmProblem(v) {
+    if (FMS.P && FMS.P.id === v.item) return FMS.P;
+    var p = practice(v.item), text = p ? (p.target || p.text) : '', P0 = null;
+    try { P0 = text ? S.analyzeProblem(text) : null; } catch (e) { P0 = null; }
+    return (FMS.P = { id: v.item, p: p, text: text, P: P0 && P0.ok ? P0 : null, word: !!(p && p.story), lo: p && p.story ? { model: text } : undefined });
+  }
+  function fmSafe(v, text) {
+    var X = fmProblem(v);
+    if (!text) return true;
+    if (!X.P) return false;
+    try { return !S.leakCheck(String(text), X.P, X.lo); } catch (e) { return false; }
+  }
+  // a { key, params } of the module in the page's words: {p} is the line before by its name ("line 1" / "the problem")
+  function fmWords(m) {
+    var pr = {};
+    Object.keys(m.params || {}).forEach(function (k) { pr[k] = k === 'p' ? lineLabel(m.params[k] - 1) : m.params[k]; });
+    return t(m.key, pr);
+  }
+  function fmSameLine(a, b) {
+    var sq = function (x) { var n = String(x == null ? '' : x); try { n = S.normalize(n); } catch (e) { /* as typed */ } return n.replace(/\s+/g, '').replace(/\*/g, '').toLowerCase(); };
+    return sq(a) === sq(b);
+  }
+  // the problems solved this visit are never the fresh problem
+  function fmSolved() {
+    var ex = {};
+    Object.keys(state.session.finished).forEach(function (k) { if (practice(k)) ex[k] = true; });
+    return ex;
+  }
+  function fmClear() { FMS.st = null; FMS.row = -1; FMS.words = ''; FMS.fix = null; FMS.typed = ''; FMS.hint = null; FMS.xp = 0; FMS.note = null; FMS.engine = ''; FMS.P = null; }
+  // a round ends: stopped (true) marks a round under way as stopped in its row; the student's words go with it
+  function fmEnd(stopped) {
+    if (FMS.st && stopped && FMS.st.phase !== 'done' && FMS.st.phase !== 'after') fmSend({ type: 'stop' });
+    fmClear();
+  }
+  // a new round for a skill: an item not seen this visit (when every one was seen, they come round again), in an order
+  // seeded here once per visit, so the items differ from visit to visit. An item that comes round again after a round
+  // in which a line was tapped (FMS.played: she was told which lines check out, or shown the slip line) is practice
+  // only: no "Spotted it", no XP, and its row is left out of the teacher's counts (`again` in src/find.js).
+  function findStart(skill) {
+    if (!findReady()) return false;
+    fmEnd(true);
+    if (!FMS.seed) FMS.seed = Math.floor(Math.random() * 2147483646) + 1;
+    var it = null, seed = FMS.seed + '|' + FMS.n, skip = fmSolved();   // first an item not seen and not solved by the student this visit
+    Object.keys(FMS.seen).forEach(function (k) { skip[k] = true; });
+    try { it = FM.pick(skill, seed, fmOpts({ exclude: skip })) || FM.pick(skill, seed, fmOpts({ exclude: FMS.seen })) || FM.pick(skill, seed, fmOpts()); } catch (e) { it = null; }
+    if (!it) return false;
+    FMS.n++;
+    FMS.seen[it.id] = true;
+    FMS.st = FM.init(it, { seed: seed, exclude: fmSolved(), again: Object.prototype.hasOwnProperty.call(FMS.played, it.id) });
+    return !!FMS.st;
+  }
+  // one event through the record; what it changes on the page is carried out here. The round's row for the teacher is
+  // kept from its first tap on (a round opened and left with no tap is not a row).
+  function fmSend(ev) {
+    var out = { says: [], fx: {}, changed: false };
+    if (!findReady() || !FMS.st) return out;
+    var r = FM.step(FMS.st, ev);
+    if (r.state === FMS.st) return out;   // the event did not fit the step: nothing changes
+    FMS.st = r.state;
+    out.changed = true;
+    if (ev.type !== 'stop') FMS.played[r.state.item.id] = true;   // a line was tapped in this round (ids only, memory only)
+    FMS.note = null; FMS.engine = '';
+    r.effects.forEach(function (fx) {
+      out.fx[fx.type] = fx;
+      if (fx.type === 'say') out.says.push(fx);
+      else if (fx.type === 'spotted') { var before = tree.meta.xp; gameXp('find'); FMS.xp = tree.meta.xp - before; }   // XP only here: the first tap was the slip line
+      else if (fx.type === 'hint') FMS.hint = { mistake: fx.mistake, n: fx.n, p: fx.p };
+      else if (fx.type === 'unreadable' && fx.message && fx.message.key && S.messages[fx.message.key]) {
+        FMS.engine = engineText({ messageKey: fx.message.key, messageParams: fx.message.params || {}, message: S.fillMessage(S.messages[fx.message.key], fx.message.params || {}) });
+      }
+    });
+    if (FMS.row < 0 && ev.type !== 'stop') { FMS.rows.push(null); FMS.row = FMS.rows.length - 1; }
+    if (FMS.row >= 0) FMS.rows[FMS.row] = FM.record(FMS.st);
+    if (state.hoOpen) renderSession();   // an open hand-off card follows the round (its clause under Details)
+    return out;
+  }
+  function fmAnnounce(out, extra) {
+    var words = out.says.map(fmWords).concat(extra ? [extra] : []).join(' ');
+    if (words) pathStatus(words);
+  }
+  function fmRender(focusSel) {
+    renderTopicBody();
+    var el = focusSel ? document.querySelector(focusSel) : null;
+    if (el) { el.focus(); if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }
+  }
+  // the topic is picked: a round under way is as it was; else the list of skills
+  function findEnter() {
+    if (!findReady()) return;
+    resetWork(['']);
+    renderAll();
+  }
+  // a skill's button (the topic's list, or the box in the tree's drawer): the Practice tab, this topic, a new round
+  function findGo(skill) {
+    if (!findReady()) return;
+    showView('practice');
+    if (state.topic !== 'find') selectTopic('find');
+    var started = findStart(skill);
+    renderAll();
+    $('pick-title').scrollIntoView({ block: 'start' });
+    var go = $(started ? 'find-title' : 'find-list-title');
+    if (go) go.focus({ preventScroll: true });
+    if (started) pathStatus(t('find-intro') + ' ' + t('find-step-1'));
+  }
+  function fmTap(k) {
+    var out = fmSend({ type: 'tap', line: k }), v = fmView();
+    if (!v || !out.changed) return;
+    fmRender(v.phase === 'spot' ? '#find-line-' + (k + 1) : '#find-step');
+    fmAnnounce(out, out.fx.spotted && FMS.xp ? t('find-xp', { n: FMS.xp }) : '');
+  }
+  function fmPick(id) {
+    var out = fmSend({ type: 'pick', id: id }), v = fmView();
+    if (!v || !out.changed) return;
+    fmRender(v.phase === 'label' ? '#find-choices [data-id="' + id + '"]' : '#find-step');
+    fmAnnounce(out);
+  }
+  // "What should line n have done?": the words stay here (FMS.words, until the round ends); the module hears how many
+  function fmSay() {
+    var ta = $('find-words'), text = ta ? ta.value : FMS.words;
+    FMS.words = text;
+    var out = fmSend({ type: 'say', words: text.trim() ? text.trim().split(/\s+/).length : 0 }), v = fmView();
+    if (!v || !out.changed) return;
+    fmRender(v.phase === 'say' ? '#find-words' : '#find-step');
+    fmAnnounce(out);
+  }
+  function fmFix() {
+    var inp = $('find-fix'), v0 = fmView();
+    if (!inp || !v0 || !v0.fix || !v0.fix.open) return;
+    var text = inp.value;
+    FMS.fix = text;
+    if (!text.trim()) { inp.focus(); return; }
+    // the box starts with the line as written: checked unchanged, it is not a try
+    if (fmSameLine(text, v0.lines[v0.slip - 1].text)) {
+      FMS.note = { key: 'find-fix-change', params: { n: v0.slip } }; FMS.engine = '';
+      fmRender('#find-fix');
+      pathStatus(fmWords(FMS.note));
+      return;
+    }
+    var out = fmSend({ type: 'fix', text: text }), v = fmView();
+    if (!v || !out.changed) return;
+    if (out.fx.fixed) { FMS.typed = text; fmCountSolve(); }
+    fmRender(v.phase === 'fix' ? '#find-fix' : '#find-step');
+    fmAnnounce(out, FMS.engine);
+  }
+  function fmHint() {
+    var out = fmSend({ type: 'hint' });
+    if (!out.changed) return;
+    fmRender('#find-hint');
+  }
+  function fmShow() {
+    var out = fmSend({ type: 'show' });
+    if (!out.changed) return;
+    fmRender('#find-step');
+    fmAnnounce(out);
+  }
+  // "Try one like it": the fresh problem on the normal sheet, empty (never its planted sample), so the last thing on
+  // screen is the student's own work. It is a problem like any other from here on, and the round was not help on it.
+  function fmNext() {
+    var out = fmSend({ type: 'next' }), id = out.fx.open ? out.fx.open.problem : null, p = id ? practice(id) : null;
+    fmClear();
+    if (!p) { fmRender('#find-list-title'); return; }
+    selectTopic(p.topic);
+    selectProblem(id);
+    $('work-title').scrollIntoView({ block: 'start' });
+    focusLine(0);
+  }
+  function fmBack(stopped) {
+    fmEnd(!!stopped);
+    fmRender('#find-list-title');
+  }
+  // progress.findCountsAsSolve (default false): a round spotted on the first tap and fixed with no hint and no "Show me
+  // how" counts as one solve with no help of the item's main skill, by the bank problem's id
+  function fmCountSolve() {
+    var rec = FMS.st ? FM.record(FMS.st) : null;
+    if (!rec || !PG.config.findCountsAsSolve || !rec.spotted || rec.fixed !== 'alone' || rec.hint) return;
+    progSend({ type: 'solved', key: rec.item, skills: [rec.skill], help: [] });
+  }
+  // Up and Down (Home, End) move between the lines or the choices; Enter and Space press, as on any button
+  function fmArrows(el, sel) {
+    el.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+      if (!d && e.key !== 'Home' && e.key !== 'End') return;
+      var list = Array.prototype.slice.call(el.querySelectorAll(sel)), i = list.indexOf(document.activeElement);
+      if (i < 0) return;
+      e.preventDefault();
+      list[e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : Math.max(0, Math.min(list.length - 1, i + d))].focus();
+    });
+  }
+  // the math keys for the fix box: the sheet's own keys, writing into this box
+  function fmKeys(input) {
+    var box = h('div', { class: 'keys find-keys' + (FMS.keysOpen ? ' is-open' : ''), id: 'find-keys', role: 'group', 'aria-label': t('aria-keys') }), first = NXC.keyboard.first || [];
+    KEYS.forEach(function (k) {
+      var label = k[0] === 'key-or' ? t('key-or') : k[0];
+      var b = h('button', { type: 'button', class: 'key' + (first.indexOf(k[0]) >= 0 ? ' key--first' : ' key--more'), 'aria-label': t('key-insert', { k: label }) }, label);
+      b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      b.addEventListener('click', function () {
+        var start = input.selectionStart == null ? input.value.length : input.selectionStart, end = input.selectionEnd == null ? start : input.selectionEnd;
+        input.value = input.value.slice(0, start) + k[1] + input.value.slice(end);
+        input.focus();
+        try { input.setSelectionRange(start + k[1].length, start + k[1].length); } catch (e) { /* ignore */ }
+        FMS.fix = input.value;
+      });
+      box.appendChild(b);
+    });
+    var more = h('button', { type: 'button', class: 'key keys-toggle', id: 'find-keys-more', 'aria-expanded': FMS.keysOpen ? 'true' : 'false', 'aria-controls': 'find-keys' }, t(FMS.keysOpen ? 'keys-fewer' : 'keys-more'));
+    more.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    more.addEventListener('click', function () { FMS.keysOpen = !FMS.keysOpen; FMS.fix = input.value; fmRender('#find-keys-more'); });
+    box.appendChild(more);
+    return box;
+  }
+  // the topic: the round under way, or the list of the skills the rules offer
+  function renderFind(body) {
+    var box = h('div', { class: 'find', id: 'find', role: 'tabpanel', 'aria-labelledby': 'tab-find' });
+    body.appendChild(box);
+    if (!findReady()) return;
+    var v = fmView();
+    if (v) renderFindRound(box, v); else renderFindList(box);
+  }
+  // The list: one button per skill that is offered now and has an item. Whether a skill has one takes the engine, so
+  // the skills not asked yet this visit are worked out a few per turn (find.listBatch), each button added as it is found.
+  function renderFindList(box) {
+    box.setAttribute('data-phase', 'list');
+    box.appendChild(h('h3', { class: 'find-title', id: 'find-list-title', tabindex: '-1', text: t('find-title') }));
+    box.appendChild(h('p', { class: 'find-lede', text: t('find-lede') }));
+    var note = h('p', { class: 'field-note find-note', id: 'find-list-note', text: t('find-looking') }), list = h('div', { class: 'problems find-skills', id: 'find-skills', role: 'group', 'aria-labelledby': 'find-list-note' });
+    box.appendChild(note);
+    box.appendChild(list);
+    var ids = MAP.map(function (sk) { return sk.id; }).filter(fmOffered), token = ++FMS.fill, i = 0, shown = 0, batch = Math.max(1, FMC.listBatch || 1);
+    function turn() {
+      if (token !== FMS.fill) return;   // the list was drawn again: that drawing goes on
+      var asked = 0;
+      while (i < ids.length && asked < batch) {
+        var id = ids[i++], known = Object.prototype.hasOwnProperty.call(FMS.has, id);
+        if (fmHas(id)) { list.appendChild(findSkillButton(id)); shown++; }
+        if (!known) asked++;
+      }
+      if (i < ids.length) { setTimeout(turn, 0); return; }
+      note.textContent = t(shown ? 'find-pick-skill' : 'find-none-yet');
+      list.hidden = !shown;
+      box.setAttribute('data-ready', 'true');
+    }
+    turn();
+  }
+  function findSkillButton(id) {
+    var n = fmSpotted(id);
+    return h('button', { type: 'button', class: 'problem-btn find-skill', 'data-skill': id, onclick: function () { findGo(id); } },
+      h('span', { class: 'find-skill__name', text: skillName(id) }), n ? h('span', { class: 'find-skill__n', text: ' · ' + t('find-spotted-count', { n: n }) }) : null);
+  }
+  function findStepHead(k, text) { return h('h4', { class: 'find-step', id: 'find-step', tabindex: '-1', 'data-step': String(k), text: text }); }
+  var FM_GOOD = { 'find-spot-yes': 1, 'find-spot-found': 1, 'find-pick-yes': 1, 'find-say-kept': 1, 'find-fix-yes': 1 };
+  function renderFindRound(box, v) {
+    var X = fmProblem(v), p = X.p, n = v.slip, over = v.phase === 'after' || v.phase === 'done';
+    box.setAttribute('data-phase', v.phase); box.setAttribute('data-item', v.item); box.setAttribute('data-skill', v.skill);
+    box.appendChild(h('h3', { class: 'find-title', id: 'find-title', tabindex: '-1', text: t('find-title') }));
+    box.appendChild(h('p', { class: 'find-intro', id: 'find-intro', text: t('find-intro') }));
+    // the problem as the student of the sample read it: a story by its words (its equation stays hidden)
+    var prob = h('p', { class: 'problem-line find-problem', id: 'find-problem' });
+    if (v.word) prob.appendChild(h('span', { class: 'story', text: p ? problemWords(p).story : '' }));
+    else prob.appendChild(problemNodes(v.problem, p && p.text === v.problem ? p.textEs : null));
+    glMark(prob, glData(X.text, p ? p.skills : null));   // math words you can tap, in the problem only (the work's lines are a student's lines)
+    box.appendChild(prob);
+    add(box, raSlot('find', 'speak-find'));   // "Read the work aloud": the problem, the lines, the step's question, its choices and the open hint, as they are on screen
+    if (v.phase === 'spot') box.appendChild(findStepHead(1, t('find-step-1')));
+    // the sample's lines, numbered: buttons while the first slip is looked for, then the same lines with their marks
+    var ol = h('ol', { class: 'find-lines', id: 'find-lines', 'aria-labelledby': 'find-intro' });
+    v.lines.forEach(function (L) {
+      var mark = L.mark === 'slip' ? t('find-mark-slip') : L.mark === 'checks-out' ? t('find-mark-ok') : L.mark === 'after' ? t('find-mark-after') : '';
+      var inner = [h('span', { class: 'find-line__no', 'aria-hidden': 'true', text: String(L.n) }), h('span', { class: 'find-line__text' }, mathNodes(L.text)),
+        mark ? h('span', { class: 'find-line__mark' }, h('span', { 'aria-hidden': 'true', text: L.mark === 'slip' ? '● ' : L.mark === 'checks-out' ? '✓ ' : '↑ ' }), mark) : null];
+      var label = t('find-line', { n: L.n, line: L.text }) + (mark ? ', ' + mark : '');
+      if (v.phase === 'spot') {
+        ol.appendChild(h('li', null, h('button', { type: 'button', class: 'find-line', id: 'find-line-' + L.n, 'data-line': String(L.n), 'data-mark': L.mark || '', 'aria-label': label,
+          'aria-disabled': L.tappable ? null : 'true', onclick: L.tappable ? function () { fmTap(L.n - 1); } : null }, inner)));
+      } else {
+        ol.appendChild(h('li', { class: 'find-line find-line--still', id: 'find-line-' + L.n, 'data-line': String(L.n), 'data-mark': L.mark || '' },
+          h('span', { class: 'sr-only', text: cap(t('line', { n: L.n })) + ': ' }), inner));
+      }
+    });
+    if (v.phase === 'spot') fmArrows(ol, 'button.find-line');
+    box.appendChild(ol);
+    // the latest feedback, in words: under the lines while a line is looked for, then under the step's heading
+    var m = FMS.note || v.message, words = m ? fmWords(m) : '';
+    var msg = words && (over || fmSafe(v, words)) ? h('p', { class: 'find-msg' + (FM_GOOD[m.key] ? ' is-yes' : ''), id: 'find-msg', 'data-key': m.key, text: words }) : null;
+    var stop = h('button', { type: 'button', class: 'btn btn--quiet', id: 'find-stop', onclick: function () { fmBack(true); } }, t('find-stop-btn'));
+    if (v.phase === 'spot') {
+      if (msg) box.appendChild(msg);
+      box.appendChild(h('div', { class: 'coach-actions find-actions' }, stop));
+      return;
+    }
+    // what happened: three choices while it is asked, then the same three with the one that matches marked
+    var asking = v.phase === 'label';
+    if (asking) { box.appendChild(findStepHead(2, t('find-step-2', { n: n }))); if (msg) box.appendChild(msg); }
+    else box.appendChild(h('p', { class: 'find-q', id: 'find-what', text: t('find-step-2', { n: n }) }));
+    if (asking && FMS.xp && v.spotted && fmSafe(v, t('find-xp', { n: FMS.xp }))) box.appendChild(h('p', { class: 'find-xp', id: 'find-xp' }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('find-xp', { n: FMS.xp })));
+    var ul = h('ul', { class: 'find-choices' + (asking ? '' : ' find-choices--still'), id: 'find-choices', 'aria-labelledby': asking ? 'find-step' : 'find-what' });
+    v.choices.forEach(function (c) {
+      var label = cap(mistakeText(c.id, 'label'));
+      if (!over && !fmSafe(v, label)) return;   // src/find.js offers no such item; were one to slip through, its label stays off the screen
+      var note = c.right ? t('find-choice-yes') : c.tried ? t('find-choice-no') : '';
+      var inner = [h('span', { class: 'find-choice__text', text: label }), note ? h('span', { class: 'find-choice__mark' }, h('span', { 'aria-hidden': 'true', text: c.right ? ' ✓ ' : ' · ' }), h('span', { class: 'sr-only', text: ', ' }), note) : null];
+      if (asking) {
+        ul.appendChild(h('li', null, h('button', { type: 'button', class: 'find-choice', 'data-id': c.id, 'data-tried': c.tried ? 'true' : 'false', 'aria-disabled': c.open ? null : 'true',
+          onclick: c.open ? function () { fmPick(c.id); } : null }, inner)));
+      } else ul.appendChild(h('li', { class: 'find-choice find-choice--still' + (c.right ? ' is-right' : ''), 'data-id': c.id, 'data-right': c.right ? 'true' : 'false', 'data-tried': c.tried ? 'true' : 'false' }, inner));
+    });
+    if (asking) fmArrows(ul, 'button.find-choice');
+    box.appendChild(ul);
+    if (asking) { box.appendChild(h('div', { class: 'coach-actions find-actions' }, stop)); return; }
+    // in the student's own words (page only: never graded, stored or sent)
+    if (v.phase === 'say') {
+      box.appendChild(findStepHead(3, t('find-step-3', { n: n })));
+      if (msg) box.appendChild(msg);
+      var ta = h('textarea', { id: 'find-words', class: 'in-words__text find-words', maxlength: '300', rows: '3', 'aria-labelledby': 'find-step', 'aria-describedby': 'find-say-note' });
+      ta.value = FMS.words;
+      ta.addEventListener('input', function () { FMS.words = ta.value; });
+      box.appendChild(ta);
+      box.appendChild(h('p', { class: 'field-note', id: 'find-say-note', text: t('find-say-note') }));
+      box.appendChild(h('div', { class: 'coach-actions find-actions' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'find-say-go', onclick: fmSay }, t('find-say-btn')), stop));
+      return;
+    }
+    if (FMS.words.trim()) box.appendChild(h('p', { class: 'find-said', id: 'find-said' }, h('strong', { text: t('find-said-label') + ' ' }), h('span', { text: FMS.words.trim() })));
+    if (v.phase === 'fix') {
+      box.appendChild(findStepHead(4, t('find-step-4', { n: n })));
+      if (msg) box.appendChild(msg);
+      if (FMS.engine && fmSafe(v, FMS.engine)) box.appendChild(h('p', { class: 'field-note find-engine', id: 'find-engine', text: FMS.engine }));
+      // the mistake's built-in question, behind "I'd like a hint"
+      var hintText = FMS.hint ? cap(mistakeText(FMS.hint.mistake, 'question').replace(/\{n\}/g, lineLabel(FMS.hint.n - 1)).replace(/\{p\}/g, lineLabel(FMS.hint.p - 1))) : '';
+      if (hintText && !fmSafe(v, hintText)) hintText = '';
+      if (hintText) box.appendChild(h('div', { class: 'hint find-hint', id: 'find-hint', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('find-hint-tag') }), glMark(h('p', { class: 'hint-text' }, mathNodes(hintText, true)), glData(X.text, p ? p.skills : null))));
+      var inp = h('input', { type: 'text', id: 'find-fix', class: 'warm-input find-fix', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-labelledby': 'find-step' });   // no description: the feedback is said once, by the status region (fmAnnounce)
+      inp.value = FMS.fix == null ? v.lines[n - 1].text : FMS.fix;   // it starts as the line was written: change the part that slipped
+      inp.addEventListener('input', function () { FMS.fix = inp.value; });
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); fmFix(); } });
+      box.appendChild(inp);
+      box.appendChild(fmKeys(inp));
+      box.appendChild(h('div', { class: 'coach-actions find-actions' },
+        h('button', { type: 'button', class: 'btn btn--primary', id: 'find-fix-go', onclick: fmFix }, t('find-fix-btn')),
+        v.fix.hint.used ? null : h('button', { type: 'button', class: 'btn btn--ghost', id: 'find-hint-go', onclick: fmHint }, t('pm-hint')),
+        h('button', { type: 'button', class: 'btn btn--ghost', id: 'find-show', onclick: fmShow }, t('warm-show-btn')), stop));
+      return;
+    }
+    // the fix step is over: the slip line and the corrected line side by side, each with the move of the step; then the
+    // mistake's picture where one exists; then one fresh problem with the same move
+    box.appendChild(findStepHead(5, t('find-step-5', { n: n })));
+    if (msg) box.appendChild(msg);
+    var side = v.side, mv = side.slip.move ? t('find-side-move', { move: moveName(side.slip.move) }) : '';
+    var fixedLine = v.fix.fixed && FMS.typed ? FMS.typed : side.fixed.line;   // fixed alone: the student's own line
+    box.appendChild(h('div', { class: 'find-side', id: 'find-side', role: 'group', 'aria-labelledby': 'find-step', 'data-shown': side.shown ? 'true' : 'false' },
+      h('div', { class: 'find-side__col find-side__col--slip' }, h('p', { class: 'find-side__title', text: t('find-side-slip', { n: n }) }), h('p', { class: 'find-side__line' }, mathNodes(side.slip.line)),
+        mv ? h('p', { class: 'find-side__move', text: mv }) : null, h('p', { class: 'find-side__what', text: cap(mistakeText(side.slip.mistake, 'label')) })),
+      h('div', { class: 'find-side__col find-side__col--fixed' }, h('p', { class: 'find-side__title', text: t('find-side-fixed', { n: n }) }), h('p', { class: 'find-side__line' }, mathNodes(fixedLine)),
+        mv ? h('p', { class: 'find-side__move', text: mv }) : null)));
+    fmPicture(box, v, X);
+    if (v.fresh && practice(v.fresh.id)) {
+      box.appendChild(h('p', { class: 'find-next', id: 'find-next-note', text: t('find-next') }));
+      box.appendChild(h('div', { class: 'coach-actions find-actions' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'find-next', onclick: fmNext }, t('find-next-btn')),
+        h('button', { type: 'button', class: 'btn btn--quiet', id: 'find-back', onclick: function () { fmBack(false); } }, t('find-back-btn'))));
+    } else {
+      box.appendChild(h('p', { class: 'find-next', id: 'find-next-note', 'data-none': 'true', text: t('find-none-left') }));
+      box.appendChild(h('div', { class: 'coach-actions find-actions' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'find-back', onclick: function () { fmSend({ type: 'next' }); fmBack(false); } }, t('find-back-btn'))));
+    }
+  }
+  // After the fix step: the mistake's picture card (StepCheckExplore.forMistake, a like-terms slip) or the picture of
+  // its home skill (the balance for a term taken away inside one side), drawn from the line before the slip as the
+  // coach box draws it, with the same guards (vzSafe; never a story's hidden equation). Nothing when none fits.
+  function fmPicture(parent, v, X) {
+    var k = v.slip - 1, r = null, card = null, H = null, sc = null;
+    if (!X.P) return;
+    try { r = S.check(X.text, v.lines.slice(0, v.slip).map(function (L) { return L.text; }), X.word ? { word: true } : undefined); } catch (e) { r = null; }
+    if (!r || !r.ok || r.firstWrong !== k) return;
+    var wrap = h('div', { class: 'coach find-picture', id: 'find-picture' });
+    parent.appendChild(wrap);   // in the page first, so a picture is laid out for the width it gets
+    if (pmReady()) { try { card = E.forMistake(r, { count: 0 }); } catch (e) { card = null; } }
+    if (card) { pmFigure(wrap, { picture: card, demo: false }, true); return; }
+    var line = r.lines[k], mid = v.side.slip.mistake, skill = D.skillOfMistake(mid);
+    var mine = PC && PC.visuals && PC.visuals.byMistake ? PC.visuals.byMistake[mid] : null;
+    if (typeof mine === 'string') mine = [mine];
+    var map = skill && VMAP[skill], models = V ? (mine || (map && map.visuals) || []).filter(function (x) { return V.models.indexOf(x) >= 0; }) : [];
+    if (models.length && !(line.prevIndex < 0 && (r.problem.subtractFrom || X.word))) {
+      var fromLine = line.prevIndex >= 0 ? r.lines[line.prevIndex].raw : r.problem.body || r.problem.raw, lineNo = line.prevIndex >= 0 ? line.prevIndex + 1 : 0;
+      if (models.indexOf('contrast') >= 0) {
+        sc = ctScene(fromLine, 'one-pan', line.raw, 'same-pan', r.problem, PC && PC.width);
+        if (sc) H = { visual: { scene: sc, model: 'contrast', mode: 'one-pan', also: 'same-pan', line: fromLine, after: line.raw, problem: r.problem, kind: null, lineNo: lineNo, skill: skill, wait: false } };
+        else models = models.filter(function (x) { return x !== 'contrast'; });
+      }
+      if (!H && models.length) {
+        try { sc = V.first(models, fromLine, { problem: r.problem, width: PC && PC.width }); } catch (e) { sc = null; }
+        if (sc && vzSafe(sc, r.problem)) H = { visual: { scene: sc, model: sc.model, kind: sc.kind || null, lineNo: lineNo, skill: skill } };
+      }
+    }
+    if (!H || !vzFigure(wrap, H)) parent.removeChild(wrap);
+  }
+  // the box in a skill's drawer on the tree: the way in when the rules offer the skill, a kind line before that, and
+  // "Spotted it: n" for the visit. A skill with no item gets no box.
+  function findTreeBox(el, id) {
+    if (!findReady() || !fmHas(id)) return;
+    var open = fmOffered(id), n = fmSpotted(id), box = h('div', { class: 'tree-find', id: 'tree-find', 'data-find': open ? 'open' : 'wait' }, h('h4', { text: t('find-title') }));
+    box.appendChild(h('p', { class: 'tree-find__note', text: t(open ? 'find-lede' : 'find-tree-wait') }));
+    if (n) box.appendChild(h('p', { class: 'tree-find__n', id: 'tree-find-n', 'data-n': String(n) }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('find-spotted-count', { n: n })));
+    if (open) box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost tree-find__go', id: 'tree-find-go', onclick: function () { findGo(id); } }, t('find-btn')));
+    el.appendChild(box);
+  }
+  // Teacher text (English only; ids, catalog labels and counts, memory only). The hand-off card gets one clause under
+  // Details; the tutor view gets a row per round.
+  function findTeacherClause() {
+    var rows = FMS.rows.filter(function (r) { return !!r; });
+    if (!findReady() || !rows.length) return '';
+    var ts = FM.teacherSummary(rows);
+    return 'Find the mistake: spotted ' + ts.spotted + ' of ' + ts.first + '; fixed ' + ts.fixedAlone + '.';   // rounds on an item seen before this visit are not counted
+  }
+  function findTutorRows(el) {
+    if (!findReady()) return;
+    el.appendChild(h('h4', { text: '“Find the mistake” this visit' }));
+    var ts = FM.teacherSummary(FMS.rows);
+    if (!ts.rounds) { el.appendChild(h('p', { id: 'find-tutor-none', text: 'Not used yet this visit.' })); return; }
+    el.appendChild(h('p', { id: 'find-tutor-line', text: ts.line + '.' }));
+    var table = h('table', { id: 'find-tutor-table' }, h('thead', null, h('tr', null, h('th', { text: 'Skill' }), h('th', { text: 'Mistake' }), h('th', { text: 'Spotted' }), h('th', { text: 'Picked what happened' }), h('th', { text: 'Own words' }), h('th', { text: 'Fixed' })))), tb = h('tbody');
+    ts.rows.forEach(function (r) {
+      tb.appendChild(h('tr', { 'data-problem': r.problem }, h('td', { text: skillNameEn(r.skill) }), h('td', { text: cap(r.mistakeLabel) }),
+        h('td', { text: r.spotted === 'no, the line was marked' ? 'no, marked for them' : r.spotted }), h('td', { text: r.label }), h('td', { text: r.ownWords }), h('td', { text: r.fixed })));
+    });
+    table.appendChild(tb);
+    el.appendChild(h('div', { class: 'table-wrap' }, table));
+    el.appendChild(h('p', { class: 'field-note', text: 'Counts and labels only: the student’s own words are never kept. Nothing here is stored or sent.' }));
   }
 
   // ---------------------------------------------------------------- the "same pan vs both pans" balance (Part 2, item 4)
@@ -5501,7 +6454,7 @@
   }
   // the untouched sample work the page put on the sheet: its planted pick is not the student's own
   function inSampleOnSheet() {
-    var p = state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' ? null : practice(state.problemId);
+    var p = state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find' ? null : practice(state.problemId);
     if (!p || !p.sample || !state.sampleShown) return false;
     var a = state.lines.filter(function (x) { return String(x || '').trim(); }), b = p.sample;
     return a.length === b.length && a.every(function (x, i) { return sameRaw(x, b[i]); });
@@ -6349,6 +7302,8 @@
   function showView(name, focusTab, fromTree) {
     if (!treeReady()) name = 'practice';
     var was = tree.view;
+    raCancel();   // "Read aloud" stops when the tab switches
+    glClose(false);   // a math word's open card closes too
     tree.view = name;
     ['practice', 'tree'].forEach(function (v) {
       var tab = $('view-tab-' + v), on = v === name;
@@ -6611,11 +7566,13 @@
       // naming the skills (Part B): this visit's count for the node (a close pick counts half)
       if (v.named > 0) el.appendChild(h('p', { class: 'tree-named', 'data-named': nmNumber(v.named) }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-node', { n: nmNumber(v.named) })));
     }
-    if (sk.studentDescription) el.appendChild(h('p', { text: skillDescription(sk) }));
+    // the skill's description: its math words can be tapped ("range" is the data meaning for a statistics skill)
+    if (sk.studentDescription) el.appendChild(glMark(h('p', { class: 'tree-desc', id: 'tree-desc', text: skillDescription(sk) }), glReady() && GL.dataSkill(sk)));
     var list = function (title, ids, none) { return h('div', null, h('h4', { text: title }), ids.length ? goList(ids) : h('p', { text: none })); };
     el.appendChild(h('div', { class: 'tree-details__lists' }, list(t('tree-needs'), n.prerequisites, t('tree-needs-none')), list(t('tree-opens'), n.needs, t('tree-opens-none'))));
     cameUpBox(el, n.id);
     whichTreeBox(el, n.id);
+    findTreeBox(el, n.id);   // "Find the mistake" (six improvements, Part 1, item 3)
     ctTreePanel(el, n.id);   // the "same pan vs both pans" balance of the config example (Part 2, item 4)
     if (tree.tutor && v) el.appendChild(tutorDetails(n, v));
     if (!tree.review) return;
@@ -6729,9 +7686,10 @@
     var log = tree.nextLog || {}, moves = Object.keys(log).sort(function (a, b) { return log[b] - log[a]; });
     el.appendChild(h('h4', { text: '“What’s next?” this visit, by move' }));
     el.appendChild(h('p', { text: moves.length ? moves.map(function (m) { return (window.StepCheckMoves || []).filter(function (x) { return x.id === m; }).map(function (x) { return x.name; })[0] + ' × ' + log[m]; }).join('; ') : 'Not used yet this visit.' }));
-    var hc = hoCard({ id: 'ho-card-tutor' });   // the teacher hand-off card, the same as behind "Show your teacher" (Part 2, item 1)
+    var hc = hoCard({ id: 'ho-card-tutor', full: true });   // the teacher hand-off card with every row open (behind "Show your teacher" the same rows sit under Details)
     if (hc) el.appendChild(hc);
     whichTutorRows(el);
+    findTutorRows(el);
   }
 
   // The words written in shell.html: elements carry data-i18n (text), data-i18n-aria and data-i18n-alt.
@@ -6746,6 +7704,8 @@
   function setLang(next) {
     if (next === lang || !T[next]) return;
     lang = next;
+    raCancel(); raLook(false);   // "Read aloud" stops, and the voices are looked at again for the new language
+    glClose(false);   // a math word's open card closes: its words are in the other language
     if (state.hint && state.hint.ctl) state.hint.ctl.abort();
     applyStaticText(); renderKeys(); renderAiPill(); renderClassBar();
     // Built-in hints are rebuilt in the new language; AI hints stay as written and the next one uses the new language.
@@ -6783,7 +7743,7 @@
     $('btn-add').addEventListener('click', function () { addCopiedLine(state.lines.length - 1); });
     $('btn-sample').addEventListener('click', function () {
       var p = practice(state.problemId);
-      if (!p || state.topic === 'custom' || state.topic === 'path' || state.topic === 'which') return;
+      if (!p || state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find') return;
       resetWork(p.sample, true);
       renderAll();
     });
@@ -6803,6 +7763,8 @@
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') reportAttempt('unfinished', true); });
     window.addEventListener('pagehide', function () { reportAttempt('unfinished', true); });
     lang = startLang();
+    initSpeak();   // "Read aloud": the device's voices are looked for now, and the buttons show when one can read the page
+    initGloss();   // "math words you can tap": Escape and a tap outside close the open card
     $('lang-toggle').addEventListener('click', function () { setLang(lang === 'es' ? 'en' : 'es'); });
     applyStaticText();
     renderKeys();

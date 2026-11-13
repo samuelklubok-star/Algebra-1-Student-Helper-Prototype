@@ -67,7 +67,9 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `src/strings.js` – every student-facing word in English and Spanish, plus Spanish
   engine messages, mistake hints and word-problem stories. UMD (`window.StepCheckStrings`).
   The language comes from `?lang=` or the browser and is not stored. The AI coach
-  answers in the chosen language; the teacher view stays in English.
+  answers in the chosen language; the teacher view stays in English. The six improvements' words (Part 1): the `find-`
+  keys ("Find the mistake"), the `speak-` keys and `how-speak` ("Read aloud") and the `gl-` keys (math words you can
+  tap); the glossary's own words, meanings and examples are data (`data/glossary.json`), checked by the same wording test.
 - `src/app.js` – page logic and the `AI` adapter. Vanilla JS; build DOM with
   `h()` and `textContent`. Never put student input or AI output in `innerHTML`. Its explore
   section shows the "Explore with pictures" panel in step 2 and carries out `src/explore.js`'s
@@ -196,6 +198,9 @@ the student fixes it themselves. See `README.md` for the full picture and
   and `test/e2e.js`). `src/app.js`'s skill-tree section mounts it (`treeMount`, switching tabs only hides and shows, so work
   is never lost), fills the drawer with the page's own panel (`renderTreeDetails`), adds its marks to each skill
   (`treeDecorate`) and the missions and today's quest as markers (`treeMarkers`), and keeps the English-only map review.
+  Six improvements, Part 1: `game.xp.find` (the XP for a slip line found on the first tap), `progress.findCountsAsSolve`
+  (false: a "Find the mistake" round never counts toward done) and `handoff.short` (the short teacher card: how often a
+  mistake must come up to be named, how many are named, how many skills to recheck are named).
 - `src/tree-explorer.js`, `src/tree-explorer-config.js`, `src/tree-explorer.html`, `src/tree-explorer.css` – the skill tree
   explorer (`dist/tree-explorer.html`): a clickable audit mockup of a redesigned skill tree from the real map, everything
   open. Not the student app and linked from no page (noindex; the owner publishes it for teachers). `model(data)` (plain
@@ -256,7 +261,14 @@ the student fixes it themselves. See `README.md` for the full picture and
   came up and how many were fixed alone, the deepest hint rung, full solutions, flags and one suggested teacher move
   from the `handoff` table of `src/tree-config.js`; `recheck`, the skills done today, for the teacher's paper check
   another day); the page shows it behind "Show your teacher" in the session summary and always in the tutor view
-  (English, memory only). (item 3) The done rule also needs one clean solve that is *varied* (from the mixed set of
+  (English, memory only). The card behind "Show your teacher" stays short: `handoff().short` gives at most five items
+  (finished alone and with help; `exit`, the exit question's result, a slot "Today's session" fills through
+  `extra.exit`; `focus`, the one skill that most needs the teacher with its move, the top flagged row or else the
+  check-up's first Start here skill; mistakes that came up twice or more; the first skills to recheck; the numbers are
+  `handoff.short` in `src/tree-config.js`), and `hoCard` puts the rows by skill, the full check-up row and the line to
+  copy under "Details", a native `<details>` that starts closed. A new feature adds at most one clause under Details;
+  full rows go only in the tutor view (`hoCard({ full: true })`). `test/e2e.js` `E2E_ONLY=handoff` checks it at 320 px.
+  (item 3) The done rule also needs one clean solve that is *varied* (from the mixed set of
   "Which move comes first?", or a first move unlike the one of the last problem solved, any skill:
   `StepCheckWhich.firstMoveOf`, the student's move else the problem's own from the "What's next?" plan, so every bank
   problem has one and all 141 skills can be done by practice, which `test/progress.js` walks) and one that is
@@ -347,6 +359,58 @@ the student fixes it themselves. See `README.md` for the full picture and
   mastery rule, `view()` and `teacherSummary()`.
   Numbers: the `which` section of `src/steps-config.js`. UMD (`window.StepCheckWhich`), plain ES5. Tested by
   `test/which.js` and `test/e2e.js`.
+- `src/find.js` – "Find the mistake" (six improvements, Part 1, item 3): a bank problem's planted sample shown as "a
+  student's work". `item(problem, opts)` says whether a problem is offered and why not (the engine names the planted
+  mistake, never "other" or "arithmetic"; the first flagged line is the planted line; at least `minLines` lines; every
+  line before the slip checks out; two other catalog labels from the main skill's `commonMistakes`, or failing that the
+  skills directly under it, that are fair: not mapped from the flagged line's tags, not on the hand-checked
+  `find.confusable` lists, not in `find.notChoices`; labels, hint and line numbers pass the leak guard in English and,
+  with `opts.es`, Spanish; a corrected line the engine accepts): 443 items in 82 skills today (`node test/find.js`
+  prints the table). `find.loose` may also name one problem by its id. `has()`, `pick()`, `choices()`, `checkFix()` (the
+  typed line after the lines before the slip, by `StepCheck.check`; a line that only says an earlier line or the problem
+  again, as written or with the sides of its equation swapped, is "same": not a fix and not a try), `fresh()` (a bank problem of the same skill whose worked solution uses the same move),
+  `offered(status, solves)` (working, done or ready for a refresh, or one solve this visit), and a pure
+  `init / step / view / record` flow: tap the line (two taps on other lines: the slip line is marked), pick what
+  happened (one more try, then shown), "What should line n have done?" (the page counts the words; the words never
+  reach the module), the fix (`fixTries` tries or "Show me how": the slip line and the corrected line side by side with
+  their move name: `item.moveName`, the hand-checked `find.moveNames` entry where the planner's reading does not fit the
+  step, else `item.move`, which always finds the fresh problem), then one fresh problem. `init(item, { again: true })`
+  is a round on an item the page showed earlier in the visit: finding its line is not "spotted" (no effect, no XP) and
+  `teacherSummary()` leaves the row out of its counts ("seen before this visit"). `view()` holds the corrected line only once the fix step is over: the page
+  draws from it and never from `state.item`. Numbers and the hand-checked lists: the `find` section of
+  `src/steps-config.js`. UMD (`window.StepCheckFind`), plain ES5. `src/app.js`'s "Find the mistake" section (`FM`,
+  `FMS`) shows its Practice topic (the skills offered, filled a few per turn; the round in place of the sheet) and the
+  box in a skill's drawer (`findTreeBox`: the button, or a kind line before the skill is practiced; "Spotted it: n"),
+  runs every word shown before the fix through `StepCheck.leakCheck` again (`fmSafe`), gives `game.xp.find` XP and
+  "Spotted it" only when the first tap was the slip line of an item not played before this visit (`FMS.played`: an
+  item that comes round again is practice only, and never a solve), shows the mistake's picture card or the skill's picture after
+  the fix (`fmPicture`), opens the fresh problem on an empty sheet, and never counts a round toward done unless
+  `progress.findCountsAsSolve` (`src/tree-config.js`, default false) is true. A round runs no check of the sheet, so
+  the class totals hear nothing. Teacher text: one clause under the hand-off card's Details (`findTeacherClause`) and a
+  row per round in the tutor view (`findTutorRows`); ids, catalog labels and counts, memory only. Tested by
+  `test/find.js` and `test/e2e.js` (4w, `E2E_ONLY=find`).
+- `src/speak.js` – "Read aloud" (six improvements, Part 1, item 1): the words to speak and the choice of a voice, as a
+  pure module. `say(text, lang)` turns a text with math into words in English or Spanish ("3x² − 5 ≤ 7" → "3 x squared
+  minus 5 is less than or equal to 7"; the reading choices are one line each in `WORDS` at the top), adding only words
+  from its own short list, so it can say nothing that is not in the text; `parts()` cuts a long text at sentence ends;
+  `pickVoice(voices, lang)` returns only a voice whose `localService` is exactly `true`, of the page's language (the
+  `speech.prefer` order), or null; `canSpeak()`, `isLocal()`, `plan(text, lang, voices)` (voice, tag, rate, pieces, or
+  null: stay silent). Its numbers are the `speech` section of `src/steps-config.js` (rate 0.9, `voiceWaitMs`,
+  `maxChars`, `prefer`). UMD (`window.StepCheckSpeak`), plain ES5, no DOM, speech, storage, clock or network.
+  `src/app.js`'s "Read aloud" section (`RA`, `raPress`, `raSlot`) is the only code that touches `speechSynthesis`: one
+  button per card (the problem line, the coach box's newest hint or message, the example panel, the check-up card, the
+  "Find the mistake" sheet: the problem, the numbered lines, the step's question, the three choices while one is
+  picked and the hint once it is open; none in the problem list or on the student's lines; the warm-up and the unlock
+  check have no button), each with its own words
+  (`speak-` keys); a press reads `say()` of the words the card shows, taken from the page itself (`RA_TEXT`), a second
+  press stops. The privacy rules are rules: never `speak()` without an explicit voice whose `localService` is true,
+  checked again right before speaking; voices looked at on `voiceschanged`, after `speech.voiceWaitMs` and on every
+  press; with no device voice no button and one line under the problem (`speak-no-voice`), plus `how-speak` in the help
+  text; `cancel()` before every speak and when the card changes (`raWatch`), the tab or the language switches, Check
+  runs or the page is hidden. Nothing is stored or sent. Tested by `test/speak.js` and `test/e2e.js` (4x,
+  `E2E_ONLY=speak`, with a mocked `speechSynthesis`: headless Chromium has no voices; every other browser check runs
+  with no speech in the browser, `NO_SPEECH` in `newPage`, so the "needs a voice" line is there from the start and
+  never appears in the middle of a check).
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
   (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
   tests it with the API mocked. Also serves `/teacher` and the `/api/class` routes.
@@ -356,12 +420,17 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `src/teacher.html`, `src/teacher.js`, `src/teacher.css` – the teacher page (make a
   class code, 7/30-day totals, delete all). English only, like the teacher view.
 - `docs/privacy/` – privacy review of the dashboard and a data-privacy agreement
-  template. Update the review when the dashboard collects or shows anything new.
+  template. Update the review when the dashboard collects or shows anything new, and for every new feature: one
+  paragraph on what stays in the page's memory and what is sent (the six improvements' Part 1 has one each for "Find the
+  mistake", "Read aloud", the math words you can tap and the short hand-off card).
 - `build.js` – builds `dist/algebra-step-checker.html` (Claude Artifact; with the pictures, explore, fading and
   click-record code inline, each skill's prerequisites as `window.StepCheckSkillPrereqs`, and the skill tree with the
   whole skill map as `window.StepCheckSkillMap`, drawn by `src/tree-explorer*.js`/`.css` in student mode), `dist/standalone.html`, `dist/teacher.html`, `dist/pictures-dev.html` (it copies
   the math.js `<script>` line from `src/shell.html`) and `dist/tree-explorer.html` (no math.js). `dist/` is committed; rebuild
-  before committing.
+  before committing. Six improvements, Part 1: the student page also carries `src/speak.js`, `src/glossary.js` and
+  `src/find.js` inline (after `src/steps-config.js` and `src/steps.js`, which they read) and `data/glossary.json` as
+  `window.StepCheckGlossaryData` (without the file's `about` note). `test/size.js` then checks the page's size against
+  `test/size-budget.json`: a commit that grows the page on purpose re-records it (`node test/size.js --record`).
 - `test/cases.js`, `test/run.js`, `test/terms-check.js` – engine tests (terms-check.js
   holds the rules every `StepCheck.terms()` result must keep; `cases.js` also holds the
   `rewrite` hand cases, and `run.js` fuzzes `StepCheck.rewrite`); writes `test/REPORT.md`. A case's
@@ -396,6 +465,45 @@ the student fixes it themselves. See `README.md` for the full picture and
   and freeze days, abilities, the rocket (helped solves at half weight), bosses (original, finished by the engine), the
   quest, the XP kinds (never zero, never taken away), ES5. `test/which.js` – "Which move comes first?" in Node (in
   `npm test`): S1–S10 verified by the engine, the bins, the state machine, the unlock rule, mixed sets, `moveTaken`, `firstMoveOf`.
+- `test/find.js` – "Find the mistake" in Node (in `npm test`, about 25 seconds): every offered item checked again
+  without the module (first flagged line = the planted line, the planted mistake named, the choices real, different and
+  fair), every fix path through the engine, the fresh problem's move, scripted and random rounds, the leak guard on
+  every message, label, hint and page word in English and Spanish, the teacher rows (ids and counts only), the words
+  (every `find-` key of `src/strings.js`), ES5. Prints the per-skill table.
+- `test/speak.js` – reading math as words in Node (in `npm test`, about 4 seconds): 164 English and 152 Spanish table
+  cases, every spelling the engine reads and every key of the math keyboard, every text of the app read in its
+  language (never thrown, empty or with a raw symbol; only words and digits from the text), 20,000 random strings,
+  and the voice choice (never a voice that is not on the device, never another language), ES5.
+- `src/glossary.js`, `data/glossary.json` – "Math words you can tap" (six improvements, Part 1, item 2): 46 terms in
+  English and Spanish, each with the forms that match, a one-sentence meaning and a tiny example ("range" has two
+  entries: the data meaning and the function meaning). `mark(text, lang, {data, seen})` cuts one block of text into
+  pieces, `{text}` or `{text, term}`, that always join back to the text: whole words only, the longest term first, the
+  first time a term is written, at most `glossary.perBlock` (2) a block, never against math, and a word that is also
+  everyday language only when the words around it fit (the `near` / `avoid` / `needs` / `skip` lists are data in the
+  file). `safeEntry(id, lang, problem, {leak, shown})` gives the card's words with the example only when it is safe next
+  to the problem: it passes `StepCheck.leakCheck` (also with its letter changed to the problem's), does not look like the
+  problem (`glossary.alike`), does not state a result that is the problem's whole answer (the term's `gives` list in the
+  data file, `alike.answer`: "crosses the x-axis at (2, 0)" is held back next to a problem whose answer is x = 2), and
+  the problem is not answered with a word or a choice (then no example for any term, so
+  a missing example never points at the answer). `dataProblem()` / `dataSkill()` say when "range" is the data meaning.
+  The numbers are the `glossary` section of `src/steps-config.js`. UMD (`window.StepCheckGlossary`, the data as
+  `window.StepCheckGlossaryData`, inlined by `build.js` without the file's `about` note), plain ES5, no DOM, storage,
+  clock or network. `src/app.js`'s "math words you can tap" section: `glMark(el, data)` turns the math words of a block
+  already on the page into buttons (`.gl-term`: the name is the word as written, so the sentence reads the same and
+  "Read aloud" reads it whole) in the problem line, a story, a hint (the AI coach's too, as text pieces), the coach's
+  message over the box, the check-up's and the unlock check's question, the warm-up, the "Find the mistake" problem and
+  the skill's description in the tree's drawer; never in another button, a choice, a title or the student's lines.
+  `glOpen` shows one card (`#gl-pop`, a labeled dialog in the page's flow right under the block, so it covers no line
+  and fits 320 px), `glEntry` checks the example against every problem open right now (`glProblems`: the Practice tab's,
+  a warm-up's, the check-up's, an unlock question's), and Close, Escape, a tap outside, a second press, Check, a new
+  problem, the tab or the language close it, with the focus back on the word. Words: `gl-` keys. Nothing is stored or
+  sent. `scripts/glossary-count.js` counts the math words in everything students read (the list was chosen from it).
+  Tested by `test/glossary.js` and `test/e2e.js` (4y, `E2E_ONLY=gloss`); the older browser checks step over the dotted
+  words when they press Tab (`tabKey`).
+- `test/glossary.js` – the glossary in Node (in `npm test`, about 20 seconds): the list against the count, every form
+  found, `mark()` over every text of the app (pieces join back, at most two a block, never in math), the context rules,
+  the two meanings of "range", every bank problem × every term for the examples (leak guard, look-alike, word answers),
+  the wording rules on every meaning and example in both languages, ES5.
 - `test/e2e.js` – Playwright browser tests with a mock of Claude's `sample` capability;
   also the teacher page, the pictures dev page (counts, labels, contrast, forced colors) and the
   explore panel (mouse, keyboard only, Spanish, phone, nothing stored or sent) and the picture cards for
@@ -426,9 +534,24 @@ the student fixes it themselves. See `README.md` for the full picture and
   a naming left open keeping it; at once when naming isn't offered; help counting for none; nothing stored or sent)
   and the skill tree explorer (the map and each branch against the model,
   keyboard only, problems, standards, the student preview, notes, 320 to 1280 px, dark, forced colors, Spanish).
+  Six improvements, Part 1: the short teacher card (`E2E_ONLY=handoff`: five items or fewer at 320 px, "Details" by
+  keyboard, nothing stored or sent), "Find the mistake" (section 4w, `E2E_ONLY=find`: a round by keyboard only, in
+  Spanish at 320 px, dark and forced colors, the line numbers' contrast, an item that comes round again, a line typed
+  again, nothing on screen holding the corrected line before the fix, the teacher clause and tutor rows, nothing stored
+  or sent), "Read aloud" (section 4x, `E2E_ONLY=speak`: a mocked `speechSynthesis` whose default voice is remote, every
+  utterance with a device voice, no button and one line with remote voices only, a second press stops, cancel on Check,
+  a new card, the tab and the language, Spanish at 320 px) and the math words (section 4y, `E2E_ONLY=gloss`: open and
+  close by keyboard, mouse, Escape and a tap outside, the example held back, words on neighbouring lines, never in
+  another button or the student's lines, Spanish, 320 px, forced colors). Every other check runs with no speech in the
+  browser (`NO_SPEECH`) and presses Tab through `tabKey`, which steps over the dotted words.
 - `test/wording.js` – every student-facing string in both languages (strings, hints, stories, examples, warm-ups,
   engine messages): at most two sentences (a story at most three plus the question), never "wrong", "incorrect" or
-  "failed", a line pointed at is named by its number. In `npm test`.
+  "failed", a line pointed at is named by its number; the new features' keys (`NEW_KEYS`: `find-`, `speak-`, `gl-`, `how-speak`,
+  and the meanings and examples in `data/glossary.json`) never say "test"
+  or "score" either. In `npm test`.
+- `test/size.js`, `test/size-budget.json` – the size budget (in `npm test`): prints `dist/standalone.html`'s raw and
+  gzipped size and fails when the raw size is more than `allowKB` (50) over the recorded one. A commit that grows the
+  page on purpose runs `node test/size.js --record` after the build and says so in its message.
 - `test/real/` – real-work test set: anonymized student work in `work/*.json`
   (format and privacy rules in its `README.md`); `run.js` writes `REPORT.md`.
   No names or personal details in these files, ever.
@@ -459,6 +582,11 @@ the student fixes it themselves. See `README.md` for the full picture and
   `src/app.js`'s "What's next?" section shows the four levels (`state.next`, `renderNextPanel`), the gentle offer
   (`nextIdleArm`), copy-down lines (`addCopiedLine`; an unchanged copy isn't checked), the phone keyboard ("More keys")
   and graded practice sets (`gradedProblems`). UMD (`window.StepCheckSteps`, `window.StepCheckStepsConfig`), plain ES5.
+  `src/steps-config.js` is also the one config file for the six improvements' Part 1: its `find` section ("Find the
+  mistake": the tries, when it is offered, the hand-checked lists `confusable`, `notChoices`, `loose` and `moveNames`,
+  which a teacher should confirm), its `speech` section ("Read aloud": the rate, the wait for voices, the piece length,
+  the voice order) and its `glossary` section (dotted words per block, the data meaning of "range", when an example is
+  held back). Never hard-code one of these in `src/find.js`, `src/speak.js`, `src/glossary.js` or `src/app.js`.
   The owner's review (October 2026): a letter in an exponent is never the quadratic formula (undo the number in front,
   then `rewrite-form` or `read-table`; finished when the letter is alone); an Evaluate problem starts with `substitute`
   on the expression alone, the letter marked (the page drops "for x = …" from the marked line), with multiply-signed,
@@ -584,7 +712,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
-  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js` and `src/examples.js` stay plain ES5 (`var`, `function`).
+  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js` and `src/glossary.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.

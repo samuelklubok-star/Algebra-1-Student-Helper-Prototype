@@ -387,7 +387,7 @@
   }
 
   // The teacher hand-off card (Algebra 1 plan, Part 2, item 1): one row per node touched this visit, as plain data.
-  //   handoff(cat, state, extra, { today, config }) -> { rows, recheck, totals, checkup }
+  //   handoff(cat, state, extra, { today, config }) -> { rows, recheck, totals, checkup, short }
   //   extra (what the page keeps outside the record, ids and counts only):
   //     cameUp:  { nodeId: { mistakeId: { n, alone, home } } }   mistakes that came up while working on the node (home: the
   //              mistake's home skill when it differs from the node)
@@ -395,6 +395,7 @@
   //     rapid:   { nodeId: count }                               hint rungs asked less than handoff.rapidHints.seconds after the one before
   //     units:   { skillId: unit }                               each skill's unit (for the prerequisite gap)
   //     checkup: { right, credited, startHere }                   the quick check-up's row (step N; checkupRow below)
+  //     exit:    { id, ok }                                       the exit question's result (a slot for Part 2; shortCard below)
   //   A row: { id, alone, helped, flagged, mistakes: [{ id, n, alone }], deepest (0..rungs: the deepest hint rung asked),
   //   fulls (full solutions shown), flags: [codes], suggest: code, and on a node named this visit (Part B) named: { match,
   //   close, different, notsure, score, pairs: [{ picked, move, seen }] } }. Flags: 'stuck' (the record's stuck mark, set by the
@@ -469,8 +470,48 @@
     // the rows a teacher should see first: flagged nodes, then the most help and mistakes
     var weight = function (row) { var n = 0; for (var j = 0; j < row.mistakes.length; j++) n += row.mistakes[j].n; return row.flags.length * 100 + row.helped * 3 + n * 2 + row.deepest; };
     rows = rows.map(function (row, idx) { return { row: row, idx: idx }; }).sort(function (a, b) { return (weight(b.row) - weight(a.row)) || (a.idx - b.idx); }).map(function (x) { return x.row; });
-    return { rows: rows, recheck: recheck, totals: { alone: aloneKeys.length, helped: helpedKeys.filter(function (key) { return !has(aloneKeys, key); }).length },
-      checkup: checkupRow(cat, state, X.checkup, H, recheck) };
+    var totals = { alone: aloneKeys.length, helped: helpedKeys.filter(function (key) { return !has(aloneKeys, key); }).length };
+    var checkup = checkupRow(cat, state, X.checkup, H, recheck);
+    return { rows: rows, recheck: recheck, totals: totals, checkup: checkup, short: shortCard(cat, H, rows, recheck, totals, checkup, X.exit) };
+  }
+  // The closed card (Reviewer 5, point B: "the hand-off card stays short"): the at most five items a teacher reads first,
+  // as plain data. The page puts everything else (the rows, the full check-up row, the line to copy) under "Details".
+  //   short: { totals, exit, focus, repeats, repeatsMore, recheck, recheckMore, items }
+  //   1 totals   { alone, helped }: problems finished alone and with help (always shown)
+  //   2 exit     the exit question's result, or null. A NAMED SLOT: nothing sets it yet. "Today's session" (Part 2)
+  //              passes extra.exit = { id: the session's target skill, ok: true | false, as first checked } and it comes
+  //              back here as { id, ok }; anything else (no id in the catalog, no true / false) is null.
+  //   3 focus    the ONE skill that most needs the teacher, or null: the top flagged row { id, source: 'flagged', flags,
+  //              move }, or, when no row is flagged, the check-up's first Start here skill { id, source: 'checkup',
+  //              reason, from, move }
+  //   4 repeats  [{ id, n, alone }]: mistakes that came up short.repeatMistake.times or more this visit, every skill
+  //              together, most often first, at most .show of them (repeatsMore counts the rest; an id in .skip never)
+  //   5 recheck  the first short.recheck.show ids of `recheck` (recheckMore counts the rest; always shown, "none yet")
+  //   items      how many of the five the closed card shows: totals and recheck always, the others when they hold something
+  function shortCard(cat, H, rows, recheck, totals, checkup, exit) {
+    var S = H.short || {}, RM = S.repeatMistake || {}, RC = S.recheck || {}, skip = RM.skip instanceof Array ? RM.skip : [];
+    var cap = function (list, n) { return typeof n === 'number' && n >= 0 ? list.slice(0, n) : list.slice(); };
+    var focus = null, byId = {}, order = [], repeats = [], i, j;
+    for (i = 0; i < rows.length && !focus; i++) if (rows[i].flags.length) focus = { id: rows[i].id, source: 'flagged', flags: rows[i].flags.slice(), move: rows[i].suggest };
+    if (!focus && checkup && checkup.starting.length) {
+      var st = checkup.starting[0];
+      focus = { id: st.id, source: 'checkup', reason: st.reason, from: st.from, move: st.move };
+    }
+    for (i = 0; i < rows.length; i++) for (j = 0; j < rows[i].mistakes.length; j++) {
+      var m = rows[i].mistakes[j];
+      if (has(skip, m.id)) continue;
+      if (!byId[m.id]) { byId[m.id] = { id: m.id, n: 0, alone: 0 }; order.push(m.id); }
+      byId[m.id].n += m.n;
+      byId[m.id].alone += m.alone;
+    }
+    for (i = 0; i < order.length; i++) if (typeof RM.times === 'number' && byId[order[i]].n >= RM.times) repeats.push({ item: byId[order[i]], idx: i });
+    repeats = repeats.sort(function (a, b) { return (b.item.n - a.item.n) || (a.idx - b.idx); }).map(function (x) { return x.item; });
+    var shownRepeats = cap(repeats, RM.show), shownRecheck = cap(recheck, RC.show);
+    var ex = exit && typeof exit.id === 'string' && cat.byId[exit.id] && typeof exit.ok === 'boolean' ? { id: exit.id, ok: exit.ok } : null;
+    return { totals: { alone: totals.alone, helped: totals.helped }, exit: ex, focus: focus,
+      repeats: shownRepeats, repeatsMore: repeats.length - shownRepeats.length,
+      recheck: shownRecheck, recheckMore: recheck.length - shownRecheck.length,
+      items: 2 + (ex ? 1 : 0) + (focus ? 1 : 0) + (shownRepeats.length ? 1 : 0) };
   }
   // The check-up row (step N): what the quick check-up found, kept neutral (the student shows the card). extra.checkup =
   // { right: [ids asked and answered right], credited: [ids credited from them], startHere: [{ id, reason }] } (memory

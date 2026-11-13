@@ -655,8 +655,17 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .ho-rows .tree-go { width: auto; }
 .ho-row__words { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
 .ho-rows li[data-flags]:not([data-flags=""]) .tree-go { border-left: 4px solid var(--pen); }
+/* the short card (behind "Show your teacher"): at most five items, then "Details", a native <details> that starts closed */
+.ho-short { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+.ho-short li { overflow-wrap: anywhere; }
+.ho-short li[data-item="focus"] { border-left: 4px solid var(--pen); padding-left: .5rem; }
+.ho-details { border-top: 1px solid var(--rule); }
+.ho-details > summary { min-height: 44px; box-sizing: border-box; padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--ink); }
+.ho-details > * + * { margin-top: .45rem; }
+.ho-details h4 { font-size: .88rem; margin-bottom: 0; color: var(--ink-2); }
+.ho-details .ho-copy, .ho-details p { overflow-wrap: anywhere; }
 #ho-close { align-self: flex-start; }
-@media (forced-colors: active) { .ho-card { border-color: CanvasText; } .ho-rows li[data-flags]:not([data-flags=""]) .tree-go { border-left-color: Highlight; } }
+@media (forced-colors: active) { .ho-card { border-color: CanvasText; } .ho-rows li[data-flags]:not([data-flags=""]) .tree-go, .ho-short li[data-item="focus"] { border-left-color: Highlight; } .ho-details { border-top-color: CanvasText; } }
 /* "Which move comes first?" (Algebra 1 plan, part 2, item 2): the sort, the reason, mixed practice, the move picker over the
    sheet and the small box on a tree node. Status shows as an icon and words, never color alone. */
 .which { display: flex; flex-direction: column; gap: .8rem; margin-top: .9rem; }
@@ -696,6 +705,110 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   .which-fb { border-left-color: CanvasText; }
   .which-pick, .which-item, .tree-which { border-color: CanvasText; }
   .which-item__st .which-ico { border-color: CanvasText; }
+}
+/* "Read aloud" (six improvements, Part 1, item 1): one button per card, at least 44 px tall, a speaker and its own
+   words; while its card is read the words say "Stop reading" and the icon is a square (never color alone). The note
+   on the first press and the line for a device with no voice of its own are plain small text. */
+.speak { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .75rem; margin: 0; }
+.speak-btn { min-height: 44px; border-color: var(--rule); color: var(--ink); font-family: var(--font-body); font-size: .95rem; text-align: left; }
+.speak-btn__ico, .speak-btn .ico { display: inline-grid; flex: none; }
+.speak-btn .ico svg { width: 1.25rem; height: 1.25rem; }
+.speak-btn[data-speaking="true"] { border-color: var(--pen); box-shadow: inset 0 0 0 1px var(--pen); background: var(--pen-soft); }
+.speak-note, .speak-none { margin: 0; }
+.speak-area { display: flex; flex-direction: column; justify-content: center; gap: .3rem; min-height: 44px; margin-top: -.35rem; }
+@media (forced-colors: active) { .speak-btn { border-color: CanvasText; } .speak-btn[data-speaking="true"] { border-color: Highlight; box-shadow: none; } }
+
+/* "Math words you can tap" (six improvements, Part 1, item 2): a math word inside a sentence is a button that looks
+   like the text around it, with a dotted underline. Its box is 44 px tall or more (padding above and below, taken
+   back by the same margin, so the lines of the sentence stay where they are). Open, its underline is solid and its
+   card sits right under the block, in the flow of the page: it covers nothing and is as wide as a phone allows. */
+.gl-term { display: inline-block; min-height: 44px; padding: 12px 2px; margin: -12px -2px; border: 0; border-radius: 6px; background: none; font: inherit; letter-spacing: inherit; color: inherit;
+  text-align: inherit; white-space: normal; overflow-wrap: anywhere; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* positioned (no z-index), so a word's letters sit above the see-through padding of a dotted word on the line above or
+   below (each button is about 50 px tall on a 26 px line): a tap on the letters always opens that word's own card */
+.gl-term__w { position: relative; border-radius: 3px; text-decoration: underline dotted var(--pen); text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.gl-term:hover .gl-term__w, .gl-term[aria-expanded="true"] .gl-term__w { background: var(--pen-soft); }
+.gl-term[aria-expanded="true"] .gl-term__w { text-decoration-style: solid; }
+.gl-term:focus-visible { outline: none; }
+.gl-term:focus-visible .gl-term__w { outline: 3px solid var(--pen); outline-offset: 2px; }
+.gl-pop { display: block; width: 100%; max-width: min(22rem, 100%); margin: .45rem 0 .6rem; padding: .7rem .85rem .35rem; border: 1px solid var(--rule); border-left: 4px solid var(--pen); border-radius: var(--radius);
+  background: var(--sheet); box-shadow: var(--shadow); color: var(--ink); font-family: var(--font-body); font-size: 1rem; font-weight: 400; line-height: 1.5; text-align: left; overflow-wrap: anywhere; }
+.hint > .gl-pop { grid-column: 1 / -1; }
+.gl-pop p { margin: 0 0 .35rem; color: var(--ink); font-size: 1rem; }
+.gl-pop .gl-pop__title { font-weight: 700; }
+.gl-pop__tag { font-weight: 700; color: var(--ink-2); }
+.gl-close { min-height: 44px; margin-left: -.7rem; }
+@media (forced-colors: active) {
+  .gl-term { forced-color-adjust: none; background: transparent; color: CanvasText; }
+  .gl-term__w { text-decoration-color: LinkText; background: transparent !important; }
+  .gl-term:focus-visible .gl-term__w { outline-color: Highlight; }
+  .gl-pop { border-color: CanvasText; }
+}
+/* "Find the mistake" (six improvements, Part 1, item 3): a student's work in the topic's body, the steps under it, and
+   the box in a skill's drawer. Every control is at least 44 px tall; a mark is words (and a sign) as well as color. */
+.find { display: flex; flex-direction: column; gap: .7rem; margin-top: .9rem; min-width: 0; }
+.find-title { font-size: 1.15rem; }
+.find-title:focus, .find-step:focus, .find-hint:focus { outline: none; }
+.find-title:focus-visible, .find-step:focus-visible, .find-hint:focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }
+.find-lede, .find-intro { color: var(--ink-2); }
+.find-problem { margin: 0; }
+.find-skill { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 .3rem; }
+.find-skill__n { color: var(--ok); font-weight: 700; }
+.find-step { margin: .4rem 0 0; font-family: var(--font-display); font-size: 1.08rem; text-wrap: balance; }
+.find-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+.find-line { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: center; gap: .1rem .6rem; width: 100%; min-height: 44px; padding: .5rem .8rem; text-align: left;
+  border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); font-size: 1.12rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+button.find-line { cursor: pointer; }
+button.find-line:hover:not([aria-disabled="true"]) { border-color: var(--ink-3); }
+button.find-line[aria-disabled="true"] { cursor: default; }
+/* --ink-2: the number is how a line is found (every message names "line n"), so it reads at 4.5:1 or better, on the
+   marked slip line too */
+.find-line__no { font-family: var(--font-hand); font-size: 1.3rem; color: var(--ink-2); text-align: center; }
+.find-line__mark { grid-column: 2; font-size: .88rem; font-weight: 700; color: var(--ink-2); }
+.find-line[data-mark="slip"] { border: 2px solid var(--mark); background: var(--mark-soft); box-shadow: inset 4px 0 0 var(--mark); }
+.find-line[data-mark="slip"] .find-line__mark { color: var(--warn); }
+.find-line[data-mark="checks-out"] .find-line__mark { color: var(--ok); }
+.find-msg { margin: 0; padding: .5rem .75rem; border-left: 4px solid var(--pen); background: var(--pen-soft); border-radius: 6px; }
+.find-msg.is-yes { border-left-color: var(--ok); background: var(--ok-soft); }
+.find-xp { font-weight: 700; color: var(--ok); }
+.find-q { font-weight: 700; margin-top: .3rem; }
+.find-choices { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+.find-choice { display: block; width: 100%; min-height: 44px; padding: .55rem .8rem; text-align: left; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); overflow-wrap: anywhere; }
+button.find-choice { cursor: pointer; font-weight: 600; }
+button.find-choice:hover:not([aria-disabled="true"]) { border-color: var(--ink-3); }
+button.find-choice[aria-disabled="true"] { cursor: default; color: var(--ink-3); border-style: dashed; }
+.find-choice__mark { font-size: .88rem; font-weight: 700; color: var(--ink-2); }
+.find-choice--still { min-height: 0; padding: .4rem .8rem; color: var(--ink-2); }
+.find-choice--still.is-right { color: var(--ink); border: 2px solid var(--ok); }
+.find-choice--still.is-right .find-choice__mark { color: var(--ok); }
+.find-words { max-width: 34rem; }
+.find-said { color: var(--ink-2); overflow-wrap: anywhere; }
+.find-fix { min-height: 44px; }
+.find-keys .key { min-width: 44px; height: 44px; }
+.find-keys .keys-toggle { height: 44px; }
+.find-actions .btn { min-height: 44px; }
+.find-hint { padding: .55rem .75rem; border: 1px dashed var(--rule); border-radius: var(--radius); }
+.find-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); gap: .6rem; }
+.find-side__col { display: flex; flex-direction: column; gap: .25rem; min-width: 0; padding: .65rem .8rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); }
+.find-side__col--slip { border: 2px solid var(--mark); background: var(--mark-soft); }
+.find-side__col--fixed { border: 2px solid var(--ok); }
+.find-side__title { font-size: .8rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); }
+.find-side__line { font-size: 1.15rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.find-side__move, .find-side__what { font-size: .92rem; color: var(--ink-2); }
+.find-picture { margin: 0; }
+.find-next { font-weight: 700; }
+.tree-find { margin-top: .9rem; padding: .7rem .9rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--pen-soft); }
+.tree-find h4 { margin: 0 0 .3rem; }
+.tree-find p { margin: 0 0 .5rem; }
+.tree-find[data-find="wait"] p:last-child { margin-bottom: 0; }
+.tree-find__n { font-weight: 700; color: var(--ok); }
+.tree-find__go { min-height: 44px; }
+.ho-find { margin: .5rem 0 0; }
+@media (forced-colors: active) {
+  .find-line, .find-choice, .find-side__col, .tree-find, .find-hint { border-color: CanvasText; }
+  .find-line[data-mark="slip"], .find-side__col--slip, .find-choice--still.is-right, .find-side__col--fixed { border-color: Highlight; box-shadow: none; }
+  .find-msg { border-left-color: CanvasText; }
+  .find-line__mark, .find-choice__mark, .find-xp, .find-skill__n, .tree-find__n { color: CanvasText; }
 }
 /* Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance in the coach box and under a tree node */
 .ct-pics { display: block; }

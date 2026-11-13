@@ -57,6 +57,11 @@
       // tree and to a sibling to mix in, the coach box leads with a picture and the warm-up, and the teacher card
       // carries the flag. A clean solve clears it; nothing else does within the visit.
       stuck: { attempts: 8, fullSolutions: 2 },
+      // "Find the mistake" (six improvements, Part 1, item 3; src/find.js): false (the default), a round never counts
+      // toward done: it is reading someone else's work, not solving. true: a round where the first tap was the slip line
+      // AND the student wrote the corrected line with no hint and without "Show me how" counts as one solve with no help
+      // of the item's main skill (its key is the bank problem's id, so the same problem solved later is not counted twice).
+      findCountsAsSolve: false,
       // A skill can be finished now when it has `problems` built-in practice problems, or `withTyped` of them and
       // typed problems reach it (StepCheckData.typedSkillIds). Any other skill is "coming soon": it never blocks the
       // skills after it (they need only what is under it), until practice for it exists.
@@ -173,7 +178,10 @@
       // Naming the skills (Part B): `named` for each skill named as the checker saw it, `namedClose` for a close pick (the
       // right move, a nearby skill on the tree), at most `namedCap` XP from naming per problem. A miss, an extra pick or
       // "I'm not sure" costs nothing.
-      xp: { attempt: 2, fixed: 10, solvedAlone: 10, solvedWithHelp: 4, skillDone: 100, quest: 50, launch: 200, named: 2, namedClose: 1 },
+      // "Find the mistake" (six improvements, Part 1, item 3): `find` for a round where the FIRST line tapped was the line
+      // with the first slip, once per round. Small on purpose (between an attempt and a solve with help); a round that
+      // needed another tap or had the line marked earns none, and nothing is taken away.
+      xp: { attempt: 2, fixed: 10, solvedAlone: 10, solvedWithHelp: 4, skillDone: 100, quest: 50, launch: 200, named: 2, namedClose: 1, find: 3 },
       namedCap: 6,
       // A streak counts days with at least one problem solved. A freeze day covers one missed day; one is earned at
       // every `freezeEvery` days of streak, `maxFreezes` at most.
@@ -249,6 +257,17 @@
       // "Recheck on paper another day": the skills done today by these sources only (never 'code', a skill restored from a
       // save code, whatever day the code carries; never 'tutor', a skill the tutor marked done)
       recheckSources: ['practice', 'diagnostic', 'unlock-check'],
+      // The closed card (the short card a student shows a teacher; handoff().short): at most five items. Everything else
+      // (one row per skill, the full check-up row, the line to copy) sits under "Details", which starts closed.
+      short: {
+        // item 4, "mistakes that came up twice or more": a mistake id that came up `times` or more this visit (every
+        // skill together); at most `show` are named, most often first; an id in `skip` is never listed (two slips the
+        // checker could not name are not one mistake)
+        repeatMistake: { times: 2, show: 3, skip: ['other'] },
+        // item 5, "Recheck on paper another day": at most `show` skills are named on the closed card; the full list is
+        // under Details
+        recheck: { show: 3 }
+      },
       // the one suggested teacher move: the first rule that matches, in this order ('same-mistake' looks up the mistake's
       // own id first, then its own row); the codes' English words are in src/app.js (HO_MOVES)
       order: ['stuck', 'same-mistake', 'rapid-hints', 'prerequisite-gap', 'warm-up-not-cleared', 'default'],
