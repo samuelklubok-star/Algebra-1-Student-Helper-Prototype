@@ -306,6 +306,51 @@ and writes for that value. The key goes only to the coach server the script star
 browser it opens is started without the key in its environment, and the same test looks for the made-up value in the
 environment of every process the script starts. With no key it runs nothing and writes nothing.
 
+**What the report can hold.** `docs/coach-eval.md` does not exist until the owner runs the check and commits it. It
+then holds, for each of the 60 hand-written slips, its label and the coach's reply, the pass rates, and how many
+tokens the run took. It never holds the key, a student's work or a name, because none of those is ever given to the
+script. A run that is stopped halfway, or whose key is refused, writes nothing and leaves the last report as it was.
+
+## The smaller page (six improvements, Part 4, November 2026)
+
+The student page is still one file plus the math.js line. Its data (practice problems, check-up items, worked
+examples, the Regents-format questions, the skill map) is now packed inside that file and unpacked by the browser's
+own built-in tool when the page opens.
+
+**What stays in memory, for the visit only:** the unpacked data, which is the same data the page always carried. It
+is the project's own problems and words and holds nothing about a student.
+
+**What is sent:** nothing new. No data file is fetched, because the data is already in the file: the page asks for
+nothing it did not ask for before. A browser check watches every request the page makes while it starts and while a
+problem is worked.
+
+**What is stored:** nothing. The page keeps no copy of itself or of its data in the browser and sets no cookie. The
+message for a browser that is too old is words on the screen only: the page does not report which browser could not
+open it.
+
+**The server** (`server/index.js`) now sends the page compressed (gzip) to a browser that reads gzip. After the
+browser unpacks it, it is the same page byte for byte. To decide, the server reads one more line of the request
+(whether the browser reads gzip) and does not log it. Its log lines are the same as before.
+
+**The load timer and the size report** (`scripts/load-time.js`, `scripts/size-report.js`) run on the owner's own
+computer. The timer starts two servers that listen on that computer only (127.0.0.1), opens the page in a test
+browser, and closes both at the end. It uses no API key, stores nothing and sends nothing anywhere else.
+
+## The screen-reader checks (six improvements, Part 4, November 2026)
+
+**The recorded snapshots** (`test/aria/`, 22 files) list what the page gives a screen reader on 8 screens: each
+thing's kind, name and state. They were recorded from a test browser working fixed practice problems, with the work
+typed by the test. No student used that page, and the files hold no student's work, no name and no class code.
+
+**The checklist for a person** (`docs/screen-reader-checklist.md`) asks a teacher or a tester, not a student, to use
+the page with a screen reader and write down what they heard. What they send back is about the page and their device
+(the screen reader, the browser, what was read), never about a student. The save code printed on the sheet was made
+up for it: it holds 10 done skills and nothing about any person.
+
+**What changed on the page for a screen reader** (a line's text box now says its status; a status is not read twice)
+uses only words already on the screen. Nothing is kept, stored or sent for it, and the page cannot tell whether a
+screen reader is in use.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |

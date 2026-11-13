@@ -12,21 +12,26 @@ out, without a new dependency, and still as one file plus the math.js line.
 |---|---:|---:|---:|
 | The file on disk ("raw") | 4,633.7 KB | 2,694.7 KB | 1,800 KB: **not met by 895 KB** |
 | The file gzipped (what a web server that compresses sends) | 1,113.0 KB | 889.7 KB | |
-| Wait until Check is usable, from our own server (`server/index.js`) | 25.7 s (25.6 to 25.7) | 6.5 s (6.5 to 6.5) | 3 s: **not met by 3.5 s** |
-| The same wait from a host that compresses (gzip) | 7.7 s (7.6 to 7.7) | 6.5 s | |
-| The same wait from a host that does not compress | 25.7 s | 15.8 s (15.7 to 15.8) | |
-| Until the page's frame is on screen (title, tabs, the work panel) | 1.3 s | 1.2 s | |
+| Wait until Check is usable, from our own server (`server/index.js`) | 25.8 s (25.7 to 25.8) | 6.6 s (6.6 to 6.7) | 3 s: **not met by 3.6 s** |
+| The same wait from a host that compresses (gzip) | 7.7 s (7.7 to 7.7) | 6.6 s | |
+| The same wait from a host that does not compress | 25.8 s | 15.9 s (15.8 to 15.9) | |
+| Until the page's frame is on screen (title, tabs, the work panel), from our own server | 1.4 s | 1.2 s | |
 
-The two sizes in the After column are the page as it stands at the end of Part 4, with Regents practice (Part 3), the
-screen-reader step and the fixes from the review merged in. Those came after the load times were measured and added
-10.8 KB (3 KB gzipped): the waits in the table are for a page that much smaller, which is about 0.02 s less on this
-connection. `npm test` fails when this file's sizes are not the recorded ones (`test/size.js`).
+"After" is the page as it stands at the end of Part 4, with Regents practice (Part 3), the screen-reader step and
+the fixes from the review merged in: the sizes and the waits are for that same page. "Before" is the page as this
+step found it (commit `44bc017`). Part 3's own review fixes were merged in afterwards, so Part 3's finished page is a
+little bigger than "Before": 4,662.1 KB raw and 1,119.1 KB gzipped. `npm test` fails when this file's sizes are not
+the recorded ones (`test/size.js`).
 
 1 KB is 1,024 bytes. Each wait is the median of five cold loads (nothing cached), with the range in brackets, in
 Chromium with the network held to 1.6 Mbps down, 750 kbps up and 563 ms of delay per request ("Slow 4G") and the
-processor slowed 4 times. math.js (172 KB gzipped) came through the same slow network. The machine was shared with
-other work while these ran; the times barely moved between runs because almost all of the wait is the download, but
-run `node scripts/load-time.js` again on a quiet machine before quoting them.
+processor slowed 4 times. math.js (172 KB gzipped) came through the same slow network. This is the profile the plan
+names: the page from the local server, slowed by the browser's own settings.
+
+The waits were measured on November 13, 2026 on a machine doing nothing else, the "before" page and the "after" page
+in the same sitting (`node scripts/load-time.js`, and the same with `--page` on a build of `44bc017`). A second
+sitting right after gave the same medians to within 0.1 s. The times barely move between runs because almost all of
+the wait is the download. The frame is on screen after 1.2 s from any host that compresses, before and after.
 
 Why the first row of waits changed so much: until this step `server/index.js` sent the page uncompressed, all
 4,633.7 KB of it. It now gzips the page for every browser that reads gzip (all of them do), so 890 KB cross the network
@@ -51,7 +56,7 @@ instead.
 ## What a student sees
 
 - The page's frame (title, tabs, the work panel, the Check button) is on screen after about 1.2 s on the slow
-  connection, as before. The app starts in that frame when the rest of the file has arrived. Nothing jumps except, on
+  connection (1.4 s before, when our server sent the page uncompressed). The app starts in that frame when the rest of the file has arrived. Nothing jumps except, on
   a phone, the row over the title, which can wrap when the AI pill's words change (it did that before too).
 - On a browser too old to unpack the data, the page shows its title and one plain message, in English or Spanish:
   "This browser is too old for this page. Please open the page in a newer Chrome, Edge, Firefox or Safari." /
@@ -133,7 +138,7 @@ one the owner's call:
 
 | Next step | The page would be about | Wait on Slow 4G | What it costs |
 |---|---:|---:|---|
-| Pack the code the same way as the data (no dependency) | 1,290 KB | the same 6.5 s from a server that compresses; about 8 s instead of 15.8 s from one that does not | The browser would have to turn text into code. Hosts with a strict security policy forbid that, and an error would point into unreadable text. The engineering review of this plan said not to. |
+| Pack the code the same way as the data (no dependency) | 1,290 KB | the same 6.6 s from a server that compresses; about 8 s instead of 15.9 s from one that does not | The browser would have to turn text into code. Hosts with a strict security policy forbid that, and an error would point into unreadable text. The engineering review of this plan said not to. |
 | A minifier at build time (shorter names, no blanks) | 1,650 to 1,750 KB | about 5.5 s | A new build-time dependency (the rules say to ask first), and the code in the page stops being readable. |
 | Move the page's words (`src/strings.js`, 235 KB) into the packed data, and drop the code's leading blanks | 2,380 KB | about the same | A day of careful work on how every module reads its words; still short of the target. |
 

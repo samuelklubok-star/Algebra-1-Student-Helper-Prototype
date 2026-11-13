@@ -426,7 +426,9 @@ the student fixes it themselves. See `README.md` for the full picture and
   never appears in the middle of a check).
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
   (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
-  tests it with the API mocked. Also serves `/teacher` and the `/api/class` routes.
+  tests it with the API mocked. Also serves `/teacher` and the `/api/class` routes. Since Part 4 of the six
+  improvements it sends its pages gzipped (Node's own `zlib`) to a client whose `Accept-Encoding` takes gzip
+  (`readsGzip`: "gzip;q=0" refuses it) and plain to any other; the page is the same after unzipping.
 - `server/classes.js` – class totals for the teacher dashboard: counts per class code
   per day in one JSON file, deleted after 30 days, dashboard key stored as a hash.
   Messages with any field beyond `code, problem, outcome, was, mistakes` are refused.
@@ -464,7 +466,13 @@ the student fixes it themselves. See `README.md` for the full picture and
   template. Update the review when the dashboard collects or shows anything new, and for every new feature: one
   paragraph on what stays in the page's memory and what is sent (the six improvements' Part 1 has one each for "Find the
   mistake", "Read aloud", the math words you can tap and the short hand-off card; Part 2 one each for the "Quick
-  review" and "Today's session").
+  review" and "Today's session"; Part 3 one for "Regents practice"; Part 4 one each for the AI coach quality check,
+  the smaller page and the screen-reader checks).
+- The six improvements' Part 4 in three docs for the owner: `docs/page-size.md` (what the page is made of, the sizes
+  and the load times before and after, the two targets, neither met, and what each next step would cost),
+  `docs/screen-reader-checklist.md` (the 30-minute script a person runs with NVDA and VoiceOver; nobody has run it yet)
+  and `docs/coach-eval.md` (written only by the owner's real run of `scripts/coach-eval.js`; not in the repo until
+  then: never write it by hand or from a dry run).
 - `build.js` – builds `dist/algebra-step-checker.html` (Claude Artifact; with the pictures, explore, fading and
   click-record code inline, each skill's prerequisites as `window.StepCheckSkillPrereqs`, and the skill tree with the
   whole skill map as `window.StepCheckSkillMap`, drawn by `src/tree-explorer*.js`/`.css` in student mode), `dist/standalone.html`, `dist/teacher.html`, `dist/pictures-dev.html` (it copies
@@ -822,6 +830,8 @@ the student fixes it themselves. See `README.md` for the full picture and
   gzipped size and fails when the raw size is more than `allowKB` (50) over the recorded one. A commit that grows the
   page on purpose runs `node test/size.js --record` after the build and says so in its message.
   It also prints the target (`targetKB`, 1,800): "target 1,800 KB: met" or "not met by N KB", never a failure.
+  It fails when `docs/page-size.md` or the README's line on page size no longer quotes the recorded sizes: after
+  `--record`, put the new sizes in both (`docs/page-size.md` says how).
 - `test/real/` – real-work test set: anonymized student work in `work/*.json`
   (format and privacy rules in its `README.md`); `run.js` writes `REPORT.md`.
   No names or personal details in these files, ever.
@@ -992,7 +1002,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
-  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js`, `src/glossary.js`, `src/review.js`, `src/session.js` and `src/regents.js` stay plain ES5 (`var`, `function`).
+  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js`, `src/glossary.js`, `src/review.js`, `src/session.js`, `src/regents.js` and `src/boot.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.
@@ -1009,6 +1019,9 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 E2E_ONLY=aria node test/e2e.js                 # the screen-reader snapshots alone (test/aria/)
 ARIA_UPDATE=1 E2E_ONLY=aria node test/e2e.js   # re-record them after a change made on purpose; say so in the commit
+node scripts/size-report.js                    # what dist/standalone.html is made of, raw and gzipped
+node scripts/load-time.js                      # five cold loads each way on a slow phone connection (about 2 minutes; quiet machine)
+node scripts/coach-eval.js --dry-run           # the AI coach quality check with made-up replies (no key, writes no doc)
 ```
 
 ## How to work
