@@ -1,0 +1,183 @@
+# Page size and speed
+
+*Six improvements, Part 4, item 7a. Measured November 13, 2026.*
+
+The student page is one file, `dist/standalone.html`. A student on a slow phone connection waits for the whole file
+before **Check my work** can be used. This step made the file smaller and the wait shorter without taking any feature
+out, without a new dependency, and still as one file plus the math.js line.
+
+## The numbers
+
+| | Before | After | Target |
+|---|---:|---:|---:|
+| The file on disk ("raw") | 4,633.7 KB | 2,683.9 KB | 1,800 KB: **not met by 884 KB** |
+| The file gzipped (what a web server that compresses sends) | 1,113.0 KB | 886.7 KB | |
+| Wait until Check is usable, from our own server (`server/index.js`) | 25.7 s (25.6 to 25.7) | 6.5 s (6.5 to 6.5) | 3 s: **not met by 3.5 s** |
+| The same wait from a host that compresses (gzip) | 7.7 s (7.6 to 7.7) | 6.5 s | |
+| The same wait from a host that does not compress | 25.7 s | 15.8 s (15.7 to 15.8) | |
+| Until the page's frame is on screen (title, tabs, the work panel) | 1.3 s | 1.2 s | |
+
+1 KB is 1,024 bytes. Each wait is the median of five cold loads (nothing cached), with the range in brackets, in
+Chromium with the network held to 1.6 Mbps down, 750 kbps up and 563 ms of delay per request ("Slow 4G") and the
+processor slowed 4 times. math.js (172 KB gzipped) came through the same slow network. The machine was shared with
+other work while these ran; the times barely moved between runs because almost all of the wait is the download, but
+run `node scripts/load-time.js` again on a quiet machine before quoting them.
+
+Why the first row of waits changed so much: until this step `server/index.js` sent the page uncompressed, all
+4,633.7 KB of it. It now gzips the page for every browser that reads gzip (all of them do), so 887 KB cross the network
+instead.
+
+## What changed
+
+1. **The data is packed.** The practice problems, check-up items, worked examples, Regents-format questions, the skill
+   map and the rest (13 pieces, 1,701.9 KB as plain text) are gzipped when the page is built and written into the page
+   as text (376.5 KB). The browser unpacks them itself with a built-in tool (`DecompressionStream`). Nothing is fetched,
+   stored or sent: the data is still inside the one file.
+2. **The page's own code goes in without its comments** (611 KB of notes for programmers). The source files keep
+   every comment. The tool that takes them out does not trust itself: for every file, the JavaScript engine (V8, the
+   one in Chrome) must compile the code with the comments blanked into exactly the same program, byte for byte, or
+   that file goes into the page untouched. All 30 files pass today.
+3. **Two small lists were in the page twice** (each skill's name and its prerequisites, 19.3 KB, also inside the
+   skill map). The page now builds them from the skill map.
+4. **The server gzips the page** (`server/index.js`, a few lines with Node's own `zlib`).
+5. **The code is not compressed and not minified.** It is still readable in the page, and an error message still
+   points at real code.
+
+## What a student sees
+
+- The page's frame (title, tabs, the work panel, the Check button) is on screen after about 1.2 s on the slow
+  connection, as before. The app starts in that frame when the rest of the file has arrived. Nothing jumps except, on
+  a phone, the row over the title, which can wrap when the AI pill's words change (it did that before too).
+- On a browser too old to unpack the data, the page shows its title and one plain message, in English or Spanish:
+  "This browser is too old for this page. Please open the page in a newer Chrome, Edge, Firefox or Safari." /
+  "Este navegador es muy antiguo para esta página. Abre la página en un Chrome, Edge, Firefox o Safari más nuevo."
+  If the data does not unpack for any other reason: "The page did not finish loading. Please load it again." /
+  "La página no terminó de cargar. Vuelve a cargarla." Never a blank page. The versions are in the README under
+  "Browser support" (in short: Chrome and Edge 80, Firefox 113, Safari and iPhone / iPad 16.4).
+
+## Where the bytes are now
+
+`node scripts/size-report.js` prints this table for any built page ("gzipped alone" is each piece compressed by
+itself, about what it adds to the download; "unpacked" is a data piece's size as plain text).
+
+| Piece | Kind | In the file (KB) | Gzipped alone (KB) | Unpacked (KB) | Share of the file |
+|---|---|---:|---:|---:|---:|
+| engine.js | code | 597.5 | 162.0 |  | 22.3% |
+| app.js | code | 486.0 | 124.1 |  | 18.1% |
+| strings.js | code | 235.2 | 66.5 |  | 8.8% |
+| StepCheckProblemPool (packed) | data | 136.2 | 102.6 | 605.2 | 5.1% |
+| tree-explorer.js | code | 105.1 | 27.5 |  | 3.9% |
+| visuals.js | code | 93.7 | 25.7 |  | 3.5% |
+| style.css | styles | 92.5 | 17.8 |  | 3.4% |
+| explore.js | code | 78.7 | 21.2 |  | 2.9% |
+| steps.js | code | 76.9 | 19.7 |  | 2.9% |
+| StepCheckRegentsItems (packed) | data | 69.4 | 52.2 | 433.4 | 2.6% |
+| problems.js | code | 68.7 | 16.8 |  | 2.6% |
+| pictures.js | code | 58.9 | 16.6 |  | 2.2% |
+| StepCheckDiagnosticItems (packed) | data | 47.1 | 35.5 | 203.2 | 1.8% |
+| speak.js | code | 44.7 | 12.8 |  | 1.7% |
+| regents.js | code | 35.1 | 10.0 |  | 1.3% |
+| session.js | code | 33.0 | 9.2 |  | 1.2% |
+| StepCheckSkillMap (packed) | data | 31.6 | 23.8 | 98.5 | 1.2% |
+| diagnostic.js | code | 28.4 | 7.4 |  | 1.1% |
+| examples.js | code | 27.8 | 7.7 |  | 1.0% |
+| tree-explorer.css | styles | 27.6 | 6.0 |  | 1.0% |
+| StepCheckExamplesPool (packed) | data | 27.0 | 20.4 | 171.2 | 1.0% |
+| find.js | code | 25.5 | 7.3 |  | 1.0% |
+| progress.js | code | 23.7 | 6.6 |  | 0.9% |
+| fading.js | code | 23.5 | 6.9 |  | 0.9% |
+| pictures.css | styles | 19.7 | 4.8 |  | 0.7% |
+| StepCheckExamplesData (packed) | data | 19.0 | 14.3 | 53.2 | 0.7% |
+| which.js | code | 17.7 | 5.2 |  | 0.7% |
+| review.js | code | 15.7 | 4.7 |  | 0.6% |
+| StepCheckWarmups (packed) | data | 14.2 | 10.7 | 37.1 | 0.5% |
+| StepCheckSkillMapEs (packed) | data | 12.6 | 9.5 | 33.6 | 0.5% |
+| the page's own HTML (frame, tags) | html | 11.9 | 3.3 |  | 0.4% |
+| glossary.js | code | 11.9 | 3.7 |  | 0.4% |
+| clicked.js | code | 11.8 | 4.1 |  | 0.4% |
+| savecode.js | code | 10.0 | 3.5 |  | 0.4% |
+| tree-config.js | code | 9.4 | 3.3 |  | 0.4% |
+| StepCheckGlossaryData (packed) | data | 8.5 | 6.4 | 22.6 | 0.3% |
+| game.js | code | 8.1 | 2.8 |  | 0.3% |
+| pictures-config.js | code | 8.0 | 2.8 |  | 0.3% |
+| steps-config.js | code | 7.0 | 2.3 |  | 0.3% |
+| unlock.js | code | 6.7 | 2.1 |  | 0.2% |
+| StepCheckSkillVisuals (packed) | data | 4.8 | 3.7 | 29.5 | 0.2% |
+| boot.js | code | 3.3 | 1.4 |  | 0.1% |
+| StepCheckMoves (packed) | data | 3.0 | 2.3 | 6.9 | 0.1% |
+| tree-explorer-config.js | code | 2.8 | 1.1 |  | 0.1% |
+| StepCheckRegentsReference (packed) | data | 2.7 | 2.1 | 6.5 | 0.1% |
+| StepCheckWhichItems (packed) | data | 0.4 | 0.3 | 1.1 | 0.0% |
+| skills (built from the skill map) | code | 0.4 | 0.2 |  | 0.0% |
+| start (one line) | code | 0.0 | 0.0 |  | 0.0% |
+
+- code: 2155.2 KB in the file in 31 pieces (80.3%), 585.2 KB gzipped piece by piece
+- data: 376.5 KB in the file in 13 pieces (14.0%), 284.0 KB gzipped piece by piece
+- styles: 139.9 KB in the file in 3 pieces (5.2%), 28.6 KB gzipped piece by piece
+- html: 11.9 KB in the file in 1 piece (0.4%), 3.3 KB gzipped piece by piece
+- total: 2683.9 KB raw (2748307 bytes), 886.7 KB gzipped as one file (908002 bytes)
+- not counted in a piece: 349 bytes
+
+Before this step the same four kinds were: code 2,758.3 KB, data 1,721.7 KB, styles 139.9 KB, HTML 13.7 KB.
+
+## Why the targets are not met, and what the next step would cost
+
+**1,800 KB.** The page's own code is now 2,155 KB of the 2,684 KB. Everything that could be done without touching
+the code's form is done. Left in on purpose: 14 KB of comments in the style sheets. The ways down from here, each
+one the owner's call:
+
+| Next step | The page would be about | Wait on Slow 4G | What it costs |
+|---|---:|---:|---|
+| Pack the code the same way as the data (no dependency) | 1,290 KB | the same 6.5 s from a server that compresses; about 8 s instead of 15.8 s from one that does not | The browser would have to turn text into code. Hosts with a strict security policy forbid that, and an error would point into unreadable text. The engineering review of this plan said not to. |
+| A minifier at build time (shorter names, no blanks) | 1,650 to 1,750 KB | about 5.5 s | A new build-time dependency (the rules say to ask first), and the code in the page stops being readable. |
+| Move the page's words (`src/strings.js`, 235 KB) into the packed data, and drop the code's leading blanks | 2,380 KB | about the same | A day of careful work on how every module reads its words; still short of the target. |
+
+These three sizes and times are estimates worked out from the measured pieces, not measurements.
+
+**3 seconds.** On this connection 3 seconds is room for about 390 KB in all, and math.js alone is 172 KB of it. The
+page would have to arrive as about 220 KB, a quarter of what it is, and no way of packing gets there. What would
+actually shorten the wait:
+
+- **Let the browser keep the page between visits.** `server/index.js` sends the whole page again on every visit. A
+  few lines (an `ETag`, so the browser can ask "has it changed?") would make every visit after the first take about
+  a second. Small, no privacy cost (the page holds no student data), not done here because it was not in this step.
+- **Start the app before all the data has arrived.** The big pieces (the practice pool, the Regents questions, the
+  check-up items) could sit at the end of the file and be added once they arrive. The hand-written problems would be
+  usable after about 5 s (an estimate). This changes how four modules read their data: several days, with care.
+- **Host the page somewhere that compresses better.** A host that serves Brotli would send roughly 700 KB instead of
+  887 KB (an estimate; Brotli is not in the browser's unpacking tool, so it cannot be used inside the file).
+
+## How to measure again
+
+```bash
+npm run build
+node scripts/size-report.js          # what the page is made of
+node test/size.js                    # the size against the recorded size, and the target line
+node scripts/load-time.js            # five cold loads each way on the slow profile (about 2 minutes)
+node scripts/load-time.js --page path/to/an/older/standalone.html   # the same for an older build
+```
+
+`test/size.js` fails when the page grows more than 50 KB past the recorded size (2,683.9 KB now). It prints the target
+line ("target 1,800 KB: not met by 884 KB") and never fails on it.
+
+## What was checked
+
+- `test/build.js` (236 checks, in `npm test`): each data piece packs and unpacks to the same value and is its file; the
+  built pages hold each piece once; the modules stand in the order they always ran in; the start of the page with
+  data that arrives, a browser too old, and data that does not unpack; the comment tool on 17 hard cases (`//` inside
+  strings, web addresses, regular expressions, template text) and V8's check noticing one changed character.
+- Browser checks (`E2E_ONLY=size node test/e2e.js`, 61 checks): the page works after its start (type and check a
+  problem, the tree tab, a Regents question, Spanish); the frame is on screen before the data is ready; with
+  `DecompressionStream` taken away the message shows in English and Spanish, at 320 px, dark and forced colors, with no
+  error; every data piece unpacked in the browser has the same fingerprint (SHA-256) as its file in `data/`; the server
+  sends the page gzipped; nothing is stored or sent.
+- `test/server.js`: the page is gzipped only for a client that asks, is the same page after unzipping, and a rebuilt
+  page is never served from the old copy.
+
+## For a person to check
+
+1. Open the page on a real phone on a weak connection: does the frame appear quickly, and does the app start in it
+   without a jump?
+2. Open it on the oldest device a student might use (an iPad or iPhone that stopped at iOS 15, an old Chromebook): do
+   you get the app, or the plain message?
+3. The versions in the README's "Browser support" table are from memory: check them against MDN.

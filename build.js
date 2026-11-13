@@ -8,43 +8,42 @@
  *  - dist/tree-explorer.html         the skill tree explorer (src/tree-explorer*): an audit mockup of a redesigned
  *                                    skill tree with the skill map, the problems and the content counts inline
  *                                    (scripts/tree-explorer-data.js), no math.js; noindex, linked from no page
+ * The student page (the first two files) is built for size and speed (docs/page-size.md):
+ *  - its data (scripts/page-data.js lists the pieces) is gzipped with Node's own zlib and written as base64 text; the
+ *    page's first script (src/boot.js) unpacks it with the browser's DecompressionStream;
+ *  - each module of src/ is wrapped in one function that src/boot.js runs when the data is ready, in the order of the
+ *    <script> blocks of src/shell.html, the order they always ran in;
+ *  - the comments are taken out of the page's own code (scripts/strip-comments.js: V8 itself confirms, file by file, that
+ *    the program is the same; a file it cannot confirm is left as it is). The code is not compressed or minified.
+ * The teacher page and the two review pages are built as before: they do not carry the student page's data, and the
+ * review pages are read by people, comments included.
  * The dev page loads math.js with the <script> line copied from src/shell.html, so the math.js version stays
  * pinned in three places only (package.json, src/shell.html, test/e2e.js).
  */
 const fs = require('fs');
 const path = require('path');
 const src = (f) => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
+const PD = require('./scripts/page-data.js');
+const strip = require('./scripts/strip-comments.js');
 
-let html = src('shell.html');
-// Skill names for the teacher view ({ id: name }) and each skill's prerequisites (V4's "did it click" rows), generated
-// from data/skills.json so the map stays the one source.
-const skills = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'skills.json'), 'utf8'));
-const skillNames = '(function (root) { root.StepCheckSkills = ' + JSON.stringify(Object.fromEntries(skills.map((s) => [s.id, s.name])), null, 0) +
-  '; root.StepCheckSkillPrereqs = ' + JSON.stringify(Object.fromEntries(skills.filter((s) => (s.prerequisites || []).length).map((s) => [s.id, s.prerequisites])), null, 0) +
-  // The skill tree (T1) draws every skill with the fields its boxes and details panel show
-  '; root.StepCheckSkillMap = ' + JSON.stringify(skills.map((s) => ({ id: s.id, name: s.name, unit: s.unit, order: s.order, standards: s.standards,
-    studentDescription: s.studentDescription, prerequisites: s.prerequisites || [], commonMistakes: s.commonMistakes || [], engineSupport: s.engineSupport,
-    reviewNotes: s.reviewNotes || '', moves: s.moves || [] })), null, 0) +
-  // the skill names and student descriptions in Spanish (T6), from data/skills-es.json
-  '; root.StepCheckSkillMapEs = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'skills-es.json'), 'utf8')), null, 0) +
-  // the moves (small steps, part 1): one name for each kind of change from one line to the next, from data/moves.json;
-  // each skill's moves are in the skill map above (`moves`)
-  '; root.StepCheckMoves = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'moves.json'), 'utf8')), null, 0) +
-  // the warm-up questions for each mistake type (section 1d), from data/warmups.json
-  '; root.StepCheckWarmups = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'warmups.json'), 'utf8')), null, 0) +
-  // the skill → visual map (section 3), from data/skill-visuals.json
-  '; root.StepCheckSkillVisuals = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'skill-visuals.json'), 'utf8')), null, 0) +
-  // the worked examples (section 4), from data/examples.json
-  '; root.StepCheckExamplesData = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'examples.json'), 'utf8')), null, 0) +
-  // the generated examples (part 2, section 5), from data/examples-pool.json
-  '; root.StepCheckExamplesPool = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'examples-pool.json'), 'utf8')), null, 0) +
-  // the glossary behind "math words you can tap" (six improvements, Part 1, item 2), from data/glossary.json: the skip
-  // phrases and the terms; the file's note to its readers (`about`) stays out of the page
-  '; root.StepCheckGlossaryData = ' + JSON.stringify((function (g) { return { version: g.version, skip: g.skip, terms: g.terms }; }(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'glossary.json'), 'utf8')))), null, 0) +
-  // the sort items of "Which move comes first?" (Algebra 1 plan, part 2, item 2), from data/which-move.json: the ids,
-  // equations and bins only; the example first lines and the solutions are for test/which.js and never reach the page
-  '; root.StepCheckWhichItems = ' + JSON.stringify((function (w) { return { bins: w.bins, items: w.items.map((it) => ({ id: it.id, text: it.text, bins: it.bins })) }; }(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'which-move.json'), 'utf8')))), null, 0) +
-  '; }(typeof self !== \'undefined\' ? self : this));';
+// the page's own comments (<!-- -->) are notes for whoever edits src/shell.html: they stay there. The template holds only
+// placeholders inside its <script> and <style> blocks, so nothing but HTML comments can match here.
+let html = src('shell.html').replace(/[ \t]*<!--[\s\S]*?-->\n?/g, '');
+// The page's data, packed (scripts/page-data.js): { global name: base64 of the gzipped JSON }. The skill names for the
+// teacher view ({ id: name }) and each skill's prerequisites used to be written a second time beside the skill map; the
+// page now builds both from window.StepCheckSkillMap (the SKILLS block below, at the place they were always defined).
+const pageData = PD.values();
+const packed = {};
+pageData.forEach((d) => { packed[d.name] = PD.pack(d.value); });
+const skillNames = '(function (root) { var names = {}, pre = {}; (root.StepCheckSkillMap || []).forEach(function (s) { names[s.id] = s.name; ' +
+  'if ((s.prerequisites || []).length) pre[s.id] = s.prerequisites; }); root.StepCheckSkills = names; root.StepCheckSkillPrereqs = pre; ' +
+  '}(typeof self !== \'undefined\' ? self : this));';
+// The two messages of src/boot.js, from src/strings.js (which has not run when they are needed).
+const T = require('./src/strings.js');
+const bootWords = { old: { en: T.en['boot-old'], es: T.es['boot-old'] }, load: { en: T.en['boot-load'], es: T.es['boot-load'] } };
+if (!bootWords.old.en || !bootWords.old.es || !bootWords.load.en || !bootWords.load.es) throw new Error('boot-old / boot-load missing in src/strings.js');
+if (!src('boot.js').includes('/*@@BOOT_WORDS@@*/null')) throw new Error('placeholder /*@@BOOT_WORDS@@*/ missing in src/boot.js');
+const bootCode = src('boot.js').replace('/*@@BOOT_WORDS@@*/null', () => JSON.stringify(bootWords));
 function fill(template, parts) {
   for (const [k, v] of Object.entries(parts)) {
     if (/<\/script/i.test(v) || /<\/style/i.test(v)) throw new Error('closing tag inside ' + k);
@@ -63,28 +62,34 @@ function fill(template, parts) {
 // (T5: src/game.js), "Find the mistake" (src/find.js, after src/steps.js, which it reads), "Read aloud" (src/speak.js:
 // the words to speak and the choice of a voice on the device; after src/steps-config.js, which holds its numbers), "math
 // words you can tap" (src/glossary.js: which words of a block get the dotted underline and what the popover says; after
-// the engine, the skill data above, which carries data/glossary.json, and src/steps-config.js), the "Quick review"
+// the engine, the page's data, which carries data/glossary.json, and src/steps-config.js), the "Quick review"
 // (src/review.js: which done skills are due, the questions and the flow; after src/tree-config.js, the engine,
 // src/diagnostic.js and src/steps.js, which it reads), "Today's session" (src/session.js: the plan of one session and
 // its flow; right after src/steps-config.js, which holds its numbers and is all it reads), "Regents practice"
-// (src/regents.js with its items and the reference sheet, below), then the page logic.
-// the generated practice pool and the check-up items (section 5), in front of src/problems.js, which appends the pool
-const poolScript = '(function (root) { root.StepCheckProblemPool = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'problems-pool.json'), 'utf8')), null, 0) +
-  '; root.StepCheckDiagnosticItems = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'diagnostic-items.json'), 'utf8')), null, 0) + '; }(typeof self !== \'undefined\' ? self : this));\n';
-// "Regents practice" (six improvements, Part 3, item 6): the items (data/regents-items.json, minified; each item's
-// `template` and `seed` are the generator's and stay out of the page, like the file's note) and our own layout of
-// NYSED's reference sheet (data/regents-reference.json), in front of the rules (src/regents.js, which reads
-// src/tree-config.js, the engine, src/problems.js and src/game.js)
-const regentsData = '(function (root) { root.StepCheckRegentsItems = ' + JSON.stringify((function (f) {
-  return { version: f.version, items: f.items.map((it) => { const o = Object.assign({}, it); delete o.template; delete o.seed; return o; }) };
-}(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'regents-items.json'), 'utf8')))), null, 0) +
-  '; root.StepCheckRegentsReference = ' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'regents-reference.json'), 'utf8')), null, 0) +
-  '; }(typeof self !== \'undefined\' ? self : this));\n';
-html = fill(html, { '/*@@CSS@@*/': src('style.css'), '/*@@PICTURES_CSS@@*/': src('pictures.css'), '/*@@EXPLORER_CSS@@*/': src('tree-explorer.css'), '/*@@ENGINE@@*/': src('engine.js'),
-  '/*@@PROBLEMS@@*/': poolScript + src('problems.js'), '/*@@STRINGS@@*/': src('strings.js'), '/*@@SKILLS@@*/': skillNames,
-  '/*@@PICTURES_CONFIG@@*/': src('pictures-config.js'), '/*@@PICTURES@@*/': src('pictures.js'), '/*@@VISUALS@@*/': src('visuals.js'), '/*@@EXAMPLES@@*/': src('examples.js'), '/*@@EXPLORE@@*/': src('explore.js'),
-  '/*@@TREE_CONFIG@@*/': src('tree-config.js'), '/*@@PROGRESS@@*/': src('progress.js'), '/*@@DIAGNOSTIC@@*/': src('diagnostic.js'), '/*@@UNLOCK@@*/': src('unlock.js'), '/*@@SAVECODE@@*/': src('savecode.js'), '/*@@GAME@@*/': src('game.js'), '/*@@EXPLORER_CONFIG@@*/': src('tree-explorer-config.js'), '/*@@EXPLORER@@*/': src('tree-explorer.js'), '/*@@STEPS_CONFIG@@*/': src('steps-config.js'), '/*@@STEPS@@*/': src('steps.js'), '/*@@SESSION@@*/': src('session.js'), '/*@@SPEAK@@*/': src('speak.js'), '/*@@GLOSSARY@@*/': src('glossary.js'), '/*@@FADING@@*/': src('fading.js'), '/*@@CLICKED@@*/': src('clicked.js'), '/*@@WHICH@@*/': src('which.js'), '/*@@FIND@@*/': src('find.js'), '/*@@REVIEW@@*/': src('review.js'),
-  '/*@@REGENTS@@*/': regentsData + src('regents.js'), '/*@@APP@@*/': src('app.js') });
+// (src/regents.js; its items and the reference sheet are in the page's data), then the page logic. Every piece of
+// data the modules read (the pool, the check-up items, the skill map, ...) is in scripts/page-data.js, never here.
+// The student page's modules, in the order of the <script> blocks of src/shell.html: [placeholder, name, code].
+const modules = [['ENGINE', 'engine.js'], ['PROBLEMS', 'problems.js'], ['STRINGS', 'strings.js'], ['SKILLS', 'skills (built from the skill map)', skillNames],
+  ['TREE_CONFIG', 'tree-config.js'], ['PROGRESS', 'progress.js'], ['DIAGNOSTIC', 'diagnostic.js'], ['UNLOCK', 'unlock.js'], ['SAVECODE', 'savecode.js'], ['GAME', 'game.js'],
+  ['EXPLORER_CONFIG', 'tree-explorer-config.js'], ['EXPLORER', 'tree-explorer.js'], ['STEPS_CONFIG', 'steps-config.js'], ['STEPS', 'steps.js'], ['SESSION', 'session.js'],
+  ['SPEAK', 'speak.js'], ['GLOSSARY', 'glossary.js'], ['PICTURES_CONFIG', 'pictures-config.js'], ['PICTURES', 'pictures.js'], ['VISUALS', 'visuals.js'], ['EXAMPLES', 'examples.js'],
+  ['EXPLORE', 'explore.js'], ['FADING', 'fading.js'], ['CLICKED', 'clicked.js'], ['WHICH', 'which.js'], ['FIND', 'find.js'], ['REVIEW', 'review.js'], ['REGENTS', 'regents.js'],
+  ['APP', 'app.js']].map(([slot, name, code]) => ({ slot, name, code: code || src(name) }));
+// the order above must be the order of the page: a module moved in src/shell.html is moved here too
+const slotOrder = (html.match(/\/\*@@[A-Z_]+@@\*\//g) || []).map((m) => m.slice(4, -4)).filter((k) => !/CSS$/.test(k) && k !== 'BOOT' && k !== 'START');
+if (slotOrder.join(' ') !== modules.map((m) => m.slot).join(' ')) throw new Error('the modules in build.js are not in the order of src/shell.html: ' + slotOrder.join(' '));
+// Comments out of the page's own code (never out of the copies the other pages get). scripts/strip-comments.js gives a
+// file back untouched when V8 does not confirm the program is the same; say so, because the page is then bigger.
+const stripped = strip.safeStripAll([bootCode].concat(modules.map((m) => m.code)));
+stripped.forEach((r, i) => { if (!r.stripped) console.warn('comments kept in ' + (i ? modules[i - 1].name : 'boot.js') + ': ' + r.why); });
+const commentsSaved = stripped.reduce((n, r) => n + r.saved, 0);
+// each module is one function for src/boot.js to run when the data is ready (in parentheses, so the browser compiles it
+// once, as it did when it was a script of its own)
+const parts = { '/*@@CSS@@*/': src('style.css'), '/*@@PICTURES_CSS@@*/': src('pictures.css'), '/*@@EXPLORER_CSS@@*/': src('tree-explorer.css'),
+  '/*@@BOOT@@*/': stripped[0].code + '\nStepCheckBoot.data(' + JSON.stringify(packed, null, 0).replace(/","/g, '",\n"') + ');',
+  '/*@@START@@*/': 'StepCheckBoot.start();' };
+modules.forEach((m, i) => { parts['/*@@' + m.slot + '@@*/'] = 'StepCheckBoot.add(' + JSON.stringify(m.name) + ', (function () {\n' + stripped[i + 1].code + '\n}));'; });
+html = fill(html, parts);
 const teacher = fill(src('teacher.html'), { '/*@@CSS@@*/': src('style.css'), '/*@@TEACHER_CSS@@*/': src('teacher.css'), '/*@@PROBLEMS@@*/': src('problems.js'), '/*@@TEACHER@@*/': src('teacher.js') });
 
 // The dev page: the math.js line from shell.html, then the same engine and strings as the student page plus the pictures.
@@ -120,3 +125,4 @@ fs.writeFileSync(path.join(__dirname, 'dist', 'tree-explorer.html'), explorer);
 // sizes in bytes as written (UTF-8), not characters: the math signs and the Spanish words take more than one byte
 const kb = (text) => (Buffer.byteLength(text, 'utf8') / 1024).toFixed(1) + ' KB';
 console.log('built dist/algebra-step-checker.html (' + kb(html) + '), dist/standalone.html (' + kb(standalone) + '), dist/teacher.html (' + kb(teacher) + '), dist/pictures-dev.html (' + kb(dev) + ') and dist/tree-explorer.html (' + kb(explorer) + ')');
+console.log('student page: ' + pageData.length + ' data pieces packed (' + kb(JSON.stringify(pageData.map((d) => d.value)).slice(1, -1)) + ' of JSON as ' + kb(Object.values(packed).join('')) + ' of text), ' + (commentsSaved / 1024).toFixed(1) + ' KB of comments left out of ' + stripped.filter((r) => r.stripped).length + ' of ' + stripped.length + ' code files');

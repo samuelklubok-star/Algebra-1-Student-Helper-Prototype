@@ -15,6 +15,10 @@
     'eyebrow': 'Algebra 1 · Prototype',
     'title-a': 'Algebra ', 'title-b': 'Step', 'title-c': ' Checker',
     'lede': 'Write your work one step per line. The checker finds the first step that doesn’t follow and asks you a question so you can fix it yourself, and it never gives away the answer.',
+    // the start of the page (src/boot.js; build.js writes these two into it): a browser too old to unpack the page's
+    // data, and data that did not unpack
+    'boot-old': 'This browser is too old for this page. Please open the page in a newer Chrome, Edge, Firefox or Safari.',
+    'boot-load': 'The page did not finish loading. Please load it again.',
     'lang-switch': 'Español', 'lang-switch-aria': 'Cambiar a español',
     'step1': 'Pick a problem', 'step2': 'Show your work', 'step3': 'Feedback',
     'aria-topics': 'Topics', 'aria-steps': 'Your steps', 'aria-keys': 'Insert a math symbol',
@@ -1334,6 +1338,8 @@
     'eyebrow': 'Álgebra 1 · Prototipo',
     'title-a': 'Revisor de ', 'title-b': 'pasos', 'title-c': ' de álgebra',
     'lede': 'Escribe tu trabajo, un paso por línea. El revisor encuentra el primer paso que no sigue y te hace una pregunta para que lo arregles tú, y nunca te da la respuesta.',
+    'boot-old': 'Este navegador es muy antiguo para esta página. Abre la página en un Chrome, Edge, Firefox o Safari más nuevo.',
+    'boot-load': 'La página no terminó de cargar. Vuelve a cargarla.',
     'lang-switch': 'English', 'lang-switch-aria': 'Switch to English',
     'step1': 'Elige un problema', 'step2': 'Muestra tu trabajo', 'step3': 'Comentarios',
     'aria-topics': 'Temas', 'aria-steps': 'Tus pasos', 'aria-keys': 'Insertar un símbolo matemático',

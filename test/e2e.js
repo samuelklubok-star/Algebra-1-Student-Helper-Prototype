@@ -256,8 +256,202 @@ async function serverPage(browser, url, opts) {
   if (opts.mode !== 'quick') await page.addInitScript(FULL_MODE);   // step N, as in newPage
   await page.addInitScript(NO_SPEECH);   // as in newPage
   await page.goto(url, { waitUntil: 'domcontentloaded' });
+  // the student page starts once its data is unpacked (src/boot.js): wait for the app, as newPage does with its first row
+  // (the teacher page has no start script and is ready as it loads)
+  await page.waitForFunction(() => !window.StepCheckBoot || (window.StepCheckBoot.ready && !!document.getElementById('row-0')));
   await page.evaluate(() => Promise.race([document.fonts.ready.then(() => true), new Promise((r) => setTimeout(() => r(false), 3000))]));
   return { page, ctx, errors };
+}
+
+// ------------------------------------------------ Page size and speed (six improvements, Part 4, item 7a)
+// The page's data is packed (gzip in base64, scripts/page-data.js) and the page starts once the browser has unpacked it
+// (src/boot.js). The page still works after that start (type and check a problem, the tree tab, a Regents item,
+// Spanish); the frame is on screen before the data is ready and does not move when the app starts; a browser without
+// DecompressionStream, and data that does not unpack, get the plain message in English and Spanish with no uncaught
+// error; the unpacked data is the data of the files in data/ (a hash of each piece, taken in the page the moment the
+// start script sets it, against one computed here from the files); the server sends the page gzipped; nothing is stored
+// or sent. E2E_ONLY=size runs these checks alone.
+async function sizeChecks(browser) {
+  const crypto = require('crypto'), PD = require('../scripts/page-data.js'), STR = require('../src/strings.js');
+  const sha = (t) => crypto.createHash('sha256').update(t, 'utf8').digest('hex');
+  const NAMES = PD.values().map((v) => v.name).concat(['StepCheckSkills', 'StepCheckSkillPrereqs']);
+  // before the page's own scripts: keep the JSON of each data piece as it is the moment it is put on its global
+  const CAPTURE = '(() => { const cap = window.__cap = {}; ' + JSON.stringify(NAMES) + '.forEach((k) => { Object.defineProperty(window, k, { configurable: true, enumerable: true, get() { return undefined; }, ' +
+    'set(v) { cap[k] = JSON.stringify(v); cap[k + ":app"] = !!window.StepCheckData; Object.defineProperty(window, k, { configurable: true, enumerable: true, writable: true, value: v }); } }); }); })();';
+  // before the page's own scripts: unpacking waits until the check lets it go
+  const HOLD = '(() => { const Real = window.DecompressionStream; let go; const gate = new Promise((r) => { go = r; }); window.__release = go; window.__made = 0; ' +
+    'window.DecompressionStream = function (kind) { window.__made++; const real = new Real(kind); const wait = new TransformStream({ async transform(chunk, c) { await gate; c.enqueue(chunk); } }); ' +
+    'return { writable: wait.writable, readable: wait.readable.pipeThrough(real) }; }; ' +
+    'window.__msgSeen = false; new MutationObserver(() => { if (document.getElementById("boot-msg")) window.__msgSeen = true; }).observe(document, { childList: true, subtree: true }); })();';
+  const NO_DS = '(() => { delete window.DecompressionStream; })();';
+  const BROKEN_DS = '(() => { window.DecompressionStream = function () { return new TransformStream({ transform() { throw new Error("this stream is broken"); } }); }; })();';
+  const stored = (page) => page.evaluate(async () => {
+    const dbs = window.indexedDB && indexedDB.databases ? await indexedDB.databases() : [];
+    return { local: Object.keys(localStorage).filter((k) => k !== 'stepcheck-teacher'), session: sessionStorage.length, cookie: document.cookie, dbs: dbs.length };
+  });
+  const clean = (st) => st.local.length === 0 && st.session === 0 && st.cookie === '' && st.dbs === 0;
+  const watch = (page) => { const sent = []; page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u)) sent.push(r.method() + ' ' + u.slice(0, 80)); }); return sent; };
+  // a page nobody waits for: these checks look at it before the app has started, or when it never starts
+  async function rawPage(opts) {
+    const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, locale: opts.locale || 'en-US', colorScheme: opts.dark ? 'dark' : 'light', forcedColors: opts.forced ? 'active' : 'none' });
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(15000);
+    const errors = [];
+    page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+    page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push('console ' + m.type() + ': ' + m.text()); });
+    const sent = watch(page);
+    await page.route('https://artifact.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: page_html }));
+    await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(MATHJS) }));
+    await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+    await page.addInitScript(NO_SPEECH);
+    for (const init of opts.inits || []) await page.addInitScript(init);
+    await page.goto('https://artifact.test/' + (opts.query || ''), { waitUntil: 'domcontentloaded' });
+    return { page, ctx, errors, sent };
+  }
+  const frame = (page) => page.evaluate(() => {
+    const vis = (q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+    const box = (q) => { const r = document.querySelector(q).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; };
+    const B = window.StepCheckBoot || {}, msg = document.getElementById('boot-msg');
+    return { ready: B.ready, failed: B.failed, engine: typeof window.StepCheck, app: !!document.getElementById('row-0'), h1: vis('.masthead h1'), h1Text: document.querySelector('.masthead h1').textContent, h1Box: box('.masthead h1'),
+      check: vis('#btn-check'), work: vis('#work-title'), tabs: vis('#view-tab-practice'), lede: vis('.masthead .lede'), tools: vis('.masthead__tools') || vis('.masthead .eyebrow'), foot: vis('.foot'),
+      msg: msg ? { text: msg.textContent, role: msg.getAttribute('role'), lang: msg.getAttribute('lang'), vis: vis('#boot-msg'), words: getComputedStyle(msg).color, back: getComputedStyle(msg).backgroundColor,
+        size: parseFloat(getComputedStyle(msg.querySelector('p')).fontSize), paras: msg.querySelectorAll('p').length } : null,
+      pageW: document.documentElement.scrollWidth, winW: window.innerWidth, bodyText: document.body.innerText.replace(/\s+/g, ' ').trim() };
+  });
+
+  // --- the page works after its start; the unpacked data is the data of the files; nothing stored or sent
+  {
+    const { page, ctx, errors } = await newPage(browser, { init: CAPTURE });
+    const sent = watch(page);
+    const f0 = await frame(page);
+    ok('size: the page starts by itself once its data is unpacked (ready, no message, the first line on the sheet)', f0.ready === true && f0.failed === '' && f0.app && f0.msg === null && f0.engine === 'object', JSON.stringify(f0).slice(0, 300));
+    // every piece of data, as the start script put it on its global, against the files
+    const want = Object.fromEntries(PD.values().map((v) => [v.name, sha(JSON.stringify(v.whole ? JSON.parse(fs.readFileSync(path.join(ROOT, v.file), 'utf8')) : v.value))]));
+    const got = await page.evaluate(async (names) => {
+      const hex = async (t) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))).map((b) => ('0' + b.toString(16)).slice(-2)).join('');
+      const out = {};
+      for (const k of names) out[k] = { hash: typeof window.__cap[k] === 'string' ? await hex(window.__cap[k]) : null, len: (window.__cap[k] || '').length, beforeModules: window.__cap[k + ':app'] === false };
+      return out;
+    }, NAMES);
+    PD.values().forEach((v) => ok('size: ' + v.name + ' unpacked in the browser is ' + v.file + (v.whole ? '' : ' (the part the page needs)') + ', by its hash', got[v.name].hash === want[v.name], JSON.stringify([got[v.name], want[v.name]])));
+    ok('size: every data piece is on its global before the first module that reads data runs', PD.values().every((v) => got[v.name].beforeModules), JSON.stringify(got).slice(0, 300));
+    const derived = PD.derived(PD.values().find((v) => v.name === 'StepCheckSkillMap').value);
+    ok('size: the skill names and prerequisites the page builds from the skill map are the lists it used to carry', got.StepCheckSkills.hash === sha(JSON.stringify(derived.StepCheckSkills)) && got.StepCheckSkillPrereqs.hash === sha(JSON.stringify(derived.StepCheckSkillPrereqs)) && got.StepCheckSkills.len > 3000,
+      JSON.stringify([got.StepCheckSkills, got.StepCheckSkillPrereqs]));
+    // type and check a problem
+    ok('size: the sample is checked at the start as before (line 1 flagged)', await page.$eval('#row-0', (el) => el.classList.contains('is-wrong')));
+    await page.fill('#line-0', '2x + 6 = 14');
+    await page.fill('#line-1', '2x = 8');
+    await page.fill('#line-2', 'x = 4');
+    await page.click('#btn-check');
+    ok('size: typed work is checked (every step checks out)', (await text(page, '#feedback-body')).includes('Every step checks out'), await text(page, '#feedback-body'));
+    // the tree tab (a Regents set needs done skills: for this check it opens with none, set before its button first shows)
+    await page.evaluate(() => { window.StepCheckTreeConfig.regents.minDone = 0; });
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#rg-start');
+    await treeShow(page, 'lin-two-step');
+    const tree = await page.evaluate(() => ({ cards: Array.from(document.querySelectorAll('#tree-explorer .te-board .te-card')).length, node: !!document.querySelector('#tree-explorer .tree-node[data-id="lin-two-step"]') }));
+    ok('size: the tree tab draws the map and a skill from the unpacked skill map', tree.node, JSON.stringify(tree));
+    // a Regents item
+    await page.evaluate(() => { location.hash = '#map'; });
+    await page.click('#rg-start');
+    await page.waitForSelector('#rg-title');
+    const rgItem = await page.evaluate(() => ({ title: document.getElementById('rg-title').textContent, on: !document.getElementById('regents').hidden, words: document.getElementById('regents').textContent.length }));
+    ok('size: a Regents practice question opens from the unpacked items', rgItem.on && rgItem.title.length > 0 && rgItem.words > 40, JSON.stringify(rgItem));
+    ok('size: nothing is stored and nothing is sent by the start or the work after it', clean(await stored(page)) && sent.length === 0, JSON.stringify([await stored(page), sent]));
+    ok('size: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // --- Spanish after the same start
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
+    const es = await page.evaluate(() => ({ check: document.getElementById('btn-check').textContent, step: document.querySelector('#work-title [data-i18n="step2"]').textContent, ready: window.StepCheckBoot.ready, lang: document.documentElement.lang }));
+    ok('size, Spanish: the page starts in Spanish', es.ready && es.check === STR.es['btn-check'] && es.step === STR.es.step2, JSON.stringify(es));
+    await page.fill('#line-0', '2x + 6 = 14'); await page.fill('#line-1', '2x = 8'); await page.fill('#line-2', 'x = 4');
+    await page.click('#btn-check');
+    ok('size, Spanish: typed work is checked', !(await page.$('#lines .row.is-wrong')) && (await text(page, '#feedback-body')).trim().length > 0, await text(page, '#feedback-body'));
+    ok('size, Spanish: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // --- the frame is on screen before the data is ready, and stays where it is when the app starts
+  for (const v of [{ name: 'desktop', viewport: { width: 1280, height: 900 } }, { name: 'phone', viewport: { width: 320, height: 640 } }]) {
+    const { page, ctx, errors, sent } = await rawPage({ inits: [HOLD], viewport: v.viewport });
+    await page.waitForFunction(() => window.__made > 0);
+    await page.waitForTimeout(400);
+    const before = await frame(page);
+    ok('size, ' + v.name + ': while the data unpacks the page shows its frame (title, tabs, the work panel and Check), not a blank page and not a message',
+      before.ready === false && before.failed === '' && !before.app && before.engine === 'undefined' && before.h1 && before.tabs && before.work && before.check && before.msg === null && before.bodyText.length > 200 && before.pageW <= before.winW, JSON.stringify(before).slice(0, 500));
+    await page.evaluate(() => window.__release());
+    await page.waitForSelector('#row-0');
+    await page.waitForFunction(() => window.StepCheckBoot.ready);
+    const after = await frame(page);
+    ok('size, ' + v.name + ': when the data is ready the app starts in that frame: the title has not moved, no message ever showed', after.ready && after.app && after.h1Text === before.h1Text &&
+      // (on a phone the row over the title, with the language button and the AI pill, can wrap when the pill's words change, as it always did: the title keeps its place across, its width and its height)
+      (v.name === 'phone' ? JSON.stringify([after.h1Box[0], after.h1Box[2], after.h1Box[3]]) === JSON.stringify([before.h1Box[0], before.h1Box[2], before.h1Box[3]]) : JSON.stringify(after.h1Box) === JSON.stringify(before.h1Box)) &&
+      !(await page.evaluate(() => window.__msgSeen)) && after.check && after.pageW <= after.winW, JSON.stringify([before.h1Box, after.h1Box, after.pageW, after.winW]));
+    await page.click('#btn-check');
+    ok('size, ' + v.name + ': Check answers after the late start', (await text(page, '#feedback-body')).trim().length > 0);
+    ok('size, ' + v.name + ': no errors and nothing sent', errors.length === 0 && sent.length === 0, errors.concat(sent).join(' | '));
+    await ctx.close();
+  }
+  // --- a browser without DecompressionStream: the plain message, English and Spanish, never a blank page or an uncaught error
+  for (const c of [{ name: 'English', opts: {}, lang: 'en' }, { name: 'Spanish (?lang=es)', opts: { query: '?lang=es' }, lang: 'es' }, { name: 'Spanish (the browser\'s language)', opts: { locale: 'es-MX' }, lang: 'es' },
+    { name: 'English at 320 px, dark', opts: { viewport: { width: 320, height: 640 }, dark: true }, lang: 'en' }, { name: 'Spanish at 320 px, forced colors', opts: { viewport: { width: 320, height: 640 }, forced: true, query: '?lang=es' }, lang: 'es' }]) {
+    const { page, ctx, errors, sent } = await rawPage(Object.assign({ inits: [NO_DS] }, c.opts));
+    await page.waitForSelector('#boot-msg');
+    await page.waitForTimeout(200);
+    const f = await frame(page);
+    ok('size, no DecompressionStream, ' + c.name + ': the plain message says the browser is too old and names what to use', f.failed === 'old' && f.msg && f.msg.vis && f.msg.text === STR[c.lang]['boot-old'] && f.msg.role === 'alert' && f.msg.lang === c.lang && f.msg.paras === 1 &&
+      /Chrome, Edge, Firefox/.test(f.msg.text) && f.msg.size >= 16, JSON.stringify(f.msg));
+    ok('size, no DecompressionStream, ' + c.name + ': the title stays; nothing that needs the app is left on screen (no dead Check button, no tabs), and the page does not scroll sideways',
+      f.h1 && !f.check && !f.work && !f.tabs && !f.lede && !f.tools && !f.foot && !f.app && f.engine === 'undefined' && f.ready === false && f.pageW <= f.winW && f.msg.words !== f.msg.back, JSON.stringify(f).slice(0, 400));
+    ok('size, no DecompressionStream, ' + c.name + ': the screen holds the title and the message, nothing else', f.bodyText === f.h1Text.trim() + ' ' + f.msg.text, f.bodyText);
+    ok('size, no DecompressionStream, ' + c.name + ': no uncaught error, no console error, nothing stored or sent', errors.length === 0 && sent.length === 0 && clean(await stored(page)), errors.concat(sent).join(' | '));
+    if (c.lang === 'en' && !c.opts.viewport) {
+      const snap = await page.locator('.page').ariaSnapshot();
+      ok('size, no DecompressionStream: a screen reader gets the title and the message as an alert', /heading "Algebra Step Checker"/.test(snap) && snap.indexOf('alert') >= 0 && snap.indexOf(STR.en['boot-old'].slice(0, 30)) >= 0 && !/button/.test(snap), snap);
+    }
+    await ctx.close();
+  }
+  // --- data that does not unpack: the other message
+  for (const c of [{ lang: 'en', query: '' }, { lang: 'es', query: '?lang=es' }]) {
+    const { page, ctx, errors, sent } = await rawPage({ inits: [BROKEN_DS], query: c.query });
+    await page.waitForSelector('#boot-msg');
+    await page.waitForTimeout(200);
+    const f = await frame(page);
+    ok('size, data that does not unpack (' + c.lang + '): the plain "load it again" message, the app does not start half-way', f.failed === 'load' && f.msg && f.msg.vis && f.msg.text === STR[c.lang]['boot-load'] && f.msg.lang === c.lang && !f.check && !f.app && f.engine === 'undefined', JSON.stringify(f).slice(0, 300));
+    ok('size, data that does not unpack (' + c.lang + '): no uncaught error and nothing sent', errors.length === 0 && sent.length === 0, errors.concat(sent).join(' | '));
+    await ctx.close();
+  }
+  // --- dist/standalone.html from server/index.js: sent gzipped, starts the same way
+  {
+    const { createServer } = require('../server/index.js');
+    const server = createServer({ client: null, log: () => {} });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(15000);
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const heads = {};
+    page.on('response', (r) => { if (r.url() === base + '/') Object.assign(heads, r.headers()); });
+    await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(MATHJS) }));
+    await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+    await page.addInitScript(NO_SPEECH);
+    await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#row-0');
+    const onDisk = fs.statSync(path.join(ROOT, 'dist', 'standalone.html')).size;
+    const got = await page.evaluate(() => ({ ready: window.StepCheckBoot.ready, pool: ((window.StepCheckProblemPool || {}).problems || []).length, bytes: (performance.getEntriesByType('navigation')[0] || {}).encodedBodySize || 0, html: document.documentElement.outerHTML.length }));
+    ok('size, server: dist/standalone.html comes gzipped from server/index.js (under half its size on disk) and starts', heads['content-encoding'] === 'gzip' && got.ready && got.pool === require('../data/problems-pool.json').problems.length && got.pool > 1000 && got.bytes > 0 && got.bytes < onDisk / 2,
+      JSON.stringify([heads['content-encoding'], got, onDisk]));
+    await page.fill('#line-0', '2x + 6 = 14'); await page.fill('#line-1', '2x = 8'); await page.fill('#line-2', 'x = 4');
+    await page.click('#btn-check');
+    ok('size, server: typed work is checked in dist/standalone.html', (await text(page, '#feedback-body')).includes('Every step checks out'));
+    ok('size, server: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+    await new Promise((r) => server.close(r));
+  }
 }
 
 // The dev page for the pictures, served like the main page (math.js and fonts served locally).
@@ -6239,6 +6433,8 @@ let browser;
   browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
   // E2E_ONLY=explorer runs the skill tree explorer's checks alone (for working on dist/tree-explorer.html)
   if (process.env.E2E_ONLY === 'explorer') { await explorerChecks(browser); await finish(); return; }
+  // E2E_ONLY=size runs the page size and speed checks alone (the packed data and the start of the page, item 7a)
+  if (process.env.E2E_ONLY === 'size') { await sizeChecks(browser); await finish(); return; }
   // E2E_ONLY=own runs Part B's checks alone ("My own problem" and naming the skills)
   if (process.env.E2E_ONLY === 'own') { await ownChecks(browser); await finish(); return; }
   // E2E_ONLY=used runs the used-skills checks alone ("What you just practiced" lights every skill the problem used)
@@ -12470,6 +12666,9 @@ let browser;
 
   // ------------------------------------------------ the skill tree explorer (dist/tree-explorer.html)
   await explorerChecks(browser);
+
+  // ------------------------------------------------ page size and speed: the packed data and the start of the page
+  await sizeChecks(browser);
 
   await finish();
 })().catch(async (e) => {

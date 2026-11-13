@@ -67,6 +67,32 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
     ok('status: configured, with image limits', s.ok === true && s.configured === true && s.limits.images.mediaTypes.includes('image/png'), s);
     ok('unknown path is 404', (await fetch(base + '/nope')).status === 404);
     ok('GET /api/coach is 405', (await fetch(base + '/api/coach')).status === 405);
+    // the page gzipped (page size and speed, item 7a): only for a client that asks, the same bytes after unzipping,
+    // and the teacher page the same way
+    const raw = (p, enc) => new Promise((resolve, reject) => {
+      require('http').get(base + p, { headers: enc ? { 'accept-encoding': enc } : {} }, (res) => {
+        const chunks = [];
+        res.on('data', (c) => chunks.push(c));
+        res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks) }));
+      }).on('error', reject);
+    });
+    const big = '<!doctype html><title>Algebra Step Checker</title>' + '<p>2x + 3 = 14 \u2212 x\u00b2</p>'.repeat(4000);
+    fs.writeFileSync(path.join(os.tmpdir(), 'stepcheck-test-page.html'), big);
+    const plain = await raw('/', ''), zipped = await raw('/', 'gzip, deflate, br'), again = await raw('/', 'gzip');
+    ok('page: sent as it is to a client that does not ask for gzip', plain.status === 200 && !plain.headers['content-encoding'] && plain.body.toString('utf8') === big && plain.headers.vary === 'accept-encoding', plain.headers);
+    ok('page: gzipped for a client that asks, and the same page after unzipping', zipped.status === 200 && zipped.headers['content-encoding'] === 'gzip' && zipped.headers.vary === 'accept-encoding' &&
+      (zipped.headers['content-type'] || '').includes('text/html') && require('zlib').gunzipSync(zipped.body).toString('utf8') === big && zipped.body.length < plain.body.length / 10, [zipped.headers, zipped.body.length, plain.body.length]);
+    ok('page: the second gzipped answer is the same bytes', again.headers['content-encoding'] === 'gzip' && again.body.equals(zipped.body));
+    fs.writeFileSync(path.join(os.tmpdir(), 'stepcheck-test-page.html'), big + '<p>new</p>');
+    const fresh = await raw('/', 'gzip');
+    ok('page: a rebuilt page is gzipped anew, never the old copy', require('zlib').gunzipSync(fresh.body).toString('utf8') === big + '<p>new</p>');
+    const viaFetch = await fetch(base + '/');
+    ok('page: a browser-style client (fetch) reads the gzipped page as plain text', (await viaFetch.text()) === big + '<p>new</p>');
+    const tz = await raw('/teacher', 'gzip');
+    ok('page: the teacher page is gzipped the same way, with its own headers kept', tz.status === 200 && tz.headers['content-encoding'] === 'gzip' && require('zlib').gunzipSync(tz.body).toString('utf8').includes('Teacher dashboard') &&
+      (tz.headers['content-security-policy'] || '').includes("frame-ancestors 'none'"), tz.headers);
+    const hd = await new Promise((resolve, reject) => { const rq = require('http').request(base + '/', { method: 'HEAD', headers: { 'accept-encoding': 'gzip' } }, (res) => { res.resume(); res.on('end', () => resolve(res)); }); rq.on('error', reject); rq.end(); });
+    ok('page: HEAD answers 200 with no body', hd.statusCode === 200 && hd.headers['content-encoding'] === 'gzip');
   });
 
   // ---------------------------------------------------------------- no API key

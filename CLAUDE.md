@@ -450,6 +450,30 @@ the student fixes it themselves. See `README.md` for the full picture and
   `src/find.js` inline (after `src/steps-config.js` and `src/steps.js`, which they read) and `data/glossary.json` as
   `window.StepCheckGlossaryData` (without the file's `about` note). `test/size.js` then checks the page's size against
   `test/size-budget.json`: a commit that grows the page on purpose re-records it (`node test/size.js --record`).
+  Page size and speed (six improvements, Part 4, item 7a; the numbers are in `docs/page-size.md`): the student page is
+  built in three ways the other pages are not. (1) Its data is packed: `scripts/page-data.js` is the one list of the
+  data pieces (the global, the file in `data/`, the part of the file the page needs); `build.js` gzips each with Node's
+  own `zlib` and writes it as base64 text (`StepCheckBoot.data({...})`). A new data file for the page goes in that
+  list, never as plain text in a `<script>`. (2) The page starts when the data is ready: `src/boot.js` is the page's
+  first script (before the math.js line). It unpacks the data with the browser's `DecompressionStream`, puts each piece
+  on its global, and then runs the modules, which `build.js` wraps as `StepCheckBoot.add("name", (function () {...}))`
+  in the order of the `<script>` blocks of `src/shell.html` (the order in `build.js` must match it: the build throws
+  when it does not). `StepCheckBoot.ready` is true once every module has run; a browser test that opens the page waits
+  for the first row (`#row-0`), as `newPage` does. A browser without `DecompressionStream`, or data that does not
+  unpack, gets the plain message `boot-old` / `boot-load` of `src/strings.js` in English or Spanish (`build.js` writes
+  the words into the start script), never a blank page. (3) The comments are taken out of the page's own code by
+  `scripts/strip-comments.js`, which never trusts its own reading of the code: V8 must compile the code with the
+  comments blanked to the very same program, file by file, or the file goes into the page as it is (the build prints a
+  warning). The code is not compressed or minified. `scripts/size-report.js` prints what the page is made of;
+  `scripts/load-time.js` times a cold load on a slow phone connection. `dist/teacher.html`, `dist/pictures-dev.html` and
+  `dist/tree-explorer.html` are built as before.
+- `src/boot.js` – the start of the student page (above). UMD (`window.StepCheckBoot`; in Node the factory, for
+  `test/build.js`), plain ES5, no storage, no network, never turns text into code.
+- `test/build.js` – the build in Node (in `npm test`): each data piece packs and unpacks to the same value and is its
+  file; the built pages hold every piece once, packed, and the modules in the order they always ran in; the start
+  script run with Node's own `DecompressionStream` (data before the first module, the two messages, nothing uncaught);
+  the comment stripper on hard cases (`//` in strings, URLs, regular expressions, template text) and V8's check
+  noticing one changed character in a string, a regular expression and template text of the real files.
 - `test/cases.js`, `test/run.js`, `test/terms-check.js` – engine tests (terms-check.js
   holds the rules every `StepCheck.terms()` result must keep; `cases.js` also holds the
   `rewrite` hand cases, and `run.js` fuzzes `StepCheck.rewrite`); writes `test/REPORT.md`. A case's
@@ -675,6 +699,7 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `test/size.js`, `test/size-budget.json` – the size budget (in `npm test`): prints `dist/standalone.html`'s raw and
   gzipped size and fails when the raw size is more than `allowKB` (50) over the recorded one. A commit that grows the
   page on purpose runs `node test/size.js --record` after the build and says so in its message.
+  It also prints the target (`targetKB`, 1,800): "target 1,800 KB: met" or "not met by N KB", never a failure.
 - `test/real/` – real-work test set: anonymized student work in `work/*.json`
   (format and privacy rules in its `README.md`); `run.js` writes `REPORT.md`.
   No names or personal details in these files, ever.
@@ -839,7 +864,8 @@ the student fixes it themselves. See `README.md` for the full picture and
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.
-- The page must stay a single self-contained file plus the math.js script.
+- The page must stay a single self-contained file plus the math.js script. Its data is packed inside it (gzip in
+  base64 text) and unpacked by the browser itself; nothing is fetched.
 
 ## Commands
 

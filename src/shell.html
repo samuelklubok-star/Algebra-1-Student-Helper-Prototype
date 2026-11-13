@@ -161,6 +161,10 @@
     <div class="teacher" id="teacher" hidden></div>
   </footer>
 </div>
+<!-- the start of the page (src/boot.js) and its packed data: unpacking begins here, while math.js is on its way -->
+<script>
+/*@@BOOT@@*/
+</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js"></script>
 <script>
 /*@@ENGINE@@*/
@@ -248,4 +252,8 @@
 </script>
 <script>
 /*@@APP@@*/
+</script>
+<!-- every module above is now waiting in StepCheckBoot: run them, in this order, as soon as the data is unpacked -->
+<script>
+/*@@START@@*/
 </script>

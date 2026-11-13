@@ -1,6 +1,7 @@
 {
   "file": "dist/standalone.html",
   "allowKB": 50,
-  "rawBytes": 4744931,
-  "gzipBytes": 1139758
+  "targetKB": 1800,
+  "rawBytes": 2748307,
+  "gzipBytes": 908002
 }
