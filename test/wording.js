@@ -34,7 +34,9 @@ const BANNED_ES = /\b(prueba|examen|nota|calificación|puntaje)\b/i, BANNED_QC =
 // six improvements (step O onward): the key prefixes of the new features ("Find the mistake": find-; "Read aloud": speak-
 // and its line in the help text, how-speak; "math words you can tap": gl-, and the meanings and examples themselves,
 // data/glossary.json, below)
-const NEW_KEYS = /^(en|es):(?:(?:find|speak|gl)-|how-speak$|glossary )/;
+// (step P: the "Quick review", rv-, and "Today's session", ss-)
+// (step Q: "Regents practice", rg-, and the words of its formula sheet and its questions, below; the word "Regents" is fine)
+const NEW_KEYS = /^(en|es):(?:(?:find|speak|gl|rv|ss|rg)-|how-speak$|glossary |regents )/;
 let newStrings = 0;
 const CONTENT = /^(story|example .* story|warm-up .* story|check-up .* story|meaning question|problem |example pool .* choice|check-up item .* choice)/;
 // "this line" is fine where the words sit on that line (a picture's note, the line's own hint); pointing at another
@@ -176,7 +178,62 @@ require('../data/glossary.json').terms.forEach((g) => ['en', 'es'].forEach((lg) 
   check(lg + ':glossary ' + g.id + ' meaning', g[lg].meaning, lg);
   check(lg + ':glossary ' + g.id + ' example', g[lg].example, lg);
 }));
-ok(newStrings >= 2 * (50 + 12 + 4 + 2 * 46), `the new features' strings are checked for "test" and "score" (${newStrings}, English and Spanish)`);
+ok(newStrings >= 2 * (50 + 12 + 4 + 2 * 46 + 37 + 46), `the new features' strings are checked for "test" and "score" (${newStrings}, English and Spanish)`);
+// the "Quick review" (step P): every rv- key is in both languages
+{
+  const rvEn = Object.keys(T.en).filter((k) => /^rv-/.test(k)), rvEs = Object.keys(T.es).filter((k) => /^rv-/.test(k));
+  ok(rvEn.length >= 37 && rvEn.every((k) => typeof T.es[k] === 'string' && T.es[k].trim()) && rvEs.every((k) => typeof T.en[k] === 'string'), `every "Quick review" string is in English and Spanish (${rvEn.length} keys)`);
+}
+// "Today's session" (step P): every ss- key is in both languages; no button or title carries minutes; the closing
+// sentences about the last question say "today" ("hoy") and never count right answers
+{
+  const ssEn = Object.keys(T.en).filter((k) => /^ss-/.test(k)), ssEs = Object.keys(T.es).filter((k) => /^ss-/.test(k));
+  ok(ssEn.length >= 46 && ssEn.every((k) => typeof T.es[k] === 'string' && T.es[k].trim()) && ssEs.every((k) => typeof T.en[k] === 'string'), `every "Today's session" string is in English and Spanish (${ssEn.length} keys)`);
+  ssEn.concat(['quest-title', 'quest-go']).forEach((k) => ['en', 'es'].forEach((lg) => ok(!/\b(minutes?|minutos?|min)\b/i.test(T[lg][k]), `${lg}:${k}: no minutes on a session or quest button or title: "${T[lg][k]}"`)));
+  ['ss-close-right', 'ss-close-notyet'].forEach((k) => { ok(/\btoday\b/i.test(T.en[k]), `en:${k} says "today": "${T.en[k]}"`); ok(/\bhoy\b/i.test(T.es[k]), `es:${k} says "hoy": "${T.es[k]}"`); });
+  ssEn.forEach((k) => ['en', 'es'].forEach((lg) => ok(!/\d+\s*(of|de|\/)\s*\d+\s*(right|correct|bien|correct[ao]s)/i.test(T[lg][k]) && !/\b(right answers|respuestas correctas)\b/i.test(T[lg][k]), `${lg}:${k}: never a count of right answers: "${T[lg][k]}"`)));
+  // the check-up's markers say "Your starting point" (the tree's lowest tier keeps "Start here")
+  ok(T.en['qc-tag'] === 'Your starting point' && /^Your starting point: /.test(T.en['qc-start-here']) && T.es['qc-tag'] === 'Tu punto de partida' && /^Tu punto de partida: /.test(T.es['qc-start-here']) && T.en['tx-tier-0'] === 'Start here', 'the check-up\'s markers say "Your starting point"; the lowest tier keeps "Start here"');
+}
+// "Regents practice" (step Q): every rg- key is in both languages; the formula sheet's headings, names and link words
+// (data/regents-reference.json) and every question's story, tasks and worded choices (data/regents-items.json) are short
+// and kind too, and never say "test" or "score" (Spanish: never "prueba", "examen", "nota", "calificación", "puntaje")
+{
+  const rgEn = Object.keys(T.en).filter((k) => /^rg-/.test(k)), rgEs = Object.keys(T.es).filter((k) => /^rg-/.test(k));
+  ok(rgEn.length >= 70 && rgEn.every((k) => typeof T.es[k] === 'string' && T.es[k].trim()) && rgEs.every((k) => typeof T.en[k] === 'string'), `every "Regents practice" string is in English and Spanish (${rgEn.length} keys)`);
+  ok(rgEn.every((k) => !/\b(minutes?|minutos?)\b/i.test(T.en[k] + ' ' + T.es[k])), 'no "Regents practice" string names minutes');
+  const REF = require('../data/regents-reference.json');
+  check('en:regents sheet title', REF.title, 'en'); check('es:regents sheet title', REF.titleEs, 'es');
+  check('en:regents sheet link', REF.source.linkLabel, 'en'); check('es:regents sheet link', REF.source.linkLabelEs, 'es');
+  let refWords = 0;
+  REF.groups.forEach((g) => {
+    check('en:regents sheet ' + g.id, g.label, 'en'); check('es:regents sheet ' + g.id, g.labelEs, 'es');
+    g.entries.forEach((e) => {
+      refWords++;
+      check('en:regents sheet ' + e.id, e.label, 'en'); check('es:regents sheet ' + e.id, e.labelEs, 'es');
+      check('en:regents sheet ' + e.id + ' words', e.words, 'en'); check('es:regents sheet ' + e.id + ' words', e.wordsEs, 'es');
+      ok(typeof e.labelEs === 'string' && e.labelEs.trim() && typeof e.wordsEs === 'string' && e.wordsEs.trim(), `the formula sheet's ${e.id} has its Spanish name and words`);
+    });
+  });
+  ok(refWords === 23, `the formula sheet's 23 entries are read (${refWords})`);
+  // a story is a problem statement (at most three short sentences plus the question); a task and a choice at most two
+  const RGI = require('../data/regents-items.json').items;
+  // (a question's words speak of weeks and rows, never of the student's lines: "la anterior" is the week before)
+  const plain = (where, text, limit) => {
+    if (typeof text !== 'string' || !text.trim()) return;
+    strings++; newStrings++;
+    ok(sentences(text) <= limit, `${where}: ${sentences(text)} sentences (at most ${limit}): "${text}"`);
+    ok(!BANNED.test(text) && !BANNED_QC.test(text) && !BANNED_ES.test(text), `${where}: a banned word: "${text}"`);
+  };
+  let rgStories = 0;
+  RGI.forEach((it) => {
+    if (it.story) { rgStories++; plain('Regents item ' + it.id + ' story', it.story, 4); ok(!!it.storyEs, `Regents item ${it.id}: the story has its Spanish`); plain('Regents item ' + it.id + ' story es', it.storyEs, 4); }
+    ok(it.type !== 'mc' || !!it.story, `Regents item ${it.id}: a multiple-choice question has its own words (its text is never shown)`);
+    (it.tasks || []).forEach((x, i) => { plain('Regents item ' + it.id + ' task ' + i, x, 2); plain('Regents item ' + it.id + ' task ' + i + ' es', (it.tasksEs || [])[i], 2); });
+    (it.choices || []).forEach((c, i) => { if (/[a-z]{3,}/i.test(c.text)) { plain('Regents item ' + it.id + ' choice ' + i, c.text, 2); plain('Regents item ' + it.id + ' choice ' + i + ' es', c.textEs || c.text, 2); } });
+  });
+  ok(rgStories >= 400, `the Regents practice questions' stories are read (${rgStories})`);
+}
 fails.slice(0, 40).forEach((f) => console.log('FAIL wording: ' + f));
 ok(meaning >= 9 * 9 + 9 * 8 + 9 * 3 + 21, `the meaning questions of the pool, the check-up items, the worked examples and the warm-ups are read (${meaning})`);
 console.log(`Wording: ${strings} student-facing strings in English and Spanish, each at most two sentences (${Object.keys(LONGER).length} listed as longer; ${meaning} meaning questions, question and choices), no banned words, lines by number; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);

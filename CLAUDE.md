@@ -63,13 +63,18 @@ the student fixes it themselves. See `README.md` for the full picture and
   `scripts/pilot-review.js` writes `docs/like-terms-pilot.md` from them (run it after editing them: `npm test` fails
   while it is out of date). The pilot problems the path can work are the `fading` levels' `anchors`. `skillsFor(text, S, {prereqs})` (Step 10) gives a typed
   problem's skill ids from its shape (`[]` when not sure) for the teacher view and the click record; `check()` never
-  uses it. Tested by `test/typed-skills.js`.
+  uses it. Tested by `test/typed-skills.js`. Six improvements, Part 3: every mistake in the catalog carries `errorType`
+  (`computational`, `conceptual`, `rounding` or `graphing`: how a Regents rater would count it, read by
+  `src/regents.js`). `docs/regents-practice.md` lists each mistake with its type for a teacher to confirm, and
+  `test/regents.js` fails when the catalog and that table disagree. `check()` never uses it.
 - `src/strings.js` – every student-facing word in English and Spanish, plus Spanish
   engine messages, mistake hints and word-problem stories. UMD (`window.StepCheckStrings`).
   The language comes from `?lang=` or the browser and is not stored. The AI coach
   answers in the chosen language; the teacher view stays in English. The six improvements' words (Part 1): the `find-`
   keys ("Find the mistake"), the `speak-` keys and `how-speak` ("Read aloud") and the `gl-` keys (math words you can
   tap); the glossary's own words, meanings and examples are data (`data/glossary.json`), checked by the same wording test.
+  Part 2: the `rv-` keys (the "Quick review") and the `ss-` keys ("Today's session"); the check-up's markers say "Your
+  starting point" (`qc-tag`, `qc-start-here`, `qc-others`) and `quest-title` carries no minutes.
 - `src/app.js` – page logic and the `AI` adapter. Vanilla JS; build DOM with
   `h()` and `textContent`. Never put student input or AI output in `innerHTML`. Its explore
   section shows the "Explore with pictures" panel in step 2 and carries out `src/explore.js`'s
@@ -200,7 +205,9 @@ the student fixes it themselves. See `README.md` for the full picture and
   (`treeDecorate`) and the missions and today's quest as markers (`treeMarkers`), and keeps the English-only map review.
   Six improvements, Part 1: `game.xp.find` (the XP for a slip line found on the first tap), `progress.findCountsAsSolve`
   (false: a "Find the mistake" round never counts toward done) and `handoff.short` (the short teacher card: how often a
-  mistake must come up to be named, how many are named, how many skills to recheck are named).
+  mistake must come up to be named, how many are named, how many skills to recheck are named). Part 2: the `review`
+  section (the "Quick review": `minDays` 1, `count` 3, `laterDaySlots` 1, `xp` 2, `redo`, `minLines` 2, `preferLines` 3,
+  `retries` 1, `levels`, `skipKinds`); never hard-code one of these in `src/review.js` or `src/app.js`.
 - `src/tree-explorer.js`, `src/tree-explorer-config.js`, `src/tree-explorer.html`, `src/tree-explorer.css` – the skill tree
   explorer (`dist/tree-explorer.html`): a clickable audit mockup of a redesigned skill tree from the real map, everything
   open. Not the student app and linked from no page (noindex; the owner publishes it for teachers). `model(data)` (plain
@@ -285,6 +292,11 @@ the student fixes it themselves. See `README.md` for the full picture and
   step's match counts as a step explained, off the done rule is unchanged; a named node's hand-off row carries `named`
   (the counts and the different picks as id pairs). `src/game.js` `namedXp(meta, comparisons, given)`: `game.xp.named`
   per match, `game.xp.namedClose` per close pick, at most `game.namedCap` per problem. The save code is unchanged.
+  Six improvements, Part 2: a `reviewed` event (`id`, `ok`, `today`; the "Quick review") on a done skill only: ok makes
+  it fresh today and clears "ready for a refresh", not ok sets "ready for a refresh" (the day it was last fresh stays);
+  done never goes back and nothing else in the record moves. `handoff()` takes `extra.exit` (the short card's item 2)
+  and `extra.recheck` (ids put in front of "Recheck on paper another day"), both from "Today's session". The save code
+  is unchanged (it already carried freshness).
 - `src/diagnostic.js` – the check-up (T3) in the tree tab: `plan()` (one non-word practice problem for each skill that
   can be finished now and has a plain problem or a check-up item a guess can't answer: 125 of the 141; a question a guess can answer is never asked: `guessKinds` in
   the config (the classify kind, an association asked alone, a meaning question, a graph pick by letter or by f or g)
@@ -308,8 +320,9 @@ the student fixes it themselves. See `README.md` for the full picture and
   that keeps a Start here skill locked, unless a Start here from an earlier region sits under it. `result()` gives what
   to mark done and `startHere` (never locked, lowest first). At most 6 questions and 10 cards; region checks
   (`diagnostic.region`) run the same rules on one region's chain. `src/app.js` (`renderQuick`, `qc…`) shows the cards in
-  `#tree-diag`, the shared line "Got it. We'll work on this one together." at every region's end, the done screen (Start
-  here, "Show your teacher" before any problem, Keep going), `tree.startHere` (memory only, at most 3 shown, on the tree
+  `#tree-diag`, the shared line "Got it. We'll work on this one together." at every region's end, the done screen ("Your
+  starting point: {skill}" over "Start today's session" since the six improvements' Part 2, "Show your teacher" before
+  any problem, Keep going), `tree.startHere` (memory only, at most 3 shown, on the tree
   and first on the path via `game.path`'s fifth argument, "You are here" follows it; emptied by a save code), the region
   check's quiet offer in a region's header (`tree-explorer.js` `regionNote` / `onRegionTap`: only after a world-map tap,
   once a visit, "Not now") and "Check this region" in the panel. The hand-off card's check-up row is `src/progress.js`
@@ -422,7 +435,8 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `docs/privacy/` – privacy review of the dashboard and a data-privacy agreement
   template. Update the review when the dashboard collects or shows anything new, and for every new feature: one
   paragraph on what stays in the page's memory and what is sent (the six improvements' Part 1 has one each for "Find the
-  mistake", "Read aloud", the math words you can tap and the short hand-off card).
+  mistake", "Read aloud", the math words you can tap and the short hand-off card; Part 2 one each for the "Quick
+  review" and "Today's session").
 - `build.js` – builds `dist/algebra-step-checker.html` (Claude Artifact; with the pictures, explore, fading and
   click-record code inline, each skill's prerequisites as `window.StepCheckSkillPrereqs`, and the skill tree with the
   whole skill map as `window.StepCheckSkillMap`, drawn by `src/tree-explorer*.js`/`.css` in student mode), `dist/standalone.html`, `dist/teacher.html`, `dist/pictures-dev.html` (it copies
@@ -431,6 +445,8 @@ the student fixes it themselves. See `README.md` for the full picture and
   `src/find.js` inline (after `src/steps-config.js` and `src/steps.js`, which they read) and `data/glossary.json` as
   `window.StepCheckGlossaryData` (without the file's `about` note). `test/size.js` then checks the page's size against
   `test/size-budget.json`: a commit that grows the page on purpose re-records it (`node test/size.js --record`).
+  Part 2: `src/review.js` (after `src/tree-config.js`, the engine, `src/diagnostic.js` and `src/steps.js`, which it
+  reads) and `src/session.js` (after `src/steps-config.js`) are inline too.
 - `test/cases.js`, `test/run.js`, `test/terms-check.js` – engine tests (terms-check.js
   holds the rules every `StepCheck.terms()` result must keep; `cases.js` also holds the
   `rewrite` hand cases, and `run.js` fuzzes `StepCheck.rewrite`); writes `test/REPORT.md`. A case's
@@ -452,7 +468,9 @@ the student fixes it themselves. See `README.md` for the full picture and
 - `test/progress.js` – the skill tree's progress rules in Node (in `npm test`): the catalog (all 141 can be finished
   now since Part 4, none coming soon, 4 open at the start; coming soon is tested on a trimmed catalog; the numbers move with the content and are printed by the test), the done rule and its config, locks, the tutor's unlock, working on it, the
   refresh glow, a student who finishes everything in order, a 4,000-event fuzz, privacy, ES5; Part 2 adds the
-  hand-off card at every flag's threshold, the varied and spaced conditions, the wheel-spinning guard and `suggest()`.
+  hand-off card at every flag's threshold, the varied and spaced conditions, the wheel-spinning guard and `suggest()`;
+  the six improvements' Part 2 adds the `reviewed` event (section 4r, with the save code round trip) and
+  `handoff()`'s `extra.recheck`.
 - `test/diagnostic.js` – the check-up in Node (in `npm test`): the plan, each question's final answer accepted by the
   engine, never a question a guess can answer, 600 simulated students on the page's plan (with the check-up items) and on
   the bank-only plan (no false credit; all decided with no cap; at least 80% right with the cap of 17 on the page's plan:
@@ -474,6 +492,19 @@ the student fixes it themselves. See `README.md` for the full picture and
   cases, every spelling the engine reads and every key of the math keyboard, every text of the app read in its
   language (never thrown, empty or with a raw symbol; only words and digits from the text), 20,000 random strings,
   and the voice choice (never a voice that is not on the device, never another language), ES5.
+- `test/review.js` – the "Quick review" in Node (in `npm test`, about 15 seconds): which skills are due, the picks on
+  hand-made and random records (oldest first, the later-day slot, branches interleaved, never two from a skill, never a
+  guessable or used problem, the three-line preference), every problem that can be asked finished by the engine and
+  each worked line checked, scripted and random students through the flow (the redo, "Not today" and the second offer,
+  the `opened` swap), the save code round trip, the teacher summary (ids and yes / no only), ES5. Prints how many
+  skills can be reviewed (122 of 141 today) and why the others cannot.
+- `test/session.js` – "Today's session" in Node (in `npm test`, about 7 seconds): the target and the one start button,
+  the plan for every skill of the real bank (the steps, every skip rule, the Finish problem checked by the engine, the
+  mixed problem right before the last question, never a problem the review asks), the flow (the last question decided
+  on its first Check, the hide list, a story's answer with no equation, Stop and Keep going, the last question left
+  out), the closing data (one sentence, never a count), the teacher's data and words (the tutor-only line), the quest
+  counts, scripted and random students, the `ss-` words in both languages, ES5. Prints the table of full, shortened
+  and no sessions per kind of student.
 - `src/glossary.js`, `data/glossary.json` – "Math words you can tap" (six improvements, Part 1, item 2): 46 terms in
   English and Spanish, each with the forms that match, a one-sentence meaning and a tiny example ("range" has two
   entries: the data meaning and the function meaning). `mark(text, lang, {data, seen})` cuts one block of text into
@@ -500,6 +531,157 @@ the student fixes it themselves. See `README.md` for the full picture and
   sent. `scripts/glossary-count.js` counts the math words in everything students read (the list was chosen from it).
   Tested by `test/glossary.js` and `test/e2e.js` (4y, `E2E_ONLY=gloss`); the older browser checks step over the dotted
   words when they press Tab (`tabKey`).
+- `src/review.js` – the "Quick review" (six improvements, Part 2, item 4): retrieval practice on skills that are
+  already done. `due(cat, state, today)` (done skills last fresh `review.minDays` or more days ago, oldest first),
+  `pick(cat, state, today, { problems, seed, count, codeDay, used, skip })` (`review.count` questions, never two from a
+  skill, one slot for a skill whose freshness is the save code's day, the rest oldest first, branches interleaved; a
+  question is a bank or pool problem of that main skill with a worked solution of `minLines` lines, never one a guess
+  can answer, a plain one before a story, then one with `preferLines` (3) worked lines or more when the skill has such
+  a one left, never a used key, its final answer finished by the engine), `judge(question, typed)` (`StepCheck.check`:
+  finished = right; unreadable or a step on the way = one more try) and a pure `init` / `step` / `view` / `offerAgain`
+  / `teacherSummary`. Right: "Still got it", a `reviewed` event to `src/progress.js` (fresh today, "ready for a refresh"
+  cleared; done never goes back) and `review.xp`. Not right: the problem's own worked lines with their move names,
+  `reviewed` not ok ("ready for a refresh"), "Practice this skill" and one redo of the same skill as the last question
+  (one try; it never changes freshness or XP). An `opened` event (a question's problem was opened on the Practice tab,
+  where every help is: `rvOpened` in `src/app.js`) swaps a question still to come for another problem of its skill, or
+  leaves it out with no result. Ids and true / false only; every number is the `review` section of
+  `src/tree-config.js`. UMD (`window.StepCheckReview`), plain ES5, no DOM, storage, clock or network. `src/app.js`'s
+  "Quick review" section draws one box (`#rv-box`) in one of three places: beside a just-loaded save code on the tree
+  tab (`reviewOnCode`), under the feedback of the first problem solved after "Not today" (`reviewSolved`; a second
+  "Not today" ends it for the visit), and at the top of Practice when "Today's session" asks
+  (`reviewOfferOnPractice(focus)`); `reviewRunInSession(host, { count, questions, onDone, stop, practice })` runs it
+  as the session's first step (not when the stand-alone review was taken, or declined twice, this visit:
+  `reviewHadCard`). What was typed is kept only while it is on screen (`run.typed`, `run.yours`). No hint, example or coach on a question; "Read aloud" and the math words stay
+  (`reviewOpenProblem` is one of `glProblems`). A problem whose worked lines were shown counts as solved with help if
+  it is solved later this visit, and "Practice this skill" opens another one. A review answer is not a solved problem
+  (no streak, quest or count) and the class totals hear nothing. Teacher: one clause under the hand-off card's Details
+  (`reviewTeacherClause`), the rows in the tutor view (`reviewTutorRows`). Words: `rv-` keys. Memory only; nothing is
+  stored or sent. Tested by `test/review.js` (in `npm test`, about 15 seconds) and `test/e2e.js` (4z,
+  `E2E_ONLY=review`).
+- `src/session.js` – "Today's session" (six improvements, Part 2, item 5): one ready-made session on ONE target skill.
+  `target({ startHere, path, statusOf })` (the check-up's first starting-point skill that is not done, else the next on
+  the path), `primary()` (the ONE primary start button of a tab: the check-up for a new student, then the session),
+  `reviewCard()` (the stand-alone "Quick review" card only after "Not today" on the session, or on the tree tab beside a
+  just-loaded code), `gather()` / `plan()` (the steps that will really happen: Review, Learn, Practice with a "Finish"
+  problem 1 when the skill has no attempts yet, the mixed problem from a done related skill right before the last
+  question, "One more on your own", Done; a progress line, no timer), a pure `step(state, event)` with `view()`
+  (`view().hide`: what the page takes away until the first Check of the last question), `closing()` (ONE sentence about
+  the last question, never a count), `teacherSummary()` / `teacherWords()` (ids, counts, yes / no; the `tutorOnly` part
+  never reaches the card or the student), `questCounts()`, `exitVerdict()`, `finishLine()`. UMD
+  (`window.StepCheckSession`), plain ES5, reads only the `session` section of `src/steps-config.js`. `src/app.js`'s
+  "Today's session" section shows it: `ssWay()` (the one start button; `#ss-box` on Practice, `#ss-tree` on the world
+  map, the quest box's and "Next on your path"'s plain button), `ssSend` / `ssEffect` (the effects), session problems on
+  the usual sheet (`ssOpen`; they go through `runCheck`, `progressCheck` and the class totals like any problem; a
+  Finish problem counts as help `partial`), the last question (`ssExitPending` sends the student's Check through
+  `ssExitCheck`; `ssHides(what)` guards the hint ladder, "See an example", "What's next?" and its idle offer, Explore,
+  picture cards, every `AI.json` call and Find the mistake; `#ss-sure` holds "How sure are you about this answer?" by
+  the Check button; a Check that does not count, which includes a story's answer written with no equation yet, puts
+  the focus on the one line that says why), "Stop for now" / "Keep going" (a problem opened outside the session stops
+  it for now: `ssLeft`; the last question worked on meanwhile, from its topic list or as a typed copy under "My own
+  problem", is left out: `ssOutside`), the plan's problems (never a problem the review step asks or its redo:
+  `ssGather` picks the review's questions with the plan; a problem shown in "Find the mistake" is never the last
+  question),
+  the closing screen, and the teacher text (`ssTeacherExtra` for the card's item 2 and the recheck list through
+  `handoff()`'s `extra.exit` / `extra.recheck`, `ssTeacherClause` under Details, `ssTutorRows` with the private line;
+  "first seen in the app today" is said only when no save code was loaded this visit).
+  The session is today's quest (done when it ends or by the quest's old rule). The check-up's student-facing markers
+  say "Your starting point" (`qc-tag`, `qc-start-here`; `tx-tier-0` keeps "Start here"). Words: `ss-` keys. Memory
+  only; nothing is stored or sent. Tested by `test/session.js` (in `npm test`, about 7 seconds) and `test/e2e.js`
+  (4zb, `E2E_ONLY=session`).
+- `src/regents.js`, `data/regents-items.json`, `data/regents-reference.json` – "Regents practice" (six improvements,
+  Part 3, item 6): a short mixed set in the format of the Regents Examination in Algebra I, original questions only.
+  The rules, as a pure module: `offered(doneCount)` (from `regents.minDone`, 8, done skills), `set({ items, seed,
+  statusOf, mixAll, setNumber })` (6 multiple choice, 2 two-credit, 1 four-credit; every third set a six-credit Part
+  IV item in its place; each slot's category by the `game.regents` midpoints, then a skill, then an item; at least one
+  grid item: when the draw gave none, a grid skill picked evenly among the grid items of the set's kinds takes the
+  place of one slot of its kind, so the grid question is not always the four-credit one; done and working skills only
+  unless "Mix in every topic"; fewer than `set.minItems`, 5, questions and the set mixes in every topic by itself,
+  `autoMix`), `choiceOrder(item, seed)`, `mc(item, choice, isFirstTry)` (a right first pick earns the 2 credits and is
+  a guessable problem's solve; another pick names the catalog mistake behind that choice), `credit(item, checkResult,
+  lines)` (modeled on the June 2026 Rating Guide's General Rules: full credit; 1 off for each computational, rounding
+  or graphing error, at most 2 on 4 credits and 3 on 6; half for one conceptual error; 1 for the answer with no work;
+  a rubric step for correct work that stops early; when `StepCheck.follows` cannot compare, the step the correct lines
+  reached before the slip, and no partial credit, "a teacher would decide", only when they reached none; the pieces in
+  `teacherChecks` reported apart, never earned or lost; the answer line alone is enough on a `calculator` item. From
+  the skeptic review: a line that only copies the question as shown (`givenOf`: one equation or expression, or a
+  system's equations; never a story, a data list or the engine's own rewriting) or repeats a line is not work; "Round
+  to ..." with a right answer left unrounded is one rounding error (`notRounded`, `credit.roundMistake`, the sentence
+  `rg-msg-round`); on an item with `teacherChecks`, when the lines above the first flagged or unreadable line are
+  finished work by themselves, those lines are scored alone and `after` names the line left to the teacher
+  (`rg-msg-full-above`)), `message()` / `teacherLine()` (which sentence), a pure `init` / `step` / `view` flow (pick,
+  checked, next, stop, keep-going; nothing is ever taken away), `ending()` (what earned credit, the skills to
+  practice, credits by part, the pass-line sentence's numbers; never a scale score), `teacherSummary()` and
+  `validate(item)`. Every mistake in the catalog carries `errorType` (`src/problems.js`). Every number, the pass
+  line's six conversion charts included, is the `regents` section of `src/tree-config.js`. UMD
+  (`window.StepCheckRegents`), plain ES5, no DOM, storage, clock or network. `build.js` inlines the items minified
+  (without each item's `template` and `seed`) as `window.StepCheckRegentsItems` and the sheet as
+  `window.StepCheckRegentsReference`. `src/app.js`'s "Regents practice" section (`RGS`, `rg…`): the one way in is the
+  button under the "Regents ready" bar (`rgEntry` in `renderGame`: the real number of questions, never minutes, and
+  the "Mix in every topic" switch; never a tab or a pill); a set runs on the Practice tab in its own panel
+  (`#regents`, in place of "Pick a problem"; `state.topic` is `'regents'`). A multiple-choice question is the panel
+  itself: its `story` and four choice buttons in the place the visit's seed gives each; after a pick that is not
+  right, that mistake's built-in question (through the leak guard; Spanish "de el" reads "del"; a choice the template
+  marks `plain` names the slip and asks nothing, because no catalog question fits it), and only that choice goes off.
+  A question, choice or feedback line with a power is drawn through `rgMath`: the raised power for the eye
+  (`aria-hidden`) and the same text in words from `StepCheckSpeak.say` for a screen reader, made from the item's own
+  text. NEVER show `item.text` of an item with a story (it is engine markup and can hold the key), and put no key,
+  mistake id or item id in the DOM, a label or an attribute: a browser check scans for them. A shown-work question is
+  the usual sheet (`practice()` answers with it through `rgBank`, so the checking, the hints, the grid and the
+  progress key work as for a bank problem; `checkOpts()` follows the item's `word`), with "How this would earn credit"
+  after each of the student's checks (`rgChecked` from `runCheck`, `#rg-after`), the numbered tasks of a Part IV item
+  (`#rg-tasks`) and "Next question" / "Stop for now" (the place and the lines typed are kept for the visit:
+  `rgKeepLines`). The end screen is `ending()` in its order, credits by part in a closed `<details>`; a row of shown
+  work that earned part of its credits is "Question 8:" and the looking-back sentence, so the credits are said once. A
+  grid question with two lines that cross says how to show them (`rg-grid-cross`: the grid marks points and draws no
+  line). The formula sheet (`rgSheet`: our own layout, a list under headings, each formula with its words) is a toggle
+  above every question, closed below `regents.sheetClosedBelowPx`, and in the toolbox. Counting: a right first pick
+  sends the `solved` event with `guess`, a miss `flagged` and a `stumble`; shown work goes through `progressCheck`;
+  the class totals hear `regents.classProblem` (`custom`) with their five fields. Teacher (English): one clause under
+  the hand-off card's Details (`regentsTeacherClause`), the rows in the tutor view (`regentsTutorRows`). Words: `rg-`
+  keys. Memory only; nothing is stored. Tested by `test/regents.js` (the rules, every item through `validate`, 1,984
+  checks), `test/regents-items.js` and `test/e2e.js` (4aa, `E2E_ONLY=regents`). `docs/regents-practice.md` is the page
+  for a teacher (sources, the error-type table to confirm, the pass line, what to check by hand).
+  Beside "Today's session" (the two share the Practice tab): a set opened while a session runs stops the session for
+  now (`ssLeft()` in `rgShow`, before the topic changes, so the lines of "One more on your own" are kept); a session
+  started or picked up while a set is open leaves the set for later at its question (`ssLeaveRegents`); "Pick a
+  problem" is away while either has the tab (`ssHasTab() || rgOn()`, in `ssRender` and `rgRender` alike). Tested by
+  `test/e2e.js` (4ab, `E2E_ONLY=both`).
+- `scripts/regents-gen.js`, `scripts/regents-templates*.js` – the Regents practice items: 177 templates by category
+  (Part I multiple choice in `-algebra`, `-functions`, `-number-stats`; shown work in `-work`), a seeded generator
+  that keeps a candidate only when the engine agrees (the right choice finished; each other choice flagged at line 1
+  and named as its catalog mistake, at least three; the solution finished line by line; each planted slip earning the
+  credit the template states; never the same words and the same four choices as an earlier item, in any order) and
+  writes `data/regents-items.json` (538 items). Each item is made from its template and seed alone, so adding a
+  template never changes an item. Original questions only: `scripts/regents-exam-fingerprint.js` writes hashes of a
+  released exam's runs of words (`test/regents-exam-fingerprint.json`) and `test/regents-items.js` fails when an item
+  shares one. Run `node scripts/regents-gen.js` after editing a template, the engine, the mistake catalog or
+  `src/regents.js`: `npm test` fails while the file, or the numbers in `docs/regents-practice.md`, are out of date.
+  Never edit the items by hand.
+- `test/regents.js` – the rules of "Regents practice" in Node (in `npm test`, about 5 seconds): the config (the set's
+  numbers, no timer, the pass line's six charts), `errorType` on every mistake and its row in
+  `docs/regents-practice.md`, the item format on hand-made items and on every item of the file (`validate`),
+  `credit()` on hand cases at every level of 2-, 4- and 6-credit items with the sentence chosen for each, `mc()` and
+  `choiceOrder()`, the set's mix on 500 seeds, a scripted and 400 random students through the flow (credits never go
+  down; ids, counts and booleans only), the formula sheet against NYSED's list, the review's fixes, ES5.
+- `test/regents-items.js` – the Regents practice items in Node (in `npm test`, about 9 seconds): the committed file
+  is what the generator writes; every right choice finished by the engine and every other choice flagged at line 1
+  and named as its mistake; every `proof` run again; every solution finished line by line; every planted slip earning
+  the credit its template states; the words in both languages; at least three multiple-choice items for each skill
+  listed as covered; `set()` on the real file; no run of words shared with the released exam's fingerprint; and the
+  numbers `docs/regents-practice.md` states (the counts table, the clusters with no template, the "not yet checked
+  against NYSED" note). Prints the tables by part and category, by skill, and what the generator dropped and why.
+- `test/e2e.js`, six improvements, Part 3: "Regents practice" (section 4aa, `E2E_ONLY=regents`, 192 checks: the
+  button from 8 done skills with the real count and the switch, a right first pick and a pick that is not right,
+  shown work at each credit level with "How this would earn credit", a grid item, a calculator item, the teacher's
+  piece, the formula sheet above a question and in the toolbox, Stop for now and Keep going, the end screen and its
+  pass-line sentences, the six-credit item in the third set, the short-set rule, no key, markup, mistake id or item
+  id anywhere on the page before a pick, a power heard in words, the closed teacher card at 320 px after every
+  feature was used once in one visit, five-field `custom` class bodies, keyboard only, Spanish, 320 px, dark, forced
+  colors, nothing stored) and a set beside "Today's session" (section 4ab, `E2E_ONLY=both`, 14 checks). Each set on
+  the page is worked out again in Node with the same rules and seed (`regents.seed`), so a check knows which question
+  is on the page without the page saying so. `test/wording.js` holds the `rg-` keys to the new strings' rules
+  (`NEW_KEYS`: never "test" or "score"; the word "Regents" is fine) and reads the formula sheet's words and every
+  question's story, tasks and worded choices; `test/size-budget.json` was re-recorded for the questions.
 - `test/glossary.js` – the glossary in Node (in `npm test`, about 20 seconds): the list against the count, every form
   found, `mark()` over every text of the app (pieces join back, at most two a block, never in math), the context rules,
   the two meanings of "range", every bank problem × every term for the examples (leak guard, look-alike, word answers),
@@ -544,11 +726,22 @@ the student fixes it themselves. See `README.md` for the full picture and
   close by keyboard, mouse, Escape and a tap outside, the example held back, words on neighbouring lines, never in
   another button or the student's lines, Spanish, 320 px, forced colors). Every other check runs with no speech in the
   browser (`NO_SPEECH`) and presses Tab through `tabKey`, which steps over the dotted words.
+  Six improvements, Part 2: the "Quick review" (section 4z, `E2E_ONLY=review`: the card beside a loaded save code, a
+  right answer, a miss with its worked lines and the redo, "Not today" and the second offer, a question whose problem
+  was opened on Practice, nothing typed left in the page's memory (`pageMemory`, read from outside the page), Spanish
+  at 320 px, the teacher clause and tutor rows, a whole review on the class server sending nothing) and "Today's
+  session" (section 4zb, `E2E_ONLY=session`: the one start button on each tab, a whole session by keyboard only, the
+  last question with everything on the hide list off the page until its first Check and the result kept as first
+  checked, Check with no "how sure" pick, a story's answer with no equation, Stop for now and Keep going, the last
+  question left out, the closing screen, the card's item 2 and recheck list, the private line in the tutor view only,
+  the same solves inside and outside a session giving the same save code, XP, teacher rows and five-field class
+  messages, Spanish, 320 px, dark, forced colors, nothing stored or sent).
 - `test/wording.js` – every student-facing string in both languages (strings, hints, stories, examples, warm-ups,
   engine messages): at most two sentences (a story at most three plus the question), never "wrong", "incorrect" or
   "failed", a line pointed at is named by its number; the new features' keys (`NEW_KEYS`: `find-`, `speak-`, `gl-`, `how-speak`,
-  and the meanings and examples in `data/glossary.json`) never say "test"
-  or "score" either. In `npm test`.
+  `rv-`, `ss-`, and the meanings and examples in `data/glossary.json`) never say "test"
+  or "score" either. Part 2: no session or quest button or title carries minutes, and the closing sentences about the
+  last question say "today". In `npm test`.
 - `test/size.js`, `test/size-budget.json` – the size budget (in `npm test`): prints `dist/standalone.html`'s raw and
   gzipped size and fails when the raw size is more than `allowKB` (50) over the recorded one. A commit that grows the
   page on purpose runs `node test/size.js --record` after the build and says so in its message.
@@ -587,6 +780,10 @@ the student fixes it themselves. See `README.md` for the full picture and
   which a teacher should confirm), its `speech` section ("Read aloud": the rate, the wait for voices, the piece length,
   the voice order) and its `glossary` section (dotted words per block, the data meaning of "range", when an example is
   held back). Never hard-code one of these in `src/find.js`, `src/speak.js`, `src/glossary.js` or `src/app.js`.
+  Part 2: its `session` section ("Today's session": the steps and their order, `review` 2, `practice` 4, `interleave` 1,
+  the progress line, `targetStatuses`, the problem `levels`, `finish.minLines`, the last question's rules `exit` (`ask`,
+  `unfinishedTries`, `guessable`, the `hide` and `keep` lists), the three `confidence` picks, `related`); never
+  hard-code one in `src/session.js` or `src/app.js`.
   The owner's review (October 2026): a letter in an exponent is never the quadratic formula (undo the number in front,
   then `rewrite-form` or `read-table`; finished when the letter is alone); an Evaluate problem starts with `substitute`
   on the expression alone, the letter marked (the page drops "for x = …" from the marked line), with multiply-signed,
@@ -707,12 +904,18 @@ the student fixes it themselves. See `README.md` for the full picture and
   then only skills the solution uses that aren't already prerequisites of the main
   skill. If the engine names the planted mistake, it must be a `commonMistakes` id
   of those skills or the skills under them. Then run `node scripts/skill-map-review.js`.
-- New mistake type: catalog entry + `tagToMistake` mapping in `src/problems.js`,
+- New Regents practice question: add or edit a template in `scripts/regents-templates*.js` (never the JSON), in
+  English and Spanish, original (never a released exam's wording, numbers, names or context). A multiple-choice
+  template lists each other choice with the catalog mistake it comes from; shown work carries its `solution`, its
+  `rubric` data and planted slips with the credit each earns. Then run `node scripts/regents-gen.js`, update the
+  numbers `docs/regents-practice.md` states, and run `node test/regents-items.js`. NEVER show an item's `text` when it
+  has a `story`: it is engine markup and can hold the key.
+- New mistake type: catalog entry with its `errorType` (and its row in `docs/regents-practice.md`) + `tagToMistake` mapping in `src/problems.js`,
   and where possible a detector in `mistakeRules()` in `src/engine.js`. Add the id
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
-  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js` and `src/glossary.js` stay plain ES5 (`var`, `function`).
+  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js`, `src/glossary.js`, `src/review.js`, `src/session.js` and `src/regents.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.

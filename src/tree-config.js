@@ -169,6 +169,34 @@
     // prerequisites answered right as done; otherwise the first prerequisite missed is the gap to practice.
     unlock: { minQuestions: 4, maxQuestions: 6, targetQuestions: 2, maxMisses: 1 },
 
+    // A short review at the start of a session (six improvements, Part 2, item 4; src/review.js): retrieval practice on
+    // skills that are already done. Never forced ("Start" / "Not today"), no hints before answering.
+    //  minDays        a done skill is due when it was last fresh (done, solved again with no help, or reviewed and still
+    //                 got it) at least this many days before today. A save code carries freshness by week, decoded as the
+    //                 code's day, 7 days before it or 14 days before it, so a code loaded on a later day makes its skills due.
+    //  count          questions in one review ("Today's session" asks for fewer through pick()'s `count`); never two from
+    //                 the same skill; fewer when fewer skills are due; none due means no review is offered
+    //  laterDaySlots  of those, the slots saved for a skill whose freshness is the save code's own day: the later-day
+    //                 check of a skill learned most recently. The other slots go to the oldest freshness first.
+    //  xp             XP for each review question answered right (small; a miss costs nothing, and a redo gives none)
+    //  redo           after a miss, one more problem of the same skill comes back as the LAST question (no hints, one
+    //                 try), so the last thing the student does on that skill is a fresh try; false leaves it out
+    //  minLines       a review question is a bank or pool problem with a worked solution of at least this many lines (a
+    //                 miss shows those lines, each with its move name)
+    //  retries        an answer the checker can't read, or a step on the way, gets this many more tries on the same
+    //                 question before it counts as "not yet" (a redo never gets one)
+    //  levels         which problem level to ask first (the generated pool's 1 easy, 2 typical, 3 harder; a hand-written
+    //                 bank problem counts as the first level listed): a typical problem is the fair question for "do you
+    //                 still have this skill?"
+    //  preferLines    among a skill's plain problems (and among its stories, when only stories are left) one whose worked
+    //                 solution has at least this many lines is asked first, so a miss has more to show; a shorter one
+    //                 (minLines or more) only when the skill has no other left. A soft preference: no skill loses its
+    //                 review. 0 turns it off.
+    //  skipKinds      problem kinds (the math engine's: 'graph', 'data', ...) that are never a review question, on top of
+    //                 the kinds a guess can answer (diagnostic.guessKinds below, never asked either). Empty: the review
+    //                 asks what the check-up asks.
+    review: { minDays: 1, count: 3, xp: 2, redo: true, laterDaySlots: 1, minLines: 2, preferLines: 3, retries: 1, levels: [2, 1, 3], skipKinds: [] },
+
     // The game layer (T5, src/game.js). Every number here can change after testing.
     game: {
       // XP for: a problem the student checked at least once (an attempt), a flagged line fixed with no help asked,
@@ -237,6 +265,80 @@
         { branch: 'exponential', problem: 'Solve 3 · 2^x = 96', problems: ['Solve 3 · 2^x = 96', 'Solve 5(3)^x = 405'] },
         { branch: 'quadratics', problem: 'Solve 2x² + 3x − 20 = 0', problems: ['Solve 2x² + 3x − 20 = 0', 'Solve x² − 6x + 2 = 0'] }
       ]
+    },
+
+    // "Regents practice" (six improvements, Part 3, item 6; src/regents.js): a short mixed set in the format of the
+    // Regents Examination in Algebra I, original items only (data/regents-items.json). Every number of the set, of the
+    // credit rules and of the pass line is here; docs/regents-practice.md says where each one comes from. The topic mix
+    // is `game.regents` above (unchanged).
+    regents: {
+      // the button under the "Regents ready" bar is offered once this many skills are done (Reviewer 2)
+      minDone: 8,
+      // no timer (the spec's default). `examPaceMinutes` is only for the teacher doc: about how long a set of this size
+      // takes at the pace of the real exam (3 hours for 82 credits is about 2.2 minutes a credit; 20 credits, about 45)
+      timer: false,
+      examPaceMinutes: 45,
+      // the formula sheet is a toggle above the item; it starts closed when the page is narrower than this
+      sheetClosedBelowPx: 600,
+      // class totals (Reviewer 5): a Regents item is sent as this problem id, with the usual five fields and nothing else
+      classProblem: 'custom',
+      // The set: `mc` multiple-choice items (Part I format, 2 credits each), `two` two-credit and `four` four-credit
+      // constructed-response items; every `sixEvery`-th set swaps the four-credit item for a six-credit Part IV item
+      // (Reviewer 4.C); at least `minGrid` item done on the grid when the pool has one. `from`: the skill statuses a
+      // set draws from (src/progress.js status(); "Mix in every topic" uses every skill). The title's count is the
+      // set's real length (9 with these numbers), never minutes. `minItems`: when the student's own skills give fewer
+      // questions than this, the set mixes in every topic by itself and the page says so in one kind line.
+      set: { mc: 6, two: 2, four: 1, sixEvery: 3, minGrid: 1, minItems: 5, from: ['done', 'refresh', 'working'] },
+      // the seed of a visit's sets: null lets the page pick a new one each visit; a number fixes it (the browser checks)
+      seed: null,
+      // the format of each part of the exam (questions and credits each: "as quoted in the owner's prompt, not yet
+      // checked against NYSED"; the credits each are also on the cover text of each part of the June 2026 exam)
+      parts: {
+        1: { type: 'mc', credits: 2, questions: 24 },
+        2: { type: 'cr', credits: 2, questions: 6 },
+        3: { type: 'cr', credits: 4, questions: 4 },
+        4: { type: 'cr', credits: 6, questions: 1 }
+      },
+      exam: { questions: 35, credits: 82, hours: 3 },
+      // How credit is given (src/regents.js credit()), modeled on the General Rules for Applying Mathematics Rubrics in
+      // the June 2026 Rating Guide (page 3). workLines: correct lines that count as "work is shown"; answerOnly: the
+      // credits for a correct answer with no work (the exam's own directions for Parts II to IV); each: credits lost for
+      // each computational, rounding or graphing error (`mechanical`), at most cap[credits] in all; conceptualShare:
+      // the share of the item's credits one conceptual error earns; more than conceptualMax different conceptual errors
+      // is "not enough correct work" (0). graphFallback: a slip on a graph problem that the engine cannot name (these
+      // ids) is a graphing error. roundMistake: the catalog mistake recorded when a question says "Round to ..." and
+      // the answer line is right but was not rounded (one rounding error).
+      credit: {
+        workLines: 2, answerOnly: 1, each: 1, cap: { 2: 2, 4: 2, 6: 3 }, conceptualShare: 0.5, conceptualMax: 1,
+        mechanical: ['computational', 'rounding', 'graphing'], graphFallback: ['other', 'arithmetic'], roundMistake: 'rounding-precision'
+      },
+      // every mistake in the catalog (src/problems.js) carries one of these as `errorType`
+      errorTypes: ['computational', 'conceptual', 'rounding', 'graphing'],
+      // the pieces of credit the app cannot check ("your teacher checks this"): an item names them by these ids
+      teacherChecks: ['explanation', 'justification', 'label'],
+      // the item messages: "to earn both" is said when the item has this many credits (else "to earn all 4"); the end
+      // screen names at most `endSkills` skills to practice
+      messages: { bothAt: 2, endSkills: 5 },
+      // The pass line (Reviewer 4.B). Never a scale score: the conversion changes with each exam. `charts`: for each
+      // Chart for Converting Total Test Raw Scores to Final Exam Scores read for this step (nysedregents.org/algebraone),
+      // the lowest raw credits (of `of`) that convert to a scale score of `scale` (65, also the first raw score at
+      // performance level 3 on every one of them). `date` is the day of the exam where a document we read prints it
+      // (the 2026 Rating Guides), else the month. `share` is the percent the sentence and the teacher card use
+      // (29 of 82 is 35.4%, 28 of 82 is 34.1%), said to students as "about `about.one` in `about.outOf` credits".
+      passLine: {
+        scale: 65, of: 82, share: 35, about: { one: 1, outOf: 3 },
+        charts: [
+          { exam: 'January 2025', date: '2025-01', raw: 29, file: 'algone-12025-cc.pdf' },
+          { exam: 'June 2025', date: '2025-06', raw: 29, file: 'algone-62025-cc.pdf' },
+          { exam: 'August 2025', date: '2025-08', raw: 29, file: 'algone-82025-cc.pdf' },
+          { exam: 'January 2026', date: '2026-01', raw: 28, file: 'algone-12026-cc.pdf' },
+          { exam: 'June 2026', date: '2026-06-17', raw: 29, file: 'algone-62026-cc.pdf' },
+          { exam: 'August 2026', date: '2026-08-18', raw: 29, file: 'algone-82026-cc.pdf' }
+        ]
+      },
+      // where a teacher finds NYSED's own released exams, rating guides, charts and the reference sheet (we link, we
+      // never copy a question)
+      links: { exams: 'https://www.nysedregents.org/algebraone/' }
     },
 
     // "What you just practiced" (src/app.js renderStrip): after a finished problem the card lights every skill the problem

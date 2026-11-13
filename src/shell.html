@@ -28,12 +28,23 @@
 
   <div class="view" id="view-practice" role="tabpanel" aria-labelledby="view-tab-practice">
 
-  <section class="panel" aria-labelledby="pick-title">
+  <!-- "Today's session" (src/app.js, the session section): the ONE start button of this tab (the check-up for a new
+       student, then "Start today's session"), and, while a session runs, its progress line and its step -->
+  <section class="ss" id="ss-box" aria-label="Today's session" data-i18n-aria="ss-aria" hidden></section>
+
+  <!-- the "Quick review" card's place at the top of Practice (after "Not today" on today's session): empty until then -->
+  <div class="rv-slot" id="rv-slot-top" hidden></div>
+
+  <section class="panel" id="pick-panel" aria-labelledby="pick-title">
     <h2 class="step-title" id="pick-title"><span class="step-no" aria-hidden="true">1</span><span data-i18n="step1">Pick a problem</span></h2>
     <div class="tabs" role="tablist" aria-label="Topics" data-i18n-aria="aria-topics" id="topic-tabs"></div>
     <div id="topic-body"></div>
     <p class="sr-only" id="path-status" role="status" aria-live="polite" aria-atomic="true"></p>
   </section>
+
+  <!-- "Regents practice" (six improvements, Part 3, item 6; src/app.js, the Regents section): one question of the set
+       at a time, or the end screen. Hidden until a set is started from the button under the "Regents ready" bar. -->
+  <section class="panel rg" id="regents" aria-labelledby="rg-title" hidden></section>
 
   <section class="panel" id="work" aria-labelledby="work-title">
     <div class="sheet-head">
@@ -45,6 +56,8 @@
       </div>
     </div>
     <p class="problem-line" id="problem-line"></p>
+    <!-- a Regents practice item's numbered tasks ("What to do"), under its story -->
+    <div class="rg-tasks" id="rg-tasks" hidden></div>
     <!-- "Read aloud" for the problem (src/app.js, the read-aloud section): the button when this device has a voice of
          its own for the page's language; else, once, the line that says why there is none -->
     <div class="speak-area" id="speak-area" hidden>
@@ -75,6 +88,9 @@
       <img class="photo-thumb" id="photo-thumb" alt="Your photo" data-i18n-alt="photo-alt" hidden>
       <p class="photo-status" id="photo-status" data-i18n="photo-privacy">Use practice work only. Leave names and personal details out of the photo.</p>
     </div>
+    <!-- "Today's session", on "One more on your own": "How sure are you about this answer?" right over Check; after the
+         first Check, its result in words and the way on -->
+    <div class="ss-sure" id="ss-sure" hidden></div>
     <div class="check-row">
       <button type="button" class="btn btn--primary" id="btn-check" data-i18n="btn-check">Check my work</button>
       <button type="button" class="btn btn--ghost" id="btn-next" data-i18n="nx-btn" data-i18n-aria="nx-aria">What’s next?</button>
@@ -87,8 +103,13 @@
   <section class="panel" id="feedback" aria-labelledby="fb-title">
     <h2 class="step-title" id="fb-title"><span class="step-no" aria-hidden="true">3</span><span data-i18n="step3">Feedback</span></h2>
     <div id="feedback-body" aria-live="polite"></div>
+    <!-- Regents practice: "How this would earn credit" after a check, then "Next question" and "Stop for now" -->
+    <div class="rg-after" id="rg-after" hidden></div>
     <div id="tree-strip" class="tree-strip" role="status"></div>
   </section>
+
+  <!-- the "Quick review" card's place after a solved problem (its second offer): empty until then -->
+  <div class="rv-slot" id="rv-slot-after" hidden></div>
 
   <div class="session" id="session"></div>
   </div>
@@ -99,6 +120,8 @@
       <p class="tree-intro" data-i18n="tree-intro">Each region on the map is one part of Algebra 1. Open a region to climb it one skill at a time, from the bottom up.</p>
       <p class="tree-scroll-note" data-i18n="tree-scroll">Pick a skill to see what it needs first and what it opens up.</p>
       <section class="diag" id="tree-diag" aria-label="Check-up" data-i18n-aria="diag-aria" hidden></section>
+      <!-- "Today's session": the one start button of the world map once the check-up is done or stopped -->
+      <section class="ss ss--tree" id="ss-tree" aria-label="Today's session" data-i18n-aria="ss-aria" hidden></section>
       <ul class="tree-legend" id="tree-legend" aria-label="What the marks mean" data-i18n-aria="tree-legend"></ul>
       <div class="tree-tutor-summary" id="tree-tutor-summary" lang="en" hidden></div>
       <!-- "My own problem" (Part B): after the check-up, right above the world map -->
@@ -116,6 +139,8 @@
         <section class="missions-box" id="tree-missions" aria-label="Missions" data-i18n-aria="missions-aria" hidden></section>
       </div>
       <section class="save" id="tree-save" aria-labelledby="save-title" hidden></section>
+      <!-- the "Quick review" card's place beside a just-loaded save code: empty until a loaded code has skills old enough -->
+      <div class="rv-slot" id="rv-slot-tree" hidden></div>
       <section class="tools-box" id="tree-tools" aria-label="Your toolbox" data-i18n-aria="tools-aria" hidden></section>
       <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-tutor"> <span>Tutor view: gaps, the help each skill needed, and unlocking a skill for this session (English only)</span></label>
       <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-review"> <span>Map review for teachers: show skill ids, practice problems and what the checker can do (English only)</span></label>
@@ -180,6 +205,9 @@
 /*@@STEPS@@*/
 </script>
 <script>
+/*@@SESSION@@*/
+</script>
+<script>
 /*@@SPEAK@@*/
 </script>
 <script>
@@ -211,6 +239,12 @@
 </script>
 <script>
 /*@@FIND@@*/
+</script>
+<script>
+/*@@REVIEW@@*/
+</script>
+<script>
+/*@@REGENTS@@*/
 </script>
 <script>
 /*@@APP@@*/

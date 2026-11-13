@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "title": "Formula sheet",
+  "titleEs": "Hoja de fórmulas",
+  "source": {
+    "name": "Reference Sheet for Algebra I, New York State Education Department",
+    "note": "Our own layout of every formula and fact on NYSED's sheet, read from the last page of the June 2026 Regents Examination in Algebra I. The formulas are facts; the headings, the order and the words are ours.",
+    "url": "https://www.nysedregents.org/algebraone/",
+    "linkLabel": "NYSED's own sheet is the last page of each Regents",
+    "linkLabelEs": "La hoja oficial de NYSED es la página final de cada Regents"
+  },
+  "groups": [
+    {
+      "id": "lines",
+      "label": "Lines",
+      "labelEs": "Rectas",
+      "entries": [
+        { "id": "slope", "label": "Slope", "labelEs": "Pendiente",
+          "formula": "m = (y₂ − y₁) / (x₂ − x₁)",
+          "words": "m equals y two minus y one, over x two minus x one",
+          "wordsEs": "m es igual a y dos menos y uno, sobre x dos menos x uno" },
+        { "id": "slope-intercept", "label": "Line: slope-intercept form", "labelEs": "Recta: forma pendiente-intersección",
+          "formula": "y = mx + b",
+          "words": "y equals m times x plus b",
+          "wordsEs": "y es igual a m por x más b" },
+        { "id": "point-slope", "label": "Line: point-slope form", "labelEs": "Recta: forma punto-pendiente",
+          "formula": "y − y₁ = m(x − x₁)",
+          "words": "y minus y one equals m times the quantity x minus x one",
+          "wordsEs": "y menos y uno es igual a m por la cantidad x menos x uno" }
+      ]
+    },
+    {
+      "id": "quadratics",
+      "label": "Quadratics",
+      "labelEs": "Cuadráticas",
+      "entries": [
+        { "id": "quadratic-equation", "label": "Quadratic equation", "labelEs": "Ecuación cuadrática",
+          "formula": "y = ax² + bx + c",
+          "words": "y equals a x squared plus b x plus c",
+          "wordsEs": "y es igual a a x al cuadrado más b x más c" },
+        { "id": "quadratic-formula", "label": "Quadratic formula", "labelEs": "Fórmula cuadrática",
+          "formula": "x = (−b ± √(b² − 4ac)) / (2a)",
+          "words": "x equals negative b plus or minus the square root of b squared minus 4 a c, all over 2 a",
+          "wordsEs": "x es igual a menos b más o menos la raíz cuadrada de b al cuadrado menos 4 a c, todo sobre 2 a" },
+        { "id": "axis-of-symmetry", "label": "Axis of symmetry", "labelEs": "Eje de simetría",
+          "formula": "x = −b / (2a)",
+          "words": "x equals negative b over 2 a",
+          "wordsEs": "x es igual a menos b sobre 2 a" }
+      ]
+    },
+    {
+      "id": "exponential",
+      "label": "Exponential",
+      "labelEs": "Exponenciales",
+      "entries": [
+        { "id": "exponential-equation", "label": "Exponential equation", "labelEs": "Ecuación exponencial",
+          "formula": "y = abˣ",
+          "words": "y equals a times b to the power x",
+          "wordsEs": "y es igual a a por b elevado a x" },
+        { "id": "compound-interest", "label": "Annual compound interest", "labelEs": "Interés compuesto anual",
+          "formula": "A = P(1 + r)ⁿ",
+          "words": "A equals P times the quantity 1 plus r, to the power n",
+          "wordsEs": "A es igual a P por la cantidad 1 más r, elevada a n" }
+      ]
+    },
+    {
+      "id": "sequences",
+      "label": "Sequences",
+      "labelEs": "Sucesiones",
+      "entries": [
+        { "id": "arithmetic-sequence", "label": "Arithmetic sequence", "labelEs": "Sucesión aritmética",
+          "formula": "aₙ = a₁ + d(n − 1)",
+          "words": "a sub n equals a sub one plus d times the quantity n minus 1",
+          "wordsEs": "a sub n es igual a a sub uno más d por la cantidad n menos 1" },
+        { "id": "geometric-sequence", "label": "Geometric sequence", "labelEs": "Sucesión geométrica",
+          "formula": "aₙ = a₁ · rⁿ⁻¹",
+          "words": "a sub n equals a sub one times r to the power n minus 1",
+          "wordsEs": "a sub n es igual a a sub uno por r elevado a n menos 1" }
+      ]
+    },
+    {
+      "id": "data",
+      "label": "Data",
+      "labelEs": "Datos",
+      "entries": [
+        { "id": "iqr", "label": "Interquartile range (IQR)", "labelEs": "Rango intercuartílico (IQR)",
+          "formula": "IQR = Q₃ − Q₁",
+          "words": "the I Q R equals Q three minus Q one",
+          "wordsEs": "el I Q R es igual a Q tres menos Q uno" },
+        { "id": "outlier-lower", "label": "Outlier: lower boundary", "labelEs": "Valor atípico: límite inferior",
+          "formula": "Q₁ − 1.5(IQR)",
+          "words": "Q one minus 1.5 times the I Q R",
+          "wordsEs": "Q uno menos 1.5 por el I Q R" },
+        { "id": "outlier-upper", "label": "Outlier: upper boundary", "labelEs": "Valor atípico: límite superior",
+          "formula": "Q₃ + 1.5(IQR)",
+          "words": "Q three plus 1.5 times the I Q R",
+          "wordsEs": "Q tres más 1.5 por el I Q R" }
+      ]
+    },
+    {
+      "id": "conversions",
+      "label": "Conversions",
+      "labelEs": "Conversiones",
+      "units": true,
+      "entries": [
+        { "id": "mile-feet", "label": "Miles and feet", "labelEs": "Millas y pies",
+          "formula": "1 mile = 5280 feet", "formulaEs": "1 milla = 5280 pies",
+          "words": "1 mile equals 5280 feet", "wordsEs": "1 milla es igual a 5280 pies" },
+        { "id": "mile-yards", "label": "Miles and yards", "labelEs": "Millas y yardas",
+          "formula": "1 mile = 1760 yards", "formulaEs": "1 milla = 1760 yardas",
+          "words": "1 mile equals 1760 yards", "wordsEs": "1 milla es igual a 1760 yardas" },
+        { "id": "pound-ounces", "label": "Pounds and ounces", "labelEs": "Libras y onzas",
+          "formula": "1 pound = 16 ounces", "formulaEs": "1 libra = 16 onzas",
+          "words": "1 pound equals 16 ounces", "wordsEs": "1 libra es igual a 16 onzas" },
+        { "id": "ton-pounds", "label": "Tons and pounds", "labelEs": "Toneladas y libras",
+          "formula": "1 ton = 2000 pounds", "formulaEs": "1 tonelada = 2000 libras",
+          "words": "1 ton equals 2000 pounds", "wordsEs": "1 tonelada es igual a 2000 libras" }
+      ]
+    },
+    {
+      "id": "conversions-across",
+      "label": "Conversions across measurement systems",
+      "labelEs": "Conversiones entre sistemas de medida",
+      "units": true,
+      "entries": [
+        { "id": "inch-centimeters", "label": "Inches and centimeters", "labelEs": "Pulgadas y centímetros",
+          "formula": "1 inch = 2.54 centimeters", "formulaEs": "1 pulgada = 2.54 centímetros",
+          "words": "1 inch equals 2.54 centimeters", "wordsEs": "1 pulgada es igual a 2.54 centímetros" },
+        { "id": "meter-inches", "label": "Meters and inches", "labelEs": "Metros y pulgadas",
+          "formula": "1 meter = 39.37 inches", "formulaEs": "1 metro = 39.37 pulgadas",
+          "words": "1 meter equals 39.37 inches", "wordsEs": "1 metro es igual a 39.37 pulgadas" },
+        { "id": "mile-kilometers", "label": "Miles and kilometers", "labelEs": "Millas y kilómetros",
+          "formula": "1 mile = 1.609 kilometers", "formulaEs": "1 milla = 1.609 kilómetros",
+          "words": "1 mile equals 1.609 kilometers", "wordsEs": "1 milla es igual a 1.609 kilómetros" },
+        { "id": "kilometer-mile", "label": "Kilometers and miles", "labelEs": "Kilómetros y millas",
+          "formula": "1 kilometer = 0.6214 mile", "formulaEs": "1 kilómetro = 0.6214 milla",
+          "words": "1 kilometer equals 0.6214 mile", "wordsEs": "1 kilómetro es igual a 0.6214 milla" },
+        { "id": "pound-kilogram", "label": "Pounds and kilograms", "labelEs": "Libras y kilogramos",
+          "formula": "1 pound = 0.454 kilogram", "formulaEs": "1 libra = 0.454 kilogramo",
+          "words": "1 pound equals 0.454 kilogram", "wordsEs": "1 libra es igual a 0.454 kilogramo" },
+        { "id": "kilogram-pounds", "label": "Kilograms and pounds", "labelEs": "Kilogramos y libras",
+          "formula": "1 kilogram = 2.2 pounds", "formulaEs": "1 kilogramo = 2.2 libras",
+          "words": "1 kilogram equals 2.2 pounds", "wordsEs": "1 kilogramo es igual a 2.2 libras" }
+      ]
+    }
+  ]
+}
