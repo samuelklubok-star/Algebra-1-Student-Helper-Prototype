@@ -138,6 +138,8 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 - **Check-up:** the quick check-up is the default (November 11, merged as PR #52); the full one stays in the tutor view. Not republished yet.
 - **Six improvements (November 12):** the owner's prompt for six improvements is being built as four pull requests, each sitting on the one before. **Part 1** (branch `step-o-reading-mistakes`, on `main`) is built, reviewed and waiting for the owner to merge: "Find the mistake", "Read aloud", math words you can tap, the short teacher card and a size budget for the page. Its section is near the end of this file. Parts 2 to 4 follow on their own branches (`step-p-review-session`, `step-q-regents`, `step-r-quality`); merge them in that order. Nothing from them is republished: the apps above still run the November 7 build.
 - **Before a classroom uses Read aloud:** a person has to listen to it. The test browser has no voices, so the tests use a stand-in; which school devices have a voice of their own is not known yet.
+- **Six improvements, Part 3 (November 13):** "Regents practice" (branch `step-q-regents`, on Part 2's branch `step-p-review-session`) is built and reviewed and waits for the owner: a short set of our own questions in the format of the Algebra I Regents, with a sentence on how each piece of work would likely earn credit, a formula sheet and an end screen with the pass line. Merge Part 1, then Part 2, then this one; Part 4 (`step-r-quality`) sits on it. Its section is near the end of this file, and `docs/regents-practice.md` is the page for a teacher. Not republished.
+- **Before a classroom uses Regents practice:** a teacher should read the error-type table in `docs/regents-practice.md` (16 rows say "please confirm") and do one set to see whether the credit sentences match what they would give. The exam's figures from NYSED's Educator Guide are still as quoted in the owner's prompt: www.nysed.gov could not be reached from here.
 - **CI (November 11, branch `step-o-ci-browser`):** Ubuntu's package mirrors were unreachable from GitHub's runner, so `playwright install --with-deps` failed before any test ran. The browser now installs from Playwright's own download, and its system packages (that day only nine optional font packages) are a separate step that warns instead of failing. A library that is really missing still fails the browser tests.
 - **Teacher dashboard:** built but not deployed. It needs a hosted server, an Anthropic API key (a cost), HTTPS, and a signed data-privacy agreement with the school before real students use it.
 - **The Artifact version:**
@@ -259,10 +261,10 @@ A video-game-style skill tree for Algebra 1, as a second tab ("Skill tree") next
   - **Later change:** Part 2 (item 3b) changed the credit rule: a right answer now credits the skill and its direct prerequisites only (one level), plus one easy probe question in that branch whose right answer credits the rest under it (`credit` in the `diagnostic` config; `confirm: false` brings back the whole-closure rule described above).
 - **T4: the save code** (merged as PR #29 on October 27, 2026). A short code shown in the tree tab ("Write this code down or take a photo of it"), with "Copy code" and "Have a save code? Type it here". It holds the format version, the day it was made, XP, streak, freeze days, abilities, which skills are done and how fresh each one is by week; nothing else (`docs/privacy/privacy-review.md`). Crockford base32 in groups of 4 with 2 check characters: every single typo and swap is caught. 19 characters for a new student, about 40 after a check-up, at most 72. Version 1's skill list is frozen; a new map adds version 2. Loading merges (never removes). The format was built as proposed in the PR; the owner can change it in review.
 - **Owner, October 26:** presenting at 3:45 pm; T4–T6 are built back to back, each on top of the one before.
-- **T5: the game layer** (merged as PR #30 on October 27, 2026). The bar over the tree (since the owner's review of October 28, 2026, under it: the check-up and the tree come first on the tab, then the bar, the quest and missions, the save code and the toolbox, in the markup too so the keyboard order matches; XP, streak, freeze days, Regents ready, the rocket, next on the path), the daily quest, missions (5 original boss problems; a launch when solved with no hints), the toolbox (8 abilities), nicknames for the 39 skills that can be finished (proposed), XP under "You solved it", a short unlock animation. Regents weights: NYSED's Educator Guide to the Regents Examination in Algebra I (Next Generation, October 2023): Number & Quantity 4–10%, Algebra 48–61%, Functions 24–32%, Statistics & Probability 7–15%, the middle of each range, split over each category's Algebra I skills. The ranges were read from search results quoting the guide (the network here couldn't open nysed.gov): **owner to confirm against the guide.**
+- **T5: the game layer** (merged as PR #30 on October 27, 2026). The bar over the tree (since the owner's review of October 28, 2026, under it: the check-up and the tree come first on the tab, then the bar, the quest and missions, the save code and the toolbox, in the markup too so the keyboard order matches; XP, streak, freeze days, Regents ready, the rocket, next on the path), the daily quest, missions (5 original boss problems; a launch when solved with no hints), the toolbox (8 abilities), nicknames for the 39 skills that can be finished (proposed), XP under "You solved it", a short unlock animation. Regents weights: NYSED's Educator Guide to the Regents Examination in Algebra I (Next Generation, October 2023): Number & Quantity 4–10%, Algebra 48–61%, Functions 24–32%, Statistics & Probability 7–15%, the middle of each range, split over each category's Algebra I skills. The ranges were read from search results quoting the guide (the network here couldn't open nysed.gov). **Partly checked on November 13, 2026 (six improvements, Part 3):** on the standards maps printed in the June 2026 and August 2026 Rating Guides (read from nysedregents.org), the share of credits in each category is inside its range (June: Number 7.3%, Algebra 51.2%, Functions 29.3%, Statistics 12.2%; August: 7.3%, 53.7%, 26.8%, 12.2%). The Educator Guide itself still could not be reached (www.nysed.gov did not answer, tried again that day), so the ranges are not yet read from the guide: **owner to read them there once.**
 - **T6: Spanish** (merged as PR #31 on October 27, 2026; GitHub merged #31 first, which carried T3–T5 with it, then closed #28–#30 as merged). Every skill's name and description in Spanish (`data/skills-es.json`, 141 of each), shown everywhere in the tab in Spanish; nicknames, abilities, the check-up, the save code and the game words were already in both. The tutor view and map review stay English. **The Spanish should be read by a Spanish-speaking teacher before students see it.**
 - **Preview for the owner's presentation (October 26):** a private Artifact of the full build, https://claude.ai/artifact/HaRpnDpWzKWk9MnzbEqPPy (only the owner can open it until shared). The live student Artifact is still version 5 (step 9b); `dist/algebra-step-checker.html` on `main` now has the whole skill-tree track, ready to republish when the owner chooses.
-- **Waiting on the owner:** confirm the Regents ranges against the NYSED guide (`src/tree-config.js`, `game.regents`); a Spanish-speaking teacher's read of `data/skills-es.json` and the `nick-` and `ab-` strings; review of the nicknames, abilities, boss problems, the save-code format and the check-up length (15 questions).
+- **Waiting on the owner:** read the Regents ranges in the NYSED Educator Guide once (`src/tree-config.js`, `game.regents`; the two 2026 Rating Guides' own standards maps fall inside the ranges, but the guide itself could not be reached: see T5 above and `docs/regents-practice.md`); a Spanish-speaking teacher's read of `data/skills-es.json` and the `nick-` and `ab-` strings; review of the nicknames, abilities, boss problems, the save-code format and the check-up length (15 questions).
 - **Next for the track:** practice problems for the 102 coming-soon skills (starter issue #13) turn them into skills students can finish, and give the 5 branches without one a mission; a working "Check with a number" tool on the Practice tab.
 - **Where it fits:** the visual-models track is done; mastery estimates (#8) are not built, so T2 builds only the done rule; the engine gap left (rounded answers) waits on the owner's decision and doesn't block the tree.
 
@@ -1859,6 +1861,200 @@ each language), `src/style.css`, `src/shell.html`, `build.js`, `package.json` (t
 3. Tap a dotted word in a problem and in a hint. Close the card with Escape, with a tap outside, and with Close.
 4. After a check-up and a problem or two, press **Show your teacher**: five items or fewer, then open **Details**.
 5. At 320 px wide in Spanish, do a Find the mistake round with the keyboard only (arrow keys on the lines, Enter).
+
+## Six improvements, Part 3: Regents practice (November 13, 2026; branch `step-q-regents`, on Part 2's branch)
+
+The third of the four pull requests. It sits on Part 2's branch (`step-p-review-session`), so merge Part 1 (PR #54),
+then Part 2, then this one; Part 4 (page size, screen readers, the coach check, `step-r-quality`) sits on this one. The
+commits: the build (`ff6d1ab`), a merge of Part 2 as it stood then (`44bc017`), the fixes from the review before the PR
+(`8a64b83`) and these docs. Part 2's own last three commits (its review fixes, its docs and one steadier browser check)
+are not in that merge, so they are not in this branch yet: they come in when Part 2's branch is merged in again. No
+dependency, no math.js change, no workflow change, no new skill node, nothing new stored or sent, and the save code is
+the same. `docs/regents-practice.md` is the page for a teacher: every rule, every number and where each comes from.
+
+**What a student sees**
+
+- **The way in.** Once 8 skills are done, a **Regents practice** button sits under the "Regents ready" bar on the
+  skill tree tab. It shows the real number of questions ("9 questions", never minutes) and the line "Questions like the
+  ones on the Regents. Nothing is timed." Beside it is a switch, **Mix in every topic**. Without it a set draws only
+  from skills she has finished or is working on. When those give fewer than 5 questions the set mixes in every topic by
+  itself and says so in one kind line; with 5 to 8 it stays her own and says how many there are.
+- **The set** runs on the Practice tab in its own panel, in place of "Pick a problem": 6 multiple-choice questions (2
+  credits each), 2 two-credit questions and 1 four-credit question where she shows work. That is 9 questions and 20
+  credits. Every third set has a six-credit question in place of the four-credit one (22 credits). Every set has at
+  least one question done on the grid. The topics follow the exam's own mix. There is no timer. Every question is our
+  own; nothing is copied from a released exam.
+- **Multiple choice**: the question and four choices as buttons. A right first pick says "That's it! On the Regents,
+  this earns 2 credits." A pick that is not right names the slip behind that choice ("That choice comes from a slip
+  with a negative sign."), asks that mistake's guiding question and says "Look again and choose another answer."; only
+  that choice goes off. A right pick on a later try says that on the Regents only the first choice counts. The right
+  choice is never marked before she picks it.
+- **Shown work**: the usual sheet (or the grid), checked line by line as always, with every usual hint. After each
+  Check a box, "How this would earn credit", says one sentence, for example "On the Regents, this would earn 1 of 2
+  credits. Fix line 3 to earn both.", "On the Regents, an answer with no work earns 1 of 2 credits. Show your steps to
+  earn more." or "On the Regents, your work before line 5 would earn 4 of 5 credits. Fix line 5 to earn more." It
+  never says 0 ("Fix line 1 first. On the Regents, each correct step can earn credit."), and never a scale score.
+- **"Your teacher checks this"**: an explanation, a "how you know" or a label is credit the app cannot check. It is
+  shown apart ("Your teacher checks this: your explanation. It is worth 1 more credit.") and is never counted as
+  earned or lost, so a six-credit question reads "of 5 credits".
+- **"A teacher would decide"**: when a line has a slip and the app cannot follow the rest of the work (two letters, a
+  graph, a list of data), the work above that line keeps the credit it had reached. Only when it had reached none does
+  she read "Line 2 has a slip. On the Regents, a teacher would decide the credit for the rest."
+- **Calculator questions** (rounded roots, the correlation coefficient r, a sample standard deviation) say "This is a
+  calculator question. The answer line alone earns full credit." Every question shows one line: "You can use a graphing
+  calculator, like on the Regents. If you don't have one, ask your teacher."
+- **The formula sheet**: a toggle above every question (closed at first on a screen narrower than 600 px) and in the
+  toolbox on the tree tab. It is our own layout of the 23 formulas and facts on NYSED's reference sheet, in English and
+  Spanish, with a link to NYSED's Algebra I page.
+- **"Stop for now"** keeps her place and the lines she typed for the visit; the button under the bar then shows
+  "Question 4 of 9" and takes her back. A "Today's session" started meanwhile leaves the set waiting at its question.
+- **The end screen**, in this order: the questions that earned credit; the skills to practice, each opening on the
+  tree; "You earned 8 of 20 credits. On recent Regents, about 1 in 3 credits was enough to pass." and "Partial work
+  earns credits too. Write what you can on every part."; then credits by part behind **See credits by part**. Then
+  "Try another set" or "Back to practice".
+- **Counting.** A right first pick counts like a problem a guess could answer does today: toward finishing a skill
+  only when the first check of the visit was right. Shown work counts like the same work on a practice problem, hints
+  included. Credits are only words on the screen: nothing is ever taken away.
+
+**What the teacher sees** (English only, on the student's own screen, for this visit)
+
+- **The short card does not change**: still five items or fewer (checked at 320 px with a review, a solved problem,
+  Find the mistake, a Regents set and a session all used in one visit).
+- **Under "Details"**, one clause: "Regents practice, set 1: 9 of 9 questions tried (Part I: 6 of 6 tried, 8 of 12
+  credits; Part II: 2 of 2 tried, 3 of 4 credits; Part III: 1 of 1 tried, 4 of 4 credits); 15 of 20 credits, 75% next
+  to about 35% to pass (rough guide from one short set); skills behind the missed credits: ….".
+- **The tutor view** has one line per set and one row per question: its part, skill, kind (multiple choice and whether
+  the first pick was right; shown work, on the grid, calculator, a piece for the teacher, "a teacher would decide"),
+  the tries, the credits and the mistakes named.
+- **Class totals** count a Regents question as "custom", like a problem a student typed: finished or not, and which
+  mistake types came up. Nothing else is sent.
+
+**The rules**
+
+- The math engine decides everything: the right choice, each other choice (kept only when the engine flags it and
+  names the very mistake it is listed under), every line of shown work, and so every credit.
+- Credit follows the General Rules of NYSED's June 2026 Rating Guide: full credit for correct, finished, shown work;
+  1 credit off for each computational, rounding or graphing error (at most 2 off on 4 credits, 3 off on 6); half
+  credit for one conceptual error; 1 credit for a right answer with no work; and each question's own rubric for correct
+  work that stops early. Every mistake in the catalog carries one of the four error types (`errorType`).
+- Copying the question is not work, and neither is writing a line twice. A right answer that the question says to
+  round and that was left unrounded is one rounding error.
+- Only a right FIRST pick earns a multiple-choice question's credits, as on the exam. A shown-work question keeps the
+  most credits any of her checks showed.
+- A question's hidden text is never on the page: for 174 multiple-choice questions it is engine markup that holds the
+  key. A browser check looks through every word, label and attribute before each pick for a key, a mistake id or a
+  question id.
+- Never a scale score, never "0", never "wrong", and never minutes on a button or title.
+- Nothing is stored and nothing new is sent. A set, its credits and the teacher rows live in the page's memory for the
+  visit. `docs/privacy/privacy-review.md` has the paragraph.
+
+**Where the numbers live**
+
+- `src/tree-config.js`, section `regents`: when the button shows (`minDone` 8), the set (`set`: 6 multiple choice, 2
+  two-credit, 1 four-credit, a six-credit one every 3rd set, at least 1 grid question, fewer than 5 questions mixes in
+  every topic, which skill states a set draws from), `timer` (false), `examPaceMinutes` (45, for the teacher doc only),
+  `sheetClosedBelowPx` (600), the credit rules (`credit`), the error types, the pieces a teacher checks, and the pass
+  line with its six charts (`passLine`: 65 on the scale, of 82, the share 35, "about 1 in 3").
+- `src/tree-config.js`, `game.regents` (unchanged): the category ranges whose midpoints a set's topics follow.
+- `src/problems.js`: `errorType` on each of the 73 mistakes. `data/regents-items.json`: the 538 questions (written by
+  `node scripts/regents-gen.js`; never edited by hand). `data/regents-reference.json`: the formula sheet.
+
+**The numbers**
+
+- **Questions: 538 from 177 templates.** By part, with Number / Algebra / Functions / Statistics: multiple choice 370
+  (18 / 187 / 123 / 42), two-credit 108 (9 / 50 / 31 / 18), four-credit 47 (2 / 27 / 12 / 6), six-credit 13 (0 / 9 /
+  4 / 0). 36 are done on the grid and 12 are calculator questions. 114 of the 118 Algebra I skills have at least three
+  multiple-choice questions.
+- **Wrong choices: 1,110, each named as a catalog mistake.** For 196 questions (588 choices) the engine's own
+  detectors name the slip. For the other 174, "questions in words" (522 choices: "Which inequality models the
+  story?"), the name is the template's. 150 of those also carry an ordinary problem the engine works behind the
+  question; 24 are pure meaning questions. Whether these 174 stay is the owner's call.
+- **Pass line**, read from the six conversion charts of 2025 and 2026: the fewest raw credits of 82 that convert to 65
+  are 29, 29, 29, 28 (January 2026), 29, 29. The app says "about 1 in 3" and the teacher card says 35%.
+- **Error types**: 20 computational, 48 conceptual, 1 rounding, 4 graphing; 16 rows are marked "please confirm".
+- **A set's topics** over 3,000 sets (1,000 seeds, sets 1 to 3): Number 6.1%, Algebra 53.3%, Functions 30.5%,
+  Statistics 10.0% of the questions, next to the midpoints 7.0 / 54.2 / 27.9 / 10.9. Every set had 9 questions and
+  one on the grid.
+- **Page size** (`dist/standalone.html`): 4,083.3 KB → 4,653.0 KB raw (4,181,255 → 4,764,641 bytes), 1,027.1 KB →
+  1,116.0 KB gzipped. The questions are 445 KB of that (54 KB gzipped). Part 4 is where the page gets smaller.
+- **Tests**: `npm run check` all pass. Browser checks 1,950 → 2,156 (the Regents section 192, the session and a set
+  side by side 14). New Node suites: `test/regents.js` (1,984 checks) and `test/regents-items.js` (20,706). Wording
+  40,204 → 45,439 checks (9,657 → 11,385 strings: the `rg-` words, the formula sheet and every question's words).
+
+**Sources.** Read from www.nysedregents.org/algebraone: the June 2026 Rating Guide (the General Rules on page 3 and
+every rubric), the August 2026 Rating Guide (the same patterns), the June 2026 exam booklet (the format and the
+reference sheet only; no question was copied or adapted), the June 2026 scoring key, and the six conversion charts of
+January, June and August 2025 and 2026. NYSED's 2023 Educator Guide (35 questions, 82 credits, the four parts, the
+category ranges) is on www.nysed.gov, which could not be reached, so those figures are **as quoted in the owner's
+prompt, not yet checked against NYSED**. What could be read agrees with them: the booklet says "four parts, with a
+total of 35 questions" and prints 48 + 12 + 16 + 6 credits, every chart runs to 82, and both Rating Guides' standards
+maps fall inside the category ranges.
+
+**The review before the PR.** Three reviewers who did not build the part went through it, and a second reviewer tried
+to refute each finding. Of 19 findings, 14 held up and all are fixed in one commit (`8a64b83`), each with checks that
+fail on the old code; 47 of the 538 questions changed (2 replaced). The ones a student would have met: copying the
+question and writing the answer read "all 4 credits"; a six-credit question's credit depended on how often "Write this
+line" was pressed; typing "8 crates" under finished work lost credit; one slip on the last line of a system or a graph
+threw away the credit already reached; a power in a question was announced as "52x" by a screen reader; 39 wrong
+choices asked a guiding question that did not fit; Spanish said "de el problema"; the grid question was nearly always
+the four-credit one, from the same few questions. Five findings were judged not to be defects and left alone: a slip
+corrected on the next line counts as two errors (the documented rule; the Rating Guide does not settle it the other
+way); three or four sentences at once after a pick (the page's usual pattern, and the pieces the spec asks for); some
+guiding questions say "You added…" to a student who only picked a choice (wording taste); the set's small title line is
+4.13 to 1 on white (the page's shared style, not Part 3's); and the teacher's percent counts only the questions tried
+(on purpose, and labeled "rough guide from one short set").
+
+**Set aside, and open for the owner or a teacher**
+
+- **The Educator Guide** has not been read (www.nysed.gov unreachable, also on November 13). Its figures stay marked
+  as quoted in the prompt. For the `game.regents` ranges this means: consistent with both 2026 Rating Guides' standards
+  maps, not yet read from the guide itself.
+- **The 174 questions in words** name their wrong choices by the template, not by the engine's detectors. Dropping
+  them would leave 196 multiple-choice questions and about 45 skills without one. The owner's call.
+- **The error-type table** is our reading of three examples in the Rating Guide; a teacher should confirm the 16
+  marked rows (`errorType` in `src/problems.js`, one word each). The rubric steps of the 4- and 6-credit questions and
+  the levels for "graphs with no equation written" (1, 2, 3) are our reading too.
+- **The grid marks points and draws no lines**, so on a six-credit question a student does not see her two lines
+  cross. The note says "Mark two points on each line, then the point where they cross." Drawing lines is a change to
+  the grid tool, not made here.
+- **Stricter than a rater** on systems, graphs, data lists, formulas with several letters and function notation: "one
+  error, the rest following" cannot be counted there, so a slip keeps only the rubric step already reached. On a
+  question with a teacher's piece, any line typed under finished work is left to the teacher, a mistaken conclusion
+  included. The app cannot see whether "algebraically" was followed.
+- **Hints on shown work**, the full worked solution included, are available in a set, and the credit sentence follows
+  the sheet whatever help was used (progress toward done still counts it as help). The owner's call.
+- **Who gets a full set.** A question's main skill is always an Algebra I skill, so a student whose 8 done skills are
+  mostly Ground work gets the every-topic mix. Letting a set also draw from open skills is one word in the config.
+- **Read aloud and the tappable math words** are not on multiple-choice questions (they are on shown-work ones).
+- **No question yet** for explaining the steps of a solution (AI-A.REI.1a) or for "rational or irrational" (AI-N.RN.3b);
+  no multiple choice for two-way tables; no "find the regression equation"; no question that shows a picture to read.
+  The full list by standard is "Clusters with no template yet" in `docs/regents-practice.md`.
+- **Topics lean a little toward Functions** in the shown-work places, because most grid questions are there. More grid
+  templates in Algebra would even that out.
+- **One of Part 2's browser checks** (the session's last question keeping its math words) can fail by chance on this
+  branch, depending on which problem the visit draws. Part 2's branch already fixes it (`99140ef`); it comes in with the
+  merge of Part 2.
+- Nothing hit a hard stop: no dependency, no math.js change, no workflow change, nothing stored or sent, no new skill.
+
+**Files.** New: `src/regents.js`, `data/regents-items.json`, `data/regents-reference.json`, `scripts/regents-gen.js`,
+`scripts/regents-templates.js` and its four `-algebra`, `-functions`, `-number-stats`, `-work` files,
+`scripts/regents-exam-fingerprint.js`, `test/regents.js`, `test/regents-items.js`,
+`test/regents-exam-fingerprint.json`, `docs/regents-practice.md`. Changed: `src/app.js` (the section "Regents
+practice" and one-line hooks), `src/problems.js` (`errorType`), `src/tree-config.js` (the `regents` section),
+`src/strings.js` (77 new strings in each language), `src/style.css`, `src/shell.html`, `src/examples.js` (one Spanish
+line), `build.js`, `package.json` (the `test` script only), `test/e2e.js` (sections 4aa `E2E_ONLY=regents` and 4ab
+`both`), `test/wording.js`, `test/size-budget.json`, the docs and `dist/`.
+
+**Check by hand**
+
+1. Get 8 skills done. The quick way: on the skill tree tab, type the save code `0H7G-0050-0000-043T-6J24-1RGY-G8J8-FC`
+   under "Have a save code? Type it here." and press **Load my tree** (it marks 8 Algebra I skills done). Then
+   press **Regents practice** under the "Regents ready" bar.
+2. On a multiple-choice question, pick a choice that is not right and read the question it shows. Does it fit?
+3. On a two-credit question, write the work with one slip and the rest following from it, press Check and read "How
+   this would earn credit".
+4. On a phone, press **Show the formula sheet**. Does it fit, and can you still see the question?
+5. Finish a set and open **See credits by part**. Then press "Show your teacher" and open **Details**.
 
 ## Planned next work (from `docs/starter-issues.md`)
 

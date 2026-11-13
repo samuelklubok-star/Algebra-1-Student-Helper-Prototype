@@ -2,7 +2,8 @@
 
 For a teacher. This page says what "Regents practice" in the Algebra Step Checker is, where every rule and number in
 it comes from, and what to check by hand. The rules live in `src/regents.js`, the numbers in the `regents` section of
-`src/tree-config.js`, and the tests in `test/regents.js`.
+`src/tree-config.js`, the questions in `data/regents-items.json`, and the tests in `test/regents.js` (the rules) and
+`test/regents-items.js` (every question).
 
 ## What it is
 
@@ -56,7 +57,8 @@ What you see as her teacher (English only, on her screen, this visit only):
 ## Sources, and what each one was used for
 
 All of NYSED's documents below were read from www.nysedregents.org (the Algebra I page is
-https://www.nysedregents.org/algebraone/). www.nysed.gov could not be reached when this was built.
+https://www.nysedregents.org/algebraone/). www.nysed.gov could not be reached when this was built (November 12, 2026),
+and not on November 13 either.
 
 | Document | Used for |
 |---|---|
@@ -72,7 +74,9 @@ parts, with a total of 35 questions" and prints the credits of each part (48 + 1
 conversion chart runs from 0 to 82 raw credits. The two Rating Guides' own standards maps give these shares of
 credits: June 2026: Number 7.3%, Algebra 51.2%, Functions 29.3%, Statistics 12.2%; August 2026: Number 7.3%, Algebra
 53.7%, Functions 26.8%, Statistics 12.2%. Each is inside the quoted range. That fits the quoted ranges; it does not
-replace reading the Educator Guide.
+replace reading the Educator Guide. The same ranges set the topic mix of the "Regents ready" bar (`game.regents` in
+`src/tree-config.js`, built in October 2026 from search results quoting the guide), so that older open item stands
+exactly here too: consistent with both 2026 Rating Guides, not yet read from the guide itself.
 
 ## How credit is worked out
 
@@ -81,7 +85,10 @@ that into credits, the way the Rating Guide's General Rules do.
 
 1. **Full credit**: the work is correct, finished, and shown. A line that only copies the question as it is shown,
    or repeats a line already written, does not count as work shown: the question copied and then the right answer is
-   "a correct answer with no work" (rule 4), and the question copied and then another answer earns nothing.
+   "a correct answer with no work" (rule 4), and the question copied and then another answer earns nothing. This
+   applies to a question shown as one equation or expression, or as a system's two equations. It does not apply
+   to a story (writing its equation is work), to a list of data (putting it in order is work) or to a function
+   question where the first line is the substitution.
 2. **Each computational, rounding or graphing error costs 1 credit**, when the rest of the work follows correctly
    from it. At most 2 credits come off a 4-credit question and 3 off a 6-credit question. On a 2-credit question, one
    such error earns 1 and two earn 0. When a question says "Round to the nearest hundredth" and the answer line is
@@ -109,8 +116,9 @@ Two limits, said plainly to the student:
   shown apart, with its credits, and is never counted as earned or lost. A 6-credit question with a 1-credit
   explanation is shown as "5 credits" plus "your teacher checks 1 more". If a student types that explanation (or
   what the answer means, such as "8 crates") on the sheet under finished work, the finished work is scored by itself
-  and the extra line is left for the teacher; it is never counted as a slip. The sheet may still mark that line
-  "take another look", because the engine cannot read it as math.
+  and the extra line is left for the teacher; it is never counted as a slip. That holds for any line typed under
+  the finished work, a mistaken conclusion included (c ≥ 8 for c ≤ 8.5): the app does not judge it. The sheet may
+  still mark that line "take another look", because that is the engine's verdict on the line.
 
 What the app cannot see at all: whether a required method was used ("algebraically", "graphically": the General Rules
 give half credit for another method), and whether the work is laid out so a rater can follow it.
@@ -295,6 +303,11 @@ with nothing left for the teacher: r and the direction with no word for the stre
 Rating Guide's last credit is for "strong" (June 2026, question 33). Every other question follows the exam's rule: the answer with
 no work earns 1 credit.
 
+Two edges are left as they are. Exact roots with a radical that is not simplified, such as (6 ± √48)/2, are read
+by the engine as work that is not finished, so the student sees "Keep going" and the engine's tip to simplify, not
+the rounding sentence. And on a question that is not a calculator question, one answer line left unrounded is still
+"an answer with no work" (1 credit).
+
 ## The formula sheet
 
 `data/regents-reference.json` is our own layout of every formula and fact on NYSED's "Reference Sheet for Algebra I"
@@ -324,6 +337,13 @@ and never reproduces one.
    Rating Guide has no exact level for that paper, so 1, 2 and 3 are our reading. Please confirm.
 8. A known limit of the grid on the 6-credit questions: it marks points and does not draw the two lines, so a
    student does not see the graphs cross on the screen. She marks two points of each line and the crossing point.
+9. A slip that the student puts right on the next line, leaving the first line as it is. For Solve 5x − 3(x − 1) =
+   21, the lines 5x − 3x − 3 = 21, then 2x + 3 = 21, then 2x = 18, then x = 9 count as two errors: line 1 has the
+   slip, and line 2 does not follow from line 1. That is 0 of 2, with the right answer, and the student reads "Fix
+   line 1 first." Going back and fixing line 1 earns both credits. The Rating Guide does not settle this case. Is
+   it how you would rate that paper?
+10. The 174 multiple-choice questions in words (see "The questions"): the mistake named for each other choice is
+    the template's, not the engine's own detector's. Whether they stay is the owner's decision.
 
 ## The questions
 
@@ -380,6 +400,7 @@ What each kind of question is:
 - **Shown work.** Each has its worked solution, which the engine finishes line by line, and its own rubric data.
   Each template also plants slips (411 in all): work with one real mistake in it, or work that stops early, with the
   credit that the rubric gives it. The generator and the test both check that the credit rule gives exactly that.
+  19 of them (6 four-credit, all 13 six-credit) have a piece the teacher checks, 1 credit each.
 - **On the grid.** Graph a line, an inequality, an absolute value function, an exponential function (2 credits);
   graph a system of inequalities, a parabola with its vertex, zeros and y-intercept, a function in two pieces (4
   credits); and every 6-credit question.

@@ -26,7 +26,7 @@ All of it is in one file on the server (`server/.data/classes.json`, or `CLASS_D
 | For each day: unfinished problems, by problem id | `{"quad-6": 2}` | "Started, not finished". |
 | For each day: mistake types | `{"distribute-partial": 3}` | "Mistakes that came up most". Each type counts once per problem. |
 
-A problem a student typed in themselves is counted as `custom`. Its text is never sent.
+A problem a student typed in themselves is counted as `custom`. Its text is never sent. A "Regents practice" question (six improvements, Part 3) is counted as `custom` too, never under an id of its own, so the totals cannot tell which question it was.
 
 ## What it never keeps or sends
 
@@ -232,15 +232,26 @@ The questions, the formula sheet and the credit rules are all inside the page; t
 every answer.
 
 **What stays in memory, for the visit only:** which questions the set holds and, for each, how many tries, the credits
-it would likely earn, whether the first pick was right, and the catalog ids of the mistakes that came up (ids, counts
-and yes / no); the lines typed for a question the student left with "Stop for now", so they are there when she comes
-back; how many sets were started. Closing or reloading the page clears all of it.
+it would likely earn (with the numbers of the lines that had a slip), whether the first pick was right, which of the
+four choices were tried (so a tried one stays off), and the catalog ids of the mistakes that came up (ids, counts and
+yes / no); the lines typed for a question the student left ("Stop for now", "Next question", or another problem
+opened), so they are there when she comes back to it this visit; how many sets were started, the number the visit's
+sets are drawn from, and whether "Mix in every topic" and the formula sheet are on. The same record is kept for
+earlier sets of the visit, for the tutor view. No question text and no choice text is in any record: the questions
+are data inside the page. Closing or reloading the page clears all of it.
 
 **What is sent:** only what any problem sends, and only when the student has joined a class: one message per question
 with the usual five fields (`code, problem, outcome, was, mistakes`). The problem is always `custom`, never the
 question's id, so a teacher's totals cannot tell which question it was; the mistake types are catalog ids. No question,
-choice, line of work or credit is sent (a browser check runs a set on the class server and reads every message). The AI
-coach is used only if the student asks for a hint on a shown-work question, exactly as on any problem.
+choice, line of work or credit is sent (a browser check runs a set on the class server and reads every message: five
+fields, `custom`, and mistake ids from the fixed list). The AI coach is used only if the student asks for a hint on a
+shown-work question, exactly as on any problem; a multiple-choice question never calls it. "Read aloud" is not on a
+multiple-choice question. Starting a set, opening the formula sheet and the end screen send nothing.
+
+**Words a student may type:** some questions ask for an explanation that the app cannot check ("your teacher checks
+this"). It is meant for paper or for the teacher. If a student types it on the sheet, it is treated like any other
+typed line: read by the math engine in the page, kept only as long as the sheet's lines are, never stored, and sent
+to the AI coach only as part of a hint request the student makes (as the laws section below says of any typed line).
 
 **What is stored:** nothing. The save code is unchanged: it carries done skills, and a right first pick or a solved
 question counts toward a skill the same way a practice problem does.
@@ -248,7 +259,9 @@ question counts toward a skill the same way a practice problem does.
 **What it shows the teacher:** nothing new on the short hand-off card; one clause under "Details" (questions tried by
 part, credits, the set's share next to about 35% labeled "rough guide from one short set", the skills behind the missed
 credits); in the tutor view a row per question. Skill names, catalog labels and counts only, on the student's own
-screen, for this visit. No scale score is ever worked out or shown.
+screen, for this visit. No scale score is ever worked out or shown: the page has no conversion chart in it, only the
+six published numbers of raw credits that converted to 65 (the pass line). The percent on the card counts only the
+questions the student tried, and is labeled a rough guide.
 
 **Links out:** the formula sheet has one link to NYSED's own Algebra I page (nysedregents.org). It opens in a new tab
 only when pressed; the page asks nothing of that site by itself.

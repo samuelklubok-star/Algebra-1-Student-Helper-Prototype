@@ -63,7 +63,10 @@ the student fixes it themselves. See `README.md` for the full picture and
   `scripts/pilot-review.js` writes `docs/like-terms-pilot.md` from them (run it after editing them: `npm test` fails
   while it is out of date). The pilot problems the path can work are the `fading` levels' `anchors`. `skillsFor(text, S, {prereqs})` (Step 10) gives a typed
   problem's skill ids from its shape (`[]` when not sure) for the teacher view and the click record; `check()` never
-  uses it. Tested by `test/typed-skills.js`.
+  uses it. Tested by `test/typed-skills.js`. Six improvements, Part 3: every mistake in the catalog carries `errorType`
+  (`computational`, `conceptual`, `rounding` or `graphing`: how a Regents rater would count it, read by
+  `src/regents.js`). `docs/regents-practice.md` lists each mistake with its type for a teacher to confirm, and
+  `test/regents.js` fails when the catalog and that table disagree. `check()` never uses it.
 - `src/strings.js` – every student-facing word in English and Spanish, plus Spanish
   engine messages, mistake hints and word-problem stories. UMD (`window.StepCheckStrings`).
   The language comes from `?lang=` or the browser and is not stored. The AI coach
@@ -617,6 +620,31 @@ the student fixes it themselves. See `README.md` for the full picture and
   shares one. Run `node scripts/regents-gen.js` after editing a template, the engine, the mistake catalog or
   `src/regents.js`: `npm test` fails while the file, or the numbers in `docs/regents-practice.md`, are out of date.
   Never edit the items by hand.
+- `test/regents.js` – the rules of "Regents practice" in Node (in `npm test`, about 5 seconds): the config (the set's
+  numbers, no timer, the pass line's six charts), `errorType` on every mistake and its row in
+  `docs/regents-practice.md`, the item format on hand-made items and on every item of the file (`validate`),
+  `credit()` on hand cases at every level of 2-, 4- and 6-credit items with the sentence chosen for each, `mc()` and
+  `choiceOrder()`, the set's mix on 500 seeds, a scripted and 400 random students through the flow (credits never go
+  down; ids, counts and booleans only), the formula sheet against NYSED's list, the review's fixes, ES5.
+- `test/regents-items.js` – the Regents practice items in Node (in `npm test`, about 9 seconds): the committed file
+  is what the generator writes; every right choice finished by the engine and every other choice flagged at line 1
+  and named as its mistake; every `proof` run again; every solution finished line by line; every planted slip earning
+  the credit its template states; the words in both languages; at least three multiple-choice items for each skill
+  listed as covered; `set()` on the real file; no run of words shared with the released exam's fingerprint; and the
+  numbers `docs/regents-practice.md` states (the counts table, the clusters with no template, the "not yet checked
+  against NYSED" note). Prints the tables by part and category, by skill, and what the generator dropped and why.
+- `test/e2e.js`, six improvements, Part 3: "Regents practice" (section 4aa, `E2E_ONLY=regents`, 192 checks: the
+  button from 8 done skills with the real count and the switch, a right first pick and a pick that is not right,
+  shown work at each credit level with "How this would earn credit", a grid item, a calculator item, the teacher's
+  piece, the formula sheet above a question and in the toolbox, Stop for now and Keep going, the end screen and its
+  pass-line sentences, the six-credit item in the third set, the short-set rule, no key, markup, mistake id or item
+  id anywhere on the page before a pick, a power heard in words, the closed teacher card at 320 px after every
+  feature was used once in one visit, five-field `custom` class bodies, keyboard only, Spanish, 320 px, dark, forced
+  colors, nothing stored) and a set beside "Today's session" (section 4ab, `E2E_ONLY=both`, 14 checks). Each set on
+  the page is worked out again in Node with the same rules and seed (`regents.seed`), so a check knows which question
+  is on the page without the page saying so. `test/wording.js` holds the `rg-` keys to the new strings' rules
+  (`NEW_KEYS`: never "test" or "score"; the word "Regents" is fine) and reads the formula sheet's words and every
+  question's story, tasks and worded choices; `test/size-budget.json` was re-recorded for the questions.
 - `test/glossary.js` – the glossary in Node (in `npm test`, about 20 seconds): the list against the count, every form
   found, `mark()` over every text of the app (pieces join back, at most two a block, never in math), the context rules,
   the two meanings of "range", every bank problem × every term for the examples (leak guard, look-alike, word answers),
@@ -824,12 +852,18 @@ the student fixes it themselves. See `README.md` for the full picture and
   then only skills the solution uses that aren't already prerequisites of the main
   skill. If the engine names the planted mistake, it must be a `commonMistakes` id
   of those skills or the skills under them. Then run `node scripts/skill-map-review.js`.
-- New mistake type: catalog entry + `tagToMistake` mapping in `src/problems.js`,
+- New Regents practice question: add or edit a template in `scripts/regents-templates*.js` (never the JSON), in
+  English and Spanish, original (never a released exam's wording, numbers, names or context). A multiple-choice
+  template lists each other choice with the catalog mistake it comes from; shown work carries its `solution`, its
+  `rubric` data and planted slips with the credit each earns. Then run `node scripts/regents-gen.js`, update the
+  numbers `docs/regents-practice.md` states, and run `node test/regents-items.js`. NEVER show an item's `text` when it
+  has a `story`: it is engine markup and can hold the key.
+- New mistake type: catalog entry with its `errorType` (and its row in `docs/regents-practice.md`) + `tagToMistake` mapping in `src/problems.js`,
   and where possible a detector in `mistakeRules()` in `src/engine.js`. Add the id
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
-  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js`, `src/glossary.js`, `src/review.js` and `src/regents.js` stay plain ES5 (`var`, `function`).
+  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js`, `src/glossary.js`, `src/review.js`, `src/session.js` and `src/regents.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.
