@@ -1,0 +1,22 @@
+- region "Quick check-up":
+  - paragraph: Card 2 of up to 10
+  - heading "Your turn" [level=3]
+  - paragraph:
+    - button "Solve"
+    - text: 7x = 21
+  - paragraph: Work it out on paper. Then type only your final answer.
+  - textbox "Your final answer":
+    - /placeholder: Like x = 5
+  - group "Insert a math symbol":
+    - button "Insert x": x
+    - button "Insert x²": x²
+    - button "Insert (": (
+    - button "Insert )": )
+    - button "Insert −": −
+    - button "Insert /": /
+    - button "Insert ≤": ≤
+    - button "Insert ≥": ≥
+  - button "Next"
+  - button "Not sure yet"
+  - button "Go back"
+  - button "Stop for now"

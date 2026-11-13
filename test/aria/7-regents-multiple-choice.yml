@@ -1,0 +1,19 @@
+- region "Question 1 of 2":
+  - paragraph: Regents practice · 2 questions
+  - heading "Question 1 of 2" [level=2]
+  - paragraph: Multiple choice · 2 credits
+  - button "Show the formula sheet"
+  - paragraph: A function has f(4) = −1 and f(7) = −19. What is its average rate of change from x = 4 to x = 7?
+  - paragraph: Choose one answer.
+  - group "Choices":
+    - button "(1) −6"
+    - button "(2) −18"
+    - button "(3) −1/6 You tried this one" [disabled]
+    - button "(4) 6"
+  - paragraph: That choice comes from a slip with the top and bottom of the slope.
+  - paragraph: "Which change goes on top when you find slope: the change in x, or the change in y?"
+  - paragraph: Look again and choose another answer.
+  - button "Next question"
+  - button "Stop for now"
+  - paragraph: You can use a graphing calculator, like on the Regents. If you don’t have one, ask your teacher.
+  - status: "That choice comes from a slip with the top and bottom of the slope. Which change goes on top when you find slope: the change in x, or the change in y? Look again and choose another answer."

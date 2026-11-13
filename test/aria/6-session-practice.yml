@@ -1,0 +1,11 @@
+- region "Today’s session":
+  - 'list "Today’s session, step 3 of 5: Practice."':
+    - listitem: Review (done)
+    - listitem: Learn (done)
+    - listitem: Practice (you are here)
+    - listitem: One more on your own (coming up)
+    - listitem: Done (coming up)
+  - 'heading "Practice: Problem 1 of 5" [level=2]'
+  - paragraph: Line 1 is done for you. Finish the problem, then press Check my work.
+  - button "Skip this one"
+  - button "Stop for now"

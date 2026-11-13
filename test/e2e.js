@@ -2,6 +2,11 @@
  * End-to-end test of the built page in Chromium, with and without a mock of Claude's `sample` capability,
  * plus the teacher page and the hidden dev page for the pictures (dist/pictures-dev.html).
  * Usage: node test/e2e.js   (screenshots go to test/screens/)
+ *
+ * Screen readers: the ARIA snapshots of 8 key flows are the YAML files in test/aria/ (section 4ac, ariaChecks;
+ * E2E_ONLY=aria runs it alone). A commit that changes what a screen reader hears ON PURPOSE re-records them with
+ *     ARIA_UPDATE=1 E2E_ONLY=aria node test/e2e.js
+ * and says so in its message. Never re-record to make a failing check pass without reading what changed.
  */
 const fs = require('fs');
 const path = require('path');
@@ -6914,10 +6919,298 @@ async function sessionRegentsChecks(browser) {
   }
 }
 
+// ------------------------------------------------ 4ac. Screen readers: ARIA snapshots (six improvements, Part 4, item 7b)
+// What a screen reader is given on 8 key flows: each thing's role, its name, its state and the order they come in
+// (Playwright's locator.ariaSnapshot()), compared with the YAML files committed in test/aria/, one file per snapshot,
+// named for its flow. Each snapshot is of the smallest region that holds the flow, so a change somewhere else on the
+// page does not break it. The flows: (1) type a problem and check it, (2) the hint ladder, (3) the tree's world map and
+// one region, (4) a quick check-up card and its question, (5) "Find the mistake", (6) "Today's session", (7) a
+// Regents-format question of each kind, (8) the teacher's hand-off card.
+// Nothing here depends on the day or on chance: the page gets a fixed run of random numbers and a fixed date through
+// its init script (ARIA_FIX), fixed problems, English, 1280 px, no AI coach (the built-in hints).
+// When a snapshot differs, the run prints the first lines that differ (expected and got). A commit that changes what a
+// screen reader hears ON PURPOSE re-records the files and says so in its message:
+//     ARIA_UPDATE=1 E2E_ONLY=aria node test/e2e.js
+// A YAML file in test/aria/ that no flow uses fails a check too (delete it, or put its flow back).
+// The snapshots prove names, roles and order, not how the page sounds: docs/screen-reader-checklist.md is the script a
+// person runs with NVDA and VoiceOver. E2E_ONLY=aria runs these checks alone.
+const ARIA_DIR = path.join(__dirname, 'aria');
+const ARIA_RERECORD = 'ARIA_UPDATE=1 E2E_ONLY=aria node test/e2e.js';
+const ARIA_DAY = '2026-11-10';   // the day the page believes it is (a Tuesday, 10 in the morning, the browser's own time zone)
+// before the page's own scripts: Math.random is a fixed run of numbers, and the clock starts at ARIA_DAY, 10:00, and runs on from there
+const ARIA_FIX = '(() => { let s = 20261110; Math.random = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; ' +
+  'const Real = Date, t0 = Real.now(), base = new Real(2026, 10, 10, 10, 0, 0).getTime(), now = () => base + (Real.now() - t0); ' +
+  'function Fixed(...a) { return new.target ? (a.length ? new Real(...a) : new Real(now())) : new Real(now()).toString(); } ' +
+  'Fixed.prototype = Real.prototype; Fixed.now = now; Fixed.parse = Real.parse; Fixed.UTC = Real.UTC; window.Date = Fixed; })();';
+const ariaNotes = [];   // the readable differences, printed after the list of checks
+// the first lines where two snapshots differ, each side with its line numbers
+function ariaDiff(want, got) {
+  const a = want.replace(/\n$/, '').split('\n'), b = got.replace(/\n$/, '').split('\n');
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  const from = Math.max(0, i - 2), rows = (list) => list.slice(from, i + 6).map((l, k) => '      ' + String(from + k + 1).padStart(3) + (from + k === i ? ' > ' : '   ') + l).join('\n') || '      (nothing here)';
+  return '    first difference at line ' + (i + 1) + ' (' + a.length + ' lines expected, ' + b.length + ' got)\n    expected:\n' + rows(a) + '\n    got:\n' + rows(b);
+}
+async function ariaChecks(browser) {
+  const PDATA = require('../src/problems.js'), STR = require('../src/strings.js'), SCODE = require('../src/savecode.js'), RVN = require('../src/review.js'), FND = require('../src/find.js');
+  const RGN = require('../src/regents.js'), GEN = require('../scripts/regents-gen.js'), ITEMS = require('../data/regents-items.json').items, MAPN = require('../data/skills.json');
+  const byId = Object.fromEntries(PDATA.problems.map((p) => [p.id, p]));
+  const used = [];
+  fs.mkdirSync(ARIA_DIR, { recursive: true });
+  // the region as a screen reader is given it, once the page has stopped changing (two readings in a row the same)
+  const read = async (page, sel) => {
+    let last = await page.locator(sel).ariaSnapshot();
+    for (let i = 0; i < 20; i++) {
+      await page.waitForTimeout(120);
+      const now = await page.locator(sel).ariaSnapshot();
+      if (now === last) return now.replace(/\s+$/, '') + '\n';
+      last = now;
+    }
+    return last.replace(/\s+$/, '') + '\n';
+  };
+  // one snapshot against its committed file (ARIA_UPDATE=1 writes the file instead)
+  const snap = async (page, name, sel, what) => {
+    const file = path.join(ARIA_DIR, name + '.yml'), rel = 'test/aria/' + name + '.yml', got = await read(page, sel);
+    used.push(name + '.yml');
+    // the whole page's headings at this moment, top to bottom: none may skip a level (h1, then h3)
+    const heads = await page.evaluate(() => Array.from(document.querySelectorAll('h1, h2, h3, h4, h5, h6')).filter((e) => e.checkVisibility() && !e.closest('[aria-hidden="true"]')).map((e) => [Number(e.tagName.slice(1)), e.textContent.trim().slice(0, 40)]));
+    const skip = heads.findIndex((x, i) => x[0] > (i ? heads[i - 1][0] : 0) + 1);
+    if (process.env.ARIA_HEADS) console.log(name + ': ' + heads.map((x) => x[0] + ' ' + x[1]).join(' | '));
+    ok('aria: ' + what + ': the page\'s headings never skip a level (' + heads.length + ' headings)', skip < 0, skip < 0 ? '' : 'h' + (skip ? heads[skip - 1][0] : 0) + ' "' + (skip ? heads[skip - 1][1] : '(the top of the page)') + '" is followed by h' + heads[skip][0] + ' "' + heads[skip][1] + '"');
+    if (process.env.ARIA_UPDATE) { fs.writeFileSync(file, got); ok('aria: ' + what + ' (' + rel + ', recorded now)', true); return got; }
+    const want = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+    if (want === null) ariaNotes.push('ARIA snapshot ' + rel + ' is not there yet. Record it: ' + ARIA_RERECORD);
+    else if (want !== got) ariaNotes.push('ARIA snapshot ' + rel + ' differs (' + what + ')\n' + ariaDiff(want, got) + '\n    Changed on purpose? Re-record and say so in the commit message: ' + ARIA_RERECORD);
+    ok('aria: ' + what + ' reads as recorded in ' + rel, want === got, want === null ? 'no such file; record it: ' + ARIA_RERECORD : 'differs; the lines are printed under the list of checks');
+    return got;
+  };
+  const fresh = (opts) => newPage(browser, Object.assign({ init: ARIA_FIX, mode: 'quick' }, opts || {}));
+  const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } };
+  const codeFor = (day, done) => SCODE.encode({ day: day, done: done, fresh: Object.fromEntries(done.map((id) => [id, day])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
+  const loadCode = async (page, code) => { if (await page.evaluate(() => document.getElementById('view-tree').hidden)) await page.click('#view-tab-tree'); await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); };
+  // what a text box says after its name when it has the focus: the words its aria-describedby points at
+  const described = (page, sel) => page.$eval(sel, (el) => (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean).map((id) => { const d = document.getElementById(id); return d ? d.textContent.trim() : '(no element #' + id + ')'; }).join(' | '));
+
+  // ---- flows 1 and 2: type a problem and check it; the hint ladder
+  {
+    const { page, ctx, errors } = await fresh();
+    await page.click('#tab-custom');
+    await page.fill('#custom-problem', 'Solve 3x + 5x + 4 = 20');
+    await page.click('#own-use');
+    await page.waitForSelector('#own-box[data-stage="confirm"] #own-reading');
+    await snap(page, '1-type-a-problem', '#own-box', 'flow 1, a typed problem under "Is this your problem?"');
+    await page.click('#own-use');
+    await typeLines(page, ['2x + 4 = 20', '2x = 16', 'x = 8']);
+    await page.click('#btn-check');
+    await page.waitForSelector('#row-0.is-wrong');
+    const sheet = await snap(page, '1-sheet-flagged-line', '#work', 'flow 1, the sheet with line 1 flagged');
+    await snap(page, '1-feedback', '#feedback', 'flow 1, the feedback for the flagged line');
+    // fixes found by reading these snapshots as a screen-reader user hears them
+    const d0 = await described(page, '#line-0'), d1 = await described(page, '#line-1');
+    ok('aria fix: a line\'s text box says its status when it gets the focus (it was told only beside the box): line 1 "' + d0 + '", line 2 "' + d1 + '"', /^Take another look at line 1(, at .+)?\.$/.test(d0) && d1 === STR.en['sr-unchecked'], d0 + ' / ' + d1);
+    const row0 = await page.$eval('#row-0', (r) => ({ hidden: r.querySelector('.row-note').getAttribute('aria-hidden'), note: r.querySelector('.row-note').textContent, seen: r.querySelector('.row-note').getClientRects().length > 0 }));
+    ok('aria fix: the flagged line is announced once: "look again" stays on screen, and the words for a screen reader already say it', row0.hidden === 'true' && row0.note === STR.en['note-look'] && row0.seen && !/look again/.test(sheet) && (sheet.match(/Take another look at line 1/g) || []).length === 1, JSON.stringify(row0));
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+    await page.waitForSelector('text=Hint 1');
+    await snap(page, '2-hint-1', '#feedback', 'flow 2, the coach box after "I’d like a hint" (hint 1)');
+    await page.click('[data-fk="still-stuck"]');
+    await page.waitForSelector('text=Hint 2');
+    await snap(page, '2-hint-2', '#feedback', 'flow 2, the coach box after "I’m still stuck" (hint 2)');
+    ok('aria, flows 1 and 2: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- flows 3 and 4: the tree's world map and one region; a quick check-up card and its question
+  {
+    const { page, ctx, errors } = await fresh();
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#te-map-title');
+    await snap(page, '3-world-map', '#te-view', 'flow 3, the world map');
+    await page.click('#te-view .te-card[data-unit="linear-equations"]');
+    await page.waitForSelector('#tree-explorer .te-branch[data-unit="linear-equations"]');
+    await snap(page, '3-region-equations', '#te-view', 'flow 3, the region "Equations and inequalities" opened');
+    await page.evaluate(() => { location.hash = '#map'; });
+    await page.waitForSelector('#te-map-title');
+    await page.click('#qc-start');
+    await page.waitForSelector('#qc-can');
+    await snap(page, '4-check-up-card', '#tree-diag', 'flow 4, a quick check-up card');
+    const seen = await qcDrive(page, (x) => (x.kind === 'card' ? 'can' : null), 12);
+    ok('aria, flow 4: "I can do this" leads to a question to answer', seen.length > 0 && seen[seen.length - 1].kind === 'question', seen.map((s) => s.kind).join());
+    await snap(page, '4-check-up-question', '#tree-diag', 'flow 4, the check-up\'s question screen');
+    const keys = await page.$eval('#qc-keys', (g) => ({ role: g.getAttribute('role'), label: g.getAttribute('aria-label') }));
+    ok('aria fix: the check-up\'s math keys are a group named "' + STR.en['aria-keys'] + '" (it was named "' + STR.en['qc-turn'] + '", the same as the heading)', keys.role === 'group' && keys.label === STR.en['aria-keys'], JSON.stringify(keys));
+    ok('aria, flows 3 and 4: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- flow 5: "Find the mistake": the work to read, then the choices
+  {
+    const { page, ctx, errors } = await fresh();
+    await page.click('#tab-linear');
+    await page.click('#btn-clear');
+    await typeLines(page, byId['lin-1'].solution);
+    await page.click('#btn-check');
+    await page.click('#tab-find');
+    await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
+    await page.click('.find-skill[data-skill="lin-distribute"]');
+    await page.waitForSelector('#find[data-phase="spot"]');
+    const it = FND.item(byId[await page.getAttribute('#find', 'data-item')], { es: STR.es.mistakes });
+    await snap(page, '5-find-the-mistake-work', '#find', 'flow 5, "Find the mistake": the work to read');
+    await page.click('#find-line-' + (it.slip + 1));
+    await page.waitForSelector('#find[data-phase="label"]');
+    await snap(page, '5-find-the-mistake-choices', '#find', 'flow 5, "Find the mistake": what happened on the line');
+    ok('aria, flow 5: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- flow 6: "Today's session": the start, the review's question, a practice step, "One more on your own"
+  {
+    // a save code made ten days before ARIA_DAY with every skill done but one: that skill is today's, and a review is due
+    const { page, ctx, errors } = await fresh({ mode: 'full' });
+    await loadCode(page, codeFor('2026-10-31', MAPN.map((s) => s.id).filter((id) => id !== 'lin-two-step')));
+    await page.click('#view-tab-practice');
+    await page.waitForSelector('#ss-start');
+    await snap(page, '6-session-start', '#ss-box', 'flow 6, "Today’s session" before it starts');
+    await page.click('#ss-start');
+    await page.waitForSelector('#ss-stage #rv-answer');
+    await snap(page, '6-session-review-question', '#ss-box', 'flow 6, the session\'s first step, a review question');
+    const rvKeys = await page.$eval('#rv-keys', (g) => ({ role: g.getAttribute('role'), label: g.getAttribute('aria-label') }));
+    ok('aria fix: the review\'s math keys are a group named "' + STR.en['aria-keys'] + '" (it was named "' + STR.en['rv-answer-label'] + '", the same as the answer box)', rvKeys.role === 'group' && rvKeys.label === STR.en['aria-keys'], JSON.stringify(rvKeys));
+    for (let i = 0; i < 6 && await page.$('#ss-stage #rv-answer'); i++) {
+      await page.fill('#rv-answer', String(RVN.finalAnswer(byId[await page.getAttribute('#rv-title', 'data-key')])));
+      await page.press('#rv-answer', 'Enter');
+      await page.click('#rv-next');
+    }
+    await page.waitForSelector('#ss-learn-go');
+    await page.click('#ss-learn-go');
+    await page.waitForFunction(() => (document.getElementById('ss-step-title') || { dataset: {} }).dataset.step === 'practice');
+    await snap(page, '6-session-practice', '#ss-box', 'flow 6, a practice step');
+    await snap(page, '6-session-practice-lines', '#lines', 'flow 6, the practice step\'s sheet with line 1 done for her');
+    for (let i = 0; i < 12 && (await page.getAttribute('#ss-step-title', 'data-step')) !== 'exit'; i++) await page.click('#ss-next');
+    await page.waitForFunction(() => !document.getElementById('ss-sure').hidden);
+    await snap(page, '6-session-one-more', '#ss-box', 'flow 6, "One more on your own"');
+    await snap(page, '6-session-how-sure', '#ss-sure', 'flow 6, the "how sure" group under the sheet');
+    ok('aria, flow 6: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- flow 7: a Regents-format question of each kind
+  {
+    // a set of two: one multiple-choice question, then one shown-work question a plain line of work earns part of
+    const over = { set: { mc: 1, two: 1, four: 0, minGrid: 0 } };
+    const setOf = (seed) => RGN.set({ items: ITEMS, seed: seed, setNumber: 1, mixAll: false, statusOf: () => 'locked', config: { set: over.set } });
+    const part = (item) => (GEN.candidateOf(item).slips || []).find((x) => x.earned === 1 && x.key === 'step');
+    let seed = 0, set = null;
+    for (let s = 1; s < 400 && !seed; s++) { set = setOf(s); if (set.count === 2 && set.items[1].kind === 'plain' && !set.items[1].story && !(set.items[1].teacherChecks || []).length && part(set.items[1])) seed = s; }
+    ok('aria, flow 7: a seed gives the set of two this flow needs', seed > 0, 'no seed under 400');
+    if (seed) {
+      const { page, ctx, errors } = await fresh();
+      await page.evaluate((o) => { const c = window.StepCheckTreeConfig.regents; c.seed = o.seed; c.minDone = 0; Object.keys(o.set).forEach((k) => { c.set[k] = o.set[k]; }); }, { seed: seed, set: over.set });
+      await page.click('#view-tab-tree');
+      await page.click('#rg-start');
+      await page.waitForSelector('#rg-title');
+      const sheetOpen = async (want) => { if (((await page.getAttribute('#rg-item-toggle', 'aria-expanded')) === 'true') !== want) await page.click('#rg-item-toggle'); };
+      await sheetOpen(false);
+      const q1 = set.items[0], miss = RGN.choiceOrder(q1, seed).indexOf(q1.choices.findIndex((c) => c.mistake !== null));
+      await page.click('#rg-choices .rg-choice[data-choice="' + miss + '"]');
+      await page.waitForSelector('#rg-fb');
+      await snap(page, '7-regents-multiple-choice', '#regents', 'flow 7, a multiple-choice question after a pick that is not right');
+      await page.click('#rg-next');
+      await page.waitForFunction(() => document.getElementById('regents').dataset.phase === 'cr');
+      await typeLines(page, part(set.items[1]).lines);
+      await page.click('#btn-check');
+      await page.waitForSelector('#rg-credit.is-on');
+      await sheetOpen(true);
+      await snap(page, '7-regents-shown-work', '#regents', 'flow 7, a shown-work question with the formula sheet open');
+      await snap(page, '7-regents-credit', '#rg-after', 'flow 7, the credit box under the checked work');
+      // the end of the set: the line that opens the credits by part is named by its words alone (its triangle is drawn by the styles)
+      await page.click('#rg-next');
+      await page.waitForSelector('#rg-end-parts');
+      const closed = await read(page, '#rg-end-parts');
+      const drawn = await page.$eval('#rg-end-parts > summary', (e) => getComputedStyle(e, '::before').content);
+      await page.click('#rg-end-parts > summary');
+      const opened = (await read(page, '#rg-end-parts')).split('\n').slice(0, 2).join('\n');
+      ok('aria fix: "' + STR.en['rg-end-by-part'] + '" is read without its triangle, closed and open, and the triangle is still drawn (it was part of the name)', closed.trim() === '- group: ' + STR.en['rg-end-by-part'] && opened.includes('- text: ' + STR.en['rg-end-by-part']) && !/[▸▾]/.test(closed + opened) && /▸/.test(drawn), JSON.stringify([closed, opened, drawn]));
+      ok('aria, flow 7: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+
+  // ---- flow 8: the teacher's hand-off card, closed, then with Details open
+  {
+    const { page, ctx, errors } = await fresh();
+    await qcOpen(page);
+    await page.click('#qc-start');
+    await qcDrive(page, (x) => (x.kind === 'card' ? (x.skill && /^(found|lin|expr-mult|expr-mono)/.test(x.skill) ? 'can' : 'not-sure') : x.kind === 'question' ? (/^(found|lin|expr)/.test(x.skill) ? 'right' : 'miss') : x.kind === 'anyway' ? 'yes' : 'next'), 40);
+    await page.click('#qc-close');
+    // one problem finished alone, then the same slip on two typed problems
+    await page.click('#view-tab-practice');
+    await page.click('#btn-clear');
+    await typeLines(page, byId['lin-1'].solution);
+    await page.click('#btn-check');
+    for (const [problem, line] of [['Solve −3(x − 5) = 9', '−3x − 15 = 9'], ['Solve −4(x − 2) = 12', '−4x − 8 = 12']]) {
+      await customProblem(page, problem);
+      await typeLines(page, [line]);
+      await page.click('#btn-check');
+      await page.waitForSelector('#row-0.is-wrong');
+    }
+    await page.click('#ho-show');
+    await page.waitForSelector('#ho-card');
+    await snap(page, '8-hand-off-card', '#ho-card', 'flow 8, the teacher\'s card, closed');
+    await page.click('#ho-card details.ho-details > summary');
+    await page.waitForFunction(() => document.querySelector('#ho-card details.ho-details').open);
+    await snap(page, '8-hand-off-card-details', '#ho-card', 'flow 8, the teacher\'s card with Details open');
+    const start = await page.$eval('#ho-card .ho-starting', (u) => ({ label: u.getAttribute('aria-label'), before: u.previousElementSibling ? u.previousElementSibling.textContent : '' }));
+    ok('aria fix: "Starting at:" is announced once on the teacher\'s card (the list under it carried the same words as its name)', start.label === null && start.before === 'Starting at:', JSON.stringify(start));
+    ok('aria, flow 8: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- the checklist a person runs with NVDA and VoiceOver (docs/screen-reader-checklist.md) is still true to the page
+  {
+    const doc = fs.readFileSync(path.join(ROOT, 'docs', 'screen-reader-checklist.md'), 'utf8');
+    // its save code (flow 7) still loads, with enough done skills for Regents practice
+    const code = (/\*\*`([0-9A-Z-]{15,})`\*\*/.exec(doc) || [])[1], dec = code ? SCODE.decode(code) : null, minDone = require('../src/tree-config.js').regents.minDone;
+    ok('aria, the checklist: its save code still reads, with ' + (dec && dec.ok ? dec.snapshot.done.length : '?') + ' done skills (Regents practice needs ' + minDone + ')', !!dec && dec.ok && dec.snapshot.done.length >= minDone && new RegExp('with ' + dec.snapshot.done.length + ' done skills').test(doc), JSON.stringify(dec).slice(0, 200));
+    // it names every snapshot, and no file that is not there
+    const named = Array.from(new Set(doc.match(/`[0-9][a-z0-9-]*\.yml`/g) || [])).map((x) => x.slice(1, -1));
+    ok('aria, the checklist: it names every snapshot file and only files that exist (' + named.length + ')', used.every((f) => named.indexOf(f) >= 0) && named.every((f) => used.indexOf(f) >= 0), 'not named: ' + used.filter((f) => named.indexOf(f) < 0).join(', ') + '; named but not there: ' + named.filter((f) => used.indexOf(f) < 0).join(', '));
+    // the words it says a person should hear (in bold in its tables) are the page's words. A phrase passes when it is
+    // in a snapshot, or is one of the app's strings in English or Spanish (a string with a place for a number or a name,
+    // like "Card {n} of up to {max}", fits any words there), or is made of such pieces (sentences, or parts joined by
+    // " · "). A phrase with "…" in it is a pattern and is not looked up.
+    const flat = (yml) => yml.split('\n').map((l) => {
+      l = l.replace(/^\s*-\s*/, '');
+      if (/^'/.test(l)) l = l.slice(1).replace(/'(:.*)?$/, '$1').replace(/''/g, '\'');
+      const m = /^[a-z]+ "((?:[^"\\]|\\.)*)"/.exec(l), t = /^[a-z]+: ?(.*)$/.exec(l);
+      return (m ? m[1] : t ? t[1].replace(/^"(.*)"$/, '$1') : '').replace(/\\"/g, '"');
+    }).join(' ');
+    const squash = (x) => String(x).replace(/\s+/g, ' ').trim();
+    const heard = squash(used.filter((f) => fs.existsSync(path.join(ARIA_DIR, f))).map((f) => flat(fs.readFileSync(path.join(ARIA_DIR, f), 'utf8'))).join(' '));
+    const all = [], gather = (v) => { if (typeof v === 'string') all.push(squash(v)); else if (v && typeof v === 'object') Object.keys(v).forEach((k) => gather(v[k])); };
+    gather(STR.en); gather(STR.es); gather(PDATA.mistakes);
+    all.push(squash((/<title>([^<]*)<\/title>/.exec(fs.readFileSync(path.join(ROOT, 'src', 'shell.html'), 'utf8')) || [])[1] || ''));
+    const plain = new Set(all), shapes = all.filter((x) => /\{[a-z]+\}/i.test(x) && x.replace(/\{[a-z]+\}/gi, '').replace(/[^\p{L}]/gu, '').length >= 4).map((x) => new RegExp('^' + x.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/ ?\{[a-z]+\}/gi, '.*') + '$'));
+    const one = (b) => heard.indexOf(b) >= 0 || plain.has(b) || shapes.some((re) => re.test(b));
+    const known = (b) => one(b) || [/ · /, /(?<=[.?!]) /].some((cut) => { const parts = b.split(cut); return parts.length > 1 && parts.every(one); });
+    const rows = doc.split('\n').filter((l) => /^\| (\d|S|R)\.\d+b? \|/.test(l));
+    const bold = Array.from(new Set(rows.reduce((a, l) => a.concat((l.match(/\*\*[^*]+\*\*/g) || []).map((x) => squash(x.slice(2, -2)))), [])));
+    const lost = bold.filter((b) => b.indexOf('…') < 0 && !/^(Enter|Ctrl|Space|Esc|Tab)\b/.test(b) && !known(b));
+    ok('aria, the checklist: the ' + bold.length + ' phrases it says a person should hear are the page\'s own words (in a snapshot or in src/strings.js)', rows.length >= 60 && bold.length >= 150 && lost.length === 0,
+      lost.length + ' not found: ' + lost.slice(0, 6).map((x) => '"' + x + '"').join(', ') + ' (update docs/screen-reader-checklist.md with the page\'s new words)');
+    if (lost.length) ariaNotes.push('docs/screen-reader-checklist.md quotes words the page no longer says (update the checklist):\n' + lost.map((x) => '    "' + x + '"').join('\n'));
+  }
+
+  // ---- every committed file belongs to a flow
+  const files = fs.readdirSync(ARIA_DIR).filter((f) => /\.ya?ml$/.test(f)), stray = files.filter((f) => used.indexOf(f) < 0);
+  ok('aria: every YAML file in test/aria/ is used by a flow (' + used.length + ' snapshots over 8 flows)', stray.length === 0 && used.length === new Set(used).size, 'not used by any flow: ' + stray.join(', '));
+}
+
 async function finish() {
   await browser.close();
   const failed = results.filter((r) => !r.pass);
   results.forEach((r) => console.log((r.pass ? 'PASS ' : 'FAIL ') + r.name + (r.detail ? '  -- ' + String(r.detail).slice(0, 400) : '')));
+  ariaNotes.forEach((n) => console.log('\n' + n));   // an ARIA snapshot that differs: the first lines that differ, and how to re-record
   console.log(`\n${results.length - failed.length}/${results.length} browser checks passed`);
   process.exitCode = failed.length ? 1 : 0;
 }
@@ -6951,6 +7244,8 @@ let browser;
   if (process.env.E2E_ONLY === 'session') { await sessionChecks(browser); await finish(); return; }
   // E2E_ONLY=regents runs the "Regents practice" checks alone (six improvements, Part 3, item 6)
   if (process.env.E2E_ONLY === 'regents') { await regentsChecks(browser); await finish(); return; }
+  // E2E_ONLY=aria runs the ARIA snapshot checks alone (screen readers, six improvements, Part 4, item 7b); with ARIA_UPDATE=1 it re-records test/aria/
+  if (process.env.E2E_ONLY === 'aria') { await ariaChecks(browser); await finish(); return; }
   // E2E_ONLY=both runs the checks of "Today's session" and "Regents practice" side by side alone
   if (process.env.E2E_ONLY === 'both') { await sessionRegentsChecks(browser); await finish(); return; }
 
@@ -7715,7 +8010,7 @@ let browser;
     let m = await marks(page, 1);
     ok('explore: sorting by hand writes the grouped line as line 1, checked by the engine: the usual check mark plus "Written with the pictures"',
       v.lines.join(' | ') === EX13_LINES[0] && isOkMark(m[0]) && v.badges.join() === 'badge-0:Written with the pictures' && v.notes.includes('Line 1 shows the same terms in groups.') &&
-      (await page.$eval('#line-0', (i) => i.getAttribute('aria-describedby'))) === 'badge-0', JSON.stringify(v) + JSON.stringify(m));
+      (await page.$eval('#line-0', (i) => i.getAttribute('aria-describedby'))) === 'mark-0 badge-0', JSON.stringify(v) + JSON.stringify(m));   // (its status, then the badge: screen readers, item 7b)
     ok('explore: then the guess: how many x tiles will be left, positive or negative, as a number box and three labeled choices',
       v.prompt === 'How many x tiles will be left after the zero pairs go? Will they be positive or negative?' && v.pic === 'tiles' && v.focus === 'guess' &&
       (await page.$$eval('.explore-sign', (ls) => ls.map((l) => l.textContent).join('|'))) === 'Positive|Negative|None left' &&
@@ -9036,7 +9331,7 @@ let browser;
     await page.keyboard.press('Enter');
     v = await pathv(page);
     ok('path: My turn moves to Finish: a new problem, line 1 done for the student with the "Done for you" badge (read with the line), focus on line 2, the explore button is there',
-      v.strip.join() === 'Watch: done,Finish: now*,On your own: later' && !v.workHidden && v.lines[0] && v.rowBadges.join() === 'Done for you' && v.described === 'badge-0' &&
+      v.strip.join() === 'Watch: done,Finish: now*,On your own: later' && !v.workHidden && v.lines[0] && v.rowBadges.join() === 'Done for you' && /(^| )badge-0$/.test(v.described || '') &&
       v.focus === 'line-1' && v.explore && v.status.includes('Line 1 is done for you.') && v.intro === 'Line 1 is done for you. Finish the problem, then press Check my work.', JSON.stringify(v));
     await page.screenshot({ path: path.join(SHOTS, 'path-finish.png'), fullPage: true });
     await pathSolve(page);
@@ -9595,7 +9890,7 @@ let browser;
     await page.press('#line-0', 'Enter');
     v = await nx();
     ok('s2, copy: Enter starts the new line as a copy of the line above, marked as a copy, with its words for a screen reader', v.lines.join('|') === '2x + 6 = 14|2x + 6 = 14*' &&
-      (await page.$eval('#line-1', (i) => document.getElementById(i.getAttribute('aria-describedby')).textContent)) === 'Copied from the line above. Change the part you’re working on.', JSON.stringify(v.lines));
+      (await page.$eval('#line-1', (i) => document.getElementById(i.getAttribute('aria-describedby').split(' ').pop()).textContent)) === 'Copied from the line above. Change the part you’re working on.', JSON.stringify(v.lines));
     ok('s2, copy: focus is at the end of the copied line', await page.evaluate(() => document.activeElement.id === 'line-1' && document.activeElement.selectionStart === document.activeElement.value.length));
     await page.click('#btn-check');
     v = await nx();
@@ -13163,6 +13458,9 @@ let browser;
 
   // ------------------------------------------------ page size and speed: the packed data and the start of the page
   await sizeChecks(browser);
+
+  // ------------------------------------------------ screen readers: the ARIA snapshots of 8 key flows (test/aria/)
+  await ariaChecks(browser);
 
   await finish();
 })().catch(async (e) => {

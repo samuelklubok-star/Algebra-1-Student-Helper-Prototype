@@ -779,6 +779,25 @@ the student fixes it themselves. See `README.md` for the full picture and
   question left out, the closing screen, the card's item 2 and recheck list, the private line in the tutor view only,
   the same solves inside and outside a session giving the same save code, XP, teacher rows and five-field class
   messages, Spanish, 320 px, dark, forced colors, nothing stored or sent).
+- `test/aria/`, screen readers (six improvements, Part 4, item 7b; `test/e2e.js` section 4ac, `E2E_ONLY=aria`, about 15
+  seconds): 22 YAML files, one per snapshot, named for its flow (1 type a problem and check it, 2 the hint ladder, 3 the
+  tree's world map and one region, 4 a quick check-up card and its question, 5 "Find the mistake", 6 "Today's
+  session", 7 a Regents-format question, 8 the teacher's card). Each is `locator.ariaSnapshot()` of the smallest region
+  that holds the flow (plain Playwright; no `@playwright/test`), on a page with a fixed run of random numbers and a
+  fixed date (`ARIA_FIX`, an init script), fixed problems, English, 1280 px, the built-in hints. A snapshot that
+  differs prints the first lines that differ, expected and got. A commit that changes what a screen reader hears ON
+  PURPOSE re-records them with `ARIA_UPDATE=1 E2E_ONLY=aria node test/e2e.js`, reads the changed files, and says so in
+  its message; never re-record to make a failure go away. The section also fails when a YAML file is used by no flow,
+  when the page's headings skip a level at any snapshot, and when `docs/screen-reader-checklist.md` (the 30-minute
+  script a person runs with NVDA and VoiceOver; nobody has run it yet) names a snapshot that is not there, quotes
+  words in bold that are in no snapshot and in no string of `src/strings.js`, or holds a save code that no longer
+  loads. What the first reading fixed in `src/app.js` (each with its own check there): a line's text box is described
+  by its status (`aria-describedby`: the mark, then a note of its own, the copy note, the badge), "look again" is not
+  read a second time (`aria-hidden` on that note only), the math keys under the check-up's and the review's answer box
+  are a group named `aria-keys`, the teacher card's "Starting at" list has no name of its own, the session box's
+  headings on the Practice tab are `h2` (the box comes before "Pick a problem"), and the triangle of "See credits by
+  part" has no words (`content: '▸' / ''` in `src/style.css`). A new control needs a name in words, a new status needs
+  words, and a new heading must not skip a level.
 - `test/wording.js` – every student-facing string in both languages (strings, hints, stories, examples, warm-ups,
   engine messages): at most two sentences (a story at most three plus the question), never "wrong", "incorrect" or
   "failed", a line pointed at is named by its number; the new features' keys (`NEW_KEYS`: `find-`, `speak-`, `gl-`, `how-speak`,
@@ -974,6 +993,8 @@ npm run build        # writes dist/
 npm test             # math engine tests
 npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
+E2E_ONLY=aria node test/e2e.js                 # the screen-reader snapshots alone (test/aria/)
+ARIA_UPDATE=1 E2E_ONLY=aria node test/e2e.js   # re-record them after a change made on purpose; say so in the commit
 ```
 
 ## How to work

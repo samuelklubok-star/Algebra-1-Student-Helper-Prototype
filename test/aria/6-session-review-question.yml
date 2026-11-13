@@ -1,0 +1,28 @@
+- region "Today’s session":
+  - 'list "Today’s session, step 1 of 5: Review."':
+    - listitem: Review (you are here)
+    - listitem: Learn (coming up)
+    - listitem: Practice (coming up)
+    - listitem: One more on your own (coming up)
+    - listitem: Done (coming up)
+  - heading "Review" [level=2]
+  - button "Stop for now"
+  - region "Quick review":
+    - heading "Question 1 of 2" [level=3]
+    - paragraph:
+      - button "Simplify"
+      - text: (x + 3)²
+    - paragraph: Work it out on paper. Then type your final answer.
+    - textbox "Your final answer":
+      - /placeholder: Like x = 5
+    - group "Insert a math symbol":
+      - button "Insert x": x
+      - button "Insert x²": x²
+      - button "Insert (": (
+      - button "Insert )": )
+      - button "Insert −": −
+      - button "Insert /": /
+      - button "Insert ≤": ≤
+      - button "Insert ≥": ≥
+      - button "More keys"
+    - button "Check"

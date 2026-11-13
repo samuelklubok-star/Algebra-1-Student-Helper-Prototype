@@ -1,0 +1,13 @@
+- region "Quick check-up":
+  - paragraph: Card 1 of up to 10
+  - heading "Add and subtract positive and negative numbers, like -7 + 3 or 5 - (-2)." [level=3]
+  - paragraph: Can you do this?
+  - paragraph: "For example:"
+  - paragraph:
+    - button "Simplify"
+    - text: 2 − (−6)
+  - group "Add and subtract positive and negative numbers, like -7 + 3 or 5 - (-2).":
+    - button "I can do this"
+    - button "Not sure"
+    - button "New to me"
+  - button "Stop for now"

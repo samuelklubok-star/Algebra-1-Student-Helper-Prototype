@@ -1,0 +1,11 @@
+- region "Today’s session":
+  - 'list "Today’s session, step 4 of 5: One more on your own."':
+    - listitem: Review (done)
+    - listitem: Learn (done)
+    - listitem: Practice (done)
+    - listitem: One more on your own (you are here)
+    - listitem: Done (coming up)
+  - heading "One more on your own" [level=2]
+  - paragraph: Work the whole problem, then press Check my work. Your first check is the one that counts today.
+  - paragraph: Hints and examples come back after your first check.
+  - button "Stop for now"

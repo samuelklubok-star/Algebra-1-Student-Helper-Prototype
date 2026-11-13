@@ -1,0 +1,15 @@
+- main:
+  - region "World map":
+    - heading "World map" [level=3]
+    - paragraph: Tap a region to climb it. Every region builds on Ground work.
+    - 'button "Ground work (grades 6–8). 0 of 21 done. You are here. Today’s quest. Mission: Locked. Open this region. Everything starts here."': "Ground work (grades 6–8) 0 of 21 done You are here Today’s quest Mission: Locked Everything starts here."
+    - button "Numbers and roots. 0 of 7 done. Open this region.": Numbers and roots 0 of 7 done
+    - 'button "Expressions and polynomials. 0 of 16 done. Mission: Locked. Open this region."': "Expressions and polynomials 0 of 16 done Mission: Locked"
+    - 'button "Equations and inequalities. 0 of 15 done. Mission: Locked. Open this region."': "Equations and inequalities 0 of 15 done Mission: Locked"
+    - 'button "Systems. 0 of 10 done. Mission: Locked. Open this region."': "Systems 0 of 10 done Mission: Locked"
+    - button "Functions. 0 of 16 done. Open this region.": Functions 0 of 16 done
+    - button "Lines and graphs. 0 of 9 done. Open this region.": Lines and graphs 0 of 9 done
+    - 'button "Growth and decay. 0 of 9 done. Mission: Locked. Open this region."': "Growth and decay 0 of 9 done Mission: Locked"
+    - button "Patterns and sequences. 0 of 6 done. Open this region.": Patterns and sequences 0 of 6 done
+    - 'button "Quadratics. 0 of 18 done. Mission: Locked. Open this region."': "Quadratics 0 of 18 done Mission: Locked"
+    - button "Data and statistics. 0 of 14 done. Open this region.": Data and statistics 0 of 14 done

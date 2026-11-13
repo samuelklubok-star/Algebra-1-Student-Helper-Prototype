@@ -695,6 +695,9 @@
       if (oldBadge) oldBadge.remove();
       var input = $('line-' + i);
       if (input) input.removeAttribute('aria-describedby');
+      // what the line's text box says after its name when it has the focus (screen readers, item 7b): its status,
+      // then a note of its own, then a badge. Before this the status was only beside the box.
+      var said = [];
       clear(mark);
       var line = r && r.ok ? r.lines[i] : null;
       row.classList.remove('is-after');
@@ -705,40 +708,47 @@
         row.classList.add('is-after');
         mark.appendChild(icon('look'));
         mark.appendChild(h('span', { class: 'sr-only', text: t('sr-look-after', { n: i + 1 }) }));
+        said.push('mark-' + i);
         row.appendChild(lookLine(line.raw, state.after[i]));
-        row.appendChild(h('span', { class: 'row-note', text: t('note-look') }));
+        row.appendChild(h('span', { class: 'row-note', 'aria-hidden': 'true', text: t('note-look') }));   // (the mark's words say it already)
       } else if (line && STATUS[line.status]) {
         var st = STATUS[line.status];
         row.classList.add(st.cls);
         if (st.icon) mark.appendChild(icon(st.icon));
-        var note = null;
+        var note = null, noteSaid = false;   // noteSaid: the mark's own words say the note already, so it is not read again
+        said.push('mark-' + i);
         if (line.status === 'wrong') {
           // show where, without saying anything (section 1a): the look-again marker, the part marked under the line,
           // and the words for a screen reader
           var span = state.lookSpan, part = span && span.level !== 'line' ? lookPartText(line.raw, span) : null;
           mark.appendChild(h('span', { class: 'sr-only', text: part ? t('sr-look-part', { n: i + 1, part: part }) : t('sr-look', { n: i + 1 }) }));
-          note = t('note-look');
+          note = t('note-look'); noteSaid = true;
           if (!state.stale && span) row.appendChild(lookLine(line.raw, span));
         } else {
           mark.appendChild(h('span', { class: 'sr-only', text: t(st.sr) }));
           if (line.status === 'unreadable') note = engineText(line) || t('note-unreadable');
           else if (line.status === 'side') note = line.note === 'one side worked separately' ? t('note-side-one') : t('note-side');
         }
-        if (note && !state.stale) row.appendChild(h('span', { class: 'row-note', text: note }));
+        if (note && !state.stale) {
+          row.appendChild(h('span', { class: 'row-note', id: noteSaid ? null : 'row-note-' + i, 'aria-hidden': noteSaid ? 'true' : null, text: note }));
+          if (!noteSaid) said.push('row-note-' + i);
+        }
       } else if (state.unclear[i]) {
-        row.appendChild(h('span', { class: 'row-note', text: t('note-unclear') }));
+        row.appendChild(h('span', { class: 'row-note', id: 'row-note-' + i, text: t('note-unclear') }));
+        said.push('row-note-' + i);
       }
       row.classList.toggle('is-copy', isCopy(i));
       var oldCopy = row.querySelector('.copy-note');
       if (oldCopy) oldCopy.remove();
-      if (isCopy(i) && input) { row.appendChild(h('span', { class: 'sr-only copy-note', id: 'copy-' + i, text: t('copy-badge') })); input.setAttribute('aria-describedby', 'copy-' + i); }
+      if (isCopy(i) && input) { row.appendChild(h('span', { class: 'sr-only copy-note', id: 'copy-' + i, text: t('copy-badge') })); said.push('copy-' + i); }
       // a line the pictures wrote (checked like any typed line), or one the practice path filled in for a Finish
       // problem: a badge, also read with the line
       if (state.fromModel[i] || state.prefilled[i]) {
         row.appendChild(h('span', { class: 'row-badge' + (state.prefilled[i] ? ' row-badge--done' : ''), id: 'badge-' + i },
           icon(state.prefilled[i] ? 'check' : 'tiles'), t(state.prefilled[i] ? 'fd-badge' : 'lab-line-badge')));
-        if (input) input.setAttribute('aria-describedby', 'badge-' + i);
+        said.push('badge-' + i);
       }
+      if (input && said.length) input.setAttribute('aria-describedby', said.join(' '));
     });
   }
 
@@ -4663,7 +4673,7 @@
   }
   // the answer box's phone keys ("More keys"), as on the Practice tab: the first keys, the rest behind the toggle
   function qcKeys() {
-    var box = h('div', { class: 'keys qc-keys' + (tree.qcKeysOpen ? ' is-open' : ''), id: 'qc-keys', role: 'group', 'aria-label': t('qc-turn') }), first = NXC.keyboard.first || [];
+    var box = h('div', { class: 'keys qc-keys' + (tree.qcKeysOpen ? ' is-open' : ''), id: 'qc-keys', role: 'group', 'aria-label': t('aria-keys') }), first = NXC.keyboard.first || [];
     KEYS.forEach(function (k) {
       var label = k[0] === 'key-or' ? t('key-or') : k[0];
       var b = h('button', { type: 'button', class: 'key' + (first.indexOf(k[0]) >= 0 ? ' key--first' : ' key--more'), 'aria-label': t('key-insert', { k: label }) }, label);
@@ -5419,7 +5429,7 @@
       cu = h('div', { class: 'ho-checkup', id: pre + 'checkup' }, h('h4', { text: 'Check-up' }));
       cu.appendChild(h('p', { class: 'ho-checked', text: 'Checked: answered right: ' + (C.checked.length ? C.checked.map(skillNameEn).join('; ') : 'none') + '.' }));
       cu.appendChild(h('p', { class: 'ho-credited', text: 'Credited from a right answer: ' + (C.credited.length ? C.credited.map(skillNameEn).join('; ') : 'none') + '.' }));
-      var su = h('ul', { class: 'ho-starting', 'aria-label': 'Starting at' });
+      var su = h('ul', { class: 'ho-starting' });   // (the line "Starting at:" right over it is its label: a name of its own was read twice)
       // why: the reason, and the skill it belongs to when Start here moved down from it to a skill it needs
       C.starting.forEach(function (x) { su.appendChild(h('li', { 'data-skill': x.id, 'data-reason': x.reason, text: skillNameEn(x.id) + ' ' + hoWhy(x) + ' — try: ' + hoMoveWords(x.move) })); });
       cu.appendChild(h('p', { text: 'Starting at:' + (C.starting.length ? '' : ' no place yet.') }));
@@ -6411,7 +6421,7 @@
   }
   // the answer box's phone keys, as in the check-up: the first keys, the rest behind "More keys"
   function rvKeys() {
-    var box = h('div', { class: 'keys rv-keys' + (RVS.keysOpen ? ' is-open' : ''), id: 'rv-keys', role: 'group', 'aria-label': t('rv-answer-label') }), first = NXC.keyboard.first || [];
+    var box = h('div', { class: 'keys rv-keys' + (RVS.keysOpen ? ' is-open' : ''), id: 'rv-keys', role: 'group', 'aria-label': t('aria-keys') }), first = NXC.keyboard.first || [];
     KEYS.forEach(function (k) {
       var label = k[0] === 'key-or' ? t('key-or') : k[0];
       var b = h('button', { type: 'button', class: 'key' + (first.indexOf(k[0]) >= 0 ? ' key--first' : ' key--more'), 'aria-label': t('key-insert', { k: label }) }, label);
@@ -7027,11 +7037,11 @@
   }
   function ssHeadCheckup(head) {
     var full = qcMode() === 'full' || !QK, running = full ? !!(tree.diag && !tree.diag.finished) : qcRunning();
-    head.appendChild(h('h3', { class: 'ss-title', id: 'ss-title', tabindex: '-1', text: t(full ? 'diag-title' : 'qc-title') }));
+    head.appendChild(h('h2', { class: 'ss-title', id: 'ss-title', tabindex: '-1', text: t(full ? 'diag-title' : 'qc-title') }));
     head.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-checkup', 'btn--primary', t(running ? 'qc-keep-going' : full ? 'diag-start' : 'qc-start'), ssGoCheckup, '▶')));
   }
   function ssHeadEntry(head, v, W) {
-    head.appendChild(h('h3', { class: 'ss-title', id: 'ss-title', tabindex: '-1', text: t('ss-aria') }));
+    head.appendChild(h('h2', { class: 'ss-title', id: 'ss-title', tabindex: '-1', text: t('ss-aria') }));
     var acts = h('div', { class: 'ss-acts' });
     if (v && v.paused) {
       head.appendChild(h('p', { class: 'ss-note', id: 'ss-note', text: t('ss-stopped') }));
@@ -7059,7 +7069,7 @@
     if (v.phase === 'done') return;   // the closing screen has its own heading, in the stage
     var P = v.problem, isProblem = v.step === 'practice' || v.step === 'mixed';
     var words = v.step === 'learn' ? t('ss-learn-title') : isProblem ? t('ss-step-practice') + ': ' + t('ss-count', { n: v.n, m: v.m }) : t(SS.keys.steps[v.step] || 'ss-aria');
-    head.appendChild(h('h3', { class: 'ss-title', id: 'ss-step-title', tabindex: '-1', 'data-step': v.step, 'data-key': P ? P.key : null, 'data-skill': P ? P.skill : v.target, text: words }));
+    head.appendChild(h('h2', { class: 'ss-title', id: 'ss-step-title', tabindex: '-1', 'data-step': v.step, 'data-key': P ? P.key : null, 'data-skill': P ? P.skill : v.target, text: words }));
     if (v.step === 'mixed') head.appendChild(h('p', { class: 'ss-note', id: 'ss-mixed-note', text: t('ss-mixed-note') }));
     if (isProblem && P.finish && SSN.given[P.key] && !P.finished && state.prefilled[0] && ssOnSheet()) head.appendChild(h('p', { class: 'ss-note', id: 'ss-finish-note', text: t('fd-partial-start') }));
     if (v.step === 'exit' && v.exit && !v.exit.decided) {
@@ -7140,7 +7150,7 @@
   // never a count of right answers; then the usual ways on.
   function ssDrawClosing(stage) {
     var c = SS.closing(SSN.st);
-    stage.appendChild(h('h3', { class: 'ss-title', id: 'ss-close-title', tabindex: '-1', text: t('ss-close-title') }));
+    stage.appendChild(h('h2', { class: 'ss-title', id: 'ss-close-title', tabindex: '-1', text: t('ss-close-title') }));
     if (c.practiced.length) {
       var wrap = h('div', { class: 'ss-practiced', id: 'ss-practiced' }, h('p', { class: 'eyebrow ss-practiced__title', text: t('tx-practiced') })), mm = null;
       try { mm = practicedMap(c.practiced[0], [], c.practiced); } catch (e) { mm = null; }

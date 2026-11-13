@@ -1,0 +1,21 @@
+- tabpanel "Find the mistake":
+  - heading "Find the mistake" [level=3]
+  - paragraph: Here is a student’s work.
+  - paragraph: A rectangle is w centimeters wide and its length is 6 centimeters more than its width. Its perimeter is 40 centimeters. Find w.
+  - list "Here is a student’s work.":
+    - listitem: "Line 1: 2(w + w + 6) = 40"
+    - listitem: "Line 2: 2(2w + 6) = 40"
+    - listitem: "Line 3: 4w + 6 = 40 first slip"
+    - listitem: "Line 4: 4w = 34"
+    - listitem: "Line 5: w = 17/2"
+  - heading "What happened on line 3?" [level=4]
+  - paragraph: You spotted it. The first slip is on line 3.
+  - paragraph: "Spotted on the first tap: +3 XP."
+  - list "What happened on line 3?":
+    - listitem:
+      - button "Moved a term to the other side without changing its sign"
+    - listitem:
+      - button "Distributed to only part of the parentheses"
+    - listitem:
+      - button "Took a term away inside one side instead of combining"
+  - button "Stop for now"

@@ -1,0 +1,5 @@
+- status:
+  - heading "How this would earn credit" [level=3]
+  - paragraph: On the Regents, this much work would earn 1 of 2 credits. Keep going to earn more.
+- button "See how it went"
+- button "Stop for now"
