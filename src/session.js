@@ -85,8 +85,8 @@
  *
  * The exit question's rules: "How sure are you about this answer?" is asked BEFORE Check (session.exit.ask). The
  * question is decided on its FIRST Check, and the result stays as first checked even when she fixes it afterwards (a
- * line the engine cannot read never decides; every line right but not finished gets session.exit.unfinishedTries more
- * tries, as in the check-up). Until that Check, view(state).hide lists what the page must hide (the hint button, "See
+ * line the engine cannot read never decides; nothing flagged but not finished, which includes a story's answer written
+ * with no equation yet, gets session.exit.unfinishedTries more tries, as in the check-up). Until that Check, view(state).hide lists what the page must hide (the hint button, "See
  * an example", "What's next?" and its idle offer, Explore, picture cards, the AI coach, Find the mistake); the
  * glossary and read aloud stay (view(state).keep). After it, the usual feedback returns.
  *
@@ -539,14 +539,15 @@
   }
 
   // What the page checked, as the exit question reads it (r: StepCheck.check's result): 'right' only when the problem
-  // is finished with every line right; 'unfinished' when every line is right so far; 'unreadable' / 'empty' are not a
-  // Check at all; anything else is 'not-yet'.
+  // is finished with every line right; 'unfinished' when no line is flagged and the problem is not finished (every line
+  // right so far; a story with its answer but no equation yet, 'need-equation'; a line that is not a whole step,
+  // 'no-steps'); 'unreadable' / 'empty' are not a Check at all; anything else is 'not-yet'.
   function exitVerdict(r) {
     if (!r || r.state === 'empty') return 'empty';
     if (!r.ok || r.state === 'unreadable' || r.firstUnreadable >= 0) return 'unreadable';
     if (r.firstWrong >= 0) return 'not-yet';
     if (r.state === 'complete') return 'right';
-    if (r.state === 'incomplete') return 'unfinished';
+    if (r.state === 'incomplete' || r.state === 'need-equation' || r.state === 'no-steps') return 'unfinished';
     return 'not-yet';
   }
 

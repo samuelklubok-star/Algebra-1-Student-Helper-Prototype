@@ -136,7 +136,8 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 
 - **Apps:** the links are at the top of this file. On November 7, 2026 the presentation build (`RiRuQ…`, private) was republished from `main` e841b87 (it was last republished October 28, after PR #35) and the skill tree audit view was published (`Vuvh2…`, private). Both rebuilt byte for byte from `main` (`npm run build`), and a scan of both pages found no keys or emails and no outside resources but the pinned math.js and Google Fonts. The public live app (`7GJX…`) was republished the same day from the same build, with the owner's one-time approval (it had run step 9b, engine 0.8.0, since October 22).
 - **Check-up:** the quick check-up is the default (November 11, merged as PR #52); the full one stays in the tutor view. Not republished yet.
-- **Six improvements (November 12):** the owner's prompt for six improvements is being built as four pull requests, each sitting on the one before. **Part 1** (branch `step-o-reading-mistakes`, on `main`) is built, reviewed and waiting for the owner to merge: "Find the mistake", "Read aloud", math words you can tap, the short teacher card and a size budget for the page. Its section is near the end of this file. Parts 2 to 4 follow on their own branches (`step-p-review-session`, `step-q-regents`, `step-r-quality`); merge them in that order. Nothing from them is republished: the apps above still run the November 7 build.
+- **Six improvements (November 12):** the owner's prompt for six improvements is being built as four pull requests, each sitting on the one before; merge them in order. **Part 1** (branch `step-o-reading-mistakes`, on `main`, PR #54) is built, reviewed and waiting for the owner to merge: "Find the mistake", "Read aloud", math words you can tap, the short teacher card and a size budget for the page. **Part 2** (branch `step-p-review-session`, on Part 1's branch) is built and reviewed too: one start button on each tab, "Today's session" (a ready-made session on one skill that ends with "One more on your own"), the "Quick review" of skills finished before, and the exit question's line on the teacher card. Each part has its own section near the end of this file. Parts 3 and 4 follow on `step-q-regents` and `step-r-quality`. Nothing from them is republished: the apps above still run the November 7 build.
+- **Before a classroom uses Today's session:** its numbers (4 practice problems, 2 review questions, one mixed problem) are first guesses that no class has tried. The Quick review shows only after a save code from an earlier day is loaded, because nothing is stored between visits.
 - **Before a classroom uses Read aloud:** a person has to listen to it. The test browser has no voices, so the tests use a stand-in; which school devices have a voice of their own is not known yet.
 - **Six improvements, Part 3 (November 13):** "Regents practice" (branch `step-q-regents`, on Part 2's branch `step-p-review-session`) is built and reviewed and waits for the owner: a short set of our own questions in the format of the Algebra I Regents, with a sentence on how each piece of work would likely earn credit, a formula sheet and an end screen with the pass line. Merge Part 1, then Part 2, then this one; Part 4 (`step-r-quality`) sits on it. Its section is near the end of this file, and `docs/regents-practice.md` is the page for a teacher. Not republished.
 - **Before a classroom uses Regents practice:** a teacher should read the error-type table in `docs/regents-practice.md` (16 rows say "please confirm") and do one set to see whether the credit sentences match what they would give. The exam's figures from NYSED's Educator Guide are still as quoted in the owner's prompt: www.nysed.gov could not be reached from here.
@@ -1659,7 +1660,9 @@ save code is the same.
   sure**, **New to me**. "I can do this" opens one question (work on paper, type only the final answer). Every region
   ends with the same line, "Got it. We'll work on this one together.", whatever happened, so nothing is given away. Go
   back, Stop for now and Keep going work on every card. The done screen says how many skills were found (or "Your tree is
-  ready. We picked a good place to start."), gives one big **Start here** button, and "Show your teacher".
+  ready. We picked a good place to start."), names the skill to begin with ("Your starting point: {skill}") over one
+  big **Start today's session** button, and has "Show your teacher". (Before Part 2 of the six improvements the button
+  itself said "Start here"; the student-facing words are "Your starting point" now.)
 - **The rules** (`src/diagnostic.js` `quick`, numbers in the `diagnostic.quick` and `diagnostic.region` sections of
   `src/tree-config.js`): chains of skills, each a prerequisite of the next; a warm-up card at the bottom, then the
   middle; right answers climb, a first miss gets a second item at the same level, a second miss marks only that skill
@@ -1667,8 +1670,9 @@ save code is the same.
   Self-ratings never credit anything. In quick mode a right answer credits the skill asked; the level below only after a
   second right answer confirms it. A gate question (no card) checks the prerequisite that keeps a Start here locked.
   At most 6 questions and 10 cards. Region checks run the same rules on one region (at most 4 questions).
-- **Start here** lives in `tree.startHere` (memory only): at most 3 shown on the tree, the first one is "Next on your
-  path" and where "You are here" sits. A save code empties it.
+- **The starting points** (the student reads "Your starting point" on each one; the code and the notes below still
+  call the list Start here) live in `tree.startHere` (memory only): at most 3 shown on the tree, the first one is "Next
+  on your path" and where "You are here" sits. A save code empties it.
 - **The teacher card** gets a check-up row: checked (answered right), credited, starting at (with the reason and one
   move), and one line to copy onto a group sheet. The tutor view alone shows which "I can do this" ratings ended at a
   Start here and which skills were "New to me".
@@ -1692,10 +1696,10 @@ save code is the same.
 1. Before the check-up, the teacher picks 2 or 3 students and writes, on paper, where they think each one should start
    (one skill, in their own words).
 2. Each student runs the quick check-up. At the end the student presses "Show your teacher".
-3. The teacher compares the card's "Start here" (and the line to copy) with their own guess and notes on the same paper:
-   same skill, one step apart, or far apart, and why.
-4. After the first problem or two at Start here, the teacher notes whether the start felt right (too easy, about right,
-   too hard).
+3. The teacher compares the card's "Starting at" (and the line to copy, "Starting point: …") with their own guess and
+   notes on the same paper: same skill, one step apart, or far apart, and why.
+4. After the first problem or two at the starting point, the teacher notes whether the start felt right (too easy,
+   about right, too hard).
 5. The paper stays with the teacher. The app records nothing: no names, no guesses, no comparison. Bring the notes (with
    no student names) to the next planning session.
 
@@ -1840,7 +1844,7 @@ device, and the other choice would be no Read aloud there).
   plain problem line has one dotted word. Dotted words are not added in picture captions, the "What's next?" panel or
   worked examples. On a real phone, try tapping two dotted words on neighbouring lines, and a tap outside the card on
   an iPhone.
-- **The exit question's slot** on the short card is empty until Part 2 fills it.
+- **The exit question's slot** on the short card is empty until Part 2 fills it (it does: see the next section).
 - Nothing hit a hard stop: no dependency, no math.js change, no workflow change, nothing stored or sent, no new skill.
 
 **Files.** New: `src/find.js`, `src/speak.js`, `src/glossary.js`, `data/glossary.json`, `scripts/glossary-count.js`,
@@ -1861,6 +1865,196 @@ each language), `src/style.css`, `src/shell.html`, `build.js`, `package.json` (t
 3. Tap a dotted word in a problem and in a hint. Close the card with Escape, with a tap outside, and with Close.
 4. After a check-up and a problem or two, press **Show your teacher**: five items or fewer, then open **Details**.
 5. At 320 px wide in Spanish, do a Find the mistake round with the keyboard only (arrow keys on the lines, Enter).
+
+## Six improvements, Part 2: a short review and "Today's session" (November 12, 2026; branch `step-p-review-session`, on Part 1's branch)
+
+The second of the four pull requests. It sits on Part 1's branch (`step-o-reading-mistakes`, PR #54), so that one is
+merged first; Part 3 (Regents practice, `step-q-regents`) sits on this one. One commit per item (the review, the
+session, the fixes from the review before the PR, these docs), so any item can be undone on its own. No dependency, no
+math.js change, no workflow change, no new skill node, nothing new stored or sent, and the save code is the same.
+
+**What a student sees**
+
+- **One way in.** Each tab has one big start button. For a new student (no skill done, no save code, the check-up not
+  done or stopped) it is the check-up's button. After that it is **Start today's session**, at the top of the Practice
+  tab (with "Not today" beside it) and on the tree's world map. The quest box and "Next on your path" show a plain
+  "Open today's session" button. No button or title names minutes, and the quest's title is just "Today's quest".
+- **"Today's session"** is one ready-made session on one skill: the check-up's first starting point that is not done
+  yet, else the next skill on the path. A progress line names only the steps that will really happen (Review, Learn,
+  Practice, One more on your own, Done). There is no timer.
+  1. **Review**: 2 questions of the "Quick review" below, when a finished skill is a day old or more.
+  2. **Learn**: one worked example of the skill in the page's usual example card, with its picture where the page has
+     one, then "I read it. Start practicing".
+  3. **Practice**: 4 problems of the skill, easy to harder, on the usual sheet with all the usual hints, pictures and
+     feedback. For a skill with no try yet this visit, line 1 of problem 1 is "Done for you" (and that solve counts as
+     help). "Skip this one" leaves a problem. Then one problem from a related skill that is already done ("Here is one
+     from a skill you already finished. Mixing skills helps you remember."), counted as "Problem 5 of 5".
+  4. **"One more on your own"**: one new problem of the skill. "How sure are you about this answer?" (Very sure, Kind
+     of sure, Not very sure) sits right by Check. Check is never switched off: a first press with no pick says "First
+     pick how sure you are. Then press Check my work again." and checks nothing; the next press checks anyway. Until
+     the first Check that counts there is no hint, example, sample work, "What's next?" (or its offer), Explore,
+     picture card, AI coach, photo reader or Find the mistake. The math words, Read aloud and "Not sure yet" stay. The
+     first Check decides, and the result stays as first checked even when she fixes the work afterwards; then all the
+     usual help is back. A Check of work that is not finished yet (a story's answer with no equation written counts as
+     that), of a line the checker can't read, or of an empty sheet does not count: one line says why.
+  5. **The closing screen**: "That's today's session", what was practiced lit on the small map, one sentence ("You
+     solved one more on your own today." or "Today's last problem needs another look next time."), one more line only
+     for "You weren't sure, and you solved it on your own.", then "Show your teacher" and Close. Never a count.
+  **Stop for now** keeps the place for the visit and gives the usual page back; **Keep going** picks it up at the same
+  step. Opening any other problem stops the session for now in the same way.
+- **Counting.** A session problem counts toward progress, XP, done and the class totals exactly like the same problem
+  outside a session. The session is today's quest: the quest is done when the session ends, or by its old rule,
+  whichever comes first.
+- **The "Quick review"**: a few questions on skills finished before, to see what is still remembered. It needs a
+  finished skill that is a day old or more, so in practice it comes after a save code from an earlier day is loaded.
+  It is the session's first step (2 questions). On its own, as a card ("Quick review: 3 questions", **Start**, **Not
+  today**), it shows in only two places: on the tree tab beside a save code that was just loaded, and at the top of
+  Practice after "Not today" on the session. A question is like the check-up's: work on paper, type the final answer.
+  No hint, example, picture or coach; Read aloud and the math words stay.
+  - Right: "Still got it.", 2 XP, and the skill is fresh today (the next save code carries that).
+  - Not right: "Here is how it comes out. Compare it with your answer.", her answer, the problem's worked lines each
+    with the name of its move, and the skill becomes "ready for a refresh" with "Practice this skill". One more problem
+    of that skill comes back as the last question (one try; it changes nothing either way).
+  - An answer the checker can't read gets one more try. "Not today" on the card: it is offered once more under the
+    feedback of her next solved problem; a second "Not today" ends it for the visit.
+- **The check-up's markers** now say "Your starting point" (on the tree and on the check-up's done screen).
+
+**What the teacher sees** (English only, on the student's own screen, for this visit)
+
+- **The short card's item 2 is filled**: "Exit question on {skill}: solved on the first check." or "not yet on the
+  first check." (the teacher's name for "One more on your own"). **Item 5**, "Recheck on paper another day", now also
+  names the session's skill.
+- **Under "Details"**, one clause each: "Today's session on {skill} (first seen in the app today): review: still got
+  it 1, needs a refresh 1; practice alone 2, with help 2; before checking the exit question the student felt very
+  sure." and "Quick review: still got it: …. Needs a refresh: …." (or "Quick review: review declined."). "First seen
+  in the app today" is left out whenever a save code was loaded this visit (the page cannot know about earlier days).
+- **The tutor view** has the full rows: "Today's session this visit" (the target skill, the review, practice alone and
+  with help and whether line 1 was done by the app, the mixed problem, the exit question, how sure she felt, whether
+  she fixed it afterwards) and "Quick review this visit" (one row per skill: still got it or needs a refresh, the
+  later-day check, the redo). One line is in the tutor view only: "Private: very sure, but the exit question needs
+  another look." It is never on the card the student shows, and the student never sees it.
+
+**The rules**
+
+- The math engine decides everything: each review answer, each session problem, the last question's first Check, and
+  whether a problem's line 1 may be given ("right and not finished").
+- Retrieval practice means no help before the answer: a review question and the last question show nothing that
+  helps until they are answered. A question whose problem was opened on the Practice tab first (where every help is)
+  is swapped for another problem of the same skill, or left out with no result. The last question is left out when it
+  was worked on while the session was stopped, from its topic list or as a typed copy under "My own problem".
+- No problem is asked twice: the session's problems are never ones the review asks (or the redo behind one), never
+  ones solved this visit, and the last question is never one seen this visit, "Find the mistake" included.
+- Never forced: the review and the session each have "Not today". After the stand-alone review was taken, or declined
+  twice, the session has no Review step.
+- Done never goes back, help is never penalized, and nothing is taken away. A miss in the review only sets "ready for
+  a refresh". A review answer is not a solved problem (no streak, no quest, no count).
+- The hand-off card stays short: five items or fewer closed, one clause per feature under Details, full rows only in
+  the tutor view (checked at 320 px with every feature used).
+- Nothing is stored and nothing new is sent. A review question sends nothing to the class totals; a session problem
+  sends the same five-field message it would send outside a session. What is typed is kept only while it is on screen.
+  `docs/privacy/privacy-review.md` has one paragraph for each of the two.
+
+**Where the numbers live**
+
+- `src/tree-config.js`, section `review`: a skill is due after 1 day (`minDays`); 3 questions in a stand-alone review
+  (`count`); 1 slot for a skill that was fresh on the save code's own day (`laterDaySlots`); 2 XP per right answer
+  (`xp`); the redo after a miss (`redo: true`); a question needs a worked solution of 2 lines or more (`minLines`) and
+  one of 3 lines or more is asked first when the skill has one (`preferLines`); 1 more try for an answer that can't be
+  read (`retries`); a typical problem first, then an easy one, then a harder one (`levels: [2, 1, 3]`); no kind of
+  problem left out beyond the ones a guess can answer (`skipKinds: []`).
+- `src/steps-config.js`, section `session`: 2 review questions (`review`); 4 practice problems (`practice`) at levels
+  1, 2, 2, 3 (`levels.practice`); 1 mixed problem (`interleave`) at level 2; the last question at level 2; at most 5
+  names on the progress line (`line.max`); a "Finish" problem needs a solution of 2 lines or more (`finish.minLines`);
+  the last question asks "how sure" once (`exit.ask: 'once'`), gives 1 more try to work that is right so far but not
+  finished (`exit.unfinishedTries`), uses a pick-one problem only when the skill has nothing else (`exit.guessable:
+  'last'`), and lists what is hidden until the first Check (`exit.hide`) and what stays (`exit.keep`); the three
+  "how sure" picks (`confidence`); a skill can be the session's skill only while open or being worked on
+  (`targetStatuses`).
+
+**The numbers**
+
+- The review can ask about 122 of the 141 skills (988 of the 1,342 practice problems can be a question). 70 skills are
+  asked with a worked solution of three lines or more, 52 with a two-line one. 19 skills are never reviewed: for 16,
+  every problem can be answered by a guess (a pick or one word; the check-up never asks these either), and for 3
+  every problem has a one-line solution, so there would be no worked lines to show after a miss.
+- Every one of the 141 skills gets a full session at the start of a visit (a worked example, 4 practice problems and
+  the last question; `node test/session.js` prints the table). Smaller print: 20 skills have no problem whose line 1
+  can be given, 16 have only pick-one problems for the last question, and 4 have no finished related skill to mix in.
+- Page size (`dist/standalone.html`): 3,913.8 KB → 4,092.3 KB raw, 980.0 KB → 1,030.3 KB gzipped. Part 4 is
+  where the page gets smaller.
+- Tests: every Node suite passes (`npm test`). New Node suites: `test/review.js` (77,852 checks) and
+  `test/session.js` (104,971). Wording 39,179 → 40,204 checks (9,491 → 9,657 strings); skill tree progress
+  9,266 → 9,331. Browser checks 1,732 → 1,996 (105 for the review, 159 for the session). Two of the session's
+  browser checks depended on which problems the visit happened to draw and failed about one run in five; they were
+  fixed in the tests before the PR opened (see "Set aside"), and the session's checks then passed 8 runs out of 8.
+
+**The review before the PR.** Three reviewers who did not build the part went through it (the learning rules; the
+words and accessibility; privacy and the spec), and a second reviewer tried to refute each finding. Of 15 findings, 12
+held up and all 12 are fixed in one commit (`eae89c3`); two of them were the same defect, so 11 fixes. Each fix has a
+check that fails on the old build. The ones a student would have met: on a story as the last question, the right
+answer typed alone was decided "not yet" though nothing was flagged; a review question, and the last question, could
+be answered after working the very same problem with every help (opened from its topic list, or typed in as a copy);
+the mixed problem could be the problem the review had just asked; after "Not today" twice on the review card the
+session asked the review anyway; a problem shown in "Find the mistake" could come back as the last question; a Check
+that did not count was not reliably read to a screen-reader user; two grey instructions were at 3.5 to 1 contrast
+(about 6 to 1 now); "First pick how sure you are…" stayed after she had picked. For the teacher: "first seen in the
+app today" was printed for any skill after a save code was loaded. For privacy: typed text stayed in the page's memory
+longer than the privacy review said (it was never stored or sent). Judged not to be defects and left alone: the card
+shows both the exit result and how sure she felt (the spec's own design; see below); the "Teacher view (shows
+answers)" checkbox still shows a problem's answer during the last question (an older control, not part of this
+branch); and one number in `src/session.js` that only bounds a search.
+
+**Set aside, and open for the owner or a teacher**
+
+- **The card shows both halves of the private line.** Item 2 says "not yet on the first check" and the Details clause
+  says "the student felt very sure". Only the sentence that puts them together is kept to the tutor view. That is what
+  the spec asks for; if how sure she felt should be tutor-only too, it is one clause in `teacherWords()`.
+- **A review question copied by hand** under "My own problem" is still asked (only opening the bank problem itself
+  swaps it out). The last question's typed copy is caught.
+- **Review questions with a graph or a table.** Graph and data problems are asked as typed questions with no grid on
+  the card, as the check-up does. 46 of them come with a graph or table that the Practice tab draws; the review shows
+  their words only, and some typed answers are long ("solid line y = 3x + 9, shaded above"). Worth a look on a phone.
+- **Two-line worked solutions.** 52 skills are reviewed with a two-line solution, because the three-line preference
+  sits below "a plain problem before a story". Ranked first, 32 skills would be asked as word problems.
+- **19 skills are never reviewed** (above). They stay as fresh as the save code says.
+- **The Learn step** shows one example with the picture the example card already draws. It has no "See it with
+  pictures" button of its own and no "easier / harder" buttons.
+- **A stopped session cannot be given up**: "Keep going" stays for the visit.
+- **The teacher's words say "Exit question"**; the student reads "One more on your own".
+- **Spanish**: "How sure are you about this answer?" is "¿Cuánto confías en esta respuesta?" with "Mucho / Más o menos
+  / No mucho" (it avoids "seguro / segura"); "Still got it." is "Todavía lo sabes." A Spanish-speaking teacher should
+  read the 83 new sentences once.
+- **Numbers the build picked, not the owner**: 2 XP per review answer, the three-line preference, practice levels 1, 2,
+  2, 3, one more try for unfinished work on the last question. All in the two config sections above.
+- **Two browser checks of the session failed by chance, and are fixed** (`test/e2e.js`, section 4zb). The app was right
+  in both cases; the checks asked too much. (1) "the math words and the read-aloud place stay" needed a dotted word in
+  the last problem's line, but 3 of the 10 two-step problems are stories with no math word in them. It now compares
+  the dotted words with what the glossary finds in that problem's line. (2) The line that types a miss for a review
+  question picked from four made-up answers ("x = 987", …); for 63 of the review's problems the checker could not
+  read any of them as an answer, and the run stopped there. The miss is now built from the problem's own answer with
+  its numbers changed (`reviewMiss` in `test/e2e.js`), and a miss exists for all 995 problems the review can ask.
+- **Older and untouched**: the same grey-on-tint contrast in the check-up's and the unlock check's prompts on `main`.
+  "Explore with pictures" coming back after the last question's first Check has no check of its own.
+- Nothing hit a hard stop: no dependency, no math.js change, no workflow change, nothing stored or sent, no new skill.
+
+**Files.** New: `src/review.js`, `src/session.js`, `test/review.js`, `test/session.js`. Changed: `src/app.js` (the
+sections "Quick review" and "Today's session", and their hooks in the check, the hand-off card, the tutor view, the
+quest box and the check-up's done screen), `src/progress.js` (the `reviewed` event; `handoff()` takes
+`extra.recheck`), `src/tree-config.js` (the `review` section), `src/steps-config.js` (the `session` section),
+`src/strings.js` (83 new strings in each language, 4 changed), `src/style.css`, `src/shell.html`, `build.js`,
+`package.json` (the `test` script only), `test/e2e.js` (sections 4z `E2E_ONLY=review` and 4zb `E2E_ONLY=session`),
+`test/progress.js`, `test/wording.js`, `test/size-budget.json`, the docs and `dist/`.
+
+**Check by hand**
+
+1. Make a save code, then load it on a later day (or load one made on an earlier day). Take the **Quick review**
+   beside the code: answer one right and miss one on purpose.
+2. Run the check-up as a new student, then press **Start today's session** on its done screen and go through to the
+   closing screen.
+3. On **One more on your own**, press Check with no "how sure" pick. Then pick one and press Check again.
+4. In the middle of a session press **Stop for now**, look around, then **Keep going**.
+5. On the closing screen press **Show your teacher**: item 2 is the exit question, the skill is under "Recheck", and
+   "Details" has one clause for the session.
 
 ## Six improvements, Part 3: Regents practice (November 13, 2026; branch `step-q-regents`, on Part 2's branch)
 
@@ -2074,4 +2268,4 @@ line), `build.js`, `package.json` (the `test` script only), `test/e2e.js` (secti
 
 ## Suggested prompt for the next session
 
-> I'm continuing the Algebra Step Checker project (repo: samuelklubok-star/Algebra-1-Student-Helper-Prototype). Read `CLAUDE.md`, `README.md`, `docs/handoff.md` and `docs/starter-issues.md` first, and follow every rule in `CLAUDE.md`. Steps 0-10, the visual-models track (V1-V5), the skill-tree track (T1-T6) and the quick check-up are merged; the "six improvements" are four stacked pull requests (Part 1, `step-o-reading-mistakes`, then Parts 2 to 4): check which are merged before starting anything new. [Paste any feedback from the presentation or the teacher here.] Propose the next step (starter issue #13, practice problems for the coming-soon skills, is the biggest gap; or the owner's open reviews in "The skill tree track"): what it covers and any decision you need from me. Work on one branch with one pull request, run `npm run check` before opening it, and write the PR description in plain words.
+> I'm continuing the Algebra Step Checker project (repo: samuelklubok-star/Algebra-1-Student-Helper-Prototype). Read `CLAUDE.md`, `README.md`, `docs/handoff.md` and `docs/starter-issues.md` first, and follow every rule in `CLAUDE.md`. Steps 0-10, the visual-models track (V1-V5), the skill-tree track (T1-T6) and the quick check-up are merged; the "six improvements" are four stacked pull requests (Part 1, `step-o-reading-mistakes`, PR #54; Part 2, `step-p-review-session`; then Parts 3 and 4): check which are merged before starting anything new. [Paste any feedback from the presentation or the teacher here.] Propose the next step (starter issue #13, practice problems for the coming-soon skills, is the biggest gap; or the owner's open reviews in "The skill tree track"): what it covers and any decision you need from me. Work on one branch with one pull request, run `npm run check` before opening it, and write the PR description in plain words.

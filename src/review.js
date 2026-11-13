@@ -43,6 +43,11 @@
  *                            (1) more try on the same question and then counts as not yet (on a redo: at once)
  *   { type: 'next' }         from the feedback: the next question, or the end
  *   { type: 'stop' }         in the middle: over; what was answered stays, the open question counts for nothing
+ *   { type: 'opened', key }  the problem with this key was opened on the Practice tab, where every help is: it is no
+ *                            longer a question nobody helped with. Every question still to come with that key (the open
+ *                            one too, while it is not answered) gives way to its `alt`, or is left out with no result,
+ *                            no 'reviewed' and no XP; a redo waiting behind a question with that key is dropped. An
+ *                            answered question stays as answered.
  * Effects:
  *   { type: 'question', index, skill, id, key, redo }   show this question (the page adds `key` to its used keys)
  *   { type: 'again', skill, key: 'rv-again' }           one more try on the same question
@@ -54,6 +59,9 @@
  *                                                       { type: 'redo-added', skill, id }
  *   { type: 'redo', skill, ok }                         a redo answered: it never changes freshness and gives no XP
  *   { type: 'offer', second } | { type: 'put-away', again } | { type: 'done', stopped, declined }
+ *   { type: 'replaced', index, skill, id } | { type: 'left-out', index, skill, id }   after 'opened': a question swapped
+ *                                                       for its `alt`, or left out (then 'question' for the one that
+ *                                                       is open now, or 'done' when none is left)
  * The redo (review.redo): after a miss, the question's `alt` comes back as the LAST question, at most one per skill, with
  * no hints and one try. It is there so the last thing the student does on that skill is a fresh try; it sends no
  * 'reviewed' event and no XP either way. When the skill has no other problem, there is no redo.
@@ -319,6 +327,29 @@
       st.at++; st.tries = 0; st.last = null;
       if (st.at < st.questions.length) { st.phase = 'question'; fx.push(ask(st)); }
       else { st.phase = 'done'; fx.push({ type: 'done', stopped: false, declined: false }); }
+    } else if (ev.type === 'opened' && typeof ev.key === 'string' && st.phase !== 'done' && st.phase !== 'none') {
+      // the first question that can still change: the open one while it is not answered, else the one after it
+      var from = st.phase === 'feedback' ? st.at + 1 : st.phase === 'question' ? st.at : 0, moved = false, i;
+      for (i = st.questions.length - 1; i >= 0; i--) {
+        var w = st.questions[i];
+        if (w.alt && w.alt.key === ev.key) w.alt = null;   // a redo never asks it either
+        if (i < from || w.key !== ev.key) continue;
+        if (w.alt) {
+          var sw = copy(w.alt);
+          sw.redo = !!w.redo; sw.laterDay = !!w.laterDay; sw.alt = null;
+          st.questions[i] = sw;
+          fx.push({ type: 'replaced', index: i, skill: w.skill, id: sw.id });
+        } else {
+          st.questions.splice(i, 1);
+          fx.push({ type: 'left-out', index: i, skill: w.skill, id: w.id });
+        }
+        if (i === st.at && st.phase === 'question') moved = true;
+      }
+      if (moved) {
+        st.tries = 0;
+        if (st.at < st.questions.length) fx.push(ask(st));
+        else { st.phase = 'done'; st.last = null; fx.push({ type: 'done', stopped: false, declined: false }); }
+      } else if (!st.questions.length && (st.phase === 'offer' || st.phase === 'away')) st.phase = 'none';   // nothing left to offer
     } else if (ev.type === 'stop' && (st.phase === 'question' || st.phase === 'feedback')) {
       // stopping after the last question's feedback is simply the end
       st.stopped = !(st.phase === 'feedback' && st.at >= st.questions.length - 1);

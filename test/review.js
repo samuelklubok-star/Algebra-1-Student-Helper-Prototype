@@ -567,6 +567,60 @@ let scripted = 0;
   const sum = RV.teacherSummary(w.st);
   ok(sum.reviewed[at].laterDay === true && sum.reviewed[at].ok === false && sum.reviewed.filter((r) => r.laterDay).length === 1, 'the teacher summary marks the later-day check and how it went');
 }
+{
+  // (l) 'opened': a question's problem was opened on the Practice tab, where every help is (skeptic review, Part 2).
+  // The open question gives way to its alt: another problem of the same skill, no result, no "reviewed", no XP.
+  scripted++;
+  const w = student(QS, { prog: FLOW }), q = QS[0];
+  w.send({ type: 'start' });
+  w.send({ type: 'answer', ok: null });   // one try used on the question she is about to open
+  ok(w.st.tries === 1, 'opened: (a try was used on the first question)');
+  let fx = w.send({ type: 'opened', key: q.key });
+  ok(same(fx, [{ type: 'replaced', index: 0, skill: q.skill, id: q.alt.id }, { type: 'question', index: 0, skill: q.skill, id: q.alt.id, key: q.alt.key, redo: false }]), 'opened: the open question is swapped for another problem of its skill, and that one is asked');
+  let v = w.view();
+  ok(v.phase === 'question' && v.question.id === q.alt.id && v.question.id !== q.id && v.question.skill === q.skill && v.question.redo === false && v.question.laterDay === q.laterDay && v.question.again === false && v.number === 1 && v.total === 3, 'opened: the same place ("Question 1 of 3"), a fresh question with its tries back');
+  ok(w.st.results.length === 0 && w.xp === 0 && same(w.prog, FLOW) && w.st.questions[0].alt === null, 'opened: no result, no XP, the record untouched; the swapped-in question has no redo behind it');
+  ok(same(w.send({ type: 'opened', key: q.key }), []), 'opened: the same key again changes nothing');
+  // a miss on the swapped-in question: no redo (the skill has no third problem lined up)
+  fx = w.send({ type: 'answer', ok: false });
+  ok(!fx.some((e) => e.type === 'redo-added') && w.st.questions.length === 3, 'opened: a miss on the swapped-in question adds no redo');
+  // in the feedback: the question just answered stays as answered; a question still to come is swapped; one with no alt is left out
+  const before = JSON.stringify(w.st.results);
+  ok(same(w.send({ type: 'opened', key: q.alt.key }), []) && JSON.stringify(w.st.results) === before && w.view().phase === 'feedback', 'opened: an answered question stays as answered');
+  fx = w.send({ type: 'opened', key: QS[1].key });
+  ok(same(fx, [{ type: 'replaced', index: 1, skill: QS[1].skill, id: QS[1].alt.id }]) && w.view().phase === 'feedback' && w.st.questions[1].id === QS[1].alt.id, 'opened: a question still to come is swapped quietly (the feedback stays)');
+  fx = w.send({ type: 'opened', key: QS[1].alt.key });
+  ok(same(fx, [{ type: 'left-out', index: 1, skill: QS[1].skill, id: QS[1].alt.id }]) && w.st.questions.length === 2 && w.view().total === 2, 'opened: with no other problem behind it, the question is left out');
+  // the alt of a waiting question opened: the question stays, its redo is gone
+  fx = w.send({ type: 'opened', key: QS[2].alt.key });
+  ok(same(fx, []) && w.st.questions[1].id === QS[2].id && w.st.questions[1].alt === null, 'opened: a redo waiting behind a question is dropped, the question stays');
+  w.send({ type: 'next' });
+  ok(w.view().question.id === QS[2].id && w.view().number === 2, 'opened: the review goes on with what is left');
+  // the last open question opened with nothing behind it: the review is over, with no result for it
+  fx = w.send({ type: 'opened', key: QS[2].key });
+  ok(same(fx, [{ type: 'left-out', index: 1, skill: QS[2].skill, id: QS[2].id }, { type: 'done', stopped: false, declined: false }]) && w.view().phase === 'done', 'opened: the last question left out ends the review');
+  ok(same(w.view().done, { stopped: false, declined: false, stillGotIt: [], refresh: [q.skill], xp: 0 }) && w.xp === 0 && same(RV.teacherSummary(w.st).reviewed, [{ id: q.skill, ok: false, laterDay: q.laterDay }]), 'opened: a left-out question has no result, no XP and no row for the teacher');
+  ok(w.prog.skills[QS[2].skill].freshOn === freshOf(FLOW, QS[2].skill) && w.prog.skills[QS[2].skill].stale === FLOW.skills[QS[2].skill].stale, 'opened: its skill is as fresh as before (never "fresh today" for a question that was not answered)');
+}
+{
+  // (m) 'opened' before Start and after "Not today": the card offers what is left; with nothing left there is no card
+  scripted++;
+  const w = student(QS, { prog: FLOW });
+  ok(same(w.send({ type: 'opened', key: QS[0].key }), [{ type: 'replaced', index: 0, skill: QS[0].skill, id: QS[0].alt.id }]) && w.view().phase === 'offer' && w.view().offer.count === 3, 'opened, before Start: the question is swapped, the offer stays');
+  w.send({ type: 'opened', key: QS[0].alt.key });
+  ok(w.view().phase === 'offer' && w.view().offer.count === 2, 'opened, before Start: with no other problem the offer has one question fewer');
+  w.send({ type: 'not-today' });
+  w.send({ type: 'opened', key: QS[1].key }); w.send({ type: 'opened', key: QS[1].alt.key });
+  ok(w.view().phase === 'away' && w.st.questions.length === 1, 'opened, after "Not today": the same');
+  w.send({ type: 'opened', key: QS[2].key }); w.send({ type: 'opened', key: QS[2].alt.key });
+  ok(w.view().phase === 'none' && w.st.questions.length === 0 && RV.teacherSummary(w.st).offered === false && RV.offerAgain(w.st, 1) === false, 'opened: nothing left to ask: no review is offered');
+  // a redo already added (after a miss) and then opened: it is left out, and the review ends where it would have
+  const u = student(QS, { prog: FLOW });
+  u.send({ type: 'start' }); u.send({ type: 'answer', ok: false });
+  ok(u.st.questions.length === 4, 'opened: (a miss added a redo)');
+  ok(same(u.send({ type: 'opened', key: QS[0].alt.key }), [{ type: 'left-out', index: 3, skill: QS[0].skill, id: QS[0].alt.id }]) && u.st.questions.length === 3 && u.view().phase === 'feedback', 'opened: a redo whose problem was opened is left out');
+  ok(same(RV.step(u.st, { type: 'opened' }), { state: u.st, effects: [] }) && same(RV.step(u.st, { type: 'opened', key: 7 }), { state: u.st, effects: [] }) && same(RV.step(u.st, { type: 'opened', key: 'no-such-problem' }), { state: u.st, effects: [] }), 'opened: no key, or a key that is no question, changes nothing');
+}
 
 // ---------------------------------------------------------------- 6. the review and a save code
 {
@@ -598,7 +652,7 @@ let fuzzRounds = 0, fuzzSteps = 0;
   let x = 2026;
   const rnd = (n) => { x = (x * 69069 + 1) % 4294967296; return Math.floor(x / 4294967296 * n); };
   const DAYS = [TODAY, '2026-11-11', CODE, WEEK, OLD, '2026-09-01'];
-  const EVENTS = ['start', 'not-today', 'offer-again', 'answer', 'answer', 'answer', 'next', 'next', 'stop', 'nonsense'];
+  const EVENTS = ['start', 'not-today', 'offer-again', 'answer', 'answer', 'answer', 'next', 'next', 'stop', 'nonsense', 'opened'];
   const leavesOk = (v, key) => (v === null ? false : typeof v === 'boolean' ? true : typeof v === 'string' ? (key === 'id' || key === 'list') && !!cat.byId[v] : Array.isArray(v) ? v.every((y) => leavesOk(y, typeof y === 'string' ? 'list' : key)) : typeof v === 'object' ? Object.keys(v).every((k) => leavesOk(v[k], k)) : false);
   for (let round = 0; round < 300; round++) {
     fuzzRounds++;
@@ -618,9 +672,18 @@ let fuzzRounds = 0, fuzzSteps = 0;
       for (let k = 0; k < 40; k++) {
         fuzzSteps++;
         const type = EVENTS[rnd(EVENTS.length)], ev = type === 'answer' ? { type, ok: [true, false, null][rnd(3)] } : { type }, qBefore = w.st.questions.length, cur = w.st.questions[w.st.at], phaseBefore = w.st.phase;
+        // a problem opened on the Practice tab: one of the review's own (a question or the redo behind one), or another
+        if (type === 'opened') { const mine = w.st.questions.reduce((a, q) => a.concat([q.key], q.alt ? [q.alt.key] : []), []); ev.key = mine.length && rnd(4) ? mine[rnd(mine.length)] : D.problems[rnd(D.problems.length)].id; }
+        const resultsBefore = JSON.stringify(w.st.results), progBefore = JSON.stringify(w.prog), xpBefore = w.xp;
         const fx = w.send(ev), v = w.view();
+        if (type === 'opened') {
+          const from = w.st.phase === 'feedback' ? w.st.at + 1 : w.st.phase === 'question' ? w.st.at : 0;
+          ok(JSON.stringify(w.st.results) === resultsBefore && JSON.stringify(w.prog) === progBefore && w.xp === xpBefore && fx.every((e) => ['replaced', 'left-out', 'question', 'done'].includes(e.type)), `fuzz ${round}: an opened problem gives no result, no "reviewed" and no XP`);
+          if (w.st.phase !== 'done' && w.st.phase !== 'none') ok(!w.st.questions.some((q, i) => (i >= from && q.key === ev.key) || (q.alt && q.alt.key === ev.key)), `fuzz ${round}: an opened problem is never asked afterwards, as a question or as a redo`);
+          ok(w.st.questions.length <= qBefore && w.st.at <= w.st.questions.length, `fuzz ${round}: an opened problem never adds a question`);
+        }
         // the phases only move forward along the flow
-        const moves = { none: ['none'], offer: ['offer', 'question', 'away', 'done'], away: ['away', 'offer'], question: ['question', 'feedback', 'done'], feedback: ['feedback', 'question', 'done'], done: ['done'] };
+        const moves = { none: ['none'], offer: ['offer', 'question', 'away', 'done', 'none'], away: ['away', 'offer', 'none'], question: ['question', 'feedback', 'done'], feedback: ['feedback', 'question', 'done'], done: ['done'] };
         ok(moves[prev].includes(v.phase), `fuzz ${round}: ${prev} → ${v.phase} on ${type}`);
         prev = v.phase;
         fx.forEach((e) => {
