@@ -4146,6 +4146,16 @@ async function usedCreditChecks(browser) {
 // solved problem; a second "Not today" ends it. The teacher's short card stays five items; one clause under Details;
 // the rows in the tutor view. Nothing sent (also on the class server), nothing stored; a save code made after it
 // carries the new freshness. Keyboard only, Spanish at 320 px, dark, forced colors. E2E_ONLY=review runs these alone.
+// A readable, finished answer that is NOT right, for any problem the review can ask (the browser checks type it for
+// "a miss"). The first candidates come from the problem's own answer with its numbers changed, so a system in other
+// letters or a "no solution" problem gets one too (a fixed list like "x = 987" left 63 review problems with none, and
+// the session's check then typed undefined, about one run in five).
+function reviewMiss(RVN, p) {
+  const fa = String(RVN.finalAnswer(p)), q = { check: p.story ? p.target : p.text };
+  const cands = [fa.replace(/\d+(\.\d+)?/g, '987'), fa.replace(/\d+(\.\d+)?/, '987'), 'x = 987', '987', '987x', 'y = 987', 'x = 987 or x = 986', fa === 'f' ? 'g' : fa === 'g' ? 'f' : fa,
+    /no solution/.test(fa) ? 'infinitely many solutions' : 'no solution', fa.replace('/', ' + '), fa.replace(/ [+−-] /, ' / '), fa + ' + 987'];
+  return cands.find((c) => { try { return RVN.judge(q, c).ok === false; } catch (e) { return false; } });
+}
 async function reviewChecks(browser) {
   const PDATA = require('../src/problems.js'), RVN = require('../src/review.js'), STR = require('../src/strings.js'), SCODE = require('../src/savecode.js'), ENG = require('../src/engine.js');
   const MOVES = require('../data/moves.json'), RCFG = require('../src/tree-config.js').review;
@@ -4157,7 +4167,7 @@ async function reviewChecks(browser) {
   const DONE = ['found-combine-like-terms', 'found-distribute', 'lin-two-step', 'expr-binomial-product', 'quad-zero-product'], OLD = dayStr(10), TODAY = dayStr(0), XP0 = 40;
   const codeFor = (day, done) => SCODE.encode({ day: day, done: done, fresh: Object.fromEntries(done.map((id) => [id, day])), xp: XP0, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
   const answerOf = (key) => RVN.finalAnswer(byId[key]);
-  const missOf = (key) => ['x = 987', '987', '987x', 'y = 987', 'x = 987 or x = 986'].find((c) => RVN.judge({ check: textOf(byId[key]) }, c).ok === false);
+  const missOf = (key) => reviewMiss(RVN, byId[key]);
   const UNREAD = '2x +* = ';
   const shown = (s) => String(s).replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/\*/g, '·').replace(/-/g, '−').replace(/[\s^()]/g, '');
   const moveName = (id, lg) => { const m = MOVES.find((x) => x.id === id); return m ? (lg === 'es' ? m.es : m.name) : null; };
@@ -4948,7 +4958,7 @@ async function sessionChecks(browser) {
     await page.keyboard.press('Enter');
     const rv2 = await page.evaluate(() => ({ key: document.getElementById('rv-title').dataset.key, skill: document.getElementById('rv-title').dataset.skill }));
     await focusId(page, 'rv-answer');
-    await page.keyboard.type(['x = 987', '987', '987x', 'y = 987'].find((c) => RVN.judge({ check: byId[rv2.key].story ? byId[rv2.key].target : byId[rv2.key].text }, c).ok === false));
+    await page.keyboard.type(reviewMiss(RVN, byId[rv2.key]));
     await page.keyboard.press('Enter');
     await page.waitForSelector('#rv-worked');
     ok('session, review: a miss shows the worked lines; "Practice this skill" and the review\'s own "Stop for now" are not offered inside a session', await page.evaluate(() => !document.getElementById('rv-practice') && !document.getElementById('rv-stop') && document.querySelectorAll('#rv-worked li').length >= 2));
@@ -5035,7 +5045,10 @@ async function sessionChecks(browser) {
     ok('session, last question (light colors): "Hints and examples come back after your first check." reads at 4.5 to 1 or better on the tinted box', contrast(nohelp.ink, nohelp.bg) >= 4.5, JSON.stringify(nohelp) + ' ' + contrast(nohelp.ink, nohelp.bg).toFixed(2));
     ok('session, last question: until its first Check there is no hint button, no "See an example", no sample work, no "What’s next?", no Explore, no picture card, no coach box, no photo reader and no "Find the mistake"', !v.help.next && !v.help.example && !v.help.sample && !v.help.explore && !v.help.exploreFb &&
       !v.help.hint && !v.help.coach && !v.help.card && !v.help.photo && !v.help.find && !v.help.offer && !v.help.exploreOffer && idOf(v.buttons) === 'ss-stop', JSON.stringify(v.help));
-    ok('session, last question: the math words and the read-aloud place stay', v.help.gloss >= 1 && v.help.speak, JSON.stringify(v.help));
+    // a story's words may hold no math word at all (3 of the 10 two-step problems): the dotted words must be exactly the
+    // ones the glossary finds in the line the page shows, whichever problem the visit's seed drew
+    const exitWords = require('../src/glossary.js').mark(await text(page, '#problem-line'), 'en', {}).filter((x) => x.term).length;
+    ok('session, last question: the math words (every one the glossary finds in its line) and the read-aloud place stay', v.help.gloss === exitWords && v.help.speak, JSON.stringify(v.help) + ' glossary: ' + exitWords);
     await treeOpen(page, TARGET);
     const findBefore = await page.evaluate(() => !!document.getElementById('tree-find'));
     await page.click('#view-tab-practice');
@@ -5485,7 +5498,7 @@ async function sessionChecks(browser) {
       for (let i = 0; i < 4 && await page.$('#ss-stage #rv-answer'); i++) {
         const k = await page.getAttribute('#rv-title', 'data-key');
         asked.push(k);
-        await page.fill('#rv-answer', ['x = 987', '987', '987x', 'y = 987'].find((c) => RVN.judge({ check: byId[k].story ? byId[k].target : byId[k].text }, c).ok === false) || '987');
+        await page.fill('#rv-answer', reviewMiss(RVN, byId[k]) || '987');
         await page.press('#rv-answer', 'Enter');
         if (await page.$('#rv-answer')) await page.press('#rv-answer', 'Enter');   // (an answer the checker could not read: its one more try)
         await page.click('#rv-next');

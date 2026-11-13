@@ -136,7 +136,7 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 
 - **Apps:** the links are at the top of this file. On November 7, 2026 the presentation build (`RiRuQ…`, private) was republished from `main` e841b87 (it was last republished October 28, after PR #35) and the skill tree audit view was published (`Vuvh2…`, private). Both rebuilt byte for byte from `main` (`npm run build`), and a scan of both pages found no keys or emails and no outside resources but the pinned math.js and Google Fonts. The public live app (`7GJX…`) was republished the same day from the same build, with the owner's one-time approval (it had run step 9b, engine 0.8.0, since October 22).
 - **Check-up:** the quick check-up is the default (November 11, merged as PR #52); the full one stays in the tutor view. Not republished yet.
-- **Six improvements (November 12):** the owner's prompt for six improvements is being built as four pull requests, each sitting on the one before; merge them in order. **Part 1** (branch `step-o-reading-mistakes`, on `main`, PR #54) is built, reviewed and waiting for the owner to merge: "Find the mistake", "Read aloud", math words you can tap, the short teacher card and a size budget for the page. **Part 2** (branch `step-p-review-session`, on Part 1's branch) is built and reviewed too: one start button on each tab, "Today's session" (a ready-made session on one skill that ends with "One more on your own"), the "Quick review" of skills finished before, and the exit question's line on the teacher card. Before it is merged, two of its new browser checks need a small fix: they can fail by chance (its section's "Set aside" says why). Each part has its own section near the end of this file. Parts 3 and 4 follow on `step-q-regents` and `step-r-quality`. Nothing from them is republished: the apps above still run the November 7 build.
+- **Six improvements (November 12):** the owner's prompt for six improvements is being built as four pull requests, each sitting on the one before; merge them in order. **Part 1** (branch `step-o-reading-mistakes`, on `main`, PR #54) is built, reviewed and waiting for the owner to merge: "Find the mistake", "Read aloud", math words you can tap, the short teacher card and a size budget for the page. **Part 2** (branch `step-p-review-session`, on Part 1's branch) is built and reviewed too: one start button on each tab, "Today's session" (a ready-made session on one skill that ends with "One more on your own"), the "Quick review" of skills finished before, and the exit question's line on the teacher card. Each part has its own section near the end of this file. Parts 3 and 4 follow on `step-q-regents` and `step-r-quality`. Nothing from them is republished: the apps above still run the November 7 build.
 - **Before a classroom uses Today's session:** its numbers (4 practice problems, 2 review questions, one mixed problem) are first guesses that no class has tried. The Quick review shows only after a save code from an earlier day is loaded, because nothing is stored between visits.
 - **Before a classroom uses Read aloud:** a person has to listen to it. The test browser has no voices, so the tests use a stand-in; which school devices have a voice of their own is not known yet.
 - **CI (November 11, branch `step-o-ci-browser`):** Ubuntu's package mirrors were unreachable from GitHub's runner, so `playwright install --with-deps` failed before any test ran. The browser now installs from Playwright's own download, and its system packages (that day only nine optional font packages) are a separate step that warns instead of failing. A library that is really missing still fails the browser tests.
@@ -1982,10 +1982,9 @@ math.js change, no workflow change, no new skill node, nothing new stored or sen
   where the page gets smaller.
 - Tests: every Node suite passes (`npm test`). New Node suites: `test/review.js` (77,852 checks) and
   `test/session.js` (104,971). Wording 39,179 → 40,204 checks (9,491 → 9,657 strings); skill tree progress
-  9,266 → 9,331. Browser checks 1,732 → 1,996 (105 for the review, 159 for the session). **The session's browser
-  checks are not reliably green yet:** two of them depend on which problems the visit happens to draw (see "Set aside").
-  In the full run made for these notes 1,995 of 1,996 passed; the session's checks run alone 9 more times passed
-  in full 8 times.
+  9,266 → 9,331. Browser checks 1,732 → 1,996 (105 for the review, 159 for the session). Two of the session's
+  browser checks depended on which problems the visit happened to draw and failed about one run in five; they were
+  fixed in the tests before the PR opened (see "Set aside"), and the session's checks then passed 8 runs out of 8.
 
 **The review before the PR.** Three reviewers who did not build the part went through it (the learning rules; the
 words and accessibility; privacy and the spec), and a second reviewer tried to refute each finding. Of 15 findings, 12
@@ -2025,15 +2024,13 @@ branch); and one number in `src/session.js` that only bounds a search.
   read the 83 new sentences once.
 - **Numbers the build picked, not the owner**: 2 XP per review answer, the three-line preference, practice levels 1, 2,
   2, 3, one more try for unfinished work on the last question. All in the two config sections above.
-- **Two browser checks of the session fail by chance** (`test/e2e.js`, section 4zb). The app is right in both cases; the
-  checks ask too much. (1) "the math words and the read-aloud place stay" needs a dotted word in the last problem's
-  line, but 3 of the 10 two-step problems are stories with no math word in them, and the session sometimes draws one.
-  (2) The line that types a miss for the session's second review question picks from four made-up answers ("x = 987",
-  …); for 63 of the review's problems (13 skills, mostly systems stories) the checker calls none of them "not right" (it
-  can't read them as an answer), and the run stops there. A fix is small and in the test only: compare the dotted words
-  with what the glossary finds in that problem's words, build the miss from the problem's own answer, or give the test
-  page a fixed seed. It should be made before the PR is merged: 2 of the 10 runs made here failed, so CI would fail
-  about one time in five.
+- **Two browser checks of the session failed by chance, and are fixed** (`test/e2e.js`, section 4zb). The app was right
+  in both cases; the checks asked too much. (1) "the math words and the read-aloud place stay" needed a dotted word in
+  the last problem's line, but 3 of the 10 two-step problems are stories with no math word in them. It now compares
+  the dotted words with what the glossary finds in that problem's line. (2) The line that types a miss for a review
+  question picked from four made-up answers ("x = 987", …); for 63 of the review's problems the checker could not
+  read any of them as an answer, and the run stopped there. The miss is now built from the problem's own answer with
+  its numbers changed (`reviewMiss` in `test/e2e.js`), and a miss exists for all 995 problems the review can ask.
 - **Older and untouched**: the same grey-on-tint contrast in the check-up's and the unlock check's prompts on `main`.
   "Explore with pictures" coming back after the last question's first Check has no check of its own.
 - Nothing hit a hard stop: no dependency, no math.js change, no workflow change, nothing stored or sent, no new skill.
