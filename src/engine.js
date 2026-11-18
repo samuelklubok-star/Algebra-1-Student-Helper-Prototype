@@ -4665,6 +4665,21 @@
         });
       }
     } catch (e9) { known = null; }
+    try {
+      // a dividing step: the line before is a single term (or a single group) against a single number, so the size
+      // |b/a| its quotient produces is one a term of this line may carry (x = -8 from -5x = -40: the minus is the
+      // slip). Not for a side with two or more terms (x - 8 = 3 from 4x - 8 = 12: 3 still comes from nowhere).
+      if (known && PT && PT.ok && PT.sides.length === 2) {
+        for (var qs = 0; qs < 2; qs++) {
+          var one = PT.sides[qs], oth = PT.sides[1 - qs];
+          if (oth.terms.length !== 1 || oth.terms[0].power || oth.terms[0].group) continue;
+          var qb = oth.terms[0].coef, qa = null;
+          if (one.terms.length === 1 && !one.terms[0].group && one.terms[0].power) qa = one.terms[0].coef;
+          else if (one.groups && one.groups.length === 1 && one.terms.length && one.terms.every(function (u) { return u.group === one.groups[0].id; })) qa = one.groups[0].factor;
+          if (qa && qa.n) addq({ n: qb.n * qa.d, d: qb.d * qa.n });
+        }
+      }
+    } catch (e11) {}
     var carried = function (t) { return !known || !!known[fmtNum(Math.abs(t.coef.n / t.coef.d))]; };
     // sign: one term's sign flipped
     for (i = 0; i < loose.length; i++) {

@@ -6983,6 +6983,33 @@ async function fixes2026Checks(browser) {
     ok('fix 5b-4: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // ---- fix 5b-7: a sign slip on the dividing step marks the minus (x = -8 after -5x = -40, h = -6 after -8h = -48,
+  // n - 1 = -4 after -5(n - 1) = -20) or the number whose minus is missing (y = 2 after 5y = -10), while the feedback
+  // names a slip with a negative sign; x - 8 = 3 after 4x - 8 = 12 (two terms on the left: no dividing step) keeps its 8
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const marksAfterCheck = async (prob, lines) => {
+      await page.click('#tab-custom'); await page.fill('#custom-problem', prob); await page.click('#own-use'); if (await page.$('#own-box[data-stage="confirm"] #own-reading')) await page.click('#own-use'); await page.waitForSelector('#line-0');
+      await page.evaluate(() => { const dels = document.querySelectorAll('.row-del'); for (let i = dels.length - 1; i > 0; i--) dels[i].click(); });
+      await page.fill('#line-0', '');
+      for (let i = 0; i < lines.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); }
+      await page.click('#btn-check');
+      await page.waitForSelector('#lines .row .look-mark');
+      return page.evaluate(() => ({ rows: Array.from(document.querySelectorAll('#lines .row')).map((row) => ({ mark: (row.querySelector('.look-mark') || {}).textContent || null, sr: (row.querySelector('.mark .sr-only') || {}).textContent || null })), feedback: (document.getElementById('feedback-body') || {}).textContent || '' }));
+    };
+    const CASES = [
+      ['Solve -5x = -40', ['x = -8'], 1, '-', 'negative sign'], ['Solve 80 - 8h = 32', ['-8h = -48', 'h = -6'], 2, '-', 'negative sign'],
+      ['Solve 61 - 5(n - 1) = 41', ['-5(n - 1) = -20', 'n - 1 = -4'], 2, '-', null], ['Solve 5y = -10', ['y = 2'], 1, '2', 'negative sign'],
+      ['Solve 4x - 8 = 12', ['x - 8 = 3'], 1, '8', null]
+    ];
+    for (const [prob, lines, n, want, words] of CASES) {
+      const { rows, feedback } = await marksAfterCheck(prob, lines), row = rows[n - 1];
+      ok('fix 5b-7: "' + lines[n - 1] + '" (' + prob + ') marks "' + want + '" and says so to a screen reader', rows.length === lines.length && row.mark === want && row.sr === 'Take another look at line ' + n + ', at ' + want + '.', JSON.stringify(rows));
+      if (words) ok('fix 5b-7: "' + lines[n - 1] + '" (' + prob + ') the feedback names the ' + words, feedback.indexOf(words) >= 0, feedback.slice(0, 200));
+    }
+    ok('fix 5b-7: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 async function ariaChecks(browser) {

@@ -106,7 +106,13 @@ const STARTER = [
   ['move-term-sign', 'Solve 7x + 6 = -36', null, '7x = -30', 'number', '30'],
   ['inverse-operation', 'Solve 9w = 81', null, 'w = 72', 'number', '72'],
   ['inverse-operation', 'Solve 0.1x = 6', null, 'x = 0.6', 'number', '0.6'],
-  ['inverse-operation', 'Solve 4(0) + 4y = 4', '4y = 4', 'y = 16', 'number', '16']
+  ['inverse-operation', 'Solve 4(0) + 4y = 4', '4y = 4', 'y = 16', 'number', '16'],
+  // November 2026 review (5b-7): after a dividing step (one term or one group against one number) the quotient is a
+  // size the line may carry, so a sign slip on it marks the minus (or the number whose minus is missing), not the letter
+  ['sign-slip', 'Solve -5x = -40', null, 'x = -8', 'sign', '-'],
+  ['sign-slip', 'Solve 80 - 8h = 32', '-8h = -48', 'h = -6', 'sign', '-'],
+  ['sign-slip', 'Solve 5y = -10', null, 'y = 2', 'sign', '2'],
+  ['sign-slip', 'Solve 4x = 36', null, 'x = -9', 'sign', '-']
 ];
 const byType = {};
 STARTER.forEach(([id, problem, prev, line, level, mark]) => {
@@ -193,6 +199,10 @@ ok(Lf.level === 'number' && marked(Lf) === '10', `fromPrev: "2x = 10" after "2x 
 // November 2026 review (5b-4): a coefficient that changed (5x to 4x) is still the mark when no term was carried over unchanged
 const Pg = S.analyzeProblem('Solve 5x + 8 = 43'), Lg = S.locate(Pg, null, '4x = 35');
 ok(Lg.level === 'number' && marked(Lg) === '4', `a changed coefficient: "4x = 35" after "5x + 8 = 43" marks ${Lg.level} "${marked(Lg)}"`);
+// November 2026 review (5b-7): a dividing step whose one side is a single group (the engine names no mistake here, so
+// the row is not in the starter list): the quotient 4 is a size the line may carry, and the sign slip marks the minus
+const Ph = S.analyzeProblem('Solve 61 - 5(n - 1) = 41'), Lh = S.locate(Ph, '-5(n - 1) = -20', 'n - 1 = -4');
+ok(Lh.level === 'sign' && marked(Lh) === '-' && Lh.start === 8, `a group divided: "n - 1 = -4" after "-5(n - 1) = -20" marks ${Lh.level} "${marked(Lh)}" at ${Lh.start}`);
 
 fails.slice(0, 30).forEach((f) => console.log('FAIL locate: ' + f));
 const dist = Object.keys(tally).sort((a, b) => S.locateLevels.indexOf(a) - S.locateLevels.indexOf(b)).map((k) => `${k} ${tally[k]}`).join(', ');
