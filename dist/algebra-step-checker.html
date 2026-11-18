@@ -3709,7 +3709,10 @@ StepCheckBoot.add("engine.js", (function () {
     if (L.kind === 'statement' && !L.special && L.parts.length === 1 && isEquationOnly(L)) {
       var sides = L.parts[0].sides;
       for (var i = 0; i < sides.length; i++) {
-        if (!sameExpr(P.expr, sides[i])) return { status: 'wrong', reason: 'not-equivalent', as: sides[i], badSide: i };
+        if (!sameExpr(P.expr, sides[i])) {
+          if (!P.numeric && L.vars.length === 0) return stmtTruth(L, 0) ? { status: 'side', note: 'side calculation' } : { status: 'wrong', reason: 'false-arithmetic', as: L };
+          return { status: 'wrong', reason: 'not-equivalent', as: sides[i], badSide: i };
+        }
       }
       return { status: 'ok', as: sides[sides.length - 1] };
     }
@@ -4941,6 +4944,7 @@ StepCheckBoot.add("engine.js", (function () {
     var v = P.variable, tags = [], facts = {};
     if (P.kind === 'expr') {
       var pe = prev && prev.kind === 'expr' ? prev : P.expr;
+      if (W && W.kind === 'statement' && !W.special && W.vars.length === 0 && W.parts.length === 1 && isEquationOnly(W)) return { tags: tags, facts: facts };
       if (!W || W.kind !== 'expr') { tags.push('changed-type'); return { tags: tags, facts: facts }; }
       var pc = exprPoly(pe), wc = exprPoly(W);
       if (pc) facts.previousSimplified = polyToString(pc, v);

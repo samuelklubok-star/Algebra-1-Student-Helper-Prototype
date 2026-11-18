@@ -3449,7 +3449,14 @@ html { scrollbar-gutter: stable; }
     if (L.kind === 'statement' && !L.special && L.parts.length === 1 && isEquationOnly(L)) {
       var sides = L.parts[0].sides;
       for (var i = 0; i < sides.length; i++) {
-        if (!sameExpr(P.expr, sides[i])) return { status: 'wrong', reason: 'not-equivalent', as: sides[i], badSide: i };
+        if (!sameExpr(P.expr, sides[i])) {
+          // A number line with no letter on a problem that has one (2 · 3 = 6 before factoring x² + 5x + 6, 3 · 4 = 12
+          // before distributing) is a check on the side, as on a Solve problem: a side line when it is true, an
+          // arithmetic slip when it is false. The chain rule above comes first (0 + 6 = 6 is the answer to 3x − 3x + 6).
+          // On a number-only problem (P.numeric) a number line is the work itself, so it is judged as before.
+          if (!P.numeric && L.vars.length === 0) return stmtTruth(L, 0) ? { status: 'side', note: 'side calculation' } : { status: 'wrong', reason: 'false-arithmetic', as: L };
+          return { status: 'wrong', reason: 'not-equivalent', as: sides[i], badSide: i };
+        }
       }
       return { status: 'ok', as: sides[sides.length - 1] };
     }
@@ -4938,6 +4945,8 @@ html { scrollbar-gutter: stable; }
     var v = P.variable, tags = [], facts = {};
     if (P.kind === 'expr') {
       var pe = prev && prev.kind === 'expr' ? prev : P.expr;
+      // a false number check with no letter (2 · 3 = 5 before factoring): an arithmetic slip, not a changed type
+      if (W && W.kind === 'statement' && !W.special && W.vars.length === 0 && W.parts.length === 1 && isEquationOnly(W)) return { tags: tags, facts: facts };
       if (!W || W.kind !== 'expr') { tags.push('changed-type'); return { tags: tags, facts: facts }; }
       var pc = exprPoly(pe), wc = exprPoly(W);
       if (pc) facts.previousSimplified = polyToString(pc, v);

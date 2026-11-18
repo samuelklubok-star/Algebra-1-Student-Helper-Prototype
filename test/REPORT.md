@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-18.
 
 ```
-Step cases: 1333
-  First wrong step found in the right place: 1333/1333 (100%)
-  Finished / unfinished state correct: 1333/1333 (100%)
-  Mistake type detected (where specified): 444/444 (100%)
-  Cases fully passing: 1333/1333 (100%)
+Step cases: 1338
+  First wrong step found in the right place: 1338/1338 (100%)
+  Finished / unfinished state correct: 1338/1338 (100%)
+  Mistake type detected (where specified): 445/445 (100%)
+  Cases fully passing: 1338/1338 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1357,6 +1357,11 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV22 | inequality | a forgotten flip inside one part, where the work stops, is flagged on its own line (not line 1) | line 3 | line 3 (wrong) |  | pass |
 | RV23 | inequality | the chain written with "and" first, then each part on its own lines | none | none (complete) |  | pass |
 | RV24 | inequality | an "and" problem worked one part at a time | none | none (complete) |  | pass |
+| RV25 | expression | the number check before the factors is a side line | none | none (complete) |  | pass |
+| RV26 | expression | a false number check is an arithmetic slip, not a factoring slip | line 1 | line 1 (wrong) |  | pass |
+| RV27 | expression | the product worked out before distributing is a side line | none | none (complete) |  | pass |
+| RV28 | expression | guard: a number line whose sides both equal the expression is the answer (the chain rule comes first) | none | none (complete) |  | pass |
+| RV29 | expression | guard: on a number-only problem a true line is the work itself, so an order-of-operations slip stays flagged | line 1 | line 1 (wrong) |  | pass |
 
 ## Answer-leak guard
 

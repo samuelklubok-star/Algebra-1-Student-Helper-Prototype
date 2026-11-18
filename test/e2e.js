@@ -7023,6 +7023,38 @@ async function fixes2026Verdicts(browser) {
       await ctx.close();
     }
   }
+  // fix 5a-3: a true number check with no letter (2 · 3 = 6) before the factors, or before distributing, is a side
+  // line as on a Solve problem, and the work still finishes; a false one is a line that isn't true, not a slip with
+  // the factors
+  {
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Factor x² + 5x + 6');
+      await typeLines(page, ['2 · 3 = 6', '2 + 3 = 5', '(x + 2)(x + 3)']);
+      const got = await verdict(page);
+      ok('fix 5a-3: the number checks before the factors are side lines and every step checks out', got.rows.length === 3 && got.rows[0] !== 'wrong' && got.rows[1] !== 'wrong' && got.rows[2] === 'ok' && got.feedback.includes('Every step checks out'), JSON.stringify(got));
+      ok('fix 5a-3: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Simplify 3(x − 4) + 2x');
+      await typeLines(page, ['3 · 4 = 12', '3x − 12 + 2x', '5x − 12']);
+      const got = await verdict(page);
+      ok('fix 5a-3: the product worked out before distributing is a side line and every step checks out', got.rows.length === 3 && got.rows[0] !== 'wrong' && got.rows[1] === 'ok' && got.rows[2] === 'ok' && got.feedback.includes('Every step checks out'), JSON.stringify(got));
+      ok('fix 5a-3: no page errors (simplify)', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Factor x² + 5x + 6');
+      await typeLines(page, ['2 · 3 = 5', '(x + 2)(x + 3)']);
+      const got = await verdict(page);
+      ok('fix 5a-3: a false number check is named a line that is not true, not a slip with the factors', got.rows[0] === 'wrong' && got.feedback.includes('true statement') && !got.feedback.includes('slip with the factors'), JSON.stringify(got));
+      ok('fix 5a-3: no page errors (false check)', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
 }
 
 // slips: one block per fix of the "slips" group (E2E_ONLY=fixes-slips runs it alone)
