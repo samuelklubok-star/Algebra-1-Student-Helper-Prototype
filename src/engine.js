@@ -4587,6 +4587,13 @@
   // Returns { level, start, end, text (the normalized line) }. P is the problem (analyzeProblem); prevText is the
   // line before (or the problem's body when it is the first line). The corrected line is never returned.
   var LOCATE_LEVELS = ['symbol', 'sign', 'number', 'term', 'terms', 'side', 'line'];
+  // the limits of locate's search for one term's fix (a line past them is marked as a side or the whole line): the
+  // `locate` section of src/steps-config.js, read through the config getter at the top of this file
+  function locConfig() {
+    var c = null;
+    try { c = typeof getStepsConfig === 'function' ? getStepsConfig() : null; } catch (e) { c = null; }
+    return c && c.locate ? c.locate : null;
+  }
   function locate(P, prevText, lineText, opts) {
     var norm = normalize(lineText), whole = { level: 'line', start: 0, end: norm.length, text: norm };
     if (!P || !P.ok || P.kind === 'system') return whole;
@@ -4640,6 +4647,11 @@
     // the terms, outside parentheses (a term inside a group is left to the side or line level)
     var loose = [];
     for (s = 0; s < sides.length; s++) for (i = 0; i < sides[s].terms.length; i++) { t = sides[s].terms[i]; if (!t.group) loose.push({ t: t, s: s }); }
+    // a very long line (a paste, or a runaway of hundreds of terms): the search below tries a fix for every term, and each
+    // try parses the whole line again, so the time grows with the square of the length (seconds at 400 terms, with the
+    // page frozen). Past the `locate` limits of src/steps-config.js the mark is the side that changed or the whole line.
+    var lc = locConfig();
+    if (lc && (loose.length > lc.maxTerms || norm.length > lc.maxChars)) return sideLevel(P, prevText, norm, T) || whole;
     var signOf = function (t) { var c = norm.charAt(t.start); return c === '+' || c === '-' ? c : null; };
     var bodyStart = function (t) { var k = t.start; if (signOf(t)) { k++; while (k < t.end && norm.charAt(k) === ' ') k++; } return k; };
     // the sizes a term of this line may have taken from the line before: its terms, a number times each term of a

@@ -7066,6 +7066,31 @@ async function fixes2026Checks(browser) {
     ok('fix 5b-9: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // ---- fix 5b-3: a very long wrong line (a paste of hundreds of terms) gets its mark right away instead of freezing the
+  // page for seconds: past the `locate` limits of src/steps-config.js the engine marks the whole line (or the side that
+  // changed) at once, and the screen reader hears the line's number alone; a 30-term line keeps its one-term mark
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const sumN = (n) => Array.from({ length: n }, (_, i) => (i + 1) + 'x').join(' + ');
+    await page.click('#tab-linear'); await page.click('.problem-btn[data-id="lin-1"]');
+    await page.waitForSelector('#line-0');
+    await page.evaluate(() => { const dels = document.querySelectorAll('.row-del'); for (let i = dels.length - 1; i > 0; i--) dels[i].click(); });
+    const checkLine = async (line) => {
+      await page.fill('#line-0', line);
+      const ms = await page.evaluate(() => new Promise((res) => { const t0 = performance.now(); document.getElementById('btn-check').click(); requestAnimationFrame(() => requestAnimationFrame(() => res(Math.round(performance.now() - t0)))); }));
+      await page.waitForSelector('#lines .row .look-mark');
+      const got = await page.evaluate(() => { const row = document.querySelector('#lines .row'); return { mark: (row.querySelector('.look-mark') || {}).textContent || null, sr: (row.querySelector('.mark .sr-only') || {}).textContent || null, wrong: row.classList.contains('is-wrong'), feedback: (document.getElementById('feedback-body') || {}).textContent || '' }; });
+      return Object.assign(got, { ms });
+    };
+    const long = sumN(400) + ' = 5';
+    let best = null;
+    for (let i = 0; i < 2; i++) { const r = await checkLine(long); if (!best || r.ms < best.ms) best = r; }
+    ok('fix 5b-3: a 400-term wrong line (' + long.length + ' characters) is marked as the whole line and the page answers within 1,500 ms (best of two: ' + best.ms + ' ms)', best.ms < 1500 && best.wrong && best.mark === long && best.sr === 'Take another look at line 1.' && best.feedback.length > 0, JSON.stringify({ ms: best.ms, sr: best.sr, mark: (best.mark || '').slice(0, 40) }));
+    const short = await checkLine(sumN(30) + ' = 5');
+    ok('fix 5b-3: a 30-term wrong line keeps its one-term mark (the 5)', short.wrong && short.mark === '5' && short.sr === 'Take another look at line 1, at 5.', JSON.stringify({ mark: short.mark, sr: short.sr }));
+    ok('fix 5b-3: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 async function ariaChecks(browser) {

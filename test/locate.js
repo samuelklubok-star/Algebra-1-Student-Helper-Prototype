@@ -219,6 +219,34 @@ ok(Li.level === 'sign' && marked(Li) === '+' && Li.start === 6, `a + for the ±:
 const Pj = S.analyzeProblem('Solve x^2 = 49'), Lj = S.locate(Pj, null, 'x = ±8');
 ok(marked(Lj).indexOf('8') >= 0 && marked(Lj) !== 'x', `a ± with another number: "x = ±8" for "x² = 49" marks ${Lj.level} "${marked(Lj)}"`);
 
+// November 2026 review (5b-3): a very long wrong line (a paste, or a runaway of hundreds of terms) gets its mark at once:
+// past the `locate` limits of src/steps-config.js the search for one term's fix, which parses the whole line once per
+// term (seconds at 400 terms), is skipped and the mark is the side that changed or the whole line. The time is the best
+// of three runs, so a busy machine does not fail it. No practice line comes near the limits.
+{
+  const LC = require('../src/steps-config.js').locate;
+  const sumN = (n) => Array.from({ length: n }, (_, i) => (i + 1) + 'x').join(' + ');
+  const best = (fn) => { let ms = Infinity, out = null; for (let i = 0; i < 3; i++) { const t0 = process.hrtime.bigint(); out = fn(); ms = Math.min(ms, Number(process.hrtime.bigint() - t0) / 1e6); } return { ms, out }; };
+  const Pl = S.analyzeProblem('Solve 2x + 6 = 14'), Ps = S.analyzeProblem('Simplify 3x + 5x + 4');
+  const l1 = best(() => S.locate(Pl, null, sumN(400) + ' = 5'));
+  ok(l1.ms < 200 && l1.out.level === 'line', `a 400-term wrong equation line: marked as the ${l1.out.level} in ${Math.round(l1.ms)} ms (under 200)`);
+  const l2 = best(() => S.locate(Pl, null, '2x + 6 = ' + sumN(300)));
+  ok(l2.ms < 200 && l2.out.level === 'side' && marked(l2.out) === S.normalize(sumN(300)), `a kept left side and a 300-term right side: marked as the ${l2.out.level} in ${Math.round(l2.ms)} ms (under 200)`);
+  const l3 = best(() => S.locate(Ps, null, sumN(400)));
+  ok(l3.ms < 200 && l3.out.level === 'line', `a 400-term wrong expression: marked as the ${l3.out.level} in ${Math.round(l3.ms)} ms (under 200)`);
+  // under the limits the one-term mark is as before
+  const u = S.locate(Pl, null, sumN(30) + ' = 5');
+  ok(u.level === 'number' && marked(u) === '5', `a 30-term wrong line, under the limits, keeps its one-term mark: ${u.level} "${marked(u)}"`);
+  // the limits are at least twice every practice line (the longest today: 8 terms, 126 characters)
+  let maxTerms = 0, maxChars = 0;
+  D.problems.forEach((p) => (p.sample || []).concat(p.solution || []).forEach((l) => {
+    maxChars = Math.max(maxChars, S.normalize(l).length);
+    let T = null; try { T = S.terms(l); } catch (e) { T = null; }
+    if (T && T.ok) maxTerms = Math.max(maxTerms, T.sides.reduce((a, sd) => a + sd.terms.filter((t) => !t.group).length, 0));
+  }));
+  ok(LC && maxTerms * 2 <= LC.maxTerms && maxChars * 2 <= LC.maxChars, `the limits (${LC && LC.maxTerms} terms, ${LC && LC.maxChars} characters) are at least twice every practice line (${maxTerms} terms, ${maxChars} characters)`);
+}
+
 fails.slice(0, 30).forEach((f) => console.log('FAIL locate: ' + f));
 const dist = Object.keys(tally).sort((a, b) => S.locateLevels.indexOf(a) - S.locateLevels.indexOf(b)).map((k) => `${k} ${tally[k]}`).join(', ');
 console.log('  whole-line or whole-side marks by kind: ' + Object.keys(lineBy).sort((a, b) => lineBy[b] - lineBy[a]).map((k) => `${k} ${lineBy[k]}`).join(', '));
