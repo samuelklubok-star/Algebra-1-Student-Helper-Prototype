@@ -6952,6 +6952,13 @@ function ariaDiff(want, got) {
   const from = Math.max(0, i - 2), rows = (list) => list.slice(from, i + 6).map((l, k) => '      ' + String(from + k + 1).padStart(3) + (from + k === i ? ' > ' : '   ') + l).join('\n') || '      (nothing here)';
   return '    first difference at line ' + (i + 1) + ' (' + a.length + ' lines expected, ' + b.length + ' got)\n    expected:\n' + rows(a) + '\n    got:\n' + rows(b);
 }
+// ------------------------------------------------ the November 2026 review's fixes (docs/review-2026-11.md)
+// One block per finding fixed on the page, each named "fix <id>: ..." so a failure names its finding. A block opens
+// its own page with newPage and closes it; nothing is shared between blocks. E2E_ONLY=fixes runs this section alone.
+async function fixes2026Checks(browser) {
+  // (blocks are added by each fix's commit)
+}
+
 async function ariaChecks(browser) {
   const PDATA = require('../src/problems.js'), STR = require('../src/strings.js'), SCODE = require('../src/savecode.js'), RVN = require('../src/review.js'), FND = require('../src/find.js');
   const RGN = require('../src/regents.js'), GEN = require('../scripts/regents-gen.js'), ITEMS = require('../data/regents-items.json').items, MAPN = require('../data/skills.json');
@@ -7311,6 +7318,8 @@ let browser;
   if (process.env.E2E_ONLY === 'aria') { await ariaChecks(browser); await finish(); return; }
   // E2E_ONLY=both runs the checks of "Today's session" and "Regents practice" side by side alone
   if (process.env.E2E_ONLY === 'both') { await sessionRegentsChecks(browser); await finish(); return; }
+  // E2E_ONLY=fixes runs the checks of the November 2026 review's fixes alone (docs/review-2026-11.md)
+  if (process.env.E2E_ONLY === 'fixes') { await fixes2026Checks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -13515,6 +13524,9 @@ let browser;
   await sessionChecks(browser);
   await regentsChecks(browser);   // "Regents practice" (six improvements, Part 3, item 6)
   await sessionRegentsChecks(browser);   // the two side by side on the Practice tab
+
+  // ------------------------------------------------ the November 2026 review's fixes (docs/review-2026-11.md)
+  await fixes2026Checks(browser);
 
   // ------------------------------------------------ the skill tree explorer (dist/tree-explorer.html)
   await explorerChecks(browser);
