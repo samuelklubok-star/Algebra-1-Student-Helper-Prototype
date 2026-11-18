@@ -30937,7 +30937,10 @@ StepCheckBoot.add("app.js", (function () {
     coachTail(coach, H);
   }
   function coachTail(coach, H) {
-    H.items.forEach(function (it, i) { var n = hintNode(it); n.setAttribute('data-fk', 'hint-' + (i + 1)); coach.appendChild(n); });
+    H.items.forEach(function (it, i) {
+      if (coach.querySelector('[data-fk="hint-' + (i + 1) + '"]')) return;
+      var n = hintNode(it); n.setAttribute('data-fk', 'hint-' + (i + 1)); coach.appendChild(n);
+    });
     var newest = H.items.length ? H.items[H.items.length - 1] : null, lab = coach.querySelector('.coach-label');
     var slot = raSlot('coach', !newest ? 'speak-coach' : newest.kind === 'solution' ? 'speak-solution' : 'speak-hint', newest ? { n: newest.level } : null);
     if (slot) coach.insertBefore(slot, lab ? lab.nextSibling : coach.firstChild);
@@ -30970,7 +30973,8 @@ StepCheckBoot.add("app.js", (function () {
       fig.getAttribute('data-readonly') === 'false' && fig.getAttribute('data-lang') === lang) : !!fig) return false;
     if (!H.picture && H.visual ? !(vfig && vfig.getAttribute('data-lang') === lang) : !!vfig) return false;
     Array.prototype.slice.call(body.children).forEach(function (c) { if (c !== old && c !== coach) body.removeChild(c); });
-    Array.prototype.slice.call(coach.children).forEach(function (c) { if (c !== fig && c !== vfig && !c.classList.contains('coach-label')) coach.removeChild(c); });
+    var kept = function (c) { var m = /^hint-(\d+)$/.exec(c.getAttribute('data-fk') || ''); return !!m && +m[1] <= H.items.length; };
+    Array.prototype.slice.call(coach.children).forEach(function (c) { if (c !== fig && c !== vfig && !c.classList.contains('coach-label') && !kept(c)) coach.removeChild(c); });
     coachTail(coach, H);
     return true;
   }

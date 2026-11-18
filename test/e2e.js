@@ -6991,6 +6991,64 @@ async function fixes2026Words(browser) {
 
 // a11y: one block per fix of the "a11y" group (E2E_ONLY=fixes-a11y runs it alone)
 async function fixes2026A11y(browser) {
+  // 10-1: a hint request keeps the earlier hints where they are. The feedback box is a polite live region, so every
+  // node put into it is read: before the fix each rung of the ladder took every hint node out and put it back twice
+  // (with the thinking row, then with the new hint), so a screen reader heard hints 1 to n − 1 again (the whole worked
+  // example included) before hint n. Now only the thinking row, the "Read aloud" slot, the note and the buttons are
+  // drawn again: the hint nodes are the same nodes across a rung, and the inserted text holds the new hint alone.
+  {
+    const { page, ctx, errors } = await newPage(browser, { mock: true });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body h3');
+    // every node put into the feedback box, with the hints it holds (the hint's data-fk) and its words
+    await page.evaluate(() => {
+      const b = document.getElementById('feedback-body');
+      window.__ins = [];
+      new MutationObserver((ms) => ms.forEach((m) => Array.from(m.addedNodes).forEach((n) => {
+        if (n.nodeType === 3) { if (n.textContent.trim()) window.__ins.push({ hints: [], kind: 'text', text: n.textContent.trim().slice(0, 80) }); return; }
+        if (n.nodeType !== 1) return;
+        const hints = (n.matches('.hint[data-fk]') ? [n] : Array.from(n.querySelectorAll('.hint[data-fk]'))).map((x) => x.getAttribute('data-fk'));
+        const kind = n.matches('.hint') ? 'hint' : n.matches('.thinking') ? 'thinking' : n.matches('.coach-actions') ? 'actions' : n.matches('.speak') ? 'speak' : n.matches('.coach') ? 'coach' : n.tagName.toLowerCase() + '.' + n.className;
+        window.__ins.push({ hints, kind, text: n.textContent.replace(/\s+/g, ' ').trim().slice(0, 80) });
+      }))).observe(b, { childList: true, subtree: true });
+    });
+    await askHint(page);
+    // one rung: mark every node now in the box, press the button, wait for hint n, then read what came in
+    const rung = async (fk, n) => {
+      const before = await page.evaluate((n) => {
+        const b = document.getElementById('feedback-body');
+        b.querySelectorAll('.hint[data-fk], .coach figure, .verdict').forEach((x) => { x.__kept = true; });
+        window.__ins = [];
+        return Array.from(b.querySelectorAll('.hint[data-fk] .hint-text')).map((x) => x.textContent.replace(/\s+/g, ' ').trim()).filter((x) => x.length > 12);
+      }, n);
+      await page.click('[data-fk="' + fk + '"]');
+      await page.waitForSelector('text=Hint ' + n);
+      await page.waitForTimeout(200);
+      return page.evaluate((n) => {
+        const b = document.getElementById('feedback-body'), old = [];
+        for (let k = 1; k < n; k++) { const x = b.querySelector('[data-fk="hint-' + k + '"]'); old.push(x && x.__kept ? 'kept' : x ? 'new' : 'gone'); }
+        const fig = b.querySelector('.coach figure');   // the opening sample has no picture card: then there is none to keep
+        return { old, card: fig ? !!fig.__kept : 'none', verdict: !!(b.querySelector('.verdict') || {}).__kept, ins: window.__ins, count: b.querySelectorAll('.hint[data-fk]').length };
+      }, n).then((r) => Object.assign(r, { before }));
+    };
+    const check = (label, r, n) => {
+      const hintsIn = r.ins.reduce((a, x) => a.concat(x.hints), []), kinds = r.ins.map((x) => x.kind), oldText = r.before;
+      const again = r.ins.filter((x) => oldText.some((t) => x.text.includes(t.slice(0, 40))));
+      ok('a11y 10-1, ' + label + ': hints 1 to ' + (n - 1) + ' are the same nodes across the rung (never taken out and put back), and so are the card and the verdict',
+        r.old.every((x) => x === 'kept') && r.card !== false && r.verdict && r.count === n, JSON.stringify({ old: r.old, card: r.card, verdict: r.verdict, count: r.count }));
+      ok('a11y 10-1, ' + label + ': the only hint put into the live region is hint ' + n + ', once', hintsIn.join() === 'hint-' + n, JSON.stringify(hintsIn));
+      ok('a11y 10-1, ' + label + ': no node put into the live region carries the words of an earlier hint', again.length === 0, JSON.stringify(again));
+      ok('a11y 10-1, ' + label + ': besides the new hint only the thinking row, the "Read aloud" slot and the buttons were drawn again', kinds.every((k) => ['hint', 'thinking', 'actions', 'speak'].includes(k)), JSON.stringify(kinds));
+    };
+    check('hint 2', await rung('still-stuck', 2), 2);
+    check('hint 3 (the example)', await rung('show-example', 3), 3);
+    check('hint 4 (built in)', await rung('guide-step', 4), 4);
+    const v = await page.evaluate(() => ({ focus: document.activeElement && document.activeElement.getAttribute('data-fk'), tags: Array.from(document.querySelectorAll('#feedback-body .hint:not(.pm):not(.vz) .hint-tag')).map((e) => e.textContent) }));
+    ok('a11y 10-1: after four rungs the box still shows hints 1 to 4 in order, with focus on hint 4', v.tags.join() === 'Hint 1,Hint 2,Hint 3,Hint 4' && v.focus === 'hint-4', JSON.stringify(v));
+    ok('a11y 10-1: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // look: one block per fix of the "look" group (E2E_ONLY=fixes-look runs it alone)
