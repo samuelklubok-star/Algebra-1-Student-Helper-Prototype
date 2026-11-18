@@ -6217,9 +6217,9 @@ html { scrollbar-gutter: stable; }
     // the sizes a term of this line may have taken from the line before: its terms, a number times each term of a
     // group, two like terms put together. A sign flip that fits is a sign slip only when the size is one of these
     // (x − 8 = 3 from 4x − 8 = 12: flipping the 3 fits by chance, but 3 comes from nowhere; the 8 is the slip).
-    var known = null;
+    var known = null, PT = null;
     try {
-      var PT = writtenTerms(prevText == null ? P.body : prevText);
+      PT = writtenTerms(prevText == null ? P.body : prevText);
       if (PT && PT.ok) {
         known = {};
         var addq = function (q) { if (q && q.d) known[fmtNum(Math.abs(q.n / q.d))] = true; };
@@ -6285,6 +6285,31 @@ html { scrollbar-gutter: stable; }
       if (level === 'number') { var ns = numberSpan(t); return ns ? { level: 'number', start: ns.start, end: ns.end, text: norm } : { level: 'term', start: t.start, end: t.end, text: norm }; }
       return { level: level, start: t.start, end: t.end, text: norm };
     };
+    // when two fixes are as plain, the number the student worked out is the slip, not a term carried over unchanged
+    // from the line before (the 2x in "2x = 20" after "2x + 6 = 14") and not a bare letter, which has no written
+    // number to be wrong (the x in "x = 9" after "x + 3 = 6"). Except when two or more terms sit where they were,
+    // scaled by one factor (x + 6 = 7 from 2x + 6 = 14): the student divided those, and the slip is a term they did not.
+    var prevLoose = [], ratioAt = [], scaledBy = null;
+    if (PT && PT.ok) {
+      var aligned = PT.sides.length === sides.length, seenRatio = {};
+      for (s = 0; s < PT.sides.length; s++) {
+        var pu = PT.sides[s].terms.filter(function (u) { return !u.group; }), lu = aligned ? sides[s].terms.filter(function (u) { return !u.group; }) : [];
+        prevLoose = prevLoose.concat(pu);
+        if (lu.length !== pu.length) { aligned = false; continue; }
+        for (i = 0; i < lu.length; i++) {
+          var rq = lu[i].like === pu[i].like && pu[i].coef.n !== 0 ? fmtNum((lu[i].coef.n * pu[i].coef.d) / (lu[i].coef.d * pu[i].coef.n)) : null;
+          ratioAt.push(rq);
+          if (rq !== null && rq !== '1' && seenRatio[rq]) scaledBy = rq;
+          if (rq !== null) seenRatio[rq] = true;
+        }
+      }
+      if (!aligned) scaledBy = null;
+    }
+    var unchanged = function (t) { return prevLoose.some(function (u) { return u.like === t.like && u.coef.n * t.coef.d === t.coef.n * u.coef.d; }); };
+    var worked = function (t, j) {   // the tie-break above as a score: 1 for a term that is not where the slip is
+      if (scaledBy !== null) return ratioAt[j] === scaledBy ? 1 : 0;
+      return (unchanged(t) ? 1 : 0) + (numberSpan(t) ? 0 : 1);
+    };
     for (i = 0; i < loose.length; i++) {
       t = loose[i].t; s = loose[i].s;
       var zeroed = splice(t.start, t.end, signOf(t) ? '+ 0' : '0');
@@ -6325,7 +6350,7 @@ html { scrollbar-gutter: stable; }
       } catch (e1) { need = null; }
       if (need) {
         var signed = t.coef.n / t.coef.d, flips = need.q === t.power && (need.k < 0) !== (signed < 0) ? 0.25 : 0;
-        found.push({ span: spanFor(t, need.q === t.power ? 'number' : 'term'), score: plainness(need.k) + (need.q === t.power ? 0 : 3) + (kept[s] ? 0.5 : 0) + flips, at: t.start });
+        found.push({ span: spanFor(t, need.q === t.power ? 'number' : 'term'), score: plainness(need.k) + (need.q === t.power ? 0 : 3) + (kept[s] ? 0.5 : 0) + flips + worked(t, i), at: t.start });
       }
     }
     if (found.length) {

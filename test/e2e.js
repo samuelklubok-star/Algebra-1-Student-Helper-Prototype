@@ -6957,6 +6957,32 @@ function ariaDiff(want, got) {
 // its own page with newPage and closes it; nothing is shared between blocks. E2E_ONLY=fixes runs this section alone.
 async function fixes2026Checks(browser) {
   // (blocks are added by each fix's commit)
+  // ---- fix 5b-4: the "look again" mark lands on the number the student worked out, not on the letter or its coefficient
+  // (x = 9 after x + 3 = 6 marks the 9; 2x = 20 after 2x + 6 = 14 marks the 20), while a changed coefficient (4x = 35
+  // after 5x + 8 = 43), a term nobody divided (x + 6 = 7 after 2x + 6 = 14) and a bare x that should be 3x keep their marks
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const marksAfterCheck = async (prob, lines) => {
+      if (prob.startsWith('bank:')) { await page.click('#tab-linear'); await page.click('.problem-btn[data-id="' + prob.slice(5) + '"]'); }
+      else { await page.click('#tab-custom'); await page.fill('#custom-problem', prob); await page.click('#own-use'); if (await page.$('#own-box[data-stage="confirm"] #own-reading')) await page.click('#own-use'); await page.waitForSelector('#line-0'); }
+      await page.evaluate(() => { const dels = document.querySelectorAll('.row-del'); for (let i = dels.length - 1; i > 0; i--) dels[i].click(); });
+      await page.fill('#line-0', '');
+      for (let i = 0; i < lines.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); }
+      await page.click('#btn-check');
+      await page.waitForSelector('#lines .row .look-mark');
+      return page.evaluate(() => Array.from(document.querySelectorAll('#lines .row')).map((row) => ({ mark: (row.querySelector('.look-mark') || {}).textContent || null, sr: (row.querySelector('.mark .sr-only') || {}).textContent || null })));
+    };
+    const CASES = [
+      ['bank:lin-1', ['2x + 6 = 14', '2x = 20'], 2, '20'], ['Solve x + 3 = 6', ['x = 9'], 1, '9'], ['Solve 7x + 6 = -36', ['7x = -30'], 1, '30'], ['Solve 9w = 81', ['w = 72'], 1, '72'],
+      ['Solve 5x + 8 = 43', ['4x = 35'], 1, '4'], ['Solve 2x + 6 = 14', ['x + 6 = 7'], 1, '6'], ['Solve 3x = 12', ['x = 12'], 1, 'x']
+    ];
+    for (const [prob, lines, n, want] of CASES) {
+      const rows = await marksAfterCheck(prob, lines), row = rows[n - 1];
+      ok('fix 5b-4: "' + lines[n - 1] + '" (' + prob + ') marks "' + want + '" and says so to a screen reader', rows.length === lines.length && row.mark === want && row.sr === 'Take another look at line ' + n + ', at ' + want + '.', JSON.stringify(rows));
+    }
+    ok('fix 5b-4: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 async function ariaChecks(browser) {

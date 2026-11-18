@@ -6062,9 +6062,9 @@ StepCheckBoot.add("engine.js", (function () {
     for (s = 0; s < sides.length; s++) for (i = 0; i < sides[s].terms.length; i++) { t = sides[s].terms[i]; if (!t.group) loose.push({ t: t, s: s }); }
     var signOf = function (t) { var c = norm.charAt(t.start); return c === '+' || c === '-' ? c : null; };
     var bodyStart = function (t) { var k = t.start; if (signOf(t)) { k++; while (k < t.end && norm.charAt(k) === ' ') k++; } return k; };
-    var known = null;
+    var known = null, PT = null;
     try {
-      var PT = writtenTerms(prevText == null ? P.body : prevText);
+      PT = writtenTerms(prevText == null ? P.body : prevText);
       if (PT && PT.ok) {
         known = {};
         var addq = function (q) { if (q && q.d) known[fmtNum(Math.abs(q.n / q.d))] = true; };
@@ -6125,6 +6125,27 @@ StepCheckBoot.add("engine.js", (function () {
       if (level === 'number') { var ns = numberSpan(t); return ns ? { level: 'number', start: ns.start, end: ns.end, text: norm } : { level: 'term', start: t.start, end: t.end, text: norm }; }
       return { level: level, start: t.start, end: t.end, text: norm };
     };
+    var prevLoose = [], ratioAt = [], scaledBy = null;
+    if (PT && PT.ok) {
+      var aligned = PT.sides.length === sides.length, seenRatio = {};
+      for (s = 0; s < PT.sides.length; s++) {
+        var pu = PT.sides[s].terms.filter(function (u) { return !u.group; }), lu = aligned ? sides[s].terms.filter(function (u) { return !u.group; }) : [];
+        prevLoose = prevLoose.concat(pu);
+        if (lu.length !== pu.length) { aligned = false; continue; }
+        for (i = 0; i < lu.length; i++) {
+          var rq = lu[i].like === pu[i].like && pu[i].coef.n !== 0 ? fmtNum((lu[i].coef.n * pu[i].coef.d) / (lu[i].coef.d * pu[i].coef.n)) : null;
+          ratioAt.push(rq);
+          if (rq !== null && rq !== '1' && seenRatio[rq]) scaledBy = rq;
+          if (rq !== null) seenRatio[rq] = true;
+        }
+      }
+      if (!aligned) scaledBy = null;
+    }
+    var unchanged = function (t) { return prevLoose.some(function (u) { return u.like === t.like && u.coef.n * t.coef.d === t.coef.n * u.coef.d; }); };
+    var worked = function (t, j) {
+      if (scaledBy !== null) return ratioAt[j] === scaledBy ? 1 : 0;
+      return (unchanged(t) ? 1 : 0) + (numberSpan(t) ? 0 : 1);
+    };
     for (i = 0; i < loose.length; i++) {
       t = loose[i].t; s = loose[i].s;
       var zeroed = splice(t.start, t.end, signOf(t) ? '+ 0' : '0');
@@ -6163,7 +6184,7 @@ StepCheckBoot.add("engine.js", (function () {
       } catch (e1) { need = null; }
       if (need) {
         var signed = t.coef.n / t.coef.d, flips = need.q === t.power && (need.k < 0) !== (signed < 0) ? 0.25 : 0;
-        found.push({ span: spanFor(t, need.q === t.power ? 'number' : 'term'), score: plainness(need.k) + (need.q === t.power ? 0 : 3) + (kept[s] ? 0.5 : 0) + flips, at: t.start });
+        found.push({ span: spanFor(t, need.q === t.power ? 'number' : 'term'), score: plainness(need.k) + (need.q === t.power ? 0 : 3) + (kept[s] ? 0.5 : 0) + flips + worked(t, i), at: t.start });
       }
     }
     if (found.length) {

@@ -98,7 +98,15 @@ const STARTER = [
   // dropping the variable
   ['dropped-variable', 'Simplify 5x − 3x', null, '2', 'term', '2'],
   ['dropped-variable', 'Simplify 5x − 3x + 4', null, '2 + 4', 'term', '2'],
-  ['dropped-variable', 'Solve 4x + 2x = 18', null, '6 = 18', 'term', '6']
+  ['dropped-variable', 'Solve 4x + 2x = 18', null, '6 = 18', 'term', '6'],
+  // November 2026 review (5b-4): a term carried over unchanged (the x, the 2x, the 7x) is not the slip; the number the
+  // student worked out is, and a bare letter has no written number to be wrong
+  ['move-term-sign', 'Solve x + 3 = 6', null, 'x = 9', 'number', '9'],
+  ['move-term-sign', 'Solve 2(x + 3) = 14', '2x + 6 = 14', '2x = 20', 'number', '20'],
+  ['move-term-sign', 'Solve 7x + 6 = -36', null, '7x = -30', 'number', '30'],
+  ['inverse-operation', 'Solve 9w = 81', null, 'w = 72', 'number', '72'],
+  ['inverse-operation', 'Solve 0.1x = 6', null, 'x = 0.6', 'number', '0.6'],
+  ['inverse-operation', 'Solve 4(0) + 4y = 4', '4y = 4', 'y = 16', 'number', '16']
 ];
 const byType = {};
 STARTER.forEach(([id, problem, prev, line, level, mark]) => {
@@ -115,7 +123,7 @@ STARTER.forEach(([id, problem, prev, line, level, mark]) => {
   ok(back !== null && S.normalize(back) === mark, `${id}: "${line}" the mark in the typed line is "${back}"`);
 });
 Object.keys(byType).forEach((id) => ok(byType[id] >= 3, `${id}: at least 3 cases (${byType[id]})`));
-ok(Object.keys(byType).length === 10, `the 10 starter mistake types (${Object.keys(byType).length})`);
+ok(Object.keys(byType).length === 12, `the 12 starter mistake types (10 of the small-steps plan, 2 of the November 2026 review: ${Object.keys(byType).length})`);
 
 // ------------------------------------------------------------------ 3. every planted mistake and every wrong case line
 const tally = {};
@@ -182,9 +190,12 @@ ok(S.follows('no solution', 'x = 2') === null && S.follows('', 'x = 2') === null
 // a line judged against the line before (fromPrev): the 2 in "2x = 10" after the slip "2x + 3 = 14"
 const Pf = S.analyzeProblem('Solve 2(x + 3) = 14'), Lf = S.locate(Pf, '2x + 3 = 14', '2x = 10', { fromPrev: true });
 ok(Lf.level === 'number' && marked(Lf) === '10', `fromPrev: "2x = 10" after "2x + 3 = 14" marks ${Lf.level} "${marked(Lf)}"`);
+// November 2026 review (5b-4): a coefficient that changed (5x to 4x) is still the mark when no term was carried over unchanged
+const Pg = S.analyzeProblem('Solve 5x + 8 = 43'), Lg = S.locate(Pg, null, '4x = 35');
+ok(Lg.level === 'number' && marked(Lg) === '4', `a changed coefficient: "4x = 35" after "5x + 8 = 43" marks ${Lg.level} "${marked(Lg)}"`);
 
 fails.slice(0, 30).forEach((f) => console.log('FAIL locate: ' + f));
 const dist = Object.keys(tally).sort((a, b) => S.locateLevels.indexOf(a) - S.locateLevels.indexOf(b)).map((k) => `${k} ${tally[k]}`).join(', ');
 console.log('  whole-line or whole-side marks by kind: ' + Object.keys(lineBy).sort((a, b) => lineBy[b] - lineBy[a]).map((k) => `${k} ${lineBy[k]}`).join(', '));
-console.log(`Where a line went wrong: ${STARTER.length} starter cases over 10 mistake types; ${total} planted and test slips marked (${dist}); one term or smaller ${small}/${total} (${Math.round(small / total * 100)}%), larger ${fallback}; normalizeMap on ${lines.length} lines; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
+console.log(`Where a line went wrong: ${STARTER.length} starter cases over ${Object.keys(byType).length} mistake types; ${total} planted and test slips marked (${dist}); one term or smaller ${small}/${total} (${Math.round(small / total * 100)}%), larger ${fallback}; normalizeMap on ${lines.length} lines; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;
