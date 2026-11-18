@@ -66,6 +66,9 @@ const STARTER = [
   ['distribute-negative', 'Simplify 5x − 3(x − 2)', null, '5x − 3x − 6', 'sign', '-'],
   ['distribute-negative', 'Simplify (7x + 6) − (x + 2)', null, '6x + 8', 'number', '8'],
   ['distribute-negative', 'Simplify 4x² − 3x + 2 − (x² − 5x + 6)', null, '4x² − 3x + 2 − x² − 5x + 6', 'terms', '- 5x + 6'],
+  // November 2026 review (5b-9): the run the minus did not reach is the mark even when another term could absorb the
+  // difference by changing its kind (− 6x to + 8 here): the run of flipped signs is tried before such a term
+  ['distribute-negative', 'Simplify (5x^2 - 6x - 3) - (x^2 - 3x - 4)', null, '5x^2 - 6x - 3 - x^2 - 3x - 4', 'terms', '- 3x - 4'],
   // combining unlike terms
   ['combine-unlike', 'Simplify 3x + 2', null, '5x', 'line', '5x'],
   ['combine-unlike', 'Simplify 3x + 5 − x + 2', '3x − x + 5 + 2', '9x', 'line', '9x'],

@@ -6375,27 +6375,35 @@ html { scrollbar-gutter: stable; }
       } catch (e1) { need = null; }
       if (need) {
         var signed = t.coef.n / t.coef.d, flips = need.q === t.power && (need.k < 0) !== (signed < 0) ? 0.25 : 0;
-        found.push({ span: spanFor(t, need.q === t.power ? 'number' : 'term'), score: plainness(need.k) + (need.q === t.power ? 0 : 3) + (kept[s] ? 0.5 : 0) + flips + worked(t, i), at: t.start });
+        found.push({ span: spanFor(t, need.q === t.power ? 'number' : 'term'), score: plainness(need.k) + (need.q === t.power ? 0 : 3) + (kept[s] ? 0.5 : 0) + flips + worked(t, i), at: t.start, kindChange: need.q !== t.power });
       }
-    }
-    if (found.length) {
-      found.sort(function (a, b) { return a.score - b.score || a.at - b.at; });
-      return found[0].span;
     }
     // terms: a run of 2 to 4 neighbouring terms with every sign flipped (a minus that should have reached them all)
-    for (s = 0; s < sides.length; s++) {
-      var list = sides[s].terms.filter(function (u) { return !u.group; });
-      for (var len = 2; len <= 4; len++) {
-        for (i = 0; i + len <= list.length; i++) {
-          var run = list.slice(i, i + len), text = norm, j;
-          for (j = run.length - 1; j >= 0; j--) {
-            var u = run[j], sgu = signOf(u), bu = norm.slice(bodyStart(u), u.end);
-            text = text.slice(0, u.start) + (sgu ? (sgu === '+' ? '-' : '+') + ' ' + bu : '-' + bu) + text.slice(u.end);
+    var termsRun = function () {
+      for (var s2 = 0; s2 < sides.length; s2++) {
+        var list = sides[s2].terms.filter(function (u) { return !u.group; });
+        for (var len = 2; len <= 4; len++) {
+          for (var i2 = 0; i2 + len <= list.length; i2++) {
+            var run = list.slice(i2, i2 + len), text = norm, j;
+            for (j = run.length - 1; j >= 0; j--) {
+              var u = run[j], sgu = signOf(u), bu = norm.slice(bodyStart(u), u.end);
+              text = text.slice(0, u.start) + (sgu ? (sgu === '+' ? '-' : '+') + ' ' + bu : '-' + bu) + text.slice(u.end);
+            }
+            if (fits(text)) return { level: 'terms', start: run[0].start, end: run[run.length - 1].end, text: norm };
           }
-          if (fits(text)) return { level: 'terms', start: run[0].start, end: run[run.length - 1].end, text: norm };
         }
       }
+      return null;
+    };
+    if (found.length) {
+      found.sort(function (a, b) { return a.score - b.score || a.at - b.at; });
+      // a term whose only fix changes its kind (− 6x to + 8 in 5x² − 6x − 3 − x² − 3x − 4) is a strange slip: when a run
+      // of flipped signs fits (the minus in front of the parentheses that did not reach − 3x − 4), the run is the mark
+      if (found[0].kindChange) { var runFirst = termsRun(); if (runFirst) return runFirst; }
+      return found[0].span;
     }
+    var runLast = termsRun();
+    if (runLast) return runLast;
     return sideLevel(P, prevText, norm, T) || whole;
   }
   // side: in an equation or inequality, the side that changed when the other one is as it was in the line before

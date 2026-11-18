@@ -7037,6 +7037,35 @@ async function fixes2026Checks(browser) {
     ok('fix 5b-8: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // ---- fix 5b-9: a minus in front of parentheses that reached only the first term marks the run it missed (− 3x − 4 in
+  // 5x² − 6x − 3 − x² − 3x − 4), not a term copied right (− 6x) that could absorb the difference by changing its kind, while
+  // the feedback names the minus in front of parentheses; the earlier run (− 5x + 6) and one-term marks of this slip are as before
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const marksAfterCheck = async (prob, lines) => {
+      await page.click('#tab-custom'); await page.fill('#custom-problem', prob); await page.click('#own-use'); if (await page.$('#own-box[data-stage="confirm"] #own-reading')) await page.click('#own-use');
+      await page.waitForSelector('#line-0');
+      await page.evaluate(() => { const dels = document.querySelectorAll('.row-del'); for (let i = dels.length - 1; i > 0; i--) dels[i].click(); });
+      await page.fill('#line-0', '');
+      for (let i = 0; i < lines.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); }
+      await page.click('#btn-check');
+      await page.waitForSelector('#lines .row .look-mark');
+      return page.evaluate(() => ({ rows: Array.from(document.querySelectorAll('#lines .row')).map((row) => ({ mark: (row.querySelector('.look-mark') || {}).textContent || null, sr: (row.querySelector('.mark .sr-only') || {}).textContent || null })), feedback: (document.getElementById('feedback-body') || {}).textContent || '' }));
+    };
+    const CASES = [
+      ['Simplify (5x^2 - 6x - 3) - (x^2 - 3x - 4)', ['5x^2 - 6x - 3 - x^2 - 3x - 4'], 1, '- 3x - 4', 'minus sign in front of parentheses'],
+      ['Simplify (5x² − 6x − 3) − (x² − 3x − 4)', ['5x² − 6x − 3 − x² − 3x − 4'], 1, '− 3x − 4', 'minus sign in front of parentheses'],
+      ['Simplify 4x² − 3x + 2 − (x² − 5x + 6)', ['4x² − 3x + 2 − x² − 5x + 6'], 1, '− 5x + 6', 'minus sign in front of parentheses'],
+      ['Simplify (7x + 6) − (x + 2)', ['6x + 8'], 1, '8', null], ['Simplify 2x(x + 5) − 3x', ['2x² + 5 − 3x'], 1, '+ 5', null]
+    ];
+    for (const [prob, lines, n, want, words] of CASES) {
+      const { rows, feedback } = await marksAfterCheck(prob, lines), row = rows[n - 1];
+      ok('fix 5b-9: "' + lines[n - 1] + '" (' + prob + ') marks "' + want + '" and says so to a screen reader', rows.length === lines.length && row.mark === want && row.sr === 'Take another look at line ' + n + ', at ' + want + '.', JSON.stringify(rows));
+      if (words) ok('fix 5b-9: "' + lines[n - 1] + '" (' + prob + ') the feedback names the ' + words, feedback.indexOf(words) >= 0, feedback.slice(0, 200));
+    }
+    ok('fix 5b-9: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 async function ariaChecks(browser) {
