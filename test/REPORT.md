@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-18.
 
 ```
-Step cases: 1320
-  First wrong step found in the right place: 1320/1320 (100%)
-  Finished / unfinished state correct: 1320/1320 (100%)
+Step cases: 1333
+  First wrong step found in the right place: 1333/1333 (100%)
+  Finished / unfinished state correct: 1333/1333 (100%)
   Mistake type detected (where specified): 444/444 (100%)
-  Cases fully passing: 1320/1320 (100%)
+  Cases fully passing: 1333/1333 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1344,6 +1344,19 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV9 | quadratic | the second factor written but not solved yet: keep going | none | none (incomplete) |  | pass |
 | RV10 | quadratic | three factors, each root on its own line | none | none (complete) |  | pass |
 | RV11 | quadratic | one factor solved, then both answers on one line | none | none (complete) |  | pass |
+| RV12 | inequality | compound inequality worked as two parts, then the answer | none | none (complete) |  | pass |
+| RV13 | inequality | the same without the summary line | none | none (complete) |  | pass |
+| RV14 | inequality | the second part first, then the answer written with "and" | none | none (complete) |  | pass |
+| RV15 | inequality | a slip inside one part is flagged on its own line | line 3 | line 3 (wrong) | one-side-only | pass |
+| RV16 | inequality | one part solved and the work stopped there: keep going (the other part is still open) | none | none (incomplete) |  | pass |
+| RV17 | inequality | a part taken out of the chain in the middle of the work is one part too: keep going | none | none (incomplete) |  | pass |
+| RV18 | inequality | the second part written but not solved yet: keep going | none | none (incomplete) |  | pass |
+| RV19 | inequality | one part solved, then the whole answer on one line | none | none (complete) |  | pass |
+| RV20 | inequality | parentheses in the middle, each part on its own lines | none | none (complete) |  | pass |
+| RV21 | inequality | a negative in the middle: each part flips on its own lines | none | none (complete) |  | pass |
+| RV22 | inequality | a forgotten flip inside one part, where the work stops, is flagged on its own line (not line 1) | line 3 | line 3 (wrong) |  | pass |
+| RV23 | inequality | the chain written with "and" first, then each part on its own lines | none | none (complete) |  | pass |
+| RV24 | inequality | an "and" problem worked one part at a time | none | none (complete) |  | pass |
 
 ## Answer-leak guard
 

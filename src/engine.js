@@ -3650,25 +3650,37 @@
     return withMsg({ done: false }, 'fin-isolate', { v: v });
   }
 
-  // ------------------------------------------------------- zero product, one factor at a time
+  // ------------------------------------------------------- one factor, or one part, at a time
   // After a zero product ((x + 2)(x + 3) = 0, or x + 2 = 0 or x + 3 = 0) a student may solve one factor at a
-  // time, each factor or each root on its own line. Such a line has the solutions of one factor, not of the
-  // whole problem, so judgeStatementLine calls it changes-solutions; check() accepts it as ok (note 'one factor
-  // at a time') when every factor not started yet is covered by a later line (one with that factor's solutions,
-  // or with the whole problem's). A root written alone where the work stops keeps its verdict, a lost solution:
-  // the bank plants that slip the same way (x(x − 5) = 0, then x = 5). The work is complete when every factor
-  // was reached and each one is solved.
+  // time, each factor or each root on its own line; after a compound inequality (−5 < 2x + 1 ≤ 9, or
+  // −5 < 2x + 1 and 2x + 1 ≤ 9) one part at a time, each part on its own lines. Such a line has the solutions
+  // of one piece, not of the whole problem, so judgeStatementLine calls it changes-solutions; check() accepts it
+  // as ok (note 'one factor at a time' or 'one part at a time'). A factor's line is accepted only when every
+  // factor not started yet is covered by a later line (one with that factor's solutions, or with the whole
+  // problem's): a root written alone where the work stops keeps its verdict, a lost solution, which the bank
+  // plants the same way (x(x − 5) = 0, then x = 5). A part of a compound is accepted at once: one part alone is
+  // work in progress, and the work says "keep going" until the other part is solved. The work is complete when
+  // every piece was reached and each one is solved: the factors join by "or" and the parts by "and", so the
+  // solved pieces together are the whole problem's answer.
   // The pieces of a line a student may take one at a time: each factor of a product equal to 0 (as "factor = 0"),
-  // or each part of an "or" line. Null for any other line.
-  function zeroProductPieces(S) {
+  // each part of an "or" line, each part of an "and" line of inequalities, or the two halves of a chain with two
+  // inequality signs (a < b and b ≤ c, from the line's own sides). Null for any other line.
+  function branchPieces(S) {
     if (!S || S.kind !== 'statement' || S.special || !S.vars.length) return null;
-    var pieces = [];
+    var pieces = [], ineqOnly = function (c) { return c.ops.every(function (o) { return o !== '=' && o !== '!='; }); };
     if (S.parts.length >= 2) {
-      if (S.conn === 'and') return null;
-      S.parts.forEach(function (c) { pieces.push({ kind: 'statement', parts: [c], conn: 'or', vars: S.vars, text: S.text }); });
+      if (S.conn === 'and' && !S.parts.every(function (c) { return c.ops.length === 1 && ineqOnly(c); })) return null;
+      S.parts.forEach(function (c) { pieces.push({ kind: 'statement', parts: [c], conn: S.conn, vars: S.vars, text: S.text }); });
       return pieces;
     }
     var ch = S.parts[0];
+    if (ch.ops.length === 2 && ineqOnly(ch)) {
+      for (var h = 0; h < 2; h++) {
+        var half = { kind: 'chain', sides: [ch.sides[h], ch.sides[h + 1]], ops: [ch.ops[h]], vars: unionVars([ch.sides[h], ch.sides[h + 1]]), crit: null, polys: [] };
+        pieces.push({ kind: 'statement', parts: [half], conn: 'and', vars: half.vars, text: S.text });
+      }
+      return pieces;
+    }
     if (ch.ops.length !== 1 || ch.ops[0] !== '=' || ch.sides.length !== 2) return null;
     var side = -1;
     for (var i = 0; i < 2; i++) { var cv = constValue(ch.sides[i].node); if (cv !== null && near(cv, 0)) side = 1 - i; }
@@ -3684,12 +3696,13 @@
     return pieces.length >= 2 ? pieces : null;
   }
 
-  // Which piece the line works on (its solutions are that piece's), or -1. Every piece not started yet must be
-  // covered by a later line, else -1 and the line is judged against the whole problem, as before.
+  // Which piece the line works on (its solutions are that piece's), or -1. For a product, every factor not
+  // started yet must be covered by a later line, else -1 and the line is judged against the whole problem, as
+  // before; a part of a compound ("and") needs no later line.
   function zpPiece(P, zp, as, lineTexts, i) {
     var holes = P.holes || [], q = -1, k;
     for (k = 0; k < zp.pieces.length && q < 0; k++) if (sameSet(zp.pieces[k], as, holes)) q = k;
-    if (q < 0) return -1;
+    if (q < 0 || zp.join === 'and') return q;
     var later = null, whole = false;
     for (k = 0; k < zp.pieces.length; k++) {
       if (k === q || zp.lines[k]) continue;
@@ -3733,7 +3746,7 @@
     var lastIdx = nonEmpty.length ? nonEmpty[nonEmpty.length - 1] : -1;
     // a, b and c lines (givensLine): the values named on the coefficient lines just before
     var canGiven = givensEligible(P, word), group = null;
-    // zero product, one factor at a time: the pieces of lastFull and the latest line on each (zeroProductPieces)
+    // one factor, or one part, at a time: the pieces of lastFull, how they join and the latest line on each (branchPieces)
     var zp = null, zpLine = false;
     for (var i = 0; i < lineTexts.length; i++) {
       var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
@@ -3783,15 +3796,15 @@
         if (as.kind === 'statement') r.solution = r.status === 'ok' && P.exact ? P.exact.text : describeSet(as, P.variable).text;
         else if (as.kind === 'expr') { var pc = exprPoly(as); if (pc) r.simplified = polyToString(pc, P.variable); }
       }
-      // a line with one factor's solutions is ok when every other factor is covered later (zpPiece)
+      // a line with one piece's solutions is ok: a part of a compound at once, a factor when every other factor is covered later (zpPiece)
       var zq = -1;
       if (r.status === 'wrong' && !r.model && j.reason === 'changes-solutions' && P.kind === 'statement' && as.kind === 'statement' && !as.special) {
-        if (!zp) { var zps = zeroProductPieces(lastFull); zp = zps ? { pieces: zps, lines: [] } : null; }
+        if (!zp) { var zps = branchPieces(lastFull); zp = zps ? { pieces: zps, lines: [], join: zps[0].conn } : null; }
         if (zp) zq = zpPiece(P, zp, as, lineTexts, i);
       }
       if (zq >= 0) {
         zp.lines[zq] = as;
-        r.status = 'ok'; r.note = 'one factor at a time'; delete r.reason;
+        r.status = 'ok'; r.note = zp.join === 'and' ? 'one part at a time' : 'one factor at a time'; delete r.reason;
         r.prevIndex = lastOkIndex; lastOk = as; lastOkIndex = i; zpLine = true;
       } else if (r.status === 'ok') {
         r.prevIndex = lastOkIndex;
@@ -3831,7 +3844,7 @@
       state = 'need-equation';
       msg = withMsg({}, 'need-equation', { v: P.variable });
     } else if (zpLine && zp) {
-      // one factor at a time: every factor reached and each one solved; else the first still open says what is left
+      // one factor or one part at a time: every piece reached and each one solved; else the first still open says what is left
       var zf = null;
       for (var zk = 0; zk < zp.pieces.length && !zf; zk++) {
         if (!zp.lines[zk]) zf = withMsg({ done: false }, 'fin-keep-going');

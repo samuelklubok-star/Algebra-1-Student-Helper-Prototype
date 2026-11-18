@@ -6971,11 +6971,12 @@ async function fixes2026Checks(browser) {
 }
 // verdicts: one block per fix of the "verdicts" group (E2E_ONLY=fixes-verdicts runs it alone)
 async function fixes2026Verdicts(browser) {
+  // shared by the blocks: type the lines of the sheet and Check; each row's mark and the feedback text
+  const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); };
+  const verdict = (page) => page.evaluate(() => ({ rows: Array.from(document.querySelectorAll('#lines .row')).map((r) => r.classList.contains('is-ok') ? 'ok' : r.classList.contains('is-wrong') ? 'wrong' : 'other'), feedback: document.getElementById('feedback-body').textContent.trim() }));
   // fix 5a-1 (also 5c-1): a zero product solved one factor at a time, each factor and each root on its own line, is
   // right work; one root written alone where the work stops is still a lost solution (the slip the bank plants)
   {
-    const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); };
-    const verdict = (page) => page.evaluate(() => ({ rows: Array.from(document.querySelectorAll('#lines .row')).map((r) => r.classList.contains('is-ok') ? 'ok' : r.classList.contains('is-wrong') ? 'wrong' : 'other'), feedback: document.getElementById('feedback-body').textContent.trim() }));
     {
       const { page, ctx, errors } = await newPage(browser, {});
       await customProblem(page, 'Solve x² + 5x + 6 = 0');
@@ -6992,6 +6993,33 @@ async function fixes2026Verdicts(browser) {
       const got = await verdict(page);
       ok('fix 5a-1: one root alone where the work stops is still a lost solution at line 1', got.rows[0] === 'wrong' && got.feedback.includes('a lost solution'), JSON.stringify(got));
       ok('fix 5a-1: no page errors (guard)', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+  // fix 5a-2 (also 5c-2): a compound inequality worked as two parts, each part solved on its own lines, is right
+  // work; a slip inside one part is flagged on its own line; one part solved with the work stopped there says keep going
+  {
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Solve −5 < 2x + 1 ≤ 9');
+      await typeLines(page, ['−5 < 2x + 1', '−6 < 2x', '−3 < x', '2x + 1 ≤ 9', '2x ≤ 8', 'x ≤ 4', '−3 < x ≤ 4']);
+      const got = await verdict(page);
+      ok('fix 5a-2: a compound inequality worked as two parts, each on its own lines: every step checks out', got.rows.length === 7 && got.rows.every((st) => st === 'ok') && got.feedback.includes('Every step checks out'), JSON.stringify(got));
+      ok('fix 5a-2: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Solve −5 < 2x + 1 ≤ 9');
+      await typeLines(page, ['−5 < 2x + 1', '−6 < 2x', '−6 < x', '2x + 1 ≤ 9']);
+      let got = await verdict(page);
+      ok('fix 5a-2: a slip inside one part is flagged on its own line (line 3), not on line 1', got.rows[0] === 'ok' && got.rows[1] === 'ok' && got.rows[2] === 'wrong' && got.feedback.includes('line 3'), JSON.stringify(got));
+      // the first part solved and the work stopped there: keep going (the other part is still open)
+      await page.fill('#line-3', '');
+      await typeLines(page, ['−5 < 2x + 1', '−6 < 2x', '−3 < x']);
+      got = await verdict(page);
+      ok('fix 5a-2: one part solved and the work stopped there: every line checks out and the sheet says keep going', got.rows.slice(0, 3).every((st) => st === 'ok') && got.feedback.includes('Keep going'), JSON.stringify(got));
+      ok('fix 5a-2: no page errors (slip and stop)', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
   }
