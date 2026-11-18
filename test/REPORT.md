@@ -1,13 +1,13 @@
 # Math checker test report
 
-Engine version 0.13.0, run 2026-11-13.
+Engine version 0.13.0, run 2026-11-18.
 
 ```
-Step cases: 1309
-  First wrong step found in the right place: 1309/1309 (100%)
-  Finished / unfinished state correct: 1309/1309 (100%)
-  Mistake type detected (where specified): 441/441 (100%)
-  Cases fully passing: 1309/1309 (100%)
+Step cases: 1320
+  First wrong step found in the right place: 1320/1320 (100%)
+  Finished / unfinished state correct: 1320/1320 (100%)
+  Mistake type detected (where specified): 444/444 (100%)
+  Cases fully passing: 1320/1320 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1333,6 +1333,17 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | GR148 | graph | line: the intercepts labeled, and the algebra that finds them | none | none (complete) |  | pass |
 | GR149 | graph | line: the y-intercept labeled the x-intercept is intercept-axis-swap | line 1 | line 1 (wrong) | intercept-axis-swap | pass |
 | GR150 | graph | reader: a scatter-plot question that never says "scatter plot" is not a graph problem | none | none (complete) |  | pass |
+| RV1 | quadratic | zero product with each factor on its own line, then the answer | none | none (complete) |  | pass |
+| RV2 | quadratic | the same without the summary line | none | none (complete) |  | pass |
+| RV3 | quadratic | each root on its own line after the product | none | none (complete) |  | pass |
+| RV4 | quadratic | guard: one root alone that ends the work is still a lost solution (the planted sample of pool-quad-zero-product-6) | line 1 | line 1 (wrong) | lost-solution | pass |
+| RV5 | quadratic | the "or" line, then each root on its own line | none | none (complete) |  | pass |
+| RV6 | quadratic | both factors first, then both roots | none | none (complete) |  | pass |
+| RV7 | quadratic | a slip inside one factor is flagged on its own line, not as a lost solution | line 3 | line 3 (wrong) | move-term-sign | pass |
+| RV8 | quadratic | guard: one factor solved and the work stopped there keeps the verdict it had | line 2 | line 2 (wrong) | lost-solution | pass |
+| RV9 | quadratic | the second factor written but not solved yet: keep going | none | none (incomplete) |  | pass |
+| RV10 | quadratic | three factors, each root on its own line | none | none (complete) |  | pass |
+| RV11 | quadratic | one factor solved, then both answers on one line | none | none (complete) |  | pass |
 
 ## Answer-leak guard
 

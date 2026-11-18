@@ -6971,6 +6971,30 @@ async function fixes2026Checks(browser) {
 }
 // verdicts: one block per fix of the "verdicts" group (E2E_ONLY=fixes-verdicts runs it alone)
 async function fixes2026Verdicts(browser) {
+  // fix 5a-1 (also 5c-1): a zero product solved one factor at a time, each factor and each root on its own line, is
+  // right work; one root written alone where the work stops is still a lost solution (the slip the bank plants)
+  {
+    const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); };
+    const verdict = (page) => page.evaluate(() => ({ rows: Array.from(document.querySelectorAll('#lines .row')).map((r) => r.classList.contains('is-ok') ? 'ok' : r.classList.contains('is-wrong') ? 'wrong' : 'other'), feedback: document.getElementById('feedback-body').textContent.trim() }));
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Solve x² + 5x + 6 = 0');
+      await typeLines(page, ['(x + 2)(x + 3) = 0', 'x + 2 = 0', 'x = −2', 'x + 3 = 0', 'x = −3', 'x = −2 or x = −3']);
+      const got = await verdict(page);
+      ok('fix 5a-1: each factor on its own line, then its root: every step checks out', got.rows.length === 6 && got.rows.every((st) => st === 'ok') && got.feedback.includes('Every step checks out'), JSON.stringify(got));
+      ok('fix 5a-1: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Solve x(x − 5) = 0');
+      await typeLines(page, ['x = 5']);
+      const got = await verdict(page);
+      ok('fix 5a-1: one root alone where the work stops is still a lost solution at line 1', got.rows[0] === 'wrong' && got.feedback.includes('a lost solution'), JSON.stringify(got));
+      ok('fix 5a-1: no page errors (guard)', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
 }
 
 // slips: one block per fix of the "slips" group (E2E_ONLY=fixes-slips runs it alone)

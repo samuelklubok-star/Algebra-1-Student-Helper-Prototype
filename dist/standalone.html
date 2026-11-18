@@ -5190,6 +5190,52 @@ StepCheckBoot.add("engine.js", (function () {
     return withMsg({ done: false }, 'fin-isolate', { v: v });
   }
 
+  function zeroProductPieces(S) {
+    if (!S || S.kind !== 'statement' || S.special || !S.vars.length) return null;
+    var pieces = [];
+    if (S.parts.length >= 2) {
+      if (S.conn === 'and') return null;
+      S.parts.forEach(function (c) { pieces.push({ kind: 'statement', parts: [c], conn: 'or', vars: S.vars, text: S.text }); });
+      return pieces;
+    }
+    var ch = S.parts[0];
+    if (ch.ops.length !== 1 || ch.ops[0] !== '=' || ch.sides.length !== 2) return null;
+    var side = -1;
+    for (var i = 0; i < 2; i++) { var cv = constValue(ch.sides[i].node); if (cv !== null && near(cv, 0)) side = 1 - i; }
+    if (side < 0) return null;
+    var prod = strip(ch.sides[side].node);
+    if (!(prod.isOperatorNode && prod.fn === 'multiply')) return null;
+    var factors = [];
+    (function walk(n) { n = strip(n); if (n.isOperatorNode && n.fn === 'multiply') n.args.forEach(walk); else factors.push(n); })(prod);
+    factors.forEach(function (f) {
+      var L = parseLine(f.toString() + ' = 0');
+      if (!L.error && L.kind === 'statement' && !L.special && L.vars.length) pieces.push(L);
+    });
+    return pieces.length >= 2 ? pieces : null;
+  }
+
+  function zpPiece(P, zp, as, lineTexts, i) {
+    var holes = P.holes || [], q = -1, k;
+    for (k = 0; k < zp.pieces.length && q < 0; k++) if (sameSet(zp.pieces[k], as, holes)) q = k;
+    if (q < 0) return -1;
+    var later = null, whole = false;
+    for (k = 0; k < zp.pieces.length; k++) {
+      if (k === q || zp.lines[k]) continue;
+      if (later === null) {
+        later = [];
+        for (var m = i + 1; m < lineTexts.length; m++) {
+          var L = parseLine(lineTexts[m], P.variable);
+          if (!L.error && L.kind === 'statement' && !L.special && L.vars.length && !varProblem(L, P.variable)) later.push(L);
+        }
+        whole = later.some(function (L) { return sameSet(P.stmt, L, holes); });
+      }
+      if (whole) break;
+      var piece = zp.pieces[k];
+      if (!later.some(function (L) { return sameSet(piece, L, holes); })) return -1;
+    }
+    return q;
+  }
+
   function check(problemRaw, lineTexts, opts) {
     var word = !!(opts && opts.word);
     var P = analyzeProblem(problemRaw);
@@ -5212,6 +5258,7 @@ StepCheckBoot.add("engine.js", (function () {
     lineTexts.forEach(function (t, i) { if (normalize(t)) nonEmpty.push(i); });
     var lastIdx = nonEmpty.length ? nonEmpty[nonEmpty.length - 1] : -1;
     var canGiven = givensEligible(P, word), group = null;
+    var zp = null, zpLine = false;
     for (var i = 0; i < lineTexts.length; i++) {
       var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
       lines.push(r);
@@ -5255,10 +5302,19 @@ StepCheckBoot.add("engine.js", (function () {
         if (as.kind === 'statement') r.solution = r.status === 'ok' && P.exact ? P.exact.text : describeSet(as, P.variable).text;
         else if (as.kind === 'expr') { var pc = exprPoly(as); if (pc) r.simplified = polyToString(pc, P.variable); }
       }
-      if (r.status === 'ok') {
+      var zq = -1;
+      if (r.status === 'wrong' && !r.model && j.reason === 'changes-solutions' && P.kind === 'statement' && as.kind === 'statement' && !as.special) {
+        if (!zp) { var zps = zeroProductPieces(lastFull); zp = zps ? { pieces: zps, lines: [] } : null; }
+        if (zp) zq = zpPiece(P, zp, as, lineTexts, i);
+      }
+      if (zq >= 0) {
+        zp.lines[zq] = as;
+        r.status = 'ok'; r.note = 'one factor at a time'; delete r.reason;
+        r.prevIndex = lastOkIndex; lastOk = as; lastOkIndex = i; zpLine = true;
+      } else if (r.status === 'ok') {
         r.prevIndex = lastOkIndex;
         lastOk = as; lastOkIndex = i;
-        if (as.kind === 'statement') lastFull = as;
+        if (as.kind === 'statement') { lastFull = as; zp = null; zpLine = false; }
       } else if (r.status === 'wrong') {
         r.prevIndex = lastOkIndex;
         r.diag = diagnose(P, lastOk || (P.kind === 'expr' ? P.expr : P.stmt), as);
@@ -5287,6 +5343,14 @@ StepCheckBoot.add("engine.js", (function () {
     else if (word && modelIndex >= 0 && answerOnly(P, lines[modelIndex], lineTexts[modelIndex])) {
       state = 'need-equation';
       msg = withMsg({}, 'need-equation', { v: P.variable });
+    } else if (zpLine && zp) {
+      var zf = null;
+      for (var zk = 0; zk < zp.pieces.length && !zf; zk++) {
+        if (!zp.lines[zk]) zf = withMsg({ done: false }, 'fin-keep-going');
+        else { var zfin = finished(P, zp.lines[zk]); if (!zfin.done) zf = zfin; }
+      }
+      state = zf ? 'incomplete' : 'complete';
+      if (zf && zf.message) msg = zf;
     } else {
       var fin = finished(P, lastOk);
       state = fin.done ? 'complete' : 'incomplete';
