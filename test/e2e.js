@@ -6956,7 +6956,65 @@ function ariaDiff(want, got) {
 // One block per finding fixed on the page, each named "fix <id>: ..." so a failure names its finding. A block opens
 // its own page with newPage and closes it; nothing is shared between blocks. E2E_ONLY=fixes runs this section alone.
 async function fixes2026Checks(browser) {
-  // (blocks are added by each fix's commit)
+  await fixes2026Verdicts(browser);
+  await fixes2026Slips(browser);
+  await fixes2026Engine2(browser);
+  await fixes2026Hints(browser);
+  await fixes2026Words(browser);
+  await fixes2026A11y(browser);
+  await fixes2026Look(browser);
+  await fixes2026Teachers(browser);
+  await fixes2026Errors(browser);
+  await fixes2026Students(browser);
+  await fixes2026Content(browser);
+  await fixes2026Code(browser);
+}
+// verdicts: one block per fix of the "verdicts" group (E2E_ONLY=fixes-verdicts runs it alone)
+async function fixes2026Verdicts(browser) {
+}
+
+// slips: one block per fix of the "slips" group (E2E_ONLY=fixes-slips runs it alone)
+async function fixes2026Slips(browser) {
+}
+
+// engine2: one block per fix of the "engine2" group (E2E_ONLY=fixes-engine2 runs it alone)
+async function fixes2026Engine2(browser) {
+}
+
+// hints: one block per fix of the "hints" group (E2E_ONLY=fixes-hints runs it alone)
+async function fixes2026Hints(browser) {
+}
+
+// words: one block per fix of the "words" group (E2E_ONLY=fixes-words runs it alone)
+async function fixes2026Words(browser) {
+}
+
+// a11y: one block per fix of the "a11y" group (E2E_ONLY=fixes-a11y runs it alone)
+async function fixes2026A11y(browser) {
+}
+
+// look: one block per fix of the "look" group (E2E_ONLY=fixes-look runs it alone)
+async function fixes2026Look(browser) {
+}
+
+// teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)
+async function fixes2026Teachers(browser) {
+}
+
+// errors: one block per fix of the "errors" group (E2E_ONLY=fixes-errors runs it alone)
+async function fixes2026Errors(browser) {
+}
+
+// students: one block per fix of the "students" group (E2E_ONLY=fixes-students runs it alone)
+async function fixes2026Students(browser) {
+}
+
+// content: one block per fix of the "content" group (E2E_ONLY=fixes-content runs it alone)
+async function fixes2026Content(browser) {
+}
+
+// code: one block per fix of the "code" group (E2E_ONLY=fixes-code runs it alone)
+async function fixes2026Code(browser) {
 }
 
 async function ariaChecks(browser) {
@@ -7320,6 +7378,18 @@ let browser;
   if (process.env.E2E_ONLY === 'both') { await sessionRegentsChecks(browser); await finish(); return; }
   // E2E_ONLY=fixes runs the checks of the November 2026 review's fixes alone (docs/review-2026-11.md)
   if (process.env.E2E_ONLY === 'fixes') { await fixes2026Checks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'fixes-verdicts') { await fixes2026Verdicts(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'fixes-slips') { await fixes2026Slips(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'fixes-engine2') { await fixes2026Engine2(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'fixes-hints') { await fixes2026Hints(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'fixes-words') { await fixes2026Words(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'fixes-a11y') { await fixes2026A11y(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'fixes-look') { await fixes2026Look(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'fixes-teachers') { await fixes2026Teachers(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'fixes-errors') { await fixes2026Errors(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'fixes-students') { await fixes2026Students(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'fixes-content') { await fixes2026Content(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'fixes-code') { await fixes2026Code(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
