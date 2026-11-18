@@ -7082,6 +7082,33 @@ async function fixes2026Verdicts(browser) {
       await ctx.close();
     }
   }
+  // fix 5a-5: on a "Round to the nearest …" solve, the rounded answer typed as a bare number on the last line (what the
+  // check-up, the unlock check and the Quick review ask for) is the answer, as it is without the rounding phrase; a bare
+  // number off by one in the last place is still the rounding slip; a bare ±5.92 reads as x = ±5.92
+  {
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Solve 2.4x = 8. Round to the nearest hundredth.');
+      await typeLines(page, ['x = 8/2.4', '3.33']);
+      let got = await verdict(page);
+      ok('fix 5a-5: the rounded answer as a bare number on the last line: every step checks out', got.rows.length === 2 && got.rows.every((st) => st === 'ok') && got.feedback.includes('Every step checks out'), JSON.stringify(got));
+      await page.fill('#line-1', '3.3');
+      await page.click('#btn-check');
+      got = await verdict(page);
+      ok('fix 5a-5: a bare number rounded to the tenth is still the rounding slip, named on line 2', got.rows[0] === 'ok' && got.rows[1] === 'wrong' && got.feedback.includes('line 2') && got.feedback.includes('rounding'), JSON.stringify(got));
+      ok('fix 5a-5: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Solve x² = 35. Round to the nearest hundredth.');
+      await typeLines(page, ['±5.92']);
+      const got = await verdict(page);
+      ok('fix 5a-5: a bare ±5.92 on the last line reads as x = ±5.92: every step checks out', got.rows.length === 1 && got.rows[0] === 'ok' && got.feedback.includes('Every step checks out'), JSON.stringify(got));
+      ok('fix 5a-5: no page errors (±)', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
 }
 
 // slips: one block per fix of the "slips" group (E2E_ONLY=fixes-slips runs it alone)

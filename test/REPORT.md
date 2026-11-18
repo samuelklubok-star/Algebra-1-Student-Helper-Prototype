@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-18.
 
 ```
-Step cases: 1348
-  First wrong step found in the right place: 1348/1348 (100%)
-  Finished / unfinished state correct: 1348/1348 (100%)
-  Mistake type detected (where specified): 446/446 (100%)
-  Cases fully passing: 1348/1348 (100%)
+Step cases: 1359
+  First wrong step found in the right place: 1359/1359 (100%)
+  Finished / unfinished state correct: 1359/1359 (100%)
+  Mistake type detected (where specified): 448/448 (100%)
+  Cases fully passing: 1359/1359 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1372,6 +1372,17 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV37 | numeric | evaluate: a slip in the substitution is flagged on that side | line 1 | line 1 (wrong) |  | pass |
 | RV38 | numeric | guard: a chain of the expression alone, nothing worked out, stays a wrong line (the letter was given, as N24) | line 1 | line 1 (wrong) | degree-changed | pass |
 | RV39 | numeric | guard: the copied expression is a side line only before more work; followed by the answer the work is complete | none | none (complete) |  | pass |
+| RV40 | rounding | the rounded answer as a bare number on the last line of a solve (the check-up and the review ask for only the final answer) | none | none (complete) |  | pass |
+| RV41 | rounding | the check-up item: the bare rounded answer alone | none | none (complete) |  | pass |
+| RV42 | rounding | a bare number ends a chain of rounded lines after the exact check stopped (as x ≈ 4.3 would) | none | none (complete) |  | pass |
+| RV43 | rounding | guard: a bare number off by one in the last place is still the rounding slip | line 1 | line 1 (wrong) | rounding-place | pass |
+| RV44 | rounding | a bare ±5.92 on the last line reads as x = ±5.92 | none | none (complete) |  | pass |
+| RV45 | rounding | guard: one bare rounded root of two is still not the answer (RD9) | line 1 | line 1 (wrong) |  | pass |
+| RV46 | rounding | a function solved to a rounded place: the bare answer on the last line (the exact check reads a bare 11/3 there) | none | none (complete) |  | pass |
+| RV47 | rounding | a story with a hidden rounded equation: the bare answer alone is not the equation yet (RD37) | none | none (need-equation) |  | pass |
+| RV48 | rounding | Spanish: the bare rounded answer | none | none (complete) |  | pass |
+| RV49 | quadratic | no rounding: a bare ±6 on the last line of a solve reads as x = ±6 (as a bare 4 reads as x = 4) | none | none (complete) |  | pass |
+| RV50 | quadratic | guard: a bare ± line before the end stays unreadable (only the last line is read as the answer) | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 
 ## Answer-leak guard
 

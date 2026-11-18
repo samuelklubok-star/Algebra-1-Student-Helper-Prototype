@@ -3782,6 +3782,8 @@
       var L = (P.kind === 'expr' && P.verb === 'factor' && primeClaim(lineTexts[i])) ||
         parseLine(lineTexts[i], P.kind === 'statement' ? P.variable : null);
       if (L.kind === 'empty') { r.status = 'empty'; continue; }
+      // a bare "±6" on the last line of a solve is its answer, x = ±6, as a bare number is (judgeStatementLine)
+      if (L.error === 'pm' && P.kind === 'statement' && i === lastIdx) L = pmAnswer(P, lineTexts[i]) || L;
       if (P.kind === 'expr' && hasNeq(L) && L.normalized.indexOf('!=') >= 0) L = err('neq');   // x ≠ 2 next to an expression
       if (!L.error) { var bad = varProblem(L, P.variable); if (bad) L = bad; }
       // A line that can't be read otherwise may name a, b and c for the quadratic formula: a side line when
@@ -3813,7 +3815,7 @@
       if (j.note) r.note = j.note;
       if (j.reason) r.reason = j.reason;
       if (j.message) { r.message = j.message; r.messageKey = j.messageKey; r.messageParams = j.messageParams; }
-      if (j.readAs) r.readAs = j.readAs;
+      if (j.readAs || L.readAs) r.readAs = j.readAs || L.readAs;
       lastZeroCheck = !!j.zeroCheck;
       var as = j.as || L;
       if (word && modelIndex < 0 && (r.status === 'ok' || r.status === 'wrong')) { modelIndex = i; r.model = true; }
@@ -3905,6 +3907,18 @@
     wl.diag = { tags: ['extra-solution'], facts: facts };
     for (var k = lastOkIndex + 1; k < lines.length; k++) if (lines[k].status !== 'empty') { lines[k].status = 'unchecked'; delete lines[k].note; }
     return lastOkIndex;
+  }
+
+  // A bare "±6", "±5.92" or "(−3 ± √17)/2" on the last line of a solve (parseLine: 'pm', since neither half is a
+  // statement) is its answer, x = ±6, as a bare number is (judgeStatementLine): only a line with no letter, read as
+  // the problem's letter = the line. null when it isn't that.
+  function pmAnswer(P, raw) {
+    var half = parseLine(String(raw).replace(/±/g, '+'), P.variable);
+    if (half.error || half.kind !== 'expr' || half.vars.length) return null;
+    var L = parseLine(P.variable + ' = ' + raw, P.variable);
+    if (L.error || L.kind !== 'statement' || L.special) return null;
+    L.readAs = P.variable + ' = ' + normalize(raw);
+    return L;
   }
 
   // The first counted line of a word problem is only the answer (w = 8, or just 8), not an equation.
@@ -7013,7 +7027,9 @@
   var RD_NUM = /^([+-]?)\s*(±?)\s*(\d+(?:\.\d*)?|\.\d+)$/;
   // the values of a final line written as rounded numbers: "0.83", "x = 0.56 or x = -3.56", "x = ±2.24", "s = 2.55",
   // "2.5/3 = 0.83" (a number-only problem: the left side must be the exact value). null when it isn't that shape.
-  function rdLineValues(text, P, E) {
+  // last: the line is the last one, where a solve's bare "3.33" or "±5.92" is its answer, as the exact check reads it
+  // (judgeStatementLine, pmAnswer).
+  function rdLineValues(text, P, E, last) {
     if (P.kind === 'func') {
       // "f(10) = 671.96" / "671.96" for find f(10); "x = 3.67" for solve f(x) = 9
       var T = rdTarget(P), s0 = rdReadable(text);
@@ -7022,7 +7038,7 @@
         var hm = new RegExp('^\\s*' + P.ask.name + '\\s*\\(\\s*([^()]+?)\\s*\\)\\s*=(?!=)\\s*', 'i').exec(s0);
         if (hm) { var an = fnNumber(hm[1]); if (!an || !near(an.value, P.ask.arg.value, 1e-9)) return null; s0 = s0.slice(hm[0].length); }
       }
-      return rdLineValues(s0, T, E);
+      return rdLineValues(s0, T, E, last);
     }
     var t = normalize(rdReadable(text));
     if (!t) return null;
@@ -7042,7 +7058,7 @@
         if (lx.error || lx.vars.length || !near(evalAt(lx, 0), E[0], 1e-7)) return null;
         rhs = m[2];
       } else {
-        if (P.kind === 'statement' && !letter) return null;   // a solve's answer names its letter first
+        if (P.kind === 'statement' && !letter) { if (!last) return null; letter = v; }   // a solve's answer names its letter first, except a bare answer on the last line
         rhs = p;
       }
       if (P.kind === 'statement' && letter !== v) return null;
@@ -7118,7 +7134,7 @@
       var verdicts = [], chain = true, j;
       for (j = stop; j <= lastIdx && chain; j++) {
         if (!normalize(texts[j])) { verdicts[j] = null; continue; }
-        var W = rdLineValues(texts[j], P, E), vd = rdVerdict(W, E, RD.place);
+        var W = rdLineValues(texts[j], P, E, j === lastIdx), vd = rdVerdict(W, E, RD.place);
         if (vd === 'within' && RD.required && j === lastIdx && !rdExact(W, E, RD.place)) vd = 'rounding';
         if (vd === 'within' || (vd === 'rounding' && j === lastIdx)) verdicts[j] = vd; else chain = false;
       }
