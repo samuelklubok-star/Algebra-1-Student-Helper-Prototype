@@ -112,7 +112,13 @@ const STARTER = [
   ['sign-slip', 'Solve -5x = -40', null, 'x = -8', 'sign', '-'],
   ['sign-slip', 'Solve 80 - 8h = 32', '-8h = -48', 'h = -6', 'sign', '-'],
   ['sign-slip', 'Solve 5y = -10', null, 'y = 2', 'sign', '2'],
-  ['sign-slip', 'Solve 4x = 36', null, 'x = -9', 'sign', '-']
+  ['sign-slip', 'Solve 4x = 36', null, 'x = -9', 'sign', '-'],
+  // November 2026 review (5b-8): a ± forgotten after a square root is marked on the number written without it (x = 7
+  // from x² = 49), not on the letter, whose only fix would change its power (x²/7 = 7)
+  ['forgot-plus-minus', 'Solve x^2 = 49', null, 'x = 7', 'number', '7'],
+  ['forgot-plus-minus', 'Solve x^2 - 49 = 0', 'x^2 = 49', 'x = 7', 'number', '7'],
+  ['forgot-plus-minus', 'Solve 4x^2 = 36', 'x^2 = 9', 'x = 3', 'number', '3'],
+  ['forgot-plus-minus', 'Solve (x - 3)^2 = 25', null, 'x - 3 = 5', 'number', '5']
 ];
 const byType = {};
 STARTER.forEach(([id, problem, prev, line, level, mark]) => {
@@ -129,7 +135,7 @@ STARTER.forEach(([id, problem, prev, line, level, mark]) => {
   ok(back !== null && S.normalize(back) === mark, `${id}: "${line}" the mark in the typed line is "${back}"`);
 });
 Object.keys(byType).forEach((id) => ok(byType[id] >= 3, `${id}: at least 3 cases (${byType[id]})`));
-ok(Object.keys(byType).length === 12, `the 12 starter mistake types (10 of the small-steps plan, 2 of the November 2026 review: ${Object.keys(byType).length})`);
+ok(Object.keys(byType).length === 13, `the 13 starter mistake types (10 of the small-steps plan, 3 of the November 2026 review: ${Object.keys(byType).length})`);
 
 // ------------------------------------------------------------------ 3. every planted mistake and every wrong case line
 const tally = {};
@@ -203,6 +209,12 @@ ok(Lg.level === 'number' && marked(Lg) === '4', `a changed coefficient: "4x = 35
 // the row is not in the starter list): the quotient 4 is a size the line may carry, and the sign slip marks the minus
 const Ph = S.analyzeProblem('Solve 61 - 5(n - 1) = 41'), Lh = S.locate(Ph, '-5(n - 1) = -20', 'n - 1 = -4');
 ok(Lh.level === 'sign' && marked(Lh) === '-' && Lh.start === 8, `a group divided: "n - 1 = -4" after "-5(n - 1) = -20" marks ${Lh.level} "${marked(Lh)}" at ${Lh.start}`);
+// November 2026 review (5b-8): a + written where the ± should be (x = 3 + 5 after x - 3 = ±5, judged against that line)
+// marks the +; a ± with another number (x = ±8 for x² = 49) is never blamed on the x (the whole line, as before)
+const Pi = S.analyzeProblem('Solve (x - 3)^2 = 25'), Li = S.locate(Pi, 'x - 3 = ±5', 'x = 3 + 5', { fromPrev: true });
+ok(Li.level === 'sign' && marked(Li) === '+' && Li.start === 6, `a + for the ±: "x = 3 + 5" after "x - 3 = ±5" marks ${Li.level} "${marked(Li)}" at ${Li.start}`);
+const Pj = S.analyzeProblem('Solve x^2 = 49'), Lj = S.locate(Pj, null, 'x = ±8');
+ok(marked(Lj).indexOf('8') >= 0 && marked(Lj) !== 'x', `a ± with another number: "x = ±8" for "x² = 49" marks ${Lj.level} "${marked(Lj)}"`);
 
 fails.slice(0, 30).forEach((f) => console.log('FAIL locate: ' + f));
 const dist = Object.keys(tally).sort((a, b) => S.locateLevels.indexOf(a) - S.locateLevels.indexOf(b)).map((k) => `${k} ${tally[k]}`).join(', ');

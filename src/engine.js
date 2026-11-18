@@ -4757,6 +4757,16 @@
       t = loose[i].t; s = loose[i].s;
       var zeroed = splice(t.start, t.end, signOf(t) ? '+ 0' : '0');
       if (fits(zeroed)) { found.push({ span: spanFor(t, 'term'), score: kept[s] ? 0.5 : 0, at: t.start }); continue; }   // an extra term
+      // a ± forgotten after a square root (x = 7 from x² = 49, x - 3 = 5 from (x - 3)² = 25): the number as written
+      // with ± in front fits, so the slip is that number, or the + or - written where the ± should be, never the
+      // letter, whose only fix would change its power (x²/7 = 7)
+      if (ref.kind === 'statement' && !t.variable) {
+        var sgm = signOf(t), pm = splice(t.start, t.end, (sgm ? '± ' : '±') + norm.slice(bodyStart(t), t.end));
+        if (fits(pm)) {
+          found.push({ span: sgm ? { level: 'sign', start: t.start, end: t.start + 1, text: norm } : spanFor(t, 'number'), score: (kept[s] ? 0.5 : 0) + worked(t, i), at: t.start });
+          continue;
+        }
+      }
       var need = null;   // what the term should be: k·x^q
       try {
         if (ref.kind === 'expr') {

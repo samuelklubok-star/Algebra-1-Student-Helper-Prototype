@@ -7010,6 +7010,33 @@ async function fixes2026Checks(browser) {
     ok('fix 5b-7: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // ---- fix 5b-8: a ± forgotten after a square root marks the number written without it (x = 7 after x² = 49 marks the
+  // 7, x − 3 = 5 after (x − 3)² = 25 the 5), never the x, while the feedback names the ±; the bank's quad-3 sample too
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const marksAfterCheck = async (prob, lines) => {
+      if (prob.startsWith('bank:')) { await page.click('#tab-quadratic'); await page.click('.problem-btn[data-id="' + prob.slice(5) + '"]'); }
+      else { await page.click('#tab-custom'); await page.fill('#custom-problem', prob); await page.click('#own-use'); if (await page.$('#own-box[data-stage="confirm"] #own-reading')) await page.click('#own-use'); }
+      await page.waitForSelector('#line-0');
+      await page.evaluate(() => { const dels = document.querySelectorAll('.row-del'); for (let i = dels.length - 1; i > 0; i--) dels[i].click(); });
+      await page.fill('#line-0', '');
+      for (let i = 0; i < lines.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); }
+      await page.click('#btn-check');
+      await page.waitForSelector('#lines .row .look-mark');
+      return page.evaluate(() => ({ rows: Array.from(document.querySelectorAll('#lines .row')).map((row) => ({ mark: (row.querySelector('.look-mark') || {}).textContent || null, sr: (row.querySelector('.mark .sr-only') || {}).textContent || null })), feedback: (document.getElementById('feedback-body') || {}).textContent || '' }));
+    };
+    const CASES = [
+      ['Solve x^2 = 49', ['x = 7'], 1, '7'], ['bank:quad-3', ['x² = 49', 'x = 7'], 2, '7'],
+      ['Solve 4x^2 = 36', ['x^2 = 9', 'x = 3'], 2, '3'], ['Solve (x - 3)^2 = 25', ['x - 3 = 5'], 1, '5']
+    ];
+    for (const [prob, lines, n, want] of CASES) {
+      const { rows, feedback } = await marksAfterCheck(prob, lines), row = rows[n - 1];
+      ok('fix 5b-8: "' + lines[n - 1] + '" (' + prob + ') marks "' + want + '" and says so to a screen reader', rows.length === lines.length && row.mark === want && row.sr === 'Take another look at line ' + n + ', at ' + want + '.', JSON.stringify(rows));
+      ok('fix 5b-8: "' + lines[n - 1] + '" (' + prob + ') the feedback names the ±', feedback.indexOf('±') >= 0, feedback.slice(0, 200));
+    }
+    ok('fix 5b-8: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 async function ariaChecks(browser) {
