@@ -1495,6 +1495,17 @@ module.exports = {
     { id: 'RV27', group: 'expression', note: 'the product worked out before distributing is a side line', problem: 'Simplify 3(x - 4) + 2x', lines: ['3 * 4 = 12', '3x - 12 + 2x', '5x - 12'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV28', group: 'expression', note: 'guard: a number line whose sides both equal the expression is the answer (the chain rule comes first)', problem: 'Simplify 3x - 3x + 6', lines: ['0 + 6 = 6'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV29', group: 'expression', note: 'guard: on a number-only problem a true line is the work itself, so an order-of-operations slip stays flagged', problem: 'Simplify 2 + 3 * 4', lines: ['2 + 3 = 5', '5 * 4', '20'], expect: { firstWrong: 0, state: 'wrong' } },
+    // 5a-4 / 5c-6: an Evaluate problem's expression written as given before the number goes in (4x + 8 = 4(5) + 8 = 28) is right work
+    { id: 'RV30', group: 'numeric', note: 'evaluate: the expression first, then the substitution, in one chain', problem: 'Evaluate 4x + 8 for x = 5', lines: ['4x + 8 = 4(5) + 8 = 28'], expect: { firstWrong: -1, state: 'complete', answerText: '28' } },
+    { id: 'RV31', group: 'numeric', note: 'evaluate: the expression copied on its own line, then the work', problem: 'Evaluate 4x + 8 for x = 5', lines: ['4x + 8', '4(5) + 8', '28'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV32', group: 'numeric', note: 'evaluate: a slip at the end of the chain is still flagged, as an arithmetic slip', problem: 'Evaluate 4x + 8 for x = 5', lines: ['4x + 8 = 4(5) + 8 = 29'], expect: { firstWrong: 0, state: 'wrong', reason: 'not-equivalent', mistake: 'arithmetic' } },
+    { id: 'RV33', group: 'numeric', note: 'evaluate: a square, the expression first', problem: 'Evaluate x² + 1 for x = −3', lines: ['x² + 1 = (−3)² + 1 = 10'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV34', group: 'numeric', note: 'evaluate: the expression equal to its value at once', problem: 'Evaluate 2x + 3 for x = 4', lines: ['2x + 3 = 11'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV35', group: 'numeric', note: 'evaluate: the expression and the substitution on line 1, then the arithmetic', problem: 'Evaluate 3x² − 2x + 1 for x = −2', lines: ['3x² − 2x + 1 = 3(−2)² − 2(−2) + 1', '12 + 4 + 1', '17'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV36', group: 'numeric', note: 'evaluate in Spanish, the expression first', problem: 'Evalúa 3x + 2 para x = 4', lines: ['3x + 2 = 3(4) + 2 = 14'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV37', group: 'numeric', note: 'evaluate: a slip in the substitution is flagged on that side', problem: 'Evaluate 4x + 8 for x = 5', lines: ['4x + 8 = 4(8) + 5 = 37'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'RV38', group: 'numeric', note: 'guard: a chain of the expression alone, nothing worked out, stays a wrong line (the letter was given, as N24)', problem: 'Evaluate 3x + 2 for x = 4', lines: ['3x + 2 = 2 + 3x'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'RV39', group: 'numeric', note: 'guard: the copied expression is a side line only before more work; followed by the answer the work is complete', problem: 'Evaluate 3x + 2 for x = 4', lines: ['3x + 2', '14'], expect: { firstWrong: -1, state: 'complete' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).

@@ -7055,6 +7055,33 @@ async function fixes2026Verdicts(browser) {
       await ctx.close();
     }
   }
+  // fix 5a-4 (also 5c-6): on an Evaluate problem the expression written as given before the number goes in, in one
+  // chain (4x + 8 = 4(5) + 8 = 28) or copied on its own line before the work, is right work; a slip at the end of the
+  // chain is still flagged on line 1
+  {
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Evaluate 4x + 8 for x = 5');
+      await typeLines(page, ['4x + 8 = 4(5) + 8 = 28']);
+      let got = await verdict(page);
+      ok('fix 5a-4: the expression, the substitution and the value in one chain: every step checks out', got.rows.length === 1 && got.rows[0] === 'ok' && got.feedback.includes('Every step checks out'), JSON.stringify(got));
+      await page.fill('#line-0', '4x + 8 = 4(5) + 8 = 29');
+      await page.click('#btn-check');
+      got = await verdict(page);
+      ok('fix 5a-4: a slip at the end of the chain is still flagged on line 1 as a slip with the arithmetic', got.rows[0] === 'wrong' && got.feedback.includes('line 1') && got.feedback.includes('arithmetic'), JSON.stringify(got));
+      ok('fix 5a-4: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Evaluate 4x + 8 for x = 5');
+      await typeLines(page, ['4x + 8', '4(5) + 8', '28']);
+      const got = await page.evaluate(() => ({ rows: Array.from(document.querySelectorAll('#lines .row')).map((r) => r.classList.contains('is-ok') ? 'ok' : r.classList.contains('is-wrong') ? 'wrong' : r.classList.contains('is-side') ? 'side' : 'other'), note: Array.from(document.querySelectorAll('#lines .row .row-note')).map((n) => n.textContent).join('|'), feedback: document.getElementById('feedback-body').textContent.trim() }));
+      ok('fix 5a-4: the expression copied on its own line before the work is a side line and every step checks out', got.rows.join() === 'side,ok,ok' && got.note.includes('side calculation') && got.feedback.includes('Every step checks out'), JSON.stringify(got));
+      ok('fix 5a-4: no page errors (copied line)', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
 }
 
 // slips: one block per fix of the "slips" group (E2E_ONLY=fixes-slips runs it alone)

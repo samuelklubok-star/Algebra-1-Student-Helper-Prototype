@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-18.
 
 ```
-Step cases: 1338
-  First wrong step found in the right place: 1338/1338 (100%)
-  Finished / unfinished state correct: 1338/1338 (100%)
-  Mistake type detected (where specified): 445/445 (100%)
-  Cases fully passing: 1338/1338 (100%)
+Step cases: 1348
+  First wrong step found in the right place: 1348/1348 (100%)
+  Finished / unfinished state correct: 1348/1348 (100%)
+  Mistake type detected (where specified): 446/446 (100%)
+  Cases fully passing: 1348/1348 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1362,6 +1362,16 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV27 | expression | the product worked out before distributing is a side line | none | none (complete) |  | pass |
 | RV28 | expression | guard: a number line whose sides both equal the expression is the answer (the chain rule comes first) | none | none (complete) |  | pass |
 | RV29 | expression | guard: on a number-only problem a true line is the work itself, so an order-of-operations slip stays flagged | line 1 | line 1 (wrong) |  | pass |
+| RV30 | numeric | evaluate: the expression first, then the substitution, in one chain | none | none (complete) |  | pass |
+| RV31 | numeric | evaluate: the expression copied on its own line, then the work | none | none (complete) |  | pass |
+| RV32 | numeric | evaluate: a slip at the end of the chain is still flagged, as an arithmetic slip | line 1 | line 1 (wrong) |  | pass |
+| RV33 | numeric | evaluate: a square, the expression first | none | none (complete) |  | pass |
+| RV34 | numeric | evaluate: the expression equal to its value at once | none | none (complete) |  | pass |
+| RV35 | numeric | evaluate: the expression and the substitution on line 1, then the arithmetic | none | none (complete) |  | pass |
+| RV36 | numeric | evaluate in Spanish, the expression first | none | none (complete) |  | pass |
+| RV37 | numeric | evaluate: a slip in the substitution is flagged on that side | line 1 | line 1 (wrong) |  | pass |
+| RV38 | numeric | guard: a chain of the expression alone, nothing worked out, stays a wrong line (the letter was given, as N24) | line 1 | line 1 (wrong) | degree-changed | pass |
+| RV39 | numeric | guard: the copied expression is a side line only before more work; followed by the answer the work is complete | none | none (complete) |  | pass |
 
 ## Answer-leak guard
 

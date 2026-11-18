@@ -1351,7 +1351,7 @@
         if (isFinite(val)) {
           var valNode = math.parse('(' + ev.text + ')');
           var subst = eb.node.transform(function (n) { return n.isSymbolNode && n.name === vname ? valNode : n; });
-          evaluate = { variable: vname, value: val, valueText: ev.text, expression: body.slice(0, em.index).trim() };
+          evaluate = { variable: vname, value: val, valueText: ev.text, expression: body.slice(0, em.index).trim(), expr: eb };
           body = subst.toString();
           verb = 'evaluate';
         }
@@ -1872,11 +1872,27 @@
     return sidesOf(S).every(function (ex) { return isFinite(evalAt(ex, 0)); });
   }
 
-  function judgeExprLine(P, L) {
-    if (L.kind === 'expr') return sameExpr(P.expr, L) ? { status: 'ok', as: L } : { status: 'wrong', reason: 'not-equivalent', as: L };
+  // An Evaluate problem's expression written as it was given, letter and all (4x + 8 before 4(5) + 8): in a chain
+  // (4x + 8 = 4(5) + 8 = 28) it is the problem repeated and the other sides are the work; alone on a line before more
+  // work it is a side line. A line with nothing else (a lone "4x + 8", or "4x + 8 = 8 + 4x") is judged as before: the
+  // letter was given, so a line that never puts the number in is not a step (N24).
+  function isGivenExpr(P, ex) {
+    return !!(P.evaluate && P.evaluate.expr) && ex.vars.length > 0 && sameExpr(P.evaluate.expr, ex);
+  }
+
+  function judgeExprLine(P, L, isLast) {
+    if (L.kind === 'expr') {
+      if (!isLast && isGivenExpr(P, L)) return { status: 'side', note: 'the problem repeated' };
+      return sameExpr(P.expr, L) ? { status: 'ok', as: L } : { status: 'wrong', reason: 'not-equivalent', as: L };
+    }
     if (L.kind === 'statement' && !L.special && L.parts.length === 1 && isEquationOnly(L)) {
       var sides = L.parts[0].sides;
+      var given = sides.map(function (ex) { return isGivenExpr(P, ex); });
+      if (given.every(Boolean)) given = null;
+      var last = sides.length - 1;
+      while (given && given[last]) last--;
       for (var i = 0; i < sides.length; i++) {
+        if (given && given[i]) continue;
         if (!sameExpr(P.expr, sides[i])) {
           // A number line with no letter on a problem that has one (2 · 3 = 6 before factoring x² + 5x + 6, 3 · 4 = 12
           // before distributing) is a check on the side, as on a Solve problem: a side line when it is true, an
@@ -1886,7 +1902,7 @@
           return { status: 'wrong', reason: 'not-equivalent', as: sides[i], badSide: i };
         }
       }
-      return { status: 'ok', as: sides[sides.length - 1] };
+      return { status: 'ok', as: sides[last] };
     }
     return { status: 'wrong', reason: 'changed-type', as: L };
   }
@@ -3790,7 +3806,7 @@
       }
       r.normalized = L.normalized;
       var j = L.kind === 'prime' ? judgePrimeLine(P, L, lastOk) :
-        P.kind === 'expr' ? judgeExprLine(P, L) : judgeStatementLine(P, L, lastFull, i === lastIdx);
+        P.kind === 'expr' ? judgeExprLine(P, L, i === lastIdx) : judgeStatementLine(P, L, lastFull, i === lastIdx);
       // a "prime" line, unless it is a product with a note about its sums ("2(x² + 4) is prime")
       if (L.kind === 'prime' && !j.product) r.claim = 'prime';
       r.status = j.status;

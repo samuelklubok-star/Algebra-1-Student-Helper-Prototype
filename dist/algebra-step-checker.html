@@ -3264,7 +3264,7 @@ StepCheckBoot.add("engine.js", (function () {
         if (isFinite(val)) {
           var valNode = math.parse('(' + ev.text + ')');
           var subst = eb.node.transform(function (n) { return n.isSymbolNode && n.name === vname ? valNode : n; });
-          evaluate = { variable: vname, value: val, valueText: ev.text, expression: body.slice(0, em.index).trim() };
+          evaluate = { variable: vname, value: val, valueText: ev.text, expression: body.slice(0, em.index).trim(), expr: eb };
           body = subst.toString();
           verb = 'evaluate';
         }
@@ -3704,17 +3704,29 @@ StepCheckBoot.add("engine.js", (function () {
     return sidesOf(S).every(function (ex) { return isFinite(evalAt(ex, 0)); });
   }
 
-  function judgeExprLine(P, L) {
-    if (L.kind === 'expr') return sameExpr(P.expr, L) ? { status: 'ok', as: L } : { status: 'wrong', reason: 'not-equivalent', as: L };
+  function isGivenExpr(P, ex) {
+    return !!(P.evaluate && P.evaluate.expr) && ex.vars.length > 0 && sameExpr(P.evaluate.expr, ex);
+  }
+
+  function judgeExprLine(P, L, isLast) {
+    if (L.kind === 'expr') {
+      if (!isLast && isGivenExpr(P, L)) return { status: 'side', note: 'the problem repeated' };
+      return sameExpr(P.expr, L) ? { status: 'ok', as: L } : { status: 'wrong', reason: 'not-equivalent', as: L };
+    }
     if (L.kind === 'statement' && !L.special && L.parts.length === 1 && isEquationOnly(L)) {
       var sides = L.parts[0].sides;
+      var given = sides.map(function (ex) { return isGivenExpr(P, ex); });
+      if (given.every(Boolean)) given = null;
+      var last = sides.length - 1;
+      while (given && given[last]) last--;
       for (var i = 0; i < sides.length; i++) {
+        if (given && given[i]) continue;
         if (!sameExpr(P.expr, sides[i])) {
           if (!P.numeric && L.vars.length === 0) return stmtTruth(L, 0) ? { status: 'side', note: 'side calculation' } : { status: 'wrong', reason: 'false-arithmetic', as: L };
           return { status: 'wrong', reason: 'not-equivalent', as: sides[i], badSide: i };
         }
       }
-      return { status: 'ok', as: sides[sides.length - 1] };
+      return { status: 'ok', as: sides[last] };
     }
     return { status: 'wrong', reason: 'changed-type', as: L };
   }
@@ -5292,7 +5304,7 @@ StepCheckBoot.add("engine.js", (function () {
       }
       r.normalized = L.normalized;
       var j = L.kind === 'prime' ? judgePrimeLine(P, L, lastOk) :
-        P.kind === 'expr' ? judgeExprLine(P, L) : judgeStatementLine(P, L, lastFull, i === lastIdx);
+        P.kind === 'expr' ? judgeExprLine(P, L, i === lastIdx) : judgeStatementLine(P, L, lastFull, i === lastIdx);
       if (L.kind === 'prime' && !j.product) r.claim = 'prime';
       r.status = j.status;
       if (j.note) r.note = j.note;
