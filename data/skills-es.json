@@ -29,7 +29,7 @@
  },
  "found-powers": {
   "name": "Calcular potencias con exponente entero, también con bases negativas",
-  "studentDescription": "Halla el valor de una potencia, como 2^5. Fíjate que (−3)^2 y −3^2 son distintos."
+  "studentDescription": "Halla el valor de una potencia, como 2⁵. Fíjate que (−3)² y −3² son distintos."
  },
  "found-perfect-square-roots": {
   "name": "Hallar raíces cuadradas de cuadrados perfectos",
@@ -41,11 +41,11 @@
  },
  "found-order-of-operations": {
   "name": "Usar el orden de las operaciones en una expresión numérica",
-  "studentDescription": "Resuelve una expresión con números en el orden correcto, como 8 − 2 × 3 + 4^2."
+  "studentDescription": "Resuelve una expresión con números en el orden correcto, como 8 − 2 × 3 + 4²."
  },
  "found-evaluate-expression": {
   "name": "Evaluar una expresión algebraica con valores dados",
-  "studentDescription": "Pon un número en lugar de la letra y halla el valor, como 3x^2 − 5x cuando x = −2."
+  "studentDescription": "Pon un número en lugar de la letra y halla el valor, como 3x² − 5x cuando x = −2."
  },
  "found-write-expression": {
   "name": "Traducir una frase en palabras a una expresión algebraica",

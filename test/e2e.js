@@ -7201,6 +7201,21 @@ async function fixes2026Words(browser) {
     ok('fix 9a-10 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 9a-17: a skill's description writes a number power raised (4², 3x²), as the rest of the page does, never "^2"
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, lang === 'es' ? { query: '?lang=es' } : {});
+    await page.click('#view-tab-tree');
+    await treeShow(page, 'found-order-of-operations');
+    await treeOpen(page, 'found-order-of-operations');
+    await page.waitForSelector('#tree-desc');
+    const desc = await text(page, '#tree-desc');
+    ok('fix 9a-17 (' + lang + '): the order-of-operations description reads "8 − 2 × 3 + 4²", with no "^"', desc.includes('8 − 2 × 3 + 4²') && !desc.includes('^'), desc);
+    const MAPS = lang === 'en' ? require('../data/skills.json').map((x) => [x.id, x.studentDescription || '']) : Object.entries(require('../data/skills-es.json')).map(([id, x]) => [id, x.studentDescription || '']);
+    const num = MAPS.filter(([, d]) => /[\d)]\^\d/.test(d) || /(^|[^\w−])-\d/.test(d));
+    ok('fix 9a-17 (' + lang + '): no skill description writes a number power with "^" or a minus as a hyphen', num.length === 0, num.map((x) => x[0]).join(', '));
+    ok('fix 9a-17 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // a11y: one block per fix of the "a11y" group (E2E_ONLY=fixes-a11y runs it alone)

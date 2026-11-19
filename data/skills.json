@@ -218,7 +218,7 @@
       "NY-7.NS.2"
     ],
     "codeCheck": false,
-    "studentDescription": "Find the value of a power, like 2^5. Notice that (−3)^2 and −3^2 are different.",
+    "studentDescription": "Find the value of a power, like 2⁵. Notice that (−3)² and −3² are different.",
     "prerequisites": [
       "found-integer-mult-div"
     ],
@@ -309,7 +309,7 @@
       "NY-6.EE.2c"
     ],
     "codeCheck": false,
-    "studentDescription": "Work out a number expression in the right order, like 8 − 2 × 3 + 4^2.",
+    "studentDescription": "Work out a number expression in the right order, like 8 − 2 × 3 + 4².",
     "prerequisites": [
       "found-powers"
     ],
@@ -338,7 +338,7 @@
       "NY-7.NS.3"
     ],
     "codeCheck": false,
-    "studentDescription": "Put a number in for the letter and find the value, like 3x^2 − 5x when x = −2.",
+    "studentDescription": "Put a number in for the letter and find the value, like 3x² − 5x when x = −2.",
     "prerequisites": [
       "found-order-of-operations"
     ],
