@@ -13729,9 +13729,9 @@
    ],
    "category": "S",
    "kind": "plain",
-   "text": "A scatter plot of the price of a snack, x, and snacks sold, y, has the points (1, 45), (2, 45), (3, 37), (4, 37), (5, 29), (6, 30). Which describes the plot? (A) a strong positive association (B) a strong negative association (C) proof that more x makes y go down (D) a weak association, because y goes down [es] Un diagrama de dispersión de el precio de una merienda, x, y meriendas vendidas, y, tiene los puntos (1, 45), (2, 45), (3, 37), (4, 37), (5, 29), (6, 30). ¿Qué describe el diagrama? (A) una asociación positiva fuerte (B) una asociación negativa fuerte (C) una demostración de que más x hace bajar y (D) una asociación débil, porque y baja [key B] [skill stat-scatter-association] [tag A association-sign] [tag C correlation-as-cause] [tag D r-sign-strength]",
+   "text": "A scatter plot of the price of a snack, x, and snacks sold, y, has the points (1, 45), (2, 45), (3, 37), (4, 37), (5, 29), (6, 30). Which describes the plot? (A) a strong positive association (B) a strong negative association (C) proof that more x makes y go down (D) a weak association, because y goes down [es] Un diagrama de dispersión del precio de una merienda, x, y meriendas vendidas, y, tiene los puntos (1, 45), (2, 45), (3, 37), (4, 37), (5, 29), (6, 30). ¿Qué describe el diagrama? (A) una asociación positiva fuerte (B) una asociación negativa fuerte (C) una demostración de que más x hace bajar y (D) una asociación débil, porque y baja [key B] [skill stat-scatter-association] [tag A association-sign] [tag C correlation-as-cause] [tag D r-sign-strength]",
    "story": "A scatter plot of the price of a snack, x, and snacks sold, y, has the points (1, 45), (2, 45), (3, 37), (4, 37), (5, 29), (6, 30). Which describes the plot?",
-   "storyEs": "Un diagrama de dispersión de el precio de una merienda, x, y meriendas vendidas, y, tiene los puntos (1, 45), (2, 45), (3, 37), (4, 37), (5, 29), (6, 30). ¿Qué describe el diagrama?",
+   "storyEs": "Un diagrama de dispersión del precio de una merienda, x, y meriendas vendidas, y, tiene los puntos (1, 45), (2, 45), (3, 37), (4, 37), (5, 29), (6, 30). ¿Qué describe el diagrama?",
    "choices": [
     {
      "text": "a strong positive association",

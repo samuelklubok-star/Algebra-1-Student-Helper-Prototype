@@ -175,7 +175,7 @@ add({ id: 'correlation-r-mc', part: 1, skills: ['stat-correlation-r'], count: 3,
 add({ id: 'scatter-association', part: 1, skills: ['stat-scatter-association'], count: 3, make(r) {
   const pts = scatter(r, true), P = pts.map(([x, y]) => pt(x, y)).join(', '), what = pick(r, [['hours of practice', 'mistakes made', 'horas de práctica', 'errores'], ['the price of a snack', 'snacks sold', 'el precio de una merienda', 'meriendas vendidas'], ['the age of a phone', 'its value', 'la edad de un teléfono', 'su valor']]);
   if (pearson(pts) > -0.85) return null;
-  return ask(r, { stem: 'A scatter plot of ' + what[0] + ', x, and ' + what[1] + ', y, has the points ' + P + '. Which describes the plot?', stemEs: 'Un diagrama de dispersión de ' + what[2] + ', x, y ' + what[3] + ', y, tiene los puntos ' + P + '. ¿Qué describe el diagrama?', skill: 'stat-scatter-association',
+  return ask(r, { stem: 'A scatter plot of ' + what[0] + ', x, and ' + what[1] + ', y, has the points ' + P + '. Which describes the plot?', stemEs: 'Un diagrama de dispersión ' + (what[2].indexOf('el ') === 0 ? 'del ' + what[2].slice(3) : 'de ' + what[2]) + ', x, y ' + what[3] + ', y, tiene los puntos ' + P + '. ¿Qué describe el diagrama?', skill: 'stat-scatter-association',
     key: { en: 'a strong negative association', es: 'una asociación negativa fuerte' },
     wrong: [{ en: 'a strong positive association', es: 'una asociación positiva fuerte', tag: 'association-sign' }, { en: 'a weak association, because y goes down', es: 'una asociación débil, porque y baja', tag: 'r-sign-strength' },
       { en: 'proof that more x makes y go down', es: 'una demostración de que más x hace bajar y', tag: 'correlation-as-cause' }],
