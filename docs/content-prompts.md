@@ -6,7 +6,9 @@ and extended to every other unit (part 2). Everything below is run by `node scri
 `data/problems-pool.json`, `data/diagnostic-items.json`, `data/examples-pool.json`, `docs/content-report.md` and
 `content/REPORT.md`; `test/content.js` and `test/examples.js` check the result on every `npm test`. The templates are
 `scripts/content-templates.js` (part 1) and `scripts/content-templates-part2.js`, `-part2-quad.js` and `-part2-rest.js`
-(part 2: number, expressions, quadratics; systems, exponential, sequences, linear functions, functions, statistics).
+(part 2: number, expressions, quadratics; systems, exponential, sequences, linear functions, functions, statistics), and
+`scripts/content-templates-part3-ext*.js` and `scripts/content-templates-part4-ext*.js` (the 49 skills filled in Parts 3
+and 4: `FILL` in `scripts/content-gen.js`, each drawn last from its own random stream).
 
 ## What every skill gets
 
