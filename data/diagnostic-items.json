@@ -201,9 +201,21 @@
   },
   {
    "skill": "found-fraction-add-sub",
+   "text": "Simplify 1/5 + 3/10",
+   "answer": "1/2",
+   "level": 1
+  },
+  {
+   "skill": "found-fraction-add-sub",
    "text": "Simplify 3/4 + 5/8",
    "answer": "11/8",
    "level": 2
+  },
+  {
+   "skill": "found-fraction-add-sub",
+   "text": "Simplify 1/4 + 3/8",
+   "answer": "5/8",
+   "level": 1
   },
   {
    "skill": "found-fraction-add-sub",
@@ -4441,8 +4453,20 @@
   },
   {
    "skill": "stat-mean-median",
+   "text": "Find the median of 11, 19, 9, 6, 16.",
+   "answer": "median = 11",
+   "level": 1
+  },
+  {
+   "skill": "stat-mean-median",
    "text": "Simplify (20 + 7 + 12 + 16 + 20)/5",
    "answer": "15",
+   "level": 2
+  },
+  {
+   "skill": "stat-mean-median",
+   "text": "Find the median of 39, 48, 14, 25, 45, 43, 16.",
+   "answer": "median = 39",
    "level": 2
   },
   {
@@ -4453,8 +4477,20 @@
   },
   {
    "skill": "stat-mean-median",
+   "text": "Find the median of 11, 32, 34, 25, 22, 37.",
+   "answer": "median = 28.5",
+   "level": 3
+  },
+  {
+   "skill": "stat-mean-median",
    "text": "Simplify (83 + 71 + 94 + 68)/4",
    "answer": "79",
+   "level": 1
+  },
+  {
+   "skill": "stat-mean-median",
+   "text": "Find the median of 6, 19, 14, 8, 10.",
+   "answer": "median = 10",
    "level": 1
   },
   {

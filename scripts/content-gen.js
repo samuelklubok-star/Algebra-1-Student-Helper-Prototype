@@ -342,7 +342,8 @@ unitSkills.forEach((skill) => {
   rng = FILL.includes(skill.id) ? mulberry(seedOf(skill.id)) : sharedRng;
   // a template marked itemOnly is a check-up item only, never a practice problem or a worked example (no template
   // before the fill round has the flag, so every earlier skill draws exactly as before)
-  const TpAll = TEMPLATES[skill.id], Tp = TpAll && TpAll.filter((t) => !t.itemOnly);
+  // a template marked late is drawn after every skill from a stream of its own (see LATE below), never here
+  const TpAll = TEMPLATES[skill.id] && TEMPLATES[skill.id].filter((t) => !t.late), Tp = TpAll && TpAll.filter((t) => !t.itemOnly);
   const row = { id: skill.id, name: skill.name, unit: skill.unit, support: skill.engineSupport, levels: [0, 0, 0], words: 0, items: 0, examples: 0, caught: 0, named: 0, total: 0, mistakes: {}, existing: D.base.filter((p) => (p.skills || []).includes(skill.id)).length };
   report.push(row);
   if (!Tp) { row.reason = TEMPLATES.dropped[skill.id] || 'no templates'; return; }
@@ -398,6 +399,51 @@ unitSkills.forEach((skill) => {
     else if (!(EX.dropped || []).some((d) => d.skill === skill.id)) examplesDropped.push({ skill: skill.id, reason: Tp.noExamples || 'The templates gave ' + made.length + ' of 3 examples the engine finishes in both languages.' });
   } else row.examples = EX.skills[skill.id].length;
 });
+// Templates added after the November 2026 review (`late: true`) to skills on the shared stream: drawn after every skill,
+// each skill's from its own stream (seeded by its id and ':late'), so no problem, item or example drawn before moves.
+// Their practice problems go first in their level (the page serves a skill's problems level by level, in this order;
+// the ids continue the skill's numbering), and their check-up items (from the late templates that are not stories, at
+// most half of ITEMS) alternate with the skill's earlier ones. They make no worked examples.
+unitSkills.forEach((skill) => {
+  const late = (TEMPLATES[skill.id] || []).filter((t) => t.late);
+  if (!late.length) return;
+  rng = mulberry(seedOf(skill.id + ':late'));
+  const row = report.find((r) => r.id === skill.id), mine = pool.filter((p) => p.skills[0] === skill.id), before = mine.length, added = [];
+  const accept = (c, v, tpl) => {
+    formatGuard(c, skill.id, tpl);
+    const ids = [skill.id].concat(tpl.also || []);
+    if (v.named && v.named !== 'other' && D.mistakeById(v.named) && !allowedMistakes(ids).has(v.named)) { dropped.push({ skill: skill.id, level: tpl.level, template: tpl.name, text: c.story ? c.target : c.text, why: 'the engine names ' + v.named + ', which the skill does not list' }); return false; }
+    const p = { id: 'pool-' + skill.id + '-' + (mine.length + 1), topic: tpl.topic, level: tpl.level, pool: true, skills: ids };
+    if (c.story) { p.title = c.title; p.titleEs = c.titleEs; p.story = c.story; p.storyEs = c.storyEs; p.target = c.target; } else { p.text = c.text; if (c.textEs) p.textEs = c.textEs; }
+    p.sample = c.sample; p.solution = c.solution; p.mistake = c.mistake; p.plant = v.plant; p.named = v.named;
+    mine.push(p); added.push(p);
+    row.levels[tpl.level - 1]++; row.total++; if (c.story) row.words++;
+    if (v.named === c.mistake) row.named++;
+    row.caught++;
+    row.mistakes[c.mistake] = (row.mistakes[c.mistake] || 0) + 1;
+    (tpl.moves || []).forEach((m) => { byMove[m] = (byMove[m] || 0) + 1; });
+  };
+  for (let level = 1; level <= 3; level++) {
+    const tpls = late.filter((t) => t.level === level && !t.itemOnly);
+    if (tpls.length) tryTemplates(tpls, tpls.length, accept, skill.id);
+  }
+  // each added problem goes in front of the first problem of its level drawn before (or after the skill's last one)
+  added.forEach((p) => {
+    const first = pool.findIndex((q) => q.skills[0] === skill.id && q.level === p.level && mine.indexOf(q) < before);
+    const last = pool.reduce((k, q, i) => (q.skills[0] === skill.id ? i : k), -1);
+    pool.splice(first >= 0 ? first : last + 1, 0, p);
+  });
+  const plain = late.filter((t) => !t.word), lateItems = [];
+  if (plain.length) {
+    tryTemplates(plain, Math.min(ITEMS / 2, 2 * plain.length), (c, v, tpl) => {
+      lateItems.push({ skill: skill.id, text: c.text, answer: v.P.kind === 'system' ? v.P.answerText : c.solution[c.solution.length - 1], level: tpl.level });
+      row.items++;
+    }, skill.id + ' (items)');
+    // the j-th added item goes right after the skill's j-th earlier item
+    const at = items.reduce((a, it, i) => (it.skill === skill.id ? a.concat(i) : a), []);
+    lateItems.slice().reverse().forEach((it, r) => { const j = lateItems.length - 1 - r; items.splice(j < at.length ? at[j] + 1 : (at.length ? at[at.length - 1] + 1 : items.length), 0, it); });
+  }
+});
 Object.keys(TEMPLATES.dropped).forEach((id) => { if (!EX.skills[id] && !(EX.dropped || []).some((d) => d.skill === id)) examplesDropped.push({ skill: id, reason: TEMPLATES.dropped[id] }); });
 
 // ---------------------------------------------------------------- output
@@ -451,7 +497,7 @@ md += '10. **Vertex form** (done in Part 3, item 10: the `vertex-form` and `vert
 md += '11. **Exponential expressions as answers** (done in Part 3, item 11: the `expwrite` kind). Opened `exp-write-points` and `seq-geom-write`.\n';
 md += '12. **Function notation and transformations** (done in Part 3, item 12: the `func` kind). Opened `func-transform-vertical`, `func-transform-horizontal` and `func-transform-stretch`, and `func-evaluate` reads f(x) form; the effect on a graph is still a sentence (9) or a picture (6).\n';
 md += '14. **Factored answer text**: a Factor problem whose answer is a common factor times a polynomial (16x + 12 → 4(4x + 3)), a cubic or a quadratic in form (x⁴ + 6x² + 5) shows the polynomial itself as its answer in the teacher view and to the leak guard; write the factored form instead. Tidies the teacher view for `expr-factor-gcf`, `expr-factor-completely` and `expr-factor-structure`.\n';
-md += '13. **Data lists** (done in Part 4, item 13: the `data` kind). A list of numbers or (x, y) pairs and a statistic: the mean, median, mode, range, quartiles (TI-84 / Regents: the median left out of both halves), IQR, five-number summary, sample or population standard deviation, a count, r and the association, in English and Spanish, rounded as the problem says; the page draws the plot a problem names, never marking an answer. Opened `stat-dot-plot-histogram`, `stat-five-number-iqr`, `stat-box-plot`, `stat-std-dev`, `stat-scatter-association` and `stat-correlation-r`, and `stat-mean-median` reads its median half (its practice stays the mean arithmetic).\n';
+md += '13. **Data lists** (done in Part 4, item 13: the `data` kind). A list of numbers or (x, y) pairs and a statistic: the mean, median, mode, range, quartiles (TI-84 / Regents: the median left out of both halves), IQR, five-number summary, sample or population standard deviation, a count, r and the association, in English and Spanish, rounded as the problem says; the page draws the plot a problem names, never marking an answer. Opened `stat-dot-plot-histogram`, `stat-five-number-iqr`, `stat-box-plot`, `stat-std-dev`, `stat-scatter-association` and `stat-correlation-r`, and `stat-mean-median` reads its median half (since the November 2026 review its practice problems and check-up items ask for medians too, review 4a-12).\n';
 fs.writeFileSync(path.join(ROOT, 'docs', 'content-report.md'), md);
 
 // content/REPORT.md (part 2): counts, the unverifiable, mistake ids, coverage, a random sample, every hint and example text

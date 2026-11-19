@@ -174,7 +174,7 @@ What a skill includes or leaves out, merges and splits, and code choices worth a
 | Quadratics | Find the axis of symmetry and the vertex from standard form<br><sub>`quad-axis-vertex`</sub> | Use x = −b/(2a) to find the axis of symmetry. Then put that x into the function to get the y-value of the vertex. | Write a polynomial in standard form and name its parts; Evaluate a function at a given input from a rule, table, or graph; Multiply and divide fractions | AI-F.IF.8a | Common: Lost or changed a negative sign; Arithmetic slip; Used b instead of −b in the quadratic formula; Squared a negative without parentheses (−3² instead of (−3)²); Equation doesn’t match the story<br>Checker: partial |  |
 | Quadratics | Graph a quadratic function and label its key features<br><sub>`quad-graph-features`</sub> | Plot the vertex, the zeros, and the y-intercept, then draw a smooth U shape through them. Mark the axis of symmetry down the middle. | Find the axis of symmetry and the vertex from standard form; Connect zeros, factors, and x-intercepts of a quadratic function | AI-F.IF.7a | Common: Lost or changed a negative sign; Arithmetic slip; Mixed up the x-intercept and the y-intercept; Read the vertex with the sign of h flipped<br>Planned: Mixed up whether the parabola opens up or down (minimum vs. maximum)<br>Checker: checkable |  |
 
-## Practice problems and their skills (1342)
+## Practice problems and their skills (1351)
 
 Each practice problem is tagged with the skill it exists to practice (main skill), then any other skills its correct solution uses that aren't already prerequisites of the main skill. Check that the main skill is right and nothing important is missing.
 
@@ -280,6 +280,7 @@ Each practice problem is tagged with the skill it exists to practice (main skill
 | Part of an hour (word problem)<br><sub>`pool-found-gcf-7`</sub> | Find the greatest common factor and use it to simplify a fraction <sub>`found-gcf`</sub> | — |  |
 | Simplify 54/72<br><sub>`pool-found-gcf-8`</sub> | Find the greatest common factor and use it to simplify a fraction <sub>`found-gcf`</sub> | — |  |
 | Simplify 24/120<br><sub>`pool-found-gcf-9`</sub> | Find the greatest common factor and use it to simplify a fraction <sub>`found-gcf`</sub> | — |  |
+| Simplify 1/4 + 1/8<br><sub>`pool-found-fraction-add-sub-10`</sub> | Add and subtract fractions with unlike denominators <sub>`found-fraction-add-sub`</sub> | — |  |
 | Two pizzas (word problem)<br><sub>`pool-found-fraction-add-sub-1`</sub> | Add and subtract fractions with unlike denominators <sub>`found-fraction-add-sub`</sub> | — |  |
 | Simplify 5/10 + 3/10<br><sub>`pool-found-fraction-add-sub-2`</sub> | Add and subtract fractions with unlike denominators <sub>`found-fraction-add-sub`</sub> | — |  |
 | Simplify 5/8 + 1/8<br><sub>`pool-found-fraction-add-sub-3`</sub> | Add and subtract fractions with unlike denominators <sub>`found-fraction-add-sub`</sub> | — |  |
@@ -772,6 +773,8 @@ Each practice problem is tagged with the skill it exists to practice (main skill
 | Right at the boundary (word problem)<br><sub>`pool-func-piecewise-4`</sub> | Evaluate a piecewise function, including a step function <sub>`func-piecewise`</sub> | — |  |
 | Evaluate 5x − 4 for x = 5<br><sub>`pool-func-piecewise-5`</sub> | Evaluate a piecewise function, including a step function <sub>`func-piecewise`</sub> | — |  |
 | Evaluate 3x − 2 for x = 2<br><sub>`pool-func-piecewise-6`</sub> | Evaluate a piecewise function, including a step function <sub>`func-piecewise`</sub> | — |  |
+| Parking by the hour (word problem)<br><sub>`pool-func-piecewise-10`</sub> | Evaluate a piecewise function, including a step function <sub>`func-piecewise`</sub> | — |  |
+| Mailing a box (word problem)<br><sub>`pool-func-piecewise-11`</sub> | Evaluate a piecewise function, including a step function <sub>`func-piecewise`</sub> | — |  |
 | A parking fee (word problem)<br><sub>`pool-func-piecewise-7`</sub> | Evaluate a piecewise function, including a step function <sub>`func-piecewise`</sub> | — |  |
 | A parking fee (word problem)<br><sub>`pool-func-piecewise-8`</sub> | Evaluate a piecewise function, including a step function <sub>`func-piecewise`</sub> | — |  |
 | Shipping by weight (word problem)<br><sub>`pool-func-piecewise-9`</sub> | Evaluate a piecewise function, including a step function <sub>`func-piecewise`</sub> | — |  |
@@ -1036,12 +1039,18 @@ Each practice problem is tagged with the skill it exists to practice (main skill
 | A ball at a height (word problem)<br><sub>`pool-quad-create-equation-7`</sub> | Write a quadratic equation or function for a real-world situation <sub>`quad-create-equation`</sub> | — |  |
 | A ball at a height (word problem)<br><sub>`pool-quad-create-equation-8`</sub> | Write a quadratic equation or function for a real-world situation <sub>`quad-create-equation`</sub> | — |  |
 | A poster (word problem)<br><sub>`pool-quad-create-equation-9`</sub> | Write a quadratic equation or function for a real-world situation <sub>`quad-create-equation`</sub> | — |  |
+| Find the median of 20, 2, 5, 16, 13.<br><sub>`pool-stat-mean-median-10`</sub> | Find the mean and median of a data set <sub>`stat-mean-median`</sub> | — |  |
+| The middle number (word problem)<br><sub>`pool-stat-mean-median-11`</sub> | Find the mean and median of a data set <sub>`stat-mean-median`</sub> | — |  |
 | A test average (word problem)<br><sub>`pool-stat-mean-median-1`</sub> | Find the mean and median of a data set <sub>`stat-mean-median`</sub> | — |  |
 | Simplify (61 + 85 + 91 + 71)/4<br><sub>`pool-stat-mean-median-2`</sub> | Find the mean and median of a data set <sub>`stat-mean-median`</sub> | — |  |
 | Simplify (67 + 83 + 100 + 62)/4<br><sub>`pool-stat-mean-median-3`</sub> | Find the mean and median of a data set <sub>`stat-mean-median`</sub> | — |  |
+| Find the median of 22, 46, 23, 50, 36, 42, 10.<br><sub>`pool-stat-mean-median-12`</sub> | Find the mean and median of a data set <sub>`stat-mean-median`</sub> | — |  |
+| A week of practice (word problem)<br><sub>`pool-stat-mean-median-13`</sub> | Find the mean and median of a data set <sub>`stat-mean-median`</sub> | — |  |
 | Goals per game (word problem)<br><sub>`pool-stat-mean-median-4`</sub> | Find the mean and median of a data set <sub>`stat-mean-median`</sub> | — |  |
 | Simplify (7 + 19 + 15 + 13 + 1)/5<br><sub>`pool-stat-mean-median-5`</sub> | Find the mean and median of a data set <sub>`stat-mean-median`</sub> | — |  |
 | Simplify (5 + 20 + 20 + 6 + 14)/5<br><sub>`pool-stat-mean-median-6`</sub> | Find the mean and median of a data set <sub>`stat-mean-median`</sub> | — |  |
+| Find the median of 21, 22, 23, 35, 7, 24.<br><sub>`pool-stat-mean-median-14`</sub> | Find the mean and median of a data set <sub>`stat-mean-median`</sub> | — |  |
+| Plant heights (word problem)<br><sub>`pool-stat-mean-median-15`</sub> | Find the mean and median of a data set <sub>`stat-mean-median`</sub> | — |  |
 | Minutes of reading (word problem)<br><sub>`pool-stat-mean-median-7`</sub> | Find the mean and median of a data set <sub>`stat-mean-median`</sub> | — |  |
 | Simplify (23 + 40 + 32 + 37 + 13 + 35)/6<br><sub>`pool-stat-mean-median-8`</sub> | Find the mean and median of a data set <sub>`stat-mean-median`</sub> | — |  |
 | Simplify (27 + 13 + 12 + 27 + 24 + 23)/6<br><sub>`pool-stat-mean-median-9`</sub> | Find the mean and median of a data set <sub>`stat-mean-median`</sub> | — |  |

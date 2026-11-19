@@ -271,6 +271,23 @@ console.log(`  units: ${unitSkills.length} skills, ${complete} complete, ${[...d
   console.log(`  meaning questions: ${n} (${JSON.stringify(keyAt)} keys by letter; the key is the longest choice in ${lengthMarks.longest} and the shortest in ${lengthMarks.shortest} of ${lengthMarks.total} lists)`);
 }
 
+// ---------------------------------------------------------------- the whole skill (review 4a-12)
+// "mean and median" asks a median too (practice and check-up), the piecewise stories leave the choice of the rule to the
+// student, and the easy fractions include unlike bottoms: each served first in its level (the page serves a skill's
+// problems level by level in pool order)
+{
+  const of = (id) => POOL.problems.filter((p) => p.skills[0] === id);
+  const median = (t) => /^Find the median of /.test(t || '');
+  const mm = of('stat-mean-median');
+  ok([1, 2, 3].every((lv) => median((mm.find((p) => p.level === lv) || {}).target || (mm.find((p) => p.level === lv) || {}).text)), 'stat-mean-median: each level starts with a median problem');
+  ok(ITEMS.items.filter((it) => it.skill === 'stat-mean-median' && median(it.text)).length >= 3 && median((ITEMS.items.filter((it) => it.skill === 'stat-mean-median')[1] || {}).text), 'stat-mean-median: the check-up asks a median by its second item');
+  const pw3 = of('func-piecewise').filter((p) => p.level === 3);
+  ok(pw3[0] && pw3[0].story && !/\d\s*[+−-]\s*\d+\(/.test(pw3[0].story) && pw3.filter((p) => p.story && !/\d\s*[+−-]\s*\d+\(/.test(p.story)).length >= 2, 'func-piecewise: the first harder stories state the rule and leave the choice (no expression given)');
+  const unlike = (t) => { const m = /^Simplify (\d+)\/(\d+) [+−] (\d+)\/(\d+)$/.exec(t || ''); return !!m && m[2] !== m[4]; };
+  const fr1 = of('found-fraction-add-sub').filter((p) => p.level === 1);
+  ok(fr1.length && unlike(fr1[0].target || fr1[0].text), 'found-fraction-add-sub: the first easy problem has unlike bottoms');
+}
+
 // ---------------------------------------------------------------- deterministic, documented
 {
   const files = ['data/problems-pool.json', 'data/diagnostic-items.json', 'data/examples-pool.json', 'docs/content-report.md', 'content/REPORT.md'];

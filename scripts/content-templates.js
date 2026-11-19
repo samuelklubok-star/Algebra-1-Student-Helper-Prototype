@@ -211,6 +211,12 @@ T['found-fraction-add-sub'] = [
     return Object.assign(story('Ribbon left', 'Cinta que queda', `Mia has ${a}/${d1} yard of ribbon and uses ${b}/${d2} yard. How much ribbon is left?`, `Mia tiene ${a}/${d1} de yarda de cinta y usa ${b}/${d2} de yarda. ¿Cuánta cinta le queda?`, `Simplify ${a}/${d1} ${M} ${b}/${d2}`),
       { solution: [`${a}/${d1} ${M} ${b}/${d2}`, `${A}/${L} ${M} ${B}/${L}`, fr(A - B, L)], sample: [`${a}/${d1} ${M} ${b}/${d2}`, fr(a - b, d1 - d2 || 1)], mistake: 'add-across-fractions' });
   } },
+  // unlike bottoms at the easy level (review 4a-12): one bottom twice the other. Added late (scripts/content-gen.js draws
+  // `late` templates after every skill from their own stream, so part 1's problems stay as drawn)
+  { name: 'halves and fourths', level: 1, topic: 'number', late: true, moves: ['rewrite-form', 'add-signed'], make(r) {
+    const d1 = pick(r, [2, 3, 4, 5]), d2 = 2 * d1, a = 1, b = ri(r, 1, d2 - 1); if (gcd(b, d2) !== 1 || 2 * a + b >= d2) return null;
+    return { text: `Simplify ${a}/${d1} + ${b}/${d2}`, solution: [`${2 * a}/${d2} + ${b}/${d2}`, fr(2 * a + b, d2)], sample: [fr(a + b, d1 + d2)], mistake: 'add-across-fractions' };
+  } },
   { name: 'pizza halves', level: 1, topic: 'word', word: true, moves: ['add-signed', 'simplify-number'], make(r) {
     const d = pick(r, [6, 8]), a = ri(r, 1, 3), b = ri(r, 1, 3); if ((a + b) % 2) return null;
     return Object.assign(story('Two pizzas', 'Dos pizzas', `Sam eats ${a}/${d} of a pizza and later ${b}/${d} of the same pizza. What fraction did he eat, in simplest form?`, `Sam come ${a}/${d} de una pizza y luego ${b}/${d} de la misma pizza. ¿Qué fracción comió, en su forma más simple?`, `Simplify ${a}/${d} + ${b}/${d}`),

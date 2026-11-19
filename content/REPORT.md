@@ -10,7 +10,7 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 | `found-integer-mult-div` | foundations | 17 | 0 | 1 |
 | `found-inequality-graph` | foundations | 17 | 0 | 0 |
 | `found-gcf` | foundations | 17 | 0 | 3 |
-| `found-fraction-add-sub` | foundations | 17 | 0 | 4 |
+| `found-fraction-add-sub` | foundations | 20 | 0 | 4 |
 | `found-fraction-mult-div` | foundations | 17 | 1 | 3 |
 | `found-powers` | foundations | 17 | 0 | 10 |
 | `found-perfect-square-roots` | foundations | 17 | 0 | 1 |
@@ -64,7 +64,7 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 | `sys-linquad-solve` | systems | 20 | 0 | 4 |
 | `func-evaluate` | functions | 20 | 0 | 3 |
 | `func-avg-rate` | functions | 20 | 0 | 0 |
-| `func-piecewise` | functions | 20 | 1 | 0 |
+| `func-piecewise` | functions | 22 | 1 | 0 |
 | `linf-slope-points` | linear-functions | 20 | 6 | 0 |
 | `linf-horizontal-vertical` | linear-functions | 20 | 0 | 0 |
 | `linf-point-on-line` | linear-functions | 20 | 3 | 1 |
@@ -94,7 +94,7 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 | `quad-discriminant` | quadratics | 20 | 0 | 1 |
 | `quad-axis-vertex` | quadratics | 20 | 1 | 1 |
 | `quad-create-equation` | quadratics | 20 | 0 | 5 |
-| `stat-mean-median` | statistics | 20 | 0 | 0 |
+| `stat-mean-median` | statistics | 30 | 0 | 0 |
 | `stat-two-way-table` | statistics | 20 | 0 | 3 |
 | `stat-conditional-association` | statistics | 20 | 0 | 0 |
 | `stat-regression-line` | statistics | 20 | 0 | 2 |
@@ -157,7 +157,7 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 
 No new mistake id was added in part 2: every planted mistake is a catalog id from part 1 or earlier. Planted, by id:
 
-- `add-across-fractions`: 9
+- `add-across-fractions`: 10
 - `add-vs-multiply`: 51
 - `arithmetic`: 156
 - `association-sign`: 13
@@ -185,7 +185,7 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - `freq-vs-value`: 2
 - `growth-factor-rate`: 21
 - `histogram-bin-edge`: 6
-- `inequality-endpoint`: 37
+- `inequality-endpoint`: 39
 - `inequality-flip`: 13
 - `inequality-words`: 10
 - `input-output-swap`: 28
@@ -196,7 +196,7 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - `less-than-order`: 6
 - `like-terms-exponent`: 6
 - `lost-solution`: 13
-- `median-unsorted`: 2
+- `median-unsorted`: 8
 - `mixed-measures`: 5
 - `move-term-sign`: 65
 - `neg-b-dropped`: 8
@@ -374,61 +374,65 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - **pool-found-evaluate-expression-2** (found-evaluate-expression, level 1): Evaluate 4x + 8 for x = 5
   - solution: 4(5) + 8 → 20 + 8 → 28
   - sample with `arithmetic` at line 1: 45 + 8 → 53
-- **pool-func-transform-horizontal-1** (func-transform-horizontal, level 1): A candle is f(x) = 36 − 2x cm tall x hours after it is lit. A second candle just like it is lit 2 hours later, so its height is g(x) = f(x − 2). Write g(x). [target: f(x) = 36 − 2x and g(x) = f(x − 2). Write g(x).]
-  - solution: g(x) = 36 − 2(x − 2) → g(x) = 36 − 2x + 4 → g(x) = 40 − 2x
-  - sample with `distribute-partial` at line 2: g(x) = 36 − 2(x − 2) → g(x) = 36 − 2x − 2 → g(x) = 34 − 2x
-  - Spanish: Una vela mide f(x) = 36 − 2x cm x horas después de encenderla. Una segunda vela igual se enciende 2 horas más tarde, así que su altura es g(x) = f(x − 2). Escribe g(x).
-- **pool-linf-slope-points-8** (linf-slope-points, level 3): A line passes through (−1, −3) and (3, 0). Find its slope: the change in y over the change in x. [target: Simplify (0 − (−3))/(3 − (−1))]
-  - solution: (0 − (−3))/(3 − (−1)) → 3/4
-  - sample with `sign-slip` at line 2: (0 − (−3))/(3 − (−1)) → 9/4
-  - Spanish: Una recta pasa por (−1, −3) y (3, 0). Halla su pendiente: el cambio en y entre el cambio en x.
+- **pool-func-transform-vertical-10** (func-transform-vertical, level 1): A plant is f(x) = 4x + 9 cm tall after x weeks. A second plant is always 2 cm taller, so its height is g(x) = f(x) + 2. Write g(x). [target: f(x) = 4x + 9 and g(x) = f(x) + 2. Write g(x).]
+  - solution: g(x) = 4x + 9 + 2 → g(x) = 4x + 11
+  - sample with `sign-slip` at line 2: g(x) = 4x + 9 + 2 → g(x) = 4x + 7
+  - Spanish: Una planta mide f(x) = 4x + 9 cm después de x semanas. Una segunda planta siempre mide 2 cm más, así que su altura es g(x) = f(x) + 2. Escribe g(x).
+- **pool-linf-slope-points-9** (linf-slope-points, level 3): A ride of 5 miles costs $11 and a ride of 9 miles costs $17. Find the cost per mile: the change in cost over the change in miles. [target: Simplify (17 − 11)/(9 − 5)]
+  - solution: (17 − 11)/(9 − 5) → 6/4 → 1.5
+  - sample with `arithmetic` at line 2: (17 − 11)/(9 − 5) → 6/9
+  - Spanish: Un viaje de 5 millas cuesta $11 y uno de 9 millas cuesta $17. Halla el costo por milla: el cambio en costo entre el cambio en millas.
 - **pool-found-perfect-square-roots-3** (found-perfect-square-roots, level 1): Simplify √121
   - solution: 11
   - sample with `arithmetic` at line 1: 60.5
-- **pool-lin-interpret-solution-3** (lin-interpret-solution, level 1): A field trip costs $100 for the bus plus $10 per student, and this trip cost $300. Let s be the students. How many went, and what does s count? [target: Solve 100 + 10s = 300]
-  - solution: 100 + 10s = 300 → 10s = 200 → s = 20
-  - sample with `inverse-operation` at line 3: 100 + 10s = 300 → 10s = 200 → s = 190
-  - Spanish: Una excursión cuesta $100 por el autobús más $10 por estudiante, y esta excursión costó $300. Sea s los estudiantes. ¿Cuántos fueron, y qué cuenta s?
-- **pool-quad-factor-gcf-3** (quad-factor-gcf, level 1): Solve 5x² + 15x = 0
-  - solution: 5x(x + 3) = 0 → x = 0 or x = −3
-  - sample with `lost-solution` at line 1: 5x + 15 = 0 → x = −3
-- **pool-expr-interpret-context-8** (expr-interpret-context, level 3): A pool holds 60 − 9t liters after t minutes of draining. What does 60 mean? (A) the minutes it takes to drain (B) the liters in the pool at the start (C) the liters that drain out each minute (D) the liters left after one minute [es] Una piscina tiene 60 − 9t litros después de t minutos de vaciarse. ¿Qué significa 60? (A) los minutos que tarda en vaciarse (B) los litros de la piscina al principio (C) los litros que salen cada minuto (D) los litros que quedan después de un minuto [key B] [skill expr-interpret-context] [tag C rate-start-swap]
-  - solution: B
-  - sample with `rate-start-swap` at line 1: C
-- **pool-expr-square-binomial-5** (expr-square-binomial, level 2): Simplify (x − 7)²
-  - solution: (x − 7)(x − 7) → x² − 14x + 49
-  - sample with `sign-slip` at line 2: (x − 7)(x − 7) → x² − 14x − 49
-- **pool-func-domain-range-3** (func-domain-range, level 1): The graph of f is the segment from (−2, 3) to (2, −2), with closed dots at both ends. State the domain and range.
-  - solution: domain: −2 ≤ x ≤ 2 → range: −2 ≤ y ≤ 3 → domain: −2 ≤ x ≤ 2; range: −2 ≤ y ≤ 3
-  - sample with `inequality-endpoint` at line 1: domain: −2 < x ≤ 2
-- **pool-quad-formula-irrational-2** (quad-formula-irrational, level 1): Solve x² + 3x − 3 = 0
-  - solution: x = (−3 ± √(3² − 4(1)(−3)))/(2(1)) → x = (−3 ± √21)/2
-  - sample with `neg-b-dropped` at line 1: x = (3 ± √(3² − 4(1)(−3)))/(2(1))
-- **pool-sys-elimination-9** (sys-elimination, level 3): Solve the system: 2x + 3y = 16 and 3x − 2y = 11
-  - solution: 4x + 6y = 32 → 9x − 6y = 33 → 13x = 65 → x = 5 → 2(5) + 3y = 16 → 3y = 6 → y = 2
-  - sample with `sign-slip` at line 3: 4x + 6y = 32 → 9x − 6y = 33 → 13x = −1
-- **pool-sys-number-of-solutions-6** (sys-number-of-solutions, level 2): Solve the system: y = 2x + 2 and 3y − 6x = 6
-  - solution: 3(2x + 2) − 6x = 6 → 6x + 6 − 6x = 6 → 6 = 6 → infinitely many solutions
-  - sample with `special-case-mixup` at line 4: 3(2x + 2) − 6x = 6 → 6x + 6 − 6x = 6 → 6 = 6 → no solution
-- **pool-expr-exp-rewrite-4** (expr-exp-rewrite, level 2): A rumor doubles 4 times each day for 2 days. Write (2⁴)² as one power, then as a number. [target: Simplify (2⁴)²]
-  - solution: (2⁴)² → 2^8 → 256
-  - sample with `exponent-rules` at line 2: (2⁴)² → 2^6 → 64
-  - Spanish: Un rumor se duplica 4 veces cada día durante 2 días. Escribe (2⁴)² como una sola potencia y luego como número.
-- **pool-found-plot-points-2** (found-plot-points, level 1): Plot the point that is 7 units to the right of the origin and 1 unit up.
-  - solution: (7, 1)
-  - sample with `coordinates-swapped` at line 1: (1, 7)
-- **pool-lin-special-cases-6** (lin-special-cases, level 2): Solve 3(x + 6) = 3x + 7
-  - solution: 3x + 18 = 3x + 7 → 18 = 7 → no solution
-  - sample with `special-case-mixup` at line 3: 3x + 18 = 3x + 7 → 18 = 7 → all real numbers
-- **pool-func-avg-rate-5** (func-avg-rate, level 2): Simplify (22 − 34)/(4 − 1)
-  - solution: −12/3 → −4
-  - sample with `sign-slip` at line 1: 12/3 → 4
-- **pool-func-domain-context-5** (func-domain-context, level 2): A movie lasts 8 minutes. Let s(t) be the scenes shown after t minutes. What is a sensible domain? (A) all the numbers from −8 to 8 (B) only the whole numbers from 1 to 8 (C) all the numbers greater than 8 (D) all the numbers from 0 to 8 [es] Una película dura 8 minutos. Sea s(t) las escenas mostradas después de t minutos. ¿Cuál es un dominio razonable? (A) todos los números de −8 a 8 (B) solo los números enteros de 1 a 8 (C) todos los números mayores que 8 (D) todos los números de 0 a 8 [key D] [skill func-domain-context] [tag A non-viable-answer] [tag C non-viable-answer]
-  - solution: D
+- **pool-lin-interpret-solution-4** (lin-interpret-solution, level 2): A taxi costs $12 plus $2 a mile. Let m be the miles. How many miles does $26 buy? Say what the answer means (a distance, not dollars). [target: Solve 12 + 2m = 26]
+  - solution: 12 + 2m = 26 → 2m = 14 → m = 7
+  - sample with `move-term-sign` at line 2: 12 + 2m = 26 → 2m = 38
+  - Spanish: Un taxi cuesta $12 más $2 por milla. Sea m las millas. ¿Cuántas millas compran $26? Di qué significa la respuesta (una distancia, no dólares).
+- **pool-quad-factor-gcf-5** (quad-factor-gcf, level 2): Solve 4x² − 4x − 8 = 0
+  - solution: 4(x² − x − 2) = 0 → 4(x + 1)(x − 2) = 0 → x = −1 or x = 2
+  - sample with `extra-solution` at line 3: 4(x² − x − 2) = 0 → 4(x + 1)(x − 2) = 0 → x = 4 or x = −1 or x = 2
+- **pool-expr-interpret-context-5** (expr-interpret-context, level 2): A plant is 56 + 12w centimeters tall after w weeks. What does 56 mean? (A) the height of the plant after a week (B) the centimeters it grows each week (C) the height of the plant at the start (D) the number of weeks it has grown [es] Una planta mide 56 + 12w centímetros después de w semanas. ¿Qué significa 56? (A) la altura de la planta después de una semana (B) los centímetros que crece cada semana (C) la altura de la planta al principio (D) el número de semanas que ha crecido [key C] [skill expr-interpret-context] [tag B rate-start-swap]
+  - solution: C
+  - sample with `rate-start-swap` at line 1: B
+- **pool-expr-square-binomial-7** (expr-square-binomial, level 3): A square has sides of (2x + 5) meters, where x is a number. Write its area with no parentheses. [target: Simplify (2x + 5)²]
+  - solution: (2x + 5)² → (2x + 5)(2x + 5) → 4x² + 20x + 25
+  - sample with `exponent-rules` at line 3: (2x + 5)² → (2x + 5)(2x + 5) → 2x² + 20x + 25
+  - Spanish: Un cuadrado tiene lados de (2x + 5) metros, donde x es un número. Escribe su área sin paréntesis.
+- **pool-func-domain-range-1** (func-domain-range, level 1): A hiker walks for 3 hours. The graph of her height h, in meters, is the segment from (0, 200) to (3, 600), with closed dots at both ends. State the domain and range. [target: The graph of f is the segment from (0, 200) to (3, 600), with closed dots at both ends. State the domain and range.]
+  - solution: domain: 0 ≤ x ≤ 3 → domain: 0 ≤ x ≤ 3; range: 200 ≤ y ≤ 600
+  - sample with `input-output-swap` at line 1: domain: 200 ≤ x ≤ 600
+  - Spanish: Una excursionista camina 3 horas. La gráfica de su altura h, en metros, es el segmento de (0, 200) a (3, 600), con puntos cerrados en los dos extremos. Da el dominio y el rango.
+- **pool-quad-formula-irrational-5** (quad-formula-irrational, level 2): Solve x² − 8x + 13 = 0
+  - solution: x = (8 ± √((−8)² − 4(1)(13)))/(2(1)) → x = (8 ± √12)/2 → x = (8 ± 2√3)/2 → x = 4 ± √3
+  - sample with `divide-one-term` at line 4: x = (8 ± √((−8)² − 4(1)(13)))/(2(1)) → x = (8 ± √12)/2 → x = (8 ± 2√3)/2 → x = 4 ± 2√3
+- **pool-sys-number-of-solutions-3** (sys-number-of-solutions, level 1): Solve the system: y = 4x + 5 and y = 4x + 10
+  - solution: 4x + 5 = 4x + 10 → 5 = 10 → no solution
+  - sample with `special-case-mixup` at line 3: 4x + 5 = 4x + 10 → 5 = 10 → infinitely many solutions
+- **pool-sys-number-of-solutions-9** (sys-number-of-solutions, level 3): Solve the system: 4x + 2y = 5 and 16x + 8y = 20
+  - solution: 16x + 8y = 20 → 0 = 0 → infinitely many solutions
+  - sample with `special-case-mixup` at line 3: 16x + 8y = 20 → 0 = 0 → no solution
+- **pool-expr-exp-rewrite-6** (expr-exp-rewrite, level 2): Simplify (2³)²
+  - solution: 2^6 → 64
+  - sample with `exponent-rules` at line 1: 2^5 → 32
+- **pool-stat-regression-line-8** (stat-regression-line, level 3): Evaluate 50 − 1.5x for x = 12
+  - solution: 50 − 1.5(12) → 50 − 18 → 32
+  - sample with `order-of-operations` at line 2: 50 − 1.5(12) → 48.5(12) → 582
+- **pool-lin-special-cases-7** (lin-special-cases, level 3): Tank A holds 27 liters and tank B holds 48 liters. Both gain 6 liters a minute. Let t be the minutes. When do they hold the same amount? [target: Solve 27 + 6t = 48 + 6t]
+  - solution: 27 + 6t = 48 + 6t → 27 = 48 → no solution
+  - sample with `special-case-mixup` at line 3: 27 + 6t = 48 + 6t → 27 = 48 → all real numbers
+  - Spanish: El tanque A tiene 27 litros y el tanque B tiene 48 litros. Los dos ganan 6 litros por minuto. Sea t los minutos. ¿Cuándo tienen la misma cantidad?
+- **pool-func-avg-rate-7** (func-avg-rate, level 3): A function has f(2) = 3 and f(6) = 6. Find the average rate of change from x = 2 to x = 6, in lowest terms. [target: Simplify (6 − 3)/(6 − 2)]
+  - solution: (6 − 3)/(6 − 2) → 3/4
+  - sample with `arithmetic` at line 2: (6 − 3)/(6 − 2) → 4/3
+  - Spanish: Una función tiene f(2) = 3 y f(6) = 6. Halla la tasa de cambio promedio de x = 2 a x = 6, en su forma más simple.
+- **pool-func-domain-context-3** (func-domain-context, level 1): A school orders T-shirts for a club of 70 students. Let c(n) be the cost of n shirts. Which input makes sense? (A) n = 7.5 shirts (B) n = 145 shirts (C) n = 28 shirts (D) n = −28 shirts [es] Una escuela pide camisetas para un club de 70 estudiantes. Sea c(n) el costo de n camisetas. ¿Qué entrada tiene sentido? (A) n = 7.5 camisetas (B) n = 145 camisetas (C) n = 28 camisetas (D) n = −28 camisetas [key C] [skill func-domain-context] [tag A non-viable-answer] [tag B non-viable-answer] [tag D non-viable-answer]
+  - solution: C
   - sample with `non-viable-answer` at line 1: A
-- **pool-expr-factor-trinomial-8** (expr-factor-trinomial, level 3): Factor x² + x + 3
-  - solution: prime
-  - sample with `factoring` at line 1: (x + 1)(x + 3)
+- **pool-expr-factor-dos-1** (expr-factor-dos, level 1): A square x inches on a side has a 2-inch square cut out, leaving an area of x² − 4. Write that area as a product of two binomials. [target: Factor x² − 4]
+  - solution: x² − 4 → (x + 2)(x − 2)
+  - sample with `sign-slip` at line 2: x² − 4 → (x − 2)(x − 2)
+  - Spanish: A un cuadrado de x pulgadas de lado se le recorta un cuadrado de 2 pulgadas, y queda un área de x² − 4. Escribe esa área como el producto de dos binomios.
 - **pool-stat-shape-center-1** (stat-shape-center, level 1): Lena's quiz scores out of 10 are 2, 8, 7, 7, 9, 7. Which center describes them best, the mean or the median? [target: The data is 2, 8, 7, 7, 9, 7. Which center is best, the mean or the median?]
   - solution: median
   - sample with `other` at line 1: mean
@@ -439,12 +443,13 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - **pool-stat-interpret-slope-intercept-8** (stat-interpret-slope-intercept, level 3): A line of best fit for hours studied, x, and test score, y, is y = 4.4x + 55. What does 4.4 mean? (A) each extra hour of study goes with about 55 more points (B) a student who studies 0 hours scores about 4.4 points (C) each extra hour of study goes with about 4.4 more points (D) a typical student studies about 4.4 hours for the test [es] Una recta de mejor ajuste para las horas de estudio, x, y la nota del examen, y, es y = 4.4x + 55. ¿Qué significa 4.4? (A) cada hora más de estudio va con unos 55 puntos más (B) un estudiante que estudia 0 horas saca unos 4.4 puntos (C) cada hora más de estudio va con unos 4.4 puntos más (D) un estudiante típico estudia unas 4.4 horas para el examen [key C] [skill stat-interpret-slope-intercept] [tag B rate-start-swap]
   - solution: C
   - sample with `rate-start-swap` at line 1: B
-- **pool-expr-exp-rewrite-9** (expr-exp-rewrite, level 3): Simplify 2^5/2³
-  - solution: 2² → 4
-  - sample with `exponent-rules` at line 1: 2^8 → 256
-- **pool-linf-horizontal-vertical-9** (linf-horizontal-vertical, level 3): Simplify (50 − 50)/(8 − 2)
-  - solution: 0/6 → 0
-  - sample with `arithmetic` at line 1: 50/6
+- **pool-sys-substitution-2** (sys-substitution, level 1): Solve the system: y = 4x + 1 and 2x + 2y = 32
+  - solution: 2x + 2(4x + 1) = 32 → 10x + 2 = 32 → 10x = 30 → x = 3 → y = 4(3) + 1 → y = 13
+  - sample with `distribute-partial` at line 2: 2x + 2(4x + 1) = 32 → 10x + 1 = 32
+- **pool-linf-point-on-line-1** (linf-point-on-line, level 1): Is (1, 0) on the line y = 3x − 1? Find y when x = 1, then compare it with 0. [target: Evaluate 3x − 1 for x = 1]
+  - solution: 3(1) − 1 → 2
+  - sample with `sign-slip` at line 2: 3(1) − 1 → 4
+  - Spanish: ¿Está (1, 0) en la recta y = 3x − 1? Halla y cuando x = 1 y luego compáralo con 0.
 - **pool-found-fraction-mult-div-3** (found-fraction-mult-div, level 1): Simplify (1/5) · (4/5)
   - solution: 4/25
   - sample with `arithmetic` at line 1: 1/2

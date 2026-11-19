@@ -787,6 +787,26 @@
    "named": "arithmetic"
   },
   {
+   "id": "pool-found-fraction-add-sub-10",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "found-fraction-add-sub"
+   ],
+   "text": "Simplify 1/4 + 1/8",
+   "sample": [
+    "1/6"
+   ],
+   "solution": [
+    "2/8 + 1/8",
+    "3/8"
+   ],
+   "mistake": "add-across-fractions",
+   "plant": 0,
+   "named": "add-across-fractions"
+  },
+  {
    "id": "pool-found-fraction-add-sub-1",
    "topic": "word",
    "level": 1,
@@ -12077,6 +12097,60 @@
    "named": "sign-slip"
   },
   {
+   "id": "pool-func-piecewise-10",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-piecewise"
+   ],
+   "title": "Parking by the hour",
+   "titleEs": "Estacionar por hora",
+   "story": "A lot charges $5 for the first hour and $3 for each extra hour or part of an hour. Ana parks for 6 hours and 30 minutes. What is her fee?",
+   "storyEs": "Un estacionamiento cobra $5 por la primera hora y $3 por cada hora extra o fracción. Ana se estaciona 6 horas y 30 minutos. ¿Cuánto paga?",
+   "target": "Simplify 5 + 3(7 − 1)",
+   "sample": [
+    "5 + 3(7 − 1)",
+    "5 + 3(5)",
+    "20"
+   ],
+   "solution": [
+    "5 + 3(7 − 1)",
+    "5 + 3(6)",
+    "23"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-func-piecewise-11",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-piecewise"
+   ],
+   "title": "Mailing a box",
+   "titleEs": "Enviar una caja",
+   "story": "Shipping costs $4 for the first pound and $3 for each extra pound or part of one. A box weighs 5 pounds 12 ounces. What does it cost to ship?",
+   "storyEs": "El envío cuesta $4 por la primera libra y $3 por cada libra extra o fracción. Una caja pesa 5 libras y 12 onzas. ¿Cuánto cuesta enviarla?",
+   "target": "Simplify 4 + 3(6 − 1)",
+   "sample": [
+    "4 + 3(6 − 1)",
+    "4 + 3(4)",
+    "16"
+   ],
+   "solution": [
+    "4 + 3(6 − 1)",
+    "4 + 3(5)",
+    "19"
+   ],
+   "mistake": "inequality-endpoint",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
    "id": "pool-func-piecewise-7",
    "topic": "word",
    "level": 3,
@@ -18545,6 +18619,50 @@
    "named": "distribute-partial"
   },
   {
+   "id": "pool-stat-mean-median-10",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "stat-mean-median"
+   ],
+   "text": "Find the median of 20, 2, 5, 16, 13.",
+   "sample": [
+    "median = 5"
+   ],
+   "solution": [
+    "2, 5, 13, 16, 20",
+    "median = 13"
+   ],
+   "mistake": "median-unsorted",
+   "plant": 0,
+   "named": "median-unsorted"
+  },
+  {
+   "id": "pool-stat-mean-median-11",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "stat-mean-median"
+   ],
+   "title": "The middle number",
+   "titleEs": "El número del medio",
+   "story": "Five friends have 6, 3, 2, 4, 1 cousins. Find the median number of cousins.",
+   "storyEs": "Cinco amigos tienen 6, 3, 2, 4, 1 primos. Halla la mediana del número de primos.",
+   "target": "Find the median of 6, 3, 2, 4, 1.",
+   "sample": [
+    "median = 2"
+   ],
+   "solution": [
+    "1, 2, 3, 4, 6",
+    "median = 3"
+   ],
+   "mistake": "median-unsorted",
+   "plant": 0,
+   "named": "median-unsorted"
+  },
+  {
    "id": "pool-stat-mean-median-1",
    "topic": "word",
    "level": 1,
@@ -18611,6 +18729,50 @@
    "named": "arithmetic"
   },
   {
+   "id": "pool-stat-mean-median-12",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "stat-mean-median"
+   ],
+   "text": "Find the median of 22, 46, 23, 50, 36, 42, 10.",
+   "sample": [
+    "median = 50"
+   ],
+   "solution": [
+    "10, 22, 23, 36, 42, 46, 50",
+    "median = 36"
+   ],
+   "mistake": "median-unsorted",
+   "plant": 0,
+   "named": "median-unsorted"
+  },
+  {
+   "id": "pool-stat-mean-median-13",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "stat-mean-median"
+   ],
+   "title": "A week of practice",
+   "titleEs": "Una semana de práctica",
+   "story": "Kai practiced piano for 25, 34, 39, 58, 40, 36, 54 minutes on seven days. Find the median number of minutes.",
+   "storyEs": "Kai practicó piano 25, 34, 39, 58, 40, 36, 54 minutos en siete días. Halla la mediana de los minutos.",
+   "target": "Find the median of 25, 34, 39, 58, 40, 36, 54.",
+   "sample": [
+    "median = 58"
+   ],
+   "solution": [
+    "25, 34, 36, 39, 40, 54, 58",
+    "median = 39"
+   ],
+   "mistake": "median-unsorted",
+   "plant": 0,
+   "named": "median-unsorted"
+  },
+  {
    "id": "pool-stat-mean-median-4",
    "topic": "word",
    "level": 2,
@@ -18675,6 +18837,50 @@
    "mistake": "arithmetic",
    "plant": 0,
    "named": "arithmetic"
+  },
+  {
+   "id": "pool-stat-mean-median-14",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "stat-mean-median"
+   ],
+   "text": "Find the median of 21, 22, 23, 35, 7, 24.",
+   "sample": [
+    "median = 29"
+   ],
+   "solution": [
+    "7, 21, 22, 23, 24, 35",
+    "median = 22.5"
+   ],
+   "mistake": "median-unsorted",
+   "plant": 0,
+   "named": "median-unsorted"
+  },
+  {
+   "id": "pool-stat-mean-median-15",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "stat-mean-median"
+   ],
+   "title": "Plant heights",
+   "titleEs": "Altura de las plantas",
+   "story": "Six plants are 62, 27, 30, 60, 57, 56 centimeters tall. Find the median height.",
+   "storyEs": "Seis plantas miden 62, 27, 30, 60, 57, 56 centímetros de alto. Halla la mediana de la altura.",
+   "target": "Find the median of 62, 27, 30, 60, 57, 56.",
+   "sample": [
+    "median = 45"
+   ],
+   "solution": [
+    "27, 30, 56, 57, 60, 62",
+    "median = 56.5"
+   ],
+   "mistake": "median-unsorted",
+   "plant": 0,
+   "named": "median-unsorted"
   },
   {
    "id": "pool-stat-mean-median-7",

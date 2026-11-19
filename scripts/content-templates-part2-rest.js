@@ -742,7 +742,34 @@ T['func-piecewise'] = [
   } }
 ];
 
+// the rule stated and the choice left to the student (review 4a-12): the story gives the rule and the time or weight, and
+// the student decides how many extra units count (the older step stories also give the expression). Added late, like
+// the median templates below (scripts/content-gen.js: their own stream, so nothing drawn before moves)
+T['func-piecewise'].push(
+  { name: 'step function, your choice', level: 3, topic: 'word', word: true, late: true, moves: ['compare', 'substitute', 'simplify-number'], make(r) {
+    const base = pick(r, [2, 3, 5]), per = pick(r, [2, 3]), w = ri(r, 3, 6), extra = ri(r, 1, 5);
+    return numStory('Parking by the hour', 'Estacionar por hora', `A lot charges $${base} for the first hour and $${per} for each extra hour or part of an hour. Ana parks for ${w} hours and ${extra * 10} minutes. What is her fee?`, `Un estacionamiento cobra $${base} por la primera hora y $${per} por cada hora extra o fracción. Ana se estaciona ${w} horas y ${extra * 10} minutos. ¿Cuánto paga?`, `Simplify ${base} + ${per}(${w + 1} ${M} 1)`, [`${base} + ${per}(${w})`, n(base + per * w)], [`${base} + ${per}(${w - 1})`, n(base + per * (w - 1))], 'inequality-endpoint');
+  } },
+  { name: 'shipping, your choice', level: 3, topic: 'word', word: true, late: true, moves: ['compare', 'substitute', 'simplify-number'], make(r) {
+    const base = pick(r, [4, 5, 6]), per = pick(r, [2, 3]), lbs = ri(r, 2, 6), oz = pick(r, [3, 8, 12]);
+    return numStory('Mailing a box', 'Enviar una caja', `Shipping costs $${base} for the first pound and $${per} for each extra pound or part of one. A box weighs ${lbs} pounds ${oz} ounces. What does it cost to ship?`, `El envío cuesta $${base} por la primera libra y $${per} por cada libra extra o fracción. Una caja pesa ${lbs} libras y ${oz} onzas. ¿Cuánto cuesta enviarla?`, `Simplify ${base} + ${per}(${lbs + 1} ${M} 1)`, [`${base} + ${per}(${lbs})`, n(base + per * lbs)], [`${base} + ${per}(${lbs - 1})`, n(base + per * (lbs - 1))], 'inequality-endpoint');
+  } }
+);
+
 // ======================================================================= statistics
+// a list of k different whole numbers whose median, middle as written (the unsorted middle) and mean all differ; an even
+// count's median is the mean of the two middle values (a decimal like 10.5 when they differ by an odd number)
+function medianList(r, k, lo, hi) {
+  for (let t = 0; t < 60; t++) {
+    const v = [];
+    while (v.length < k) { const x = ri(r, lo, hi); if (v.indexOf(x) < 0) v.push(x); }
+    const sorted = v.slice().sort((a, b) => a - b), h = k >> 1;
+    const median = k % 2 ? sorted[h] : (sorted[h - 1] + sorted[h]) / 2, mid = k % 2 ? v[h] : (v[h - 1] + v[h]) / 2;
+    const mean = v.reduce((a, b) => a + b, 0) / k;
+    if (mid !== median && mean !== median && mean !== mid && !sorted.every((x, i) => x === v[i])) return { v, sorted, median, mid };
+  }
+  return null;
+}
 const meanList = (r, k, lo, hi, want) => { for (let t = 0; t < 50; t++) { const L = Array.from({ length: k }, () => ri(r, lo, hi)); const s = L.reduce((a, b) => a + b, 0); if (!want || s % k === 0) return L; } return null; };
 T['stat-mean-median'] = [
   { name: 'mean of four', level: 1, topic: 'word', word: true, moves: ['compute-statistic', 'simplify-number'], make(r) {
@@ -776,6 +803,36 @@ T['stat-mean-median'] = [
   { name: 'mean plain, decimal', level: 3, topic: 'number', moves: ['compute-statistic', 'simplify-number'], make(r) {
     const L = meanList(r, 4, 5, 30, false); if (!L) return null; const s = L.reduce((a, b) => a + b, 0); if (s % 4 === 0 || s % 2) return null;
     return { text: `Simplify (${L.join(' + ')})/4`, solution: [`${s}/4`, dec(s / 4)], sample: [`${s}/4`, dec(s / 2)], mistake: 'arithmetic' };
+  } },
+  // the median half of the skill (review 4a-12): added late (scripts/content-gen.js draws `late` templates after every
+  // skill from their own stream, so no problem drawn before moves). The list in order, then the middle; the slip is the
+  // middle of the list as written (median-unsorted). An even count takes the mean of the two middle values.
+  { name: 'median of five', level: 1, topic: 'number', late: true, moves: ['compute-statistic'], make(r) {
+    const M5 = medianList(r, 5, 1, 20); if (!M5) return null;
+    return { text: `Find the median of ${M5.v.join(', ')}.`, solution: [M5.sorted.join(', '), `median = ${M5.median}`], sample: [`median = ${M5.mid}`], mistake: 'median-unsorted' };
+  } },
+  { name: 'median, pets', level: 1, topic: 'word', word: true, late: true, moves: ['compute-statistic'], make(r) {
+    const M5 = medianList(r, 5, 1, 9); if (!M5) return null;
+    return Object.assign(story('The middle number', 'El número del medio', `Five friends have ${M5.v.join(', ')} cousins. Find the median number of cousins.`, `Cinco amigos tienen ${M5.v.join(', ')} primos. Halla la mediana del número de primos.`, `Find the median of ${M5.v.join(', ')}.`),
+      { solution: [M5.sorted.join(', '), `median = ${M5.median}`], sample: [`median = ${M5.mid}`], mistake: 'median-unsorted' });
+  } },
+  { name: 'median of seven', level: 2, topic: 'number', late: true, moves: ['compute-statistic'], make(r) {
+    const M7 = medianList(r, 7, 10, 60); if (!M7) return null;
+    return { text: `Find the median of ${M7.v.join(', ')}.`, solution: [M7.sorted.join(', '), `median = ${M7.median}`], sample: [`median = ${M7.mid}`], mistake: 'median-unsorted' };
+  } },
+  { name: 'median, minutes', level: 2, topic: 'word', word: true, late: true, moves: ['compute-statistic'], make(r) {
+    const M7 = medianList(r, 7, 10, 60); if (!M7) return null;
+    return Object.assign(story('A week of practice', 'Una semana de práctica', `Kai practiced piano for ${M7.v.join(', ')} minutes on seven days. Find the median number of minutes.`, `Kai practicó piano ${M7.v.join(', ')} minutos en siete días. Halla la mediana de los minutos.`, `Find the median of ${M7.v.join(', ')}.`),
+      { solution: [M7.sorted.join(', '), `median = ${M7.median}`], sample: [`median = ${M7.mid}`], mistake: 'median-unsorted' });
+  } },
+  { name: 'median of six', level: 3, topic: 'number', late: true, moves: ['compute-statistic'], make(r) {
+    const M6 = medianList(r, 6, 2, 40); if (!M6) return null;
+    return { text: `Find the median of ${M6.v.join(', ')}.`, solution: [M6.sorted.join(', '), `median = ${M6.median}`], sample: [`median = ${M6.mid}`], mistake: 'median-unsorted' };
+  } },
+  { name: 'median, heights', level: 3, topic: 'word', word: true, late: true, moves: ['compute-statistic'], make(r) {
+    const M6 = medianList(r, 6, 20, 70); if (!M6) return null;
+    return Object.assign(story('Plant heights', 'Altura de las plantas', `Six plants are ${M6.v.join(', ')} centimeters tall. Find the median height.`, `Seis plantas miden ${M6.v.join(', ')} centímetros de alto. Halla la mediana de la altura.`, `Find the median of ${M6.v.join(', ')}.`),
+      { solution: [M6.sorted.join(', '), `median = ${M6.median}`], sample: [`median = ${M6.mid}`], mistake: 'median-unsorted' });
   } }
 ];
 
