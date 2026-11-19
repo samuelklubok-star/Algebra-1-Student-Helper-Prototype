@@ -632,10 +632,20 @@
   // engine reads first shows how it read it under "Is this your problem?" (the box still editable), and only "Yes, use
   // this problem" starts it; a problem read from a photo lands there directly. Text changed while confirming is shown
   // again. Problems the page opens itself (a boss, "Practice this skill") set state.custom and skip this.
+  // the engine's note under "The checker can't read that one yet": for an unreadable problem only its tip (the reason
+  // sentence), so "can't read" is said once
+  function ownNote(P) {
+    var mp = P.messageParams, es = lang !== 'en' && T[lang] && T[lang].engine;
+    if (P.messageKey === 'problem-unreadable' && mp && mp.reason) {
+      var tip = es && es[mp.reason] ? es[mp.reason] : S.messages[mp.reason];
+      if (tip) return S.fillMessage(tip, mp.reasonParams);
+    }
+    return engineText(P);
+  }
   function useCustom(text) {
     var P = S.analyzeProblem(text), O = ownState();
     O.text = String(text == null ? '' : text);
-    if (!P.ok) { O.error = true; O.stage = 'enter'; O.source = O.source === 'typed' ? null : O.source; O.note = engineText(P); renderTopicBody(); var inp = $('custom-problem'); if (inp) inp.focus(); return; }
+    if (!P.ok) { O.error = true; O.stage = 'enter'; O.source = O.source === 'typed' ? null : O.source; O.note = ownNote(P); renderTopicBody(); var inp = $('custom-problem'); if (inp) inp.focus(); return; }
     var typedNew = O.stage !== 'confirm' || (O.source === 'typed' && S.normalize(O.text) !== S.normalize(O.confirmed || ''));
     if (typedNew) {
       O.stage = 'confirm'; O.source = O.source && O.source !== 'typed' ? O.source : 'typed'; O.confirmed = O.text; O.error = false; O.note = '';

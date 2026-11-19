@@ -29880,10 +29880,18 @@ StepCheckBoot.add("app.js", (function () {
     renderAll();
     focusLine(0);
   }
+  function ownNote(P) {
+    var mp = P.messageParams, es = lang !== 'en' && T[lang] && T[lang].engine;
+    if (P.messageKey === 'problem-unreadable' && mp && mp.reason) {
+      var tip = es && es[mp.reason] ? es[mp.reason] : S.messages[mp.reason];
+      if (tip) return S.fillMessage(tip, mp.reasonParams);
+    }
+    return engineText(P);
+  }
   function useCustom(text) {
     var P = S.analyzeProblem(text), O = ownState();
     O.text = String(text == null ? '' : text);
-    if (!P.ok) { O.error = true; O.stage = 'enter'; O.source = O.source === 'typed' ? null : O.source; O.note = engineText(P); renderTopicBody(); var inp = $('custom-problem'); if (inp) inp.focus(); return; }
+    if (!P.ok) { O.error = true; O.stage = 'enter'; O.source = O.source === 'typed' ? null : O.source; O.note = ownNote(P); renderTopicBody(); var inp = $('custom-problem'); if (inp) inp.focus(); return; }
     var typedNew = O.stage !== 'confirm' || (O.source === 'typed' && S.normalize(O.text) !== S.normalize(O.confirmed || ''));
     if (typedNew) {
       O.stage = 'confirm'; O.source = O.source && O.source !== 'typed' ? O.source : 'typed'; O.confirmed = O.text; O.error = false; O.note = '';

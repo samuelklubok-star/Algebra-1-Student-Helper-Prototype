@@ -7341,6 +7341,22 @@ async function fixes2026Words(browser) {
     ok('fix 9a-18 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 9a-9: under "The checker can't read that one yet", the own box gives the engine's tip alone, never a second
+  // "I can't read this problem."
+  for (const lang of ['en', 'es']) {
+    const en = lang === 'en';
+    const { page, ctx, errors } = await newPage(browser, en ? {} : { query: '?lang=es' });
+    await page.click('#tab-custom');
+    await page.fill('#custom-problem', 'what is 2 plus 2');
+    await page.click('#own-use');
+    await page.waitForSelector('#own-msg [role="alert"]');
+    const note = await page.$$eval('#own-msg .field-note', (els) => els.map((e) => e.textContent));
+    const msg = await text(page, '#own-msg');
+    const tip = en ? 'Use ^ for powers (x^2) and put a * between two letters.' : 'Usa ^ para las potencias (x^2) y pon un * entre dos letras.';
+    ok('fix 9a-9 (' + lang + '): the own box says "can\'t read" once, then the engine\'s tip alone', note.length === 1 && note[0] === tip && !/I can’t read|No puedo leer/.test(msg) && msg.includes(en ? 'The checker can’t read that one yet.' : 'El revisor todavía no puede leer ese.'), JSON.stringify([note, msg]));
+    ok('fix 9a-9 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // a11y: one block per fix of the "a11y" group (E2E_ONLY=fixes-a11y runs it alone)
