@@ -666,7 +666,15 @@
     ownReset();
     state.custom = text.trim(); state.customLike = null;
     if (state.boss && S.normalize(state.custom) !== S.normalize(state.boss.problem)) state.boss = null;
-    resetWork(keep || ['']);
+    if (keep) {
+      // the photo those lines came from stays, with its "check each line" status and its blue marks, so the student can
+      // check the lines against it; Undo goes: it would bring back the sheet from before this problem
+      var unclear = state.unclear;
+      photoKeep = true;
+      try { resetWork(keep); } finally { photoKeep = false; }
+      state.unclear = unclear;
+      state.undoLines = null; $('btn-undo').hidden = true;
+    } else resetWork(['']);
     renderAll();
     focusLine(0);
   }

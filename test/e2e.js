@@ -7033,6 +7033,18 @@ async function fixes2026Errors(browser) {
     ok('fixes-errors 7-1: another problem drops the photo and Undo', !st.thumb && !st.undo && !st.read && /practice work only/.test(st.status), JSON.stringify(st));
     const lines = await page.evaluate(() => Array.from(document.querySelectorAll('[id^="line-"]')).map((el) => el.value));
     ok('fixes-errors 7-1: the new problem gets none of the photo\'s lines', lines.join('') === '', JSON.stringify(lines));
+    // "My own problem": a photo of the problem and the work, then "Yes, use this problem": the lines, the photo and its
+    // "check each line" status stay (the student checks the lines against it); Undo goes (it belonged to the sheet before)
+    await page.click('#tab-custom');
+    await page.evaluate(() => { window.__transcribeReply = { problem: 'Solve 2x + 3 = 14', lines: ['2x + 3 = 14', '2x = 11', 'x = 5.5'], unclear: [1] }; });
+    await readPhoto();
+    await page.click('#own-use');
+    st = await photoState();
+    const ownLines = await page.evaluate(() => Array.from(document.querySelectorAll('#lines .line-input')).map((el) => el.value));
+    ok('fixes-errors 7-1: "Yes, use this problem" after a photo of the work keeps its lines', ownLines.join('|') === '2x + 3 = 14|2x = 11|x = 5.5', JSON.stringify(ownLines));
+    ok('fixes-errors 7-1: "Yes, use this problem" after a photo of the work keeps the photo and its "check each line" status', st.thumb && st.src && /Check that each line matches your paper/.test(st.status), JSON.stringify(st));
+    ok('fixes-errors 7-1: "Yes, use this problem" takes Undo away (it would bring back the sheet from before the problem)', !st.undo, JSON.stringify(st));
+    await page.evaluate(() => { delete window.__transcribeReply; });
     ok('fixes-errors 7-1: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }

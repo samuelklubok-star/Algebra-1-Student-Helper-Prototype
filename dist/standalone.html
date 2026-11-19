@@ -29916,7 +29916,13 @@ StepCheckBoot.add("app.js", (function () {
     ownReset();
     state.custom = text.trim(); state.customLike = null;
     if (state.boss && S.normalize(state.custom) !== S.normalize(state.boss.problem)) state.boss = null;
-    resetWork(keep || ['']);
+    if (keep) {
+      var unclear = state.unclear;
+      photoKeep = true;
+      try { resetWork(keep); } finally { photoKeep = false; }
+      state.unclear = unclear;
+      state.undoLines = null; $('btn-undo').hidden = true;
+    } else resetWork(['']);
     renderAll();
     focusLine(0);
   }
