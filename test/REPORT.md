@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1412
-  First wrong step found in the right place: 1412/1412 (100%)
-  Finished / unfinished state correct: 1412/1412 (100%)
+Step cases: 1417
+  First wrong step found in the right place: 1417/1417 (100%)
+  Finished / unfinished state correct: 1417/1417 (100%)
   Mistake type detected (where specified): 458/458 (100%)
-  Cases fully passing: 1412/1412 (100%)
+  Cases fully passing: 1417/1417 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1436,6 +1436,11 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV101 | exponential | a recursive rule written with ÷ | none | none (complete) |  | pass |
 | RV102 | exponential | a recursive rule written as times 1/2 (read as (q*1)/2) | none | none (complete) |  | pass |
 | RV103 | exponential | guard: dividing by the wrong number is still flagged | line 1 | line 1 (wrong) |  | pass |
+| RV104 | quadratic | the answer as a solution set x = {-2, -3} | none | none (complete) |  | pass |
+| RV105 | quadratic | a bare solution set {-3, -2} | none | none (complete) |  | pass |
+| RV106 | quadratic | a solution set with "is in": x ∈ {-3, -2} | none | none (complete) |  | pass |
+| RV107 | quadratic | a bare list of the answers -3, -2 | none | none (complete) |  | pass |
+| RV108 | quadratic | guard: a solution set with a wrong answer is still flagged | line 2 | line 2 (wrong) |  | pass |
 
 ## Answer-leak guard
 

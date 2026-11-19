@@ -2312,6 +2312,8 @@ StepCheckBoot.add("engine.js", (function () {
   var DIV_FRAC = /÷(\s*)(-?\s*(?:\d+(?:\.\d+)?|[a-zA-Z])\s*\/\s*(?:\d+(?:\.\d+)?|[a-zA-Z]))(?![\d.\/(^a-zA-Z])/g;
   function divFrac(m, sp, f) { return '÷' + sp + '(' + f + ')'; }
   var PM_ASCII = /\+-(?=\s*[\d(√s])/g;
+  var SET_BRACES = /^(\s*(?:[a-zA-Z]\s*(?:=|∈)\s*)?)\{([^{}]*,[^{}]*)\}(?=[\s.]*$)/g;
+  function setBraces(m, head, list) { return head.replace('∈', '=') + list; }
   var DOLLAR = /\$\s*(?=[\d.(-])/g;
   function pmAscii(m, idx, t) { return /(^|[^<>!]=\s*)$/.test(t.slice(0, idx)) ? '±' : m; }
   function normalize(raw) {
@@ -2329,6 +2331,7 @@ StepCheckBoot.add("engine.js", (function () {
       .replace(/½/g, '(1/2)').replace(/¼/g, '(1/4)').replace(/¾/g, '(3/4)')
       .replace(/⅓/g, '(1/3)').replace(/⅔/g, '(2/3)')
       .replace(/\*\*/g, '^')
+      .replace(SET_BRACES, setBraces)
       .replace(/[\[{]/g, '(').replace(/[\]}]/g, ')')
       .replace(/\+\s*\/\s*-/g, '±')
       .replace(PM_ASCII, pmAscii)
@@ -2499,6 +2502,7 @@ StepCheckBoot.add("engine.js", (function () {
     var es = spanishConnectors(s, dv);
     if (es) { parts = es.parts; conns = es.conns; }
     var chains = [], prevVar = null;
+    if (dv && parts.length > 1 && parts.every(function (q) { return q.trim() && !HAS_COMP.test(q) && !/[a-z]/.test(q); })) parts[0] = dv + ' = ' + parts[0];
     for (var i = 0; i < parts.length; i++) {
       var p = parts[i].trim();
       if (!p) return err('syntax');
@@ -6148,7 +6152,7 @@ StepCheckBoot.add("engine.js", (function () {
     R(SUP_RUN, superscriptRun);
     st = mapMixed(st, VULGAR_MIXED, vulgarMixed);
     R(/½/g, '(1/2)'); R(/¼/g, '(1/4)'); R(/¾/g, '(3/4)'); R(/⅓/g, '(1/3)'); R(/⅔/g, '(2/3)');
-    R(/\*\*/g, '^'); R(/[\[{]/g, '('); R(/[\]}]/g, ')'); R(/\+\s*\/\s*-/g, '±'); R(PM_ASCII, pmAscii); R(/∓/g, '±');
+    R(/\*\*/g, '^'); R(SET_BRACES, setBraces); R(/[\[{]/g, '('); R(/[\]}]/g, ')'); R(/\+\s*\/\s*-/g, '±'); R(PM_ASCII, pmAscii); R(/∓/g, '±');
     var low = '', lf = [], lt = [];
     for (i = 0; i < st.t.length; i++) { var c = st.t.charAt(i).toLowerCase(); if (c.length !== 1) c = st.t.charAt(i); low += c; lf.push(st.from[i]); lt.push(st.to[i]); }
     st = { t: low, from: lf, to: lt };

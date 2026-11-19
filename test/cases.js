@@ -1570,6 +1570,11 @@ module.exports = {
     { id: 'RV101', group: 'exponential', note: 'a recursive rule written with ÷', problem: 'Write a recursive formula for the geometric sequence 64, 32, 16, 8, …', lines: ['a_1 = 64, a_n = a_(n-1) ÷ 2'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV102', group: 'exponential', note: 'a recursive rule written as times 1/2 (read as (q*1)/2)', problem: 'Write a recursive formula for the geometric sequence 64, 32, 16, 8, …', lines: ['a_1 = 64, a_n = a_(n-1) · 1/2'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV103', group: 'exponential', note: 'guard: dividing by the wrong number is still flagged', problem: 'Write a recursive formula for the geometric sequence 64, 32, 16, 8, …', lines: ['a_1 = 64, a_n = a_(n-1)/4'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'RV104', group: 'quadratic', note: 'the answer as a solution set x = {-2, -3}', problem: 'Solve x^2 + 5x + 6 = 0', lines: ['(x + 2)(x + 3) = 0', 'x = {-2, -3}'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV105', group: 'quadratic', note: 'a bare solution set {-3, -2}', problem: 'Solve x^2 + 5x + 6 = 0', lines: ['(x + 2)(x + 3) = 0', '{-3, -2}'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV106', group: 'quadratic', note: 'a solution set with "is in": x ∈ {-3, -2}', problem: 'Solve x^2 + 5x + 6 = 0', lines: ['(x + 2)(x + 3) = 0', 'x ∈ {-3, -2}'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV107', group: 'quadratic', note: 'a bare list of the answers -3, -2', problem: 'Solve x^2 + 5x + 6 = 0', lines: ['(x + 2)(x + 3) = 0', '-3, -2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV108', group: 'quadratic', note: 'guard: a solution set with a wrong answer is still flagged', problem: 'Solve x^2 + 5x + 6 = 0', lines: ['(x + 2)(x + 3) = 0', 'x = {-2, 3}'], expect: { firstWrong: 1, state: 'wrong' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).

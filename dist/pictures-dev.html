@@ -1864,6 +1864,10 @@ html { scrollbar-gutter: stable; }
   var DIV_FRAC = /÷(\s*)(-?\s*(?:\d+(?:\.\d+)?|[a-zA-Z])\s*\/\s*(?:\d+(?:\.\d+)?|[a-zA-Z]))(?![\d.\/(^a-zA-Z])/g;
   function divFrac(m, sp, f) { return '÷' + sp + '(' + f + ')'; }
   var PM_ASCII = /\+-(?=\s*[\d(√s])/g;
+  // a solution set at the end of a line, "x = {-2, -3}", "x ∈ {-3, -2}" or "{-3, -2}": the braces go and the list
+  // stays (x = -2, -3). Only braces around a comma list (a set of one, {6}, already reads as (6)).
+  var SET_BRACES = /^(\s*(?:[a-zA-Z]\s*(?:=|∈)\s*)?)\{([^{}]*,[^{}]*)\}(?=[\s.]*$)/g;
+  function setBraces(m, head, list) { return head.replace('∈', '=') + list; }
   // a dollar sign right before a number, ".", "(" or a minus is dropped: $25, $8w, x = $6, $202.50 (as rdReadable)
   var DOLLAR = /\$\s*(?=[\d.(-])/g;
   function pmAscii(m, idx, t) { return /(^|[^<>!]=\s*)$/.test(t.slice(0, idx)) ? '±' : m; }
@@ -1882,6 +1886,7 @@ html { scrollbar-gutter: stable; }
       .replace(/½/g, '(1/2)').replace(/¼/g, '(1/4)').replace(/¾/g, '(3/4)')
       .replace(/⅓/g, '(1/3)').replace(/⅔/g, '(2/3)')
       .replace(/\*\*/g, '^')
+      .replace(SET_BRACES, setBraces)
       .replace(/[\[{]/g, '(').replace(/[\]}]/g, ')')
       .replace(/\+\s*\/\s*-/g, '±')
       .replace(PM_ASCII, pmAscii)   // "x = +-7": +- typed for ± right after = (not after <=, >=, !=) or at the start
@@ -2065,6 +2070,8 @@ html { scrollbar-gutter: stable; }
     var es = spanishConnectors(s, dv);
     if (es) { parts = es.parts; conns = es.conns; }
     var chains = [], prevVar = null;
+    // a bare list of numbers ("-3, -2", from a solution set) is the answers for the problem's letter
+    if (dv && parts.length > 1 && parts.every(function (q) { return q.trim() && !HAS_COMP.test(q) && !/[a-z]/.test(q); })) parts[0] = dv + ' = ' + parts[0];
     for (var i = 0; i < parts.length; i++) {
       var p = parts[i].trim();
       if (!p) return err('syntax');
@@ -6341,7 +6348,7 @@ html { scrollbar-gutter: stable; }
     R(SUP_RUN, superscriptRun);
     st = mapMixed(st, VULGAR_MIXED, vulgarMixed);   // "1½" becomes "3/2", covering the typed "1½"
     R(/½/g, '(1/2)'); R(/¼/g, '(1/4)'); R(/¾/g, '(3/4)'); R(/⅓/g, '(1/3)'); R(/⅔/g, '(2/3)');
-    R(/\*\*/g, '^'); R(/[\[{]/g, '('); R(/[\]}]/g, ')'); R(/\+\s*\/\s*-/g, '±'); R(PM_ASCII, pmAscii); R(/∓/g, '±');
+    R(/\*\*/g, '^'); R(SET_BRACES, setBraces); R(/[\[{]/g, '('); R(/[\]}]/g, ')'); R(/\+\s*\/\s*-/g, '±'); R(PM_ASCII, pmAscii); R(/∓/g, '±');
     // lower case, one character at a time (a character that grows when lowered keeps its place)
     var low = '', lf = [], lt = [];
     for (i = 0; i < st.t.length; i++) { var c = st.t.charAt(i).toLowerCase(); if (c.length !== 1) c = st.t.charAt(i); low += c; lf.push(st.from[i]); lt.push(st.to[i]); }
