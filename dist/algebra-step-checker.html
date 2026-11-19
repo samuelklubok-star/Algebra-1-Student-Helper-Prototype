@@ -30205,6 +30205,16 @@ StepCheckBoot.add("app.js", (function () {
     nmOnReset();
     if (r.ok && r.state === 'complete' && !opts.auto) reviewSolved();
     if (r.ok && state.explore && state.explore.p) exploreSend({ type: 'sheetChecked', result: r, lines: state.lines.slice() }, { fromCheck: true });
+    if (!opts.auto && !opts.byModel) feedbackIntoView(r);
+  }
+  function feedbackIntoView(r) {
+    var fb = $('feedback'), v = fb && !fb.hidden ? $('feedback-body').querySelector('.verdict') : null;
+    if (!v || !v.scrollIntoView) return;
+    var ih = window.innerHeight || document.documentElement.clientHeight, vr = v.getBoundingClientRect();
+    if (!ih || (vr.top >= 0 && vr.bottom <= ih)) return;
+    var row = r && r.ok && r.firstWrong >= 0 ? $('row-' + r.firstWrong) : null;
+    if (row && vr.bottom - row.getBoundingClientRect().top <= ih) { row.scrollIntoView({ block: 'start' }); return; }
+    v.scrollIntoView({ block: vr.height <= ih ? 'end' : 'start' });
   }
 
   function lookCheck(r, key, mid, opts) {

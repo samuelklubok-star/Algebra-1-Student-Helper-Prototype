@@ -7079,6 +7079,35 @@ async function fixes2026Look(browser) {
     ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 1a-3: after the student's Check the verdict comes into view (the button may sit at the bottom edge of a phone's
+  // screen); focus stays on Check; a verdict already in view does not move the page
+  for (const vp of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { width: 568, height: 320 }, { width: 740, height: 360 }, { width: 768, height: 1024 }, { width: 1280, height: 800 }]) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: vp });
+    const seen = () => page.evaluate(() => {
+      const v = document.querySelector('#feedback-body .verdict'), r = v ? v.getBoundingClientRect() : null;
+      return { top: r ? Math.round(r.top) : null, inView: !!r && r.top >= 0 && r.top + Math.min(r.height, 40) <= innerHeight, text: v ? v.textContent.slice(0, 40) : '', focus: document.activeElement.id, y: Math.round(scrollY), sideways: document.documentElement.scrollWidth > innerWidth };
+    });
+    await page.click('#btn-clear');
+    const L = ['2x + 6 = 14', '2x = 8', 'x = 4'];
+    for (let i = 0; i < L.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, L[i]); }
+    await page.evaluate(() => document.getElementById('btn-check').scrollIntoView({ block: 'end' }));
+    await page.click('#btn-check');
+    await page.waitForTimeout(50);
+    const a = await seen();
+    ok('fix 1a-3 (' + vp.width + 'x' + vp.height + '): Check with the button at the bottom edge: the verdict of a finished solve is on screen, focus stays on Check', a.inView && a.focus === 'btn-check' && /checks out/i.test(a.text) && !a.sideways, JSON.stringify(a));
+    await page.click('#btn-check');
+    await page.waitForTimeout(50);
+    const a2 = await seen();
+    ok('fix 1a-3 (' + vp.width + 'x' + vp.height + '): Check again with the verdict in view: the page does not move', a2.inView && a2.y === a.y, JSON.stringify({ a, a2 }));
+    await page.click('#btn-sample');
+    await page.evaluate(() => document.getElementById('btn-check').scrollIntoView({ block: 'end' }));
+    await page.click('#btn-check');
+    await page.waitForTimeout(50);
+    const b = await seen();
+    ok('fix 1a-3 (' + vp.width + 'x' + vp.height + '): Check on the sample\'s slip: the verdict is on screen, focus stays on Check', b.inView && b.focus === 'btn-check' && /line 1/i.test(b.text), JSON.stringify(b));
+    ok('fix 1a-3 (' + vp.width + 'x' + vp.height + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)

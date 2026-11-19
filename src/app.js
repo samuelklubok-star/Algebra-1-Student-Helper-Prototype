@@ -1012,6 +1012,19 @@
     if (r.ok && r.state === 'complete' && !opts.auto) reviewSolved();   // the "Quick review": offered once more after a solved problem (Part 2, item 4)
     // the explore flow hears about every check of the sheet, the student's and the pictures' own
     if (r.ok && state.explore && state.explore.p) exploreSend({ type: 'sheetChecked', result: r, lines: state.lines.slice() }, { fromCheck: true });
+    if (!opts.auto && !opts.byModel) feedbackIntoView(r);
+  }
+  // after the student's Check the verdict comes into view (on a phone the Check button often sits at the bottom edge,
+  // with the verdict a screen below); focus stays where it is. A slip: the marked line at the top when it and the
+  // verdict fit on one screen. A verdict already on screen: nothing moves.
+  function feedbackIntoView(r) {
+    var fb = $('feedback'), v = fb && !fb.hidden ? $('feedback-body').querySelector('.verdict') : null;
+    if (!v || !v.scrollIntoView) return;
+    var ih = window.innerHeight || document.documentElement.clientHeight, vr = v.getBoundingClientRect();
+    if (!ih || (vr.top >= 0 && vr.bottom <= ih)) return;
+    var row = r && r.ok && r.firstWrong >= 0 ? $('row-' + r.firstWrong) : null;
+    if (row && vr.bottom - row.getBoundingClientRect().top <= ih) { row.scrollIntoView({ block: 'start' }); return; }
+    v.scrollIntoView({ block: vr.height <= ih ? 'end' : 'start' });
   }
 
   // ---------------------------------------------------------------- show where, then what, then practice (section 1)
