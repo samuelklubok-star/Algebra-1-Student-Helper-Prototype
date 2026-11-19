@@ -3531,8 +3531,8 @@ async function usedChecks(browser) {
     await ownSolve(page);
     let c = await usedCard(page);
     ok('used: with naming offered, the card lights only the main skill (starred) and says to name the skills first', c.role === 'status' && c.live === 0 && c.maps.length === 1 && c.maps[0].lit.join() === 'lin-combine-first' && c.maps[0].used.length === 0 &&
-      c.maps[0].aria === 'Map of Equations and inequalities. ' + SK('lin-combine-first') + ' is lit.' && c.wait.includes('Name the skills to see every skill this problem used.') && c.line === '' && c.regions.length === 0 && c.offer, JSON.stringify(c));
-    ok('used: "Show the skills it used" is a labeled button whose description says it ends naming with no naming XP; "Open it on your tree" stays', c.show && c.show.text === 'Show the skills it used' && c.show.desc === 'This ends naming for this problem, with no naming XP.' && c.show.h >= 44 && c.go === 'Open it on your tree', JSON.stringify(c.show));
+      c.maps[0].aria === 'Map of Equations and inequalities. ' + SK('lin-combine-first') + ' is lit.' && c.wait.includes('Name the skills to see which ones this problem used.') && c.line === '' && c.regions.length === 0 && c.offer, JSON.stringify(c));
+    ok('used: "Show the skills it used" is a labeled button whose description says it ends naming with no naming XP; "Open it on your tree" stays', c.show && c.show.text === 'Show the skills it used' && c.show.desc === 'You will see them now, and naming them for this problem won’t earn XP.' && c.show.h >= 44 && c.go === 'Open it on your tree', JSON.stringify(c.show));
     ok('used: the card\'s words never name the other used skill before the naming', !c.text.includes(SK('found-one-step-equation')), c.text);
     await usedShot(page, 'used-naming-offered-before-1280-light');
     // the tree: only the main skill is "Just used" while the naming is open
@@ -3630,7 +3630,7 @@ async function usedChecks(browser) {
     await usSolve(page, '2x = 8', ['x = 4']);
     let c = await usedCard(page);
     const main = c.maps.length ? c.maps[0].lit[0] : '';
-    ok('used (one skill): the card still waits with the note and the button, as for any problem with naming offered', !!main && !!c.show && c.wait.includes('Name the skills to see every skill this problem used.') && c.line === '' && c.offer, JSON.stringify(c));
+    ok('used (one skill): the card still waits with the note and the button, as for any problem with naming offered', !!main && !!c.show && c.wait.includes('Name the skills to see which ones this problem used.') && c.line === '' && c.offer, JSON.stringify(c));
     await page.focus('#us-show');
     await page.keyboard.press('Enter');
     c = await usedCard(page);
@@ -4098,7 +4098,7 @@ async function usedChecks(browser) {
     await ownSolve(page);
     let c = await usedCard(page);
     if (mode.name === 'es') {
-      ok('used (es): the note and the button in Spanish', c.wait.includes('Nombra las habilidades para ver todas las que usó este problema.') && c.show.text === 'Mostrar las habilidades que usó' && c.show.desc === 'Así terminas de nombrar en este problema, sin XP por nombrar.', JSON.stringify(c));
+      ok('used (es): the note and the button in Spanish', c.wait.includes('Nombra las habilidades para ver cuáles usó este problema.') && c.show.text === 'Mostrar las habilidades que usó' && c.show.desc === 'Las verás ahora, y nombrarlas en este problema ya no te dará XP.', JSON.stringify(c));
     }
     if (mode.name === '390-dark') await usedShot(page, 'used-naming-offered-before-390-dark');
     if (mode.name === '1280-dark') await usedShot(page, 'used-naming-offered-before-1280-dark');
@@ -6987,6 +6987,21 @@ async function fixes2026Hints(browser) {
 
 // words: one block per fix of the "words" group (E2E_ONLY=fixes-words runs it alone)
 async function fixes2026Words(browser) {
+  // fix 1a-7: the words after a solve and in a skill's drawer are plain: no "naming XP", no "mixed", and a minus
+  // sign (−) in the skill's description, as everywhere else on the page
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await ownType(page);
+    await ownSolve(page);
+    const wait = await text(page, '#us-wait'), note = await text(page, '#us-show-note');
+    ok('fix 1a-7: the note under the solved card says what naming shows, with no "naming XP"', /Name the skills to see which ones this problem used\./.test(wait) && note === 'You will see them now, and naming them for this problem won’t earn XP.' && !/naming XP|ends naming/.test(wait + note), wait + ' | ' + note);
+    await treeOpen(page, 'found-integer-add-sub');
+    const det = await text(page, '#tree-details');
+    ok('fix 1a-7: the drawer counts solves in plain words', det.includes('0 of 3 solved on your own · 0 solved a new way · 0 solved later in this visit') && !/· \d mixed ·/.test(det), det.slice(0, 400));
+    ok('fix 1a-7: the skill\'s description writes the minus sign as −', det.includes('like −7 + 3 or 5 − (−2)') && !/-7|- \(-2\)/.test(det), det.slice(0, 400));
+    ok('fix 1a-7: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
   // fix 9a-5: a skill's name (a command, like "Solve a one-step linear equation") is set apart from the sentence
   // around it (after a colon or in quotes), in English and Spanish: the quest, the toolbox, "Which move comes first?"
   {
@@ -11099,7 +11114,7 @@ let browser;
       await page.uncheck('#tree-tutor');
       await page.focus('.tree-node[data-id="found-combine-like-terms"]');
       await page.keyboard.press('Enter');
-      ok('tree progress: an open skill shows its progress and "Practice this skill"', (await text(page, '#tree-details')).includes('0 of 3 on your own · 0 mixed · 0 later in this visit') &&
+      ok('tree progress: an open skill shows its progress and "Practice this skill"', (await text(page, '#tree-details')).includes('0 of 3 solved on your own · 0 solved a new way · 0 solved later in this visit') &&
         (await text(page, '#tree-details')).includes('Still to do: explain one step in your own words.') && !!(await page.$('#tree-details .tree-practice')));
       await page.focus('#tree-details .tree-practice');
       await page.keyboard.press('Enter');
@@ -12766,7 +12781,7 @@ let browser;
       page.on('request', (r) => { if (!/artifact\.test|fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push(r.method() + ' ' + r.url()); });
       await unlockSkill(page, SK);
       const p0 = await openNode(page, SK);
-      ok('mastery: an open skill starts at "0 of 3 on your own · 0 mixed · 0 later in this visit" with no note yet', p0.progress === '0 of 3 on your own · 0 mixed · 0 later in this visit' && p0.notes.length === 0 && !p0.stuck, JSON.stringify(p0));
+      ok('mastery: an open skill starts at "0 of 3 solved on your own · 0 solved a new way · 0 solved later in this visit" with no note yet', p0.progress === '0 of 3 solved on your own · 0 solved a new way · 0 solved later in this visit' && p0.notes.length === 0 && !p0.stuck, JSON.stringify(p0));
       // three typed problems of the skill (each starts by combining like terms, so no solve has a first move unlike the
       // problem before it; the tree's own first problem is a story, which starts with writing the equation), solved alone
       // in a row (so none is later in this visit)
@@ -12784,8 +12799,8 @@ let browser;
       const strip3 = await text(page, '#tree-strip .tree-strip__text');
       ok('mastery: the strip after the third solve alone says "3 of 3 solved on your own", never "done!"', strip3 === NAME(SK) + ': 3 of 3 solved on your own.', strip3);
       const p3 = await openNode(page, SK);
-      ok('mastery: three solves alone in a row with the same first move and the explained step: "3 of 3 on your own · 0 mixed · 0 later in this visit", not done, with both notes (the mixed set named: the skill is in it)',
-        p3.progress === '3 of 3 on your own · 0 mixed · 0 later in this visit' && p3.status !== 'done' && p3.explained && !p3.stays &&
+      ok('mastery: three solves alone in a row with the same first move and the explained step: "3 of 3 solved on your own · 0 solved a new way · 0 solved later in this visit", not done, with both notes (the mixed set named: the skill is in it)',
+        p3.progress === '3 of 3 solved on your own · 0 solved a new way · 0 solved later in this visit' && p3.status !== 'done' && p3.explained && !p3.stays &&
         p3.notes.join('|') === 'varied: One more solve from the mixed set, or starting with a different first move, finishes this.|spaced: One more solve later in this visit, after 2 problems of other skills, finishes this.', JSON.stringify(p3));
       // two problems of another skill (the same first move, so only the spacing changes), then a fourth: "1 later in this visit"
       await unlockSkill(page, 'found-combine-like-terms');
@@ -12794,14 +12809,14 @@ let browser;
       await solveTyped(page, LCF[3][0], LCF[3][1]);
       const p4 = await openNode(page, SK);
       ok('mastery: a fourth solve after two problems of another skill: "1 later in this visit", still not done, one note left',
-        p4.progress === '3 of 3 on your own · 0 mixed · 1 later in this visit' && p4.status !== 'done' && p4.notes.length === 1 && /^varied:/.test(p4.notes[0]), JSON.stringify(p4));
+        p4.progress === '3 of 3 solved on your own · 0 solved a new way · 1 solved later in this visit' && p4.status !== 'done' && p4.notes.length === 1 && /^varied:/.test(p4.notes[0]), JSON.stringify(p4));
       // a skill the mixed set does not draw from: the varied note names only the first move (fix f)
       await solveTyped(page, 'Simplify 4n + 2n + 1', ['6n + 1']);
       await page.fill('#explain-text', 'I added the n terms');
       await page.click('[data-fk="explain-done"]');
       const pF = await openNode(page, 'found-combine-like-terms');
       ok('mastery: a skill outside the mixed set: "3 of 3 · 0 mixed · 0 later", the varied note names only a different first move, and the spaced note',
-        pF.progress === '3 of 3 on your own · 0 mixed · 0 later in this visit' && pF.status !== 'done' &&
+        pF.progress === '3 of 3 solved on your own · 0 solved a new way · 0 solved later in this visit' && pF.status !== 'done' &&
         pF.notes.join('|') === 'varied: One more solve that starts with a different first move than the problem before finishes this.|spaced: One more solve later in this visit, after 2 problems of other skills, finishes this.', JSON.stringify(pF));
       // a mixed-practice solve (item 2's flow): the section opens after one solve of each of its two skills
       await page.click('#view-tab-practice');
@@ -12913,7 +12928,7 @@ let browser;
       for (const t0 of INTS) await tryTyped(page, t0, '100');
       const es = await openNode(page, 'found-integer-add-sub');
       ok('mastery, Spanish on a phone: the progress line in Spanish and the smaller-step message, one link (no prerequisite under a root skill), no sideways scroll',
-        es.progress === '0 de 3 por tu cuenta · 0 mixtos · 0 más tarde en esta visita' && !!es.stuck && es.stuck.text === 'Probemos primero un paso más pequeño. «' + ES_SKILLS['found-plot-points'].name + '» es buena para mezclar.' && es.stuck.links.length === 1 &&
+        es.progress === '0 de 3 resueltos por tu cuenta · 0 resueltos de otra manera · 0 resueltos más tarde en esta visita' && !!es.stuck && es.stuck.text === 'Probemos primero un paso más pequeño. «' + ES_SKILLS['found-plot-points'].name + '» es buena para mezclar.' && es.stuck.links.length === 1 &&
         await page.evaluate(() => document.documentElement.scrollWidth <= 390 && document.querySelector('.tree-node--suggest .tree-node__suggest').textContent === 'Intenta esta'), JSON.stringify(es));
       // stuck, the skill leaves the path: the quest names the first skill on the path without it (worked out as the page does)
       const questEs = await text(page, '#tree-quest'), nextEs = pathOnNewVisit(['found-integer-add-sub'])[0];

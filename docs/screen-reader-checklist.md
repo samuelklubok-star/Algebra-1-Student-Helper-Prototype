@@ -147,7 +147,7 @@ Snapshots: `4-check-up-card.yml`, `4-check-up-question.yml`.
 
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
-| 4.1 | Still on the Skill tree tab, find **New here? Start with a quick check-up** and press **Start the quick check-up**. | You land on the card's heading, a sentence about one skill, like **Add and subtract positive and negative numbers, like -7 + 3 or 5 - (-2).** Before it: **Card 1 of up to 10**. | ☐ | |
+| 4.1 | Still on the Skill tree tab, find **New here? Start with a quick check-up** and press **Start the quick check-up**. | You land on the card's heading, a sentence about one skill, like **Add and subtract positive and negative numbers, like −7 + 3 or 5 − (−2).** Before it: **Card 1 of up to 10**. | ☐ | |
 | 4.2 | Read the card. | **Can you do this?**, **For example:**, one example problem, then three buttons in a group: **I can do this**, **Not sure**, **New to me**. Then **Stop for now**. | ☐ | |
 | 4.3 | Press **I can do this** on each card until a card says **Your turn** (it comes within a few cards). | The heading **Your turn**, a problem, **Work it out on paper. Then type only your final answer.**, a text box named **Your final answer**, a group **Insert a math symbol**, and the buttons **Next**, **Not sure yet**, **Go back**, **Stop for now**. | ☐ | |
 | 4.4 | Move into the box **Your final answer**. | The box's name, and with it the problem and the sentence about working on paper (so you do not have to go back to find the problem). | ☐ | |
@@ -264,7 +264,5 @@ These were found by reading the recorded snapshots, and need a design decision b
 - **In Regents practice the feedback for a choice can be heard twice** when you read down the page: once where it is
   shown, and once more at the end of the question, in the hidden line that makes the screen reader say it by itself.
   The same is true of the line that says what "Find the mistake" just did.
-- **Negative numbers in a skill's sentence** on a check-up card are written with a hyphen ("-7 + 3"), which some
-  screen readers skip or read as "dash".
 - **"Details"** on the teacher's card and **"See credits by part"** are the browser's own open-and-close lines. Each
   screen reader says "collapsed" and "expanded" for them in its own way.
