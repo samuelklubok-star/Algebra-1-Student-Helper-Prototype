@@ -10698,7 +10698,7 @@ async function fixes2026Code(browser) {
     await sp.keyboard.press('Enter');
     await sp.waitForSelector('#class-msg.field-error', { timeout: 8000 });
     await sp.waitForTimeout(300);
-    ok('fix 14a-9: Enter pressed again in the class-code field while the code is checked: one request, not ' + asked.length, asked.length === 1, JSON.stringify(asked));
+    ok('fix 14a-9: Enter pressed again in the class-code field while the code is checked: one request, not two', asked.length === 1, asked.length + ' requests: ' + JSON.stringify(asked));
     ok('fix 14a-9: no page errors (the class code)', S1.errors.length === 0, S1.errors.join(' | '));
     await S1.ctx.close();
     await new Promise((r) => server.close(r));
