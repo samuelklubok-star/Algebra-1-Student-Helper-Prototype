@@ -1382,7 +1382,7 @@
         }
       } catch (e) { tpl = null; }
     }
-    state.example = { key: key, skill: pk ? pk.skill : null, items: pk ? pk.items : [], at: pk ? pk.at : 0, template: tpl };
+    state.example = { key: key, skill: pk ? pk.skill : null, items: pk ? pk.items : [], at: pk ? pk.at : 0, stepped: false, template: tpl };
     if (pk) exampleLog(pk.skill);
     noteHelp('example', true);
     renderFeedback();
@@ -1395,6 +1395,7 @@
     var at = X.at + delta;
     if (at < 0 || at >= X.items.length) return;
     X.at = at;
+    X.stepped = true;
     renderFeedback();
     pmLand('[data-fk="exm-top"]');
   }
@@ -1448,7 +1449,9 @@
     box.appendChild(h('div', { class: 'next-level', 'data-fk': 'exm-top', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('exm-title') }), h('p', { class: 'hint-text', text: X.items.length || X.template ? t('exm-intro') : t('exm-none') })));
     var ex = X.items.length ? X.items[X.at] : X.template;
     if (ex) {
-      if (X.items.length) box.appendChild(h('p', { class: 'field-note exm-level', text: t('exm-level-' + ex.level) }));
+      // the level line ("An easier one") only says something next to another card: the first card shown carries it only
+      // when it is the typical one (review 1a-11: the typical one can be the student's own problem, so none is shown)
+      if (X.items.length && (ex.level === 'typical' || X.stepped)) box.appendChild(h('p', { class: 'field-note exm-level', text: t('exm-level-' + ex.level) }));
       add(box, raSlot('example', 'speak-example'));   // "Read the example aloud"
       box.appendChild(exampleCard(ex, { skill: X.skill }));
     }

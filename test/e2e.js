@@ -7299,6 +7299,43 @@ async function fixes2026Look(browser) {
     ok(name + ': the problem, line 1 ("Done for you") and the focused empty line 2 are all on the screen', v.focus === 'line-1' && v.problem.in && v.line1.in && v.line2.in && /Done for you/.test(v.badge) && !v.sideways, JSON.stringify(v));
     ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
+  }  // fix 1a-11: "See an example" never opens on "An easier one" (or "A harder one") with nothing shown to compare it to:
+  // for "Solve 5x − 7 = 18" the typical example is the student's own problem, so the first card shown is the easy one;
+  // its level line waits until the student steps to another one, and the typical card still says "A typical one"
+  for (const o of [{ vp: { width: 320, height: 568 } }, { vp: { width: 360, height: 740 }, lang: 'es', dark: true }, { vp: { width: 1280, height: 800 }, forced: true }]) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: o.vp, dark: o.dark, forced: o.forced, query: o.lang ? '?lang=' + o.lang : '' });
+    const W = require('../src/strings.js')[o.lang || 'en'];
+    const read = () => page.evaluate(() => {
+      const x = document.querySelector('#feedback-body .exm');
+      return x ? { level: x.querySelector('.exm-level') ? x.querySelector('.exm-level').textContent : null, problem: (x.querySelector('.ex-problem') || {}).textContent || '',
+        btns: Array.from(x.querySelectorAll('button[data-fk]')).map((b) => b.getAttribute('data-fk')), sideways: document.documentElement.scrollWidth > innerWidth } : null;
+    });
+    await customProblem(page, 'Solve 5x − 7 = 18');
+    await page.click('#btn-example');
+    await page.waitForSelector('#feedback-body .exm');
+    const first = await read();
+    await page.click('[data-fk="exm-harder"]');
+    const harder = await read();
+    await page.click('[data-fk="exm-easier"]');
+    const back = await read();
+    const name = 'fix 1a-11 (' + o.vp.width + 'x' + o.vp.height + (o.lang ? ', ' + o.lang : '') + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
+    ok(name + ': the first example (the easy one, as the typical one is the student\'s problem) shows no level line, only "Show a harder one"',
+      first && first.level === null && /2x \+ 3 = 11/.test(first.problem) && first.btns.indexOf('exm-harder') >= 0 && first.btns.indexOf('exm-easier') < 0 && !first.sideways, JSON.stringify(first));
+    ok(name + ': after a step the level lines are there to compare ("' + W['exm-level-harder'] + '", then "' + W['exm-level-easy'] + '")',
+      harder && harder.level === W['exm-level-harder'] && back && back.level === W['exm-level-easy'] && !harder.sideways && !back.sideways, JSON.stringify([harder, back]));
+    ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 1a-11: a problem whose first example is the typical one still says "A typical one" at once
+  {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: { width: 320, height: 568 } });
+    await customProblem(page, 'Solve 2x + 3 = 11');
+    await page.click('#btn-example');
+    await page.waitForSelector('#feedback-body .exm');
+    const lvl = await page.evaluate(() => { const e = document.querySelector('#feedback-body .exm .exm-level'); return e ? e.textContent : null; });
+    ok('fix 1a-11 (320x568): a first example that is the typical one says "A typical one" at once', lvl === 'A typical one', String(lvl));
+    ok('fix 1a-11 (320x568, typical): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
   }
 }
 
