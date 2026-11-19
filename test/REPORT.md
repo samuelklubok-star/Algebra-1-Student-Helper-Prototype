@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1437
-  First wrong step found in the right place: 1437/1437 (100%)
-  Finished / unfinished state correct: 1437/1437 (100%)
+Step cases: 1440
+  First wrong step found in the right place: 1440/1440 (100%)
+  Finished / unfinished state correct: 1440/1440 (100%)
   Mistake type detected (where specified): 465/465 (100%)
-  Cases fully passing: 1437/1437 (100%)
+  Cases fully passing: 1440/1440 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1461,6 +1461,9 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV126 | graph | two points with a check mark at the end | none | none (complete) |  | pass |
 | RV127 | graph | a plotted point with a check mark at the end | none | none (complete) |  | pass |
 | RV128 | graph | the crossing point with a period at the end | none | none (complete) |  | pass |
+| RV129 | system | (x, y) = (2, 5) | none | none (complete) |  | pass |
+| RV130 | system | (y, x) = (5, 2): the values follow the letters as written | none | none (complete) |  | pass |
+| RV131 | system | guard: (x, y) = (5, 2) is still a wrong answer | line 1 | line 1 (wrong) |  | pass |
 
 ## Answer-leak guard
 

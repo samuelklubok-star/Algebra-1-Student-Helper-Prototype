@@ -4246,8 +4246,13 @@
   function parseSystemLine(P, raw) {
     var names = P.variables, s = normalize(raw);
     if (!s) return { kind: 'empty' };
+    // "(x, y) = (2, 5)" (either order of the two letters): each value goes to the letter written above it
+    var lm = /^\(\s*([a-z])\s*,\s*([a-z])\s*\)\s*=\s*(\(.*\))$/.exec(s), order = names;
+    if (lm && PAIR_RE.test(lm[3]) && lm[1] !== lm[2] && names.length === 2 && names.indexOf(lm[1]) >= 0 && names.indexOf(lm[2]) >= 0) {
+      order = [lm[1], lm[2]]; s = lm[3];
+    }
     var pm = PAIR_RE.exec(s);
-    if (pm) s = names[0] + ' = ' + pm[1] + ', ' + names[1] + ' = ' + pm[2];
+    if (pm) s = order[0] + ' = ' + pm[1] + ', ' + order[1] + ' = ' + pm[2];
     var L = parseNormalized(s);
     if (L.error) return L;
     // ≠ is read only on a line of numbers (3 ≠ −1), as a side calculation or false arithmetic

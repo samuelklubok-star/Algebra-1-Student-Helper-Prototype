@@ -5682,8 +5682,12 @@ StepCheckBoot.add("engine.js", (function () {
   function parseSystemLine(P, raw) {
     var names = P.variables, s = normalize(raw);
     if (!s) return { kind: 'empty' };
+    var lm = /^\(\s*([a-z])\s*,\s*([a-z])\s*\)\s*=\s*(\(.*\))$/.exec(s), order = names;
+    if (lm && PAIR_RE.test(lm[3]) && lm[1] !== lm[2] && names.length === 2 && names.indexOf(lm[1]) >= 0 && names.indexOf(lm[2]) >= 0) {
+      order = [lm[1], lm[2]]; s = lm[3];
+    }
     var pm = PAIR_RE.exec(s);
-    if (pm) s = names[0] + ' = ' + pm[1] + ', ' + names[1] + ' = ' + pm[2];
+    if (pm) s = order[0] + ' = ' + pm[1] + ', ' + order[1] + ' = ' + pm[2];
     var L = parseNormalized(s);
     if (L.error) return L;
     if (hasNeq(L)) return L.vars.length || !onlyNeq(L) ? err('neq') : { kind: 'neq', L: L, normalized: s, truth: stmtTruth(L, 0) };

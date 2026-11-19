@@ -1600,6 +1600,10 @@ module.exports = {
     { id: 'RV126', group: 'graph', note: 'two points with a check mark at the end', problem: 'Graph y = 2x + 1', lines: ['(0, 1), (1, 3) ✓'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV127', group: 'graph', note: 'a plotted point with a check mark at the end', problem: 'Plot the point that is 7 units to the right of the origin and 1 unit up.', lines: ['(7, 1) ✓'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV128', group: 'graph', note: 'the crossing point with a period at the end', problem: 'Graph y = 12x + 21 and y = 15x. Where do the lines cross?', lines: ['(7, 105).'], expect: { firstWrong: -1, state: 'complete' } },
+    // 5a-19: a system's answer written as (x, y) = (2, 5) is read as x = 2, y = 5, the letters in the order written
+    { id: 'RV129', group: 'system', note: '(x, y) = (2, 5)', problem: 'Solve y = 2x + 1 and y = -x + 7', lines: ['(x, y) = (2, 5)'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV130', group: 'system', note: '(y, x) = (5, 2): the values follow the letters as written', problem: 'Solve y = 2x + 1 and y = -x + 7', lines: ['(y, x) = (5, 2)'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV131', group: 'system', note: 'guard: (x, y) = (5, 2) is still a wrong answer', problem: 'Solve y = 2x + 1 and y = -x + 7', lines: ['(x, y) = (5, 2)'], expect: { firstWrong: 0, state: 'wrong' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).
