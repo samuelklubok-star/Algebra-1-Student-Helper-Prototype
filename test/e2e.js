@@ -7163,6 +7163,23 @@ async function fixes2026Look(browser) {
     ok('11-7 marks' + (lang ? ' (es)' : '') + ': the "Skill tree" tab keeps its ▲', await page.$eval('#view-tab-tree', (b) => b.textContent.includes('▲')));
     await ctx.close();
   }
+  // 11-8: the rocket's sentences sit in a column wide enough to read (left-aligned, two or three lines each), not a narrow tower
+  for (const opt of [{ viewport: { width: 1280, height: 800 } }, { viewport: { width: 1280, height: 800 }, query: '?lang=es', dark: true }, { viewport: { width: 320, height: 800 } }]) {
+    const { page, ctx } = await newPage(browser, opt);
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#tree-hud .rocket');
+    const m = await page.evaluate(() => {
+      const lines = (id) => { const e = document.getElementById(id), cs = getComputedStyle(e); return { n: Math.round(e.getBoundingClientRect().height / parseFloat(cs.lineHeight)), align: cs.textAlign }; };
+      return { col: document.querySelector('.hud-rocket').getBoundingClientRect().width, words: lines('hud-rocket'), next: lines('hud-rocket-next'), part: lines('hud-rocket-part'),
+        hud: document.getElementById('tree-hud').getBoundingClientRect().height, wide: document.documentElement.scrollWidth > window.innerWidth };
+    });
+    const w = opt.viewport.width, tag = ' at ' + w + ' px' + (opt.query ? ' (es, dark)' : '');
+    const left = [m.words, m.next, m.part].every((x) => x.align === 'start' || x.align === 'left');
+    if (w > 480) ok('11-8 rocket panel' + tag + ': a column of 12rem or more, the sentences left-aligned in 3 lines or fewer each, the panel under 400 px tall',
+      m.col >= 192 && left && m.words.n <= 3 && m.next.n <= 2 && m.part.n <= 2 && m.hud < 400, JSON.stringify(m));
+    else ok('11-8 rocket panel' + tag + ': the sentences left-aligned and the page does not scroll sideways', left && !m.wide, JSON.stringify(m));
+    await ctx.close();
+  }
 }
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)

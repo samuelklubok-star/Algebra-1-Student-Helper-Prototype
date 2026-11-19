@@ -574,7 +574,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .save-note:focus { outline: none; }
 /* the game layer (T5): clean shapes, words beside every number, no sound */
 .hud { border: 1px solid var(--rule); border-radius: 14px; padding: .9rem 1rem; background: var(--sheet); }
-.hud-main { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 1rem; align-items: center; }
+/* the rocket's column is wide enough for its sentences to read as two or three lines, not a narrow tower */
+.hud-main { display: grid; grid-template-columns: minmax(12rem, 20rem) minmax(0, 1fr); gap: 1rem 1.5rem; align-items: center; }
 .hud-side { display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
 .hud-stats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .95rem; color: var(--ink-2); }
 .hud-stats strong { color: var(--ink); font-size: 1.15rem; }
@@ -585,8 +586,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .hud-ready__note { max-width: 36rem; }
 .hud-next { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center; }
 .hud-next button { min-height: 44px; }
-.hud-rocket { display: flex; flex-direction: column; align-items: center; gap: .3rem; }
-.hud-rocket__words { font-size: .88rem; color: var(--ink-2); text-align: center; }
+.hud-rocket { display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; }
+.hud-rocket__words { font-size: .88rem; color: var(--ink-2); }
 .rocket { width: 6rem; height: auto; overflow: visible; }
 .rocket__part { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .rocket__part.is-built { fill: var(--pen-soft); stroke: var(--pen); stroke-dasharray: none; stroke-width: 2; }
@@ -595,7 +596,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .rocket__up--porthole-ring { fill: none; }
 .rocket__trail { fill: var(--pen-soft); stroke: var(--pen); stroke-width: 1; }
 .rocket__deco { fill: var(--pen); font-family: var(--font-body); }
-.hud-rocket__next { font-size: .82rem; color: var(--ink); text-align: center; max-width: 12rem; }
+.hud-rocket__next { font-size: .82rem; color: var(--ink); }
 .rocket-map { width: 100%; max-width: 14rem; height: auto; overflow: visible; }
 .rocket-map__line { fill: none; stroke: var(--ink-3); stroke-width: 1.5; }
 .rocket-map__stop { fill: var(--sheet); stroke: var(--ink-3); stroke-width: 1.5; }
