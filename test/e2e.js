@@ -6987,6 +6987,17 @@ async function fixes2026Hints(browser) {
 
 // words: one block per fix of the "words" group (E2E_ONLY=fixes-words runs it alone)
 async function fixes2026Words(browser) {
+  // the Spanish page (lang=es): what a student reads
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
+    // fix 9b-2: the sample-work button and the example button have two different names
+    const two = await page.evaluate(() => ({ sample: document.getElementById('btn-sample').textContent.trim(), example: document.getElementById('btn-example').textContent.trim() }));
+    await page.click('#btn-sample');
+    const tag = await page.$eval('#example-note strong', (e) => e.textContent.trim()).catch(() => '');
+    ok('fix 9b-2: in Spanish the sample-work button and "See an example" read differently, and the sample is tagged as sample work', two.sample !== two.example && two.sample === 'Cargar trabajo de muestra' && two.example === 'Ver un ejemplo' && tag === 'Trabajo de muestra.', JSON.stringify(two) + ' ' + tag);
+    ok('fix words (es): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // a11y: one block per fix of the "a11y" group (E2E_ONLY=fixes-a11y runs it alone)
