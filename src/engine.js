@@ -4613,7 +4613,12 @@
     'no existe (?:ninguna )?soluci[oó]n', 'no se puede resolver',
     'ning[uú]n (?:n[uú]mero|valor)(?: de [a-z])? (?:funciona|sirve|es (?:una )?soluci)', '\\bno hay ning[uú]n [a-z]\\b',
     'conjunto soluci[oó]n (?:est[aá] )?vac[ií]o', '\\bno (?:hay|tiene) respuesta', '\\bes imposible\\b', '\\bes una identidad\\b',
-    'cualquier [a-z] (?:funciona|sirve|es (?:una )?soluci)', '\\b[a-z] puede ser lo que sea'
+    'cualquier [a-z] (?:funciona|sirve|es (?:una )?soluci)', '\\b[a-z] puede ser lo que sea',
+    // review fix S-1: more everyday words for the same two answers
+    '\\bno (?:values?|numbers?)(?: of [a-z])? makes? (?:it|this|the equation) true', '\\bthere(?: is|[\'’]s) no [a-z] that\\b',
+    '\\b(?:can )?never (?:be )?(?:true|equal)', '\\bzero solutions', '\\b(?:works|true) for (?:every|all|any) [a-z]\\b',
+    'cualquier (?:n[uú]mero|valor)(?: de [a-z])? (?:funciona|sirve)', '\\bno hay ning[uú]n (?:valor|n[uú]mero)(?: de [a-z])?',
+    'ning[uú]n valor hace', '\\bnunca (?:va a ser|ser[aá]|es) (?:verdad|cierto)', '\\bpara todo [a-z]\\b', '\\bpara todos los valores'
   ].join('|'));
 
   // Words that give away an "every number except 2" answer (checked as well as SPECIAL_LEAK).

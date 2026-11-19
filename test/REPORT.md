@@ -8,7 +8,7 @@ Step cases: 1309
   Finished / unfinished state correct: 1309/1309 (100%)
   Mistake type detected (where specified): 441/441 (100%)
   Cases fully passing: 1309/1309 (100%)
-Answer-leak guard: 548/548; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Answer-leak guard: 565/565; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
@@ -1832,6 +1832,23 @@ prime | yes | yes | pass |
 | GL64-25 | When the x terms cancel, is what is left true or false? | no | no | pass |
 | GL64-26 | Open the parentheses on line 1. What do you notice about the two sides? | no | no | pass |
 | GL64-27 | ¿Qué pasa con los términos con x cuando restas 2x de los dos lados? | no | no | pass |
+| GL64-28 | There is no x that works. | yes | yes | pass |
+| GL64-29 | No value of x makes this true. | yes | yes | pass |
+| GL64-30 | No value of x makes the equation true. | yes | yes | pass |
+| GL64-31 | This equation can never be true. | yes | yes | pass |
+| GL64-32 | The two sides can never be equal. | yes | yes | pass |
+| GL64-33 | It has zero solutions. | yes | yes | pass |
+| GL64-34 | No hay ningún valor de x que funcione. | yes | yes | pass |
+| GL64-35 | Ningún valor hace que sea verdad. | yes | yes | pass |
+| GL64-36 | Nunca va a ser verdad. | yes | yes | pass |
+| GL64-37 | It works for every x. | yes | yes | pass |
+| GL64-38 | This is true for all x. | yes | yes | pass |
+| GL64-39 | Cualquier valor de x funciona. | yes | yes | pass |
+| GL64-40 | Funciona para todo x. | yes | yes | pass |
+| GL64-41 | Es verdad para todos los valores de x. | yes | yes | pass |
+| GL64-42 | Can any x make 3 equal 5? | no | no | pass |
+| GL64-43 | Multiply 2 by every term inside the parentheses on line 1. | no | no | pass |
+| GL64-44 | Haz lo mismo para todo el lado derecho de la línea 1. | no | no | pass |
 | GL65-01 | Only like terms combine: 3x + 5x is 8x, and the 4 stays, so you get 4 + 8x. | yes | yes | pass |
 | GL65-02 | 4 + 8x | yes | yes | pass |
 | GL65-03 | The answer is 4 + 8x. | yes | yes | pass |
