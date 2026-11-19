@@ -13061,9 +13061,14 @@ let browser;
     await tabKey(page);
     await page.click('#more-practice');
     ok('s5: "Fewer problems" hides the pool again but keeps the problem being worked on in the list', (await page.$$eval('.problem-btn--pool', (b) => b.length)) === 1 && (await page.$eval('#more-practice', (b) => b.getAttribute('aria-expanded'))) === 'false');
-    // the Numbers topic is new and all pool: its first problem opens, so its list shows
+    // the Numbers topic is new and all pool: its first problem opens and stays in the closed list; the rest of the pool
+    // opens only on "More practice" (review fix 1a-1: a problem the page opens no longer expands the whole pool)
     await page.click('#tab-number');
-    ok('s5: the new Numbers topic holds number-only problems, all from the pool', (await page.$$eval('.problem-btn:not(.problem-btn--pool)', (b) => b.length)) === 0 && (await page.$$eval('.problem-btn--pool', (b) => b.length)) > 20 && /^Simplify /.test(await page.$eval('.problem-btn--pool', (b) => b.textContent)));
+    ok('s5: the new Numbers topic opens one pool problem and keeps the rest behind "More practice"', (await page.$eval('.problem-btn:not(.problem-btn--pool)', (b) => b.length)) === 0 && (await page.$eval('.problem-btn--pool', (b) => b.length)) === 1 &&
+      (await page.$eval('#more-practice', (b) => b.getAttribute('aria-expanded'))) === 'false');
+    await page.click('#more-practice');
+    ok('s5: the new Numbers topic holds number-only problems, all from the pool', (await page.$eval('.problem-btn:not(.problem-btn--pool)', (b) => b.length)) === 0 && (await page.$eval('.problem-btn--pool', (b) => b.length)) > 20 && /^Simplify /.test(await page.$eval('.problem-btn--pool', (b) => b.textContent)));
+    await page.click('#more-practice');
     // the check-up asks from the item pool; a retake gets new questions
     await page.click('#view-tab-tree');
     await page.click('#diag-start');
@@ -13402,8 +13407,10 @@ let browser;
       ok('skill tree: switching tabs keeps the work in progress (lines and feedback)', JSON.stringify(after) === JSON.stringify(before) && before.lines.join('|') === '2x + 6 = 14|x = 5', JSON.stringify([before, after]).slice(0, 300));
       ok('skill tree: on Practice the address carries no tree link', await page.evaluate(() => location.hash === ''));
       await page.click('#view-tab-tree');
-      ok('skill tree: back on the tree, the same skill is picked and its link is back in the address', await page.evaluate(() =>
-        document.querySelector('.tree-node[aria-current="true"]').dataset.id === 'quad-factor-solve' && location.hash === '#skill-quad-factor-solve' && !document.getElementById('te-panel').hidden));
+      // (review fix 1a-2: leaving the tree tab closes the drawer quietly, so it never sits over the Practice tab on a phone;
+      // the skill stays marked and the address names its region)
+      ok('skill tree: back on the tree, the same skill is still marked, its drawer is closed and the address names its region', await page.evaluate(() =>
+        document.querySelector('.tree-node[aria-current="true"]').dataset.id === 'quad-factor-solve' && location.hash === '#branch-quadratics' && document.getElementById('te-panel').hidden));
       // a tree link typed while on Practice opens the tree tab; the work underneath is kept
       await page.click('#view-tab-practice');
       await page.evaluate(() => { location.hash = '#skill-lin-two-step'; });
@@ -13416,9 +13423,10 @@ let browser;
       const back1 = { lines: await page.$$eval('.line-input', (xs) => xs.map((x) => x.value)), fb: await text(page, '#feedback-body'), hash: await page.evaluate(() => location.hash), practice: await page.evaluate(() => !document.getElementById('view-practice').hidden && document.getElementById('view-tree').hidden) };
       ok('skill tree: the browser\'s Back after a typed tree link shows Practice again, with the work in progress', back1.practice && back1.hash === '' && JSON.stringify([back1.lines, back1.fb]) === JSON.stringify([before.lines, before.fb]), JSON.stringify(back1).slice(0, 200));
       await page.goBack();
-      await shownIs(page, '#skill-quad-factor-solve').catch(() => {});
-      ok('skill tree: Back again steps back to the tree view before it, with its drawer as the address says', await page.evaluate(() => !document.getElementById('view-tree').hidden && location.hash === '#skill-quad-factor-solve' &&
-        !document.getElementById('te-panel').hidden && document.querySelector('.tree-node[aria-current="true"]').dataset.id === 'quad-factor-solve'));
+      await shownIs(page, '#branch-quadratics').catch(() => {});
+      // (the entry before is the region view the quiet close left in the address: fix 1a-2 adds no history entry)
+      ok('skill tree: Back again steps back to the tree view before it, the region with no drawer, as the address says', await page.evaluate(() => !document.getElementById('view-tree').hidden && location.hash === '#branch-quadratics' &&
+        document.getElementById('te-panel').hidden && document.querySelector('.tree-node[aria-current="true"]').dataset.id === 'quad-factor-solve'));
       await page.click('#view-tab-practice');
       const after2 = { lines: await page.$$eval('.line-input', (xs) => xs.map((x) => x.value)), fb: await text(page, '#feedback-body') };
       ok('skill tree: after a tree link, Practice still has the work in progress', JSON.stringify(after2) === JSON.stringify(before), JSON.stringify(after2).slice(0, 200));
@@ -13714,8 +13722,9 @@ let browser;
       // (Part 4: found-plot-points opens, and func-is-function, found-inequality-graph, stat-dot-plot-histogram and
       // stat-scatter-association lock behind it; every skill can be finished, so none is coming soon)
       ok('tree progress: a new visit starts with 4 skills open, 137 locked and none coming soon (Part 3: 5, 105 and 31; part 2\'s content: 52 locked and 85 coming soon before)', start.open.join() === 'found-gcf,found-integer-add-sub,found-plot-points,found-term-meaning' && start.locked === 137 && start.soon === 0, JSON.stringify(start));
-      ok('tree progress: every box shows its state with an icon and words, also in its label; the legend names all 6 states', start.words &&
-        start.legend.join('|') === 'Open|Working on it|Done|Ready for a refresh|Locked|Coming soon', JSON.stringify(start.legend));
+      // (review fix 1c-8: "Coming soon" is in the legend only while some skill is coming soon; with today's map none is)
+      ok('tree progress: every box shows its state with an icon and words, also in its label; the legend names the 5 states in use', start.words &&
+        start.legend.join('|') === 'Open|Working on it|Done|Ready for a refresh|Locked', JSON.stringify(start.legend));
       await treeOpen(page, 'lin-distribute');
       const lockedDet = await text(page, '#tree-details');
       ok('tree progress: a locked skill says what it needs, with no practice button', lockedDet.includes('Locked.') && lockedDet.includes('It opens when these skills are done:') &&
@@ -13882,7 +13891,7 @@ let browser;
       await treeShow(page, 'found-integer-add-sub');
       const es = await page.evaluate(() => ({ legend: Array.from(document.querySelectorAll('#tree-legend li')).map((li) => li.querySelector('span:last-child').textContent).join('|'),
         open: document.querySelector('.tree-node[data-id="found-integer-add-sub"]').textContent, pageW: document.documentElement.scrollWidth }));
-      ok('tree progress, Spanish: the states in Spanish; the page fits a phone', es.legend === 'Abierta|Trabajando en ella|Hecha|Lista para repasar|Cerrada|Muy pronto' && es.open.includes('Abierta') && es.pageW <= 390, JSON.stringify(es));
+      ok('tree progress, Spanish: the states in Spanish; the page fits a phone', es.legend === 'Abierta|Trabajando en ella|Hecha|Lista para repasar|Cerrada' && es.open.includes('Abierta') && es.pageW <= 390, JSON.stringify(es));
       await treeOpen(page, 'found-integer-add-sub');
       ok('tree progress, Spanish: "Practicar esta habilidad"', (await text(page, '#tree-details .tree-practice')) === 'Practicar esta habilidad');
       ok('tree progress, Spanish: the open skill stays in view above the drawer on a phone', await page.evaluate(() => {
