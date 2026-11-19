@@ -5294,8 +5294,8 @@
   // ---------------------------------------------------------------- the teacher hand-off card (Algebra 1 plan, Part 2, item 1)
   // One row per tree node touched this visit, from PG.handoff (src/progress.js) over the progress record plus what the
   // page keeps beside it (the "came up" spots, the warm-ups run, the rapid hint count): ids and counts only, memory
-  // only, never stored or sent. Shown behind "Show your teacher" in the session summary once a problem is finished
-  // (the short card: at most five items, the rows under "Details"), and always in the tutor view's summary (every row
+  // only, never stored or sent. Shown behind "Show your teacher" in the session summary once the student has checked
+  // her work (the short card: at most five items, the rows under "Details"), and always in the tutor view's summary (every row
   // open). Teacher text, English only (lang="en"), like the tutor view. No names, no
   // problem text, no work, no clock values: the student's lines never reach it. Every threshold and the move table are
   // the `handoff` section of src/tree-config.js; only the English words for the codes live here.
@@ -5492,11 +5492,13 @@
     });
     return show;
   }
-  // in the session summary: the message, and once a problem is finished the "Show your teacher" button and its card
+  // in the session summary: the message, and once the student has checked her own work (a problem finished or not:
+  // the stuck student is the one whose card the teacher needs) the "Show your teacher" button and its card; the page's
+  // own check of the opening sample is not a check (state.session.checks stays 0, and renderSession draws nothing)
   function hoSessionPart(el, finished) {
     if (!hoReady()) return;
     if (hoStudentFlag()) el.appendChild(h('p', { class: 'ho-flag', role: 'note', text: t('ho-flag', { n: (hoConfig().sameMistake || {}).times || 3 }) }));
-    if (!finished) return;
+    if (!finished && !state.session.checks) return;
     var open = !!state.hoOpen;
     el.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ho-show', id: 'ho-show', 'aria-expanded': open ? 'true' : 'false', 'aria-controls': open ? 'ho-card' : null,
       onclick: function () { hoToggle(!open); } }, t('ho-show')));

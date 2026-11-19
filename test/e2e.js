@@ -7053,6 +7053,30 @@ async function fixes2026Teachers(browser) {
     ok('1d-10: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 1d-7: "Show your teacher" is on the Practice tab after a check of her own, not only once a problem is finished (the
+  // stuck student is the one whose card the teacher needs); the untouched sample's slip is not on the early card (12-1)
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 320, height: 800 } });
+    ok('1d-7: no button on a fresh page (no check of her own yet)', !(await page.$('#ho-show')));
+    await page.click('#btn-check');
+    await page.waitForSelector('#row-0.is-wrong');
+    let b = await page.$('#ho-show');
+    ok('1d-7: after Check on the sample (nothing finished), "Show your teacher" is in the session summary', !!b && (await b.textContent()) === 'Show your teacher' && !!(await page.$('#session #ho-show')));
+    if (b) await b.click();
+    let card = await page.evaluate(() => { const c = document.getElementById('ho-card'); return c ? { text: c.textContent, rows: c.querySelectorAll('.ho-rows li').length } : null; });
+    ok('1d-7: the early card carries no row for the sample\'s planted slip', !!card && card.rows === 0 && !/Distribute/.test(card.text), JSON.stringify(card));
+    if (card) await page.click('#ho-close');
+    await page.click('#btn-clear');
+    await page.fill('#line-0', '2x + 3 = 14');
+    for (let i = 0; i < 2; i++) { await page.click('#btn-check'); await page.waitForSelector('#row-0.is-wrong'); }
+    b = await page.$('#ho-show');
+    ok('1d-7: a stuck student (her own slip, nothing finished) has "Show your teacher"', !!b);
+    if (b) await b.click();
+    card = await page.evaluate(() => { const c = document.getElementById('ho-card'); return c ? { text: c.textContent, rows: c.querySelectorAll('.ho-rows li').length, items: c.querySelectorAll('.ho-short > li').length, w: document.documentElement.scrollWidth } : null; });
+    ok('1d-7: her card has her row, five items or fewer, and fits 320 px', !!card && card.rows >= 1 && card.items <= 5 && card.w <= 320 && /lines flagged/.test(card.text), JSON.stringify(card).slice(0, 400));
+    ok('1d-7: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // errors: one block per fix of the "errors" group (E2E_ONLY=fixes-errors runs it alone)

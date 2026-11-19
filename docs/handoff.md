@@ -835,7 +835,7 @@ Nothing new is stored or sent; no new skill; the save code is unchanged; no late
   `recheck`, the skills done today) with every threshold, the flag order and the move table in the `handoff` section of
   `src/tree-config.js` (same mistake 3 times, a warm-up that did not clear it, 3 hint rungs under 5 s apart, a
   foundation-skill slip on a later node, stuck). The page: "Show your teacher" in the session summary once a problem is
-  finished (an English region with Close; focus to the heading and back), the same card always at the end of the Tutor
+  finished (since the November 2026 review: once the student has checked her own work, finished or not) (an English region with Close; focus to the heading and back), the same card always at the end of the Tutor
   view, "⚑" markers and "Flags" / "Try" rows on the nodes in the tutor view, one kind student message when a node
   carries the same-mistake flag. `clicked.laterDay` now says the later-day check is the teacher's, on paper, from the
   card's recheck list. Rapid hints are counted from in-memory intervals only; the card holds ids, counts and codes.
