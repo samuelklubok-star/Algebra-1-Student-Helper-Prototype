@@ -1189,7 +1189,7 @@ async function ownChecks(browser) {
     await page.click('#nm-use');
     await page.waitForSelector('#tree-name .nm-chip[data-id="found-one-step-equation"]');
     const after1 = await page.evaluate(() => ({ focus: document.activeElement.id, status: document.getElementById('nm-status').textContent, drawer: !document.getElementById('te-panel').hidden }));
-    ok('own naming: "Use this skill" lists the pick, says so, closes the drawer and moves focus to "Next step"', after1.focus === 'nm-next' && after1.status === 'Added ' + SK('found-one-step-equation') + ' for line 1.' && !after1.drawer, JSON.stringify(after1));
+    ok('own naming: "Use this skill" lists the pick, says so, closes the drawer and moves focus to "Next step"', after1.focus === 'nm-next' && after1.status === 'Added “' + SK('found-one-step-equation') + '” for line 1.' && !after1.drawer, JSON.stringify(after1));
     const sameStep = await page.evaluate(() => ({ chip: !!document.querySelector('#tree-explorer .tree-node[data-id="found-one-step-equation"] .te-tag--used'), row: document.querySelectorAll('#tree-name .nm-again__btn').length }));
     ok('own naming: a skill picked for this step is not "Used again" on this step (only earlier steps\' picks are)', !sameStep.chip && sameStep.row === 0, JSON.stringify(sameStep));
     const pressed = await page.evaluate(() => { const b = document.querySelector('#tree-explorer .tree-node[data-id="found-one-step-equation"]'); return b ? { pressed: b.getAttribute('aria-pressed'), label: b.getAttribute('aria-label') } : null; });
@@ -1217,7 +1217,7 @@ async function ownChecks(browser) {
     ok('own naming: after the student\'s own pick in Equations, a step opens there (only because they picked there)', (await ownShown(page)) === '#branch-linear-equations' && (await text(page, '#nm-bar-title')).startsWith('Step 2 of 3'));
     await page.click('#nm-next');
     await page.click('#tree-name .nm-chip__x[data-remove="lin-combine-first"]');
-    ok('own naming: a pick comes off with its labeled button', (await page.$$('#tree-name .nm-chip')).length === 0 && (await text(page, '#nm-status')) === 'Took ' + SK('lin-combine-first') + ' off the list.');
+    ok('own naming: a pick comes off with its labeled button', (await page.$$('#tree-name .nm-chip')).length === 0 && (await text(page, '#nm-status')) === 'Took “' + SK('lin-combine-first') + '” off the list.');
     await page.click('#nm-unsure');
     const whole = await page.evaluate(() => ({ title: document.getElementById('nm-bar-title').textContent, list: Array.from(document.querySelectorAll('#tree-name .nm-chip')).map((c) => c.dataset.id), note: document.getElementById('tree-name').textContent, check: (document.getElementById('nm-check') || {}).textContent }));
     ok('own naming: "I’m not sure" moves on; the whole problem collects the step picks into one list', whole.title === 'The whole problem' && whole.list.join(',') === 'found-one-step-equation,lin-combine-first,found-combine-like-terms' && whole.note.includes('used in your head') && whole.check === 'Check my skills', JSON.stringify(whole));
@@ -1240,8 +1240,8 @@ async function ownChecks(browser) {
     const inStep = await page.evaluate(() => Array.from(document.querySelectorAll('#tree-name .nm-res[data-step="whole"] .nm-row')).map((r) => r.dataset.result + ':' + (r.dataset.inStep || '') + ':' + ((r.querySelector('.nm-row__note') || {}).textContent || '')));
     ok('own feedback: a whole-problem row for a skill a step already counted says "Counted in a step.", and the counts say each skill counts once', inStep.join(' ') === 'match:: match:: close:true:Counted in a step.' && res.text.includes('Each skill counts once, so a skill you named for a step isn’t counted again for the whole problem.'), JSON.stringify(inStep));
     ok('own feedback: "Different" names the move and what it did with the student\'s own terms', res.text.includes('The checker saw “Combine like terms” on line 1: putting 3x and 5x together on one side.'), res.text);
-    ok('own feedback: match, extra (gently), not sure (stands) and the whole problem\'s close pick are worded kindly', res.text.includes('Match: you named ' + SK('lin-combine-first') + ', the skill the checker saw.') && res.text.includes('The checker didn’t see it here, and that’s okay.') &&
-      res.text.includes('You said “I’m not sure,” and that’s okay.') && res.text.includes('On the tree this problem uses ' + SK('lin-combine-first') + '.') && !/wrong|incorrect|failed/i.test(res.text), res.text);
+    ok('own feedback: match, extra (gently), not sure (stands) and the whole problem\'s close pick are worded kindly', res.text.includes('Match: you named “' + SK('lin-combine-first') + '”, the skill the checker saw.') && res.text.includes('The checker didn’t see it here, and that’s okay.') &&
+      res.text.includes('You said “I’m not sure,” and that’s okay.') && res.text.includes('On the tree this problem uses “' + SK('lin-combine-first') + '”.') && !/wrong|incorrect|failed/i.test(res.text), res.text);
     // XP: line 2's close pick 1; the whole problem upgrades it to a match (+1 more) and line 1's different pick (+2)
     ok('own feedback: the counts, the XP (a close pick 1, the whole problem\'s matches upgrade it and the different one: 1 + 2) and "never costs anything"', res.counts.m === '2' && res.counts.c === '1' && res.counts.d === '1' && res.counts.u === '1' && res.xp.includes('+4 XP') && res.text.includes('never costs anything') && !res.picking, JSON.stringify(res));
     const xpAfter = await page.evaluate(() => Number((document.getElementById('hud-xp') || {}).textContent || 0));
@@ -6987,6 +6987,25 @@ async function fixes2026Hints(browser) {
 
 // words: one block per fix of the "words" group (E2E_ONLY=fixes-words runs it alone)
 async function fixes2026Words(browser) {
+  // fix 9a-5: a skill's name (a command, like "Solve a one-step linear equation") is set apart from the sentence
+  // around it (after a colon or in quotes), in English and Spanish: the quest, the toolbox, "Which move comes first?"
+  {
+    for (const lang of ['en', 'es']) {
+      const { page, ctx, errors } = await newPage(browser, lang === 'es' ? { query: '?lang=es' } : {});
+      await page.click('#view-tab-tree');
+      await page.waitForSelector('#tree-quest');
+      const quest = await text(page, '#tree-quest'), tools = await page.$$eval('.tool__body', (els) => els.map((e) => e.textContent));
+      const locked = tools.filter((x) => lang === 'en' ? /Finish/.test(x) : /Termina/.test(x));
+      ok('fix 9a-5 (' + lang + '): the quest names its skill after a colon', lang === 'en' ? /Solve \d problems with no hints: [A-Z][^.]+\./.test(quest) && !/problems of/.test(quest) : /Resuelve \d problemas sin pistas: [A-Z][^.]+\./.test(quest) && !/problemas de/.test(quest), quest);
+      ok('fix 9a-5 (' + lang + '): every tool still to earn quotes its skill', locked.length > 0 && locked.every((x) => lang === 'en' ? /Finish “[^”]+” to earn it\./.test(x) : /Termina «[^»]+» para ganarla\./.test(x)), JSON.stringify(locked));
+      await page.click('#view-tab-practice');
+      await page.click('#tab-which');
+      const rule = await text(page, '#which-locked p');
+      ok('fix 9a-5 (' + lang + '): "Which move comes first?" names the two skills at the end, quoted', lang === 'en' ? /^This opens after you solve one problem of each of these skills, or finish both: “[^”]+” and “[^”]+”\.$/.test(rule) : /^Esto se abre cuando resuelves un problema de cada una de estas habilidades, o terminas las dos: «[^»]+» y «[^»]+»\.$/.test(rule), rule);
+      ok('fix 9a-5 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
 }
 
 // a11y: one block per fix of the "a11y" group (E2E_ONLY=fixes-a11y runs it alone)
@@ -10486,7 +10505,7 @@ let browser;
       const done = await text(page, '#tree-unlock-check');
       ok('unlock check (all right): between 4 and 6 questions, the target twice first, then the skills under it', run1.n >= 4 && run1.n <= 6 && run1.on[0].includes(NAME_EN['lin-distribute']) && run1.on[1].includes(NAME_EN['lin-distribute']) &&
         run1.on.slice(2).every((x) => !x.includes(NAME_EN['lin-distribute'])), JSON.stringify(run1.on));
-      ok('unlock check (all right): "You opened it!", focus on the title, the skill open for today, the prerequisites covered marked done', done.includes('You opened it!') && done.includes(NAME_EN['lin-distribute'] + ' is open for today.') &&
+      ok('unlock check (all right): "You opened it!", focus on the title, the skill open for today, the prerequisites covered marked done', done.includes('You opened it!') && done.includes('“' + NAME_EN['lin-distribute'] + '” is open for today.') &&
         done.includes('Also marked done:') && await page.evaluate(() => document.activeElement.id === 'unl-done') && ['open', 'working'].includes(await statusOf(page, 'lin-distribute')), done.slice(0, 300));
       ok('unlock check (all right): the details say the check opened it, and "Practice this skill" is there', (await text(page, '#tree-details')).includes('You opened this skill with a quick check today.') && !!(await page.$('#unl-practice')));
       await page.check('#tree-tutor');
@@ -10503,7 +10522,7 @@ let browser;
       await page.click('#unl-offer');
       const run1 = await runCheck(page, false);
       const done = await text(page, '#tree-unlock-check');
-      const gapName = (done.match(/Let’s build up (.+?) first\./) || [])[1];
+      const gapName = (done.match(/Let’s build up this skill first: “(.+?)”\./) || [])[1];
       ok('unlock check (all missed): "Not yet, and that is fine", the gap named kindly, the skill still locked', done.includes('Not yet, and that is fine') && !!gapName && (await statusOf(page, 'quad-factor-solve')) === 'locked' &&
         run1.n >= 4 && run1.on[1] && !run1.on[1].includes(NAME_EN['quad-factor-solve']), done.slice(0, 300) + ' | ' + JSON.stringify(run1.on));
       ok('unlock check (all missed): the gap is a skill under the target', !!gapName && Object.values(NAME_EN).includes(gapName), gapName);
@@ -11115,7 +11134,7 @@ let browser;
       await page.fill('#explain-text', 'I put the x terms together');
       await page.click('[data-fk="explain-done"]');
       fb = await text(page, '#feedback-body');
-      ok('tree progress: "Done explaining" (no AI coach) finishes the skill, said in the feedback', fb.includes('Skill tree: ' + NAME('found-combine-like-terms') + ' is done!') && fb.includes('Thanks! You can read it with your tutor.'), fb.slice(0, 500));
+      ok('tree progress: "Done explaining" (no AI coach) finishes the skill, said in the feedback', fb.includes('Skill tree: “' + NAME('found-combine-like-terms') + '” is done!') && fb.includes('Thanks! You can read it with your tutor.'), fb.slice(0, 500));
       await page.click('#tree-strip .tree-strip__go');
       ok('tree progress: "Open it on your tree" opens the tree on the done skill, marked "Done"', await page.evaluate(() => {
         const b = document.querySelector('.tree-node[data-id="found-combine-like-terms"]');
@@ -11174,7 +11193,7 @@ let browser;
         await page.click('#btn-clear');
         await typeLines(page, sol(own.pid));
       }
-      ok('tree progress: with no built-in problem left, "Your own" with a problem to copy the shape of', own.tab === 'true' && own.note.includes('To practice ' + NAME('expr-mult-monomials') + ', type a new problem like this one:') && own.focus === 'custom-problem', JSON.stringify(own));
+      ok('tree progress: with no built-in problem left, "Your own" with a problem to copy the shape of', own.tab === 'true' && own.note.includes('To practice “' + NAME('expr-mult-monomials') + '”, type a new problem like this one:') && own.focus === 'custom-problem', JSON.stringify(own));
       // one distribute problem solved alone first (whichever the skill opens), then the typed one: 2 of 3
       await practiceFromTree(page, 'found-distribute');
       await page.click('#btn-clear');
@@ -12208,7 +12227,7 @@ let browser;
     }
     // the bank problem on the sheet (a mixed problem is one of the bank's, never a line of work)
     const onSheet = async (page) => { const txt = (await text(page, '#problem-line')).replace(/\s/g, ''); return PDATA.problems.find((p) => p.text && p.text.replace(/\s/g, '') === txt) || null; };
-    const RULE = 'Solve one problem of ' + NAME('lin-combine-first') + ' and one of ' + NAME('lin-vars-both-sides') + ', or finish both skills, and this opens.';
+    const RULE = 'This opens after you solve one problem of each of these skills, or finish both: “' + NAME('lin-combine-first') + '” and “' + NAME('lin-vars-both-sides') + '”.';
     {
       const { page, ctx, errors } = await newPage(browser, {});
       const sent = [];
@@ -12342,7 +12361,7 @@ let browser;
       const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
       ok('which, Spanish: the tab', (await text(page, '#tab-which')) === '¿Qué paso va primero?');
       await page.click('#tab-which');
-      ok('which, Spanish, locked: the rule', (await text(page, '#which-locked p')) === 'Resuelve un problema de ' + ES_SKILLS['lin-combine-first'].name + ' y uno de ' + ES_SKILLS['lin-vars-both-sides'].name + ', o termina las dos habilidades, y esto se abre.', await text(page, '#which-locked p'));
+      ok('which, Spanish, locked: the rule', (await text(page, '#which-locked p')) === 'Esto se abre cuando resuelves un problema de cada una de estas habilidades, o terminas las dos: «' + ES_SKILLS['lin-combine-first'].name + '» y «' + ES_SKILLS['lin-vars-both-sides'].name + '».', await text(page, '#which-locked p'));
       await unlockWhich(page);
       await page.click('#tab-which');
       await page.click('label[for="wm-S2-combine"]');
@@ -12833,7 +12852,7 @@ let browser;
       await tryTyped(page, EQS[7], '6x = 48');
       const p8 = await openNode(page, SK);
       ok('guard: the eighth try marks it stuck: the smaller-step message with two links (the prerequisite and a sibling), the status unchanged, "Practice this skill" still there',
-        !!p8.stuck && p8.status === 'working' && p8.practice && p8.stuck.text === 'Let’s try a smaller step first. ' + NAME('lin-two-step') + ' is one skill down your tree; ' + NAME('lin-vars-both-sides') + ' is a good one to mix in.' &&
+        !!p8.stuck && p8.status === 'working' && p8.practice && p8.stuck.text === 'Let’s try a smaller step first. “' + NAME('lin-two-step') + '” is one skill down your tree; “' + NAME('lin-vars-both-sides') + '” is a good one to mix in.' &&
         p8.stuck.links.length === 2 && p8.stuck.links[0].includes(NAME('lin-two-step')) && p8.stuck.links[1].includes(NAME('lin-vars-both-sides')), JSON.stringify(p8));
       const marks = await page.evaluate(() => Array.from(document.querySelectorAll('.tree-node--suggest')).map((b) => ({ id: b.dataset.id, mark: (b.querySelector('.tree-node__suggest') || {}).textContent, aria: b.getAttribute('aria-label'), outline: getComputedStyle(b).outlineStyle })));
       ok('guard: the prerequisite and the sibling are marked on the tree with an outline, the words "Try this" and their label', marks.length === 2 && marks.map((m) => m.id).sort().join() === 'lin-two-step,lin-vars-both-sides' &&
@@ -12894,7 +12913,7 @@ let browser;
       for (const t0 of INTS) await tryTyped(page, t0, '100');
       const es = await openNode(page, 'found-integer-add-sub');
       ok('mastery, Spanish on a phone: the progress line in Spanish and the smaller-step message, one link (no prerequisite under a root skill), no sideways scroll',
-        es.progress === '0 de 3 por tu cuenta · 0 mixtos · 0 más tarde en esta visita' && !!es.stuck && es.stuck.text === 'Probemos primero un paso más pequeño. ' + ES_SKILLS['found-plot-points'].name + ' es buena para mezclar.' && es.stuck.links.length === 1 &&
+        es.progress === '0 de 3 por tu cuenta · 0 mixtos · 0 más tarde en esta visita' && !!es.stuck && es.stuck.text === 'Probemos primero un paso más pequeño. «' + ES_SKILLS['found-plot-points'].name + '» es buena para mezclar.' && es.stuck.links.length === 1 &&
         await page.evaluate(() => document.documentElement.scrollWidth <= 390 && document.querySelector('.tree-node--suggest .tree-node__suggest').textContent === 'Intenta esta'), JSON.stringify(es));
       // stuck, the skill leaves the path: the quest names the first skill on the path without it (worked out as the page does)
       const questEs = await text(page, '#tree-quest'), nextEs = pathOnNewVisit(['found-integer-add-sub'])[0];
