@@ -7260,6 +7260,40 @@ async function fixes2026Look(browser) {
     ok('1d-14 own problem (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // look-b
+  // 1d-15: after passing an unlock check the drawer shows ONE "Practice this skill" (the check's own), and after
+  // "Back to the skill" the panel's own button comes back
+  {
+    const ENG1 = require('../src/engine.js'), PD1 = require('../src/problems.js'), DI1 = require('../data/diagnostic-items.json').items;
+    const answer = (key) => {
+      const m = /^item:.*:(\d+)$/.exec(key);
+      if (m) return DI1[Number(m[1])].answer;
+      const p = PD1.problems.find((x) => 'problem:' + x.id === key), A = ENG1.analyzeProblem(p.text);
+      return A.kind === 'system' ? A.answerText : p.solution[p.solution.length - 1];
+    };
+    for (const [lang, opt] of [['en', {}], ['es', { query: '?lang=es', viewport: { width: 320, height: 640 } }]]) {
+      const { page, ctx, errors } = await newPage(browser, opt);
+      await page.click('#view-tab-tree');
+      await treeOpen(page, 'lin-distribute');
+      await page.click('#unl-offer');
+      let n = 0;
+      while (await page.$('#unl-answer') && n < 8) {
+        const key = await page.$eval('#unl-problem', (e) => e.dataset.key);
+        await page.fill('#unl-answer', answer(key));
+        await page.press('#unl-answer', 'Enter');
+        n++;
+      }
+      const word = STR[lang]['tree-practice'];
+      const count = () => page.$$eval('#tree-details button', (bs, w) => bs.filter((b) => b.textContent.trim() === w).map((b) => b.id || b.className), word);
+      const after = await count();
+      ok('1d-15 unlock pass (' + lang + '): one "' + word + '" button in the drawer, the check\'s own', after.length === 1 && after[0] === 'unl-practice' && !!(await page.$('#unl-done')), JSON.stringify(after));
+      await page.click('#unl-close');
+      const back = await count();
+      ok('1d-15 unlock pass (' + lang + '): after "Back to the skill" the panel\'s own button is there, once', back.length === 1 && /tree-practice/.test(back[0]), JSON.stringify(back));
+      ok('1d-15 unlock pass (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
 }
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)
