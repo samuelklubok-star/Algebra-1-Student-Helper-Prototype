@@ -1396,7 +1396,7 @@
     'stuck-title': 'Un paso más pequeño',
     'stuck-both': 'Probemos primero un paso más pequeño. «{prereq}» está un nivel abajo en tu árbol; «{sibling}» es buena para mezclar.',
     'stuck-prereq': 'Probemos primero un paso más pequeño. «{prereq}» está un nivel abajo en tu árbol.',
-    'stuck-sibling': 'Esta cuesta trabajo ahora. Prueba «{sibling}» por un rato.',
+    'stuck-sibling': 'Esta cuesta trabajo ahora. Practica «{sibling}» por un rato.',
     'stuck-none': 'Esta cuesta trabajo ahora. Cualquier otra habilidad abierta de tu árbol es un buen lugar por un rato.',
     'stuck-title-break': 'Toma un descanso de esta',
     'stuck-teacher': 'Tu maestro puede repasar esta contigo, así que es un buen momento para preguntar.',
