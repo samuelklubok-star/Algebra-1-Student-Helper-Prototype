@@ -5963,7 +5963,8 @@ StepCheckBoot.add("engine.js", (function () {
   function modelLeak(text, model) {
     var tight = function (x) { return normalize(x).replace(/\s+/g, '').replace(/\*/g, ''); };
     var t = tight(text), forms = [tight(model)], L = parseLine(model);
-    if (!L.error && L.kind === 'statement' && L.parts.length === 1) {
+    var verb = String(model).replace(VERB_STRIP, '') !== String(model);
+    if (!verb && !L.error && L.kind === 'statement' && L.parts.length === 1) {
       L.parts[0].sides.forEach(function (sd) {
         if (!sd.vars.length) return;
         forms.push(tight(sd.text));
