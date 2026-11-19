@@ -139,6 +139,11 @@ Object.keys(T.en).filter((k) => /^(nx-|why-|copy-|keys-)/.test(k)).forEach((k) =
   ['Simplify 3/5 − 1/5', null, 'add-signed', '3/5 - 1/5', 'expr'],
   ['Simplify 1/4 + 1/3', null, 'rewrite-form', '1/4 + 1/3', 'expr'],
   ['Simplify 1/2 + 1/4', '2/4 + 1/4', 'add-signed', '2/4 + 1/4', 'expr'],
+  // review 9a-2: a − (−b) is the signed-number move (4 − (−9) becomes 4 + 9), never "simplify a number"; a group
+  // with work inside still comes first
+  ['Simplify 4 − (−9)', null, 'add-signed', '4 - (-9)', 'expr'],
+  ['Simplify −6 + (−2)', null, 'add-signed', '-6 + (-2)', 'expr'],
+  ['Simplify 39 + (4 − 1)(−4)', null, 'simplify-number', '(4 - 1)', 'expr'],
   ['Solve x² − 5x − 14 = 0', 'x = (5 ± √81)/2', 'simplify-number', '(5 ± sqrt(81))/2', 'statement'],
   ['Solve x² − 5x − 14 = 0', 'x = (5 ± 9)/2', 'simplify-number', '(5 ± 9)/2', 'statement'],
   ['Solve x² − 5x − 14 = 0', null, 'factor', 'x^2 - 5x - 14', 'statement'],
@@ -181,6 +186,17 @@ Object.keys(T.en).filter((k) => /^(nx-|why-|copy-|keys-)/.test(k)).forEach((k) =
   ok(ex3 && /^Simplify 1\/\d+ \+ \d+\/\d+$/.test(ex3.problem) && ex3.point.key === 'why-rewrite-fraction' && S.verifyExample(ex3.problem, ex3.steps, P3).ok, `the rewrite-form example for two fractions (${ex3 && ex3.problem})`);
   const P4 = S.analyzeProblem('Evaluate 3x + 2 for x = 4'), ex4 = ST.example(ST.plan(P4, null, {}), P4, 3);
   ok(ex4 && /^Evaluate /.test(ex4.problem) && ex4.point.key === 'why-substitute', `the Evaluate substitution example stays an Evaluate problem (${ex4 && ex4.problem})`);
+}
+// review fix 9b-6: the "why" of the factor and complete-the-square examples reads right in Spanish (and English), with
+// the example's own numbers: "2 por 3 da 6, y 2 más 3 da 5", "La mitad de 6 es 3, ..."
+{
+  const P = S.analyzeProblem('Solve x² + 5x + 4 = 0');
+  const fx = ST.example({ ok: true, move: 'factor', kind: 'statement' }, P, 3), cs = ST.example({ ok: true, move: 'complete-square', kind: 'statement' }, P, 3);
+  const say = (lang, pt) => S.fillMessage(T[lang][pt.key], pt.params);
+  const f = fx.point.params, c = cs.point.params;
+  ok(say('es', fx.point) === f.p + ' por ' + f.q + ' da ' + f.m + ', y ' + f.p + ' más ' + f.q + ' da ' + f.s + '.' && !/multiplican/.test(say('es', fx.point)), `the Spanish why of the factor example says "p por q da m, y p más q da s" (${say('es', fx.point)})`);
+  ok(c.b === 2 * c.h && say('es', cs.point) === 'La mitad de ' + c.b + ' es ' + c.h + ', y ' + c.h + ' al cuadrado es ' + c.hh + ': súmalo en los dos lados.' && say('en', cs.point) === 'Half of ' + c.b + ' is ' + c.h + ', and ' + c.h + ' squared is ' + c.hh + ': add it to both sides.' && cs.problem.indexOf(c.b + 'x') >= 0,
+    `the why of the complete-the-square example names half of the x coefficient (${say('es', cs.point)} / ${say('en', cs.point)})`);
 }
 // function notation (extension 12): a graph phrase has no move to plan, and no line of any kind crashes the planner
 {
@@ -729,6 +745,39 @@ if (ok(typeof ST.sameProblem === 'function' && typeof ST.readProblem === 'functi
   // problems of other kinds are never the same problem (a reading and an unreadable text, two kinds)
   ok(!ST.sameProblem(R('3x + 5x + 4 = 20'), R('Find x: 3x + 5x + 4 = 20')), 'sameProblem: a reading and an unreadable text are different problems');
   ok(!ST.sameProblem(null, R('3x = 6')) && !ST.sameProblem(R('3x = 6'), undefined), 'sameProblem: no reading is never the same problem');
+}
+
+// The example under an answer box (src/steps.js answerLike, review finding S-1): it is picked by the question's shape
+// alone, never by its answer, so a changed example can never point at the answer; and no question of the bank (its
+// text, or a story's target) or of the check-up items has it as its finished answer or can't read it (finding S-2).
+let likeQuestions = 0;
+{
+  const AL = CFG.answerLike, items = require('../data/diagnostic-items.json').items, qs = new Set(items.map((i) => i.text));
+  D.problems.forEach((p) => { if (p.text) qs.add(p.text); if (p.target) qs.add(p.target); });
+  ok(Object.keys(AL).every((k) => typeof AL[k] === 'string'), 'answerLike: one example per shape in src/steps-config.js');
+  const blind = (P) => {
+    if (!P || !P.ok) return null;
+    const ans = String(P.answerText || '');
+    const key = P.kind === 'statement' ? (P.topic === 'inequality' ? ((ans.match(/<=|>=|[<>≤≥]/g) || []).length > 1 ? 'compound' : 'ineq') : / or |,/.test(ans) ? 'two' : 'eq')
+      : P.kind === 'expr' ? (P.verb === 'factor' ? 'factor' : P.numeric ? 'num' : P.verb === 'simplify' ? 'expr' : null)
+      : P.kind === 'system' ? 'system' : (P.kind === 'vertex-point' || (P.kind === 'graph' && /^\(.*,.*\)$/.test(ans))) ? 'point' : null;
+    const vs = P.variables || [];
+    return key && AL[key] ? AL[key].split('{v}').join(P.variable || 'x').split('{v1}').join(vs[0] || 'x').split('{v2}').join(vs[1] || 'y') : null;
+  };
+  const differs = [], answers = [], unread = [];
+  qs.forEach((q) => {
+    let P = null; try { P = S.analyzeProblem(q); } catch (e) { P = null; }
+    const ex = ST.answerLike(q);
+    likeQuestions++;
+    if (ex !== blind(P)) differs.push(q + ' -> ' + ex);
+    if (ex) { let r = null; try { r = S.check(q, [ex]); } catch (e) { r = null; } if (r && r.state === 'complete') answers.push(q + ' -> ' + ex); if (!r || (r.state !== 'wrong' && r.state !== 'incomplete')) unread.push(q + ' -> ' + ex + ' ' + (r && r.state)); }
+  });
+  ok(likeQuestions > 1000, `answerLike: the bank and the check-up items give enough questions (${likeQuestions})`);
+  ok(differs.length === 0, `answerLike: every question's example is the one its shape alone gives (${differs.slice(0, 6).join('; ')})`);
+  ok(answers.length === 0, `answerLike: no question has its example as its finished answer (${answers.slice(0, 6).join('; ')})`);
+  // review finding S-2: a system in other letters gets its example in those letters, which the checker reads
+  ok(ST.answerLike('Solve the system: a + c = 7 and 9a + 5c = 55') === 'a = 1.5, c = 2.5', 'answerLike: a system in a and c gets "a = 1.5, c = 2.5"');
+  ok(unread.length === 0, `answerLike: the checker reads every example for its question (${unread.slice(0, 6).join('; ')})`);
 }
 
 fails.slice(0, 30).forEach((f) => console.log('FAIL steps: ' + f));
