@@ -5357,7 +5357,20 @@
   function hoFlagWords(row) {
     var most = 0;
     row.mistakes.forEach(function (m) { if (m.n > most) most = m.n; });
-    return row.flags.map(function (f) { return (HO_FLAGS[f] || f).replace('{n}', String(most)); });
+    return row.flags.map(function (f) {
+      var w = (HO_FLAGS[f] || f).replace('{n}', String(most)), gaps = f === 'prerequisite-gap' ? hoGapSkills(row.id) : [];
+      return gaps.length ? w + ': ' + gaps.map(skillNameEn).join(' and ') : w;   // which foundation skill (each once)
+    });
+  }
+  // the foundation skills behind a node's 'prerequisite-gap' flag: the home skills of the slips that came up on it that
+  // sit in handoff.prerequisiteGap.unit (the rule of src/progress.js handoff(), on the same "came up" record)
+  function hoGapSkills(id) {
+    var unit = ((hoConfig().prerequisiteGap || {}).unit) || 'foundations', by = hoExtra().cameUp[id] || {}, out = [];
+    Object.keys(by).forEach(function (mid) {
+      var home = by[mid].home, s = home && home !== id && MAP.filter(function (x) { return x.id === home; })[0];
+      if (s && s.unit === unit && out.indexOf(home) < 0) out.push(home);
+    });
+    return out;
   }
   function hoMoveWords(code) { return HO_MOVES[code] || code || HO_MOVES['watch-one-problem']; }
   function hoRowWords(row) {

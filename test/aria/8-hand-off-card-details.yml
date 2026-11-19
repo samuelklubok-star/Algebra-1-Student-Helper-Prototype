@@ -2,7 +2,7 @@
   - heading "For your teacher" [level=3]
   - list:
     - listitem: "Finished alone: 1. With help: 0."
-    - listitem: "Needs you most: Solve a linear equation that needs the distributive property — a prerequisite gap (a foundation skill) — try: a 2-minute warm-up on the foundation skill, then back to this one"
+    - listitem: "Needs you most: Solve a linear equation that needs the distributive property — a prerequisite gap (a foundation skill): Distribute a negative number over a sum or difference — try: a 2-minute warm-up on the foundation skill, then back to this one"
     - listitem: "Came up twice or more: Sign error with a negative and parentheses (2 times; fixed alone 0)."
     - listitem: "Recheck on paper another day: Add and subtract integers; Multiply and divide integers; Plot and read points on a number line and the coordinate plane; and 10 more under Details."
   - group:
@@ -11,7 +11,7 @@
     - list:
       - listitem:
         - button "Open Solve a linear equation that needs the distributive property on the tree": Solve a linear equation that needs the distributive property
-        - text: "— alone 1, with help 0; lines flagged 2; came up: Sign error with a negative and parentheses (2; fixed alone 0); no hints asked; flag: a prerequisite gap (a foundation skill); try: a 2-minute warm-up on the foundation skill, then back to this one"
+        - text: "— alone 1, with help 0; lines flagged 2; came up: Sign error with a negative and parentheses (2; fixed alone 0); no hints asked; flag: a prerequisite gap (a foundation skill): Distribute a negative number over a sum or difference; try: a 2-minute warm-up on the foundation skill, then back to this one"
       - listitem:
         - button "Open Solve a one-step linear equation on the tree": Solve a one-step linear equation
         - text: "— alone 1, with help 0; no hints asked; try: watch one problem start to finish"

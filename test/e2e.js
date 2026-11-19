@@ -7077,6 +7077,39 @@ async function fixes2026Teachers(browser) {
     ok('1d-7: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 12-2: "a prerequisite gap (a foundation skill)" names the foundation skill, on the closed card's "Needs you most",
+  // the row under Details, and the tutor view's Flags row and node mark
+  {
+    const NAMEOF = Object.fromEntries(require('../data/skills.json').map((s) => [s.id, s.name]));
+    const GAP = NAMEOF['found-distribute-negative'];
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 320, height: 800 } });
+    const own = async (text, line) => {
+      await page.click('#tab-custom');
+      await page.fill('#custom-problem', text);
+      await page.click('#own-use');
+      await page.waitForSelector('#own-box[data-stage="confirm"]');
+      await page.click('#own-use');
+      await page.fill('#line-0', line);
+      await page.click('#btn-check');
+      await page.waitForSelector('#row-0.is-wrong');
+    };
+    await own('Solve −3(x − 5) = 9', '−3x − 15 = 9');
+    await page.click('#btn-clear');
+    await page.evaluate(() => { const b = document.getElementById('own-change') || null; if (b) b.click(); });
+    await own('Solve −4(x − 2) = 12', '−4x − 8 = 12');
+    await page.click('#ho-show');
+    const card = await page.evaluate(() => { const c = document.getElementById('ho-card'), f = c && Array.from(c.querySelectorAll('.ho-short > li')).find((x) => /^Needs you most/.test(x.textContent)); return c ? { focus: f ? f.textContent : '', text: c.textContent, w: document.documentElement.scrollWidth } : null; });
+    ok('12-2: "Needs you most" names the foundation skill of the prerequisite gap', !!card && card.focus.includes('a prerequisite gap (a foundation skill): ' + GAP) && card.w <= 320, JSON.stringify(card && card.focus));
+    ok('12-2: the row under Details names it too', !!card && /flag: a prerequisite gap \(a foundation skill\): /.test(card.text) && card.text.split(GAP).length >= 3, card && card.text.slice(0, 500));
+    await page.click('#view-tab-tree');
+    await page.check('#tree-tutor');
+    await treeOpen(page, 'lin-distribute');
+    const dr = await text(page, '#tree-details');
+    ok('12-2: the tutor view\'s Flags row names the foundation skill', dr.includes('a prerequisite gap (a foundation skill): ' + GAP), dr.slice(0, 400));
+    await page.uncheck('#tree-tutor');
+    ok('12-2: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // errors: one block per fix of the "errors" group (E2E_ONLY=fixes-errors runs it alone)
