@@ -235,6 +235,8 @@
     images: function () { return this.usable() && !!(this.limits && this.limits.images); },
     // opts.task names the request for the server: hint, example, transcribe, or explain.
     // ("Today's session": no call at all while "One more on your own" waits for its first Check)
+    // the largest photo the coach takes, in bytes: the server's limit or the host's (null: none known)
+    imageMaxBytes: function () { var im = this.limits && this.limits.images; var n = im && (im.maxBytes || im.maxInputBytes); return typeof n === 'number' && n > 0 ? n : null; },
     json: function (prompt, opts) { if (ssHides('coach')) return Promise.reject({ code: 'cancelled' }); return this.server ? serverJson(prompt, opts || {}) : this.sample.json(prompt, opts || {}); }
   };
 
@@ -275,13 +277,18 @@
       case 'rate_limited': return t('ai-rate');
       case 'timeout': return t('ai-timeout');
       case 'session_expired': return t('ai-session');
-      case 'image_rejected': return t('ai-image');
+      case 'image_rejected': case 'too_large': return photoSizeText();   // a photo too big for the server's request too (review 8-2)
       case 'images_unavailable': $('photo').hidden = true; return t('ai-images-unavailable');
       case 'refused': return t('ai-refused');
       case 'invalid_json': case 'empty_completion': return t('ai-invalid');
       default: return t('ai-default');
     }
   }
+
+  // "That photo couldn't be used. Try a JPG or PNG under {mb} MB." with the real limit (20 when none is known)
+  function photoSizeText() { var n = AI.imageMaxBytes(); return t('ai-image', { mb: n ? Math.max(1, Math.floor(n / 1e6)) : 20 }); }
+  // a photo over the limit is never sent: the student hears the real limit at once, not "try again" (review 8-2)
+  function photoTooBig(file) { var n = AI.imageMaxBytes(); return !!(file && n && file.size > n); }
 
   // ---------------------------------------------------------------- class totals (teacher dashboard)
   // Only when the page comes from server/index.js with class totals on. A student joins with the teacher's
@@ -2568,6 +2575,7 @@
   function readPhoto() {
     var P = state.photo;
     if (!P.file || P.busy || !AI.images()) return;
+    if (photoTooBig(P.file)) { photoStatus(photoSizeText(), true); return; }
     P.busy = true;
     P.ctl = new AbortController();
     $('btn-read').disabled = true; $('btn-read-stop').hidden = false;
@@ -7956,6 +7964,7 @@
   function ownReadPhoto() {
     var O = ownState(), Ph = O.photo;
     if (!Ph.file || Ph.busy || !AI.images()) return;
+    if (photoTooBig(Ph.file)) { Ph.status = { text: photoSizeText() }; Ph.isError = true; ownRedraw('own-photo-read'); return; }
     Ph.busy = true; Ph.ctl = new AbortController(); Ph.status = { key: 'own-photo-reading' }; Ph.isError = false;
     ownRedraw('own-photo-stop');
     AI.json(ownPhotoPrompt(), { task: 'transcribe', images: Ph.file, modelTier: 'default', signal: Ph.ctl.signal }).then(function (res) {

@@ -13510,7 +13510,7 @@ StepCheckBoot.add("strings.js", (function () {
     'ai-rate': 'Too many requests right now. Wait a minute, then try again.',
     'ai-timeout': 'The AI coach took too long. Try again in a moment.',
     'ai-session': 'Sign in to Claude again to use the AI coach.',
-    'ai-image': 'That photo couldn’t be used. Try a JPG or PNG under 20 MB.',
+    'ai-image': 'That photo couldn’t be used. Try a JPG or PNG under {mb} MB.',
     'ai-images-unavailable': 'Photos can’t be read in this view. Type your steps instead.',
     'ai-refused': 'The AI coach couldn’t help with that. Try different input.',
     'ai-invalid': 'The AI coach sent back something I couldn’t use. Try again.',
@@ -14740,7 +14740,7 @@ StepCheckBoot.add("strings.js", (function () {
     'ai-rate': 'Hay demasiadas solicitudes ahora. Espera un minuto y vuelve a intentarlo.',
     'ai-timeout': 'El tutor de IA tardó demasiado. Inténtalo otra vez en un momento.',
     'ai-session': 'Vuelve a iniciar sesión en Claude para usar el tutor de IA.',
-    'ai-image': 'No se pudo usar esa foto. Intenta con un JPG o PNG de menos de 20 MB.',
+    'ai-image': 'No se pudo usar esa foto. Intenta con un JPG o PNG de menos de {mb} MB.',
     'ai-images-unavailable': 'Aquí no se pueden leer fotos. Escribe tus pasos.',
     'ai-refused': 'El tutor de IA no pudo ayudar con eso. Intenta con otra cosa.',
     'ai-invalid': 'El tutor de IA envió algo que no pude usar. Inténtalo otra vez.',
@@ -29496,6 +29496,7 @@ StepCheckBoot.add("app.js", (function () {
     },
     usable: function () { return this.ready && !this.off; },
     images: function () { return this.usable() && !!(this.limits && this.limits.images); },
+    imageMaxBytes: function () { var im = this.limits && this.limits.images; var n = im && (im.maxBytes || im.maxInputBytes); return typeof n === 'number' && n > 0 ? n : null; },
     json: function (prompt, opts) { if (ssHides('coach')) return Promise.reject({ code: 'cancelled' }); return this.server ? serverJson(prompt, opts || {}) : this.sample.json(prompt, opts || {}); }
   };
 
@@ -29534,13 +29535,16 @@ StepCheckBoot.add("app.js", (function () {
       case 'rate_limited': return t('ai-rate');
       case 'timeout': return t('ai-timeout');
       case 'session_expired': return t('ai-session');
-      case 'image_rejected': return t('ai-image');
+      case 'image_rejected': case 'too_large': return photoSizeText();
       case 'images_unavailable': $('photo').hidden = true; return t('ai-images-unavailable');
       case 'refused': return t('ai-refused');
       case 'invalid_json': case 'empty_completion': return t('ai-invalid');
       default: return t('ai-default');
     }
   }
+
+  function photoSizeText() { var n = AI.imageMaxBytes(); return t('ai-image', { mb: n ? Math.max(1, Math.floor(n / 1e6)) : 20 }); }
+  function photoTooBig(file) { var n = AI.imageMaxBytes(); return !!(file && n && file.size > n); }
 
   var CLASS_CODE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/;
   function classCode(s) { return String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); }
@@ -31560,6 +31564,7 @@ StepCheckBoot.add("app.js", (function () {
   function readPhoto() {
     var P = state.photo;
     if (!P.file || P.busy || !AI.images()) return;
+    if (photoTooBig(P.file)) { photoStatus(photoSizeText(), true); return; }
     P.busy = true;
     P.ctl = new AbortController();
     $('btn-read').disabled = true; $('btn-read-stop').hidden = false;
@@ -36155,6 +36160,7 @@ StepCheckBoot.add("app.js", (function () {
   function ownReadPhoto() {
     var O = ownState(), Ph = O.photo;
     if (!Ph.file || Ph.busy || !AI.images()) return;
+    if (photoTooBig(Ph.file)) { Ph.status = { text: photoSizeText() }; Ph.isError = true; ownRedraw('own-photo-read'); return; }
     Ph.busy = true; Ph.ctl = new AbortController(); Ph.status = { key: 'own-photo-reading' }; Ph.isError = false;
     ownRedraw('own-photo-stop');
     AI.json(ownPhotoPrompt(), { task: 'transcribe', images: Ph.file, modelTier: 'default', signal: Ph.ctl.signal }).then(function (res) {

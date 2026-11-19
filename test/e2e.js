@@ -7061,6 +7061,49 @@ async function fixes2026Errors(browser) {
     ok('fixes-errors 8-1: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 8-2: a photo over the coach's limit is never sent; the student hears the real limit (5 MB from the server, 20 MB
+  // from the Artifact host), not "try again"
+  {
+    const big = (mb) => ({ name: 'work.jpg', mimeType: 'image/jpeg', buffer: Buffer.alloc(Math.round(mb * 1024 * 1024), 1) });
+    const { page, ctx, errors } = await newPage(browser, { mock: true });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    await page.setInputFiles('#photo-input', big(21));
+    await page.click('#btn-read');
+    const st = await text(page, '#photo-status');
+    const calls = await page.evaluate(() => window.__calls.filter((c) => c.kind === 'transcribe').length);
+    ok('fixes-errors 8-2: Artifact, a 21 MB photo: the 20 MB limit at once, nothing sent', /under 20 MB/.test(st) && calls === 0, st + ' / ' + calls);
+    await page.click('#tab-custom');
+    await page.waitForSelector('#own-photo');
+    await page.setInputFiles('#own-photo-input', big(21));
+    await page.click('#own-photo-read');
+    const own = await text(page, '#own-photo-status');
+    const calls2 = await page.evaluate(() => window.__calls.filter((c) => c.kind === 'problem').length);
+    ok('fixes-errors 8-2: Artifact, "My own problem", a 21 MB photo: the same, nothing sent', /under 20 MB/.test(own) && calls2 === 0, own + ' / ' + calls2);
+    ok('fixes-errors 8-2: Artifact: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+    const os = require('os');
+    const { createServer } = require('../server/index.js');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-photo-'));
+    const stub = { messages: { create: async () => { throw new Error('not called'); } } };
+    const server = createServer({ client: stub, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'), classes: false });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const S1 = await serverPage(browser, 'http://127.0.0.1:' + server.address().port + '/');
+    const sp = S1.page;
+    await sp.waitForFunction(() => !document.getElementById('photo').hidden);
+    const coach = [];
+    sp.on('request', (r) => { if (/\/api\/coach/.test(r.url())) coach.push(r.url()); });
+    for (const mb of [5.2, 6.1, 12]) {
+      await sp.setInputFiles('#photo-input', big(mb));
+      await sp.click('#btn-read');
+      const msg = await text(sp, '#photo-status');
+      ok('fixes-errors 8-2: server, a ' + mb + ' MB photo: "under 5 MB", marked as a note, nothing sent', /under 5 MB/.test(msg) && !/Try again/.test(msg) && coach.length === 0 &&
+        await sp.$eval('#photo-status', (el) => el.classList.contains('is-error')), msg + ' / ' + coach.length);
+    }
+    ok('fixes-errors 8-2: server: no page errors', S1.errors.length === 0, S1.errors.join(' | '));
+    await S1.ctx.close();
+    await new Promise((r) => server.close(r));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 // students: one block per fix of the "students" group (E2E_ONLY=fixes-students runs it alone)
