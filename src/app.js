@@ -5399,7 +5399,13 @@
   // A feature that needs the teacher adds at most one clause under Details; its full rows go in the tutor view.
   var hoDetailsOpen = {};   // which short cards have "Details" open (by card id), so a redraw keeps it; memory only
   function hoWhy(x) { return '(' + (HO_REASONS[x.reason] || x.reason) + (x.from ? ' on ' + skillNameEn(x.from) : '') + ')'; }
-  function hoRecheckWords(ids) { return 'Recheck on paper another day: ' + (ids.length ? ids.map(skillNameEn).join('; ') : 'none yet') + '.'; }
+  // a skill the quick check-up credited from a right answer above it was never asked: say so wherever it is listed for a
+  // recheck (review finding 12-4), so the teacher can tell the skills the student answered from the ones inferred
+  function hoRecheckName(d) {
+    var cr = (d && d.checkup && d.checkup.credited) || [];
+    return function (id) { return skillNameEn(id) + (cr.indexOf(id) >= 0 ? ' (credited, not asked)' : ''); };
+  }
+  function hoRecheckWords(ids, d) { return 'Recheck on paper another day: ' + (ids.length ? ids.map(hoRecheckName(d)).join('; ') : 'none yet') + '.'; }
   // the at most five items of the closed card, in the spec's order; each an <li> with data-item
   function hoShortList(d) {
     var S = d.short, cfg = hoConfig(), times = ((cfg.short || {}).repeatMistake || {}).times, ul = h('ul', { class: 'ho-short' });
@@ -5421,8 +5427,8 @@
         (S.repeatsMore ? ', and ' + S.repeatsMore + ' more under Details' : '') + '.');
     }
     // 5. "Recheck on paper another day": the first few skills by name; the whole list under Details when there are more
-    if (S.recheckMore) item('recheck', 'Recheck on paper another day: ' + S.recheck.map(skillNameEn).join('; ') + '; and ' + S.recheckMore + ' more under Details.', 'ho-recheck-short');
-    else item('recheck', hoRecheckWords(d.recheck), 'ho-recheck');
+    if (S.recheckMore) item('recheck', 'Recheck on paper another day: ' + S.recheck.map(hoRecheckName(d)).join('; ') + '; and ' + S.recheckMore + ' more under Details.', 'ho-recheck-short');
+    else item('recheck', hoRecheckWords(d.recheck, d), 'ho-recheck');
     return ul;
   }
   function hoCard(opts) {
@@ -5455,7 +5461,10 @@
       if (C.starting.length) cu.appendChild(su);
       var line = C.starting.length ? 'Starting point: ' + skillNameEn(C.starting[0].id) + ' ' + hoWhy(C.starting[0]) : 'Starting point: none yet';
       line += '; also: ' + (C.starting.length > 1 ? C.starting.slice(1).map(function (x) { return skillNameEn(x.id); }).join(', ') : 'none');
-      line += '; checked once, recheck another day: ' + (C.recheck.length ? C.recheck.map(skillNameEn).join(', ') : 'none');
+      // the recheck list in two parts: the skills the student answered right, and the ones credited without a question
+      var rcAns = C.recheck.filter(function (id) { return C.checked.indexOf(id) >= 0; }), rcCred = C.recheck.filter(function (id) { return C.checked.indexOf(id) < 0; });
+      line += '; answered right, recheck another day: ' + (rcAns.length ? rcAns.map(skillNameEn).join(', ') : 'none');
+      if (rcCred.length) line += '; credited, not asked: ' + rcCred.map(skillNameEn).join(', ');
       cu.appendChild(h('p', { class: 'ho-copy-label', text: 'To copy onto a group sheet:' }));
       cu.appendChild(h('p', { class: 'ho-copy', id: pre + 'copy', text: line }));
     }
@@ -5470,7 +5479,7 @@
     if (full) {
       card.appendChild(h('p', { class: 'ho-totals', text: 'Finished alone: ' + d.totals.alone + '. With help: ' + d.totals.helped + '.' }));
       card.appendChild(rowsEl);
-      card.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck) }));
+      card.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck, d) }));
       if (fmEl) card.appendChild(fmEl);
       if (rvEl) card.appendChild(rvEl);
       if (ssEl) card.appendChild(ssEl);
@@ -5480,7 +5489,7 @@
       card.appendChild(hoShortList(d));
       var det = h('details', { class: 'ho-details', id: pre + 'details', open: !!hoDetailsOpen[cid], ontoggle: function () { hoDetailsOpen[cid] = det.open; } },
         h('summary', { class: 'ho-details__summary', text: 'Details' }), h('h4', { text: 'Each skill worked on' }), rowsEl);
-      if (d.short.recheckMore) det.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck) }));
+      if (d.short.recheckMore) det.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck, d) }));
       if (fmEl) det.appendChild(fmEl);
       if (rvEl) det.appendChild(rvEl);
       if (ssEl) det.appendChild(ssEl);

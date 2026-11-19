@@ -4,7 +4,7 @@
     - listitem: "Finished alone: 1. With help: 0."
     - listitem: "Needs you most: Solve a linear equation that needs the distributive property — a prerequisite gap (a foundation skill): Distribute a negative number over a sum or difference — try: a 2-minute warm-up on the foundation skill, then back to this one"
     - listitem: "Came up twice or more: Sign error with a negative and parentheses (2 times; fixed alone 0)."
-    - listitem: "Recheck on paper another day: Add and subtract integers; Multiply and divide integers; Plot and read points on a number line and the coordinate plane; and 10 more under Details."
+    - listitem: "Recheck on paper another day: Add and subtract integers; Multiply and divide integers (credited, not asked); Plot and read points on a number line and the coordinate plane; and 10 more under Details."
   - group:
     - text: Details
     - heading "Each skill worked on" [level=4]
@@ -15,7 +15,7 @@
       - listitem:
         - button "Open Solve a one-step linear equation on the tree": Solve a one-step linear equation
         - text: "— alone 1, with help 0; no hints asked; try: watch one problem start to finish"
-    - paragraph: "Recheck on paper another day: Add and subtract integers; Multiply and divide integers; Plot and read points on a number line and the coordinate plane; Use inequality symbols and graph a simple inequality on a number line; Combine like terms in a linear expression; Distribute a negative number over a sum or difference; Solve a one-step linear equation; Multiply monomials using the product rule; Multiply a polynomial by a monomial; Solve a two-step linear equation; Solve a two-step linear inequality; Solve a linear inequality that requires reversing the sign; Solve a compound inequality (and / or)."
+    - paragraph: "Recheck on paper another day: Add and subtract integers; Multiply and divide integers (credited, not asked); Plot and read points on a number line and the coordinate plane; Use inequality symbols and graph a simple inequality on a number line (credited, not asked); Combine like terms in a linear expression; Distribute a negative number over a sum or difference (credited, not asked); Solve a one-step linear equation; Multiply monomials using the product rule (credited, not asked); Multiply a polynomial by a monomial; Solve a two-step linear equation (credited, not asked); Solve a two-step linear inequality (credited, not asked); Solve a linear inequality that requires reversing the sign (credited, not asked); Solve a compound inequality (and / or)."
     - heading "Check-up" [level=4]
     - paragraph: "Checked: answered right: Solve a one-step linear equation; Add and subtract integers; Solve a compound inequality (and / or); Plot and read points on a number line and the coordinate plane; Multiply a polynomial by a monomial; Combine like terms in a linear expression."
     - paragraph: "Credited from a right answer: Multiply monomials using the product rule; Distribute a negative number over a sum or difference; Use inequality symbols and graph a simple inequality on a number line; Multiply and divide integers; Solve a linear inequality that requires reversing the sign; Solve a two-step linear inequality; Solve a two-step linear equation."
@@ -23,6 +23,6 @@
     - list:
       - listitem: "Multiply two binomials (not sure) — try: watch one problem start to finish"
     - paragraph: "To copy onto a group sheet:"
-    - paragraph: "Starting point: Multiply two binomials (not sure); also: none; checked once, recheck another day: Add and subtract integers, Multiply and divide integers, Plot and read points on a number line and the coordinate plane, Use inequality symbols and graph a simple inequality on a number line, Combine like terms in a linear expression, Distribute a negative number over a sum or difference, Solve a one-step linear equation, Multiply monomials using the product rule, Multiply a polynomial by a monomial, Solve a two-step linear equation, Solve a two-step linear inequality, Solve a linear inequality that requires reversing the sign, Solve a compound inequality (and / or)"
+    - paragraph: "Starting point: Multiply two binomials (not sure); also: none; answered right, recheck another day: Add and subtract integers, Plot and read points on a number line and the coordinate plane, Combine like terms in a linear expression, Solve a one-step linear equation, Multiply a polynomial by a monomial, Solve a compound inequality (and / or); credited, not asked: Multiply and divide integers, Use inequality symbols and graph a simple inequality on a number line, Distribute a negative number over a sum or difference, Multiply monomials using the product rule, Solve a two-step linear equation, Solve a two-step linear inequality, Solve a linear inequality that requires reversing the sign"
   - paragraph: This visit only; nothing here is stored or sent, and the app does not remember students between visits.
   - button "Close"
