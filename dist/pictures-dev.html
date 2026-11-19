@@ -134,6 +134,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 /* ---------------------------------------------------------------- the sheet */
 .sheet-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
 .sheet-actions { display: flex; flex-wrap: wrap; gap: .25rem; }
+.boss-banner { border: 2px solid var(--pen); background: var(--pen-soft); color: var(--ink); border-radius: var(--radius); padding: 0.5rem 0.75rem; margin: 0 0 0.5rem; }
+.boss-banner__title { font-weight: 600; margin: 0; }
+.boss-banner .field-note { margin: 0.25rem 0 0; }
 .problem-line { font-family: var(--font-display); font-size: 1.35rem; font-weight: 500; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .problem-line .verb { color: var(--ink-3); font-weight: 500; }
 .problem-line .story { display: block; font-family: var(--font-body); font-size: 1.05rem; font-weight: 400; line-height: 1.55; }
@@ -13760,6 +13763,10 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'game-streak-freeze': 'Streak: {n} days. A freeze day covered the day you missed.',
     'game-launch': 'Launch! You finished the {branch} mission.',
     'game-boss-retry': 'Almost there. Try the launch again with no hints.',
+    'game-boss-retry-new': 'Almost there. Try the launch again with no hints: it will be a new problem.',
+    'mission-banner': 'Mission: {branch}. Solve it with no hints to launch.',
+    'mission-banner-hint': 'A hint ends this try, and then you can try the launch again.',
+    'mission-banner-hint-new': 'A hint ends this try, and the next try is a new problem.',
     'tree-nickname': 'Nickname:',
     'nick-found-combine-like-terms': 'Sorting Bay',
     'nick-found-distribute': 'Fuel Splitter',
@@ -15085,6 +15092,10 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'game-streak-freeze': 'Racha: {n} días. Un día de pausa cubrió el día que faltaste.',
     'game-launch': '¡Despegue! Terminaste el lanzamiento de {branch}.',
     'game-boss-retry': 'Casi. Intenta el lanzamiento otra vez sin pistas.',
+    'game-boss-retry-new': 'Casi. Intenta el lanzamiento otra vez sin pistas: será un problema nuevo.',
+    'mission-banner': 'Misión: {branch}. Resuélvelo sin pistas para despegar.',
+    'mission-banner-hint': 'Una pista termina este intento, y luego puedes intentar el lanzamiento otra vez.',
+    'mission-banner-hint-new': 'Una pista termina este intento, y el próximo intento es un problema nuevo.',
     'tree-nickname': 'Apodo:',
     'nick-found-combine-like-terms': 'Bahía de orden',
     'nick-found-distribute': 'Repartidor de combustible',

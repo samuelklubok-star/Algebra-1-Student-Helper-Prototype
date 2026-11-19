@@ -7340,6 +7340,44 @@ async function fixes2026Students(browser) {
     ok('fix 3-4: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 3-7: "Try the launch" opens the mission with a banner over the problem that says it is the mission, that it launches
+  // with no hints and that a hint ends this try; after a helped try the green box says the next try is a new problem
+  {
+    const PD = require('../src/problems.js'), SCODE = require('../src/savecode.js'), MAPN = require('../data/skills.json'), PRG = require('../src/progress.js');
+    const cat = PRG.catalog(MAPN, PD.problems, PD.typedSkillIds);
+    const d = new Date(), TODAY = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    const under = new Set(), down = (id) => (cat.byId[id].prerequisites || []).forEach((q) => { if (!under.has(q)) { under.add(q); down(q); } });
+    MAPN.filter((x) => x.unit === 'expressions' && cat.byId[x.id].canFinish).forEach((x) => { under.add(x.id); down(x.id); });
+    const code = SCODE.encode({ day: TODAY, done: [...under], fresh: {}, xp: 400, streak: 0, freezes: 0, abilities: [] });
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#view-tab-tree');
+    await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note');
+    await page.click('.mission--ready[data-branch="expressions"] .mission__go');
+    const banner = () => page.evaluate(() => { const b = document.getElementById('boss-banner'); return b && !b.hidden ? b.textContent.replace(/\s+/g, ' ').trim() : null; });
+    const b1 = await banner();
+    ok('fix 3-7: "Try the launch" shows a banner over the problem: the mission, no hints to launch, a hint ends this try',
+      b1 === 'Mission: Expressions and polynomials. Solve it with no hints to launch. A hint ends this try, and the next try is a new problem.' &&
+      await page.evaluate(() => !!(document.getElementById('boss-banner').compareDocumentPosition(document.getElementById('problem-line')) & Node.DOCUMENT_POSITION_FOLLOWING)), String(b1));
+    await page.fill('#line-0', '2x² − 8x + 3x − 12 − x² − 5x + 2');
+    await page.click('#btn-check');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]');
+    await page.fill('#line-0', '2x² − 8x + 3x − 12 − x² + 5x − 2');
+    if (!(await page.$('#line-1'))) await page.click('#btn-add');
+    await page.fill('#line-1', 'x² − 14');
+    await page.click('#btn-check');
+    const fb = await text(page, '#feedback-body');
+    ok('fix 3-7: a helped solve of the mission says the next try is a new problem', fb.includes('Almost there. Try the launch again with no hints: it will be a new problem.'), fb.slice(0, 400));
+    await page.click('#view-tab-tree');
+    await page.click('.mission--ready[data-branch="expressions"] .mission__go');
+    const v2 = await page.$eval('#custom-problem', (e) => e.value), b2 = await banner();
+    ok('fix 3-7: the second try is another problem, with the banner again', v2 !== 'Simplify (2x + 3)(x − 4) − (x² − 5x + 2)' && !!b2 && b2.startsWith('Mission: Expressions and polynomials.'), v2 + ' | ' + b2);
+    await page.fill('#custom-problem', 'Simplify 3x + 2x');
+    await page.click('#own-use');
+    if (await page.$('#own-reading')) await page.click('#own-use');
+    ok('fix 3-7: another problem typed in its place takes the banner away', (await banner()) === null, String(await banner()));
+    ok('fix 3-7: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // content: one block per fix of the "content" group (E2E_ONLY=fixes-content runs it alone)

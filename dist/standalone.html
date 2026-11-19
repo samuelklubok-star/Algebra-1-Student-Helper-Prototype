@@ -133,6 +133,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 /* ---------------------------------------------------------------- the sheet */
 .sheet-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
 .sheet-actions { display: flex; flex-wrap: wrap; gap: .25rem; }
+.boss-banner { border: 2px solid var(--pen); background: var(--pen-soft); color: var(--ink); border-radius: var(--radius); padding: 0.5rem 0.75rem; margin: 0 0 0.5rem; }
+.boss-banner__title { font-weight: 600; margin: 0; }
+.boss-banner .field-note { margin: 0.25rem 0 0; }
 .problem-line { font-family: var(--font-display); font-size: 1.35rem; font-weight: 500; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .problem-line .verb { color: var(--ink-3); font-weight: 500; }
 .problem-line .story { display: block; font-family: var(--font-body); font-size: 1.05rem; font-weight: 400; line-height: 1.55; }
@@ -1876,6 +1879,10 @@ html:has(.te-page) { scrollbar-gutter: stable; }
     <div class="sample-undo" id="sample-undo" hidden>
       <p class="field-note" id="sample-undo-note" role="status"></p>
       <button type="button" class="btn btn--quiet" id="btn-sample-undo" data-i18n="btn-sample-undo">Bring back my lines</button>
+    </div>
+    <div class="boss-banner" id="boss-banner" hidden>
+      <p class="boss-banner__title" id="boss-banner-title"></p>
+      <p class="field-note" id="boss-banner-note"></p>
     </div>
     <p class="problem-line" id="problem-line"></p>
     <div class="rg-tasks" id="rg-tasks" hidden></div>
@@ -13711,6 +13718,10 @@ StepCheckBoot.add("strings.js", (function () {
     'game-streak-freeze': 'Streak: {n} days. A freeze day covered the day you missed.',
     'game-launch': 'Launch! You finished the {branch} mission.',
     'game-boss-retry': 'Almost there. Try the launch again with no hints.',
+    'game-boss-retry-new': 'Almost there. Try the launch again with no hints: it will be a new problem.',
+    'mission-banner': 'Mission: {branch}. Solve it with no hints to launch.',
+    'mission-banner-hint': 'A hint ends this try, and then you can try the launch again.',
+    'mission-banner-hint-new': 'A hint ends this try, and the next try is a new problem.',
     'tree-nickname': 'Nickname:',
     'nick-found-combine-like-terms': 'Sorting Bay',
     'nick-found-distribute': 'Fuel Splitter',
@@ -14955,6 +14966,10 @@ StepCheckBoot.add("strings.js", (function () {
     'game-streak-freeze': 'Racha: {n} días. Un día de pausa cubrió el día que faltaste.',
     'game-launch': '¡Despegue! Terminaste el lanzamiento de {branch}.',
     'game-boss-retry': 'Casi. Intenta el lanzamiento otra vez sin pistas.',
+    'game-boss-retry-new': 'Casi. Intenta el lanzamiento otra vez sin pistas: será un problema nuevo.',
+    'mission-banner': 'Misión: {branch}. Resuélvelo sin pistas para despegar.',
+    'mission-banner-hint': 'Una pista termina este intento, y luego puedes intentar el lanzamiento otra vez.',
+    'mission-banner-hint-new': 'Una pista termina este intento, y el próximo intento es un problema nuevo.',
     'tree-nickname': 'Apodo:',
     'nick-found-combine-like-terms': 'Bahía de orden',
     'nick-found-distribute': 'Repartidor de combustible',
@@ -33300,7 +33315,7 @@ StepCheckBoot.add("app.js", (function () {
     var Gn = N.game;
     if (Gn) {
       if (Gn.launch) lines.unshift(t('game-launch', { branch: branchName(Gn.launch) }));
-      if (Gn.bossRetry) lines.push(t('game-boss-retry'));
+      if (Gn.bossRetry) lines.push(t(Gn.bossNew ? 'game-boss-retry-new' : 'game-boss-retry'));
       Gn.abilities.forEach(function (a) { lines.push(t('game-ability', { name: t('ab-' + a) })); });
       if (Gn.quest) lines.push(t('game-quest'));
       if (Gn.streak) lines.push(t(Gn.streak.used ? 'game-streak-freeze' : Gn.streak.days === 1 ? 'game-streak-one' : 'game-streak', { n: Gn.streak.days, used: Gn.streak.used }));
@@ -33915,7 +33930,7 @@ StepCheckBoot.add("app.js", (function () {
     if (state.topic === 'custom' && state.boss && S.normalize(problemText()) === S.normalize(state.boss.problem)) {
       if (clean && tree.meta.abilities.indexOf('launch-' + state.boss.branch) < 0) {
         tree.meta.abilities.push('launch-' + state.boss.branch); gameXp('launch'); note.launch = state.boss.branch; tree.justLaunched = true;
-      } else if (!clean) { note.bossRetry = state.boss.branch; tree.bossTries = tree.bossTries || {}; tree.bossTries[state.boss.branch] = (tree.bossTries[state.boss.branch] || 0) + 1; }
+      } else if (!clean) { note.bossRetry = state.boss.branch; note.bossNew = !!state.boss.more; tree.bossTries = tree.bossTries || {}; tree.bossTries[state.boss.branch] = (tree.bossTries[state.boss.branch] || 0) + 1; }
     }
     note.xp = tree.meta.xp - before;
     return note;
@@ -33930,7 +33945,7 @@ StepCheckBoot.add("app.js", (function () {
     showView('practice');
     selectTopic('custom');
     state.custom = problem; state.customLike = null; ownReset();
-    state.boss = { branch: b.branch, problem: problem };
+    state.boss = { branch: b.branch, problem: problem, more: list.length > 1 };
     resetWork(['']);
     renderAll();
     $('pick-title').scrollIntoView({ block: 'start' });
@@ -37592,8 +37607,17 @@ StepCheckBoot.add("app.js", (function () {
     if (NM && NM.active && NM.phase !== 'done') nmTree(false);
   }
 
+  function bossOn() { return !!(state.boss && state.topic === 'custom' && S.normalize(state.custom || '') === S.normalize(state.boss.problem)); }
+  function renderBossBanner() {
+    var el = $('boss-banner');
+    if (!el) return;
+    el.hidden = !bossOn();
+    if (el.hidden) return;
+    $('boss-banner-title').textContent = t('mission-banner', { branch: branchName(state.boss.branch) });
+    $('boss-banner-note').textContent = t(state.boss.more ? 'mission-banner-hint-new' : 'mission-banner-hint');
+  }
   function renderAll(focusIndex) {
-    renderTabs(); renderTopicBody(); renderProblemLine();
+    renderTabs(); renderTopicBody(); renderBossBanner(); renderProblemLine();
     renderSheet(focusIndex); renderFeedback(); renderSession(); renderTeacher();
     renderExplore(null);
     whichRenderPicker();

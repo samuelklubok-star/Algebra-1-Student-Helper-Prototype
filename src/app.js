@@ -4538,7 +4538,7 @@
     var Gn = N.game;
     if (Gn) {
       if (Gn.launch) lines.unshift(t('game-launch', { branch: branchName(Gn.launch) }));
-      if (Gn.bossRetry) lines.push(t('game-boss-retry'));
+      if (Gn.bossRetry) lines.push(t(Gn.bossNew ? 'game-boss-retry-new' : 'game-boss-retry'));
       Gn.abilities.forEach(function (a) { lines.push(t('game-ability', { name: t('ab-' + a) })); });
       if (Gn.quest) lines.push(t('game-quest'));
       if (Gn.streak) lines.push(t(Gn.streak.used ? 'game-streak-freeze' : Gn.streak.days === 1 ? 'game-streak-one' : 'game-streak', { n: Gn.streak.days, used: Gn.streak.used }));
@@ -5221,7 +5221,7 @@
     if (state.topic === 'custom' && state.boss && S.normalize(problemText()) === S.normalize(state.boss.problem)) {
       if (clean && tree.meta.abilities.indexOf('launch-' + state.boss.branch) < 0) {
         tree.meta.abilities.push('launch-' + state.boss.branch); gameXp('launch'); note.launch = state.boss.branch; tree.justLaunched = true;
-      } else if (!clean) { note.bossRetry = state.boss.branch; tree.bossTries = tree.bossTries || {}; tree.bossTries[state.boss.branch] = (tree.bossTries[state.boss.branch] || 0) + 1; }
+      } else if (!clean) { note.bossRetry = state.boss.branch; note.bossNew = !!state.boss.more; tree.bossTries = tree.bossTries || {}; tree.bossTries[state.boss.branch] = (tree.bossTries[state.boss.branch] || 0) + 1; }
     }
     note.xp = tree.meta.xp - before;
     return note;
@@ -5237,7 +5237,7 @@
     showView('practice');
     selectTopic('custom');
     state.custom = problem; state.customLike = null; ownReset();
-    state.boss = { branch: b.branch, problem: problem };
+    state.boss = { branch: b.branch, problem: problem, more: list.length > 1 };
     resetWork(['']);
     renderAll();
     $('pick-title').scrollIntoView({ block: 'start' });
@@ -9514,8 +9514,19 @@
     if (NM && NM.active && NM.phase !== 'done') nmTree(false);   // the picker's "Used again" in the new language (Part B)
   }
 
+  // a mission opened by "Try the launch": one banner over the problem says it is the mission, that it launches with no
+  // hints, and that a hint ends this try (it goes when the student types another problem: state.boss is cleared then)
+  function bossOn() { return !!(state.boss && state.topic === 'custom' && S.normalize(state.custom || '') === S.normalize(state.boss.problem)); }
+  function renderBossBanner() {
+    var el = $('boss-banner');
+    if (!el) return;
+    el.hidden = !bossOn();
+    if (el.hidden) return;
+    $('boss-banner-title').textContent = t('mission-banner', { branch: branchName(state.boss.branch) });
+    $('boss-banner-note').textContent = t(state.boss.more ? 'mission-banner-hint-new' : 'mission-banner-hint');
+  }
   function renderAll(focusIndex) {
-    renderTabs(); renderTopicBody(); renderProblemLine();
+    renderTabs(); renderTopicBody(); renderBossBanner(); renderProblemLine();
     renderSheet(focusIndex); renderFeedback(); renderSession(); renderTeacher();
     renderExplore(null);
     whichRenderPicker();
