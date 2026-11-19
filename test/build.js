@@ -57,6 +57,23 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
   const reg = JSON.parse(read('data/regents-items.json'));
   ok(byName.StepCheckRegentsItems.items.length === reg.items.length && byName.StepCheckRegentsItems.items.every((it, i) => !('template' in it) && !('seed' in it) &&
     same(it, Object.assign({}, reg.items[i], { template: undefined, seed: undefined }))), 'data: the Regents items without the generator\'s template and seed');
+  // Every data global a module reads in the browser is a packed piece, a module's own global or one build.js writes
+  // (the modules fall back quietly, `root.StepCheckWhichItems || { items: [] }`, so a renamed or missing piece would
+  // empty a feature with no error), and every packed piece is read by some module.
+  const allSrc = fs.readdirSync(path.join(ROOT, 'src')).filter((f) => /\.js$/.test(f));
+  const readsOf = new Set(), definedBy = new Set();
+  allSrc.forEach((f) => {
+    const code = read('src/' + f);
+    (code.match(/\b(?:root|window)\.StepCheck[A-Za-z]+/g) || []).forEach((m) => readsOf.add(m.replace(/^\w+\./, '')));
+    (code.match(/\broot\.StepCheck[A-Za-z]+\s*=[^=]/g) || []).forEach((m) => definedBy.add(m.replace(/^root\.|\s*=[^=]$/g, '')));
+  });
+  (read('build.js').match(/\broot\.StepCheck[A-Za-z]+\s*=[^=]/g) || []).forEach((m) => definedBy.add(m.replace(/^root\.|\s*=[^=]$/g, '')));
+  const packedNames = new Set(PD.BLOBS.map((b) => b.name));
+  const unknown = [...readsOf].filter((n) => !definedBy.has(n) && !packedNames.has(n));
+  ok(unknown.length === 0, 'data: every StepCheck global a module reads is packed, a module\'s own or written by build.js', unknown);
+  const unread = [...packedNames].filter((n) => !readsOf.has(n));
+  ok(unread.length === 0, 'data: every packed piece is read by some module', unread);
+  ok(definedBy.has('StepCheckSkills') && definedBy.has('StepCheckSkillPrereqs') && readsOf.size > 40, 'data: the scan of the modules found the globals', [readsOf.size, definedBy.size]);
   const derived = PD.derived(byName.StepCheckSkillMap);
   ok(same(derived.StepCheckSkills, Object.fromEntries(skills.map((s) => [s.id, s.name]))) &&
     same(derived.StepCheckSkillPrereqs, Object.fromEntries(skills.filter((s) => (s.prerequisites || []).length).map((s) => [s.id, s.prerequisites]))), 'data: the skill names and prerequisites built from the map are the lists build.js used to write');
