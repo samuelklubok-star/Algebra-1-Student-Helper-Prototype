@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1316
-  First wrong step found in the right place: 1316/1316 (100%)
-  Finished / unfinished state correct: 1316/1316 (100%)
+Step cases: 1322
+  First wrong step found in the right place: 1322/1322 (100%)
+  Finished / unfinished state correct: 1322/1322 (100%)
   Mistake type detected (where specified): 441/441 (100%)
-  Cases fully passing: 1316/1316 (100%)
+  Cases fully passing: 1322/1322 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1340,6 +1340,12 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RC5 | review | 4a-3: a letter left in the work of a number-only problem asks for just the numbers (not "the same letter as the problem") | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | RC6 | review | 4a-3: guard: a label on a problem with a letter is read as before | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | RC7 | review | 4a-3: guard: the Evaluate letter itself is never taken for a label | line 1 | line 1 (wrong) | degree-changed | pass |
+| RC8 | review | 4c-3: "y = …" on a predict-y item (Evaluate after the line of best fit) | none | none (complete) |  | pass |
+| RC9 | review | 4c-3: "a_15 = …" on a sequence term item | none | none (complete) |  | pass |
+| RC10 | review | 4c-3: "f(6) = …" on a plain Evaluate problem | none | none (complete) |  | pass |
+| RC11 | review | 4c-3: "y = …" on function notation (Find f(6)) is read as the number work after the label | none | none (complete) |  | pass |
+| RC12 | review | 4c-3: guard: a label in front of work that still has the letter stays unreadable | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| RC13 | review | 4c-3: guard: on function notation a call at another number is not a label (it is checked as before) | line 1 | line 1 (wrong) |  | pass |
 
 ## Answer-leak guard
 

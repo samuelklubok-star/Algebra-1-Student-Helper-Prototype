@@ -10769,6 +10769,8 @@ html { scrollbar-gutter: stable; }
           var same = ask.mode === 'write' ? /^\s*x\s*$/i.test(lead[2]) : (function () { var v = fnNumber(lead[2]); return !!v && near(v.value, ask.arg.value, 1e-12); })();
           if (same) pieces = pieces.slice(1);
         }
+        // a label that is no call of the problem ("y = 3.5(6) + 10", "a_6 = 31") in front of number-only work
+        else if (!lead && ask.mode === 'evaluate' && pieces.length === 2 && numberLabel(t, P.variable)) pieces = pieces.slice(1);
         for (var i = 0; i < pieces.length; i++) {
           if (!pieces[i].trim()) return { parts: [t] };   // "f(3) =": the engine names the empty side
           var r = fnResolve(pieces[i], F, 0);

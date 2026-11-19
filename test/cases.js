@@ -1470,6 +1470,13 @@ module.exports = {
     { id: 'RC5', group: 'review', note: '4a-3: a letter left in the work of a number-only problem asks for just the numbers (not "the same letter as the problem")', problem: 'Simplify (14 − 2)/(5 − 2)', lines: ['m(5 − 2) = 12'], expect: { firstWrong: -1, firstUnreadable: 0, state: 'unreadable', lineMessageKey: 'err-numeric' } },
     { id: 'RC6', group: 'review', note: '4a-3: guard: a label on a problem with a letter is read as before', problem: 'Solve 2x + 4 = 10', lines: ['m = 3'], expect: { firstWrong: -1, firstUnreadable: 0, state: 'unreadable', lineMessageKey: 'err-variable' } },
     { id: 'RC7', group: 'review', note: '4a-3: guard: the Evaluate letter itself is never taken for a label', problem: 'Evaluate 2x + 5 for x = 3', lines: ['x = 2(3) + 5'], expect: { firstWrong: 0, firstUnreadable: -1, state: 'wrong' } },
+    // review fixes (November 2026), 4c-3: "y =", "a_15 =" and "f(6) =" in front of number work, on an Evaluate problem and on function notation
+    { id: 'RC8', group: 'review', note: '4c-3: "y = …" on a predict-y item (Evaluate after the line of best fit)', problem: 'Evaluate 0.5x + 18 for x = 14', lines: ['y = 0.5(14) + 18', 'y = 25'], expect: { firstWrong: -1, firstUnreadable: -1, state: 'complete' } },
+    { id: 'RC9', group: 'review', note: '4c-3: "a_15 = …" on a sequence term item', problem: 'Evaluate 11 + (n − 1)(7) for n = 15', lines: ['a_15 = 11 + (15 − 1)(7)', 'a_15 = 109'], expect: { firstWrong: -1, firstUnreadable: -1, state: 'complete' } },
+    { id: 'RC10', group: 'review', note: '4c-3: "f(6) = …" on a plain Evaluate problem', problem: 'Evaluate 3.5x + 10 for x = 6', lines: ['f(6) = 3.5(6) + 10', 'f(6) = 31'], expect: { firstWrong: -1, firstUnreadable: -1, state: 'complete' } },
+    { id: 'RC11', group: 'review', note: '4c-3: "y = …" on function notation (Find f(6)) is read as the number work after the label', problem: 'f(x) = 3.5x + 10. Find f(6).', lines: ['y = 3.5(6) + 10', 'y = 31'], expect: { firstWrong: -1, firstUnreadable: -1, state: 'complete' } },
+    { id: 'RC12', group: 'review', note: '4c-3: guard: a label in front of work that still has the letter stays unreadable', problem: 'Evaluate 2x + 1 for x = 3', lines: ['y = 2x + 1'], expect: { firstWrong: -1, firstUnreadable: 0, state: 'unreadable', lineMessageKey: 'err-many-vars' } },
+    { id: 'RC13', group: 'review', note: '4c-3: guard: on function notation a call at another number is not a label (it is checked as before)', problem: 'f(x) = 3.5x + 10. Find f(6).', lines: ['f(5) = 3.5(6) + 10'], expect: { firstWrong: 0, firstUnreadable: -1, state: 'wrong' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).

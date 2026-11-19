@@ -10048,6 +10048,7 @@ StepCheckBoot.add("engine.js", (function () {
           var same = ask.mode === 'write' ? /^\s*x\s*$/i.test(lead[2]) : (function () { var v = fnNumber(lead[2]); return !!v && near(v.value, ask.arg.value, 1e-12); })();
           if (same) pieces = pieces.slice(1);
         }
+        else if (!lead && ask.mode === 'evaluate' && pieces.length === 2 && numberLabel(t, P.variable)) pieces = pieces.slice(1);
         for (var i = 0; i < pieces.length; i++) {
           if (!pieces[i].trim()) return { parts: [t] };
           var r = fnResolve(pieces[i], F, 0);
