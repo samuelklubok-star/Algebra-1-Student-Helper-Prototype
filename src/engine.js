@@ -197,10 +197,19 @@
   // Roots of a non-polynomial function by scanning for sign changes: every 0.02 for |x| <= 60 and, when
   // wide (a letter in an exponent, like 100(1.01)^t = 200 with t ≈ 69.66; abs, a square root or the letter
   // under a bar, like √x = 8 with x = 64), every 0.5 out to |x| <= 1000.
-  function numericRoots(fn, wide) {
+  // farther (abs, a square root or the letter under a bar, like √x = 35 with x = 1225): then out past 1000 to
+  // |x| <= 1e6 on a grid that grows by 0.5% a step, so two answers there closer than that can be missed.
+  function numericRoots(fn, wide, farther) {
     var roots = [];
     scanRoots(fn, -60, 60, 6000, roots);
     if (wide) { scanRoots(fn, 60, 1000, 1880, roots, true); scanRoots(fn, -1000, -60, 1880, roots, true); }
+    if (farther) {
+      for (var x = 1000; x < 1e6; x *= 1.005) {
+        var x1 = Math.min(1e6, x * 1.005);
+        scanRoots(fn, x, x1, 1, roots, true);
+        scanRoots(fn, -x1, -x, 1, roots, true);
+      }
+    }
     return uniqSorted(roots);
   }
   // far: out past |x| = 60 a value can round to exactly 0 (5(0.1)^t for t > 323), so a 0 there counts as a
@@ -697,7 +706,7 @@
       var fn = function (v) { return evalAt(A, v) - evalAt(B, v); };
       // a letter in an exponent (1000(1.04)^t): only a constant counts as a polynomial (see rootsOf)
       var nonPoly = varInExponent(A.node) || varInExponent(B.node);
-      // abs, a square root or the letter under a bar: a fit must hold far out too, and the scan goes out to |x| <= 1000
+      // abs, a square root or the letter under a bar: a fit must hold far out too, and the scan goes out to |x| <= 1e6
       var kink = hasKink(A.node) || hasKink(B.node);
       var poly = fitPoly(fn, nonPoly ? 0 : 6), p2 = null;
       if (poly && kink && !fitsFar(poly, fn)) poly = null;
@@ -705,7 +714,7 @@
       // A polynomial apart from its excluded values ((x² − 4)/(x − 2) − 4 is x − 2 for x ≠ 2): its exact roots,
       // instead of a scan that finds a "root" at every point when the sides are equal. ch.polys stays null.
       if (!poly && chainHoles(ch).length && !nonPoly) p2 = fitPoly(fn, 6, ch.holes);
-      crit = crit.concat(poly ? polyRealRoots(poly) : (p2 ? polyRealRoots(p2) : numericRoots(fn, nonPoly || kink)));
+      crit = crit.concat(poly ? polyRealRoots(poly) : (p2 ? polyRealRoots(p2) : numericRoots(fn, nonPoly || kink, kink && !nonPoly)));
       // a fine scan within 1 of each place an abs or a square root turns, past the narrow scan (|x| > 59)
       if (!poly && !p2 && kink && !nonPoly && A.vars.concat(B.vars).length) {
         kinkPoints([A.node, B.node], A.vars.concat(B.vars)[0]).forEach(function (k) {

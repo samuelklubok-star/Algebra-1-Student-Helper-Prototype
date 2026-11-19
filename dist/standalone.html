@@ -2235,10 +2235,17 @@ StepCheckBoot.add("engine.js", (function () {
     return uniqSorted(roots);
   }
 
-  function numericRoots(fn, wide) {
+  function numericRoots(fn, wide, farther) {
     var roots = [];
     scanRoots(fn, -60, 60, 6000, roots);
     if (wide) { scanRoots(fn, 60, 1000, 1880, roots, true); scanRoots(fn, -1000, -60, 1880, roots, true); }
+    if (farther) {
+      for (var x = 1000; x < 1e6; x *= 1.005) {
+        var x1 = Math.min(1e6, x * 1.005);
+        scanRoots(fn, x, x1, 1, roots, true);
+        scanRoots(fn, -x1, -x, 1, roots, true);
+      }
+    }
     return uniqSorted(roots);
   }
   function scanRoots(fn, lo, hi, N, roots, far) {
@@ -2677,7 +2684,7 @@ StepCheckBoot.add("engine.js", (function () {
       if (poly && kink && !fitsFar(poly, fn)) poly = null;
       ch.polys[i] = poly;
       if (!poly && chainHoles(ch).length && !nonPoly) p2 = fitPoly(fn, 6, ch.holes);
-      crit = crit.concat(poly ? polyRealRoots(poly) : (p2 ? polyRealRoots(p2) : numericRoots(fn, nonPoly || kink)));
+      crit = crit.concat(poly ? polyRealRoots(poly) : (p2 ? polyRealRoots(p2) : numericRoots(fn, nonPoly || kink, kink && !nonPoly)));
       if (!poly && !p2 && kink && !nonPoly && A.vars.concat(B.vars).length) {
         kinkPoints([A.node, B.node], A.vars.concat(B.vars)[0]).forEach(function (k) {
           if (Math.abs(k) > 59 && Math.abs(k) < 1e6) scanRoots(fn, k - 1, k + 1, 100, crit);

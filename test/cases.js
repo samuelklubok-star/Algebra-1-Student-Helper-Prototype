@@ -1679,6 +1679,11 @@ module.exports = {
     { id: 'RF2', group: 'linear', note: 'abs(x − 70.3) = 0.1: x = 70.2 alone loses x = 70.4', problem: 'Solve abs(x - 70.3) = 0.1', lines: ['x = 70.2'], expect: { firstWrong: 0, state: 'wrong', tags: ['lost-solution'] } },
     { id: 'RF3', group: 'linear', note: 'abs(x − 70.3) = 0.1: both answers finish it', problem: 'Solve abs(x - 70.3) = 0.1', lines: ['x = 70.2 or x = 70.4'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RF4', group: 'linear', note: 'abs(x − 100.25) = 0.1: "no solution" is not the answer', problem: 'Solve abs(x - 100.25) = 0.1', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong' } },
+    // eng2-sk-2: answers past |x| = 1000 for a square root, abs or the letter under a bar
+    { id: 'RF5', group: 'linear', note: 'sqrt(x) = 35: "no solution" is not the answer', problem: 'Solve sqrt(x) = 35', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'RF6', group: 'linear', note: 'sqrt(x) = 35: x = 1225 finishes it', problem: 'Solve sqrt(x) = 35', lines: ['x = 1225'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RF7', group: 'linear', note: '2000/x = 1: "no solution" is not the answer', problem: 'Solve 2000/x = 1', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'RF8', group: 'linear', note: 'abs(x) = 1200: x = 1200 alone loses x = −1200', problem: 'Solve abs(x) = 1200', lines: ['x = 1200'], expect: { firstWrong: 0, state: 'wrong', tags: ['lost-solution'] } },
     // 4b-2: a system answer typed with only a space between the two values is read as the pair
     { id: 'RE12', group: 'system', note: '"x = 2 y = 10" (space, no comma) is the pair (2, 10)', problem: 'Solve the system: y = 4x + 2 and x + 2y = 22', lines: ['x = 2 y = 10'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RE13', group: 'system', note: 'the spaced pair in the other order, no spaces around =', problem: 'Solve the system: y = 4x + 2 and x + 2y = 22', lines: ['y=10 x=2'], expect: { firstWrong: -1, state: 'complete' } },
@@ -2352,6 +2357,7 @@ module.exports = {
     { id: 'GGR41', problem: 'Graph y = 2x − 1 and y = 2x + 3. Where do the lines cross?', text: 'Compare the slopes of the two lines.', leak: false },
     // November 2026 review: engine, part 2 (14b-1): the answer past the sample window is known to the guard
     { id: 'RE12', problem: 'Solve sqrt(x) = 8', text: 'Try x = 64.', leak: true },
+    { id: 'RF5', problem: 'Solve sqrt(x) = 35', text: 'Try x = 1225.', leak: true },
   ],
 
   // An answer line in the other language's words (Part 4 review): fn is 'dataPhrase' or 'graphPhrase', lang the
