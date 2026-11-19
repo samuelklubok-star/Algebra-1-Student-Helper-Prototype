@@ -6356,6 +6356,9 @@ async function regentsChecks(browser) {
     await typeLines(page, meant);
     v = await rg(page);
     ok('regents teacher\'s piece: the meaning typed on the sheet under the finished work costs nothing: "' + fill('en', 'rg-msg-full-above', { n: n4, of: full.of }) + '", with the teacher\'s line (there was no sentence at all)', !!v.credit && v.credit.msg === fill('en', 'rg-msg-full-above', { n: n4, of: full.of }) && v.credit.msg === 'On the Regents, your work above line ' + n4 + ' would earn all ' + full.of + ' credits.' && v.credit.teacher === tw && v.credit.level === 'full' && cm.key === 'full' && cm.after === n4, JSON.stringify([v.credit, cm.key, cm.after]));
+    // (review 4c-4) the line left to the teacher is not "I can't read line n … Then check again": it says where it goes
+    const tl = await page.evaluate((i) => { const n = document.getElementById('row-note-' + i), f = document.getElementById('feedback'); return { note: n ? n.textContent : null, fb: f ? f.textContent : '' }; }, n4 - 1);
+    ok('regents teacher\'s piece: line ' + n4 + ' says "' + STR.en['rg-line-teacher'] + '" and the feedback "' + fill('en', 'rg-line-teacher-t', { n: n4 }) + '", never "Then check again"; the teacher\'s line says to write it on paper', tl.note === STR.en['rg-line-teacher'] && tl.fb.includes(fill('en', 'rg-line-teacher-t', { n: n4 })) && tl.fb.includes(STR.en['rg-line-teacher-b']) && !tl.fb.includes(STR.en['unread-end'].trim()) && !tl.fb.includes(fill('en', 'unread-t', { n: n4 })) && /Write it on paper/.test(tw), JSON.stringify([tl, tw]));
     if (item.template === 'w4-story-inequality') ok('regents teacher\'s piece: the last task says where the explanation goes: "' + item.tasks[2] + '"', /^Tell your teacher what the solution means/.test(item.tasks[2]) && /^Dile a tu maestro qué significa la solución/.test(item.tasksEs[2]) && v.tasks[2] === item.tasks[2], JSON.stringify(v.tasks));
     await page.click('#rg-next');
     const E = await end(page);

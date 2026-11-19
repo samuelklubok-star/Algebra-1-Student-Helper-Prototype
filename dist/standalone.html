@@ -16285,8 +16285,11 @@ StepCheckBoot.add("strings.js", (function () {
       'rg-msg-step-fix': 'On the Regents, your work before line {n} would earn {earned} of {of} credits. Fix line {n} to earn more.',
       'rg-msg-none': 'Keep going. On the Regents, each correct step can earn credit.',
       'rg-msg-teacher': 'Line {n} has a slip. On the Regents, a teacher would decide the credit for the rest.',
-      'rg-msg-teacher-checks-one': 'Your teacher checks this: {what}. It is worth 1 more credit.',
-      'rg-msg-teacher-checks': 'Your teacher checks this: {what}. It is worth {n} more credits.',
+      'rg-msg-teacher-checks-one': 'Your teacher checks this: {what}. Write it on paper; it is worth 1 more credit.',
+      'rg-msg-teacher-checks': 'Your teacher checks this: {what}. Write it on paper; it is worth {n} more credits.',
+      'rg-line-teacher': 'This line is for your teacher to read.',
+      'rg-line-teacher-t': 'Line {n} is for your teacher',
+      'rg-line-teacher-b': 'The checker reads only the math above it. Write this part on paper for your teacher.',
       'rg-tc-explanation': 'your explanation',
       'rg-tc-justification': 'how you know',
       'rg-tc-label': 'your labels',
@@ -16364,8 +16367,11 @@ StepCheckBoot.add("strings.js", (function () {
       'rg-msg-step-fix': 'En el Regents, tu trabajo antes de la línea {n} ganaría {earned} de {of} créditos. Arregla la línea {n} para ganar más.',
       'rg-msg-none': 'Sigue. En el Regents, cada paso correcto puede ganar crédito.',
       'rg-msg-teacher': 'La línea {n} tiene un desliz. En el Regents, un maestro decidiría el crédito del resto.',
-      'rg-msg-teacher-checks-one': 'Tu maestro revisa esto: {what}. Vale 1 crédito más.',
-      'rg-msg-teacher-checks': 'Tu maestro revisa esto: {what}. Vale {n} créditos más.',
+      'rg-msg-teacher-checks-one': 'Tu maestro revisa esto: {what}. Va en papel; vale 1 crédito más.',
+      'rg-msg-teacher-checks': 'Tu maestro revisa esto: {what}. Va en papel; vale {n} créditos más.',
+      'rg-line-teacher': 'Esta línea es para que la lea tu maestro.',
+      'rg-line-teacher-t': 'La línea {n} es para tu maestro',
+      'rg-line-teacher-b': 'El revisor solo lee las matemáticas de arriba. Escribe esta parte en papel para tu maestro.',
       'rg-tc-explanation': 'tu explicación',
       'rg-tc-justification': 'cómo lo sabes',
       'rg-tc-label': 'tus etiquetas',
@@ -29969,7 +29975,7 @@ StepCheckBoot.add("app.js", (function () {
           if (!state.stale && span) row.appendChild(lookLine(line.raw, span));
         } else {
           mark.appendChild(h('span', { class: 'sr-only', text: t(st.sr) }));
-          if (line.status === 'unreadable') note = engineText(line) || t('note-unreadable');
+          if (line.status === 'unreadable') note = rgTeacherLineAt() === i ? t('rg-line-teacher') : engineText(line) || t('note-unreadable');
           else if (line.status === 'side') note = line.note === 'one side worked separately' ? t('note-side-one') : t('note-side');
         }
         if (note && !state.stale) {
@@ -31160,6 +31166,7 @@ StepCheckBoot.add("app.js", (function () {
       }
       case 'unreadable': {
         var u = r.lines[r.firstUnreadable];
+        if (rgTeacherLineAt() === r.firstUnreadable) { body.appendChild(verdict('info', t('rg-line-teacher-t', { n: r.firstUnreadable + 1 }), t('rg-line-teacher-b'))); break; }
         body.appendChild(verdict('info', t('unread-t', { n: r.firstUnreadable + 1 }), (engineText(u) || t('unread-default')) + t('unread-end')));
         break;
       }
@@ -36819,6 +36826,11 @@ StepCheckBoot.add("app.js", (function () {
     if (!best || c.earned >= best.earned) RGS.best[item.id] = c;
     RGS.msg = { id: item.id, credit: c };
     rgChanged();
+  }
+  function rgTeacherLineAt() {
+    var item = rgItem('cr'), M = RGS.msg;
+    if (!item || !M || M.id !== item.id || !M.credit || !M.credit.after || state.stale || !state.result) return -1;
+    return M.credit.after - 1;
   }
   function rgTeacherWords(c) {
     var tl = RG.teacherLine(c);

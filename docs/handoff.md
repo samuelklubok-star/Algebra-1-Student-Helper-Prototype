@@ -2091,7 +2091,7 @@ the same. `docs/regents-practice.md` is the page for a teacher: every rule, ever
   earn more." or "On the Regents, your work before line 5 would earn 4 of 5 credits. Fix line 5 to earn more." It
   never says 0 ("Fix line 1 first. On the Regents, each correct step can earn credit."), and never a scale score.
 - **"Your teacher checks this"**: an explanation, a "how you know" or a label is credit the app cannot check. It is
-  shown apart ("Your teacher checks this: your explanation. It is worth 1 more credit.") and is never counted as
+  shown apart ("Your teacher checks this: your explanation. Write it on paper; it is worth 1 more credit.") and is never counted as
   earned or lost, so a six-credit question reads "of 5 credits".
 - **"A teacher would decide"**: when a line has a slip and the app cannot follow the rest of the work (two letters, a
   graph, a list of data), the work above that line keeps the credit it had reached. Only when it had reached none does

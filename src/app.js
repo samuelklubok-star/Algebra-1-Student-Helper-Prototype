@@ -730,7 +730,7 @@
           if (!state.stale && span) row.appendChild(lookLine(line.raw, span));
         } else {
           mark.appendChild(h('span', { class: 'sr-only', text: t(st.sr) }));
-          if (line.status === 'unreadable') note = engineText(line) || t('note-unreadable');
+          if (line.status === 'unreadable') note = rgTeacherLineAt() === i ? t('rg-line-teacher') : engineText(line) || t('note-unreadable');
           else if (line.status === 'side') note = line.note === 'one side worked separately' ? t('note-side-one') : t('note-side');
         }
         if (note && !state.stale) {
@@ -2069,6 +2069,8 @@
       }
       case 'unreadable': {
         var u = r.lines[r.firstUnreadable];
+        // "Regents practice": the line after finished work is the piece the teacher reads (an explanation), not a typo
+        if (rgTeacherLineAt() === r.firstUnreadable) { body.appendChild(verdict('info', t('rg-line-teacher-t', { n: r.firstUnreadable + 1 }), t('rg-line-teacher-b'))); break; }
         body.appendChild(verdict('info', t('unread-t', { n: r.firstUnreadable + 1 }), (engineText(u) || t('unread-default')) + t('unread-end')));
         break;
       }
@@ -8668,6 +8670,13 @@
     if (!best || c.earned >= best.earned) RGS.best[item.id] = c;   // as the record does: the most credits a check showed
     RGS.msg = { id: item.id, credit: c };
     rgChanged();
+  }
+  // the line (0-based) the last check's credit leaves to the teacher (credit().after: finished work above it, an
+  // explanation typed on the sheet), or -1. Only the words under that line change; its status stays the engine's.
+  function rgTeacherLineAt() {
+    var item = rgItem('cr'), M = RGS.msg;
+    if (!item || !M || M.id !== item.id || !M.credit || !M.credit.after || state.stale || !state.result) return -1;
+    return M.credit.after - 1;
   }
   function rgTeacherWords(c) {
     var tl = RG.teacherLine(c);
