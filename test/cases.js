@@ -1550,6 +1550,9 @@ module.exports = {
     { id: 'RV81', group: 'no-solution', note: 'an inequality number line that does not follow: 4 < 1 from 2x + 3 < 2x + 1', problem: 'Solve 2x + 3 < 2x + 1', lines: ['4 < 1', 'no solution'], expect: { firstWrong: 0, state: 'wrong', reason: 'gap-changed' } },
     { id: 'RV82', group: 'no-solution', note: 'guard: 3 < 1 keeps the gap, and a chain with a true link keeps it too', problem: 'Solve 2x + 3 < 2x + 1', lines: ['2x + 3 < 2x + 1', '3 < 1', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV83', group: 'no-solution', note: 'guard: 6 = 3 + 3 = 5 keeps the gap', problem: 'Solve 2(x + 3) = 2x + 5', lines: ['2x + 6 = 2x + 5', '6 = 3 + 3 = 5', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV84', group: 'system', note: 'y found in a chain: y = 2(2) + 1 = 5 counts as y found', problem: 'Solve y = 2x + 1 and y = -x + 7', lines: ['2x + 1 = -x + 7', '3x = 6', 'x = 2', 'y = 2(2) + 1 = 5'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV85', group: 'system', note: 'y found in a chain after substitution: y = 6 - 4 = 2', problem: 'Solve 3x + 2y = 16 and x + y = 6', lines: ['y = 6 - x', '3x + 2(6 - x) = 16', 'x = 4', 'y = 6 - 4 = 2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV86', group: 'system', note: 'guard: a false chain is still a wrong line', problem: 'Solve y = 2x + 1 and y = -x + 7', lines: ['2x + 1 = -x + 7', '3x = 6', 'x = 2', 'y = 2(2) + 1 = 4'], expect: { firstWrong: 3, state: 'wrong' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).

@@ -4174,6 +4174,16 @@
         else if (b.isSymbolNode && A.vars.length === 0 && isSimpleNumber(A.node)) iso = { v: b.name, value: evalAt2(A, names, [0, 0]) };
         eqs.push({ row: row, iso: iso });
       }
+      // a chain y = 2(2) + 1 = 5: a bare letter at one end and a simple number at the other finds that letter
+      // (each link is compared on its own above, so a false chain is still a wrong line)
+      var cn = ch.sides.length;
+      if (cn > 2) {
+        var c0 = ch.sides[0], c1 = ch.sides[cn - 1], s0 = strip(c0.node), s1 = strip(c1.node), ci = null;
+        if (s0.isSymbolNode && c1.vars.length === 0 && isSimpleNumber(c1.node)) ci = { v: s0.name, value: evalAt2(c1, names, [0, 0]) };
+        else if (s1.isSymbolNode && c0.vars.length === 0 && isSimpleNumber(c0.node)) ci = { v: s1.name, value: evalAt2(c0, names, [0, 0]) };
+        var first = eqs[eqs.length - ch.ops.length];
+        if (ci && !eqs.slice(eqs.length - ch.ops.length).some(function (e) { return e.iso; })) first.iso = ci;
+      }
     }
     return { kind: 'eqs', eqs: eqs, L: L, hasVars: L.vars.length > 0 };
   }

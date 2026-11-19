@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1392
-  First wrong step found in the right place: 1392/1392 (100%)
-  Finished / unfinished state correct: 1392/1392 (100%)
+Step cases: 1395
+  First wrong step found in the right place: 1395/1395 (100%)
+  Finished / unfinished state correct: 1395/1395 (100%)
   Mistake type detected (where specified): 458/458 (100%)
-  Cases fully passing: 1392/1392 (100%)
+  Cases fully passing: 1395/1395 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1416,6 +1416,9 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV81 | no-solution | an inequality number line that does not follow: 4 < 1 from 2x + 3 < 2x + 1 | line 1 | line 1 (wrong) | endpoint | pass |
 | RV82 | no-solution | guard: 3 < 1 keeps the gap, and a chain with a true link keeps it too | none | none (complete) |  | pass |
 | RV83 | no-solution | guard: 6 = 3 + 3 = 5 keeps the gap | none | none (complete) |  | pass |
+| RV84 | system | y found in a chain: y = 2(2) + 1 = 5 counts as y found | none | none (complete) |  | pass |
+| RV85 | system | y found in a chain after substitution: y = 6 - 4 = 2 | none | none (complete) |  | pass |
+| RV86 | system | guard: a false chain is still a wrong line | line 4 | line 4 (wrong) |  | pass |
 
 ## Answer-leak guard
 
