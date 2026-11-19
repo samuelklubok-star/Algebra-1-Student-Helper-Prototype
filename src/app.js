@@ -4870,7 +4870,9 @@
     try { ex = NX && NX.answerLike ? NX.answerLike(text) : null; } catch (e) { ex = null; }
     return ex ? { ph: t('diag-placeholder', { e: ex }), un: t('diag-unreadable', { e: ex }) } : { ph: t('diag-placeholder-any'), un: t('diag-unreadable-any') };
   }
-  function likeNote(note, like) { return note === 'diag-unreadable' ? like.un : t(note); }
+  function likeNote(note, like) { return note && note.text ? note.text : note === 'diag-unreadable' ? like.un : t(note); }
+  // the expression alone on a "solve for x" question (state no-steps, review 4b-3): say to start with the letter
+  function noStepsNote(text) { var P = null; try { P = S.analyzeProblem(text); } catch (e) { P = null; } return t('diag-no-letter', { v: (P && P.variable) || 'x' }); }
   function diagAnswer(skip) {
     var G = tree.diag, input = $('diag-answer');
     if (!G || !G.current) return;
@@ -4881,7 +4883,7 @@
       var r = S.check(p.text, [text]);
       if (!r.ok || r.state === 'unreadable') { G.typed = text; G.note = 'diag-unreadable'; renderDiag(true); return; }
       // a step on the way, or a "solve for x" answer typed as the expression alone (no "x ="), gets one more try
-      if ((r.state === 'incomplete' || r.state === 'no-steps') && !G.again) { G.typed = text; G.note = r.state === 'no-steps' ? 'diag-unreadable' : 'diag-incomplete'; G.again = true; renderDiag(true); return; }
+      if ((r.state === 'incomplete' || r.state === 'no-steps') && !G.again) { G.typed = text; G.note = r.state === 'no-steps' ? { text: noStepsNote(p.text) } : 'diag-incomplete'; G.again = true; renderDiag(true); return; }
       knows = r.state === 'complete';
     }
     G.again = false;
@@ -5060,7 +5062,7 @@
     // an answer the checker can't read, or a step on the way, gets one more try (as in the full check-up)
     if (!r.ok || r.state === 'unreadable') { Gq.typed = text; Gq.note = 'diag-unreadable'; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
     // (the expression alone for a "solve for x" question, with no "x =", is state no-steps: "write it like x = 5")
-    if ((r.state === 'incomplete' || r.state === 'no-steps') && !Gq.again) { Gq.typed = text; Gq.note = r.state === 'no-steps' ? 'diag-unreadable' : 'diag-incomplete'; Gq.again = true; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
+    if ((r.state === 'incomplete' || r.state === 'no-steps') && !Gq.again) { Gq.typed = text; Gq.note = r.state === 'no-steps' ? { text: noStepsNote(s.text) } : 'diag-incomplete'; Gq.again = true; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
     qcAct({ type: 'answer', right: r.state === 'complete' });
   }
   // one button with an icon (hidden from screen readers) and its words
@@ -5283,7 +5285,7 @@
     if (!text) { U.note = 'unl-empty'; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
     var r = S.check(q.text, [text]);
     if (!r.ok || r.state === 'unreadable') { U.typed = text; U.note = 'diag-unreadable'; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
-    if ((r.state === 'incomplete' || r.state === 'no-steps') && !U.again) { U.typed = text; U.note = r.state === 'no-steps' ? 'diag-unreadable' : 'diag-incomplete'; U.again = true; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
+    if ((r.state === 'incomplete' || r.state === 'no-steps') && !U.again) { U.typed = text; U.note = r.state === 'no-steps' ? { text: noStepsNote(q.text) } : 'diag-incomplete'; U.again = true; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
     U.state = UNL.answer(U.plan, U.state, U.current, r.state === 'complete');
     unlockNext();
   }

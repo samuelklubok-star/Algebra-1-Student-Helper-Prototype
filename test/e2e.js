@@ -9984,8 +9984,8 @@ async function fixes2026Students(browser) {
     const probe = ENG.check(q.replace(/^.*?(Solve|Resuelve)/, '$1'), [bare]);
     await page.fill('#unl-answer', bare);
     await page.press('#unl-answer', 'Enter');
-    ok('fix 4b-3: unlock check: the solved-for expression alone ("' + bare + '") keeps question 1 and says to write it like x = 5',
-      (await text(page, '#unl-count')) === 'Question 1 of up to 6' && (await text(page, '#unl-note')).includes('Try writing it like x = 5') && (await page.inputValue('#unl-answer')) === bare,
+    ok('fix 4b-3: unlock check: the solved-for expression alone ("' + bare + '") keeps question 1 and says to start with the letter',
+      (await text(page, '#unl-count')) === 'Question 1 of up to 6' && (await text(page, '#unl-note')).includes('Start with the letter, like x = and then your answer') && (await page.inputValue('#unl-answer')) === bare,
       key + ' | ' + q + ' | engine: ' + probe.state + ' | ' + (await text(page, '#tree-unlock-check')).slice(0, 200));
     await page.fill('#unl-answer', full);
     await page.press('#unl-answer', 'Enter');
