@@ -1558,6 +1558,10 @@ module.exports = {
     { id: 'RV89', group: 'linear', note: 'a two-letter unit (cm) is a word', problem: 'Solve 3x - 7 = 11', lines: ['3x = 18', 'x = 6 cm'], expect: { firstWrong: -1, firstUnreadable: 1, state: 'unreadable', lineMessageKey: 'err-word' } },
     { id: 'RV90', group: 'numeric', note: 'a unit on a number-only problem never names a letter the problem lacks', problem: 'Simplify 2.2 ÷ 3. Round to the nearest hundredth.', lines: ['0.73 m'], expect: { firstWrong: -1, firstUnreadable: 0, state: 'unreadable', lineMessageKey: 'err-word' } },
     { id: 'RV91', group: 'linear', note: 'guard: two letters side by side keep the powers and * message', problem: 'Solve 3x - 7 = 11', lines: ['3x = 18', 'x = 6ab'], expect: { firstWrong: -1, firstUnreadable: 1, state: 'unreadable', lineMessageKey: 'err-symbol' } },
+    { id: 'RV92', group: 'word', note: 'dollar signs copied from a money story are read as numbers', problem: '25 + 8w = 89', opts: { word: true }, lines: ['$25 + $8w = $89', '8w = 64', 'w = 8'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV93', group: 'linear', note: 'x = $6 as the answer', problem: 'Solve 3x - 7 = 11', lines: ['3x = 18', 'x = $6'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV94', group: 'evaluate', note: 'a money answer $202.50 on Evaluate', problem: 'Evaluate 60(1.5)^t for t = 3', lines: ['$202.50'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV95', group: 'linear', note: 'guard: a wrong money answer is still flagged', problem: 'Solve 3x - 7 = 11', lines: ['3x = 18', 'x = $7'], expect: { firstWrong: 1, state: 'wrong' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).

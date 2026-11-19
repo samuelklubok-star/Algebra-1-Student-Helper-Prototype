@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1400
-  First wrong step found in the right place: 1400/1400 (100%)
-  Finished / unfinished state correct: 1400/1400 (100%)
+Step cases: 1404
+  First wrong step found in the right place: 1404/1404 (100%)
+  Finished / unfinished state correct: 1404/1404 (100%)
   Mistake type detected (where specified): 458/458 (100%)
-  Cases fully passing: 1400/1400 (100%)
+  Cases fully passing: 1404/1404 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1424,6 +1424,10 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV89 | linear | a two-letter unit (cm) is a word | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
 | RV90 | numeric | a unit on a number-only problem never names a letter the problem lacks | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | RV91 | linear | guard: two letters side by side keep the powers and * message | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
+| RV92 | word | dollar signs copied from a money story are read as numbers | none | none (complete) |  | pass |
+| RV93 | linear | x = $6 as the answer | none | none (complete) |  | pass |
+| RV94 | evaluate | a money answer $202.50 on Evaluate | none | none (complete) |  | pass |
+| RV95 | linear | guard: a wrong money answer is still flagged | line 2 | line 2 (wrong) |  | pass |
 
 ## Answer-leak guard
 
@@ -3191,7 +3195,7 @@ prime | yes | yes | pass |
 
 ## Written terms (StepCheck.terms)
 
-The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 6989 lines from the practice problems and the real-work set (4445 read, 2544 refused: exponent 120, function 203, letter-in-denominator 32, letter-times-group 69, power-of-group 74, product-of-groups 306, several-parts 397, two-letters-in-term 156, unreadable:operator 123, unreadable:symbol 483, unreadable:syntax 547, words 34; 0 problems).
+The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 6989 lines from the practice problems and the real-work set (4445 read, 2544 refused: exponent 120, function 203, letter-in-denominator 32, letter-times-group 69, power-of-group 74, product-of-groups 306, several-parts 397, two-letters-in-term 156, unreadable:operator 122, unreadable:symbol 484, unreadable:syntax 547, words 34; 0 problems).
 
 | ID | Group | Line | Read as | Result |
 | --- | --- | --- | --- | --- |
