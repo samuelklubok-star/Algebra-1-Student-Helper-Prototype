@@ -2686,6 +2686,7 @@
       'err-chain': 'Esta cadena mezcla direcciones (como 1 < x > 3). Escríbela en dos líneas.',
       'err-mixed': 'Esta línea mezcla “and” con “or”. Sepárala en líneas distintas.',
       'err-one-side': 'Escribe esta línea como una ecuación completa, con los dos lados.',
+      'why-run-on': 'La línea {n} pone = entre {a} y {b}, pero no son iguales. Escribe cada paso en su propia línea.',
       'err-pm': 'No pude leer el ± en esta línea.',
       'err-empty-side': 'Un lado de esta línea está vacío.',
       'err-function': 'Solo puedo revisar +, −, ×, ÷, potencias y raíces cuadradas.',

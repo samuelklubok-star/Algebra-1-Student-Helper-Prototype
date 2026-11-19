@@ -1897,7 +1897,8 @@
     var line = r.lines[k];
     if (line.reason === 'classify') return engineText(line);   // a one-word classification: the engine's question about the numbers (extension 7)
     if (/^data-/.test(line.reason || '') && line.messageKey) return engineText(line);   // a data list (Part 4, item 13): the engine's sentence names the line
-    if (line.reason === 'interpret') return engineText(line);   // a meaning question: the engine's nudge for the choice picked (Part 4, item 14)
+    if (line.reason === 'interpret') return engineText(line);
+    if (line.reason === 'run-on') return engineText(line);   // a run-on chain of = signs: the engine's sentence names the link that isn't equal   // a meaning question: the engine's nudge for the choice picked (Part 4, item 14)
     return (line.reason === 'false-arithmetic' ? t('why-false', { n: k + 1 }) :
       line.reason === 'dead-end' ? t('why-dead', { n: k + 1 }) :
       line.reason === 'model-mismatch' ? t('why-model', { n: k + 1 }) :

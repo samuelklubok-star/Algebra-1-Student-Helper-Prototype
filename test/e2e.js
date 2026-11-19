@@ -7117,6 +7117,22 @@ async function fixes2026Checks(browser) {
     ok('fix 5b-6: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // ---- fix 5c-12: a run-on chain of = signs (5x = 43 − 8 = 35 = x = 7) is not called a slip with doing the same thing
+  // to both sides: the verdict names the link that isn't equal and asks for one step per line, in English and Spanish
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, lang === 'es' ? { query: '?lang=es' } : {});
+    await page.click('#tab-linear'); await page.click('.problem-btn[data-id="lin-8"]');
+    await page.waitForSelector('#line-0');
+    await page.evaluate(() => { const dels = document.querySelectorAll('.row-del'); for (let i = dels.length - 1; i > 0; i--) dels[i].click(); });
+    await page.fill('#line-0', '5x = 43 − 8 = 35 = x = 7');
+    await page.click('#btn-check');
+    await page.waitForSelector('#lines .row.is-wrong');
+    const fb = await text(page, '#feedback-body');
+    const want = lang === 'es' ? 'La línea 1 pone = entre 35 y x, pero no son iguales. Escribe cada paso en su propia línea.' : 'Line 1 puts = between 35 and x, but they aren’t equal. Put each step on its own line.';
+    ok('fix 5c-12 (' + lang + '): a run-on chain gets the sentence about the = sign, not a slip with both sides', fb.includes(want) && !/both sides|ambos lados|los dos lados/i.test(fb), fb);
+    ok('fix 5c-12 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 async function ariaChecks(browser) {

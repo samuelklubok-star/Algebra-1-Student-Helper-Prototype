@@ -2800,6 +2800,7 @@ html { scrollbar-gutter: stable; }
     'err-chain': 'This chain mixes directions (like 1 < x > 3). Write it as two lines.',
     'err-mixed': 'This line mixes “and” with “or”. Split it into separate lines.',
     'err-one-side': 'Write this line as a whole equation, with both sides.',
+    'why-run-on': 'Line {n} puts = between {a} and {b}, but they aren’t equal. Put each step on its own line.',
     'err-pm': 'I couldn’t read the ± in this line.',
     'err-empty-side': 'One side of this line is empty.',
     'err-function': 'I can only check +, −, ×, ÷, powers and square roots.',
@@ -3546,7 +3547,29 @@ html { scrollbar-gutter: stable; }
       return { status: 'ok', as: L };
     }
     if (isRestriction(L, P)) return { status: 'side', note: 'side calculation' };
+    var ro = runOn(P, L);
+    if (ro) return { status: 'wrong', reason: 'run-on', as: L, runOn: ro };
     return { status: 'wrong', reason: 'changes-solutions', as: L };
+  }
+
+  // A run-on chain of = signs (3x = 18 = 6, 5x = 43 − 8 = 35 = x = 7): its first link is a correct step, but a later
+  // link joins two things that aren't equal. Not a slip in solving: the steps belong on their own lines. Gives the
+  // first link that doesn't hold (its two sides as written), or null when the line isn't such a chain.
+  function runOn(P, L) {
+    if (!P.stmt || L.special || L.parts.length !== 1) return null;
+    var ch = L.parts[0];
+    if (ch.sides.length < 3 || ch.ops.some(function (o) { return o !== '='; })) return null;
+    var link = function (k) { return parseLine(ch.sides[k].text + ' = ' + ch.sides[k + 1].text); };
+    var holds = function (S) {
+      if (!S || S.error || S.kind !== 'statement' || S.special) return false;
+      return S.vars.length === 0 ? stmtTruth(S, 0) : sameSet(P.stmt, S, P.holes || []);
+    };
+    var first = link(0);
+    if (!first || first.error || first.kind !== 'statement' || first.vars.length === 0 || !holds(first)) return null;
+    for (var k = 1; k < ch.sides.length - 1; k++) {
+      if (!holds(link(k))) return { a: ch.sides[k].text, b: ch.sides[k + 1].text };
+    }
+    return null;
   }
 
   // "x ≠ 2" or "x − 2 ≠ 0" written as a note (usually on line 1): every piece is false only at the
@@ -5315,6 +5338,7 @@ html { scrollbar-gutter: stable; }
       if (j.note) r.note = j.note;
       if (j.reason) r.reason = j.reason;
       if (j.message) { r.message = j.message; r.messageKey = j.messageKey; r.messageParams = j.messageParams; }
+      if (j.runOn) withMsg(r, 'why-run-on', { n: i + 1, a: j.runOn.a, b: j.runOn.b });
       if (j.readAs) r.readAs = j.readAs;
       lastZeroCheck = !!j.zeroCheck;
       var as = j.as || L;
@@ -5330,6 +5354,7 @@ html { scrollbar-gutter: stable; }
       } else if (r.status === 'wrong') {
         r.prevIndex = lastOkIndex;
         r.diag = diagnose(P, lastOk || (P.kind === 'expr' ? P.expr : P.stmt), as);
+        if (r.reason === 'run-on') r.diag.tags = [];   // the steps are right; only the = signs run on, so no solving slip is named
         // A wrong line with the problem's own solutions (6 = 4 when the answer is "no solution"): its
         // solutions would give the answer away in a fact that isn't secret, so leave them out.
         if (P.kind === 'statement' && r.diag.facts.lineSolution && as.kind === 'statement' && sameSet(P.stmt, as, P.holes)) delete r.diag.facts.lineSolution;
@@ -16299,6 +16324,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       'err-chain': 'Esta cadena mezcla direcciones (como 1 < x > 3). Escríbela en dos líneas.',
       'err-mixed': 'Esta línea mezcla “and” con “or”. Sepárala en líneas distintas.',
       'err-one-side': 'Escribe esta línea como una ecuación completa, con los dos lados.',
+      'why-run-on': 'La línea {n} pone = entre {a} y {b}, pero no son iguales. Escribe cada paso en su propia línea.',
       'err-pm': 'No pude leer el ± en esta línea.',
       'err-empty-side': 'Un lado de esta línea está vacío.',
       'err-function': 'Solo puedo revisar +, −, ×, ÷, potencias y raíces cuadradas.',

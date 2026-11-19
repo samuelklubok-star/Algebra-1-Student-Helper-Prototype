@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1313
-  First wrong step found in the right place: 1313/1313 (100%)
-  Finished / unfinished state correct: 1313/1313 (100%)
-  Mistake type detected (where specified): 446/446 (100%)
-  Cases fully passing: 1313/1313 (100%)
+Step cases: 1316
+  First wrong step found in the right place: 1316/1316 (100%)
+  Finished / unfinished state correct: 1316/1316 (100%)
+  Mistake type detected (where specified): 449/449 (100%)
+  Cases fully passing: 1316/1316 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -28,6 +28,9 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RS2 | linear | 6 taken off the right side only (3x control) | line 1 | line 1 (wrong) | one-side-only | pass |
 | RS3 | linear | multiplied by 4 to clear x/4 but not the 3 | line 1 | line 1 (wrong) | fraction-clearing | pass |
 | RS4 | linear | multiplied by 2 to clear (1/2)x but not the 3 | line 1 | line 1 (wrong) | fraction-clearing | pass |
+| RS5 | linear | run-on = signs: 3x = 18 is right, 18 = 6 is not; no solving slip named | line 1 | line 1 (wrong) |  | pass |
+| RS6 | linear | run-on = signs through the whole solve (35 = x is the link that is not equal) | line 1 | line 1 (wrong) |  | pass |
+| RS7 | linear | guard: a chain whose first link is not a correct step keeps its slip (3x = 20 = 6) | line 1 | line 1 (wrong) | one-side-only | pass |
 | L01 | linear | distribute first | none | none (complete) |  | pass |
 | L02 | linear | divide first (different valid order) | none | none (complete) |  | pass |
 | L03 | linear | distributed to the first term only | line 1 | line 1 (wrong) | distribute-partial | pass |
