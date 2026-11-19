@@ -1,7 +1,7 @@
 # Algebra Step Checker: project handoff
 
-Status as of November 18, 2026 (`main` at cfbf2c5: PR #57, Part 4 of the six improvements, is merged; no pull request
-is open). "Where things stand" below is the current state; every section after it is history, written as things
+Status as of November 19, 2026 (`main` at cfbf2c5: PR #57, Part 4 of the six improvements, is merged; the November
+review's 14 stacked draft pull requests, #58 to #71, are open and wait for the owner to merge them in order). "Where things stand" below is the current state; every section after it is history, written as things
 stood on its date (a line there that says "still version 5", "not republished yet", "paused" or "waits" was true then).
 
 ## Contents
@@ -31,6 +31,7 @@ stood on its date (a line there that says "still version 5", "not republished ye
 - [Six improvements, Part 2: a short review and "Today's session"](#six-improvements-part-2-a-short-review-and-todays-session-november-12-2026-branch-step-p-review-session-on-part-1s-branch) (November 12, 2026)
 - [Six improvements, Part 3: Regents practice](#six-improvements-part-3-regents-practice-november-13-2026-branch-step-q-regents-on-part-2s-branch) (November 13, 2026)
 - [Six improvements, Part 4: a smaller page, screen readers and the coach check](#six-improvements-part-4-a-smaller-page-screen-readers-and-the-coach-check-november-13-2026-branch-step-r-quality-on-part-3s-branch) (November 13, 2026)
+- [The November review and its fixes (November 18 and 19, 2026; 14 stacked pull requests #58 to #71)](#the-november-review-and-its-fixes-november-18-and-19-2026-14-stacked-pull-requests-58-to-71)
 
 ## What the project is
 
@@ -164,6 +165,7 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 
 ## Where things stand
 
+- **The November review (November 18 and 19, 2026):** a full review of the app on `main` at cfbf2c5, written up in `docs/review-2026-11.md` (306 findings, each found by one reviewer and reproduced by a second: 245 to fix now, 52 for the owner to decide, 9 bigger ideas), followed by a round of fixes: 14 stacked draft pull requests, #58 to #71, to be merged in that order (the section at the end of this file lists them). Of the 245 fix-now items, 242 are fixed, 2 are set aside for a decision and 1 was already covered. Each pull request's description says what a student or teacher notices, the test numbers, what to check by hand, and any test whose expected result changed on purpose. Nothing was republished.
 - **Apps:** the links are at the top of this file. On November 7, 2026 the presentation build (`RiRuQ…`, private) was republished from `main` e841b87 (it was last republished October 28, after PR #35) and the skill tree audit view was published (`Vuvh2…`, private). Both rebuilt byte for byte from `main` (`npm run build`), and a scan of both pages found no keys or emails and no outside resources but the pinned math.js and Google Fonts. The public live app (`7GJX…`) was republished the same day from the same build, with the owner's one-time approval (it had run step 9b, engine 0.8.0, since October 22).
 - **Check-up:** the quick check-up is the default (November 11, merged as PR #52); the full one stays in the tutor view. Not republished yet.
 - **Six improvements (November 12 and 13):** the owner's prompt for six improvements is built as four pull requests. **Part 1** ("Find the mistake", "Read aloud", math words you can tap, the short teacher card and a size budget for the page) is **merged** into `main` as PR #54. **Part 2** (one start button on each tab, "Today's session", the "Quick review" of skills finished before, and the exit question's line on the teacher card) was PR #55: it was merged into Part 1's branch, not into `main`, so it reached `main` with Part 3's pull request. **Part 3** ("Regents practice", branch `step-q-regents`) is **merged** into `main` as PR #56, which carried Part 2. **Part 4** (a smaller page, screen readers and the AI coach quality check, branch `step-r-quality`) is **merged** into `main` as PR #57; nothing from the six improvements is open. Each part has its own section near the end of this file. Nothing from them is republished: the apps above still run the November 7 build.
@@ -2482,3 +2484,48 @@ docs and `dist/`.
 ## Suggested prompt for the next session
 
 > I'm continuing the Algebra Step Checker project (repo: samuelklubok-star/Algebra-1-Student-Helper-Prototype). Read `CLAUDE.md`, `README.md`, `docs/handoff.md` and `docs/starter-issues.md` first, and follow every rule in `CLAUDE.md`. Steps 0-10, the visual-models track (V1-V5), the skill-tree track (T1-T6) and the quick check-up are merged; the "six improvements" are four pull requests (Part 1 is merged as PR #54; Parts 2 and 3 are merged as PR #56; Part 4 is merged as PR #57): check what has been merged since before starting anything new, and whether the screen-reader checklist and the AI coach quality check have been run ("Left for a person after Part 4" in `docs/handoff.md`). [Paste any feedback from the presentation or the teacher here.] Propose the next step (the owner's open reviews in "The skill tree track", the checks only a person can do in "Left for a person after Part 4", or starter issues #8 and #10): what it covers and any decision you need from me. Work on one branch with one pull request, run `npm run check` before opening it, and write the PR description in plain words.
+
+## The November review and its fixes (November 18 and 19, 2026; 14 stacked pull requests #58 to #71)
+
+**What was asked:** review everything (16 areas, one reviewer each, on the code and the running page, every finding verified by a second reviewer or dropped), write the findings up for the owner in plain words, then fix every "Fix now" item without waiting, grouped into stacked pull requests by area, one commit per finding, with the hard stops set aside for the owner (a dependency, the math.js version, the workflows, a size or speed target, cutting a feature, anything stored or sent about a student, a test's expected result changed to make it pass, the done rule, the check-up rules, the Regents rules, Today's session's numbers, republishing, anything that needs a key, an account or a cost).
+
+**What was done:**
+
+- The baseline: a clean checkout of `main` at cfbf2c5 built and passed `npm run check` (every Node suite, 2,333 browser checks).
+- The review: 306 findings after verification and dedup (areas 13, speed and size, and 15, test flakiness, were not reviewed on the shared machine; see below). `docs/review-2026-11.md` holds the ten that matter most and the ranked lists; the two `-details` files hold every item in full. Since the last pull request of the stack, each item carries its status (fixed in which pull request, or open with the reason).
+- The fixes, as 14 stacked draft pull requests (each on the one before it; merge them in this order, oldest first):
+  1. #58 `step-s-review-doc`: the review document (on `main`)
+  2. #59 `step-t-verdicts`: verdicts the engine got wrong (on #58)
+  3. #60 `step-u-slips`: slips the engine misnamed (on #59)
+  4. #61 `step-v-engine2`: more engine fixes (reading problems, functions, data, graphs) (on #60)
+  5. #62 `step-w-hints`: hints that gave the answer away (on #61)
+  6. #64 `step-x-words`: the words students read, English and Spanish (on #62)
+  7. #63 `step-y-a11y`: accessibility (on #64)
+  8. #65 `step-z-look`: look and feel on phones and laptops (on #63)
+  9. #66 `step-za-teachers`: the teacher's card, the tutor view and the class dashboard (on #65)
+  10. #67 `step-zb-errors`: errors, edge cases and the server (on #66)
+  11. #68 `step-zc-students`: how a student moves through the app (on #67)
+  12. #69 `step-zd-content`: the problems, examples and Regents questions (on #68)
+  13. #70 `step-ze-code`: code health and test gaps (on #69)
+  14. #71 `step-zf-docs`: the docs, and the review's status (on #70)
+- Every engine fix has a new case in `test/cases.js` that failed before it and passes after; every page fix has a check in `test/e2e.js` (one `E2E_ONLY=fixes-…` section per group) or a screen-reader snapshot re-recorded on purpose and named in its commit; content changed only through the generators. An independent skeptic read each group's whole diff and its confirmed issues were fixed before the pull request was opened. `npm run check` passed on the head of every pull request (not on every commit: 19 to 24 minutes a run).
+- The AI coach's leak guard only got stricter (hundreds of new leak rows in `test/cases.js`; look-alike rows prove fair hints still pass).
+- Tests whose expected result changed: only where a fix changed the behaviour on purpose, each named in its pull request under "Tests whose expected result changed on purpose" (the page's size budget was re-recorded twice, at #62 and #69, because the fixes grew the page past the 50 KB allowance; the 1,800 KB target is unchanged and still not met).
+
+**Needs the owner's decision** (each is also at the end of its pull request):
+
+1. **The page's size budget** was re-recorded at #62 (2,751.5 KB) and #69 (2,804.7 KB raw, 920.2 KB gzipped). The growth is the fixes themselves, nothing new inlined. Recommended: accept; or say which fixes to drop.
+2. **Finding 5c-8** (#60): a flip of an inequality with no negative is still named "Didn't flip after multiplying or dividing by a negative". The fix would rename two Regents templates' planted slip and change one item's credit. Recommended: add a separate catalog mistake ("flipped with no negative", conceptual) so the page hint is fixed and the Regents credit stays.
+3. **Finding 3-3** (#68): the XP under "You solved it" never adds up to the tree's number (+2 for the first Check and +10 per fixed line are paid in silence). The fix changes the rewards' tested words ("no total line" on a clean solve) and was taken back out; the patch is kept. Recommended: allow the changed expectation and apply the patch in a small follow-up.
+4. **Explore mode's tap boxes** now have a 44 px minimum (#65, an existing `test/pictures.js` expectation changed, the old one kept as a case with the minimum at 0). Please confirm.
+5. **The Regents formula sheet** now comes after the question and its buttons (#65); on a shown-work question it sits under the work and the feedback. You may prefer another place.
+6. **The teacher's record** no longer gets a slip typed over the sample work without pressing Clear (#66, the rule the class totals already use). Say if you want those slips recorded.
+7. **Finding 4b-3** (#68): a "solve for x" answer typed without "x =" gets one more try in the check-ups and the unlock check ("Almost there. Start with the letter, like x = and then your answer."). No question, cap, credit or done rule changed, but if you read the check-up rules broadly it is yours to confirm.
+
+**Left for a person** (no test can do these): run `docs/screen-reader-checklist.md` with NVDA and VoiceOver; run the AI coach quality check with a key (`node scripts/coach-eval.js`, writes `docs/coach-eval.md`); a Spanish-speaking teacher reads the new Spanish lines (listed in #64); a teacher confirms the error types marked "please confirm" in `docs/regents-practice.md`; republish the apps after the merge.
+
+**Open items** (small, each named in its pull request): Spanish "y y" (the conjunction before the letter y) in 28 pool problems and 17 check-up items (the templates need "e y" and a regeneration); "Find the mistake" lines show "o" but their screen-reader label still says "or"; a refused cross-site POST (403) logs the path as typed; the engine's `valueLeak` was not tightened ("x = ±3" in a system or vertex hint); the engine's VERSION stays 0.13.0; three example cards and the session's "same problem" test keep their own code (merging them would change what the page shows).
+
+**Areas 13 and 15:** Area 13 (speed and size) was measured once on a quiet machine at the end of the stack, on the docs head: the student page is 2,799.0 KB raw and 919.2 KB gzipped (2,694.7 KB and 889.7 KB on `main` before the review; the growth is the fixes themselves, nothing new inlined). Five cold loads on a slow phone connection (1.6 Mbps, 563 ms delay, processor slowed 4 times) make Check usable after 6.9 s with gzip on (6.6 s before the review) and 16.5 s with no compression; the frame is on screen after 1.3 s either way. The 1,800 KB and 3 s targets are unchanged and not met (by 999 KB and 3.9 s); `docs/page-size.md` says what each next step would cost. No finding was written for it. Area 15 (test flakiness) was not reviewed as its own area; instead, over this round the full check (`npm run check`) ran 29 times on 14 heads and the whole browser suite 4 more times. Every failure had a cause that was fixed at its step (stale expectations after a deliberate change, two slips in rewritten checks, a merge that dropped a fixed wording). One check failed once without a cause in the code: `test/coach-eval.js`'s scan of the browser's processes for the key, while another test run shared the machine; it passed on every run on a quiet machine. Nothing was retried to make it pass.
+
+**How the work was run:** the reviewers and fixers were Claude agents in workflows (one agent per area or per batch of findings; one skeptic per group), with the stack assembled and every full check run by hand. Where a check of the stack failed, the fix went to the step that caused it and was carried up by re-merging.
