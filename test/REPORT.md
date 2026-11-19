@@ -1,13 +1,13 @@
 # Math checker test report
 
-Engine version 0.13.0, run 2026-11-13.
+Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1309
-  First wrong step found in the right place: 1309/1309 (100%)
-  Finished / unfinished state correct: 1309/1309 (100%)
+Step cases: 1316
+  First wrong step found in the right place: 1316/1316 (100%)
+  Finished / unfinished state correct: 1316/1316 (100%)
   Mistake type detected (where specified): 441/441 (100%)
-  Cases fully passing: 1309/1309 (100%)
+  Cases fully passing: 1316/1316 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1333,6 +1333,13 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | GR148 | graph | line: the intercepts labeled, and the algebra that finds them | none | none (complete) |  | pass |
 | GR149 | graph | line: the y-intercept labeled the x-intercept is intercept-axis-swap | line 1 | line 1 (wrong) | intercept-axis-swap | pass |
 | GR150 | graph | reader: a scatter-plot question that never says "scatter plot" is not a graph problem | none | none (complete) |  | pass |
+| RC1 | review | 4a-3: "m = …" on a slope story (a number-only target) is read as the number work after the label | none | none (complete) |  | pass |
+| RC2 | review | 4a-3: "f(3) = …" on an Evaluate story | none | none (complete) |  | pass |
+| RC3 | review | 4a-3: a word label ("mean = …") on a mean story | none | none (complete) |  | pass |
+| RC4 | review | 4a-3: a labelled line with the wrong number is wrong, not unreadable | line 1 | line 1 (wrong) |  | pass |
+| RC5 | review | 4a-3: a letter left in the work of a number-only problem asks for just the numbers (not "the same letter as the problem") | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| RC6 | review | 4a-3: guard: a label on a problem with a letter is read as before | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| RC7 | review | 4a-3: guard: the Evaluate letter itself is never taken for a label | line 1 | line 1 (wrong) | degree-changed | pass |
 
 ## Answer-leak guard
 

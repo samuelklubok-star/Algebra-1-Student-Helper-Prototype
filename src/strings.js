@@ -2681,6 +2681,7 @@
       'err-system-ineq': 'En un sistema, escribe cada línea como una ecuación con =.',
       'err-system-nonlinear': 'En un sistema, cada línea debe ser la ecuación de una recta, como 2x + y = 7.',
       'err-variable': 'Usa la misma letra que el problema ({v}).',
+      'err-numeric': 'Escribe solo los números en este paso.',
       'err-many-vars': 'Esta línea tiene más de una letra. Usa solo {v}.',
       'err-neq': 'Todavía no puedo revisar ≠.',
       'err-chain': 'Esta cadena mezcla direcciones (como 1 < x > 3). Escríbela en dos líneas.',

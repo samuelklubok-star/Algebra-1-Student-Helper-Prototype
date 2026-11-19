@@ -3164,6 +3164,7 @@ StepCheckBoot.add("engine.js", (function () {
     'err-system-ineq': 'In a system, write each line as an equation with =.',
     'err-system-nonlinear': 'In a system, each line should be a straight-line equation, like 2x + y = 7.',
     'err-variable': 'Use the same letter as the problem ({v}).',
+    'err-numeric': 'Write just the numbers for this step.',
     'err-many-vars': 'This line has more than one letter. Use only {v}.',
     'err-neq': 'I can’t check ≠ yet.',
     'err-chain': 'This chain mixes directions (like 1 < x > 3). Write it as two lines.',
@@ -3341,6 +3342,7 @@ StepCheckBoot.add("engine.js", (function () {
       case 'system-nonlinear': return { key: 'err-system-nonlinear', params: {} };
       case 'variable': return { key: 'err-variable', params: { v: L.expected } };
       case 'many-vars': return { key: 'err-many-vars', params: { v: L.expected || 'x' } };
+      case 'numeric': return { key: 'err-numeric', params: {} };
       case 'neq': case 'chain': case 'mixed': case 'one-side': case 'pm': case 'empty-side': case 'function': case 'operator':
         return { key: 'err-' + L.error, params: {} };
       default: return { key: 'err-syntax', params: {} };
@@ -3350,6 +3352,21 @@ StepCheckBoot.add("engine.js", (function () {
   function unreadableMsg(r, L) { var e = errorInfo(L); return withMsg(r, e.key, e.params); }
 
 
+
+  var NUMBER_LABEL = /^\s*([a-z]{1,12}|[a-z]\s*\(\s*[-\u2212]?\s*[0-9.]+\s*\)|[a-z]_\{?[0-9]+\}?)\s*=\s*([^=<>\u2264\u2265\u2260]+)$/i;
+  function numberLabel(raw, letter) {
+    var m = NUMBER_LABEL.exec(String(raw == null ? '' : raw));
+    if (!m) return null;
+    if (letter && m[1].toLowerCase() === letter) return null;
+    var L = parseLine(m[2]);
+    if (L.kind !== 'expr' || L.error || (L.vars || []).length) return null;
+    return m[2];
+  }
+  function numericLineError(P, L, word) {
+    if (!L.error || !(P.kind === 'expr' && P.numeric && (word || !P.evaluate))) return L;
+    if (L.error !== 'variable' && L.error !== 'many-vars' && !(L.error === 'symbol' && errorInfo(L).key === 'err-symbol')) return L;
+    return err('numeric');
+  }
 
   function varProblem(L, v) {
     var vs = L.vars || [];
@@ -5216,11 +5233,13 @@ StepCheckBoot.add("engine.js", (function () {
       var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
       lines.push(r);
       if (stopped) continue;
-      var L = (P.kind === 'expr' && P.verb === 'factor' && primeClaim(lineTexts[i])) ||
-        parseLine(lineTexts[i], P.kind === 'statement' ? P.variable : null);
+      var lineText = (P.kind === 'expr' && P.numeric && numberLabel(lineTexts[i], P.variable)) || lineTexts[i];
+      var L = (P.kind === 'expr' && P.verb === 'factor' && primeClaim(lineText)) ||
+        parseLine(lineText, P.kind === 'statement' ? P.variable : null);
       if (L.kind === 'empty') { r.status = 'empty'; continue; }
       if (P.kind === 'expr' && hasNeq(L) && L.normalized.indexOf('!=') >= 0) L = err('neq');
       if (!L.error) { var bad = varProblem(L, P.variable); if (bad) L = bad; }
+      L = numericLineError(P, L, word);
       var jg = null;
       if (L.error && canGiven) {
         try { jg = givensLine(P, normalize(lineTexts[i]), group, lastFull); } catch (eg) { jg = null; }
@@ -16013,6 +16032,7 @@ StepCheckBoot.add("strings.js", (function () {
       'err-system-ineq': 'En un sistema, escribe cada línea como una ecuación con =.',
       'err-system-nonlinear': 'En un sistema, cada línea debe ser la ecuación de una recta, como 2x + y = 7.',
       'err-variable': 'Usa la misma letra que el problema ({v}).',
+      'err-numeric': 'Escribe solo los números en este paso.',
       'err-many-vars': 'Esta línea tiene más de una letra. Usa solo {v}.',
       'err-neq': 'Todavía no puedo revisar ≠.',
       'err-chain': 'Esta cadena mezcla direcciones (como 1 < x > 3). Escríbela en dos líneas.',
