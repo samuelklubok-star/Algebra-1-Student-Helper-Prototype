@@ -5100,9 +5100,10 @@
     ssRenderTree();   // "Today's session": its start button on this tab shows only while no check-up screen is open
     var Gq = tree.qc, head = null, ssWay = ssPrimaryNow() === 'session';   // one primary start button on the tab
     if (!Gq || (Gq.finished && Gq.closed)) {
-      var any = tree.cat.ids.some(qcIsDone) || !!tree.qcTaken, Q0 = qcPlan(null);
+      var any = tree.cat.ids.some(qcIsDone) || !!tree.qcTaken;
       el.appendChild(h('h3', { text: any ? t('qc-again-title') : t('qc-title') }));
-      el.appendChild(h('p', { text: any ? t('qc-again-text') : t('qc-intro', { minutes: QK.minutes(Q0) }) }));
+      // the minutes come from the config: the plan (the whole bank read by the engine) waits for Start (qcStart)
+      el.appendChild(h('p', { text: any ? t('qc-again-text') : t('qc-intro', { minutes: QK.minutesFor(null) }) }));
       var paused = qcResumable();
       if (paused) el.appendChild(h('p', { text: t('qc-stopped') }));
       var row0 = h('div', { class: 'qc-done-acts' });

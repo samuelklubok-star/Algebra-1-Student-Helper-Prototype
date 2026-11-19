@@ -246,7 +246,8 @@
   //    moved down its route (ancestors from the bottom of the map up, the page's light().route order) to the lowest skill
   //    not done whose prerequisites are done (and, when there is one, that no done skill is over) while one of its own
   //    prerequisites isn't done, so a Start here skill is never locked; lowest first (global depth, then branch order).
-  //  - quickMinutes(Q): maxQuestions × secondsEach + maxCards × secondsPerCard, in minutes.
+  //  - quickMinutes(Q): maxQuestions × secondsEach + maxCards × secondsPerCard, in minutes. quickMinutesFor(region, opts)
+  //    gives the same number from the config alone, with no plan built.
   var RATED = { 'not-sure': true, 'new': true };
   function quickPlan(cat, problems, opts) {
     opts = opts || {};
@@ -292,11 +293,20 @@
     var order = region ? [region] : (Qc.branches || []).slice(), entry = merge(Qc.entry || {}, region ? Rg.entry || {} : {}), per = {};
     for (i = 0; i < order.length; i++) per[order[i]] = region ? (Rg.maxQuestions || 4) : ((Qc.perBranch || {})[order[i]] || 1);
     for (i = 0; i < P.ids.length; i++) itemsOf(P.ids[i]);
+    var L = quickLimits(region, opts);
     return { P: P, cat: cat, region: region, order: order, chains: chains, entry: entry, perBranch: per, items: items, gdepth: gdepth,
-      branchOrder: branchOrder, maxQuestions: region ? (Rg.maxQuestions || 4) : (Qc.maxQuestions || 6), maxCards: region ? (Rg.maxCards || 5) : (Qc.maxCards || 10),
-      secondsEach: R.secondsEach, secondsPerCard: Qc.secondsPerCard || 8, probes: Qc.probes || 'end', gates: Qc.gates === undefined ? 'end' : Qc.gates, maxStartHere: Qc.maxStartHere || 3 };
+      branchOrder: branchOrder, maxQuestions: L.maxQuestions, maxCards: L.maxCards,
+      secondsEach: L.secondsEach, secondsPerCard: L.secondsPerCard, probes: Qc.probes || 'end', gates: Qc.gates === undefined ? 'end' : Qc.gates, maxStartHere: Qc.maxStartHere || 3 };
+  }
+  // the limits of a quick start (region null) or a region check, from the config alone (quickPlan's own numbers)
+  function quickLimits(region, opts) {
+    var R = merge(CONFIG.diagnostic, (opts && opts.config) || {}), Qc = R.quick || {}, Rg = R.region || {};
+    return { maxQuestions: region ? (Rg.maxQuestions || 4) : (Qc.maxQuestions || 6), maxCards: region ? (Rg.maxCards || 5) : (Qc.maxCards || 10),
+      secondsEach: R.secondsEach, secondsPerCard: Qc.secondsPerCard || 8 };
   }
   function quickMinutes(Q) { return Math.max(1, Math.round((Q.maxQuestions * Q.secondsEach + Q.maxCards * Q.secondsPerCard) / 60)); }
+  // the same minutes without building the plan (the intro's "About n minutes"; the plan reads the whole bank)
+  function quickMinutesFor(region, opts) { return quickMinutes(quickLimits(region || null, opts)); }
   function qKnown(st, id) { return st.decided[id] === true; }
   function qChain(Q, b) { return Q.chains[b] || []; }
   // the chain skills not decided yet below `id`, nearest first
@@ -640,5 +650,5 @@
   }
 
   return { plan: plan, guessable: function (text, kinds) { return guessTest(kinds || CONFIG.diagnostic.guessKinds)(text); }, init: init, next: next, answer: answer, stop: stop, result: result,
-    quick: { plan: quickPlan, init: quickInit, act: quickAct, result: quickResult, minutes: quickMinutes, route: quickRoute }, config: CONFIG.diagnostic };
+    quick: { plan: quickPlan, init: quickInit, act: quickAct, result: quickResult, minutes: quickMinutes, minutesFor: quickMinutesFor, route: quickRoute }, config: CONFIG.diagnostic };
 }));

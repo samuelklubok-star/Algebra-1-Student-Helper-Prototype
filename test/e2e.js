@@ -10481,6 +10481,25 @@ async function fixes2026Code(browser) {
       await ctx.close();
     }
   }
+  // fix 14a-1: the first open of the Skill tree tab builds no check-up plan (the whole bank read by the engine, most of a
+  // second on a laptop) just to say "About n minutes"; the plan is built when Start is pressed
+  {
+    const DGN = require('../src/diagnostic.js'), STR = require('../src/strings.js');
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+    await page.evaluate(() => { const Q = window.StepCheckDiagnostic.quick, p = Q.plan; window.__qcPlans = 0; Q.plan = function () { window.__qcPlans++; return p.apply(this, arguments); }; });
+    const t0 = Date.now();
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#qc-start');
+    const ms = Date.now() - t0, intro = await page.$eval('#tree-diag', (e) => e.textContent), built = await page.evaluate(() => window.__qcPlans);
+    const want = STR.en['qc-intro'].replace('{minutes}', String(DGN.quick.minutesFor(null)));
+    ok('fix 14a-1: the first open of the Skill tree tab builds no check-up plan (' + ms + ' ms) and still says "' + want + '"', built === 0 && intro.includes(want), JSON.stringify({ built, intro: intro.slice(0, 160) }));
+    await page.click('#qc-start');
+    await page.waitForTimeout(200);
+    const after = await page.evaluate(() => window.__qcPlans);
+    ok('fix 14a-1: "Start" builds the plan (once) and the check-up starts', after === 1 && !(await page.$('#qc-start')), 'plans built: ' + after);
+    ok('fix 14a-1: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 async function ariaChecks(browser) {
