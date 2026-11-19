@@ -123,9 +123,20 @@ ok(C.inScope('Simplify 3x + 5 − x + 2').sig === C.inScope('Simplify 3x+5-x+2')
   const v5b = visit();
   v5b.done(FLAT[1], { problem: 'path', source: 'path', level: 2, stage: 'partial', prefilled: false });
   ok(v5b.sum().withoutHelp === 1 && v5b.sum().rows[0].help === 'none', 'a Finish problem with nothing done for the student is the student\'s own');
-  const v6 = visit();
-  v6.problem(FLAT[2]);
+  const v6 = visit(), id6 = v6.problem(FLAT[2]);
+  v6.send({ type: 'check', id: id6, flagged: true });
   ok(v6.sum().rows[0].result === 'not finished' && v6.sum().withoutHelp === 0, 'unfinished work');
+  // review finding 12-8: a problem opened (a topic tab picks its first problem by itself) and never checked, with no
+  // help, is not a row and not "not finished" for its skills; the next problem is row 1; help alone keeps the row
+  const v6b = visit();
+  v6b.problem('Simplify 3(x − 4) + 2x', { problem: 'expr-1', skills: ['found-distribute', 'found-combine-like-terms'] });
+  v6b.done(FLAT[0], { problem: 'expr-13', skills: ['found-combine-like-terms'] });
+  const s6b = v6b.sum(), dist = s6b.bySkill.filter((b) => b.skill === 'found-distribute' && b.depth === 0)[0];
+  ok(s6b.rows.length === 1 && s6b.rows[0].problem === 'expr-13' && s6b.rows[0].n === 1, '12-8: an opened, untried problem makes no row; the next problem is row 1 (' + JSON.stringify(s6b.rows.map((r) => r.n + ':' + r.problem)) + ')');
+  ok(!dist && s6b.bySkill.filter((b) => b.skill === 'found-combine-like-terms' && b.depth === 0)[0].notFinished === 0, '12-8: an opened, untried problem counts as "not finished" for no skill');
+  const v6c = visit(), id6c = v6c.problem(FLAT[1]);
+  v6c.send({ type: 'help', id: id6c, kind: 'hint-1' });
+  ok(v6c.sum().rows.length === 1 && v6c.sum().rows[0].result === 'not finished', '12-8: a problem with help and no check stays a row, not finished');
   const v7 = visit();
   v7.problem('Solve 2x + 3 = 7');
   ok(v7.sum().rows.length === 0 && v7.st.attempts.length === 0, 'an equation is not recorded');

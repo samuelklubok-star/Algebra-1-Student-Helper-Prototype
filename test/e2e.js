@@ -7332,6 +7332,20 @@ async function fixes2026Teachers(browser) {
     ok('12-7: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 12-8: the Simplify tab picks its first problem by itself; never tried, it is no row of "Did it click?"
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#tab-expression');
+    await pickProblem(page, '3x + 5 − x + 2');
+    await page.click('#btn-sample');
+    await page.click('#btn-check');
+    await page.check('#teacher-toggle');
+    const ck = await page.evaluate(() => { const t = Array.from(document.querySelectorAll('#teacher table')).filter((x) => (x.querySelector('caption') || {}).textContent === 'Problems this visit')[0];
+      return t ? Array.from(t.querySelectorAll('tbody tr')).map((r) => Array.from(r.cells).map((c) => c.textContent).join(' | ')) : null; });
+    ok('12-8: "Did it click?" has one row, the problem worked on (row 1), and none for the tab\'s first problem never tried', ck && ck.length === 1 && ck[0].indexOf('1 | Simplify 3x + 5 − x + 2 |') === 0 && !ck.some((r) => r.indexOf('3(x − 4)') >= 0), JSON.stringify(ck));
+    ok('12-8: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // errors: one block per fix of the "errors" group (E2E_ONLY=fixes-errors runs it alone)
