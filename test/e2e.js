@@ -6320,7 +6320,10 @@ async function regentsChecks(browser) {
     if (TD) {
       await typeLines(page, TD.lines);
       v = await rg(page);
-      ok('regents grid: a flagged line the engine can\'t carry on from: "' + fill('en', RGN.message(TD.credit).key, { n: TD.credit.line }) + '" (no partial credit is made up; with nothing after the flagged line it never speaks of "the rest")', !!v.credit && v.credit.msg === fill('en', RGN.message(TD.credit).key, { n: TD.credit.line }) && /a teacher would decide/.test(v.credit.msg) && (TD.lines.length > 1 || !/the rest/.test(v.credit.msg)) && v.credit.level === 'teacher', JSON.stringify(v.credit));
+      // the sentence comes from the sheet itself, not from the module: "for the rest" only when a written line follows the flagged one
+      const tdAt = TD.credit.line - 1, tdAfter = TD.lines.slice(tdAt + 1).some((l) => String(l).trim() !== '');
+      const tdMsg = fill('en', tdAfter ? 'rg-msg-teacher' : 'rg-msg-teacher-alone', { n: TD.credit.line });
+      ok('regents grid: a flagged line the engine can\'t carry on from: "' + tdMsg + '" (no partial credit is made up; "the rest" only when a line follows the flagged one: ' + tdAfter + ')', !!v.credit && v.credit.msg === tdMsg && /a teacher would decide/.test(v.credit.msg) && (tdAfter || !/the rest/.test(v.credit.msg)) && v.credit.level === 'teacher', JSON.stringify([TD.lines, v.credit]));
     } else ok('regents grid: this item has a planted line where a teacher would decide', false, item.id);
     ok('regents grid: no page errors', P.errors.length === 0, P.errors.join(' | '));
     await P.ctx.close();
