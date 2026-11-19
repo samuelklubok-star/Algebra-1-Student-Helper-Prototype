@@ -7156,6 +7156,20 @@ async function fixes2026Words(browser) {
       await ctx.close();
     }
   }
+  // fix 1d-19: the note under "Explain one step in your own words" says "later" in both languages, never "the test"
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, lang === 'es' ? { query: '?lang=es' } : {});
+    await page.click('#btn-clear');
+    const L = ['2x + 6 = 14', '2x = 8', 'x = 4'];
+    for (let i = 0; i < L.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, L[i]); }
+    await page.click('#btn-check');
+    await page.waitForSelector('.explain .field-note');
+    const note = await text(page, '.explain .field-note');
+    const want = lang === 'en' ? 'Saying why a step works helps you remember it later.' : 'Decir por qué funciona un paso te ayuda a recordarlo más tarde.';
+    ok('fix 1d-19 (' + lang + '): the explain note says "later", never "the test"', note === want && !/\btest\b|examen/.test(note), note);
+    ok('fix 1d-19 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // a11y: one block per fix of the "a11y" group (E2E_ONLY=fixes-a11y runs it alone)
