@@ -12,7 +12,7 @@
   --margin-rule: #eba3a3;
   --ink: #17202c;
   --ink-2: #4c5868;
-  --ink-3: #727e8e;
+  --ink-3: #5f6b7c;   /* 5.4:1 on --sheet, 4.8:1 on --desk, 4.6:1 on --pen-soft: small words need 4.5:1 */
   --pen: #2445c4;
   --pen-ink: #ffffff;
   --pen-soft: #e7edfd;
@@ -1017,7 +1017,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .rv-btn { min-height: 44px; display: inline-flex; align-items: center; gap: .4rem; text-align: left; align-self: flex-start; }
 .rv-btn__icon { font-weight: 700; min-width: 1.1em; text-align: center; }
 .rv-note { font-weight: 600; color: var(--ink); }
-/* the small notes sit on the tinted box: the page's grey for notes (--ink-3) is 3.5:1 there, so they take --ink-2 (6:1) */
+/* the small notes sit on the tinted box: the page's grey for notes (--ink-3) was 3.5:1 there before it was darkened; they keep --ink-2 (6:1) */
 .rv .field-note:not(.rv-note), .ss .field-note:not(.rv-note) { color: var(--ink-2); }
 .rv-verdict[data-ok="true"] .rv-verdict__icon, .rv-done-right > span:first-child { color: var(--ok); }
 .rv-xp { font-weight: 700; }

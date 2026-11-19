@@ -7279,6 +7279,30 @@ async function fixes2026A11y(browser) {
     ok('a11y 1a-14 (' + how + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 10-7: the page's grey for small words (--ink-3: the line numbers, the notes under boxes, the hint tags, the verb of
+  // the problem, the eyebrow, a locked skill's name) was 4.13:1 on white in light mode, 3.67:1 on the page's background
+  // and 3.52:1 on the blue boxes (the check-up card). It is darker now: at least 4.5:1 on all three, in light and dark;
+  // and the words on the page that use it read at 4.5:1 or more.
+  for (const dark of [false, true]) {
+    const { page, ctx, errors } = await newPage(browser, { dark });
+    const v = await page.evaluate(() => {
+      const cs = getComputedStyle(document.documentElement), probe = document.createElement('span');
+      document.body.appendChild(probe);
+      const rgb = (name) => { probe.style.color = cs.getPropertyValue(name).trim(); return getComputedStyle(probe).color; };
+      const out = { ink3: rgb('--ink-3'), sheet: rgb('--sheet'), desk: rgb('--desk'), penSoft: rgb('--pen-soft') };
+      probe.remove();
+      // the words on the page in --ink-3 and the first opaque background behind each
+      const bg = (el) => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (c && !/rgba\(.*, 0\)$/.test(c) && c !== 'transparent') return c; } return getComputedStyle(document.body).backgroundColor; };
+      out.els = ['.num', '.problem-line .verb', '.eyebrow', '.check-hint', '.field-note'].map((sel) => { const e = document.querySelector(sel); return e ? { sel, fg: getComputedStyle(e).color, bg: bg(e) } : { sel, missing: true }; });
+      return out;
+    });
+    const r = ['sheet', 'desk', 'penSoft'].map((k) => [k, contrast(v.ink3, v[k])]);
+    ok('a11y 10-7 (' + (dark ? 'dark' : 'light') + '): the grey for small words (--ink-3) is at least 4.5:1 on the sheet, the page and the blue boxes', r.every(([, x]) => x >= 4.5), JSON.stringify(r.map(([k, x]) => k + ' ' + x.toFixed(2))));
+    const low = v.els.filter((e) => !e.missing && !(contrast(e.fg, e.bg) >= 4.5)).map((e) => e.sel + ' ' + contrast(e.fg, e.bg).toFixed(2));
+    ok('a11y 10-7 (' + (dark ? 'dark' : 'light') + '): the line numbers, the problem\'s verb, the eyebrow and the notes read at 4.5:1 or more', v.els.filter((e) => !e.missing).length >= 4 && low.length === 0, JSON.stringify(low.length ? low : v.els));
+    ok('a11y 10-7: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // look: one block per fix of the "look" group (E2E_ONLY=fixes-look runs it alone)
