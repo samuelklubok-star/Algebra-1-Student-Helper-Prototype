@@ -7049,6 +7049,58 @@ async function fixes2026A11y(browser) {
     ok('a11y 10-1: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 10-8: the topic pills are a real tab list: one Tab stop (the selected pill), the arrow keys, Home and End move along
+  // the pills without opening a topic (opening one starts a new sheet), Enter opens it and the focus stays on the picked
+  // pill (it used to fall to the page's body, so the next Tab started the list over); every pill names the panel it
+  // controls, and "My own problem" has its tab panel like the others.
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const st = () => page.evaluate(() => {
+      const tabs = Array.from(document.querySelectorAll('#topic-tabs [role="tab"]'));
+      const a = document.activeElement;
+      return { stops: tabs.filter((b) => b.getAttribute('tabindex') === '0').map((b) => b.id), minus: tabs.filter((b) => b.getAttribute('tabindex') === '-1').length, n: tabs.length,
+        controls: tabs.every((b) => b.getAttribute('aria-controls') === 'topic-body'), sel: (tabs.find((b) => b.getAttribute('aria-selected') === 'true') || {}).id || null,
+        active: a && a.id, line0: (document.querySelector('#row-0 input, #row-0 textarea') || {}).value };
+    });
+    const s0 = await st();
+    ok('a11y 10-8: one pill is a Tab stop (the selected one), every other pill is -1, and each names the panel it controls', s0.stops.length === 1 && s0.stops[0] === s0.sel && s0.minus === s0.n - 1 && s0.controls, JSON.stringify(s0));
+    await page.focus('#' + s0.sel);
+    const first = await page.evaluate(() => document.querySelector('#topic-tabs [role="tab"]').id);
+    const last = await page.evaluate(() => { const t = document.querySelectorAll('#topic-tabs [role="tab"]'); return t[t.length - 1].id; });
+    const ids = await page.evaluate(() => Array.from(document.querySelectorAll('#topic-tabs [role="tab"]')).map((b) => b.id));
+    const i0 = ids.indexOf(s0.sel);
+    await page.keyboard.press('ArrowRight');
+    const s1 = await st();
+    ok('a11y 10-8: ArrowRight moves the focus to the next pill and makes it the one Tab stop, without opening its topic', s1.active === ids[(i0 + 1) % ids.length] && s1.stops.join() === s1.active && s1.sel === s0.sel, JSON.stringify(s1));
+    await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft');
+    const s2 = await st();
+    ok('a11y 10-8: ArrowLeft moves back (and wraps from the first pill to the last)', s2.active === ids[(i0 - 1 + ids.length) % ids.length], JSON.stringify(s2));
+    await page.keyboard.press('End');
+    ok('a11y 10-8: End goes to the last pill', (await st()).active === last);
+    await page.keyboard.press('Home');
+    ok('a11y 10-8: Home goes to the first pill', (await st()).active === first);
+    // Enter on another topic's pill opens it, the focus stays on it, and one Tab leaves the list
+    const other = ids.find((x) => x !== s0.sel && x !== 'tab-custom');
+    await page.focus('#' + other);
+    await page.keyboard.press('Enter');
+    await page.waitForFunction((id) => document.getElementById(id).getAttribute('aria-selected') === 'true', other);
+    const s3 = await st();
+    ok('a11y 10-8: Enter opens the topic and the focus stays on its pill (not the page body)', s3.active === other && s3.sel === other && s3.stops.join() === other, JSON.stringify(s3));
+    await page.keyboard.press('Tab');
+    const after = await page.evaluate(() => { const a = document.activeElement; return { tab: a.getAttribute('role') === 'tab', inPanel: !!a.closest('#topic-body') }; });
+    ok('a11y 10-8: one Tab from the picked pill leaves the pill list for the topic\'s problems', !after.tab && after.inPanel, JSON.stringify(after));
+    // "My own problem" by keyboard: its box is the tab panel labelled by its pill
+    await page.focus('#' + other);
+    await page.keyboard.press('End');
+    for (let k = 0; k < 20 && (await st()).active !== 'tab-custom'; k++) await page.keyboard.press('ArrowLeft');
+    if ((await st()).active !== 'tab-custom') await page.focus('#tab-custom');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#own-box');
+    const own = await page.evaluate(() => { const b = document.getElementById('own-box'); return { role: b.getAttribute('role'), by: b.getAttribute('aria-labelledby'), active: document.activeElement.id }; });
+    ok('a11y 10-8: "My own problem" opens by keyboard, keeps the focus on its pill, and its box is the tab panel named by that pill', own.role === 'tabpanel' && own.by === 'tab-custom' && own.active === 'tab-custom', JSON.stringify(own));
+    ok('a11y 10-8: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // look: one block per fix of the "look" group (E2E_ONLY=fixes-look runs it alone)

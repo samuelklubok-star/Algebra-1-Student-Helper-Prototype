@@ -512,13 +512,36 @@
   // ---------------------------------------------------------------- problem picker
   function renderTabs() {
     var tabs = clear($('topic-tabs'));
-    D.topics.concat([{ id: 'custom', label: t('tab-custom') }], findReady() && !ssHides('find') ? [{ id: 'find', label: t('find-title') }] : [], whichReady() ? [{ id: 'which', label: t('tab-which') }] : [], pathReady() ? [{ id: 'path', label: t('tab-path') }] : []).forEach(function (tp) {
+    var list = D.topics.concat([{ id: 'custom', label: t('tab-custom') }], findReady() && !ssHides('find') ? [{ id: 'find', label: t('find-title') }] : [], whichReady() ? [{ id: 'which', label: t('tab-which') }] : [], pathReady() ? [{ id: 'path', label: t('tab-path') }] : []);
+    // one Tab stop for the whole list (the selected pill, else the first): the arrow keys move between the pills
+    var stop = list.some(function (tp) { return tp.id === state.topic; }) ? state.topic : (list[0] && list[0].id);
+    list.forEach(function (tp) {
       tabs.appendChild(h('button', {
         type: 'button', class: 'tab', role: 'tab', id: 'tab-' + tp.id,
-        'aria-selected': state.topic === tp.id ? 'true' : 'false',
-        onclick: function () { selectTopic(tp.id); }
+        'aria-selected': state.topic === tp.id ? 'true' : 'false', 'aria-controls': 'topic-body', tabindex: tp.id === stop ? '0' : '-1',
+        onclick: function () {
+          selectTopic(tp.id);
+          // the pills are drawn again: a pick by keyboard keeps its place on the picked pill (unless the topic moved the focus on)
+          var a = document.activeElement;
+          if (!a || a === document.body) focusEl($('tab-' + tp.id));
+        }
       }, topicLabel(tp)));
     });
+    if (!tabs.getAttribute('data-keys')) {
+      tabs.setAttribute('data-keys', '1');
+      // the arrow keys, Home and End move the focus along the pills; Enter or Space opens the topic (opening one starts a
+      // new sheet, so moving along the list never does)
+      tabs.addEventListener('keydown', function (e) {
+        var all = [].slice.call(tabs.querySelectorAll('[role="tab"]')), i = all.indexOf(document.activeElement);
+        if (i < 0 || !all.length) return;
+        var j = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: all.length - 1 }[e.key];
+        if (j == null) return;
+        e.preventDefault();
+        j = (j + all.length) % all.length;
+        all.forEach(function (b, k) { b.setAttribute('tabindex', k === j ? '0' : '-1'); });
+        all[j].focus();
+      });
+    }
   }
 
   function renderTopicBody() {
@@ -7869,7 +7892,7 @@
   function ownReset() { var O = ownState(); O.text = null; O.error = false; O.note = ''; O.stage = 'enter'; O.source = null; O.confirmed = null; }
   function renderOwnBox(body) {
     var O = ownState(), confirming = O.stage === 'confirm';
-    var box = h('div', { class: 'custom own', id: 'own-box', 'data-stage': confirming ? 'confirm' : 'enter' });
+    var box = h('div', { class: 'custom own', id: 'own-box', role: 'tabpanel', 'aria-labelledby': 'tab-custom', 'data-stage': confirming ? 'confirm' : 'enter' });
     box.appendChild(h('label', { class: 'own-label', id: 'own-label', for: 'custom-problem', text: confirming ? t('own-confirm') : t('own-label') }));
     // confirming: how the engine read the problem (the instruction word, x², ...), under "Is this your problem?"
     var read = null;
