@@ -33029,6 +33029,8 @@ StepCheckBoot.add("app.js", (function () {
     if (inWaits(r)) return;
     if (A.progressed) {
       if (A.stripInfo) state.strip = stripRecord(r, A.stripInfo);
+      var N0 = state.treeNote;
+      if (N0 && N0.key === problemKey()) { N0.game = null; N0.done = []; N0.opened = []; }
       return;
     }
     A.progressed = true;

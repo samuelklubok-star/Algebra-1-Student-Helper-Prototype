@@ -7430,6 +7430,27 @@ async function fixes2026Students(browser) {
     ok('fix 2-18: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 3-14: a problem already solved, checked again (picked again, after Clear, or Check with nothing changed), does
+  // not say "Streak started" or "+10 XP" again, since nothing more is given
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const hud = async () => { await page.click('#view-tab-tree'); const n = Number(await text(page, '#hud-xp')); await page.click('#view-tab-practice'); return n; };
+    const open = async () => { await page.click('#tab-number'); if (!(await page.$('.problem-btn[data-id="pool-found-integer-add-sub-2"]'))) await page.click('#more-practice'); await page.click('.problem-btn[data-id="pool-found-integer-add-sub-2"]'); };
+    const solve = async () => { await page.fill('#line-0', '−10'); await page.click('#btn-check'); return text(page, '#feedback-body'); };
+    await open();
+    const fb1 = await solve(), x1 = await hud();
+    ok('fix 3-14: the first solve says the streak and the XP', fb1.includes('Streak started: 1 day.') && fb1.includes('Solved on your own: +10 XP.'), fb1.slice(0, 400));
+    await open();
+    const fb2 = await solve(), x2 = await hud();
+    await page.click('#btn-clear');
+    const fb3 = await solve();
+    await page.click('#btn-check');
+    const fb4 = await text(page, '#feedback-body'), x4 = await hud();
+    ok('fix 3-14: picked again, after Clear, and checked again: no streak or XP line, and the XP did not move', [fb2, fb3, fb4].every((f) => !f.includes('Streak started') && !/\+\d+ XP/.test(f)) && x2 === x1 && x4 === x1,
+      [fb2, fb3, fb4].map((f) => f.slice(0, 200)).join(' || ') + ' | ' + [x1, x2, x4]);
+    ok('fix 3-14: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // content: one block per fix of the "content" group (E2E_ONLY=fixes-content runs it alone)

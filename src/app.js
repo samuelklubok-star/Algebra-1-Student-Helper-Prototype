@@ -4177,6 +4177,9 @@
     if (inWaits(r)) return;   // a meaning question counts once the student's own words are saved (Part 4, item 14)
     if (A.progressed) {   // solved again (checked again, fixed, or after Clear): the same strip (the used skills of these lines)
       if (A.stripInfo) state.strip = stripRecord(r, A.stripInfo);   // with the skills named for this work (stripRecord)
+      // nothing new was given: the streak, XP, quest, skill done and skill opened lines were said once (review 3-14)
+      var N0 = state.treeNote;
+      if (N0 && N0.key === problemKey()) { N0.game = null; N0.done = []; N0.opened = []; }
       return;
     }
     A.progressed = true;
