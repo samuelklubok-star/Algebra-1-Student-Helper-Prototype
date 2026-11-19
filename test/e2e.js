@@ -10654,6 +10654,56 @@ async function fixes2026Code(browser) {
     ok('fix 14a-10: no page errors (the path\'s quick check)', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 14a-9: a throw inside a reply's success step never leaves a button off for good, and Enter in the class-code
+  // field while the code is checked sends one request, not two
+  {
+    const STR = require('../src/strings.js');
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+    const { page, ctx, errors } = await newPage(browser, { mock: true });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    await page.click('#tab-custom');
+    await page.waitForSelector('#custom-problem');
+    await page.evaluate(async () => {   // the mock's reply to a photo throws when the page reads its lines
+      const s = await window.claude.use('sample'), json = s.json;
+      s.json = async (input, o) => { const r = await json(input, o); return o && o.task === 'transcribe' ? Object.defineProperty(Object.assign({}, r), 'lines', { get() { throw new Error('a throw in the success step'); } }) : r; };
+    });
+    await page.setInputFiles('#photo-input', { name: 'work.png', mimeType: 'image/png', buffer: png });
+    await page.click('#btn-read');
+    await page.waitForSelector('#btn-read-stop', { state: 'hidden', timeout: 8000 }).catch(() => {});
+    const st = await page.evaluate(() => ({ read: !document.getElementById('btn-read').disabled, status: document.getElementById('photo-status').textContent }));
+    ok('fix 14a-9: a throw while a photo of the work is read: "Read my work" comes back, Stop goes and the status says "' + STR.en['ai-default'] + '"',
+      st.read && st.status.includes(STR.en['ai-default']), JSON.stringify(st));
+    ok('fix 14a-9: no page errors (the photo)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    const os = require('os');
+    const { createServer } = require('../server/index.js');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-fix14a9-'));
+    const server = createServer({ client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
+      classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } } });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const S1 = await serverPage(browser, base + '/');
+    const sp = S1.page, asked = [];
+    sp.on('request', (rq) => { if (/\/api\/class\/[A-Z0-9]+$/.test(rq.url())) asked.push(rq.url()); });
+    await sp.route('**/api/class/**', async (route) => { await new Promise((r) => setTimeout(r, 1200)); await route.continue(); });
+    await sp.waitForSelector('#class-toggle:not([hidden])');
+    await sp.click('#class-toggle');
+    await sp.fill('#class-code', 'ABCDEF');
+    await sp.press('#class-code', 'Enter');
+    await sp.waitForTimeout(100);
+    await sp.click('#class-code');
+    await sp.keyboard.press('Enter');
+    await sp.keyboard.press('Enter');
+    await sp.waitForSelector('#class-msg.field-error', { timeout: 8000 });
+    await sp.waitForTimeout(300);
+    ok('fix 14a-9: Enter pressed again in the class-code field while the code is checked: one request, not ' + asked.length, asked.length === 1, JSON.stringify(asked));
+    ok('fix 14a-9: no page errors (the class code)', S1.errors.length === 0, S1.errors.join(' | '));
+    await S1.ctx.close();
+    await new Promise((r) => server.close(r));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 async function ariaChecks(browser) {

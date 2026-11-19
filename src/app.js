@@ -394,6 +394,7 @@
     } catch (e) { /* the address bar just won't show it */ }
   }
   function joinClass(text, fromLink) {
+    if (Classes.busy) return;   // Enter in the field while a code is checked: one request, not two (review 14a-9)
     var code = classCode(text);
     Classes.typed = String(text || '');
     if (!CLASS_CODE.test(code)) { Classes.form = true; Classes.error = 'class-bad-format'; renderClassBar(); focusClassInput(); return; }
@@ -2060,6 +2061,11 @@
       if (item.example && state.topic === 'path' && state.path) pathSend({ type: 'avoid', text: item.example.problem });
       renderFeedback(); renderTeacher();
       if (H.landNext) { H.landNext = false; pmLand('[data-fk="hint-' + H.items.length + '"]'); }
+    }).then(null, function () {
+      // a throw above (a reply or a render that went wrong): the thinking row and its Stop never stay (review 14a-9)
+      if (state.hint !== H || !H.loading) return;
+      H.loading = false; H.ctl = null; H.error = t('ai-default');
+      renderFeedback();
     });
   }
   // focus lands on one element of the feedback box (a hint, the thinking row): focusable by script only
@@ -2308,7 +2314,9 @@
       var fbText = res && typeof res.feedback === 'string' ? res.feedback.trim().slice(0, NXC.ai.feedbackMaxChars) : '';
       holder.feedback = fbText ? { verdict: v, text: fbText } : null;
       if (!fbText) holder.error = t('ai-invalid');
-    }, function (e) { holder.error = aiErrorText(e); }).then(done);
+    }, function (e) { holder.error = aiErrorText(e); }).then(null, function () {
+      holder.error = t('ai-default');   // a throw above: the button comes back with words (review 14a-9)
+    }).then(done);
   }
   function aiVerdictWord(verdict) { return verdict === 'good' ? t('fb-good') : verdict === 'partly' ? t('fb-partly') : t('fb-not'); }
   function aiVerdictBox(fb) {
@@ -2922,7 +2930,7 @@
       if (!P.file) return;   // the photo was dropped while it was read (Clear, a new problem): the privacy note stays
       var t2 = aiErrorText(e);
       photoStatus(t2 || t('photo-stopped'), !!t2);
-    }).then(function () {
+    }).then(null, function () { photoStatus(t('ai-default'), true); }).then(function () {   // a throw above (review 14a-9)
       P.busy = false; P.ctl = null;
       $('btn-read').disabled = !P.file; $('btn-read-stop').hidden = true;
     });
@@ -8393,7 +8401,7 @@
     }, function (e) {
       var msg = aiErrorText(e);
       Ph.status = msg ? { text: msg } : { key: 'photo-stopped' }; Ph.isError = !!msg;
-    }).then(function () {
+    }).then(null, function () { Ph.status = { key: 'ai-default' }; Ph.isError = true; }).then(function () {   // a throw above (review 14a-9)
       Ph.busy = false; Ph.ctl = null;
       ownRedraw('custom-problem');
     });
@@ -9977,7 +9985,7 @@
 
     renderAiPill();
     var aiShow = function () { renderAiPill(); setupPhoto(); renderFeedback(); renderTeacher(); };
-    AI.init(aiShow).then(aiShow);
+    AI.init(aiShow).then(aiShow, function () { AI.checked = true; aiShow(); });   // never "connecting…" for good (review 14a-9)
     initClasses();
     openTreeLink();   // a tree link (#map, #branch-…, #skill-…) opens the tree tab; Practice stays as it is underneath
   }
