@@ -59,7 +59,7 @@ const MOCK = `
     if (opts.signal && opts.signal.aborted) throw { code: 'cancelled', message: 'stopped' };
     if (window.__failNext) { window.__failNext = false; throw { code: 'rate_limited', message: 'slow down' }; }
     switch (kind) {
-      case 'transcribe': return { problem: null, lines: ['2x + 3 = 14', '2x = 11', 'x = 5.5'], unclear: [1] };
+      case 'transcribe': return window.__transcribeReply || { problem: null, lines: ['2x + 3 = 14', '2x = 11', 'x = 5.5'], unclear: [1] };
       case 'problem': return window.__problemReply || { problem: 'Solve 3x + 5x + 4 = 20', sure: true };
       case 'hint1': return { misconception: 'distribute-partial', message: 'In line 1, the 2 is outside the parentheses. Which terms inside should it multiply?' };
       case 'hint2': return window.__hint2 ? { misconception: 'sign-slip', message: window.__hint2 } : { misconception: 'distribute-partial', message: 'Look at the 3 in line 1. So x = 4.' };
@@ -7138,6 +7138,29 @@ async function fixes2026Errors(browser) {
       await page.waitForTimeout(300);
       ok('fixes-errors 8-3: math.js missing, ' + c.name + ': the button loads the page again', navs >= 1, String(navs));
       ok('fixes-errors 8-3: math.js missing, ' + c.name + ': no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+  // 8-4: a photo read as more than 30 lines: the sheet keeps 30 and the status says so, with the number, in both languages
+  {
+    const STR = require('../src/strings.js');
+    for (const lg of ['en', 'es']) {
+      const { page, ctx, errors } = await newPage(browser, { mock: true, query: lg === 'es' ? '?lang=es' : '' });
+      await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+      const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+      const read = async (n) => {
+        await page.evaluate((k) => { window.__transcribeReply = { problem: null, lines: Array.from({ length: k }, (_, i) => 'x = ' + i), unclear: [] }; }, n);
+        await page.setInputFiles('#photo-input', { name: 'work.png', mimeType: 'image/png', buffer: png });
+        await page.click('#btn-read');
+        await page.waitForFunction(() => !document.getElementById('btn-undo').hidden);
+        return page.evaluate(() => ({ status: document.getElementById('photo-status').textContent, rows: document.querySelectorAll('#lines input, #lines textarea').length }));
+      };
+      const cut = await read(50);
+      ok('fixes-errors 8-4 (' + lg + '): 50 lines read: 30 kept and the status says only the first 30 were kept', cut.rows === 30 && cut.status === (STR[lg]['photo-cut'] || '@@').replace('{n}', '30'), JSON.stringify(cut));
+      await page.click('#btn-clear');
+      const all = await read(30);
+      ok('fixes-errors 8-4 (' + lg + '): 30 lines read: all kept, the usual status', all.rows === 30 && all.status === STR[lg]['photo-check'], JSON.stringify(all));
+      ok('fixes-errors 8-4 (' + lg + '): no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
   }

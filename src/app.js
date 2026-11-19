@@ -2572,6 +2572,7 @@
       'Reply with only JSON: {"problem": "<text or null>", "lines": ["<line 1>", "<line 2>"], "unclear": [<numbers>]}'
     ].filter(function (x) { return x !== null; }).join('\n');
   }
+  var PHOTO_MAX_LINES = 30;   // the lines of one photo that go on the sheet
   function readPhoto() {
     var P = state.photo;
     if (!P.file || P.busy || !AI.images()) return;
@@ -2582,8 +2583,9 @@
     photoStatus(t('photo-reading'));
     AI.json(transcribePrompt(), { task: 'transcribe', images: P.file, modelTier: 'default', signal: P.ctl.signal }).then(function (res) {
       if (!P.file) return;   // dropped while it was read: these lines belong to no work now
-      var lines = res && Array.isArray(res.lines) ? res.lines.filter(function (s) { return typeof s === 'string'; })
-        .map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 30) : [];
+      var read = res && Array.isArray(res.lines) ? res.lines.filter(function (s) { return typeof s === 'string'; })
+        .map(function (s) { return s.trim(); }).filter(Boolean) : [];
+      var lines = read.slice(0, PHOTO_MAX_LINES);   // more than that and the status says so (the rest is the student's to add)
       if (!lines.length) { photoStatus(t('photo-none'), true); return; }
       state.undoLines = state.lines.slice();
       state.undoSample = !!(state.attempt && state.attempt.sample);
@@ -2598,7 +2600,7 @@
       state.unclear = unclear;
       renderAll();
       $('btn-undo').hidden = false;
-      photoStatus(Object.keys(unclear).length ? t('photo-check-unclear') : t('photo-check'));
+      photoStatus(read.length > lines.length ? t('photo-cut', { n: lines.length }) : Object.keys(unclear).length ? t('photo-check-unclear') : t('photo-check'));
     }, function (e) {
       if (!P.file) return;   // the photo was dropped while it was read (Clear, a new problem): the privacy note stays
       var t2 = aiErrorText(e);
