@@ -7005,7 +7005,7 @@ async function fixes2026Verdicts(browser) {
       await customProblem(page, 'Solve x(x − 5) = 0');
       await typeLines(page, ['x = 5']);
       const got = await verdict(page);
-      ok('fix 5a-1: one root alone where the work stops is still a lost solution at line 1', got.rows[0] === 'wrong' && got.feedback.includes('a lost solution'), JSON.stringify(got));
+      ok('fix 5a-1: one root alone where the work stops is still a lost solution at line 1', got.rows[0] === 'wrong' && got.feedback.includes('keeping both solutions'), JSON.stringify(got));   // (the words step names the slip "keeping both solutions")
       ok('fix 5a-1: no page errors (guard)', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
@@ -14862,7 +14862,7 @@ let browser;
         document.getElementById('diag-problem').textContent.length > 5));
       await page.fill('#diag-answer', '%%%');
       await page.press('#diag-answer', 'Enter');
-      ok('check-up: an answer it can\'t read: a kind note, the same question', (await text(page, '#tree-diag')).includes('I can’t read that yet. Try writing it like x = 5.') &&
+      ok('check-up: an answer it can\'t read: a kind note, the same question', (await text(page, '#tree-diag')).includes('I can’t read that yet.') &&   // (review: the example fits the question's shape, so only the first sentence is fixed)
         (await text(page, '#diag-count')) === 'Question 1 of up to 17');
       // answer everything right, by keyboard, until it ends
       let n = 0, sawVerdict = false;
@@ -15774,7 +15774,7 @@ let browser;
       const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
       ok('which, Spanish: the tab', (await text(page, '#tab-which')) === '¿Qué movimiento va primero?');
       await page.click('#tab-which');
-      ok('which, Spanish, locked: the rule', (await text(page, '#which-locked p')) === 'Esto se abre cuando resuelves un problema de cada una de estas habilidades, o terminas las dos: «' + ES_SKILLS['lin-combine-first'].name + '» y «' + ES_SKILLS['lin-vars-both-sides'].name + '».', await text(page, '#which-locked p'));
+      ok('which, Spanish, locked: the rule', (await text(page, '#which-locked p')) === 'Resuelve un problema de «' + ES_SKILLS['lin-combine-first'].name + '» y uno de «' + ES_SKILLS['lin-vars-both-sides'].name + '», o termina las dos habilidades, y esto se abre.', await text(page, '#which-locked p'));   // (review: the Spanish words of the words step)
       await unlockWhich(page);
       await page.click('#tab-which');
       await page.click('label[for="wm-S2-combine"]');
@@ -16326,7 +16326,7 @@ let browser;
       for (const t0 of INTS) await tryTyped(page, t0, '100');
       const es = await openNode(page, 'found-integer-add-sub');
       ok('mastery, Spanish on a phone: the progress line in Spanish and the smaller-step message, one link (no prerequisite under a root skill), no sideways scroll',
-        es.progress === '0 de 3 resueltos por tu cuenta · 0 resueltos de otra manera · 0 resueltos más tarde en esta visita' && !!es.stuck && es.stuck.text === 'Probemos primero un paso más pequeño. «' + ES_SKILLS['found-plot-points'].name + '» es buena para mezclar.' && es.stuck.links.length === 1 &&
+        es.progress === '0 de 3 resueltos por tu cuenta · 0 resueltos de otra manera · 0 resueltos más tarde en esta visita' && !!es.stuck && es.stuck.text === 'Esta cuesta trabajo ahora. Practica «' + ES_SKILLS['found-plot-points'].name + '» por un rato.' && es.stuck.links.length === 1 &&
         await page.evaluate(() => document.documentElement.scrollWidth <= 390 && document.querySelector('.tree-node--suggest .tree-node__suggest').textContent === 'Intenta esta'), JSON.stringify(es));
       // stuck, the skill leaves the path: the quest names the first skill on the path without it (worked out as the page does)
       const questEs = await text(page, '#tree-quest'), nextEs = pathOnNewVisit(['found-integer-add-sub'])[0];
