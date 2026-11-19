@@ -3776,7 +3776,7 @@
    ],
    "mistake": "combine-unlike",
    "plant": 1,
-   "named": "other"
+   "named": "combine-unlike"
   },
   {
    "id": "pool-lin-combine-first-2",
@@ -3890,7 +3890,7 @@
    ],
    "mistake": "combine-unlike",
    "plant": 0,
-   "named": "other"
+   "named": "combine-unlike"
   },
   {
    "id": "pool-lin-combine-first-7",
@@ -3917,7 +3917,7 @@
    ],
    "mistake": "combine-unlike",
    "plant": 1,
-   "named": "other"
+   "named": "combine-unlike"
   },
   {
    "id": "pool-lin-combine-first-8",

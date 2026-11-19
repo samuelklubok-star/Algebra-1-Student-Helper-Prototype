@@ -4985,6 +4985,15 @@ html { scrollbar-gutter: stable; }
     return any && near((wc[0] || 0), (pc[0] || 0) + moved, 1e-9);
   }
 
+  // Unlike terms put together (5x + 8 written as 13x): the coefficients add up to the same total, with fewer
+  // nonzero terms. pc and wc are the polynomials of the line before and the student's line (or of one side).
+  function combinedUnlike(pc, wc) {
+    if (!pc || !wc) return false;
+    var sum = function (c) { return c.reduce(function (s, x) { return s + x; }, 0); };
+    var nz = function (c) { return c.filter(function (x) { return !near(x, 0, 1e-12); }).length; };
+    return near(sum(pc), sum(wc), 1e-9) && nz(wc) < nz(pc);
+  }
+
   function diagnoseShape(P, prev, W) {
     var v = P.variable, tags = [], facts = {};
     if (P.kind === 'expr') {
@@ -5009,9 +5018,8 @@ html { scrollbar-gutter: stable; }
         }
         if (diffs.length && allFlip) tags.push('sign');
         if (pc.length === 3 && diffs.length === 1 && diffs[0] === 1 && near(wc[1] || 0, 0)) tags.push('missing-middle-term');
-        var sum = function (c) { return c.reduce(function (s, x) { return s + x; }, 0); };
         var nz = function (c) { return c.filter(function (x) { return !near(x, 0, 1e-12); }).length; };
-        if (near(sum(pc), sum(wc), 1e-9) && nz(wc) < nz(pc)) tags.push('combined-unlike');
+        if (combinedUnlike(pc, wc)) tags.push('combined-unlike');
         if (wc.length !== pc.length) tags.push('degree-changed');
         // a single term whose power changed but whose coefficient didn't: x^2*x^3 -> x^6
         if (nz(pc) === 1 && nz(wc) === 1 && pc.length !== wc.length && near(pc[pc.length - 1], wc[wc.length - 1])) tags.push('exponent');
@@ -5043,6 +5051,8 @@ html { scrollbar-gutter: stable; }
             return true;
           };
           if ((droppedVariable(ps[0], ws[0]) && same(ps[1], ws[1])) || (droppedVariable(ps[1], ws[1]) && same(ps[0], ws[0]))) tags.push('dropped-variable');
+          // unlike terms put together on one side (5x + 8 = 43 written as 13x = 43), the other side as it was
+          else if ((combinedUnlike(ps[0], ws[0]) && same(ps[1], ws[1])) || (combinedUnlike(ps[1], ws[1]) && same(ps[0], ws[0]))) tags.push('combined-unlike');
         }
       } catch (ed) { /* best effort */ }
       if (pEq && wEq && wset && !ref.intervals.length && !wset.intervals.length) {

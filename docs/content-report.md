@@ -2,7 +2,7 @@
 
 Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-templates.js` (foundations and linear equations, part 1) and `scripts/content-templates-part2*.js` (the other units, part 2); the pipeline and its rules are `docs/content-prompts.md`. Every problem below was verified by the engine before it was kept: the solution finishes one move per line, and the sample's planted mistake is flagged on exactly that line. "Named" is how often the engine also names the planted mistake type (the hint and the warm-up then match it; otherwise the student gets the general hint for a line that doesn't follow). Part 2's content for the units the engine only partly reads is stories with a hidden numeric target (a slope, a mean, a term, an intercept): the engine checks every line of the arithmetic, and the reasoning that chooses it lives in the story, the hints and the examples.
 
-**In all:** 1278 practice problems (529 stories), 1128 check-up items and 423 worked examples (120 hand-written, 303 generated) over 141 skills; the engine named the planted mistake in 1059 of 1278 samples. 0 skills got nothing (listed below with the reason).
+**In all:** 1278 practice problems (529 stories), 1128 check-up items and 423 worked examples (120 hand-written, 303 generated) over 141 skills; the engine named the planted mistake in 1062 of 1278 samples. 0 skills got nothing (listed below with the reason).
 
 ## foundations (part 1)
 
@@ -68,7 +68,7 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 | Skill | Engine | Easy / typical / harder | Stories | Items | Examples | Named | Mistake types planted | Step checking |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Solve a two-step linear equation<br><sub>`lin-two-step`</sub> | checkable | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 89% | move-term-sign (4), inverse-operation (3), sign-slip (2) | every step |
-| Solve a linear equation that needs like terms combined first<br><sub>`lin-combine-first`</sub> | checkable | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 44% | combine-unlike (3), like-terms-exponent (2), move-term-sign (2), sign-slip (1), inverse-operation (1) | every step |
+| Solve a linear equation that needs like terms combined first<br><sub>`lin-combine-first`</sub> | checkable | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 78% | combine-unlike (3), like-terms-exponent (2), move-term-sign (2), sign-slip (1), inverse-operation (1) | every step |
 | Solve a linear equation that needs the distributive property<br><sub>`lin-distribute`</sub> | checkable | 3 / 3 / 3 (+5 in the bank) | 3 | 8 | 3 | 89% | distribute-partial (5), move-term-sign (1), distribute-negative (3) | every step |
 | Solve a linear equation with variables on both sides<br><sub>`lin-vars-both-sides`</sub> | checkable | 3 / 3 / 3 (+5 in the bank) | 3 | 8 | 3 | 100% | move-term-sign (7), distribute-partial (1), sign-slip (1) | every step |
 | Solve a linear equation with fraction or decimal coefficients<br><sub>`lin-fractions-decimals`</sub> | checkable | 3 / 3 / 3 (+2 in the bank) | 3 | 8 | 3 | 89% | inverse-operation (6), move-term-sign (2), fraction-clearing (1) | every step |
