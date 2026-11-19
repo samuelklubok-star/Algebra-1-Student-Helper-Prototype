@@ -373,10 +373,12 @@ T['linf-interpret'] = [
 // ======================================================================= quadratics: the vertex, a zero, the y-intercept
 function ballVertex(r, skill) {
   const k = ri(r, 1, 4), c = ri(r, 3, 12), top = 16 * k * k + c;
+  // one/many words for k = 1 ("1 foot", "a 1 pie", "después de 1 segundo", never "1 feet" or "a los 1 segundo")
+  const ftK = k === 1 ? 'foot' : 'feet', pieK = k === 1 ? 'pie' : 'pies', segK = k === 1 ? 'después de 1 segundo' : `a los ${k} segundos`;
   return mc(r, { skill, en: `A ball's height is h(t) = ${M}16t² + ${32 * k}t + ${c} feet after t seconds. Its vertex is (${k}, ${top}). What does the vertex mean?`,
     es: `La altura de una pelota es h(t) = ${M}16t² + ${32 * k}t + ${c} pies después de t segundos. Su vértice es (${k}, ${top}). ¿Qué significa el vértice?`,
-    key: { en: `the ball is highest, ${top} feet, after ${k} ${k === 1 ? 'second' : 'seconds'}`, es: `la pelota está más alta, a ${top} pies, a los ${k} ${k === 1 ? 'segundo' : 'segundos'}` },
-    wrong: [{ en: `the ball is highest, ${k} feet, after ${top} seconds`, es: `la pelota está más alta, a ${k} pies, a los ${top} segundos`, tag: 'input-output-swap' }, { en: `the ball hits the ground after ${k} ${k === 1 ? 'second' : 'seconds'}`, es: `la pelota cae al suelo a los ${k} ${k === 1 ? 'segundo' : 'segundos'}`, tag: 'intercept-axis-swap' }, { en: `the ball starts out ${top} feet above the ground`, es: `la pelota empieza a ${top} pies sobre el suelo` }],
+    key: { en: `the ball is highest, ${top} feet, after ${k} ${k === 1 ? 'second' : 'seconds'}`, es: `la pelota está más alta, a ${top} pies, ${segK}` },
+    wrong: [{ en: `the ball is highest, ${k} ${ftK}, after ${top} seconds`, es: `la pelota está más alta, a ${k} ${pieK}, a los ${top} segundos`, tag: 'input-output-swap' }, { en: `the ball hits the ground after ${k} ${k === 1 ? 'second' : 'seconds'}`, es: `la pelota cae al suelo ${segK}`, tag: 'intercept-axis-swap' }, { en: `the ball starts out ${top} feet above the ground`, es: `la pelota empieza a ${top} pies sobre el suelo` }],
     why: `The vertex is the top of the path: at t = ${k}, the height is ${top} feet.`, whyEs: `El vértice es la parte más alta del camino: en t = ${k}, la altura es ${top} pies.` });
 }
 function ballStart(r, skill) {

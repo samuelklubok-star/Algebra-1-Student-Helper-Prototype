@@ -5949,11 +5949,11 @@
   "quad-interpret-context": [
    {
     "level": "easy",
-    "problem": "A ball's height is h(t) = −16t² + 32t + 4 feet after t seconds. Its vertex is (1, 20). What does the vertex mean? (A) the ball is highest, 1 feet, after 20 seconds (B) the ball hits the ground after 1 second (C) the ball starts out 20 feet above the ground (D) the ball is highest, 20 feet, after 1 second [es] La altura de una pelota es h(t) = −16t² + 32t + 4 pies después de t segundos. Su vértice es (1, 20). ¿Qué significa el vértice? (A) la pelota está más alta, a 1 pies, a los 20 segundos (B) la pelota cae al suelo a los 1 segundo (C) la pelota empieza a 20 pies sobre el suelo (D) la pelota está más alta, a 20 pies, a los 1 segundo [key D] [skill quad-interpret-context] [tag A input-output-swap] [tag B intercept-axis-swap]",
+    "problem": "A ball's height is h(t) = −16t² + 32t + 4 feet after t seconds. Its vertex is (1, 20). What does the vertex mean? (A) the ball is highest, 1 foot, after 20 seconds (B) the ball hits the ground after 1 second (C) the ball starts out 20 feet above the ground (D) the ball is highest, 20 feet, after 1 second [es] La altura de una pelota es h(t) = −16t² + 32t + 4 pies después de t segundos. Su vértice es (1, 20). ¿Qué significa el vértice? (A) la pelota está más alta, a 1 pie, a los 20 segundos (B) la pelota cae al suelo después de 1 segundo (C) la pelota empieza a 20 pies sobre el suelo (D) la pelota está más alta, a 20 pies, después de 1 segundo [key D] [skill quad-interpret-context] [tag A input-output-swap] [tag B intercept-axis-swap]",
     "steps": [
      {
       "line": "the ball is highest, 20 feet, after 1 second",
-      "lineEs": "la pelota está más alta, a 20 pies, a los 1 segundo",
+      "lineEs": "la pelota está más alta, a 20 pies, después de 1 segundo",
       "move": "interpret",
       "why": "The vertex is the top of the path: at t = 1, the height is 20 feet.",
       "whyEs": "El vértice es la parte más alta del camino: en t = 1, la altura es 20 pies."
