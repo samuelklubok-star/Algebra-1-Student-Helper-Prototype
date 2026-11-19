@@ -17923,6 +17923,13 @@ StepCheckBoot.add("game.js", (function () {
     if (m.streak % G.streak.freezeEvery === 0) m.freezes = Math.min(G.streak.maxFreezes, (m.freezes || 0) + 1);
     return m;
   }
+  function carry(meta, today) {
+    var gap = days(meta.streakDay, today), streak = meta.streak || 0, freezes = meta.freezes || 0;
+    if (!streak || gap === null) return { streak: 0, freezes: freezes };
+    if (gap <= 1) return { streak: streak, freezes: freezes };
+    if (gap - 1 <= freezes) return { streak: streak, freezes: freezes - (gap - 1) };
+    return { streak: 0, freezes: freezes };
+  }
   function abilitiesFor(isDone) {
     return G.abilities.filter(function (a) { return isDone(a.skill); }).map(function (a) { return a.id; });
   }
@@ -17969,7 +17976,7 @@ StepCheckBoot.add("game.js", (function () {
     return { day: today, skill: pathIds[0] || null, need: G.quest.problems, refresh: leastFresh || null, solved: 0, refreshed: false, done: false };
   }
 
-  return { weights: weights, regentsReady: regentsReady, path: path, xp: xp, namedXp: namedXp, dayDone: dayDone, streakNow: streakNow, abilitiesFor: abilitiesFor,
+  return { weights: weights, regentsReady: regentsReady, path: path, xp: xp, namedXp: namedXp, dayDone: dayDone, streakNow: streakNow, carry: carry, abilitiesFor: abilitiesFor,
     rocketParts: rocketParts, rocket: rocket, bosses: bosses, quest: quest, category: category, days: days, config: G };
 }));
 
@@ -33723,8 +33730,8 @@ StepCheckBoot.add("app.js", (function () {
   var SC = window.StepCheckSaveCode;
   function saveReady() { return !!(progReady() && SC); }
   function saveCode() {
-    var snap = PG.snapshot(tree.cat, tree.prog), m = tree.meta;
-    return SC.encode({ day: today(), done: snap.done, fresh: snap.fresh, xp: m.xp, streak: m.streak, freezes: m.freezes, abilities: m.abilities, solved: m.solved || 0, quests: m.quests || 0 });
+    var snap = PG.snapshot(tree.cat, tree.prog), m = tree.meta, st = GM.carry(m, today());
+    return SC.encode({ day: today(), done: snap.done, fresh: snap.fresh, xp: m.xp, streak: st.streak, freezes: st.freezes, abilities: m.abilities, solved: m.solved || 0, quests: m.quests || 0 });
   }
   function loadCode(text) {
     var res = SC.decode(text);

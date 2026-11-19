@@ -7215,6 +7215,21 @@ async function fixes2026Errors(browser) {
     ok('fixes-errors 14a-3: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 14c-1: a lapsed streak loaded from an old save code is not brought back by the new save code
+  {
+    const SCODE = require('../src/savecode.js');
+    const { page, ctx, errors } = await newPage(browser, {});
+    const day = await page.evaluate(() => { const d = new Date(Date.now() - 21 * 86400000); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); });
+    const old = SCODE.encode({ day, done: ['found-integer-add-sub'], fresh: { 'found-integer-add-sub': day }, xp: 20, streak: 5, freezes: 0, abilities: [], solved: 2, quests: 0 });
+    await page.click('#view-tab-tree');
+    await page.fill('#save-input', old); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note');
+    const hud = await text(page, '#hud-streak');
+    const res = SCODE.decode(await text(page, '#save-code'));
+    ok('fixes-errors 14c-1: a code made 3 weeks ago with a 5-day streak: the page shows 0 days', /^\D*0\b/.test(hud.trim()), hud);
+    ok('fixes-errors 14c-1: the new save code carries the streak as it stands (0), not 5', res.ok && res.snapshot.streak === 0 && res.snapshot.xp === 20, JSON.stringify(res.snapshot || res));
+    ok('fixes-errors 14c-1: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
   // 8-6: an AI error under a built-in hint says the built-in hint took its place, never "try again" (no button for it)
   for (const lg of ['en', 'es']) {
     const STR = require('../src/strings.js');

@@ -5039,8 +5039,8 @@
   var SC = window.StepCheckSaveCode;
   function saveReady() { return !!(progReady() && SC); }
   function saveCode() {
-    var snap = PG.snapshot(tree.cat, tree.prog), m = tree.meta;
-    return SC.encode({ day: today(), done: snap.done, fresh: snap.fresh, xp: m.xp, streak: m.streak, freezes: m.freezes, abilities: m.abilities, solved: m.solved || 0, quests: m.quests || 0 });
+    var snap = PG.snapshot(tree.cat, tree.prog), m = tree.meta, st = GM.carry(m, today());   // the streak as it stands today (review 14c-1)
+    return SC.encode({ day: today(), done: snap.done, fresh: snap.fresh, xp: m.xp, streak: st.streak, freezes: st.freezes, abilities: m.abilities, solved: m.solved || 0, quests: m.quests || 0 });
   }
   function loadCode(text) {
     var res = SC.decode(text);
