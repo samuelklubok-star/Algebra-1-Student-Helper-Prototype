@@ -7003,6 +7003,39 @@ async function fixes2026Teachers(browser) {
 
 // errors: one block per fix of the "errors" group (E2E_ONLY=fixes-errors runs it alone)
 async function fixes2026Errors(browser) {
+  // 7-1: the photo of the work, its status and Undo go with the work (Clear, another problem)
+  {
+    const { page, ctx, errors } = await newPage(browser, { mock: true });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+    const photoState = () => page.evaluate(() => ({
+      thumb: !document.getElementById('photo-thumb').hidden, undo: !document.getElementById('btn-undo').hidden,
+      read: !document.getElementById('btn-read').disabled, status: document.getElementById('photo-status').textContent,
+      src: document.getElementById('photo-thumb').getAttribute('src') || '' }));
+    const readPhoto = async () => {
+      await page.setInputFiles('#photo-input', { name: 'work.png', mimeType: 'image/png', buffer: png });
+      await page.click('#btn-read');
+      await page.waitForSelector('text=Check that each line matches your paper');
+    };
+    await page.fill('#line-0', 'Jordan 2x = 11');
+    await readPhoto();
+    let st = await photoState();
+    ok('fixes-errors 7-1: photo and Undo shown after the read', st.thumb && st.undo, JSON.stringify(st));
+    await page.click('#btn-undo');
+    ok('fixes-errors 7-1: Undo on the same problem still brings the typed lines back', (await page.inputValue('#line-0')) === 'Jordan 2x = 11');
+    await readPhoto();
+    await page.click('#btn-clear');
+    st = await photoState();
+    ok('fixes-errors 7-1: Clear drops the photo, its status and Undo', !st.thumb && !st.undo && !st.read && !st.src && /practice work only/.test(st.status), JSON.stringify(st));
+    await readPhoto();
+    await page.click('.problem-btn[data-id="lin-2"]');
+    st = await photoState();
+    ok('fixes-errors 7-1: another problem drops the photo and Undo', !st.thumb && !st.undo && !st.read && /practice work only/.test(st.status), JSON.stringify(st));
+    const lines = await page.evaluate(() => Array.from(document.querySelectorAll('[id^="line-"]')).map((el) => el.value));
+    ok('fixes-errors 7-1: the new problem gets none of the photo\'s lines', lines.join('') === '', JSON.stringify(lines));
+    ok('fixes-errors 7-1: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // students: one block per fix of the "students" group (E2E_ONLY=fixes-students runs it alone)

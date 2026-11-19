@@ -29825,6 +29825,7 @@ StepCheckBoot.add("app.js", (function () {
     nextIdleArm();
     exploreClose(true);
     nmOnReset();
+    if (!photoKeep) photoDrop();
   }
 
   function selectTopic(id) {
@@ -31522,6 +31523,20 @@ StepCheckBoot.add("app.js", (function () {
     el.textContent = text;
     el.classList.toggle('is-error', !!isError);
   }
+  var photoKeep = false;
+  function photoDrop() {
+    var P = state.photo;
+    if (P.ctl) P.ctl.abort();
+    if (P.url) URL.revokeObjectURL(P.url);
+    P.file = null; P.url = null;
+    state.undoLines = null; state.undoSample = false;
+    var img = $('photo-thumb'), inp = $('photo-input'), undo = $('btn-undo'), read = $('btn-read');
+    if (img) { img.removeAttribute('src'); img.hidden = true; }
+    if (inp) inp.value = '';
+    if (undo) undo.hidden = true;
+    if (read) read.disabled = true;
+    if ($('photo-status')) photoStatus(t('photo-privacy'));
+  }
   function onPhotoChosen() {
     var f = $('photo-input').files && $('photo-input').files[0];
     if (!f) return;
@@ -31556,6 +31571,7 @@ StepCheckBoot.add("app.js", (function () {
     $('btn-read').disabled = true; $('btn-read-stop').hidden = false;
     photoStatus(t('photo-reading'));
     AI.json(transcribePrompt(), { task: 'transcribe', images: P.file, modelTier: 'default', signal: P.ctl.signal }).then(function (res) {
+      if (!P.file) return;
       var lines = res && Array.isArray(res.lines) ? res.lines.filter(function (s) { return typeof s === 'string'; })
         .map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 30) : [];
       if (!lines.length) { photoStatus(t('photo-none'), true); return; }
@@ -31564,13 +31580,15 @@ StepCheckBoot.add("app.js", (function () {
       var unclear = {};
       if (res && Array.isArray(res.unclear)) res.unclear.forEach(function (n) { if (typeof n === 'number' && n >= 0 && n < lines.length) unclear[n] = true; });
       var ownRead = state.topic === 'custom' && !state.custom && res && typeof res.problem === 'string' && S.analyzeProblem(res.problem).ok ? res.problem.trim() : null;
-      resetWork(lines);
+      photoKeep = true;
+      try { resetWork(lines); } finally { photoKeep = false; }
       if (ownRead) { var O0 = ownState(); O0.text = ownRead; O0.stage = 'confirm'; O0.source = 'photo-work'; O0.error = false; }
       state.unclear = unclear;
       renderAll();
       $('btn-undo').hidden = false;
       photoStatus(Object.keys(unclear).length ? t('photo-check-unclear') : t('photo-check'));
     }, function (e) {
+      if (!P.file) return;
       var t2 = aiErrorText(e);
       photoStatus(t2 || t('photo-stopped'), !!t2);
     }).then(function () {
@@ -31580,7 +31598,8 @@ StepCheckBoot.add("app.js", (function () {
   }
   function undoPhoto() {
     if (!state.undoLines) return;
-    resetWork(state.undoLines);
+    photoKeep = true;
+    try { resetWork(state.undoLines); } finally { photoKeep = false; }
     state.attempt.sample = state.undoSample;
     state.undoLines = null;
     $('btn-undo').hidden = true;

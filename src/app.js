@@ -594,6 +594,7 @@
     nextIdleArm();
     exploreClose(true);
     nmOnReset();   // naming the skills of other work ends (Part B)
+    if (!photoKeep) photoDrop();   // the photo of the work and its Undo go with the work (Clear, a new problem)
   }
 
   function selectTopic(id) {
@@ -2519,6 +2520,23 @@
     el.textContent = text;
     el.classList.toggle('is-error', !!isError);
   }
+  // The photo, its status and the Undo belong to the work on the sheet: Clear or another problem drops them all, so
+  // the next student on a shared device never sees the photo or brings back the lines (review finding 7-1).
+  // readPhoto and undoPhoto set photoKeep around their own resetWork.
+  var photoKeep = false;
+  function photoDrop() {
+    var P = state.photo;
+    if (P.ctl) P.ctl.abort();
+    if (P.url) URL.revokeObjectURL(P.url);
+    P.file = null; P.url = null;
+    state.undoLines = null; state.undoSample = false;
+    var img = $('photo-thumb'), inp = $('photo-input'), undo = $('btn-undo'), read = $('btn-read');
+    if (img) { img.removeAttribute('src'); img.hidden = true; }
+    if (inp) inp.value = '';
+    if (undo) undo.hidden = true;
+    if (read) read.disabled = true;
+    if ($('photo-status')) photoStatus(t('photo-privacy'));
+  }
   function onPhotoChosen() {
     var f = $('photo-input').files && $('photo-input').files[0];
     if (!f) return;
@@ -2553,6 +2571,7 @@
     $('btn-read').disabled = true; $('btn-read-stop').hidden = false;
     photoStatus(t('photo-reading'));
     AI.json(transcribePrompt(), { task: 'transcribe', images: P.file, modelTier: 'default', signal: P.ctl.signal }).then(function (res) {
+      if (!P.file) return;   // dropped while it was read: these lines belong to no work now
       var lines = res && Array.isArray(res.lines) ? res.lines.filter(function (s) { return typeof s === 'string'; })
         .map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 30) : [];
       if (!lines.length) { photoStatus(t('photo-none'), true); return; }
@@ -2563,13 +2582,15 @@
       // "My own problem" with no problem yet: the problem read from the photo waits in the box as "Is this your problem?"
       // (Part B: the student always confirms it before solving; the lines read stay when they do)
       var ownRead = state.topic === 'custom' && !state.custom && res && typeof res.problem === 'string' && S.analyzeProblem(res.problem).ok ? res.problem.trim() : null;
-      resetWork(lines);
+      photoKeep = true;
+      try { resetWork(lines); } finally { photoKeep = false; }
       if (ownRead) { var O0 = ownState(); O0.text = ownRead; O0.stage = 'confirm'; O0.source = 'photo-work'; O0.error = false; }
       state.unclear = unclear;
       renderAll();
       $('btn-undo').hidden = false;
       photoStatus(Object.keys(unclear).length ? t('photo-check-unclear') : t('photo-check'));
     }, function (e) {
+      if (!P.file) return;   // the photo was dropped while it was read (Clear, a new problem): the privacy note stays
       var t2 = aiErrorText(e);
       photoStatus(t2 || t('photo-stopped'), !!t2);
     }).then(function () {
@@ -2579,7 +2600,8 @@
   }
   function undoPhoto() {
     if (!state.undoLines) return;
-    resetWork(state.undoLines);
+    photoKeep = true;
+    try { resetWork(state.undoLines); } finally { photoKeep = false; }
     state.attempt.sample = state.undoSample;
     state.undoLines = null;
     $('btn-undo').hidden = true;
