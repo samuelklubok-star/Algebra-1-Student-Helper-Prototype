@@ -7185,6 +7185,20 @@
     if (c.sentence) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-sentence', 'data-exit': c.exit, text: t(c.sentence) }));
     if (c.extra) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-extra', text: t(c.extra) }));
     if (SSN.questDone) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-quest' }, h('span', { 'aria-hidden': 'true', text: '◆ ' }), t('game-quest')));
+    // the save code is the only way a later visit can review today's work (review 2-11): the same code the tree tab
+    // shows, with one line on why to bring it; nothing new is stored or sent
+    if (saveReady()) {
+      var code = saveCode(), cnote = h('p', { class: 'field-note', id: 'ss-code-note', role: 'status' });
+      stage.appendChild(h('div', { class: 'ss-code', id: 'ss-code' },
+        h('p', { class: 'ss-close__line', id: 'ss-code-line', text: t('ss-close-code') }),
+        h('div', { class: 'save-row' },
+          h('code', { class: 'save-code', id: 'ss-code-text', 'aria-label': t('save-code-aria', { code: code.split('').join(' ') }), text: code }),
+          h('button', { type: 'button', class: 'btn btn--ghost', id: 'ss-code-copy', onclick: function () {
+            var done = function (ok) { cnote.textContent = t(ok ? 'save-copied' : 'save-copy-failed'); };
+            try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+          } }, t('save-copy'))),
+        cnote));
+    }
     var acts = h('div', { class: 'ss-acts' });
     if (hoReady()) acts.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ho-show ss-btn', id: 'ss-teacher', 'aria-expanded': SSN.teacher ? 'true' : 'false', 'aria-controls': SSN.teacher ? 'ho-card-ss' : null,
       onclick: function () { ssTeacherToggle(!SSN.teacher); } }, t('ho-show')));

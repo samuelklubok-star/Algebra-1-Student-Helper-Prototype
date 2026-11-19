@@ -1020,6 +1020,7 @@
     'ss-close-notyet': 'Today’s last problem needs another look next time.',
     'ss-close-unsure': 'You weren’t sure, and you solved it on your own.',
     'ss-close-btn': 'Close',
+    'ss-close-code': 'Here is your save code. Next time, type it on the Skill tree tab for a quick review of what you learned today.',
     // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance (src/visuals.js contrast). The words of each
     // frame for a screen reader, its caption, the three sentences, and the buttons. No total, no next line.
     'vz-contrast': 'A balance scale, before and after.',
@@ -2445,6 +2446,7 @@
     'ss-close-notyet': 'El último problema de hoy necesita otra mirada la próxima vez.',
     'ss-close-unsure': 'No tenías mucha confianza, y lo resolviste por tu cuenta.',
     'ss-close-btn': 'Cerrar',
+    'ss-close-code': 'Aquí está tu código para guardar. La próxima vez, escríbelo en la pestaña Árbol de habilidades para un repaso rápido de lo que aprendiste hoy.',
     // rewards (Part 2, item 5): the XP line under "You solved it" and the bar under the tree
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
     'game-xp-help': 'Resuelto con ayuda: +{n} XP. La ayuda nunca se quita.',

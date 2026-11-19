@@ -4972,7 +4972,7 @@ async function sessionChecks(browser) {
     return { title: tx('ss-close-title'), sentence: tx('ss-close-sentence'), exit: $('ss-close-sentence') ? $('ss-close-sentence').dataset.exit : null, extra: tx('ss-close-extra'), quest: tx('ss-close-quest'), text: st.textContent,
       practiced: Array.from(st.querySelectorAll('.ss-practiced__list button')).map((b) => ({ id: b.dataset.id, words: b.textContent, label: b.getAttribute('aria-label'), h: Math.round(b.getBoundingClientRect().height) })),
       heading: (st.querySelector('.ss-practiced__title') || {}).textContent || null, map: map ? map.getAttribute('aria-label') : null, lit: map ? Array.from(map.querySelectorAll('.is-lit')).map((d) => d.getAttribute('data-id')) : [],
-      buttons: Array.from(st.querySelectorAll('button')).filter((x) => x.getClientRects().length && !x.closest('.ss-practiced') && !x.closest('.ho-card')).map((x) => ({ id: x.id, words: x.textContent, h: Math.round(x.getBoundingClientRect().height) })),
+      buttons: Array.from(st.querySelectorAll('button')).filter((x) => x.getClientRects().length && !x.closest('.ss-practiced') && !x.closest('.ho-card') && !x.closest('.ss-code')).map((x) => ({ id: x.id, words: x.textContent, h: Math.round(x.getBoundingClientRect().height) })),
       focus: document.activeElement ? document.activeElement.id : null, line: Array.from(document.querySelectorAll('#ss-line .ss-line__step')).map((x) => x.dataset.step + ':' + x.dataset.state).join(' '), workHidden: $('work').hidden,
       summary: $('session').textContent, pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
   });
@@ -7059,6 +7059,47 @@ async function fixes2026Students(browser) {
     await page.click('#view-tab-tree');
     ok('fix 3-3: the bar under the tree names every way to earn XP', (await text(page, '#hud-xp-more')) === 'First Check of a problem +2, a line fixed on your own +10. A skill done +100, today’s quest +50, a mission +200.', await text(page, '#hud-xp-more'));
     ok('fix 3-3: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 2-11: the closing screen of "Today's session" shows the save code (the same one the tree tab shows) and says
+  // to bring it next time for a quick review; a Copy button beside it
+  {
+    const PD = require('../src/problems.js'), SCODE = require('../src/savecode.js'), MAPN = require('../data/skills.json'), STR = require('../src/strings.js');
+    const byId = Object.fromEntries(PD.problems.map((p) => [p.id, p]));
+    const d = new Date(), TODAY = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), TARGET = 'lin-two-step';
+    const done = MAPN.map((x) => x.id).filter((id) => id !== TARGET);
+    const code0 = SCODE.encode({ day: TODAY, done: done, fresh: Object.fromEntries(done.map((id) => [id, TODAY])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
+    const { page, ctx, errors } = await newPage(browser, {});
+    const sent = [];
+    page.on('request', (r) => { if (!/artifact\.test|fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url()) && !/^(data|blob):/.test(r.url())) sent.push(r.method() + ' ' + r.url()); });
+    await page.click('#view-tab-tree');
+    await page.fill('#save-input', code0); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note');
+    await page.click('#view-tab-practice');
+    await page.click('#ss-start');
+    await page.waitForSelector('#ss-step-title');
+    const stepOf = () => page.getAttribute('#ss-step-title', 'data-step');
+    for (let i = 0; i < 10 && (await stepOf()) !== 'exit'; i++) await page.click((await stepOf()) === 'learn' ? '#ss-learn-go' : '#ss-next');
+    const pe = byId[await page.getAttribute('#ss-step-title', 'data-key')];
+    await page.click('#ss-sure-very');
+    for (let i = 0; i < pe.solution.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, pe.solution[i]); }
+    await page.click('#btn-check');
+    await page.waitForSelector('#ss-exit-verdict');
+    await page.click('#ss-finish');
+    await page.waitForSelector('#ss-close-title');
+    const c = await page.evaluate(() => ({ line: (document.getElementById('ss-code-line') || {}).textContent || null, code: (document.getElementById('ss-code-text') || {}).textContent || null,
+      label: document.getElementById('ss-code-text') ? document.getElementById('ss-code-text').getAttribute('aria-label') : null, copy: (document.getElementById('ss-code-copy') || {}).textContent || null,
+      copyH: document.getElementById('ss-code-copy') ? document.getElementById('ss-code-copy').getBoundingClientRect().height : 0 }));
+    ok('fix 2-11: the session\'s closing screen shows the save code with "bring it next time for a quick review", and a Copy button', c.line === STR.en['ss-close-code'] && /^[0-9A-Z]{4}(-[0-9A-Z]{2,4})+$/.test(c.code || '') &&
+      c.label === 'Save code: ' + c.code.split('').join(' ') && c.copy === 'Copy code' && c.copyH >= 44, JSON.stringify(c));
+    await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'https://artifact.test' }).catch(() => {});
+    await page.click('#ss-code-copy');
+    await page.waitForFunction(() => document.getElementById('ss-code-note').textContent !== '', null, { timeout: 5000 }).catch(() => {});
+    const cp = await page.evaluate(async () => { let clip = null; try { clip = await navigator.clipboard.readText(); } catch (e) { clip = null; } return { note: document.getElementById('ss-code-note').textContent, clip }; });
+    ok('fix 2-11: Copy copies that code and says so (or says this browser can\'t, and to write it down)', (cp.note === 'Copied.' && cp.clip === c.code) || cp.note === STR.en['save-copy-failed'], JSON.stringify(cp));
+    await page.click('#ss-close');
+    await page.click('#view-tab-tree');
+    ok('fix 2-11: it is the same code the tree tab shows', (await text(page, '#save-code')) === c.code, c.code + ' / ' + (await text(page, '#save-code')));
+    ok('fix 2-11: nothing stored or sent, no page errors', sent.length === 0 && (await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0)) && errors.length === 0, sent.concat(errors).join(' | '));
     await ctx.close();
   }
 }

@@ -1061,6 +1061,8 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .ss-practiced__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
 .ss-skill { min-height: 44px; text-align: left; }
 .ss-close__line { font-size: 1.05rem; }
+.ss-code { margin: .75rem 0; }
+.ss-code .ss-close__line { margin-bottom: .4rem; }
 .ss-sure { margin: .8rem 0 .2rem; padding: .7rem .8rem; border: 2px solid var(--pen); border-radius: 12px; background: var(--pen-soft); display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
 .ss-sure p { margin: 0; }
 .ss-sure__ask { font-weight: 700; }
@@ -14422,6 +14424,7 @@ StepCheckBoot.add("strings.js", (function () {
     'ss-close-notyet': 'Today’s last problem needs another look next time.',
     'ss-close-unsure': 'You weren’t sure, and you solved it on your own.',
     'ss-close-btn': 'Close',
+    'ss-close-code': 'Here is your save code. Next time, type it on the Skill tree tab for a quick review of what you learned today.',
     'vz-contrast': 'A balance scale, before and after.',
     'vz-contrast-before': 'Before.',
     'vz-contrast-after': 'After.',
@@ -15786,6 +15789,7 @@ StepCheckBoot.add("strings.js", (function () {
     'ss-close-notyet': 'El último problema de hoy necesita otra mirada la próxima vez.',
     'ss-close-unsure': 'No tenías mucha confianza, y lo resolviste por tu cuenta.',
     'ss-close-btn': 'Cerrar',
+    'ss-close-code': 'Aquí está tu código para guardar. La próxima vez, escríbelo en la pestaña Árbol de habilidades para un repaso rápido de lo que aprendiste hoy.',
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
     'game-xp-help': 'Resuelto con ayuda: +{n} XP. La ayuda nunca se quita.',
     'game-xp-try': 'Tu primera revisión de este problema: +{n} XP.',
@@ -35517,6 +35521,18 @@ StepCheckBoot.add("app.js", (function () {
     if (c.sentence) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-sentence', 'data-exit': c.exit, text: t(c.sentence) }));
     if (c.extra) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-extra', text: t(c.extra) }));
     if (SSN.questDone) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-quest' }, h('span', { 'aria-hidden': 'true', text: '◆ ' }), t('game-quest')));
+    if (saveReady()) {
+      var code = saveCode(), cnote = h('p', { class: 'field-note', id: 'ss-code-note', role: 'status' });
+      stage.appendChild(h('div', { class: 'ss-code', id: 'ss-code' },
+        h('p', { class: 'ss-close__line', id: 'ss-code-line', text: t('ss-close-code') }),
+        h('div', { class: 'save-row' },
+          h('code', { class: 'save-code', id: 'ss-code-text', 'aria-label': t('save-code-aria', { code: code.split('').join(' ') }), text: code }),
+          h('button', { type: 'button', class: 'btn btn--ghost', id: 'ss-code-copy', onclick: function () {
+            var done = function (ok) { cnote.textContent = t(ok ? 'save-copied' : 'save-copy-failed'); };
+            try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+          } }, t('save-copy'))),
+        cnote));
+    }
     var acts = h('div', { class: 'ss-acts' });
     if (hoReady()) acts.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ho-show ss-btn', id: 'ss-teacher', 'aria-expanded': SSN.teacher ? 'true' : 'false', 'aria-controls': SSN.teacher ? 'ho-card-ss' : null,
       onclick: function () { ssTeacherToggle(!SSN.teacher); } }, t('ho-show')));
