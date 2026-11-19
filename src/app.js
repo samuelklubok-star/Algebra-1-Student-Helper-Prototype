@@ -4167,6 +4167,7 @@
     var A = state.attempt;
     if (A && A.key === problemKey()) A.help.push({ kind: kind, asked: !!asked });
     progSend({ type: 'help', key: progressKey(), skills: attemptSkills(), kind: kind, asked: !!asked });
+    bossTryUsed();   // a mission: help ends this try, so the next "Try the launch" is the next problem (the banner says so)
     ssOutside();   // "Today's session": help on a session problem while it is stopped
   }
   // A check of the sheet: a flagged line marks "working on it"; a finished problem counts once, with its help
@@ -5231,7 +5232,7 @@
     if (state.topic === 'custom' && state.boss && S.normalize(problemText()) === S.normalize(state.boss.problem)) {
       if (clean && tree.meta.abilities.indexOf('launch-' + state.boss.branch) < 0) {
         tree.meta.abilities.push('launch-' + state.boss.branch); gameXp('launch'); note.launch = state.boss.branch; tree.justLaunched = true;
-      } else if (!clean) { note.bossRetry = state.boss.branch; note.bossNew = !!state.boss.more; tree.bossTries = tree.bossTries || {}; tree.bossTries[state.boss.branch] = (tree.bossTries[state.boss.branch] || 0) + 1; }
+      } else if (!clean) { note.bossRetry = state.boss.branch; note.bossNew = !!state.boss.more; bossTryUsed(); }
     }
     note.xp = tree.meta.xp - before;
     return note;
@@ -5240,6 +5241,13 @@
     var before = tree.meta.xp;
     changes.forEach(function (c) { if (c.now === 'done' && c.was !== 'done' && c.was !== 'refresh') gameXp('skillDone'); });
     return { xp: tree.meta.xp - before, abilities: gameAbilities() };
+  }
+  // a try at a mission is used once help comes up on it (or it is solved with help): counted once a try
+  function bossTryUsed() {
+    if (!state.boss || state.boss.used || !bossOn()) return;
+    state.boss.used = true;
+    tree.bossTries = tree.bossTries || {};
+    tree.bossTries[state.boss.branch] = (tree.bossTries[state.boss.branch] || 0) + 1;
   }
   function practiceBoss(b) {
     // two missions per branch (section 5): the first on a first try, the other after a try that wasn't a launch

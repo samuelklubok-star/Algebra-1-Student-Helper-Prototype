@@ -7391,6 +7391,14 @@ async function fixes2026Students(browser) {
     await page.click('.mission--ready[data-branch="expressions"] .mission__go');
     const v2 = await page.$eval('#custom-problem', (e) => e.value), b2 = await banner();
     ok('fix 3-7: the second try is another problem, with the banner again', v2 !== 'Simplify (2x + 3)(x − 4) − (x² − 5x + 2)' && !!b2 && b2.startsWith('Mission: Expressions and polynomials.'), v2 + ' | ' + b2);
+    // review S-3: a hint asked on a try that is then left unsolved ends that try too: the next try is a new problem
+    await page.fill('#line-0', 'x');
+    await page.click('#btn-check');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]');
+    await page.click('#view-tab-tree');
+    await page.click('.mission--ready[data-branch="expressions"] .mission__go');
+    const v3 = await page.$eval('#custom-problem', (e) => e.value);
+    ok('fix S-3: a hint on a mission left unsolved ends the try: "Try the launch" opens a new problem', v3 !== v2, v2 + ' | ' + v3);
     await page.fill('#custom-problem', 'Simplify 3x + 2x');
     await page.click('#own-use');
     if (await page.$('#own-reading')) await page.click('#own-use');

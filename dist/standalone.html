@@ -33025,6 +33025,7 @@ StepCheckBoot.add("app.js", (function () {
     var A = state.attempt;
     if (A && A.key === problemKey()) A.help.push({ kind: kind, asked: !!asked });
     progSend({ type: 'help', key: progressKey(), skills: attemptSkills(), kind: kind, asked: !!asked });
+    bossTryUsed();
     ssOutside();
   }
   function progressCheck(r, opts) {
@@ -33938,7 +33939,7 @@ StepCheckBoot.add("app.js", (function () {
     if (state.topic === 'custom' && state.boss && S.normalize(problemText()) === S.normalize(state.boss.problem)) {
       if (clean && tree.meta.abilities.indexOf('launch-' + state.boss.branch) < 0) {
         tree.meta.abilities.push('launch-' + state.boss.branch); gameXp('launch'); note.launch = state.boss.branch; tree.justLaunched = true;
-      } else if (!clean) { note.bossRetry = state.boss.branch; note.bossNew = !!state.boss.more; tree.bossTries = tree.bossTries || {}; tree.bossTries[state.boss.branch] = (tree.bossTries[state.boss.branch] || 0) + 1; }
+      } else if (!clean) { note.bossRetry = state.boss.branch; note.bossNew = !!state.boss.more; bossTryUsed(); }
     }
     note.xp = tree.meta.xp - before;
     return note;
@@ -33947,6 +33948,12 @@ StepCheckBoot.add("app.js", (function () {
     var before = tree.meta.xp;
     changes.forEach(function (c) { if (c.now === 'done' && c.was !== 'done' && c.was !== 'refresh') gameXp('skillDone'); });
     return { xp: tree.meta.xp - before, abilities: gameAbilities() };
+  }
+  function bossTryUsed() {
+    if (!state.boss || state.boss.used || !bossOn()) return;
+    state.boss.used = true;
+    tree.bossTries = tree.bossTries || {};
+    tree.bossTries[state.boss.branch] = (tree.bossTries[state.boss.branch] || 0) + 1;
   }
   function practiceBoss(b) {
     var tries = (tree.bossTries && tree.bossTries[b.branch]) || 0, list = b.problems && b.problems.length ? b.problems : [b.problem], problem = list[tries % list.length];
