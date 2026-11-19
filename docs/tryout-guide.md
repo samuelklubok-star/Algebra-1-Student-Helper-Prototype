@@ -1,11 +1,11 @@
 # Tryout guide: five problems for students (small steps, part 1)
 
-Written for the October 2026 tryout. Some names have changed since (the "Your own" tab is now "My own problem", the
-check-up a new student sees is the quick one with cards, and the card behind "Show your teacher" and the tutor view now
-keep more of the visit). For today's app, start with [`for-teachers.md`](for-teachers.md).
+Written for small steps part 1 (October 27, 2026) and brought up to date with the page's names in November 2026. The
+page has moved on since: for today's app, start with [`for-teachers.md`](for-teachers.md), and see "Where things stand"
+in [`handoff.md`](handoff.md).
 
 For the first tryout of the small-steps features with students. Each problem below is in the app (the Practice tab,
-or type it in on "Your own"), says what it tests, and lists what to watch for. The app stores nothing about a student;
+or type it in on "My own problem"), says what it tests, and lists what to watch for. The app stores nothing about a student;
 what you observe is what you have, so take notes on paper. Everything here works with the AI coach off: the engine, the
 built-in hints, the pictures, the worked examples and the warm-ups are all built in.
 
@@ -74,9 +74,11 @@ solves it.
 
 **Tests:** the check-up with the new item pool (section 5), "More practice", a boss mission.
 
-Ask the student to take the check-up (up to 17 short questions, about 10 minutes; "Not sure yet" is always allowed).
-Then open a skill the check-up left open, press "Practice this skill", and solve a problem. If they finish the
-foundations branch, the "Foundations" mission appears.
+Ask the student to take the quick check-up ("Start the quick check-up", about 5 minutes: up to 10 cards with "I can do
+this", "Not sure" and "New to me", and at most 6 typed questions; "Not sure" and "New to me" are always allowed). The
+longer check-up (up to 17 questions) is behind "Full check-up" in the tutor view. Then open a skill the check-up left
+open, press "Practice this skill", and solve a problem. If they finish the Ground work branch, the "Ground work (grades
+6–8)" mission appears.
 
 **Watch for:**
 - Does the check-up feel like a test? It never says right or wrong. Do students answer or skip?
@@ -88,9 +90,11 @@ foundations branch, the "Foundations" mission appears.
 
 ## After the session
 
-Turn on the teacher view and the tutor switch on the Skill tree tab: "Mistakes this visit" (type, skill, tries, warm-up),
-"What's next?" by move, and "Worked examples this visit" are the only records, in memory only; they vanish when the page
-closes. Copy what you need before closing.
+Turn on the teacher view and the tutor switch on the Skill tree tab. The tutor view keeps the visit's records: gaps,
+done this visit, "Mistakes this visit" (type, skill, tries, warm-up), the quick check-up, worked examples, "What's next?"
+by move, and a section for each of "Which move comes first?", "Find the mistake", the quick review, "Today's session" and
+Regents practice when they were used. "Show your teacher" in the session summary gives the short card. All of it is in
+memory only and vanishes when the page closes. Copy what you need before closing.
 
 Questions the tryout should answer for part 2:
 1. Does marking without a message make students look at their own line, or does it confuse them?
