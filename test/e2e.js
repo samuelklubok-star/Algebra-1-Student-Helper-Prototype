@@ -7063,6 +7063,34 @@ async function fixes2026Hints(browser) {
     ok('6-8 ' + lang + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 6-9: "What's next?" level 3 on a number-only problem: a number line never lands on the answer (it asks "Where do you
+  // end up?"), and never shows a jump that is the next line's work (3 × 4 drawn as a jump of 12); else no picture
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, { query: lang === 'es' ? '?lang=es' : '' });
+    const SE = require('../src/engine.js'), L = require('../src/strings.js')[lang];
+    const cases = [['Simplify −7 + 3', ['4'], true], ['Simplify −5 + 7', ['2'], true], ['Simplify 2 + 3 × 4', ['14', '12'], false], ['Simplify 12 − 4 × 2', ['4', '8'], false]];
+    for (const [problem, hidden, line] of cases) {
+      const before = await page.$eval('#problem-line', (e) => e.textContent);
+      await page.click('#tab-custom');
+      await page.fill('#custom-problem', problem);
+      await page.click('#own-use');
+      if (await page.$('#own-box[data-stage="confirm"] #own-reading')) await page.click('#own-use');
+      await page.waitForFunction((b) => document.getElementById('problem-line').textContent !== b && !document.querySelector('#own-box[data-stage="confirm"]'), before);
+      await page.click('#btn-next');
+      await page.click('[data-fk="nx-more"]');
+      await page.click('[data-fk="nx-more"]');
+      await page.waitForSelector('[data-fk="nx-level-3"]');
+      const v = await page.evaluate(() => { const lv = document.querySelector('[data-fk="nx-level-3"]'); const s = lv && lv.querySelector('.next-pic svg');
+        return { text: lv ? lv.textContent : '', label: s ? s.getAttribute('aria-label') : null, texts: s ? Array.from(s.querySelectorAll('text')).map((x) => x.textContent.trim()) : [], end: s ? s.querySelectorAll('[class*="--end"]').length : 0 }; });
+      const said = (v.label || '') + ' ' + v.texts.join(' ');
+      // the answer is never said or marked (the axis's own tick numbers are not a landing spot); a product is never a jump
+      const hid = !new RegExp('(^|[^\\d])' + hidden[0] + '(?![\\d])').test(v.label || '') && v.end === 0 && (line || !v.texts.some((x) => x === '+' + hidden[1] || x === '−' + hidden[1]));
+      ok('6-9 ' + lang + ': level 3 on "' + problem + '" ' + (line ? 'asks where the number line ends up' : 'shows no jump of the next line') + ' and the answer is nowhere',
+        hid && !said.includes(L['pic-nl-end'].split(' {')[0]) && SE.leakCheck(v.label || '', SE.analyzeProblem(problem)) === null && (!line || (v.label || '').endsWith(L['pic-nl-ask'])), JSON.stringify(v));
+    }
+    ok('6-9 ' + lang + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
   // 6-10: on the opening problem, the empty first line's grey text gives no line of that problem's worked solution
   for (const lang of ['en', 'es']) {
     const { page, ctx, errors } = await newPage(browser, { query: lang === 'es' ? '?lang=es' : '' });

@@ -1296,6 +1296,13 @@
     return el;
   }
   function moveName(id) { var m = (window.StepCheckMoves || []).filter(function (x) { return x.id === id; })[0]; return m ? (lang === 'es' ? m.es : m.name) : id; }
+  // a term whose jump on the number line is its number as written (a sign, digits, maybe a letter after them), not a
+  // number worked out from it (3 × 4, 7²)
+  function nlAsWritten(u) {
+    var w = String(u.text || '').replace(/[\s+\-\u2212\u2013]/g, '').replace(/[a-z]+$/i, '');
+    var n = w === '' ? 1 : /^\d+$/.test(w) ? Number(w) : NaN;
+    return !!u.coef && u.coef.d === 1 && isFinite(n) && n === Math.abs(u.coef.n);
+  }
   function nextPicture(box, vis) {
     var drawn = null;
     try {
@@ -1306,7 +1313,12 @@
         drawn = sc3.ok && vzSafe(sc3, state.result && state.result.ok ? state.result.problem : null) ? V.draw(sc3, document, t) : null;
       }
       else if (P && (vis.model === 'tiles' || vis.model === 'termGroups' || vis.model === 'numberLine')) {
-        var T2 = S.terms(vis.line), scene = T2 && T2.ok ? P[vis.model](T2, { width: pmWidth(box) }) : null;
+        var T2 = S.terms(vis.line), nl = vis.model === 'numberLine';
+        // a number line never lands on the total (hideEnd: it asks "Where do you end up?", as explore mode does) and
+        // draws only jumps written as plain numbers: a jump of 12 for 3 × 4 would be the next line's work
+        if (nl && T2 && T2.ok && !T2.sides.every(function (sd) { return sd.terms.every(nlAsWritten); })) T2 = null;
+        var scene = T2 && T2.ok ? P[vis.model](T2, nl ? { width: pmWidth(box), hideEnd: true } : { width: pmWidth(box) }) : null;
+        if (scene && scene.ok && nl && state.result && state.result.ok && S.leakCheck(P.words(scene.text, t), state.result.problem, leakOpts())) scene = null;
         if (scene && scene.ok) {
           drawn = P.draw(scene, document, function (text) { return P.words(text, t); });
           var ids = T2.sides[0].terms.filter(function (u) { return u.start >= vis.focus.start && u.end <= vis.focus.end; }).map(function (u) { return u.id; });
