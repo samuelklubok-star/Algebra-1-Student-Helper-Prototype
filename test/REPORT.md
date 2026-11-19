@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1508
-  First wrong step found in the right place: 1508/1508 (100%)
-  Finished / unfinished state correct: 1508/1508 (100%)
-  Mistake type detected (where specified): 504/504 (100%)
-  Cases fully passing: 1508/1508 (100%)
+Step cases: 1515
+  First wrong step found in the right place: 1515/1515 (100%)
+  Finished / unfinished state correct: 1515/1515 (100%)
+  Mistake type detected (where specified): 505/505 (100%)
+  Cases fully passing: 1515/1515 (100%)
 Answer-leak guard: 347/347; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1532,6 +1532,13 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RE13 | system | the spaced pair in the other order, no spaces around = | none | none (complete) |  | pass |
 | RE14 | system | a spaced pair with a value that does not fit stays a slip | line 1 | line 1 (wrong) |  | pass |
 | RE15 | system | the chain "x = 2y = 10" (no space before y) is still read as a chain | line 1 | line 1 (wrong) |  | pass |
+| RE16 | word | a system story: the pair alone is not the equations yet | none | none (need-equation) |  | pass |
+| RE17 | word | a system story: the point alone is not the equations yet | none | none (need-equation) |  | pass |
+| RE18 | word | a system story: the two values on two lines are still only the answer | none | none (need-equation) |  | pass |
+| RE19 | word | a system story: "no solution" alone is not the equations yet | none | none (need-equation) |  | pass |
+| RE20 | word | a system story with an equation first is solved as before | none | none (complete) |  | pass |
+| RE21 | word | a system story: the first line is the student's own model of the story | line 1 | line 1 (wrong) |  | pass |
+| RE22 | system | not a story: the pair alone still finishes a system | none | none (complete) |  | pass |
 
 ## Answer-leak guard
 

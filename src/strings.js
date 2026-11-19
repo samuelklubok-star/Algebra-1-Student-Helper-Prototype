@@ -2707,6 +2707,7 @@
       'fin-keep-going': 'Todos los pasos están bien hasta ahora. Sigue adelante.',
       'fin-sqrt-negative': 'Todos los pasos están bien hasta ahora. ¿Qué te dice un número negativo dentro de la raíz cuadrada sobre las soluciones?',
       'need-equation': 'Primero escribe una ecuación que coincida con la historia, usando la letra {v}. Luego resuélvela.',
+      'need-equations': 'Primero escribe ecuaciones que coincidan con la historia, usando las letras {a} y {b}. Luego resuélvelas.',
       'sys-special-what': 'Todos los pasos están bien. ¿Qué te dice esa última línea sobre las soluciones?',
       'sys-found-one': 'Encontraste {got}. Ahora úsala para encontrar {other}.',
       'sys-keep-going': 'Todos los pasos están bien hasta ahora. Sigue hasta que sepas {a} y {b}.',

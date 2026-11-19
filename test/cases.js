@@ -1679,6 +1679,14 @@ module.exports = {
     { id: 'RE13', group: 'system', note: 'the spaced pair in the other order, no spaces around =', problem: 'Solve the system: y = 4x + 2 and x + 2y = 22', lines: ['y=10 x=2'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RE14', group: 'system', note: 'a spaced pair with a value that does not fit stays a slip', problem: 'Solve the system: y = 4x + 2 and x + 2y = 22', lines: ['x = 3 y = 10'], expect: { firstWrong: 0, state: 'wrong' } },
     { id: 'RE15', group: 'system', note: 'the chain "x = 2y = 10" (no space before y) is still read as a chain', problem: 'Solve the system: y = 4x + 2 and x + 2y = 22', lines: ['x = 2y = 10'], expect: { firstWrong: 0, state: 'wrong' } },
+    // 14b-2: a story whose hidden target is a system needs the student's own equations, not just the answer
+    { id: 'RE16', group: 'word', note: 'a system story: the pair alone is not the equations yet', problem: 'Solve the system: y = x + 3 and x + y = 13', opts: { word: true }, lines: ['x = 5, y = 8'], expect: { firstWrong: -1, state: 'need-equation', messageKey: 'need-equations' } },
+    { id: 'RE17', group: 'word', note: 'a system story: the point alone is not the equations yet', problem: 'Solve the system: y = x + 3 and x + y = 13', opts: { word: true }, lines: ['(5, 8)'], expect: { firstWrong: -1, state: 'need-equation', messageKey: 'need-equations' } },
+    { id: 'RE18', group: 'word', note: 'a system story: the two values on two lines are still only the answer', problem: 'Solve the system: y = x + 3 and x + y = 13', opts: { word: true }, lines: ['x = 5', 'y = 8'], expect: { firstWrong: -1, state: 'need-equation', messageKey: 'need-equations' } },
+    { id: 'RE19', group: 'word', note: 'a system story: "no solution" alone is not the equations yet', problem: 'Solve the system: d = 5t + 1 and d = 5t + 7', opts: { word: true }, lines: ['no solution'], expect: { firstWrong: -1, state: 'need-equation', messageKey: 'need-equations' } },
+    { id: 'RE20', group: 'word', note: 'a system story with an equation first is solved as before', problem: 'Solve the system: y = x + 3 and x + y = 13', opts: { word: true }, lines: ['x + x + 3 = 13', '2x = 10', 'x = 5', 'y = 8'], expect: { firstWrong: -1, modelIndex: 0, state: 'complete' } },
+    { id: 'RE21', group: 'word', note: 'a system story: the first line is the student\'s own model of the story', problem: 'Solve the system: y = x + 3 and x + y = 13', opts: { word: true }, lines: ['x + y = 12'], expect: { firstWrong: 0, modelIndex: 0, state: 'wrong', reason: 'changes-solutions' } },
+    { id: 'RE22', group: 'system', note: 'not a story: the pair alone still finishes a system', problem: 'Solve the system: y = x + 3 and x + y = 13', lines: ['x = 5, y = 8'], expect: { firstWrong: -1, state: 'complete' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).

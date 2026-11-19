@@ -7293,6 +7293,27 @@ async function fixes2026Slips(browser) {
 
 // engine2: one block per fix of the "engine2" group (E2E_ONLY=fixes-engine2 runs it alone)
 async function fixes2026Engine2(browser) {
+  // fix 14b-2: a story whose hidden target is a system asks for the student's own equations before the bare answer
+  // counts, as a one-equation story does ("Write the equation first"); work with an equation first is solved as before
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#tab-word');
+    if (!(await page.$('.problem-btn[data-id="pool-sys-substitution-4"]'))) await page.click('#more-practice');
+    await page.click('.problem-btn[data-id="pool-sys-substitution-4"]');
+    await page.waitForSelector('#line-0');
+    await page.fill('#line-0', 'x = 5, y = 8');
+    await page.click('#btn-check');
+    const fb = await text(page, '#feedback-body');
+    ok('fix 14b-2: a system story with only the pair asks for the equations', fb.includes('Write the equation first') && fb.includes('using the letters x and y') && !fb.includes('You solved it'), fb.slice(0, 300));
+    await page.click('#btn-clear');
+    const work = ['x + x + 3 = 13', '2x + 3 = 13', '2x = 10', 'x = 5', 'y = 8'];
+    for (let i = 0; i < work.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, work[i]); }
+    await page.click('#btn-check');
+    const fb2 = await text(page, '#feedback-body');
+    ok('fix 14b-2: the same story with an equation first is solved', fb2.includes('found both x and y'), fb2.slice(0, 300));
+    ok('fix 14b-2: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // hints: one block per fix of the "hints" group (E2E_ONLY=fixes-hints runs it alone)

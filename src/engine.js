@@ -1349,6 +1349,7 @@
     'fin-keep-going': 'Every step is correct so far. Keep going.',
     'fin-sqrt-negative': 'Every step is correct so far. What does a negative number inside the square root tell you about the solutions?',
     'need-equation': 'First write an equation that matches the story, using the letter {v}. Then solve it.',
+    'need-equations': 'First write equations that match the story, using the letters {a} and {b}. Then solve them.',
     'sys-special-what': 'Every step is correct. What does that last line tell you about the solutions?',
     'sys-found-one': 'You found {got}. Now use it to find {other}.',
     'sys-keep-going': 'Every step is correct so far. Keep going until you know both {a} and {b}.',
@@ -4093,7 +4094,7 @@
     if (P.kind === 'vertex-form' || P.kind === 'vertex-point') return checkVertex(P, lineTexts || [], opts);
     if (P.kind === 'expwrite') return checkExpWrite(P, lineTexts || [], opts);
     if (P.kind === 'func') return checkFunc(P, lineTexts || [], opts);
-    if (P.kind === 'system') return checkSystem(P, lineTexts || []);
+    if (P.kind === 'system') return checkSystem(P, lineTexts || [], opts);
     lineTexts = lineTexts || [];
     var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false;
     var lastOk = null, lastOkIndex = -1, lastFull = P.kind === 'statement' ? P.stmt : null, modelIndex = -1, lastZeroCheck = false;
@@ -4625,7 +4626,10 @@
     return false;
   }
 
-  function checkSystem(P, lineTexts) {
+  // opts.word: the system is the hidden target of a story; the first counted line is the student's own model, and
+  // work that is only the answer (the pair, the point, the values alone, "no solution") is not the equations yet.
+  function checkSystem(P, lineTexts, opts) {
+    var word = !!(opts && opts.word), modelIndex = -1, onlyAnswer = true;
     var names = P.variables, rows = P.rows, baseRank = rank(rows), type = P.sys.type;
     var inSpan = function (row) { return rank(rows.concat([row])) === baseRank; };
     var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false, lastOkIndex = -1, lastOk = null, lastOkL = null, known = {};
@@ -4698,7 +4702,9 @@
         }
       } else r.status = 'ok';
       if (Q.kind === 'eqs') r.solution = Q.eqs.map(function (e) { return rowText(e.row, names); }).join(', ');
+      if (word && modelIndex < 0) { modelIndex = i; r.model = true; }
       if (r.status === 'ok') {
+        if (Q.kind === 'eqs' && Q.hasVars && !Q.eqs.every(function (e) { return e.iso; })) onlyAnswer = false;
         r.prevIndex = lastOkIndex; lastOkIndex = i; lastOk = Q; lastOkL = Q.L;
         if (Q.kind === 'eqs') Q.eqs.forEach(function (e) { if (e.iso) known[e.iso.v] = e.iso.value; if (!isZeroRow(e.row)) seenRows.push(e.row); });
       } else {
@@ -4711,7 +4717,10 @@
     if (firstWrong >= 0) state = 'wrong';
     else if (firstUnreadable >= 0) state = 'unreadable';
     else if (lastOkIndex < 0) state = lines.some(function (l) { return l.status !== 'empty'; }) ? 'no-steps' : 'empty';
-    else {
+    else if (word && onlyAnswer) {
+      state = 'need-equation';
+      msg = withMsg({}, 'need-equations', { a: names[0], b: names[1] });
+    } else {
       var done = lastOk.kind === 'special' ||
         (type === 'one' && lastOk.eqs.some(function (e) { return e.iso; }) && names.every(function (v) { return v in known; }));
       state = done ? 'complete' : 'incomplete';
@@ -4725,7 +4734,7 @@
     return {
       ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: firstUnreadable,
       lastOkIndex: lastOkIndex, state: state, message: msg ? msg.message : null,
-      messageKey: msg ? msg.messageKey : null, messageParams: msg ? msg.messageParams : null
+      messageKey: msg ? msg.messageKey : null, messageParams: msg ? msg.messageParams : null, modelIndex: modelIndex
     };
   }
 
