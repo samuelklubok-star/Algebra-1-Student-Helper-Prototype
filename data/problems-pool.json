@@ -13959,7 +13959,7 @@
    "title": "Write the exponential equation",
    "titleEs": "Escribe la ecuación exponencial",
    "story": "A count starts at 3 and is multiplied by 4 every month. Let m be the number of months. Write an equation for when the count is 192, and solve it.",
-   "storyEs": "Una cantidad empieza en 3 y se multiplica por 4 cada mes. Sea m el número de mess. Escribe una ecuación para cuando la cantidad es 192, y resuélvela.",
+   "storyEs": "Una cantidad empieza en 3 y se multiplica por 4 cada mes. Sea m el número de meses. Escribe una ecuación para cuando la cantidad es 192, y resuélvela.",
    "target": "Solve 3(4)^m = 192",
    "sample": [
     "3 + 4m = 192"
@@ -14059,7 +14059,7 @@
    "title": "Start and factor",
    "titleEs": "Inicio y factor",
    "story": "A number of visitors starts at 18 and is multiplied by 4 every month. Let m be the number of months. Write an equation for when there are 1152, and solve it.",
-   "storyEs": "Un número de visitantes empieza en 18 y se multiplica por 4 cada mes. Sea m el número de mess. Escribe una ecuación para cuando hay 1152, y resuélvela.",
+   "storyEs": "Un número de visitantes empieza en 18 y se multiplica por 4 cada mes. Sea m el número de meses. Escribe una ecuación para cuando hay 1152, y resuélvela.",
    "target": "Solve 18(4)^m = 1152",
    "sample": [
     "4(18)^m = 1152"
@@ -14185,7 +14185,7 @@
    "title": "When does it reach the goal",
    "titleEs": "Cuándo llega a la meta",
    "story": "A count is modeled by y = 27(4)^m, where m is the number of months. After how many months is the count 1728? Write the equation and solve it.",
-   "storyEs": "Una cantidad sigue y = 27(4)^m, donde m es el número de mess. ¿Después de cuántos mess la cantidad es 1728? Escribe la ecuación y resuélvela.",
+   "storyEs": "Una cantidad sigue y = 27(4)^m, donde m es el número de meses. ¿Después de cuántos meses la cantidad es 1728? Escribe la ecuación y resuélvela.",
    "target": "Solve 27(4)^m = 1728",
    "sample": [
     "27(4)^m = 1728",

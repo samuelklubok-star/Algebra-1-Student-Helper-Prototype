@@ -78,6 +78,7 @@ POOL.problems.forEach((p) => {
     ok(!impossibleValue(p, PT), `${p.id}: a story that calls x a length or a time with a negative solution asks which value makes sense, in both languages ("${p.story}")`);
   } else ok(!!p.text && !p.title, `${p.id}: a text`);
   ok(!banned(p.story) && !banned(p.title) && !banned(p.storyEs), `${p.id}: no banned words`);
+  ok(!/\bmess\b/.test(p.storyEs || ''), `${p.id}: "meses" in Spanish, never "mess"`);
   ['solution', 'sample'].forEach((k) => p[k].forEach((line, i) => {
     ok(!i || line !== p[k][i - 1], `${p.id}: ${k} line ${i + 1} does not repeat the line before ("${line}")`);
     ok(!/[+−-]\s*[−-]\s*\d/.test(line.replace(/^[−-]/, '')), `${p.id}: ${k} line ${i + 1} has no double sign ("${line}")`);
@@ -117,6 +118,7 @@ console.log(`  pool: ${POOL.problems.length} problems (${stories} stories); the 
 const itemKeys = new Set();
 ITEMS.items.forEach((it, k) => {
   ok(skillIds.has(it.skill) && it.text && it.answer, `item ${k}: skill, text and answer`);
+  ok(!/\bmess\b/.test(it.storyEs || ''), `item ${k}: "meses" in Spanish, never "mess"`);
   const r = S.check(it.text, [it.answer]);
   ok(r.ok && r.state === 'complete', `item ${k} (${it.skill}): the engine takes "${it.answer}" as the final answer to "${it.text}"`);
   const key = norm(body(it.text));

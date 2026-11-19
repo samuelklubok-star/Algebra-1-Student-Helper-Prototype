@@ -3375,7 +3375,7 @@
    "answer": "m = 3",
    "level": 1,
    "story": "A count starts at 12 and is multiplied by 4 every month. Let m be the number of months. Write an equation for when the count is 768, and solve it.",
-   "storyEs": "Una cantidad empieza en 12 y se multiplica por 4 cada mes. Sea m el número de mess. Escribe una ecuación para cuando la cantidad es 768, y resuélvela."
+   "storyEs": "Una cantidad empieza en 12 y se multiplica por 4 cada mes. Sea m el número de meses. Escribe una ecuación para cuando la cantidad es 768, y resuélvela."
   },
   {
    "skill": "exp-write-context",

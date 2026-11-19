@@ -260,6 +260,8 @@ T['exp-evaluate'] = [
   } }
 ];
 
+// the Spanish plural of a unit: "mes" is "meses", the others add an s (hora, día, año, semana)
+const pluralEs = (u) => (/[aeiouáéíóú]$/.test(u) ? u + 's' : u + 'es');
 const EXPW = [[100, 2, 5, 'h', 'doubles', 'se duplica', 'hour', 'hora'], [5, 3, 4, 'd', 'triples', 'se triplica', 'day', 'día'], [640, 0.5, 3, 't', 'halves', 'se reduce a la mitad', 'year', 'año'], [2000, 1.1, 2, 't', 'grows by 10%', 'crece un 10%', 'year', 'año'], [50, 2, 4, 'w', 'doubles', 'se duplica', 'week', 'semana'], [20, 3, 3, 'd', 'triples', 'se triplica', 'day', 'día'], [1000, 0.5, 4, 'h', 'halves', 'se reduce a la mitad', 'hour', 'hora'], [400, 1.5, 2, 't', 'grows by 50%', 'crece un 50%', 'year', 'año'], [3, 4, 3, 'm', 'is multiplied by 4', 'se multiplica por 4', 'month', 'mes'], [800, 0.9, 2, 't', 'loses 10%', 'pierde un 10%', 'year', 'año']];
 const expEq = (A, b, v, V) => `${A}(${dec(b)})^${v} = ${dec(V)}`;
 // one of the exponential shapes with its starting amount scaled by 1 to 9 (the answer stays exact)
@@ -267,22 +269,22 @@ const expPick = (r, list) => { const e = pick(r, list).slice(), k = ri(r, 1, 9);
 T['exp-write-context'] = [
   { name: 'write and solve', level: 1, topic: 'word', word: true, moves: ['write-equation', 'undo-mult-div', 'power'], make(r) {
     const [A, b, t, v, verb, verbEs, unit, unitEs] = expPick(r, EXPW.filter((e) => e[1] >= 2)), V = A * Math.pow(b, t);
-    return Object.assign(story('Write the exponential equation', 'Escribe la ecuación exponencial', `A count starts at ${A} and ${verb} every ${unit}. Let ${v} be the number of ${unit}s. Write an equation for when the count is ${V}, and solve it.`, `Una cantidad empieza en ${A} y ${verbEs} cada ${unitEs}. Sea ${v} el número de ${unitEs}s. Escribe una ecuación para cuando la cantidad es ${V}, y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
+    return Object.assign(story('Write the exponential equation', 'Escribe la ecuación exponencial', `A count starts at ${A} and ${verb} every ${unit}. Let ${v} be the number of ${unit}s. Write an equation for when the count is ${V}, and solve it.`, `Una cantidad empieza en ${A} y ${verbEs} cada ${unitEs}. Sea ${v} el número de ${pluralEs(unitEs)}. Escribe una ecuación para cuando la cantidad es ${V}, y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
       { solution: [expEq(A, b, v, V), `${b}^${v} = ${V / A}`, `${v} = ${t}`], sample: [`${A} + ${b}${v} = ${V}`], mistake: 'add-vs-multiply' });
   } },
   { name: 'percent growth', level: 2, topic: 'word', word: true, moves: ['write-equation', 'percent-decimal', 'undo-mult-div'], make(r) {
     const [A, b, t, v, verb, verbEs, unit, unitEs] = expPick(r, EXPW.filter((e) => e[1] > 1 && e[1] < 2)), V = Math.round(A * Math.pow(b, t) * 100) / 100;
-    return Object.assign(story('Percent growth', 'Crecimiento en porcentaje', `A town starts at ${A} people and ${verb} every ${unit}. Let ${v} be the number of ${unit}s. Write an equation for when it reaches ${V}, and solve it.`, `Un pueblo empieza con ${A} personas y ${verbEs} cada ${unitEs}. Sea ${v} el número de ${unitEs}s. Escribe una ecuación para cuando llega a ${V}, y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
+    return Object.assign(story('Percent growth', 'Crecimiento en porcentaje', `A town starts at ${A} people and ${verb} every ${unit}. Let ${v} be the number of ${unit}s. Write an equation for when it reaches ${V}, and solve it.`, `Un pueblo empieza con ${A} personas y ${verbEs} cada ${unitEs}. Sea ${v} el número de ${pluralEs(unitEs)}. Escribe una ecuación para cuando llega a ${V}, y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
       { solution: [expEq(A, b, v, V), `${dec(b)}^${v} = ${dec(V / A)}`, `${v} = ${t}`], sample: [`${A}(${dec(b - 1)})^${v} = ${V}`], mistake: 'growth-factor-rate' });
   } },
   { name: 'decay', level: 3, topic: 'word', word: true, moves: ['write-equation', 'undo-mult-div', 'power'], make(r) {
     const [A, b, t, v, verb, verbEs, unit, unitEs] = expPick(r, EXPW.filter((e) => e[1] < 1)), V = A * Math.pow(b, t);
-    return Object.assign(story('Decay', 'Decrecimiento', `An amount starts at ${A} and ${verb} every ${unit}. Let ${v} be the number of ${unit}s. Write an equation for when it is ${dec(V)}, and solve it.`, `Una cantidad empieza en ${A} y ${verbEs} cada ${unitEs}. Sea ${v} el número de ${unitEs}s. Escribe una ecuación para cuando es ${dec(V)}, y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
+    return Object.assign(story('Decay', 'Decrecimiento', `An amount starts at ${A} and ${verb} every ${unit}. Let ${v} be the number of ${unit}s. Write an equation for when it is ${dec(V)}, and solve it.`, `Una cantidad empieza en ${A} y ${verbEs} cada ${unitEs}. Sea ${v} el número de ${pluralEs(unitEs)}. Escribe una ecuación para cuando es ${dec(V)}, y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
       { solution: [expEq(A, b, v, V), `${dec(b)}^${v} = ${dec(V / A)}`, `${v} = ${t}`], sample: [`${A} ${M} ${dec(A * (1 - b))}${v} = ${dec(V)}`], mistake: 'word-setup' });
   } },
   { name: 'start and factor swapped', level: 2, topic: 'word', word: true, moves: ['write-equation', 'undo-mult-div', 'power'], make(r) {
     const [A, b, t, v, verb, verbEs, unit, unitEs] = expPick(r, EXPW.filter((e) => e[1] >= 2 && e[0] !== e[1])), V = A * Math.pow(b, t);
-    return Object.assign(story('Start and factor', 'Inicio y factor', `A number of visitors starts at ${A} and ${verb} every ${unit}. Let ${v} be the number of ${unit}s. Write an equation for when there are ${V}, and solve it.`, `Un número de visitantes empieza en ${A} y ${verbEs} cada ${unitEs}. Sea ${v} el número de ${unitEs}s. Escribe una ecuación para cuando hay ${V}, y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
+    return Object.assign(story('Start and factor', 'Inicio y factor', `A number of visitors starts at ${A} and ${verb} every ${unit}. Let ${v} be the number of ${unit}s. Write an equation for when there are ${V}, and solve it.`, `Un número de visitantes empieza en ${A} y ${verbEs} cada ${unitEs}. Sea ${v} el número de ${pluralEs(unitEs)}. Escribe una ecuación para cuando hay ${V}, y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
       { solution: [expEq(A, b, v, V), `${b}^${v} = ${V / A}`, `${v} = ${t}`], sample: [`${b}(${A})^${v} = ${V}`], mistake: 'rate-start-swap' });
   } },
   { name: 'tripling', level: 1, topic: 'word', word: true, moves: ['write-equation', 'undo-mult-div', 'power'], make(r) {
@@ -300,17 +302,17 @@ T['exp-write-context'] = [
 T['exp-solve-table-graph'] = [
   { name: 'exact solve', level: 1, topic: 'word', word: true, moves: ['write-equation', 'undo-mult-div', 'power'], make(r) {
     const [A, b, t, v, verb, verbEs, unit, unitEs] = expPick(r, EXPW.filter((e) => e[1] >= 2)), V = A * Math.pow(b, t);
-    return Object.assign(story('When does it reach the goal', 'Cuándo llega a la meta', `A count is modeled by y = ${A}(${b})^${v}, where ${v} is the number of ${unit}s. After how many ${unit}s is the count ${V}? Write the equation and solve it.`, `Una cantidad sigue y = ${A}(${b})^${v}, donde ${v} es el número de ${unitEs}s. ¿Después de cuántos ${unitEs}s la cantidad es ${V}? Escribe la ecuación y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
+    return Object.assign(story('When does it reach the goal', 'Cuándo llega a la meta', `A count is modeled by y = ${A}(${b})^${v}, where ${v} is the number of ${unit}s. After how many ${unit}s is the count ${V}? Write the equation and solve it.`, `Una cantidad sigue y = ${A}(${b})^${v}, donde ${v} es el número de ${pluralEs(unitEs)}. ¿Después de cuántos ${pluralEs(unitEs)} la cantidad es ${V}? Escribe la ecuación y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
       { solution: [expEq(A, b, v, V), `${b}^${v} = ${V / A}`, `${v} = ${t}`], sample: [expEq(A, b, v, V), `${b}^${v} = ${V - A}`], mistake: 'word-setup' });
   } },
   { name: 'growth factor near 1', level: 2, topic: 'word', word: true, moves: ['write-equation', 'undo-mult-div', 'power'], make(r) {
     const [A, b, t, v, verb, verbEs, unit, unitEs] = expPick(r, EXPW.filter((e) => e[1] > 1 && e[1] < 2)), V = Math.round(A * Math.pow(b, t) * 100) / 100;
-    return Object.assign(story('Reaching a target', 'Alcanzar un objetivo', `A population is modeled by y = ${A}(${dec(b)})^${v}, where ${v} is the number of ${unit}s. When is it ${V}? Write the equation and solve it.`, `Una población sigue y = ${A}(${dec(b)})^${v}, donde ${v} es el número de ${unitEs}s. ¿Cuándo es ${V}? Escribe la ecuación y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
+    return Object.assign(story('Reaching a target', 'Alcanzar un objetivo', `A population is modeled by y = ${A}(${dec(b)})^${v}, where ${v} is the number of ${unit}s. When is it ${V}? Write the equation and solve it.`, `Una población sigue y = ${A}(${dec(b)})^${v}, donde ${v} es el número de ${pluralEs(unitEs)}. ¿Cuándo es ${V}? Escribe la ecuación y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
       { solution: [expEq(A, b, v, V), `${dec(b)}^${v} = ${dec(V / A)}`, `${v} = ${t}`], sample: [`${A}(${dec(b - 1)})^${v} = ${V}`], mistake: 'growth-factor-rate' });
   } },
   { name: 'decay to a level', level: 3, topic: 'word', word: true, moves: ['write-equation', 'undo-mult-div', 'power'], make(r) {
     const [A, b, t, v, verb, verbEs, unit, unitEs] = expPick(r, EXPW.filter((e) => e[1] < 1)), V = A * Math.pow(b, t);
-    return Object.assign(story('Down to a level', 'Bajar hasta un nivel', `An amount is modeled by y = ${A}(${dec(b)})^${v}, where ${v} is the number of ${unit}s. When is it ${dec(V)}? Write the equation and solve it.`, `Una cantidad sigue y = ${A}(${dec(b)})^${v}, donde ${v} es el número de ${unitEs}s. ¿Cuándo es ${dec(V)}? Escribe la ecuación y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
+    return Object.assign(story('Down to a level', 'Bajar hasta un nivel', `An amount is modeled by y = ${A}(${dec(b)})^${v}, where ${v} is the number of ${unit}s. When is it ${dec(V)}? Write the equation and solve it.`, `Una cantidad sigue y = ${A}(${dec(b)})^${v}, donde ${v} es el número de ${pluralEs(unitEs)}. ¿Cuándo es ${dec(V)}? Escribe la ecuación y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
       { solution: [expEq(A, b, v, V), `${dec(b)}^${v} = ${dec(V / A)}`, `${v} = ${t}`], sample: [expEq(A, b, v, V), `${dec(b)}^${v} = ${dec(A / V)}`], mistake: 'word-setup' });
   } },
   { name: 'doubling goal', level: 1, topic: 'word', word: true, moves: ['write-equation', 'undo-mult-div', 'power'], make(r) {
