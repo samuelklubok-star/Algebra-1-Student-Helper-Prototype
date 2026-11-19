@@ -1520,6 +1520,10 @@ module.exports = {
     { id: 'RV51', group: 'parsing', note: 'a mixed number typed with the ½ character is 1 + ½, the same as 1 1/2 (not 1 × ½)', problem: 'Solve 4x = 6', lines: ['x = 1½'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV52', group: 'parsing', note: 'a negative mixed number with the ½ character: the sign covers the whole number', problem: 'Solve 4x = -6', lines: ['x = -1½'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV53', group: 'parsing', note: 'guard: a ½ alone after an operation is still one half', problem: 'Solve 2x = 1', lines: ['x = ½'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV54', group: 'quadratic', note: '+- typed for ± (no ± key on a laptop) right after = is plus or minus', problem: 'Solve x^2 = 49', lines: ['x = +-7'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV55', group: 'quadratic', note: '+- typed for ± before a square root', problem: 'Solve x^2 = 49', lines: ['x = +-√49', 'x = +-7'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV56', group: 'linear', note: 'guard: + - between two terms keeps its meaning (x + -7 is x − 7)', problem: 'Solve x + -7 = 3', lines: ['x = 10'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV57', group: 'inequality', note: 'guard: >= +- is not read as ±; x >= +-3 is x >= -3', problem: 'Solve x + 3 >= 0', lines: ['x >= +-3'], expect: { firstWrong: -1, state: 'complete' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).

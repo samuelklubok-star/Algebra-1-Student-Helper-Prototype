@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1362
-  First wrong step found in the right place: 1362/1362 (100%)
-  Finished / unfinished state correct: 1362/1362 (100%)
+Step cases: 1366
+  First wrong step found in the right place: 1366/1366 (100%)
+  Finished / unfinished state correct: 1366/1366 (100%)
   Mistake type detected (where specified): 448/448 (100%)
-  Cases fully passing: 1362/1362 (100%)
+  Cases fully passing: 1366/1366 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1386,6 +1386,10 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV51 | parsing | a mixed number typed with the ½ character is 1 + ½, the same as 1 1/2 (not 1 × ½) | none | none (complete) |  | pass |
 | RV52 | parsing | a negative mixed number with the ½ character: the sign covers the whole number | none | none (complete) |  | pass |
 | RV53 | parsing | guard: a ½ alone after an operation is still one half | none | none (complete) |  | pass |
+| RV54 | quadratic | +- typed for ± (no ± key on a laptop) right after = is plus or minus | none | none (complete) |  | pass |
+| RV55 | quadratic | +- typed for ± before a square root | none | none (complete) |  | pass |
+| RV56 | linear | guard: + - between two terms keeps its meaning (x + -7 is x − 7) | none | none (complete) |  | pass |
+| RV57 | inequality | guard: >= +- is not read as ±; x >= +-3 is x >= -3 | none | none (complete) |  | pass |
 
 ## Answer-leak guard
 
