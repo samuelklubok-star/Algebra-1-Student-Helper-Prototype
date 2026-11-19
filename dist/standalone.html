@@ -13848,7 +13848,7 @@ StepCheckBoot.add("strings.js", (function () {
     'photo-none': 'I couldn’t find any math in that photo. Try a closer, brighter photo.',
     'photo-check': 'Check that each line matches your paper. Then press Check my work.',
     'photo-check-unclear': 'Check that each line matches your paper (lines marked in blue were hard to read). Then press Check my work.',
-    'photo-stopped': 'Stopped.', 'photo-back': 'Your typed lines are back.',
+    'photo-stopped': 'Stopped.', 'photo-back': 'Your typed lines are back.', 'photo-back-sample': 'The sample work is back.',
     'photo-cut': 'Only the first {n} lines of the photo fit on the sheet. Check that each one matches your paper, then add the rest.',
     'no-math': 'The math checker didn’t load. Check your internet connection and reload the page.',
     'no-math-reload': 'Load the page again',
@@ -15086,7 +15086,7 @@ StepCheckBoot.add("strings.js", (function () {
     'photo-none': 'No encontré matemáticas en esa foto. Intenta con una foto más cerca y con más luz.',
     'photo-check': 'Revisa que cada línea sea igual a tu hoja. Luego presiona Revisar mi trabajo.',
     'photo-check-unclear': 'Revisa que cada línea sea igual a tu hoja (las líneas marcadas en azul eran difíciles de leer). Luego presiona Revisar mi trabajo.',
-    'photo-stopped': 'Detenido.', 'photo-back': 'Volvieron tus líneas escritas.',
+    'photo-stopped': 'Detenido.', 'photo-back': 'Volvieron tus líneas escritas.', 'photo-back-sample': 'Volvió el trabajo de ejemplo.',
     'photo-cut': 'Solo las primeras {n} líneas de la foto caben en la hoja. Revisa que cada una sea igual a tu hoja y luego agrega las demás.',
     'no-math': 'El revisor de matemáticas no cargó. Revisa tu conexión a internet y vuelve a cargar la página.',
     'no-math-reload': 'Volver a cargar la página',
@@ -29752,7 +29752,8 @@ StepCheckBoot.add("app.js", (function () {
     own: null,
     grid: null,
     attempt: null,
-    undoSample: false
+    undoSample: false,
+    undoSampleShown: false
   };
 
   function practice(id) {
@@ -31563,7 +31564,7 @@ StepCheckBoot.add("app.js", (function () {
     if (P.ctl) P.ctl.abort();
     if (P.url) URL.revokeObjectURL(P.url);
     P.file = null; P.url = null;
-    state.undoLines = null; state.undoSample = false;
+    state.undoLines = null; state.undoSample = false; state.undoSampleShown = false;
     var img = $('photo-thumb'), inp = $('photo-input'), undo = $('btn-undo'), read = $('btn-read');
     if (img) { img.removeAttribute('src'); img.hidden = true; }
     if (inp) inp.value = '';
@@ -31614,6 +31615,7 @@ StepCheckBoot.add("app.js", (function () {
       if (!lines.length) { photoStatus(t('photo-none'), true); return; }
       state.undoLines = state.lines.slice();
       state.undoSample = !!(state.attempt && state.attempt.sample);
+      state.undoSampleShown = !!state.sampleShown;
       var unclear = {};
       if (res && Array.isArray(res.unclear)) res.unclear.forEach(function (n) { if (typeof n === 'number' && n >= 0 && n < lines.length) unclear[n] = true; });
       var ownRead = state.topic === 'custom' && !state.custom && res && typeof res.problem === 'string' && S.analyzeProblem(res.problem).ok ? res.problem.trim() : null;
@@ -31638,9 +31640,10 @@ StepCheckBoot.add("app.js", (function () {
     photoKeep = true;
     try { resetWork(state.undoLines); } finally { photoKeep = false; }
     state.attempt.sample = state.undoSample;
+    state.sampleShown = state.undoSampleShown;
     state.undoLines = null;
     $('btn-undo').hidden = true;
-    photoStatus(t('photo-back'));
+    photoStatus(t(state.sampleShown ? 'photo-back-sample' : 'photo-back'));
     renderAll();
   }
 

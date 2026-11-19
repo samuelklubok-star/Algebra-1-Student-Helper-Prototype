@@ -494,7 +494,8 @@
     own: null,           // "My own problem" (Part B): the box's stage (enter / confirm), its text, the photo of the problem (ownState)
     grid: null,          // the grid on the page for a graph problem (Part 4, item 15b): its marks, in memory only
     attempt: null,
-    undoSample: false
+    undoSample: false,
+    undoSampleShown: false   // the "Sample work" note was up when the photo was read (Undo brings it back, review 14a-3)
   };
 
   function practice(id) {
@@ -2547,7 +2548,7 @@
     if (P.ctl) P.ctl.abort();
     if (P.url) URL.revokeObjectURL(P.url);
     P.file = null; P.url = null;
-    state.undoLines = null; state.undoSample = false;
+    state.undoLines = null; state.undoSample = false; state.undoSampleShown = false;
     var img = $('photo-thumb'), inp = $('photo-input'), undo = $('btn-undo'), read = $('btn-read');
     if (img) { img.removeAttribute('src'); img.hidden = true; }
     if (inp) inp.value = '';
@@ -2598,6 +2599,7 @@
       if (!lines.length) { photoStatus(t('photo-none'), true); return; }
       state.undoLines = state.lines.slice();
       state.undoSample = !!(state.attempt && state.attempt.sample);
+      state.undoSampleShown = !!state.sampleShown;
       var unclear = {};
       if (res && Array.isArray(res.unclear)) res.unclear.forEach(function (n) { if (typeof n === 'number' && n >= 0 && n < lines.length) unclear[n] = true; });
       // "My own problem" with no problem yet: the problem read from the photo waits in the box as "Is this your problem?"
@@ -2624,9 +2626,11 @@
     photoKeep = true;
     try { resetWork(state.undoLines); } finally { photoKeep = false; }
     state.attempt.sample = state.undoSample;
+    // the sample comes back as the sample: its note, and a check of it is not the student's own (review 14a-3)
+    state.sampleShown = state.undoSampleShown;
     state.undoLines = null;
     $('btn-undo').hidden = true;
-    photoStatus(t('photo-back'));
+    photoStatus(t(state.sampleShown ? 'photo-back-sample' : 'photo-back'));
     renderAll();
   }
 

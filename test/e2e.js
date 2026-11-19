@@ -7196,6 +7196,25 @@ async function fixes2026Errors(browser) {
       await ctx.close();
     }
   }
+  // 14a-3: Undo after a photo read on the opening sample brings the sample back as the sample (its note, its status)
+  {
+    const STR = require('../src/strings.js');
+    const { page, ctx, errors } = await newPage(browser, { mock: true });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+    const before = await page.evaluate(() => ({ note: !document.getElementById('example-note').hidden, line: document.getElementById('line-0').value }));
+    ok('fixes-errors 14a-3: the opening sample shows its note', before.note, JSON.stringify(before));
+    await page.setInputFiles('#photo-input', { name: 'work.png', mimeType: 'image/png', buffer: png });
+    await page.click('#btn-read');
+    await page.waitForSelector('text=Check that each line matches your paper');
+    await page.click('#btn-undo');
+    const after = await page.evaluate(() => ({ note: !document.getElementById('example-note').hidden, line: document.getElementById('line-0').value,
+      status: document.getElementById('photo-status').textContent }));
+    ok('fixes-errors 14a-3: after Undo the sample is back with its "Sample work" note', after.note && after.line === before.line, JSON.stringify(after));
+    ok('fixes-errors 14a-3: the status says the sample work is back, not typed lines', after.status === STR.en['photo-back-sample'], JSON.stringify(after));
+    ok('fixes-errors 14a-3: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
   // 8-6: an AI error under a built-in hint says the built-in hint took its place, never "try again" (no button for it)
   for (const lg of ['en', 'es']) {
     const STR = require('../src/strings.js');
