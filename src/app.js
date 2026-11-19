@@ -4760,6 +4760,7 @@
     // every item shown or asked is used for the visit, so a retake or a region check gets new questions
     Object.keys(st.used || {}).forEach(function (k) { tree.diagUsed[k] = true; });
     Gq.finished = true; Gq.stopped = !!st.stopped; Gq.result = res;
+    if (!Gq.region) tree.qcTaken = true;   // the whole check-up was taken this visit, even when it found nothing (memory only)
     // what the check-ups found this visit (memory only): for the teacher card, the tutor view and the region offers
     var F = tree.qcFound || (tree.qcFound = { right: [], credited: [], canThen: [], newTo: [], units: {} });
     res.right.forEach(function (id) { if (F.right.indexOf(id) < 0) F.right.push(id); F.units[unitOf(id)] = true; });
@@ -4849,7 +4850,7 @@
     ssRenderTree();   // "Today's session": its start button on this tab shows only while no check-up screen is open
     var Gq = tree.qc, head = null, ssWay = ssPrimaryNow() === 'session';   // one primary start button on the tab
     if (!Gq || (Gq.finished && Gq.closed)) {
-      var any = tree.cat.ids.some(qcIsDone), Q0 = qcPlan(null);
+      var any = tree.cat.ids.some(qcIsDone) || !!tree.qcTaken, Q0 = qcPlan(null);
       el.appendChild(h('h3', { text: any ? t('qc-again-title') : t('qc-title') }));
       el.appendChild(h('p', { text: any ? t('qc-again-text') : t('qc-intro', { minutes: QK.minutes(Q0) }) }));
       var paused = qcResumable();

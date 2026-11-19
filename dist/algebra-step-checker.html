@@ -33500,6 +33500,7 @@ StepCheckBoot.add("app.js", (function () {
     Gq.marked = (Gq.marked || 0) + tree.cat.ids.filter(qcIsDone).length - before;
     Object.keys(st.used || {}).forEach(function (k) { tree.diagUsed[k] = true; });
     Gq.finished = true; Gq.stopped = !!st.stopped; Gq.result = res;
+    if (!Gq.region) tree.qcTaken = true;
     var F = tree.qcFound || (tree.qcFound = { right: [], credited: [], canThen: [], newTo: [], units: {} });
     res.right.forEach(function (id) { if (F.right.indexOf(id) < 0) F.right.push(id); F.units[unitOf(id)] = true; });
     res.credited.forEach(function (id) { if (F.credited.indexOf(id) < 0 && F.right.indexOf(id) < 0) F.credited.push(id); });
@@ -33583,7 +33584,7 @@ StepCheckBoot.add("app.js", (function () {
     ssRenderTree();
     var Gq = tree.qc, head = null, ssWay = ssPrimaryNow() === 'session';
     if (!Gq || (Gq.finished && Gq.closed)) {
-      var any = tree.cat.ids.some(qcIsDone), Q0 = qcPlan(null);
+      var any = tree.cat.ids.some(qcIsDone) || !!tree.qcTaken, Q0 = qcPlan(null);
       el.appendChild(h('h3', { text: any ? t('qc-again-title') : t('qc-title') }));
       el.appendChild(h('p', { text: any ? t('qc-again-text') : t('qc-intro', { minutes: QK.minutes(Q0) }) }));
       var paused = qcResumable();

@@ -7394,6 +7394,23 @@ async function fixes2026Students(browser) {
     ok('fix 2-6: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 1d-11: a quick check-up that found nothing still counts as taken: the box on the tree says "run it again",
+  // not "New here?"
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+    await qcOpen(page);
+    const before = await text(page, '#tree-diag');
+    await page.click('#qc-start');
+    const seen = await qcDrive(page, (x) => (x.kind === 'card' ? 'new' : x.kind === 'question' ? 'miss' : x.kind === 'anyway' ? 'skip' : 'next'), 40);
+    const last = seen[seen.length - 1];
+    await page.click('#qc-close');
+    const after = await text(page, '#tree-diag'), btn = await text(page, '#qc-start');
+    ok('fix 1d-11: before the check-up the box says "New here?"', before.includes('New here? Start with a quick check-up'), before);
+    ok('fix 1d-11: after a check-up that found nothing, the box says it can be run again (not "New here?")', last.kind === 'done' && last.text.includes('Your tree is ready. We picked a good place to start.') &&
+      after.includes('Quick check-up') && after.includes('You can run it again.') && !after.includes('New here?') && btn.includes('Run the quick check-up again'), last.text + ' || ' + after);
+    ok('fix 1d-11: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // content: one block per fix of the "content" group (E2E_ONLY=fixes-content runs it alone)
