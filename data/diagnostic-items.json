@@ -2241,8 +2241,8 @@
   },
   {
    "skill": "expr-factor-gcf",
-   "text": "Factor 4x³ + 6x² + 2x",
-   "answer": "2x(2x + 1)(x + 1)",
+   "text": "Factor 4x³ + 6x² + 4x",
+   "answer": "2x(2x² + 3x + 2)",
    "level": 3
   },
   {

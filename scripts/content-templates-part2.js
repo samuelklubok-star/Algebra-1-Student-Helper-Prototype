@@ -546,6 +546,9 @@ const dosAsk = (a, k, es) => gcd(a, k) === 1
   ? (es ? 'Escribe esa área como el producto de dos binomios.' : 'Write that area as a product of two binomials.')
   : (es ? 'Factoriza esa área por completo: saca primero el factor común.' : 'Factor that area completely: take out the common factor first.');
 
+// the GCF skill asks only for the greatest common factor: a last number c that would let what is left factor again
+// (4x³ + 6x² + 2x = 2x(2x + 1)(x + 1)) moves up to the next c that does not, with no new random draw
+const gcfOnly = (a, b, c) => { while (triFactors(a, b, c)) c++; return c; };
 T['expr-factor-gcf'] = [
   { name: 'number gcf', level: 1, topic: 'expression', moves: ['factor'], make(r) {
     const g = pick(r, [2, 3, 4, 5]), a = ri(r, 1, 4), b = ri(r, 1, 5); if (gcd(a, b) !== 1) return null;
@@ -560,7 +563,7 @@ T['expr-factor-gcf'] = [
     return { text: `Factor ${M}${g * a}x ${M} ${g * b}`, solution: [`${M}${g}(${lin(a, b, 'x')})`], sample: [`${M}${g}(${lin(a, -b, 'x')})`], mistake: 'sign-slip' };
   } },
   { name: 'three terms', level: 3, topic: 'expression', moves: ['factor'], make(r) {
-    const g = pick(r, [2, 3]), a = ri(r, 1, 3), b = ri(r, 1, 4), c = ri(r, 1, 5); if (gcd(gcd(a, b), c) !== 1) return null;
+    const g = pick(r, [2, 3]), a = ri(r, 1, 3), b = ri(r, 1, 4), c = gcfOnly(a, b, ri(r, 1, 5)); if (gcd(gcd(a, b), c) !== 1) return null;
     return { text: `Factor ${mono(g * a, 3)} + ${mono(g * b, 2)} + ${g * c}x`, solution: gcfCubicLines(g, a, b, c), sample: [`${g}x(${poly(a, b, g * c)})`], mistake: 'factoring' };
   } },
   { name: 'equal rows', level: 1, topic: 'word', word: true, moves: ['factor'], make(r) {
@@ -572,7 +575,7 @@ T['expr-factor-gcf'] = [
     return numStory('Sides from an area', 'Lados a partir del área', `A rectangle has an area of ${sq(g * a)} + ${g * b}x. Write the area as its greatest common factor times what is left.`, `Un rectángulo tiene un área de ${sq(g * a)} + ${g * b}x. Escribe el área como su máximo factor común por lo que queda.`, `Factor ${sq(g * a)} + ${g * b}x`, [`${g}x(${lin(a, b, 'x')})`], [`${g}x(${lin(a, g * b, 'x')})`], 'factoring');
   } },
   { name: 'shared cost', level: 3, topic: 'word', word: true, moves: ['factor'], make(r) {
-    const g = pick(r, [2, 3]), a = ri(r, 1, 3), b = ri(r, 1, 4), c = ri(r, 1, 5); if (gcd(gcd(a, b), c) !== 1) return null;
+    const g = pick(r, [2, 3]), a = ri(r, 1, 3), b = ri(r, 1, 4), c = gcfOnly(a, b, ri(r, 1, 5)); if (gcd(gcd(a, b), c) !== 1) return null;
     return numStory('A volume factored', 'Un volumen factorizado', `A box's volume is ${mono(g * a, 3)} + ${mono(g * b, 2)} + ${g * c}x. Write it as its greatest common factor times what is left.`, `El volumen de una caja es ${mono(g * a, 3)} + ${mono(g * b, 2)} + ${g * c}x. Escríbelo como su máximo factor común por lo que queda.`, `Factor ${mono(g * a, 3)} + ${mono(g * b, 2)} + ${g * c}x`, gcfCubicLines(g, a, b, c), [`${g}x(${poly(a, b, g * c)})`], 'factoring');
   } }
 ];

@@ -79,6 +79,7 @@ POOL.problems.forEach((p) => {
   } else ok(!!p.text && !p.title, `${p.id}: a text`);
   ok(!banned(p.story) && !banned(p.title) && !banned(p.storyEs), `${p.id}: no banned words`);
   ok(!/\bmess\b/.test(p.storyEs || ''), `${p.id}: "meses" in Spanish, never "mess"`);
+  if (p.skills[0] === 'expr-factor-gcf') { const last = p.solution[p.solution.length - 1]; ok((last.match(/\(/g) || []).length <= 1, `${p.id}: a GCF problem's answer is the common factor times one group ("${last}")`); }
   ['solution', 'sample'].forEach((k) => p[k].forEach((line, i) => {
     ok(!i || line !== p[k][i - 1], `${p.id}: ${k} line ${i + 1} does not repeat the line before ("${line}")`);
     ok(!/[+−-]\s*[−-]\s*\d/.test(line.replace(/^[−-]/, '')), `${p.id}: ${k} line ${i + 1} has no double sign ("${line}")`);
@@ -119,6 +120,7 @@ const itemKeys = new Set();
 ITEMS.items.forEach((it, k) => {
   ok(skillIds.has(it.skill) && it.text && it.answer, `item ${k}: skill, text and answer`);
   ok(!/\bmess\b/.test(it.storyEs || ''), `item ${k}: "meses" in Spanish, never "mess"`);
+  if (it.skill === 'expr-factor-gcf') ok((it.answer.match(/\(/g) || []).length <= 1, `item ${k}: a GCF question's answer is the common factor times one group, so the GCF form is the final answer ("${it.answer}")`);
   const r = S.check(it.text, [it.answer]);
   ok(r.ok && r.state === 'complete', `item ${k} (${it.skill}): the engine takes "${it.answer}" as the final answer to "${it.text}"`);
   const key = norm(body(it.text));
