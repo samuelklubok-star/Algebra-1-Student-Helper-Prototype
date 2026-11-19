@@ -1055,6 +1055,7 @@
           if (sameRoots([-b / (2 * a) + sq, -b / (2 * a) - sq], S)) add('formula-partial-division');
         }
         if (!near(b, 0) && sameRoots(pair(b, sq, 2 * a), S)) add('neg-b-dropped');   // used b instead of −b
+        if (!near(2 * a, 1) && !near(a, 1) && sameRoots(pair(-b, sq, 2), S)) add('formula-denominator');   // over 2, not 2a
       }
     });
     // kept only one of the two roots after taking a square root

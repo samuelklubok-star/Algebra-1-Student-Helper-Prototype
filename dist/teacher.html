@@ -1742,6 +1742,9 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     { id: 'neg-b-dropped', label: 'Used b instead of −b in the quadratic formula', skill: 'quad-formula-rational', errorType: 'computational',
       question: 'The formula starts with −b. If b is a number, what is the opposite of that number?',
       nudge: 'In {n}, check the first number on top. It should be the opposite of b.' },
+    { id: 'formula-denominator', label: 'Divided by 2 instead of 2a in the quadratic formula', skill: 'quad-formula-rational', errorType: 'computational',
+      question: 'What is under the fraction bar in the formula: 2, or 2 times a?',
+      nudge: 'In {n}, look at the bottom of the fraction. It should be 2 times a, and a is not 1 here.' },
     { id: 'complete-square-unbalanced', label: 'Added the number to only one side when completing the square', skill: 'quad-complete-square', errorType: 'conceptual',
       question: 'You added a number to make a perfect square. Did you add it to both sides?',
       nudge: 'In {n}, whatever you add to one side, add to the other side too.' },
@@ -1960,6 +1963,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     'discriminant-sign': 'discriminant-sign',
     'formula-partial-division': 'divide-one-term',
     'neg-b-dropped': 'neg-b-dropped',
+    'formula-denominator': 'formula-denominator',
     'complete-square-unbalanced': 'complete-square-unbalanced',
     'forgot-plus-minus': 'forgot-plus-minus',
     'rate-start-swap': 'rate-start-swap',
@@ -2014,7 +2018,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   };
 
   // Specific word-problem, quadratic-formula and completing-the-square tags win over the general tags.
-  var FIRST = ['rate-start-swap', 'add-vs-multiply', 'growth-factor-rate', 'setup-wrong-operation', 'inequality-words', 'negative-square', 'discriminant-sign', 'formula-partial-division', 'neg-b-dropped', 'complete-square-unbalanced', 'forgot-plus-minus'];
+  var FIRST = ['rate-start-swap', 'add-vs-multiply', 'growth-factor-rate', 'setup-wrong-operation', 'inequality-words', 'negative-square', 'discriminant-sign', 'formula-partial-division', 'neg-b-dropped', 'formula-denominator', 'complete-square-unbalanced', 'forgot-plus-minus'];
 
   function mistakeById(id) {
     for (var i = 0; i < mistakes.length; i++) if (mistakes[i].id === id) return mistakes[i];

@@ -175,7 +175,7 @@ conceptual. Where we were least sure, the last column says "please confirm". A c
 The type matters only on 4- and 6-credit questions (on a 2-credit question either kind of single error earns 1).
 
 <!-- the table is checked by test/regents.js: every mistake, its label and its type -->
-The 79 mistakes: 20 computational, 54 conceptual, 1 rounding, 4 graphing. 22 rows are marked "please confirm".
+The 80 mistakes: 21 computational, 54 conceptual, 1 rounding, 4 graphing. 23 rows are marked "please confirm".
 
 | Mistake | What it is | Type | Why | |
 |---|---|---|---|---|
@@ -208,6 +208,7 @@ The 79 mistakes: 20 computational, 54 conceptual, 1 rounding, 4 graphing. 22 row
 | `negative-square` | Squared a negative without parentheses (−3² instead of (−3)²) | computational | −3² entered for (−3)²: a sign slip when squaring. | please confirm |
 | `discriminant-sign` | Sign slip in b² − 4ac | computational | A sign slip while working out b² − 4ac. |  |
 | `neg-b-dropped` | Used b instead of −b in the quadratic formula | computational | b used for −b: a sign slip in a correct formula. |  |
+| `formula-denominator` | Divided by 2 instead of 2a in the quadratic formula | computational | 2 written for 2a under a correct formula: a slip in copying it. | please confirm |
 | `complete-square-unbalanced` | Added the number to only one side when completing the square | conceptual | A number added to one side only: the equation is no longer the same. | please confirm |
 | `word-setup` | Equation doesn’t match the story | conceptual | The equation does not match the story. (A Part IV rubric may count one wrongly written equation as 1 credit off: an item can say so in its own rubric.) | please confirm |
 | `rate-start-swap` | Mixed up the starting amount and the amount that changes | conceptual | The starting amount and the rate swapped: the model does not match the story. |  |

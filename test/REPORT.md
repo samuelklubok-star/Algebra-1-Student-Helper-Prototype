@@ -3,16 +3,16 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1341
-  First wrong step found in the right place: 1341/1341 (100%)
-  Finished / unfinished state correct: 1341/1341 (100%)
-  Mistake type detected (where specified): 473/473 (100%)
-  Cases fully passing: 1341/1341 (100%)
+Step cases: 1346
+  First wrong step found in the right place: 1346/1346 (100%)
+  Finished / unfinished state correct: 1346/1346 (100%)
+  Mistake type detected (where specified): 478/478 (100%)
+  Cases fully passing: 1346/1346 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
-Problem bank: 1342/1342 problems valid; samples with a detected mistake type: 1221/1342; planted mistake listed by its skills: 1342/1342
+Problem bank: 1342/1342 problems valid; samples with a detected mistake type: 1222/1342; planted mistake listed by its skills: 1342/1342
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
   Practice and real-work lines: 6989/6989 pass (4445 read, 2544 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
@@ -56,6 +56,11 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RS30 | system | the answer as a point with x and y swapped | line 1 | line 1 (wrong) | coordinates-swapped | pass |
 | RS31 | system | the two values given to the other letters | line 1 | line 1 (wrong) | coordinates-swapped | pass |
 | RS32 | system | guard: a point that is not the answer swapped is not named | line 1 | line 1 (wrong) |  | pass |
+| RS33 | quadratic | formula divided by 2 instead of 2a | line 1 | line 1 (wrong) | formula-denominator | pass |
+| RS34 | quadratic | formula over 2 with b² − 4ac written out | line 1 | line 1 (wrong) | formula-denominator | pass |
+| RS35 | quadratic | formula over 2 with a negative b | line 1 | line 1 (wrong) | formula-denominator | pass |
+| RS36 | quadratic | guard: over 2a is fine | none | none (incomplete) |  | pass |
+| RS37 | quadratic | guard: a = 1 over 2 is the formula | none | none (incomplete) |  | pass |
 | L01 | linear | distribute first | none | none (complete) |  | pass |
 | L02 | linear | divide first (different valid order) | none | none (complete) |  | pass |
 | L03 | linear | distributed to the first term only | line 1 | line 1 (wrong) | distribute-partial | pass |
@@ -266,7 +271,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | R05 | quadratic | divided only the square root by 2a | line 1 | line 1 (wrong) | formula-partial-division | pass |
 | R06 | quadratic | divided only -b by 2a | line 1 | line 1 (wrong) | formula-partial-division | pass |
 | R07 | quadratic | divided only -b when simplifying | line 3 | line 3 (wrong) | formula-partial-division | pass |
-| R08 | quadratic | used b instead of -b | line 1 | line 1 (wrong) | neg-b-dropped, move-term-sign, sign | pass |
+| R08 | quadratic | used b instead of -b | line 1 | line 1 (wrong) | formula-denominator, neg-b-dropped, move-term-sign, sign | pass |
 | R09 | quadratic | sign slip on 4ac | line 1 | line 1 (wrong) | discriminant-sign, move-term-sign | pass |
 | R10 | quadratic | radical not simplified yet (√32) | none | none (incomplete) |  | pass |
 | R11 | quadratic | fraction not reduced yet | none | none (incomplete) |  | pass |
@@ -2612,7 +2617,7 @@ prime | yes | yes | pass |
 | pool-quad-formula-irrational-3 | Solve x² + 5x − 2 = 0 | quad-formula-irrational | line 1 | neg-b-dropped | yes | pass |
 | pool-quad-formula-irrational-4 | An exact length (story; equation Solve x² − 10x + 22 = 0) | quad-formula-irrational | line 5 | divide-one-term | yes | pass |
 | pool-quad-formula-irrational-5 | Solve x² − 8x + 13 = 0 | quad-formula-irrational | line 4 | divide-one-term | yes | pass |
-| pool-quad-formula-irrational-6 | Solve 2x² + x − 2 = 0 | quad-formula-irrational | line 2 | other | yes | pass |
+| pool-quad-formula-irrational-6 | Solve 2x² + x − 2 = 0 | quad-formula-irrational | line 2 | formula-denominator | yes | pass |
 | pool-quad-formula-irrational-7 | A doubled design (story; equation Solve 2x² − 12x + 14 = 0) | quad-formula-irrational | line 5 | divide-one-term | yes | pass |
 | pool-quad-formula-irrational-8 | Solve x² + 8x + 14 = 0 | quad-formula-irrational | line 4 | neg-b-dropped | yes | pass |
 | pool-quad-formula-irrational-9 | Solve 2x² − 12x + 12 = 0 | quad-formula-irrational | line 4 | divide-one-term | yes | pass |
