@@ -7361,6 +7361,25 @@ async function fixes2026A11y(browser) {
     ok('a11y 10-10: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 10-11: a solved classification shows the reason picker ("Check my reason") and, with the AI coach on, the "explain
+  // one step" box under it, whose button had the same name. That button is now "Check my explanation" (Spanish "Revisar
+  // mi explicación"), so the two buttons have different names.
+  for (const lang of ['en', 'es']) {
+    const STR = require('../src/strings.js');
+    const { page, ctx, errors } = await newPage(browser, { mock: true, query: lang === 'es' ? '?lang=es' : '' });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    await customProblem(page, 'Is √81 rational or irrational?');
+    await page.fill('#line-0', lang === 'es' ? 'racional' : 'rational');
+    await page.click('#btn-check');
+    await page.waitForSelector('input[name="cl-why"]');
+    await page.waitForSelector('#explain-text');
+    const names = await page.$$eval('#feedback button', (bs) => bs.filter((b) => b.checkVisibility()).map((b) => (b.getAttribute('aria-label') || b.textContent).trim()));
+    const dup = names.filter((n, i) => names.indexOf(n) !== i);
+    ok('a11y 10-11 (' + lang + '): the reason picker\'s "' + STR[lang]['cl-why-check'] + '" and the explain box\'s "' + STR[lang]['explain-check'] + '" are both there, and no two buttons share a name',
+      names.includes(STR[lang]['cl-why-check']) && names.includes(STR[lang]['explain-check']) && STR[lang]['cl-why-check'] !== STR[lang]['explain-check'] && dup.length === 0, JSON.stringify(names));
+    ok('a11y 10-11 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // look: one block per fix of the "look" group (E2E_ONLY=fixes-look runs it alone)
@@ -7796,7 +7815,7 @@ let browser;
     await page.click('#btn-check');
     ok('no-AI: fixed work is complete', (await text(page, '#feedback-body')).includes('Every step checks out'));
     ok('no-AI: session counts the fixed mistake', (await text(page, '#session')).includes('1 mistake found and fixed'));
-    ok('no-AI: explain box without AI button', !(await page.$('text=Check my reason')));
+    ok('no-AI: explain box without AI button', !(await page.$('text=Check my explanation')));
     // unreadable line + Enter adds a line
     await page.click('#btn-clear');
     await page.fill('#line-0', '2x + 6 =');
@@ -8110,7 +8129,7 @@ let browser;
     await page.fill('#line-2', 'x = 4');
     await page.click('#btn-check');
     await page.fill('#explain-text', 'I subtracted 6 from both sides to keep it balanced.');
-    await page.click('text=Check my reason');
+    await page.click('text=Check my explanation');
     await page.waitForSelector('text=Nice reasoning');
     ok('AI: explanation feedback shown', (await text(page, '#feedback-body')).includes('keeps the equation balanced'));
     // photo flow
@@ -8583,7 +8602,7 @@ let browser;
     v = await exView(page);
     ok('explore: after 2 tries the reason is shown; then the own-words box with the offline note (no AI coach here) and no AI button',
       v.notes.join(' | ') === 'Signs don’t decide it. Look at the letter and power of each one. | Here is the reason: They are both x terms, so they count the same thing.' &&
-      v.focus === 'own' && (await text(page, '#explore')).includes('Write your reason, then compare it with your class notes.') && !v.buttons.includes('Check my reason') &&
+      v.focus === 'own' && (await text(page, '#explore')).includes('Write your reason, then compare it with your class notes.') && !v.buttons.includes('Check my explanation') &&
       v.buttons.includes('Try another problem') && v.buttons.includes('Stop for today') && (await page.$eval('label[for="explore-own"]', (l) => l.textContent)) === 'Say it in your own words (optional)', JSON.stringify(v));
     ok('explore: at the end, one textarea and one "Try another problem" on the whole page', v.textareas === 1 && v.nextButtons === 1, JSON.stringify([v.textareas, v.nextButtons]));
     ok('explore: the end keeps a bold line: the work is finished', v.prompt === 'It’s fully simplified, and every step is correct.', v.prompt);
@@ -11560,7 +11579,7 @@ let browser;
       ok('tree progress: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
-    // help asked for: the problem doesn't count, and with the AI coach on "Check my reason" counts as the explanation
+    // help asked for: the problem doesn't count, and with the AI coach on "Check my explanation" counts as the explanation
     {
       const { page, ctx, errors } = await newPage(browser, { mock: true });
       // the one-step skill waits on the integer skills now: the tutor opens it first
@@ -11587,11 +11606,11 @@ let browser;
       const fb = await text(page, '#feedback-body');
       ok('tree progress: a problem finished after asking for a hint does not count', (await text(page, '#tree-strip')).includes(': solved with help.') && fb.includes('Every step checks out'), fb.slice(0, 400));
       await page.fill('#explain-text', 'I multiplied both sides by 6');
-      await page.click('#feedback-body .explain button:has-text("Check my reason")');
+      await page.click('#feedback-body .explain button:has-text("Check my explanation")');
       await page.click('#view-tab-tree');
       ok('tree progress: help asked for marks "Working on it"', (await statusOf(page, 'found-one-step-equation')).startsWith('working|'));
       await treeOpen(page, 'found-one-step-equation');
-      ok('tree progress (AI coach on): "Check my reason" counts as the explained step, whatever the verdict', (await text(page, '#tree-details')).includes('You explained a step in your own words.'));
+      ok('tree progress (AI coach on): "Check my explanation" counts as the explained step, whatever the verdict', (await text(page, '#tree-details')).includes('You explained a step in your own words.'));
       ok('tree progress (AI mock): no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
