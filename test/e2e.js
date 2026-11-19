@@ -7092,8 +7092,11 @@ async function fixes2026Students(browser) {
     const c = await page.evaluate(() => ({ line: (document.getElementById('ss-code-line') || {}).textContent || null, code: (document.getElementById('ss-code-text') || {}).textContent || null,
       label: document.getElementById('ss-code-text') ? document.getElementById('ss-code-text').getAttribute('aria-label') : null, copy: (document.getElementById('ss-code-copy') || {}).textContent || null,
       copyH: document.getElementById('ss-code-copy') ? document.getElementById('ss-code-copy').getBoundingClientRect().height : 0 }));
-    ok('fix 2-11: the session\'s closing screen shows the save code with "bring it next time for a quick review", and a Copy button', c.line === STR.en['ss-close-code'] && /^[0-9A-Z]{4}(-[0-9A-Z]{2,4})+$/.test(c.code || '') &&
+    ok('fix 2-11: the session\'s closing screen shows the save code with why to bring it next time, and a Copy button', c.line === STR.en['ss-close-code'] && /^[0-9A-Z]{4}(-[0-9A-Z]{2,4})+$/.test(c.code || '') &&
       c.label === 'Save code: ' + c.code.split('').join(' ') && c.copy === 'Copy code' && c.copyH >= 44, JSON.stringify(c));
+    // review S-4: the Quick review covers done skills only, so the line never promises a review of today's skill
+    ok('fix S-4: the save code line says why to bring it back without promising a review (English and Spanish)',
+      !/review/i.test(STR.en['ss-close-code']) && !/repaso/i.test(STR.es['ss-close-code']) && /next time/i.test(STR.en['ss-close-code']), STR.en['ss-close-code'] + ' | ' + STR.es['ss-close-code']);
     await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'https://artifact.test' }).catch(() => {});
     await page.click('#ss-code-copy');
     await page.waitForFunction(() => document.getElementById('ss-code-note').textContent !== '', null, { timeout: 5000 }).catch(() => {});
