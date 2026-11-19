@@ -6999,6 +6999,60 @@ async function fixes2026Look(browser) {
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)
 async function fixes2026Teachers(browser) {
+  // 12-1: Check on the untouched opening sample is not the student's work: no gap, no flag, no "Mistakes this visit" row,
+  // no stumble (a done foundation skill from a save code stays done); her own slip after Clear still counts. 1d-10: the
+  // page's own check of the sample is not a mistake she found and fixed.
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#btn-check');
+    await page.waitForSelector('#row-0.is-wrong');
+    await page.click('#view-tab-tree');
+    await page.check('#tree-tutor');
+    const sum = await page.evaluate(() => document.getElementById('tree-tutor-summary').textContent);
+    ok('12-1: Check on the untouched sample: the tutor view has no gap and no "Mistakes this visit" row', sum.includes('Gaps (help needed or lines flagged, not done yet)None yet this visit.') && !/Distribute/.test(sum), sum.slice(0, 400));
+    await page.uncheck('#tree-tutor');
+    await page.click('#view-tab-practice');
+    await page.click('#btn-clear');
+    await page.fill('#line-0', '2x + 3 = 14');
+    await page.click('#btn-check');
+    await page.waitForSelector('#row-0.is-wrong');
+    await page.click('#view-tab-tree');
+    await page.check('#tree-tutor');
+    const sum2 = await page.evaluate(() => document.getElementById('tree-tutor-summary').textContent);
+    ok('12-1: her own slip after Clear is still a gap in the tutor view', /Gaps \(help needed or lines flagged, not done yet\)[^]*1 flagged/.test(sum2), sum2.slice(0, 400));
+    await page.uncheck('#tree-tutor');
+    ok('12-1: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    const SCODE = require('../src/savecode.js');
+    const { page, ctx, errors } = await newPage(browser, {});
+    const d = await page.evaluate(() => { const x = new Date(); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); });
+    const done = ['found-integer-add-sub', 'found-integer-mult-div', 'found-distribute'];
+    await page.click('#view-tab-tree');
+    await page.fill('#save-input', SCODE.encode({ day: d, done: done, fresh: Object.fromEntries(done.map((id) => [id, d])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 }));
+    await page.press('#save-input', 'Enter');
+    await page.waitForSelector('#save-note');
+    const before = await treeStatus(page, 'found-distribute');
+    await page.click('#view-tab-practice');
+    await page.click('#btn-check');
+    await page.waitForSelector('#row-0.is-wrong');
+    const after = await treeStatus(page, 'found-distribute');
+    ok('12-1: a done foundation skill from a save code stays done after Check on the untouched sample', before === 'done' && after === 'done', before + ' → ' + after);
+    ok('12-1 (save code): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#btn-clear');
+    await page.fill('#line-0', '2x + 6 = 14'); await page.click('#btn-add'); await page.fill('#line-1', '2x = 8'); await page.click('#btn-add'); await page.fill('#line-2', 'x = 4');
+    await page.click('#btn-check');
+    await page.waitForSelector('#session .chip');
+    const ses = await page.evaluate(() => document.getElementById('session').textContent);
+    ok('1d-10: Clear and a clean solve: the session line counts no "mistake found and fixed" for the sample\'s planted slip', /0 mistakes found and fixed/.test(ses) && !/Distributed to only part/.test(ses), ses);
+    ok('1d-10: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // errors: one block per fix of the "errors" group (E2E_ONLY=fixes-errors runs it alone)

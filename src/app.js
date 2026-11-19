@@ -582,6 +582,7 @@
     if (state.hint && state.hint.ctl) state.hint.ctl.abort();
     if (!state.attempt || state.attempt.key !== problemKey()) startAttempt();
     state.attempt.sample = !!sample;
+    if (state.pending && state.pending.auto) state.pending = null;   // the page's own check of a sample: Clear or a new problem is not a fix of it
     if (sample) noteHelp('sample', !opened);
     state.lines = lines && lines.length ? lines.slice() : [''];
     pmClose();
@@ -996,7 +997,7 @@
           pmClose();
           state.hint = null;
         }
-        state.pending = { key: key, line: r.firstWrong, mistake: mid };
+        state.pending = { key: key, line: r.firstWrong, mistake: mid, auto: !!opts.auto };
       } else {
         if (state.hint && state.hint.ctl) state.hint.ctl.abort();
         pmClose();
@@ -1039,9 +1040,10 @@
     else if (mid !== 'other' || !state.look.mistake) { state.look.mistake = mid; state.look.skill = lookSkill(r, mid); }   // a slip the engine can't name keeps the earlier name
     if (student && (state.edited || !sameSpot)) state.look.tries++;
     var L = state.look;
+    var A = state.attempt, mine = !(A && A.key === problemKey() && A.sample);   // a sample's planted slip is not the student's (as cameUpLog and the class totals)
     if (student) {
-      if (L.skill && progReady()) progSend({ type: 'stumble', id: L.skill, flagged: attemptSkills().indexOf(L.skill) >= 0 });
-      tutorLogMistake(L);
+      if (mine && L.skill && progReady()) progSend({ type: 'stumble', id: L.skill, flagged: attemptSkills().indexOf(L.skill) >= 0 });
+      if (mine) tutorLogMistake(L);
       cameUpLog(L);
       if (L.tries >= NXC.tries.warm && !L.warmed) warmStart(L);
     }
@@ -4075,8 +4077,8 @@
     var A = state.attempt, skills = attemptSkills();
     guessNoteCheck(r, opts);   // a problem a guess can answer: was the first check that picked right? (Part 4 review)
     if (!progReady() || !A || A.key !== problemKey() || !skills.length) return;
-    if (!A.attempted) { A.attempted = true; progSend({ type: 'attempt', key: progressKey(), skills: skills }); }   // the first check of the problem (item 4a: spacing, the guard)
-    if (r.firstWrong >= 0 && !opts.byModel) progSend({ type: 'flagged', key: progressKey(), skills: skills });
+    if (!A.attempted && !A.sample) { A.attempted = true; progSend({ type: 'attempt', key: progressKey(), skills: skills }); }   // the first check of the problem (item 4a: spacing, the guard)
+    if (r.firstWrong >= 0 && !opts.byModel && !A.sample) progSend({ type: 'flagged', key: progressKey(), skills: skills });   // a sample's planted slip is not the student's
     inNoteCheck(r);   // a meaning question: the pick made, and whether the first pick was the key (Part 4, item 14)
     if (!opts.byModel && !A.xpAttempt) { A.xpAttempt = true; gameXp('attempt'); }
     if (r.state !== 'complete') return;

@@ -29813,6 +29813,7 @@ StepCheckBoot.add("app.js", (function () {
     if (state.hint && state.hint.ctl) state.hint.ctl.abort();
     if (!state.attempt || state.attempt.key !== problemKey()) startAttempt();
     state.attempt.sample = !!sample;
+    if (state.pending && state.pending.auto) state.pending = null;
     if (sample) noteHelp('sample', !opened);
     state.lines = lines && lines.length ? lines.slice() : [''];
     pmClose();
@@ -30192,7 +30193,7 @@ StepCheckBoot.add("app.js", (function () {
           pmClose();
           state.hint = null;
         }
-        state.pending = { key: key, line: r.firstWrong, mistake: mid };
+        state.pending = { key: key, line: r.firstWrong, mistake: mid, auto: !!opts.auto };
       } else {
         if (state.hint && state.hint.ctl) state.hint.ctl.abort();
         pmClose();
@@ -30228,9 +30229,10 @@ StepCheckBoot.add("app.js", (function () {
     else if (mid !== 'other' || !state.look.mistake) { state.look.mistake = mid; state.look.skill = lookSkill(r, mid); }
     if (student && (state.edited || !sameSpot)) state.look.tries++;
     var L = state.look;
+    var A = state.attempt, mine = !(A && A.key === problemKey() && A.sample);
     if (student) {
-      if (L.skill && progReady()) progSend({ type: 'stumble', id: L.skill, flagged: attemptSkills().indexOf(L.skill) >= 0 });
-      tutorLogMistake(L);
+      if (mine && L.skill && progReady()) progSend({ type: 'stumble', id: L.skill, flagged: attemptSkills().indexOf(L.skill) >= 0 });
+      if (mine) tutorLogMistake(L);
       cameUpLog(L);
       if (L.tries >= NXC.tries.warm && !L.warmed) warmStart(L);
     }
@@ -32879,8 +32881,8 @@ StepCheckBoot.add("app.js", (function () {
     var A = state.attempt, skills = attemptSkills();
     guessNoteCheck(r, opts);
     if (!progReady() || !A || A.key !== problemKey() || !skills.length) return;
-    if (!A.attempted) { A.attempted = true; progSend({ type: 'attempt', key: progressKey(), skills: skills }); }
-    if (r.firstWrong >= 0 && !opts.byModel) progSend({ type: 'flagged', key: progressKey(), skills: skills });
+    if (!A.attempted && !A.sample) { A.attempted = true; progSend({ type: 'attempt', key: progressKey(), skills: skills }); }
+    if (r.firstWrong >= 0 && !opts.byModel && !A.sample) progSend({ type: 'flagged', key: progressKey(), skills: skills });
     inNoteCheck(r);
     if (!opts.byModel && !A.xpAttempt) { A.xpAttempt = true; gameXp('attempt'); }
     if (r.state !== 'complete') return;
