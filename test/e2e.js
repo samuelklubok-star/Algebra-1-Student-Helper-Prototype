@@ -6733,6 +6733,8 @@ async function regentsChecks(browser) {
       await typeLines(page, [sol[0], sol[1], mA + ', ' + mB + ', ' + cross]);
       v = await rg(page);
       ok('regents six credits: with both equations written above the marks: "' + fill('en', 'rg-msg-full', { of: 5 }) + '"', !!v.credit && v.credit.msg === fill('en', 'rg-msg-full', { of: 5 }) && v.credit.level === 'full', JSON.stringify(v.credit));
+      const eqNotes = await page.evaluate(() => [0, 1, 2].map((i) => { const n = document.getElementById('row-note-' + i); return n ? n.textContent : null; }));
+      ok('regents six credits: the two equations the task asks for read "' + STR.en['note-side-line'] + '", never "' + STR.en['note-side'] + '" (review 4c-11)', eqNotes[0] === STR.en['note-side-line'] && eqNotes[1] === STR.en['note-side-line'] && STR.es['note-side-line'] === 'la ecuación de una recta', JSON.stringify(eqNotes));
       const off = sol.slice(0, 4).concat(['(9, 9)']);
       await typeLines(page, off);
       v = await rg(page);

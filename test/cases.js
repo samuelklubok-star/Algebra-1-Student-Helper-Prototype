@@ -1477,6 +1477,9 @@ module.exports = {
     { id: 'RC11', group: 'review', note: '4c-3: "y = …" on function notation (Find f(6)) is read as the number work after the label', problem: 'f(x) = 3.5x + 10. Find f(6).', lines: ['y = 3.5(6) + 10', 'y = 31'], expect: { firstWrong: -1, firstUnreadable: -1, state: 'complete' } },
     { id: 'RC12', group: 'review', note: '4c-3: guard: a label in front of work that still has the letter stays unreadable', problem: 'Evaluate 2x + 1 for x = 3', lines: ['y = 2x + 1'], expect: { firstWrong: -1, firstUnreadable: 0, state: 'unreadable', lineMessageKey: 'err-many-vars' } },
     { id: 'RC13', group: 'review', note: '4c-3: guard: on function notation a call at another number is not a label (it is checked as before)', problem: 'f(x) = 3.5x + 10. Find f(6).', lines: ['f(5) = 3.5(6) + 10'], expect: { firstWrong: 0, firstUnreadable: -1, state: 'wrong' } },
+    // review fixes (November 2026), 4c-11: a given line's equation written on a crossing problem is "the equation of one line", not a side calculation
+    { id: 'RC14', group: 'review', note: '4c-11: the two given equations written out on a crossing problem carry their own note', problem: 'Graph y = −3x + 8 and y = −x + 4. Where do the lines cross?', lines: ['y = −3x + 8', 'y = −x + 4'], expect: { firstWrong: -1, firstUnreadable: -1, state: 'incomplete', notes: ['equation of a line', 'equation of a line'] } },
+    { id: 'RC15', group: 'review', note: '4c-11: guard: other side work on a crossing problem keeps "side calculation"', problem: 'Graph y = −3x + 8 and y = −x + 4. Where do the lines cross?', lines: ['2 + 2 = 4'], expect: { firstWrong: -1, firstUnreadable: -1, state: 'incomplete', notes: ['side calculation'] } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).

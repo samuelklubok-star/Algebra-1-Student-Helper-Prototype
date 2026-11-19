@@ -12787,9 +12787,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     if (sd) return sd;
     // a given equation copied or rewritten ("y = −x + 5" for x + y = 5)
     var M = grLine(raw);
-    if (M && !M.vertical && g.fns.some(function (F) { return (F.kind === 'linear' || F.kind === 'const') && near(F.p.m, M.m, 1e-9) && near(F.p.b, M.b, 1e-9); })) return { status: 'side' };
+    if (M && !M.vertical && g.fns.some(function (F) { return (F.kind === 'linear' || F.kind === 'const') && near(F.p.m, M.m, 1e-9) && near(F.p.b, M.b, 1e-9); })) return { status: 'side', note: 'equation of a line' };
     var Fm = /^\s*(?:y|[fghpq]\s*\(\s*x\s*\))\s*=/.test(raw) ? grFn(raw) : null;
-    if (Fm && g.fns.some(function (F) { return grSameGraph(F, Fm); })) return { status: 'side' };
+    if (Fm && g.fns.some(function (F) { return grSameGraph(F, Fm); })) return { status: 'side', note: 'equation of a line' };
     // algebra toward the crossing, checked exactly: the rules set equal and solved ("−3x + 2 = 3x − 10", "−6x = −12"),
     // a substitution ("x + (−2x + 4) = 4"), "y = 3" after "x = 2": an equation in one letter whose answers are crossing
     // values (some of them: one factor at a time)
@@ -13310,7 +13310,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       var j = null;
       try { j = judge(P, st, P.round ? rdReadable(raw) : String(raw)); } catch (e) { j = null; }
       if (!j) j = grUnread(P);
-      if (j.status === 'side') { r.status = 'side'; r.note = 'side calculation'; continue; }
+      if (j.status === 'side') { r.status = 'side'; r.note = j.note || 'side calculation'; continue; }
       if (j.status === 'ok') { r.status = 'ok'; r.prevIndex = lastOkIndex; lastOkIndex = i; continue; }
       if (j.status === 'unreadable') {
         r.status = 'unreadable'; r.reason = 'graph-line';
@@ -13865,7 +13865,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'sr-unreadable': 'This line could not be read', 'sr-unchecked': 'Not checked yet',
     'placeholder-first': 'Your first step, like 2x + 6 = 14', 'placeholder-word': 'Your equation for the story, using {v}', 'placeholder-next': 'Next step',
     'aria-step': 'Step {n}', 'del-title': 'Delete this line', 'aria-del': 'Delete step {n}',
-    'note-wrong': 'check this step', 'note-unreadable': 'I can’t read this line.', 'note-side-one': 'side work: one side only',
+    'note-wrong': 'check this step', 'note-unreadable': 'I can’t read this line.', 'note-side-one': 'side work: one side only', 'note-side-line': 'the equation of one line',
     'note-side': 'side calculation', 'note-unclear': 'Hard to read in the photo. Check this line.',
     'key-insert': 'Insert {k}', 'key-or': 'or',
     'pick-first': 'Pick a practice problem or type your own first.',
@@ -15175,7 +15175,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'sr-unreadable': 'No se pudo leer esta línea', 'sr-unchecked': 'Todavía no revisado',
     'placeholder-first': 'Tu primer paso, como 2x + 6 = 14', 'placeholder-word': 'Tu ecuación para la historia, con {v}', 'placeholder-next': 'Siguiente paso',
     'aria-step': 'Paso {n}', 'del-title': 'Borrar esta línea', 'aria-del': 'Borrar el paso {n}',
-    'note-wrong': 'revisa este paso', 'note-unreadable': 'No puedo leer esta línea.', 'note-side-one': 'trabajo aparte: un solo lado',
+    'note-wrong': 'revisa este paso', 'note-unreadable': 'No puedo leer esta línea.', 'note-side-one': 'trabajo aparte: un solo lado', 'note-side-line': 'la ecuación de una recta',
     'note-side': 'cálculo aparte', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
     'key-insert': 'Insertar {k}', 'key-or': 'o',
     'pick-first': 'Primero elige un problema de práctica o escribe el tuyo.',

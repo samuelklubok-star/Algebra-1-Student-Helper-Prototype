@@ -11215,9 +11215,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     if (sd) return sd;
     // a given equation copied or rewritten ("y = −x + 5" for x + y = 5)
     var M = grLine(raw);
-    if (M && !M.vertical && g.fns.some(function (F) { return (F.kind === 'linear' || F.kind === 'const') && near(F.p.m, M.m, 1e-9) && near(F.p.b, M.b, 1e-9); })) return { status: 'side' };
+    if (M && !M.vertical && g.fns.some(function (F) { return (F.kind === 'linear' || F.kind === 'const') && near(F.p.m, M.m, 1e-9) && near(F.p.b, M.b, 1e-9); })) return { status: 'side', note: 'equation of a line' };
     var Fm = /^\s*(?:y|[fghpq]\s*\(\s*x\s*\))\s*=/.test(raw) ? grFn(raw) : null;
-    if (Fm && g.fns.some(function (F) { return grSameGraph(F, Fm); })) return { status: 'side' };
+    if (Fm && g.fns.some(function (F) { return grSameGraph(F, Fm); })) return { status: 'side', note: 'equation of a line' };
     // algebra toward the crossing, checked exactly: the rules set equal and solved ("−3x + 2 = 3x − 10", "−6x = −12"),
     // a substitution ("x + (−2x + 4) = 4"), "y = 3" after "x = 2": an equation in one letter whose answers are crossing
     // values (some of them: one factor at a time)
@@ -11738,7 +11738,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       var j = null;
       try { j = judge(P, st, P.round ? rdReadable(raw) : String(raw)); } catch (e) { j = null; }
       if (!j) j = grUnread(P);
-      if (j.status === 'side') { r.status = 'side'; r.note = 'side calculation'; continue; }
+      if (j.status === 'side') { r.status = 'side'; r.note = j.note || 'side calculation'; continue; }
       if (j.status === 'ok') { r.status = 'ok'; r.prevIndex = lastOkIndex; lastOkIndex = i; continue; }
       if (j.status === 'unreadable') {
         r.status = 'unreadable'; r.reason = 'graph-line';

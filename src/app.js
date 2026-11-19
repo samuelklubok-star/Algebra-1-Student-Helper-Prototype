@@ -731,7 +731,7 @@
         } else {
           mark.appendChild(h('span', { class: 'sr-only', text: t(st.sr) }));
           if (line.status === 'unreadable') note = rgTeacherLineAt() === i ? t('rg-line-teacher') : engineText(line) || t('note-unreadable');
-          else if (line.status === 'side') note = line.note === 'one side worked separately' ? t('note-side-one') : t('note-side');
+          else if (line.status === 'side') note = line.note === 'one side worked separately' ? t('note-side-one') : line.note === 'equation of a line' ? t('note-side-line') : t('note-side');
         }
         if (note && !state.stale) {
           row.appendChild(h('span', { class: 'row-note', id: noteSaid ? null : 'row-note-' + i, 'aria-hidden': noteSaid ? 'true' : null, text: note }));

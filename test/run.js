@@ -70,7 +70,9 @@ for (const c of steps) {
     (e.reasonParams === undefined || (rightReasons.length === 1 && Object.keys(e.reasonParams).every((k) => String(rightReasons[0].params[k]) === String(e.reasonParams[k]))));
   // optional (Part 4, item 14): the message on the first wrong line (a meaning question's nudge)
   const wrongKeyOk = e.wrongMessageKey === undefined || (r.firstWrong >= 0 && r.lines[r.firstWrong].messageKey === e.wrongMessageKey);
-  const stateOk = finishOk && lineKeyOk && answerOk && reasonsOk && wrongKeyOk;
+  // optional: each line's note ('side calculation', ...), in order (undefined for a line with no note)
+  const notesOk = e.notes === undefined || e.notes.every((n, k) => r.lines[k] && r.lines[k].note === n);
+  const stateOk = finishOk && lineKeyOk && answerOk && reasonsOk && wrongKeyOk && notesOk;
   let tagsOk = true, tags = [];
   if (r.firstWrong >= 0) tags = r.lines[r.firstWrong].diag ? r.lines[r.firstWrong].diag.tags : [];
   // optional: tags that must not be there, the reason on the first wrong line (or the first unreadable
@@ -103,6 +105,7 @@ for (const c of steps) {
       !locOk ? `first wrong line ${r.firstWrong + 1 || 'none'} (expected ${e.firstWrong + 1 || 'none'})` : '',
       !finishOk ? `state ${r.state}${e.messageKey ? ' / ' + r.messageKey : ''} (expected ${e.state}${e.messageKey ? ' / ' + e.messageKey : ''})` : '',
       !lineKeyOk ? `unreadable line message ${unreadKey} (expected ${e.lineMessageKey})` : '',
+      !notesOk ? `line notes ${JSON.stringify(r.lines.map((x) => x.note))} (expected ${JSON.stringify(e.notes)})` : '',
       !answerOk ? `answer text ${r.problem.answerText} (expected ${e.answerText})` : '',
       !reasonsOk ? `right reason ${rightReasons.map((x) => x.key + ' ' + JSON.stringify(x.params)).join(', ') || 'none'} (expected ${e.reasons}${e.reasonParams ? ' ' + JSON.stringify(e.reasonParams) : ''})` : '',
       e.tags && !e.tags.every((t) => tags.includes(t)) ? `tags [${tags.join(', ')}] (expected ${e.tags.join(', ')})` : '',
