@@ -173,6 +173,7 @@
     'save-typo': 'That code doesn’t match. Check each letter and number, then try again.',
     'save-newer': 'This code is from a newer version of the app. Ask your tutor.',
     'save-loaded': 'Welcome back! Your tree is loaded with {n} done skills.',
+    'save-loaded-kept': 'Welcome back! Your tree is loaded with {n} done skills, and the XP you earned today still counts.',
     // the game layer (T5): the bar over the tree, the quest, the missions, the toolbox, nicknames (proposed)
     'hud-aria': 'Your rocket and score',
     'hud-xp': 'XP',
@@ -1499,6 +1500,7 @@
     'save-typo': 'Ese código no coincide. Revisa cada letra y número, e intenta otra vez.',
     'save-newer': 'Este código es de una versión más nueva de la app. Pregúntale a tu tutor.',
     'save-loaded': '¡Bienvenido de nuevo! Tu árbol está cargado con {n} habilidades hechas.',
+    'save-loaded-kept': '¡Bienvenido de nuevo! Tu árbol está cargado con {n} habilidades hechas, y la XP que ganaste hoy sigue contando.',
     'hud-aria': 'Tu cohete y tus puntos',
     'hud-xp': 'XP',
     'hud-streak': 'días seguidos',

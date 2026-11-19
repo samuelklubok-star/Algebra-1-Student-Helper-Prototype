@@ -5094,24 +5094,35 @@
   // is stored: the code is shown, copied if the student asks, and typed back in next time.
   var SC = window.StepCheckSaveCode;
   function saveReady() { return !!(progReady() && SC); }
+  // XP, problems solved and quests come from two places: the codes loaded this visit (codeBase: the largest of each) and
+  // what was earned this visit (the rest of tree.meta). A load keeps what was earned this visit on top of the code, so
+  // nothing is ever taken away; a code made earlier this visit (codesMade: what of the visit it already held) adds
+  // nothing again. Memory only.
+  function codeBase() { return tree.codeBase || (tree.codeBase = { xp: 0, solved: 0, quests: 0 }); }
+  function visitEarned() { var m = tree.meta, B = codeBase(); return { xp: Math.max(0, (m.xp || 0) - B.xp), solved: Math.max(0, (m.solved || 0) - B.solved), quests: Math.max(0, (m.quests || 0) - B.quests) }; }
   function saveCode() {
     var snap = PG.snapshot(tree.cat, tree.prog), m = tree.meta;
-    return SC.encode({ day: today(), done: snap.done, fresh: snap.fresh, xp: m.xp, streak: m.streak, freezes: m.freezes, abilities: m.abilities, solved: m.solved || 0, quests: m.quests || 0 });
+    var code = SC.encode({ day: today(), done: snap.done, fresh: snap.fresh, xp: m.xp, streak: m.streak, freezes: m.freezes, abilities: m.abilities, solved: m.solved || 0, quests: m.quests || 0 });
+    (tree.codesMade || (tree.codesMade = {}))[code] = visitEarned();
+    return code;
   }
   function loadCode(text) {
     var res = SC.decode(text);
     if (!res.ok) { tree.saveNote = { key: res.reason === 'empty' ? 'save-empty' : res.reason === 'newer' ? 'save-newer' : 'save-typo', bad: true }; renderSave(true); return; }
     var sn = res.snapshot;
     progSendMany(sn.done.map(function (id) { return { type: 'restore', id: id, doneOn: sn.fresh[id] || sn.day, freshOn: sn.fresh[id] || sn.day }; }));
-    var m = tree.meta;
-    m.xp = Math.max(m.xp, sn.xp);
+    var m = tree.meta, B = codeBase(), V = visitEarned(), canon = null;
+    try { canon = SC.encode(sn); } catch (e) { canon = null; }
+    var had = (canon && tree.codesMade && tree.codesMade[canon]) || { xp: 0, solved: 0, quests: 0 };   // a code made this visit already holds that much of it
+    B.xp = Math.max(B.xp, (sn.xp || 0) - had.xp); B.solved = Math.max(B.solved, (sn.solved || 0) - had.solved); B.quests = Math.max(B.quests, (sn.quests || 0) - had.quests);
+    m.xp = B.xp + V.xp;
     m.freezes = Math.max(m.freezes, sn.freezes);
-    if ((sn.solved || 0) > (m.solved || 0)) { m.solved = sn.solved; m.helped = 0; }   // a loaded code's solves count fully for the rocket (Part 2, item 5)
-    m.quests = Math.max(m.quests || 0, sn.quests || 0);
+    m.solved = B.solved + V.solved;   // a loaded code's solves count fully for the rocket (Part 2, item 5); this visit's helped ones keep their weight
+    m.quests = B.quests + V.quests;
     sn.abilities.forEach(function (a) { if (m.abilities.indexOf(a) < 0) m.abilities.push(a); });
     if (sn.streak > m.streak) { m.streak = sn.streak; m.streakDay = sn.day; }
     if (gameReady()) gameAbilities();
-    tree.saveNote = { key: 'save-loaded', n: sn.done.length };
+    tree.saveNote = { key: V.xp > 0 ? 'save-loaded-kept' : 'save-loaded', n: sn.done.length };
     tree.startHere = []; tree.codeLoaded = true;   // step N: after a save code the path works as before, and no region check is offered
     tree.saveTyped = '';
     if (tree.onLoaded) tree.onLoaded(sn);

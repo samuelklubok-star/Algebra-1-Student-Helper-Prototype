@@ -7309,6 +7309,37 @@ async function fixes2026Students(browser) {
     ok('fix 2-8 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 3-4: XP, problems solved and quests earned before a save code is loaded are kept on top of the code (nothing is
+  // ever taken away), and loading the same code again, or a code made earlier this visit, adds nothing twice
+  {
+    const PD = require('../src/problems.js'), SCODE = require('../src/savecode.js'), STR = require('../src/strings.js');
+    const p = PD.problems.find((x) => x.id === 'lin-3');
+    const d = new Date(Date.now() - 864e5), YDAY = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    const codeY = SCODE.encode({ day: YDAY, done: [], fresh: {}, xp: 100, streak: 0, freezes: 0, abilities: [], solved: 4, quests: 1 });
+    const code5 = SCODE.encode({ day: YDAY, done: [], fresh: {}, xp: 5, streak: 0, freezes: 0, abilities: [], solved: 1, quests: 0 });
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('.problem-btn[data-id="lin-3"]');
+    for (let i = 0; i < p.solution.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, p.solution[i]); }
+    await page.click('#btn-check');
+    await page.click('#view-tab-tree');
+    const hud = async () => Number(await text(page, '#hud-xp'));
+    const shownCode = async () => SCODE.decode(await text(page, '#save-code')).snapshot;
+    const x1 = await hud(), made = await text(page, '#save-code');
+    const load = async (code) => { await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); };
+    await load(codeY);
+    const x2 = await hud(), s2 = await shownCode(), note = await text(page, '#save-note');
+    ok('fix 3-4: a solve (' + x1 + ' XP) and then yesterday\'s 100-XP code: the tree shows ' + (100 + x1) + ', and the new code holds it and the solve',
+      x1 > 0 && x2 === 100 + x1 && s2.xp === 100 + x1 && s2.solved === 5 && s2.quests === 1, x1 + ' -> ' + x2 + ' | ' + JSON.stringify(s2));
+    ok('fix 3-4: the welcome line says the XP earned today still counts', note === STR.en['save-loaded-kept'].replace('{n}', '0'), note);
+    await load(codeY);
+    ok('fix 3-4: the same code loaded again adds nothing', (await hud()) === 100 + x1, String(await hud()));
+    await load(made);
+    ok('fix 3-4: a code made earlier this visit (after the solve) adds nothing again', (await hud()) === 100 + x1 && (await shownCode()).solved === 5, String(await hud()));
+    await load(code5);
+    ok('fix 3-4: a smaller code takes nothing away', (await hud()) === 100 + x1 && (await shownCode()).solved === 5, String(await hud()));
+    ok('fix 3-4: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // content: one block per fix of the "content" group (E2E_ONLY=fixes-content runs it alone)
