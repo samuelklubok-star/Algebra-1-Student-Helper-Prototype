@@ -2391,9 +2391,16 @@ StepCheckBoot.add("engine.js", (function () {
   function setBraces(m, head, list) { return head.replace('∈', '=') + list; }
   var DOLLAR = /\$\s*(?=[\d.(-])/g;
   function pmAscii(m, idx, t) { return /(^|[^<>!]=\s*)$/.test(t.slice(0, idx)) ? '±' : m; }
+  var DASH_RE = /[−‒–—―﹣－]/g;
+  var ACCENTS = [['a', /[áàä]/g, /[áàäâ]/g], ['e', /[éèë]/g, /[éèëê]/g], ['i', /[íìï]/g, /[íìïî]/g], ['o', /[óòö]/g, /[óòöô]/g], ['u', /[úùü]/g, /[úùüû]/g]];
+  function stripAccents(s, circ) {
+    for (var i = 0; i < ACCENTS.length; i++) s = s.replace(ACCENTS[i][circ ? 2 : 1], ACCENTS[i][0]);
+    return s;
+  }
+  function tightMath(x) { return normalize(x).replace(/\s+/g, '').replace(/\*/g, ''); }
   function normalize(raw, opts) {
     var s = grBars(String(raw == null ? '' : raw));
-    s = s.replace(/[−‒–—―﹣－]/g, '-')
+    s = s.replace(DASH_RE, '-')
       .replace(/[×·∙⋅∗✕✖]/g, '*')
       .replace(DOLLAR, '')
       .replace(DIV_FRAC, divFrac)
@@ -3011,8 +3018,7 @@ StepCheckBoot.add("engine.js", (function () {
     '(?:el|este) (?:polinomio|trinomio|binomio)', '(?:la|esta) (?:expresion|respuesta)'
   ].join('|') + ')$');
   function primeClaim(raw) {
-    var s = normalize(raw), w = s.replace(/[‘’`´]/g, "'")
-      .replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i').replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u');
+    var s = normalize(raw), w = stripAccents(s.replace(/[‘’`´]/g, "'"));
     var m = PRIME_RE.exec(w);
     if (!m) return null;
     var pre = m[1].trim();
@@ -6316,7 +6322,7 @@ StepCheckBoot.add("engine.js", (function () {
   }
 
   function modelLeak(text, model) {
-    var tight = function (x) { return normalize(x).replace(/\s+/g, '').replace(/\*/g, ''); };
+    var tight = tightMath;
     var t = tight(text), forms = [tight(model)], L = parseLine(model);
     var verb = String(model).replace(VERB_STRIP, '') !== String(model);
     if (!verb && !L.error && L.kind === 'statement' && L.parts.length === 1) {
@@ -6464,14 +6470,11 @@ StepCheckBoot.add("engine.js", (function () {
   function statedValue(texts, v, form, withAnswer, other) {
     var e = escRe(form), tail = '(?![0-9]|[./][0-9])', i, j, m;
     if (!other) {
-      var olds = withAnswer ? [
-        new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:' + LEAK_VERBS_OLD + ')\\s+)±?\\s*\\(?\\s*±?\\s*' + e + tail),
-        new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b'),
-        new RegExp('(?:answer|answers|solution|solutions|result|respuesta|respuestas|solución|soluciones|resultado)\\s+(?:is|are|will be|should be|es|son|será|serán|debe ser)\\s+(?:' + v + '(?:<=|>=|=|<|>))?±?\\s*\\(?\\s*±?\\s*' + e + tail)
-      ] : [
-        new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:' + LEAK_VERBS_OLD + ')\\s+)\\(?' + e + tail),
+      var pm = '±?\\s*\\(?\\s*±?\\s*', olds = [
+        new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:' + LEAK_VERBS_OLD + ')\\s+)' + (withAnswer ? pm : '\\(?') + e + tail),
         new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b')
       ];
+      if (withAnswer) olds.push(new RegExp('(?:answer|answers|solution|solutions|result|respuesta|respuestas|solución|soluciones|resultado)\\s+(?:is|are|will be|should be|es|son|será|serán|debe ser)\\s+(?:' + v + '(?:<=|>=|=|<|>))?' + pm + e + tail));
       for (j = 0; j < olds.length; j++) if (olds[j].test(texts[0])) return true;
     }
     var tail2 = '(?![0-9^]|[./][0-9])(?![a-z(²³])', sign = '[+±]?\\s*\\(?\\s*[+±]?\\s*';
@@ -7511,7 +7514,7 @@ StepCheckBoot.add("engine.js", (function () {
   }
   function literalLeak(t, P) {
     if (!P.target) return modelLeak(t, P.body) || mlRunsLeak(t, P);
-    var tight = function (x) { return normalize(String(x)).replace(/\s+/g, '').replace(/\*/g, ''); };
+    var tight = tightMath;
     var sv = P.solved, forms = [];
     var add = function (x) { if (x == null) return; var f = tight(x); if (f.length >= 3 && forms.indexOf(f) < 0) forms.push(f); };
     add(sv.expr); add(mlPretty(sv.expr)); add(mlSimplify(sv.expr));
@@ -8022,7 +8025,7 @@ StepCheckBoot.add("engine.js", (function () {
   var CL_ES_WORD = { rational: 'racional', irrational: 'irracional', linear: 'lineal', exponential: 'exponencial', neither: 'ninguno', 'function': 'función', 'not a function': 'no es función',
     yes: 'sí', no: 'no', mean: 'media', median: 'mediana', IQR: 'rango intercuartil', 'standard deviation': 'desviación estándar' };
   function clPlain(s) {
-    return String(s || '').toLowerCase().replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i').replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u')
+    return stripAccents(String(s || '').toLowerCase())
       .replace(/[’']/g, '').replace(/[¿?¡!.,;:]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clGcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
@@ -8603,7 +8606,7 @@ StepCheckBoot.add("engine.js", (function () {
   var IN_JOIN = { or: 1, o: 1, u: 1, and: 1, y: 1, e: 1 };
   var IN_NOT = { not: 1, no: 1, isnt: 1, nor: 1, ni: 1, never: 1, nunca: 1 };
   function inPlain(s) {
-    return String(s || '').toLowerCase().replace(/(^|[^a-z0-9)\]])[\u2212\u2013-](?=\d)/g, '$1 neg ').replace(/[áàäâ]/g, 'a').replace(/[éèëê]/g, 'e').replace(/[íìïî]/g, 'i').replace(/[óòöô]/g, 'o').replace(/[úùüû]/g, 'u')
+    return stripAccents(String(s || '').toLowerCase().replace(/(^|[^a-z0-9)\]])[\u2212\u2013-](?=\d)/g, '$1 neg '), true)
       .replace(/[’']/g, '').replace(/[^a-z0-9ñ]+/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function inSplit(part) {
@@ -9125,8 +9128,7 @@ StepCheckBoot.add("engine.js", (function () {
   MESSAGES['fin-data-strength'] = 'Every line so far is fine. Now say how strong the association is, too.';
 
   function dlFlat(s) {
-    return String(s == null ? '' : s).replace(/Σ/g, '∑').toLowerCase().replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i')
-      .replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u').replace(/[−–—﹣－‒―]/g, '-').replace(/[¿¡]/g, ' ');
+    return stripAccents(String(s == null ? '' : s).replace(/Σ/g, '∑').toLowerCase()).replace(DASH_RE, '-').replace(/[¿¡]/g, ' ');
   }
   var DL_ASK = [
     ['five', /\bfive[ -]?number summary\b|\bresumen de (?:los )?cinco numeros\b/],
@@ -10684,8 +10686,7 @@ StepCheckBoot.add("engine.js", (function () {
   var FN_NUM = '-?\\d+(?:\\.\\d+)?(?:/\\d+)?';
   MESSAGES['err-func-phrase'] = 'Write how the graph changes, like “up 3”, “left 2” or “stretched by 2”.';
   function fnPlain(s) {
-    return normalizeSymbols(String(s || '')).toLowerCase().replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i')
-      .replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u').replace(/\s+/g, ' ').trim();
+    return stripAccents(normalizeSymbols(String(s || '')).toLowerCase()).replace(/\s+/g, ' ').trim();
   }
   function fnNumber(text) {
     var ex = parseExpr(normalize(String(text || '')));
@@ -11192,9 +11193,8 @@ StepCheckBoot.add("engine.js", (function () {
   MESSAGES['fin-graph-count'] = 'Every line so far is fine. Keep going until you can say if the graphs meet.';
 
   function grFlat(s) {
-    return String(s == null ? '' : s).replace(/[−‒–—―﹣－]/g, '-').replace(/[≤⩽]/g, '<=').replace(/[≥⩾]/g, '>=').replace(/≠/g, '!=')
-      .toLowerCase().replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i').replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u')
-      .replace(/[¿¡]/g, ' ').replace(/\s+/g, ' ').trim();
+    return stripAccents(String(s == null ? '' : s).replace(DASH_RE, '-').replace(/[≤⩽]/g, '<=').replace(/[≥⩾]/g, '>=').replace(/≠/g, '!=')
+      .toLowerCase()).replace(/[¿¡]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function grBars(s) { return barsCore(s).t; }
   function barsCore(s) {

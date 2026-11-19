@@ -312,9 +312,20 @@
   function pmAscii(m, idx, t) { return /(^|[^<>!]=\s*)$/.test(t.slice(0, idx)) ? '±' : m; }
   // normalize(raw, { keepVerb: true }) keeps a leading problem verb ("Factor 6x + 9"): the page keys a typed problem by it,
   // so two problems with the same math and different verbs stay two problems; a line read by check() never keeps it
+  // every dash a student may type for a minus (normalize, dlFlat, grFlat)
+  var DASH_RE = /[−‒–—―﹣－]/g;
+  // the accented vowels a Spanish (or English) phrase may carry, each to its plain letter, for the readers that match
+  // words (primeClaim, clPlain, inPlain, dlFlat, fnPlain, grFlat); circ: circumflexes too (inPlain). Lower case only.
+  var ACCENTS = [['a', /[áàä]/g, /[áàäâ]/g], ['e', /[éèë]/g, /[éèëê]/g], ['i', /[íìï]/g, /[íìïî]/g], ['o', /[óòö]/g, /[óòöô]/g], ['u', /[úùü]/g, /[úùüû]/g]];
+  function stripAccents(s, circ) {
+    for (var i = 0; i < ACCENTS.length; i++) s = s.replace(ACCENTS[i][circ ? 2 : 1], ACCENTS[i][0]);
+    return s;
+  }
+  // a piece of math with no spaces and no "*" (the leak guards compare the hint and the answer this way)
+  function tightMath(x) { return normalize(x).replace(/\s+/g, '').replace(/\*/g, ''); }
   function normalize(raw, opts) {
     var s = grBars(String(raw == null ? '' : raw));   // |x − 3| -> abs(x − 3)
-    s = s.replace(/[−‒–—―﹣－]/g, '-')
+    s = s.replace(DASH_RE, '-')
       .replace(/[×·∙⋅∗✕✖]/g, '*')
       .replace(DOLLAR, '')   // "$25 + $8w = $89": a money sign copied from the story
       .replace(DIV_FRAC, divFrac)   // "1/2 ÷ 1/3": the fraction after ÷ is one number
@@ -1002,8 +1013,7 @@
   // Returns null (not a claim), an error (the expression in front can't be read), or
   // { kind: 'prime', of: the expression in front or null, vars, normalized }.
   function primeClaim(raw) {
-    var s = normalize(raw), w = s.replace(/[‘’`´]/g, "'")
-      .replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i').replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u');
+    var s = normalize(raw), w = stripAccents(s.replace(/[‘’`´]/g, "'"));
     var m = PRIME_RE.exec(w);
     if (!m) return null;
     var pre = m[1].trim();
@@ -4919,7 +4929,7 @@
 
   // Does a hint give away the answer? Returns null or what leaked.
   function modelLeak(text, model) {
-    var tight = function (x) { return normalize(x).replace(/\s+/g, '').replace(/\*/g, ''); };
+    var tight = tightMath;
     var t = tight(text), forms = [tight(model)], L = parseLine(model);
     // a model written with its verb ("Solve x² = x + 20") is held back whole, never side by side: a side as short as
     // "x^2" sits in many a safe hint ("Factor x² + 7x + 12")
@@ -5097,14 +5107,12 @@
   function statedValue(texts, v, form, withAnswer, other) {
     var e = escRe(form), tail = '(?![0-9]|[./][0-9])', i, j, m;
     if (!other) {
-      var olds = withAnswer ? [
-        new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:' + LEAK_VERBS_OLD + ')\\s+)±?\\s*\\(?\\s*±?\\s*' + e + tail),
-        new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b'),
-        new RegExp('(?:answer|answers|solution|solutions|result|respuesta|respuestas|solución|soluciones|resultado)\\s+(?:is|are|will be|should be|es|son|será|serán|debe ser)\\s+(?:' + v + '(?:<=|>=|=|<|>))?±?\\s*\\(?\\s*±?\\s*' + e + tail)
-      ] : [
-        new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:' + LEAK_VERBS_OLD + ')\\s+)\\(?' + e + tail),
+      // "x = 6" and "6 = x" (the statement branch also takes a ± and spaces before the number, and "the answer is 6")
+      var pm = '±?\\s*\\(?\\s*±?\\s*', olds = [
+        new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:' + LEAK_VERBS_OLD + ')\\s+)' + (withAnswer ? pm : '\\(?') + e + tail),
         new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b')
       ];
+      if (withAnswer) olds.push(new RegExp('(?:answer|answers|solution|solutions|result|respuesta|respuestas|solución|soluciones|resultado)\\s+(?:is|are|will be|should be|es|son|será|serán|debe ser)\\s+(?:' + v + '(?:<=|>=|=|<|>))?' + pm + e + tail));
       for (j = 0; j < olds.length; j++) if (olds[j].test(texts[0])) return true;
     }
     var tail2 = '(?![0-9^]|[./][0-9])(?![a-z(²³])', sign = '[+±]?\\s*\\(?\\s*[+±]?\\s*';
@@ -6326,7 +6334,7 @@
   // −(y − 12)/3, and "x = 12 − y" when the coefficient is 1); with no target, the statement and its sides (modelLeak)
   function literalLeak(t, P) {
     if (!P.target) return modelLeak(t, P.body) || mlRunsLeak(t, P);
-    var tight = function (x) { return normalize(String(x)).replace(/\s+/g, '').replace(/\*/g, ''); };
+    var tight = tightMath;
     var sv = P.solved, forms = [];
     var add = function (x) { if (x == null) return; var f = tight(x); if (f.length >= 3 && forms.indexOf(f) < 0) forms.push(f); };
     add(sv.expr); add(mlPretty(sv.expr)); add(mlSimplify(sv.expr));
@@ -6905,7 +6913,7 @@
   var CL_ES_WORD = { rational: 'racional', irrational: 'irracional', linear: 'lineal', exponential: 'exponencial', neither: 'ninguno', 'function': 'función', 'not a function': 'no es función',
     yes: 'sí', no: 'no', mean: 'media', median: 'mediana', IQR: 'rango intercuartil', 'standard deviation': 'desviación estándar' };
   function clPlain(s) {
-    return String(s || '').toLowerCase().replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i').replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u')
+    return stripAccents(String(s || '').toLowerCase())
       .replace(/[’']/g, '').replace(/[¿?¡!.,;:]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clGcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
@@ -7569,7 +7577,7 @@
   // word "neg" (review fix: "n = −28 shirts" and "n = 28 shirts" are two different choices), never a minus between two
   // terms ("t − 2", "x-2")
   function inPlain(s) {
-    return String(s || '').toLowerCase().replace(/(^|[^a-z0-9)\]])[\u2212\u2013-](?=\d)/g, '$1 neg ').replace(/[áàäâ]/g, 'a').replace(/[éèëê]/g, 'e').replace(/[íìïî]/g, 'i').replace(/[óòöô]/g, 'o').replace(/[úùüû]/g, 'u')
+    return stripAccents(String(s || '').toLowerCase().replace(/(^|[^a-z0-9)\]])[\u2212\u2013-](?=\d)/g, '$1 neg '), true)
       .replace(/[’']/g, '').replace(/[^a-z0-9ñ]+/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function inSplit(part) {
@@ -8198,8 +8206,7 @@
 
   // the text with accents taken off, lower case, the dashes as '-', Σ kept apart from σ (∑), ¿ ¡ dropped
   function dlFlat(s) {
-    return String(s == null ? '' : s).replace(/Σ/g, '∑').toLowerCase().replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i')
-      .replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u').replace(/[−–—﹣－‒―]/g, '-').replace(/[¿¡]/g, ' ');
+    return stripAccents(String(s == null ? '' : s).replace(/Σ/g, '∑').toLowerCase()).replace(DASH_RE, '-').replace(/[¿¡]/g, ' ');
   }
   // the statistic a problem asks for, in the order tried: each phrase is taken out once found, so "standard deviation"
   // inside "sample standard deviation" and "range" inside "interquartile range" count once
@@ -9976,8 +9983,7 @@
   var FN_NUM = '-?\\d+(?:\\.\\d+)?(?:/\\d+)?';
   MESSAGES['err-func-phrase'] = 'Write how the graph changes, like “up 3”, “left 2” or “stretched by 2”.';
   function fnPlain(s) {
-    return normalizeSymbols(String(s || '')).toLowerCase().replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i')
-      .replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u').replace(/\s+/g, ' ').trim();
+    return stripAccents(normalizeSymbols(String(s || '')).toLowerCase()).replace(/\s+/g, ' ').trim();
   }
   function fnNumber(text) {
     var ex = parseExpr(normalize(String(text || '')));
@@ -10568,9 +10574,8 @@
   // ---- text and numbers
   // lower case, accents off, the dashes and inequality signs as plain text, spaces collapsed (same length is not kept)
   function grFlat(s) {
-    return String(s == null ? '' : s).replace(/[−‒–—―﹣－]/g, '-').replace(/[≤⩽]/g, '<=').replace(/[≥⩾]/g, '>=').replace(/≠/g, '!=')
-      .toLowerCase().replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i').replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u')
-      .replace(/[¿¡]/g, ' ').replace(/\s+/g, ' ').trim();
+    return stripAccents(String(s == null ? '' : s).replace(DASH_RE, '-').replace(/[≤⩽]/g, '<=').replace(/[≥⩾]/g, '>=').replace(/≠/g, '!=')
+      .toLowerCase()).replace(/[¿¡]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   // |…| → abs(…): a bar opens after the start, an operator, "(" or "=", and closes otherwise
   function grBars(s) { return barsCore(s).t; }
