@@ -8,7 +8,7 @@ Step cases: 1309
   Finished / unfinished state correct: 1309/1309 (100%)
   Mistake type detected (where specified): 441/441 (100%)
   Cases fully passing: 1309/1309 (100%)
-Answer-leak guard: 576/576; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Answer-leak guard: 585/585; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
@@ -1582,6 +1582,15 @@ prime | yes | yes | pass |
 | GL63-16 | Se factoriza como (x - 2)(x - 3). | yes | yes | pass |
 | GL63-17 | It factors as (x - 3)(x - 2). | yes | yes | pass |
 | GL63-18 | The x-intercepts are 3 and 2. | yes | yes | pass |
+| GL63-19 | The x-intercepts are at 2 and 3. | yes | yes | pass |
+| GL63-20 | The graph crosses the x-axis at 2 and 3. | yes | yes | pass |
+| GL63-21 | 2 and 3 both make it zero. | yes | yes | pass |
+| GL63-22 | Funciona con 2 y con 3. | yes | yes | pass |
+| GL63-23 | Los interceptos están en 2 y 3. | yes | yes | pass |
+| GL63-24 | La gráfica corta el eje x en 2 y 3. | yes | yes | pass |
+| GL63-25 | Where does the graph cross the x-axis? Look at lines 2 and 3. | no | no | pass |
+| GL63-26 | Lines 2 and 3 both work. What should line 4 do? | no | no | pass |
+| GL63-27 | 2 y 3 la hacen cero. | yes | yes | pass |
 | GL63-F01 | Which two numbers multiply to 6 and add to −5? | no | no | pass |
 | GL63-F02 | Look at lines 2 and 3 again. | no | no | pass |
 | GL63-F03 | Your problem is (x − 2)(x − 3) = 0. What makes a product zero? | no | no | pass |

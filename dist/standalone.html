@@ -5902,10 +5902,11 @@ StepCheckBoot.add("engine.js", (function () {
 
   var LIST_LEAD = '(?:\\b(?:roots?|zeros?|x-intercepts?|intercepts?|solutions?|answers?|results?|values?|numbers?|' +
     'ra[ií]z|ra[ií]ces|ceros?|soluciones|respuestas|resultados|valores|n[uú]meros|interceptos?)\\s*' +
-    '(?:(?:of\\s+[a-z]\\s+|de\\s+[a-z]\\s+)?(?:are|is|will be|would be|should be|could be|might be|son|es|serán|serían|deben ser|pueden ser)\\s+|[:=]\\s*)|' +
+    '(?:(?:of\\s+[a-z]\\s+|de\\s+[a-z]\\s+)?(?:are|is|will be|would be|should be|could be|might be|son|es|serán|serían|deben ser|pueden ser|est[aá]n)\\s+(?:(?:at|en)\\s+)?|[:=]\\s*)|' +
     '\\b(?:numbers?|values?|n[uú]meros|valores)\\b[^.!?\\n]{0,60}?\\s(?:are|son)\\s+|' +
+    '\\bcross(?:es)?\\s+(?:the\\s+x-axis\\s+)?at\\s+|\\bcorta\\s+(?:el\\s+eje\\s+x\\s+)?en\\s+|\\b(?:works|funciona)\\s+(?:with|con)\\s+|' +
     '\\b(?:try|test|check|use|both|either|prueba|usa|ambos|tanto|o bien)\\s+(?:(?:the\\s+numbers?|los\\s+n[uú]meros)\\s+)?)';
-  var LIST_SEP = '(?:\\s*,\\s*(?:(?:and|or|y|o|como)\\s+)?|\\s+(?:and|or|y|o|&|como)\\s+|\\s*\\/\\s*)';
+  var LIST_SEP = '(?:\\s*,\\s*(?:(?:and|or|y|o|como)\\s+)?|\\s+(?:and|y)\\s+(?:with|con)\\s+|\\s+(?:and|or|y|o|&|como)\\s+|\\s*\\/\\s*)';
   function rootListLeak(texts, vals, v, P) {
     var i, j, k, a, b, tail = '(?![0-9^]|[./][0-9])(?![a-z(²³])', sign = '[+±]?\\s*\\(?\\s*';
     var opt = '(?:' + v + '\\s*=\\s*)?';
@@ -5918,6 +5919,8 @@ StepCheckBoot.add("engine.js", (function () {
       var fa = numberForms(pairs[k][0]), fb = numberForms(pairs[k][1]);
       for (a = 0; a < fa.length; a++) for (b = 0; b < fb.length; b++) {
         res.push(new RegExp(LIST_LEAD + opt + sign + escRe(fa[a]) + '\\)?' + LIST_SEP + opt + sign + escRe(fb[b]) + tail, 'g'));
+        res.push(new RegExp('(?:^|[^0-9./a-z])' + opt + sign + escRe(fa[a]) + '\\)?' + LIST_SEP + opt + sign + escRe(fb[b]) + tail +
+          '\\s+(?:both\\s+|ambos\\s+|los\\s+dos\\s+)?(?:(?:make|give)s?\\s+(?:it\\s+|the\\s+equation\\s+)?(?:zero|0)|(?:la|lo)\\s+hacen\\s+cero|dan\\s+cero)\\b', 'g'));
       }
     }
     if (statedIn(texts, res)) return 'list';
