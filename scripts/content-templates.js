@@ -450,7 +450,7 @@ T['found-term-meaning'] = [
   } },
   { name: 'bags of marbles', level: 2, topic: 'word', word: true, moves: ['combine-like-terms'], make(r) {
     const a = ri(r, 2, 5), b = ri(r, 1, 4);
-    return Object.assign(story('Bags of marbles', 'Bolsas de canicas', `Each bag holds n marbles. Ana has ${a} bags and her brother gives her ${b} more bags. How many marbles does she have, in terms of n?`, `Cada bolsa tiene n canicas. Ana tiene ${a} bolsas y su hermano le da ${b} bolsas más. ¿Cuántas canicas tiene, en términos de n?`, `Simplify ${a}n + ${b}n`),
+    return Object.assign(story('Bags of marbles', 'Bolsas de canicas', `Each bag holds n marbles. Ana has ${a} bags and her brother gives her ${b} more ${plural(b, 'bag', 'bags')}. How many marbles does she have, in terms of n?`, `Cada bolsa tiene n canicas. Ana tiene ${a} bolsas y su hermano le da ${b} ${plural(b, 'bolsa', 'bolsas')} más. ¿Cuántas canicas tiene, en términos de n?`, `Simplify ${a}n + ${b}n`),
       { solution: [`${a}n + ${b}n`, `${a + b}n`], sample: [`${a}n + ${b}n`, `${a + b}n²`], mistake: 'like-terms-exponent' });
   } },
   { name: 'tickets given away', level: 3, topic: 'word', word: true, moves: ['combine-like-terms'], make(r) {

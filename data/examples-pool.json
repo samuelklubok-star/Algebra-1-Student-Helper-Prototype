@@ -192,13 +192,13 @@
     "problem": "Simplify √3(√27 + 1)",
     "steps": [
      {
-      "line": "√81 + 1√3",
+      "line": "√81 + √3",
       "move": "distribute",
       "why": "Multiply the term in front by every term inside the parentheses.",
       "whyEs": "Multiplica el término de afuera por cada término de adentro del paréntesis."
      },
      {
-      "line": "9 + 1√3",
+      "line": "9 + √3",
       "move": "square-root",
       "why": "Find the number that squares to this one.",
       "whyEs": "Busca el número que al cuadrado da este."
@@ -358,7 +358,7 @@
    },
    {
     "level": "typical",
-    "problem": "Simplify 3x² · −5x",
+    "problem": "Simplify 3x² · (−5x)",
     "steps": [
      {
       "line": "−15x³",
@@ -927,7 +927,7 @@
   "expr-exp-rewrite": [
    {
     "level": "easy",
-    "problem": "Simplify 2^1 · 2³",
+    "problem": "Simplify 2 · 2³",
     "steps": [
      {
       "line": "2⁴",
@@ -965,19 +965,13 @@
    },
    {
     "level": "harder",
-    "problem": "Simplify 3²/3^1",
+    "problem": "Simplify 3²/3",
     "steps": [
      {
-      "line": "3^1",
+      "line": "3",
       "move": "exponent-rule",
       "why": "Add, subtract or multiply the exponents, the way the rule says.",
       "whyEs": "Suma, resta o multiplica los exponentes, como dice la regla."
-     },
-     {
-      "line": "3",
-      "move": "power",
-      "why": "Multiply the base by itself as many times as the exponent says.",
-      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
      }
     ],
     "pool": true
@@ -989,7 +983,7 @@
     "problem": "Solve the system: y = x + 3 and x + 2y = 21",
     "steps": [
      {
-      "line": "1x + 2(x + 3) = 21",
+      "line": "x + 2(x + 3) = 21",
       "move": "substitute",
       "why": "Put a number or an expression in place of the letter.",
       "whyEs": "Pon un número o una expresión en lugar de la letra."
@@ -1013,7 +1007,7 @@
       "whyEs": "Multiplica o divide los dos lados por el mismo número."
      },
      {
-      "line": "y = 1(5) + 3",
+      "line": "y = 5 + 3",
       "move": "substitute",
       "why": "Put a number or an expression in place of the letter.",
       "whyEs": "Pon un número o una expresión en lugar de la letra."
@@ -1032,7 +1026,7 @@
     "problem": "Solve the system: y = 3x − 3 and 4x − y = 8",
     "steps": [
      {
-      "line": "4x − 1(3x − 3) = 8",
+      "line": "4x − (3x − 3) = 8",
       "move": "substitute",
       "why": "Put a number or an expression in place of the letter.",
       "whyEs": "Pon un número o una expresión en lugar de la letra."
@@ -1040,8 +1034,8 @@
      {
       "line": "4x − 3x + 3 = 8",
       "move": "distribute",
-      "why": "Multiply the number in front by every term inside the parentheses.",
-      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+      "why": "A minus sign in front of the parentheses changes the sign of every term inside.",
+      "whyEs": "Un signo menos delante del paréntesis cambia el signo de cada término de adentro."
      },
      {
       "line": "x + 3 = 8",
@@ -1138,22 +1132,16 @@
       "whyEs": "Multiplica o divide los dos lados por el mismo número."
      },
      {
-      "line": "1(6) + 1y = 4",
+      "line": "6 + y = 4",
       "move": "substitute",
       "why": "Put a number or an expression in place of the letter.",
       "whyEs": "Pon un número o una expresión en lugar de la letra."
      },
      {
-      "line": "1y = −2",
+      "line": "y = −2",
       "move": "undo-add-sub",
       "why": "Add or subtract the same number on both sides.",
       "whyEs": "Suma o resta el mismo número en los dos lados."
-     },
-     {
-      "line": "y = −2",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
      }
     ],
     "pool": true
@@ -1749,10 +1737,10 @@
    },
    {
     "level": "harder",
-    "problem": "Simplify 5 + 1(5 − 1)",
+    "problem": "Simplify 5 + (5 − 1)",
     "steps": [
      {
-      "line": "5 + 1(4)",
+      "line": "5 + 4",
       "move": "compare",
       "why": "Look at two values or features and say how they differ.",
       "whyEs": "Mira dos valores o características y di en qué se diferencian."
@@ -4128,7 +4116,7 @@
    },
    {
     "level": "harder",
-    "problem": "Solve x^2 = 12. Round to the nearest hundredth.",
+    "problem": "Solve x² = 12. Round to the nearest hundredth.",
     "steps": [
      {
       "line": "x = ±√12",
@@ -6234,7 +6222,7 @@
       "whyEs": "Halla un número que describe los datos, como la media."
      },
      {
-      "line": "s^2 = 177.5/5",
+      "line": "s² = 177.5/5",
       "move": "simplify-number",
       "why": "Work out one number: a fraction, a product, a sum.",
       "whyEs": "Calcula un número: una fracción, un producto, una suma."

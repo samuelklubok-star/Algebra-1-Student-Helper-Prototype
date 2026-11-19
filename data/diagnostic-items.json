@@ -573,7 +573,7 @@
   },
   {
    "skill": "found-combine-like-terms",
-   "text": "Simplify 2x² + 3x − x² + 1x",
+   "text": "Simplify 2x² + 3x − x² + x",
    "answer": "x² + 4x",
    "level": 3
   },
@@ -586,7 +586,7 @@
   {
    "skill": "found-combine-like-terms",
    "text": "Simplify 9m − 8m",
-   "answer": "1m",
+   "answer": "m",
    "level": 1
   },
   {
@@ -927,13 +927,13 @@
   },
   {
    "skill": "lin-combine-first",
-   "text": "Solve 6x + 1x = 42",
+   "text": "Solve 6x + x = 42",
    "answer": "x = 6",
    "level": 1
   },
   {
    "skill": "lin-combine-first",
-   "text": "Solve 4x + 6 − 1x = 27",
+   "text": "Solve 4x + 6 − x = 27",
    "answer": "x = 7",
    "level": 2
   },
@@ -951,7 +951,7 @@
   },
   {
    "skill": "lin-combine-first",
-   "text": "Solve 5 − 1x + 5 = 6x − 4",
+   "text": "Solve 5 − x + 5 = 6x − 4",
    "answer": "x = 2",
    "level": 3
   },
@@ -1780,7 +1780,7 @@
   {
    "skill": "num-rationalize",
    "text": "Simplify 1/√2",
-   "answer": "1√2/2",
+   "answer": "√2/2",
    "level": 2
   },
   {
@@ -1791,7 +1791,7 @@
   },
   {
    "skill": "expr-poly-standard-form",
-   "text": "Simplify 5x − 5 + 3x² + 1x",
+   "text": "Simplify 5x − 5 + 3x² + x",
    "answer": "3x² + 6x − 5",
    "level": 1
   },
@@ -1821,13 +1821,13 @@
   },
   {
    "skill": "expr-poly-standard-form",
-   "text": "Simplify 1 + −2x − 3x² + 4x² − 4",
+   "text": "Simplify 1 − 2x − 3x² + 4x² − 4",
    "answer": "x² − 2x − 3",
    "level": 3
   },
   {
    "skill": "expr-poly-standard-form",
-   "text": "Simplify 5x + 7 + 3x² + 1x",
+   "text": "Simplify 5x + 7 + 3x² + x",
    "answer": "3x² + 6x + 7",
    "level": 1
   },
@@ -1899,7 +1899,7 @@
   },
   {
    "skill": "expr-mult-monomials",
-   "text": "Simplify 5x³ · −5x²",
+   "text": "Simplify 5x³ · (−5x²)",
    "answer": "−25x^5",
    "level": 2
   },
@@ -1923,7 +1923,7 @@
   },
   {
    "skill": "expr-mult-monomials",
-   "text": "Simplify 3x³ · −4x²",
+   "text": "Simplify 3x³ · (−4x²)",
    "answer": "−12x^5",
    "level": 2
   },
@@ -2463,37 +2463,37 @@
   },
   {
    "skill": "expr-exp-rewrite",
-   "text": "Simplify 5³ · 5^1",
+   "text": "Simplify 5³ · 5",
    "answer": "625",
    "level": 1
   },
   {
    "skill": "expr-exp-rewrite",
-   "text": "Simplify 3² · 3^1 · 3²",
+   "text": "Simplify 3² · 3 · 3²",
    "answer": "243",
    "level": 2
   },
   {
    "skill": "expr-exp-rewrite",
-   "text": "Simplify 3^1 · 3³",
+   "text": "Simplify 3 · 3³",
    "answer": "81",
    "level": 1
   },
   {
    "skill": "expr-exp-rewrite",
-   "text": "Simplify 2^1 · 2^1 · 2^1",
+   "text": "Simplify 2 · 2 · 2",
    "answer": "8",
    "level": 2
   },
   {
    "skill": "expr-exp-rewrite",
-   "text": "Simplify 3² · 3^1",
+   "text": "Simplify 3² · 3",
    "answer": "27",
    "level": 1
   },
   {
    "skill": "expr-exp-rewrite",
-   "text": "Simplify 5^1 · 5^1 · 5^1",
+   "text": "Simplify 5 · 5 · 5",
    "answer": "125",
    "level": 2
   },
@@ -2505,7 +2505,7 @@
   },
   {
    "skill": "expr-exp-rewrite",
-   "text": "Simplify 5² · 5^1",
+   "text": "Simplify 5² · 5",
    "answer": "125",
    "level": 1
   },
@@ -2795,7 +2795,7 @@
   },
   {
    "skill": "func-evaluate",
-   "text": "Evaluate 3x² + 1x for x = −2",
+   "text": "Evaluate 3x² + x for x = −2",
    "answer": "10",
    "level": 3
   },
@@ -2807,7 +2807,7 @@
   },
   {
    "skill": "func-evaluate",
-   "text": "Evaluate 2x² + 1x for x = −4",
+   "text": "Evaluate 2x² + x for x = −4",
    "answer": "28",
    "level": 3
   },
@@ -4833,7 +4833,7 @@
   },
   {
    "skill": "num-accuracy",
-   "text": "Solve x^2 = 35. Round to the nearest hundredth.",
+   "text": "Solve x² = 35. Round to the nearest hundredth.",
    "answer": "x ≈ ±5.92",
    "level": 3
   },

@@ -383,7 +383,7 @@
       return { problem: 'Solve ' + a + '(x + ' + b + ') = ' + c, steps: [a + 'x + ' + (a * b) + ' = ' + c, a + 'x = ' + (c - a * b), 'x = ' + x0], point: { key: 'why-distribute', params: { a: a, b: b, ab: a * b } } };
     },
     'combine-like-terms': function (r) {
-      var a = pick([2, 3, 4, 5], r), b = pick([1, 2, 3], r), c = pick([1, 2, 3, 4, 5], r), x0 = pick([1, 2, 3, 4], r), d = (a + b) * x0 + c;
+      var a = pick([2, 3, 4, 5], r), b = pick([2, 3, 4], r), c = pick([1, 2, 3, 4, 5], r), x0 = pick([1, 2, 3, 4], r), d = (a + b) * x0 + c;   // never 1x (review 4b-10)
       return { problem: 'Solve ' + a + 'x + ' + b + 'x + ' + c + ' = ' + d, steps: [(a + b) + 'x + ' + c + ' = ' + d, (a + b) + 'x = ' + (d - c), 'x = ' + x0], point: { key: 'why-combine', params: { a: a, b: b, s: a + b } } };
     },
     'undo-add-sub': function (r) {

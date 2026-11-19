@@ -360,7 +360,7 @@ Each practice problem is tagged with the skill it exists to practice (main skill
 | Simplify 5(4x − 4)<br><sub>`pool-found-distribute-5`</sub> | Distribute a positive number over a sum or difference <sub>`found-distribute`</sub> | — |  |
 | Simplify 5(x + 4) + 6<br><sub>`pool-found-distribute-6`</sub> | Distribute a positive number over a sum or difference <sub>`found-distribute`</sub> | — |  |
 | Rows of plants (word problem)<br><sub>`pool-found-distribute-7`</sub> | Distribute a positive number over a sum or difference <sub>`found-distribute`</sub> | — |  |
-| Simplify 5(x + 1) + 1x<br><sub>`pool-found-distribute-8`</sub> | Distribute a positive number over a sum or difference <sub>`found-distribute`</sub> | — |  |
+| Simplify 5(x + 1) + x<br><sub>`pool-found-distribute-8`</sub> | Distribute a positive number over a sum or difference <sub>`found-distribute`</sub> | — |  |
 | Simplify 4(4x + 5) + 3(x + 5)<br><sub>`pool-found-distribute-9`</sub> | Distribute a positive number over a sum or difference <sub>`found-distribute`</sub> | — |  |
 | A gift card (word problem)<br><sub>`pool-found-distribute-negative-1`</sub> | Distribute a negative number over a sum or difference <sub>`found-distribute-negative`</sub> | — |  |
 | Simplify −6(x + 6)<br><sub>`pool-found-distribute-negative-2`</sub> | Distribute a negative number over a sum or difference <sub>`found-distribute-negative`</sub> | — |  |
@@ -421,7 +421,7 @@ Each practice problem is tagged with the skill it exists to practice (main skill
 | Solve 3x + 4x = 21<br><sub>`pool-lin-combine-first-3`</sub> | Solve a linear equation that needs like terms combined first <sub>`lin-combine-first`</sub> | — |  |
 | Two shifts (word problem)<br><sub>`pool-lin-combine-first-4`</sub> | Solve a linear equation that needs like terms combined first <sub>`lin-combine-first`</sub> | — |  |
 | Solve 9x + 9 − 7x = 13<br><sub>`pool-lin-combine-first-5`</sub> | Solve a linear equation that needs like terms combined first <sub>`lin-combine-first`</sub> | — |  |
-| Solve 9 = 3x + 1 + 1x<br><sub>`pool-lin-combine-first-6`</sub> | Solve a linear equation that needs like terms combined first <sub>`lin-combine-first`</sub> | — |  |
+| Solve 9 = 3x + 1 + x<br><sub>`pool-lin-combine-first-6`</sub> | Solve a linear equation that needs like terms combined first <sub>`lin-combine-first`</sub> | — |  |
 | A garden fence (word problem)<br><sub>`pool-lin-combine-first-7`</sub> | Solve a linear equation that needs like terms combined first <sub>`lin-combine-first`</sub> | — |  |
 | Solve 4 + 3x + 8 = 27<br><sub>`pool-lin-combine-first-8`</sub> | Solve a linear equation that needs like terms combined first <sub>`lin-combine-first`</sub> | — |  |
 | Solve 2 − 3x + 5 = 5x − 25<br><sub>`pool-lin-combine-first-9`</sub> | Solve a linear equation that needs like terms combined first <sub>`lin-combine-first`</sub> | — |  |
@@ -459,7 +459,7 @@ Each practice problem is tagged with the skill it exists to practice (main skill
 | Solve 4(x + 2) = 4x + 8<br><sub>`pool-lin-special-cases-5`</sub> | Recognize a linear equation with no solution or infinitely many solutions <sub>`lin-special-cases`</sub> | — |  |
 | Solve 3(x + 6) = 3x + 7<br><sub>`pool-lin-special-cases-6`</sub> | Recognize a linear equation with no solution or infinitely many solutions <sub>`lin-special-cases`</sub> | — |  |
 | Two tanks, same rate (word problem)<br><sub>`pool-lin-special-cases-7`</sub> | Recognize a linear equation with no solution or infinitely many solutions <sub>`lin-special-cases`</sub> | — |  |
-| Solve 2(x + 2) + 2 = 2(1x + 3)<br><sub>`pool-lin-special-cases-8`</sub> | Recognize a linear equation with no solution or infinitely many solutions <sub>`lin-special-cases`</sub> | — |  |
+| Solve 2(x + 2) + 2 = 2(x + 3)<br><sub>`pool-lin-special-cases-8`</sub> | Recognize a linear equation with no solution or infinitely many solutions <sub>`lin-special-cases`</sub> | — |  |
 | Solve 2(x − 5) + 2 = 2x − 5<br><sub>`pool-lin-special-cases-9`</sub> | Recognize a linear equation with no solution or infinitely many solutions <sub>`lin-special-cases`</sub> | — |  |
 | Weekly allowance (word problem)<br><sub>`pool-lin-justify-steps-1`</sub> | Justify each step of solving an equation with a property <sub>`lin-justify-steps`</sub> | — |  |
 | Solve x − 5 = 17<br><sub>`pool-lin-justify-steps-2`</sub> | Justify each step of solving an equation with a property <sub>`lin-justify-steps`</sub> | — |  |
@@ -543,8 +543,8 @@ Each practice problem is tagged with the skill it exists to practice (main skill
 | Simplify 4√12<br><sub>`pool-num-simplify-sqrt-8`</sub> | Simplify the square root of a whole number <sub>`num-simplify-sqrt`</sub> | — |  |
 | Simplify 3√32<br><sub>`pool-num-simplify-sqrt-9`</sub> | Simplify the square root of a whole number <sub>`num-simplify-sqrt`</sub> | — |  |
 | Two boards end to end (word problem)<br><sub>`pool-num-add-sub-radicals-1`</sub> | Add and subtract square roots <sub>`num-add-sub-radicals`</sub> | — |  |
-| Simplify 7√7 + 1√7<br><sub>`pool-num-add-sub-radicals-2`</sub> | Add and subtract square roots <sub>`num-add-sub-radicals`</sub> | — |  |
-| Simplify 7√5 − 1√5<br><sub>`pool-num-add-sub-radicals-3`</sub> | Add and subtract square roots <sub>`num-add-sub-radicals`</sub> | — |  |
+| Simplify 7√7 + √7<br><sub>`pool-num-add-sub-radicals-2`</sub> | Add and subtract square roots <sub>`num-add-sub-radicals`</sub> | — |  |
+| Simplify 7√5 − √5<br><sub>`pool-num-add-sub-radicals-3`</sub> | Add and subtract square roots <sub>`num-add-sub-radicals`</sub> | — |  |
 | Ribbon cut off (word problem)<br><sub>`pool-num-add-sub-radicals-4`</sub> | Add and subtract square roots <sub>`num-add-sub-radicals`</sub> | — |  |
 | Simplify √20 + 2√5<br><sub>`pool-num-add-sub-radicals-5`</sub> | Add and subtract square roots <sub>`num-add-sub-radicals`</sub> | — |  |
 | Simplify √45 + 5√5<br><sub>`pool-num-add-sub-radicals-6`</sub> | Add and subtract square roots <sub>`num-add-sub-radicals`</sub> | — |  |
@@ -577,7 +577,7 @@ Each practice problem is tagged with the skill it exists to practice (main skill
 | Simplify 5x + 6 + x² − 3x + x²<br><sub>`pool-expr-poly-standard-form-6`</sub> | Write a polynomial in standard form and name its parts <sub>`expr-poly-standard-form`</sub> | — |  |
 | Pieces of a floor plan (word problem)<br><sub>`pool-expr-poly-standard-form-7`</sub> | Write a polynomial in standard form and name its parts <sub>`expr-poly-standard-form`</sub> | — |  |
 | Simplify 4 + x − 2x² + 5x² − 1<br><sub>`pool-expr-poly-standard-form-8`</sub> | Write a polynomial in standard form and name its parts <sub>`expr-poly-standard-form`</sub> | — |  |
-| Simplify 9 + −5x − 4x² + 3x² − 9<br><sub>`pool-expr-poly-standard-form-9`</sub> | Write a polynomial in standard form and name its parts <sub>`expr-poly-standard-form`</sub> | — |  |
+| Simplify 9 − 5x − 4x² + 3x² − 9<br><sub>`pool-expr-poly-standard-form-9`</sub> | Write a polynomial in standard form and name its parts <sub>`expr-poly-standard-form`</sub> | — |  |
 | Two gardens (word problem)<br><sub>`pool-expr-add-sub-poly-1`</sub> | Add and subtract polynomials <sub>`expr-add-sub-poly`</sub> | — |  |
 | Simplify (2x² − x − 2) + (4x² − 3x + 5)<br><sub>`pool-expr-add-sub-poly-2`</sub> | Add and subtract polynomials <sub>`expr-add-sub-poly`</sub> | — |  |
 | Simplify (3x² + 5x − 7) + (2x² + 3x − 1)<br><sub>`pool-expr-add-sub-poly-3`</sub> | Add and subtract polynomials <sub>`expr-add-sub-poly`</sub> | — |  |
@@ -591,8 +591,8 @@ Each practice problem is tagged with the skill it exists to practice (main skill
 | Simplify (3x)(3x³)<br><sub>`pool-expr-mult-monomials-2`</sub> | Multiply monomials using the product rule <sub>`expr-mult-monomials`</sub> | — |  |
 | Simplify (4x)(4x³)<br><sub>`pool-expr-mult-monomials-3`</sub> | Multiply monomials using the product rule <sub>`expr-mult-monomials`</sub> | — |  |
 | Rows of pixels (word problem)<br><sub>`pool-expr-mult-monomials-4`</sub> | Multiply monomials using the product rule <sub>`expr-mult-monomials`</sub> | — |  |
-| Simplify 2x³ · −2x³<br><sub>`pool-expr-mult-monomials-5`</sub> | Multiply monomials using the product rule <sub>`expr-mult-monomials`</sub> | — |  |
-| Simplify 4x⁴ · −5x<br><sub>`pool-expr-mult-monomials-6`</sub> | Multiply monomials using the product rule <sub>`expr-mult-monomials`</sub> | — |  |
+| Simplify 2x³ · (−2x³)<br><sub>`pool-expr-mult-monomials-5`</sub> | Multiply monomials using the product rule <sub>`expr-mult-monomials`</sub> | — |  |
+| Simplify 4x⁴ · (−5x)<br><sub>`pool-expr-mult-monomials-6`</sub> | Multiply monomials using the product rule <sub>`expr-mult-monomials`</sub> | — |  |
 | A prism (word problem)<br><sub>`pool-expr-mult-monomials-7`</sub> | Multiply monomials using the product rule <sub>`expr-mult-monomials`</sub> | — |  |
 | Simplify (2x)(4x³)(−2x)<br><sub>`pool-expr-mult-monomials-8`</sub> | Multiply monomials using the product rule <sub>`expr-mult-monomials`</sub> | — |  |
 | Simplify (2x)(2x²)(−x)<br><sub>`pool-expr-mult-monomials-9`</sub> | Multiply monomials using the product rule <sub>`expr-mult-monomials`</sub> | — |  |
@@ -696,10 +696,10 @@ Each practice problem is tagged with the skill it exists to practice (main skill
 | Factor (x + 2)² + 6(x + 2) + 5<br><sub>`pool-expr-factor-structure-8`</sub> | Factor by treating x² (or another expression) as one quantity <sub>`expr-factor-structure`</sub> | — |  |
 | Factor (x + 4)² + 5(x + 4) + 6<br><sub>`pool-expr-factor-structure-9`</sub> | Factor by treating x² (or another expression) as one quantity <sub>`expr-factor-structure`</sub> | — |  |
 | Doubling (word problem)<br><sub>`pool-expr-exp-rewrite-1`</sub> | Rewrite an exponential expression using exponent rules <sub>`expr-exp-rewrite`</sub> | — |  |
-| Simplify 2² · 2^1<br><sub>`pool-expr-exp-rewrite-2`</sub> | Rewrite an exponential expression using exponent rules <sub>`expr-exp-rewrite`</sub> | — |  |
+| Simplify 2² · 2<br><sub>`pool-expr-exp-rewrite-2`</sub> | Rewrite an exponential expression using exponent rules <sub>`expr-exp-rewrite`</sub> | — |  |
 | Simplify 2³ · 2²<br><sub>`pool-expr-exp-rewrite-3`</sub> | Rewrite an exponential expression using exponent rules <sub>`expr-exp-rewrite`</sub> | — |  |
 | Rounds of doubling (word problem)<br><sub>`pool-expr-exp-rewrite-4`</sub> | Rewrite an exponential expression using exponent rules <sub>`expr-exp-rewrite`</sub> | — |  |
-| Simplify 2^1 · 2² · 2^1<br><sub>`pool-expr-exp-rewrite-5`</sub> | Rewrite an exponential expression using exponent rules <sub>`expr-exp-rewrite`</sub> | — |  |
+| Simplify 2 · 2² · 2<br><sub>`pool-expr-exp-rewrite-5`</sub> | Rewrite an exponential expression using exponent rules <sub>`expr-exp-rewrite`</sub> | — |  |
 | Simplify (2³)²<br><sub>`pool-expr-exp-rewrite-6`</sub> | Rewrite an exponential expression using exponent rules <sub>`expr-exp-rewrite`</sub> | — |  |
 | Undoing some doublings (word problem)<br><sub>`pool-expr-exp-rewrite-7`</sub> | Rewrite an exponential expression using exponent rules <sub>`expr-exp-rewrite`</sub> | — |  |
 | Simplify 2³/2²<br><sub>`pool-expr-exp-rewrite-8`</sub> | Rewrite an exponential expression using exponent rules <sub>`expr-exp-rewrite`</sub> | — |  |
@@ -1117,7 +1117,7 @@ Each practice problem is tagged with the skill it exists to practice (main skill
 | Solve 2.4x = 8. Round to the nearest hundredth.<br><sub>`pool-num-accuracy-5`</sub> | Choose a sensible level of accuracy when reporting an answer <sub>`num-accuracy`</sub> | — |  |
 | Simplify 2.5 · 6 ÷ 7. Round to the nearest hundredth.<br><sub>`pool-num-accuracy-6`</sub> | Choose a sensible level of accuracy when reporting an answer <sub>`num-accuracy`</sub> | — |  |
 | A square patio (word problem)<br><sub>`pool-num-accuracy-7`</sub> | Choose a sensible level of accuracy when reporting an answer <sub>`num-accuracy`</sub> | — |  |
-| Solve x^2 = 20. Round to the nearest hundredth.<br><sub>`pool-num-accuracy-8`</sub> | Choose a sensible level of accuracy when reporting an answer <sub>`num-accuracy`</sub> | — |  |
+| Solve x² = 20. Round to the nearest hundredth.<br><sub>`pool-num-accuracy-8`</sub> | Choose a sensible level of accuracy when reporting an answer <sub>`num-accuracy`</sub> | — |  |
 | Simplify (−1 + √(1 + 28)) ÷ 2. Round to the nearest hundredth.<br><sub>`pool-num-accuracy-9`</sub> | Choose a sensible level of accuracy when reporting an answer <sub>`num-accuracy`</sub> | — |  |
 | Is 5.5 − 3.65 rational or irrational?<br><sub>`pool-num-classify-sum-product-1`</sub> | Classify a sum or product of rational and irrational numbers <sub>`num-classify-sum-product`</sub> | — |  |
 | Is 1/2 + 3 rational or irrational?<br><sub>`pool-num-classify-sum-product-2`</sub> | Classify a sum or product of rational and irrational numbers <sub>`num-classify-sum-product`</sub> | — |  |

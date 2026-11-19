@@ -446,6 +446,68 @@ unitSkills.forEach((skill) => {
 });
 Object.keys(TEMPLATES.dropped).forEach((id) => { if (!EX.skills[id] && !(EX.dropped || []).some((d) => d.skill === id)) examplesDropped.push({ skill: id, reason: TEMPLATES.dropped[id] }); });
 
+// ---------------------------------------------------------------- written forms (review 4b-10)
+// A template that writes a drawn number straight into its text can make forms no textbook writes. tidyMath writes a
+// coefficient of 1 as the bare letter, root or group (1x → x, −1x → −x, 1√7 → √7, −1(3x − 3) → −(3x − 3), 1(5) → 5),
+// "+ −2x" as "− 2x", a negative factor after "·" in parentheses ("· (−5x²)"), "^1" as nothing and "^2", "^3" as "²",
+// "³". A word is never touched ("1st"): the letter after a 1 must stand alone. It runs on what was kept, AFTER every
+// draw, so every keep-or-draw-again decision (and with it every later draw) is the one made on the template's own text;
+// each record is checked again by the engine as tidied and keeps the template's own text when that check differs. A line
+// that then only repeats the line before is left out (the planted line moves with it).
+function tidyMath(s) {
+  if (typeof s !== 'string') return s;
+  return s
+    .replace(/(^|[\s(=+·−-])1\((−?\d+(?:\.\d+)?)\)/g, '$1$2')
+    .replace(/(^|[\s(=+·−-])1(?=[a-zσ](?![a-zA-Záéíóúñ])|√|\()/g, '$1')
+    .replace(/\+ −(?=[\da-z√(])/g, '− ')
+    .replace(/· −([^\s·)]+)/g, '· (−$1)')
+    .replace(/\^1(?![\d.])/g, '')
+    .replace(/\^2(?![\d.])/g, '²')
+    .replace(/\^3(?![\d.])/g, '³');
+}
+// the lines tidied, a line equal to the one before left out; `at` follows a planted line index
+function tidyLines(list, plant) {
+  const out = [];
+  let at = plant;
+  (list || []).forEach((l, i) => {
+    const t = tidyMath(l);
+    if (out.length && norm(out[out.length - 1]) === norm(t)) { if (at != null && i <= plant) at--; return; }
+    out.push(t);
+  });
+  return { out, at };
+}
+const tidyKept = { problems: 0, items: 0, examples: 0, refused: [] };
+pool.forEach((p, i) => {
+  const c = { story: p.story && tidyMath(p.story), storyEs: p.storyEs && tidyMath(p.storyEs), target: p.target && tidyMath(p.target), text: p.text && tidyMath(p.text), solution: tidyLines(p.solution).out, sample: tidyLines(p.sample, p.plant).out };
+  if (JSON.stringify([c.story, c.storyEs, c.target, c.text, c.solution, c.sample]) === JSON.stringify([p.story, p.storyEs, p.target, p.text, p.solution, p.sample])) return;
+  if (!c.story) { delete c.story; delete c.storyEs; delete c.target; } else delete c.text;
+  const v = verify(c, false);
+  if (!v.ok || v.named !== p.named) { tidyKept.refused.push(p.id + ': ' + (v.why || 'the engine names ' + v.named)); return; }
+  ['story', 'storyEs', 'target', 'text'].forEach((k) => { if (c[k] != null) p[k] = c[k]; });
+  if (p.textEs) p.textEs = tidyMath(p.textEs);
+  p.solution = c.solution; p.sample = c.sample; p.plant = v.plant;
+  tidyKept.problems++;
+});
+items.forEach((it) => {
+  const text = tidyMath(it.text), answer = tidyMath(it.answer);
+  if (text === it.text && answer === it.answer) return;
+  const r = S.check(text, [answer]);
+  if (!r.ok || r.firstWrong >= 0 || r.state !== 'complete') { tidyKept.refused.push('item ' + it.text); return; }
+  it.text = text; it.answer = answer; if (it.textEs) it.textEs = tidyMath(it.textEs); if (it.story) { it.story = tidyMath(it.story); it.storyEs = tidyMath(it.storyEs); }
+  tidyKept.items++;
+});
+Object.keys(examplesPool).forEach((id) => examplesPool[id].forEach((ex, k) => {
+  const problem = tidyMath(ex.problem), steps = [];
+  ex.steps.forEach((st) => { const line = tidyMath(st.line); if (steps.length && norm(steps[steps.length - 1].line) === norm(line)) return; steps.push(Object.assign({}, st, { line })); });
+  if (problem === ex.problem && JSON.stringify(steps) === JSON.stringify(ex.steps)) return;
+  // a step whose shape changed ("−1(3x − 3)" is now "−(3x − 3)") gets shapeWhy's sentence for its new shape
+  steps.forEach((st, i) => { const sw = shapeWhy(i ? steps[i - 1].line : body(problem), st.line, st.move); if (sw) { st.why = sw.en; st.whyEs = sw.es; } });
+  const lines = steps.map((st) => st.line), es = ex.problemEs ? null : X.esProblem(problem);
+  if (!S.verifyExample(problem, lines).ok || (es && es !== problem && !S.verifyExample(es, lines).ok)) { tidyKept.refused.push('example ' + id + ' ' + ex.level); return; }
+  examplesPool[id][k] = Object.assign({}, ex, { problem, steps });
+  tidyKept.examples++;
+}));
+
 // ---------------------------------------------------------------- output
 const poolOut = { _about: 'Generated practice problems (small steps, section 5) for every unit: node scripts/content-gen.js writes this file from scripts/content-templates*.js and verifies every problem with the engine (the solution finishes step by step; the sample is flagged exactly at its planted line, `plant`, with the mistake `mistake`; `named` is what the engine calls it). Original problems, not copied from any exam or book. Loaded by src/problems.js after the hand-written bank, each marked pool: true; the page keeps them behind "More practice". Checked by test/content.js. Do not edit by hand: change a template and rerun.', seed: SEED, problems: pool };
 fs.writeFileSync(path.join(ROOT, 'data', 'problems-pool.json'), JSON.stringify(poolOut, null, 1) + '\n');
@@ -527,5 +589,6 @@ fs.writeFileSync(path.join(ROOT, 'docs', 'content-report.md'), md);
   fs.mkdirSync(path.join(ROOT, 'content'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'content', 'REPORT.md'), out);
 }
+console.log(`content-gen: written forms tidied in ${tidyKept.problems} problems, ${tidyKept.items} items and ${tidyKept.examples} examples` + (tidyKept.refused.length ? `; kept as written (the engine reads the tidied form differently): ${tidyKept.refused.join('; ')}` : ''));
 console.log(`content-gen: ${pool.length} problems (${totals.words} stories), ${items.length} items, ${Object.keys(examplesPool).length * 3} generated examples, ${dropped.length} candidates dropped (${impossibleCount} for a negative length, time or count), ${none.length} skills with nothing; moves: ${Object.keys(byMove).join(', ')}`);
 report.forEach((r) => { if (r.total && (r.total < 9 || r.words < WORDS || r.levels.some((k) => k < PER_LEVEL) || r.items < ITEMS || (r.examples || 0) < EXAMPLES)) console.log('  short: ' + r.id + ' levels ' + r.levels.join('/') + ' words ' + r.words + ' items ' + r.items + ' examples ' + (r.examples || 0)); });

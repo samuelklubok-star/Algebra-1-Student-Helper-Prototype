@@ -182,6 +182,14 @@ Object.keys(T.en).filter((k) => /^(nx-|why-|copy-|keys-)/.test(k)).forEach((k) =
   const P4 = S.analyzeProblem('Evaluate 3x + 2 for x = 4'), ex4 = ST.example(ST.plan(P4, null, {}), P4, 3);
   ok(ex4 && /^Evaluate /.test(ex4.problem) && ex4.point.key === 'why-substitute', `the Evaluate substitution example stays an Evaluate problem (${ex4 && ex4.problem})`);
 }
+// a template example never writes a coefficient of 1 ("4x + 1x"; review 4b-10, 2-14)
+{
+  const P = S.analyzeProblem('Solve 3x + 5x + 4 = 20'), pl = ST.plan(P, null, {});
+  const seen = [];
+  for (let sd = 1; sd <= 300; sd++) { const ex = ST.example(pl, P, sd); if (ex) seen.push([ex.problem].concat(ex.steps).join(' | ')); }
+  const one = seen.filter((t) => /(^|[^\d.])1[a-z]\b/.test(t));
+  ok(seen.length > 0 && !one.length, `the combine-like-terms example never writes 1x (${seen.length} seeds; ${one.slice(0, 2).join(' / ')})`);
+}
 // function notation (extension 12): a graph phrase has no move to plan, and no line of any kind crashes the planner
 {
   const Pc = S.analyzeProblem('g(x) = f(x + 2). How does the graph of g compare to the graph of f?');

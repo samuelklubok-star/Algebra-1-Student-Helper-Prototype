@@ -10,7 +10,7 @@
  */
 'use strict';
 const H = require('./content-templates.js').helpers;
-const { M, n, ri, pick, nz, gcd, fr, tm, lin, dec, story, SUP } = H;
+const { M, n, ri, pick, nz, gcd, fr, tm, lin, dec, story, SUP, plural } = H;
 const T = {};
 const dropped = {
   'num-accuracy': 'Rounding and "about" answers are what the skill is, and the engine compares values exactly (proposed extension 8).',
@@ -724,7 +724,7 @@ T['expr-exp-rewrite'] = [
   } },
   { name: 'doubling twice', level: 1, topic: 'word', word: true, moves: ['exponent-rule', 'power'], make(r) {
     const e1 = ri(r, 2, 4), e2 = ri(r, 1, 3); if (e1 + e2 === e1 * e2) return null;
-    return numStory('Doubling', 'Duplicar', `A number of cells doubles ${e1} times, then ${e2} more times. Write 2${POW(e1)} · 2${POW(e2)} as one power, then as a number.`, `Una cantidad de células se duplica ${e1} veces y luego ${e2} veces más. Escribe 2${POW(e1)} · 2${POW(e2)} como una sola potencia y luego como número.`, `Simplify 2${POW(e1)} · 2${POW(e2)}`, [`2${POW(e1 + e2)}`, n(Math.pow(2, e1 + e2))], [`2${POW(e1 * e2)}`, n(Math.pow(2, e1 * e2))], 'exponent-rules');
+    return numStory('Doubling', 'Duplicar', `A number of cells doubles ${e1} times, then ${e2} more ${plural(e2, 'time', 'times')}. Write 2${POW(e1)} · 2${POW(e2)} as one power, then as a number.`, `Una cantidad de células se duplica ${e1} veces y luego ${e2} ${plural(e2, 'vez', 'veces')} más. Escribe 2${POW(e1)} · 2${POW(e2)} como una sola potencia y luego como número.`, `Simplify 2${POW(e1)} · 2${POW(e2)}`, [`2${POW(e1 + e2)}`, n(Math.pow(2, e1 + e2))], [`2${POW(e1 * e2)}`, n(Math.pow(2, e1 * e2))], 'exponent-rules');
   } },
   { name: 'tripling rounds', level: 2, topic: 'word', word: true, moves: ['exponent-rule', 'power'], make(r) {
     const e1 = ri(r, 3, 4);
@@ -732,7 +732,7 @@ T['expr-exp-rewrite'] = [
   } },
   { name: 'halving back', level: 3, topic: 'word', word: true, moves: ['exponent-rule', 'power'], make(r) {
     const e2 = ri(r, 1, 3), e1 = e2 + ri(r, 2, 4);
-    return numStory('Undoing some doublings', 'Deshacer algunas duplicaciones', `A count reached 2${POW(e1)} by doubling, then was halved ${e2} times. Write 2${POW(e1)}/2${POW(e2)} as one power, then as a number.`, `Una cantidad llegó a 2${POW(e1)} duplicándose y luego se redujo a la mitad ${e2} veces. Escribe 2${POW(e1)}/2${POW(e2)} como una sola potencia y luego como número.`, `Simplify 2${POW(e1)}/2${POW(e2)}`, [`2${POW(e1 - e2)}`, n(Math.pow(2, e1 - e2))], [`2${POW(e1 + e2)}`, n(Math.pow(2, e1 + e2))], 'exponent-rules');
+    return numStory('Undoing some doublings', 'Deshacer algunas duplicaciones', `A count reached 2${POW(e1)} by doubling, then was halved ${e2} ${plural(e2, 'time', 'times')}. Write 2${POW(e1)}/2${POW(e2)} as one power, then as a number.`, `Una cantidad llegó a 2${POW(e1)} duplicándose y luego se redujo a la mitad ${e2} ${plural(e2, 'vez', 'veces')}. Escribe 2${POW(e1)}/2${POW(e2)} como una sola potencia y luego como número.`, `Simplify 2${POW(e1)}/2${POW(e2)}`, [`2${POW(e1 - e2)}`, n(Math.pow(2, e1 - e2))], [`2${POW(e1 + e2)}`, n(Math.pow(2, e1 + e2))], 'exponent-rules');
   } }
 ];
 

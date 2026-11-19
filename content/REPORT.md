@@ -880,8 +880,8 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - 16√18 (multiply-signed: Multiply or divide numbers that may be negative. / Multiplica o divide números que pueden ser negativos.)
   - 48√2 (square-root: Find the number that squares to this one. / Busca el número que al cuadrado da este.)
 - **num-mult-div-radicals**, harder: Simplify √3(√27 + 1)
-  - √81 + 1√3 (distribute: Multiply the term in front by every term inside the parentheses. / Multiplica el término de afuera por cada término de adentro del paréntesis.)
-  - 9 + 1√3 (square-root: Find the number that squares to this one. / Busca el número que al cuadrado da este.)
+  - √81 + √3 (distribute: Multiply the term in front by every term inside the parentheses. / Multiplica el término de afuera por cada término de adentro del paréntesis.)
+  - 9 + √3 (square-root: Find the number that squares to this one. / Busca el número que al cuadrado da este.)
 - **num-rationalize**, easy: Simplify 10/√5
   - 10√5/5 (multiply-signed: Multiply or divide numbers that may be negative. / Multiplica o divide números que pueden ser negativos.)
   - 2√5 (square-root: Find the number that squares to this one. / Busca el número que al cuadrado da este.)
@@ -904,7 +904,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - 5x² − 3x + 12 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
 - **expr-mult-monomials**, easy: Simplify (5x³)(3x²)
   - 15x^5 (exponent-rule: Add, subtract or multiply the exponents, the way the rule says. / Suma, resta o multiplica los exponentes, como dice la regla.)
-- **expr-mult-monomials**, typical: Simplify 3x² · −5x
+- **expr-mult-monomials**, typical: Simplify 3x² · (−5x)
   - −15x³ (exponent-rule: Add, subtract or multiply the exponents, the way the rule says. / Suma, resta o multiplica los exponentes, como dice la regla.)
 - **expr-mult-monomials**, harder: Simplify (2x)(2x³)(−2x)
   - (4x⁴)(−2x) (exponent-rule: Add, subtract or multiply the exponents, the way the rule says. / Suma, resta o multiplica los exponentes, como dice la regla.)
@@ -989,25 +989,24 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **expr-factor-structure**, harder: Factor (x + 2)² + 9(x + 2) + 20
   - (x + 2 + 4)(x + 2 + 5) (factor: Write the expression as a product. / Escribe la expresión como un producto.)
   - (x + 6)(x + 7) (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
-- **expr-exp-rewrite**, easy: Simplify 2^1 · 2³
+- **expr-exp-rewrite**, easy: Simplify 2 · 2³
   - 2⁴ (exponent-rule: Add, subtract or multiply the exponents, the way the rule says. / Suma, resta o multiplica los exponentes, como dice la regla.)
   - 16 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
 - **expr-exp-rewrite**, typical: Simplify (3³)²
   - 3^6 (exponent-rule: Add, subtract or multiply the exponents, the way the rule says. / Suma, resta o multiplica los exponentes, como dice la regla.)
   - 729 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
-- **expr-exp-rewrite**, harder: Simplify 3²/3^1
-  - 3^1 (exponent-rule: Add, subtract or multiply the exponents, the way the rule says. / Suma, resta o multiplica los exponentes, como dice la regla.)
-  - 3 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+- **expr-exp-rewrite**, harder: Simplify 3²/3
+  - 3 (exponent-rule: Add, subtract or multiply the exponents, the way the rule says. / Suma, resta o multiplica los exponentes, como dice la regla.)
 - **sys-substitution**, easy: Solve the system: y = x + 3 and x + 2y = 21
-  - 1x + 2(x + 3) = 21 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - x + 2(x + 3) = 21 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 3x + 6 = 21 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
   - 3x = 15 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
   - x = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
-  - y = 1(5) + 3 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - y = 5 + 3 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - y = 8 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
 - **sys-substitution**, typical: Solve the system: y = 3x − 3 and 4x − y = 8
-  - 4x − 1(3x − 3) = 8 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 4x − 3x + 3 = 8 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - 4x − (3x − 3) = 8 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 4x − 3x + 3 = 8 (distribute: A minus sign in front of the parentheses changes the sign of every term inside. / Un signo menos delante del paréntesis cambia el signo de cada término de adentro.)
   - x + 3 = 8 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
   - x = 5 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
   - y = 3(5) − 3 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
@@ -1023,9 +1022,8 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **sys-elimination**, easy: Solve the system: x + y = 4 and 2x − y = 14
   - 3x = 18 (add-equations: Line up the terms and add or subtract so one letter cancels. / Alinea los términos y suma o resta para que una letra se cancele.)
   - x = 6 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
-  - 1(6) + 1y = 4 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 1y = −2 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - y = −2 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - 6 + y = 4 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - y = −2 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
 - **sys-elimination**, typical: Solve the system: 2x + 2y = 16 and 2x + 4y = 24
   - 2y = 8 (add-equations: Line up the terms and add or subtract so one letter cancels. / Alinea los términos y suma o resta para que una letra se cancele.)
   - y = 4 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
@@ -1119,8 +1117,8 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **func-piecewise**, typical: Evaluate 5x − 4 for x = 6
   - 5(6) − 4 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 26 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **func-piecewise**, harder: Simplify 5 + 1(5 − 1)
-  - 5 + 1(4) (compare: Look at two values or features and say how they differ. / Mira dos valores o características y di en qué se diferencian.)
+- **func-piecewise**, harder: Simplify 5 + (5 − 1)
+  - 5 + 4 (compare: Look at two values or features and say how they differ. / Mira dos valores o características y di en qué se diferencian.)
   - 9 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
 - **linf-slope-points**, easy: Simplify (21 − 1)/(5 − 1)
   - 20/4 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
@@ -1485,7 +1483,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **num-accuracy**, typical: Simplify 2.75 · 8 ÷ 6. Round to the nearest hundredth.
   - 22 ÷ 6 (multiply-signed: Multiply or divide numbers that may be negative. / Multiplica o divide números que pueden ser negativos.)
   - 3.67 (simplify-number: Keep every digit until here, then round once to the place the problem asks for. / Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.)
-- **num-accuracy**, harder: Solve x^2 = 12. Round to the nearest hundredth.
+- **num-accuracy**, harder: Solve x² = 12. Round to the nearest hundredth.
   - x = ±√12 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
   - x ≈ ±3.46 (simplify-number: Keep every digit until here, then round once to the place the problem asks for. / Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.)
 - **expr-interpret-context**, easy: A pottery class costs 5k + 16 dollars for k classes. What does 16 mean? (A) the fee paid once to sign up (B) the cost for each class you take (C) the total cost after one class (D) the number of classes you take [es] Un curso de cerámica cuesta 5k + 16 dólares por k clases. ¿Qué significa 16? (A) la cuota que se paga una vez al inscribirse (B) el costo de cada clase que tomas (C) el costo total después de una clase (D) el número de clases que tomas [key A] [skill expr-interpret-context] [tag B rate-start-swap]
@@ -1797,7 +1795,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - s ≈ 4.8 (simplify-number: Keep every digit until here, then round once to the place the problem asks for. / Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.)
 - **stat-std-dev**, typical: Find the sample standard deviation of 21, 12, 22, 6, 15, 17. Round to the nearest hundredth.
   - mean = 15.5 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
-  - s^2 = 177.5/5 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - s² = 177.5/5 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
   - s ≈ 5.96 (simplify-number: Keep every digit until here, then round once to the place the problem asks for. / Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.)
 - **stat-std-dev**, harder: Find the sample standard deviation of 17, 13, 13, 24, 35, 34, 18. Round to the nearest hundredth.
   - 17 + 13 + 13 + 24 + 35 + 34 + 18 = 154 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)

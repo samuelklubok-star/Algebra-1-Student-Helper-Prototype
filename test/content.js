@@ -271,6 +271,20 @@ console.log(`  units: ${unitSkills.length} skills, ${complete} complete, ${[...d
   console.log(`  meaning questions: ${n} (${JSON.stringify(keyAt)} keys by letter; the key is the longest choice in ${lengthMarks.longest} and the shortest in ${lengthMarks.shortest} of ${lengthMarks.total} lists)`);
 }
 
+// ---------------------------------------------------------------- written forms (review 4b-10)
+// what a student reads (a problem, a story, a worked line, a check-up item and its answer, an example) never writes a
+// coefficient of 1 (1x, −1x, 1√7, 1(…)), "+ −2x", a negative factor after "·" with no parentheses, "^1" or "^2" (a
+// planted sample is a student's own work and may)
+{
+  const odd = /(^|[\s(=+·−-])1(?:[a-zσ](?![a-zA-Záéíóúñ])|√|\()|\+ −[\da-z√(]|· −|\^[12](?![\d.])/;
+  const bad = [];
+  const look = (where, s) => { if (typeof s === 'string' && odd.test(s)) bad.push(where + ': ' + s); };
+  POOL.problems.forEach((p) => { ['text', 'textEs', 'target', 'story', 'storyEs'].forEach((k) => look(p.id, p[k])); (p.solution || []).forEach((l) => look(p.id, l)); });
+  ITEMS.items.forEach((it) => { look('item ' + it.skill, it.text); look('item ' + it.skill, it.answer); look('item ' + it.skill, it.story); });
+  Object.keys(EXP.skills).forEach((id) => EXP.skills[id].forEach((ex) => { look('example ' + id, ex.problem); ex.steps.forEach((st) => look('example ' + id, st.line)); }));
+  ok(!bad.length, `no generated text writes 1x, "+ −", "· −", ^1 or ^2 (${bad.length}: ${bad.slice(0, 4).join('; ')})`);
+}
+
 // ---------------------------------------------------------------- the whole skill (review 4a-12)
 // "mean and median" asks a median too (practice and check-up), the piecewise stories leave the choice of the rule to the
 // student, and the easy fractions include unlike bottoms: each served first in its level (the page serves a skill's
