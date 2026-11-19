@@ -1032,33 +1032,49 @@
   ];
   // what a key writes: the "or" key writes " or " on every page (it shows "o" in Spanish), the word the engine reads
   function keyText(k) { return k[1]; }
-  // the math keyboard: on a phone the first keys (steps-config keyboard.first) show, the rest behind "More keys"
-  function renderKeys() {
-    var box = clear($('keys')), first = NXC.keyboard.first || [];
-    box.classList.toggle('is-open', !!state.keysOpen);
+  // the math keyboard, one builder for every answer box (the sheet, the check-up, "Find the mistake", the "Quick
+  // review"): on a phone the first keys (steps-config keyboard.first) show, the rest behind "More keys" (o.more, its id).
+  // o.open: the rest shown; o.disabled: no key writes; o.insert(text): what a key does; o.toggle(): "More keys".
+  function mathKeys(box, o) {
+    var first = NXC.keyboard.first || [];
+    box.classList.toggle('is-open', !!o.open);
     KEYS.forEach(function (k) {
       var label = k[0] === 'key-or' ? t('key-or') : k[0];
       var b = h('button', { type: 'button', class: 'key' + (first.indexOf(k[0]) >= 0 ? ' key--first' : ' key--more'), 'aria-label': t('key-insert', { k: label }) }, label);
-      b.disabled = whichPickerUp();   // "Which move comes first?": no key writes into line 1 before the move is picked
+      b.disabled = !!o.disabled;
       b.addEventListener('mousedown', function (e) { e.preventDefault(); });
-      b.addEventListener('click', function () { insertAtCaret(keyText(k)); });
+      b.addEventListener('click', function () { o.insert(keyText(k)); });
       box.appendChild(b);
     });
-    var more = h('button', { type: 'button', class: 'key keys-toggle', id: 'keys-more', 'aria-expanded': state.keysOpen ? 'true' : 'false', 'aria-controls': 'keys' }, t(state.keysOpen ? 'keys-fewer' : 'keys-more'));
+    var more = h('button', { type: 'button', class: 'key keys-toggle', id: o.more, 'aria-expanded': o.open ? 'true' : 'false', 'aria-controls': box.id }, t(o.open ? 'keys-fewer' : 'keys-more'));
     more.addEventListener('mousedown', function (e) { e.preventDefault(); });
-    more.addEventListener('click', function () { state.keysOpen = !state.keysOpen; renderKeys(); $('keys-more').focus(); });
+    more.addEventListener('click', o.toggle);
     box.appendChild(more);
+    return box;
   }
-  function insertAtCaret(text) {
-    var i = Math.min(state.focusIndex, state.lines.length - 1);
-    var el = $('line-' + i);
-    if (!el || el.disabled) return;
+  // a key's text written into a text box at its caret (over the selection), the caret after it
+  function writeAtCaret(el, text) {
     var start = el.selectionStart == null ? el.value.length : el.selectionStart;
     var end = el.selectionEnd == null ? start : el.selectionEnd;
     el.value = el.value.slice(0, start) + text + el.value.slice(end);
     var pos = start + text.length;
     el.focus();
     try { el.setSelectionRange(pos, pos); } catch (e) { /* ignore */ }
+  }
+  function renderKeys() {
+    mathKeys(clear($('keys')), {
+      more: 'keys-more', open: !!state.keysOpen,
+      disabled: whichPickerUp(),   // "Which move comes first?": no key writes into line 1 before the move is picked
+      insert: insertAtCaret,
+      toggle: function () { state.keysOpen = !state.keysOpen; renderKeys(); $('keys-more').focus(); }
+    });
+  }
+  // the sheet's keys go through onLineInput like typing (it turns <= into ≤ and marks the work changed)
+  function insertAtCaret(text) {
+    var i = Math.min(state.focusIndex, state.lines.length - 1);
+    var el = $('line-' + i);
+    if (!el || el.disabled) return;
+    writeAtCaret(el, text);
     onLineInput(i, el);
   }
 
@@ -5027,32 +5043,18 @@
   }
   // the answer box's phone keys ("More keys"), as on the Practice tab: the first keys, the rest behind the toggle
   function qcKeys() {
-    var box = h('div', { class: 'keys qc-keys' + (tree.qcKeysOpen ? ' is-open' : ''), id: 'qc-keys', role: 'group', 'aria-label': t('aria-keys') }), first = NXC.keyboard.first || [];
-    KEYS.forEach(function (k) {
-      var label = k[0] === 'key-or' ? t('key-or') : k[0];
-      var b = h('button', { type: 'button', class: 'key' + (first.indexOf(k[0]) >= 0 ? ' key--first' : ' key--more'), 'aria-label': t('key-insert', { k: label }) }, label);
-      b.addEventListener('mousedown', function (e) { e.preventDefault(); });
-      b.addEventListener('click', function () {
-        var el = $('qc-answer');
-        if (!el) return;
-        var a0 = el.selectionStart == null ? el.value.length : el.selectionStart, b0 = el.selectionEnd == null ? a0 : el.selectionEnd;
-        el.value = el.value.slice(0, a0) + keyText(k) + el.value.slice(b0);
-        el.focus();
-        try { el.setSelectionRange(a0 + keyText(k).length, a0 + keyText(k).length); } catch (e) { /* fine */ }
-      });
-      box.appendChild(b);
+    var box = h('div', { class: 'keys qc-keys', id: 'qc-keys', role: 'group', 'aria-label': t('aria-keys') });
+    return mathKeys(box, {
+      more: 'qc-keys-more', open: !!tree.qcKeysOpen,
+      insert: function (text) { var el = $('qc-answer'); if (el) writeAtCaret(el, text); },
+      toggle: function () {
+        tree.qcKeysOpen = !tree.qcKeysOpen;
+        var el = $('qc-answer'), typed = el ? el.value : '';
+        renderQuick(false);
+        if ($('qc-answer')) $('qc-answer').value = typed;
+        if ($('qc-keys-more')) $('qc-keys-more').focus();
+      }
     });
-    var more = h('button', { type: 'button', class: 'key keys-toggle', id: 'qc-keys-more', 'aria-expanded': tree.qcKeysOpen ? 'true' : 'false', 'aria-controls': 'qc-keys' }, t(tree.qcKeysOpen ? 'keys-fewer' : 'keys-more'));
-    more.addEventListener('mousedown', function (e) { e.preventDefault(); });
-    more.addEventListener('click', function () {
-      tree.qcKeysOpen = !tree.qcKeysOpen;
-      var el = $('qc-answer'), typed = el ? el.value : '';
-      renderQuick(false);
-      if ($('qc-answer')) $('qc-answer').value = typed;
-      if ($('qc-keys-more')) $('qc-keys-more').focus();
-    });
-    box.appendChild(more);
-    return box;
   }
   function qcAnswer(notSure) {
     var Gq = tree.qc, s = Gq && Gq.st.screen, input = $('qc-answer');
@@ -6391,25 +6393,12 @@
   }
   // the math keys for the fix box: the sheet's own keys, writing into this box
   function fmKeys(input) {
-    var box = h('div', { class: 'keys find-keys' + (FMS.keysOpen ? ' is-open' : ''), id: 'find-keys', role: 'group', 'aria-label': t('aria-keys') }), first = NXC.keyboard.first || [];
-    KEYS.forEach(function (k) {
-      var label = k[0] === 'key-or' ? t('key-or') : k[0];
-      var b = h('button', { type: 'button', class: 'key' + (first.indexOf(k[0]) >= 0 ? ' key--first' : ' key--more'), 'aria-label': t('key-insert', { k: label }) }, label);
-      b.addEventListener('mousedown', function (e) { e.preventDefault(); });
-      b.addEventListener('click', function () {
-        var start = input.selectionStart == null ? input.value.length : input.selectionStart, end = input.selectionEnd == null ? start : input.selectionEnd;
-        input.value = input.value.slice(0, start) + keyText(k) + input.value.slice(end);
-        input.focus();
-        try { input.setSelectionRange(start + keyText(k).length, start + keyText(k).length); } catch (e) { /* ignore */ }
-        FMS.fix = input.value;
-      });
-      box.appendChild(b);
+    var box = h('div', { class: 'keys find-keys', id: 'find-keys', role: 'group', 'aria-label': t('aria-keys') });
+    return mathKeys(box, {
+      more: 'find-keys-more', open: !!FMS.keysOpen,
+      insert: function (text) { writeAtCaret(input, text); FMS.fix = input.value; },
+      toggle: function () { FMS.keysOpen = !FMS.keysOpen; FMS.fix = input.value; fmRender('#find-keys-more'); }
     });
-    var more = h('button', { type: 'button', class: 'key keys-toggle', id: 'find-keys-more', 'aria-expanded': FMS.keysOpen ? 'true' : 'false', 'aria-controls': 'find-keys' }, t(FMS.keysOpen ? 'keys-fewer' : 'keys-more'));
-    more.addEventListener('mousedown', function (e) { e.preventDefault(); });
-    more.addEventListener('click', function () { FMS.keysOpen = !FMS.keysOpen; FMS.fix = input.value; fmRender('#find-keys-more'); });
-    box.appendChild(more);
-    return box;
   }
   // the topic: the round under way, or the list of the skills the rules offer
   function renderFind(body) {
@@ -6848,30 +6837,16 @@
   }
   // the answer box's phone keys, as in the check-up: the first keys, the rest behind "More keys"
   function rvKeys() {
-    var box = h('div', { class: 'keys rv-keys' + (RVS.keysOpen ? ' is-open' : ''), id: 'rv-keys', role: 'group', 'aria-label': t('aria-keys') }), first = NXC.keyboard.first || [];
-    KEYS.forEach(function (k) {
-      var label = k[0] === 'key-or' ? t('key-or') : k[0];
-      var b = h('button', { type: 'button', class: 'key' + (first.indexOf(k[0]) >= 0 ? ' key--first' : ' key--more'), 'aria-label': t('key-insert', { k: label }) }, label);
-      b.addEventListener('mousedown', function (e) { e.preventDefault(); });
-      b.addEventListener('click', function () {
-        var el = $('rv-answer');
-        if (!el) return;
-        var a0 = el.selectionStart == null ? el.value.length : el.selectionStart, b0 = el.selectionEnd == null ? a0 : el.selectionEnd;
-        el.value = el.value.slice(0, a0) + keyText(k) + el.value.slice(b0);
-        el.focus();
-        try { el.setSelectionRange(a0 + keyText(k).length, a0 + keyText(k).length); } catch (e) { /* fine */ }
-      });
-      box.appendChild(b);
+    var box = h('div', { class: 'keys rv-keys', id: 'rv-keys', role: 'group', 'aria-label': t('aria-keys') });
+    return mathKeys(box, {
+      more: 'rv-keys-more', open: !!RVS.keysOpen,
+      insert: function (text) { var el = $('rv-answer'); if (el) writeAtCaret(el, text); },
+      toggle: function () {
+        RVS.keysOpen = !RVS.keysOpen;
+        reviewRender(false);
+        if ($('rv-keys-more')) $('rv-keys-more').focus();
+      }
     });
-    var more = h('button', { type: 'button', class: 'key keys-toggle', id: 'rv-keys-more', 'aria-expanded': RVS.keysOpen ? 'true' : 'false', 'aria-controls': 'rv-keys' }, t(RVS.keysOpen ? 'keys-fewer' : 'keys-more'));
-    more.addEventListener('mousedown', function (e) { e.preventDefault(); });
-    more.addEventListener('click', function () {
-      RVS.keysOpen = !RVS.keysOpen;
-      reviewRender(false);
-      if ($('rv-keys-more')) $('rv-keys-more').focus();
-    });
-    box.appendChild(more);
-    return box;
   }
   // ---- drawing: one box, in the place the review has (the other places stay empty)
   function reviewRender(focus) {
