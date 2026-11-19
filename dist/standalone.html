@@ -35522,7 +35522,7 @@ StepCheckBoot.add("app.js", (function () {
       onclick: function () { ssTeacherToggle(!SSN.teacher); } }, t('ho-show')));
     acts.appendChild(ssBtn('ss-close', 'btn--primary', t('ss-close-btn'), ssClose));
     stage.appendChild(acts);
-    if (SSN.teacher) { var hc = hoCard({ id: 'ho-card-ss', close: function () { ssTeacherToggle(false); } }); if (hc) stage.appendChild(hc); }
+    if (SSN.teacher) { var hc = hoCard({ id: 'ho-card-ss' }); if (hc) stage.appendChild(hc); }
   }
   function ssTeacherToggle(open) {
     SSN.teacher = open;

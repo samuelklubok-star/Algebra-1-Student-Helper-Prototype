@@ -7179,7 +7179,9 @@
       onclick: function () { ssTeacherToggle(!SSN.teacher); } }, t('ho-show')));
     acts.appendChild(ssBtn('ss-close', 'btn--primary', t('ss-close-btn'), ssClose));
     stage.appendChild(acts);
-    if (SSN.teacher) { var hc = hoCard({ id: 'ho-card-ss', close: function () { ssTeacherToggle(false); } }); if (hc) stage.appendChild(hc); }
+    // no Close of its own: "Show your teacher" (aria-expanded) puts it away, and a second "Close" beside the session's own
+    // would leave the student guessing which one closes what (review 11-4)
+    if (SSN.teacher) { var hc = hoCard({ id: 'ho-card-ss' }); if (hc) stage.appendChild(hc); }
   }
   function ssTeacherToggle(open) {
     SSN.teacher = open;

@@ -7034,6 +7034,42 @@ async function fixes2026Look(browser) {
     ok('11-1 grid' + (opt.dark ? ' (dark)' : ' (360 px)') + ': the x-axis numbers stay centered under their marks', g.xs.length > 0 && g.xs.every((x) => x.cs === 'middle'));
     await ctx.close();
   }
+  // 11-4: after "Show your teacher" on the session's closing screen there is one Close (the session's), not two
+  for (const lang of ['', '?lang=es']) {
+    const { page, ctx } = await newPage(browser, { viewport: { width: 360, height: 800 }, mock: true, mode: 'quick', query: lang });
+    await page.click('#ss-checkup');
+    await page.waitForSelector('#qc-stop');
+    await page.click('#qc-stop');
+    if (await page.$('#qc-go')) await page.click('#qc-go'); else { await page.click('#view-tab-practice'); await page.click('#ss-start'); }
+    await page.waitForSelector('#ss-step-title');
+    const ssNow = () => page.evaluate(() => { const tt = document.getElementById('ss-step-title'); return { step: tt ? tt.dataset.step : null, key: tt ? tt.dataset.key : null, lines: Array.from(document.querySelectorAll('.line-input')).map((x) => x.value) }; });
+    for (let i = 0; i < 14; i++) {
+      const v = await ssNow();
+      if (!v.step || v.step === 'done') break;
+      if (v.step === 'learn') { await page.click('#ss-learn-go'); await page.waitForFunction((k) => { const tt = document.getElementById('ss-step-title'); return !tt || tt.dataset.step !== 'learn'; }); continue; }
+      const sol = await page.evaluate((k) => { const p = window.StepCheckData.problems.find((x) => x.id === k || ('problem:' + x.id) === k); return p ? p.solution : null; }, v.key);
+      if (!sol) break;
+      if (v.step === 'exit') { const sb = await page.$('#ss-sure button'); if (sb) await sb.click(); }
+      const start = v.lines[0] && v.lines[0] === sol[0] ? 1 : 0;
+      for (let k = start; k < sol.length; k++) { if (!(await page.$('#line-' + k))) await page.click('#btn-add'); await page.fill('#line-' + k, sol[k]); }
+      await page.click('#btn-check');
+      await page.waitForSelector('#ss-finish, #ss-next-fb, #ss-next');
+      if (await page.$('#ss-finish')) { await page.click('#ss-finish'); break; }
+      const before = v.key;
+      await page.click((await page.$('#ss-next-fb')) ? '#ss-next-fb' : '#ss-next');
+      await page.waitForFunction((k) => { const tt = document.getElementById('ss-step-title'); return !tt || tt.dataset.key !== k || tt.dataset.step === 'done'; }, before);
+    }
+    await page.waitForSelector('#ss-teacher');
+    await page.click('#ss-teacher');
+    await page.waitForSelector('#ho-card-ss');
+    const btns = await page.$$eval('#ss-box button', (bs) => bs.filter((b) => b.checkVisibility()).map((b) => ({ id: b.id, text: b.textContent.trim() })));
+    const closes = btns.filter((b) => /^(Close|Cerrar)$/.test(b.text));
+    ok('11-4 session closing' + (lang ? ' (es)' : '') + ': with the teacher card open there is one Close, the session\'s', closes.length === 1 && closes[0].id === 'ss-close', JSON.stringify(closes));
+    const exp = await page.$eval('#ss-teacher', (b) => b.getAttribute('aria-expanded') + ' ' + b.getAttribute('aria-controls'));
+    await page.click('#ss-teacher');
+    ok('11-4 session closing' + (lang ? ' (es)' : '') + ': "Show your teacher" opens and closes the card (aria-expanded, aria-controls)', exp === 'true ho-card-ss' && !(await page.$('#ho-card-ss')) && await page.$eval('#ss-teacher', (b) => b.getAttribute('aria-expanded') === 'false' && document.activeElement === b), exp);
+    await ctx.close();
+  }
 }
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)
