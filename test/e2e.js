@@ -7398,6 +7398,28 @@ async function fixes2026A11y(browser) {
     ok('a11y 10-12: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 10-13: on a laptop the world map's region cards sit in tiers (Ground work at the bottom, the top tier last), and Tab
+  // follows them: bottom tier up, left to right within a tier. Before the fix Tab went in the branch order, so Systems
+  // (second tier) came before Functions (first tier) and Quadratics (right) before Data and statistics (left).
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#view-tree .te-board .te-card');
+    const cards = await page.$$eval('#view-tree .te-board .te-card', (bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return { u: b.dataset.unit, x: Math.round(r.left), y: Math.round(r.top), vis: b.checkVisibility() }; }));
+    const bad = [];
+    for (let i = 1; i < cards.length; i++) {
+      const a = cards[i - 1], b = cards[i];
+      if (b.y > a.y + 2 || (Math.abs(b.y - a.y) <= 2 && b.x < a.x)) bad.push(a.u + '(' + a.x + ',' + a.y + ') > ' + b.u + '(' + b.x + ',' + b.y + ')');
+    }
+    ok('a11y 10-13: the world map\'s 11 region cards come in the order they are drawn (bottom tier up, left to right)', cards.length === 11 && cards.every((c) => c.vis) && bad.length === 0, bad.join(' | ') || JSON.stringify(cards));
+    // and Tab really walks them in that order
+    await page.focus('#view-tree .te-board .te-card');
+    const walked = [];
+    for (let i = 0; i < 11; i++) { walked.push(await page.evaluate(() => document.activeElement.dataset.unit || document.activeElement.id)); if (i < 10) await tabKey(page); }
+    ok('a11y 10-13: Tab walks the region cards in that same order', walked.join() === cards.map((c) => c.u).join(), walked.join(' > '));
+    ok('a11y 10-13: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // look: one block per fix of the "look" group (E2E_ONLY=fixes-look runs it alone)
