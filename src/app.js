@@ -1574,8 +1574,7 @@
     // (a meaning question, Part 4 review: its own skill first, never the tag's home skill's worked example)
     var pk = exampleFor((inIs(r) ? [r.problem.interpret.skill] : [state.look && state.look.skill, D.skillOfMistake(m.id)]).filter(function (x) { return x; }).concat(attemptSkills()));
     if (pk) {
-      var ex3 = pk.items[pk.at];
-      exampleLog(pk.skill);
+      var ex3 = pk.items[pk.at];   // logged for the tutor view where the hint lands (requestHint), never here (a language switch calls this again)
       return { level: 3, kind: 'example', source: 'built-in', text: '', example: { problem: ex3.problem, steps: EXM.lines(ex3), rich: ex3, skill: pk.skill } };
     }
     return {
@@ -1774,6 +1773,8 @@
       H.loading = false; H.ctl = null;
       if (!item) item = builtInHint(level);
       H.items.push(item); H.level = level;
+      // the tutor view's worked examples: counted once, when the example lands (setLang redraws it with builtInHint)
+      if (item.kind === 'example' && item.source === 'built-in' && item.example && item.example.skill) exampleLog(item.example.skill);
       noteHelp('hint-' + level, !!(opts && opts.asked));
       if (opts && opts.asked) hoHintLanded();   // the rapid-hints interval starts when the hint is on screen (Part 2, item 1)
       // the highest hint the student asked for (not hint 1 opening by itself on a check): the practice path's moves

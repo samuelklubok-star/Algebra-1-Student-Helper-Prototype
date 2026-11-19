@@ -7346,6 +7346,31 @@ async function fixes2026Teachers(browser) {
     ok('12-8: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 14a-2: switching the language redraws the built-in hints; the worked example the student saw is still counted once
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#btn-check');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+    await page.waitForSelector('[data-fk="hint-1"]');
+    await page.click('[data-fk="still-stuck"]');
+    await page.waitForSelector('[data-fk="hint-2"]');
+    await page.click('text=Show me a similar example');
+    await page.waitForSelector('[data-fk="hint-3"]');
+    const exLine = async () => {
+      await page.click('#view-tab-tree');
+      await page.check('#tree-tutor');
+      const s = await page.evaluate(() => { const hs = Array.from(document.querySelectorAll('#tree-tutor-summary h4')).filter((x) => x.textContent === 'Worked examples this visit, by skill')[0]; return hs ? hs.nextElementSibling.textContent : null; });
+      await page.uncheck('#tree-tutor');
+      await page.click('#view-tab-practice');
+      return s;
+    };
+    const before = await exLine();
+    await page.click('#lang-toggle'); await page.click('#lang-toggle');
+    const after = await exLine();
+    ok('14a-2: the tutor view counts the one worked example once ("(1)"), before and after two language switches', /\(1\)$/.test(before || '') && after === before, before + ' / ' + after);
+    ok('14a-2: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // errors: one block per fix of the "errors" group (E2E_ONLY=fixes-errors runs it alone)

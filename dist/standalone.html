@@ -30704,7 +30704,6 @@ StepCheckBoot.add("app.js", (function () {
     var pk = exampleFor((inIs(r) ? [r.problem.interpret.skill] : [state.look && state.look.skill, D.skillOfMistake(m.id)]).filter(function (x) { return x; }).concat(attemptSkills()));
     if (pk) {
       var ex3 = pk.items[pk.at];
-      exampleLog(pk.skill);
       return { level: 3, kind: 'example', source: 'built-in', text: '', example: { problem: ex3.problem, steps: EXM.lines(ex3), rich: ex3, skill: pk.skill } };
     }
     return {
@@ -30890,6 +30889,7 @@ StepCheckBoot.add("app.js", (function () {
       H.loading = false; H.ctl = null;
       if (!item) item = builtInHint(level);
       H.items.push(item); H.level = level;
+      if (item.kind === 'example' && item.source === 'built-in' && item.example && item.example.skill) exampleLog(item.example.skill);
       noteHelp('hint-' + level, !!(opts && opts.asked));
       if (opts && opts.asked) hoHintLanded();
       if (opts && opts.asked && state.attempt && state.attempt.key === H.key) state.attempt.hintTop = Math.max(state.attempt.hintTop || 0, level);
