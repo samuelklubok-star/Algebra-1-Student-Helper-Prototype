@@ -7,12 +7,14 @@
   --margin-rule: #eba3a3;
   --ink: #17202c;
   --ink-2: #4c5868;
-  --ink-3: #727e8e;
+  --ink-3: #5f6b7c;   /* 5.4:1 on --sheet, 4.8:1 on --desk, 4.6:1 on --pen-soft: small words need 4.5:1 */
   --pen: #2445c4;
   --pen-ink: #ffffff;
   --pen-soft: #e7edfd;
   --mark: #f5cf2e;
   --mark-soft: #fff4c2;
+  /* dark text on the yellow --mark: the same in light and dark (the yellow stays light in both) */
+  --on-mark: #17202c;
   --ok: #1b7a45;
   --ok-soft: #e2f3e9;
   --warn: #b3412a;
@@ -99,7 +101,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .class-form input { flex: 1 1 9rem; min-width: 0; border: 1px solid var(--rule); border-radius: var(--radius); padding: .5rem .7rem; background: var(--sheet); font-size: 1.05rem; letter-spacing: .1em; text-transform: uppercase; }
 
 /* ---------------------------------------------------------------- panels */
-.panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; box-shadow: var(--shadow); padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+/* --panel-pad: the panel's padding, also read by a bar that runs edge to edge inside it (.te-panel__top) */
+.panel { --panel-pad: 1.25rem; background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; box-shadow: var(--shadow); padding: var(--panel-pad); display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
 .step-title { display: flex; align-items: center; gap: .6rem; font-size: 1.2rem; font-weight: 700; }
 .step-no { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--ink); color: var(--sheet); font-size: .95rem; flex: none; }
 
@@ -114,6 +117,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .problem-btn { text-align: left; border: 1px solid var(--rule); background: var(--sheet); border-radius: var(--radius); padding: .65rem .8rem; cursor: pointer; min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .problem-btn:hover { border-color: var(--ink-3); }
 .problem-btn[aria-pressed="true"] { border-color: var(--pen); background: var(--pen-soft); box-shadow: inset 0 0 0 1px var(--pen); }
+.problem-btn__skill { display: block; margin-top: .2rem; font-size: .85em; color: var(--ink-2); }
 .custom { display: flex; flex-direction: column; gap: .5rem; }
 .custom-row { display: flex; gap: .5rem; flex-wrap: wrap; }
 .custom-row input { flex: 1 1 14rem; min-width: 0; border: 1px solid var(--rule); border-radius: var(--radius); padding: .6rem .75rem; background: var(--sheet); font-size: 1.05rem; }
@@ -172,7 +176,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 /* section 1: the look-again mark (the line as typed, the part that went wrong under a wavy line) */
 .look-line { grid-column: 2 / 4; padding: 0 .75rem .35rem; font-size: 1.05rem; font-variant-numeric: tabular-nums; color: var(--ink-2); overflow-wrap: anywhere; white-space: pre-wrap; }
 .look-mark { background: var(--mark-soft); color: var(--ink); border-radius: 3px; padding: 0 .12em; text-decoration: underline wavy var(--warn); text-decoration-thickness: 2px; text-underline-offset: .22em; text-decoration-skip-ink: none; }
-.look-mark::before { content: '▸'; color: var(--warn); font-size: .8em; margin-right: .1em; }
+.look-mark::before { content: '▸'; content: '▸' / ''; color: var(--warn); font-size: .8em; margin-right: .1em; }
 .row.is-after { box-shadow: inset 4px 0 0 var(--rule); }
 .row.is-after .mark { color: var(--ink-3); }
 .row.is-after .row-note { font-family: var(--font-hand); font-size: 1.2rem; color: var(--ink-3); line-height: 1.1; }
@@ -227,10 +231,17 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .btn[disabled] { opacity: .5; cursor: not-allowed; }
 .btn--primary { background: var(--pen); color: var(--pen-ink); font-size: 1.05rem; padding: .75rem 1.35rem; }
 .btn--primary:hover:not([disabled]) { filter: brightness(1.08); }
+/* the keyboard ring sits 2 px outside a filled blue button, on the page: ink, so it is never the button's own blue */
+.btn--primary:focus-visible { outline-color: var(--ink); }
 .btn--ghost { align-self: flex-start; background: transparent; border-color: var(--rule); color: var(--ink); }
 .btn--ghost:hover:not([disabled]) { border-color: var(--ink-3); }
 .btn--quiet { background: transparent; color: var(--ink-2); padding: .45rem .7rem; }
 .btn--quiet:hover:not([disabled]) { color: var(--ink); background: var(--pen-soft); }
+/* pressed: a tap shows at once that it was heard (hover never fires on a phone); the Regents choices only darken (nothing moves there) */
+.btn:active:not([disabled]), .tab:active, .view-tab:active, .problem-btn:active, button.find-choice:active:not([aria-disabled="true"]), .rg-choice:active:not([aria-disabled="true"]) { filter: brightness(.94); }
+@media (prefers-reduced-motion: no-preference) {
+  .btn:active:not([disabled]), .tab:active, .view-tab:active, .problem-btn:active, button.find-choice:active:not([aria-disabled="true"]) { transform: translateY(1px); }
+}
 .check-row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
 .check-hint { font-size: .9rem; color: var(--ink-3); }
 
@@ -238,6 +249,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .photo { display: flex; flex-direction: column; gap: .6rem; border: 1px dashed var(--rule); border-radius: var(--radius); padding: .85rem; }
 .photo-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .photo-row input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+/* the file input is hidden; its label (the button you see) carries the keyboard ring */
+.photo-row:has(> input[type="file"]:focus-visible) > label { outline: 3px solid var(--pen); outline-offset: 2px; }
 .photo-thumb { max-width: 100%; max-height: 14rem; border-radius: 8px; border: 1px solid var(--rule); object-fit: contain; align-self: flex-start; }
 .photo-status { font-size: .92rem; color: var(--ink-2); }
 .photo-status.is-error { color: var(--warn); font-weight: 700; }
@@ -305,6 +318,15 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .teacher-link { align-self: flex-start; color: var(--pen); font-weight: 700; text-underline-offset: .2em; }
 .teacher-toggle { display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; color: var(--ink); cursor: pointer; align-self: flex-start; }
 .teacher-toggle input { width: 1.1rem; height: 1.1rem; accent-color: var(--pen); }
+/* touch screens: every tap target is at least 44 px (rule 6). The topic pills, the math keys under the sheet, the
+   language button, the quiet sheet buttons, the footer's summaries, the teacher-view switch and the row's delete button
+   were 23 to 42 px tall; a mouse keeps the smaller look. */
+@media (pointer: coarse) {
+  .tab, .lang-btn, .btn, .teacher-toggle { min-height: 44px; }
+  .key { height: auto; min-height: 44px; min-width: 44px; }
+  .foot summary { min-height: 44px; box-sizing: border-box; padding: .6rem 0; }
+  .row-del { width: 2.75rem; height: 2.75rem; }
+}
 .teacher { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 1rem; display: flex; flex-direction: column; gap: .75rem; }
 .teacher h3 { font-size: 1.05rem; }
 .table-wrap { overflow-x: auto; }
@@ -458,7 +480,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 /* ---------------------------------------------------------------- Practice / Skill tree tabs (T1) */
 .page.is-wide { max-width: 90rem; }
 .views { display: flex; gap: .4rem; border-bottom: 1px solid var(--rule); }
-.view-tab { display: inline-flex; align-items: center; gap: .45rem; border: 1px solid transparent; border-bottom: 0; background: transparent; border-radius: 12px 12px 0 0; padding: .6rem 1.1rem; margin-bottom: -1px; font-weight: 700; font-size: 1rem; color: var(--ink-2); cursor: pointer; min-height: 44px; }
+.view-tab { display: inline-flex; align-items: center; gap: .45rem; border: 1px solid transparent; border-bottom: 0; background: transparent; border-radius: 12px 12px 0 0; padding: .6rem 1.1rem; margin-bottom: -1px; font-weight: 700; font-size: 1rem; color: var(--ink-2); cursor: pointer; min-height: 44px; text-align: start; }
 .view-tab[aria-selected="true"] { background: var(--sheet); border-color: var(--rule); color: var(--ink); box-shadow: inset 0 3px 0 var(--pen); }
 .view-tab:hover:not([aria-selected="true"]) { color: var(--ink); }
 .view-tab__icon { font-size: .9em; color: var(--pen); }
@@ -495,7 +517,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .tree-practice { margin-top: .2rem; }
 .tree-go__st { color: var(--ink-2); font-size: .85em; }
 .tree-tutor-summary { border: 1px dashed var(--ink-3); border-radius: 12px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .4rem; font-size: .92rem; }
-.tree-tutor-summary h3 { font-size: 1rem; }
+.tree-tutor-summary h3 { font-size: 1rem; scroll-margin-top: 1rem; }   /* ticking "Tutor view" scrolls to it (12-3) */
 .tree-tutor-summary h4 { font-size: .88rem; margin: .3rem 0 0; color: var(--ink-2); }
 .tree-tutor-summary ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .3rem; }
 .tree-tutor-box button { margin-top: .5rem; }
@@ -545,6 +567,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .qc-others ul { list-style: none; padding: 0; margin: .3rem 0 0; display: flex; flex-direction: column; gap: .35rem; }
 .qc-keys { display: flex; flex-wrap: wrap; gap: .35rem; }
 .qc-keys .key--more { display: none; }
+/* the check-up's "More keys" shows at every width (the sheet shows every key on a wide screen; this box only its first eight) */
+.qc-keys .keys-toggle { display: inline-flex; align-items: center; }
 .qc-keys.is-open .key--more { display: inline-flex; }
 .qc-region { margin: 0; }
 .qc-offer { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: .4rem 0 .6rem; padding: .45rem .7rem; border: 1px dashed var(--pen); border-radius: 10px; background: var(--pen-soft); }
@@ -570,31 +594,32 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .save-note:focus { outline: none; }
 /* the game layer (T5): clean shapes, words beside every number, no sound */
 .hud { border: 1px solid var(--rule); border-radius: 14px; padding: .9rem 1rem; background: var(--sheet); }
-.hud-main { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 1rem; align-items: center; }
+/* the rocket's column is wide enough for its sentences to read as two or three lines, not a narrow tower */
+.hud-main { display: grid; grid-template-columns: minmax(12rem, 20rem) minmax(0, 1fr); gap: 1rem 1.5rem; align-items: center; }
 .hud-side { display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
 .hud-stats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .95rem; color: var(--ink-2); }
 .hud-stats strong { color: var(--ink); font-size: 1.15rem; }
 .hud-icon { color: var(--pen); margin-right: .3rem; }
 .hud-ready__label { font-size: 1rem; }
-.hud-ready__bar { height: .7rem; border-radius: 999px; background: var(--grid); border: 1px solid var(--rule); overflow: hidden; max-width: 28rem; }
+.hud-ready__bar { height: .7rem; border-radius: 999px; background: var(--grid); border: 1px solid var(--ink-3); overflow: hidden; max-width: 28rem; }
 .hud-ready__bar span { display: block; height: 100%; background: var(--ok); }
 .hud-ready__note { max-width: 36rem; }
 .hud-next { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center; }
 .hud-next button { min-height: 44px; }
-.hud-rocket { display: flex; flex-direction: column; align-items: center; gap: .3rem; }
-.hud-rocket__words { font-size: .88rem; color: var(--ink-2); text-align: center; }
+.hud-rocket { display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; }
+.hud-rocket__words { font-size: .88rem; color: var(--ink-2); }
 .rocket { width: 6rem; height: auto; overflow: visible; }
-.rocket__part { fill: none; stroke: var(--rule); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.rocket__part { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .rocket__part.is-built { fill: var(--pen-soft); stroke: var(--pen); stroke-dasharray: none; stroke-width: 2; }
 .rocket__flame { fill: var(--mark); stroke: var(--warn); stroke-width: 1.5; }
 .rocket__up { fill: var(--sheet); stroke: var(--pen); stroke-width: 1.5; }
 .rocket__up--porthole-ring { fill: none; }
 .rocket__trail { fill: var(--pen-soft); stroke: var(--pen); stroke-width: 1; }
 .rocket__deco { fill: var(--pen); font-family: var(--font-body); }
-.hud-rocket__next { font-size: .82rem; color: var(--ink); text-align: center; max-width: 12rem; }
+.hud-rocket__next { font-size: .82rem; color: var(--ink); }
 .rocket-map { width: 100%; max-width: 14rem; height: auto; overflow: visible; }
-.rocket-map__line { fill: none; stroke: var(--rule); stroke-width: 1.5; }
-.rocket-map__stop { fill: var(--sheet); stroke: var(--rule); stroke-width: 1.5; }
+.rocket-map__line { fill: none; stroke: var(--ink-3); stroke-width: 1.5; }
+.rocket-map__stop { fill: var(--sheet); stroke: var(--ink-3); stroke-width: 1.5; }
 .rocket-map__stop.is-passed { fill: var(--pen); stroke: var(--pen); }
 .rocket-map__stop.is-here { fill: var(--mark); stroke: var(--warn); stroke-width: 2; }
 .rocket-map__here { fill: var(--pen); }
@@ -615,16 +640,17 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .mission--launched .mission__mark { color: var(--ok); }
 .mission--ready .mission__mark { color: var(--pen); }
 .mission__go { grid-column: 2 / 4; }
-.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .5rem; }
+.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: .5rem; }
 .tool { display: flex; gap: .6rem; align-items: flex-start; padding: .5rem .6rem; border: 1px dashed var(--rule); border-radius: 10px; color: var(--ink-2); font-size: .9rem; }
 .tool.is-earned { border-style: solid; border-color: var(--ok); background: var(--ok-soft); color: var(--ink); }
+.tool__note { display: block; margin-top: .1rem; }
 .tool__icon { flex: none; width: 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center; border: 1px solid currentColor; font-weight: 700; }
 .tree-details__nick { color: var(--ink-2); font-size: .92rem; }
 .tree-node.just-opened { animation: node-open 1.2s ease-out 1; position: relative; z-index: 2; }
 @keyframes node-open { 0% { transform: scale(.85); box-shadow: 0 0 0 0 var(--pen); } 50% { transform: scale(1.06); box-shadow: 0 0 0 8px var(--pen-soft); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .rocket--launch, .tree-node.just-opened { animation: none; } .tree-node.just-opened { outline: 3px solid var(--pen); outline-offset: 2px; } }
 @media (max-width: 30rem) { .hud-main { grid-template-columns: minmax(0, 1fr); } }
-@media (forced-colors: active) { .rocket__part.is-built { stroke: CanvasText; } .rocket__up, .rocket__trail { stroke: CanvasText; } .rocket__deco, .rocket-map__here { fill: CanvasText; } .rocket-map__stop.is-passed { fill: CanvasText; } .rocket-map__stop.is-here { stroke: Highlight; } .hud-ready__bar span { background: Highlight; } .tool.is-earned { border-color: Highlight; } }
+@media (forced-colors: active) { .rocket__part, .rocket-map__line, .rocket-map__stop { stroke: GrayText; } .rocket__part.is-built { stroke: CanvasText; } .rocket__up, .rocket__trail { stroke: CanvasText; } .rocket__deco, .rocket-map__here { fill: CanvasText; } .rocket-map__stop.is-passed { fill: CanvasText; } .rocket-map__stop.is-here { stroke: Highlight; } .hud-ready__bar span { background: Highlight; } .tool.is-earned { border-color: Highlight; } }
 @media (forced-colors: active) {
   .tree-node[aria-current="true"] { border-color: Highlight; outline: 3px solid Highlight; outline-offset: 1px; }
   .te-st-refresh .te-skill { outline: 3px dashed Highlight; outline-offset: 3px; box-shadow: none; }
@@ -633,7 +659,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 
 @media (max-width: 30rem) {
   :root { --gutter: 3rem; }
-  .panel { padding: 1rem; }
+  .panel { --panel-pad: 1rem; }
   .problem-line { font-size: 1.2rem; }
   .line-input { font-size: 1.1rem; padding-inline: .6rem; }
   .btn--primary { width: 100%; }
@@ -642,6 +668,14 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   /* the picture card: the tag above the body, so the picture gets the whole width */
   .pm, .vz { grid-template-columns: minmax(0, 1fr); }
   .pm-body { grid-column: 1; }
+  /* a hint the same way: its tag above its words, so the words and a worked solution get the whole width */
+  .hint { grid-template-columns: minmax(0, 1fr); }
+  .hint-text, .hint-src, .example { grid-column: 1; }
+  .hint-tag { padding-top: 0; }
+  /* the small words that say where the student is are read on a phone too: which hint, from where, which line */
+  .hint-tag, .hint-src { font-size: .85rem; }
+  .num { font-size: .95rem; }
+  .chip, .hud-rocket__next { font-size: .9rem; }
 }
 
 /* section 1 in forced colors: the mark keeps a visible outline */
@@ -656,12 +690,17 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .ho-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
 .ho-rows li { display: flex; flex-wrap: wrap; gap: .2rem .4rem; align-items: baseline; }
 .ho-rows .tree-go { width: auto; }
+/* the same 44 px tap target as the page's other controls (review finding 12-18; .tree-go is 36 px in the tree's drawer) */
+.ho-show, .ho-rows .tree-go { min-height: 44px; }
 .ho-row__words { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
 .ho-rows li[data-flags]:not([data-flags=""]) .tree-go { border-left: 4px solid var(--pen); }
 /* the short card (behind "Show your teacher"): at most five items, then "Details", a native <details> that starts closed */
 .ho-short { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
 .ho-short li { overflow-wrap: anywhere; }
 .ho-short li[data-item="focus"] { border-left: 4px solid var(--pen); padding-left: .5rem; }
+.ho-short .ho-line { display: block; }
+/* on a phone the card is held up to a teacher: less padding, so the lines wrap less (review finding 12-17) */
+@media (max-width: 30rem) { .ho-card { padding: .5rem .65rem; gap: .25rem; } .ho-short { gap: .25rem; } .ho-short li[data-item="focus"] { padding-left: .4rem; border-left-width: 3px; } }
 .ho-details { border-top: 1px solid var(--rule); }
 .ho-details > summary { min-height: 44px; box-sizing: border-box; padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--ink); }
 .ho-details > * + * { margin-top: .45rem; }
@@ -825,7 +864,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 /* ---------------------------------------------------------------- rewards (Part 2, item 5): the quiet line under the XP stat */
 .hud-xp-note { display: block; font-size: .8rem; line-height: 1.3; margin-top: .1rem; }
 /* ---------------------------------------------------------------- mastery within a visit (Part 2, item 4a): the smaller-step box and the marked nodes */
-.tree-status__note { font-size: .92rem; }
+.tree-status__note, .tree-status__key { font-size: .92rem; }
 .tree-stuck { margin-top: .6rem; padding: .6rem .8rem; border: 2px solid var(--pen); border-radius: var(--radius); background: var(--sheet); }
 .tree-stuck h4 { margin: 0 0 .3rem; font-size: 1rem; }
 .tree-stuck p { margin: 0 0 .4rem; }
@@ -878,6 +917,8 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 @media (max-width: 999.98px) {
   #view-tree:has(.te-body.has-panel) { padding-bottom: 56vh; }
   .te-student .te-body.has-panel { padding-bottom: 0; }
+  /* and a control reached by Tab after the drawer is scrolled to above the sheet, never under it */
+  html:has(#view-tree:not([hidden]) .te-body.has-panel) { scroll-padding-bottom: 56vh; }
 }
 /* "My own problem" (Part B): the box (typed, or a photo read by the AI coach and confirmed), the three forms the
    checker reads, and the button on the tree tab */
@@ -1012,7 +1053,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .rv-btn { min-height: 44px; display: inline-flex; align-items: center; gap: .4rem; text-align: left; align-self: flex-start; }
 .rv-btn__icon { font-weight: 700; min-width: 1.1em; text-align: center; }
 .rv-note { font-weight: 600; color: var(--ink); }
-/* the small notes sit on the tinted box: the page's grey for notes (--ink-3) is 3.5:1 there, so they take --ink-2 (6:1) */
+/* the small notes sit on the tinted box: the page's grey for notes (--ink-3) was 3.5:1 there before it was darkened; they keep --ink-2 (6:1) */
 .rv .field-note:not(.rv-note), .ss .field-note:not(.rv-note) { color: var(--ink-2); }
 .rv-verdict[data-ok="true"] .rv-verdict__icon, .rv-done-right > span:first-child { color: var(--ok); }
 .rv-xp { font-weight: 700; }
@@ -1090,6 +1131,11 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .rg-entry__icon { color: var(--pen); }
 .rg-entry__count { font-weight: 600; color: var(--ink-2); }
 .rg-entry__count::before { content: '· '; }
+/* a phone, upright or on its side: the count is a line of its own under the name, with no dot to start that line */
+@media (max-width: 40rem) {
+  .rg-entry__count { flex-basis: 100%; }
+  .rg-entry__count::before { content: none; }
+}
 .rg-entry__line { border-left: 4px solid var(--mark); padding-left: .6rem; max-width: 36rem; }
 .rg-switch { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; cursor: pointer; position: relative; font-weight: 600; }
 .rg-switch__input { position: absolute; opacity: 0; width: 2.9rem; height: 1.6rem; margin: 0; cursor: pointer; }
@@ -1098,6 +1144,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .rg-switch__input:checked + .rg-switch__track { background: var(--pen); border-color: var(--pen); }
 .rg-switch__input:checked + .rg-switch__track::after { left: calc(100% - 1.6rem + 6px); background: var(--pen-ink); }
 .rg-switch__input:focus-visible + .rg-switch__track { outline: 3px solid var(--pen); outline-offset: 3px; }
+.rg-switch__input:checked:focus-visible + .rg-switch__track { outline-color: var(--ink); }
 .rg-switch__input:disabled + .rg-switch__track { opacity: .7; }
 .rg-switch__input:checked + .rg-switch__track + .rg-switch__words::after { content: ' ✓'; }
 
@@ -1173,13 +1220,12 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .rg-end__skill { min-height: 44px; font-size: 1rem; }
 .rg-end__lines { display: flex; flex-direction: column; gap: .3rem; border-left: 4px solid var(--pen); padding-left: .7rem; }
 .rg-end__lines p:first-child { font-weight: 600; }
-.rg-end__summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; gap: .4rem; }
+.rg-end__summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; gap: .4rem; list-style: none; }
 /* the triangle is only for the eye: the second value gives it no words, so a screen reader hears "See credits by part" alone
    (a browser that does not know the "/" form keeps the first line) */
 .rg-end__summary::before { content: '▸'; content: '▸' / ''; }
 .rg-end__byparts[open] .rg-end__summary::before { content: '▾'; content: '▾' / ''; }
 .rg-end__summary::-webkit-details-marker { display: none; }
-.rg-end__summary { list-style: none; }
 .rg-end__summary:focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }
 .ho-regents { margin: .4rem 0 0; }
 .rg-tutor__table { font-size: .85rem; }

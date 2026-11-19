@@ -89,6 +89,8 @@
     // an exponent still to work out, (6 − 1) in 5(2)^(6 − 1): simplify it first (part 2: sequence and growth formulas)
     if ((m = /\^\s*(\([^()]*\))/.exec(norm)) && /[+\-*\/]/.test(m[1])) return { move: 'simplify-number', focus: span(m.index + m[0].indexOf('('), m.index + m[0].length) };
     if ((m = /(\(\s*)?-?\d+(?:\.\d+)?(\s*\))?\s*\^\s*\d+/.exec(norm))) return { move: 'power', focus: span(m.index, m.index + m[0].length) };
+    // a − (−b) or a + (−b), the whole line two signed numbers: add or subtract them (4 − (−9) becomes 4 + 9)
+    if (/^\s*-?\d+(?:\.\d+)?\s*[+\-]\s*\(\s*-\s*\d+(?:\.\d+)?\s*\)\s*$/.test(norm)) return { move: 'add-signed', focus: whole(norm) };
     // the first group with something to work out inside it, (4 − 1) in 39 + (4 − 1)(−4) (a group that is one number, (2), is skipped)
     var g = /\(([^()]*)\)/g;
     while ((m = g.exec(norm))) if (/[+\-*\/]/.test(m[1])) return { move: 'simplify-number', focus: span(m.index, m.index + m[0].length) };
@@ -453,7 +455,7 @@
     },
     'complete-square': function (r) {
       var h = pick([1, 2, 3, 4], r), k = pick([1, 4, 9, 16], r), c = k - h * h, sq = Math.round(Math.sqrt(k));
-      return { problem: 'Solve x² + ' + (2 * h) + 'x = ' + lead(c) + ' by completing the square', steps: ['x² + ' + (2 * h) + 'x + ' + (h * h) + ' = ' + k, '(x + ' + h + ')² = ' + k, 'x + ' + h + ' = ±' + sq, 'x = ' + lead(-h + sq) + ' or x = ' + lead(-h - sq)], point: { key: 'why-complete', params: { h: h, hh: h * h } } };
+      return { problem: 'Solve x² + ' + (2 * h) + 'x = ' + lead(c) + ' by completing the square', steps: ['x² + ' + (2 * h) + 'x + ' + (h * h) + ' = ' + k, '(x + ' + h + ')² = ' + k, 'x + ' + h + ' = ±' + sq, 'x = ' + lead(-h + sq) + ' or x = ' + lead(-h - sq)], point: { key: 'why-complete', params: { b: 2 * h, h: h, hh: h * h } } };
     },
     'exponent-rule': function (r) {
       var a = pick([2, 3, 4], r), b = pick([2, 3, 5], r);
@@ -1418,7 +1420,35 @@
     }
   }
 
-  return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample, families: FAMILIES, builders: Object.keys(BUILD),
+  // ------------------------------------------------------------- the example under an answer box
+  // answerLike(text) -> the example shown under the answer box of the check-up, the unlock check and the "Quick review"
+  // ("Like x = 2.5"), or null for "Your final answer". It is picked by the question's SHAPE alone (`answerLike` in
+  // src/steps-config.js, one per shape, a system's example in its own two letters), never by its answer, so a changed
+  // example can never point at the answer; an example the checker can't read for the question gives null;
+  // test/steps.js checks that no question in the bank or the check-up items has it as its finished answer.
+  function answerShape(P) {
+    var ans = String(P.answerText || '');
+    if (P.kind === 'statement') return P.topic === 'inequality' ? ((ans.match(/<=|>=|[<>≤≥]/g) || []).length > 1 ? 'compound' : 'ineq') : / or |,/.test(ans) ? 'two' : 'eq';
+    if (P.kind === 'expr') return P.verb === 'factor' ? 'factor' : P.numeric ? 'num' : P.verb === 'simplify' ? 'expr' : null;
+    if (P.kind === 'system') return 'system';
+    if (P.kind === 'vertex-point' || (P.kind === 'graph' && /^\(.*,.*\)$/.test(ans))) return 'point';
+    return null;
+  }
+  function answerLike(text) {
+    var P = null, AL = (getConfig() || {}).answerLike || {}, key, ex;
+    try { P = S.analyzeProblem(text); } catch (e) { P = null; }
+    if (!P || !P.ok) return null;
+    key = answerShape(P);
+    if (!key || typeof AL[key] !== 'string') return null;
+    var vs = P.variables || [];
+    ex = AL[key].split('{v}').join(P.variable || 'x').split('{v1}').join(vs[0] || 'x').split('{v2}').join(vs[1] || 'y');
+    // an example the checker can't read for this question is no help ("Try writing it like ..."): the plain words instead
+    var r = null;
+    try { r = S.check(text, [ex]); } catch (e) { r = null; }
+    return r && (r.state === 'wrong' || r.state === 'incomplete') ? ex : null;
+  }
+
+  return { plan: plan, menu: menu, visual: visual, example: example, families: FAMILIES, builders: Object.keys(BUILD),
     moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills,
-    readProblem: readProblem, sameProblem: sameProblem };
+    readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike };
 }));

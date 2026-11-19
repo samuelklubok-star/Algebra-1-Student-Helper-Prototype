@@ -10,6 +10,7 @@
  *  - every practice sample's planted mistake and every wrong line in test/cases.js gets a mark; how often the mark
  *    had to fall back to more than one term (a run of terms, a side or the whole line) is reported;
  *  - the marked span never holds the corrected line or the answer;
+ *  - on a planted slip of one line the mark touches the characters that differ from the solution line (a floor);
  *  - follows: every step of every practice solution follows from the one before; a planted slip doesn't; a line that
  *    continues a slip correctly does.
  */
@@ -30,7 +31,7 @@ C.steps.forEach((c) => { lines.push(c.problem); c.lines.forEach((l) => lines.pus
 D.problems.forEach((p) => (p.sample || []).concat(p.solution || []).forEach((l) => lines.push(l)));
 ['  2x+3 = 14 ', 'x² − 4 = (x-2)(x+2)', '−3x−12+2x=10', 'x ≤ −4', '1,000 + 2x', 'Answer: x = 4', '=> x = 5', '[x = 4]', '√(−4)', '2x2', '0x = -1',
   'x(x+1)', '½x + ¼', '3 ** 2', '{2x + 1} = 7', '5 ✓', 'X = 4', 'x  =  4;', '3x ≥ 9', 'a +/- b', '7∓2', 'therefore x = 2', 'y = 2 (x + 1)',
-  '1 1/2', '−2 3/4', 'x = 1 1/2 + 3', '1 1/2 + 2 1/4 = 3 3/4', '(1 1/2)x', '3 5/4', 'x 1/2'].forEach((l) => lines.push(l));
+  '1 1/2', '−2 3/4', 'x = 1½', 'x = −2¾ + 1', '3+12⅓', '1½^2', 'x = 1 1/2 + 3', '1 1/2 + 2 1/4 = 3 3/4', '(1 1/2)x', '3 5/4', 'x 1/2'].forEach((l) => lines.push(l));
 let mismatches = 0;
 lines.forEach((l) => { const M = S.normalizeMap(l); if (!M.ok || M.text !== S.normalize(l)) mismatches++; });
 ok(mismatches === 0, `normalizeMap agrees with normalize on every line (${mismatches} of ${lines.length} differ)`);
@@ -66,6 +67,9 @@ const STARTER = [
   ['distribute-negative', 'Simplify 5x − 3(x − 2)', null, '5x − 3x − 6', 'sign', '-'],
   ['distribute-negative', 'Simplify (7x + 6) − (x + 2)', null, '6x + 8', 'number', '8'],
   ['distribute-negative', 'Simplify 4x² − 3x + 2 − (x² − 5x + 6)', null, '4x² − 3x + 2 − x² − 5x + 6', 'terms', '- 5x + 6'],
+  // November 2026 review (5b-9): the run the minus did not reach is the mark even when another term could absorb the
+  // difference by changing its kind (− 6x to + 8 here): the run of flipped signs is tried before such a term
+  ['distribute-negative', 'Simplify (5x^2 - 6x - 3) - (x^2 - 3x - 4)', null, '5x^2 - 6x - 3 - x^2 - 3x - 4', 'terms', '- 3x - 4'],
   // combining unlike terms
   ['combine-unlike', 'Simplify 3x + 2', null, '5x', 'line', '5x'],
   ['combine-unlike', 'Simplify 3x + 5 − x + 2', '3x − x + 5 + 2', '9x', 'line', '9x'],
@@ -98,7 +102,27 @@ const STARTER = [
   // dropping the variable
   ['dropped-variable', 'Simplify 5x − 3x', null, '2', 'term', '2'],
   ['dropped-variable', 'Simplify 5x − 3x + 4', null, '2 + 4', 'term', '2'],
-  ['dropped-variable', 'Solve 4x + 2x = 18', null, '6 = 18', 'term', '6']
+  ['dropped-variable', 'Solve 4x + 2x = 18', null, '6 = 18', 'term', '6'],
+  // November 2026 review (5b-4): a term carried over unchanged (the x, the 2x, the 7x) is not the slip; the number the
+  // student worked out is, and a bare letter has no written number to be wrong
+  ['move-term-sign', 'Solve x + 3 = 6', null, 'x = 9', 'number', '9'],
+  ['move-term-sign', 'Solve 2(x + 3) = 14', '2x + 6 = 14', '2x = 20', 'number', '20'],
+  ['move-term-sign', 'Solve 7x + 6 = -36', null, '7x = -30', 'number', '30'],
+  ['inverse-operation', 'Solve 9w = 81', null, 'w = 72', 'number', '72'],
+  ['inverse-operation', 'Solve 0.1x = 6', null, 'x = 0.6', 'number', '0.6'],
+  ['inverse-operation', 'Solve 4(0) + 4y = 4', '4y = 4', 'y = 16', 'number', '16'],
+  // November 2026 review (5b-7): after a dividing step (one term or one group against one number) the quotient is a
+  // size the line may carry, so a sign slip on it marks the minus (or the number whose minus is missing), not the letter
+  ['sign-slip', 'Solve -5x = -40', null, 'x = -8', 'sign', '-'],
+  ['sign-slip', 'Solve 80 - 8h = 32', '-8h = -48', 'h = -6', 'sign', '-'],
+  ['sign-slip', 'Solve 5y = -10', null, 'y = 2', 'sign', '2'],
+  ['sign-slip', 'Solve 4x = 36', null, 'x = -9', 'sign', '-'],
+  // November 2026 review (5b-8): a ± forgotten after a square root is marked on the number written without it (x = 7
+  // from x² = 49), not on the letter, whose only fix would change its power (x²/7 = 7)
+  ['forgot-plus-minus', 'Solve x^2 = 49', null, 'x = 7', 'number', '7'],
+  ['forgot-plus-minus', 'Solve x^2 - 49 = 0', 'x^2 = 49', 'x = 7', 'number', '7'],
+  ['forgot-plus-minus', 'Solve 4x^2 = 36', 'x^2 = 9', 'x = 3', 'number', '3'],
+  ['forgot-plus-minus', 'Solve (x - 3)^2 = 25', null, 'x - 3 = 5', 'number', '5']
 ];
 const byType = {};
 STARTER.forEach(([id, problem, prev, line, level, mark]) => {
@@ -115,7 +139,7 @@ STARTER.forEach(([id, problem, prev, line, level, mark]) => {
   ok(back !== null && S.normalize(back) === mark, `${id}: "${line}" the mark in the typed line is "${back}"`);
 });
 Object.keys(byType).forEach((id) => ok(byType[id] >= 3, `${id}: at least 3 cases (${byType[id]})`));
-ok(Object.keys(byType).length === 10, `the 10 starter mistake types (${Object.keys(byType).length})`);
+ok(Object.keys(byType).length === 13, `the 13 starter mistake types (10 of the small-steps plan, 3 of the November 2026 review: ${Object.keys(byType).length})`);
 
 // ------------------------------------------------------------------ 3. every planted mistake and every wrong case line
 const tally = {};
@@ -155,6 +179,38 @@ D.problems.concat(C.steps.map((c) => ({ id: c.id, text: c.problem, sample: c.lin
   if (L.level === 'line' || L.level === 'side') { const key = r.problem.topic + (r.lines[k].model ? ' (story equation)' : r.problem.set && (r.problem.set.all || r.problem.set.none) ? ' (special answer)' : ''); lineBy[key] = (lineBy[key] || 0) + 1; }
 });
 
+// ------------------------------------------------------------------ 3b. the mark lands on what the student changed
+// November 2026 review (5b-11): over every bank and pool problem whose planted sample differs from its solution in one
+// line only (the same number of lines, the lines before it the same), the mark must touch the characters of that line
+// that differ from the solution line (the longest common start and end taken off; a missing piece, like a dropped
+// minus, is the place where it goes). A whole-line mark counts as touching: this measures a mark put in the wrong
+// place, and the "one term or smaller" rate above measures a mark that is too large. Lines more than 60% different
+// are another shape of line and are skipped. The rate was 684 of 719 (95.1%) before the fixes of 5b-4 and 5b-7 to
+// 5b-9 and 708 of 719 after them; the floor is LOCATE_PLACED. The misses are printed for a teacher to judge.
+const LOCATE_PLACED = 0.98;
+let placedN = 0, placedHit = 0;
+const placedMiss = [];
+D.problems.forEach((p) => {
+  if (!p.sample || !p.solution || p.sample.length !== p.solution.length) return;
+  const text = p.target || p.text;
+  let r; try { r = S.check(text, p.sample, p.story ? { word: true } : undefined); } catch (e) { return; }
+  if (!r.ok || r.firstWrong < 0) return;
+  const k = r.firstWrong, a = S.normalize(p.sample[k]), b = S.normalize(p.solution[k]);
+  if (a === b) return;
+  for (let i = 0; i < k; i++) if (S.normalize(p.sample[i]) !== S.normalize(p.solution[i])) return;
+  let pre = 0; while (pre < a.length && pre < b.length && a[pre] === b[pre]) pre++;
+  let suf = 0; while (suf < a.length - pre && suf < b.length - pre && a[a.length - 1 - suf] === b[b.length - 1 - suf]) suf++;
+  const dStart = pre, dEnd = Math.max(pre, a.length - suf);
+  if (dEnd - dStart > a.length * 0.6) return;
+  const prev = r.lines[k].prevIndex >= 0 ? r.lines[r.lines[k].prevIndex].raw : null;
+  let L; try { L = S.locate(r.problem, prev, r.lines[k].raw); } catch (e) { return; }
+  placedN++;
+  if (L.level === 'line' || (L.start < dEnd + 1 && L.end > dStart - 1)) placedHit++;
+  else placedMiss.push(`${p.id}: "${a}" marks ${L.level} "${a.slice(L.start, L.end)}", changed "${a.slice(dStart, dEnd)}" (solution "${b}")`);
+});
+ok(placedN > 500, `placement: ${placedN} one-line planted slips compared`);
+ok(placedHit / placedN >= LOCATE_PLACED, `the mark touches the changed characters at least ${LOCATE_PLACED * 100}% of the time (${placedHit} of ${placedN})`);
+
 // ------------------------------------------------------------------ 4. follows
 let steps = 0;
 D.problems.forEach((p) => {
@@ -182,9 +238,52 @@ ok(S.follows('no solution', 'x = 2') === null && S.follows('', 'x = 2') === null
 // a line judged against the line before (fromPrev): the 2 in "2x = 10" after the slip "2x + 3 = 14"
 const Pf = S.analyzeProblem('Solve 2(x + 3) = 14'), Lf = S.locate(Pf, '2x + 3 = 14', '2x = 10', { fromPrev: true });
 ok(Lf.level === 'number' && marked(Lf) === '10', `fromPrev: "2x = 10" after "2x + 3 = 14" marks ${Lf.level} "${marked(Lf)}"`);
+// November 2026 review (5b-4): a coefficient that changed (5x to 4x) is still the mark when no term was carried over unchanged
+const Pg = S.analyzeProblem('Solve 5x + 8 = 43'), Lg = S.locate(Pg, null, '4x = 35');
+ok(Lg.level === 'number' && marked(Lg) === '4', `a changed coefficient: "4x = 35" after "5x + 8 = 43" marks ${Lg.level} "${marked(Lg)}"`);
+// November 2026 review (5b-7): a dividing step whose one side is a single group (the engine names no mistake here, so
+// the row is not in the starter list): the quotient 4 is a size the line may carry, and the sign slip marks the minus
+const Ph = S.analyzeProblem('Solve 61 - 5(n - 1) = 41'), Lh = S.locate(Ph, '-5(n - 1) = -20', 'n - 1 = -4');
+ok(Lh.level === 'sign' && marked(Lh) === '-' && Lh.start === 8, `a group divided: "n - 1 = -4" after "-5(n - 1) = -20" marks ${Lh.level} "${marked(Lh)}" at ${Lh.start}`);
+// November 2026 review (5b-8): a + written where the ± should be (x = 3 + 5 after x - 3 = ±5, judged against that line)
+// marks the +; a ± with another number (x = ±8 for x² = 49) is never blamed on the x (the whole line, as before)
+const Pi = S.analyzeProblem('Solve (x - 3)^2 = 25'), Li = S.locate(Pi, 'x - 3 = ±5', 'x = 3 + 5', { fromPrev: true });
+ok(Li.level === 'sign' && marked(Li) === '+' && Li.start === 6, `a + for the ±: "x = 3 + 5" after "x - 3 = ±5" marks ${Li.level} "${marked(Li)}" at ${Li.start}`);
+const Pj = S.analyzeProblem('Solve x^2 = 49'), Lj = S.locate(Pj, null, 'x = ±8');
+ok(marked(Lj).indexOf('8') >= 0 && marked(Lj) !== 'x', `a ± with another number: "x = ±8" for "x² = 49" marks ${Lj.level} "${marked(Lj)}"`);
+
+// November 2026 review (5b-3): a very long wrong line (a paste, or a runaway of hundreds of terms) gets its mark at once:
+// past the `locate` limits of src/steps-config.js the search for one term's fix, which parses the whole line once per
+// term (seconds at 400 terms), is skipped and the mark is the side that changed or the whole line. The time is the best
+// of three runs, so a busy machine does not fail it. No practice line comes near the limits.
+{
+  const LC = require('../src/steps-config.js').locate;
+  const sumN = (n) => Array.from({ length: n }, (_, i) => (i + 1) + 'x').join(' + ');
+  const best = (fn) => { let ms = Infinity, out = null; for (let i = 0; i < 3; i++) { const t0 = process.hrtime.bigint(); out = fn(); ms = Math.min(ms, Number(process.hrtime.bigint() - t0) / 1e6); } return { ms, out }; };
+  const Pl = S.analyzeProblem('Solve 2x + 6 = 14'), Ps = S.analyzeProblem('Simplify 3x + 5x + 4');
+  const l1 = best(() => S.locate(Pl, null, sumN(400) + ' = 5'));
+  ok(l1.ms < 200 && l1.out.level === 'line', `a 400-term wrong equation line: marked as the ${l1.out.level} in ${Math.round(l1.ms)} ms (under 200)`);
+  const l2 = best(() => S.locate(Pl, null, '2x + 6 = ' + sumN(300)));
+  ok(l2.ms < 200 && l2.out.level === 'side' && marked(l2.out) === S.normalize(sumN(300)), `a kept left side and a 300-term right side: marked as the ${l2.out.level} in ${Math.round(l2.ms)} ms (under 200)`);
+  const l3 = best(() => S.locate(Ps, null, sumN(400)));
+  ok(l3.ms < 200 && l3.out.level === 'line', `a 400-term wrong expression: marked as the ${l3.out.level} in ${Math.round(l3.ms)} ms (under 200)`);
+  // under the limits the one-term mark is as before
+  const u = S.locate(Pl, null, sumN(30) + ' = 5');
+  ok(u.level === 'number' && marked(u) === '5', `a 30-term wrong line, under the limits, keeps its one-term mark: ${u.level} "${marked(u)}"`);
+  // the limits are at least twice every practice line (the longest today: 8 terms, 126 characters)
+  let maxTerms = 0, maxChars = 0;
+  D.problems.forEach((p) => (p.sample || []).concat(p.solution || []).forEach((l) => {
+    maxChars = Math.max(maxChars, S.normalize(l).length);
+    let T = null; try { T = S.terms(l); } catch (e) { T = null; }
+    if (T && T.ok) maxTerms = Math.max(maxTerms, T.sides.reduce((a, sd) => a + sd.terms.filter((t) => !t.group).length, 0));
+  }));
+  ok(LC && maxTerms * 2 <= LC.maxTerms && maxChars * 2 <= LC.maxChars, `the limits (${LC && LC.maxTerms} terms, ${LC && LC.maxChars} characters) are at least twice every practice line (${maxTerms} terms, ${maxChars} characters)`);
+}
 
 fails.slice(0, 30).forEach((f) => console.log('FAIL locate: ' + f));
 const dist = Object.keys(tally).sort((a, b) => S.locateLevels.indexOf(a) - S.locateLevels.indexOf(b)).map((k) => `${k} ${tally[k]}`).join(', ');
 console.log('  whole-line or whole-side marks by kind: ' + Object.keys(lineBy).sort((a, b) => lineBy[b] - lineBy[a]).map((k) => `${k} ${lineBy[k]}`).join(', '));
-console.log(`Where a line went wrong: ${STARTER.length} starter cases over 10 mistake types; ${total} planted and test slips marked (${dist}); one term or smaller ${small}/${total} (${Math.round(small / total * 100)}%), larger ${fallback}; normalizeMap on ${lines.length} lines; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
+console.log(`  marks away from the changed characters (${placedMiss.length}, for a teacher to judge):`);
+placedMiss.forEach((m) => console.log('    ' + m));
+console.log(`Where a line went wrong: ${STARTER.length} starter cases over ${Object.keys(byType).length} mistake types; ${total} planted and test slips marked (${dist}); one term or smaller ${small}/${total} (${Math.round(small / total * 100)}%), larger ${fallback}; on the changed characters ${placedHit}/${placedN} (${(placedHit / placedN * 100).toFixed(1)}%); normalizeMap on ${lines.length} lines; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

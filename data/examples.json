@@ -186,7 +186,7 @@
     {"line": "40", "move": "percent-decimal", "why": "50% is 0.5. \"Of\" means multiply.", "whyEs": "50% es 0.5. \"De\" quiere decir multiplicar."}]},
    {"level": "typical", "problem": "Simplify 0.3 · 40", "story": "What is 30% of 40?", "storyEs": "¿Cuánto es el 30% de 40?", "steps": [
     {"line": "12", "move": "percent-decimal", "why": "30% is 30 out of 100, so 0.30. Then 0.3 times 40.", "whyEs": "30% es 30 de cada 100, o sea 0.30. Luego 0.3 por 40."}]},
-   {"level": "harder", "problem": "Solve 0.2x = 15", "story": "15 is 20% of what number?", "storyEs": "15 es el 20% de qué número?", "steps": [
+   {"level": "harder", "problem": "Solve 0.2x = 15", "story": "15 is 20% of what number?", "storyEs": "¿15 es el 20% de qué número?", "steps": [
     {"line": "x = 75", "move": "undo-mult-div", "why": "20% of the whole is 15. Divide both sides by 0.2 to find the whole.", "whyEs": "El 20% del total es 15. Divide los dos lados entre 0.2 para hallar el total."}]}
   ],
   "found-percent-change": [

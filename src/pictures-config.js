@@ -87,7 +87,7 @@
       nudge: { firstAfterSeconds: 30, secondAfterSeconds: 60, secondNamesATerm: true, namedAfterNumberTaps: null },
       // Tap targets (StepCheckPictures.targets): one per term, at least minSize px each way, padded hitPad px
       // around the tiles they cover. chipHeight is the height of the page's term chips (HTML buttons).
-      targets: { minSize: 24, chipHeight: 44, hitPad: 3 },
+      targets: { minSize: 44, chipHeight: 44, hitPad: 3 },
       // Sorting into term groups: "Sort the rest for me" shows after the student sorts this many kinds by hand. The
       // grouped line is written only when the order changes ('never': not at all); kinds in first-appearance order
       // ('written') or highest power first ('power').

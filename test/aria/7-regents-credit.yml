@@ -3,3 +3,93 @@
   - paragraph: On the Regents, this much work would earn 1 of 2 credits. Keep going to earn more.
 - button "See how it went"
 - button "Stop for now"
+- button "Hide the formula sheet" [expanded]
+- region "Formula sheet":
+  - heading "Formula sheet" [level=3]
+  - heading "Lines" [level=4]
+  - list:
+    - listitem:
+      - text: "Slope:"
+      - math "m equals y two minus y one, over x two minus x one": m = (y₂ − y₁) / (x₂ − x₁)
+    - listitem:
+      - text: "Line: slope-intercept form:"
+      - math "y equals m times x plus b": y = mx + b
+    - listitem:
+      - text: "Line: point-slope form:"
+      - math "y minus y one equals m times the quantity x minus x one": y − y₁ = m(x − x₁)
+  - heading "Quadratics" [level=4]
+  - list:
+    - listitem:
+      - text: "Quadratic equation:"
+      - math "y equals a x squared plus b x plus c": y = ax² + bx + c
+    - listitem:
+      - text: "Quadratic formula:"
+      - math "x equals negative b plus or minus the square root of b squared minus 4 a c, all over 2 a": x = (−b ± √(b² − 4ac)) / (2a)
+    - listitem:
+      - text: "Axis of symmetry:"
+      - math "x equals negative b over 2 a": x = −b / (2a)
+  - heading "Exponential" [level=4]
+  - list:
+    - listitem:
+      - text: "Exponential equation:"
+      - math "y equals a times b to the power x": y = abˣ
+    - listitem:
+      - text: "Annual compound interest:"
+      - math "A equals P times the quantity 1 plus r, to the power n": A = P(1 + r)ⁿ
+  - heading "Sequences" [level=4]
+  - list:
+    - listitem:
+      - text: "Arithmetic sequence:"
+      - math "a sub n equals a sub one plus d times the quantity n minus 1": aₙ = a₁ + d(n − 1)
+    - listitem:
+      - text: "Geometric sequence:"
+      - math "a sub n equals a sub one times r to the power n minus 1": aₙ = a₁ · rⁿ⁻¹
+  - heading "Data" [level=4]
+  - list:
+    - listitem:
+      - text: "Interquartile range (IQR):"
+      - math "the I Q R equals Q three minus Q one": IQR = Q₃ − Q₁
+    - listitem:
+      - text: "Outlier: lower boundary:"
+      - math "Q one minus 1.5 times the I Q R": Q₁ − 1.5(IQR)
+    - listitem:
+      - text: "Outlier: upper boundary:"
+      - math "Q three plus 1.5 times the I Q R": Q₃ + 1.5(IQR)
+  - heading "Conversions" [level=4]
+  - list:
+    - listitem:
+      - text: "Miles and feet:"
+      - math "1 mile equals 5280 feet": 1 mile = 5280 feet
+    - listitem:
+      - text: "Miles and yards:"
+      - math "1 mile equals 1760 yards": 1 mile = 1760 yards
+    - listitem:
+      - text: "Pounds and ounces:"
+      - math "1 pound equals 16 ounces": 1 pound = 16 ounces
+    - listitem:
+      - text: "Tons and pounds:"
+      - math "1 ton equals 2000 pounds": 1 ton = 2000 pounds
+  - heading "Conversions across measurement systems" [level=4]
+  - list:
+    - listitem:
+      - text: "Inches and centimeters:"
+      - math "1 inch equals 2.54 centimeters": 1 inch = 2.54 centimeters
+    - listitem:
+      - text: "Meters and inches:"
+      - math "1 meter equals 39.37 inches": 1 meter = 39.37 inches
+    - listitem:
+      - text: "Miles and kilometers:"
+      - math "1 mile equals 1.609 kilometers": 1 mile = 1.609 kilometers
+    - listitem:
+      - text: "Kilometers and miles:"
+      - math "1 kilometer equals 0.6214 mile": 1 kilometer = 0.6214 mile
+    - listitem:
+      - text: "Pounds and kilograms:"
+      - math "1 pound equals 0.454 kilogram": 1 pound = 0.454 kilogram
+    - listitem:
+      - text: "Kilograms and pounds:"
+      - math "1 kilogram equals 2.2 pounds": 1 kilogram = 2.2 pounds
+  - paragraph:
+    - link "See NYSED’s own reference sheet":
+      - /url: https://www.nysedregents.org/algebraone/
+    - text: . It is the last page of each Regents.

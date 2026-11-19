@@ -34,8 +34,9 @@ What the student sees while working:
   a skill, so a guess never does.
 - Shown work: the usual sheet, checked line by line as always, plus one sentence on how the work would likely earn
   credit, for example "On the Regents, this would earn 1 of 2 credits. Fix line 3 to earn both."
-- A formula sheet (a toggle above the question, closed at first on a phone; it is also in the toolbox on the skill
-  tree tab) and one line about the calculator.
+- A formula sheet (a toggle after the question's choices and buttons, or under the work on a shown-work question, so
+  the question comes first; closed at first on a phone; it is also in the toolbox on the skill tree tab) and one line
+  about the calculator.
 - A question never shows which choice is right before she picks, and the page holds no answer key in anything a
   student could read: a browser check looks through every word, label and attribute before each pick.
 
@@ -49,7 +50,9 @@ What you see as her teacher (English only, on her screen, this visit only):
 - The short card behind "Show your teacher" does not change: still five items or fewer.
 - Under its "Details": one line, for example "Regents practice, set 1: 9 of 9 questions tried (Part I: 6 of 6 tried,
   8 of 12 credits; Part II: 2 of 2 tried, 3 of 4 credits; Part III: 1 of 1 tried, 4 of 4 credits); 15 of 20 credits,
-  75% next to about 35% to pass (rough guide from one short set); skills behind the missed credits: …."
+  75% next to about 35% to pass (rough guide from one short set); skills behind the missed credits: …." A set she
+  stopped early says so: a part she never reached reads "Part III: not tried (1 question, 4 credits)", and the credits
+  read "13 of 16 credits on the 8 questions tried (20 credits in the set)". The tutor view's line for the set says the same.
 - In the tutor view: one row per question (its part, its skill, its kind, the tries, the credits, the mistakes named).
 - Class totals count a Regents question as "custom", like a problem a student typed: finished or not, and which
   mistake types came up. Nothing else is sent, and nothing is stored.
@@ -169,15 +172,20 @@ Rating Guide (page 3) defines them only by example: a conceptual error "involves
 procedure", such as "using the incorrect formula", "choosing the incorrect trigonometric function, or multiplying
 the exponents instead of adding them when multiplying terms with exponents". We sorted the catalog by that test: a
 slip while carrying out the right step is computational; a different rule, a missing idea or the other quantity is
-conceptual. Where we were least sure, the last column says "please confirm". A change is one word in the catalog
-(`errorType` in `src/problems.js`), and one question can also count a mistake another way in its own rubric.
+conceptual. Where we were least sure, the last column, "OK / change", says "please confirm".
+
+How to review: for each row, write **OK** or the type you would give in the "OK / change" column (most of all the rows
+that say "please confirm"; a blank there means we were more sure, but you can write in it too). Mark up a printed copy,
+or tell the owner the mistake's name and the type you would give. You never need to open the code: the owner makes
+each change (it is one word, `errorType` in `src/problems.js`). One question can also count a mistake another way in
+its own rubric.
 
 The type matters only on 4- and 6-credit questions (on a 2-credit question either kind of single error earns 1).
 
 <!-- the table is checked by test/regents.js: every mistake, its label and its type -->
-The 73 mistakes: 20 computational, 48 conceptual, 1 rounding, 4 graphing. 16 rows are marked "please confirm".
+The 80 mistakes: 21 computational, 54 conceptual, 1 rounding, 4 graphing. 23 rows are marked "please confirm".
 
-| Mistake | What it is | Type | Why | |
+| Mistake | What it is | Type | Why | OK / change |
 |---|---|---|---|---|
 | `distribute-partial` | Distributed to only part of the parentheses | computational | The right step (distribute) carried out on only some of the terms: a slip in doing it, not a different rule. | please confirm |
 | `distribute-negative` | Sign error with a negative and parentheses | computational | A sign lost while distributing: a sign slip inside a correct step. |  |
@@ -208,6 +216,7 @@ The 73 mistakes: 20 computational, 48 conceptual, 1 rounding, 4 graphing. 16 row
 | `negative-square` | Squared a negative without parentheses (−3² instead of (−3)²) | computational | −3² entered for (−3)²: a sign slip when squaring. | please confirm |
 | `discriminant-sign` | Sign slip in b² − 4ac | computational | A sign slip while working out b² − 4ac. |  |
 | `neg-b-dropped` | Used b instead of −b in the quadratic formula | computational | b used for −b: a sign slip in a correct formula. |  |
+| `formula-denominator` | Divided by 2 instead of 2a in the quadratic formula | computational | 2 written for 2a under a correct formula: a slip in copying it. | please confirm |
 | `complete-square-unbalanced` | Added the number to only one side when completing the square | conceptual | A number added to one side only: the equation is no longer the same. | please confirm |
 | `word-setup` | Equation doesn’t match the story | conceptual | The equation does not match the story. (A Part IV rubric may count one wrongly written equation as 1 credit off: an item can say so in its own rubric.) | please confirm |
 | `rate-start-swap` | Mixed up the starting amount and the amount that changes | conceptual | The starting amount and the rate swapped: the model does not match the story. |  |
@@ -226,6 +235,7 @@ The 73 mistakes: 20 computational, 48 conceptual, 1 rounding, 4 graphing. 16 row
 | `variable-canceled-to-zero` | Wrote x = 0 when the x terms canceled | conceptual | x = 0 written when the x terms canceled: what the last line means. |  |
 | `less-than-order` | Wrote a “less than” subtraction in reverse order | conceptual | '5 less than a number' written 5 − n: the words turned into another expression. |  |
 | `rounding-precision` | Rounded too early or to another place | rounding | Rounded too early or to another place: the Rating Guide's 'rounding error'. |  |
+| `exact-needed` | Rounded when the exact answer was needed | rounding | A rounded decimal where the exact value was expected (no rounding asked): the Rating Guide's 'rounding error'. |  |
 | `vertex-sign` | Read the vertex with the sign of h flipped | computational | The vertex read with the sign of h flipped: a sign slip. | please confirm |
 | `complete-square-half` | Used b instead of half of b when completing the square | conceptual | b used where half of b belongs: the procedure for completing the square. |  |
 | `complete-square-take-away` | Took away a different amount than was added when completing the square | computational | The right method with another amount taken away: a slip in the number. |  |
@@ -239,6 +249,12 @@ The 73 mistakes: 20 computational, 48 conceptual, 1 rounding, 4 graphing. 16 row
 | `r-sign-strength` | Read a negative r as a weak correlation | conceptual | A negative r read as weak: what r measures. |  |
 | `freq-vs-value` | Mixed up a data value with how many times it appears | conceptual | A count given where a data value is asked for: what the question asks. |  |
 | `histogram-bin-edge` | Counted a value on the edge of an interval in the interval next to it | graphing | A value counted in the neighbouring interval while making the histogram: a slip in the display. | please confirm |
+| `sequence-n-off-by-one` | Used n where the formula needs n − 1 | conceptual | n used for n − 1: the first term is multiplied by the ratio once too often. | please confirm |
+| `exp-division-reversed` | Used the ratio upside down | conceptual | The ratio taken upside down: growth read as decay, or decay as growth. | please confirm |
+| `exp-ratio-not-root` | Used the change over two or more steps as the change for one step | conceptual | The change over several steps used as the change for one step: how the steps multiply. | please confirm |
+| `exp-start-not-at-zero` | Used a starting value that is not at x = 0 | conceptual | The first value given used as the value at x = 0: what the number in front means. | please confirm |
+| `shift-axis-swap` | Mixed up a change left and right with a change up and down | conceptual | A horizontal change read as a vertical one, or the other way: what the notation means. | please confirm |
+| `association-strength` | Mixed up how strong the association is | conceptual | Strong and weak association mixed up: what the strength means. | please confirm |
 | `input-output-swap` | Mixed up the input (x) and the output (y or f(x)) | conceptual | Inputs and outputs mixed up: what the function means. |  |
 | `non-viable-answer` | Gave an answer that can’t happen in the story | conceptual | An answer that cannot happen in the story: the context was not used. |  |
 | `intercept-axis-swap` | Mixed up the x-intercept and the y-intercept | conceptual | The x-intercept and the y-intercept mixed up: what each one means. |  |
@@ -325,7 +341,8 @@ and never reproduces one.
 
 ## What to check by hand
 
-1. The error-type table above, most of all the rows marked "please confirm".
+1. The error-type table above, most of all the rows marked "please confirm": write OK or your type in its "OK / change"
+   column and hand it to the owner (see "How to review" there).
 2. One set, start to finish: do the credit sentences match what you would give?
 3. The questions marked as calculator questions.
 4. The Educator Guide figures, when www.nysed.gov is reachable.

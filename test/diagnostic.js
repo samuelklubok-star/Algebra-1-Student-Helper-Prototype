@@ -472,7 +472,7 @@ const Qp = QK.plan(cat, D.problems, { items: ITEMS });
   const C = ho.checkup;
   ok(C && C.checked.join() === 'found-integer-mult-div' && C.credited.join() === 'found-integer-add-sub', 'check-up row: checked (answered right) and credited (not asked)');
   const mv = Object.fromEntries(C.starting.map((x) => [x.id, x.move]));
-  ok(mv['found-term-meaning'] === 'first-teach' && mv['found-gcf'] === 'watch-one-problem' && mv['found-one-step-equation'] === 'redo-aloud', `moves: new → first-teach, not-sure → watch-one-problem, missed → redo-aloud (${JSON.stringify(mv)})`);
+  ok(mv['found-term-meaning'] === 'first-teach' && mv['found-gcf'] === 'watch-one-problem' && mv['found-one-step-equation'] === 'ask-on-paper', `moves: new → first-teach, not-sure → watch-one-problem, missed → ask-on-paper (a paper question, never a line to redo: the check-up has no lines, review finding 12-16) (${JSON.stringify(mv)})`);
   const ho2 = P.handoff(cat, P.init(), { checkup: { right: [], credited: [], startHere: [{ id: 'found-one-step-equation', reason: 'missed' }] } }, { today: '2026-11-11' });
   ok(ho2.checkup.starting[0].move === 'prerequisite-first', 'missed with a skill under it not done: prerequisite-first');
   const ho3 = P.handoff(cat, P.init(), { checkup: { right: [], credited: [], startHere: [{ id: 'found-unit-rate', reason: 'missed', from: 'linf-slope-graph' }, { id: 'found-gcf', reason: 'new', from: 'found-gcf' }] } }, { today: '2026-11-11' });
