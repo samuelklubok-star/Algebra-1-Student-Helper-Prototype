@@ -43,7 +43,7 @@ The server refuses any message with a field other than the five allowed ones (`c
 
 ## The skill tree's save code (T4)
 
-The skill tree (the "Skill tree" tab) keeps a student's progress only while the page is open. To carry it to the next visit, the page shows a **save code**, like `0H58-04W8-0S00-1D2S-98TN-N4C3-WGF0-4R0R`. The student writes it down or takes a photo, and types it back in next time. **Nothing is stored or sent:** not on a server, not in the browser. The code is only shown on the screen, and copied to the clipboard if the student presses **Copy code**.
+The skill tree (the "Skill tree" tab) keeps a student's progress only while the page is open. To carry it to the next visit, the page shows a **save code**, like `0H60-00CG-0000-042M-V153-4J0J-W2MB-GKN`. The student writes it down or takes a photo, and types it back in next time. **Nothing is stored or sent:** not on a server, not in the browser. The code is only shown on the screen, and copied to the clipboard if the student presses **Copy code**.
 
 **Exactly what the code holds** (version 1, `src/savecode.js`):
 
@@ -54,7 +54,7 @@ The skill tree (the "Skill tree" tab) keeps a student's progress only while the 
 | XP | 20 bits | 1,250 |
 | Streak, in days | 10 bits | 6 |
 | Freeze days left | 3 bits | 2 |
-| Abilities earned | 16 bits, one per ability | Zero pairs, Flip the group |
+| Abilities earned and mission launches | 16 bits, one per ability or launch (8 abilities, 6 launches today) | Zero pairs, Flip the group, Linear-equations launch |
 | Which skills are done | one bit per skill of the skill map (or the same, shorter, as runs) | 24 of 141 |
 | How fresh each done skill is | 2 bits per done skill: this week, last week, or two weeks ago or more (for the "ready for a refresh" glow) | |
 | Problems solved (a count, for the rocket's upgrades; part 2, section 7) | a few bits (shorter for small counts; at most 4,095) | 14 |
@@ -63,7 +63,7 @@ The skill tree (the "Skill tree" tab) keeps a student's progress only while the 
 
 The two counts (part 2) are totals only: not which problems, not when, not whether help was used. A code from before part 2 still loads; its counts read as 0.
 
-**What it never holds:** no name, no student number, no school or class, no problem text, no work, no answers, no explanations, no hints, no times of day, nothing about the device. The same progress makes the same code for any student, so a code can't identify who it belongs to. Someone who sees a code learns only which skills are done and those numbers.
+**What it never holds:** no name, no student number, no school or class, no problem text, no work, no answers, no explanations, no hints, no times of day, nothing about the device. The same progress makes the same code for any student, so a code can't identify who it belongs to. Someone who sees a code learns only which skills are done, which missions were launched and those numbers.
 
 **If a code is lost,** the quick check-up (about 5 minutes) and a region check or two rebuild most of the tree; the tutor
 view's full check-up (17 questions, about 10 minutes) is still there.
@@ -93,6 +93,7 @@ anywhere. Which skills the student rated "I can do this" and then started at, an
 in the tutor view on the student's own device, never on the card. Every skill the check-up marks done is listed under
 "Recheck on paper another day" (checked once). The card is in the open page only; it is never stored or sent.
 
+## Who can see the class totals
 
 - **The teacher with the private dashboard link.** The key is after the `#` in the link, so browsers don't send it with the page request, and it never shows up in server logs.
 - **The person who runs the server** can open the data file. It holds counts only.
@@ -297,7 +298,7 @@ only when pressed; the page asks nothing of that site by itself.
 
 ## Logs
 
-Each request logs one line: the path (with any class code replaced by `:code`, and a path the server doesn't know as `(unknown)`, never as typed), the status and the time it took. Since the November 2026 review (finding 14c-4) every answer has its line, the status request and refused methods included, with the status it was answered with. Logs hold no class codes, keys, counts, student text or IP addresses.
+Each request logs one line: the time, the path (with any class code replaced by `:code`, and a path the server doesn't know as `(unknown)`, never as typed), for an AI coach request the task the request names and the model that answered, the status and how long it took. Since the November 2026 review (finding 14c-4) every answer has its line, the status request and refused methods included, with the status it was answered with. Logs hold no class codes, keys, counts, student text or IP addresses.
 
 A request that fails inside the server (November 2026 review, finding 7-4) logs the same line with status 500: never
 the error's message or stack, which could hold a student's words. A rejection nothing caught logs one line with the
