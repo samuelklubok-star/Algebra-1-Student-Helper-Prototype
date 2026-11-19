@@ -19675,6 +19675,7 @@ StepCheckBoot.add("steps.js", (function () {
     if ((m = /^\s*(-?\d+)\s*\/\s*(\d+)\s*([+\-])\s*(\d+)\s*\/\s*(\d+)\s*$/.exec(norm))) return { move: m[2] === m[5] ? 'add-signed' : 'rewrite-form', focus: whole(norm) };
     if ((m = /\^\s*(\([^()]*\))/.exec(norm)) && /[+\-*\/]/.test(m[1])) return { move: 'simplify-number', focus: span(m.index + m[0].indexOf('('), m.index + m[0].length) };
     if ((m = /(\(\s*)?-?\d+(?:\.\d+)?(\s*\))?\s*\^\s*\d+/.exec(norm))) return { move: 'power', focus: span(m.index, m.index + m[0].length) };
+    if (/^\s*-?\d+(?:\.\d+)?\s*[+\-]\s*\(\s*-\s*\d+(?:\.\d+)?\s*\)\s*$/.test(norm)) return { move: 'add-signed', focus: whole(norm) };
     var g = /\(([^()]*)\)/g;
     while ((m = g.exec(norm))) if (/[+\-*\/]/.test(m[1])) return { move: 'simplify-number', focus: span(m.index, m.index + m[0].length) };
     if ((m = /-?\d+(?:\.\d+)?(?:\/\d+)?\s*[*\/]\s*\(?-?\d+(?:\.\d+)?(?:\/\d+)?\)?/.exec(norm))) return { move: 'multiply-signed', focus: span(m.index, m.index + m[0].length) };

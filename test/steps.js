@@ -139,6 +139,11 @@ Object.keys(T.en).filter((k) => /^(nx-|why-|copy-|keys-)/.test(k)).forEach((k) =
   ['Simplify 3/5 − 1/5', null, 'add-signed', '3/5 - 1/5', 'expr'],
   ['Simplify 1/4 + 1/3', null, 'rewrite-form', '1/4 + 1/3', 'expr'],
   ['Simplify 1/2 + 1/4', '2/4 + 1/4', 'add-signed', '2/4 + 1/4', 'expr'],
+  // review 9a-2: a − (−b) is the signed-number move (4 − (−9) becomes 4 + 9), never "simplify a number"; a group
+  // with work inside still comes first
+  ['Simplify 4 − (−9)', null, 'add-signed', '4 - (-9)', 'expr'],
+  ['Simplify −6 + (−2)', null, 'add-signed', '-6 + (-2)', 'expr'],
+  ['Simplify 39 + (4 − 1)(−4)', null, 'simplify-number', '(4 - 1)', 'expr'],
   ['Solve x² − 5x − 14 = 0', 'x = (5 ± √81)/2', 'simplify-number', '(5 ± sqrt(81))/2', 'statement'],
   ['Solve x² − 5x − 14 = 0', 'x = (5 ± 9)/2', 'simplify-number', '(5 ± 9)/2', 'statement'],
   ['Solve x² − 5x − 14 = 0', null, 'factor', 'x^2 - 5x - 14', 'statement'],

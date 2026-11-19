@@ -86,6 +86,8 @@
     // an exponent still to work out, (6 − 1) in 5(2)^(6 − 1): simplify it first (part 2: sequence and growth formulas)
     if ((m = /\^\s*(\([^()]*\))/.exec(norm)) && /[+\-*\/]/.test(m[1])) return { move: 'simplify-number', focus: span(m.index + m[0].indexOf('('), m.index + m[0].length) };
     if ((m = /(\(\s*)?-?\d+(?:\.\d+)?(\s*\))?\s*\^\s*\d+/.exec(norm))) return { move: 'power', focus: span(m.index, m.index + m[0].length) };
+    // a − (−b) or a + (−b), the whole line two signed numbers: add or subtract them (4 − (−9) becomes 4 + 9)
+    if (/^\s*-?\d+(?:\.\d+)?\s*[+\-]\s*\(\s*-\s*\d+(?:\.\d+)?\s*\)\s*$/.test(norm)) return { move: 'add-signed', focus: whole(norm) };
     // the first group with something to work out inside it, (4 − 1) in 39 + (4 − 1)(−4) (a group that is one number, (2), is skipped)
     var g = /\(([^()]*)\)/g;
     while ((m = g.exec(norm))) if (/[+\-*\/]/.test(m[1])) return { move: 'simplify-number', focus: span(m.index, m.index + m[0].length) };
