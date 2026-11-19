@@ -1834,7 +1834,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
       <span class="eyebrow" data-i18n="eyebrow">Algebra 1 &middot; Prototype</span>
       <span class="masthead__tools">
         <button type="button" class="btn btn--quiet lang-btn" id="class-toggle" data-i18n="class-join" hidden>Join a class</button>
-        <button type="button" class="btn btn--quiet lang-btn" id="lang-toggle" lang="es" aria-label="Cambiar a español">Español</button>
+        <button type="button" class="btn btn--quiet lang-btn" id="lang-toggle" disabled data-boot-wait lang="es" aria-label="Cambiar a español">Español</button>
         <span class="pill" id="ai-pill" data-state="pending">AI coach: connecting&hellip;</span>
       </span>
     </div>
@@ -1843,8 +1843,8 @@ html:has(.te-page) { scrollbar-gutter: stable; }
   </header>
   <div class="class-bar" id="class-bar" aria-live="polite" hidden></div>
   <div class="views" role="tablist" aria-label="Sections" data-i18n-aria="aria-views" id="view-tabs">
-    <button type="button" class="view-tab" role="tab" id="view-tab-practice" aria-controls="view-practice" aria-selected="true" tabindex="0"><span class="view-tab__icon" aria-hidden="true">&#9998;</span><span data-i18n="view-practice">Practice</span></button>
-    <button type="button" class="view-tab" role="tab" id="view-tab-tree" aria-controls="view-tree" aria-selected="false" tabindex="-1"><span class="view-tab__icon" aria-hidden="true">&#9650;</span><span data-i18n="view-tree">Skill tree</span></button>
+    <button type="button" class="view-tab" role="tab" id="view-tab-practice" disabled data-boot-wait aria-controls="view-practice" aria-selected="true" tabindex="0"><span class="view-tab__icon" aria-hidden="true">&#9998;</span><span data-i18n="view-practice">Practice</span></button>
+    <button type="button" class="view-tab" role="tab" id="view-tab-tree" disabled data-boot-wait aria-controls="view-tree" aria-selected="false" tabindex="-1"><span class="view-tab__icon" aria-hidden="true">&#9650;</span><span data-i18n="view-tree">Skill tree</span></button>
   </div>
 
   <div class="view" id="view-practice" role="tabpanel" aria-labelledby="view-tab-practice">
@@ -1866,9 +1866,9 @@ html:has(.te-page) { scrollbar-gutter: stable; }
     <div class="sheet-head">
       <h2 class="step-title" id="work-title"><span class="step-no" aria-hidden="true">2</span><span data-i18n="step2">Show your work</span></h2>
       <div class="sheet-actions">
-        <button type="button" class="btn btn--quiet" id="btn-sample" data-i18n="btn-sample">Load sample work</button>
+        <button type="button" class="btn btn--quiet" id="btn-sample" disabled data-boot-wait data-i18n="btn-sample">Load sample work</button>
         <button type="button" class="btn btn--ghost explore-entry" id="btn-explore" data-i18n="lab-open" hidden>Explore with pictures</button>
-        <button type="button" class="btn btn--quiet" id="btn-clear" data-i18n="btn-clear">Clear</button>
+        <button type="button" class="btn btn--quiet" id="btn-clear" disabled data-boot-wait data-i18n="btn-clear">Clear</button>
       </div>
     </div>
     <p class="problem-line" id="problem-line"></p>
@@ -1881,7 +1881,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
     <div class="which-pick" id="which-pick" role="group" aria-labelledby="which-pick-title" hidden></div>
     <ol class="sheet" id="lines" aria-label="Your steps" data-i18n-aria="aria-steps"></ol>
     <div class="sheet-tools">
-      <button type="button" class="btn btn--ghost" id="btn-add" data-i18n="btn-add">+ Add a line</button>
+      <button type="button" class="btn btn--ghost" id="btn-add" disabled data-boot-wait data-i18n="btn-add">+ Add a line</button>
       <div class="keys" id="keys" role="group" aria-label="Insert a math symbol" data-i18n-aria="aria-keys"></div>
     </div>
     <div class="gd" id="grid-panel" role="region" aria-labelledby="gd-title" hidden></div>
@@ -1903,9 +1903,9 @@ html:has(.te-page) { scrollbar-gutter: stable; }
     </div>
     <div class="ss-sure" id="ss-sure" hidden></div>
     <div class="check-row">
-      <button type="button" class="btn btn--primary" id="btn-check" data-i18n="btn-check">Check my work</button>
-      <button type="button" class="btn btn--ghost" id="btn-next" data-i18n="nx-btn" data-i18n-aria="nx-aria">What’s next?</button>
-      <button type="button" class="btn btn--ghost" id="btn-example" data-i18n="exm-btn" data-i18n-aria="exm-aria">See an example</button>
+      <button type="button" class="btn btn--primary" id="btn-check" disabled data-boot-wait data-i18n="btn-check">Check my work</button>
+      <button type="button" class="btn btn--ghost" id="btn-next" disabled data-boot-wait data-i18n="nx-btn" data-i18n-aria="nx-aria">What’s next?</button>
+      <button type="button" class="btn btn--ghost" id="btn-example" disabled data-boot-wait data-i18n="exm-btn" data-i18n-aria="exm-aria">See an example</button>
       <span class="check-hint" data-i18n="check-hint">Press Enter for a new line.</span>
     </div>
     <p class="next-offer" id="next-offer" role="status" aria-live="polite" hidden></p>
@@ -1961,14 +1961,14 @@ html:has(.te-page) { scrollbar-gutter: stable; }
       <p><strong data-i18n="how-3a">This is a prototype.</strong> <span data-i18n="how-3b">It handles one-variable equations and inequalities, simplifying and factoring, quadratics, systems of two equations, and word problems. Use practice work only, never real student names or records.</span></p>
     </details>
     <a class="teacher-link" id="class-teacher-link" href="/teacher" target="_blank" rel="noopener" data-i18n="class-teacher-link" hidden>For teachers: make a class code</a>
-    <label class="teacher-toggle"><input type="checkbox" id="teacher-toggle"> <span data-i18n="teacher-toggle">Teacher view (shows answers)</span></label>
+    <label class="teacher-toggle"><input type="checkbox" id="teacher-toggle" disabled data-boot-wait> <span data-i18n="teacher-toggle">Teacher view (shows answers)</span></label>
     <div class="teacher" id="teacher" hidden></div>
   </footer>
 </div>
 <script>
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory;
-  else root.StepCheckBoot = factory(root, {"old":{"en":"This browser is too old for this page. Please open the page in a newer Chrome, Edge, Firefox or Safari.","es":"Este navegador es muy antiguo para esta página. Abre la página en un Chrome, Edge, Firefox o Safari más nuevo."},"load":{"en":"The page did not finish loading. Please load it again.","es":"La página no terminó de cargar. Vuelve a cargarla."}});
+  else root.StepCheckBoot = factory(root, {"old":{"en":"This browser is too old for this page. Please open the page in a newer Chrome, Edge, Firefox or Safari.","es":"Este navegador es muy antiguo para esta página. Abre la página en un Chrome, Edge, Firefox o Safari más nuevo."},"load":{"en":"The page did not finish loading. Please load it again.","es":"La página no terminó de cargar. Vuelve a cargarla."},"wait":{"en":"Loading…","es":"Cargando…"}});
 }(typeof self !== 'undefined' ? self : this, function (root, WORDS) {
   'use strict';
 
@@ -2004,6 +2004,11 @@ html:has(.te-page) { scrollbar-gutter: stable; }
     page.appendChild(box);
   }
 
+  function waiting() {
+    var doc = root.document, box = doc && doc.getElementById && doc.getElementById('feedback-body'), w = WORDS && WORDS.wait;
+    if (box && w && !box.textContent) box.textContent = w[lang()] || w.en || '';
+  }
+
   function unpack(text) {
     var bin = root.atob(text), n = bin.length, bytes = new root.Uint8Array(n), i;
     for (i = 0; i < n; i++) bytes[i] = bin.charCodeAt(i);
@@ -2013,6 +2018,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 
   function data(blobs) {
     var jobs = [], k;
+    waiting();
     if (typeof root.DecompressionStream !== 'function' || typeof root.Response !== 'function' || typeof root.Blob !== 'function' ||
         typeof root.Promise !== 'function' || typeof root.atob !== 'function' || typeof root.Uint8Array !== 'function') { fail('old'); return; }
     try {
@@ -13492,6 +13498,7 @@ StepCheckBoot.add("strings.js", (function () {
     'lede': 'Write your work one step per line. The checker finds the first step that doesn’t follow and asks you a question so you can fix it yourself, and it never gives away the answer.',
     'boot-old': 'This browser is too old for this page. Please open the page in a newer Chrome, Edge, Firefox or Safari.',
     'boot-load': 'The page did not finish loading. Please load it again.',
+    'boot-wait': 'Loading…',
     'lang-switch': 'Español', 'lang-switch-aria': 'Cambiar a español',
     'step1': 'Pick a problem', 'step2': 'Show your work', 'step3': 'Feedback',
     'aria-topics': 'Topics', 'aria-steps': 'Your steps', 'aria-keys': 'Insert a math symbol',
@@ -14724,6 +14731,7 @@ StepCheckBoot.add("strings.js", (function () {
     'lede': 'Escribe tu trabajo, un paso por línea. El revisor encuentra el primer paso que no sigue y te hace una pregunta para que lo arregles tú, y nunca te da la respuesta.',
     'boot-old': 'Este navegador es muy antiguo para esta página. Abre la página en un Chrome, Edge, Firefox o Safari más nuevo.',
     'boot-load': 'La página no terminó de cargar. Vuelve a cargarla.',
+    'boot-wait': 'Cargando…',
     'lang-switch': 'English', 'lang-switch-aria': 'Switch to English',
     'step1': 'Elige un problema', 'step2': 'Muestra tu trabajo', 'step3': 'Comentarios',
     'aria-topics': 'Temas', 'aria-steps': 'Tus pasos', 'aria-keys': 'Insertar un símbolo matemático',
@@ -37478,6 +37486,7 @@ StepCheckBoot.add("app.js", (function () {
 
   function boot() {
     if (!window.math || !S || !D || !T) { noMath(); return; }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-boot-wait]'), function (el) { el.disabled = false; el.removeAttribute('data-boot-wait'); });
     try { state.teacher = window.localStorage.getItem('stepcheck-teacher') === '1'; } catch (e) { state.teacher = false; }
     $('teacher-toggle').checked = state.teacher;
     $('teacher-toggle').addEventListener('change', function () {

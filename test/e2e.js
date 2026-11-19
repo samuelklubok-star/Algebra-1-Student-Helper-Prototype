@@ -7164,6 +7164,38 @@ async function fixes2026Errors(browser) {
       await ctx.close();
     }
   }
+  // 8-5: while the page loads, its buttons are off and the Feedback box says "Loading…"; once the app runs they work
+  {
+    const STR = require('../src/strings.js');
+    for (const lg of ['en', 'es']) {
+      const ctx = await browser.newContext({ viewport: { width: 360, height: 740 } });
+      const page = await ctx.newPage();
+      page.setDefaultTimeout(15000);
+      const errors = [];
+      page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+      let go;
+      const gate = new Promise((r) => { go = r; });
+      await page.route('https://artifact.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: page_html }));
+      await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', async (r) => { await gate; r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(MATHJS) }); });
+      await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+      await page.addInitScript(NO_SPEECH);
+      await page.goto('https://artifact.test/' + (lg === 'es' ? '?lang=es' : ''), { waitUntil: 'commit' });
+      await page.waitForSelector('#btn-check', { state: 'attached' });
+      await page.waitForTimeout(500);
+      const ids = ['lang-toggle', 'view-tab-practice', 'view-tab-tree', 'btn-sample', 'btn-clear', 'btn-add', 'btn-check', 'btn-next', 'btn-example', 'teacher-toggle'];
+      const look = () => page.evaluate((list) => ({ on: list.filter((id) => { const e = document.getElementById(id); return e && !e.disabled; }), fb: document.getElementById('feedback-body').textContent, ready: !!(window.StepCheckBoot && window.StepCheckBoot.ready) }), ids);
+      const before = await look();
+      ok('fixes-errors 8-5 (' + lg + '): while the page loads every button of the frame is off and Feedback says it is loading', !before.ready && before.on.length === 0 && before.fb === STR[lg]['boot-wait'], JSON.stringify(before));
+      go();
+      await page.waitForSelector('#row-0');
+      const after = await look();
+      ok('fixes-errors 8-5 (' + lg + '): once the app runs every one of them works and "Loading" is gone', after.ready && after.on.length === ids.length && after.fb !== STR[lg]['boot-wait'], JSON.stringify(after));
+      await page.click('#btn-check');
+      ok('fixes-errors 8-5 (' + lg + '): Check answers', (await text(page, '#feedback-body')).trim().length > 0);
+      ok('fixes-errors 8-5 (' + lg + '): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
 }
 
 // students: one block per fix of the "students" group (E2E_ONLY=fixes-students runs it alone)

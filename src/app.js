@@ -9430,6 +9430,8 @@
 
   function boot() {
     if (!window.math || !S || !D || !T) { noMath(); return; }
+    // the frame's buttons wait off while the page loads (src/shell.html); from here they work
+    Array.prototype.forEach.call(document.querySelectorAll('[data-boot-wait]'), function (el) { el.disabled = false; el.removeAttribute('data-boot-wait'); });
     try { state.teacher = window.localStorage.getItem('stepcheck-teacher') === '1'; } catch (e) { state.teacher = false; }
     $('teacher-toggle').checked = state.teacher;
     $('teacher-toggle').addEventListener('change', function () {
