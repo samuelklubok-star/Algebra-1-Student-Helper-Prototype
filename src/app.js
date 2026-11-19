@@ -1942,12 +1942,12 @@
       select.appendChild(o);
     });
     select.addEventListener('change', function () { E.stepIndex = Number(select.value); E.feedback = null; renderFeedback(); });
-    var ta = h('textarea', { id: 'explain-text', maxlength: '300', placeholder: t('explain-placeholder') });
+    var ta = h('textarea', { id: 'explain-text', maxlength: '300', placeholder: t('explain-placeholder'), 'aria-labelledby': 'explain-heading', 'aria-describedby': 'explain-note' });   // named by the heading, not only the placeholder
     ta.value = E.text;
     ta.addEventListener('input', function () { E.text = ta.value; });
     var box = h('div', { class: 'explain' },
-      h('label', { for: 'explain-step', text: t('explain-label') }),
-      h('p', { class: 'field-note', text: t('explain-note') }),
+      h('label', { for: 'explain-step', id: 'explain-heading', text: t('explain-label') }),
+      h('p', { class: 'field-note', id: 'explain-note', text: t('explain-note') }),
       select, ta);
     var btnRow = h('div', { class: 'coach-actions' });
     if (AI.usable()) {

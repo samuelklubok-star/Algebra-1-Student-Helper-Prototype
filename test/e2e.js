@@ -7229,6 +7229,23 @@ async function fixes2026Look(browser) {
       await ctx.close();
     }
   }
+  // 1d-13: "Explain one step in your own words" names the reason box (not only its placeholder), with the note as its description
+  for (const [lang, opt] of [['en', { mock: true }], ['es', { query: '?lang=es' }]]) {
+    const { page, ctx, errors } = await newPage(browser, opt);
+    await page.fill('#line-0', '2x + 6 = 14');
+    await page.fill('#line-1', '2x = 8');
+    await page.fill('#line-2', 'x = 4');
+    await page.click('#btn-check');
+    await page.waitForSelector('#explain-text');
+    const words = lang === 'es' ? ['Explica un paso con tus propias palabras', 'Decir por qué funciona un paso'] : ['Explain one step in your own words', 'Saying why a step works'];
+    const snap = await page.locator('.explain').ariaSnapshot();
+    const named = await page.getByRole('textbox', { name: words[0] }).count();
+    const desc = await page.$eval('#explain-text', (ta) => (ta.getAttribute('aria-describedby') || '').split(' ').map((id) => (document.getElementById(id) || {}).textContent || '').join(' '));
+    ok('1d-13 explain (' + lang + '): the reason box is named by the visible heading, and the note describes it', named === 1 && desc.includes(words[1]), snap + ' | ' + desc);
+    ok('1d-13 explain (' + lang + '): the step menu keeps its own name', /combobox "(Step to explain|Paso para explicar)"/.test(snap), snap);
+    ok('1d-13 explain (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)
