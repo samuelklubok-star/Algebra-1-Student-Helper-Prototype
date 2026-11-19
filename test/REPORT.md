@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1532
-  First wrong step found in the right place: 1532/1532 (100%)
-  Finished / unfinished state correct: 1532/1532 (100%)
-  Mistake type detected (where specified): 505/505 (100%)
-  Cases fully passing: 1532/1532 (100%)
+Step cases: 1539
+  First wrong step found in the right place: 1539/1539 (100%)
+  Finished / unfinished state correct: 1539/1539 (100%)
+  Mistake type detected (where specified): 506/506 (100%)
+  Cases fully passing: 1539/1539 (100%)
 Answer-leak guard: 347/347; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1556,6 +1556,13 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RE37 | system | guard: "x = 2 y = 5" (one y) is the spaced pair, not split on "y" | none | none (complete) |  | pass |
 | RE38 | system | guard: the letter y in a step of a system is not the Spanish "and" | none | none (incomplete) |  | pass |
 | RE39 | system | one chain with two "=" and two letters asks for the system as two equations | none | n/a |  | pass |
+| RE40 | rounding | Spanish: "Redondea 4.267 a las décimas" is read | none | none (complete) |  | pass |
+| RE41 | rounding | Spanish: "a las décimas" rounded to another place is a rounding slip | line 1 | line 1 (wrong) | rounding-place | pass |
+| RE42 | rounding | Spanish: the plural place "a las decenas" | none | none (complete) |  | pass |
+| RE43 | rounding | Spanish: the plural place "a las unidades" | none | none (complete) |  | pass |
+| RE44 | rounding | Spanish: the tail "Redondea a las centésimas." on an equation | none | none (complete) |  | pass |
+| RE45 | rounding | English: "Round 4.267 to tenths" | none | none (complete) |  | pass |
+| RE46 | rounding | guard: "a las 3" (a time of day) is not a rounding place | none | n/a |  | pass |
 
 ## Answer-leak guard
 

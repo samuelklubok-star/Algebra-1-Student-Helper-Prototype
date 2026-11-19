@@ -1706,6 +1706,14 @@ module.exports = {
     { id: 'RE37', group: 'system', note: 'guard: "x = 2 y = 5" (one y) is the spaced pair, not split on "y"', problem: 'Resuelve el sistema: y = 2x + 1, x + y = 7', lines: ['x = 2 y = 5'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RE38', group: 'system', note: 'guard: the letter y in a step of a system is not the Spanish "and"', problem: 'Resuelve el sistema: y = 2x + 1, x + y = 7', lines: ['x + y = 7', 'x + 2x + 1 = 7'], expect: { firstWrong: -1, state: 'incomplete' } },
     { id: 'RE39', group: 'system', note: 'one chain with two "=" and two letters asks for the system as two equations', problem: 'Solve y = 2x + 1 = 7 - x', lines: ['x = 2'], expect: { refused: 'problem-system' } },
+    // 1b-16: the short Spanish place "a las décimas" (and the plural places), and the English "to tenths"
+    { id: 'RE40', group: 'rounding', note: 'Spanish: "Redondea 4.267 a las décimas" is read', problem: 'Redondea 4.267 a las décimas', lines: ['4.3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE41', group: 'rounding', note: 'Spanish: "a las décimas" rounded to another place is a rounding slip', problem: 'Redondea 4.267 a las décimas', lines: ['4.27'], expect: { firstWrong: 0, state: 'wrong', reason: 'rounding', tags: ['rounding-place'] } },
+    { id: 'RE42', group: 'rounding', note: 'Spanish: the plural place "a las decenas"', problem: 'Redondea 1234 a las decenas', lines: ['1230'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE43', group: 'rounding', note: 'Spanish: the plural place "a las unidades"', problem: 'Redondea 45.7 a las unidades.', lines: ['46'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE44', group: 'rounding', note: 'Spanish: the tail "Redondea a las centésimas." on an equation', problem: 'Resuelve 2.4x = 8. Redondea a las centésimas.', lines: ['x = 8/2.4', '3.33'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE45', group: 'rounding', note: 'English: "Round 4.267 to tenths"', problem: 'Round 4.267 to tenths', lines: ['4.3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE46', group: 'rounding', note: 'guard: "a las 3" (a time of day) is not a rounding place', problem: 'Resuelve 2x + 1 = 7 a las 3', lines: ['x = 3'], expect: { refused: 'problem-unreadable' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).

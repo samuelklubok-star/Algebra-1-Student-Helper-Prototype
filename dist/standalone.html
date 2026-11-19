@@ -8405,10 +8405,10 @@ StepCheckBoot.add("engine.js", (function () {
 
   var RD_PLACE_EN = '(thousandths?|hundredths?|tenths?|whole(?:\\s+numbers?)?|integers?|units?|ones?|tens?|hundreds?|thousands?|cents?|penny|dollars?|\\d*\\.?\\d+)(?![a-z0-9])';
   var RD_DP_EN = '(one|two|three|four|1|2|3|4)\\s+decimal\\s+places?';
-  var RD_PLACE_ES = '(mil[eé]sim[ao]s?|cent[eé]sim[ao]s?|d[eé]cim[ao]s?|(?:n[uú]mero\\s+)?entero|unidad|decena|centena|millar|centavo|d[oó]lar|\\d*\\.?\\d+)(?![a-záéíóúñ0-9])';
+  var RD_PLACE_ES = '(mil[eé]sim[ao]s?|cent[eé]sim[ao]s?|d[eé]cim[ao]s?|(?:n[uú]mero\\s+)?enteros?|unidad(?:es)?|decenas?|centenas?|millar(?:es)?|centavos?|d[oó]lar(?:es)?|\\d*\\.?\\d+)(?![a-záéíóúñ0-9])';
   var RD_DP_ES = '(uno|una|un|dos|tres|cuatro|1|2|3|4)\\s+(?:lugares\\s+|cifras\\s+)?decimal(?:es)?';
-  var RD_TO_EN = '(?:correct\\s+)?to\\s+(?:the\\s+nearest\\s+' + RD_PLACE_EN + '(?:\\s+of\\s+an?\\s+[a-z]+)?|' + RD_DP_EN + ')';
-  var RD_TO_ES = '(?:(?:a\\s+la|al)\\s+' + RD_PLACE_ES + '(?:\\s+m[aá]s\\s+cercan[oa])?|(?:con|a)\\s+' + RD_DP_ES + ')';
+  var RD_TO_EN = '(?:correct\\s+)?to\\s+(?:(?:the\\s+nearest\\s+|(?=(?:thousandths|hundredths|tenths)(?![a-z0-9])))' + RD_PLACE_EN + '(?:\\s+of\\s+an?\\s+[a-z]+)?|' + RD_DP_EN + ')';
+  var RD_TO_ES = '(?:(?:(?:a\\s+la|al)\\s+|a\\s+l[ao]s\\s+(?![0-9.]))' + RD_PLACE_ES + '(?:\\s+m[aá]s\\s+cercan[oa])?|(?:con|a)\\s+' + RD_DP_ES + ')';
   var RD_TAIL_EN = new RegExp('(?:[.,;:]\\s*|\\s+)\\(?\\s*(?:(?:and\\s+)?(?:then\\s+)?(?:round(?:ed|ing)?|give|write|express)(?:\\s+(?:your|each|the|all|both|every|its)?\\s*(?:final\\s+)?(?:answers?|results?|values?|solutions?|roots?|it|them))?(?:\\s+(?:correct|rounded))?\\s+)?' + RD_TO_EN + '(?:\\s+if\\s+necessary)?\\s*\\)?\\s*[.!?]?\\s*$', 'i');
   var RD_TAIL_ES = new RegExp('(?:[.,;:]\\s*|\\s+)\\(?\\s*(?:(?:y\\s+)?(?:redonde(?:a|ar|ando|ado|ada|en|e)|da|escribe|expresa)(?:\\s+(?:tu|tus|cada|la|las|el|los|ambas|ambos|su|sus)?\\s*(?:respuestas?|resultados?|valores?|soluciones|soluci[oó]n|ra[ií]ces|ra[ií]z))?(?:\\s+redondead[oa]s?)?\\s+)?' + RD_TO_ES + '(?:\\s+si\\s+es\\s+necesario)?\\s*\\)?\\s*[.!?]?\\s*$', 'i');
   var RD_WHOLE = new RegExp('^\\s*(round|redondea|redondear)\\s+(.+?)\\s+(?:' + RD_TO_EN + '|' + RD_TO_ES + ')\\s*[.!]?\\s*$', 'i');
@@ -8431,6 +8431,8 @@ StepCheckBoot.add("engine.js", (function () {
     if (/^\d*\.?\d+$/.test(w)) { var x = Number(w); return x > 0 && isFinite(x) ? x : null; }
     if (RD_WORD[w] != null) return RD_WORD[w];
     var s = w.replace(/s$/, '');
+    if (RD_WORD[s] != null) return RD_WORD[s];
+    s = w.replace(/es$/, '');
     return RD_WORD[s] != null ? RD_WORD[s] : null;
   }
   function rdFromMatch(m, from) {
