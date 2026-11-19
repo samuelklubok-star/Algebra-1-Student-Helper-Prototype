@@ -131,6 +131,16 @@
     flush();
     return frag;
   }
+  // a line of math shown on the Spanish page (a worked example, a solution, a sample's line): the word between two
+  // answers in Spanish, "x = −4 or x = 3" as "x = −4 o x = 3" ("and" as "y" only where y is not a letter of the
+  // line); the text checked and the data stay as written
+  function esWords(text) {
+    if (lang !== 'es' || text == null) return text;
+    var s = String(text).replace(/(\s)or(?=\s)/g, '$1o');
+    if (!/(^|[^A-Za-z])y(?![A-Za-z])/.test(s)) s = s.replace(/(\s)and(?=\s)/g, '$1y');
+    return s;
+  }
+  function mathLine(text) { return mathNodes(esWords(text)); }
   function problemNodes(text, textEs, opts) {
     var inN = inProblemNodes(text, opts);   // a meaning question (Part 4, item 14): the question and its choices, no markup
     if (inN) return inN;
@@ -899,6 +909,8 @@
     ['÷', '÷'], ['/', '/'], ['=', ' = '], ['<', ' < '], ['>', ' > '], ['≤', ' ≤ '], ['≥', ' ≥ '],
     ['±', '±'], ['√', '√('], ['key-or', ' or ']
   ];
+  // what a key writes: the "or" key writes the word it shows ("o" on the Spanish page)
+  function keyText(k) { return k[0] === 'key-or' ? ' ' + t('key-or') + ' ' : k[1]; }
   // the math keyboard: on a phone the first keys (steps-config keyboard.first) show, the rest behind "More keys"
   function renderKeys() {
     var box = clear($('keys')), first = NXC.keyboard.first || [];
@@ -908,7 +920,7 @@
       var b = h('button', { type: 'button', class: 'key' + (first.indexOf(k[0]) >= 0 ? ' key--first' : ' key--more'), 'aria-label': t('key-insert', { k: label }) }, label);
       b.disabled = whichPickerUp();   // "Which move comes first?": no key writes into line 1 before the move is picked
       b.addEventListener('mousedown', function (e) { e.preventDefault(); });
-      b.addEventListener('click', function () { insertAtCaret(k[1]); });
+      b.addEventListener('click', function () { insertAtCaret(keyText(k)); });
       box.appendChild(b);
     });
     var more = h('button', { type: 'button', class: 'key keys-toggle', id: 'keys-more', 'aria-expanded': state.keysOpen ? 'true' : 'false', 'aria-controls': 'keys' }, t(state.keysOpen ? 'keys-fewer' : 'keys-more'));
@@ -1414,8 +1426,8 @@
     var ol = h('ol', { class: 'exm-steps' });
     (ex.steps || []).forEach(function (st, i) {
       var li = h('li', null);
-      if (typeof st === 'string') { li.appendChild(mathNodes(st)); ol.appendChild(li); return; }
-      li.appendChild(h('div', { class: 'exm-line' }, mathNodes(lang === 'es' && st.lineEs ? st.lineEs : st.line)));
+      if (typeof st === 'string') { li.appendChild(mathLine(st)); ol.appendChild(li); return; }
+      li.appendChild(h('div', { class: 'exm-line' }, mathLine(lang === 'es' && st.lineEs ? st.lineEs : st.line)));
       li.appendChild(h('p', { class: 'ex-move' }, h('span', { class: 'ex-tag', text: t('nx-move-tag') }), ' ' + moveName(st.move)));
       li.appendChild(h('p', { class: 'ex-why' }, h('span', { class: 'ex-tag', text: t('nx-why-tag') }), ' ', mathNodes(lang === 'es' && st.whyEs ? st.whyEs : st.why, true)));
       ol.appendChild(li);
@@ -1495,7 +1507,7 @@
         if (ex.story) card.appendChild(h('p', { class: 'story', text: t(ex.story.key, ex.story.params) }));
         card.appendChild(h('p', { class: 'ex-problem' }, problemNodes(ex.problem)));
         var ol = h('ol');
-        ex.steps.forEach(function (st) { ol.appendChild(h('li', null, mathNodes(st))); });
+        ex.steps.forEach(function (st) { ol.appendChild(h('li', null, mathLine(st))); });
         card.appendChild(ol);
         card.appendChild(h('p', { class: 'ex-why' }, h('span', { class: 'ex-tag', text: t('nx-why-tag') }), ' ', mathNodes(t(ex.point.key, ex.point.params), true)));
         l4.appendChild(card);
@@ -1797,7 +1809,7 @@
     // level 5: the bank problem's own solution, line by line (with no solution the words of solution-none, below)
     if (item.kind === 'solution' && item.solution) {
       var sl = h('ol');
-      item.solution.steps.forEach(function (st, i) { sl.appendChild(h('li', null, h('span', { class: 'sr-only', text: cap(t('line', { n: i + 1 })) + ': ' }), mathNodes(st))); });
+      item.solution.steps.forEach(function (st, i) { sl.appendChild(h('li', null, h('span', { class: 'sr-only', text: cap(t('line', { n: i + 1 })) + ': ' }), mathLine(st))); });
       node.appendChild(h('div', { class: 'hint-text' }, h('p', null, t('solution-intro'))));
       node.appendChild(h('div', { class: 'example' }, h('p', { class: 'ex-problem' }, problemNodes(item.solution.problem, item.solution.problemEs)), sl, h('p', null, t('solution-after'))));
       node.appendChild(h('span', { class: 'hint-src', text: t('solution-src') }));
@@ -1811,7 +1823,7 @@
     }
     if (item.kind === 'example' && item.example) {
       var ol = h('ol');
-      item.example.steps.forEach(function (s) { ol.appendChild(h('li', null, mathNodes(s))); });
+      item.example.steps.forEach(function (s) { ol.appendChild(h('li', null, mathLine(s))); });
       node.appendChild(h('div', { class: 'hint-text' }, h('p', null, t('ex-intro'))));
       node.appendChild(h('div', { class: 'example' }, h('p', { class: 'ex-problem' }, problemNodes(item.example.problem)), ol,
         item.text ? glMark(h('p', null, mathNodes(item.text, true)), glMainData()) : null));
@@ -4689,9 +4701,9 @@
         var el = $('qc-answer');
         if (!el) return;
         var a0 = el.selectionStart == null ? el.value.length : el.selectionStart, b0 = el.selectionEnd == null ? a0 : el.selectionEnd;
-        el.value = el.value.slice(0, a0) + k[1] + el.value.slice(b0);
+        el.value = el.value.slice(0, a0) + keyText(k) + el.value.slice(b0);
         el.focus();
-        try { el.setSelectionRange(a0 + k[1].length, a0 + k[1].length); } catch (e) { /* fine */ }
+        try { el.setSelectionRange(a0 + keyText(k).length, a0 + keyText(k).length); } catch (e) { /* fine */ }
       });
       box.appendChild(b);
     });
@@ -5978,9 +5990,9 @@
       b.addEventListener('mousedown', function (e) { e.preventDefault(); });
       b.addEventListener('click', function () {
         var start = input.selectionStart == null ? input.value.length : input.selectionStart, end = input.selectionEnd == null ? start : input.selectionEnd;
-        input.value = input.value.slice(0, start) + k[1] + input.value.slice(end);
+        input.value = input.value.slice(0, start) + keyText(k) + input.value.slice(end);
         input.focus();
-        try { input.setSelectionRange(start + k[1].length, start + k[1].length); } catch (e) { /* ignore */ }
+        try { input.setSelectionRange(start + keyText(k).length, start + keyText(k).length); } catch (e) { /* ignore */ }
         FMS.fix = input.value;
       });
       box.appendChild(b);
@@ -6048,7 +6060,7 @@
     var ol = h('ol', { class: 'find-lines', id: 'find-lines', 'aria-labelledby': 'find-intro' });
     v.lines.forEach(function (L) {
       var mark = L.mark === 'slip' ? t('find-mark-slip') : L.mark === 'checks-out' ? t('find-mark-ok') : L.mark === 'after' ? t('find-mark-after') : '';
-      var inner = [h('span', { class: 'find-line__no', 'aria-hidden': 'true', text: String(L.n) }), h('span', { class: 'find-line__text' }, mathNodes(L.text)),
+      var inner = [h('span', { class: 'find-line__no', 'aria-hidden': 'true', text: String(L.n) }), h('span', { class: 'find-line__text' }, mathLine(L.text)),
         mark ? h('span', { class: 'find-line__mark' }, h('span', { 'aria-hidden': 'true', text: L.mark === 'slip' ? '● ' : L.mark === 'checks-out' ? '✓ ' : '↑ ' }), mark) : null];
       var label = t('find-line', { n: L.n, line: L.text }) + (mark ? ', ' + mark : '');
       if (v.phase === 'spot') {
@@ -6129,9 +6141,9 @@
     var side = v.side, mv = side.slip.move ? t('find-side-move', { move: moveName(side.slip.move) }) : '';
     var fixedLine = v.fix.fixed && FMS.typed ? FMS.typed : side.fixed.line;   // fixed alone: the student's own line
     box.appendChild(h('div', { class: 'find-side', id: 'find-side', role: 'group', 'aria-labelledby': 'find-step', 'data-shown': side.shown ? 'true' : 'false' },
-      h('div', { class: 'find-side__col find-side__col--slip' }, h('p', { class: 'find-side__title', text: t('find-side-slip', { n: n }) }), h('p', { class: 'find-side__line' }, mathNodes(side.slip.line)),
+      h('div', { class: 'find-side__col find-side__col--slip' }, h('p', { class: 'find-side__title', text: t('find-side-slip', { n: n }) }), h('p', { class: 'find-side__line' }, mathLine(side.slip.line)),
         mv ? h('p', { class: 'find-side__move', text: mv }) : null, h('p', { class: 'find-side__what', text: cap(mistakeText(side.slip.mistake, 'label')) })),
-      h('div', { class: 'find-side__col find-side__col--fixed' }, h('p', { class: 'find-side__title', text: t('find-side-fixed', { n: n }) }), h('p', { class: 'find-side__line' }, mathNodes(fixedLine)),
+      h('div', { class: 'find-side__col find-side__col--fixed' }, h('p', { class: 'find-side__title', text: t('find-side-fixed', { n: n }) }), h('p', { class: 'find-side__line' }, mathLine(fixedLine)),
         mv ? h('p', { class: 'find-side__move', text: mv }) : null)));
     fmPicture(box, v, X);
     if (v.fresh && practice(v.fresh.id)) {
@@ -6437,9 +6449,9 @@
         var el = $('rv-answer');
         if (!el) return;
         var a0 = el.selectionStart == null ? el.value.length : el.selectionStart, b0 = el.selectionEnd == null ? a0 : el.selectionEnd;
-        el.value = el.value.slice(0, a0) + k[1] + el.value.slice(b0);
+        el.value = el.value.slice(0, a0) + keyText(k) + el.value.slice(b0);
         el.focus();
-        try { el.setSelectionRange(a0 + k[1].length, a0 + k[1].length); } catch (e) { /* fine */ }
+        try { el.setSelectionRange(a0 + keyText(k).length, a0 + keyText(k).length); } catch (e) { /* fine */ }
       });
       box.appendChild(b);
     });
@@ -6531,7 +6543,7 @@
       (f.worked || []).forEach(function (w) {
         var mv = rvMoveName(w.move);
         ol.appendChild(h('li', { class: 'rv-worked__row', 'data-line': String(w.n), 'data-move': w.move || null },
-          h('span', { class: 'rv-worked__n', text: t('rv-worked-line', { n: w.n }) }), h('span', { class: 'rv-worked__line' }, mathNodes(w.line)),
+          h('span', { class: 'rv-worked__n', text: t('rv-worked-line', { n: w.n }) }), h('span', { class: 'rv-worked__line' }, mathLine(w.line)),
           mv ? h('span', { class: 'rv-worked__move', text: t('rv-worked-move', { move: mv }) }) : null));
       });
       box.appendChild(ol);
@@ -8090,8 +8102,8 @@
     card.appendChild(h('p', { class: 'ex-problem' }, problemNodes(lang === 'es' && EXM ? EXM.problemIn(ex, 'es') : ex.problem)));
     var ol = h('ol', { class: 'exm-steps' });
     (ex.steps || []).forEach(function (s) {
-      if (typeof s === 'string') { ol.appendChild(h('li', null, mathNodes(s))); return; }
-      ol.appendChild(h('li', null, h('span', { class: 'exm-line' }, mathNodes(lang === 'es' && s.lineEs ? s.lineEs : s.line)), s.move ? h('span', { class: 'nm-mini__move' }, ' · ' + moveName(s.move)) : null));
+      if (typeof s === 'string') { ol.appendChild(h('li', null, mathLine(s))); return; }
+      ol.appendChild(h('li', null, h('span', { class: 'exm-line' }, mathLine(lang === 'es' && s.lineEs ? s.lineEs : s.line)), s.move ? h('span', { class: 'nm-mini__move' }, ' · ' + moveName(s.move)) : null));
     });
     card.appendChild(ol);
     return card;

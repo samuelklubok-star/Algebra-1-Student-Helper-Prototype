@@ -7022,6 +7022,21 @@ async function fixes2026Words(browser) {
     const said = ['diag-title', 'qc-title', 'qc-not-sure', 'nm-unsure', 'nm-free', 'nm-you-unsure', 'nm-counts', 'nm-tag-notsure', 'save-loaded', 'hud-ready', 'hud-ready-aria'].map((k) => ES4[k]);
     ok('fix 9b-4: in Spanish the tree tab and the check-up, naming, save-code and Regents-bar words never address the student in the masculine',
       !/¿Eres nuevo\?|Listo para el Regents/.test(tree) && /¿Primera vez aquí\?/.test(tree) && said.every((w) => !masc.test(w)), said.filter((w) => masc.test(w)).join(' | '));
+    // fix 1b-4: the "o" key writes "o", and a worked example's two answers read "o", not the English "or"
+    await page.click('#view-tab-practice');
+    await page.click('#tab-quadratic');
+    await page.click('.problem-btn[data-id="quad-1"]');
+    await page.fill('#line-0', 'x = 2');
+    await page.click('#line-0');
+    await page.press('#line-0', 'End');
+    if (!(await page.isVisible('#keys [aria-label="Insertar o"]'))) await page.click('#keys-more');
+    await page.click('#keys [aria-label="Insertar o"]');
+    const typedOr = await page.inputValue('#line-0');
+    await page.click('#btn-example');
+    await page.waitForSelector('.exm-line');
+    const exLines = await page.$$eval('.exm-line', (ls) => ls.map((l) => l.textContent));
+    ok('fix 1b-4: in Spanish the "o" key writes " o " and the worked example of a quadratic reads "x = … o x = …", never "or"',
+      typedOr === 'x = 2 o ' && exLines.some((l) => / o x = /.test(l)) && exLines.every((l) => !/\bor\b/.test(l)), JSON.stringify(typedOr) + ' ' + JSON.stringify(exLines));
     ok('fix words (es): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
