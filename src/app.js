@@ -5283,7 +5283,8 @@
       var has = tree.meta.abilities.indexOf(a.id) >= 0;
       tl.appendChild(h('li', { class: 'tool' + (has ? ' is-earned' : ''), 'data-ability': a.id },
         h('span', { class: 'tool__icon', 'aria-hidden': 'true', text: ABILITY_ICON[a.id] || '•' }),
-        h('span', { class: 'tool__body' }, h('strong', { text: t('ab-' + a.id) }), ' ', has ? t('ab-' + a.id + '-tip') : t('tool-locked', { skill: skillName(a.skill) }))));
+        h('span', { class: 'tool__body' }, h('strong', { text: t('ab-' + a.id) }), ' ',
+          h('span', { class: 'tool__note', text: has ? t('ab-' + a.id + '-tip') : t('tool-locked', { skill: skillName(a.skill) }) }))));   // the note on its own line (review 11-5)
     });
     tel.appendChild(tl);
     rgToolSheet(tel);   // the formula sheet ("Regents practice"), in the toolbox too

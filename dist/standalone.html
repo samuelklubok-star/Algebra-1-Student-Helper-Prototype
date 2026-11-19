@@ -622,9 +622,10 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .mission--launched .mission__mark { color: var(--ok); }
 .mission--ready .mission__mark { color: var(--pen); }
 .mission__go { grid-column: 2 / 4; }
-.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .5rem; }
+.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: .5rem; }
 .tool { display: flex; gap: .6rem; align-items: flex-start; padding: .5rem .6rem; border: 1px dashed var(--rule); border-radius: 10px; color: var(--ink-2); font-size: .9rem; }
 .tool.is-earned { border-style: solid; border-color: var(--ok); background: var(--ok-soft); color: var(--ink); }
+.tool__note { display: block; margin-top: .1rem; }
 .tool__icon { flex: none; width: 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center; border: 1px solid currentColor; font-weight: 700; }
 .tree-details__nick { color: var(--ink-2); font-size: .92rem; }
 .tree-node.just-opened { animation: node-open 1.2s ease-out 1; position: relative; z-index: 2; }
@@ -33930,7 +33931,8 @@ StepCheckBoot.add("app.js", (function () {
       var has = tree.meta.abilities.indexOf(a.id) >= 0;
       tl.appendChild(h('li', { class: 'tool' + (has ? ' is-earned' : ''), 'data-ability': a.id },
         h('span', { class: 'tool__icon', 'aria-hidden': 'true', text: ABILITY_ICON[a.id] || '•' }),
-        h('span', { class: 'tool__body' }, h('strong', { text: t('ab-' + a.id) }), ' ', has ? t('ab-' + a.id + '-tip') : t('tool-locked', { skill: skillName(a.skill) }))));
+        h('span', { class: 'tool__body' }, h('strong', { text: t('ab-' + a.id) }), ' ',
+          h('span', { class: 'tool__note', text: has ? t('ab-' + a.id + '-tip') : t('tool-locked', { skill: skillName(a.skill) }) }))));
     });
     tel.appendChild(tl);
     rgToolSheet(tel);

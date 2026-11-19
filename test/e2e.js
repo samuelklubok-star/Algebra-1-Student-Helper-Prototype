@@ -6995,6 +6995,21 @@ async function fixes2026A11y(browser) {
 
 // look: one block per fix of the "look" group (E2E_ONLY=fixes-look runs it alone)
 async function fixes2026Look(browser) {
+  // look-b
+  // 11-5: in "Your toolbox" the tool's name and its sentence are two lines, never one run-on sentence
+  for (const [lang, width] of [['', 360], ['?lang=es', 320]]) {
+    const { page, ctx } = await newPage(browser, { viewport: { width, height: 800 }, query: lang });
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#tree-tools .tool');
+    const tools = await page.evaluate(() => Array.from(document.querySelectorAll('#tree-tools .tool__body')).map((b) => {
+      const name = b.querySelector('strong'), note = b.querySelector('.tool__note');
+      return { name: name && name.getBoundingClientRect(), note: note && note.getBoundingClientRect(), noteText: note ? note.textContent : '', loose: Array.from(b.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim()) };
+    }));
+    ok('11-5 toolbox' + (lang ? ' (es)' : '') + ': every tool name sits on its own line above its note', tools.length > 0 && tools.every((x) => x.name && x.note && x.noteText && !x.loose && x.note.top >= x.name.bottom - 1), JSON.stringify(tools[0]));
+    const fits = await page.evaluate(() => { const box = document.querySelector('#tree-tools .tools').getBoundingClientRect(); return Array.from(document.querySelectorAll('#tree-tools .tool')).every((t) => t.getBoundingClientRect().right <= box.right + 0.5); });
+    ok('11-5 toolbox at ' + width + ' px: every tool fits inside the toolbox (no text cut off on the right)', fits);
+    await ctx.close();
+  }
 }
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)
