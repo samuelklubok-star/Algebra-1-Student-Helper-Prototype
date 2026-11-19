@@ -7394,6 +7394,24 @@ async function fixes2026Words(browser) {
     ok('fix 9a-15 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 9a-16: a named slip that is not a move reads as a thing to check: "keeping both solutions" on the page, and the
+  // three data slips (shown after "That choice comes from a slip with …" in Regents practice) in both frames
+  for (const lang of ['en', 'es']) {
+    const en = lang === 'en';
+    const { page, ctx, errors } = await newPage(browser, en ? {} : { query: '?lang=es' });
+    await customProblem(page, 'Solve (x - 3)(x + 2) = 0');
+    await page.fill('#line-0', 'x = 3');
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict');
+    const fb = await text(page, '#feedback-body');
+    ok('fix 9a-16 (' + lang + '): x = 3 alone names "' + (en ? 'keeping both solutions' : 'las dos soluciones') + '", never "a lost solution"', fb.includes(en ? 'This looks like a slip with keeping both solutions.' : 'Parece un desliz con las dos soluciones.') && !/lost solution|solución perdida/.test(fb), fb);
+    const fills = await page.evaluate((l) => { const S = window.StepCheckStrings[l]; return ['mt-center-only', 'mt-correlation-as-cause', 'mt-early-values-only'].map((k) => S['look-named'].replace('{what}', S[k])); }, lang);
+    const want = en ? ['This looks like a slip with looking at the spread, not only the center.', 'This looks like a slip with a link that is not a cause.', 'This looks like a slip with the later values, not just the first few.']
+      : ['Parece un desliz con la dispersión además del centro.', 'Parece un desliz con una relación que no es una causa.', 'Parece un desliz con los valores de más adelante, no solo los primeros.'];
+    ok('fix 9a-16 (' + lang + '): the data slips name a thing to check', JSON.stringify(fills) === JSON.stringify(want), JSON.stringify(fills));
+    ok('fix 9a-16 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // a11y: one block per fix of the "a11y" group (E2E_ONLY=fixes-a11y runs it alone)
