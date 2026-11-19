@@ -1687,6 +1687,17 @@ module.exports = {
     { id: 'RE20', group: 'word', note: 'a system story with an equation first is solved as before', problem: 'Solve the system: y = x + 3 and x + y = 13', opts: { word: true }, lines: ['x + x + 3 = 13', '2x = 10', 'x = 5', 'y = 8'], expect: { firstWrong: -1, modelIndex: 0, state: 'complete' } },
     { id: 'RE21', group: 'word', note: 'a system story: the first line is the student\'s own model of the story', problem: 'Solve the system: y = x + 3 and x + y = 13', opts: { word: true }, lines: ['x + y = 12'], expect: { firstWrong: 0, modelIndex: 0, state: 'wrong', reason: 'changes-solutions' } },
     { id: 'RE22', group: 'system', note: 'not a story: the pair alone still finishes a system', problem: 'Solve the system: y = x + 3 and x + y = 13', lines: ['x = 5, y = 8'], expect: { firstWrong: -1, state: 'complete' } },
+    // 1b-5: "Despeja x en / de / : …" (and "Halla x:", "Encuentra x en", "Calcula x:") on a one-letter equation is read as Solve
+    { id: 'RE23', group: 'linear', note: '"Despeja x en" with one letter is Solve', problem: 'Despeja x en 2x + 3 = 11', lines: ['2x = 8', 'x = 4'], expect: { firstWrong: -1, state: 'complete', answerText: 'x = 4' } },
+    { id: 'RE24', group: 'linear', note: '"Despeja x:" with one letter is Solve', problem: 'Despeja x: 2x + 3 = 11', lines: ['x = 4'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE25', group: 'linear', note: '"Despeja la x de" with one letter is Solve, a slip still flagged', problem: 'Despeja la x de 2x + 3 = 11', lines: ['2x = 14'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'RE26', group: 'linear', note: '"Isolate x in" with one letter is Solve', problem: 'Isolate x in 2x + 3 = 11', lines: ['x = 4'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE27', group: 'linear', note: '"Despeja x en" an inequality with one letter is Solve', problem: 'Despeja x en 2x + 3 > 11', lines: ['2x > 8', 'x > 4'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE28', group: 'linear', note: '"Halla x:" is Solve', problem: 'Halla x: 2x + 3 = 11', lines: ['x = 4'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE29', group: 'linear', note: '"Encuentra x en" is Solve', problem: 'Encuentra x en 5x − 2 = 13', lines: ['x = 3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE30', group: 'linear', note: '"Calcula x:" before an equation is Solve, not Evaluate', problem: 'Calcula x: 2x + 3 = 11', lines: ['x = 4'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE31', group: 'literal', note: '"Despeja x en" with two letters is still the formula problem', problem: 'Despeja x en 3x + y = 12', lines: ['3x = 12 - y', 'x = (12 - y)/3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE32', group: 'literal', note: 'guard: "Despeja y en" an equation with only x is not read (the letter is not there)', problem: 'Despeja y en 2x + 3 = 11', lines: ['x = 4'], expect: { refused: 'problem-unreadable' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).

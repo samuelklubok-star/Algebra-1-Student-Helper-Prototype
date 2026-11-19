@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1515
-  First wrong step found in the right place: 1515/1515 (100%)
-  Finished / unfinished state correct: 1515/1515 (100%)
+Step cases: 1525
+  First wrong step found in the right place: 1525/1525 (100%)
+  Finished / unfinished state correct: 1525/1525 (100%)
   Mistake type detected (where specified): 505/505 (100%)
-  Cases fully passing: 1515/1515 (100%)
+  Cases fully passing: 1525/1525 (100%)
 Answer-leak guard: 347/347; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1539,6 +1539,16 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RE20 | word | a system story with an equation first is solved as before | none | none (complete) |  | pass |
 | RE21 | word | a system story: the first line is the student's own model of the story | line 1 | line 1 (wrong) |  | pass |
 | RE22 | system | not a story: the pair alone still finishes a system | none | none (complete) |  | pass |
+| RE23 | linear | "Despeja x en" with one letter is Solve | none | none (complete) |  | pass |
+| RE24 | linear | "Despeja x:" with one letter is Solve | none | none (complete) |  | pass |
+| RE25 | linear | "Despeja la x de" with one letter is Solve, a slip still flagged | line 1 | line 1 (wrong) | move-term-sign | pass |
+| RE26 | linear | "Isolate x in" with one letter is Solve | none | none (complete) |  | pass |
+| RE27 | linear | "Despeja x en" an inequality with one letter is Solve | none | none (complete) |  | pass |
+| RE28 | linear | "Halla x:" is Solve | none | none (complete) |  | pass |
+| RE29 | linear | "Encuentra x en" is Solve | none | none (complete) |  | pass |
+| RE30 | linear | "Calcula x:" before an equation is Solve, not Evaluate | none | none (complete) |  | pass |
+| RE31 | literal | "Despeja x en" with two letters is still the formula problem | none | none (complete) |  | pass |
+| RE32 | literal | guard: "Despeja y en" an equation with only x is not read (the letter is not there) | none | n/a |  | pass |
 
 ## Answer-leak guard
 

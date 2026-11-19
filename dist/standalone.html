@@ -6674,6 +6674,7 @@ StepCheckBoot.add("engine.js", (function () {
   var ML_VERBS = '(?:solve|resuelve|resolver|rewrite|reescribe|reescribir|despeja|despejar|isolate|a[ií]sla|aislar)';
   var ML_FOR_FIRST = new RegExp('^\\s*' + ML_VERBS + '\\s+(?:for|para)\\s+([a-z])\\s*[:,.]?\\s+(.+?)\\s*\\.?\\s*$', 'i');
   var ML_DESPEJA = /^\s*(?:despeja|despejar|isolate|a[ií]sla|aislar)\s+(?:la\s+|the\s+)?([a-z])\s*(?:\ben\b|\bde\b|\bin\b|\bfrom\b|:|,)\s*(.+?)\s*\.?\s*$/i;
+  var ML_FIND = /^\s*(?:halla|hallar|encuentra|encontrar|calcula|calcular)\s+(?:la\s+)?([a-z])\s*(?:\ben\b|:)\s*(.+?)\s*\.?\s*$/i;
   var ML_FOR_LAST = new RegExp('^\\s*' + ML_VERBS + '\\s+(?:the\\s+(?:formula|equation)\\s+|la\\s+(?:f[oó]rmula|ecuaci[oó]n)\\s+)?(.+?)\\s*,?\\s+(?:for|para(?:\\s+(?:despejar|resolver))?)\\s+([a-z])(?:\\s+in\\s+terms\\s+of\\s+[a-z ,]+?|\\s+en\\s+t[eé]rminos\\s+de\\s+[a-z ,]+?)?\\s*\\.?\\s*$', 'i');
   var ML_WRITE = /^\s*(?:write|escribe|escribir)\s+(?:an?|una|the|la)\s+(?:linear\s+)?(inequality|desigualdad|inecuaci[oó]n|equation|ecuaci[oó]n)(?:\s+lineal)?\s*[:,]\s*(.+?)\s*\.?\s*$/i;
   var ML_GRAPH = /^\s*(?:graph|grafica|graficar|sketch|plot)\s+(.+?)\s*\.?\s*$/i;
@@ -6869,9 +6870,10 @@ StepCheckBoot.add("engine.js", (function () {
   function readLiteral(raw) {
     var text0 = String(raw == null ? '' : raw).trim();
     if (!text0) return null;
-    var m, target = null, body = null, write = false, graph = false;
+    var m, target = null, body = null, write = false, graph = false, oneLetter = false, findOnly = false;
     if ((m = ML_FOR_FIRST.exec(text0))) { target = m[1].toLowerCase(); body = m[2]; }
-    else if ((m = ML_DESPEJA.exec(text0))) { target = m[1].toLowerCase(); body = m[2]; }
+    else if ((m = ML_DESPEJA.exec(text0))) { target = m[1].toLowerCase(); body = m[2]; oneLetter = true; }
+    else if ((m = ML_FIND.exec(text0))) { target = m[1].toLowerCase(); body = m[2]; oneLetter = findOnly = true; }
     else if ((m = ML_FOR_LAST.exec(text0))) { target = m[2].toLowerCase(); body = m[1]; }
     else if ((m = ML_WRITE.exec(text0))) { body = m[2]; write = true; }
     else if ((m = ML_GRAPH.exec(text0))) { body = m[1]; graph = true; }
@@ -6882,6 +6884,12 @@ StepCheckBoot.add("engine.js", (function () {
     if (!s || !HAS_COMP.test(s) || SPECIAL_NONE.test(s) || SPECIAL_ALL.test(s)) return null;
     if (/[a-z]\s+[a-z\d(]/.test(s.replace(/\s(?:and|or)\s/g, ' + '))) return null;
     var joined = mlJoin(s), L = parseNormalized(joined);
+    if (oneLetter && !L.error && L.kind === 'statement' && L.vars.length === 1 && L.vars[0] === target) {
+      var PS = analyzeProblem('Solve ' + body);
+      if (PS && PS.ok) PS.raw = raw;
+      return PS && PS.ok ? PS : null;
+    }
+    if (findOnly) return null;
     if (L.error || L.kind !== 'statement' || L.special || hasNeq(L) || L.parts.length !== 1 || L.parts[0].ops.length !== 1) return null;
     if (L.vars.length < 2) return null;
     var clash = mlCaseClash(body);
