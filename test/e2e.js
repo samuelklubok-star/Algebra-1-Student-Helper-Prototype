@@ -7189,6 +7189,18 @@ async function fixes2026Words(browser) {
     ok('fix 9a-11 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 9a-10: under a skill's progress line, one short key says what "a new way" and "later" mean (the mixed set named
+  // only for a skill it draws from), until the first count is met
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, lang === 'es' ? { query: '?lang=es' } : {});
+    await page.click('#view-tab-tree');
+    const keyOf = async (id) => { await treeShow(page, id); await treeOpen(page, id); await page.waitForSelector('#tree-details .tree-status__progress'); return { key: (await page.$('#tree-details .tree-status__key')) ? await text(page, '#tree-details .tree-status__key') : '', notes: await page.$$eval('#tree-details .tree-status__note', (els) => els.length) }; };
+    const plain = await keyOf('found-integer-add-sub');
+    const want = lang === 'en' ? 'A new way: with a different first move than the problem before. Later: after 2 problems of other skills.' : 'De otra manera: con un primer paso distinto al del problema anterior. Más tarde: después de 2 problemas de otras habilidades.';
+    ok('fix 9a-10 (' + lang + '): an open skill\'s progress line has a key in plain words (no mixed set named), and no note yet', plain.key === want && plain.notes === 0, JSON.stringify(plain));
+    ok('fix 9a-10 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // a11y: one block per fix of the "a11y" group (E2E_ONLY=fixes-a11y runs it alone)

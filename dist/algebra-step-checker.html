@@ -827,7 +827,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 /* ---------------------------------------------------------------- rewards (Part 2, item 5): the quiet line under the XP stat */
 .hud-xp-note { display: block; font-size: .8rem; line-height: 1.3; margin-top: .1rem; }
 /* ---------------------------------------------------------------- mastery within a visit (Part 2, item 4a): the smaller-step box and the marked nodes */
-.tree-status__note { font-size: .92rem; }
+.tree-status__note, .tree-status__key { font-size: .92rem; }
 .tree-stuck { margin-top: .6rem; padding: .6rem .8rem; border: 2px solid var(--pen); border-radius: var(--radius); background: var(--sheet); }
 .tree-stuck h4 { margin: 0 0 .3rem; font-size: 1rem; }
 .tree-stuck p { margin: 0 0 .4rem; }
@@ -13529,6 +13529,8 @@ StepCheckBoot.add("strings.js", (function () {
     'tree-note-soon': 'Practice for this skill is coming soon. It doesn’t block the skills after it.',
     'tree-unlocked-note': 'Your teacher opened this skill for today.',
     'tree-progress': '{n} of {need} solved on your own · {m} solved a new way · {k} solved later in this visit',
+    'tree-progress-key': 'A new way: from the mixed set, or with a different first move than the problem before. Later: after {others} problems of other skills.',
+    'tree-progress-key-move': 'A new way: with a different first move than the problem before. Later: after {others} problems of other skills.',
     'tree-need-varied': 'One more solve from the mixed set, or starting with a different first move, finishes this.',
     'tree-need-varied-move': 'One more solve that starts with a different first move than the problem before finishes this.',
     'tree-need-spaced': 'One more solve later in this visit, after {others} problems of other skills, finishes this.',
@@ -14765,6 +14767,8 @@ StepCheckBoot.add("strings.js", (function () {
     'tree-note-soon': 'La práctica de esta habilidad llega pronto. No bloquea las habilidades que siguen.',
     'tree-unlocked-note': 'Tu maestro abrió esta habilidad por hoy.',
     'tree-progress': '{n} de {need} resueltos por tu cuenta · {m} resueltos de otra manera · {k} resueltos más tarde en esta visita',
+    'tree-progress-key': 'De otra manera: del grupo mixto, o con un primer paso distinto al del problema anterior. Más tarde: después de {others} problemas de otras habilidades.',
+    'tree-progress-key-move': 'De otra manera: con un primer paso distinto al del problema anterior. Más tarde: después de {others} problemas de otras habilidades.',
     'tree-need-varied': 'Resuelve uno más del grupo mixto, o uno que empiece con un primer paso distinto, y queda terminada.',
     'tree-need-varied-move': 'Una resolución más que empiece con un primer paso distinto al del problema anterior la termina.',
     'tree-need-spaced': 'Resuelve uno más, más adelante en esta visita y después de {others} problemas de otras habilidades, y queda terminada.',
@@ -37289,8 +37293,9 @@ StepCheckBoot.add("app.js", (function () {
       if (v.status === 'open' || v.status === 'working' || v.status === 'locked' && v.unlocked) {
         if (v.interpret) { stBox.appendChild(h('p', { class: 'tree-status__progress', 'data-interpret': 'true', text: t('tree-in-count', { n: Math.min(v.clean, v.need), need: v.need }) })); stBox.appendChild(h('p', { class: 'tree-status__note', text: t('tree-in-rule') })); }
         else stBox.appendChild(h('p', { class: 'tree-status__progress', text: t('tree-progress', { n: Math.min(v.clean, v.need), need: v.need, m: v.varied || 0, k: v.spaced || 0 }) }));
-        if (v.needExplanation) stBox.appendChild(h('p', { text: v.explained ? t('tree-explained-yes') : t('tree-explained-no') }));
         var mixedHere = !!(WMC && (WMC.mixedSkills || []).indexOf(n.id) >= 0);
+        if (!v.interpret && v.clean < v.need && ((v.needVaried || 0) > 0 || (v.needSpaced || 0) > 0)) stBox.appendChild(h('p', { class: 'tree-status__key', text: t(mixedHere ? 'tree-progress-key' : 'tree-progress-key-move', { others: (PG.config.done.spaced || {}).others || 0 }) }));
+        if (v.needExplanation) stBox.appendChild(h('p', { text: v.explained ? t('tree-explained-yes') : t('tree-explained-no') }));
         if (v.clean >= v.need && (v.varied || 0) < (v.needVaried || 0)) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-need': 'varied', text: t(mixedHere ? 'tree-need-varied' : 'tree-need-varied-move') }));
         if (v.clean >= v.need && (v.spaced || 0) < (v.needSpaced || 0)) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-need': 'spaced', text: t('tree-need-spaced', { others: (PG.config.done.spaced || {}).others || 0 }) }));
         msStuckBox(stBox, n.id);

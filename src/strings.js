@@ -67,6 +67,8 @@
     // mastery within a visit (Algebra 1 plan, Part 2, item 4a): the node panel's progress line, the two notes when the
     // count is there but a condition is missing, the smaller-step box of a stuck skill and the marker on the skills it points to
     'tree-progress': '{n} of {need} solved on your own · {m} solved a new way · {k} solved later in this visit',
+    'tree-progress-key': 'A new way: from the mixed set, or with a different first move than the problem before. Later: after {others} problems of other skills.',
+    'tree-progress-key-move': 'A new way: with a different first move than the problem before. Later: after {others} problems of other skills.',
     'tree-need-varied': 'One more solve from the mixed set, or starting with a different first move, finishes this.',
     'tree-need-varied-move': 'One more solve that starts with a different first move than the problem before finishes this.',
     'tree-need-spaced': 'One more solve later in this visit, after {others} problems of other skills, finishes this.',
@@ -1390,6 +1392,8 @@
     'tree-note-soon': 'La práctica de esta habilidad llega pronto. No bloquea las habilidades que siguen.',
     'tree-unlocked-note': 'Tu maestro abrió esta habilidad por hoy.',
     'tree-progress': '{n} de {need} resueltos por tu cuenta · {m} resueltos de otra manera · {k} resueltos más tarde en esta visita',
+    'tree-progress-key': 'De otra manera: del grupo mixto, o con un primer paso distinto al del problema anterior. Más tarde: después de {others} problemas de otras habilidades.',
+    'tree-progress-key-move': 'De otra manera: con un primer paso distinto al del problema anterior. Más tarde: después de {others} problemas de otras habilidades.',
     'tree-need-varied': 'Resuelve uno más del grupo mixto, o uno que empiece con un primer paso distinto, y queda terminada.',
     'tree-need-varied-move': 'Una resolución más que empiece con un primer paso distinto al del problema anterior la termina.',
     'tree-need-spaced': 'Resuelve uno más, más adelante en esta visita y después de {others} problemas de otras habilidades, y queda terminada.',

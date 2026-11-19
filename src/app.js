@@ -9217,9 +9217,11 @@
         // a meaning-question skill (Part 4, item 14): first picks that were right, with the student's own words, and why
         if (v.interpret) { stBox.appendChild(h('p', { class: 'tree-status__progress', 'data-interpret': 'true', text: t('tree-in-count', { n: Math.min(v.clean, v.need), need: v.need }) })); stBox.appendChild(h('p', { class: 'tree-status__note', text: t('tree-in-rule') })); }
         else stBox.appendChild(h('p', { class: 'tree-status__progress', text: t('tree-progress', { n: Math.min(v.clean, v.need), need: v.need, m: v.varied || 0, k: v.spaced || 0 }) }));
-        if (v.needExplanation) stBox.appendChild(h('p', { text: v.explained ? t('tree-explained-yes') : t('tree-explained-no') }));
         // the varied note names the mixed set only for the skills it draws from (steps-config which.mixedSkills)
         var mixedHere = !!(WMC && (WMC.mixedSkills || []).indexOf(n.id) >= 0);
+        // what "a new way" and "later" mean, under the line until the first count is met (the two notes below say it then)
+        if (!v.interpret && v.clean < v.need && ((v.needVaried || 0) > 0 || (v.needSpaced || 0) > 0)) stBox.appendChild(h('p', { class: 'tree-status__key', text: t(mixedHere ? 'tree-progress-key' : 'tree-progress-key-move', { others: (PG.config.done.spaced || {}).others || 0 }) }));
+        if (v.needExplanation) stBox.appendChild(h('p', { text: v.explained ? t('tree-explained-yes') : t('tree-explained-no') }));
         if (v.clean >= v.need && (v.varied || 0) < (v.needVaried || 0)) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-need': 'varied', text: t(mixedHere ? 'tree-need-varied' : 'tree-need-varied-move') }));
         if (v.clean >= v.need && (v.spaced || 0) < (v.needSpaced || 0)) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-need': 'spaced', text: t('tree-need-spaced', { others: (PG.config.done.spaced || {}).others || 0 }) }));
         msStuckBox(stBox, n.id);   // the wheel-spinning guard's smaller step (item 4a)
