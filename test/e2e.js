@@ -6995,6 +6995,17 @@ async function fixes2026Words(browser) {
     await page.click('#btn-sample');
     const tag = await page.$eval('#example-note strong', (e) => e.textContent.trim()).catch(() => '');
     ok('fix 9b-2: in Spanish the sample-work button and "See an example" read differently, and the sample is tagged as sample work', two.sample !== two.example && two.sample === 'Cargar trabajo de muestra' && two.example === 'Ver un ejemplo' && tag === 'Trabajo de muestra.', JSON.stringify(two) + ' ' + tag);
+    // fix 4d-5: the check-up, the unlock check and the region check each have their own name in Spanish
+    await page.click('#view-tab-tree');
+    await treeOpen(page, 'lin-distribute');
+    const offer = await text(page, '#unl-offer');
+    await page.click('#unl-offer');
+    const unlTitle = await page.$eval('#tree-unlock-check h4', (e) => e.textContent.trim());
+    const ES5 = require('../src/strings.js').es, quick = /revisión rápida/i;
+    ok('fix 4d-5: in Spanish the unlock check is not called "revisión rápida" (the check-up\'s name), the region check names its region, and the quest box names the check-up the page runs',
+      !quick.test(offer) && !quick.test(unlTitle) && quick.test(ES5['qc-start']) && !quick.test(ES5['tree-unlocked-check']) && !/^Revisión rápida:/.test(ES5['qc-region-title']) &&
+      /revisión rápida/.test(ES5['quest-none']) && !/inicial/.test(ES5['quest-none'] + ES5['diag-aria'] + ES5['diag-again-title']), offer + ' | ' + unlTitle);
+    await page.click('#unl-stop');
     ok('fix words (es): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -10537,7 +10548,7 @@ let browser;
       const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 }, scale: 2 });
       await page.click('#view-tab-tree');
       await treeOpen(page, 'lin-distribute');
-      ok('unlock check, Spanish: the offer', (await text(page, '#unl-offer')) === 'Desbloquear con una revisión rápida');
+      ok('unlock check, Spanish: the offer', (await text(page, '#unl-offer')) === 'Desbloquear con unas preguntas');
       await page.click('#unl-offer');
       const es = await page.evaluate(() => ({ count: document.getElementById('unl-count').textContent, w: document.documentElement.scrollWidth, small: Array.from(document.querySelectorAll('#tree-unlock-check button, #unl-answer')).filter((b) => b.getBoundingClientRect().height < 44).length }));
       ok('unlock check, Spanish on a phone: the question in Spanish, fits, 44 px controls', es.count === 'Pregunta 1 de 6 como máximo' && es.w <= 390 && es.small === 0, JSON.stringify(es));
