@@ -169,15 +169,20 @@ Rating Guide (page 3) defines them only by example: a conceptual error "involves
 procedure", such as "using the incorrect formula", "choosing the incorrect trigonometric function, or multiplying
 the exponents instead of adding them when multiplying terms with exponents". We sorted the catalog by that test: a
 slip while carrying out the right step is computational; a different rule, a missing idea or the other quantity is
-conceptual. Where we were least sure, the last column says "please confirm". A change is one word in the catalog
-(`errorType` in `src/problems.js`), and one question can also count a mistake another way in its own rubric.
+conceptual. Where we were least sure, the last column, "OK / change", says "please confirm".
+
+How to review: for each row, write **OK** or the type you would give in the "OK / change" column (most of all the rows
+that say "please confirm"; a blank there means we were more sure, but you can write in it too). Mark up a printed copy,
+or tell the owner the mistake's name and the type you would give. You never need to open the code: the owner makes
+each change (it is one word, `errorType` in `src/problems.js`). One question can also count a mistake another way in
+its own rubric.
 
 The type matters only on 4- and 6-credit questions (on a 2-credit question either kind of single error earns 1).
 
 <!-- the table is checked by test/regents.js: every mistake, its label and its type -->
 The 73 mistakes: 20 computational, 48 conceptual, 1 rounding, 4 graphing. 16 rows are marked "please confirm".
 
-| Mistake | What it is | Type | Why | |
+| Mistake | What it is | Type | Why | OK / change |
 |---|---|---|---|---|
 | `distribute-partial` | Distributed to only part of the parentheses | computational | The right step (distribute) carried out on only some of the terms: a slip in doing it, not a different rule. | please confirm |
 | `distribute-negative` | Sign error with a negative and parentheses | computational | A sign lost while distributing: a sign slip inside a correct step. |  |
@@ -325,7 +330,8 @@ and never reproduces one.
 
 ## What to check by hand
 
-1. The error-type table above, most of all the rows marked "please confirm".
+1. The error-type table above, most of all the rows marked "please confirm": write OK or your type in its "OK / change"
+   column and hand it to the owner (see "How to review" there).
 2. One set, start to finish: do the credit sentences match what you would give?
 3. The questions marked as calculator questions.
 4. The Educator Guide figures, when www.nysed.gov is reachable.
