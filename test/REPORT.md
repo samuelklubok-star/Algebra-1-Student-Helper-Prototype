@@ -3,12 +3,12 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1493
-  First wrong step found in the right place: 1493/1493 (100%)
-  Finished / unfinished state correct: 1493/1493 (100%)
-  Mistake type detected (where specified): 503/503 (100%)
-  Cases fully passing: 1493/1493 (100%)
-Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Step cases: 1504
+  First wrong step found in the right place: 1504/1504 (100%)
+  Finished / unfinished state correct: 1504/1504 (100%)
+  Mistake type detected (where specified): 504/504 (100%)
+  Cases fully passing: 1504/1504 (100%)
+Answer-leak guard: 347/347; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
@@ -1517,6 +1517,17 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV145 | linear | guard: "x = {2,5}" stays unreadable, as before | none | unreadable line 1 (unreadable) |  | pass |
 | RV146 | linear | guard: "2,5" after a right line stays unreadable | none | unreadable line 2 (unreadable) |  | pass |
 | RV147 | quadratic | a bare list with no space after the comma, -3,-2, is still the two answers | none | none (complete) |  | pass |
+| RE1 | linear | abs(x − 10) = 3 has two answers; x = 7 alone loses x = 13 | line 1 | line 1 (wrong) | lost-solution | pass |
+| RE2 | linear | abs(x − 10) = 3: both answers finish it | none | none (complete) |  | pass |
+| RE3 | linear | abs(x − 100) = 5: both answers past 60 | none | none (complete) |  | pass |
+| RE4 | linear | abs(x) = 70: both answers finish it | none | none (complete) |  | pass |
+| RE5 | linear | abs(x) = 70: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
+| RE6 | linear | sqrt(x) = 8: x = 64 finishes it | none | none (complete) |  | pass |
+| RE7 | linear | sqrt(x) = 8: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
+| RE8 | linear | sqrt(x + 1) = 9: x = 80 finishes it | none | none (complete) |  | pass |
+| RE9 | linear | 100/x = 1: x = 100 finishes it | none | none (complete) |  | pass |
+| RE10 | linear | 100/x = 1: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
+| RE11 | linear | 300/x = 4: x = 75 finishes it | none | none (complete) |  | pass |
 
 ## Answer-leak guard
 
@@ -1869,6 +1880,7 @@ prime | yes | yes | pass |
 | GGR39 | It is positive for x < −√5 or x > √5. | yes | yes | pass |
 | GGR40 | The lines are parallel. | yes | yes | pass |
 | GGR41 | Compare the slopes of the two lines. | no | no | pass |
+| RE12 | Try x = 64. | yes | yes | pass |
 
 ## AI example verifier
 

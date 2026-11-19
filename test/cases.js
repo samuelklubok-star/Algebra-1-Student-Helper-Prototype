@@ -1661,6 +1661,19 @@ module.exports = {
     { id: 'RV145', group: 'linear', note: 'guard: "x = {2,5}" stays unreadable, as before', problem: 'Resuelve 2x = 5', lines: ['x = {2,5}'], expect: { firstWrong: -1, state: 'unreadable' } },
     { id: 'RV146', group: 'linear', note: 'guard: "2,5" after a right line stays unreadable', problem: 'Resuelve 4x = 10', lines: ['2x = 5', '2,5'], expect: { firstWrong: -1, state: 'unreadable' } },
     { id: 'RV147', group: 'quadratic', note: 'a bare list with no space after the comma, -3,-2, is still the two answers', problem: 'Solve x^2 + 5x + 6 = 0', lines: ['(x + 2)(x + 3) = 0', '-3,-2'], expect: { firstWrong: -1, state: 'complete' } },
+    // ---------------------------------------------------------------- November 2026 review: engine, part 2
+    // 14b-1: an abs, square-root or 1-over-x equation whose answers lie past the sample window is solved right
+    { id: 'RE1', group: 'linear', note: 'abs(x − 10) = 3 has two answers; x = 7 alone loses x = 13', problem: 'Solve abs(x - 10) = 3', lines: ['x = 7'], expect: { firstWrong: 0, state: 'wrong', tags: ['lost-solution'] } },
+    { id: 'RE2', group: 'linear', note: 'abs(x − 10) = 3: both answers finish it', problem: 'Solve abs(x - 10) = 3', lines: ['x - 10 = 3 or x - 10 = -3', 'x = 13 or x = 7'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE3', group: 'linear', note: 'abs(x − 100) = 5: both answers past 60', problem: 'Solve abs(x - 100) = 5', lines: ['x = 95 or x = 105'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE4', group: 'linear', note: 'abs(x) = 70: both answers finish it', problem: 'Solve abs(x) = 70', lines: ['x = 70 or x = -70'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE5', group: 'linear', note: 'abs(x) = 70: "no solution" is not the answer', problem: 'Solve abs(x) = 70', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'RE6', group: 'linear', note: 'sqrt(x) = 8: x = 64 finishes it', problem: 'Solve sqrt(x) = 8', lines: ['x = 64'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE7', group: 'linear', note: 'sqrt(x) = 8: "no solution" is not the answer', problem: 'Solve sqrt(x) = 8', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'RE8', group: 'linear', note: 'sqrt(x + 1) = 9: x = 80 finishes it', problem: 'Solve sqrt(x + 1) = 9', lines: ['x + 1 = 81', 'x = 80'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE9', group: 'linear', note: '100/x = 1: x = 100 finishes it', problem: 'Solve 100/x = 1', lines: ['x = 100'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE10', group: 'linear', note: '100/x = 1: "no solution" is not the answer', problem: 'Solve 100/x = 1', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'RE11', group: 'linear', note: '300/x = 4: x = 75 finishes it', problem: 'Solve 300/x = 4', lines: ['300 = 4x', 'x = 75'], expect: { firstWrong: -1, state: 'complete' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).
@@ -2292,6 +2305,8 @@ module.exports = {
     { id: 'GGR39', problem: 'The graph of f is the parabola y = x² − 5. Where is f positive?', text: 'It is positive for x < −√5 or x > √5.', leak: true },
     { id: 'GGR40', problem: 'Graph y = 2x − 1 and y = 2x + 3. Where do the lines cross?', text: 'The lines are parallel.', leak: true },
     { id: 'GGR41', problem: 'Graph y = 2x − 1 and y = 2x + 3. Where do the lines cross?', text: 'Compare the slopes of the two lines.', leak: false },
+    // November 2026 review: engine, part 2 (14b-1): the answer past the sample window is known to the guard
+    { id: 'RE12', problem: 'Solve sqrt(x) = 8', text: 'Try x = 64.', leak: true },
   ],
 
   // An answer line in the other language's words (Part 4 review): fn is 'dataPhrase' or 'graphPhrase', lang the

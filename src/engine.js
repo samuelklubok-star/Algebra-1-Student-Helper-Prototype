@@ -195,7 +195,8 @@
   }
 
   // Roots of a non-polynomial function by scanning for sign changes: every 0.02 for |x| <= 60 and, when
-  // wide (a letter in an exponent, like 100(1.01)^t = 200 with t ≈ 69.66), every 0.5 out to |x| <= 1000.
+  // wide (a letter in an exponent, like 100(1.01)^t = 200 with t ≈ 69.66; abs, a square root or the letter
+  // under a bar, like √x = 8 with x = 64), every 0.5 out to |x| <= 1000.
   function numericRoots(fn, wide) {
     var roots = [];
     scanRoots(fn, -60, 60, 6000, roots);
@@ -563,6 +564,27 @@
     node.traverse(function (n) { if (!found && n.isOperatorNode && n.fn === 'pow' && hasLetter(n.args[1])) found = true; });
     return found;
   }
+  // A side whose graph can bend or end out past the sample points (abs, a square root, the letter under a bar):
+  // abs(x − 10) − 3 is the line 7 − x on every sample, and √x = 8, 100/x = 1 have their answers past |x| = 60.
+  function hasKink(node) {
+    var found = false;
+    node.traverse(function (n) {
+      if (found) return;
+      if (n.isFunctionNode && (n.fn.name === 'abs' || n.fn.name === 'sqrt')) found = true;
+      else if (n.isOperatorNode && n.fn === 'divide' && hasLetter(n.args[1])) found = true;
+    });
+    return found;
+  }
+  // A polynomial fitted on the sample points is kept for such a side only when it also fits far out on both
+  // sides (abs(x² + 1) is x² + 1 everywhere; abs(x − 10) − 3 is not 7 − x at x = 41.3).
+  var FAR_PROBES = [-977.1, -123.7, -41.3, 41.3, 123.7, 977.1];
+  function fitsFar(c, fn) {
+    for (var i = 0; i < FAR_PROBES.length; i++) {
+      var y = fn(FAR_PROBES[i]), p = horner(c, FAR_PROBES[i]);
+      if (!isFinite(y) || Math.abs(p - y) > 1e-8 * Math.max(1, Math.abs(y), Math.abs(p))) return false;
+    }
+    return true;
+  }
   function stmtVarInExponent(S) {
     return !!S && !S.special && S.parts.some(function (c) { return c.sides.some(function (ex) { return varInExponent(ex.node); }); });
   }
@@ -639,12 +661,15 @@
       var fn = function (v) { return evalAt(A, v) - evalAt(B, v); };
       // a letter in an exponent (1000(1.04)^t): only a constant counts as a polynomial (see rootsOf)
       var nonPoly = varInExponent(A.node) || varInExponent(B.node);
+      // abs, a square root or the letter under a bar: a fit must hold far out too, and the scan goes out to |x| <= 1000
+      var kink = hasKink(A.node) || hasKink(B.node);
       var poly = fitPoly(fn, nonPoly ? 0 : 6), p2 = null;
+      if (poly && kink && !fitsFar(poly, fn)) poly = null;
       ch.polys[i] = poly;
       // A polynomial apart from its excluded values ((x² − 4)/(x − 2) − 4 is x − 2 for x ≠ 2): its exact roots,
       // instead of a scan that finds a "root" at every point when the sides are equal. ch.polys stays null.
       if (!poly && chainHoles(ch).length && !nonPoly) p2 = fitPoly(fn, 6, ch.holes);
-      crit = crit.concat(poly ? polyRealRoots(poly) : (p2 ? polyRealRoots(p2) : numericRoots(fn, nonPoly)));
+      crit = crit.concat(poly ? polyRealRoots(poly) : (p2 ? polyRealRoots(p2) : numericRoots(fn, nonPoly || kink)));
     }
     ch.crit = uniqSorted(crit);
     return ch.crit;
