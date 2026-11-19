@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1366
-  First wrong step found in the right place: 1366/1366 (100%)
-  Finished / unfinished state correct: 1366/1366 (100%)
-  Mistake type detected (where specified): 448/448 (100%)
-  Cases fully passing: 1366/1366 (100%)
+Step cases: 1371
+  First wrong step found in the right place: 1371/1371 (100%)
+  Finished / unfinished state correct: 1371/1371 (100%)
+  Mistake type detected (where specified): 452/452 (100%)
+  Cases fully passing: 1371/1371 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1390,6 +1390,11 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV55 | quadratic | +- typed for ± before a square root | none | none (complete) |  | pass |
 | RV56 | linear | guard: + - between two terms keeps its meaning (x + -7 is x − 7) | none | none (complete) |  | pass |
 | RV57 | inequality | guard: >= +- is not read as ±; x >= +-3 is x >= -3 | none | none (complete) |  | pass |
+| RV58 | linear | no solution: x = 4/0 after 0x = 4 divides by 0, which gives no number | line 3 | line 3 (wrong) |  | pass |
+| RV59 | linear | no solution: x = 0/0 is not a number either | line 2 | line 2 (wrong) |  | pass |
+| RV60 | linear | no solution: a number too big for the checker (1e309) is not an answer | line 1 | line 1 (wrong) |  | pass |
+| RV61 | linear | no solution: a bare 5/0 as the last line is read as x = 5/0 | line 1 | line 1 (wrong) |  | pass |
+| RV62 | rational | guard: a side with x and a division by it (3/x = 1) is still read | none | none (complete) |  | pass |
 
 ## Answer-leak guard
 

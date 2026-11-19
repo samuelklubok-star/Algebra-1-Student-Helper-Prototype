@@ -3711,6 +3711,15 @@ StepCheckBoot.add("engine.js", (function () {
     return false;
   }
 
+  function undefinedSide(S) {
+    return sidesOf(S).some(function (ex) {
+      if (ex.vars.length) return false;
+      var r;
+      try { r = ex.compiled.evaluate({}); } catch (e) { return false; }
+      return typeof r === 'number' && !isFinite(r);
+    });
+  }
+
   function realSides(S) {
     return sidesOf(S).every(function (ex) { return isFinite(evalAt(ex, 0)); });
   }
@@ -3807,6 +3816,7 @@ StepCheckBoot.add("engine.js", (function () {
       if (holes.length && !realSides(L)) return { status: 'side', note: 'side calculation', zeroCheck: true };
       return { status: 'wrong', reason: 'false-arithmetic', as: L };
     }
+    if (!L.special && undefinedSide(L)) return { status: 'wrong', reason: 'undefined-value', as: L };
     if (sameSet(P.stmt, L, holes)) {
       if (cx) return complexAgrees(P, L) ? { status: 'ok', as: L } : { status: 'wrong', reason: 'changes-solutions', as: L };
       if (none && gapStep(lastFull, L, P) === 'changed') return { status: 'wrong', reason: 'gap-changed', as: L };
@@ -13919,7 +13929,7 @@ StepCheckBoot.add("strings.js", (function () {
     'lead': 'Everything through line {n} is correct. ',
     'why-false': 'Line {n} isn’t a true statement.', 'why-dead': 'Line {n} is true, but it can’t help you find a value.',
     'why-model': 'Line {n} doesn’t match the story yet.', 'why-type': 'Line {n} turns the expression into something else.',
-    'why-follow': 'Line {n} doesn’t follow from {p}.', 'why-excluded': 'Line {n} includes a number that doesn’t work in the original problem.', 'wrong-t': 'Line {n} needs another look', 'wrong-end': ' Fix that line, then check again.',
+    'why-follow': 'Line {n} doesn’t follow from {p}.', 'why-excluded': 'Line {n} includes a number that doesn’t work in the original problem.', 'why-undefined': 'Line {n} has a side that doesn’t work out to a number, like a division by 0.', 'wrong-t': 'Line {n} needs another look', 'wrong-end': ' Fix that line, then check again.',
     'unread-t': 'I can’t read line {n}', 'unread-default': 'Check for a typo.', 'unread-end': ' Then check again.',
     'incomplete-t': 'So far, so good', 'incomplete-default': 'Every step is correct so far. Keep going.',
     'done-t': 'Every step checks out', 'done-sys-one': 'Every step is correct, and you found both {a} and {b}. You solved it.',
@@ -15149,7 +15159,7 @@ StepCheckBoot.add("strings.js", (function () {
     'lead': 'Todo hasta la línea {n} está bien. ',
     'why-false': 'La línea {n} no es una afirmación verdadera.', 'why-dead': 'La línea {n} es verdadera, pero no te ayuda a encontrar un valor.',
     'why-model': 'La línea {n} todavía no coincide con la historia.', 'why-type': 'La línea {n} convierte la expresión en otra cosa.',
-    'why-follow': 'La línea {n} no sale de {p}.', 'why-excluded': 'La línea {n} incluye un número que no funciona en el problema original.', 'wrong-t': 'La línea {n} necesita otra mirada', 'wrong-end': ' Arregla esa línea y revisa otra vez.',
+    'why-follow': 'La línea {n} no sale de {p}.', 'why-excluded': 'La línea {n} incluye un número que no funciona en el problema original.', 'why-undefined': 'La línea {n} tiene un lado que no da un número, como una división entre 0.', 'wrong-t': 'La línea {n} necesita otra mirada', 'wrong-end': ' Arregla esa línea y revisa otra vez.',
     'unread-t': 'No puedo leer la línea {n}', 'unread-default': 'Busca un error al escribir.', 'unread-end': ' Luego revisa otra vez.',
     'incomplete-t': 'Hasta ahora, todo bien', 'incomplete-default': 'Todos los pasos están bien hasta ahora. Sigue adelante.',
     'done-t': 'Todos los pasos están bien', 'done-sys-one': 'Todos los pasos están bien, y encontraste {a} y {b}. ¡Lo resolviste!',
@@ -31090,6 +31100,7 @@ StepCheckBoot.add("app.js", (function () {
       line.reason === 'words-mismatch' ? t('why-words', { n: k + 1 }) :
       line.reason === 'changed-type' ? t('why-type', { n: k + 1 }) :
       line.reason === 'excluded-value' ? t('why-excluded', { n: k + 1 }) :
+      line.reason === 'undefined-value' ? t('why-undefined', { n: k + 1 }) :
       line.reason === 'rounding' ? t('why-rounding', { n: k + 1 }) :
         t('why-follow', { n: k + 1, p: lineLabel(line.prevIndex) })).replace(/\bde el\b/g, 'del');
   }

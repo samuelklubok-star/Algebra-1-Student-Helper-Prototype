@@ -1883,6 +1883,17 @@
     return false;
   }
 
+  // A side of S with no letter that works out to no number at all: a division by 0 (4/0, 0/0) or a number too big to
+  // hold (1e309). A square root of a negative is left out: it is a complex number, and complexLine decides it.
+  function undefinedSide(S) {
+    return sidesOf(S).some(function (ex) {
+      if (ex.vars.length) return false;
+      var r;
+      try { r = ex.compiled.evaluate({}); } catch (e) { return false; }
+      return typeof r === 'number' && !isFinite(r);
+    });
+  }
+
   // Every side of S is a real number where it is worked out (√(−4) is not).
   function realSides(S) {
     return sidesOf(S).every(function (ex) { return isFinite(evalAt(ex, 0)); });
@@ -2007,6 +2018,8 @@
       if (holes.length && !realSides(L)) return { status: 'side', note: 'side calculation', zeroCheck: true };
       return { status: 'wrong', reason: 'false-arithmetic', as: L };
     }
+    // x = 4/0 or x = 1e309: its set is empty, the same as "no solution", but the line names no number (a slip, not a step)
+    if (!L.special && undefinedSide(L)) return { status: 'wrong', reason: 'undefined-value', as: L };
     if (sameSet(P.stmt, L, holes)) {
       if (cx) return complexAgrees(P, L) ? { status: 'ok', as: L } : { status: 'wrong', reason: 'changes-solutions', as: L };
       if (none && gapStep(lastFull, L, P) === 'changed') return { status: 'wrong', reason: 'gap-changed', as: L };

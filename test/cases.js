@@ -1524,6 +1524,11 @@ module.exports = {
     { id: 'RV55', group: 'quadratic', note: '+- typed for ± before a square root', problem: 'Solve x^2 = 49', lines: ['x = +-√49', 'x = +-7'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV56', group: 'linear', note: 'guard: + - between two terms keeps its meaning (x + -7 is x − 7)', problem: 'Solve x + -7 = 3', lines: ['x = 10'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV57', group: 'inequality', note: 'guard: >= +- is not read as ±; x >= +-3 is x >= -3', problem: 'Solve x + 3 >= 0', lines: ['x >= +-3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV58', group: 'linear', note: 'no solution: x = 4/0 after 0x = 4 divides by 0, which gives no number', problem: 'Solve 3x + 1 = 3x + 5', lines: ['3x - 3x = 5 - 1', '0x = 4', 'x = 4/0'], expect: { firstWrong: 2, state: 'wrong', reason: 'undefined-value' } },
+    { id: 'RV59', group: 'linear', note: 'no solution: x = 0/0 is not a number either', problem: 'Solve 3x + 1 = 3x + 5', lines: ['0x = 4', 'x = 0/0'], expect: { firstWrong: 1, state: 'wrong', reason: 'undefined-value' } },
+    { id: 'RV60', group: 'linear', note: 'no solution: a number too big for the checker (1e309) is not an answer', problem: 'Solve 3x + 1 = 3x + 5', lines: ['x = 1e309'], expect: { firstWrong: 0, state: 'wrong', reason: 'undefined-value' } },
+    { id: 'RV61', group: 'linear', note: 'no solution: a bare 5/0 as the last line is read as x = 5/0', problem: 'Solve 3x + 1 = 3x + 5', lines: ['5/0'], expect: { firstWrong: 0, state: 'wrong', reason: 'undefined-value' } },
+    { id: 'RV62', group: 'rational', note: 'guard: a side with x and a division by it (3/x = 1) is still read', problem: 'Solve 3/x + 1 = 2', lines: ['3/x = 1', 'x = 3'], expect: { firstWrong: -1, state: 'complete' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).

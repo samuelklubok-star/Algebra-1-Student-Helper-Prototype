@@ -1898,6 +1898,8 @@
       line.reason === 'changed-type' ? t('why-type', { n: k + 1 }) :
       // the line follows from the one before, but it keeps a number that makes a denominator 0
       line.reason === 'excluded-value' ? t('why-excluded', { n: k + 1 }) :
+      // a side with no letter that is no number (x = 4/0, x = 1e309)
+      line.reason === 'undefined-value' ? t('why-undefined', { n: k + 1 }) :
       // a rounded answer that isn't rounded to the problem's place (extension 8)
       line.reason === 'rounding' ? t('why-rounding', { n: k + 1 }) :
         t('why-follow', { n: k + 1, p: lineLabel(line.prevIndex) })).replace(/\bde el\b/g, 'del');   // Spanish: "de el problema" reads "del problema"
