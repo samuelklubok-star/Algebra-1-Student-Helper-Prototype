@@ -6987,6 +6987,23 @@ async function fixes2026Hints(browser) {
 
 // words: one block per fix of the "words" group (E2E_ONLY=fixes-words runs it alone)
 async function fixes2026Words(browser) {
+  // fix 9a-7: the warm-up has one answer box and no numbered lines, so its hint says "your answer", never "line 1"; a
+  // miss the engine can't name gets the warm-up's own question
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, lang === 'es' ? { query: '?lang=es' } : {});
+    await page.click('#btn-clear');
+    for (let k = 0; k < 3 && !(await page.$('#warm-input')); k++) { await page.fill('#line-0', '2x + 3 = 14'); await page.click('#btn-check'); await page.waitForSelector('#feedback-body .verdict, #warm-input'); }
+    await page.waitForSelector('#warm-input');
+    const q = await text(page, '#feedback-body');
+    await page.fill('#warm-input', '3x - 6');
+    await page.press('#warm-input', 'Enter');
+    await page.waitForSelector('.warm-q .hint');
+    const hint = await text(page, '.warm-q .hint');
+    const want = lang === 'en' ? 'Which signs changed between the problem and your answer?' : '¿Qué signos cambiaron entre el problema y tu respuesta?';
+    ok('fix 9a-7 (' + lang + '): a warm-up hint names "your answer", never line 1', q.includes('3(x + 2)') && hint.includes(want) && !/line 1|línea 1/.test(hint), hint);
+    ok('fix 9a-7 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
   // fix 9a-8: the XP line after a hint says help never costs XP; a Finish problem whose only help was line 1 done for
   // the student says so, on the XP line and on "What you just practiced", never "solved with help"
   {
@@ -9936,8 +9953,8 @@ let browser;
     await page.keyboard.type('3x + 5');
     await page.keyboard.press('Enter');
     let w = await warm();
-    ok('s1 warm-up, a miss: "Not yet. Read the hint, then try this one once more.", the hint (the question for what the engine saw), "Check again" and "Show me how", typing still open, no answer shown, focus on the message',
-      w.msg === 'Not yet. Read the hint, then try this one once more.' && w.hint.includes('Hint 1') && w.hint.includes('Compare line 1 with the problem.') && w.buttons.join() === 'Check again,Show me how' &&
+    ok('s1 warm-up, a miss: "Not yet. Read the hint, then try this one once more.", the hint (a slip the engine can\'t name: the warm-up\'s own question, never "line 1"), "Check again" and "Show me how", typing still open, no answer shown, focus on the message',
+      w.msg === 'Not yet. Read the hint, then try this one once more.' && w.hint.includes('Hint 1') && w.hint.includes('When a number multiplies a group in parentheses, which terms inside the group does it multiply?') && !w.hint.includes('line 1') && w.buttons.join() === 'Check again,Show me how' &&
       w.open && w.shown === '' && w.focus === 'warm-msg' && !/3x \+ 6|wrong|incorrect/.test(w.fb), JSON.stringify(w));
     await page.fill('#warm-input', '3x + 6');
     await page.press('#warm-input', 'Enter');

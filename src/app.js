@@ -1160,7 +1160,9 @@
     if (!pass && !skip && !show && !Wm.retry && answer) {
       Wm.retry = true;
       Wm.msg = { key: mid === Wm.mistake ? 'warm-same' : 'warm-retry' };
-      Wm.help = cap(mistakeText(mid || Wm.mistake, 'question').replace(/\{n\}/g, t('line', { n: 1 })).replace(/\{p\}/g, t('the-problem')));
+      // the warm-up has one answer box and no numbered lines: {n} is "your answer"; a slip the engine can't name
+      // ("other") gets the warm-up's own question, which says more than the generic one
+      Wm.help = cap(mistakeText(mid && mid !== 'other' ? mid : Wm.mistake, 'question').replace(/\{n\}/g, t('warm-your-answer')).replace(/\{p\}/g, t('the-problem')));
       renderFeedback();
       pmLand('[data-fk="warm-msg"]');
       return;

@@ -13790,6 +13790,7 @@ StepCheckBoot.add("strings.js", (function () {
     'key-insert': 'Insert {k}', 'key-or': 'or',
     'pick-first': 'Pick a practice problem or type your own first.',
     'line': 'line {n}', 'the-problem': 'the problem',
+    'warm-your-answer': 'your answer',
     'false-arith': '{L} isn’t a true statement. Work out each side again: do they really match?',
     'try-value': 'Try x = {x} in both: {p} comes out to {a}, but {n} comes out to {b}. Equal expressions always match.',
     'ex-word': 'Read the story one sentence at a time and write what each number means, like “$25 at the start” or “$8 each week”. Then build {n} again from those parts.',
@@ -15023,6 +15024,7 @@ StepCheckBoot.add("strings.js", (function () {
     'key-insert': 'Insertar {k}', 'key-or': 'o',
     'pick-first': 'Primero elige un problema de práctica o escribe el tuyo.',
     'line': 'la línea {n}', 'the-problem': 'el problema',
+    'warm-your-answer': 'tu respuesta',
     'false-arith': '{L} no es una afirmación verdadera. Calcula cada lado otra vez: ¿de verdad son iguales?',
     'try-value': 'Usa x = {x} en las dos: {p} da {a}, pero {n} da {b}. Las expresiones iguales siempre coinciden.',
     'ex-word': 'Lee la historia una oración a la vez y escribe qué significa cada número, como “$25 al principio” o “$8 cada semana”. Luego arma {n} otra vez con esas partes.',
@@ -30334,7 +30336,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!pass && !skip && !show && !Wm.retry && answer) {
       Wm.retry = true;
       Wm.msg = { key: mid === Wm.mistake ? 'warm-same' : 'warm-retry' };
-      Wm.help = cap(mistakeText(mid || Wm.mistake, 'question').replace(/\{n\}/g, t('line', { n: 1 })).replace(/\{p\}/g, t('the-problem')));
+      Wm.help = cap(mistakeText(mid && mid !== 'other' ? mid : Wm.mistake, 'question').replace(/\{n\}/g, t('warm-your-answer')).replace(/\{p\}/g, t('the-problem')));
       renderFeedback();
       pmLand('[data-fk="warm-msg"]');
       return;
