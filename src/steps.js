@@ -443,7 +443,7 @@
     },
     'complete-square': function (r) {
       var h = pick([1, 2, 3, 4], r), k = pick([1, 4, 9, 16], r), c = k - h * h, sq = Math.round(Math.sqrt(k));
-      return { problem: 'Solve x² + ' + (2 * h) + 'x = ' + lead(c) + ' by completing the square', steps: ['x² + ' + (2 * h) + 'x + ' + (h * h) + ' = ' + k, '(x + ' + h + ')² = ' + k, 'x + ' + h + ' = ±' + sq, 'x = ' + lead(-h + sq) + ' or x = ' + lead(-h - sq)], point: { key: 'why-complete', params: { h: h, hh: h * h } } };
+      return { problem: 'Solve x² + ' + (2 * h) + 'x = ' + lead(c) + ' by completing the square', steps: ['x² + ' + (2 * h) + 'x + ' + (h * h) + ' = ' + k, '(x + ' + h + ')² = ' + k, 'x + ' + h + ' = ±' + sq, 'x = ' + lead(-h + sq) + ' or x = ' + lead(-h - sq)], point: { key: 'why-complete', params: { b: 2 * h, h: h, hh: h * h } } };
     },
     'exponent-rule': function (r) {
       var a = pick([2, 3, 4], r), b = pick([2, 3, 5], r);
