@@ -1562,6 +1562,10 @@ module.exports = {
     { id: 'RV93', group: 'linear', note: 'x = $6 as the answer', problem: 'Solve 3x - 7 = 11', lines: ['3x = 18', 'x = $6'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV94', group: 'evaluate', note: 'a money answer $202.50 on Evaluate', problem: 'Evaluate 60(1.5)^t for t = 3', lines: ['$202.50'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV95', group: 'linear', note: 'guard: a wrong money answer is still flagged', problem: 'Solve 3x - 7 = 11', lines: ['3x = 18', 'x = $7'], expect: { firstWrong: 1, state: 'wrong' } },
+    { id: 'RV96', group: 'spanish', note: 'the Spanish "o" between two answers', problem: 'Resuelve x^2 + 5x + 6 = 0', lines: ['(x + 2)(x + 3) = 0', 'x = -2 o x = -3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV97', group: 'spanish', note: '"ó" with an accent, and a bare second answer', problem: 'Resuelve x^2 + 5x + 6 = 0', lines: ['(x + 2)(x + 3) = 0', 'x = -2 ó -3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV98', group: 'spanish', note: 'the Spanish "y" in a compound inequality', problem: 'Solve 1 < x + 2 < 5', lines: ['x > -1 y x < 3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV99', group: 'spanish', note: 'guard: a wrong answer joined by "o" is still flagged', problem: 'Resuelve x^2 + 5x + 6 = 0', lines: ['(x + 2)(x + 3) = 0', 'x = -2 o x = 3'], expect: { firstWrong: 1, state: 'wrong' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).

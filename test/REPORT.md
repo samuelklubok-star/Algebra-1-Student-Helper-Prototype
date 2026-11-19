@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1404
-  First wrong step found in the right place: 1404/1404 (100%)
-  Finished / unfinished state correct: 1404/1404 (100%)
+Step cases: 1408
+  First wrong step found in the right place: 1408/1408 (100%)
+  Finished / unfinished state correct: 1408/1408 (100%)
   Mistake type detected (where specified): 458/458 (100%)
-  Cases fully passing: 1404/1404 (100%)
+  Cases fully passing: 1408/1408 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1428,6 +1428,10 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV93 | linear | x = $6 as the answer | none | none (complete) |  | pass |
 | RV94 | evaluate | a money answer $202.50 on Evaluate | none | none (complete) |  | pass |
 | RV95 | linear | guard: a wrong money answer is still flagged | line 2 | line 2 (wrong) |  | pass |
+| RV96 | spanish | the Spanish "o" between two answers | none | none (complete) |  | pass |
+| RV97 | spanish | "ó" with an accent, and a bare second answer | none | none (complete) |  | pass |
+| RV98 | spanish | the Spanish "y" in a compound inequality | none | none (complete) |  | pass |
+| RV99 | spanish | guard: a wrong answer joined by "o" is still flagged | line 2 | line 2 (wrong) |  | pass |
 
 ## Answer-leak guard
 

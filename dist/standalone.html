@@ -2463,6 +2463,21 @@ StepCheckBoot.add("engine.js", (function () {
     return { kind: 'statement', parts: chains, conn: 'and', vars: unionVars(chains), text: s, allExcept: true };
   }
 
+  function spanishConnectors(s, dv) {
+    if (!dv || dv === 'o' || dv === 'y' || !/\s(o|ó|y)\s/.test(s)) return null;
+    var re = /\s+(or|and|o|ó|y)\s+|\s*([,;])\s*/g, parts = [], conns = [], last = 0, m;
+    while ((m = re.exec(s))) {
+      parts.push(s.slice(last, m.index));
+      conns.push(m[2] || (m[1] === 'and' || m[1] === 'y' ? 'and' : 'or'));
+      last = re.lastIndex;
+    }
+    parts.push(s.slice(last));
+    for (var i = 0; i < parts.length; i++) {
+      if (!HAS_COMP.test(parts[i]) && (i === 0 || /[a-zó]/.test(parts[i]))) return null;
+    }
+    return { parts: parts, conns: conns };
+  }
+
   function parseNormalized(s, dv) {
     if (SPECIAL_NONE.test(s)) return special(false, 'no solution');
     if (SPECIAL_ALL.test(s)) return special(true, 'all real numbers');
@@ -2481,6 +2496,8 @@ StepCheckBoot.add("engine.js", (function () {
     var parts = [], conns = [], re = /\s+(or|and)\s+|\s*([,;])\s*/g, last = 0, m;
     while ((m = re.exec(s))) { parts.push(s.slice(last, m.index)); conns.push(m[1] || m[2]); last = re.lastIndex; }
     parts.push(s.slice(last));
+    var es = spanishConnectors(s, dv);
+    if (es) { parts = es.parts; conns = es.conns; }
     var chains = [], prevVar = null;
     for (var i = 0; i < parts.length; i++) {
       var p = parts[i].trim();
