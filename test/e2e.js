@@ -6987,6 +6987,45 @@ async function fixes2026Hints(browser) {
 
 // words: one block per fix of the "words" group (E2E_ONLY=fixes-words runs it alone)
 async function fixes2026Words(browser) {
+  // fix 9a-3: the example in an answer box fits the question ("Like −7" under Simplify, a factored form under Factor,
+  // "Like x = 5" only under an equation), it is never the question's own answer, and the note for an answer the
+  // checker can't read gives the same example
+  {
+    const ENG = require('../src/engine.js');
+    const seen = [];
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#view-tab-tree');
+    for (const id of ['lin-distribute', 'lin-two-step', 'expr-factor-trinomial']) {
+      await treeOpen(page, id);
+      if (!(await page.$('#unl-offer'))) continue;
+      await page.click('#unl-offer');
+      for (let n = 0; n < 8 && await page.$('#unl-answer'); n++) {
+        const q = await page.$eval('#unl-problem', (e) => e.textContent), ph = await page.$eval('#unl-answer', (e) => e.placeholder);
+        await page.fill('#unl-answer', '%%%');
+        await page.press('#unl-answer', 'Enter');
+        const note = await text(page, '#unl-note');
+        seen.push({ q, ph, note });
+        await page.fill('#unl-answer', /^Solve/.test(q) ? 'x = 999' : '9999');
+        await page.press('#unl-answer', 'Enter');
+        if (await page.$('#unl-answer') && (await page.$eval('#unl-problem', (e) => e.textContent)) === q) await page.click('#unl-skip').catch(() => {});
+      }
+      if (await page.$('#unl-close')) await page.click('#unl-close');
+    }
+    const ex = (ph) => ph === 'Your final answer' ? null : ph.replace(/^Like /, '');
+    const fits = (x) => {
+      const e = ex(x.ph);
+      if (/^Simplify [^a-z]*$/.test(x.q)) return /^(−7|12)$/.test(e || '');
+      if (/^Factor /.test(x.q)) return /\(/.test(e || '');
+      if (/^Solve [^<>≤≥]*=[^<>≤≥]*$/.test(x.q) && !/system/.test(x.q)) return /^[a-z] = /.test(e || '');
+      return x.ph !== 'Like x = 5' || /^Solve .*=/.test(x.q);
+    };
+    ok('fix 9a-3: the unlock checks asked questions of several shapes', seen.length >= 6 && seen.some((x) => /^Simplify/.test(x.q)) && seen.some((x) => /^Solve/.test(x.q)), JSON.stringify(seen.map((x) => x.q)));
+    ok('fix 9a-3: each answer box shows an example that fits its question', seen.every(fits), JSON.stringify(seen.filter((x) => !fits(x))));
+    ok('fix 9a-3: no example is the question\'s own answer', seen.every((x) => !ex(x.ph) || ENG.check(x.q, [ex(x.ph)]).state !== 'complete'), JSON.stringify(seen));
+    ok('fix 9a-3: the "can\'t read" note gives the same example', seen.every((x) => x.note === (ex(x.ph) ? 'I can’t read that yet. Try writing it like ' + ex(x.ph) + '.' : 'I can’t read that yet. Try writing just your final answer.')), JSON.stringify(seen));
+    ok('fix 9a-3: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
   // fix 1a-7: the words after a solve and in a skill's drawer are plain: no "naming XP", no "mixed", and a minus
   // sign (−) in the skill's description, as everywhere else on the page
   {
@@ -11527,7 +11566,7 @@ let browser;
       const es = await page.evaluate(() => ({ count: document.getElementById('diag-count').textContent, skip: document.getElementById('diag-skip').textContent,
         ph: document.getElementById('diag-answer').placeholder, w: document.documentElement.scrollWidth,
         small: Array.from(document.querySelectorAll('#tree-diag button, #diag-answer')).filter((b) => b.getBoundingClientRect().height < 44).length }));
-      ok('check-up, Spanish: the question in Spanish, fits a phone, 44 px controls', es.count === 'Pregunta 1 de 17 como máximo' && es.skip === 'Todavía no sé' && es.ph === 'Como x = 5' && es.w <= 390 && es.small === 0, JSON.stringify(es));
+      ok('check-up, Spanish: the question in Spanish, fits a phone, 44 px controls', es.count === 'Pregunta 1 de 17 como máximo' && es.skip === 'Todavía no sé' && (/^Como \S/.test(es.ph) || es.ph === 'Tu respuesta final') && es.w <= 390 && es.small === 0, JSON.stringify(es));
       ok('check-up, Spanish: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }

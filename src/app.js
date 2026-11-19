@@ -4528,6 +4528,28 @@
     renderSession();   // an open teacher card on the Practice tab follows the record (Part 2, item 1)
     renderDiag(true);
   }
+  // The example under an answer box (the check-up, the unlock check, the "Quick review"): one that fits the question's
+  // shape (`answerLike` in src/steps-config.js), never one the engine would take as this question's finished answer.
+  // { ph: the placeholder, un: the note for an answer the checker can't read }
+  function answerLike(text) {
+    var P = null, key = null, list = [], AL = NXC.answerLike || {};
+    try { P = S.analyzeProblem(text); } catch (e) { P = null; }
+    if (P && P.ok) {
+      var ans = String(P.answerText || '');
+      if (P.kind === 'statement') key = P.topic === 'inequality' ? ((ans.match(/<=|>=|[<>≤≥]/g) || []).length > 1 ? 'compound' : 'ineq') : / or |,/.test(ans) ? 'two' : 'eq';
+      else if (P.kind === 'expr') key = P.verb === 'factor' ? 'factor' : P.numeric ? 'num' : P.verb === 'simplify' ? 'expr' : null;
+      else if (P.kind === 'system') key = 'system';
+      else if (P.kind === 'vertex-point' || (P.kind === 'graph' && /^\(.*,.*\)$/.test(ans))) key = 'point';
+    }
+    if (key && AL[key]) list = AL[key].map(function (e) { return e.split('{v}').join((P && P.variable) || 'x'); });
+    for (var i = 0; i < list.length; i++) {
+      var r = null;
+      try { r = S.check(text, [list[i]]); } catch (e) { r = null; }
+      if (r && r.state !== 'complete') return { ph: t('diag-placeholder', { e: list[i] }), un: t('diag-unreadable', { e: list[i] }) };
+    }
+    return { ph: t('diag-placeholder-any'), un: t('diag-unreadable-any') };
+  }
+  function likeNote(note, like) { return note === 'diag-unreadable' ? like.un : t(note); }
   function diagAnswer(skip) {
     var G = tree.diag, input = $('diag-answer');
     if (!G || !G.current) return;
@@ -4581,12 +4603,12 @@
     el.appendChild(glMark(h('p', { class: 'diag-problem', id: 'diag-problem', 'data-problem': p.id }, p.story ? h('span', { class: 'sr-only', text: p.text }) : problemNodes(p.text, p.textEs)), gd));
     el.appendChild(h('p', { class: 'field-note', text: t(p.story ? 'diag-story' : 'diag-prompt') }));
     add(el, raSlot('checkup', 'speak-question'));   // "Read the question aloud"
-    var input = h('input', { type: 'text', id: 'diag-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
-      'aria-label': t('diag-answer-aria'), 'aria-describedby': 'diag-count diag-problem' + (G.note ? ' diag-note' : ''), placeholder: t('diag-placeholder') });
+    var like = answerLike(p.text), input = h('input', { type: 'text', id: 'diag-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+      'aria-label': t('diag-answer-aria'), 'aria-describedby': 'diag-count diag-problem' + (G.note ? ' diag-note' : ''), placeholder: like.ph });
     input.value = G.typed || '';
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); diagAnswer(false); } });
     el.appendChild(input);
-    if (G.note) el.appendChild(h('p', { class: 'field-note diag-note', id: 'diag-note', role: 'status', text: t(G.note) }));
+    if (G.note) el.appendChild(h('p', { class: 'field-note diag-note', id: 'diag-note', role: 'status', text: likeNote(G.note, like) }));
     el.appendChild(h('div', { class: 'diag-actions' },
       h('button', { type: 'button', class: 'btn btn--primary', id: 'diag-next', onclick: function () { diagAnswer(false); } }, t('diag-submit')),
       h('button', { type: 'button', class: 'btn btn--ghost', id: 'diag-skip', onclick: function () { diagAnswer(true); } }, t('diag-skip')),
@@ -4781,13 +4803,13 @@
       el.appendChild(glMark(h('p', { class: 'diag-problem', id: 'qc-problem', 'data-key': s.key }, problemNodes(s.text, s.textEs)), glData(s.text, [s.skill])));
       el.appendChild(h('p', { class: 'field-note', id: 'qc-prompt', text: t('diag-prompt') }));
       add(el, raSlot('checkup', 'speak-question'));   // "Read the question aloud"
-      var input = h('input', { type: 'text', id: 'qc-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
-        'aria-label': t('diag-answer-aria'), 'aria-describedby': 'qc-problem qc-prompt' + (Gq.note ? ' qc-note' : ''), placeholder: t('diag-placeholder') });
+      var like = answerLike(s.text), input = h('input', { type: 'text', id: 'qc-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+        'aria-label': t('diag-answer-aria'), 'aria-describedby': 'qc-problem qc-prompt' + (Gq.note ? ' qc-note' : ''), placeholder: like.ph });
       input.value = Gq.typed || '';
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); qcAnswer(false); } });
       el.appendChild(input);
       el.appendChild(qcKeys());
-      if (Gq.note) el.appendChild(h('p', { class: 'field-note diag-note', id: 'qc-note', role: 'status', text: t(Gq.note) }));
+      if (Gq.note) el.appendChild(h('p', { class: 'field-note diag-note', id: 'qc-note', role: 'status', text: likeNote(Gq.note, like) }));
       el.appendChild(h('div', { class: 'qc-choices' },
         qcBtn('qc-submit', 'btn--primary', '→', t('diag-submit'), function () { qcAnswer(false); }),
         qcBtn('qc-notsure-yet', 'btn--ghost', '?', t('diag-skip'), function () { qcAnswer(true); })));
@@ -4974,12 +4996,12 @@
     if (q.story) box.appendChild(glMark(h('p', { class: 'diag-story story', id: 'unl-story', text: q.story }), gd));
     box.appendChild(glMark(h('p', { class: 'diag-problem', id: 'unl-problem', 'data-key': q.key }, q.story ? h('span', { class: 'sr-only', text: q.text }) : problemNodes(q.text, q.textEs)), gd));
     box.appendChild(h('p', { class: 'field-note', text: t(q.story ? 'diag-story' : 'unl-prompt') }));
-    var input = h('input', { type: 'text', id: 'unl-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
-      'aria-label': t('diag-answer-aria'), 'aria-describedby': 'unl-count unl-on unl-problem' + (U.note ? ' unl-note' : ''), placeholder: t('diag-placeholder') });
+    var like = answerLike(q.text), input = h('input', { type: 'text', id: 'unl-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+      'aria-label': t('diag-answer-aria'), 'aria-describedby': 'unl-count unl-on unl-problem' + (U.note ? ' unl-note' : ''), placeholder: like.ph });
     input.value = U.typed || '';
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); unlockAnswer(); } });
     box.appendChild(input);
-    if (U.note) box.appendChild(h('p', { class: 'field-note diag-note', id: 'unl-note', role: 'status', text: t(U.note) }));
+    if (U.note) box.appendChild(h('p', { class: 'field-note diag-note', id: 'unl-note', role: 'status', text: likeNote(U.note, like) }));
     box.appendChild(h('div', { class: 'diag-actions' },
       h('button', { type: 'button', class: 'btn btn--primary', id: 'unl-next', onclick: unlockAnswer }, t('unl-submit')),
       h('button', { type: 'button', class: 'btn btn--quiet', id: 'unl-stop', onclick: function () { unlockFinish(true); } }, t('unl-stop'))));
@@ -6498,7 +6520,7 @@
     box.appendChild(h('p', { class: 'field-note', id: 'rv-how', text: t('rv-how') }));
     add(box, raSlot('review', 'speak-question'));   // "Read the question aloud"
     var input = h('input', { type: 'text', id: 'rv-answer', class: 'rv-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
-      'aria-label': t('rv-answer-label'), 'aria-describedby': 'rv-problem rv-how' + (run.note ? ' rv-note' : ''), placeholder: t('diag-placeholder') });
+      'aria-label': t('rv-answer-label'), 'aria-describedby': 'rv-problem rv-how' + (run.note ? ' rv-note' : ''), placeholder: answerLike(q.check).ph });
     input.value = run.typed || '';
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); rvCheck(); } });
     box.appendChild(input);
