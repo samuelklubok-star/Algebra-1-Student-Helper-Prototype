@@ -4989,13 +4989,13 @@
     var U = tree.unlock && tree.unlock.id === n.id ? tree.unlock : null;
     var box = h('section', { class: 'diag unl', id: 'tree-unlock-check', 'aria-label': t('unl-aria') });
     if (!U) {
-      box.appendChild(h('h4', { text: t('unl-offer') }));
+      box.appendChild(h('h4', { text: t('unl-offer-title') }));
       box.appendChild(h('p', { text: t('unl-text') }));
       box.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'unl-offer', onclick: function () { unlockStart(n.id); } }, t('unl-offer')));
       return box;
     }
     if (U.finished) {
-      var res = U.result, title = h('h4', { id: 'unl-done', tabindex: '-1', text: res.passed ? t('unl-passed-title') : t('unl-failed-title') });
+      var res = U.result, title = h('h4', { id: 'unl-done', tabindex: '-1', text: res.passed ? t('unl-passed-title') : t(U.stopped ? 'unl-stopped-title' : 'unl-failed-title') });
       box.appendChild(title);
       if (U.stopped) box.appendChild(h('p', { text: t('unl-stopped') }));
       else if (res.passed) {

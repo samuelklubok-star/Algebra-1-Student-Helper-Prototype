@@ -7377,6 +7377,23 @@ async function fixes2026Words(browser) {
     ok('fix 1d-17 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 9a-15: the unlock box's heading is not the button's words again, and "Stop for now" is titled as a pause, not
+  // "Not yet"
+  for (const lang of ['en', 'es']) {
+    const en = lang === 'en';
+    const { page, ctx, errors } = await newPage(browser, en ? {} : { query: '?lang=es' });
+    await page.click('#view-tab-tree');
+    await treeOpen(page, 'quad-factor-solve');
+    const head = await page.$eval('#tree-unlock-check h4', (e) => e.textContent), btn = await text(page, '#unl-offer');
+    ok('fix 9a-15 (' + lang + '): the unlock heading asks, the button says "' + btn + '" once', head === (en ? 'Want to open this skill now?' : '¿Quieres abrir esta habilidad ahora?') &&
+      btn === (en ? 'Unlock with a quick check' : 'Desbloquear con una revisión rápida') && !(await text(page, '#tree-unlock-check')).replace(btn, '').includes(btn), head + ' / ' + btn);
+    await page.click('#unl-offer');
+    await page.click('#unl-stop');
+    const done = await page.$eval('#unl-done', (e) => e.textContent), box = await text(page, '#tree-unlock-check');
+    ok('fix 9a-15 (' + lang + '): a stopped check is titled "' + done + '", never "Not yet"', done === (en ? 'Paused for now' : 'En pausa por ahora') && !/Not yet|Todavía no/.test(box), box);
+    ok('fix 9a-15 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // a11y: one block per fix of the "a11y" group (E2E_ONLY=fixes-a11y runs it alone)
