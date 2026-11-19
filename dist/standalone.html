@@ -25380,7 +25380,7 @@ StepCheckBoot.add("examples.js", (function () {
     if (P && P.ok && P.kind === 'classify') return pickClassify(list, P, opts);
     if (P && P.ok && P.kind === 'data' && P.guessAs) return pickAssoc(list, P, opts);
     for (i = 0; i < list.length; i++) {
-      var items = forSkill(list[i]).map(function (ex) { return { ex: ex, fit: fits(ex, P, opts) }; }).filter(function (x) { return x.fit.ok; }).map(function (x) { return x.ex; });
+      var items = forSkill(list[i]).map(function (ex) { return { ex: ex, fit: fits(ex, P, opts) }; }).filter(function (x) { return x.fit.ok && (!opts.shows || showsMove(x.ex, opts.shows)); }).map(function (x) { return x.ex; });
       if (!items.length) continue;
       items.sort(function (a, b) { return levelIndex(a.level) - levelIndex(b.level); });
       var want = levelIndex(opts.level || 'typical'), at = 0, best = 99;
@@ -25398,6 +25398,16 @@ StepCheckBoot.add("examples.js", (function () {
         if (ps[i] === id) return true;
         if (!seen[ps[i]]) { seen[ps[i]] = true; stack.push(ps[i]); }
       }
+    }
+    return false;
+  }
+  function showsMove(ex, shows) {
+    var moves = (shows && shows.moves) || [], prev = String(ex.problem || ''), steps = ex.steps || [], i, st;
+    var negRe = moves.indexOf('distribute') >= 0 ? /[−-]\s*[\d.]*\s*\(/ : /[−-]/;
+    for (i = 0; i < steps.length; i++) {
+      st = steps[i];
+      if (moves.indexOf(st.move) >= 0 && (!shows.negative || negRe.test(prev))) return true;
+      prev = String(st.line || '');
     }
     return false;
   }
@@ -25420,6 +25430,7 @@ StepCheckBoot.add("examples.js", (function () {
     problemIn: problemIn,
     wordsOf: wordsOf,
     fits: fits,
+    showsMove: showsMove,
     choiceKey: choiceKey,
     pick: pick,
     classifyWords: classifyWords,
@@ -30548,6 +30559,14 @@ StepCheckBoot.add("app.js", (function () {
     var P = state.result && state.result.ok ? state.result.problem : S.analyzeProblem(problemText());
     if (!P || !P.ok) return null;
     var order = EXM.preferSkill ? EXM.preferSkill(skills, attemptSkills()[0], window.StepCheckSkillPrereqs || null) : skills;
+    var given = (skills || []).filter(function (x) { return !!x; });
+    if (given.length && order[0] !== given[0] && EXM.showsMove) {
+      var home = given[0], hm = (window.StepCheckSkillMap || []).filter(function (x) { return x.id === home; })[0];
+      var pk0 = hm && hm.moves && hm.moves.length ? EXM.pick([order[0]], P, { exclude: exampleExclude(order[0]), leak: leakOpts(), level: level || 'typical', lang: lang,
+        shows: { moves: hm.moves, negative: /negative/.test(home) } }) : null;
+      if (pk0) return pk0;
+      order = given;
+    }
     for (var i = 0; i < order.length; i++) {
       var pk = EXM.pick([order[i]], P, { exclude: exampleExclude(order[i]), leak: leakOpts(), level: level || 'typical', lang: lang });
       if (pk) return pk;

@@ -1366,6 +1366,16 @@
     if (!P || !P.ok) return null;
     // the problem's own skill first when the slip's home skill is under it in the map (the rule lives in src/examples.js)
     var order = EXM.preferSkill ? EXM.preferSkill(skills, attemptSkills()[0], window.StepCheckSkillPrereqs || null) : skills;
+    // ... but only an example of it that shows the slip's move (one of the home skill's moves, with a negative for a home
+    // skill about negatives); when it has none, the home skill's own example comes first again (review 2-3)
+    var given = (skills || []).filter(function (x) { return !!x; });
+    if (given.length && order[0] !== given[0] && EXM.showsMove) {
+      var home = given[0], hm = (window.StepCheckSkillMap || []).filter(function (x) { return x.id === home; })[0];
+      var pk0 = hm && hm.moves && hm.moves.length ? EXM.pick([order[0]], P, { exclude: exampleExclude(order[0]), leak: leakOpts(), level: level || 'typical', lang: lang,
+        shows: { moves: hm.moves, negative: /negative/.test(home) } }) : null;
+      if (pk0) return pk0;
+      order = given;
+    }
     for (var i = 0; i < order.length; i++) {
       var pk = EXM.pick([order[i]], P, { exclude: exampleExclude(order[i]), leak: leakOpts(), level: level || 'typical', lang: lang });
       if (pk) return pk;

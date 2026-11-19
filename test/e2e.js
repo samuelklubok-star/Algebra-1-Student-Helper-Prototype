@@ -7226,6 +7226,37 @@ async function fixes2026Students(browser) {
     ok('fix 2-16: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 2-3: hint 3's example shows the move the student slipped on: a negative times a group for a negative-distribution
+  // slip, a distribution for a partial-distribution slip (the problem's own skill when one of its examples does, else the
+  // slip's home skill)
+  {
+    const PD = require('../src/problems.js');
+    const byId = Object.fromEntries(PD.problems.map((p) => [p.id, p]));
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    const hint3 = async (id, line) => {
+      const p = byId[id];
+      await page.click('#tab-' + p.topic);
+      if (!(await page.$('.problem-btn[data-id="' + id + '"]'))) await page.click('#more-practice');
+      await page.click('.problem-btn[data-id="' + id + '"]');
+      await page.fill('#line-0', line);
+      for (let i = 1; await page.$('#line-' + i); ) { await page.fill('#line-' + i, ''); i++; }
+      await page.click('#btn-check');
+      for (const [b, w] of [['[data-fk="pm-hint"], [data-fk="look-hint"]', 'hint-1'], ['[data-fk="still-stuck"]', 'hint-2'], ['[data-fk="show-example"]', 'hint-3']]) {
+        await page.click(b);
+        await page.waitForSelector('[data-fk="' + w + '"]');
+      }
+      return page.evaluate(() => { const h3 = document.querySelector('[data-fk="hint-3"]'); const pr = h3.querySelector('.ex-problem, .exm-problem, p'); return { all: h3.textContent, moves: Array.from(h3.querySelectorAll('*')).map((e) => e.textContent).filter((x) => /^Move /.test(x)).join('|') }; });
+    };
+    const a = await hint3('lin-3', '−3x − 12 + 2x = 10');
+    ok('fix 2-3: a negative-distribution slip (Solve −3(x − 4) + 2x = 10) gets an example with a negative times a group, not Solve 2(3x − 4) = 10',
+      !a.all.includes('2(3x − 4) = 10') && /[−-]\s*\d*\(/.test(a.all.split('Move')[0]), a.all.slice(0, 300));
+    const b = await hint3('lin-6', '3x + 8 = 2x + 9');
+    ok('fix 2-3: a partial-distribution slip (Solve 0.5(6x + 8) = 2x + 9) gets an example that distributes, not Solve x/3 + 2 = 5',
+      !b.all.includes('x/3 + 2 = 5') && b.all.includes('Distribute'), b.all.slice(0, 300));
+    ok('fix 2-3: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // content: one block per fix of the "content" group (E2E_ONLY=fixes-content runs it alone)
