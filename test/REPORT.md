@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1504
-  First wrong step found in the right place: 1504/1504 (100%)
-  Finished / unfinished state correct: 1504/1504 (100%)
+Step cases: 1508
+  First wrong step found in the right place: 1508/1508 (100%)
+  Finished / unfinished state correct: 1508/1508 (100%)
   Mistake type detected (where specified): 504/504 (100%)
-  Cases fully passing: 1504/1504 (100%)
+  Cases fully passing: 1508/1508 (100%)
 Answer-leak guard: 347/347; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1528,6 +1528,10 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RE9 | linear | 100/x = 1: x = 100 finishes it | none | none (complete) |  | pass |
 | RE10 | linear | 100/x = 1: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
 | RE11 | linear | 300/x = 4: x = 75 finishes it | none | none (complete) |  | pass |
+| RE12 | system | "x = 2 y = 10" (space, no comma) is the pair (2, 10) | none | none (complete) |  | pass |
+| RE13 | system | the spaced pair in the other order, no spaces around = | none | none (complete) |  | pass |
+| RE14 | system | a spaced pair with a value that does not fit stays a slip | line 1 | line 1 (wrong) |  | pass |
+| RE15 | system | the chain "x = 2y = 10" (no space before y) is still read as a chain | line 1 | line 1 (wrong) |  | pass |
 
 ## Answer-leak guard
 

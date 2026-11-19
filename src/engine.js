@@ -4436,6 +4436,7 @@
   }
 
   var PAIR_RE = /^\(\s*([^(),]+?)\s*,\s*([^(),]+?)\s*\)$/;
+  var SPACED_PAIR_RE = /^([a-z])\s*=\s*(-?(?:\d+(?:\.\d*)?|\.\d+)(?:\/\d+)?)\s+([a-z])\s*=\s*(-?(?:\d+(?:\.\d*)?|\.\d+)(?:\/\d+)?)$/;
 
   // Read one line of system work into equations (rows), or report why it can't be checked.
   function parseSystemLine(P, raw) {
@@ -4448,6 +4449,12 @@
     }
     var pm = PAIR_RE.exec(s);
     if (pm) s = order[0] + ' = ' + pm[1] + ', ' + order[1] + ' = ' + pm[2];
+    // "x = 2 y = 10": two "letter = number" groups with only a space between them are the pair (a chain
+    // x = 2y = 10 is typed with no space before the letter, and two different letters of the system are needed)
+    var sp = SPACED_PAIR_RE.exec(s);
+    if (sp && sp[1] !== sp[3] && names.length === 2 && names.indexOf(sp[1]) >= 0 && names.indexOf(sp[3]) >= 0) {
+      s = sp[1] + ' = ' + sp[2] + ', ' + sp[3] + ' = ' + sp[4];
+    }
     var L = parseNormalized(s);
     if (L.error) return L;
     // ≠ is read only on a line of numbers (3 ≠ −1), as a side calculation or false arithmetic

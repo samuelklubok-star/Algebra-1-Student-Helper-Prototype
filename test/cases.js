@@ -1674,6 +1674,11 @@ module.exports = {
     { id: 'RE9', group: 'linear', note: '100/x = 1: x = 100 finishes it', problem: 'Solve 100/x = 1', lines: ['x = 100'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RE10', group: 'linear', note: '100/x = 1: "no solution" is not the answer', problem: 'Solve 100/x = 1', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong' } },
     { id: 'RE11', group: 'linear', note: '300/x = 4: x = 75 finishes it', problem: 'Solve 300/x = 4', lines: ['300 = 4x', 'x = 75'], expect: { firstWrong: -1, state: 'complete' } },
+    // 4b-2: a system answer typed with only a space between the two values is read as the pair
+    { id: 'RE12', group: 'system', note: '"x = 2 y = 10" (space, no comma) is the pair (2, 10)', problem: 'Solve the system: y = 4x + 2 and x + 2y = 22', lines: ['x = 2 y = 10'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE13', group: 'system', note: 'the spaced pair in the other order, no spaces around =', problem: 'Solve the system: y = 4x + 2 and x + 2y = 22', lines: ['y=10 x=2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE14', group: 'system', note: 'a spaced pair with a value that does not fit stays a slip', problem: 'Solve the system: y = 4x + 2 and x + 2y = 22', lines: ['x = 3 y = 10'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'RE15', group: 'system', note: 'the chain "x = 2y = 10" (no space before y) is still read as a chain', problem: 'Solve the system: y = 4x + 2 and x + 2y = 22', lines: ['x = 2y = 10'], expect: { firstWrong: 0, state: 'wrong' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).
