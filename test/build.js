@@ -141,6 +141,13 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
   // ------------------------------------------------------------------ 3. the start of the page
   const bootSrc = read('src/boot.js');
   ok(!/=>|\blet\b|\bconst\b|`/.test(bootSrc), 'boot.js is plain ES5');
+  // the ES5 modules (CLAUDE.md's list) call no built-in that came after ES5 (Number.isInteger, Object.assign, .includes(),
+  // ...). src/engine.js is left out: it has its own (Number.isInteger, Math.hypot), for the engine's reviewer.
+  const ES5_MODULES = ['problems', 'pictures', 'pictures-config', 'explore', 'fading', 'clicked', 'tree-config', 'tree-explorer', 'tree-explorer-config', 'progress', 'diagnostic', 'savecode',
+    'game', 'steps', 'steps-config', 'visuals', 'examples', 'find', 'speak', 'glossary', 'review', 'session', 'regents', 'boot'];
+  const LATER = /\bNumber\.(?:isInteger|isFinite|isNaN|isSafeInteger|EPSILON|parseFloat|parseInt)\b|\bObject\.(?:assign|entries|values|fromEntries)\b|\bArray\.(?:from|of)\b|\.(?:includes|startsWith|endsWith|padStart|padEnd|repeat|find|findIndex)\(|\bMath\.(?:hypot|sign|trunc|log10|log2|cbrt)\b/;
+  const laterUses = ES5_MODULES.filter((n) => LATER.test(read('src/' + n + '.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')));
+  ok(laterUses.length === 0, 'the ES5 modules call no built-in added after ES5', laterUses);
   ok(!/localStorage|sessionStorage|indexedDB|document\.cookie|\bfetch\(|XMLHttpRequest|sendBeacon|innerHTML|\beval\(|new Function/.test(bootSrc), 'boot.js stores nothing, sends nothing, and never turns text into code');
   const WORDS = { old: { en: T.en['boot-old'], es: T.es['boot-old'] }, load: { en: T.en['boot-load'], es: T.es['boot-load'] } };
   ok(Object.values(WORDS).every((w) => w.en && w.es && w.en !== w.es), 'the two messages are in src/strings.js, English and Spanish');
