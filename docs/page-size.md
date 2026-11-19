@@ -175,7 +175,7 @@ node scripts/load-time.js --page path/to/an/older/standalone.html   # the same f
 ```
 
 `test/size.js` fails when the page grows more than 50 KB past the recorded size (2,804.7 KB now). It prints the target
-line ("target 1,800 KB: not met by 895 KB") and never fails on it. It also fails when this file or the README's line
+line ("target 1,800 KB: not met by N KB") and never fails on it. It also fails when this file or the README's line
 on page size no longer quotes the recorded sizes, so a re-recorded size cannot leave these numbers behind: after
 `node test/size.js --record`, put the new sizes in the table at the top, paste the output of
 `node scripts/size-report.js --md` over the table of pieces, and change the README's line.

@@ -443,7 +443,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   lines, Check, "I'd like a hint". It reads hint 1 from the page's own `POST /api/coach` and whether the page showed it
   (`.hint-src`; a reply the page's leak guard refused is "guard refused"). The scorer (pure: `score()`, `noReply()`,
   `summary()`) runs seven checks: `leak` (the page's own call, `StepCheck.leakCheck(message, problem, undefined)`, and
-  at most 600 characters as in `aiHint()`: change both together), `sentences` (at most two), `banned`, `language`,
+  at most `ai.hintMaxChars` characters, 600, of `src/steps-config.js`, which `aiHint()` reads too), `sentences` (at most two), `banned`, `language`,
   `lines` (by number; "that line" is fine once a line is named by its number), `question` (rough: a question mark that
   ends a sentence, last or not) and `mistake` (rough: a word list per mistake, `KEYWORDS`; the coach's own pick of
   another named mistake is a miss whatever the words). For information, not checks: `tellsFix` (a piece of math in the
@@ -1016,7 +1016,8 @@ this one describes the layout at more length, file by file. If they disagree, th
 ```bash
 npm ci
 npm run build        # writes dist/
-npm test             # every Node suite (37 commands: the engine, every module, the build, the server), about 15 minutes
+npm test             # every Node test file through test/all.js (the engine, every module, the build, the server), about 15 minutes;
+                     # it keeps going after a failure and lists the files that failed; `node test/all.js find steps` runs the matching files
 npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)

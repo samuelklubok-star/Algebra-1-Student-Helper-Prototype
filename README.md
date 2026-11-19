@@ -101,7 +101,7 @@ and one line to copy onto a group sheet. A region check (a quiet offer in a regi
 a skill's panel) runs the same cards on one region. The 17-question check-up above stays in the tutor view as "Full
 check-up". In Spanish it is a "revisión rápida".
 
-**The save code (T4).** Nothing is saved anywhere, so the Skill tree tab shows a short **save code** the student writes down or photographs, like `0H60-00CG-0000-042M-V153-4J0J-W2MB-GKN`. Typing it in next time brings the tree back. It holds only which skills are done, how fresh each one is, the day it was made, XP, the streak, freeze days and abilities: no name and no work (`docs/privacy/privacy-review.md`). A typo is caught, and a lost code can be rebuilt with the check-up.
+**The save code (T4).** Nothing is saved anywhere, so the Skill tree tab shows a short **save code** the student writes down or photographs, like `0H60-00CG-0000-042M-V153-4J0J-W2MB-GKN`. Typing it in next time brings the tree back. It holds only which skills are done, how fresh each one is, the day it was made, XP, the streak, freeze days, abilities and mission launches, and two counts (problems solved, quests finished): no name and no work (`docs/privacy/privacy-review.md`). A typo is caught, and a lost code can be rebuilt with the check-up.
 
 **The game layer (T5).** Under the tree (the check-up and the tree come first on the tab; the rocket bar, the quest,
 the missions, the save code and the toolbox follow, in that order by keyboard too): XP, a day streak with freeze days,
@@ -491,7 +491,7 @@ What the server keeps is only counts per class code per day. Days older than 30 
 - **Teacher review:** [`docs/skill-map-review.md`](docs/skill-map-review.md) lists every skill with its mistakes and a blank "OK / change" column. 22 questions for a teacher each have a **Default** the map follows until a teacher changes it.
 - **Engine notes:** [`docs/skill-map-engine-notes.md`](docs/skill-map-engine-notes.md) says what the checker does with each skill, found by running it.
 - **Checks:** `npm test` fails if a skill or tag is malformed, a prerequisite loops or repeats, a planted mistake the engine names isn't one of its problem's skills' mistakes, or the review docs are out of date (run `node scripts/skill-map-review.js` after editing the map, the engine notes or `src/problems.js`).
-- **Next:** mastery estimates by skill come with the AI tutor step. That and other follow-ups are starter issues 8 and 10 (11 and 13 are mostly done) in [`docs/starter-issues.md`](docs/starter-issues.md).
+- **Next:** mastery estimates by skill come with the AI tutor step. That and other follow-ups are starter issues 8 and 10 (11 is done except the small gaps listed under it) in [`docs/starter-issues.md`](docs/starter-issues.md).
 
 ## Build with GitHub Copilot in the cloud
 
