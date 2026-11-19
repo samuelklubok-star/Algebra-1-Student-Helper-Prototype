@@ -1484,7 +1484,7 @@ async function ownChecks(browser) {
     await page.fill('#custom-problem', 'hola');
     await page.click('#own-use');
     const w0 = await wide();
-    if (es) ok('own (' + v.name + '): the kind note and the forms are in Spanish', (await text(page, '#own-msg')).includes('El revisor todavía no puede leer ese.') && (await text(page, '#own-msg')).includes('Resuelve 3x − 7 = 11'));
+    if (es) ok('own (' + v.name + '): the kind note and the forms are in Spanish', (await text(page, '#own-msg')).includes('El revisor todavía no puede leer ese problema.') && (await text(page, '#own-msg')).includes('Resuelve 3x − 7 = 11'));
     await ownShot(page, 'own-cant-read-' + v.name);
     await ownType(page, es ? 'Resuelve ' + OWN_PROBLEM : OWN_PROBLEM);
     await ownSolve(page);
@@ -7084,6 +7084,12 @@ async function fixes2026Words(browser) {
     await page.click('#ho-close');
     ok('fix 12-14: in Spanish the two teacher switches read Spanish and end "(solo en inglés)", and the English teacher card\'s button reads "Cerrar" marked as Spanish',
       sw14.every((x) => /\(solo en inglés\)$/.test(x) && !/Tutor view|Map review/.test(x)) && close14.text === 'Cerrar' && close14.lang === 'es' && close14.card === 'en', JSON.stringify(sw14) + ' ' + JSON.stringify(close14));
+    // fix 1b-11: the "can't read it" note under "Mi propio problema" names what it can't read ("ese problema"), no dangling "ese"
+    await page.click('#tab-custom');
+    await page.fill('#custom-problem', 'hola que tal');
+    await page.click('#own-use');
+    const own11 = await text(page, '#own-msg');
+    ok('fix 1b-11: in Spanish the note for a problem the checker can\'t read says "no puede leer ese problema"', /no puede leer ese problema\./.test(own11) && !/leer ese\./.test(own11), own11.slice(0, 160));
     // fix 1b-7: the browser tab's title follows the page's language, at start and on the language switch
     const titles = [await page.title()];
     await page.click('#lang-toggle'); titles.push(await page.title());
