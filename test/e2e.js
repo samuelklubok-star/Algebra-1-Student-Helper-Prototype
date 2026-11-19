@@ -7411,6 +7411,25 @@ async function fixes2026Students(browser) {
     ok('fix 1d-11: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 2-18: a zero-product slip, a forgotten ± and an unflipped inequality get no picture of another move (the area
+  // model, the balance with "do the same to both pans") in the coach box
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const cases = [['quad-2', ['(x − 4)(x − 5) = 0', 'x = −4 or x = −5']], ['quad-3', ['x² = 49', 'x = 7']], ['ineq-2', ['−2x ≤ 8', 'x ≤ −4']]];
+    for (const [id, L] of cases) {
+      await page.click(id.startsWith('quad') ? '#tab-quadratic' : '#tab-inequality');
+      await page.click('.problem-btn[data-id="' + id + '"]');
+      for (let i = 0; i < L.length; i++) { if (i > 0 && !(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, L[i]); }
+      await page.click('#btn-check');
+      const hint = await page.$('[data-fk="pm-hint"], [data-fk="look-hint"]');
+      if (hint) { await hint.click(); await page.waitForSelector('[data-fk="hint-1"]'); }
+      const fb = await text(page, '#feedback-body');
+      const pics = await page.$$eval('#feedback-body figure.vz svg[aria-label]', (els) => els.map((e) => e.getAttribute('aria-label')));
+      ok('fix 2-18: ' + id + ': line 2 is flagged and the coach box shows no area model or balance', /line 2/i.test(fb) && !pics.some((l) => /^(An area model|A balance scale)/.test(l)) && !fb.includes('Whatever you do to one pan'), pics.join(' | ') + ' || ' + fb.slice(0, 300));
+    }
+    ok('fix 2-18: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // content: one block per fix of the "content" group (E2E_ONLY=fixes-content runs it alone)
