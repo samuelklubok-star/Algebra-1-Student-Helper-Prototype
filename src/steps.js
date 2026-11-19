@@ -1405,7 +1405,8 @@
   // ------------------------------------------------------------- the example under an answer box
   // answerLike(text) -> the example shown under the answer box of the check-up, the unlock check and the "Quick review"
   // ("Like x = 2.5"), or null for "Your final answer". It is picked by the question's SHAPE alone (`answerLike` in
-  // src/steps-config.js, one per shape), never by its answer, so a changed example can never point at the answer;
+  // src/steps-config.js, one per shape, a system's example in its own two letters), never by its answer, so a changed
+  // example can never point at the answer; an example the checker can't read for the question gives null;
   // test/steps.js checks that no question in the bank or the check-up items has it as its finished answer.
   function answerShape(P) {
     var ans = String(P.answerText || '');
@@ -1421,8 +1422,12 @@
     if (!P || !P.ok) return null;
     key = answerShape(P);
     if (!key || typeof AL[key] !== 'string') return null;
-    ex = AL[key].split('{v}').join(P.variable || 'x');
-    return ex;
+    var vs = P.variables || [];
+    ex = AL[key].split('{v}').join(P.variable || 'x').split('{v1}').join(vs[0] || 'x').split('{v2}').join(vs[1] || 'y');
+    // an example the checker can't read for this question is no help ("Try writing it like ..."): the plain words instead
+    var r = null;
+    try { r = S.check(text, [ex]); } catch (e) { r = null; }
+    return r && (r.state === 'wrong' || r.state === 'incomplete') ? ex : null;
   }
 
   return { plan: plan, menu: menu, visual: visual, example: example, families: FAMILIES, builders: Object.keys(BUILD),

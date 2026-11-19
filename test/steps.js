@@ -738,7 +738,7 @@ if (ok(typeof ST.sameProblem === 'function' && typeof ST.readProblem === 'functi
 
 // The example under an answer box (src/steps.js answerLike, review finding S-1): it is picked by the question's shape
 // alone, never by its answer, so a changed example can never point at the answer; and no question of the bank (its
-// text, or a story's target) or of the check-up items has it as its finished answer.
+// text, or a story's target) or of the check-up items has it as its finished answer or can't read it (finding S-2).
 let likeQuestions = 0;
 {
   const AL = CFG.answerLike, items = require('../data/diagnostic-items.json').items, qs = new Set(items.map((i) => i.text));
@@ -750,19 +750,23 @@ let likeQuestions = 0;
     const key = P.kind === 'statement' ? (P.topic === 'inequality' ? ((ans.match(/<=|>=|[<>≤≥]/g) || []).length > 1 ? 'compound' : 'ineq') : / or |,/.test(ans) ? 'two' : 'eq')
       : P.kind === 'expr' ? (P.verb === 'factor' ? 'factor' : P.numeric ? 'num' : P.verb === 'simplify' ? 'expr' : null)
       : P.kind === 'system' ? 'system' : (P.kind === 'vertex-point' || (P.kind === 'graph' && /^\(.*,.*\)$/.test(ans))) ? 'point' : null;
-    return key && AL[key] ? AL[key].split('{v}').join(P.variable || 'x') : null;
+    const vs = P.variables || [];
+    return key && AL[key] ? AL[key].split('{v}').join(P.variable || 'x').split('{v1}').join(vs[0] || 'x').split('{v2}').join(vs[1] || 'y') : null;
   };
-  const differs = [], answers = [];
+  const differs = [], answers = [], unread = [];
   qs.forEach((q) => {
     let P = null; try { P = S.analyzeProblem(q); } catch (e) { P = null; }
     const ex = ST.answerLike(q);
     likeQuestions++;
     if (ex !== blind(P)) differs.push(q + ' -> ' + ex);
-    if (ex) { let r = null; try { r = S.check(q, [ex]); } catch (e) { r = null; } if (r && r.state === 'complete') answers.push(q + ' -> ' + ex); }
+    if (ex) { let r = null; try { r = S.check(q, [ex]); } catch (e) { r = null; } if (r && r.state === 'complete') answers.push(q + ' -> ' + ex); if (!r || (r.state !== 'wrong' && r.state !== 'incomplete')) unread.push(q + ' -> ' + ex + ' ' + (r && r.state)); }
   });
   ok(likeQuestions > 1000, `answerLike: the bank and the check-up items give enough questions (${likeQuestions})`);
   ok(differs.length === 0, `answerLike: every question's example is the one its shape alone gives (${differs.slice(0, 6).join('; ')})`);
   ok(answers.length === 0, `answerLike: no question has its example as its finished answer (${answers.slice(0, 6).join('; ')})`);
+  // review finding S-2: a system in other letters gets its example in those letters, which the checker reads
+  ok(ST.answerLike('Solve the system: a + c = 7 and 9a + 5c = 55') === 'a = 1.5, c = 2.5', 'answerLike: a system in a and c gets "a = 1.5, c = 2.5"');
+  ok(unread.length === 0, `answerLike: the checker reads every example for its question (${unread.slice(0, 6).join('; ')})`);
 }
 
 fails.slice(0, 30).forEach((f) => console.log('FAIL steps: ' + f));

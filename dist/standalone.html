@@ -19523,7 +19523,7 @@ StepCheckBoot.add("steps-config.js", (function () {
     next: { levels: 4, menuSize: 4, idleSeconds: 45 },
     keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'] },
     answerLike: { eq: '{v} = 2.5', two: '{v} = 0.5, {v} = −1.5', ineq: '{v} > 1.5', compound: '−0.5 < {v} ≤ 2.5', num: '2.75',
-      expr: '5{v} − 3', factor: '(2{v} + 1)({v} + 7)', point: '(1.5, −2.5)', system: 'x = 1.5, y = 2.5' },
+      expr: '5{v} − 3', factor: '(2{v} + 1)({v} + 7)', point: '(1.5, −2.5)', system: '{v1} = 1.5, {v2} = 2.5' },
     naming: { closeDepth: 2, maxPicks: 3,
       genericMoves: ['undo-add-sub', 'undo-mult-div', 'add-signed', 'multiply-signed', 'simplify-number'],
       notHome: ['found-term-meaning'] },
@@ -20817,8 +20817,11 @@ StepCheckBoot.add("steps.js", (function () {
     if (!P || !P.ok) return null;
     key = answerShape(P);
     if (!key || typeof AL[key] !== 'string') return null;
-    ex = AL[key].split('{v}').join(P.variable || 'x');
-    return ex;
+    var vs = P.variables || [];
+    ex = AL[key].split('{v}').join(P.variable || 'x').split('{v1}').join(vs[0] || 'x').split('{v2}').join(vs[1] || 'y');
+    var r = null;
+    try { r = S.check(text, [ex]); } catch (e) { r = null; }
+    return r && (r.state === 'wrong' || r.state === 'incomplete') ? ex : null;
   }
 
   return { plan: plan, menu: menu, visual: visual, example: example, families: FAMILIES, builders: Object.keys(BUILD),
