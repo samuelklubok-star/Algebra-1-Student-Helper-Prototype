@@ -7110,6 +7110,25 @@ async function fixes2026Teachers(browser) {
     ok('12-2: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 12-3: ticking "Tutor view" at the bottom of the tree tab brings its summary into view and puts the focus on its
+  // heading (by keyboard and at 320 px too); unticking leaves the focus on the checkbox
+  for (const vp of [{ width: 1280, height: 800 }, { width: 320, height: 700 }]) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: vp });
+    await page.click('#btn-check');
+    await page.click('#view-tab-tree');
+    await page.focus('#tree-tutor');
+    await page.keyboard.press('Space');
+    await page.waitForSelector('#tree-tutor-summary h3', { state: 'visible' });
+    await page.waitForTimeout(300);
+    const v = await page.evaluate(() => { const hd = document.querySelector('#tree-tutor-summary h3'), r = hd.getBoundingClientRect(); return { focus: document.activeElement === hd, top: r.top, bottom: r.bottom, h: window.innerHeight, text: hd.textContent }; });
+    ok('12-3 (' + vp.width + ' px): ticking "Tutor view" puts the focus on "Tutor view: this visit" and it is on screen', v.focus && v.top >= 0 && v.bottom <= v.h && v.text === 'Tutor view: this visit', JSON.stringify(v));
+    await page.focus('#tree-tutor');
+    await page.keyboard.press('Space');
+    const off = await page.evaluate(() => ({ focus: document.activeElement.id, hidden: document.getElementById('tree-tutor-summary').hidden }));
+    ok('12-3 (' + vp.width + ' px): unticking hides the summary and leaves the focus on the checkbox', off.focus === 'tree-tutor' && off.hidden, JSON.stringify(off));
+    ok('12-3 (' + vp.width + ' px): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // errors: one block per fix of the "errors" group (E2E_ONLY=fixes-errors runs it alone)

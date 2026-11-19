@@ -497,7 +497,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .tree-practice { margin-top: .2rem; }
 .tree-go__st { color: var(--ink-2); font-size: .85em; }
 .tree-tutor-summary { border: 1px dashed var(--ink-3); border-radius: 12px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .4rem; font-size: .92rem; }
-.tree-tutor-summary h3 { font-size: 1rem; }
+.tree-tutor-summary h3 { font-size: 1rem; scroll-margin-top: 1rem; }   /* ticking "Tutor view" scrolls to it (12-3) */
 .tree-tutor-summary h4 { font-size: .88rem; margin: .3rem 0 0; color: var(--ink-2); }
 .tree-tutor-summary ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .3rem; }
 .tree-tutor-box button { margin-top: .5rem; }
@@ -37094,7 +37094,12 @@ StepCheckBoot.add("app.js", (function () {
       showView(next, true);
     });
     $('tree-review').addEventListener('change', function () { tree.review = $('tree-review').checked; renderTree(); });
-    $('tree-tutor').addEventListener('change', function () { tree.tutor = $('tree-tutor').checked; renderTree(); });
+    $('tree-tutor').addEventListener('change', function () {
+      tree.tutor = $('tree-tutor').checked;
+      renderTree();
+      var hd = tree.tutor && $('tree-tutor-title');
+      if (hd) { hd.focus({ preventScroll: true }); hd.scrollIntoView({ block: 'start' }); }
+    });
     window.addEventListener('hashchange', function () {
       var hh = window.location.hash;
       if (!treeHash(hh)) { if (tree.view === 'tree' && !/^#(map$|branch-|skill-)/.test(hh)) showView('practice'); return; }
@@ -37359,7 +37364,7 @@ StepCheckBoot.add("app.js", (function () {
     el.hidden = !(tree.tutor && progReady());
     if (el.hidden) return;
     var T2 = PG.tutor(tree.cat, tree.prog, today());
-    el.appendChild(h('h3', { text: 'Tutor view: this visit' }));
+    el.appendChild(h('h3', { id: 'tree-tutor-title', tabindex: '-1', text: 'Tutor view: this visit' }));
     var item = function (g) {
       var help = 0;
       Object.keys(g.help).forEach(function (k) { help += g.help[k]; });

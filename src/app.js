@@ -9006,7 +9006,13 @@
       showView(next, true);
     });
     $('tree-review').addEventListener('change', function () { tree.review = $('tree-review').checked; renderTree(); });
-    $('tree-tutor').addEventListener('change', function () { tree.tutor = $('tree-tutor').checked; renderTree(); });
+    $('tree-tutor').addEventListener('change', function () {
+      tree.tutor = $('tree-tutor').checked;
+      renderTree();
+      // the switch sits at the bottom of the tab and the summary over the tree: go to it, so ticking it visibly does something
+      var hd = tree.tutor && $('tree-tutor-title');
+      if (hd) { hd.focus({ preventScroll: true }); hd.scrollIntoView({ block: 'start' }); }
+    });
     // Back, Forward or a typed link: an entry with no tree link shows Practice (its work as it was); a tree link shows
     // the tree tab at that view (before the tree is drawn, the tab opens with it; on the tree tab, the tree hears it)
     window.addEventListener('hashchange', function () {
@@ -9313,7 +9319,7 @@
     el.hidden = !(tree.tutor && progReady());
     if (el.hidden) return;
     var T2 = PG.tutor(tree.cat, tree.prog, today());
-    el.appendChild(h('h3', { text: 'Tutor view: this visit' }));
+    el.appendChild(h('h3', { id: 'tree-tutor-title', tabindex: '-1', text: 'Tutor view: this visit' }));   // the switch's change focuses it
     var item = function (g) {
       var help = 0;
       Object.keys(g.help).forEach(function (k) { help += g.help[k]; });

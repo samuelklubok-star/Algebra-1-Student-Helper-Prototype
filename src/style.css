@@ -492,7 +492,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .tree-practice { margin-top: .2rem; }
 .tree-go__st { color: var(--ink-2); font-size: .85em; }
 .tree-tutor-summary { border: 1px dashed var(--ink-3); border-radius: 12px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .4rem; font-size: .92rem; }
-.tree-tutor-summary h3 { font-size: 1rem; }
+.tree-tutor-summary h3 { font-size: 1rem; scroll-margin-top: 1rem; }   /* ticking "Tutor view" scrolls to it (12-3) */
 .tree-tutor-summary h4 { font-size: .88rem; margin: .3rem 0 0; color: var(--ink-2); }
 .tree-tutor-summary ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .3rem; }
 .tree-tutor-box button { margin-top: .5rem; }
