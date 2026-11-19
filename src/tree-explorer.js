@@ -822,7 +822,10 @@
       if (typed) renderSearch();
       if (hadFocus) els.search.focus();
       if (student) {
-        // coming soon stays behind its switch (off by default): a coming-soon skill never blocks the skills after it
+        // coming soon stays behind its switch (off by default): a coming-soon skill never blocks the skills after it.
+        // The switch shows only while some skill is coming soon (or it is on), so it never sits there doing nothing.
+        var S1 = students(), anySoon = !!S1 && Object.keys(S1.counts || {}).some(function (u) { return S1.counts[u].soon > 0; });
+        if (!anySoon && !st.showSoon) return;
         var soonBox = h('input', { type: 'checkbox', id: 'te-soon', 'data-key': 'show-soon', checked: st.showSoon ? true : null, on: { change: function () { st.showSoon = soonBox.checked; live = null; renderView(); } } });
         els.bar.appendChild(h('div', { 'class': 'te-modes' }, [h('label', { 'class': 'te-check', 'for': 'te-soon' }, [soonBox, ' ' + W('tx-show-soon')])]));
         return;

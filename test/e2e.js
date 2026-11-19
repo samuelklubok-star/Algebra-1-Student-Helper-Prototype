@@ -7205,6 +7205,30 @@ async function fixes2026Look(browser) {
     ok('1c-5 own photo' + tag + ': Tab onto the hidden photo input rings "Take or upload a photo of your problem"', b.active && b.fv && b.style === 'solid' && b.width >= 2, JSON.stringify(b));
     await ctx.close();
   }
+  // 1c-8: "Show coming soon" and the legend's "Coming soon" show only while some skill is coming soon (none with today's map)
+  {
+    const SOON = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.progress) v.progress.canFinish = { problems: 40, withTyped: 40 }; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+    for (const [name, opt] of [['today\'s map', {}], ['today\'s map (es)', { query: '?lang=es' }], ['a map with coming-soon skills', { init: SOON }]]) {
+      const { page, ctx, errors } = await newPage(browser, opt);
+      await page.click('#view-tab-tree');
+      await page.waitForSelector('#tree-legend .tree-legend__item');
+      const m = await page.evaluate(() => ({ box: !!document.getElementById('te-soon'), legend: !!document.querySelector('#tree-legend .tree-legend__item--soon'),
+        soon: StepCheckTreeConfig.progress.canFinish.problems }));
+      const want = !!opt.init;
+      ok('1c-8 ' + name + ': the "Show coming soon" switch and the legend\'s "Coming soon" are ' + (want ? 'there' : 'left out'), m.box === want && m.legend === want, JSON.stringify(m));
+      if (want) {
+        await page.evaluate(() => { location.hash = '#branch-foundations'; });
+        await page.waitForSelector('#tree-explorer .te-branch[data-unit="foundations"]');
+        const before = await page.$$eval('#tree-explorer .tree-node', (n) => n.length);
+        await page.check('#te-soon');
+        await page.waitForTimeout(100);
+        const after = await page.$$eval('#tree-explorer .tree-node', (n) => n.length);
+        ok('1c-8 ' + name + ': ticking the switch shows more skills, and it stays to be unticked', after > before && !!(await page.$('#te-soon')), before + ' -> ' + after);
+      }
+      ok('1c-8 ' + name + ': no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
 }
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)

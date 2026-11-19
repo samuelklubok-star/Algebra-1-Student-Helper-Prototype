@@ -9138,7 +9138,9 @@
     el.hidden = !progReady();
     if (el.hidden) return;
     var icons = (TE.config && TE.config.states) || {};
-    ['open', 'working', 'done', 'refresh', 'locked', 'soon'].forEach(function (st) {
+    // "Coming soon" only while some skill is coming soon (with the map today every skill can be finished)
+    var soon = tree.cat.ids.some(function (id) { return !tree.cat.byId[id].canFinish; });
+    ['open', 'working', 'done', 'refresh', 'locked'].concat(soon ? ['soon'] : []).forEach(function (st) {
       el.appendChild(h('li', { class: 'tree-legend__item tree-legend__item--' + st }, h('span', { class: 'tree-legend__icon', 'aria-hidden': 'true', text: (icons[st] || {}).icon || '•' }), h('span', { text: t(ST_ICON[st]) })));
     });
   }
