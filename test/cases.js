@@ -1535,6 +1535,12 @@ module.exports = {
     { id: 'RV66', group: 'vertex', note: 'the formula line with parentheses, x = -b/(2a) = 4/2 = 2', problem: 'Find the vertex of y = x^2 - 4x + 7', lines: ['x = -b/(2a) = 4/2 = 2', '(2, 3)'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV67', group: 'vertex', note: 'a chain with a false link (x = 4/2 = 3) is false arithmetic', problem: 'Find the vertex of y = x^2 - 4x + 7', lines: ['x = 4/2 = 3'], expect: { firstWrong: 0, state: 'wrong', reason: 'false-arithmetic' } },
     { id: 'RV68', group: 'vertex', note: 'vertex form: a true chain for h (x = 6/2 = 3) is right work', problem: 'Find the vertex of y = 2(x - 3)^2 + 2', lines: ['x = 6/2 = 3', '(3, 2)'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV69', group: 'exponential', note: 'the letter in both exponents: 2x = x + 3, then x = 3, is right work', problem: 'Solve 4^x = 2^(x + 3)', lines: ['2x = x + 3', 'x = 3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV70', group: 'exponential', note: 'the letter in both exponents: x = 1 for 3^(x + 1) = 9^x', problem: 'Solve 3^(x + 1) = 9^x', lines: ['x = 1'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV71', group: 'exponential', note: 'no solution for 5(0.1)^t = 0 is right', problem: 'Solve 5(0.1)^t = 0', lines: ['no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV72', group: 'exponential', note: 'guard: a t where 5(0.1)^t is only tiny is not a solution', problem: 'Solve 5(0.1)^t = 0', lines: ['t = 13.5'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'RV73', group: 'exponential', note: 'guard: x = -101.5 does not solve 2^x = 0', problem: 'Solve 2^x = 0', lines: ['x = -101.5'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'RV74', group: 'exponential', note: 'guard: an extra root where both sides are tiny is not accepted', problem: 'Solve 4^x = 2^(x + 3)', lines: ['x = 3 or x = -101.5'], expect: { firstWrong: 0, state: 'wrong' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).

@@ -2136,9 +2136,13 @@ html { scrollbar-gutter: stable; }
     if (nearAny(v, chainHoles(ch))) return false;
     var vals = ch.sides.map(function (e) { return evalAt(e, v); });
     for (var k = 0; k < vals.length; k++) if (!isFinite(vals[k])) return false;
+    if (ch.expo === undefined) ch.expo = ch.sides.some(function (ex) { return varInExponent(ex.node); });
     for (var i = 0; i < ch.ops.length; i++) {
       var a = vals[i], b = vals[i + 1], d = a - b;
-      var eq = Math.abs(d) <= REL_TOL * Math.max(1, Math.abs(a), Math.abs(b));
+      // With the letter in an exponent both sides can be tiny but unequal (4^x and 2^(x + 3) far to the
+      // left), so the tolerance there is relative only, with no floor of 1.
+      var eq = ch.expo ? (d === 0 || Math.abs(d) <= REL_TOL * Math.max(Math.abs(a), Math.abs(b)))
+        : Math.abs(d) <= REL_TOL * Math.max(1, Math.abs(a), Math.abs(b));
       var ok;
       switch (ch.ops[i]) {
         case '=': ok = eq; break;
