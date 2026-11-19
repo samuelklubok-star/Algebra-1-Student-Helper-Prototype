@@ -23848,6 +23848,7 @@ StepCheckBoot.add("visuals.js", (function () {
     var cfg = configOf(opts), W = widthOf(opts, cfg), T = S.terms(vis.line);
     if (W < cfg.minWidth) return refuse('balance', 'too-narrow');
     if (!T.ok || T.sides.length !== 2) return refuse('balance', 'shape');
+    if (!T.sides.some(function (side) { return side.terms.some(function (tm) { return !!tm.variable; }); })) return refuse('balance', 'no-letter');
     var op = T.ops[0], norm = T.normalized, sides = T.sides.map(function (side) {
       var items = [], done = {};
       side.terms.forEach(function (tm) {

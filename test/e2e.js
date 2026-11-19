@@ -7378,6 +7378,22 @@ async function fixes2026Students(browser) {
     ok('fix 3-7: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 2-6: a line with numbers alone (12 = 3) is never drawn as a level balance: the coach box shows no balance of it
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('.problem-btn[data-id="lin-10"]');
+    const L = ['4x + 12 − x = 3x + 3', '3x + 12 = 3x + 3', '12 = 3', 'x = 0'];
+    for (let i = 0; i < L.length; i++) { if (i > 0 && !(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, L[i]); }
+    await page.click('#btn-check');
+    const hint = await page.$('[data-fk="pm-hint"], [data-fk="look-hint"]');
+    if (hint) { await hint.click(); await page.waitForSelector('[data-fk="hint-1"]'); }
+    const labels = await page.$$eval('svg[aria-label]', (els) => els.map((e) => e.getAttribute('aria-label')));
+    const fb = await text(page, '#feedback-body');
+    ok('fix 2-6: lin-10 with 12 = 3 then x = 0 is flagged and no balance shows 12 and 3 level', fb.length > 0 && !labels.some((l) => /pan: 12\. .*pan: 3\./.test(l) || (/^A balance scale/.test(l) && /level/.test(l) && !/x/.test(l))),
+      labels.join(' | ') + ' || ' + fb.slice(0, 300));
+    ok('fix 2-6: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // content: one block per fix of the "content" group (E2E_ONLY=fixes-content runs it alone)
