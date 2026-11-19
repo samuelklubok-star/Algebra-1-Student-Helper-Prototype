@@ -7198,6 +7198,25 @@ async function fixes2026Look(browser) {
     ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 11-12: the "Regents practice · 9 questions" button never starts a line with its middle dot: on a phone the count
+  // is its own line with no dot; wherever else the count still wraps, the dot goes too
+  for (const o of [{ vp: { width: 320, height: 568 } }, { vp: { width: 360, height: 740 }, dark: true }, { vp: { width: 360, height: 740 }, forced: true }, { vp: { width: 360, height: 740 }, es: true }, { vp: { width: 568, height: 320 }, es: true }, { vp: { width: 1280, height: 800 } }, { vp: { width: 1280, height: 800 }, es: true }]) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: o.vp, dark: o.dark, forced: o.forced });
+    await page.evaluate(() => { window.StepCheckTreeConfig.regents.minDone = 0; });
+    if (o.es) await page.click('#lang-toggle');
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#rg-entry-count');
+    const v = await page.evaluate(() => {
+      const b = document.getElementById('rg-start'), n = b.querySelector('.rg-entry__name').getBoundingClientRect(), c = document.getElementById('rg-entry-count'), cr = c.getBoundingClientRect();
+      const dot = getComputedStyle(c, '::before').content;
+      return { phone: matchMedia('(max-width: 40rem)').matches, wrapped: cr.top >= n.bottom - 2, dot: dot !== 'none' && dot !== 'normal' && /·/.test(dot), count: c.textContent, inside: cr.right <= b.getBoundingClientRect().right + 1, sideways: document.documentElement.scrollWidth > innerWidth };
+    });
+    const name = 'fix 11-12 (' + o.vp.width + 'x' + o.vp.height + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + (o.es ? ', Spanish' : '') + ')';
+    if (v.phone) ok(name + ': on a phone the count is a line of its own with no dot in front', v.wrapped && !v.dot && /\d/.test(v.count) && v.inside && !v.sideways, JSON.stringify(v));
+    else ok(name + ': "· n questions" beside the name, never a line that starts with the dot', (v.wrapped ? !v.dot : v.dot) && v.inside && !v.sideways, JSON.stringify(v));
+    ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)
