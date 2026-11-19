@@ -7412,6 +7412,21 @@ async function fixes2026Words(browser) {
     ok('fix 9a-16 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 1a-15: the "My own problem" box's placeholder fits a 320 px phone, in English and Spanish
+  for (const lang of ['en', 'es']) {
+    const en = lang === 'en';
+    const { page, ctx, errors } = await newPage(browser, Object.assign({ viewport: { width: 320, height: 640 } }, en ? {} : { query: '?lang=es' }));
+    await page.click('#tab-custom');
+    await page.waitForSelector('#custom-problem');
+    const m = await page.$eval('#custom-problem', (el) => {
+      const cs = getComputedStyle(el), c = document.createElement('canvas').getContext('2d');
+      c.font = cs.font;
+      return { ph: el.placeholder, textW: Math.ceil(c.measureText(el.placeholder).width), boxW: el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) };
+    });
+    ok('fix 1a-15 (' + lang + '): the own-problem placeholder "' + m.ph + '" fits the box at 320 px', m.textW <= m.boxW && m.ph.includes(en ? 'Solve 3x − 7 = 11' : 'Resuelve 3x − 7 = 11'), JSON.stringify(m));
+    ok('fix 1a-15 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // a11y: one block per fix of the "a11y" group (E2E_ONLY=fixes-a11y runs it alone)
