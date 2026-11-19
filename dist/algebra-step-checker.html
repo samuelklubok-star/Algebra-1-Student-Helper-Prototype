@@ -34637,6 +34637,7 @@ StepCheckBoot.add("app.js", (function () {
       return;
     }
     var ex = practice(v.problems[0]);
+    ssLeft();
     selectTopic('custom');
     state.custom = ''; ownReset();
     state.customLike = ex ? { skill: skillName(id), example: ex.target || ex.text } : null;
@@ -35247,6 +35248,7 @@ StepCheckBoot.add("app.js", (function () {
   function practiceBoss(b) {
     var tries = (tree.bossTries && tree.bossTries[b.branch]) || 0, list = b.problems && b.problems.length ? b.problems : [b.problem], problem = list[tries % list.length];
     showView('practice');
+    ssLeft();
     selectTopic('custom');
     state.custom = problem; state.customLike = null; ownReset();
     state.boss = { branch: b.branch, problem: problem, more: list.length > 1 };
@@ -35686,7 +35688,8 @@ StepCheckBoot.add("app.js", (function () {
   }
   function whichOpen() {
     showView('practice');
-    selectTopic('which');
+    ssLeft();
+    if (state.topic === 'which') renderAll(); else selectTopic('which');
     $('pick-title').scrollIntoView({ block: 'start' });
     if ($('tab-which')) $('tab-which').focus();
   }
@@ -35926,6 +35929,7 @@ StepCheckBoot.add("app.js", (function () {
   function findGo(skill) {
     if (!findReady() || ssHides('find')) return;
     showView('practice');
+    ssLeft();
     if (state.topic !== 'find') selectTopic('find');
     var started = findStart(skill);
     renderAll();
@@ -38093,6 +38097,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function ownGo() {
     showView('practice');
+    ssLeft();
     if (state.topic !== 'custom') selectTopic('custom'); else renderTopicBody();
     $('pick-title').scrollIntoView({ block: 'start' });
     var b = $('custom-problem');

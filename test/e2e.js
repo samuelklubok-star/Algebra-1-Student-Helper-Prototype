@@ -10448,6 +10448,39 @@ async function fixes2026Content(browser) {
 
 // code: one block per fix of the "code" group (E2E_ONLY=fixes-code runs it alone)
 async function fixes2026Code(browser) {
+  // fix 14a-7: a session started on the "My own problem" tab, then the tree's "My own problem" button: the session stops
+  // for now and the box is there with the focus in it (the same as from any other tab; selectTopic skipped it for the
+  // same topic)
+  {
+    const SCODE = require('../src/savecode.js');
+    const dayStr = (back) => { const d = new Date(); d.setDate(d.getDate() - back); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+    const DONE = ['found-combine-like-terms', 'found-distribute', 'lin-two-step', 'expr-binomial-product', 'quad-zero-product'], OLD = dayStr(10);
+    const code = SCODE.encode({ day: OLD, done: DONE, fresh: Object.fromEntries(DONE.map((id) => [id, OLD])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
+    const look = (page) => page.evaluate(() => {
+      const $ = (id) => document.getElementById(id), b = $('custom-problem');
+      return { mode: $('ss-box').getAttribute('data-mode'), box: !!(b && b.getClientRects().length), work: $('work').hidden, practice: !$('view-practice').hidden, active: document.activeElement && (document.activeElement.id || document.activeElement.tagName) };
+    });
+    for (const tab of ['tab-custom', 'tab-linear']) {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await page.click('#view-tab-tree');
+      await page.fill('#save-input', code);
+      await page.press('#save-input', 'Enter');
+      await page.waitForSelector('#save-note');
+      await page.click('#view-tab-practice');
+      await page.click('#' + tab);
+      await page.click('#ss-start');
+      await page.waitForTimeout(200);
+      const before = await look(page);
+      await page.click('#view-tab-tree');
+      await page.click('#tree-own');
+      await page.waitForTimeout(200);
+      const v = await look(page);
+      ok('fix 14a-7: a session started on the ' + tab + ' tab, then the tree\'s "My own problem": the session stops for now and the box is there with the focus in it',
+        before.mode === 'run' && v.practice && v.mode === 'session' && v.box && v.active === 'custom-problem', JSON.stringify({ before, v }));
+      ok('fix 14a-7 (' + tab + '): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
 }
 
 async function ariaChecks(browser) {

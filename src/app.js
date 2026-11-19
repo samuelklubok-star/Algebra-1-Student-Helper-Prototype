@@ -4815,6 +4815,7 @@
       return;
     }
     var ex = practice(v.problems[0]);
+    ssLeft();   // "Today's session" stops for now even when "My own problem" is already the topic (selectTopic skips it then)
     selectTopic('custom');
     state.custom = ''; ownReset();
     state.customLike = ex ? { skill: skillName(id), example: ex.target || ex.text } : null;
@@ -5493,6 +5494,7 @@
     // two missions per branch (section 5): the first on a first try, the other after a try that wasn't a launch
     var tries = (tree.bossTries && tree.bossTries[b.branch]) || 0, list = b.problems && b.problems.length ? b.problems : [b.problem], problem = list[tries % list.length];
     showView('practice');
+    ssLeft();   // (as in practiceSkill: selectTopic skips it when the topic is already "My own problem")
     selectTopic('custom');
     state.custom = problem; state.customLike = null; ownReset();
     state.boss = { branch: b.branch, problem: problem, more: list.length > 1 };
@@ -6015,7 +6017,8 @@
   // from a tree node's box: the Practice tab, this topic
   function whichOpen() {
     showView('practice');
-    selectTopic('which');
+    ssLeft();   // (selectTopic skips it, and draws nothing, when the topic is already this one)
+    if (state.topic === 'which') renderAll(); else selectTopic('which');
     $('pick-title').scrollIntoView({ block: 'start' });
     if ($('tab-which')) $('tab-which').focus();
   }
@@ -6293,6 +6296,7 @@
   function findGo(skill) {
     if (!findReady() || ssHides('find')) return;
     showView('practice');
+    ssLeft();   // (selectTopic skips it when the topic is already this one)
     if (state.topic !== 'find') selectTopic('find');
     var started = findStart(skill);
     renderAll();
@@ -8851,6 +8855,7 @@
   // "My own problem" from the tree tab: the Practice tab with the box ready to type in
   function ownGo() {
     showView('practice');
+    ssLeft();   // "Today's session" stops for now, also when it was started on this tab (selectTopic skips it then)
     if (state.topic !== 'custom') selectTopic('custom'); else renderTopicBody();
     $('pick-title').scrollIntoView({ block: 'start' });
     var b = $('custom-problem');
