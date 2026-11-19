@@ -7184,6 +7184,48 @@ async function fixes2026Students(browser) {
     ok('fix 1d-8: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 2-16: hint 4 names a move whose words fit the problem: the square of a group, x/6 = −2, the slope from a graph;
+  // and "What's next?" never promises an example it cannot show
+  {
+    const PD = require('../src/problems.js');
+    const byId = Object.fromEntries(PD.problems.map((p) => [p.id, p]));
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    const hint4 = async (id, line) => {
+      const p = byId[id];
+      await page.click('#tab-' + p.topic);
+      if (!(await page.$('.problem-btn[data-id="' + id + '"]'))) await page.click('#more-practice');
+      await page.click('.problem-btn[data-id="' + id + '"]');
+      await page.fill('#line-0', line);
+      for (let i = 1; await page.$('#line-' + i); ) { await page.fill('#line-' + i, ''); i++; }
+      await page.click('#btn-check');
+      for (const [b, w] of [['[data-fk="pm-hint"], [data-fk="look-hint"]', 'hint-1'], ['[data-fk="still-stuck"]', 'hint-2'], ['[data-fk="show-example"]', 'hint-3'], ['[data-fk="guide-step"]', 'hint-4']]) {
+        await page.click(b);
+        await page.waitForSelector('[data-fk="' + w + '"]');
+      }
+      return text(page, '[data-fk="hint-4"]');
+    };
+    const a = await hint4('expr-3', 'x² + 9');
+    ok('fix 2-16: (x + 3)²: hint 4 says to write the square as two copies of the group, not "the number in front"',
+      a.includes('Distribute') && a.includes('two copies of the group') && !a.includes('number in front'), a);
+    const b = await hint4('lin-7', 'x = −2 ÷ 6');
+    ok('fix 2-16: Solve x/6 = −2: hint 4 is undoing the dividing (multiply or divide both sides), not clearing fractions',
+      b.includes('Undo multiplying or dividing') && !b.includes('Clear the fractions'), b);
+    const c = await hint4('pool-linf-slope-graph-2', '(4 − 1)/(9 − 3)');
+    ok('fix 2-16: the slope from a graph: hint 4 says to divide the change in y by the change in x', c.includes('Divide the change in y by the change in x') && !c.includes('Draw or read a graph'), c);
+    const nx = [];
+    for (let k = 0; k < 4; k++) {
+      const btn = await page.$('#btn-next:not([hidden]), [data-fk="nx-more"]');
+      if (!btn) break;
+      await btn.click();
+      await page.waitForTimeout(150);
+      nx.push(await page.evaluate(() => { const n = document.querySelector('#feedback-body .next'); return n ? n.textContent.replace(/\s+/g, ' ').trim() : ''; }));
+    }
+    const last = nx[nx.length - 1] || '';
+    ok('fix 2-16: ... and "What\'s next?" on it never says "The next press shows an example" when there is none', nx.length >= 3 && !last.includes('The next press shows an example') && last.includes('Try the move on your work'), JSON.stringify(nx));
+    ok('fix 2-16: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // content: one block per fix of the "content" group (E2E_ONLY=fixes-content runs it alone)

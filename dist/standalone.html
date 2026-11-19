@@ -14195,6 +14195,11 @@ StepCheckBoot.add("strings.js", (function () {
     'nx-wrong': 'That’s not the move this hint has in mind. Try another one.',
     'nx-l3': 'Here is a picture for that move.',
     'nx-l3-none': 'No picture for this move yet. The next press shows an example.',
+    'nx-l3-none-end': 'No picture for this move yet. Try the move on your work, then press Check my work.',
+    'nx-l4-none': 'No example for this move yet. Try the move on your work, then press Check my work.',
+    'move-desc-power-group': 'Write the square as two copies of the group, then multiply every term by every term.',
+    'move-desc-groups': 'Multiply every term in one group by every term in the other.',
+    'move-desc-slope': 'Divide the change in y by the change in x.',
     'nx-l4': 'Here is the same move with other numbers.',
     'nx-done': 'You finished this one. Nice work.',
     'nx-unknown': 'I can’t plan the next move for this line yet. A hint can still help.',
@@ -15433,6 +15438,11 @@ StepCheckBoot.add("strings.js", (function () {
     'nx-wrong': 'Ese no es el movimiento que esta pista tiene en mente. Intenta otro.',
     'nx-l3': 'Aquí hay un dibujo para ese movimiento.',
     'nx-l3-none': 'Todavía no hay dibujo para este movimiento. El siguiente toque muestra un ejemplo.',
+    'nx-l3-none-end': 'Todavía no hay dibujo para este movimiento. Haz el movimiento en tu trabajo y presiona Revisar mi trabajo.',
+    'nx-l4-none': 'Todavía no hay ejemplo para este movimiento. Haz el movimiento en tu trabajo y presiona Revisar mi trabajo.',
+    'move-desc-power-group': 'Escribe el cuadrado como dos copias del grupo y multiplica cada término por cada término.',
+    'move-desc-groups': 'Multiplica cada término de un grupo por cada término del otro.',
+    'move-desc-slope': 'Divide el cambio en y entre el cambio en x.',
     'nx-l4': 'Aquí está el mismo movimiento con otros números.',
     'nx-done': 'Terminaste este. Buen trabajo.',
     'nx-unknown': 'Todavía no puedo planear el siguiente movimiento para esta línea. Una pista puede ayudar.',
@@ -19655,7 +19665,8 @@ StepCheckBoot.add("steps.js", (function () {
     for (s = 0; s < sides.length; s++) if (sides[s].groups.length) { var g = sides[s].groups[0]; return { move: 'distribute', focus: span(g.start, g.end) }; }
     for (s = 0; s < sides.length; s++) for (i = 0; i < sides[s].terms.length; i++) {
       t = sides[s].terms[i];
-      if (t.coef.d !== 1 || t.written === 'decimal') return { move: 'clear-fractions', focus: span(t.start, t.end) };
+      if ((t.coef.d !== 1 || t.written === 'decimal') && !(t.variable && sides[s].terms.length === 1 && sides.length === 2 &&
+        sides[1 - s].terms.every(function (u) { return !u.variable && u.coef.d === 1 && u.written !== 'decimal'; }))) return { move: 'clear-fractions', focus: span(t.start, t.end) };
     }
     for (s = 0; s < sides.length; s++) {
       var likes = sides[s].likes.filter(function (L) { return L.termIds.length >= 2; });
@@ -19701,7 +19712,7 @@ StepCheckBoot.add("steps.js", (function () {
   }
   function exprPlan(P, norm, T) {
     if (P.numeric || (T && T.ok && !T.variables.length)) return numericPlan(norm, T, P.raw);
-    if (!T || !T.ok) return { move: 'distribute', focus: whole(norm) };
+    if (!T || !T.ok) return { move: 'distribute', focus: whole(norm), desc: /\)\s*\^\s*2(?![\d.])/.test(norm) ? 'power-group' : /\)\s*\*?\s*\(/.test(norm) ? 'groups' : null };
     var sd = T.sides[0];
     if (sd.groups.length) return { move: 'distribute', focus: span(sd.groups[0].start, sd.groups[0].end) };
     var likes = sd.likes.filter(function (L) { return L.termIds.length >= 2; });
@@ -19768,8 +19779,12 @@ StepCheckBoot.add("steps.js", (function () {
       if (opts.lines) { try { var rg = S.check(P.raw, opts.lines, opts.word ? { word: true } : undefined); if (rg.ok && rg.state === 'complete') return { ok: false, reason: 'finished' }; } catch (e11) {  } }
       var gm = P.graph.mode;
       var gmove = gm === 'plot' || (gm === 'move' && P.graph.targets) ? 'plot' : gm === 'compare' ? 'compare' : gm === 'cross' && P.graph.table ? 'read-table' : 'graph';
+      var gslope = gm === 'read' && (P.graph.asks || []).length && P.graph.asks.every(function (a) { return a.ask && a.ask.type === 'slope'; });
+      if (gslope) gmove = fromText == null ? 'unit-rate' : 'simplify-number';
       var gt = opts.word && fromText == null ? '' : S.normalize(fromText == null ? (P.body || P.raw) : fromText);
-      return { ok: true, move: gmove, focus: { start: 0, end: gt.length }, text: gt, kind: 'graph' };
+      var gout = { ok: true, move: gmove, focus: { start: 0, end: gt.length }, text: gt, kind: 'graph' };
+      if (gslope && fromText == null) gout.desc = 'slope';
+      return gout;
     }
     if (P.kind === 'func') {
       if (!P.inner) return { ok: false, reason: 'unknown' };
@@ -19858,7 +19873,9 @@ StepCheckBoot.add("steps.js", (function () {
       try { var r = S.check(P.raw, [norm], opts.word ? { word: true } : undefined); fin = r.ok && r.state === 'complete'; } catch (e1) { fin = false; }
       return { ok: false, reason: fin ? 'finished' : 'unknown' };
     }
-    return { ok: true, move: out.move, focus: out.focus, flip: !!out.flip, text: norm, kind: P.kind === 'expr' || P.kind === 'words' ? (P.verb === 'factor' ? 'factor' : 'expr') : 'statement' };
+    var res = { ok: true, move: out.move, focus: out.focus, flip: !!out.flip, text: norm, kind: P.kind === 'expr' || P.kind === 'words' ? (P.verb === 'factor' ? 'factor' : 'expr') : 'statement' };
+    if (out.desc) res.desc = out.desc;
+    return res;
   }
 
   function expWritePlan(P, fromText) {
@@ -20077,8 +20094,12 @@ StepCheckBoot.add("steps.js", (function () {
     if (pl.move === 'complete-square' && pl.vertex) return BUILD['complete-square-vertex'];
     return BUILD[pl.move];
   }
+  function hasExample(pl) {
+    return !(!pl || !pl.ok || (!BUILD[pl.move] && pl.kind !== 'data') || pl.kind === 'classify' || pl.kind === 'interpret' || pl.kind === 'graph' ||
+      (pl.kind === 'data' && pl.move !== 'compute-statistic'));
+  }
   function example(pl, P, seed, opts) {
-    if (!pl || !pl.ok || (!BUILD[pl.move] && pl.kind !== 'data') || pl.kind === 'classify' || pl.kind === 'interpret' || pl.kind === 'graph') return null;
+    if (!hasExample(pl)) return null;
     if (pl.kind === 'data' && pl.move !== 'compute-statistic') return null;
     var taken = numbersIn(P && P.raw), r = rng(String(seed) + '|' + pl.move + '|' + (P && P.raw)), build = builderFor(pl);
     for (var tries = 0; tries < 24; tries++) {
@@ -20788,7 +20809,7 @@ StepCheckBoot.add("steps.js", (function () {
     }
   }
 
-  return { plan: plan, menu: menu, visual: visual, example: example, families: FAMILIES, builders: Object.keys(BUILD),
+  return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample, families: FAMILIES, builders: Object.keys(BUILD),
     moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills,
     readProblem: readProblem, sameProblem: sameProblem };
 }));
@@ -30678,7 +30699,7 @@ StepCheckBoot.add("app.js", (function () {
       box.appendChild(l3);
       body.appendChild(box);
       var vis = NX.visual(pl);
-      if (vis) nextPicture(l3, vis); else l3.appendChild(h('p', { class: 'field-note', text: t('nx-l3-none') }));
+      if (vis) nextPicture(l3, vis); else l3.appendChild(h('p', { class: 'field-note', text: t(NX.hasExample && !NX.hasExample(pl) ? 'nx-l3-none-end' : 'nx-l3-none') }));
     }
     if (N.level >= 4) {
       var l4 = h('div', { class: 'next-level', 'data-fk': 'nx-level-4', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('nx-level', { k: 4, n: n }) }), h('p', { class: 'hint-text', text: t('nx-l4') }));
@@ -30693,7 +30714,7 @@ StepCheckBoot.add("app.js", (function () {
         card.appendChild(ol);
         card.appendChild(h('p', { class: 'ex-why' }, h('span', { class: 'ex-tag', text: t('nx-why-tag') }), ' ', mathNodes(t(ex.point.key, ex.point.params), true)));
         l4.appendChild(card);
-      } else l4.appendChild(h('p', { class: 'field-note', text: t('nx-l3-none') }));
+      } else l4.appendChild(h('p', { class: 'field-note', text: t('nx-l4-none') }));
       box.appendChild(l4);
     }
     var actions = h('div', { class: 'coach-actions' });
@@ -30733,7 +30754,7 @@ StepCheckBoot.add("app.js", (function () {
       try { pl4 = NX ? NX.plan(r.problem, fromRaw, { word: !!wordProblem() }) : null; } catch (e4) { pl4 = null; }
       var mv4 = pl4 && pl4.ok ? (window.StepCheckMoves || []).filter(function (x) { return x.id === pl4.move; })[0] : null;
       var from4 = lineLabel(line.prevIndex), note4 = t('guided-note', { n: r.firstWrong + 1 });
-      if (mv4) return { level: 4, kind: 'guided', source: 'built-in', text: t('guided', { from: from4, move: moveName(mv4.id), desc: lang === 'es' ? mv4.descriptionEs : mv4.description }), note: note4 };
+      if (mv4) return { level: 4, kind: 'guided', source: 'built-in', text: t('guided', { from: from4, move: moveName(mv4.id), desc: pl4.desc ? t('move-desc-' + pl4.desc) : lang === 'es' ? mv4.descriptionEs : mv4.description }), note: note4 };
       return { level: 4, kind: 'guided', source: 'built-in', text: t('guided-none', { from: from4 }), note: note4 };
     }
     if (level === 5) {

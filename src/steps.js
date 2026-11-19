@@ -44,7 +44,10 @@
     // 2. a fraction or decimal coefficient: clear the fractions (a fraction with no letter, like 1/2 alone, counts too)
     for (s = 0; s < sides.length; s++) for (i = 0; i < sides[s].terms.length; i++) {
       t = sides[s].terms[i];
-      if (t.coef.d !== 1 || t.written === 'decimal') return { move: 'clear-fractions', focus: span(t.start, t.end) };
+      // (but the letter alone on its side with only whole numbers across, x/6 = −2 or 0.5x = 3, undoes the multiplying
+      // or dividing: step 7; review 2-16)
+      if ((t.coef.d !== 1 || t.written === 'decimal') && !(t.variable && sides[s].terms.length === 1 && sides.length === 2 &&
+        sides[1 - s].terms.every(function (u) { return !u.variable && u.coef.d === 1 && u.written !== 'decimal'; }))) return { move: 'clear-fractions', focus: span(t.start, t.end) };
     }
     // 3. like terms on one side: combine
     for (s = 0; s < sides.length; s++) {
@@ -101,7 +104,8 @@
   }
   function exprPlan(P, norm, T) {
     if (P.numeric || (T && T.ok && !T.variables.length)) return numericPlan(norm, T, P.raw);
-    if (!T || !T.ok) return { move: 'distribute', focus: whole(norm) };   // products of groups, powers of groups: multiply them out
+    // products of groups, powers of groups: multiply them out (desc: the words that fit it at hint 4, review 2-16)
+    if (!T || !T.ok) return { move: 'distribute', focus: whole(norm), desc: /\)\s*\^\s*2(?![\d.])/.test(norm) ? 'power-group' : /\)\s*\*?\s*\(/.test(norm) ? 'groups' : null };
     var sd = T.sides[0];
     if (sd.groups.length) return { move: 'distribute', focus: span(sd.groups[0].start, sd.groups[0].end) };
     var likes = sd.likes.filter(function (L) { return L.termIds.length >= 2; });
@@ -182,9 +186,15 @@
       if (opts.lines) { try { var rg = S.check(P.raw, opts.lines, opts.word ? { word: true } : undefined); if (rg.ok && rg.state === 'complete') return { ok: false, reason: 'finished' }; } catch (e11) { /* plan on */ } }
       var gm = P.graph.mode;
       var gmove = gm === 'plot' || (gm === 'move' && P.graph.targets) ? 'plot' : gm === 'compare' ? 'compare' : gm === 'cross' && P.graph.table ? 'read-table' : 'graph';
+      // the slope of a line read from its graph: divide the change in y by the change in x (review 2-16), then work out
+      // that number
+      var gslope = gm === 'read' && (P.graph.asks || []).length && P.graph.asks.every(function (a) { return a.ask && a.ask.type === 'slope'; });
+      if (gslope) gmove = fromText == null ? 'unit-rate' : 'simplify-number';
       // a story from the start marks nothing (its hidden target is not the text the student reads); otherwise the whole line
       var gt = opts.word && fromText == null ? '' : S.normalize(fromText == null ? (P.body || P.raw) : fromText);
-      return { ok: true, move: gmove, focus: { start: 0, end: gt.length }, text: gt, kind: 'graph' };
+      var gout = { ok: true, move: gmove, focus: { start: 0, end: gt.length }, text: gt, kind: 'graph' };
+      if (gslope && fromText == null) gout.desc = 'slope';
+      return gout;
     }
     if (P.kind === 'func') {
       if (!P.inner) return { ok: false, reason: 'unknown' };
@@ -295,7 +305,9 @@
       try { var r = S.check(P.raw, [norm], opts.word ? { word: true } : undefined); fin = r.ok && r.state === 'complete'; } catch (e1) { fin = false; }
       return { ok: false, reason: fin ? 'finished' : 'unknown' };
     }
-    return { ok: true, move: out.move, focus: out.focus, flip: !!out.flip, text: norm, kind: P.kind === 'expr' || P.kind === 'words' ? (P.verb === 'factor' ? 'factor' : 'expr') : 'statement' };
+    var res = { ok: true, move: out.move, focus: out.focus, flip: !!out.flip, text: norm, kind: P.kind === 'expr' || P.kind === 'words' ? (P.verb === 'factor' ? 'factor' : 'expr') : 'statement' };
+    if (out.desc) res.desc = out.desc;
+    return res;
   }
 
   // Part 3, extension 11 (StepCheck kind 'expwrite'): writing an exponential function or a geometric sequence's
@@ -544,8 +556,14 @@
     if (pl.move === 'complete-square' && pl.vertex) return BUILD['complete-square-vertex'];
     return BUILD[pl.move];
   }
+  // hasExample(pl): false when example() gives none for this plan whatever the numbers (the page then says so at level 3
+  // and 4 instead of promising one: review 2-16)
+  function hasExample(pl) {
+    return !(!pl || !pl.ok || (!BUILD[pl.move] && pl.kind !== 'data') || pl.kind === 'classify' || pl.kind === 'interpret' || pl.kind === 'graph' ||
+      (pl.kind === 'data' && pl.move !== 'compute-statistic'));
+  }
   function example(pl, P, seed, opts) {
-    if (!pl || !pl.ok || (!BUILD[pl.move] && pl.kind !== 'data') || pl.kind === 'classify' || pl.kind === 'interpret' || pl.kind === 'graph') return null;   // the classify builder is for special solution sets
+    if (!hasExample(pl)) return null;   // the classify builder is for special solution sets
     // a data list's association alone is a one-word answer: no example of the move (one ending on one word would give
     // the other away), like a classification
     if (pl.kind === 'data' && pl.move !== 'compute-statistic') return null;
@@ -1400,7 +1418,7 @@
     }
   }
 
-  return { plan: plan, menu: menu, visual: visual, example: example, families: FAMILIES, builders: Object.keys(BUILD),
+  return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample, families: FAMILIES, builders: Object.keys(BUILD),
     moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills,
     readProblem: readProblem, sameProblem: sameProblem };
 }));

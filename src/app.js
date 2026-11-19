@@ -1529,7 +1529,8 @@
       box.appendChild(l3);
       body.appendChild(box);   // in the page first, so the picture is laid out for the width it gets
       var vis = NX.visual(pl);
-      if (vis) nextPicture(l3, vis); else l3.appendChild(h('p', { class: 'field-note', text: t('nx-l3-none') }));
+      // no picture: the next press shows an example, or, when this move has none (a graph problem), try it on the work
+      if (vis) nextPicture(l3, vis); else l3.appendChild(h('p', { class: 'field-note', text: t(NX.hasExample && !NX.hasExample(pl) ? 'nx-l3-none-end' : 'nx-l3-none') }));
     }
     // level 4: the example
     if (N.level >= 4) {
@@ -1545,7 +1546,7 @@
         card.appendChild(ol);
         card.appendChild(h('p', { class: 'ex-why' }, h('span', { class: 'ex-tag', text: t('nx-why-tag') }), ' ', mathNodes(t(ex.point.key, ex.point.params), true)));
         l4.appendChild(card);
-      } else l4.appendChild(h('p', { class: 'field-note', text: t('nx-l3-none') }));
+      } else l4.appendChild(h('p', { class: 'field-note', text: t('nx-l4-none') }));
       box.appendChild(l4);
     }
     var actions = h('div', { class: 'coach-actions' });
@@ -1590,7 +1591,7 @@
       try { pl4 = NX ? NX.plan(r.problem, fromRaw, { word: !!wordProblem() }) : null; } catch (e4) { pl4 = null; }
       var mv4 = pl4 && pl4.ok ? (window.StepCheckMoves || []).filter(function (x) { return x.id === pl4.move; })[0] : null;
       var from4 = lineLabel(line.prevIndex), note4 = t('guided-note', { n: r.firstWrong + 1 });
-      if (mv4) return { level: 4, kind: 'guided', source: 'built-in', text: t('guided', { from: from4, move: moveName(mv4.id), desc: lang === 'es' ? mv4.descriptionEs : mv4.description }), note: note4 };
+      if (mv4) return { level: 4, kind: 'guided', source: 'built-in', text: t('guided', { from: from4, move: moveName(mv4.id), desc: pl4.desc ? t('move-desc-' + pl4.desc) : lang === 'es' ? mv4.descriptionEs : mv4.description }), note: note4 };
       return { level: 4, kind: 'guided', source: 'built-in', text: t('guided-none', { from: from4 }), note: note4 };
     }
     // 5: the full worked solution of a bank problem (built-in only), only after every other level; the engine checks
