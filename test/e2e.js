@@ -7069,6 +7069,21 @@ async function fixes2026Words(browser) {
     ok('fix 4d-11: no "habilidad de arriba", "Quitar la luz", "lo trabaja", "que cargar", "van con tus", "sola gana", "no revisado", "Carta", "Curso", "de poder" or "misma clase", and every Spanish example question opens with "¿"',
       !/habilidad de arriba|Quitar la luz|lo trabaja|que cargar|van con tus|sola gana|no revisado|Carta de|Curso de|de poder|misma clase/.test(w11) &&
       stories11.every((x) => !/\?"$/.test(x) || /¿/.test(x)), w11 + ' | ' + stories11.filter((x) => /\?"$/.test(x) && !/¿/.test(x)).join(' '));
+    // fix 12-14: the tree tab's two teacher switches and the teacher card's Close button are in Spanish (the views they open stay English)
+    await page.click('#view-tab-tree');
+    const sw14 = await page.evaluate(() => ['tree-tutor', 'tree-review'].map((id) => document.getElementById(id).parentElement.textContent.trim()));
+    await page.click('#view-tab-practice');
+    await customProblem(page, 'Resuelve 2x + 3 = 11');
+    await page.click('#btn-clear');
+    await page.fill('#line-0', '2x = 8');
+    await page.click('#btn-add');
+    await page.fill('#line-1', 'x = 4');
+    await page.click('#btn-check');
+    await page.click('#ho-show');
+    const close14 = await page.$eval('#ho-close', (b) => ({ text: b.textContent.trim(), lang: b.getAttribute('lang'), card: b.closest('.ho-card').getAttribute('lang') }));
+    await page.click('#ho-close');
+    ok('fix 12-14: in Spanish the two teacher switches read Spanish and end "(solo en inglés)", and the English teacher card\'s button reads "Cerrar" marked as Spanish',
+      sw14.every((x) => /\(solo en inglés\)$/.test(x) && !/Tutor view|Map review/.test(x)) && close14.text === 'Cerrar' && close14.lang === 'es' && close14.card === 'en', JSON.stringify(sw14) + ' ' + JSON.stringify(close14));
     // fix 1b-7: the browser tab's title follows the page's language, at start and on the language switch
     const titles = [await page.title()];
     await page.click('#lang-toggle'); titles.push(await page.title());

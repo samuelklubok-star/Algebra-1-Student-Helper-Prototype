@@ -5489,7 +5489,7 @@
       card.appendChild(det);
     }
     card.appendChild(h('p', { class: 'field-note', text: 'This visit only; nothing here is stored or sent, and the app does not remember students between visits.' }));
-    if (opts && opts.close) card.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'ho-close', onclick: opts.close }, 'Close'));
+    if (opts && opts.close) card.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'ho-close', lang: lang, onclick: opts.close }, t('tx-close')));
     return card;
   }
   // the student's one message (EN/ES): a node with a 'same-mistake' flag, said once, from the problem where the flag

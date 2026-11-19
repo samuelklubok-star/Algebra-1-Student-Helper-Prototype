@@ -1946,8 +1946,8 @@ html:has(.te-page) { scrollbar-gutter: stable; }
       <section class="save" id="tree-save" aria-labelledby="save-title" hidden></section>
       <div class="rv-slot" id="rv-slot-tree" hidden></div>
       <section class="tools-box" id="tree-tools" aria-label="Your toolbox" data-i18n-aria="tools-aria" hidden></section>
-      <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-tutor"> <span>Tutor view: gaps, the help each skill needed, and unlocking a skill for this session (English only)</span></label>
-      <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-review"> <span>Map review for teachers: show skill ids, practice problems and what the checker can do (English only)</span></label>
+      <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-tutor"> <span data-i18n="tree-tutor-toggle">Tutor view: gaps, the help each skill needed, and unlocking a skill for this session (English only)</span></label>
+      <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-review"> <span data-i18n="tree-review-toggle">Map review for teachers: show skill ids, practice problems and what the checker can do (English only)</span></label>
     </section>
   </div>
 
@@ -13504,6 +13504,8 @@ StepCheckBoot.add("strings.js", (function () {
     'how-2a': 'AI only helps with words and pictures.', 'how-2b': 'When the AI coach is on, Claude reads photos of handwritten work and writes the hint questions. Every hint is checked before you see it, and a hint that gives away the answer is blocked. AI-written examples are checked step by step by the math checker.',
     'how-3a': 'This is a prototype.', 'how-3b': 'It handles one-variable equations and inequalities, simplifying and factoring, quadratics, systems of two equations, and word problems. Use practice work only, never real student names or records.',
     'teacher-toggle': 'Teacher view (shows answers)',
+    'tree-tutor-toggle': 'Tutor view: gaps, the help each skill needed, and unlocking a skill for this session (English only)',
+    'tree-review-toggle': 'Map review for teachers: show skill ids, practice problems and what the checker can do (English only)',
     'class-join': 'Join a class', 'class-code-label': 'Class code', 'class-join-btn': 'Join', 'class-cancel': 'Cancel',
     'class-form-note': 'Your teacher gives you this code.', 'class-checking': 'Checking the code…',
     'class-in': 'Class {c}.', 'class-note': 'Your teacher sees totals for the whole class, not your name or your work.',
@@ -14734,6 +14736,8 @@ StepCheckBoot.add("strings.js", (function () {
     'how-2a': 'La IA solo ayuda con palabras e imágenes.', 'how-2b': 'Cuando el tutor de IA está activo, Claude lee fotos de trabajo escrito a mano y escribe las preguntas de pista. Cada pista se revisa antes de que la veas, y se bloquea si da la respuesta. Los ejemplos escritos por la IA se revisan paso a paso.',
     'how-3a': 'Esto es un prototipo.', 'how-3b': 'Trabaja con ecuaciones y desigualdades de una variable, simplificar y factorizar, cuadráticas, sistemas de dos ecuaciones y problemas verbales. Usa solo trabajo de práctica, nunca nombres ni datos reales de estudiantes.',
     'teacher-toggle': 'Vista del maestro (muestra las respuestas)',
+    'tree-tutor-toggle': 'Vista del tutor: lo que falta, la ayuda que necesitó cada habilidad y abrir una habilidad para esta sesión (solo en inglés)',
+    'tree-review-toggle': 'Revisión del mapa para maestros: muestra los ids de las habilidades, los problemas de práctica y lo que el revisor puede comprobar (solo en inglés)',
     'class-join': 'Unirme a una clase', 'class-code-label': 'Código de la clase', 'class-join-btn': 'Unirme', 'class-cancel': 'Cancelar',
     'class-form-note': 'Tu maestro te da este código.', 'class-checking': 'Revisando el código…',
     'class-in': 'Clase {c}.', 'class-note': 'Tu maestro ve los totales de toda la clase, no tu nombre ni tu trabajo.',
@@ -34093,7 +34097,7 @@ StepCheckBoot.add("app.js", (function () {
       card.appendChild(det);
     }
     card.appendChild(h('p', { class: 'field-note', text: 'This visit only; nothing here is stored or sent, and the app does not remember students between visits.' }));
-    if (opts && opts.close) card.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'ho-close', onclick: opts.close }, 'Close'));
+    if (opts && opts.close) card.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'ho-close', lang: lang, onclick: opts.close }, t('tx-close')));
     return card;
   }
   function hoStudentFlag() {
