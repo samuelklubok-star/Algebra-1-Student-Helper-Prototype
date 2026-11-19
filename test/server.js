@@ -306,6 +306,24 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
     });
   }
 
+  // ---------------------------------------------------------------- a damaged data file or a throw in a route never ends the server
+  {
+    const cls = tempClasses();
+    const today = new Date().toISOString().slice(0, 10);
+    fs.writeFileSync(cls.file, JSON.stringify({ format: 1, classes: { K7M2QX: { keyHash: 'ab', made: today, days: { [today]: {}, '2026-01-02': { finished: { 'lin-1': 'x' }, unfinished: {}, mistakes: {} } } } } }));
+    await withServer({ client: mockClient(), classes: cls }, async (base, logs, server) => {
+      const r = await call(base, 'POST', '/api/class/event', { code: 'K7M2QX', problem: 'lin-1', outcome: 'finished', mistakes: ['sign-slip'] });
+      ok('bad file: a day with no count maps is dropped on load and the next message is counted', r.status === 204, r);
+      server.classes.record = () => { throw new Error('store boom: Solve 2x = 6'); };
+      const r2 = await call(base, 'POST', '/api/class/event', { code: 'K7M2QX', problem: 'lin-2', outcome: 'finished' });
+      ok('a throw inside a route: 500 server_error, no stack or message to the client', r2.status === 500 && r2.body && r2.body.error === 'server_error' && Object.keys(r2.body).length === 1, r2);
+      const st = await fetch(base + '/api/coach/status');
+      ok('a throw inside a route: the server still answers', st.status === 200);
+      const last = logs.filter((l) => l.status === 500);
+      ok('a throw inside a route: logged as the route and 500 only, never the error message', last.length === 1 && !JSON.stringify(logs).includes('boom') && !JSON.stringify(logs).includes('Solve'), logs);
+    });
+  }
+
   // ---------------------------------------------------------------- class totals: delete all, limits, turned off, bad file
   const delClasses = tempClasses();
   await withServer({ client: mockClient(), classes: delClasses }, async (base) => {

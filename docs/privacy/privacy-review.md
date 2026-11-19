@@ -293,6 +293,11 @@ only when pressed; the page asks nothing of that site by itself.
 
 Each request logs one line: the path (with any class code replaced by `:code`), the status and the time it took. Logs hold no class codes, keys, counts, student text or IP addresses.
 
+A request that fails inside the server (November 2026 review, finding 7-4) logs the same line with status 500: never
+the error's message or stack, which could hold a student's words. A rejection nothing caught logs one line with the
+error's kind only ("unhandled error: TypeError"), and the server keeps running. When the data file holds a damaged
+day, that day is dropped on load and one line says how many days were dropped (no code, no counts).
+
 ## The AI coach quality check (six improvements, Part 4, November 2026)
 
 `scripts/coach-eval.js` is a check the owner runs by hand on their own computer, with their own API key. No student

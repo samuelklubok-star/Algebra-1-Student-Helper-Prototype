@@ -301,6 +301,18 @@ function createServer(options) {
     const logPath = /^\/api\/class\/(?!event$)[^/]+/.test(url) ? url.replace(/^\/api\/class\/[^/]+/, '/api/class/:code') : url;
     const done = (status, task, model) => log({ time: new Date(start).toISOString(), path: logPath, task: task || null, model: model || null, status, ms: now() - start });
 
+    // Anything thrown in a route is one 500 and the usual log line (route and status, never the error's message,
+    // which could hold a student's words); an unhandled rejection here would end the server for every student.
+    try {
+      await route(req, res, url, done);
+    } catch (e) {
+      if (!res.headersSent) send(res, 500, { error: 'server_error' });
+      else res.destroy();
+      done(500);
+    }
+  });
+
+  async function route(req, res, url, done) {
     if (url === '/' || url === '/index.html') { servePage(req, res, page, {}, done); return; }
     if (url === '/teacher' && classes) {
       // frame-ancestors keeps other sites from framing the delete button
@@ -338,7 +350,7 @@ function createServer(options) {
     const out = await coach(body);
     send(res, out.status, out.body);
     done(out.status, body.task, out.model);
-  });
+  }
   server.classes = classes;
   server.on('close', () => { if (classes) classes.close(); });
   return server;
@@ -359,6 +371,9 @@ if (require.main === module) {
   });
   // Write any pending counts before the process stops.
   const stop = () => { if (server.classes) server.classes.close(); process.exit(0); };
+  // The last net: a rejection nothing caught is one line in the log, never the end of the server (no stack, no message:
+  // they could hold a student's words).
+  process.on('unhandledRejection', (e) => console.error('unhandled error: ' + ((e && e.name) || 'unknown') + ' (the server keeps running)'));
   process.on('SIGINT', stop);
   process.on('SIGTERM', stop);
 }
