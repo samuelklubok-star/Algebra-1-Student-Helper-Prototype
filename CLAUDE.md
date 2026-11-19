@@ -4,8 +4,9 @@ A prototype for high school students who struggle with Algebra 1 (NY Algebra I
 Regents). A student types or photographs their work one step per line. A math
 engine finds the first wrong step, and an AI coach asks a guiding question so
 the student fixes it themselves. See `README.md` for the full picture and
-`docs/starter-issues.md` for planned features. This file is a short copy of
-`.github/copilot-instructions.md`; if they disagree, that file wins.
+`docs/starter-issues.md` for planned features. This file and
+`.github/copilot-instructions.md` (the copy GitHub Copilot reads) hold the same rules;
+this one describes the layout at more length, file by file. If they disagree, that file wins.
 
 ## Rules that must never break
 
@@ -37,7 +38,8 @@ the student fixes it themselves. See `README.md` for the full picture and
 ## Layout
 
 - `src/engine.js` – math engine. UMD (Node `require` / `window.StepCheck`),
-  depends only on math.js, no DOM code. `StepCheck.terms(line)` lists a line's terms as
+  depends on math.js and reads `src/steps-config.js` through a lazy getter (its `data` and `graph` sections), no DOM
+  code. `StepCheck.terms(line)` lists a line's terms as
   written (exact numbers, never combined) for the pictures; `check()` never uses it.
   `StepCheck.rewrite(T, op)` writes the next line after one picture action (a zero pair,
   putting a kind together, grouping), keeps the student's written form, checks itself and
@@ -139,7 +141,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   and 3x − (2x + 1), 2(x + 4) + 1x and 4(x + 2) − 1x, 12/3·2 and 12·2/3, and (x³)² and (x²)³ are not. Not caught:
   problems the engine can't read are the same only with the same text ("Find x: …"); ½x and 0.5x, a retype padded
   with arithmetic (10 + 10 for 20), and a step's worth of rewriting, read as other problems. Two bank problems block each other only when `sameProblem` says
-  so (none of the 1,342 today, `test/steps.js`). The spent XP keys and `nmCheck`'s refusal are
+  so (none of the 1,351 today, `test/steps.js`). The spent XP keys and `nmCheck`'s refusal are
   defense in depth. A one-skill problem waits too (hiding the note would tell that no other skill was used); after a
   reveal the line always shows, even with the main skill alone, and takes focus (the title, `tabindex="-1"`, is the
   fallback); the redraw is quiet (`liveQuiet`: the card and the feedback box are `aria-live="off"` for a moment), so it is
@@ -378,7 +380,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   line before the slip checks out; two other catalog labels from the main skill's `commonMistakes`, or failing that the
   skills directly under it, that are fair: not mapped from the flagged line's tags, not on the hand-checked
   `find.confusable` lists, not in `find.notChoices`; labels, hint and line numbers pass the leak guard in English and,
-  with `opts.es`, Spanish; a corrected line the engine accepts): 443 items in 82 skills today (`node test/find.js`
+  with `opts.es`, Spanish; a corrected line the engine accepts): 474 items in 85 skills today (`node test/find.js`
   prints the table). `find.loose` may also name one problem by its id. `has()`, `pick()`, `choices()`, `checkFix()` (the
   typed line after the lines before the slip, by `StepCheck.check`; a line that only says an earlier line or the problem
   again, as written or with the sides of its equation swapped, is "same": not a fix and not a try), `fresh()` (a bank problem of the same skill whose worked solution uses the same move),
@@ -898,7 +900,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   side written the same way, `spForm`'s canonical tree; the rules are in its comment and under "Used skills" above) are
   what `src/app.js`'s `nmShownNow` uses after "Show the skills it used". `test/steps.js` checks 104 hand pairs both ways
   (the old text key's bypasses and collisions, and the sign, coefficient-1, division and power pairs among them), the
-  bank word problem and its target, every bank problem against itself, all 188,544 pairs of bank problems of one kind and
+  bank word problem and its target, every bank problem against itself, all 190,311 pairs of bank problems of one kind and
   verb (none the same problem), and a template check (generated linear and polynomial expressions the engine calls
   equivalent: the same problem only when the trees differ by order, spaces and "*" alone).
 - `src/visuals.js` – the visual hints (small steps, part 1, section 3): seven more pictures drawn by code from one line
@@ -1014,7 +1016,7 @@ the student fixes it themselves. See `README.md` for the full picture and
 ```bash
 npm ci
 npm run build        # writes dist/
-npm test             # math engine tests
+npm test             # every Node suite (37 commands: the engine, every module, the build, the server), about 15 minutes
 npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 E2E_ONLY=aria node test/e2e.js                 # the screen-reader snapshots alone (test/aria/)
