@@ -5956,7 +5956,17 @@ StepCheckBoot.add("engine.js", (function () {
     'no tiene soluci[oó]n', 'no hay soluci[oó]n', 'sin soluci[oó]n', 'ninguna soluci[oó]n', 'conjunto vac[ií]o', 'infinitas soluciones', 'soluciones infinitas',
     'no (?:tiene|hay|existen?) (?:ninguna )?ra[ií](?:z|ces)(?!\\s+cuadrad)', 'ninguna ra[ií]z(?!\\s+cuadrad)', 'sin ra[ií](?:z|ces)(?!\\s+cuadrad)', 'ra[ií]ces no son reales',
     'todos los n[uú]meros', '\\btodos los reales\\b', 'cualquier (?:n[uú]mero|valor) (?:funciona|sirve|es (?:una )?soluci[oó]n)', '\\b[a-z] puede ser cualquier (?:n[uú]mero|valor)',
-    '(?:siempre|nunca) (?:es )?(?:verdad|cierto|igual)'
+    '(?:siempre|nunca) (?:es )?(?:verdad|cierto|igual)',
+    '(?:does not|doesn[\'’]t|do not|don[\'’]t|will not|won[\'’]t) have (?:a|any) (?:real )?solutions?',
+    '\\bthere (?:is not|isn[\'’]t|are not|aren[\'’]t) (?:a |any )?(?:real )?solutions?', 'solution set is empty',
+    '\\bno (?:real )?(?:values?|numbers?)(?: of [a-z])? (?:works?|will work|makes? it true|satisf)',
+    '\\bno [a-z] (?:works?|will work|makes? it true|satisf)', '\\bnothing works\\b', '\\bno such [a-z]\\b',
+    '\\b[a-z] (?:cannot|can[\'’]t|can not) be anything\\b', '\\b(?:is|it[\'’]s) an identity\\b',
+    '\\b(?:any|every) [a-z] (?:works?|will work|makes? it true|is a solution)', '\\b[a-z] (?:can|could|may) be anything\\b',
+    'no existe (?:ninguna )?soluci[oó]n', 'no se puede resolver',
+    'ning[uú]n (?:n[uú]mero|valor)(?: de [a-z])? (?:funciona|sirve|es (?:una )?soluci)', '\\bno hay ning[uú]n [a-z]\\b',
+    'conjunto soluci[oó]n (?:est[aá] )?vac[ií]o', '\\bno (?:hay|tiene) respuesta', '\\bes imposible\\b', '\\bes una identidad\\b',
+    'cualquier [a-z] (?:funciona|sirve|es (?:una )?soluci)', '\\b[a-z] puede ser lo que sea'
   ].join('|'));
 
   var ALL_BUT_LEAK = new RegExp([

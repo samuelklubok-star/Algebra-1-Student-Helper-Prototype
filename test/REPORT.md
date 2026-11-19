@@ -8,7 +8,7 @@ Step cases: 1309
   Finished / unfinished state correct: 1309/1309 (100%)
   Mistake type detected (where specified): 441/441 (100%)
   Cases fully passing: 1309/1309 (100%)
-Answer-leak guard: 466/466; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Answer-leak guard: 493/493; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
@@ -1805,6 +1805,33 @@ prime | yes | yes | pass |
 | GGR39 | It is positive for x < −√5 or x > √5. | yes | yes | pass |
 | GGR40 | The lines are parallel. | yes | yes | pass |
 | GGR41 | Compare the slopes of the two lines. | no | no | pass |
+| GL64-01 | In line 1, what happens when you subtract 2x from both sides? This equation doesn’t have a solution. | yes | yes | pass |
+| GL64-02 | The x terms cancel and 3 = 5 is false, so no value of x works. | yes | yes | pass |
+| GL64-03 | There isn't a solution. | yes | yes | pass |
+| GL64-04 | The solution set is empty. | yes | yes | pass |
+| GL64-05 | No x works here. | yes | yes | pass |
+| GL64-06 | Nothing works for x. | yes | yes | pass |
+| GL64-07 | x cannot be anything. | yes | yes | pass |
+| GL64-08 | There is no such x. | yes | yes | pass |
+| GL64-09 | No existe solución. | yes | yes | pass |
+| GL64-10 | Esta ecuación no se puede resolver. | yes | yes | pass |
+| GL64-11 | Ningún número funciona. | yes | yes | pass |
+| GL64-12 | Ningún valor de x funciona. | yes | yes | pass |
+| GL64-13 | No hay ningún x que funcione. | yes | yes | pass |
+| GL64-14 | El conjunto solución está vacío. | yes | yes | pass |
+| GL64-15 | No hay respuesta. | yes | yes | pass |
+| GL64-16 | No tiene respuesta. | yes | yes | pass |
+| GL64-17 | Es imposible. | yes | yes | pass |
+| GL64-18 | Any x works. | yes | yes | pass |
+| GL64-19 | It is an identity. | yes | yes | pass |
+| GL64-20 | x can be anything. | yes | yes | pass |
+| GL64-21 | Cualquier x funciona. | yes | yes | pass |
+| GL64-22 | Es una identidad. | yes | yes | pass |
+| GL64-23 | x puede ser lo que sea. | yes | yes | pass |
+| GL64-24 | What happens to the x terms when you subtract 2x from both sides? | no | no | pass |
+| GL64-25 | When the x terms cancel, is what is left true or false? | no | no | pass |
+| GL64-26 | Open the parentheses on line 1. What do you notice about the two sides? | no | no | pass |
+| GL64-27 | ¿Qué pasa con los términos con x cuando restas 2x de los dos lados? | no | no | pass |
 
 ## AI example verifier
 
