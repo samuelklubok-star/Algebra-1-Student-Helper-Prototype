@@ -7036,6 +7036,31 @@ async function fixes2026Errors(browser) {
     ok('fixes-errors 7-1: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 8-1: a slow AI coach: the thinking row has its Stop button from the start, for a hint and for an example
+  {
+    const { page, ctx, errors } = await newPage(browser, { mock: true });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    await page.click('#btn-check');
+    await page.evaluate(() => { window.__aiDelay = 4000; });
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+    await page.waitForSelector('#feedback-body .thinking');
+    ok('fixes-errors 8-1: Stop shown with the thinking row of hint 1', !!(await page.$('#feedback-body [data-fk="pm-stop"]')));
+    await page.click('#feedback-body [data-fk="pm-stop"]');
+    await page.waitForSelector('text=Hint 1', { timeout: 8000 });
+    ok('fixes-errors 8-1: Stop gives the built-in hint', (await text(page, '#feedback-body')).includes('Built-in hint'));
+    await page.evaluate(() => { window.__aiDelay = 300; });
+    await page.click('text=I’m still stuck');
+    await page.waitForSelector('text=Hint 2');
+    await page.evaluate(() => { window.__aiDelay = 4000; });
+    await page.click('text=Show me a similar example');
+    await page.waitForSelector('#feedback-body .thinking');
+    ok('fixes-errors 8-1: Stop shown with the thinking row of the example', !!(await page.$('#feedback-body [data-fk="pm-stop"]')));
+    await page.evaluate(() => { window.__aiDelay = 300; });
+    await page.waitForSelector('text=Hint 3', { timeout: 15000 });
+    ok('fixes-errors 8-1: no Stop once the example is in', !(await page.$('#feedback-body [data-fk="pm-stop"]')));
+    ok('fixes-errors 8-1: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // students: one block per fix of the "students" group (E2E_ONLY=fixes-students runs it alone)

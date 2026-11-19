@@ -30794,7 +30794,7 @@ StepCheckBoot.add("app.js", (function () {
 
   function aiHint(level) {
     var H = state.hint, P = state.result.problem;
-    var ctl = new AbortController(); H.ctl = ctl;
+    var ctl = H.ctl || (H.ctl = new AbortController());
     return AI.json(hintPrompt(level), { task: 'hint', modelTier: 'quick', signal: ctl.signal }).then(function (res) {
       var msg = res && typeof res.message === 'string' ? res.message.trim() : '';
       if (res && validMistake(res.misconception)) H.aiMistake = res.misconception;
@@ -30822,7 +30822,7 @@ StepCheckBoot.add("app.js", (function () {
   function aiExample() {
     var H = state.hint, P = state.result.problem;
     var attempt = function (feedback) {
-      var ctl = new AbortController(); H.ctl = ctl;
+      var ctl = H.ctl || (H.ctl = new AbortController());
       return AI.json(examplePrompt(feedback), { task: 'example', modelTier: 'default', signal: ctl.signal }).then(function (res) {
         var prob = res && typeof res.example_problem === 'string' ? res.example_problem.trim() : '';
         var steps = res && Array.isArray(res.example_steps) ?
@@ -30851,12 +30851,13 @@ StepCheckBoot.add("app.js", (function () {
     var fromBox = !!(document.activeElement && $('feedback-body').contains(document.activeElement));
     H.loading = true; H.error = ''; H.loadingLevel = level; H.landNext = fromBox;
     if (opts && opts.asked) hoHintAsked();
-    renderFeedback();
-    if (fromBox) pmLand('.thinking');
     var modelLine = wordProblem() && state.result && state.result.lines[state.result.firstWrong] && state.result.lines[state.result.firstWrong].model;
     var classifyEx = level === 3 && state.result && state.result.ok && state.result.problem && (state.result.problem.kind === 'classify' || (state.result.problem.kind === 'data' && !!state.result.problem.guessAs));
     var inEx = level === 3 && inIs(state.result);
     var useAI = AI.usable() && !(opts && opts.noAI) && level <= 3 && !(level === 3 && modelLine) && !classifyEx && !inEx;
+    H.ctl = useAI ? new AbortController() : null;
+    renderFeedback();
+    if (fromBox) pmLand('.thinking');
     var p = useAI ? (level <= 2 ? aiHint(level) : aiExample()) : Promise.resolve(null);
     p.then(null, function (e) { H.error = aiErrorText(e); return null; }).then(function (item) {
       if (state.hint !== H) return;

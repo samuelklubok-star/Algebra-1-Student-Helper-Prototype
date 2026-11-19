@@ -1682,7 +1682,7 @@
 
   function aiHint(level) {
     var H = state.hint, P = state.result.problem;
-    var ctl = new AbortController(); H.ctl = ctl;
+    var ctl = H.ctl || (H.ctl = new AbortController());   // requestHint makes it first, so Stop shows with the thinking row
     return AI.json(hintPrompt(level), { task: 'hint', modelTier: 'quick', signal: ctl.signal }).then(function (res) {
       var msg = res && typeof res.message === 'string' ? res.message.trim() : '';
       if (res && validMistake(res.misconception)) H.aiMistake = res.misconception;
@@ -1710,7 +1710,7 @@
   function aiExample() {
     var H = state.hint, P = state.result.problem;
     var attempt = function (feedback) {
-      var ctl = new AbortController(); H.ctl = ctl;
+      var ctl = H.ctl || (H.ctl = new AbortController());   // one controller for both tries: Stop ends the retry too
       return AI.json(examplePrompt(feedback), { task: 'example', modelTier: 'default', signal: ctl.signal }).then(function (res) {
         var prob = res && typeof res.example_problem === 'string' ? res.example_problem.trim() : '';
         var steps = res && Array.isArray(res.example_steps) ?
@@ -1742,8 +1742,6 @@
     var fromBox = !!(document.activeElement && $('feedback-body').contains(document.activeElement));
     H.loading = true; H.error = ''; H.loadingLevel = level; H.landNext = fromBox;
     if (opts && opts.asked) hoHintAsked();   // the hand-off card's rapid-hints count (Part 2, item 1)
-    renderFeedback();
-    if (fromBox) pmLand('.thinking');
     var modelLine = wordProblem() && state.result && state.result.lines[state.result.firstWrong] && state.result.lines[state.result.firstWrong].model;
     // the AI coach writes levels 1 to 3 only; the guided step (4) and the full solution (5) are always built in
     // a one-word classification never gets an AI example: one example alone could only end on the other word (the leak
@@ -1751,6 +1749,10 @@
     var classifyEx = level === 3 && state.result && state.result.ok && state.result.problem && (state.result.problem.kind === 'classify' || (state.result.problem.kind === 'data' && !!state.result.problem.guessAs));   // an association alone (Part 4, item 13) too
     var inEx = level === 3 && inIs(state.result);   // a meaning question's example is its skill's own (src/examples.js), never the AI's
     var useAI = AI.usable() && !(opts && opts.noAI) && level <= 3 && !(level === 3 && modelLine) && !classifyEx && !inEx;
+    // the controller exists before the thinking row is drawn, so its Stop button is there from the start (review 8-1)
+    H.ctl = useAI ? new AbortController() : null;
+    renderFeedback();
+    if (fromBox) pmLand('.thinking');
     var p = useAI ? (level <= 2 ? aiHint(level) : aiExample()) : Promise.resolve(null);
     p.then(null, function (e) { H.error = aiErrorText(e); return null; }).then(function (item) {
       if (state.hint !== H) return;
