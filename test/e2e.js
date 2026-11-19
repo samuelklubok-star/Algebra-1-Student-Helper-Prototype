@@ -7271,6 +7271,36 @@ async function fixes2026Words(browser) {
     ok('fix 4a-14: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 9a-13: a count of one says it in the singular: one done skill loaded, one more skill to finish, one upgrade and
+  // one decoration on the rocket, a route of one step (and the full check-up's "You already know 1 skill")
+  for (const lang of ['en', 'es']) {
+    const en = lang === 'en';
+    const load = async (page, code) => { await page.click('#view-tab-tree'); await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); };
+    let r = await newPage(browser, en ? {} : { query: '?lang=es' });
+    await load(r.page, '0H84-0050-0CG0-06G1-2R4H-0T5');
+    const hud = await text(r.page, '#hud-rocket');
+    const aria = await r.page.$eval('.hud-rocket svg', (s) => s.getAttribute('aria-label'));
+    const ups = en ? ', 1 upgrade, 1 decoration.' : ', 1 mejora, 1 adorno.';
+    const up2 = en ? ', 1 upgrade, ' : ', 1 mejora, ';
+    ok('fix 9a-13 (' + lang + '): the rocket says "1 upgrade, 1 decoration" in its words and its picture\'s label', hud.includes(ups) && aria.includes(up2) && !/\b1 (upgrades|decorations|flames|mejoras|adornos|llamas)\b/.test(hud + aria), hud + ' | ' + aria);
+    ok('fix 9a-13 (' + lang + '): no page errors (rocket)', r.errors.length === 0, r.errors.join(' | '));
+    await r.ctx.close();
+    r = await newPage(browser, en ? {} : { query: '?lang=es' });
+    await load(r.page, '0H84-0018-0400-0704-C2M4-8');
+    const note = await text(r.page, '#save-note');
+    ok('fix 9a-13 (' + lang + '): a code with one done skill says "1 done skill"', note === (en ? 'Welcome back! Your tree is loaded with 1 done skill.' : '¡Bienvenido de nuevo! Tu árbol está cargado con 1 habilidad hecha.'), note);
+    await load(r.page, '0H84-0018-0400-062G-1WR2-JMJS');
+    const ms = await r.page.$$eval('.mission__state', (els) => els.map((e) => e.textContent));
+    ok('fix 9a-13 (' + lang + '): with one skill left the mission says "Finish 1 more skill"', ms.indexOf(en ? 'Finish 1 more skill to unlock the launch.' : 'Termina 1 habilidad más para abrir el lanzamiento.') >= 0, ms.join(' | '));
+    await r.page.evaluate(() => { location.hash = '#skill-found-plot-points'; });
+    await r.page.waitForSelector('[data-key="goal"]');
+    await r.page.click('[data-key="goal"]');
+    await r.page.waitForSelector('.te-goalbox h4');
+    const route = await text(r.page, '.te-goalbox h4');
+    ok('fix 9a-13 (' + lang + '): a route of one skill says "1 step"', route === (en ? 'Route to this goal: 1 step, from the bottom up' : 'Camino a esta meta: 1 paso, desde abajo'), route);
+    ok('fix 9a-13 (' + lang + '): no page errors', r.errors.length === 0, r.errors.join(' | '));
+    await r.ctx.close();
+  }
 }
 
 // a11y: one block per fix of the "a11y" group (E2E_ONLY=fixes-a11y runs it alone)
@@ -12922,8 +12952,8 @@ let browser;
     const rocket5 = (page) => page.evaluate(() => ({ ups: document.querySelectorAll('#tree-hud .rocket .rocket__up').length, words: (document.getElementById('hud-rocket') || {}).textContent || '',
       next: (document.getElementById('hud-rocket-next') || {}).textContent || '' }));
     const LANGS = [
-      { q: '', tag: 'rewards', alone: 'Solved on your own: +10 XP.', help: 'Solved with help: +4 XP. Using help never costs you XP.', note: 'On your own +10, with help +4. Nothing is ever taken away.', ups0: '0 upgrades', ups1: '1 upgrades', whole: /solve 1 more problem|1 more streak day|today’s quest/ },
-      { q: '?lang=es', tag: 'rewards (es)', alone: 'Resuelto por tu cuenta: +10 XP.', help: 'Resuelto con ayuda: +4 XP. Usar ayuda nunca te quita XP.', note: 'Por tu cuenta +10, con ayuda +4. Nunca se quita nada.', ups0: '0 mejoras', ups1: '1 mejoras', whole: /resuelve 1 problema más|1 día más de racha|reto de hoy/ }
+      { q: '', tag: 'rewards', alone: 'Solved on your own: +10 XP.', help: 'Solved with help: +4 XP. Using help never costs you XP.', note: 'On your own +10, with help +4. Nothing is ever taken away.', ups0: '0 upgrades', ups1: '1 upgrade', whole: /solve 1 more problem|1 more streak day|today’s quest/ },
+      { q: '?lang=es', tag: 'rewards (es)', alone: 'Resuelto por tu cuenta: +10 XP.', help: 'Resuelto con ayuda: +4 XP. Usar ayuda nunca te quita XP.', note: 'Por tu cuenta +10, con ayuda +4. Nunca se quita nada.', ups0: '0 mejoras', ups1: '1 mejora', whole: /resuelve 1 problema más|1 día más de racha|reto de hoy/ }
     ];
     for (const L of LANGS) {
       const { page, ctx, errors } = await newPage(browser, { query: L.q });

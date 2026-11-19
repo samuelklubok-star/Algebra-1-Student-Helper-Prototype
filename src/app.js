@@ -4595,7 +4595,7 @@
       var title = h('h3', { id: 'diag-done', tabindex: '-1', text: t('diag-done-title') });
       el.appendChild(title);
       if (G.stopped) el.appendChild(h('p', { text: t('diag-stopped') }));
-      el.appendChild(h('p', { text: G.marked ? t('diag-done-some', { n: G.marked }) : t('diag-done-none') }));
+      el.appendChild(h('p', { text: G.marked ? t(G.marked === 1 ? 'diag-done-one' : 'diag-done-some', { n: G.marked }) : t('diag-done-none') }));
       el.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'diag-close', onclick: function () {
         // back to the tree: focus on the first skill on the path that can be practiced now, in its region
         G.closed = true; renderDiag();
@@ -5041,7 +5041,7 @@
     sn.abilities.forEach(function (a) { if (m.abilities.indexOf(a) < 0) m.abilities.push(a); });
     if (sn.streak > m.streak) { m.streak = sn.streak; m.streakDay = sn.day; }
     if (gameReady()) gameAbilities();
-    tree.saveNote = { key: 'save-loaded', n: sn.done.length };
+    tree.saveNote = { key: sn.done.length === 1 ? 'save-loaded-one' : 'save-loaded', n: sn.done.length };
     tree.startHere = []; tree.codeLoaded = true;   // step N: after a save code the path works as before, and no region check is offered
     tree.saveTyped = '';
     if (tree.onLoaded) tree.onLoaded(sn);
@@ -5197,11 +5197,13 @@
     if (cls) e.setAttribute('class', cls);
     return e;
   }
+  // one of the rocket's counts in words, with its singular ("1 upgrade", "2 upgrades")
+  function rkCount(key, n) { return t(n === 1 ? key + '-one' : key, { n: n }); }
   function rocketSvg(R, launches) {
     var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '0 0 100 150'); svg.setAttribute('class', 'rocket' + (tree.justLaunched ? ' rocket--launch' : ''));
     svg.setAttribute('role', 'img'); svg.setAttribute('focusable', 'false');
-    svg.setAttribute('aria-label', t('rk-aria', { parts: R.parts, all: R.partsAll, upgrades: R.upgrades, trail: R.trail, decorations: R.decorations }));
+    svg.setAttribute('aria-label', t('rk-aria', { parts: R.parts, all: R.partsAll, upgrades: rkCount('rk-upgrades', R.upgrades), trail: rkCount('rk-flames', R.trail), decorations: rkCount('rk-decorations', R.decorations) }));
     GM.config.rocket.parts.forEach(function (id, i) {
       var p = ROCKET_PARTS[id];
       if (p) svg.appendChild(svgEl(NS, p[0], p[1], 'rocket__part' + (i < R.parts ? ' is-built' : '')));
@@ -5264,7 +5266,7 @@
         h('span', { style: 'width:' + ready + '%' })),
       h('p', { class: 'field-note hud-ready__note', text: t('hud-ready-note') }));
     var rocket = h('div', { class: 'hud-rocket' }, rocketSvg(R, launches),
-      h('p', { class: 'hud-rocket__words', id: 'hud-rocket', text: t('hud-rocket', { parts: parts, all: R.partsAll, upgrades: R.upgrades, decorations: R.decorations, launches: launches, missions: B.length, stop: t('rk-stop-' + R.stopId) }) }),
+      h('p', { class: 'hud-rocket__words', id: 'hud-rocket', text: t('hud-rocket', { parts: parts, all: R.partsAll, upgrades: rkCount('rk-upgrades', R.upgrades), decorations: rkCount('rk-decorations', R.decorations), launches: launches, missions: B.length, stop: t('rk-stop-' + R.stopId) }) }),
       h('p', { class: 'hud-rocket__next', id: 'hud-rocket-next', text: rocketNextText(R, R.next) }),
       h('p', { class: 'hud-rocket__next', id: 'hud-rocket-part', text: rocketNextText(R, R.nextTrip && R.stop === 0 && R.parts >= 3 ? R.nextTrip : R.nextPart) }),
       rocketMap(R));
@@ -5304,7 +5306,7 @@
       var li = h('li', { class: 'mission mission--' + b.status, 'data-branch': b.branch },
         h('span', { class: 'mission__mark', 'aria-hidden': 'true', text: b.status === 'launched' ? '✓' : b.status === 'ready' ? '▲' : '○' }),
         h('span', { class: 'mission__name', text: branchName(b.branch) }),
-        h('span', { class: 'mission__state', text: b.status === 'launched' ? t('mission-launched') : b.status === 'ready' ? t('mission-ready') : t('mission-locked', { n: b.left.length }) }));
+        h('span', { class: 'mission__state', text: b.status === 'launched' ? t('mission-launched') : b.status === 'ready' ? t('mission-ready') : t(b.left.length === 1 ? 'mission-locked-one' : 'mission-locked', { n: b.left.length }) }));
       if (b.status === 'ready') li.appendChild(h('button', { type: 'button', class: (way ? 'btn btn--ghost' : 'btn btn--primary') + ' mission__go', onclick: function () { practiceBoss(b); } }, t('mission-go')));
       ml.appendChild(li);
     });
@@ -9123,7 +9125,7 @@
     GM.bosses(tree.cat, unitOf, isDoneId, tree.meta).forEach(function (b) {
       var state = b.status === 'launched' ? t('mission-launched') : b.status === 'ready' ? t('mission-ready') : t('tree-st-locked');
       missions[b.branch] = { status: b.status, short: t('tx-mission-card', { state: state }),
-        words: b.status === 'launched' ? t('mission-launched') : b.status === 'ready' ? t('mission-ready') : t('mission-locked', { n: b.left.length }),
+        words: b.status === 'launched' ? t('mission-launched') : b.status === 'ready' ? t('mission-ready') : t(b.left.length === 1 ? 'mission-locked-one' : 'mission-locked', { n: b.left.length }),
         go: b.status === 'ready' ? function () { practiceBoss(b); } : null };
     });
     return { quest: quest, missions: missions };
