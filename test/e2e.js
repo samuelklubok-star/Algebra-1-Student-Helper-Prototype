@@ -7301,6 +7301,21 @@ async function fixes2026Words(browser) {
     ok('fix 9a-13 (' + lang + '): no page errors', r.errors.length === 0, r.errors.join(' | '));
     await r.ctx.close();
   }
+  // fix 9a-14: the formula sheet's last line keeps the link and the note apart: the link, a period, then its own sentence
+  for (const lang of ['en', 'es']) {
+    const en = lang === 'en';
+    const { page, ctx, errors } = await newPage(browser, en ? {} : { query: '?lang=es' });
+    await page.evaluate(() => { window.StepCheckTreeConfig.regents.minDone = 0; });
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#rg-start');
+    await page.click('#rg-start');
+    await page.waitForSelector('#rg-title');
+    const src = await text(page, '.rg-ref__source');
+    const want = en ? 'See NYSED’s own reference sheet. It is the last page of each Regents.' : 'Ver la hoja de referencia de NYSED. Es la página final de cada Regents.';
+    ok('fix 9a-14 (' + lang + '): the sheet\'s link and its note are two sentences', src === want, src);
+    ok('fix 9a-14 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // a11y: one block per fix of the "a11y" group (E2E_ONLY=fixes-a11y runs it alone)

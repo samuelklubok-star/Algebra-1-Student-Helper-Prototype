@@ -8788,7 +8788,7 @@
       box.appendChild(ul);
     });
     box.appendChild(h('p', { class: 'field-note rg-ref__source' },
-      h('a', { class: 'rg-ref__link', href: R.source.url, target: '_blank', rel: 'noopener', text: t('rg-sheet-link') }), ' ',
+      h('a', { class: 'rg-ref__link', href: R.source.url, target: '_blank', rel: 'noopener', text: t('rg-sheet-link') }), '. ',
       h('span', { text: (es && R.source.linkLabelEs ? R.source.linkLabelEs : R.source.linkLabel) + '.' })));
     return box;
   }
