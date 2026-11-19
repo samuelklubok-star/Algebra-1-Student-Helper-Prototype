@@ -5194,7 +5194,8 @@
     R.stops.forEach(function (id, i) {
       var x = 16 + (208 / (n - 1)) * i;
       svg.appendChild(svgEl(NS, 'circle', { cx: x, cy: 18, r: i === R.stop ? 5 : 3.5 }, 'rocket-map__stop' + (i < R.stop ? ' is-passed' : '') + (i === R.stop ? ' is-here' : '')));
-      if (i === R.stop) svg.appendChild(svgEl(NS, 'path', { d: 'M' + (x - 4) + ' 10 L' + x + ' 2 L' + (x + 4) + ' 10 Z' }, 'rocket-map__here'));
+      // "you are here": a dot over the stop (the triangle ▲ is the skill tree's own mark)
+      if (i === R.stop) svg.appendChild(svgEl(NS, 'circle', { cx: x, cy: 6, r: 3 }, 'rocket-map__here'));
     });
     return svg;
   }
@@ -5223,7 +5224,7 @@
       h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '★' }), h('strong', { id: 'hud-xp', text: String(tree.meta.xp) }), ' ' + t('hud-xp'),
         // one quiet line (Part 2, item 5): what a solve earns, on your own and with help, from the config; nothing is taken away
         h('span', { class: 'field-note hud-xp-note', id: 'hud-xp-note', text: t('hud-xp-note', { alone: GM.config.xp.solvedAlone, help: GM.config.xp.solvedWithHelp }) })),
-      h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '▲' }), h('strong', { id: 'hud-streak', text: String(streak) }), ' ' + t(streak === 1 ? 'hud-streak-one' : 'hud-streak')),
+      h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '↑' }), h('strong', { id: 'hud-streak', text: String(streak) }), ' ' + t(streak === 1 ? 'hud-streak-one' : 'hud-streak')),
       h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '❄' }), h('strong', { id: 'hud-freezes', text: String(tree.meta.freezes) }), ' ' + t(tree.meta.freezes === 1 ? 'hud-freezes-one' : 'hud-freezes')));
     var bar = h('div', { class: 'hud-ready' },
       h('p', { class: 'hud-ready__label' }, h('strong', { text: t('hud-ready', { n: ready }) })),
@@ -5269,7 +5270,7 @@
     var ml = h('ul', { class: 'missions' });
     B.forEach(function (b) {
       var li = h('li', { class: 'mission mission--' + b.status, 'data-branch': b.branch },
-        h('span', { class: 'mission__mark', 'aria-hidden': 'true', text: b.status === 'launched' ? '✓' : b.status === 'ready' ? '▲' : '○' }),
+        h('span', { class: 'mission__mark', 'aria-hidden': 'true', text: b.status === 'launched' ? '✓' : b.status === 'ready' ? '➚' : '○' }),
         h('span', { class: 'mission__name', text: branchName(b.branch) }),
         h('span', { class: 'mission__state', text: b.status === 'launched' ? t('mission-launched') : b.status === 'ready' ? t('mission-ready') : t('mission-locked', { n: b.left.length }) }));
       if (b.status === 'ready') li.appendChild(h('button', { type: 'button', class: (way ? 'btn btn--ghost' : 'btn btn--primary') + ' mission__go', onclick: function () { practiceBoss(b); } }, t('mission-go')));

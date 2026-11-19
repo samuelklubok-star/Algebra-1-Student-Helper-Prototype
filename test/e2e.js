@@ -7141,6 +7141,28 @@ async function fixes2026Look(browser) {
     }
     await ctx.close();
   }
+  // 11-7: ▲ is the skill tree's mark only: the streak, a mission that is ready and the rocket's "you are here" use other marks
+  for (const lang of ['', '?lang=es']) {
+    const d0 = new Date(), dayS = d0.getFullYear() + '-' + String(d0.getMonth() + 1).padStart(2, '0') + '-' + String(d0.getDate()).padStart(2, '0');
+    const doneG = require('../data/skills.json').filter((x) => x.unit === 'foundations').map((x) => x.id);
+    const codeG = require('../src/savecode.js').encode({ day: dayS, done: doneG, fresh: Object.fromEntries(doneG.map((id) => [id, dayS])), xp: 100, streak: 1, freezes: 0, abilities: [], solved: 5, quests: 0 });
+    const { page, ctx } = await newPage(browser, { query: lang });
+    await page.click('#view-tab-tree');
+    await page.fill('#save-input', codeG);
+    await page.click('#save-load');
+    await page.waitForFunction(() => !!document.querySelector('.te-board .te-card[data-unit="foundations"] [data-mission="ready"]') && !!document.querySelector('.mission--ready'));
+    const tri = await page.evaluate(() => ({
+      streak: document.getElementById('hud-streak').previousElementSibling.textContent,
+      mission: document.querySelector('.mission--ready .mission__mark').textContent,
+      card: document.querySelector('.te-board .te-card[data-unit="foundations"] [data-mission="ready"]').textContent,
+      here: (document.querySelector('#tree-hud .rocket-map__here') || {}).tagName,
+      others: Array.from(document.querySelectorAll('#view-tree *')).filter((e) => e.children.length === 0 && /▲/.test(e.textContent) && e.checkVisibility()).map((e) => e.className)
+    }));
+    ok('11-7 marks' + (lang ? ' (es)' : '') + ': the streak, a ready mission (list and map card) and the rocket\'s "you are here" are not the tree\'s ▲',
+      !/▲/.test(tri.streak) && !/▲/.test(tri.mission) && !/▲/.test(tri.card) && tri.here === 'circle' && tri.others.length === 0, JSON.stringify(tri));
+    ok('11-7 marks' + (lang ? ' (es)' : '') + ': the "Skill tree" tab keeps its ▲', await page.$eval('#view-tab-tree', (b) => b.textContent.includes('▲')));
+    await ctx.close();
+  }
 }
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)
