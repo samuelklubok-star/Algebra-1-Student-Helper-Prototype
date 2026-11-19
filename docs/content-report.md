@@ -2,7 +2,7 @@
 
 Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-templates.js` (foundations and linear equations, part 1) and `scripts/content-templates-part2*.js` (the other units, part 2), and `scripts/content-templates-part3-ext*.js` / `scripts/content-templates-part4-ext*.js` (the 49 skills filled in Parts 3 and 4: `FILL` in `scripts/content-gen.js`); the pipeline and its rules are `docs/content-prompts.md`. Every problem below was verified by the engine before it was kept: the solution finishes one move per line, and the sample's planted mistake is flagged on exactly that line. "Named" is how often the engine also names the planted mistake type (the hint and the warm-up then match it; otherwise the student gets the general hint for a line that doesn't follow). Part 2's content for the units the engine only partly reads is stories with a hidden numeric target (a slope, a mean, a term, an intercept): the engine checks every line of the arithmetic, and the reasoning that chooses it lives in the story, the hints and the examples.
 
-**In all:** 1287 practice problems (534 stories), 1134 check-up items and 423 worked examples (120 hand-written, 303 generated) over 141 skills; the engine named the planted mistake in 1082 of 1287 samples. 0 skills got nothing (listed below with the reason).
+**In all:** 1287 practice problems (534 stories), 1134 check-up items and 423 worked examples (120 hand-written, 303 generated) over 141 skills; the engine named the planted mistake in 1076 of 1287 samples. 0 skills got nothing (listed below with the reason).
 
 ## foundations (part 1)
 
@@ -25,7 +25,7 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 | Solve a one-step linear equation<br><sub>`found-one-step-equation`</sub> | checkable | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 100% | move-term-sign (4), inverse-operation (4), sign-slip (1) | every step |
 | Find a unit rate from a ratio or a table<br><sub>`found-unit-rate`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 100% | arithmetic (6), fraction-divide-flip (3) | every line is checked against the line before it; the final form is what the engine can judge |
 | Find a percent of a number or the whole from a part<br><sub>`found-percent-of`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 67% | arithmetic (3), inverse-operation (6) | every line is checked against the line before it; the final form is what the engine can judge |
-| Apply a percent increase or decrease with a multiplier<br><sub>`found-percent-change`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 100% | growth-factor-rate (6), arithmetic (3) | every line is checked against the line before it; the final form is what the engine can judge |
+| Apply a percent increase or decrease with a multiplier<br><sub>`found-percent-change`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 56% | growth-factor-rate (6), arithmetic (3) | every line is checked against the line before it; the final form is what the engine can judge |
 | Plot and read points on a number line and the coordinate plane<br><sub>`found-plot-points`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | sign-slip (5), coordinates-swapped (4) | every step |
 | Classify a number as rational or irrational<br><sub>`found-classify-rational`</sub> | checkable | 3 / 5 / 3 | 3 | 8 | 3 | 100% | other (11) | every step |
 | Translate a verbal phrase into an algebraic expression<br><sub>`found-write-expression`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | less-than-order (6), distribute-partial (3) | every step |
@@ -137,7 +137,7 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 
 | Skill | Engine | Easy / typical / harder | Stories | Items | Examples | Named | Mistake types planted | Step checking |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Identify the starting amount, growth or decay factor, and percent rate in a(b)^x<br><sub>`exp-interpret-params`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 44% | growth-factor-rate (8), arithmetic (1) | every line is checked against the line before it; the final form is what the engine can judge |
+| Identify the starting amount, growth or decay factor, and percent rate in a(b)^x<br><sub>`exp-interpret-params`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 22% | growth-factor-rate (8), arithmetic (1) | every line is checked against the line before it; the final form is what the engine can judge |
 | Evaluate an exponential function or model for a given input<br><sub>`exp-evaluate`</sub> | partial | 3 / 3 / 3 | 3 | 8 | 3 | 56% | add-vs-multiply (4), arithmetic (5) | every line is checked against the line before it; the final form is what the engine can judge |
 | Write an exponential function from a description<br><sub>`exp-write-context`</sub> | partial | 3 / 3 / 3 (+2 in the bank) | 9 | 8 | 3 | 89% | add-vs-multiply (3), growth-factor-rate (3), rate-start-swap (1), word-setup (2) | every line is checked against the line before it; the final form is what the engine can judge |
 | Solve an exponential equation in context using a table or graph<br><sub>`exp-solve-table-graph`</sub> | partial | 3 / 3 / 3 (+2 in the bank) | 9 | 8 | 3 | 11% | word-setup (6), growth-factor-rate (3) | every line is checked against the line before it; the final form is what the engine can judge |

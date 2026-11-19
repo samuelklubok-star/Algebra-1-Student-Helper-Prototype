@@ -3412,7 +3412,7 @@
    ],
    "mistake": "growth-factor-rate",
    "plant": 0,
-   "named": "growth-factor-rate"
+   "named": "arithmetic"
   },
   {
    "id": "pool-found-percent-change-3",
@@ -3431,7 +3431,7 @@
    ],
    "mistake": "growth-factor-rate",
    "plant": 0,
-   "named": "growth-factor-rate"
+   "named": "arithmetic"
   },
   {
    "id": "pool-found-percent-change-4",
@@ -3475,7 +3475,7 @@
    ],
    "mistake": "growth-factor-rate",
    "plant": 0,
-   "named": "growth-factor-rate"
+   "named": "arithmetic"
   },
   {
    "id": "pool-found-percent-change-6",
@@ -3494,7 +3494,7 @@
    ],
    "mistake": "growth-factor-rate",
    "plant": 0,
-   "named": "growth-factor-rate"
+   "named": "arithmetic"
   },
   {
    "id": "pool-found-percent-change-7",
@@ -13693,7 +13693,7 @@
    ],
    "mistake": "growth-factor-rate",
    "plant": 0,
-   "named": "growth-factor-rate"
+   "named": "arithmetic"
   },
   {
    "id": "pool-exp-interpret-params-6",
@@ -13714,7 +13714,7 @@
    ],
    "mistake": "growth-factor-rate",
    "plant": 0,
-   "named": "growth-factor-rate"
+   "named": "arithmetic"
   },
   {
    "id": "pool-exp-interpret-params-7",

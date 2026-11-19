@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1333
-  First wrong step found in the right place: 1333/1333 (100%)
-  Finished / unfinished state correct: 1333/1333 (100%)
-  Mistake type detected (where specified): 449/449 (100%)
-  Cases fully passing: 1333/1333 (100%)
+Step cases: 1335
+  First wrong step found in the right place: 1335/1335 (100%)
+  Finished / unfinished state correct: 1335/1335 (100%)
+  Mistake type detected (where specified): 451/451 (100%)
+  Cases fully passing: 1335/1335 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1357,6 +1357,8 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RC22 | review | 2-19: 80 · 1.2 as 16: the percent rate 0.2 was used in place of the growth factor 1.2 | line 2 | line 2 (wrong) | growth-factor-rate | pass |
 | RC23 | review | 2-19: 50 · 0.9 as 5: the percent rate 0.1 was used in place of the decay factor 0.9 | line 1 | line 1 (wrong) | growth-factor-rate | pass |
 | RC24 | review | 2-19: guard: a product of two whole numbers never gets the growth-factor tag | line 1 | line 1 (wrong) |  | pass |
+| RC25 | review | S-1: guard: plain decimal multiplication (no growth story) is an arithmetic slip, not the growth-factor mix-up | line 1 | line 1 (wrong) |  | pass |
+| RC26 | review | S-1: guard: 10 · 0.25 as 7.5 with no growth story stays an arithmetic slip | line 1 | line 1 (wrong) |  | pass |
 
 ## Answer-leak guard
 
@@ -1998,11 +2000,11 @@ prime | yes | yes | pass |
 | pool-found-percent-of-8 | Solve 0.4x = 16 | found-percent-of | line 1 | inverse-operation | yes | pass |
 | pool-found-percent-of-9 | Solve 0.1x = 6 | found-percent-of | line 1 | inverse-operation | yes | pass |
 | pool-found-percent-change-1 | A price goes up (story; equation Simplify 80 · 1.2) | found-percent-change | line 2 | growth-factor-rate | yes | pass |
-| pool-found-percent-change-2 | Simplify 40 · 1.5 | found-percent-change | line 1 | growth-factor-rate | yes | pass |
-| pool-found-percent-change-3 | Simplify 40 · 1.2 | found-percent-change | line 1 | growth-factor-rate | yes | pass |
+| pool-found-percent-change-2 | Simplify 40 · 1.5 | found-percent-change | line 1 | arithmetic | yes | pass |
+| pool-found-percent-change-3 | Simplify 40 · 1.2 | found-percent-change | line 1 | arithmetic | yes | pass |
 | pool-found-percent-change-4 | A sale price (story; equation Simplify 40 · 0.75) | found-percent-change | line 2 | growth-factor-rate | yes | pass |
-| pool-found-percent-change-5 | Simplify 50 · 0.9 | found-percent-change | line 1 | growth-factor-rate | yes | pass |
-| pool-found-percent-change-6 | Simplify 50 · 0.7 | found-percent-change | line 1 | growth-factor-rate | yes | pass |
+| pool-found-percent-change-5 | Simplify 50 · 0.9 | found-percent-change | line 1 | arithmetic | yes | pass |
+| pool-found-percent-change-6 | Simplify 50 · 0.7 | found-percent-change | line 1 | arithmetic | yes | pass |
 | pool-found-percent-change-7 | Two years of growth (story; equation Simplify 100 · 1.05 · 1.05) | found-percent-change | line 3 | arithmetic | yes | pass |
 | pool-found-percent-change-8 | Simplify 500 · 1.2 · 1.2 | found-percent-change | line 2 | arithmetic | yes | pass |
 | pool-found-percent-change-9 | Simplify 200 · 1.1 · 1.1 | found-percent-change | line 2 | arithmetic | yes | pass |
@@ -2435,8 +2437,8 @@ prime | yes | yes | pass |
 | pool-exp-interpret-params-2 | Simplify (1.11 − 1) · 100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
 | pool-exp-interpret-params-3 | Simplify (1.04 − 1) · 100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
 | pool-exp-interpret-params-4 | A decay rate (story; equation Simplify (1 − 0.96) · 100) | exp-interpret-params | line 2 | growth-factor-rate | yes | pass |
-| pool-exp-interpret-params-5 | Simplify (1 − 0.6) · 100 | exp-interpret-params | line 1 | growth-factor-rate | yes | pass |
-| pool-exp-interpret-params-6 | Simplify (1 − 0.85) · 100 | exp-interpret-params | line 1 | growth-factor-rate | yes | pass |
+| pool-exp-interpret-params-5 | Simplify (1 − 0.6) · 100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
+| pool-exp-interpret-params-6 | Simplify (1 − 0.85) · 100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
 | pool-exp-interpret-params-7 | The starting amount (story; equation Simplify 600(1.1)^0) | exp-interpret-params | line 2 | arithmetic | yes | pass |
 | pool-exp-interpret-params-8 | Simplify 1 − 35/100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
 | pool-exp-interpret-params-9 | Simplify 1 + 22/100 | exp-interpret-params | line 1 | arithmetic | yes | pass |

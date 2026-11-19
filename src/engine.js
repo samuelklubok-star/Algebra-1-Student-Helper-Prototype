@@ -3203,7 +3203,7 @@
 
   // Deterministic clues about a wrong line, for the hint writer and the teacher view.
   // Each detector is best-effort and has its own try, so one that fails can't drop another's tags.
-  function diagnose(P, prev, W) {
+  function diagnose(P, prev, W, dopts) {
     // "prime" for something that factors: there are no factors to compare, so name the claim itself.
     var called = false;
     try { called = !!W && W.kind === 'prime'; } catch (e6) { called = false; }
@@ -3213,7 +3213,7 @@
     var mix = false;
     try { mix = specialMixup(P, W); } catch (e5) { mix = false; }
     if (mix) {
-      var md = diagnoseShape(P, prev, W);
+      var md = diagnoseShape(P, prev, W, dopts);
       md.tags = ['special-mixup'];
       return md;
     }
@@ -3227,7 +3227,7 @@
       try { cd.tags = complexRules(P, W); } catch (e1) { cd.tags = []; }
       return cd;
     }
-    var d = diagnoseShape(P, prev, W);
+    var d = diagnoseShape(P, prev, W, dopts);
     try {
       mistakeRules(P, prev, W, d.facts).forEach(function (r) { if (d.tags.indexOf(r) < 0) d.tags.unshift(r); });
     } catch (e) { /* best effort */ }
@@ -3294,6 +3294,7 @@
   }
   // A product of two numbers where one is a growth or decay factor (a decimal between 0 and 2, not 1) worked with
   // the percent rate in its place: 80 · 1.2 as 80 · 0.2, 50 · 0.9 as 50 · 0.1 (review 2-19). The list of those values.
+  // Only asked on a story (opts.word): a typed 4 · 1.5 is plain multiplying, and 2 for it is an arithmetic slip.
   function rateForFactorValues(node) {
     var n = strip(node), out = [];
     if (!n.isOperatorNode || n.fn !== 'multiply' || n.args.length !== 2) return out;
@@ -3358,13 +3359,13 @@
     return out;
   }
   // The slips a number-only line can show, from the line before it (pe, with no letter) and the student's line (W).
-  function numericTags(pe, W) {
+  function numericTags(pe, W, word) {
     var out = [], want = evalAt(pe, 0), got = evalAt(W, 0);
     if (!isFinite(want) || !isFinite(got) || near(want, got, 1e-9)) return out;
     var ltr = ltrValue(pe.normalized || pe.text);
     if (ltr !== null && !near(ltr, want, 1e-9) && near(ltr, got, 1e-9)) out.push('order-of-operations');
     else if (parenSkippedValues(pe.node).some(function (x) { return !near(x, want, 1e-9) && near(x, got, 1e-9); })) out.push('order-of-operations');
-    if (rateForFactorValues(pe.node).some(function (x) { return near(x, got, 1e-9); })) out.push('growth-factor-rate');
+    if (word && rateForFactorValues(pe.node).some(function (x) { return near(x, got, 1e-9); })) out.push('growth-factor-rate');
     if (signFlipValues(pe.node).some(function (x) { return near(x, got, 1e-9); })) out.push('sign');
     var ns = negSquareValue(pe.node, pe);
     if (ns !== null && near(ns, got, 1e-9)) out.push('negative-square');
@@ -3436,7 +3437,7 @@
     return any && near((wc[0] || 0), (pc[0] || 0) + moved, 1e-9);
   }
 
-  function diagnoseShape(P, prev, W) {
+  function diagnoseShape(P, prev, W, dopts) {
     var v = P.variable, tags = [], facts = {};
     if (P.kind === 'expr') {
       var pe = prev && prev.kind === 'expr' ? prev : P.expr;
@@ -3447,7 +3448,7 @@
       // a number-only step (P.numeric, or a line after the letter dropped out): the order of operations, a sign,
       // (−3)² against −3², fractions added across or divided without the flip
       if (!pe.vars.length && !W.vars.length) {
-        try { numericTags(pe, W).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (en) { /* best effort */ }
+        try { numericTags(pe, W, !!(dopts && dopts.word)).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (en) { /* best effort */ }
         // a slope shape worked upside down or as the change in y alone (A3): after the number-only slips, never over them
         try { slopeTags(pe, evalAt(W, 0), W).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (esl) { /* best effort */ }
       }
@@ -3806,7 +3807,7 @@
         if (as.kind === 'statement') lastFull = as;
       } else if (r.status === 'wrong') {
         r.prevIndex = lastOkIndex;
-        r.diag = diagnose(P, lastOk || (P.kind === 'expr' ? P.expr : P.stmt), as);
+        r.diag = diagnose(P, lastOk || (P.kind === 'expr' ? P.expr : P.stmt), as, { word: word });
         // A wrong line with the problem's own solutions (6 = 4 when the answer is "no solution"): its
         // solutions would give the answer away in a fact that isn't secret, so leave them out.
         if (P.kind === 'statement' && r.diag.facts.lineSolution && as.kind === 'statement' && sameSet(P.stmt, as, P.holes)) delete r.diag.facts.lineSolution;
