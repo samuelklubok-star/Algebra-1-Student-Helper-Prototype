@@ -14,7 +14,7 @@ Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
 Problem bank: 1342/1342 problems valid; samples with a detected mistake type: 1212/1342; planted mistake listed by its skills: 1342/1342
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
-  Practice and real-work lines: 6989/6989 pass (4445 read, 2544 refused with a known reason, 0 mismatches)
+  Practice and real-work lines: 6977/6977 pass (4433 read, 2544 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
 ```
 
@@ -2056,7 +2056,7 @@ prime | yes | yes | pass |
 | pool-lin-justify-steps-6 | Solve 6x + 7 = 43 | lin-justify-steps | line 1 | move-term-sign | yes | pass |
 | pool-lin-justify-steps-7 | Boxes of pears (story; equation Solve 2(p + 2) = 22) | lin-justify-steps | line 2 | distribute-partial | yes | pass |
 | pool-lin-justify-steps-8 | Solve 5(x + 5) = 40 | lin-justify-steps | line 2 | move-term-sign | yes | pass |
-| pool-lin-justify-steps-9 | Solve 2x + 6 = x + 9 | lin-justify-steps | line 3 | other | yes | pass |
+| pool-lin-justify-steps-9 | Solve 2x + 6 = x + 9 | lin-justify-steps | line 2 | other | yes | pass |
 | pool-lin-create-equation-1 | Saving each week (story; equation Solve 36 + 10w = 96) | lin-create-equation | line 1 | rate-start-swap | yes | pass |
 | pool-lin-create-equation-2 | Saving each week (story; equation Solve 22 + 6w = 70) | lin-create-equation | line 1 | rate-start-swap | yes | pass |
 | pool-lin-create-equation-3 | Tickets plus a fee (story; equation Solve 7t + 2 = 16) | lin-create-equation | line 1 | setup-wrong-operation | yes | pass |
@@ -2303,7 +2303,7 @@ prime | yes | yes | pass |
 | pool-sys-elimination-1 | Pens and pencils (story; equation Solve the system: 4p + 1q = 9 and 4p − 1q = 7) | sys-elimination | line 1 | other | yes | pass |
 | pool-sys-elimination-2 | Solve the system: 4x + 4y = 8 and 2x − 4y = −2 | sys-elimination | line 1 | other | yes | pass |
 | pool-sys-elimination-3 | Solve the system: 4x + 2y = 6 and 3x − 2y = 8 | sys-elimination | line 1 | other | yes | pass |
-| pool-sys-elimination-4 | Apples and bananas (story; equation Solve the system: 2a + 2b = 18 and 2a + 3b = 21) | sys-elimination | line 4 | move-term-sign | yes | pass |
+| pool-sys-elimination-4 | Apples and bananas (story; equation Solve the system: 2a + 2b = 18 and 2a + 3b = 21) | sys-elimination | line 3 | move-term-sign | yes | pass |
 | pool-sys-elimination-5 | Solve the system: 2x + 4y = 28 and 2x + 6y = 38 | sys-elimination | line 4 | move-term-sign | yes | pass |
 | pool-sys-elimination-6 | Solve the system: 3x + 3y = 6 and 3x − 6y = −3 | sys-elimination | line 1 | other | yes | pass |
 | pool-sys-elimination-7 | Dimes and quarters (story; equation Solve the system: d + q = 10 and 10d + 25q = 130) | sys-elimination | line 1 | other | yes | pass |
@@ -3113,7 +3113,7 @@ prime | yes | yes | pass |
 
 ## Written terms (StepCheck.terms)
 
-The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 6989 lines from the practice problems and the real-work set (4445 read, 2544 refused: exponent 120, function 203, letter-in-denominator 32, letter-times-group 69, power-of-group 74, product-of-groups 306, several-parts 397, two-letters-in-term 156, unreadable:operator 123, unreadable:symbol 483, unreadable:syntax 547, words 34; 0 problems).
+The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 6977 lines from the practice problems and the real-work set (4433 read, 2544 refused: exponent 120, function 203, letter-in-denominator 32, letter-times-group 69, power-of-group 74, product-of-groups 306, several-parts 397, two-letters-in-term 156, unreadable:operator 123, unreadable:symbol 483, unreadable:syntax 547, words 34; 0 problems).
 
 | ID | Group | Line | Read as | Result |
 | --- | --- | --- | --- | --- |
