@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1539
-  First wrong step found in the right place: 1539/1539 (100%)
-  Finished / unfinished state correct: 1539/1539 (100%)
-  Mistake type detected (where specified): 506/506 (100%)
-  Cases fully passing: 1539/1539 (100%)
+Step cases: 1543
+  First wrong step found in the right place: 1543/1543 (100%)
+  Finished / unfinished state correct: 1543/1543 (100%)
+  Mistake type detected (where specified): 507/507 (100%)
+  Cases fully passing: 1543/1543 (100%)
 Answer-leak guard: 347/347; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1528,6 +1528,10 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RE9 | linear | 100/x = 1: x = 100 finishes it | none | none (complete) |  | pass |
 | RE10 | linear | 100/x = 1: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
 | RE11 | linear | 300/x = 4: x = 75 finishes it | none | none (complete) |  | pass |
+| RF1 | linear | abs(x − 70.3) = 0.1: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
+| RF2 | linear | abs(x − 70.3) = 0.1: x = 70.2 alone loses x = 70.4 | line 1 | line 1 (wrong) | lost-solution | pass |
+| RF3 | linear | abs(x − 70.3) = 0.1: both answers finish it | none | none (complete) |  | pass |
+| RF4 | linear | abs(x − 100.25) = 0.1: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
 | RE12 | system | "x = 2 y = 10" (space, no comma) is the pair (2, 10) | none | none (complete) |  | pass |
 | RE13 | system | the spaced pair in the other order, no spaces around = | none | none (complete) |  | pass |
 | RE14 | system | a spaced pair with a value that does not fit stays a slip | line 1 | line 1 (wrong) |  | pass |

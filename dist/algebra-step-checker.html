@@ -2581,6 +2581,19 @@ StepCheckBoot.add("engine.js", (function () {
     }
     return true;
   }
+  function kinkPoints(nodes, letter) {
+    var pts = [];
+    nodes.forEach(function (node) {
+      node.traverse(function (n) {
+        if (!(n.isFunctionNode && (n.fn.name === 'abs' || n.fn.name === 'sqrt') && n.args.length === 1 && hasLetter(n.args[0]))) return;
+        var comp;
+        try { comp = n.args[0].compile(); } catch (e) { return; }
+        var c = fitPoly(function (v) { var sc = {}; sc[letter] = v; var r; try { r = comp.evaluate(sc); } catch (e2) { return NaN; } return typeof r === 'number' ? r : NaN; }, 6);
+        if (c && c.length > 1) pts = pts.concat(polyRealRoots(c));
+      });
+    });
+    return uniqSorted(pts);
+  }
   function stmtVarInExponent(S) {
     return !!S && !S.special && S.parts.some(function (c) { return c.sides.some(function (ex) { return varInExponent(ex.node); }); });
   }
@@ -2658,6 +2671,11 @@ StepCheckBoot.add("engine.js", (function () {
       ch.polys[i] = poly;
       if (!poly && chainHoles(ch).length && !nonPoly) p2 = fitPoly(fn, 6, ch.holes);
       crit = crit.concat(poly ? polyRealRoots(poly) : (p2 ? polyRealRoots(p2) : numericRoots(fn, nonPoly || kink)));
+      if (!poly && !p2 && kink && !nonPoly && A.vars.concat(B.vars).length) {
+        kinkPoints([A.node, B.node], A.vars.concat(B.vars)[0]).forEach(function (k) {
+          if (Math.abs(k) > 59 && Math.abs(k) < 1e6) scanRoots(fn, k - 1, k + 1, 100, crit);
+        });
+      }
     }
     ch.crit = uniqSorted(crit);
     return ch.crit;

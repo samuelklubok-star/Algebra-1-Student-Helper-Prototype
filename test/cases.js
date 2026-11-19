@@ -1674,6 +1674,11 @@ module.exports = {
     { id: 'RE9', group: 'linear', note: '100/x = 1: x = 100 finishes it', problem: 'Solve 100/x = 1', lines: ['x = 100'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RE10', group: 'linear', note: '100/x = 1: "no solution" is not the answer', problem: 'Solve 100/x = 1', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong' } },
     { id: 'RE11', group: 'linear', note: '300/x = 4: x = 75 finishes it', problem: 'Solve 300/x = 4', lines: ['300 = 4x', 'x = 75'], expect: { firstWrong: -1, state: 'complete' } },
+    // eng2-sk-1: two answers less than 0.5 apart past |x| = 60 (near where abs turns) are both found
+    { id: 'RF1', group: 'linear', note: 'abs(x − 70.3) = 0.1: "no solution" is not the answer', problem: 'Solve abs(x - 70.3) = 0.1', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'RF2', group: 'linear', note: 'abs(x − 70.3) = 0.1: x = 70.2 alone loses x = 70.4', problem: 'Solve abs(x - 70.3) = 0.1', lines: ['x = 70.2'], expect: { firstWrong: 0, state: 'wrong', tags: ['lost-solution'] } },
+    { id: 'RF3', group: 'linear', note: 'abs(x − 70.3) = 0.1: both answers finish it', problem: 'Solve abs(x - 70.3) = 0.1', lines: ['x = 70.2 or x = 70.4'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RF4', group: 'linear', note: 'abs(x − 100.25) = 0.1: "no solution" is not the answer', problem: 'Solve abs(x - 100.25) = 0.1', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong' } },
     // 4b-2: a system answer typed with only a space between the two values is read as the pair
     { id: 'RE12', group: 'system', note: '"x = 2 y = 10" (space, no comma) is the pair (2, 10)', problem: 'Solve the system: y = 4x + 2 and x + 2y = 22', lines: ['x = 2 y = 10'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RE13', group: 'system', note: 'the spaced pair in the other order, no spaces around =', problem: 'Solve the system: y = 4x + 2 and x + 2y = 22', lines: ['y=10 x=2'], expect: { firstWrong: -1, state: 'complete' } },
