@@ -7096,6 +7096,12 @@ async function fixes2026Words(browser) {
     await page.click('#lang-toggle'); titles.push(await page.title());
     ok('fix 1b-7: the tab title reads "Revisor de pasos de álgebra" on the Spanish page and follows the language switch',
       titles[0] === 'Revisor de pasos de álgebra' && titles[1] === 'Algebra Step Checker' && titles[2] === titles[0], JSON.stringify(titles));
+    // fix 9b-10: a move is "movimiento" in "Which move comes first?" too, never "paso" (which is the word for a line)
+    const E10 = require('../src/strings.js').es;
+    const wm10 = Object.keys(E10).filter((k) => /^wm-/.test(k) || ['tab-which', 'tree-need-varied', 'tree-need-varied-move', 'nm-close', 'nm-close-whole'].indexOf(k) >= 0).map((k) => E10[k].replace('este paso es {skill}', ''));
+    const tab10 = await text(page, '#tab-which');
+    ok('fix 9b-10: in Spanish the "Which move comes first?" tab and its words say "movimiento", never "paso" for a move',
+      tab10 === '¿Qué movimiento va primero?' && wm10.every((w) => !/\bpaso\b/.test(w)), tab10 + ' | ' + wm10.filter((w) => /\bpaso\b/.test(w)).join(' | '));
     ok('fix words (es): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -12452,7 +12458,7 @@ let browser;
     // Spanish
     {
       const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
-      ok('which, Spanish: the tab', (await text(page, '#tab-which')) === '¿Qué paso va primero?');
+      ok('which, Spanish: the tab', (await text(page, '#tab-which')) === '¿Qué movimiento va primero?');
       await page.click('#tab-which');
       ok('which, Spanish, locked: the rule', (await text(page, '#which-locked p')) === 'Resuelve un problema de ' + ES_SKILLS['lin-combine-first'].name + ' y uno de ' + ES_SKILLS['lin-vars-both-sides'].name + ', o termina las dos habilidades, y esto se abre.', await text(page, '#which-locked p'));
       await unlockWhich(page);
@@ -12461,9 +12467,9 @@ let browser;
       await page.waitForSelector('#wm-fb-S2');
       const es = await page.evaluate(() => ({ intro: document.querySelector('.which-intro').textContent, labels: Array.from(document.querySelectorAll('#wm-item-S1 .which-choice span')).map((s) => s.textContent), fb: document.getElementById('wm-fb-S2').textContent,
         st: document.querySelector('#wm-item-S2 .which-item__st').textContent, q: document.getElementById('wm-rq-S2').textContent, lang: document.documentElement.lang }));
-      ok('which, Spanish: the intro, the bins, the feedback, the status and the reason question', es.intro === 'Antes de resolver, elige el primer paso para cada ecuación. Puedes cambiar tu elección después de ver la razón.' &&
-        es.labels.join('|') === 'Distribuir primero|Juntar términos semejantes primero, en un lado|Lo mismo en los dos lados primero' && es.fb === 'Aquí no hay dos términos del mismo tipo en un lado. ¿Qué paso cambia los dos lados de la misma manera?' &&
-        es.st === '○aquí no es un primer paso' && es.q === '¿Este paso solo reescribe un lado, o quita algo nuevo en los dos lados?' && es.lang === 'es', JSON.stringify(es));
+      ok('which, Spanish: the intro, the bins, the feedback, the status and the reason question', es.intro === 'Antes de resolver, elige el primer movimiento para cada ecuación. Puedes cambiar tu elección después de ver la razón.' &&
+        es.labels.join('|') === 'Distribuir primero|Juntar términos semejantes primero, en un lado|Lo mismo en los dos lados primero' && es.fb === 'Aquí no hay dos términos del mismo tipo en un lado. ¿Qué movimiento cambia los dos lados de la misma manera?' &&
+        es.st === '○aquí no es un primer movimiento' && es.q === '¿Este movimiento solo reescribe un lado, o quita algo nuevo en los dos lados?' && es.lang === 'es', JSON.stringify(es));
       ok('which, Spanish: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
