@@ -5768,6 +5768,12 @@ StepCheckBoot.add("engine.js", (function () {
         else if (gapChanged(Q)) { r.status = 'wrong'; r.reason = 'gap-changed'; }
       } else if (!Q.eqs.every(function (e) { return inSpan(e.row); })) {
         r.status = 'wrong'; r.reason = 'changes-solutions';
+        try {
+          var pt = P.sys.point, got2 = {};
+          Q.eqs.forEach(function (e) { if (e.iso) got2[e.iso.v] = e.iso.value; });
+          if (type === 'one' && pt && names.length === 2 && Q.eqs.length === 2 && !near(pt[0], pt[1], 1e-9) &&
+              names[0] in got2 && names[1] in got2 && near(got2[names[0]], pt[1], 1e-9) && near(got2[names[1]], pt[0], 1e-9)) tags.push('coordinates-swapped');
+        } catch (esw) {  }
         if (Q.eqs.length === 1) {
           var W = Q.eqs[0].row;
           if (misalignedRows(P).some(function (m) { return sameRow(m, W); })) tags.push('misaligned-terms');

@@ -55,6 +55,9 @@ module.exports = {
     { id: 'RS27', group: 'expression', note: 'x · x written as 2x (the x\'s added, not multiplied)', problem: 'Simplify x * x', lines: ['2x'], expect: { firstWrong: 0, state: 'wrong', tags: ['exponent'], mistake: 'exponent-rules' } },
     { id: 'RS28', group: 'expression', note: 'x · x · x written as 3x', problem: 'Simplify x · x · x', lines: ['3x'], expect: { firstWrong: 0, state: 'wrong', tags: ['exponent'], mistake: 'exponent-rules' } },
     { id: 'RS29', group: 'expression', note: 'guard: 2x² written as 4x is not called an exponent slip (no x · x written)', problem: 'Simplify 2x^2', lines: ['4x'], expect: { firstWrong: 0, state: 'wrong', notTags: ['exponent'] } },
+    { id: 'RS30', group: 'system', note: 'the answer as a point with x and y swapped', problem: 'Solve the system: y = 2x + 1 and x + y = 7', lines: ['(5, 2)'], expect: { firstWrong: 0, state: 'wrong', tags: ['coordinates-swapped'], mistake: 'coordinates-swapped' } },
+    { id: 'RS31', group: 'system', note: 'the two values given to the other letters', problem: 'Solve the system: y = 2x + 1 and x + y = 7', lines: ['x = 5, y = 2'], expect: { firstWrong: 0, state: 'wrong', tags: ['coordinates-swapped'], mistake: 'coordinates-swapped' } },
+    { id: 'RS32', group: 'system', note: 'guard: a point that is not the answer swapped is not named', problem: 'Solve the system: y = 2x + 1 and x + y = 7', lines: ['(5, 3)'], expect: { firstWrong: 0, state: 'wrong', notTags: ['coordinates-swapped'] } },
     // ---------------------------------------------------------------- linear equations
     { id: 'L01', group: 'linear', note: 'distribute first', problem: 'Solve 2(x + 3) = 14', lines: ['2x + 6 = 14', '2x = 8', 'x = 4'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'L02', group: 'linear', note: 'divide first (different valid order)', problem: 'Solve 2(x + 3) = 14', lines: ['x + 3 = 7', 'x = 4'], expect: { firstWrong: -1, state: 'complete' } },

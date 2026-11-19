@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1338
-  First wrong step found in the right place: 1338/1338 (100%)
-  Finished / unfinished state correct: 1338/1338 (100%)
-  Mistake type detected (where specified): 470/470 (100%)
-  Cases fully passing: 1338/1338 (100%)
+Step cases: 1341
+  First wrong step found in the right place: 1341/1341 (100%)
+  Finished / unfinished state correct: 1341/1341 (100%)
+  Mistake type detected (where specified): 473/473 (100%)
+  Cases fully passing: 1341/1341 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -53,6 +53,9 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RS27 | expression | x · x written as 2x (the x's added, not multiplied) | line 1 | line 1 (wrong) | degree-changed, exponent | pass |
 | RS28 | expression | x · x · x written as 3x | line 1 | line 1 (wrong) | degree-changed, exponent | pass |
 | RS29 | expression | guard: 2x² written as 4x is not called an exponent slip (no x · x written) | line 1 | line 1 (wrong) | degree-changed | pass |
+| RS30 | system | the answer as a point with x and y swapped | line 1 | line 1 (wrong) | coordinates-swapped | pass |
+| RS31 | system | the two values given to the other letters | line 1 | line 1 (wrong) | coordinates-swapped | pass |
+| RS32 | system | guard: a point that is not the answer swapped is not named | line 1 | line 1 (wrong) |  | pass |
 | L01 | linear | distribute first | none | none (complete) |  | pass |
 | L02 | linear | divide first (different valid order) | none | none (complete) |  | pass |
 | L03 | linear | distributed to the first term only | line 1 | line 1 (wrong) | distribute-partial | pass |
