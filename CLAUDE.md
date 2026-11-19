@@ -1019,6 +1019,10 @@ npm run build        # writes dist/
 npm test             # every Node suite (37 commands: the engine, every module, the build, the server), about 15 minutes
 npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
+npm run test:e2e                               # build + browser tests only (about 15 minutes)
+E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
+                     # explorer, find, gloss, handoff, own, quick, regents, review, session, size, speak, used,
+                     # usedcredit, fixes and fixes-… (the E2E_ONLY === lines near the end of test/e2e.js are the list)
 E2E_ONLY=aria node test/e2e.js                 # the screen-reader snapshots alone (test/aria/)
 ARIA_UPDATE=1 E2E_ONLY=aria node test/e2e.js   # re-record them after a change made on purpose; say so in the commit
 node scripts/size-report.js                    # what dist/standalone.html is made of, raw and gzipped

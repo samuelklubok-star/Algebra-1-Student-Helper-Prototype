@@ -4,6 +4,34 @@ Status as of November 18, 2026 (`main` at cfbf2c5: PR #57, Part 4 of the six imp
 is open). "Where things stand" below is the current state; every section after it is history, written as things
 stood on its date (a line there that says "still version 5", "not republished yet", "paused" or "waits" was true then).
 
+## Contents
+
+**Start here:** [Where things stand](#where-things-stand) (the current state), then [Planned next work (from `docs/starter-issues.md`)](#planned-next-work-from-docsstarter-issuesmd) and [Suggested prompt for the next session](#suggested-prompt-for-the-next-session).
+
+**Background:** [What the project is](#what-the-project-is) · [Rules that must never break](#rules-that-must-never-break) · [How the work is done](#how-the-work-is-done) · [What's been built (all merged)](#whats-been-built-all-merged) · [Step 9a, engine gaps (part 1): merged](#step-9a-engine-gaps-part-1-merged) · [Step 9b, engine gaps (part 2): merged](#step-9b-engine-gaps-part-2-merged).
+
+**History, oldest first** (each section as things stood on its date; the newest is last):
+
+- [In progress: visual models for like terms](#in-progress-visual-models-for-like-terms-new-track-october-22-2026) (October 22, 2026)
+- [The skill tree track (October 26, 2026): complete](#the-skill-tree-track-october-26-2026-complete)
+- [Small steps](#small-steps-october-27-2026-part-1-done-merged-as-pr-33-and-part-2-in-progress) (October 27, 2026)
+- [Small steps, part 2](#small-steps-part-2-october-27-2026-branch-claudeaffectionate-meitner-e7dqo9-restarted-from-main-after-pr-33) (October 27, 2026)
+- [Review fixes, Part A (October 28, 2026): merged as PR #35](#review-fixes-part-a-october-28-2026-merged-as-pr-35)
+- [Algebra 1 plan, Part 1: accurate feedback, landing on the right node](#algebra-1-plan-part-1-accurate-feedback-landing-on-the-right-node-october-30-2026-merged-as-pr-38-from-step-a-feedback-tree) (October 30, 2026)
+- [Algebra 1 plan, Part 2: the tree as the spine](#algebra-1-plan-part-2-the-tree-as-the-spine-october-31-2026-branch-step-b-tree-practice) (October 31, 2026)
+- [Algebra 1 plan, Part 3: the engine reads more, the tree opens 18 skills](#algebra-1-plan-part-3-the-engine-reads-more-the-tree-opens-18-skills-november-2-2026-branch-step-c-tree-read-pr-40-sits-on-39) (November 2, 2026)
+- [Algebra 1 plan, Part 4: data lists, meaning questions and the grid open the last 31 skills](#algebra-1-plan-part-4-data-lists-meaning-questions-and-the-grid-open-the-last-31-skills-november-4-2026-branch-step-d-tree-inputs-pr-41-sits-on-40-and-39) (November 4, 2026)
+- [Skill tree explorer: an audit mockup of a redesigned tree](#skill-tree-explorer-an-audit-mockup-of-a-redesigned-tree-november-4-2026-branch-step-e-tree-explorer-pr-42) (November 4, 2026)
+- [Algebra 1 plan, Part A: the explorer becomes the student tree tab](#algebra-1-plan-part-a-the-explorer-becomes-the-student-tree-tab-november-5-2026-branch-step-f-tree-tab-pr-43-part-b-stacks-on-it) (November 5, 2026)
+- [Algebra 1 plan, Part B: "My own problem" and naming the skills](#algebra-1-plan-part-b-my-own-problem-and-naming-the-skills-november-5-2026-branch-step-g-own-problem-pr-44-stacked-on-part-as-pr-43) (November 5, 2026)
+- [Used skills light up](#used-skills-light-up-november-7-2026-branch-step-h-used-skills-pr-46) (November 7, 2026)
+- [Used skills count toward finishing them](#used-skills-count-toward-finishing-them-november-7-2026-branch-step-k-used-credit-pr-50) (November 7, 2026)
+- [The quick check-up (November 11, 2026; branch `step-n-quick-checkup`)](#the-quick-check-up-november-11-2026-branch-step-n-quick-checkup)
+- [Six improvements, Part 1: reading help and "Find the mistake"](#six-improvements-part-1-reading-help-and-find-the-mistake-november-12-2026-branch-step-o-reading-mistakes-on-main) (November 12, 2026)
+- [Six improvements, Part 2: a short review and "Today's session"](#six-improvements-part-2-a-short-review-and-todays-session-november-12-2026-branch-step-p-review-session-on-part-1s-branch) (November 12, 2026)
+- [Six improvements, Part 3: Regents practice](#six-improvements-part-3-regents-practice-november-13-2026-branch-step-q-regents-on-part-2s-branch) (November 13, 2026)
+- [Six improvements, Part 4: a smaller page, screen readers and the coach check](#six-improvements-part-4-a-smaller-page-screen-readers-and-the-coach-check-november-13-2026-branch-step-r-quality-on-part-3s-branch) (November 13, 2026)
+
 ## What the project is
 
 A practice tool for high school students who struggle with Algebra 1 (NY Algebra I Regents). A student writes their work one step per line, by typing or uploading a photo. A math engine finds the first step that went wrong. An AI coach then asks a short guiding question, so the student fixes the step themselves instead of being given the answer.

@@ -8,6 +8,14 @@ Built for a research grant on using AI to help kids learn, starting with the NY 
 | --- | --- |
 | <img src="docs/screenshot-phone.png" width="260" alt="Phone view: sample work with line 1 flagged and a coach question"> | <img src="docs/screenshot-hint-ladder.png" width="420" alt="Desktop view: three hints, ending with a verified worked example"> |
 
+**Contents:** [What a student does](#what-a-student-does) · [How it works](#how-it-works) · [Files](#files) ·
+[Run it](#run-it) · [Test results](#test-results-engine-0130) · [Publish and share](#publish-and-share) ·
+[AI coach server](#ai-coach-server) · [Checking the AI coach](#checking-the-ai-coach) ·
+[Teacher dashboard](#teacher-dashboard-class-totals) · [Skill map](#skill-map) ·
+[Screen readers](#screen-readers) · [Browser support](#browser-support) ·
+[Limits of this prototype](#limits-of-this-prototype) · [Privacy](#privacy). New to the project? Read
+[`docs/handoff.md`](docs/handoff.md)'s "Where things stand" first.
+
 ## What a student does
 
 1. Pick a practice problem (equations, inequalities, simplify and factor, quadratics, systems, word problems) or type their own. For a word problem, the first line is their own equation for the story.
@@ -20,19 +28,177 @@ Built for a research grant on using AI to help kids learn, starting with the NY 
 
 **Like-terms pilot (V5).** Ten original problems for combining like terms, from simple combining and negatives to a minus before parentheses, −2(x − 4) and polynomial subtraction, including "Subtract (x² − 3x + 4) from (5x² + x − 2)". Each has sample work with a planted mistake and two or three likely mistakes, each mapped to the picture card it gets; the math engine now reads "Subtract A from B" (Spanish "Resta A de B") and names writing A − B as "Wrote a subtraction in reverse order", with its own hint and no picture. They are under "Simplify & factor" and are the first problems of each level of Like terms practice. `docs/like-terms-pilot.md` is the review sheet.
 
-**Like terms practice (the help fades).** A tab of its own with four levels: x terms and numbers, x² terms too, a minus sign before parentheses, and subtracting polynomials ("Simplify (A) − (B)"). Each level fades the help in three stages: **Watch** (the pictures work a problem one line at a time; each **Next step** adds one line, its picture and a caption), **Finish** (a new problem with line 1 done for the student, marked "Done for you", and the pictures there) and **On your own** (no pictures; on a line that needs another look the hint waits behind **I'd like a hint**). The student moves up or back only when they press **Next problem**: up after a problem finished with no hint, back after hints or three checks that flagged a line, and after two moves back at a level one quick check. The problems are made fresh each visit from templates and every line is checked by the math engine; a Watch problem never shows a later answer. After a problem done on their own, a student gets one quick multiple-choice question about why two terms go together. The teacher view adds "Did it click? (this visit)": each problem finished with or without help, by skill id, the why question, and a later-day check line: there is no later-day check in the app (it never remembers students between visits); the teacher rechecks on paper another day from the hand-off card's "Recheck on paper another day" list (memory only, nothing stored or sent). Every threshold is in `src/pictures-config.js`; nothing is saved or sent. The explore panel can now open parentheses with a minus or nothing in front (**Open the frame**).
+**Like terms practice (the help fades).** A tab of its own with four levels: x terms and numbers, x² terms too, a
+minus sign before parentheses, and subtracting polynomials ("Simplify (A) − (B)"). Each level fades the help in three
+stages: **Watch** (the pictures work a problem one line at a time; each **Next step** adds one line, its picture and a
+caption), **Finish** (a new problem with line 1 done for the student, marked "Done for you", and the pictures there)
+and **On your own** (no pictures; on a line that needs another look the hint waits behind **I'd like a hint**). The
+student moves up or back only when they press **Next problem**: up after a problem finished with no hint, back after
+hints or three checks that flagged a line, and after two moves back at a level one quick check. The problems are made
+fresh each visit from templates and every line is checked by the math engine; a Watch problem never shows a later
+answer. After a problem done on their own, a student gets one quick multiple-choice question about why two terms go
+together. The teacher view adds "Did it click? (this visit)": each problem finished with or without help, by skill id,
+the why question, and a later-day check line: there is no later-day check in the app (it never remembers students
+between visits); the teacher rechecks on paper another day from the hand-off card's "Recheck on paper another day"
+list (memory only, nothing stored or sent). Every threshold is in `src/pictures-config.js`; nothing is saved or sent.
+The explore panel can now open parentheses with a minus or nothing in front (**Open the frame**).
 
-**Pictures for mistakes (like terms).** When **Check my work** flags a like-terms slip on a "Simplify" problem, the coach box opens with a picture instead of a text hint: the line the student got right (or the problem itself when line 1 is the slip) as algebra tiles with the taken-away group in a frame and every tile inside it outlined, as term groups, as x and x² shapes, or as a number line of the jumps with the landing spot hidden, plus one or two short sentences. The text hints wait behind **I'd like a hint**; after that the five-rung ladder works as before, and the AI coach is told what the picture already said. A picture never shows the corrected line, a kind's total or the answer: the student's own group is only ever drawn as written, **Show me the flip** shows the move on a different group with other numbers that the math engine has checked, and only after the fixed line is checked does the student's own group open as a "Yes". The card stays while the line is edited. Expressions only; everything works by keyboard and in Spanish; the teacher view shows which pictures came up; nothing is saved or sent.
+**Pictures for mistakes (like terms).** When **Check my work** flags a like-terms slip on a "Simplify" problem, the
+coach box opens with a picture instead of a text hint: the line the student got right (or the problem itself when line
+1 is the slip) as algebra tiles with the taken-away group in a frame and every tile inside it outlined, as term
+groups, as x and x² shapes, or as a number line of the jumps with the landing spot hidden, plus one or two short
+sentences. The text hints wait behind **I'd like a hint**; after that the five-rung ladder works as before, and the AI
+coach is told what the picture already said. A picture never shows the corrected line, a kind's total or the answer:
+the student's own group is only ever drawn as written, **Show me the flip** shows the move on a different group with
+other numbers that the math engine has checked, and only after the fixed line is checked does the student's own group
+open as a "Yes". The card stays while the line is edited. Expressions only; everything works by keyboard and in
+Spanish; the teacher view shows which pictures came up; nothing is saved or sent.
 
-**The skill tree (new, T1).** A second tab next to **Practice**: **Skill tree**. It shows all 141 skills of the skill map as a **world map** (since Part A; the first version drew one big canvas tree): one region card per branch, from Ground work (grades 6–8) up to the Regents units ("Equations and inequalities", "Quadratics", ...), each with "n of m done", and a rocket that says "You are here" on the region being worked on; on a phone the regions are a list from Ground work up. Opening a region shows its climb: the skills in the order they build, a line to each skill it needs in the same region and a chip for one in another region. Tapping a skill opens a drawer with what it needs first and what it opens up, a button to go to each, and "Set as goal" with its route. Search finds a skill by name, and links like `#skill-…` open one directly. A **map review for teachers** switch (English only) adds each skill's id, practice-problem count, standards, what the checker can do, common mistakes and review notes, for reviewing the skill map. Switching tabs never loses the work in progress. **Progress on the tree (T2).** Each skill shows its state with an icon and words: **Open**, **Working on it**, **Done**, **Ready for a refresh**, **Locked** or **Coming soon**. A skill opens when the skills it needs are done. It is done after three different problems solved with no hints and one step explained in the student's own words, and, since Algebra 1 plan Part 2, at least one of those solves varied (from the mixed set of "Which move comes first?", or starting with a different first move than the problem before) and at least one spaced (after two or more problems of other skills); the node reads "2 of 3 on your own · 1 mixed · 1 later in this visit" (the rule is in `src/tree-config.js`), and it stays done. A skill tried 8 times with no solve alone, or with 2 full solutions shown, is never locked but the path, the quest and "next on your path" stop serving it, its node suggests the prerequisite and one sibling to mix in (both marked on the tree), the coach box offers a warm-up first, and the teacher card flags it. Tapping an open skill shows its progress and **Practice this skill**, which opens its next problem on the Practice tab; work there updates the tree, with a line under "You solved it". All 141 skills have enough practice to be finished now (a skill without enough would show **Coming soon** and never block the skills after it). A **Teacher notes** switch (the tutor view; English only) shows the gaps and the help each skill needed, and lets the teacher unlock a skill for the visit. **The check-up (T3).** The first check-up, now the **Full check-up** in the tutor view (a new student gets the quick one below): about 10 minutes, at most 17 questions. Each question is a practice problem; the student works it on paper and types only the final answer, which the math engine checks. A question a guess could answer (like "rational or irrational") is never asked, here or in the unlock check. It never says right or wrong. A right answer marks that skill and the skills one level under it as known, and one easy question in that branch decides the deeper ones (Part 2: on the same 600 simulated students no skill is ever credited by mistake, and students with gaps under skills they know get about a third fewer skills credited that they do not know); "Not sure yet" (or another answer) rules out the skills over it, so each question decides many skills. At the end the known skills are marked done on the tree. It can be taken again (it only adds done skills), for example when a save code is lost. **The quick check-up (step N, now the default).** The check-up a new student sees is short: "Show what you already know, so you can skip it. About 5 minutes." One card per screen names a skill in one sentence with a sample problem and three buttons, **I can do this**, **Not sure** and **New to me**; "I can do this" opens one question (at most 6 questions and 10 cards). Every region ends with the same line, "Got it. We'll work on this one together.", so nothing is given away. The done screen marks the skills found as done, names the skill to begin with ("Your starting point: …") over one big **Start today's session** button (at most 3 starting points are marked on the tree, each labeled "Your starting point"; the first is "Next on your path"), plus **Show your teacher**, whose card gets a check-up row and one line to copy onto a group sheet. A region check (a quiet offer in a region's header, or "Check this region" in a skill's panel) runs the same cards on one region. The 17-question check-up above stays in the tutor view as "Full check-up". In Spanish it is a "revisión rápida". **The save code (T4).** Nothing is saved anywhere, so the Skill tree tab shows a short **save code** the student writes down or photographs, like `0H60-00CG-0000-042M-V153-4J0J-W2MB-GKN`. Typing it in next time brings the tree back. It holds only which skills are done, how fresh each one is, the day it was made, XP, the streak, freeze days and abilities: no name and no work (`docs/privacy/privacy-review.md`). A typo is caught, and a lost code can be rebuilt with the check-up. **The game layer (T5).** Under the tree (the check-up and the tree come first on the tab; the rocket bar, the quest, the missions, the save code and the toolbox follow, in that order by keyboard too): XP, a day streak with freeze days, **Regents ready** (the share of the Algebra 1 Regents the done skills cover, weighted by how much each topic counts on the exam: NYSED's Educator Guide, Next Generation, October 2023), a rocket that gains a part as skills get done, and **Next on your path**. A **daily quest** (two problems of the next skill and one refresh; since "Today's session" exists, the session is today's quest and finishing it finishes the quest), **missions** (an original Regents-style boss problem at the end of six of the eleven branches; solving it with no hints is a launch), and a **toolbox** of 8 abilities, each earned with one skill (like *Zero pairs* or *Check with a number*). XP comes from attempts, fixing your own mistakes, solved problems, finished skills, the quest and launches. A problem solved on your own earns the full amount (10 XP) and one solved with help a smaller one (4 XP), never zero; the line under "You solved it" says which ("Solved on your own: +10 XP."), the bar under the tree says the two amounts, and nothing is ever taken away (Algebra 1 plan, Part 2, item 5). The rocket's small upgrades count a solve with help at half a problem (`helpedWeight` in `src/tree-config.js`); the save code carries one count of problems solved, so after a code is loaded its solves count fully and only this visit's helped solves are weighted. A skill that opens gets a short animation (none with reduced motion, no sound). Solo only; everything is in `src/tree-config.js`. **In Spanish (T6)** the whole tab is in Spanish: every skill's name and description (`data/skills-es.json`), the branches, nicknames, abilities, the check-up, the save code and the game words. Only the tutor view and the map review for teachers stay English, like the teacher view. Nothing is saved: progress lasts for the visit.
+**The skill tree (new, T1).** A second tab next to **Practice**: **Skill tree**. It shows all 141 skills of the skill
+map as a **world map** (since Part A; the first version drew one big canvas tree): one region card per branch, from
+Ground work (grades 6–8) up to the Regents units ("Equations and inequalities", "Quadratics", ...), each with "n of m
+done", and a rocket that says "You are here" on the region being worked on; on a phone the regions are a list from
+Ground work up. Opening a region shows its climb: the skills in the order they build, a line to each skill it needs in
+the same region and a chip for one in another region. Tapping a skill opens a drawer with what it needs first and what
+it opens up, a button to go to each, and "Set as goal" with its route. Search finds a skill by name, and links like
+`#skill-…` open one directly. A **map review for teachers** switch (English only) adds each skill's id,
+practice-problem count, standards, what the checker can do, common mistakes and review notes, for reviewing the skill
+map. Switching tabs never loses the work in progress.
 
-**Algebra 1 plan, Part 2 (the tree as the spine).** A **teacher hand-off card** behind **Show your teacher** in the session summary (and always in the Tutor view): one English row per tree node touched this visit (solved alone and with help, the mistakes that came up and how many were fixed alone, the deepest hint rung, full solutions, flags such as the same mistake three times, rapid hint clicks, a foundation-skill slip on a later node or a stuck skill, and one suggested teacher move from a table in `src/tree-config.js`), plus "Recheck on paper another day" for the skills finished today by practice, the check-up or the unlock check (never a skill loaded from a save code); no names, no work, no dates, nothing stored or sent. **Which move comes first?**, its own topic on the Practice tab (and a box on three node panels): ten equations sorted by their first move with three labelled choices, any legal first move accepted and the recommended one marked, a two-option reason, then 2 to 4 mixed equations where the student picks the move before line 1 (never help); it opens after one solve each of "Combine like terms first" and "Variables on both sides" (a solve reached through the full worked solution doesn't count), or once both are done. The **same pan vs both pans balance**: two still frames, before and after one move, for a term taken away inside one side (the student's own line tips the scale; the like terms slid together keep it level, with no total written), under the two node panels and at "What's next?" level 3; positive quantities only; shown by itself twice a visit, then behind a button. **Rewards**: a solve on your own earns 10 XP and one with help 4, never zero and nothing ever taken away, the line under "You solved it" says which, and the rocket counts a helped solve at half a problem.
+**Progress on the tree (T2).** Each skill shows its state with an icon and words: **Open**, **Working on it**,
+**Done**, **Ready for a refresh**, **Locked** or **Coming soon**. A skill opens when the skills it needs are done. It
+is done after three different problems solved with no hints and one step explained in the student's own words, and,
+since Algebra 1 plan Part 2, at least one of those solves varied (from the mixed set of "Which move comes first?", or
+starting with a different first move than the problem before) and at least one spaced (after two or more problems of
+other skills); the node reads "2 of 3 on your own · 1 mixed · 1 later in this visit" (the rule is in
+`src/tree-config.js`), and it stays done. A skill tried 8 times with no solve alone, or with 2 full solutions shown,
+is never locked but the path, the quest and "next on your path" stop serving it, its node suggests the prerequisite
+and one sibling to mix in (both marked on the tree), the coach box offers a warm-up first, and the teacher card flags
+it. Tapping an open skill shows its progress and **Practice this skill**, which opens its next problem on the Practice
+tab; work there updates the tree, with a line under "You solved it". All 141 skills have enough practice to be
+finished now (a skill without enough would show **Coming soon** and never block the skills after it). A **Teacher
+notes** switch (the tutor view; English only) shows the gaps and the help each skill needed, and lets the teacher
+unlock a skill for the visit.
 
-**Reading help and "Find the mistake" (six improvements, Part 1).** **Find the mistake** is its own topic on the Practice tab and a box in each skill's drawer on the tree, for a skill the student has practiced: "Here is a student's work." (a practice problem's sample work with its planted slip, never a real student's) with numbered lines. The student taps the line with the first slip, chooses what happened from three choices, says in their own words what the line should have done (never graded), and writes the corrected line, which the math engine checks; then the slip line and the corrected line show side by side with the name of the move, and **Try one like it** opens one fresh problem with the same move. "Spotted it" and 3 XP come only when the first tap was the slip line; a round never counts toward finishing a skill. 474 problems in 85 skills are offered today. **Read aloud**: one speaker button per card (the problem, the coach box's newest hint, a worked example, the check-up card, the Find the mistake sheet) reads the words that card shows, with math turned into words first ("3x² − 5 ≤ 7" is read "3 x squared minus 5 is less than or equal to 7"), only on a press, and only with a voice that is on the device; with no such voice there is no button and one line says why. **Math words you can tap**: a math word in a problem, a story, a hint or a skill's description has a dotted underline the first time it is written; a tap opens a small card with its meaning and a tiny example (46 words, English and Spanish), and the example is left off when it could give away the open problem's answer. The card behind **Show your teacher** is short now: at most five items (finished alone and with help, the exit question of "Today's session", the one skill that most needs the teacher with a move to try, mistakes that came up twice or more, and what to recheck on paper), with everything else under **Details**. Everything works by keyboard, at 320 px and in Spanish; nothing is stored or sent.
+**The check-up (T3).** The first check-up, now the **Full check-up** in the tutor view (a new student gets the quick
+one below): about 10 minutes, at most 17 questions. Each question is a practice problem; the student works it on paper
+and types only the final answer, which the math engine checks. A question a guess could answer (like "rational or
+irrational") is never asked, here or in the unlock check. It never says right or wrong. A right answer marks that
+skill and the skills one level under it as known, and one easy question in that branch decides the deeper ones (Part
+2: on the same 600 simulated students no skill is ever credited by mistake, and students with gaps under skills they
+know get about a third fewer skills credited that they do not know); "Not sure yet" (or another answer) rules out the
+skills over it, so each question decides many skills. At the end the known skills are marked done on the tree. It can
+be taken again (it only adds done skills), for example when a save code is lost.
 
-**A short review and "Today's session" (six improvements, Part 2).** Each tab has one big start button: the check-up for a new student, then **Start today's session** (at the top of Practice and on the tree's world map; the quest box and "Next on your path" open it too). A session is ready-made, on one skill (the check-up's first starting point that is not done, else the next skill on the path), with a progress line and no timer: a short **review** when a finished skill is a day old or more, one **worked example**, **4 practice problems** from easy to harder with all the usual help (for a skill never tried, line 1 of the first one is done for the student), one problem **mixed in** from a related skill that is already done, and then **One more on your own**: a new problem with "How sure are you about this answer?" asked before Check and no hints, examples, pictures, coach or Find the mistake until its first Check, which decides and stays as first checked. The closing screen shows what was practiced and one sentence about the last problem, never a count. **Stop for now** keeps the place for the visit. Session problems count toward progress, XP and class totals exactly like the same problems outside a session. The **Quick review** asks a few typed final answers on skills finished before (in practice after a save code from an earlier day is loaded: as the session's first step, or as a card beside the code): "Still got it." makes the skill fresh today and earns 2 XP; a miss shows the worked lines with their move names, marks the skill "ready for a refresh" and brings one more problem of it back at the end. Done never goes back, and "Not today" is always there. For the teacher, the short card's second item is the exit question's result as first checked, the session's skill is on the recheck list, and one private line ("very sure, but the exit question needs another look") shows in the tutor view only. Every number is in the `session` section of `src/steps-config.js` and the `review` section of `src/tree-config.js`; everything works by keyboard, at 320 px and in Spanish; nothing is stored or sent.
+**The quick check-up (step N, now the default).** The check-up a new student sees is short: "Show what you already
+know, so you can skip it. About 5 minutes." One card per screen names a skill in one sentence with a sample problem
+and three buttons, **I can do this**, **Not sure** and **New to me**; "I can do this" opens one question (at most 6
+questions and 10 cards). Every region ends with the same line, "Got it. We'll work on this one together.", so nothing
+is given away. The done screen marks the skills found as done, names the skill to begin with ("Your starting point:
+…") over one big **Start today's session** button (at most 3 starting points are marked on the tree, each labeled
+"Your starting point"; the first is "Next on your path"), plus **Show your teacher**, whose card gets a check-up row
+and one line to copy onto a group sheet. A region check (a quiet offer in a region's header, or "Check this region" in
+a skill's panel) runs the same cards on one region. The 17-question check-up above stays in the tutor view as "Full
+check-up". In Spanish it is a "revisión rápida".
 
-**Regents practice (six improvements, Part 3).** Once 8 skills are done, a **Regents practice** button under the "Regents ready" bar on the skill tree tab starts a short set of our own questions in the format of the Regents Examination in Algebra I: 6 multiple-choice questions, 2 two-credit questions and 1 four-credit question where the student shows work (every third set has a six-credit question instead), with at least one done on the grid and the topics in the exam's own mix. The button shows the real number of questions ("9 questions"), never minutes, and nothing is timed. A set draws from skills the student has finished or is working on; **Mix in every topic** adds the rest. In a multiple-choice question each of the three other choices is the answer a real common mistake leads to, checked by the math engine; after a pick that is not right the page names the slip and asks that mistake's guiding question, and only a right first pick earns the credits, as on the exam. Shown work goes on the usual sheet with all the usual checking, and after each Check one sentence says how the work would likely earn credit ("On the Regents, this would earn 1 of 2 credits. Fix line 3 to earn both."), following the General Rules of NYSED's June 2026 Rating Guide: 1 credit off for each computational, rounding or graphing error, half credit for one conceptual error, 1 credit for an answer with no work, and each question's own rubric for correct work that stops early. An explanation the app can't check is shown apart as "Your teacher checks this" and never counted as earned or lost. A **formula sheet** (our own layout of the 23 formulas and facts on NYSED's reference sheet, in English and Spanish) is a toggle with every question (after the choices and buttons, or under the work, so the question comes first) and in the toolbox, and one line says a graphing calculator may be used. The end screen shows the questions that earned credit, the skills to practice (each opens on the tree), "You earned 8 of 20 credits. On recent Regents, about 1 in 3 credits was enough to pass." and credits by part behind **See credits by part**; never a scale score. The teacher's card stays five items; one clause under "Details" and the tutor view's rows carry the set. 538 questions from 177 templates, all original (nothing is copied from a released exam). [`docs/regents-practice.md`](docs/regents-practice.md) is the page for a teacher: the sources, the credit rules, the error-type table to confirm and what to check by hand.
+**The save code (T4).** Nothing is saved anywhere, so the Skill tree tab shows a short **save code** the student writes down or photographs, like `0H60-00CG-0000-042M-V153-4J0J-W2MB-GKN`. Typing it in next time brings the tree back. It holds only which skills are done, how fresh each one is, the day it was made, XP, the streak, freeze days and abilities: no name and no work (`docs/privacy/privacy-review.md`). A typo is caught, and a lost code can be rebuilt with the check-up.
+
+**The game layer (T5).** Under the tree (the check-up and the tree come first on the tab; the rocket bar, the quest,
+the missions, the save code and the toolbox follow, in that order by keyboard too): XP, a day streak with freeze days,
+**Regents ready** (the share of the Algebra 1 Regents the done skills cover, weighted by how much each topic counts on
+the exam: NYSED's Educator Guide, Next Generation, October 2023), a rocket that gains a part as skills get done, and
+**Next on your path**. A **daily quest** (two problems of the next skill and one refresh; since "Today's session"
+exists, the session is today's quest and finishing it finishes the quest), **missions** (an original Regents-style
+boss problem at the end of six of the eleven branches; solving it with no hints is a launch), and a **toolbox** of 8
+abilities, each earned with one skill (like *Zero pairs* or *Check with a number*). XP comes from attempts, fixing
+your own mistakes, solved problems, finished skills, the quest and launches. A problem solved on your own earns the
+full amount (10 XP) and one solved with help a smaller one (4 XP), never zero; the line under "You solved it" says
+which ("Solved on your own: +10 XP."), the bar under the tree says the two amounts, and nothing is ever taken away
+(Algebra 1 plan, Part 2, item 5). The rocket's small upgrades count a solve with help at half a problem
+(`helpedWeight` in `src/tree-config.js`); the save code carries one count of problems solved, so after a code is
+loaded its solves count fully and only this visit's helped solves are weighted. A skill that opens gets a short
+animation (none with reduced motion, no sound). Solo only; everything is in `src/tree-config.js`.
+
+**In Spanish (T6)** the whole tab is in Spanish: every skill's name and description (`data/skills-es.json`), the branches, nicknames, abilities, the check-up, the save code and the game words. Only the tutor view and the map review for teachers stay English, like the teacher view. Nothing is saved: progress lasts for the visit.
+
+**Algebra 1 plan, Part 2 (the tree as the spine).** A **teacher hand-off card** behind **Show your teacher** in the
+session summary (and always in the Tutor view): one English row per tree node touched this visit (solved alone and
+with help, the mistakes that came up and how many were fixed alone, the deepest hint rung, full solutions, flags such
+as the same mistake three times, rapid hint clicks, a foundation-skill slip on a later node or a stuck skill, and one
+suggested teacher move from a table in `src/tree-config.js`), plus "Recheck on paper another day" for the skills
+finished today by practice, the check-up or the unlock check (never a skill loaded from a save code); no names, no
+work, no dates, nothing stored or sent. **Which move comes first?**, its own topic on the Practice tab (and a box on
+three node panels): ten equations sorted by their first move with three labelled choices, any legal first move
+accepted and the recommended one marked, a two-option reason, then 2 to 4 mixed equations where the student picks the
+move before line 1 (never help); it opens after one solve each of "Combine like terms first" and "Variables on both
+sides" (a solve reached through the full worked solution doesn't count), or once both are done. The **same pan vs both
+pans balance**: two still frames, before and after one move, for a term taken away inside one side (the student's own
+line tips the scale; the like terms slid together keep it level, with no total written), under the two node panels and
+at "What's next?" level 3; positive quantities only; shown by itself twice a visit, then behind a button. **Rewards**:
+a solve on your own earns 10 XP and one with help 4, never zero and nothing ever taken away, the line under "You
+solved it" says which, and the rocket counts a helped solve at half a problem.
+
+**Reading help and "Find the mistake" (six improvements, Part 1).** **Find the mistake** is its own topic on the
+Practice tab and a box in each skill's drawer on the tree, for a skill the student has practiced: "Here is a student's
+work." (a practice problem's sample work with its planted slip, never a real student's) with numbered lines. The
+student taps the line with the first slip, chooses what happened from three choices, says in their own words what the
+line should have done (never graded), and writes the corrected line, which the math engine checks; then the slip line
+and the corrected line show side by side with the name of the move, and **Try one like it** opens one fresh problem
+with the same move. "Spotted it" and 3 XP come only when the first tap was the slip line; a round never counts toward
+finishing a skill. 474 problems in 85 skills are offered today. **Read aloud**: one speaker button per card (the
+problem, the coach box's newest hint, a worked example, the check-up card, the Find the mistake sheet) reads the words
+that card shows, with math turned into words first ("3x² − 5 ≤ 7" is read "3 x squared minus 5 is less than or equal
+to 7"), only on a press, and only with a voice that is on the device; with no such voice there is no button and one
+line says why. **Math words you can tap**: a math word in a problem, a story, a hint or a skill's description has a
+dotted underline the first time it is written; a tap opens a small card with its meaning and a tiny example (46 words,
+English and Spanish), and the example is left off when it could give away the open problem's answer. The card behind
+**Show your teacher** is short now: at most five items (finished alone and with help, the exit question of "Today's
+session", the one skill that most needs the teacher with a move to try, mistakes that came up twice or more, and what
+to recheck on paper), with everything else under **Details**. Everything works by keyboard, at 320 px and in Spanish;
+nothing is stored or sent.
+
+**A short review and "Today's session" (six improvements, Part 2).** Each tab has one big start button: the check-up
+for a new student, then **Start today's session** (at the top of Practice and on the tree's world map; the quest box
+and "Next on your path" open it too). A session is ready-made, on one skill (the check-up's first starting point that
+is not done, else the next skill on the path), with a progress line and no timer: a short **review** when a finished
+skill is a day old or more, one **worked example**, **4 practice problems** from easy to harder with all the usual
+help (for a skill never tried, line 1 of the first one is done for the student), one problem **mixed in** from a
+related skill that is already done, and then **One more on your own**: a new problem with "How sure are you about this
+answer?" asked before Check and no hints, examples, pictures, coach or Find the mistake until its first Check, which
+decides and stays as first checked. The closing screen shows what was practiced and one sentence about the last
+problem, never a count. **Stop for now** keeps the place for the visit. Session problems count toward progress, XP and
+class totals exactly like the same problems outside a session. The **Quick review** asks a few typed final answers on
+skills finished before (in practice after a save code from an earlier day is loaded: as the session's first step, or
+as a card beside the code): "Still got it." makes the skill fresh today and earns 2 XP; a miss shows the worked lines
+with their move names, marks the skill "ready for a refresh" and brings one more problem of it back at the end. Done
+never goes back, and "Not today" is always there. For the teacher, the short card's second item is the exit question's
+result as first checked, the session's skill is on the recheck list, and one private line ("very sure, but the exit
+question needs another look") shows in the tutor view only. Every number is in the `session` section of
+`src/steps-config.js` and the `review` section of `src/tree-config.js`; everything works by keyboard, at 320 px and in
+Spanish; nothing is stored or sent.
+
+**Regents practice (six improvements, Part 3).** Once 8 skills are done, a **Regents practice** button under the
+"Regents ready" bar on the skill tree tab starts a short set of our own questions in the format of the Regents
+Examination in Algebra I: 6 multiple-choice questions, 2 two-credit questions and 1 four-credit question where the
+student shows work (every third set has a six-credit question instead), with at least one done on the grid and the
+topics in the exam's own mix. The button shows the real number of questions ("9 questions"), never minutes, and
+nothing is timed. A set draws from skills the student has finished or is working on; **Mix in every topic** adds the
+rest. In a multiple-choice question each of the three other choices is the answer a real common mistake leads to,
+checked by the math engine; after a pick that is not right the page names the slip and asks that mistake's guiding
+question, and only a right first pick earns the credits, as on the exam. Shown work goes on the usual sheet with all
+the usual checking, and after each Check one sentence says how the work would likely earn credit ("On the Regents,
+this would earn 1 of 2 credits. Fix line 3 to earn both."), following the General Rules of NYSED's June 2026 Rating
+Guide: 1 credit off for each computational, rounding or graphing error, half credit for one conceptual error, 1 credit
+for an answer with no work, and each question's own rubric for correct work that stops early. An explanation the app
+can't check is shown apart as "Your teacher checks this" and never counted as earned or lost. A **formula sheet** (our
+own layout of the 23 formulas and facts on NYSED's reference sheet, in English and Spanish) is a toggle with every
+question (after the choices and buttons, or under the work, so the question comes first) and in the toolbox, and one
+line says a graphing calculator may be used. The end screen shows the questions that earned credit, the skills to
+practice (each opens on the tree), "You earned 8 of 20 credits. On recent Regents, about 1 in 3 credits was enough to
+pass." and credits by part behind **See credits by part**; never a scale score. The teacher's card stays five items;
+one clause under "Details" and the tutor view's rows carry the set. 538 questions from 177 templates, all original
+(nothing is copied from a released exam). [`docs/regents-practice.md`](docs/regents-practice.md) is the page for a
+teacher: the sources, the credit rules, the error-type table to confirm and what to check by hand.
 
 The page works in English and Spanish. The **Español / English** button at the top switches languages. The page opens in the browser's language, or in the one named by `?lang=es` or `?lang=en`. The choice is not saved. The AI coach answers in the chosen language, and problems can be typed in Spanish ("Resuelve 3x − 7 = 11", "Combina los términos semejantes: 3x + 5 − x + 2"). The teacher view stays in English.
 
@@ -54,7 +220,16 @@ typed lines ──────────────────────�
           AI worked example ─► every step re-checked by the math engine ─► shown
 ```
 
-- **The math engine is the authority.** Equations and inequalities are compared by their solution sets; expressions by their value at many x; in a system of two equations, each line must follow from the two equations (a combination of them). It recognizes common slips by re-applying known buggy rules to the previous line: distributing to only one term, sign errors with negatives, moving a term without changing its sign, dividing only one term, the wrong inverse operation, not flipping an inequality, squaring a sum term by term, factoring signs, losing a solution, forgetting the ±, quadratic-formula slips (−b² for b², b for −b, a sign slip in b² − 4ac, dividing only part of the top by 2a), adding to one side only when completing the square, and more. Radical answers must be in simplest radical form. In a word problem, the student's first line is checked against a hidden equation for the story (any equation with the same solutions counts), with its own slips: starting amount and rate swapped, adding instead of multiplying, the rate instead of the growth factor, the wrong operation, and "at least" / "at most".
+- **The math engine is the authority.** Equations and inequalities are compared by their solution sets; expressions by
+  their value at many x; in a system of two equations, each line must follow from the two equations (a combination of
+  them). It recognizes common slips by re-applying known buggy rules to the previous line: distributing to only one
+  term, sign errors with negatives, moving a term without changing its sign, dividing only one term, the wrong inverse
+  operation, not flipping an inequality, squaring a sum term by term, factoring signs, losing a solution, forgetting
+  the ±, quadratic-formula slips (−b² for b², b for −b, a sign slip in b² − 4ac, dividing only part of the top by 2a),
+  adding to one side only when completing the square, and more. Radical answers must be in simplest radical form. In a
+  word problem, the student's first line is checked against a hidden equation for the story (any equation with the
+  same solutions counts), with its own slips: starting amount and rate swapped, adding instead of multiplying, the
+  rate instead of the growth factor, the wrong operation, and "at least" / "at most".
 - **The pictures follow the engine.** In explore mode every line the pictures write comes from `StepCheck.rewrite()`, is checked with `check()` before it goes on the sheet, and is then checked again like any typed line. Every picture is drawn from the engine's own reading of the line (`StepCheck.terms()`), so it can't show something different from what was written. A picture card for a flagged mistake draws only the line the student got right, as written; its flip demo is a different group with other numbers that `check()` and `leakCheck()` vouch for, like an AI worked example; and Node and browser tests scan every word, label and aria label of every card, in English and Spanish, against the corrected line, the totals and the answer.
 - **The AI only works with words and pictures.** It reads photos and writes hints. Prompts mark the real answer as secret, every hint passes `leakCheck()`, and every example passes `verifyExample()`.
 - **Built-in hints** cover every mistake type, so the page still works with no AI.
@@ -121,8 +296,15 @@ npm test             # math engine: the step cases (1,573 today, see test/REPORT
                      #   and the pictures and explore mode tests
                      #   and the coach server tests (Anthropic API mocked, no key needed)
 npm run serve        # the page plus the AI coach on http://127.0.0.1:3000 (see "AI coach server")
-npm run check        # build + engine tests + browser tests (needs: npx playwright install chromium)
+npm run check        # build + engine tests + browser tests (needs: npx playwright install chromium; about 15 min)
+npm run test:e2e     # build + browser tests only
+E2E_ONLY=find node test/e2e.js   # one browser section alone (seconds to a few minutes; build first)
 ```
+
+`E2E_ONLY=<name>` runs one section of the browser tests. The sections are `aria`, `both`, `explorer`, `find`, `gloss`,
+`handoff`, `own`, `quick`, `regents`, `review`, `session`, `size`, `speak`, `used` and `usedcredit`, plus `fixes`
+(every fix of the November 2026 review) and its parts `fixes-…`. The list that counts is the `E2E_ONLY ===` lines
+near the end of `test/e2e.js`. Checks with no section name of their own run only with the whole file.
 
 Open `dist/standalone.html` in a browser to try it without the AI coach (it needs internet for math.js and fonts). Open `dist/pictures-dev.html` the same way to review the pictures for like terms (add `?lang=es` for Spanish labels).
 
@@ -164,7 +346,34 @@ The live numbers are in [`test/REPORT.md`](test/REPORT.md), which `npm test` rew
 - Page size after Part 2 of the six improvements, November 12, 2026 (`test/size.js`): `dist/standalone.html` was 4,092.3 KB raw and 1,030.3 KB gzipped (3,913.8 KB and 980.0 KB after Part 1; 3,678.7 KB and 912.4 KB before it); the test fails at more than 50 KB over the recorded size. Today's size is in "Limits of this prototype" below
 - Browser tests, November 12, 2026 (six improvements, Part 2): 1,996 checks, with the Quick review (the card beside a loaded save code, a right answer, a miss with its worked lines and the redo, "Not today", nothing typed left in the page's memory, nothing sent) and Today's session (the one start button, a whole session by keyboard only, the last question with no help until its first Check, Stop for now and Keep going, the closing screen, the teacher card's exit result, the same solves inside and outside a session giving the same progress and class messages, Spanish at 320 px, dark, forced colors)
 - Browser tests, November 12, 2026 (six improvements, Part 1): 1,732/1,732, with Find the mistake (a round by keyboard only, in Spanish, at 320 px, dark and forced colors, the repeat rule, nothing stored or sent), Read aloud (a stand-in for the browser's speech whose default voice is not on the device: never used), the math words (open and close by keyboard and mouse, the example held back, words on neighbouring lines) and the short teacher card (five items or fewer at 320 px)
-- Browser tests, October 31, 2026 (Algebra 1 plan, Part 2): 873/873, including the teacher hand-off card (open by keyboard, one row per node, no student input in its text, the tutor view's copy and node marker), "Which move comes first?" (locked then unlocked, the sort by keyboard only, mixed practice with the move picked before line 1 and the solve counting as on your own, 320 px, forced colors), the check-up's probe question, the same-pan balance in the coach box and under a node (frames, no total, the fade to a button, reduced motion, forced colors), the XP words for a solve alone and with help, the done rule's progress line and notes, a stuck skill's smaller-step message, tree marks and warm-up offer with no lockout, Dulce's line named as combining terms on one side with the multi-step example at hint 3, the "On your tree" strip and "Came up this visit" on a node, the level-3 example of the problem's own skill, the five-level hint ladder by keyboard (the solve after it counts as with help), the warm-up's retry, answer and "Show me how" paths, the tree tab's order and no text under 12 px, the second Watch picture, the unlock check on a locked skill (pass, the gap named, a retake, Spanish on a phone), the rocket (its words, the journey map, the next upgrade, a launch), every skill shown in Spanish, the game layer (XP, the streak, a launch, the toolbox, the unlock animation), the save code (copy, a typo caught, loading it in a new visit), the check-up (by keyboard, an answer it can't read, every answer right, "Not sure yet", "Stop for now", Spanish, phone), progress on the skill tree (practice to tree and back, the done rule, working on it, the tutor view and unlock), the skill tree tab (every skill and line once, keyboard only, the details panel, the map review, work and scroll position kept across tabs, no page scroll sideways at 320, 390 and 1280 px, Spanish, dark, forced colors, `dist/standalone.html`), the teacher view's skills for a typed problem (Step 10), a full flow in Spanish, a teacher making a class while students practice, the pictures dev page (every named expression typed in, contrast in light and dark, forced colors, label geometry with the real fonts), "Explore with pictures" (full flows by mouse and by keyboard only, a checked line per zero pair, guess feedback, hints and breaks with a fake clock, quick checks, the why question with the AI mock and offline, Spanish, teacher-view rows, nothing stored or sent, tap targets at phone width, contrast, forced colors, reduced motion) and the picture cards for mistakes (the card before any hint for each picture kind, "I'd like a hint" and the ladder by keyboard with focus moving to each new hint, the flip demo, the "Yes" after a real fix only, the read-only card while the line is edited, a leak scan of the box text and every aria label, nothing read twice, the AI mock told what the picture said, Spanish, phone width and rotation, dark, forced colors, reduced motion, class bodies with five fields only). They run with no AI coach, a mock Claude page, and the coach server (API mocked), at phone and desktop widths
+- Browser tests, October 31, 2026 (Algebra 1 plan, Part 2): 873/873, including the teacher hand-off card (open by
+  keyboard, one row per node, no student input in its text, the tutor view's copy and node marker), "Which move comes
+  first?" (locked then unlocked, the sort by keyboard only, mixed practice with the move picked before line 1 and the
+  solve counting as on your own, 320 px, forced colors), the check-up's probe question, the same-pan balance in the
+  coach box and under a node (frames, no total, the fade to a button, reduced motion, forced colors), the XP words for
+  a solve alone and with help, the done rule's progress line and notes, a stuck skill's smaller-step message, tree
+  marks and warm-up offer with no lockout, Dulce's line named as combining terms on one side with the multi-step
+  example at hint 3, the "On your tree" strip and "Came up this visit" on a node, the level-3 example of the problem's
+  own skill, the five-level hint ladder by keyboard (the solve after it counts as with help), the warm-up's retry,
+  answer and "Show me how" paths, the tree tab's order and no text under 12 px, the second Watch picture, the unlock
+  check on a locked skill (pass, the gap named, a retake, Spanish on a phone), the rocket (its words, the journey map,
+  the next upgrade, a launch), every skill shown in Spanish, the game layer (XP, the streak, a launch, the toolbox,
+  the unlock animation), the save code (copy, a typo caught, loading it in a new visit), the check-up (by keyboard, an
+  answer it can't read, every answer right, "Not sure yet", "Stop for now", Spanish, phone), progress on the skill
+  tree (practice to tree and back, the done rule, working on it, the tutor view and unlock), the skill tree tab (every
+  skill and line once, keyboard only, the details panel, the map review, work and scroll position kept across tabs, no
+  page scroll sideways at 320, 390 and 1280 px, Spanish, dark, forced colors, `dist/standalone.html`), the teacher
+  view's skills for a typed problem (Step 10), a full flow in Spanish, a teacher making a class while students
+  practice, the pictures dev page (every named expression typed in, contrast in light and dark, forced colors, label
+  geometry with the real fonts), "Explore with pictures" (full flows by mouse and by keyboard only, a checked line per
+  zero pair, guess feedback, hints and breaks with a fake clock, quick checks, the why question with the AI mock and
+  offline, Spanish, teacher-view rows, nothing stored or sent, tap targets at phone width, contrast, forced colors,
+  reduced motion) and the picture cards for mistakes (the card before any hint for each picture kind, "I'd like a
+  hint" and the ladder by keyboard with focus moving to each new hint, the flip demo, the "Yes" after a real fix only,
+  the read-only card while the line is edited, a leak scan of the box text and every aria label, nothing read twice,
+  the AI mock told what the picture said, Spanish, phone width and rotation, dark, forced colors, reduced motion,
+  class bodies with five fields only). They run with no AI coach, a mock Claude page, and the coach server (API
+  mocked), at phone and desktop widths
 - Regents practice (`test/regents.js`, `test/regents-items.js`): 538 questions from 177 templates (370 multiple choice, 108 two-credit, 47 four-credit, 13 six-credit; 36 on the grid, 12 calculator questions), each finished by the engine; 1,110 wrong choices each flagged and named as its catalog mistake; 411 planted slips each earning the credit its rubric states; the credit rules on hand cases at every level of 2, 4 and 6 credits; 500 sets with 9 questions and one on the grid each, the six-credit question on every third; no question sharing a run of words with the June 2026 exam (hashes only); the pass line 29 / 29 / 29 / 28 / 29 / 29 of 82 from six conversion charts: 2,002 and 20,739 checks
 - Page size after Part 3 of the six improvements, November 13, 2026 (`test/size.js`): `dist/standalone.html` was 4,653.0 KB raw and 1,116.0 KB gzipped (4,083.3 KB and 1,027.1 KB before it); the questions were 445 KB of it (54 KB gzipped)
 - Browser tests, November 13, 2026 (six improvements, Part 4, screen readers): 2,333/2,333. 70 of them are the screen-reader section (`E2E_ONLY=aria`): 22 recorded snapshots over 8 flows, each one the same on five runs in a row; the page's headings never skip a level at any of them; one check for each of the six things the first reading fixed; and the checklist for a person (`docs/screen-reader-checklist.md`) names every snapshot, quotes only words the page says (207 phrases), and its save code still loads. After the review of this step: the snapshots are taken on a page with a device voice (mocked), so the "Read … aloud" buttons are in them; a line that is edited after a check says "Not checked yet" to a screen reader, as the dimmed mark says to the eye; and two steps of the checklist that could not be followed as written (4.5 and R.6) are now driven on the page the way the sheet says. Nobody has run the checklist with a real screen reader yet.
@@ -336,4 +545,19 @@ An older browser does not get a blank page. It gets the page's title and one pla
 
 ## Privacy
 
-The page stores no student work. Practice with made-up work only; don't upload names or personal details. The browser stores only the teacher-view toggle. Explore with pictures keeps its record (taps, guesses, quick checks, the why question) only in the open page for the in-page teacher view; nothing is stored or sent. The picture cards for mistakes add nothing: which picture showed, whether the flip or a hint was pressed and whether the line was fixed live only in the open page's teacher view. Find the mistake keeps ids, counts and yes / no for the visit (the student's own words and typed line are dropped when the round ends) and sends nothing. Read aloud speaks only with a voice the browser reports as being on the device, so the words stay on the device (that report is the browser's own; the app cannot check it), and keeps no record. The math words keep no record of what was tapped. The Quick review and Today's session keep skill and problem ids, counts and yes / no for the visit (a typed review answer only while it is on screen) and send nothing of their own: a review question never reaches the class totals, and a session problem sends the same five-field message it would send outside a session. The page's data is packed inside the one file and unpacked by the browser itself: nothing is fetched, stored or sent for it. The AI coach quality check is run by the owner and sends the model only hand-written slips, never a student's work. On the coach server, class totals are counts per class code (no names, no student work, nothing that tells students apart), deleted after 30 days. See [`docs/privacy/privacy-review.md`](docs/privacy/privacy-review.md). A version for real students needs a data-privacy agreement under NY Education Law 2-d (template in [`docs/privacy/`](docs/privacy/)), plus FERPA and COPPA compliance.
+The page stores no student work. Practice with made-up work only; don't upload names or personal details. The browser
+stores only the teacher-view toggle. Explore with pictures keeps its record (taps, guesses, quick checks, the why
+question) only in the open page for the in-page teacher view; nothing is stored or sent. The picture cards for
+mistakes add nothing: which picture showed, whether the flip or a hint was pressed and whether the line was fixed live
+only in the open page's teacher view. Find the mistake keeps ids, counts and yes / no for the visit (the student's own
+words and typed line are dropped when the round ends) and sends nothing. Read aloud speaks only with a voice the
+browser reports as being on the device, so the words stay on the device (that report is the browser's own; the app
+cannot check it), and keeps no record. The math words keep no record of what was tapped. The Quick review and Today's
+session keep skill and problem ids, counts and yes / no for the visit (a typed review answer only while it is on
+screen) and send nothing of their own: a review question never reaches the class totals, and a session problem sends
+the same five-field message it would send outside a session. The page's data is packed inside the one file and
+unpacked by the browser itself: nothing is fetched, stored or sent for it. The AI coach quality check is run by the
+owner and sends the model only hand-written slips, never a student's work. On the coach server, class totals are
+counts per class code (no names, no student work, nothing that tells students apart), deleted after 30 days. See
+[`docs/privacy/privacy-review.md`](docs/privacy/privacy-review.md). A version for real students needs a data-privacy
+agreement under NY Education Law 2-d (template in [`docs/privacy/`](docs/privacy/)), plus FERPA and COPPA compliance.
