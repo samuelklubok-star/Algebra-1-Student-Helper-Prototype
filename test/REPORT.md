@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1371
-  First wrong step found in the right place: 1371/1371 (100%)
-  Finished / unfinished state correct: 1371/1371 (100%)
-  Mistake type detected (where specified): 452/452 (100%)
-  Cases fully passing: 1371/1371 (100%)
+Step cases: 1377
+  First wrong step found in the right place: 1377/1377 (100%)
+  Finished / unfinished state correct: 1377/1377 (100%)
+  Mistake type detected (where specified): 454/454 (100%)
+  Cases fully passing: 1377/1377 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1395,6 +1395,12 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV60 | linear | no solution: a number too big for the checker (1e309) is not an answer | line 1 | line 1 (wrong) |  | pass |
 | RV61 | linear | no solution: a bare 5/0 as the last line is read as x = 5/0 | line 1 | line 1 (wrong) |  | pass |
 | RV62 | rational | guard: a side with x and a division by it (3/x = 1) is still read | none | none (complete) |  | pass |
+| RV63 | vertex | a true chain for the vertex x (x = 4/2 = 2) is right work | none | none (complete) |  | pass |
+| RV64 | vertex | a chain with the sign of -b flipped is a vertex-x slip, not an equals sign that does not belong | line 1 | line 1 (wrong) | sign | pass |
+| RV65 | vertex | the formula line x = -b/2a = 4/2 = 2 is read as a chain | none | none (complete) |  | pass |
+| RV66 | vertex | the formula line with parentheses, x = -b/(2a) = 4/2 = 2 | none | none (complete) |  | pass |
+| RV67 | vertex | a chain with a false link (x = 4/2 = 3) is false arithmetic | line 1 | line 1 (wrong) |  | pass |
+| RV68 | vertex | vertex form: a true chain for h (x = 6/2 = 3) is right work | none | none (complete) |  | pass |
 
 ## Answer-leak guard
 

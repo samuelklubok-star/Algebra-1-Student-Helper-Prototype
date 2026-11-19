@@ -8392,11 +8392,24 @@
         else { j = { status: 'ok' }; if (pr.x !== undefined) gotPoint = true; if (pr.word) gotWord = true; }
       } else {
         // x = …, y = … (h = …, k = …) with a number expression: one coordinate at a time
-        var st = vfStrip(raw, P), L1 = parseLine(norm0), coord = null, lin = null, call = vpCall(raw, P);
+        // the formula's head ("x = −b/2a = 4/2 = 2", "x = −b/(2a) = …") is taken off, as the graph checker does
+        var normC = norm0, fh = /^\s*([a-z])\s*=\s*-\s*b\s*\/\s*(?:\(\s*2\s*\*?\s*a\s*\)|2\s*\*?\s*a)\s*=(?!=)/i.exec(norm0);
+        if (fh && v !== 'a' && v !== 'b' && (fh[1].toLowerCase() === v || fh[1].toLowerCase() === 'h')) normC = fh[1] + ' =' + norm0.slice(fh[0].length);
+        var st = vfStrip(raw, P), L1 = parseLine(normC), coord = null, lin = null, call = vpCall(raw, P), chainFalse = false;
         if (!L1.error && L1.kind === 'statement' && !L1.special && L1.parts.length === 1 && L1.parts[0].sides.length === 2 && isEquationOnly(L1)) {
           var s0 = L1.parts[0].sides[0], s1 = L1.parts[0].sides[1];
           if (s0.node.isSymbolNode && !s1.vars.length) coord = { letter: s0.node.name, val: evalAt(s1, 0), plain: isSimpleNumber(s1.node) };
           else if (s1.node.isSymbolNode && !s0.vars.length) coord = { letter: s1.node.name, val: evalAt(s0, 0), plain: isSimpleNumber(s0.node) };
+        }
+        // one coordinate as a chain of numbers ("x = 4/2 = 2"): every link equal names the last one, a false link is
+        // false arithmetic
+        if (!coord && !L1.error && L1.kind === 'statement' && !L1.special && L1.parts.length === 1 && L1.parts[0].sides.length > 2 && isEquationOnly(L1) &&
+            L1.parts[0].sides[0].node.isSymbolNode && L1.parts[0].sides.slice(1).every(function (sd) { return !sd.vars.length; })) {
+          var cs = L1.parts[0].sides, cl = cs[0].node.name, cv = cs.slice(1).map(function (sd) { return evalAt(sd, 0); });
+          if ([v, 'h', y, 'k'].indexOf(cl) >= 0 && cv.every(isFinite)) {
+            if (cv.some(function (z) { return !near(z, cv[0], 1e-9); })) chainFalse = true;
+            else coord = { letter: cl, val: cv[cv.length - 1], plain: isSimpleNumber(cs[cs.length - 1].node) };
+          }
         }
         // an equation in x alone of the first degree ("x − 3 = 0": the x that makes the parentheses zero) names x
         if (!coord && !L1.error && L1.kind === 'statement' && !L1.special && L1.parts.length === 1 && L1.parts[0].sides.length === 2 && isEquationOnly(L1) &&
@@ -8408,7 +8421,10 @@
             if (!hi && !near(d1, 0, 1e-12)) lin = cleanNum(-d0 / d1);
           }
         }
-        if (call) {
+        if (chainFalse) {
+          r.normalized = norm0;
+          j = { status: 'wrong', reason: 'false-arithmetic', diag: { tags: [], facts: {} } };
+        } else if (call) {
           // f(3) = 9 − 18 + 5: the function's value at a number (at h it is the vertex's y)
           r.normalized = norm0;
           if (near(call.arg, P.h, 1e-9)) {

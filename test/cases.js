@@ -1529,6 +1529,12 @@ module.exports = {
     { id: 'RV60', group: 'linear', note: 'no solution: a number too big for the checker (1e309) is not an answer', problem: 'Solve 3x + 1 = 3x + 5', lines: ['x = 1e309'], expect: { firstWrong: 0, state: 'wrong', reason: 'undefined-value' } },
     { id: 'RV61', group: 'linear', note: 'no solution: a bare 5/0 as the last line is read as x = 5/0', problem: 'Solve 3x + 1 = 3x + 5', lines: ['5/0'], expect: { firstWrong: 0, state: 'wrong', reason: 'undefined-value' } },
     { id: 'RV62', group: 'rational', note: 'guard: a side with x and a division by it (3/x = 1) is still read', problem: 'Solve 3/x + 1 = 2', lines: ['3/x = 1', 'x = 3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV63', group: 'vertex', note: 'a true chain for the vertex x (x = 4/2 = 2) is right work', problem: 'Find the vertex of y = x^2 - 4x + 7', lines: ['x = 4/2 = 2', '(2, 3)'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV64', group: 'vertex', note: 'a chain with the sign of -b flipped is a vertex-x slip, not an equals sign that does not belong', problem: 'Find the vertex of y = x^2 - 4x + 7', lines: ['x = -4/2 = -2'], expect: { firstWrong: 0, state: 'wrong', reason: 'vertex-x', tags: ['sign'], notTags: ['changed-type'] } },
+    { id: 'RV65', group: 'vertex', note: 'the formula line x = -b/2a = 4/2 = 2 is read as a chain', problem: 'Find the vertex of y = x^2 - 4x + 7', lines: ['x = -b/2a = 4/2 = 2', '(2, 3)'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV66', group: 'vertex', note: 'the formula line with parentheses, x = -b/(2a) = 4/2 = 2', problem: 'Find the vertex of y = x^2 - 4x + 7', lines: ['x = -b/(2a) = 4/2 = 2', '(2, 3)'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV67', group: 'vertex', note: 'a chain with a false link (x = 4/2 = 3) is false arithmetic', problem: 'Find the vertex of y = x^2 - 4x + 7', lines: ['x = 4/2 = 3'], expect: { firstWrong: 0, state: 'wrong', reason: 'false-arithmetic' } },
+    { id: 'RV68', group: 'vertex', note: 'vertex form: a true chain for h (x = 6/2 = 3) is right work', problem: 'Find the vertex of y = 2(x - 3)^2 + 2', lines: ['x = 6/2 = 3', '(3, 2)'], expect: { firstWrong: -1, state: 'complete' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).
