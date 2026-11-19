@@ -1044,7 +1044,10 @@
     // says what a solve earns; {n}, {alone}, {help} come from the `game.xp` section of src/tree-config.js
     'game-xp-alone': 'Solved on your own: +{n} XP.',
     'game-xp-help': 'Solved with help: +{n} XP. Help is never taken away.',
+    'game-xp-try': 'Your first Check of this problem: +{n} XP.',
+    'game-xp-fixed': 'Lines you fixed on your own: +{n} XP.',
     'hud-xp-note': 'On your own +{alone}, with help +{help}. Nothing is ever taken away.',
+    'hud-xp-more': 'First Check of a problem +{attempt}, a line fixed on your own +{fixed}. A skill done +{skill}, today’s quest +{quest}, a mission +{launch}.',
     // naming the skills (Part B): after a problem of their own, the student names the skill of each step on the tree
     // ({p} and {n}: the two line numbers), then the whole problem; the feedback for each pick (src/steps.js compareSkills:
     // match, close, different, extra, not sure) and the missed skills; nm-what-* says what each move of data/moves.json does
@@ -2445,7 +2448,10 @@
     // rewards (Part 2, item 5): the XP line under "You solved it" and the bar under the tree
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
     'game-xp-help': 'Resuelto con ayuda: +{n} XP. La ayuda nunca se quita.',
+    'game-xp-try': 'Tu primera revisión de este problema: +{n} XP.',
+    'game-xp-fixed': 'Líneas que arreglaste por tu cuenta: +{n} XP.',
     'hud-xp-note': 'Por tu cuenta +{alone}, con ayuda +{help}. Nunca se quita nada.',
+    'hud-xp-more': 'Primera revisión de un problema +{attempt}, una línea arreglada por tu cuenta +{fixed}. Una habilidad terminada +{skill}, el reto de hoy +{quest}, una misión +{launch}.',
     // naming the skills (Part B): after a problem of their own, the student names the skill of each step on the tree
     // ({p} and {n}: the two line numbers), then the whole problem; the feedback for each pick (src/steps.js compareSkills:
     // match, close, different, extra, not sure) and the missed skills; nm-what-* says what each move of data/moves.json does

@@ -953,16 +953,18 @@
     if (!opts.auto) { if (!opts.byModel) state.session.checks++; countCheck(r); }
     if (!opts.auto && !opts.byModel && r.ok) ckCheck(r);
     if (!opts.auto) ssOutside();   // "Today's session": a session problem checked while it is stopped
+    // this check fixed the flagged line; with no help asked it earns XP (T5), paid before the solve is counted so the
+    // words under "You solved it" can say it (review 3-3)
+    var fixedNow = r.ok && !opts.auto && state.pending && state.pending.key === key && (r.firstWrong < 0 || r.firstWrong > state.pending.line) &&
+      (r.firstUnreadable < 0 || r.firstUnreadable > state.pending.line);
+    if (fixedNow && state.attempt && !state.attempt.help.some(function (x) { return x.asked; })) state.attempt.xpFixed = (state.attempt.xpFixed || 0) + gameXpGot('fixed');
     if (!opts.auto && r.ok) progressCheck(r, opts);
     rgChecked(r, opts);   // "Regents practice": how this work would likely earn credit
     state.confirm = null;   // a "Yes" picture shows for the one check that fixed the line
     if (r.ok) {
       if (!opts.auto && !opts.byModel) pmCountCheck(key, r);
-      if (state.pending && state.pending.key === key && (r.firstWrong < 0 || r.firstWrong > state.pending.line) &&
-          (r.firstUnreadable < 0 || r.firstUnreadable > state.pending.line) && !opts.auto) {
+      if (fixedNow) {
         state.session.fixed[state.pending.mistake] = (state.session.fixed[state.pending.mistake] || 0) + 1;
-        // fixing a flagged line with no help asked earns XP (T5)
-        if (state.attempt && !state.attempt.help.some(function (x) { return x.asked; })) gameXp('fixed');
         cameUpFixed(state.pending.line);
         hoWarmCleared(state.pending.line);
         pmFixed(r, key);
@@ -4078,7 +4080,7 @@
     if (!A.attempted) { A.attempted = true; progSend({ type: 'attempt', key: progressKey(), skills: skills }); }   // the first check of the problem (item 4a: spacing, the guard)
     if (r.firstWrong >= 0 && !opts.byModel) progSend({ type: 'flagged', key: progressKey(), skills: skills });
     inNoteCheck(r);   // a meaning question: the pick made, and whether the first pick was the key (Part 4, item 14)
-    if (!opts.byModel && !A.xpAttempt) { A.xpAttempt = true; gameXp('attempt'); }
+    if (!opts.byModel && !A.xpAttempt) { A.xpAttempt = true; A.xpTry = gameXpGot('attempt'); }
     if (r.state !== 'complete') return;
     if (clWaits(r)) return;   // a one-word classification counts once its reason is picked (extension 7)
     if (inWaits(r)) return;   // a meaning question counts once the student's own words are saved (Part 4, item 14)
@@ -4108,6 +4110,9 @@
     }
     var R = PG.config.done, clean = !help.some(function (x) { return R.help.indexOf(x.kind) >= 0 && (x.asked || R.autoHelpCounts); });
     var game = gameReady() ? gameSolved(skills, clean, changes) : null;
+    // the XP this problem gave before the solve (the first Check, lines fixed on your own) is said too, so the total
+    // under "You solved it" is what the tree went up by (review 3-3)
+    if (game) { game.tryXp = A.xpTry || 0; game.fixedXp = A.xpFixed || 0; game.xp += game.tryXp + game.fixedXp; }
     var main = skills[0], v = PG.view(tree.cat, tree.prog, main, today());
     state.treeNote = { key: problemKey(), skill: main, view: v, done: changes.filter(function (c) { return c.now === 'done'; }).map(function (c) { return c.id; }),
       opened: changes.filter(function (c) { return c.was === 'locked' && (c.now === 'open' || c.now === 'working'); }).map(function (c) { return c.id; }), game: game };
@@ -4449,6 +4454,8 @@
       // the XP line says why (Part 2, item 5): the solve's own XP, on your own or with help; the total only when more
       // came with it (a skill done, the quest, a launch)
       if (Gn.why) lines.push(t(Gn.why === 'help' ? 'game-xp-help' : 'game-xp-alone', { n: Gn.solveXp }));
+      if (Gn.tryXp) lines.push(t('game-xp-try', { n: Gn.tryXp }));
+      if (Gn.fixedXp) lines.push(t('game-xp-fixed', { n: Gn.fixedXp }));
       if (Gn.xp && Gn.xp !== (Gn.why ? Gn.solveXp : 0)) lines.push(t('game-xp', { n: Gn.xp }));
     }
     if (!lines.length) return;
@@ -5058,6 +5065,7 @@
   function gameWeights() { return tree.weights || (tree.weights = GM.weights(MAP)); }
   function unitOf(id) { var n = treeIndex()[id]; return n ? n.unit : null; }
   function gameXp(kind) { if (gameReady()) tree.meta = GM.xp(tree.meta, kind); }
+  function gameXpGot(kind) { if (!gameReady()) return 0; var x0 = tree.meta.xp; gameXp(kind); return tree.meta.xp - x0; }   // the XP it gave
   function gamePath() { return GM.path(tree.cat.ids, gameWeights(), function (id) { return PG.status(tree.cat, tree.prog, id, today()); }, isStuckId, qcMode() === 'quick' && QK ? qcShownIds() : []); }   // never a stuck skill (item 4a)
   function leastFresh() {
     var best = null, bestDay = null;
@@ -5224,7 +5232,9 @@
     var stats = h('ul', { class: 'hud-stats' },
       h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '★' }), h('strong', { id: 'hud-xp', text: String(tree.meta.xp) }), ' ' + t('hud-xp'),
         // one quiet line (Part 2, item 5): what a solve earns, on your own and with help, from the config; nothing is taken away
-        h('span', { class: 'field-note hud-xp-note', id: 'hud-xp-note', text: t('hud-xp-note', { alone: GM.config.xp.solvedAlone, help: GM.config.xp.solvedWithHelp }) })),
+        h('span', { class: 'field-note hud-xp-note', id: 'hud-xp-note', text: t('hud-xp-note', { alone: GM.config.xp.solvedAlone, help: GM.config.xp.solvedWithHelp }) }),
+        // ... and every other way to earn it (review 3-3), so the number above adds up
+        h('span', { class: 'field-note hud-xp-note', id: 'hud-xp-more', text: t('hud-xp-more', { attempt: GM.config.xp.attempt, fixed: GM.config.xp.fixed, skill: GM.config.xp.skillDone, quest: GM.config.xp.quest, launch: GM.config.xp.launch }) })),
       h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '▲' }), h('strong', { id: 'hud-streak', text: String(streak) }), ' ' + t(streak === 1 ? 'hud-streak-one' : 'hud-streak')),
       h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '❄' }), h('strong', { id: 'hud-freezes', text: String(tree.meta.freezes) }), ' ' + t(tree.meta.freezes === 1 ? 'hud-freezes-one' : 'hud-freezes')));
     var bar = h('div', { class: 'hud-ready' },

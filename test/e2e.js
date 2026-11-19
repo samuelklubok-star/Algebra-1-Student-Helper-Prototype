@@ -7038,6 +7038,29 @@ async function fixes2026Students(browser) {
     ok('fix 4b-3: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 3-3: the XP under "You solved it" adds up to what the tree went up by: the first Check, a line fixed on your own
+  // and the solve are each said, then the total; the bar under the tree names every way to earn XP
+  {
+    const PD = require('../src/problems.js'), p = PD.problems.find((x) => x.id === 'lin-3');
+    const { page, ctx, errors } = await newPage(browser, {});
+    const hud = async () => { await page.click('#view-tab-tree'); const n = Number(await text(page, '#hud-xp')); await page.click('#view-tab-practice'); return n; };
+    const x0 = await hud();
+    await page.click('.problem-btn[data-id="lin-3"]');
+    for (let i = 0; i < p.sample.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, p.sample[i]); }
+    await page.click('#btn-check');
+    const x1 = await hud();
+    for (let i = 0; i < Math.max(p.sample.length, p.solution.length); i++) { if (i >= p.sample.length) await page.click('#btn-add'); await page.fill('#line-' + i, p.solution[i] || ''); }
+    await page.click('#btn-check');
+    const fb = await text(page, '#feedback-body'), x2 = await hud();
+    const m = /\+(\d+) XP in all\./.exec(fb);
+    ok('fix 3-3: a flagged first Check gives the first Check\'s 2 XP (said on the tree\'s bar)', x1 === x0 + 2, x0 + ' -> ' + x1);
+    ok('fix 3-3: the fix and the solve on your own say each part (+10 solved, +2 first Check, +10 fixed) and the total the tree went up by',
+      fb.includes('Solved on your own: +10 XP.') && fb.includes('Your first Check of this problem: +2 XP.') && fb.includes('Lines you fixed on your own: +10 XP.') && !!m && Number(m[1]) === x2 - x0, fb.slice(0, 500) + ' | ' + x0 + ' -> ' + x2);
+    await page.click('#view-tab-tree');
+    ok('fix 3-3: the bar under the tree names every way to earn XP', (await text(page, '#hud-xp-more')) === 'First Check of a problem +2, a line fixed on your own +10. A skill done +100, today’s quest +50, a mission +200.', await text(page, '#hud-xp-more'));
+    ok('fix 3-3: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // content: one block per fix of the "content" group (E2E_ONLY=fixes-content runs it alone)
@@ -12669,8 +12692,8 @@ let browser;
     const rocket5 = (page) => page.evaluate(() => ({ ups: document.querySelectorAll('#tree-hud .rocket .rocket__up').length, words: (document.getElementById('hud-rocket') || {}).textContent || '',
       next: (document.getElementById('hud-rocket-next') || {}).textContent || '' }));
     const LANGS = [
-      { q: '', tag: 'rewards', alone: 'Solved on your own: +10 XP.', help: 'Solved with help: +4 XP. Help is never taken away.', note: 'On your own +10, with help +4. Nothing is ever taken away.', ups0: '0 upgrades', ups1: '1 upgrades', whole: /solve 1 more problem|1 more streak day|today’s quest/ },
-      { q: '?lang=es', tag: 'rewards (es)', alone: 'Resuelto por tu cuenta: +10 XP.', help: 'Resuelto con ayuda: +4 XP. La ayuda nunca se quita.', note: 'Por tu cuenta +10, con ayuda +4. Nunca se quita nada.', ups0: '0 mejoras', ups1: '1 mejoras', whole: /resuelve 1 problema más|1 día más de racha|reto de hoy/ }
+      { q: '', tag: 'rewards', alone: 'Solved on your own: +10 XP.', help: 'Solved with help: +4 XP. Help is never taken away.', note: 'On your own +10, with help +4. Nothing is ever taken away.', try2: 'Your first Check of this problem: +2 XP.', all: (n) => '+' + n + ' XP in all.', ups0: '0 upgrades', ups1: '1 upgrades', whole: /solve 1 more problem|1 more streak day|today’s quest/ },
+      { q: '?lang=es', tag: 'rewards (es)', alone: 'Resuelto por tu cuenta: +10 XP.', help: 'Resuelto con ayuda: +4 XP. La ayuda nunca se quita.', note: 'Por tu cuenta +10, con ayuda +4. Nunca se quita nada.', try2: 'Tu primera revisión de este problema: +2 XP.', all: (n) => '+' + n + ' XP en total.', ups0: '0 mejoras', ups1: '1 mejoras', whole: /resuelve 1 problema más|1 día más de racha|reto de hoy/ }
     ];
     for (const L of LANGS) {
       const { page, ctx, errors } = await newPage(browser, { query: L.q });
@@ -12686,7 +12709,8 @@ let browser;
       await page.click('.problem-btn[data-id="lin-2"]');
       await lines5(page, prob5('lin-2').solution);
       const fbA = await text(page, '#feedback-body');
-      ok(L.tag + ': a clean bank solve says "' + L.alone + '" and no total line', fbA.includes(L.alone) && !fbA.includes(L.help) && !/XP in all|XP en total/.test(fbA), fbA.slice(0, 400));
+      // (review 3-3: the box also says the first Check's XP and the total, so it adds up to what the tree went up by)
+      ok(L.tag + ': a clean bank solve says "' + L.alone + '", the first Check\'s +2 and "+12" in all', fbA.includes(L.alone) && !fbA.includes(L.help) && fbA.includes(L.try2) && fbA.includes(L.all(12)), fbA.slice(0, 400));
       await page.click('#view-tab-tree');
       const xp1 = await hudXp(page);
       ok(L.tag + ': the HUD XP went up by the attempt (2) and the solve on your own (10)', xp1 === xp0 + 12, xp0 + ' -> ' + xp1);
@@ -12698,7 +12722,7 @@ let browser;
       await page.waitForSelector('#feedback-body .coach');
       await fix5(page, prob5('lin-3'));
       const fbH = await text(page, '#feedback-body');
-      ok(L.tag + ': a solve after a hint says "' + L.help + '" and no total line', fbH.includes(L.help) && !fbH.includes(L.alone) && !/XP in all|XP en total/.test(fbH), fbH.slice(0, 400));
+      ok(L.tag + ': a solve after a hint says "' + L.help + '", the first Check\'s +2 and "+6" in all', fbH.includes(L.help) && !fbH.includes(L.alone) && fbH.includes(L.try2) && fbH.includes(L.all(6)), fbH.slice(0, 400));
       await page.click('#view-tab-tree');
       const xp2 = await hudXp(page);
       ok(L.tag + ': the HUD XP went up by 4 plus the attempt XP (2), never down', xp2 === xp1 + 6 && xp2 > xp1, xp1 + ' -> ' + xp2);
