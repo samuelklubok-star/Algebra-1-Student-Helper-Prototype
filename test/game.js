@@ -133,6 +133,8 @@ ok(GM.rocketParts(0) === 0 && GM.rocketParts(1) === 1 && GM.rocketParts(5) === 5
 // the rocket's state (part 2, section 7): it grows with everything, and there is always a next upgrade to see
 {
   const RK = CFG.game.rocket;
+  ok(['skill', 'quest', 'launch'].every((k) => typeof RK.costs[k] === 'number' && RK.costs[k] > 0) && /R\.costs\.skill/.test(fs.readFileSync(path.join(__dirname, '..', 'src/game.js'), 'utf8')) && !/cost: \d/.test(fs.readFileSync(path.join(__dirname, '..', 'src/game.js'), 'utf8')),
+    'the rocket: the next upgrade\'s costs come from game.rocket.costs in src/tree-config.js, none written in src/game.js');
   const r0 = GM.rocket({}, 0, 0, 0);
   ok(r0.parts === 0 && r0.upgrades === 0 && r0.trail === 0 && r0.decorations === 0 && r0.stop === 0 && r0.stopId === RK.stops[0] && r0.next && r0.next.need >= 1, 'a new student: nothing built, a next upgrade in view');
   const r1 = GM.rocket({ solved: 5, quests: 1 }, 3, 1, 5);

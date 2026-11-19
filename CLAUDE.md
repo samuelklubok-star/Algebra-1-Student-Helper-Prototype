@@ -92,8 +92,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   the caption in `hints_already_given`. Its "Like terms practice" section (V4) shows the path tab (`state.path`,
   `state.pathSet`; Watch hides steps 2 and 3 and shows the picture of the last line's move, plus, once the work is
   finished, a second picture of the result so it matches the finished line (`fd-pic-move` / `fd-pic-after`);
-  `state.prefilled` drives the "Done for you" badge; `pathHintWaits()`,
-  `pathNoCards()`, `pathPictures()` switch the hint, cards and explore button by stage) and its "did it click"
+  `state.prefilled` drives the "Done for you" badge; hint 1 always waits behind "I'd like a hint";
+  `pathNoCards()`, `pathPictures()` switch the cards and explore button by stage) and its "did it click"
   section feeds `state.clicked` (`ckHelp`, `ckCheck`, the why question `state.ckWhy`) and the teacher view's "Did it
   click?" tables. Path problems count as "custom" in class totals; Watch problems never count.
   Part B ("My own problem" and naming the skills): the custom topic is "My own problem" (its tab on Practice, and a

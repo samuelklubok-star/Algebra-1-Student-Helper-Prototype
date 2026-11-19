@@ -247,7 +247,7 @@
         good.indexOf(id) < 0 && !leaks(labelsOf(id, es), P, lo);
     }
     (sk.commonMistakes || []).forEach(function (id) { if (fair(id)) good.push(id); });
-    var need = Math.max(1, (R.choices || 3) - 1), fromUnder = false;
+    var need = Math.max(1, R.choices - 1), fromUnder = false;
     if (good.length < need) {
       (sk.prerequisites || []).forEach(function (q) {
         ((by[q] && by[q].commonMistakes) || []).forEach(function (id) { if (fair(id)) { good.push(id); fromUnder = true; } });
@@ -319,7 +319,7 @@
 
   // the three choices: the planted mistake and two of the fair others (the main skill's own first), in a seeded order
   function choices(it, seed, opts) {
-    var R = config(opts), n = Math.max(1, (R.choices || 3) - 1);
+    var R = config(opts), n = Math.max(1, R.choices - 1);
     var two = shuffled(it.distractors, 'others|' + it.id + '|' + seed).slice(0, n);
     return shuffled([it.mistake].concat(two), 'order|' + it.id + '|' + seed);
   }

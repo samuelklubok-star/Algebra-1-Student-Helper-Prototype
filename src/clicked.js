@@ -158,7 +158,7 @@
     return !!(j && j.counts);
   }
   function summary(state, opts) {
-    var st = state, cfg = st.cfg, V = cfg.varied || {}, need = cfg.need == null ? 3 : cfg.need, prereqMap = (opts && isPlain(opts.prereqs)) ? opts.prereqs : {};
+    var st = state, cfg = st.cfg, V = cfg.varied || {}, need = cfg.need, prereqMap = (opts && isPlain(opts.prereqs)) ? opts.prereqs : {};
     // a problem only opened (a topic tab picks its first problem by itself) with no check, no counted help and not a
     // Watch problem is not a try: no row and no "not finished" (review finding 12-8); the rows are numbered as shown
     var js = judged(st).filter(function (x) { return x.a.checks > 0 || x.a.finished || x.help.length || x.a.stage === 'worked'; }), sigs = [], shapes = [];

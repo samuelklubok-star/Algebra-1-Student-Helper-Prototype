@@ -252,7 +252,7 @@
   }
   function drawMixed(pool, seed, avoid, opts) {
     var cfg = configOf(opts && opts.config), r = stream(seed), skills = isArray(cfg.mixedSkills) ? cfg.mixedSkills : [];
-    var max = typeof cfg.mixedItems === 'number' ? cfg.mixedItems : 4;
+    var max = cfg.mixedItems;
     var left = shuffled((pool || []).filter(function (p) { return !has(avoid || [], p.id); }), r), chosen = [], used = {};
     // round-robin over the skills so a small set still mixes them, then the leftovers
     var progress = true;
@@ -356,7 +356,7 @@
         say: pick ? feedbackSay(mv, pick, cur.recommended) : [], awaiting: !pick && cfg.askMoveBeforeLine1 !== false, solved: !!M.results[M.index] };
     }
     return { phase: state.phase, bins: BINS.slice(), items: rows, picked: picked, works: works, total: rows.length, ready: rows.length > 0 && picked === rows.length,
-      passSort: typeof cfg.passSort === 'number' ? cfg.passSort : 9, belowPass: works < (typeof cfg.passSort === 'number' ? cfg.passSort : 9),
+      passSort: cfg.passSort, belowPass: works < cfg.passSort,
       mixed: mixed, finished: !!(state.phase === 'mixed' && M && M.index >= M.set.length), none: !!(state.phase === 'mixed' && M && M.none), count: M ? M.set.length : 0 };
   }
   // English rows for the tutor view: picks per item (legal / recommended), reasons right, the mixed picks. Nothing else.
@@ -390,6 +390,6 @@
     return ids.length > 0;
   }
 
-  return { legalMoves: legalMoves, recommendedMove: recommendedMove, moveTaken: moveTaken, firstMoveOf: firstMoveOf, planMove: planMove, items: items, init: init, step: step, view: view, teacherSummary: teacherSummary,
+  return { legalMoves: legalMoves, recommendedMove: recommendedMove, moveTaken: moveTaken, firstMoveOf: firstMoveOf, items: items, init: init, step: step, view: view, teacherSummary: teacherSummary,
     unlocked: unlocked, drawMixed: drawMixed, bins: BINS.slice(), binWords: BIN_WORDS, configOf: configOf, version: VERSION };
 }));

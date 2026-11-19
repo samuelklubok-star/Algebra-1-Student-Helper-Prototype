@@ -153,16 +153,16 @@
     var trail = Math.min(Math.floor((streak || 0) / R.trail.perDays), R.trail.max);
     var decorations = Math.min(quests, R.decorations.list.length);
     var stop = Math.min(launches || 0, R.stops.length - 1);
-    // the nearest next upgrade: the fewest things to do, measured in problems (a skill is about three problems and an
-    // explanation, a quest two, a streak day one each, a mission four); among the equally near ones the pick rotates
+    // the nearest next upgrade: the fewest things to do, measured in problems (R.costs: a skill, a quest, a mission; a
+    // streak day one each); among the equally near ones the pick rotates
     // with the problems solved, so the line under the rocket changes as the student plays
     var options = [];
     if (upgrades < R.upgrades.list.length) options.push({ kind: 'problem', need: toNext, id: R.upgrades.list[upgrades], cost: toNext });
-    if (parts < R.parts.length) options.push({ kind: 'skill', need: 1, id: R.parts[parts], cost: 3 });
-    else options.push({ kind: 'skill', need: 1, id: 'star', cost: 3 });
-    if (decorations < R.decorations.list.length) options.push({ kind: 'quest', need: 1, id: R.decorations.list[decorations], cost: 2 });
+    if (parts < R.parts.length) options.push({ kind: 'skill', need: 1, id: R.parts[parts], cost: R.costs.skill });
+    else options.push({ kind: 'skill', need: 1, id: 'star', cost: R.costs.skill });
+    if (decorations < R.decorations.list.length) options.push({ kind: 'quest', need: 1, id: R.decorations.list[decorations], cost: R.costs.quest });
     if (trail < R.trail.max) { var days = R.trail.perDays - ((streak || 0) % R.trail.perDays); options.push({ kind: 'streak', need: days, id: 'flame', cost: days }); }
-    if (stop < R.stops.length - 1) options.push({ kind: 'launch', need: 1, id: R.stops[stop + 1], cost: 4 });
+    if (stop < R.stops.length - 1) options.push({ kind: 'launch', need: 1, id: R.stops[stop + 1], cost: R.costs.launch });
     var small = options.filter(function (o) { return o.kind !== 'skill' && o.kind !== 'launch'; }), best = null, i;
     for (i = 0; i < small.length; i++) if (best === null || small[i].cost < best) best = small[i].cost;
     var near = small.filter(function (o) { return o.cost === best; });

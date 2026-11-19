@@ -19,6 +19,9 @@
     // panel on a 390 px phone. Pictures are laid out for the width they get and never scaled down.
     width: 324,
     minWidth: 160,         // narrower than this, nothing is drawn (reason 'too-narrow')
+    // the data plot under a data problem's sheet (a box plot, histogram, dot plot or scatter plot): as wide as its
+    // column, at most `maxWidth` and at least `minWidth` px
+    dataPlot: { maxWidth: 520, minWidth: 200 },
 
     // Algebra tiles (owner decision 2). Tiles are all or nothing: over any limit, no tiles are drawn, but the
     // term groups and the number line still are. No tiles either for a fraction or decimal number, a power
@@ -102,10 +105,11 @@
         { on: 'guess-other', model: 'numberLine' }, { on: 'guess-mixed', model: 'shapes' },
         { on: 'guess-terms', model: 'tiles' }
       ],
-      // Before the tiles move, the student guesses a number (up to maxCount) and, when the kind has both signs,
+      // Before the tiles move, the student guesses a number (up to maxCount tiles; on the number line any whole number
+      // from -maxValue to maxValue) and, when the kind has both signs,
       // Positive / Negative / None left ('always': for every kind). The verdict always waits until the line with
       // the result is on the sheet: that is a rule (no total before the line), not a setting.
-      predict: { ask: true, signChoice: 'when-mixed', maxCount: 30 },
+      predict: { ask: true, signChoice: 'when-mixed', maxCount: 30, maxValue: 1000 },
       // Zero pairs (owner decision 4): each press takes pairsPerPress pairs and writes a NEW line ('pair'; the
       // student's lines stay as they are). 'kind-live' would instead update one line per kind. "Remove all pairs"
       // shows after the guess and removeAllAfter pairs by hand, and writes one line with the rest removed.
@@ -231,7 +235,8 @@
       partial: { again: 1, backHintLevel: 3, backFlaggedChecks: 3, pictures: true, cards: true },
       // On your own: up a level after upWithoutHelp problems finished with no help; back to Finish when a hint was
       // asked (backOnHint), backFlaggedChecks checks flagged a line, or the problem was left unfinished. No pictures,
-      // no picture cards, and hint 1 waits behind "I'd like a hint" (hintWaits).
+      // no picture cards. hintWaits is still in the setProblem effect, but the page no longer reads it:
+      // hint 1 waits behind "I'd like a hint" on every topic.
       fresh: { upWithoutHelp: 1, backOnHint: true, backFlaggedChecks: 3, backOnLeave: true, pictures: false, cards: false, hintWaits: true },
       // after afterMovesBack moves back at one level, one quick check (explore.prereq items) about that level's
       // trouble; checks: which explore.prereq family each level asks about
