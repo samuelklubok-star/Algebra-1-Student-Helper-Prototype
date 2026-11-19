@@ -105,10 +105,11 @@
         { on: 'guess-other', model: 'numberLine' }, { on: 'guess-mixed', model: 'shapes' },
         { on: 'guess-terms', model: 'tiles' }
       ],
-      // Before the tiles move, the student guesses a number (up to maxCount) and, when the kind has both signs,
+      // Before the tiles move, the student guesses a number (up to maxCount tiles; on the number line any whole number
+      // from -maxValue to maxValue) and, when the kind has both signs,
       // Positive / Negative / None left ('always': for every kind). The verdict always waits until the line with
       // the result is on the sheet: that is a rule (no total before the line), not a setting.
-      predict: { ask: true, signChoice: 'when-mixed', maxCount: 30 },
+      predict: { ask: true, signChoice: 'when-mixed', maxCount: 30, maxValue: 1000 },
       // Zero pairs (owner decision 4): each press takes pairsPerPress pairs and writes a NEW line ('pair'; the
       // student's lines stay as they are). 'kind-live' would instead update one line per kind. "Remove all pairs"
       // shows after the guess and removeAllAfter pairs by hand, and writes one line with the rest removed.

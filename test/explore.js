@@ -970,6 +970,19 @@ const lastEffects = (h) => h.log[h.log.length - 1].effects;
   ok(k.lastSay('lab-fb-nl-right') && !k.lastSay('lab-fb-nl-right-all'), 'nl left: a jump to the left -> "Each jump to the left takes away."');
 }
 {
+  // a number-line guess is any whole number up to predict.maxValue (src/pictures-config.js), and the config can change it
+  const d = harness('Simplify 13x − 2x + 1', { label: 'nl max default' });
+  d.open(); toPredict(d);
+  d.send({ type: 'guess', value: 1001 });
+  ok(d.lastSay('lab-guess-empty') && d.view().phase === 'predict', 'nl guess: over maxValue (1000) is not a guess');
+  const m = harness('Simplify 13x − 2x + 1', { label: 'nl max 10', config: { explore: { predict: { maxValue: 10 } } } });
+  m.open(); toPredict(m);
+  m.send({ type: 'guess', value: 11 });
+  ok(m.lastSay('lab-guess-empty') && m.view().phase === 'predict', 'nl guess: config maxValue 10 refuses 11');
+  m.send({ type: 'guess', value: 10 });
+  ok(m.says.filter((s) => s.key === 'lab-guess-empty').length === 1 && m.p().guess, 'nl guess: config maxValue 10 takes 10');
+}
+{
   // the join step has a prompt, and focus goes to the one button that does it
   const h = harness('Simplify 3x + 5 − x + 2', { label: 'join step' });
   h.open(); toPredict(h);

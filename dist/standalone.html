@@ -17571,7 +17571,8 @@ StepCheckBoot.add("tree-config.js", (function () {
         upgrades: { every: 2, helpedWeight: 0.5, list: ['paint-stripe', 'fuel-gauge', 'porthole-ring', 'panels', 'lights', 'fin-paint', 'hatch', 'name-plate'] },
         trail: { perDays: 2, max: 4 },
         decorations: { list: ['star', 'moon-sticker', 'ribbon', 'medal', 'comet', 'planet-sticker'] },
-        stops: ['pad', 'orbit', 'moon', 'mars', 'asteroids', 'jupiter', 'saturn']
+        stops: ['pad', 'orbit', 'moon', 'mars', 'asteroids', 'jupiter', 'saturn'],
+        costs: { skill: 3, quest: 2, launch: 4 }
       },
       bosses: [
         { branch: 'foundations', problem: 'Simplify 4(2x − 3) − 2(x − 5)', problems: ['Simplify 4(2x − 3) − 2(x − 5)', 'Evaluate 3x² − 2(x − 4) for x = −2'] },
@@ -19026,11 +19027,11 @@ StepCheckBoot.add("game.js", (function () {
     var stop = Math.min(launches || 0, R.stops.length - 1);
     var options = [];
     if (upgrades < R.upgrades.list.length) options.push({ kind: 'problem', need: toNext, id: R.upgrades.list[upgrades], cost: toNext });
-    if (parts < R.parts.length) options.push({ kind: 'skill', need: 1, id: R.parts[parts], cost: 3 });
-    else options.push({ kind: 'skill', need: 1, id: 'star', cost: 3 });
-    if (decorations < R.decorations.list.length) options.push({ kind: 'quest', need: 1, id: R.decorations.list[decorations], cost: 2 });
+    if (parts < R.parts.length) options.push({ kind: 'skill', need: 1, id: R.parts[parts], cost: R.costs.skill });
+    else options.push({ kind: 'skill', need: 1, id: 'star', cost: R.costs.skill });
+    if (decorations < R.decorations.list.length) options.push({ kind: 'quest', need: 1, id: R.decorations.list[decorations], cost: R.costs.quest });
     if (trail < R.trail.max) { var days = R.trail.perDays - ((streak || 0) % R.trail.perDays); options.push({ kind: 'streak', need: days, id: 'flame', cost: days }); }
-    if (stop < R.stops.length - 1) options.push({ kind: 'launch', need: 1, id: R.stops[stop + 1], cost: 4 });
+    if (stop < R.stops.length - 1) options.push({ kind: 'launch', need: 1, id: R.stops[stop + 1], cost: R.costs.launch });
     var small = options.filter(function (o) { return o.kind !== 'skill' && o.kind !== 'launch'; }), best = null, i;
     for (i = 0; i < small.length; i++) if (best === null || small[i].cost < best) best = small[i].cost;
     var near = small.filter(function (o) { return o.cost === best; });
@@ -23608,7 +23609,7 @@ StepCheckBoot.add("pictures-config.js", (function () {
         { on: 'guess-other', model: 'numberLine' }, { on: 'guess-mixed', model: 'shapes' },
         { on: 'guess-terms', model: 'tiles' }
       ],
-      predict: { ask: true, signChoice: 'when-mixed', maxCount: 30 },
+      predict: { ask: true, signChoice: 'when-mixed', maxCount: 30, maxValue: 1000 },
       zeroPairs: { pairsPerPress: 1, linePer: 'pair', removeAllAfter: 2, removeAllNeedsGuess: true },
       lastLine: 'pictures',
       anotherWay: {
@@ -27212,7 +27213,8 @@ StepCheckBoot.add("explore.js", (function () {
     if (p.phase !== 'predict') return;
     var guess, max = (cfg.predict || {}).maxCount;
     if (p.model === 'numberLine') {
-      if (typeof ev.value !== 'number' || ev.value !== Math.floor(ev.value) || Math.abs(ev.value) > 1000) { note(c, 'lab-guess-empty'); return; }
+      var maxValue = (cfg.predict || {}).maxValue;
+      if (typeof ev.value !== 'number' || ev.value !== Math.floor(ev.value) || (maxValue != null && Math.abs(ev.value) > maxValue)) { note(c, 'lab-guess-empty'); return; }
       guess = { value: ev.value };
     } else {
       var n = ev.count;

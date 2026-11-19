@@ -759,8 +759,10 @@
     if (p.phase !== 'predict') return;
     var guess, max = (cfg.predict || {}).maxCount;
     if (p.model === 'numberLine') {
-      // any whole number: the number line's own range is the page's slider (maxCount is a number of tiles)
-      if (typeof ev.value !== 'number' || ev.value !== Math.floor(ev.value) || Math.abs(ev.value) > 1000) { note(c, 'lab-guess-empty'); return; }
+      // any whole number up to predict.maxValue either way: the number line's own range is the page's slider (maxCount
+      // is a number of tiles)
+      var maxValue = (cfg.predict || {}).maxValue;
+      if (typeof ev.value !== 'number' || ev.value !== Math.floor(ev.value) || (maxValue != null && Math.abs(ev.value) > maxValue)) { note(c, 'lab-guess-empty'); return; }
       guess = { value: ev.value };
     } else {
       var n = ev.count;
