@@ -326,7 +326,7 @@ add({ id: 'linquad-x', part: 1, skills: ['sys-linquad-solve'], count: 3, make(r)
   const p = nz(r, -6, 7), q = nz(r, -6, 7, [p, -p]), m = nz(r, -3, 4), k = nz(r, -6, 6), b = m - (p + q), c = k + p * q;
   if (b === 0) return null;
   const f = quad(1, b, c), g = lin(m, 'x', k);
-  return { text: 'Solve ' + f + ' = ' + g, story: 'The graphs of y = ' + f + ' and y = ' + g + ' cross at two points. What are the x-values of those points?', storyEs: 'Las gráficas de y = ' + f + ' y y = ' + g + ' se cruzan en dos puntos. ¿Cuáles son los valores de x de esos puntos?',
+  return { text: 'Solve ' + f + ' = ' + g, story: 'The graphs of y = ' + f + ' and y = ' + g + ' cross at two points. What are the x-values of those points?', storyEs: 'La gráfica de y = ' + f + ' y la de y = ' + g + ' se cruzan en dos puntos. ¿Cuáles son los valores de x de esos puntos?',
     right: { text: xs(p, q) },
     wrong: [w(xs(-p, -q), 'zero-product'), w('x = ' + n(p), 'lost-solution'), w('x = ' + n(q), 'lost-solution')] };
 } });

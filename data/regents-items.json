@@ -2849,7 +2849,7 @@
    "kind": "plain",
    "text": "Solve x² + 6x + 18 = −3x − 2",
    "story": "The graphs of y = x² + 6x + 18 and y = −3x − 2 cross at two points. What are the x-values of those points?",
-   "storyEs": "Las gráficas de y = x² + 6x + 18 y y = −3x − 2 se cruzan en dos puntos. ¿Cuáles son los valores de x de esos puntos?",
+   "storyEs": "La gráfica de y = x² + 6x + 18 y la de y = −3x − 2 se cruzan en dos puntos. ¿Cuáles son los valores de x de esos puntos?",
    "choices": [
     {
      "text": "x = 5 or x = 4",
@@ -2889,7 +2889,7 @@
    "kind": "plain",
    "text": "Solve x² + 13x + 23 = 4x + 5",
    "story": "The graphs of y = x² + 13x + 23 and y = 4x + 5 cross at two points. What are the x-values of those points?",
-   "storyEs": "Las gráficas de y = x² + 13x + 23 y y = 4x + 5 se cruzan en dos puntos. ¿Cuáles son los valores de x de esos puntos?",
+   "storyEs": "La gráfica de y = x² + 13x + 23 y la de y = 4x + 5 se cruzan en dos puntos. ¿Cuáles son los valores de x de esos puntos?",
    "choices": [
     {
      "text": "x = 6 or x = 3",
@@ -2929,7 +2929,7 @@
    "kind": "plain",
    "text": "Solve x² − 3x − 9 = 2x − 3",
    "story": "The graphs of y = x² − 3x − 9 and y = 2x − 3 cross at two points. What are the x-values of those points?",
-   "storyEs": "Las gráficas de y = x² − 3x − 9 y y = 2x − 3 se cruzan en dos puntos. ¿Cuáles son los valores de x de esos puntos?",
+   "storyEs": "La gráfica de y = x² − 3x − 9 y la de y = 2x − 3 se cruzan en dos puntos. ¿Cuáles son los valores de x de esos puntos?",
    "choices": [
     {
      "text": "x = −1 or x = 6",
@@ -17670,7 +17670,7 @@
    "kind": "plain",
    "text": "Solve x² − 2x − 21 = −3x − 1",
    "story": "The graphs of y = x² − 2x − 21 and y = −3x − 1 cross at two points. Find the x-values of those points. Use algebra and show each step.",
-   "storyEs": "Las gráficas de y = x² − 2x − 21 y y = −3x − 1 se cruzan en dos puntos. Halla los valores de x de esos puntos. Usa álgebra y muestra cada paso.",
+   "storyEs": "La gráfica de y = x² − 2x − 21 y la de y = −3x − 1 se cruzan en dos puntos. Halla los valores de x de esos puntos. Usa álgebra y muestra cada paso.",
    "solution": [
     "x² − 2x − 21 = −3x − 1",
     "x² + x − 20 = 0",
@@ -17716,7 +17716,7 @@
    "kind": "plain",
    "text": "Solve x² + 3x − 11 = x + 4",
    "story": "The graphs of y = x² + 3x − 11 and y = x + 4 cross at two points. Find the x-values of those points. Use algebra and show each step.",
-   "storyEs": "Las gráficas de y = x² + 3x − 11 y y = x + 4 se cruzan en dos puntos. Halla los valores de x de esos puntos. Usa álgebra y muestra cada paso.",
+   "storyEs": "La gráfica de y = x² + 3x − 11 y la de y = x + 4 se cruzan en dos puntos. Halla los valores de x de esos puntos. Usa álgebra y muestra cada paso.",
    "solution": [
     "x² + 3x − 11 = x + 4",
     "x² + 2x − 15 = 0",
@@ -17762,7 +17762,7 @@
    "kind": "plain",
    "text": "Solve x² − x − 3 = 4x + 3",
    "story": "The graphs of y = x² − x − 3 and y = 4x + 3 cross at two points. Find the x-values of those points. Use algebra and show each step.",
-   "storyEs": "Las gráficas de y = x² − x − 3 y y = 4x + 3 se cruzan en dos puntos. Halla los valores de x de esos puntos. Usa álgebra y muestra cada paso.",
+   "storyEs": "La gráfica de y = x² − x − 3 y la de y = 4x + 3 se cruzan en dos puntos. Halla los valores de x de esos puntos. Usa álgebra y muestra cada paso.",
    "solution": [
     "x² − x − 3 = 4x + 3",
     "x² − 5x − 6 = 0",
@@ -21529,7 +21529,7 @@
    "kind": "graph",
    "text": "Graph the system x + y ≤ 10 and 2x + 5y ≥ 20.",
    "story": "A stand sells x cups of tea for $2 each and y cups of cocoa for $5 each. It has at most 10 cups to sell and needs to take in at least $20.",
-   "storyEs": "Un puesto vende x tazas de té a $2 cada una y y tazas de chocolate a $5 cada una. Tiene como máximo 10 tazas para vender y necesita juntar al menos $20.",
+   "storyEs": "Un puesto vende x tazas de té a $2 cada una, junto con y tazas de chocolate a $5 cada una. Tiene como máximo 10 tazas para vender y necesita juntar al menos $20.",
    "tasks": [
     "Write a system of inequalities for the story.",
     "Graph the system on the grid.",
@@ -21539,7 +21539,7 @@
    "tasksEs": [
     "Escribe un sistema de desigualdades para la historia.",
     "Grafica el sistema en la cuadrícula.",
-    "Di un par de números x y y que funcione.",
+    "Di un par (x, y) que funcione.",
     "Di cómo sabes que tu par funciona."
    ],
    "solution": [
@@ -21804,7 +21804,7 @@
    "kind": "graph",
    "text": "Graph the system x + y ≤ 10 and 3x + 5y ≥ 30.",
    "story": "Mateo works x hours walking dogs at $3 an hour and y hours tutoring at $5 an hour. Mateo can work at most 10 hours and wants to earn at least $30.",
-   "storyEs": "Mateo trabaja x horas paseando perros a $3 por hora y y horas dando tutorías a $5 por hora. Mateo puede trabajar como máximo 10 horas y quiere ganar al menos $30.",
+   "storyEs": "Mateo trabaja x horas paseando perros a $3 por hora, además de y horas dando tutorías a $5 por hora. Mateo puede trabajar como máximo 10 horas y quiere ganar al menos $30.",
    "tasks": [
     "Write a system of inequalities for the story.",
     "Graph the system on the grid.",
@@ -21814,7 +21814,7 @@
    "tasksEs": [
     "Escribe un sistema de desigualdades para la historia.",
     "Grafica el sistema en la cuadrícula.",
-    "Di un par de números x y y que funcione.",
+    "Di un par (x, y) que funcione.",
     "Di cómo sabes que tu par funciona."
    ],
    "solution": [
@@ -22057,7 +22057,7 @@
    "kind": "graph",
    "text": "Graph the system x + y ≤ 10 and 3x + 5y ≥ 30.",
    "story": "A stand sells x cups of tea for $3 each and y cups of cocoa for $5 each. It has at most 10 cups to sell and needs to take in at least $30.",
-   "storyEs": "Un puesto vende x tazas de té a $3 cada una y y tazas de chocolate a $5 cada una. Tiene como máximo 10 tazas para vender y necesita juntar al menos $30.",
+   "storyEs": "Un puesto vende x tazas de té a $3 cada una, junto con y tazas de chocolate a $5 cada una. Tiene como máximo 10 tazas para vender y necesita juntar al menos $30.",
    "tasks": [
     "Write a system of inequalities for the story.",
     "Graph the system on the grid.",
@@ -22067,7 +22067,7 @@
    "tasksEs": [
     "Escribe un sistema de desigualdades para la historia.",
     "Grafica el sistema en la cuadrícula.",
-    "Di un par de números x y y que funcione.",
+    "Di un par (x, y) que funcione.",
     "Di cómo sabes que tu par funciona."
    ],
    "solution": [
@@ -22310,7 +22310,7 @@
    "kind": "graph",
    "text": "Graph the system x + y ≤ 9 and x + 3y ≥ 9.",
    "story": "In a card game, each red card is worth 1 point and each blue card is worth 3 points. Priya holds x red cards and y blue cards: at most 9 cards, and at least 9 points.",
-   "storyEs": "En un juego de cartas, cada carta roja vale 1 punto y cada carta azul vale 3 puntos. Priya tiene x cartas rojas y y cartas azules: como máximo 9 cartas, y al menos 9 puntos.",
+   "storyEs": "En un juego de cartas, cada carta roja vale 1 punto y cada carta azul vale 3 puntos. Priya tiene x cartas rojas, junto con y cartas azules: como máximo 9 cartas, y al menos 9 puntos.",
    "tasks": [
     "Write a system of inequalities for the story.",
     "Graph the system on the grid.",
@@ -22320,7 +22320,7 @@
    "tasksEs": [
     "Escribe un sistema de desigualdades para la historia.",
     "Grafica el sistema en la cuadrícula.",
-    "Di un par de números x y y que funcione.",
+    "Di un par (x, y) que funcione.",
     "Di cómo sabes que tu par funciona."
    ],
    "solution": [
