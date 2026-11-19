@@ -487,7 +487,8 @@
     // opening and the sheet
     'lab-open': 'Explore with pictures',
     'lab-offer': 'Not sure how to start? Try the pictures.',
-    'lab-panel': 'Picture helper',
+    // the panel's title is its button's name (review 11-13: one name for one thing)
+    'lab-panel': 'Explore with pictures',
     'lab-close': 'Back to typing',
     'lab-chips': 'Terms of line {n}',
     'lab-chips-problem': 'Terms of the problem',
@@ -1799,7 +1800,7 @@
     // opening and the sheet
     'lab-open': 'Explorar con dibujos',
     'lab-offer': '¿No sabes cómo empezar? Intenta con los dibujos.',
-    'lab-panel': 'Ayuda con dibujos',
+    'lab-panel': 'Explorar con dibujos',
     'lab-close': 'Volver a escribir',
     'lab-chips': 'Términos de la línea {n}',
     'lab-chips-problem': 'Términos del problema',

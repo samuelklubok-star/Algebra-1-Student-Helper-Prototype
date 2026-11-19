@@ -7216,6 +7216,20 @@ async function fixes2026Words(browser) {
     ok('fix 9a-17 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 11-13: the explore panel's title is the name of the button that opens it, in both languages
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, lang === 'es' ? { query: '?lang=es' } : {});
+    await pickProblem(page, '3x + 5 − x + 2');
+    await page.waitForSelector('#btn-explore');
+    const btn = (await text(page, '#btn-explore')).trim();
+    await page.click('#btn-explore');
+    await page.waitForSelector('#explore-title');
+    const title = (await text(page, '#explore-title')).trim();
+    const want = lang === 'en' ? 'Explore with pictures' : 'Explorar con dibujos';
+    ok('fix 11-13 (' + lang + '): the panel the button opens has the button\'s name, never "helper"', btn === want && title === want, btn + ' | ' + title);
+    ok('fix 11-13 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // a11y: one block per fix of the "a11y" group (E2E_ONLY=fixes-a11y runs it alone)
@@ -8914,7 +8928,7 @@ let browser;
     await page.click('#btn-explore');
     let v = await exView(page);
     const head = await page.$eval('#explore-title', (e) => e.textContent) + ' | ' + v.buttons.slice(0, 2).join(' | ');
-    ok('es: the panel in Spanish', v.prompt === 'Toca un término que tenga x.' && head === 'Ayuda con dibujos | Tomar un descanso | Volver a escribir' &&
+    ok('es: the panel in Spanish', v.prompt === 'Toca un término que tenga x.' && head === 'Explorar con dibujos | Tomar un descanso | Volver a escribir' &&
       (await page.$eval('.explore-chips', (b) => b.getAttribute('aria-label'))) === 'Términos del problema' && v.chips[2].label === 'menos x', head + JSON.stringify(v));
     for (const c of ['3x', '−x', '5', '2']) await tapChip(page, c);
     v = await exView(page);
