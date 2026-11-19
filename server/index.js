@@ -189,7 +189,9 @@ function createServer(options) {
   const classes = o.classes ? createClassStore({ file: o.classes.file, now, log, max: o.classes.max }) : null;
   const allowCreate = classes && makeRateLimiter(o.classes.createLimit.max, o.classes.createLimit.windowMs, now);
   const allowClass = classes && makeRateLimiter(o.classes.eventLimit.max, o.classes.eventLimit.windowMs, now);
-  const clientIp = (req) => (o.trustProxy && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress || 'unknown';
+  // Behind a proxy (COACH_TRUST_PROXY=1) the client's address is the LAST X-Forwarded-For entry: the one our proxy set or
+  // appended. Entries before it come from the client and can be anything, so they never pick a rate-limit window.
+  const clientIp = (req) => (o.trustProxy && String(req.headers['x-forwarded-for'] || '').split(',').pop().trim()) || req.socket.remoteAddress || 'unknown';
   const bearer = (req) => { const m = /^Bearer\s+(\S+)$/i.exec(String(req.headers.authorization || '')); return m ? m[1] : ''; };
 
   // A page is sent gzipped (Node's own zlib) to a browser that says it reads gzip: about a third of the bytes, which is

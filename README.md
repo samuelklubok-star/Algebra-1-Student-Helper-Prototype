@@ -217,7 +217,7 @@ To check that it really is using your key, ask for a hint and look at the server
 | `COACH_SLOW_TIMEOUT_MS` | `30000` | Time limit for worked examples and photos (30 seconds). |
 | `COACH_RATE_LIMIT`, `COACH_RATE_WINDOW_MS` | `30`, `300000` | Each address may make 30 coach requests per 5 minutes. |
 | `PORT`, `HOST` | `3000`, `127.0.0.1` | Where the server listens. `127.0.0.1` means only this computer; use `0.0.0.0` to reach it from other devices on your network. |
-| `COACH_TRUST_PROXY` | (off) | Set to `1` only behind a proxy you run, so the rate limit uses the real client address from `X-Forwarded-For`. |
+| `COACH_TRUST_PROXY` | (off) | Set to `1` only behind a proxy you run, so the rate limit uses the real client address from `X-Forwarded-For`. The server reads the last entry, so the proxy must set or append the client's address itself (nginx: `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` or `$remote_addr`). |
 | `CLASSES` | (on) | Set to `off` to turn off class codes and the teacher dashboard. |
 | `CLASS_DATA_FILE` | `server/.data/classes.json` | Where class totals are kept (already in `.gitignore`). |
 | `CLASS_MAX` | `500` | Most classes the server holds at once. |

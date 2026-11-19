@@ -218,6 +218,18 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
     });
   }
 
+  // ---------------------------------------------------------------- COACH_TRUST_PROXY: the address the proxy appended
+  {
+    let clock = 1000000;
+    const xff = (base, v) => fetch(base + '/api/coach', { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': v }, body: JSON.stringify({ task: 'hint', prompt: PROMPT }) }).then((r) => r.status);
+    await withServer({ client: mockClient(), rateLimit: { max: 3, windowMs: 60000 }, trustProxy: true, now: () => clock }, async (base) => {
+      const s = [];
+      for (let i = 0; i < 5; i++) s.push(await xff(base, '10.0.0.' + i + ', 203.0.113.9'));
+      ok('trust proxy: a client-set first X-Forwarded-For entry gets no new window (the last entry, the proxy\'s, counts)', s.join() === '200,200,200,429,429', s);
+      ok('trust proxy: another real address the proxy appended has its own window', (await xff(base, '10.0.0.1, 203.0.113.10')) === 200 && (await xff(base, '203.0.113.11')) === 200);
+    });
+  }
+
 
   // ---------------------------------------------------------------- class totals: make a class, count, read, keep 30 days
   {
