@@ -31031,7 +31031,7 @@ StepCheckBoot.add("app.js", (function () {
     var body = clear($('topic-body'));
     $('work').hidden = pathWatching() || whichNoSheet() || state.topic === 'find' || ssNoSheet();
     $('feedback').hidden = pathWatching() || whichNoSheet() || state.topic === 'find' || ssNoSheet();
-    ssRender();
+    if (!renderingAll) ssRender();
     if (state.topic === 'regents') { rgTopicBody(); return; }
     if (state.topic === 'path') { renderPath(body); return; }
     if (state.topic === 'which') { renderWhich(body); return; }
@@ -31359,7 +31359,6 @@ StepCheckBoot.add("app.js", (function () {
     remapUnclear(at, items.length);
     state.edited = true;
     markStale();
-    if (state.result) state.stale = true;
     renderSheet(keepFocusAtEnd ? at + items.length - 1 : at);
     exploreSheetEdited();
   }
@@ -33782,7 +33781,7 @@ StepCheckBoot.add("app.js", (function () {
   function ckId() { var A = state.attempt; return A && A.key === problemKey() ? A.id : null; }
   function ckStart() {
     var A = state.attempt, path = state.topic === 'path', custom = state.topic === 'custom', tagged = custom || path ? null : practice(state.problemId), set = path ? state.pathSet : null;
-    if (!A || !ckReady() || wordProblem()) return;
+    if (!A || !ckReady() || wordProblem() || state.topic === 'which' || state.topic === 'find') return;
     ckSend({ type: 'start', id: A.id, problem: path ? 'path' : state.topic === 'custom' || state.topic === 'regents' ? 'custom' : state.problemId, text: problemText(),
       skills: set ? set.skills : tagged ? tagged.skills : custom ? typedSkills() : [], source: path ? 'path' : 'page', level: set ? set.level : null, stage: set ? set.stage : null,
       prefilled: set ? set.prefill.length > 0 : null });
@@ -36538,7 +36537,7 @@ StepCheckBoot.add("app.js", (function () {
     box.appendChild(acts);
     return head;
   }
-  if (typeof RA_TEXT === 'object') RA_TEXT.review = function () { var el = $('rv-box'); return el && rvPhase() === 'question' ? raRead([el], '.rv-title, .rv-acts, .keys, .rv-note') : ''; };
+  RA_TEXT.review = function () { var el = $('rv-box'); return el && rvPhase() === 'question' ? raRead([el], '.rv-title, .rv-acts, .keys, .rv-note') : ''; };
   function reviewOnCode(sn) {
     if (!reviewReady()) return;
     tree.codeDay = sn && sn.day ? sn.day : tree.codeDay || null;
@@ -37005,7 +37004,7 @@ StepCheckBoot.add("app.js", (function () {
     (L.balanced ? L.items : [L.items[L.at]]).forEach(function (ex) { stage.appendChild(exampleCard(ex, { skill: L.skill })); });
     stage.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-learn-go', 'btn--primary', t(plan.practice.length ? 'ss-learn-go' : 'ss-learn-on'), function () { raCancel(); ssSend({ type: 'example-seen' }); }, '→')));
   }
-  if (typeof RA_TEXT === 'object') RA_TEXT.session = function () { var el = $('ss-stage'); return el && !el.hidden ? raRead(Array.prototype.slice.call(el.querySelectorAll('.exm-card'))) : ''; };
+  RA_TEXT.session = function () { var el = $('ss-stage'); return el && !el.hidden ? raRead(Array.prototype.slice.call(el.querySelectorAll('.exm-card'))) : ''; };
   function ssDrawClosing(stage) {
     var c = SS.closing(SSN.st);
     stage.appendChild(h('h2', { class: 'ss-title', id: 'ss-close-title', tabindex: '-1', text: t('ss-close-title') }));
@@ -39018,8 +39017,11 @@ StepCheckBoot.add("app.js", (function () {
     $('boss-banner-title').textContent = t('mission-banner', { branch: branchName(state.boss.branch) });
     $('boss-banner-note').textContent = t(state.boss.more ? 'mission-banner-hint-new' : 'mission-banner-hint');
   }
+  var renderingAll = false;
   function renderAll(focusIndex) {
-    renderTabs(); renderTopicBody(); renderBossBanner(); renderProblemLine();
+    renderingAll = true;
+    try { renderTabs(); renderTopicBody(); } finally { renderingAll = false; }
+    renderBossBanner(); renderProblemLine();
     renderSheet(focusIndex); renderFeedback(); renderSession(); renderTeacher();
     renderExplore(null);
     whichRenderPicker();

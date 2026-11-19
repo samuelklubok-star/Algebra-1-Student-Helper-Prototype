@@ -475,7 +475,7 @@
     custom: '',
     customLike: null,      // "Practice this skill" with no built-in problem left: a problem of the same shape to type (T2)
     treeNote: null,        // under "You solved it": the skill tree's line (T2)
-    strip: null,           // the "On your tree" strip after a finished problem (Tree, part 1): the node it counted toward
+    strip: null,           // the "What you just practiced" card after a finished problem (Tree, part 1): the node it counted toward
     guessFirst: {},        // guessable problems (Part 4 review): { problem key: 'right' | 'missed' }, the first check that picked, this visit only
     lines: [''],
     result: null,
@@ -609,7 +609,7 @@
     // (and "Today's session" on a step with no sheet: its review, its worked example, its closing screen)
     $('work').hidden = pathWatching() || whichNoSheet() || state.topic === 'find' || ssNoSheet();
     $('feedback').hidden = pathWatching() || whichNoSheet() || state.topic === 'find' || ssNoSheet();
-    ssRender();   // "Today's session": its box follows the topic (a topic opened outside it stops it for now)
+    if (!renderingAll) ssRender();   // "Today's session": its box follows the topic (a topic opened outside it stops it for now); renderAll draws it once, in renderSession
     if (state.topic === 'regents') { rgTopicBody(); return; }   // "Regents practice": its own panel (rgRender); nothing to pick here
     if (state.topic === 'path') { renderPath(body); return; }
     if (state.topic === 'which') { renderWhich(body); return; }
@@ -684,7 +684,7 @@
     state.unclear = {}; state.fromModel = {}; state.prefilled = {}; state.sampleShown = !!sample;
     state.look = null; state.lookSpan = null; state.after = {}; state.edited = false; state.warm = null;
     state.next = null; state.copied = {}; state.example = null;
-    state.strip = null;   // the "On your tree" strip goes with the work (Clear, a new problem)
+    state.strip = null;   // the "What you just practiced" card goes with the work (Clear, a new problem)
     state.grid = null;    // the grid's marks go with the work too (Part 4, item 15b)
     nextIdleArm();
     exploreClose(true);
@@ -970,7 +970,6 @@
     remapUnclear(at, items.length);
     state.edited = true;
     markStale();
-    if (state.result) state.stale = true;
     renderSheet(keepFocusAtEnd ? at + items.length - 1 : at);
     exploreSheetEdited();
   }
@@ -3749,7 +3748,8 @@
   function ckId() { var A = state.attempt; return A && A.key === problemKey() ? A.id : null; }
   function ckStart() {
     var A = state.attempt, path = state.topic === 'path', custom = state.topic === 'custom', tagged = custom || path ? null : practice(state.problemId), set = path ? state.pathSet : null;
-    if (!A || !ckReady() || wordProblem()) return;
+    // "Which move comes first?" and "Find the mistake" are not like-terms practice: no start (state.problemId is not theirs)
+    if (!A || !ckReady() || wordProblem() || state.topic === 'which' || state.topic === 'find') return;
     ckSend({ type: 'start', id: A.id, problem: path ? 'path' : state.topic === 'custom' || state.topic === 'regents' ? 'custom' : state.problemId, text: problemText(),
       skills: set ? set.skills : tagged ? tagged.skills : custom ? typedSkills() : [], source: path ? 'path' : 'page', level: set ? set.level : null, stage: set ? set.stage : null,
       prefilled: set ? set.prefill.length > 0 : null });
@@ -4449,7 +4449,7 @@
       opened: changes.filter(function (c) { return c.was === 'locked' && (c.now === 'open' || c.now === 'working'); }).map(function (c) { return c.id; }), game: game };
     var guessed = guessIs(r) && !guessFirstRight();   // right on a later try: counts toward nothing (Part 4 review)
     A.stripInfo = { skill: main, clean: clean, given: given, guess: guessed };
-    state.strip = stripRecord(r, A.stripInfo);   // the "On your tree" strip (Tree, part 1), with the skills the problem used
+    state.strip = stripRecord(r, A.stripInfo);   // the "What you just practiced" card (Tree, part 1), with the skills the problem used
     ssProblemDone(progressKey(), clean, main);   // "Today's session" keeps alone / with help (it counts nothing itself)
   }
   // Used skills: "What you just practiced" lights every skill the finished problem used, src/steps.js skillsUsed on the
@@ -6983,7 +6983,7 @@
     return head;
   }
   // "Read the question aloud": the question as the card shows it (not the count, the answer box, the keys or the buttons)
-  if (typeof RA_TEXT === 'object') RA_TEXT.review = function () { var el = $('rv-box'); return el && rvPhase() === 'question' ? raRead([el], '.rv-title, .rv-acts, .keys, .rv-note') : ''; };
+  RA_TEXT.review = function () { var el = $('rv-box'); return el && rvPhase() === 'question' ? raRead([el], '.rv-title, .rv-acts, .keys, .rv-note') : ''; };
   // ---- when the card comes
   // a save code was just loaded (loadCode): when it has done skills old enough, the card shows beside it on the tree tab
   function reviewOnCode(sn) {
@@ -7572,7 +7572,7 @@
     (L.balanced ? L.items : [L.items[L.at]]).forEach(function (ex) { stage.appendChild(exampleCard(ex, { skill: L.skill })); });
     stage.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-learn-go', 'btn--primary', t(plan.practice.length ? 'ss-learn-go' : 'ss-learn-on'), function () { raCancel(); ssSend({ type: 'example-seen' }); }, '→')));
   }
-  if (typeof RA_TEXT === 'object') RA_TEXT.session = function () { var el = $('ss-stage'); return el && !el.hidden ? raRead(Array.prototype.slice.call(el.querySelectorAll('.exm-card'))) : ''; };
+  RA_TEXT.session = function () { var el = $('ss-stage'); return el && !el.hidden ? raRead(Array.prototype.slice.call(el.querySelectorAll('.exm-card'))) : ''; };
   // The closing screen: what was practiced, lit on "What you just practiced" (the same mini-map as after a solve), ONE
   // sentence about the last question (with the word "today"), the extra line only for "not very sure, and solved it",
   // never a count of right answers; then the usual ways on.
@@ -9903,8 +9903,11 @@
     $('boss-banner-title').textContent = t('mission-banner', { branch: branchName(state.boss.branch) });
     $('boss-banner-note').textContent = t(state.boss.more ? 'mission-banner-hint-new' : 'mission-banner-hint');
   }
+  var renderingAll = false;   // renderTopicBody leaves "Today's session" to renderSession, which renderAll runs too
   function renderAll(focusIndex) {
-    renderTabs(); renderTopicBody(); renderBossBanner(); renderProblemLine();
+    renderingAll = true;
+    try { renderTabs(); renderTopicBody(); } finally { renderingAll = false; }
+    renderBossBanner(); renderProblemLine();
     renderSheet(focusIndex); renderFeedback(); renderSession(); renderTeacher();
     renderExplore(null);
     whichRenderPicker();
