@@ -15466,9 +15466,10 @@ let browser;
       ok('mastery: a mixed-practice solve of the skill finishes it: the strip says "done!"', !!mixedId && stripM === NAME(SK) + ': done!', mixedId + ' ' + stripM);
       const pM = await openNode(page, SK);
       ok('mastery: the node panel: done, "This skill stays done."', pM.status === 'done' && pM.stays && !pM.stuck, JSON.stringify(pM));
-      const tutM = await page.evaluate(() => { document.getElementById('tree-tutor').click(); const t = document.getElementById('tree-details').textContent; document.getElementById('tree-tutor').click(); return t.slice(t.indexOf('Mastery'), t.indexOf('Mastery') + 160); });
-      // (the mixed solve is spaced too when other mixed problems came before it: 1 or 2 of 1)
-      ok('mastery: the tutor view counts varied and later-in-this-visit solves', /^Mastery\s*varied 1 of 1, later in this visit [12] of 1; problems tried since the last solve alone 0, problems with the full solution since then 0/.test(tutM), tutM);
+      const tutM = await page.evaluate(() => { document.getElementById('tree-tutor').click(); const t = document.getElementById('tree-details').textContent; document.getElementById('tree-tutor').click(); return t.slice(t.indexOf('Also needed for done'), t.indexOf('Also needed for done') + 320); });
+      // (the mixed solve is spaced too when other mixed problems came before it: 1 or 2 of 1; the rows are in plain words
+      // since review fix 12-7, in place of the "Mastery: varied …" row)
+      ok('mastery: the tutor view counts varied and later-in-this-visit solves', /^Also needed for done\s*a solve on their own that starts with a different first move than the problem before, or one from the mixed set: 1 of 1 · a solve on their own after \d+ problems of other skills: [12] of 1\s*Since the last solve on their own\s*0 problems tried, 0 with the full solution shown/.test(tutM), tutM);
       ok('mastery: nothing sent, nothing stored but the teacher toggle', sent.length === 0 && await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0), sent.join(' | '));
       ok('mastery: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
