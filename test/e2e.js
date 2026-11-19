@@ -7152,6 +7152,37 @@ async function fixes2026A11y(browser) {
     ok('a11y 10-2: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 10-3: "Close" on the "What's next?" panel takes the panel away with the button pressed; the focus fell to the page's
+  // body, so the next Tab started from the top of the page. Now it goes back to "What's next?", as the example panel's
+  // Close goes back to "See an example". A Check (which also closes the panel) leaves the focus where it was.
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body h3');
+    await page.focus('#btn-next');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#feedback-body [data-fk="nx-close"]');
+    await page.focus('#feedback-body [data-fk="nx-close"]');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => !document.querySelector('#feedback-body .next:not(.exm)'));
+    let a = await page.evaluate(() => document.activeElement.id || document.activeElement.tagName);
+    ok('a11y 10-3: Close (Enter) on "What\'s next?" puts the focus back on the "What\'s next?" button', a === 'btn-next', a);
+    // the same Close at level 4 (the second Close, under the levels)
+    await page.keyboard.press('Enter');
+    for (let k = 2; k <= 4; k++) { await page.click('#feedback-body [data-fk="nx-more"]'); await page.waitForSelector('#feedback-body [data-fk="nx-level-' + k + '"]'); }
+    await page.click('#feedback-body [data-fk="nx-close"]');
+    a = await page.evaluate(() => document.activeElement.id || document.activeElement.tagName);
+    ok('a11y 10-3: Close after "More help" also puts the focus back on "What\'s next?"', a === 'btn-next', a);
+    // Check closes the panel too, and keeps the focus off "What's next?"
+    await page.click('#btn-next');
+    await page.waitForSelector('#feedback-body [data-fk="nx-close"]');
+    await page.click('#btn-check');
+    await page.waitForFunction(() => !document.querySelector('#feedback-body .next:not(.exm)'));
+    a = await page.evaluate(() => document.activeElement.id || document.activeElement.tagName);
+    ok('a11y 10-3: a Check that closes the panel does not move the focus to "What\'s next?"', a !== 'btn-next', a);
+    ok('a11y 10-3: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // look: one block per fix of the "look" group (E2E_ONLY=fixes-look runs it alone)

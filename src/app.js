@@ -1269,6 +1269,9 @@
     }, secs * 1000);
   }
   function nextClose() { if (state.next) { state.next = null; renderFeedback(); } }
+  // the panel's own Close: the button goes with the panel, so the focus goes back to "What's next?" (as the example
+  // panel's Close goes back to "See an example"); a Check closes the panel through nextClose and keeps its own focus
+  function nextCloseButton() { nextClose(); focusEl($('btn-next')); }
   function nextLogMove(move) { var log = tree.nextLog || (tree.nextLog = {}); log[move] = (log[move] || 0) + 1; }
   function nextPress() {
     if (!NX || ssHides('whats-next')) return;
@@ -1478,7 +1481,7 @@
     var box = h('section', { class: 'next', 'aria-label': t('nx-btn') }), pl = N.plan;
     if (!pl.ok) {
       box.appendChild(h('p', { class: 'next-done', 'data-fk': 'nx-level-1', tabindex: '-1', text: t(pl.reason === 'finished' ? 'nx-done' : 'nx-unknown') }));
-      box.appendChild(h('div', { class: 'coach-actions' }, h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'nx-close', onclick: nextClose }, t('nx-close'))));
+      box.appendChild(h('div', { class: 'coach-actions' }, h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'nx-close', onclick: nextCloseButton }, t('nx-close'))));
       body.appendChild(box);
       return;
     }
@@ -1529,7 +1532,7 @@
     }
     var actions = h('div', { class: 'coach-actions' });
     if (N.level < n) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'nx-more', onclick: nextPress }, t('nx-more')));
-    actions.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'nx-close', onclick: nextClose }, t('nx-close')));
+    actions.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'nx-close', onclick: nextCloseButton }, t('nx-close')));
     box.appendChild(actions);
     if (!box.parentNode) body.appendChild(box);
   }
