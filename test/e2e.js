@@ -7868,8 +7868,9 @@ async function fixes2026Words(browser) {
     await page.waitForSelector('#own-msg [role="alert"]');
     const note = await page.$$eval('#own-msg .field-note', (els) => els.map((e) => e.textContent));
     const msg = await text(page, '#own-msg');
-    const tip = en ? 'Use ^ for powers (x^2) and put a * between two letters.' : 'Usa ^ para las potencias (x^2) y pon un * entre dos letras.';
-    ok('fix 9a-9 (' + lang + '): the own box says "can\'t read" once, then the engine\'s tip alone', note.length === 1 && note[0] === tip && !/I can’t read|No puedo leer/.test(msg) && msg.includes(en ? 'The checker can’t read that one yet.' : 'El revisor todavía no puede leer ese problema.'), JSON.stringify([note, msg]));
+    // (the engine's tip for words in a problem: since the engine group it names the words and units, before it the powers)
+    const tips = en ? ['Leave out words and units like cm or weeks, and keep just the math.', 'Use ^ for powers (x^2) and put a * between two letters.'] : ['Quita las palabras y las unidades como cm o semanas, y deja solo la cuenta.', 'Usa ^ para las potencias (x^2) y pon un * entre dos letras.'];
+    ok('fix 9a-9 (' + lang + '): the own box says "can\'t read" once, then the engine\'s tip alone', note.length === 1 && tips.includes(note[0]) && !/I can’t read|No puedo leer/.test(msg) && msg.includes(en ? 'The checker can’t read that one yet.' : 'El revisor todavía no puede leer ese problema.'), JSON.stringify([note, msg]));
     ok('fix 9a-9 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
