@@ -7062,6 +7062,13 @@ async function fixes2026Words(browser) {
       /multiplicar por otra\. ¿Por cuál\?/.test(fh) && !/¿por qué\?/.test(fh) && /en lugar de restar el mínimo del máximo/.test(small.iqr) && small.strip === 'Ábrela en tu árbol' &&
       small.mix === 'Esto agrega temas que todavía no has terminado.' && /^Resuelve uno más/.test(small.varied) && /revisor de matemáticas$/.test(small.exm) && !/verificador/.test(small.exm) &&
       !/haga verdadera/.test(small.ineq), fh + ' | ' + JSON.stringify(small));
+    // fix 4d-11: Spanish phrasings that read like a translation now read as Spanish
+    const E11 = require('../src/strings.js').es, EXJ = require('../data/examples.json');
+    const w11 = ['tree-opens-none', 'tx-lit-clear', 'vz-cap-machine', 'wm-fb-rec', 'rg-short-mix', 'rg-calc-item', 'sr-unchecked', 'nick-exp-solve-table-graph', 'nick-sys-elimination', 'nick-expr-power-monomial', 'wm-nudge-combine', 'wm-none-combine'].map((k) => E11[k]).join(' | ');
+    const stories11 = JSON.stringify(EXJ).match(/"storyEs":\s*"[^"]*"/g) || [];
+    ok('fix 4d-11: no "habilidad de arriba", "Quitar la luz", "lo trabaja", "que cargar", "van con tus", "sola gana", "no revisado", "Carta", "Curso", "de poder" or "misma clase", and every Spanish example question opens with "¿"',
+      !/habilidad de arriba|Quitar la luz|lo trabaja|que cargar|van con tus|sola gana|no revisado|Carta de|Curso de|de poder|misma clase/.test(w11) &&
+      stories11.every((x) => !/\?"$/.test(x) || /¿/.test(x)), w11 + ' | ' + stories11.filter((x) => /\?"$/.test(x) && !/¿/.test(x)).join(' '));
     // fix 1b-7: the browser tab's title follows the page's language, at start and on the language switch
     const titles = [await page.title()];
     await page.click('#lang-toggle'); titles.push(await page.title());
@@ -12434,7 +12441,7 @@ let browser;
       const es = await page.evaluate(() => ({ intro: document.querySelector('.which-intro').textContent, labels: Array.from(document.querySelectorAll('#wm-item-S1 .which-choice span')).map((s) => s.textContent), fb: document.getElementById('wm-fb-S2').textContent,
         st: document.querySelector('#wm-item-S2 .which-item__st').textContent, q: document.getElementById('wm-rq-S2').textContent, lang: document.documentElement.lang }));
       ok('which, Spanish: the intro, the bins, the feedback, the status and the reason question', es.intro === 'Antes de resolver, elige el primer paso para cada ecuación. Puedes cambiar tu elección después de ver la razón.' &&
-        es.labels.join('|') === 'Distribuir primero|Juntar términos semejantes primero, en un lado|Lo mismo en los dos lados primero' && es.fb === 'Aquí no hay dos términos de la misma clase en un lado. ¿Qué paso cambia los dos lados de la misma manera?' &&
+        es.labels.join('|') === 'Distribuir primero|Juntar términos semejantes primero, en un lado|Lo mismo en los dos lados primero' && es.fb === 'Aquí no hay dos términos del mismo tipo en un lado. ¿Qué paso cambia los dos lados de la misma manera?' &&
         es.st === '○aquí no es un primer paso' && es.q === '¿Este paso solo reescribe un lado, o quita algo nuevo en los dos lados?' && es.lang === 'es', JSON.stringify(es));
       ok('which, Spanish: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
