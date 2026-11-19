@@ -1115,8 +1115,16 @@
   // A miss gets a hint (the mistake's question) and one more try; a second miss, a skip or "Show me how" shows the
   // item's own answer to compare with, then the student moves on (help that ends, never a loop of guessing).
   var WU = window.StepCheckWarmups || {};
+  // A question that is the open problem itself (its terms in another order count: src/steps.js sameProblem; a word
+  // problem's hidden target) is never asked: its shown answer would be the student's own answer.
+  function warmIsOpen(it) {
+    var open = problemText();
+    if (!open || !NX || !NX.sameProblem) return false;
+    var P = nmRead(open), Q = nmRead(it.check || it.text);
+    try { return !!(P && Q && NX.sameProblem(P, Q)); } catch (e) { return false; }
+  }
   function warmItems(mid) {
-    var seen = state.session.warmSeen || (state.session.warmSeen = {}), all = (WU[mid] || WU.other || []).map(function (it, i) { return { item: it, id: mid + '#' + i }; });
+    var seen = state.session.warmSeen || (state.session.warmSeen = {}), all = (WU[mid] || WU.other || []).map(function (it, i) { return { item: it, id: mid + '#' + i }; }).filter(function (x) { return !warmIsOpen(x.item); });
     var fresh = all.filter(function (x) { return !seen[x.id]; });
     var want = NXC.warm.questions, pick = (fresh.length >= want ? fresh : fresh.concat(all.filter(function (x) { return seen[x.id]; }))).slice(0, want);
     pick.sort(function (a, b) { return (a.item.level || 0) - (b.item.level || 0); });

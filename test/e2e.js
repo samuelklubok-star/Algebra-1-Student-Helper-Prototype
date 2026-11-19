@@ -7105,6 +7105,33 @@ async function fixes2026Hints(browser) {
     ok('6-10 ' + lang + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 6-11: the warm-up never asks the open problem itself (its terms in another order count): "Show me how" or a skip
+  // would show the student's own answer. "Simplify 1/6 + 1/3" typed, added across three times: no question is it
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, { query: lang === 'es' ? '?lang=es' : '' });
+    const ST = require('../src/steps.js'), mine = ST.readProblem('Simplify 1/6 + 1/3');
+    const W = require('../data/warmups.json')['add-across-fractions'];
+    ok('6-11 ' + lang + ': a warm-up question for adding across is the same problem as the one typed (the case the guard is for)', W.some((it) => ST.sameProblem(ST.readProblem(it.text), mine)), '');
+    const before = await page.$eval('#problem-line', (e) => e.textContent);
+    await page.click('#tab-custom');
+    await page.fill('#custom-problem', 'Simplify 1/6 + 1/3');
+    await page.click('#own-use');
+    if (await page.$('#own-box[data-stage="confirm"] #own-reading')) await page.click('#own-use');
+    await page.waitForFunction((b) => document.getElementById('problem-line').textContent !== b && !document.querySelector('#own-box[data-stage="confirm"]'), before);
+    for (const v of ['2/9', '2/9 ', '2/9  ']) { await page.fill('#line-0', v); await page.click('#btn-check'); }
+    await page.waitForSelector('.warm-q');
+    const asked = [];
+    for (let i = 0; i < 3 && await page.$('.warm-problem'); i++) {
+      asked.push(await page.$eval('.warm-problem', (e) => e.textContent));
+      await page.click('[data-fk="warm-skip"]');
+      await page.click(i < 2 ? '[data-fk="warm-next"]' : '[data-fk="warm-back"]');
+    }
+    const flat = (x) => String(x).replace(/\s/g, '');
+    ok('6-11 ' + lang + ': three warm-up questions, none of them the problem typed (' + asked.join(' / ') + ')',
+      asked.length === 3 && asked.every((q) => !/1\/3\+1\/6|1\/6\+1\/3/.test(flat(q))), JSON.stringify(asked));
+    ok('6-11 ' + lang + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // words: one block per fix of the "words" group (E2E_ONLY=fixes-words runs it alone)
