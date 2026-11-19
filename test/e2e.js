@@ -7135,6 +7135,44 @@ async function fixes2026Teachers(browser) {
     ok('12-4: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 12-12: the class dashboard at 320 px: the Problems table's first column keeps a short equation on one line (the
+  // table scrolls sideways inside its own box), and the page itself never scrolls sideways
+  {
+    const os = require('os');
+    const { createServer } = require('../server/index.js');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-12-12-'));
+    const server = createServer({
+      client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
+      classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } }
+    });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const T = await serverPage(browser, base + '/teacher', { viewport: { width: 320, height: 800 } });
+    await T.page.waitForSelector('#btn-make');
+    await T.page.click('#btn-make');
+    await T.page.waitForSelector('#private-link');
+    const privateUrl = await T.page.inputValue('#private-link'), code = /class=([A-Z0-9]+)/.exec(await T.page.inputValue('#student-link'))[1];
+    for (const [problem, outcome] of [['lin-1', 'finished'], ['lin-2', 'unfinished'], ['lin-3', 'unfinished']]) {
+      await fetch(base + '/api/class/event', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: code, problem: problem, outcome: outcome }) });
+    }
+    await T.page.goto(privateUrl);
+    await T.page.waitForSelector('#t-problems tbody tr');
+    const m = await T.page.evaluate(() => ({
+      rows: Array.from(document.querySelectorAll('#t-problems tbody tr')).map((r) => {
+        const pr = r.querySelector('.t-problem') || r.querySelector('th'), range = document.createRange(); range.selectNodeContents(pr);
+        return { text: pr.textContent.trim(), lines: new Set(Array.from(range.getClientRects()).map((x) => Math.round(x.top))).size };
+      }),
+      docW: document.documentElement.scrollWidth, win: innerWidth
+    }));
+    const short = m.rows.filter((r) => r.text.length <= 19);
+    ok('12-12: at 320 px the dashboard draws a short equation on one line', short.length > 0 && short.every((r) => r.lines === 1), JSON.stringify(m.rows));
+    ok('12-12: at 320 px no equation takes more than two lines', m.rows.every((r) => r.lines <= 2), JSON.stringify(m.rows));
+    ok('12-12: at 320 px the page itself does not scroll sideways', m.docW <= m.win, JSON.stringify({ docW: m.docW, win: m.win }));
+    ok('12-12: no page errors', T.errors.length === 0, T.errors.join(' | '));
+    await T.ctx.close();
+    await new Promise((r) => server.close(r));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
   // 12-3: ticking "Tutor view" at the bottom of the tree tab brings its summary into view and puts the focus on its
   // heading (by keyboard and at 320 px too); unticking leaves the focus on the checkbox
   for (const vp of [{ width: 1280, height: 800 }, { width: 320, height: 700 }]) {

@@ -1280,6 +1280,9 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   .t-tile__note { display: none; }
   .t-bar-cell { width: 40%; min-width: 5.5rem; }
   .t-table th, .t-table td { padding-inline: .35rem; }
+  /* the first column keeps an equation readable: a short one on one line, a long one on two at most; the table scrolls
+     sideways inside its .table-wrap instead of breaking "5x − 7" across lines */
+  .t-table tbody th { min-width: 9rem; }
   /* the share is the two counts divided, so on a phone the counts carry it */
   .t-share-col { display: none; }
 }
