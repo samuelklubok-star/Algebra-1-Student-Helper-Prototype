@@ -1903,7 +1903,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
         <button type="button" class="btn btn--quiet" id="btn-undo" data-i18n="btn-undo" hidden>Undo</button>
       </div>
       <img class="photo-thumb" id="photo-thumb" alt="Your photo" data-i18n-alt="photo-alt" hidden>
-      <p class="photo-status" id="photo-status" data-i18n="photo-privacy">Use practice work only. Leave names and personal details out of the photo.</p>
+      <p class="photo-status" id="photo-status" role="status" data-i18n="photo-privacy">Use practice work only. Leave names and personal details out of the photo.</p>
     </div>
     <div class="ss-sure" id="ss-sure" hidden></div>
     <div class="check-row">
@@ -31611,6 +31611,11 @@ StepCheckBoot.add("app.js", (function () {
       renderAll();
       $('btn-undo').hidden = false;
       photoStatus(Object.keys(unclear).length ? t('photo-check-unclear') : t('photo-check'));
+      var a = document.activeElement;
+      if (!a || a === document.body || a === $('btn-read') || a === $('btn-read-stop')) {
+        var first = Object.keys(unclear).map(Number).sort(function (x, y) { return x - y; })[0];
+        focusLine(first == null ? 0 : first);
+      }
     }, function (e) {
       var t2 = aiErrorText(e);
       photoStatus(t2 || t('photo-stopped'), !!t2);

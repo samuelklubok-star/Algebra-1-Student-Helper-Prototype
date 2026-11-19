@@ -7263,6 +7263,22 @@ async function fixes2026A11y(browser) {
     ok('a11y 10-14 (' + vp.width + ' px): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 1a-14: "Read my work" on a photo of the work is disabled while the photo is read, so the focus fell to the page's
+  // body, and the status under the photo box was not a live region: after 10 to 30 seconds nothing moved and nothing
+  // was said. Now the status is role="status" (what it says is read) and the focus lands on the first line to check,
+  // the one hard to read (the mock marks line 2), by keyboard and by touch.
+  for (const how of ['keyboard', 'touch']) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: { width: 320, height: 568 } });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+    await page.setInputFiles('#photo-input', { name: 'work.png', mimeType: 'image/png', buffer: png });
+    if (how === 'keyboard') { await page.focus('#btn-read'); await page.keyboard.press('Enter'); } else await page.click('#btn-read');
+    await page.waitForSelector('text=Check that each line matches your paper');
+    const r = await page.evaluate(() => ({ active: document.activeElement.id, role: document.getElementById('photo-status').getAttribute('role'), unclear: document.getElementById('row-1').classList.contains('is-unclear') }));
+    ok('a11y 1a-14 (' + how + '): after "Read my work" the focus is on line 2, the line hard to read, and the photo status is a live status', r.active === 'line-1' && r.unclear && r.role === 'status', JSON.stringify(r));
+    ok('a11y 1a-14 (' + how + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // look: one block per fix of the "look" group (E2E_ONLY=fixes-look runs it alone)

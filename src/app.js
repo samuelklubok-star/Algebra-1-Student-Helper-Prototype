@@ -2618,6 +2618,14 @@
       renderAll();
       $('btn-undo').hidden = false;
       photoStatus(Object.keys(unclear).length ? t('photo-check-unclear') : t('photo-check'));
+      // the focus lands on the first line to check (the first one hard to read, else line 1), unless the student has
+      // moved on to something else while the photo was read ("Read my work" is disabled while it reads, so the focus
+      // fell to the page's body)
+      var a = document.activeElement;
+      if (!a || a === document.body || a === $('btn-read') || a === $('btn-read-stop')) {
+        var first = Object.keys(unclear).map(Number).sort(function (x, y) { return x - y; })[0];
+        focusLine(first == null ? 0 : first);
+      }
     }, function (e) {
       var t2 = aiErrorText(e);
       photoStatus(t2 || t('photo-stopped'), !!t2);
