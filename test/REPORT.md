@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1452
-  First wrong step found in the right place: 1452/1452 (100%)
-  Finished / unfinished state correct: 1452/1452 (100%)
+Step cases: 1456
+  First wrong step found in the right place: 1456/1456 (100%)
+  Finished / unfinished state correct: 1456/1456 (100%)
   Mistake type detected (where specified): 466/466 (100%)
-  Cases fully passing: 1452/1452 (100%)
+  Cases fully passing: 1456/1456 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1476,6 +1476,10 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV141 | data | the middle of the unsorted list keeps the "put the values in order" sentence | line 1 | line 1 (wrong) | median-unsorted, data-value | pass |
 | RV142 | literal | guard: x = 2 y - 1 with y a letter of the problem is one answer | none | none (complete) |  | pass |
 | RV143 | literal | guard: x = 2 y -1 with y a letter of the problem is one answer | none | none (complete) |  | pass |
+| RV144 | linear | guard: "2,5" alone stays unreadable, as before | none | unreadable line 1 (unreadable) |  | pass |
+| RV145 | linear | guard: "x = {2,5}" stays unreadable, as before | none | unreadable line 1 (unreadable) |  | pass |
+| RV146 | linear | guard: "2,5" after a right line stays unreadable | none | unreadable line 2 (unreadable) |  | pass |
+| RV147 | quadratic | a bare list with no space after the comma, -3,-2, is still the two answers | none | none (complete) |  | pass |
 
 ## Answer-leak guard
 

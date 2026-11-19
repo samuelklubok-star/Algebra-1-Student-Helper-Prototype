@@ -1618,6 +1618,11 @@ module.exports = {
     // 5a-13: a literal equation with y as a second letter never reads " y " as the Spanish "and"
     { id: 'RV142', group: 'literal', note: 'guard: x = 2 y - 1 with y a letter of the problem is one answer', problem: 'Solve x - 2y = -1 for x', lines: ['x = 2 y - 1'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV143', group: 'literal', note: 'guard: x = 2 y -1 with y a letter of the problem is one answer', problem: 'Solve x - 2y = -1 for x', lines: ['x = 2 y -1'], expect: { firstWrong: -1, state: 'complete' } },
+    // 5a-17: a comma between two digits ("2,5", the Spanish way to write 2.5) is never read as a list of answers
+    { id: 'RV144', group: 'linear', note: 'guard: "2,5" alone stays unreadable, as before', problem: 'Resuelve 2x = 5', lines: ['2,5'], expect: { firstWrong: -1, state: 'unreadable' } },
+    { id: 'RV145', group: 'linear', note: 'guard: "x = {2,5}" stays unreadable, as before', problem: 'Resuelve 2x = 5', lines: ['x = {2,5}'], expect: { firstWrong: -1, state: 'unreadable' } },
+    { id: 'RV146', group: 'linear', note: 'guard: "2,5" after a right line stays unreadable', problem: 'Resuelve 4x = 10', lines: ['2x = 5', '2,5'], expect: { firstWrong: -1, state: 'unreadable' } },
+    { id: 'RV147', group: 'quadratic', note: 'a bare list with no space after the comma, -3,-2, is still the two answers', problem: 'Solve x^2 + 5x + 6 = 0', lines: ['(x + 2)(x + 3) = 0', '-3,-2'], expect: { firstWrong: -1, state: 'complete' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).

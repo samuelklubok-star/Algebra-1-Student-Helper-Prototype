@@ -293,8 +293,9 @@
   function divFrac(m, sp, f) { return '÷' + sp + '(' + f + ')'; }
   var PM_ASCII = /\+-(?=\s*[\d(√s])/g;
   // a solution set at the end of a line, "x = {-2, -3}", "x ∈ {-3, -2}" or "{-3, -2}": the braces go and the list
-  // stays (x = -2, -3). Only braces around a comma list (a set of one, {6}, already reads as (6)).
-  var SET_BRACES = /^(\s*(?:[a-zA-Z]\s*(?:=|∈)\s*)?)\{([^{}]*,[^{}]*)\}(?=[\s.]*$)/g;
+  // stays (x = -2, -3). Only braces around a comma list (a set of one, {6}, already reads as (6)), and never a comma
+  // between two digits: "{2,5}" may be the Spanish way to write 2.5, so it stays as it was.
+  var SET_BRACES = /^(\s*(?:[a-zA-Z]\s*(?:=|∈)\s*)?)\{(?![^{}]*\d,\d)([^{}]*,[^{}]*)\}(?=[\s.]*$)/g;
   function setBraces(m, head, list) { return head.replace('∈', '=') + list; }
   // a dollar sign right before a number, ".", "(" or a minus is dropped: $25, $8w, x = $6, $202.50 (as rdReadable)
   var DOLLAR = /\$\s*(?=[\d.(-])/g;
@@ -505,8 +506,9 @@
     var es = spanishConnectors(s, dv, letters);
     if (es) { parts = es.parts; conns = es.conns; }
     var chains = [], prevVar = null;
-    // a bare list of numbers ("-3, -2", from a solution set) is the answers for the problem's letter
-    if (dv && parts.length > 1 && parts.every(function (q) { return q.trim() && !HAS_COMP.test(q) && !/[a-z]/.test(q); })) parts[0] = dv + ' = ' + parts[0];
+    // a bare list of numbers ("-3, -2", from a solution set) is the answers for the problem's letter; never with a
+    // comma between two digits ("2,5" may be the Spanish way to write 2.5: it stays unreadable)
+    if (dv && parts.length > 1 && !/\d,\d/.test(s) && parts.every(function (q) { return q.trim() && !HAS_COMP.test(q) && !/[a-z]/.test(q); })) parts[0] = dv + ' = ' + parts[0];
     for (var i = 0; i < parts.length; i++) {
       var p = parts[i].trim();
       if (!p) return err('syntax');

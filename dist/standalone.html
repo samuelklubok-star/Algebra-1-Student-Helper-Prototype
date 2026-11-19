@@ -2312,7 +2312,7 @@ StepCheckBoot.add("engine.js", (function () {
   var DIV_FRAC = /÷(\s*)(-?\s*(?:\d+(?:\.\d+)?|[a-zA-Z])\s*\/\s*(?:\d+(?:\.\d+)?|[a-zA-Z]))(?![\d.\/(^a-zA-Z])/g;
   function divFrac(m, sp, f) { return '÷' + sp + '(' + f + ')'; }
   var PM_ASCII = /\+-(?=\s*[\d(√s])/g;
-  var SET_BRACES = /^(\s*(?:[a-zA-Z]\s*(?:=|∈)\s*)?)\{([^{}]*,[^{}]*)\}(?=[\s.]*$)/g;
+  var SET_BRACES = /^(\s*(?:[a-zA-Z]\s*(?:=|∈)\s*)?)\{(?![^{}]*\d,\d)([^{}]*,[^{}]*)\}(?=[\s.]*$)/g;
   function setBraces(m, head, list) { return head.replace('∈', '=') + list; }
   var DOLLAR = /\$\s*(?=[\d.(-])/g;
   function pmAscii(m, idx, t) { return /(^|[^<>!]=\s*)$/.test(t.slice(0, idx)) ? '±' : m; }
@@ -2506,7 +2506,7 @@ StepCheckBoot.add("engine.js", (function () {
     var es = spanishConnectors(s, dv, letters);
     if (es) { parts = es.parts; conns = es.conns; }
     var chains = [], prevVar = null;
-    if (dv && parts.length > 1 && parts.every(function (q) { return q.trim() && !HAS_COMP.test(q) && !/[a-z]/.test(q); })) parts[0] = dv + ' = ' + parts[0];
+    if (dv && parts.length > 1 && !/\d,\d/.test(s) && parts.every(function (q) { return q.trim() && !HAS_COMP.test(q) && !/[a-z]/.test(q); })) parts[0] = dv + ' = ' + parts[0];
     for (var i = 0; i < parts.length; i++) {
       var p = parts[i].trim();
       if (!p) return err('syntax');
