@@ -437,6 +437,9 @@
     { id: 'neg-b-dropped', label: 'Used b instead of −b in the quadratic formula', skill: 'quad-formula-rational', errorType: 'computational',
       question: 'The formula starts with −b. If b is a number, what is the opposite of that number?',
       nudge: 'In {n}, check the first number on top. It should be the opposite of b.' },
+    { id: 'formula-denominator', label: 'Divided by 2 instead of 2a in the quadratic formula', skill: 'quad-formula-rational', errorType: 'computational',
+      question: 'What is under the fraction bar in the formula: 2, or 2 times a?',
+      nudge: 'In {n}, look at the bottom of the fraction. It should be 2 times a, and a is not 1 here.' },
     { id: 'complete-square-unbalanced', label: 'Added the number to only one side when completing the square', skill: 'quad-complete-square', errorType: 'conceptual',
       question: 'You added a number to make a perfect square. Did you add it to both sides?',
       nudge: 'In {n}, whatever you add to one side, add to the other side too.' },
@@ -557,6 +560,26 @@
     { id: 'histogram-bin-edge', label: 'Counted a value on the edge of an interval in the interval next to it', skill: 'stat-dot-plot-histogram', errorType: 'graphing',
       question: 'Which values sit right on the edge of the interval? Which interval does each one belong to?',
       nudge: 'In {n}, check each value at the ends of the interval again. Count it in the interval whose numbers include it.' },
+    // slips the engine already tagged with no catalog entry (November 2026 review): sequences, exponential functions
+    // from points or a table, a graph change on the other axis, the strength of an association
+    { id: 'sequence-n-off-by-one', label: 'Used n where the formula needs n − 1', skill: 'seq-geom-write', errorType: 'conceptual',
+      question: 'Put n = 1 into your formula in {n}. Do you get the first term?',
+      nudge: 'In {n}, the first term has no ratio multiplied in yet. So the exponent should be 0 when n = 1.' },
+    { id: 'exp-division-reversed', label: 'Used the ratio upside down', skill: 'exp-write-points', errorType: 'conceptual',
+      question: 'Divide one value by the value just before it. Do you get the number you used in {n}?',
+      nudge: 'In {n}, the ratio is a value divided by the value just before it, not the other way around.' },
+    { id: 'exp-ratio-not-root', label: 'Used the change over two or more steps as the change for one step', skill: 'exp-write-points', errorType: 'conceptual',
+      question: 'In {n}, how many steps of x are between the two points? What do you multiply by for each step?',
+      nudge: 'In {n}, the points are more than one step apart. Find the number that, used once for each step, gives the whole change.' },
+    { id: 'exp-start-not-at-zero', label: 'Used a starting value that is not at x = 0', skill: 'exp-write-points', errorType: 'conceptual',
+      question: 'What is y when x = 0? Is that the number in front in {n}?',
+      nudge: 'In {n}, the number in front is the value at x = 0. Work back from the first point to x = 0.' },
+    { id: 'shift-axis-swap', label: 'Mixed up a change left and right with a change up and down', skill: 'func-transform-horizontal', errorType: 'conceptual',
+      question: 'In {n}, is the change inside f( ) with the x, or outside it?',
+      nudge: 'In {n}, a change inside f( ) moves or stretches the graph left and right. A change outside moves or stretches it up and down.' },
+    { id: 'association-strength', label: 'Mixed up how strong the association is', skill: 'stat-scatter-association', errorType: 'conceptual',
+      question: 'How close do the points come to a straight line?',
+      nudge: 'In {n}, points close to a line show a strong association. Points spread far from a line show a weak one.' },
     // written explanations (Algebra 1 plan, Part 4, item 14; extension 9): a meaning question answered by choosing one
     // option; each option that is not the key carries the slip it stands for (the engine's tag is that id)
     { id: 'input-output-swap', label: 'Mixed up the input (x) and the output (y or f(x))', skill: 'func-domain-range', errorType: 'conceptual',
@@ -640,6 +663,7 @@
     'discriminant-sign': 'discriminant-sign',
     'formula-partial-division': 'divide-one-term',
     'neg-b-dropped': 'neg-b-dropped',
+    'formula-denominator': 'formula-denominator',
     'complete-square-unbalanced': 'complete-square-unbalanced',
     'forgot-plus-minus': 'forgot-plus-minus',
     'rate-start-swap': 'rate-start-swap',
@@ -674,6 +698,12 @@
     'r-sign-strength': 'r-sign-strength',
     'freq-vs-value': 'freq-vs-value',
     'histogram-bin-edge': 'histogram-bin-edge',
+    'n-not-n-minus-1': 'sequence-n-off-by-one',
+    'division-reversed': 'exp-division-reversed',
+    'ratio-not-root': 'exp-ratio-not-root',
+    'start-not-at-zero': 'exp-start-not-at-zero',
+    'shift-axis-swap': 'shift-axis-swap',
+    'association-strength': 'association-strength',
     // written explanations (Part 4, item 14; extension 9): the tag of the option picked
     'input-output-swap': 'input-output-swap',
     'non-viable-answer': 'non-viable-answer',
@@ -689,7 +719,7 @@
   };
 
   // Specific word-problem, quadratic-formula and completing-the-square tags win over the general tags.
-  var FIRST = ['rate-start-swap', 'add-vs-multiply', 'growth-factor-rate', 'setup-wrong-operation', 'inequality-words', 'negative-square', 'discriminant-sign', 'formula-partial-division', 'neg-b-dropped', 'complete-square-unbalanced', 'forgot-plus-minus'];
+  var FIRST = ['rate-start-swap', 'add-vs-multiply', 'growth-factor-rate', 'setup-wrong-operation', 'inequality-words', 'negative-square', 'discriminant-sign', 'formula-partial-division', 'neg-b-dropped', 'formula-denominator', 'complete-square-unbalanced', 'forgot-plus-minus'];
 
   function mistakeById(id) {
     for (var i = 0; i < mistakes.length; i++) if (mistakes[i].id === id) return mistakes[i];

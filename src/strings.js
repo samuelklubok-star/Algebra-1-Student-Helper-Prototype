@@ -716,7 +716,7 @@
     'mt-setup-reversed-order': 'the order of a subtraction', 'mt-fraction-clearing': 'clearing the fractions', 'mt-changed-symbol': 'the symbol between the sides',
     'mt-changed-type': 'an equals sign that doesn’t belong', 'mt-substituted-same-equation': 'which equation to substitute into',
     'mt-elimination-alignment': 'lining up the terms', 'mt-special-case-mixup': '“no solution” and “all real numbers”', 'mt-forgot-plus-minus': 'the ± after a square root',
-    'mt-negative-square': 'squaring a negative number', 'mt-discriminant-sign': 'the signs in b² − 4ac', 'mt-neg-b-dropped': 'the −b in the formula',
+    'mt-negative-square': 'squaring a negative number', 'mt-discriminant-sign': 'the signs in b² − 4ac', 'mt-neg-b-dropped': 'the −b in the formula', 'mt-formula-denominator': 'the 2a under the formula',
     'mt-complete-square-unbalanced': 'adding to both sides', 'mt-word-setup': 'matching the equation to the story', 'mt-rate-start-swap': 'the starting amount',
     'mt-add-vs-multiply': 'adding or multiplying', 'mt-setup-wrong-operation': 'going up or going down', 'mt-growth-factor-rate': 'the growth factor',
     'mt-inequality-words': '“at least” and “at most”', 'mt-one-side-only': 'doing the same thing to both sides', 'mt-order-of-operations': 'the order of operations',
@@ -2014,7 +2014,7 @@
     'mt-setup-reversed-order': 'el orden de una resta', 'mt-fraction-clearing': 'quitar las fracciones', 'mt-changed-symbol': 'el símbolo entre los lados',
     'mt-changed-type': 'un signo igual que no va', 'mt-substituted-same-equation': 'en qué ecuación sustituir',
     'mt-elimination-alignment': 'alinear los términos', 'mt-special-case-mixup': '“sin solución” y “todos los números reales”', 'mt-forgot-plus-minus': 'el ± después de una raíz cuadrada',
-    'mt-negative-square': 'elevar un número negativo al cuadrado', 'mt-discriminant-sign': 'los signos en b² − 4ac', 'mt-neg-b-dropped': 'el −b de la fórmula',
+    'mt-negative-square': 'elevar un número negativo al cuadrado', 'mt-discriminant-sign': 'los signos en b² − 4ac', 'mt-neg-b-dropped': 'el −b de la fórmula', 'mt-formula-denominator': 'el 2a debajo de la fórmula',
     'mt-complete-square-unbalanced': 'sumar en los dos lados', 'mt-word-setup': 'hacer que la ecuación coincida con la historia', 'mt-rate-start-swap': 'la cantidad inicial',
     'mt-add-vs-multiply': 'sumar o multiplicar', 'mt-setup-wrong-operation': 'subir o bajar', 'mt-growth-factor-rate': 'el factor de crecimiento',
     'mt-inequality-words': '“por lo menos” y “como máximo”', 'mt-one-side-only': 'hacer lo mismo en los dos lados', 'mt-order-of-operations': 'el orden de las operaciones',
@@ -2611,6 +2611,7 @@
       'negative-square': ['Elevó al cuadrado un negativo sin paréntesis (−3² en vez de (−3)²)', '¿Cuánto es (−3)² comparado con −3²? ¿Cuál de los dos es b² cuando b es −3?', 'En {n}, b² siempre es positivo o cero. Pon el número de b entre paréntesis antes de elevarlo al cuadrado.'],
       'discriminant-sign': ['Error de signo en b² − 4ac', '¿Cuáles son a, b y c aquí, con sus signos? ¿Cuánto es −4 por a por c?', 'En {n}, calcula b² − 4ac despacio. Cuida el signo de 4ac cuando a o c es negativo.'],
       'neg-b-dropped': ['Usó b en vez de −b en la fórmula cuadrática', 'La fórmula empieza con −b. Si b es un número, ¿cuál es el opuesto de ese número?', 'En {n}, revisa el primer número de arriba. Debe ser el opuesto de b.'],
+      'formula-denominator': ['Dividió entre 2 en vez de 2a en la fórmula cuadrática', '¿Qué va debajo de la raya de fracción en la fórmula: 2, o 2 por a?', 'En {n}, mira la parte de abajo de la fracción. Debe ser 2 por a, y aquí a no es 1.'],
       'complete-square-unbalanced': ['Sumó el número a un solo lado al completar el cuadrado', 'Sumaste un número para formar un cuadrado perfecto. ¿Lo sumaste a los dos lados?', 'En {n}, lo que sumas a un lado, súmalo también al otro lado.'],
       'word-setup': ['La ecuación no coincide con la historia', '¿Cuál es la cantidad inicial, y qué cambia cada vez?', '¿El cambio se suma o se multiplica? Revisa que {n} use cada número de la historia en el lugar correcto.'],
       'rate-start-swap': ['Confundió la cantidad inicial con la cantidad que cambia', '¿Qué número va con la letra y cuál va solo?', 'En {n}, revisa qué número va con la letra que cambia. ¿El otro número cambia el total muchas veces?'],
@@ -2690,6 +2691,7 @@
       'err-chain': 'Esta cadena mezcla direcciones (como 1 < x > 3). Escríbela en dos líneas.',
       'err-mixed': 'Esta línea mezcla “and” con “or”. Sepárala en líneas distintas.',
       'err-one-side': 'Escribe esta línea como una ecuación completa, con los dos lados.',
+      'why-run-on': 'La línea {n} pone = entre {a} y {b}, pero no son iguales. Escribe cada paso en su propia línea.',
       'err-pm': 'No pude leer el ± en esta línea.',
       'err-empty-side': 'Un lado de esta línea está vacío.',
       'err-function': 'Solo puedo revisar +, −, ×, ÷, potencias y raíces cuadradas.',
@@ -2870,7 +2872,13 @@
       'association-sign': ['Confundió una asociación positiva con una negativa', 'Cuando x crece, ¿los valores de y suben o bajan?', 'En {n}, mira los puntos de izquierda a derecha. Si suben es positiva, y si bajan es negativa.'],
       'r-sign-strength': ['Leyó una r negativa como una correlación débil', 'La fuerza depende de qué tan cerca está r de 1 o de −1. ¿Qué tan cerca está esta r de −1?', 'En {n}, mira el tamaño de r sin su signo. Cerca de 1 es fuerte, y cerca de 0 es débil.'],
       'freq-vs-value': ['Confundió un valor de los datos con cuántas veces aparece', 'La moda es un valor de los datos, no una cuenta. ¿Qué valor aparece más veces?', 'En {n}, da el valor con la columna de puntos más alta, no la cantidad de puntos que tiene.'],
-      'histogram-bin-edge': ['Puso un valor del borde de un intervalo en otro intervalo', '¿Qué valores están justo en el borde del intervalo? ¿A qué intervalo pertenece cada uno?', 'En {n}, revisa otra vez cada valor en los extremos del intervalo. Cuéntalo en el intervalo cuyos números lo incluyen.']
+      'histogram-bin-edge': ['Puso un valor del borde de un intervalo en otro intervalo', '¿Qué valores están justo en el borde del intervalo? ¿A qué intervalo pertenece cada uno?', 'En {n}, revisa otra vez cada valor en los extremos del intervalo. Cuéntalo en el intervalo cuyos números lo incluyen.'],
+      'sequence-n-off-by-one': ['Usó n donde la fórmula necesita n − 1', 'Pon n = 1 en tu fórmula de {n}. ¿Te da el primer término?', 'En {n}, el primer término todavía no se multiplica por la razón. Por eso el exponente debe ser 0 cuando n = 1.'],
+      'exp-division-reversed': ['Usó la razón al revés', 'Divide un valor entre el valor justo antes. ¿Te da el número que usaste en {n}?', 'En {n}, la razón es un valor dividido entre el valor justo antes, no al revés.'],
+      'exp-ratio-not-root': ['Usó el cambio de varios pasos como el cambio de un paso', 'En {n}, ¿cuántos pasos de x hay entre los dos puntos? ¿Por cuánto multiplicas en cada paso?', 'En {n}, los puntos están a más de un paso. Busca el número que, usado una vez en cada paso, da todo el cambio.'],
+      'exp-start-not-at-zero': ['Usó un valor inicial que no está en x = 0', '¿Cuánto vale y cuando x = 0? ¿Es ese el número de adelante en {n}?', 'En {n}, el número de adelante es el valor en x = 0. Vuelve desde el primer punto hasta x = 0.'],
+      'shift-axis-swap': ['Confundió un cambio a la izquierda y a la derecha con uno hacia arriba y hacia abajo', 'En {n}, ¿el cambio está dentro de f( ) con la x, o afuera?', 'En {n}, un cambio dentro de f( ) mueve o estira la gráfica a la izquierda y a la derecha. Un cambio afuera la mueve o la estira hacia arriba y hacia abajo.'],
+      'association-strength': ['Confundió qué tan fuerte es la asociación', '¿Qué tan cerca de una línea recta quedan los puntos?', 'En {n}, los puntos cerca de una línea muestran una asociación fuerte. Los puntos lejos de una línea muestran una débil.']
     });
     put(es.engine, {
       'problem-data-list': 'No sé dónde termina un número y empieza el siguiente. Separa los valores con una coma y un espacio, como 3, 8, 5.',

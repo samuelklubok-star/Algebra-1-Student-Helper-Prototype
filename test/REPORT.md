@@ -3,16 +3,16 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1456
-  First wrong step found in the right place: 1456/1456 (100%)
-  Finished / unfinished state correct: 1456/1456 (100%)
-  Mistake type detected (where specified): 466/466 (100%)
-  Cases fully passing: 1456/1456 (100%)
+Step cases: 1493
+  First wrong step found in the right place: 1493/1493 (100%)
+  Finished / unfinished state correct: 1493/1493 (100%)
+  Mistake type detected (where specified): 503/503 (100%)
+  Cases fully passing: 1493/1493 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
-Problem bank: 1342/1342 problems valid; samples with a detected mistake type: 1212/1342; planted mistake listed by its skills: 1342/1342
+Problem bank: 1342/1342 problems valid; samples with a detected mistake type: 1222/1342; planted mistake listed by its skills: 1342/1342
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
   Practice and real-work lines: 6989/6989 pass (4445 read, 2544 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
@@ -24,6 +24,43 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 
 | ID | Topic | What it tests | Expected first wrong line | Found | Mistake tags | Result |
 | --- | --- | --- | --- | --- | --- | --- |
+| RS1 | linear | 6 taken off the right side only (2x: the divide-one-term line has the same solution) | line 1 | line 1 (wrong) | one-side-only, divide-one-term | pass |
+| RS2 | linear | 6 taken off the right side only (3x control) | line 1 | line 1 (wrong) | one-side-only | pass |
+| RS3 | linear | multiplied by 4 to clear x/4 but not the 3 | line 1 | line 1 (wrong) | fraction-clearing | pass |
+| RS4 | linear | multiplied by 2 to clear (1/2)x but not the 3 | line 1 | line 1 (wrong) | fraction-clearing | pass |
+| RS5 | linear | run-on = signs: 3x = 18 is right, 18 = 6 is not; no solving slip named | line 1 | line 1 (wrong) |  | pass |
+| RS6 | linear | run-on = signs through the whole solve (35 = x is the link that is not equal) | line 1 | line 1 (wrong) |  | pass |
+| RS7 | linear | guard: a chain whose first link is not a correct step keeps its slip (3x = 20 = 6) | line 1 | line 1 (wrong) | one-side-only | pass |
+| RS8 | linear | 5x and 8 added into 13x on an equation | line 1 | line 1 (wrong) | combined-unlike | pass |
+| RS9 | linear | 3x, 1 and 1x added into 5x on the right side (pool-lin-combine-first-6 shape) | line 1 | line 1 (wrong) | combined-unlike | pass |
+| RS10 | linear | guard: the letter dropped (2 + 4) stays dropped-variable, not combined-unlike | line 1 | line 1 (wrong) | dropped-variable | pass |
+| RS11 | inequalities | compound: 1 added to every part instead of taken away | line 1 | line 1 (wrong) | move-term-sign | pass |
+| RS12 | inequalities | compound: 1 taken from the middle and the right part, not the left | line 1 | line 1 (wrong) | one-side-only | pass |
+| RS13 | inequalities | compound: divided by −3 with neither sign flipped (an empty set: no by-chance divided-one-term) | line 1 | line 1 (wrong) | inequality-flip, divide-one-term | pass |
+| RS14 | inequalities | compound: 6 taken from the left part and the middle only, written in the other order | line 1 | line 1 (wrong) | one-side-only | pass |
+| RS15 | inequalities | guard: the right compound step stays right | none | none (incomplete) |  | pass |
+| RS16 | exponential | n for n − 1 in the formula of a geometric sequence | line 1 | line 1 (wrong) | n-not-n-minus-1 | pass |
+| RS17 | exponential | the ratio upside down (2 for 1/2) | line 1 | line 1 (wrong) | division-reversed | pass |
+| RS18 | exponential | two steps apart, the ratio 4 used with no root taken | line 1 | line 1 (wrong) | ratio-not-root | pass |
+| RS19 | exponential | the value at x = 1 used as the start | line 1 | line 1 (wrong) | start-not-at-zero | pass |
+| RS20 | function | 3f(x) read as a horizontal stretch | line 1 | line 1 (wrong) | shift-axis-swap | pass |
+| RS21 | data | a strong association called weak | line 1 | line 1 (wrong) | association-strength | pass |
+| RS22 | quadratic | (x + 4)² squared term by term on an equation | line 1 | line 1 (wrong) | missing-middle-term | pass |
+| RS23 | quadratic | (x − 3)² with the middle term halved, on the right side of an equation | line 1 | line 1 (wrong) | missing-middle-term | pass |
+| RS24 | expression | (x + 3)² with one middle term instead of two | line 1 | line 1 (wrong) | missing-middle-term | pass |
+| RS25 | quadratic | guard: another wrong quadratic line on (x + 4)² = 25 is not called square-binomial | line 1 | line 1 (wrong) |  | pass |
+| RS26 | expression | guard: a middle term that is not exactly half is not named | line 1 | line 1 (wrong) |  | pass |
+| RS27 | expression | x · x written as 2x (the x's added, not multiplied) | line 1 | line 1 (wrong) | degree-changed, exponent | pass |
+| RS28 | expression | x · x · x written as 3x | line 1 | line 1 (wrong) | degree-changed, exponent | pass |
+| RS29 | expression | guard: 2x² written as 4x is not called an exponent slip (no x · x written) | line 1 | line 1 (wrong) | degree-changed | pass |
+| RS30 | system | the answer as a point with x and y swapped | line 1 | line 1 (wrong) | coordinates-swapped | pass |
+| RS31 | system | the two values given to the other letters | line 1 | line 1 (wrong) | coordinates-swapped | pass |
+| RS32 | system | guard: a point that is not the answer swapped is not named | line 1 | line 1 (wrong) |  | pass |
+| RS33 | quadratic | formula divided by 2 instead of 2a | line 1 | line 1 (wrong) | formula-denominator | pass |
+| RS34 | quadratic | formula over 2 with b² − 4ac written out | line 1 | line 1 (wrong) | formula-denominator | pass |
+| RS35 | quadratic | formula over 2 with a negative b | line 1 | line 1 (wrong) | formula-denominator | pass |
+| RS36 | quadratic | guard: over 2a is fine | none | none (incomplete) |  | pass |
+| RS37 | quadratic | guard: a = 1 over 2 is the formula | none | none (incomplete) |  | pass |
 | L01 | linear | distribute first | none | none (complete) |  | pass |
 | L02 | linear | divide first (different valid order) | none | none (complete) |  | pass |
 | L03 | linear | distributed to the first term only | line 1 | line 1 (wrong) | distribute-partial | pass |
@@ -125,7 +162,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | I07 | inequality | distribute then flip | none | none (complete) |  | pass |
 | I08 | inequality | kept x on the right | none | none (complete) |  | pass |
 | I09 | inequality | compound inequality | none | none (complete) |  | pass |
-| I10 | inequality | compound: divided only the middle | line 2 | line 2 (wrong) |  | pass |
+| I10 | inequality | compound: divided only the middle | line 2 | line 2 (wrong) | divide-one-term | pass |
 | I11 | inequality | compound written with "and" | none | none (complete) |  | pass |
 | I12 | inequality | typed <= and >= | none | none (complete) |  | pass |
 | I13 | inequality | excluded value in an inequality: x > −2 forgets that x = 2 makes the bottom 0 | line 2 | line 2 (wrong) | extra-solution | pass |
@@ -234,7 +271,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | R05 | quadratic | divided only the square root by 2a | line 1 | line 1 (wrong) | formula-partial-division | pass |
 | R06 | quadratic | divided only -b by 2a | line 1 | line 1 (wrong) | formula-partial-division | pass |
 | R07 | quadratic | divided only -b when simplifying | line 3 | line 3 (wrong) | formula-partial-division | pass |
-| R08 | quadratic | used b instead of -b | line 1 | line 1 (wrong) | neg-b-dropped, move-term-sign, sign | pass |
+| R08 | quadratic | used b instead of -b | line 1 | line 1 (wrong) | formula-denominator, neg-b-dropped, move-term-sign, sign | pass |
 | R09 | quadratic | sign slip on 4ac | line 1 | line 1 (wrong) | discriminant-sign, move-term-sign | pass |
 | R10 | quadratic | radical not simplified yet (√32) | none | none (incomplete) |  | pass |
 | R11 | quadratic | fraction not reduced yet | none | none (incomplete) |  | pass |
@@ -607,9 +644,9 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | II5 | linear | inverse inside one side: 2x taken from 2x and from 7x | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
 | II6 | linear | inverse inside one side: the like terms on the right side | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
 | II7 | linear | inverse inside one side: 2x taken from 2x and from 6x | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
-| II8 | linear | inverse inside one side: 2x taken from 2x and from 3x; one-side-only and forgot-coefficient fit the same line and lose | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign, one-side-only, forgot-coefficient | pass |
+| II8 | linear | inverse inside one side: 2x taken from 2x and from 3x; one-side-only and forgot-coefficient fit the same line and lose | line 1 | line 1 (wrong) | inverse-inside-side, one-side-only, move-term-sign, forgot-coefficient | pass |
 | II9 | linear | inverse inside one side: 4x taken from both 4x leaves a false number line, named for the move, not the arithmetic | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
-| II10 | linear | inverse inside one side, a = 2b: 2x taken from 4x and 2x is also the larger term dropped (one-side-only); the decision is inverse-inside-side, whose warm-up and example (combine first) help either way | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign, one-side-only | pass |
+| II10 | linear | inverse inside one side, a = 2b: 2x taken from 4x and 2x is also the larger term dropped (one-side-only); the decision is inverse-inside-side, whose warm-up and example (combine first) help either way | line 1 | line 1 (wrong) | inverse-inside-side, one-side-only, move-term-sign | pass |
 | II11 | linear | inverse inside one side, three like terms: 2x taken from each (0 + x + 2x) | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
 | II12 | linear | inverse inside one side, continued: the first wrong line stays line 1; lines 2 and 3 follow from it and are left unchecked, not flagged | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
 | II13 | linear | ambiguous: 7x − 2x as 9x is the signs ignored (also −2x taken from both): sign-slip, not inverse-inside-side | line 1 | line 1 (wrong) | combine-added, move-term-sign | pass |
@@ -974,7 +1011,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | EXA20 | exponential | a(n) as the name | none | none (complete) |  | pass |
 | EXA21 | exponential | an as the name | none | none (complete) |  | pass |
 | EXA22 | exponential | r on the side, then the formula | none | none (complete) |  | pass |
-| EXA23 | exponential | n for n − 1: not the sequence (no catalog entry yet) | line 1 | line 1 (wrong) | n-not-n-minus-1 | pass |
+| EXA23 | exponential | n for n − 1: not the sequence (its catalog entry since the November 2026 review, RS16) | line 1 | line 1 (wrong) | n-not-n-minus-1 | pass |
 | EXA24 | exponential | the difference 4 as the ratio: add-vs-multiply | line 1 | line 1 (wrong) | add-vs-multiply | pass |
 | EXA25 | exponential | an arithmetic formula for a geometric sequence: add-vs-multiply | line 1 | line 1 (wrong) | add-vs-multiply | pass |
 | EXA26 | exponential | first term and ratio swapped: rate-start-swap | line 1 | line 1 (wrong) | rate-start-swap | pass |
@@ -1463,7 +1500,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV128 | graph | the crossing point with a period at the end | none | none (complete) |  | pass |
 | RV129 | system | (x, y) = (2, 5) | none | none (complete) |  | pass |
 | RV130 | system | (y, x) = (5, 2): the values follow the letters as written | none | none (complete) |  | pass |
-| RV131 | system | guard: (x, y) = (5, 2) is still a wrong answer | line 1 | line 1 (wrong) |  | pass |
+| RV131 | system | guard: (x, y) = (5, 2) is still a wrong answer | line 1 | line 1 (wrong) | coordinates-swapped | pass |
 | RV132 | parsing | Solve \|x\| = 4 typed with bars | none | none (complete) |  | pass |
 | RV133 | parsing | an absolute value inequality typed with bars | none | none (complete) |  | pass |
 | RV134 | parsing | a line that copies the problem with bars | none | none (complete) |  | pass |
@@ -1916,7 +1953,7 @@ prime | yes | yes | pass |
 | ineq-2 | Solve −2x + 7 ≤ 15 | lin-ineq-flip | line 2 | inequality-flip | yes | pass |
 | ineq-3 | Solve 4 − 3x < 2x − 11 | lin-ineq-flip, lin-vars-both-sides | line 2 | inequality-flip | yes | pass |
 | ineq-4 | Solve 2(x + 1) ≥ 5x − 7 | lin-ineq-flip, lin-distribute, lin-vars-both-sides | line 1 | distribute-partial | yes | pass |
-| ineq-5 | Solve −5 < 2x + 1 ≤ 9 | lin-ineq-compound | line 2 | other | yes | pass |
+| ineq-5 | Solve −5 < 2x + 1 ≤ 9 | lin-ineq-compound | line 2 | divide-one-term | yes | pass |
 | expr-1 | Simplify 3(x − 4) + 2x | found-distribute, found-combine-like-terms | line 1 | distribute-partial | yes | pass |
 | expr-2 | Simplify 2x(x + 5) − 3x | expr-mono-times-poly, found-combine-like-terms | line 1 | distribute-partial | yes | pass |
 | expr-3 | Simplify (x + 3)² | expr-square-binomial | line 1 | square-binomial | yes | pass |
@@ -2137,13 +2174,13 @@ prime | yes | yes | pass |
 | pool-lin-two-step-7 | Phone battery (story; equation Solve 80 − 8h = 32) | lin-two-step | line 3 | sign-slip | yes | pass |
 | pool-lin-two-step-8 | Solve 6 − 4x = 22 | lin-two-step | line 2 | sign-slip | yes | pass |
 | pool-lin-two-step-9 | Solve 7x + 6 = −36 | lin-two-step | line 1 | move-term-sign | yes | pass |
-| pool-lin-combine-first-1 | Three friends share (story; equation Solve n + 3n + n + 7 = 47) | lin-combine-first | line 2 | other | yes | pass |
+| pool-lin-combine-first-1 | Three friends share (story; equation Solve n + 3n + n + 7 = 47) | lin-combine-first | line 2 | combine-unlike | yes | pass |
 | pool-lin-combine-first-2 | Solve 3x + 2x = 40 | lin-combine-first | line 1 | other | yes | pass |
 | pool-lin-combine-first-3 | Solve 3x + 4x = 21 | lin-combine-first | line 1 | other | yes | pass |
 | pool-lin-combine-first-4 | Two shifts (story; equation Solve 6h + 4h + 20 = 60) | lin-combine-first | line 3 | move-term-sign | yes | pass |
 | pool-lin-combine-first-5 | Solve 9x + 9 − 7x = 13 | lin-combine-first | line 1 | sign-slip | yes | pass |
-| pool-lin-combine-first-6 | Solve 9 = 3x + 1 + 1x | lin-combine-first | line 1 | other | yes | pass |
-| pool-lin-combine-first-7 | A garden fence (story; equation Solve w + w + 3 + w + w + 3 = 42) | lin-combine-first | line 2 | other | yes | pass |
+| pool-lin-combine-first-6 | Solve 9 = 3x + 1 + 1x | lin-combine-first | line 1 | combine-unlike | yes | pass |
+| pool-lin-combine-first-7 | A garden fence (story; equation Solve w + w + 3 + w + w + 3 = 42) | lin-combine-first | line 2 | combine-unlike | yes | pass |
 | pool-lin-combine-first-8 | Solve 4 + 3x + 8 = 27 | lin-combine-first | line 3 | inverse-operation | yes | pass |
 | pool-lin-combine-first-9 | Solve 2 − 3x + 5 = 5x − 25 | lin-combine-first | line 2 | move-term-sign | yes | pass |
 | pool-lin-distribute-1 | Tickets and snacks (story; equation Solve 5(t + 1) = 35) | lin-distribute | line 2 | distribute-partial | yes | pass |
@@ -2236,12 +2273,12 @@ prime | yes | yes | pass |
 | pool-lin-interpret-solution-7 | Below zero (story; equation Solve 26 − 5h = −4) | lin-interpret-solution | line 3 | sign-slip | yes | pass |
 | pool-lin-interpret-solution-8 | Below zero (story; equation Solve 12 − 4h = −8) | lin-interpret-solution | line 3 | sign-slip | yes | pass |
 | pool-lin-interpret-solution-9 | Chairs in rows (story; equation Solve 6(c + 2) = 54) | lin-interpret-solution, lin-distribute | line 2 | distribute-partial | yes | pass |
-| pool-lin-ineq-compound-1 | Guests and staff (story; equation Solve 20 < g + 6 ≤ 80) | lin-ineq-compound | line 2 | other | yes | pass |
-| pool-lin-ineq-compound-2 | Solve 3 < x + 6 < 8 | lin-ineq-compound | line 1 | other | yes | pass |
-| pool-lin-ineq-compound-3 | Solve 0 < x + 3 < 8 | lin-ineq-compound | line 1 | other | yes | pass |
+| pool-lin-ineq-compound-1 | Guests and staff (story; equation Solve 20 < g + 6 ≤ 80) | lin-ineq-compound | line 2 | one-side-only | yes | pass |
+| pool-lin-ineq-compound-2 | Solve 3 < x + 6 < 8 | lin-ineq-compound | line 1 | one-side-only | yes | pass |
+| pool-lin-ineq-compound-3 | Solve 0 < x + 3 < 8 | lin-ineq-compound | line 1 | one-side-only | yes | pass |
 | pool-lin-ineq-compound-4 | Hours of heating (story; equation Solve 12 < 3h + 3 ≤ 21) | lin-ineq-compound | line 3 | inequality-endpoint | yes | pass |
-| pool-lin-ineq-compound-5 | Solve 6 < 3x − 6 ≤ 21 | lin-ineq-compound | line 2 | other | yes | pass |
-| pool-lin-ineq-compound-6 | Solve 13 < 4x − 3 ≤ 25 | lin-ineq-compound | line 2 | other | yes | pass |
+| pool-lin-ineq-compound-5 | Solve 6 < 3x − 6 ≤ 21 | lin-ineq-compound | line 2 | divide-one-term | yes | pass |
+| pool-lin-ineq-compound-6 | Solve 13 < 4x − 3 ≤ 25 | lin-ineq-compound | line 2 | divide-one-term | yes | pass |
 | pool-lin-ineq-compound-7 | A cooling drink (story; equation Solve 36 ≤ 60 − 3m < 51) | lin-ineq-compound | line 3 | other | yes | pass |
 | pool-lin-ineq-compound-8 | Solve −6 ≤ −2x + 4 < 14 | lin-ineq-compound | line 2 | inequality-endpoint | yes | pass |
 | pool-lin-ineq-compound-9 | Solve −10 ≤ −3x + 2 < 8 | lin-ineq-compound | line 2 | other | yes | pass |
@@ -2727,7 +2764,7 @@ prime | yes | yes | pass |
 | pool-quad-formula-irrational-3 | Solve x² + 5x − 2 = 0 | quad-formula-irrational | line 1 | neg-b-dropped | yes | pass |
 | pool-quad-formula-irrational-4 | An exact length (story; equation Solve x² − 10x + 22 = 0) | quad-formula-irrational | line 5 | divide-one-term | yes | pass |
 | pool-quad-formula-irrational-5 | Solve x² − 8x + 13 = 0 | quad-formula-irrational | line 4 | divide-one-term | yes | pass |
-| pool-quad-formula-irrational-6 | Solve 2x² + x − 2 = 0 | quad-formula-irrational | line 2 | other | yes | pass |
+| pool-quad-formula-irrational-6 | Solve 2x² + x − 2 = 0 | quad-formula-irrational | line 2 | formula-denominator | yes | pass |
 | pool-quad-formula-irrational-7 | A doubled design (story; equation Solve 2x² − 12x + 14 = 0) | quad-formula-irrational | line 5 | divide-one-term | yes | pass |
 | pool-quad-formula-irrational-8 | Solve x² + 8x + 14 = 0 | quad-formula-irrational | line 4 | neg-b-dropped | yes | pass |
 | pool-quad-formula-irrational-9 | Solve 2x² − 12x + 12 = 0 | quad-formula-irrational | line 4 | divide-one-term | yes | pass |

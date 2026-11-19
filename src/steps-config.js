@@ -15,6 +15,12 @@
     // owner asked for the kind of slip to be clear right away, so 1: the first check marks the line and names it; 2 was
     // the part-1 design, where the first check only marked the line); at `warm` tries the warm-up opens, once per spot.
     tries: { name: 1, warm: 3 },
+    // where a wrong line went wrong (StepCheck.locate, the "look again" mark): the search for the one term, sign or number
+    // to fix parses the whole line once per term, so on a pasted line of hundreds of terms it takes seconds with the page
+    // frozen. A line with more than `maxTerms` terms outside parentheses, or more than `maxChars` characters once
+    // normalized, skips that search and is marked as the side that changed or the whole line. No practice line comes
+    // near these (the longest today has 8 terms and 126 characters).
+    locate: { maxTerms: 40, maxChars: 400 },
     // the warm-up: this many questions, easier to harder, none seen already this visit
     warm: { questions: 3 },
     // Section 2, "What's next?": each press gives one more level of help (1 highlight the part, 2 pick the move from a

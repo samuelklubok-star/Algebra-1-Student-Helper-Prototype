@@ -2705,6 +2705,7 @@ html { scrollbar-gutter: stable; }
           if (sameRoots([-b / (2 * a) + sq, -b / (2 * a) - sq], S)) add('formula-partial-division');
         }
         if (!near(b, 0) && sameRoots(pair(b, sq, 2 * a), S)) add('neg-b-dropped');   // used b instead of −b
+        if (!near(2 * a, 1) && !near(a, 1) && sameRoots(pair(-b, sq, 2), S)) add('formula-denominator');   // over 2, not 2a
       }
     });
     // kept only one of the two roots after taking a square root
@@ -2879,6 +2880,7 @@ html { scrollbar-gutter: stable; }
     'err-chain': 'This chain mixes directions (like 1 < x > 3). Write it as two lines.',
     'err-mixed': 'This line mixes “and” with “or”. Split it into separate lines.',
     'err-one-side': 'Write this line as a whole equation, with both sides.',
+    'why-run-on': 'Line {n} puts = between {a} and {b}, but they aren’t equal. Put each step on its own line.',
     'err-pm': 'I couldn’t read the ± in this line.',
     'err-empty-side': 'One side of this line is empty.',
     'err-function': 'I can only check +, −, ×, ÷, powers and square roots.',
@@ -3713,7 +3715,29 @@ html { scrollbar-gutter: stable; }
       return { status: 'ok', as: L };
     }
     if (isRestriction(L, P)) return { status: 'side', note: 'side calculation' };
+    var ro = runOn(P, L);
+    if (ro) return { status: 'wrong', reason: 'run-on', as: L, runOn: ro };
     return { status: 'wrong', reason: 'changes-solutions', as: L };
+  }
+
+  // A run-on chain of = signs (3x = 18 = 6, 5x = 43 − 8 = 35 = x = 7): its first link is a correct step, but a later
+  // link joins two things that aren't equal. Not a slip in solving: the steps belong on their own lines. Gives the
+  // first link that doesn't hold (its two sides as written), or null when the line isn't such a chain.
+  function runOn(P, L) {
+    if (!P.stmt || L.special || L.parts.length !== 1) return null;
+    var ch = L.parts[0];
+    if (ch.sides.length < 3 || ch.ops.some(function (o) { return o !== '='; })) return null;
+    var link = function (k) { return parseLine(ch.sides[k].text + ' = ' + ch.sides[k + 1].text); };
+    var holds = function (S) {
+      if (!S || S.error || S.kind !== 'statement' || S.special) return false;
+      return S.vars.length === 0 ? stmtTruth(S, 0) : sameSet(P.stmt, S, P.holes || []);
+    };
+    var first = link(0);
+    if (!first || first.error || first.kind !== 'statement' || first.vars.length === 0 || !holds(first)) return null;
+    for (var k = 1; k < ch.sides.length - 1; k++) {
+      if (!holds(link(k))) return { a: ch.sides[k].text, b: ch.sides[k + 1].text };
+    }
+    return null;
   }
 
   // "x ≠ 2" or "x − 2 ≠ 0" written as a note (usually on line 1): every piece is false only at the
@@ -4652,6 +4676,73 @@ html { scrollbar-gutter: stable; }
 
   function buildSides(s, mine, other, op) { return s === 0 ? mine + ' ' + op + ' ' + other : other + ' ' + op + ' ' + mine; }
 
+  // Variants of a compound inequality (a < 2x + 1 <= b) with one common slip: some of its three parts divided by the
+  // number in front of x and the others left as they were (-6 < 2x <= 8 as -6 < x <= 8). Named divided only some of
+  // the terms, the hint that asks whether every part was divided by the same number.
+  function compoundVariants(ch) {
+    var out = [];
+    if (ch.ops.some(function (o) { return o === '='; })) return out;
+    var mid = parseExpr(strip(ch.sides[1].node).toString());
+    if (mid.error || mid.vars.length !== 1) return out;
+    var pc = exprPoly(mid);
+    if (!pc || pc.length !== 2 || Math.abs(pc[1]) <= 1 || near(Math.abs(pc[1]), 1)) return out;
+    var k = '(' + fmtNum(pc[1]) + ')';
+    for (var mask = 1; mask < 7; mask++) {
+      var parts = ch.sides.map(function (sd, i) { var t = '(' + sd.node.toString() + ')'; return (mask >> i) & 1 ? t + '/' + k : t; });
+      out.push({ rule: 'divide-one-term', text: parts[0] + ' ' + ch.ops[0] + ' ' + parts[1] + ' ' + ch.ops[1] + ' ' + parts[2] });
+    }
+    return out;
+  }
+
+  // A compound inequality read as its two halves (−5 < 2x + 1 ≤ 9 as −5 < 2x + 1 and 2x + 1 ≤ 9), each checked against
+  // the student's halves as a two-sided line: right, the inequality flipped (true exactly where the half before is
+  // false), or one of equationVariants' slips. The halves pair in order or, for a line written the other way round
+  // (8 > x > −3), crosswise. Named only when every half is explained and at least one is a slip: { flip, rules }
+  // (rules in equationVariants' order, a candidate that is the student's half as written last), or null.
+  function compoundHalves(prev, W) {
+    if (prev.parts.length !== 1 || W.special || W.parts.length !== 1) return null;
+    var pc = prev.parts[0], wc = W.parts[0];
+    if (pc.ops.length !== 2 || wc.ops.length !== 2) return null;
+    if (pc.ops.concat(wc.ops).some(function (o) { return o === '='; })) return null;
+    var halves = function (ch) {
+      return [0, 1].map(function (i) {
+        return parseLine('(' + ch.sides[i].node.toString() + ') ' + ch.ops[i] + ' (' + ch.sides[i + 1].node.toString() + ')');
+      });
+    };
+    var ph = halves(pc), wh = halves(wc);
+    if (ph.concat(wh).some(function (h) { return h.kind !== 'statement' || h.special || h.parts.length !== 1; })) return null;
+    var judge = function (P1, W1) {
+      if (sameSet(P1, W1)) return { ok: true };
+      var crit = uniqSorted(stmtCrit(P1).concat(stmtCrit(W1))), opens = [];
+      if (crit.length) {
+        opens.push(crit[0] - 1.37, crit[crit.length - 1] + 1.37);
+        for (var i = 0; i + 1 < crit.length; i++) opens.push((crit[i] + crit[i + 1]) / 2);
+      } else opens.push(0.5);
+      if (opens.every(function (x) { return stmtTruth(P1, x) !== stmtTruth(W1, x); })) return { flip: true };
+      var rules = [], exact = [];
+      equationVariants(P1.parts[0]).forEach(function (c) {
+        var S1 = parseLine(c.text);
+        if (S1.kind !== 'statement' || !sameSet(S1, W1)) return;
+        var written = false;
+        try { written = sameWritten(S1, W1); } catch (e) { written = false; }
+        if (c.literal && !written) return;
+        (written ? exact : rules).push(c.rule);
+      });
+      exact.forEach(function (r) { var k = rules.indexOf(r); if (k >= 0) rules.splice(k, 1); rules.push(r); });
+      return rules.length ? { rules: rules } : null;
+    };
+    var orders = [[0, 1], [1, 0]];
+    for (var o = 0; o < orders.length; o++) {
+      var got = [judge(ph[0], wh[orders[o][0]]), judge(ph[1], wh[orders[o][1]])];
+      if (got.some(function (g) { return !g; }) || got.every(function (g) { return g.ok; })) continue;
+      var out = { flip: got.some(function (g) { return g.flip; }), rules: [] };
+      got.forEach(function (g) { (g.rules || []).forEach(function (r) { var k = out.rules.indexOf(r); if (k >= 0) out.rules.splice(k, 1); out.rules.push(r); }); });
+      if (out.flip && out.rules.length) return null;   // a flip in one half and another slip in the other: not one slip
+      return out;
+    }
+    return null;
+  }
+
   // Variants of a two-sided equation or inequality with one common slip.
   function equationVariants(ch) {
     var out = [], op = ch.ops[0];
@@ -4723,7 +4814,8 @@ html { scrollbar-gutter: stable; }
             var pc = exprPoly(tex);
             if (pc && pc.length === 2 && pc[0] === 0 && !near(Math.abs(pc[1]), 1)) {
               var a = '(' + fmtNum(pc[1]) + ')';
-              out.push({ rule: 'divide-one-term', text: buildSides(s, tSigned + '/' + a + ' ' + rest, os + '/' + a, op) });
+              // dividing by a proper fraction is multiplying (x/4 as x): that line is the fraction-clearing slip
+              if (Math.abs(pc[1]) >= 1) out.push({ rule: 'divide-one-term', text: buildSides(s, tSigned + '/' + a + ' ' + rest, os + '/' + a, op) });
             }
           }
         }
@@ -4827,6 +4919,7 @@ html { scrollbar-gutter: stable; }
     if (factoredLine && !prevFactored) { add('factoring'); return rules; }
     var candidates = [];
     prev.parts.forEach(function (ch) {
+      if (ch.ops.length === 2) { candidates = candidates.concat(compoundVariants(ch)); return; }
       if (ch.ops.length !== 1) return;
       candidates = candidates.concat(equationVariants(ch));
       [0, 1].forEach(function (s) {
@@ -4861,16 +4954,31 @@ html { scrollbar-gutter: stable; }
     if (!strict && !W.special) {
       try { var wg = sideGap(W); strict = wg !== null && !isNaN(wg) && !near(wg, 0, 1e-9); } catch (e3) { strict = false; }
     }
+    // A candidate that is the student's line as written (sides swapped count) names the slip ahead of one that only
+    // shares its solutions: 2x + 6 = 8 from 2x + 6 = 14 is 6 taken off the right only, not x + 3 = 7 ("divided one
+    // term"), which has the same solution only because the number in front is 2. Added last: diagnose() puts the
+    // last rule first.
+    var exact = [];
     candidates.forEach(function (c) {
       var S = parseLine(c.text);
       if (S.kind !== 'statement' || !sameSet(S, W)) return;
+      var written = false;
+      try { written = sameWritten(S, W); } catch (e4) { written = false; }
       if (strict || c.literal) {
         var same = false;
-        try { same = sameCancelled(S, W) || (!!c.literal && sameWritten(S, W)); } catch (e2) { same = false; }
+        try { same = sameCancelled(S, W) || (!!c.literal && written); } catch (e2) { same = false; }
         if (!same) return;
       }
-      add(c.rule);
+      if (written) { if (exact.indexOf(c.rule) < 0) exact.push(c.rule); } else add(c.rule);
     });
+    exact.forEach(function (r) { var k = rules.indexOf(r); if (k >= 0) rules.splice(k, 1); rules.push(r); });
+    // a compound inequality, half by half: a flip goes first (a line with no solutions can match a divided-part
+    // candidate by chance); the other slips only when no whole-line candidate named one
+    try {
+      var halfs = compoundHalves(prev, W);
+      if (halfs && halfs.flip) { var kf = rules.indexOf('inequality-flip'); if (kf >= 0) rules.splice(kf, 1); rules.push('inequality-flip'); }
+      else if (halfs && !rules.length) halfs.rules.forEach(add);
+    } catch (eh) { /* best effort */ }
     return rules;
   }
 
@@ -5101,6 +5209,52 @@ html { scrollbar-gutter: stable; }
     return any && near((wc[0] || 0), (pc[0] || 0) + moved, 1e-9);
   }
 
+  // Unlike terms put together (5x + 8 written as 13x): the coefficients add up to the same total, with fewer
+  // nonzero terms. pc and wc are the polynomials of the line before and the student's line (or of one side).
+  function combinedUnlike(pc, wc) {
+    if (!pc || !wc) return false;
+    var sum = function (c) { return c.reduce(function (s, x) { return s + x; }, 0); };
+    var nz = function (c) { return c.filter(function (x) { return !near(x, 0, 1e-12); }).length; };
+    return near(sum(pc), sum(wc), 1e-9) && nz(wc) < nz(pc);
+  }
+
+  // A squared binomial worked term by term: pc is a perfect square trinomial, (x + a)² or k(x + a)², and wc keeps
+  // its first and last terms with the middle term left out (x² + a²) or halved (x² + ax + a²). Nothing else.
+  function halvedSquare(pc, wc) {
+    if (!pc || !wc || pc.length !== 3 || wc.length !== 3 || near(pc[1], 0, 1e-12) || near(pc[2], 0, 1e-12)) return false;
+    if (!near(pc[1] * pc[1], 4 * pc[0] * pc[2], 1e-9)) return false;
+    if (!near(pc[0], wc[0], 1e-9) || !near(pc[2], wc[2], 1e-9)) return false;
+    return near(wc[1], 0, 1e-9) || near(wc[1], pc[1] / 2, 1e-9);
+  }
+  // Whether an expression is written with a sum or difference raised to the power 2 ((x + 4)², 3(x − 1)²).
+  function hasSquaredSum(ex) {
+    var hit = false;
+    try {
+      ex.node.traverse(function (n) {
+        if (hit || !n.isOperatorNode || n.fn !== 'pow' || intOf(n.args[1]) !== 2) return;
+        var b = strip(n.args[0]);
+        if (b && b.isOperatorNode && (b.fn === 'add' || b.fn === 'subtract') && b.args.length === 2) hit = true;
+      });
+    } catch (e) { hit = false; }
+    return hit;
+  }
+
+  // How many times the letter v is a factor of a product written with it more than once (x · x, 3x · x · x): 0 for
+  // any other shape, or when a factor is neither the letter nor a plain number.
+  function letterFactors(node, v) {
+    var count = 0, ok = true;
+    var walk = function (n) {
+      n = strip(n);
+      if (!ok || !n) { ok = false; return; }
+      if (n.isOperatorNode && n.fn === 'multiply') { n.args.forEach(walk); return; }
+      if (n.isSymbolNode && n.name === v) { count++; return; }
+      if (n.isConstantNode && typeof n.value === 'number') return;
+      ok = false;
+    };
+    try { walk(node); } catch (e) { ok = false; }
+    return ok && count > 1 ? count : 0;
+  }
+
   function diagnoseShape(P, prev, W) {
     var v = P.variable, tags = [], facts = {};
     if (P.kind === 'expr') {
@@ -5127,12 +5281,16 @@ html { scrollbar-gutter: stable; }
         }
         if (diffs.length && allFlip) tags.push('sign');
         if (pc.length === 3 && diffs.length === 1 && diffs[0] === 1 && near(wc[1] || 0, 0)) tags.push('missing-middle-term');
-        var sum = function (c) { return c.reduce(function (s, x) { return s + x; }, 0); };
+        else if (diffs.length === 1 && diffs[0] === 1 && halvedSquare(pc, wc)) tags.push('missing-middle-term');   // (x + 3)² as x² + 3x + 9
         var nz = function (c) { return c.filter(function (x) { return !near(x, 0, 1e-12); }).length; };
-        if (near(sum(pc), sum(wc), 1e-9) && nz(wc) < nz(pc)) tags.push('combined-unlike');
+        if (combinedUnlike(pc, wc)) tags.push('combined-unlike');
         if (wc.length !== pc.length) tags.push('degree-changed');
         // a single term whose power changed but whose coefficient didn't: x^2*x^3 -> x^6
         if (nz(pc) === 1 && nz(wc) === 1 && pc.length !== wc.length && near(pc[pc.length - 1], wc[wc.length - 1])) tags.push('exponent');
+        // the copies of the letter added instead of multiplied: x · x as 2x, x · x · x as 3x (the line before written
+        // as a product of the letter with itself, so 2x² as 4x is not called this)
+        else if (nz(pc) === 1 && nz(wc) === 1 && wc.length === 2 && pc.length > 2 && letterFactors(pe.node, v) === pc.length - 1 &&
+                 near(wc[1], pc[pc.length - 1] * (pc.length - 1), 1e-9)) tags.push('exponent');
         // clues about the combining step itself (which kind, which written terms), ahead of the shape tags
         try {
           var lt = likeTermsClues(pe, wc);
@@ -5161,6 +5319,10 @@ html { scrollbar-gutter: stable; }
             return true;
           };
           if ((droppedVariable(ps[0], ws[0]) && same(ps[1], ws[1])) || (droppedVariable(ps[1], ws[1]) && same(ps[0], ws[0]))) tags.push('dropped-variable');
+          // unlike terms put together on one side (5x + 8 = 43 written as 13x = 43), the other side as it was
+          else if ((combinedUnlike(ps[0], ws[0]) && same(ps[1], ws[1])) || (combinedUnlike(ps[1], ws[1]) && same(ps[0], ws[0]))) tags.push('combined-unlike');
+          // a squared binomial on one side worked term by term ((x + 4)² = 25 written as x² + 16 = 25), the other side as it was
+          else if ([0, 1].some(function (i) { return hasSquaredSum(prev.parts[0].sides[i]) && halvedSquare(ps[i], ws[i]) && same(ps[1 - i], ws[1 - i]); })) tags.push('missing-middle-term');
         }
       } catch (ed) { /* best effort */ }
       if (pEq && wEq && wset && !ref.intervals.length && !wset.intervals.length) {
@@ -5531,6 +5693,7 @@ html { scrollbar-gutter: stable; }
       if (j.note) r.note = j.note;
       if (j.reason) r.reason = j.reason;
       if (j.message) { r.message = j.message; r.messageKey = j.messageKey; r.messageParams = j.messageParams; }
+      if (j.runOn) withMsg(r, 'why-run-on', { n: i + 1, a: j.runOn.a, b: j.runOn.b });
       if (j.readAs || L.readAs) r.readAs = j.readAs || L.readAs;
       lastZeroCheck = !!j.zeroCheck;
       var as = j.as || L;
@@ -5561,6 +5724,7 @@ html { scrollbar-gutter: stable; }
         var xn = false;
         try { xn = exactNeeded(P, as, lineTexts[i], opts); } catch (exn) { xn = false; }
         if (xn) r.diag.tags = ['exact-needed'].concat(r.diag.tags.filter(function (t) { return t !== 'exact-needed'; }));
+        if (r.reason === 'run-on') r.diag.tags = [];   // the steps are right; only the = signs run on, so no solving slip is named
         // A wrong line with the problem's own solutions (6 = 4 when the answer is "no solution"): its
         // solutions would give the answer away in a fact that isn't secret, so leave them out.
         if (P.kind === 'statement' && r.diag.facts.lineSolution && as.kind === 'statement' && sameSet(P.stmt, as, P.holes)) delete r.diag.facts.lineSolution;
@@ -6047,6 +6211,13 @@ html { scrollbar-gutter: stable; }
         else if (gapChanged(Q)) { r.status = 'wrong'; r.reason = 'gap-changed'; }
       } else if (!Q.eqs.every(function (e) { return inSpan(e.row); })) {
         r.status = 'wrong'; r.reason = 'changes-solutions';
+        // the answer with its two values swapped: (5, 2) or x = 5, y = 2 for (2, 5)
+        try {
+          var pt = P.sys.point, got2 = {};
+          Q.eqs.forEach(function (e) { if (e.iso) got2[e.iso.v] = e.iso.value; });
+          if (type === 'one' && pt && names.length === 2 && Q.eqs.length === 2 && !near(pt[0], pt[1], 1e-9) &&
+              names[0] in got2 && names[1] in got2 && near(got2[names[0]], pt[1], 1e-9) && near(got2[names[1]], pt[0], 1e-9)) tags.push('coordinates-swapped');
+        } catch (esw) { /* best effort */ }
         if (Q.eqs.length === 1) {
           var W = Q.eqs[0].row;
           if (misalignedRows(P).some(function (m) { return sameRow(m, W); })) tags.push('misaligned-terms');
@@ -6484,6 +6655,13 @@ html { scrollbar-gutter: stable; }
   // Returns { level, start, end, text (the normalized line) }. P is the problem (analyzeProblem); prevText is the
   // line before (or the problem's body when it is the first line). The corrected line is never returned.
   var LOCATE_LEVELS = ['symbol', 'sign', 'number', 'term', 'terms', 'side', 'line'];
+  // the limits of locate's search for one term's fix (a line past them is marked as a side or the whole line): the
+  // `locate` section of src/steps-config.js, read through the config getter at the top of this file
+  function locConfig() {
+    var c = null;
+    try { c = typeof getStepsConfig === 'function' ? getStepsConfig() : null; } catch (e) { c = null; }
+    return c && c.locate ? c.locate : null;
+  }
   function locate(P, prevText, lineText, opts) {
     var norm = normalize(lineText), whole = { level: 'line', start: 0, end: norm.length, text: norm };
     if (!P || !P.ok || P.kind === 'system') return whole;
@@ -6537,14 +6715,19 @@ html { scrollbar-gutter: stable; }
     // the terms, outside parentheses (a term inside a group is left to the side or line level)
     var loose = [];
     for (s = 0; s < sides.length; s++) for (i = 0; i < sides[s].terms.length; i++) { t = sides[s].terms[i]; if (!t.group) loose.push({ t: t, s: s }); }
+    // a very long line (a paste, or a runaway of hundreds of terms): the search below tries a fix for every term, and each
+    // try parses the whole line again, so the time grows with the square of the length (seconds at 400 terms, with the
+    // page frozen). Past the `locate` limits of src/steps-config.js the mark is the side that changed or the whole line.
+    var lc = locConfig();
+    if (lc && (loose.length > lc.maxTerms || norm.length > lc.maxChars)) return sideLevel(P, prevText, norm, T) || whole;
     var signOf = function (t) { var c = norm.charAt(t.start); return c === '+' || c === '-' ? c : null; };
     var bodyStart = function (t) { var k = t.start; if (signOf(t)) { k++; while (k < t.end && norm.charAt(k) === ' ') k++; } return k; };
     // the sizes a term of this line may have taken from the line before: its terms, a number times each term of a
     // group, two like terms put together. A sign flip that fits is a sign slip only when the size is one of these
     // (x − 8 = 3 from 4x − 8 = 12: flipping the 3 fits by chance, but 3 comes from nowhere; the 8 is the slip).
-    var known = null;
+    var known = null, PT = null;
     try {
-      var PT = writtenTerms(prevText == null ? P.body : prevText);
+      PT = writtenTerms(prevText == null ? P.body : prevText);
       if (PT && PT.ok) {
         known = {};
         var addq = function (q) { if (q && q.d) known[fmtNum(Math.abs(q.n / q.d))] = true; };
@@ -6562,6 +6745,21 @@ html { scrollbar-gutter: stable; }
         });
       }
     } catch (e9) { known = null; }
+    try {
+      // a dividing step: the line before is a single term (or a single group) against a single number, so the size
+      // |b/a| its quotient produces is one a term of this line may carry (x = -8 from -5x = -40: the minus is the
+      // slip). Not for a side with two or more terms (x - 8 = 3 from 4x - 8 = 12: 3 still comes from nowhere).
+      if (known && PT && PT.ok && PT.sides.length === 2) {
+        for (var qs = 0; qs < 2; qs++) {
+          var one = PT.sides[qs], oth = PT.sides[1 - qs];
+          if (oth.terms.length !== 1 || oth.terms[0].power || oth.terms[0].group) continue;
+          var qb = oth.terms[0].coef, qa = null;
+          if (one.terms.length === 1 && !one.terms[0].group && one.terms[0].power) qa = one.terms[0].coef;
+          else if (one.groups && one.groups.length === 1 && one.terms.length && one.terms.every(function (u) { return u.group === one.groups[0].id; })) qa = one.groups[0].factor;
+          if (qa && qa.n) addq({ n: qb.n * qa.d, d: qb.d * qa.n });
+        }
+      }
+    } catch (e11) {}
     var carried = function (t) { return !known || !!known[fmtNum(Math.abs(t.coef.n / t.coef.d))]; };
     // sign: one term's sign flipped
     for (i = 0; i < loose.length; i++) {
@@ -6610,10 +6808,45 @@ html { scrollbar-gutter: stable; }
       if (level === 'number') { var ns = numberSpan(t); return ns ? { level: 'number', start: ns.start, end: ns.end, text: norm } : { level: 'term', start: t.start, end: t.end, text: norm }; }
       return { level: level, start: t.start, end: t.end, text: norm };
     };
+    // when two fixes are as plain, the number the student worked out is the slip, not a term carried over unchanged
+    // from the line before (the 2x in "2x = 20" after "2x + 6 = 14") and not a bare letter, which has no written
+    // number to be wrong (the x in "x = 9" after "x + 3 = 6"). Except when two or more terms sit where they were,
+    // scaled by one factor (x + 6 = 7 from 2x + 6 = 14): the student divided those, and the slip is a term they did not.
+    var prevLoose = [], ratioAt = [], scaledBy = null;
+    if (PT && PT.ok) {
+      var aligned = PT.sides.length === sides.length, seenRatio = {};
+      for (s = 0; s < PT.sides.length; s++) {
+        var pu = PT.sides[s].terms.filter(function (u) { return !u.group; }), lu = aligned ? sides[s].terms.filter(function (u) { return !u.group; }) : [];
+        prevLoose = prevLoose.concat(pu);
+        if (lu.length !== pu.length) { aligned = false; continue; }
+        for (i = 0; i < lu.length; i++) {
+          var rq = lu[i].like === pu[i].like && pu[i].coef.n !== 0 ? fmtNum((lu[i].coef.n * pu[i].coef.d) / (lu[i].coef.d * pu[i].coef.n)) : null;
+          ratioAt.push(rq);
+          if (rq !== null && rq !== '1' && seenRatio[rq]) scaledBy = rq;
+          if (rq !== null) seenRatio[rq] = true;
+        }
+      }
+      if (!aligned) scaledBy = null;
+    }
+    var unchanged = function (t) { return prevLoose.some(function (u) { return u.like === t.like && u.coef.n * t.coef.d === t.coef.n * u.coef.d; }); };
+    var worked = function (t, j) {   // the tie-break above as a score: 1 for a term that is not where the slip is
+      if (scaledBy !== null) return ratioAt[j] === scaledBy ? 1 : 0;
+      return (unchanged(t) ? 1 : 0) + (numberSpan(t) ? 0 : 1);
+    };
     for (i = 0; i < loose.length; i++) {
       t = loose[i].t; s = loose[i].s;
       var zeroed = splice(t.start, t.end, signOf(t) ? '+ 0' : '0');
       if (fits(zeroed)) { found.push({ span: spanFor(t, 'term'), score: kept[s] ? 0.5 : 0, at: t.start }); continue; }   // an extra term
+      // a ± forgotten after a square root (x = 7 from x² = 49, x - 3 = 5 from (x - 3)² = 25): the number as written
+      // with ± in front fits, so the slip is that number, or the + or - written where the ± should be, never the
+      // letter, whose only fix would change its power (x²/7 = 7)
+      if (ref.kind === 'statement' && !t.variable) {
+        var sgm = signOf(t), pm = splice(t.start, t.end, (sgm ? '± ' : '±') + norm.slice(bodyStart(t), t.end));
+        if (fits(pm)) {
+          found.push({ span: sgm ? { level: 'sign', start: t.start, end: t.start + 1, text: norm } : spanFor(t, 'number'), score: (kept[s] ? 0.5 : 0) + worked(t, i), at: t.start });
+          continue;
+        }
+      }
       var need = null;   // what the term should be: k·x^q
       try {
         if (ref.kind === 'expr') {
@@ -6650,27 +6883,35 @@ html { scrollbar-gutter: stable; }
       } catch (e1) { need = null; }
       if (need) {
         var signed = t.coef.n / t.coef.d, flips = need.q === t.power && (need.k < 0) !== (signed < 0) ? 0.25 : 0;
-        found.push({ span: spanFor(t, need.q === t.power ? 'number' : 'term'), score: plainness(need.k) + (need.q === t.power ? 0 : 3) + (kept[s] ? 0.5 : 0) + flips, at: t.start });
+        found.push({ span: spanFor(t, need.q === t.power ? 'number' : 'term'), score: plainness(need.k) + (need.q === t.power ? 0 : 3) + (kept[s] ? 0.5 : 0) + flips + worked(t, i), at: t.start, kindChange: need.q !== t.power });
       }
-    }
-    if (found.length) {
-      found.sort(function (a, b) { return a.score - b.score || a.at - b.at; });
-      return found[0].span;
     }
     // terms: a run of 2 to 4 neighbouring terms with every sign flipped (a minus that should have reached them all)
-    for (s = 0; s < sides.length; s++) {
-      var list = sides[s].terms.filter(function (u) { return !u.group; });
-      for (var len = 2; len <= 4; len++) {
-        for (i = 0; i + len <= list.length; i++) {
-          var run = list.slice(i, i + len), text = norm, j;
-          for (j = run.length - 1; j >= 0; j--) {
-            var u = run[j], sgu = signOf(u), bu = norm.slice(bodyStart(u), u.end);
-            text = text.slice(0, u.start) + (sgu ? (sgu === '+' ? '-' : '+') + ' ' + bu : '-' + bu) + text.slice(u.end);
+    var termsRun = function () {
+      for (var s2 = 0; s2 < sides.length; s2++) {
+        var list = sides[s2].terms.filter(function (u) { return !u.group; });
+        for (var len = 2; len <= 4; len++) {
+          for (var i2 = 0; i2 + len <= list.length; i2++) {
+            var run = list.slice(i2, i2 + len), text = norm, j;
+            for (j = run.length - 1; j >= 0; j--) {
+              var u = run[j], sgu = signOf(u), bu = norm.slice(bodyStart(u), u.end);
+              text = text.slice(0, u.start) + (sgu ? (sgu === '+' ? '-' : '+') + ' ' + bu : '-' + bu) + text.slice(u.end);
+            }
+            if (fits(text)) return { level: 'terms', start: run[0].start, end: run[run.length - 1].end, text: norm };
           }
-          if (fits(text)) return { level: 'terms', start: run[0].start, end: run[run.length - 1].end, text: norm };
         }
       }
+      return null;
+    };
+    if (found.length) {
+      found.sort(function (a, b) { return a.score - b.score || a.at - b.at; });
+      // a term whose only fix changes its kind (− 6x to + 8 in 5x² − 6x − 3 − x² − 3x − 4) is a strange slip: when a run
+      // of flipped signs fits (the minus in front of the parentheses that did not reach − 3x − 4), the run is the mark
+      if (found[0].kindChange) { var runFirst = termsRun(); if (runFirst) return runFirst; }
+      return found[0].span;
     }
+    var runLast = termsRun();
+    if (runLast) return runLast;
     return sideLevel(P, prevText, norm, T) || whole;
   }
   // side: in an equation or inequality, the side that changed when the other one is as it was in the line before
@@ -14602,7 +14843,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'mt-setup-reversed-order': 'the order of a subtraction', 'mt-fraction-clearing': 'clearing the fractions', 'mt-changed-symbol': 'the symbol between the sides',
     'mt-changed-type': 'an equals sign that doesn’t belong', 'mt-substituted-same-equation': 'which equation to substitute into',
     'mt-elimination-alignment': 'lining up the terms', 'mt-special-case-mixup': '“no solution” and “all real numbers”', 'mt-forgot-plus-minus': 'the ± after a square root',
-    'mt-negative-square': 'squaring a negative number', 'mt-discriminant-sign': 'the signs in b² − 4ac', 'mt-neg-b-dropped': 'the −b in the formula',
+    'mt-negative-square': 'squaring a negative number', 'mt-discriminant-sign': 'the signs in b² − 4ac', 'mt-neg-b-dropped': 'the −b in the formula', 'mt-formula-denominator': 'the 2a under the formula',
     'mt-complete-square-unbalanced': 'adding to both sides', 'mt-word-setup': 'matching the equation to the story', 'mt-rate-start-swap': 'the starting amount',
     'mt-add-vs-multiply': 'adding or multiplying', 'mt-setup-wrong-operation': 'going up or going down', 'mt-growth-factor-rate': 'the growth factor',
     'mt-inequality-words': '“at least” and “at most”', 'mt-one-side-only': 'doing the same thing to both sides', 'mt-order-of-operations': 'the order of operations',
@@ -15900,7 +16141,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'mt-setup-reversed-order': 'el orden de una resta', 'mt-fraction-clearing': 'quitar las fracciones', 'mt-changed-symbol': 'el símbolo entre los lados',
     'mt-changed-type': 'un signo igual que no va', 'mt-substituted-same-equation': 'en qué ecuación sustituir',
     'mt-elimination-alignment': 'alinear los términos', 'mt-special-case-mixup': '“sin solución” y “todos los números reales”', 'mt-forgot-plus-minus': 'el ± después de una raíz cuadrada',
-    'mt-negative-square': 'elevar un número negativo al cuadrado', 'mt-discriminant-sign': 'los signos en b² − 4ac', 'mt-neg-b-dropped': 'el −b de la fórmula',
+    'mt-negative-square': 'elevar un número negativo al cuadrado', 'mt-discriminant-sign': 'los signos en b² − 4ac', 'mt-neg-b-dropped': 'el −b de la fórmula', 'mt-formula-denominator': 'el 2a debajo de la fórmula',
     'mt-complete-square-unbalanced': 'sumar en los dos lados', 'mt-word-setup': 'hacer que la ecuación coincida con la historia', 'mt-rate-start-swap': 'la cantidad inicial',
     'mt-add-vs-multiply': 'sumar o multiplicar', 'mt-setup-wrong-operation': 'subir o bajar', 'mt-growth-factor-rate': 'el factor de crecimiento',
     'mt-inequality-words': '“por lo menos” y “como máximo”', 'mt-one-side-only': 'hacer lo mismo en los dos lados', 'mt-order-of-operations': 'el orden de las operaciones',
@@ -16497,6 +16738,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       'negative-square': ['Elevó al cuadrado un negativo sin paréntesis (−3² en vez de (−3)²)', '¿Cuánto es (−3)² comparado con −3²? ¿Cuál de los dos es b² cuando b es −3?', 'En {n}, b² siempre es positivo o cero. Pon el número de b entre paréntesis antes de elevarlo al cuadrado.'],
       'discriminant-sign': ['Error de signo en b² − 4ac', '¿Cuáles son a, b y c aquí, con sus signos? ¿Cuánto es −4 por a por c?', 'En {n}, calcula b² − 4ac despacio. Cuida el signo de 4ac cuando a o c es negativo.'],
       'neg-b-dropped': ['Usó b en vez de −b en la fórmula cuadrática', 'La fórmula empieza con −b. Si b es un número, ¿cuál es el opuesto de ese número?', 'En {n}, revisa el primer número de arriba. Debe ser el opuesto de b.'],
+      'formula-denominator': ['Dividió entre 2 en vez de 2a en la fórmula cuadrática', '¿Qué va debajo de la raya de fracción en la fórmula: 2, o 2 por a?', 'En {n}, mira la parte de abajo de la fracción. Debe ser 2 por a, y aquí a no es 1.'],
       'complete-square-unbalanced': ['Sumó el número a un solo lado al completar el cuadrado', 'Sumaste un número para formar un cuadrado perfecto. ¿Lo sumaste a los dos lados?', 'En {n}, lo que sumas a un lado, súmalo también al otro lado.'],
       'word-setup': ['La ecuación no coincide con la historia', '¿Cuál es la cantidad inicial, y qué cambia cada vez?', '¿El cambio se suma o se multiplica? Revisa que {n} use cada número de la historia en el lugar correcto.'],
       'rate-start-swap': ['Confundió la cantidad inicial con la cantidad que cambia', '¿Qué número va con la letra y cuál va solo?', 'En {n}, revisa qué número va con la letra que cambia. ¿El otro número cambia el total muchas veces?'],
@@ -16576,6 +16818,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       'err-chain': 'Esta cadena mezcla direcciones (como 1 < x > 3). Escríbela en dos líneas.',
       'err-mixed': 'Esta línea mezcla “and” con “or”. Sepárala en líneas distintas.',
       'err-one-side': 'Escribe esta línea como una ecuación completa, con los dos lados.',
+      'why-run-on': 'La línea {n} pone = entre {a} y {b}, pero no son iguales. Escribe cada paso en su propia línea.',
       'err-pm': 'No pude leer el ± en esta línea.',
       'err-empty-side': 'Un lado de esta línea está vacío.',
       'err-function': 'Solo puedo revisar +, −, ×, ÷, potencias y raíces cuadradas.',
@@ -16756,7 +16999,13 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       'association-sign': ['Confundió una asociación positiva con una negativa', 'Cuando x crece, ¿los valores de y suben o bajan?', 'En {n}, mira los puntos de izquierda a derecha. Si suben es positiva, y si bajan es negativa.'],
       'r-sign-strength': ['Leyó una r negativa como una correlación débil', 'La fuerza depende de qué tan cerca está r de 1 o de −1. ¿Qué tan cerca está esta r de −1?', 'En {n}, mira el tamaño de r sin su signo. Cerca de 1 es fuerte, y cerca de 0 es débil.'],
       'freq-vs-value': ['Confundió un valor de los datos con cuántas veces aparece', 'La moda es un valor de los datos, no una cuenta. ¿Qué valor aparece más veces?', 'En {n}, da el valor con la columna de puntos más alta, no la cantidad de puntos que tiene.'],
-      'histogram-bin-edge': ['Puso un valor del borde de un intervalo en otro intervalo', '¿Qué valores están justo en el borde del intervalo? ¿A qué intervalo pertenece cada uno?', 'En {n}, revisa otra vez cada valor en los extremos del intervalo. Cuéntalo en el intervalo cuyos números lo incluyen.']
+      'histogram-bin-edge': ['Puso un valor del borde de un intervalo en otro intervalo', '¿Qué valores están justo en el borde del intervalo? ¿A qué intervalo pertenece cada uno?', 'En {n}, revisa otra vez cada valor en los extremos del intervalo. Cuéntalo en el intervalo cuyos números lo incluyen.'],
+      'sequence-n-off-by-one': ['Usó n donde la fórmula necesita n − 1', 'Pon n = 1 en tu fórmula de {n}. ¿Te da el primer término?', 'En {n}, el primer término todavía no se multiplica por la razón. Por eso el exponente debe ser 0 cuando n = 1.'],
+      'exp-division-reversed': ['Usó la razón al revés', 'Divide un valor entre el valor justo antes. ¿Te da el número que usaste en {n}?', 'En {n}, la razón es un valor dividido entre el valor justo antes, no al revés.'],
+      'exp-ratio-not-root': ['Usó el cambio de varios pasos como el cambio de un paso', 'En {n}, ¿cuántos pasos de x hay entre los dos puntos? ¿Por cuánto multiplicas en cada paso?', 'En {n}, los puntos están a más de un paso. Busca el número que, usado una vez en cada paso, da todo el cambio.'],
+      'exp-start-not-at-zero': ['Usó un valor inicial que no está en x = 0', '¿Cuánto vale y cuando x = 0? ¿Es ese el número de adelante en {n}?', 'En {n}, el número de adelante es el valor en x = 0. Vuelve desde el primer punto hasta x = 0.'],
+      'shift-axis-swap': ['Confundió un cambio a la izquierda y a la derecha con uno hacia arriba y hacia abajo', 'En {n}, ¿el cambio está dentro de f( ) con la x, o afuera?', 'En {n}, un cambio dentro de f( ) mueve o estira la gráfica a la izquierda y a la derecha. Un cambio afuera la mueve o la estira hacia arriba y hacia abajo.'],
+      'association-strength': ['Confundió qué tan fuerte es la asociación', '¿Qué tan cerca de una línea recta quedan los puntos?', 'En {n}, los puntos cerca de una línea muestran una asociación fuerte. Los puntos lejos de una línea muestran una débil.']
     });
     put(es.engine, {
       'problem-data-list': 'No sé dónde termina un número y empieza el siguiente. Separa los valores con una coma y un espacio, como 3, 8, 5.',

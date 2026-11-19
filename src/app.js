@@ -1030,7 +1030,14 @@
       if (!S.normalize(raw)) continue;
       var f = null;
       try { f = S.follows(prev, raw, r.problem); } catch (e2) { f = null; }   // the problem: a rounded last line keeps the value (extension 8)
-      if (f === false) { try { state.after[j] = S.locate(r.problem, prev, raw, { fromPrev: true }); } catch (e3) { /* no mark */ } }
+      if (f === false) {
+        // a line fine on its own is no new slip: a true side calculation (20 / 2 = 10) is skipped and the next line is
+        // still compared with the line before it, as check() does; a line right for the problem moves the chain on
+        var alone = null;
+        try { alone = S.check(r.problem.raw, [raw], checkOpts()).lines[0].status; } catch (e4) { alone = null; }
+        if (alone === 'side') continue;
+        if (alone !== 'ok') { try { state.after[j] = S.locate(r.problem, prev, raw, { fromPrev: true }); } catch (e3) { /* no mark */ } }
+      }
       prev = raw;
     }
     var student = !opts.auto && !opts.byModel;
@@ -1890,7 +1897,8 @@
     var line = r.lines[k];
     if (line.reason === 'classify') return engineText(line);   // a one-word classification: the engine's question about the numbers (extension 7)
     if (/^data-/.test(line.reason || '') && line.messageKey) return engineText(line);   // a data list (Part 4, item 13): the engine's sentence names the line
-    if (line.reason === 'interpret') return engineText(line);   // a meaning question: the engine's nudge for the choice picked (Part 4, item 14)
+    if (line.reason === 'interpret') return engineText(line);
+    if (line.reason === 'run-on') return engineText(line);   // a run-on chain of = signs: the engine's sentence names the link that isn't equal   // a meaning question: the engine's nudge for the choice picked (Part 4, item 14)
     return (line.reason === 'false-arithmetic' ? t('why-false', { n: k + 1 }) :
       line.reason === 'dead-end' ? t('why-dead', { n: k + 1 }) :
       line.reason === 'model-mismatch' ? t('why-model', { n: k + 1 }) :
