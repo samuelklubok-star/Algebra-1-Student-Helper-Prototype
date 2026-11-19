@@ -615,7 +615,6 @@ add({ id: 'w6-two-plans', part: 4, skills: ['linf-graph-slope-intercept', 'sys-g
 } });
 
 const TWO_LIMITS = [
-  { en: (N, T, a, b, C) => N + ' works x hours walking dogs at $' + a + ' an hour and y hours tutoring at $' + b + ' an hour. ' + N + ' can work at most ' + T + ' hours and wants to earn at least $' + C + '.', es: (N, T, a, b, C) => N + ' trabaja x horas paseando perros a $' + a + ' por hora, además de y horas dando tutorías a $' + b + ' por hora. ' + N + ' puede trabajar como máximo ' + T + ' horas y quiere ganar al menos $' + C + '.' },
   { en: (N, T, a, b, C) => 'In a card game, each red card is worth ' + a + ' point' + (a === 1 ? '' : 's') + ' and each blue card is worth ' + b + ' points. ' + N + ' holds x red cards and y blue cards: at most ' + T + ' cards, and at least ' + C + ' points.', es: (N, T, a, b, C) => 'En un juego de cartas, cada carta roja vale ' + a + ' punto' + (a === 1 ? '' : 's') + ' y cada carta azul vale ' + b + ' puntos. ' + N + ' tiene x cartas rojas, junto con y cartas azules: como máximo ' + T + ' cartas, y al menos ' + C + ' puntos.' },
   { en: (N, T, a, b, C) => 'A stand sells x cups of tea for $' + a + ' each and y cups of cocoa for $' + b + ' each. It has at most ' + T + ' cups to sell and needs to take in at least $' + C + '.', es: (N, T, a, b, C) => 'Un puesto vende x tazas de té a $' + a + ' cada una, junto con y tazas de chocolate a $' + b + ' cada una. Tiene como máximo ' + T + ' tazas para vender y necesita juntar al menos $' + C + '.' }
 ];

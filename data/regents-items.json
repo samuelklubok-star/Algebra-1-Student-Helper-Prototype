@@ -2263,8 +2263,8 @@
    "category": "A",
    "kind": "plain",
    "text": "Write an inequality: 12x + 5y ≥ 160",
-   "story": "Jalen earns $12 an hour walking dogs and $5 an hour raking leaves. Jalen wants to earn at least $160. Which inequality shows the hours walking dogs, x, and raking leaves, y?",
-   "storyEs": "Jalen gana $12 por hora paseando perros y $5 por hora juntando hojas. Jalen quiere ganar al menos $160. ¿Qué desigualdad muestra las horas paseando perros, x, y juntando hojas, y?",
+   "story": "A school club sells adult tickets for $12 each and student tickets for $5 each. Jalen wants the club to take in at least $160. Which inequality shows the adult tickets, x, and student tickets, y, the club needs to sell?",
+   "storyEs": "Un club escolar vende boletos de adulto a $12 cada uno y boletos de estudiante a $5 cada uno. Jalen quiere que el club junte al menos $160. ¿Qué desigualdad muestra los boletos de adulto, x, y los boletos de estudiante, y, que el club necesita vender?",
    "word": true,
    "choices": [
     {
@@ -21803,8 +21803,8 @@
    "category": "A",
    "kind": "graph",
    "text": "Graph the system x + y ≤ 10 and 3x + 5y ≥ 30.",
-   "story": "Mateo works x hours walking dogs at $3 an hour and y hours tutoring at $5 an hour. Mateo can work at most 10 hours and wants to earn at least $30.",
-   "storyEs": "Mateo trabaja x horas paseando perros a $3 por hora, además de y horas dando tutorías a $5 por hora. Mateo puede trabajar como máximo 10 horas y quiere ganar al menos $30.",
+   "story": "In a card game, each red card is worth 3 points and each blue card is worth 5 points. Mateo holds x red cards and y blue cards: at most 10 cards, and at least 30 points.",
+   "storyEs": "En un juego de cartas, cada carta roja vale 3 puntos y cada carta azul vale 5 puntos. Mateo tiene x cartas rojas, junto con y cartas azules: como máximo 10 cartas, y al menos 30 puntos.",
    "tasks": [
     "Write a system of inequalities for the story.",
     "Graph the system on the grid.",
