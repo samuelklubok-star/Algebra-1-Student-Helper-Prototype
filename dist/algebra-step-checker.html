@@ -33242,7 +33242,7 @@ StepCheckBoot.add("app.js", (function () {
       if (!text) { G.note = 'diag-empty'; renderDiag(true); return; }
       var r = S.check(p.text, [text]);
       if (!r.ok || r.state === 'unreadable') { G.typed = text; G.note = 'diag-unreadable'; renderDiag(true); return; }
-      if (r.state === 'incomplete' && !G.again) { G.typed = text; G.note = 'diag-incomplete'; G.again = true; renderDiag(true); return; }
+      if ((r.state === 'incomplete' || r.state === 'no-steps') && !G.again) { G.typed = text; G.note = r.state === 'no-steps' ? 'diag-unreadable' : 'diag-incomplete'; G.again = true; renderDiag(true); return; }
       knows = r.state === 'complete';
     }
     G.again = false;
@@ -33398,7 +33398,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!text) { Gq.note = 'diag-empty'; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
     var r = S.check(s.text, [text]);
     if (!r.ok || r.state === 'unreadable') { Gq.typed = text; Gq.note = 'diag-unreadable'; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
-    if (r.state === 'incomplete' && !Gq.again) { Gq.typed = text; Gq.note = 'diag-incomplete'; Gq.again = true; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
+    if ((r.state === 'incomplete' || r.state === 'no-steps') && !Gq.again) { Gq.typed = text; Gq.note = r.state === 'no-steps' ? 'diag-unreadable' : 'diag-incomplete'; Gq.again = true; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
     qcAct({ type: 'answer', right: r.state === 'complete' });
   }
   function qcBtn(id, cls, icon, words, fn) {
@@ -33604,7 +33604,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!text) { U.note = 'unl-empty'; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
     var r = S.check(q.text, [text]);
     if (!r.ok || r.state === 'unreadable') { U.typed = text; U.note = 'diag-unreadable'; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
-    if (r.state === 'incomplete' && !U.again) { U.typed = text; U.note = 'diag-incomplete'; U.again = true; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
+    if ((r.state === 'incomplete' || r.state === 'no-steps') && !U.again) { U.typed = text; U.note = r.state === 'no-steps' ? 'diag-unreadable' : 'diag-incomplete'; U.again = true; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
     U.state = UNL.answer(U.plan, U.state, U.current, r.state === 'complete');
     unlockNext();
   }

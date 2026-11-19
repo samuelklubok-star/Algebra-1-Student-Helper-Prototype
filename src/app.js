@@ -4537,7 +4537,8 @@
       if (!text) { G.note = 'diag-empty'; renderDiag(true); return; }
       var r = S.check(p.text, [text]);
       if (!r.ok || r.state === 'unreadable') { G.typed = text; G.note = 'diag-unreadable'; renderDiag(true); return; }
-      if (r.state === 'incomplete' && !G.again) { G.typed = text; G.note = 'diag-incomplete'; G.again = true; renderDiag(true); return; }
+      // a step on the way, or a "solve for x" answer typed as the expression alone (no "x ="), gets one more try
+      if ((r.state === 'incomplete' || r.state === 'no-steps') && !G.again) { G.typed = text; G.note = r.state === 'no-steps' ? 'diag-unreadable' : 'diag-incomplete'; G.again = true; renderDiag(true); return; }
       knows = r.state === 'complete';
     }
     G.again = false;
@@ -4713,7 +4714,8 @@
     var r = S.check(s.text, [text]);
     // an answer the checker can't read, or a step on the way, gets one more try (as in the full check-up)
     if (!r.ok || r.state === 'unreadable') { Gq.typed = text; Gq.note = 'diag-unreadable'; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
-    if (r.state === 'incomplete' && !Gq.again) { Gq.typed = text; Gq.note = 'diag-incomplete'; Gq.again = true; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
+    // (the expression alone for a "solve for x" question, with no "x =", is state no-steps: "write it like x = 5")
+    if ((r.state === 'incomplete' || r.state === 'no-steps') && !Gq.again) { Gq.typed = text; Gq.note = r.state === 'no-steps' ? 'diag-unreadable' : 'diag-incomplete'; Gq.again = true; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
     qcAct({ type: 'answer', right: r.state === 'complete' });
   }
   // one button with an icon (hidden from screen readers) and its words
@@ -4935,7 +4937,7 @@
     if (!text) { U.note = 'unl-empty'; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
     var r = S.check(q.text, [text]);
     if (!r.ok || r.state === 'unreadable') { U.typed = text; U.note = 'diag-unreadable'; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
-    if (r.state === 'incomplete' && !U.again) { U.typed = text; U.note = 'diag-incomplete'; U.again = true; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
+    if ((r.state === 'incomplete' || r.state === 'no-steps') && !U.again) { U.typed = text; U.note = r.state === 'no-steps' ? 'diag-unreadable' : 'diag-incomplete'; U.again = true; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
     U.state = UNL.answer(U.plan, U.state, U.current, r.state === 'complete');
     unlockNext();
   }

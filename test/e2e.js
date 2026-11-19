@@ -7007,6 +7007,37 @@ async function fixes2026Errors(browser) {
 
 // students: one block per fix of the "students" group (E2E_ONLY=fixes-students runs it alone)
 async function fixes2026Students(browser) {
+  // fix 4b-3: a "solve for x" answer typed as the expression alone (no "x =") gets one more try, not a miss
+  {
+    const ENG = require('../src/engine.js');
+    const DITEMS = require('../data/diagnostic-items.json').items;
+    const PDATA = require('../src/problems.js');
+    const answerFor = (key) => {
+      const m = /^item:.*:(\d+)$/.exec(key);
+      if (m) return DITEMS[Number(m[1])].answer;
+      const p = PDATA.problems.find((x) => 'problem:' + x.id === key);
+      return p.solution[p.solution.length - 1];
+    };
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#view-tab-tree');
+    await treeOpen(page, 'lin-formula-rearrange');
+    await page.click('#unl-offer');
+    await page.waitForSelector('#unl-answer');
+    const key = await page.$eval('#unl-problem', (e) => e.dataset.key), q = await text(page, '#unl-problem');
+    const full = answerFor(key), bare = full.replace(/^\s*[a-zA-Z]\s*=\s*/, '');
+    const probe = ENG.check(q.replace(/^.*?(Solve|Resuelve)/, '$1'), [bare]);
+    await page.fill('#unl-answer', bare);
+    await page.press('#unl-answer', 'Enter');
+    ok('fix 4b-3: unlock check: the solved-for expression alone ("' + bare + '") keeps question 1 and says to write it like x = 5',
+      (await text(page, '#unl-count')) === 'Question 1 of up to 6' && (await text(page, '#unl-note')).includes('Try writing it like x = 5') && (await page.inputValue('#unl-answer')) === bare,
+      key + ' | ' + q + ' | engine: ' + probe.state + ' | ' + (await text(page, '#tree-unlock-check')).slice(0, 200));
+    await page.fill('#unl-answer', full);
+    await page.press('#unl-answer', 'Enter');
+    ok('fix 4b-3: unlock check: then "' + full + '" counts as right (question 2 is on the same skill)', (await text(page, '#unl-count')) === 'Question 2 of up to 6' &&
+      (await text(page, '#unl-on')).includes(SKILL_NAME['lin-formula-rearrange'].replace(/\s*\[enrichment\]$/, '')), await text(page, '#tree-unlock-check'));
+    ok('fix 4b-3: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // content: one block per fix of the "content" group (E2E_ONLY=fixes-content runs it alone)
