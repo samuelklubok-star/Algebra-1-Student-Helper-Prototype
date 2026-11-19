@@ -10380,6 +10380,8 @@ html { scrollbar-gutter: stable; }
   function ewRuleForm(node) {
     var n = strip(node);
     if (n.isOperatorNode && n.fn === 'unaryMinus') n = strip(n.args[0]);
+    // the term before over a number (a_(n-1)/2, or a_(n-1) · 1/2 read as (q·1)/2): the fraction is the one number
+    if (n.isOperatorNode && n.fn === 'divide' && isSimpleNumber(strip(n.args[1]))) return ewRuleForm(n.args[0]);
     var fs = ewFactors(n, []), qs = 0, nums = 0;
     for (var i = 0; i < fs.length; i++) {
       if (fs[i].isSymbolNode && fs[i].name === 'q') qs++;

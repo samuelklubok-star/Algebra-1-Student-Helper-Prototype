@@ -1566,6 +1566,10 @@ module.exports = {
     { id: 'RV97', group: 'spanish', note: '"ó" with an accent, and a bare second answer', problem: 'Resuelve x^2 + 5x + 6 = 0', lines: ['(x + 2)(x + 3) = 0', 'x = -2 ó -3'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV98', group: 'spanish', note: 'the Spanish "y" in a compound inequality', problem: 'Solve 1 < x + 2 < 5', lines: ['x > -1 y x < 3'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV99', group: 'spanish', note: 'guard: a wrong answer joined by "o" is still flagged', problem: 'Resuelve x^2 + 5x + 6 = 0', lines: ['(x + 2)(x + 3) = 0', 'x = -2 o x = 3'], expect: { firstWrong: 1, state: 'wrong' } },
+    { id: 'RV100', group: 'exponential', note: 'a recursive rule written as a division', problem: 'Write a recursive formula for the geometric sequence 64, 32, 16, 8, …', lines: ['a_1 = 64, a_n = a_(n-1)/2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV101', group: 'exponential', note: 'a recursive rule written with ÷', problem: 'Write a recursive formula for the geometric sequence 64, 32, 16, 8, …', lines: ['a_1 = 64, a_n = a_(n-1) ÷ 2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV102', group: 'exponential', note: 'a recursive rule written as times 1/2 (read as (q*1)/2)', problem: 'Write a recursive formula for the geometric sequence 64, 32, 16, 8, …', lines: ['a_1 = 64, a_n = a_(n-1) · 1/2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV103', group: 'exponential', note: 'guard: dividing by the wrong number is still flagged', problem: 'Write a recursive formula for the geometric sequence 64, 32, 16, 8, …', lines: ['a_1 = 64, a_n = a_(n-1)/4'], expect: { firstWrong: 0, state: 'wrong' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).

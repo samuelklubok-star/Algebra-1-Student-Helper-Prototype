@@ -9668,6 +9668,7 @@ StepCheckBoot.add("engine.js", (function () {
   function ewRuleForm(node) {
     var n = strip(node);
     if (n.isOperatorNode && n.fn === 'unaryMinus') n = strip(n.args[0]);
+    if (n.isOperatorNode && n.fn === 'divide' && isSimpleNumber(strip(n.args[1]))) return ewRuleForm(n.args[0]);
     var fs = ewFactors(n, []), qs = 0, nums = 0;
     for (var i = 0; i < fs.length; i++) {
       if (fs[i].isSymbolNode && fs[i].name === 'q') qs++;

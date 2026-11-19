@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1408
-  First wrong step found in the right place: 1408/1408 (100%)
-  Finished / unfinished state correct: 1408/1408 (100%)
+Step cases: 1412
+  First wrong step found in the right place: 1412/1412 (100%)
+  Finished / unfinished state correct: 1412/1412 (100%)
   Mistake type detected (where specified): 458/458 (100%)
-  Cases fully passing: 1408/1408 (100%)
+  Cases fully passing: 1412/1412 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1432,6 +1432,10 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV97 | spanish | "ó" with an accent, and a bare second answer | none | none (complete) |  | pass |
 | RV98 | spanish | the Spanish "y" in a compound inequality | none | none (complete) |  | pass |
 | RV99 | spanish | guard: a wrong answer joined by "o" is still flagged | line 2 | line 2 (wrong) |  | pass |
+| RV100 | exponential | a recursive rule written as a division | none | none (complete) |  | pass |
+| RV101 | exponential | a recursive rule written with ÷ | none | none (complete) |  | pass |
+| RV102 | exponential | a recursive rule written as times 1/2 (read as (q*1)/2) | none | none (complete) |  | pass |
+| RV103 | exponential | guard: dividing by the wrong number is still flagged | line 1 | line 1 (wrong) |  | pass |
 
 ## Answer-leak guard
 
