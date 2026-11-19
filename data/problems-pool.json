@@ -6195,7 +6195,7 @@
    ],
    "mistake": "one-side-only",
    "plant": 1,
-   "named": "other"
+   "named": "one-side-only"
   },
   {
    "id": "pool-lin-ineq-compound-2",
@@ -6214,7 +6214,7 @@
    ],
    "mistake": "one-side-only",
    "plant": 0,
-   "named": "other"
+   "named": "one-side-only"
   },
   {
    "id": "pool-lin-ineq-compound-3",
@@ -6233,7 +6233,7 @@
    ],
    "mistake": "one-side-only",
    "plant": 0,
-   "named": "other"
+   "named": "one-side-only"
   },
   {
    "id": "pool-lin-ineq-compound-4",

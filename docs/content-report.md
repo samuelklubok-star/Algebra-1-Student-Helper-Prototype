@@ -2,7 +2,7 @@
 
 Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-templates.js` (foundations and linear equations, part 1) and `scripts/content-templates-part2*.js` (the other units, part 2); the pipeline and its rules are `docs/content-prompts.md`. Every problem below was verified by the engine before it was kept: the solution finishes one move per line, and the sample's planted mistake is flagged on exactly that line. "Named" is how often the engine also names the planted mistake type (the hint and the warm-up then match it; otherwise the student gets the general hint for a line that doesn't follow). Part 2's content for the units the engine only partly reads is stories with a hidden numeric target (a slope, a mean, a term, an intercept): the engine checks every line of the arithmetic, and the reasoning that chooses it lives in the story, the hints and the examples.
 
-**In all:** 1278 practice problems (529 stories), 1128 check-up items and 423 worked examples (120 hand-written, 303 generated) over 141 skills; the engine named the planted mistake in 1062 of 1278 samples. 0 skills got nothing (listed below with the reason).
+**In all:** 1278 practice problems (529 stories), 1128 check-up items and 423 worked examples (120 hand-written, 303 generated) over 141 skills; the engine named the planted mistake in 1065 of 1278 samples. 0 skills got nothing (listed below with the reason).
 
 ## foundations (part 1)
 
@@ -79,7 +79,7 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 | Solve a linear inequality that requires reversing the sign<br><sub>`lin-ineq-flip`</sub> | checkable | 3 / 3 / 3 (+3 in the bank) | 3 | 8 | 3 | 89% | inequality-flip (7), sign-slip (1), distribute-negative (1) | every step |
 | Write a one-variable linear inequality for a real-world situation<br><sub>`lin-ineq-create`</sub> | partial | 3 / 3 / 3 (+2 in the bank) | 9 | 8 | 3 | 100% | inequality-words (5), rate-start-swap (2), move-term-sign (1), inverse-operation (1) | every line is checked against the line before it; the final form is what the engine can judge |
 | Interpret the solution of an equation or inequality in context<br><sub>`lin-interpret-solution`</sub> | partial | 3 / 3 / 3 | 9 | 8 | 3 | 100% | inverse-operation (3), move-term-sign (2), inequality-flip (1), sign-slip (2), distribute-partial (1) | every line is checked against the line before it; the final form is what the engine can judge |
-| Solve a compound inequality (and / or) [enrichment]<br><sub>`lin-ineq-compound`</sub> | checkable | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 11% | one-side-only (5), inequality-endpoint (1), inequality-flip (3) | every step |
+| Solve a compound inequality (and / or) [enrichment]<br><sub>`lin-ineq-compound`</sub> | checkable | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 44% | one-side-only (5), inequality-endpoint (1), inequality-flip (3) | every step |
 | Rewrite a formula or a two-variable equation to solve for a given variable<br><sub>`lin-formula-rearrange`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | inverse-operation (3), divide-one-term (4), move-term-sign (2) | every step |
 | Solve a linear equation whose coefficients are letters<br><sub>`lin-literal-coef`</sub> | checkable | 3 / 3 / 3 | 3 | 8 | 3 | 100% | inverse-operation (3), divide-one-term (3), move-term-sign (2), distribute-partial (1) | every step |
 

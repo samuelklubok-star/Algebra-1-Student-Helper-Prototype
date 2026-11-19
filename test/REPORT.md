@@ -3,16 +3,16 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1319
-  First wrong step found in the right place: 1319/1319 (100%)
-  Finished / unfinished state correct: 1319/1319 (100%)
-  Mistake type detected (where specified): 452/452 (100%)
-  Cases fully passing: 1319/1319 (100%)
+Step cases: 1324
+  First wrong step found in the right place: 1324/1324 (100%)
+  Finished / unfinished state correct: 1324/1324 (100%)
+  Mistake type detected (where specified): 456/456 (100%)
+  Cases fully passing: 1324/1324 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
-Problem bank: 1342/1342 problems valid; samples with a detected mistake type: 1218/1342; planted mistake listed by its skills: 1342/1342
+Problem bank: 1342/1342 problems valid; samples with a detected mistake type: 1221/1342; planted mistake listed by its skills: 1342/1342
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
   Practice and real-work lines: 6989/6989 pass (4445 read, 2544 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
@@ -34,6 +34,11 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RS8 | linear | 5x and 8 added into 13x on an equation | line 1 | line 1 (wrong) | combined-unlike | pass |
 | RS9 | linear | 3x, 1 and 1x added into 5x on the right side (pool-lin-combine-first-6 shape) | line 1 | line 1 (wrong) | combined-unlike | pass |
 | RS10 | linear | guard: the letter dropped (2 + 4) stays dropped-variable, not combined-unlike | line 1 | line 1 (wrong) | dropped-variable | pass |
+| RS11 | inequalities | compound: 1 added to every part instead of taken away | line 1 | line 1 (wrong) | move-term-sign | pass |
+| RS12 | inequalities | compound: 1 taken from the middle and the right part, not the left | line 1 | line 1 (wrong) | one-side-only | pass |
+| RS13 | inequalities | compound: divided by −3 with neither sign flipped (an empty set: no by-chance divided-one-term) | line 1 | line 1 (wrong) | inequality-flip, divide-one-term | pass |
+| RS14 | inequalities | compound: 6 taken from the left part and the middle only, written in the other order | line 1 | line 1 (wrong) | one-side-only | pass |
+| RS15 | inequalities | guard: the right compound step stays right | none | none (incomplete) |  | pass |
 | L01 | linear | distribute first | none | none (complete) |  | pass |
 | L02 | linear | divide first (different valid order) | none | none (complete) |  | pass |
 | L03 | linear | distributed to the first term only | line 1 | line 1 (wrong) | distribute-partial | pass |
@@ -2099,9 +2104,9 @@ prime | yes | yes | pass |
 | pool-lin-interpret-solution-7 | Below zero (story; equation Solve 26 − 5h = −4) | lin-interpret-solution | line 3 | sign-slip | yes | pass |
 | pool-lin-interpret-solution-8 | Below zero (story; equation Solve 12 − 4h = −8) | lin-interpret-solution | line 3 | sign-slip | yes | pass |
 | pool-lin-interpret-solution-9 | Chairs in rows (story; equation Solve 6(c + 2) = 54) | lin-interpret-solution, lin-distribute | line 2 | distribute-partial | yes | pass |
-| pool-lin-ineq-compound-1 | Guests and staff (story; equation Solve 20 < g + 6 ≤ 80) | lin-ineq-compound | line 2 | other | yes | pass |
-| pool-lin-ineq-compound-2 | Solve 3 < x + 6 < 8 | lin-ineq-compound | line 1 | other | yes | pass |
-| pool-lin-ineq-compound-3 | Solve 0 < x + 3 < 8 | lin-ineq-compound | line 1 | other | yes | pass |
+| pool-lin-ineq-compound-1 | Guests and staff (story; equation Solve 20 < g + 6 ≤ 80) | lin-ineq-compound | line 2 | one-side-only | yes | pass |
+| pool-lin-ineq-compound-2 | Solve 3 < x + 6 < 8 | lin-ineq-compound | line 1 | one-side-only | yes | pass |
+| pool-lin-ineq-compound-3 | Solve 0 < x + 3 < 8 | lin-ineq-compound | line 1 | one-side-only | yes | pass |
 | pool-lin-ineq-compound-4 | Hours of heating (story; equation Solve 12 < 3h + 3 ≤ 21) | lin-ineq-compound | line 3 | inequality-endpoint | yes | pass |
 | pool-lin-ineq-compound-5 | Solve 6 < 3x − 6 ≤ 21 | lin-ineq-compound | line 2 | divide-one-term | yes | pass |
 | pool-lin-ineq-compound-6 | Solve 13 < 4x − 3 ≤ 25 | lin-ineq-compound | line 2 | divide-one-term | yes | pass |

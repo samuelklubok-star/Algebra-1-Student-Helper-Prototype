@@ -2954,6 +2954,55 @@
     return out;
   }
 
+  // A compound inequality read as its two halves (−5 < 2x + 1 ≤ 9 as −5 < 2x + 1 and 2x + 1 ≤ 9), each checked against
+  // the student's halves as a two-sided line: right, the inequality flipped (true exactly where the half before is
+  // false), or one of equationVariants' slips. The halves pair in order or, for a line written the other way round
+  // (8 > x > −3), crosswise. Named only when every half is explained and at least one is a slip: { flip, rules }
+  // (rules in equationVariants' order, a candidate that is the student's half as written last), or null.
+  function compoundHalves(prev, W) {
+    if (prev.parts.length !== 1 || W.special || W.parts.length !== 1) return null;
+    var pc = prev.parts[0], wc = W.parts[0];
+    if (pc.ops.length !== 2 || wc.ops.length !== 2) return null;
+    if (pc.ops.concat(wc.ops).some(function (o) { return o === '='; })) return null;
+    var halves = function (ch) {
+      return [0, 1].map(function (i) {
+        return parseLine('(' + ch.sides[i].node.toString() + ') ' + ch.ops[i] + ' (' + ch.sides[i + 1].node.toString() + ')');
+      });
+    };
+    var ph = halves(pc), wh = halves(wc);
+    if (ph.concat(wh).some(function (h) { return h.kind !== 'statement' || h.special || h.parts.length !== 1; })) return null;
+    var judge = function (P1, W1) {
+      if (sameSet(P1, W1)) return { ok: true };
+      var crit = uniqSorted(stmtCrit(P1).concat(stmtCrit(W1))), opens = [];
+      if (crit.length) {
+        opens.push(crit[0] - 1.37, crit[crit.length - 1] + 1.37);
+        for (var i = 0; i + 1 < crit.length; i++) opens.push((crit[i] + crit[i + 1]) / 2);
+      } else opens.push(0.5);
+      if (opens.every(function (x) { return stmtTruth(P1, x) !== stmtTruth(W1, x); })) return { flip: true };
+      var rules = [], exact = [];
+      equationVariants(P1.parts[0]).forEach(function (c) {
+        var S1 = parseLine(c.text);
+        if (S1.kind !== 'statement' || !sameSet(S1, W1)) return;
+        var written = false;
+        try { written = sameWritten(S1, W1); } catch (e) { written = false; }
+        if (c.literal && !written) return;
+        (written ? exact : rules).push(c.rule);
+      });
+      exact.forEach(function (r) { var k = rules.indexOf(r); if (k >= 0) rules.splice(k, 1); rules.push(r); });
+      return rules.length ? { rules: rules } : null;
+    };
+    var orders = [[0, 1], [1, 0]];
+    for (var o = 0; o < orders.length; o++) {
+      var got = [judge(ph[0], wh[orders[o][0]]), judge(ph[1], wh[orders[o][1]])];
+      if (got.some(function (g) { return !g; }) || got.every(function (g) { return g.ok; })) continue;
+      var out = { flip: got.some(function (g) { return g.flip; }), rules: [] };
+      got.forEach(function (g) { (g.rules || []).forEach(function (r) { var k = out.rules.indexOf(r); if (k >= 0) out.rules.splice(k, 1); out.rules.push(r); }); });
+      if (out.flip && out.rules.length) return null;   // a flip in one half and another slip in the other: not one slip
+      return out;
+    }
+    return null;
+  }
+
   // Variants of a two-sided equation or inequality with one common slip.
   function equationVariants(ch) {
     var out = [], op = ch.ops[0];
@@ -3183,6 +3232,13 @@
       if (written) { if (exact.indexOf(c.rule) < 0) exact.push(c.rule); } else add(c.rule);
     });
     exact.forEach(function (r) { var k = rules.indexOf(r); if (k >= 0) rules.splice(k, 1); rules.push(r); });
+    // a compound inequality, half by half: a flip goes first (a line with no solutions can match a divided-part
+    // candidate by chance); the other slips only when no whole-line candidate named one
+    try {
+      var halfs = compoundHalves(prev, W);
+      if (halfs && halfs.flip) { var kf = rules.indexOf('inequality-flip'); if (kf >= 0) rules.splice(kf, 1); rules.push('inequality-flip'); }
+      else if (halfs && !rules.length) halfs.rules.forEach(add);
+    } catch (eh) { /* best effort */ }
     return rules;
   }
 
