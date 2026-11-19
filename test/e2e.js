@@ -7288,6 +7288,23 @@ async function fixes2026Students(browser) {
     const a = await warmQs('pool-found-gcf-2', ['1/6']);
     ok('fix 2-7: an arithmetic slip on Simplify 3/6 warms up on simplifying fractions (three other problems of that skill, each with its answer), not 17 − 9',
       a.length === 3 && a.every((q) => /Simplify \d+\/\d+ => Answer\s*\d+\/\d+$/.test(q) && !q.includes('3/6')) && !a.join().includes('17'), JSON.stringify(a));
+    // review S-1: a warm-up problem whose answer was shown counts as solved with help when it is opened and solved later
+    {
+      const q0 = a[0].split(' => ')[0].replace(/\s+/g, ' ').trim();
+      const tp = PD.problems.find((x) => x.text && x.text.replace(/\s+/g, ' ').trim() === q0);
+      if (tp) {
+        await page.click('#tab-' + tp.topic);
+        if (!(await page.$('.problem-btn[data-id="' + tp.id + '"]'))) await page.click('#more-practice');
+        await page.click('.problem-btn[data-id="' + tp.id + '"]');
+        await page.fill('#line-0', tp.solution[tp.solution.length - 1]);
+        for (let i = 1; await page.$('#line-' + i); i++) await page.fill('#line-' + i, '');
+        await page.click('#btn-check');
+        await page.waitForTimeout(300);
+      }
+      const fb = tp ? await text(page, '#feedback-body') : '';
+      ok('fix S-1: a warm-up problem whose answer was shown, solved later this visit, counts as solved with help (not on your own)',
+        !!tp && /Solved with help/.test(fb) && !/Solved on your own/.test(fb), (tp && tp.id) + ' ' + fb.slice(0, 300));
+    }
     const b = await warmQs('quad-10', ['3(x² − 2x − 8) = 0', '3(x − 4)(x + 2) = 0', 'x = 3 or x = 4 or x = −2']);
     ok('fix 2-7: a factor taken as a root (quad-10) gets a factored quadratic among its warm-up questions', b.some((q) => q.includes('2(x − 3)(x + 1) = 0')), JSON.stringify(b));
     ok('fix 2-7: no page errors', errors.length === 0, errors.join(' | '));

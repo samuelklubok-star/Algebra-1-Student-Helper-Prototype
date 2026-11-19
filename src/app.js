@@ -1219,7 +1219,13 @@
     Wm.retry = false;
     Wm.results.push(pass);
     if (pass) { Wm.msg = { key: 'warm-good' }; Wm.shown = null; Wm.help = null; }
-    else { Wm.msg = { key: 'warm-show' }; Wm.shown = warmAnswer(item, text); }
+    else {
+      Wm.msg = { key: 'warm-show' }; Wm.shown = warmAnswer(item, text);
+      // a bank problem whose answer is on screen now: a later solve of it this visit is a solve with help, and the
+      // review and the session never ask it (as for the worked lines the "Quick review" shows: rvNoteOpened, rvUsed)
+      var wid = Wm.items[Wm.at] && Wm.items[Wm.at].id;
+      if (wid && wid.indexOf('problem:') === 0) RVS.shown[wid.slice(8)] = true;
+    }
     renderFeedback();
     pmLand('[data-fk="warm-msg"]');
   }
@@ -6398,10 +6404,10 @@
   function reviewShown(id) { return !!RVS.shown[id]; }
   // every key asked, opened, shown or solved this visit: the check-ups' and the unlock checks' items, the problems
   // opened, the problems whose work "Find the mistake" showed, the problems the progress record counted, and the
-  // review's own questions
+  // review's own questions, and the problems whose answer or worked lines a review or a warm-up showed
   function rvUsed() {
     var used = {}, k;
-    [tree.diagUsed, tree.unlockUsed, RVS.opened, RVS.used, FMS.seen].forEach(function (m) { for (k in m || {}) if (rvOwn(m, k)) used[k] = true; });
+    [tree.diagUsed, tree.unlockUsed, RVS.opened, RVS.used, RVS.shown, FMS.seen].forEach(function (m) { for (k in m || {}) if (rvOwn(m, k)) used[k] = true; });
     Object.keys(tree.prog.skills || {}).forEach(function (id) {
       var r = tree.prog.skills[id];
       (r.clean || []).concat(r.helped || []).forEach(function (key) { used[key] = true; });
