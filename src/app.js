@@ -1327,10 +1327,12 @@
   // A one-word classification (extension 7) gets a balanced set chosen without its answer (src/examples.js pick: every
   // answer word the skill's examples use, the first shown by a hash of the problem's text); only that set may name an
   // answer word, every other hint, reason and picture keeps the strict classify leak rule.
+  // the three catch-all slips: their home skill (integers) is rarely what the problem practices (review 2-2)
+  var CATCH_ALL = { 'sign-slip': true, arithmetic: true, other: true };
   function exampleSkills() {
     var out = [], seen = {};
     function add(id) { if (id && !seen[id]) { seen[id] = true; out.push(id); } }
-    if (state.look && state.look.key === problemKey()) add(state.look.skill);
+    if (state.look && state.look.key === problemKey() && !CATCH_ALL[state.look.mistake]) add(state.look.skill);
     attemptSkills().forEach(add);
     if (state.result && state.result.ok && state.result.firstWrong >= 0) add(D.skillOfMistake(D.pickMistake(state.result)));
     return out;
@@ -1351,6 +1353,30 @@
       if (pk) return pk;
     }
     return null;
+  }
+  // a catch-all slip's example: the first skill with one that fits; for a sign slip, an example with a negative in it
+  // when one of the skill's levels has one, else the usual one
+  function catchExample(skills, mid) {
+    if (mid === 'sign-slip') {
+      var lv = ['typical', 'harder', 'easy'];
+      for (var i = 0; i < lv.length; i++) {
+        var pk = exampleFor(skills, lv[i]), ex = pk && pk.items[pk.at];
+        if (ex && /[−-]/.test(ex.problem)) return pk;
+      }
+    }
+    return exampleFor(skills);
+  }
+  // a catch-all slip's nudge (hint 2): where to look, the part of the line the page already marks, as the student
+  // wrote it; null when there's no part to name (then the catalog's own nudge)
+  function catchNudge(r, mid) {
+    if (!CATCH_ALL[mid]) return null;
+    var L = state.look, span = state.lookSpan, line = r.lines[r.firstWrong];
+    if (!L || L.key !== problemKey() || L.lineIndex !== r.firstWrong || !span || span.level === 'line') return null;
+    var part = lookPartText(line.raw, span).replace(/^\s+|\s+$/g, '');
+    if (!part || part.length > 24) return null;
+    var text = fillMistake(t('catch-nudge-' + mid, { part: part }), r);
+    try { if (S.leakCheck(text, r.problem, leakOpts())) return null; } catch (e) { return null; }
+    return text;
   }
   function exampleLog(skill) { var log = tree.exampleLog || (tree.exampleLog = {}); log[skill] = (log[skill] || 0) + 1; }
   function examplePress() {
@@ -1529,13 +1555,15 @@
     if (level === 1) return { level: 1, kind: 'question', source: 'built-in', text: fillMistake(mistakeText(m.id, 'question'), r) };
     if (level === 2) {
       var f = line.diag && line.diag.facts && line.diag.facts.substitution;
+      // a catch-all slip's nudge says where to look, in the student's own written part (review 2-2); else the catalog's
+      var nudge2 = catchNudge(r, m.id) || fillMistake(mistakeText(m.id, 'nudge'), r);
       if (r.problem.kind === 'expr' && f && isFinite(f.previous) && isFinite(f.line)) {
         return {
           level: 2, kind: 'nudge', source: 'built-in',
-          text: t('try-value', { x: f.value, p: lineLabel(line.prevIndex), a: S.fmtNum(f.previous), n: lineLabel(r.firstWrong), b: S.fmtNum(f.line) }) + ' ' + fillMistake(mistakeText(m.id, 'nudge'), r)
+          text: t('try-value', { x: f.value, p: lineLabel(line.prevIndex), a: S.fmtNum(f.previous), n: lineLabel(r.firstWrong), b: S.fmtNum(f.line) }) + ' ' + nudge2
         };
       }
-      return { level: 2, kind: 'nudge', source: 'built-in', text: fillMistake(mistakeText(m.id, 'nudge'), r) };
+      return { level: 2, kind: 'nudge', source: 'built-in', text: nudge2 };
     }
     // 4: a guided step (built-in only, never the AI coach): the planner's move for the flagged line from the last
     // correct line (src/steps.js), named with its description. Never the line itself; the note says to write it alone.
@@ -1556,7 +1584,11 @@
     }
     // a worked example of the slip's home skill (section 4), when one fits this problem; else the words as before
     // (a meaning question, Part 4 review: its own skill first, never the tag's home skill's worked example)
-    var pk = exampleFor((inIs(r) ? [r.problem.interpret.skill] : [state.look && state.look.skill, D.skillOfMistake(m.id)]).filter(function (x) { return x; }).concat(attemptSkills()));
+    // a catch-all slip (a sign slip, an arithmetic slip, other) is about the problem, not its home skill: the problem's
+    // own skills first, and for a sign slip an example with a negative in it when one fits (review 2-2)
+    var home3 = [state.look && state.look.skill, D.skillOfMistake(m.id)].filter(function (x) { return x; });
+    var pk = inIs(r) ? exampleFor([r.problem.interpret.skill].filter(function (x) { return x; }).concat(attemptSkills())) :
+      CATCH_ALL[m.id] ? catchExample(attemptSkills().concat(home3), m.id) : exampleFor(home3.concat(attemptSkills()));
     if (pk) {
       var ex3 = pk.items[pk.at];
       exampleLog(pk.skill);

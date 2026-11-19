@@ -13793,6 +13793,9 @@ StepCheckBoot.add("strings.js", (function () {
     'line': 'line {n}', 'the-problem': 'the problem',
     'false-arith': '{L} isn’t a true statement. Work out each side again: do they really match?',
     'try-value': 'Try x = {x} in both: {p} comes out to {a}, but {n} comes out to {b}. Equal expressions always match.',
+    'catch-nudge-sign-slip': 'In {n}, look at {part}. Work out the sign of that part again from {p}, one term at a time.',
+    'catch-nudge-arithmetic': 'In {n}, look at {part}. Work that part out again from {p} on the side of your paper.',
+    'catch-nudge-other': 'In {n}, look at {part}. Redo just that part from {p}: what should it be?',
     'ex-word': 'Read the story one sentence at a time and write what each number means, like “$25 at the start” or “$8 each week”. Then build {n} again from those parts.',
     'ex-notes': 'Look in your notes for a worked example of this kind of step, or ask your teacher to show you one. Then try {n} again.',
     'hint-1': 'Hint 1', 'hint-2': 'Hint 2', 'hint-3': 'Hint 3', 'hint-4': 'Hint 4', 'hint-5': 'Solution',
@@ -15027,6 +15030,9 @@ StepCheckBoot.add("strings.js", (function () {
     'line': 'la línea {n}', 'the-problem': 'el problema',
     'false-arith': '{L} no es una afirmación verdadera. Calcula cada lado otra vez: ¿de verdad son iguales?',
     'try-value': 'Usa x = {x} en las dos: {p} da {a}, pero {n} da {b}. Las expresiones iguales siempre coinciden.',
+    'catch-nudge-sign-slip': 'En {n}, mira {part}. Vuelve a sacar el signo de esa parte desde {p}, un término a la vez.',
+    'catch-nudge-arithmetic': 'En {n}, mira {part}. Vuelve a calcular esa parte desde {p} al lado de tu hoja.',
+    'catch-nudge-other': 'En {n}, mira {part}. Rehaz solo esa parte desde {p}: ¿qué debería ser?',
     'ex-word': 'Lee la historia una oración a la vez y escribe qué significa cada número, como “$25 al principio” o “$8 cada semana”. Luego arma {n} otra vez con esas partes.',
     'ex-notes': 'Busca en tus apuntes un ejemplo resuelto de este tipo de paso, o pide a tu maestro que te muestre uno. Luego intenta {n} otra vez.',
     'hint-1': 'Pista 1', 'hint-2': 'Pista 2', 'hint-3': 'Pista 3', 'hint-4': 'Pista 4', 'hint-5': 'Solución',
@@ -30480,10 +30486,11 @@ StepCheckBoot.add("app.js", (function () {
     if (!drawn) { box.appendChild(h('p', { class: 'field-note', text: t('nx-l3-none') })); return; }
     box.appendChild(h('div', { class: 'next-pic' }, drawn));
   }
+  var CATCH_ALL = { 'sign-slip': true, arithmetic: true, other: true };
   function exampleSkills() {
     var out = [], seen = {};
     function add(id) { if (id && !seen[id]) { seen[id] = true; out.push(id); } }
-    if (state.look && state.look.key === problemKey()) add(state.look.skill);
+    if (state.look && state.look.key === problemKey() && !CATCH_ALL[state.look.mistake]) add(state.look.skill);
     attemptSkills().forEach(add);
     if (state.result && state.result.ok && state.result.firstWrong >= 0) add(D.skillOfMistake(D.pickMistake(state.result)));
     return out;
@@ -30503,6 +30510,26 @@ StepCheckBoot.add("app.js", (function () {
       if (pk) return pk;
     }
     return null;
+  }
+  function catchExample(skills, mid) {
+    if (mid === 'sign-slip') {
+      var lv = ['typical', 'harder', 'easy'];
+      for (var i = 0; i < lv.length; i++) {
+        var pk = exampleFor(skills, lv[i]), ex = pk && pk.items[pk.at];
+        if (ex && /[−-]/.test(ex.problem)) return pk;
+      }
+    }
+    return exampleFor(skills);
+  }
+  function catchNudge(r, mid) {
+    if (!CATCH_ALL[mid]) return null;
+    var L = state.look, span = state.lookSpan, line = r.lines[r.firstWrong];
+    if (!L || L.key !== problemKey() || L.lineIndex !== r.firstWrong || !span || span.level === 'line') return null;
+    var part = lookPartText(line.raw, span).replace(/^\s+|\s+$/g, '');
+    if (!part || part.length > 24) return null;
+    var text = fillMistake(t('catch-nudge-' + mid, { part: part }), r);
+    try { if (S.leakCheck(text, r.problem, leakOpts())) return null; } catch (e) { return null; }
+    return text;
   }
   function exampleLog(skill) { var log = tree.exampleLog || (tree.exampleLog = {}); log[skill] = (log[skill] || 0) + 1; }
   function examplePress() {
@@ -30670,13 +30697,14 @@ StepCheckBoot.add("app.js", (function () {
     if (level === 1) return { level: 1, kind: 'question', source: 'built-in', text: fillMistake(mistakeText(m.id, 'question'), r) };
     if (level === 2) {
       var f = line.diag && line.diag.facts && line.diag.facts.substitution;
+      var nudge2 = catchNudge(r, m.id) || fillMistake(mistakeText(m.id, 'nudge'), r);
       if (r.problem.kind === 'expr' && f && isFinite(f.previous) && isFinite(f.line)) {
         return {
           level: 2, kind: 'nudge', source: 'built-in',
-          text: t('try-value', { x: f.value, p: lineLabel(line.prevIndex), a: S.fmtNum(f.previous), n: lineLabel(r.firstWrong), b: S.fmtNum(f.line) }) + ' ' + fillMistake(mistakeText(m.id, 'nudge'), r)
+          text: t('try-value', { x: f.value, p: lineLabel(line.prevIndex), a: S.fmtNum(f.previous), n: lineLabel(r.firstWrong), b: S.fmtNum(f.line) }) + ' ' + nudge2
         };
       }
-      return { level: 2, kind: 'nudge', source: 'built-in', text: fillMistake(mistakeText(m.id, 'nudge'), r) };
+      return { level: 2, kind: 'nudge', source: 'built-in', text: nudge2 };
     }
     if (level === 4) {
       var fromRaw = line.prevIndex >= 0 ? r.lines[line.prevIndex].raw : null, pl4 = null;
@@ -30691,7 +30719,9 @@ StepCheckBoot.add("app.js", (function () {
       if (sol) return { level: 5, kind: 'solution', source: 'built-in', text: '', solution: sol };
       return { level: 5, kind: 'solution', source: 'built-in', text: t('solution-none') };
     }
-    var pk = exampleFor((inIs(r) ? [r.problem.interpret.skill] : [state.look && state.look.skill, D.skillOfMistake(m.id)]).filter(function (x) { return x; }).concat(attemptSkills()));
+    var home3 = [state.look && state.look.skill, D.skillOfMistake(m.id)].filter(function (x) { return x; });
+    var pk = inIs(r) ? exampleFor([r.problem.interpret.skill].filter(function (x) { return x; }).concat(attemptSkills())) :
+      CATCH_ALL[m.id] ? catchExample(attemptSkills().concat(home3), m.id) : exampleFor(home3.concat(attemptSkills()));
     if (pk) {
       var ex3 = pk.items[pk.at];
       exampleLog(pk.skill);

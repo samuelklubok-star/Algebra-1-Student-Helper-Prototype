@@ -7102,6 +7102,39 @@ async function fixes2026Students(browser) {
     ok('fix 2-11: nothing stored or sent, no page errors', sent.length === 0 && (await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0)) && errors.length === 0, sent.concat(errors).join(' | '));
     await ctx.close();
   }
+  // fix 2-2: a catch-all slip (a sign slip, an arithmetic slip) gets a rung 2 that adds something (where to look, in
+  // the student's own written part) and a rung 3 example of the problem's own skill, not the catch-all's home skill
+  {
+    const PD = require('../src/problems.js'), S2 = require('../src/engine.js'), STR = require('../src/strings.js');
+    const byId = Object.fromEntries(PD.problems.map((p) => [p.id, p]));
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    const ladder = async (id, line) => {
+      const p = byId[id];
+      await page.click('#tab-' + p.topic);
+      if (!(await page.$('.problem-btn[data-id="' + id + '"]'))) await page.click('#more-practice');
+      await page.click('.problem-btn[data-id="' + id + '"]');
+      await page.fill('#line-0', line);
+      for (let i = 1; await page.$('#line-' + i); ) { await page.fill('#line-' + i, ''); i++; }
+      await page.click('#btn-check');
+      await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+      await page.waitForSelector('[data-fk="hint-1"]');
+      await page.click('[data-fk="still-stuck"]');
+      await page.waitForSelector('[data-fk="hint-2"]');
+      await page.click('[data-fk="show-example"]');
+      await page.waitForSelector('[data-fk="hint-3"]');
+      return page.evaluate(() => ({ h1: document.querySelector('[data-fk="hint-1"]').textContent, h2: document.querySelector('[data-fk="hint-2"]').textContent, h3: document.querySelector('[data-fk="hint-3"]').textContent }));
+    };
+    const a = await ladder('lin-9', '2x + 8 = 2');
+    ok('fix 2-2: a sign slip (Solve 3x + 8 − 5x = 2, line 1: 2x + 8 = 2): hint 2 says where to look ("2x") and is not hint 1 again',
+      a.h2.includes('look at 2x') && !a.h2.includes(STR.en['line'].replace('{n}', '1') + ' with') && a.h2 !== a.h1 && !S2.leakCheck(a.h2.replace(/^Hint 2|Built-in hint$/g, ''), S2.analyzeProblem('Solve 3x + 8 − 5x = 2')), JSON.stringify(a));
+    ok('fix 2-2: ... and hint 3 is an example of combining like terms first (the problem\'s own skill), with a negative in it', /−/.test(a.h3.split('\n')[0] || a.h3) && !/Solve 3x \+ 2x = 20/.test(a.h3), a.h3.slice(0, 300));
+    const b = await ladder('pool-found-gcf-2', '1/6');
+    ok('fix 2-2: an arithmetic slip (Simplify 3/6, line 1: 1/6): hint 2 says where to look ("1/6")', b.h2.includes('look at 1/6') && b.h2 !== b.h1, JSON.stringify(b));
+    ok('fix 2-2: ... and hint 3 is not the integers example (Simplify 5 − (−2))', !/5 − \(−2\)/.test(b.h3), b.h3.slice(0, 300));
+    ok('fix 2-2: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // content: one block per fix of the "content" group (E2E_ONLY=fixes-content runs it alone)
