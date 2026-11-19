@@ -1838,7 +1838,7 @@ async function quickChecks(browser) {
     ok('quick, Spanish: the intro', (await text(page, '#tree-diag')).includes('Muestra lo que ya sabes para saltarlo. Unos') && !/prueba|examen|puntaje|calificación/i.test(await text(page, '#tree-diag')));
     await page.click('#qc-start');
     const es = await page.$$eval('.qc-choices button', (bs) => bs.map((b) => b.textContent.replace(/^\W+/, '')));
-    ok('quick, Spanish: Sé hacerlo, No estoy seguro, Es nuevo para mí', es.join('|') === 'Sé hacerlo|No estoy seguro|Es nuevo para mí', es.join('|'));
+    ok('quick, Spanish: Sé hacerlo, No sé bien, Es nuevo para mí', es.join('|') === 'Sé hacerlo|No sé bien|Es nuevo para mí', es.join('|'));
     ok('quick, Spanish: Tarjeta 1 de 10 como máximo', (await text(page, '#qc-count')) === 'Tarjeta 1 de 10 como máximo');
     await page.click('#qc-can'); await page.click('#qc-can');
     ok('quick, 320 px: the phone keys with "More keys" on the question', !!(await page.$('#qc-keys-more')) && (await page.$$eval('#qc-keys .key--more', (k) => k.every((x) => x.offsetParent === null))));
@@ -7015,6 +7015,13 @@ async function fixes2026Words(browser) {
     await page.waitForSelector('[data-fk="hint-1"]');
     const h1 = await page.$eval('[data-fk="hint-1"]', (e) => e.textContent);
     ok('fix 9b-1: the Spanish hint 1 of a factoring slip on line 1 says "del problema", never "de el"', /del problema/.test(h1) && !/\bde el\b/.test(h1), h1);
+    // fix 9b-4: the Spanish words that speak to or for the student are not in the masculine
+    await page.click('#view-tab-tree');
+    const tree = await page.evaluate(() => document.getElementById('view-tree').textContent);
+    const ES4 = require('../src/strings.js').es, masc = /\b(nuevo\?|seguro|Bienvenido|Listo para el Regents|No seguro)\b/;
+    const said = ['diag-title', 'qc-title', 'qc-not-sure', 'nm-unsure', 'nm-free', 'nm-you-unsure', 'nm-counts', 'nm-tag-notsure', 'save-loaded', 'hud-ready', 'hud-ready-aria'].map((k) => ES4[k]);
+    ok('fix 9b-4: in Spanish the tree tab and the check-up, naming, save-code and Regents-bar words never address the student in the masculine',
+      !/¿Eres nuevo\?|Listo para el Regents/.test(tree) && /¿Primera vez aquí\?/.test(tree) && said.every((w) => !masc.test(w)), said.filter((w) => masc.test(w)).join(' | '));
     ok('fix words (es): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -10867,7 +10874,7 @@ let browser;
       await shownIs(page, '#branch-quadratics');
       const typed = await tab();
       ok('skill tree: a typed link from Practice draws the whole tab fresh: the XP and the save code after a solve, the rocket bar and the region in the page\'s new language',
-        typed.tree && t0.xp === '0' && Number(typed.xp) > 0 && typed.save !== t0.save && typed.hud.includes('Listo para el Regents') && typed.title.includes('Cuadráticas'), JSON.stringify([t0, typed]));
+        typed.tree && t0.xp === '0' && Number(typed.xp) > 0 && typed.save !== t0.save && typed.hud.includes('Preparación para el Regents') && typed.title.includes('Cuadráticas'), JSON.stringify([t0, typed]));
       const labels = await page.evaluate(() => [document.querySelector('#tree-explorer .te-bar').getAttribute('aria-label'), document.getElementById('te-panel').getAttribute('aria-label')]);
       ok('skill tree: after a language change the toolbar\'s and the drawer\'s screen-reader names are in the new language too', labels[0] === 'Busca una habilidad' && labels[1] === 'Sobre esta habilidad', JSON.stringify(labels));
       // Back and Forward step through the tabs as well as the tree's views; Practice comes back with its work
@@ -11519,7 +11526,7 @@ let browser;
     {
       const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 }, scale: 2 });
       await page.click('#view-tab-tree');
-      ok('check-up, Spanish: the offer', (await text(page, '#tree-diag')).includes('¿Eres nuevo? Empieza con una revisión rápida'));
+      ok('check-up, Spanish: the offer', (await text(page, '#tree-diag')).includes('¿Primera vez aquí? Empieza con una revisión rápida'));
       await page.click('#diag-start');
       const es = await page.evaluate(() => ({ count: document.getElementById('diag-count').textContent, skip: document.getElementById('diag-skip').textContent,
         ph: document.getElementById('diag-answer').placeholder, w: document.documentElement.scrollWidth,
@@ -11696,7 +11703,7 @@ let browser;
       ok('Spanish (T6): the next skill on the path and the quest name skills in Spanish', Object.values(ES_SKILLS).some((w) => es.hud.includes(w.name)) && Object.values(ES_SKILLS).some((w) => es.q.includes(w.name)));
       ok('rocket, Spanish on a phone: the picture, the map and the next lines in Spanish', await page.evaluate(() => document.querySelector('#tree-hud .rocket').getAttribute('aria-label').startsWith('Tu cohete: 0 de 12 piezas') &&
         document.querySelector('#tree-hud .rocket-map').getAttribute('aria-label') === 'Mapa del viaje: en la plataforma, parada 1 de 7.' && /^Siguiente/.test(document.getElementById('hud-rocket-next').textContent) && /^Siguiente pieza/.test(document.getElementById('hud-rocket-part').textContent)));
-      ok('game, Spanish on a phone: the bar, the quest and the toolbox in Spanish; no sideways scroll', es.hud.includes('Listo para el Regents: 0%') && es.q.includes('Reto de hoy') && es.tools.includes('Pares cero') && es.w <= 390, JSON.stringify(es).slice(0, 300));
+      ok('game, Spanish on a phone: the bar, the quest and the toolbox in Spanish; no sideways scroll', es.hud.includes('Preparación para el Regents: 0%') && es.q.includes('Reto de hoy') && es.tools.includes('Pares cero') && es.w <= 390, JSON.stringify(es).slice(0, 300));
       ok('game, Spanish: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }

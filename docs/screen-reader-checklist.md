@@ -221,7 +221,7 @@ named **Cambiar a español**). The screen reader should change to a Spanish voic
 | S.3 | Press **Sí, usar este problema**. Type `2x + 4 = 20`, `2x = 16`, `x = 8` and press **Revisar mi trabajo**. | **Vuelve a mirar la línea 1**, then **Parece un desliz con juntar los términos de un mismo lado. La línea 1 no sale del problema.** | ☐ | |
 | S.4 | Go back to the box **Paso 1**, then to **Paso 2**. | **Paso 1** … **Vuelve a mirar la línea 1, en 2.** and **Paso 2** … **Todavía no revisado**. | ☐ | |
 | S.5 | Press **Quiero una pista**. | **Pista 1**, **¿Los dos términos con x están del mismo lado del signo igual? Si es así, juntarlos solo reescribe ese lado.**, **Pista incluida**, then the button **Todavía no lo entiendo**. | ☐ | |
-| S.6 | Flow 4 in Spanish: tab **Árbol de habilidades**, press **Empezar la revisión rápida**. | **Tarjeta 1 de 10 como máximo**, a skill in Spanish, **¿Sabes hacer esto?**, **Por ejemplo:**, and the buttons **Sé hacerlo**, **No estoy seguro**, **Es nuevo para mí**, **Parar por ahora**. | ☐ | |
+| S.6 | Flow 4 in Spanish: tab **Árbol de habilidades**, press **Empezar la revisión rápida**. | **Tarjeta 1 de 10 como máximo**, a skill in Spanish, **¿Sabes hacer esto?**, **Por ejemplo:**, and the buttons **Sé hacerlo**, **No sé bien**, **Es nuevo para mí**, **Parar por ahora**. | ☐ | |
 | S.7 | Press **Sé hacerlo** until a card says **Tu turno**. | **Resuélvelo en papel. Luego escribe solo tu respuesta final.**, a box named **Tu respuesta final**, a group **Insertar un símbolo matemático**, and **Siguiente**, **Todavía no sé**, **Volver atrás**, **Parar por ahora**. | ☐ | |
 | S.8 | Listen for English. | No English word is left on these screens, and the words "prueba", "examen", "nota" and "puntaje" are never said. | ☐ | |
 
