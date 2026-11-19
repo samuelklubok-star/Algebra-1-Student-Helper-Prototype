@@ -51,7 +51,8 @@ instead.
 2. **The page's own code goes in without its comments** (620 KB of notes for programmers). The source files keep
    every comment. The tool that takes them out does not trust itself: for every file, the JavaScript engine (V8, the
    one in Chrome) must compile the code with the comments blanked into exactly the same program, byte for byte, or
-   that file goes into the page untouched. All 30 files pass today.
+   that file goes into the page untouched. All 29 files (`src/boot.js` and the 28 modules) pass
+   today, and so does the small piece of skill names the build makes from the skill map.
 3. **Two small lists were in the page twice** (each skill's name and its prerequisites, 19.3 KB, also inside the
    skill map). The page now builds them from the skill map.
 4. **The server gzips the page** (`server/index.js`, a few lines with Node's own `zlib`).
