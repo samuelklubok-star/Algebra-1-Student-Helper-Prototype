@@ -9267,7 +9267,13 @@
     // the skill's description: its math words can be tapped ("range" is the data meaning for a statistics skill)
     if (sk.studentDescription) el.appendChild(glMark(h('p', { class: 'tree-desc', id: 'tree-desc', text: skillDescription(sk) }), glReady() && GL.dataSkill(sk)));
     var list = function (title, ids, none) { return h('div', null, h('h4', { text: title }), ids.length ? goList(ids) : h('p', { text: none })); };
-    el.appendChild(h('div', { class: 'tree-details__lists' }, list(t('tree-needs'), n.prerequisites, t('tree-needs-none')), list(t('tree-opens'), n.needs, t('tree-opens-none'))));
+    // a locked skill's status box already lists the prerequisites still to do: "Needs first" names each skill once
+    // (the done ones here, and a line pointing up at the others), so a screen reader never hears a button twice
+    var above = v && v.status === 'locked' && !v.unlocked && v.missing && v.missing.length ? v.missing : [];
+    var doneNeeds = n.prerequisites.filter(function (id) { return above.indexOf(id) < 0; });
+    var needs = above.length ? h('div', null, h('h4', { text: t('tree-needs') }), doneNeeds.length ? goList(doneNeeds) : null,
+      h('p', { class: 'tree-needs-above', text: t('tree-needs-above') })) : list(t('tree-needs'), n.prerequisites, t('tree-needs-none'));
+    el.appendChild(h('div', { class: 'tree-details__lists' }, needs, list(t('tree-opens'), n.needs, t('tree-opens-none'))));
     cameUpBox(el, n.id);
     whichTreeBox(el, n.id);
     findTreeBox(el, n.id);   // "Find the mistake" (six improvements, Part 1, item 3)

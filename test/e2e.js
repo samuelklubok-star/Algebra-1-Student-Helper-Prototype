@@ -7333,6 +7333,34 @@ async function fixes2026A11y(browser) {
     ok('a11y 10-9 (' + w + ' px): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 10-10: a locked skill's drawer names each prerequisite once. The status box lists the ones still to do ("Locked. It
+  // opens when these skills are done:"); "Needs first" used to list the same buttons again, so a screen reader heard
+  // each one twice. Now it lists only the done ones and points up at the others; an open skill keeps its full list.
+  {
+    const STR = require('../src/strings.js');
+    const { page, ctx, errors } = await newPage(browser, {});
+    const drawer = () => page.evaluate(() => {
+      const d = document.getElementById('tree-details');
+      const names = Array.from(d.querySelectorAll('button')).filter((b) => b.checkVisibility()).map((b) => b.getAttribute('aria-label') || b.textContent.trim());
+      const dup = names.filter((n, i) => names.indexOf(n) !== i);
+      const lists = Array.from(d.querySelectorAll('.tree-details__lists > div')).map((x) => ({ h: (x.querySelector('h4') || {}).textContent, go: x.querySelectorAll('.tree-go').length, text: x.textContent }));
+      return { dup, lists, status: Array.from(d.querySelectorAll('.tree-status .tree-go')).map((b) => b.dataset.id) };
+    });
+    await treeOpen(page, 'lin-fractions-decimals');
+    const a = await drawer();
+    ok('a11y 10-10: a locked skill\'s drawer has no button twice; the locked note lists the prerequisites and "Needs first" says they are listed above',
+      a.status.length > 0 && a.dup.length === 0 && a.lists[0].h === 'Needs first' && a.lists[0].go === 0 && a.lists[0].text.includes(STR.en['tree-needs-above']), JSON.stringify(a));
+    // the tutor opens it for the visit: no locked list, so "Needs first" lists every prerequisite again
+    await page.check('#tree-tutor');
+    await treeOpen(page, 'lin-fractions-decimals');
+    await page.click('#tree-unlock');
+    await page.uncheck('#tree-tutor');
+    await treeOpen(page, 'lin-fractions-decimals');
+    const b = await drawer();
+    ok('a11y 10-10: a skill the tutor opened still lists every prerequisite under "Needs first"', b.status.length === 0 && b.lists[0].go === a.status.length && b.dup.length === 0 && !b.lists[0].text.includes(STR.en['tree-needs-above']), JSON.stringify(b));
+    ok('a11y 10-10: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // look: one block per fix of the "look" group (E2E_ONLY=fixes-look runs it alone)
