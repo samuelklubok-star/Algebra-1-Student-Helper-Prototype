@@ -7108,6 +7108,28 @@ async function fixes2026Look(browser) {
     ok('fix 1a-3 (' + vp.width + 'x' + vp.height + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 1a-3 (review S-1): the grid's "Write this line" checks the sheet the way Check does, but the page does not
+  // scroll for it: the button keeps the focus and stays on screen, so a second boundary can be drawn at once
+  for (const vp of [{ width: 568, height: 320 }, { width: 360, height: 740 }]) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: vp });
+    await page.click('#tab-custom');
+    await page.fill('#custom-problem', 'Graph y = 2x + 1.');
+    await page.click('#own-use');
+    if (await page.$('#own-box[data-stage="confirm"] #own-reading')) await page.click('#own-use');
+    await page.waitForSelector('#gd-board');
+    await page.focus('#gd-board');
+    for (const k of ['ArrowUp', 'Enter', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'Enter']) await page.keyboard.press(k);
+    await page.focus('[data-fk="gd-write"]');
+    const y0 = await page.evaluate(() => Math.round(scrollY));
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#feedback-body .verdict');
+    await page.waitForTimeout(300);
+    const g = await page.evaluate(() => { const w = document.querySelector('[data-fk="gd-write"]'), r = w ? w.getBoundingClientRect() : null;
+      return { y: Math.round(scrollY), top: r ? Math.round(r.top) : null, bottom: r ? Math.round(r.bottom) : null, ih: innerHeight, focus: document.activeElement.getAttribute('data-fk'), line: (document.getElementById('line-0') || {}).value }; });
+    ok('fix 1a-3 (' + vp.width + 'x' + vp.height + '): the grid\'s "Write this line" writes the line and the page does not scroll: the button keeps the focus on screen', g.y === y0 && g.focus === 'gd-write' && g.top >= 0 && g.bottom <= g.ih && !!g.line, JSON.stringify({ y0, g }));
+    ok('fix 1a-3 (' + vp.width + 'x' + vp.height + ', grid): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
   // fix 1c-3: the check-up's answer box has "More keys" at every width, so a laptop can type √, ±, "or", ×, ÷, =, <, >
   // (the sheet shows all its keys on a wide screen; the check-up shows its first eight and the toggle)
   for (const o of [{ vp: { width: 320, height: 568 } }, { vp: { width: 568, height: 320 } }, { vp: { width: 768, height: 1024 }, dark: true }, { vp: { width: 1280, height: 800 } }, { vp: { width: 1280, height: 800 }, forced: true }]) {

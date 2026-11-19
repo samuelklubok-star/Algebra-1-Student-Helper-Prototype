@@ -1013,7 +1013,8 @@
     if (r.ok && r.state === 'complete' && !opts.auto) reviewSolved();   // the "Quick review": offered once more after a solved problem (Part 2, item 4)
     // the explore flow hears about every check of the sheet, the student's and the pictures' own
     if (r.ok && state.explore && state.explore.p) exploreSend({ type: 'sheetChecked', result: r, lines: state.lines.slice() }, { fromCheck: true });
-    if (!opts.auto && !opts.byModel) feedbackIntoView(r);
+    // the grid's "Write this line" (opts.fromGrid) checks like Check, but the page stays put: its button keeps the focus
+    if (!opts.auto && !opts.byModel && !opts.fromGrid) feedbackIntoView(r);
   }
   // after the student's Check the verdict comes into view (on a phone the Check button often sits at the bottom edge,
   // with the verdict a screen below); focus stays where it is. A slip: the marked line at the top when it and the
@@ -7860,7 +7861,7 @@
       G.view.marks = []; G.view.style = null; G.view.shade = null;
     }
     renderSheet();
-    runCheck();
+    runCheck({ fromGrid: true });
     gdDrawBoard(); gdDrawTools();
     gdSay(t('gd-wrote', { n: idx + 1, line: res.text }));
   }

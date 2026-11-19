@@ -30240,7 +30240,7 @@ StepCheckBoot.add("app.js", (function () {
     nmOnReset();
     if (r.ok && r.state === 'complete' && !opts.auto) reviewSolved();
     if (r.ok && state.explore && state.explore.p) exploreSend({ type: 'sheetChecked', result: r, lines: state.lines.slice() }, { fromCheck: true });
-    if (!opts.auto && !opts.byModel) feedbackIntoView(r);
+    if (!opts.auto && !opts.byModel && !opts.fromGrid) feedbackIntoView(r);
   }
   function feedbackIntoView(r) {
     var fb = $('feedback'), v = fb && !fb.hidden ? $('feedback-body').querySelector('.verdict') : null;
@@ -36114,7 +36114,7 @@ StepCheckBoot.add("app.js", (function () {
       G.view.marks = []; G.view.style = null; G.view.shade = null;
     }
     renderSheet();
-    runCheck();
+    runCheck({ fromGrid: true });
     gdDrawBoard(); gdDrawTools();
     gdSay(t('gd-wrote', { n: idx + 1, line: res.text }));
   }
