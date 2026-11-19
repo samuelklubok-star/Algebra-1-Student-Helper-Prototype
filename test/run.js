@@ -437,7 +437,14 @@ const opText = (op) => op.type + (op.a ? ' ' + op.a + ', ' + op.b : '') + (op.co
 for (const x of rewriteRows) md += `| ${x.c.id} | ${x.c.group} | ${esc(x.c.input.length > 40 ? x.c.input.slice(0, 37) + '...' : x.c.input)} | ${esc(opText(x.c.op).length > 40 ? opText(x.c.op).slice(0, 37) + '...' : opText(x.c.op))} | ${x.r.ok ? esc(x.r.text) : 'refused: ' + x.r.reason} | ${x.pass ? 'pass' : 'FAIL: ' + esc(x.why)} |\n`;
 fs.writeFileSync(path.join(__dirname, 'REPORT.md'), md);
 
-const failed = rows.some((x) => !x.pass) || leakRows.some((x) => !x.pass) || factLeaks.length > 0 || clFails.length > 0 || exRows.some((x) => !x.pass) || phraseRows.some((x) => !x.pass) || bankRows.some((x) => !x.pass) ||
+// normalize(text, { keepVerb: true }) keeps the problem's verb (the page keys a typed problem by it, review fix 5b-5's
+// follow-up): "Factor 6x + 9" and "Simplify 6x + 9" are two keys, while a line copied with its verb reads as its math
+const keyFails = [
+  [S.normalize('Factor 6x + 9', { keepVerb: true }), 'factor 6x + 9'], [S.normalize('Simplify 6x + 9', { keepVerb: true }), 'simplify 6x + 9'],
+  [S.normalize('Solve for y: 2x + y = 4', { keepVerb: true }), 'solve for y: 2x + y = 4'], [S.normalize('Factor 6x + 9'), '6x + 9'], [S.normalize('Solve 2(x + 3) = 14'), '2(x + 3) = 14'],
+].filter((x) => x[0] !== x[1]);
+keyFails.forEach((x) => console.log('FAIL normalize keepVerb: got "' + x[0] + '", wanted "' + x[1] + '"'));
+const failed = keyFails.length > 0 || rows.some((x) => !x.pass) || leakRows.some((x) => !x.pass) || factLeaks.length > 0 || clFails.length > 0 || exRows.some((x) => !x.pass) || phraseRows.some((x) => !x.pass) || bankRows.some((x) => !x.pass) ||
   termRows.some((x) => !x.pass) || termGen.fails.length > 0 || termRefuse.fails.length > 0 || termCorpus.fails.length > 0 ||
   rewriteRows.some((x) => !x.pass) || rewriteGen.fails.length > 0;
 process.exitCode = failed ? 1 : 0;
