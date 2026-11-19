@@ -7380,6 +7380,24 @@ async function fixes2026A11y(browser) {
     ok('a11y 10-11 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 10-12: the "▸" drawn before a marked part (What's next level 1, the look-again line) is decoration: its alternative
+  // text is empty, so a screen reader hears the math alone ("mark: 3x + 5x", never "▸3x + 5x").
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await customProblem(page, 'Solve 3x + 5x + 4 = 20');
+    const lines = ['2x + 4 = 20', '2x = 16', 'x = 8'];
+    for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); }
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict');
+    await page.click('#btn-next');
+    await page.waitForSelector('#feedback .look-mark');
+    const snap = await page.locator('#feedback').ariaSnapshot();
+    const marks = snap.split('\n').filter((l) => /- mark/.test(l));
+    ok('a11y 10-12: the marked part is read as the math alone, with no "▸" before it', marks.length > 0 && !snap.includes('▸') && marks.some((l) => l.includes('3x + 5x')), marks.join(' | ') || snap.slice(0, 400));
+    ok('a11y 10-12: the triangle still shows on the screen', await page.evaluate(() => /▸/.test(getComputedStyle(document.querySelector('.look-mark'), '::before').content)));
+    ok('a11y 10-12: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // look: one block per fix of the "look" group (E2E_ONLY=fixes-look runs it alone)

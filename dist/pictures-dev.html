@@ -181,7 +181,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 /* section 1: the look-again mark (the line as typed, the part that went wrong under a wavy line) */
 .look-line { grid-column: 2 / 4; padding: 0 .75rem .35rem; font-size: 1.05rem; font-variant-numeric: tabular-nums; color: var(--ink-2); overflow-wrap: anywhere; white-space: pre-wrap; }
 .look-mark { background: var(--mark-soft); color: var(--ink); border-radius: 3px; padding: 0 .12em; text-decoration: underline wavy var(--warn); text-decoration-thickness: 2px; text-underline-offset: .22em; text-decoration-skip-ink: none; }
-.look-mark::before { content: '▸'; color: var(--warn); font-size: .8em; margin-right: .1em; }
+.look-mark::before { content: '▸'; content: '▸' / ''; color: var(--warn); font-size: .8em; margin-right: .1em; }
 .row.is-after { box-shadow: inset 4px 0 0 var(--rule); }
 .row.is-after .mark { color: var(--ink-3); }
 .row.is-after .row-note { font-family: var(--font-hand); font-size: 1.2rem; color: var(--ink-3); line-height: 1.1; }
