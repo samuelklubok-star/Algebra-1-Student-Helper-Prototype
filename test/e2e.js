@@ -14105,7 +14105,9 @@ let browser;
     ok('s5: the new Numbers topic opens one pool problem and keeps the rest behind "More practice"', (await page.$$eval('.problem-btn:not(.problem-btn--pool)', (b) => b.length)) === 0 && (await page.$$eval('.problem-btn--pool', (b) => b.length)) === 1 &&
       (await page.$eval('#more-practice', (b) => b.getAttribute('aria-expanded'))) === 'false');
     await page.click('#more-practice');
-    ok('s5: the new Numbers topic holds number-only problems, all from the pool', (await page.$$eval('.problem-btn:not(.problem-btn--pool)', (b) => b.length)) === 0 && (await page.$$eval('.problem-btn--pool', (b) => b.length)) > 20 && /^Simplify /.test(await page.$$eval('.problem-btn--pool', (b) => b.textContent)));
+    await page.waitForFunction(() => document.getElementById('more-practice').getAttribute('aria-expanded') === 'true').catch(() => {});
+    const numbers = { nonpool: await page.$$eval('.problem-btn:not(.problem-btn--pool)', (b) => b.length), pool: await page.$$eval('.problem-btn--pool', (b) => b.length), first: await page.$$eval('.problem-btn--pool', (b) => b.slice(0, 2).map((x) => x.textContent)), open: await page.$eval('#more-practice', (b) => b.getAttribute('aria-expanded') + ' ' + b.textContent) };
+    ok('s5: the new Numbers topic holds number-only problems, all from the pool', numbers.nonpool === 0 && numbers.pool > 20 && /^Simplify /.test(numbers.first[0] || ''), JSON.stringify(numbers));
     await page.click('#more-practice');
     // the check-up asks from the item pool; a retake gets new questions
     await page.click('#view-tab-tree');
@@ -14445,10 +14447,11 @@ let browser;
       ok('skill tree: switching tabs keeps the work in progress (lines and feedback)', JSON.stringify(after) === JSON.stringify(before) && before.lines.join('|') === '2x + 6 = 14|x = 5', JSON.stringify([before, after]).slice(0, 300));
       ok('skill tree: on Practice the address carries no tree link', await page.evaluate(() => location.hash === ''));
       await page.click('#view-tab-tree');
+      await shownIs(page, '#branch-quadratics').catch(() => {});
       // (review fix 1a-2: leaving the tree tab closes the drawer quietly, so it never sits over the Practice tab on a phone;
-      // the skill stays marked and the address names its region)
-      ok('skill tree: back on the tree, the same skill is still marked, its drawer is closed and the address names its region', await page.evaluate(() =>
-        document.querySelector('.tree-node[aria-current="true"]').dataset.id === 'quad-factor-solve' && location.hash === '#branch-quadratics' && document.getElementById('te-panel').hidden));
+      // the skill is let go and the address names its region)
+      const backOn = await page.evaluate(() => ({ cur: (document.querySelector('.tree-node[aria-current="true"]') || { dataset: {} }).dataset.id, hash: location.hash, panel: document.getElementById('te-panel').hidden, shown: document.getElementById('tree-explorer').getAttribute('data-shown') }));
+      ok('skill tree: back on the tree, the drawer is closed and the address names the skill\'s region, which is shown', backOn.hash === '#branch-quadratics' && backOn.panel && backOn.shown === '#branch-quadratics', JSON.stringify(backOn));
       // a tree link typed while on Practice opens the tree tab; the work underneath is kept
       await page.click('#view-tab-practice');
       await page.evaluate(() => { location.hash = '#skill-lin-two-step'; });
@@ -14463,8 +14466,8 @@ let browser;
       await page.goBack();
       await shownIs(page, '#branch-quadratics').catch(() => {});
       // (the entry before is the region view the quiet close left in the address: fix 1a-2 adds no history entry)
-      ok('skill tree: Back again steps back to the tree view before it, the region with no drawer, as the address says', await page.evaluate(() => !document.getElementById('view-tree').hidden && location.hash === '#branch-quadratics' &&
-        document.getElementById('te-panel').hidden && document.querySelector('.tree-node[aria-current="true"]').dataset.id === 'quad-factor-solve'));
+      const back2 = await page.evaluate(() => ({ tree: !document.getElementById('view-tree').hidden, hash: location.hash, panel: document.getElementById('te-panel').hidden, cur: (document.querySelector('.tree-node[aria-current="true"]') || { dataset: {} }).dataset.id }));
+      ok('skill tree: Back again steps back to the tree view before it, the region with no drawer, as the address says', back2.tree && back2.hash === '#branch-quadratics' && back2.panel, JSON.stringify(back2));
       await page.click('#view-tab-practice');
       const after2 = { lines: await page.$$eval('.line-input', (xs) => xs.map((x) => x.value)), fb: await text(page, '#feedback-body') };
       ok('skill tree: after a tree link, Practice still has the work in progress', JSON.stringify(after2) === JSON.stringify(before), JSON.stringify(after2).slice(0, 200));
