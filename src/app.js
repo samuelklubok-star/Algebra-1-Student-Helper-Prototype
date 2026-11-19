@@ -1177,8 +1177,9 @@
     state.warm = { key: L.key, mistake: L.mistake, skill: L.skill, items: warmItems(L.mistake), at: 0, answer: '', msg: null, retry: false, help: null, shown: null, done: false, results: [] };
   }
   function warmItem() { var Wm = state.warm; return Wm && Wm.items[Wm.at] ? Wm.items[Wm.at].item : null; }
-  // the item's own answer to show: its answer field, else what the engine says the item comes out to
+  // the item's own answer to show: its answer field, a story's equation, else what the engine says the item comes out to
   function warmAnswer(item, text) {
+    if (item.story && !item.answer) return item.check;   // a story asks for its equation: the equation is its answer, not the value that solves it
     var ans = item.answer || null, kind = null;
     try { var wp = S.check(text, []).problem; kind = wp.kind; if (!ans) ans = wp.answerText || null; } catch (e) { if (!ans) ans = null; }
     // the two word answers in the page's language

@@ -7290,6 +7290,25 @@ async function fixes2026Students(browser) {
     ok('fix 2-7: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 2-8: a story warm-up asks for an equation, so its "Answer" is the equation (not the value that solves it), in
+  // English and in Spanish
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, lang === 'es' ? { query: '?lang=es' } : {});
+    await page.click('#tab-word');
+    if (!(await page.$('.problem-btn[data-id="word-5"]'))) await page.click('#more-practice');
+    await page.click('.problem-btn[data-id="word-5"]');
+    await page.fill('#line-0', '100 + 2h = 3200');
+    await page.click('#btn-check');
+    await tryAgain(page); await tryAgain(page);
+    await page.waitForSelector('.warm-problem');
+    const q = await text(page, '.warm-problem');
+    await page.click('[data-fk="warm-skip"]');
+    const shown = (await text(page, '.warm-shown')).replace(/\s+/g, ' ');
+    ok('fix 2-8 (' + lang + '): the story warm-up ("Write an equation …") shows the equation as its answer, not h = 3',
+      /(cells|células)/.test(q) && /50\s*\(2\)\s*\^?\s*h\s*=\s*400/.test(shown) && !/h = 3\b/.test(shown), q + ' | ' + shown);
+    ok('fix 2-8 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // content: one block per fix of the "content" group (E2E_ONLY=fixes-content runs it alone)

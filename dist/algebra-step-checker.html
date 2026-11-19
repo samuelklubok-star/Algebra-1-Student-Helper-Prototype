@@ -30391,6 +30391,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function warmItem() { var Wm = state.warm; return Wm && Wm.items[Wm.at] ? Wm.items[Wm.at].item : null; }
   function warmAnswer(item, text) {
+    if (item.story && !item.answer) return item.check;
     var ans = item.answer || null, kind = null;
     try { var wp = S.check(text, []).problem; kind = wp.kind; if (!ans) ans = wp.answerText || null; } catch (e) { if (!ans) ans = null; }
     if (ans && /^all real numbers$/i.test(ans)) return t('warm-ans-all');
