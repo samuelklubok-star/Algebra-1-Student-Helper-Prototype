@@ -17901,6 +17901,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     // panel on a 390 px phone. Pictures are laid out for the width they get and never scaled down.
     width: 324,
     minWidth: 160,         // narrower than this, nothing is drawn (reason 'too-narrow')
+    // the data plot under a data problem's sheet (a box plot, histogram, dot plot or scatter plot): as wide as its
+    // column, at most `maxWidth` and at least `minWidth` px
+    dataPlot: { maxWidth: 520, minWidth: 200 },
 
     // Algebra tiles (owner decision 2). Tiles are all or nothing: over any limit, no tiles are drawn, but the
     // term groups and the number line still are. No tiles either for a fraction or decimal number, a power

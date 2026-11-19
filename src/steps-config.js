@@ -30,6 +30,12 @@
     next: { levels: 4, menuSize: 4, idleSeconds: 45 },
     // the math keyboard: the keys a phone shows first (the rest behind "More keys"); wider than `phoneMaxPx`, every key shows
     keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'] },
+    // the AI coach (src/app.js): a hint longer than `hintMaxChars` characters is dropped before the leak guard and the
+    // built-in hint shows (scripts/coach-eval-score.js reads the same number); an AI worked example keeps at most
+    // `exampleMaxSteps` steps; a student's own words are cut at `ownWordsMaxChars` before they are sent, and the AI's
+    // feedback on them at `feedbackMaxChars`; a problem read from a photo is cut at `photoProblemMaxChars`, and at most
+    // `photoMaxLines` lines of one photo of work go on the sheet (the status says when there were more).
+    ai: { hintMaxChars: 600, exampleMaxSteps: 6, ownWordsMaxChars: 300, feedbackMaxChars: 400, photoProblemMaxChars: 300, photoMaxLines: 30 },
     // the example in the answer box of the check-up, the unlock check and the "Quick review" ("Like x = 2.5"), ONE per
     // question shape ({v} is the question's letter). It is chosen by the shape alone, never by the answer, so it can
     // never hint at the answer by changing; each is a value no question in the bank or the check-up items has as its
