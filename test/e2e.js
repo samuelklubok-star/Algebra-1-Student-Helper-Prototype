@@ -6987,6 +6987,36 @@ async function fixes2026Hints(browser) {
 
 // words: one block per fix of the "words" group (E2E_ONLY=fixes-words runs it alone)
 async function fixes2026Words(browser) {
+  // fix 2-10: a stuck skill with no prerequisite (Add and subtract integers): the box calls the sibling something to try
+  // for a while, never "a smaller step", and the tree's box and the coach box both say the teacher can go over it
+  for (const lang of ['en', 'es']) {
+    const PD = require('../src/problems.js'), SKID = 'found-integer-add-sub';
+    const list = PD.problems.filter((p) => p.skills[0] === SKID && !p.word).slice(0, 8);
+    const { page, ctx, errors } = await newPage(browser, lang === 'es' ? { query: '?lang=es' } : {});
+    let coach = '';
+    for (const p of list) {
+      await page.click('#view-tab-practice');
+      await page.click('#tab-' + p.topic);
+      if (!(await page.$('.problem-btn[data-id="' + p.id + '"]'))) await page.click('#more-practice');
+      await page.click('.problem-btn[data-id="' + p.id + '"]');
+      await page.click('#btn-clear');
+      await page.fill('#line-0', 'x = 1000');
+      await page.click('#btn-check');
+      await page.waitForSelector('#feedback-body .verdict');
+      coach = await text(page, '#feedback-body');
+    }
+    const teach = lang === 'en' ? 'Your teacher can go over this one with you, so it’s a good time to ask.' : 'Tu maestro puede repasar esta contigo, así que es un buen momento para preguntar.';
+    await page.click('#view-tab-tree');
+    await treeShow(page, SKID);
+    await treeOpen(page, SKID);
+    await page.waitForSelector('#tree-details .tree-stuck');
+    const box = await text(page, '#tree-details .tree-stuck');
+    const words = lang === 'en' ? ['Take a break from this one', 'This one is hard right now.'] : ['Toma un descanso de esta', 'Esta cuesta trabajo ahora.'];
+    ok('fix 2-10 (' + lang + '): after eight flagged problems of a skill with nothing under it, the coach box names the teacher', list.length === 8 && coach.includes(teach), coach.slice(0, 400));
+    ok('fix 2-10 (' + lang + '): the tree\'s box says "take a break", never "a smaller step", and names the teacher', words.every((w) => box.includes(w)) && box.includes(teach) && !/smaller step|paso más pequeño/.test(box), box);
+    ok('fix 2-10 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
   // fix 9a-7: the warm-up has one answer box and no numbered lines, so its hint says "your answer", never "line 1"; a
   // miss the engine can't name gets the warm-up's own question
   for (const lang of ['en', 'es']) {

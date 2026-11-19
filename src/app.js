@@ -1849,6 +1849,8 @@
       coach.appendChild(row);
     }
     if (H.error) coach.appendChild(h('p', { class: 'field-note', text: H.error }));
+    // a stuck skill (item 4a), no hint yet: the teacher can go over it (the same line as the tree's stuck box)
+    if (!H.loading && H.level === 0 && attemptStuck()) coach.appendChild(h('p', { class: 'field-note stuck-teacher', 'data-fk': 'stuck-teacher', text: t('stuck-teacher') }));
     var actions = h('div', { class: 'coach-actions' });
     // no hint yet: hint 1 waits behind this button (V3 with a picture card; since section 1, always)
     if (!H.loading && H.level === 0) msWarmButton(actions);   // a stuck skill (item 4a): the warm-up offered first
@@ -7388,8 +7390,11 @@
   function msStuckBox(el, id) {
     if (!isStuckId(id)) return;
     var sg = msSuggest(id), key = sg.prereq && sg.sibling ? 'stuck-both' : sg.prereq ? 'stuck-prereq' : sg.sibling ? 'stuck-sibling' : 'stuck-none';
-    var box = h('div', { class: 'tree-stuck', 'data-skill': id, role: 'note' }, h('h4', { text: t('stuck-title') }),
-      h('p', { text: t(key, { prereq: sg.prereq ? skillName(sg.prereq) : '', sibling: sg.sibling ? skillName(sg.sibling) : '' }) }));
+    // "a smaller step" only when a prerequisite is named (a sibling is something different, not smaller); every case
+    // hands the student to the teacher too
+    var box = h('div', { class: 'tree-stuck', 'data-skill': id, role: 'note' }, h('h4', { text: t(sg.prereq ? 'stuck-title' : 'stuck-title-break') }),
+      h('p', { text: t(key, { prereq: sg.prereq ? skillName(sg.prereq) : '', sibling: sg.sibling ? skillName(sg.sibling) : '' }) }),
+      h('p', { class: 'stuck-teacher', text: t('stuck-teacher') }));
     var ids = [sg.prereq, sg.sibling].filter(Boolean);
     if (ids.length) box.appendChild(goList(ids));
     el.appendChild(box);
