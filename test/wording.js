@@ -234,6 +234,20 @@ ok(newStrings >= 2 * (50 + 12 + 4 + 2 * 46 + 37 + 46), `the new features' string
   });
   ok(rgStories >= 400, `the Regents practice questions' stories are read (${rgStories})`);
 }
+// review finding 6-10: the example in the first line's grey text (and in "Write a full step") is shown on every problem, the
+// opening one included, so it is no line of any bank or pool problem's sample or solution and in no problem's text
+{
+  const flat = (x) => String(x).replace(/[\s*·]/g, '').replace(/[−–]/g, '-').toLowerCase();
+  const lines = new Set();
+  D.problems.forEach((p) => [].concat(p.sample || [], p.solution || []).forEach((l) => lines.add(flat(l))));
+  ['en', 'es'].forEach((lg) => ['placeholder-first', 'nosteps-b'].forEach((k) => {
+    const m = /(?:like|como) (.+?)\.?$/.exec(T[lg][k] || '');
+    if (!ok(!!m, `${lg}:${k} gives an example`)) return;
+    const ex = flat(m[1]);
+    ok(!lines.has(ex), `${lg}:${k}: its example ${m[1]} is a line of a practice problem`);
+    ok(!D.problems.some((p) => flat(p.text).indexOf(ex) >= 0), `${lg}:${k}: its example ${m[1]} is in a practice problem`);
+  }));
+}
 fails.slice(0, 40).forEach((f) => console.log('FAIL wording: ' + f));
 ok(meaning >= 9 * 9 + 9 * 8 + 9 * 3 + 21, `the meaning questions of the pool, the check-up items, the worked examples and the warm-ups are read (${meaning})`);
 console.log(`Wording: ${strings} student-facing strings in English and Spanish, each at most two sentences (${Object.keys(LONGER).length} listed as longer; ${meaning} meaning questions, question and choices), no banned words, lines by number; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);

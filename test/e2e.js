@@ -7030,6 +7030,20 @@ async function fixes2026Hints(browser) {
     ok('6-1 ' + lang + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 6-10: on the opening problem, the empty first line's grey text gives no line of that problem's worked solution
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, { query: lang === 'es' ? '?lang=es' : '' });
+    const flat = (x) => String(x).replace(/[\s*·]/g, '').replace(/[−–]/g, '-').toLowerCase();
+    const prob = await page.$eval('#problem-line', (e) => e.textContent);
+    const p0 = require('../src/problems.js').problems.find((p) => prob.includes(p.text.replace(/^Solve /, '')));
+    await page.click('#btn-clear');
+    const ph = await page.$eval('#line-0', (e) => e.placeholder);
+    ok('6-10 ' + lang + ': the opening problem is a bank problem with a solution', !!(p0 && p0.solution), prob);
+    ok('6-10 ' + lang + ': the empty line 1 has its grey example and it is no line of the problem\'s solution (' + ph + ')',
+      !!ph && /\d/.test(ph) && !(p0 ? p0.solution : []).some((l) => flat(ph).includes(flat(l))), ph);
+    ok('6-10 ' + lang + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // words: one block per fix of the "words" group (E2E_ONLY=fixes-words runs it alone)
