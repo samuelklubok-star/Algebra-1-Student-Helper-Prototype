@@ -248,6 +248,15 @@ ok(NO_CHOICE.filter((id) => anyBy[id]).length >= 2, 'two of the skills with no m
     }));
   });
 }
+// (review S-4) a correlation-causation choice tagged correlation-as-cause ("Said one thing causes the other just because
+// they are linked") says that one thing causes the other, in English and Spanish, so the label the teacher reads fits it
+{
+  const its = items.filter((i) => i.template === 'correlation-causation');
+  its.forEach((i) => i.choices.filter((c) => c.mistake === 'correlation-as-cause').forEach((c) => {
+    ok(/proves a cause|close to 1|the link shows that/.test(c.text) && !/less than 1/.test(c.text), `${i.id}: "${c.text}" claims a cause from the link`);
+    ok(/demuestra una causa|cerca de 1|la relación muestra que/.test(c.textEs) && !/menor que 1/.test(c.textEs), `${i.id}: "${c.textEs}" afirma una causa a partir de la relación`);
+  }));
+}
 // (skeptic review) `plain`: a wrong choice whose mistake has no catalog question that fits the question (an x in the
 // exponent, a unit conversion with no x, "how many solutions"). The page then names the slip and asks nothing. Only
 // on a wrong choice of a question in words, and exactly on the choices listed here (template -> the mistakes).

@@ -14056,7 +14056,7 @@
    ],
    "category": "S",
    "kind": "plain",
-   "text": "A study finds r = 0.91 between ice cream sales and sunburns. A writer says eating ice cream causes sunburns. Is the writer right? (A) Yes, a link in data proves a cause (B) No, a link in data does not prove a cause (C) Yes, because r is close to 1 (D) No, because r is less than 1 [es] Un estudio halla r = 0.91 entre las ventas de helado y las quemaduras de sol. Un autor dice que comer helado causa quemaduras de sol. ¿Tiene razón el autor? (A) Sí, una relación en los datos demuestra una causa (B) No, una relación en los datos no demuestra una causa (C) Sí, porque r está cerca de 1 (D) No, porque r es menor que 1 [key B] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag C correlation-as-cause] [tag D correlation-as-cause]",
+   "text": "A study finds r = 0.91 between ice cream sales and sunburns. A writer says eating ice cream causes sunburns. Is the writer right? (A) Yes, a link in data proves a cause (B) No, a link in data does not prove a cause (C) Yes, because r is close to 1 (D) No, the link shows that sunburns make people buy ice cream [es] Un estudio halla r = 0.91 entre las ventas de helado y las quemaduras de sol. Un autor dice que comer helado causa quemaduras de sol. ¿Tiene razón el autor? (A) Sí, una relación en los datos demuestra una causa (B) No, una relación en los datos no demuestra una causa (C) Sí, porque r está cerca de 1 (D) No, la relación muestra que las quemaduras de sol hacen que la gente compre helado [key B] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag C correlation-as-cause] [tag D correlation-as-cause]",
    "story": "A study finds r = 0.91 between ice cream sales and sunburns. A writer says eating ice cream causes sunburns. Is the writer right?",
    "storyEs": "Un estudio halla r = 0.91 entre las ventas de helado y las quemaduras de sol. Un autor dice que comer helado causa quemaduras de sol. ¿Tiene razón el autor?",
    "choices": [
@@ -14079,10 +14079,10 @@
      "textEs": "Sí, porque r está cerca de 1"
     },
     {
-     "text": "No, because r is less than 1",
+     "text": "No, the link shows that sunburns make people buy ice cream",
      "mistake": "correlation-as-cause",
      "line": "D",
-     "textEs": "No, porque r es menor que 1"
+     "textEs": "No, la relación muestra que las quemaduras de sol hacen que la gente compre helado"
     }
    ],
    "template": "correlation-causation",
@@ -14098,7 +14098,7 @@
    ],
    "category": "S",
    "kind": "plain",
-   "text": "A study finds r = 0.88 between shoe size and spelling skill in a school. A writer says bigger feet cause better spelling. Is the writer right? (A) No, a link in data does not prove a cause (B) No, because r is less than 1 (C) Yes, because r is close to 1 (D) Yes, a link in data proves a cause [es] Un estudio halla r = 0.88 entre la talla de zapato y la ortografía en una escuela. Un autor dice que los pies más grandes causan mejor ortografía. ¿Tiene razón el autor? (A) No, una relación en los datos no demuestra una causa (B) No, porque r es menor que 1 (C) Sí, porque r está cerca de 1 (D) Sí, una relación en los datos demuestra una causa [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag C correlation-as-cause] [tag D correlation-as-cause]",
+   "text": "A study finds r = 0.88 between shoe size and spelling skill in a school. A writer says bigger feet cause better spelling. Is the writer right? (A) No, a link in data does not prove a cause (B) No, the link shows that better spelling makes feet grow (C) Yes, because r is close to 1 (D) Yes, a link in data proves a cause [es] Un estudio halla r = 0.88 entre la talla de zapato y la ortografía en una escuela. Un autor dice que los pies más grandes causan mejor ortografía. ¿Tiene razón el autor? (A) No, una relación en los datos no demuestra una causa (B) No, la relación muestra que una mejor ortografía hace crecer los pies (C) Sí, porque r está cerca de 1 (D) Sí, una relación en los datos demuestra una causa [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag C correlation-as-cause] [tag D correlation-as-cause]",
    "story": "A study finds r = 0.88 between shoe size and spelling skill in a school. A writer says bigger feet cause better spelling. Is the writer right?",
    "storyEs": "Un estudio halla r = 0.88 entre la talla de zapato y la ortografía en una escuela. Un autor dice que los pies más grandes causan mejor ortografía. ¿Tiene razón el autor?",
    "choices": [
@@ -14109,10 +14109,10 @@
      "textEs": "No, una relación en los datos no demuestra una causa"
     },
     {
-     "text": "No, because r is less than 1",
+     "text": "No, the link shows that better spelling makes feet grow",
      "mistake": "correlation-as-cause",
      "line": "B",
-     "textEs": "No, porque r es menor que 1"
+     "textEs": "No, la relación muestra que una mejor ortografía hace crecer los pies"
     },
     {
      "text": "Yes, because r is close to 1",
@@ -14140,7 +14140,7 @@
    ],
    "category": "S",
    "kind": "plain",
-   "text": "A study finds r = 0.91 between the number of books in a home and reading grades. A writer says owning more books causes better reading. Is the writer right? (A) Yes, because r is close to 1 (B) Yes, a link in data proves a cause (C) No, a link in data does not prove a cause (D) No, because r is less than 1 [es] Un estudio halla r = 0.91 entre el número de libros en una casa y el nivel de lectura. Un autor dice que tener más libros causa una mejor lectura. ¿Tiene razón el autor? (A) Sí, porque r está cerca de 1 (B) Sí, una relación en los datos demuestra una causa (C) No, una relación en los datos no demuestra una causa (D) No, porque r es menor que 1 [key C] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag B correlation-as-cause] [tag D correlation-as-cause]",
+   "text": "A study finds r = 0.91 between the number of books in a home and reading grades. A writer says owning more books causes better reading. Is the writer right? (A) Yes, because r is close to 1 (B) Yes, a link in data proves a cause (C) No, a link in data does not prove a cause (D) No, the link shows that good readers collect more books [es] Un estudio halla r = 0.91 entre el número de libros en una casa y el nivel de lectura. Un autor dice que tener más libros causa una mejor lectura. ¿Tiene razón el autor? (A) Sí, porque r está cerca de 1 (B) Sí, una relación en los datos demuestra una causa (C) No, una relación en los datos no demuestra una causa (D) No, la relación muestra que los buenos lectores juntan más libros [key C] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag B correlation-as-cause] [tag D correlation-as-cause]",
    "story": "A study finds r = 0.91 between the number of books in a home and reading grades. A writer says owning more books causes better reading. Is the writer right?",
    "storyEs": "Un estudio halla r = 0.91 entre el número de libros en una casa y el nivel de lectura. Un autor dice que tener más libros causa una mejor lectura. ¿Tiene razón el autor?",
    "choices": [
@@ -14163,10 +14163,10 @@
      "textEs": "Sí, una relación en los datos demuestra una causa"
     },
     {
-     "text": "No, because r is less than 1",
+     "text": "No, the link shows that good readers collect more books",
      "mistake": "correlation-as-cause",
      "line": "D",
-     "textEs": "No, porque r es menor que 1"
+     "textEs": "No, la relación muestra que los buenos lectores juntan más libros"
     }
    ],
    "template": "correlation-causation",

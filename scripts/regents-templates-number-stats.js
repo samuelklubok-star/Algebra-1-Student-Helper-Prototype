@@ -204,17 +204,18 @@ add({ id: 'interpret-fit', part: 1, skills: ['stat-interpret-slope-intercept'], 
 } });
 
 const LINKS = [
-  ['ice cream sales', 'sunburns', 'las ventas de helado', 'las quemaduras de sol', 'eating ice cream causes sunburns', 'comer helado causa quemaduras de sol'],
-  ['the number of books in a home', 'reading grades', 'el número de libros en una casa', 'el nivel de lectura', 'owning more books causes better reading', 'tener más libros causa una mejor lectura'],
-  ['shoe size', 'spelling skill in a school', 'la talla de zapato', 'la ortografía en una escuela', 'bigger feet cause better spelling', 'los pies más grandes causan mejor ortografía']
+  ['ice cream sales', 'sunburns', 'las ventas de helado', 'las quemaduras de sol', 'eating ice cream causes sunburns', 'comer helado causa quemaduras de sol', 'sunburns make people buy ice cream', 'las quemaduras de sol hacen que la gente compre helado'],
+  ['the number of books in a home', 'reading grades', 'el número de libros en una casa', 'el nivel de lectura', 'owning more books causes better reading', 'tener más libros causa una mejor lectura', 'good readers collect more books', 'los buenos lectores juntan más libros'],
+  ['shoe size', 'spelling skill in a school', 'la talla de zapato', 'la ortografía en una escuela', 'bigger feet cause better spelling', 'los pies más grandes causan mejor ortografía', 'better spelling makes feet grow', 'una mejor ortografía hace crecer los pies']
 ];
 add({ id: 'correlation-causation', part: 1, skills: ['stat-correlation-causation'], count: 3, make(r) {
   const L = pick(r, LINKS), rr = n(pick(r, [0.82, 0.88, 0.91, 0.94]));
   return ask(r, { stem: 'A study finds r = ' + rr + ' between ' + L[0] + ' and ' + L[1] + '. A writer says ' + L[4] + '. Is the writer right?', stemEs: 'Un estudio halla r = ' + rr + ' entre ' + L[2] + ' y ' + L[3] + '. Un autor dice que ' + L[5] + '. ¿Tiene razón el autor?', skill: 'stat-correlation-causation',
     key: { en: 'No, a link in data does not prove a cause', es: 'No, una relación en los datos no demuestra una causa' },
-    // two "Yes" and two "No", so the key is not the odd one out by its first word; "No, because r is less than 1" is
-    // the right answer for a reason that is false (a link never proves a cause, whatever r is); the mistake's question fits it
-    wrong: [{ en: 'Yes, a link in data proves a cause', es: 'Sí, una relación en los datos demuestra una causa', tag: 'correlation-as-cause' }, { en: 'No, because r is less than 1', es: 'No, porque r es menor que 1', tag: 'correlation-as-cause' },
+    // two "Yes" and two "No", so the key is not the odd one out by its first word; the second "No" still reads a cause
+    // from the link, only the other way round (review S-4: a "No" with a false reason about r named a mix-up the
+    // student never made), so the mistake's label and question fit it
+    wrong: [{ en: 'Yes, a link in data proves a cause', es: 'Sí, una relación en los datos demuestra una causa', tag: 'correlation-as-cause' }, { en: 'No, the link shows that ' + L[6], es: 'No, la relación muestra que ' + L[7], tag: 'correlation-as-cause' },
       { en: 'Yes, because r is close to 1', es: 'Sí, porque r está cerca de 1', tag: 'correlation-as-cause' }] });
 } });
 
