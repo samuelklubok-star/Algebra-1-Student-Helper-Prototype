@@ -461,8 +461,11 @@
   // The Spanish words between two answers: 'o' / 'ó' read as 'or', 'y' as 'and' (x = -2 o x = -3,
   // x > -1 y x < 3). Only when the problem's letter is known and is not o or y (a system keeps y as a
   // letter), and only when the first piece is a comparison and every other piece is one too or holds no letter.
-  function spanishConnectors(s, dv) {
+  // letters (optional): every letter of the problem; when o or y is one of them ("Solve x - 2y = -1 for x"), the
+  // words are never read, so "x = 2 y - 1" keeps y.
+  function spanishConnectors(s, dv, letters) {
     if (!dv || dv === 'o' || dv === 'y' || !/\s(o|ó|y)\s/.test(s)) return null;
+    if (letters && (letters.indexOf('o') >= 0 || letters.indexOf('y') >= 0)) return null;
     var re = /\s+(or|and|o|ó|y)\s+|\s*([,;])\s*/g, parts = [], conns = [], last = 0, m;
     while ((m = re.exec(s))) {
       parts.push(s.slice(last, m.index));
@@ -479,7 +482,7 @@
     return { parts: parts, conns: conns };
   }
 
-  function parseNormalized(s, dv) {
+  function parseNormalized(s, dv, letters) {
     if (SPECIAL_NONE.test(s)) return special(false, 'no solution');
     if (SPECIAL_ALL.test(s)) return special(true, 'all real numbers');
     // only in one-variable work, where the problem's letter is known (not in a problem or a system)
@@ -487,8 +490,8 @@
     if (ae) return parseAllExcept(ae, s, dv);
     var pm = s.indexOf('±');
     if (pm >= 0) {
-      var a = parseNormalized(s.slice(0, pm) + '+' + s.slice(pm + 1), dv);
-      var b = parseNormalized(s.slice(0, pm) + '-' + s.slice(pm + 1), dv);
+      var a = parseNormalized(s.slice(0, pm) + '+' + s.slice(pm + 1), dv, letters);
+      var b = parseNormalized(s.slice(0, pm) + '-' + s.slice(pm + 1), dv, letters);
       if (a.error) return a;
       if (b.error) return b;
       if (a.kind !== 'statement' || b.kind !== 'statement' || a.special || b.special) return err('pm');
@@ -499,7 +502,7 @@
     var parts = [], conns = [], re = /\s+(or|and)\s+|\s*([,;])\s*/g, last = 0, m;
     while ((m = re.exec(s))) { parts.push(s.slice(last, m.index)); conns.push(m[1] || m[2]); last = re.lastIndex; }
     parts.push(s.slice(last));
-    var es = spanishConnectors(s, dv);
+    var es = spanishConnectors(s, dv, letters);
     if (es) { parts = es.parts; conns = es.conns; }
     var chains = [], prevVar = null;
     // a bare list of numbers ("-3, -2", from a solution set) is the answers for the problem's letter
@@ -5206,10 +5209,10 @@
   function mlParseLine(raw, P) {
     var s = normalize(raw);
     if (!s) return { kind: 'empty' };
-    var r = parseNormalized(s, P.variable);
+    var r = parseNormalized(s, P.variable, P.letters);
     if (!r.error && r.special) { r.normalized = s; return r; }
     var joined = mlJoin(s);
-    if (joined !== s || r.error) { var r2 = parseNormalized(joined, P.variable); if (!r2.error || r.error) r = r2; }
+    if (joined !== s || r.error) { var r2 = parseNormalized(joined, P.variable, P.letters); if (!r2.error || r.error) r = r2; }
     if (!r.error) r.normalized = joined;
     return r;
   }

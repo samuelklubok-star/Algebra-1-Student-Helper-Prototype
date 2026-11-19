@@ -1615,6 +1615,9 @@ module.exports = {
     { id: 'RV139', group: 'data', note: 'a mean divided by the wrong count gets the mean sentence, not "put in order"', problem: 'Find the mean of 7, 3, 9, 4, 6', lines: ['(7 + 3 + 9 + 4 + 6)/4'], expect: { firstWrong: 0, state: 'wrong', wrongMessageKey: 'dl-why-mean' } },
     { id: 'RV140', group: 'data', note: 'one middle of an even sorted list gets the median sentence (two share the middle)', problem: 'Find the median of 8, 2, 5, 11', lines: ['2, 5, 8, 11', 'median = 5'], expect: { firstWrong: 1, state: 'wrong', wrongMessageKey: 'dl-why-median' } },
     { id: 'RV141', group: 'data', note: 'the middle of the unsorted list keeps the "put the values in order" sentence', problem: 'Find the median of 9, 1, 7, 4, 2', lines: ['median = 7'], expect: { firstWrong: 0, state: 'wrong', wrongMessageKey: 'dl-why-center', tags: ['median-unsorted'] } },
+    // 5a-13: a literal equation with y as a second letter never reads " y " as the Spanish "and"
+    { id: 'RV142', group: 'literal', note: 'guard: x = 2 y - 1 with y a letter of the problem is one answer', problem: 'Solve x - 2y = -1 for x', lines: ['x = 2 y - 1'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV143', group: 'literal', note: 'guard: x = 2 y -1 with y a letter of the problem is one answer', problem: 'Solve x - 2y = -1 for x', lines: ['x = 2 y -1'], expect: { firstWrong: -1, state: 'complete' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).

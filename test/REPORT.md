@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1450
-  First wrong step found in the right place: 1450/1450 (100%)
-  Finished / unfinished state correct: 1450/1450 (100%)
+Step cases: 1452
+  First wrong step found in the right place: 1452/1452 (100%)
+  Finished / unfinished state correct: 1452/1452 (100%)
   Mistake type detected (where specified): 466/466 (100%)
-  Cases fully passing: 1450/1450 (100%)
+  Cases fully passing: 1452/1452 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1474,6 +1474,8 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV139 | data | a mean divided by the wrong count gets the mean sentence, not "put in order" | line 1 | line 1 (wrong) | data-value | pass |
 | RV140 | data | one middle of an even sorted list gets the median sentence (two share the middle) | line 2 | line 2 (wrong) | data-value | pass |
 | RV141 | data | the middle of the unsorted list keeps the "put the values in order" sentence | line 1 | line 1 (wrong) | median-unsorted, data-value | pass |
+| RV142 | literal | guard: x = 2 y - 1 with y a letter of the problem is one answer | none | none (complete) |  | pass |
+| RV143 | literal | guard: x = 2 y -1 with y a letter of the problem is one answer | none | none (complete) |  | pass |
 
 ## Answer-leak guard
 
