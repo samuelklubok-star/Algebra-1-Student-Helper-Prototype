@@ -33557,7 +33557,6 @@ StepCheckBoot.add("app.js", (function () {
   function pathStage() { return state.topic === 'path' && state.path && state.pathSet ? state.pathSet.stage : null; }
   function pathPictures() { return pathStage() === 'partial' && !!state.pathSet.pictures; }
   function pathNoCards() { return state.topic === 'path' && !!state.pathSet && !state.pathSet.cards; }
-  function pathHintWaits() { return state.topic === 'path' && !!state.pathSet && !!state.pathSet.hintWaits; }
   function pathWatching() { return pathStage() === 'worked'; }
   function pathStatus(text) {
     var el = $('path-status');

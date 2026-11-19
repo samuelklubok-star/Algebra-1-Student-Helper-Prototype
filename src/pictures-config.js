@@ -231,7 +231,8 @@
       partial: { again: 1, backHintLevel: 3, backFlaggedChecks: 3, pictures: true, cards: true },
       // On your own: up a level after upWithoutHelp problems finished with no help; back to Finish when a hint was
       // asked (backOnHint), backFlaggedChecks checks flagged a line, or the problem was left unfinished. No pictures,
-      // no picture cards, and hint 1 waits behind "I'd like a hint" (hintWaits).
+      // no picture cards. hintWaits is still in the setProblem effect, but the page no longer reads it:
+      // hint 1 waits behind "I'd like a hint" on every topic.
       fresh: { upWithoutHelp: 1, backOnHint: true, backFlaggedChecks: 3, backOnLeave: true, pictures: false, cards: false, hintWaits: true },
       // after afterMovesBack moves back at one level, one quick check (explore.prereq items) about that level's
       // trouble; checks: which explore.prereq family each level asks about
