@@ -1545,6 +1545,11 @@ module.exports = {
     { id: 'RV76', group: 'fractions', note: 'the problem copied without its parentheses is right work', problem: 'Simplify (5/2) ÷ (1/3)', lines: ['5/2 ÷ 1/3', '5/2 · 3', '15/2'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV77', group: 'fractions', note: 'a whole number divided by a fraction: 6 ÷ 2/3 is 9', problem: 'Simplify 6 ÷ 2/3', lines: ['9'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV78', group: 'fractions', note: 'guard: no flip after 3/4 ÷ 2/5 is still the dividing-fractions slip', problem: 'Simplify 3/4 ÷ 2/5', lines: ['3/10'], expect: { firstWrong: 0, state: 'wrong', mistake: 'fraction-divide-flip' } },
+    { id: 'RV79', group: 'no-solution', note: 'a false chain 6 = 5 = 4 changes the gap (6 = 4)', problem: 'Solve 2(x + 3) = 2x + 5', lines: ['2x + 6 = 2x + 5', '6 = 5 = 4', 'no solution'], expect: { firstWrong: 1, state: 'wrong', reason: 'gap-changed' } },
+    { id: 'RV80', group: 'no-solution', note: 'an "or" line with a part that changes the gap', problem: 'Solve 2(x + 3) = 2x + 5', lines: ['2x + 6 = 2x + 5', '6 = 4 or 6 = 5'], expect: { firstWrong: 1, state: 'wrong', reason: 'gap-changed' } },
+    { id: 'RV81', group: 'no-solution', note: 'an inequality number line that does not follow: 4 < 1 from 2x + 3 < 2x + 1', problem: 'Solve 2x + 3 < 2x + 1', lines: ['4 < 1', 'no solution'], expect: { firstWrong: 0, state: 'wrong', reason: 'gap-changed' } },
+    { id: 'RV82', group: 'no-solution', note: 'guard: 3 < 1 keeps the gap, and a chain with a true link keeps it too', problem: 'Solve 2x + 3 < 2x + 1', lines: ['2x + 3 < 2x + 1', '3 < 1', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV83', group: 'no-solution', note: 'guard: 6 = 3 + 3 = 5 keeps the gap', problem: 'Solve 2(x + 3) = 2x + 5', lines: ['2x + 6 = 2x + 5', '6 = 3 + 3 = 5', 'no solution'], expect: { firstWrong: -1, state: 'complete' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).

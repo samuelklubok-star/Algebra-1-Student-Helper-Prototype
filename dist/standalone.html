@@ -3626,6 +3626,33 @@ StepCheckBoot.add("engine.js", (function () {
     return 'changed';
   }
 
+  function asGapEquation(S) {
+    if (!S || S.kind !== 'statement' || S.special || S.parts.length !== 1 || S.parts[0].ops.length !== 1) return S;
+    if (S.parts[0].ops[0] === '=') return S;
+    return { kind: 'statement', special: false, vars: S.vars, normalized: S.normalized, text: S.text,
+      parts: [{ sides: S.parts[0].sides.slice(), ops: ['='] }] };
+  }
+
+  function gapStepPieces(prev, W, P) {
+    if (W.parts.length === 1 && W.parts[0].ops.length === 1 && W.parts[0].ops[0] === '=') return gapStep(prev, W, P);
+    var prevEq = asGapEquation(prev), PEq = P && P.stmt ? { stmt: asGapEquation(P.stmt) } : P, out = 'kept';
+    W.parts.forEach(function (ch) {
+      for (var i = 0; i < ch.sides.length; i++) {
+        for (var j = i + 1; j < ch.sides.length; j++) {
+          var ops = ch.ops.slice(i, j);
+          if (j > i + 1 && !ops.every(function (o) { return o === '='; })) continue;
+          var piece = { sides: [ch.sides[i], ch.sides[j]], ops: [j > i + 1 ? '=' : ops[0]] };
+          if (chainTruth(piece, 0)) continue;
+          var st = gapStep(prevEq, { kind: 'statement', special: false, vars: [], normalized: W.normalized, text: W.text,
+            parts: [{ sides: piece.sides, ops: ['='] }] }, PEq);
+          if (st === 'changed') out = 'changed';
+          else if (st === 'not-cancelled' && out !== 'changed') out = 'not-cancelled';
+        }
+      }
+    });
+    return out;
+  }
+
 
   function clearingSets(S) {
     if (!S || S.kind !== 'statement' || S.special || S.parts.length !== 1) return [];
@@ -3819,7 +3846,7 @@ StepCheckBoot.add("engine.js", (function () {
       if (sameSet(P.stmt, L, holes)) {
         if (cx) return complexAgrees(P, L) ? { status: 'ok', as: L } : { status: 'wrong', reason: 'false-arithmetic', as: L };
         if (!none || stmtTruth(L, 0) || !realSides(L)) return { status: 'ok', as: L };
-        var step = gapStep(lastFull, L, P);
+        var step = gapStepPieces(lastFull, L, P);
         if (step === 'not-cancelled') return complexRoots(P) ? { status: 'wrong', reason: 'false-arithmetic', as: L } : { status: 'ok', as: L };
         if (step === 'changed') return { status: 'wrong', reason: 'gap-changed', as: L };
         return { status: 'ok', as: L };

@@ -3351,6 +3351,39 @@ html { scrollbar-gutter: stable; }
     return 'changed';
   }
 
+  // A one-op line (A < B, A = B) read as the plain equation A = B, so its gap can be compared; S itself when it
+  // is one already, null when it is a chain or has several parts.
+  function asGapEquation(S) {
+    if (!S || S.kind !== 'statement' || S.special || S.parts.length !== 1 || S.parts[0].ops.length !== 1) return S;
+    if (S.parts[0].ops[0] === '=') return S;
+    return { kind: 'statement', special: false, vars: S.vars, normalized: S.normalized, text: S.text,
+      parts: [{ sides: S.parts[0].sides.slice(), ops: ['='] }] };
+  }
+
+  // gapStep for a false number line of any shape: a chain (6 = 5 = 4), an "or" line (6 = 4 or 6 = 5) or an
+  // inequality (4 < 1 after 2x + 3 < 2x + 1). Each false claim of the line (a part, or two sides of a chain with
+  // only "=" between them) must keep the gap of the line before; one that changes it changes the line. A plain
+  // one-equation line goes to gapStep as it is.
+  function gapStepPieces(prev, W, P) {
+    if (W.parts.length === 1 && W.parts[0].ops.length === 1 && W.parts[0].ops[0] === '=') return gapStep(prev, W, P);
+    var prevEq = asGapEquation(prev), PEq = P && P.stmt ? { stmt: asGapEquation(P.stmt) } : P, out = 'kept';
+    W.parts.forEach(function (ch) {
+      for (var i = 0; i < ch.sides.length; i++) {
+        for (var j = i + 1; j < ch.sides.length; j++) {
+          var ops = ch.ops.slice(i, j);
+          if (j > i + 1 && !ops.every(function (o) { return o === '='; })) continue;
+          var piece = { sides: [ch.sides[i], ch.sides[j]], ops: [j > i + 1 ? '=' : ops[0]] };
+          if (chainTruth(piece, 0)) continue;
+          var st = gapStep(prevEq, { kind: 'statement', special: false, vars: [], normalized: W.normalized, text: W.text,
+            parts: [{ sides: piece.sides, ops: ['='] }] }, PEq);
+          if (st === 'changed') out = 'changed';
+          else if (st === 'not-cancelled' && out !== 'changed') out = 'not-cancelled';
+        }
+      }
+    });
+    return out;
+  }
+
   // ------------------------------------------------ clearing a denominator with x
   // Multiplying both sides by a denominator with x is a correct step that the gap rule above doesn't cover:
   // the gap is multiplied by that denominator. 1/x = 0 times x gives 1 = 0, and x/(x − 3) = 3/(x − 3)
@@ -3588,7 +3621,7 @@ html { scrollbar-gutter: stable; }
         // cancelled in the line before, and only if it keeps that line's gap (6 = 5 from 2x + 6 = 2x + 5,
         // not 6 = 4). Other lines whose sides aren't real numbers (√(−4)) are left as they are.
         if (!none || stmtTruth(L, 0) || !realSides(L)) return { status: 'ok', as: L };
-        var step = gapStep(lastFull, L, P);
+        var step = gapStepPieces(lastFull, L, P);
         // Where the x terms never cancelled, a false number line is false arithmetic only in a quadratic with
         // no real roots (9 − 40 = 31); in other problems (abs(x) = −2, x⁴ + 4 = 0) it is left as it was.
         if (step === 'not-cancelled') return complexRoots(P) ? { status: 'wrong', reason: 'false-arithmetic', as: L } : { status: 'ok', as: L };

@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1387
-  First wrong step found in the right place: 1387/1387 (100%)
-  Finished / unfinished state correct: 1387/1387 (100%)
-  Mistake type detected (where specified): 455/455 (100%)
-  Cases fully passing: 1387/1387 (100%)
+Step cases: 1392
+  First wrong step found in the right place: 1392/1392 (100%)
+  Finished / unfinished state correct: 1392/1392 (100%)
+  Mistake type detected (where specified): 458/458 (100%)
+  Cases fully passing: 1392/1392 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1411,6 +1411,11 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV76 | fractions | the problem copied without its parentheses is right work | none | none (complete) |  | pass |
 | RV77 | fractions | a whole number divided by a fraction: 6 ÷ 2/3 is 9 | none | none (complete) |  | pass |
 | RV78 | fractions | guard: no flip after 3/4 ÷ 2/5 is still the dividing-fractions slip | line 1 | line 1 (wrong) | no-reciprocal | pass |
+| RV79 | no-solution | a false chain 6 = 5 = 4 changes the gap (6 = 4) | line 2 | line 2 (wrong) |  | pass |
+| RV80 | no-solution | an "or" line with a part that changes the gap | line 2 | line 2 (wrong) |  | pass |
+| RV81 | no-solution | an inequality number line that does not follow: 4 < 1 from 2x + 3 < 2x + 1 | line 1 | line 1 (wrong) | endpoint | pass |
+| RV82 | no-solution | guard: 3 < 1 keeps the gap, and a chain with a true link keeps it too | none | none (complete) |  | pass |
+| RV83 | no-solution | guard: 6 = 3 + 3 = 5 keeps the gap | none | none (complete) |  | pass |
 
 ## Answer-leak guard
 
