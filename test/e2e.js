@@ -7230,6 +7230,24 @@ async function fixes2026Words(browser) {
     ok('fix 11-13 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 1d-16: a "close" naming says the skill the student picked uses the same move (they picked a skill, not a move)
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, lang === 'es' ? { query: '?lang=es' } : {});
+    await ownType(page, '3x + 5x + 4 = 20');
+    await ownSolve(page, ['8x + 4 = 20', '8x = 16', 'x = 2']);
+    await page.click('#nm-open');
+    await page.click('#nm-unsure');
+    await ownPick(page, 'lin-combine-first');
+    await page.click('#nm-next');
+    await page.click('#nm-unsure');
+    await page.click('#nm-check');
+    await page.waitForSelector('#nm-results-title');
+    const row = await page.evaluate(() => { const r = document.querySelector('#tree-name .nm-res[data-step="2"] .nm-row[data-result="close"]'); return r ? r.textContent : ''; });
+    const want = lang === 'en' ? 'Close: the skill you picked uses the same move.' : 'Cerca: la habilidad que elegiste usa el mismo movimiento.';
+    ok('fix 1d-16 (' + lang + '): a close pick says the skill uses the same move, never "you named the right move"', row.includes(want) && !/named the right move|nombraste el paso correcto/.test(row), row);
+    ok('fix 1d-16 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // a11y: one block per fix of the "a11y" group (E2E_ONLY=fixes-a11y runs it alone)
