@@ -7,7 +7,7 @@
 'use strict';
 const H = require('./content-templates.js').helpers;
 const H2 = require('./content-templates-part2.js').helpers;
-const { M, n, ri, pick, nz, fr, tm, lin, story, plural, seq, cash } = H;
+const { M, n, ri, pick, nz, fr, tm, lin, story, plural, seq, cash, aAn } = H;
 // "at 1 minute" / "at 5 minutes", and in Spanish "al minuto 1" / "a los 5 minutos"
 const atMinutes = (k) => `at ${k} ${plural(k, 'minute', 'minutes')}`;
 const atMinutesEs = (k) => (k === 1 ? 'al minuto 1' : `a los ${k} minutos`);
@@ -120,7 +120,7 @@ T['sys-number-of-solutions'] = [
   } },
   { name: 'two runners', level: 1, topic: 'word', word: true, moves: ['substitute', 'classify'], steps: ['substitute', 'undo-add-sub', 'classify'], make(r) {
     const a = ri(r, 2, 6), b = ri(r, 1, 5), c = ri(r, b + 1, 12);
-    return Object.assign(story('Two runners', 'Dos corredores', `Two runners go ${a} meters a second. One starts ${b} meters ahead of the line, the other ${c} meters ahead: d = ${lin(a, b, 't')} and d = ${lin(a, c, 't')}. When are they at the same distance d?`, `Dos corredores van a ${a} metros por segundo. Uno empieza ${b} metros adelante de la línea, el otro ${c} metros: d = ${lin(a, b, 't')} y d = ${lin(a, c, 't')}. ¿Cuándo están a la misma distancia d?`, sys(`d = ${lin(a, b, 't')}`, `d = ${lin(a, c, 't')}`)),
+    return Object.assign(story('Two runners', 'Dos corredores', `Two runners go ${a} meters a second. One starts ${b} ${plural(b, 'meter', 'meters')} ahead of the line, the other ${c} meters ahead: d = ${lin(a, b, 't')} and d = ${lin(a, c, 't')}. When are they at the same distance d?`, `Dos corredores van a ${a} metros por segundo. Uno empieza ${b} ${plural(b, 'metro', 'metros')} adelante de la línea, el otro ${c} metros: d = ${lin(a, b, 't')} y d = ${lin(a, c, 't')}. ¿Cuándo están a la misma distancia d?`, sys(`d = ${lin(a, b, 't')}`, `d = ${lin(a, c, 't')}`)),
       { solution: [`${lin(a, b, 't')} = ${lin(a, c, 't')}`, `${b} = ${c}`, 'no solution'], sample: [`${lin(a, b, 't')} = ${lin(a, c, 't')}`, `${b} = ${c}`, 'infinitely many solutions'], mistake: 'special-case-mixup' });
   } },
   { name: 'same plan twice', level: 2, topic: 'word', word: true, moves: ['substitute', 'distribute', 'classify'], steps: ['substitute', 'distribute', 'combine-like-terms', 'classify'], make(r) {
@@ -164,7 +164,7 @@ T['sys-create'] = [
   } },
   { name: 'mixing prices', level: 3, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'write-equation', 'undo-add-sub', 'substitute', 'distribute', 'undo-add-sub', 'undo-mult-div', 'substitute'], make(r) {
     const x0 = ri(r, 2, 8), y0 = ri(r, 2, 8), p = ri(r, 3, 6), q = ri(r, 7, 10), W = x0 + y0, C = p * x0 + q * y0; if (x0 === y0) return null;
-    return Object.assign(story('Mixing two nut kinds', 'Mezclar dos tipos de nueces', `A ${W}-pound mix of peanuts at $${p} a pound and cashews at $${q} a pound costs $${C}. Let x be the pounds of peanuts and y the pounds of cashews. Write two equations and solve them.`, `Una mezcla de ${W} libras de cacahuates a $${p} la libra y nueces de la India a $${q} la libra cuesta $${C}. Sea x el número de libras de cacahuates y y el de nueces de la India. Escribe dos ecuaciones y resuélvelas.`, sys(`x + y = ${W}`, `${p}x + ${q}y = ${C}`)),
+    return Object.assign(story('Mixing two nut kinds', 'Mezclar dos tipos de nueces', `${aAn(W, true)} ${W}-pound mix of peanuts at $${p} a pound and cashews at $${q} a pound costs $${C}. Let x be the pounds of peanuts and y the pounds of cashews. Write two equations and solve them.`, `Una mezcla de ${W} libras de cacahuates a $${p} la libra y nueces de la India a $${q} la libra cuesta $${C}. Sea x el número de libras de cacahuates y y el de nueces de la India. Escribe dos ecuaciones y resuélvelas.`, sys(`x + y = ${W}`, `${p}x + ${q}y = ${C}`)),
       { solution: [`x + y = ${W}`, `${p}x + ${q}y = ${C}`, `x = ${W} ${M} y`, `${p}(${W} ${M} y) + ${q}y = ${C}`, `${p * W} + ${tm(q - p, 'y')} = ${C}`, `${tm(q - p, 'y')} = ${C - p * W}`, `y = ${y0}`, `x = ${x0}`], sample: [`x + y = ${W}`, `${q}x + ${p}y = ${C}`], mistake: 'setup-wrong-operation' });
   } }
 ];

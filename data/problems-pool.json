@@ -2030,8 +2030,8 @@
    ],
    "title": "Boxes of pencils",
    "titleEs": "Cajas de lápices",
-   "story": "A box holds x pencils. Jo has 4 boxes and 1 loose pencils. Write how many pencils Jo has, as simply as you can.",
-   "storyEs": "Una caja tiene x lápices. Jo tiene 4 cajas y 1 lápices sueltos. Escribe cuántos lápices tiene Jo, lo más simple que puedas.",
+   "story": "A box holds x pencils. Jo has 4 boxes and 1 loose pencil. Write how many pencils Jo has, as simply as you can.",
+   "storyEs": "Una caja tiene x lápices. Jo tiene 4 cajas y 1 lápiz suelto. Escribe cuántos lápices tiene Jo, lo más simple que puedas.",
    "target": "Simplify x + x + x + x + 1",
    "sample": [
     "x + x + x + x + 1",
@@ -3380,7 +3380,7 @@
    ],
    "title": "A price goes up",
    "titleEs": "Un precio que sube",
-   "story": "A $80 jacket goes up 20% in price. What is the new price?",
+   "story": "An $80 jacket goes up 20% in price. What is the new price?",
    "storyEs": "Una chaqueta de $80 sube 20% de precio. ¿Cuál es el precio nuevo?",
    "target": "Simplify 80 · 1.2",
    "sample": [
@@ -6088,8 +6088,8 @@
    ],
    "title": "Battery that lasts",
    "titleEs": "Batería que dura",
-   "story": "A phone has 90 minutes of battery and uses 10 an hour. Let h be the hours. For how long does it keep at least 30 minutes? Say what the answer means: hours can't be negative.",
-   "storyEs": "Un teléfono tiene 90 minutos de batería y gasta 10 por hora. Sea h el número de horas. ¿Durante cuánto tiempo conserva al menos 30 minutos? Di qué significa la respuesta: las horas no pueden ser negativas.",
+   "story": "A phone has 90 minutes of battery and uses 10 minutes of it each hour. Let h be the hours. For how long does it keep at least 30 minutes? Say what the answer means: hours can't be negative.",
+   "storyEs": "Un teléfono tiene 90 minutos de batería y gasta 10 minutos de batería por hora. Sea h el número de horas. ¿Durante cuánto tiempo conserva al menos 30 minutos? Di qué significa la respuesta: las horas no pueden ser negativas.",
    "target": "Solve 90 − 10h ≥ 30",
    "sample": [
     "90 − 10h ≥ 30",
@@ -10790,8 +10790,8 @@
    ],
    "title": "Two runners",
    "titleEs": "Dos corredores",
-   "story": "Two runners go 5 meters a second. One starts 1 meters ahead of the line, the other 7 meters ahead: d = 5t + 1 and d = 5t + 7. When are they at the same distance d?",
-   "storyEs": "Dos corredores van a 5 metros por segundo. Uno empieza 1 metros adelante de la línea, el otro 7 metros: d = 5t + 1 y d = 5t + 7. ¿Cuándo están a la misma distancia d?",
+   "story": "Two runners go 5 meters a second. One starts 1 meter ahead of the line, the other 7 meters ahead: d = 5t + 1 and d = 5t + 7. When are they at the same distance d?",
+   "storyEs": "Dos corredores van a 5 metros por segundo. Uno empieza 1 metro adelante de la línea, el otro 7 metros: d = 5t + 1 y d = 5t + 7. ¿Cuándo están a la misma distancia d?",
    "target": "Solve the system: d = 5t + 1 and d = 5t + 7",
    "sample": [
     "5t + 1 = 5t + 7",
@@ -11255,7 +11255,7 @@
    ],
    "title": "Mixing two nut kinds",
    "titleEs": "Mezclar dos tipos de nueces",
-   "story": "A 8-pound mix of peanuts at $5 a pound and cashews at $9 a pound costs $60. Let x be the pounds of peanuts and y the pounds of cashews. Write two equations and solve them.",
+   "story": "An 8-pound mix of peanuts at $5 a pound and cashews at $9 a pound costs $60. Let x be the pounds of peanuts and y the pounds of cashews. Write two equations and solve them.",
    "storyEs": "Una mezcla de 8 libras de cacahuates a $5 la libra y nueces de la India a $9 la libra cuesta $60. Sea x el número de libras de cacahuates y y el de nueces de la India. Escribe dos ecuaciones y resuélvelas.",
    "target": "Solve the system: x + y = 8 and 5x + 9y = 60",
    "sample": [
@@ -21250,8 +21250,8 @@
    ],
    "title": "Two walkers",
    "titleEs": "Dos caminantes",
-   "story": "Mia is y = 4x + 4 blocks from school after x minutes, and Sam is y = 5x + 1 blocks away. Graph both lines. Where do they cross?",
-   "storyEs": "Mia está a y = 4x + 4 cuadras de la escuela después de x minutos, y Sam está a y = 5x + 1 cuadras. Grafica las dos rectas. ¿Dónde se cruzan?",
+   "story": "After x minutes, Mia is y blocks from school, where y = 4x + 4, and Sam is y blocks away, where y = 5x + 1. Graph both lines. Where do they cross?",
+   "storyEs": "Después de x minutos, Mia está a y cuadras de la escuela, donde y = 4x + 4, y Sam está a y cuadras, donde y = 5x + 1. Grafica las dos rectas. ¿Dónde se cruzan?",
    "target": "Graph y = 4x + 4 and y = 5x + 1. Where do the lines cross?",
    "sample": [
     "(0, 4), (0, 1)",
@@ -22406,7 +22406,7 @@
    "skills": [
     "func-interpret-notation"
    ],
-   "text": "s(x) is the dollars Omar has saved after x weeks. What does s(7) = 78 mean? (A) after 7 weeks, Omar has saved 78 dollars (B) Omar has saved 85 dollars after a while (C) Omar saves 78 dollars every 7 weeks (D) after 78 weeks, Omar has saved 7 dollars [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué significa s(7) = 78? (A) después de 7 semanas, Omar ha ahorrado 78 dólares (B) Omar ha ahorrado 85 dólares después de un rato (C) Omar ahorra 78 dólares cada 7 semanas (D) después de 78 semanas, Omar ha ahorrado 7 dólares [key A] [skill func-interpret-notation] [tag D input-output-swap]",
+   "text": "s(x) is the dollars Omar has saved after x weeks. What does s(7) = 78 mean? (A) after 7 weeks, Omar has saved 78 dollars (B) after 85 weeks, Omar has saved 78 dollars (C) Omar saves 78 dollars every 7 weeks (D) after 78 weeks, Omar has saved 7 dollars [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué significa s(7) = 78? (A) después de 7 semanas, Omar ha ahorrado 78 dólares (B) después de 85 semanas, Omar ha ahorrado 78 dólares (C) Omar ahorra 78 dólares cada 7 semanas (D) después de 78 semanas, Omar ha ahorrado 7 dólares [key A] [skill func-interpret-notation] [tag D input-output-swap]",
    "sample": [
     "D"
    ],
@@ -22425,7 +22425,7 @@
    "skills": [
     "func-interpret-notation"
    ],
-   "text": "w(n) is the gallons of water in a tub after n minutes. What does w(0) = 33 mean? (A) the tub holds 34 gallons after a while (B) after 0 minutes, the tub holds 33 gallons (C) after 33 minutes, the tub holds 0 gallons (D) the tub fills 33 gallons every 1 minutes [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué significa w(0) = 33? (A) la tina tiene 34 galones después de un rato (B) después de 0 minutos, la tina tiene 33 galones (C) después de 33 minutos, la tina tiene 0 galones (D) la tina se llena 33 galones cada 1 minutos [key B] [skill func-interpret-notation] [tag C input-output-swap]",
+   "text": "w(n) is the gallons of water in a tub after n minutes. What does w(0) = 33 mean? (A) after 34 minutes, the tub holds 33 gallons (B) after 0 minutes, the tub holds 33 gallons (C) after 33 minutes, the tub holds 0 gallons (D) the tub fills 33 gallons every minute [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué significa w(0) = 33? (A) después de 34 minutos, la tina tiene 33 galones (B) después de 0 minutos, la tina tiene 33 galones (C) después de 33 minutos, la tina tiene 0 galones (D) la tina se llena 33 galones cada minuto [key B] [skill func-interpret-notation] [tag C input-output-swap]",
    "sample": [
     "C"
    ],
@@ -22467,7 +22467,7 @@
    "skills": [
     "func-interpret-notation"
    ],
-   "text": "s(x) is the dollars Omar has saved after x weeks. What does s(40) = 12 mean? (A) Omar has saved 52 dollars after a while (B) after 12 weeks, Omar has saved 40 dollars (C) after 40 weeks, Omar has saved 12 dollars (D) Omar saves 12 dollars every 40 weeks [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué significa s(40) = 12? (A) Omar ha ahorrado 52 dólares después de un rato (B) después de 12 semanas, Omar ha ahorrado 40 dólares (C) después de 40 semanas, Omar ha ahorrado 12 dólares (D) Omar ahorra 12 dólares cada 40 semanas [key C] [skill func-interpret-notation] [tag B input-output-swap]",
+   "text": "s(x) is the dollars Omar has saved after x weeks. What does s(40) = 12 mean? (A) after 52 weeks, Omar has saved 12 dollars (B) after 12 weeks, Omar has saved 40 dollars (C) after 40 weeks, Omar has saved 12 dollars (D) Omar saves 12 dollars every 40 weeks [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué significa s(40) = 12? (A) después de 52 semanas, Omar ha ahorrado 12 dólares (B) después de 12 semanas, Omar ha ahorrado 40 dólares (C) después de 40 semanas, Omar ha ahorrado 12 dólares (D) Omar ahorra 12 dólares cada 40 semanas [key C] [skill func-interpret-notation] [tag B input-output-swap]",
    "sample": [
     "B"
    ],
@@ -22547,7 +22547,7 @@
    "skills": [
     "func-interpret-notation"
    ],
-   "text": "w(n) is the gallons of water in a tub after n minutes. What does w(0) = 29 mean? (A) after 0 minutes, the tub holds 29 gallons (B) the tub fills 29 gallons every 1 minutes (C) after 29 minutes, the tub holds 0 gallons (D) the tub holds 30 gallons after a while [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué significa w(0) = 29? (A) después de 0 minutos, la tina tiene 29 galones (B) la tina se llena 29 galones cada 1 minutos (C) después de 29 minutos, la tina tiene 0 galones (D) la tina tiene 30 galones después de un rato [key A] [skill func-interpret-notation] [tag C input-output-swap]",
+   "text": "w(n) is the gallons of water in a tub after n minutes. What does w(0) = 29 mean? (A) after 0 minutes, the tub holds 29 gallons (B) the tub fills 29 gallons every minute (C) after 29 minutes, the tub holds 0 gallons (D) after 30 minutes, the tub holds 29 gallons [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué significa w(0) = 29? (A) después de 0 minutos, la tina tiene 29 galones (B) la tina se llena 29 galones cada minuto (C) después de 29 minutos, la tina tiene 0 galones (D) después de 30 minutos, la tina tiene 29 galones [key A] [skill func-interpret-notation] [tag C input-output-swap]",
    "sample": [
     "C"
    ],
@@ -24290,7 +24290,7 @@
    ],
    "title": "A night fare",
    "titleEs": "Una tarifa de noche",
-   "story": "A taxi ride of x miles costs f(x) = 3x + 3 dollars. At night the ride costs k dollars more, so g(x) = f(x) + k. A 8-mile ride at night costs $29. What is k?",
+   "story": "A taxi ride of x miles costs f(x) = 3x + 3 dollars. At night the ride costs k dollars more, so g(x) = f(x) + k. An 8-mile ride at night costs $29. What is k?",
    "storyEs": "Un viaje en taxi de x millas cuesta f(x) = 3x + 3 dólares. De noche el viaje cuesta k dólares más, así que g(x) = f(x) + k. Un viaje de 8 millas de noche cuesta $29. ¿Cuánto vale k?",
    "target": "f(x) = 3x + 3. If g(x) = f(x) + k and g(8) = 29, find k.",
    "sample": [

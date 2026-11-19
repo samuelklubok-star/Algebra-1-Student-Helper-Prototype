@@ -146,24 +146,24 @@ T['expr-interpret-context'] = [
 const FUNCS = [
   { f: 'h', v: 't', en: 'h(t) is the height in feet of a kite after t seconds.', es: 'h(t) es la altura en pies de una cometa después de t segundos.',
     say: (x, y) => ({ en: `after ${x} seconds, the kite is ${y} feet high`, es: `después de ${x} segundos, la cometa está a ${y} pies de altura` }),
-    rate: (x, y) => ({ en: `the kite rises ${y} feet every ${x} seconds`, es: `la cometa sube ${y} pies cada ${x} segundos` }),
-    sum: (x, y) => ({ en: `the kite is ${x + y} feet high after a while`, es: `la cometa está a ${x + y} pies de altura después de un rato` }) },
+    rate: (x, y) => ({ en: `the kite rises ${y} feet ${x === 1 ? 'every second' : `every ${x} seconds`}`, es: `la cometa sube ${y} pies ${x === 1 ? 'cada segundo' : `cada ${x} segundos`}` }),
+    sum: (x, y) => ({ en: `after ${x + y} seconds, the kite is ${y} feet high`, es: `después de ${x + y} segundos, la cometa está a ${y} pies de altura` }) },
   { f: 'm', v: 't', en: 'm(t) is the miles a car has gone after t hours.', es: 'm(t) son las millas que un carro ha recorrido después de t horas.',
     say: (x, y) => ({ en: `after ${x} hours, the car has gone ${y} miles`, es: `después de ${x} horas, el carro ha recorrido ${y} millas` }),
-    rate: (x, y) => ({ en: `the car goes ${y} miles every ${x} hours`, es: `el carro recorre ${y} millas cada ${x} horas` }),
-    sum: (x, y) => ({ en: `the car has gone ${x + y} miles after a while`, es: `el carro ha recorrido ${x + y} millas después de un rato` }) },
+    rate: (x, y) => ({ en: `the car goes ${y} miles ${x === 1 ? 'every hour' : `every ${x} hours`}`, es: `el carro recorre ${y} millas ${x === 1 ? 'cada hora' : `cada ${x} horas`}` }),
+    sum: (x, y) => ({ en: `after ${x + y} hours, the car has gone ${y} miles`, es: `después de ${x + y} horas, el carro ha recorrido ${y} millas` }) },
   { f: 'w', v: 'n', en: 'w(n) is the gallons of water in a tub after n minutes.', es: 'w(n) son los galones de agua en una tina después de n minutos.',
     say: (x, y) => ({ en: `after ${x} minutes, the tub holds ${y} gallons`, es: `después de ${x} minutos, la tina tiene ${y} galones` }),
-    rate: (x, y) => ({ en: `the tub fills ${y} gallons every ${x} minutes`, es: `la tina se llena ${y} galones cada ${x} minutos` }),
-    sum: (x, y) => ({ en: `the tub holds ${x + y} gallons after a while`, es: `la tina tiene ${x + y} galones después de un rato` }) },
+    rate: (x, y) => ({ en: `the tub fills ${y} gallons ${x === 1 ? 'every minute' : `every ${x} minutes`}`, es: `la tina se llena ${y} galones ${x === 1 ? 'cada minuto' : `cada ${x} minutos`}` }),
+    sum: (x, y) => ({ en: `after ${x + y} minutes, the tub holds ${y} gallons`, es: `después de ${x + y} minutos, la tina tiene ${y} galones` }) },
   { f: 's', v: 'x', en: 's(x) is the dollars Omar has saved after x weeks.', es: 's(x) son los dólares que Omar ha ahorrado después de x semanas.',
     say: (x, y) => ({ en: `after ${x} weeks, Omar has saved ${y} dollars`, es: `después de ${x} semanas, Omar ha ahorrado ${y} dólares` }),
-    rate: (x, y) => ({ en: `Omar saves ${y} dollars every ${x} weeks`, es: `Omar ahorra ${y} dólares cada ${x} semanas` }),
-    sum: (x, y) => ({ en: `Omar has saved ${x + y} dollars after a while`, es: `Omar ha ahorrado ${x + y} dólares después de un rato` }) },
+    rate: (x, y) => ({ en: `Omar saves ${y} dollars ${x === 1 ? 'every week' : `every ${x} weeks`}`, es: `Omar ahorra ${y} dólares ${x === 1 ? 'cada semana' : `cada ${x} semanas`}` }),
+    sum: (x, y) => ({ en: `after ${x + y} weeks, Omar has saved ${y} dollars`, es: `después de ${x + y} semanas, Omar ha ahorrado ${y} dólares` }) },
   { f: 'p', v: 'n', en: 'p(n) is the pages Lin has read after n days.', es: 'p(n) son las páginas que Lin ha leído después de n días.',
     say: (x, y) => ({ en: `after ${x} days, Lin has read ${y} pages`, es: `después de ${x} días, Lin ha leído ${y} páginas` }),
-    rate: (x, y) => ({ en: `Lin reads ${y} pages every ${x} days`, es: `Lin lee ${y} páginas cada ${x} días` }),
-    sum: (x, y) => ({ en: `Lin has read ${x + y} pages after a while`, es: `Lin ha leído ${x + y} páginas después de un rato` }) }
+    rate: (x, y) => ({ en: `Lin reads ${y} pages ${x === 1 ? 'every day' : `every ${x} days`}`, es: `Lin lee ${y} páginas ${x === 1 ? 'cada día' : `cada ${x} días`}` }),
+    sum: (x, y) => ({ en: `after ${x + y} days, Lin has read ${y} pages`, es: `después de ${x + y} días, Lin ha leído ${y} páginas` }) }
 ];
 function notationMeaning(r, skill, lowX) {
   const c = pick(r, FUNCS), x = lowX ? ri(r, 2, 9) : ri(r, 10, 40), y = ri(r, 12, 95);

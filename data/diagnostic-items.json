@@ -1458,8 +1458,8 @@
    "text": "Solve 120 − 15h ≥ 60",
    "answer": "h ≤ 4",
    "level": 2,
-   "story": "A phone has 120 minutes of battery and uses 15 an hour. Let h be the hours. For how long does it keep at least 60 minutes? Say what the answer means: hours can't be negative.",
-   "storyEs": "Un teléfono tiene 120 minutos de batería y gasta 15 por hora. Sea h el número de horas. ¿Durante cuánto tiempo conserva al menos 60 minutos? Di qué significa la respuesta: las horas no pueden ser negativas."
+   "story": "A phone has 120 minutes of battery and uses 15 minutes of it each hour. Let h be the hours. For how long does it keep at least 60 minutes? Say what the answer means: hours can't be negative.",
+   "storyEs": "Un teléfono tiene 120 minutos de batería y gasta 15 minutos de batería por hora. Sea h el número de horas. ¿Durante cuánto tiempo conserva al menos 60 minutos? Di qué significa la respuesta: las horas no pueden ser negativas."
   },
   {
    "skill": "lin-interpret-solution",
@@ -5359,19 +5359,19 @@
   },
   {
    "skill": "func-interpret-notation",
-   "text": "w(n) is the gallons of water in a tub after n minutes. What does w(9) = 87 mean? (A) the tub holds 96 gallons after a while (B) the tub fills 87 gallons every 9 minutes (C) after 87 minutes, the tub holds 9 gallons (D) after 9 minutes, the tub holds 87 gallons [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué significa w(9) = 87? (A) la tina tiene 96 galones después de un rato (B) la tina se llena 87 galones cada 9 minutos (C) después de 87 minutos, la tina tiene 9 galones (D) después de 9 minutos, la tina tiene 87 galones [key D] [skill func-interpret-notation] [tag C input-output-swap]",
+   "text": "w(n) is the gallons of water in a tub after n minutes. What does w(9) = 87 mean? (A) after 96 minutes, the tub holds 87 gallons (B) the tub fills 87 gallons every 9 minutes (C) after 87 minutes, the tub holds 9 gallons (D) after 9 minutes, the tub holds 87 gallons [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué significa w(9) = 87? (A) después de 96 minutos, la tina tiene 87 galones (B) la tina se llena 87 galones cada 9 minutos (C) después de 87 minutos, la tina tiene 9 galones (D) después de 9 minutos, la tina tiene 87 galones [key D] [skill func-interpret-notation] [tag C input-output-swap]",
    "answer": "D",
    "level": 1
   },
   {
    "skill": "func-interpret-notation",
-   "text": "w(n) is the gallons of water in a tub after n minutes. What does w(0) = 6 mean? (A) the tub holds 7 gallons after a while (B) the tub fills 6 gallons every 1 minutes (C) after 6 minutes, the tub holds 0 gallons (D) after 0 minutes, the tub holds 6 gallons [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué significa w(0) = 6? (A) la tina tiene 7 galones después de un rato (B) la tina se llena 6 galones cada 1 minutos (C) después de 6 minutos, la tina tiene 0 galones (D) después de 0 minutos, la tina tiene 6 galones [key D] [skill func-interpret-notation] [tag C input-output-swap]",
+   "text": "w(n) is the gallons of water in a tub after n minutes. What does w(0) = 6 mean? (A) after 7 minutes, the tub holds 6 gallons (B) the tub fills 6 gallons every minute (C) after 6 minutes, the tub holds 0 gallons (D) after 0 minutes, the tub holds 6 gallons [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué significa w(0) = 6? (A) después de 7 minutos, la tina tiene 6 galones (B) la tina se llena 6 galones cada minuto (C) después de 6 minutos, la tina tiene 0 galones (D) después de 0 minutos, la tina tiene 6 galones [key D] [skill func-interpret-notation] [tag C input-output-swap]",
    "answer": "D",
    "level": 1
   },
   {
    "skill": "func-interpret-notation",
-   "text": "w(n) is the gallons of water in a tub after n minutes. What does w(31) = 14 mean? (A) after 14 minutes, the tub holds 31 gallons (B) after 31 minutes, the tub holds 14 gallons (C) the tub fills 14 gallons every 31 minutes (D) the tub holds 45 gallons after a while [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué significa w(31) = 14? (A) después de 14 minutos, la tina tiene 31 galones (B) después de 31 minutos, la tina tiene 14 galones (C) la tina se llena 14 galones cada 31 minutos (D) la tina tiene 45 galones después de un rato [key B] [skill func-interpret-notation] [tag A input-output-swap]",
+   "text": "w(n) is the gallons of water in a tub after n minutes. What does w(31) = 14 mean? (A) after 14 minutes, the tub holds 31 gallons (B) after 31 minutes, the tub holds 14 gallons (C) the tub fills 14 gallons every 31 minutes (D) after 45 minutes, the tub holds 14 gallons [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué significa w(31) = 14? (A) después de 14 minutos, la tina tiene 31 galones (B) después de 31 minutos, la tina tiene 14 galones (C) la tina se llena 14 galones cada 31 minutos (D) después de 45 minutos, la tina tiene 14 galones [key B] [skill func-interpret-notation] [tag A input-output-swap]",
    "answer": "B",
    "level": 2
   },
@@ -5389,19 +5389,19 @@
   },
   {
    "skill": "func-interpret-notation",
-   "text": "s(x) is the dollars Omar has saved after x weeks. What does s(0) = 25 mean? (A) Omar has saved 26 dollars after a while (B) Omar saves 25 dollars every 1 weeks (C) after 25 weeks, Omar has saved 0 dollars (D) after 0 weeks, Omar has saved 25 dollars [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué significa s(0) = 25? (A) Omar ha ahorrado 26 dólares después de un rato (B) Omar ahorra 25 dólares cada 1 semanas (C) después de 25 semanas, Omar ha ahorrado 0 dólares (D) después de 0 semanas, Omar ha ahorrado 25 dólares [key D] [skill func-interpret-notation] [tag C input-output-swap]",
+   "text": "s(x) is the dollars Omar has saved after x weeks. What does s(0) = 25 mean? (A) after 26 weeks, Omar has saved 25 dollars (B) Omar saves 25 dollars every week (C) after 25 weeks, Omar has saved 0 dollars (D) after 0 weeks, Omar has saved 25 dollars [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué significa s(0) = 25? (A) después de 26 semanas, Omar ha ahorrado 25 dólares (B) Omar ahorra 25 dólares cada semana (C) después de 25 semanas, Omar ha ahorrado 0 dólares (D) después de 0 semanas, Omar ha ahorrado 25 dólares [key D] [skill func-interpret-notation] [tag C input-output-swap]",
    "answer": "D",
    "level": 3
   },
   {
    "skill": "func-interpret-notation",
-   "text": "p(n) is the pages Lin has read after n days. What does p(2) = 26 mean? (A) after 2 days, Lin has read 26 pages (B) Lin reads 26 pages every 2 days (C) after 26 days, Lin has read 2 pages (D) Lin has read 28 pages after a while [es] p(n) son las páginas que Lin ha leído después de n días. ¿Qué significa p(2) = 26? (A) después de 2 días, Lin ha leído 26 páginas (B) Lin lee 26 páginas cada 2 días (C) después de 26 días, Lin ha leído 2 páginas (D) Lin ha leído 28 páginas después de un rato [key A] [skill func-interpret-notation] [tag C input-output-swap]",
+   "text": "p(n) is the pages Lin has read after n days. What does p(2) = 26 mean? (A) after 2 days, Lin has read 26 pages (B) Lin reads 26 pages every 2 days (C) after 26 days, Lin has read 2 pages (D) after 28 days, Lin has read 26 pages [es] p(n) son las páginas que Lin ha leído después de n días. ¿Qué significa p(2) = 26? (A) después de 2 días, Lin ha leído 26 páginas (B) Lin lee 26 páginas cada 2 días (C) después de 26 días, Lin ha leído 2 páginas (D) después de 28 días, Lin ha leído 26 páginas [key A] [skill func-interpret-notation] [tag C input-output-swap]",
    "answer": "A",
    "level": 1
   },
   {
    "skill": "func-interpret-notation",
-   "text": "p(n) is the pages Lin has read after n days. What does p(0) = 15 mean? (A) Lin has read 16 pages after a while (B) Lin reads 15 pages every 1 days (C) after 0 days, Lin has read 15 pages (D) after 15 days, Lin has read 0 pages [es] p(n) son las páginas que Lin ha leído después de n días. ¿Qué significa p(0) = 15? (A) Lin ha leído 16 páginas después de un rato (B) Lin lee 15 páginas cada 1 días (C) después de 0 días, Lin ha leído 15 páginas (D) después de 15 días, Lin ha leído 0 páginas [key C] [skill func-interpret-notation] [tag D input-output-swap]",
+   "text": "p(n) is the pages Lin has read after n days. What does p(0) = 15 mean? (A) after 16 days, Lin has read 15 pages (B) Lin reads 15 pages every day (C) after 0 days, Lin has read 15 pages (D) after 15 days, Lin has read 0 pages [es] p(n) son las páginas que Lin ha leído después de n días. ¿Qué significa p(0) = 15? (A) después de 16 días, Lin ha leído 15 páginas (B) Lin lee 15 páginas cada día (C) después de 0 días, Lin ha leído 15 páginas (D) después de 15 días, Lin ha leído 0 páginas [key C] [skill func-interpret-notation] [tag D input-output-swap]",
    "answer": "C",
    "level": 1
   },

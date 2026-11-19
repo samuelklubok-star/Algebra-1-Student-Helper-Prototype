@@ -27,6 +27,8 @@ const dec = (v) => n(String(Math.round(v * 100) / 100));
 const cash = (v) => { const c = Math.round(v * 100) / 100; return c % 1 === 0 ? String(c) : c.toFixed(2); };
 // the unit after a count: "1 second", "3 seconds" (and "1 segundo", "3 segundos"); a story never says "1 seconds"
 const plural = (k, one, many) => (k === 1 ? one : many);
+// "a" or "an" before a number said aloud: "an 8-mile ride", "an $80 jacket", "an 11-inch", "a $18,000" is "an" too
+const aAn = (k, cap) => { const s = String(k).replace(/,/g, ''); const an = s.charAt(0) === '8' || (s.length % 3 === 2 && /^1[18]/.test(s)); return (cap ? 'A' : 'a') + (an ? 'n' : ''); };
 // a worked line that would only repeat the line before ("x = 8" after "x = 8" when the coefficient is 1) is left out;
 // formatting only, so no template draws a different number
 const seq = (lines) => lines.filter((l, i) => i === 0 || l !== lines[i - 1]);
@@ -184,7 +186,7 @@ T['found-gcf'] = [
   } },
   { name: 'minutes', level: 3, topic: 'word', word: true, moves: ['simplify-number'], make(r) {
     const a = pick(r, [15, 20, 24, 36, 40, 45, 48]), b = 60; const g = gcd(a, b);
-    return Object.assign(story('Part of an hour', 'Parte de una hora', `A song lasts ${a} minutes out of a ${b}-minute hour. What fraction of the hour is that, in simplest form?`, `Una canción dura ${a} minutos de una hora de ${b} minutos. ¿Qué fracción de la hora es, en su forma más simple?`, `Simplify ${a}/${b}`),
+    return Object.assign(story('Part of an hour', 'Parte de una hora', `A song lasts ${a} minutes out of ${aAn(b)} ${b}-minute hour. What fraction of the hour is that, in simplest form?`, `Una canción dura ${a} minutos de una hora de ${b} minutos. ¿Qué fracción de la hora es, en su forma más simple?`, `Simplify ${a}/${b}`),
       { solution: [`${a}/${b}`, `${a / g}/${b / g}`], sample: [`${a}/${b}`, `${a / g}/${b}`], mistake: 'arithmetic' });
   } }
 ];
@@ -369,7 +371,7 @@ T['found-order-of-operations'] = [
   } },
   { name: 'split a bill', level: 2, topic: 'word', word: true, moves: ['simplify-number'], make(r) {
     const k = ri(r, 2, 5), tip = ri(r, 4, 12), each = ri(r, 6, 15), bill = k * each + tip;
-    return Object.assign(story('Splitting a bill', 'Dividir la cuenta', `A dinner bill is $${bill}. After taking off a $${tip} coupon, ${k} friends split the rest equally. How much does each pay?`, `La cuenta de una cena es de $${bill}. Después de restar un cupón de $${tip}, ${k} amigos se reparten el resto en partes iguales. ¿Cuánto paga cada uno?`, `Simplify (${bill} ${M} ${tip}) ÷ ${k}`),
+    return Object.assign(story('Splitting a bill', 'Dividir la cuenta', `A dinner bill is $${bill}. After taking off ${aAn(tip)} $${tip} coupon, ${k} friends split the rest equally. How much does each pay?`, `La cuenta de una cena es de $${bill}. Después de restar un cupón de $${tip}, ${k} amigos se reparten el resto en partes iguales. ¿Cuánto paga cada uno?`, `Simplify (${bill} ${M} ${tip}) ÷ ${k}`),
       { solution: [`(${bill} ${M} ${tip}) ÷ ${k}`, `${bill - tip} ÷ ${k}`, n(each)], sample: [`(${bill} ${M} ${tip}) ÷ ${k}`, `${bill} ${M} ${fr(tip, k)}`], mistake: 'order-of-operations' });
   } },
   { name: 'square field', level: 3, topic: 'word', word: true, moves: ['power', 'simplify-number'], make(r) {
@@ -404,7 +406,7 @@ T['found-evaluate-expression'] = [
   } },
   { name: 'taxi', level: 1, topic: 'word', word: true, moves: ['substitute', 'simplify-number'], make(r) {
     const f = ri(r, 2, 5), k = ri(r, 2, 4), m = ri(r, 3, 9);
-    return Object.assign(story('Taxi fare', 'Tarifa de taxi', `A taxi charges ${f} + ${k}m dollars for a ride of m miles. What does a ${m}-mile ride cost?`, `Un taxi cobra ${f} + ${k}m dólares por un viaje de m millas. ¿Cuánto cuesta un viaje de ${m} millas?`, `Evaluate ${f} + ${k}m for m = ${m}`),
+    return Object.assign(story('Taxi fare', 'Tarifa de taxi', `A taxi charges ${f} + ${k}m dollars for a ride of m miles. What does ${aAn(m)} ${m}-mile ride cost?`, `Un taxi cobra ${f} + ${k}m dólares por un viaje de m millas. ¿Cuánto cuesta un viaje de ${m} millas?`, `Evaluate ${f} + ${k}m for m = ${m}`),
       { solution: [`${f} + ${k}(${m})`, `${f} + ${k * m}`, n(f + k * m)], sample: [`${f} + ${k}(${m})`, `${f + k}(${m})`, n((f + k) * m)], mistake: 'order-of-operations' });
   } },
   { name: 'temperature formula', level: 2, topic: 'word', word: true, moves: ['substitute', 'multiply-signed', 'add-signed'], make(r) {
@@ -447,7 +449,7 @@ T['found-term-meaning'] = [
   } },
   { name: 'pencil boxes', level: 1, topic: 'word', word: true, moves: ['combine-like-terms'], make(r) {
     const k = ri(r, 2, 4), c = ri(r, 1, 6);
-    return Object.assign(story('Boxes of pencils', 'Cajas de lápices', `A box holds x pencils. Jo has ${k} boxes and ${c} loose pencils. Write how many pencils Jo has, as simply as you can.`, `Una caja tiene x lápices. Jo tiene ${k} cajas y ${c} lápices sueltos. Escribe cuántos lápices tiene Jo, lo más simple que puedas.`, `Simplify ${Array(k).fill('x').join(' + ')} + ${c}`),
+    return Object.assign(story('Boxes of pencils', 'Cajas de lápices', `A box holds x pencils. Jo has ${k} boxes and ${c} ${plural(c, 'loose pencil', 'loose pencils')}. Write how many pencils Jo has, as simply as you can.`, `Una caja tiene x lápices. Jo tiene ${k} cajas y ${c} ${plural(c, 'lápiz suelto', 'lápices sueltos')}. Escribe cuántos lápices tiene Jo, lo más simple que puedas.`, `Simplify ${Array(k).fill('x').join(' + ')} + ${c}`),
       { solution: [`${Array(k).fill('x').join(' + ')} + ${c}`, `${k}x + ${c}`], sample: [`${Array(k).fill('x').join(' + ')} + ${c}`, `${k + c}x`], mistake: 'combine-unlike' });
   } },
   { name: 'bags of marbles', level: 2, topic: 'word', word: true, moves: ['combine-like-terms'], make(r) {
@@ -499,7 +501,7 @@ T['found-combine-like-terms'] = [
   } },
   { name: 'spent and earned', level: 3, topic: 'word', word: true, moves: ['combine-like-terms'], make(r) {
     const a = ri(r, 5, 9), b = ri(r, 1, 4), c = ri(r, 2, 9), d = ri(r, 1, 6);
-    return Object.assign(story('Earned and spent', 'Ganado y gastado', `Mia earns ${a}h dollars for h hours, spends ${b}h dollars on bus fare, gets a $${c} tip and spends $${d} on lunch. Write what she has left as simply as you can.`, `Mia gana ${a}h dólares por h horas, gasta ${b}h dólares en el autobús, recibe $${c} de propina y gasta $${d} en el almuerzo. Escribe lo que le queda lo más simple que puedas.`, `Simplify ${a}h ${M} ${b}h + ${c} ${M} ${d}`),
+    return Object.assign(story('Earned and spent', 'Ganado y gastado', `Mia earns ${a}h dollars for h hours, spends ${b}h dollars on bus fare, gets ${aAn(c)} $${c} tip and spends $${d} on lunch. Write what she has left as simply as you can.`, `Mia gana ${a}h dólares por h horas, gasta ${b}h dólares en el autobús, recibe $${c} de propina y gasta $${d} en el almuerzo. Escribe lo que le queda lo más simple que puedas.`, `Simplify ${a}h ${M} ${b}h + ${c} ${M} ${d}`),
       { solution: [`${a}h ${M} ${b}h + ${c} ${M} ${d}`, `${a - b}h + ${c - d === 0 ? 0 : c - d}`.replace(/ \+ 0$/, '').replace(/\+ -(\d)/, `${M} $1`)], sample: [`${a}h ${M} ${b}h + ${c} ${M} ${d}`, `${a + b}h + ${c - d}`.replace(/\+ -(\d)/, `${M} $1`)], mistake: 'sign-slip' });
   } }
 ];
@@ -565,7 +567,7 @@ T['found-distribute-negative'] = [
   } },
   { name: 'gift card', level: 1, topic: 'word', word: true, moves: ['distribute', 'combine-like-terms'], make(r) {
     const card = pick(r, [25, 30, 40, 50]), k = ri(r, 2, 4), b = ri(r, 1, 3);
-    return Object.assign(story('A gift card', 'Una tarjeta de regalo', `A $${card} gift card pays for ${k} songs that cost x + ${b} dollars each. Write what is left on the card as simply as you can.`, `Una tarjeta de regalo de $${card} paga ${k} canciones que cuestan x + ${b} dólares cada una. Escribe lo que queda en la tarjeta lo más simple que puedas.`, `Simplify ${card} ${M} ${k}(x + ${b})`),
+    return Object.assign(story('A gift card', 'Una tarjeta de regalo', `${aAn(card, true)} $${card} gift card pays for ${k} songs that cost x + ${b} dollars each. Write what is left on the card as simply as you can.`, `Una tarjeta de regalo de $${card} paga ${k} canciones que cuestan x + ${b} dólares cada una. Escribe lo que queda en la tarjeta lo más simple que puedas.`, `Simplify ${card} ${M} ${k}(x + ${b})`),
       { solution: [`${card} ${M} ${k}(x + ${b})`, `${card} ${M} ${k}x ${M} ${k * b}`, `${card - k * b} ${M} ${k}x`], sample: [`${card} ${M} ${k}(x + ${b})`, `${card} ${M} ${k}x + ${k * b}`, `${card + k * b} ${M} ${k}x`], mistake: 'distribute-negative' });
   } },
   { name: 'cooler', level: 2, topic: 'word', word: true, moves: ['distribute', 'combine-like-terms'], make(r) {
@@ -672,7 +674,7 @@ T['found-percent-of'] = [
   } },
   { name: 'discount', level: 1, topic: 'word', word: true, moves: ['percent-decimal'], make(r) {
     const p = pick(r, [10, 20, 25, 30, 50]), w = pick(r, [20, 40, 60, 80]);
-    return Object.assign(story('A discount', 'Un descuento', `A $${w} game is ${p}% off. How many dollars is the discount?`, `Un juego de $${w} tiene ${p}% de descuento. ¿De cuántos dólares es el descuento?`, `Simplify ${dec(p / 100)} · ${w}`),
+    return Object.assign(story('A discount', 'Un descuento', `${aAn(w, true)} $${w} game is ${p}% off. How many dollars is the discount?`, `Un juego de $${w} tiene ${p}% de descuento. ¿De cuántos dólares es el descuento?`, `Simplify ${dec(p / 100)} · ${w}`),
       { solution: [`${dec(p / 100)} · ${w}`, dec(p * w / 100)], sample: [`${dec(p / 100)} · ${w}`, dec(p * w / 10)], mistake: 'arithmetic' });
   } },
   { name: 'tip', level: 2, topic: 'word', word: true, moves: ['percent-decimal'], make(r) {
@@ -702,7 +704,7 @@ T['found-percent-change'] = [
   } },
   { name: 'price goes up', level: 1, topic: 'word', word: true, moves: ['percent-decimal'], make(r) {
     const p = pick(r, [10, 20, 25, 50]), w = pick(r, [20, 40, 60, 80]);
-    return Object.assign(story('A price goes up', 'Un precio que sube', `A $${w} jacket goes up ${p}% in price. What is the new price?`, `Una chaqueta de $${w} sube ${p}% de precio. ¿Cuál es el precio nuevo?`, `Simplify ${w} · ${dec(1 + p / 100)}`),
+    return Object.assign(story('A price goes up', 'Un precio que sube', `${aAn(w, true)} $${w} jacket goes up ${p}% in price. What is the new price?`, `Una chaqueta de $${w} sube ${p}% de precio. ¿Cuál es el precio nuevo?`, `Simplify ${w} · ${dec(1 + p / 100)}`),
       { solution: [`${w} · ${dec(1 + p / 100)}`, dec(w * (1 + p / 100))], sample: [`${w} · ${dec(1 + p / 100)}`, dec(w * p / 100)], mistake: 'growth-factor-rate' });
   } },
   { name: 'sale', level: 2, topic: 'word', word: true, moves: ['percent-decimal'], make(r) {
@@ -1180,7 +1182,7 @@ T['lin-interpret-solution'] = [
   } },
   { name: 'hours of battery', level: 2, topic: 'word', word: true, also: ['lin-ineq-flip'], moves: ['undo-add-sub', 'flip-inequality'], make(r) {
     const s = pick(r, [90, 120, 150]), k = pick(r, [10, 15, 20]), h = ri(r, 3, 6), left = s - k * h; if (left <= 0) return null;
-    return Object.assign(story('Battery that lasts', 'Batería que dura', `A phone has ${s} minutes of battery and uses ${k} an hour. Let h be the hours. For how long does it keep at least ${left} minutes? Say what the answer means: hours can't be negative.`, `Un teléfono tiene ${s} minutos de batería y gasta ${k} por hora. Sea h el número de horas. ¿Durante cuánto tiempo conserva al menos ${left} minutos? Di qué significa la respuesta: las horas no pueden ser negativas.`, `Solve ${s} ${M} ${k}h ≥ ${left}`),
+    return Object.assign(story('Battery that lasts', 'Batería que dura', `A phone has ${s} minutes of battery and uses ${k} minutes of it each hour. Let h be the hours. For how long does it keep at least ${left} minutes? Say what the answer means: hours can't be negative.`, `Un teléfono tiene ${s} minutos de batería y gasta ${k} minutos de batería por hora. Sea h el número de horas. ¿Durante cuánto tiempo conserva al menos ${left} minutos? Di qué significa la respuesta: las horas no pueden ser negativas.`, `Solve ${s} ${M} ${k}h ≥ ${left}`),
       { solution: [`${s} ${M} ${k}h ≥ ${left}`, `${M}${k}h ≥ ${n(left - s)}`, `h ≤ ${h}`], sample: [`${s} ${M} ${k}h ≥ ${left}`, `${M}${k}h ≥ ${n(left - s)}`, `h ≥ ${h}`], mistake: 'inequality-flip' });
   } },
   { name: 'people on a trip', level: 1, topic: 'word', word: true, moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
@@ -1242,7 +1244,7 @@ T['lin-ineq-compound'] = [
 
 module.exports = T;
 module.exports.dropped = dropped;
-module.exports.helpers = { M, n, ri, pick, nz, gcd, fr, tm, lin, linR, eq, dec, cash, story, SUP, plural, seq };
+module.exports.helpers = { M, n, ri, pick, nz, gcd, fr, tm, lin, linR, eq, dec, cash, story, SUP, plural, seq, aAn };
 // part 2 (the other units): scripts/content-templates-part2*.js reuse the helpers above, so they load after the exports
 [require('./content-templates-part2.js'), require('./content-templates-part2-quad.js'), require('./content-templates-part2-rest.js'),
   require('./content-templates-part3-ext2.js'),

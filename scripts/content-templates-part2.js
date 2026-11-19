@@ -10,7 +10,7 @@
  */
 'use strict';
 const H = require('./content-templates.js').helpers;
-const { M, n, ri, pick, nz, gcd, fr, tm, lin, dec, story, SUP, plural } = H;
+const { M, n, ri, pick, nz, gcd, fr, tm, lin, dec, story, SUP, plural, aAn } = H;
 const T = {};
 const dropped = {
   'num-accuracy': 'Rounding and "about" answers are what the skill is, and the engine compares values exactly (proposed extension 8).',
@@ -635,7 +635,7 @@ T['expr-factor-dos'] = [
   } },
   { name: 'square with a hole', level: 1, topic: 'word', word: true, moves: ['factor'], make(r) {
     const k = ri(r, 2, 9);
-    return numStory('A square with a square cut out', 'Un cuadrado con un cuadrado recortado', `A square x inches on a side has a ${k}-inch square cut out, leaving an area of x² ${M} ${k * k}. Write that area as a product of two binomials.`, `A un cuadrado de x pulgadas de lado se le recorta un cuadrado de ${k} pulgadas, y queda un área de x² ${M} ${k * k}. Escribe esa área como el producto de dos binomios.`, `Factor x² ${M} ${k * k}`, [`${bin(k)}${bin(-k)}`], [`${bin(-k)}${bin(-k)}`], 'sign-slip');
+    return numStory('A square with a square cut out', 'Un cuadrado con un cuadrado recortado', `A square x inches on a side has ${aAn(k)} ${k}-inch square cut out, leaving an area of x² ${M} ${k * k}. Write that area as a product of two binomials.`, `A un cuadrado de x pulgadas de lado se le recorta un cuadrado de ${k} pulgadas, y queda un área de x² ${M} ${k * k}. Escribe esa área como el producto de dos binomios.`, `Factor x² ${M} ${k * k}`, [`${bin(k)}${bin(-k)}`], [`${bin(-k)}${bin(-k)}`], 'sign-slip');
   } },
   { name: 'two square fields', level: 2, topic: 'word', word: true, moves: ['factor'], make(r) {
     const a = ri(r, 2, 4), k = ri(r, 1, 6);

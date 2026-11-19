@@ -4494,7 +4494,7 @@
   "func-interpret-notation": [
    {
     "level": "easy",
-    "problem": "s(x) is the dollars Omar has saved after x weeks. What does s(8) = 41 mean? (A) after 41 weeks, Omar has saved 8 dollars (B) Omar has saved 49 dollars after a while (C) Omar saves 41 dollars every 8 weeks (D) after 8 weeks, Omar has saved 41 dollars [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué significa s(8) = 41? (A) después de 41 semanas, Omar ha ahorrado 8 dólares (B) Omar ha ahorrado 49 dólares después de un rato (C) Omar ahorra 41 dólares cada 8 semanas (D) después de 8 semanas, Omar ha ahorrado 41 dólares [key D] [skill func-interpret-notation] [tag A input-output-swap]",
+    "problem": "s(x) is the dollars Omar has saved after x weeks. What does s(8) = 41 mean? (A) after 41 weeks, Omar has saved 8 dollars (B) after 49 weeks, Omar has saved 41 dollars (C) Omar saves 41 dollars every 8 weeks (D) after 8 weeks, Omar has saved 41 dollars [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué significa s(8) = 41? (A) después de 41 semanas, Omar ha ahorrado 8 dólares (B) después de 49 semanas, Omar ha ahorrado 41 dólares (C) Omar ahorra 41 dólares cada 8 semanas (D) después de 8 semanas, Omar ha ahorrado 41 dólares [key D] [skill func-interpret-notation] [tag A input-output-swap]",
     "steps": [
      {
       "line": "after 8 weeks, Omar has saved 41 dollars",
@@ -4508,7 +4508,7 @@
    },
    {
     "level": "typical",
-    "problem": "h(t) is the height in feet of a kite after t seconds. What does h(35) = 55 mean? (A) after 55 seconds, the kite is 35 feet high (B) after 35 seconds, the kite is 55 feet high (C) the kite rises 55 feet every 35 seconds (D) the kite is 90 feet high after a while [es] h(t) es la altura en pies de una cometa después de t segundos. ¿Qué significa h(35) = 55? (A) después de 55 segundos, la cometa está a 35 pies de altura (B) después de 35 segundos, la cometa está a 55 pies de altura (C) la cometa sube 55 pies cada 35 segundos (D) la cometa está a 90 pies de altura después de un rato [key B] [skill func-interpret-notation] [tag A input-output-swap]",
+    "problem": "h(t) is the height in feet of a kite after t seconds. What does h(35) = 55 mean? (A) after 55 seconds, the kite is 35 feet high (B) after 35 seconds, the kite is 55 feet high (C) the kite rises 55 feet every 35 seconds (D) after 90 seconds, the kite is 55 feet high [es] h(t) es la altura en pies de una cometa después de t segundos. ¿Qué significa h(35) = 55? (A) después de 55 segundos, la cometa está a 35 pies de altura (B) después de 35 segundos, la cometa está a 55 pies de altura (C) la cometa sube 55 pies cada 35 segundos (D) después de 90 segundos, la cometa está a 55 pies de altura [key B] [skill func-interpret-notation] [tag A input-output-swap]",
     "steps": [
      {
       "line": "after 35 seconds, the kite is 55 feet high",

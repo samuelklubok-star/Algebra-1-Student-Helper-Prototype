@@ -278,8 +278,8 @@ T['sys-graph-solve'] = [
     if (b2 < 0 || b2 === b0) return null;
     const Y = m1 * X + b0;
     return Object.assign(story('Two walkers', 'Dos caminantes',
-      `Mia is ${yEq(m1, 1, b0)} blocks from school after x minutes, and Sam is ${yEq(m2, 1, b2)} blocks away. Graph both lines. Where do they cross?`,
-      `Mia está a ${yEq(m1, 1, b0)} cuadras de la escuela después de x minutos, y Sam está a ${yEq(m2, 1, b2)} cuadras. Grafica las dos rectas. ¿Dónde se cruzan?`,
+      `After x minutes, Mia is y blocks from school, where ${yEq(m1, 1, b0)}, and Sam is y blocks away, where ${yEq(m2, 1, b2)}. Graph both lines. Where do they cross?`,
+      `Después de x minutos, Mia está a y cuadras de la escuela, donde ${yEq(m1, 1, b0)}, y Sam está a y cuadras, donde ${yEq(m2, 1, b2)}. Grafica las dos rectas. ¿Dónde se cruzan?`,
       `Graph ${yEq(m1, 1, b0)} and ${yEq(m2, 1, b2)}. Where do the lines cross?`),
     { solution: [pts([[0, b0], [0, b2]]), pt(X, Y)], sample: [pts([[0, b0], [0, b2]]), pt(Y, X)], mistake: 'coordinates-swapped' });
   } },

@@ -19,7 +19,7 @@
  */
 'use strict';
 const H = require('./content-templates.js').helpers;
-const { M, n, ri, pick, nz, fr, tm, lin, story } = H;
+const { M, n, ri, pick, nz, fr, tm, lin, story, aAn } = H;
 const T = {};
 const plus = (c) => (c > 0 ? '+ ' + c : M + ' ' + (-c));   // "+ 3" / "− 3"
 // "x² + bx + c" (a the number in front of x², b or c may be 0)
@@ -107,7 +107,7 @@ T['func-transform-vertical'] = [
     const m = ri(r, 2, 3), b = ri(r, 2, 5), a = ri(r, 3, 8), k = ri(r, 2, 6), fa = m * a + b, v = fa + k;
     if ([a, m, b].includes(k)) return null;
     return Object.assign(story('A night fare', 'Una tarifa de noche',
-      `A taxi ride of x miles costs f(x) = ${lin(m, b, 'x')} dollars. At night the ride costs k dollars more, so g(x) = f(x) + k. A ${a}-mile ride at night costs $${v}. What is k?`,
+      `A taxi ride of x miles costs f(x) = ${lin(m, b, 'x')} dollars. At night the ride costs k dollars more, so g(x) = f(x) + k. ${aAn(a, true)} ${a}-mile ride at night costs $${v}. What is k?`,
       `Un viaje en taxi de x millas cuesta f(x) = ${lin(m, b, 'x')} dólares. De noche el viaje cuesta k dólares más, así que g(x) = f(x) + k. Un viaje de ${a} millas de noche cuesta $${v}. ¿Cuánto vale k?`,
       `f(x) = ${lin(m, b, 'x')}. If g(x) = f(x) + k and g(${a}) = ${v}, find k.`),
     { solution: [`${v} = ${m}(${a}) + ${b} + k`, `${v} = ${fa} + k`, `k = ${k}`],
