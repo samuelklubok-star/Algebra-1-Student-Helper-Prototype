@@ -1133,8 +1133,37 @@
   // A miss gets a hint (the mistake's question) and one more try; a second miss, a skip or "Show me how" shows the
   // item's own answer to compare with, then the student moves on (help that ends, never a loop of guessing).
   var WU = window.StepCheckWarmups || {};
+  // the catch-all slips (an arithmetic slip, a sign slip, a slip the engine can't name) have no kind of step of their
+  // own: their warm-up is three problems of the problem's own main skill (plain ones, easiest first, finished by the
+  // engine, none opened, solved, asked or planned this visit), so the numbers are the problem's kind; else the set
+  var WARM_OWN = { arithmetic: true, 'sign-slip': true, other: true };
+  function warmAvoid() {
+    var avoid = {};
+    try { avoid = rvUsed(); } catch (e) { avoid = {}; }
+    if (typeof SSN !== 'undefined' && SSN) {
+      if (SSN.st) { (SSN.st.problems || []).forEach(function (x) { avoid[x.key] = true; }); if (SSN.st.exit) avoid[SSN.st.exit.key] = true; }
+      (SSN.rvQs || []).forEach(function (q) { avoid[q.id] = true; if (q.alt) avoid[q.alt.id] = true; });
+    }
+    return avoid;
+  }
+  function warmOwn(mid, seen) {
+    var sk = WARM_OWN[mid] ? attemptSkills()[0] : null, want = NXC.warm.questions, out = [];
+    if (!sk) return null;
+    var avoid = warmAvoid(), cur = S.normalize(problemText() || '');
+    var cands = D.problems.filter(function (p) { return p.text && !p.story && p.skills && p.skills[0] === sk && p.id !== state.problemId && !avoid[p.id] && !seen['problem:' + p.id] && S.normalize(p.text) !== cur; })
+      .map(function (p, i) { return { p: p, i: i }; }).sort(function (a, b) { return (a.p.level || 1) - (b.p.level || 1) || a.i - b.i; });
+    for (var i = 0; i < cands.length && out.length < want; i++) {
+      var p = cands[i].p, last = p.solution[p.solution.length - 1], r = null;
+      if (DG && DG.guessable && DG.guessable(p.text)) continue;
+      try { r = S.check(p.text, [last]); } catch (e) { r = null; }
+      if (r && r.ok && r.state === 'complete') out.push({ item: { level: p.level || 1, text: p.text, textEs: p.textEs, answer: last }, id: 'problem:' + p.id });
+    }
+    return out.length >= want ? out : null;
+  }
   function warmItems(mid) {
-    var seen = state.session.warmSeen || (state.session.warmSeen = {}), all = (WU[mid] || WU.other || []).map(function (it, i) { return { item: it, id: mid + '#' + i }; });
+    var seen = state.session.warmSeen || (state.session.warmSeen = {}), own = warmOwn(mid, seen);
+    if (own) { own.forEach(function (x) { seen[x.id] = true; }); return own; }
+    var all = (WU[mid] || WU.other || []).map(function (it, i) { return { item: it, id: mid + '#' + i }; });
     var fresh = all.filter(function (x) { return !seen[x.id]; });
     var want = NXC.warm.questions, pick = (fresh.length >= want ? fresh : fresh.concat(all.filter(function (x) { return seen[x.id]; }))).slice(0, want);
     pick.sort(function (a, b) { return (a.item.level || 0) - (b.item.level || 0); });

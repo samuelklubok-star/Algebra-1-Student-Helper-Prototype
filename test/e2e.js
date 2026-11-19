@@ -7257,6 +7257,39 @@ async function fixes2026Students(browser) {
     ok('fix 2-3: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 2-7: the warm-up of a catch-all slip (an arithmetic slip, a sign slip) asks problems of the problem's own skill,
+  // not integer drills; a factor's number taken as a root gets a quadratic among its three
+  {
+    const PD = require('../src/problems.js');
+    const byId = Object.fromEntries(PD.problems.map((p) => [p.id, p]));
+    const { page, ctx, errors } = await newPage(browser, {});
+    const warmQs = async (id, lines) => {
+      const p = byId[id];
+      await page.click('#tab-' + p.topic);
+      if (!(await page.$('.problem-btn[data-id="' + id + '"]'))) await page.click('#more-practice');
+      await page.click('.problem-btn[data-id="' + id + '"]');
+      for (let i = 0; i < lines.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); }
+      for (let i = lines.length; await page.$('#line-' + i); i++) await page.fill('#line-' + i, '');
+      await page.click('#btn-check');
+      await tryAgain(page); await tryAgain(page);
+      await page.waitForSelector('.warm-problem');
+      const qs = [];
+      for (let i = 0; i < 3; i++) {
+        qs.push(await text(page, '.warm-problem'));
+        await page.click('[data-fk="warm-skip"]');
+        qs[i] += ' => ' + (await text(page, '.warm-shown'));
+        await page.click(i < 2 ? '[data-fk="warm-next"]' : '[data-fk="warm-back"]');
+      }
+      return qs;
+    };
+    const a = await warmQs('pool-found-gcf-2', ['1/6']);
+    ok('fix 2-7: an arithmetic slip on Simplify 3/6 warms up on simplifying fractions (three other problems of that skill, each with its answer), not 17 − 9',
+      a.length === 3 && a.every((q) => /Simplify \d+\/\d+ => Answer\s*\d+\/\d+$/.test(q) && !q.includes('3/6')) && !a.join().includes('17'), JSON.stringify(a));
+    const b = await warmQs('quad-10', ['3(x² − 2x − 8) = 0', '3(x − 4)(x + 2) = 0', 'x = 3 or x = 4 or x = −2']);
+    ok('fix 2-7: a factor taken as a root (quad-10) gets a factored quadratic among its warm-up questions', b.some((q) => q.includes('2(x − 3)(x + 1) = 0')), JSON.stringify(b));
+    ok('fix 2-7: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // content: one block per fix of the "content" group (E2E_ONLY=fixes-content runs it alone)
