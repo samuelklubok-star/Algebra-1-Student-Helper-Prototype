@@ -1698,6 +1698,14 @@ module.exports = {
     { id: 'RE30', group: 'linear', note: '"Calcula x:" before an equation is Solve, not Evaluate', problem: 'Calcula x: 2x + 3 = 11', lines: ['x = 4'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RE31', group: 'literal', note: '"Despeja x en" with two letters is still the formula problem', problem: 'Despeja x en 3x + y = 12', lines: ['3x = 12 - y', 'x = (12 - y)/3'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RE32', group: 'literal', note: 'guard: "Despeja y en" an equation with only x is not read (the letter is not there)', problem: 'Despeja y en 2x + 3 = 11', lines: ['x = 4'], expect: { refused: 'problem-unreadable' } },
+    // 1b-15: the Spanish "y" between the two equations of a system, in the problem and in the answer line
+    { id: 'RE33', group: 'system', note: 'a system typed with the Spanish "y" between its equations is read', problem: 'Resuelve el sistema: y = 2x + 1 y x + y = 7', lines: ['x + 2x + 1 = 7', '3x = 6', 'x = 2', 'y = 5'], expect: { firstWrong: -1, state: 'complete', answerText: 'x = 2 and y = 5' } },
+    { id: 'RE34', group: 'system', note: 'the Spanish "y" between two equations with letters on both sides', problem: 'Resuelve el sistema: 2x + 3y = 7 y x - y = 1', lines: ['x = 2, y = 1'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE35', group: 'system', note: 'the Spanish answer line "x = 2 y y = 5" is the pair', problem: 'Resuelve el sistema: y = 2x + 1, x + y = 7', lines: ['x = 2 y y = 5'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE36', group: 'system', note: 'guard: a pair joined by "y" that does not fit is still flagged', problem: 'Resuelve el sistema: y = 2x + 1, x + y = 7', lines: ['x = 2 y y = 4'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'RE37', group: 'system', note: 'guard: "x = 2 y = 5" (one y) is the spaced pair, not split on "y"', problem: 'Resuelve el sistema: y = 2x + 1, x + y = 7', lines: ['x = 2 y = 5'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE38', group: 'system', note: 'guard: the letter y in a step of a system is not the Spanish "and"', problem: 'Resuelve el sistema: y = 2x + 1, x + y = 7', lines: ['x + y = 7', 'x + 2x + 1 = 7'], expect: { firstWrong: -1, state: 'incomplete' } },
+    { id: 'RE39', group: 'system', note: 'one chain with two "=" and two letters asks for the system as two equations', problem: 'Solve y = 2x + 1 = 7 - x', lines: ['x = 2'], expect: { refused: 'problem-system' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).

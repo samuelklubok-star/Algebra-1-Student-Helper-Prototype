@@ -2485,6 +2485,24 @@ StepCheckBoot.add("engine.js", (function () {
     return { parts: parts, conns: conns };
   }
 
+  function systemSpanishAnd(s) {
+    if (!/\sy\s/.test(s) || /[,;]|\sand\s/.test(s)) return null;
+    var whole = function (q) {
+      if (!q || !HAS_COMP.test(q) || /[=<>+\-*\/^(]$/.test(q) || /^[=<>+*\/^)]/.test(q)) return false;
+      var L = parseNormalized(q);
+      return !L.error && L.kind === 'statement' && !L.special && L.parts.length === 1;
+    };
+    var found = null;
+    for (var k = 1; k < s.length - 1; k++) {
+      if (s.charAt(k) !== 'y' || !/\s/.test(s.charAt(k - 1)) || !/\s/.test(s.charAt(k + 1))) continue;
+      var a = s.slice(0, k).trim(), b = s.slice(k + 1).trim();
+      if (!whole(a) || !whole(b)) continue;
+      if (found) return null;
+      found = a + ', ' + b;
+    }
+    return found;
+  }
+
   function parseNormalized(s, dv, letters) {
     if (SPECIAL_NONE.test(s)) return special(false, 'no solution');
     if (SPECIAL_ALL.test(s)) return special(true, 'all real numbers');
@@ -3355,6 +3373,10 @@ StepCheckBoot.add("engine.js", (function () {
       }
     }
     var L = parseLine(body);
+    if (!(L.kind === 'statement' && L.parts.length >= 2)) {
+      var syB = systemSpanishAnd(normalize(body)), Ly = syB ? parseLine(syB) : null;
+      if (Ly && !Ly.error && Ly.kind === 'statement' && Ly.parts.length >= 2 && Ly.vars.length === 2) { L = Ly; body = syB; }
+    }
     if (L.kind === 'empty') return withMsg({ ok: false, error: 'empty' }, 'problem-empty');
     if (hasNeq(L)) L = err('neq');
     if (L.error) {
@@ -3365,6 +3387,8 @@ StepCheckBoot.add("engine.js", (function () {
     if (L.kind === 'statement' && !L.special && L.parts.length >= 2 && L.vars.length === 2 && (verb === null || verb === 'solve')) return analyzeSystem(text0, body, L);
     var numeric = L.vars.length === 0 && L.kind === 'expr' && verb !== 'solve' && verb !== 'factor';
     if (L.vars.length === 0 && !numeric) return withMsg({ ok: false, error: 'no-variable' }, 'problem-no-variable');
+    if (L.vars.length === 2 && L.kind === 'statement' && L.parts.length === 1 && L.parts[0].ops.length >= 2 &&
+        L.parts[0].ops.every(function (o) { return o === '='; })) return withMsg({ ok: false, error: 'system' }, 'problem-system');
     if (L.vars.length > 1) return withMsg({ ok: false, error: 'many-variables' }, 'problem-many-variables');
     var v = numeric ? (evaluate ? evaluate.variable : 'x') : L.vars[0];
     var P = { ok: true, raw: text0, body: body, normalized: L.normalized, variable: v, verb: verb };
@@ -5850,6 +5874,8 @@ StepCheckBoot.add("engine.js", (function () {
     if (sp && sp[1] !== sp[3] && names.length === 2 && names.indexOf(sp[1]) >= 0 && names.indexOf(sp[3]) >= 0) {
       s = sp[1] + ' = ' + sp[2] + ', ' + sp[3] + ' = ' + sp[4];
     }
+    var sy = systemSpanishAnd(s);
+    if (sy) s = sy;
     var L = parseNormalized(s);
     if (L.error) return L;
     if (hasNeq(L)) return L.vars.length || !onlyNeq(L) ? err('neq') : { kind: 'neq', L: L, normalized: s, truth: stmtTruth(L, 0) };

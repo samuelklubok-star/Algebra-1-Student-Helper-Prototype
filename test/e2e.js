@@ -7327,6 +7327,19 @@ async function fixes2026Engine2(browser) {
     ok('fix 1b-5: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 1b-15: a system typed with the Spanish "y" between its equations is read, and so is the answer "x = 2 y y = 5"
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
+    await customProblem(page, 'Resuelve el sistema: y = 2x + 1 y x + y = 7');
+    await page.fill('#line-0', 'x + 2x + 1 = 7');
+    await page.click('#btn-add');
+    await page.fill('#line-1', 'x = 2 y y = 5');
+    await page.click('#btn-check');
+    const fb = await text(page, '#feedback-body');
+    ok('fix 1b-15: "y = 2x + 1 y x + y = 7" is read and "x = 2 y y = 5" finishes it', fb.includes('encontraste x y y') && /Lo resolviste/.test(fb), fb.slice(0, 300));
+    ok('fix 1b-15: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // hints: one block per fix of the "hints" group (E2E_ONLY=fixes-hints runs it alone)

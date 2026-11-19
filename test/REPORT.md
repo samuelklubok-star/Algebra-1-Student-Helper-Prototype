@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1525
-  First wrong step found in the right place: 1525/1525 (100%)
-  Finished / unfinished state correct: 1525/1525 (100%)
+Step cases: 1532
+  First wrong step found in the right place: 1532/1532 (100%)
+  Finished / unfinished state correct: 1532/1532 (100%)
   Mistake type detected (where specified): 505/505 (100%)
-  Cases fully passing: 1525/1525 (100%)
+  Cases fully passing: 1532/1532 (100%)
 Answer-leak guard: 347/347; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1549,6 +1549,13 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RE30 | linear | "Calcula x:" before an equation is Solve, not Evaluate | none | none (complete) |  | pass |
 | RE31 | literal | "Despeja x en" with two letters is still the formula problem | none | none (complete) |  | pass |
 | RE32 | literal | guard: "Despeja y en" an equation with only x is not read (the letter is not there) | none | n/a |  | pass |
+| RE33 | system | a system typed with the Spanish "y" between its equations is read | none | none (complete) |  | pass |
+| RE34 | system | the Spanish "y" between two equations with letters on both sides | none | none (complete) |  | pass |
+| RE35 | system | the Spanish answer line "x = 2 y y = 5" is the pair | none | none (complete) |  | pass |
+| RE36 | system | guard: a pair joined by "y" that does not fit is still flagged | line 1 | line 1 (wrong) |  | pass |
+| RE37 | system | guard: "x = 2 y = 5" (one y) is the spaced pair, not split on "y" | none | none (complete) |  | pass |
+| RE38 | system | guard: the letter y in a step of a system is not the Spanish "and" | none | none (incomplete) |  | pass |
+| RE39 | system | one chain with two "=" and two letters asks for the system as two equations | none | n/a |  | pass |
 
 ## Answer-leak guard
 

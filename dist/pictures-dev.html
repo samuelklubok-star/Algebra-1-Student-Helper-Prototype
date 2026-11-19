@@ -2056,6 +2056,27 @@ html { scrollbar-gutter: stable; }
     return { parts: parts, conns: conns };
   }
 
+  // A system's two equations joined by the Spanish "y" ("y = 2x + 1 y x + y = 7", the answer "x = 2 y y = 5"): the
+  // text with a comma in place of that "y", else null. Only at the one "y" with a whole equation on each side (no
+  // sign at the cut, each piece read as a comparison), so the letter y in "x + y = 7" or "x = 2 y = 5" is kept.
+  function systemSpanishAnd(s) {
+    if (!/\sy\s/.test(s) || /[,;]|\sand\s/.test(s)) return null;
+    var whole = function (q) {
+      if (!q || !HAS_COMP.test(q) || /[=<>+\-*\/^(]$/.test(q) || /^[=<>+*\/^)]/.test(q)) return false;
+      var L = parseNormalized(q);
+      return !L.error && L.kind === 'statement' && !L.special && L.parts.length === 1;
+    };
+    var found = null;
+    for (var k = 1; k < s.length - 1; k++) {
+      if (s.charAt(k) !== 'y' || !/\s/.test(s.charAt(k - 1)) || !/\s/.test(s.charAt(k + 1))) continue;
+      var a = s.slice(0, k).trim(), b = s.slice(k + 1).trim();
+      if (!whole(a) || !whole(b)) continue;
+      if (found) return null;   // two places it could be cut: not guessed
+      found = a + ', ' + b;
+    }
+    return found;
+  }
+
   function parseNormalized(s, dv, letters) {
     if (SPECIAL_NONE.test(s)) return special(false, 'no solution');
     if (SPECIAL_ALL.test(s)) return special(true, 'all real numbers');
@@ -3037,6 +3058,11 @@ html { scrollbar-gutter: stable; }
       }
     }
     var L = parseLine(body);
+    // "Resuelve el sistema: y = 2x + 1 y x + y = 7": the Spanish "y" between the two equations of a system
+    if (!(L.kind === 'statement' && L.parts.length >= 2)) {
+      var syB = systemSpanishAnd(normalize(body)), Ly = syB ? parseLine(syB) : null;
+      if (Ly && !Ly.error && Ly.kind === 'statement' && Ly.parts.length >= 2 && Ly.vars.length === 2) { L = Ly; body = syB; }
+    }
     if (L.kind === 'empty') return withMsg({ ok: false, error: 'empty' }, 'problem-empty');
     if (hasNeq(L)) L = err('neq');   // answer lines may use ≠; a problem may not
     if (L.error) {
@@ -3050,6 +3076,9 @@ html { scrollbar-gutter: stable; }
     // checked exactly like any other expression's (the same value, then one simple number to finish).
     var numeric = L.vars.length === 0 && L.kind === 'expr' && verb !== 'solve' && verb !== 'factor';
     if (L.vars.length === 0 && !numeric) return withMsg({ ok: false, error: 'no-variable' }, 'problem-no-variable');
+    // one chain with two "=" and two letters (y = 2x + 1 = 7 − x): a system written as one line; say how to write one
+    if (L.vars.length === 2 && L.kind === 'statement' && L.parts.length === 1 && L.parts[0].ops.length >= 2 &&
+        L.parts[0].ops.every(function (o) { return o === '='; })) return withMsg({ ok: false, error: 'system' }, 'problem-system');
     if (L.vars.length > 1) return withMsg({ ok: false, error: 'many-variables' }, 'problem-many-variables');
     var v = numeric ? (evaluate ? evaluate.variable : 'x') : L.vars[0];
     var P = { ok: true, raw: text0, body: body, normalized: L.normalized, variable: v, verb: verb };
@@ -6028,6 +6057,9 @@ html { scrollbar-gutter: stable; }
     if (sp && sp[1] !== sp[3] && names.length === 2 && names.indexOf(sp[1]) >= 0 && names.indexOf(sp[3]) >= 0) {
       s = sp[1] + ' = ' + sp[2] + ', ' + sp[3] + ' = ' + sp[4];
     }
+    // "x = 2 y y = 5": the Spanish "y" between two equations
+    var sy = systemSpanishAnd(s);
+    if (sy) s = sy;
     var L = parseNormalized(s);
     if (L.error) return L;
     // ≠ is read only on a line of numbers (3 ≠ −1), as a side calculation or false arithmetic
