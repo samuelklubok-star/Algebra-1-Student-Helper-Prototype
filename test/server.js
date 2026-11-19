@@ -164,6 +164,10 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
   // ---------------------------------------------------------------- bad requests
   await withServer({ client: mockClient() }, async (base) => {
     ok('unknown task: 400', (await post(base, { task: 'essay', prompt: PROMPT })).body.error === 'unknown_task');
+    for (const task of ['constructor', 'toString', 'hasOwnProperty', '__proto__']) {   // Object's own keys are no task (review 7-5)
+      const r = await post(base, { task, prompt: PROMPT });
+      ok('unknown task: "' + task + '" is 400 unknown_task', r.status === 400 && r.body && r.body.error === 'unknown_task', r);
+    }
     ok('missing prompt: 400', (await post(base, { task: 'hint' })).status === 400);
     ok('prompt too long: 413', (await post(base, { task: 'hint', prompt: 'x'.repeat(12001) })).status === 413);
     ok('body that is not JSON: 400', (await post(base, null, '{nope')).status === 400);
@@ -176,6 +180,8 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
     ok('log: a prompt too long is logged as 413 with its task', last().status === 413 && last().task === 'hint', last());
     await post(base, { task: 'hint' });
     ok('log: a missing prompt is logged as 400', last().status === 400, last());
+    await post(base, { task: 'hasOwnProperty', prompt: PROMPT });
+    ok('log: a task that is not one is logged with no task', last().status === 400 && last().task === null, last());
     let n = logs.length;
     ok('log: POST / is 405 and logged', (await fetch(base + '/', { method: 'POST' })).status === 405 && logs.length === n + 1 && last().status === 405 && last().path === '/', last());
     n = logs.length;

@@ -94,9 +94,14 @@ function parseJsonReply(text) {
   } catch (e) { return null; }
 }
 
+// The task's settings, or null: only the tasks named in TASKS, never a key every object has ("constructor", "toString").
+function taskSpec(task) {
+  return typeof task === 'string' && Object.prototype.hasOwnProperty.call(TASKS, task) ? TASKS[task] : null;
+}
+
 function validate(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return 'bad_request';
-  const spec = TASKS[body.task];
+  const spec = taskSpec(body.task);
   if (!spec) return 'unknown_task';
   if (typeof body.prompt !== 'string' || !body.prompt.trim()) return 'bad_request';
   if (body.prompt.length > MAX_PROMPT_CHARS) return 'prompt_too_long';
@@ -263,7 +268,7 @@ function createServer(options) {
   }
 
   async function coach(body) {
-    const spec = TASKS[body.task];
+    const spec = taskSpec(body.task);
     const model = o.models[spec.tier];
     const content = [];
     if (body.image) content.push({ type: 'image', source: { type: 'base64', media_type: body.image.mediaType, data: body.image.data } });
@@ -356,7 +361,7 @@ function createServer(options) {
       send(res, big ? 413 : 400, { error: big ? 'too_large' : 'bad_request' }); done(big ? 413 : 400); return;
     }
     const bad = validate(body);
-    if (bad) { const status = bad === 'prompt_too_long' ? 413 : 400; send(res, status, { error: bad }); done(status, body && TASKS[body.task] ? body.task : null); return; }
+    if (bad) { const status = bad === 'prompt_too_long' ? 413 : 400; send(res, status, { error: bad }); done(status, body && taskSpec(body.task) ? body.task : null); return; }
 
     const out = await coach(body);
     send(res, out.status, out.body);
