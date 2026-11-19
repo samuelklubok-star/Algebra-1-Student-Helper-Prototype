@@ -6995,6 +6995,24 @@ async function fixes2026A11y(browser) {
 
 // look: one block per fix of the "look" group (E2E_ONLY=fixes-look runs it alone)
 async function fixes2026Look(browser) {
+  // fix 1a-1: "Practice this skill" opens one problem with the pool closed and lands the student on the sheet
+  for (const vp of [{ width: 320, height: 568 }, { width: 568, height: 320 }, { width: 1280, height: 800 }]) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: vp });
+    await treeOpen(page, 'found-integer-add-sub');
+    await page.click('#tree-details .tree-practice');
+    await page.waitForFunction(() => !document.getElementById('view-practice').hidden);
+    await page.waitForTimeout(100);
+    const v = await page.evaluate(() => {
+      const sel = document.querySelector('.problem-btn[aria-pressed="true"]'), more = document.getElementById('more-practice');
+      const wt = document.getElementById('work-title').getBoundingClientRect();
+      return { pool: document.querySelectorAll('.problem-btn--pool').length, sel: sel ? sel.dataset.id : null, selPool: !!(sel && sel.classList.contains('problem-btn--pool')),
+        more: more ? more.getAttribute('aria-expanded') : null, workTop: wt.top, innerH: innerHeight, docH: document.documentElement.scrollHeight, sideways: document.documentElement.scrollWidth > innerWidth };
+    });
+    ok('fix 1a-1 (' + vp.width + 'x' + vp.height + '): "Practice this skill" lists only the opened pool problem, the pool closed ("More practice"), the page short', v.sel && v.pool <= 1 && (!v.selPool || v.pool === 1) && v.more !== 'true' && v.docH < 6000 && !v.sideways, JSON.stringify(v));
+    ok('fix 1a-1 (' + vp.width + 'x' + vp.height + '): the student lands on "Show your work" (its title at the top of the screen)', v.workTop >= -1 && v.workTop < v.innerH / 2, JSON.stringify(v));
+    ok('fix 1a-1 (' + vp.width + 'x' + vp.height + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)

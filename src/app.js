@@ -536,10 +536,10 @@
     if (state.topic === 'custom') { renderOwnBox(body); return; }   // "My own problem" (Part B)
     var list = h('div', { class: 'problems', role: 'tabpanel', 'aria-labelledby': 'tab-' + state.topic });
     // the hand-written problems of the topic, then the generated pool (section 5) behind "More practice"; the pool shows
-    // when the student opened it, or when the problem being worked on is one of them (opened from the skill tree)
+    // only when the student opened it (a pool problem the page opened itself, from the skill tree or a review, stays in
+    // the closed list alone: hundreds of buttons would push the sheet screens away)
     var all = D.problems.filter(function (p) { return p.topic === state.topic; }), poolHere = all.filter(function (p) { return p.pool; });
-    var working = poolHere.some(function (p) { return p.id === state.problemId; });
-    var open = state.morePractice[state.topic] != null ? !!state.morePractice[state.topic] : working;
+    var open = !!state.morePractice[state.topic];
     all.forEach(function (p) {
       if (p.pool && !open && p.id !== state.problemId) return;   // closed: only the pool problem being worked on stays
       list.appendChild(h('button', {
@@ -4475,7 +4475,7 @@
     if (next) {
       selectTopic(practice(next).topic);
       selectProblem(next);
-      $('pick-title').scrollIntoView({ block: 'start' });
+      $('work-title').scrollIntoView({ block: 'start' });   // the student lands on the problem they asked for
       return;
     }
     var ex = practice(v.problems[0]);

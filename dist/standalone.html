@@ -29771,8 +29771,7 @@ StepCheckBoot.add("app.js", (function () {
     if (state.topic === 'custom') { renderOwnBox(body); return; }
     var list = h('div', { class: 'problems', role: 'tabpanel', 'aria-labelledby': 'tab-' + state.topic });
     var all = D.problems.filter(function (p) { return p.topic === state.topic; }), poolHere = all.filter(function (p) { return p.pool; });
-    var working = poolHere.some(function (p) { return p.id === state.problemId; });
-    var open = state.morePractice[state.topic] != null ? !!state.morePractice[state.topic] : working;
+    var open = !!state.morePractice[state.topic];
     all.forEach(function (p) {
       if (p.pool && !open && p.id !== state.problemId) return;
       list.appendChild(h('button', {
@@ -33194,7 +33193,7 @@ StepCheckBoot.add("app.js", (function () {
     if (next) {
       selectTopic(practice(next).topic);
       selectProblem(next);
-      $('pick-title').scrollIntoView({ block: 'start' });
+      $('work-title').scrollIntoView({ block: 'start' });
       return;
     }
     var ex = practice(v.problems[0]);
