@@ -335,6 +335,11 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-student .te-skill__status, .te-student .te-skill__progress, .te-student .te-chip, .te-student .te-tag, .te-student .te-badge { font-size: .78rem; }
 .te-student .te-card { font-size: .82rem; }
 .te-student .te-skill { min-height: 44px; }
+/* a one-column climb (a phone): each skill takes the width, so its name is at body size and its status close to it */
+@container (max-width: 520px) {
+  .te-student .te-skill { font-size: 1rem; }
+  .te-student .te-skill__status, .te-student .te-skill__progress { font-size: .9rem; }
+}
 @media (forced-colors: active) {
   .te-rocket__body { fill: CanvasText; stroke: CanvasText; }
   .te-rocket__fins, .te-rocket__window { stroke: CanvasText; }

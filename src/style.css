@@ -645,6 +645,10 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   .hint { grid-template-columns: minmax(0, 1fr); }
   .hint-text, .hint-src, .example { grid-column: 1; }
   .hint-tag { padding-top: 0; }
+  /* the small words that say where the student is are read on a phone too: which hint, from where, which line */
+  .hint-tag, .hint-src { font-size: .85rem; }
+  .num { font-size: .95rem; }
+  .chip, .hud-rocket__next { font-size: .9rem; }
 }
 
 /* section 1 in forced colors: the mark keeps a visible outline */

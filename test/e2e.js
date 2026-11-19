@@ -7165,6 +7165,39 @@ async function fixes2026Look(browser) {
       await ctx.close();
     }
   }
+  // fix 11-11: on a phone the small words that orient a student are bigger: a hint's tag and source, the line numbers,
+  // the session chips, the rocket's next lines, and on a one-column climb each skill's name (body size) and status
+  for (const o of [{ vp: { width: 320, height: 568 } }, { vp: { width: 360, height: 740 }, dark: true }, { vp: { width: 360, height: 740 }, forced: true }, { vp: { width: 568, height: 320 } }, { vp: { width: 768, height: 1024 } }, { vp: { width: 1280, height: 800 } }]) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: o.vp, dark: o.dark, forced: o.forced });
+    await page.click('#btn-check');
+    await page.click('[data-fk="pm-hint"]'); await page.waitForSelector('[data-fk="hint-1"]');
+    const px = (sel) => page.evaluate((sel) => { const e = document.querySelector(sel); return e ? parseFloat(getComputedStyle(e).fontSize) : null; }, sel);
+    const sheet = await page.evaluate(() => {
+      const chip = document.createElement('span'); chip.className = 'chip'; chip.textContent = '3 checks'; document.body.appendChild(chip);
+      const fs = (e) => (e ? parseFloat(getComputedStyle(e).fontSize) : null), num = document.querySelector('#lines .num');
+      const out = { phone: matchMedia('(max-width: 30rem)').matches, tag: fs(document.querySelector('[data-fk="hint-1"] .hint-tag')), src: fs(document.querySelector('[data-fk="hint-1"] .hint-src')), num: fs(num), numFits: num ? num.scrollWidth <= num.clientWidth + 1 : null, chip: fs(chip), sideways: document.documentElement.scrollWidth > innerWidth };
+      chip.remove(); return out;
+    });
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#hud-rocket-next');
+    const rocket = await px('#hud-rocket-next');
+    await treeShow(page, 'found-integer-add-sub');
+    const climb = await page.evaluate(() => {
+      const nodes = Array.from(document.querySelectorAll('#tree-explorer .te-skill')).filter((b) => b.getClientRects().length), row = nodes[0] && nodes[0].closest('.te-row__nodes');
+      const lefts = new Set(nodes.map((b) => Math.round(b.getBoundingClientRect().left)));
+      return { n: nodes.length, oneCol: lefts.size === 1, name: Math.min(...nodes.map((b) => parseFloat(getComputedStyle(b.querySelector('.te-skill__name')).fontSize))),
+        status: Math.min(...nodes.map((b) => b.querySelector('.te-skill__status')).filter(Boolean).map((s) => parseFloat(getComputedStyle(s).fontSize))),
+        over: nodes.filter((b) => b.scrollWidth > b.clientWidth + 1).length, sideways: document.documentElement.scrollWidth > innerWidth, rowW: row ? Math.round(row.getBoundingClientRect().width) : 0 };
+    });
+    const name = 'fix 11-11 (' + o.vp.width + 'x' + o.vp.height + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
+    const v = JSON.stringify({ sheet, rocket, climb });
+    if (sheet.phone) ok(name + ': on a phone the hint\'s tag and source, the line numbers, the chips and the rocket\'s next lines are at least 13.6 px (numbers 15.2 px, fitting their gutter)', sheet.tag >= 13.6 && sheet.src >= 13.6 && sheet.num >= 15.2 && sheet.numFits && sheet.chip >= 14.4 && rocket >= 14.4 && !sheet.sideways, v);
+    else ok(name + ': wider than a phone those words keep their size', sheet.tag === 12 && sheet.num === 13.6 && sheet.chip === 13.6 && !sheet.sideways, v);
+    if (climb.oneCol) ok(name + ': the one-column climb gives each skill\'s name 16 px and its status at least 14.4 px, nothing spilling out', climb.n > 5 && climb.name >= 16 && climb.status >= 14.4 && climb.over === 0 && !climb.sideways, v);
+    else ok(name + ': a climb of several columns keeps its size and spills nothing', climb.n > 5 && climb.name < 16 && climb.over === 0 && !climb.sideways, v);
+    ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)
