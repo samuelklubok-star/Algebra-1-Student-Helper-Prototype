@@ -7049,6 +7049,19 @@ async function fixes2026Words(browser) {
     const ex3 = await page.$eval('[data-fk="hint-3"]', (e) => e.textContent);
     ok('fix 4d-2: in Spanish the full solution of a quadratic reads "x + 5 = 0 o x − 2 = 0" and "x = −5 o x = 2", and hint 3\'s example has no "or"',
       sol5.some((l) => /= 0 o x/.test(l)) && sol5.some((l) => /x = −5 o x = 2/.test(l)) && sol5.every((l) => !/\bor\b/.test(l)) && !/\bor\b/.test(ex3), JSON.stringify(sol5) + ' | ' + ex3.slice(0, 200));
+    // fix 9b-8: small Spanish wordings: the fraction hint asks "¿Por cuál?" (not "¿por qué?", "why?"), and five more
+    await customProblem(page, 'Simplifica (2/3) ÷ (4/9)');
+    await page.fill('#line-0', '(2/3) · (4/9)');
+    await page.click('#btn-check');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+    await page.waitForSelector('[data-fk="hint-1"]');
+    const fh = await page.$eval('[data-fk="hint-1"]', (e) => e.textContent);
+    const E8 = require('../src/strings.js').es;
+    const small = { iqr: E8.mistakes['iqr-vs-range'][2], strip: E8['strip-go'], mix: E8['rg-mix-note'], varied: E8['tree-need-varied-move'], exm: E8['exm-src'], ineq: E8.mistakes['inequality-flip'][2] };
+    ok('fix 9b-8: the Spanish fraction hint asks "¿Por cuál?", and the IQR nudge, the strip button, the Regents note, the varied-move line, the example source and the inequality hint read right',
+      /multiplicar por otra\. ¿Por cuál\?/.test(fh) && !/¿por qué\?/.test(fh) && /en lugar de restar el mínimo del máximo/.test(small.iqr) && small.strip === 'Ábrela en tu árbol' &&
+      small.mix === 'Esto agrega temas que todavía no has terminado.' && /^Resuelve uno más/.test(small.varied) && /revisor de matemáticas$/.test(small.exm) && !/verificador/.test(small.exm) &&
+      !/haga verdadera/.test(small.ineq), fh + ' | ' + JSON.stringify(small));
     ok('fix words (es): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -11446,7 +11459,7 @@ let browser;
         await page.click('#btn-clear');
         await typeLines(page, prob('lin-1').solution);
         const st = await strip(page);
-        ok('on your tree, Spanish on a phone: the strip in Spanish, inside 390 px, no sideways scroll', st.text === ES_SKILLS['lin-distribute'].name + ': 1 de 3 resueltos por tu cuenta.' && st.btn === 'Ábrelo en tu árbol' && st.h > 0 && st.right <= 390 &&
+        ok('on your tree, Spanish on a phone: the strip in Spanish, inside 390 px, no sideways scroll', st.text === ES_SKILLS['lin-distribute'].name + ': 1 de 3 resueltos por tu cuenta.' && st.btn === 'Ábrela en tu árbol' && st.h > 0 && st.right <= 390 &&
           await page.evaluate(() => document.documentElement.scrollWidth <= 390), JSON.stringify(st));
         await page.click('.problem-btn[data-id="lin-2"]');
         await typeLines(page, prob('lin-2').sample);
