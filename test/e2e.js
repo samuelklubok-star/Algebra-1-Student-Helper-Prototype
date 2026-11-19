@@ -1944,7 +1944,7 @@ async function handoffShortChecks(browser) {
   ok('short card: "Details" is a native <details> that starts closed, its summary at least 44 px tall', !!v.details && v.details.tag === 'DETAILS' && v.details.open === false && v.details.summary === 'Details' && v.details.summaryH >= 44, JSON.stringify(v.details));
   const foc = v.items.find((x) => x.kind === 'focus');
   ok('short card: with no flagged skill, the one skill is the check-up\'s first Start here skill, with its reason and one move', !!foc && foc.source === 'checkup' && !!v.firstStart && foc.focus === v.firstStart &&
-    foc.text.startsWith('Needs you most: ' + SK(v.firstStart) + ' — where the check-up starts (') && / — try: [a-z0-9]/.test(foc.text), JSON.stringify(foc) + ' / ' + v.firstStart);
+    foc.text.startsWith('Needs you most: ' + SK(v.firstStart) + ' Why: where the check-up starts (') && / Try: [a-z0-9]/.test(foc.text), JSON.stringify(foc) + ' / ' + v.firstStart);
   ok('short card: the full check-up row and the line to copy are inside Details, out of sight while it is closed', v.checkupIn && v.copyIn && !v.copyShown && !v.rowsShown && /^Starting point: .+; also: .+; answered right, recheck another day: /.test(v.copy), JSON.stringify({ in: [v.checkupIn, v.copyIn], shown: [v.copyShown, v.rowsShown], copy: v.copy }));
   ok('short card: the words the full card had are all still on the card or under Details', ['Finished alone: 0. With help: 0.', 'Recheck on paper another day:', 'Check-up', 'Checked: answered right:', 'Credited from a right answer:', 'Starting at:', 'To copy onto a group sheet:', 'This visit only; nothing here is stored or sent'].every((w) => v.text.includes(w)), v.text);
   const rc = v.items.find((x) => x.kind === 'recheck');
@@ -1990,7 +1990,7 @@ async function handoffShortChecks(browser) {
   const rep = v && v.items.find((x) => x.kind === 'repeats'), foc2 = v && v.items.find((x) => x.kind === 'focus');
   ok('short card: the same slip twice: "Came up twice or more: <label> (2 times; fixed alone 0)."', !!rep && rep.text === 'Came up twice or more: ' + capLabel + ' (2 times; fixed alone 0).', JSON.stringify(rep));
   ok('short card: a flagged skill is now the one that most needs the teacher (before the check-up\'s Start here), with its flag in words and its move', !!foc2 && foc2.source === 'flagged' && foc2.focus === 'lin-distribute' &&
-    foc2.text.startsWith('Needs you most: ' + SK('lin-distribute') + ' — ') && foc2.text.includes('a prerequisite gap (a foundation skill)') && foc2.text.includes(' — try: '), JSON.stringify(foc2));
+    foc2.text.startsWith('Needs you most: ' + SK('lin-distribute') + ' Why: ') && foc2.text.includes('a prerequisite gap (a foundation skill)') && foc2.text.includes(' Try: '), JSON.stringify(foc2));
   ok('short card, 320 px, every item that can show today: still five or fewer, in order, and Details stayed open through the redraws', v.items.length <= 5 && v.items.map((x) => x.kind).join() === 'finished,focus,repeats,recheck' && v.details.open && v.copyShown &&
     v.pageW <= v.winW && v.right <= v.winW, JSON.stringify({ kinds: v.items.map((x) => x.kind), d: v.details, pageW: v.pageW, right: v.right }));
   ok('short card: the card has none of the typed problems or lines', !/[=]|−3x|−4x|\d{4}-\d{2}-\d{2}/.test(v.text), v.text.slice(0, 300));
@@ -7229,6 +7229,37 @@ async function fixes2026Teachers(browser) {
     ok('12-16: no "redo one line aloud" and no "(missed on …)" on the check-up card', !/redo one line aloud/.test(v.card) && !/\(missed on /.test(v.card), v.card.slice(0, 900));
     ok('12-16: each missed starting point says why in words a teacher can use and suggests a paper question or the prerequisite', v.missed.every((t) => /\((the check-up stepped down here after a miss on .+|missed on the check-up)\) — try: (ask one question on this skill on paper, then teach from where it breaks|go one skill down the tree: practice the prerequisite first)$/.test(t)), JSON.stringify(v.missed));
     ok('12-16: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 12-17: on a 320 px phone the closed card's "Needs you most" is three short lines with bold labels (the skill, Why,
+  // Try), not one long sentence, and the whole closed card fits the screen with Close on it
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 320, height: 568 } });
+    const own = async (text, line) => {
+      await page.click('#tab-custom');
+      await page.fill('#custom-problem', text);
+      await page.click('#own-use');
+      await page.waitForSelector('#own-box[data-stage="confirm"]');
+      await page.click('#own-use');
+      await page.fill('#line-0', line);
+      await page.click('#btn-check');
+      await page.waitForSelector('#row-0.is-wrong');
+    };
+    await own('Solve −3(x − 5) = 9', '−3x − 15 = 9');
+    await page.click('#btn-clear');
+    await page.evaluate(() => { const b = document.getElementById('own-change') || null; if (b) b.click(); });
+    await own('Solve −4(x − 2) = 12', '−4x − 8 = 12');
+    await page.click('#ho-show');
+    const v = await page.evaluate(() => {
+      const c = document.getElementById('ho-card'), f = c.querySelector('.ho-short li[data-item="focus"]'), close = Array.from(c.querySelectorAll('button')).find((b) => /Close/.test(b.textContent));
+      const lines = f ? Array.from(f.querySelectorAll('.ho-line')).map((x) => ({ label: (x.querySelector('strong') || {}).textContent, text: x.textContent, rows: Math.round(x.getBoundingClientRect().height / parseFloat(getComputedStyle(x).lineHeight || '20')) })) : [];
+      const top = c.getBoundingClientRect().top, cb = close ? close.getBoundingClientRect().bottom : 1e9;
+      return { items: c.querySelectorAll('.ho-short > li').length, text: f ? f.textContent : '', lines: lines, span: Math.round(cb - top), closeH: close ? Math.round(close.getBoundingClientRect().height) : 0, win: innerHeight, docW: document.documentElement.scrollWidth };
+    });
+    ok('12-17: "Needs you most" is three lines with bold labels: Needs you most, Why, Try', v.lines.length === 3 && v.lines.map((x) => x.label).join('|') === 'Needs you most:|Why:|Try:', JSON.stringify(v.lines));
+    ok('12-17: still five items or fewer, and read as one sentence-like item ("Needs you most: … Why: … Try: …")', v.items <= 5 && /^Needs you most: .+ Why: .+ Try: .+$/.test(v.text), JSON.stringify([v.items, v.text]));
+    ok('12-17: at 320 px the closed card, from its top to Close, fits on the 568 px screen', v.span <= v.win && v.docW <= 320, JSON.stringify({ span: v.span, win: v.win, docW: v.docW }));
+    ok('12-17: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
 }

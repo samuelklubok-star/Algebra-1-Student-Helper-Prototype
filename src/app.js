@@ -5425,7 +5425,13 @@
       var F = S.focus, row = null;
       d.rows.forEach(function (r) { if (!row && r.id === F.id) row = r; });
       var whyWords = F.source === 'flagged' ? (row ? hoFlagWords(row).join(', ') : F.flags.join(', ')) : 'where the check-up starts ' + hoWhy(F);
-      item('focus', 'Needs you most: ' + skillNameEn(F.id) + ' — ' + whyWords + ' — try: ' + hoMoveWords(F.move), null, { 'data-focus': F.id, 'data-source': F.source });
+      // three short lines with bold labels, so the item stays short on a phone (review finding 12-17)
+      item('focus', '', null, { 'data-focus': F.id, 'data-source': F.source });
+      var fli = ul.lastChild;
+      [['Needs you most:', skillNameEn(F.id)], ['Why:', whyWords], ['Try:', hoMoveWords(F.move)]].forEach(function (p, i) {
+        if (i) fli.appendChild(document.createTextNode(' '));
+        fli.appendChild(h('span', { class: 'ho-line' }, h('strong', { text: p[0] }), ' ' + p[1]));
+      });
     }
     // 4. mistakes that came up twice or more (the threshold: handoff.short.repeatMistake.times)
     if (S.repeats.length) {

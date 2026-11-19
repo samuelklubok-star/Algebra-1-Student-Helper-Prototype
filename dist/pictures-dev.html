@@ -670,6 +670,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .ho-short { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
 .ho-short li { overflow-wrap: anywhere; }
 .ho-short li[data-item="focus"] { border-left: 4px solid var(--pen); padding-left: .5rem; }
+.ho-short .ho-line { display: block; }
+/* on a phone the card is held up to a teacher: less padding, so the lines wrap less (review finding 12-17) */
+@media (max-width: 30rem) { .ho-card { padding: .5rem .65rem; gap: .25rem; } .ho-short { gap: .25rem; } .ho-short li[data-item="focus"] { padding-left: .4rem; border-left-width: 3px; } }
 .ho-details { border-top: 1px solid var(--rule); }
 .ho-details > summary { min-height: 44px; box-sizing: border-box; padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--ink); }
 .ho-details > * + * { margin-top: .45rem; }

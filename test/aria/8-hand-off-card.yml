@@ -2,7 +2,13 @@
   - heading "For your teacher" [level=3]
   - list:
     - listitem: "Finished alone: 1. With help: 0."
-    - listitem: "Needs you most: Solve a linear equation that needs the distributive property — a prerequisite gap (a foundation skill): Distribute a negative number over a sum or difference — try: a 2-minute warm-up on the foundation skill, then back to this one"
+    - listitem:
+      - strong: "Needs you most:"
+      - text: Solve a linear equation that needs the distributive property
+      - strong: "Why:"
+      - text: "a prerequisite gap (a foundation skill): Distribute a negative number over a sum or difference"
+      - strong: "Try:"
+      - text: a 2-minute warm-up on the foundation skill, then back to this one
     - listitem: "Came up twice or more: Sign error with a negative and parentheses (2 times; fixed alone 0)."
     - listitem: "Recheck on paper another day: Add and subtract integers; Multiply and divide integers (credited, not asked); Plot and read points on a number line and the coordinate plane; and 10 more under Details."
   - group: Details

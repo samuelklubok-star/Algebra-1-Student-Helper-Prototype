@@ -664,6 +664,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .ho-short { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
 .ho-short li { overflow-wrap: anywhere; }
 .ho-short li[data-item="focus"] { border-left: 4px solid var(--pen); padding-left: .5rem; }
+.ho-short .ho-line { display: block; }
+/* on a phone the card is held up to a teacher: less padding, so the lines wrap less (review finding 12-17) */
+@media (max-width: 30rem) { .ho-card { padding: .5rem .65rem; gap: .25rem; } .ho-short { gap: .25rem; } .ho-short li[data-item="focus"] { padding-left: .4rem; border-left-width: 3px; } }
 .ho-details { border-top: 1px solid var(--rule); }
 .ho-details > summary { min-height: 44px; box-sizing: border-box; padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--ink); }
 .ho-details > * + * { margin-top: .45rem; }
@@ -34030,7 +34033,12 @@ StepCheckBoot.add("app.js", (function () {
       var F = S.focus, row = null;
       d.rows.forEach(function (r) { if (!row && r.id === F.id) row = r; });
       var whyWords = F.source === 'flagged' ? (row ? hoFlagWords(row).join(', ') : F.flags.join(', ')) : 'where the check-up starts ' + hoWhy(F);
-      item('focus', 'Needs you most: ' + skillNameEn(F.id) + ' — ' + whyWords + ' — try: ' + hoMoveWords(F.move), null, { 'data-focus': F.id, 'data-source': F.source });
+      item('focus', '', null, { 'data-focus': F.id, 'data-source': F.source });
+      var fli = ul.lastChild;
+      [['Needs you most:', skillNameEn(F.id)], ['Why:', whyWords], ['Try:', hoMoveWords(F.move)]].forEach(function (p, i) {
+        if (i) fli.appendChild(document.createTextNode(' '));
+        fli.appendChild(h('span', { class: 'ho-line' }, h('strong', { text: p[0] }), ' ' + p[1]));
+      });
     }
     if (S.repeats.length) {
       item('repeats', 'Came up ' + (times === 2 ? 'twice' : times + ' times') + ' or more: ' + S.repeats.map(function (m) { return cap(D.mistakeById(m.id).label) + ' (' + m.n + ' times; fixed alone ' + m.alone + ')'; }).join(', ') +
