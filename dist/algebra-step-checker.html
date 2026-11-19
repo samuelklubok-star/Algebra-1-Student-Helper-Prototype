@@ -5051,6 +5051,20 @@ StepCheckBoot.add("engine.js", (function () {
     return hit;
   }
 
+  function letterFactors(node, v) {
+    var count = 0, ok = true;
+    var walk = function (n) {
+      n = strip(n);
+      if (!ok || !n) { ok = false; return; }
+      if (n.isOperatorNode && n.fn === 'multiply') { n.args.forEach(walk); return; }
+      if (n.isSymbolNode && n.name === v) { count++; return; }
+      if (n.isConstantNode && typeof n.value === 'number') return;
+      ok = false;
+    };
+    try { walk(node); } catch (e) { ok = false; }
+    return ok && count > 1 ? count : 0;
+  }
+
   function diagnoseShape(P, prev, W) {
     var v = P.variable, tags = [], facts = {};
     if (P.kind === 'expr') {
@@ -5077,6 +5091,8 @@ StepCheckBoot.add("engine.js", (function () {
         if (combinedUnlike(pc, wc)) tags.push('combined-unlike');
         if (wc.length !== pc.length) tags.push('degree-changed');
         if (nz(pc) === 1 && nz(wc) === 1 && pc.length !== wc.length && near(pc[pc.length - 1], wc[wc.length - 1])) tags.push('exponent');
+        else if (nz(pc) === 1 && nz(wc) === 1 && wc.length === 2 && pc.length > 2 && letterFactors(pe.node, v) === pc.length - 1 &&
+                 near(wc[1], pc[pc.length - 1] * (pc.length - 1), 1e-9)) tags.push('exponent');
         try {
           var lt = likeTermsClues(pe, wc);
           lt.tags.forEach(function (t) { if (tags.indexOf(t) < 0) tags.unshift(t); });

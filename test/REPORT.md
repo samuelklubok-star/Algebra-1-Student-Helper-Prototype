@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1335
-  First wrong step found in the right place: 1335/1335 (100%)
-  Finished / unfinished state correct: 1335/1335 (100%)
-  Mistake type detected (where specified): 467/467 (100%)
-  Cases fully passing: 1335/1335 (100%)
+Step cases: 1338
+  First wrong step found in the right place: 1338/1338 (100%)
+  Finished / unfinished state correct: 1338/1338 (100%)
+  Mistake type detected (where specified): 470/470 (100%)
+  Cases fully passing: 1338/1338 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -50,6 +50,9 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RS24 | expression | (x + 3)² with one middle term instead of two | line 1 | line 1 (wrong) | missing-middle-term | pass |
 | RS25 | quadratic | guard: another wrong quadratic line on (x + 4)² = 25 is not called square-binomial | line 1 | line 1 (wrong) |  | pass |
 | RS26 | expression | guard: a middle term that is not exactly half is not named | line 1 | line 1 (wrong) |  | pass |
+| RS27 | expression | x · x written as 2x (the x's added, not multiplied) | line 1 | line 1 (wrong) | degree-changed, exponent | pass |
+| RS28 | expression | x · x · x written as 3x | line 1 | line 1 (wrong) | degree-changed, exponent | pass |
+| RS29 | expression | guard: 2x² written as 4x is not called an exponent slip (no x · x written) | line 1 | line 1 (wrong) | degree-changed | pass |
 | L01 | linear | distribute first | none | none (complete) |  | pass |
 | L02 | linear | divide first (different valid order) | none | none (complete) |  | pass |
 | L03 | linear | distributed to the first term only | line 1 | line 1 (wrong) | distribute-partial | pass |

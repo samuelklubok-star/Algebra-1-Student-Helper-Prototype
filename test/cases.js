@@ -52,6 +52,9 @@ module.exports = {
     { id: 'RS24', group: 'expression', note: '(x + 3)² with one middle term instead of two', problem: 'Simplify (x + 3)^2', lines: ['x^2 + 3x + 9'], expect: { firstWrong: 0, state: 'wrong', tags: ['missing-middle-term'], mistake: 'square-binomial' } },
     { id: 'RS25', group: 'quadratic', note: 'guard: another wrong quadratic line on (x + 4)² = 25 is not called square-binomial', problem: 'Solve (x + 4)^2 = 25', lines: ['x^2 + 8x + 16 = 5'], expect: { firstWrong: 0, state: 'wrong', notTags: ['missing-middle-term'] } },
     { id: 'RS26', group: 'expression', note: 'guard: a middle term that is not exactly half is not named', problem: 'Simplify (x + 3)^2', lines: ['x^2 + 4x + 9'], expect: { firstWrong: 0, state: 'wrong', notTags: ['missing-middle-term'] } },
+    { id: 'RS27', group: 'expression', note: 'x · x written as 2x (the x\'s added, not multiplied)', problem: 'Simplify x * x', lines: ['2x'], expect: { firstWrong: 0, state: 'wrong', tags: ['exponent'], mistake: 'exponent-rules' } },
+    { id: 'RS28', group: 'expression', note: 'x · x · x written as 3x', problem: 'Simplify x · x · x', lines: ['3x'], expect: { firstWrong: 0, state: 'wrong', tags: ['exponent'], mistake: 'exponent-rules' } },
+    { id: 'RS29', group: 'expression', note: 'guard: 2x² written as 4x is not called an exponent slip (no x · x written)', problem: 'Simplify 2x^2', lines: ['4x'], expect: { firstWrong: 0, state: 'wrong', notTags: ['exponent'] } },
     // ---------------------------------------------------------------- linear equations
     { id: 'L01', group: 'linear', note: 'distribute first', problem: 'Solve 2(x + 3) = 14', lines: ['2x + 6 = 14', '2x = 8', 'x = 4'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'L02', group: 'linear', note: 'divide first (different valid order)', problem: 'Solve 2(x + 3) = 14', lines: ['x + 3 = 7', 'x = 4'], expect: { firstWrong: -1, state: 'complete' } },

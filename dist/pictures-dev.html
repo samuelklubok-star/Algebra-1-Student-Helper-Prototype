@@ -5071,6 +5071,22 @@ html { scrollbar-gutter: stable; }
     return hit;
   }
 
+  // How many times the letter v is a factor of a product written with it more than once (x · x, 3x · x · x): 0 for
+  // any other shape, or when a factor is neither the letter nor a plain number.
+  function letterFactors(node, v) {
+    var count = 0, ok = true;
+    var walk = function (n) {
+      n = strip(n);
+      if (!ok || !n) { ok = false; return; }
+      if (n.isOperatorNode && n.fn === 'multiply') { n.args.forEach(walk); return; }
+      if (n.isSymbolNode && n.name === v) { count++; return; }
+      if (n.isConstantNode && typeof n.value === 'number') return;
+      ok = false;
+    };
+    try { walk(node); } catch (e) { ok = false; }
+    return ok && count > 1 ? count : 0;
+  }
+
   function diagnoseShape(P, prev, W) {
     var v = P.variable, tags = [], facts = {};
     if (P.kind === 'expr') {
@@ -5101,6 +5117,10 @@ html { scrollbar-gutter: stable; }
         if (wc.length !== pc.length) tags.push('degree-changed');
         // a single term whose power changed but whose coefficient didn't: x^2*x^3 -> x^6
         if (nz(pc) === 1 && nz(wc) === 1 && pc.length !== wc.length && near(pc[pc.length - 1], wc[wc.length - 1])) tags.push('exponent');
+        // the copies of the letter added instead of multiplied: x · x as 2x, x · x · x as 3x (the line before written
+        // as a product of the letter with itself, so 2x² as 4x is not called this)
+        else if (nz(pc) === 1 && nz(wc) === 1 && wc.length === 2 && pc.length > 2 && letterFactors(pe.node, v) === pc.length - 1 &&
+                 near(wc[1], pc[pc.length - 1] * (pc.length - 1), 1e-9)) tags.push('exponent');
         // clues about the combining step itself (which kind, which written terms), ahead of the shape tags
         try {
           var lt = likeTermsClues(pe, wc);
