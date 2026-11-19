@@ -9312,7 +9312,7 @@
     if (ulog.length) row('Unlock check', ulog.map(function (x) { return (x.stopped ? 'stopped' : x.passed ? 'passed' : 'not yet') + ' (' + x.asked + ' questions, ' + x.misses + ' missed' + (x.gap && !x.passed ? ', gap: ' + skillNameEn(x.gap) : '') + ')'; }).join('; '));
     var hr = hoRow(n.id);   // the hand-off card's flags and move for this node (Part 2, item 1)
     if (hr) { row('Flags', hr.flags.length ? hoFlagWords(hr).join(', ') : 'none'); row('Try', hoMoveWords(hr.suggest)); }
-    var box = h('div', { class: 'tree-review tree-tutor-box', lang: 'en' }, h('h4', { text: 'Tutor view' }), dl);
+    var box = h('div', { class: 'tree-review tree-tutor-box', lang: 'en' }, h('h4', { text: 'Teacher notes' }), dl);
     if (v.status === 'locked' || v.unlocked && v.status !== 'done' && v.status !== 'refresh') {
       box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'tree-unlock', onclick: function () {
         progSend({ type: v.unlocked ? 'relock' : 'unlock', id: n.id });
@@ -9328,7 +9328,7 @@
     el.hidden = !(tree.tutor && progReady());
     if (el.hidden) return;
     var T2 = PG.tutor(tree.cat, tree.prog, today());
-    el.appendChild(h('h3', { text: 'Tutor view: this visit' }));
+    el.appendChild(h('h3', { text: 'Teacher notes: this visit' }));
     var item = function (g) {
       var help = 0;
       Object.keys(g.help).forEach(function (k) { help += g.help[k]; });

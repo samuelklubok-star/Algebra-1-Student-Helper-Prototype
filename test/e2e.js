@@ -7170,6 +7170,25 @@ async function fixes2026Words(browser) {
     ok('fix 1d-19 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 9a-11: one word for the adult (teacher) in what the student reads, and the visit's counts say "This visit:",
+  // so "session" means only "Today's session"
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, lang === 'es' ? { query: '?lang=es' } : {});
+    await page.click('#btn-check');
+    await page.waitForSelector('#session strong');
+    const sum = await text(page, '#session strong');
+    ok('fix 9a-11 (' + lang + '): the visit\'s counts start with "This visit:"', sum === (lang === 'en' ? 'This visit:' : 'Esta visita:'), sum);
+    await page.click('#view-tab-tree');
+    const lab = await page.$eval('#tree-tutor', (el) => el.parentNode.textContent.trim());
+    ok('fix 9a-11 (' + lang + '): the tree\'s switch for the teacher says "Teacher notes", never "tutor" or "session"', /^Teacher notes: /.test(lab) && !/tutor|session/i.test(lab), lab);
+    const STRS = require('../src/strings.js')[lang];
+    // (the Spanish name of the AI coach, "Tutor", is the coach, not the adult: its English twin says "coach")
+    const EN = require('../src/strings.js').en;
+    const tut = Object.keys(STRS).filter((k) => typeof STRS[k] === 'string' && /\btutor\b/i.test(STRS[k]) && !/tutor de IA|AI tutor/i.test(STRS[k]) && !/coach/i.test(EN[k] || ''));
+    ok('fix 9a-11 (' + lang + '): no student string calls the teacher a tutor', tut.length === 0, tut.join(', '));
+    ok('fix 9a-11 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // a11y: one block per fix of the "a11y" group (E2E_ONLY=fixes-a11y runs it alone)
@@ -11298,7 +11317,7 @@ let browser;
       await page.fill('#explain-text', 'I put the x terms together');
       await page.click('[data-fk="explain-done"]');
       fb = await text(page, '#feedback-body');
-      ok('tree progress: "Done explaining" (no AI coach) finishes the skill, said in the feedback', fb.includes('Skill tree: “' + NAME('found-combine-like-terms') + '” is done!') && fb.includes('Thanks! You can read it with your tutor.'), fb.slice(0, 500));
+      ok('tree progress: "Done explaining" (no AI coach) finishes the skill, said in the feedback', fb.includes('Skill tree: “' + NAME('found-combine-like-terms') + '” is done!') && fb.includes('Thanks! You can read it with your teacher.'), fb.slice(0, 500));
       await page.click('#tree-strip .tree-strip__go');
       ok('tree progress: "Open it on your tree" opens the tree on the done skill, marked "Done"', await page.evaluate(() => {
         const b = document.querySelector('.tree-node[data-id="found-combine-like-terms"]');
@@ -11335,7 +11354,7 @@ let browser;
       const unl = { st: await statusOf(page, 'lin-distribute'), det: await text(page, '#tree-details'), btn: !!(await page.$('#tree-details .tree-practice')),
         focus: await page.evaluate(() => document.activeElement.id + '|' + document.activeElement.textContent) };
       ok('tutor view: "Unlock this skill for this session" opens a locked skill, and the student sees why', unl.st.startsWith('open|') &&
-        unl.det.includes('Your tutor opened this skill for today.') && unl.btn && unl.focus === 'tree-unlock|Lock it again', JSON.stringify(unl).slice(0, 500));
+        unl.det.includes('Your teacher opened this skill for today.') && unl.btn && unl.focus === 'tree-unlock|Lock it again', JSON.stringify(unl).slice(0, 500));
       await page.click('#tree-unlock');
       ok('tutor view: "Lock it again" undoes it', (await statusOf(page, 'lin-distribute')).startsWith('locked|'));
       await page.uncheck('#tree-tutor');
