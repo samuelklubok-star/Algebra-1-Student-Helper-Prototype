@@ -51,7 +51,7 @@ What you see as her teacher (English only, on her screen, this visit only):
   8 of 12 credits; Part II: 2 of 2 tried, 3 of 4 credits; Part III: 1 of 1 tried, 4 of 4 credits); 15 of 20 credits,
   75% next to about 35% to pass (rough guide from one short set); skills behind the missed credits: …." A set she
   stopped early says so: a part she never reached reads "Part III: not tried (1 question, 4 credits)", and the credits
-  read "13 of 16 credits on the 8 questions tried (20 in the set)". The tutor view's line for the set says the same.
+  read "13 of 16 credits on the 8 questions tried (20 credits in the set)". The tutor view's line for the set says the same.
 - In the tutor view: one row per question (its part, its skill, its kind, the tries, the credits, the mistakes named).
 - Class totals count a Regents question as "custom", like a problem a student typed: finished or not, and which
   mistake types came up. Nothing else is sent, and nothing is stored.

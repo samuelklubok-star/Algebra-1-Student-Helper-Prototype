@@ -488,7 +488,9 @@
     if (id === 'path') return 'Like terms practice';
     var p = practice(id);
     if (!p) return String(id);
+    if (p.topic === 'regents') return 'a Regents practice question';   // never its engine text: a story's text can hold the key
     if (p.title) return p.title;
+    if (p.story) return 'a story problem';
     return inIsText(p.text) ? inPlainText(S.analyzeProblem(p.text)) : p.text;
   }
   var TOPIC_MORE = { factoring: 'Simplify & factor', function: 'Functions', graph: 'Graphs', interpret: 'What it means (pick a meaning)',
@@ -8972,11 +8974,11 @@
   }
   // a set's credits (without the pieces a teacher checks), of one part or of the whole set
   function rgSetOf(F, part) { var n = 0; F.items.forEach(function (x) { if (part == null || x.part === part) n += x.of; }); return n; }
-  // "13 of 16 credits"; for a set not every question of which was reached, "on the 8 questions tried (20 in the set)"
+  // "13 of 16 credits"; for a set not every question of which was reached, "on the 8 questions tried (20 credits in the set)"
   function rgCreditWords(F, S2) {
     var all = rgSetOf(F, null), reached = F.items.filter(function (x) { return x.tries > 0 || x.passed; }).length, w = S2.credits.earned + ' of ' + S2.credits.of + ' credits';
     if (S2.credits.of >= all) return w;
-    return w + ' on the ' + reached + (reached === S2.tried ? (reached === 1 ? ' question tried' : ' questions tried') : (reached === 1 ? ' question tried or skipped' : ' questions tried or skipped')) + ' (' + all + ' in the set)';
+    return w + ' on the ' + reached + (reached === S2.tried ? (reached === 1 ? ' question tried' : ' questions tried') : (reached === 1 ? ' question tried or skipped' : ' questions tried or skipped')) + ' (' + all + ' credits in the set)';
   }
   // the tutor view: every set of the visit, a row per question
   function regentsTutorRows(el) {

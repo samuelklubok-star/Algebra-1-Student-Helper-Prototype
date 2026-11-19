@@ -7211,7 +7211,7 @@ async function fixes2026Teachers(browser) {
     await page.check('#tree-tutor');
     const v = await page.evaluate(() => ({ clause: (document.getElementById('ho-card-tutor-regents') || {}).textContent || '', sum: (document.querySelector('#tree-tutor-summary .rg-tutor__sum') || {}).textContent || '' }));
     ok('12-13: the Regents clause has no "0 of 0 credits" and names a part never reached as "not tried (… credits)"', !/0 of 0 credits/.test(v.clause) && /Part III: not tried \(\d+ questions?, \d+ credits?\)/.test(v.clause) && /Part II: not tried/.test(v.clause), v.clause);
-    ok('12-13: the clause and the tutor line say the credits are over the one question tried, out of the whole set', /credits on the 1 question tried \(\d+ in the set\)/.test(v.clause) && /stopped for now; \d+ of \d+ credits on the 1 question tried \(\d+ in the set\)/.test(v.sum), v.clause + ' / ' + v.sum);
+    ok('12-13: the clause and the tutor line say the credits are over the one question tried, out of the whole set', /credits on the 1 question tried \(\d+ credits in the set\)/.test(v.clause) && /stopped for now; \d+ of \d+ credits on the 1 question tried \(\d+ credits in the set\)/.test(v.sum), v.clause + ' / ' + v.sum);
     await page.uncheck('#tree-tutor');
     ok('12-13: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
