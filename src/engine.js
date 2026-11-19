@@ -325,6 +325,7 @@
     s = s.replace(/[✓✔✗✘☑☒]/g, ' ').replace(/\s+/g, ' ').trim();
     s = s.replace(/^(?:=>|->|→|⇒|∴|(?:therefore|so|then|thus)\b)\s*/, '');
     s = s.replace(/^(?:final answer|answer|ans|solution|check)\s*[:\-]\s*/, '');
+    s = s.replace(VERB_STRIP, '');   // "Solve 2(x + 3) = 14": the problem copied with its verb reads as its math
     // a boxed answer like [x = 4] arrives as (x = 4): drop the outer parentheses
     if (/^\(.*\)$/.test(s) && /[=<>]/.test(s)) {
       var inner = s.slice(1, -1), depth = 0, balanced = true;
@@ -4847,6 +4848,7 @@
     R(/[✓✔✗✘☑☒]/g, ' '); R(/\s+/g, ' '); st = mapTrim(st);
     R(/^(?:=>|->|→|⇒|∴|(?:therefore|so|then|thus)\b)\s*/, '');
     R(/^(?:final answer|answer|ans|solution|check)\s*[:\-]\s*/, '');
+    R(VERB_STRIP, '');
     if (/^\(.*\)$/.test(st.t) && /[=<>]/.test(st.t)) {
       var inner = st.t.slice(1, -1), depth = 0, balanced = true;
       for (var ci = 0; ci < inner.length; ci++) {

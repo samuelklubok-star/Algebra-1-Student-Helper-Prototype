@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1443
-  First wrong step found in the right place: 1443/1443 (100%)
-  Finished / unfinished state correct: 1443/1443 (100%)
+Step cases: 1447
+  First wrong step found in the right place: 1447/1447 (100%)
+  Finished / unfinished state correct: 1447/1447 (100%)
   Mistake type detected (where specified): 465/465 (100%)
-  Cases fully passing: 1443/1443 (100%)
+  Cases fully passing: 1447/1447 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1467,6 +1467,10 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV132 | parsing | Solve \|x\| = 4 typed with bars | none | none (complete) |  | pass |
 | RV133 | parsing | an absolute value inequality typed with bars | none | none (complete) |  | pass |
 | RV134 | parsing | a line that copies the problem with bars | none | none (complete) |  | pass |
+| RV135 | parsing | the problem copied as line 1 with its verb is read as its math | none | none (incomplete) |  | pass |
+| RV136 | parsing | the copied problem with "Solve:" and a word after it | none | none (complete) |  | pass |
+| RV137 | parsing | the Spanish verb on a copied problem is read the same way | none | none (complete) |  | pass |
+| RV138 | parsing | a unit word after the answer keeps the plain words message | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 
 ## Answer-leak guard
 

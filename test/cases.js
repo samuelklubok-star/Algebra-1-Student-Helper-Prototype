@@ -1608,6 +1608,10 @@ module.exports = {
     { id: 'RV132', group: 'parsing', note: 'Solve |x| = 4 typed with bars', problem: 'Solve |x| = 4', lines: ['x = 4 or x = -4'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV133', group: 'parsing', note: 'an absolute value inequality typed with bars', problem: 'Solve |x - 3| < 5', lines: ['-5 < x - 3 < 5', '-2 < x < 8'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV134', group: 'parsing', note: 'a line that copies the problem with bars', problem: 'Solve abs(x) = 4', lines: ['|x| = 4', 'x = 4 or x = -4'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV135', group: 'parsing', note: 'the problem copied as line 1 with its verb is read as its math', problem: 'Solve 2(x + 3) = 14', lines: ['Solve 2(x + 3) = 14', '2x + 6 = 14'], expect: { firstWrong: -1, state: 'incomplete' } },
+    { id: 'RV136', group: 'parsing', note: 'the copied problem with "Solve:" and a word after it', problem: 'Solve 3x - 7 = 11', lines: ['Solve: 3x - 7 = 11', '3x = 18', 'x = 6'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV137', group: 'parsing', note: 'the Spanish verb on a copied problem is read the same way', problem: 'Resuelve 2(x + 3) = 14', lines: ['Resuelve 2(x + 3) = 14', '2x + 6 = 14', '2x = 8', 'x = 4'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV138', group: 'parsing', note: 'a unit word after the answer keeps the plain words message', problem: 'Solve 2x = 8', lines: ['x = 4 units'], expect: { firstWrong: -1, firstUnreadable: 0, state: 'unreadable', lineMessageKey: 'err-word' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).
