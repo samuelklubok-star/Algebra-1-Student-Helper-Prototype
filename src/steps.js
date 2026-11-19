@@ -1448,7 +1448,7 @@
     return r && (r.state === 'wrong' || r.state === 'incomplete') ? ex : null;
   }
 
-  return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample, families: FAMILIES, builders: Object.keys(BUILD),
+  return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample,
     moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills,
     readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike };
 }));

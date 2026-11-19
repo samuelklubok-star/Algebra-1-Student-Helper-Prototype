@@ -307,7 +307,6 @@
   function quickMinutes(Q) { return Math.max(1, Math.round((Q.maxQuestions * Q.secondsEach + Q.maxCards * Q.secondsPerCard) / 60)); }
   // the same minutes without building the plan (the intro's "About n minutes"; the plan reads the whole bank)
   function quickMinutesFor(region, opts) { return quickMinutes(quickLimits(region || null, opts)); }
-  function qKnown(st, id) { return st.decided[id] === true; }
   function qChain(Q, b) { return Q.chains[b] || []; }
   // the chain skills not decided yet below `id`, nearest first
   function qLower(Q, st, b, id) {

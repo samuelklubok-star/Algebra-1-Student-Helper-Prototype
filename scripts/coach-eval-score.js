@@ -328,4 +328,5 @@ function summary(results) {
   return out;
 }
 
+// BANNED, LANG_WORDS and MAX_SENTENCES are exported for tests to reach; nothing reads them today.
 module.exports = { score, noReply, summary, tellsFix, detectLanguage, sentences, CHECKS, CHECK_NAMES, KEYWORDS, BANNED, LANG_WORDS, PAGE_MAX_CHARS, MAX_SENTENCES };

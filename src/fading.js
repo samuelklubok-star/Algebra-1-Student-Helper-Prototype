@@ -447,8 +447,6 @@
     step: step,
     view: view,
     teacherSummary: teacherSummary,
-    configOf: configOf,
-    levelWords: LEVEL_WORDS,
-    stageWords: STAGE_WORDS
+    configOf: configOf
   };
 }));

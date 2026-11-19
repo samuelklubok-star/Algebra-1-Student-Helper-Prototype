@@ -217,4 +217,5 @@ function createClassStore(opts) {
   };
 }
 
+// normalizeCode, validCode, CODE_ALPHABET, PROBLEM_IDS and MISTAKE_IDS are exported for tests to reach; nothing reads them today.
 module.exports = { createClassStore, validateEvent, normalizeCode, validCode, RETENTION_DAYS, CODE_ALPHABET, PROBLEM_IDS, MISTAKE_IDS };

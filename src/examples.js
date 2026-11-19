@@ -447,7 +447,6 @@
     lines: lines,
     esProblem: esProblem,
     esFunc: esFunc,
-    esGraph: esGraph,
     problemIn: problemIn,
     wordsOf: wordsOf,
     fits: fits,

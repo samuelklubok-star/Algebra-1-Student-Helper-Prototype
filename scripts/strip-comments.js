@@ -13,7 +13,7 @@
  *  3. `samePrograms(codes, blanked)` asks V8 (the JavaScript engine Node and Chrome share) to compile both copies in
  *     full, every function, and compares what it compiled byte for byte: the instructions, every string, every regular expression,
  *     every piece of template text, every position. If the reader took anything that was not a comment (part of a string,
- *     of a regular expression, of template text, or code), the two differ, and `safeStrip` gives the code back untouched.
+ *     of a regular expression, of template text, or code), the two differ, and `safeStripAll` gives the code back untouched.
  *  4. Only then `squeeze(code, spans)` drops what was blanked: a line that held only comments goes, the blanks in front
  *     of a comment at the end of a line go, a comment between two pieces of code on one line becomes one space. A line
  *     break is never taken from between two pieces of code, so where a statement ends cannot change. The result must
@@ -225,7 +225,6 @@ function safeStripAll(codes) {
     return { code: small, stripped: true, why: '', saved: Buffer.byteLength(code, 'utf8') - Buffer.byteLength(small, 'utf8') };
   });
 }
-function safeStrip(code) { return safeStripAll([code])[0]; }
 
 // the fresh Node of `fingerprints`: sources in on stdin (a JSON list), fingerprints out
 if (require.main === module && process.argv[2] === '--fingerprint') {
@@ -235,4 +234,4 @@ if (require.main === module && process.argv[2] === '--fingerprint') {
   })));
 }
 
-module.exports = { spans: spans, blank: blank, squeeze: squeeze, fingerprints: fingerprints, samePrograms: samePrograms, sameProgram: sameProgram, safeStripAll: safeStripAll, safeStrip: safeStrip };
+module.exports = { spans: spans, blank: blank, fingerprints: fingerprints, samePrograms: samePrograms, sameProgram: sameProgram, safeStripAll: safeStripAll };

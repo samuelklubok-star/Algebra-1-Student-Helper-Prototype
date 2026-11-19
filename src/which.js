@@ -390,6 +390,6 @@
     return ids.length > 0;
   }
 
-  return { legalMoves: legalMoves, recommendedMove: recommendedMove, moveTaken: moveTaken, firstMoveOf: firstMoveOf, planMove: planMove, items: items, init: init, step: step, view: view, teacherSummary: teacherSummary,
+  return { legalMoves: legalMoves, recommendedMove: recommendedMove, moveTaken: moveTaken, firstMoveOf: firstMoveOf, items: items, init: init, step: step, view: view, teacherSummary: teacherSummary,
     unlocked: unlocked, drawMixed: drawMixed, bins: BINS.slice(), binWords: BIN_WORDS, configOf: configOf, version: VERSION };
 }));

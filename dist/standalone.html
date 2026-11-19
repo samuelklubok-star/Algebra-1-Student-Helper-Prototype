@@ -18291,7 +18291,6 @@ StepCheckBoot.add("diagnostic.js", (function () {
   }
   function quickMinutes(Q) { return Math.max(1, Math.round((Q.maxQuestions * Q.secondsEach + Q.maxCards * Q.secondsPerCard) / 60)); }
   function quickMinutesFor(region, opts) { return quickMinutes(quickLimits(region || null, opts)); }
-  function qKnown(st, id) { return st.decided[id] === true; }
   function qChain(Q, b) { return Q.chains[b] || []; }
   function qLower(Q, st, b, id) {
     var c = qChain(Q, b), out = [];
@@ -18729,7 +18728,7 @@ StepCheckBoot.add("unlock.js", (function () {
 
   function available(cat, state, id, opts) { return !!cat.byId[id] && plan(cat, state, id, opts).ready; }
 
-  return { plan: plan, available: available, init: init, next: next, question: question, answer: answer, stop: stop, result: result, chainOf: chainOf, config: CONFIG.unlock };
+  return { plan: plan, available: available, init: init, next: next, question: question, answer: answer, stop: stop, result: result, config: CONFIG.unlock };
 }));
 
 }));
@@ -21917,7 +21916,7 @@ StepCheckBoot.add("steps.js", (function () {
     return r && (r.state === 'wrong' || r.state === 'incomplete') ? ex : null;
   }
 
-  return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample, families: FAMILIES, builders: Object.keys(BUILD),
+  return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample,
     moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills,
     readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike };
 }));
@@ -24791,7 +24790,6 @@ StepCheckBoot.add("pictures.js", (function () {
     numText: numText,
     termText: termText,
     pretty: pretty,
-    kindOf: kindOf,
     textWidth: textWidth,
     textKeys: TEXT_KEYS.slice(),
     config: function (opts) { return configOf(opts); }
@@ -24900,7 +24898,6 @@ StepCheckBoot.add("visuals.js", (function () {
     });
     return m;
   }
-  function numVal(s) { var v = Number(String(s).replace(MINUS, '-')); return isFinite(v) ? v : null; }
   function fmt(v) { return String(r2(v)).replace('-', MINUS); }
   function text(x, y, s, cls, extra) { var o = { type: 'text', x: r2(x), y: r2(y), text: String(s), cls: cls || 'vz-label' }; if (extra) for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) o[k] = extra[k]; return o; }
   function rect(x, y, w, h, cls, extra) { var o = { type: 'rect', x: r2(x), y: r2(y), w: r2(w), h: r2(h), cls: cls }; if (extra) for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) o[k] = extra[k]; return o; }
@@ -26558,7 +26555,6 @@ StepCheckBoot.add("examples.js", (function () {
     lines: lines,
     esProblem: esProblem,
     esFunc: esFunc,
-    esGraph: esGraph,
     problemIn: problemIn,
     wordsOf: wordsOf,
     fits: fits,
@@ -28512,9 +28508,7 @@ StepCheckBoot.add("fading.js", (function () {
     step: step,
     view: view,
     teacherSummary: teacherSummary,
-    configOf: configOf,
-    levelWords: LEVEL_WORDS,
-    stageWords: STAGE_WORDS
+    configOf: configOf
   };
 }));
 
@@ -29008,7 +29002,7 @@ StepCheckBoot.add("which.js", (function () {
     return ids.length > 0;
   }
 
-  return { legalMoves: legalMoves, recommendedMove: recommendedMove, moveTaken: moveTaken, firstMoveOf: firstMoveOf, planMove: planMove, items: items, init: init, step: step, view: view, teacherSummary: teacherSummary,
+  return { legalMoves: legalMoves, recommendedMove: recommendedMove, moveTaken: moveTaken, firstMoveOf: firstMoveOf, items: items, init: init, step: step, view: view, teacherSummary: teacherSummary,
     unlocked: unlocked, drawMixed: drawMixed, bins: BINS.slice(), binWords: BIN_WORDS, configOf: configOf, version: VERSION };
 }));
 
@@ -30496,7 +30490,7 @@ StepCheckBoot.add("regents.js", (function () {
     passLine: function (opts) { return copy(cfg(opts && opts.config).passLine); },
     classProblem: function (opts) { return cfg(opts && opts.config).classProblem; },
     errorType: function (id, item, P, opts) { return typeOf(id, item || null, P || null, cfg(opts && opts.config)); },
-    slotOf: slotOf, canon: canon, config: CONFIG.regents
+    canon: canon, config: CONFIG.regents
   };
 }));
 

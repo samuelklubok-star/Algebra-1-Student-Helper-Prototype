@@ -1272,7 +1272,6 @@
     numText: numText,
     termText: termText,
     pretty: pretty,
-    kindOf: kindOf,
     textWidth: textWidth,
     textKeys: TEXT_KEYS.slice(),
     config: function (opts) { return configOf(opts); }
