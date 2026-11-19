@@ -13788,7 +13788,7 @@ StepCheckBoot.add("strings.js", (function () {
     'custom-note': 'Start with Solve, Simplify, or Factor. One variable, like x, or a system like: Solve the system: y = 2x + 1 and x + y = 7.',
     'story-verb': 'Story', 'type-own': 'Type your own problem above.',
     'sample-a': 'Sample work.', 'sample-b': ' It has a mistake on purpose so you can see how the checker works. Press Clear to start your own.',
-    'verb-solve': 'Solve', 'verb-simplify': 'Simplify', 'verb-factor': 'Factor', 'verb-expand': 'Expand', 'verb-multiply': 'Multiply', 'verb-combine': 'Combine like terms',
+    'verb-solve': 'Solve', 'verb-simplify': 'Simplify', 'verb-factor': 'Factor', 'verb-expand': 'Expand', 'verb-multiply': 'Multiply', 'verb-combine': 'Combine like terms', 'verb-combine-in': 'Combine like terms in',
     'verb-subtract': 'Subtract', 'subtract-from': ' from ',
     'method-complete-square': 'by completing the square', 'system-label': 'the system:', 'system-and': ' and ',
     'sr-ok': 'Correct step', 'sr-side': 'Side calculation, not counted as a step', 'sr-wrong': 'This step needs another look',
@@ -15032,7 +15032,7 @@ StepCheckBoot.add("strings.js", (function () {
     'custom-note': 'Empieza con Resuelve, Simplifica o Factoriza. Una variable, como x, o un sistema como: Resuelve el sistema: y = 2x + 1, x + y = 7.',
     'story-verb': 'Historia', 'type-own': 'Escribe tu propio problema arriba.',
     'sample-a': 'Ejemplo.', 'sample-b': ' Tiene un error a propósito para que veas cómo funciona el revisor. Presiona Borrar para empezar el tuyo.',
-    'verb-solve': 'Resuelve', 'verb-simplify': 'Simplifica', 'verb-factor': 'Factoriza', 'verb-expand': 'Desarrolla', 'verb-multiply': 'Multiplica', 'verb-combine': 'Combina los términos semejantes',
+    'verb-solve': 'Resuelve', 'verb-simplify': 'Simplifica', 'verb-factor': 'Factoriza', 'verb-expand': 'Desarrolla', 'verb-multiply': 'Multiplica', 'verb-combine': 'Combina los términos semejantes', 'verb-combine-in': 'Combina los términos semejantes en',
     'verb-subtract': 'Resta', 'subtract-from': ' de ',
     'method-complete-square': 'completando el cuadrado', 'system-label': 'el sistema:', 'system-and': ', ',
     'sr-ok': 'Paso correcto', 'sr-side': 'Cálculo aparte, no cuenta como paso', 'sr-wrong': 'Este paso necesita otra mirada',
@@ -29485,7 +29485,7 @@ StepCheckBoot.add("app.js", (function () {
       var rest = text.slice(m[0].length);
       var method = /\s+by completing the square\s*$/i.exec(rest);
       var system = /^the system:\s*(.+?)\s+and\s+(.+)$/i.exec(rest);
-      span.appendChild(h('span', { class: 'verb', text: t('verb-' + m[1].toLowerCase().split(' ')[0]) }));
+      span.appendChild(h('span', { class: 'verb', text: t('verb-' + m[1].toLowerCase().split(' ')[0] + (/\s+in$/i.test(m[1]) ? '-in' : '')) }));
       span.appendChild(document.createTextNode(' '));
       if (system) {
         span.appendChild(h('span', { class: 'verb', text: t('system-label') }));

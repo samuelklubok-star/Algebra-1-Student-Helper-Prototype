@@ -7044,7 +7044,7 @@ async function fixes2026Words(browser) {
       await page.focus('#path-my-turn'); await page.keyboard.press('Enter');
       await page.waitForSelector('#line-1');
       const shown = (await text(page, '#problem-line')).trim();
-      const w = Fd.worked(/^(Subtract|Resta)\s/.test(shown) ? shown : 'Simplify ' + shown.replace(/^\s*(Simplify|Simplifica|Combine like terms(?: in)?|Combina los términos semejantes)\s*/, ''));
+      const w = Fd.worked(/^(Subtract|Resta)\s/.test(shown) ? shown : 'Simplify ' + shown.replace(/^\s*(Simplify|Simplifica|Combine like terms(?: in)?|Combina los términos semejantes(?: en)?)\s*/, ''));
       const lines = w.ok ? w.lines.map((l) => l.text) : [];
       for (let k = 1; k < lines.length; k++) { if (k > 1) await page.click('#btn-add'); await page.fill('#line-' + k, lines[k]); }
       await page.click('#btn-check');
@@ -7314,6 +7314,31 @@ async function fixes2026Words(browser) {
     const want = en ? 'See NYSED’s own reference sheet. It is the last page of each Regents.' : 'Ver la hoja de referencia de NYSED. Es la página final de cada Regents.';
     ok('fix 9a-14 (' + lang + '): the sheet\'s link and its note are two sentences', src === want, src);
     ok('fix 9a-14 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 9a-18: a "Combine like terms in …" problem keeps its "in" on the problem line (the path's Finish problem, and
+  // the same words typed under "My own problem")
+  for (const lang of ['en', 'es']) {
+    const en = lang === 'en';
+    const { page, ctx, errors } = await newPage(browser, en ? {} : { query: '?lang=es' });
+    const head = en ? /^Combine like terms in \d/ : /^Combina los términos semejantes en \d/;
+    await page.click('#tab-path');
+    for (let n = 0; n < 10 && await page.$('#path-next-step'); n++) await page.click('#path-next-step');
+    await page.click('#path-my-turn');
+    await page.waitForSelector('#line-1');
+    const pathLine = await text(page, '#problem-line');
+    ok('fix 9a-18 (' + lang + '): the path\'s problem line says "' + (en ? 'Combine like terms in' : 'Combina los términos semejantes en') + '" before the math', head.test(pathLine), pathLine);
+    await page.click('#tab-custom');
+    await page.fill('#custom-problem', 'Combine like terms in 2x + 3 + 5x');
+    await useTyped(page);
+    const own = await text(page, '#problem-line');
+    ok('fix 9a-18 (' + lang + '): a typed "Combine like terms in …" keeps its "in" too', head.test(own), own);
+    await page.click('#tab-custom');
+    await page.fill('#custom-problem', 'Combine like terms 2x + 3 + 5x');
+    await useTyped(page);
+    const bare = await text(page, '#problem-line');
+    ok('fix 9a-18 (' + lang + '): a typed problem without "in" reads as typed', (en ? /^Combine like terms \d/ : /^Combina los términos semejantes \d/).test(bare), bare);
+    ok('fix 9a-18 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
 }
@@ -9749,7 +9774,7 @@ let browser;
   async function pathLines(page) {
     // "Simplify ..." (or "Simplifica ..."), "Combine like terms in ...", or a V5 pilot's "Subtract A from B"
     const shown = (await pathv(page)).problem.trim();
-    const w = Fd.worked(/^(Subtract|Resta)\s/.test(shown) ? shown : 'Simplify ' + shown.replace(/^\s*(Simplify|Simplifica|Combine like terms(?: in)?|Combina los términos semejantes)\s*/, ''));
+    const w = Fd.worked(/^(Subtract|Resta)\s/.test(shown) ? shown : 'Simplify ' + shown.replace(/^\s*(Simplify|Simplifica|Combine like terms(?: in)?|Combina los términos semejantes(?: en)?)\s*/, ''));
     return w.ok ? w.lines.map((l) => l.text) : [];
   }
   // type the rest of the work (after any line done for the student) and check it, by keyboard
