@@ -8,7 +8,7 @@ Step cases: 1309
   Finished / unfinished state correct: 1309/1309 (100%)
   Mistake type detected (where specified): 441/441 (100%)
   Cases fully passing: 1309/1309 (100%)
-Answer-leak guard: 517/517; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Answer-leak guard: 548/548; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
@@ -1856,6 +1856,37 @@ prime | yes | yes | pass |
 | GL65-22 | Look at the last number, 6. Which pairs of numbers multiply to it? | no | no | pass |
 | GL65-23 | Multiply (x + 1)·(x + 6) back out. Do you get 5x? | no | no | pass |
 | GL65-24 | Los números de la línea 2 suman 5, pero ¿multiplican a 6? | no | no | pass |
+| GL66-01 | The point is (3; 2). | yes | yes | pass |
+| GL66-02 | The point is 3 comma 2. | yes | yes | pass |
+| GL66-03 | El punto es (3; 2). | yes | yes | pass |
+| GL66-04 | It meets at (3.0, 2.0). | yes | yes | pass |
+| GL66-05 | x = 3, y = 2 | yes | yes | pass |
+| GL66-06 | So x = 3 and y = 2. | yes | yes | pass |
+| GL66-06b | x is three and y is two. | yes | yes | pass |
+| GL66-07 | (3; 2) | yes | yes | pass |
+| GL66-08 | Put the numbers in order first. The answer is five. | yes | yes | pass |
+| GL66-09 | median: 5 | yes | yes | pass |
+| GL66-10 | 5 is in the middle. | yes | yes | pass |
+| GL66-11 | mediana: 5 | yes | yes | pass |
+| GL66-12 | La respuesta es cinco. | yes | yes | pass |
+| GL66-13 | The mean is five. | yes | yes | pass |
+| GL66-14 | The answer is eleven. | yes | yes | pass |
+| GL66-15 | Multiply first, then add: you get 11.0. | yes | yes | pass |
+| GL66-16 | eleven | yes | yes | pass |
+| GL66-17 | Da once. | yes | yes | pass |
+| GL66-18 | Divide 10 by 3: x is 3.333, then round. | yes | yes | pass |
+| GL66-19 | Divide 10 entre 3: x ≈ 3,3. | yes | yes | pass |
+| GL66-20 | x ≈ 3,33 | yes | yes | pass |
+| GL66-21 | eleven | yes | yes | pass |
+| GL66-22 | Check 2 times 4 plus 3: it is 11.0. | yes | yes | pass |
+| GL66-23 | once | yes | yes | pass |
+| GL66-24 | Es 11.0 | yes | yes | pass |
+| GL66-F1 | Line 2 says x = 4 and y = 1. Check them in the first equation. | no | no | pass |
+| GL66-F2 | Try a = 3 in a new problem. | no | no | pass |
+| GL66-F3 | Once you multiply, add 3. Do this once. | no | no | pass |
+| GL66-F4 | Put the numbers in order: 1, 3, then the rest. Which number is in the middle? | no | no | pass |
+| GL66-F5 | Round once, to the tenths place. | no | no | pass |
+| GL66-F6 | Put 4 in for x once, then add. | no | no | pass |
 
 ## AI example verifier
 

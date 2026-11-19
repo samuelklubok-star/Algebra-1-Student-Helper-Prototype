@@ -4274,7 +4274,7 @@
     if (P.kind === 'literal') return literalLeak(t, P);
     if (P.kind === 'classify') return classifyLeak(t, P);
     if (P.kind === 'data') return dataLeak(t, P);   // extension 13
-    if (P.kind === 'system') return systemLeak(t, P);
+    if (P.kind === 'system') return systemLeak(t, P, opts);
     if (P.kind === 'words') return wordsLeak(t, P);
     if (P.kind === 'vertex-form' || P.kind === 'vertex-point') return vertexLeak(t, P);
     if (P.kind === 'expwrite') return expWriteLeak(t, P);
@@ -4331,6 +4331,9 @@
         var nre = new RegExp('(?:^|[^0-9./a-z])' + escRe(ansForms[na]) + '(?![0-9]|[./][0-9])');
         if (nre.test(t)) return { value: ans, form: ansForms[na] };
       }
+      // review fix 6-6: "11.0", "11,0", and a number word after a verb ("the answer is eleven", "da once")
+      var nsf = numberSaid(t, ansForms, []);
+      if (nsf) return { value: ans, form: nsf };
     }
     var compact = t.replace(/\s+/g, ''), noStar = compact.replace(/\*/g, '');
     var fs = expressionAnswerForms(P);
@@ -4565,6 +4568,27 @@
     return u === t ? [t] : [t, u];
   }
 
+  // Review fix 6-6: is one of the forms of an answer number said in t in another spelling? A form is found anywhere in
+  // t with its digits made plain ("11.0", "11,0" -> 11), and after a verb, "=" or at the very start when a number word
+  // stands for it ("the answer is eleven", "da once", "eleven"; "once you add" and "do this once" stay words). A form in
+  // own (a number the problem writes) is found only after a verb or "=". The old patterns run before this one.
+  var NUM_CTX = '(?:^\\s*|[=≈]\\s*|\\b(?:is|are|be|was|get|gets|got|equals?|makes?|gives?|comes? out to|about|around|' +
+    'approximately|roughly|nearly|es|son|da|sale|queda|vale|obtienes|igual a|aproximadamente|cerca de)\\s+)' +
+    '(?:about\\s+|aproximadamente\\s+)?-?\\s*';
+  function numberSaid(t, forms, own) {
+    var plain = answerSpellings(t, false, false), worded = answerSpellings(t, true, false), tail = '(?![0-9]|[./][0-9])';
+    for (var k = 0; k < forms.length; k++) {
+      var e = escRe(forms[k]), mine = own.indexOf(forms[k]) >= 0, i;
+      var ctx = new RegExp((mine ? NUM_CTX.replace('^\\s*|', '') : NUM_CTX) + e + tail);
+      if (!mine) {
+        var bare = new RegExp('(?:^|[^0-9./a-z])' + e + tail);
+        for (i = 0; i < plain.length; i++) if (bare.test(plain[i])) return forms[k];
+      }
+      for (i = 0; i < worded.length; i++) if (ctx.test(worded[i])) return forms[k];
+    }
+    return null;
+  }
+
   // Words that give away a special-case answer, in English and Spanish.
   // "every number" alone is not a giveaway ("multiply every number in the parentheses"); "every number works" is.
   var SPECIAL_LEAK = new RegExp([
@@ -4638,7 +4662,7 @@
     return null;
   }
 
-  function systemLeak(t, P) {
+  function systemLeak(t, P, opts) {
     if (P.sys.type !== 'one') {
       var m = /every point|same line|la misma recta/.exec(t) || SPECIAL_LEAK.exec(t);
       return m ? { form: m[0] } : null;
@@ -4651,6 +4675,24 @@
     var compact = t.replace(/\s+/g, ''), xs = numberForms(pt[0]), ys = numberForms(pt[1]);
     for (var a = 0; a < xs.length; a++) for (var b = 0; b < ys.length; b++) {
       if (compact.indexOf('(' + xs[a] + ',' + ys[b] + ')') >= 0) return { form: '(' + xs[a] + ', ' + ys[b] + ')' };
+    }
+    // review fix 6-6: the point in another spelling ("(3; 2)", "(3.0, 2.0)", "3 comma 2"), and in an AI hint the two
+    // values under two other letters ("x = 3, y = 2" on a system in a and b); one value alone is not the point
+    var texts = answerSpellings(t, true, false);
+    for (var k = 0; k < texts.length; k++) {
+      var c = texts[k].replace(/\s+/g, '');
+      for (a = 0; a < xs.length; a++) for (b = 0; b < ys.length; b++) {
+        if (c.indexOf('(' + xs[a] + ';' + ys[b] + ')') >= 0 || c.indexOf('(' + xs[a] + ',' + ys[b] + ')') >= 0 ||
+          new RegExp('(?:^|[^0-9./a-z])' + escRe(xs[a]) + '\\s*(?:comma|coma|;)\\s*' + escRe(ys[b]) + '(?![0-9]|[./][0-9])').test(texts[k])) {
+          return { form: '(' + xs[a] + ', ' + ys[b] + ')' };
+        }
+      }
+    }
+    if (opts && opts.anyLetter) {
+      var other = '(?:' + OTHER_LETTER + '|y(?=\\s*[=:≈]|\\s+(?:is|equals|will be|should be|must be)\\b))', fx = null, fy = null;
+      for (a = 0; a < xs.length && !fx; a++) if (statedValue(texts, other, xs[a], false, true)) fx = xs[a];
+      for (b = 0; b < ys.length && !fy; b++) if (statedValue(texts, other, ys[b], false, true)) fy = ys[b];
+      if (fx && fy) return { form: '(' + fx + ', ' + fy + ')' };
     }
     return null;
   }
@@ -7300,8 +7342,15 @@
     var E = roundTargets(P);
     if (!E) return null;
     var own = (normalize(P.raw) || '').match(/\d*\.?\d+/g) || [];
+    // review fix 6-6: a decimal comma or trailing zeros ("3,3", "3.30") made plain, and the value to one or two more
+    // places than asked ("3.33", "3.333": the answer before its last rounding)
+    var texts = answerSpellings(t, false, false);
     for (var i = 0; i < E.length; i++) {
       var f = rdForm(Math.abs(E[i]), P.round.place), forms = [f];
+      [10, 100].forEach(function (d) {
+        var mf = rdForm(Math.abs(E[i]), Number((P.round.place / d).toPrecision(1)));
+        if (mf.indexOf('.') >= 0 && forms.indexOf(mf) < 0) forms.push(mf);
+      });
       if (f.indexOf('.') >= 0) { var g = f.replace(/0+$/, '').replace(/\.$/, ''); if (forms.indexOf(g) < 0 && g !== '0') forms.push(g); }
       for (var z = forms.length - 1; z >= 0; z--) if (/^0\.\d/.test(forms[z]) && forms.indexOf(forms[z].slice(1)) < 0) forms.push(forms[z].slice(1));
       for (var k = 0; k < forms.length; k++) {
@@ -7309,7 +7358,7 @@
         if (own.indexOf(forms[k]) >= 0) continue;
         var re = forms[k].indexOf('.') >= 0 ? new RegExp('(?:^|[^0-9./a-z])' + e + tail) :
           new RegExp('(?:=|≈|\\b(?:about|around|approximately|roughly|nearly|close to|near|is|are|be|was|equals?|gives?|gets?|makes?|to|aproximadamente|cerca de|m[aá]s o menos|alrededor de|es|son|sea|da|igual a|a))\\s*-?\\s*' + e + tail);
-        if (re.test(t)) return { value: E[i], form: forms[k] };
+        for (var ti = 0; ti < texts.length; ti++) if (re.test(texts[ti])) return { value: E[i], form: forms[k] };
       }
     }
     return null;
@@ -8109,6 +8158,20 @@
         var e = escRe(forms[k]);
         if (own.indexOf(forms[k]) < 0) { if (new RegExp('(?:^|[^0-9./a-z])' + e + tail).test(t)) return { value: v, form: forms[k] }; }
         else if (new RegExp('(?:=|≈|\\b(?:is|are|equals?|be|es|son|sea|igual a)\\s+)(?:about\\s+|aproximadamente\\s+)?-?' + e + tail).test(t)) return { value: v, form: forms[k] };
+      }
+      // review fix 6-6: other spellings ("five" after a verb, "5.0", "5,5"), a label and a colon ("median: 5"), and
+      // "5 is in the middle"
+      var said = numberSaid(t, forms, own);
+      if (said) return { value: v, form: said };
+      var texts = answerSpellings(t, true, false);
+      for (k = 0; k < forms.length; k++) {
+        e = escRe(forms[k]);
+        if (statedIn(texts, [
+          new RegExp('\\b(?:answer|respuesta|result|resultado|median|mediana|mean|media|average|promedio|mode|moda|range|rango|' +
+            'iqr|q1|q3|minimum|maximum|m[ií]nimo|m[aá]ximo)\\s*[:=]\\s*(?:about\\s+|aproximadamente\\s+)?-?' + e + tail, 'g'),
+          new RegExp('(?:^|[^0-9./a-z])' + e + '\\s+(?:is|es|est[aá]|sits|lies|queda)\\s+(?:right\\s+|justo\\s+)?' +
+            '(?:in\\s+the\\s+(?:middle|center|centre)|en\\s+(?:el\\s+)?(?:medio|centro)|the\\s+middle|el\\s+del\\s+medio)', 'g')
+        ])) return { value: v, form: forms[k] };
       }
     }
     if (D.asks.indexOf('mode') >= 0 && !D.answers.mode.length && /\bno mode\b|\bno (?:hay|tiene) moda\b|\bsin moda\b|\bninguna moda\b/.test(dlFlat(t))) return { form: 'no mode' };

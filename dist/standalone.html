@@ -5752,7 +5752,7 @@ StepCheckBoot.add("engine.js", (function () {
     if (P.kind === 'literal') return literalLeak(t, P);
     if (P.kind === 'classify') return classifyLeak(t, P);
     if (P.kind === 'data') return dataLeak(t, P);
-    if (P.kind === 'system') return systemLeak(t, P);
+    if (P.kind === 'system') return systemLeak(t, P, opts);
     if (P.kind === 'words') return wordsLeak(t, P);
     if (P.kind === 'vertex-form' || P.kind === 'vertex-point') return vertexLeak(t, P);
     if (P.kind === 'expwrite') return expWriteLeak(t, P);
@@ -5799,6 +5799,8 @@ StepCheckBoot.add("engine.js", (function () {
         var nre = new RegExp('(?:^|[^0-9./a-z])' + escRe(ansForms[na]) + '(?![0-9]|[./][0-9])');
         if (nre.test(t)) return { value: ans, form: ansForms[na] };
       }
+      var nsf = numberSaid(t, ansForms, []);
+      if (nsf) return { value: ans, form: nsf };
     }
     var compact = t.replace(/\s+/g, ''), noStar = compact.replace(/\*/g, '');
     var fs = expressionAnswerForms(P);
@@ -6000,6 +6002,23 @@ StepCheckBoot.add("engine.js", (function () {
     return u === t ? [t] : [t, u];
   }
 
+  var NUM_CTX = '(?:^\\s*|[=≈]\\s*|\\b(?:is|are|be|was|get|gets|got|equals?|makes?|gives?|comes? out to|about|around|' +
+    'approximately|roughly|nearly|es|son|da|sale|queda|vale|obtienes|igual a|aproximadamente|cerca de)\\s+)' +
+    '(?:about\\s+|aproximadamente\\s+)?-?\\s*';
+  function numberSaid(t, forms, own) {
+    var plain = answerSpellings(t, false, false), worded = answerSpellings(t, true, false), tail = '(?![0-9]|[./][0-9])';
+    for (var k = 0; k < forms.length; k++) {
+      var e = escRe(forms[k]), mine = own.indexOf(forms[k]) >= 0, i;
+      var ctx = new RegExp((mine ? NUM_CTX.replace('^\\s*|', '') : NUM_CTX) + e + tail);
+      if (!mine) {
+        var bare = new RegExp('(?:^|[^0-9./a-z])' + e + tail);
+        for (i = 0; i < plain.length; i++) if (bare.test(plain[i])) return forms[k];
+      }
+      for (i = 0; i < worded.length; i++) if (ctx.test(worded[i])) return forms[k];
+    }
+    return null;
+  }
+
   var SPECIAL_LEAK = new RegExp([
     'no (?:real )?solutions?', '\\bno (?:real )?roots?\\b(?!\\s+signs?)', 'roots (?:are not|aren[\'’]t) real', '\\bno real (?:answers?|numbers?)\\b', '\\bno answer\\b', '∅', 'empty set', 'infinitely many', 'infinite (?:number of )?solutions',
     'all real numbers', '\\ball reals\\b', '(?:answer|solution)s? (?:is|are) none',
@@ -6059,7 +6078,7 @@ StepCheckBoot.add("engine.js", (function () {
     return null;
   }
 
-  function systemLeak(t, P) {
+  function systemLeak(t, P, opts) {
     if (P.sys.type !== 'one') {
       var m = /every point|same line|la misma recta/.exec(t) || SPECIAL_LEAK.exec(t);
       return m ? { form: m[0] } : null;
@@ -6072,6 +6091,22 @@ StepCheckBoot.add("engine.js", (function () {
     var compact = t.replace(/\s+/g, ''), xs = numberForms(pt[0]), ys = numberForms(pt[1]);
     for (var a = 0; a < xs.length; a++) for (var b = 0; b < ys.length; b++) {
       if (compact.indexOf('(' + xs[a] + ',' + ys[b] + ')') >= 0) return { form: '(' + xs[a] + ', ' + ys[b] + ')' };
+    }
+    var texts = answerSpellings(t, true, false);
+    for (var k = 0; k < texts.length; k++) {
+      var c = texts[k].replace(/\s+/g, '');
+      for (a = 0; a < xs.length; a++) for (b = 0; b < ys.length; b++) {
+        if (c.indexOf('(' + xs[a] + ';' + ys[b] + ')') >= 0 || c.indexOf('(' + xs[a] + ',' + ys[b] + ')') >= 0 ||
+          new RegExp('(?:^|[^0-9./a-z])' + escRe(xs[a]) + '\\s*(?:comma|coma|;)\\s*' + escRe(ys[b]) + '(?![0-9]|[./][0-9])').test(texts[k])) {
+          return { form: '(' + xs[a] + ', ' + ys[b] + ')' };
+        }
+      }
+    }
+    if (opts && opts.anyLetter) {
+      var other = '(?:' + OTHER_LETTER + '|y(?=\\s*[=:≈]|\\s+(?:is|equals|will be|should be|must be)\\b))', fx = null, fy = null;
+      for (a = 0; a < xs.length && !fx; a++) if (statedValue(texts, other, xs[a], false, true)) fx = xs[a];
+      for (b = 0; b < ys.length && !fy; b++) if (statedValue(texts, other, ys[b], false, true)) fy = ys[b];
+      if (fx && fy) return { form: '(' + fx + ', ' + fy + ')' };
     }
     return null;
   }
@@ -8374,8 +8409,13 @@ StepCheckBoot.add("engine.js", (function () {
     var E = roundTargets(P);
     if (!E) return null;
     var own = (normalize(P.raw) || '').match(/\d*\.?\d+/g) || [];
+    var texts = answerSpellings(t, false, false);
     for (var i = 0; i < E.length; i++) {
       var f = rdForm(Math.abs(E[i]), P.round.place), forms = [f];
+      [10, 100].forEach(function (d) {
+        var mf = rdForm(Math.abs(E[i]), Number((P.round.place / d).toPrecision(1)));
+        if (mf.indexOf('.') >= 0 && forms.indexOf(mf) < 0) forms.push(mf);
+      });
       if (f.indexOf('.') >= 0) { var g = f.replace(/0+$/, '').replace(/\.$/, ''); if (forms.indexOf(g) < 0 && g !== '0') forms.push(g); }
       for (var z = forms.length - 1; z >= 0; z--) if (/^0\.\d/.test(forms[z]) && forms.indexOf(forms[z].slice(1)) < 0) forms.push(forms[z].slice(1));
       for (var k = 0; k < forms.length; k++) {
@@ -8383,7 +8423,7 @@ StepCheckBoot.add("engine.js", (function () {
         if (own.indexOf(forms[k]) >= 0) continue;
         var re = forms[k].indexOf('.') >= 0 ? new RegExp('(?:^|[^0-9./a-z])' + e + tail) :
           new RegExp('(?:=|≈|\\b(?:about|around|approximately|roughly|nearly|close to|near|is|are|be|was|equals?|gives?|gets?|makes?|to|aproximadamente|cerca de|m[aá]s o menos|alrededor de|es|son|sea|da|igual a|a))\\s*-?\\s*' + e + tail);
-        if (re.test(t)) return { value: E[i], form: forms[k] };
+        for (var ti = 0; ti < texts.length; ti++) if (re.test(texts[ti])) return { value: E[i], form: forms[k] };
       }
     }
     return null;
@@ -9080,6 +9120,18 @@ StepCheckBoot.add("engine.js", (function () {
         var e = escRe(forms[k]);
         if (own.indexOf(forms[k]) < 0) { if (new RegExp('(?:^|[^0-9./a-z])' + e + tail).test(t)) return { value: v, form: forms[k] }; }
         else if (new RegExp('(?:=|≈|\\b(?:is|are|equals?|be|es|son|sea|igual a)\\s+)(?:about\\s+|aproximadamente\\s+)?-?' + e + tail).test(t)) return { value: v, form: forms[k] };
+      }
+      var said = numberSaid(t, forms, own);
+      if (said) return { value: v, form: said };
+      var texts = answerSpellings(t, true, false);
+      for (k = 0; k < forms.length; k++) {
+        e = escRe(forms[k]);
+        if (statedIn(texts, [
+          new RegExp('\\b(?:answer|respuesta|result|resultado|median|mediana|mean|media|average|promedio|mode|moda|range|rango|' +
+            'iqr|q1|q3|minimum|maximum|m[ií]nimo|m[aá]ximo)\\s*[:=]\\s*(?:about\\s+|aproximadamente\\s+)?-?' + e + tail, 'g'),
+          new RegExp('(?:^|[^0-9./a-z])' + e + '\\s+(?:is|es|est[aá]|sits|lies|queda)\\s+(?:right\\s+|justo\\s+)?' +
+            '(?:in\\s+the\\s+(?:middle|center|centre)|en\\s+(?:el\\s+)?(?:medio|centro)|the\\s+middle|el\\s+del\\s+medio)', 'g')
+        ])) return { value: v, form: forms[k] };
       }
     }
     if (D.asks.indexOf('mode') >= 0 && !D.answers.mode.length && /\bno mode\b|\bno (?:hay|tiene) moda\b|\bsin moda\b|\bninguna moda\b/.test(dlFlat(t))) return { form: 'no mode' };
