@@ -30013,9 +30013,9 @@ StepCheckBoot.add("app.js", (function () {
     return el;
   }
 
-  function focusLine(i) {
+  function focusLine(i, opts) {
     var el = $('line-' + i);
-    if (el) { el.focus(); var n = el.value.length; try { el.setSelectionRange(n, n); } catch (e) {  } }
+    if (el) { el.focus(opts && opts.preventScroll ? { preventScroll: true } : undefined); var n = el.value.length; try { el.setSelectionRange(n, n); } catch (e) {  } }
   }
 
   function markStale() {
@@ -32206,7 +32206,13 @@ StepCheckBoot.add("app.js", (function () {
     else if (target === 'sheet') {
       var i = state.lines.length - 1;
       for (var k = 0; k < state.lines.length; k++) if (!state.prefilled[k] && !String(state.lines[k] || '').trim()) { i = k; break; }
-      focusLine(i);
+      var pl = $('problem-line'), ln = $('line-' + i);
+      if (pl && ln && pl.getClientRects().length) {
+        pl.scrollIntoView({ block: 'start' });
+        var lr = ln.getBoundingClientRect();
+        if (lr.bottom > window.innerHeight || lr.top < 0) ln.scrollIntoView({ block: 'nearest' });
+        focusLine(i, { preventScroll: true });
+      } else focusLine(i);
     }
   }
   function pathNext() {

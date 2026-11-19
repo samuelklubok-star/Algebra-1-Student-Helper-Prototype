@@ -7280,6 +7280,26 @@ async function fixes2026Look(browser) {
     ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 1a-9: "Like terms practice": after "My turn" the problem, line 1 ("Done for you") and the empty line 2 that has
+  // the focus are all on the screen, wherever the button was when the student pressed it
+  for (const o of [{ vp: { width: 320, height: 568 }, at: 'center' }, { vp: { width: 320, height: 568 }, at: 'end' }, { vp: { width: 360, height: 740 }, at: 'start', dark: true }, { vp: { width: 360, height: 740 }, at: 'center', forced: true },
+    { vp: { width: 568, height: 320 }, at: 'center' }, { vp: { width: 740, height: 360 }, at: 'end' }, { vp: { width: 768, height: 1024 }, at: 'center' }, { vp: { width: 1280, height: 800 }, at: 'center' }]) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: o.vp, dark: o.dark, forced: o.forced });
+    await page.click('#tab-path');
+    for (let n = 0; n < 8 && await page.$('#path-next-step'); n++) await page.click('#path-next-step');
+    await page.$eval('#path-my-turn', (b, at) => b.scrollIntoView({ block: at }), o.at);
+    await page.click('#path-my-turn');
+    await page.waitForFunction(() => document.activeElement && /^line-/.test(document.activeElement.id));
+    await page.waitForTimeout(150);
+    const v = await page.evaluate(() => {
+      const r = (id) => { const e = document.getElementById(id), b = e.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom), in: b.top >= -1 && b.bottom <= innerHeight + 1 }; };
+      return { focus: document.activeElement.id, problem: r('problem-line'), line1: r('line-0'), line2: r('line-1'), badge: (document.querySelector('#row-0 .row-badge') || {}).textContent || '', innerH: innerHeight, sideways: document.documentElement.scrollWidth > innerWidth };
+    });
+    const name = 'fix 1a-9 (' + o.vp.width + 'x' + o.vp.height + ', "My turn" at the ' + o.at + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
+    ok(name + ': the problem, line 1 ("Done for you") and the focused empty line 2 are all on the screen', v.focus === 'line-1' && v.problem.in && v.line1.in && v.line2.in && /Done for you/.test(v.badge) && !v.sideways, JSON.stringify(v));
+    ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)

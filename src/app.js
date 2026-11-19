@@ -775,9 +775,10 @@
     return el;
   }
 
-  function focusLine(i) {
+  // opts.preventScroll: the caller has put the line on the screen itself (pathFocus)
+  function focusLine(i, opts) {
     var el = $('line-' + i);
-    if (el) { el.focus(); var n = el.value.length; try { el.setSelectionRange(n, n); } catch (e) { /* ignore */ } }
+    if (el) { el.focus(opts && opts.preventScroll ? { preventScroll: true } : undefined); var n = el.value.length; try { el.setSelectionRange(n, n); } catch (e) { /* ignore */ } }
   }
 
   function markStale() {
@@ -3253,7 +3254,15 @@
     else if (target === 'sheet') {
       var i = state.lines.length - 1;
       for (var k = 0; k < state.lines.length; k++) if (!state.prefilled[k] && !String(state.lines[k] || '').trim()) { i = k; break; }
-      focusLine(i);
+      // the problem and the lines done for the student come into view with the empty line, so line 1 can be read
+      // and continued (review finding 1a-9); a sheet too long for the screen keeps the empty line in view
+      var pl = $('problem-line'), ln = $('line-' + i);
+      if (pl && ln && pl.getClientRects().length) {
+        pl.scrollIntoView({ block: 'start' });
+        var lr = ln.getBoundingClientRect();
+        if (lr.bottom > window.innerHeight || lr.top < 0) ln.scrollIntoView({ block: 'nearest' });
+        focusLine(i, { preventScroll: true });
+      } else focusLine(i);
     }
   }
   // "Next problem": how the problem on the sheet went decides where the path goes next
