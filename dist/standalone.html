@@ -30293,7 +30293,12 @@ StepCheckBoot.add("app.js", (function () {
       if (!S.normalize(raw)) continue;
       var f = null;
       try { f = S.follows(prev, raw, r.problem); } catch (e2) { f = null; }
-      if (f === false) { try { state.after[j] = S.locate(r.problem, prev, raw, { fromPrev: true }); } catch (e3) {  } }
+      if (f === false) {
+        var alone = null;
+        try { alone = S.check(r.problem.raw, [raw], checkOpts()).lines[0].status; } catch (e4) { alone = null; }
+        if (alone === 'side') continue;
+        if (alone !== 'ok') { try { state.after[j] = S.locate(r.problem, prev, raw, { fromPrev: true }); } catch (e3) {  } }
+      }
       prev = raw;
     }
     var student = !opts.auto && !opts.byModel;

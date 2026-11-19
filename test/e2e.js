@@ -7091,6 +7091,32 @@ async function fixes2026Checks(browser) {
     ok('fix 5b-3: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // ---- fix 5b-6: after a slip, a later line that is fine on its own gets no "doesn't follow" mark: a true side
+  // calculation (20 / 2 = 10) is skipped and the line after it is still compared with the slip line (x = 10 follows
+  // 2x = 20), and a line that is right for the problem (2x = 8 after the slip 2x + 3 = 14) is not marked; a line that
+  // follows neither (2x = 10 after 2x = 11) keeps its mark
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const afterMarks = async (lines) => {
+      await page.click('#tab-custom'); await page.fill('#custom-problem', 'Solve 2(x + 3) = 14'); await page.click('#own-use');
+      if (await page.$('#own-box[data-stage="confirm"] #own-reading')) await page.click('#own-use');
+      await page.waitForSelector('#line-0');
+      await page.evaluate(() => { const dels = document.querySelectorAll('.row-del'); for (let i = dels.length - 1; i > 0; i--) dels[i].click(); });
+      await page.fill('#line-0', '');
+      for (let i = 0; i < lines.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); }
+      await page.click('#btn-check');
+      await page.waitForSelector('#lines .row.is-wrong');
+      return page.evaluate(() => ({ wrong: Array.from(document.querySelectorAll('#lines .row.is-wrong')).map((r) => r.id), after: Array.from(document.querySelectorAll('#lines .row.is-after')).map((r) => r.id + ':' + ((r.querySelector('.look-mark') || {}).textContent || '')) }));
+    };
+    let v = await afterMarks(['2x + 6 = 14', '2x = 20', '20 / 2 = 10', 'x = 10']);
+    ok('fix 5b-6: a true side calculation after the slip (20 / 2 = 10) and the line after it (x = 10, which follows the slip line) get no mark', v.wrong.join() === 'row-1' && v.after.length === 0, JSON.stringify(v));
+    v = await afterMarks(['2x + 3 = 14', '2x = 8', 'x = 4']);
+    ok('fix 5b-6: a line right for the problem after the slip (2x = 8) and the line after it get no mark', v.wrong.join() === 'row-0' && v.after.length === 0, JSON.stringify(v));
+    v = await afterMarks(['2x + 3 = 14', '2x = 11', '2x = 10']);
+    ok('fix 5b-6: a line that follows neither the slip nor the problem (2x = 10) keeps its mark at the 10', v.wrong.join() === 'row-0' && v.after.join() === 'row-2:10', JSON.stringify(v));
+    ok('fix 5b-6: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 async function ariaChecks(browser) {
