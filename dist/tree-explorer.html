@@ -4398,9 +4398,11 @@ html:has(.te-page) { scrollbar-gutter: stable; }
     doc.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || !st.panel) return;
       var t = e.target;
-      // the student page: only an Escape inside the tree tab (opts.escapeRoot, the whole tab: on a phone a control after
-      // the drawer is outside the explorer, and Escape there closes the drawer too)
-      if (student && !(t && (opts.escapeRoot || rootEl).contains(t))) return;
+      // the student page: only an Escape inside the explorer; while the drawer is a bottom sheet (a phone, or a laptop
+      // zoomed in) inside the whole tree tab (opts.escapeRoot: a control after the drawer is outside the explorer, and
+      // Escape there closes the drawer too). Beside the map the drawer hides nothing, so Escape elsewhere is left alone.
+      var sheetNow = opts.escapeRoot && win.getComputedStyle && win.getComputedStyle(els.panel).position === 'fixed';
+      if (student && !(t && (sheetNow ? opts.escapeRoot : rootEl).contains(t))) return;
       // the student page: Escape in a field with words typed in it (the unlock check's answer) keeps the drawer and the words
       if (student && t && t.value && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|number|tel|email|url)$/.test(t.type || 'text')))) return;
       if (t && t.tagName === 'TEXTAREA' && t.value && !e.shiftKey) { /* Escape in a note still closes: the note is kept */ }

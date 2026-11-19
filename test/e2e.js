@@ -7263,6 +7263,19 @@ async function fixes2026A11y(browser) {
     ok('a11y 10-14 (' + vp.width + ' px): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 10-14 follow-up: on a laptop (1280 px) the drawer is a side panel that hides nothing, so Escape in a control of the
+  // tree tab outside the explorer (the save code box) leaves the drawer, the focus and the address as they were
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1280, height: 800 }, query: '#skill-lin-two-step' });
+    await page.waitForSelector('#te-panel:not([hidden]) .te-goal');
+    await page.focus('#save-input');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(150);
+    const r = await page.evaluate(() => ({ open: !document.getElementById('te-panel').hidden, active: document.activeElement.id, hash: location.hash }));
+    ok('a11y 10-14 (1280 px): Escape in the save code box leaves the side drawer open and the focus where it was', r.open && r.active === 'save-input' && r.hash === '#skill-lin-two-step', JSON.stringify(r));
+    ok('a11y 10-14 (1280 px): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
   // 1a-14: "Read my work" on a photo of the work is disabled while the photo is read, so the focus fell to the page's
   // body, and the status under the photo box was not a live region: after 10 to 30 seconds nothing moved and nothing
   // was said. Now the status is role="status" (what it says is read) and the focus lands on the first line to check,
