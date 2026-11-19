@@ -29509,20 +29509,23 @@ StepCheckBoot.add("app.js", (function () {
     return statusRequest;
   }
 
+  var AI_WAIT_MS = 10000;
   var AI = {
     sample: null, server: false, limits: null, ready: false, off: false, checked: false,
-    init: function () {
-      var self = this;
-      var done = function (ok) { self.checked = true; return ok; };
-      if (window.claude && typeof window.claude.use === 'function') {
-        return window.claude.use('sample').then(function (s) {
-          if (!s) return false;
-          self.sample = s;
-          return s.limits().then(function (l) { self.limits = l; }, function () { self.limits = null; })
-            .then(function () { self.ready = true; return true; });
-        }, function () { return false; }).then(done);
-      }
-      return self.initServer().then(done, function () { return done(false); });
+    init: function (later) {
+      var self = this, waited = false, found;
+      try {
+        found = window.claude && typeof window.claude.use === 'function' ?
+          Promise.resolve(window.claude.use('sample')).then(function (s) {
+            if (!s) return false;
+            self.sample = s;
+            return s.limits().then(function (l) { self.limits = l; }, function () { self.limits = null; })
+              .then(function () { self.ready = true; return true; });
+          }) : self.initServer();
+      } catch (e) { found = Promise.resolve(false); }
+      found = found.then(function (ok) { if (ok && waited && later) later(); return !!ok; }, function () { return false; });
+      var wait = new Promise(function (resolve) { setTimeout(function () { waited = true; resolve(false); }, AI_WAIT_MS); });
+      return Promise.race([found, wait]).then(function (ok) { self.checked = true; return ok; });
     },
     initServer: function () {
       var self = this;
@@ -37561,7 +37564,8 @@ StepCheckBoot.add("app.js", (function () {
     runCheck({ auto: true });
 
     renderAiPill();
-    AI.init().then(function () { renderAiPill(); setupPhoto(); renderFeedback(); renderTeacher(); });
+    var aiShow = function () { renderAiPill(); setupPhoto(); renderFeedback(); renderTeacher(); };
+    AI.init(aiShow).then(aiShow);
     initClasses();
     openTreeLink();
   }

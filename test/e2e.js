@@ -7263,6 +7263,36 @@ async function fixes2026Errors(browser) {
     ok('fixes-errors 8-6 (' + lg + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 8-9: a host whose claude.use never settles, or throws: the pill stops waiting, a late answer still turns it on
+  {
+    const pill = (page) => page.evaluate(() => document.getElementById('ai-pill').dataset.state);
+    const HANG = '(() => { window.claude = { use: () => new Promise(() => {}) }; })();';
+    let { page, ctx, errors } = await newPage(browser, { init: HANG, clock: true });
+    ok('fixes-errors 8-9: a host that never answers: the pill waits at first', (await pill(page)) === 'pending');
+    await page.clock.runFor(11000);
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending', null, { timeout: 5000 }).catch(() => {});
+    ok('fixes-errors 8-9: after the wait the pill says built-in hints', (await pill(page)) === 'off', await text(page, '#ai-pill'));
+    ok('fixes-errors 8-9: no page errors (hang)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+    const LATE = '(() => { const use = window.claude.use; let go; const gate = new Promise((r) => { go = r; }); window.__go = go; window.claude = { use: (n) => gate.then(() => use(n)) }; })();';
+    ({ page, ctx, errors } = await newPage(browser, { mock: true, init: LATE, clock: true }));
+    await page.clock.runFor(11000);
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending', null, { timeout: 5000 }).catch(() => {});
+    ok('fixes-errors 8-9: a slow host: off after the wait', (await pill(page)) === 'off');
+    await page.evaluate(() => window.__go());
+    await page.clock.runFor(1000);
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on', null, { timeout: 5000 }).catch(() => {});
+    ok('fixes-errors 8-9: its late answer turns the coach on, photo box too', (await pill(page)) === 'on' && !(await page.evaluate(() => document.getElementById('photo').hidden)), await text(page, '#ai-pill'));
+    ok('fixes-errors 8-9: no page errors (late)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+    const THROW = '(() => { window.claude = { use: () => { throw new Error("host broke"); } }; })();';
+    ({ page, ctx, errors } = await newPage(browser, { init: THROW, query: '#map' }));
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending', null, { timeout: 5000 }).catch(() => {});
+    ok('fixes-errors 8-9: a host that throws: the pill says built-in hints at once', (await pill(page)) === 'off', await text(page, '#ai-pill'));
+    ok('fixes-errors 8-9: a host that throws: the #map link still opens the tree', !(await page.evaluate(() => document.getElementById('view-tree').hidden)));
+    ok('fixes-errors 8-9: no page errors (throw)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // students: one block per fix of the "students" group (E2E_ONLY=fixes-students runs it alone)

@@ -208,20 +208,25 @@
   // Mode 1, a Claude Artifact: Claude's in-page sample capability (each viewer's own Claude account).
   // Mode 2, served by server/index.js: POST /api/coach, where the server holds the API key.
   // Otherwise (a file opened directly, or no key on the server) the coach is off and built-in hints are used.
+  // How long the pill waits for the host or the server before it says "built-in hints" (a later answer still turns it on).
+  var AI_WAIT_MS = 10000;
   var AI = {
     sample: null, server: false, limits: null, ready: false, off: false, checked: false,
-    init: function () {
-      var self = this;
-      var done = function (ok) { self.checked = true; return ok; };
-      if (window.claude && typeof window.claude.use === 'function') {
-        return window.claude.use('sample').then(function (s) {
-          if (!s) return false;
-          self.sample = s;
-          return s.limits().then(function (l) { self.limits = l; }, function () { self.limits = null; })
-            .then(function () { self.ready = true; return true; });
-        }, function () { return false; }).then(done);
-      }
-      return self.initServer().then(done, function () { return done(false); });
+    // later(): called when the coach turns on after the wait already ran out
+    init: function (later) {
+      var self = this, waited = false, found;
+      try {
+        found = window.claude && typeof window.claude.use === 'function' ?
+          Promise.resolve(window.claude.use('sample')).then(function (s) {
+            if (!s) return false;
+            self.sample = s;
+            return s.limits().then(function (l) { self.limits = l; }, function () { self.limits = null; })
+              .then(function () { self.ready = true; return true; });
+          }) : self.initServer();
+      } catch (e) { found = Promise.resolve(false); }   // a host that throws: the coach is off, the page goes on
+      found = found.then(function (ok) { if (ok && waited && later) later(); return !!ok; }, function () { return false; });
+      var wait = new Promise(function (resolve) { setTimeout(function () { waited = true; resolve(false); }, AI_WAIT_MS); });
+      return Promise.race([found, wait]).then(function (ok) { self.checked = true; return ok; });
     },
     initServer: function () {
       var self = this;
@@ -9492,7 +9497,8 @@
     runCheck({ auto: true });
 
     renderAiPill();
-    AI.init().then(function () { renderAiPill(); setupPhoto(); renderFeedback(); renderTeacher(); });
+    var aiShow = function () { renderAiPill(); setupPhoto(); renderFeedback(); renderTeacher(); };
+    AI.init(aiShow).then(aiShow);
     initClasses();
     openTreeLink();   // a tree link (#map, #branch-…, #skill-…) opens the tree tab; Practice stays as it is underneath
   }
