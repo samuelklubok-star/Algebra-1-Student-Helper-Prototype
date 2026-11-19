@@ -10,6 +10,7 @@
  *  - every practice sample's planted mistake and every wrong line in test/cases.js gets a mark; how often the mark
  *    had to fall back to more than one term (a run of terms, a side or the whole line) is reported;
  *  - the marked span never holds the corrected line or the answer;
+ *  - on a planted slip of one line the mark touches the characters that differ from the solution line (a floor);
  *  - follows: every step of every practice solution follows from the one before; a planted slip doesn't; a line that
  *    continues a slip correctly does.
  */
@@ -178,6 +179,38 @@ D.problems.concat(C.steps.map((c) => ({ id: c.id, text: c.problem, sample: c.lin
   if (L.level === 'line' || L.level === 'side') { const key = r.problem.topic + (r.lines[k].model ? ' (story equation)' : r.problem.set && (r.problem.set.all || r.problem.set.none) ? ' (special answer)' : ''); lineBy[key] = (lineBy[key] || 0) + 1; }
 });
 
+// ------------------------------------------------------------------ 3b. the mark lands on what the student changed
+// November 2026 review (5b-11): over every bank and pool problem whose planted sample differs from its solution in one
+// line only (the same number of lines, the lines before it the same), the mark must touch the characters of that line
+// that differ from the solution line (the longest common start and end taken off; a missing piece, like a dropped
+// minus, is the place where it goes). A whole-line mark counts as touching: this measures a mark put in the wrong
+// place, and the "one term or smaller" rate above measures a mark that is too large. Lines more than 60% different
+// are another shape of line and are skipped. The rate was 684 of 719 (95.1%) before the fixes of 5b-4 and 5b-7 to
+// 5b-9 and 708 of 719 after them; the floor is LOCATE_PLACED. The misses are printed for a teacher to judge.
+const LOCATE_PLACED = 0.98;
+let placedN = 0, placedHit = 0;
+const placedMiss = [];
+D.problems.forEach((p) => {
+  if (!p.sample || !p.solution || p.sample.length !== p.solution.length) return;
+  const text = p.target || p.text;
+  let r; try { r = S.check(text, p.sample, p.story ? { word: true } : undefined); } catch (e) { return; }
+  if (!r.ok || r.firstWrong < 0) return;
+  const k = r.firstWrong, a = S.normalize(p.sample[k]), b = S.normalize(p.solution[k]);
+  if (a === b) return;
+  for (let i = 0; i < k; i++) if (S.normalize(p.sample[i]) !== S.normalize(p.solution[i])) return;
+  let pre = 0; while (pre < a.length && pre < b.length && a[pre] === b[pre]) pre++;
+  let suf = 0; while (suf < a.length - pre && suf < b.length - pre && a[a.length - 1 - suf] === b[b.length - 1 - suf]) suf++;
+  const dStart = pre, dEnd = Math.max(pre, a.length - suf);
+  if (dEnd - dStart > a.length * 0.6) return;
+  const prev = r.lines[k].prevIndex >= 0 ? r.lines[r.lines[k].prevIndex].raw : null;
+  let L; try { L = S.locate(r.problem, prev, r.lines[k].raw); } catch (e) { return; }
+  placedN++;
+  if (L.level === 'line' || (L.start < dEnd + 1 && L.end > dStart - 1)) placedHit++;
+  else placedMiss.push(`${p.id}: "${a}" marks ${L.level} "${a.slice(L.start, L.end)}", changed "${a.slice(dStart, dEnd)}" (solution "${b}")`);
+});
+ok(placedN > 500, `placement: ${placedN} one-line planted slips compared`);
+ok(placedHit / placedN >= LOCATE_PLACED, `the mark touches the changed characters at least ${LOCATE_PLACED * 100}% of the time (${placedHit} of ${placedN})`);
+
 // ------------------------------------------------------------------ 4. follows
 let steps = 0;
 D.problems.forEach((p) => {
@@ -250,5 +283,7 @@ ok(marked(Lj).indexOf('8') >= 0 && marked(Lj) !== 'x', `a ± with another number
 fails.slice(0, 30).forEach((f) => console.log('FAIL locate: ' + f));
 const dist = Object.keys(tally).sort((a, b) => S.locateLevels.indexOf(a) - S.locateLevels.indexOf(b)).map((k) => `${k} ${tally[k]}`).join(', ');
 console.log('  whole-line or whole-side marks by kind: ' + Object.keys(lineBy).sort((a, b) => lineBy[b] - lineBy[a]).map((k) => `${k} ${lineBy[k]}`).join(', '));
-console.log(`Where a line went wrong: ${STARTER.length} starter cases over ${Object.keys(byType).length} mistake types; ${total} planted and test slips marked (${dist}); one term or smaller ${small}/${total} (${Math.round(small / total * 100)}%), larger ${fallback}; normalizeMap on ${lines.length} lines; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
+console.log(`  marks away from the changed characters (${placedMiss.length}, for a teacher to judge):`);
+placedMiss.forEach((m) => console.log('    ' + m));
+console.log(`Where a line went wrong: ${STARTER.length} starter cases over ${Object.keys(byType).length} mistake types; ${total} planted and test slips marked (${dist}); one term or smaller ${small}/${total} (${Math.round(small / total * 100)}%), larger ${fallback}; on the changed characters ${placedHit}/${placedN} (${(placedHit / placedN * 100).toFixed(1)}%); normalizeMap on ${lines.length} lines; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;
