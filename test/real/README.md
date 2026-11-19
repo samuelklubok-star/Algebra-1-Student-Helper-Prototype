@@ -38,7 +38,7 @@ Only anonymized work goes here. This folder is in a Git repository, and anything
 | --- | --- | --- |
 | `format` | yes | Always `1`. |
 | `made_up` | yes | `false` for real student work, `true` for invented examples. The report shows both counts. |
-| `problem` | yes | The problem as given, starting with Solve, Simplify, or Factor. One variable. |
+| `problem` | yes | The problem as given, in words the page reads: Solve, Simplify, Factor, Evaluate, a system ("Solve the system: … and …"), function notation, a data list or a graph problem. A single equation has one letter ("Solve x + y = 3" is not read; a system is). The run says so when the engine can't read the problem. |
 | `lines` | yes | The student's lines **exactly as written**, mistakes included, one line per item, top to bottom. Leave out crossed-out work. Type math the way the page accepts it: `x^2` for x², `<=` or `≤`, `sqrt(5)`. If you can't tell what a symbol is, type your best reading and say so in the note. |
 | `teacher.first_wrong_line` | yes | The number of the first line the teacher marks as wrong, counting from **1**. `null` if every line is correct. |
 | `teacher.mistake` | no | The kind of mistake on that line, as an id from the list below. `null` or leave it out if the teacher didn't say or the line is correct. |
@@ -46,9 +46,14 @@ Only anonymized work goes here. This folder is in a Git repository, and anything
 
 ### Mistake ids
 
-These come from the mistake catalog in `src/problems.js`:
+Any id from the mistake catalog in `src/problems.js` (81 today). This prints each id with its label:
 
-`distribute-partial`, `distribute-negative`, `move-term-sign`, `divide-one-term`, `inverse-operation`, `sign-slip`, `arithmetic`, `combine-unlike`, `inequality-flip`, `inequality-endpoint`, `square-binomial`, `factoring`, `zero-product`, `lost-solution`, `extra-solution`, `exponent-rules`, `fraction-clearing`, `changed-symbol`, `changed-type`, `other`.
+```bash
+node -e 'require("./src/problems.js").mistakes.forEach(m => console.log(m.id, "-", m.label))'
+```
+
+The most common ones: `distribute-partial`, `distribute-negative`, `move-term-sign`, `divide-one-term`,
+`inverse-operation`, `sign-slip`, `arithmetic`, `combine-unlike`, `inequality-flip`, `factoring`, `zero-product`.
 
 If none fits, use `other` and describe the mistake in the note.
 
