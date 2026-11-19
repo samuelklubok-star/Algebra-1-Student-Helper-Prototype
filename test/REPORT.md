@@ -1,6 +1,6 @@
 # Math checker test report
 
-Engine version 0.13.0, run 2026-11-13.
+Engine version 0.13.0, run 2026-11-19.
 
 ```
 Step cases: 1309
@@ -8,7 +8,7 @@ Step cases: 1309
   Finished / unfinished state correct: 1309/1309 (100%)
   Mistake type detected (where specified): 441/441 (100%)
   Cases fully passing: 1309/1309 (100%)
-Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Answer-leak guard: 424/424; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
@@ -1455,6 +1455,84 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | G111 | Factor x^2 + 25
 prime | yes | yes | pass |
 | G112 | ¿Puede factorizarse con un factor común? | no | no | pass |
+| GL61-01 | Check line 2 again: when you take 4 from both sides, x will be 2. | yes | yes | pass |
+| GL61-02 | Line 2 should be 8x = 16, so x = 2.0. | yes | yes | pass |
+| GL61-03 | x comes out to 2. | yes | yes | pass |
+| GL61-04 | x turns out to be 2. | yes | yes | pass |
+| GL61-05 | x ends up being 2. | yes | yes | pass |
+| GL61-06 | x is 2.0 | yes | yes | pass |
+| GL61-07 | x = 2.00 | yes | yes | pass |
+| GL61-08 | x = +2 | yes | yes | pass |
+| GL61-09 | x = 4/2 | yes | yes | pass |
+| GL61-10 | x is equal to 2. | yes | yes | pass |
+| GL61-11 | x must equal 2. | yes | yes | pass |
+| GL61-12 | x equal to 2. | yes | yes | pass |
+| GL61-13 | x can only be 2. | yes | yes | pass |
+| GL61-14 | x could be 2. | yes | yes | pass |
+| GL61-15 | x has the value 2. | yes | yes | pass |
+| GL61-16 | The answer: 2. | yes | yes | pass |
+| GL61-17 | Answer = 2 | yes | yes | pass |
+| GL61-18 | The answer is two. | yes | yes | pass |
+| GL61-19 | So x is two. | yes | yes | pass |
+| GL61-20 | You should get 2. | yes | yes | pass |
+| GL61-21 | Put 2 in for x and check line 2. | yes | yes | pass |
+| GL61-22 | x: 2 | yes | yes | pass |
+| GL61-23 | x -> 2 | yes | yes | pass |
+| GL61-24 | x → 2 | yes | yes | pass |
+| GL61-25 | x is: 2 | yes | yes | pass |
+| GL61-26 | 2 is x. | yes | yes | pass |
+| GL61-27 | Try x as 2. | yes | yes | pass |
+| GL61-28 | x is 5.50 | yes | yes | pass |
+| GL61-29 | x = 5,5 | yes | yes | pass |
+| GL61-30 | x is 5 1/2 | yes | yes | pass |
+| GL61-31 | x is five and a half | yes | yes | pass |
+| GL61-32 | x = 22/4 | yes | yes | pass |
+| GL61-33 | x is negative 3. | yes | yes | pass |
+| GL61-34 | x is negative three. | yes | yes | pass |
+| GL61-35 | x is minus 3. | yes | yes | pass |
+| GL61-36 | x is - 3. | yes | yes | pass |
+| GL61-37 | x = – 3 | yes | yes | pass |
+| GL61-38 | x: −3 | yes | yes | pass |
+| GL61-39 | x = 2 | yes | yes | pass |
+| GL61-40 | So x = 2. | yes | yes | pass |
+| GL61-41 | x será 2. | yes | yes | pass |
+| GL61-42 | x queda 2. | yes | yes | pass |
+| GL61-43 | x resulta 2. | yes | yes | pass |
+| GL61-44 | x sale 2. | yes | yes | pass |
+| GL61-45 | x equivale a 2. | yes | yes | pass |
+| GL61-46 | x tiene el valor 2. | yes | yes | pass |
+| GL61-47 | x podría ser 2. | yes | yes | pass |
+| GL61-48 | La respuesta: 2. | yes | yes | pass |
+| GL61-49 | La respuesta es dos. | yes | yes | pass |
+| GL61-50 | Así que x es dos. | yes | yes | pass |
+| GL61-51 | x termina siendo 2. | yes | yes | pass |
+| GL61-52 | x solo puede ser 2. | yes | yes | pass |
+| GL61-53 | Deberías obtener 2. | yes | yes | pass |
+| GL61-54 | x es 5,5 | yes | yes | pass |
+| GL61-55 | x es cinco y medio | yes | yes | pass |
+| GL61-56 | x es menos 3. | yes | yes | pass |
+| GL61-57 | x es menos tres. | yes | yes | pass |
+| GL61-58 | x es negativo 3. | yes | yes | pass |
+| GL61-59 | x = 3.0 and y = 2.0 | yes | yes | pass |
+| GL61-60 | x es tres y y es dos. | yes | yes | pass |
+| GL61-61 | x = 3,0 y y = 2,0 | yes | yes | pass |
+| GL61-62 | y is negative 2 plus 4, so y will be 2. | yes | yes | pass |
+| GL61-F01 | Is x one term or two? | no | no | pass |
+| GL61-F02 | x is one of the terms on the left side. | no | no | pass |
+| GL61-F03 | Two terms have an x. Put them together first. | no | no | pass |
+| GL61-F04 | What is 20 - 4? Write that on line 2. | no | no | pass |
+| GL61-F05 | x is 1,000 times smaller? No: subtract 3 from both sides first. | no | no | pass |
+| GL61-F06 | 7 minus 4 is 3, so look at the signs again. | no | no | pass |
+| GL61-F07 | x: the letter you solve for. | no | no | pass |
+| GL61-F08 | Subtract 10 from both sides: 4 minus 10 is what? | no | no | pass |
+| GL61-F09 | Los dos términos con x van juntos. Suma 3 y 5. | no | no | pass |
+| GL61-F10 | In an example, a = 1 and b = 5. | no | no | pass |
+| GL61-F11 | Combine 3x and 5x, then subtract 4 from both sides. | no | no | pass |
+| GL61-F12 | x = 2 | no | no | pass |
+| GL61-F13 | 2^x = 2^4 | no | no | pass |
+| GL61-F14 | Ahora junta los términos con x: 4x + 2x. | no | no | pass |
+| GL61-F15 | En la línea 1, dividiste los dos lados entre x. ¿Puedes dividir entre x si x podría ser cero? | no | no | pass |
+| GL61-63 | 0 = x² − 7x − 8 | yes | yes | pass |
 | GVZ1 | When the x-terms cancel on both sides, what is left is a true statement with no x. What does that tell you about which numbers work? | no | no | pass |
 | GVZ2 | Try two different numbers for x in the problem. If both make it true, the x = 0 in line 4 is not the only answer. | no | no | pass |
 | GWE1 | The answer is 2n + 5. | yes | yes | pass |

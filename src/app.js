@@ -502,6 +502,8 @@
   function typedSkills() { return D.skillsFor ? D.skillsFor(problemText(), S, { prereqs: window.StepCheckSkillPrereqs || null }) : []; }
   function checkOpts() { if (state.topic === 'regents') return rgCheckOpts(); return wordProblem() ? { word: true } : undefined; }   // a Regents question says itself whether its first line is the student's own equation
   function leakOpts() { var w = wordProblem(); return w ? { model: w.target } : undefined; }
+  // An AI hint is also checked for the answer said with another letter ("x = 2" on a problem in n): anyLetter.
+  function aiLeakOpts() { var w = wordProblem(); return w ? { model: w.target, anyLetter: true } : { anyLetter: true }; }
   function problemKey() {
     if (state.topic === 'path') return 'path:' + S.normalize(state.pathProblem || '');
     if (state.topic === 'which') return 'which:' + S.normalize(WMS.cur ? WMS.cur.text : '');
@@ -1686,7 +1688,7 @@
       var msg = res && typeof res.message === 'string' ? res.message.trim() : '';
       if (res && validMistake(res.misconception)) H.aiMistake = res.misconception;
       if (!msg || msg.length > 600) return null;
-      var leak = S.leakCheck(msg, P, leakOpts());
+      var leak = S.leakCheck(msg, P, aiLeakOpts());
       if (leak) {
         state.guardLog.push({ what: 'Hint ' + level + ' blocked: it gave away ' + (leak.form || S.fmtNum(leak.value)), text: msg });
         return null;

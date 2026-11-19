@@ -6983,6 +6983,47 @@ async function fixes2026Engine2(browser) {
 
 // hints: one block per fix of the "hints" group (E2E_ONLY=fixes-hints runs it alone)
 async function fixes2026Hints(browser) {
+  // 6-1: an AI nudge that states the equation's answer in other words ("x will be 2", "x = 2.0", "x será 2", "x = 2" on
+  // a problem in n) is refused by the leak guard, and the built-in nudge shows; a nudge with no answer still shows as the AI's
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, query: lang === 'es' ? '?lang=es' : '' });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    const S2 = require('../src/strings.js'), L = lang === 'es' ? S2.es : S2.en;
+    const cases = lang === 'en'
+      ? [['Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', '8x = 24', 'x = 3'], 'Line 2 should take 4 from both sides, so x will be 2.', true],
+        ['Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', '8x = 24', 'x = 3'], 'Check line 2: what is 20 take away 4? Then x = 2.0.', true],
+        ['Solve 2x + 10 = 4', ['2x = 14', 'x = 7'], 'Look at line 1 again. x is negative 3.', true],
+        ['Solve 3n + 5n + 4 = 20', ['8n + 4 = 20', '8n = 24', 'n = 3'], 'Look at line 2 again. So x = 2.', true],
+        ['Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', '8x = 24', 'x = 3'], 'Look at line 2 again. What do you get when you take 4 from 20?', false]]
+      : [['Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', '8x = 24', 'x = 3'], 'Revisa la línea 2: al quitar 4 de los dos lados, x será 2.', true],
+        ['Solve 2x + 3 = 14', ['2x = 17', 'x = 8.5'], 'Mira la línea 1 otra vez. x es cinco y medio.', true],
+        ['Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', '8x = 24', 'x = 3'], 'Mira la línea 2 otra vez. ¿Cuánto es 20 menos 4?', false]];
+    let prev = null;
+    for (const [problem, lines, nudge, leaky] of cases) {
+      const before = await page.$eval('#problem-line', (e) => e.textContent);
+      if (problem !== prev) {
+      prev = problem;
+      await page.click('#tab-custom');
+      await page.fill('#custom-problem', problem);
+      await page.click('#own-use');
+      if (await page.$('#own-box[data-stage="confirm"] #own-reading')) await page.click('#own-use');
+      await page.waitForFunction((b) => document.getElementById('problem-line').textContent !== b && !document.querySelector('#own-box[data-stage="confirm"]'), before);
+      }
+      for (let i = 0; i < lines.length; i++) { if (i > 0 && !(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); }
+      await page.evaluate((m) => { window.__hint2 = m; }, nudge);
+      await page.click('#btn-check');
+      await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+      await page.waitForSelector('[data-fk="hint-1"] .hint-src');
+      await page.click('[data-fk="still-stuck"]');
+      await page.waitForSelector('[data-fk="hint-2"] .hint-src');
+      const h2 = await page.$eval('[data-fk="hint-2"]', (e) => ({ text: e.textContent, src: e.querySelector('.hint-src').textContent }));
+      if (leaky) ok('6-1 ' + lang + ': the AI nudge "' + nudge + '" (' + problem + ') is refused and the built-in nudge shows', !h2.text.includes(nudge) && h2.src === L['src-builtin'], JSON.stringify(h2));
+      else ok('6-1 ' + lang + ': a nudge with no answer in it still shows from the AI coach', h2.text.includes(nudge) && h2.src === L['src-ai'], JSON.stringify(h2));
+      await page.click('#btn-clear');
+    }
+    ok('6-1 ' + lang + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // words: one block per fix of the "words" group (E2E_ONLY=fixes-words runs it alone)

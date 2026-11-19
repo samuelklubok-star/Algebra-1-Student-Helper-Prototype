@@ -5863,15 +5863,19 @@ html { scrollbar-gutter: stable; }
         if (sb) return { form: sb };
       }
       var vals = (P.set && P.set.values) || [];
+      // The text as written, and the same text with the answer's other spellings made plain (review fix 6-1).
+      var texts = answerSpellings(t, true, true);
+      // An AI hint (opts.anyLetter) that never names the problem's letter may state the answer with another one
+      // ("x = 2" on a problem in n). Not for the built-in examples, whose own letter and numbers are checked elsewhere.
+      var lets = [v];
+      if (opts && opts.anyLetter && !new RegExp('\\b' + v + '\\b').test(t)) lets.push(OTHER_LETTER);
       for (var i = 0; i < vals.length; i++) {
         var forms = numberForms(vals[i]);
         for (var k = 0; k < forms.length; k++) {
-          var e = escRe(forms[k]);
-          var tail = '(?![0-9]|[./][0-9])';
-          var r1 = new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:is about|is approximately|is roughly|is close to|is|equals|would be|should be|must be|has to be|es aproximadamente|es más o menos|es cerca de|es igual a|es|vale|sería|debe ser|tiene que ser|da)\\s+)±?\\s*\\(?\\s*±?\\s*' + e + tail);
-          var r2 = new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b');
-          var r3 = new RegExp('(?:answer|answers|solution|solutions|result|respuesta|respuestas|solución|soluciones|resultado)\\s+(?:is|are|will be|should be|es|son|será|serán|debe ser)\\s+(?:' + v + '(?:<=|>=|=|<|>))?±?\\s*\\(?\\s*±?\\s*' + e + tail);
-          if (r1.test(t) || r2.test(t) || r3.test(t)) return { value: vals[i], form: forms[k] };
+          for (var li = 0; li < lets.length; li++) {
+            var res = statedValue(texts, lets[li], forms[k], true, li > 0);
+            if (res) return { value: vals[i], form: forms[k] };
+          }
         }
       }
       if (P.exact) {
@@ -5900,14 +5904,98 @@ html { scrollbar-gutter: stable; }
   }
 
   function valueLeak(t, v, value) {
-    var forms = numberForms(value);
-    for (var k = 0; k < forms.length; k++) {
-      var e = escRe(forms[k]), tail = '(?![0-9]|[./][0-9])';
-      var r1 = new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:is about|is approximately|is roughly|is close to|is|equals|would be|should be|must be|has to be|es aproximadamente|es más o menos|es cerca de|es igual a|es|vale|sería|debe ser|tiene que ser|da)\\s+)\\(?' + e + tail);
-      var r2 = new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b');
-      if (r1.test(t) || r2.test(t)) return forms[k];
-    }
+    var forms = numberForms(value), texts = answerSpellings(t, true, false);
+    for (var k = 0; k < forms.length; k++) if (statedValue(texts, v, forms[k], false, false)) return forms[k];
     return null;
+  }
+
+  // Review fix 6-1: the ways a hint can state "letter = value" in words. LEAK_VERBS joins a letter and its value
+  // (longer phrases first); the letter may also be followed by "=", "<", ":", "->", "→" or "≡", and the value by "+".
+  var LEAK_VERBS = 'is about|is approximately|is roughly|is close to|is equal to|is the number|is just|is|equals|equal to|' +
+    'would be|should be|must be|has to be|will be|can only be|could be|can be|might be|may be|must equal|should equal|' +
+    'comes out to be|comes out to|comes out as|turns out to be|ends up being|ends up as|ends up|has the value of|has the value|' +
+    'es aproximadamente|es más o menos|es cerca de|es igual a|es|vale|sería|será|debe ser|tiene que ser|tiene que valer|' +
+    'debe valer|da|queda|queda en|resulta ser|resulta|sale|equivale a|tiene el valor de|tiene el valor|podría ser|puede ser|' +
+    'solo puede ser|sólo puede ser|termina siendo|acaba siendo';
+  // Any one-letter name but the Spanish words "a", "e", "o", "y" (and "i"), for a hint that names another letter.
+  var OTHER_LETTER = '(?![aeiouy]\\b)[a-z]';
+  // Does one of the texts state letter v (a pattern) = the number written as e? withAnswer: the statement branch (also
+  // "the answer is 2", "you should get 2", "2 is x", "try x as 2", "put 2 in for x"); else valueLeak's patterns. other: v
+  // is another letter than the problem's, so a power ("2^x = 2^3") is not a value. The patterns the guard always had run
+  // first on the text as written; the wider ones (review fix 6-1) skip a value followed by a letter ("x: 4x + 2x"), a
+  // condition ("if x could be zero") and a question.
+  var LEAK_VERBS_OLD = 'is about|is approximately|is roughly|is close to|is|equals|would be|should be|must be|has to be|' +
+    'es aproximadamente|es más o menos|es cerca de|es igual a|es|vale|sería|debe ser|tiene que ser|da';
+  function statedValue(texts, v, form, withAnswer, other) {
+    var e = escRe(form), tail = '(?![0-9]|[./][0-9])', i, j, m;
+    if (!other) {
+      var olds = withAnswer ? [
+        new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:' + LEAK_VERBS_OLD + ')\\s+)±?\\s*\\(?\\s*±?\\s*' + e + tail),
+        new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b'),
+        new RegExp('(?:answer|answers|solution|solutions|result|respuesta|respuestas|solución|soluciones|resultado)\\s+(?:is|are|will be|should be|es|son|será|serán|debe ser)\\s+(?:' + v + '(?:<=|>=|=|<|>))?±?\\s*\\(?\\s*±?\\s*' + e + tail)
+      ] : [
+        new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:' + LEAK_VERBS_OLD + ')\\s+)\\(?' + e + tail),
+        new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b')
+      ];
+      for (j = 0; j < olds.length; j++) if (olds[j].test(texts[0])) return true;
+    }
+    var tail2 = '(?![0-9^]|[./][0-9])(?![a-z(²³])', sign = '[+±]?\\s*\\(?\\s*[+±]?\\s*';
+    var res = [
+      new RegExp((other ? '(?:^|[^a-z0-9^])' : '\\b') + v + '(?:<=|>=|=|<|>|≈|\\s*(?::|->|→|≡)\\s*|\\s+(?:' + LEAK_VERBS + ')\\s*(?::\\s*)?)' + sign + e + tail2, 'g'),
+      new RegExp('(?:^|[^0-9./a-z])' + e + '\\s+(?:is|es)\\s+' + v + '\\b(?![\'’(^])', 'g')
+    ];
+    if (other) res.push(new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b(?![\'’(^])', 'g'));
+    if (withAnswer) {
+      res.push(new RegExp('(?:answer|answers|solution|solutions|result|respuesta|respuestas|solución|soluciones|resultado)(?:\\s+(?:is|are|will be|should be|es|son|será|serán|debe ser)\\s+|\\s*[:=]\\s*)(?:' + v + '(?:<=|>=|=|<|>))?' + sign + e + tail2, 'g'));
+      res.push(new RegExp('\\b(?:you should get|you will get|you\'ll get|deberías obtener|debes obtener|obtendrás)\\s+(?:' + v + '(?:<=|>=|=|<|>))?' + sign + e + tail2 + '(?!\\s*[a-z(])', 'g'));
+      res.push(new RegExp('\\b(?:try|prueba|usa)\\s+' + v + '\\s*(?:as|=|con|como|igual a)\\s*' + sign + e + tail2, 'g'));
+      res.push(new RegExp('\\b(?:put|plug|pon|sustituye|reemplaza)\\s+' + sign + e + '\\s+(?:in\\s+)?(?:for|en lugar de|por|en vez de)\\s+(?:la\\s+)?' + v + '\\b', 'g'));
+    }
+    for (i = 0; i < texts.length; i++) for (j = 0; j < res.length; j++) {
+      res[j].lastIndex = 0;
+      while ((m = res[j].exec(texts[i]))) {
+        var before = texts[i].slice(0, m.index + (/^[^a-z0-9]/.test(m[0]) ? 1 : 0)), after = texts[i].slice(m.index + m[0].length);
+        var cond = /(?:^|[^a-z])(?:if|whether|when|unless|si|cuando|aunque)\s+$/.test(before);
+        var question = /^[^.!?\n]*\?/.test(after) || /¿[^.!?\n]*$/.test(before);
+        if (!cond && !question) return true;
+        if (res[j].lastIndex === m.index) res[j].lastIndex++;
+      }
+    }
+    return false;
+  }
+
+  // Review fix 6-1: [t] and, when it differs, t with a number's other spellings made plain, for the patterns above,
+  // which need a letter or "answer" next to the number: "5,5" -> 5.5, "2.0" / "5.50" -> 2 / 5.5, "22/4" -> 11/2 (with fractions),
+  // "5 1/2" -> 11/2, "negative 3" / "x is minus 3" / "x = - 3" -> -3, and with words "two" -> 2, "five and a half" -> 5.5.
+  var NUM_WORDS = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+    eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18,
+    nineteen: 19, twenty: 20, cero: 0, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8,
+    nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciséis: 16, diecisiete: 17,
+    dieciocho: 18, diecinueve: 19, veinte: 20 };
+  var NUM_WORD_RE = new RegExp('\\b(' + Object.keys(NUM_WORDS).join('|') + ')(\\s+(?:and a half|y medio|y media))?' +
+    '(?=\\s*(?:$|[.,;:!?)]|(?:and|or|y|o|so|then|entonces|así)\\b))', 'g');
+  function gcdInt(a, b) { while (b) { var r = a % b; a = b; b = r; } return a; }
+  function answerSpellings(t, words, fractions) {
+    var u = t;
+    if (words) u = u.replace(NUM_WORD_RE, function (m, w, half) { return String(NUM_WORDS[w]) + (half ? '.5' : ''); });
+    u = u.replace(/(\d)\s+(?:and a half|y medio|y media)\b/g, '$1.5')
+      // a decimal comma, never a point "(2,3)", a list "1,3,5" or a thousands comma "1,000"
+      .replace(/(^|[^\d(.,])(\d+),(\d{1,2})(?![\d,])/g, '$1$2.$3')
+      // trailing zeros after a decimal point
+      .replace(/(\d\.\d*?)0+(?!\d)/g, '$1').replace(/(\d)\.(?!\d)/g, '$1')
+      // a mixed number, then (with fractions) a fraction in lowest terms
+      .replace(/(^|[^\d./])(\d+)\s+(\d+)\/(\d+)(?![\d.\/])/g, function (m, pre, a, b, c) {
+        return +b < +c && +c > 0 ? pre + (+a * +c + +b) + '/' + c : m;
+      })
+      .replace(/(^|[^\d./])(\d+)\/(\d+)(?![\d.\/])/g, function (m, pre, a, b) {
+        var g = gcdInt(+a, +b);
+        if (!fractions || !+b || g <= 1) return m;
+        return pre + (+a / g) + (+b / g === 1 ? '' : '/' + (+b / g));
+      })
+      // a negative said in words, or "- 3" with a space after a joiner
+      .replace(/\b(?:negative|negativo|negativa)\s+(?=\d)/g, '-')
+      .replace(/((?:^|[^a-z])[a-z](?:\s+(?:is|es|equals|will be|será|queda|vale|da)\s+|\s*[=:<>≈]\s*))(?:minus|menos|-)\s+(?=\d)/g, '$1-');
+    return u === t ? [t] : [t, u];
   }
 
   // Words that give away a special-case answer, in English and Spanish.

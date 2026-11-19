@@ -5767,15 +5767,16 @@ StepCheckBoot.add("engine.js", (function () {
         if (sb) return { form: sb };
       }
       var vals = (P.set && P.set.values) || [];
+      var texts = answerSpellings(t, true, true);
+      var lets = [v];
+      if (opts && opts.anyLetter && !new RegExp('\\b' + v + '\\b').test(t)) lets.push(OTHER_LETTER);
       for (var i = 0; i < vals.length; i++) {
         var forms = numberForms(vals[i]);
         for (var k = 0; k < forms.length; k++) {
-          var e = escRe(forms[k]);
-          var tail = '(?![0-9]|[./][0-9])';
-          var r1 = new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:is about|is approximately|is roughly|is close to|is|equals|would be|should be|must be|has to be|es aproximadamente|es más o menos|es cerca de|es igual a|es|vale|sería|debe ser|tiene que ser|da)\\s+)±?\\s*\\(?\\s*±?\\s*' + e + tail);
-          var r2 = new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b');
-          var r3 = new RegExp('(?:answer|answers|solution|solutions|result|respuesta|respuestas|solución|soluciones|resultado)\\s+(?:is|are|will be|should be|es|son|será|serán|debe ser)\\s+(?:' + v + '(?:<=|>=|=|<|>))?±?\\s*\\(?\\s*±?\\s*' + e + tail);
-          if (r1.test(t) || r2.test(t) || r3.test(t)) return { value: vals[i], form: forms[k] };
+          for (var li = 0; li < lets.length; li++) {
+            var res = statedValue(texts, lets[li], forms[k], true, li > 0);
+            if (res) return { value: vals[i], form: forms[k] };
+          }
         }
       }
       if (P.exact) {
@@ -5801,14 +5802,83 @@ StepCheckBoot.add("engine.js", (function () {
   }
 
   function valueLeak(t, v, value) {
-    var forms = numberForms(value);
-    for (var k = 0; k < forms.length; k++) {
-      var e = escRe(forms[k]), tail = '(?![0-9]|[./][0-9])';
-      var r1 = new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:is about|is approximately|is roughly|is close to|is|equals|would be|should be|must be|has to be|es aproximadamente|es más o menos|es cerca de|es igual a|es|vale|sería|debe ser|tiene que ser|da)\\s+)\\(?' + e + tail);
-      var r2 = new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b');
-      if (r1.test(t) || r2.test(t)) return forms[k];
-    }
+    var forms = numberForms(value), texts = answerSpellings(t, true, false);
+    for (var k = 0; k < forms.length; k++) if (statedValue(texts, v, forms[k], false, false)) return forms[k];
     return null;
+  }
+
+  var LEAK_VERBS = 'is about|is approximately|is roughly|is close to|is equal to|is the number|is just|is|equals|equal to|' +
+    'would be|should be|must be|has to be|will be|can only be|could be|can be|might be|may be|must equal|should equal|' +
+    'comes out to be|comes out to|comes out as|turns out to be|ends up being|ends up as|ends up|has the value of|has the value|' +
+    'es aproximadamente|es más o menos|es cerca de|es igual a|es|vale|sería|será|debe ser|tiene que ser|tiene que valer|' +
+    'debe valer|da|queda|queda en|resulta ser|resulta|sale|equivale a|tiene el valor de|tiene el valor|podría ser|puede ser|' +
+    'solo puede ser|sólo puede ser|termina siendo|acaba siendo';
+  var OTHER_LETTER = '(?![aeiouy]\\b)[a-z]';
+  var LEAK_VERBS_OLD = 'is about|is approximately|is roughly|is close to|is|equals|would be|should be|must be|has to be|' +
+    'es aproximadamente|es más o menos|es cerca de|es igual a|es|vale|sería|debe ser|tiene que ser|da';
+  function statedValue(texts, v, form, withAnswer, other) {
+    var e = escRe(form), tail = '(?![0-9]|[./][0-9])', i, j, m;
+    if (!other) {
+      var olds = withAnswer ? [
+        new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:' + LEAK_VERBS_OLD + ')\\s+)±?\\s*\\(?\\s*±?\\s*' + e + tail),
+        new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b'),
+        new RegExp('(?:answer|answers|solution|solutions|result|respuesta|respuestas|solución|soluciones|resultado)\\s+(?:is|are|will be|should be|es|son|será|serán|debe ser)\\s+(?:' + v + '(?:<=|>=|=|<|>))?±?\\s*\\(?\\s*±?\\s*' + e + tail)
+      ] : [
+        new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:' + LEAK_VERBS_OLD + ')\\s+)\\(?' + e + tail),
+        new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b')
+      ];
+      for (j = 0; j < olds.length; j++) if (olds[j].test(texts[0])) return true;
+    }
+    var tail2 = '(?![0-9^]|[./][0-9])(?![a-z(²³])', sign = '[+±]?\\s*\\(?\\s*[+±]?\\s*';
+    var res = [
+      new RegExp((other ? '(?:^|[^a-z0-9^])' : '\\b') + v + '(?:<=|>=|=|<|>|≈|\\s*(?::|->|→|≡)\\s*|\\s+(?:' + LEAK_VERBS + ')\\s*(?::\\s*)?)' + sign + e + tail2, 'g'),
+      new RegExp('(?:^|[^0-9./a-z])' + e + '\\s+(?:is|es)\\s+' + v + '\\b(?![\'’(^])', 'g')
+    ];
+    if (other) res.push(new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b(?![\'’(^])', 'g'));
+    if (withAnswer) {
+      res.push(new RegExp('(?:answer|answers|solution|solutions|result|respuesta|respuestas|solución|soluciones|resultado)(?:\\s+(?:is|are|will be|should be|es|son|será|serán|debe ser)\\s+|\\s*[:=]\\s*)(?:' + v + '(?:<=|>=|=|<|>))?' + sign + e + tail2, 'g'));
+      res.push(new RegExp('\\b(?:you should get|you will get|you\'ll get|deberías obtener|debes obtener|obtendrás)\\s+(?:' + v + '(?:<=|>=|=|<|>))?' + sign + e + tail2 + '(?!\\s*[a-z(])', 'g'));
+      res.push(new RegExp('\\b(?:try|prueba|usa)\\s+' + v + '\\s*(?:as|=|con|como|igual a)\\s*' + sign + e + tail2, 'g'));
+      res.push(new RegExp('\\b(?:put|plug|pon|sustituye|reemplaza)\\s+' + sign + e + '\\s+(?:in\\s+)?(?:for|en lugar de|por|en vez de)\\s+(?:la\\s+)?' + v + '\\b', 'g'));
+    }
+    for (i = 0; i < texts.length; i++) for (j = 0; j < res.length; j++) {
+      res[j].lastIndex = 0;
+      while ((m = res[j].exec(texts[i]))) {
+        var before = texts[i].slice(0, m.index + (/^[^a-z0-9]/.test(m[0]) ? 1 : 0)), after = texts[i].slice(m.index + m[0].length);
+        var cond = /(?:^|[^a-z])(?:if|whether|when|unless|si|cuando|aunque)\s+$/.test(before);
+        var question = /^[^.!?\n]*\?/.test(after) || /¿[^.!?\n]*$/.test(before);
+        if (!cond && !question) return true;
+        if (res[j].lastIndex === m.index) res[j].lastIndex++;
+      }
+    }
+    return false;
+  }
+
+  var NUM_WORDS = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+    eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18,
+    nineteen: 19, twenty: 20, cero: 0, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8,
+    nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciséis: 16, diecisiete: 17,
+    dieciocho: 18, diecinueve: 19, veinte: 20 };
+  var NUM_WORD_RE = new RegExp('\\b(' + Object.keys(NUM_WORDS).join('|') + ')(\\s+(?:and a half|y medio|y media))?' +
+    '(?=\\s*(?:$|[.,;:!?)]|(?:and|or|y|o|so|then|entonces|así)\\b))', 'g');
+  function gcdInt(a, b) { while (b) { var r = a % b; a = b; b = r; } return a; }
+  function answerSpellings(t, words, fractions) {
+    var u = t;
+    if (words) u = u.replace(NUM_WORD_RE, function (m, w, half) { return String(NUM_WORDS[w]) + (half ? '.5' : ''); });
+    u = u.replace(/(\d)\s+(?:and a half|y medio|y media)\b/g, '$1.5')
+      .replace(/(^|[^\d(.,])(\d+),(\d{1,2})(?![\d,])/g, '$1$2.$3')
+      .replace(/(\d\.\d*?)0+(?!\d)/g, '$1').replace(/(\d)\.(?!\d)/g, '$1')
+      .replace(/(^|[^\d./])(\d+)\s+(\d+)\/(\d+)(?![\d.\/])/g, function (m, pre, a, b, c) {
+        return +b < +c && +c > 0 ? pre + (+a * +c + +b) + '/' + c : m;
+      })
+      .replace(/(^|[^\d./])(\d+)\/(\d+)(?![\d.\/])/g, function (m, pre, a, b) {
+        var g = gcdInt(+a, +b);
+        if (!fractions || !+b || g <= 1) return m;
+        return pre + (+a / g) + (+b / g === 1 ? '' : '/' + (+b / g));
+      })
+      .replace(/\b(?:negative|negativo|negativa)\s+(?=\d)/g, '-')
+      .replace(/((?:^|[^a-z])[a-z](?:\s+(?:is|es|equals|will be|será|queda|vale|da)\s+|\s*[=:<>≈]\s*))(?:minus|menos|-)\s+(?=\d)/g, '$1-');
+    return u === t ? [t] : [t, u];
   }
 
   var SPECIAL_LEAK = new RegExp([
@@ -29741,6 +29811,7 @@ StepCheckBoot.add("app.js", (function () {
   function typedSkills() { return D.skillsFor ? D.skillsFor(problemText(), S, { prereqs: window.StepCheckSkillPrereqs || null }) : []; }
   function checkOpts() { if (state.topic === 'regents') return rgCheckOpts(); return wordProblem() ? { word: true } : undefined; }
   function leakOpts() { var w = wordProblem(); return w ? { model: w.target } : undefined; }
+  function aiLeakOpts() { var w = wordProblem(); return w ? { model: w.target, anyLetter: true } : { anyLetter: true }; }
   function problemKey() {
     if (state.topic === 'path') return 'path:' + S.normalize(state.pathProblem || '');
     if (state.topic === 'which') return 'which:' + S.normalize(WMS.cur ? WMS.cur.text : '');
@@ -30805,7 +30876,7 @@ StepCheckBoot.add("app.js", (function () {
       var msg = res && typeof res.message === 'string' ? res.message.trim() : '';
       if (res && validMistake(res.misconception)) H.aiMistake = res.misconception;
       if (!msg || msg.length > 600) return null;
-      var leak = S.leakCheck(msg, P, leakOpts());
+      var leak = S.leakCheck(msg, P, aiLeakOpts());
       if (leak) {
         state.guardLog.push({ what: 'Hint ' + level + ' blocked: it gave away ' + (leak.form || S.fmtNum(leak.value)), text: msg });
         return null;
