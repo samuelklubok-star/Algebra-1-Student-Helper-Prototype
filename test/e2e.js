@@ -7037,6 +7037,18 @@ async function fixes2026Words(browser) {
     const exLines = await page.$$eval('.exm-line', (ls) => ls.map((l) => l.textContent));
     ok('fix 1b-4: in Spanish the "o" key writes " o " and the worked example of a quadratic reads "x = … o x = …", never "or"',
       typedOr === 'x = 2 o ' && exLines.some((l) => / o x = /.test(l)) && exLines.every((l) => !/\bor\b/.test(l)), JSON.stringify(typedOr) + ' ' + JSON.stringify(exLines));
+    // fix 4d-2: the full solution (hint 5) and the worked example of hint 3 read "o" between two answers, not "or"
+    await page.click('#btn-sample');
+    await page.click('#btn-check');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]');
+    await page.click('[data-fk="still-stuck"]'); await page.waitForSelector('[data-fk="hint-2"]');
+    await page.click('[data-fk="show-example"]'); await page.waitForSelector('[data-fk="hint-3"]');
+    await page.click('[data-fk="guide-step"]'); await page.waitForSelector('[data-fk="hint-4"]');
+    await page.click('[data-fk="show-solution"]'); await page.waitForSelector('[data-fk="hint-5"]');
+    const sol5 = await page.$$eval('[data-fk="hint-5"] ol li', (ls) => ls.map((l) => l.textContent));
+    const ex3 = await page.$eval('[data-fk="hint-3"]', (e) => e.textContent);
+    ok('fix 4d-2: in Spanish the full solution of a quadratic reads "x + 5 = 0 o x − 2 = 0" and "x = −5 o x = 2", and hint 3\'s example has no "or"',
+      sol5.some((l) => /= 0 o x/.test(l)) && sol5.some((l) => /x = −5 o x = 2/.test(l)) && sol5.every((l) => !/\bor\b/.test(l)) && !/\bor\b/.test(ex3), JSON.stringify(sol5) + ' | ' + ex3.slice(0, 200));
     ok('fix words (es): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
