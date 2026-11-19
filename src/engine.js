@@ -2984,7 +2984,8 @@
             var pc = exprPoly(tex);
             if (pc && pc.length === 2 && pc[0] === 0 && !near(Math.abs(pc[1]), 1)) {
               var a = '(' + fmtNum(pc[1]) + ')';
-              out.push({ rule: 'divide-one-term', text: buildSides(s, tSigned + '/' + a + ' ' + rest, os + '/' + a, op) });
+              // dividing by a proper fraction is multiplying (x/4 as x): that line is the fraction-clearing slip
+              if (Math.abs(pc[1]) >= 1) out.push({ rule: 'divide-one-term', text: buildSides(s, tSigned + '/' + a + ' ' + rest, os + '/' + a, op) });
             }
           }
         }
