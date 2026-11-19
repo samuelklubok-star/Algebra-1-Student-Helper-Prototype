@@ -7180,6 +7180,31 @@ async function fixes2026Look(browser) {
     else ok('11-8 rocket panel' + tag + ': the sentences left-aligned and the page does not scroll sideways', left && !m.wide, JSON.stringify(m));
     await ctx.close();
   }
+  // look-b
+  // 1c-5: the photo file inputs are hidden; Tab onto one rings the button-like label you see (sheet and "My own problem")
+  for (const opt of [{ viewport: { width: 320, height: 800 } }, { dark: true, query: '?lang=es' }, { forced: true }]) {
+    const { page, ctx } = await newPage(browser, Object.assign({ mock: true }, opt));
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    const ring = async (input) => {
+      await page.focus(input);
+      await page.keyboard.press('Shift+Tab');
+      await page.keyboard.press('Tab');
+      return page.evaluate((sel) => {
+        const i = document.querySelector(sel), l = document.querySelector('label[for="' + i.id + '"]'), cs = getComputedStyle(l);
+        return { active: document.activeElement === i, fv: i.matches(':focus-visible'), style: cs.outlineStyle, width: parseFloat(cs.outlineWidth), color: cs.outlineColor };
+      }, input);
+    };
+    const tag = opt.forced ? ' (forced colors)' : opt.dark ? ' (es, dark)' : ' (320 px)';
+    const a = await ring('#photo-input');
+    ok('1c-5 photo' + tag + ': Tab onto the hidden photo input rings "Take or upload a photo"', a.active && a.fv && a.style === 'solid' && a.width >= 2, JSON.stringify(a));
+    const quiet = await page.evaluate(() => { document.activeElement.blur(); return getComputedStyle(document.querySelector('label[for="photo-input"]')).outlineStyle; });
+    ok('1c-5 photo' + tag + ': the label has no ring once the focus leaves the input', quiet === 'none', quiet);
+    await page.click('#tab-custom');
+    await page.waitForSelector('#own-photo-input');
+    const b = await ring('#own-photo-input');
+    ok('1c-5 own photo' + tag + ': Tab onto the hidden photo input rings "Take or upload a photo of your problem"', b.active && b.fv && b.style === 'solid' && b.width >= 2, JSON.stringify(b));
+    await ctx.close();
+  }
 }
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)

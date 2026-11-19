@@ -253,6 +253,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .photo { display: flex; flex-direction: column; gap: .6rem; border: 1px dashed var(--rule); border-radius: var(--radius); padding: .85rem; }
 .photo-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .photo-row input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+/* the file input is hidden; its label (the button you see) carries the keyboard ring */
+.photo-row:has(> input[type="file"]:focus-visible) > label { outline: 3px solid var(--pen); outline-offset: 2px; }
 .photo-thumb { max-width: 100%; max-height: 14rem; border-radius: 8px; border: 1px solid var(--rule); object-fit: contain; align-self: flex-start; }
 .photo-status { font-size: .92rem; color: var(--ink-2); }
 .photo-status.is-error { color: var(--warn); font-weight: 700; }
