@@ -6987,6 +6987,12 @@ async function fixes2026Hints(browser) {
 
 // words: one block per fix of the "words" group (E2E_ONLY=fixes-words runs it alone)
 async function fixes2026Words(browser) {
+  // review finding S-3: the unlock check's result names the skill to build up once, and "this skill" means only the
+  // locked one (the words section 4p reads the skill's name from)
+  {
+    const unl = require('../src/strings.js').en['unl-failed'];
+    ok('fix S-3: "unl-failed" says "this skill" once, for the locked skill', (unl.match(/this skill/g) || []).length === 1 && /^Let’s build up “\{skill\}” first\./.test(unl), unl);
+  }
   // fix 2-10: a stuck skill with no prerequisite (Add and subtract integers): the box calls the sibling something to try
   // for a while, never "a smaller step", and the tree's box and the coach box both say the teacher can go over it
   for (const lang of ['en', 'es']) {
@@ -10943,7 +10949,7 @@ let browser;
       await page.click('#unl-offer');
       const run1 = await runCheck(page, false);
       const done = await text(page, '#tree-unlock-check');
-      const gapName = (done.match(/Let’s build up this skill first: “(.+?)”\./) || [])[1];
+      const gapName = (done.match(/Let’s build up “(.+?)” first\./) || [])[1];
       ok('unlock check (all missed): "Not yet, and that is fine", the gap named kindly, the skill still locked', done.includes('Not yet, and that is fine') && !!gapName && (await statusOf(page, 'quad-factor-solve')) === 'locked' &&
         run1.n >= 4 && run1.on[1] && !run1.on[1].includes(NAME_EN['quad-factor-solve']), done.slice(0, 300) + ' | ' + JSON.stringify(run1.on));
       ok('unlock check (all missed): the gap is a skill under the target', !!gapName && Object.values(NAME_EN).includes(gapName), gapName);

@@ -164,7 +164,7 @@
     'unl-covered': 'Also marked done: {skills}.',
     'unl-failed-title': 'Not yet, and that is fine',
     'unl-stopped-title': 'Paused for now',
-    'unl-failed': 'Let’s build up this skill first: “{skill}”. It is the step this skill needs.',
+    'unl-failed': 'Let’s build up “{skill}” first. It is the step this skill needs.',
     'unl-practice': 'Practice: {skill}',
     'unl-again': 'Try the check again',
     'unl-stopped': 'You stopped the check. You can try it again any time.',
