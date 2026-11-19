@@ -195,7 +195,7 @@ T['func-interpret-notation'] = [
   { name: 'a fish tank (story)', level: 1, topic: 'word', word: true, moves: ['interpret'], make(r) {
     const x = ri(r, 2, 8), y = ri(r, 20, 60);
     return mcStory(r, 'A fish tank', 'Una pecera', `Ava fills a fish tank with a hose. Let g(t) be the gallons in the tank after t minutes. She finds that g(${x}) = ${y}. What does that mean?`,
-      `Ava llena una pecera con una manguera. Sea g(t) los galones de la pecera después de t minutos. Ella ve que g(${x}) = ${y}. ¿Qué significa eso?`,
+      `Ava llena una pecera con una manguera. Sea g(t) el número de galones de la pecera después de t minutos. Ella ve que g(${x}) = ${y}. ¿Qué significa eso?`,
       { skill: 'func-interpret-notation', en: `What does g(${x}) = ${y} mean?`, es: `¿Qué significa g(${x}) = ${y}?`,
         key: { en: `after ${x} minutes, the tank holds ${y} gallons`, es: `después de ${x} minutos, la pecera tiene ${y} galones` },
         wrong: [{ en: `after ${y} minutes, the tank holds ${x} gallons`, es: `después de ${y} minutos, la pecera tiene ${x} galones`, tag: 'input-output-swap' }, { en: `the tank fills ${y} gallons every ${x} minutes`, es: `la pecera se llena ${y} galones cada ${x} minutos` }, { en: `the tank holds ${x + y} gallons after a while`, es: `la pecera tiene ${x + y} galones después de un rato` }],
@@ -206,7 +206,7 @@ T['func-interpret-notation'] = [
   { name: 'a bike trip (story)', level: 2, topic: 'word', word: true, moves: ['interpret'], make(r) {
     const x = ri(r, 2, 6), y = ri(r, 3, 9) * x;
     return mcStory(r, 'A bike trip', 'Un paseo en bicicleta', `Sam rides a bike on a trail. Let m(t) be the miles he has gone after t hours. Which statement says that after ${x} hours he has gone ${y} miles?`,
-      `Sam anda en bicicleta por un sendero. Sea m(t) las millas que ha recorrido después de t horas. ¿Qué expresión dice que después de ${x} horas ha recorrido ${y} millas?`,
+      `Sam anda en bicicleta por un sendero. Sea m(t) el número de millas que ha recorrido después de t horas. ¿Qué expresión dice que después de ${x} horas ha recorrido ${y} millas?`,
       { skill: 'func-interpret-notation', en: `Which statement says that after ${x} hours he has gone ${y} miles?`, es: `¿Qué expresión dice que después de ${x} horas ha recorrido ${y} millas?`,
         key: { en: `m(${x}) = ${y}`, es: `m(${x}) = ${y}` },
         wrong: [{ en: `m(${y}) = ${x}`, es: `m(${y}) = ${x}`, tag: 'input-output-swap' }, { en: `m(${x + y}) = ${y}`, es: `m(${x + y}) = ${y}` }, { en: `m(${x}) = ${x * y}`, es: `m(${x}) = ${x * y}` }],
@@ -223,7 +223,7 @@ T['func-interpret-notation'] = [
   { name: 'a concert (story)', level: 3, topic: 'word', word: true, moves: ['interpret'], make(r) {
     const x = ri(r, 20, 90), y = x * ri(r, 12, 30);
     return mcStory(r, 'Concert tickets', 'Boletos de concierto', `A band sells tickets for a show. Let T(n) be the dollars made from n tickets. The band says T(${x}) = ${y}. What does this mean?`,
-      `Una banda vende boletos para un concierto. Sea T(n) los dólares que gana por n boletos. La banda dice que T(${x}) = ${y}. ¿Qué significa esto?`,
+      `Una banda vende boletos para un concierto. Sea T(n) el número de dólares que gana por n boletos. La banda dice que T(${x}) = ${y}. ¿Qué significa esto?`,
       { skill: 'func-interpret-notation', en: `What does T(${x}) = ${y} mean?`, es: `¿Qué significa T(${x}) = ${y}?`,
         key: { en: `selling ${x} tickets makes ${y} dollars`, es: `vender ${x} boletos deja ${y} dólares` },
         wrong: [{ en: `selling ${y} tickets makes ${x} dollars`, es: `vender ${y} boletos deja ${x} dólares`, tag: 'input-output-swap' }, { en: `each ticket costs ${y} dollars`, es: `cada boleto cuesta ${y} dólares` }, { en: `selling ${x} tickets makes ${x + y} dollars`, es: `vender ${x} boletos deja ${x + y} dólares` }],
@@ -247,7 +247,7 @@ function domainCount(r, skill) {
 function domainTime(r, skill) {
   const ctx = pick(r, [
     { en: (k) => `A ball is in the air for ${k} seconds. Let h(t) be its height after t seconds.`, es: (k) => `Una pelota está en el aire durante ${k} segundos. Sea h(t) su altura después de t segundos.` },
-    { en: (k) => `A movie lasts ${k} minutes. Let s(t) be the scenes shown after t minutes.`, es: (k) => `Una película dura ${k} minutos. Sea s(t) las escenas mostradas después de t minutos.` },
+    { en: (k) => `A movie lasts ${k} minutes. Let s(t) be the scenes shown after t minutes.`, es: (k) => `Una película dura ${k} minutos. Sea s(t) el número de escenas mostradas después de t minutos.` },
     { en: (k) => `A candle burns for ${k} hours. Let h(t) be its height after t hours.`, es: (k) => `Una vela se quema durante ${k} horas. Sea h(t) su altura después de t horas.` }
   ]);
   const k = ri(r, 3, 12);
@@ -281,7 +281,7 @@ T['func-domain-context'] = [
   { name: 'a hike (story)', level: 2, topic: 'word', word: true, moves: ['interpret'], make(r) {
     const k = ri(r, 3, 8);
     return mcStory(r, 'A hike', 'Una caminata', `Nia hikes for ${k} hours on a trail. Let m(t) be the miles she has walked after t hours. What is a sensible domain?`,
-      `Nia camina ${k} horas por un sendero. Sea m(t) las millas que ha caminado después de t horas. ¿Cuál es un dominio razonable?`,
+      `Nia camina ${k} horas por un sendero. Sea m(t) el número de millas que ha caminado después de t horas. ¿Cuál es un dominio razonable?`,
       { skill: 'func-domain-context', en: 'What is a sensible domain?', es: '¿Cuál es un dominio razonable?',
         key: { en: `all the numbers from 0 to ${k}`, es: `todos los números de 0 a ${k}` },
         wrong: [{ en: `all the numbers from ${M}${k} to ${k}`, es: `todos los números de ${M}${k} a ${k}`, tag: 'non-viable-answer' }, { en: `all the numbers greater than ${k}`, es: `todos los números mayores que ${k}`, tag: 'non-viable-answer' }, { en: `only the whole numbers from 1 to ${k}`, es: `solo los números enteros de 1 a ${k}` }],
@@ -296,7 +296,7 @@ T['func-domain-context'] = [
       { skill: 'func-domain-context', en: 'What is a sensible domain?', es: '¿Cuál es un dominio razonable?',
         key: { en: `all the numbers from 0 to ${k / 4}`, es: `todos los números de 0 a ${k / 4}` },
         wrong: [{ en: `all the numbers from ${M}${k / 4} to ${k / 4}`, es: `todos los números de ${M}${k / 4} a ${k / 4}`, tag: 'non-viable-answer' }, { en: `all the numbers from 0 to ${k}`, es: `todos los números de 0 a ${k}`, tag: 'non-viable-answer' }, { en: `only the whole numbers from 1 to ${k / 4}`, es: `solo los números enteros de 1 a ${k / 4}` }],
-        why: `Four sides use the ${k} feet, so a side is at most ${k / 4} feet.`, whyEs: `Los cuatro lados usan los ${k} pies, por eso un lado mide como mucho ${k / 4} pies.` });
+        why: `Four sides use the ${k} feet, so a side is at most ${k / 4} feet.`, whyEs: `Los cuatro lados usan los ${k} pies, por eso un lado mide como máximo ${k / 4} pies.` });
   } }
 ];
 

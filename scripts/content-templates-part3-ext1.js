@@ -266,7 +266,7 @@ T['sys-create-ineq'] = [
     if (a === b) return null;
     const lhs = `${a}x + ${b}y`;
     return ineq('Two jobs', 'Dos trabajos', `Sam earns $${a} an hour walking dogs and $${b} an hour tutoring. Let x be the hours he walks dogs and y the hours he tutors. He wants to earn at least $${c} this month. Write an inequality for his goal.`,
-      `Sam gana $${a} por hora paseando perros y $${b} por hora dando clases. Sea x las horas que pasea perros y sea y las horas que da clases. Quiere ganar al menos $${c} este mes. Escribe una desigualdad para su meta.`, lhs, GE, c, r() < 0.6 ? wordsSlip(r, lhs, GE, c) : { line: `${b}x + ${a}y ${GE} ${c}`, mistake: 'word-setup' });
+      `Sam gana $${a} por hora paseando perros y $${b} por hora dando clases. Sea x el número de horas que pasea perros y sea y el número de horas que da clases. Quiere ganar al menos $${c} este mes. Escribe una desigualdad para su meta.`, lhs, GE, c, r() < 0.6 ? wordsSlip(r, lhs, GE, c) : { line: `${b}x + ${a}y ${GE} ${c}`, mistake: 'word-setup' });
   } },
   { name: 'quiz points', level: 2, topic: 'word', moves: ['write-equation'], make(r) {
     const a = ri(r, 2, 4), b = ri(r, 5, 10), c = 5 * ri(r, 8, 18), lhs = `${a}x + ${b}y`;
@@ -283,14 +283,14 @@ T['sys-create-ineq'] = [
     if (a === b || s >= c) return null;
     const lhs = `${a}x + ${b}y + ${s}`, drop = r() < 0.5;
     return ineq('A savings goal', 'Una meta de ahorro', `Mia has $${s} saved. She earns $${a} for each lawn she mows and $${b} for each car she washes; let x be the lawns and y the cars. She wants more than $${c} in all. Write an inequality for her goal.`,
-      `Mia tiene $${s} ahorrados. Gana $${a} por cada césped que corta y $${b} por cada auto que lava; sea x los céspedes y sea y los autos. Quiere tener más de $${c} en total. Escribe una desigualdad para su meta.`, lhs, '>', c, drop ? { line: `${a}x + ${b}y > ${c}`, mistake: 'word-setup' } : wordsSlip(r, lhs, '>', c));
+      `Mia tiene $${s} ahorrados. Gana $${a} por cada césped que corta y $${b} por cada auto que lava; sea x el número de céspedes y sea y el número de autos. Quiere tener más de $${c} en total. Escribe una desigualdad para su meta.`, lhs, '>', c, drop ? { line: `${a}x + ${b}y > ${c}`, mistake: 'word-setup' } : wordsSlip(r, lhs, '>', c));
   } },
   { name: 'fruit by the pound', level: 3, topic: 'word', moves: ['write-equation'], make(r) {
     const a = pick(r, [0.75, 1.25, 1.5, 2.25]), b = pick(r, [1.5, 1.75, 2.5, 3.25]), c = ri(r, 12, 30);
     if (a === b) return null;
     const lhs = `${num(a)}x + ${num(b)}y`;
     return ineq('Fruit by the pound', 'Fruta por libra', `Apples cost $${money(a)} a pound and pears cost $${money(b)} a pound. Let x be the pounds of apples and y the pounds of pears. Kai wants to spend less than $${c}. Write an inequality for what he can buy.`,
-      `Las manzanas cuestan $${money(a)} la libra y las peras cuestan $${money(b)} la libra. Sea x las libras de manzanas y sea y las libras de peras. Kai quiere gastar menos de $${c}. Escribe una desigualdad para lo que puede comprar.`, lhs, '<', c, wordsSlip(r, lhs, '<', c));
+      `Las manzanas cuestan $${money(a)} la libra y las peras cuestan $${money(b)} la libra. Sea x el número de libras de manzanas y sea y el número de libras de peras. Kai quiere gastar menos de $${c}. Escribe una desigualdad para lo que puede comprar.`, lhs, '<', c, wordsSlip(r, lhs, '<', c));
   } },
   { name: 'an elevator load', level: 3, topic: 'word', moves: ['write-equation'], make(r) {
     const w = 10 * ri(r, 14, 22), a = 5 * ri(r, 6, 10), b = 5 * ri(r, 11, 16), c = 100 * ri(r, 8, 12), lhs = `${a}x + ${b}y + ${w}`, drop = r() < 0.5;

@@ -388,7 +388,7 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - **pool-lin-interpret-solution-4** (lin-interpret-solution, level 2): A taxi costs $12 plus $2 a mile. Let m be the miles. How many miles does $26 buy? Say what the answer means (a distance, not dollars). [target: Solve 12 + 2m = 26]
   - solution: 12 + 2m = 26 → 2m = 14 → m = 7
   - sample with `move-term-sign` at line 2: 12 + 2m = 26 → 2m = 38
-  - Spanish: Un taxi cuesta $12 más $2 por milla. Sea m las millas. ¿Cuántas millas compran $26? Di qué significa la respuesta (una distancia, no dólares).
+  - Spanish: Un taxi cuesta $12 más $2 por milla. Sea m el número de millas. ¿Cuántas millas compran $26? Di qué significa la respuesta (una distancia, no dólares).
 - **pool-quad-factor-gcf-5** (quad-factor-gcf, level 2): Solve 4x² − 4x − 8 = 0
   - solution: 4(x² − x − 2) = 0 → 4(x + 1)(x − 2) = 0 → x = −1 or x = 2
   - sample with `extra-solution` at line 3: 4(x² − x − 2) = 0 → 4(x + 1)(x − 2) = 0 → x = 4 or x = −1 or x = 2
@@ -421,7 +421,7 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - **pool-lin-special-cases-7** (lin-special-cases, level 3): Tank A holds 27 liters and tank B holds 48 liters. Both gain 6 liters a minute. Let t be the minutes. When do they hold the same amount? [target: Solve 27 + 6t = 48 + 6t]
   - solution: 27 + 6t = 48 + 6t → 27 = 48 → no solution
   - sample with `special-case-mixup` at line 3: 27 + 6t = 48 + 6t → 27 = 48 → all real numbers
-  - Spanish: El tanque A tiene 27 litros y el tanque B tiene 48 litros. Los dos ganan 6 litros por minuto. Sea t los minutos. ¿Cuándo tienen la misma cantidad?
+  - Spanish: El tanque A tiene 27 litros y el tanque B tiene 48 litros. Los dos ganan 6 litros por minuto. Sea t el número de minutos. ¿Cuándo tienen la misma cantidad?
 - **pool-func-avg-rate-7** (func-avg-rate, level 3): A function has f(2) = 3 and f(6) = 6. Find the average rate of change from x = 2 to x = 6, in lowest terms. [target: Simplify (6 − 3)/(6 − 2)]
   - solution: (6 − 3)/(6 − 2) → 3/4
   - sample with `arithmetic` at line 2: (6 − 3)/(6 − 2) → 4/3

@@ -92,7 +92,7 @@ T['sys-elimination'] = [
   } },
   { name: 'coins', level: 3, topic: 'word', word: true, moves: ['undo-mult-div', 'add-equations', 'substitute'], steps: ['undo-mult-div', 'add-equations', 'undo-mult-div', 'substitute', 'undo-add-sub'], make(r) {
     const d0 = ri(r, 2, 9), q0 = ri(r, 1, 8), N = d0 + q0, V = 10 * d0 + 25 * q0;
-    return Object.assign(story('Dimes and quarters', 'Monedas de 10 y de 25', `A jar has ${N} coins, dimes and quarters, worth ${V} cents. Let d be the dimes and q the quarters. Find both.`, `Un frasco tiene ${N} monedas, de 10 y de 25 centavos, que valen ${V} centavos. Sea d las de 10 y q las de 25. Halla las dos.`, sys(`d + q = ${N}`, `10d + 25q = ${V}`)),
+    return Object.assign(story('Dimes and quarters', 'Monedas de 10 y de 25', `A jar has ${N} coins, dimes and quarters, worth ${V} cents. Let d be the dimes and q the quarters. Find both.`, `Un frasco tiene ${N} monedas, de 10 y de 25 centavos, que valen ${V} centavos. Sea d el número de monedas de 10 y q el de monedas de 25. Halla las dos.`, sys(`d + q = ${N}`, `10d + 25q = ${V}`)),
       { solution: [`10d + 10q = ${10 * N}`, `15q = ${V - 10 * N}`, `q = ${q0}`, `d + ${q0} = ${N}`, `d = ${d0}`], sample: [`10d + q = ${10 * N}`], mistake: 'distribute-partial' });
   } }
 ];
@@ -139,7 +139,7 @@ T['sys-number-of-solutions'] = [
 T['sys-create'] = [
   { name: 'tickets', level: 1, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'write-equation', 'undo-add-sub', 'substitute', 'distribute', 'undo-add-sub', 'undo-mult-div', 'substitute'], make(r) {
     const a0 = ri(r, 2, 9), c0 = ri(r, 2, 9), pa = ri(r, 6, 12), pc = ri(r, 2, pa - 2), N = a0 + c0, Tt = pa * a0 + pc * c0; if (a0 === c0) return null;
-    return Object.assign(story('Writing a ticket system', 'Escribir un sistema de boletos', `${N} tickets sold for $${Tt}. Adults paid $${pa} each and children $${pc} each. Let a be the adult tickets and c the child tickets. Write two equations and solve them.`, `Se vendieron ${N} boletos por $${Tt}. Los adultos pagaron $${pa} cada uno y los niños $${pc}. Sea a los boletos de adulto y c los de niño. Escribe dos ecuaciones y resuélvelas.`, sys(`a + c = ${N}`, `${pa}a + ${pc}c = ${Tt}`)),
+    return Object.assign(story('Writing a ticket system', 'Escribir un sistema de boletos', `${N} tickets sold for $${Tt}. Adults paid $${pa} each and children $${pc} each. Let a be the adult tickets and c the child tickets. Write two equations and solve them.`, `Se vendieron ${N} boletos por $${Tt}. Los adultos pagaron $${pa} cada uno y los niños $${pc}. Sea a el número de boletos de adulto y c el de niño. Escribe dos ecuaciones y resuélvelas.`, sys(`a + c = ${N}`, `${pa}a + ${pc}c = ${Tt}`)),
       { solution: [`a + c = ${N}`, `${pa}a + ${pc}c = ${Tt}`, `a = ${N} ${M} c`, `${pa}(${N} ${M} c) + ${pc}c = ${Tt}`, `${pa * N} ${M} ${pa - pc}c = ${Tt}`, `${n(pc - pa)}c = ${n(Tt - pa * N)}`, `c = ${c0}`, `a = ${a0}`], sample: [`a + c = ${N}`, `${pc}a + ${pa}c = ${Tt}`], mistake: 'setup-wrong-operation' });
   } },
   { name: 'sum and difference', level: 1, topic: 'word', word: true, moves: ['write-equation', 'add-equations', 'undo-mult-div', 'substitute'], steps: ['write-equation', 'write-equation', 'add-equations', 'undo-mult-div', 'substitute'], make(r) {
@@ -154,17 +154,17 @@ T['sys-create'] = [
   } },
   { name: 'coins', level: 2, topic: 'word', word: true, moves: ['write-equation', 'add-equations', 'undo-mult-div', 'substitute'], steps: ['write-equation', 'write-equation', 'undo-mult-div', 'add-equations', 'undo-mult-div', 'substitute'], make(r) {
     const n0 = ri(r, 2, 9), d0 = ri(r, 2, 9), N = n0 + d0, V = 5 * n0 + 10 * d0; if (n0 === d0) return null;
-    return Object.assign(story('Nickels and dimes', 'Monedas de 5 y de 10', `${N} coins, nickels and dimes, are worth ${V} cents. Let n be the nickels and d the dimes. Write two equations and solve them.`, `${N} monedas, de 5 y de 10 centavos, valen ${V} centavos. Sea n las de 5 y d las de 10. Escribe dos ecuaciones y resuélvelas.`, sys(`n + d = ${N}`, `5n + 10d = ${V}`)),
+    return Object.assign(story('Nickels and dimes', 'Monedas de 5 y de 10', `${N} coins, nickels and dimes, are worth ${V} cents. Let n be the nickels and d the dimes. Write two equations and solve them.`, `${N} monedas, de 5 y de 10 centavos, valen ${V} centavos. Sea n el número de monedas de 5 y d el de monedas de 10. Escribe dos ecuaciones y resuélvelas.`, sys(`n + d = ${N}`, `5n + 10d = ${V}`)),
       { solution: [`n + d = ${N}`, `5n + 10d = ${V}`, `5n + 5d = ${5 * N}`, `5d = ${V - 5 * N}`, `d = ${d0}`, `n = ${n0}`], sample: [`n + d = ${N}`, `10n + 5d = ${V}`], mistake: 'setup-wrong-operation' });
   } },
   { name: 'two jobs', level: 3, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'write-equation', 'undo-add-sub', 'substitute', 'distribute', 'undo-add-sub', 'undo-mult-div', 'substitute'], make(r) {
     const h1 = ri(r, 2, 8), h2 = ri(r, 2, 8), p1 = ri(r, 9, 15), p2 = ri(r, 10, 16), Hh = h1 + h2, E = p1 * h1 + p2 * h2; if (p1 === p2) return null;
-    return Object.assign(story('Two jobs', 'Dos trabajos', `Lee worked ${Hh} hours in a week, some at $${p1} an hour and the rest at $${p2} an hour, and earned $${E}. Let a be the hours at $${p1} and b the hours at $${p2}. Write two equations and solve them.`, `Lee trabajó ${Hh} horas en una semana, unas a $${p1} la hora y el resto a $${p2} la hora, y ganó $${E}. Sea a las horas a $${p1} y b las horas a $${p2}. Escribe dos ecuaciones y resuélvelas.`, sys(`a + b = ${Hh}`, `${p1}a + ${p2}b = ${E}`)),
+    return Object.assign(story('Two jobs', 'Dos trabajos', `Lee worked ${Hh} hours in a week, some at $${p1} an hour and the rest at $${p2} an hour, and earned $${E}. Let a be the hours at $${p1} and b the hours at $${p2}. Write two equations and solve them.`, `Lee trabajó ${Hh} horas en una semana, unas a $${p1} la hora y el resto a $${p2} la hora, y ganó $${E}. Sea a el número de horas a $${p1} y b el número de horas a $${p2}. Escribe dos ecuaciones y resuélvelas.`, sys(`a + b = ${Hh}`, `${p1}a + ${p2}b = ${E}`)),
       { solution: [`a + b = ${Hh}`, `${p1}a + ${p2}b = ${E}`, `a = ${Hh} ${M} b`, `${p1}(${Hh} ${M} b) + ${p2}b = ${E}`, `${p1 * Hh} + ${tm(p2 - p1, 'b')} = ${E}`.replace('+ −', M + ' '), `${tm(p2 - p1, 'b')} = ${n(E - p1 * Hh)}`, `b = ${h2}`, `a = ${h1}`], sample: [`a + b = ${Hh}`, `${p1}a + ${p2}b = ${Hh}`], mistake: 'setup-wrong-operation' });
   } },
   { name: 'mixing prices', level: 3, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'write-equation', 'undo-add-sub', 'substitute', 'distribute', 'undo-add-sub', 'undo-mult-div', 'substitute'], make(r) {
     const x0 = ri(r, 2, 8), y0 = ri(r, 2, 8), p = ri(r, 3, 6), q = ri(r, 7, 10), W = x0 + y0, C = p * x0 + q * y0; if (x0 === y0) return null;
-    return Object.assign(story('Mixing two nut kinds', 'Mezclar dos tipos de nueces', `A ${W}-pound mix of peanuts at $${p} a pound and cashews at $${q} a pound costs $${C}. Let x be the pounds of peanuts and y the pounds of cashews. Write two equations and solve them.`, `Una mezcla de ${W} libras de cacahuates a $${p} la libra y nueces de la India a $${q} la libra cuesta $${C}. Sea x las libras de cacahuates y y las de nueces de la India. Escribe dos ecuaciones y resuélvelas.`, sys(`x + y = ${W}`, `${p}x + ${q}y = ${C}`)),
+    return Object.assign(story('Mixing two nut kinds', 'Mezclar dos tipos de nueces', `A ${W}-pound mix of peanuts at $${p} a pound and cashews at $${q} a pound costs $${C}. Let x be the pounds of peanuts and y the pounds of cashews. Write two equations and solve them.`, `Una mezcla de ${W} libras de cacahuates a $${p} la libra y nueces de la India a $${q} la libra cuesta $${C}. Sea x el número de libras de cacahuates y y el de nueces de la India. Escribe dos ecuaciones y resuélvelas.`, sys(`x + y = ${W}`, `${p}x + ${q}y = ${C}`)),
       { solution: [`x + y = ${W}`, `${p}x + ${q}y = ${C}`, `x = ${W} ${M} y`, `${p}(${W} ${M} y) + ${q}y = ${C}`, `${p * W} + ${tm(q - p, 'y')} = ${C}`, `${tm(q - p, 'y')} = ${C - p * W}`, `y = ${y0}`, `x = ${x0}`], sample: [`x + y = ${W}`, `${q}x + ${p}y = ${C}`], mistake: 'setup-wrong-operation' });
   } }
 ];
@@ -638,7 +638,7 @@ T['linf-model'] = [
   } },
   { name: 'find the input', level: 2, topic: 'word', word: true, moves: ['write-equation', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const f = pick(r, [50, 60, 80]), k = ri(r, 15, 30), h = ri(r, 2, 6), C = f + k * h;
-    return Object.assign(story('Hours from a bill', 'Horas a partir de una factura', `A plumber charges $${f} plus $${k} an hour. Let h be the hours. Write an equation for a bill of $${C} and solve it.`, `Un plomero cobra $${f} más $${k} la hora. Sea h las horas. Escribe una ecuación para una factura de $${C} y resuélvela.`, `Solve ${f} + ${k}h = ${C}`),
+    return Object.assign(story('Hours from a bill', 'Horas a partir de una factura', `A plumber charges $${f} plus $${k} an hour. Let h be the hours. Write an equation for a bill of $${C} and solve it.`, `Un plomero cobra $${f} más $${k} la hora. Sea h el número de horas. Escribe una ecuación para una factura de $${C} y resuélvela.`, `Solve ${f} + ${k}h = ${C}`),
       { solution: [`${f} + ${k}h = ${C}`, `${k}h = ${C - f}`, `h = ${h}`], sample: [`${k} + ${f}h = ${C}`], mistake: 'rate-start-swap' });
   } },
   { name: 'decreasing model', level: 3, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'simplify-number'], make(r) {
@@ -651,7 +651,7 @@ T['linf-model'] = [
   } },
   { name: 'find the input, taxi', level: 2, topic: 'word', word: true, moves: ['write-equation', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const f = ri(r, 2, 5), k = ri(r, 2, 4), d = ri(r, 4, 15), C = f + k * d;
-    return Object.assign(story('Miles from a fare', 'Millas a partir de una tarifa', `A taxi charges $${f} plus $${k} a mile. Let d be the miles. Write an equation for a fare of $${C} and solve it.`, `Un taxi cobra $${f} más $${k} por milla. Sea d las millas. Escribe una ecuación para una tarifa de $${C} y resuélvela.`, `Solve ${f} + ${k}d = ${C}`),
+    return Object.assign(story('Miles from a fare', 'Millas a partir de una tarifa', `A taxi charges $${f} plus $${k} a mile. Let d be the miles. Write an equation for a fare of $${C} and solve it.`, `Un taxi cobra $${f} más $${k} por milla. Sea d el número de millas. Escribe una ecuación para una tarifa de $${C} y resuélvela.`, `Solve ${f} + ${k}d = ${C}`),
       { solution: [`${f} + ${k}d = ${C}`, `${k}d = ${C - f}`, `d = ${d}`], sample: [`${f}(${k})^d = ${C}`], mistake: 'add-vs-multiply' });
   } },
   { name: 'temperature model', level: 3, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'multiply-signed'], make(r) {

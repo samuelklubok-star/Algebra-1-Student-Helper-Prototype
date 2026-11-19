@@ -468,7 +468,7 @@
    "title": "Room on the bus",
    "titleEs": "Lugar en el autobús",
    "story": "A bus seats at most 24 people. 5 adults ride with x students. What do we know about x?",
-   "storyEs": "En un autobús caben como mucho 24 personas. Viajan 5 adultos con x estudiantes. ¿Qué sabemos de x?",
+   "storyEs": "En un autobús caben como máximo 24 personas. Viajan 5 adultos con x estudiantes. ¿Qué sabemos de x?",
    "target": "Solve x + 5 ≤ 24",
    "sample": [
     "x + 5 ≤ 24",
@@ -3645,7 +3645,7 @@
    "title": "A taxi ride",
    "titleEs": "Un viaje en taxi",
    "story": "A taxi costs $3 plus $2 per mile. Let d be the miles. How many miles is a $25 ride?",
-   "storyEs": "Un taxi cuesta $3 más $2 por milla. Sea d las millas. ¿Cuántas millas tiene un viaje de $25?",
+   "storyEs": "Un taxi cuesta $3 más $2 por milla. Sea d el número de millas. ¿Cuántas millas tiene un viaje de $25?",
    "target": "Solve 3 + 2d = 25",
    "sample": [
     "3 + 2d = 25",
@@ -3713,7 +3713,7 @@
    "title": "Phone battery",
    "titleEs": "Batería del teléfono",
    "story": "A phone starts at 80% battery and loses 8% each hour. Let h be the hours. After how many hours is it at 32%?",
-   "storyEs": "Un teléfono empieza con 80% de batería y pierde 8% cada hora. Sea h las horas. ¿Después de cuántas horas está en 32%?",
+   "storyEs": "Un teléfono empieza con 80% de batería y pierde 8% cada hora. Sea h el número de horas. ¿Después de cuántas horas está en 32%?",
    "target": "Solve 80 − 8h = 32",
    "sample": [
     "80 − 8h = 32",
@@ -4220,7 +4220,7 @@
    "title": "Two phone plans",
    "titleEs": "Dos planes de teléfono",
    "story": "Plan A costs $20 plus $2 a month. Plan B costs $4 a month. Let m be the months. After how many months do they cost the same?",
-   "storyEs": "El plan A cuesta $20 más $2 al mes. El plan B cuesta $4 al mes. Sea m los meses. ¿Después de cuántos meses cuestan lo mismo?",
+   "storyEs": "El plan A cuesta $20 más $2 al mes. El plan B cuesta $4 al mes. Sea m el número de meses. ¿Después de cuántos meses cuestan lo mismo?",
    "target": "Solve 20 + 2m = 4m",
    "sample": [
     "20 + 2m = 4m",
@@ -4289,7 +4289,7 @@
    "title": "Two tanks filling",
    "titleEs": "Dos tanques que se llenan",
    "story": "Tank A has 31 liters and gains 3 liters a minute. Tank B has 19 liters and gains 5 liters a minute. Let t be the minutes. When do they hold the same amount?",
-   "storyEs": "El tanque A tiene 31 litros y gana 3 litros por minuto. El tanque B tiene 19 litros y gana 5 litros por minuto. Sea t los minutos. ¿Cuándo tienen la misma cantidad?",
+   "storyEs": "El tanque A tiene 31 litros y gana 3 litros por minuto. El tanque B tiene 19 litros y gana 5 litros por minuto. Sea t el número de minutos. ¿Cuándo tienen la misma cantidad?",
    "target": "Solve 31 + 3t = 19 + 5t",
    "sample": [
     "31 + 3t = 19 + 5t",
@@ -4503,7 +4503,7 @@
    "title": "A delivery fee",
    "titleEs": "Una tarifa de entrega",
    "story": "A courier charges $0.40 per mile plus a $5 fee. Let m be the miles. A delivery cost $21. How many miles was it?",
-   "storyEs": "Un mensajero cobra $0.40 por milla más una tarifa de $5. Sea m las millas. Una entrega costó $21. ¿Cuántas millas fueron?",
+   "storyEs": "Un mensajero cobra $0.40 por milla más una tarifa de $5. Sea m el número de millas. Una entrega costó $21. ¿Cuántas millas fueron?",
    "target": "Solve 0.4m + 5 = 21",
    "sample": [
     "0.4m + 5 = 21",
@@ -4641,7 +4641,7 @@
    "title": "Two plans, same rate",
    "titleEs": "Dos planes, misma tarifa",
    "story": "Plan A costs $19 plus $7 a month and Plan B costs $21 plus $7 a month. Let m be the months. When do the plans cost the same?",
-   "storyEs": "El plan A cuesta $19 más $7 al mes y el plan B cuesta $21 más $7 al mes. Sea m los meses. ¿Cuándo cuestan lo mismo los planes?",
+   "storyEs": "El plan A cuesta $19 más $7 al mes y el plan B cuesta $21 más $7 al mes. Sea m el número de meses. ¿Cuándo cuestan lo mismo los planes?",
    "target": "Solve 19 + 7m = 21 + 7m",
    "sample": [
     "19 + 7m = 21 + 7m",
@@ -4781,7 +4781,7 @@
    "title": "Two tanks, same rate",
    "titleEs": "Dos tanques, misma velocidad",
    "story": "Tank A holds 27 liters and tank B holds 48 liters. Both gain 6 liters a minute. Let t be the minutes. When do they hold the same amount?",
-   "storyEs": "El tanque A tiene 27 litros y el tanque B tiene 48 litros. Los dos ganan 6 litros por minuto. Sea t los minutos. ¿Cuándo tienen la misma cantidad?",
+   "storyEs": "El tanque A tiene 27 litros y el tanque B tiene 48 litros. Los dos ganan 6 litros por minuto. Sea t el número de minutos. ¿Cuándo tienen la misma cantidad?",
    "target": "Solve 27 + 6t = 48 + 6t",
    "sample": [
     "27 + 6t = 48 + 6t",
@@ -4919,7 +4919,7 @@
    "title": "Club dues",
    "titleEs": "Cuotas del club",
    "story": "A club charges $9 to join and $3 per meeting. Let m be the meetings. Pat paid $18 in all. Find m, naming the property for each step.",
-   "storyEs": "Un club cobra $9 por inscribirse y $3 por reunión. Sea m las reuniones. Pat pagó $18 en total. Halla m y nombra la propiedad de cada paso.",
+   "storyEs": "Un club cobra $9 por inscribirse y $3 por reunión. Sea m el número de reuniones. Pat pagó $18 en total. Halla m y nombra la propiedad de cada paso.",
    "target": "Solve 9 + 3m = 18",
    "sample": [
     "9 + 3m = 18",
@@ -5200,7 +5200,7 @@
    "title": "A cooling evening",
    "titleEs": "Una tarde que se enfría",
    "story": "At 5 pm it was 62°F. The temperature fell 3°F each hour. Let h be the hours after 5 pm. When was it 38°F?",
-   "storyEs": "A las 5 pm había 62 °F. La temperatura bajó 3 °F cada hora. Sea h las horas después de las 5 pm. ¿Cuándo hubo 38 °F?",
+   "storyEs": "A las 5 pm había 62 °F. La temperatura bajó 3 °F cada hora. Sea h el número de horas después de las 5 pm. ¿Cuándo hubo 38 °F?",
    "target": "Solve 62 − 3h = 38",
    "sample": [
     "62 + 3h = 38",
@@ -5310,7 +5310,7 @@
    "title": "Tickets on a budget",
    "titleEs": "Entradas con presupuesto",
    "story": "Tickets cost $3 each plus a $5 fee for the order. Let t be the tickets. Mia can spend at most $26. How many tickets can she buy?",
-   "storyEs": "Las entradas cuestan $3 cada una más una tarifa de $5 por pedido. Sea t las entradas. Mia puede gastar como mucho $26. ¿Cuántas entradas puede comprar?",
+   "storyEs": "Las entradas cuestan $3 cada una más una tarifa de $5 por pedido. Sea t el número de entradas. Mia puede gastar como máximo $26. ¿Cuántas entradas puede comprar?",
    "target": "Solve 3t + 5 ≤ 26",
    "sample": [
     "3t + 5 ≤ 26",
@@ -5379,7 +5379,7 @@
    "title": "A repair bill",
    "titleEs": "Una cuenta de reparación",
    "story": "A plumber charges $20 plus $10 an hour. Let h be the hours. For which h is the bill more than $80?",
-   "storyEs": "Un plomero cobra $20 más $10 por hora. Sea h las horas. ¿Para qué h la cuenta pasa de $80?",
+   "storyEs": "Un plomero cobra $20 más $10 por hora. Sea h el número de horas. ¿Para qué h la cuenta pasa de $80?",
    "target": "Solve 20 + 10h > 80",
    "sample": [
     "20 + 10h > 80",
@@ -5518,7 +5518,7 @@
    "title": "A draining tank",
    "titleEs": "Un tanque que se vacía",
    "story": "A tank holds 80 gallons and loses 3 gallons a day. Let d be the days. For how many days does it keep at least 62 gallons?",
-   "storyEs": "Un tanque tiene 80 galones y pierde 3 galones al día. Sea d los días. ¿Durante cuántos días conserva al menos 62 galones?",
+   "storyEs": "Un tanque tiene 80 galones y pierde 3 galones al día. Sea d el número de días. ¿Durante cuántos días conserva al menos 62 galones?",
    "target": "Solve 80 − 3d ≥ 62",
    "sample": [
     "80 − 3d ≥ 62",
@@ -5583,7 +5583,7 @@
    "title": "Coffee on a gift card",
    "titleEs": "Café con una tarjeta",
    "story": "A $60 gift card buys coffees at $6 each. Let c be the coffees. For how many coffees does more than $36 stay on the card?",
-   "storyEs": "Una tarjeta de regalo de $60 compra cafés a $6 cada uno. Sea c los cafés. ¿Para cuántos cafés quedan más de $36 en la tarjeta?",
+   "storyEs": "Una tarjeta de regalo de $60 compra cafés a $6 cada uno. Sea c el número de cafés. ¿Para cuántos cafés quedan más de $36 en la tarjeta?",
    "target": "Solve 60 − 6c > 36",
    "sample": [
     "60 − 6c > 36",
@@ -5652,7 +5652,7 @@
    "title": "Going down",
    "titleEs": "Bajando",
    "story": "An elevator starts at floor 30 and goes down 3 floors every second. Let s be the seconds. When is it below floor 9?",
-   "storyEs": "Un elevador empieza en el piso 30 y baja 3 pisos cada segundo. Sea s los segundos. ¿Cuándo está por debajo del piso 9?",
+   "storyEs": "Un elevador empieza en el piso 30 y baja 3 pisos cada segundo. Sea s el número de segundos. ¿Cuándo está por debajo del piso 9?",
    "target": "Solve 30 − 3s < 9",
    "sample": [
     "30 − 3s < 9",
@@ -5723,7 +5723,7 @@
    "title": "How many tickets",
    "titleEs": "Cuántas entradas",
    "story": "Tickets cost $3 each. Let t be the number of tickets. Sam can spend at most $24. Write and solve an inequality for t.",
-   "storyEs": "Las entradas cuestan $3 cada una. Sea t el número de entradas. Sam puede gastar como mucho $24. Escribe y resuelve una desigualdad para t.",
+   "storyEs": "Las entradas cuestan $3 cada una. Sea t el número de entradas. Sam puede gastar como máximo $24. Escribe y resuelve una desigualdad para t.",
    "target": "Solve 3t ≤ 24",
    "sample": [
     "3t < 24",
@@ -5748,7 +5748,7 @@
    "title": "How many tickets",
    "titleEs": "Cuántas entradas",
    "story": "Tickets cost $9 each. Let t be the number of tickets. Sam can spend at most $36. Write and solve an inequality for t.",
-   "storyEs": "Las entradas cuestan $9 cada una. Sea t el número de entradas. Sam puede gastar como mucho $36. Escribe y resuelve una desigualdad para t.",
+   "storyEs": "Las entradas cuestan $9 cada una. Sea t el número de entradas. Sam puede gastar como máximo $36. Escribe y resuelve una desigualdad para t.",
    "target": "Solve 9t ≤ 36",
    "sample": [
     "9t < 36",
@@ -5773,7 +5773,7 @@
    "title": "When the bill passes",
    "titleEs": "Cuando la cuenta pasa",
    "story": "A repair costs $25 plus $12 an hour. Let h be the hours. For which h is the bill more than $97? Write and solve an inequality.",
-   "storyEs": "Una reparación cuesta $25 más $12 por hora. Sea h las horas. ¿Para qué h la cuenta pasa de $97? Escribe y resuelve una desigualdad.",
+   "storyEs": "Una reparación cuesta $25 más $12 por hora. Sea h el número de horas. ¿Para qué h la cuenta pasa de $97? Escribe y resuelve una desigualdad.",
    "target": "Solve 25 + 12h > 97",
    "sample": [
     "25 + 12h ≥ 97",
@@ -5800,7 +5800,7 @@
    "title": "Saving for a goal",
    "titleEs": "Ahorrar para una meta",
    "story": "Jo has $17 and saves $12 a week. Let w be the weeks. When will she have at least $125? Write and solve an inequality.",
-   "storyEs": "Jo tiene $17 y ahorra $12 por semana. Sea w las semanas. ¿Cuándo tendrá al menos $125? Escribe y resuelve una desigualdad.",
+   "storyEs": "Jo tiene $17 y ahorra $12 por semana. Sea w el número de semanas. ¿Cuándo tendrá al menos $125? Escribe y resuelve una desigualdad.",
    "target": "Solve 17 + 12w ≥ 125",
    "sample": [
     "12 + 17w ≥ 125",
@@ -5826,7 +5826,7 @@
    "title": "Saving for a goal",
    "titleEs": "Ahorrar para una meta",
    "story": "Jo has $10 and saves $8 a week. Let w be the weeks. When will she have at least $82? Write and solve an inequality.",
-   "storyEs": "Jo tiene $10 y ahorra $8 por semana. Sea w las semanas. ¿Cuándo tendrá al menos $82? Escribe y resuelve una desigualdad.",
+   "storyEs": "Jo tiene $10 y ahorra $8 por semana. Sea w el número de semanas. ¿Cuándo tendrá al menos $82? Escribe y resuelve una desigualdad.",
    "target": "Solve 10 + 8w ≥ 82",
    "sample": [
     "8 + 10w ≥ 82",
@@ -5852,7 +5852,7 @@
    "title": "An elevator limit",
    "titleEs": "El límite de un elevador",
    "story": "An elevator carries a 20-kilogram cart plus boxes of 10 kilograms each. Let b be the boxes. The total must stay at most 70 kilograms. Write and solve an inequality for b.",
-   "storyEs": "Un elevador lleva un carrito de 20 kilogramos más cajas de 10 kilogramos cada una. Sea b las cajas. El total debe quedar como mucho en 70 kilogramos. Escribe y resuelve una desigualdad para b.",
+   "storyEs": "Un elevador lleva un carrito de 20 kilogramos más cajas de 10 kilogramos cada una. Sea b el número de cajas. El total debe quedar como máximo en 70 kilogramos. Escribe y resuelve una desigualdad para b.",
    "target": "Solve 20 + 10b ≤ 70",
    "sample": [
     "20 + 10b ≤ 70",
@@ -5932,7 +5932,7 @@
    "title": "Minutes on a budget",
    "titleEs": "Minutos con presupuesto",
    "story": "A phone plan costs $10 plus $0.50 a minute. Let m be the minutes. Keep the bill at most $40. Write and solve an inequality for m.",
-   "storyEs": "Un plan de teléfono cuesta $10 más $0.50 por minuto. Sea m los minutos. Mantén la cuenta como mucho en $40. Escribe y resuelve una desigualdad para m.",
+   "storyEs": "Un plan de teléfono cuesta $10 más $0.50 por minuto. Sea m el número de minutos. Mantén la cuenta como máximo en $40. Escribe y resuelve una desigualdad para m.",
    "target": "Solve 10 + 0.5m ≤ 40",
    "sample": [
     "10 + 0.5m ≤ 40",
@@ -5959,7 +5959,7 @@
    "title": "Weeks of saving",
    "titleEs": "Semanas de ahorro",
    "story": "Sam saves $11 a week. Let w be the weeks. After how many weeks does he have $99? Say what your answer means in the story.",
-   "storyEs": "Sam ahorra $11 por semana. Sea w las semanas. ¿Después de cuántas semanas tiene $99? Di qué significa tu respuesta en la historia.",
+   "storyEs": "Sam ahorra $11 por semana. Sea w el número de semanas. ¿Después de cuántas semanas tiene $99? Di qué significa tu respuesta en la historia.",
    "target": "Solve 11w = 99",
    "sample": [
     "11w = 99",
@@ -5984,7 +5984,7 @@
    "title": "Weeks of saving",
    "titleEs": "Semanas de ahorro",
    "story": "Sam saves $9 a week. Let w be the weeks. After how many weeks does he have $81? Say what your answer means in the story.",
-   "storyEs": "Sam ahorra $9 por semana. Sea w las semanas. ¿Después de cuántas semanas tiene $81? Di qué significa tu respuesta en la historia.",
+   "storyEs": "Sam ahorra $9 por semana. Sea w el número de semanas. ¿Después de cuántas semanas tiene $81? Di qué significa tu respuesta en la historia.",
    "target": "Solve 9w = 81",
    "sample": [
     "9w = 81",
@@ -6009,7 +6009,7 @@
    "title": "A field trip",
    "titleEs": "Una excursión",
    "story": "A field trip costs $100 for the bus plus $10 per student, and this trip cost $300. Let s be the students. How many went, and what does s count?",
-   "storyEs": "Una excursión cuesta $100 por el autobús más $10 por estudiante, y esta excursión costó $300. Sea s los estudiantes. ¿Cuántos fueron, y qué cuenta s?",
+   "storyEs": "Una excursión cuesta $100 por el autobús más $10 por estudiante, y esta excursión costó $300. Sea s el número de estudiantes. ¿Cuántos fueron, y qué cuenta s?",
    "target": "Solve 100 + 10s = 300",
    "sample": [
     "100 + 10s = 300",
@@ -6036,7 +6036,7 @@
    "title": "Miles for the money",
    "titleEs": "Millas por el dinero",
    "story": "A taxi costs $12 plus $2 a mile. Let m be the miles. How many miles does $26 buy? Say what the answer means (a distance, not dollars).",
-   "storyEs": "Un taxi cuesta $12 más $2 por milla. Sea m las millas. ¿Cuántas millas compran $26? Di qué significa la respuesta (una distancia, no dólares).",
+   "storyEs": "Un taxi cuesta $12 más $2 por milla. Sea m el número de millas. ¿Cuántas millas compran $26? Di qué significa la respuesta (una distancia, no dólares).",
    "target": "Solve 12 + 2m = 26",
    "sample": [
     "12 + 2m = 26",
@@ -6062,7 +6062,7 @@
    "title": "Miles for the money",
    "titleEs": "Millas por el dinero",
    "story": "A taxi costs $15 plus $2.50 a mile. Let m be the miles. How many miles does $32.50 buy? Say what the answer means (a distance, not dollars).",
-   "storyEs": "Un taxi cuesta $15 más $2.50 por milla. Sea m las millas. ¿Cuántas millas compran $32.50? Di qué significa la respuesta (una distancia, no dólares).",
+   "storyEs": "Un taxi cuesta $15 más $2.50 por milla. Sea m el número de millas. ¿Cuántas millas compran $32.50? Di qué significa la respuesta (una distancia, no dólares).",
    "target": "Solve 15 + 2.5m = 32.5",
    "sample": [
     "15 + 2.5m = 32.5",
@@ -6089,7 +6089,7 @@
    "title": "Battery that lasts",
    "titleEs": "Batería que dura",
    "story": "A phone has 90 minutes of battery and uses 10 an hour. Let h be the hours. For how long does it keep at least 30 minutes? Say what the answer means: hours can't be negative.",
-   "storyEs": "Un teléfono tiene 90 minutos de batería y gasta 10 por hora. Sea h las horas. ¿Durante cuánto tiempo conserva al menos 30 minutos? Di qué significa la respuesta: las horas no pueden ser negativas.",
+   "storyEs": "Un teléfono tiene 90 minutos de batería y gasta 10 por hora. Sea h el número de horas. ¿Durante cuánto tiempo conserva al menos 30 minutos? Di qué significa la respuesta: las horas no pueden ser negativas.",
    "target": "Solve 90 − 10h ≥ 30",
    "sample": [
     "90 − 10h ≥ 30",
@@ -6116,7 +6116,7 @@
    "title": "Below zero",
    "titleEs": "Bajo cero",
    "story": "At noon it was 26°F and the temperature fell 5°F an hour. Let h be the hours after noon. When was it −4°F? Say what h means as a time of day.",
-   "storyEs": "Al mediodía había 26 °F y la temperatura bajó 5 °F por hora. Sea h las horas después del mediodía. ¿Cuándo hubo −4 °F? Di qué significa h como hora del día.",
+   "storyEs": "Al mediodía había 26 °F y la temperatura bajó 5 °F por hora. Sea h el número de horas después del mediodía. ¿Cuándo hubo −4 °F? Di qué significa h como hora del día.",
    "target": "Solve 26 − 5h = −4",
    "sample": [
     "26 − 5h = −4",
@@ -6143,7 +6143,7 @@
    "title": "Below zero",
    "titleEs": "Bajo cero",
    "story": "At noon it was 12°F and the temperature fell 4°F an hour. Let h be the hours after noon. When was it −8°F? Say what h means as a time of day.",
-   "storyEs": "Al mediodía había 12 °F y la temperatura bajó 4 °F por hora. Sea h las horas después del mediodía. ¿Cuándo hubo −8 °F? Di qué significa h como hora del día.",
+   "storyEs": "Al mediodía había 12 °F y la temperatura bajó 4 °F por hora. Sea h el número de horas después del mediodía. ¿Cuándo hubo −8 °F? Di qué significa h como hora del día.",
    "target": "Solve 12 − 4h = −8",
    "sample": [
     "12 − 4h = −8",
@@ -6198,7 +6198,7 @@
    "title": "Guests and staff",
    "titleEs": "Invitados y personal",
    "story": "A room holds more than 20 and at most 80 people. 6 staff are there with g guests. What do we know about g?",
-   "storyEs": "En un salón caben más de 20 y como mucho 80 personas. Hay 6 miembros del personal con g invitados. ¿Qué sabemos de g?",
+   "storyEs": "En un salón caben más de 20 y como máximo 80 personas. Hay 6 miembros del personal con g invitados. ¿Qué sabemos de g?",
    "target": "Solve 20 < g + 6 ≤ 80",
    "sample": [
     "20 < g + 6 ≤ 80",
@@ -6261,7 +6261,7 @@
    "title": "Hours of heating",
    "titleEs": "Horas de calentamiento",
    "story": "A heater raises a pool's temperature by 3 degrees an hour after a first jump of 3 degrees. Let h be the hours. The total rise must be more than 12 and at most 21 degrees. What do we know about h?",
-   "storyEs": "Un calentador sube la temperatura de una alberca 3 grados por hora después de un primer salto de 3 grados. Sea h las horas. La subida total debe ser más de 12 y como mucho 21 grados. ¿Qué sabemos de h?",
+   "storyEs": "Un calentador sube la temperatura de una piscina 3 grados por hora después de un primer salto de 3 grados. Sea h el número de horas. La subida total debe ser más de 12 y como máximo 21 grados. ¿Qué sabemos de h?",
    "target": "Solve 12 < 3h + 3 ≤ 21",
    "sample": [
     "12 < 3h + 3 ≤ 21",
@@ -6330,7 +6330,7 @@
    "title": "A cooling drink",
    "titleEs": "Una bebida que se enfría",
    "story": "A drink starts at 60°F and cools 3°F a minute. Let m be the minutes. When is it at least 36°F and less than 51°F?",
-   "storyEs": "Una bebida empieza a 60 °F y se enfría 3 °F por minuto. Sea m los minutos. ¿Cuándo está al menos a 36 °F y a menos de 51 °F?",
+   "storyEs": "Una bebida empieza a 60 °F y se enfría 3 °F por minuto. Sea m el número de minutos. ¿Cuándo está al menos a 36 °F y a menos de 51 °F?",
    "target": "Solve 36 ≤ 60 − 3m < 51",
    "sample": [
     "36 ≤ 60 − 3m < 51",
@@ -10714,7 +10714,7 @@
    "title": "Dimes and quarters",
    "titleEs": "Monedas de 10 y de 25",
    "story": "A jar has 10 coins, dimes and quarters, worth 130 cents. Let d be the dimes and q the quarters. Find both.",
-   "storyEs": "Un frasco tiene 10 monedas, de 10 y de 25 centavos, que valen 130 centavos. Sea d las de 10 y q las de 25. Halla las dos.",
+   "storyEs": "Un frasco tiene 10 monedas, de 10 y de 25 centavos, que valen 130 centavos. Sea d el número de monedas de 10 y q el de monedas de 25. Halla las dos.",
    "target": "Solve the system: d + q = 10 and 10d + 25q = 130",
    "sample": [
     "10d + q = 100"
@@ -11046,7 +11046,7 @@
    "title": "Writing a ticket system",
    "titleEs": "Escribir un sistema de boletos",
    "story": "11 tickets sold for $57. Adults paid $6 each and children $3 each. Let a be the adult tickets and c the child tickets. Write two equations and solve them.",
-   "storyEs": "Se vendieron 11 boletos por $57. Los adultos pagaron $6 cada uno y los niños $3. Sea a los boletos de adulto y c los de niño. Escribe dos ecuaciones y resuélvelas.",
+   "storyEs": "Se vendieron 11 boletos por $57. Los adultos pagaron $6 cada uno y los niños $3. Sea a el número de boletos de adulto y c el de niño. Escribe dos ecuaciones y resuélvelas.",
    "target": "Solve the system: a + c = 11 and 6a + 3c = 57",
    "sample": [
     "a + c = 11",
@@ -11165,7 +11165,7 @@
    "title": "Nickels and dimes",
    "titleEs": "Monedas de 5 y de 10",
    "story": "10 coins, nickels and dimes, are worth 70 cents. Let n be the nickels and d the dimes. Write two equations and solve them.",
-   "storyEs": "10 monedas, de 5 y de 10 centavos, valen 70 centavos. Sea n las de 5 y d las de 10. Escribe dos ecuaciones y resuélvelas.",
+   "storyEs": "10 monedas, de 5 y de 10 centavos, valen 70 centavos. Sea n el número de monedas de 5 y d el de monedas de 10. Escribe dos ecuaciones y resuélvelas.",
    "target": "Solve the system: n + d = 10 and 5n + 10d = 70",
    "sample": [
     "n + d = 10",
@@ -11194,7 +11194,7 @@
    "title": "Two jobs",
    "titleEs": "Dos trabajos",
    "story": "Lee worked 8 hours in a week, some at $12 an hour and the rest at $10 an hour, and earned $92. Let a be the hours at $12 and b the hours at $10. Write two equations and solve them.",
-   "storyEs": "Lee trabajó 8 horas en una semana, unas a $12 la hora y el resto a $10 la hora, y ganó $92. Sea a las horas a $12 y b las horas a $10. Escribe dos ecuaciones y resuélvelas.",
+   "storyEs": "Lee trabajó 8 horas en una semana, unas a $12 la hora y el resto a $10 la hora, y ganó $92. Sea a el número de horas a $12 y b el número de horas a $10. Escribe dos ecuaciones y resuélvelas.",
    "target": "Solve the system: a + b = 8 and 12a + 10b = 92",
    "sample": [
     "a + b = 8",
@@ -11225,7 +11225,7 @@
    "title": "Two jobs",
    "titleEs": "Dos trabajos",
    "story": "Lee worked 8 hours in a week, some at $11 an hour and the rest at $13 an hour, and earned $96. Let a be the hours at $11 and b the hours at $13. Write two equations and solve them.",
-   "storyEs": "Lee trabajó 8 horas en una semana, unas a $11 la hora y el resto a $13 la hora, y ganó $96. Sea a las horas a $11 y b las horas a $13. Escribe dos ecuaciones y resuélvelas.",
+   "storyEs": "Lee trabajó 8 horas en una semana, unas a $11 la hora y el resto a $13 la hora, y ganó $96. Sea a el número de horas a $11 y b el número de horas a $13. Escribe dos ecuaciones y resuélvelas.",
    "target": "Solve the system: a + b = 8 and 11a + 13b = 96",
    "sample": [
     "a + b = 8",
@@ -11256,7 +11256,7 @@
    "title": "Mixing two nut kinds",
    "titleEs": "Mezclar dos tipos de nueces",
    "story": "A 8-pound mix of peanuts at $5 a pound and cashews at $9 a pound costs $60. Let x be the pounds of peanuts and y the pounds of cashews. Write two equations and solve them.",
-   "storyEs": "Una mezcla de 8 libras de cacahuates a $5 la libra y nueces de la India a $9 la libra cuesta $60. Sea x las libras de cacahuates y y las de nueces de la India. Escribe dos ecuaciones y resuélvelas.",
+   "storyEs": "Una mezcla de 8 libras de cacahuates a $5 la libra y nueces de la India a $9 la libra cuesta $60. Sea x el número de libras de cacahuates y y el de nueces de la India. Escribe dos ecuaciones y resuélvelas.",
    "target": "Solve the system: x + y = 8 and 5x + 9y = 60",
    "sample": [
     "x + y = 8",
@@ -13433,7 +13433,7 @@
    "title": "Hours from a bill",
    "titleEs": "Horas a partir de una factura",
    "story": "A plumber charges $80 plus $18 an hour. Let h be the hours. Write an equation for a bill of $188 and solve it.",
-   "storyEs": "Un plomero cobra $80 más $18 la hora. Sea h las horas. Escribe una ecuación para una factura de $188 y resuélvela.",
+   "storyEs": "Un plomero cobra $80 más $18 la hora. Sea h el número de horas. Escribe una ecuación para una factura de $188 y resuélvela.",
    "target": "Solve 80 + 18h = 188",
    "sample": [
     "18 + 80h = 188"
@@ -13458,7 +13458,7 @@
    "title": "Hours from a bill",
    "titleEs": "Horas a partir de una factura",
    "story": "A plumber charges $80 plus $17 an hour. Let h be the hours. Write an equation for a bill of $148 and solve it.",
-   "storyEs": "Un plomero cobra $80 más $17 la hora. Sea h las horas. Escribe una ecuación para una factura de $148 y resuélvela.",
+   "storyEs": "Un plomero cobra $80 más $17 la hora. Sea h el número de horas. Escribe una ecuación para una factura de $148 y resuélvela.",
    "target": "Solve 80 + 17h = 148",
    "sample": [
     "17 + 80h = 148"
@@ -13483,7 +13483,7 @@
    "title": "Miles from a fare",
    "titleEs": "Millas a partir de una tarifa",
    "story": "A taxi charges $3 plus $4 a mile. Let d be the miles. Write an equation for a fare of $55 and solve it.",
-   "storyEs": "Un taxi cobra $3 más $4 por milla. Sea d las millas. Escribe una ecuación para una tarifa de $55 y resuélvela.",
+   "storyEs": "Un taxi cobra $3 más $4 por milla. Sea d el número de millas. Escribe una ecuación para una tarifa de $55 y resuélvela.",
    "target": "Solve 3 + 4d = 55",
    "sample": [
     "3(4)^d = 55"
@@ -21458,7 +21458,7 @@
    "title": "Two jobs",
    "titleEs": "Dos trabajos",
    "story": "Sam earns $14 an hour walking dogs and $10 an hour tutoring. Let x be the hours he walks dogs and y the hours he tutors. He wants to earn at least $330 this month. Write an inequality for his goal.",
-   "storyEs": "Sam gana $14 por hora paseando perros y $10 por hora dando clases. Sea x las horas que pasea perros y sea y las horas que da clases. Quiere ganar al menos $330 este mes. Escribe una desigualdad para su meta.",
+   "storyEs": "Sam gana $14 por hora paseando perros y $10 por hora dando clases. Sea x el número de horas que pasea perros y sea y el número de horas que da clases. Quiere ganar al menos $330 este mes. Escribe una desigualdad para su meta.",
    "target": "Write an inequality: 14x + 10y ≥ 330",
    "sample": [
     "14x + 10y > 330"
@@ -21527,7 +21527,7 @@
    "title": "A savings goal",
    "titleEs": "Una meta de ahorro",
    "story": "Mia has $70 saved. She earns $23 for each lawn she mows and $7 for each car she washes; let x be the lawns and y the cars. She wants more than $500 in all. Write an inequality for her goal.",
-   "storyEs": "Mia tiene $70 ahorrados. Gana $23 por cada césped que corta y $7 por cada auto que lava; sea x los céspedes y sea y los autos. Quiere tener más de $500 en total. Escribe una desigualdad para su meta.",
+   "storyEs": "Mia tiene $70 ahorrados. Gana $23 por cada césped que corta y $7 por cada auto que lava; sea x el número de céspedes y sea y el número de autos. Quiere tener más de $500 en total. Escribe una desigualdad para su meta.",
    "target": "Write an inequality: 23x + 7y + 70 > 500",
    "sample": [
     "23x + 7y > 500"
@@ -21550,7 +21550,7 @@
    "title": "Fruit by the pound",
    "titleEs": "Fruta por libra",
    "story": "Apples cost $0.75 a pound and pears cost $3.25 a pound. Let x be the pounds of apples and y the pounds of pears. Kai wants to spend less than $24. Write an inequality for what he can buy.",
-   "storyEs": "Las manzanas cuestan $0.75 la libra y las peras cuestan $3.25 la libra. Sea x las libras de manzanas y sea y las libras de peras. Kai quiere gastar menos de $24. Escribe una desigualdad para lo que puede comprar.",
+   "storyEs": "Las manzanas cuestan $0.75 la libra y las peras cuestan $3.25 la libra. Sea x el número de libras de manzanas y sea y el número de libras de peras. Kai quiere gastar menos de $24. Escribe una desigualdad para lo que puede comprar.",
    "target": "Write an inequality: 0.75x + 3.25y < 24",
    "sample": [
     "0.75x + 3.25y > 24"
@@ -21664,7 +21664,7 @@
    "title": "Movie night",
    "titleEs": "Noche de cine",
    "story": "Adult tickets cost $6 and kid tickets cost $2. Let x be the adult tickets and y the kid tickets, with at most $42 to spend: 6x + 2y ≤ 42. Graph the inequality.",
-   "storyEs": "Las entradas de adulto cuestan $6 y las de niño cuestan $2. Sea x las entradas de adulto y y las de niño, con como máximo $42 para gastar: 6x + 2y ≤ 42. Grafica la desigualdad.",
+   "storyEs": "Las entradas de adulto cuestan $6 y las de niño cuestan $2. Sea x el número de entradas de adulto y y el de niño, con como máximo $42 para gastar: 6x + 2y ≤ 42. Grafica la desigualdad.",
    "target": "Graph 6x + 2y ≤ 42.",
    "sample": [
     "y ≤ −3x + 21",
@@ -22386,7 +22386,7 @@
    "title": "A fish tank",
    "titleEs": "Una pecera",
    "story": "Ava fills a fish tank with a hose. Let g(t) be the gallons in the tank after t minutes. She finds that g(4) = 25. What does that mean?",
-   "storyEs": "Ava llena una pecera con una manguera. Sea g(t) los galones de la pecera después de t minutos. Ella ve que g(4) = 25. ¿Qué significa eso?",
+   "storyEs": "Ava llena una pecera con una manguera. Sea g(t) el número de galones de la pecera después de t minutos. Ella ve que g(4) = 25. ¿Qué significa eso?",
    "target": "What does g(4) = 25 mean? (A) the tank fills 25 gallons every 4 minutes (B) after 25 minutes, the tank holds 4 gallons (C) the tank holds 29 gallons after a while (D) after 4 minutes, the tank holds 25 gallons [es] ¿Qué significa g(4) = 25? (A) la pecera se llena 25 galones cada 4 minutos (B) después de 25 minutos, la pecera tiene 4 galones (C) la pecera tiene 29 galones después de un rato (D) después de 4 minutos, la pecera tiene 25 galones [key D] [skill func-interpret-notation] [tag B input-output-swap]",
    "sample": [
     "B"
@@ -22447,7 +22447,7 @@
    "title": "A bike trip",
    "titleEs": "Un paseo en bicicleta",
    "story": "Sam rides a bike on a trail. Let m(t) be the miles he has gone after t hours. Which statement says that after 2 hours he has gone 14 miles?",
-   "storyEs": "Sam anda en bicicleta por un sendero. Sea m(t) las millas que ha recorrido después de t horas. ¿Qué expresión dice que después de 2 horas ha recorrido 14 millas?",
+   "storyEs": "Sam anda en bicicleta por un sendero. Sea m(t) el número de millas que ha recorrido después de t horas. ¿Qué expresión dice que después de 2 horas ha recorrido 14 millas?",
    "target": "Which statement says that after 2 hours he has gone 14 miles? (A) m(2) = 28 (B) m(14) = 2 (C) m(2) = 14 (D) m(16) = 14 [es] ¿Qué expresión dice que después de 2 horas ha recorrido 14 millas? (A) m(2) = 28 (B) m(14) = 2 (C) m(2) = 14 (D) m(16) = 14 [key C] [skill func-interpret-notation] [tag B input-output-swap]",
    "sample": [
     "B"
@@ -22508,7 +22508,7 @@
    "title": "Concert tickets",
    "titleEs": "Boletos de concierto",
    "story": "A band sells tickets for a show. Let T(n) be the dollars made from n tickets. The band says T(47) = 564. What does this mean?",
-   "storyEs": "Una banda vende boletos para un concierto. Sea T(n) los dólares que gana por n boletos. La banda dice que T(47) = 564. ¿Qué significa esto?",
+   "storyEs": "Una banda vende boletos para un concierto. Sea T(n) el número de dólares que gana por n boletos. La banda dice que T(47) = 564. ¿Qué significa esto?",
    "target": "What does T(47) = 564 mean? (A) selling 47 tickets makes 611 dollars (B) each ticket costs 564 dollars (C) selling 564 tickets makes 47 dollars (D) selling 47 tickets makes 564 dollars [es] ¿Qué significa T(47) = 564? (A) vender 47 boletos deja 611 dólares (B) cada boleto cuesta 564 dólares (C) vender 564 boletos deja 47 dólares (D) vender 47 boletos deja 564 dólares [key D] [skill func-interpret-notation] [tag C input-output-swap]",
    "sample": [
     "C"
@@ -22829,7 +22829,7 @@
    "title": "A hike",
    "titleEs": "Una caminata",
    "story": "Nia hikes for 5 hours on a trail. Let m(t) be the miles she has walked after t hours. What is a sensible domain?",
-   "storyEs": "Nia camina 5 horas por un sendero. Sea m(t) las millas que ha caminado después de t horas. ¿Cuál es un dominio razonable?",
+   "storyEs": "Nia camina 5 horas por un sendero. Sea m(t) el número de millas que ha caminado después de t horas. ¿Cuál es un dominio razonable?",
    "target": "What is a sensible domain? (A) only the whole numbers from 1 to 5 (B) all the numbers greater than 5 (C) all the numbers from −5 to 5 (D) all the numbers from 0 to 5 [es] ¿Cuál es un dominio razonable? (A) solo los números enteros de 1 a 5 (B) todos los números mayores que 5 (C) todos los números de −5 a 5 (D) todos los números de 0 a 5 [key D] [skill func-domain-context] [tag B non-viable-answer] [tag C non-viable-answer]",
    "sample": [
     "C"
@@ -22849,7 +22849,7 @@
    "skills": [
     "func-domain-context"
    ],
-   "text": "A movie lasts 8 minutes. Let s(t) be the scenes shown after t minutes. What is a sensible domain? (A) all the numbers from −8 to 8 (B) only the whole numbers from 1 to 8 (C) all the numbers greater than 8 (D) all the numbers from 0 to 8 [es] Una película dura 8 minutos. Sea s(t) las escenas mostradas después de t minutos. ¿Cuál es un dominio razonable? (A) todos los números de −8 a 8 (B) solo los números enteros de 1 a 8 (C) todos los números mayores que 8 (D) todos los números de 0 a 8 [key D] [skill func-domain-context] [tag A non-viable-answer] [tag C non-viable-answer]",
+   "text": "A movie lasts 8 minutes. Let s(t) be the scenes shown after t minutes. What is a sensible domain? (A) all the numbers from −8 to 8 (B) only the whole numbers from 1 to 8 (C) all the numbers greater than 8 (D) all the numbers from 0 to 8 [es] Una película dura 8 minutos. Sea s(t) el número de escenas mostradas después de t minutos. ¿Cuál es un dominio razonable? (A) todos los números de −8 a 8 (B) solo los números enteros de 1 a 8 (C) todos los números mayores que 8 (D) todos los números de 0 a 8 [key D] [skill func-domain-context] [tag A non-viable-answer] [tag C non-viable-answer]",
    "sample": [
     "A"
    ],
@@ -22929,7 +22929,7 @@
    "skills": [
     "func-domain-context"
    ],
-   "text": "A movie lasts 4 minutes. Let s(t) be the scenes shown after t minutes. What is a sensible domain? (A) all the numbers from 0 to 4 (B) all the numbers from −4 to 4 (C) only the whole numbers from 1 to 4 (D) all the numbers greater than 4 [es] Una película dura 4 minutos. Sea s(t) las escenas mostradas después de t minutos. ¿Cuál es un dominio razonable? (A) todos los números de 0 a 4 (B) todos los números de −4 a 4 (C) solo los números enteros de 1 a 4 (D) todos los números mayores que 4 [key A] [skill func-domain-context] [tag B non-viable-answer] [tag D non-viable-answer]",
+   "text": "A movie lasts 4 minutes. Let s(t) be the scenes shown after t minutes. What is a sensible domain? (A) all the numbers from 0 to 4 (B) all the numbers from −4 to 4 (C) only the whole numbers from 1 to 4 (D) all the numbers greater than 4 [es] Una película dura 4 minutos. Sea s(t) el número de escenas mostradas después de t minutos. ¿Cuál es un dominio razonable? (A) todos los números de 0 a 4 (B) todos los números de −4 a 4 (C) solo los números enteros de 1 a 4 (D) todos los números mayores que 4 [key A] [skill func-domain-context] [tag B non-viable-answer] [tag D non-viable-answer]",
    "sample": [
     "B"
    ],
@@ -23352,7 +23352,7 @@
    "title": "A draining tank",
    "titleEs": "Un tanque que se vacía",
    "story": "A tank holds 16 gallons and drains 4 gallons each minute until it is empty. Let y be the gallons left after x minutes. Which graph matches? A: the segment from (0, 16) to (3, 0), with closed dots at both ends; B: the segment from (0, 0) to (4, 16), with closed dots at both ends; C: the segment from (0, 16) to (4, 0), with closed dots at both ends.",
-   "storyEs": "Un tanque tiene 16 galones y pierde 4 galones cada minuto hasta vaciarse. Sea y los galones que quedan después de x minutos. ¿Qué gráfica corresponde? A: el segmento de (0, 16) a (3, 0), con puntos cerrados en los dos extremos; B: el segmento de (0, 0) a (4, 16), con puntos cerrados en los dos extremos; C: el segmento de (0, 16) a (4, 0), con puntos cerrados en los dos extremos.",
+   "storyEs": "Un tanque tiene 16 galones y pierde 4 galones cada minuto hasta vaciarse. Sea y el número de galones que quedan después de x minutos. ¿Qué gráfica corresponde? A: el segmento de (0, 16) a (3, 0), con puntos cerrados en los dos extremos; B: el segmento de (0, 0) a (4, 16), con puntos cerrados en los dos extremos; C: el segmento de (0, 16) a (4, 0), con puntos cerrados en los dos extremos.",
    "target": "Which graph shows y = 16 − 4x for 0 ≤ x ≤ 4? A: the segment from (0, 16) to (3, 0), with closed dots at both ends. B: the segment from (0, 0) to (4, 16), with closed dots at both ends. C: the segment from (0, 16) to (4, 0), with closed dots at both ends.",
    "sample": [
     "B"
@@ -23415,7 +23415,7 @@
    "title": "A bike ride",
    "titleEs": "Un paseo en bicicleta",
    "story": "Jun rides 4 miles each hour for 5 hours. Let y be the miles ridden after x hours, so y = 4x for 0 ≤ x ≤ 5. Sketch the graph by its end points.",
-   "storyEs": "Jun recorre 4 millas cada hora durante 5 horas. Sea y las millas recorridas después de x horas, así que y = 4x para 0 ≤ x ≤ 5. Dibuja la gráfica por sus extremos.",
+   "storyEs": "Jun recorre 4 millas cada hora durante 5 horas. Sea y el número de millas recorridas después de x horas, así que y = 4x para 0 ≤ x ≤ 5. Dibuja la gráfica por sus extremos.",
    "target": "Sketch y = 4x for 0 ≤ x ≤ 5.",
    "sample": [
     "closed dot at (0, 0)",
@@ -23481,7 +23481,7 @@
    "title": "A savings jar",
    "titleEs": "Una alcancía",
    "story": "A jar starts with $5, and Ty adds $3 each week. Let y be the dollars after x weeks. Which graph matches? A: the line through (0, 5) and (1, 8); B: the line through (5, 0) and (6, 3); C: the line through (0, 5) and (3, 6).",
-   "storyEs": "Una alcancía empieza con $5, y Ty agrega $3 cada semana. Sea y los dólares después de x semanas. ¿Qué gráfica corresponde? A: la recta que pasa por (0, 5) y (1, 8); B: la recta que pasa por (5, 0) y (6, 3); C: la recta que pasa por (0, 5) y (3, 6).",
+   "storyEs": "Una alcancía empieza con $5, y Ty agrega $3 cada semana. Sea y el número de dólares después de x semanas. ¿Qué gráfica corresponde? A: la recta que pasa por (0, 5) y (1, 8); B: la recta que pasa por (5, 0) y (6, 3); C: la recta que pasa por (0, 5) y (3, 6).",
    "target": "Which graph shows y = 3x + 5? A: the line through (0, 5) and (1, 8). B: the line through (5, 0) and (6, 3). C: the line through (0, 5) and (3, 6).",
    "sample": [
     "C"
@@ -25119,7 +25119,7 @@
    "title": "A draining tank",
    "titleEs": "Un tanque que se vacía",
    "story": "A tank holds 29 liters and drains 5 liters each minute. Let y be the liters left after x minutes, so y = −5x + 29. Graph the line.",
-   "storyEs": "Un tanque tiene 29 litros y pierde 5 litros cada minuto. Sea y los litros que quedan después de x minutos, así que y = −5x + 29. Grafica la recta.",
+   "storyEs": "Un tanque tiene 29 litros y pierde 5 litros cada minuto. Sea y el número de litros que quedan después de x minutos, así que y = −5x + 29. Grafica la recta.",
    "target": "Graph y = −5x + 29.",
    "sample": [
     "(0, 29)",
@@ -25188,7 +25188,7 @@
    "title": "Snack money",
    "titleEs": "Dinero para meriendas",
    "story": "Juice costs $8 and a muffin costs $2. Let x be the juices and y the muffins Lee buys with exactly $24, so 8x + 2y = 24. Graph the line.",
-   "storyEs": "Un jugo cuesta $8 y un panquecito cuesta $2. Sea x los jugos y y los panquecitos que Lee compra con exactamente $24, así que 8x + 2y = 24. Grafica la recta.",
+   "storyEs": "Un jugo cuesta $8 y un panquecito cuesta $2. Sea x el número de jugos y y el número de panquecitos que Lee compra con exactamente $24, así que 8x + 2y = 24. Grafica la recta.",
    "target": "Graph 8x + 2y = 24.",
    "sample": [
     "y = 4x + 12"

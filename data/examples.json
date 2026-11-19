@@ -52,7 +52,7 @@
     {"line": "x ≤ 3", "move": "undo-add-sub", "why": "Add 4 to both sides. ≤ means 3 counts too: a filled circle at 3, shaded to the left.", "whyEs": "Suma 4 en los dos lados. ≤ quiere decir que el 3 también cuenta: círculo relleno en 3, sombreado a la izquierda."}]},
    {"level": "harder", "problem": "Solve 7 ≥ x + 9", "steps": [
     {"line": "−2 ≥ x", "move": "undo-add-sub", "why": "Take 9 from both sides. 7 − 9 is −2.", "whyEs": "Resta 9 en los dos lados. 7 − 9 es −2."},
-    {"line": "x ≤ −2", "move": "rewrite-form", "why": "Read it with x first: x is at most −2. A filled circle at −2, shaded to the left.", "whyEs": "Léelo con la x primero: x es como mucho −2. Círculo relleno en −2, sombreado a la izquierda."}]}
+    {"line": "x ≤ −2", "move": "rewrite-form", "why": "Read it with x first: x is at most −2. A filled circle at −2, shaded to the left.", "whyEs": "Léelo con la x primero: x es como máximo −2. Círculo relleno en −2, sombreado a la izquierda."}]}
   ],
   "found-gcf": [
    {"level": "easy", "problem": "Simplify 12/18", "steps": [
@@ -322,7 +322,7 @@
     {"line": "x ≤ −8", "move": "flip-inequality", "why": "Multiply both sides by −1 and flip ≥ to ≤.", "whyEs": "Multiplica los dos lados por −1 y voltea ≥ a ≤."}]}
   ],
   "lin-ineq-create": [
-   {"level": "easy", "problem": "Solve 4t ≤ 20", "story": "Tickets cost $4 each and Mia can spend at most $20. How many tickets (t)?", "storyEs": "Las entradas cuestan $4 cada una y Mia puede gastar como mucho $20. ¿Cuántas entradas (t)?", "steps": [
+   {"level": "easy", "problem": "Solve 4t ≤ 20", "story": "Tickets cost $4 each and Mia can spend at most $20. How many tickets (t)?", "storyEs": "Las entradas cuestan $4 cada una y Mia puede gastar como máximo $20. ¿Cuántas entradas (t)?", "steps": [
     {"line": "t ≤ 5", "move": "undo-mult-div", "why": "\"At most\" means ≤. 4t ≤ 20, so divide both sides by 4: 5 tickets or fewer.", "whyEs": "\"Como mucho\" quiere decir ≤. 4t ≤ 20, así que divide los dos lados entre 4: 5 entradas o menos."}]},
    {"level": "typical", "problem": "Solve 25 + 10h > 85", "story": "A plumber charges $25 plus $10 an hour. When does the bill pass $85 (h hours)?", "storyEs": "Un plomero cobra $25 más $10 por hora. ¿Cuándo pasa la cuenta de $85 (h horas)?", "steps": [
     {"line": "10h > 60", "move": "undo-add-sub", "why": "\"Passes 85\" means more than 85, so >. Take 25 from both sides.", "whyEs": "\"Pasa de 85\" quiere decir más de 85, o sea >. Resta 25 en los dos lados."},
@@ -409,7 +409,7 @@
    {"level": "harder", "problem": "Solve −6 ≤ −2x + 4 < 10", "steps": [
     {"line": "−10 ≤ −2x < 6", "move": "undo-add-sub", "why": "Take 4 from all three parts.", "whyEs": "Resta 4 en las tres partes."},
     {"line": "5 ≥ x > −3", "move": "flip-inequality", "why": "Divide every part by −2 and flip both signs.", "whyEs": "Divide cada parte entre −2 y voltea los dos signos."},
-    {"line": "−3 < x ≤ 5", "move": "rewrite-form", "why": "Write it from small to large: x is more than −3 and at most 5.", "whyEs": "Escríbelo de menor a mayor: x es más que −3 y como mucho 5."}]}
+    {"line": "−3 < x ≤ 5", "move": "rewrite-form", "why": "Write it from small to large: x is more than −3 and at most 5.", "whyEs": "Escríbelo de menor a mayor: x es más que −3 y como máximo 5."}]}
   ],
   "sys-create-ineq": [
    {"level": "easy", "check": "engine", "problem": "Write an inequality: 3r + 2g ≤ 24",

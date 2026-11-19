@@ -141,7 +141,7 @@ T['linf-graph-slope-intercept'] = [
     const m = -ri(r, 2, 5), b = ri(r, 20, 60);
     return Object.assign(story('A draining tank', 'Un tanque que se vacía',
       `A tank holds ${b} liters and drains ${-m} liters each minute. Let y be the liters left after x minutes, so ${yEq(m, 1, b)}. Graph the line.`,
-      `Un tanque tiene ${b} litros y pierde ${-m} litros cada minuto. Sea y los litros que quedan después de x minutos, así que ${yEq(m, 1, b)}. Grafica la recta.`,
+      `Un tanque tiene ${b} litros y pierde ${-m} litros cada minuto. Sea y el número de litros que quedan después de x minutos, así que ${yEq(m, 1, b)}. Grafica la recta.`,
       `Graph ${yEq(m, 1, b)}.`), { solution: [pt(0, b), pt(1, b + m), `through ${pt(0, b)} and ${pt(1, b + m)}`], sample: [pt(0, b), pt(1, b - m)], mistake: 'sign-slip' });
   } },
   { name: 'standard form', level: 3, topic: 'linear', moves: ['undo-add-sub', 'plot', 'graph'], make(r) {
@@ -163,7 +163,7 @@ T['linf-graph-slope-intercept'] = [
     const m = -k, b = C / 2;
     return Object.assign(story('Snack money', 'Dinero para meriendas',
       `Juice costs $${a} and a muffin costs $2. Let x be the juices and y the muffins Lee buys with exactly $${C}, so ${a}x + 2y = ${C}. Graph the line.`,
-      `Un jugo cuesta $${a} y un panquecito cuesta $2. Sea x los jugos y y los panquecitos que Lee compra con exactamente $${C}, así que ${a}x + 2y = ${C}. Grafica la recta.`,
+      `Un jugo cuesta $${a} y un panquecito cuesta $2. Sea x el número de jugos y y el número de panquecitos que Lee compra con exactamente $${C}, así que ${a}x + 2y = ${C}. Grafica la recta.`,
       `Graph ${a}x + 2y = ${C}.`), { solution: [yEq(m, 1, b), pt(0, b), `through ${pt(0, b)} and ${pt(1, b + m)}`], sample: [yEq(-m, 1, b)], mistake: 'sign-slip' });
   } }
 ];
@@ -410,7 +410,7 @@ T['sys-ineq-graph'] = [
     const k = ri(r, 2, 3), C = pick(r, [24, 30, 36, 42]), m = -k, b = C / 2;
     return Object.assign(story('Movie night', 'Noche de cine',
       `Adult tickets cost $${2 * k} and kid tickets cost $2. Let x be the adult tickets and y the kid tickets, with at most $${C} to spend: ${2 * k}x + 2y ≤ ${C}. Graph the inequality.`,
-      `Las entradas de adulto cuestan $${2 * k} y las de niño cuestan $2. Sea x las entradas de adulto y y las de niño, con como máximo $${C} para gastar: ${2 * k}x + 2y ≤ ${C}. Grafica la desigualdad.`,
+      `Las entradas de adulto cuestan $${2 * k} y las de niño cuestan $2. Sea x el número de entradas de adulto y y el de niño, con como máximo $${C} para gastar: ${2 * k}x + 2y ≤ ${C}. Grafica la desigualdad.`,
       `Graph ${2 * k}x + 2y ≤ ${C}.`), { solution: [`y ≤ ${rhs(m, 1, b)}`, desc('≤', yEq(m, 1, b))], sample: [`y ≤ ${rhs(m, 1, b)}`, `solid line ${yEq(m, 1, b)}, shaded above`], mistake: 'shaded-wrong-side' });
   } },
   { name: 'a flip', level: 3, topic: 'inequality', moves: ['undo-add-sub', 'flip-inequality', 'graph'], make(r) {
@@ -744,7 +744,7 @@ T['func-graph-story'] = [
     const o = segOptions(r, b, X, 0);
     return Object.assign(story('A draining tank', 'Un tanque que se vacía',
       `A tank holds ${b} gallons and drains ${m} gallons each minute until it is empty. Let y be the gallons left after x minutes. Which graph matches? ${o.story}`,
-      `Un tanque tiene ${b} galones y pierde ${m} galones cada minuto hasta vaciarse. Sea y los galones que quedan después de x minutos. ¿Qué gráfica corresponde? ${listEs(o.story)}`,
+      `Un tanque tiene ${b} galones y pierde ${m} galones cada minuto hasta vaciarse. Sea y el número de galones que quedan después de x minutos. ¿Qué gráfica corresponde? ${listEs(o.story)}`,
       `Which graph shows y = ${b} ${M} ${m}x for 0 ≤ x ≤ ${X}? ${o.list}`), { solution: [o.letter], sample: [o.wrong], mistake: 'other' });
   } },
   { name: 'choose a segment', level: 2, topic: 'expression', moves: ['graph'], make(r) {
@@ -762,7 +762,7 @@ T['func-graph-story'] = [
     const m = pick(r, [3, 4, 5]), X = ri(r, 3, 6), end = m * X;
     return Object.assign(story('A bike ride', 'Un paseo en bicicleta',
       `Jun rides ${m} miles each hour for ${X} hours. Let y be the miles ridden after x hours, so y = ${m}x for 0 ≤ x ≤ ${X}. Sketch the graph by its end points.`,
-      `Jun recorre ${m} millas cada hora durante ${X} horas. Sea y las millas recorridas después de x horas, así que y = ${m}x para 0 ≤ x ≤ ${X}. Dibuja la gráfica por sus extremos.`,
+      `Jun recorre ${m} millas cada hora durante ${X} horas. Sea y el número de millas recorridas después de x horas, así que y = ${m}x para 0 ≤ x ≤ ${X}. Dibuja la gráfica por sus extremos.`,
       `Sketch y = ${m}x for 0 ≤ x ≤ ${X}.`), { solution: [`closed dot at ${pt(0, 0)}`, `closed dot at ${pt(0, 0)}; closed dot at ${pt(X, end)}`], sample: [`closed dot at ${pt(0, 0)}`, `closed dot at ${pt(0, 0)}; closed dot at ${pt(end, X)}`], mistake: 'coordinates-swapped' });
   } },
   { name: 'choose a line with a negative slope', level: 3, topic: 'expression', moves: ['graph'], make(r) {
@@ -780,7 +780,7 @@ T['func-graph-story'] = [
     const o = lineOptions(r, m, b);
     return Object.assign(story('A savings jar', 'Una alcancía',
       `A jar starts with $${b}, and Ty adds $${m} each week. Let y be the dollars after x weeks. Which graph matches? ${o.story}`,
-      `Una alcancía empieza con $${b}, y Ty agrega $${m} cada semana. Sea y los dólares después de x semanas. ¿Qué gráfica corresponde? ${listEs(o.story)}`,
+      `Una alcancía empieza con $${b}, y Ty agrega $${m} cada semana. Sea y el número de dólares después de x semanas. ¿Qué gráfica corresponde? ${listEs(o.story)}`,
       `Which graph shows ${yEq(m, 1, b)}? ${o.list}`), { solution: [o.letter], sample: [o.wrong], mistake: 'other' });
   } }
 ];

@@ -1251,7 +1251,7 @@
    "answer": "h = 8",
    "level": 2,
    "story": "At 5 pm it was 54°F. The temperature fell 3°F each hour. Let h be the hours after 5 pm. When was it 30°F?",
-   "storyEs": "A las 5 pm había 54 °F. La temperatura bajó 3 °F cada hora. Sea h las horas después de las 5 pm. ¿Cuándo hubo 30 °F?"
+   "storyEs": "A las 5 pm había 54 °F. La temperatura bajó 3 °F cada hora. Sea h el número de horas después de las 5 pm. ¿Cuándo hubo 30 °F?"
   },
   {
    "skill": "lin-create-equation",
@@ -1275,7 +1275,7 @@
    "answer": "g = 3",
    "level": 1,
    "story": "A phone plan costs $25 a month plus $8 for each gigabyte over the limit. Let g be the extra gigabytes. The bill was $49. How many extra gigabytes were used?",
-   "storyEs": "Un plan de teléfono cuesta $25 al mes más $8 por cada gigabyte extra. Sea g los gigabytes extra. La cuenta fue de $49. ¿Cuántos gigabytes extra se usaron?"
+   "storyEs": "Un plan de teléfono cuesta $25 al mes más $8 por cada gigabyte extra. Sea g el número de gigabytes extra. La cuenta fue de $49. ¿Cuántos gigabytes extra se usaron?"
   },
   {
    "skill": "lin-ineq-two-step",
@@ -1379,7 +1379,7 @@
    "answer": "t ≤ 8",
    "level": 1,
    "story": "Tickets cost $5 each. Let t be the number of tickets. Sam can spend at most $40. Write and solve an inequality for t.",
-   "storyEs": "Las entradas cuestan $5 cada una. Sea t el número de entradas. Sam puede gastar como mucho $40. Escribe y resuelve una desigualdad para t."
+   "storyEs": "Las entradas cuestan $5 cada una. Sea t el número de entradas. Sam puede gastar como máximo $40. Escribe y resuelve una desigualdad para t."
   },
   {
    "skill": "lin-ineq-create",
@@ -1387,7 +1387,7 @@
    "answer": "h > 8",
    "level": 1,
    "story": "A repair costs $15 plus $8 an hour. Let h be the hours. For which h is the bill more than $79? Write and solve an inequality.",
-   "storyEs": "Una reparación cuesta $15 más $8 por hora. Sea h las horas. ¿Para qué h la cuenta pasa de $79? Escribe y resuelve una desigualdad."
+   "storyEs": "Una reparación cuesta $15 más $8 por hora. Sea h el número de horas. ¿Para qué h la cuenta pasa de $79? Escribe y resuelve una desigualdad."
   },
   {
    "skill": "lin-ineq-create",
@@ -1395,7 +1395,7 @@
    "answer": "w ≥ 6",
    "level": 2,
    "story": "Jo has $27 and saves $10 a week. Let w be the weeks. When will she have at least $87? Write and solve an inequality.",
-   "storyEs": "Jo tiene $27 y ahorra $10 por semana. Sea w las semanas. ¿Cuándo tendrá al menos $87? Escribe y resuelve una desigualdad."
+   "storyEs": "Jo tiene $27 y ahorra $10 por semana. Sea w el número de semanas. ¿Cuándo tendrá al menos $87? Escribe y resuelve una desigualdad."
   },
   {
    "skill": "lin-ineq-create",
@@ -1403,7 +1403,7 @@
    "answer": "b ≤ 5",
    "level": 2,
    "story": "An elevator carries a 20-kilogram cart plus boxes of 14 kilograms each. Let b be the boxes. The total must stay at most 90 kilograms. Write and solve an inequality for b.",
-   "storyEs": "Un elevador lleva un carrito de 20 kilogramos más cajas de 14 kilogramos cada una. Sea b las cajas. El total debe quedar como mucho en 90 kilogramos. Escribe y resuelve una desigualdad para b."
+   "storyEs": "Un elevador lleva un carrito de 20 kilogramos más cajas de 14 kilogramos cada una. Sea b el número de cajas. El total debe quedar como máximo en 90 kilogramos. Escribe y resuelve una desigualdad para b."
   },
   {
    "skill": "lin-ineq-create",
@@ -1411,7 +1411,7 @@
    "answer": "d ≤ 9",
    "level": 3,
    "story": "A pool holds 60 gallons and loses 5 gallons a day. Let d be the days. For which d does it still hold at least 15 gallons? Write and solve an inequality.",
-   "storyEs": "Una alberca tiene 60 galones y pierde 5 galones al día. Sea d los días. ¿Para qué d todavía tiene al menos 15 galones? Escribe y resuelve una desigualdad."
+   "storyEs": "Una piscina tiene 60 galones y pierde 5 galones al día. Sea d el número de días. ¿Para qué d todavía tiene al menos 15 galones? Escribe y resuelve una desigualdad."
   },
   {
    "skill": "lin-ineq-create",
@@ -1427,7 +1427,7 @@
    "answer": "m ≤ 30",
    "level": 3,
    "story": "A phone plan costs $15 plus $0.50 a minute. Let m be the minutes. Keep the bill at most $30. Write and solve an inequality for m.",
-   "storyEs": "Un plan de teléfono cuesta $15 más $0.50 por minuto. Sea m los minutos. Mantén la cuenta como mucho en $30. Escribe y resuelve una desigualdad para m."
+   "storyEs": "Un plan de teléfono cuesta $15 más $0.50 por minuto. Sea m el número de minutos. Mantén la cuenta como máximo en $30. Escribe y resuelve una desigualdad para m."
   },
   {
    "skill": "lin-ineq-create",
@@ -1435,7 +1435,7 @@
    "answer": "h > 3",
    "level": 1,
    "story": "A repair costs $15 plus $10 an hour. Let h be the hours. For which h is the bill more than $45? Write and solve an inequality.",
-   "storyEs": "Una reparación cuesta $15 más $10 por hora. Sea h las horas. ¿Para qué h la cuenta pasa de $45? Escribe y resuelve una desigualdad."
+   "storyEs": "Una reparación cuesta $15 más $10 por hora. Sea h el número de horas. ¿Para qué h la cuenta pasa de $45? Escribe y resuelve una desigualdad."
   },
   {
    "skill": "lin-interpret-solution",
@@ -1443,7 +1443,7 @@
    "answer": "w = 7",
    "level": 1,
    "story": "Sam saves $9 a week. Let w be the weeks. After how many weeks does he have $63? Say what your answer means in the story.",
-   "storyEs": "Sam ahorra $9 por semana. Sea w las semanas. ¿Después de cuántas semanas tiene $63? Di qué significa tu respuesta en la historia."
+   "storyEs": "Sam ahorra $9 por semana. Sea w el número de semanas. ¿Después de cuántas semanas tiene $63? Di qué significa tu respuesta en la historia."
   },
   {
    "skill": "lin-interpret-solution",
@@ -1451,7 +1451,7 @@
    "answer": "m = 9",
    "level": 2,
    "story": "A taxi costs $12 plus $3 a mile. Let m be the miles. How many miles does $39 buy? Say what the answer means (a distance, not dollars).",
-   "storyEs": "Un taxi cuesta $12 más $3 por milla. Sea m las millas. ¿Cuántas millas compran $39? Di qué significa la respuesta (una distancia, no dólares)."
+   "storyEs": "Un taxi cuesta $12 más $3 por milla. Sea m el número de millas. ¿Cuántas millas compran $39? Di qué significa la respuesta (una distancia, no dólares)."
   },
   {
    "skill": "lin-interpret-solution",
@@ -1459,7 +1459,7 @@
    "answer": "h ≤ 4",
    "level": 2,
    "story": "A phone has 120 minutes of battery and uses 15 an hour. Let h be the hours. For how long does it keep at least 60 minutes? Say what the answer means: hours can't be negative.",
-   "storyEs": "Un teléfono tiene 120 minutos de batería y gasta 15 por hora. Sea h las horas. ¿Durante cuánto tiempo conserva al menos 60 minutos? Di qué significa la respuesta: las horas no pueden ser negativas."
+   "storyEs": "Un teléfono tiene 120 minutos de batería y gasta 15 por hora. Sea h el número de horas. ¿Durante cuánto tiempo conserva al menos 60 minutos? Di qué significa la respuesta: las horas no pueden ser negativas."
   },
   {
    "skill": "lin-interpret-solution",
@@ -1467,7 +1467,7 @@
    "answer": "s = 29",
    "level": 1,
    "story": "A field trip costs $100 for the bus plus $11 per student, and this trip cost $419. Let s be the students. How many went, and what does s count?",
-   "storyEs": "Una excursión cuesta $100 por el autobús más $11 por estudiante, y esta excursión costó $419. Sea s los estudiantes. ¿Cuántos fueron, y qué cuenta s?"
+   "storyEs": "Una excursión cuesta $100 por el autobús más $11 por estudiante, y esta excursión costó $419. Sea s el número de estudiantes. ¿Cuántos fueron, y qué cuenta s?"
   },
   {
    "skill": "lin-interpret-solution",
@@ -1475,7 +1475,7 @@
    "answer": "h = 7",
    "level": 3,
    "story": "At noon it was 22°F and the temperature fell 4°F an hour. Let h be the hours after noon. When was it −6°F? Say what h means as a time of day.",
-   "storyEs": "Al mediodía había 22 °F y la temperatura bajó 4 °F por hora. Sea h las horas después del mediodía. ¿Cuándo hubo −6 °F? Di qué significa h como hora del día."
+   "storyEs": "Al mediodía había 22 °F y la temperatura bajó 4 °F por hora. Sea h el número de horas después del mediodía. ¿Cuándo hubo −6 °F? Di qué significa h como hora del día."
   },
   {
    "skill": "lin-interpret-solution",
@@ -1491,7 +1491,7 @@
    "answer": "d = 6",
    "level": 2,
    "story": "A book has 300 pages and Mia reads 15 a day. Let d be the days. After how many days are 210 pages left, and what does d count?",
-   "storyEs": "Un libro tiene 300 páginas y Mia lee 15 al día. Sea d los días. ¿Después de cuántos días quedan 210 páginas, y qué cuenta d?"
+   "storyEs": "Un libro tiene 300 páginas y Mia lee 15 al día. Sea d el número de días. ¿Después de cuántos días quedan 210 páginas, y qué cuenta d?"
   },
   {
    "skill": "lin-interpret-solution",
@@ -1499,7 +1499,7 @@
    "answer": "m = 4",
    "level": 3,
    "story": "Plan A costs $12 plus $5 a month and Plan B costs $8 a month. Let m be the months. When do they cost the same? Say what the answer means for a person choosing a plan.",
-   "storyEs": "El plan A cuesta $12 más $5 al mes y el plan B cuesta $8 al mes. Sea m los meses. ¿Cuándo cuestan lo mismo? Di qué significa la respuesta para alguien que elige un plan."
+   "storyEs": "El plan A cuesta $12 más $5 al mes y el plan B cuesta $8 al mes. Sea m el número de meses. ¿Cuándo cuestan lo mismo? Di qué significa la respuesta para alguien que elige un plan."
   },
   {
    "skill": "lin-ineq-compound",
@@ -2659,7 +2659,7 @@
    "answer": "a = 5 and c = 2",
    "level": 1,
    "story": "7 tickets sold for $55. Adults paid $9 each and children $5 each. Let a be the adult tickets and c the child tickets. Write two equations and solve them.",
-   "storyEs": "Se vendieron 7 boletos por $55. Los adultos pagaron $9 cada uno y los niños $5. Sea a los boletos de adulto y c los de niño. Escribe dos ecuaciones y resuélvelas."
+   "storyEs": "Se vendieron 7 boletos por $55. Los adultos pagaron $9 cada uno y los niños $5. Sea a el número de boletos de adulto y c el de niño. Escribe dos ecuaciones y resuélvelas."
   },
   {
    "skill": "sys-create",
@@ -2683,7 +2683,7 @@
    "answer": "d = 3 and n = 5",
    "level": 2,
    "story": "8 coins, nickels and dimes, are worth 55 cents. Let n be the nickels and d the dimes. Write two equations and solve them.",
-   "storyEs": "8 monedas, de 5 y de 10 centavos, valen 55 centavos. Sea n las de 5 y d las de 10. Escribe dos ecuaciones y resuélvelas."
+   "storyEs": "8 monedas, de 5 y de 10 centavos, valen 55 centavos. Sea n el número de monedas de 5 y d el de monedas de 10. Escribe dos ecuaciones y resuélvelas."
   },
   {
    "skill": "sys-create",
@@ -2691,7 +2691,7 @@
    "answer": "a = 5 and b = 3",
    "level": 3,
    "story": "Lee worked 8 hours in a week, some at $12 an hour and the rest at $10 an hour, and earned $90. Let a be the hours at $12 and b the hours at $10. Write two equations and solve them.",
-   "storyEs": "Lee trabajó 8 horas en una semana, unas a $12 la hora y el resto a $10 la hora, y ganó $90. Sea a las horas a $12 y b las horas a $10. Escribe dos ecuaciones y resuélvelas."
+   "storyEs": "Lee trabajó 8 horas en una semana, unas a $12 la hora y el resto a $10 la hora, y ganó $90. Sea a el número de horas a $12 y b el número de horas a $10. Escribe dos ecuaciones y resuélvelas."
   },
   {
    "skill": "sys-create",
@@ -2699,7 +2699,7 @@
    "answer": "x = 4 and y = 6",
    "level": 3,
    "story": "A 10-pound mix of peanuts at $3 a pound and cashews at $9 a pound costs $66. Let x be the pounds of peanuts and y the pounds of cashews. Write two equations and solve them.",
-   "storyEs": "Una mezcla de 10 libras de cacahuates a $3 la libra y nueces de la India a $9 la libra cuesta $66. Sea x las libras de cacahuates y y las de nueces de la India. Escribe dos ecuaciones y resuélvelas."
+   "storyEs": "Una mezcla de 10 libras de cacahuates a $3 la libra y nueces de la India a $9 la libra cuesta $66. Sea x el número de libras de cacahuates y y el de nueces de la India. Escribe dos ecuaciones y resuélvelas."
   },
   {
    "skill": "sys-create",
@@ -2707,7 +2707,7 @@
    "answer": "a = 5 and c = 3",
    "level": 1,
    "story": "8 tickets sold for $55. Adults paid $8 each and children $5 each. Let a be the adult tickets and c the child tickets. Write two equations and solve them.",
-   "storyEs": "Se vendieron 8 boletos por $55. Los adultos pagaron $8 cada uno y los niños $5. Sea a los boletos de adulto y c los de niño. Escribe dos ecuaciones y resuélvelas."
+   "storyEs": "Se vendieron 8 boletos por $55. Los adultos pagaron $8 cada uno y los niños $5. Sea a el número de boletos de adulto y c el de niño. Escribe dos ecuaciones y resuélvelas."
   },
   {
    "skill": "sys-create",
@@ -3195,7 +3195,7 @@
    "answer": "h = 3",
    "level": 2,
    "story": "A plumber charges $80 plus $21 an hour. Let h be the hours. Write an equation for a bill of $143 and solve it.",
-   "storyEs": "Un plomero cobra $80 más $21 la hora. Sea h las horas. Escribe una ecuación para una factura de $143 y resuélvela."
+   "storyEs": "Un plomero cobra $80 más $21 la hora. Sea h el número de horas. Escribe una ecuación para una factura de $143 y resuélvela."
   },
   {
    "skill": "linf-model",
@@ -3219,7 +3219,7 @@
    "answer": "d = 15",
    "level": 2,
    "story": "A taxi charges $3 plus $3 a mile. Let d be the miles. Write an equation for a fare of $48 and solve it.",
-   "storyEs": "Un taxi cobra $3 más $3 por milla. Sea d las millas. Escribe una ecuación para una tarifa de $48 y resuélvela."
+   "storyEs": "Un taxi cobra $3 más $3 por milla. Sea d el número de millas. Escribe una ecuación para una tarifa de $48 y resuélvela."
   },
   {
    "skill": "linf-model",
@@ -3243,7 +3243,7 @@
    "answer": "h = 5",
    "level": 2,
    "story": "A plumber charges $60 plus $24 an hour. Let h be the hours. Write an equation for a bill of $180 and solve it.",
-   "storyEs": "Un plomero cobra $60 más $24 la hora. Sea h las horas. Escribe una ecuación para una factura de $180 y resuélvela."
+   "storyEs": "Un plomero cobra $60 más $24 la hora. Sea h el número de horas. Escribe una ecuación para una factura de $180 y resuélvela."
   },
   {
    "skill": "exp-interpret-params",
@@ -5131,7 +5131,7 @@
    "answer": "1.25x + 2.5y < 15",
    "level": 3,
    "story": "Apples cost $1.25 a pound and pears cost $2.50 a pound. Let x be the pounds of apples and y the pounds of pears. Kai wants to spend less than $15. Write an inequality for what he can buy.",
-   "storyEs": "Las manzanas cuestan $1.25 la libra y las peras cuestan $2.50 la libra. Sea x las libras de manzanas y sea y las libras de peras. Kai quiere gastar menos de $15. Escribe una desigualdad para lo que puede comprar."
+   "storyEs": "Las manzanas cuestan $1.25 la libra y las peras cuestan $2.50 la libra. Sea x el número de libras de manzanas y sea y el número de libras de peras. Kai quiere gastar menos de $15. Escribe una desigualdad para lo que puede comprar."
   },
   {
    "skill": "sys-create-ineq",
@@ -5467,7 +5467,7 @@
   },
   {
    "skill": "func-domain-context",
-   "text": "A movie lasts 12 minutes. Let s(t) be the scenes shown after t minutes. What is a sensible domain? (A) only the whole numbers from 1 to 12 (B) all the numbers from 0 to 12 (C) all the numbers from −12 to 12 (D) all the numbers greater than 12 [es] Una película dura 12 minutos. Sea s(t) las escenas mostradas después de t minutos. ¿Cuál es un dominio razonable? (A) solo los números enteros de 1 a 12 (B) todos los números de 0 a 12 (C) todos los números de −12 a 12 (D) todos los números mayores que 12 [key B] [skill func-domain-context] [tag C non-viable-answer] [tag D non-viable-answer]",
+   "text": "A movie lasts 12 minutes. Let s(t) be the scenes shown after t minutes. What is a sensible domain? (A) only the whole numbers from 1 to 12 (B) all the numbers from 0 to 12 (C) all the numbers from −12 to 12 (D) all the numbers greater than 12 [es] Una película dura 12 minutos. Sea s(t) el número de escenas mostradas después de t minutos. ¿Cuál es un dominio razonable? (A) solo los números enteros de 1 a 12 (B) todos los números de 0 a 12 (C) todos los números de −12 a 12 (D) todos los números mayores que 12 [key B] [skill func-domain-context] [tag C non-viable-answer] [tag D non-viable-answer]",
    "answer": "B",
    "level": 2
   },
