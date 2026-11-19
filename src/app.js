@@ -9354,6 +9354,7 @@
   // The words written in shell.html: elements carry data-i18n (text), data-i18n-aria and data-i18n-alt.
   function applyStaticText() {
     document.documentElement.lang = lang;
+    document.title = t('title-a') + t('title-b') + t('title-c');   // the tab's name follows the language
     Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-aria]'), function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-alt]'), function (el) { el.setAttribute('alt', t(el.getAttribute('data-i18n-alt'))); });

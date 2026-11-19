@@ -7062,6 +7062,12 @@ async function fixes2026Words(browser) {
       /multiplicar por otra\. ¿Por cuál\?/.test(fh) && !/¿por qué\?/.test(fh) && /en lugar de restar el mínimo del máximo/.test(small.iqr) && small.strip === 'Ábrela en tu árbol' &&
       small.mix === 'Esto agrega temas que todavía no has terminado.' && /^Resuelve uno más/.test(small.varied) && /revisor de matemáticas$/.test(small.exm) && !/verificador/.test(small.exm) &&
       !/haga verdadera/.test(small.ineq), fh + ' | ' + JSON.stringify(small));
+    // fix 1b-7: the browser tab's title follows the page's language, at start and on the language switch
+    const titles = [await page.title()];
+    await page.click('#lang-toggle'); titles.push(await page.title());
+    await page.click('#lang-toggle'); titles.push(await page.title());
+    ok('fix 1b-7: the tab title reads "Revisor de pasos de álgebra" on the Spanish page and follows the language switch',
+      titles[0] === 'Revisor de pasos de álgebra' && titles[1] === 'Algebra Step Checker' && titles[2] === titles[0], JSON.stringify(titles));
     ok('fix words (es): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
