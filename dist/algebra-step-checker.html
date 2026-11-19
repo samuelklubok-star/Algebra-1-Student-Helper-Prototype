@@ -5033,6 +5033,24 @@ StepCheckBoot.add("engine.js", (function () {
     return near(sum(pc), sum(wc), 1e-9) && nz(wc) < nz(pc);
   }
 
+  function halvedSquare(pc, wc) {
+    if (!pc || !wc || pc.length !== 3 || wc.length !== 3 || near(pc[1], 0, 1e-12) || near(pc[2], 0, 1e-12)) return false;
+    if (!near(pc[1] * pc[1], 4 * pc[0] * pc[2], 1e-9)) return false;
+    if (!near(pc[0], wc[0], 1e-9) || !near(pc[2], wc[2], 1e-9)) return false;
+    return near(wc[1], 0, 1e-9) || near(wc[1], pc[1] / 2, 1e-9);
+  }
+  function hasSquaredSum(ex) {
+    var hit = false;
+    try {
+      ex.node.traverse(function (n) {
+        if (hit || !n.isOperatorNode || n.fn !== 'pow' || intOf(n.args[1]) !== 2) return;
+        var b = strip(n.args[0]);
+        if (b && b.isOperatorNode && (b.fn === 'add' || b.fn === 'subtract') && b.args.length === 2) hit = true;
+      });
+    } catch (e) { hit = false; }
+    return hit;
+  }
+
   function diagnoseShape(P, prev, W) {
     var v = P.variable, tags = [], facts = {};
     if (P.kind === 'expr') {
@@ -5054,6 +5072,7 @@ StepCheckBoot.add("engine.js", (function () {
         }
         if (diffs.length && allFlip) tags.push('sign');
         if (pc.length === 3 && diffs.length === 1 && diffs[0] === 1 && near(wc[1] || 0, 0)) tags.push('missing-middle-term');
+        else if (diffs.length === 1 && diffs[0] === 1 && halvedSquare(pc, wc)) tags.push('missing-middle-term');
         var nz = function (c) { return c.filter(function (x) { return !near(x, 0, 1e-12); }).length; };
         if (combinedUnlike(pc, wc)) tags.push('combined-unlike');
         if (wc.length !== pc.length) tags.push('degree-changed');
@@ -5085,6 +5104,7 @@ StepCheckBoot.add("engine.js", (function () {
           };
           if ((droppedVariable(ps[0], ws[0]) && same(ps[1], ws[1])) || (droppedVariable(ps[1], ws[1]) && same(ps[0], ws[0]))) tags.push('dropped-variable');
           else if ((combinedUnlike(ps[0], ws[0]) && same(ps[1], ws[1])) || (combinedUnlike(ps[1], ws[1]) && same(ps[0], ws[0]))) tags.push('combined-unlike');
+          else if ([0, 1].some(function (i) { return hasSquaredSum(prev.parts[0].sides[i]) && halvedSquare(ps[i], ws[i]) && same(ps[1 - i], ws[1 - i]); })) tags.push('missing-middle-term');
         }
       } catch (ed) {  }
       if (pEq && wEq && wset && !ref.intervals.length && !wset.intervals.length) {

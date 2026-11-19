@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1330
-  First wrong step found in the right place: 1330/1330 (100%)
-  Finished / unfinished state correct: 1330/1330 (100%)
-  Mistake type detected (where specified): 462/462 (100%)
-  Cases fully passing: 1330/1330 (100%)
+Step cases: 1335
+  First wrong step found in the right place: 1335/1335 (100%)
+  Finished / unfinished state correct: 1335/1335 (100%)
+  Mistake type detected (where specified): 467/467 (100%)
+  Cases fully passing: 1335/1335 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -45,6 +45,11 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RS19 | exponential | the value at x = 1 used as the start | line 1 | line 1 (wrong) | start-not-at-zero | pass |
 | RS20 | function | 3f(x) read as a horizontal stretch | line 1 | line 1 (wrong) | shift-axis-swap | pass |
 | RS21 | data | a strong association called weak | line 1 | line 1 (wrong) | association-strength | pass |
+| RS22 | quadratic | (x + 4)² squared term by term on an equation | line 1 | line 1 (wrong) | missing-middle-term | pass |
+| RS23 | quadratic | (x − 3)² with the middle term halved, on the right side of an equation | line 1 | line 1 (wrong) | missing-middle-term | pass |
+| RS24 | expression | (x + 3)² with one middle term instead of two | line 1 | line 1 (wrong) | missing-middle-term | pass |
+| RS25 | quadratic | guard: another wrong quadratic line on (x + 4)² = 25 is not called square-binomial | line 1 | line 1 (wrong) |  | pass |
+| RS26 | expression | guard: a middle term that is not exactly half is not named | line 1 | line 1 (wrong) |  | pass |
 | L01 | linear | distribute first | none | none (complete) |  | pass |
 | L02 | linear | divide first (different valid order) | none | none (complete) |  | pass |
 | L03 | linear | distributed to the first term only | line 1 | line 1 (wrong) | distribute-partial | pass |

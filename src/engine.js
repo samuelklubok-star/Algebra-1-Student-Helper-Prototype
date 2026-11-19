@@ -3478,6 +3478,27 @@
     return near(sum(pc), sum(wc), 1e-9) && nz(wc) < nz(pc);
   }
 
+  // A squared binomial worked term by term: pc is a perfect square trinomial, (x + a)² or k(x + a)², and wc keeps
+  // its first and last terms with the middle term left out (x² + a²) or halved (x² + ax + a²). Nothing else.
+  function halvedSquare(pc, wc) {
+    if (!pc || !wc || pc.length !== 3 || wc.length !== 3 || near(pc[1], 0, 1e-12) || near(pc[2], 0, 1e-12)) return false;
+    if (!near(pc[1] * pc[1], 4 * pc[0] * pc[2], 1e-9)) return false;
+    if (!near(pc[0], wc[0], 1e-9) || !near(pc[2], wc[2], 1e-9)) return false;
+    return near(wc[1], 0, 1e-9) || near(wc[1], pc[1] / 2, 1e-9);
+  }
+  // Whether an expression is written with a sum or difference raised to the power 2 ((x + 4)², 3(x − 1)²).
+  function hasSquaredSum(ex) {
+    var hit = false;
+    try {
+      ex.node.traverse(function (n) {
+        if (hit || !n.isOperatorNode || n.fn !== 'pow' || intOf(n.args[1]) !== 2) return;
+        var b = strip(n.args[0]);
+        if (b && b.isOperatorNode && (b.fn === 'add' || b.fn === 'subtract') && b.args.length === 2) hit = true;
+      });
+    } catch (e) { hit = false; }
+    return hit;
+  }
+
   function diagnoseShape(P, prev, W) {
     var v = P.variable, tags = [], facts = {};
     if (P.kind === 'expr') {
@@ -3502,6 +3523,7 @@
         }
         if (diffs.length && allFlip) tags.push('sign');
         if (pc.length === 3 && diffs.length === 1 && diffs[0] === 1 && near(wc[1] || 0, 0)) tags.push('missing-middle-term');
+        else if (diffs.length === 1 && diffs[0] === 1 && halvedSquare(pc, wc)) tags.push('missing-middle-term');   // (x + 3)² as x² + 3x + 9
         var nz = function (c) { return c.filter(function (x) { return !near(x, 0, 1e-12); }).length; };
         if (combinedUnlike(pc, wc)) tags.push('combined-unlike');
         if (wc.length !== pc.length) tags.push('degree-changed');
@@ -3537,6 +3559,8 @@
           if ((droppedVariable(ps[0], ws[0]) && same(ps[1], ws[1])) || (droppedVariable(ps[1], ws[1]) && same(ps[0], ws[0]))) tags.push('dropped-variable');
           // unlike terms put together on one side (5x + 8 = 43 written as 13x = 43), the other side as it was
           else if ((combinedUnlike(ps[0], ws[0]) && same(ps[1], ws[1])) || (combinedUnlike(ps[1], ws[1]) && same(ps[0], ws[0]))) tags.push('combined-unlike');
+          // a squared binomial on one side worked term by term ((x + 4)² = 25 written as x² + 16 = 25), the other side as it was
+          else if ([0, 1].some(function (i) { return hasSquaredSum(prev.parts[0].sides[i]) && halvedSquare(ps[i], ws[i]) && same(ps[1 - i], ws[1 - i]); })) tags.push('missing-middle-term');
         }
       } catch (ed) { /* best effort */ }
       if (pEq && wEq && wset && !ref.intervals.length && !wset.intervals.length) {
