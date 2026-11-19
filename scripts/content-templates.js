@@ -23,6 +23,8 @@ const lin = (a, b, v) => b === 0 ? tm(a, v) : tm(a, v) + (b > 0 ? ' + ' + b : ' 
 const linR = (b, a, v) => (a > 0 ? n(b) + ' + ' + tm(a, v) : n(b) + ' ' + M + ' ' + tm(-a, v));
 const eq = (l, rr) => l + ' = ' + rr;
 const dec = (v) => n(String(Math.round(v * 100) / 100));
+// dollars in a story: whole dollars as they are, else two decimals ("$0.50", "$32.50", never "$0.5")
+const cash = (v) => { const c = Math.round(v * 100) / 100; return c % 1 === 0 ? String(c) : c.toFixed(2); };
 // the unit after a count: "1 second", "3 seconds" (and "1 segundo", "3 segundos"); a story never says "1 seconds"
 const plural = (k, one, many) => (k === 1 ? one : many);
 // a worked line that would only repeat the line before ("x = 8" after "x = 8" when the coefficient is 1) is left out;
@@ -640,7 +642,7 @@ T['found-unit-rate'] = [
   } },
   { name: 'cost per item', level: 2, topic: 'word', word: true, moves: ['unit-rate'], make(r) {
     const k = ri(r, 2, 6), p = pick(r, [1.5, 2.25, 2.5, 3.5, 4.25]); const tot = Math.round(k * p * 100) / 100;
-    return Object.assign(story('Price of one', 'Precio de uno', `${k} notebooks cost $${dec(tot)} in all. What does one notebook cost?`, `${k} cuadernos cuestan $${dec(tot)} en total. ¿Cuánto cuesta un cuaderno?`, `Simplify ${dec(tot)}/${k}`),
+    return Object.assign(story('Price of one', 'Precio de uno', `${k} notebooks cost $${cash(tot)} in all. What does one notebook cost?`, `${k} cuadernos cuestan $${cash(tot)} en total. ¿Cuánto cuesta un cuaderno?`, `Simplify ${dec(tot)}/${k}`),
       { solution: [`${dec(tot)}/${k}`, dec(p)], sample: [`${dec(tot)}/${k}`, dec(tot * k)], mistake: 'arithmetic' });
   } },
   { name: 'words per minute', level: 2, topic: 'word', word: true, moves: ['unit-rate'], make(r) {
@@ -911,7 +913,7 @@ T['lin-fractions-decimals'] = [
   } },
   { name: 'gas money', level: 2, topic: 'word', word: true, moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
     const a = pick(r, [0.5, 0.4, 0.25]), f = pick(r, [2, 3, 5]), m = pick(r, [20, 40, 60]), c = Math.round((a * m + f) * 100) / 100;
-    return Object.assign(story('A delivery fee', 'Una tarifa de entrega', `A courier charges $${dec(a)} per mile plus a $${f} fee. Let m be the miles. A delivery cost $${dec(c)}. How many miles was it?`, `Un mensajero cobra $${dec(a)} por milla más una tarifa de $${f}. Sea m las millas. Una entrega costó $${dec(c)}. ¿Cuántas millas fueron?`, `Solve ${dec(a)}m + ${f} = ${dec(c)}`),
+    return Object.assign(story('A delivery fee', 'Una tarifa de entrega', `A courier charges $${cash(a)} per mile plus a $${f} fee. Let m be the miles. A delivery cost $${cash(c)}. How many miles was it?`, `Un mensajero cobra $${cash(a)} por milla más una tarifa de $${f}. Sea m las millas. Una entrega costó $${cash(c)}. ¿Cuántas millas fueron?`, `Solve ${dec(a)}m + ${f} = ${dec(c)}`),
       { solution: [`${dec(a)}m + ${f} = ${dec(c)}`, `${dec(a)}m = ${dec(c - f)}`, `m = ${m}`], sample: [`${dec(a)}m + ${f} = ${dec(c)}`, `${dec(a)}m = ${dec(c + f)}`, `m = ${dec((c + f) / a)}`], mistake: 'move-term-sign' });
   } },
   { name: 'two thirds of a trip', level: 3, topic: 'word', word: true, moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
@@ -1160,7 +1162,7 @@ T['lin-ineq-create'] = [
   } },
   { name: 'phone minutes', level: 3, topic: 'word', word: true, moves: ['write-equation', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const f = pick(r, [10, 15, 20]), k = pick(r, [0.5, 0.25, 0.2]), budget = pick(r, [20, 30, 40]); const m = (budget - f) / k; if (m !== Math.round(m)) return null;
-    return Object.assign(story('Minutes on a budget', 'Minutos con presupuesto', `A phone plan costs $${f} plus $${dec(k)} a minute. Let m be the minutes. Keep the bill at most $${budget}. Write and solve an inequality for m.`, `Un plan de teléfono cuesta $${f} más $${dec(k)} por minuto. Sea m los minutos. Mantén la cuenta como mucho en $${budget}. Escribe y resuelve una desigualdad para m.`, `Solve ${f} + ${dec(k)}m ≤ ${budget}`),
+    return Object.assign(story('Minutes on a budget', 'Minutos con presupuesto', `A phone plan costs $${f} plus $${cash(k)} a minute. Let m be the minutes. Keep the bill at most $${budget}. Write and solve an inequality for m.`, `Un plan de teléfono cuesta $${f} más $${cash(k)} por minuto. Sea m los minutos. Mantén la cuenta como mucho en $${budget}. Escribe y resuelve una desigualdad para m.`, `Solve ${f} + ${dec(k)}m ≤ ${budget}`),
       { solution: [`${f} + ${dec(k)}m ≤ ${budget}`, `${dec(k)}m ≤ ${budget - f}`, `m ≤ ${m}`], sample: [`${f} + ${dec(k)}m ≤ ${budget}`, `${dec(k)}m ≤ ${budget - f}`, `m ≤ ${dec((budget - f) * k)}`], mistake: 'inverse-operation' });
   } }
 ];
@@ -1173,12 +1175,12 @@ T['lin-interpret-solution'] = [
   } },
   { name: 'miles for the money', level: 2, topic: 'word', word: true, moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
     const f = pick(r, [10, 12, 15]), k = pick(r, [2, 2.5, 3]), m = ri(r, 4, 12), tot = f + k * m;
-    return Object.assign(story('Miles for the money', 'Millas por el dinero', `A taxi costs $${f} plus $${dec(k)} a mile. Let m be the miles. How many miles does $${dec(tot)} buy? Say what the answer means (a distance, not dollars).`, `Un taxi cuesta $${f} más $${dec(k)} por milla. Sea m las millas. ¿Cuántas millas compran $${dec(tot)}? Di qué significa la respuesta (una distancia, no dólares).`, `Solve ${f} + ${dec(k)}m = ${dec(tot)}`),
+    return Object.assign(story('Miles for the money', 'Millas por el dinero', `A taxi costs $${f} plus $${cash(k)} a mile. Let m be the miles. How many miles does $${cash(tot)} buy? Say what the answer means (a distance, not dollars).`, `Un taxi cuesta $${f} más $${cash(k)} por milla. Sea m las millas. ¿Cuántas millas compran $${cash(tot)}? Di qué significa la respuesta (una distancia, no dólares).`, `Solve ${f} + ${dec(k)}m = ${dec(tot)}`),
       { solution: [`${f} + ${dec(k)}m = ${dec(tot)}`, `${dec(k)}m = ${dec(tot - f)}`, `m = ${m}`], sample: [`${f} + ${dec(k)}m = ${dec(tot)}`, `${dec(k)}m = ${dec(tot + f)}`], mistake: 'move-term-sign' });
   } },
   { name: 'hours of battery', level: 2, topic: 'word', word: true, also: ['lin-ineq-flip'], moves: ['undo-add-sub', 'flip-inequality'], make(r) {
     const s = pick(r, [90, 120, 150]), k = pick(r, [10, 15, 20]), h = ri(r, 3, 6), left = s - k * h; if (left <= 0) return null;
-    return Object.assign(story('Battery that lasts', 'Batería que dura', `A phone has ${s} minutes of battery and uses ${k} a hour. Let h be the hours. For how long does it keep at least ${left} minutes? Say what the answer means: hours can't be negative.`, `Un teléfono tiene ${s} minutos de batería y gasta ${k} por hora. Sea h las horas. ¿Durante cuánto tiempo conserva al menos ${left} minutos? Di qué significa la respuesta: las horas no pueden ser negativas.`, `Solve ${s} ${M} ${k}h ≥ ${left}`),
+    return Object.assign(story('Battery that lasts', 'Batería que dura', `A phone has ${s} minutes of battery and uses ${k} an hour. Let h be the hours. For how long does it keep at least ${left} minutes? Say what the answer means: hours can't be negative.`, `Un teléfono tiene ${s} minutos de batería y gasta ${k} por hora. Sea h las horas. ¿Durante cuánto tiempo conserva al menos ${left} minutos? Di qué significa la respuesta: las horas no pueden ser negativas.`, `Solve ${s} ${M} ${k}h ≥ ${left}`),
       { solution: [`${s} ${M} ${k}h ≥ ${left}`, `${M}${k}h ≥ ${n(left - s)}`, `h ≤ ${h}`], sample: [`${s} ${M} ${k}h ≥ ${left}`, `${M}${k}h ≥ ${n(left - s)}`, `h ≥ ${h}`], mistake: 'inequality-flip' });
   } },
   { name: 'people on a trip', level: 1, topic: 'word', word: true, moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
@@ -1240,7 +1242,7 @@ T['lin-ineq-compound'] = [
 
 module.exports = T;
 module.exports.dropped = dropped;
-module.exports.helpers = { M, n, ri, pick, nz, gcd, fr, tm, lin, linR, eq, dec, story, SUP, plural, seq };
+module.exports.helpers = { M, n, ri, pick, nz, gcd, fr, tm, lin, linR, eq, dec, cash, story, SUP, plural, seq };
 // part 2 (the other units): scripts/content-templates-part2*.js reuse the helpers above, so they load after the exports
 [require('./content-templates-part2.js'), require('./content-templates-part2-quad.js'), require('./content-templates-part2-rest.js'),
   require('./content-templates-part3-ext2.js'),

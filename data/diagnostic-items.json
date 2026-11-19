@@ -1426,8 +1426,8 @@
    "text": "Solve 15 + 0.5m ≤ 30",
    "answer": "m ≤ 30",
    "level": 3,
-   "story": "A phone plan costs $15 plus $0.5 a minute. Let m be the minutes. Keep the bill at most $30. Write and solve an inequality for m.",
-   "storyEs": "Un plan de teléfono cuesta $15 más $0.5 por minuto. Sea m los minutos. Mantén la cuenta como mucho en $30. Escribe y resuelve una desigualdad para m."
+   "story": "A phone plan costs $15 plus $0.50 a minute. Let m be the minutes. Keep the bill at most $30. Write and solve an inequality for m.",
+   "storyEs": "Un plan de teléfono cuesta $15 más $0.50 por minuto. Sea m los minutos. Mantén la cuenta como mucho en $30. Escribe y resuelve una desigualdad para m."
   },
   {
    "skill": "lin-ineq-create",
@@ -1458,7 +1458,7 @@
    "text": "Solve 120 − 15h ≥ 60",
    "answer": "h ≤ 4",
    "level": 2,
-   "story": "A phone has 120 minutes of battery and uses 15 a hour. Let h be the hours. For how long does it keep at least 60 minutes? Say what the answer means: hours can't be negative.",
+   "story": "A phone has 120 minutes of battery and uses 15 an hour. Let h be the hours. For how long does it keep at least 60 minutes? Say what the answer means: hours can't be negative.",
    "storyEs": "Un teléfono tiene 120 minutos de batería y gasta 15 por hora. Sea h las horas. ¿Durante cuánto tiempo conserva al menos 60 minutos? Di qué significa la respuesta: las horas no pueden ser negativas."
   },
   {

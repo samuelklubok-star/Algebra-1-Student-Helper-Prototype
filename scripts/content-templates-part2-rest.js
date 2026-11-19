@@ -7,7 +7,7 @@
 'use strict';
 const H = require('./content-templates.js').helpers;
 const H2 = require('./content-templates-part2.js').helpers;
-const { M, n, ri, pick, nz, fr, tm, lin, story, plural, seq } = H;
+const { M, n, ri, pick, nz, fr, tm, lin, story, plural, seq, cash } = H;
 // "at 1 minute" / "at 5 minutes", and in Spanish "al minuto 1" / "a los 5 minutos"
 const atMinutes = (k) => `at ${k} ${plural(k, 'minute', 'minutes')}`;
 const atMinutesEs = (k) => (k === 1 ? 'al minuto 1' : `a los ${k} minutos`);
@@ -508,7 +508,7 @@ T['linf-slope-points'] = [
   } },
   { name: 'cost per mile', level: 3, topic: 'word', word: true, moves: ['substitute', 'simplify-number'], make(r) {
     const x1 = ri(r, 2, 5), dx = pick(r, [2, 4, 5]), m = pick(r, [1.5, 2.5, 0.5]), y1 = ri(r, 5, 12), x2 = x1 + dx, y2 = y1 + m * dx;
-    return numStory('Cost per mile', 'Costo por milla', `A ride of ${x1} miles costs $${dec(y1)} and a ride of ${x2} miles costs $${dec(y2)}. Find the cost per mile: the change in cost over the change in miles.`, `Un viaje de ${x1} millas cuesta $${dec(y1)} y uno de ${x2} millas cuesta $${dec(y2)}. Halla el costo por milla: el cambio en costo entre el cambio en millas.`, `Simplify (${dec(y2)} ${M} ${dec(y1)})/(${x2} ${M} ${x1})`, [`${dec(y2 - y1)}/${dx}`, dec(m)], [`${dec(y2 - y1)}/${x2}`], 'arithmetic');
+    return numStory('Cost per mile', 'Costo por milla', `A ride of ${x1} miles costs $${cash(y1)} and a ride of ${x2} miles costs $${cash(y2)}. Find the cost per mile: the change in cost over the change in miles.`, `Un viaje de ${x1} millas cuesta $${cash(y1)} y uno de ${x2} millas cuesta $${cash(y2)}. Halla el costo por milla: el cambio en costo entre el cambio en millas.`, `Simplify (${dec(y2)} ${M} ${dec(y1)})/(${x2} ${M} ${x1})`, [`${dec(y2 - y1)}/${dx}`, dec(m)], [`${dec(y2 - y1)}/${x2}`], 'arithmetic');
   } }
 ];
 

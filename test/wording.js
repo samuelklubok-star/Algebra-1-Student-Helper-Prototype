@@ -66,6 +66,12 @@ function check(where, text, lang) {
   // six improvements: every new student-facing string never says "test" or "score" either (the new key prefixes; one per feature)
   if (NEW_KEYS.test(where)) { newStrings++; ok(!BANNED_QC.test(text), `${where}: a new string never says "test" or "score": "${text}"`); }
   ok(NAMED.test(text) || VAGUE_OK[where.replace(/^(en|es):/, '')] || !(lang === 'es' ? VAGUE_LINE_ES : VAGUE_LINE).test(text), `${where}: names a line without its number: "${text}"`);
+  // review finding 4b-12: a story reads cleanly ("an hour", dollars with two decimals, a Spanish question opens with ¿)
+  if (/story/.test(where)) {
+    ok(!/\ba hour\b/i.test(text), `${where}: "a hour" (say "an hour"): "${text}"`);
+    ok(!/\$\d+\.\d(?!\d)/.test(text), `${where}: dollars with one decimal (write "$0.50"): "${text}"`);
+    if (lang === 'es') String(text).split(/(?<=[.!?])\s+/).forEach((sen) => ok(!/\?\s*$/.test(sen) || /¿/.test(sen), `${where}: a Spanish question opens with ¿: "${sen}"`));
+  }
 }
 // a meaning question (Part 4, item 14; extension 9): the question (a problem statement, like a story: at most three short
 // sentences plus the question) and every choice (at most two sentences), in both languages; the markup ("[key B]",

@@ -4502,8 +4502,8 @@
    ],
    "title": "A delivery fee",
    "titleEs": "Una tarifa de entrega",
-   "story": "A courier charges $0.4 per mile plus a $5 fee. Let m be the miles. A delivery cost $21. How many miles was it?",
-   "storyEs": "Un mensajero cobra $0.4 por milla más una tarifa de $5. Sea m las millas. Una entrega costó $21. ¿Cuántas millas fueron?",
+   "story": "A courier charges $0.40 per mile plus a $5 fee. Let m be the miles. A delivery cost $21. How many miles was it?",
+   "storyEs": "Un mensajero cobra $0.40 por milla más una tarifa de $5. Sea m las millas. Una entrega costó $21. ¿Cuántas millas fueron?",
    "target": "Solve 0.4m + 5 = 21",
    "sample": [
     "0.4m + 5 = 21",
@@ -5931,8 +5931,8 @@
    ],
    "title": "Minutes on a budget",
    "titleEs": "Minutos con presupuesto",
-   "story": "A phone plan costs $10 plus $0.5 a minute. Let m be the minutes. Keep the bill at most $40. Write and solve an inequality for m.",
-   "storyEs": "Un plan de teléfono cuesta $10 más $0.5 por minuto. Sea m los minutos. Mantén la cuenta como mucho en $40. Escribe y resuelve una desigualdad para m.",
+   "story": "A phone plan costs $10 plus $0.50 a minute. Let m be the minutes. Keep the bill at most $40. Write and solve an inequality for m.",
+   "storyEs": "Un plan de teléfono cuesta $10 más $0.50 por minuto. Sea m los minutos. Mantén la cuenta como mucho en $40. Escribe y resuelve una desigualdad para m.",
    "target": "Solve 10 + 0.5m ≤ 40",
    "sample": [
     "10 + 0.5m ≤ 40",
@@ -6061,8 +6061,8 @@
    ],
    "title": "Miles for the money",
    "titleEs": "Millas por el dinero",
-   "story": "A taxi costs $15 plus $2.5 a mile. Let m be the miles. How many miles does $32.5 buy? Say what the answer means (a distance, not dollars).",
-   "storyEs": "Un taxi cuesta $15 más $2.5 por milla. Sea m las millas. ¿Cuántas millas compran $32.5? Di qué significa la respuesta (una distancia, no dólares).",
+   "story": "A taxi costs $15 plus $2.50 a mile. Let m be the miles. How many miles does $32.50 buy? Say what the answer means (a distance, not dollars).",
+   "storyEs": "Un taxi cuesta $15 más $2.50 por milla. Sea m las millas. ¿Cuántas millas compran $32.50? Di qué significa la respuesta (una distancia, no dólares).",
    "target": "Solve 15 + 2.5m = 32.5",
    "sample": [
     "15 + 2.5m = 32.5",
@@ -6088,7 +6088,7 @@
    ],
    "title": "Battery that lasts",
    "titleEs": "Batería que dura",
-   "story": "A phone has 90 minutes of battery and uses 10 a hour. Let h be the hours. For how long does it keep at least 30 minutes? Say what the answer means: hours can't be negative.",
+   "story": "A phone has 90 minutes of battery and uses 10 an hour. Let h be the hours. For how long does it keep at least 30 minutes? Say what the answer means: hours can't be negative.",
    "storyEs": "Un teléfono tiene 90 minutos de batería y gasta 10 por hora. Sea h las horas. ¿Durante cuánto tiempo conserva al menos 30 minutos? Di qué significa la respuesta: las horas no pueden ser negativas.",
    "target": "Solve 90 − 10h ≥ 30",
    "sample": [

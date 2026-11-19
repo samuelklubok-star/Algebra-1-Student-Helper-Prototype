@@ -186,7 +186,7 @@
     {"line": "40", "move": "percent-decimal", "why": "50% is 0.5. \"Of\" means multiply.", "whyEs": "50% es 0.5. \"De\" quiere decir multiplicar."}]},
    {"level": "typical", "problem": "Simplify 0.3 · 40", "story": "What is 30% of 40?", "storyEs": "¿Cuánto es el 30% de 40?", "steps": [
     {"line": "12", "move": "percent-decimal", "why": "30% is 30 out of 100, so 0.30. Then 0.3 times 40.", "whyEs": "30% es 30 de cada 100, o sea 0.30. Luego 0.3 por 40."}]},
-   {"level": "harder", "problem": "Solve 0.2x = 15", "story": "15 is 20% of what number?", "storyEs": "15 es el 20% de qué número?", "steps": [
+   {"level": "harder", "problem": "Solve 0.2x = 15", "story": "15 is 20% of what number?", "storyEs": "¿15 es el 20% de qué número?", "steps": [
     {"line": "x = 75", "move": "undo-mult-div", "why": "20% of the whole is 15. Divide both sides by 0.2 to find the whole.", "whyEs": "El 20% del total es 15. Divide los dos lados entre 0.2 para hallar el total."}]}
   ],
   "found-percent-change": [
@@ -375,7 +375,7 @@
    {"level": "typical", "problem": "Solve 15 + 2.5m = 40", "story": "A taxi costs $15 plus $2.50 a mile. How many miles (m) does $40 buy?", "storyEs": "Un taxi cuesta $15 más $2.50 por milla. ¿Cuántas millas (m) compran $40?", "steps": [
     {"line": "2.5m = 25", "move": "undo-add-sub", "why": "Take 15 from both sides.", "whyEs": "Resta 15 en los dos lados."},
     {"line": "m = 10", "move": "undo-mult-div", "why": "Divide both sides by 2.5. The answer is 10 miles: a distance, not a number of dollars.", "whyEs": "Divide los dos lados entre 2.5. La respuesta es 10 millas: una distancia, no dólares."}]},
-   {"level": "harder", "problem": "Solve 120 − 15h ≥ 30", "story": "A phone has 120 minutes of battery and uses 15 a hour. For how many hours (h) does it keep at least 30 minutes?", "storyEs": "Un teléfono tiene 120 minutos de batería y gasta 15 por hora. ¿Durante cuántas horas (h) conserva al menos 30 minutos?", "steps": [
+   {"level": "harder", "problem": "Solve 120 − 15h ≥ 30", "story": "A phone has 120 minutes of battery and uses 15 an hour. For how many hours (h) does it keep at least 30 minutes?", "storyEs": "Un teléfono tiene 120 minutos de batería y gasta 15 por hora. ¿Durante cuántas horas (h) conserva al menos 30 minutos?", "steps": [
     {"line": "−15h ≥ −90", "move": "undo-add-sub", "why": "Take 120 from both sides.", "whyEs": "Resta 120 en los dos lados."},
     {"line": "h ≤ 6", "move": "flip-inequality", "why": "Divide by −15 and flip. h ≤ 6 means any time up to 6 hours; hours can't be negative, so 0 to 6.", "whyEs": "Divide entre −15 y voltea. h ≤ 6 quiere decir cualquier tiempo hasta 6 horas; las horas no son negativas, así que de 0 a 6."}]}
   ],
