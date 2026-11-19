@@ -37382,12 +37382,16 @@ StepCheckBoot.add("app.js", (function () {
   function tutorDetails(n, v) {
     var dl = h('dl'), row = function (k, val) { dl.appendChild(h('dt', { text: k })); dl.appendChild(h('dd', { text: val })); };
     var help = Object.keys(v.help).map(function (k) { return (HELP_NAMES[k] || k) + ' × ' + v.help[k]; });
-    row(v.interpret ? 'Right on the first pick, with their words' : 'Solved with no help', v.clean + ' of ' + v.need + (v.needExplanation ? (v.explained ? ', step explained' : ', no step explained yet') : ''));
+    row(v.interpret ? 'Right on the first pick, with their words' : 'Solved with no help', v.clean + ' of ' + v.need + (v.needExplanation ? (v.explained ? ', step explained' : ', no step explained yet (after a solve, the student says in their own words why one step works)') : ''));
     row('Solved with help', String(v.helped));
     row('Help used', help.length ? help.join(', ') : 'none');
     row('Lines flagged', String(v.flagged));
-    row('Mastery', 'varied ' + (v.varied || 0) + ' of ' + (v.needVaried || 0) + ', later in this visit ' + (v.spaced || 0) + ' of ' + (v.needSpaced || 0) + '; problems tried since the last solve alone ' + (v.attempts || 0) +
-      ', problems with the full solution since then ' + (v.fulls || 0) + (v.stuck ? '; stuck (the path, the quest and the hints step aside; never a lockout)' : ''));
+    var more = [];
+    if (v.needVaried) more.push('a solve on their own that starts with a different first move than the problem before, or one from the mixed set: ' + (v.varied || 0) + ' of ' + v.needVaried);
+    if (v.needSpaced) more.push('a solve on their own after ' + ((PG.config.done.spaced || {}).others || 0) + ' problems of other skills: ' + (v.spaced || 0) + ' of ' + v.needSpaced);
+    row('Also needed for done', more.length ? more.join(' · ') : 'nothing else');
+    row('Since the last solve on their own', (v.attempts || 0) + ' problems tried, ' + (v.fulls || 0) + ' with the full solution shown' +
+      (v.stuck ? '; looks stuck, so the app suggests an easier skill and a warm-up first and leaves this skill off the path for now (it never locks it)' : ''));
     if (v.status === 'done' || v.status === 'refresh') row('Done', (v.source === 'practice' ? 'by practice' : 'by ' + v.source) + (v.doneOn ? ' on ' + v.doneOn : ''));
     var dl0 = tree.diagLast || (tree.diag && tree.diag.state);
     if (dl0 && tree.diagPlan && tree.diagPlan.item[n.id]) {

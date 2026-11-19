@@ -7311,6 +7311,27 @@ async function fixes2026Teachers(browser) {
     ok('12-6: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 12-7: the tutor box says what "done" still needs in plain words (no "Mastery: varied 1 of 1, later in this visit …")
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#btn-clear');
+    await page.fill('#line-0', '2x + 6 = 14'); await page.click('#btn-add'); await page.fill('#line-1', '2x = 8'); await page.click('#btn-add'); await page.fill('#line-2', 'x = 4');
+    await page.click('#btn-check');
+    await page.waitForSelector('#session .chip');
+    await page.click('#view-tab-tree');
+    await page.check('#tree-tutor');
+    await treeOpen(page, 'lin-distribute');
+    await page.waitForSelector('#tree-details .tree-tutor-box');
+    const rows = await page.evaluate(() => Array.from(document.querySelectorAll('#tree-details .tree-tutor-box dt')).map((dt) => dt.textContent + ': ' + dt.nextElementSibling.textContent));
+    const all = rows.join(' | ');
+    ok('12-7: the tutor box has no "Mastery" jargon row ("varied", "later in this visit")', !/Mastery|varied|later in this visit/.test(all), all);
+    ok('12-7: "Also needed for done" names the different first move and the solve after other skills\' problems, with counts',
+      rows.some((r) => /^Also needed for done: a solve on their own that starts with a different first move than the problem before, or one from the mixed set: [01] of 1 · a solve on their own after 2 problems of other skills: 0 of 1$/.test(r)), all);
+    ok('12-7: "Since the last solve on their own" says the problems tried and the full solutions shown', rows.indexOf('Since the last solve on their own: 0 problems tried, 0 with the full solution shown') >= 0, all);
+    ok('12-7: "Solved with no help" says what explaining a step means', rows.indexOf('Solved with no help: 1 of 3, no step explained yet (after a solve, the student says in their own words why one step works)') >= 0, all);
+    ok('12-7: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // errors: one block per fix of the "errors" group (E2E_ONLY=fixes-errors runs it alone)
