@@ -5976,7 +5976,7 @@ html { scrollbar-gutter: stable; }
   // Review fix 6-1: the ways a hint can state "letter = value" in words. LEAK_VERBS joins a letter and its value
   // (longer phrases first); the letter may also be followed by "=", "<", ":", "->", "→" or "≡", and the value by "+".
   var LEAK_VERBS = 'is about|is approximately|is roughly|is close to|is equal to|is the number|is just|is|equals|equal to|' +
-    'would be|should be|must be|has to be|will be|can only be|could be|can be|might be|may be|must equal|should equal|' +
+    'would be|should be|must be|has to be|will be|can only be|could be|can be|might be|may be|must equal|should equal|would equal|' +
     'comes out to be|comes out to|comes out as|turns out to be|ends up being|ends up as|ends up|has the value of|has the value|' +
     'es aproximadamente|es más o menos|es cerca de|es igual a|es|vale|sería|será|debe ser|tiene que ser|tiene que valer|' +
     'debe valer|da|queda|queda en|resulta ser|resulta|sale|equivale a|tiene el valor de|tiene el valor|podría ser|puede ser|' +
@@ -6014,6 +6014,10 @@ html { scrollbar-gutter: stable; }
       res.push(new RegExp('\\b(?:you should get|you will get|you\'ll get|deberías obtener|debes obtener|obtendrás)\\s+(?:' + v + '(?:<=|>=|=|<|>))?' + sign + e + tail2 + '(?!\\s*[a-z(])', 'g'));
       res.push(new RegExp('\\b(?:try|prueba|usa)\\s+' + v + '\\s*(?:as|=|con|como|igual a)\\s*' + sign + e + tail2, 'g'));
       res.push(new RegExp('\\b(?:put|plug|pon|sustituye|reemplaza)\\s+' + sign + e + '\\s+(?:in\\s+)?(?:for|en lugar de|por|en vez de)\\s+(?:la\\s+)?' + v + '\\b', 'g'));
+      // review fix S-2: "plug in 2 for x", "substitute 2 for x", "replace x with 2", "sustituye x por 2"
+      res.push(new RegExp('\\b(?:plug|put)\\s+in\\s+' + sign + e + '\\s+for\\s+' + v + '\\b', 'g'));
+      res.push(new RegExp('\\b(?:substitute|use)\\s+' + sign + e + '\\s+for\\s+' + v + '\\b', 'g'));
+      res.push(new RegExp('\\b(?:replace|sustituye|reemplaza|cambia)\\s+(?:la\\s+)?' + v + '\\s+(?:with|por|con)\\s+' + sign + e + tail2, 'g'));
     }
     return statedIn(texts, res);
   }

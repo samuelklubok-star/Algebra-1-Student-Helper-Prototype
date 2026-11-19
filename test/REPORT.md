@@ -8,7 +8,7 @@ Step cases: 1309
   Finished / unfinished state correct: 1309/1309 (100%)
   Mistake type detected (where specified): 441/441 (100%)
   Cases fully passing: 1309/1309 (100%)
-Answer-leak guard: 565/565; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Answer-leak guard: 576/576; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
@@ -1533,6 +1533,17 @@ prime | yes | yes | pass |
 | GL61-F14 | Ahora junta los términos con x: 4x + 2x. | no | no | pass |
 | GL61-F15 | En la línea 1, dividiste los dos lados entre x. ¿Puedes dividir entre x si x podría ser cero? | no | no | pass |
 | GL61-63 | 0 = x² − 7x − 8 | yes | yes | pass |
+| GL61-64 | Plug in 2 for x. | yes | yes | pass |
+| GL61-65 | Substitute 2 for x. | yes | yes | pass |
+| GL61-66 | Replace x with 2 and check. | yes | yes | pass |
+| GL61-67 | Sustituye x por 2. | yes | yes | pass |
+| GL61-68 | Cambia x por 2. | yes | yes | pass |
+| GL61-69 | Then x would equal 2. | yes | yes | pass |
+| GL61-70 | Use 2 for x and check line 1. | yes | yes | pass |
+| GL61-71 | Reemplaza la x con 2. | yes | yes | pass |
+| GL61-72 | Substitute 3 for x in line 1. Does it check out? | no | no | pass |
+| GL61-73 | Replace x with 2x on line 2? What would that do? | no | no | pass |
+| GL61-74 | Sustituye x por 4 en la línea 1. | no | no | pass |
 | GL62-01 | Look at line 1: 11 − 3 is 8, so x is less than 4. | yes | yes | pass |
 | GL62-02 | Any number less than 4 works. | yes | yes | pass |
 | GL62-03 | x is smaller than 4. | yes | yes | pass |
