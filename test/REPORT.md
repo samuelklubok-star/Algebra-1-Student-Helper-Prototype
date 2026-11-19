@@ -8,7 +8,7 @@ Step cases: 1309
   Finished / unfinished state correct: 1309/1309 (100%)
   Mistake type detected (where specified): 441/441 (100%)
   Cases fully passing: 1309/1309 (100%)
-Answer-leak guard: 424/424; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Answer-leak guard: 444/444; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
@@ -1533,6 +1533,26 @@ prime | yes | yes | pass |
 | GL61-F14 | Ahora junta los términos con x: 4x + 2x. | no | no | pass |
 | GL61-F15 | En la línea 1, dividiste los dos lados entre x. ¿Puedes dividir entre x si x podría ser cero? | no | no | pass |
 | GL61-63 | 0 = x² − 7x − 8 | yes | yes | pass |
+| GL62-01 | Look at line 1: 11 − 3 is 8, so x is less than 4. | yes | yes | pass |
+| GL62-02 | Any number less than 4 works. | yes | yes | pass |
+| GL62-03 | x is smaller than 4. | yes | yes | pass |
+| GL62-04 | x is under 4. | yes | yes | pass |
+| GL62-05 | x is below 4. | yes | yes | pass |
+| GL62-06 | x is anything under four. | yes | yes | pass |
+| GL62-07 | x es menor que 4. | yes | yes | pass |
+| GL62-08 | x es menor a 4. | yes | yes | pass |
+| GL62-09 | x está por debajo de 4. | yes | yes | pass |
+| GL62-10 | Cualquier número menor que 4 funciona. | yes | yes | pass |
+| GL62-11 | So x is greater than or equal to −4. | yes | yes | pass |
+| GL62-12 | x has to be at least negative 4. | yes | yes | pass |
+| GL62-13 | x es mayor o igual que -4. | yes | yes | pass |
+| GL62-14 | x tiene que ser como mínimo -4. | yes | yes | pass |
+| GL62-15 | The numbers below 4 make it true. | yes | yes | pass |
+| GL62-16 | x is less than 4. | yes | yes | pass |
+| GL62-F01 | Is 11 − 3 less than 11? Look at line 1 again. | no | no | pass |
+| GL62-F02 | Is x less than 4 or more than 4? | no | no | pass |
+| GL62-F03 | Is the value below 4 too small? | no | no | pass |
+| GL62-F04 | When you divide both sides by a negative number, is x still less than the other side? | no | no | pass |
 | GVZ1 | When the x-terms cancel on both sides, what is left is a true statement with no x. What does that tell you about which numbers work? | no | no | pass |
 | GVZ2 | Try two different numbers for x in the problem. If both make it true, the x = 0 in line 4 is not the only answer. | no | no | pass |
 | GWE1 | The answer is 2n + 5. | yes | yes | pass |

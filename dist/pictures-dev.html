@@ -5876,6 +5876,8 @@ html { scrollbar-gutter: stable; }
             var res = statedValue(texts, lets[li], forms[k], true, li > 0);
             if (res) return { value: vals[i], form: forms[k] };
           }
+          // an inequality's boundary with its direction in words (review fix 6-2)
+          if (st.intervals && st.intervals.length && ineqWordLeak(texts, lets, forms[k])) return { value: vals[i], form: forms[k] };
         }
       }
       if (P.exact) {
@@ -5951,6 +5953,12 @@ html { scrollbar-gutter: stable; }
       res.push(new RegExp('\\b(?:try|prueba|usa)\\s+' + v + '\\s*(?:as|=|con|como|igual a)\\s*' + sign + e + tail2, 'g'));
       res.push(new RegExp('\\b(?:put|plug|pon|sustituye|reemplaza)\\s+' + sign + e + '\\s+(?:in\\s+)?(?:for|en lugar de|por|en vez de)\\s+(?:la\\s+)?' + v + '\\b', 'g'));
     }
+    return statedIn(texts, res);
+  }
+
+  // Does one of the global patterns res match one of the texts outside a condition ("if x could be zero") or a question?
+  function statedIn(texts, res) {
+    var i, j, m;
     for (i = 0; i < texts.length; i++) for (j = 0; j < res.length; j++) {
       res[j].lastIndex = 0;
       while ((m = res[j].exec(texts[i]))) {
@@ -5962,6 +5970,28 @@ html { scrollbar-gutter: stable; }
       }
     }
     return false;
+  }
+
+  // Review fix 6-2: an inequality's answer said in words, the boundary and its direction ("x is less than 4",
+  // "any number less than 4 works", "x es menor que 4", "cualquier número menor que 4"). INEQ_WORDS are the
+  // direction words (longer phrases first); a letter or "number(s) / value(s)" comes before them, the boundary after.
+  var INEQ_WORDS = '(?:less|smaller|lower|fewer|greater|more|bigger|larger|higher)\\s+than(?:\\s+or\\s+equal\\s+to)?|' +
+    'at\\s+least|at\\s+most|no\\s+(?:more|less|bigger|smaller|greater|lower|higher)\\s+than|not\\s+(?:more|less)\\s+than|' +
+    'up\\s+to|under|below|over|above|' +
+    '(?:menor|mayor)(?:es)?(?:\\s+o\\s+igual(?:es)?)?\\s+(?:que|a)|más\\s+(?:pequeño|pequeña|grande|chico|chica)s?\\s+que|' +
+    'menos\\s+de|más\\s+de|por\\s+debajo\\s+de|por\\s+encima\\s+de|al\\s+menos|como\\s+(?:máximo|mínimo)|' +
+    'a\\s+lo\\s+sumo|no\\s+(?:más|menos)\\s+de|inferior(?:es)?\\s+a|superior(?:es)?\\s+a|debajo\\s+de|encima\\s+de';
+  var INEQ_LINK = '(?:(?:' + LEAK_VERBS + '|stays?|needs\\s+to\\s+be|has\\s+to\\s+stay|está|esté|estar|debe\\s+estar|tiene\\s+que\\s+estar|' +
+    'queda|se\\s+queda)\\s+)?(?:(?:anything|any\\s+number|any\\s+value|some\\s+number|cualquier\\s+(?:número|valor|cosa)|' +
+    'un\\s+número)\\s+)?';
+  function ineqWordLeak(texts, lets, form) {
+    var e = escRe(form), sign = '[+±]?\\s*\\(?\\s*[+±]?\\s*', tail = '(?![0-9^]|[./][0-9])(?![a-z(²³])', res = [];
+    for (var li = 0; li < lets.length; li++) {
+      res.push(new RegExp((li > 0 ? '(?:^|[^a-z0-9^])' : '\\b') + lets[li] + '\\s+' + INEQ_LINK + '(?:' + INEQ_WORDS + ')\\s+' + sign + e + tail, 'g'));
+    }
+    res.push(new RegExp('\\b(?:numbers?|values?|números?|valores?)\\s+(?:(?:that\\s+are|that\\s+is|that\\s*\'s|que\\s+(?:sea|sean|son|es))\\s+)?' +
+      '(?:' + INEQ_WORDS + ')\\s+' + sign + e + tail, 'g'));
+    return statedIn(texts, res);
   }
 
   // Review fix 6-1: [t] and, when it differs, t with a number's other spellings made plain, for the patterns above,

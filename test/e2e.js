@@ -6994,12 +6994,18 @@ async function fixes2026Hints(browser) {
         ['Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', '8x = 24', 'x = 3'], 'Check line 2: what is 20 take away 4? Then x = 2.0.', true],
         ['Solve 2x + 10 = 4', ['2x = 14', 'x = 7'], 'Look at line 1 again. x is negative 3.', true],
         ['Solve 3n + 5n + 4 = 20', ['8n + 4 = 20', '8n = 24', 'n = 3'], 'Look at line 2 again. So x = 2.', true],
-        ['Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', '8x = 24', 'x = 3'], 'Look at line 2 again. What do you get when you take 4 from 20?', false]]
+        ['Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', '8x = 24', 'x = 3'], 'Look at line 2 again. What do you get when you take 4 from 20?', false],
+        // 6-2: an inequality's answer in words
+        ['Solve 2x + 3 < 11', ['2x < 14', 'x < 7'], 'Look at line 1: 11 − 3 is 8, so x is less than 4.', true, '6-2'],
+        ['Solve 2x + 3 < 11', ['2x < 14', 'x < 7'], 'Any number less than 4 works.', true, '6-2'],
+        ['Solve 2x + 3 < 11', ['2x < 14', 'x < 7'], 'Look at line 1 again. What is 11 take away 3?', false, '6-2']]
       : [['Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', '8x = 24', 'x = 3'], 'Revisa la línea 2: al quitar 4 de los dos lados, x será 2.', true],
         ['Solve 2x + 3 = 14', ['2x = 17', 'x = 8.5'], 'Mira la línea 1 otra vez. x es cinco y medio.', true],
-        ['Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', '8x = 24', 'x = 3'], 'Mira la línea 2 otra vez. ¿Cuánto es 20 menos 4?', false]];
+        ['Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', '8x = 24', 'x = 3'], 'Mira la línea 2 otra vez. ¿Cuánto es 20 menos 4?', false],
+        ['Solve 2x + 3 < 11', ['2x < 14', 'x < 7'], 'Mira la línea 1: 11 − 3 es 8, así que x es menor que 4.', true, '6-2'],
+        ['Solve 2x + 3 < 11', ['2x < 14', 'x < 7'], 'Cualquier número menor que 4 funciona.', true, '6-2']];
     let prev = null;
-    for (const [problem, lines, nudge, leaky] of cases) {
+    for (const [problem, lines, nudge, leaky, fid = '6-1'] of cases) {
       const before = await page.$eval('#problem-line', (e) => e.textContent);
       if (problem !== prev) {
       prev = problem;
@@ -7017,8 +7023,8 @@ async function fixes2026Hints(browser) {
       await page.click('[data-fk="still-stuck"]');
       await page.waitForSelector('[data-fk="hint-2"] .hint-src');
       const h2 = await page.$eval('[data-fk="hint-2"]', (e) => ({ text: e.textContent, src: e.querySelector('.hint-src').textContent }));
-      if (leaky) ok('6-1 ' + lang + ': the AI nudge "' + nudge + '" (' + problem + ') is refused and the built-in nudge shows', !h2.text.includes(nudge) && h2.src === L['src-builtin'], JSON.stringify(h2));
-      else ok('6-1 ' + lang + ': a nudge with no answer in it still shows from the AI coach', h2.text.includes(nudge) && h2.src === L['src-ai'], JSON.stringify(h2));
+      if (leaky) ok(fid + ' ' + lang + ': the AI nudge "' + nudge + '" (' + problem + ') is refused and the built-in nudge shows', !h2.text.includes(nudge) && h2.src === L['src-builtin'], JSON.stringify(h2));
+      else ok(fid + ' ' + lang + ': a nudge with no answer in it still shows from the AI coach', h2.text.includes(nudge) && h2.src === L['src-ai'], JSON.stringify(h2));
       await page.click('#btn-clear');
     }
     ok('6-1 ' + lang + ': no page errors', errors.length === 0, errors.join(' | '));
