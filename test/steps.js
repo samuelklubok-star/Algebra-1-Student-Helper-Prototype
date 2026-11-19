@@ -182,6 +182,17 @@ Object.keys(T.en).filter((k) => /^(nx-|why-|copy-|keys-)/.test(k)).forEach((k) =
   const P4 = S.analyzeProblem('Evaluate 3x + 2 for x = 4'), ex4 = ST.example(ST.plan(P4, null, {}), P4, 3);
   ok(ex4 && /^Evaluate /.test(ex4.problem) && ex4.point.key === 'why-substitute', `the Evaluate substitution example stays an Evaluate problem (${ex4 && ex4.problem})`);
 }
+// review fix 9b-6: the "why" of the factor and complete-the-square examples reads right in Spanish (and English), with
+// the example's own numbers: "2 por 3 da 6, y 2 más 3 da 5", "La mitad de 6 es 3, ..."
+{
+  const P = S.analyzeProblem('Solve x² + 5x + 4 = 0');
+  const fx = ST.example({ ok: true, move: 'factor', kind: 'statement' }, P, 3), cs = ST.example({ ok: true, move: 'complete-square', kind: 'statement' }, P, 3);
+  const say = (lang, pt) => S.fillMessage(T[lang][pt.key], pt.params);
+  const f = fx.point.params, c = cs.point.params;
+  ok(say('es', fx.point) === f.p + ' por ' + f.q + ' da ' + f.m + ', y ' + f.p + ' más ' + f.q + ' da ' + f.s + '.' && !/multiplican/.test(say('es', fx.point)), `the Spanish why of the factor example says "p por q da m, y p más q da s" (${say('es', fx.point)})`);
+  ok(c.b === 2 * c.h && say('es', cs.point) === 'La mitad de ' + c.b + ' es ' + c.h + ', y ' + c.h + ' al cuadrado es ' + c.hh + ': súmalo en los dos lados.' && say('en', cs.point) === 'Half of ' + c.b + ' is ' + c.h + ', and ' + c.h + ' squared is ' + c.hh + ': add it to both sides.' && cs.problem.indexOf(c.b + 'x') >= 0,
+    `the why of the complete-the-square example names half of the x coefficient (${say('es', cs.point)} / ${say('en', cs.point)})`);
+}
 // function notation (extension 12): a graph phrase has no move to plan, and no line of any kind crashes the planner
 {
   const Pc = S.analyzeProblem('g(x) = f(x + 2). How does the graph of g compare to the graph of f?');

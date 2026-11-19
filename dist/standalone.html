@@ -14229,7 +14229,7 @@ StepCheckBoot.add("strings.js", (function () {
     'why-zero-product': 'If a product is 0, one of the factors is 0.',
     'why-square-root': 'Both {k} and −{k} square to the same number.',
     'why-formula': 'a, b and c go into the formula with their signs.',
-    'why-complete': 'Half of {h} times 2 is {h}, and {h} squared is {hh}: add it to both sides.',
+    'why-complete': 'Half of {b} is {h}, and {h} squared is {hh}: add it to both sides.',
     'why-exponent': 'Multiplying powers of x adds the exponents: {a} + {b}.',
     'why-substitute': 'Put {x} in place of x, in parentheses, then work it out.',
     'why-substitute-system': 'Put the expression for y into the other equation, so only x is left to solve for.',
@@ -15455,11 +15455,11 @@ StepCheckBoot.add("strings.js", (function () {
     'why-power': 'El paréntesis dice que todo el −{a} se eleva al cuadrado, y negativo por negativo es positivo.',
     'why-multiply-signed': 'Negativo por positivo es negativo.',
     'why-add-signed': 'Empieza en −{a} y muévete {b} a la derecha.',
-    'why-factor': '{p} y {q} multiplican {m} y suman {s}.',
+    'why-factor': '{p} por {q} da {m}, y {p} más {q} da {s}.',
     'why-zero-product': 'Si un producto es 0, uno de los factores es 0.',
     'why-square-root': 'Tanto {k} como −{k} dan el mismo número al cuadrado.',
     'why-formula': 'a, b y c entran en la fórmula con sus signos.',
-    'why-complete': 'La mitad de {h} por 2 es {h}, y {h} al cuadrado es {hh}: súmalo en los dos lados.',
+    'why-complete': 'La mitad de {b} es {h}, y {h} al cuadrado es {hh}: súmalo en los dos lados.',
     'why-exponent': 'Multiplicar potencias de x suma los exponentes: {a} + {b}.',
     'why-substitute': 'Pon {x} en lugar de x, entre paréntesis, y calcula.',
     'why-substitute-system': 'Pon la expresión de y en la otra ecuación, así solo queda x por resolver.',
@@ -19964,7 +19964,7 @@ StepCheckBoot.add("steps.js", (function () {
     },
     'complete-square': function (r) {
       var h = pick([1, 2, 3, 4], r), k = pick([1, 4, 9, 16], r), c = k - h * h, sq = Math.round(Math.sqrt(k));
-      return { problem: 'Solve x² + ' + (2 * h) + 'x = ' + lead(c) + ' by completing the square', steps: ['x² + ' + (2 * h) + 'x + ' + (h * h) + ' = ' + k, '(x + ' + h + ')² = ' + k, 'x + ' + h + ' = ±' + sq, 'x = ' + lead(-h + sq) + ' or x = ' + lead(-h - sq)], point: { key: 'why-complete', params: { h: h, hh: h * h } } };
+      return { problem: 'Solve x² + ' + (2 * h) + 'x = ' + lead(c) + ' by completing the square', steps: ['x² + ' + (2 * h) + 'x + ' + (h * h) + ' = ' + k, '(x + ' + h + ')² = ' + k, 'x + ' + h + ' = ±' + sq, 'x = ' + lead(-h + sq) + ' or x = ' + lead(-h - sq)], point: { key: 'why-complete', params: { b: 2 * h, h: h, hh: h * h } } };
     },
     'exponent-rule': function (r) {
       var a = pick([2, 3, 4], r), b = pick([2, 3, 5], r);
