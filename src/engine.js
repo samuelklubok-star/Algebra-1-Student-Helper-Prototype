@@ -470,7 +470,10 @@
     }
     parts.push(s.slice(last));
     for (var i = 0; i < parts.length; i++) {
-      if (!HAS_COMP.test(parts[i]) && (i === 0 || /[a-zó]/.test(parts[i]))) return null;
+      var q = parts[i].trim();
+      // "x = y - 5" keeps y as a letter: no piece may end with a sign or start with one other than a minus
+      if (/[=<>+\-*\/^(]$/.test(q) || /^[=<>+*\/^)]/.test(q)) return null;
+      if (!HAS_COMP.test(q) && (i === 0 || !/^-?\s*\d+(?:\.\d+)?(?:\s*\/\s*\d+)?$/.test(q))) return null;
     }
     return { parts: parts, conns: conns };
   }

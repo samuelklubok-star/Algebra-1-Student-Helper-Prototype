@@ -1575,6 +1575,8 @@ module.exports = {
     { id: 'RV106', group: 'quadratic', note: 'a solution set with "is in": x ∈ {-3, -2}', problem: 'Solve x^2 + 5x + 6 = 0', lines: ['(x + 2)(x + 3) = 0', 'x ∈ {-3, -2}'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV107', group: 'quadratic', note: 'a bare list of the answers -3, -2', problem: 'Solve x^2 + 5x + 6 = 0', lines: ['(x + 2)(x + 3) = 0', '-3, -2'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV108', group: 'quadratic', note: 'guard: a solution set with a wrong answer is still flagged', problem: 'Solve x^2 + 5x + 6 = 0', lines: ['(x + 2)(x + 3) = 0', 'x = {-2, 3}'], expect: { firstWrong: 1, state: 'wrong' } },
+    { id: 'RV109', group: 'literal', note: 'guard: the letter y with spaces around it is not the Spanish "and"', problem: 'Solve y = x + 5 for x', lines: ['x = y - 5'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV110', group: 'literal', note: 'guard: Spanish "Resuelve ... para x" keeps y as a letter', problem: 'Resuelve y = x + 5 para x', lines: ['y - 5 = x', 'x = y - 5'], expect: { firstWrong: -1, state: 'complete' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).
