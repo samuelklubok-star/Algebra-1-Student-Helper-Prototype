@@ -7183,6 +7183,27 @@ async function fixes2026A11y(browser) {
     ok('a11y 10-3: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 10-4: in the quick check-up a second question of the same skill (after a typed answer that did not finish it) came
+  // under the same heading, "Your turn", with the same card count, and the focus went to that heading: nothing said a new
+  // question was there. Its heading now says so, with no verdict ("Your turn: one more"); the first question keeps "Your
+  // turn".
+  {
+    const STRS = require('../src/strings.js');
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+    await qcOpen(page);
+    await page.click('#qc-start');
+    await page.click('#qc-can'); await page.click('#qc-can');
+    const q1 = await qcScreen(page);
+    const h1 = await page.evaluate(() => document.getElementById('qc-head').textContent);
+    await qcMiss(page);
+    const q2 = await qcScreen(page);
+    const h2 = await page.evaluate(() => document.getElementById('qc-head').textContent);
+    ok('a11y 10-4: the first question\'s heading is "Your turn"', q1.kind === 'question' && h1 === STRS.en['qc-turn'], JSON.stringify([q1.kind, h1]));
+    ok('a11y 10-4: the second question of the same skill has its own heading, "Your turn: one more", and the focus lands on it', q2.qkind === 'retry' && q2.key !== q1.key && h2 === STRS.en['qc-turn-again'] && q2.focus === 'qc-head', JSON.stringify([q2.qkind, h2, q2.focus]));
+    ok('a11y 10-4: the new heading carries no verdict', !/wrong|incorrect|not right|try again/i.test(h2), h2);
+    ok('a11y 10-4: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // look: one block per fix of the "look" group (E2E_ONLY=fixes-look runs it alone)
