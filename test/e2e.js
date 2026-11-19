@@ -7127,6 +7127,44 @@ async function fixes2026Look(browser) {
     ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 1d-12: a Regents question comes before the formula sheet: on a wide page the sheet still starts open, but it sits
+  // after the choices and buttons (a multiple-choice question) or under the work (shown work), so the question is on screen
+  {
+    const RGN = require('../src/regents.js'), ITEMS = require('../data/regents-items.json').items;
+    const over = { mc: 1, two: 1, four: 0, minGrid: 0 };
+    const setOf = (seed) => RGN.set({ items: ITEMS, seed: seed, setNumber: 1, mixAll: false, statusOf: () => 'locked', config: { set: over } });
+    let seed = 0;
+    for (let s = 1; s < 400 && !seed; s++) { const st = setOf(s); if (st.count === 2 && st.items[0].type === 'mc' && st.items[1].type === 'cr' && !st.items[1].story) seed = s; }
+    ok('fix 1d-12: a seed gives a set of one multiple-choice and one shown-work question', seed > 0, 'no seed under 400');
+    for (const o of [{ vp: { width: 1280, height: 800 } }, { vp: { width: 1024, height: 768 }, dark: true }, { vp: { width: 768, height: 1024 }, forced: true }, { vp: { width: 740, height: 360 } }, { vp: { width: 360, height: 740 } }, { vp: { width: 320, height: 568 } }]) {
+      if (!seed) break;
+      const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: o.vp, dark: o.dark, forced: o.forced });
+      await page.evaluate((x) => { const c = window.StepCheckTreeConfig.regents; c.seed = x.seed; c.minDone = 0; Object.keys(x.set).forEach((k) => { c.set[k] = x.set[k]; }); }, { seed: seed, set: over });
+      await page.click('#view-tab-tree');
+      await page.click('#rg-start');
+      await page.waitForSelector('#rg-question');
+      await page.waitForTimeout(150);
+      const geo = (q) => page.evaluate((q) => {
+        const r = (sel) => { const e = document.querySelector(sel); if (!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom) }; };
+        const tg = document.getElementById('rg-item-toggle');
+        return { q: r(q), toggle: r('#rg-item-toggle'), sheet: r('#rg-item-sheet'), nav: r('#rg-nav'), choices: r('#rg-choices'), work: r('#lines'), open: tg ? tg.getAttribute('aria-expanded') : null, innerH: innerHeight, wide: innerWidth >= window.StepCheckTreeConfig.regents.sheetClosedBelowPx, sideways: document.documentElement.scrollWidth > innerWidth };
+      }, q);
+      const a = await geo('#rg-question');
+      const name = 'fix 1d-12 (' + o.vp.width + 'x' + o.vp.height + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
+      ok(name + ': question 1 is on screen and its choices and buttons come before the formula sheet (still open on a wide page, closed on a narrow one)',
+        a.q && a.q.top >= 0 && a.q.top < a.innerH && a.toggle && a.toggle.top >= a.nav.bottom && a.choices.bottom <= a.toggle.top && a.open === (a.wide ? 'true' : 'false') && (a.wide ? !!a.sheet && a.sheet.top > a.toggle.top : !a.sheet) && !a.sideways, JSON.stringify(a));
+      await page.click('#rg-next');
+      await page.waitForFunction(() => document.getElementById('regents').dataset.phase === 'cr');
+      await page.waitForTimeout(150);
+      const b = await geo('#problem-line');
+      ok(name + ': on the shown-work question the problem line and the lines come before the formula sheet, which keeps its state', b.q && b.q.top < b.innerH && b.work && b.toggle && b.toggle.top > b.work.bottom && b.open === a.open && !b.sideways, JSON.stringify(b));
+      await page.click('#rg-item-toggle');
+      const c = await page.evaluate(() => ({ focus: document.activeElement.id, open: document.getElementById('rg-item-toggle').getAttribute('aria-expanded'), sheet: !!document.getElementById('rg-item-sheet'), n: document.querySelectorAll('#rg-item-toggle').length }));
+      ok(name + ': the toggle under the work opens and closes the sheet, focus stays on it, one toggle on the page', c.focus === 'rg-item-toggle' && c.open === (a.open === 'true' ? 'false' : 'true') && c.sheet === (c.open === 'true') && c.n === 1, JSON.stringify(c));
+      ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
 }
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)
@@ -7331,8 +7369,8 @@ async function ariaChecks(browser) {
       await page.click('#btn-check');
       await page.waitForSelector('#rg-credit.is-on');
       await sheetOpen(true);
-      await snap(page, '7-regents-shown-work', '#regents', 'flow 7, a shown-work question with the formula sheet open');
-      await snap(page, '7-regents-credit', '#rg-after', 'flow 7, the credit box under the checked work');
+      await snap(page, '7-regents-shown-work', '#regents', 'flow 7, a shown-work question (its formula sheet, open, is under the work)');
+      await snap(page, '7-regents-credit', '#rg-after', 'flow 7, the credit box under the checked work, then the open formula sheet');
       // the end of the set: the line that opens the credits by part is named by its words alone (its triangle is drawn by the styles)
       await page.click('#rg-next');
       await page.waitForSelector('#rg-end-parts');

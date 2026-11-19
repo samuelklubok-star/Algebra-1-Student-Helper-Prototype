@@ -8699,7 +8699,7 @@
     // (the question by its place in the set, never by its id: nothing on the page names an item)
     var at = lang + '|' + RGS.n + '|' + v.index, sig = [at, words, teach, v.last ? 1 : 0].join('|');
     box.hidden = false;
-    if (box.getAttribute('data-sig') === sig && box.firstChild) return;
+    if (box.getAttribute('data-sig') === sig && box.firstChild) { rgAfterSheet(box); return; }
     var fresh = box.getAttribute('data-at') !== at || !$('rg-credit') || !$('rg-nav-work');
     box.setAttribute('data-sig', sig);
     if (fresh) {
@@ -8724,6 +8724,18 @@
       nav.appendChild(h('button', { type: 'button', class: 'btn btn--primary rg-btn', id: 'rg-next', onclick: rgNext }, t(v.last ? 'rg-finish' : 'rg-next')));
       nav.appendChild(h('button', { type: 'button', class: 'btn btn--quiet rg-btn', id: 'rg-stop', onclick: rgStop }, t('rg-stop')));
     }
+    rgAfterSheet(box);
+  }
+  // a shown-work question's formula sheet: last in #rg-after, under the work and the buttons, so the problem line comes
+  // first on screen (drawn again only when it opens, closes or changes language; the credit above is left alone)
+  function rgAfterSheet(box) {
+    var slot = $('rg-after-sheet'), open = rgSheetOpenNow(), sig = lang + '|' + (open ? 1 : 0);
+    if (!slot) { slot = h('div', { id: 'rg-after-sheet' }); box.appendChild(slot); }
+    if (slot.getAttribute('data-sig') === sig && slot.firstChild) return;
+    slot.setAttribute('data-sig', sig);
+    clear(slot);
+    var sheet = rgSheetBox('rg-item', 3, open, rgItemSheetToggle);
+    if (sheet) slot.appendChild(sheet);
   }
   // under the problem line: a multi-step question's numbered tasks (renderProblemLine calls this)
   function rgProblemExtras() {
@@ -8767,6 +8779,7 @@
       h('span', { text: (es && R.source.linkLabelEs ? R.source.linkLabelEs : R.source.linkLabel) + '.' })));
     return box;
   }
+  function rgItemSheetToggle() { RGS.sheetOpen = !rgSheetOpenNow(); rgRender(); var b = $('rg-item-toggle'); if (b) b.focus(); }
   function rgSheetBox(pre, level, open, toggle) {
     if (!RGREF || !RGREF.groups) return null;
     var wrap = h('div', { class: 'rg-sheet', id: pre + '-box' });
@@ -8831,8 +8844,6 @@
     var teach = item.type === 'cr' ? rgTeacherWords(RG.credit(item, null)) : '';
     if (teach) notes.appendChild(h('p', { class: 'rg-note rg-note--teacher', id: 'rg-teacher-note' }, h('span', { class: 'rg-note__icon', 'aria-hidden': 'true', text: '✎ ' }), teach));
     if (notes.firstChild) body.appendChild(notes);
-    var sheet = rgSheetBox('rg-item', 3, open, function () { RGS.sheetOpen = !rgSheetOpenNow(); rgRender(); var b = $('rg-item-toggle'); if (b) b.focus(); });
-    if (sheet) body.appendChild(sheet);
     if (item.type === 'mc') {
       // the question's own words, never the engine's text; the choices in the place the visit's seed gives each
       body.appendChild(h('p', { class: 'rg-question story', id: 'rg-question' }, rgMath(lang === 'es' && item.storyEs ? item.storyEs : item.story || '')));
@@ -8859,6 +8870,10 @@
       body.appendChild(h('div', { class: 'rg-nav', id: 'rg-nav' },
         h('button', { type: 'button', class: 'btn ' + (v.right ? 'btn--primary' : 'btn--ghost') + ' rg-btn', id: 'rg-next', onclick: rgNext }, t(v.last ? 'rg-finish' : 'rg-next')),
         h('button', { type: 'button', class: 'btn btn--quiet rg-btn', id: 'rg-stop', onclick: rgStop }, t('rg-stop'))));
+      // the formula sheet is a reference, not the task: it comes after the question, its choices and the buttons, so the
+      // question is on screen first (a shown-work question has it under the work: rgAfterRender)
+      var sheet = rgSheetBox('rg-item', 3, open, rgItemSheetToggle);
+      if (sheet) body.appendChild(sheet);
     }
     body.appendChild(h('p', { class: 'field-note rg-calc', id: 'rg-calc', text: t('rg-calc') }));
   }
