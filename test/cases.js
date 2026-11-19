@@ -1541,6 +1541,10 @@ module.exports = {
     { id: 'RV72', group: 'exponential', note: 'guard: a t where 5(0.1)^t is only tiny is not a solution', problem: 'Solve 5(0.1)^t = 0', lines: ['t = 13.5'], expect: { firstWrong: 0, state: 'wrong' } },
     { id: 'RV73', group: 'exponential', note: 'guard: x = -101.5 does not solve 2^x = 0', problem: 'Solve 2^x = 0', lines: ['x = -101.5'], expect: { firstWrong: 0, state: 'wrong' } },
     { id: 'RV74', group: 'exponential', note: 'guard: an extra root where both sides are tiny is not accepted', problem: 'Solve 4^x = 2^(x + 3)', lines: ['x = 3 or x = -101.5'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'RV75', group: 'fractions', note: 'a fraction after ÷ is one number: 1/2 ÷ 1/3 is 3/2', problem: 'Simplify 1/2 ÷ 1/3', lines: ['3/2'], expect: { firstWrong: -1, state: 'complete', answerText: '3/2' } },
+    { id: 'RV76', group: 'fractions', note: 'the problem copied without its parentheses is right work', problem: 'Simplify (5/2) ÷ (1/3)', lines: ['5/2 ÷ 1/3', '5/2 · 3', '15/2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV77', group: 'fractions', note: 'a whole number divided by a fraction: 6 ÷ 2/3 is 9', problem: 'Simplify 6 ÷ 2/3', lines: ['9'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV78', group: 'fractions', note: 'guard: no flip after 3/4 ÷ 2/5 is still the dividing-fractions slip', problem: 'Simplify 3/4 ÷ 2/5', lines: ['3/10'], expect: { firstWrong: 0, state: 'wrong', mistake: 'fraction-divide-flip' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).

@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1383
-  First wrong step found in the right place: 1383/1383 (100%)
-  Finished / unfinished state correct: 1383/1383 (100%)
-  Mistake type detected (where specified): 454/454 (100%)
-  Cases fully passing: 1383/1383 (100%)
+Step cases: 1387
+  First wrong step found in the right place: 1387/1387 (100%)
+  Finished / unfinished state correct: 1387/1387 (100%)
+  Mistake type detected (where specified): 455/455 (100%)
+  Cases fully passing: 1387/1387 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1407,6 +1407,10 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV72 | exponential | guard: a t where 5(0.1)^t is only tiny is not a solution | line 1 | line 1 (wrong) | extra-solution | pass |
 | RV73 | exponential | guard: x = -101.5 does not solve 2^x = 0 | line 1 | line 1 (wrong) | extra-solution | pass |
 | RV74 | exponential | guard: an extra root where both sides are tiny is not accepted | line 1 | line 1 (wrong) | extra-solution | pass |
+| RV75 | fractions | a fraction after ÷ is one number: 1/2 ÷ 1/3 is 3/2 | none | none (complete) |  | pass |
+| RV76 | fractions | the problem copied without its parentheses is right work | none | none (complete) |  | pass |
+| RV77 | fractions | a whole number divided by a fraction: 6 ÷ 2/3 is 9 | none | none (complete) |  | pass |
+| RV78 | fractions | guard: no flip after 3/4 ÷ 2/5 is still the dividing-fractions slip | line 1 | line 1 (wrong) | no-reciprocal | pass |
 
 ## Answer-leak guard
 

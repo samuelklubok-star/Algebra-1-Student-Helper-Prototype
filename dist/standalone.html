@@ -2309,12 +2309,15 @@ StepCheckBoot.add("engine.js", (function () {
     return pre + neg + (Number(w) * f[1] + f[0]) + '/' + f[1];
   }
 
+  var DIV_FRAC = /÷(\s*)(-?\s*(?:\d+(?:\.\d+)?|[a-zA-Z])\s*\/\s*(?:\d+(?:\.\d+)?|[a-zA-Z]))(?![\d.\/(^a-zA-Z])/g;
+  function divFrac(m, sp, f) { return '÷' + sp + '(' + f + ')'; }
   var PM_ASCII = /\+-(?=\s*[\d(√s])/g;
   function pmAscii(m, idx, t) { return /(^|[^<>!]=\s*)$/.test(t.slice(0, idx)) ? '±' : m; }
   function normalize(raw) {
     var s = String(raw == null ? '' : raw);
     s = s.replace(/[−‒–—―﹣－]/g, '-')
       .replace(/[×·∙⋅∗✕✖]/g, '*')
+      .replace(DIV_FRAC, divFrac)
       .replace(/[÷∕]/g, '/')
       .replace(/[≤⩽]/g, '<=')
       .replace(/[≥⩾]/g, '>=')
@@ -6081,7 +6084,7 @@ StepCheckBoot.add("engine.js", (function () {
     var s0 = String(raw == null ? '' : raw), st = { t: s0, from: [], to: [] }, i;
     for (i = 0; i < s0.length; i++) { st.from.push(i); st.to.push(i + 1); }
     var R = function (re, rep) { st = mapReplace(st, re, rep); };
-    R(/[−‒–—―﹣－]/g, '-'); R(/[×·∙⋅∗✕✖]/g, '*'); R(/[÷∕]/g, '/'); R(/[≤⩽]/g, '<='); R(/[≥⩾]/g, '>='); R(/≠/g, '!=');
+    R(/[−‒–—―﹣－]/g, '-'); R(/[×·∙⋅∗✕✖]/g, '*'); R(DIV_FRAC, divFrac); R(/[÷∕]/g, '/'); R(/[≤⩽]/g, '<='); R(/[≥⩾]/g, '>='); R(/≠/g, '!=');
     R(SUP_RUN, superscriptRun);
     st = mapMixed(st, VULGAR_MIXED, vulgarMixed);
     R(/½/g, '(1/2)'); R(/¼/g, '(1/4)'); R(/¾/g, '(3/4)'); R(/⅓/g, '(1/3)'); R(/⅔/g, '(2/3)');
@@ -7340,7 +7343,7 @@ StepCheckBoot.add("engine.js", (function () {
     return { frac: clFrac(num, den), block: block, pre: pre, whole: whole };
   }
   function clTokens(text) {
-    var s = normalizeSymbols(String(text)).replace(/\bpi\b/gi, 'π').replace(/\bsqrt\b/gi, '√').replace(/\s+/g, ' ');
+    var s = normalizeSymbols(String(text)).replace(DIV_FRAC, divFrac).replace(/\bpi\b/gi, 'π').replace(/\bsqrt\b/gi, '√').replace(/\s+/g, ' ');
     var out = [], i = 0, m;
     while (i < s.length) {
       var ch = s.charAt(i), rest = s.slice(i);

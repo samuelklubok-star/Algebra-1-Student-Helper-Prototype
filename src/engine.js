@@ -286,12 +286,18 @@
 
   // "+-" typed for ± (a keyboard with no ± key): only right after "=" or at the start of a line, before a number,
   // "(" or a square root, so "3 + -2" and "x >= +-3" keep their meaning
+  // A fraction written right after ÷ is one number: "1/2 ÷ 1/3" is one half divided by one third, not ((1/2)/1)/3, and
+  // "6 ÷ 2/3" is 6 divided by two thirds. Only a number or a single letter over a number or a single letter, and not
+  // when a digit, ".", "/", "(", "^" or a letter follows it (1/3x, 1/3^2 and 1/f(x) are left as written).
+  var DIV_FRAC = /÷(\s*)(-?\s*(?:\d+(?:\.\d+)?|[a-zA-Z])\s*\/\s*(?:\d+(?:\.\d+)?|[a-zA-Z]))(?![\d.\/(^a-zA-Z])/g;
+  function divFrac(m, sp, f) { return '÷' + sp + '(' + f + ')'; }
   var PM_ASCII = /\+-(?=\s*[\d(√s])/g;
   function pmAscii(m, idx, t) { return /(^|[^<>!]=\s*)$/.test(t.slice(0, idx)) ? '±' : m; }
   function normalize(raw) {
     var s = String(raw == null ? '' : raw);
     s = s.replace(/[−‒–—―﹣－]/g, '-')
       .replace(/[×·∙⋅∗✕✖]/g, '*')
+      .replace(DIV_FRAC, divFrac)   // "1/2 ÷ 1/3": the fraction after ÷ is one number
       .replace(/[÷∕]/g, '/')
       .replace(/[≤⩽]/g, '<=')
       .replace(/[≥⩾]/g, '>=')
@@ -4683,7 +4689,7 @@
     var s0 = String(raw == null ? '' : raw), st = { t: s0, from: [], to: [] }, i;
     for (i = 0; i < s0.length; i++) { st.from.push(i); st.to.push(i + 1); }
     var R = function (re, rep) { st = mapReplace(st, re, rep); };
-    R(/[−‒–—―﹣－]/g, '-'); R(/[×·∙⋅∗✕✖]/g, '*'); R(/[÷∕]/g, '/'); R(/[≤⩽]/g, '<='); R(/[≥⩾]/g, '>='); R(/≠/g, '!=');
+    R(/[−‒–—―﹣－]/g, '-'); R(/[×·∙⋅∗✕✖]/g, '*'); R(DIV_FRAC, divFrac); R(/[÷∕]/g, '/'); R(/[≤⩽]/g, '<='); R(/[≥⩾]/g, '>='); R(/≠/g, '!=');
     R(SUP_RUN, superscriptRun);
     st = mapMixed(st, VULGAR_MIXED, vulgarMixed);   // "1½" becomes "3/2", covering the typed "1½"
     R(/½/g, '(1/2)'); R(/¼/g, '(1/4)'); R(/¾/g, '(3/4)'); R(/⅓/g, '(1/3)'); R(/⅔/g, '(2/3)');
@@ -6117,7 +6123,7 @@
     return { frac: clFrac(num, den), block: block, pre: pre, whole: whole };
   }
   function clTokens(text) {
-    var s = normalizeSymbols(String(text)).replace(/\bpi\b/gi, 'π').replace(/\bsqrt\b/gi, '√').replace(/\s+/g, ' ');
+    var s = normalizeSymbols(String(text)).replace(DIV_FRAC, divFrac).replace(/\bpi\b/gi, 'π').replace(/\bsqrt\b/gi, '√').replace(/\s+/g, ' ');
     var out = [], i = 0, m;
     while (i < s.length) {
       var ch = s.charAt(i), rest = s.slice(i);
