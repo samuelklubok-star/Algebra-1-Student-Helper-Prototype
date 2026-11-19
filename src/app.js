@@ -2005,7 +2005,7 @@
     if (state.topic === 'which') { whichNext(); return; }
     if (state.topic === 'find') return;
     if (state.topic === 'regents') { rgNext(); return; }   // "Regents practice": on to the next question of the set
-    if (state.topic === 'custom') { state.custom = ''; ownReset(); resetWork(['']); renderAll(); return; }
+    if (state.topic === 'custom') { state.custom = ''; ownReset(); resetWork(['']); renderAll(); var own = $('custom-problem'); if (own) own.focus(); return; }   // the focus (and the view) goes back to the problem box
     var list = D.problems.filter(function (p) { return p.topic === state.topic; });
     var idx = list.map(function (p) { return p.id; }).indexOf(state.problemId);
     selectProblem(list[(idx + 1) % list.length].id);

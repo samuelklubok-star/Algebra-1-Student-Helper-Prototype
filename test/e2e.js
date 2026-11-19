@@ -7246,6 +7246,20 @@ async function fixes2026Look(browser) {
     ok('1d-13 explain (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 1d-14: "Try another problem" on "My own problem" puts the focus (and the view) back on the empty problem box
+  const STR = require('../src/strings.js');
+  for (const [lang, opt, keys] of [['en', { mock: true }, false], ['es', { query: '?lang=es', viewport: { width: 320, height: 640 } }, true]]) {
+    const { page, ctx, errors } = await newPage(browser, opt);
+    await ownType(page);
+    await ownSolve(page);
+    const next = page.getByRole('button', { name: STR[lang]['next-problem'], exact: true });
+    if (keys) { await next.focus(); await page.keyboard.press('Enter'); } else await next.click();
+    await page.waitForFunction(() => document.getElementById('custom-problem') && document.getElementById('custom-problem').value === '');
+    const m = await page.evaluate(() => { const r = document.getElementById('custom-problem').getBoundingClientRect(); return { active: document.activeElement && document.activeElement.id, top: r.top, bottom: r.bottom, vh: innerHeight }; });
+    ok('1d-14 own problem (' + lang + (keys ? ', keyboard, 320 px' : '') + '): after "Try another problem" the focus is in the empty problem box, on screen', m.active === 'custom-problem' && m.top >= 0 && m.bottom <= m.vh, JSON.stringify(m));
+    ok('1d-14 own problem (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)
