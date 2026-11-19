@@ -1613,7 +1613,6 @@
       default: return { key: 'err-syntax', params: {} };
     }
   }
-  function errorMessage(L) { var e = errorInfo(L); return msgText(e.key, e.params); }
   // Mark a line unreadable with the reason's message (English text plus key and params).
   function unreadableMsg(r, L, P) { var e = errorInfo(L, P); return withMsg(r, e.key, e.params); }
 
@@ -8277,7 +8276,6 @@
     });
     return { runs: runs, ambiguous: ambiguous };
   }
-  function dlMedian(a) { return clMedianOf(a); }
   function dlModes(a) {
     var cnt = {}, most = 0, keys = [];
     a.forEach(function (v) { var k = String(v); if (!cnt[k]) { cnt[k] = 0; keys.push(v); } cnt[k]++; if (cnt[k] > most) most = cnt[k]; });
@@ -10312,11 +10310,6 @@
     var lp = fnLineParts(P, raw);
     return lp.parts && lp.parts.length ? normalize(lp.parts[lp.parts.length - 1]) : null;
   }
-  function funcLines(P, lines) {
-    var out = [];
-    (lines || []).forEach(function (t) { if (!P || !P.inner) return; var lp = fnLineParts(P, t); if (lp.parts) out = out.concat(lp.parts); });
-    return out;
-  }
   // shift-direction: for g(x) = f(x ± c), a part equal to f(x ∓ c), written with the shift (x ∓ c) or as the first line.
   // A first line that only matches by value is not tagged when the plain problem names the slip distribute-negative:
   // for a rule like 36 − 2x, distributing −2 over (x − 2) with the sign slipped gives f(x + 2) too, and the student
@@ -11221,7 +11214,6 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     var s = flat.replace(/([.?!])\s+(?=\S)/g, '$1\u0001');
     return s.split('\u0001').map(function (x) { return x.trim().replace(/[.?!]+$/, '').trim(); }).filter(Boolean);
   }
-  function grCut(s, re) { return String(s).replace(re, '').trim(); }
   // a list of items "A and B", "A; B", "A, B", "A junto con B" (top level only)
   function grList(s) {
     var parts = [];
@@ -12060,12 +12052,6 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     try { S0 = describeSet(L, L.vars[0]); } catch (e2) { S0 = null; }
     if (!S0) return null;
     return { v: L.vars[0], set: S0 };
-  }
-  // two sorted lists of numbers are the same (grClose, so a rounded problem's numbers may be rounded)
-  function grSameVals(A, B) {
-    if (A.length !== B.length) return false;
-    for (var i = 0; i < A.length; i++) if (!grClose(A[i], B[i])) return false;
-    return true;
   }
   function grTag(list, tag) { if (list.indexOf(tag) < 0) list.push(tag); return list; }
 
@@ -13042,7 +13028,6 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     interpretShow: interpretShow,
     check: check,
     funcLine: funcLine,
-    funcLines: funcLines,
     // a graph phrase ("left 7", "shifted 2 units to the left") in one language's words ("izquierda 7"), or null
     funcPhrase: function (text, lang) { var g = fnPhrase(text); return g ? fnEffectText(g, lang) : null; },
     // graphs (extension 6, Part 4): a graph answer line in one language's words ("dashed line …, shaded above" /
@@ -13051,14 +13036,10 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     // data lists (extension 13): a data answer line in one language's words ("median = 5" / "mediana = 5"), or null
     dataPhrase: dataPhrase,
     graphKey: function (P) { return P && P.ok && P.kind === 'graph' ? grKey(P) : null; },
-    describeSet: describeSet,
-    sameSet: sameSet,
     sameExpr: sameExpr,
     leakCheck: leakCheck,
     verifyExample: verifyExample,
     fmtNum: fmtNum,
-    polyToString: polyToString,
-    errorMessage: errorMessage,
     messages: MESSAGES,
     fillMessage: fillMessage,
     literalNext: literalNext,

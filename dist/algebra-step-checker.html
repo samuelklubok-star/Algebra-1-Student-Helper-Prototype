@@ -3547,7 +3547,6 @@ StepCheckBoot.add("engine.js", (function () {
       default: return { key: 'err-syntax', params: {} };
     }
   }
-  function errorMessage(L) { var e = errorInfo(L); return msgText(e.key, e.params); }
   function unreadableMsg(r, L, P) { var e = errorInfo(L, P); return withMsg(r, e.key, e.params); }
 
 
@@ -9192,7 +9191,6 @@ StepCheckBoot.add("engine.js", (function () {
     });
     return { runs: runs, ambiguous: ambiguous };
   }
-  function dlMedian(a) { return clMedianOf(a); }
   function dlModes(a) {
     var cnt = {}, most = 0, keys = [];
     a.forEach(function (v) { var k = String(v); if (!cnt[k]) { cnt[k] = 0; keys.push(v); } cnt[k]++; if (cnt[k] > most) most = cnt[k]; });
@@ -10999,11 +10997,6 @@ StepCheckBoot.add("engine.js", (function () {
     var lp = fnLineParts(P, raw);
     return lp.parts && lp.parts.length ? normalize(lp.parts[lp.parts.length - 1]) : null;
   }
-  function funcLines(P, lines) {
-    var out = [];
-    (lines || []).forEach(function (t) { if (!P || !P.inner) return; var lp = fnLineParts(P, t); if (lp.parts) out = out.concat(lp.parts); });
-    return out;
-  }
   function fnShiftSlip(P, partText, first, innerTags) {
     var sh = P.shape;
     if (!sh || sh.kind !== 'horizontal' || !sh.k || P.mode !== 'write') return false;
@@ -11786,7 +11779,6 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     var s = flat.replace(/([.?!])\s+(?=\S)/g, '$1\u0001');
     return s.split('\u0001').map(function (x) { return x.trim().replace(/[.?!]+$/, '').trim(); }).filter(Boolean);
   }
-  function grCut(s, re) { return String(s).replace(re, '').trim(); }
   function grList(s) {
     var parts = [];
     grSplitTop(s.replace(/\s+(?:and|junto con|together with)\s+/g, ';'), ';').forEach(function (p) { grSplitTop(p, ',').forEach(function (q) { parts.push(q); }); });
@@ -12557,11 +12549,6 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     try { S0 = describeSet(L, L.vars[0]); } catch (e2) { S0 = null; }
     if (!S0) return null;
     return { v: L.vars[0], set: S0 };
-  }
-  function grSameVals(A, B) {
-    if (A.length !== B.length) return false;
-    for (var i = 0; i < A.length; i++) if (!grClose(A[i], B[i])) return false;
-    return true;
   }
   function grTag(list, tag) { if (list.indexOf(tag) < 0) list.push(tag); return list; }
 
@@ -13475,19 +13462,14 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     interpretShow: interpretShow,
     check: check,
     funcLine: funcLine,
-    funcLines: funcLines,
     funcPhrase: function (text, lang) { var g = fnPhrase(text); return g ? fnEffectText(g, lang) : null; },
     graphPhrase: graphPhrase,
     dataPhrase: dataPhrase,
     graphKey: function (P) { return P && P.ok && P.kind === 'graph' ? grKey(P) : null; },
-    describeSet: describeSet,
-    sameSet: sameSet,
     sameExpr: sameExpr,
     leakCheck: leakCheck,
     verifyExample: verifyExample,
     fmtNum: fmtNum,
-    polyToString: polyToString,
-    errorMessage: errorMessage,
     messages: MESSAGES,
     fillMessage: fillMessage,
     literalNext: literalNext,
