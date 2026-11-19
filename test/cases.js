@@ -1553,6 +1553,11 @@ module.exports = {
     { id: 'RV84', group: 'system', note: 'y found in a chain: y = 2(2) + 1 = 5 counts as y found', problem: 'Solve y = 2x + 1 and y = -x + 7', lines: ['2x + 1 = -x + 7', '3x = 6', 'x = 2', 'y = 2(2) + 1 = 5'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV85', group: 'system', note: 'y found in a chain after substitution: y = 6 - 4 = 2', problem: 'Solve 3x + 2y = 16 and x + y = 6', lines: ['y = 6 - x', '3x + 2(6 - x) = 16', 'x = 4', 'y = 6 - 4 = 2'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV86', group: 'system', note: 'guard: a false chain is still a wrong line', problem: 'Solve y = 2x + 1 and y = -x + 7', lines: ['2x + 1 = -x + 7', '3x = 6', 'x = 2', 'y = 2(2) + 1 = 4'], expect: { firstWrong: 3, state: 'wrong' } },
+    { id: 'RV87', group: 'word', note: 'a unit word after the answer gets the plain words message, not powers', problem: '25 + 8w = 89', opts: { word: true }, lines: ['25 + 8w = 89', '8w = 64', 'w = 8 weeks'], expect: { firstWrong: -1, firstUnreadable: 2, state: 'unreadable', lineMessageKey: 'err-word' } },
+    { id: 'RV88', group: 'linear', note: 'a short unit or a note in words gets the plain words message', problem: 'Solve 3x - 7 = 11', lines: ['3x = 18', 'x = 6 (divide by 3)'], expect: { firstWrong: -1, firstUnreadable: 1, state: 'unreadable', lineMessageKey: 'err-word' } },
+    { id: 'RV89', group: 'linear', note: 'a two-letter unit (cm) is a word', problem: 'Solve 3x - 7 = 11', lines: ['3x = 18', 'x = 6 cm'], expect: { firstWrong: -1, firstUnreadable: 1, state: 'unreadable', lineMessageKey: 'err-word' } },
+    { id: 'RV90', group: 'numeric', note: 'a unit on a number-only problem never names a letter the problem lacks', problem: 'Simplify 2.2 ÷ 3. Round to the nearest hundredth.', lines: ['0.73 m'], expect: { firstWrong: -1, firstUnreadable: 0, state: 'unreadable', lineMessageKey: 'err-word' } },
+    { id: 'RV91', group: 'linear', note: 'guard: two letters side by side keep the powers and * message', problem: 'Solve 3x - 7 = 11', lines: ['3x = 18', 'x = 6ab'], expect: { firstWrong: -1, firstUnreadable: 1, state: 'unreadable', lineMessageKey: 'err-symbol' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).

@@ -1246,6 +1246,7 @@
     'problem-system-nonlinear': 'This prototype checks systems of two straight-line equations, like y = 2x + 1 and x + y = 7.',
     'err-symbol-power': 'Did you mean {s}? Use ^ for powers.',
     'err-symbol': 'Use ^ for powers (x^2) and put a * between two letters.',
+    'err-word': 'Leave out words and units like cm or weeks, and keep just the math.',
     'err-system-ineq': 'In a system, write each line as an equation with =.',
     'err-system-nonlinear': 'In a system, each line should be a straight-line equation, like 2x + y = 7.',
     'err-variable': 'Use the same letter as the problem ({v}).',
@@ -1446,14 +1447,23 @@
 
   // ------------------------------------------------------------- messages
 
-  function errorInfo(L) {
+  // A run of three or more letters ("weeks", "because", "divide"), or a short unit, is a word, not two letters
+  // multiplied: it gets err-word. Two letters that are no unit ("ab") keep err-symbol.
+  var UNIT_WORDS = { cm: 1, mm: 1, km: 1, ft: 1, yd: 1, mi: 1, kg: 1, lb: 1, oz: 1, hr: 1, ml: 1 };
+  function isWordSymbol(sym) { return !!sym && (/^[a-z]{3,}$/.test(sym) || UNIT_WORDS[sym] === 1); }
+  // P (optional): on a number-only problem with no letter of its own (P.numeric, not Evaluate) a letter is a unit
+  // or a word ("0.73 m"), so it gets err-word and never names a letter the problem doesn't have.
+  function errorInfo(L, P) {
     switch (L.error) {
       case 'symbol':
         if (L.symbol && /^[a-z][0-9]+$/.test(L.symbol)) return { key: 'err-symbol-power', params: { s: L.symbol[0] + '^' + L.symbol.slice(1) } };
+        if (isWordSymbol(L.symbol)) return { key: 'err-word', params: {} };
         return { key: 'err-symbol', params: {} };
       case 'system-ineq': return { key: 'err-system-ineq', params: {} };
       case 'system-nonlinear': return { key: 'err-system-nonlinear', params: {} };
-      case 'variable': return { key: 'err-variable', params: { v: L.expected } };
+      case 'variable':
+        if (P && P.numeric && !P.evaluate) return { key: 'err-word', params: {} };
+        return { key: 'err-variable', params: { v: L.expected } };
       case 'many-vars': return { key: 'err-many-vars', params: { v: L.expected || 'x' } };
       case 'neq': case 'chain': case 'mixed': case 'one-side': case 'pm': case 'empty-side': case 'function': case 'operator':
         return { key: 'err-' + L.error, params: {} };
@@ -1462,7 +1472,7 @@
   }
   function errorMessage(L) { var e = errorInfo(L); return msgText(e.key, e.params); }
   // Mark a line unreadable with the reason's message (English text plus key and params).
-  function unreadableMsg(r, L) { var e = errorInfo(L); return withMsg(r, e.key, e.params); }
+  function unreadableMsg(r, L, P) { var e = errorInfo(L, P); return withMsg(r, e.key, e.params); }
 
 
   // ------------------------------------------------------------- judging
@@ -3875,7 +3885,7 @@
         firstWrong = i; stopped = true; continue;
       }
       if (L.error) {
-        r.status = 'unreadable'; r.reason = L.error; unreadableMsg(r, L);
+        r.status = 'unreadable'; r.reason = L.error; unreadableMsg(r, L, P);
         firstUnreadable = i; stopped = true; continue;
       }
       r.normalized = L.normalized;

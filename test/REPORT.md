@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1395
-  First wrong step found in the right place: 1395/1395 (100%)
-  Finished / unfinished state correct: 1395/1395 (100%)
+Step cases: 1400
+  First wrong step found in the right place: 1400/1400 (100%)
+  Finished / unfinished state correct: 1400/1400 (100%)
   Mistake type detected (where specified): 458/458 (100%)
-  Cases fully passing: 1395/1395 (100%)
+  Cases fully passing: 1400/1400 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1419,6 +1419,11 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV84 | system | y found in a chain: y = 2(2) + 1 = 5 counts as y found | none | none (complete) |  | pass |
 | RV85 | system | y found in a chain after substitution: y = 6 - 4 = 2 | none | none (complete) |  | pass |
 | RV86 | system | guard: a false chain is still a wrong line | line 4 | line 4 (wrong) |  | pass |
+| RV87 | word | a unit word after the answer gets the plain words message, not powers | unreadable line 3 | unreadable line 3 (unreadable) |  | pass |
+| RV88 | linear | a short unit or a note in words gets the plain words message | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
+| RV89 | linear | a two-letter unit (cm) is a word | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
+| RV90 | numeric | a unit on a number-only problem never names a letter the problem lacks | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| RV91 | linear | guard: two letters side by side keep the powers and * message | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
 
 ## Answer-leak guard
 

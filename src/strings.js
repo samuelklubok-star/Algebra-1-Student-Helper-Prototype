@@ -2678,6 +2678,7 @@
       'problem-system-nonlinear': 'Este prototipo revisa sistemas de dos ecuaciones de rectas, como y = 2x + 1, x + y = 7.',
       'err-symbol-power': '¿Quisiste decir {s}? Usa ^ para las potencias.',
       'err-symbol': 'Usa ^ para las potencias (x^2) y pon un * entre dos letras.',
+      'err-word': 'Quita las palabras y las unidades como cm o semanas, y deja solo la cuenta.',
       'err-system-ineq': 'En un sistema, escribe cada línea como una ecuación con =.',
       'err-system-nonlinear': 'En un sistema, cada línea debe ser la ecuación de una recta, como 2x + y = 7.',
       'err-variable': 'Usa la misma letra que el problema ({v}).',
