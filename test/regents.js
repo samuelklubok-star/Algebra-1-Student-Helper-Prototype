@@ -418,6 +418,14 @@ ok(/^rg-msg-answer-only /.test(msg(TWO, ['x = 4'])), 'the answer with no work');
 ok(/^rg-msg-step /.test(msg(FOUR, ['0 = 2x² − 6x − 20'])) && /^rg-msg-none /.test(msg(TWO, ['2x + 12 = 20'])), 'correct so far: what it would earn, or "keep going"');
 ok(/^rg-msg-step-fix /.test(msg(SQ, ['x² + 4x = 5', 'x² + 4x + 4 = 9', '(x + 2)² = 9', 'x + 2 = 3', 'x = 5'])), 'a step reached, then a flagged line');
 ok(/^rg-msg-teacher /.test(msg(SYS, ['x + 2x = 6', '2x = 6', 'x = 3', 'y = 6'])) && /^rg-after-teacher /.test(msg(SYS, ['x + 2x = 6', '2x = 6', 'x = 3', 'y = 6'], 'after')), 'the teacher-would-decide line');
+// review finding 4c-10: a flagged line with nothing written after it never speaks of "the rest"
+{
+  const R1 = require(poolPath).items.find((x) => x.id === 'rg-2-w2-correlation-1'), l1 = [R1.solution[0].replace('−', '')];
+  const m1 = RG.message(cr(R1, l1));
+  ok(m1 && m1.key === 'rg-msg-teacher-alone' && m1.params.n === 1 && /^rg-after-teacher /.test(msg(R1, l1, 'after')), `one flagged line and nothing after it: "a teacher would decide the credit", not "for the rest" (${m1 && m1.key})`);
+  const STR = require('../src/strings.js');
+  ok(STR.en['rg-msg-teacher-alone'] && !/rest/.test(STR.en['rg-msg-teacher-alone']) && STR.es['rg-msg-teacher-alone'] && !/resto/.test(STR.es['rg-msg-teacher-alone']), 'the lone-line sentence in English and Spanish');
+}
 ok(msg(TWO, ['5x − 3x + 12 = 20', '2x + 12 = = 20']) === null, 'an unreadable line: no credit sentence (the page says how to fix the line)');
 ok(/^rg-after-full /.test(msg(TWO, TWO.solution, 'after')) && /^rg-after-likely /.test(msg(TWO, ['x = 4'], 'after')), 'looking back: full, or what it would likely earn');
 {

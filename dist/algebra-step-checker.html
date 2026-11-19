@@ -16278,6 +16278,7 @@ StepCheckBoot.add("strings.js", (function () {
       'rg-msg-step-fix': 'On the Regents, your work before line {n} would earn {earned} of {of} credits. Fix line {n} to earn more.',
       'rg-msg-none': 'Keep going. On the Regents, each correct step can earn credit.',
       'rg-msg-teacher': 'Line {n} has a slip. On the Regents, a teacher would decide the credit for the rest.',
+      'rg-msg-teacher-alone': 'Line {n} has a slip. On the Regents, a teacher would decide the credit.',
       'rg-msg-teacher-checks-one': 'Your teacher checks this: {what}. Write it on paper; it is worth 1 more credit.',
       'rg-msg-teacher-checks': 'Your teacher checks this: {what}. Write it on paper; it is worth {n} more credits.',
       'rg-line-teacher': 'This line is for your teacher to read.',
@@ -16360,6 +16361,7 @@ StepCheckBoot.add("strings.js", (function () {
       'rg-msg-step-fix': 'En el Regents, tu trabajo antes de la línea {n} ganaría {earned} de {of} créditos. Arregla la línea {n} para ganar más.',
       'rg-msg-none': 'Sigue. En el Regents, cada paso correcto puede ganar crédito.',
       'rg-msg-teacher': 'La línea {n} tiene un desliz. En el Regents, un maestro decidiría el crédito del resto.',
+      'rg-msg-teacher-alone': 'La línea {n} tiene un desliz. En el Regents, un maestro decidiría el crédito.',
       'rg-msg-teacher-checks-one': 'Tu maestro revisa esto: {what}. Va en papel; vale 1 crédito más.',
       'rg-msg-teacher-checks': 'Tu maestro revisa esto: {what}. Va en papel; vale {n} créditos más.',
       'rg-line-teacher': 'Esta línea es para que la lea tu maestro.',
@@ -28912,6 +28914,7 @@ StepCheckBoot.add("regents.js", (function () {
     if (fin === null) {
       if (step) return end('step', 0);
       out.decide = 'teacher'; out.key = 'teacher'; out.earned = 0;
+      if (last === k) out.alone = true;
       return out;
     }
     if (!fin) return end(floor ? 'step' : 'none', 0);
@@ -28961,7 +28964,7 @@ StepCheckBoot.add("regents.js", (function () {
     var C = cfg(opts && opts.config), after = !!(opts && opts.when === 'after');
     var p = { earned: res.earned, of: res.of, n: res.line, all: res.of };
     if (res.key === 'unreadable') return null;
-    if (res.key === 'teacher') return { key: after ? 'rg-after-teacher' : 'rg-msg-teacher', params: p };
+    if (res.key === 'teacher') return { key: after ? 'rg-after-teacher' : res.alone ? 'rg-msg-teacher-alone' : 'rg-msg-teacher', params: p };
     if (res.key === 'full' && !after && isInt(res.after)) return { key: 'rg-msg-full-above', params: { earned: res.earned, of: res.of, n: res.after, all: res.of } };
     if (res.key === 'full') return { key: after ? 'rg-after-full' : 'rg-msg-full', params: p };
     if (after) {
