@@ -226,7 +226,7 @@ To check that it really is using your key, ask for a hint and look at the server
 
 ### What it logs and keeps
 
-Nothing a student types or uploads is stored or logged. Each request logs one line with its path (class codes replaced by `:code`), task, model, status and duration. Client addresses are kept in memory only for the rate limits and dropped when their window ends. Photos and prompts go to Anthropic's API to produce the answer, as they do in the Artifact version. The only thing the server keeps is class totals (next section). Before real students use a hosted copy, the school needs a data-privacy agreement under NY Education Law 2-d (see Privacy below).
+Nothing a student types or uploads is stored or logged. Each request logs one line with its path (class codes replaced by `:code`, a path the server doesn't know by `(unknown)`), task, model, status and duration. Client addresses are kept in memory only for the rate limits and dropped when their window ends. Photos and prompts go to Anthropic's API to produce the answer, as they do in the Artifact version. The only thing the server keeps is class totals (next section). Before real students use a hosted copy, the school needs a data-privacy agreement under NY Education Law 2-d (see Privacy below).
 
 ## Checking the AI coach
 

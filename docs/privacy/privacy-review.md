@@ -293,7 +293,7 @@ only when pressed; the page asks nothing of that site by itself.
 
 ## Logs
 
-Each request logs one line: the path (with any class code replaced by `:code`), the status and the time it took. Logs hold no class codes, keys, counts, student text or IP addresses.
+Each request logs one line: the path (with any class code replaced by `:code`, and a path the server doesn't know as `(unknown)`, never as typed), the status and the time it took. Since the November 2026 review (finding 14c-4) every answer has its line, the status request and refused methods included, with the status it was answered with. Logs hold no class codes, keys, counts, student text or IP addresses.
 
 A request that fails inside the server (November 2026 review, finding 7-4) logs the same line with status 500: never
 the error's message or stack, which could hold a student's words. A rejection nothing caught logs one line with the

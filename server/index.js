@@ -18,7 +18,7 @@
  *   DELETE /api/class/:code          delete the class and all its totals (same header)
  *
  * Privacy: nothing a student writes or uploads is stored or logged. Each request logs only its path
- * (with any class code replaced by :code), task, model, status and duration. Client IP addresses are held
+ * (with any class code replaced by :code, a path it doesn't know by "(unknown)"), task, model, status and duration. Client IP addresses are held
  * in memory for the rate limits and dropped when their window ends. Class totals are counts only; see
  * docs/privacy/privacy-review.md.
  *
@@ -203,7 +203,7 @@ function createServer(options) {
     return !!m && (m[1] === undefined || parseFloat(m[1]) > 0);
   });
   function servePage(req, res, file, headers, done) {
-    if (req.method !== 'GET' && req.method !== 'HEAD') { send(res, 405, { error: 'method_not_allowed' }); return; }
+    if (req.method !== 'GET' && req.method !== 'HEAD') { send(res, 405, { error: 'method_not_allowed' }); done(405); return; }
     fs.readFile(file, (err, html) => {
       if (err) { send(res, 500, { error: 'page_missing', hint: 'Run npm run build first.' }); done(500); return; }
       const head = Object.assign({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', vary: 'accept-encoding' }, headers);
@@ -222,7 +222,7 @@ function createServer(options) {
   // The class routes. Errors use the same { error: code } shape as the coach.
   async function classRoute(req, res, url, done) {
     const m = /^\/api\/class(?:\/([^/]+))?(\/totals)?$/.exec(url);
-    if (!m) { send(res, 404, { error: 'not_found' }); return; }
+    if (!m) { send(res, 404, { error: 'not_found' }); done(404, null, null, true); return; }
     const ip = clientIp(req);
     if (!m[1]) {                                             // POST /api/class: a new class
       if (req.method !== 'POST') { send(res, 405, { error: 'method_not_allowed' }); done(405); return; }
@@ -301,7 +301,8 @@ function createServer(options) {
     const url = (req.url || '/').split('?')[0];
     // Log the route, not the class code in it: the log should not become a record of a class's activity.
     const logPath = /^\/api\/class\/(?!event$)[^/]+/.test(url) ? url.replace(/^\/api\/class\/[^/]+/, '/api/class/:code') : url;
-    const done = (status, task, model) => log({ time: new Date(start).toISOString(), path: logPath, task: task || null, model: model || null, status, ms: now() - start });
+    // Every answer gets one line. A path the server doesn't know is logged as "(unknown)", never as the client typed it.
+    const done = (status, task, model, unknown) => log({ time: new Date(start).toISOString(), path: unknown ? '(unknown)' : logPath, task: task || null, model: model || null, status, ms: now() - start });
 
     // Anything thrown in a route is one 500 and the usual log line (route and status, never the error's message,
     // which could hold a student's words); an unhandled rejection here would end the server for every student.
@@ -331,18 +332,18 @@ function createServer(options) {
     }
 
     if (url === '/api/coach/status') {
-      if (req.method !== 'GET') { send(res, 405, { error: 'method_not_allowed' }); return; }
+      if (req.method !== 'GET') { send(res, 405, { error: 'method_not_allowed' }); done(405); return; }
       send(res, 200, { ok: true, configured: !!client, limits: { images: { mediaTypes: MEDIA_TYPES, maxBytes: MAX_IMAGE_BYTES } }, classes: classes ? { retentionDays: RETENTION_DAYS } : false });
-      return;
+      done(200); return;
     }
 
     if (url === '/api/class' || url.indexOf('/api/class/') === 0) {
-      if (!classes) { send(res, 404, { error: 'not_found' }); return; }
+      if (!classes) { send(res, 404, { error: 'not_found' }); done(404); return; }
       await classRoute(req, res, url, done);
       return;
     }
 
-    if (url !== '/api/coach') { send(res, 404, { error: 'not_found' }); return; }
+    if (url !== '/api/coach') { send(res, 404, { error: 'not_found' }); done(404, null, null, true); return; }
     if (req.method !== 'POST') { send(res, 405, { error: 'method_not_allowed' }); done(405); return; }
     if (!client) { send(res, 503, { error: 'not_configured' }); done(503); return; }
 
@@ -355,7 +356,7 @@ function createServer(options) {
       send(res, big ? 413 : 400, { error: big ? 'too_large' : 'bad_request' }); done(big ? 413 : 400); return;
     }
     const bad = validate(body);
-    if (bad) { send(res, bad === 'prompt_too_long' ? 413 : 400, { error: bad }); done(400, body && TASKS[body.task] ? body.task : null); return; }
+    if (bad) { const status = bad === 'prompt_too_long' ? 413 : 400; send(res, status, { error: bad }); done(status, body && TASKS[body.task] ? body.task : null); return; }
 
     const out = await coach(body);
     send(res, out.status, out.body);

@@ -169,6 +169,28 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
     ok('body that is not JSON: 400', (await post(base, null, '{nope')).status === 400);
     ok('body over 8 MB: 413', (await post(base, null, '"' + 'a'.repeat(9 * 1024 * 1024) + '"')).status === 413);
   });
+  // Every answer gets its log line, with the status it was answered with (review 14c-4)
+  await withServer({ client: mockClient() }, async (base, logs) => {
+    const last = () => logs[logs.length - 1] || {};
+    await post(base, { task: 'hint', prompt: 'x'.repeat(12001) });
+    ok('log: a prompt too long is logged as 413 with its task', last().status === 413 && last().task === 'hint', last());
+    await post(base, { task: 'hint' });
+    ok('log: a missing prompt is logged as 400', last().status === 400, last());
+    let n = logs.length;
+    ok('log: POST / is 405 and logged', (await fetch(base + '/', { method: 'POST' })).status === 405 && logs.length === n + 1 && last().status === 405 && last().path === '/', last());
+    n = logs.length;
+    ok('log: HEAD /api/coach/status is 405 and logged', (await fetch(base + '/api/coach/status', { method: 'HEAD' })).status === 405 && logs.length === n + 1 && last().status === 405, last());
+    n = logs.length;
+    ok('log: GET /api/coach/status is logged', (await fetch(base + '/api/coach/status')).status === 200 && logs.length === n + 1 && last().status === 200 && last().path === '/api/coach/status', last());
+    n = logs.length;
+    ok('log: an unknown path is 404 and logged without the path the client typed', (await fetch(base + '/my-secret-words')).status === 404 && logs.length === n + 1 && last().status === 404 && !JSON.stringify(last()).includes('secret'), last());
+    n = logs.length;
+    ok('log: a class route that does not exist is 404 and logged', (await fetch(base + '/api/class/a/b/c')).status === 404 && logs.length === n + 1 && last().status === 404, last());
+  });
+  await withServer({ client: mockClient(), classes: false }, async (base, logs) => {
+    const n = logs.length;
+    ok('log: class routes with classes off are 404 and logged', (await fetch(base + '/api/class', { method: 'POST' })).status === 404 && logs.length === n + 1 && logs[n].status === 404, logs);
+  });
 
   // ---------------------------------------------------------------- what comes back from the API
   {
