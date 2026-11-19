@@ -19093,8 +19093,8 @@ StepCheckBoot.add("tree-explorer.js", (function () {
       var t = doc.getElementById('te-panel-title');
       if (t) t.focus();
     }
-    function closePanel() {
-      var back = st.opener;
+    function closePanel(o) {
+      var back = st.opener, quiet = !!(o && o.quiet);
       st.panel = null;
       st.demo = false;
       els.panel.hidden = true;
@@ -19102,9 +19102,11 @@ StepCheckBoot.add("tree-explorer.js", (function () {
       buildBar();
       if (student) {
         var hh = st.view === 'branch' && st.unit ? '#branch-' + st.unit : '#map';
-        pushHash(hh); st.shownHash = hh; rootEl.setAttribute('data-shown', hh);
+        if (!quiet) pushHash(hh);
+        st.shownHash = hh; rootEl.setAttribute('data-shown', hh);
         if (opts.onSelect) opts.onSelect(null);
       }
+      if (quiet) return;
       if (!focusKey(back) && !(st.skill && focusKey('skill-' + st.skill))) els.view.focus();
     }
     function studentPanel() {
@@ -19454,7 +19456,7 @@ StepCheckBoot.add("tree-explorer.js", (function () {
         if (b && b.scrollIntoView) b.scrollIntoView({ block: (o && o.block) || 'nearest' });
         return focusKey('skill-' + id, true);
       },
-      close: function () { if (st.panel) closePanel(); },
+      close: function (o) { if (st.panel) closePanel(o); },
       pick: function (p) { st.pick = p && typeof p.onPick === 'function' ? p : null; redraw(); },
       shown: function () { return st.shownHash; },
       setModel: function (M2, lang2) { M = M2; C = M.C; M.api = API; lang = lang2 === 'es' ? 'es' : 'en'; buildBar(); redraw(); }
@@ -37038,6 +37040,7 @@ StepCheckBoot.add("app.js", (function () {
   function showView(name, focusTab, fromTree) {
     if (!treeReady()) name = 'practice';
     var was = tree.view;
+    if (was === 'tree' && name !== 'tree' && tree.x) tree.x.close({ quiet: true });
     raCancel();
     glClose(false);
     tree.view = name;

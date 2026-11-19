@@ -4037,8 +4037,10 @@ html:has(.te-page) { scrollbar-gutter: stable; }
       var t = doc.getElementById('te-panel-title');
       if (t) t.focus();
     }
-    function closePanel() {
-      var back = st.opener;
+    // o.quiet (the page leaves the tree tab): no new history entry and no focus move; the tree's view lets the skill go,
+    // so the tab comes back with the drawer closed, while Back to the skill's own link still opens it
+    function closePanel(o) {
+      var back = st.opener, quiet = !!(o && o.quiet);
       st.panel = null;
       st.demo = false;
       els.panel.hidden = true;
@@ -4047,9 +4049,11 @@ html:has(.te-page) { scrollbar-gutter: stable; }
       if (student) {
         // the address follows: the region stays, the skill is let go
         var hh = st.view === 'branch' && st.unit ? '#branch-' + st.unit : '#map';
-        pushHash(hh); st.shownHash = hh; rootEl.setAttribute('data-shown', hh);
+        if (!quiet) pushHash(hh);
+        st.shownHash = hh; rootEl.setAttribute('data-shown', hh);
         if (opts.onSelect) opts.onSelect(null);
       }
+      if (quiet) return;
       if (!focusKey(back) && !(st.skill && focusKey('skill-' + st.skill))) els.view.focus();
     }
     // student mode: the drawer holds the page's own panel for the skill (#tree-details, filled by opts.details), then
@@ -4416,7 +4420,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
         if (b && b.scrollIntoView) b.scrollIntoView({ block: (o && o.block) || 'nearest' });
         return focusKey('skill-' + id, true);
       },
-      close: function () { if (st.panel) closePanel(); },
+      close: function (o) { if (st.panel) closePanel(o); },
       pick: function (p) { st.pick = p && typeof p.onPick === 'function' ? p : null; redraw(); },
       shown: function () { return st.shownHash; },
       setModel: function (M2, lang2) { M = M2; C = M.C; M.api = API; lang = lang2 === 'es' ? 'es' : 'en'; buildBar(); redraw(); }

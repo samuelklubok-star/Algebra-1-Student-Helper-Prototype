@@ -8941,6 +8941,9 @@
   function showView(name, focusTab, fromTree) {
     if (!treeReady()) name = 'practice';
     var was = tree.view;
+    // leaving the tree tab closes the skill's drawer (on a phone a fixed sheet that would cover the check-up's buttons
+    // when the tab comes back); quietly: no history entry, no focus move
+    if (was === 'tree' && name !== 'tree' && tree.x) tree.x.close({ quiet: true });
     raCancel();   // "Read aloud" stops when the tab switches
     glClose(false);   // a math word's open card closes too
     tree.view = name;

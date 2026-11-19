@@ -7013,6 +7013,47 @@ async function fixes2026Look(browser) {
     ok('fix 1a-1 (' + vp.width + 'x' + vp.height + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 1a-2: the skill drawer (a fixed sheet on phones) closes when the student leaves the tree tab, so it never covers
+  // the check-up's buttons when the tree tab comes back; Back to the skill's own link still opens it
+  for (const vp of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { width: 740, height: 360 }]) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: vp, mode: 'quick' });
+    await treeOpen(page, 'found-integer-add-sub');
+    const before = await page.evaluate(() => !document.getElementById('te-panel').hidden);
+    await page.click('#tree-details .tree-practice');
+    await page.waitForFunction(() => !document.getElementById('view-practice').hidden);
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.click('#ss-checkup');
+    await page.waitForFunction(() => !document.getElementById('view-tree').hidden && document.querySelectorAll('#tree-diag button').length > 0);
+    const v = await page.evaluate(() => {
+      const panel = document.getElementById('te-panel'), out = [];
+      document.querySelectorAll('#tree-diag button').forEach((b) => {
+        b.scrollIntoView({ block: 'center' });
+        const r = b.getBoundingClientRect(); if (!r.width) return;
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        out.push({ t: b.textContent.trim().slice(0, 20), covered: !!(hit && panel.contains(hit)), own: !!(hit && (hit === b || b.contains(hit))) });
+      });
+      return { panelHidden: panel.hidden, hash: location.hash, buttons: out, sideways: document.documentElement.scrollWidth > innerWidth };
+    });
+    ok('fix 1a-2 (' + vp.width + 'x' + vp.height + '): the drawer was open, and after "Practice this skill" and the check-up it is closed; no check-up button is under it', before && v.panelHidden && v.buttons.length >= 3 && v.buttons.every((b) => !b.covered && b.own) && !/#skill-/.test(v.hash) && !v.sideways, JSON.stringify(v));
+    ok('fix 1a-2 (' + vp.width + 'x' + vp.height + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    // the tab itself: open a skill, go to Practice by the tab, come back by the tab: no drawer; Back twice: the skill's link opens it again
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: { width: 320, height: 568 } });
+    await treeOpen(page, 'found-integer-add-sub');
+    await page.click('#view-tab-practice');
+    await page.click('#view-tab-tree');
+    await page.waitForFunction(() => !document.getElementById('view-tree').hidden);
+    const v1 = await page.evaluate(() => ({ panelHidden: document.getElementById('te-panel').hidden, hash: location.hash }));
+    ok('fix 1a-2: Practice and back by the tabs: the drawer stays closed and the address names no skill', v1.panelHidden && !/#skill-/.test(v1.hash), JSON.stringify(v1));
+    await page.goBack(); await page.goBack();
+    await page.waitForFunction(() => !document.getElementById('view-tree').hidden && location.hash === '#skill-found-integer-add-sub' && !document.getElementById('te-panel').hidden).catch(() => {});
+    const v2 = await page.evaluate(() => ({ tree: !document.getElementById('view-tree').hidden, panelOpen: !document.getElementById('te-panel').hidden, hash: location.hash }));
+    ok('fix 1a-2: Back to the skill\'s link opens its drawer again, as before', v2.tree && v2.panelOpen && v2.hash === '#skill-found-integer-add-sub', JSON.stringify(v2));
+    ok('fix 1a-2: no page errors (tabs)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)
