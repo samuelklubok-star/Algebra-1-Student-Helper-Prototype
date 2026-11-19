@@ -1,13 +1,13 @@
 # Math checker test report
 
-Engine version 0.13.0, run 2026-11-18.
+Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1359
-  First wrong step found in the right place: 1359/1359 (100%)
-  Finished / unfinished state correct: 1359/1359 (100%)
+Step cases: 1362
+  First wrong step found in the right place: 1362/1362 (100%)
+  Finished / unfinished state correct: 1362/1362 (100%)
   Mistake type detected (where specified): 448/448 (100%)
-  Cases fully passing: 1359/1359 (100%)
+  Cases fully passing: 1362/1362 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1383,6 +1383,9 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV48 | rounding | Spanish: the bare rounded answer | none | none (complete) |  | pass |
 | RV49 | quadratic | no rounding: a bare ±6 on the last line of a solve reads as x = ±6 (as a bare 4 reads as x = 4) | none | none (complete) |  | pass |
 | RV50 | quadratic | guard: a bare ± line before the end stays unreadable (only the last line is read as the answer) | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| RV51 | parsing | a mixed number typed with the ½ character is 1 + ½, the same as 1 1/2 (not 1 × ½) | none | none (complete) |  | pass |
+| RV52 | parsing | a negative mixed number with the ½ character: the sign covers the whole number | none | none (complete) |  | pass |
+| RV53 | parsing | guard: a ½ alone after an operation is still one half | none | none (complete) |  | pass |
 
 ## Answer-leak guard
 

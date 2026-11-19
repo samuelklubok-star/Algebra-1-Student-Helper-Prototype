@@ -30,7 +30,7 @@ C.steps.forEach((c) => { lines.push(c.problem); c.lines.forEach((l) => lines.pus
 D.problems.forEach((p) => (p.sample || []).concat(p.solution || []).forEach((l) => lines.push(l)));
 ['  2x+3 = 14 ', 'x² − 4 = (x-2)(x+2)', '−3x−12+2x=10', 'x ≤ −4', '1,000 + 2x', 'Answer: x = 4', '=> x = 5', '[x = 4]', '√(−4)', '2x2', '0x = -1',
   'x(x+1)', '½x + ¼', '3 ** 2', '{2x + 1} = 7', '5 ✓', 'X = 4', 'x  =  4;', '3x ≥ 9', 'a +/- b', '7∓2', 'therefore x = 2', 'y = 2 (x + 1)',
-  '1 1/2', '−2 3/4', 'x = 1 1/2 + 3', '1 1/2 + 2 1/4 = 3 3/4', '(1 1/2)x', '3 5/4', 'x 1/2'].forEach((l) => lines.push(l));
+  '1 1/2', '−2 3/4', 'x = 1½', 'x = −2¾ + 1', '3+12⅓', '1½^2', 'x = 1 1/2 + 3', '1 1/2 + 2 1/4 = 3 3/4', '(1 1/2)x', '3 5/4', 'x 1/2'].forEach((l) => lines.push(l));
 let mismatches = 0;
 lines.forEach((l) => { const M = S.normalizeMap(l); if (!M.ok || M.text !== S.normalize(l)) mismatches++; });
 ok(mismatches === 0, `normalizeMap agrees with normalize on every line (${mismatches} of ${lines.length} differ)`);

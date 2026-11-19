@@ -274,6 +274,16 @@
     return Number(num) < Number(den) && Number(den) > 0 ? pre + neg + (Number(w) * Number(den) + Number(num)) + '/' + den : m;
   }
 
+  // a whole number written right before a fraction character is a mixed number, the same as "1 1/2": 1½ -> 3/2,
+  // -2¾ -> -11/4 (the sign stays where it is, as MIXED_RUN keeps it). The same edges as MIXED_RUN: not after a digit,
+  // a letter, "." "/" ")" or "^", and not before a digit, "." "/" "(" or "^" (then each ½ is (1/2) as before).
+  var VULGAR = { '½': [1, 2], '¼': [1, 4], '¾': [3, 4], '⅓': [1, 3], '⅔': [2, 3] };
+  var VULGAR_MIXED = /(^|[^\d.\/a-zA-Z)^])(-?)(\d+)([½¼¾⅓⅔])(?![\d.\/(^])/g;
+  function vulgarMixed(m, pre, neg, w, v) {
+    var f = VULGAR[v];
+    return pre + neg + (Number(w) * f[1] + f[0]) + '/' + f[1];
+  }
+
   function normalize(raw) {
     var s = String(raw == null ? '' : raw);
     s = s.replace(/[−‒–—―﹣－]/g, '-')
@@ -283,6 +293,7 @@
       .replace(/[≥⩾]/g, '>=')
       .replace(/≠/g, '!=')
       .replace(SUP_RUN, superscriptRun)
+      .replace(VULGAR_MIXED, vulgarMixed)
       .replace(/½/g, '(1/2)').replace(/¼/g, '(1/4)').replace(/¾/g, '(3/4)')
       .replace(/⅓/g, '(1/3)').replace(/⅔/g, '(2/3)')
       .replace(/\*\*/g, '^')
@@ -4629,11 +4640,12 @@
   function mapSlice(st, a, b) { return { t: st.t.slice(a, b), from: st.from.slice(a, b), to: st.to.slice(a, b) }; }
   // the mixed numbers (MIXED_RUN): the character before one keeps its own place, and the fraction written for it
   // covers exactly the typed "1 1/2", so a mark on "3/2" lands on the mixed number and not on the space before it
-  function mapMixed(st) {
+  function mapMixed(st, re, fn) {
     var t = st.t, out = '', nf = [], nt = [], last = 0, m, k;
-    MIXED_RUN.lastIndex = 0;
-    while ((m = MIXED_RUN.exec(t))) {
-      var r = mixedNumber.apply(null, m);
+    re = re || MIXED_RUN; fn = fn || mixedNumber;
+    re.lastIndex = 0;
+    while ((m = re.exec(t))) {
+      var r = fn.apply(null, m);
       if (r === m[0]) continue;
       var start = m.index + m[1].length, end = m.index + m[0].length, frac = r.slice(m[1].length);
       out += t.slice(last, start);
@@ -4651,6 +4663,7 @@
     var R = function (re, rep) { st = mapReplace(st, re, rep); };
     R(/[−‒–—―﹣－]/g, '-'); R(/[×·∙⋅∗✕✖]/g, '*'); R(/[÷∕]/g, '/'); R(/[≤⩽]/g, '<='); R(/[≥⩾]/g, '>='); R(/≠/g, '!=');
     R(SUP_RUN, superscriptRun);
+    st = mapMixed(st, VULGAR_MIXED, vulgarMixed);   // "1½" becomes "3/2", covering the typed "1½"
     R(/½/g, '(1/2)'); R(/¼/g, '(1/4)'); R(/¾/g, '(3/4)'); R(/⅓/g, '(1/3)'); R(/⅔/g, '(2/3)');
     R(/\*\*/g, '^'); R(/[\[{]/g, '('); R(/[\]}]/g, ')'); R(/\+\s*\/\s*-/g, '±'); R(/∓/g, '±');
     // lower case, one character at a time (a character that grows when lowered keeps its place)

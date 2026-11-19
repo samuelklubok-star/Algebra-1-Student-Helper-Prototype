@@ -2295,6 +2295,13 @@ StepCheckBoot.add("engine.js", (function () {
     return Number(num) < Number(den) && Number(den) > 0 ? pre + neg + (Number(w) * Number(den) + Number(num)) + '/' + den : m;
   }
 
+  var VULGAR = { '½': [1, 2], '¼': [1, 4], '¾': [3, 4], '⅓': [1, 3], '⅔': [2, 3] };
+  var VULGAR_MIXED = /(^|[^\d.\/a-zA-Z)^])(-?)(\d+)([½¼¾⅓⅔])(?![\d.\/(^])/g;
+  function vulgarMixed(m, pre, neg, w, v) {
+    var f = VULGAR[v];
+    return pre + neg + (Number(w) * f[1] + f[0]) + '/' + f[1];
+  }
+
   function normalize(raw) {
     var s = String(raw == null ? '' : raw);
     s = s.replace(/[−‒–—―﹣－]/g, '-')
@@ -2304,6 +2311,7 @@ StepCheckBoot.add("engine.js", (function () {
       .replace(/[≥⩾]/g, '>=')
       .replace(/≠/g, '!=')
       .replace(SUP_RUN, superscriptRun)
+      .replace(VULGAR_MIXED, vulgarMixed)
       .replace(/½/g, '(1/2)').replace(/¼/g, '(1/4)').replace(/¾/g, '(3/4)')
       .replace(/⅓/g, '(1/3)').replace(/⅔/g, '(2/3)')
       .replace(/\*\*/g, '^')
@@ -6030,11 +6038,12 @@ StepCheckBoot.add("engine.js", (function () {
     return { t: st.t.slice(a, b), from: st.from.slice(a, b), to: st.to.slice(a, b) };
   }
   function mapSlice(st, a, b) { return { t: st.t.slice(a, b), from: st.from.slice(a, b), to: st.to.slice(a, b) }; }
-  function mapMixed(st) {
+  function mapMixed(st, re, fn) {
     var t = st.t, out = '', nf = [], nt = [], last = 0, m, k;
-    MIXED_RUN.lastIndex = 0;
-    while ((m = MIXED_RUN.exec(t))) {
-      var r = mixedNumber.apply(null, m);
+    re = re || MIXED_RUN; fn = fn || mixedNumber;
+    re.lastIndex = 0;
+    while ((m = re.exec(t))) {
+      var r = fn.apply(null, m);
       if (r === m[0]) continue;
       var start = m.index + m[1].length, end = m.index + m[0].length, frac = r.slice(m[1].length);
       out += t.slice(last, start);
@@ -6052,6 +6061,7 @@ StepCheckBoot.add("engine.js", (function () {
     var R = function (re, rep) { st = mapReplace(st, re, rep); };
     R(/[−‒–—―﹣－]/g, '-'); R(/[×·∙⋅∗✕✖]/g, '*'); R(/[÷∕]/g, '/'); R(/[≤⩽]/g, '<='); R(/[≥⩾]/g, '>='); R(/≠/g, '!=');
     R(SUP_RUN, superscriptRun);
+    st = mapMixed(st, VULGAR_MIXED, vulgarMixed);
     R(/½/g, '(1/2)'); R(/¼/g, '(1/4)'); R(/¾/g, '(3/4)'); R(/⅓/g, '(1/3)'); R(/⅔/g, '(2/3)');
     R(/\*\*/g, '^'); R(/[\[{]/g, '('); R(/[\]}]/g, ')'); R(/\+\s*\/\s*-/g, '±'); R(/∓/g, '±');
     var low = '', lf = [], lt = [];

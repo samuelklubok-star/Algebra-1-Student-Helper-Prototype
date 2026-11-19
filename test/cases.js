@@ -1517,6 +1517,9 @@ module.exports = {
     { id: 'RV48', group: 'rounding', note: 'Spanish: the bare rounded answer', problem: 'Resuelve 2.4x = 8. Redondea a la centésima.', lines: ['x = 8/2.4', '3.33'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV49', group: 'quadratic', note: 'no rounding: a bare ±6 on the last line of a solve reads as x = ±6 (as a bare 4 reads as x = 4)', problem: 'Solve x^2 = 36', lines: ['x^2 = 36', '±6'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV50', group: 'quadratic', note: 'guard: a bare ± line before the end stays unreadable (only the last line is read as the answer)', problem: 'Solve x^2 = 36', lines: ['±6', 'x = 6 or x = −6'], expect: { firstWrong: -1, firstUnreadable: 0, state: 'unreadable' } },
+    { id: 'RV51', group: 'parsing', note: 'a mixed number typed with the ½ character is 1 + ½, the same as 1 1/2 (not 1 × ½)', problem: 'Solve 4x = 6', lines: ['x = 1½'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV52', group: 'parsing', note: 'a negative mixed number with the ½ character: the sign covers the whole number', problem: 'Solve 4x = -6', lines: ['x = -1½'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV53', group: 'parsing', note: 'guard: a ½ alone after an operation is still one half', problem: 'Solve 2x = 1', lines: ['x = ½'], expect: { firstWrong: -1, state: 'complete' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).
