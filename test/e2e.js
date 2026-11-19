@@ -7217,6 +7217,23 @@ async function fixes2026Look(browser) {
     ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 11-14: a tab whose label wraps (Spanish "Árbol de habilidades" on a phone) keeps its words next to its icon
+  for (const o of [{ vp: { width: 320, height: 568 }, es: true }, { vp: { width: 360, height: 740 }, es: true }, { vp: { width: 360, height: 740 }, es: true, dark: true }, { vp: { width: 360, height: 740 }, es: true, forced: true },
+    { vp: { width: 568, height: 320 }, es: true }, { vp: { width: 740, height: 360 }, es: true }, { vp: { width: 768, height: 1024 }, es: true }, { vp: { width: 1280, height: 800 }, es: true }, { vp: { width: 360, height: 740 } }]) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: o.vp, dark: o.dark, forced: o.forced });
+    if (o.es) await page.click('#lang-toggle');
+    const v = await page.evaluate(() => Array.from(document.querySelectorAll('.view-tab')).map((t) => {
+      const icon = t.querySelector('.view-tab__icon').getBoundingClientRect(), label = t.querySelector('span:last-child'), rg = document.createRange();
+      rg.selectNodeContents(label);
+      const lines = Array.from(rg.getClientRects()).filter((r) => r.width > 0);
+      return { text: label.textContent, lines: new Set(lines.map((r) => Math.round(r.top))).size, gap: Math.round(Math.max(...lines.map((r) => r.left)) - icon.right), right: Math.round(t.getBoundingClientRect().right) };
+    }).concat([{ sideways: document.documentElement.scrollWidth > innerWidth }]));
+    const name = 'fix 11-14 (' + o.vp.width + 'x' + o.vp.height + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + (o.es ? ', Spanish' : '') + ')';
+    const tabs = v.slice(0, -1);
+    ok(name + ': every line of each tab\'s label starts next to its icon (at most 12 px away), wrapped or not', tabs.length === 2 && tabs.every((t) => t.gap >= 0 && t.gap <= 12 && t.right <= o.vp.width) && !v[v.length - 1].sideways, JSON.stringify(v));
+    ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)
