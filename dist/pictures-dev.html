@@ -235,6 +235,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .btn[disabled] { opacity: .5; cursor: not-allowed; }
 .btn--primary { background: var(--pen); color: var(--pen-ink); font-size: 1.05rem; padding: .75rem 1.35rem; }
 .btn--primary:hover:not([disabled]) { filter: brightness(1.08); }
+/* the keyboard ring sits 2 px outside a filled blue button, on the page: ink, so it is never the button's own blue */
+.btn--primary:focus-visible { outline-color: var(--ink); }
 .btn--ghost { align-self: flex-start; background: transparent; border-color: var(--rule); color: var(--ink); }
 .btn--ghost:hover:not([disabled]) { border-color: var(--ink-3); }
 .btn--quiet { background: transparent; color: var(--ink-2); padding: .45rem .7rem; }
@@ -1105,6 +1107,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .rg-switch__input:checked + .rg-switch__track { background: var(--pen); border-color: var(--pen); }
 .rg-switch__input:checked + .rg-switch__track::after { left: calc(100% - 1.6rem + 6px); background: var(--pen-ink); }
 .rg-switch__input:focus-visible + .rg-switch__track { outline: 3px solid var(--pen); outline-offset: 3px; }
+.rg-switch__input:checked:focus-visible + .rg-switch__track { outline-color: var(--ink); }
 .rg-switch__input:disabled + .rg-switch__track { opacity: .7; }
 .rg-switch__input:checked + .rg-switch__track + .rg-switch__words::after { content: ' ✓'; }
 

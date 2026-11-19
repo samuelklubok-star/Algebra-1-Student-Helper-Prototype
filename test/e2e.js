@@ -7070,6 +7070,27 @@ async function fixes2026Look(browser) {
     ok('11-4 session closing' + (lang ? ' (es)' : '') + ': "Show your teacher" opens and closes the card (aria-expanded, aria-controls)', exp === 'true ho-card-ss' && !(await page.$('#ho-card-ss')) && await page.$eval('#ss-teacher', (b) => b.getAttribute('aria-expanded') === 'false' && document.activeElement === b), exp);
     await ctx.close();
   }
+  // 11-10: the keyboard ring on a primary button (and on the checked Regents switch) is not the button's own blue
+  for (const dark of [false, true]) {
+    const { page, ctx } = await newPage(browser, { dark });
+    await page.focus('#btn-check');
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    const btn = await page.evaluate(() => { const b = document.activeElement, cs = getComputedStyle(b); return { id: b.id, fv: b.matches(':focus-visible'), ring: cs.outlineColor, style: cs.outlineStyle, width: cs.outlineWidth, bg: cs.backgroundColor }; });
+    ok('11-10 focus ring' + (dark ? ' (dark)' : '') + ': "Check my work" with keyboard focus has a 3 px ring of another color than the button', btn.id === 'btn-check' && btn.fv && btn.style === 'solid' && btn.width === '3px' && btn.ring !== btn.bg, JSON.stringify(btn));
+    // the checked Regents switch: its track is the same blue when on
+    const sw = await page.evaluate(() => {
+      const lab = document.createElement('label'); lab.className = 'rg-switch'; lab.id = 'probe-11-10';
+      lab.innerHTML = '<input type="checkbox" role="switch" class="rg-switch__input" checked><span class="rg-switch__track" aria-hidden="true"></span><span class="rg-switch__words">probe</span>';
+      document.getElementById('btn-check').after(lab);
+      return true;
+    });
+    await page.focus('#btn-check');
+    await page.keyboard.press('Tab');
+    const tr = await page.evaluate(() => { const i = document.activeElement, t = i.nextElementSibling, cs = getComputedStyle(t); const r = { onSwitch: i.classList.contains('rg-switch__input'), fv: i.matches(':focus-visible'), ring: cs.outlineColor, style: cs.outlineStyle, bg: cs.backgroundColor }; document.getElementById('probe-11-10').remove(); return r; });
+    ok('11-10 focus ring' + (dark ? ' (dark)' : '') + ': the checked Regents switch with keyboard focus has a ring of another color than its track', sw && tr.onSwitch && tr.fv && tr.style === 'solid' && tr.ring !== tr.bg, JSON.stringify(tr));
+    await ctx.close();
+  }
 }
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)
