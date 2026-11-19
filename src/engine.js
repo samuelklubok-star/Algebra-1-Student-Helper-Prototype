@@ -951,13 +951,26 @@
       if (ch.ops.length === 1) {
         return (isVar(s[0]) && noVar(ch.sides[1])) || (isVar(s[1]) && noVar(ch.sides[0]));
       }
-      if (ch.ops.length === 2) return isVar(s[1]) && noVar(ch.sides[0]) && noVar(ch.sides[2]);
-      return false;
+      if (ch.ops.length === 2 && isVar(s[1]) && noVar(ch.sides[0]) && noVar(ch.sides[2])) return true;
+      return !!eqChainEnd(ch, v);
     });
   }
 
-  function constSidesSimple(S) {
+  // An answer written as a chain of '=' (x = 18/3 = 6, or 6 = 18/3 = x): the letter alone at one end, every
+  // other side with no letter. Returns the far end (the side the answer is read from), else null.
+  function eqChainEnd(ch, v) {
+    if (ch.ops.length < 2 || !ch.ops.every(function (op) { return op === '='; })) return null;
+    var n = ch.sides.length, isVar = function (ex) { var t = strip(ex.node); return t.isSymbolNode && t.name === v; };
+    var rest = function (skip) { return ch.sides.every(function (ex, i) { return i === skip || ex.vars.length === 0; }); };
+    if (isVar(ch.sides[0]) && rest(0)) return ch.sides[n - 1];
+    if (isVar(ch.sides[n - 1]) && rest(n - 1)) return ch.sides[0];
+    return null;
+  }
+
+  function constSidesSimple(S, v) {
     return S.parts.every(function (ch) {
+      var end = v ? eqChainEnd(ch, v) : null;
+      if (end) return isSimpleNumber(end.node);
       return ch.sides.every(function (ex) { return ex.vars.length > 0 || isSimpleNumber(ex.node); });
     });
   }
@@ -3781,7 +3794,7 @@
     }
     if (last.special || last.vars.length === 0) return { done: true };
     if (isolated(last, v)) {
-      return constSidesSimple(last) ? { done: true } :
+      return constSidesSimple(last, v) ? { done: true } :
         withMsg({ done: false }, /sqrt/.test(last.normalized || last.text || '') ? 'fin-isolated-radical' : 'fin-isolated-simplify', { v: v });
     }
     // When no x can be left by itself (no solution, or every number works), don't say "until x is by itself".

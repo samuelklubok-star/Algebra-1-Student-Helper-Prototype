@@ -1577,6 +1577,13 @@ module.exports = {
     { id: 'RV108', group: 'quadratic', note: 'guard: a solution set with a wrong answer is still flagged', problem: 'Solve x^2 + 5x + 6 = 0', lines: ['(x + 2)(x + 3) = 0', 'x = {-2, 3}'], expect: { firstWrong: 1, state: 'wrong' } },
     { id: 'RV109', group: 'literal', note: 'guard: the letter y with spaces around it is not the Spanish "and"', problem: 'Solve y = x + 5 for x', lines: ['x = y - 5'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV110', group: 'literal', note: 'guard: Spanish "Resuelve ... para x" keeps y as a letter', problem: 'Resuelve y = x + 5 para x', lines: ['y - 5 = x', 'x = y - 5'], expect: { firstWrong: -1, state: 'complete' } },
+    // 5a-9: the answer written as a chain (x = 18/3 = 6) is a finished answer; the far end is judged
+    { id: 'RV111', group: 'linear', note: 'the answer as a chain x = 18/3 = 6', problem: 'Solve 3x - 7 = 11', lines: ['3x = 18', 'x = 18/3 = 6'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV112', group: 'linear', note: 'the answer as a chain with the division sign', problem: 'Solve 3x - 7 = 11', lines: ['3x = 18', 'x = 18 \u00f7 3 = 6'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV113', group: 'linear', note: 'the chain written the other way round, 6 = 18/3 = x', problem: 'Solve 2x = 12', lines: ['6 = 12/2 = x'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV114', group: 'linear', note: 'guard: a chain whose far end is not simple (x = 6 = 18/3) still asks to simplify', problem: 'Solve 3x - 7 = 11', lines: ['3x = 18', 'x = 6 = 18/3'], expect: { firstWrong: -1, state: 'incomplete', messageKey: 'fin-isolated-simplify' } },
+    { id: 'RV115', group: 'linear', note: 'guard: x = 18/3 alone still asks to simplify', problem: 'Solve 3x - 7 = 11', lines: ['3x = 18', 'x = 18/3'], expect: { firstWrong: -1, state: 'incomplete', messageKey: 'fin-isolated-simplify' } },
+    { id: 'RV116', group: 'linear', note: 'guard: a false chain x = 18/3 = 5 is still flagged', problem: 'Solve 3x - 7 = 11', lines: ['3x = 18', 'x = 18/3 = 5'], expect: { firstWrong: 1, state: 'wrong' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).

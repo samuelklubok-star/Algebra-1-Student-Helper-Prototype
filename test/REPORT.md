@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1419
-  First wrong step found in the right place: 1419/1419 (100%)
-  Finished / unfinished state correct: 1419/1419 (100%)
+Step cases: 1425
+  First wrong step found in the right place: 1425/1425 (100%)
+  Finished / unfinished state correct: 1425/1425 (100%)
   Mistake type detected (where specified): 458/458 (100%)
-  Cases fully passing: 1419/1419 (100%)
+  Cases fully passing: 1425/1425 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1443,6 +1443,12 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV108 | quadratic | guard: a solution set with a wrong answer is still flagged | line 2 | line 2 (wrong) |  | pass |
 | RV109 | literal | guard: the letter y with spaces around it is not the Spanish "and" | none | none (complete) |  | pass |
 | RV110 | literal | guard: Spanish "Resuelve ... para x" keeps y as a letter | none | none (complete) |  | pass |
+| RV111 | linear | the answer as a chain x = 18/3 = 6 | none | none (complete) |  | pass |
+| RV112 | linear | the answer as a chain with the division sign | none | none (complete) |  | pass |
+| RV113 | linear | the chain written the other way round, 6 = 18/3 = x | none | none (complete) |  | pass |
+| RV114 | linear | guard: a chain whose far end is not simple (x = 6 = 18/3) still asks to simplify | none | none (incomplete) |  | pass |
+| RV115 | linear | guard: x = 18/3 alone still asks to simplify | none | none (incomplete) |  | pass |
+| RV116 | linear | guard: a false chain x = 18/3 = 5 is still flagged | line 2 | line 2 (wrong) |  | pass |
 
 ## Answer-leak guard
 
