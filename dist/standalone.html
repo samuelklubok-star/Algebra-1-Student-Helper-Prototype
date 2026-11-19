@@ -16316,6 +16316,7 @@ StepCheckBoot.add("strings.js", (function () {
       'rg-end-item-n': 'Question {n}:',
       'rg-end-practice-h': 'Skills to practice',
       'rg-end-practice-none': 'Nothing to practice from this set. Nice work!',
+      'rg-end-practice-none-yet': 'No questions answered yet, so nothing to practice.',
       'rg-end-go': 'Open {skill} on your tree',
       'rg-end-credits': 'You earned {earned} of {of} credits. On recent Regents, about {one} in {outOf} credits was enough to pass.',
       'rg-end-partial': 'Partial work earns credits too. Write what you can on every part.',
@@ -16395,6 +16396,7 @@ StepCheckBoot.add("strings.js", (function () {
       'rg-end-item-n': 'Pregunta {n}:',
       'rg-end-practice-h': 'Habilidades para practicar',
       'rg-end-practice-none': 'Nada que practicar de esta serie. ¡Buen trabajo!',
+      'rg-end-practice-none-yet': 'Todavía no respondiste ninguna pregunta, así que no hay nada que practicar.',
       'rg-end-go': 'Abrir {skill} en tu árbol',
       'rg-end-credits': 'Ganaste {earned} de {of} créditos. En los Regents recientes, cerca de {one} de cada {outOf} créditos alcanzó para aprobar.',
       'rg-end-partial': 'El trabajo parcial también gana créditos. Escribe lo que puedas en cada parte.',
@@ -37054,7 +37056,7 @@ StepCheckBoot.add("app.js", (function () {
           h('span', { class: 'tree-go__arrow', 'aria-hidden': 'true', text: '→ ' }), h('span', { text: skillName(id) }))));
       });
       prac.appendChild(pl);
-    } else prac.appendChild(h('p', { id: 'rg-end-practice-none', text: t('rg-end-practice-none') }));
+    } else prac.appendChild(h('p', { id: 'rg-end-practice-none', text: t(E.total.of ? 'rg-end-practice-none' : 'rg-end-practice-none-yet') }));
     body.appendChild(prac);
     var lines = h('div', { class: 'rg-end__lines', id: 'rg-end-lines' });
     E.lines.forEach(function (ln) {
@@ -37062,11 +37064,13 @@ StepCheckBoot.add("app.js", (function () {
       lines.appendChild(h('p', { 'data-line': ln.key, text: t(ln.key, ln.params) }));
     });
     body.appendChild(lines);
-    var det = h('details', { class: 'rg-end__byparts', id: 'rg-end-parts' }, h('summary', { class: 'rg-end__summary', text: t('rg-end-by-part') }));
-    var bl = h('ul', { class: 'rg-end__list' });
-    E.byPart.forEach(function (p) { bl.appendChild(h('li', { 'data-part': String(p.part), text: t('rg-end-part', { part: RG_PART[p.part] || p.part, earned: p.earned, of: p.of }) })); });
-    det.appendChild(bl);
-    body.appendChild(det);
+    if (E.total.of) {
+      var det = h('details', { class: 'rg-end__byparts', id: 'rg-end-parts' }, h('summary', { class: 'rg-end__summary', text: t('rg-end-by-part') }));
+      var bl = h('ul', { class: 'rg-end__list' });
+      E.byPart.forEach(function (p) { bl.appendChild(h('li', { 'data-part': String(p.part), text: t('rg-end-part', { part: RG_PART[p.part] || p.part, earned: p.earned, of: p.of }) })); });
+      det.appendChild(bl);
+      body.appendChild(det);
+    }
     body.appendChild(h('div', { class: 'rg-nav', id: 'rg-nav' },
       h('button', { type: 'button', class: 'btn btn--primary rg-btn', id: 'rg-keep', onclick: rgKeepGoing }, t(E.left > 0 ? 'rg-keep-going' : 'rg-new-set')),
       h('button', { type: 'button', class: 'btn btn--quiet rg-btn', id: 'rg-back', onclick: rgClose }, t('rg-back'))));

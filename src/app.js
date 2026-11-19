@@ -8927,7 +8927,7 @@
           h('span', { class: 'tree-go__arrow', 'aria-hidden': 'true', text: '→ ' }), h('span', { text: skillName(id) }))));
       });
       prac.appendChild(pl);
-    } else prac.appendChild(h('p', { id: 'rg-end-practice-none', text: t('rg-end-practice-none') }));
+    } else prac.appendChild(h('p', { id: 'rg-end-practice-none', text: t(E.total.of ? 'rg-end-practice-none' : 'rg-end-practice-none-yet') }));   // nothing tried: no praise
     body.appendChild(prac);
     var lines = h('div', { class: 'rg-end__lines', id: 'rg-end-lines' });
     E.lines.forEach(function (ln) {
@@ -8935,11 +8935,13 @@
       lines.appendChild(h('p', { 'data-line': ln.key, text: t(ln.key, ln.params) }));
     });
     body.appendChild(lines);
-    var det = h('details', { class: 'rg-end__byparts', id: 'rg-end-parts' }, h('summary', { class: 'rg-end__summary', text: t('rg-end-by-part') }));
-    var bl = h('ul', { class: 'rg-end__list' });
-    E.byPart.forEach(function (p) { bl.appendChild(h('li', { 'data-part': String(p.part), text: t('rg-end-part', { part: RG_PART[p.part] || p.part, earned: p.earned, of: p.of }) })); });
-    det.appendChild(bl);
-    body.appendChild(det);
+    if (E.total.of) {   // nothing tried yet: no "Part I: 0 of 0 credits" rows
+      var det = h('details', { class: 'rg-end__byparts', id: 'rg-end-parts' }, h('summary', { class: 'rg-end__summary', text: t('rg-end-by-part') }));
+      var bl = h('ul', { class: 'rg-end__list' });
+      E.byPart.forEach(function (p) { bl.appendChild(h('li', { 'data-part': String(p.part), text: t('rg-end-part', { part: RG_PART[p.part] || p.part, earned: p.earned, of: p.of }) })); });
+      det.appendChild(bl);
+      body.appendChild(det);
+    }
     body.appendChild(h('div', { class: 'rg-nav', id: 'rg-nav' },
       h('button', { type: 'button', class: 'btn btn--primary rg-btn', id: 'rg-keep', onclick: rgKeepGoing }, t(E.left > 0 ? 'rg-keep-going' : 'rg-new-set')),
       h('button', { type: 'button', class: 'btn btn--quiet rg-btn', id: 'rg-back', onclick: rgClose }, t('rg-back'))));

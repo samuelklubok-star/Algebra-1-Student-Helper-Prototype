@@ -7357,6 +7357,26 @@ async function fixes2026Words(browser) {
     ok('fix 9a-9 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 1d-17: "Stop for now" before any question was answered: no "Nice work!", no "Part I: 0 of 0 credits" rows; after
+  // one answer the end screen is as before
+  for (const lang of ['en', 'es']) {
+    const en = lang === 'en';
+    const { page, ctx, errors } = await newPage(browser, en ? {} : { query: '?lang=es' });
+    await page.evaluate(() => { window.StepCheckTreeConfig.regents.minDone = 0; });
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#rg-start');
+    await page.click('#rg-start');
+    await page.waitForSelector('#rg-stop');
+    await page.click('#rg-stop');
+    await page.waitForSelector('#rg-end-practice');
+    const none = await text(page, '#rg-end-practice-none');
+    const all = await text(page, '#regents');
+    const want = en ? 'No questions answered yet, so nothing to practice.' : 'Todavía no respondiste ninguna pregunta, así que no hay nada que practicar.';
+    ok('fix 1d-17 (' + lang + '): stopped before any answer, the end screen says so and gives no praise', none === want && !/Nice work|Buen trabajo/.test(all), none);
+    ok('fix 1d-17 (' + lang + '): and it leaves out the credits by part (no "0 of 0")', !(await page.$('#rg-end-parts')) && !/\b0 (of|de) 0\b/.test(all), all);
+    ok('fix 1d-17 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // a11y: one block per fix of the "a11y" group (E2E_ONLY=fixes-a11y runs it alone)
