@@ -285,6 +285,15 @@
     }
   }
 
+  // the same error under a hint the ladder already gave from the built-in set: nothing to try again, so the note says
+  // what took the AI coach's place (review 8-6); the photo path keeps "try again", where the Read button comes back
+  var HINT_ERR = { rate_limited: 'ai-rate-hint', timeout: 'ai-timeout-hint', refused: 'ai-refused-hint', invalid_json: 'ai-invalid-hint', empty_completion: 'ai-invalid-hint' };
+  function aiHintErrorText(e) {
+    var text = aiErrorText(e), code = e && e.code;
+    if (!text || PERMANENT.indexOf(code) >= 0 || code === 'session_expired') return text;
+    return t(HINT_ERR[code] || 'ai-default-hint');
+  }
+
   // "That photo couldn't be used. Try a JPG or PNG under {mb} MB." with the real limit (20 when none is known)
   function photoSizeText() { var n = AI.imageMaxBytes(); return t('ai-image', { mb: n ? Math.max(1, Math.floor(n / 1e6)) : 20 }); }
   // a photo over the limit is never sent: the student hears the real limit at once, not "try again" (review 8-2)
@@ -1761,7 +1770,7 @@
     renderFeedback();
     if (fromBox) pmLand('.thinking');
     var p = useAI ? (level <= 2 ? aiHint(level) : aiExample()) : Promise.resolve(null);
-    p.then(null, function (e) { H.error = aiErrorText(e); return null; }).then(function (item) {
+    p.then(null, function (e) { H.error = aiHintErrorText(e); return null; }).then(function (item) {
       if (state.hint !== H) return;
       H.loading = false; H.ctl = null;
       if (!item) item = builtInHint(level);

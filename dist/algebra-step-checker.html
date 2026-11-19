@@ -13522,6 +13522,11 @@ StepCheckBoot.add("strings.js", (function () {
     'ai-refused': 'The AI coach couldn’t help with that. Try different input.',
     'ai-invalid': 'The AI coach sent back something I couldn’t use. Try again.',
     'ai-default': 'The AI coach didn’t answer. Try again in a moment.',
+    'ai-rate-hint': 'The AI coach is busy right now, so this is a built-in hint.',
+    'ai-timeout-hint': 'The AI coach took too long, so this is a built-in hint.',
+    'ai-refused-hint': 'The AI coach couldn’t help with that, so this is a built-in hint.',
+    'ai-invalid-hint': 'The AI coach sent back something I couldn’t use, so this is a built-in hint.',
+    'ai-default-hint': 'The AI coach didn’t answer, so this is a built-in hint.',
     'tab-custom': 'My own problem',
     'aria-views': 'Sections', 'view-practice': 'Practice', 'view-tree': 'Skill tree',
     'tree-title': 'Your skill tree',
@@ -14755,6 +14760,11 @@ StepCheckBoot.add("strings.js", (function () {
     'ai-refused': 'El tutor de IA no pudo ayudar con eso. Intenta con otra cosa.',
     'ai-invalid': 'El tutor de IA envió algo que no pude usar. Inténtalo otra vez.',
     'ai-default': 'El tutor de IA no respondió. Inténtalo otra vez en un momento.',
+    'ai-rate-hint': 'El tutor de IA está ocupado ahora, así que esta es una pista incluida.',
+    'ai-timeout-hint': 'El tutor de IA tardó demasiado, así que esta es una pista incluida.',
+    'ai-refused-hint': 'El tutor de IA no pudo ayudar con eso, así que esta es una pista incluida.',
+    'ai-invalid-hint': 'El tutor de IA envió algo que no pude usar, así que esta es una pista incluida.',
+    'ai-default-hint': 'El tutor de IA no respondió, así que esta es una pista incluida.',
     'tab-custom': 'Mi propio problema',
     'aria-views': 'Secciones', 'view-practice': 'Práctica', 'view-tree': 'Árbol de habilidades',
     'tree-title': 'Tu árbol de habilidades',
@@ -29555,6 +29565,13 @@ StepCheckBoot.add("app.js", (function () {
     }
   }
 
+  var HINT_ERR = { rate_limited: 'ai-rate-hint', timeout: 'ai-timeout-hint', refused: 'ai-refused-hint', invalid_json: 'ai-invalid-hint', empty_completion: 'ai-invalid-hint' };
+  function aiHintErrorText(e) {
+    var text = aiErrorText(e), code = e && e.code;
+    if (!text || PERMANENT.indexOf(code) >= 0 || code === 'session_expired') return text;
+    return t(HINT_ERR[code] || 'ai-default-hint');
+  }
+
   function photoSizeText() { var n = AI.imageMaxBytes(); return t('ai-image', { mb: n ? Math.max(1, Math.floor(n / 1e6)) : 20 }); }
   function photoTooBig(file) { var n = AI.imageMaxBytes(); return !!(file && n && file.size > n); }
 
@@ -30875,7 +30892,7 @@ StepCheckBoot.add("app.js", (function () {
     renderFeedback();
     if (fromBox) pmLand('.thinking');
     var p = useAI ? (level <= 2 ? aiHint(level) : aiExample()) : Promise.resolve(null);
-    p.then(null, function (e) { H.error = aiErrorText(e); return null; }).then(function (item) {
+    p.then(null, function (e) { H.error = aiHintErrorText(e); return null; }).then(function (item) {
       if (state.hint !== H) return;
       H.loading = false; H.ctl = null;
       if (!item) item = builtInHint(level);

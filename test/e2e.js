@@ -57,7 +57,7 @@ const MOCK = `
     calls.push({ kind, task: opts.task, modelTier: opts.modelTier, images: !!opts.images, input });
     await wait(window.__aiDelay || 400);   // a test can make the coach slow (the rapid-hints clock check)
     if (opts.signal && opts.signal.aborted) throw { code: 'cancelled', message: 'stopped' };
-    if (window.__failNext) { window.__failNext = false; throw { code: 'rate_limited', message: 'slow down' }; }
+    if (window.__failNext) { const code = typeof window.__failNext === 'string' ? window.__failNext : 'rate_limited'; window.__failNext = false; throw { code, message: 'slow down' }; }
     switch (kind) {
       case 'transcribe': return window.__transcribeReply || { problem: null, lines: ['2x + 3 = 14', '2x = 11', 'x = 5.5'], unclear: [1] };
       case 'problem': return window.__problemReply || { problem: 'Solve 3x + 5x + 4 = 20', sure: true };
@@ -7196,6 +7196,25 @@ async function fixes2026Errors(browser) {
       await ctx.close();
     }
   }
+  // 8-6: an AI error under a built-in hint says the built-in hint took its place, never "try again" (no button for it)
+  for (const lg of ['en', 'es']) {
+    const STR = require('../src/strings.js');
+    const { page, ctx, errors } = await newPage(browser, { mock: true, query: lg === 'es' ? '?lang=es' : '' });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    const cases = [['rate_limited', 'ai-rate-hint'], ['timeout', 'ai-timeout-hint'], ['server_error', 'ai-default-hint']];
+    for (const [code, key] of cases) {
+      await page.click('#btn-sample');
+      await page.evaluate((c) => { window.__failNext = c; }, code);
+      await page.click('#btn-check');
+      await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+      await page.waitForSelector('[data-fk="hint-1"]');
+      const notes = await page.$$eval('#feedback-body .field-note', (els) => els.map((el) => el.textContent));
+      ok('fixes-errors 8-6 (' + lg + ', ' + code + '): the note says a built-in hint took the coach\'s place', notes.includes(STR[lg][key]), JSON.stringify(notes));
+      ok('fixes-errors 8-6 (' + lg + ', ' + code + '): no "try again" under the hint', !notes.some((n) => /try again|otra vez|vuelve a intentarlo/i.test(n)), JSON.stringify(notes));
+    }
+    ok('fixes-errors 8-6 (' + lg + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // students: one block per fix of the "students" group (E2E_ONLY=fixes-students runs it alone)
@@ -7953,7 +7972,7 @@ let browser;
     await page.click('#btn-check');
     await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
     await page.waitForSelector('text=Built-in hint');
-    ok('AI: rate limit falls back to a built-in hint', (await text(page, '#feedback-body')).includes('Wait a minute'));
+    ok('AI: rate limit falls back to a built-in hint', (await text(page, '#feedback-body')).includes('busy right now, so this is a built-in hint'));
     ok('AI: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
