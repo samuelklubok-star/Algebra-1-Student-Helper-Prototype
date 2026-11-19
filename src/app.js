@@ -9405,11 +9405,29 @@
     rgRender();   // "Regents practice": its panel, in place of "Pick a problem" while a set is on
   }
 
+  // math.js (or a module the page needs) did not load: nothing on the page can work. Like src/boot.js's own message:
+  // the title stays, everything else is hidden (no dead buttons), and an alert at the top says so in the page's
+  // language, with one button that loads the page again. t() needs the engine, so the words come from T directly.
+  function noMath() {
+    var page = document.querySelector('.page'), words, kids, off, box, i;
+    lang = startLang();
+    words = (T && (T[lang] || T.en)) || {};
+    document.documentElement.lang = T ? lang : 'en';
+    if (!page) return;
+    off = page.querySelectorAll('.masthead h1 [data-i18n]');
+    for (i = 0; i < off.length; i++) if (words[off[i].getAttribute('data-i18n')]) off[i].textContent = words[off[i].getAttribute('data-i18n')];
+    kids = page.children;
+    for (i = 0; i < kids.length; i++) if (!/(^|\s)masthead(\s|$)/.test(kids[i].className || '')) kids[i].hidden = true;
+    off = page.querySelectorAll('.masthead__top, .masthead .lede');   // the language and AI buttons, the lede
+    for (i = 0; i < off.length; i++) off[i].hidden = true;
+    box = h('section', { 'class': 'panel boot-msg', id: 'no-math', role: 'alert', lang: T ? lang : 'en' },
+      h('p', { text: words['no-math'] || 'The math checker didn’t load. Check your internet connection and reload the page.' }),
+      h('button', { type: 'button', 'class': 'btn btn--primary', text: words['no-math-reload'] || 'Load the page again', onclick: function () { window.location.reload(); } }));
+    page.appendChild(box);
+  }
+
   function boot() {
-    if (!window.math || !S || !D || !T) {
-      $('feedback-body').textContent = T ? t('no-math') : 'The math checker didn’t load. Check your internet connection and reload the page.';
-      return;
-    }
+    if (!window.math || !S || !D || !T) { noMath(); return; }
     try { state.teacher = window.localStorage.getItem('stepcheck-teacher') === '1'; } catch (e) { state.teacher = false; }
     $('teacher-toggle').checked = state.teacher;
     $('teacher-toggle').addEventListener('change', function () {

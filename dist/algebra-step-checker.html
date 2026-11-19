@@ -13831,6 +13831,7 @@ StepCheckBoot.add("strings.js", (function () {
     'photo-check-unclear': 'Check that each line matches your paper (lines marked in blue were hard to read). Then press Check my work.',
     'photo-stopped': 'Stopped.', 'photo-back': 'Your typed lines are back.',
     'no-math': 'The math checker didn’t load. Check your internet connection and reload the page.',
+    'no-math-reload': 'Load the page again',
 
     'pic-kind-1': 'Number terms', 'pic-kind-x': '{letter} terms', 'pic-kind-x2': '{letter} squared terms',
     'pic-kind-xp': '{letter} to the power {p} terms', 'pic-bin-parens': 'Still in parentheses', 'pic-bin-flip': 'Minus a negative',
@@ -15061,6 +15062,7 @@ StepCheckBoot.add("strings.js", (function () {
     'photo-check-unclear': 'Revisa que cada línea sea igual a tu hoja (las líneas marcadas en azul eran difíciles de leer). Luego presiona Revisar mi trabajo.',
     'photo-stopped': 'Detenido.', 'photo-back': 'Volvieron tus líneas escritas.',
     'no-math': 'El revisor de matemáticas no cargó. Revisa tu conexión a internet y vuelve a cargar la página.',
+    'no-math-reload': 'Volver a cargar la página',
 
     'pic-kind-1': 'Términos numéricos', 'pic-kind-x': 'Términos con {letter}', 'pic-kind-x2': 'Términos con {letter} al cuadrado',
     'pic-kind-xp': 'Términos con {letter} a la {p}', 'pic-bin-parens': 'Todavía entre paréntesis', 'pic-bin-flip': 'Menos un negativo',
@@ -37445,11 +37447,26 @@ StepCheckBoot.add("app.js", (function () {
     rgRender();
   }
 
+  function noMath() {
+    var page = document.querySelector('.page'), words, kids, off, box, i;
+    lang = startLang();
+    words = (T && (T[lang] || T.en)) || {};
+    document.documentElement.lang = T ? lang : 'en';
+    if (!page) return;
+    off = page.querySelectorAll('.masthead h1 [data-i18n]');
+    for (i = 0; i < off.length; i++) if (words[off[i].getAttribute('data-i18n')]) off[i].textContent = words[off[i].getAttribute('data-i18n')];
+    kids = page.children;
+    for (i = 0; i < kids.length; i++) if (!/(^|\s)masthead(\s|$)/.test(kids[i].className || '')) kids[i].hidden = true;
+    off = page.querySelectorAll('.masthead__top, .masthead .lede');
+    for (i = 0; i < off.length; i++) off[i].hidden = true;
+    box = h('section', { 'class': 'panel boot-msg', id: 'no-math', role: 'alert', lang: T ? lang : 'en' },
+      h('p', { text: words['no-math'] || 'The math checker didn’t load. Check your internet connection and reload the page.' }),
+      h('button', { type: 'button', 'class': 'btn btn--primary', text: words['no-math-reload'] || 'Load the page again', onclick: function () { window.location.reload(); } }));
+    page.appendChild(box);
+  }
+
   function boot() {
-    if (!window.math || !S || !D || !T) {
-      $('feedback-body').textContent = T ? t('no-math') : 'The math checker didn’t load. Check your internet connection and reload the page.';
-      return;
-    }
+    if (!window.math || !S || !D || !T) { noMath(); return; }
     try { state.teacher = window.localStorage.getItem('stepcheck-teacher') === '1'; } catch (e) { state.teacher = false; }
     $('teacher-toggle').checked = state.teacher;
     $('teacher-toggle').addEventListener('change', function () {

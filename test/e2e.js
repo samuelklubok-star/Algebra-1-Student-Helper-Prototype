@@ -7104,6 +7104,43 @@ async function fixes2026Errors(browser) {
     await new Promise((r) => server.close(r));
     fs.rmSync(dir, { recursive: true, force: true });
   }
+  // 8-3: math.js does not load: the page says so at the top, in the page's language, with a way to load it again, and
+  // leaves no dead button on screen
+  {
+    const STR = require('../src/strings.js');
+    for (const c of [{ name: 'Spanish (?lang=es), phone, aborted', query: '?lang=es', lang: 'es', viewport: { width: 360, height: 740 }, how: (r) => r.abort() },
+      { name: 'English, a 500', query: '', lang: 'en', viewport: { width: 1280, height: 900 }, how: (r) => r.fulfill({ status: 500, body: 'no' }) }]) {
+      const ctx = await browser.newContext({ viewport: c.viewport });
+      const page = await ctx.newPage();
+      page.setDefaultTimeout(15000);
+      const errors = [];
+      page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+      await page.route('https://artifact.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: page_html }));
+      await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', c.how);
+      await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+      await page.addInitScript(NO_SPEECH);
+      await page.goto('https://artifact.test/' + c.query, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => window.StepCheckBoot && window.StepCheckBoot.ready);
+      const f = await page.evaluate(() => {
+        const vis = (q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+        const msg = document.getElementById('no-math'), btn = msg && msg.querySelector('button');
+        const shown = Array.from(document.querySelectorAll('button, [role="tab"], input')).filter((e) => e.getClientRects().length > 0).map((e) => e.id || e.textContent.trim());
+        return { msg: msg ? msg.querySelector('p').textContent : null, role: msg && msg.getAttribute('role'), lang: msg && msg.getAttribute('lang'), html: document.documentElement.lang,
+          top: msg ? msg.getBoundingClientRect().bottom : 9999, h: window.innerHeight, btn: btn ? btn.textContent : null, shown: shown,
+          check: vis('#btn-check'), tabs: vis('#view-tab-tree'), pill: vis('#ai-pill'), lede: vis('.masthead .lede'), pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
+      });
+      ok('fixes-errors 8-3: math.js missing, ' + c.name + ': the message in the page\'s language, an alert at the top of the first screen', f.msg === STR[c.lang]['no-math'] && f.role === 'alert' && f.lang === c.lang && f.html === c.lang && f.top < f.h, JSON.stringify(f));
+      ok('fixes-errors 8-3: math.js missing, ' + c.name + ': no dead button on screen (no Check, tabs, language switch or AI pill); one button loads the page again', !f.check && !f.tabs && !f.pill && !f.lede &&
+        f.btn === STR[c.lang]['no-math-reload'] && f.shown.length === 1 && f.pageW <= f.winW, JSON.stringify(f));
+      let navs = 0;
+      page.on('framenavigated', (fr) => { if (fr === page.mainFrame()) navs++; });
+      await page.click('#no-math button');
+      await page.waitForTimeout(300);
+      ok('fixes-errors 8-3: math.js missing, ' + c.name + ': the button loads the page again', navs >= 1, String(navs));
+      ok('fixes-errors 8-3: math.js missing, ' + c.name + ': no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
 }
 
 // students: one block per fix of the "students" group (E2E_ONLY=fixes-students runs it alone)
