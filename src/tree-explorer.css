@@ -113,7 +113,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
   .te-body.has-panel { padding-bottom: 56vh; }
 }
 .te-panel { gap: .75rem; min-width: 0; overscroll-behavior: contain; }
-.te-panel__top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; position: sticky; top: -1.25rem; margin: -1.25rem -1.25rem 0; padding: .7rem 1rem; background: var(--sheet); border-bottom: 1px solid var(--rule); z-index: 2; }
+.te-panel__top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; position: sticky; top: calc(-1 * var(--panel-pad, 1.25rem)); margin: calc(-1 * var(--panel-pad, 1.25rem)) calc(-1 * var(--panel-pad, 1.25rem)) 0; padding: .7rem 1rem; background: var(--sheet); border-bottom: 1px solid var(--rule); z-index: 2; }
 .te-panel__tabs { display: flex; flex-wrap: wrap; gap: .3rem; }
 .te-panel__tabs .tab[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
 .te-panel__close { flex: none; }

@@ -7260,6 +7260,26 @@ async function fixes2026Look(browser) {
     ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 1a-13: the skill drawer's title bar is as wide as the drawer (no sideways scroll inside it, its edges whole) and
+  // sits flush with the drawer's top edge, before and after the drawer is scrolled
+  for (const o of [{ vp: { width: 320, height: 568 } }, { vp: { width: 360, height: 740 }, dark: true }, { vp: { width: 360, height: 740 }, forced: true }, { vp: { width: 568, height: 320 } }, { vp: { width: 740, height: 360 } }, { vp: { width: 768, height: 1024 } }, { vp: { width: 1280, height: 800 } }]) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: o.vp, dark: o.dark, forced: o.forced });
+    await treeOpen(page, 'found-integer-add-sub');
+    const read = () => page.evaluate(() => {
+      const p = document.getElementById('te-panel'), top = p.querySelector('.te-panel__top'), pr = p.getBoundingClientRect(), tr = top.getBoundingClientRect(), cs = getComputedStyle(p);
+      const inner = { left: pr.left + parseFloat(cs.borderLeftWidth), right: pr.right - parseFloat(cs.borderRightWidth), top: pr.top + parseFloat(cs.borderTopWidth) };
+      return { scrollW: p.scrollWidth, clientW: p.clientWidth, left: Math.round(tr.left - inner.left), right: Math.round(inner.right - tr.right), top: Math.round(tr.top - inner.top), scrolled: p.scrollTop, canScroll: p.scrollHeight > p.clientHeight + 40, sideways: document.documentElement.scrollWidth > innerWidth };
+    });
+    const before = await read();
+    await page.evaluate(() => { const p = document.getElementById('te-panel'); p.scrollLeft = 50; p.scrollTop = 120; });
+    const after = await read();
+    const name = 'fix 1a-13 (' + o.vp.width + 'x' + o.vp.height + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
+    const flush = (v) => v.scrollW <= v.clientW && Math.abs(v.left) <= 1 && Math.abs(v.right) <= 1 && Math.abs(v.top) <= 1 && !v.sideways;
+    ok(name + ': the drawer\'s title bar fills the drawer edge to edge at its top, and the drawer does not scroll sideways', flush(before), JSON.stringify(before));
+    ok(name + ': after the drawer is scrolled down the title bar still sits flush with its top edge', flush(after) && (!after.canScroll || after.scrolled > 0), JSON.stringify(after));
+    ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)
