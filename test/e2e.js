@@ -7192,6 +7192,30 @@ async function fixes2026Teachers(browser) {
     ok('12-3 (' + vp.width + ' px): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 12-13: a Regents set stopped after its first question: a part never reached reads "not tried (n questions, m
+  // credits)", never "0 of 1 tried, 0 of 0 credits", and the total says it is over the questions tried
+  {
+    const SCODE = require('../src/savecode.js'), ALL = require('../data/skills.json').map((s) => s.id);
+    const { page, ctx, errors } = await newPage(browser, {});
+    const d = await page.evaluate(() => { const x = new Date(); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); });
+    await page.click('#view-tab-tree');
+    await page.fill('#save-input', SCODE.encode({ day: d, done: ALL, fresh: Object.fromEntries(ALL.map((id) => [id, d])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 }));
+    await page.press('#save-input', 'Enter');
+    await page.waitForSelector('#save-note');
+    await page.click('#rg-start');
+    await page.waitForSelector('#rg-choices .rg-choice');
+    await page.click('#rg-choices .rg-choice');
+    await page.waitForSelector('#rg-stop');
+    await page.click('#rg-stop');
+    await page.click('#view-tab-tree');
+    await page.check('#tree-tutor');
+    const v = await page.evaluate(() => ({ clause: (document.getElementById('ho-card-tutor-regents') || {}).textContent || '', sum: (document.querySelector('#tree-tutor-summary .rg-tutor__sum') || {}).textContent || '' }));
+    ok('12-13: the Regents clause has no "0 of 0 credits" and names a part never reached as "not tried (… credits)"', !/0 of 0 credits/.test(v.clause) && /Part III: not tried \(\d+ questions?, \d+ credits?\)/.test(v.clause) && /Part II: not tried/.test(v.clause), v.clause);
+    ok('12-13: the clause and the tutor line say the credits are over the one question tried, out of the whole set', /credits on the 1 question tried \(\d+ in the set\)/.test(v.clause) && /stopped for now; \d+ of \d+ credits on the 1 question tried \(\d+ in the set\)/.test(v.sum), v.clause + ' / ' + v.sum);
+    await page.uncheck('#tree-tutor');
+    ok('12-13: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // errors: one block per fix of the "errors" group (E2E_ONLY=fixes-errors runs it alone)

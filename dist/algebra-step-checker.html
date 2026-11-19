@@ -37026,10 +37026,20 @@ StepCheckBoot.add("app.js", (function () {
     RGS.hist.forEach(function (x) { if (rgTried(x)) F = x; });
     if (!F) return '';
     var S2 = RG.teacherSummary(F);
-    var parts = S2.byPart.map(function (p) { return 'Part ' + (RG_PART[p.part] || p.part) + ': ' + p.tried + ' of ' + p.items + ' tried, ' + p.earned + ' of ' + p.of + ' credits'; }).join('; ');
-    return 'Regents practice, set ' + S2.setNumber + ': ' + S2.tried + ' of ' + S2.items + ' questions tried (' + parts + '); ' + S2.credits.earned + ' of ' + S2.credits.of + ' credits' +
+    var parts = S2.byPart.map(function (p) {
+      var name = 'Part ' + (RG_PART[p.part] || p.part) + ': ';
+      if (p.tried === 0) { var of = rgSetOf(F, p.part); return name + 'not tried (' + p.items + (p.items === 1 ? ' question, ' : ' questions, ') + of + (of === 1 ? ' credit)' : ' credits)'); }
+      return name + p.tried + ' of ' + p.items + ' tried, ' + p.earned + ' of ' + p.of + ' credits';
+    }).join('; ');
+    return 'Regents practice, set ' + S2.setNumber + ': ' + S2.tried + ' of ' + S2.items + ' questions tried (' + parts + '); ' + rgCreditWords(F, S2) +
       (S2.share != null ? ', ' + S2.share + '% next to about ' + S2.passShare + '% to pass (' + (RG_GUIDE[S2.guide] || S2.guide) + ')' : '') +
       '; skills behind the missed credits: ' + (S2.skills.length ? S2.skills.map(function (x) { return skillNameEn(x.id); }).join('; ') : 'none') + '.';
+  }
+  function rgSetOf(F, part) { var n = 0; F.items.forEach(function (x) { if (part == null || x.part === part) n += x.of; }); return n; }
+  function rgCreditWords(F, S2) {
+    var all = rgSetOf(F, null), reached = F.items.filter(function (x) { return x.tries > 0 || x.passed; }).length, w = S2.credits.earned + ' of ' + S2.credits.of + ' credits';
+    if (S2.credits.of >= all) return w;
+    return w + ' on the ' + reached + (reached === S2.tried ? (reached === 1 ? ' question tried' : ' questions tried') : (reached === 1 ? ' question tried or skipped' : ' questions tried or skipped')) + ' (' + all + ' in the set)';
   }
   function regentsTutorRows(el) {
     if (!RG) return;
@@ -37039,7 +37049,7 @@ StepCheckBoot.add("app.js", (function () {
     sets.forEach(function (F) {
       var S2 = RG.teacherSummary(F);
       el.appendChild(h('p', { class: 'rg-tutor__sum', 'data-set': String(S2.setNumber), text: 'Set ' + S2.setNumber + (S2.mixAll ? ' (every topic mixed in)' : '') + (S2.six ? ' (with a six-credit question)' : '') + ': ' + S2.tried + ' of ' + S2.items + ' questions tried' +
-        (S2.stopped ? ', stopped for now' : S2.done ? ', finished' : ', under way') + '; ' + S2.credits.earned + ' of ' + S2.credits.of + ' credits' +
+        (S2.stopped ? ', stopped for now' : S2.done ? ', finished' : ', under way') + '; ' + rgCreditWords(F, S2) +
         (S2.share != null ? ' (' + S2.share + '%, next to about ' + S2.passShare + '% to pass: ' + (RG_GUIDE[S2.guide] || S2.guide) + ')' : '') +
         '; multiple choice right on the first pick: ' + S2.firstTry.right + ' of ' + S2.firstTry.of + '; credits a teacher checks: ' + S2.teacherChecks + '; questions where a teacher would decide: ' + S2.decide + '.' }));
       var table = h('table', { class: 'rg-tutor__table' }, h('thead', null, h('tr', null, h('th', { text: '#' }), h('th', { text: 'Part' }), h('th', { text: 'Skill' }), h('th', { text: 'Kind' }), h('th', { text: 'Tries' }), h('th', { text: 'Credits' }), h('th', { text: 'Mistakes named' }))));
