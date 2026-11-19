@@ -4308,6 +4308,11 @@
           if (st.intervals && st.intervals.length && ineqWordLeak(texts, lets, forms[k])) return { value: vals[i], form: forms[k] };
         }
       }
+      // two or more answers: listed together or as the factored form (review fix 6-3)
+      if (vals.length >= 2 && !(st.intervals && st.intervals.length)) {
+        var rl = rootListLeak(texts, vals, v, P);
+        if (rl) return { form: rl };
+      }
       if (P.exact) {
         var tight = t.replace(/√\s*\(/g, 'sqrt(').replace(/√\s*(\d+)/g, 'sqrt($1)').replace(/\s+/g, '').replace(/\*/g, '');
         var ef = exactRootForms(P.exact);
@@ -4382,6 +4387,56 @@
       res.push(new RegExp('\\b(?:put|plug|pon|sustituye|reemplaza)\\s+' + sign + e + '\\s+(?:in\\s+)?(?:for|en lugar de|por|en vez de)\\s+(?:la\\s+)?' + v + '\\b', 'g'));
     }
     return statedIn(texts, res);
+  }
+
+  // Review fix 6-3: a problem with two or more answers (a quadratic's roots) leaks when a hint lists two of them after
+  // "the roots / zeros / solutions / numbers are", "x could be", "try", "both" ("the roots are 2 and 3", "x puede ser 2 o 3",
+  // "prueba 2 y 3"), lists their opposites the same way ("two numbers that multiply to 6 and add to -5 are -2 and -3"),
+  // writes the factored form "(x - 2)(x - 3)" in either order, or sets both factors to zero ("x - 2 = 0 or x - 3 = 0").
+  // A form the problem itself writes is left alone.
+  var LIST_LEAD = '(?:\\b(?:roots?|zeros?|x-intercepts?|intercepts?|solutions?|answers?|results?|values?|numbers?|' +
+    'ra[ií]z|ra[ií]ces|ceros?|soluciones|respuestas|resultados|valores|n[uú]meros|interceptos?)\\s*' +
+    '(?:(?:of\\s+[a-z]\\s+|de\\s+[a-z]\\s+)?(?:are|is|will be|would be|should be|could be|might be|son|es|serán|serían|deben ser|pueden ser)\\s+|[:=]\\s*)|' +
+    '\\b(?:numbers?|values?|n[uú]meros|valores)\\b[^.!?\\n]{0,60}?\\s(?:are|son)\\s+|' +
+    '\\b(?:try|test|check|use|both|either|prueba|usa|ambos|tanto|o bien)\\s+(?:(?:the\\s+numbers?|los\\s+n[uú]meros)\\s+)?)';
+  var LIST_SEP = '(?:\\s*,\\s*(?:(?:and|or|y|o|como)\\s+)?|\\s+(?:and|or|y|o|&|como)\\s+|\\s*\\/\\s*)';
+  function rootListLeak(texts, vals, v, P) {
+    var i, j, k, a, b, tail = '(?![0-9^]|[./][0-9])(?![a-z(²³])', sign = '[+±]?\\s*\\(?\\s*';
+    var opt = '(?:' + v + '\\s*=\\s*)?';
+    var res = [], pairs = [];
+    for (i = 0; i < vals.length; i++) for (j = 0; j < vals.length; j++) if (i !== j) {
+      pairs.push([vals[i], vals[j]]);
+      if (vals.length === 2) pairs.push([-vals[i], -vals[j]]);
+    }
+    for (k = 0; k < pairs.length; k++) {
+      var fa = numberForms(pairs[k][0]), fb = numberForms(pairs[k][1]);
+      for (a = 0; a < fa.length; a++) for (b = 0; b < fb.length; b++) {
+        res.push(new RegExp(LIST_LEAD + opt + sign + escRe(fa[a]) + '\\)?' + LIST_SEP + opt + sign + escRe(fb[b]) + tail, 'g'));
+      }
+    }
+    if (statedIn(texts, res)) return 'list';
+    // the factors, from each answer that is a whole number or a fraction
+    var given = String(P.normalized || '').toLowerCase().replace(/\s+/g, '').replace(/\*/g, '');
+    var factors = [], zeros = [];
+    for (i = 0; i < vals.length; i++) {
+      var f = fmtNum(vals[i]);
+      if (!/^-?\d+(?:\/\d+)?$/.test(f)) continue;
+      var num = Number(f.split('/')[0]), den = f.indexOf('/') >= 0 ? Number(f.split('/')[1]) : 1;
+      var lead = den === 1 ? v : den + v, inner = lead + (num < 0 ? '+' + (-num) : num === 0 ? '' : '-' + num);
+      factors.push(num === 0 ? v : '(' + inner + ')');
+      zeros.push(num === 0 ? null : inner + '=0');
+    }
+    for (k = 0; k < texts.length; k++) {
+      var c = texts[k].replace(/\s+/g, '').replace(/\*/g, '');
+      for (i = 0; i < factors.length; i++) for (j = 0; j < factors.length; j++) {
+        if (i === j) continue;
+        var prod = factors[i] + factors[j];
+        if (prod.length >= 5 && c.indexOf(prod) >= 0 && given.indexOf(prod) < 0) return prod;
+        if (zeros[i] && zeros[j] && c.indexOf(zeros[i]) >= 0 && c.indexOf(zeros[j]) >= 0 &&
+          given.indexOf(zeros[i]) < 0) return zeros[i];
+      }
+    }
+    return null;
   }
 
   // Does one of the global patterns res match one of the texts outside a condition ("if x could be zero") or a question?

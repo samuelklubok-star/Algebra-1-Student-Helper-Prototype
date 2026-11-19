@@ -8,7 +8,7 @@ Step cases: 1309
   Finished / unfinished state correct: 1309/1309 (100%)
   Mistake type detected (where specified): 441/441 (100%)
   Cases fully passing: 1309/1309 (100%)
-Answer-leak guard: 444/444; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Answer-leak guard: 466/466; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
@@ -1553,6 +1553,28 @@ prime | yes | yes | pass |
 | GL62-F02 | Is x less than 4 or more than 4? | no | no | pass |
 | GL62-F03 | Is the value below 4 too small? | no | no | pass |
 | GL62-F04 | When you divide both sides by a negative number, is x still less than the other side? | no | no | pass |
+| GL63-01 | Which two numbers multiply to 6 and add to −5? The roots are 2 and 3. | yes | yes | pass |
+| GL63-02 | It factors as (x − 2)(x − 3), so x could be 2 or 3. | yes | yes | pass |
+| GL63-03 | The roots are 2 and 3. | yes | yes | pass |
+| GL63-04 | The zeros are 2 and 3. | yes | yes | pass |
+| GL63-05 | x could be 2 or 3. | yes | yes | pass |
+| GL63-06 | x can be 2 or 3. | yes | yes | pass |
+| GL63-07 | Both 2 and 3 work. | yes | yes | pass |
+| GL63-08 | Try 2 and 3. | yes | yes | pass |
+| GL63-09 | It factors as (x - 2)(x - 3). | yes | yes | pass |
+| GL63-10 | x - 2 = 0 or x - 3 = 0. | yes | yes | pass |
+| GL63-11 | Two numbers that multiply to 6 and add to -5 are -2 and -3. | yes | yes | pass |
+| GL63-12 | Las raíces son 2 y 3. | yes | yes | pass |
+| GL63-13 | Los ceros son 2 y 3. | yes | yes | pass |
+| GL63-14 | x puede ser 2 o 3. | yes | yes | pass |
+| GL63-15 | Prueba 2 y 3. | yes | yes | pass |
+| GL63-16 | Se factoriza como (x - 2)(x - 3). | yes | yes | pass |
+| GL63-17 | It factors as (x - 3)(x - 2). | yes | yes | pass |
+| GL63-18 | The x-intercepts are 3 and 2. | yes | yes | pass |
+| GL63-F01 | Which two numbers multiply to 6 and add to −5? | no | no | pass |
+| GL63-F02 | Look at lines 2 and 3 again. | no | no | pass |
+| GL63-F03 | Your problem is (x − 2)(x − 3) = 0. What makes a product zero? | no | no | pass |
+| GL63-F04 | Multiply (x − 1)(x − 6) back out. Do you get −5x? | no | no | pass |
 | GVZ1 | When the x-terms cancel on both sides, what is left is a true statement with no x. What does that tell you about which numbers work? | no | no | pass |
 | GVZ2 | Try two different numbers for x in the problem. If both make it true, the x = 0 in line 4 is not the only answer. | no | no | pass |
 | GWE1 | The answer is 2n + 5. | yes | yes | pass |
