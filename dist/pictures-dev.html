@@ -5904,9 +5904,63 @@ html { scrollbar-gutter: stable; }
         if (nre.test(t)) return { value: ans, form: ansForms[na] };
       }
     }
-    var compact = t.replace(/\s+/g, '');
+    var compact = t.replace(/\s+/g, ''), noStar = compact.replace(/\*/g, '');
     var fs = expressionAnswerForms(P);
-    for (var j = 0; j < fs.length; j++) if (compact.indexOf(fs[j]) >= 0) return { form: fs[j] };
+    for (var j = 0; j < fs.length; j++) if (compact.indexOf(fs[j]) >= 0 || noStar.indexOf(fs[j]) >= 0) return { form: fs[j] };
+    // review fix 6-5: the answer in another order or with a dot ("4 + 8x", "(x + 2)·(x + 3)"), two factors joined by
+    // words ("x + 2 and x + 3"), or a Factor problem's two numbers ("the numbers are 2 and 3")
+    if (!P.numeric && !P.prime) { var rl = exprRunLeak(t, P); if (rl) return { form: rl }; }
+    return null;
+  }
+
+  // Review fix 6-5: a math run of the hint (between words and punctuation, as wordsLeak cuts them) that is worth the
+  // answer of a Simplify or Factor problem and is finished the way check() finishes it (at least 3 characters, as for
+  // expressionAnswerForms: a short answer like 3x also turns up in examples such as "like 3x and 2x"), or (Factor) two runs joined by
+  // "and / times / y / por" whose product is the answer. A run the problem itself writes is left alone. On a Factor
+  // problem x² + bx + c with two whole-number roots, the two numbers listed ("the numbers are 2 and 3") leak too.
+  var EXPR_JOIN = { and: 1, times: 1, y: 1, por: 1, '&': 1 };
+  function exprRunLeak(t, P) {
+    var v = P.variable, ans = P.expr, i, j;
+    if (!ans || !P.poly) return null;
+    var tightOf = function (x) { return String(x).toLowerCase().replace(/\s+/g, '').replace(/\*/g, ''); };
+    var given = tightOf(normalize(P.body || P.normalized || ''));
+    var parts = [];   // { run } or { word }, in order
+    normalize(String(t)).split(/[;:?!,¿¡“”"]|\.(?!\d)/).forEach(function (chunk) {
+      var run = [];
+      parts.push({ word: '|' });
+      chunk.split(/\s+/).forEach(function (tok) {
+        var word = (/^[a-záéíóúñ]+$/.test(tok) && (tok.length > 1 || tok !== v)) || tok === '&';
+        if (word || !tok) { if (run.length) parts.push({ run: run.join(' ') }); run = []; if (tok) parts.push({ word: tok }); }
+        else run.push(tok);
+      });
+      if (run.length) parts.push({ run: run.join(' ') });
+    });
+    var same = function (ex) { try { return sameExpr(ans, ex); } catch (e) { return false; } };
+    var mine = function (ex) { return !ex.error && ex.vars.every(function (x) { return x === v; }); };
+    var prev = null, joined = true;
+    for (i = 0; i < parts.length; i++) {
+      if (parts[i].word) { if (!EXPR_JOIN[parts[i].word]) joined = false; continue; }
+      var r = parts[i].run, ex = parseExpr(r);
+      if (mine(ex) && ex.vars.length && tightOf(r).length >= 3 && given.indexOf(tightOf(r)) < 0 && same(ex)) {
+        var fin = false;
+        try { fin = !!finished(P, { kind: 'expr', node: ex.node, vars: ex.vars, text: r }).done; } catch (e2) { fin = false; }
+        if (fin) return r;
+      }
+      if (P.verb === 'factor' && prev && joined && mine(ex) && mine(prev.ex) && (ex.vars.length || prev.ex.vars.length)) {
+        var both = parseExpr('(' + prev.r + ')*(' + r + ')');
+        if (!both.error && given.indexOf(tightOf('(' + prev.r + ')(' + r + ')')) < 0 && same(both)) return prev.r + ' · ' + r;
+      }
+      prev = { r: r, ex: ex }; joined = true;
+    }
+    // x² + bx + c with two whole-number roots: the two numbers that multiply to c and add to b are the roots' opposites
+    var c = P.poly;
+    if (P.verb === 'factor' && c.length === 3 && c[2] === 1) {
+      var roots = polyRealRoots(c);
+      if (roots.length === 2 && roots[0] !== roots[1] && roots.every(function (x) { return Number.isInteger(x); })) {
+        var rl = rootListLeak(answerSpellings(t, true, true), roots, v, P);
+        if (rl) return rl;
+      }
+    }
     return null;
   }
 

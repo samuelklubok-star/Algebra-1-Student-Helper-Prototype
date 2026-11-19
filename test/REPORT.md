@@ -8,7 +8,7 @@ Step cases: 1309
   Finished / unfinished state correct: 1309/1309 (100%)
   Mistake type detected (where specified): 441/441 (100%)
   Cases fully passing: 1309/1309 (100%)
-Answer-leak guard: 493/493; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Answer-leak guard: 517/517; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
@@ -1832,6 +1832,30 @@ prime | yes | yes | pass |
 | GL64-25 | When the x terms cancel, is what is left true or false? | no | no | pass |
 | GL64-26 | Open the parentheses on line 1. What do you notice about the two sides? | no | no | pass |
 | GL64-27 | ¿Qué pasa con los términos con x cuando restas 2x de los dos lados? | no | no | pass |
+| GL65-01 | Only like terms combine: 3x + 5x is 8x, and the 4 stays, so you get 4 + 8x. | yes | yes | pass |
+| GL65-02 | 4 + 8x | yes | yes | pass |
+| GL65-03 | The answer is 4 + 8x. | yes | yes | pass |
+| GL65-04 | x·8 + 4 | yes | yes | pass |
+| GL65-05 | Write 8·x + 4. | yes | yes | pass |
+| GL65-06 | Queda 4 + 8x. | yes | yes | pass |
+| GL65-07 | La respuesta es 4 + 8x. | yes | yes | pass |
+| GL65-08 | The factors are x + 2 and x + 3. | yes | yes | pass |
+| GL65-09 | Try (x + 2)·(x + 3). | yes | yes | pass |
+| GL65-10 | (x+2)·(x+3) | yes | yes | pass |
+| GL65-11 | (x + 2) times (x + 3) | yes | yes | pass |
+| GL65-12 | The two numbers are 2 and 3. | yes | yes | pass |
+| GL65-13 | Use 2 and 3: they multiply to 6 and add to 5. | yes | yes | pass |
+| GL65-14 | Los factores son x + 2 y x + 3. | yes | yes | pass |
+| GL65-15 | Prueba (x + 2)·(x + 3). | yes | yes | pass |
+| GL65-16 | Los dos números son 2 y 3. | yes | yes | pass |
+| GL65-17 | It comes out to 6 + x. | yes | yes | pass |
+| GL65-18 | It is (2x + 1)·(x + 3). | yes | yes | pass |
+| GL65-19 | In 3x + 5x + 4, which terms are like terms? | no | no | pass |
+| GL65-20 | Look at line 2. Did you add the 3 and the 5 that go with x? | no | no | pass |
+| GL65-21 | Which two numbers multiply to 6 and add to 5? | no | no | pass |
+| GL65-22 | Look at the last number, 6. Which pairs of numbers multiply to it? | no | no | pass |
+| GL65-23 | Multiply (x + 1)·(x + 6) back out. Do you get 5x? | no | no | pass |
+| GL65-24 | Los números de la línea 2 suman 5, pero ¿multiplican a 6? | no | no | pass |
 
 ## AI example verifier
 
