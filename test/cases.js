@@ -1604,6 +1604,10 @@ module.exports = {
     { id: 'RV129', group: 'system', note: '(x, y) = (2, 5)', problem: 'Solve y = 2x + 1 and y = -x + 7', lines: ['(x, y) = (2, 5)'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV130', group: 'system', note: '(y, x) = (5, 2): the values follow the letters as written', problem: 'Solve y = 2x + 1 and y = -x + 7', lines: ['(y, x) = (5, 2)'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV131', group: 'system', note: 'guard: (x, y) = (5, 2) is still a wrong answer', problem: 'Solve y = 2x + 1 and y = -x + 7', lines: ['(x, y) = (5, 2)'], expect: { firstWrong: 0, state: 'wrong' } },
+    // 5a-20: absolute value bars are read as abs( ), in the problem and in a line
+    { id: 'RV132', group: 'parsing', note: 'Solve |x| = 4 typed with bars', problem: 'Solve |x| = 4', lines: ['x = 4 or x = -4'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV133', group: 'parsing', note: 'an absolute value inequality typed with bars', problem: 'Solve |x - 3| < 5', lines: ['-5 < x - 3 < 5', '-2 < x < 8'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV134', group: 'parsing', note: 'a line that copies the problem with bars', problem: 'Solve abs(x) = 4', lines: ['|x| = 4', 'x = 4 or x = -4'], expect: { firstWrong: -1, state: 'complete' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).

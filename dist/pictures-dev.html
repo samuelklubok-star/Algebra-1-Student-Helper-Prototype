@@ -1872,7 +1872,7 @@ html { scrollbar-gutter: stable; }
   var DOLLAR = /\$\s*(?=[\d.(-])/g;
   function pmAscii(m, idx, t) { return /(^|[^<>!]=\s*)$/.test(t.slice(0, idx)) ? '±' : m; }
   function normalize(raw) {
-    var s = String(raw == null ? '' : raw);
+    var s = grBars(String(raw == null ? '' : raw));   // |x − 3| -> abs(x − 3)
     s = s.replace(/[−‒–—―﹣－]/g, '-')
       .replace(/[×·∙⋅∗✕✖]/g, '*')
       .replace(DOLLAR, '')   // "$25 + $8w = $89": a money sign copied from the story
@@ -6403,6 +6403,7 @@ html { scrollbar-gutter: stable; }
     var s0 = String(raw == null ? '' : raw), st = { t: s0, from: [], to: [] }, i;
     for (i = 0; i < s0.length; i++) { st.from.push(i); st.to.push(i + 1); }
     var R = function (re, rep) { st = mapReplace(st, re, rep); };
+    st = mapBars(st);   // |x − 3| -> abs(x − 3), each piece of "abs(" on its bar
     R(/[−‒–—―﹣－]/g, '-'); R(/[×·∙⋅∗✕✖]/g, '*'); R(DOLLAR, ''); R(DIV_FRAC, divFrac); R(/[÷∕]/g, '/'); R(/[≤⩽]/g, '<='); R(/[≥⩾]/g, '>='); R(/≠/g, '!=');
     R(SUP_RUN, superscriptRun);
     st = mapMixed(st, VULGAR_MIXED, vulgarMixed);   // "1½" becomes "3/2", covering the typed "1½"
@@ -11377,18 +11378,30 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       .replace(/[¿¡]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   // |…| → abs(…): a bar opens after the start, an operator, "(" or "=", and closes otherwise
-  function grBars(s) {
+  function grBars(s) { return barsCore(s).t; }
+  // |…| -> abs(…): a bar opens after the start, an operator, "(" or "=" and closes otherwise. src[k] is the index of
+  // the typed character that output character k comes from (every piece of "abs(" from its bar), for normalizeMap.
+  function barsCore(s) {
     s = String(s == null ? '' : s);
-    if (s.indexOf('|') < 0) return s;
-    var out = '', depth = 0;
+    var out = '', src = [], depth = 0, k;
+    if (s.indexOf('|') < 0) { for (k = 0; k < s.length; k++) src.push(k); return { t: s, src: src }; }
     for (var i = 0; i < s.length; i++) {
-      var ch = s.charAt(i);
-      if (ch !== '|') { out += ch; continue; }
-      var before = out.replace(/\s+$/, ''), last = before.charAt(before.length - 1);
-      var opens = depth === 0 || !before || /[+\-−*\/^(=<>,·×÷]/.test(last);
-      if (opens && !(depth > 0 && /[\w)\]]/.test(last))) { out += (before && /[\w)\]]/.test(last) ? '*' : '') + 'abs('; depth++; } else { out += ')'; depth--; }
+      var ch = s.charAt(i), piece;
+      if (ch !== '|') piece = ch;
+      else {
+        var before = out.replace(/\s+$/, ''), last = before.charAt(before.length - 1);
+        var opens = depth === 0 || !before || /[+\-−*\/^(=<>,·×÷]/.test(last);
+        if (opens && !(depth > 0 && /[\w)\]]/.test(last))) { piece = (before && /[\w)\]]/.test(last) ? '*' : '') + 'abs('; depth++; } else { piece = ')'; depth--; }
+      }
+      out += piece;
+      for (k = 0; k < piece.length; k++) src.push(i);
     }
-    return out;
+    return { t: out, src: src };
+  }
+  function mapBars(st) {
+    var b = barsCore(st.t), nf = [], nt = [];
+    for (var k = 0; k < b.src.length; k++) { nf.push(st.from[b.src[k]]); nt.push(st.to[b.src[k]]); }
+    return { t: b.t, from: nf, to: nt };
   }
   // a number written with no letter ("−3", "1/2", "2.5", "√2"), or null
   function grNum(text) {
