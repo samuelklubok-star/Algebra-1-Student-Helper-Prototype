@@ -4619,6 +4619,7 @@
     var gd = glData(p.text, [G.current]);   // math words you can tap: in the story and the problem, never in the buttons
     if (p.story) el.appendChild(glMark(h('p', { class: 'diag-story story', id: 'diag-story', text: p.story }), gd));
     el.appendChild(glMark(h('p', { class: 'diag-problem', id: 'diag-problem', 'data-problem': p.id }, p.story ? h('span', { class: 'sr-only', text: p.text }) : problemNodes(p.text, p.textEs)), gd));
+    if (!p.story) add(el, gdGivenFigs(p.text, p.textEs, el));   // the graph the question tells of
     el.appendChild(h('p', { class: 'field-note', text: t(p.story ? 'diag-story' : 'diag-prompt') }));
     add(el, raSlot('checkup', 'speak-question'));   // "Read the question aloud"
     var input = h('input', { type: 'text', id: 'diag-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
@@ -4808,7 +4809,7 @@
       head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, text: qcFirstSentence(s.skill) });
       el.appendChild(head);
       el.appendChild(h('p', { class: 'qc-ask', text: t('qc-ask') }));
-      if (s.sample) el.appendChild(h('div', { class: 'qc-sample' }, h('p', { class: 'qc-sample__label', text: t('qc-example') }), glMark(h('p', { class: 'diag-problem qc-sample__problem', id: 'qc-sample', 'data-key': s.sample.key }, problemNodes(s.sample.text, s.sample.textEs)), glData(s.sample.text, [s.skill]))));
+      if (s.sample) el.appendChild(h('div', { class: 'qc-sample' }, h('p', { class: 'qc-sample__label', text: t('qc-example') }), glMark(h('p', { class: 'diag-problem qc-sample__problem', id: 'qc-sample', 'data-key': s.sample.key }, problemNodes(s.sample.text, s.sample.textEs)), glData(s.sample.text, [s.skill])), gdGivenFigs(s.sample.text, s.sample.textEs, el)));
       add(el, raSlot('checkup', 'speak-card'));   // "Read the card aloud"
       el.appendChild(h('div', { class: 'qc-choices', role: 'group', 'aria-labelledby': 'qc-head' },
         qcBtn('qc-can', 'btn--primary', '✓', t('qc-can'), function () { qcAct({ type: 'rate', value: 'can' }); }),
@@ -4820,6 +4821,7 @@
       head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, 'data-kind': s.gate ? 'gate' : s.probe ? 'probe' : s.retry ? 'retry' : 'question', text: t('qc-turn') });
       el.appendChild(head);
       el.appendChild(glMark(h('p', { class: 'diag-problem', id: 'qc-problem', 'data-key': s.key }, problemNodes(s.text, s.textEs)), glData(s.text, [s.skill])));
+      add(el, gdGivenFigs(s.text, s.textEs, el));   // the graph the question tells of
       el.appendChild(h('p', { class: 'field-note', id: 'qc-prompt', text: t('diag-prompt') }));
       add(el, raSlot('checkup', 'speak-question'));   // "Read the question aloud"
       var input = h('input', { type: 'text', id: 'qc-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
@@ -5014,6 +5016,7 @@
     var gd = glData(q.text, [U.current]);   // math words you can tap: in the story and the problem
     if (q.story) box.appendChild(glMark(h('p', { class: 'diag-story story', id: 'unl-story', text: q.story }), gd));
     box.appendChild(glMark(h('p', { class: 'diag-problem', id: 'unl-problem', 'data-key': q.key }, q.story ? h('span', { class: 'sr-only', text: q.text }) : problemNodes(q.text, q.textEs)), gd));
+    if (!q.story) add(box, gdGivenFigs(q.text, q.textEs, $('tree-diag')));   // the graph the question tells of
     box.appendChild(h('p', { class: 'field-note', text: t(q.story ? 'diag-story' : 'unl-prompt') }));
     var input = h('input', { type: 'text', id: 'unl-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
       'aria-label': t('diag-answer-aria'), 'aria-describedby': 'unl-count unl-on unl-problem' + (U.note ? ' unl-note' : ''), placeholder: t('diag-placeholder') });
@@ -7714,11 +7717,31 @@
   function gdWidth() { var el = $('lines'); return Math.floor((el && el.clientWidth) || (PC && PC.width) || 324); }
   // a picture shows only when none of its words, with the student's and the problem's own pieces taken out, gives the
   // answer away (the same guard as vzSafe)
-  function gdSafe(sc, Pr) {
+  function gdSafe(sc, Pr, lo) {
     if (!sc || !sc.ok) return false;
-    var list = V.leakTexts(sc, t), i;
-    for (i = 0; i < list.length; i++) { if (S.leakCheck(String(list[i]), Pr, leakOpts())) return false; }
+    var list = V.leakTexts(sc, t), i, o = lo === undefined ? leakOpts() : (lo || undefined);
+    for (i = 0; i < list.length; i++) { if (S.leakCheck(String(list[i]), Pr, o)) return false; }
     return true;
+  }
+  // A check-up, region check or unlock question (or a check-up card's example) of the engine's graph kind that tells of
+  // a graph ("The graph shows the line through …") shows that graph, drawn read-only as Practice's "The graph in the
+  // problem" box draws it (givenScenes, each picture through gdSafe; no word problem here, so no model for the guard).
+  // Null when there is nothing to draw. The picture is an svg, which "Read aloud" leaves out, so nothing is read twice.
+  function gdGivenFigs(text, textEs, host) {
+    var P = null, list = [], shown = text, w;
+    if (!gdReady() || !text) return null;
+    try { P = S.analyzeProblem(text); } catch (e) { P = null; }
+    if (!(P && P.ok && P.kind === 'graph' && P.graph && P.graph.draw)) return null;
+    if (lang === 'es') { shown = textEs || text; if (!textEs && EXM && EXM.esProblem) { try { shown = EXM.esProblem(text) || text; } catch (e) { shown = text; } } }
+    w = Math.min(gdWidth(), Math.floor((host && host.clientWidth) || 324));
+    try { list = V.givenScenes(P, { width: Math.max(200, w), words: gdWords(shown) }).filter(function (sc) { return gdSafe(sc, P, null); }); } catch (e) { list = []; }
+    var figs = h('div', { class: 'gd-given-figs diag-graph' });
+    list.forEach(function (sc) {
+      var svg = null;
+      try { svg = V.draw(sc, document, t); } catch (e) { svg = null; }
+      if (svg) figs.appendChild(h('figure', { class: 'gd-fig' + (sc.letter ? ' gd-fig--option' : ''), 'data-letter': sc.letter || null }, svg));
+    });
+    return figs.firstChild ? figs : null;
   }
   // the problem as the student sees it (the story, or the Spanish words), then the part that shows the graph: every
   // sentence that is not the question; the choices "A: …" each on their own
@@ -7728,8 +7751,8 @@
     if (lang === 'es' && EXM && EXM.esProblem) { try { return EXM.esProblem(text) || text; } catch (e) { return text; } }
     return text;
   }
-  function gdWords() {
-    var s = String(gdShown() || '').replace(/(\d)\.(\d)/g, '$1․$2'), out = { main: '', options: {} };
+  function gdWords(shown) {
+    var s = String((shown === undefined ? gdShown() : shown) || '').replace(/(\d)\.(\d)/g, '$1․$2'), out = { main: '', options: {} };
     var at = s.search(/(?:^|\s)[A-D]:\s/), body = at >= 0 ? s.slice(0, at) : s, opts = at >= 0 ? s.slice(at) : '';
     var re = /(?:^|\s)([A-D]):\s*([\s\S]+?)(?=\s[A-D]:\s|$)/g, m;
     while ((m = re.exec(opts))) out.options[m[1]] = m[2].replace(/[\s.;,]+$/, '').replace(/․/g, '.');

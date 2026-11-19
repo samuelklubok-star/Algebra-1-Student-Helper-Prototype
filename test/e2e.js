@@ -7135,6 +7135,33 @@ async function fixes2026Students(browser) {
     ok('fix 2-2: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 4b-9: a check-up card or question that says "The graph shows the line …" shows that graph (as Practice draws it),
+  // and so does the unlock check's question on the same skill
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+    await qcOpen(page);
+    await page.click('#qc-start');
+    const figs = (sel) => page.evaluate((s) => { const el = document.querySelector(s); if (!el) return null; const svgs = el.querySelectorAll('.diag-graph svg[role="img"]'); return { n: svgs.length, label: svgs[0] ? svgs[0].getAttribute('aria-label') : '', text: (el.querySelector('#qc-sample, #qc-problem, #unl-problem') || {}).textContent || '' }; }, sel);
+    let card = null, question = null;
+    await qcDrive(page, (sc) => sc.kind === 'card' && sc.skill === 'linf-slope-graph' ? null : sc.kind === 'card' ? 'new' : sc.kind === 'anyway' ? 'skip' : sc.kind === 'end' ? 'next' : sc.kind === 'question' ? 'notyet' : null);
+    if ((await qcScreen(page)).skill === 'linf-slope-graph') { card = await figs('.qc-sample'); await page.click('#qc-can'); question = await figs('#tree-diag'); }
+    ok('fix 4b-9: the quick check-up\'s Lines and graphs card ("The graph shows the line through …") draws that graph under its example, labeled in words',
+      !!card && /The graph shows the line/.test(card.text) && card.n === 1 && /\(0, 4\)/.test(card.label), JSON.stringify(card));
+    ok('fix 4b-9: ... and "I can do this" opens its question with the graph drawn too', !!question && /The graph shows the line/.test(question.text) && question.n === 1, JSON.stringify(question));
+    ok('fix 4b-9: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+    await page.click('#view-tab-tree');
+    await treeOpen(page, 'linf-slope-graph');
+    await page.click('#unl-offer');
+    await page.waitForSelector('#unl-answer');
+    const q = await page.evaluate(() => { const el = document.getElementById('tree-unlock-check'); const svgs = el.querySelectorAll('.diag-graph svg[role="img"]'); return { text: document.getElementById('unl-problem').textContent, n: svgs.length }; });
+    ok('fix 4b-9: the unlock check\'s question that tells of a graph draws it', !/The graph shows/.test(q.text) || q.n === 1, JSON.stringify(q));
+    ok('fix 4b-9: unlock: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // content: one block per fix of the "content" group (E2E_ONLY=fixes-content runs it alone)
