@@ -1588,6 +1588,13 @@ module.exports = {
     { id: 'RV117', group: 'factoring', note: 'right factors written "= 0", then solved', problem: 'Factor x^2 - x - 12', lines: ['(x - 4)(x + 3) = 0', 'x = 4 or x = -3'], expect: { firstWrong: 0, state: 'wrong', mistake: 'changed-type' } },
     { id: 'RV118', group: 'factoring', note: 'the answer line alone on a Factor problem is an expression turned into an equation', problem: 'Factor x^2 + 5x + 6', lines: ['x = -2 or x = -3'], expect: { firstWrong: 0, state: 'wrong', mistake: 'changed-type' } },
     { id: 'RV119', group: 'factoring', note: 'guard: factors that do not multiply back, written "= 0", are still a factoring slip', problem: 'Factor x^2 - x - 12', lines: ['(x + 4)(x - 3) = 0'], expect: { firstWrong: 0, state: 'wrong', mistake: 'factoring' } },
+    // 5a-15: a rounded decimal for an exact answer that is not a terminating decimal (x = 0.33 for 1/3) keeps its verdict
+    // and names the slip: the problem didn't ask to round (exact-needed)
+    { id: 'RV120', group: 'linear', note: 'x = 0.33 for an answer of 1/3', problem: 'Solve 3x = 1', lines: ['x = 0.33'], expect: { firstWrong: 0, state: 'wrong', mistake: 'exact-needed' } },
+    { id: 'RV121', group: 'linear', note: 'x = 0.67 for an answer of 2/3, after a correct line', problem: 'Solve 3x + 1 = 3', lines: ['3x = 2', 'x = 0.67'], expect: { firstWrong: 1, state: 'wrong', mistake: 'exact-needed' } },
+    { id: 'RV122', group: 'quadratic', note: 'roots of x^2 = 2 written as decimals', problem: 'Solve x^2 = 2', lines: ['x = 1.41 or x = -1.41'], expect: { firstWrong: 0, state: 'wrong', mistake: 'exact-needed' } },
+    { id: 'RV123', group: 'linear', note: 'guard: a near miss of a terminating answer (2.4 for 2.5) is not a rounding slip', problem: 'Solve 2x = 5', lines: ['x = 2.4'], expect: { firstWrong: 0, state: 'wrong', mistake: 'other' } },
+    { id: 'RV124', group: 'linear', note: 'guard: on a problem that asks to round, 0.33 is the answer', problem: 'Solve 3x = 1. Round to the nearest hundredth.', lines: ['x = 0.33'], expect: { firstWrong: -1, state: 'complete' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).

@@ -3978,6 +3978,11 @@
       } else if (r.status === 'wrong') {
         r.prevIndex = lastOkIndex;
         r.diag = diagnose(P, lastOk || (P.kind === 'expr' ? P.expr : P.stmt), as);
+        // x = 0.33 for an exact answer of 1/3 on a problem that doesn't ask to round: the verdict stays (answers are
+        // exact unless the problem says to round), and the slip is named (exact-needed) ahead of a chance match
+        var xn = false;
+        try { xn = exactNeeded(P, as, lineTexts[i], opts); } catch (exn) { xn = false; }
+        if (xn) r.diag.tags = ['exact-needed'].concat(r.diag.tags.filter(function (t) { return t !== 'exact-needed'; }));
         // A wrong line with the problem's own solutions (6 = 4 when the answer is "no solution"): its
         // solutions would give the answer away in a fact that isn't secret, so leave them out.
         if (P.kind === 'statement' && r.diag.facts.lineSolution && as.kind === 'statement' && sameSet(P.stmt, as, P.holes)) delete r.diag.facts.lineSolution;
@@ -4027,6 +4032,29 @@
       lastOkIndex: lastOkIndex, state: state, message: msg ? msg.message : null,
       messageKey: msg ? msg.messageKey : null, messageParams: msg ? msg.messageParams : null, modelIndex: modelIndex
     };
+  }
+
+  // A wrong line of decimals that are the exact solutions rounded or cut off (each within one unit of the last place
+  // written) when every exact solution it misses is not a terminating decimal (1/3, √2): the problem wanted the exact
+  // value. Not on a problem that asks to round (checkRounded calls check() on the problem without its phrase).
+  function exactNeeded(P, W, raw, opts) {
+    if ((opts && opts.rounded) || P.kind !== 'statement' || !P.set || W.kind !== 'statement' || W.special) return false;
+    if (P.set.intervals.length || !P.set.points.length) return false;
+    var decs = (normalize(raw) || '').match(/\d*\.(\d+)/g);
+    if (!decs) return false;
+    var digits = Math.min.apply(null, decs.map(function (d) { return d.split('.')[1].length; }));
+    var place = Math.pow(10, -digits), S = describeSet(W, P.variable);
+    if (S.intervals.length || S.points.length !== P.set.points.length) return false;
+    var E = P.set.points.slice().sort(function (a, b) { return a - b; }), Wv = S.points.slice().sort(function (a, b) { return a - b; });
+    var off = false;
+    for (var k = 0; k < E.length; k++) {
+      var d = Math.abs(Wv[k] - E[k]);
+      if (d <= 1e-9 * Math.max(1, Math.abs(E[k]))) continue;
+      var big = E[k] * 1e8;
+      if (Math.abs(big - Math.round(big)) <= 1e-4 || d > place * (1 + 1e-9)) return false;
+      off = true;
+    }
+    return off;
   }
 
   // The final answer may not include an excluded value: "all real numbers" or "x = 2" when x = 2 makes a
@@ -7267,7 +7295,10 @@
   function checkRounded(P, lineTexts, opts) {
     var RD = P.round, word = !!(opts && opts.word), T = rdTarget(P) || P;
     var texts = lineTexts.map(rdReadable);
-    var R = check(RD.base, texts, opts);
+    var ro = { rounded: true };
+    for (var ok in (opts || {})) if (Object.prototype.hasOwnProperty.call(opts, ok)) ro[ok] = opts[ok];
+    ro.rounded = true;
+    var R = check(RD.base, texts, ro);
     if (!R.ok) return R;
     R.problem = P;
     R.lines.forEach(function (r, i) { r.raw = lineTexts[i]; });

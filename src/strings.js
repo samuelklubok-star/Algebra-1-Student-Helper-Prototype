@@ -1256,6 +1256,7 @@
     'cl-r-iqr-always': 'The spread of the middle half is always the best spread.',
     // rounding (extension 8, Part 3 item 9)
     'mt-rounding-precision': 'rounding to the place the problem asks for',
+    'mt-exact-needed': 'keeping the exact value',
     'why-rounding': 'Line {n} is close, but it isn’t rounded to the place the problem asks for.',
     // a rounding phrase in a problem's text, shown in the page's language (extension 8 content; problemNodes in src/app.js)
     'round-verb': 'Round', 'round-to-whole': 'to the nearest whole number', 'round-to-tenth': 'to the nearest tenth',
@@ -2196,6 +2197,7 @@
     'cl-r-iqr-always': 'La dispersión de la mitad central siempre es la mejor.',
     // rounding (extension 8, Part 3 item 9)
     'mt-rounding-precision': 'redondear al lugar que pide el problema',
+    'mt-exact-needed': 'conservar el valor exacto',
     'why-rounding': 'La línea {n} está cerca, pero no está redondeada al lugar que pide el problema.',
     'round-verb': 'Redondea', 'round-to-whole': 'al entero más cercano', 'round-to-tenth': 'a la décima',
     'round-to-hundredth': 'a la centésima', 'round-to-thousandth': 'a la milésima', 'round-2dp': 'con dos decimales',
@@ -2627,6 +2629,7 @@
       'less-than-order': ['Escribió una resta con “menos que” en el orden contrario', 'En “menos que” y “restado de”, el número que se dice primero es el que se quita. ¿Qué número se quita en {n}?', 'Lee otra vez: “5 menos que un número” significa empezar con el número y luego quitar 5. Revisa el orden en {n}.'],
       // rounding (extension 8, Part 3 item 9)
       'rounding-precision': ['Redondeó muy pronto o a otro lugar', '¿A qué lugar pide redondear el problema? Mira el dígito justo a la derecha de ese lugar.', 'En {n}, conserva todos los dígitos hasta la última línea. Luego redondea una sola vez, al lugar que pide el problema.'],
+      'exact-needed': ['Redondeó cuando se necesitaba la respuesta exacta', 'El problema no pidió redondear. ¿Puedes escribir el valor exacto, como fracción o con raíz cuadrada?', 'En {n}, conserva el valor exacto. Escríbelo como fracción o con raíz cuadrada, no como decimal redondeado.'],
       // vertex form (Part 3, extension 10)
       'vertex-sign': ['Leyó el vértice con el signo de h al revés', '¿Qué valor de x hace que el paréntesis sea cero?', 'En {n}, revisa el signo de cada número del punto. Compáralo con la función en {p}.'],
       'complete-square-take-away': ['Restó una cantidad distinta de la que sumó al completar el cuadrado', 'Sumaste un número dentro del paréntesis para formar un cuadrado perfecto. ¿Cuánto le sumó eso de verdad a la función?', 'En {n}, revisa el número que restaste. Debe deshacer justo lo que sumaste dentro del paréntesis.'],

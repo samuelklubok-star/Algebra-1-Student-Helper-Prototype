@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1428
-  First wrong step found in the right place: 1428/1428 (100%)
-  Finished / unfinished state correct: 1428/1428 (100%)
-  Mistake type detected (where specified): 461/461 (100%)
-  Cases fully passing: 1428/1428 (100%)
+Step cases: 1433
+  First wrong step found in the right place: 1433/1433 (100%)
+  Finished / unfinished state correct: 1433/1433 (100%)
+  Mistake type detected (where specified): 465/465 (100%)
+  Cases fully passing: 1433/1433 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -539,7 +539,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | EX13 | exponential | a strict inequality keeps > in the answer text | none | none (complete) |  | pass |
 | EX14 | exponential | guard: 2400(1.03)^t = 3000 as before | none | none (complete) |  | pass |
 | EX15 | exponential | guard: 2400(1.03)^t = 3000, "no solution" is still flagged | line 1 | line 1 (wrong) |  | pass |
-| EX16 | exponential | guard: a rounded answer is still marked (the rounding rule is not decided) | line 2 | line 2 (wrong) |  | pass |
+| EX16 | exponential | guard: a rounded answer is still marked (the rounding rule is not decided) | line 2 | line 2 (wrong) | exact-needed | pass |
 | EX17 | exponential | doubling at 0.1% growth: the answer (t ≈ 693.5) is found | none | none (complete) |  | pass |
 | EX18 | exponential | guard: an exponential identity is still all real numbers | none | none (complete) |  | pass |
 | EX19 | exponential | guard: 1.04^t = 1.04^t + 1 still has no solution | none | none (complete) |  | pass |
@@ -851,7 +851,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RD7 | rounding | guard: a value far from a root is not a rounding slip (the exact verdict stays) | line 1 | line 1 (wrong) |  | pass |
 | RD8 | rounding | intermediate rounding still flagged: √17 written as 4.12 on a line before the end stays wrong, tag rounded-early | line 1 | line 1 (wrong) | rounded-early | pass |
 | RD9 | rounding | guard: only one rounded root of two is not the answer | line 1 | line 1 (wrong) |  | pass |
-| RD10 | rounding | guard: no rounding phrase, so the rounded roots are not the answer (exact only, as before) | line 1 | line 1 (wrong) |  | pass |
+| RD10 | rounding | guard: no rounding phrase, so the rounded roots are not the answer (exact only, as before) | line 1 | line 1 (wrong) | exact-needed | pass |
 | RD11 | rounding | guard: no rounding phrase, so ≈ stays unreadable | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | RD12 | rounding | guard: no rounding phrase on a number-only problem: 0.83 for 2.5 ÷ 3 stays wrong | line 1 | line 1 (wrong) |  | pass |
 | RD13 | rounding | a number-only problem: the setup, then a bare rounded number | none | none (complete) |  | pass |
@@ -1452,6 +1452,11 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV117 | factoring | right factors written "= 0", then solved | line 1 | line 1 (wrong) | changed-type | pass |
 | RV118 | factoring | the answer line alone on a Factor problem is an expression turned into an equation | line 1 | line 1 (wrong) | changed-type | pass |
 | RV119 | factoring | guard: factors that do not multiply back, written "= 0", are still a factoring slip | line 1 | line 1 (wrong) | sign | pass |
+| RV120 | linear | x = 0.33 for an answer of 1/3 | line 1 | line 1 (wrong) | exact-needed | pass |
+| RV121 | linear | x = 0.67 for an answer of 2/3, after a correct line | line 2 | line 2 (wrong) | exact-needed | pass |
+| RV122 | quadratic | roots of x^2 = 2 written as decimals | line 1 | line 1 (wrong) | exact-needed | pass |
+| RV123 | linear | guard: a near miss of a terminating answer (2.4 for 2.5) is not a rounding slip | line 1 | line 1 (wrong) |  | pass |
+| RV124 | linear | guard: on a problem that asks to round, 0.33 is the answer | none | none (complete) |  | pass |
 
 ## Answer-leak guard
 

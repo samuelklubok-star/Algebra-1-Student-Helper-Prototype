@@ -226,6 +226,7 @@ The 73 mistakes: 20 computational, 48 conceptual, 1 rounding, 4 graphing. 16 row
 | `variable-canceled-to-zero` | Wrote x = 0 when the x terms canceled | conceptual | x = 0 written when the x terms canceled: what the last line means. |  |
 | `less-than-order` | Wrote a “less than” subtraction in reverse order | conceptual | '5 less than a number' written 5 − n: the words turned into another expression. |  |
 | `rounding-precision` | Rounded too early or to another place | rounding | Rounded too early or to another place: the Rating Guide's 'rounding error'. |  |
+| `exact-needed` | Rounded when the exact answer was needed | rounding | A rounded decimal where the exact value was expected (no rounding asked): the Rating Guide's 'rounding error'. |  |
 | `vertex-sign` | Read the vertex with the sign of h flipped | computational | The vertex read with the sign of h flipped: a sign slip. | please confirm |
 | `complete-square-half` | Used b instead of half of b when completing the square | conceptual | b used where half of b belongs: the procedure for completing the square. |  |
 | `complete-square-take-away` | Took away a different amount than was added when completing the square | computational | The right method with another amount taken away: a slip in the number. |  |

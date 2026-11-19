@@ -504,6 +504,11 @@
     { id: 'rounding-precision', label: 'Rounded too early or to another place', skill: 'num-accuracy', errorType: 'rounding',
       question: 'Which place does the problem ask you to round to? Look at the digit just to the right of that place.',
       nudge: 'In {n}, keep every digit until the last line. Then round once, to the place the problem asks for.' },
+    // an answer rounded on a problem that doesn't ask to round (x = 0.33 for 1/3; the engine's tag exact-needed). Home
+    // skill num-accuracy.
+    { id: 'exact-needed', label: 'Rounded when the exact answer was needed', skill: 'num-accuracy', errorType: 'rounding',
+      question: 'The problem didn’t ask you to round. Can you write the exact value, as a fraction or with a square root?',
+      nudge: 'In {n}, keep the exact value. Write it as a fraction or with a square root, not a rounded decimal.' },
     // vertex form (Part 3, extension 10): the vertex of a(x − h)² + k read as (−h, k), and b (or b²) used where half
     // of b belongs when completing the square (the engine's tags vertex-sign and complete-square-half)
     { id: 'vertex-sign', label: 'Read the vertex with the sign of h flipped', skill: 'quad-vertex-form-read', errorType: 'computational',
@@ -654,6 +659,7 @@
     'less-than-order': 'less-than-order',
     'rounding-place': 'rounding-precision',
     'rounded-early': 'rounding-precision',
+    'exact-needed': 'exact-needed',
     'vertex-sign': 'vertex-sign',
     'complete-square-half': 'complete-square-half',
     'complete-square-take-away': 'complete-square-take-away',
@@ -709,6 +715,7 @@
     if (tags.indexOf('less-than-order') >= 0) return 'less-than-order';
     // rounding (extension 8): a rounded answer off in the last place, or a decimal rounded before the end
     if (tags.indexOf('rounding-place') >= 0 || tags.indexOf('rounded-early') >= 0) return 'rounding-precision';
+    if (tags.indexOf('exact-needed') >= 0) return 'exact-needed';
     if (line.reason === 'false-arithmetic') return 'arithmetic';
     // "prime" for something that factors: there are no factors to multiply back, so not 'factoring'
     if (tags.indexOf('called-prime') >= 0) return 'called-prime';
