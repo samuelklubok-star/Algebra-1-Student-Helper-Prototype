@@ -346,9 +346,9 @@
       "en": { "word": "interquartile range", "forms": ["interquartile ranges", "IQR"],
         "meaning": "The interquartile range is the spread of the middle half of the data: the third quartile minus the first quartile.",
         "example": "If the first quartile is 3 and the third quartile is 8, the interquartile range is 8 − 3." },
-      "es": { "word": "rango intercuartílico", "forms": ["rangos intercuartílicos", "rango intercuartil", "IQR", "RIC"],
-        "meaning": "El rango intercuartílico es la dispersión de la mitad central de los datos: el tercer cuartil menos el primer cuartil.",
-        "example": "Si el primer cuartil es 3 y el tercer cuartil es 8, el rango intercuartílico es 8 − 3." }
+      "es": { "word": "rango intercuartil", "forms": ["rangos intercuartiles", "rango intercuartílico", "rangos intercuartílicos", "IQR", "RIC"],
+        "meaning": "El rango intercuartil es la dispersión de la mitad central de los datos: el tercer cuartil menos el primer cuartil.",
+        "example": "Si el primer cuartil es 3 y el tercer cuartil es 8, el rango intercuartil es 8 − 3." }
     },
     { "id": "standard-deviation",
       "en": { "word": "standard deviation", "forms": ["standard deviations"],

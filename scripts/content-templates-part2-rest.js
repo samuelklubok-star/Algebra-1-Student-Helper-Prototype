@@ -144,7 +144,7 @@ T['sys-create'] = [
   } },
   { name: 'sum and difference', level: 1, topic: 'word', word: true, moves: ['write-equation', 'add-equations', 'undo-mult-div', 'substitute'], steps: ['write-equation', 'write-equation', 'add-equations', 'undo-mult-div', 'substitute'], make(r) {
     const y0 = ri(r, 1, 9), x0 = y0 + ri(r, 1, 9), s = x0 + y0, d = x0 - y0;
-    return Object.assign(story('Sum and difference', 'Suma y diferencia', `Two numbers x and y add to ${s}, and x minus y is ${d}. Write two equations and find both numbers.`, `Dos números x y y suman ${s}, y x menos y es ${d}. Escribe dos ecuaciones y halla los dos números.`, sys(`x + y = ${s}`, `x ${M} y = ${d}`)),
+    return Object.assign(story('Sum and difference', 'Suma y diferencia', `Two numbers x and y add to ${s}, and x minus y is ${d}. Write two equations and find both numbers.`, `Dos números x e y suman ${s}, y x menos y es ${d}. Escribe dos ecuaciones y halla los dos números.`, sys(`x + y = ${s}`, `x ${M} y = ${d}`)),
       { solution: [`x + y = ${s}`, `x ${M} y = ${d}`, `2x = ${s + d}`, `x = ${x0}`, `y = ${y0}`], sample: [`x + y = ${s}`, `y ${M} x = ${d}`], mistake: 'setup-wrong-operation' });
   } },
   { name: 'perimeter', level: 2, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'write-equation', 'substitute', 'distribute', 'undo-add-sub', 'undo-mult-div', 'substitute'], make(r) {
@@ -569,32 +569,32 @@ T['linf-point-on-line'] = [
 T['linf-graph-intercepts'] = [
   { name: 'x-intercept', level: 1, topic: 'word', word: true, moves: ['substitute', 'undo-mult-div'], make(r) {
     const a = ri(r, 2, 5), b = ri(r, 2, 6), x0 = ri(r, 1, 6), c = a * x0;
-    return Object.assign(story('The x-intercept', 'La intersección con el eje x', `Find the x-intercept of ${a}x + ${b}y = ${c}: put y = 0 and solve for x.`, `Halla la intersección con el eje x de ${a}x + ${b}y = ${c}: pon y = 0 y despeja x.`, `Solve ${a}x + ${b}(0) = ${c}`),
+    return Object.assign(story('The x-intercept', 'El intercepto con el eje x', `Find the x-intercept of ${a}x + ${b}y = ${c}: put y = 0 and solve for x.`, `Halla el intercepto con el eje x de ${a}x + ${b}y = ${c}: pon y = 0 y despeja x.`, `Solve ${a}x + ${b}(0) = ${c}`),
       { solution: [`${a}x + ${b}(0) = ${c}`, `${a}x = ${c}`, `x = ${x0}`], sample: [`${a}x + ${b}(0) = ${c}`, `${a}x = ${c}`, `x = ${c - a}`], mistake: 'inverse-operation' });
   } },
   { name: 'y-intercept', level: 1, topic: 'word', word: true, moves: ['substitute', 'undo-mult-div'], make(r) {
     const a = ri(r, 2, 5), b = ri(r, 2, 6), y0 = ri(r, 1, 6), c = b * y0;
-    return Object.assign(story('The y-intercept', 'La intersección con el eje y', `Find the y-intercept of ${a}x + ${b}y = ${c}: put x = 0 and solve for y.`, `Halla la intersección con el eje y de ${a}x + ${b}y = ${c}: pon x = 0 y despeja y.`, `Solve ${a}(0) + ${b}y = ${c}`),
+    return Object.assign(story('The y-intercept', 'El intercepto con el eje y', `Find the y-intercept of ${a}x + ${b}y = ${c}: put x = 0 and solve for y.`, `Halla el intercepto con el eje y de ${a}x + ${b}y = ${c}: pon x = 0 y despeja y.`, `Solve ${a}(0) + ${b}y = ${c}`),
       { solution: [`${a}(0) + ${b}y = ${c}`, `${b}y = ${c}`, `y = ${y0}`], sample: [`${a}(0) + ${b}y = ${c}`, `${b}y = ${c}`, `y = ${c * b}`], mistake: 'inverse-operation' });
   } },
   { name: 'x-intercept with a minus', level: 2, topic: 'word', word: true, moves: ['substitute', 'undo-mult-div'], make(r) {
     const a = ri(r, 2, 5), b = ri(r, 2, 6), x0 = ri(r, 1, 6), c = a * x0;
-    return Object.assign(story('An intercept with a minus', 'Una intersección con un menos', `Find the x-intercept of ${a}x ${M} ${b}y = ${c}: put y = 0 and solve for x.`, `Halla la intersección con el eje x de ${a}x ${M} ${b}y = ${c}: pon y = 0 y despeja x.`, `Solve ${a}x ${M} ${b}(0) = ${c}`),
+    return Object.assign(story('An intercept with a minus', 'Un intercepto con un menos', `Find the x-intercept of ${a}x ${M} ${b}y = ${c}: put y = 0 and solve for x.`, `Halla el intercepto con el eje x de ${a}x ${M} ${b}y = ${c}: pon y = 0 y despeja x.`, `Solve ${a}x ${M} ${b}(0) = ${c}`),
       { solution: [`${a}x ${M} ${b}(0) = ${c}`, `${a}x = ${c}`, `x = ${x0}`], sample: [`${a}x ${M} ${b}(0) = ${c}`, `${a}x = ${c + b}`], mistake: 'arithmetic' });
   } },
   { name: 'y-intercept, negative', level: 2, topic: 'word', word: true, moves: ['substitute', 'undo-mult-div'], make(r) {
     const a = ri(r, 2, 5), b = ri(r, 2, 6), y0 = -ri(r, 1, 6), c = b * y0;
-    return Object.assign(story('A negative y-intercept', 'Una intersección negativa con el eje y', `Find the y-intercept of ${a}x + ${b}y = ${n(c)}: put x = 0 and solve for y.`, `Halla la intersección con el eje y de ${a}x + ${b}y = ${n(c)}: pon x = 0 y despeja y.`, `Solve ${a}(0) + ${b}y = ${n(c)}`),
+    return Object.assign(story('A negative y-intercept', 'Un intercepto negativo con el eje y', `Find the y-intercept of ${a}x + ${b}y = ${n(c)}: put x = 0 and solve for y.`, `Halla el intercepto con el eje y de ${a}x + ${b}y = ${n(c)}: pon x = 0 y despeja y.`, `Solve ${a}(0) + ${b}y = ${n(c)}`),
       { solution: [`${a}(0) + ${b}y = ${n(c)}`, `${b}y = ${n(c)}`, `y = ${n(y0)}`], sample: [`${a}(0) + ${b}y = ${n(c)}`, `${b}y = ${n(c)}`, `y = ${n(-y0)}`], mistake: 'sign-slip' });
   } },
   { name: 'slope-intercept x-intercept', level: 3, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const m = ri(r, 2, 5), x0 = nz(r, -5, 5), b = -m * x0;
-    return Object.assign(story('Where a line crosses the x-axis', 'Dónde cruza una recta el eje x', `Find the x-intercept of y = ${lin(m, b, 'x')}: put y = 0 and solve for x.`, `Halla la intersección con el eje x de y = ${lin(m, b, 'x')}: pon y = 0 y despeja x.`, `Solve 0 = ${lin(m, b, 'x')}`),
+    return Object.assign(story('Where a line crosses the x-axis', 'Dónde cruza una recta el eje x', `Find the x-intercept of y = ${lin(m, b, 'x')}: put y = 0 and solve for x.`, `Halla el intercepto con el eje x de y = ${lin(m, b, 'x')}: pon y = 0 y despeja x.`, `Solve 0 = ${lin(m, b, 'x')}`),
       { solution: [`0 = ${lin(m, b, 'x')}`, `${n(-b)} = ${m}x`, `x = ${n(x0)}`], sample: [`0 = ${lin(m, b, 'x')}`, `${n(b)} = ${m}x`, `x = ${n(-x0)}`], mistake: 'move-term-sign' });
   } },
   { name: 'both intercepts for a graph', level: 3, topic: 'word', word: true, moves: ['substitute', 'undo-mult-div'], make(r) {
     const a = ri(r, 2, 4), b = ri(r, 2, 5), x0 = ri(r, 2, 6), c = a * x0; if (c % b === 0) return null;
-    return Object.assign(story('Intercepts to graph a line', 'Intersecciones para graficar una recta', `To graph ${a}x + ${b}y = ${c}, first find its x-intercept: put y = 0 and solve for x.`, `Para graficar ${a}x + ${b}y = ${c}, halla primero su intersección con el eje x: pon y = 0 y despeja x.`, `Solve ${a}x + ${b}(0) = ${c}`),
+    return Object.assign(story('Intercepts to graph a line', 'Interceptos para graficar una recta', `To graph ${a}x + ${b}y = ${c}, first find its x-intercept: put y = 0 and solve for x.`, `Para graficar ${a}x + ${b}y = ${c}, halla primero su intercepto con el eje x: pon y = 0 y despeja x.`, `Solve ${a}x + ${b}(0) = ${c}`),
       { solution: [`${a}x + ${b}(0) = ${c}`, `${a}x = ${c}`, `x = ${x0}`], sample: [`${a}x + ${b}(0) = ${c}`, `${a}x + ${b} = ${c}`], mistake: 'arithmetic' });
   } }
 ];
@@ -602,7 +602,7 @@ T['linf-graph-intercepts'] = [
 T['linf-write-equation'] = [
   { name: 'find b', level: 1, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub'], make(r) {
     const m = ri(r, 2, 5), p = ri(r, 1, 6), b = nz(r, -8, 8), q = m * p + b;
-    return Object.assign(story('Find the y-intercept', 'Halla la intersección con el eje y', `A line has slope ${m} and passes through ${pt(p, q)}. In y = ${m}x + b, put in the point and solve for b.`, `Una recta tiene pendiente ${m} y pasa por ${pt(p, q)}. En y = ${m}x + b, pon el punto y despeja b.`, `Solve ${n(q)} = ${m}(${p}) + b`),
+    return Object.assign(story('Find the y-intercept', 'Halla el intercepto con el eje y', `A line has slope ${m} and passes through ${pt(p, q)}. In y = ${m}x + b, put in the point and solve for b.`, `Una recta tiene pendiente ${m} y pasa por ${pt(p, q)}. En y = ${m}x + b, pon el punto y despeja b.`, `Solve ${n(q)} = ${m}(${p}) + b`),
       { solution: [`${n(q)} = ${m}(${p}) + b`, `${n(q)} = ${m * p} + b`, `b = ${n(b)}`], sample: [`${n(q)} = ${m}(${p}) + b`, `${n(q)} = ${m * p} + b`, `b = ${n(q + m * p)}`], mistake: 'move-term-sign' });
   } },
   { name: 'negative slope b', level: 2, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub'], make(r) {

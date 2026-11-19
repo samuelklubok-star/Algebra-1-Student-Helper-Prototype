@@ -284,7 +284,7 @@ add({ id: 'system-create-ineq', part: 1, skills: ['sys-create-ineq'], count: 3, 
 
 add({ id: 'ineq-graph-describe', part: 1, skills: ['sys-ineq-graph'], count: 3, make(r) {
   const m = nz(r, -3, 3), b = nz(r, -6, 6), s = pick(r, ['<', '>', '≤', '≥']), solid = s === '≤' || s === '≥', above = s === '>' || s === '≥', line = 'y = ' + lin(m, 'x', b), ineq = 'y ' + s + ' ' + lin(m, 'x', b);
-  const d = (so, ab) => ({ en: 'a ' + (so ? 'solid' : 'dashed') + ' line, shaded ' + (ab ? 'above' : 'below') + ' it', es: 'una línea ' + (so ? 'continua' : 'punteada') + ', sombreada por ' + (ab ? 'encima' : 'debajo') });
+  const d = (so, ab) => ({ en: 'a ' + (so ? 'solid' : 'dashed') + ' line, shaded ' + (ab ? 'above' : 'below') + ' it', es: 'una línea ' + (so ? 'continua' : 'discontinua') + ', sombreada por ' + (ab ? 'encima' : 'debajo') });
   const g = (so, ab) => (so ? 'solid' : 'dashed') + ' line ' + line + ', shaded ' + (ab ? 'above' : 'below');
   return ask(r, { stem: 'Which describes the graph of ' + ineq + '?', stemEs: '¿Qué describe la gráfica de ' + ineq + '?', skill: 'sys-ineq-graph', key: d(solid, above),
     wrong: [Object.assign({ tag: 'boundary-dashed-solid' }, d(!solid, above)), Object.assign({ tag: 'shaded-wrong-side' }, d(solid, !above)), Object.assign({ tag: 'boundary-dashed-solid' }, d(!solid, !above))],

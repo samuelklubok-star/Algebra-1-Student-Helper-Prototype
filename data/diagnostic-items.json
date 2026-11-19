@@ -2667,7 +2667,7 @@
    "answer": "x = 12 and y = 9",
    "level": 1,
    "story": "Two numbers x and y add to 21, and x minus y is 3. Write two equations and find both numbers.",
-   "storyEs": "Dos números x y y suman 21, y x menos y es 3. Escribe dos ecuaciones y halla los dos números."
+   "storyEs": "Dos números x e y suman 21, y x menos y es 3. Escribe dos ecuaciones y halla los dos números."
   },
   {
    "skill": "sys-create",
@@ -2715,7 +2715,7 @@
    "answer": "x = 5 and y = 3",
    "level": 1,
    "story": "Two numbers x and y add to 8, and x minus y is 2. Write two equations and find both numbers.",
-   "storyEs": "Dos números x y y suman 8, y x menos y es 2. Escribe dos ecuaciones y halla los dos números."
+   "storyEs": "Dos números x e y suman 8, y x menos y es 2. Escribe dos ecuaciones y halla los dos números."
   },
   {
    "skill": "sys-linquad-solve",
@@ -3075,7 +3075,7 @@
    "answer": "x = 2",
    "level": 1,
    "story": "Find the x-intercept of 4x + 3y = 8: put y = 0 and solve for x.",
-   "storyEs": "Halla la intersección con el eje x de 4x + 3y = 8: pon y = 0 y despeja x."
+   "storyEs": "Halla el intercepto con el eje x de 4x + 3y = 8: pon y = 0 y despeja x."
   },
   {
    "skill": "linf-graph-intercepts",
@@ -3083,7 +3083,7 @@
    "answer": "y = 4",
    "level": 1,
    "story": "Find the y-intercept of 5x + 3y = 12: put x = 0 and solve for y.",
-   "storyEs": "Halla la intersección con el eje y de 5x + 3y = 12: pon x = 0 y despeja y."
+   "storyEs": "Halla el intercepto con el eje y de 5x + 3y = 12: pon x = 0 y despeja y."
   },
   {
    "skill": "linf-graph-intercepts",
@@ -3091,7 +3091,7 @@
    "answer": "x = 1",
    "level": 2,
    "story": "Find the x-intercept of 5x − 6y = 5: put y = 0 and solve for x.",
-   "storyEs": "Halla la intersección con el eje x de 5x − 6y = 5: pon y = 0 y despeja x."
+   "storyEs": "Halla el intercepto con el eje x de 5x − 6y = 5: pon y = 0 y despeja x."
   },
   {
    "skill": "linf-graph-intercepts",
@@ -3099,7 +3099,7 @@
    "answer": "y = −5",
    "level": 2,
    "story": "Find the y-intercept of 5x + 4y = −20: put x = 0 and solve for y.",
-   "storyEs": "Halla la intersección con el eje y de 5x + 4y = −20: pon x = 0 y despeja y."
+   "storyEs": "Halla el intercepto con el eje y de 5x + 4y = −20: pon x = 0 y despeja y."
   },
   {
    "skill": "linf-graph-intercepts",
@@ -3107,7 +3107,7 @@
    "answer": "x = 3",
    "level": 3,
    "story": "Find the x-intercept of y = 3x − 9: put y = 0 and solve for x.",
-   "storyEs": "Halla la intersección con el eje x de y = 3x − 9: pon y = 0 y despeja x."
+   "storyEs": "Halla el intercepto con el eje x de y = 3x − 9: pon y = 0 y despeja x."
   },
   {
    "skill": "linf-graph-intercepts",
@@ -3115,7 +3115,7 @@
    "answer": "x = 4",
    "level": 1,
    "story": "Find the x-intercept of 2x + 3y = 8: put y = 0 and solve for x.",
-   "storyEs": "Halla la intersección con el eje x de 2x + 3y = 8: pon y = 0 y despeja x."
+   "storyEs": "Halla el intercepto con el eje x de 2x + 3y = 8: pon y = 0 y despeja x."
   },
   {
    "skill": "linf-graph-intercepts",
@@ -3123,7 +3123,7 @@
    "answer": "y = 4",
    "level": 1,
    "story": "Find the y-intercept of 2x + 2y = 8: put x = 0 and solve for y.",
-   "storyEs": "Halla la intersección con el eje y de 2x + 2y = 8: pon x = 0 y despeja y."
+   "storyEs": "Halla el intercepto con el eje y de 2x + 2y = 8: pon x = 0 y despeja y."
   },
   {
    "skill": "linf-graph-intercepts",
@@ -3131,7 +3131,7 @@
    "answer": "x = 6",
    "level": 2,
    "story": "Find the x-intercept of 2x − 3y = 12: put y = 0 and solve for x.",
-   "storyEs": "Halla la intersección con el eje x de 2x − 3y = 12: pon y = 0 y despeja x."
+   "storyEs": "Halla el intercepto con el eje x de 2x − 3y = 12: pon y = 0 y despeja x."
   },
   {
    "skill": "linf-write-equation",
@@ -6037,7 +6037,7 @@
   },
   {
    "skill": "linf-interpret",
-   "text": "A taxi charges y = 9x + 24 dollars for a ride of x miles. What does the y-intercept mean? (A) the cost is $9 before any miles (B) the cost is $24 before any miles (C) the cost goes up $24 for each mile (D) the ride is 24 miles long in all [es] Un taxi cobra y = 9x + 24 dólares por un viaje de x millas. ¿Qué significa el intercepto en y? (A) el costo es $9 antes de cualquier milla (B) el costo es $24 antes de cualquier milla (C) el costo sube $24 por cada milla (D) el viaje mide 24 millas en total [key B] [skill linf-interpret] [tag C rate-start-swap]",
+   "text": "A taxi charges y = 9x + 24 dollars for a ride of x miles. What does the y-intercept mean? (A) the cost is $9 before any miles (B) the cost is $24 before any miles (C) the cost goes up $24 for each mile (D) the ride is 24 miles long in all [es] Un taxi cobra y = 9x + 24 dólares por un viaje de x millas. ¿Qué significa el intercepto con el eje y? (A) el costo es $9 antes de cualquier milla (B) el costo es $24 antes de cualquier milla (C) el costo sube $24 por cada milla (D) el viaje mide 24 millas en total [key B] [skill linf-interpret] [tag C rate-start-swap]",
    "answer": "B",
    "level": 1
   },
@@ -6073,7 +6073,7 @@
   },
   {
    "skill": "linf-interpret",
-   "text": "A taxi charges y = 8x + 19 dollars for a ride of x miles. What does the y-intercept mean? (A) the cost is $8 before any miles (B) the cost goes up $19 for each mile (C) the cost is $19 before any miles (D) the ride is 19 miles long in all [es] Un taxi cobra y = 8x + 19 dólares por un viaje de x millas. ¿Qué significa el intercepto en y? (A) el costo es $8 antes de cualquier milla (B) el costo sube $19 por cada milla (C) el costo es $19 antes de cualquier milla (D) el viaje mide 19 millas en total [key C] [skill linf-interpret] [tag B rate-start-swap]",
+   "text": "A taxi charges y = 8x + 19 dollars for a ride of x miles. What does the y-intercept mean? (A) the cost is $8 before any miles (B) the cost goes up $19 for each mile (C) the cost is $19 before any miles (D) the ride is 19 miles long in all [es] Un taxi cobra y = 8x + 19 dólares por un viaje de x millas. ¿Qué significa el intercepto con el eje y? (A) el costo es $8 antes de cualquier milla (B) el costo sube $19 por cada milla (C) el costo es $19 antes de cualquier milla (D) el viaje mide 19 millas en total [key C] [skill linf-interpret] [tag B rate-start-swap]",
    "answer": "C",
    "level": 1
   },
@@ -6533,7 +6533,7 @@
   },
   {
    "skill": "quad-interpret-context",
-   "text": "A ball's height is h(t) = −16t² + 64t + 4 feet after t seconds. What does the y-intercept, 4, mean? (A) the ball is 4 feet high after 1 second (B) the ball goes 4 feet high at the most (C) the ball starts 4 feet above the ground (D) the ball lands on the ground after 4 seconds [es] La altura de una pelota es h(t) = −16t² + 64t + 4 pies después de t segundos. ¿Qué significa el intercepto en y, 4? (A) la pelota está a 4 pies después de 1 segundo (B) la pelota sube 4 pies como máximo (C) la pelota empieza a 4 pies sobre el suelo (D) la pelota cae al suelo a los 4 segundos [key C] [skill quad-interpret-context] [tag D intercept-axis-swap]",
+   "text": "A ball's height is h(t) = −16t² + 64t + 4 feet after t seconds. What does the y-intercept, 4, mean? (A) the ball is 4 feet high after 1 second (B) the ball goes 4 feet high at the most (C) the ball starts 4 feet above the ground (D) the ball lands on the ground after 4 seconds [es] La altura de una pelota es h(t) = −16t² + 64t + 4 pies después de t segundos. ¿Qué significa el intercepto con el eje y, 4? (A) la pelota está a 4 pies después de 1 segundo (B) la pelota sube 4 pies como máximo (C) la pelota empieza a 4 pies sobre el suelo (D) la pelota cae al suelo a los 4 segundos [key C] [skill quad-interpret-context] [tag D intercept-axis-swap]",
    "answer": "C",
    "level": 1
   },
@@ -6569,7 +6569,7 @@
   },
   {
    "skill": "quad-interpret-context",
-   "text": "A ball's height is h(t) = −16t² + 64t + 15 feet after t seconds. What does the y-intercept, 15, mean? (A) the ball is 15 feet high after 1 second (B) the ball lands on the ground after 15 seconds (C) the ball starts 15 feet above the ground (D) the ball goes 15 feet high at the most [es] La altura de una pelota es h(t) = −16t² + 64t + 15 pies después de t segundos. ¿Qué significa el intercepto en y, 15? (A) la pelota está a 15 pies después de 1 segundo (B) la pelota cae al suelo a los 15 segundos (C) la pelota empieza a 15 pies sobre el suelo (D) la pelota sube 15 pies como máximo [key C] [skill quad-interpret-context] [tag B intercept-axis-swap]",
+   "text": "A ball's height is h(t) = −16t² + 64t + 15 feet after t seconds. What does the y-intercept, 15, mean? (A) the ball is 15 feet high after 1 second (B) the ball lands on the ground after 15 seconds (C) the ball starts 15 feet above the ground (D) the ball goes 15 feet high at the most [es] La altura de una pelota es h(t) = −16t² + 64t + 15 pies después de t segundos. ¿Qué significa el intercepto con el eje y, 15? (A) la pelota está a 15 pies después de 1 segundo (B) la pelota cae al suelo a los 15 segundos (C) la pelota empieza a 15 pies sobre el suelo (D) la pelota sube 15 pies como máximo [key C] [skill quad-interpret-context] [tag B intercept-axis-swap]",
    "answer": "C",
    "level": 1
   },

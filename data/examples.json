@@ -61,7 +61,7 @@
     {"line": "2/3", "move": "simplify-number", "why": "24 = 2·2·2·3 and 36 = 2·2·3·3. They share 2·2·3 = 12, so divide both by 12.", "whyEs": "24 = 2·2·2·3 y 36 = 2·2·3·3. Comparten 2·2·3 = 12, así que divide los dos entre 12."}]},
    {"level": "harder", "problem": "Simplify 45/60", "steps": [
     {"line": "9/12", "move": "simplify-number", "why": "Both end in 0 or 5, so both divide by 5. That leaves 9 and 12.", "whyEs": "Los dos terminan en 0 o 5, así que los dos se dividen entre 5. Quedan 9 y 12."},
-    {"line": "3/4", "move": "simplify-number", "why": "9 and 12 still share 3. Dividing twice by 5 and 3 is the same as dividing once by 15, the GCF.", "whyEs": "9 y 12 todavía comparten 3. Dividir entre 5 y luego entre 3 es lo mismo que dividir una vez entre 15, el MCD."}]}
+    {"line": "3/4", "move": "simplify-number", "why": "9 and 12 still share 3. Dividing twice by 5 and 3 is the same as dividing once by 15, the GCF.", "whyEs": "9 y 12 todavía comparten 3. Dividir entre 5 y luego entre 3 es lo mismo que dividir una vez entre 15, el máximo factor común."}]}
   ],
   "found-fraction-add-sub": [
    {"level": "easy", "problem": "Simplify 1/4 + 1/4", "steps": [

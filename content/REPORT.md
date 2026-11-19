@@ -672,7 +672,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - The IQR uses the quartiles, not the smallest and largest values. Which two numbers does it subtract?
   - In {n}, take Q1 away from Q3 instead of the minimum from the maximum.
   - undefined
-  - El rango intercuartílico usa los cuartiles, no el valor más pequeño y el más grande. ¿Qué dos números resta?
+  - El rango intercuartil usa los cuartiles, no el valor más pequeño y el más grande. ¿Qué dos números resta?
   - En {n}, resta Q1 de Q3 en lugar del mínimo del máximo.
 - `less-than-order` (Wrote a “less than” subtraction in reverse order):
   - In “less than” and “subtracted from”, the number said first is the one taken away. Which number is taken away in {n}?
@@ -1515,7 +1515,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - solid line y = 3x − 1, shaded below (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
 - **sys-ineq-graph**, harder: Graph −9x − 3y ≥ 9.
   - −3y ≥ 9 + 9x (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - y ≤ −3x − 3 (flip-inequality: Turn the sign around when you multiply or divide by a negative number. / Da vuelta al signo cuando multiplicas o divides por un número negativo.)
+  - y ≤ −3x − 3 (flip-inequality: Turn the sign around when you multiply or divide by a negative number. / Voltea el signo cuando multiplicas o divides por un número negativo.)
   - solid line y = −3x − 3, shaded below (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
 - **sys-ineq-system-graph**, easy: Graph the system y ≥ −x + 4 and y ≥ −2x − 3.
   - solid line y = −x + 4, shaded above (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
@@ -1526,7 +1526,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - solid line y = −x + 5, shaded above (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
   - solid line y = −x + 5, shaded above; solid line y = 2x + 1, shaded above (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
 - **sys-ineq-system-graph**, harder: Graph the system −y < −x − 3 and y ≥ 2x + 1.
-  - y > x + 3 (flip-inequality: Turn the sign around when you multiply or divide by a negative number. / Da vuelta al signo cuando multiplicas o divides por un número negativo.)
+  - y > x + 3 (flip-inequality: Turn the sign around when you multiply or divide by a negative number. / Voltea el signo cuando multiplicas o divides por un número negativo.)
   - dashed line y = x + 3, shaded above; solid line y = 2x + 1, shaded above (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
 - **sys-intersect-solve**, easy: Use the graphs of f(x) = 2x − 4 and g(x) = x − 1 to solve f(x) = g(x).
   - f(3) = 2 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)

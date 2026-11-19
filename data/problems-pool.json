@@ -11018,7 +11018,7 @@
    "title": "Sum and difference",
    "titleEs": "Suma y diferencia",
    "story": "Two numbers x and y add to 19, and x minus y is 7. Write two equations and find both numbers.",
-   "storyEs": "Dos números x y y suman 19, y x menos y es 7. Escribe dos ecuaciones y halla los dos números.",
+   "storyEs": "Dos números x e y suman 19, y x menos y es 7. Escribe dos ecuaciones y halla los dos números.",
    "target": "Solve the system: x + y = 19 and x − y = 7",
    "sample": [
     "x + y = 19",
@@ -11077,7 +11077,7 @@
    "title": "Sum and difference",
    "titleEs": "Suma y diferencia",
    "story": "Two numbers x and y add to 25, and x minus y is 9. Write two equations and find both numbers.",
-   "storyEs": "Dos números x y y suman 25, y x menos y es 9. Escribe dos ecuaciones y halla los dos números.",
+   "storyEs": "Dos números x e y suman 25, y x menos y es 9. Escribe dos ecuaciones y halla los dos números.",
    "target": "Solve the system: x + y = 25 and x − y = 9",
    "sample": [
     "x + y = 25",
@@ -12876,9 +12876,9 @@
     "linf-graph-intercepts"
    ],
    "title": "The x-intercept",
-   "titleEs": "La intersección con el eje x",
+   "titleEs": "El intercepto con el eje x",
    "story": "Find the x-intercept of 3x + 5y = 6: put y = 0 and solve for x.",
-   "storyEs": "Halla la intersección con el eje x de 3x + 5y = 6: pon y = 0 y despeja x.",
+   "storyEs": "Halla el intercepto con el eje x de 3x + 5y = 6: pon y = 0 y despeja x.",
    "target": "Solve 3x + 5(0) = 6",
    "sample": [
     "3x + 5(0) = 6",
@@ -12903,9 +12903,9 @@
     "linf-graph-intercepts"
    ],
    "title": "The x-intercept",
-   "titleEs": "La intersección con el eje x",
+   "titleEs": "El intercepto con el eje x",
    "story": "Find the x-intercept of 5x + 5y = 20: put y = 0 and solve for x.",
-   "storyEs": "Halla la intersección con el eje x de 5x + 5y = 20: pon y = 0 y despeja x.",
+   "storyEs": "Halla el intercepto con el eje x de 5x + 5y = 20: pon y = 0 y despeja x.",
    "target": "Solve 5x + 5(0) = 20",
    "sample": [
     "5x + 5(0) = 20",
@@ -12930,9 +12930,9 @@
     "linf-graph-intercepts"
    ],
    "title": "The y-intercept",
-   "titleEs": "La intersección con el eje y",
+   "titleEs": "El intercepto con el eje y",
    "story": "Find the y-intercept of 4x + 4y = 4: put x = 0 and solve for y.",
-   "storyEs": "Halla la intersección con el eje y de 4x + 4y = 4: pon x = 0 y despeja y.",
+   "storyEs": "Halla el intercepto con el eje y de 4x + 4y = 4: pon x = 0 y despeja y.",
    "target": "Solve 4(0) + 4y = 4",
    "sample": [
     "4(0) + 4y = 4",
@@ -12957,9 +12957,9 @@
     "linf-graph-intercepts"
    ],
    "title": "An intercept with a minus",
-   "titleEs": "Una intersección con un menos",
+   "titleEs": "Un intercepto con un menos",
    "story": "Find the x-intercept of 3x − 3y = 3: put y = 0 and solve for x.",
-   "storyEs": "Halla la intersección con el eje x de 3x − 3y = 3: pon y = 0 y despeja x.",
+   "storyEs": "Halla el intercepto con el eje x de 3x − 3y = 3: pon y = 0 y despeja x.",
    "target": "Solve 3x − 3(0) = 3",
    "sample": [
     "3x − 3(0) = 3",
@@ -12983,9 +12983,9 @@
     "linf-graph-intercepts"
    ],
    "title": "An intercept with a minus",
-   "titleEs": "Una intersección con un menos",
+   "titleEs": "Un intercepto con un menos",
    "story": "Find the x-intercept of 5x − 4y = 20: put y = 0 and solve for x.",
-   "storyEs": "Halla la intersección con el eje x de 5x − 4y = 20: pon y = 0 y despeja x.",
+   "storyEs": "Halla el intercepto con el eje x de 5x − 4y = 20: pon y = 0 y despeja x.",
    "target": "Solve 5x − 4(0) = 20",
    "sample": [
     "5x − 4(0) = 20",
@@ -13009,9 +13009,9 @@
     "linf-graph-intercepts"
    ],
    "title": "A negative y-intercept",
-   "titleEs": "Una intersección negativa con el eje y",
+   "titleEs": "Un intercepto negativo con el eje y",
    "story": "Find the y-intercept of 2x + 5y = −10: put x = 0 and solve for y.",
-   "storyEs": "Halla la intersección con el eje y de 2x + 5y = −10: pon x = 0 y despeja y.",
+   "storyEs": "Halla el intercepto con el eje y de 2x + 5y = −10: pon x = 0 y despeja y.",
    "target": "Solve 2(0) + 5y = −10",
    "sample": [
     "2(0) + 5y = −10",
@@ -13038,7 +13038,7 @@
    "title": "Where a line crosses the x-axis",
    "titleEs": "Dónde cruza una recta el eje x",
    "story": "Find the x-intercept of y = 5x − 15: put y = 0 and solve for x.",
-   "storyEs": "Halla la intersección con el eje x de y = 5x − 15: pon y = 0 y despeja x.",
+   "storyEs": "Halla el intercepto con el eje x de y = 5x − 15: pon y = 0 y despeja x.",
    "target": "Solve 0 = 5x − 15",
    "sample": [
     "0 = 5x − 15",
@@ -13065,7 +13065,7 @@
    "title": "Where a line crosses the x-axis",
    "titleEs": "Dónde cruza una recta el eje x",
    "story": "Find the x-intercept of y = 5x − 10: put y = 0 and solve for x.",
-   "storyEs": "Halla la intersección con el eje x de y = 5x − 10: pon y = 0 y despeja x.",
+   "storyEs": "Halla el intercepto con el eje x de y = 5x − 10: pon y = 0 y despeja x.",
    "target": "Solve 0 = 5x − 10",
    "sample": [
     "0 = 5x − 10",
@@ -13092,7 +13092,7 @@
    "title": "Where a line crosses the x-axis",
    "titleEs": "Dónde cruza una recta el eje x",
    "story": "Find the x-intercept of y = 4x − 4: put y = 0 and solve for x.",
-   "storyEs": "Halla la intersección con el eje x de y = 4x − 4: pon y = 0 y despeja x.",
+   "storyEs": "Halla el intercepto con el eje x de y = 4x − 4: pon y = 0 y despeja x.",
    "target": "Solve 0 = 4x − 4",
    "sample": [
     "0 = 4x − 4",
@@ -13117,7 +13117,7 @@
     "linf-write-equation"
    ],
    "title": "Find the y-intercept",
-   "titleEs": "Halla la intersección con el eje y",
+   "titleEs": "Halla el intercepto con el eje y",
    "story": "A line has slope 4 and passes through (3, 15). In y = 4x + b, put in the point and solve for b.",
    "storyEs": "Una recta tiene pendiente 4 y pasa por (3, 15). En y = 4x + b, pon el punto y despeja b.",
    "target": "Solve 15 = 4(3) + b",
@@ -25293,7 +25293,7 @@
    "skills": [
     "linf-interpret"
    ],
-   "text": "A tree is y = 6x + 33 feet tall x years after it is planted. What does the y-intercept mean? (A) the tree grows for 33 years in all (B) the tree is 6 feet tall when planted (C) the tree grows 33 feet each year (D) the tree is 33 feet tall when planted [es] Un árbol mide y = 6x + 33 pies de alto x años después de plantarlo. ¿Qué significa el intercepto en y? (A) el árbol crece durante 33 años en total (B) el árbol mide 6 pies al plantarlo (C) el árbol crece 33 pies cada año (D) el árbol mide 33 pies al plantarlo [key D] [skill linf-interpret] [tag C rate-start-swap]",
+   "text": "A tree is y = 6x + 33 feet tall x years after it is planted. What does the y-intercept mean? (A) the tree grows for 33 years in all (B) the tree is 6 feet tall when planted (C) the tree grows 33 feet each year (D) the tree is 33 feet tall when planted [es] Un árbol mide y = 6x + 33 pies de alto x años después de plantarlo. ¿Qué significa el intercepto con el eje y? (A) el árbol crece durante 33 años en total (B) el árbol mide 6 pies al plantarlo (C) el árbol crece 33 pies cada año (D) el árbol mide 33 pies al plantarlo [key D] [skill linf-interpret] [tag C rate-start-swap]",
    "sample": [
     "C"
    ],
@@ -27051,7 +27051,7 @@
    "title": "A kicked ball",
    "titleEs": "Una pelota pateada",
    "story": "A kicked ball's path is y = −x² + 8x, with x and y in meters. Graph the path and label the vertex, the zeros and the y-intercept.",
-   "storyEs": "El camino de una pelota pateada es y = −x² + 8x, con x y y en metros. Grafica el camino y marca el vértice, los ceros y el intercepto con el eje y.",
+   "storyEs": "El camino de una pelota pateada es y = −x² + 8x, con x e y en metros. Grafica el camino y marca el vértice, los ceros y el intercepto con el eje y.",
    "target": "Graph y = −x² + 8x. Label the vertex, the zeros and the y-intercept.",
    "sample": [
     "vertex (−4, 16)"
@@ -27118,7 +27118,7 @@
    "title": "A bridge arch",
    "titleEs": "El arco de un puente",
    "story": "A bridge arch is the parabola y = −x² + 9, with x and y in meters. Graph the arch and label the vertex, the zeros and the y-intercept.",
-   "storyEs": "El arco de un puente es la parábola y = −x² + 9, con x y y en metros. Grafica el arco y marca el vértice, los ceros y el intercepto con el eje y.",
+   "storyEs": "El arco de un puente es la parábola y = −x² + 9, con x e y en metros. Grafica el arco y marca el vértice, los ceros y el intercepto con el eje y.",
    "target": "Graph y = −x² + 9. Label the vertex, the zeros and the y-intercept.",
    "sample": [
     "zeros (0, −3), (0, 3)"
@@ -27187,7 +27187,7 @@
    "title": "A water jet",
    "titleEs": "Un chorro de agua",
    "story": "A water jet's path is y = −x² + 4x, with x and y in feet. Graph the path and label the vertex, the zeros and the y-intercept.",
-   "storyEs": "El camino de un chorro de agua es y = −x² + 4x, con x y y en pies. Grafica el camino y marca el vértice, los ceros y el intercepto con el eje y.",
+   "storyEs": "El camino de un chorro de agua es y = −x² + 4x, con x e y en pies. Grafica el camino y marca el vértice, los ceros y el intercepto con el eje y.",
    "target": "Graph y = −x² + 4x. Label the vertex, the zeros and the y-intercept.",
    "sample": [
     "zeros (0, 0), (4, 0)",
@@ -27292,7 +27292,7 @@
    "skills": [
     "quad-interpret-context"
    ],
-   "text": "A ball's height is h(t) = −16t² + 80t + 10 feet after t seconds. What does the y-intercept, 10, mean? (A) the ball goes 10 feet high at the most (B) the ball starts 10 feet above the ground (C) the ball is 10 feet high after 1 second (D) the ball lands on the ground after 10 seconds [es] La altura de una pelota es h(t) = −16t² + 80t + 10 pies después de t segundos. ¿Qué significa el intercepto en y, 10? (A) la pelota sube 10 pies como máximo (B) la pelota empieza a 10 pies sobre el suelo (C) la pelota está a 10 pies después de 1 segundo (D) la pelota cae al suelo a los 10 segundos [key B] [skill quad-interpret-context] [tag D intercept-axis-swap]",
+   "text": "A ball's height is h(t) = −16t² + 80t + 10 feet after t seconds. What does the y-intercept, 10, mean? (A) the ball goes 10 feet high at the most (B) the ball starts 10 feet above the ground (C) the ball is 10 feet high after 1 second (D) the ball lands on the ground after 10 seconds [es] La altura de una pelota es h(t) = −16t² + 80t + 10 pies después de t segundos. ¿Qué significa el intercepto con el eje y, 10? (A) la pelota sube 10 pies como máximo (B) la pelota empieza a 10 pies sobre el suelo (C) la pelota está a 10 pies después de 1 segundo (D) la pelota cae al suelo a los 10 segundos [key B] [skill quad-interpret-context] [tag D intercept-axis-swap]",
    "sample": [
     "D"
    ],
@@ -27846,7 +27846,7 @@
    "title": "Bean plants in a box plot",
    "titleEs": "Plantas de frijol en un diagrama de caja",
    "story": "Eight bean plants grew 21, 4, 24, 8, 26, 20, 16, 12 cm. Make a box plot of the heights. What is the IQR?",
-   "storyEs": "Ocho plantas de frijol crecieron 21, 4, 24, 8, 26, 20, 16, 12 cm. Haz un diagrama de caja de las alturas. ¿Cuál es el rango intercuartílico?",
+   "storyEs": "Ocho plantas de frijol crecieron 21, 4, 24, 8, 26, 20, 16, 12 cm. Haz un diagrama de caja de las alturas. ¿Cuál es el rango intercuartil?",
    "target": "Make a box plot of 21, 4, 24, 8, 26, 20, 16, 12. Find the IQR.",
    "sample": [
     "4, 8, 12, 16, 20, 21, 24, 26",
@@ -27986,7 +27986,7 @@
    "title": "Race times in a box plot",
    "titleEs": "Tiempos de carrera en un diagrama de caja",
    "story": "Eleven runners finished in 51, 21, 55, 60, 25, 59, 22, 53, 41, 36, 40 minutes. Make a box plot of the times. What is the IQR?",
-   "storyEs": "Once corredores terminaron en 51, 21, 55, 60, 25, 59, 22, 53, 41, 36, 40 minutos. Haz un diagrama de caja de los tiempos. ¿Cuál es el rango intercuartílico?",
+   "storyEs": "Once corredores terminaron en 51, 21, 55, 60, 25, 59, 22, 53, 41, 36, 40 minutos. Haz un diagrama de caja de los tiempos. ¿Cuál es el rango intercuartil?",
    "target": "Make a box plot of 51, 21, 55, 60, 25, 59, 22, 53, 41, 36, 40. Find the IQR.",
    "sample": [
     "21, 22, 25, 36, 40, 41, 51, 53, 55, 59, 60",

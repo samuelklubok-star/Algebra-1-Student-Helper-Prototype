@@ -1054,7 +1054,7 @@ T['quad-graph-features'] = [
     const s = pick(r, [4, 6, 8, 10]), h = s / 2, k = h * h;
     return Object.assign(story('A kicked ball', 'Una pelota pateada',
       `A kicked ball's path is y = −x² + ${s}x, with x and y in meters. Graph the path and label the vertex, the zeros and the y-intercept.`,
-      `El camino de una pelota pateada es y = −x² + ${s}x, con x y y en metros. Grafica el camino y marca el vértice, los ceros y el intercepto con el eje y.`,
+      `El camino de una pelota pateada es y = −x² + ${s}x, con x e y en metros. Grafica el camino y marca el vértice, los ceros y el intercepto con el eje y.`,
       `Graph ${quadText(-1, s, 0)}. ${LABELS}`),
     { solution: [`vertex ${pt(h, k)}`, `vertex ${pt(h, k)}; zeros ${pt(0, 0)}, ${pt(s, 0)}; y-intercept ${pt(0, 0)}`], sample: [`vertex ${pt(-h, k)}`], mistake: 'vertex-sign' });
   } },
@@ -1075,7 +1075,7 @@ T['quad-graph-features'] = [
     const d = pick(r, [2, 3, 4]), k = d * d;
     return Object.assign(story('A bridge arch', 'El arco de un puente',
       `A bridge arch is the parabola y = −x² + ${k}, with x and y in meters. Graph the arch and label the vertex, the zeros and the y-intercept.`,
-      `El arco de un puente es la parábola y = −x² + ${k}, con x y y en metros. Grafica el arco y marca el vértice, los ceros y el intercepto con el eje y.`,
+      `El arco de un puente es la parábola y = −x² + ${k}, con x e y en metros. Grafica el arco y marca el vértice, los ceros y el intercepto con el eje y.`,
       `Graph ${quadText(-1, 0, k)}. ${LABELS}`),
     { solution: [`zeros ${pt(-d, 0)}, ${pt(d, 0)}`, `vertex ${pt(0, k)}; zeros ${pt(-d, 0)}, ${pt(d, 0)}; y-intercept ${pt(0, k)}`], sample: [`zeros ${pt(0, -d)}, ${pt(0, d)}`], mistake: 'intercept-axis-swap' });
   } },
@@ -1095,7 +1095,7 @@ T['quad-graph-features'] = [
     const r2 = pick(r, [4, 6, 8]), q = quadFull(-1, 0, r2), h = r2 / 2;
     return Object.assign(story('A water jet', 'Un chorro de agua',
       `A water jet's path is y = −x² + ${r2}x, with x and y in feet. Graph the path and label the vertex, the zeros and the y-intercept.`,
-      `El camino de un chorro de agua es y = −x² + ${r2}x, con x y y en pies. Grafica el camino y marca el vértice, los ceros y el intercepto con el eje y.`,
+      `El camino de un chorro de agua es y = −x² + ${r2}x, con x e y en pies. Grafica el camino y marca el vértice, los ceros y el intercepto con el eje y.`,
       `Graph ${quadText(-1, r2, 0)}. ${LABELS}`),
     { solution: [`zeros ${pt(0, 0)}, ${pt(r2, 0)}`, `vertex ${pt(h, q.k)}; zeros ${pt(0, 0)}, ${pt(r2, 0)}; y-intercept ${pt(0, 0)}`], sample: [`zeros ${pt(0, 0)}, ${pt(r2, 0)}`, `vertex ${pt(q.k, h)}`], mistake: 'coordinates-swapped' });
   } }

@@ -2379,7 +2379,7 @@
    ],
    "category": "A",
    "kind": "plain",
-   "text": "Which describes the graph of y ≤ x + 1? (A) a dashed line, shaded above it (B) a solid line, shaded below it (C) a dashed line, shaded below it (D) a solid line, shaded above it [es] ¿Qué describe la gráfica de y ≤ x + 1? (A) una línea punteada, sombreada por encima (B) una línea continua, sombreada por debajo (C) una línea punteada, sombreada por debajo (D) una línea continua, sombreada por encima [key B] [skill sys-ineq-graph] [tag A boundary-dashed-solid] [tag C boundary-dashed-solid] [tag D shaded-wrong-side]",
+   "text": "Which describes the graph of y ≤ x + 1? (A) a dashed line, shaded above it (B) a solid line, shaded below it (C) a dashed line, shaded below it (D) a solid line, shaded above it [es] ¿Qué describe la gráfica de y ≤ x + 1? (A) una línea discontinua, sombreada por encima (B) una línea continua, sombreada por debajo (C) una línea discontinua, sombreada por debajo (D) una línea continua, sombreada por encima [key B] [skill sys-ineq-graph] [tag A boundary-dashed-solid] [tag C boundary-dashed-solid] [tag D shaded-wrong-side]",
    "story": "Which describes the graph of y ≤ x + 1?",
    "storyEs": "¿Qué describe la gráfica de y ≤ x + 1?",
    "choices": [
@@ -2393,7 +2393,7 @@
      "text": "a dashed line, shaded above it",
      "mistake": "boundary-dashed-solid",
      "line": "A",
-     "textEs": "una línea punteada, sombreada por encima"
+     "textEs": "una línea discontinua, sombreada por encima"
     },
     {
      "text": "a solid line, shaded above it",
@@ -2405,7 +2405,7 @@
      "text": "a dashed line, shaded below it",
      "mistake": "boundary-dashed-solid",
      "line": "C",
-     "textEs": "una línea punteada, sombreada por debajo"
+     "textEs": "una línea discontinua, sombreada por debajo"
     }
    ],
    "template": "ineq-graph-describe",
@@ -2421,7 +2421,7 @@
    ],
    "category": "A",
    "kind": "plain",
-   "text": "Which describes the graph of y < 2x + 3? (A) a dashed line, shaded below it (B) a dashed line, shaded above it (C) a solid line, shaded above it (D) a solid line, shaded below it [es] ¿Qué describe la gráfica de y < 2x + 3? (A) una línea punteada, sombreada por debajo (B) una línea punteada, sombreada por encima (C) una línea continua, sombreada por encima (D) una línea continua, sombreada por debajo [key A] [skill sys-ineq-graph] [tag B shaded-wrong-side] [tag C boundary-dashed-solid] [tag D boundary-dashed-solid]",
+   "text": "Which describes the graph of y < 2x + 3? (A) a dashed line, shaded below it (B) a dashed line, shaded above it (C) a solid line, shaded above it (D) a solid line, shaded below it [es] ¿Qué describe la gráfica de y < 2x + 3? (A) una línea discontinua, sombreada por debajo (B) una línea discontinua, sombreada por encima (C) una línea continua, sombreada por encima (D) una línea continua, sombreada por debajo [key A] [skill sys-ineq-graph] [tag B shaded-wrong-side] [tag C boundary-dashed-solid] [tag D boundary-dashed-solid]",
    "story": "Which describes the graph of y < 2x + 3?",
    "storyEs": "¿Qué describe la gráfica de y < 2x + 3?",
    "choices": [
@@ -2429,7 +2429,7 @@
      "text": "a dashed line, shaded above it",
      "mistake": "shaded-wrong-side",
      "line": "B",
-     "textEs": "una línea punteada, sombreada por encima"
+     "textEs": "una línea discontinua, sombreada por encima"
     },
     {
      "text": "a solid line, shaded above it",
@@ -2441,7 +2441,7 @@
      "text": "a dashed line, shaded below it",
      "mistake": null,
      "line": "A",
-     "textEs": "una línea punteada, sombreada por debajo"
+     "textEs": "una línea discontinua, sombreada por debajo"
     },
     {
      "text": "a solid line, shaded below it",
@@ -2463,7 +2463,7 @@
    ],
    "category": "A",
    "kind": "plain",
-   "text": "Which describes the graph of y > x − 4? (A) a solid line, shaded above it (B) a dashed line, shaded below it (C) a solid line, shaded below it (D) a dashed line, shaded above it [es] ¿Qué describe la gráfica de y > x − 4? (A) una línea continua, sombreada por encima (B) una línea punteada, sombreada por debajo (C) una línea continua, sombreada por debajo (D) una línea punteada, sombreada por encima [key D] [skill sys-ineq-graph] [tag A boundary-dashed-solid] [tag B shaded-wrong-side] [tag C boundary-dashed-solid]",
+   "text": "Which describes the graph of y > x − 4? (A) a solid line, shaded above it (B) a dashed line, shaded below it (C) a solid line, shaded below it (D) a dashed line, shaded above it [es] ¿Qué describe la gráfica de y > x − 4? (A) una línea continua, sombreada por encima (B) una línea discontinua, sombreada por debajo (C) una línea continua, sombreada por debajo (D) una línea discontinua, sombreada por encima [key D] [skill sys-ineq-graph] [tag A boundary-dashed-solid] [tag B shaded-wrong-side] [tag C boundary-dashed-solid]",
    "story": "Which describes the graph of y > x − 4?",
    "storyEs": "¿Qué describe la gráfica de y > x − 4?",
    "choices": [
@@ -2471,7 +2471,7 @@
      "text": "a dashed line, shaded above it",
      "mistake": null,
      "line": "D",
-     "textEs": "una línea punteada, sombreada por encima"
+     "textEs": "una línea discontinua, sombreada por encima"
     },
     {
      "text": "a solid line, shaded above it",
@@ -2483,7 +2483,7 @@
      "text": "a dashed line, shaded below it",
      "mistake": "shaded-wrong-side",
      "line": "B",
-     "textEs": "una línea punteada, sombreada por debajo"
+     "textEs": "una línea discontinua, sombreada por debajo"
     },
     {
      "text": "a solid line, shaded below it",
@@ -7873,9 +7873,9 @@
    ],
    "category": "F",
    "kind": "plain",
-   "text": "What is the y-intercept of the graph of y = −4x + 16? (A) (0, 16) (B) (16, 0) (C) (0, −16) (D) (4, 0) [es] ¿Cuál es el intercepto en y de la gráfica de y = −4x + 16? (A) (0, 16) (B) (16, 0) (C) (0, −16) (D) (4, 0) [key A] [skill func-intercepts-sign] [tag B intercept-axis-swap] [tag C sign] [tag D intercept-axis-swap]",
+   "text": "What is the y-intercept of the graph of y = −4x + 16? (A) (0, 16) (B) (16, 0) (C) (0, −16) (D) (4, 0) [es] ¿Cuál es el intercepto con el eje y de la gráfica de y = −4x + 16? (A) (0, 16) (B) (16, 0) (C) (0, −16) (D) (4, 0) [key A] [skill func-intercepts-sign] [tag B intercept-axis-swap] [tag C sign] [tag D intercept-axis-swap]",
    "story": "What is the y-intercept of the graph of y = −4x + 16?",
-   "storyEs": "¿Cuál es el intercepto en y de la gráfica de y = −4x + 16?",
+   "storyEs": "¿Cuál es el intercepto con el eje y de la gráfica de y = −4x + 16?",
    "choices": [
     {
      "text": "(16, 0)",
@@ -7911,9 +7911,9 @@
    ],
    "category": "F",
    "kind": "plain",
-   "text": "What is the y-intercept of the graph of y = 2x − 2? (A) (0, 2) (B) (0, −2) (C) (1, 0) (D) (−2, 0) [es] ¿Cuál es el intercepto en y de la gráfica de y = 2x − 2? (A) (0, 2) (B) (0, −2) (C) (1, 0) (D) (−2, 0) [key B] [skill func-intercepts-sign] [tag A sign] [tag C intercept-axis-swap] [tag D intercept-axis-swap]",
+   "text": "What is the y-intercept of the graph of y = 2x − 2? (A) (0, 2) (B) (0, −2) (C) (1, 0) (D) (−2, 0) [es] ¿Cuál es el intercepto con el eje y de la gráfica de y = 2x − 2? (A) (0, 2) (B) (0, −2) (C) (1, 0) (D) (−2, 0) [key B] [skill func-intercepts-sign] [tag A sign] [tag C intercept-axis-swap] [tag D intercept-axis-swap]",
    "story": "What is the y-intercept of the graph of y = 2x − 2?",
-   "storyEs": "¿Cuál es el intercepto en y de la gráfica de y = 2x − 2?",
+   "storyEs": "¿Cuál es el intercepto con el eje y de la gráfica de y = 2x − 2?",
    "choices": [
     {
      "text": "(0, 2)",
@@ -7949,9 +7949,9 @@
    ],
    "category": "F",
    "kind": "plain",
-   "text": "What is the y-intercept of the graph of y = −2x + 12? (A) (0, −12) (B) (0, 12) (C) (6, 0) (D) (12, 0) [es] ¿Cuál es el intercepto en y de la gráfica de y = −2x + 12? (A) (0, −12) (B) (0, 12) (C) (6, 0) (D) (12, 0) [key B] [skill func-intercepts-sign] [tag A sign] [tag C intercept-axis-swap] [tag D intercept-axis-swap]",
+   "text": "What is the y-intercept of the graph of y = −2x + 12? (A) (0, −12) (B) (0, 12) (C) (6, 0) (D) (12, 0) [es] ¿Cuál es el intercepto con el eje y de la gráfica de y = −2x + 12? (A) (0, −12) (B) (0, 12) (C) (6, 0) (D) (12, 0) [key B] [skill func-intercepts-sign] [tag A sign] [tag C intercept-axis-swap] [tag D intercept-axis-swap]",
    "story": "What is the y-intercept of the graph of y = −2x + 12?",
-   "storyEs": "¿Cuál es el intercepto en y de la gráfica de y = −2x + 12?",
+   "storyEs": "¿Cuál es el intercepto con el eje y de la gráfica de y = −2x + 12?",
    "choices": [
     {
      "text": "(0, −12)",
@@ -8215,7 +8215,7 @@
    ],
    "category": "F",
    "kind": "plain",
-   "text": "The function f is f(x) = 10x + 5. A table for the linear function g shows x: 0, 2, 4; g(x): 25, 35, 45. Which statement is true? (A) f and g have the same rate of change (B) f has the greater rate of change (C) f has the greater y-intercept (D) g has the greater rate of change [es] La función f es f(x) = 10x + 5. Una tabla de la función lineal g muestra x: 0, 2, 4; g(x): 25, 35, 45. ¿Qué afirmación es verdadera? (A) f y g tienen la misma tasa de cambio (B) f tiene la mayor tasa de cambio (C) f tiene el mayor intercepto en y (D) g tiene la mayor tasa de cambio [key B] [skill func-compare] [tag A rate-ignores-x-step] [tag C compare-wrong-feature] [tag D compare-wrong-feature]",
+   "text": "The function f is f(x) = 10x + 5. A table for the linear function g shows x: 0, 2, 4; g(x): 25, 35, 45. Which statement is true? (A) f and g have the same rate of change (B) f has the greater rate of change (C) f has the greater y-intercept (D) g has the greater rate of change [es] La función f es f(x) = 10x + 5. Una tabla de la función lineal g muestra x: 0, 2, 4; g(x): 25, 35, 45. ¿Qué afirmación es verdadera? (A) f y g tienen la misma tasa de cambio (B) f tiene la mayor tasa de cambio (C) f tiene el mayor intercepto con el eje y (D) g tiene la mayor tasa de cambio [key B] [skill func-compare] [tag A rate-ignores-x-step] [tag C compare-wrong-feature] [tag D compare-wrong-feature]",
    "story": "The function f is f(x) = 10x + 5. A table for the linear function g shows x: 0, 2, 4; g(x): 25, 35, 45. Which statement is true?",
    "storyEs": "La función f es f(x) = 10x + 5. Una tabla de la función lineal g muestra x: 0, 2, 4; g(x): 25, 35, 45. ¿Qué afirmación es verdadera?",
    "choices": [
@@ -8235,7 +8235,7 @@
      "text": "f has the greater y-intercept",
      "mistake": "compare-wrong-feature",
      "line": "C",
-     "textEs": "f tiene el mayor intercepto en y"
+     "textEs": "f tiene el mayor intercepto con el eje y"
     },
     {
      "text": "g has the greater rate of change",
@@ -8257,7 +8257,7 @@
    ],
    "category": "F",
    "kind": "plain",
-   "text": "The function f is f(x) = 6x + 10. A table for the linear function g shows x: 0, 2, 4; g(x): 25, 31, 37. Which statement is true? (A) f has the greater rate of change (B) f and g have the same rate of change (C) f has the greater y-intercept (D) g has the greater rate of change [es] La función f es f(x) = 6x + 10. Una tabla de la función lineal g muestra x: 0, 2, 4; g(x): 25, 31, 37. ¿Qué afirmación es verdadera? (A) f tiene la mayor tasa de cambio (B) f y g tienen la misma tasa de cambio (C) f tiene el mayor intercepto en y (D) g tiene la mayor tasa de cambio [key A] [skill func-compare] [tag B rate-ignores-x-step] [tag C compare-wrong-feature] [tag D compare-wrong-feature]",
+   "text": "The function f is f(x) = 6x + 10. A table for the linear function g shows x: 0, 2, 4; g(x): 25, 31, 37. Which statement is true? (A) f has the greater rate of change (B) f and g have the same rate of change (C) f has the greater y-intercept (D) g has the greater rate of change [es] La función f es f(x) = 6x + 10. Una tabla de la función lineal g muestra x: 0, 2, 4; g(x): 25, 31, 37. ¿Qué afirmación es verdadera? (A) f tiene la mayor tasa de cambio (B) f y g tienen la misma tasa de cambio (C) f tiene el mayor intercepto con el eje y (D) g tiene la mayor tasa de cambio [key A] [skill func-compare] [tag B rate-ignores-x-step] [tag C compare-wrong-feature] [tag D compare-wrong-feature]",
    "story": "The function f is f(x) = 6x + 10. A table for the linear function g shows x: 0, 2, 4; g(x): 25, 31, 37. Which statement is true?",
    "storyEs": "La función f es f(x) = 6x + 10. Una tabla de la función lineal g muestra x: 0, 2, 4; g(x): 25, 31, 37. ¿Qué afirmación es verdadera?",
    "choices": [
@@ -8277,7 +8277,7 @@
      "text": "f has the greater y-intercept",
      "mistake": "compare-wrong-feature",
      "line": "C",
-     "textEs": "f tiene el mayor intercepto en y"
+     "textEs": "f tiene el mayor intercepto con el eje y"
     },
     {
      "text": "g has the greater rate of change",
@@ -8299,7 +8299,7 @@
    ],
    "category": "F",
    "kind": "plain",
-   "text": "The function f is f(x) = 8x + 10. A table for the linear function g shows x: 0, 2, 4; g(x): 30, 38, 46. Which statement is true? (A) g has the greater rate of change (B) f has the greater rate of change (C) f has the greater y-intercept (D) f and g have the same rate of change [es] La función f es f(x) = 8x + 10. Una tabla de la función lineal g muestra x: 0, 2, 4; g(x): 30, 38, 46. ¿Qué afirmación es verdadera? (A) g tiene la mayor tasa de cambio (B) f tiene la mayor tasa de cambio (C) f tiene el mayor intercepto en y (D) f y g tienen la misma tasa de cambio [key B] [skill func-compare] [tag A compare-wrong-feature] [tag C compare-wrong-feature] [tag D rate-ignores-x-step]",
+   "text": "The function f is f(x) = 8x + 10. A table for the linear function g shows x: 0, 2, 4; g(x): 30, 38, 46. Which statement is true? (A) g has the greater rate of change (B) f has the greater rate of change (C) f has the greater y-intercept (D) f and g have the same rate of change [es] La función f es f(x) = 8x + 10. Una tabla de la función lineal g muestra x: 0, 2, 4; g(x): 30, 38, 46. ¿Qué afirmación es verdadera? (A) g tiene la mayor tasa de cambio (B) f tiene la mayor tasa de cambio (C) f tiene el mayor intercepto con el eje y (D) f y g tienen la misma tasa de cambio [key B] [skill func-compare] [tag A compare-wrong-feature] [tag C compare-wrong-feature] [tag D rate-ignores-x-step]",
    "story": "The function f is f(x) = 8x + 10. A table for the linear function g shows x: 0, 2, 4; g(x): 30, 38, 46. Which statement is true?",
    "storyEs": "La función f es f(x) = 8x + 10. Una tabla de la función lineal g muestra x: 0, 2, 4; g(x): 30, 38, 46. ¿Qué afirmación es verdadera?",
    "choices": [
@@ -8325,7 +8325,7 @@
      "text": "f has the greater y-intercept",
      "mistake": "compare-wrong-feature",
      "line": "C",
-     "textEs": "f tiene el mayor intercepto en y"
+     "textEs": "f tiene el mayor intercepto con el eje y"
     }
    ],
    "template": "compare-functions",
@@ -9508,9 +9508,9 @@
    ],
    "category": "F",
    "kind": "plain",
-   "text": "What is the y-intercept of the graph of 5x + 7y = 70? (A) (0, 14) (B) (0, 10) (C) (10, 0) (D) (14, 0) [es] ¿Cuál es el intercepto en y de la gráfica de 5x + 7y = 70? (A) (0, 14) (B) (0, 10) (C) (10, 0) (D) (14, 0) [key B] [skill linf-graph-intercepts] [tag A intercept-axis-swap] [tag C intercept-axis-swap] [tag D intercept-axis-swap]",
+   "text": "What is the y-intercept of the graph of 5x + 7y = 70? (A) (0, 14) (B) (0, 10) (C) (10, 0) (D) (14, 0) [es] ¿Cuál es el intercepto con el eje y de la gráfica de 5x + 7y = 70? (A) (0, 14) (B) (0, 10) (C) (10, 0) (D) (14, 0) [key B] [skill linf-graph-intercepts] [tag A intercept-axis-swap] [tag C intercept-axis-swap] [tag D intercept-axis-swap]",
    "story": "What is the y-intercept of the graph of 5x + 7y = 70?",
-   "storyEs": "¿Cuál es el intercepto en y de la gráfica de 5x + 7y = 70?",
+   "storyEs": "¿Cuál es el intercepto con el eje y de la gráfica de 5x + 7y = 70?",
    "choices": [
     {
      "text": "(0, 14)",
@@ -9546,9 +9546,9 @@
    ],
    "category": "F",
    "kind": "plain",
-   "text": "What is the x-intercept of the graph of 4x + 2y = 32? (A) (0, 8) (B) (0, 16) (C) (16, 0) (D) (8, 0) [es] ¿Cuál es el intercepto en x de la gráfica de 4x + 2y = 32? (A) (0, 8) (B) (0, 16) (C) (16, 0) (D) (8, 0) [key D] [skill linf-graph-intercepts] [tag A intercept-axis-swap] [tag B intercept-axis-swap] [tag C intercept-axis-swap]",
+   "text": "What is the x-intercept of the graph of 4x + 2y = 32? (A) (0, 8) (B) (0, 16) (C) (16, 0) (D) (8, 0) [es] ¿Cuál es el intercepto con el eje x de la gráfica de 4x + 2y = 32? (A) (0, 8) (B) (0, 16) (C) (16, 0) (D) (8, 0) [key D] [skill linf-graph-intercepts] [tag A intercept-axis-swap] [tag B intercept-axis-swap] [tag C intercept-axis-swap]",
    "story": "What is the x-intercept of the graph of 4x + 2y = 32?",
-   "storyEs": "¿Cuál es el intercepto en x de la gráfica de 4x + 2y = 32?",
+   "storyEs": "¿Cuál es el intercepto con el eje x de la gráfica de 4x + 2y = 32?",
    "choices": [
     {
      "text": "(0, 8)",
@@ -9584,9 +9584,9 @@
    ],
    "category": "F",
    "kind": "plain",
-   "text": "What is the x-intercept of the graph of 2x + 4y = 8? (A) (0, 4) (B) (4, 0) (C) (0, 2) (D) (2, 0) [es] ¿Cuál es el intercepto en x de la gráfica de 2x + 4y = 8? (A) (0, 4) (B) (4, 0) (C) (0, 2) (D) (2, 0) [key B] [skill linf-graph-intercepts] [tag A intercept-axis-swap] [tag C intercept-axis-swap] [tag D intercept-axis-swap]",
+   "text": "What is the x-intercept of the graph of 2x + 4y = 8? (A) (0, 4) (B) (4, 0) (C) (0, 2) (D) (2, 0) [es] ¿Cuál es el intercepto con el eje x de la gráfica de 2x + 4y = 8? (A) (0, 4) (B) (4, 0) (C) (0, 2) (D) (2, 0) [key B] [skill linf-graph-intercepts] [tag A intercept-axis-swap] [tag C intercept-axis-swap] [tag D intercept-axis-swap]",
    "story": "What is the x-intercept of the graph of 2x + 4y = 8?",
-   "storyEs": "¿Cuál es el intercepto en x de la gráfica de 2x + 4y = 8?",
+   "storyEs": "¿Cuál es el intercepto con el eje x de la gráfica de 2x + 4y = 8?",
    "choices": [
     {
      "text": "(0, 4)",
