@@ -7122,6 +7122,25 @@ async function fixes2026Look(browser) {
     ok('11-9 pressed' + tag + ': a Regents choice that is off does not react', off.down.filter === 'none', JSON.stringify(off));
     await ctx.close();
   }
+  // 1c-9: the rocket's unbuilt parts, the journey line and its stops, and the Regents-ready bar's edge are visible (3:1 or more)
+  for (const opt of [{ viewport: { width: 320, height: 800 } }, { dark: true }, { forced: true }]) {
+    const { page, ctx } = await newPage(browser, opt);
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#tree-hud .rocket__part');
+    const m = await page.evaluate(() => {
+      const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const b = getComputedStyle(e).backgroundColor; if (b && !/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(b)) return b; } return getComputedStyle(document.body).backgroundColor; };
+      const one = (sel, prop) => { const el = document.querySelector(sel); return el ? { c: getComputedStyle(el)[prop], bg: bgOf(el.closest('svg') || el.parentElement) } : null; };
+      return { ghost: one('#tree-hud .rocket__part:not(.is-built)', 'stroke'), line: one('#tree-hud .rocket-map__line', 'stroke'), stop: one('#tree-hud .rocket-map__stop:not(.is-passed):not(.is-here)', 'stroke'), bar: one('#tree-hud .hud-ready__bar', 'borderTopColor') };
+    });
+    const tag = opt.forced ? ' (forced colors)' : opt.dark ? ' (dark)' : ' (320 px)';
+    for (const [k, name] of [['ghost', 'an unbuilt rocket part'], ['line', 'the journey line'], ['stop', 'a stop not reached yet'], ['bar', 'the Regents-ready bar\'s edge']]) {
+      const v = m[k];
+      if (!v && k !== 'ghost') continue;
+      const r = v ? contrast(v.c, v.bg) : NaN;
+      ok('1c-9 rocket' + tag + ': ' + name + ' stands out from the panel (' + (r ? r.toFixed(2) : '?') + ':1, 3:1 needed)', r >= 3, JSON.stringify(v));
+    }
+    await ctx.close();
+  }
 }
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)
