@@ -164,10 +164,38 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
   // ---------------------------------------------------------------- bad requests
   await withServer({ client: mockClient() }, async (base) => {
     ok('unknown task: 400', (await post(base, { task: 'essay', prompt: PROMPT })).body.error === 'unknown_task');
+    for (const task of ['constructor', 'toString', 'hasOwnProperty', '__proto__']) {   // Object's own keys are no task (review 7-5)
+      const r = await post(base, { task, prompt: PROMPT });
+      ok('unknown task: "' + task + '" is 400 unknown_task', r.status === 400 && r.body && r.body.error === 'unknown_task', r);
+    }
     ok('missing prompt: 400', (await post(base, { task: 'hint' })).status === 400);
     ok('prompt too long: 413', (await post(base, { task: 'hint', prompt: 'x'.repeat(12001) })).status === 413);
     ok('body that is not JSON: 400', (await post(base, null, '{nope')).status === 400);
     ok('body over 8 MB: 413', (await post(base, null, '"' + 'a'.repeat(9 * 1024 * 1024) + '"')).status === 413);
+  });
+  // Every answer gets its log line, with the status it was answered with (review 14c-4)
+  await withServer({ client: mockClient() }, async (base, logs) => {
+    const last = () => logs[logs.length - 1] || {};
+    await post(base, { task: 'hint', prompt: 'x'.repeat(12001) });
+    ok('log: a prompt too long is logged as 413 with its task', last().status === 413 && last().task === 'hint', last());
+    await post(base, { task: 'hint' });
+    ok('log: a missing prompt is logged as 400', last().status === 400, last());
+    await post(base, { task: 'hasOwnProperty', prompt: PROMPT });
+    ok('log: a task that is not one is logged with no task', last().status === 400 && last().task === null, last());
+    let n = logs.length;
+    ok('log: POST / is 405 and logged', (await fetch(base + '/', { method: 'POST' })).status === 405 && logs.length === n + 1 && last().status === 405 && last().path === '/', last());
+    n = logs.length;
+    ok('log: HEAD /api/coach/status is 405 and logged', (await fetch(base + '/api/coach/status', { method: 'HEAD' })).status === 405 && logs.length === n + 1 && last().status === 405, last());
+    n = logs.length;
+    ok('log: GET /api/coach/status is logged', (await fetch(base + '/api/coach/status')).status === 200 && logs.length === n + 1 && last().status === 200 && last().path === '/api/coach/status', last());
+    n = logs.length;
+    ok('log: an unknown path is 404 and logged without the path the client typed', (await fetch(base + '/my-secret-words')).status === 404 && logs.length === n + 1 && last().status === 404 && !JSON.stringify(last()).includes('secret'), last());
+    n = logs.length;
+    ok('log: a class route that does not exist is 404 and logged', (await fetch(base + '/api/class/a/b/c')).status === 404 && logs.length === n + 1 && last().status === 404, last());
+  });
+  await withServer({ client: mockClient(), classes: false }, async (base, logs) => {
+    const n = logs.length;
+    ok('log: class routes with classes off are 404 and logged', (await fetch(base + '/api/class', { method: 'POST' })).status === 404 && logs.length === n + 1 && logs[n].status === 404, logs);
   });
 
   // ---------------------------------------------------------------- what comes back from the API
@@ -215,6 +243,18 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
       ok('rate limit: 429 says rate_limited with retry-after', r.body.error === 'rate_limited' && r.headers.get('retry-after') === '60');
       clock += 60000;
       ok('rate limit: a new window allows requests again', (await post(base, { task: 'hint', prompt: PROMPT })).status === 200);
+    });
+  }
+
+  // ---------------------------------------------------------------- COACH_TRUST_PROXY: the address the proxy appended
+  {
+    let clock = 1000000;
+    const xff = (base, v) => fetch(base + '/api/coach', { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': v }, body: JSON.stringify({ task: 'hint', prompt: PROMPT }) }).then((r) => r.status);
+    await withServer({ client: mockClient(), rateLimit: { max: 3, windowMs: 60000 }, trustProxy: true, now: () => clock }, async (base) => {
+      const s = [];
+      for (let i = 0; i < 5; i++) s.push(await xff(base, '10.0.0.' + i + ', 203.0.113.9'));
+      ok('trust proxy: a client-set first X-Forwarded-For entry gets no new window (the last entry, the proxy\'s, counts)', s.join() === '200,200,200,429,429', s);
+      ok('trust proxy: another real address the proxy appended has its own window', (await xff(base, '10.0.0.1, 203.0.113.10')) === 200 && (await xff(base, '203.0.113.11')) === 200);
     });
   }
 
@@ -306,6 +346,24 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
     });
   }
 
+  // ---------------------------------------------------------------- a damaged data file or a throw in a route never ends the server
+  {
+    const cls = tempClasses();
+    const today = new Date().toISOString().slice(0, 10);
+    fs.writeFileSync(cls.file, JSON.stringify({ format: 1, classes: { K7M2QX: { keyHash: 'ab', made: today, days: { [today]: {}, '2026-01-02': { finished: { 'lin-1': 'x' }, unfinished: {}, mistakes: {} } } } } }));
+    await withServer({ client: mockClient(), classes: cls }, async (base, logs, server) => {
+      const r = await call(base, 'POST', '/api/class/event', { code: 'K7M2QX', problem: 'lin-1', outcome: 'finished', mistakes: ['sign-slip'] });
+      ok('bad file: a day with no count maps is dropped on load and the next message is counted', r.status === 204, r);
+      server.classes.record = () => { throw new Error('store boom: Solve 2x = 6'); };
+      const r2 = await call(base, 'POST', '/api/class/event', { code: 'K7M2QX', problem: 'lin-2', outcome: 'finished' });
+      ok('a throw inside a route: 500 server_error, no stack or message to the client', r2.status === 500 && r2.body && r2.body.error === 'server_error' && Object.keys(r2.body).length === 1, r2);
+      const st = await fetch(base + '/api/coach/status');
+      ok('a throw inside a route: the server still answers', st.status === 200);
+      const last = logs.filter((l) => l.status === 500);
+      ok('a throw inside a route: logged as the route and 500 only, never the error message', last.length === 1 && !JSON.stringify(logs).includes('boom') && !JSON.stringify(logs).includes('Solve'), logs);
+    });
+  }
+
   // ---------------------------------------------------------------- class totals: delete all, limits, turned off, bad file
   const delClasses = tempClasses();
   await withServer({ client: mockClient(), classes: delClasses }, async (base) => {
@@ -344,6 +402,47 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
       const made = await call(base, 'POST', '/api/class');
       ok('bad file: the server starts with no classes and says so without printing the file', made.status === 201 &&
         logs.some((l) => /could not be read/.test(l.classes || '')) && !JSON.stringify(logs).includes('not json'), logs);
+    });
+  }
+
+  // ---------------------------------------------------------------- another site's page posting through a visitor's browser (review 7-3)
+  {
+    const http = require('http');
+    // A POST with the headers a browser adds (Node's fetch sets no Sec-Fetch-Site of its own).
+    const raw = (base, method, p, body, site, type, key) => new Promise((resolve, reject) => {
+      const u = new URL(base + p);
+      const headers = { 'content-type': type || 'application/json' };
+      if (site) headers['sec-fetch-site'] = site;
+      if (site === 'cross-site') headers.origin = 'https://elsewhere.example';
+      if (key) headers.authorization = 'Bearer ' + key;
+      const rq = http.request({ hostname: u.hostname, port: u.port, path: u.pathname, method, headers }, (r) => {
+        let d = ''; r.on('data', (c) => { d += c; }); r.on('end', () => { let b = null; try { b = JSON.parse(d); } catch (e) { /* empty */ } resolve({ status: r.status || r.statusCode, body: b }); });
+      });
+      rq.on('error', reject); rq.end(body === undefined ? undefined : body);
+    });
+    const client = mockClient();
+    await withServer({ client }, async (base, logs) => {
+      const hint = JSON.stringify({ task: 'hint', prompt: PROMPT });
+      for (const site of ['cross-site', 'same-site']) {
+        const c = await raw(base, 'POST', '/api/coach', hint, site, 'text/plain;charset=UTF-8');
+        ok('other site (' + site + '): a coach call is refused before the model is called', c.status === 403 && c.body && c.body.error === 'forbidden' && client.calls.length === 0, c);
+        ok('other site (' + site + '): a new class code is refused', (await raw(base, 'POST', '/api/class', undefined, site)).status === 403);
+      }
+      const made = await raw(base, 'POST', '/api/class', undefined, 'same-origin');
+      ok('same page: a new class code is made', made.status === 201, made);
+      const code = made.body && made.body.code, key = made.body && made.body.key;
+      const event = JSON.stringify({ code, problem: 'lin-1', outcome: 'finished' });
+      ok('other site: a class message (text/plain, like sendBeacon) is refused', (await raw(base, 'POST', '/api/class/event', event, 'cross-site', 'text/plain;charset=UTF-8')).status === 403);
+      ok('same page: a class message sent as text/plain is counted', (await raw(base, 'POST', '/api/class/event', event, 'same-origin', 'text/plain;charset=UTF-8')).status === 204);
+      ok('no Sec-Fetch-Site (curl, an old browser): a class message is counted', (await raw(base, 'POST', '/api/class/event', event)).status === 204);
+      const totals = await call(base, 'GET', '/api/class/' + code + '/totals', undefined, key);
+      const wk = totals.body && totals.body.periods && totals.body.periods['7'];
+      ok('other site: its message added nothing to the class totals', wk && wk.finished['lin-1'] === 2, totals.body);
+      ok('same page: a coach call goes through', (await raw(base, 'POST', '/api/coach', hint, 'same-origin')).status === 200 && client.calls.length === 1);
+      ok('other site: a delete, even with the key, is refused', (await raw(base, 'DELETE', '/api/class/' + code, undefined, 'cross-site', undefined, key)).status === 403 &&
+        (await call(base, 'GET', '/api/class/' + code)).status === 200);
+      ok('other site: refusals are logged as 403 with no Origin', logs.filter((l) => l.status === 403).length === 6 && !JSON.stringify(logs).includes('elsewhere'), logs);
+      ok('other site: a page and the status can still be read (GET)', (await raw(base, 'GET', '/api/coach/status', undefined, 'cross-site')).status === 200);
     });
   }
 

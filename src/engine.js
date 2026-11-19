@@ -195,11 +195,21 @@
   }
 
   // Roots of a non-polynomial function by scanning for sign changes: every 0.02 for |x| <= 60 and, when
-  // wide (a letter in an exponent, like 100(1.01)^t = 200 with t ≈ 69.66), every 0.5 out to |x| <= 1000.
-  function numericRoots(fn, wide) {
+  // wide (a letter in an exponent, like 100(1.01)^t = 200 with t ≈ 69.66; abs, a square root or the letter
+  // under a bar, like √x = 8 with x = 64), every 0.5 out to |x| <= 1000.
+  // farther (abs, a square root or the letter under a bar, like √x = 35 with x = 1225): then out past 1000 to
+  // |x| <= 1e6 on a grid that grows by 0.5% a step, so two answers there closer than that can be missed.
+  function numericRoots(fn, wide, farther) {
     var roots = [];
     scanRoots(fn, -60, 60, 6000, roots);
     if (wide) { scanRoots(fn, 60, 1000, 1880, roots, true); scanRoots(fn, -1000, -60, 1880, roots, true); }
+    if (farther) {
+      for (var x = 1000; x < 1e6; x *= 1.005) {
+        var x1 = Math.min(1e6, x * 1.005);
+        scanRoots(fn, x, x1, 1, roots, true);
+        scanRoots(fn, -x1, -x, 1, roots, true);
+      }
+    }
     return uniqSorted(roots);
   }
   // far: out past |x| = 60 a value can round to exactly 0 (5(0.1)^t for t > 323), so a 0 there counts as a
@@ -274,20 +284,53 @@
     return Number(num) < Number(den) && Number(den) > 0 ? pre + neg + (Number(w) * Number(den) + Number(num)) + '/' + den : m;
   }
 
-  function normalize(raw) {
-    var s = String(raw == null ? '' : raw);
+  // a whole number written right before a fraction character is a mixed number, the same as "1 1/2": 1½ -> 3/2,
+  // -2¾ -> -11/4 (the sign stays where it is, as MIXED_RUN keeps it). The same edges as MIXED_RUN: not after a digit,
+  // a letter, "." "/" ")" or "^", and not before a digit, "." "/" "(" or "^" (then each ½ is (1/2) as before).
+  var VULGAR = { '½': [1, 2], '¼': [1, 4], '¾': [3, 4], '⅓': [1, 3], '⅔': [2, 3] };
+  var VULGAR_MIXED = /(^|[^\d.\/a-zA-Z)^])(-?)(\d+)([½¼¾⅓⅔])(?![\d.\/(^])/g;
+  function vulgarMixed(m, pre, neg, w, v) {
+    var f = VULGAR[v];
+    return pre + neg + (Number(w) * f[1] + f[0]) + '/' + f[1];
+  }
+
+  // "+-" typed for ± (a keyboard with no ± key): only right after "=" or at the start of a line, before a number,
+  // "(" or a square root, so "3 + -2" and "x >= +-3" keep their meaning
+  // A fraction written right after ÷ is one number: "1/2 ÷ 1/3" is one half divided by one third, not ((1/2)/1)/3, and
+  // "6 ÷ 2/3" is 6 divided by two thirds. Only a number or a single letter over a number or a single letter, and not
+  // when a digit, ".", "/", "(", "^" or a letter follows it (1/3x, 1/3^2 and 1/f(x) are left as written).
+  var DIV_FRAC = /÷(\s*)(-?\s*(?:\d+(?:\.\d+)?|[a-zA-Z])\s*\/\s*(?:\d+(?:\.\d+)?|[a-zA-Z]))(?![\d.\/(^a-zA-Z])/g;
+  function divFrac(m, sp, f) { return '÷' + sp + '(' + f + ')'; }
+  var PM_ASCII = /\+-(?=\s*[\d(√s])/g;
+  // a solution set at the end of a line, "x = {-2, -3}", "x ∈ {-3, -2}" or "{-3, -2}": the braces go and the list
+  // stays (x = -2, -3). Only braces around a comma list (a set of one, {6}, already reads as (6)), and never a comma
+  // between two digits: "{2,5}" may be the Spanish way to write 2.5, so it stays as it was.
+  var SET_BRACES = /^(\s*(?:[a-zA-Z]\s*(?:=|∈)\s*)?)\{(?![^{}]*\d,\d)([^{}]*,[^{}]*)\}(?=[\s.]*$)/g;
+  function setBraces(m, head, list) { return head.replace('∈', '=') + list; }
+  // a dollar sign right before a number, ".", "(" or a minus is dropped: $25, $8w, x = $6, $202.50 (as rdReadable)
+  var DOLLAR = /\$\s*(?=[\d.(-])/g;
+  function pmAscii(m, idx, t) { return /(^|[^<>!]=\s*)$/.test(t.slice(0, idx)) ? '±' : m; }
+  // normalize(raw, { keepVerb: true }) keeps a leading problem verb ("Factor 6x + 9"): the page keys a typed problem by it,
+  // so two problems with the same math and different verbs stay two problems; a line read by check() never keeps it
+  function normalize(raw, opts) {
+    var s = grBars(String(raw == null ? '' : raw));   // |x − 3| -> abs(x − 3)
     s = s.replace(/[−‒–—―﹣－]/g, '-')
       .replace(/[×·∙⋅∗✕✖]/g, '*')
+      .replace(DOLLAR, '')   // "$25 + $8w = $89": a money sign copied from the story
+      .replace(DIV_FRAC, divFrac)   // "1/2 ÷ 1/3": the fraction after ÷ is one number
       .replace(/[÷∕]/g, '/')
       .replace(/[≤⩽]/g, '<=')
       .replace(/[≥⩾]/g, '>=')
       .replace(/≠/g, '!=')
       .replace(SUP_RUN, superscriptRun)
+      .replace(VULGAR_MIXED, vulgarMixed)
       .replace(/½/g, '(1/2)').replace(/¼/g, '(1/4)').replace(/¾/g, '(3/4)')
       .replace(/⅓/g, '(1/3)').replace(/⅔/g, '(2/3)')
       .replace(/\*\*/g, '^')
+      .replace(SET_BRACES, setBraces)
       .replace(/[\[{]/g, '(').replace(/[\]}]/g, ')')
       .replace(/\+\s*\/\s*-/g, '±')
+      .replace(PM_ASCII, pmAscii)   // "x = +-7": +- typed for ± right after = (not after <=, >=, !=) or at the start
       .replace(/∓/g, '±');
     s = s.toLowerCase().replace(/\s+/g, ' ').trim();
     s = s.replace(/(\d),(\d{3})(?!\d)/g, '$1$2');   // 1,000 -> 1000 (a comma with no space)
@@ -295,6 +338,7 @@
     s = s.replace(/[✓✔✗✘☑☒]/g, ' ').replace(/\s+/g, ' ').trim();
     s = s.replace(/^(?:=>|->|→|⇒|∴|(?:therefore|so|then|thus)\b)\s*/, '');
     s = s.replace(/^(?:final answer|answer|ans|solution|check)\s*[:\-]\s*/, '');
+    if (!(opts && opts.keepVerb)) s = s.replace(VERB_STRIP, '');   // "Solve 2(x + 3) = 14": the problem copied with its verb reads as its math
     // a boxed answer like [x = 4] arrives as (x = 4): drop the outer parentheses
     if (/^\(.*\)$/.test(s) && /[=<>]/.test(s)) {
       var inner = s.slice(1, -1), depth = 0, balanced = true;
@@ -427,7 +471,52 @@
     return { kind: 'statement', parts: chains, conn: 'and', vars: unionVars(chains), text: s, allExcept: true };
   }
 
-  function parseNormalized(s, dv) {
+  // The Spanish words between two answers: 'o' / 'ó' read as 'or', 'y' as 'and' (x = -2 o x = -3,
+  // x > -1 y x < 3). Only when the problem's letter is known and is not o or y (a system keeps y as a
+  // letter), and only when the first piece is a comparison and every other piece is one too or holds no letter.
+  // letters (optional): every letter of the problem; when o or y is one of them ("Solve x - 2y = -1 for x"), the
+  // words are never read, so "x = 2 y - 1" keeps y.
+  function spanishConnectors(s, dv, letters) {
+    if (!dv || dv === 'o' || dv === 'y' || !/\s(o|ó|y)\s/.test(s)) return null;
+    if (letters && (letters.indexOf('o') >= 0 || letters.indexOf('y') >= 0)) return null;
+    var re = /\s+(or|and|o|ó|y)\s+|\s*([,;])\s*/g, parts = [], conns = [], last = 0, m;
+    while ((m = re.exec(s))) {
+      parts.push(s.slice(last, m.index));
+      conns.push(m[2] || (m[1] === 'and' || m[1] === 'y' ? 'and' : 'or'));
+      last = re.lastIndex;
+    }
+    parts.push(s.slice(last));
+    for (var i = 0; i < parts.length; i++) {
+      var q = parts[i].trim();
+      // "x = y - 5" keeps y as a letter: no piece may end with a sign or start with one other than a minus
+      if (/[=<>+\-*\/^(]$/.test(q) || /^[=<>+*\/^)]/.test(q)) return null;
+      if (!HAS_COMP.test(q) && (i === 0 || !/^-?\s*\d+(?:\.\d+)?(?:\s*\/\s*\d+)?$/.test(q))) return null;
+    }
+    return { parts: parts, conns: conns };
+  }
+
+  // A system's two equations joined by the Spanish "y" ("y = 2x + 1 y x + y = 7", the answer "x = 2 y y = 5"): the
+  // text with a comma in place of that "y", else null. Only at the one "y" with a whole equation on each side (no
+  // sign at the cut, each piece read as a comparison), so the letter y in "x + y = 7" or "x = 2 y = 5" is kept.
+  function systemSpanishAnd(s) {
+    if (!/\sy\s/.test(s) || /[,;]|\sand\s/.test(s)) return null;
+    var whole = function (q) {
+      if (!q || !HAS_COMP.test(q) || /[=<>+\-*\/^(]$/.test(q) || /^[=<>+*\/^)]/.test(q)) return false;
+      var L = parseNormalized(q);
+      return !L.error && L.kind === 'statement' && !L.special && L.parts.length === 1;
+    };
+    var found = null;
+    for (var k = 1; k < s.length - 1; k++) {
+      if (s.charAt(k) !== 'y' || !/\s/.test(s.charAt(k - 1)) || !/\s/.test(s.charAt(k + 1))) continue;
+      var a = s.slice(0, k).trim(), b = s.slice(k + 1).trim();
+      if (!whole(a) || !whole(b)) continue;
+      if (found) return null;   // two places it could be cut: not guessed
+      found = a + ', ' + b;
+    }
+    return found;
+  }
+
+  function parseNormalized(s, dv, letters) {
     if (SPECIAL_NONE.test(s)) return special(false, 'no solution');
     if (SPECIAL_ALL.test(s)) return special(true, 'all real numbers');
     // only in one-variable work, where the problem's letter is known (not in a problem or a system)
@@ -435,8 +524,8 @@
     if (ae) return parseAllExcept(ae, s, dv);
     var pm = s.indexOf('±');
     if (pm >= 0) {
-      var a = parseNormalized(s.slice(0, pm) + '+' + s.slice(pm + 1), dv);
-      var b = parseNormalized(s.slice(0, pm) + '-' + s.slice(pm + 1), dv);
+      var a = parseNormalized(s.slice(0, pm) + '+' + s.slice(pm + 1), dv, letters);
+      var b = parseNormalized(s.slice(0, pm) + '-' + s.slice(pm + 1), dv, letters);
       if (a.error) return a;
       if (b.error) return b;
       if (a.kind !== 'statement' || b.kind !== 'statement' || a.special || b.special) return err('pm');
@@ -447,7 +536,12 @@
     var parts = [], conns = [], re = /\s+(or|and)\s+|\s*([,;])\s*/g, last = 0, m;
     while ((m = re.exec(s))) { parts.push(s.slice(last, m.index)); conns.push(m[1] || m[2]); last = re.lastIndex; }
     parts.push(s.slice(last));
+    var es = spanishConnectors(s, dv, letters);
+    if (es) { parts = es.parts; conns = es.conns; }
     var chains = [], prevVar = null;
+    // a bare list of numbers ("-3, -2", from a solution set) is the answers for the problem's letter; never with a
+    // comma between two digits ("2,5" may be the Spanish way to write 2.5: it stays unreadable)
+    if (dv && parts.length > 1 && !/\d,\d/.test(s) && parts.every(function (q) { return q.trim() && !HAS_COMP.test(q) && !/[a-z]/.test(q); })) parts[0] = dv + ' = ' + parts[0];
     for (var i = 0; i < parts.length; i++) {
       var p = parts[i].trim();
       if (!p) return err('syntax');
@@ -502,6 +596,42 @@
     node.traverse(function (n) { if (!found && n.isOperatorNode && n.fn === 'pow' && hasLetter(n.args[1])) found = true; });
     return found;
   }
+  // A side whose graph can bend or end out past the sample points (abs, a square root, the letter under a bar):
+  // abs(x − 10) − 3 is the line 7 − x on every sample, and √x = 8, 100/x = 1 have their answers past |x| = 60.
+  function hasKink(node) {
+    var found = false;
+    node.traverse(function (n) {
+      if (found) return;
+      if (n.isFunctionNode && (n.fn.name === 'abs' || n.fn.name === 'sqrt')) found = true;
+      else if (n.isOperatorNode && n.fn === 'divide' && hasLetter(n.args[1])) found = true;
+    });
+    return found;
+  }
+  // A polynomial fitted on the sample points is kept for such a side only when it also fits far out on both
+  // sides (abs(x² + 1) is x² + 1 everywhere; abs(x − 10) − 3 is not 7 − x at x = 41.3).
+  var FAR_PROBES = [-977.1, -123.7, -41.3, 41.3, 123.7, 977.1];
+  function fitsFar(c, fn) {
+    for (var i = 0; i < FAR_PROBES.length; i++) {
+      var y = fn(FAR_PROBES[i]), p = horner(c, FAR_PROBES[i]);
+      if (!isFinite(y) || Math.abs(p - y) > 1e-8 * Math.max(1, Math.abs(y), Math.abs(p))) return false;
+    }
+    return true;
+  }
+  // Where an abs or a square root turns or starts: the real zeros of each such argument that is a polynomial in
+  // the letter (x = 70.3 in abs(x − 70.3)). Two answers either side of one can be closer than the wide scan's step.
+  function kinkPoints(nodes, letter) {
+    var pts = [];
+    nodes.forEach(function (node) {
+      node.traverse(function (n) {
+        if (!(n.isFunctionNode && (n.fn.name === 'abs' || n.fn.name === 'sqrt') && n.args.length === 1 && hasLetter(n.args[0]))) return;
+        var comp;
+        try { comp = n.args[0].compile(); } catch (e) { return; }
+        var c = fitPoly(function (v) { var sc = {}; sc[letter] = v; var r; try { r = comp.evaluate(sc); } catch (e2) { return NaN; } return typeof r === 'number' ? r : NaN; }, 6);
+        if (c && c.length > 1) pts = pts.concat(polyRealRoots(c));
+      });
+    });
+    return uniqSorted(pts);
+  }
   function stmtVarInExponent(S) {
     return !!S && !S.special && S.parts.some(function (c) { return c.sides.some(function (ex) { return varInExponent(ex.node); }); });
   }
@@ -548,9 +678,13 @@
     if (nearAny(v, chainHoles(ch))) return false;
     var vals = ch.sides.map(function (e) { return evalAt(e, v); });
     for (var k = 0; k < vals.length; k++) if (!isFinite(vals[k])) return false;
+    if (ch.expo === undefined) ch.expo = ch.sides.some(function (ex) { return varInExponent(ex.node); });
     for (var i = 0; i < ch.ops.length; i++) {
       var a = vals[i], b = vals[i + 1], d = a - b;
-      var eq = Math.abs(d) <= REL_TOL * Math.max(1, Math.abs(a), Math.abs(b));
+      // With the letter in an exponent both sides can be tiny but unequal (4^x and 2^(x + 3) far to the
+      // left), so the tolerance there is relative only, with no floor of 1.
+      var eq = ch.expo ? (d === 0 || Math.abs(d) <= REL_TOL * Math.max(Math.abs(a), Math.abs(b)))
+        : Math.abs(d) <= REL_TOL * Math.max(1, Math.abs(a), Math.abs(b));
       var ok;
       switch (ch.ops[i]) {
         case '=': ok = eq; break;
@@ -574,12 +708,21 @@
       var fn = function (v) { return evalAt(A, v) - evalAt(B, v); };
       // a letter in an exponent (1000(1.04)^t): only a constant counts as a polynomial (see rootsOf)
       var nonPoly = varInExponent(A.node) || varInExponent(B.node);
+      // abs, a square root or the letter under a bar: a fit must hold far out too, and the scan goes out to |x| <= 1e6
+      var kink = hasKink(A.node) || hasKink(B.node);
       var poly = fitPoly(fn, nonPoly ? 0 : 6), p2 = null;
+      if (poly && kink && !fitsFar(poly, fn)) poly = null;
       ch.polys[i] = poly;
       // A polynomial apart from its excluded values ((x² − 4)/(x − 2) − 4 is x − 2 for x ≠ 2): its exact roots,
       // instead of a scan that finds a "root" at every point when the sides are equal. ch.polys stays null.
       if (!poly && chainHoles(ch).length && !nonPoly) p2 = fitPoly(fn, 6, ch.holes);
-      crit = crit.concat(poly ? polyRealRoots(poly) : (p2 ? polyRealRoots(p2) : numericRoots(fn, nonPoly)));
+      crit = crit.concat(poly ? polyRealRoots(poly) : (p2 ? polyRealRoots(p2) : numericRoots(fn, nonPoly || kink, kink && !nonPoly)));
+      // a fine scan within 1 of each place an abs or a square root turns, past the narrow scan (|x| > 59)
+      if (!poly && !p2 && kink && !nonPoly && A.vars.concat(B.vars).length) {
+        kinkPoints([A.node, B.node], A.vars.concat(B.vars)[0]).forEach(function (k) {
+          if (Math.abs(k) > 59 && Math.abs(k) < 1e6) scanRoots(fn, k - 1, k + 1, 100, crit);
+        });
+      }
     }
     ch.crit = uniqSorted(crit);
     return ch.crit;
@@ -892,13 +1035,26 @@
       if (ch.ops.length === 1) {
         return (isVar(s[0]) && noVar(ch.sides[1])) || (isVar(s[1]) && noVar(ch.sides[0]));
       }
-      if (ch.ops.length === 2) return isVar(s[1]) && noVar(ch.sides[0]) && noVar(ch.sides[2]);
-      return false;
+      if (ch.ops.length === 2 && isVar(s[1]) && noVar(ch.sides[0]) && noVar(ch.sides[2])) return true;
+      return !!eqChainEnd(ch, v);
     });
   }
 
-  function constSidesSimple(S) {
+  // An answer written as a chain of '=' (x = 18/3 = 6, or 6 = 18/3 = x): the letter alone at one end, every
+  // other side with no letter. Returns the far end (the side the answer is read from), else null.
+  function eqChainEnd(ch, v) {
+    if (ch.ops.length < 2 || !ch.ops.every(function (op) { return op === '='; })) return null;
+    var n = ch.sides.length, isVar = function (ex) { var t = strip(ex.node); return t.isSymbolNode && t.name === v; };
+    var rest = function (skip) { return ch.sides.every(function (ex, i) { return i === skip || ex.vars.length === 0; }); };
+    if (isVar(ch.sides[0]) && rest(0)) return ch.sides[n - 1];
+    if (isVar(ch.sides[n - 1]) && rest(n - 1)) return ch.sides[0];
+    return null;
+  }
+
+  function constSidesSimple(S, v) {
     return S.parts.every(function (ch) {
+      var end = v ? eqChainEnd(ch, v) : null;
+      if (end) return isSimpleNumber(end.node);
       return ch.sides.every(function (ex) { return ex.vars.length > 0 || isSimpleNumber(ex.node); });
     });
   }
@@ -1055,6 +1211,7 @@
           if (sameRoots([-b / (2 * a) + sq, -b / (2 * a) - sq], S)) add('formula-partial-division');
         }
         if (!near(b, 0) && sameRoots(pair(b, sq, 2 * a), S)) add('neg-b-dropped');   // used b instead of −b
+        if (!near(2 * a, 1) && !near(a, 1) && sameRoots(pair(-b, sq, 2), S)) add('formula-denominator');   // over 2, not 2a
       }
     });
     // kept only one of the two roots after taking a square root
@@ -1220,6 +1377,7 @@
     'problem-system-nonlinear': 'This prototype checks systems of two straight-line equations, like y = 2x + 1 and x + y = 7.',
     'err-symbol-power': 'Did you mean {s}? Use ^ for powers.',
     'err-symbol': 'Use ^ for powers (x^2) and put a * between two letters.',
+    'err-word': 'Leave out words and units like cm or weeks, and keep just the math.',
     'err-system-ineq': 'In a system, write each line as an equation with =.',
     'err-system-nonlinear': 'In a system, each line should be a straight-line equation, like 2x + y = 7.',
     'err-variable': 'Use the same letter as the problem ({v}).',
@@ -1229,6 +1387,7 @@
     'err-chain': 'This chain mixes directions (like 1 < x > 3). Write it as two lines.',
     'err-mixed': 'This line mixes “and” with “or”. Split it into separate lines.',
     'err-one-side': 'Write this line as a whole equation, with both sides.',
+    'why-run-on': 'Line {n} puts = between {a} and {b}, but they aren’t equal. Put each step on its own line.',
     'err-pm': 'I couldn’t read the ± in this line.',
     'err-empty-side': 'One side of this line is empty.',
     'err-function': 'I can only check +, −, ×, ÷, powers and square roots.',
@@ -1244,6 +1403,7 @@
     'fin-keep-going': 'Every step is correct so far. Keep going.',
     'fin-sqrt-negative': 'Every step is correct so far. What does a negative number inside the square root tell you about the solutions?',
     'need-equation': 'First write an equation that matches the story, using the letter {v}. Then solve it.',
+    'need-equations': 'First write equations that match the story, using the letters {a} and {b}. Then solve them.',
     'sys-special-what': 'Every step is correct. What does that last line tell you about the solutions?',
     'sys-found-one': 'You found {got}. Now use it to find {other}.',
     'sys-keep-going': 'Every step is correct so far. Keep going until you know both {a} and {b}.',
@@ -1352,13 +1512,18 @@
         if (isFinite(val)) {
           var valNode = math.parse('(' + ev.text + ')');
           var subst = eb.node.transform(function (n) { return n.isSymbolNode && n.name === vname ? valNode : n; });
-          evaluate = { variable: vname, value: val, valueText: ev.text, expression: body.slice(0, em.index).trim() };
+          evaluate = { variable: vname, value: val, valueText: ev.text, expression: body.slice(0, em.index).trim(), expr: eb };
           body = subst.toString();
           verb = 'evaluate';
         }
       }
     }
     var L = parseLine(body);
+    // "Resuelve el sistema: y = 2x + 1 y x + y = 7": the Spanish "y" between the two equations of a system
+    if (!(L.kind === 'statement' && L.parts.length >= 2)) {
+      var syB = systemSpanishAnd(normalize(body)), Ly = syB ? parseLine(syB) : null;
+      if (Ly && !Ly.error && Ly.kind === 'statement' && Ly.parts.length >= 2 && Ly.vars.length === 2) { L = Ly; body = syB; }
+    }
     if (L.kind === 'empty') return withMsg({ ok: false, error: 'empty' }, 'problem-empty');
     if (hasNeq(L)) L = err('neq');   // answer lines may use ≠; a problem may not
     if (L.error) {
@@ -1372,6 +1537,9 @@
     // checked exactly like any other expression's (the same value, then one simple number to finish).
     var numeric = L.vars.length === 0 && L.kind === 'expr' && verb !== 'solve' && verb !== 'factor';
     if (L.vars.length === 0 && !numeric) return withMsg({ ok: false, error: 'no-variable' }, 'problem-no-variable');
+    // one chain with two "=" and two letters (y = 2x + 1 = 7 − x): a system written as one line; say how to write one
+    if (L.vars.length === 2 && L.kind === 'statement' && L.parts.length === 1 && L.parts[0].ops.length >= 2 &&
+        L.parts[0].ops.every(function (o) { return o === '='; })) return withMsg({ ok: false, error: 'system' }, 'problem-system');
     if (L.vars.length > 1) return withMsg({ ok: false, error: 'many-variables' }, 'problem-many-variables');
     var v = numeric ? (evaluate ? evaluate.variable : 'x') : L.vars[0];
     var P = { ok: true, raw: text0, body: body, normalized: L.normalized, variable: v, verb: verb };
@@ -1421,14 +1589,23 @@
 
   // ------------------------------------------------------------- messages
 
-  function errorInfo(L) {
+  // A run of three or more letters ("weeks", "because", "divide"), or a short unit, is a word, not two letters
+  // multiplied: it gets err-word. Two letters that are no unit ("ab") keep err-symbol.
+  var UNIT_WORDS = { cm: 1, mm: 1, km: 1, ft: 1, yd: 1, mi: 1, kg: 1, lb: 1, oz: 1, hr: 1, ml: 1 };
+  function isWordSymbol(sym) { return !!sym && (/^[a-z]{3,}$/.test(sym) || UNIT_WORDS[sym] === 1); }
+  // P (optional): on a number-only problem with no letter of its own (P.numeric, not Evaluate) a letter is a unit
+  // or a word ("0.73 m"), so it gets err-word and never names a letter the problem doesn't have.
+  function errorInfo(L, P) {
     switch (L.error) {
       case 'symbol':
         if (L.symbol && /^[a-z][0-9]+$/.test(L.symbol)) return { key: 'err-symbol-power', params: { s: L.symbol[0] + '^' + L.symbol.slice(1) } };
+        if (isWordSymbol(L.symbol)) return { key: 'err-word', params: {} };
         return { key: 'err-symbol', params: {} };
       case 'system-ineq': return { key: 'err-system-ineq', params: {} };
       case 'system-nonlinear': return { key: 'err-system-nonlinear', params: {} };
-      case 'variable': return { key: 'err-variable', params: { v: L.expected } };
+      case 'variable':
+        if (P && P.numeric && !P.evaluate) return { key: 'err-word', params: {} };
+        return { key: 'err-variable', params: { v: L.expected } };
       case 'many-vars': return { key: 'err-many-vars', params: { v: L.expected || 'x' } };
       case 'numeric': return { key: 'err-numeric', params: {} };
       case 'neq': case 'chain': case 'mixed': case 'one-side': case 'pm': case 'empty-side': case 'function': case 'operator':
@@ -1438,7 +1615,7 @@
   }
   function errorMessage(L) { var e = errorInfo(L); return msgText(e.key, e.params); }
   // Mark a line unreadable with the reason's message (English text plus key and params).
-  function unreadableMsg(r, L) { var e = errorInfo(L); return withMsg(r, e.key, e.params); }
+  function unreadableMsg(r, L, P) { var e = errorInfo(L, P); return withMsg(r, e.key, e.params); }
 
 
   // ------------------------------------------------------------- judging
@@ -1775,6 +1952,39 @@
     return 'changed';
   }
 
+  // A one-op line (A < B, A = B) read as the plain equation A = B, so its gap can be compared; S itself when it
+  // is one already, null when it is a chain or has several parts.
+  function asGapEquation(S) {
+    if (!S || S.kind !== 'statement' || S.special || S.parts.length !== 1 || S.parts[0].ops.length !== 1) return S;
+    if (S.parts[0].ops[0] === '=') return S;
+    return { kind: 'statement', special: false, vars: S.vars, normalized: S.normalized, text: S.text,
+      parts: [{ sides: S.parts[0].sides.slice(), ops: ['='] }] };
+  }
+
+  // gapStep for a false number line of any shape: a chain (6 = 5 = 4), an "or" line (6 = 4 or 6 = 5) or an
+  // inequality (4 < 1 after 2x + 3 < 2x + 1). Each false claim of the line (a part, or two sides of a chain with
+  // only "=" between them) must keep the gap of the line before; one that changes it changes the line. A plain
+  // one-equation line goes to gapStep as it is.
+  function gapStepPieces(prev, W, P) {
+    if (W.parts.length === 1 && W.parts[0].ops.length === 1 && W.parts[0].ops[0] === '=') return gapStep(prev, W, P);
+    var prevEq = asGapEquation(prev), PEq = P && P.stmt ? { stmt: asGapEquation(P.stmt) } : P, out = 'kept';
+    W.parts.forEach(function (ch) {
+      for (var i = 0; i < ch.sides.length; i++) {
+        for (var j = i + 1; j < ch.sides.length; j++) {
+          var ops = ch.ops.slice(i, j);
+          if (j > i + 1 && !ops.every(function (o) { return o === '='; })) continue;
+          var piece = { sides: [ch.sides[i], ch.sides[j]], ops: [j > i + 1 ? '=' : ops[0]] };
+          if (chainTruth(piece, 0)) continue;
+          var st = gapStep(prevEq, { kind: 'statement', special: false, vars: [], normalized: W.normalized, text: W.text,
+            parts: [{ sides: piece.sides, ops: ['='] }] }, PEq);
+          if (st === 'changed') out = 'changed';
+          else if (st === 'not-cancelled' && out !== 'changed') out = 'not-cancelled';
+        }
+      }
+    });
+    return out;
+  }
+
   // ------------------------------------------------ clearing a denominator with x
   // Multiplying both sides by a denominator with x is a correct step that the gap rule above doesn't cover:
   // the gap is multiplied by that denominator. 1/x = 0 times x gives 1 = 0, and x/(x − 3) = 3/(x − 3)
@@ -1889,21 +2099,65 @@
     return false;
   }
 
+  // A side of S with no letter that works out to no number at all: a division by 0 (4/0, 0/0) or a number too big to
+  // hold (1e309). A square root of a negative is left out: it is a complex number, and complexLine decides it.
+  function undefinedSide(S) {
+    return sidesOf(S).some(function (ex) {
+      if (ex.vars.length) return false;
+      var r;
+      try { r = ex.compiled.evaluate({}); } catch (e) { return false; }
+      return typeof r === 'number' && !isFinite(r);
+    });
+  }
+
   // Every side of S is a real number where it is worked out (√(−4) is not).
   function realSides(S) {
     return sidesOf(S).every(function (ex) { return isFinite(evalAt(ex, 0)); });
   }
 
-  function judgeExprLine(P, L) {
-    if (L.kind === 'expr') return sameExpr(P.expr, L) ? { status: 'ok', as: L } : { status: 'wrong', reason: 'not-equivalent', as: L };
+  // An Evaluate problem's expression written as it was given, letter and all (4x + 8 before 4(5) + 8): in a chain
+  // (4x + 8 = 4(5) + 8 = 28) it is the problem repeated and the other sides are the work; alone on a line before more
+  // work it is a side line. A line with nothing else (a lone "4x + 8", or "4x + 8 = 8 + 4x") is judged as before: the
+  // letter was given, so a line that never puts the number in is not a step (N24).
+  function isGivenExpr(P, ex) {
+    return !!(P.evaluate && P.evaluate.expr) && ex.vars.length > 0 && sameExpr(P.evaluate.expr, ex);
+  }
+
+  function judgeExprLine(P, L, isLast) {
+    if (L.kind === 'expr') {
+      if (!isLast && isGivenExpr(P, L)) return { status: 'side', note: 'the problem repeated' };
+      return sameExpr(P.expr, L) ? { status: 'ok', as: L } : { status: 'wrong', reason: 'not-equivalent', as: L };
+    }
     if (L.kind === 'statement' && !L.special && L.parts.length === 1 && isEquationOnly(L)) {
       var sides = L.parts[0].sides;
+      var given = sides.map(function (ex) { return isGivenExpr(P, ex); });
+      if (given.every(Boolean)) given = null;
+      var last = sides.length - 1;
+      while (given && given[last]) last--;
       for (var i = 0; i < sides.length; i++) {
-        if (!sameExpr(P.expr, sides[i])) return { status: 'wrong', reason: 'not-equivalent', as: sides[i], badSide: i };
+        if (given && given[i]) continue;
+        if (!sameExpr(P.expr, sides[i])) {
+          // A number line with no letter on a problem that has one (2 · 3 = 6 before factoring x² + 5x + 6, 3 · 4 = 12
+          // before distributing) is a check on the side, as on a Solve problem: a side line when it is true, an
+          // arithmetic slip when it is false. The chain rule above comes first (0 + 6 = 6 is the answer to 3x − 3x + 6).
+          // On a number-only problem (P.numeric) a number line is the work itself, so it is judged as before.
+          if (!P.numeric && L.vars.length === 0) return stmtTruth(L, 0) ? { status: 'side', note: 'side calculation' } : { status: 'wrong', reason: 'false-arithmetic', as: L };
+          // The expression (or its factoring) set equal to 0, (x − 4)(x + 3) = 0 on "Factor x² − x − 12": the work
+          // is right, but the expression became an equation to solve (changed-type), not a slip in the expression.
+          if (isZeroSide(sides[i]) && sides.every(function (ex, k) { return k === i || sameExpr(P.expr, ex); })) {
+            return { status: 'wrong', reason: 'changed-type', as: L };
+          }
+          return { status: 'wrong', reason: 'not-equivalent', as: sides[i], badSide: i };
+        }
       }
-      return { status: 'ok', as: sides[sides.length - 1] };
+      return { status: 'ok', as: sides[last] };
     }
     return { status: 'wrong', reason: 'changed-type', as: L };
+  }
+
+  function isZeroSide(ex) {
+    var n = strip(ex.node);
+    return ex.vars.length === 0 && n.isConstantNode && Number(n.value) === 0;
   }
 
   // Is e2 the expression e1, or e1 with its sign changed (x² + 4 for −x² − 4)?
@@ -1978,7 +2232,7 @@
         // cancelled in the line before, and only if it keeps that line's gap (6 = 5 from 2x + 6 = 2x + 5,
         // not 6 = 4). Other lines whose sides aren't real numbers (√(−4)) are left as they are.
         if (!none || stmtTruth(L, 0) || !realSides(L)) return { status: 'ok', as: L };
-        var step = gapStep(lastFull, L, P);
+        var step = gapStepPieces(lastFull, L, P);
         // Where the x terms never cancelled, a false number line is false arithmetic only in a quadratic with
         // no real roots (9 − 40 = 31); in other problems (abs(x) = −2, x⁴ + 4 = 0) it is left as it was.
         if (step === 'not-cancelled') return complexRoots(P) ? { status: 'wrong', reason: 'false-arithmetic', as: L } : { status: 'ok', as: L };
@@ -1990,13 +2244,37 @@
       if (holes.length && !realSides(L)) return { status: 'side', note: 'side calculation', zeroCheck: true };
       return { status: 'wrong', reason: 'false-arithmetic', as: L };
     }
+    // x = 4/0 or x = 1e309: its set is empty, the same as "no solution", but the line names no number (a slip, not a step)
+    if (!L.special && undefinedSide(L)) return { status: 'wrong', reason: 'undefined-value', as: L };
     if (sameSet(P.stmt, L, holes)) {
       if (cx) return complexAgrees(P, L) ? { status: 'ok', as: L } : { status: 'wrong', reason: 'changes-solutions', as: L };
       if (none && gapStep(lastFull, L, P) === 'changed') return { status: 'wrong', reason: 'gap-changed', as: L };
       return { status: 'ok', as: L };
     }
     if (isRestriction(L, P)) return { status: 'side', note: 'side calculation' };
+    var ro = runOn(P, L);
+    if (ro) return { status: 'wrong', reason: 'run-on', as: L, runOn: ro };
     return { status: 'wrong', reason: 'changes-solutions', as: L };
+  }
+
+  // A run-on chain of = signs (3x = 18 = 6, 5x = 43 − 8 = 35 = x = 7): its first link is a correct step, but a later
+  // link joins two things that aren't equal. Not a slip in solving: the steps belong on their own lines. Gives the
+  // first link that doesn't hold (its two sides as written), or null when the line isn't such a chain.
+  function runOn(P, L) {
+    if (!P.stmt || L.special || L.parts.length !== 1) return null;
+    var ch = L.parts[0];
+    if (ch.sides.length < 3 || ch.ops.some(function (o) { return o !== '='; })) return null;
+    var link = function (k) { return parseLine(ch.sides[k].text + ' = ' + ch.sides[k + 1].text); };
+    var holds = function (S) {
+      if (!S || S.error || S.kind !== 'statement' || S.special) return false;
+      return S.vars.length === 0 ? stmtTruth(S, 0) : sameSet(P.stmt, S, P.holes || []);
+    };
+    var first = link(0);
+    if (!first || first.error || first.kind !== 'statement' || first.vars.length === 0 || !holds(first)) return null;
+    for (var k = 1; k < ch.sides.length - 1; k++) {
+      if (!holds(link(k))) return { a: ch.sides[k].text, b: ch.sides[k + 1].text };
+    }
+    return null;
   }
 
   // "x ≠ 2" or "x − 2 ≠ 0" written as a note (usually on line 1): every piece is false only at the
@@ -2953,6 +3231,73 @@
 
   function buildSides(s, mine, other, op) { return s === 0 ? mine + ' ' + op + ' ' + other : other + ' ' + op + ' ' + mine; }
 
+  // Variants of a compound inequality (a < 2x + 1 <= b) with one common slip: some of its three parts divided by the
+  // number in front of x and the others left as they were (-6 < 2x <= 8 as -6 < x <= 8). Named divided only some of
+  // the terms, the hint that asks whether every part was divided by the same number.
+  function compoundVariants(ch) {
+    var out = [];
+    if (ch.ops.some(function (o) { return o === '='; })) return out;
+    var mid = parseExpr(strip(ch.sides[1].node).toString());
+    if (mid.error || mid.vars.length !== 1) return out;
+    var pc = exprPoly(mid);
+    if (!pc || pc.length !== 2 || Math.abs(pc[1]) <= 1 || near(Math.abs(pc[1]), 1)) return out;
+    var k = '(' + fmtNum(pc[1]) + ')';
+    for (var mask = 1; mask < 7; mask++) {
+      var parts = ch.sides.map(function (sd, i) { var t = '(' + sd.node.toString() + ')'; return (mask >> i) & 1 ? t + '/' + k : t; });
+      out.push({ rule: 'divide-one-term', text: parts[0] + ' ' + ch.ops[0] + ' ' + parts[1] + ' ' + ch.ops[1] + ' ' + parts[2] });
+    }
+    return out;
+  }
+
+  // A compound inequality read as its two halves (−5 < 2x + 1 ≤ 9 as −5 < 2x + 1 and 2x + 1 ≤ 9), each checked against
+  // the student's halves as a two-sided line: right, the inequality flipped (true exactly where the half before is
+  // false), or one of equationVariants' slips. The halves pair in order or, for a line written the other way round
+  // (8 > x > −3), crosswise. Named only when every half is explained and at least one is a slip: { flip, rules }
+  // (rules in equationVariants' order, a candidate that is the student's half as written last), or null.
+  function compoundHalves(prev, W) {
+    if (prev.parts.length !== 1 || W.special || W.parts.length !== 1) return null;
+    var pc = prev.parts[0], wc = W.parts[0];
+    if (pc.ops.length !== 2 || wc.ops.length !== 2) return null;
+    if (pc.ops.concat(wc.ops).some(function (o) { return o === '='; })) return null;
+    var halves = function (ch) {
+      return [0, 1].map(function (i) {
+        return parseLine('(' + ch.sides[i].node.toString() + ') ' + ch.ops[i] + ' (' + ch.sides[i + 1].node.toString() + ')');
+      });
+    };
+    var ph = halves(pc), wh = halves(wc);
+    if (ph.concat(wh).some(function (h) { return h.kind !== 'statement' || h.special || h.parts.length !== 1; })) return null;
+    var judge = function (P1, W1) {
+      if (sameSet(P1, W1)) return { ok: true };
+      var crit = uniqSorted(stmtCrit(P1).concat(stmtCrit(W1))), opens = [];
+      if (crit.length) {
+        opens.push(crit[0] - 1.37, crit[crit.length - 1] + 1.37);
+        for (var i = 0; i + 1 < crit.length; i++) opens.push((crit[i] + crit[i + 1]) / 2);
+      } else opens.push(0.5);
+      if (opens.every(function (x) { return stmtTruth(P1, x) !== stmtTruth(W1, x); })) return { flip: true };
+      var rules = [], exact = [];
+      equationVariants(P1.parts[0]).forEach(function (c) {
+        var S1 = parseLine(c.text);
+        if (S1.kind !== 'statement' || !sameSet(S1, W1)) return;
+        var written = false;
+        try { written = sameWritten(S1, W1); } catch (e) { written = false; }
+        if (c.literal && !written) return;
+        (written ? exact : rules).push(c.rule);
+      });
+      exact.forEach(function (r) { var k = rules.indexOf(r); if (k >= 0) rules.splice(k, 1); rules.push(r); });
+      return rules.length ? { rules: rules } : null;
+    };
+    var orders = [[0, 1], [1, 0]];
+    for (var o = 0; o < orders.length; o++) {
+      var got = [judge(ph[0], wh[orders[o][0]]), judge(ph[1], wh[orders[o][1]])];
+      if (got.some(function (g) { return !g; }) || got.every(function (g) { return g.ok; })) continue;
+      var out = { flip: got.some(function (g) { return g.flip; }), rules: [] };
+      got.forEach(function (g) { (g.rules || []).forEach(function (r) { var k = out.rules.indexOf(r); if (k >= 0) out.rules.splice(k, 1); out.rules.push(r); }); });
+      if (out.flip && out.rules.length) return null;   // a flip in one half and another slip in the other: not one slip
+      return out;
+    }
+    return null;
+  }
+
   // Variants of a two-sided equation or inequality with one common slip.
   function equationVariants(ch) {
     var out = [], op = ch.ops[0];
@@ -3024,7 +3369,8 @@
             var pc = exprPoly(tex);
             if (pc && pc.length === 2 && pc[0] === 0 && !near(Math.abs(pc[1]), 1)) {
               var a = '(' + fmtNum(pc[1]) + ')';
-              out.push({ rule: 'divide-one-term', text: buildSides(s, tSigned + '/' + a + ' ' + rest, os + '/' + a, op) });
+              // dividing by a proper fraction is multiplying (x/4 as x): that line is the fraction-clearing slip
+              if (Math.abs(pc[1]) >= 1) out.push({ rule: 'divide-one-term', text: buildSides(s, tSigned + '/' + a + ' ' + rest, os + '/' + a, op) });
             }
           }
         }
@@ -3128,6 +3474,7 @@
     if (factoredLine && !prevFactored) { add('factoring'); return rules; }
     var candidates = [];
     prev.parts.forEach(function (ch) {
+      if (ch.ops.length === 2) { candidates = candidates.concat(compoundVariants(ch)); return; }
       if (ch.ops.length !== 1) return;
       candidates = candidates.concat(equationVariants(ch));
       [0, 1].forEach(function (s) {
@@ -3162,16 +3509,31 @@
     if (!strict && !W.special) {
       try { var wg = sideGap(W); strict = wg !== null && !isNaN(wg) && !near(wg, 0, 1e-9); } catch (e3) { strict = false; }
     }
+    // A candidate that is the student's line as written (sides swapped count) names the slip ahead of one that only
+    // shares its solutions: 2x + 6 = 8 from 2x + 6 = 14 is 6 taken off the right only, not x + 3 = 7 ("divided one
+    // term"), which has the same solution only because the number in front is 2. Added last: diagnose() puts the
+    // last rule first.
+    var exact = [];
     candidates.forEach(function (c) {
       var S = parseLine(c.text);
       if (S.kind !== 'statement' || !sameSet(S, W)) return;
+      var written = false;
+      try { written = sameWritten(S, W); } catch (e4) { written = false; }
       if (strict || c.literal) {
         var same = false;
-        try { same = sameCancelled(S, W) || (!!c.literal && sameWritten(S, W)); } catch (e2) { same = false; }
+        try { same = sameCancelled(S, W) || (!!c.literal && written); } catch (e2) { same = false; }
         if (!same) return;
       }
-      add(c.rule);
+      if (written) { if (exact.indexOf(c.rule) < 0) exact.push(c.rule); } else add(c.rule);
     });
+    exact.forEach(function (r) { var k = rules.indexOf(r); if (k >= 0) rules.splice(k, 1); rules.push(r); });
+    // a compound inequality, half by half: a flip goes first (a line with no solutions can match a divided-part
+    // candidate by chance); the other slips only when no whole-line candidate named one
+    try {
+      var halfs = compoundHalves(prev, W);
+      if (halfs && halfs.flip) { var kf = rules.indexOf('inequality-flip'); if (kf >= 0) rules.splice(kf, 1); rules.push('inequality-flip'); }
+      else if (halfs && !rules.length) halfs.rules.forEach(add);
+    } catch (eh) { /* best effort */ }
     return rules;
   }
 
@@ -3437,10 +3799,58 @@
     return any && near((wc[0] || 0), (pc[0] || 0) + moved, 1e-9);
   }
 
+  // Unlike terms put together (5x + 8 written as 13x): the coefficients add up to the same total, with fewer
+  // nonzero terms. pc and wc are the polynomials of the line before and the student's line (or of one side).
+  function combinedUnlike(pc, wc) {
+    if (!pc || !wc) return false;
+    var sum = function (c) { return c.reduce(function (s, x) { return s + x; }, 0); };
+    var nz = function (c) { return c.filter(function (x) { return !near(x, 0, 1e-12); }).length; };
+    return near(sum(pc), sum(wc), 1e-9) && nz(wc) < nz(pc);
+  }
+
+  // A squared binomial worked term by term: pc is a perfect square trinomial, (x + a)² or k(x + a)², and wc keeps
+  // its first and last terms with the middle term left out (x² + a²) or halved (x² + ax + a²). Nothing else.
+  function halvedSquare(pc, wc) {
+    if (!pc || !wc || pc.length !== 3 || wc.length !== 3 || near(pc[1], 0, 1e-12) || near(pc[2], 0, 1e-12)) return false;
+    if (!near(pc[1] * pc[1], 4 * pc[0] * pc[2], 1e-9)) return false;
+    if (!near(pc[0], wc[0], 1e-9) || !near(pc[2], wc[2], 1e-9)) return false;
+    return near(wc[1], 0, 1e-9) || near(wc[1], pc[1] / 2, 1e-9);
+  }
+  // Whether an expression is written with a sum or difference raised to the power 2 ((x + 4)², 3(x − 1)²).
+  function hasSquaredSum(ex) {
+    var hit = false;
+    try {
+      ex.node.traverse(function (n) {
+        if (hit || !n.isOperatorNode || n.fn !== 'pow' || intOf(n.args[1]) !== 2) return;
+        var b = strip(n.args[0]);
+        if (b && b.isOperatorNode && (b.fn === 'add' || b.fn === 'subtract') && b.args.length === 2) hit = true;
+      });
+    } catch (e) { hit = false; }
+    return hit;
+  }
+
+  // How many times the letter v is a factor of a product written with it more than once (x · x, 3x · x · x): 0 for
+  // any other shape, or when a factor is neither the letter nor a plain number.
+  function letterFactors(node, v) {
+    var count = 0, ok = true;
+    var walk = function (n) {
+      n = strip(n);
+      if (!ok || !n) { ok = false; return; }
+      if (n.isOperatorNode && n.fn === 'multiply') { n.args.forEach(walk); return; }
+      if (n.isSymbolNode && n.name === v) { count++; return; }
+      if (n.isConstantNode && typeof n.value === 'number') return;
+      ok = false;
+    };
+    try { walk(node); } catch (e) { ok = false; }
+    return ok && count > 1 ? count : 0;
+  }
+
   function diagnoseShape(P, prev, W, dopts) {
     var v = P.variable, tags = [], facts = {};
     if (P.kind === 'expr') {
       var pe = prev && prev.kind === 'expr' ? prev : P.expr;
+      // a false number check with no letter (2 · 3 = 5 before factoring): an arithmetic slip, not a changed type
+      if (W && W.kind === 'statement' && !W.special && W.vars.length === 0 && W.parts.length === 1 && isEquationOnly(W)) return { tags: tags, facts: facts };
       if (!W || W.kind !== 'expr') { tags.push('changed-type'); return { tags: tags, facts: facts }; }
       var pc = exprPoly(pe), wc = exprPoly(W);
       if (pc) facts.previousSimplified = polyToString(pc, v);
@@ -3461,12 +3871,16 @@
         }
         if (diffs.length && allFlip) tags.push('sign');
         if (pc.length === 3 && diffs.length === 1 && diffs[0] === 1 && near(wc[1] || 0, 0)) tags.push('missing-middle-term');
-        var sum = function (c) { return c.reduce(function (s, x) { return s + x; }, 0); };
+        else if (diffs.length === 1 && diffs[0] === 1 && halvedSquare(pc, wc)) tags.push('missing-middle-term');   // (x + 3)² as x² + 3x + 9
         var nz = function (c) { return c.filter(function (x) { return !near(x, 0, 1e-12); }).length; };
-        if (near(sum(pc), sum(wc), 1e-9) && nz(wc) < nz(pc)) tags.push('combined-unlike');
+        if (combinedUnlike(pc, wc)) tags.push('combined-unlike');
         if (wc.length !== pc.length) tags.push('degree-changed');
         // a single term whose power changed but whose coefficient didn't: x^2*x^3 -> x^6
         if (nz(pc) === 1 && nz(wc) === 1 && pc.length !== wc.length && near(pc[pc.length - 1], wc[wc.length - 1])) tags.push('exponent');
+        // the copies of the letter added instead of multiplied: x · x as 2x, x · x · x as 3x (the line before written
+        // as a product of the letter with itself, so 2x² as 4x is not called this)
+        else if (nz(pc) === 1 && nz(wc) === 1 && wc.length === 2 && pc.length > 2 && letterFactors(pe.node, v) === pc.length - 1 &&
+                 near(wc[1], pc[pc.length - 1] * (pc.length - 1), 1e-9)) tags.push('exponent');
         // clues about the combining step itself (which kind, which written terms), ahead of the shape tags
         try {
           var lt = likeTermsClues(pe, wc);
@@ -3495,6 +3909,10 @@
             return true;
           };
           if ((droppedVariable(ps[0], ws[0]) && same(ps[1], ws[1])) || (droppedVariable(ps[1], ws[1]) && same(ps[0], ws[0]))) tags.push('dropped-variable');
+          // unlike terms put together on one side (5x + 8 = 43 written as 13x = 43), the other side as it was
+          else if ((combinedUnlike(ps[0], ws[0]) && same(ps[1], ws[1])) || (combinedUnlike(ps[1], ws[1]) && same(ps[0], ws[0]))) tags.push('combined-unlike');
+          // a squared binomial on one side worked term by term ((x + 4)² = 25 written as x² + 16 = 25), the other side as it was
+          else if ([0, 1].some(function (i) { return hasSquaredSum(prev.parts[0].sides[i]) && halvedSquare(ps[i], ws[i]) && same(ps[1 - i], ws[1 - i]); })) tags.push('missing-middle-term');
         }
       } catch (ed) { /* best effort */ }
       if (pEq && wEq && wset && !ref.intervals.length && !wset.intervals.length) {
@@ -3716,13 +4134,84 @@
     }
     if (last.special || last.vars.length === 0) return { done: true };
     if (isolated(last, v)) {
-      return constSidesSimple(last) ? { done: true } :
+      return constSidesSimple(last, v) ? { done: true } :
         withMsg({ done: false }, /sqrt/.test(last.normalized || last.text || '') ? 'fin-isolated-radical' : 'fin-isolated-simplify', { v: v });
     }
     // When no x can be left by itself (no solution, or every number works), don't say "until x is by itself".
     var ans = P.set || {};
     if (ans.all || ans.allBut || ans.none || ans.text === 'no solution' || ans.text === 'all real numbers') return withMsg({ done: false }, 'fin-keep-going');
     return withMsg({ done: false }, 'fin-isolate', { v: v });
+  }
+
+  // ------------------------------------------------------- one factor, or one part, at a time
+  // After a zero product ((x + 2)(x + 3) = 0, or x + 2 = 0 or x + 3 = 0) a student may solve one factor at a
+  // time, each factor or each root on its own line; after a compound inequality (−5 < 2x + 1 ≤ 9, or
+  // −5 < 2x + 1 and 2x + 1 ≤ 9) one part at a time, each part on its own lines. Such a line has the solutions
+  // of one piece, not of the whole problem, so judgeStatementLine calls it changes-solutions; check() accepts it
+  // as ok (note 'one factor at a time' or 'one part at a time'). A factor's line is accepted only when every
+  // factor not started yet is covered by a later line (one with that factor's solutions, or with the whole
+  // problem's): a root written alone where the work stops keeps its verdict, a lost solution, which the bank
+  // plants the same way (x(x − 5) = 0, then x = 5). A part of a compound is accepted at once: one part alone is
+  // work in progress, and the work says "keep going" until the other part is solved. The work is complete when
+  // every piece was reached and each one is solved: the factors join by "or" and the parts by "and", so the
+  // solved pieces together are the whole problem's answer.
+  // The pieces of a line a student may take one at a time: each factor of a product equal to 0 (as "factor = 0"),
+  // each part of an "or" line, each part of an "and" line of inequalities, or the two halves of a chain with two
+  // inequality signs (a < b and b ≤ c, from the line's own sides). Null for any other line.
+  function branchPieces(S) {
+    if (!S || S.kind !== 'statement' || S.special || !S.vars.length) return null;
+    var pieces = [], ineqOnly = function (c) { return c.ops.every(function (o) { return o !== '=' && o !== '!='; }); };
+    if (S.parts.length >= 2) {
+      if (S.conn === 'and' && !S.parts.every(function (c) { return c.ops.length === 1 && ineqOnly(c); })) return null;
+      S.parts.forEach(function (c) { pieces.push({ kind: 'statement', parts: [c], conn: S.conn, vars: S.vars, text: S.text }); });
+      return pieces;
+    }
+    var ch = S.parts[0];
+    if (ch.ops.length === 2 && ineqOnly(ch)) {
+      for (var h = 0; h < 2; h++) {
+        var half = { kind: 'chain', sides: [ch.sides[h], ch.sides[h + 1]], ops: [ch.ops[h]], vars: unionVars([ch.sides[h], ch.sides[h + 1]]), crit: null, polys: [] };
+        pieces.push({ kind: 'statement', parts: [half], conn: 'and', vars: half.vars, text: S.text });
+      }
+      return pieces;
+    }
+    if (ch.ops.length !== 1 || ch.ops[0] !== '=' || ch.sides.length !== 2) return null;
+    var side = -1;
+    for (var i = 0; i < 2; i++) { var cv = constValue(ch.sides[i].node); if (cv !== null && near(cv, 0)) side = 1 - i; }
+    if (side < 0) return null;
+    var prod = strip(ch.sides[side].node);
+    if (!(prod.isOperatorNode && prod.fn === 'multiply')) return null;
+    var factors = [];
+    (function walk(n) { n = strip(n); if (n.isOperatorNode && n.fn === 'multiply') n.args.forEach(walk); else factors.push(n); })(prod);
+    factors.forEach(function (f) {
+      var L = parseLine(f.toString() + ' = 0');
+      if (!L.error && L.kind === 'statement' && !L.special && L.vars.length) pieces.push(L);
+    });
+    return pieces.length >= 2 ? pieces : null;
+  }
+
+  // Which piece the line works on (its solutions are that piece's), or -1. For a product, every factor not
+  // started yet must be covered by a later line, else -1 and the line is judged against the whole problem, as
+  // before; a part of a compound ("and") needs no later line.
+  function zpPiece(P, zp, as, lineTexts, i) {
+    var holes = P.holes || [], q = -1, k;
+    for (k = 0; k < zp.pieces.length && q < 0; k++) if (sameSet(zp.pieces[k], as, holes)) q = k;
+    if (q < 0 || zp.join === 'and') return q;
+    var later = null, whole = false;
+    for (k = 0; k < zp.pieces.length; k++) {
+      if (k === q || zp.lines[k]) continue;
+      if (later === null) {
+        later = [];
+        for (var m = i + 1; m < lineTexts.length; m++) {
+          var L = parseLine(lineTexts[m], P.variable);
+          if (!L.error && L.kind === 'statement' && !L.special && L.vars.length && !varProblem(L, P.variable)) later.push(L);
+        }
+        whole = later.some(function (L) { return sameSet(P.stmt, L, holes); });
+      }
+      if (whole) break;
+      var piece = zp.pieces[k];
+      if (!later.some(function (L) { return sameSet(piece, L, holes); })) return -1;
+    }
+    return q;
   }
 
   // opts.word: the problem is the hidden equation of a word problem. The first line the student writes
@@ -3741,7 +4230,7 @@
     if (P.kind === 'vertex-form' || P.kind === 'vertex-point') return checkVertex(P, lineTexts || [], opts);
     if (P.kind === 'expwrite') return checkExpWrite(P, lineTexts || [], opts);
     if (P.kind === 'func') return checkFunc(P, lineTexts || [], opts);
-    if (P.kind === 'system') return checkSystem(P, lineTexts || []);
+    if (P.kind === 'system') return checkSystem(P, lineTexts || [], opts);
     lineTexts = lineTexts || [];
     var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false;
     var lastOk = null, lastOkIndex = -1, lastFull = P.kind === 'statement' ? P.stmt : null, modelIndex = -1, lastZeroCheck = false;
@@ -3750,6 +4239,8 @@
     var lastIdx = nonEmpty.length ? nonEmpty[nonEmpty.length - 1] : -1;
     // a, b and c lines (givensLine): the values named on the coefficient lines just before
     var canGiven = givensEligible(P, word), group = null;
+    // one factor, or one part, at a time: the pieces of lastFull, how they join and the latest line on each (branchPieces)
+    var zp = null, zpLine = false;
     for (var i = 0; i < lineTexts.length; i++) {
       var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
       lines.push(r);
@@ -3761,6 +4252,8 @@
       var L = (P.kind === 'expr' && P.verb === 'factor' && primeClaim(lineText)) ||
         parseLine(lineText, P.kind === 'statement' ? P.variable : null);
       if (L.kind === 'empty') { r.status = 'empty'; continue; }
+      // a bare "±6" on the last line of a solve is its answer, x = ±6, as a bare number is (judgeStatementLine)
+      if (L.error === 'pm' && P.kind === 'statement' && i === lastIdx) L = pmAnswer(P, lineTexts[i]) || L;
       if (P.kind === 'expr' && hasNeq(L) && L.normalized.indexOf('!=') >= 0) L = err('neq');   // x ≠ 2 next to an expression
       if (!L.error) { var bad = varProblem(L, P.variable); if (bad) L = bad; }
       L = numericLineError(P, L, word);
@@ -3781,19 +4274,20 @@
         firstWrong = i; stopped = true; continue;
       }
       if (L.error) {
-        r.status = 'unreadable'; r.reason = L.error; unreadableMsg(r, L);
+        r.status = 'unreadable'; r.reason = L.error; unreadableMsg(r, L, P);
         firstUnreadable = i; stopped = true; continue;
       }
       r.normalized = L.normalized;
       var j = L.kind === 'prime' ? judgePrimeLine(P, L, lastOk) :
-        P.kind === 'expr' ? judgeExprLine(P, L) : judgeStatementLine(P, L, lastFull, i === lastIdx);
+        P.kind === 'expr' ? judgeExprLine(P, L, i === lastIdx) : judgeStatementLine(P, L, lastFull, i === lastIdx);
       // a "prime" line, unless it is a product with a note about its sums ("2(x² + 4) is prime")
       if (L.kind === 'prime' && !j.product) r.claim = 'prime';
       r.status = j.status;
       if (j.note) r.note = j.note;
       if (j.reason) r.reason = j.reason;
       if (j.message) { r.message = j.message; r.messageKey = j.messageKey; r.messageParams = j.messageParams; }
-      if (j.readAs) r.readAs = j.readAs;
+      if (j.runOn) withMsg(r, 'why-run-on', { n: i + 1, a: j.runOn.a, b: j.runOn.b });
+      if (j.readAs || L.readAs) r.readAs = j.readAs || L.readAs;
       lastZeroCheck = !!j.zeroCheck;
       var as = j.as || L;
       if (word && modelIndex < 0 && (r.status === 'ok' || r.status === 'wrong')) { modelIndex = i; r.model = true; }
@@ -3801,13 +4295,29 @@
         if (as.kind === 'statement') r.solution = r.status === 'ok' && P.exact ? P.exact.text : describeSet(as, P.variable).text;
         else if (as.kind === 'expr') { var pc = exprPoly(as); if (pc) r.simplified = polyToString(pc, P.variable); }
       }
-      if (r.status === 'ok') {
+      // a line with one piece's solutions is ok: a part of a compound at once, a factor when every other factor is covered later (zpPiece)
+      var zq = -1;
+      if (r.status === 'wrong' && !r.model && j.reason === 'changes-solutions' && P.kind === 'statement' && as.kind === 'statement' && !as.special) {
+        if (!zp) { var zps = branchPieces(lastFull); zp = zps ? { pieces: zps, lines: [], join: zps[0].conn } : null; }
+        if (zp) zq = zpPiece(P, zp, as, lineTexts, i);
+      }
+      if (zq >= 0) {
+        zp.lines[zq] = as;
+        r.status = 'ok'; r.note = zp.join === 'and' ? 'one part at a time' : 'one factor at a time'; delete r.reason;
+        r.prevIndex = lastOkIndex; lastOk = as; lastOkIndex = i; zpLine = true;
+      } else if (r.status === 'ok') {
         r.prevIndex = lastOkIndex;
         lastOk = as; lastOkIndex = i;
-        if (as.kind === 'statement') lastFull = as;
+        if (as.kind === 'statement') { lastFull = as; zp = null; zpLine = false; }
       } else if (r.status === 'wrong') {
         r.prevIndex = lastOkIndex;
         r.diag = diagnose(P, lastOk || (P.kind === 'expr' ? P.expr : P.stmt), as, { word: word });
+        // x = 0.33 for an exact answer of 1/3 on a problem that doesn't ask to round: the verdict stays (answers are
+        // exact unless the problem says to round), and the slip is named (exact-needed) ahead of a chance match
+        var xn = false;
+        try { xn = exactNeeded(P, as, lineTexts[i], opts); } catch (exn) { xn = false; }
+        if (xn) r.diag.tags = ['exact-needed'].concat(r.diag.tags.filter(function (t) { return t !== 'exact-needed'; }));
+        if (r.reason === 'run-on') r.diag.tags = [];   // the steps are right; only the = signs run on, so no solving slip is named
         // A wrong line with the problem's own solutions (6 = 4 when the answer is "no solution"): its
         // solutions would give the answer away in a fact that isn't secret, so leave them out.
         if (P.kind === 'statement' && r.diag.facts.lineSolution && as.kind === 'statement' && sameSet(P.stmt, as, P.holes)) delete r.diag.facts.lineSolution;
@@ -3838,6 +4348,15 @@
     else if (word && modelIndex >= 0 && answerOnly(P, lines[modelIndex], lineTexts[modelIndex])) {
       state = 'need-equation';
       msg = withMsg({}, 'need-equation', { v: P.variable });
+    } else if (zpLine && zp) {
+      // one factor or one part at a time: every piece reached and each one solved; else the first still open says what is left
+      var zf = null;
+      for (var zk = 0; zk < zp.pieces.length && !zf; zk++) {
+        if (!zp.lines[zk]) zf = withMsg({ done: false }, 'fin-keep-going');
+        else { var zfin = finished(P, zp.lines[zk]); if (!zfin.done) zf = zfin; }
+      }
+      state = zf ? 'incomplete' : 'complete';
+      if (zf && zf.message) msg = zf;
     } else {
       var fin = finished(P, lastOk);
       state = fin.done ? 'complete' : 'incomplete';
@@ -3848,6 +4367,29 @@
       lastOkIndex: lastOkIndex, state: state, message: msg ? msg.message : null,
       messageKey: msg ? msg.messageKey : null, messageParams: msg ? msg.messageParams : null, modelIndex: modelIndex
     };
+  }
+
+  // A wrong line of decimals that are the exact solutions rounded or cut off (each within one unit of the last place
+  // written) when every exact solution it misses is not a terminating decimal (1/3, √2): the problem wanted the exact
+  // value. Not on a problem that asks to round (checkRounded calls check() on the problem without its phrase).
+  function exactNeeded(P, W, raw, opts) {
+    if ((opts && opts.rounded) || P.kind !== 'statement' || !P.set || W.kind !== 'statement' || W.special) return false;
+    if (P.set.intervals.length || !P.set.points.length) return false;
+    var decs = (normalize(raw) || '').match(/\d*\.(\d+)/g);
+    if (!decs) return false;
+    var digits = Math.min.apply(null, decs.map(function (d) { return d.split('.')[1].length; }));
+    var place = Math.pow(10, -digits), S = describeSet(W, P.variable);
+    if (S.intervals.length || S.points.length !== P.set.points.length) return false;
+    var E = P.set.points.slice().sort(function (a, b) { return a - b; }), Wv = S.points.slice().sort(function (a, b) { return a - b; });
+    var off = false;
+    for (var k = 0; k < E.length; k++) {
+      var d = Math.abs(Wv[k] - E[k]);
+      if (d <= 1e-9 * Math.max(1, Math.abs(E[k]))) continue;
+      var big = E[k] * 1e8;
+      if (Math.abs(big - Math.round(big)) <= 1e-4 || d > place * (1 + 1e-9)) return false;
+      off = true;
+    }
+    return off;
   }
 
   // The final answer may not include an excluded value: "all real numbers" or "x = 2" when x = 2 makes a
@@ -3866,6 +4408,18 @@
     wl.diag = { tags: ['extra-solution'], facts: facts };
     for (var k = lastOkIndex + 1; k < lines.length; k++) if (lines[k].status !== 'empty') { lines[k].status = 'unchecked'; delete lines[k].note; }
     return lastOkIndex;
+  }
+
+  // A bare "±6", "±5.92" or "(−3 ± √17)/2" on the last line of a solve (parseLine: 'pm', since neither half is a
+  // statement) is its answer, x = ±6, as a bare number is (judgeStatementLine): only a line with no letter, read as
+  // the problem's letter = the line. null when it isn't that.
+  function pmAnswer(P, raw) {
+    var half = parseLine(String(raw).replace(/±/g, '+'), P.variable);
+    if (half.error || half.kind !== 'expr' || half.vars.length) return null;
+    var L = parseLine(P.variable + ' = ' + raw, P.variable);
+    if (L.error || L.kind !== 'statement' || L.special) return null;
+    L.readAs = P.variable + ' = ' + normalize(raw);
+    return L;
   }
 
   // The first counted line of a word problem is only the answer (w = 8, or just 8), not an equation.
@@ -4022,13 +4576,28 @@
   }
 
   var PAIR_RE = /^\(\s*([^(),]+?)\s*,\s*([^(),]+?)\s*\)$/;
+  var SPACED_PAIR_RE = /^([a-z])\s*=\s*(-?(?:\d+(?:\.\d*)?|\.\d+)(?:\/\d+)?)\s+([a-z])\s*=\s*(-?(?:\d+(?:\.\d*)?|\.\d+)(?:\/\d+)?)$/;
 
   // Read one line of system work into equations (rows), or report why it can't be checked.
   function parseSystemLine(P, raw) {
     var names = P.variables, s = normalize(raw);
     if (!s) return { kind: 'empty' };
+    // "(x, y) = (2, 5)" (either order of the two letters): each value goes to the letter written above it
+    var lm = /^\(\s*([a-z])\s*,\s*([a-z])\s*\)\s*=\s*(\(.*\))$/.exec(s), order = names;
+    if (lm && PAIR_RE.test(lm[3]) && lm[1] !== lm[2] && names.length === 2 && names.indexOf(lm[1]) >= 0 && names.indexOf(lm[2]) >= 0) {
+      order = [lm[1], lm[2]]; s = lm[3];
+    }
     var pm = PAIR_RE.exec(s);
-    if (pm) s = names[0] + ' = ' + pm[1] + ', ' + names[1] + ' = ' + pm[2];
+    if (pm) s = order[0] + ' = ' + pm[1] + ', ' + order[1] + ' = ' + pm[2];
+    // "x = 2 y = 10": two "letter = number" groups with only a space between them are the pair (a chain
+    // x = 2y = 10 is typed with no space before the letter, and two different letters of the system are needed)
+    var sp = SPACED_PAIR_RE.exec(s);
+    if (sp && sp[1] !== sp[3] && names.length === 2 && names.indexOf(sp[1]) >= 0 && names.indexOf(sp[3]) >= 0) {
+      s = sp[1] + ' = ' + sp[2] + ', ' + sp[3] + ' = ' + sp[4];
+    }
+    // "x = 2 y y = 5": the Spanish "y" between two equations
+    var sy = systemSpanishAnd(s);
+    if (sy) s = sy;
     var L = parseNormalized(s);
     if (L.error) return L;
     // ≠ is read only on a line of numbers (3 ≠ −1), as a side calculation or false arithmetic
@@ -4048,6 +4617,16 @@
         if (a.isSymbolNode && B.vars.length === 0 && isSimpleNumber(B.node)) iso = { v: a.name, value: evalAt2(B, names, [0, 0]) };
         else if (b.isSymbolNode && A.vars.length === 0 && isSimpleNumber(A.node)) iso = { v: b.name, value: evalAt2(A, names, [0, 0]) };
         eqs.push({ row: row, iso: iso });
+      }
+      // a chain y = 2(2) + 1 = 5: a bare letter at one end and a simple number at the other finds that letter
+      // (each link is compared on its own above, so a false chain is still a wrong line)
+      var cn = ch.sides.length;
+      if (cn > 2) {
+        var c0 = ch.sides[0], c1 = ch.sides[cn - 1], s0 = strip(c0.node), s1 = strip(c1.node), ci = null;
+        if (s0.isSymbolNode && c1.vars.length === 0 && isSimpleNumber(c1.node)) ci = { v: s0.name, value: evalAt2(c1, names, [0, 0]) };
+        else if (s1.isSymbolNode && c0.vars.length === 0 && isSimpleNumber(c0.node)) ci = { v: s1.name, value: evalAt2(c0, names, [0, 0]) };
+        var first = eqs[eqs.length - ch.ops.length];
+        if (ci && !eqs.slice(eqs.length - ch.ops.length).some(function (e) { return e.iso; })) first.iso = ci;
       }
     }
     return { kind: 'eqs', eqs: eqs, L: L, hasVars: L.vars.length > 0 };
@@ -4189,7 +4768,10 @@
     return false;
   }
 
-  function checkSystem(P, lineTexts) {
+  // opts.word: the system is the hidden target of a story; the first counted line is the student's own model, and
+  // work that is only the answer (the pair, the point, the values alone, "no solution") is not the equations yet.
+  function checkSystem(P, lineTexts, opts) {
+    var word = !!(opts && opts.word), modelIndex = -1, onlyAnswer = true;
     var names = P.variables, rows = P.rows, baseRank = rank(rows), type = P.sys.type;
     var inSpan = function (row) { return rank(rows.concat([row])) === baseRank; };
     var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false, lastOkIndex = -1, lastOk = null, lastOkL = null, known = {};
@@ -4235,6 +4817,13 @@
         else if (gapChanged(Q)) { r.status = 'wrong'; r.reason = 'gap-changed'; }
       } else if (!Q.eqs.every(function (e) { return inSpan(e.row); })) {
         r.status = 'wrong'; r.reason = 'changes-solutions';
+        // the answer with its two values swapped: (5, 2) or x = 5, y = 2 for (2, 5)
+        try {
+          var pt = P.sys.point, got2 = {};
+          Q.eqs.forEach(function (e) { if (e.iso) got2[e.iso.v] = e.iso.value; });
+          if (type === 'one' && pt && names.length === 2 && Q.eqs.length === 2 && !near(pt[0], pt[1], 1e-9) &&
+              names[0] in got2 && names[1] in got2 && near(got2[names[0]], pt[1], 1e-9) && near(got2[names[1]], pt[0], 1e-9)) tags.push('coordinates-swapped');
+        } catch (esw) { /* best effort */ }
         if (Q.eqs.length === 1) {
           var W = Q.eqs[0].row;
           if (misalignedRows(P).some(function (m) { return sameRow(m, W); })) tags.push('misaligned-terms');
@@ -4255,7 +4844,9 @@
         }
       } else r.status = 'ok';
       if (Q.kind === 'eqs') r.solution = Q.eqs.map(function (e) { return rowText(e.row, names); }).join(', ');
+      if (word && modelIndex < 0) { modelIndex = i; r.model = true; }
       if (r.status === 'ok') {
+        if (Q.kind === 'eqs' && Q.hasVars && !Q.eqs.every(function (e) { return e.iso; })) onlyAnswer = false;
         r.prevIndex = lastOkIndex; lastOkIndex = i; lastOk = Q; lastOkL = Q.L;
         if (Q.kind === 'eqs') Q.eqs.forEach(function (e) { if (e.iso) known[e.iso.v] = e.iso.value; if (!isZeroRow(e.row)) seenRows.push(e.row); });
       } else {
@@ -4268,7 +4859,10 @@
     if (firstWrong >= 0) state = 'wrong';
     else if (firstUnreadable >= 0) state = 'unreadable';
     else if (lastOkIndex < 0) state = lines.some(function (l) { return l.status !== 'empty'; }) ? 'no-steps' : 'empty';
-    else {
+    else if (word && onlyAnswer) {
+      state = 'need-equation';
+      msg = withMsg({}, 'need-equations', { a: names[0], b: names[1] });
+    } else {
       var done = lastOk.kind === 'special' ||
         (type === 'one' && lastOk.eqs.some(function (e) { return e.iso; }) && names.every(function (v) { return v in known; }));
       state = done ? 'complete' : 'incomplete';
@@ -4282,7 +4876,7 @@
     return {
       ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: firstUnreadable,
       lastOkIndex: lastOkIndex, state: state, message: msg ? msg.message : null,
-      messageKey: msg ? msg.messageKey : null, messageParams: msg ? msg.messageParams : null
+      messageKey: msg ? msg.messageKey : null, messageParams: msg ? msg.messageParams : null, modelIndex: modelIndex
     };
   }
 
@@ -4296,7 +4890,7 @@
     return t.replace(/[−‒–—﹣－]/g, '-')
       .replace(/[≤⩽]/g, '<=').replace(/[≥⩾]/g, '>=')
       .replace(/[×·⋅]/g, '*').replace(SUP_RUN, superscriptRun)
-      .replace(/\+\s*\/\s*-/g, '±').replace(/∓/g, '±');
+      .replace(/\+\s*\/\s*-/g, '±').replace(PM_ASCII, pmAscii).replace(/∓/g, '±');
   }
   function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&'); }
 
@@ -4326,7 +4920,10 @@
   function modelLeak(text, model) {
     var tight = function (x) { return normalize(x).replace(/\s+/g, '').replace(/\*/g, ''); };
     var t = tight(text), forms = [tight(model)], L = parseLine(model);
-    if (!L.error && L.kind === 'statement' && L.parts.length === 1) {
+    // a model written with its verb ("Solve x² = x + 20") is held back whole, never side by side: a side as short as
+    // "x^2" sits in many a safe hint ("Factor x² + 7x + 12")
+    var verb = String(model).replace(VERB_STRIP, '') !== String(model);
+    if (!verb && !L.error && L.kind === 'statement' && L.parts.length === 1) {
       L.parts[0].sides.forEach(function (sd) {
         if (!sd.vars.length) return;
         forms.push(tight(sd.text));
@@ -4352,7 +4949,7 @@
     if (P.kind === 'literal') return literalLeak(t, P);
     if (P.kind === 'classify') return classifyLeak(t, P);
     if (P.kind === 'data') return dataLeak(t, P);   // extension 13
-    if (P.kind === 'system') return systemLeak(t, P);
+    if (P.kind === 'system') return systemLeak(t, P, opts);
     if (P.kind === 'words') return wordsLeak(t, P);
     if (P.kind === 'vertex-form' || P.kind === 'vertex-point') return vertexLeak(t, P);
     if (P.kind === 'expwrite') return expWriteLeak(t, P);
@@ -4369,16 +4966,27 @@
         if (sb) return { form: sb };
       }
       var vals = (P.set && P.set.values) || [];
+      // The text as written, and the same text with the answer's other spellings made plain (review fix 6-1).
+      var texts = answerSpellings(t, true, true);
+      // An AI hint (opts.anyLetter) that never names the problem's letter may state the answer with another one
+      // ("x = 2" on a problem in n). Not for the built-in examples, whose own letter and numbers are checked elsewhere.
+      var lets = [v];
+      if (opts && opts.anyLetter && !new RegExp('\\b' + v + '\\b').test(t)) lets.push(OTHER_LETTER);
       for (var i = 0; i < vals.length; i++) {
         var forms = numberForms(vals[i]);
         for (var k = 0; k < forms.length; k++) {
-          var e = escRe(forms[k]);
-          var tail = '(?![0-9]|[./][0-9])';
-          var r1 = new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:is about|is approximately|is roughly|is close to|is|equals|would be|should be|must be|has to be|es aproximadamente|es más o menos|es cerca de|es igual a|es|vale|sería|debe ser|tiene que ser|da)\\s+)±?\\s*\\(?\\s*±?\\s*' + e + tail);
-          var r2 = new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b');
-          var r3 = new RegExp('(?:answer|answers|solution|solutions|result|respuesta|respuestas|solución|soluciones|resultado)\\s+(?:is|are|will be|should be|es|son|será|serán|debe ser)\\s+(?:' + v + '(?:<=|>=|=|<|>))?±?\\s*\\(?\\s*±?\\s*' + e + tail);
-          if (r1.test(t) || r2.test(t) || r3.test(t)) return { value: vals[i], form: forms[k] };
+          for (var li = 0; li < lets.length; li++) {
+            var res = statedValue(texts, lets[li], forms[k], true, li > 0);
+            if (res) return { value: vals[i], form: forms[k] };
+          }
+          // an inequality's boundary with its direction in words (review fix 6-2)
+          if (st.intervals && st.intervals.length && ineqWordLeak(texts, lets, forms[k])) return { value: vals[i], form: forms[k] };
         }
+      }
+      // two or more answers: listed together or as the factored form (review fix 6-3)
+      if (vals.length >= 2 && !(st.intervals && st.intervals.length)) {
+        var rl = rootListLeak(texts, vals, v, P);
+        if (rl) return { form: rl };
       }
       if (P.exact) {
         var tight = t.replace(/√\s*\(/g, 'sqrt(').replace(/√\s*(\d+)/g, 'sqrt($1)').replace(/\s+/g, '').replace(/\*/g, '');
@@ -4398,20 +5006,269 @@
         var nre = new RegExp('(?:^|[^0-9./a-z])' + escRe(ansForms[na]) + '(?![0-9]|[./][0-9])');
         if (nre.test(t)) return { value: ans, form: ansForms[na] };
       }
+      // review fix 6-6: "11.0", "11,0", and a number word after a verb ("the answer is eleven", "da once")
+      var nsf = numberSaid(t, ansForms, []);
+      if (nsf) return { value: ans, form: nsf };
     }
-    var compact = t.replace(/\s+/g, '');
+    var compact = t.replace(/\s+/g, ''), noStar = compact.replace(/\*/g, '');
     var fs = expressionAnswerForms(P);
-    for (var j = 0; j < fs.length; j++) if (compact.indexOf(fs[j]) >= 0) return { form: fs[j] };
+    for (var j = 0; j < fs.length; j++) if (compact.indexOf(fs[j]) >= 0 || noStar.indexOf(fs[j]) >= 0) return { form: fs[j] };
+    // review fix 6-5: the answer in another order or with a dot ("4 + 8x", "(x + 2)·(x + 3)"), two factors joined by
+    // words ("x + 2 and x + 3"), or a Factor problem's two numbers ("the numbers are 2 and 3")
+    if (!P.numeric && !P.prime) { var rl = exprRunLeak(t, P); if (rl) return { form: rl }; }
+    return null;
+  }
+
+  // Review fix 6-5: a math run of the hint (between words and punctuation, as wordsLeak cuts them) that is worth the
+  // answer of a Simplify or Factor problem and is finished the way check() finishes it (at least 3 characters, as for
+  // expressionAnswerForms: a short answer like 3x also turns up in examples such as "like 3x and 2x"), or (Factor) two runs joined by
+  // "and / times / y / por" whose product is the answer. A run the problem itself writes is left alone. On a Factor
+  // problem x² + bx + c with two whole-number roots, the two numbers listed ("the numbers are 2 and 3") leak too.
+  var EXPR_JOIN = { and: 1, times: 1, y: 1, por: 1, '&': 1 };
+  function exprRunLeak(t, P) {
+    var v = P.variable, ans = P.expr, i, j;
+    if (!ans || !P.poly) return null;
+    var tightOf = function (x) { return String(x).toLowerCase().replace(/\s+/g, '').replace(/\*/g, ''); };
+    var given = tightOf(normalize(P.body || P.normalized || ''));
+    var parts = [];   // { run } or { word }, in order
+    normalize(String(t)).split(/[;:?!,¿¡“”"]|\.(?!\d)/).forEach(function (chunk) {
+      var run = [];
+      parts.push({ word: '|' });
+      chunk.split(/\s+/).forEach(function (tok) {
+        var word = (/^[a-záéíóúñ]+$/.test(tok) && (tok.length > 1 || tok !== v)) || tok === '&';
+        if (word || !tok) { if (run.length) parts.push({ run: run.join(' ') }); run = []; if (tok) parts.push({ word: tok }); }
+        else run.push(tok);
+      });
+      if (run.length) parts.push({ run: run.join(' ') });
+    });
+    var same = function (ex) { try { return sameExpr(ans, ex); } catch (e) { return false; } };
+    var mine = function (ex) { return !ex.error && ex.vars.every(function (x) { return x === v; }); };
+    var prev = null, joined = true;
+    for (i = 0; i < parts.length; i++) {
+      if (parts[i].word) { if (!EXPR_JOIN[parts[i].word]) joined = false; continue; }
+      var r = parts[i].run, ex = parseExpr(r);
+      if (mine(ex) && ex.vars.length && tightOf(r).length >= 3 && given.indexOf(tightOf(r)) < 0 && same(ex)) {
+        var fin = false;
+        try { fin = !!finished(P, { kind: 'expr', node: ex.node, vars: ex.vars, text: r }).done; } catch (e2) { fin = false; }
+        if (fin) return r;
+      }
+      if (P.verb === 'factor' && prev && joined && mine(ex) && mine(prev.ex) && (ex.vars.length || prev.ex.vars.length)) {
+        var both = parseExpr('(' + prev.r + ')*(' + r + ')');
+        if (!both.error && given.indexOf(tightOf('(' + prev.r + ')(' + r + ')')) < 0 && same(both)) return prev.r + ' · ' + r;
+      }
+      prev = { r: r, ex: ex }; joined = true;
+    }
+    // x² + bx + c with two whole-number roots: the two numbers that multiply to c and add to b are the roots' opposites
+    var c = P.poly;
+    if (P.verb === 'factor' && c.length === 3 && c[2] === 1) {
+      var roots = polyRealRoots(c);
+      if (roots.length === 2 && roots[0] !== roots[1] && roots.every(function (x) { return Number.isInteger(x); })) {
+        var rl = rootListLeak(answerSpellings(t, true, true), roots, v, P);
+        if (rl) return rl;
+      }
+    }
     return null;
   }
 
   function valueLeak(t, v, value) {
-    var forms = numberForms(value);
+    var forms = numberForms(value), texts = answerSpellings(t, true, false);
+    for (var k = 0; k < forms.length; k++) if (statedValue(texts, v, forms[k], false, false)) return forms[k];
+    return null;
+  }
+
+  // Review fix 6-1: the ways a hint can state "letter = value" in words. LEAK_VERBS joins a letter and its value
+  // (longer phrases first); the letter may also be followed by "=", "<", ":", "->", "→" or "≡", and the value by "+".
+  var LEAK_VERBS = 'is about|is approximately|is roughly|is close to|is equal to|is the number|is just|is|equals|equal to|' +
+    'would be|should be|must be|has to be|will be|can only be|could be|can be|might be|may be|must equal|should equal|would equal|' +
+    'comes out to be|comes out to|comes out as|turns out to be|ends up being|ends up as|ends up|has the value of|has the value|' +
+    'es aproximadamente|es más o menos|es cerca de|es igual a|es|vale|sería|será|debe ser|tiene que ser|tiene que valer|' +
+    'debe valer|da|queda|queda en|resulta ser|resulta|sale|equivale a|tiene el valor de|tiene el valor|podría ser|puede ser|' +
+    'solo puede ser|sólo puede ser|termina siendo|acaba siendo';
+  // Any one-letter name but the Spanish words "a", "e", "o", "y" (and "i"), for a hint that names another letter.
+  var OTHER_LETTER = '(?![aeiouy]\\b)[a-z]';
+  // Does one of the texts state letter v (a pattern) = the number written as e? withAnswer: the statement branch (also
+  // "the answer is 2", "you should get 2", "2 is x", "try x as 2", "put 2 in for x"); else valueLeak's patterns. other: v
+  // is another letter than the problem's, so a power ("2^x = 2^3") is not a value. The patterns the guard always had run
+  // first on the text as written; the wider ones (review fix 6-1) skip a value followed by a letter ("x: 4x + 2x"), a
+  // condition ("if x could be zero") and a question.
+  var LEAK_VERBS_OLD = 'is about|is approximately|is roughly|is close to|is|equals|would be|should be|must be|has to be|' +
+    'es aproximadamente|es más o menos|es cerca de|es igual a|es|vale|sería|debe ser|tiene que ser|da';
+  function statedValue(texts, v, form, withAnswer, other) {
+    var e = escRe(form), tail = '(?![0-9]|[./][0-9])', i, j, m;
+    if (!other) {
+      var olds = withAnswer ? [
+        new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:' + LEAK_VERBS_OLD + ')\\s+)±?\\s*\\(?\\s*±?\\s*' + e + tail),
+        new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b'),
+        new RegExp('(?:answer|answers|solution|solutions|result|respuesta|respuestas|solución|soluciones|resultado)\\s+(?:is|are|will be|should be|es|son|será|serán|debe ser)\\s+(?:' + v + '(?:<=|>=|=|<|>))?±?\\s*\\(?\\s*±?\\s*' + e + tail)
+      ] : [
+        new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:' + LEAK_VERBS_OLD + ')\\s+)\\(?' + e + tail),
+        new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b')
+      ];
+      for (j = 0; j < olds.length; j++) if (olds[j].test(texts[0])) return true;
+    }
+    var tail2 = '(?![0-9^]|[./][0-9])(?![a-z(²³])', sign = '[+±]?\\s*\\(?\\s*[+±]?\\s*';
+    var res = [
+      new RegExp((other ? '(?:^|[^a-z0-9^])' : '\\b') + v + '(?:<=|>=|=|<|>|≈|\\s*(?::|->|→|≡)\\s*|\\s+(?:' + LEAK_VERBS + ')\\s*(?::\\s*)?)' + sign + e + tail2, 'g'),
+      new RegExp('(?:^|[^0-9./a-z])' + e + '\\s+(?:is|es)\\s+' + v + '\\b(?![\'’(^])', 'g')
+    ];
+    if (other) res.push(new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b(?![\'’(^])', 'g'));
+    if (withAnswer) {
+      res.push(new RegExp('(?:answer|answers|solution|solutions|result|respuesta|respuestas|solución|soluciones|resultado)(?:\\s+(?:is|are|will be|should be|es|son|será|serán|debe ser)\\s+|\\s*[:=]\\s*)(?:' + v + '(?:<=|>=|=|<|>))?' + sign + e + tail2, 'g'));
+      res.push(new RegExp('\\b(?:you should get|you will get|you\'ll get|deberías obtener|debes obtener|obtendrás)\\s+(?:' + v + '(?:<=|>=|=|<|>))?' + sign + e + tail2 + '(?!\\s*[a-z(])', 'g'));
+      res.push(new RegExp('\\b(?:try|prueba|usa)\\s+' + v + '\\s*(?:as|=|con|como|igual a)\\s*' + sign + e + tail2, 'g'));
+      res.push(new RegExp('\\b(?:put|plug|pon|sustituye|reemplaza)\\s+' + sign + e + '\\s+(?:in\\s+)?(?:for|en lugar de|por|en vez de)\\s+(?:la\\s+)?' + v + '\\b', 'g'));
+      // review fix S-2: "plug in 2 for x", "substitute 2 for x", "replace x with 2", "sustituye x por 2"
+      res.push(new RegExp('\\b(?:plug|put)\\s+in\\s+' + sign + e + '\\s+for\\s+' + v + '\\b', 'g'));
+      res.push(new RegExp('\\b(?:substitute|use)\\s+' + sign + e + '\\s+for\\s+' + v + '\\b', 'g'));
+      res.push(new RegExp('\\b(?:replace|sustituye|reemplaza|cambia)\\s+(?:la\\s+)?' + v + '\\s+(?:with|por|con)\\s+' + sign + e + tail2, 'g'));
+    }
+    return statedIn(texts, res);
+  }
+
+  // Review fix 6-3: a problem with two or more answers (a quadratic's roots) leaks when a hint lists two of them after
+  // "the roots / zeros / solutions / numbers are", "x could be", "try", "both" ("the roots are 2 and 3", "x puede ser 2 o 3",
+  // "prueba 2 y 3"), lists their opposites the same way ("two numbers that multiply to 6 and add to -5 are -2 and -3"),
+  // writes the factored form "(x - 2)(x - 3)" in either order, or sets both factors to zero ("x - 2 = 0 or x - 3 = 0").
+  // A form the problem itself writes is left alone.
+  var LIST_LEAD = '(?:\\b(?:roots?|zeros?|x-intercepts?|intercepts?|solutions?|answers?|results?|values?|numbers?|' +
+    'ra[ií]z|ra[ií]ces|ceros?|soluciones|respuestas|resultados|valores|n[uú]meros|interceptos?)\\s*' +
+    '(?:(?:of\\s+[a-z]\\s+|de\\s+[a-z]\\s+)?(?:are|is|will be|would be|should be|could be|might be|son|es|serán|serían|deben ser|pueden ser|est[aá]n)\\s+(?:(?:at|en)\\s+)?|[:=]\\s*)|' +
+    '\\b(?:numbers?|values?|n[uú]meros|valores)\\b[^.!?\\n]{0,60}?\\s(?:are|son)\\s+|' +
+    // review fix S-3: "crosses the x-axis at 2 and 3", "corta el eje x en 2 y 3", "works with 2 and with 3"
+    '\\bcross(?:es)?\\s+(?:the\\s+x-axis\\s+)?at\\s+|\\bcorta\\s+(?:el\\s+eje\\s+x\\s+)?en\\s+|\\b(?:works|funciona)\\s+(?:with|con)\\s+|' +
+    '\\b(?:try|test|check|use|both|either|prueba|usa|ambos|tanto|o bien)\\s+(?:(?:the\\s+numbers?|los\\s+n[uú]meros)\\s+)?)';
+  var LIST_SEP = '(?:\\s*,\\s*(?:(?:and|or|y|o|como)\\s+)?|\\s+(?:and|y)\\s+(?:with|con)\\s+|\\s+(?:and|or|y|o|&|como)\\s+|\\s*\\/\\s*)';
+  function rootListLeak(texts, vals, v, P) {
+    var i, j, k, a, b, tail = '(?![0-9^]|[./][0-9])(?![a-z(²³])', sign = '[+±]?\\s*\\(?\\s*';
+    var opt = '(?:' + v + '\\s*=\\s*)?';
+    var res = [], pairs = [];
+    for (i = 0; i < vals.length; i++) for (j = 0; j < vals.length; j++) if (i !== j) {
+      pairs.push([vals[i], vals[j]]);
+      if (vals.length === 2) pairs.push([-vals[i], -vals[j]]);
+    }
+    for (k = 0; k < pairs.length; k++) {
+      var fa = numberForms(pairs[k][0]), fb = numberForms(pairs[k][1]);
+      for (a = 0; a < fa.length; a++) for (b = 0; b < fb.length; b++) {
+        res.push(new RegExp(LIST_LEAD + opt + sign + escRe(fa[a]) + '\\)?' + LIST_SEP + opt + sign + escRe(fb[b]) + tail, 'g'));
+        // "2 and 3 both make it zero", "2 y 3 la hacen cero"
+        res.push(new RegExp('(?:^|[^0-9./a-z])' + opt + sign + escRe(fa[a]) + '\\)?' + LIST_SEP + opt + sign + escRe(fb[b]) + tail +
+          '\\s+(?:both\\s+|ambos\\s+|los\\s+dos\\s+)?(?:(?:make|give)s?\\s+(?:it\\s+|the\\s+equation\\s+)?(?:zero|0)|(?:la|lo)\\s+hacen\\s+cero|dan\\s+cero)\\b', 'g'));
+      }
+    }
+    if (statedIn(texts, res)) return 'list';
+    // the factors, from each answer that is a whole number or a fraction
+    var given = String(P.normalized || '').toLowerCase().replace(/\s+/g, '').replace(/\*/g, '');
+    var factors = [], zeros = [];
+    for (i = 0; i < vals.length; i++) {
+      var f = fmtNum(vals[i]);
+      if (!/^-?\d+(?:\/\d+)?$/.test(f)) continue;
+      var num = Number(f.split('/')[0]), den = f.indexOf('/') >= 0 ? Number(f.split('/')[1]) : 1;
+      var lead = den === 1 ? v : den + v, inner = lead + (num < 0 ? '+' + (-num) : num === 0 ? '' : '-' + num);
+      factors.push(num === 0 ? v : '(' + inner + ')');
+      zeros.push(num === 0 ? null : inner + '=0');
+    }
+    for (k = 0; k < texts.length; k++) {
+      var c = texts[k].replace(/\s+/g, '').replace(/\*/g, '');
+      for (i = 0; i < factors.length; i++) for (j = 0; j < factors.length; j++) {
+        if (i === j) continue;
+        var prod = factors[i] + factors[j];
+        if (prod.length >= 5 && c.indexOf(prod) >= 0 && given.indexOf(prod) < 0) return prod;
+        if (zeros[i] && zeros[j] && c.indexOf(zeros[i]) >= 0 && c.indexOf(zeros[j]) >= 0 &&
+          given.indexOf(zeros[i]) < 0) return zeros[i];
+      }
+    }
+    return null;
+  }
+
+  // Does one of the global patterns res match one of the texts outside a condition ("if x could be zero") or a question?
+  function statedIn(texts, res) {
+    var i, j, m;
+    for (i = 0; i < texts.length; i++) for (j = 0; j < res.length; j++) {
+      res[j].lastIndex = 0;
+      while ((m = res[j].exec(texts[i]))) {
+        var before = texts[i].slice(0, m.index + (/^[^a-z0-9]/.test(m[0]) ? 1 : 0)), after = texts[i].slice(m.index + m[0].length);
+        var cond = /(?:^|[^a-z])(?:if|whether|when|unless|si|cuando|aunque)\s+$/.test(before);
+        var question = /^[^.!?\n]*\?/.test(after) || /¿[^.!?\n]*$/.test(before);
+        if (!cond && !question) return true;
+        if (res[j].lastIndex === m.index) res[j].lastIndex++;
+      }
+    }
+    return false;
+  }
+
+  // Review fix 6-2: an inequality's answer said in words, the boundary and its direction ("x is less than 4",
+  // "any number less than 4 works", "x es menor que 4", "cualquier número menor que 4"). INEQ_WORDS are the
+  // direction words (longer phrases first); a letter or "number(s) / value(s)" comes before them, the boundary after.
+  var INEQ_WORDS = '(?:less|smaller|lower|fewer|greater|more|bigger|larger|higher)\\s+than(?:\\s+or\\s+equal\\s+to)?|' +
+    'at\\s+least|at\\s+most|no\\s+(?:more|less|bigger|smaller|greater|lower|higher)\\s+than|not\\s+(?:more|less)\\s+than|' +
+    'up\\s+to|under|below|over|above|' +
+    '(?:menor|mayor)(?:es)?(?:\\s+o\\s+igual(?:es)?)?\\s+(?:que|a)|más\\s+(?:pequeño|pequeña|grande|chico|chica)s?\\s+que|' +
+    'menos\\s+de|más\\s+de|por\\s+debajo\\s+de|por\\s+encima\\s+de|al\\s+menos|como\\s+(?:máximo|mínimo)|' +
+    'a\\s+lo\\s+sumo|no\\s+(?:más|menos)\\s+de|inferior(?:es)?\\s+a|superior(?:es)?\\s+a|debajo\\s+de|encima\\s+de';
+  var INEQ_LINK = '(?:(?:' + LEAK_VERBS + '|stays?|needs\\s+to\\s+be|has\\s+to\\s+stay|está|esté|estar|debe\\s+estar|tiene\\s+que\\s+estar|' +
+    'queda|se\\s+queda)\\s+)?(?:(?:anything|any\\s+number|any\\s+value|some\\s+number|cualquier\\s+(?:número|valor|cosa)|' +
+    'un\\s+número)\\s+)?';
+  function ineqWordLeak(texts, lets, form) {
+    var e = escRe(form), sign = '[+±]?\\s*\\(?\\s*[+±]?\\s*', tail = '(?![0-9^]|[./][0-9])(?![a-z(²³])', res = [];
+    for (var li = 0; li < lets.length; li++) {
+      res.push(new RegExp((li > 0 ? '(?:^|[^a-z0-9^])' : '\\b') + lets[li] + '\\s+' + INEQ_LINK + '(?:' + INEQ_WORDS + ')\\s+' + sign + e + tail, 'g'));
+    }
+    res.push(new RegExp('\\b(?:numbers?|values?|números?|valores?)\\s+(?:(?:that\\s+are|that\\s+is|that\\s*\'s|que\\s+(?:sea|sean|son|es))\\s+)?' +
+      '(?:' + INEQ_WORDS + ')\\s+' + sign + e + tail, 'g'));
+    return statedIn(texts, res);
+  }
+
+  // Review fix 6-1: [t] and, when it differs, t with a number's other spellings made plain, for the patterns above,
+  // which need a letter or "answer" next to the number: "5,5" -> 5.5, "2.0" / "5.50" -> 2 / 5.5, "22/4" -> 11/2 (with fractions),
+  // "5 1/2" -> 11/2, "negative 3" / "x is minus 3" / "x = - 3" -> -3, and with words "two" -> 2, "five and a half" -> 5.5.
+  var NUM_WORDS = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+    eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18,
+    nineteen: 19, twenty: 20, cero: 0, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8,
+    nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciséis: 16, diecisiete: 17,
+    dieciocho: 18, diecinueve: 19, veinte: 20 };
+  var NUM_WORD_RE = new RegExp('\\b(' + Object.keys(NUM_WORDS).join('|') + ')(\\s+(?:and a half|y medio|y media))?' +
+    '(?=\\s*(?:$|[.,;:!?)]|(?:and|or|y|o|so|then|entonces|así)\\b))', 'g');
+  function gcdInt(a, b) { while (b) { var r = a % b; a = b; b = r; } return a; }
+  function answerSpellings(t, words, fractions) {
+    var u = t;
+    if (words) u = u.replace(NUM_WORD_RE, function (m, w, half) { return String(NUM_WORDS[w]) + (half ? '.5' : ''); });
+    u = u.replace(/(\d)\s+(?:and a half|y medio|y media)\b/g, '$1.5')
+      // a decimal comma, never a point "(2,3)", a list "1,3,5" or a thousands comma "1,000"
+      .replace(/(^|[^\d(.,])(\d+),(\d{1,2})(?![\d,])/g, '$1$2.$3')
+      // trailing zeros after a decimal point
+      .replace(/(\d\.\d*?)0+(?!\d)/g, '$1').replace(/(\d)\.(?!\d)/g, '$1')
+      // a mixed number, then (with fractions) a fraction in lowest terms
+      .replace(/(^|[^\d./])(\d+)\s+(\d+)\/(\d+)(?![\d.\/])/g, function (m, pre, a, b, c) {
+        return +b < +c && +c > 0 ? pre + (+a * +c + +b) + '/' + c : m;
+      })
+      .replace(/(^|[^\d./])(\d+)\/(\d+)(?![\d.\/])/g, function (m, pre, a, b) {
+        var g = gcdInt(+a, +b);
+        if (!fractions || !+b || g <= 1) return m;
+        return pre + (+a / g) + (+b / g === 1 ? '' : '/' + (+b / g));
+      })
+      // a negative said in words, or "- 3" with a space after a joiner
+      .replace(/\b(?:negative|negativo|negativa)\s+(?=\d)/g, '-')
+      .replace(/((?:^|[^a-z])[a-z](?:\s+(?:is|es|equals|will be|será|queda|vale|da)\s+|\s*[=:<>≈]\s*))(?:minus|menos|-)\s+(?=\d)/g, '$1-');
+    return u === t ? [t] : [t, u];
+  }
+
+  // Review fix 6-6: is one of the forms of an answer number said in t in another spelling? A form is found anywhere in
+  // t with its digits made plain ("11.0", "11,0" -> 11), and after a verb, "=" or at the very start when a number word
+  // stands for it ("the answer is eleven", "da once", "eleven"; "once you add" and "do this once" stay words). A form in
+  // own (a number the problem writes) is found only after a verb or "=". The old patterns run before this one.
+  var NUM_CTX = '(?:^\\s*|[=≈]\\s*|\\b(?:is|are|be|was|get|gets|got|equals?|makes?|gives?|comes? out to|about|around|' +
+    'approximately|roughly|nearly|es|son|da|sale|queda|vale|obtienes|igual a|aproximadamente|cerca de)\\s+)' +
+    '(?:about\\s+|aproximadamente\\s+)?-?\\s*';
+  function numberSaid(t, forms, own) {
+    var plain = answerSpellings(t, false, false), worded = answerSpellings(t, true, false), tail = '(?![0-9]|[./][0-9])';
     for (var k = 0; k < forms.length; k++) {
-      var e = escRe(forms[k]), tail = '(?![0-9]|[./][0-9])';
-      var r1 = new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:is about|is approximately|is roughly|is close to|is|equals|would be|should be|must be|has to be|es aproximadamente|es más o menos|es cerca de|es igual a|es|vale|sería|debe ser|tiene que ser|da)\\s+)\\(?' + e + tail);
-      var r2 = new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b');
-      if (r1.test(t) || r2.test(t)) return forms[k];
+      var e = escRe(forms[k]), mine = own.indexOf(forms[k]) >= 0, i;
+      var ctx = new RegExp((mine ? NUM_CTX.replace('^\\s*|', '') : NUM_CTX) + e + tail);
+      if (!mine) {
+        var bare = new RegExp('(?:^|[^0-9./a-z])' + e + tail);
+        for (i = 0; i < plain.length; i++) if (bare.test(plain[i])) return forms[k];
+      }
+      for (i = 0; i < worded.length; i++) if (ctx.test(worded[i])) return forms[k];
     }
     return null;
   }
@@ -4428,7 +5285,24 @@
     // roots, but not square roots ("sin raíces cuadradas")
     'no (?:tiene|hay|existen?) (?:ninguna )?ra[ií](?:z|ces)(?!\\s+cuadrad)', 'ninguna ra[ií]z(?!\\s+cuadrad)', 'sin ra[ií](?:z|ces)(?!\\s+cuadrad)', 'ra[ií]ces no son reales',
     'todos los n[uú]meros', '\\btodos los reales\\b', 'cualquier (?:n[uú]mero|valor) (?:funciona|sirve|es (?:una )?soluci[oó]n)', '\\b[a-z] puede ser cualquier (?:n[uú]mero|valor)',
-    '(?:siempre|nunca) (?:es )?(?:verdad|cierto|igual)'
+    '(?:siempre|nunca) (?:es )?(?:verdad|cierto|igual)',
+    // review fix 6-4: the same answers in everyday words. "Both sides are the same" is left out: it is a fair
+    // observation one step before the answer (a worked example says it), not the answer itself.
+    '(?:does not|doesn[\'’]t|do not|don[\'’]t|will not|won[\'’]t) have (?:a|any) (?:real )?solutions?',
+    '\\bthere (?:is not|isn[\'’]t|are not|aren[\'’]t) (?:a |any )?(?:real )?solutions?', 'solution set is empty',
+    '\\bno (?:real )?(?:values?|numbers?)(?: of [a-z])? (?:works?|will work|makes? it true|satisf)',
+    '\\bno [a-z] (?:works?|will work|makes? it true|satisf)', '\\bnothing works\\b', '\\bno such [a-z]\\b',
+    '\\b[a-z] (?:cannot|can[\'’]t|can not) be anything\\b', '\\b(?:is|it[\'’]s) an identity\\b',
+    '\\b(?:any|every) [a-z] (?:works?|will work|makes? it true|is a solution)', '\\b[a-z] (?:can|could|may) be anything\\b',
+    'no existe (?:ninguna )?soluci[oó]n', 'no se puede resolver',
+    'ning[uú]n (?:n[uú]mero|valor)(?: de [a-z])? (?:funciona|sirve|es (?:una )?soluci)', '\\bno hay ning[uú]n [a-z]\\b',
+    'conjunto soluci[oó]n (?:est[aá] )?vac[ií]o', '\\bno (?:hay|tiene) respuesta', '\\bes imposible\\b', '\\bes una identidad\\b',
+    'cualquier [a-z] (?:funciona|sirve|es (?:una )?soluci)', '\\b[a-z] puede ser lo que sea',
+    // review fix S-1: more everyday words for the same two answers
+    '\\bno (?:values?|numbers?)(?: of [a-z])? makes? (?:it|this|the equation) true', '\\bthere(?: is|[\'’]s) no [a-z] that\\b',
+    '\\b(?:can )?never (?:be )?(?:true|equal)', '\\bzero solutions', '\\b(?:works|true) for (?:every|all|any) [a-z]\\b',
+    'cualquier (?:n[uú]mero|valor)(?: de [a-z])? (?:funciona|sirve)', '\\bno hay ning[uú]n (?:valor|n[uú]mero)(?: de [a-z])?',
+    'ning[uú]n valor hace', '\\bnunca (?:va a ser|ser[aá]|es) (?:verdad|cierto)', '\\bpara todo [a-z]\\b', '\\bpara todos los valores'
   ].join('|'));
 
   // Words that give away an "every number except 2" answer (checked as well as SPECIAL_LEAK).
@@ -4477,7 +5351,7 @@
     return null;
   }
 
-  function systemLeak(t, P) {
+  function systemLeak(t, P, opts) {
     if (P.sys.type !== 'one') {
       var m = /every point|same line|la misma recta/.exec(t) || SPECIAL_LEAK.exec(t);
       return m ? { form: m[0] } : null;
@@ -4490,6 +5364,24 @@
     var compact = t.replace(/\s+/g, ''), xs = numberForms(pt[0]), ys = numberForms(pt[1]);
     for (var a = 0; a < xs.length; a++) for (var b = 0; b < ys.length; b++) {
       if (compact.indexOf('(' + xs[a] + ',' + ys[b] + ')') >= 0) return { form: '(' + xs[a] + ', ' + ys[b] + ')' };
+    }
+    // review fix 6-6: the point in another spelling ("(3; 2)", "(3.0, 2.0)", "3 comma 2"), and in an AI hint the two
+    // values under two other letters ("x = 3, y = 2" on a system in a and b); one value alone is not the point
+    var texts = answerSpellings(t, true, false);
+    for (var k = 0; k < texts.length; k++) {
+      var c = texts[k].replace(/\s+/g, '');
+      for (a = 0; a < xs.length; a++) for (b = 0; b < ys.length; b++) {
+        if (c.indexOf('(' + xs[a] + ';' + ys[b] + ')') >= 0 || c.indexOf('(' + xs[a] + ',' + ys[b] + ')') >= 0 ||
+          new RegExp('(?:^|[^0-9./a-z])' + escRe(xs[a]) + '\\s*(?:comma|coma|;)\\s*' + escRe(ys[b]) + '(?![0-9]|[./][0-9])').test(texts[k])) {
+          return { form: '(' + xs[a] + ', ' + ys[b] + ')' };
+        }
+      }
+    }
+    if (opts && opts.anyLetter) {
+      var other = '(?:' + OTHER_LETTER + '|y(?=\\s*[=:≈]|\\s+(?:is|equals|will be|should be|must be)\\b))', fx = null, fy = null;
+      for (a = 0; a < xs.length && !fx; a++) if (statedValue(texts, other, xs[a], false, true)) fx = xs[a];
+      for (b = 0; b < ys.length && !fy; b++) if (statedValue(texts, other, ys[b], false, true)) fy = ys[b];
+      if (fx && fy) return { form: '(' + fx + ', ' + fy + ')' };
     }
     return null;
   }
@@ -4576,11 +5468,12 @@
   function mapSlice(st, a, b) { return { t: st.t.slice(a, b), from: st.from.slice(a, b), to: st.to.slice(a, b) }; }
   // the mixed numbers (MIXED_RUN): the character before one keeps its own place, and the fraction written for it
   // covers exactly the typed "1 1/2", so a mark on "3/2" lands on the mixed number and not on the space before it
-  function mapMixed(st) {
+  function mapMixed(st, re, fn) {
     var t = st.t, out = '', nf = [], nt = [], last = 0, m, k;
-    MIXED_RUN.lastIndex = 0;
-    while ((m = MIXED_RUN.exec(t))) {
-      var r = mixedNumber.apply(null, m);
+    re = re || MIXED_RUN; fn = fn || mixedNumber;
+    re.lastIndex = 0;
+    while ((m = re.exec(t))) {
+      var r = fn.apply(null, m);
       if (r === m[0]) continue;
       var start = m.index + m[1].length, end = m.index + m[0].length, frac = r.slice(m[1].length);
       out += t.slice(last, start);
@@ -4596,10 +5489,12 @@
     var s0 = String(raw == null ? '' : raw), st = { t: s0, from: [], to: [] }, i;
     for (i = 0; i < s0.length; i++) { st.from.push(i); st.to.push(i + 1); }
     var R = function (re, rep) { st = mapReplace(st, re, rep); };
-    R(/[−‒–—―﹣－]/g, '-'); R(/[×·∙⋅∗✕✖]/g, '*'); R(/[÷∕]/g, '/'); R(/[≤⩽]/g, '<='); R(/[≥⩾]/g, '>='); R(/≠/g, '!=');
+    st = mapBars(st);   // |x − 3| -> abs(x − 3), each piece of "abs(" on its bar
+    R(/[−‒–—―﹣－]/g, '-'); R(/[×·∙⋅∗✕✖]/g, '*'); R(DOLLAR, ''); R(DIV_FRAC, divFrac); R(/[÷∕]/g, '/'); R(/[≤⩽]/g, '<='); R(/[≥⩾]/g, '>='); R(/≠/g, '!=');
     R(SUP_RUN, superscriptRun);
+    st = mapMixed(st, VULGAR_MIXED, vulgarMixed);   // "1½" becomes "3/2", covering the typed "1½"
     R(/½/g, '(1/2)'); R(/¼/g, '(1/4)'); R(/¾/g, '(3/4)'); R(/⅓/g, '(1/3)'); R(/⅔/g, '(2/3)');
-    R(/\*\*/g, '^'); R(/[\[{]/g, '('); R(/[\]}]/g, ')'); R(/\+\s*\/\s*-/g, '±'); R(/∓/g, '±');
+    R(/\*\*/g, '^'); R(SET_BRACES, setBraces); R(/[\[{]/g, '('); R(/[\]}]/g, ')'); R(/\+\s*\/\s*-/g, '±'); R(PM_ASCII, pmAscii); R(/∓/g, '±');
     // lower case, one character at a time (a character that grows when lowered keeps its place)
     var low = '', lf = [], lt = [];
     for (i = 0; i < st.t.length; i++) { var c = st.t.charAt(i).toLowerCase(); if (c.length !== 1) c = st.t.charAt(i); low += c; lf.push(st.from[i]); lt.push(st.to[i]); }
@@ -4610,6 +5505,7 @@
     R(/[✓✔✗✘☑☒]/g, ' '); R(/\s+/g, ' '); st = mapTrim(st);
     R(/^(?:=>|->|→|⇒|∴|(?:therefore|so|then|thus)\b)\s*/, '');
     R(/^(?:final answer|answer|ans|solution|check)\s*[:\-]\s*/, '');
+    R(VERB_STRIP, '');
     if (/^\(.*\)$/.test(st.t) && /[=<>]/.test(st.t)) {
       var inner = st.t.slice(1, -1), depth = 0, balanced = true;
       for (var ci = 0; ci < inner.length; ci++) {
@@ -4665,6 +5561,13 @@
   // Returns { level, start, end, text (the normalized line) }. P is the problem (analyzeProblem); prevText is the
   // line before (or the problem's body when it is the first line). The corrected line is never returned.
   var LOCATE_LEVELS = ['symbol', 'sign', 'number', 'term', 'terms', 'side', 'line'];
+  // the limits of locate's search for one term's fix (a line past them is marked as a side or the whole line): the
+  // `locate` section of src/steps-config.js, read through the config getter at the top of this file
+  function locConfig() {
+    var c = null;
+    try { c = typeof getStepsConfig === 'function' ? getStepsConfig() : null; } catch (e) { c = null; }
+    return c && c.locate ? c.locate : null;
+  }
   function locate(P, prevText, lineText, opts) {
     var norm = normalize(lineText), whole = { level: 'line', start: 0, end: norm.length, text: norm };
     if (!P || !P.ok || P.kind === 'system') return whole;
@@ -4718,14 +5621,19 @@
     // the terms, outside parentheses (a term inside a group is left to the side or line level)
     var loose = [];
     for (s = 0; s < sides.length; s++) for (i = 0; i < sides[s].terms.length; i++) { t = sides[s].terms[i]; if (!t.group) loose.push({ t: t, s: s }); }
+    // a very long line (a paste, or a runaway of hundreds of terms): the search below tries a fix for every term, and each
+    // try parses the whole line again, so the time grows with the square of the length (seconds at 400 terms, with the
+    // page frozen). Past the `locate` limits of src/steps-config.js the mark is the side that changed or the whole line.
+    var lc = locConfig();
+    if (lc && (loose.length > lc.maxTerms || norm.length > lc.maxChars)) return sideLevel(P, prevText, norm, T) || whole;
     var signOf = function (t) { var c = norm.charAt(t.start); return c === '+' || c === '-' ? c : null; };
     var bodyStart = function (t) { var k = t.start; if (signOf(t)) { k++; while (k < t.end && norm.charAt(k) === ' ') k++; } return k; };
     // the sizes a term of this line may have taken from the line before: its terms, a number times each term of a
     // group, two like terms put together. A sign flip that fits is a sign slip only when the size is one of these
     // (x − 8 = 3 from 4x − 8 = 12: flipping the 3 fits by chance, but 3 comes from nowhere; the 8 is the slip).
-    var known = null;
+    var known = null, PT = null;
     try {
-      var PT = writtenTerms(prevText == null ? P.body : prevText);
+      PT = writtenTerms(prevText == null ? P.body : prevText);
       if (PT && PT.ok) {
         known = {};
         var addq = function (q) { if (q && q.d) known[fmtNum(Math.abs(q.n / q.d))] = true; };
@@ -4743,6 +5651,21 @@
         });
       }
     } catch (e9) { known = null; }
+    try {
+      // a dividing step: the line before is a single term (or a single group) against a single number, so the size
+      // |b/a| its quotient produces is one a term of this line may carry (x = -8 from -5x = -40: the minus is the
+      // slip). Not for a side with two or more terms (x - 8 = 3 from 4x - 8 = 12: 3 still comes from nowhere).
+      if (known && PT && PT.ok && PT.sides.length === 2) {
+        for (var qs = 0; qs < 2; qs++) {
+          var one = PT.sides[qs], oth = PT.sides[1 - qs];
+          if (oth.terms.length !== 1 || oth.terms[0].power || oth.terms[0].group) continue;
+          var qb = oth.terms[0].coef, qa = null;
+          if (one.terms.length === 1 && !one.terms[0].group && one.terms[0].power) qa = one.terms[0].coef;
+          else if (one.groups && one.groups.length === 1 && one.terms.length && one.terms.every(function (u) { return u.group === one.groups[0].id; })) qa = one.groups[0].factor;
+          if (qa && qa.n) addq({ n: qb.n * qa.d, d: qb.d * qa.n });
+        }
+      }
+    } catch (e11) {}
     var carried = function (t) { return !known || !!known[fmtNum(Math.abs(t.coef.n / t.coef.d))]; };
     // sign: one term's sign flipped
     for (i = 0; i < loose.length; i++) {
@@ -4791,10 +5714,45 @@
       if (level === 'number') { var ns = numberSpan(t); return ns ? { level: 'number', start: ns.start, end: ns.end, text: norm } : { level: 'term', start: t.start, end: t.end, text: norm }; }
       return { level: level, start: t.start, end: t.end, text: norm };
     };
+    // when two fixes are as plain, the number the student worked out is the slip, not a term carried over unchanged
+    // from the line before (the 2x in "2x = 20" after "2x + 6 = 14") and not a bare letter, which has no written
+    // number to be wrong (the x in "x = 9" after "x + 3 = 6"). Except when two or more terms sit where they were,
+    // scaled by one factor (x + 6 = 7 from 2x + 6 = 14): the student divided those, and the slip is a term they did not.
+    var prevLoose = [], ratioAt = [], scaledBy = null;
+    if (PT && PT.ok) {
+      var aligned = PT.sides.length === sides.length, seenRatio = {};
+      for (s = 0; s < PT.sides.length; s++) {
+        var pu = PT.sides[s].terms.filter(function (u) { return !u.group; }), lu = aligned ? sides[s].terms.filter(function (u) { return !u.group; }) : [];
+        prevLoose = prevLoose.concat(pu);
+        if (lu.length !== pu.length) { aligned = false; continue; }
+        for (i = 0; i < lu.length; i++) {
+          var rq = lu[i].like === pu[i].like && pu[i].coef.n !== 0 ? fmtNum((lu[i].coef.n * pu[i].coef.d) / (lu[i].coef.d * pu[i].coef.n)) : null;
+          ratioAt.push(rq);
+          if (rq !== null && rq !== '1' && seenRatio[rq]) scaledBy = rq;
+          if (rq !== null) seenRatio[rq] = true;
+        }
+      }
+      if (!aligned) scaledBy = null;
+    }
+    var unchanged = function (t) { return prevLoose.some(function (u) { return u.like === t.like && u.coef.n * t.coef.d === t.coef.n * u.coef.d; }); };
+    var worked = function (t, j) {   // the tie-break above as a score: 1 for a term that is not where the slip is
+      if (scaledBy !== null) return ratioAt[j] === scaledBy ? 1 : 0;
+      return (unchanged(t) ? 1 : 0) + (numberSpan(t) ? 0 : 1);
+    };
     for (i = 0; i < loose.length; i++) {
       t = loose[i].t; s = loose[i].s;
       var zeroed = splice(t.start, t.end, signOf(t) ? '+ 0' : '0');
       if (fits(zeroed)) { found.push({ span: spanFor(t, 'term'), score: kept[s] ? 0.5 : 0, at: t.start }); continue; }   // an extra term
+      // a ± forgotten after a square root (x = 7 from x² = 49, x - 3 = 5 from (x - 3)² = 25): the number as written
+      // with ± in front fits, so the slip is that number, or the + or - written where the ± should be, never the
+      // letter, whose only fix would change its power (x²/7 = 7)
+      if (ref.kind === 'statement' && !t.variable) {
+        var sgm = signOf(t), pm = splice(t.start, t.end, (sgm ? '± ' : '±') + norm.slice(bodyStart(t), t.end));
+        if (fits(pm)) {
+          found.push({ span: sgm ? { level: 'sign', start: t.start, end: t.start + 1, text: norm } : spanFor(t, 'number'), score: (kept[s] ? 0.5 : 0) + worked(t, i), at: t.start });
+          continue;
+        }
+      }
       var need = null;   // what the term should be: k·x^q
       try {
         if (ref.kind === 'expr') {
@@ -4831,27 +5789,35 @@
       } catch (e1) { need = null; }
       if (need) {
         var signed = t.coef.n / t.coef.d, flips = need.q === t.power && (need.k < 0) !== (signed < 0) ? 0.25 : 0;
-        found.push({ span: spanFor(t, need.q === t.power ? 'number' : 'term'), score: plainness(need.k) + (need.q === t.power ? 0 : 3) + (kept[s] ? 0.5 : 0) + flips, at: t.start });
+        found.push({ span: spanFor(t, need.q === t.power ? 'number' : 'term'), score: plainness(need.k) + (need.q === t.power ? 0 : 3) + (kept[s] ? 0.5 : 0) + flips + worked(t, i), at: t.start, kindChange: need.q !== t.power });
       }
-    }
-    if (found.length) {
-      found.sort(function (a, b) { return a.score - b.score || a.at - b.at; });
-      return found[0].span;
     }
     // terms: a run of 2 to 4 neighbouring terms with every sign flipped (a minus that should have reached them all)
-    for (s = 0; s < sides.length; s++) {
-      var list = sides[s].terms.filter(function (u) { return !u.group; });
-      for (var len = 2; len <= 4; len++) {
-        for (i = 0; i + len <= list.length; i++) {
-          var run = list.slice(i, i + len), text = norm, j;
-          for (j = run.length - 1; j >= 0; j--) {
-            var u = run[j], sgu = signOf(u), bu = norm.slice(bodyStart(u), u.end);
-            text = text.slice(0, u.start) + (sgu ? (sgu === '+' ? '-' : '+') + ' ' + bu : '-' + bu) + text.slice(u.end);
+    var termsRun = function () {
+      for (var s2 = 0; s2 < sides.length; s2++) {
+        var list = sides[s2].terms.filter(function (u) { return !u.group; });
+        for (var len = 2; len <= 4; len++) {
+          for (var i2 = 0; i2 + len <= list.length; i2++) {
+            var run = list.slice(i2, i2 + len), text = norm, j;
+            for (j = run.length - 1; j >= 0; j--) {
+              var u = run[j], sgu = signOf(u), bu = norm.slice(bodyStart(u), u.end);
+              text = text.slice(0, u.start) + (sgu ? (sgu === '+' ? '-' : '+') + ' ' + bu : '-' + bu) + text.slice(u.end);
+            }
+            if (fits(text)) return { level: 'terms', start: run[0].start, end: run[run.length - 1].end, text: norm };
           }
-          if (fits(text)) return { level: 'terms', start: run[0].start, end: run[run.length - 1].end, text: norm };
         }
       }
+      return null;
+    };
+    if (found.length) {
+      found.sort(function (a, b) { return a.score - b.score || a.at - b.at; });
+      // a term whose only fix changes its kind (− 6x to + 8 in 5x² − 6x − 3 − x² − 3x − 4) is a strange slip: when a run
+      // of flipped signs fits (the minus in front of the parentheses that did not reach − 3x − 4), the run is the mark
+      if (found[0].kindChange) { var runFirst = termsRun(); if (runFirst) return runFirst; }
+      return found[0].span;
     }
+    var runLast = termsRun();
+    if (runLast) return runLast;
     return sideLevel(P, prevText, norm, T) || whole;
   }
   // side: in an equation or inequality, the side that changed when the other one is as it was in the line before
@@ -4895,6 +5861,9 @@
   var ML_VERBS = '(?:solve|resuelve|resolver|rewrite|reescribe|reescribir|despeja|despejar|isolate|a[ií]sla|aislar)';
   var ML_FOR_FIRST = new RegExp('^\\s*' + ML_VERBS + '\\s+(?:for|para)\\s+([a-z])\\s*[:,.]?\\s+(.+?)\\s*\\.?\\s*$', 'i');
   var ML_DESPEJA = /^\s*(?:despeja|despejar|isolate|a[ií]sla|aislar)\s+(?:la\s+|the\s+)?([a-z])\s*(?:\ben\b|\bde\b|\bin\b|\bfrom\b|:|,)\s*(.+?)\s*\.?\s*$/i;
+  // "Halla x: 2x + 3 = 11", "Encuentra x en …", "Calcula x: …": a letter named, then the equation; read only when the
+  // equation has that letter alone (as Solve), so "Calcula …" stays an Evaluate verb elsewhere
+  var ML_FIND = /^\s*(?:halla|hallar|encuentra|encontrar|calcula|calcular)\s+(?:la\s+)?([a-z])\s*(?:\ben\b|:)\s*(.+?)\s*\.?\s*$/i;
   var ML_FOR_LAST = new RegExp('^\\s*' + ML_VERBS + '\\s+(?:the\\s+(?:formula|equation)\\s+|la\\s+(?:f[oó]rmula|ecuaci[oó]n)\\s+)?(.+?)\\s*,?\\s+(?:for|para(?:\\s+(?:despejar|resolver))?)\\s+([a-z])(?:\\s+in\\s+terms\\s+of\\s+[a-z ,]+?|\\s+en\\s+t[eé]rminos\\s+de\\s+[a-z ,]+?)?\\s*\\.?\\s*$', 'i');
   var ML_WRITE = /^\s*(?:write|escribe|escribir)\s+(?:an?|una|the|la)\s+(?:linear\s+)?(inequality|desigualdad|inecuaci[oó]n|equation|ecuaci[oó]n)(?:\s+lineal)?\s*[:,]\s*(.+?)\s*\.?\s*$/i;
   var ML_GRAPH = /^\s*(?:graph|grafica|graficar|sketch|plot)\s+(.+?)\s*\.?\s*$/i;
@@ -4964,10 +5933,10 @@
   function mlParseLine(raw, P) {
     var s = normalize(raw);
     if (!s) return { kind: 'empty' };
-    var r = parseNormalized(s, P.variable);
+    var r = parseNormalized(s, P.variable, P.letters);
     if (!r.error && r.special) { r.normalized = s; return r; }
     var joined = mlJoin(s);
-    if (joined !== s || r.error) { var r2 = parseNormalized(joined, P.variable); if (!r2.error || r.error) r = r2; }
+    if (joined !== s || r.error) { var r2 = parseNormalized(joined, P.variable, P.letters); if (!r2.error || r.error) r = r2; }
     if (!r.error) r.normalized = joined;
     return r;
   }
@@ -5121,9 +6090,10 @@
   function readLiteral(raw) {
     var text0 = String(raw == null ? '' : raw).trim();
     if (!text0) return null;
-    var m, target = null, body = null, write = false, graph = false;
+    var m, target = null, body = null, write = false, graph = false, oneLetter = false, findOnly = false;
     if ((m = ML_FOR_FIRST.exec(text0))) { target = m[1].toLowerCase(); body = m[2]; }
-    else if ((m = ML_DESPEJA.exec(text0))) { target = m[1].toLowerCase(); body = m[2]; }
+    else if ((m = ML_DESPEJA.exec(text0))) { target = m[1].toLowerCase(); body = m[2]; oneLetter = true; }
+    else if ((m = ML_FIND.exec(text0))) { target = m[1].toLowerCase(); body = m[2]; oneLetter = findOnly = true; }
     else if ((m = ML_FOR_LAST.exec(text0))) { target = m[2].toLowerCase(); body = m[1]; }
     else if ((m = ML_WRITE.exec(text0))) { body = m[2]; write = true; }
     else if ((m = ML_GRAPH.exec(text0))) { body = m[1]; graph = true; }
@@ -5135,6 +6105,13 @@
     // words still left between the letters ("Solve for w in a rectangle: A = lw"): not read, so never guessed
     if (/[a-z]\s+[a-z\d(]/.test(s.replace(/\s(?:and|or)\s/g, ' + '))) return null;
     var joined = mlJoin(s), L = parseNormalized(joined);
+    // "Despeja x en 2x + 3 = 11" (or "Halla x: …"): the named letter is the only one, so it is a plain Solve problem
+    if (oneLetter && !L.error && L.kind === 'statement' && L.vars.length === 1 && L.vars[0] === target) {
+      var PS = analyzeProblem('Solve ' + body);
+      if (PS && PS.ok) PS.raw = raw;
+      return PS && PS.ok ? PS : null;
+    }
+    if (findOnly) return null;
     if (L.error || L.kind !== 'statement' || L.special || hasNeq(L) || L.parts.length !== 1 || L.parts[0].ops.length !== 1) return null;
     if (L.vars.length < 2) return null;
     var clash = mlCaseClash(body);
@@ -6029,7 +7006,7 @@
     return { frac: clFrac(num, den), block: block, pre: pre, whole: whole };
   }
   function clTokens(text) {
-    var s = normalizeSymbols(String(text)).replace(/\bpi\b/gi, 'π').replace(/\bsqrt\b/gi, '√').replace(/\s+/g, ' ');
+    var s = normalizeSymbols(String(text)).replace(DIV_FRAC, divFrac).replace(/\bpi\b/gi, 'π').replace(/\bsqrt\b/gi, '√').replace(/\s+/g, ' ');
     var out = [], i = 0, m;
     while (i < s.length) {
       var ch = s.charAt(i), rest = s.slice(i);
@@ -6834,10 +7811,10 @@
   // standard deviation, extension 13, rounds the same way).
   var RD_PLACE_EN = '(thousandths?|hundredths?|tenths?|whole(?:\\s+numbers?)?|integers?|units?|ones?|tens?|hundreds?|thousands?|cents?|penny|dollars?|\\d*\\.?\\d+)(?![a-z0-9])';
   var RD_DP_EN = '(one|two|three|four|1|2|3|4)\\s+decimal\\s+places?';
-  var RD_PLACE_ES = '(mil[eé]sim[ao]s?|cent[eé]sim[ao]s?|d[eé]cim[ao]s?|(?:n[uú]mero\\s+)?entero|unidad|decena|centena|millar|centavo|d[oó]lar|\\d*\\.?\\d+)(?![a-záéíóúñ0-9])';
+  var RD_PLACE_ES = '(mil[eé]sim[ao]s?|cent[eé]sim[ao]s?|d[eé]cim[ao]s?|(?:n[uú]mero\\s+)?enteros?|unidad(?:es)?|decenas?|centenas?|millar(?:es)?|centavos?|d[oó]lar(?:es)?|\\d*\\.?\\d+)(?![a-záéíóúñ0-9])';
   var RD_DP_ES = '(uno|una|un|dos|tres|cuatro|1|2|3|4)\\s+(?:lugares\\s+|cifras\\s+)?decimal(?:es)?';
-  var RD_TO_EN = '(?:correct\\s+)?to\\s+(?:the\\s+nearest\\s+' + RD_PLACE_EN + '(?:\\s+of\\s+an?\\s+[a-z]+)?|' + RD_DP_EN + ')';
-  var RD_TO_ES = '(?:(?:a\\s+la|al)\\s+' + RD_PLACE_ES + '(?:\\s+m[aá]s\\s+cercan[oa])?|(?:con|a)\\s+' + RD_DP_ES + ')';
+  var RD_TO_EN = '(?:correct\\s+)?to\\s+(?:(?:the\\s+nearest\\s+|(?=(?:thousandths|hundredths|tenths)(?![a-z0-9])))' + RD_PLACE_EN + '(?:\\s+of\\s+an?\\s+[a-z]+)?|' + RD_DP_EN + ')';
+  var RD_TO_ES = '(?:(?:(?:a\\s+la|al)\\s+|a\\s+l[ao]s\\s+(?![0-9.]))' + RD_PLACE_ES + '(?:\\s+m[aá]s\\s+cercan[oa])?|(?:con|a)\\s+' + RD_DP_ES + ')';
   var RD_TAIL_EN = new RegExp('(?:[.,;:]\\s*|\\s+)\\(?\\s*(?:(?:and\\s+)?(?:then\\s+)?(?:round(?:ed|ing)?|give|write|express)(?:\\s+(?:your|each|the|all|both|every|its)?\\s*(?:final\\s+)?(?:answers?|results?|values?|solutions?|roots?|it|them))?(?:\\s+(?:correct|rounded))?\\s+)?' + RD_TO_EN + '(?:\\s+if\\s+necessary)?\\s*\\)?\\s*[.!?]?\\s*$', 'i');
   var RD_TAIL_ES = new RegExp('(?:[.,;:]\\s*|\\s+)\\(?\\s*(?:(?:y\\s+)?(?:redonde(?:a|ar|ando|ado|ada|en|e)|da|escribe|expresa)(?:\\s+(?:tu|tus|cada|la|las|el|los|ambas|ambos|su|sus)?\\s*(?:respuestas?|resultados?|valores?|soluciones|soluci[oó]n|ra[ií]ces|ra[ií]z))?(?:\\s+redondead[oa]s?)?\\s+)?' + RD_TO_ES + '(?:\\s+si\\s+es\\s+necesario)?\\s*\\)?\\s*[.!?]?\\s*$', 'i');
   var RD_WHOLE = new RegExp('^\\s*(round|redondea|redondear)\\s+(.+?)\\s+(?:' + RD_TO_EN + '|' + RD_TO_ES + ')\\s*[.!]?\\s*$', 'i');
@@ -6862,6 +7839,9 @@
     if (/^\d*\.?\d+$/.test(w)) { var x = Number(w); return x > 0 && isFinite(x) ? x : null; }
     if (RD_WORD[w] != null) return RD_WORD[w];
     var s = w.replace(/s$/, '');
+    if (RD_WORD[s] != null) return RD_WORD[s];
+    // the Spanish plurals in -es: unidades, millares, dólares
+    s = w.replace(/es$/, '');
     return RD_WORD[s] != null ? RD_WORD[s] : null;
   }
   // the first two non-empty groups after `from` of a match: the place word and the decimal-place count
@@ -6974,7 +7954,9 @@
   var RD_NUM = /^([+-]?)\s*(±?)\s*(\d+(?:\.\d*)?|\.\d+)$/;
   // the values of a final line written as rounded numbers: "0.83", "x = 0.56 or x = -3.56", "x = ±2.24", "s = 2.55",
   // "2.5/3 = 0.83" (a number-only problem: the left side must be the exact value). null when it isn't that shape.
-  function rdLineValues(text, P, E) {
+  // last: the line is the last one, where a solve's bare "3.33" or "±5.92" is its answer, as the exact check reads it
+  // (judgeStatementLine, pmAnswer).
+  function rdLineValues(text, P, E, last) {
     if (P.kind === 'func') {
       // "f(10) = 671.96" / "671.96" for find f(10); "x = 3.67" for solve f(x) = 9
       var T = rdTarget(P), s0 = rdReadable(text);
@@ -6983,7 +7965,7 @@
         var hm = new RegExp('^\\s*' + P.ask.name + '\\s*\\(\\s*([^()]+?)\\s*\\)\\s*=(?!=)\\s*', 'i').exec(s0);
         if (hm) { var an = fnNumber(hm[1]); if (!an || !near(an.value, P.ask.arg.value, 1e-9)) return null; s0 = s0.slice(hm[0].length); }
       }
-      return rdLineValues(s0, T, E);
+      return rdLineValues(s0, T, E, last);
     }
     var t = normalize(rdReadable(text));
     if (!t) return null;
@@ -7003,7 +7985,7 @@
         if (lx.error || lx.vars.length || !near(evalAt(lx, 0), E[0], 1e-7)) return null;
         rhs = m[2];
       } else {
-        if (P.kind === 'statement' && !letter) return null;   // a solve's answer names its letter first
+        if (P.kind === 'statement' && !letter) { if (!last) return null; letter = v; }   // a solve's answer names its letter first, except a bare answer on the last line
         rhs = p;
       }
       if (P.kind === 'statement' && letter !== v) return null;
@@ -7062,7 +8044,10 @@
   function checkRounded(P, lineTexts, opts) {
     var RD = P.round, word = !!(opts && opts.word), T = rdTarget(P) || P;
     var texts = lineTexts.map(rdReadable);
-    var R = check(RD.base, texts, opts);
+    var ro = { rounded: true };
+    for (var ok in (opts || {})) if (Object.prototype.hasOwnProperty.call(opts, ok)) ro[ok] = opts[ok];
+    ro.rounded = true;
+    var R = check(RD.base, texts, ro);
     if (!R.ok) return R;
     R.problem = P;
     R.lines.forEach(function (r, i) { r.raw = lineTexts[i]; });
@@ -7079,7 +8064,7 @@
       var verdicts = [], chain = true, j;
       for (j = stop; j <= lastIdx && chain; j++) {
         if (!normalize(texts[j])) { verdicts[j] = null; continue; }
-        var W = rdLineValues(texts[j], P, E), vd = rdVerdict(W, E, RD.place);
+        var W = rdLineValues(texts[j], P, E, j === lastIdx), vd = rdVerdict(W, E, RD.place);
         if (vd === 'within' && RD.required && j === lastIdx && !rdExact(W, E, RD.place)) vd = 'rounding';
         if (vd === 'within' || (vd === 'rounding' && j === lastIdx)) verdicts[j] = vd; else chain = false;
       }
@@ -7139,8 +8124,15 @@
     var E = roundTargets(P);
     if (!E) return null;
     var own = (normalize(P.raw) || '').match(/\d*\.?\d+/g) || [];
+    // review fix 6-6: a decimal comma or trailing zeros ("3,3", "3.30") made plain, and the value to one or two more
+    // places than asked ("3.33", "3.333": the answer before its last rounding)
+    var texts = answerSpellings(t, false, false);
     for (var i = 0; i < E.length; i++) {
       var f = rdForm(Math.abs(E[i]), P.round.place), forms = [f];
+      [10, 100].forEach(function (d) {
+        var mf = rdForm(Math.abs(E[i]), Number((P.round.place / d).toPrecision(1)));
+        if (mf.indexOf('.') >= 0 && forms.indexOf(mf) < 0) forms.push(mf);
+      });
       if (f.indexOf('.') >= 0) { var g = f.replace(/0+$/, '').replace(/\.$/, ''); if (forms.indexOf(g) < 0 && g !== '0') forms.push(g); }
       for (var z = forms.length - 1; z >= 0; z--) if (/^0\.\d/.test(forms[z]) && forms.indexOf(forms[z].slice(1)) < 0) forms.push(forms[z].slice(1));
       for (var k = 0; k < forms.length; k++) {
@@ -7148,7 +8140,7 @@
         if (own.indexOf(forms[k]) >= 0) continue;
         var re = forms[k].indexOf('.') >= 0 ? new RegExp('(?:^|[^0-9./a-z])' + e + tail) :
           new RegExp('(?:=|≈|\\b(?:about|around|approximately|roughly|nearly|close to|near|is|are|be|was|equals?|gives?|gets?|makes?|to|aproximadamente|cerca de|m[aá]s o menos|alrededor de|es|son|sea|da|igual a|a))\\s*-?\\s*' + e + tail);
-        if (re.test(t)) return { value: E[i], form: forms[k] };
+        for (var ti = 0; ti < texts.length; ti++) if (re.test(texts[ti])) return { value: E[i], form: forms[k] };
       }
     }
     return null;
@@ -7192,6 +8184,8 @@
   MESSAGES['problem-data-config'] ='This page can’t check data problems.';
   MESSAGES['err-data-line'] = 'Write a line like median = 8, or a calculation like 3 + 5 = 8.';
   MESSAGES['dl-why-center'] = 'Line {n} gives a center that does not fit the data. Put the values in order and work it out again.';
+  MESSAGES['dl-why-mean'] = 'Line {n} gives a mean that does not fit the data. Add every value, then divide by how many values there are.';
+  MESSAGES['dl-why-median'] = 'Line {n} gives a median that does not fit the data. Find the middle of the values in order, and if two share the middle, use the number halfway between them.';
   MESSAGES['dl-why-spread'] = 'Line {n} gives a value that does not fit the ordered data. Check which values you used.';
   MESSAGES['dl-why-sd'] = 'Line {n} gives a standard deviation that does not fit the data. Check which one the problem asks for, and each step.';
   MESSAGES['dl-why-r'] = 'Line {n} gives an r that does not fit the points. Check how you entered the points.';
@@ -7679,6 +8673,12 @@
     if (label === 'count') return asks.indexOf('count') >= 0 ? 'count' : null;
     return asks.indexOf(label) >= 0 ? label : null;
   }
+  // the sentence for a center that does not fit: order matters for a median read off the unsorted list and for a mode
+  function dlWhyKey(stat, tags) {
+    if (stat === 'mean') return 'dl-why-mean';
+    if (stat === 'median' && (tags || []).indexOf('median-unsorted') < 0) return 'dl-why-median';
+    return 'dl-why-' + (DL_GROUP[stat] || 'value');
+  }
   var DL_GROUP = { mean: 'center', median: 'center', mode: 'center', range: 'spread', min: 'spread', max: 'spread', q1: 'spread', q3: 'spread', iqr: 'spread', s: 'sd', sigma: 'sd', sd: 'sd', svar: 'sd', pvar: 'sd', var: 'sd', r: 'r', count: 'count' };
   // the named slips for a value w given for a statistic
   function dlSlips(P, stat, w) {
@@ -7727,7 +8727,7 @@
       if (c.links && !chainTrue(c.links, c.rels)) return wrong('false-arithmetic', null, []);
     }
     if (c.type === 'label') {
-      var ask = dlAskOf(P, c.label), group = DL_GROUP[c.label] || 'value';
+      var ask = dlAskOf(P, c.label);
       if (c.label === 'mode') {
         var got = c.none ? [] : c.set ? c.set : [c.links[c.links.length - 1].value];
         if (!c.none && !c.set && c.links.length > 1) got = [c.links[c.links.length - 1].value];
@@ -7760,7 +8760,7 @@
       var tags = dlSlips(P, c.label === 'sd' ? (ask || 's') : c.label, lk.value);
       // a named slip (the other standard deviation, say) wins over "rounded to another place"
       if (rounding && !tags.length) return wrong('rounding', null, ['rounding-place']);
-      return wrong('data-value', 'dl-why-' + group, tags);
+      return wrong('data-value', dlWhyKey(c.label, tags), tags);
     }
     if (c.type === 'list' || c.type === 'half') {
       if (!D.values) return wrong('data-list', 'dl-why-list', []);
@@ -7832,7 +8832,8 @@
     // the number of values is on the way to a mean as a bare number, not as the end of a calculation ("20 / 5 = 4")
     if (c.type === 'chain') sup = sup.filter(function (v) { return !near(v, D.n, 1e-9) || near(v, st.sum, 1e-9); });
     for (i = 0; i < sup.length; i++) if (near(w.value, sup[i], 1e-9)) return res;
-    return wrong('data-value', single ? 'dl-why-' + (DL_GROUP[single] || 'value') : 'dl-why-value', single ? dlSlips(P, single, w.value) : []);
+    var stags = single ? dlSlips(P, single, w.value) : [];
+    return wrong('data-value', single ? dlWhyKey(single, stags) : 'dl-why-value', stags);
   }
   function checkData(P, lineTexts) {
     var D = P.data, lines = [], firstWrong = -1, firstUnreadable = -1, lastOkIndex = -1, stopped = false, nonEmpty = 0, lastIdx = -1, i;
@@ -7948,6 +8949,20 @@
         var e = escRe(forms[k]);
         if (own.indexOf(forms[k]) < 0) { if (new RegExp('(?:^|[^0-9./a-z])' + e + tail).test(t)) return { value: v, form: forms[k] }; }
         else if (new RegExp('(?:=|≈|\\b(?:is|are|equals?|be|es|son|sea|igual a)\\s+)(?:about\\s+|aproximadamente\\s+)?-?' + e + tail).test(t)) return { value: v, form: forms[k] };
+      }
+      // review fix 6-6: other spellings ("five" after a verb, "5.0", "5,5"), a label and a colon ("median: 5"), and
+      // "5 is in the middle"
+      var said = numberSaid(t, forms, own);
+      if (said) return { value: v, form: said };
+      var texts = answerSpellings(t, true, false);
+      for (k = 0; k < forms.length; k++) {
+        e = escRe(forms[k]);
+        if (statedIn(texts, [
+          new RegExp('\\b(?:answer|respuesta|result|resultado|median|mediana|mean|media|average|promedio|mode|moda|range|rango|' +
+            'iqr|q1|q3|minimum|maximum|m[ií]nimo|m[aá]ximo)\\s*[:=]\\s*(?:about\\s+|aproximadamente\\s+)?-?' + e + tail, 'g'),
+          new RegExp('(?:^|[^0-9./a-z])' + e + '\\s+(?:is|es|est[aá]|sits|lies|queda)\\s+(?:right\\s+|justo\\s+)?' +
+            '(?:in\\s+the\\s+(?:middle|center|centre)|en\\s+(?:el\\s+)?(?:medio|centro)|the\\s+middle|el\\s+del\\s+medio)', 'g')
+        ])) return { value: v, form: forms[k] };
       }
     }
     if (D.asks.indexOf('mode') >= 0 && !D.answers.mode.length && /\bno mode\b|\bno (?:hay|tiene) moda\b|\bsin moda\b|\bninguna moda\b/.test(dlFlat(t))) return { form: 'no mode' };
@@ -8306,11 +9321,24 @@
         else { j = { status: 'ok' }; if (pr.x !== undefined) gotPoint = true; if (pr.word) gotWord = true; }
       } else {
         // x = …, y = … (h = …, k = …) with a number expression: one coordinate at a time
-        var st = vfStrip(raw, P), L1 = parseLine(norm0), coord = null, lin = null, call = vpCall(raw, P);
+        // the formula's head ("x = −b/2a = 4/2 = 2", "x = −b/(2a) = …") is taken off, as the graph checker does
+        var normC = norm0, fh = /^\s*([a-z])\s*=\s*-\s*b\s*\/\s*(?:\(\s*2\s*\*?\s*a\s*\)|2\s*\*?\s*a)\s*=(?!=)/i.exec(norm0);
+        if (fh && v !== 'a' && v !== 'b' && (fh[1].toLowerCase() === v || fh[1].toLowerCase() === 'h')) normC = fh[1] + ' =' + norm0.slice(fh[0].length);
+        var st = vfStrip(raw, P), L1 = parseLine(normC), coord = null, lin = null, call = vpCall(raw, P), chainFalse = false;
         if (!L1.error && L1.kind === 'statement' && !L1.special && L1.parts.length === 1 && L1.parts[0].sides.length === 2 && isEquationOnly(L1)) {
           var s0 = L1.parts[0].sides[0], s1 = L1.parts[0].sides[1];
           if (s0.node.isSymbolNode && !s1.vars.length) coord = { letter: s0.node.name, val: evalAt(s1, 0), plain: isSimpleNumber(s1.node) };
           else if (s1.node.isSymbolNode && !s0.vars.length) coord = { letter: s1.node.name, val: evalAt(s0, 0), plain: isSimpleNumber(s0.node) };
+        }
+        // one coordinate as a chain of numbers ("x = 4/2 = 2"): every link equal names the last one, a false link is
+        // false arithmetic
+        if (!coord && !L1.error && L1.kind === 'statement' && !L1.special && L1.parts.length === 1 && L1.parts[0].sides.length > 2 && isEquationOnly(L1) &&
+            L1.parts[0].sides[0].node.isSymbolNode && L1.parts[0].sides.slice(1).every(function (sd) { return !sd.vars.length; })) {
+          var cs = L1.parts[0].sides, cl = cs[0].node.name, cv = cs.slice(1).map(function (sd) { return evalAt(sd, 0); });
+          if ([v, 'h', y, 'k'].indexOf(cl) >= 0 && cv.every(isFinite)) {
+            if (cv.some(function (z) { return !near(z, cv[0], 1e-9); })) chainFalse = true;
+            else coord = { letter: cl, val: cv[cv.length - 1], plain: isSimpleNumber(cs[cs.length - 1].node) };
+          }
         }
         // an equation in x alone of the first degree ("x − 3 = 0": the x that makes the parentheses zero) names x
         if (!coord && !L1.error && L1.kind === 'statement' && !L1.special && L1.parts.length === 1 && L1.parts[0].sides.length === 2 && isEquationOnly(L1) &&
@@ -8322,7 +9350,10 @@
             if (!hi && !near(d1, 0, 1e-12)) lin = cleanNum(-d0 / d1);
           }
         }
-        if (call) {
+        if (chainFalse) {
+          r.normalized = norm0;
+          j = { status: 'wrong', reason: 'false-arithmetic', diag: { tags: [], facts: {} } };
+        } else if (call) {
           // f(3) = 9 − 18 + 5: the function's value at a number (at h it is the vertex's y)
           r.normalized = norm0;
           if (near(call.arg, P.h, 1e-9)) {
@@ -8620,6 +9651,8 @@
   function ewRuleForm(node) {
     var n = strip(node);
     if (n.isOperatorNode && n.fn === 'unaryMinus') n = strip(n.args[0]);
+    // the term before over a number (a_(n-1)/2, or a_(n-1) · 1/2 read as (q·1)/2): the fraction is the one number
+    if (n.isOperatorNode && n.fn === 'divide' && isSimpleNumber(strip(n.args[1]))) return ewRuleForm(n.args[0]);
     var fs = ewFactors(n, []), qs = 0, nums = 0;
     for (var i = 0; i < fs.length; i++) {
       if (fs[i].isSymbolNode && fs[i].name === 'q') qs++;
@@ -9548,18 +10581,30 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       .replace(/[¿¡]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   // |…| → abs(…): a bar opens after the start, an operator, "(" or "=", and closes otherwise
-  function grBars(s) {
+  function grBars(s) { return barsCore(s).t; }
+  // |…| -> abs(…): a bar opens after the start, an operator, "(" or "=" and closes otherwise. src[k] is the index of
+  // the typed character that output character k comes from (every piece of "abs(" from its bar), for normalizeMap.
+  function barsCore(s) {
     s = String(s == null ? '' : s);
-    if (s.indexOf('|') < 0) return s;
-    var out = '', depth = 0;
+    var out = '', src = [], depth = 0, k;
+    if (s.indexOf('|') < 0) { for (k = 0; k < s.length; k++) src.push(k); return { t: s, src: src }; }
     for (var i = 0; i < s.length; i++) {
-      var ch = s.charAt(i);
-      if (ch !== '|') { out += ch; continue; }
-      var before = out.replace(/\s+$/, ''), last = before.charAt(before.length - 1);
-      var opens = depth === 0 || !before || /[+\-−*\/^(=<>,·×÷]/.test(last);
-      if (opens && !(depth > 0 && /[\w)\]]/.test(last))) { out += (before && /[\w)\]]/.test(last) ? '*' : '') + 'abs('; depth++; } else { out += ')'; depth--; }
+      var ch = s.charAt(i), piece;
+      if (ch !== '|') piece = ch;
+      else {
+        var before = out.replace(/\s+$/, ''), last = before.charAt(before.length - 1);
+        var opens = depth === 0 || !before || /[+\-−*\/^(=<>,·×÷]/.test(last);
+        if (opens && !(depth > 0 && /[\w)\]]/.test(last))) { piece = (before && /[\w)\]]/.test(last) ? '*' : '') + 'abs('; depth++; } else { piece = ')'; depth--; }
+      }
+      out += piece;
+      for (k = 0; k < piece.length; k++) src.push(i);
     }
-    return out;
+    return { t: out, src: src };
+  }
+  function mapBars(st) {
+    var b = barsCore(st.t), nf = [], nt = [];
+    for (var k = 0; k < b.src.length; k++) { nf.push(st.from[b.src[k]]); nt.push(st.to[b.src[k]]); }
+    return { t: b.t, from: nf, to: nt };
   }
   // a number written with no letter ("−3", "1/2", "2.5", "√2"), or null
   function grNum(text) {
@@ -11789,7 +12834,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       if (firstWrong >= 0 || firstUnreadable >= 0) continue;
       r.normalized = grFlat(raw);
       var j = null;
-      try { j = judge(P, st, P.round ? rdReadable(raw) : String(raw)); } catch (e) { j = null; }
+      // a trailing period, comma or check mark is dropped, as normalize() drops it on every other kind
+      var gt = String(raw).replace(/[✓✔✗✘☑☒]/g, ' ').replace(/[.,;:\s]+$/, '');
+      try { j = judge(P, st, P.round ? rdReadable(gt) : gt); } catch (e) { j = null; }
       if (!j) j = grUnread(P);
       if (j.status === 'side') { r.status = 'side'; r.note = j.note || 'side calculation'; continue; }
       if (j.status === 'ok') { r.status = 'ok'; r.prevIndex = lastOkIndex; lastOkIndex = i; continue; }

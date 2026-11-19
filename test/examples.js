@@ -443,6 +443,39 @@ let clProblems = 0, clPicked = 0;
   console.log(`  Spanish page: ${shown} problem texts (${templ} "What's next?" template examples) shown in Spanish and read the same`);
 }
 
+// ---------------------------------------------------------------------------- review 2-3: the example shows the slip's move
+// When preferSkill puts the problem's own skill first, the page (exampleFor in src/app.js) takes only an example of it
+// that shows the slip's home move (pick's opts.shows: one of the home skill's moves, from a line with a negative for a
+// home skill about negatives); when none does, the home skill's own example. The same rule, worked here.
+{
+  const pre = Object.fromEntries(SKILLS.filter((s) => (s.prerequisites || []).length).map((s) => [s.id, s.prerequisites]));
+  const movesOf = Object.fromEntries(SKILLS.map((s) => [s.id, s.moves || []]));
+  const pageExample = (text, lines) => {
+    const P = S.analyzeProblem(text), r = S.check(text, lines), mid = D.pickMistake(r), home = D.skillOfMistake(mid);
+    const own = D.skillsFor(text, S, { prereqs: pre })[0], skills = [home, own];
+    let order = X.preferSkill(skills, own, pre);
+    if (order[0] !== home) {
+      const pk = X.pick([order[0]], P, { level: 'typical', shows: { moves: movesOf[home], negative: /negative/.test(home) } });
+      if (pk) return { mid, home, pk, ex: pk.items[pk.at] };
+      order = skills;
+    }
+    const pk = X.pick(order, P, { level: 'typical' });
+    return { mid, home, pk, ex: pk && pk.items[pk.at] };
+  };
+  const a = pageExample('Solve −3(x − 4) + 2x = 10', ['−3x − 12 + 2x = 10']);
+  ok(a.mid === 'distribute-negative' && a.ex && /[−-]\s*\d*\s*\(/.test(a.ex.problem) && a.ex.problem !== 'Solve 2(3x − 4) = 10',
+    `review 2-3: a negative-distribution slip on Solve −3(x − 4) + 2x = 10 gets an example with a negative times a group (${a.mid}: ${a.ex && a.ex.problem})`);
+  const b = pageExample('Solve 4(x − 1) − 2(x + 3) = 0', ['4x − 4 − 2x + 6 = 0']);
+  ok(b.ex && /[−-]\s*\d*\s*\(/.test(b.ex.problem), `review 2-3: the same on Solve 4(x − 1) − 2(x + 3) = 0 (${b.mid}: ${b.ex && b.ex.problem})`);
+  const c = pageExample('Solve 0.5(6x + 8) = 2x + 9', ['3x + 8 = 2x + 9']);
+  ok(c.ex && c.ex.steps.some((st) => st.move === 'distribute') && c.ex.problem !== 'Solve x/3 + 2 = 5',
+    `review 2-3: a partial-distribution slip on Solve 0.5(6x + 8) = 2x + 9 gets an example that distributes (${c.mid}: ${c.ex && c.ex.problem})`);
+  ok(X.showsMove({ problem: 'Solve 5 − 2(x + 1) = 11', steps: [{ line: '5 − 2x − 2 = 11', move: 'distribute' }] }, { moves: ['distribute'], negative: true }) &&
+    !X.showsMove({ problem: 'Solve 2(3x − 4) = 10', steps: [{ line: '6x − 8 = 10', move: 'distribute' }] }, { moves: ['distribute'], negative: true }) &&
+    X.showsMove({ problem: 'Solve 2(3x − 4) = 10', steps: [{ line: '6x − 8 = 10', move: 'distribute' }] }, { moves: ['distribute'] }) &&
+    !X.showsMove({ problem: 'Solve x/3 + 2 = 5', steps: [{ line: 'x/3 = 3', move: 'undo-add-sub' }] }, { moves: ['distribute'] }), 'review 2-3: showsMove reads the moves and, for a negative, a minus right before a group');
+}
+
 // ---------------------------------------------------------------------------- strings and code
 Object.keys(T.en).filter((k) => /^exm-/.test(k)).forEach((k) => {
   ok(!!T.es[k], `${k} in Spanish`);

@@ -11,12 +11,16 @@
 const S = require('../src/engine.js');
 const D = require('../src/problems.js');
 const W = require('../data/warmups.json');
+const ST = require('../src/steps.js');
 
 let checks = 0;
 const fails = [];
 function ok(cond, what) { checks++; if (!cond) fails.push(what); return !!cond; }
 const ids = Object.keys(W).filter((k) => k !== '_about');
 const bank = new Set(D.problems.map((p) => S.normalize(p.target || p.text)));
+// the bank and pool problems as src/steps.js reads them: a question that is one of them with its terms in another
+// order ("Simplify 1/4 + 1/2" for "Simplify 1/2 + 1/4") is the same problem, and its shown answer would be the student's
+const bankRead = D.problems.map((p) => ({ id: p.id, P: ST.readProblem(p.target || p.text) }));
 let items = 0;
 
 D.mistakes.forEach((m) => ok(ids.includes(m.id), `${m.id}: has warm-up questions`));
@@ -44,6 +48,8 @@ ids.forEach((id) => {
     const P = S.analyzeProblem(text);
     if (!ok(P.ok, `${where}: reads (${P.messageKey})`)) return;
     ok(!bank.has(S.normalize(text)), `${where}: not a practice problem of the bank`);
+    const RP = ST.readProblem(text), same = bankRead.filter((b) => ST.sameProblem(RP, b.P)).map((b) => b.id);
+    ok(!same.length, `${where}: not the same problem as a bank or pool problem (${same.join(', ')})`);
     ok(!!item.story === !!item.check, `${where}: a story comes with its check equation`);
     const ans = answerFor(P, item), r = S.check(text, [ans], item.story ? { word: true } : undefined);
     if (item.story) ok(r.ok && r.firstWrong < 0 && r.firstUnreadable < 0 && r.modelIndex === 0, `${where}: its own equation checks out (${r.state})`);

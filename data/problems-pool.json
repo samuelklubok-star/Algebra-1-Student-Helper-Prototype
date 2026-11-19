@@ -3796,7 +3796,7 @@
    ],
    "mistake": "combine-unlike",
    "plant": 1,
-   "named": "other"
+   "named": "combine-unlike"
   },
   {
    "id": "pool-lin-combine-first-2",
@@ -3910,7 +3910,7 @@
    ],
    "mistake": "combine-unlike",
    "plant": 0,
-   "named": "other"
+   "named": "combine-unlike"
   },
   {
    "id": "pool-lin-combine-first-7",
@@ -3937,7 +3937,7 @@
    ],
    "mistake": "combine-unlike",
    "plant": 1,
-   "named": "other"
+   "named": "combine-unlike"
   },
   {
    "id": "pool-lin-combine-first-8",
@@ -6210,7 +6210,7 @@
    ],
    "mistake": "one-side-only",
    "plant": 1,
-   "named": "other"
+   "named": "one-side-only"
   },
   {
    "id": "pool-lin-ineq-compound-2",
@@ -6229,7 +6229,7 @@
    ],
    "mistake": "one-side-only",
    "plant": 0,
-   "named": "other"
+   "named": "one-side-only"
   },
   {
    "id": "pool-lin-ineq-compound-3",
@@ -6248,7 +6248,7 @@
    ],
    "mistake": "one-side-only",
    "plant": 0,
-   "named": "other"
+   "named": "one-side-only"
   },
   {
    "id": "pool-lin-ineq-compound-4",
@@ -6296,7 +6296,7 @@
    ],
    "mistake": "one-side-only",
    "plant": 1,
-   "named": "other"
+   "named": "divide-one-term"
   },
   {
    "id": "pool-lin-ineq-compound-6",
@@ -6317,7 +6317,7 @@
    ],
    "mistake": "one-side-only",
    "plant": 1,
-   "named": "other"
+   "named": "divide-one-term"
   },
   {
    "id": "pool-lin-ineq-compound-7",
@@ -13793,18 +13793,18 @@
    ],
    "title": "Savings after some years",
    "titleEs": "Ahorros después de unos años",
-   "story": "An account starts with $60 and grows by the factor 1.5 each year: y = 60(1.5)^t. How much is in it after 3 years?",
-   "storyEs": "Una cuenta empieza con $60 y crece por el factor 1.5 cada año: y = 60(1.5)^t. ¿Cuánto hay después de 3 años?",
-   "target": "Evaluate 60(1.5)^t for t = 3",
+   "story": "An account starts with $250 and grows by the factor 1.1 each year: y = 250(1.1)^t. How much is in it after 2 years?",
+   "storyEs": "Una cuenta empieza con $250 y crece por el factor 1.1 cada año: y = 250(1.1)^t. ¿Cuánto hay después de 2 años?",
+   "target": "Evaluate 250(1.1)^t for t = 2",
    "sample": [
-    "60(1.5)³",
-    "60(4.5)",
-    "270"
+    "250(1.1)²",
+    "250(2.2)",
+    "550"
    ],
    "solution": [
-    "60(1.5)³",
-    "60(3.375)",
-    "202.5"
+    "250(1.1)²",
+    "250(1.21)",
+    "302.5"
    ],
    "mistake": "add-vs-multiply",
    "plant": 1,
@@ -13812,48 +13812,44 @@
   },
   {
    "id": "pool-exp-evaluate-2",
-   "topic": "exponential",
+   "topic": "number",
    "level": 1,
    "pool": true,
    "skills": [
     "exp-evaluate"
    ],
-   "text": "Evaluate 800(0.9)^t for t = 3",
+   "text": "Simplify 900(0.9)²",
    "sample": [
-    "800(0.9)³",
-    "720³",
-    "373248000"
+    "810²",
+    "656100"
    ],
    "solution": [
-    "800(0.9)³",
-    "800(0.729)",
-    "583.2"
+    "900(0.81)",
+    "729"
    ],
    "mistake": "arithmetic",
-   "plant": 1,
+   "plant": 0,
    "named": "arithmetic"
   },
   {
    "id": "pool-exp-evaluate-3",
-   "topic": "exponential",
+   "topic": "number",
    "level": 1,
    "pool": true,
    "skills": [
     "exp-evaluate"
    ],
-   "text": "Evaluate 120(0.5)^t for t = 2",
+   "text": "Simplify 250(1.1)²",
    "sample": [
-    "120(0.5)²",
-    "60²",
-    "3600"
+    "275²",
+    "75625"
    ],
    "solution": [
-    "120(0.5)²",
-    "120(0.25)",
-    "30"
+    "250(1.21)",
+    "302.5"
    ],
    "mistake": "arithmetic",
-   "plant": 1,
+   "plant": 0,
    "named": "arithmetic"
   },
   {
@@ -13866,18 +13862,18 @@
    ],
    "title": "A phone loses value",
    "titleEs": "Un teléfono pierde valor",
-   "story": "A phone worth $640 keeps 0.5 of its value each year: y = 640(0.5)^t. What is it worth after 3 years?",
-   "storyEs": "Un teléfono que vale $640 conserva 0.5 de su valor cada año: y = 640(0.5)^t. ¿Cuánto vale después de 3 años?",
-   "target": "Evaluate 640(0.5)^t for t = 3",
+   "story": "A phone worth $900 keeps 0.9 of its value each year: y = 900(0.9)^t. What is it worth after 2 years?",
+   "storyEs": "Un teléfono que vale $900 conserva 0.9 de su valor cada año: y = 900(0.9)^t. ¿Cuánto vale después de 2 años?",
+   "target": "Evaluate 900(0.9)^t for t = 2",
    "sample": [
-    "640(0.5)³",
-    "320³",
-    "32768000"
+    "900(0.9)²",
+    "810²",
+    "656100"
    ],
    "solution": [
-    "640(0.5)³",
-    "640(0.125)",
-    "80"
+    "900(0.9)²",
+    "900(0.81)",
+    "729"
    ],
    "mistake": "arithmetic",
    "plant": 1,
@@ -13891,57 +13887,7 @@
    "skills": [
     "exp-evaluate"
    ],
-   "text": "Evaluate 60(1.5)^x for x = 3",
-   "sample": [
-    "60(1.5)³",
-    "60(4.5)",
-    "270"
-   ],
-   "solution": [
-    "60(1.5)³",
-    "60(3.375)",
-    "202.5"
-   ],
-   "mistake": "add-vs-multiply",
-   "plant": 1,
-   "named": "arithmetic"
-  },
-  {
-   "id": "pool-exp-evaluate-6",
-   "topic": "exponential",
-   "level": 2,
-   "pool": true,
-   "skills": [
-    "exp-evaluate"
-   ],
-   "text": "Evaluate 500(1.2)^x for x = 2",
-   "sample": [
-    "500(1.2)²",
-    "500(2.4)",
-    "1200"
-   ],
-   "solution": [
-    "500(1.2)²",
-    "500(1.44)",
-    "720"
-   ],
-   "mistake": "add-vs-multiply",
-   "plant": 1,
-   "named": "arithmetic"
-  },
-  {
-   "id": "pool-exp-evaluate-7",
-   "topic": "word",
-   "level": 3,
-   "pool": true,
-   "skills": [
-    "exp-evaluate"
-   ],
-   "title": "Cells that multiply",
-   "titleEs": "Células que se multiplican",
-   "story": "A dish starts with 20 cells, and the number is multiplied by 3 every hour: y = 20(3)^h. How many cells are there after 3 hours?",
-   "storyEs": "Un plato empieza con 20 células, y el número se multiplica por 3 cada hora: y = 20(3)^h. ¿Cuántas células hay después de 3 horas?",
-   "target": "Evaluate 20(3)^h for h = 3",
+   "text": "Evaluate 20(3)^x for x = 3",
    "sample": [
     "20(3)³",
     "20(9)",
@@ -13957,45 +13903,99 @@
    "named": "arithmetic"
   },
   {
-   "id": "pool-exp-evaluate-8",
-   "topic": "number",
+   "id": "pool-exp-evaluate-6",
+   "topic": "exponential",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "exp-evaluate"
+   ],
+   "text": "Evaluate 640(0.5)^x for x = 3",
+   "sample": [
+    "640(0.5)³",
+    "640(1.5)",
+    "960"
+   ],
+   "solution": [
+    "640(0.5)³",
+    "640(0.125)",
+    "80"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-exp-evaluate-7",
+   "topic": "word",
    "level": 3,
    "pool": true,
    "skills": [
     "exp-evaluate"
    ],
-   "text": "Simplify 500(1.2)²",
+   "title": "Cells that multiply",
+   "titleEs": "Células que se multiplican",
+   "story": "A dish starts with 100 cells, and the number is multiplied by 2 every hour: y = 100(2)^h. How many cells are there after 5 hours?",
+   "storyEs": "Un plato empieza con 100 células, y el número se multiplica por 2 cada hora: y = 100(2)^h. ¿Cuántas células hay después de 5 horas?",
+   "target": "Evaluate 100(2)^h for h = 5",
    "sample": [
-    "600²",
-    "360000"
+    "100(2)⁵",
+    "100(10)",
+    "1000"
    ],
    "solution": [
-    "500(1.44)",
-    "720"
+    "100(2)⁵",
+    "100(32)",
+    "3200"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-exp-evaluate-8",
+   "topic": "exponential",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "exp-evaluate"
+   ],
+   "text": "Evaluate 640(0.5)^t for t = 3",
+   "sample": [
+    "640(0.5)³",
+    "320³",
+    "32768000"
+   ],
+   "solution": [
+    "640(0.5)³",
+    "640(0.125)",
+    "80"
    ],
    "mistake": "arithmetic",
-   "plant": 0,
+   "plant": 1,
    "named": "arithmetic"
   },
   {
    "id": "pool-exp-evaluate-9",
-   "topic": "number",
+   "topic": "exponential",
    "level": 3,
    "pool": true,
    "skills": [
     "exp-evaluate"
    ],
-   "text": "Simplify 200(0.75)²",
+   "text": "Evaluate 300(1.2)^t for t = 3",
    "sample": [
-    "150²",
-    "22500"
+    "300(1.2)³",
+    "360³",
+    "46656000"
    ],
    "solution": [
-    "200(0.5625)",
-    "112.5"
+    "300(1.2)³",
+    "300(1.728)",
+    "518.4"
    ],
    "mistake": "arithmetic",
-   "plant": 0,
+   "plant": 1,
    "named": "arithmetic"
   },
   {
@@ -17876,7 +17876,7 @@
    ],
    "mistake": "divide-one-term",
    "plant": 1,
-   "named": "other"
+   "named": "formula-denominator"
   },
   {
    "id": "pool-quad-formula-irrational-7",

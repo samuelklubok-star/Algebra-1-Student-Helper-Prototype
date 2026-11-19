@@ -72,7 +72,7 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 | `linf-write-equation` | linear-functions | 20 | 0 | 2 |
 | `linf-model` | linear-functions | 20 | 0 | 0 |
 | `exp-interpret-params` | exponential | 20 | 1 | 17 |
-| `exp-evaluate` | exponential | 20 | 0 | 6 |
+| `exp-evaluate` | exponential | 20 | 0 | 7 |
 | `exp-write-context` | exponential | 20 | 5 | 5 |
 | `exp-solve-table-graph` | exponential | 20 | 1 | 6 |
 | `seq-identify-type` | sequences | 20 | 4 | 3 |
@@ -606,7 +606,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - Dividing by a fraction is the same as multiplying by what?
   - In {n}, flip the second fraction upside down, then multiply.
   - undefined
-  - Dividir entre una fracción es lo mismo que multiplicar ¿por qué?
+  - Dividir entre una fracción es lo mismo que multiplicar por otra. ¿Por cuál?
   - En {n}, voltea la segunda fracción y luego multiplica.
 - `freq-vs-value` (Mixed up a data value with how many times it appears):
   - The mode is a data value, not a count. Which value shows up most often?
@@ -1189,17 +1189,17 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **exp-interpret-params**, harder: Simplify 1 + 3/100
   - 1 + 0.03 (percent-decimal: Divide the percent by 100 before you multiply. / Divide el porcentaje entre 100 antes de multiplicar.)
   - 1.03 (percent-decimal: Divide the percent by 100 before you multiply. / Divide el porcentaje entre 100 antes de multiplicar.)
-- **exp-evaluate**, easy: Evaluate 1000(0.8)^t for t = 2
-  - 1000(0.8)² (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 1000(0.64) (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
-  - 640 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
-- **exp-evaluate**, typical: Evaluate 1000(0.8)^x for x = 2
-  - 1000(0.8)² (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 1000(0.64) (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
-  - 640 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
-- **exp-evaluate**, harder: Simplify 40(1.5)²
-  - 40(2.25) (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
-  - 90 (multiply-signed: Multiply or divide numbers that may be negative. / Multiplica o divide números que pueden ser negativos.)
+- **exp-evaluate**, easy: Simplify 500(1.2)²
+  - 500(1.44) (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+  - 720 (multiply-signed: Multiply or divide numbers that may be negative. / Multiplica o divide números que pueden ser negativos.)
+- **exp-evaluate**, typical: Evaluate 900(0.9)^x for x = 2
+  - 900(0.9)² (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 900(0.81) (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+  - 729 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+- **exp-evaluate**, harder: Evaluate 50(2)^t for t = 4
+  - 50(2)⁴ (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 50(16) (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+  - 800 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
 - **exp-write-context**, easy: Solve 10(3)^d = 810
   - 3^d = 81 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
   - d = 4 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)

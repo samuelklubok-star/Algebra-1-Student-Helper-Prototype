@@ -3295,33 +3295,33 @@
   },
   {
    "skill": "exp-evaluate",
-   "text": "Evaluate 200(0.75)^t for t = 2",
-   "answer": "112.5",
-   "level": 1
-  },
-  {
-   "skill": "exp-evaluate",
-   "text": "Evaluate 900(0.9)^x for x = 2",
-   "answer": "729",
-   "level": 2
-  },
-  {
-   "skill": "exp-evaluate",
-   "text": "Simplify 20(3)³",
-   "answer": "540",
-   "level": 3
-  },
-  {
-   "skill": "exp-evaluate",
    "text": "Evaluate 250(1.1)^x for x = 2",
    "answer": "302.5",
    "level": 2
   },
   {
    "skill": "exp-evaluate",
-   "text": "Simplify 800(0.9)³",
+   "text": "Simplify 1000(0.8)²",
+   "answer": "640",
+   "level": 1
+  },
+  {
+   "skill": "exp-evaluate",
+   "text": "Evaluate 800(0.9)^t for t = 3",
    "answer": "583.2",
    "level": 3
+  },
+  {
+   "skill": "exp-evaluate",
+   "text": "Evaluate 40(1.5)^x for x = 2",
+   "answer": "90",
+   "level": 2
+  },
+  {
+   "skill": "exp-evaluate",
+   "text": "Simplify 200(0.75)²",
+   "answer": "112.5",
+   "level": 1
   },
   {
    "skill": "exp-evaluate",
@@ -3331,15 +3331,15 @@
   },
   {
    "skill": "exp-evaluate",
-   "text": "Simplify 1000(0.8)²",
-   "answer": "640",
-   "level": 3
+   "text": "Simplify 40(1.5)²",
+   "answer": "90",
+   "level": 1
   },
   {
    "skill": "exp-evaluate",
-   "text": "Evaluate 900(0.9)^t for t = 2",
-   "answer": "729",
-   "level": 1
+   "text": "Evaluate 60(1.5)^t for t = 3",
+   "answer": "202.5",
+   "level": 3
   },
   {
    "skill": "exp-write-context",

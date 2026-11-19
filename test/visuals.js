@@ -136,6 +136,9 @@ Object.keys(CASES).forEach((model) => {
   const sc4 = V.scene({ model: 'machine', line: '', problem: S.analyzeProblem('Evaluate 3x + 2 for x = 4') }, {});
   ok(sc4.ok && sc4.inLabel === '4' && sc4.rule === '3x + 2' && sc4.labels[2] === '?' && !V.texts(sc4, say('en')).some((w) => /14/.test(w)), 'machine: an Evaluate problem puts 4 in, the rule in the middle, "?" out, never 14');
   ok(!V.scene({ model: 'balance', line: '2x + 3 = 11' }, { width: 100 }).ok, 'too narrow: refused');
+  // review finding 2-6: numbers alone on both pans are never drawn level (12 = 3 would read as true)
+  ['12 = 3', '2 + 3 = 5', '7 < 4'].forEach((ln) => { const r = V.scene({ model: 'balance', line: ln }, {}); ok(!r.ok && r.reason === 'no-letter', `balance: no letter on either pan is refused (${ln})`); });
+  ok(V.scene({ model: 'balance', line: '12 = 3x' }, {}).ok, 'balance: a letter on one pan still draws');
   ok(V.scene({ model: 'balance', line: '2x + 3 = 11' }, { width: 900 }).width === PC.visuals.maxWidth, 'a wide box: laid out for maxWidth');
   ok(V.scene({ model: 'tape', line: '5x + 1 = 16' }, { config: { visuals: { tape: { maxCopies: 4 } } } }).reason === 'too-many', 'config override: maxCopies');
   ok(V.scene({ model: 'nothing', line: 'x = 1' }).ok === false && V.scene(null).ok === false && V.draw(null, fakeDoc()) === null, 'an unknown model or no scene: refused, nothing drawn');

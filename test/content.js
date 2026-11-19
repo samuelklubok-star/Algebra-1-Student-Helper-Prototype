@@ -326,6 +326,16 @@ console.log(`  units: ${unitSkills.length} skills, ${complete} complete, ${[...d
   ok(qs >= 150 && dupes.length === 0, `no pick-one question twice with its choices reordered (${qs} questions; ${dupes.slice(0, 6).join(', ')})`);
 }
 
+// review finding 2-15: exp-evaluate's "harder" level is no easier than its "easy" one (it was a square to simplify,
+// two lines, against a cube to evaluate): every harder problem is an evaluation with a power of 3 or more, and every
+// easy one a power of at most 2
+{
+  const pw = (p) => { const m = String(p.target || p.text).match(/for \w = (\d+)/) || String(p.text || '').match(/([²³⁴⁵])$/); return !m ? 0 : +(m[1].replace('²', '2').replace('³', '3').replace('⁴', '4').replace('⁵', '5')); };
+  const ev = POOL.problems.filter((p) => p.skills[0] === 'exp-evaluate'), L1 = ev.filter((p) => p.level === 1), L3 = ev.filter((p) => p.level === 3);
+  ok(L1.length && L3.length && L3.every((p) => /^Evaluate /.test(p.target || p.text) && pw(p) >= 3) && L1.every((p) => pw(p) && pw(p) <= 2),
+    'exp-evaluate: harder problems evaluate a power of 3 or more, easy ones a power of at most 2 (' + ev.map((p) => p.level + ': ' + (p.target || p.text)).join('; ') + ')');
+}
+
 fails.slice(0, 40).forEach((f) => console.log('FAIL content: ' + f));
 console.log(`Content: ${POOL.problems.length} pool problems and ${ITEMS.items.length} check-up items over ${complete} skills; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

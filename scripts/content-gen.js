@@ -341,8 +341,13 @@ function tryTemplates(list, want, accept, label, maxTries) {
   return got;
 }
 
+// Skills whose templates were changed after their draws were fixed (review finding 2-15: exp-evaluate's levels). Each
+// draws from its own stream seeded by its id, and the shared stream skips the number of draws the old templates took,
+// so every skill after it keeps its problems, items and examples byte for byte.
+const OWN_STREAM = { 'exp-evaluate': 26 };
 unitSkills.forEach((skill) => {
-  rng = FILL.includes(skill.id) ? mulberry(seedOf(skill.id)) : sharedRng;
+  rng = FILL.includes(skill.id) || OWN_STREAM[skill.id] ? mulberry(seedOf(skill.id)) : sharedRng;
+  for (let i = 0; i < (OWN_STREAM[skill.id] || 0); i++) sharedRng();
   // a template marked itemOnly is a check-up item only, never a practice problem or a worked example (no template
   // before the fill round has the flag, so every earlier skill draws exactly as before)
   // a template marked late is drawn after every skill from a stream of its own (see LATE below), never here
