@@ -7091,6 +7091,37 @@ async function fixes2026Look(browser) {
     ok('11-10 focus ring' + (dark ? ' (dark)' : '') + ': the checked Regents switch with keyboard focus has a ring of another color than its track', sw && tr.onSwitch && tr.fv && tr.style === 'solid' && tr.ring !== tr.bg, JSON.stringify(tr));
     await ctx.close();
   }
+  // 11-9: a pressed button looks pressed (darker, and 1 px down unless motion is reduced); a Regents choice only darkens
+  for (const opt of [{ viewport: { width: 360, height: 800 } }, { viewport: { width: 360, height: 800 }, reduced: true }, { dark: true }]) {
+    const { page, ctx } = await newPage(browser, opt);
+    await page.evaluate(() => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'rg-choice'; b.id = 'probe-11-9'; b.textContent = '(1) probe';
+      document.getElementById('btn-check').after(b);
+    });
+    const pressed = async (sel) => {
+      await page.$eval(sel, (e) => e.scrollIntoView({ block: 'center' }));
+      const box = await page.$eval(sel, (e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+      const st = () => page.$eval(sel, (e) => { const cs = getComputedStyle(e); return { filter: cs.filter, transform: cs.transform }; });
+      const up = await st();
+      await page.mouse.move(box.x, box.y); await page.mouse.down();
+      const down = await st();
+      await page.mouse.move(1, 1); await page.mouse.up();
+      return { up, down };
+    };
+    const tag = opt.reduced ? ' (reduced motion)' : opt.dark ? ' (dark)' : ' (360 px)';
+    const moves = !opt.reduced;
+    for (const [sel, name] of [['#btn-check', '"Check my work"'], ['#tab-custom', 'a topic pill'], ['#view-tab-tree', 'the "Skill tree" tab']]) {
+      const r = await pressed(sel);
+      ok('11-9 pressed' + tag + ': ' + name + ' darkens while pressed' + (moves ? ' and moves 1 px down' : ' and does not move'),
+        r.up.filter === 'none' && /brightness\(0\.94\)/.test(r.down.filter) && (moves ? /matrix\(1, 0, 0, 1, 0, 1\)/.test(r.down.transform) : r.down.transform === 'none'), JSON.stringify(r));
+    }
+    const rg = await pressed('#probe-11-9');
+    ok('11-9 pressed' + tag + ': a Regents choice darkens while pressed and never moves', /brightness\(0\.94\)/.test(rg.down.filter) && rg.down.transform === 'none', JSON.stringify(rg));
+    await page.$eval('#probe-11-9', (b) => b.setAttribute('aria-disabled', 'true'));
+    const off = await pressed('#probe-11-9');
+    ok('11-9 pressed' + tag + ': a Regents choice that is off does not react', off.down.filter === 'none', JSON.stringify(off));
+    await ctx.close();
+  }
 }
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)

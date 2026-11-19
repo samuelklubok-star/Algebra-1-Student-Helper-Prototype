@@ -241,6 +241,11 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .btn--ghost:hover:not([disabled]) { border-color: var(--ink-3); }
 .btn--quiet { background: transparent; color: var(--ink-2); padding: .45rem .7rem; }
 .btn--quiet:hover:not([disabled]) { color: var(--ink); background: var(--pen-soft); }
+/* pressed: a tap shows at once that it was heard (hover never fires on a phone); the Regents choices only darken (nothing moves there) */
+.btn:active:not([disabled]), .tab:active, .view-tab:active, .problem-btn:active, button.find-choice:active:not([aria-disabled="true"]), .rg-choice:active:not([aria-disabled="true"]) { filter: brightness(.94); }
+@media (prefers-reduced-motion: no-preference) {
+  .btn:active:not([disabled]), .tab:active, .view-tab:active, .problem-btn:active, button.find-choice:active:not([aria-disabled="true"]) { transform: translateY(1px); }
+}
 .check-row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
 .check-hint { font-size: .9rem; color: var(--ink-3); }
 
