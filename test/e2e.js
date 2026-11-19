@@ -7262,6 +7262,24 @@ async function fixes2026Teachers(browser) {
     ok('12-17: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 12-18: "Show your teacher" and the card's skill buttons under Details are at least 44 px tall, like the page's
+  // other controls (at 1280 px, where a skill name fits on one line, and at 320 px)
+  for (const vp of [{ width: 1280, height: 800 }, { width: 320, height: 700 }]) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: vp });
+    await page.fill('#line-0', '2x + 6 = 14');
+    await page.fill('#line-1', '2x = 8');
+    await page.fill('#line-2', 'x = 4');
+    await page.click('#btn-check');
+    await page.waitForSelector('#ho-show');
+    const showH = await page.evaluate(() => document.getElementById('ho-show').getBoundingClientRect().height);
+    await page.click('#ho-show');
+    await page.click('#ho-card .ho-details summary');
+    const goH = await page.evaluate(() => Array.from(document.querySelectorAll('#ho-card .ho-rows .tree-go')).map((b) => b.getBoundingClientRect().height));
+    ok('12-18 (' + vp.width + ' px): "Show your teacher" is at least 44 px tall', showH >= 44, String(showH));
+    ok('12-18 (' + vp.width + ' px): each skill button under Details is at least 44 px tall', goH.length > 0 && goH.every((x) => x >= 44), JSON.stringify(goH));
+    ok('12-18 (' + vp.width + ' px): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // errors: one block per fix of the "errors" group (E2E_ONLY=fixes-errors runs it alone)

@@ -658,6 +658,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .ho-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
 .ho-rows li { display: flex; flex-wrap: wrap; gap: .2rem .4rem; align-items: baseline; }
 .ho-rows .tree-go { width: auto; }
+/* the same 44 px tap target as the page's other controls (review finding 12-18; .tree-go is 36 px in the tree's drawer) */
+.ho-show, .ho-rows .tree-go { min-height: 44px; }
 .ho-row__words { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
 .ho-rows li[data-flags]:not([data-flags=""]) .tree-go { border-left: 4px solid var(--pen); }
 /* the short card (behind "Show your teacher"): at most five items, then "Details", a native <details> that starts closed */
