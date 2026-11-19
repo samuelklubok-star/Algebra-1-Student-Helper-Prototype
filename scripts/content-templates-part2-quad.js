@@ -42,7 +42,7 @@ T['quad-zero-product'] = [
   } },
   { name: 'x times a factor', level: 2, topic: 'quadratic', moves: ['zero-product', 'undo-add-sub'], make(r) {
     const q = nz(r, -9, 9);
-    return { text: `Solve x${bin(q)} = 0`, solution: [`x = 0 or x + ${q} = 0`.replace('+ −', M + ' '), roots(0, n(-q))], sample: [`x = ${n(-q)}`], mistake: 'lost-solution' };
+    return { text: `Solve x${bin(q)} = 0`, solution: [`x = 0 or x + ${n(q)} = 0`.replace('+ −', M + ' '), roots(0, n(-q))], sample: [`x = ${n(-q)}`], mistake: 'lost-solution' };
   } },
   { name: 'two coefficients', level: 3, topic: 'quadratic', moves: ['zero-product', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const a = ri(r, 2, 4), p = ri(r, 1, 7), b = ri(r, 2, 5), q = ri(r, 1, 7); if (p % a === 0 || q % b === 0 || p * b === q * a) return null;
@@ -118,7 +118,7 @@ T['quad-factor-rearrange'] = [
   } },
   { name: 'product equals a number', level: 3, topic: 'quadratic', moves: ['distribute', 'undo-add-sub', 'factor', 'zero-product'], make(r) {
     const p = ri(r, 1, 6), q = -ri(r, 1, 8), k = p + q; if (k === 0) return null;
-    return { text: `Solve x${bin(k)} = ${n(-p * q)}`, solution: [`${poly(1, k, 0)} = ${n(-p * q)}`, `${poly(1, k, p * q)} = 0`, `${bin(p)}${bin(q)} = 0`, roots(n(-p), n(-q))], sample: [`x = ${n(-p * q)} or x + ${k} = ${n(-p * q)}`.replace('+ −', M + ' ')], mistake: 'zero-product' };
+    return { text: `Solve x${bin(k)} = ${n(-p * q)}`, solution: [`${poly(1, k, 0)} = ${n(-p * q)}`, `${poly(1, k, p * q)} = 0`, `${bin(p)}${bin(q)} = 0`, roots(n(-p), n(-q))], sample: [`x = ${n(-p * q)} or x + ${n(k)} = ${n(-p * q)}`.replace('+ −', M + ' ')], mistake: 'zero-product' };
   } },
   { name: 'everything on the right', level: 3, topic: 'quadratic', moves: ['undo-add-sub', 'factor', 'zero-product'], make(r) {
     const p = ri(r, 1, 6), q = -ri(r, 1, 8); if (p + q === 0) return null;

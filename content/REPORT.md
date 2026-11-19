@@ -1074,7 +1074,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - 14a + 10b = 108 (write-equation: Turn the story into an equation or expression with a letter. / Convierte la historia en una ecuación o expresión con una letra.)
   - a = 10 − b (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
   - 14(10 − b) + 10b = 108 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 140 + -4b = 108 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - 140 − 4b = 108 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
   - b = 8 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
   - a = 2 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
 - **sys-linquad-solve**, easy: Solve x² = 2x + 3
@@ -1274,7 +1274,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - x − 2 = 0 or x + 7 = 0 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
   - x = 2 or x = −7 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
 - **quad-zero-product**, typical: Solve x(x − 7) = 0
-  - x = 0 or x + -7 = 0 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
+  - x = 0 or x − 7 = 0 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
   - x = 0 or x = 7 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
 - **quad-zero-product**, harder: Solve (3x + 5)(4x − 7) = 0
   - 3x + 5 = 0 or 4x − 7 = 0 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)

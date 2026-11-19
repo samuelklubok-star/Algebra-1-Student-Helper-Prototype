@@ -4296,12 +4296,10 @@
    "text": "Solve 4x + 9 = 3x + 17",
    "sample": [
     "x + 9 = 17",
-    "x = 26",
     "x = 26"
    ],
    "solution": [
     "x + 9 = 17",
-    "x = 8",
     "x = 8"
    ],
    "mistake": "move-term-sign",
@@ -4351,7 +4349,6 @@
     "2(a + 3) = a + 3 + 13",
     "2a + 6 = a + 16",
     "a + 6 = 16",
-    "a = 10",
     "a = 10"
    ],
    "mistake": "distribute-partial",
@@ -5023,16 +5020,14 @@
    "text": "Solve 2x + 6 = x + 9",
    "sample": [
     "x + 6 = 9",
-    "x = 3",
     "x = 2"
    ],
    "solution": [
     "x + 6 = 9",
-    "x = 3",
     "x = 3"
    ],
    "mistake": "inverse-operation",
-   "plant": 2,
+   "plant": 1,
    "named": "other"
   },
   {
@@ -10627,19 +10622,17 @@
    "target": "Solve the system: 2a + 2b = 18 and 2a + 3b = 21",
    "sample": [
     "b = 3",
-    "b = 3",
     "2a + 2(3) = 18",
     "2a = 24"
    ],
    "solution": [
-    "b = 3",
     "b = 3",
     "2a + 2(3) = 18",
     "2a = 12",
     "a = 6"
    ],
    "mistake": "move-term-sign",
-   "plant": 3,
+   "plant": 2,
    "named": "move-term-sign"
   },
   {
@@ -11193,7 +11186,7 @@
     "12a + 10b = 92",
     "a = 8 − b",
     "12(8 − b) + 10b = 92",
-    "96 + -2b = 92",
+    "96 − 2b = 92",
     "b = 2",
     "a = 6"
    ],
@@ -11880,12 +11873,10 @@
    "target": "Simplify (6 − 3)/(6 − 2)",
    "sample": [
     "(6 − 3)/(6 − 2)",
-    "4/3",
     "4/3"
    ],
    "solution": [
     "(6 − 3)/(6 − 2)",
-    "3/4",
     "3/4"
    ],
    "mistake": "arithmetic",
@@ -11907,12 +11898,10 @@
    "target": "Simplify (10 − 8)/(3 − 0)",
    "sample": [
     "(10 − 8)/(3 − 0)",
-    "3/2",
     "3/2"
    ],
    "solution": [
     "(10 − 8)/(3 − 0)",
-    "2/3",
     "2/3"
    ],
    "mistake": "arithmetic",
@@ -15141,7 +15130,7 @@
    "solution": [
     "6 + 3(n − 1) = 36",
     "6 + 3n − 3 = 36",
-    "3n − -3 = 36",
+    "3n + 3 = 36",
     "3n = 33",
     "n = 11"
    ],
@@ -15169,7 +15158,7 @@
    "solution": [
     "7 + 6(n − 1) = 55",
     "7 + 6n − 6 = 55",
-    "6n − -1 = 55",
+    "6n + 1 = 55",
     "6n = 54",
     "n = 9"
    ],
@@ -15657,7 +15646,7 @@
     "x = 5"
    ],
    "solution": [
-    "x = 0 or x + -5 = 0",
+    "x = 0 or x − 5 = 0",
     "x = 0 or x = 5"
    ],
    "mistake": "lost-solution",
@@ -16119,7 +16108,7 @@
    ],
    "text": "Solve x(x − 6) = 7",
    "sample": [
-    "x = 7 or x + -6 = 7"
+    "x = 7 or x − 6 = 7"
    ],
    "solution": [
     "x² − 6x = 7",
@@ -16141,7 +16130,7 @@
    ],
    "text": "Solve x(x − 4) = 21",
    "sample": [
-    "x = 21 or x + -4 = 21"
+    "x = 21 or x − 4 = 21"
    ],
    "solution": [
     "x² − 4x = 21",
@@ -18876,7 +18865,6 @@
     "17/80"
    ],
    "solution": [
-    "23/80",
     "23/80"
    ],
    "mistake": "arithmetic",

@@ -78,6 +78,10 @@ POOL.problems.forEach((p) => {
     ok(!impossibleValue(p, PT), `${p.id}: a story that calls x a length or a time with a negative solution asks which value makes sense, in both languages ("${p.story}")`);
   } else ok(!!p.text && !p.title, `${p.id}: a text`);
   ok(!banned(p.story) && !banned(p.title) && !banned(p.storyEs), `${p.id}: no banned words`);
+  ['solution', 'sample'].forEach((k) => p[k].forEach((line, i) => {
+    ok(!i || line !== p[k][i - 1], `${p.id}: ${k} line ${i + 1} does not repeat the line before ("${line}")`);
+    ok(!/[+−-]\s*[−-]\s*\d/.test(line.replace(/^[−-]/, '')), `${p.id}: ${k} line ${i + 1} has no double sign ("${line}")`);
+  }));
 });
 ok(POOL.problems.length >= 800 && caught === POOL.problems.length, `${POOL.problems.length} pool problems, every sample caught at its planted line (${caught})`);
 console.log(`  pool: ${POOL.problems.length} problems (${stories} stories); the engine names the planted mistake in ${named}`);

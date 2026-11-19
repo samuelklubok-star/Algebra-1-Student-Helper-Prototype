@@ -7,7 +7,7 @@
 'use strict';
 const H = require('./content-templates.js').helpers;
 const H2 = require('./content-templates-part2.js').helpers;
-const { M, n, ri, pick, nz, fr, tm, lin, story, plural } = H;
+const { M, n, ri, pick, nz, fr, tm, lin, story, plural, seq } = H;
 // "at 1 minute" / "at 5 minutes", and in Spanish "al minuto 1" / "a los 5 minutos"
 const atMinutes = (k) => `at ${k} ${plural(k, 'minute', 'minutes')}`;
 const atMinutesEs = (k) => (k === 1 ? 'al minuto 1' : `a los ${k} minutos`);
@@ -66,7 +66,7 @@ T['sys-elimination'] = [
   } },
   { name: 'subtract to cancel x', level: 2, topic: 'system', moves: ['add-equations', 'undo-mult-div', 'substitute'], steps: ['add-equations', 'undo-mult-div', 'substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const a = ri(r, 2, 5), b = ri(r, 1, 4), d = ri(r, b + 1, 7), x0 = ri(r, 1, 5), y0 = ri(r, 1, 5), e = a * x0 + b * y0, f = a * x0 + d * y0;
-    return { text: sys(eqn(a, b, e), eqn(a, d, f)), solution: [`${tm(d - b, 'y')} = ${f - e}`, `y = ${y0}`, `${a}x + ${b}(${y0}) = ${e}`, `${a}x = ${e - b * y0}`, `x = ${x0}`], sample: [`${tm(d - b, 'y')} = ${f - e}`, `y = ${y0}`, `${a}x + ${b}(${y0}) = ${e}`, `${a}x = ${e + b * y0}`], mistake: 'move-term-sign' };
+    return { text: sys(eqn(a, b, e), eqn(a, d, f)), solution: seq([`${tm(d - b, 'y')} = ${f - e}`, `y = ${y0}`, `${a}x + ${b}(${y0}) = ${e}`, `${a}x = ${e - b * y0}`, `x = ${x0}`]), sample: seq([`${tm(d - b, 'y')} = ${f - e}`, `y = ${y0}`, `${a}x + ${b}(${y0}) = ${e}`, `${a}x = ${e + b * y0}`]), mistake: 'move-term-sign' };
   } },
   { name: 'multiply one equation', level: 2, topic: 'system', moves: ['undo-mult-div', 'add-equations', 'substitute'], steps: ['undo-mult-div', 'add-equations', 'undo-mult-div', 'substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const a = ri(r, 1, 3), b = ri(r, 1, 3), k = pick(r, [2, 3]), c = ri(r, 1, 4), x0 = ri(r, 1, 5), y0 = ri(r, 1, 5), e = a * x0 + b * y0, f = c * x0 - k * b * y0; if (c + k * a === 0) return null;
@@ -88,7 +88,7 @@ T['sys-elimination'] = [
   { name: 'two kinds of fruit', level: 2, topic: 'word', word: true, moves: ['add-equations', 'undo-mult-div', 'substitute'], steps: ['add-equations', 'undo-mult-div', 'substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const a0 = ri(r, 1, 6), b0 = ri(r, 1, 6), k1 = ri(r, 2, 4), k2 = ri(r, 1, 3), k3 = ri(r, k2 + 1, 6), e = k1 * a0 + k2 * b0, f = k1 * a0 + k3 * b0;
     return Object.assign(story('Apples and bananas', 'Manzanas y plátanos', `${k1} apples and ${k2} bananas cost $${e}; ${k1} apples and ${k3} bananas cost $${f}. Let a be an apple's price and b a banana's. Find both.`, `${k1} manzanas y ${k2} plátanos cuestan $${e}; ${k1} manzanas y ${k3} plátanos cuestan $${f}. Sea a el precio de una manzana y b el de un plátano. Halla los dos.`, sys(`${k1}a + ${k2}b = ${e}`, `${k1}a + ${k3}b = ${f}`)),
-      { solution: [`${tm(k3 - k2, 'b')} = ${f - e}`, `b = ${b0}`, `${k1}a + ${k2}(${b0}) = ${e}`, `${k1}a = ${e - k2 * b0}`, `a = ${a0}`], sample: [`${tm(k3 - k2, 'b')} = ${f - e}`, `b = ${b0}`, `${k1}a + ${k2}(${b0}) = ${e}`, `${k1}a = ${e + k2 * b0}`], mistake: 'move-term-sign' });
+      { solution: seq([`${tm(k3 - k2, 'b')} = ${f - e}`, `b = ${b0}`, `${k1}a + ${k2}(${b0}) = ${e}`, `${k1}a = ${e - k2 * b0}`, `a = ${a0}`]), sample: seq([`${tm(k3 - k2, 'b')} = ${f - e}`, `b = ${b0}`, `${k1}a + ${k2}(${b0}) = ${e}`, `${k1}a = ${e + k2 * b0}`]), mistake: 'move-term-sign' });
   } },
   { name: 'coins', level: 3, topic: 'word', word: true, moves: ['undo-mult-div', 'add-equations', 'substitute'], steps: ['undo-mult-div', 'add-equations', 'undo-mult-div', 'substitute', 'undo-add-sub'], make(r) {
     const d0 = ri(r, 2, 9), q0 = ri(r, 1, 8), N = d0 + q0, V = 10 * d0 + 25 * q0;
@@ -160,7 +160,7 @@ T['sys-create'] = [
   { name: 'two jobs', level: 3, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'write-equation', 'undo-add-sub', 'substitute', 'distribute', 'undo-mult-div', 'substitute'], make(r) {
     const h1 = ri(r, 2, 8), h2 = ri(r, 2, 8), p1 = ri(r, 9, 15), p2 = ri(r, 10, 16), Hh = h1 + h2, E = p1 * h1 + p2 * h2; if (p1 === p2) return null;
     return Object.assign(story('Two jobs', 'Dos trabajos', `Lee worked ${Hh} hours in a week, some at $${p1} an hour and the rest at $${p2} an hour, and earned $${E}. Let a be the hours at $${p1} and b the hours at $${p2}. Write two equations and solve them.`, `Lee trabajó ${Hh} horas en una semana, unas a $${p1} la hora y el resto a $${p2} la hora, y ganó $${E}. Sea a las horas a $${p1} y b las horas a $${p2}. Escribe dos ecuaciones y resuélvelas.`, sys(`a + b = ${Hh}`, `${p1}a + ${p2}b = ${E}`)),
-      { solution: [`a + b = ${Hh}`, `${p1}a + ${p2}b = ${E}`, `a = ${Hh} ${M} b`, `${p1}(${Hh} ${M} b) + ${p2}b = ${E}`, `${p1 * Hh} + ${p2 - p1}b = ${E}`.replace('+ −', M + ' '), `b = ${h2}`, `a = ${h1}`], sample: [`a + b = ${Hh}`, `${p1}a + ${p2}b = ${Hh}`], mistake: 'setup-wrong-operation' });
+      { solution: [`a + b = ${Hh}`, `${p1}a + ${p2}b = ${E}`, `a = ${Hh} ${M} b`, `${p1}(${Hh} ${M} b) + ${p2}b = ${E}`, `${p1 * Hh} + ${tm(p2 - p1, 'b')} = ${E}`.replace('+ −', M + ' '), `b = ${h2}`, `a = ${h1}`], sample: [`a + b = ${Hh}`, `${p1}a + ${p2}b = ${Hh}`], mistake: 'setup-wrong-operation' });
   } },
   { name: 'mixing prices', level: 3, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'write-equation', 'undo-add-sub', 'substitute', 'distribute', 'undo-mult-div', 'substitute'], make(r) {
     const x0 = ri(r, 2, 8), y0 = ri(r, 2, 8), p = ri(r, 3, 6), q = ri(r, 7, 10), W = x0 + y0, C = p * x0 + q * y0; if (x0 === y0) return null;
@@ -429,7 +429,7 @@ T['seq-arith-find-n'] = [
   { name: 'distribute first', level: 2, topic: 'word', word: true, moves: ['write-equation', 'distribute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'distribute', 'combine-like-terms', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const a = ri(r, 2, 9), d = ri(r, 3, 8), k = ri(r, 5, 14), v = a + (k - 1) * d;
     return Object.assign(story('Term number by distributing', 'Número de término al distribuir', `The nth term of a sequence is ${a} + ${d}(n ${M} 1). Which term equals ${v}? Write an equation and solve for n.`, `El término n de una sucesión es ${a} + ${d}(n ${M} 1). ¿Qué término es igual a ${v}? Escribe una ecuación y despeja n.`, `Solve ${a} + ${d}(n ${M} 1) = ${v}`),
-      { solution: [`${a} + ${d}(n ${M} 1) = ${v}`, `${a} + ${d}n ${M} ${d} = ${v}`, `${d}n ${M} ${d - a} = ${v}`.replace(M + ' ' + M, '+ ').replace(/ − 0 /, ' '), `${d}n = ${v - a + d}`, `n = ${k}`], sample: [`${a} + ${d}(n ${M} 1) = ${v}`, `${a} + ${d}n ${M} 1 = ${v}`], mistake: 'distribute-partial' });
+      { solution: [`${a} + ${d}(n ${M} 1) = ${v}`, `${a} + ${d}n ${M} ${d} = ${v}`, `${d}n ${M} ${n(d - a)} = ${v}`.replace(M + ' ' + M, '+ ').replace(/ − 0 /, ' '), `${d}n = ${v - a + d}`, `n = ${k}`], sample: [`${a} + ${d}(n ${M} 1) = ${v}`, `${a} + ${d}n ${M} 1 = ${v}`], mistake: 'distribute-partial' });
   } },
   { name: 'going down', level: 3, topic: 'word', word: true, moves: ['write-equation', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'undo-add-sub', 'undo-mult-div', 'undo-add-sub'], make(r) {
     const a = ri(r, 40, 90), d = -ri(r, 2, 6), k = ri(r, 5, 12), v = a + (k - 1) * d; if (v <= 0) return null;
@@ -697,7 +697,7 @@ T['func-avg-rate'] = [
   } },
   { name: 'fraction rate', level: 3, topic: 'word', word: true, moves: ['substitute', 'simplify-number'], make(r) {
     const a = ri(r, 0, 2), dx = pick(r, [3, 4, 6]), dy = pick(r, [2, 3, 9].filter((v) => v % dx)), b = a + dx, fa = ri(r, 1, 8), fb = fa + dy;
-    return numStory('A rate that is a fraction', 'Una tasa que es una fracción', `A function has f(${a}) = ${fa} and f(${b}) = ${fb}. Find the average rate of change from x = ${a} to x = ${b}, in lowest terms.`, `Una función tiene f(${a}) = ${fa} y f(${b}) = ${fb}. Halla la tasa de cambio promedio de x = ${a} a x = ${b}, en su forma más simple.`, `Simplify (${fb} ${M} ${fa})/(${b} ${M} ${a})`, [`${dy}/${dx}`, fr(dy, dx)], [`${dx}/${dy}`, fr(dx, dy)], 'arithmetic');
+    return numStory('A rate that is a fraction', 'Una tasa que es una fracción', `A function has f(${a}) = ${fa} and f(${b}) = ${fb}. Find the average rate of change from x = ${a} to x = ${b}, in lowest terms.`, `Una función tiene f(${a}) = ${fa} y f(${b}) = ${fb}. Halla la tasa de cambio promedio de x = ${a} a x = ${b}, en su forma más simple.`, `Simplify (${fb} ${M} ${fa})/(${b} ${M} ${a})`, seq([`${dy}/${dx}`, fr(dy, dx)]), seq([`${dx}/${dy}`, fr(dx, dy)]), 'arithmetic');
   } },
   { name: 'rate plain', level: 1, topic: 'number', moves: ['simplify-number'], make(r) {
     const a = ri(r, 0, 3), b = a + ri(r, 2, 5), fa = ri(r, 1, 10), rate = ri(r, 2, 6), fb = fa + rate * (b - a);
@@ -784,7 +784,7 @@ T['stat-two-way-table'] = [
   } },
   { name: 'marginal relative frequency', level: 2, topic: 'word', word: true, moves: ['read-table', 'compute-statistic'], make(r) {
     const N = pick(r, [40, 50, 60, 80]), a = ri(r, 5, 20), b = ri(r, 5, 20), k = a + b; if (k >= N) return null;
-    return numStory('A marginal relative frequency', 'Una frecuencia relativa marginal', `In a table of ${N} students, the pizza column has ${a} ninth graders and ${b} tenth graders. Find the marginal relative frequency of pizza: the column total out of ${N}, in lowest terms.`, `En una tabla de ${N} estudiantes, la columna de pizza tiene ${a} de noveno y ${b} de décimo. Halla la frecuencia relativa marginal de pizza: el total de la columna de ${N}, en su forma más simple.`, `Simplify (${a} + ${b})/${N}`, [`${k}/${N}`, fr(k, N)], [fr(a, N)], 'arithmetic');
+    return numStory('A marginal relative frequency', 'Una frecuencia relativa marginal', `In a table of ${N} students, the pizza column has ${a} ninth graders and ${b} tenth graders. Find the marginal relative frequency of pizza: the column total out of ${N}, in lowest terms.`, `En una tabla de ${N} estudiantes, la columna de pizza tiene ${a} de noveno y ${b} de décimo. Halla la frecuencia relativa marginal de pizza: el total de la columna de ${N}, en su forma más simple.`, `Simplify (${a} + ${b})/${N}`, seq([`${k}/${N}`, fr(k, N)]), [fr(a, N)], 'arithmetic');
   } },
   { name: 'as a decimal', level: 3, topic: 'word', word: true, moves: ['read-table', 'compute-statistic', 'percent-decimal'], make(r) {
     const N = pick(r, [40, 50, 80, 200]), k = pick(r, [4, 10, 12, 16, 20, 30, 50].filter((v) => v < N && (v * 1000 / N) % 1 === 0));
@@ -796,7 +796,7 @@ T['stat-two-way-table'] = [
   } },
   { name: 'sum then fraction plain', level: 2, topic: 'number', moves: ['compute-statistic'], make(r) {
     const N = pick(r, [40, 50, 60, 80]), a = ri(r, 5, 20), b = ri(r, 5, 20), k = a + b; if (k >= N) return null;
-    return { text: `Simplify (${a} + ${b})/${N}`, solution: [`${k}/${N}`, fr(k, N)], sample: [fr(a, N)], mistake: 'arithmetic' };
+    return { text: `Simplify (${a} + ${b})/${N}`, solution: seq([`${k}/${N}`, fr(k, N)]), sample: [fr(a, N)], mistake: 'arithmetic' };
   } },
   { name: 'decimal plain', level: 3, topic: 'number', moves: ['compute-statistic', 'percent-decimal'], make(r) {
     const N = pick(r, [40, 50, 80, 200]), k = pick(r, [4, 10, 12, 16, 20, 30, 50].filter((v) => v < N && (v * 1000 / N) % 1 === 0));

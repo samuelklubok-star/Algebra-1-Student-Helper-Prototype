@@ -25,6 +25,9 @@ const eq = (l, rr) => l + ' = ' + rr;
 const dec = (v) => n(String(Math.round(v * 100) / 100));
 // the unit after a count: "1 second", "3 seconds" (and "1 segundo", "3 segundos"); a story never says "1 seconds"
 const plural = (k, one, many) => (k === 1 ? one : many);
+// a worked line that would only repeat the line before ("x = 8" after "x = 8" when the coefficient is 1) is left out;
+// formatting only, so no template draws a different number
+const seq = (lines) => lines.filter((l, i) => i === 0 || l !== lines[i - 1]);
 const T = {};
 const dropped = {
   'found-plot-points': 'Plotting a point has no line the engine can check (proposed extension 6).',
@@ -843,7 +846,7 @@ T['lin-vars-both-sides'] = [
   } },
   { name: 'ax + b = cx + d', level: 2, topic: 'linear', moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
     const c = ri(r, 1, 4), a = ri(r, c + 1, 8), b = ri(r, 1, 9), x0 = ri(r, 2, 8), d = (a - c) * x0 + b, k = a - c;
-    return { text: `Solve ${a}x + ${b} = ${lin(c, d, 'x')}`, solution: [`${tm(k, 'x')} + ${b} = ${d}`, `${tm(k, 'x')} = ${d - b}`, `x = ${x0}`], sample: [`${tm(k, 'x')} + ${b} = ${d}`, `${tm(k, 'x')} = ${d + b}`, `x = ${fr(d + b, k)}`], mistake: 'move-term-sign' };
+    return { text: `Solve ${a}x + ${b} = ${lin(c, d, 'x')}`, solution: seq([`${tm(k, 'x')} + ${b} = ${d}`, `${tm(k, 'x')} = ${d - b}`, `x = ${x0}`]), sample: seq([`${tm(k, 'x')} + ${b} = ${d}`, `${tm(k, 'x')} = ${d + b}`, `x = ${fr(d + b, k)}`]), mistake: 'move-term-sign' };
   } },
   { name: 'ax − b = d − cx', level: 2, topic: 'linear', moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
     const a = ri(r, 2, 6), c = ri(r, 1, 4), b = ri(r, 1, 9), x0 = ri(r, 2, 7), d = (a + c) * x0 - b;
@@ -855,7 +858,7 @@ T['lin-vars-both-sides'] = [
   } },
   { name: 'negative answer both sides', level: 3, topic: 'linear', moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
     const c = ri(r, 1, 4), a = ri(r, c + 1, 8), b = ri(r, 1, 9), x0 = -ri(r, 2, 6), d = (a - c) * x0 + b, k = a - c;
-    return { text: `Solve ${a}x + ${b} = ${lin(c, d, 'x')}`, solution: [`${tm(k, 'x')} + ${b} = ${n(d)}`, `${tm(k, 'x')} = ${n(d - b)}`, `x = ${n(x0)}`], sample: [`${tm(k, 'x')} + ${b} = ${n(d)}`, `${tm(k, 'x')} = ${n(d - b)}`, `x = ${n(-x0)}`], mistake: 'sign-slip' };
+    return { text: `Solve ${a}x + ${b} = ${lin(c, d, 'x')}`, solution: seq([`${tm(k, 'x')} + ${b} = ${n(d)}`, `${tm(k, 'x')} = ${n(d - b)}`, `x = ${n(x0)}`]), sample: [`${tm(k, 'x')} + ${b} = ${n(d)}`].concat(k === 1 ? [] : [`${tm(k, 'x')} = ${n(d - b)}`], [`x = ${n(-x0)}`]), mistake: 'sign-slip' };
   } },
   { name: 'two plans', level: 1, topic: 'word', word: true, moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
     const f = pick(r, [12, 20, 24, 30]), a = ri(r, 2, 5), b = a + pick(r, [2, 3, 4, 5]); if (f % (b - a)) return null; const m = f / (b - a);
@@ -870,7 +873,7 @@ T['lin-vars-both-sides'] = [
   { name: 'ages', level: 3, topic: 'word', word: true, also: ['lin-distribute'], moves: ['distribute', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const k = pick(r, [2, 3]), d = ri(r, 2, 6), x0 = ri(r, 4, 12), c = k * (x0 + d) - x0 - d; if (c <= 0) return null;
     return Object.assign(story('Ages in a few years', 'Edades en unos años', `Lia is a years old. In ${d} years her uncle will be ${k} times as old as she will be then, and he will also be a + ${d} + ${c}. How old is Lia now?`, `Lia tiene a años. En ${d} años su tío tendrá ${k} veces la edad que ella tendrá entonces, y también tendrá a + ${d} + ${c}. ¿Cuántos años tiene Lia ahora?`, `Solve ${k}(a + ${d}) = a + ${d} + ${c}`),
-      { solution: [`${k}(a + ${d}) = a + ${d} + ${c}`, `${k}a + ${k * d} = a + ${d + c}`, `${tm(k - 1, 'a')} + ${k * d} = ${d + c}`, `${tm(k - 1, 'a')} = ${d + c - k * d}`, `a = ${x0}`], sample: [`${k}(a + ${d}) = a + ${d} + ${c}`, `${k}a + ${d} = a + ${d + c}`], mistake: 'distribute-partial' });
+      { solution: seq([`${k}(a + ${d}) = a + ${d} + ${c}`, `${k}a + ${k * d} = a + ${d + c}`, `${tm(k - 1, 'a')} + ${k * d} = ${d + c}`, `${tm(k - 1, 'a')} = ${d + c - k * d}`, `a = ${x0}`]), sample: [`${k}(a + ${d}) = a + ${d} + ${c}`, `${k}a + ${d} = a + ${d + c}`], mistake: 'distribute-partial' });
   } }
 ];
 
@@ -966,7 +969,7 @@ T['lin-justify-steps'] = [
   } },
   { name: 'both sides, properties', level: 3, topic: 'linear', moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
     const c = ri(r, 1, 4), a = ri(r, c + 1, 8), b = ri(r, 1, 9), x0 = ri(r, 2, 8), d = (a - c) * x0 + b, k = a - c;
-    return { text: `Solve ${a}x + ${b} = ${lin(c, d, 'x')}`, solution: [`${tm(k, 'x')} + ${b} = ${d}`, `${tm(k, 'x')} = ${d - b}`, `x = ${x0}`], sample: [`${tm(k, 'x')} + ${b} = ${d}`, `${tm(k, 'x')} = ${d - b}`, `x = ${d - b - k}`], mistake: 'inverse-operation' };
+    return { text: `Solve ${a}x + ${b} = ${lin(c, d, 'x')}`, solution: seq([`${tm(k, 'x')} + ${b} = ${d}`, `${tm(k, 'x')} = ${d - b}`, `x = ${x0}`]), sample: [`${tm(k, 'x')} + ${b} = ${d}`].concat(k === 1 ? [] : [`${tm(k, 'x')} = ${d - b}`], [`x = ${d - b - k}`]), mistake: 'inverse-operation' };
   } },
   { name: 'allowance', level: 1, topic: 'word', word: true, moves: ['undo-mult-div'], make(r) {
     const k = ri(r, 3, 9), w = ri(r, 4, 12);
@@ -1231,7 +1234,7 @@ T['lin-ineq-compound'] = [
 
 module.exports = T;
 module.exports.dropped = dropped;
-module.exports.helpers = { M, n, ri, pick, nz, gcd, fr, tm, lin, linR, eq, dec, story, SUP, plural };
+module.exports.helpers = { M, n, ri, pick, nz, gcd, fr, tm, lin, linR, eq, dec, story, SUP, plural, seq };
 // part 2 (the other units): scripts/content-templates-part2*.js reuse the helpers above, so they load after the exports
 [require('./content-templates-part2.js'), require('./content-templates-part2-quad.js'), require('./content-templates-part2-rest.js'),
   require('./content-templates-part3-ext2.js'),

@@ -1486,7 +1486,7 @@
       "whyEs": "Pon un número o una expresión en lugar de la letra."
      },
      {
-      "line": "140 + -4b = 108",
+      "line": "140 − 4b = 108",
       "move": "distribute",
       "why": "Multiply the number in front by every term inside the parentheses.",
       "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
@@ -2785,7 +2785,7 @@
     "problem": "Solve x(x − 7) = 0",
     "steps": [
      {
-      "line": "x = 0 or x + -7 = 0",
+      "line": "x = 0 or x − 7 = 0",
       "move": "zero-product",
       "why": "If a product is 0, one of the factors is 0. Solve each one.",
       "whyEs": "Si un producto es 0, uno de los factores es 0. Resuelve cada uno."

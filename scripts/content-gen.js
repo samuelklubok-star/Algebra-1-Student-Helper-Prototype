@@ -71,6 +71,15 @@ function allowedMistakes(ids) {
 }
 
 // ---------------------------------------------------------------- verification
+// A worked line that repeats the line before, or a double sign ("3n − −3", "x + -5"), is a template's formatting slip:
+// the build stops (it never re-draws, which would move every later skill's problems)
+function formatGuard(c, skillId, tpl) {
+  ['solution', 'sample'].forEach((k) => (c[k] || []).forEach((line, i, all) => {
+    if (i && line === all[i - 1]) throw new Error(`${skillId} "${tpl.name}": ${k} line ${i + 1} repeats line ${i} (${line})`);
+    if (/[+−-]\s*[−-]\s*\d/.test(line.replace(/^[−-]/, ''))) throw new Error(`${skillId} "${tpl.name}": ${k} line ${i + 1} has a double sign (${line})`);
+  }));
+}
+
 function verify(c, strict) {
   const word = !!c.story, text = c.story ? c.target : c.text, opts = word ? { word: true } : undefined;
   if (!text || !c.solution || !c.solution.length || !c.sample || !c.sample.length) return { ok: false, why: 'incomplete candidate' };
@@ -339,6 +348,7 @@ unitSkills.forEach((skill) => {
   if (!Tp) { row.reason = TEMPLATES.dropped[skill.id] || 'no templates'; return; }
   const mine = [];
   const accept = (c, v, tpl) => {
+    formatGuard(c, skill.id, tpl);
     const ids = [skill.id].concat(tpl.also || []);
     if (v.named && v.named !== 'other' && D.mistakeById(v.named) && !allowedMistakes(ids).has(v.named)) { dropped.push({ skill: skill.id, level: tpl.level, template: tpl.name, text: c.story ? c.target : c.text, why: 'the engine names ' + v.named + ', which the skill does not list' }); return false; }
     const p = { id: 'pool-' + skill.id + '-' + (mine.length + 1), topic: tpl.topic, level: tpl.level, pool: true, skills: ids };
