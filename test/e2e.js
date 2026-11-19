@@ -7204,6 +7204,32 @@ async function fixes2026A11y(browser) {
     ok('a11y 10-4: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 10-5: under Word problems with "More practice" open, 166 story buttons shared their name with another one ("Story A
+  // taxi ride" four times, four different problems). A story whose title is shared now says its main skill under the
+  // title, and a number when the skill is shared too, so every button has a name of its own (English and Spanish).
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, lang === 'es' ? { query: '?lang=es' } : {});
+    await page.click('#tab-word');
+    await page.click('#more-practice');
+    await page.waitForFunction(() => document.querySelectorAll('#topic-body .problem-btn--pool').length > 50);
+    const r = await page.evaluate(() => {
+      const bs = Array.from(document.querySelectorAll('#topic-body .problem-btn'));
+      const names = bs.map((b) => b.textContent.replace(/\s+/g, ' ').trim()), c = {};
+      names.forEach((n) => { c[n] = (c[n] || 0) + 1; });
+      const taxi = bs.filter((b) => /^(Story|Historia) /.test(b.textContent) && b.querySelector('.problem-btn__skill')).length;
+      const plain = bs.filter((b) => !b.querySelector('.problem-btn__skill')).length;
+      return { n: bs.length, dup: Object.entries(c).filter(([, k]) => k > 1).map(([x, k]) => k + 'x ' + x).slice(0, 4), withSkill: taxi, plain };
+    });
+    ok('a11y 10-5 (' + lang + '): every problem button under Word problems + More practice has a name of its own', r.n > 400 && r.dup.length === 0 && r.withSkill > 100 && r.plain > 100, JSON.stringify(r));
+    if (lang === 'en') {
+      const t = await page.$$eval('#topic-body .problem-btn', (bs) => bs.filter((b) => /Story A taxi ride/.test(b.textContent)).map((b) => b.querySelector('.problem-btn__skill') && b.querySelector('.problem-btn__skill').textContent));
+      ok('a11y 10-5: the four "A taxi ride" buttons each say their skill', t.length === 4 && t.every(Boolean) && new Set(t).size === 4, JSON.stringify(t));
+      const w = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+      ok('a11y 10-5: no sideways scroll', w);
+    }
+    ok('a11y 10-5 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // look: one block per fix of the "look" group (E2E_ONLY=fixes-look runs it alone)

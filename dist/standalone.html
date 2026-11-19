@@ -124,6 +124,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .problem-btn { text-align: left; border: 1px solid var(--rule); background: var(--sheet); border-radius: var(--radius); padding: .65rem .8rem; cursor: pointer; min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .problem-btn:hover { border-color: var(--ink-3); }
 .problem-btn[aria-pressed="true"] { border-color: var(--pen); background: var(--pen-soft); box-shadow: inset 0 0 0 1px var(--pen); }
+.problem-btn__skill { display: block; margin-top: .2rem; font-size: .85em; color: var(--ink-2); }
 .custom { display: flex; flex-direction: column; gap: .5rem; }
 .custom-row { display: flex; gap: .5rem; flex-wrap: wrap; }
 .custom-row input { flex: 1 1 14rem; min-width: 0; border: 1px solid var(--rule); border-radius: var(--radius); padding: .6rem .75rem; background: var(--sheet); font-size: 1.05rem; }
@@ -29794,12 +29795,23 @@ StepCheckBoot.add("app.js", (function () {
     var all = D.problems.filter(function (p) { return p.topic === state.topic; }), poolHere = all.filter(function (p) { return p.pool; });
     var working = poolHere.some(function (p) { return p.id === state.problemId; });
     var open = state.morePractice[state.topic] != null ? !!state.morePractice[state.topic] : working;
-    all.forEach(function (p) {
-      if (p.pool && !open && p.id !== state.problemId) return;
+    var shown = all.filter(function (p) { return !p.pool || open || p.id === state.problemId; });
+    var seen = {}, sub = {};
+    shown.forEach(function (p) { if (p.story) { var k = problemWords(p).title; (seen[k] = seen[k] || []).push(p); } });
+    Object.keys(seen).forEach(function (k) {
+      if (seen[k].length < 2) return;
+      var bySkill = {};
+      seen[k].forEach(function (p) { var n = skillName(p.skills[0]); (bySkill[n] = bySkill[n] || []).push(p); });
+      Object.keys(bySkill).forEach(function (n) {
+        bySkill[n].forEach(function (p, i) { sub[p.id] = n + (bySkill[n].length > 1 ? ' · ' + (i + 1) : ''); });
+      });
+    });
+    shown.forEach(function (p) {
       list.appendChild(h('button', {
         type: 'button', class: 'problem-btn' + (p.pool ? ' problem-btn--pool' : ''), 'aria-pressed': state.problemId === p.id ? 'true' : 'false', 'data-id': p.id,
         onclick: function () { selectProblem(p.id); }
-      }, p.story ? h('span', null, h('span', { class: 'verb', text: t('story-verb') }), ' ' + problemWords(p).title) : problemNodes(p.text, p.textEs, { short: true })));
+      }, p.story ? h('span', null, h('span', { class: 'verb', text: t('story-verb') }), ' ' + problemWords(p).title,
+        sub[p.id] ? h('span', { class: 'problem-btn__skill', text: sub[p.id] }) : null) : problemNodes(p.text, p.textEs, { short: true })));
     });
     body.appendChild(list);
     if (poolHere.length) {
