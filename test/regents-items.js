@@ -57,6 +57,25 @@ const norm = (t) => S.normalize(String(t == null ? '' : t)).replace(/\s+/g, '');
 const check = (text, lines, opts) => { try { return S.check(text, lines, opts); } catch (e) { return null; } };
 const fine = (r) => !!r && r.ok && r.firstWrong < 0 && r.firstUnreadable < 0;
 
+// review finding 4c-9: every other choice is one a student could pick: never an unfinished "x² = …" beside "x = …"
+// solutions, never a number of seven digits or more beside a smaller right answer, and never the right answer moved by
+// 0.01 with no slip behind it (a hundredth question's other hundredth is only the value cut off)
+{
+  const mcs = items.filter((i) => i.type === 'mc' && Array.isArray(i.choices));
+  const numOf = (t) => { const v = Number(String(t).replace(/−/g, '-')); return isFinite(v) && String(t).trim() !== '' ? v : null; };
+  const bad = [];
+  mcs.forEach((i) => {
+    const key = i.choices.find((c) => !c.mistake), kv = key ? numOf(key.text) : null;
+    i.choices.filter((c) => c.mistake).forEach((c) => {
+      if (key && /^x =/.test(key.text) && /^x² =/.test(c.text)) bad.push(i.id + ': ' + c.text);
+      const v = numOf(c.text);
+      if (v !== null && kv !== null && Math.abs(v) >= 1e6 && Math.abs(kv) < 1e6) bad.push(i.id + ': ' + c.text);
+      if (v !== null && kv !== null && /hundredth/.test(i.text) && Math.abs(v - kv) < 0.0101 && v > kv) bad.push(i.id + ': ' + c.text + ' (the right answer + 0.01)');
+    });
+  });
+  ok(bad.length === 0, `every other choice is one a student could pick (${bad.join('; ')})`);
+}
+
 // ------------------------------------------------------------------ 1. the committed file is what the generator writes
 const G = GEN.generate();
 ok(JSON.stringify(G.out, null, 1) + '\n' === raw, 'data/regents-items.json is what the generator writes now (run node scripts/regents-gen.js)');

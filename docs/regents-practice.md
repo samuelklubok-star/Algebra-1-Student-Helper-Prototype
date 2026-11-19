@@ -383,7 +383,7 @@ What each kind of question is:
 - **Multiple choice.** Four choices. 114 of the 118 Algebra I skills have at least three (the other four are listed
   below with the reason). Each of the 1,110 other choices is the answer a real common mistake leads to, and it was kept
   only when the engine flagged it and named that very mistake; a question with fewer than three such choices was thrown
-  away (23 were). There are two kinds, and they are not equally strong:
+  away (32 were). There are two kinds, and they are not equally strong:
   - *A problem the engine works itself* (196 questions, 588 other choices: "What is the solution to 3x + 7 = 25?").
     The engine's own detectors look at the line of work behind each choice and name the mistake. The template only
     proposes; a choice the engine names another way is dropped.

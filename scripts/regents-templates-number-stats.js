@@ -61,11 +61,13 @@ add({ id: 'rationalize', part: 1, skills: ['num-rationalize'], count: 3, make(r)
 } });
 
 add({ id: 'accuracy', part: 1, skills: ['num-accuracy'], count: 3, make(r) {
-  const k = pick(r, [3, 6, 7, 9, 11]), p = nz(r, 11, 97), N = pick(r, NAMES), q = p / k, r2 = round(q, 2), r1 = round(q, 1), trunc = Math.floor(q * 100) / 100, other = trunc === r2 ? round(r2 + 0.01, 2) : trunc;
+  const k = pick(r, [3, 6, 7, 9, 11]), p = nz(r, 11, 97), N = pick(r, NAMES), q = p / k, r2 = round(q, 2), r1 = round(q, 1), trunc = Math.floor(q * 100) / 100, r3 = round(q, 3);
   if (p % k === 0 || round(r2 * 10, 0) === r2 * 10 || r1 === r2) return null;
   return { text: 'Simplify ' + p + ' ÷ ' + k + '. Round to the nearest hundredth.', story: N + ' cuts a ' + p + '-foot rope into ' + k + ' equal pieces. To the nearest hundredth of a foot, how long is each piece?', storyEs: N + ' corta una cuerda de ' + p + ' pies en ' + k + ' pedazos iguales. A la centésima de pie más cercana, ¿cuánto mide cada pedazo?',
     right: { text: n(r2) },
-    wrong: [w(n(r1), 'rounding-precision'), w(n(other), 'rounding-precision'), w(n(Math.round(q)), 'rounding-precision'), w(n(round(r2 - 0.01, 2)), 'rounding-precision')] };
+    // review finding 4c-9: the slips a student makes (rounded to tenths, cut off instead of rounded, a whole number,
+    // one place too many), never the key plus or minus 0.01; cut off is left out when it is the key
+    wrong: [w(n(r1), 'rounding-precision')].concat(trunc === r2 ? [] : [w(n(trunc), 'rounding-precision')]).concat([w(n(Math.round(q)), 'rounding-precision'), w(n(r3), 'rounding-precision')]) };
 } });
 
 const CONVERT = [

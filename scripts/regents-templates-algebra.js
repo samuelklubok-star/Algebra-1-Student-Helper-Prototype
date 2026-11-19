@@ -384,9 +384,16 @@ add({ id: 'zeros-factors', part: 1, skills: ['quad-zeros-factors'], count: 3, ma
 
 add({ id: 'sqrt-solve', part: 1, skills: ['quad-sqrt-solve'], count: 3, make(r) {
   const a = nz(r, 1, 5), k = nz(r, 2, 9), c = nz(r, -9, 9), d = a * k * k + c, eq = sum([[a, 'x²'], [c, '']]) + ' = ' + n(d);
+  // the constant moved with the wrong sign, carried to the end: x² = (d + c)/a, so x = ±√((d + c)/a), simplified
+  // (review finding 4c-9: a choice is a solution, never the unfinished "x² = 45"); none when that is not a whole number
+  const m = (d + c) / a;
+  if (!Number.isInteger(m) || m <= 0) return null;
+  let s = 1;
+  for (let f = 2; f * f <= m; f++) if (m % (f * f) === 0) s = f;
+  const rest = m / (s * s), slipped = 'x = ±' + (rest === 1 ? n(s) : (s === 1 ? '' : n(s)) + '√' + rest);
   return Object.assign({ text: 'Solve ' + eq, right: { text: 'x = ±' + n(k) },
     wrong: [w('x = ' + n(k), ['forgot-plus-minus', 'lost-solution']), w('x = ' + n(-k), 'lost-solution'), w('x = ±' + n(k * k), 'inverse-operation'), w('x = ±' + fr(k * k, 2), 'inverse-operation'),
-      w('x² = ' + fr(d + c, a), 'move-term-sign')] }, solveStems(eq));
+      w(slipped, 'move-term-sign')] }, solveStems(eq));
 } });
 
 add({ id: 'sqrt-binomial', part: 1, skills: ['quad-sqrt-binomial'], count: 3, make(r) {

@@ -3820,44 +3820,6 @@
    ],
    "category": "A",
    "kind": "plain",
-   "text": "Solve 4x² + 3 = 199",
-   "story": "What are the solutions to 4x² + 3 = 199?",
-   "storyEs": "¿Cuáles son las soluciones de 4x² + 3 = 199?",
-   "choices": [
-    {
-     "text": "x = 7",
-     "mistake": "lost-solution",
-     "line": "x = 7"
-    },
-    {
-     "text": "x = ±7",
-     "mistake": null,
-     "line": "x = ±7"
-    },
-    {
-     "text": "x² = 101/2",
-     "mistake": "move-term-sign",
-     "line": "x² = 101/2"
-    },
-    {
-     "text": "x = −7",
-     "mistake": "lost-solution",
-     "line": "x = −7"
-    }
-   ],
-   "template": "sqrt-solve",
-   "seed": 1
-  },
-  {
-   "id": "rg-1-sqrt-solve-2",
-   "part": 1,
-   "type": "mc",
-   "credits": 2,
-   "skills": [
-    "quad-sqrt-solve"
-   ],
-   "category": "A",
-   "kind": "plain",
    "text": "Solve 4x² − 8 = 188",
    "story": "What are the solutions to 4x² − 8 = 188?",
    "storyEs": "¿Cuáles son las soluciones de 4x² − 8 = 188?",
@@ -3868,9 +3830,9 @@
      "line": "x = 7"
     },
     {
-     "text": "x² = 45",
+     "text": "x = ±3√5",
      "mistake": "move-term-sign",
-     "line": "x² = 45"
+     "line": "x = ±3√5"
     },
     {
      "text": "x = ±7",
@@ -3887,6 +3849,44 @@
    "seed": 2
   },
   {
+   "id": "rg-1-sqrt-solve-2",
+   "part": 1,
+   "type": "mc",
+   "credits": 2,
+   "skills": [
+    "quad-sqrt-solve"
+   ],
+   "category": "A",
+   "kind": "plain",
+   "text": "Solve 2x² + 3 = 131",
+   "story": "What are the solutions to 2x² + 3 = 131?",
+   "storyEs": "¿Cuáles son las soluciones de 2x² + 3 = 131?",
+   "choices": [
+    {
+     "text": "x = 8",
+     "mistake": "lost-solution",
+     "line": "x = 8"
+    },
+    {
+     "text": "x = ±√67",
+     "mistake": "move-term-sign",
+     "line": "x = ±√67"
+    },
+    {
+     "text": "x = −8",
+     "mistake": "lost-solution",
+     "line": "x = −8"
+    },
+    {
+     "text": "x = ±8",
+     "mistake": null,
+     "line": "x = ±8"
+    }
+   ],
+   "template": "sqrt-solve",
+   "seed": 4
+  },
+  {
    "id": "rg-1-sqrt-solve-3",
    "part": 1,
    "type": "mc",
@@ -3896,33 +3896,33 @@
    ],
    "category": "A",
    "kind": "plain",
-   "text": "Solve 3x² + 8 = 56",
-   "story": "What are the solutions to 3x² + 8 = 56?",
-   "storyEs": "¿Cuáles son las soluciones de 3x² + 8 = 56?",
+   "text": "Solve 3x² − 6 = 237",
+   "story": "What are the solutions to 3x² − 6 = 237?",
+   "storyEs": "¿Cuáles son las soluciones de 3x² − 6 = 237?",
    "choices": [
     {
-     "text": "x = ±4",
-     "mistake": null,
-     "line": "x = ±4"
-    },
-    {
-     "text": "x = 4",
+     "text": "x = 9",
      "mistake": "lost-solution",
-     "line": "x = 4"
+     "line": "x = 9"
     },
     {
-     "text": "x² = 64/3",
+     "text": "x = ±√77",
      "mistake": "move-term-sign",
-     "line": "x² = 64/3"
+     "line": "x = ±√77"
     },
     {
-     "text": "x = −4",
+     "text": "x = ±9",
+     "mistake": null,
+     "line": "x = ±9"
+    },
+    {
+     "text": "x = −9",
      "mistake": "lost-solution",
-     "line": "x = −4"
+     "line": "x = −9"
     }
    ],
    "template": "sqrt-solve",
-   "seed": 3
+   "seed": 6
   },
   {
    "id": "rg-1-sqrt-binomial-1",
@@ -10102,84 +10102,6 @@
    ],
    "category": "F",
    "kind": "plain",
-   "text": "A population is modeled by P(t) = 40(2)^t. What is P(4)? (A) 640 (B) 320 (C) 48 (D) 40960000 [es] Una población se modela con P(t) = 40(2)^t. ¿Cuánto es P(4)? (A) 640 (B) 320 (C) 48 (D) 40960000 [key A] [skill exp-evaluate] [tag B exponent] [tag C add-vs-multiply] [tag D order-of-operations]",
-   "story": "A population is modeled by P(t) = 40(2)^t. What is P(4)?",
-   "storyEs": "Una población se modela con P(t) = 40(2)^t. ¿Cuánto es P(4)?",
-   "choices": [
-    {
-     "text": "320",
-     "mistake": "exponent-rules",
-     "line": "B",
-     "plain": true
-    },
-    {
-     "text": "48",
-     "mistake": "add-vs-multiply",
-     "line": "C"
-    },
-    {
-     "text": "40960000",
-     "mistake": "order-of-operations",
-     "line": "D"
-    },
-    {
-     "text": "640",
-     "mistake": null,
-     "line": "A"
-    }
-   ],
-   "template": "exp-evaluate",
-   "seed": 1
-  },
-  {
-   "id": "rg-1-exp-evaluate-2",
-   "part": 1,
-   "type": "mc",
-   "credits": 2,
-   "skills": [
-    "exp-evaluate"
-   ],
-   "category": "F",
-   "kind": "plain",
-   "text": "A population is modeled by P(t) = 80(2)^t. What is P(4)? (A) 640 (B) 88 (C) 1280 (D) 655360000 [es] Una población se modela con P(t) = 80(2)^t. ¿Cuánto es P(4)? (A) 640 (B) 88 (C) 1280 (D) 655360000 [key C] [skill exp-evaluate] [tag A exponent] [tag B add-vs-multiply] [tag D order-of-operations]",
-   "story": "A population is modeled by P(t) = 80(2)^t. What is P(4)?",
-   "storyEs": "Una población se modela con P(t) = 80(2)^t. ¿Cuánto es P(4)?",
-   "choices": [
-    {
-     "text": "640",
-     "mistake": "exponent-rules",
-     "line": "A",
-     "plain": true
-    },
-    {
-     "text": "88",
-     "mistake": "add-vs-multiply",
-     "line": "B"
-    },
-    {
-     "text": "655360000",
-     "mistake": "order-of-operations",
-     "line": "D"
-    },
-    {
-     "text": "1280",
-     "mistake": null,
-     "line": "C"
-    }
-   ],
-   "template": "exp-evaluate",
-   "seed": 2
-  },
-  {
-   "id": "rg-1-exp-evaluate-3",
-   "part": 1,
-   "type": "mc",
-   "credits": 2,
-   "skills": [
-    "exp-evaluate"
-   ],
-   "category": "F",
-   "kind": "plain",
    "text": "A population is modeled by P(t) = 70(0.5)^t. What is P(2)? (A) 17.5 (B) 70 (C) 71 (D) 1225 [es] Una población se modela con P(t) = 70(0.5)^t. ¿Cuánto es P(2)? (A) 17.5 (B) 70 (C) 71 (D) 1225 [key A] [skill exp-evaluate] [tag B exponent] [tag C add-vs-multiply] [tag D order-of-operations]",
    "story": "A population is modeled by P(t) = 70(0.5)^t. What is P(2)?",
    "storyEs": "Una población se modela con P(t) = 70(0.5)^t. ¿Cuánto es P(2)?",
@@ -10208,6 +10130,84 @@
    ],
    "template": "exp-evaluate",
    "seed": 3
+  },
+  {
+   "id": "rg-1-exp-evaluate-2",
+   "part": 1,
+   "type": "mc",
+   "credits": 2,
+   "skills": [
+    "exp-evaluate"
+   ],
+   "category": "F",
+   "kind": "plain",
+   "text": "A population is modeled by P(t) = 40(1.5)^t. What is P(2)? (A) 3600 (B) 90 (C) 43 (D) 120 [es] Una población se modela con P(t) = 40(1.5)^t. ¿Cuánto es P(2)? (A) 3600 (B) 90 (C) 43 (D) 120 [key B] [skill exp-evaluate] [tag A order-of-operations] [tag C add-vs-multiply] [tag D exponent]",
+   "story": "A population is modeled by P(t) = 40(1.5)^t. What is P(2)?",
+   "storyEs": "Una población se modela con P(t) = 40(1.5)^t. ¿Cuánto es P(2)?",
+   "choices": [
+    {
+     "text": "3600",
+     "mistake": "order-of-operations",
+     "line": "A"
+    },
+    {
+     "text": "43",
+     "mistake": "add-vs-multiply",
+     "line": "C"
+    },
+    {
+     "text": "120",
+     "mistake": "exponent-rules",
+     "line": "D",
+     "plain": true
+    },
+    {
+     "text": "90",
+     "mistake": null,
+     "line": "B"
+    }
+   ],
+   "template": "exp-evaluate",
+   "seed": 4
+  },
+  {
+   "id": "rg-1-exp-evaluate-3",
+   "part": 1,
+   "type": "mc",
+   "credits": 2,
+   "skills": [
+    "exp-evaluate"
+   ],
+   "category": "F",
+   "kind": "plain",
+   "text": "A population is modeled by P(t) = 90(1.5)^t. What is P(2)? (A) 202.5 (B) 93 (C) 18225 (D) 270 [es] Una población se modela con P(t) = 90(1.5)^t. ¿Cuánto es P(2)? (A) 202.5 (B) 93 (C) 18225 (D) 270 [key A] [skill exp-evaluate] [tag B add-vs-multiply] [tag C order-of-operations] [tag D exponent]",
+   "story": "A population is modeled by P(t) = 90(1.5)^t. What is P(2)?",
+   "storyEs": "Una población se modela con P(t) = 90(1.5)^t. ¿Cuánto es P(2)?",
+   "choices": [
+    {
+     "text": "93",
+     "mistake": "add-vs-multiply",
+     "line": "B"
+    },
+    {
+     "text": "18225",
+     "mistake": "order-of-operations",
+     "line": "C"
+    },
+    {
+     "text": "270",
+     "mistake": "exponent-rules",
+     "line": "D",
+     "plain": true
+    },
+    {
+     "text": "202.5",
+     "mistake": null,
+     "line": "A"
+    }
+   ],
+   "template": "exp-evaluate",
+   "seed": 7
   },
   {
    "id": "rg-1-exp-write-context-1",
@@ -12538,82 +12538,6 @@
    ],
    "category": "N",
    "kind": "plain",
-   "text": "Simplify 67 ÷ 7. Round to the nearest hundredth.",
-   "story": "Kwame cuts a 67-foot rope into 7 equal pieces. To the nearest hundredth of a foot, how long is each piece?",
-   "storyEs": "Kwame corta una cuerda de 67 pies en 7 pedazos iguales. A la centésima de pie más cercana, ¿cuánto mide cada pedazo?",
-   "choices": [
-    {
-     "text": "9.6",
-     "mistake": "rounding-precision",
-     "line": "9.6"
-    },
-    {
-     "text": "9.58",
-     "mistake": "rounding-precision",
-     "line": "9.58"
-    },
-    {
-     "text": "9.57",
-     "mistake": null,
-     "line": "9.57"
-    },
-    {
-     "text": "10",
-     "mistake": "rounding-precision",
-     "line": "10"
-    }
-   ],
-   "template": "accuracy",
-   "seed": 1
-  },
-  {
-   "id": "rg-1-accuracy-2",
-   "part": 1,
-   "type": "mc",
-   "credits": 2,
-   "skills": [
-    "num-accuracy"
-   ],
-   "category": "N",
-   "kind": "plain",
-   "text": "Simplify 29 ÷ 7. Round to the nearest hundredth.",
-   "story": "Lucía cuts a 29-foot rope into 7 equal pieces. To the nearest hundredth of a foot, how long is each piece?",
-   "storyEs": "Lucía corta una cuerda de 29 pies en 7 pedazos iguales. A la centésima de pie más cercana, ¿cuánto mide cada pedazo?",
-   "choices": [
-    {
-     "text": "4.1",
-     "mistake": "rounding-precision",
-     "line": "4.1"
-    },
-    {
-     "text": "4.14",
-     "mistake": null,
-     "line": "4.14"
-    },
-    {
-     "text": "4.15",
-     "mistake": "rounding-precision",
-     "line": "4.15"
-    },
-    {
-     "text": "4",
-     "mistake": "rounding-precision",
-     "line": "4"
-    }
-   ],
-   "template": "accuracy",
-   "seed": 2
-  },
-  {
-   "id": "rg-1-accuracy-3",
-   "part": 1,
-   "type": "mc",
-   "credits": 2,
-   "skills": [
-    "num-accuracy"
-   ],
-   "category": "N",
-   "kind": "plain",
    "text": "Simplify 51 ÷ 11. Round to the nearest hundredth.",
    "story": "Jalen cuts a 51-foot rope into 11 equal pieces. To the nearest hundredth of a foot, how long is each piece?",
    "storyEs": "Jalen corta una cuerda de 51 pies en 11 pedazos iguales. A la centésima de pie más cercana, ¿cuánto mide cada pedazo?",
@@ -12641,6 +12565,82 @@
    ],
    "template": "accuracy",
    "seed": 4
+  },
+  {
+   "id": "rg-1-accuracy-2",
+   "part": 1,
+   "type": "mc",
+   "credits": 2,
+   "skills": [
+    "num-accuracy"
+   ],
+   "category": "N",
+   "kind": "plain",
+   "text": "Simplify 39 ÷ 11. Round to the nearest hundredth.",
+   "story": "Jalen cuts a 39-foot rope into 11 equal pieces. To the nearest hundredth of a foot, how long is each piece?",
+   "storyEs": "Jalen corta una cuerda de 39 pies en 11 pedazos iguales. A la centésima de pie más cercana, ¿cuánto mide cada pedazo?",
+   "choices": [
+    {
+     "text": "3.55",
+     "mistake": null,
+     "line": "3.55"
+    },
+    {
+     "text": "3.5",
+     "mistake": "rounding-precision",
+     "line": "3.5"
+    },
+    {
+     "text": "3.54",
+     "mistake": "rounding-precision",
+     "line": "3.54"
+    },
+    {
+     "text": "4",
+     "mistake": "rounding-precision",
+     "line": "4"
+    }
+   ],
+   "template": "accuracy",
+   "seed": 11
+  },
+  {
+   "id": "rg-1-accuracy-3",
+   "part": 1,
+   "type": "mc",
+   "credits": 2,
+   "skills": [
+    "num-accuracy"
+   ],
+   "category": "N",
+   "kind": "plain",
+   "text": "Simplify 46 ÷ 6. Round to the nearest hundredth.",
+   "story": "Dario cuts a 46-foot rope into 6 equal pieces. To the nearest hundredth of a foot, how long is each piece?",
+   "storyEs": "Dario corta una cuerda de 46 pies en 6 pedazos iguales. A la centésima de pie más cercana, ¿cuánto mide cada pedazo?",
+   "choices": [
+    {
+     "text": "7.7",
+     "mistake": "rounding-precision",
+     "line": "7.7"
+    },
+    {
+     "text": "7.66",
+     "mistake": "rounding-precision",
+     "line": "7.66"
+    },
+    {
+     "text": "8",
+     "mistake": "rounding-precision",
+     "line": "8"
+    },
+    {
+     "text": "7.67",
+     "mistake": null,
+     "line": "7.67"
+    }
+   ],
+   "template": "accuracy",
+   "seed": 14
   },
   {
    "id": "rg-1-unit-conversion-1",

@@ -266,10 +266,12 @@ add({ id: 'exp-params', part: 1, skills: ['exp-interpret-params'], count: 3, mak
 
 add({ id: 'exp-evaluate', part: 1, skills: ['exp-evaluate'], count: 3, make(r) {
   const a = 10 * nz(r, 2, 9), b = pick(r, [2, 3, 1.5, 0.5]), t = pick(r, b === 1.5 || b === 0.5 ? [2] : [3, 4]), v = a * Math.pow(b, t), e = a + '(' + n(b) + ')^t';
-  const o1 = a * b * t, o2 = a + b * t, o3 = Math.pow(a * b, t);
+  // o3: multiplied before the power, (ab)^t, while the base is under 2; with a base of 2 or 3 that runs to millions
+  // (review finding 4c-9), so there the base and the exponent are swapped, a·t^b, instead
+  const swap = b >= 2, o1 = a * b * t, o2 = a + b * t, o3 = swap ? a * Math.pow(t, b) : Math.pow(a * b, t);
   if (new Set([v, o1, o2, o3]).size < 4) return null;
   return ask(r, { stem: 'A population is modeled by P(t) = ' + e + '. What is P(' + t + ')?', stemEs: 'Una población se modela con P(t) = ' + e + '. ¿Cuánto es P(' + t + ')?', skill: 'exp-evaluate', key: { en: n(v) },
-    wrong: [{ en: n(o1), tag: 'exponent-rules', plain: true }, { en: n(o2), tag: 'add-vs-multiply' }, { en: n(o3), tag: 'order-of-operations' }],   // plain: there is no x to write out
+    wrong: [{ en: n(o1), tag: 'exponent-rules', plain: true }, { en: n(o2), tag: 'add-vs-multiply' }, swap ? { en: n(o3), tag: 'exponent-rules', plain: true } : { en: n(o3), tag: 'order-of-operations' }],   // plain: there is no x to write out
     proof: { text: 'Evaluate ' + e + ' for t = ' + t, complete: [n(v)], wrong: [n(o1), n(o2), n(o3)] } });
 } });
 
