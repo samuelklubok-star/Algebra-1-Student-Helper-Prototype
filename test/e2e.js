@@ -14102,10 +14102,10 @@ let browser;
     // the Numbers topic is new and all pool: its first problem opens and stays in the closed list; the rest of the pool
     // opens only on "More practice" (review fix 1a-1: a problem the page opens no longer expands the whole pool)
     await page.click('#tab-number');
-    ok('s5: the new Numbers topic opens one pool problem and keeps the rest behind "More practice"', (await page.$eval('.problem-btn:not(.problem-btn--pool)', (b) => b.length)) === 0 && (await page.$eval('.problem-btn--pool', (b) => b.length)) === 1 &&
+    ok('s5: the new Numbers topic opens one pool problem and keeps the rest behind "More practice"', (await page.$$eval('.problem-btn:not(.problem-btn--pool)', (b) => b.length)) === 0 && (await page.$$eval('.problem-btn--pool', (b) => b.length)) === 1 &&
       (await page.$eval('#more-practice', (b) => b.getAttribute('aria-expanded'))) === 'false');
     await page.click('#more-practice');
-    ok('s5: the new Numbers topic holds number-only problems, all from the pool', (await page.$eval('.problem-btn:not(.problem-btn--pool)', (b) => b.length)) === 0 && (await page.$eval('.problem-btn--pool', (b) => b.length)) > 20 && /^Simplify /.test(await page.$eval('.problem-btn--pool', (b) => b.textContent)));
+    ok('s5: the new Numbers topic holds number-only problems, all from the pool', (await page.$$eval('.problem-btn:not(.problem-btn--pool)', (b) => b.length)) === 0 && (await page.$$eval('.problem-btn--pool', (b) => b.length)) > 20 && /^Simplify /.test(await page.$$eval('.problem-btn--pool', (b) => b.textContent)));
     await page.click('#more-practice');
     // the check-up asks from the item pool; a retake gets new questions
     await page.click('#view-tab-tree');
