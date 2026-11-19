@@ -34019,6 +34019,10 @@ StepCheckBoot.add("app.js", (function () {
     });
     return svg;
   }
+  function rocketSecond(R) {
+    if (R.next && R.next.kind === 'skill') return R.nextTrip;
+    return R.nextTrip && R.stop === 0 && R.parts >= 3 ? R.nextTrip : R.nextPart;
+  }
   function rocketNextText(R, nx) {
     if (!nx) return t('rk-next-none');
     if (nx.kind === 'problem') return t(nx.need === 1 ? 'rk-next-problem' : 'rk-next-problems', { n: nx.need, what: t('rk-up-' + nx.id) });
@@ -34051,7 +34055,7 @@ StepCheckBoot.add("app.js", (function () {
     var rocket = h('div', { class: 'hud-rocket' }, rocketSvg(R, launches),
       h('p', { class: 'hud-rocket__words', id: 'hud-rocket', text: t('hud-rocket', { parts: parts, all: R.partsAll, upgrades: R.upgrades, decorations: R.decorations, launches: launches, missions: B.length, stop: t('rk-stop-' + R.stopId) }) }),
       h('p', { class: 'hud-rocket__next', id: 'hud-rocket-next', text: rocketNextText(R, R.next) }),
-      h('p', { class: 'hud-rocket__next', id: 'hud-rocket-part', text: rocketNextText(R, R.nextTrip && R.stop === 0 && R.parts >= 3 ? R.nextTrip : R.nextPart) }),
+      rocketSecond(R) && h('p', { class: 'hud-rocket__next', id: 'hud-rocket-part', text: rocketNextText(R, rocketSecond(R)) }),
       rocketMap(R));
     var wayNow = ssWay(), way = wayNow.way, nextBox = h('div', { class: 'hud-next' });
     if (next) {

@@ -5318,6 +5318,10 @@
     return svg;
   }
   // the words for a next upgrade: the nearest small one, the next part, the next trip; there is always one to see
+  function rocketSecond(R) {
+    if (R.next && R.next.kind === 'skill') return R.nextTrip;
+    return R.nextTrip && R.stop === 0 && R.parts >= 3 ? R.nextTrip : R.nextPart;
+  }
   function rocketNextText(R, nx) {
     if (!nx) return t('rk-next-none');
     if (nx.kind === 'problem') return t(nx.need === 1 ? 'rk-next-problem' : 'rk-next-problems', { n: nx.need, what: t('rk-up-' + nx.id) });
@@ -5354,7 +5358,9 @@
     var rocket = h('div', { class: 'hud-rocket' }, rocketSvg(R, launches),
       h('p', { class: 'hud-rocket__words', id: 'hud-rocket', text: t('hud-rocket', { parts: parts, all: R.partsAll, upgrades: R.upgrades, decorations: R.decorations, launches: launches, missions: B.length, stop: t('rk-stop-' + R.stopId) }) }),
       h('p', { class: 'hud-rocket__next', id: 'hud-rocket-next', text: rocketNextText(R, R.next) }),
-      h('p', { class: 'hud-rocket__next', id: 'hud-rocket-part', text: rocketNextText(R, R.nextTrip && R.stop === 0 && R.parts >= 3 ? R.nextTrip : R.nextPart) }),
+      // the second line never repeats the first (review 3-16): when the first is already the next part (every small
+      // upgrade built), it says the next trip, and with no trip left there is no second line
+      rocketSecond(R) && h('p', { class: 'hud-rocket__next', id: 'hud-rocket-part', text: rocketNextText(R, rocketSecond(R)) }),
       rocketMap(R));
     // "Today's session" is the one way in: with a session to offer, this box and the quest box get a plain button that
     // opens it; the one primary start button of the tab is the check-up's or the session's (ssPrimaryNow)

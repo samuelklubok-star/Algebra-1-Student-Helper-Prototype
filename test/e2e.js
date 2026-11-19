@@ -7454,6 +7454,26 @@ async function fixes2026Students(browser) {
     ok('fix 3-14: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 3-16: once every small upgrade is built, the two lines under the rocket no longer say the same sentence: the
+  // second says the next trip, and with no trip left there is one line only
+  {
+    const SCODE = require('../src/savecode.js'), MAP = require('../data/skills.json'), STR = require('../src/strings.js');
+    const d = new Date(), TODAY = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    const done = MAP.filter((x) => x.unit === 'foundations' || x.unit === 'expressions').map((x) => x.id);
+    const rich = (branches) => SCODE.encode({ day: TODAY, xp: 4200, streak: 8, freezes: 1, done: done, fresh: Object.fromEntries(done.map((id) => [id, TODAY])),
+      abilities: ['zero-pairs', 'balance', 'flip-group'].concat(branches.map((b) => 'launch-' + b)), solved: 16, quests: 6 });
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#view-tab-tree');
+    const lines = async (code) => { await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note');
+      return page.evaluate(() => ({ next: (document.getElementById('hud-rocket-next') || {}).textContent, part: (document.getElementById('hud-rocket-part') || {}).textContent })); };
+    const two = await lines(rich(['foundations', 'expressions']));
+    const part = STR.en['rk-next-skill'].replace('{what}', STR.en['rk-part-star']), trip = STR.en['rk-next-launch'].replace('{what}', STR.en['rk-stop-mars']);
+    ok('fix 3-16: every small upgrade built, two missions launched: the first line says the next part, the second the next trip', two.next === part && two.part === trip, JSON.stringify(two));
+    const six = await lines(rich(['foundations', 'expressions', 'linear-equations', 'systems', 'exponential', 'quadratics']));
+    ok('fix 3-16: and with every trip made, one line only (never the same sentence twice)', six.next === part && six.part === undefined, JSON.stringify(six));
+    ok('fix 3-16: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // content: one block per fix of the "content" group (E2E_ONLY=fixes-content runs it alone)
