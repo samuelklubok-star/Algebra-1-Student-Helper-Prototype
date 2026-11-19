@@ -650,6 +650,10 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   /* the picture card: the tag above the body, so the picture gets the whole width */
   .pm, .vz { grid-template-columns: minmax(0, 1fr); }
   .pm-body { grid-column: 1; }
+  /* a hint the same way: its tag above its words, so the words and a worked solution get the whole width */
+  .hint { grid-template-columns: minmax(0, 1fr); }
+  .hint-text, .hint-src, .example { grid-column: 1; }
+  .hint-tag { padding-top: 0; }
 }
 
 /* section 1 in forced colors: the mark keeps a visible outline */

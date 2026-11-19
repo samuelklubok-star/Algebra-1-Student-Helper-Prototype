@@ -3421,7 +3421,10 @@ async function glossChecks(browser) {
       // Two dotted words on neighbouring lines (the skeptic review: "paréntesis" right above "términos" in hint 1): each
       // button is about 50 px tall on a 26 px line, so the boxes overlap; a tap on a word's letters (their middle, their
       // top and their bottom) must still land on that word's own button, and open its own card.
+      // (since review fix 11-3 a phone's hint takes the whole box, so the two words may share a line; the hint's words are
+      // held to the 160 px they had beside the tag, which puts them on neighbouring lines again for this check)
       const taps = await page.evaluate(() => {
+        document.querySelectorAll('#feedback-body .hint .hint-text').forEach((el) => { el.style.maxWidth = '160px'; });
         const bs = Array.from(document.querySelectorAll('#feedback-body .hint .gl-term'));
         const boxes = bs.map((b) => b.getBoundingClientRect());
         let overlap = false;
@@ -7052,6 +7055,28 @@ async function fixes2026Look(browser) {
     const v2 = await page.evaluate(() => ({ tree: !document.getElementById('view-tree').hidden, panelOpen: !document.getElementById('te-panel').hidden, hash: location.hash }));
     ok('fix 1a-2: Back to the skill\'s link opens its drawer again, as before', v2.tree && v2.panelOpen && v2.hash === '#skill-found-integer-add-sub', JSON.stringify(v2));
     ok('fix 1a-2: no page errors (tabs)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 11-3: on a phone each hint stacks its tag above its words, so the words (and the worked solution) get the
+  // coach box's whole width; wider screens keep the tag beside the words
+  for (const o of [{ vp: { width: 320, height: 568 } }, { vp: { width: 360, height: 740 }, dark: true }, { vp: { width: 320, height: 568 }, forced: true }, { vp: { width: 568, height: 320 } }, { vp: { width: 768, height: 1024 } }, { vp: { width: 1280, height: 800 } }]) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: o.vp, dark: o.dark, forced: o.forced });
+    await page.click('#btn-check');
+    for (const [fk, n] of [['pm-hint', 1], ['still-stuck', 2], ['show-example', 3], ['guide-step', 4], ['show-solution', 5]]) {
+      await page.click('[data-fk="' + fk + '"]'); await page.waitForSelector('[data-fk="hint-' + n + '"]');
+    }
+    const v = await page.evaluate(() => {
+      const coach = document.querySelector('#feedback-body .coach'), cw = coach.clientWidth - parseFloat(getComputedStyle(coach).paddingLeft) - parseFloat(getComputedStyle(coach).paddingRight);
+      return { cw, phone: matchMedia('(max-width: 30rem)').matches, sideways: document.documentElement.scrollWidth > innerWidth, hints: Array.from(coach.querySelectorAll('[data-fk^="hint-"]')).map((hn) => {
+        const words = hn.querySelector('.hint-text, .example'), tag = hn.querySelector('.hint-tag');
+        const w = words.getBoundingClientRect(), tg = tag.getBoundingClientRect();
+        return { fk: hn.dataset.fk, cols: getComputedStyle(hn).gridTemplateColumns.split(' ').length, words: Math.round(w.width), below: w.top >= tg.bottom - 1 };
+      }) };
+    });
+    const name = 'fix 11-3 (' + o.vp.width + 'x' + o.vp.height + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
+    if (v.phone) ok(name + ': every hint, the solution included, puts its tag above its words and the words take the whole box', v.hints.length === 5 && v.hints.every((x) => x.cols === 1 && x.below && x.words >= v.cw - 2) && !v.sideways, JSON.stringify(v));
+    else ok(name + ': wider than a phone the tag stays beside the words', v.hints.length === 5 && v.hints.every((x) => x.cols === 2 && !x.below) && !v.sideways, JSON.stringify(v));
+    ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
 }
