@@ -19515,9 +19515,8 @@ StepCheckBoot.add("steps-config.js", (function () {
     warm: { questions: 3 },
     next: { levels: 4, menuSize: 4, idleSeconds: 45 },
     keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'] },
-    answerLike: { eq: ['{v} = 5', '{v} = −3'], two: ['{v} = 2, {v} = −6', '{v} = 1, {v} = 4'], ineq: ['{v} > 3', '{v} ≤ −2'],
-      compound: ['−2 < {v} ≤ 4', '0 ≤ {v} < 9'], num: ['−7', '12'], expr: ['5{v} − 3', '2{v} + 9'],
-      factor: ['({v} + 2)({v} + 3)', '3({v} − 4)'], point: ['(2, −3)', '(−4, 1)'], system: ['x = 2, y = 5', 'x = −1, y = 3'] },
+    answerLike: { eq: '{v} = 2.5', two: '{v} = 0.5, {v} = −1.5', ineq: '{v} > 1.5', compound: '−0.5 < {v} ≤ 2.5', num: '2.75',
+      expr: '5{v} − 3', factor: '(2{v} + 1)({v} + 7)', point: '(1.5, −2.5)', system: 'x = 1.5, y = 2.5' },
     naming: { closeDepth: 2, maxPicks: 3,
       genericMoves: ['undo-add-sub', 'undo-mult-div', 'add-signed', 'multiply-signed', 'simplify-number'],
       notHome: ['found-term-meaning'] },
@@ -20797,9 +20796,27 @@ StepCheckBoot.add("steps.js", (function () {
     }
   }
 
+  function answerShape(P) {
+    var ans = String(P.answerText || '');
+    if (P.kind === 'statement') return P.topic === 'inequality' ? ((ans.match(/<=|>=|[<>≤≥]/g) || []).length > 1 ? 'compound' : 'ineq') : / or |,/.test(ans) ? 'two' : 'eq';
+    if (P.kind === 'expr') return P.verb === 'factor' ? 'factor' : P.numeric ? 'num' : P.verb === 'simplify' ? 'expr' : null;
+    if (P.kind === 'system') return 'system';
+    if (P.kind === 'vertex-point' || (P.kind === 'graph' && /^\(.*,.*\)$/.test(ans))) return 'point';
+    return null;
+  }
+  function answerLike(text) {
+    var P = null, AL = (getConfig() || {}).answerLike || {}, key, ex;
+    try { P = S.analyzeProblem(text); } catch (e) { P = null; }
+    if (!P || !P.ok) return null;
+    key = answerShape(P);
+    if (!key || typeof AL[key] !== 'string') return null;
+    ex = AL[key].split('{v}').join(P.variable || 'x');
+    return ex;
+  }
+
   return { plan: plan, menu: menu, visual: visual, example: example, families: FAMILIES, builders: Object.keys(BUILD),
     moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills,
-    readProblem: readProblem, sameProblem: sameProblem };
+    readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike };
 }));
 
 }));
@@ -33285,22 +33302,9 @@ StepCheckBoot.add("app.js", (function () {
     renderDiag(true);
   }
   function answerLike(text) {
-    var P = null, key = null, list = [], AL = NXC.answerLike || {};
-    try { P = S.analyzeProblem(text); } catch (e) { P = null; }
-    if (P && P.ok) {
-      var ans = String(P.answerText || '');
-      if (P.kind === 'statement') key = P.topic === 'inequality' ? ((ans.match(/<=|>=|[<>≤≥]/g) || []).length > 1 ? 'compound' : 'ineq') : / or |,/.test(ans) ? 'two' : 'eq';
-      else if (P.kind === 'expr') key = P.verb === 'factor' ? 'factor' : P.numeric ? 'num' : P.verb === 'simplify' ? 'expr' : null;
-      else if (P.kind === 'system') key = 'system';
-      else if (P.kind === 'vertex-point' || (P.kind === 'graph' && /^\(.*,.*\)$/.test(ans))) key = 'point';
-    }
-    if (key && AL[key]) list = AL[key].map(function (e) { return e.split('{v}').join((P && P.variable) || 'x'); });
-    for (var i = 0; i < list.length; i++) {
-      var r = null;
-      try { r = S.check(text, [list[i]]); } catch (e) { r = null; }
-      if (r && r.state !== 'complete') return { ph: t('diag-placeholder', { e: list[i] }), un: t('diag-unreadable', { e: list[i] }) };
-    }
-    return { ph: t('diag-placeholder-any'), un: t('diag-unreadable-any') };
+    var ex = null;
+    try { ex = NX && NX.answerLike ? NX.answerLike(text) : null; } catch (e) { ex = null; }
+    return ex ? { ph: t('diag-placeholder', { e: ex }), un: t('diag-unreadable', { e: ex }) } : { ph: t('diag-placeholder-any'), un: t('diag-unreadable-any') };
   }
   function likeNote(note, like) { return note === 'diag-unreadable' ? like.un : t(note); }
   function diagAnswer(skip) {

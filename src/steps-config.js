@@ -24,12 +24,13 @@
     next: { levels: 4, menuSize: 4, idleSeconds: 45 },
     // the math keyboard: the keys a phone shows first (the rest behind "More keys"); wider than `phoneMaxPx`, every key shows
     keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'] },
-    // the example in the answer box of the check-up, the unlock check and the "Quick review" ("Like x = 5"), by the
-    // question's shape ({v} is the question's letter); an example the engine would take as the finished answer is skipped
-    // for the next one, and a shape not listed (or no example left) says "Your final answer" instead
-    answerLike: { eq: ['{v} = 5', '{v} = −3'], two: ['{v} = 2, {v} = −6', '{v} = 1, {v} = 4'], ineq: ['{v} > 3', '{v} ≤ −2'],
-      compound: ['−2 < {v} ≤ 4', '0 ≤ {v} < 9'], num: ['−7', '12'], expr: ['5{v} − 3', '2{v} + 9'],
-      factor: ['({v} + 2)({v} + 3)', '3({v} − 4)'], point: ['(2, −3)', '(−4, 1)'], system: ['x = 2, y = 5', 'x = −1, y = 3'] },
+    // the example in the answer box of the check-up, the unlock check and the "Quick review" ("Like x = 2.5"), ONE per
+    // question shape ({v} is the question's letter). It is chosen by the shape alone, never by the answer, so it can
+    // never hint at the answer by changing; each is a value no question in the bank or the check-up items has as its
+    // finished answer (a decimal where a number is shown: test/steps.js checks every question). A shape not listed says
+    // "Your final answer" instead.
+    answerLike: { eq: '{v} = 2.5', two: '{v} = 0.5, {v} = −1.5', ineq: '{v} > 1.5', compound: '−0.5 < {v} ≤ 2.5', num: '2.75',
+      expr: '5{v} − 3', factor: '(2{v} + 1)({v} + 7)', point: '(1.5, −2.5)', system: 'x = 1.5, y = 2.5' },
     // "Which move comes first?" (Algebra 1 plan, part 2, item 2; src/which.js): the sort takes the first `sortItems` of
     // data/which-move.json; below `passSort` picks that work, one kind line suggests another look (never a block); the
     // mixed set is up to `mixedItems` bank problems drawn across `mixedSkills` (fewer when the visit already solved the

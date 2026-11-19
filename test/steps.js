@@ -736,6 +736,35 @@ if (ok(typeof ST.sameProblem === 'function' && typeof ST.readProblem === 'functi
   ok(!ST.sameProblem(null, R('3x = 6')) && !ST.sameProblem(R('3x = 6'), undefined), 'sameProblem: no reading is never the same problem');
 }
 
+// The example under an answer box (src/steps.js answerLike, review finding S-1): it is picked by the question's shape
+// alone, never by its answer, so a changed example can never point at the answer; and no question of the bank (its
+// text, or a story's target) or of the check-up items has it as its finished answer.
+let likeQuestions = 0;
+{
+  const AL = CFG.answerLike, items = require('../data/diagnostic-items.json').items, qs = new Set(items.map((i) => i.text));
+  D.problems.forEach((p) => { if (p.text) qs.add(p.text); if (p.target) qs.add(p.target); });
+  ok(Object.keys(AL).every((k) => typeof AL[k] === 'string'), 'answerLike: one example per shape in src/steps-config.js');
+  const blind = (P) => {
+    if (!P || !P.ok) return null;
+    const ans = String(P.answerText || '');
+    const key = P.kind === 'statement' ? (P.topic === 'inequality' ? ((ans.match(/<=|>=|[<>≤≥]/g) || []).length > 1 ? 'compound' : 'ineq') : / or |,/.test(ans) ? 'two' : 'eq')
+      : P.kind === 'expr' ? (P.verb === 'factor' ? 'factor' : P.numeric ? 'num' : P.verb === 'simplify' ? 'expr' : null)
+      : P.kind === 'system' ? 'system' : (P.kind === 'vertex-point' || (P.kind === 'graph' && /^\(.*,.*\)$/.test(ans))) ? 'point' : null;
+    return key && AL[key] ? AL[key].split('{v}').join(P.variable || 'x') : null;
+  };
+  const differs = [], answers = [];
+  qs.forEach((q) => {
+    let P = null; try { P = S.analyzeProblem(q); } catch (e) { P = null; }
+    const ex = ST.answerLike(q);
+    likeQuestions++;
+    if (ex !== blind(P)) differs.push(q + ' -> ' + ex);
+    if (ex) { let r = null; try { r = S.check(q, [ex]); } catch (e) { r = null; } if (r && r.state === 'complete') answers.push(q + ' -> ' + ex); }
+  });
+  ok(likeQuestions > 1000, `answerLike: the bank and the check-up items give enough questions (${likeQuestions})`);
+  ok(differs.length === 0, `answerLike: every question's example is the one its shape alone gives (${differs.slice(0, 6).join('; ')})`);
+  ok(answers.length === 0, `answerLike: no question has its example as its finished answer (${answers.slice(0, 6).join('; ')})`);
+}
+
 fails.slice(0, 30).forEach((f) => console.log('FAIL steps: ' + f));
 console.log(`What's next?: ${plans} plans over ${D.problems.length} problems (${finished} finished), ${examples} examples finished by the engine, ${leakChecks} words through the leak guard in English and Spanish, moves: ${Object.keys(byMove).map((k) => k + ' ' + byMove[k]).join(', ')}; sameProblem: ${samePairs} hand pairs, ${sameBankCompared} bank pairs compared (${sameBank} the same problem), ${templateSummary}; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

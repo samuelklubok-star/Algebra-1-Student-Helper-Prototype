@@ -4550,26 +4550,13 @@
     renderSession();   // an open teacher card on the Practice tab follows the record (Part 2, item 1)
     renderDiag(true);
   }
-  // The example under an answer box (the check-up, the unlock check, the "Quick review"): one that fits the question's
-  // shape (`answerLike` in src/steps-config.js), never one the engine would take as this question's finished answer.
+  // The example under an answer box (the check-up, the unlock check, the "Quick review"): one per question shape,
+  // chosen by the shape alone and never by the answer (src/steps.js answerLike, the list in src/steps-config.js).
   // { ph: the placeholder, un: the note for an answer the checker can't read }
   function answerLike(text) {
-    var P = null, key = null, list = [], AL = NXC.answerLike || {};
-    try { P = S.analyzeProblem(text); } catch (e) { P = null; }
-    if (P && P.ok) {
-      var ans = String(P.answerText || '');
-      if (P.kind === 'statement') key = P.topic === 'inequality' ? ((ans.match(/<=|>=|[<>≤≥]/g) || []).length > 1 ? 'compound' : 'ineq') : / or |,/.test(ans) ? 'two' : 'eq';
-      else if (P.kind === 'expr') key = P.verb === 'factor' ? 'factor' : P.numeric ? 'num' : P.verb === 'simplify' ? 'expr' : null;
-      else if (P.kind === 'system') key = 'system';
-      else if (P.kind === 'vertex-point' || (P.kind === 'graph' && /^\(.*,.*\)$/.test(ans))) key = 'point';
-    }
-    if (key && AL[key]) list = AL[key].map(function (e) { return e.split('{v}').join((P && P.variable) || 'x'); });
-    for (var i = 0; i < list.length; i++) {
-      var r = null;
-      try { r = S.check(text, [list[i]]); } catch (e) { r = null; }
-      if (r && r.state !== 'complete') return { ph: t('diag-placeholder', { e: list[i] }), un: t('diag-unreadable', { e: list[i] }) };
-    }
-    return { ph: t('diag-placeholder-any'), un: t('diag-unreadable-any') };
+    var ex = null;
+    try { ex = NX && NX.answerLike ? NX.answerLike(text) : null; } catch (e) { ex = null; }
+    return ex ? { ph: t('diag-placeholder', { e: ex }), un: t('diag-unreadable', { e: ex }) } : { ph: t('diag-placeholder-any'), un: t('diag-unreadable-any') };
   }
   function likeNote(note, like) { return note === 'diag-unreadable' ? like.un : t(note); }
   function diagAnswer(skip) {

@@ -1402,7 +1402,30 @@
     }
   }
 
+  // ------------------------------------------------------------- the example under an answer box
+  // answerLike(text) -> the example shown under the answer box of the check-up, the unlock check and the "Quick review"
+  // ("Like x = 2.5"), or null for "Your final answer". It is picked by the question's SHAPE alone (`answerLike` in
+  // src/steps-config.js, one per shape), never by its answer, so a changed example can never point at the answer;
+  // test/steps.js checks that no question in the bank or the check-up items has it as its finished answer.
+  function answerShape(P) {
+    var ans = String(P.answerText || '');
+    if (P.kind === 'statement') return P.topic === 'inequality' ? ((ans.match(/<=|>=|[<>≤≥]/g) || []).length > 1 ? 'compound' : 'ineq') : / or |,/.test(ans) ? 'two' : 'eq';
+    if (P.kind === 'expr') return P.verb === 'factor' ? 'factor' : P.numeric ? 'num' : P.verb === 'simplify' ? 'expr' : null;
+    if (P.kind === 'system') return 'system';
+    if (P.kind === 'vertex-point' || (P.kind === 'graph' && /^\(.*,.*\)$/.test(ans))) return 'point';
+    return null;
+  }
+  function answerLike(text) {
+    var P = null, AL = (getConfig() || {}).answerLike || {}, key, ex;
+    try { P = S.analyzeProblem(text); } catch (e) { P = null; }
+    if (!P || !P.ok) return null;
+    key = answerShape(P);
+    if (!key || typeof AL[key] !== 'string') return null;
+    ex = AL[key].split('{v}').join(P.variable || 'x');
+    return ex;
+  }
+
   return { plan: plan, menu: menu, visual: visual, example: example, families: FAMILIES, builders: Object.keys(BUILD),
     moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills,
-    readProblem: readProblem, sameProblem: sameProblem };
+    readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike };
 }));

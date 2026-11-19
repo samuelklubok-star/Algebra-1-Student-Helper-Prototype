@@ -7083,8 +7083,8 @@ async function fixes2026Words(browser) {
     ok('fix 9a-4: a plain Simplify problem still says "fully simplified"', (await text(page, '#feedback-body')).includes('It’s fully simplified, and every step is correct.'), (await text(page, '#feedback-body')).slice(0, 300));
     await ctx.close();
   }
-  // fix 9a-3: the example in an answer box fits the question ("Like −7" under Simplify, a factored form under Factor,
-  // "Like x = 5" only under an equation), it is never the question's own answer, and the note for an answer the
+  // fix 9a-3: the example in an answer box fits the question (the number example under Simplify, a factored form under
+  // Factor, "Like x = 2.5" only under an equation; one per shape, never chosen by the answer: review finding S-1), it is never the question's own answer, and the note for an answer the
   // checker can't read gives the same example
   {
     const ENG = require('../src/engine.js');
@@ -7110,7 +7110,7 @@ async function fixes2026Words(browser) {
     const ex = (ph) => ph === 'Your final answer' ? null : ph.replace(/^Like /, '');
     const fits = (x) => {
       const e = ex(x.ph);
-      if (/^Simplify [^a-z]*$/.test(x.q)) return /^(−7|12)$/.test(e || '');
+      if (/^Simplify [^a-z]*$/.test(x.q)) return e === require('../src/steps-config.js').answerLike.num;
       if (/^Factor /.test(x.q)) return /\(/.test(e || '');
       if (/^Solve [^<>≤≥]*=[^<>≤≥]*$/.test(x.q) && !/system/.test(x.q)) return /^[a-z] = /.test(e || '');
       return x.ph !== 'Like x = 5' || /^Solve .*=/.test(x.q);
