@@ -12,9 +12,9 @@ Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and 
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
-Problem bank: 1342/1342 problems valid; samples with a detected mistake type: 1212/1342; planted mistake listed by its skills: 1342/1342
+Problem bank: 1351/1351 problems valid; samples with a detected mistake type: 1221/1351; planted mistake listed by its skills: 1351/1351
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
-  Practice and real-work lines: 6977/6977 pass (4433 read, 2544 refused with a known reason, 0 mismatches)
+  Practice and real-work lines: 7020/7020 pass (4452 read, 2568 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
 ```
 
@@ -1868,6 +1868,7 @@ prime | yes | yes | pass |
 | pool-found-gcf-7 | Part of an hour (story; equation Simplify 24/60) | found-gcf | line 2 | arithmetic | yes | pass |
 | pool-found-gcf-8 | Simplify 54/72 | found-gcf | line 2 | arithmetic | yes | pass |
 | pool-found-gcf-9 | Simplify 24/120 | found-gcf | line 2 | arithmetic | yes | pass |
+| pool-found-fraction-add-sub-10 | Simplify 1/4 + 1/8 | found-fraction-add-sub | line 1 | add-across-fractions | yes | pass |
 | pool-found-fraction-add-sub-1 | Two pizzas (story; equation Simplify 2/8 + 2/8) | found-fraction-add-sub | line 2 | arithmetic | yes | pass |
 | pool-found-fraction-add-sub-2 | Simplify 5/10 + 3/10 | found-fraction-add-sub | line 1 | arithmetic | yes | pass |
 | pool-found-fraction-add-sub-3 | Simplify 5/8 + 1/8 | found-fraction-add-sub | line 1 | arithmetic | yes | pass |
@@ -1925,7 +1926,7 @@ prime | yes | yes | pass |
 | pool-found-term-meaning-1 | Boxes of pencils (story; equation Simplify x + x + x + x + 1) | found-term-meaning | line 2 | combine-unlike | yes | pass |
 | pool-found-term-meaning-2 | Simplify m + m + m + m | found-term-meaning | line 1 | other | yes | pass |
 | pool-found-term-meaning-3 | Simplify 3y + y | found-term-meaning | line 1 | like-terms-exponent | yes | pass |
-| pool-found-term-meaning-4 | Bags of marbles (story; equation Simplify 4n + 1n) | found-term-meaning | line 2 | like-terms-exponent | yes | pass |
+| pool-found-term-meaning-4 | Bags of marbles (story; equation Simplify 4n + n) | found-term-meaning | line 2 | like-terms-exponent | yes | pass |
 | pool-found-term-meaning-5 | Simplify 5x − x + 2 | found-term-meaning | line 1 | other | yes | pass |
 | pool-found-term-meaning-6 | Simplify 8y − 8y + 4 | found-term-meaning | line 1 | other | yes | pass |
 | pool-found-term-meaning-7 | Tickets given away (story; equation Simplify 6t + 2 − t) | found-term-meaning | line 2 | other | yes | pass |
@@ -1947,7 +1948,7 @@ prime | yes | yes | pass |
 | pool-found-distribute-5 | Simplify 5(4x − 4) | found-distribute | line 1 | distribute-partial | yes | pass |
 | pool-found-distribute-6 | Simplify 5(x + 4) + 6 | found-distribute | line 1 | distribute-partial | yes | pass |
 | pool-found-distribute-7 | Rows of plants (story; equation Simplify 4(p + 4) + 5) | found-distribute | line 2 | distribute-partial | yes | pass |
-| pool-found-distribute-8 | Simplify 5(x + 1) + 1x | found-distribute | line 1 | distribute-partial | yes | pass |
+| pool-found-distribute-8 | Simplify 5(x + 1) + x | found-distribute | line 1 | distribute-partial | yes | pass |
 | pool-found-distribute-9 | Simplify 4(4x + 5) + 3(x + 5) | found-distribute | line 1 | distribute-partial | yes | pass |
 | pool-found-distribute-negative-1 | A gift card (story; equation Simplify 40 − 3(x + 3)) | found-distribute-negative | line 2 | distribute-negative | yes | pass |
 | pool-found-distribute-negative-2 | Simplify −6(x + 6) | found-distribute-negative | line 1 | distribute-negative | yes | pass |
@@ -2008,7 +2009,7 @@ prime | yes | yes | pass |
 | pool-lin-combine-first-3 | Solve 3x + 4x = 21 | lin-combine-first | line 1 | other | yes | pass |
 | pool-lin-combine-first-4 | Two shifts (story; equation Solve 6h + 4h + 20 = 60) | lin-combine-first | line 3 | move-term-sign | yes | pass |
 | pool-lin-combine-first-5 | Solve 9x + 9 − 7x = 13 | lin-combine-first | line 1 | sign-slip | yes | pass |
-| pool-lin-combine-first-6 | Solve 9 = 3x + 1 + 1x | lin-combine-first | line 1 | other | yes | pass |
+| pool-lin-combine-first-6 | Solve 9 = 3x + 1 + x | lin-combine-first | line 1 | other | yes | pass |
 | pool-lin-combine-first-7 | A garden fence (story; equation Solve w + w + 3 + w + w + 3 = 42) | lin-combine-first | line 2 | other | yes | pass |
 | pool-lin-combine-first-8 | Solve 4 + 3x + 8 = 27 | lin-combine-first | line 3 | inverse-operation | yes | pass |
 | pool-lin-combine-first-9 | Solve 2 − 3x + 5 = 5x − 25 | lin-combine-first | line 2 | move-term-sign | yes | pass |
@@ -2046,7 +2047,7 @@ prime | yes | yes | pass |
 | pool-lin-special-cases-5 | Solve 4(x + 2) = 4x + 8 | lin-special-cases | line 2 | variable-canceled-to-zero | yes | pass |
 | pool-lin-special-cases-6 | Solve 3(x + 6) = 3x + 7 | lin-special-cases | line 3 | special-case-mixup | yes | pass |
 | pool-lin-special-cases-7 | Two tanks, same rate (story; equation Solve 27 + 6t = 48 + 6t) | lin-special-cases | line 3 | special-case-mixup | yes | pass |
-| pool-lin-special-cases-8 | Solve 2(x + 2) + 2 = 2(1x + 3) | lin-special-cases | line 3 | special-case-mixup | yes | pass |
+| pool-lin-special-cases-8 | Solve 2(x + 2) + 2 = 2(x + 3) | lin-special-cases | line 3 | special-case-mixup | yes | pass |
 | pool-lin-special-cases-9 | Solve 2(x − 5) + 2 = 2x − 5 | lin-special-cases | line 4 | extra-solution | yes | pass |
 | pool-lin-justify-steps-1 | Weekly allowance (story; equation Solve 8a = 48) | lin-justify-steps | line 2 | inverse-operation | yes | pass |
 | pool-lin-justify-steps-2 | Solve x − 5 = 17 | lin-justify-steps | line 1 | move-term-sign | yes | pass |
@@ -2130,8 +2131,8 @@ prime | yes | yes | pass |
 | pool-num-simplify-sqrt-8 | Simplify 4√12 | num-simplify-sqrt | line 2 | arithmetic | yes | pass |
 | pool-num-simplify-sqrt-9 | Simplify 3√32 | num-simplify-sqrt | line 2 | arithmetic | yes | pass |
 | pool-num-add-sub-radicals-1 | Two boards end to end (story; equation Simplify 3√2 + 2√2) | num-add-sub-radicals | line 2 | arithmetic | yes | pass |
-| pool-num-add-sub-radicals-2 | Simplify 7√7 + 1√7 | num-add-sub-radicals | line 1 | arithmetic | yes | pass |
-| pool-num-add-sub-radicals-3 | Simplify 7√5 − 1√5 | num-add-sub-radicals | line 1 | sign-slip | yes | pass |
+| pool-num-add-sub-radicals-2 | Simplify 7√7 + √7 | num-add-sub-radicals | line 1 | arithmetic | yes | pass |
+| pool-num-add-sub-radicals-3 | Simplify 7√5 − √5 | num-add-sub-radicals | line 1 | sign-slip | yes | pass |
 | pool-num-add-sub-radicals-4 | Ribbon cut off (story; equation Simplify 5√3 − 2√3) | num-add-sub-radicals | line 2 | sign-slip | yes | pass |
 | pool-num-add-sub-radicals-5 | Simplify √20 + 2√5 | num-add-sub-radicals | line 2 | arithmetic | yes | pass |
 | pool-num-add-sub-radicals-6 | Simplify √45 + 5√5 | num-add-sub-radicals | line 2 | arithmetic | yes | pass |
@@ -2164,7 +2165,7 @@ prime | yes | yes | pass |
 | pool-expr-poly-standard-form-6 | Simplify 5x + 6 + x² − 3x + x² | expr-poly-standard-form | line 1 | sign-slip | yes | pass |
 | pool-expr-poly-standard-form-7 | Pieces of a floor plan (story; equation Simplify 4x + 7 + 3x² + x² − 7) | expr-poly-standard-form | line 2 | sign-slip | yes | pass |
 | pool-expr-poly-standard-form-8 | Simplify 4 + x − 2x² + 5x² − 1 | expr-poly-standard-form | line 1 | sign-slip | yes | pass |
-| pool-expr-poly-standard-form-9 | Simplify 9 + −5x − 4x² + 3x² − 9 | expr-poly-standard-form | line 1 | sign-slip | yes | pass |
+| pool-expr-poly-standard-form-9 | Simplify 9 − 5x − 4x² + 3x² − 9 | expr-poly-standard-form | line 1 | sign-slip | yes | pass |
 | pool-expr-add-sub-poly-1 | Two gardens (story; equation Simplify (3x² + x) + (3x² + 6x + 9)) | expr-add-sub-poly | line 2 | combine-unlike | yes | pass |
 | pool-expr-add-sub-poly-2 | Simplify (2x² − x − 2) + (4x² − 3x + 5) | expr-add-sub-poly | line 1 | combine-unlike | yes | pass |
 | pool-expr-add-sub-poly-3 | Simplify (3x² + 5x − 7) + (2x² + 3x − 1) | expr-add-sub-poly | line 1 | combine-unlike | yes | pass |
@@ -2178,8 +2179,8 @@ prime | yes | yes | pass |
 | pool-expr-mult-monomials-2 | Simplify (3x)(3x³) | expr-mult-monomials | line 1 | exponent-rules | yes | pass |
 | pool-expr-mult-monomials-3 | Simplify (4x)(4x³) | expr-mult-monomials | line 1 | exponent-rules | yes | pass |
 | pool-expr-mult-monomials-4 | Rows of pixels (story; equation Simplify 5x³ · x²) | expr-mult-monomials | line 2 | exponent-rules | yes | pass |
-| pool-expr-mult-monomials-5 | Simplify 2x³ · −2x³ | expr-mult-monomials | line 1 | sign-slip | yes | pass |
-| pool-expr-mult-monomials-6 | Simplify 4x⁴ · −5x | expr-mult-monomials | line 1 | sign-slip | yes | pass |
+| pool-expr-mult-monomials-5 | Simplify 2x³ · (−2x³) | expr-mult-monomials | line 1 | sign-slip | yes | pass |
+| pool-expr-mult-monomials-6 | Simplify 4x⁴ · (−5x) | expr-mult-monomials | line 1 | sign-slip | yes | pass |
 | pool-expr-mult-monomials-7 | A prism (story; equation Simplify 3x · 3x³ · x) | expr-mult-monomials | line 3 | exponent-rules | yes | pass |
 | pool-expr-mult-monomials-8 | Simplify (2x)(4x³)(−2x) | expr-mult-monomials | line 2 | exponent-rules | yes | pass |
 | pool-expr-mult-monomials-9 | Simplify (2x)(2x²)(−x) | expr-mult-monomials | line 2 | exponent-rules | yes | pass |
@@ -2282,13 +2283,13 @@ prime | yes | yes | pass |
 | pool-expr-factor-structure-7 | A repeated group (story; equation Factor (x + 2)² + 9(x + 2) + 18) | expr-factor-structure | line 2 | factoring | yes | pass |
 | pool-expr-factor-structure-8 | Factor (x + 2)² + 6(x + 2) + 5 | expr-factor-structure | line 1 | factoring | yes | pass |
 | pool-expr-factor-structure-9 | Factor (x + 4)² + 5(x + 4) + 6 | expr-factor-structure | line 1 | factoring | yes | pass |
-| pool-expr-exp-rewrite-1 | Doubling (story; equation Simplify 2³ · 2^1) | expr-exp-rewrite | line 2 | arithmetic | yes | pass |
-| pool-expr-exp-rewrite-2 | Simplify 2² · 2^1 | expr-exp-rewrite | line 1 | arithmetic | yes | pass |
+| pool-expr-exp-rewrite-1 | Doubling (story; equation Simplify 2³ · 2) | expr-exp-rewrite | line 2 | arithmetic | yes | pass |
+| pool-expr-exp-rewrite-2 | Simplify 2² · 2 | expr-exp-rewrite | line 1 | arithmetic | yes | pass |
 | pool-expr-exp-rewrite-3 | Simplify 2³ · 2² | expr-exp-rewrite | line 1 | arithmetic | yes | pass |
 | pool-expr-exp-rewrite-4 | Rounds of doubling (story; equation Simplify (2⁴)²) | expr-exp-rewrite | line 2 | arithmetic | yes | pass |
-| pool-expr-exp-rewrite-5 | Simplify 2^1 · 2² · 2^1 | expr-exp-rewrite | line 1 | arithmetic | yes | pass |
+| pool-expr-exp-rewrite-5 | Simplify 2 · 2² · 2 | expr-exp-rewrite | line 1 | arithmetic | yes | pass |
 | pool-expr-exp-rewrite-6 | Simplify (2³)² | expr-exp-rewrite | line 1 | arithmetic | yes | pass |
-| pool-expr-exp-rewrite-7 | Undoing some doublings (story; equation Simplify 2⁴/2^1) | expr-exp-rewrite | line 2 | arithmetic | yes | pass |
+| pool-expr-exp-rewrite-7 | Undoing some doublings (story; equation Simplify 2⁴/2) | expr-exp-rewrite | line 2 | arithmetic | yes | pass |
 | pool-expr-exp-rewrite-8 | Simplify 2³/2² | expr-exp-rewrite | line 1 | arithmetic | yes | pass |
 | pool-expr-exp-rewrite-9 | Simplify 2^5/2³ | expr-exp-rewrite | line 1 | arithmetic | yes | pass |
 | pool-sys-substitution-1 | Adult and child tickets (story; equation Solve the system: a = 10 − c and 10a + 3c = 58) | sys-substitution | line 2 | distribute-partial | yes | pass |
@@ -2300,7 +2301,7 @@ prime | yes | yes | pass |
 | pool-sys-substitution-7 | Two phone plans (story; equation Solve the system: c = 30 + 4g and c = 14 + 6g) | sys-substitution | line 1 | substituted-same-equation | yes | pass |
 | pool-sys-substitution-8 | Solve the system: x + y = 5 and 4x + 2y = 12 | sys-substitution | line 5 | move-term-sign | yes | pass |
 | pool-sys-substitution-9 | Solve the system: y = 3x − 4 and 2x + y = 1 | sys-substitution | line 1 | substituted-same-equation | yes | pass |
-| pool-sys-elimination-1 | Pens and pencils (story; equation Solve the system: 4p + 1q = 9 and 4p − 1q = 7) | sys-elimination | line 1 | other | yes | pass |
+| pool-sys-elimination-1 | Pens and pencils (story; equation Solve the system: 4p + q = 9 and 4p − q = 7) | sys-elimination | line 1 | other | yes | pass |
 | pool-sys-elimination-2 | Solve the system: 4x + 4y = 8 and 2x − 4y = −2 | sys-elimination | line 1 | other | yes | pass |
 | pool-sys-elimination-3 | Solve the system: 4x + 2y = 6 and 3x − 2y = 8 | sys-elimination | line 1 | other | yes | pass |
 | pool-sys-elimination-4 | Apples and bananas (story; equation Solve the system: 2a + 2b = 18 and 2a + 3b = 21) | sys-elimination | line 3 | move-term-sign | yes | pass |
@@ -2360,6 +2361,8 @@ prime | yes | yes | pass |
 | pool-func-piecewise-4 | Right at the boundary (story; equation Evaluate 4x − 6 for x = 6) | func-piecewise | line 1 | word-setup | yes | pass |
 | pool-func-piecewise-5 | Evaluate 5x − 4 for x = 5 | func-piecewise | line 2 | sign-slip | yes | pass |
 | pool-func-piecewise-6 | Evaluate 3x − 2 for x = 2 | func-piecewise | line 2 | sign-slip | yes | pass |
+| pool-func-piecewise-10 | Parking by the hour (story; equation Simplify 5 + 3(7 − 1)) | func-piecewise | line 2 | arithmetic | yes | pass |
+| pool-func-piecewise-11 | Mailing a box (story; equation Simplify 4 + 3(6 − 1)) | func-piecewise | line 2 | arithmetic | yes | pass |
 | pool-func-piecewise-7 | A parking fee (story; equation Simplify 2 + 2(7 − 1)) | func-piecewise | line 2 | arithmetic | yes | pass |
 | pool-func-piecewise-8 | A parking fee (story; equation Simplify 5 + 2(5 − 1)) | func-piecewise | line 2 | arithmetic | yes | pass |
 | pool-func-piecewise-9 | Shipping by weight (story; equation Simplify 4 + 3(4 − 1)) | func-piecewise | line 2 | arithmetic | yes | pass |
@@ -2403,7 +2406,7 @@ prime | yes | yes | pass |
 | pool-linf-write-equation-2 | Solve 11 = 4(3) + b | linf-write-equation | line 2 | move-term-sign | yes | pass |
 | pool-linf-write-equation-3 | Solve −1 = 4(1) + b | linf-write-equation | line 2 | move-term-sign | yes | pass |
 | pool-linf-write-equation-4 | A falling line through a point (story; equation Solve −5 = −4(4) + b) | linf-write-equation | line 2 | move-term-sign | yes | pass |
-| pool-linf-write-equation-5 | A falling line through a point (story; equation Solve 3 = −1(5) + b) | linf-write-equation | line 2 | move-term-sign | yes | pass |
+| pool-linf-write-equation-5 | A falling line through a point (story; equation Solve 3 = −5 + b) | linf-write-equation | line 2 | move-term-sign | yes | pass |
 | pool-linf-write-equation-6 | From point-slope form (story; equation Simplify 5(x − 1) + 4) | linf-write-equation | line 2 | distribute-partial | yes | pass |
 | pool-linf-write-equation-7 | A line through two points (story; equation Solve the system: 3 = m + b and 8 = 2m + b) | linf-write-equation | line 4 | move-term-sign | yes | pass |
 | pool-linf-write-equation-8 | A line through two points (story; equation Solve the system: 7 = 2m + b and 10 = 5m + b) | linf-write-equation | line 4 | move-term-sign | yes | pass |
@@ -2624,12 +2627,18 @@ prime | yes | yes | pass |
 | pool-quad-create-equation-7 | A ball at a height (story; equation Solve 10x − x² = 24) | quad-create-equation | line 2 | other | yes | pass |
 | pool-quad-create-equation-8 | A ball at a height (story; equation Solve 6x − x² = 5) | quad-create-equation | line 2 | other | yes | pass |
 | pool-quad-create-equation-9 | A poster (story; equation Solve x(x + 5) = 36) | quad-create-equation | line 2 | distribute-partial | yes | pass |
+| pool-stat-mean-median-10 | Find the median of 20, 2, 5, 16, 13. | stat-mean-median | line 1 | median-unsorted | yes | pass |
+| pool-stat-mean-median-11 | The middle number (story; equation Find the median of 6, 3, 2, 4, 1.) | stat-mean-median | line 1 | median-unsorted | yes | pass |
 | pool-stat-mean-median-1 | A test average (story; equation Simplify (76 + 76 + 82 + 70)/4) | stat-mean-median | line 2 | arithmetic | yes | pass |
 | pool-stat-mean-median-2 | Simplify (61 + 85 + 91 + 71)/4 | stat-mean-median | line 1 | arithmetic | yes | pass |
 | pool-stat-mean-median-3 | Simplify (67 + 83 + 100 + 62)/4 | stat-mean-median | line 1 | arithmetic | yes | pass |
+| pool-stat-mean-median-12 | Find the median of 22, 46, 23, 50, 36, 42, 10. | stat-mean-median | line 1 | median-unsorted | yes | pass |
+| pool-stat-mean-median-13 | A week of practice (story; equation Find the median of 25, 34, 39, 58, 40, 36, 54.) | stat-mean-median | line 1 | median-unsorted | yes | pass |
 | pool-stat-mean-median-4 | Goals per game (story; equation Simplify (5 + 1 + 13 + 9 + 12)/5) | stat-mean-median | line 2 | arithmetic | yes | pass |
 | pool-stat-mean-median-5 | Simplify (7 + 19 + 15 + 13 + 1)/5 | stat-mean-median | line 1 | arithmetic | yes | pass |
 | pool-stat-mean-median-6 | Simplify (5 + 20 + 20 + 6 + 14)/5 | stat-mean-median | line 1 | arithmetic | yes | pass |
+| pool-stat-mean-median-14 | Find the median of 21, 22, 23, 35, 7, 24. | stat-mean-median | line 1 | median-unsorted | yes | pass |
+| pool-stat-mean-median-15 | Plant heights (story; equation Find the median of 62, 27, 30, 60, 57, 56.) | stat-mean-median | line 1 | median-unsorted | yes | pass |
 | pool-stat-mean-median-7 | Minutes of reading (story; equation Simplify (16 + 17 + 24 + 9)/4) | stat-mean-median | line 3 | arithmetic | yes | pass |
 | pool-stat-mean-median-8 | Simplify (23 + 40 + 32 + 37 + 13 + 35)/6 | stat-mean-median | line 1 | arithmetic | yes | pass |
 | pool-stat-mean-median-9 | Simplify (27 + 13 + 12 + 27 + 24 + 23)/6 | stat-mean-median | line 1 | arithmetic | yes | pass |
@@ -2696,7 +2705,7 @@ prime | yes | yes | pass |
 | pool-num-accuracy-5 | Solve 2.4x = 8. Round to the nearest hundredth. | num-accuracy | line 2 | rounding-precision | yes | pass |
 | pool-num-accuracy-6 | Simplify 2.5 · 6 ÷ 7. Round to the nearest hundredth. | num-accuracy | line 1 | rounding-precision | yes | pass |
 | pool-num-accuracy-7 | A square patio (story; equation Simplify √90 to 2 decimal places.) | num-accuracy | line 2 | rounding-precision | yes | pass |
-| pool-num-accuracy-8 | Solve x^2 = 20. Round to the nearest hundredth. | num-accuracy | line 1 | rounding-precision | yes | pass |
+| pool-num-accuracy-8 | Solve x² = 20. Round to the nearest hundredth. | num-accuracy | line 1 | rounding-precision | yes | pass |
 | pool-num-accuracy-9 | Simplify (−1 + √(1 + 28)) ÷ 2. Round to the nearest hundredth. | num-accuracy | line 1 | rounding-precision | yes | pass |
 | pool-num-classify-sum-product-1 | Is 5.5 − 3.65 rational or irrational? | num-classify-sum-product | line 1 | other | yes | pass |
 | pool-num-classify-sum-product-2 | Is 1/2 + 3 rational or irrational? | num-classify-sum-product | line 1 | other | yes | pass |
@@ -3113,7 +3122,7 @@ prime | yes | yes | pass |
 
 ## Written terms (StepCheck.terms)
 
-The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 6977 lines from the practice problems and the real-work set (4433 read, 2544 refused: exponent 120, function 203, letter-in-denominator 32, letter-times-group 69, power-of-group 74, product-of-groups 306, several-parts 397, two-letters-in-term 156, unreadable:operator 123, unreadable:symbol 483, unreadable:syntax 547, words 34; 0 problems).
+The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 7020 lines from the practice problems and the real-work set (4452 read, 2568 refused: exponent 120, function 203, letter-in-denominator 32, letter-times-group 69, power-of-group 74, product-of-groups 306, several-parts 397, two-letters-in-term 156, unreadable:operator 123, unreadable:symbol 495, unreadable:syntax 559, words 34; 0 problems).
 
 | ID | Group | Line | Read as | Result |
 | --- | --- | --- | --- | --- |
