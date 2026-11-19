@@ -5192,7 +5192,7 @@ async function sessionChecks(browser) {
     await kbLines(page, p1.solution, 1);
     await page.waitForSelector('#ss-next-fb');
     v = await ss(page);
-    ok('session, Practice: solved: the usual feedback ("You solved it"), "What you just practiced" says it had help (line 1 was given), and the session\'s Next sits right under the feedback', v.fb.includes(STR.en['done-t']) && (await text(page, '#tree-strip')).includes(fill('en', 'strip-help', { skill: SK(TARGET) })) &&
+    ok('session, Practice: solved: the usual feedback ("You solved it"), "What you just practiced" says line 1 was done for the student, and the session\'s Next sits right under the feedback', v.fb.includes(STR.en['done-t']) && (await text(page, '#tree-strip')).includes(fill('en', 'strip-given', { skill: SK(TARGET) })) &&
       v.nextFb && v.buttons[0].id === 'ss-next' && v.buttons[0].words.includes(STR.en['ss-next']) && v.buttons[0].primary && !/Try another problem/.test(v.fb), v.fb.slice(0, 200) + (await text(page, '#tree-strip')));
     await focusId(page, 'ss-next-fb');
     await page.keyboard.press('Enter');
@@ -6987,6 +6987,29 @@ async function fixes2026Hints(browser) {
 
 // words: one block per fix of the "words" group (E2E_ONLY=fixes-words runs it alone)
 async function fixes2026Words(browser) {
+  // fix 9a-8: the XP line after a hint says help never costs XP; a Finish problem whose only help was line 1 done for
+  // the student says so, on the XP line and on "What you just practiced", never "solved with help"
+  {
+    const Fd = require('../src/fading.js');
+    for (const lang of ['en', 'es']) {
+      const { page, ctx, errors } = await newPage(browser, lang === 'es' ? { query: '?lang=es' } : {});
+      await page.click('#tab-path');
+      await page.focus('#path-my-turn'); await page.keyboard.press('Enter');
+      await page.waitForSelector('#line-1');
+      const shown = (await text(page, '#problem-line')).trim();
+      const w = Fd.worked(/^(Subtract|Resta)\s/.test(shown) ? shown : 'Simplify ' + shown.replace(/^\s*(Simplify|Simplifica|Combine like terms(?: in)?|Combina los términos semejantes)\s*/, ''));
+      const lines = w.ok ? w.lines.map((l) => l.text) : [];
+      for (let k = 1; k < lines.length; k++) { if (k > 1) await page.click('#btn-add'); await page.fill('#line-' + k, lines[k]); }
+      await page.click('#btn-check');
+      await page.waitForSelector('#feedback-body .verdict');
+      const fb = await text(page, '#feedback-body'), strip = await text(page, '#tree-strip');
+      const xp = lang === 'en' ? 'Solved with line 1 done for you: +4 XP.' : 'Resuelto con la línea 1 ya hecha: +4 XP.';
+      const st = lang === 'en' ? ': line 1 was done for you, so this one doesn’t count toward done. The next ones can.' : ': la línea 1 ya estaba hecha, así que este no cuenta para «hecha». Los siguientes sí pueden contar.';
+      ok('fix 9a-8 (' + lang + '): a Finish problem with line 1 done for the student says so on the XP line and the strip, never "with help"', lines.length > 1 && fb.includes(xp) && strip.includes(st) && !/with help|con ayuda/.test(fb + strip), fb.slice(0, 300) + ' | ' + strip);
+      ok('fix 9a-8 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
   // fix 9a-4: a story problem whose answer is a number ends with words about the question, never "fully simplified";
   // a plain Simplify problem keeps them
   {
@@ -12737,8 +12760,8 @@ let browser;
     const rocket5 = (page) => page.evaluate(() => ({ ups: document.querySelectorAll('#tree-hud .rocket .rocket__up').length, words: (document.getElementById('hud-rocket') || {}).textContent || '',
       next: (document.getElementById('hud-rocket-next') || {}).textContent || '' }));
     const LANGS = [
-      { q: '', tag: 'rewards', alone: 'Solved on your own: +10 XP.', help: 'Solved with help: +4 XP. Help is never taken away.', note: 'On your own +10, with help +4. Nothing is ever taken away.', ups0: '0 upgrades', ups1: '1 upgrades', whole: /solve 1 more problem|1 more streak day|today’s quest/ },
-      { q: '?lang=es', tag: 'rewards (es)', alone: 'Resuelto por tu cuenta: +10 XP.', help: 'Resuelto con ayuda: +4 XP. La ayuda nunca se quita.', note: 'Por tu cuenta +10, con ayuda +4. Nunca se quita nada.', ups0: '0 mejoras', ups1: '1 mejoras', whole: /resuelve 1 problema más|1 día más de racha|reto de hoy/ }
+      { q: '', tag: 'rewards', alone: 'Solved on your own: +10 XP.', help: 'Solved with help: +4 XP. Using help never costs you XP.', note: 'On your own +10, with help +4. Nothing is ever taken away.', ups0: '0 upgrades', ups1: '1 upgrades', whole: /solve 1 more problem|1 more streak day|today’s quest/ },
+      { q: '?lang=es', tag: 'rewards (es)', alone: 'Resuelto por tu cuenta: +10 XP.', help: 'Resuelto con ayuda: +4 XP. Usar ayuda nunca te quita XP.', note: 'Por tu cuenta +10, con ayuda +4. Nunca se quita nada.', ups0: '0 mejoras', ups1: '1 mejoras', whole: /resuelve 1 problema más|1 día más de racha|reto de hoy/ }
     ];
     for (const L of LANGS) {
       const { page, ctx, errors } = await newPage(browser, { query: L.q });

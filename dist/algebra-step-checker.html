@@ -13546,6 +13546,7 @@ StepCheckBoot.add("strings.js", (function () {
     'tree-type-like': 'To practice “{skill}”, type a new problem like this one:',
     'strip-progress': '{skill}: {n} of {need} solved on your own.',
     'strip-help': '{skill}: solved with help. Help is fine; this one just doesn’t count toward done.',
+    'strip-given': '{skill}: line 1 was done for you, so this one doesn’t count toward done. The next ones can.',
     'strip-guess': '{skill}: right on a later try, nice work! Only a right first try counts toward done here.',
     'strip-done': '{skill}: done!', 'strip-soon': '{skill}: solved on your own.',
     'strip-go': 'Open it on your tree', 'strip-go-aria': 'Open {skill} on your tree',
@@ -14442,7 +14443,8 @@ StepCheckBoot.add("strings.js", (function () {
     'vz-contrast-hide': 'Hide the balance picture',
     'vz-contrast-for': 'For {line}:',
     'game-xp-alone': 'Solved on your own: +{n} XP.',
-    'game-xp-help': 'Solved with help: +{n} XP. Help is never taken away.',
+    'game-xp-help': 'Solved with help: +{n} XP. Using help never costs you XP.',
+    'game-xp-given': 'Solved with line 1 done for you: +{n} XP.',
     'hud-xp-note': 'On your own +{alone}, with help +{help}. Nothing is ever taken away.',
     'nm-title': 'Name the skills you used',
     'nm-step': 'From line {p} to line {n}',
@@ -14777,6 +14779,7 @@ StepCheckBoot.add("strings.js", (function () {
     'tree-type-like': 'Para practicar «{skill}», escribe un problema nuevo como este:',
     'strip-progress': '{skill}: {n} de {need} resueltos por tu cuenta.',
     'strip-help': '{skill}: resuelto con ayuda. Pedir ayuda está bien; este solo no cuenta para «hecha».',
+    'strip-given': '{skill}: la línea 1 ya estaba hecha, así que este no cuenta para «hecha». Los siguientes sí pueden contar.',
     'strip-guess': '{skill}: bien en otro intento, ¡buen trabajo! Aquí solo cuenta para «hecha» si sale bien al primer intento.',
     'strip-done': '{skill}: ¡hecha!', 'strip-soon': '{skill}: resuelto por tu cuenta.',
     'strip-go': 'Ábrelo en tu árbol', 'strip-go-aria': 'Abrir {skill} en tu árbol',
@@ -15786,7 +15789,8 @@ StepCheckBoot.add("strings.js", (function () {
     'ss-close-unsure': 'No tenías mucha confianza, y lo resolviste por tu cuenta.',
     'ss-close-btn': 'Cerrar',
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
-    'game-xp-help': 'Resuelto con ayuda: +{n} XP. La ayuda nunca se quita.',
+    'game-xp-help': 'Resuelto con ayuda: +{n} XP. Usar ayuda nunca te quita XP.',
+    'game-xp-given': 'Resuelto con la línea 1 ya hecha: +{n} XP.',
     'hud-xp-note': 'Por tu cuenta +{alone}, con ayuda +{help}. Nunca se quita nada.',
     'nm-title': 'Nombra las habilidades que usaste',
     'nm-step': 'De la línea {p} a la línea {n}',
@@ -32908,18 +32912,20 @@ StepCheckBoot.add("app.js", (function () {
         help: help.slice(), mixed: sev.mixed === true, firstMove: typeof sev.firstMove === 'string' ? sev.firstMove : null, prevMove: prevMove, interpret: sev.interpret || null, guess: sev.guess || null };
     }
     var R = PG.config.done, clean = !help.some(function (x) { return R.help.indexOf(x.kind) >= 0 && (x.asked || R.autoHelpCounts); });
+    var given = !clean && help.every(function (x) { return x.kind === 'partial' || !(R.help.indexOf(x.kind) >= 0 && (x.asked || R.autoHelpCounts)); });
     var game = gameReady() ? gameSolved(skills, clean, changes) : null;
+    if (game && given) game.why = 'given';
     var main = skills[0], v = PG.view(tree.cat, tree.prog, main, today());
     state.treeNote = { key: problemKey(), skill: main, view: v, done: changes.filter(function (c) { return c.now === 'done'; }).map(function (c) { return c.id; }),
       opened: changes.filter(function (c) { return c.was === 'locked' && (c.now === 'open' || c.now === 'working'); }).map(function (c) { return c.id; }), game: game };
     var guessed = guessIs(r) && !guessFirstRight();
-    A.stripInfo = { skill: main, clean: clean, guess: guessed };
+    A.stripInfo = { skill: main, clean: clean, given: given, guess: guessed };
     state.strip = stripRecord(r, A.stripInfo);
     ssProblemDone(progressKey(), clean, main);
   }
   function usCfg() { var C = window.StepCheckTreeConfig && window.StepCheckTreeConfig.usedSkills; return C || {}; }
   function stripRecord(r, info) {
-    var out = { key: problemKey(), pkey: progressKey(), sig: nmSig(r), skill: info.skill, clean: info.clean, guess: info.guess, used: [info.skill], steps: [], nameable: false };
+    var out = { key: problemKey(), pkey: progressKey(), sig: nmSig(r), skill: info.skill, clean: info.clean, given: !!info.given, guess: info.guess, used: [info.skill], steps: [], nameable: false };
     var nm = tree.nmNamedSig && Object.prototype.hasOwnProperty.call(tree.nmNamedSig, out.sig) ? tree.nmNamedSig[out.sig] : null;
     if (nm && nm.length) out.named = nm.slice();
     if (usCfg().light === false) return out;
@@ -33041,7 +33047,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!Sp || Sp.key !== problemKey() || !progReady()) return '';
     var v = PG.view(tree.cat, tree.prog, Sp.skill, today()), name = skillName(Sp.skill);
     if (!v) return '';
-    if (!Sp.clean) return t('strip-help', { skill: name });
+    if (!Sp.clean) return t(Sp.given ? 'strip-given' : 'strip-help', { skill: name });
     if (Sp.guess) return t('strip-guess', { skill: name });
     if (v.status === 'done') return t('strip-done', { skill: name });
     if (v.status === 'soon') return t('strip-soon', { skill: name });
@@ -33169,7 +33175,7 @@ StepCheckBoot.add("app.js", (function () {
       Gn.abilities.forEach(function (a) { lines.push(t('game-ability', { name: t('ab-' + a) })); });
       if (Gn.quest) lines.push(t('game-quest'));
       if (Gn.streak) lines.push(t(Gn.streak.used ? 'game-streak-freeze' : Gn.streak.days === 1 ? 'game-streak-one' : 'game-streak', { n: Gn.streak.days, used: Gn.streak.used }));
-      if (Gn.why) lines.push(t(Gn.why === 'help' ? 'game-xp-help' : 'game-xp-alone', { n: Gn.solveXp }));
+      if (Gn.why) lines.push(t(Gn.why === 'help' ? 'game-xp-help' : Gn.why === 'given' ? 'game-xp-given' : 'game-xp-alone', { n: Gn.solveXp }));
       if (Gn.xp && Gn.xp !== (Gn.why ? Gn.solveXp : 0)) lines.push(t('game-xp', { n: Gn.xp }));
     }
     if (!lines.length) return;

@@ -85,6 +85,7 @@
     // Tree, part 1: the "On your tree" strip after a finished problem, and "Came up this visit" on a skill's details
     'strip-progress': '{skill}: {n} of {need} solved on your own.',
     'strip-help': '{skill}: solved with help. Help is fine; this one just doesn’t count toward done.',
+    'strip-given': '{skill}: line 1 was done for you, so this one doesn’t count toward done. The next ones can.',
     'strip-guess': '{skill}: right on a later try, nice work! Only a right first try counts toward done here.',
     'strip-done': '{skill}: done!', 'strip-soon': '{skill}: solved on your own.',
     'strip-go': 'Open it on your tree', 'strip-go-aria': 'Open {skill} on your tree',
@@ -1044,7 +1045,8 @@
     // rewards (Algebra 1 plan, Part 2, item 5): the XP line under "You solved it" says why, and the bar under the tree
     // says what a solve earns; {n}, {alone}, {help} come from the `game.xp` section of src/tree-config.js
     'game-xp-alone': 'Solved on your own: +{n} XP.',
-    'game-xp-help': 'Solved with help: +{n} XP. Help is never taken away.',
+    'game-xp-help': 'Solved with help: +{n} XP. Using help never costs you XP.',
+    'game-xp-given': 'Solved with line 1 done for you: +{n} XP.',
     'hud-xp-note': 'On your own +{alone}, with help +{help}. Nothing is ever taken away.',
     // naming the skills (Part B): after a problem of their own, the student names the skill of each step on the tree
     // ({p} and {n}: the two line numbers), then the whole problem; the feedback for each pick (src/steps.js compareSkills:
@@ -1403,6 +1405,7 @@
     // Árbol, parte 1: la línea "En tu árbol" después de un problema terminado, y "Salió en esta visita" en los detalles de una habilidad
     'strip-progress': '{skill}: {n} de {need} resueltos por tu cuenta.',
     'strip-help': '{skill}: resuelto con ayuda. Pedir ayuda está bien; este solo no cuenta para «hecha».',
+    'strip-given': '{skill}: la línea 1 ya estaba hecha, así que este no cuenta para «hecha». Los siguientes sí pueden contar.',
     'strip-guess': '{skill}: bien en otro intento, ¡buen trabajo! Aquí solo cuenta para «hecha» si sale bien al primer intento.',
     'strip-done': '{skill}: ¡hecha!', 'strip-soon': '{skill}: resuelto por tu cuenta.',
     'strip-go': 'Ábrelo en tu árbol', 'strip-go-aria': 'Abrir {skill} en tu árbol',
@@ -2446,7 +2449,8 @@
     'ss-close-btn': 'Cerrar',
     // rewards (Part 2, item 5): the XP line under "You solved it" and the bar under the tree
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
-    'game-xp-help': 'Resuelto con ayuda: +{n} XP. La ayuda nunca se quita.',
+    'game-xp-help': 'Resuelto con ayuda: +{n} XP. Usar ayuda nunca te quita XP.',
+    'game-xp-given': 'Resuelto con la línea 1 ya hecha: +{n} XP.',
     'hud-xp-note': 'Por tu cuenta +{alone}, con ayuda +{help}. Nunca se quita nada.',
     // naming the skills (Part B): after a problem of their own, the student names the skill of each step on the tree
     // ({p} and {n}: the two line numbers), then the whole problem; the feedback for each pick (src/steps.js compareSkills:
