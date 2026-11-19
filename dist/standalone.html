@@ -3568,8 +3568,9 @@ StepCheckBoot.add("engine.js", (function () {
     if (L.kind !== 'expr' || L.error || (L.vars || []).length) return null;
     return m[2];
   }
-  function numericLineError(P, L, word) {
+  function numericLineError(P, L, word, text) {
     if (!L.error || !(P.kind === 'expr' && P.numeric && (word || !P.evaluate))) return L;
+    if (/\d\s*[a-z]{1,2}\.?$/i.test(String(text || '')) && !/[a-z].*\d/i.test(String(text || ''))) return L;
     if (L.error !== 'variable' && L.error !== 'many-vars' && !(L.error === 'symbol' && errorInfo(L).key === 'err-symbol')) return L;
     return err('numeric');
   }
@@ -5736,7 +5737,7 @@ StepCheckBoot.add("engine.js", (function () {
       if (L.error === 'pm' && P.kind === 'statement' && i === lastIdx) L = pmAnswer(P, lineTexts[i]) || L;
       if (P.kind === 'expr' && hasNeq(L) && L.normalized.indexOf('!=') >= 0) L = err('neq');
       if (!L.error) { var bad = varProblem(L, P.variable); if (bad) L = bad; }
-      L = numericLineError(P, L, word);
+      L = numericLineError(P, L, word, lineTexts[i]);
       var jg = null;
       if (L.error && canGiven) {
         try { jg = givensLine(P, normalize(lineTexts[i]), group, lastFull); } catch (eg) { jg = null; }

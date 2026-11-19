@@ -3260,8 +3260,10 @@ html { scrollbar-gutter: stable; }
   }
   // A letter on a number-only problem with no letter the student sees (a plain number problem, or a story):
   // "the same letter as the problem (x)" would name a letter that is not there, so ask for just the numbers.
-  function numericLineError(P, L, word) {
+  // A unit written after a number ("0.73 m", "6 cm") keeps the plain words message (errorInfo: err-word).
+  function numericLineError(P, L, word, text) {
     if (!L.error || !(P.kind === 'expr' && P.numeric && (word || !P.evaluate))) return L;
+    if (/\d\s*[a-z]{1,2}\.?$/i.test(String(text || '')) && !/[a-z].*\d/i.test(String(text || ''))) return L;
     if (L.error !== 'variable' && L.error !== 'many-vars' && !(L.error === 'symbol' && errorInfo(L).key === 'err-symbol')) return L;
     return err('numeric');
   }
@@ -5882,7 +5884,7 @@ html { scrollbar-gutter: stable; }
       if (L.error === 'pm' && P.kind === 'statement' && i === lastIdx) L = pmAnswer(P, lineTexts[i]) || L;
       if (P.kind === 'expr' && hasNeq(L) && L.normalized.indexOf('!=') >= 0) L = err('neq');   // x ≠ 2 next to an expression
       if (!L.error) { var bad = varProblem(L, P.variable); if (bad) L = bad; }
-      L = numericLineError(P, L, word);
+      L = numericLineError(P, L, word, lineTexts[i]);
       // A line that can't be read otherwise may name a, b and c for the quadratic formula: a side line when
       // they are right, a wrong line (reason 'coefficients') when they aren't.
       var jg = null;

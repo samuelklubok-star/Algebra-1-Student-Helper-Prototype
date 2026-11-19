@@ -5,9 +5,9 @@ Engine version 0.13.0, run 2026-11-19.
 ```
 Step cases: 1573
   First wrong step found in the right place: 1573/1573 (100%)
-  Finished / unfinished state correct: 1572/1573 (99.9%)
+  Finished / unfinished state correct: 1573/1573 (100%)
   Mistake type detected (where specified): 518/518 (100%)
-  Cases fully passing: 1572/1573 (99.9%)
+  Cases fully passing: 1573/1573 (100%)
 Answer-leak guard: 587/587; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1459,7 +1459,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV87 | word | a unit word after the answer gets the plain words message, not powers | unreadable line 3 | unreadable line 3 (unreadable) |  | pass |
 | RV88 | linear | a short unit or a note in words gets the plain words message | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
 | RV89 | linear | a two-letter unit (cm) is a word | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
-| RV90 | numeric | a unit on a number-only problem never names a letter the problem lacks | unreadable line 1 | unreadable line 1 (unreadable) |  | FAIL: unreadable line message err-numeric (expected err-word) |
+| RV90 | numeric | a unit on a number-only problem never names a letter the problem lacks | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | RV91 | linear | guard: two letters side by side keep the powers and * message | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
 | RV92 | word | dollar signs copied from a money story are read as numbers | none | none (complete) |  | pass |
 | RV93 | linear | x = $6 as the answer | none | none (complete) |  | pass |
