@@ -16548,7 +16548,7 @@ StepCheckBoot.add("tree-config.js", (function () {
         default: 'watch-one-problem',
         'checkup-new': 'first-teach',
         'checkup-not-sure': 'watch-one-problem',
-        'checkup-missed': 'redo-aloud',
+        'checkup-missed': 'ask-on-paper',
         'checkup-missed-under': 'prerequisite-first'
       }
     }
@@ -33935,7 +33935,8 @@ StepCheckBoot.add("app.js", (function () {
     'sit-one-line': 'sit with the student for one line', 'prerequisite-first': 'go one skill down the tree: practice the prerequisite first',
     'warm-up-prereq': 'a 2-minute warm-up on the foundation skill, then back to this one', 'area-model': 'draw the area model together, then watch one problem',
     'redo-aloud': 'have the student redo one line aloud while you watch', 'retry-warm-up': 'retry the warm-up questions together on paper',
-    'watch-one-problem': 'watch one problem start to finish', 'first-teach': 'teach this move from the start, then watch one problem' };
+    'watch-one-problem': 'watch one problem start to finish', 'first-teach': 'teach this move from the start, then watch one problem',
+    'ask-on-paper': 'ask one question on this skill on paper, then teach from where it breaks' };
   var HO_REASONS = { missed: 'missed', 'not-sure': 'not sure', 'new': 'new to them' };
   var HO_FLAGS = { 'same-mistake': 'the same mistake {n} times', 'warm-up-not-cleared': 'a warm-up that did not clear it', 'rapid-hints': 'rapid hint clicks',
     'prerequisite-gap': 'a prerequisite gap (a foundation skill)', stuck: 'stuck (many tries, no solve alone)' };
@@ -34011,7 +34012,10 @@ StepCheckBoot.add("app.js", (function () {
     return bits.join('; ');
   }
   var hoDetailsOpen = {};
-  function hoWhy(x) { return '(' + (HO_REASONS[x.reason] || x.reason) + (x.from ? ' on ' + skillNameEn(x.from) : '') + ')'; }
+  function hoWhy(x) {
+    if (x.reason === 'missed') return x.from && x.from !== x.id ? '(the check-up stepped down here after a miss on ' + skillNameEn(x.from) + ')' : '(missed on the check-up)';
+    return '(' + (HO_REASONS[x.reason] || x.reason) + (x.from ? ' on ' + skillNameEn(x.from) : '') + ')';
+  }
   function hoRecheckName(d) {
     var cr = (d && d.checkup && d.checkup.credited) || [];
     return function (id) { return skillNameEn(id) + (cr.indexOf(id) >= 0 ? ' (credited, not asked)' : ''); };

@@ -7216,6 +7216,21 @@ async function fixes2026Teachers(browser) {
     ok('12-13: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 12-16: a check-up starting point after a miss: the card says where the check-up stepped down from and suggests a
+  // move a teacher can do (the student wrote no line on the check-up, so "redo one line aloud" has nothing to redo)
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+    await qcOpen(page);
+    await page.click('#qc-start');
+    await qcDrive(page, (x) => (x.kind === 'card' ? 'can' : x.kind === 'question' ? 'miss' : x.kind === 'anyway' ? 'skip' : 'next'), 40);
+    await page.click('#qc-teacher');
+    const v = await page.evaluate(() => ({ card: document.getElementById('ho-card-qc').textContent, missed: Array.from(document.querySelectorAll('#ho-card-qc li[data-reason="missed"]')).map((li) => li.textContent) }));
+    ok('12-16: the check-up row has a starting point after a miss', v.missed.length > 0, v.card.slice(0, 600));
+    ok('12-16: no "redo one line aloud" and no "(missed on …)" on the check-up card', !/redo one line aloud/.test(v.card) && !/\(missed on /.test(v.card), v.card.slice(0, 900));
+    ok('12-16: each missed starting point says why in words a teacher can use and suggests a paper question or the prerequisite', v.missed.every((t) => /\((the check-up stepped down here after a miss on .+|missed on the check-up)\) — try: (ask one question on this skill on paper, then teach from where it breaks|go one skill down the tree: practice the prerequisite first)$/.test(t)), JSON.stringify(v.missed));
+    ok('12-16: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // errors: one block per fix of the "errors" group (E2E_ONLY=fixes-errors runs it alone)

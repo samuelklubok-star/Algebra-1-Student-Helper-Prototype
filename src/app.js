@@ -5303,7 +5303,8 @@
     'sit-one-line': 'sit with the student for one line', 'prerequisite-first': 'go one skill down the tree: practice the prerequisite first',
     'warm-up-prereq': 'a 2-minute warm-up on the foundation skill, then back to this one', 'area-model': 'draw the area model together, then watch one problem',
     'redo-aloud': 'have the student redo one line aloud while you watch', 'retry-warm-up': 'retry the warm-up questions together on paper',
-    'watch-one-problem': 'watch one problem start to finish', 'first-teach': 'teach this move from the start, then watch one problem' };
+    'watch-one-problem': 'watch one problem start to finish', 'first-teach': 'teach this move from the start, then watch one problem',
+    'ask-on-paper': 'ask one question on this skill on paper, then teach from where it breaks' };
   var HO_REASONS = { missed: 'missed', 'not-sure': 'not sure', 'new': 'new to them' };
   var HO_FLAGS = { 'same-mistake': 'the same mistake {n} times', 'warm-up-not-cleared': 'a warm-up that did not clear it', 'rapid-hints': 'rapid hint clicks',
     'prerequisite-gap': 'a prerequisite gap (a foundation skill)', stuck: 'stuck (many tries, no solve alone)' };
@@ -5398,7 +5399,12 @@
   //  - the full card (opts.full: the tutor view's summary), every row open as before.
   // A feature that needs the teacher adds at most one clause under Details; its full rows go in the tutor view.
   var hoDetailsOpen = {};   // which short cards have "Details" open (by card id), so a redraw keeps it; memory only
-  function hoWhy(x) { return '(' + (HO_REASONS[x.reason] || x.reason) + (x.from ? ' on ' + skillNameEn(x.from) : '') + ')'; }
+  // a missed starting point: the check-up stepped down to it from the skill whose question was missed (review finding
+  // 12-16: "missed on X" next to an easier skill read as a mistake on that skill)
+  function hoWhy(x) {
+    if (x.reason === 'missed') return x.from && x.from !== x.id ? '(the check-up stepped down here after a miss on ' + skillNameEn(x.from) + ')' : '(missed on the check-up)';
+    return '(' + (HO_REASONS[x.reason] || x.reason) + (x.from ? ' on ' + skillNameEn(x.from) : '') + ')';
+  }
   // a skill the quick check-up credited from a right answer above it was never asked: say so wherever it is listed for a
   // recheck (review finding 12-4), so the teacher can tell the skills the student answered from the ones inferred
   function hoRecheckName(d) {
