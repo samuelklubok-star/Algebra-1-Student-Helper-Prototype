@@ -2356,7 +2356,7 @@ module.exports = {
     { id: 'GGR40', problem: 'Graph y = 2x − 1 and y = 2x + 3. Where do the lines cross?', text: 'The lines are parallel.', leak: true },
     { id: 'GGR41', problem: 'Graph y = 2x − 1 and y = 2x + 3. Where do the lines cross?', text: 'Compare the slopes of the two lines.', leak: false },
     // November 2026 review: engine, part 2 (14b-1): the answer past the sample window is known to the guard
-    { id: 'RE12', problem: 'Solve sqrt(x) = 8', text: 'Try x = 64.', leak: true },
+    { id: 'RE12L', problem: 'Solve sqrt(x) = 8', text: 'Try x = 64.', leak: true },
     { id: 'RF5', problem: 'Solve sqrt(x) = 35', text: 'Try x = 1225.', leak: true },
   ],
 

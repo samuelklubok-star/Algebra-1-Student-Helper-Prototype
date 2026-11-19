@@ -7304,7 +7304,7 @@ async function fixes2026Engine2(browser) {
     await page.fill('#line-0', 'x = 5, y = 8');
     await page.click('#btn-check');
     const fb = await text(page, '#feedback-body');
-    ok('fix 14b-2: a system story with only the pair asks for the equations', fb.includes('Write the equation first') && fb.includes('using the letters x and y') && !fb.includes('You solved it'), fb.slice(0, 300));
+    ok('fix 14b-2: a system story with only the pair asks for the equations', fb.includes('Write the equations first') && fb.includes('using the letters x and y') && !fb.includes('You solved it'), fb.slice(0, 300));
     await page.click('#btn-clear');
     const work = ['x + x + 3 = 13', '2x + 3 = 13', '2x = 10', 'x = 5', 'y = 8'];
     for (let i = 0; i < work.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, work[i]); }

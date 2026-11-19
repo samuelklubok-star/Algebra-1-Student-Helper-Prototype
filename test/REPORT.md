@@ -1923,7 +1923,7 @@ prime | yes | yes | pass |
 | GGR39 | It is positive for x < −√5 or x > √5. | yes | yes | pass |
 | GGR40 | The lines are parallel. | yes | yes | pass |
 | GGR41 | Compare the slopes of the two lines. | no | no | pass |
-| RE12 | Try x = 64. | yes | yes | pass |
+| RE12L | Try x = 64. | yes | yes | pass |
 | RF5 | Try x = 1225. | yes | yes | pass |
 
 ## AI example verifier

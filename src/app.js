@@ -2121,7 +2121,7 @@
         break;
       }
       case 'need-equation':
-        body.appendChild(verdict('info', t('need-eq-t'), engineText(r)));
+        body.appendChild(verdict('info', t(r.messageKey === 'need-equations' ? 'need-eqs-t' : 'need-eq-t'), engineText(r)));
         break;
       case 'no-steps':
         body.appendChild(verdict('info', t('nosteps-t'), t('nosteps-b')));
