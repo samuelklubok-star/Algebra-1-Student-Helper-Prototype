@@ -547,6 +547,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .qc-others ul { list-style: none; padding: 0; margin: .3rem 0 0; display: flex; flex-direction: column; gap: .35rem; }
 .qc-keys { display: flex; flex-wrap: wrap; gap: .35rem; }
 .qc-keys .key--more { display: none; }
+/* the check-up's "More keys" shows at every width (the sheet shows every key on a wide screen; this box only its first eight) */
+.qc-keys .keys-toggle { display: inline-flex; align-items: center; }
 .qc-keys.is-open .key--more { display: inline-flex; }
 .qc-region { margin: 0; }
 .qc-offer { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: .4rem 0 .6rem; padding: .45rem .7rem; border: 1px dashed var(--pen); border-radius: 10px; background: var(--pen-soft); }

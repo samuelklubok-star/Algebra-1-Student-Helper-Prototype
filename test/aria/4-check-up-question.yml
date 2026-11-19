@@ -17,6 +17,7 @@
     - button "Insert /": /
     - button "Insert ≤": ≤
     - button "Insert ≥": ≥
+    - button "More keys"
   - button "Next"
   - button "Not sure yet"
   - button "Go back"

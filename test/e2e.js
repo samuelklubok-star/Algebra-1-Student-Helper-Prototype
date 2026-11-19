@@ -7108,6 +7108,25 @@ async function fixes2026Look(browser) {
     ok('fix 1a-3 (' + vp.width + 'x' + vp.height + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 1c-3: the check-up's answer box has "More keys" at every width, so a laptop can type √, ±, "or", ×, ÷, =, <, >
+  // (the sheet shows all its keys on a wide screen; the check-up shows its first eight and the toggle)
+  for (const o of [{ vp: { width: 320, height: 568 } }, { vp: { width: 568, height: 320 } }, { vp: { width: 768, height: 1024 }, dark: true }, { vp: { width: 1280, height: 800 } }, { vp: { width: 1280, height: 800 }, forced: true }]) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: o.vp, dark: o.dark, forced: o.forced, mode: 'quick' });
+    await qcOpen(page);
+    await page.click('#qc-start');
+    await page.waitForSelector('#qc-can');
+    await qcDrive(page, (x) => (x.kind === 'card' ? 'can' : null), 12);
+    await page.waitForSelector('#qc-keys');
+    const shown = () => page.evaluate(() => ({ keys: Array.from(document.querySelectorAll('#qc-keys .key:not(.keys-toggle)')).filter((k) => k.checkVisibility()).map((k) => k.textContent),
+      more: (() => { const m = document.getElementById('qc-keys-more'); return m && m.checkVisibility() ? m.textContent : null; })(), sideways: document.documentElement.scrollWidth > innerWidth }));
+    const a = await shown();
+    if (a.more) await page.click('#qc-keys-more');
+    const b = await shown();
+    const name = 'fix 1c-3 (' + o.vp.width + 'x' + o.vp.height + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
+    ok(name + ': the check-up\'s keys show "More keys", and it opens √, ± and "or"', !!a.more && !a.keys.includes('√') && b.keys.includes('√') && b.keys.includes('±') && b.keys.length > a.keys.length && !a.sideways && !b.sideways, JSON.stringify({ a, b }));
+    ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)
