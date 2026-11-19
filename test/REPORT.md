@@ -3,16 +3,16 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1324
-  First wrong step found in the right place: 1324/1324 (100%)
-  Finished / unfinished state correct: 1324/1324 (100%)
-  Mistake type detected (where specified): 441/441 (100%)
-  Cases fully passing: 1324/1324 (100%)
+Step cases: 1333
+  First wrong step found in the right place: 1333/1333 (100%)
+  Finished / unfinished state correct: 1333/1333 (100%)
+  Mistake type detected (where specified): 449/449 (100%)
+  Cases fully passing: 1333/1333 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
-Problem bank: 1351/1351 problems valid; samples with a detected mistake type: 1221/1351; planted mistake listed by its skills: 1351/1351
+Problem bank: 1351/1351 problems valid; samples with a detected mistake type: 1225/1351; planted mistake listed by its skills: 1351/1351
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
   Practice and real-work lines: 7020/7020 pass (4452 read, 2568 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
@@ -1348,6 +1348,15 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RC13 | review | 4c-3: guard: on function notation a call at another number is not a label (it is checked as before) | line 1 | line 1 (wrong) |  | pass |
 | RC14 | review | 4c-11: the two given equations written out on a crossing problem carry their own note | none | none (incomplete) |  | pass |
 | RC15 | review | 4c-11: guard: other side work on a crossing problem keeps "side calculation" | none | none (incomplete) |  | pass |
+| RC16 | review | 2-19: 3x(3x + 2) as 9x² + 2x: the whole factor reached the first term, only its letter the rest | line 1 | line 1 (wrong) | distribute-partial | pass |
+| RC17 | review | 2-19: 2x(x² + 3x − 6) as 2x³ + 6x² − 6x: the whole factor reached every term but the last | line 1 | line 1 (wrong) | distribute-partial | pass |
+| RC18 | review | 2-19: guard: the right product is still fine | none | none (complete) |  | pass |
+| RC19 | review | 2-19: (32 − 6) ÷ 2 as 32 − 3: the parentheses were skipped, so the division went first | line 2 | line 2 (wrong) | order-of-operations | pass |
+| RC20 | review | 2-19: (4 + 2) · 2 as 4 + 4: the parentheses were skipped, so the product went first | line 1 | line 1 (wrong) | order-of-operations | pass |
+| RC21 | review | 2-19: guard: 2(4 + 2) as 8 + 2 stays a distributing slip | line 1 | line 1 (wrong) | distribute-partial | pass |
+| RC22 | review | 2-19: 80 · 1.2 as 16: the percent rate 0.2 was used in place of the growth factor 1.2 | line 2 | line 2 (wrong) | growth-factor-rate | pass |
+| RC23 | review | 2-19: 50 · 0.9 as 5: the percent rate 0.1 was used in place of the decay factor 0.9 | line 1 | line 1 (wrong) | growth-factor-rate | pass |
+| RC24 | review | 2-19: guard: a product of two whole numbers never gets the growth-factor tag | line 1 | line 1 (wrong) |  | pass |
 
 ## Answer-leak guard
 
@@ -1910,8 +1919,8 @@ prime | yes | yes | pass |
 | pool-found-order-of-operations-1 | Movie tickets (story; equation Simplify 2 · 9 + 5 · 3) | found-order-of-operations | line 2 | order-of-operations | yes | pass |
 | pool-found-order-of-operations-2 | Simplify 6 + 3 · 4 | found-order-of-operations | line 1 | order-of-operations | yes | pass |
 | pool-found-order-of-operations-3 | Simplify 7 + 3 · 3 | found-order-of-operations | line 1 | order-of-operations | yes | pass |
-| pool-found-order-of-operations-4 | Splitting a bill (story; equation Simplify (32 − 6) ÷ 2) | found-order-of-operations | line 2 | arithmetic | yes | pass |
-| pool-found-order-of-operations-5 | Simplify (4 + 2) · 2 | found-order-of-operations | line 1 | arithmetic | yes | pass |
+| pool-found-order-of-operations-4 | Splitting a bill (story; equation Simplify (32 − 6) ÷ 2) | found-order-of-operations | line 2 | order-of-operations | yes | pass |
+| pool-found-order-of-operations-5 | Simplify (4 + 2) · 2 | found-order-of-operations | line 1 | order-of-operations | yes | pass |
 | pool-found-order-of-operations-6 | Simplify 22 − 3 · 2² | found-order-of-operations | line 1 | arithmetic | yes | pass |
 | pool-found-order-of-operations-7 | Paint for squares (story; equation Simplify 3 · 5² + 6) | found-order-of-operations | line 2 | order-of-operations | yes | pass |
 | pool-found-order-of-operations-8 | Simplify 10 ÷ 2 · 4 | found-order-of-operations | line 1 | arithmetic | yes | pass |
@@ -1924,7 +1933,7 @@ prime | yes | yes | pass |
 | pool-found-evaluate-expression-6 | Evaluate 11 − 2y for y = 3 | found-evaluate-expression | line 2 | arithmetic | yes | pass |
 | pool-found-evaluate-expression-7 | A dropped ball (story; equation Evaluate 100 − 16t² for t = 1) | found-evaluate-expression | line 2 | arithmetic | yes | pass |
 | pool-found-evaluate-expression-8 | Evaluate x² − 5x when x = −4 | found-evaluate-expression | line 2 | negative-square | yes | pass |
-| pool-found-evaluate-expression-9 | Evaluate (a + 5)/3 for a = 10 | found-evaluate-expression | line 2 | arithmetic | yes | pass |
+| pool-found-evaluate-expression-9 | Evaluate (a + 5)/3 for a = 10 | found-evaluate-expression | line 2 | order-of-operations | yes | pass |
 | pool-found-term-meaning-1 | Boxes of pencils (story; equation Simplify x + x + x + x + 1) | found-term-meaning | line 2 | combine-unlike | yes | pass |
 | pool-found-term-meaning-2 | Simplify m + m + m + m | found-term-meaning | line 1 | other | yes | pass |
 | pool-found-term-meaning-3 | Simplify 3y + y | found-term-meaning | line 1 | like-terms-exponent | yes | pass |
@@ -1988,12 +1997,12 @@ prime | yes | yes | pass |
 | pool-found-percent-of-7 | Riding the bus (story; equation Solve 0.5x = 15) | found-percent-of | line 2 | inverse-operation | yes | pass |
 | pool-found-percent-of-8 | Solve 0.4x = 16 | found-percent-of | line 1 | inverse-operation | yes | pass |
 | pool-found-percent-of-9 | Solve 0.1x = 6 | found-percent-of | line 1 | inverse-operation | yes | pass |
-| pool-found-percent-change-1 | A price goes up (story; equation Simplify 80 · 1.2) | found-percent-change | line 2 | arithmetic | yes | pass |
-| pool-found-percent-change-2 | Simplify 40 · 1.5 | found-percent-change | line 1 | arithmetic | yes | pass |
-| pool-found-percent-change-3 | Simplify 40 · 1.2 | found-percent-change | line 1 | arithmetic | yes | pass |
-| pool-found-percent-change-4 | A sale price (story; equation Simplify 40 · 0.75) | found-percent-change | line 2 | arithmetic | yes | pass |
-| pool-found-percent-change-5 | Simplify 50 · 0.9 | found-percent-change | line 1 | arithmetic | yes | pass |
-| pool-found-percent-change-6 | Simplify 50 · 0.7 | found-percent-change | line 1 | arithmetic | yes | pass |
+| pool-found-percent-change-1 | A price goes up (story; equation Simplify 80 · 1.2) | found-percent-change | line 2 | growth-factor-rate | yes | pass |
+| pool-found-percent-change-2 | Simplify 40 · 1.5 | found-percent-change | line 1 | growth-factor-rate | yes | pass |
+| pool-found-percent-change-3 | Simplify 40 · 1.2 | found-percent-change | line 1 | growth-factor-rate | yes | pass |
+| pool-found-percent-change-4 | A sale price (story; equation Simplify 40 · 0.75) | found-percent-change | line 2 | growth-factor-rate | yes | pass |
+| pool-found-percent-change-5 | Simplify 50 · 0.9 | found-percent-change | line 1 | growth-factor-rate | yes | pass |
+| pool-found-percent-change-6 | Simplify 50 · 0.7 | found-percent-change | line 1 | growth-factor-rate | yes | pass |
 | pool-found-percent-change-7 | Two years of growth (story; equation Simplify 100 · 1.05 · 1.05) | found-percent-change | line 3 | arithmetic | yes | pass |
 | pool-found-percent-change-8 | Simplify 500 · 1.2 · 1.2 | found-percent-change | line 2 | arithmetic | yes | pass |
 | pool-found-percent-change-9 | Simplify 200 · 1.1 · 1.1 | found-percent-change | line 2 | arithmetic | yes | pass |
@@ -2207,12 +2216,12 @@ prime | yes | yes | pass |
 | pool-expr-mono-times-poly-1 | Area of a long rectangle (story; equation Simplify x(2x + 2)) | expr-mono-times-poly | line 2 | distribute-partial | yes | pass |
 | pool-expr-mono-times-poly-2 | Simplify x(4x + 2) | expr-mono-times-poly | line 1 | distribute-partial | yes | pass |
 | pool-expr-mono-times-poly-3 | Simplify x(2x + 6) | expr-mono-times-poly | line 1 | distribute-partial | yes | pass |
-| pool-expr-mono-times-poly-4 | Tiles in rows (story; equation Simplify 3x(3x + 2)) | expr-mono-times-poly | line 2 | other | yes | pass |
-| pool-expr-mono-times-poly-5 | Simplify 5x(3x − 5) | expr-mono-times-poly | line 1 | other | yes | pass |
+| pool-expr-mono-times-poly-4 | Tiles in rows (story; equation Simplify 3x(3x + 2)) | expr-mono-times-poly | line 2 | distribute-partial | yes | pass |
+| pool-expr-mono-times-poly-5 | Simplify 5x(3x − 5) | expr-mono-times-poly | line 1 | distribute-partial | yes | pass |
 | pool-expr-mono-times-poly-6 | Simplify −2x(x − 6) | expr-mono-times-poly | line 1 | sign-slip | yes | pass |
 | pool-expr-mono-times-poly-7 | A loss per box (story; equation Simplify −4x(2x − 4)) | expr-mono-times-poly | line 2 | sign-slip | yes | pass |
-| pool-expr-mono-times-poly-8 | Simplify 2x(x² + 3x − 6) | expr-mono-times-poly | line 1 | other | yes | pass |
-| pool-expr-mono-times-poly-9 | Simplify 3x(x² − 4x + 1) | expr-mono-times-poly | line 1 | other | yes | pass |
+| pool-expr-mono-times-poly-8 | Simplify 2x(x² + 3x − 6) | expr-mono-times-poly | line 1 | distribute-partial | yes | pass |
+| pool-expr-mono-times-poly-9 | Simplify 3x(x² − 4x + 1) | expr-mono-times-poly | line 1 | distribute-partial | yes | pass |
 | pool-expr-binomial-product-1 | A garden with a border (story; equation Simplify (x + 4)(x + 5)) | expr-binomial-product | line 2 | square-binomial | yes | pass |
 | pool-expr-binomial-product-2 | Simplify (x + 2)(x + 3) | expr-binomial-product | line 1 | square-binomial | yes | pass |
 | pool-expr-binomial-product-3 | Simplify (x + 2)(x + 6) | expr-binomial-product | line 1 | square-binomial | yes | pass |
@@ -2425,9 +2434,9 @@ prime | yes | yes | pass |
 | pool-exp-interpret-params-1 | A growth rate (story; equation Simplify (1.15 − 1) · 100) | exp-interpret-params | line 2 | arithmetic | yes | pass |
 | pool-exp-interpret-params-2 | Simplify (1.11 − 1) · 100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
 | pool-exp-interpret-params-3 | Simplify (1.04 − 1) · 100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
-| pool-exp-interpret-params-4 | A decay rate (story; equation Simplify (1 − 0.96) · 100) | exp-interpret-params | line 2 | arithmetic | yes | pass |
-| pool-exp-interpret-params-5 | Simplify (1 − 0.6) · 100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
-| pool-exp-interpret-params-6 | Simplify (1 − 0.85) · 100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
+| pool-exp-interpret-params-4 | A decay rate (story; equation Simplify (1 − 0.96) · 100) | exp-interpret-params | line 2 | growth-factor-rate | yes | pass |
+| pool-exp-interpret-params-5 | Simplify (1 − 0.6) · 100 | exp-interpret-params | line 1 | growth-factor-rate | yes | pass |
+| pool-exp-interpret-params-6 | Simplify (1 − 0.85) · 100 | exp-interpret-params | line 1 | growth-factor-rate | yes | pass |
 | pool-exp-interpret-params-7 | The starting amount (story; equation Simplify 600(1.1)^0) | exp-interpret-params | line 2 | arithmetic | yes | pass |
 | pool-exp-interpret-params-8 | Simplify 1 − 35/100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
 | pool-exp-interpret-params-9 | Simplify 1 + 22/100 | exp-interpret-params | line 1 | arithmetic | yes | pass |

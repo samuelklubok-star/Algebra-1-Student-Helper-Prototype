@@ -1681,7 +1681,7 @@
    ],
    "mistake": "order-of-operations",
    "plant": 1,
-   "named": "arithmetic"
+   "named": "order-of-operations"
   },
   {
    "id": "pool-found-order-of-operations-5",
@@ -1702,7 +1702,7 @@
    ],
    "mistake": "order-of-operations",
    "plant": 0,
-   "named": "arithmetic"
+   "named": "order-of-operations"
   },
   {
    "id": "pool-found-order-of-operations-6",
@@ -2018,7 +2018,7 @@
    ],
    "mistake": "order-of-operations",
    "plant": 1,
-   "named": "arithmetic"
+   "named": "order-of-operations"
   },
   {
    "id": "pool-found-term-meaning-1",
@@ -3393,7 +3393,7 @@
    ],
    "mistake": "growth-factor-rate",
    "plant": 1,
-   "named": "arithmetic"
+   "named": "growth-factor-rate"
   },
   {
    "id": "pool-found-percent-change-2",
@@ -3412,7 +3412,7 @@
    ],
    "mistake": "growth-factor-rate",
    "plant": 0,
-   "named": "arithmetic"
+   "named": "growth-factor-rate"
   },
   {
    "id": "pool-found-percent-change-3",
@@ -3431,7 +3431,7 @@
    ],
    "mistake": "growth-factor-rate",
    "plant": 0,
-   "named": "arithmetic"
+   "named": "growth-factor-rate"
   },
   {
    "id": "pool-found-percent-change-4",
@@ -3456,7 +3456,7 @@
    ],
    "mistake": "growth-factor-rate",
    "plant": 1,
-   "named": "arithmetic"
+   "named": "growth-factor-rate"
   },
   {
    "id": "pool-found-percent-change-5",
@@ -3475,7 +3475,7 @@
    ],
    "mistake": "growth-factor-rate",
    "plant": 0,
-   "named": "arithmetic"
+   "named": "growth-factor-rate"
   },
   {
    "id": "pool-found-percent-change-6",
@@ -3494,7 +3494,7 @@
    ],
    "mistake": "growth-factor-rate",
    "plant": 0,
-   "named": "arithmetic"
+   "named": "growth-factor-rate"
   },
   {
    "id": "pool-found-percent-change-7",
@@ -8424,7 +8424,7 @@
    ],
    "mistake": "distribute-partial",
    "plant": 1,
-   "named": "other"
+   "named": "distribute-partial"
   },
   {
    "id": "pool-expr-mono-times-poly-5",
@@ -8443,7 +8443,7 @@
    ],
    "mistake": "distribute-partial",
    "plant": 0,
-   "named": "other"
+   "named": "distribute-partial"
   },
   {
    "id": "pool-expr-mono-times-poly-6",
@@ -8506,7 +8506,7 @@
    ],
    "mistake": "distribute-partial",
    "plant": 0,
-   "named": "other"
+   "named": "distribute-partial"
   },
   {
    "id": "pool-expr-mono-times-poly-9",
@@ -8525,7 +8525,7 @@
    ],
    "mistake": "distribute-partial",
    "plant": 0,
-   "named": "other"
+   "named": "distribute-partial"
   },
   {
    "id": "pool-expr-binomial-product-1",
@@ -13672,7 +13672,7 @@
    ],
    "mistake": "growth-factor-rate",
    "plant": 1,
-   "named": "arithmetic"
+   "named": "growth-factor-rate"
   },
   {
    "id": "pool-exp-interpret-params-5",
@@ -13693,7 +13693,7 @@
    ],
    "mistake": "growth-factor-rate",
    "plant": 0,
-   "named": "arithmetic"
+   "named": "growth-factor-rate"
   },
   {
    "id": "pool-exp-interpret-params-6",
@@ -13714,7 +13714,7 @@
    ],
    "mistake": "growth-factor-rate",
    "plant": 0,
-   "named": "arithmetic"
+   "named": "growth-factor-rate"
   },
   {
    "id": "pool-exp-interpret-params-7",

@@ -2800,6 +2800,24 @@
       if (fv != null && fv < 0) {
         found.push({ rule: 'distribute-negative', target: n, text: first + ' ' + rest.map(function (t) { return '- ' + fs + '*' + signedStr(t); }).join(' '), group: grp(sum, fv, [terms[0]], rest) });
       }
+      // a factor with a number and a letter (3x, 2x²): the whole factor reached the first term (or every term but
+      // the last) and only its letter part the rest: 3x(3x + 2) as 9x² + 2x, 2x(x² + 3x − 6) as 2x³ + 6x² − 6x
+      // (review 2-19). Simplify problems only, like the other V3 variants.
+      var fc = strip(f);
+      if (fc.isOperatorNode && fc.fn === 'multiply' && fc.args.length === 2) {
+        var cv = constValue(fc.args[0]);
+        if (cv != null && !near(cv, 1, 1e-12) && !near(cv, 0, 1e-12) && constValue(fc.args[1]) == null) {
+          var lp = '(' + fc.args[1].toString() + ')';
+          var heads = terms.length >= 3 ? [1, terms.length - 1] : [1];
+          heads.forEach(function (k) {
+            found.push({
+              rule: 'distribute-partial', target: n,
+              text: terms.map(function (t, i) { return (i ? '+ ' : '') + (i < k ? fs : lp) + '*' + signedStr(t); }).join(' '),
+              group: grp(sum, null, terms.slice(0, k), terms.slice(k)), exprOnly: true
+            });
+          });
+        }
+      }
     });
     return found.map(function (vnt) {
       var replaced = root.transform(function (n) { return n === vnt.target ? math.parse('(' + vnt.text + ')') : n; });
@@ -3255,6 +3273,38 @@
     }
     try { var r = seq(); return i === s.length && isFinite(r) ? r : null; } catch (e) { return null; }
   }
+  // The values of a number-only line with one parenthesized sum read as if it had no parentheses, where that
+  // changes what goes first: (32 − 6) ÷ 2 as 32 − 6 ÷ 2, (4 + 2) · 2 as 4 + 2 · 2, (8 − 5)² as 8 − 5² (review 2-19).
+  // Only a group on the left of a product or quotient, or under a power: 2(4 + 2) as 8 + 2 stays distribute-partial.
+  function parenSkippedValues(node) {
+    var out = [], targets = [];
+    node.traverse(function (n) {
+      if (!n.isOperatorNode || n.args.length !== 2) return;
+      if ((n.fn === 'multiply' || n.fn === 'divide' || n.fn === 'pow') && n.args[0].isParenthesisNode && isSum(n.args[0])) targets.push(n.args[0]);
+    });
+    targets.forEach(function (t) {
+      try {
+        var ph = new math.SymbolNode('PSKIP');
+        var text = node.transform(function (n) { return n === t ? ph : n; }).toString().replace('PSKIP', t.content.toString());
+        var ex = parseExpr(text);
+        if (!ex.error && !ex.vars.length) { var v = evalAt(ex, 0); if (isFinite(v)) out.push(v); }
+      } catch (e) { /* best effort */ }
+    });
+    return out;
+  }
+  // A product of two numbers where one is a growth or decay factor (a decimal between 0 and 2, not 1) worked with
+  // the percent rate in its place: 80 · 1.2 as 80 · 0.2, 50 · 0.9 as 50 · 0.1 (review 2-19). The list of those values.
+  function rateForFactorValues(node) {
+    var n = strip(node), out = [];
+    if (!n.isOperatorNode || n.fn !== 'multiply' || n.args.length !== 2) return out;
+    var a = constValue(n.args[0]), b = constValue(n.args[1]);
+    if (a == null || b == null) return out;
+    [[a, b], [b, a]].forEach(function (pr) {
+      var g = pr[1];
+      if (g > 0 && g < 2 && !near(g, 1, 1e-12) && !near(g, Math.round(g), 1e-12)) out.push(pr[0] * Math.abs(g - 1));
+    });
+    return out;
+  }
   // The value of a number-only sum with the sign of exactly one of its terms changed (−7 + 3 as −10, or as 10,
   // or 7 + 3 as 4): the list of those values.
   function signFlipValues(node) {
@@ -3313,6 +3363,8 @@
     if (!isFinite(want) || !isFinite(got) || near(want, got, 1e-9)) return out;
     var ltr = ltrValue(pe.normalized || pe.text);
     if (ltr !== null && !near(ltr, want, 1e-9) && near(ltr, got, 1e-9)) out.push('order-of-operations');
+    else if (parenSkippedValues(pe.node).some(function (x) { return !near(x, want, 1e-9) && near(x, got, 1e-9); })) out.push('order-of-operations');
+    if (rateForFactorValues(pe.node).some(function (x) { return near(x, got, 1e-9); })) out.push('growth-factor-rate');
     if (signFlipValues(pe.node).some(function (x) { return near(x, got, 1e-9); })) out.push('sign');
     var ns = negSquareValue(pe.node, pe);
     if (ns !== null && near(ns, got, 1e-9)) out.push('negative-square');

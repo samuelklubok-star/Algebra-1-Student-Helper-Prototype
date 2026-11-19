@@ -735,11 +735,11 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - Cambiaste un lado entre {p} y {n}. ¿El otro lado recibió el mismo cambio?
   - En {n}, lo que sumes, restes, multipliques o dividas en un lado, hazlo también en el otro.
 - `order-of-operations` (Order of operations slip):
-  - Which operation comes first in {p}? Think powers, then multiplying and dividing, then adding and subtracting.
-  - In {n}, work the multiplying or dividing before the adding or subtracting, and powers before both.
+  - Which operation comes first in {p}? Think parentheses, then powers, then multiplying and dividing, then adding and subtracting.
+  - In {n}, work inside parentheses first, then powers, then multiplying or dividing, then adding or subtracting.
   - undefined
-  - ¿Qué operación va primero en {p}? Piensa: potencias, luego multiplicar y dividir, luego sumar y restar.
-  - En {n}, haz la multiplicación o la división antes de la suma o la resta, y las potencias antes que todo.
+  - ¿Qué operación va primero en {p}? Piensa: paréntesis, luego potencias, luego multiplicar y dividir, luego sumar y restar.
+  - En {n}, haz primero lo que está entre paréntesis, luego las potencias, luego multiplicar o dividir, y al final sumar o restar.
 - `other` (Other or unclear):
   - Compare {n} with {p}. What changed, and was that change allowed?
   - Redo the step from {p} to {n} slowly, doing the same thing to both sides. Which part comes out different?
