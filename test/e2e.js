@@ -7101,6 +7101,57 @@ async function fixes2026A11y(browser) {
     ok('a11y 10-8: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 10-2: "More help" in "What's next?" (and a move picked, and the example panel's other example) draws the feedback box
+  // again; the box is a polite live region, so every level already shown and the coach's buttons were read again before
+  // the new level. Now the redraw is made with the live region quiet (aria-live="off", liveQuiet) and the focus lands on
+  // the new level, which is read once, by the focus; the box speaks again a moment later.
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body h3');
+    await page.click('#btn-next');
+    await page.waitForSelector('#feedback-body [data-fk="nx-level-1"]');
+    await page.waitForFunction(() => document.getElementById('feedback-body').getAttribute('aria-live') === 'polite');
+    await page.evaluate(() => {
+      const b = document.getElementById('feedback-body');
+      window.__live = [];
+      new MutationObserver((ms) => ms.forEach((m) => Array.from(m.addedNodes).forEach((n) => {
+        if (n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim())) window.__live.push({ live: b.getAttribute('aria-live'), text: n.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) });
+      }))).observe(b, { childList: true, subtree: true });
+    });
+    const press = async (sel, land) => {
+      await page.evaluate(() => { window.__live = []; });
+      await page.click(sel);
+      await page.waitForFunction((l) => document.activeElement && document.activeElement.matches(l), land);
+      await page.waitForFunction(() => document.getElementById('feedback-body').getAttribute('aria-live') === 'polite');
+      return page.evaluate(() => window.__live);
+    };
+    for (let k = 2; k <= 4; k++) {
+      const log = await press('#feedback-body [data-fk="nx-more"]', '[data-fk="nx-level-' + k + '"]');
+      const loud = log.filter((x) => x.live !== 'off');
+      ok('a11y 10-2: "More help" to level ' + k + ' puts nothing into the box while it is a live region (the earlier levels and the coach\'s buttons are not read again), and the focus lands on level ' + k,
+        log.length > 0 && loud.length === 0, JSON.stringify(loud.length ? loud : log.length).slice(0, 400));
+    }
+    const pick = await page.evaluate(() => { const b = document.querySelector('#feedback-body [data-fk^="nx-move-"]:not([disabled])'); return b ? b.getAttribute('data-fk') : null; });
+    if (pick) {
+      const log = await press('#feedback-body [data-fk="' + pick + '"]', '[data-fk="nx-pick-note"]');
+      ok('a11y 10-2: a move picked at level 2 is said by its note alone (taken by the focus), not by the whole panel again', log.length > 0 && log.every((x) => x.live === 'off'), JSON.stringify(log).slice(0, 400));
+    }
+    // the example panel: "See an example", then another example
+    await page.click('#feedback-body [data-fk="nx-close"]');
+    await page.waitForFunction(() => document.getElementById('feedback-body').getAttribute('aria-live') === 'polite');
+    let log = await press('#btn-example', '[data-fk="exm-top"]');
+    ok('a11y 10-2: "See an example" is read by the focus on its top line, with the box quiet while it is drawn', log.length > 0 && log.every((x) => x.live === 'off'), JSON.stringify(log).slice(0, 400));
+    const other = await page.evaluate(() => { const b = document.querySelector('#feedback-body [data-fk="exm-harder"], #feedback-body [data-fk="exm-easier"]'); return b ? b.getAttribute('data-fk') : null; });
+    if (other) {
+      log = await press('#feedback-body [data-fk="' + other + '"]', '[data-fk="exm-top"]');
+      ok('a11y 10-2: "Show a harder one" / "Show an easier one" does not read the box again', log.length > 0 && log.every((x) => x.live === 'off'), JSON.stringify(log).slice(0, 400));
+    }
+    const live = await page.evaluate(() => document.getElementById('feedback-body').getAttribute('aria-live'));
+    ok('a11y 10-2: the feedback box is a polite live region again afterwards', live === 'polite', live);
+    ok('a11y 10-2: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // look: one block per fix of the "look" group (E2E_ONLY=fixes-look runs it alone)

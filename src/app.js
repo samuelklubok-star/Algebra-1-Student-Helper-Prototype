@@ -1276,7 +1276,7 @@
     if (!text) return;
     nextIdleArm();
     var key = problemKey(), r = S.check(text, linesToCheck(), checkOpts());
-    if (!r.ok) { state.next = { key: key, level: 1, plan: { ok: false, reason: 'unknown' } }; renderFeedback(); pmLand('.next'); return; }
+    if (!r.ok) { state.next = { key: key, level: 1, plan: { ok: false, reason: 'unknown' } }; liveQuiet(renderFeedback); pmLand('.next'); return; }
     var fromIndex = r.lastOkIndex, fromRaw = fromIndex >= 0 ? r.lines[fromIndex].raw : null;
     var N = state.next;
     if (N && N.key === key && N.fromRaw === fromRaw && N.fromIndex === fromIndex && N.plan && N.plan.ok) {
@@ -1292,15 +1292,17 @@
     }
     if (N.plan.ok && N.level === 4 && !N.example) N.example = NX.example(N.plan, r.problem, N.seed + '|' + text, { leak: leakOpts() });
     if (N.plan.ok && N.level > 1) noteHelp('next-' + N.level, true);
-    renderFeedback();
-    pmLand('.next [data-fk="nx-level-' + N.level + '"]') ;
+    // the box is drawn again with its live region quiet: the focus lands on the new level, which is read once, by the
+    // focus (otherwise "More help" read every level already shown, and the coach's buttons, again before the new one)
+    liveQuiet(renderFeedback);
+    pmLand('.next [data-fk="nx-level-' + N.level + '"]');
   }
   function nextPick(move) {
     var N = state.next;
     if (!N || !N.plan.ok || N.right) return;
     N.picked.push(move);
     if (move === N.plan.move) N.right = true;
-    renderFeedback();
+    liveQuiet(renderFeedback);   // quiet, as in nextPress: the note is read by the focus
     pmLand('.next [data-fk="nx-pick-note"]');
   }
   // the part to look at, marked in the line it comes from (the same mark as the look-again one, in the pen color)
@@ -1379,7 +1381,7 @@
     if (!text || ssHides('example')) return;
     nextIdleArm();
     var key = problemKey(), X = state.example;
-    if (X && X.key === key) { renderFeedback(); pmLand('[data-fk="exm-top"]'); return; }
+    if (X && X.key === key) { liveQuiet(renderFeedback); pmLand('[data-fk="exm-top"]'); return; }
     var pk = exampleFor(exampleSkills()), tpl = null;
     if (!pk && NX) {
       // the template example of the next move (section 2's level 4), with other numbers
@@ -1394,7 +1396,7 @@
     state.example = { key: key, skill: pk ? pk.skill : null, items: pk ? pk.items : [], at: pk ? pk.at : 0, template: tpl };
     if (pk) exampleLog(pk.skill);
     noteHelp('example', true);
-    renderFeedback();
+    liveQuiet(renderFeedback);   // quiet, as in nextPress: the example's top line is read by the focus
     pmLand('[data-fk="exm-top"]');
   }
   function exampleClose() { if (state.example) { state.example = null; renderFeedback(); focusEl($('btn-example')); } }
@@ -1404,7 +1406,7 @@
     var at = X.at + delta;
     if (at < 0 || at >= X.items.length) return;
     X.at = at;
-    renderFeedback();
+    liveQuiet(renderFeedback);   // quiet, as in nextPress: the example's top line is read by the focus
     pmLand('[data-fk="exm-top"]');
   }
   function focusEl(el) { if (el && typeof el.focus === 'function') el.focus(); }
