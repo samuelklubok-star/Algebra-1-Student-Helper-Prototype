@@ -1072,7 +1072,11 @@ ok(P.words(P.termGroups(S.terms('3x − 2 + x')).text, t('es')) === 'Grupos de t
   ok(P.shapes(S.terms('3(x − 4)'), { state: 'opened' }).ok, 'shapes: drawn once the parentheses are opened');
   // targets: the sizes from the config
   const tl = P.tiles(T), ts = P.targets(tl);
-  ok(ts.length === 4 && ts.every((x) => x.box.w >= 24 && x.box.h >= 24) && ts[1].box.h === 22 + 2 * TCFG.hitPad, 'targets: tile blocks padded by hitPad');
+  // a tile block's box is the block padded by hitPad, or minSize when that is more (a row of unit tiles: 22 + 2 · 3 < 44)
+  ok(ts.length === 4 && ts.every((x) => x.box.w >= TCFG.minSize && x.box.h >= TCFG.minSize) && ts[1].box.h === Math.max(22 + 2 * TCFG.hitPad, TCFG.minSize), 'targets: tile blocks padded by hitPad, at least minSize');
+  // padded by hitPad alone when minSize is under it, as before
+  const ts0 = P.targets(P.tiles(T, { config: { explore: { targets: { minSize: 0 } } } }), { config: { explore: { targets: { minSize: 0 } } } });
+  ok(ts0.length === 4 && ts0[1].box.h === 22 + 2 * TCFG.hitPad, 'targets: with minSize 0 a tile block is padded by hitPad alone');
   if (ts.length !== 4) ts.push({ box: { x: 0, y: 0, w: 0, h: 0 } }, { box: { x: 0, y: 0, w: 0, h: 0 } });
   const big = P.targets(tl, { config: { explore: { targets: { hitPad: 10, minSize: 60 } } } });
   ok(big.length === 4 && big.every((x) => x.box.w > ts[0].box.w - 80) && big.every((a, i) => big.slice(i + 1).every((b) => !overlap(a.box, b.box))) && big[1].box.h > ts[1].box.h,

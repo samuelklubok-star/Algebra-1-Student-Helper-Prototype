@@ -86,7 +86,7 @@
         <button type="button" class="btn btn--quiet" id="btn-undo" data-i18n="btn-undo" hidden>Undo</button>
       </div>
       <img class="photo-thumb" id="photo-thumb" alt="Your photo" data-i18n-alt="photo-alt" hidden>
-      <p class="photo-status" id="photo-status" data-i18n="photo-privacy">Use practice work only. Leave names and personal details out of the photo.</p>
+      <p class="photo-status" id="photo-status" role="status" data-i18n="photo-privacy">Use practice work only. Leave names and personal details out of the photo.</p>
     </div>
     <!-- "Today's session", on "One more on your own": "How sure are you about this answer?" right over Check; after the
          first Check, its result in words and the way on -->
@@ -142,8 +142,8 @@
       <!-- the "Quick review" card's place beside a just-loaded save code: empty until a loaded code has skills old enough -->
       <div class="rv-slot" id="rv-slot-tree" hidden></div>
       <section class="tools-box" id="tree-tools" aria-label="Your toolbox" data-i18n-aria="tools-aria" hidden></section>
-      <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-tutor"> <span>Tutor view: gaps, the help each skill needed, and unlocking a skill for this session (English only)</span></label>
-      <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-review"> <span>Map review for teachers: show skill ids, practice problems and what the checker can do (English only)</span></label>
+      <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-tutor"> <span data-i18n="tree-tutor-toggle">Teacher notes: gaps, the help each skill needed, and unlocking a skill for this visit (English only)</span></label>
+      <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-review"> <span data-i18n="tree-review-toggle">Map review for teachers: show skill ids, practice problems and what the checker can do (English only)</span></label>
     </section>
   </div>
 

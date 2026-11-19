@@ -668,6 +668,7 @@
   // the mode and the filters live in this closure until the page is closed.
   // Student mode (opts.mode 'student', the student page's tree tab, src/app.js):
   //   opts.root      the element to build into (default #te-root)
+  //   opts.escapeRoot  the part of the page where Escape closes the drawer (default opts.root)
   //   opts.model     a model already built (src/app.js shares one with the "What you just practiced" mini-map)
   //   opts.t(k, v)   the student's words (src/strings.js), English or Spanish; the explorer adds none of its own
   //   opts.states()  realStates() for the visit's record, read again at every redraw
@@ -822,7 +823,10 @@
       if (typed) renderSearch();
       if (hadFocus) els.search.focus();
       if (student) {
-        // coming soon stays behind its switch (off by default): a coming-soon skill never blocks the skills after it
+        // coming soon stays behind its switch (off by default): a coming-soon skill never blocks the skills after it.
+        // The switch shows only while some skill is coming soon (or it is on), so it never sits there doing nothing.
+        var S1 = students(), anySoon = !!S1 && Object.keys(S1.counts || {}).some(function (u) { return S1.counts[u].soon > 0; });
+        if (!anySoon && !st.showSoon) return;
         var soonBox = h('input', { type: 'checkbox', id: 'te-soon', 'data-key': 'show-soon', checked: st.showSoon ? true : null, on: { change: function () { st.showSoon = soonBox.checked; live = null; renderView(); } } });
         els.bar.appendChild(h('div', { 'class': 'te-modes' }, [h('label', { 'class': 'te-check', 'for': 'te-soon' }, [soonBox, ' ' + W('tx-show-soon')])]));
         return;
@@ -927,7 +931,7 @@
       var quest = (mk.quest || []).filter(function (id) { return M.skills[id] && M.skills[id].unit === u; });
       if (quest.length) { kids.push(h('span', { 'class': 'te-badge te-badge--quest', 'data-quest': 'true' }, [h('span', { 'aria-hidden': 'true', text: '◆ ' }), W('quest-aria')])); words.push(endDot(W('quest-aria'))); }
       var ms = (mk.missions || {})[u];
-      if (ms) { kids.push(h('span', { 'class': 'te-card__boss te-mission te-mission--' + ms.status, 'data-mission': ms.status }, [h('span', { 'aria-hidden': 'true', text: (ms.status === 'launched' ? '✓' : ms.status === 'ready' ? '▲' : '♛') + ' ' }), ms.short])); words.push(endDot(ms.short)); }
+      if (ms) { kids.push(h('span', { 'class': 'te-card__boss te-mission te-mission--' + ms.status, 'data-mission': ms.status }, [h('span', { 'aria-hidden': 'true', text: (ms.status === 'launched' ? '✓' : ms.status === 'ready' ? '➚' : '♛') + ' ' }), ms.short])); words.push(endDot(ms.short)); }
       if (lit) { kids.push(h('span', { 'class': 'te-badge te-badge--lit', text: '★ ' + W('tx-lit', { n: lit }) })); words.push(endDot(W('tx-lit', { n: lit }))); }
       return { kids: kids, info: { lit: lit, matches: 0 }, label: R.name + '. ' + words.join(' ') + ' ' + W('tx-open-region') };
     }
@@ -980,7 +984,9 @@
       if (!student) G.roads.forEach(function (r) {
         board.appendChild(h('span', { 'class': 'te-road__n', 'aria-hidden': 'true', style: { left: (r.mid[0] / G.width * 100) + '%', top: (r.mid[1] / G.height * 100) + '%' }, text: String(r.count) }));
       });
-      M.units.forEach(function (u) {
+      // the cards go in the order they are drawn (bottom tier up, left to right), so Tab follows the map; M.units keeps
+      // the branch order for everything else
+      M.units.slice().sort(function (a, b) { return (G.cards[a].tier - G.cards[b].tier) || (G.cards[a].x - G.cards[b].x); }).forEach(function (u) {
         var c = G.cards[u], body = cardBody(u, L, F, S);
         var b = h('button', { type: 'button', 'class': 'te-card' + (u === root ? ' te-card--ground' : '') + (L ? (body.info.lit ? ' is-lit' : ' is-dim') : '') + (st.filter && !body.info.matches ? ' is-filtered-out' : ''),
           'data-unit': u, 'data-key': 'card-' + u, 'aria-label': cardLabel(u, body.info, S, body) + (u === root ? ' ' + (student ? W('tx-ground') : 'Everything starts here.') : ''),
@@ -1200,8 +1206,10 @@
       var t = doc.getElementById('te-panel-title');
       if (t) t.focus();
     }
-    function closePanel() {
-      var back = st.opener;
+    // o.quiet (the page leaves the tree tab): no new history entry and no focus move; the tree's view lets the skill go,
+    // so the tab comes back with the drawer closed, while Back to the skill's own link still opens it
+    function closePanel(o) {
+      var back = st.opener, quiet = !!(o && o.quiet);
       st.panel = null;
       st.demo = false;
       els.panel.hidden = true;
@@ -1210,9 +1218,11 @@
       if (student) {
         // the address follows: the region stays, the skill is let go
         var hh = st.view === 'branch' && st.unit ? '#branch-' + st.unit : '#map';
-        pushHash(hh); st.shownHash = hh; rootEl.setAttribute('data-shown', hh);
+        if (!quiet) pushHash(hh);
+        st.shownHash = hh; rootEl.setAttribute('data-shown', hh);
         if (opts.onSelect) opts.onSelect(null);
       }
+      if (quiet) return;
       if (!focusKey(back) && !(st.skill && focusKey('skill-' + st.skill))) els.view.focus();
     }
     // student mode: the drawer holds the page's own panel for the skill (#tree-details, filled by opts.details), then
@@ -1238,7 +1248,7 @@
           var code = S ? S.status[x] : null;
           ol.appendChild(h('li', {}, [skillButton(x, 'route', h('span', {}, [regionName(M.skills[x].unit), code ? ' · ' + W('tree-st-' + code) : '']))]));
         });
-        box.appendChild(h('h4', { text: W('tx-route', { n: rt.length }) }));
+        box.appendChild(h('h4', { text: W(rt.length === 1 ? 'tx-route-one' : 'tx-route', { n: rt.length }) }));
         box.appendChild(ol);
       }
       body.appendChild(box);
@@ -1545,7 +1555,11 @@
     doc.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || !st.panel) return;
       var t = e.target;
-      if (student && !(t && rootEl.contains(t))) return;   // the student page: only an Escape inside the tree tab
+      // the student page: only an Escape inside the explorer; while the drawer is a bottom sheet (a phone, or a laptop
+      // zoomed in) inside the whole tree tab (opts.escapeRoot: a control after the drawer is outside the explorer, and
+      // Escape there closes the drawer too). Beside the map the drawer hides nothing, so Escape elsewhere is left alone.
+      var sheetNow = opts.escapeRoot && win.getComputedStyle && win.getComputedStyle(els.panel).position === 'fixed';
+      if (student && !(t && (sheetNow ? opts.escapeRoot : rootEl).contains(t))) return;
       // the student page: Escape in a field with words typed in it (the unlock check's answer) keeps the drawer and the words
       if (student && t && t.value && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|number|tel|email|url)$/.test(t.type || 'text')))) return;
       if (t && t.tagName === 'TEXTAREA' && t.value && !e.shiftKey) { /* Escape in a note still closes: the note is kept */ }
@@ -1579,7 +1593,7 @@
         if (b && b.scrollIntoView) b.scrollIntoView({ block: (o && o.block) || 'nearest' });
         return focusKey('skill-' + id, true);
       },
-      close: function () { if (st.panel) closePanel(); },
+      close: function (o) { if (st.panel) closePanel(o); },
       pick: function (p) { st.pick = p && typeof p.onPick === 'function' ? p : null; redraw(); },
       shown: function () { return st.shownHash; },
       setModel: function (M2, lang2) { M = M2; C = M.C; M.api = API; lang = lang2 === 'es' ? 'es' : 'en'; buildBar(); redraw(); }

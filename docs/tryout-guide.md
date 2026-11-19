@@ -1,5 +1,9 @@
 # Tryout guide: five problems for students (small steps, part 1)
 
+Written for the October 2026 tryout. Some names have changed since (the "Your own" tab is now "My own problem", the
+check-up a new student sees is the quick one with cards, and the card behind "Show your teacher" and the tutor view now
+keep more of the visit). For today's app, start with [`for-teachers.md`](for-teachers.md).
+
 For the first tryout of the small-steps features with students. Each problem below is in the app (the Practice tab,
 or type it in on "Your own"), says what it tests, and lists what to watch for. The app stores nothing about a student;
 what you observe is what you have, so take notes on paper. Everything here works with the AI coach off: the engine, the
