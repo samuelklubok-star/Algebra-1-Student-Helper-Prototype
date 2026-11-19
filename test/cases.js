@@ -25,6 +25,9 @@
  */
 module.exports = {
   steps: [
+    // ---------------------------------------------------------------- November 2026 review: slips
+    { id: 'RS1', group: 'linear', note: '6 taken off the right side only (2x: the divide-one-term line has the same solution)', problem: 'Solve 2x + 6 = 14', lines: ['2x + 6 = 8'], expect: { firstWrong: 0, state: 'wrong', mistake: 'one-side-only' } },
+    { id: 'RS2', group: 'linear', note: '6 taken off the right side only (3x control)', problem: 'Solve 3x + 6 = 15', lines: ['3x + 6 = 9'], expect: { firstWrong: 0, state: 'wrong', mistake: 'one-side-only' } },
     // ---------------------------------------------------------------- linear equations
     { id: 'L01', group: 'linear', note: 'distribute first', problem: 'Solve 2(x + 3) = 14', lines: ['2x + 6 = 14', '2x = 8', 'x = 4'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'L02', group: 'linear', note: 'divide first (different valid order)', problem: 'Solve 2(x + 3) = 14', lines: ['x + 3 = 7', 'x = 4'], expect: { firstWrong: -1, state: 'complete' } },

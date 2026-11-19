@@ -4694,16 +4694,24 @@ html { scrollbar-gutter: stable; }
     if (!strict && !W.special) {
       try { var wg = sideGap(W); strict = wg !== null && !isNaN(wg) && !near(wg, 0, 1e-9); } catch (e3) { strict = false; }
     }
+    // A candidate that is the student's line as written (sides swapped count) names the slip ahead of one that only
+    // shares its solutions: 2x + 6 = 8 from 2x + 6 = 14 is 6 taken off the right only, not x + 3 = 7 ("divided one
+    // term"), which has the same solution only because the number in front is 2. Added last: diagnose() puts the
+    // last rule first.
+    var exact = [];
     candidates.forEach(function (c) {
       var S = parseLine(c.text);
       if (S.kind !== 'statement' || !sameSet(S, W)) return;
+      var written = false;
+      try { written = sameWritten(S, W); } catch (e4) { written = false; }
       if (strict || c.literal) {
         var same = false;
-        try { same = sameCancelled(S, W) || (!!c.literal && sameWritten(S, W)); } catch (e2) { same = false; }
+        try { same = sameCancelled(S, W) || (!!c.literal && written); } catch (e2) { same = false; }
         if (!same) return;
       }
-      add(c.rule);
+      if (written) { if (exact.indexOf(c.rule) < 0) exact.push(c.rule); } else add(c.rule);
     });
+    exact.forEach(function (r) { var k = rules.indexOf(r); if (k >= 0) rules.splice(k, 1); rules.push(r); });
     return rules;
   }
 
