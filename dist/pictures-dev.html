@@ -16682,7 +16682,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       nudge: { firstAfterSeconds: 30, secondAfterSeconds: 60, secondNamesATerm: true, namedAfterNumberTaps: null },
       // Tap targets (StepCheckPictures.targets): one per term, at least minSize px each way, padded hitPad px
       // around the tiles they cover. chipHeight is the height of the page's term chips (HTML buttons).
-      targets: { minSize: 24, chipHeight: 44, hitPad: 3 },
+      targets: { minSize: 44, chipHeight: 44, hitPad: 3 },
       // Sorting into term groups: "Sort the rest for me" shows after the student sorts this many kinds by hand. The
       // grouped line is written only when the order changes ('never': not at all); kinds in first-appearance order
       // ('written') or highest power first ('power').
@@ -17209,6 +17209,19 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     });
     return { w: w, h: y + rowH };
   }
+  // flow() for things a student taps (explore.targets.minSize, src/pictures-config.js): each box gets a slot at least
+  // min - gapX wide (the box in its middle) and rows at least min apart from the top of the shortest box to the next
+  // row, so the centers of two neighbors are min px apart or more and each tap target can be min x min (targets()).
+  // Boxes stay at the top of their row. With min 0 this is flow().
+  function flowTap(items, room, gapX, gapY, min) {
+    if (!(min > 0) || !items.length) return flow(items, room, gapX, gapY);
+    var sw = min - gapX, hMin = Math.min.apply(null, items.map(function (it) { return it.h; }));
+    var slots = items.map(function (it) { return { it: it, w: Math.max(it.w, sw), h: it.h }; });
+    var used = flow(slots, room, gapX, Math.max(gapY, min - hMin));
+    slots.forEach(function (sl) { sl.it.x = r2(sl.x + (sl.w - sl.it.w) / 2); sl.it.y = sl.y; });
+    return used;
+  }
+  function tapMin(C) { return Number(C.explore && C.explore.targets && C.explore.targets.minSize) || 0; }
   function chipWidth(text) { return r2(textWidth(text, CHIP_FONT) + 2 * CHIP_PAD); }
   // Size a chip for the room it has. A chip too wide for the room is broken into lines at the spaces between
   // terms (an operator stays with the term after it); a piece wider than a line is broken between letters.
@@ -17351,7 +17364,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
 
       // 2. Layout, from the structure only (never from the state), so both states put every tile in the same slot.
       // A term's tiles stay together in one cluster, in rows of perRow; terms keep their written order.
-      var unit = C.unit, xl = r2(unit * C.xLength), margin = C.margin, pad = C.framePad, room = P.W - 2 * margin;
+      var unit = C.unit, xl = r2(unit * C.xLength), margin = C.margin, pad = C.framePad, tap = tapMin(P.C);
+      // the tap targets (explore.targets.minSize) reach past the tiles: room for them inside the picture
+      var edgeX = Math.max(margin, tap > unit ? C.termGap / 2 : 0), edgeY = Math.max(margin, (tap - unit) / 2), room = P.W - 2 * edgeX;
       var narrow = false;
       function cluster(term, copy, count, space) {
         var kind = kindOf(term.power), tw = kind === 'x2' ? xl : unit, th = kind === '1' ? unit : xl;
@@ -17373,7 +17388,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
         if (neg || copies > 1) hasTop = true;
         for (var k = 1; k <= copies; k++) {
           var inner = b.terms.map(function (term) { return cluster(term, k, Math.abs(term.coef.n), room - 2 * pad); });
-          var f = flow(inner, room - 2 * pad, C.termGap, C.rowGap);
+          var f = flowTap(inner, room - 2 * pad, C.termGap, C.rowGap, tap);
           items.push({ group: gr, copy: k, copies: copies, inner: inner, w: r2(Math.min(room, Math.max(f.w + 2 * pad, least))), h: r2(f.h + 2 * pad) });
         }
       });
@@ -17381,8 +17396,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       // with opts.pair (even null), every row has room under it for the line that joins a zero pair, so picking a
       // pair (or a different one) never moves a tile
       var pairing = P.opts.pair !== undefined, rowGap = pairing ? Math.max(C.rowGap, PAIR_GAP) : C.rowGap;
-      var used = flow(items, room, C.termGap, rowGap);
-      var ox = margin, oy = margin + (hasTop ? TAB_H / 2 : 0);
+      var used = flowTap(items, room, C.termGap, rowGap, tap);
+      var ox = edgeX, oy = Math.max(edgeY, margin + (hasTop ? TAB_H / 2 : 0));
 
       // 3. Shapes. The state only decides the signs drawn and whether the frames are drawn.
       function signOf(term) {
@@ -17435,7 +17450,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       });
 
       // 3b. A zero pair: one tile of each picked term, joined by a line with a "0" on it. Nothing moves.
-      var width = r2(ox + used.w + margin), height = r2(oy + used.h + (pairing ? rowGap : 0) + margin), pair = null;
+      var width = r2(ox + used.w + edgeX), height = r2(oy + used.h + (pairing ? rowGap : 0) + edgeY), pair = null;
       if (pairing) {
         pair = pairOf(side, P.opts.pair);
         if (pair && pair.ok) pairShape(pair);
@@ -17590,7 +17605,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       var shapes = [], y = m, room = W - 2 * m - 2 * BIN_PAD;
       bins.forEach(function (b) {
         b.chips.forEach(function (c) { fitChip(c, room, c.text); });
-        var f = flow(b.chips, room, CHIP_GAP, CHIP_GAP), h = r2(BIN_PAD + BIN_HEAD + f.h + BIN_PAD), ix = m + BIN_PAD, iy = y + BIN_PAD;
+        var f = flowTap(b.chips, room, CHIP_GAP, CHIP_GAP, tapMin(P.C)), h = r2(BIN_PAD + BIN_HEAD + f.h + BIN_PAD), ix = m + BIN_PAD, iy = y + BIN_PAD;
         var icon = b.kind === 'x2' ? { x: ix, y: iy, w: 18, h: 18 } : b.kind === 'x' ? { x: ix + 6, y: iy, w: 6, h: 18 } :
           b.kind === '1' ? { x: ix + 6, y: iy + 6, w: 6, h: 6 } : null;
         shapes.push({ type: 'bin', bin: b.bin, like: b.L ? b.L.like : null, kind: b.kind, label: b.label, members: b.members.slice(),
@@ -17879,14 +17894,14 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
         c.show = pretty(c.text);
         fitChip(c, W - 2 * m, c.show);
       });
-      var used = flow(chips, W - 2 * m, 4, CHIP_GAP);
-      chips.forEach(function (c) { c.x = r2(m + c.x); c.y = r2(m + c.y); });
+      var tap = tapMin(P.C), ey = Math.max(m, (tap - CHIP_H) / 2), used = flowTap(chips, W - 2 * m, 4, CHIP_GAP, tap);   // room for the tap targets
+      chips.forEach(function (c) { c.x = r2(m + c.x); c.y = r2(ey + c.y); });
       // "Written as …" only for what the student wrote; an opened line says how it was changed
       var paren = false, any = false;
       T.sides.forEach(function (sd) { var k = openedKinds(sd, st); if (k.paren) paren = true; if (k.any) any = true; });
       var key = paren ? 'pic-symbols-opened' : (any ? 'pic-symbols-signs' : 'pic-symbols');
       return { ok: true, version: VERSION, kind: 'symbols', side: null, state: st.name, open: st.ids.slice(), joined: joined,
-        width: r2(used.w + 2 * m), height: r2(used.h + 2 * m), shapes: chips, text: [{ key: key, params: { expr: pretty(joined) } }] };
+        width: r2(used.w + 2 * m), height: r2(used.h + 2 * ey), shapes: chips, text: [{ key: key, params: { expr: pretty(joined) } }] };
     });
   }
 
@@ -17976,28 +17991,30 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       t.box = { x: x, y: y, w: w, h: h };
       return t;
     });
-    for (var i = 0; i < list.length; i++) for (var j = i + 1; j < list.length; j++) apart(list[i], list[j]);
+    for (var i = 0; i < list.length; i++) for (var j = i + 1; j < list.length; j++) apart(list[i], list[j], pad);
     return list.map(function (t) {
       var b = t.box, x0 = r2(b.x), y0 = r2(b.y);
       return { id: t.id, termId: t.termId, termIds: t.termIds, groupId: t.groupId, like: t.like, kind: t.kind, copy: t.copy,
         box: { x: x0, y: y0, w: r2(b.x + b.w - x0), h: r2(b.y + b.h - y0) } };
     });
   }
-  // two boxes that meet are cut back to the middle of the space between what they cover (which never meets:
-  // the scenes lay out terms apart), across the way that space is widest
-  function apart(a, b) {
+  // two boxes that meet are cut back to the space between what they cover (which never meets: the scenes lay out
+  // terms apart), across the way that space is widest: halfway between the two centers (so two boxes of minSize keep
+  // it when the scene put their centers minSize apart: flowTap), kept pad px off both, else the middle of the space
+  function apart(a, b, pad) {
     var A = a.box, B = b.box;
     if (!(A.x < B.x + B.w && B.x < A.x + A.w && A.y < B.y + B.h && B.y < A.y + A.h)) return;
     var ra = a.raw, rb = b.raw, gx = Math.max(rb.x - (ra.x + ra.w), ra.x - (rb.x + rb.w)), gy = Math.max(rb.y - (ra.y + ra.h), ra.y - (rb.y + rb.h));
     var first, second, mid;
+    function cut(lo, hi, c1, c2) { return r2(hi - lo >= 2 * pad ? clamp((c1 + c2) / 2, lo + pad, hi - pad) : (lo + hi) / 2); }
     if (gx >= gy) {
       first = ra.x <= rb.x ? a : b; second = first === a ? b : a;
-      mid = r2((first.raw.x + first.raw.w + second.raw.x) / 2);
+      mid = cut(first.raw.x + first.raw.w, second.raw.x, first.raw.x + first.raw.w / 2, second.raw.x + second.raw.w / 2);
       if (first.box.x + first.box.w > mid) first.box.w = Math.max(0, mid - first.box.x);
       if (second.box.x < mid) { second.box.w = Math.max(0, second.box.x + second.box.w - mid); second.box.x = mid; }
     } else {
       first = ra.y <= rb.y ? a : b; second = first === a ? b : a;
-      mid = r2((first.raw.y + first.raw.h + second.raw.y) / 2);
+      mid = cut(first.raw.y + first.raw.h, second.raw.y, first.raw.y + first.raw.h / 2, second.raw.y + second.raw.h / 2);
       if (first.box.y + first.box.h > mid) first.box.h = Math.max(0, mid - first.box.y);
       if (second.box.y < mid) { second.box.h = Math.max(0, second.box.y + second.box.h - mid); second.box.y = mid; }
     }

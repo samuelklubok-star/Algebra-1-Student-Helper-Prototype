@@ -7234,6 +7234,32 @@ async function fixes2026Look(browser) {
     ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 1a-12: in "Explore with pictures" every button over the picture (the term groups' tray, the tiles) is at least
+  // 44 x 44 px, the buttons never overlap and each still covers what it stands for
+  for (const o of [{ vp: { width: 320, height: 568 } }, { vp: { width: 360, height: 740 }, dark: true }, { vp: { width: 360, height: 740 }, forced: true }, { vp: { width: 568, height: 320 } }, { vp: { width: 768, height: 1024 } }, { vp: { width: 1280, height: 800 } }]) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: o.vp, dark: o.dark, forced: o.forced });
+    const hitBoxes = () => page.evaluate(() => {
+      const hs = Array.from(document.querySelectorAll('#explore-pic .explore-hit')).map((b) => {
+        const r = b.getBoundingClientRect(), parts = Array.from(document.querySelectorAll('#explore-pic svg [data-term="' + b.dataset.term + '"]')).map((g) => g.getBoundingClientRect()).filter((x) => x.width);
+        return { id: b.dataset.term, x: r.left, y: r.top, w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10, covers: parts.length > 0 && parts.every((x) => x.left >= r.left - 0.5 && x.right <= r.right + 0.5 && x.top >= r.top - 0.5 && x.bottom <= r.bottom + 0.5) };
+      });
+      const meet = hs.some((a, i) => hs.slice(i + 1).some((b) => a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5));
+      return { pic: document.querySelector('#explore-pic .pic-frame').dataset.pic, hs, meet, sideways: document.documentElement.scrollWidth > innerWidth };
+    });
+    await pickProblem(page, '3x + 5 − x + 2');
+    await page.click('#btn-explore');
+    await tapChip(page, '3x');
+    const groups = await hitBoxes();
+    for (const c of ['−x', '5', '2']) await tapChip(page, c);
+    await guessTiles(page, 2, 1);
+    const tilesV = await hitBoxes();
+    const name = 'fix 1a-12 (' + o.vp.width + 'x' + o.vp.height + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
+    const good = (v, pic, n) => v.pic === pic && v.hs.length === n && v.hs.every((x) => x.w >= 44 - 0.5 && x.h >= 44 - 0.5 && x.covers) && !v.meet && !v.sideways;
+    ok(name + ': the term groups\' buttons (the tray of terms not sorted yet and the sorted one) are 44 x 44 px or more, apart, each on its term', good(groups, 'termGroups', 4), JSON.stringify(groups));
+    ok(name + ': the tiles\' buttons are 44 x 44 px or more, apart, each on its tiles', good(tilesV, 'tiles', 4), JSON.stringify(tilesV));
+    ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)
