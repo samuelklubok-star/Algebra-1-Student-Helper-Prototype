@@ -520,10 +520,10 @@
   // An AI hint is also checked for the answer said with another letter ("x = 2" on a problem in n): anyLetter.
   function aiLeakOpts() { var w = wordProblem(); return w ? { model: w.target, anyLetter: true } : { anyLetter: true }; }
   function problemKey() {
-    if (state.topic === 'path') return 'path:' + S.normalize(state.pathProblem || '');
-    if (state.topic === 'which') return 'which:' + S.normalize(WMS.cur ? WMS.cur.text : '');
+    if (state.topic === 'path') return 'path:' + S.normalize(state.pathProblem || '', { keepVerb: true });
+    if (state.topic === 'which') return 'which:' + S.normalize(WMS.cur ? WMS.cur.text : '', { keepVerb: true });
     if (state.topic === 'find') return 'find:';
-    return state.topic === 'custom' ? 'custom:' + S.normalize(state.custom) : state.problemId;
+    return state.topic === 'custom' ? 'custom:' + S.normalize(state.custom, { keepVerb: true }) : state.problemId;
   }
 
   // ---------------------------------------------------------------- problem picker
@@ -694,7 +694,7 @@
     var P = S.analyzeProblem(text), O = ownState();
     O.text = String(text == null ? '' : text);
     if (!P.ok) { O.error = true; O.stage = 'enter'; O.source = O.source === 'typed' ? null : O.source; O.note = ownNote(P); renderTopicBody(); var inp = $('custom-problem'); if (inp) inp.focus(); return; }
-    var typedNew = O.stage !== 'confirm' || (O.source === 'typed' && S.normalize(O.text) !== S.normalize(O.confirmed || ''));
+    var typedNew = O.stage !== 'confirm' || (O.source === 'typed' && S.normalize(O.text, { keepVerb: true }) !== S.normalize(O.confirmed || '', { keepVerb: true }));
     if (typedNew) {
       O.stage = 'confirm'; O.source = O.source && O.source !== 'typed' ? O.source : 'typed'; O.confirmed = O.text; O.error = false; O.note = '';
       renderTopicBody();
@@ -705,7 +705,7 @@
     var keep = O.source === 'photo-work' ? state.lines.slice() : null;   // the lines read from the same photo stay
     ownReset();
     state.custom = text.trim(); state.customLike = null;
-    if (state.boss && S.normalize(state.custom) !== S.normalize(state.boss.problem)) state.boss = null;
+    if (state.boss && S.normalize(state.custom, { keepVerb: true }) !== S.normalize(state.boss.problem, { keepVerb: true })) state.boss = null;
     resetWork(keep || ['']);
     renderAll();
     focusLine(0);
@@ -4180,7 +4180,7 @@
     if (state.topic !== 'custom' && state.topic !== 'path' && state.topic !== 'which' && state.topic !== 'find') return state.problemId;
     // a mixed problem of "Which move comes first?" is a bank problem: its bank id, so one equation never counts twice
     if (state.topic === 'which' && WMS.cur && WMS.cur.id) return WMS.cur.id;
-    var text = S.normalize(problemText()), hsh = 5381;
+    var text = S.normalize(problemText(), { keepVerb: true }), hsh = 5381;   // the verb stays: "Factor" and "Simplify" of one expression are two problems
     for (var i = 0; i < text.length; i++) hsh = ((hsh << 5) + hsh + text.charCodeAt(i)) | 0;
     return (state.topic === 'path' ? 'path:' : state.topic === 'which' ? 'which:' : 'typed:') + (hsh >>> 0).toString(36);
   }
@@ -5239,7 +5239,7 @@
       if ((!Q.skill || Q.solved >= Q.need) && (!Q.refresh || Q.refreshed)) { Q.done = true; note.quest = true; gameXp('quest'); tree.meta.quests = (tree.meta.quests || 0) + 1; }
     }
     // a boss problem: solved with no help is a launch
-    if (state.topic === 'custom' && state.boss && S.normalize(problemText()) === S.normalize(state.boss.problem)) {
+    if (state.topic === 'custom' && state.boss && S.normalize(problemText(), { keepVerb: true }) === S.normalize(state.boss.problem, { keepVerb: true })) {
       if (clean && tree.meta.abilities.indexOf('launch-' + state.boss.branch) < 0) {
         tree.meta.abilities.push('launch-' + state.boss.branch); gameXp('launch'); note.launch = state.boss.branch; tree.justLaunched = true;
       } else if (!clean) { note.bossRetry = state.boss.branch; tree.bossTries = tree.bossTries || {}; tree.bossTries[state.boss.branch] = (tree.bossTries[state.boss.branch] || 0) + 1; }

@@ -310,7 +310,9 @@
   // a dollar sign right before a number, ".", "(" or a minus is dropped: $25, $8w, x = $6, $202.50 (as rdReadable)
   var DOLLAR = /\$\s*(?=[\d.(-])/g;
   function pmAscii(m, idx, t) { return /(^|[^<>!]=\s*)$/.test(t.slice(0, idx)) ? '±' : m; }
-  function normalize(raw) {
+  // normalize(raw, { keepVerb: true }) keeps a leading problem verb ("Factor 6x + 9"): the page keys a typed problem by it,
+  // so two problems with the same math and different verbs stay two problems; a line read by check() never keeps it
+  function normalize(raw, opts) {
     var s = grBars(String(raw == null ? '' : raw));   // |x − 3| -> abs(x − 3)
     s = s.replace(/[−‒–—―﹣－]/g, '-')
       .replace(/[×·∙⋅∗✕✖]/g, '*')
@@ -336,7 +338,7 @@
     s = s.replace(/[✓✔✗✘☑☒]/g, ' ').replace(/\s+/g, ' ').trim();
     s = s.replace(/^(?:=>|->|→|⇒|∴|(?:therefore|so|then|thus)\b)\s*/, '');
     s = s.replace(/^(?:final answer|answer|ans|solution|check)\s*[:\-]\s*/, '');
-    s = s.replace(VERB_STRIP, '');   // "Solve 2(x + 3) = 14": the problem copied with its verb reads as its math
+    if (!(opts && opts.keepVerb)) s = s.replace(VERB_STRIP, '');   // "Solve 2(x + 3) = 14": the problem copied with its verb reads as its math
     // a boxed answer like [x = 4] arrives as (x = 4): drop the outer parentheses
     if (/^\(.*\)$/.test(s) && /[=<>]/.test(s)) {
       var inner = s.slice(1, -1), depth = 0, balanced = true;
