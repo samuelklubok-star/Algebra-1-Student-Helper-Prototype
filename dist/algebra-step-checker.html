@@ -18,6 +18,8 @@
   --pen-soft: #e7edfd;
   --mark: #f5cf2e;
   --mark-soft: #fff4c2;
+  /* dark text on the yellow --mark: the same in light and dark (the yellow stays light in both) */
+  --on-mark: #17202c;
   --ok: #1b7a45;
   --ok-soft: #e2f3e9;
   --warn: #b3412a;
@@ -1185,13 +1187,12 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .rg-end__skill { min-height: 44px; font-size: 1rem; }
 .rg-end__lines { display: flex; flex-direction: column; gap: .3rem; border-left: 4px solid var(--pen); padding-left: .7rem; }
 .rg-end__lines p:first-child { font-weight: 600; }
-.rg-end__summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; gap: .4rem; }
+.rg-end__summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; gap: .4rem; list-style: none; }
 /* the triangle is only for the eye: the second value gives it no words, so a screen reader hears "See credits by part" alone
    (a browser that does not know the "/" form keeps the first line) */
 .rg-end__summary::before { content: '▸'; content: '▸' / ''; }
 .rg-end__byparts[open] .rg-end__summary::before { content: '▾'; content: '▾' / ''; }
 .rg-end__summary::-webkit-details-marker { display: none; }
-.rg-end__summary { list-style: none; }
 .rg-end__summary:focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }
 .ho-regents { margin: .4rem 0 0; }
 .rg-tutor__table { font-size: .85rem; }
@@ -1495,6 +1496,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
    on the sheet) and a soft one (fills), each with a light and a dark value. Color is never the only signal: every card
    and node also carries its region's name and icon, and every state has words and an icon. */
 :root {
+  --te-sheet-shadow: 0 -8px 28px rgba(0, 0, 0, .22);   /* the phone drawer's shadow, the same in light and dark */
   --r-foundations: #6b6358; --r-foundations-soft: #efebe5;
   --r-number: #a05a00; --r-number-soft: #fdf0dc;
   --r-expressions: #0f766e; --r-expressions-soft: #dcf3f0;
@@ -1601,7 +1603,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
   .te-panel { position: sticky; top: .75rem; max-height: calc(100vh - 1.5rem); overflow: auto; }
 }
 @media (max-width: 999.98px) {
-  .te-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-height: 55vh; overflow: auto; border-radius: 16px 16px 0 0; border-bottom: 0; box-shadow: 0 -8px 28px rgba(0, 0, 0, .22); }
+  .te-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-height: 55vh; overflow: auto; border-radius: 16px 16px 0 0; border-bottom: 0; box-shadow: var(--te-sheet-shadow); }
   .te-body.has-panel { padding-bottom: 56vh; }
 }
 .te-panel { gap: .75rem; min-width: 0; overscroll-behavior: contain; }
@@ -1718,7 +1720,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-tag--main { background: var(--ink); color: var(--sheet); }
 .te-tag--also, .te-tag--standard { background: var(--pen-soft); color: var(--ink); }
 .te-tag--flag { background: var(--warn-soft); color: var(--warn); }
-.te-tag--next { background: var(--mark); color: #17202c; }
+.te-tag--next { background: var(--mark); color: var(--on-mark); }
 .te-tag--quiet { background: transparent; color: var(--ink-2); padding: 0; font-weight: 400; }
 .te-node.is-selected .te-skill, .te-node.is-goal .te-skill, .te-node.is-main .te-skill { box-shadow: 0 0 0 3px var(--pen); }
 .te-node.is-need .te-skill, .te-node.is-route .te-skill, .te-node.is-also .te-skill, .te-node.is-standard .te-skill { border-color: var(--pen); }

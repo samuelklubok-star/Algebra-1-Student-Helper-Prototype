@@ -23,6 +23,8 @@
   --pen-soft: #e7edfd;
   --mark: #f5cf2e;
   --mark-soft: #fff4c2;
+  /* dark text on the yellow --mark: the same in light and dark (the yellow stays light in both) */
+  --on-mark: #17202c;
   --ok: #1b7a45;
   --ok-soft: #e2f3e9;
   --warn: #b3412a;
@@ -1190,13 +1192,12 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .rg-end__skill { min-height: 44px; font-size: 1rem; }
 .rg-end__lines { display: flex; flex-direction: column; gap: .3rem; border-left: 4px solid var(--pen); padding-left: .7rem; }
 .rg-end__lines p:first-child { font-weight: 600; }
-.rg-end__summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; gap: .4rem; }
+.rg-end__summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; gap: .4rem; list-style: none; }
 /* the triangle is only for the eye: the second value gives it no words, so a screen reader hears "See credits by part" alone
    (a browser that does not know the "/" form keeps the first line) */
 .rg-end__summary::before { content: '▸'; content: '▸' / ''; }
 .rg-end__byparts[open] .rg-end__summary::before { content: '▾'; content: '▾' / ''; }
 .rg-end__summary::-webkit-details-marker { display: none; }
-.rg-end__summary { list-style: none; }
 .rg-end__summary:focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }
 .ho-regents { margin: .4rem 0 0; }
 .rg-tutor__table { font-size: .85rem; }

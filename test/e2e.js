@@ -7294,6 +7294,33 @@ async function fixes2026Look(browser) {
       await ctx.close();
     }
   }
+  // 11-16: every color of the three stylesheets is a token (a "--" line), "On the path" keeps dark text on its yellow in
+  // light and dark, and the Regents end screen's summary is one rule
+  {
+    const fs1 = require('fs');
+    const loose = [];
+    for (const f of ['src/style.css', 'src/pictures.css', 'src/tree-explorer.css']) {
+      fs1.readFileSync(path.join(__dirname, '..', f), 'utf8').split('\n').forEach((line, i) => {
+        const code = line.replace(/\/\*.*?\*\//g, '');
+        if (/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(code) && !/^\s*(:root[^{]*\{\s*)?--/.test(code) && !/;\s*--[\w-]+\s*:/.test(code)) loose.push(f + ':' + (i + 1));
+      });
+    }
+    ok('11-16: no color outside a token line in the three stylesheets', loose.length === 0, loose.join(', '));
+    const css = fs1.readFileSync(path.join(__dirname, '..', 'src/style.css'), 'utf8');
+    ok('11-16: ".rg-end__summary {" is declared once', (css.match(/^\.rg-end__summary \{/gm) || []).length === 1);
+    for (const dark of [false, true]) {
+      const { page, ctx, errors } = await newPage(browser, { dark, viewport: { width: 320, height: 640 } });
+      const m = await page.evaluate(() => {
+        const t = document.createElement('span'); t.className = 'te-tag te-tag--next'; t.textContent = 'x'; document.body.appendChild(t);
+        const d = document.createElement('details'); d.className = 'rg-end__byparts'; const s = document.createElement('summary'); s.className = 'rg-end__summary'; s.textContent = 'y'; d.appendChild(s); document.body.appendChild(d);
+        const r = { color: getComputedStyle(t).color, bg: getComputedStyle(t).backgroundColor, list: getComputedStyle(s).listStyleType, h: s.getBoundingClientRect().height };
+        t.remove(); d.remove(); return r;
+      });
+      ok('11-16 (' + (dark ? 'dark' : 'light') + '): "On the path" is dark text on yellow, and the summary keeps no list marker and its 44 px', m.color === 'rgb(23, 32, 44)' && /^rgb\((2[0-5]\d), (1[89]\d|2\d\d), /.test(m.bg) && m.list === 'none' && m.h >= 44, JSON.stringify(m));
+      ok('11-16 (' + (dark ? 'dark' : 'light') + '): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
 }
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)

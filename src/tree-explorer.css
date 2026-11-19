@@ -3,6 +3,7 @@
    on the sheet) and a soft one (fills), each with a light and a dark value. Color is never the only signal: every card
    and node also carries its region's name and icon, and every state has words and an icon. */
 :root {
+  --te-sheet-shadow: 0 -8px 28px rgba(0, 0, 0, .22);   /* the phone drawer's shadow, the same in light and dark */
   --r-foundations: #6b6358; --r-foundations-soft: #efebe5;
   --r-number: #a05a00; --r-number-soft: #fdf0dc;
   --r-expressions: #0f766e; --r-expressions-soft: #dcf3f0;
@@ -109,7 +110,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
   .te-panel { position: sticky; top: .75rem; max-height: calc(100vh - 1.5rem); overflow: auto; }
 }
 @media (max-width: 999.98px) {
-  .te-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-height: 55vh; overflow: auto; border-radius: 16px 16px 0 0; border-bottom: 0; box-shadow: 0 -8px 28px rgba(0, 0, 0, .22); }
+  .te-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-height: 55vh; overflow: auto; border-radius: 16px 16px 0 0; border-bottom: 0; box-shadow: var(--te-sheet-shadow); }
   .te-body.has-panel { padding-bottom: 56vh; }
 }
 .te-panel { gap: .75rem; min-width: 0; overscroll-behavior: contain; }
@@ -226,7 +227,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-tag--main { background: var(--ink); color: var(--sheet); }
 .te-tag--also, .te-tag--standard { background: var(--pen-soft); color: var(--ink); }
 .te-tag--flag { background: var(--warn-soft); color: var(--warn); }
-.te-tag--next { background: var(--mark); color: #17202c; }
+.te-tag--next { background: var(--mark); color: var(--on-mark); }
 .te-tag--quiet { background: transparent; color: var(--ink-2); padding: 0; font-weight: 400; }
 .te-node.is-selected .te-skill, .te-node.is-goal .te-skill, .te-node.is-main .te-skill { box-shadow: 0 0 0 3px var(--pen); }
 .te-node.is-need .te-skill, .te-node.is-route .te-skill, .te-node.is-also .te-skill, .te-node.is-standard .te-skill { border-color: var(--pen); }
