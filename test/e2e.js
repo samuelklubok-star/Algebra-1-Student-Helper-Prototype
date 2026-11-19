@@ -7111,6 +7111,35 @@ async function fixes2026Words(browser) {
     ok('fix words (es): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 9b-13: the naming count on the tree is written with a decimal point in Spanish too ("1.5", never "1,5")
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
+    await page.click('#tab-custom');
+    await page.fill('#custom-problem', '3x + 5x + 4 = 20');
+    await useTyped(page);
+    const ln = ['8x + 4 = 20', '8x = 16', 'x = 2'];
+    for (let i = 0; i < ln.length; i++) { if (i) await page.press('#line-' + (i - 1), 'Enter'); await page.fill('#line-' + i, ln[i]); }
+    await page.click('#btn-check');
+    await page.waitForSelector('#nm-open');
+    await page.click('#nm-open');
+    await page.waitForSelector('#tree-name:not([hidden]) #nm-bar-title');
+    await ownPick(page, 'found-one-step-equation');
+    await page.click('#nm-next');
+    await ownPick(page, 'lin-combine-first');
+    await page.click('#nm-next');
+    await page.click('#nm-unsure');
+    await page.click('#nm-check');
+    await page.waitForSelector('#nm-results-title');
+    await treeShow(page, 'found-one-step-equation');
+    const node13 = await page.$eval('#tree-explorer .tree-node[data-id="found-one-step-equation"]', (b) => b.getAttribute('data-named'));
+    await page.click('#tree-explorer .tree-node[data-id="found-one-step-equation"]');
+    await page.waitForSelector('#tree-details .tree-named');
+    const det13 = await page.$eval('#tree-details .tree-named', (p) => p.textContent);
+    ok('fix 9b-13: in Spanish a half in the naming count reads "1.5" on the node and in the drawer, never "1,5"',
+      node13 === '1.5' && /Lo nombraste por tu cuenta: 1\.5$/.test(det13), JSON.stringify(node13) + ' | ' + det13);
+    ok('fix 9b-13: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // a11y: one block per fix of the "a11y" group (E2E_ONLY=fixes-a11y runs it alone)

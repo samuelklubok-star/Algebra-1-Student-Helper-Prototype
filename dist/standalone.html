@@ -36594,7 +36594,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function nmOnReset() { if (nmEndIfStale()) renderNameBar(); }
   function nmScore(id) { var r = progReady() && tree.prog.skills[id]; return r && r.named ? r.named.match + r.named.close / 2 : 0; }
-  function nmNumber(x) { var s = String(Math.round(x * 10) / 10); return lang === 'es' ? s.replace('.', ',') : s; }
+  function nmNumber(x) { return String(Math.round(x * 10) / 10); }
 
   var RG = window.StepCheckRegents, RGI = (window.StepCheckRegentsItems && window.StepCheckRegentsItems.items) || [], RGREF = window.StepCheckRegentsReference || null;
   var RGS = { n: 0, seed: 0, mix: false, set: null, flow: null, prob: null, sheetId: null, lines: {}, best: {}, pick: {}, msg: null, sheetOpen: null, toolOpen: false, hist: [], preview: null, flip: false };

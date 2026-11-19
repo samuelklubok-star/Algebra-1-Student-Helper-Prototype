@@ -8424,7 +8424,8 @@
   function nmOnReset() { if (nmEndIfStale()) renderNameBar(); }
   // "Named it on your own" this visit for a node (a close pick counts half), as the student reads it
   function nmScore(id) { var r = progReady() && tree.prog.skills[id]; return r && r.named ? r.named.match + r.named.close / 2 : 0; }
-  function nmNumber(x) { var s = String(Math.round(x * 10) / 10); return lang === 'es' ? s.replace('.', ',') : s; }
+  // a decimal point in both languages, as everywhere else on the page and in what the engine reads
+  function nmNumber(x) { return String(Math.round(x * 10) / 10); }
 
   // ---------------------------------------------------------------- "Regents practice" (six improvements, Part 3, item 6)
   // StepCheckRegents (src/regents.js; numbers in the `regents` section of src/tree-config.js) decides everything: when
