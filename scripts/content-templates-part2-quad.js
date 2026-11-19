@@ -126,7 +126,7 @@ T['quad-factor-rearrange'] = [
   } },
   { name: 'rectangle area', level: 1, topic: 'word', word: true, moves: ['undo-add-sub', 'factor', 'zero-product'], make(r) {
     const p = ri(r, 2, 6), q = -ri(r, 7, 12), k = p + q;
-    return Object.assign(story('A rectangle from its area', 'Un rectángulo a partir de su área', `A rectangle x feet wide and x ${M} ${-k} feet long has an area of ${-p * q} square feet, so x² ${M} ${-k}x = ${-p * q}. Find both values of x.${SENSE.length}`, `Un rectángulo de x pies de ancho y x ${M} ${-k} pies de largo tiene un área de ${-p * q} pies cuadrados, así que x² ${M} ${-k}x = ${-p * q}. Halla los dos valores de x.${SENSE.lengthEs}`, `Solve x² ${M} ${-k}x = ${-p * q}`),
+    return Object.assign(story('A rectangle from its area', 'Un rectángulo a partir de su área', `A rectangle x feet long and x ${M} ${-k} feet wide has an area of ${-p * q} square feet, so x² ${M} ${-k}x = ${-p * q}. Find both values of x.${SENSE.length}`, `Un rectángulo de x pies de largo y x ${M} ${-k} pies de ancho tiene un área de ${-p * q} pies cuadrados, así que x² ${M} ${-k}x = ${-p * q}. Halla los dos valores de x.${SENSE.lengthEs}`, `Solve x² ${M} ${-k}x = ${-p * q}`),
       { solution: [`x² ${M} ${-k}x = ${-p * q}`, `${poly(1, k, p * q)} = 0`, `${bin(p)}${bin(q)} = 0`, roots(n(-p), n(-q))], sample: [`x² ${M} ${-k}x = ${-p * q}`, `${poly(1, k, -p * q)} = 0`], mistake: 'move-term-sign' });
   } },
   { name: 'number squared equals multiple', level: 2, topic: 'word', word: true, moves: ['undo-add-sub', 'factor', 'zero-product'], make(r) {

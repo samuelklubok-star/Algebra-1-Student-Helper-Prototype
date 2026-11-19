@@ -221,7 +221,7 @@ T['found-fraction-add-sub'] = [
   } },
   { name: 'pizza halves', level: 1, topic: 'word', word: true, moves: ['add-signed', 'simplify-number'], make(r) {
     const d = pick(r, [6, 8]), a = ri(r, 1, 3), b = ri(r, 1, 3); if ((a + b) % 2) return null;
-    return Object.assign(story('Two pizzas', 'Dos pizzas', `Sam eats ${a}/${d} of a pizza and later ${b}/${d} of the same pizza. What fraction did he eat, in simplest form?`, `Sam come ${a}/${d} de una pizza y luego ${b}/${d} de la misma pizza. ¿Qué fracción comió, en su forma más simple?`, `Simplify ${a}/${d} + ${b}/${d}`),
+    return Object.assign(story('One pizza', 'Una pizza', `Sam eats ${a}/${d} of a pizza and later ${b}/${d} of the same pizza. What fraction did he eat, in simplest form?`, `Sam come ${a}/${d} de una pizza y luego ${b}/${d} de la misma pizza. ¿Qué fracción comió, en su forma más simple?`, `Simplify ${a}/${d} + ${b}/${d}`),
       { solution: [`${a}/${d} + ${b}/${d}`, `${a + b}/${d}`, fr(a + b, d)], sample: [`${a}/${d} + ${b}/${d}`, `${a + b}/${2 * d}`], mistake: 'add-across-fractions' });
   } }
 ];
@@ -409,7 +409,7 @@ T['found-evaluate-expression'] = [
   } },
   { name: 'temperature formula', level: 2, topic: 'word', word: true, moves: ['substitute', 'multiply-signed', 'add-signed'], make(r) {
     const k = pick(r, [2, 3]), c = ri(r, 10, 30), h = -ri(r, 2, 6);
-    return Object.assign(story('Temperature with height', 'Temperatura con la altura', `On a mountain the temperature is ${c} + ${k}h degrees, where h is the change in height in thousands of feet. What is the temperature when h = ${n(h)}?`, `En una montaña la temperatura es ${c} + ${k}h grados, donde h es el cambio de altura en miles de pies. ¿Cuál es la temperatura cuando h = ${n(h)}?`, `Evaluate ${c} + ${k}h for h = ${n(h)}`),
+    return Object.assign(story('Temperature with height', 'Temperatura con la altura', `On a mountain the temperature is ${c} + ${k}h degrees, where h is how far you go down, in thousands of feet. A negative h means going up. What is the temperature when h = ${n(h)}?`, `En una montaña la temperatura es ${c} + ${k}h grados, donde h es cuánto bajas, en miles de pies. Una h negativa quiere decir subir. ¿Cuál es la temperatura cuando h = ${n(h)}?`, `Evaluate ${c} + ${k}h for h = ${n(h)}`),
       { solution: [`${c} + ${k}(${n(h)})`, `${c} ${M} ${-k * h}`, n(c + k * h)], sample: [`${c} + ${k}(${n(h)})`, `${c} + ${-k * h}`, n(c - k * h)], mistake: 'sign-slip' });
   } },
   { name: 'falling object', level: 3, topic: 'word', word: true, moves: ['substitute', 'power', 'simplify-number'], make(r) {
@@ -880,7 +880,7 @@ T['lin-vars-both-sides'] = [
   } },
   { name: 'ages', level: 3, topic: 'word', word: true, also: ['lin-distribute'], moves: ['distribute', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const k = pick(r, [2, 3]), d = ri(r, 2, 6), x0 = ri(r, 4, 12), c = k * (x0 + d) - x0 - d; if (c <= 0) return null;
-    return Object.assign(story('Ages in a few years', 'Edades en unos años', `Lia is a years old. In ${d} years her uncle will be ${k} times as old as she will be then, and he will also be a + ${d} + ${c}. How old is Lia now?`, `Lia tiene a años. En ${d} años su tío tendrá ${k} veces la edad que ella tendrá entonces, y también tendrá a + ${d} + ${c}. ¿Cuántos años tiene Lia ahora?`, `Solve ${k}(a + ${d}) = a + ${d} + ${c}`),
+    return Object.assign(story('Ages in a few years', 'Edades en unos años', `Lia is a years old, and her uncle is ${c} years older. In ${d} years he will be ${k} times as old as she will be then. How old is Lia now?`, `Lia tiene a años, y su tío tiene ${c} años más que ella. En ${d} años él tendrá ${k} veces la edad que ella tendrá entonces. ¿Cuántos años tiene Lia ahora?`, `Solve ${k}(a + ${d}) = a + ${d} + ${c}`),
       { solution: seq([`${k}(a + ${d}) = a + ${d} + ${c}`, `${k}a + ${k * d} = a + ${d + c}`, `${tm(k - 1, 'a')} + ${k * d} = ${d + c}`, `${tm(k - 1, 'a')} = ${d + c - k * d}`, `a = ${x0}`]), sample: [`${k}(a + ${d}) = a + ${d} + ${c}`, `${k}a + ${d} = a + ${d + c}`], mistake: 'distribute-partial' });
   } }
 ];
@@ -952,7 +952,7 @@ T['lin-special-cases'] = [
   } },
   { name: 'always equal', level: 2, topic: 'word', word: true, moves: ['distribute', 'classify'], make(r) {
     const k = ri(r, 2, 4), b = ri(r, 2, 6);
-    return Object.assign(story('Two ways to pay', 'Dos formas de pagar', `A shop charges ${k}(p + ${b}) dollars for ${k} prints at p dollars each with $${b} handling on each, or ${k}p + ${k * b} dollars. For which p are the two charges equal?`, `Una tienda cobra ${k}(p + ${b}) dólares por ${k} impresiones a p dólares cada una con $${b} de manejo por cada una, o ${k}p + ${k * b} dólares. ¿Para qué p son iguales los dos cobros?`, `Solve ${k}(p + ${b}) = ${k}p + ${k * b}`),
+    return Object.assign(story('Two ways to pay', 'Dos formas de pagar', `A print costs p dollars plus $${b} for handling. Shop A writes the bill for ${k} prints as ${k}(p + ${b}) dollars, and Shop B writes it as ${k}p + ${k * b} dollars. For which p are the two bills equal?`, `Una impresión cuesta p dólares más $${b} de manejo. La tienda A escribe la cuenta de ${k} impresiones como ${k}(p + ${b}) dólares, y la tienda B la escribe como ${k}p + ${k * b} dólares. ¿Para qué p son iguales las dos cuentas?`, `Solve ${k}(p + ${b}) = ${k}p + ${k * b}`),
       { solution: [`${k}(p + ${b}) = ${k}p + ${k * b}`, `${k}p + ${k * b} = ${k}p + ${k * b}`, 'all real numbers'], sample: [`${k}(p + ${b}) = ${k}p + ${k * b}`, `${k}p + ${k * b} = ${k}p + ${k * b}`, 'p = 0'], mistake: 'special-case-mixup' });
   } },
   { name: 'two tanks never meet', level: 3, topic: 'word', word: true, moves: ['undo-add-sub', 'classify'], make(r) {
@@ -1230,7 +1230,7 @@ T['lin-ineq-compound'] = [
   } },
   { name: 'pool temperature', level: 2, topic: 'word', word: true, moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
     const k = ri(r, 2, 3), b = ri(r, 1, 5), lo = ri(r, 1, 4), hi = ri(r, lo + 2, 8);
-    return Object.assign(story('Hours of heating', 'Horas de calentamiento', `A heater raises a pool's temperature by ${k} degrees an hour after a first jump of ${b} degrees. Let h be the hours. The total rise must be more than ${k * lo + b} and at most ${k * hi + b} degrees. What do we know about h?`, `Un calentador sube la temperatura de una piscina ${k} grados por hora después de un primer salto de ${b} grados. Sea h el número de horas. La subida total debe ser más de ${k * lo + b} y como máximo ${k * hi + b} grados. ¿Qué sabemos de h?`, `Solve ${k * lo + b} < ${k}h + ${b} ≤ ${k * hi + b}`),
+    return Object.assign(story('Hours of heating', 'Horas de calentamiento', `A heater warms a pool ${b} degrees as soon as it starts, then ${k} degrees each hour. Let h be the hours. The total rise must be more than ${k * lo + b} and at most ${k * hi + b} degrees. What do we know about h?`, `Un calentador calienta una piscina ${b} grados en cuanto empieza, y luego ${k} grados cada hora. Sea h el número de horas. La subida total debe ser más de ${k * lo + b} y como máximo ${k * hi + b} grados. ¿Qué sabemos de h?`, `Solve ${k * lo + b} < ${k}h + ${b} ≤ ${k * hi + b}`),
       { solution: [`${k * lo + b} < ${k}h + ${b} ≤ ${k * hi + b}`, `${k * lo} < ${k}h ≤ ${k * hi}`, `${lo} < h ≤ ${hi}`], sample: [`${k * lo + b} < ${k}h + ${b} ≤ ${k * hi + b}`, `${k * lo} < ${k}h ≤ ${k * hi}`, `${lo} ≤ h ≤ ${hi}`], mistake: 'inequality-endpoint' });
   } },
   { name: 'cooling', level: 3, topic: 'word', word: true, moves: ['undo-add-sub', 'flip-inequality', 'rewrite-form'], make(r) {

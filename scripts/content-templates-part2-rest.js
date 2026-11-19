@@ -873,7 +873,7 @@ T['stat-conditional-association'] = [
     return numStory('Conditional on a column', 'Condicional a una columna', `Of the ${col} students who chose pizza in a survey of ${total}, ${k} are tenth graders. What fraction of the pizza choosers are tenth graders? Use the column total, in lowest terms.`, `De los ${col} estudiantes que eligieron pizza en una encuesta de ${total}, ${k} son de décimo. ¿Qué fracción de los que eligieron pizza es de décimo? Usa el total de la columna, en su forma más simple.`, `Simplify ${k}/${col}`, [fr(k, col)], [fr(k, total)], 'arithmetic');
   } },
   { name: 'compare two rows', level: 3, topic: 'word', word: true, moves: ['read-table', 'compute-statistic', 'compare'], make(r) {
-    const r1 = pick(r, [16, 20, 25, 32, 40, 50, 80]), k1 = pick(r, [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 24, 30].filter((v) => v < r1 && v * 2 !== r1));
+    const r1 = pick(r, [20, 25, 50, 100, 20, 25, 50]), k1 = pick(r, [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 24, 30].filter((v) => v < r1 && v * 2 !== r1));
     return numStory('Is there an association', 'Hay una asociación', `${k1} of ${r1} ninth graders chose pizza, and half of the tenth graders did. Write the ninth graders' fraction as a decimal to compare it with 0.5.`, `${k1} de ${r1} estudiantes de noveno eligieron pizza, y la mitad de los de décimo también. Escribe la fracción de noveno como decimal para compararla con 0.5.`, `Simplify ${k1}/${r1}`, [dec(k1 / r1)], [dec(r1 / k1)], 'arithmetic');
   } },
   { name: 'row fraction plain', level: 1, topic: 'number', moves: ['compute-statistic'], make(r) {

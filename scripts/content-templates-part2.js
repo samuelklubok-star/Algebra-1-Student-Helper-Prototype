@@ -396,7 +396,7 @@ T['expr-mono-times-poly'] = [
   } },
   { name: 'cost taken away', level: 3, topic: 'word', word: true, moves: ['distribute', 'exponent-rule'], make(r) {
     const k = ri(r, 2, 4), a = ri(r, 1, 4), b = ri(r, 1, 6);
-    return numStory('A loss per box', 'Una pérdida por caja', `Each of ${k}x boxes loses ${lin(a, -b, 'x')} dollars. Write the total change as ${M}${k}x(${lin(a, -b, 'x')}) with no parentheses.`, `Cada una de ${k}x cajas pierde ${lin(a, -b, 'x')} dólares. Escribe el cambio total como ${M}${k}x(${lin(a, -b, 'x')}) sin paréntesis.`, `Simplify ${M}${k}x(${lin(a, -b, 'x')})`, [poly(-k * a, k * b, 0)], [poly(-k * a, -k * b, 0)], 'distribute-negative');
+    return numStory('A loss per box', 'Una pérdida por caja', `A store has ${k}x boxes, and each box loses ${lin(a, -b, 'x')} dollars in value. A loss is a negative change, so the total change is ${M}${k}x(${lin(a, -b, 'x')}). Write it with no parentheses.`, `Una tienda tiene ${k}x cajas, y cada caja pierde ${lin(a, -b, 'x')} dólares de valor. Una pérdida es un cambio negativo, así que el cambio total es ${M}${k}x(${lin(a, -b, 'x')}). Escríbelo sin paréntesis.`, `Simplify ${M}${k}x(${lin(a, -b, 'x')})`, [poly(-k * a, k * b, 0)], [poly(-k * a, -k * b, 0)], 'distribute-negative');
   } }
 ];
 

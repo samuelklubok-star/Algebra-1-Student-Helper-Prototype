@@ -814,8 +814,8 @@
    "skills": [
     "found-fraction-add-sub"
    ],
-   "title": "Two pizzas",
-   "titleEs": "Dos pizzas",
+   "title": "One pizza",
+   "titleEs": "Una pizza",
    "story": "Sam eats 2/8 of a pizza and later 2/8 of the same pizza. What fraction did he eat, in simplest form?",
    "storyEs": "Sam come 2/8 de una pizza y luego 2/8 de la misma pizza. ¿Qué fracción comió, en su forma más simple?",
    "target": "Simplify 2/8 + 2/8",
@@ -1883,8 +1883,8 @@
    ],
    "title": "Temperature with height",
    "titleEs": "Temperatura con la altura",
-   "story": "On a mountain the temperature is 13 + 3h degrees, where h is the change in height in thousands of feet. What is the temperature when h = −3?",
-   "storyEs": "En una montaña la temperatura es 13 + 3h grados, donde h es el cambio de altura en miles de pies. ¿Cuál es la temperatura cuando h = −3?",
+   "story": "On a mountain the temperature is 13 + 3h degrees, where h is how far you go down, in thousands of feet. A negative h means going up. What is the temperature when h = −3?",
+   "storyEs": "En una montaña la temperatura es 13 + 3h grados, donde h es cuánto bajas, en miles de pies. Una h negativa quiere decir subir. ¿Cuál es la temperatura cuando h = −3?",
    "target": "Evaluate 13 + 3h for h = −3",
    "sample": [
     "13 + 3(−3)",
@@ -4358,8 +4358,8 @@
    ],
    "title": "Ages in a few years",
    "titleEs": "Edades en unos años",
-   "story": "Lia is a years old. In 3 years her uncle will be 2 times as old as she will be then, and he will also be a + 3 + 13. How old is Lia now?",
-   "storyEs": "Lia tiene a años. En 3 años su tío tendrá 2 veces la edad que ella tendrá entonces, y también tendrá a + 3 + 13. ¿Cuántos años tiene Lia ahora?",
+   "story": "Lia is a years old, and her uncle is 13 years older. In 3 years he will be 2 times as old as she will be then. How old is Lia now?",
+   "storyEs": "Lia tiene a años, y su tío tiene 13 años más que ella. En 3 años él tendrá 2 veces la edad que ella tendrá entonces. ¿Cuántos años tiene Lia ahora?",
    "target": "Solve 2(a + 3) = a + 3 + 13",
    "sample": [
     "2(a + 3) = a + 3 + 13",
@@ -4709,8 +4709,8 @@
    ],
    "title": "Two ways to pay",
    "titleEs": "Dos formas de pagar",
-   "story": "A shop charges 4(p + 4) dollars for 4 prints at p dollars each with $4 handling on each, or 4p + 16 dollars. For which p are the two charges equal?",
-   "storyEs": "Una tienda cobra 4(p + 4) dólares por 4 impresiones a p dólares cada una con $4 de manejo por cada una, o 4p + 16 dólares. ¿Para qué p son iguales los dos cobros?",
+   "story": "A print costs p dollars plus $4 for handling. Shop A writes the bill for 4 prints as 4(p + 4) dollars, and Shop B writes it as 4p + 16 dollars. For which p are the two bills equal?",
+   "storyEs": "Una impresión cuesta p dólares más $4 de manejo. La tienda A escribe la cuenta de 4 impresiones como 4(p + 4) dólares, y la tienda B la escribe como 4p + 16 dólares. ¿Para qué p son iguales las dos cuentas?",
    "target": "Solve 4(p + 4) = 4p + 16",
    "sample": [
     "4(p + 4) = 4p + 16",
@@ -6260,8 +6260,8 @@
    ],
    "title": "Hours of heating",
    "titleEs": "Horas de calentamiento",
-   "story": "A heater raises a pool's temperature by 3 degrees an hour after a first jump of 3 degrees. Let h be the hours. The total rise must be more than 12 and at most 21 degrees. What do we know about h?",
-   "storyEs": "Un calentador sube la temperatura de una piscina 3 grados por hora después de un primer salto de 3 grados. Sea h el número de horas. La subida total debe ser más de 12 y como máximo 21 grados. ¿Qué sabemos de h?",
+   "story": "A heater warms a pool 3 degrees as soon as it starts, then 3 degrees each hour. Let h be the hours. The total rise must be more than 12 and at most 21 degrees. What do we know about h?",
+   "storyEs": "Un calentador calienta una piscina 3 grados en cuanto empieza, y luego 3 grados cada hora. Sea h el número de horas. La subida total debe ser más de 12 y como máximo 21 grados. ¿Qué sabemos de h?",
    "target": "Solve 12 < 3h + 3 ≤ 21",
    "sample": [
     "12 < 3h + 3 ≤ 21",
@@ -8474,8 +8474,8 @@
    ],
    "title": "A loss per box",
    "titleEs": "Una pérdida por caja",
-   "story": "Each of 4x boxes loses 2x − 4 dollars, where x is a number. Write the total change as −4x(2x − 4) with no parentheses.",
-   "storyEs": "Cada una de 4x cajas pierde 2x − 4 dólares, donde x es un número. Escribe el cambio total como −4x(2x − 4) sin paréntesis.",
+   "story": "A store has 4x boxes, and each box loses 2x − 4 dollars in value, where x is a number. A loss is a negative change, so the total change is −4x(2x − 4). Write it with no parentheses.",
+   "storyEs": "Una tienda tiene 4x cajas, y cada caja pierde 2x − 4 dólares de valor, donde x es un número. Una pérdida es un cambio negativo, así que el cambio total es −4x(2x − 4). Escríbelo sin paréntesis.",
    "target": "Simplify −4x(2x − 4)",
    "sample": [
     "−4x(2x − 4)",
@@ -16017,8 +16017,8 @@
    ],
    "title": "A rectangle from its area",
    "titleEs": "Un rectángulo a partir de su área",
-   "story": "A rectangle x feet wide and x − 7 feet long has an area of 60 square feet, so x² − 7x = 60. Find both values of x. Then decide which value makes sense: a length can’t be negative.",
-   "storyEs": "Un rectángulo de x pies de ancho y x − 7 pies de largo tiene un área de 60 pies cuadrados, así que x² − 7x = 60. Halla los dos valores de x. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.",
+   "story": "A rectangle x feet long and x − 7 feet wide has an area of 60 square feet, so x² − 7x = 60. Find both values of x. Then decide which value makes sense: a length can’t be negative.",
+   "storyEs": "Un rectángulo de x pies de largo y x − 7 pies de ancho tiene un área de 60 pies cuadrados, así que x² − 7x = 60. Halla los dos valores de x. Luego decide qué valor tiene sentido: una longitud no puede ser negativa.",
    "target": "Solve x² − 7x = 60",
    "sample": [
     "x² − 7x = 60",
@@ -19277,16 +19277,16 @@
    ],
    "title": "Is there an association",
    "titleEs": "Hay una asociación",
-   "story": "3 of 32 ninth graders chose pizza, and half of the tenth graders did. Write the ninth graders' fraction as a decimal to compare it with 0.5.",
-   "storyEs": "3 de 32 estudiantes de noveno eligieron pizza, y la mitad de los de décimo también. Escribe la fracción de noveno como decimal para compararla con 0.5.",
-   "target": "Simplify 3/32",
+   "story": "3 of 100 ninth graders chose pizza, and half of the tenth graders did. Write the ninth graders' fraction as a decimal to compare it with 0.5.",
+   "storyEs": "3 de 100 estudiantes de noveno eligieron pizza, y la mitad de los de décimo también. Escribe la fracción de noveno como decimal para compararla con 0.5.",
+   "target": "Simplify 3/100",
    "sample": [
-    "3/32",
-    "10.666667"
+    "3/100",
+    "33.333333"
    ],
    "solution": [
-    "3/32",
-    "0.09375"
+    "3/100",
+    "0.03"
    ],
    "mistake": "arithmetic",
    "plant": 1,
@@ -20304,7 +20304,7 @@
     "num-accuracy"
    ],
    "title": "A square patio",
-   "titleEs": "Un cuadrado",
+   "titleEs": "Un patio cuadrado",
    "story": "A square patio has an area of 90 square meters. How long is one side in meters, to 2 decimal places?",
    "storyEs": "Un patio cuadrado tiene un área de 90 metros cuadrados. ¿Cuánto mide un lado en metros, con dos decimales?",
    "target": "Simplify √90 to 2 decimal places.",
@@ -21861,8 +21861,8 @@
    ],
    "title": "Hats and mugs",
    "titleEs": "Gorras y tazas",
-   "story": "A club sells x hats and y mugs. It sells at most 15 items in all, and y ≥ x: x + y ≤ 15. Graph the system x + y ≤ 15 and y ≥ x.",
-   "storyEs": "Un club vende x gorras y y tazas. Vende como máximo 15 cosas en total, y y ≥ x: x + y ≤ 15. Grafica el sistema x + y ≤ 15 y y ≥ x.",
+   "story": "A club sells x hats and y mugs. It sells at most 15 items in all, and at least as many mugs as hats. Graph the system x + y ≤ 15 and y ≥ x.",
+   "storyEs": "Un club vende x gorras y y tazas. Vende como máximo 15 cosas en total, y al menos tantas tazas como gorras. Grafica el sistema x + y ≤ 15 y y ≥ x.",
    "target": "Graph the system x + y ≤ 15 and y ≥ x.",
    "sample": [
     "y ≤ −x + 15",
@@ -21927,8 +21927,8 @@
    ],
    "title": "A bake sale",
    "titleEs": "Una venta de pasteles",
-   "story": "A class bakes x pies and y cakes. It bakes at most 20 in all and needs 2x + y ≥ 48 dollars. Graph the system x + y ≤ 20 and 2x + y ≥ 48.",
-   "storyEs": "Una clase hornea x pasteles y y tortas. Hornea como máximo 20 en total y necesita 2x + y ≥ 48 dólares. Grafica el sistema x + y ≤ 20 y 2x + y ≥ 48.",
+   "story": "A class sells x pies at $2 each and y muffins at $1 each. It bakes at most 20 in all and needs at least $48. Graph the system x + y ≤ 20 and 2x + y ≥ 48.",
+   "storyEs": "Una clase vende x pasteles a $2 cada uno y y panquecitos a $1 cada uno. Hornea como máximo 20 en total y necesita al menos $48. Grafica el sistema x + y ≤ 20 y 2x + y ≥ 48.",
    "target": "Graph the system x + y ≤ 20 and 2x + y ≥ 48.",
    "sample": [
     "y ≥ −2x + 48",

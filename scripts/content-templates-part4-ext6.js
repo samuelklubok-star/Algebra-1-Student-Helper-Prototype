@@ -478,8 +478,8 @@ T['sys-ineq-system-graph'] = [
     const N = pick(r, [10, 12, 15, 20]), m = pick(r, [1, 2]);
     const d1 = desc('≤', yEq(-1, 1, N)), d2 = desc('≥', yEq(m, 1, 0));
     return Object.assign(story('Hats and mugs', 'Gorras y tazas',
-      `A club sells x hats and y mugs. It sells at most ${N} items in all, and y ≥ ${rhs(m, 1, 0)}: x + y ≤ ${N}. Graph the system x + y ≤ ${N} and y ≥ ${rhs(m, 1, 0)}.`,
-      `Un club vende x gorras y y tazas. Vende como máximo ${N} cosas en total, y y ≥ ${rhs(m, 1, 0)}: x + y ≤ ${N}. Grafica el sistema x + y ≤ ${N} y y ≥ ${rhs(m, 1, 0)}.`,
+      `A club sells x hats and y mugs. It sells at most ${N} items in all, and at least ${m === 1 ? 'as many mugs as hats' : 'twice as many mugs as hats'}. Graph the system x + y ≤ ${N} and y ≥ ${rhs(m, 1, 0)}.`,
+      `Un club vende x gorras y y tazas. Vende como máximo ${N} cosas en total, y al menos ${m === 1 ? 'tantas tazas como gorras' : 'el doble de tazas que de gorras'}. Grafica el sistema x + y ≤ ${N} y y ≥ ${rhs(m, 1, 0)}.`,
       `Graph the system x + y ≤ ${N} and y ≥ ${rhs(m, 1, 0)}.`), { solution: [`y ≤ ${rhs(-1, 1, N)}`, `${d1}; ${d2}`], sample: [`y ≤ ${rhs(-1, 1, N)}`, `${d1}; solid line ${yEq(m, 1, 0)}, shaded below`], mistake: 'shaded-wrong-side' });
   } },
   { name: 'a flip in the system', level: 3, topic: 'system', moves: ['flip-inequality', 'graph', 'graph'], make(r) {
@@ -503,8 +503,8 @@ T['sys-ineq-system-graph'] = [
     const d1 = desc('≤', yEq(-1, 1, N)), d2 = desc('≥', yEq(-2, 1, G));
     if (G <= N) return null;
     return Object.assign(story('A bake sale', 'Una venta de pasteles',
-      `A class bakes x pies and y cakes. It bakes at most ${N} in all and needs 2x + y ≥ ${G} dollars. Graph the system x + y ≤ ${N} and 2x + y ≥ ${G}.`,
-      `Una clase hornea x pasteles y y tortas. Hornea como máximo ${N} en total y necesita 2x + y ≥ ${G} dólares. Grafica el sistema x + y ≤ ${N} y 2x + y ≥ ${G}.`,
+      `A class sells x pies at $2 each and y muffins at $1 each. It bakes at most ${N} in all and needs at least $${G}. Graph the system x + y ≤ ${N} and 2x + y ≥ ${G}.`,
+      `Una clase vende x pasteles a $2 cada uno y y panquecitos a $1 cada uno. Hornea como máximo ${N} en total y necesita al menos $${G}. Grafica el sistema x + y ≤ ${N} y 2x + y ≥ ${G}.`,
       `Graph the system x + y ≤ ${N} and 2x + y ≥ ${G}.`), { solution: [`y ≥ ${rhs(-2, 1, G)}`, `${d1}; ${d2}`], sample: [`y ≥ ${rhs(-2, 1, G)}`, `${d1}; solid line ${yEq(-2, 1, G)}, shaded below`], mistake: 'shaded-wrong-side' });
   } }
 ];
