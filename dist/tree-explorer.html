@@ -2648,28 +2648,32 @@ html:has(.te-page) { scrollbar-gutter: stable; }
     m.xp = (m.xp || 0) + gained;
     return { meta: m, xp: gained };
   }
+  // a streak day after today (a device clock that was ahead, or is behind now) counts as today: never a negative gap
+  // that hands out freeze days (review 8-7)
+  function gapTo(day, today) { var g = days(day, today); return g === null ? null : Math.max(0, g); }
   function streakNow(meta, today) {
-    var gap = days(meta.streakDay, today);
+    var gap = gapTo(meta.streakDay, today);
     if (!meta.streak || gap === null) return 0;
     if (gap <= 1) return meta.streak;
-    return gap - 1 <= (meta.freezes || 0) ? meta.streak : 0;
+    return gap - 1 <= Math.min(G.streak.maxFreezes, meta.freezes || 0) ? meta.streak : 0;
   }
   function dayDone(meta, today) {
-    var m = copy(meta), gap = days(m.streakDay, today);
+    var m = copy(meta), gap = gapTo(m.streakDay, today);
     m.usedFreezes = 0;
-    if (gap === 0) return m;
+    if (gap === 0 && m.streak) { m.streakDay = today; m.freezes = Math.min(G.streak.maxFreezes, m.freezes || 0); return m; }
     if (!m.streak || gap === null) m.streak = 1;
     else if (gap === 1) m.streak += 1;
     else if (gap - 1 <= (m.freezes || 0)) { m.usedFreezes = gap - 1; m.freezes -= gap - 1; m.streak += 1; }
     else m.streak = 1;
     m.streakDay = today;
-    if (m.streak % G.streak.freezeEvery === 0) m.freezes = Math.min(G.streak.maxFreezes, (m.freezes || 0) + 1);
+    if (m.streak % G.streak.freezeEvery === 0) m.freezes = (m.freezes || 0) + 1;
+    m.freezes = Math.min(G.streak.maxFreezes, m.freezes || 0);   // never over the maximum, by any path (review 8-7)
     return m;
   }
   // the streak and freeze days as they stand today, for the save code (review 14c-1): dayDone() without the new day, so
   // a lapsed streak is 0 and the missed days a freeze day covers spend it; never adds a day. { streak, freezes }
   function carry(meta, today) {
-    var gap = days(meta.streakDay, today), streak = meta.streak || 0, freezes = meta.freezes || 0;
+    var gap = gapTo(meta.streakDay, today), streak = meta.streak || 0, freezes = Math.min(G.streak.maxFreezes, meta.freezes || 0);
     if (!streak || gap === null) return { streak: 0, freezes: freezes };
     if (gap <= 1) return { streak: streak, freezes: freezes };
     if (gap - 1 <= freezes) return { streak: streak, freezes: freezes - (gap - 1) };

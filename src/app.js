@@ -5049,11 +5049,12 @@
     progSendMany(sn.done.map(function (id) { return { type: 'restore', id: id, doneOn: sn.fresh[id] || sn.day, freshOn: sn.fresh[id] || sn.day }; }));
     var m = tree.meta;
     m.xp = Math.max(m.xp, sn.xp);
-    m.freezes = Math.max(m.freezes, sn.freezes);
+    var maxF = window.StepCheckTreeConfig.game.streak.maxFreezes;   // a code holds up to 7; the rule's maximum wins (review 8-7)
+    m.freezes = Math.min(maxF, Math.max(m.freezes, sn.freezes));
     if ((sn.solved || 0) > (m.solved || 0)) { m.solved = sn.solved; m.helped = 0; }   // a loaded code's solves count fully for the rocket (Part 2, item 5)
     m.quests = Math.max(m.quests || 0, sn.quests || 0);
     sn.abilities.forEach(function (a) { if (m.abilities.indexOf(a) < 0) m.abilities.push(a); });
-    if (sn.streak > m.streak) { m.streak = sn.streak; m.streakDay = sn.day; }
+    if (sn.streak > m.streak) { m.streak = sn.streak; m.streakDay = sn.day > today() ? today() : sn.day; }   // a code dated after today counts as today (review 8-7)
     if (gameReady()) gameAbilities();
     tree.saveNote = { key: 'save-loaded', n: sn.done.length };
     tree.startHere = []; tree.codeLoaded = true;   // step N: after a save code the path works as before, and no region check is offered

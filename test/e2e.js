@@ -7230,6 +7230,20 @@ async function fixes2026Errors(browser) {
     ok('fixes-errors 14c-1: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 8-7: a save code dated after today: no freeze days by the gap, never more than the rule's maximum
+  {
+    const SCODE = require('../src/savecode.js'), MAXF = require('../src/tree-config.js').game.streak.maxFreezes;
+    const { page, ctx, errors } = await newPage(browser, {});
+    const fut = SCODE.encode({ day: '2030-01-01', done: ['found-integer-add-sub'], fresh: { 'found-integer-add-sub': '2030-01-01' }, xp: 50, streak: 5, freezes: 7, abilities: [], solved: 3, quests: 1 });
+    await page.click('#view-tab-tree');
+    await page.fill('#save-input', fut); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note');
+    const fr = Number((await text(page, '#hud-freezes')).trim());
+    const res = SCODE.decode(await text(page, '#save-code'));
+    ok('fixes-errors 8-7: a code dated 2030 holding 7 freeze days: the page shows at most ' + MAXF, fr <= MAXF, String(fr));
+    ok('fixes-errors 8-7: its new save code carries the 5-day streak and at most ' + MAXF + ' freeze days', res.ok && res.snapshot.streak === 5 && res.snapshot.freezes <= MAXF, JSON.stringify(res.snapshot || res));
+    ok('fixes-errors 8-7: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
   // 8-6: an AI error under a built-in hint says the built-in hint took its place, never "try again" (no button for it)
   for (const lg of ['en', 'es']) {
     const STR = require('../src/strings.js');
