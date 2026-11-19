@@ -3776,7 +3776,7 @@
    ],
    "mistake": "combine-unlike",
    "plant": 1,
-   "named": "other"
+   "named": "combine-unlike"
   },
   {
    "id": "pool-lin-combine-first-2",
@@ -3890,7 +3890,7 @@
    ],
    "mistake": "combine-unlike",
    "plant": 0,
-   "named": "other"
+   "named": "combine-unlike"
   },
   {
    "id": "pool-lin-combine-first-7",
@@ -3917,7 +3917,7 @@
    ],
    "mistake": "combine-unlike",
    "plant": 1,
-   "named": "other"
+   "named": "combine-unlike"
   },
   {
    "id": "pool-lin-combine-first-8",
@@ -6195,7 +6195,7 @@
    ],
    "mistake": "one-side-only",
    "plant": 1,
-   "named": "other"
+   "named": "one-side-only"
   },
   {
    "id": "pool-lin-ineq-compound-2",
@@ -6214,7 +6214,7 @@
    ],
    "mistake": "one-side-only",
    "plant": 0,
-   "named": "other"
+   "named": "one-side-only"
   },
   {
    "id": "pool-lin-ineq-compound-3",
@@ -6233,7 +6233,7 @@
    ],
    "mistake": "one-side-only",
    "plant": 0,
-   "named": "other"
+   "named": "one-side-only"
   },
   {
    "id": "pool-lin-ineq-compound-4",
@@ -6281,7 +6281,7 @@
    ],
    "mistake": "one-side-only",
    "plant": 1,
-   "named": "other"
+   "named": "divide-one-term"
   },
   {
    "id": "pool-lin-ineq-compound-6",
@@ -6302,7 +6302,7 @@
    ],
    "mistake": "one-side-only",
    "plant": 1,
-   "named": "other"
+   "named": "divide-one-term"
   },
   {
    "id": "pool-lin-ineq-compound-7",
@@ -17812,7 +17812,7 @@
    ],
    "mistake": "divide-one-term",
    "plant": 1,
-   "named": "other"
+   "named": "formula-denominator"
   },
   {
    "id": "pool-quad-formula-irrational-7",

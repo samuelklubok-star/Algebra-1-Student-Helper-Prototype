@@ -147,7 +147,7 @@ Snapshots: `4-check-up-card.yml`, `4-check-up-question.yml`.
 
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
-| 4.1 | Still on the Skill tree tab, find **New here? Start with a quick check-up** and press **Start the quick check-up**. | You land on the card's heading, a sentence about one skill, like **Add and subtract positive and negative numbers, like -7 + 3 or 5 - (-2).** Before it: **Card 1 of up to 10**. | ☐ | |
+| 4.1 | Still on the Skill tree tab, find **New here? Start with a quick check-up** and press **Start the quick check-up**. | You land on the card's heading, a sentence about one skill, like **Add and subtract positive and negative numbers, like −7 + 3 or 5 − (−2).** Before it: **Card 1 of up to 10**. | ☐ | |
 | 4.2 | Read the card. | **Can you do this?**, **For example:**, one example problem, then three buttons in a group: **I can do this**, **Not sure**, **New to me**. Then **Stop for now**. | ☐ | |
 | 4.3 | Press **I can do this** on each card until a card says **Your turn** (it comes within a few cards). | The heading **Your turn**, a problem, **Work it out on paper. Then type only your final answer.**, a text box named **Your final answer**, a group **Insert a math symbol**, and the buttons **Next**, **Not sure yet**, **Go back**, **Stop for now**. | ☐ | |
 | 4.4 | Move into the box **Your final answer**. | The box's name, and with it the problem and the sentence about working on paper (so you do not have to go back to find the problem). | ☐ | |
@@ -219,9 +219,9 @@ named **Cambiar a español**). The screen reader should change to a Spanish voic
 | S.1 | Load the page with `?lang=es`. | The two tabs are **Práctica** and **Árbol de habilidades**. The voice is a Spanish one (or English reading Spanish words: write down which). | ☐ | |
 | S.2 | Flow 1 in Spanish: topic **Mi propio problema**, type `Resuelve 3x + 5x + 4 = 20`, press **Usar este problema**. | **¿Es este tu problema?**, **Sí, usar este problema**, **El revisor lee:** Resuelve 3x + 5x + 4 = 20. | ☐ | |
 | S.3 | Press **Sí, usar este problema**. Type `2x + 4 = 20`, `2x = 16`, `x = 8` and press **Revisar mi trabajo**. | **Vuelve a mirar la línea 1**, then **Parece un desliz con juntar los términos de un mismo lado. La línea 1 no sale del problema.** | ☐ | |
-| S.4 | Go back to the box **Paso 1**, then to **Paso 2**. | **Paso 1** … **Vuelve a mirar la línea 1, en 2.** and **Paso 2** … **Todavía no revisado**. | ☐ | |
+| S.4 | Go back to the box **Paso 1**, then to **Paso 2**. | **Paso 1** … **Vuelve a mirar la línea 1, en 2.** and **Paso 2** … **Todavía sin revisar**. | ☐ | |
 | S.5 | Press **Quiero una pista**. | **Pista 1**, **¿Los dos términos con x están del mismo lado del signo igual? Si es así, juntarlos solo reescribe ese lado.**, **Pista incluida**, then the button **Todavía no lo entiendo**. | ☐ | |
-| S.6 | Flow 4 in Spanish: tab **Árbol de habilidades**, press **Empezar la revisión rápida**. | **Tarjeta 1 de 10 como máximo**, a skill in Spanish, **¿Sabes hacer esto?**, **Por ejemplo:**, and the buttons **Sé hacerlo**, **No estoy seguro**, **Es nuevo para mí**, **Parar por ahora**. | ☐ | |
+| S.6 | Flow 4 in Spanish: tab **Árbol de habilidades**, press **Empezar la revisión rápida**. | **Tarjeta 1 de 10 como máximo**, a skill in Spanish, **¿Sabes hacer esto?**, **Por ejemplo:**, and the buttons **Sé hacerlo**, **No sé bien**, **Es nuevo para mí**, **Parar por ahora**. | ☐ | |
 | S.7 | Press **Sé hacerlo** until a card says **Tu turno**. | **Resuélvelo en papel. Luego escribe solo tu respuesta final.**, a box named **Tu respuesta final**, a group **Insertar un símbolo matemático**, and **Siguiente**, **Todavía no sé**, **Volver atrás**, **Parar por ahora**. | ☐ | |
 | S.8 | Listen for English. | No English word is left on these screens, and the words "prueba", "examen", "nota" and "puntaje" are never said. | ☐ | |
 
@@ -264,7 +264,5 @@ These were found by reading the recorded snapshots, and need a design decision b
 - **In Regents practice the feedback for a choice can be heard twice** when you read down the page: once where it is
   shown, and once more at the end of the question, in the hidden line that makes the screen reader say it by itself.
   The same is true of the line that says what "Find the mistake" just did.
-- **Negative numbers in a skill's sentence** on a check-up card are written with a hyphen ("-7 + 3"), which some
-  screen readers skip or read as "dash".
 - **"Details"** on the teacher's card and **"See credits by part"** are the browser's own open-and-close lines. Each
   screen reader says "collapsed" and "expanded" for them in its own way.

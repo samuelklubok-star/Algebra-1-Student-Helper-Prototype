@@ -343,6 +343,12 @@ let pickableCount = 0, movesNamed = 0, linesShown = 0;
     ok(same(RV.pick(cat, st, TODAY, { problems: D.problems, seed: 3, used }), []), `${id}: with its review problems used, nothing else is asked`);
   });
   ok(movesNamed / linesShown > 0.8, `most worked lines carry a move name (${movesNamed} of ${linesShown})`);
+  // review 9a-2: "4 − (−9)" → "4 + 9" is the signed-number move, never "simplify a number"
+  {
+    const p = D.problems.find((q) => q.id === 'pool-found-integer-add-sub-5'), w = RV.worked(p);
+    ok(!!p && textOf(p).includes('4 − (−9)') && w[0].line === '4 + 9' && w[0].move === 'add-signed' && w[1].move !== 'simplify-number' || false,
+      `9a-2: the first worked line of "4 − (−9)" is named add-signed (${JSON.stringify(w)})`);
+  }
   // judge(): right, not right, a step on the way, unreadable, empty
   const q = pick(record([['lin-distribute', OLD]]), TODAY, { used: Object.fromEntries(pickable['lin-distribute'].filter((p) => p.id !== 'lin-1').map((p) => [p.id, true])) })[0];
   ok(q && q.id === 'lin-1', 'the hand-written problem lin-1 can be a review question');

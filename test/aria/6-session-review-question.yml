@@ -15,7 +15,7 @@
     - paragraph: Work it out on paper. Then type your final answer.
     - button "Read the question aloud"
     - textbox "Your final answer":
-      - /placeholder: Like x = 5
+      - /placeholder: Like 5x − 3
     - group "Insert a math symbol":
       - button "Insert x": x
       - button "Insert x²": x²
