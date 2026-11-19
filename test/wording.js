@@ -97,6 +97,13 @@ D.mistakes.forEach((m) => {
   const es = T.es.mistakes[m.id] || [];
   es.forEach((v, i) => check('mistake ' + m.id + ' es ' + i, v, 'es'));
 });
+// review finding 4a-4: word-setup is named for every story whose first line does not match it (an area, a piecewise
+// rule, a mean, a start-and-rate story alike), so its hints ask about no part only one kind of story has
+(() => {
+  const m = D.mistakeById('word-setup'), es = T.es.mistakes['word-setup'] || [];
+  [m.question, m.nudge].forEach((v) => ok(!/starting amount|each time|change/i.test(v), `word-setup's hint fits every story (no starting amount or change): "${v}"`));
+  es.slice(1).forEach((v) => ok(!/cantidad inicial|cada vez|cambio/i.test(v), `word-setup's Spanish hint fits every story: "${v}"`));
+})();
 D.problems.forEach((p) => checkProblem('problem ' + p.id, p.target || p.text));
 D.problems.filter((p) => p.story).forEach((p) => {
   check('story ' + p.id, p.story, 'en');

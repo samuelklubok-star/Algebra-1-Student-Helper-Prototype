@@ -832,11 +832,11 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - ¿Qué valor de x hace que el paréntesis sea cero?
   - En {n}, revisa el signo de cada número del punto. Compáralo con la función en {p}.
 - `word-setup` (Equation doesn’t match the story):
-  - What is the starting amount, and what changes each time?
-  - Is the change added or multiplied? Check that {n} uses each number from the story in the right place.
+  - Read the story again. Which numbers go together, and what does it ask you to find?
+  - In {n}, check each number from the story: is it added, multiplied, or put in for the letter?
   - undefined
-  - ¿Cuál es la cantidad inicial, y qué cambia cada vez?
-  - ¿El cambio se suma o se multiplica? Revisa que {n} use cada número de la historia en el lugar correcto.
+  - Lee la historia otra vez. ¿Qué números van juntos, y qué te pide encontrar?
+  - En {n}, revisa cada número de la historia: ¿se suma, se multiplica o se pone en lugar de la letra?
 - `zero-product` (Solved the factors with the sign flipped):
   - If (x − a) = 0, what value of x makes that factor equal zero?
   - In {n}, set each factor equal to 0 and solve each small equation separately.
