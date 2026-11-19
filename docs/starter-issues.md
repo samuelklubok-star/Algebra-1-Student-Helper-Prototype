@@ -2,7 +2,7 @@
 
 Copy each one into a new GitHub issue and assign it to **@copilot**. Each issue is sized to one pull request. Rules that apply to all of them are in `.github/copilot-instructions.md`.
 
-**Status:** issues 1 to 7 are built (steps 1 to 7, plus the skill map). Issues 8 to 13 are the next ones; they come from the skill map review (`docs/skill-map-review.md`, `docs/skill-map-engine-notes.md`). Issue 11 is done in engine 0.7.0 (step 9a) and engine 0.8.0 (step 9b), except rounded answers, which wait on the owner's decision; the smaller gaps found along the way are listed under it. The visual-models track for like terms (V1 to V5) is planned in `docs/handoff.md`, not as starter issues: V1 (the pictures) and V2 ("Explore with pictures") are merged, V3 (a picture card in the coach box for a flagged like-terms slip; engine 0.11.0 names five more like-terms slips) is built on branch `step-v3-mistake-pictures` with its pull request open, V4 (fading) and V5 (pilot problems) are next.
+**Status:** issues 1 to 7 are built (steps 1 to 7, plus the skill map), and so are 9 (Step 10), 12 (T6) and 13 (every one of the 141 skills has practice problems since Algebra 1 plan Part 4). Issue 11 is done (engine 0.7.0 and 0.8.0 in steps 9a and 9b; rounded answers in Algebra 1 plan Part 3, item 9) except the smaller gaps listed under it. Issues 8 (mastery estimates, deferred with the AI tutor) and 10 (real-work agreement by skill) are open; they come from the skill map review (`docs/skill-map-review.md`, `docs/skill-map-engine-notes.md`). The visual-models track for like terms (V1 to V5) was planned in `docs/handoff.md`, not as starter issues, and is merged (PRs #18 to #22).
 
 ---
 
@@ -131,8 +131,8 @@ Each needs a case in `test/cases.js` that fails before and passes after. Details
 - [x] Lines like "a = 2, b = 5, c = −3" can’t be read in quadratic formula work. Now they are a side line when the numbers come from the equation (with every term moved to either side, a common factor divided out or fractions cleared), from the problem or the student's last correct equation. Wrong numbers are flagged with the existing sign-slip or move-term-sign hints, or the general one.
 - [x] "0x = −1" can’t be read; it is the most common way students write the line where the x terms cancel. Now it is read as 0·x = −1 and follows the step 9a gap rule ("0x = −5" after 2x + 6 = 2x + 5 doesn't follow).
 
-**Still open (waiting on the owner's decision)**
-- Rounded answers ("to the nearest hundredth") are marked wrong; this needs a decision on how close counts as correct. Since engine 0.8.0, a rounded answer to an exponential equation with a base near 1 (t = 17.67 for 1000(1.04)^t = 2000) gets the general hint instead of the extra-solution one.
+**Done in Algebra 1 plan Part 3 (item 9)**
+- [x] Rounded answers ("to the nearest hundredth"): a problem that says "round to the nearest …" accepts an answer within half of that place, so t = 17.67 for 1000(1.04)^t = 2000 (rounded to the nearest hundredth) is finished.
 
 **Related gaps found during step 9b (not fixed)**
 - Exponential equations: solutions past t = ±1000 are still missed (1.0001^t = 2 is judged to have no solution). When both sides are tiny near the answer (below about 0.000001), the tolerance makes the answer text odd ("t ≥ 131.126" for 0.9^t = 0.000001; 0.5^t = 0.0000001 is "all real numbers", as before). A check of an exponential equation with a base near 1 takes 8 to 35 ms.
@@ -172,6 +172,8 @@ Each needs a case in `test/cases.js` that fails before and passes after. Details
 ---
 
 ## 13. Practice problems for partial skills
+
+**Done** for every skill the engine reads (small steps part 2, section 5), and for all 141 skills since Algebra 1 plan Part 4: each has practice problems, check-up items and worked examples (`data/problems-pool.json`, `data/diagnostic-items.json`, `data/examples-pool.json`).
 
 **What to build**
 - Practice problems for skills the engine checks only in a rewritten form (number-only tasks wrapped as `Solve x = ...`, radicals, function values), with the page showing the student the natural wording. Each problem gets `skills` like the others.
