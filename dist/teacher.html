@@ -2017,6 +2017,9 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
     if (line.reason === 'false-arithmetic') return 'arithmetic';
     // "prime" for something that factors: there are no factors to multiply back, so not 'factoring'
     if (tags.indexOf('called-prime') >= 0) return 'called-prime';
+    // the expression set equal to 0 and solved (Factor x² − x − 12 as (x − 4)(x + 3) = 0, or x = 4 or x = −3): the
+    // factors may be right, so the slip is turning the expression into an equation, not the factoring
+    if (P.verb === 'factor' && (line.reason === 'changed-type' || tags.indexOf('changed-type') >= 0)) return 'changed-type';
     if (P.verb === 'factor' && tags.indexOf('distribute-partial') < 0 && tags.indexOf('distribute-negative') < 0) return 'factoring';
     for (var j = 0; j < FIRST.length; j++) if (tags.indexOf(FIRST[j]) >= 0) return tagToMistake[FIRST[j]];
     if (line.reason === 'model-mismatch') return 'word-setup';

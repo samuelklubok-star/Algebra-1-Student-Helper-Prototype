@@ -3817,12 +3817,20 @@ StepCheckBoot.add("engine.js", (function () {
         if (given && given[i]) continue;
         if (!sameExpr(P.expr, sides[i])) {
           if (!P.numeric && L.vars.length === 0) return stmtTruth(L, 0) ? { status: 'side', note: 'side calculation' } : { status: 'wrong', reason: 'false-arithmetic', as: L };
+          if (isZeroSide(sides[i]) && sides.every(function (ex, k) { return k === i || sameExpr(P.expr, ex); })) {
+            return { status: 'wrong', reason: 'changed-type', as: L };
+          }
           return { status: 'wrong', reason: 'not-equivalent', as: sides[i], badSide: i };
         }
       }
       return { status: 'ok', as: sides[last] };
     }
     return { status: 'wrong', reason: 'changed-type', as: L };
+  }
+
+  function isZeroSide(ex) {
+    var n = strip(ex.node);
+    return ex.vars.length === 0 && n.isConstantNode && Number(n.value) === 0;
   }
 
   function sameUpToSign(e1, e2, v) {
@@ -13393,6 +13401,7 @@ StepCheckBoot.add("problems.js", (function () {
     if (tags.indexOf('rounding-place') >= 0 || tags.indexOf('rounded-early') >= 0) return 'rounding-precision';
     if (line.reason === 'false-arithmetic') return 'arithmetic';
     if (tags.indexOf('called-prime') >= 0) return 'called-prime';
+    if (P.verb === 'factor' && (line.reason === 'changed-type' || tags.indexOf('changed-type') >= 0)) return 'changed-type';
     if (P.verb === 'factor' && tags.indexOf('distribute-partial') < 0 && tags.indexOf('distribute-negative') < 0) return 'factoring';
     for (var j = 0; j < FIRST.length; j++) if (tags.indexOf(FIRST[j]) >= 0) return tagToMistake[FIRST[j]];
     if (line.reason === 'model-mismatch') return 'word-setup';

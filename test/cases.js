@@ -1584,6 +1584,10 @@ module.exports = {
     { id: 'RV114', group: 'linear', note: 'guard: a chain whose far end is not simple (x = 6 = 18/3) still asks to simplify', problem: 'Solve 3x - 7 = 11', lines: ['3x = 18', 'x = 6 = 18/3'], expect: { firstWrong: -1, state: 'incomplete', messageKey: 'fin-isolated-simplify' } },
     { id: 'RV115', group: 'linear', note: 'guard: x = 18/3 alone still asks to simplify', problem: 'Solve 3x - 7 = 11', lines: ['3x = 18', 'x = 18/3'], expect: { firstWrong: -1, state: 'incomplete', messageKey: 'fin-isolated-simplify' } },
     { id: 'RV116', group: 'linear', note: 'guard: a false chain x = 18/3 = 5 is still flagged', problem: 'Solve 3x - 7 = 11', lines: ['3x = 18', 'x = 18/3 = 5'], expect: { firstWrong: 1, state: 'wrong' } },
+    // 5c-10: right factors followed by "= 0" on a Factor problem turn the expression into an equation (changed-type)
+    { id: 'RV117', group: 'factoring', note: 'right factors written "= 0", then solved', problem: 'Factor x^2 - x - 12', lines: ['(x - 4)(x + 3) = 0', 'x = 4 or x = -3'], expect: { firstWrong: 0, state: 'wrong', mistake: 'changed-type' } },
+    { id: 'RV118', group: 'factoring', note: 'the answer line alone on a Factor problem is an expression turned into an equation', problem: 'Factor x^2 + 5x + 6', lines: ['x = -2 or x = -3'], expect: { firstWrong: 0, state: 'wrong', mistake: 'changed-type' } },
+    { id: 'RV119', group: 'factoring', note: 'guard: factors that do not multiply back, written "= 0", are still a factoring slip', problem: 'Factor x^2 - x - 12', lines: ['(x + 4)(x - 3) = 0'], expect: { firstWrong: 0, state: 'wrong', mistake: 'factoring' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).

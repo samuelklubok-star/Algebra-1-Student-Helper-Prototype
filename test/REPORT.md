@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1425
-  First wrong step found in the right place: 1425/1425 (100%)
-  Finished / unfinished state correct: 1425/1425 (100%)
-  Mistake type detected (where specified): 458/458 (100%)
-  Cases fully passing: 1425/1425 (100%)
+Step cases: 1428
+  First wrong step found in the right place: 1428/1428 (100%)
+  Finished / unfinished state correct: 1428/1428 (100%)
+  Mistake type detected (where specified): 461/461 (100%)
+  Cases fully passing: 1428/1428 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1449,6 +1449,9 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV114 | linear | guard: a chain whose far end is not simple (x = 6 = 18/3) still asks to simplify | none | none (incomplete) |  | pass |
 | RV115 | linear | guard: x = 18/3 alone still asks to simplify | none | none (incomplete) |  | pass |
 | RV116 | linear | guard: a false chain x = 18/3 = 5 is still flagged | line 2 | line 2 (wrong) |  | pass |
+| RV117 | factoring | right factors written "= 0", then solved | line 1 | line 1 (wrong) | changed-type | pass |
+| RV118 | factoring | the answer line alone on a Factor problem is an expression turned into an equation | line 1 | line 1 (wrong) | changed-type | pass |
+| RV119 | factoring | guard: factors that do not multiply back, written "= 0", are still a factoring slip | line 1 | line 1 (wrong) | sign | pass |
 
 ## Answer-leak guard
 

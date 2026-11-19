@@ -2025,12 +2025,22 @@
           // arithmetic slip when it is false. The chain rule above comes first (0 + 6 = 6 is the answer to 3x − 3x + 6).
           // On a number-only problem (P.numeric) a number line is the work itself, so it is judged as before.
           if (!P.numeric && L.vars.length === 0) return stmtTruth(L, 0) ? { status: 'side', note: 'side calculation' } : { status: 'wrong', reason: 'false-arithmetic', as: L };
+          // The expression (or its factoring) set equal to 0, (x − 4)(x + 3) = 0 on "Factor x² − x − 12": the work
+          // is right, but the expression became an equation to solve (changed-type), not a slip in the expression.
+          if (isZeroSide(sides[i]) && sides.every(function (ex, k) { return k === i || sameExpr(P.expr, ex); })) {
+            return { status: 'wrong', reason: 'changed-type', as: L };
+          }
           return { status: 'wrong', reason: 'not-equivalent', as: sides[i], badSide: i };
         }
       }
       return { status: 'ok', as: sides[last] };
     }
     return { status: 'wrong', reason: 'changed-type', as: L };
+  }
+
+  function isZeroSide(ex) {
+    var n = strip(ex.node);
+    return ex.vars.length === 0 && n.isConstantNode && Number(n.value) === 0;
   }
 
   // Is e2 the expression e1, or e1 with its sign changed (x² + 4 for −x² − 4)?
