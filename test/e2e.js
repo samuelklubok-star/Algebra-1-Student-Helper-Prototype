@@ -7102,6 +7102,12 @@ async function fixes2026Words(browser) {
     const tab10 = await text(page, '#tab-which');
     ok('fix 9b-10: in Spanish the "Which move comes first?" tab and its words say "movimiento", never "paso" for a move',
       tab10 === '¿Qué movimiento va primero?' && wm10.every((w) => !/\bpaso\b/.test(w)), tab10 + ' | ' + wm10.filter((w) => /\bpaso\b/.test(w)).join(' | '));
+    // fix 9b-5: the box that lists the missions is titled "Misiones", like the map's "Misión" markers, and the launch line names the mission
+    await page.click('#view-tab-tree');
+    const ms5 = await page.$eval('#tree-missions', (b) => ({ aria: b.getAttribute('aria-label'), h: (b.querySelector('h3') || {}).textContent }));
+    await page.click('#view-tab-practice');
+    ok('fix 9b-5: in Spanish the missions box is "Misiones" and the launch line says "Terminaste la misión de …"',
+      ms5.aria === 'Misiones' && ms5.h === 'Misiones' && /Terminaste la misión de \{branch\}/.test(require('../src/strings.js').es['game-launch']), JSON.stringify(ms5));
     ok('fix words (es): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
