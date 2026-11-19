@@ -7022,7 +7022,7 @@ async function fixes2026Words(browser) {
     const said = ['diag-title', 'qc-title', 'qc-not-sure', 'nm-unsure', 'nm-free', 'nm-you-unsure', 'nm-counts', 'nm-tag-notsure', 'save-loaded', 'hud-ready', 'hud-ready-aria'].map((k) => ES4[k]);
     ok('fix 9b-4: in Spanish the tree tab and the check-up, naming, save-code and Regents-bar words never address the student in the masculine',
       !/¿Eres nuevo\?|Listo para el Regents/.test(tree) && /¿Primera vez aquí\?/.test(tree) && said.every((w) => !masc.test(w)), said.filter((w) => masc.test(w)).join(' | '));
-    // fix 1b-4: the "o" key writes "o", and a worked example's two answers read "o", not the English "or"
+    // fix 1b-4: the "o" key writes " or " (the word the engine reads), and a worked example's two answers read "o", not "or"
     await page.click('#view-tab-practice');
     await page.click('#tab-quadratic');
     await page.click('.problem-btn[data-id="quad-1"]');
@@ -7032,11 +7032,18 @@ async function fixes2026Words(browser) {
     if (!(await page.isVisible('#keys [aria-label="Insertar o"]'))) await page.click('#keys-more');
     await page.click('#keys [aria-label="Insertar o"]');
     const typedOr = await page.inputValue('#line-0');
+    // the line the key wrote is read by the engine: the two answers check out, never "No se pudo leer"
+    await page.fill('#line-0', typedOr.replace('x = 2', 'x = −5') + 'x = 2');
+    await page.click('#btn-check');
+    await page.waitForSelector('#row-0.is-ok, #row-0.is-wrong, #row-0.is-unreadable, #row-0.is-side');
+    const orStatus = await page.$eval('#row-0', (r) => r.className + ' ' + r.textContent);
     await page.click('#btn-example');
     await page.waitForSelector('.exm-line');
     const exLines = await page.$$eval('.exm-line', (ls) => ls.map((l) => l.textContent));
-    ok('fix 1b-4: in Spanish the "o" key writes " o " and the worked example of a quadratic reads "x = … o x = …", never "or"',
-      typedOr === 'x = 2 o ' && exLines.some((l) => / o x = /.test(l)) && exLines.every((l) => !/\bor\b/.test(l)), JSON.stringify(typedOr) + ' ' + JSON.stringify(exLines));
+    ok('fix 1b-4: in Spanish the "o" key writes " or ", the word the engine reads, and the line checks out (never unreadable)',
+      typedOr === 'x = 2 or ' && /\bis-ok\b/.test(orStatus), JSON.stringify(typedOr) + ' ' + orStatus);
+    ok('fix 1b-4: in Spanish the worked example of a quadratic reads "x = … o x = …", never "or"',
+      exLines.some((l) => / o x = /.test(l)) && exLines.every((l) => !/\bor\b/.test(l)), JSON.stringify(typedOr) + ' ' + JSON.stringify(exLines));
     // fix 4d-2: the full solution (hint 5) and the worked example of hint 3 read "o" between two answers, not "or"
     await page.click('#btn-sample');
     await page.click('#btn-check');

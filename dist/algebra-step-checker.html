@@ -30111,7 +30111,7 @@ StepCheckBoot.add("app.js", (function () {
     ['÷', '÷'], ['/', '/'], ['=', ' = '], ['<', ' < '], ['>', ' > '], ['≤', ' ≤ '], ['≥', ' ≥ '],
     ['±', '±'], ['√', '√('], ['key-or', ' or ']
   ];
-  function keyText(k) { return k[0] === 'key-or' ? ' ' + t('key-or') + ' ' : k[1]; }
+  function keyText(k) { return k[1]; }
   function renderKeys() {
     var box = clear($('keys')), first = NXC.keyboard.first || [];
     box.classList.toggle('is-open', !!state.keysOpen);

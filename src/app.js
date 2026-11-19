@@ -909,8 +909,8 @@
     ['÷', '÷'], ['/', '/'], ['=', ' = '], ['<', ' < '], ['>', ' > '], ['≤', ' ≤ '], ['≥', ' ≥ '],
     ['±', '±'], ['√', '√('], ['key-or', ' or ']
   ];
-  // what a key writes: the "or" key writes the word it shows ("o" on the Spanish page)
-  function keyText(k) { return k[0] === 'key-or' ? ' ' + t('key-or') + ' ' : k[1]; }
+  // what a key writes: the "or" key writes " or " on every page (it shows "o" in Spanish), the word the engine reads
+  function keyText(k) { return k[1]; }
   // the math keyboard: on a phone the first keys (steps-config keyboard.first) show, the rest behind "More keys"
   function renderKeys() {
     var box = clear($('keys')), first = NXC.keyboard.first || [];
