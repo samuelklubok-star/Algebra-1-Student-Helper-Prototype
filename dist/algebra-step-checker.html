@@ -18270,17 +18270,17 @@ StepCheckBoot.add("diagnostic.js", (function () {
     var branchOrder = [CONFIG.roots].concat(CONFIG.branches || []), chains = {};
     for (k in spine) if (own(spine, k)) chains[k] = (spine[k] || []).filter(function (id) { return cat.byId[id] && cat.byId[id].canFinish && P.item[id] && itemsOf(id).length > 0; });
     var order = region ? [region] : (Qc.branches || []).slice(), entry = merge(Qc.entry || {}, region ? Rg.entry || {} : {}), per = {};
-    for (i = 0; i < order.length; i++) per[order[i]] = region ? (Rg.maxQuestions || 4) : ((Qc.perBranch || {})[order[i]] || 1);
+    for (i = 0; i < order.length; i++) per[order[i]] = region ? Rg.maxQuestions : ((Qc.perBranch || {})[order[i]] || 1);
     for (i = 0; i < P.ids.length; i++) itemsOf(P.ids[i]);
     var L = quickLimits(region, opts);
     return { P: P, cat: cat, region: region, order: order, chains: chains, entry: entry, perBranch: per, items: items, gdepth: gdepth,
       branchOrder: branchOrder, maxQuestions: L.maxQuestions, maxCards: L.maxCards,
-      secondsEach: L.secondsEach, secondsPerCard: L.secondsPerCard, probes: Qc.probes || 'end', gates: Qc.gates === undefined ? 'end' : Qc.gates, maxStartHere: Qc.maxStartHere || 3 };
+      secondsEach: L.secondsEach, secondsPerCard: L.secondsPerCard, probes: Qc.probes || 'end', gates: Qc.gates === undefined ? 'end' : Qc.gates, maxStartHere: Qc.maxStartHere };
   }
   function quickLimits(region, opts) {
     var R = merge(CONFIG.diagnostic, (opts && opts.config) || {}), Qc = R.quick || {}, Rg = R.region || {};
-    return { maxQuestions: region ? (Rg.maxQuestions || 4) : (Qc.maxQuestions || 6), maxCards: region ? (Rg.maxCards || 5) : (Qc.maxCards || 10),
-      secondsEach: R.secondsEach, secondsPerCard: Qc.secondsPerCard || 8 };
+    return { maxQuestions: region ? Rg.maxQuestions : Qc.maxQuestions, maxCards: region ? Rg.maxCards : Qc.maxCards,
+      secondsEach: R.secondsEach, secondsPerCard: Qc.secondsPerCard };
   }
   function quickMinutes(Q) { return Math.max(1, Math.round((Q.maxQuestions * Q.secondsEach + Q.maxCards * Q.secondsPerCard) / 60)); }
   function quickMinutesFor(region, opts) { return quickMinutes(quickLimits(region || null, opts)); }
@@ -23179,7 +23179,7 @@ StepCheckBoot.add("speak.js", (function () {
   }
 
   function parts(text, lang, maxChars) {
-    var all = say(text, lang), max = maxChars || speech().maxChars || 220, out = [], bits, i, cur = '', b;
+    var all = say(text, lang), max = maxChars || speech().maxChars, out = [], bits, i, cur = '', b;
     if (!all) return [];
     bits = all.match(/[^.?!;]+[.?!;]*\s*/g) || [all];
     for (i = 0; i < bits.length; i++) {
@@ -23192,13 +23192,8 @@ StepCheckBoot.add("speak.js", (function () {
   }
 
   function speech() {
-    var c = (STEPS && STEPS.speech) || {};
-    return {
-      rate: typeof c.rate === 'number' ? c.rate : 0.9,
-      voiceWaitMs: typeof c.voiceWaitMs === 'number' ? c.voiceWaitMs : 1500,
-      maxChars: typeof c.maxChars === 'number' ? c.maxChars : 220,
-      prefer: c.prefer || { en: ['en-US', 'en'], es: ['es-US', 'es-MX', 'es'] }
-    };
+    var c = STEPS.speech;
+    return { rate: c.rate, voiceWaitMs: c.voiceWaitMs, maxChars: c.maxChars, prefer: c.prefer };
   }
   function tag(v) { return String((v && v.lang) || '').replace(/_/g, '-').toLowerCase(); }
   function isLocal(voice) { return !!voice && voice.localService === true; }
@@ -23227,8 +23222,8 @@ StepCheckBoot.add("speak.js", (function () {
     return !!synth && typeof synth.speak === 'function' && typeof synth.cancel === 'function' && !!pickVoice(voices, lang, prefs);
   }
   function settings(cfg) {
-    var c = cfg || speech(), r = typeof c.rate === 'number' && c.rate === c.rate ? c.rate : 0.9;
-    return { rate: Math.max(0.5, Math.min(2, r)), voiceWaitMs: Math.max(0, typeof c.voiceWaitMs === 'number' ? c.voiceWaitMs : 1500) };
+    var c = cfg || {}, d = speech(), r = typeof c.rate === 'number' && c.rate === c.rate ? c.rate : d.rate;
+    return { rate: Math.max(0.5, Math.min(2, r)), voiceWaitMs: Math.max(0, typeof c.voiceWaitMs === 'number' ? c.voiceWaitMs : d.voiceWaitMs) };
   }
 
   function plan(text, lang, voices, prefs) {
@@ -27435,7 +27430,7 @@ StepCheckBoot.add("explore.js", (function () {
       return whyEnd(c);
     }
     note(c, ch.fb, ch.fbParams);
-    if (p.why.tries >= (W.tries || 2)) {
+    if (p.why.tries >= W.tries) {
       var rc = find(q.choices, function (x) { return x.right; });
       note(c, 'lab-why-reason', { reason: { key: rc.key, params: rc.params } });
       p.why.right = false; p.why.shown = true;
@@ -28015,7 +28010,7 @@ StepCheckBoot.add("explore.js", (function () {
     if (D.enabled === false || !g.paren || g.factor.n >= 0) return null;
     var inside = g.termIds.map(function (id) { return termOf(T, id); });
     if (!inside.length || inside.some(function (t) { return !t; })) return null;
-    var avoid = {}, totals = {}, perTerm = C.perTerm || 12, p0 = inside[0].power;
+    var avoid = {}, totals = {}, perTerm = C.perTerm, p0 = inside[0].power;
     function avoidAdd(p, n) { if (!avoid[p]) avoid[p] = []; if (!has(avoid[p], Math.abs(n))) avoid[p].push(Math.abs(n)); }
     sd.terms.forEach(function (t) { avoidAdd(t.power, t.coef.n); avoidAdd(t.power, t.value.n); });
     sd.likes.forEach(function (K) { totals[K.power] = K.total.n; avoidAdd(K.power, K.total.n); });
@@ -28026,8 +28021,8 @@ StepCheckBoot.add("explore.js", (function () {
       return sum;
     }
     function otherTotal(coefs, power, o) { return totals[power] != null && Math.abs(opened(coefs, power, o)) === Math.abs(totals[power]); }
-    var shifts = isArray(D.shift) && D.shift.length ? D.shift : [1, 2, 3], deltas = [], tries = D.tries == null ? 6 : D.tries, tried = 0, i, j, k;
-    var outside = isArray(D.outside) && D.outside.length ? D.outside : [2, 3, 1, 4, 5], perList = D.perList == null ? 2 : D.perList;
+    var shifts = isArray(D.shift) ? D.shift : [], deltas = [], tries = D.tries, tried = 0, i, j, k;
+    var outside = isArray(D.outside) ? D.outside : [], perList = D.perList;
     shifts.forEach(function (x) { deltas.push(x, -x); });
     function fitting(t) { return deltas.filter(function (d) { return fits(t, t.coef.n + d); }); }
     var lists = [], seen = {};
@@ -28298,7 +28293,7 @@ StepCheckBoot.add("fading.js", (function () {
   function generate(levelId, seed, avoid, opts) {
     var over = opts && isPlain(opts.config) ? opts.config : null, cfg = configOf(over), L = levelById(cfg, levelId);
     if (!L) return { ok: false, reason: 'level' };
-    var tpl = (cfg.templates || {})[L.template || L.id], tries = cfg.tries == null ? 60 : cfg.tries, i, v, last = 'none';
+    var tpl = (cfg.templates || {})[L.template || L.id], tries = cfg.tries, i, v, last = 'none';
     var anchors = isArray(L.anchors) ? L.anchors : [];
     for (i = 0; i < anchors.length; i++) {
       v = vet(String(anchors[i]), null, avoid, over, null);
@@ -28627,7 +28622,7 @@ StepCheckBoot.add("clicked.js", (function () {
     return !!(j && j.counts);
   }
   function summary(state, opts) {
-    var st = state, cfg = st.cfg, V = cfg.varied || {}, need = cfg.need == null ? 3 : cfg.need, prereqMap = (opts && isPlain(opts.prereqs)) ? opts.prereqs : {};
+    var st = state, cfg = st.cfg, V = cfg.varied || {}, need = cfg.need, prereqMap = (opts && isPlain(opts.prereqs)) ? opts.prereqs : {};
     var js = judged(st).filter(function (x) { return x.a.checks > 0 || x.a.finished || x.help.length || x.a.stage === 'worked'; }), sigs = [], shapes = [];
     js.forEach(function (x) { if (x.counts && !has(sigs, x.a.sig)) { sigs.push(x.a.sig); if (!has(shapes, x.a.shape)) shapes.push(x.a.shape); } });
     var must = isArray(V.mustInclude) ? V.mustInclude : [], distinct = V.distinctShapes == null ? 2 : V.distinctShapes;
@@ -28866,7 +28861,7 @@ StepCheckBoot.add("which.js", (function () {
   }
   function drawMixed(pool, seed, avoid, opts) {
     var cfg = configOf(opts && opts.config), r = stream(seed), skills = isArray(cfg.mixedSkills) ? cfg.mixedSkills : [];
-    var max = typeof cfg.mixedItems === 'number' ? cfg.mixedItems : 4;
+    var max = cfg.mixedItems;
     var left = shuffled((pool || []).filter(function (p) { return !has(avoid || [], p.id); }), r), chosen = [], used = {};
     var progress = true;
     while (chosen.length < max && progress) {
@@ -28965,7 +28960,7 @@ StepCheckBoot.add("which.js", (function () {
         say: pick ? feedbackSay(mv, pick, cur.recommended) : [], awaiting: !pick && cfg.askMoveBeforeLine1 !== false, solved: !!M.results[M.index] };
     }
     return { phase: state.phase, bins: BINS.slice(), items: rows, picked: picked, works: works, total: rows.length, ready: rows.length > 0 && picked === rows.length,
-      passSort: typeof cfg.passSort === 'number' ? cfg.passSort : 9, belowPass: works < (typeof cfg.passSort === 'number' ? cfg.passSort : 9),
+      passSort: cfg.passSort, belowPass: works < cfg.passSort,
       mixed: mixed, finished: !!(state.phase === 'mixed' && M && M.index >= M.set.length), none: !!(state.phase === 'mixed' && M && M.none), count: M ? M.set.length : 0 };
   }
   function teacherSummary(state) {
@@ -29159,7 +29154,7 @@ StepCheckBoot.add("find.js", (function () {
         good.indexOf(id) < 0 && !leaks(labelsOf(id, es), P, lo);
     }
     (sk.commonMistakes || []).forEach(function (id) { if (fair(id)) good.push(id); });
-    var need = Math.max(1, (R.choices || 3) - 1), fromUnder = false;
+    var need = Math.max(1, R.choices - 1), fromUnder = false;
     if (good.length < need) {
       (sk.prerequisites || []).forEach(function (q) {
         ((by[q] && by[q].commonMistakes) || []).forEach(function (id) { if (fair(id)) { good.push(id); fromUnder = true; } });
@@ -29227,7 +29222,7 @@ StepCheckBoot.add("find.js", (function () {
   }
 
   function choices(it, seed, opts) {
-    var R = config(opts), n = Math.max(1, (R.choices || 3) - 1);
+    var R = config(opts), n = Math.max(1, R.choices - 1);
     var two = shuffled(it.distractors, 'others|' + it.id + '|' + seed).slice(0, n);
     return shuffled([it.mistake].concat(two), 'order|' + it.id + '|' + seed);
   }

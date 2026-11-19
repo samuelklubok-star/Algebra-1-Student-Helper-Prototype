@@ -229,7 +229,7 @@
   function generate(levelId, seed, avoid, opts) {
     var over = opts && isPlain(opts.config) ? opts.config : null, cfg = configOf(over), L = levelById(cfg, levelId);
     if (!L) return { ok: false, reason: 'level' };
-    var tpl = (cfg.templates || {})[L.template || L.id], tries = cfg.tries == null ? 60 : cfg.tries, i, v, last = 'none';
+    var tpl = (cfg.templates || {})[L.template || L.id], tries = cfg.tries, i, v, last = 'none';
     var anchors = isArray(L.anchors) ? L.anchors : [];
     for (i = 0; i < anchors.length; i++) {
       v = vet(String(anchors[i]), null, avoid, over, null);

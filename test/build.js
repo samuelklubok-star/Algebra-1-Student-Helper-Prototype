@@ -148,6 +148,20 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
   const LATER = /\bNumber\.(?:isInteger|isFinite|isNaN|isSafeInteger|EPSILON|parseFloat|parseInt)\b|\bObject\.(?:assign|entries|values|fromEntries)\b|\bArray\.(?:from|of)\b|\.(?:includes|startsWith|endsWith|padStart|padEnd|repeat|find|findIndex)\(|\bMath\.(?:hypot|sign|trunc|log10|log2|cbrt)\b/;
   const laterUses = ES5_MODULES.filter((n) => LATER.test(read('src/' + n + '.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')));
   ok(laterUses.length === 0, 'the ES5 modules call no built-in added after ES5', laterUses);
+  // a config number has one home, its config file: these modules read it from there with no second copy as a fallback
+  // (`x || 4`, `x == null ? 60 : x`, `typeof x === 'number' ? x : 0.9`), so the two can never drift apart (review 14c-8)
+  const CONFIG_READS = { speak: ['rate', 'voiceWaitMs', 'maxChars'], diagnostic: ['maxQuestions', 'maxCards', 'secondsPerCard', 'maxStartHere'],
+    which: ['mixedItems', 'passSort'], find: ['choices'], fading: ['tries'], explore: ['perTerm', 'shift', 'outside', 'perList', 'tries'], clicked: ['need'] };
+  const copies = [];
+  Object.keys(CONFIG_READS).forEach((n) => {
+    const code = read('src/' + n + '.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+    CONFIG_READS[n].forEach((k) => {
+      const re = new RegExp('\\.' + k + '\\b\\)?\\s*(\\|\\|\\s*\\[?\\s*\\d|==\\s*null\\s*\\?\\s*\\[?\\s*\\d|\\.length\\s*\\?\\s*[\\w.]+\\s*:\\s*\\[?\\s*\\d|:\\s*\\[?\\s*\\d)');
+      const m = code.match(new RegExp('[^\\n]{0,30}' + re.source + '[^\\n]{0,10}'));
+      if (m) copies.push(n + '.js: ' + m[0].trim());
+    });
+  });
+  ok(copies.length === 0, 'config numbers have no fallback copy in the modules that read them', copies);
   ok(!/localStorage|sessionStorage|indexedDB|document\.cookie|\bfetch\(|XMLHttpRequest|sendBeacon|innerHTML|\beval\(|new Function/.test(bootSrc), 'boot.js stores nothing, sends nothing, and never turns text into code');
   const WORDS = { old: { en: T.en['boot-old'], es: T.es['boot-old'] }, load: { en: T.en['boot-load'], es: T.es['boot-load'] } };
   ok(Object.values(WORDS).every((w) => w.en && w.es && w.en !== w.es), 'the two messages are in src/strings.js, English and Spanish');

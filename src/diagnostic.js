@@ -291,18 +291,18 @@
     var branchOrder = [CONFIG.roots].concat(CONFIG.branches || []), chains = {};
     for (k in spine) if (own(spine, k)) chains[k] = (spine[k] || []).filter(function (id) { return cat.byId[id] && cat.byId[id].canFinish && P.item[id] && itemsOf(id).length > 0; });
     var order = region ? [region] : (Qc.branches || []).slice(), entry = merge(Qc.entry || {}, region ? Rg.entry || {} : {}), per = {};
-    for (i = 0; i < order.length; i++) per[order[i]] = region ? (Rg.maxQuestions || 4) : ((Qc.perBranch || {})[order[i]] || 1);
+    for (i = 0; i < order.length; i++) per[order[i]] = region ? Rg.maxQuestions : ((Qc.perBranch || {})[order[i]] || 1);
     for (i = 0; i < P.ids.length; i++) itemsOf(P.ids[i]);
     var L = quickLimits(region, opts);
     return { P: P, cat: cat, region: region, order: order, chains: chains, entry: entry, perBranch: per, items: items, gdepth: gdepth,
       branchOrder: branchOrder, maxQuestions: L.maxQuestions, maxCards: L.maxCards,
-      secondsEach: L.secondsEach, secondsPerCard: L.secondsPerCard, probes: Qc.probes || 'end', gates: Qc.gates === undefined ? 'end' : Qc.gates, maxStartHere: Qc.maxStartHere || 3 };
+      secondsEach: L.secondsEach, secondsPerCard: L.secondsPerCard, probes: Qc.probes || 'end', gates: Qc.gates === undefined ? 'end' : Qc.gates, maxStartHere: Qc.maxStartHere };
   }
   // the limits of a quick start (region null) or a region check, from the config alone (quickPlan's own numbers)
   function quickLimits(region, opts) {
     var R = merge(CONFIG.diagnostic, (opts && opts.config) || {}), Qc = R.quick || {}, Rg = R.region || {};
-    return { maxQuestions: region ? (Rg.maxQuestions || 4) : (Qc.maxQuestions || 6), maxCards: region ? (Rg.maxCards || 5) : (Qc.maxCards || 10),
-      secondsEach: R.secondsEach, secondsPerCard: Qc.secondsPerCard || 8 };
+    return { maxQuestions: region ? Rg.maxQuestions : Qc.maxQuestions, maxCards: region ? Rg.maxCards : Qc.maxCards,
+      secondsEach: R.secondsEach, secondsPerCard: Qc.secondsPerCard };
   }
   function quickMinutes(Q) { return Math.max(1, Math.round((Q.maxQuestions * Q.secondsEach + Q.maxCards * Q.secondsPerCard) / 60)); }
   // the same minutes without building the plan (the intro's "About n minutes"; the plan reads the whole bank)
