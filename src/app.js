@@ -1160,7 +1160,7 @@
     if (!pass && !skip && !show && !Wm.retry && answer) {
       Wm.retry = true;
       Wm.msg = { key: mid === Wm.mistake ? 'warm-same' : 'warm-retry' };
-      Wm.help = cap(mistakeText(mid || Wm.mistake, 'question').replace(/\{n\}/g, t('line', { n: 1 })).replace(/\{p\}/g, t('the-problem')));
+      Wm.help = cap(fillLineLabels(mistakeText(mid || Wm.mistake, 'question'), t('line', { n: 1 }), t('the-problem')));
       renderFeedback();
       pmLand('[data-fk="warm-msg"]');
       return;
@@ -1510,12 +1510,15 @@
   }
 
   // ---------------------------------------------------------------- hints
+  // a mistake's hint with its {n} and {p} filled (Spanish: "de el problema" reads "del problema", as in the verdict)
+  function fillLineLabels(text, nLabel, pLabel) {
+    return String(text).replace(/\{n\}/g, nLabel).replace(/\{p\}/g, pLabel).replace(/\bde el\b/g, 'del');
+  }
   function fillMistake(text, r) {
     var line = r.lines[r.firstWrong];
     // a meaning question (Part 4 review): its line is a pick, so a hint names "the choice in line 2"
     var nLabel = inIs(r) ? t('in-line', { n: r.firstWrong + 1 }) : lineLabel(r.firstWrong);
-    var out = text.replace(/\{n\}/g, nLabel).replace(/\{p\}/g, lineLabel(line.prevIndex));
-    return cap(out);
+    return cap(fillLineLabels(text, nLabel, lineLabel(line.prevIndex)));
   }
 
   function builtInHint(level) {
@@ -6104,7 +6107,7 @@
       if (msg) box.appendChild(msg);
       if (FMS.engine && fmSafe(v, FMS.engine)) box.appendChild(h('p', { class: 'field-note find-engine', id: 'find-engine', text: FMS.engine }));
       // the mistake's built-in question, behind "I'd like a hint"
-      var hintText = FMS.hint ? cap(mistakeText(FMS.hint.mistake, 'question').replace(/\{n\}/g, lineLabel(FMS.hint.n - 1)).replace(/\{p\}/g, lineLabel(FMS.hint.p - 1))) : '';
+      var hintText = FMS.hint ? cap(fillLineLabels(mistakeText(FMS.hint.mistake, 'question'), lineLabel(FMS.hint.n - 1), lineLabel(FMS.hint.p - 1))) : '';
       if (hintText && !fmSafe(v, hintText)) hintText = '';
       if (hintText) box.appendChild(h('div', { class: 'hint find-hint', id: 'find-hint', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('find-hint-tag') }), glMark(h('p', { class: 'hint-text' }, mathNodes(hintText, true)), glData(X.text, p ? p.skills : null))));
       var inp = h('input', { type: 'text', id: 'find-fix', class: 'warm-input find-fix', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-labelledby': 'find-step' });   // no description: the feedback is said once, by the status region (fmAnnounce)
@@ -8588,7 +8591,7 @@
   function rgMistakeQuestion(item, mistake) {
     var q = '';
     // (Spanish: "de el problema" reads "del problema", as in the verdict's own sentence)
-    try { q = cap(String(mistakeText(mistake, 'question') || '').replace(/\{n\}/g, t('rg-mc-n')).replace(/\{p\}/g, t('rg-mc-p')).replace(/\bde el\b/g, 'del')); } catch (e) { q = ''; }
+    try { q = cap(fillLineLabels(mistakeText(mistake, 'question') || '', t('rg-mc-n'), t('rg-mc-p'))); } catch (e) { q = ''; }
     if (!q) return '';
     try {
       var P = S.analyzeProblem(item.text);

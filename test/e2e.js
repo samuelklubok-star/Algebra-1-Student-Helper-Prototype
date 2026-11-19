@@ -7006,6 +7006,15 @@ async function fixes2026Words(browser) {
       !quick.test(offer) && !quick.test(unlTitle) && quick.test(ES5['qc-start']) && !quick.test(ES5['tree-unlocked-check']) && !/^Revisión rápida:/.test(ES5['qc-region-title']) &&
       /revisión rápida/.test(ES5['quest-none']) && !/inicial/.test(ES5['quest-none'] + ES5['diag-aria'] + ES5['diag-again-title']), offer + ' | ' + unlTitle);
     await page.click('#unl-stop');
+    // fix 9b-1: a built-in hint that names "the problem" after "de" reads "del problema", not "de el problema"
+    await page.click('#view-tab-practice');
+    await customProblem(page, 'Factoriza x² + 5x + 6');
+    await page.fill('#line-0', '(x + 1)(x + 6)');
+    await page.click('#btn-check');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+    await page.waitForSelector('[data-fk="hint-1"]');
+    const h1 = await page.$eval('[data-fk="hint-1"]', (e) => e.textContent);
+    ok('fix 9b-1: the Spanish hint 1 of a factoring slip on line 1 says "del problema", never "de el"', /del problema/.test(h1) && !/\bde el\b/.test(h1), h1);
     ok('fix words (es): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
