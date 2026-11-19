@@ -377,6 +377,47 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
     });
   }
 
+  // ---------------------------------------------------------------- another site's page posting through a visitor's browser (review 7-3)
+  {
+    const http = require('http');
+    // A POST with the headers a browser adds (Node's fetch sets no Sec-Fetch-Site of its own).
+    const raw = (base, method, p, body, site, type, key) => new Promise((resolve, reject) => {
+      const u = new URL(base + p);
+      const headers = { 'content-type': type || 'application/json' };
+      if (site) headers['sec-fetch-site'] = site;
+      if (site === 'cross-site') headers.origin = 'https://elsewhere.example';
+      if (key) headers.authorization = 'Bearer ' + key;
+      const rq = http.request({ hostname: u.hostname, port: u.port, path: u.pathname, method, headers }, (r) => {
+        let d = ''; r.on('data', (c) => { d += c; }); r.on('end', () => { let b = null; try { b = JSON.parse(d); } catch (e) { /* empty */ } resolve({ status: r.status || r.statusCode, body: b }); });
+      });
+      rq.on('error', reject); rq.end(body === undefined ? undefined : body);
+    });
+    const client = mockClient();
+    await withServer({ client }, async (base, logs) => {
+      const hint = JSON.stringify({ task: 'hint', prompt: PROMPT });
+      for (const site of ['cross-site', 'same-site']) {
+        const c = await raw(base, 'POST', '/api/coach', hint, site, 'text/plain;charset=UTF-8');
+        ok('other site (' + site + '): a coach call is refused before the model is called', c.status === 403 && c.body && c.body.error === 'forbidden' && client.calls.length === 0, c);
+        ok('other site (' + site + '): a new class code is refused', (await raw(base, 'POST', '/api/class', undefined, site)).status === 403);
+      }
+      const made = await raw(base, 'POST', '/api/class', undefined, 'same-origin');
+      ok('same page: a new class code is made', made.status === 201, made);
+      const code = made.body && made.body.code, key = made.body && made.body.key;
+      const event = JSON.stringify({ code, problem: 'lin-1', outcome: 'finished' });
+      ok('other site: a class message (text/plain, like sendBeacon) is refused', (await raw(base, 'POST', '/api/class/event', event, 'cross-site', 'text/plain;charset=UTF-8')).status === 403);
+      ok('same page: a class message sent as text/plain is counted', (await raw(base, 'POST', '/api/class/event', event, 'same-origin', 'text/plain;charset=UTF-8')).status === 204);
+      ok('no Sec-Fetch-Site (curl, an old browser): a class message is counted', (await raw(base, 'POST', '/api/class/event', event)).status === 204);
+      const totals = await call(base, 'GET', '/api/class/' + code + '/totals', undefined, key);
+      const wk = totals.body && totals.body.periods && totals.body.periods['7'];
+      ok('other site: its message added nothing to the class totals', wk && wk.finished['lin-1'] === 2, totals.body);
+      ok('same page: a coach call goes through', (await raw(base, 'POST', '/api/coach', hint, 'same-origin')).status === 200 && client.calls.length === 1);
+      ok('other site: a delete, even with the key, is refused', (await raw(base, 'DELETE', '/api/class/' + code, undefined, 'cross-site', undefined, key)).status === 403 &&
+        (await call(base, 'GET', '/api/class/' + code)).status === 200);
+      ok('other site: refusals are logged as 403 with no Origin', logs.filter((l) => l.status === 403).length === 6 && !JSON.stringify(logs).includes('elsewhere'), logs);
+      ok('other site: a page and the status can still be read (GET)', (await raw(base, 'GET', '/api/coach/status', undefined, 'cross-site')).status === 200);
+    });
+  }
+
   // ---------------------------------------------------------------- settings
   const s = settingsFromEnv({ ANTHROPIC_API_KEY: 'k', COACH_MODEL_QUICK: 'claude-opus-5-5', COACH_TIMEOUT_MS: '5000', COACH_RATE_LIMIT: '10' });
   ok('settings: models, timeouts and limits come from the environment', s.apiKey === 'k' && s.models.quick === 'claude-opus-5-5' && s.models.default === 'claude-sonnet-5-5' &&

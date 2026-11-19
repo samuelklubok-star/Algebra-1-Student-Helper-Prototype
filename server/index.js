@@ -315,6 +315,14 @@ function createServer(options) {
   });
 
   async function route(req, res, url, done) {
+    // A browser says where a request comes from (Sec-Fetch-Site). A POST or DELETE that another site's page sends
+    // through a visitor's browser is refused: it would spend the coach's quota or change a class's totals. The page's
+    // own requests say same-origin; a request with no such header (curl, an older browser) goes on as before.
+    // Only the status is logged, never the other site's address.
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      const site = String(req.headers['sec-fetch-site'] || '').toLowerCase();
+      if (site === 'cross-site' || site === 'same-site') { send(res, 403, { error: 'forbidden' }); done(403); return; }
+    }
     if (url === '/' || url === '/index.html') { servePage(req, res, page, {}, done); return; }
     if (url === '/teacher' && classes) {
       // frame-ancestors keeps other sites from framing the delete button

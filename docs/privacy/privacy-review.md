@@ -97,7 +97,9 @@ in the tutor view on the student's own device, never on the card. Every skill th
 - **The teacher with the private dashboard link.** The key is after the `#` in the link, so browsers don't send it with the page request, and it never shows up in server logs.
 - **The person who runs the server** can open the data file. It holds counts only.
 - **Students** see nothing from the totals.
-- **Anyone with the class code** can add counts, but can't read them.
+- **Anyone with the class code** can add counts, but can't read them. Another website can't add them through a visitor's
+  browser: the server refuses a POST or DELETE that the browser marks as sent from another site (`Sec-Fetch-Site`). Such a
+  refusal is logged as the usual line (route and status 403), never with the other site's address.
 
 ## "Find the mistake" (six improvements, Part 1, November 2026)
 
