@@ -3843,8 +3843,11 @@ async function usedChecks(browser) {
     await usOffer({ p: 'Solve for x: 2x + y = 4', lines: LIT_X }, { p: 'Solve for y: 2x + y = 4', lines: LIT_Y }, '"Solve for x:" then "Solve for y:"', true);
     await usOffer({ p: 'Solve 2x + y = 4 for y', lines: LIT_Y }, { p: 'Solve 2x + y = 4 for x', lines: LIT_X }, '"… for y" then "… for x"', true);
     await usOffer({ p: 'Factor 6x + 9', lines: ['3(2x + 3)'] }, { p: 'Simplify 6x + 9', lines: ['6x + 9'] }, '"Factor 6x + 9" then "Simplify 6x + 9"', true);
-    const EV = PDATA.problems.find((p) => p.id === 'pool-exp-evaluate-5').solution;
-    await usOffer({ bank: ['exponential', 'pool-exp-evaluate-5'], lines: EV }, { bank: ['word', 'pool-exp-evaluate-1'], lines: EV }, 'bank pool-exp-evaluate-5, then the story pool-exp-evaluate-1 with the same numbers', true);
+    // pool-exp-evaluate-2 is "Simplify 900(0.9)²" and the story pool-exp-evaluate-4 evaluates 900(0.9)^t for t = 2
+    // (review finding 2-15 regenerated exp-evaluate; the pair before was -5 and the story -1)
+    const EV2 = PDATA.problems.find((p) => p.id === 'pool-exp-evaluate-2').solution;
+    await usOffer({ bank: ['number', 'pool-exp-evaluate-2'], lines: EV2 }, { bank: ['word', 'pool-exp-evaluate-4'], lines: EV2 }, 'bank pool-exp-evaluate-2, then the story pool-exp-evaluate-4 with the same numbers', true);
+    const EV = ['60(1.5)³', '60(3.375)', '202.5'];
     await usOffer({ p: 'Evaluate 60(1.5)^x for x = 3', lines: EV }, { p: 'Evaluate 60(1.5)^t for t = 3', lines: EV }, 'evaluated for x, then for t', true);
     await usOffer({ p: OWN_PROBLEM, lines: OWN_LINES }, { p: '3*x + 5*x + 4 = 20', lines: OWN_LINES }, '"3*x + 5*x + 4 = 20" is the same problem', false);
     await usOffer({ p: OWN_PROBLEM, lines: OWN_LINES }, { p: '3·x + 5·x + 4 = 20', lines: OWN_LINES }, '"3·x + 5·x + 4 = 20" is the same problem', false);

@@ -232,18 +232,21 @@ T['exp-interpret-params'] = [
 
 const EXPS = [[800, 0.9, 3], [500, 1.2, 2], [100, 2, 5], [40, 1.5, 2], [640, 0.5, 3], [250, 1.1, 2], [1000, 0.8, 2], [20, 3, 3], [60, 1.5, 3], [900, 0.9, 2], [50, 2, 4], [120, 0.5, 2], [300, 1.2, 3], [200, 0.75, 2]];
 const powText = (A, b, t) => `${A}(${dec(b)})${{ 2: '²', 3: '³', 4: '⁴', 5: '⁵' }[t]}`;
+const b10 = (b) => b % 1 !== 0; // a decimal base
 const expLines = (A, b, t) => [`${A}(${dec(Math.pow(b, t))})`, dec(A * Math.pow(b, t))];
 T['exp-evaluate'] = [
-  { name: 'evaluate at t', level: 1, topic: 'exponential', moves: ['substitute', 'power'], make(r) {
-    const [A, b, t] = pick(r, EXPS.filter((e) => e[2] <= 3));
-    return { text: `Evaluate ${A}(${dec(b)})^t for t = ${t}`, solution: [powText(A, b, t)].concat(expLines(A, b, t)), sample: [powText(A, b, t), `${dec(A * b)}${{ 2: '²', 3: '³' }[t]}`, dec(Math.pow(A * b, t))], mistake: 'arithmetic' };
+  // level 3: a cube or higher with a decimal base, or a fourth or fifth power (review finding 2-15: it was level 1)
+  { name: 'evaluate at t', level: 3, topic: 'exponential', moves: ['substitute', 'power'], make(r) {
+    const [A, b, t] = pick(r, EXPS.filter((e) => e[2] >= 4 || (e[2] === 3 && b10(e[1]))));
+    return { text: `Evaluate ${A}(${dec(b)})^t for t = ${t}`, solution: [powText(A, b, t)].concat(expLines(A, b, t)), sample: [powText(A, b, t), `${dec(A * b)}${{ 2: '²', 3: '³', 4: '⁴', 5: '⁵' }[t]}`, dec(Math.pow(A * b, t))], mistake: 'arithmetic' };
   } },
   { name: 'evaluate at x', level: 2, topic: 'exponential', moves: ['substitute', 'power'], make(r) {
     const [A, b, t] = pick(r, EXPS);
     return { text: `Evaluate ${A}(${dec(b)})^x for x = ${t}`, solution: [powText(A, b, t)].concat(expLines(A, b, t)), sample: [powText(A, b, t), `${A}(${dec(b * t)})`, dec(A * b * t)], mistake: 'add-vs-multiply' };
   } },
-  { name: 'number only', level: 3, topic: 'number', moves: ['power', 'multiply-signed'], make(r) {
-    const [A, b, t] = pick(r, EXPS);
+  // level 1: a square only (review finding 2-15: it was level 3)
+  { name: 'number only', level: 1, topic: 'number', moves: ['power', 'multiply-signed'], make(r) {
+    const [A, b, t] = pick(r, EXPS.filter((e) => e[2] === 2));
     return { text: `Simplify ${powText(A, b, t)}`, solution: expLines(A, b, t), sample: [`${dec(A * b)}${{ 2: '²', 3: '³', 4: '⁴', 5: '⁵' }[t]}`, dec(Math.pow(A * b, t))], mistake: 'arithmetic' };
   } },
   { name: 'savings after years', level: 1, topic: 'word', word: true, moves: ['substitute', 'power'], make(r) {
