@@ -30795,7 +30795,7 @@ StepCheckBoot.add("app.js", (function () {
     if (state.topic === 'path' && state.pathAttempt && state.pathAttempt.key === problemKey()) { state.attempt = state.pathAttempt; return; }
     if (state.topic === 'which' && WMS.attempt && WMS.attempt.key === problemKey()) { state.attempt = WMS.attempt; return; }
     state.attempt = {
-      key: problemKey(), problem: state.topic === 'regents' ? rgClassProblem() : state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find' ? 'custom' : state.problemId,
+      key: problemKey(), problem: state.topic === 'regents' ? rgClassProblem() : bankTopic() ? state.problemId : 'custom',
       counted: false, done: false, sample: false, mistakes: {}, sent: {}, reported: null, id: ++attemptSeq, flagged: 0, hintTop: 0,
       help: [], progressed: false
     };
@@ -30970,6 +30970,7 @@ StepCheckBoot.add("app.js", (function () {
     for (var i = 0; i < D.topics.length; i++) if (D.topics[i].id === id) return D.topics[i].label;
     return TOPIC_MORE[id] || id;
   }
+  function bankTopic() { return state.topic !== 'custom' && state.topic !== 'path' && state.topic !== 'which' && state.topic !== 'find'; }
   function practice(id) {
     for (var i = 0; i < D.problems.length; i++) if (D.problems[i].id === id) return D.problems[i];
     return rgBank(id);
@@ -30983,7 +30984,7 @@ StepCheckBoot.add("app.js", (function () {
     return p ? (p.target || p.text) : '';
   }
   function wordProblem() {
-    var p = state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find' ? null : practice(state.problemId);
+    var p = bankTopic() ? practice(state.problemId) : null;
     return p && p.story ? p : null;
   }
   function typedSkills() { return D.skillsFor ? D.skillsFor(problemText(), S, { prereqs: window.StepCheckSkillPrereqs || null }) : []; }
@@ -31080,7 +31081,7 @@ StepCheckBoot.add("app.js", (function () {
       note.appendChild(h('strong', { text: t('sample-a') }));
       note.appendChild(document.createTextNode(t('sample-b')));
     }
-    $('btn-sample').disabled = state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find';
+    $('btn-sample').disabled = !bankTopic();
     dataPlotRender();
     raProblem(!!(wp || text));
     rgProblemExtras();
@@ -31823,7 +31824,8 @@ StepCheckBoot.add("app.js", (function () {
     var mk = el.querySelector('.look-mark'); if (mk) mk.classList.add('next-mark');
     return el;
   }
-  function moveName(id) { var m = (window.StepCheckMoves || []).filter(function (x) { return x.id === id; })[0]; return m ? (lang === 'es' ? m.es : m.name) : id; }
+  function moveById(id) { return (window.StepCheckMoves || []).filter(function (x) { return x.id === id; })[0] || null; }
+  function moveName(id) { var m = moveById(id); return m ? (lang === 'es' ? m.es : m.name) : id; }
   function nlAsWritten(u) {
     var w = String(u.text || '').replace(/[\s+\-\u2212\u2013]/g, '').replace(/[a-z]+$/i, '');
     var n = w === '' ? 1 : /^\d+$/.test(w) ? Number(w) : NaN;
@@ -32084,7 +32086,7 @@ StepCheckBoot.add("app.js", (function () {
     if (level === 4) {
       var fromRaw = line.prevIndex >= 0 ? r.lines[line.prevIndex].raw : null, pl4 = null;
       try { pl4 = NX ? NX.plan(r.problem, fromRaw, { word: !!wordProblem() }) : null; } catch (e4) { pl4 = null; }
-      var mv4 = pl4 && pl4.ok ? (window.StepCheckMoves || []).filter(function (x) { return x.id === pl4.move; })[0] : null;
+      var mv4 = pl4 && pl4.ok ? moveById(pl4.move) : null;
       var from4 = lineLabel(line.prevIndex), note4 = t('guided-note', { n: r.firstWrong + 1 });
       if (mv4) return { level: 4, kind: 'guided', source: 'built-in', text: t('guided', { from: from4, move: moveName(mv4.id), desc: pl4.desc ? t('move-desc-' + pl4.desc) : lang === 'es' ? mv4.descriptionEs : mv4.description }), note: note4 };
       return { level: 4, kind: 'guided', source: 'built-in', text: t('guided-none', { from: from4 }), note: note4 };
@@ -32110,7 +32112,7 @@ StepCheckBoot.add("app.js", (function () {
   }
 
   function solutionFor(r) {
-    if (state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find') return null;
+    if (!bankTopic()) return null;
     var pr = practice(state.problemId);
     if (!pr || !pr.solution || !pr.solution.length) return null;
     try {
@@ -32469,9 +32471,7 @@ StepCheckBoot.add("app.js", (function () {
     if (E.saved && !E.error) box.appendChild(h('p', { class: 'field-note', role: 'status', text: t('explain-saved') }));
     if (E.error) box.appendChild(h('p', { class: 'field-note', text: E.error }));
     if (E.feedback) {
-      box.appendChild(h('div', { class: 'explain-fb', 'data-verdict': E.feedback.verdict },
-        h('strong', { text: E.feedback.verdict === 'good' ? t('fb-good') : E.feedback.verdict === 'partly' ? t('fb-partly') : t('fb-not') }),
-        mathNodes(E.feedback.text, true)));
+      box.appendChild(aiVerdictBox(E.feedback));
     } else if (!AI.usable()) {
       box.appendChild(h('p', { class: 'field-note', text: t('explain-offline') }));
     }
@@ -32495,12 +32495,19 @@ StepCheckBoot.add("app.js", (function () {
       lang === 'es' ? 'The student may write in Spanish or English. Write the feedback in simple Spanish.' : null,
       'Reply with only JSON: {"verdict": "good" | "partly" | "not-quite", "feedback": "<1 or 2 short encouraging sentences at a grade 6 reading level; if it is not quite right, ask one question that helps them improve the reason>"}'
     ].filter(function (x) { return x !== null; }).join('\n');
+    askAiVerdict(prompt, E, function () { E.busy = false; renderFeedback(); });
+  }
+  function askAiVerdict(prompt, holder, done) {
     AI.json(prompt, { task: 'explain', modelTier: 'quick', cache: false }).then(function (res) {
       var v = res && ['good', 'partly', 'not-quite'].indexOf(res.verdict) >= 0 ? res.verdict : 'partly';
       var fbText = res && typeof res.feedback === 'string' ? res.feedback.trim().slice(0, 400) : '';
-      E.feedback = fbText ? { verdict: v, text: fbText } : null;
-      if (!fbText) E.error = t('ai-invalid');
-    }, function (e) { E.error = aiErrorText(e); }).then(function () { E.busy = false; renderFeedback(); });
+      holder.feedback = fbText ? { verdict: v, text: fbText } : null;
+      if (!fbText) holder.error = t('ai-invalid');
+    }, function (e) { holder.error = aiErrorText(e); }).then(done);
+  }
+  function aiVerdictWord(verdict) { return verdict === 'good' ? t('fb-good') : verdict === 'partly' ? t('fb-partly') : t('fb-not'); }
+  function aiVerdictBox(fb) {
+    return h('div', { class: 'explain-fb', 'data-verdict': fb.verdict }, h('strong', { text: aiVerdictWord(fb.verdict) }), mathNodes(fb.text, true));
   }
 
   function nextProblem() {
@@ -33484,8 +33491,7 @@ StepCheckBoot.add("app.js", (function () {
     }
     if (O.error) box.appendChild(h('p', { class: 'field-note', text: O.error }));
     if (O.feedback) {
-      box.appendChild(h('div', { class: 'explain-fb', 'data-verdict': O.feedback.verdict },
-        h('strong', { text: O.feedback.verdict === 'good' ? t('fb-good') : O.feedback.verdict === 'partly' ? t('fb-partly') : t('fb-not') }), mathNodes(O.feedback.text, true)));
+      box.appendChild(aiVerdictBox(O.feedback));
     } else if (!AI.usable()) box.appendChild(h('p', { class: 'field-note', text: t('explain-offline') }));
     return box;
   }
@@ -33506,16 +33512,11 @@ StepCheckBoot.add("app.js", (function () {
       lang === 'es' ? 'The student may write in Spanish or English. Write the feedback in simple Spanish.' : null,
       'Reply with only JSON: {"verdict": "good" | "partly" | "not-quite", "feedback": "<1 or 2 short, kind sentences at a grade 6 reading level; never say wrong or incorrect; if it is not quite right, ask one question that helps them improve the reason>"}'
     ].filter(function (x) { return x !== null; }).join('\n');
-    AI.json(prompt, { task: 'explain', modelTier: 'quick', cache: false }).then(function (res) {
-      var v = res && ['good', 'partly', 'not-quite'].indexOf(res.verdict) >= 0 ? res.verdict : 'partly';
-      var fbText = res && typeof res.feedback === 'string' ? res.feedback.trim().slice(0, 400) : '';
-      O.feedback = fbText ? { verdict: v, text: fbText } : null;
-      if (!fbText) O.error = t('ai-invalid');
-    }, function (e) { O.error = aiErrorText(e); }).then(function () {
+    askAiVerdict(prompt, O, function () {
       O.busy = false;
       if (X.ui.own !== O) return;
       renderExplore(null);
-      setStatus(O.feedback ? (O.feedback.verdict === 'good' ? t('fb-good') : O.feedback.verdict === 'partly' ? t('fb-partly') : t('fb-not')) + O.feedback.text : O.error);
+      setStatus(O.feedback ? aiVerdictWord(O.feedback.verdict) + O.feedback.text : O.error);
     });
   }
 
@@ -34094,7 +34095,7 @@ StepCheckBoot.add("app.js", (function () {
     return out;
   }
   function glData(text, skills) { return !!(glReady() && text && GL.dataProblem(glRead(String(text)), glUnits(skills))); }
-  function glBankProblem() { return state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find' ? null : practice(state.problemId); }
+  function glBankProblem() { return bankTopic() ? practice(state.problemId) : null; }
   function glMainData() { var p = glBankProblem(); return glData(problemText(), p ? p.skills : null); }
   function glProblems() {
     var out = [], push = function (text, leak, shown) { if (text) out.push({ text: String(text), leak: leak, shown: shown || '' }); };
@@ -34320,7 +34321,7 @@ StepCheckBoot.add("app.js", (function () {
     return p && p.skills ? p.skills.slice() : [];
   }
   function progressKey() {
-    if (state.topic !== 'custom' && state.topic !== 'path' && state.topic !== 'which' && state.topic !== 'find') return state.problemId;
+    if (bankTopic()) return state.problemId;
     if (state.topic === 'which' && WMS.cur && WMS.cur.id) return WMS.cur.id;
     var text = S.normalize(problemText(), { keepVerb: true }), hsh = 5381;
     for (var i = 0; i < text.length; i++) hsh = ((hsh << 5) + hsh + text.charCodeAt(i)) | 0;
@@ -35492,7 +35493,7 @@ StepCheckBoot.add("app.js", (function () {
     if (row.fulls) bits.push('full solutions ' + row.fulls);
     if (row.flags.length) bits.push('flag: ' + hoFlagWords(row).join(', '));
     if (row.named) {
-      var nm = row.named, mv = function (id) { var m = (window.StepCheckMoves || []).filter(function (x) { return x.id === id; })[0]; return m ? m.name : id; };
+      var nm = row.named, mv = function (id) { var m = moveById(id); return m ? m.name : id; };
       bits.push('named it: matched ' + nm.match + ' / close ' + nm.close + ' / different ' + nm.different + ' / not sure ' + nm.notsure);
       (nm.pairs || []).forEach(function (pr) { bits.push('picked “' + (pr.picked ? skillNameEn(pr.picked) : 'a skill') + '” where the checker saw “' + (pr.move ? mv(pr.move) : skillNameEn(pr.seen)) + '”'); });
     }
@@ -36459,7 +36460,7 @@ StepCheckBoot.add("app.js", (function () {
     return head;
   }
   function rvMoveName(id) {
-    var m = id ? (window.StepCheckMoves || []).filter(function (x) { return x.id === id; })[0] : null;
+    var m = id ? moveById(id) : null;
     return m ? (lang === 'es' && m.es ? m.es : m.name) : '';
   }
   function rvDrawFeedback(box, run, v) {
@@ -36592,7 +36593,7 @@ StepCheckBoot.add("app.js", (function () {
   var SSN = { st: null, past: [], seed: 0, declined: false, opening: false, given: {}, keep: null, note: null, verdict: null, learn: null, rv: null, rvQs: null, rvDone: null, drawn: '', questDone: false, teacher: false, photoHid: false, unread: 1, engine: null };
   function ssReady() { return !!(SS && SSC && progReady() && gameReady()); }
   function ssView() { return SSN.st && SS ? SS.view(SSN.st) : null; }
-  function ssBankTopic() { return state.topic !== 'custom' && state.topic !== 'path' && state.topic !== 'which' && state.topic !== 'find' && state.topic !== 'regents'; }
+  function ssBankTopic() { return bankTopic() && state.topic !== 'regents'; }
   function ssHides(what) { var v = ssView(); return !!v && v.hide.indexOf(what) >= 0; }
   function ssOnSheet() { var v = ssView(); return !!v && v.phase === 'running' && !!v.problem && ssBankTopic() && state.problemId === v.problem.key; }
   function ssExitPending() { var v = ssView(); return !!v && v.hide.length > 0 && ssOnSheet(); }
@@ -37320,7 +37321,7 @@ StepCheckBoot.add("app.js", (function () {
     return state.inLoose && state.inLoose.key === k ? state.inLoose : (state.inLoose = fresh());
   }
   function inSampleOnSheet() {
-    var p = state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find' ? null : practice(state.problemId);
+    var p = bankTopic() ? practice(state.problemId) : null;
     if (!p || !p.sample || !state.sampleShown) return false;
     var a = state.lines.filter(function (x) { return String(x || '').trim(); }), b = p.sample;
     return a.length === b.length && a.every(function (x, i) { return sameRaw(x, b[i]); });
@@ -38942,7 +38943,7 @@ StepCheckBoot.add("app.js", (function () {
     el.appendChild(h('p', { text: xs.length ? xs.map(function (id) { return skillName(id) + ' (' + xl[id] + ')'; }).join(', ') : 'None yet this visit.' }));
     var log = tree.nextLog || {}, moves = Object.keys(log).sort(function (a, b) { return log[b] - log[a]; });
     el.appendChild(h('h4', { text: '“What’s next?” this visit, by move' }));
-    el.appendChild(h('p', { text: moves.length ? moves.map(function (m) { return (window.StepCheckMoves || []).filter(function (x) { return x.id === m; }).map(function (x) { return x.name; })[0] + ' × ' + log[m]; }).join('; ') : 'Not used yet this visit.' }));
+    el.appendChild(h('p', { text: moves.length ? moves.map(function (m) { return (moveById(m) || {}).name + ' × ' + log[m]; }).join('; ') : 'Not used yet this visit.' }));
     var hc = hoCard({ id: 'ho-card-tutor', full: true });
     if (hc) el.appendChild(hc);
     whichTutorRows(el);
@@ -39033,7 +39034,7 @@ StepCheckBoot.add("app.js", (function () {
     $('btn-add').addEventListener('click', function () { addCopiedLine(state.lines.length - 1); });
     $('btn-sample').addEventListener('click', function () {
       var p = practice(state.problemId);
-      if (!p || state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find') return;
+      if (!p || !bankTopic()) return;
       var mine = state.lines.filter(function (x) { return String(x).trim(); }).length && state.lines.join('\n').trim() !== p.sample.join('\n').trim()
         ? { key: problemKey(), lines: state.lines.slice(), sample: !!(state.attempt && state.attempt.sample) } : null;
       resetWork(p.sample, true);

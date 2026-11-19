@@ -347,7 +347,7 @@
     if (state.topic === 'path' && state.pathAttempt && state.pathAttempt.key === problemKey()) { state.attempt = state.pathAttempt; return; }
     if (state.topic === 'which' && WMS.attempt && WMS.attempt.key === problemKey()) { state.attempt = WMS.attempt; return; }
     state.attempt = {
-      key: problemKey(), problem: state.topic === 'regents' ? rgClassProblem() : state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find' ? 'custom' : state.problemId,
+      key: problemKey(), problem: state.topic === 'regents' ? rgClassProblem() : bankTopic() ? state.problemId : 'custom',
       counted: false, done: false, sample: false, mistakes: {}, sent: {}, reported: null, id: ++attemptSeq, flagged: 0, hintTop: 0,
       help: [], progressed: false
     };
@@ -537,6 +537,10 @@
     for (var i = 0; i < D.topics.length; i++) if (D.topics[i].id === id) return D.topics[i].label;
     return TOPIC_MORE[id] || id;
   }
+  // the open problem is a bank problem (practice(state.problemId) reads it): not "My own problem", the path, "Which move
+  // comes first?" or "Find the mistake". A "Regents practice" question with shown work counts (practice() answers it
+  // through rgBank); "Today's session" leaves it out by itself (ssBankTopic).
+  function bankTopic() { return state.topic !== 'custom' && state.topic !== 'path' && state.topic !== 'which' && state.topic !== 'find'; }
   function practice(id) {
     for (var i = 0; i < D.problems.length; i++) if (D.problems[i].id === id) return D.problems[i];
     return rgBank(id);   // "Regents practice": the question with shown work that is on the sheet now, else null
@@ -551,7 +555,7 @@
   }
   // The word problem being worked on, or null. Its story is shown; its target equation stays hidden.
   function wordProblem() {
-    var p = state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find' ? null : practice(state.problemId);
+    var p = bankTopic() ? practice(state.problemId) : null;
     return p && p.story ? p : null;
   }
   // Skill ids for the typed problem, from its shape; [] when not sure. Only the teacher view and the click record use them.
@@ -664,7 +668,7 @@
       note.appendChild(h('strong', { text: t('sample-a') }));
       note.appendChild(document.createTextNode(t('sample-b')));
     }
-    $('btn-sample').disabled = state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find';
+    $('btn-sample').disabled = !bankTopic();
     dataPlotRender();   // the plot a data problem names (Part 4, item 13)
     raProblem(!!(wp || text));   // "Read the problem aloud"
     rgProblemExtras();   // "Regents practice": a multi-step question's numbered tasks
@@ -1515,7 +1519,9 @@
     var mk = el.querySelector('.look-mark'); if (mk) mk.classList.add('next-mark');
     return el;
   }
-  function moveName(id) { var m = (window.StepCheckMoves || []).filter(function (x) { return x.id === id; })[0]; return m ? (lang === 'es' ? m.es : m.name) : id; }
+  // a move of data/moves.json by its id, or null
+  function moveById(id) { return (window.StepCheckMoves || []).filter(function (x) { return x.id === id; })[0] || null; }
+  function moveName(id) { var m = moveById(id); return m ? (lang === 'es' ? m.es : m.name) : id; }
   // a term whose jump on the number line is its number as written (a sign, digits, maybe a letter after them), not a
   // number worked out from it (3 × 4, 7²)
   function nlAsWritten(u) {
@@ -1819,7 +1825,7 @@
     if (level === 4) {
       var fromRaw = line.prevIndex >= 0 ? r.lines[line.prevIndex].raw : null, pl4 = null;
       try { pl4 = NX ? NX.plan(r.problem, fromRaw, { word: !!wordProblem() }) : null; } catch (e4) { pl4 = null; }
-      var mv4 = pl4 && pl4.ok ? (window.StepCheckMoves || []).filter(function (x) { return x.id === pl4.move; })[0] : null;
+      var mv4 = pl4 && pl4.ok ? moveById(pl4.move) : null;
       var from4 = lineLabel(line.prevIndex), note4 = t('guided-note', { n: r.firstWrong + 1 });
       if (mv4) return { level: 4, kind: 'guided', source: 'built-in', text: t('guided', { from: from4, move: moveName(mv4.id), desc: pl4.desc ? t('move-desc-' + pl4.desc) : lang === 'es' ? mv4.descriptionEs : mv4.description }), note: note4 };
       return { level: 4, kind: 'guided', source: 'built-in', text: t('guided-none', { from: from4 }), note: note4 };
@@ -1853,7 +1859,7 @@
   // The bank's own stored solution for the problem on the sheet (none for a typed or path problem), only when the
   // engine finishes it step by step; else null and level 5 says there is none.
   function solutionFor(r) {
-    if (state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find') return null;
+    if (!bankTopic()) return null;
     var pr = practice(state.problemId);
     if (!pr || !pr.solution || !pr.solution.length) return null;
     try {
@@ -2264,9 +2270,7 @@
     if (E.saved && !E.error) box.appendChild(h('p', { class: 'field-note', role: 'status', text: t('explain-saved') }));
     if (E.error) box.appendChild(h('p', { class: 'field-note', text: E.error }));
     if (E.feedback) {
-      box.appendChild(h('div', { class: 'explain-fb', 'data-verdict': E.feedback.verdict },
-        h('strong', { text: E.feedback.verdict === 'good' ? t('fb-good') : E.feedback.verdict === 'partly' ? t('fb-partly') : t('fb-not') }),
-        mathNodes(E.feedback.text, true)));
+      box.appendChild(aiVerdictBox(E.feedback));
     } else if (!AI.usable()) {
       box.appendChild(h('p', { class: 'field-note', text: t('explain-offline') }));
     }
@@ -2290,12 +2294,21 @@
       lang === 'es' ? 'The student may write in Spanish or English. Write the feedback in simple Spanish.' : null,
       'Reply with only JSON: {"verdict": "good" | "partly" | "not-quite", "feedback": "<1 or 2 short encouraging sentences at a grade 6 reading level; if it is not quite right, ask one question that helps them improve the reason>"}'
     ].filter(function (x) { return x !== null; }).join('\n');
+    askAiVerdict(prompt, E, function () { E.busy = false; renderFeedback(); });
+  }
+  // the AI's verdict on a student's own words (the explanation of a step, the explore panel's reason): only feedback,
+  // never a status. holder gets { feedback: { verdict, text } } or an error sentence; done() runs either way.
+  function askAiVerdict(prompt, holder, done) {
     AI.json(prompt, { task: 'explain', modelTier: 'quick', cache: false }).then(function (res) {
       var v = res && ['good', 'partly', 'not-quite'].indexOf(res.verdict) >= 0 ? res.verdict : 'partly';
       var fbText = res && typeof res.feedback === 'string' ? res.feedback.trim().slice(0, 400) : '';
-      E.feedback = fbText ? { verdict: v, text: fbText } : null;
-      if (!fbText) E.error = t('ai-invalid');
-    }, function (e) { E.error = aiErrorText(e); }).then(function () { E.busy = false; renderFeedback(); });
+      holder.feedback = fbText ? { verdict: v, text: fbText } : null;
+      if (!fbText) holder.error = t('ai-invalid');
+    }, function (e) { holder.error = aiErrorText(e); }).then(done);
+  }
+  function aiVerdictWord(verdict) { return verdict === 'good' ? t('fb-good') : verdict === 'partly' ? t('fb-partly') : t('fb-not'); }
+  function aiVerdictBox(fb) {
+    return h('div', { class: 'explain-fb', 'data-verdict': fb.verdict }, h('strong', { text: aiVerdictWord(fb.verdict) }), mathNodes(fb.text, true));
   }
 
   function nextProblem() {
@@ -3420,8 +3433,7 @@
     }
     if (O.error) box.appendChild(h('p', { class: 'field-note', text: O.error }));
     if (O.feedback) {
-      box.appendChild(h('div', { class: 'explain-fb', 'data-verdict': O.feedback.verdict },
-        h('strong', { text: O.feedback.verdict === 'good' ? t('fb-good') : O.feedback.verdict === 'partly' ? t('fb-partly') : t('fb-not') }), mathNodes(O.feedback.text, true)));
+      box.appendChild(aiVerdictBox(O.feedback));
     } else if (!AI.usable()) box.appendChild(h('p', { class: 'field-note', text: t('explain-offline') }));
     return box;
   }
@@ -3442,16 +3454,11 @@
       lang === 'es' ? 'The student may write in Spanish or English. Write the feedback in simple Spanish.' : null,
       'Reply with only JSON: {"verdict": "good" | "partly" | "not-quite", "feedback": "<1 or 2 short, kind sentences at a grade 6 reading level; never say wrong or incorrect; if it is not quite right, ask one question that helps them improve the reason>"}'
     ].filter(function (x) { return x !== null; }).join('\n');
-    AI.json(prompt, { task: 'explain', modelTier: 'quick', cache: false }).then(function (res) {
-      var v = res && ['good', 'partly', 'not-quite'].indexOf(res.verdict) >= 0 ? res.verdict : 'partly';
-      var fbText = res && typeof res.feedback === 'string' ? res.feedback.trim().slice(0, 400) : '';
-      O.feedback = fbText ? { verdict: v, text: fbText } : null;
-      if (!fbText) O.error = t('ai-invalid');
-    }, function (e) { O.error = aiErrorText(e); }).then(function () {
+    askAiVerdict(prompt, O, function () {
       O.busy = false;
       if (X.ui.own !== O) return;
       renderExplore(null);
-      setStatus(O.feedback ? (O.feedback.verdict === 'good' ? t('fb-good') : O.feedback.verdict === 'partly' ? t('fb-partly') : t('fb-not')) + O.feedback.text : O.error);
+      setStatus(O.feedback ? aiVerdictWord(O.feedback.verdict) + O.feedback.text : O.error);
     });
   }
 
@@ -4132,7 +4139,7 @@
   }
   // "range" is the data meaning in a data problem (the engine reads it as one, or its skill is a statistics skill)
   function glData(text, skills) { return !!(glReady() && text && GL.dataProblem(glRead(String(text)), glUnits(skills))); }
-  function glBankProblem() { return state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find' ? null : practice(state.problemId); }
+  function glBankProblem() { return bankTopic() ? practice(state.problemId) : null; }
   function glMainData() { var p = glBankProblem(); return glData(problemText(), p ? p.skills : null); }
   // every problem open right now: the one on the Practice tab (or the "Find the mistake" round), a warm-up question,
   // the check-up's question or card, an unlock question. An example shows only when it is safe next to all of them, so
@@ -4398,7 +4405,7 @@
   // a problem's key in the record: its practice id (a mixed problem's bank id too), or a short hash of a typed or made
   // problem (never its text)
   function progressKey() {
-    if (state.topic !== 'custom' && state.topic !== 'path' && state.topic !== 'which' && state.topic !== 'find') return state.problemId;
+    if (bankTopic()) return state.problemId;
     // a mixed problem of "Which move comes first?" is a bank problem: its bank id, so one equation never counts twice
     if (state.topic === 'which' && WMS.cur && WMS.cur.id) return WMS.cur.id;
     var text = S.normalize(problemText(), { keepVerb: true }), hsh = 5381;   // the verb stays: "Factor" and "Simplify" of one expression are two problems
@@ -5768,7 +5775,7 @@
     if (row.flags.length) bits.push('flag: ' + hoFlagWords(row).join(', '));
     // naming the skills (Part B): "Named it: matched / close / different / not sure", and each different pick
     if (row.named) {
-      var nm = row.named, mv = function (id) { var m = (window.StepCheckMoves || []).filter(function (x) { return x.id === id; })[0]; return m ? m.name : id; };
+      var nm = row.named, mv = function (id) { var m = moveById(id); return m ? m.name : id; };
       bits.push('named it: matched ' + nm.match + ' / close ' + nm.close + ' / different ' + nm.different + ' / not sure ' + nm.notsure);
       (nm.pairs || []).forEach(function (pr) { bits.push('picked “' + (pr.picked ? skillNameEn(pr.picked) : 'a skill') + '” where the checker saw “' + (pr.move ? mv(pr.move) : skillNameEn(pr.seen)) + '”'); });
     }
@@ -6907,7 +6914,7 @@
     return head;
   }
   function rvMoveName(id) {
-    var m = id ? (window.StepCheckMoves || []).filter(function (x) { return x.id === id; })[0] : null;
+    var m = id ? moveById(id) : null;
     return m ? (lang === 'es' && m.es ? m.es : m.name) : '';
   }
   function rvDrawFeedback(box, run, v) {
@@ -7101,7 +7108,7 @@
   var SSN = { st: null, past: [], seed: 0, declined: false, opening: false, given: {}, keep: null, note: null, verdict: null, learn: null, rv: null, rvQs: null, rvDone: null, drawn: '', questDone: false, teacher: false, photoHid: false, unread: 1, engine: null };
   function ssReady() { return !!(SS && SSC && progReady() && gameReady()); }
   function ssView() { return SSN.st && SS ? SS.view(SSN.st) : null; }
-  function ssBankTopic() { return state.topic !== 'custom' && state.topic !== 'path' && state.topic !== 'which' && state.topic !== 'find' && state.topic !== 'regents'; }   // (a "Regents practice" question is never a session problem)
+  function ssBankTopic() { return bankTopic() && state.topic !== 'regents'; }   // (a "Regents practice" question is never a session problem)
   // what the page takes away until the first Check of "One more on your own" (empty at every other moment)
   function ssHides(what) { var v = ssView(); return !!v && v.hide.indexOf(what) >= 0; }
   // the session's current problem is the one on the sheet
@@ -7985,7 +7992,7 @@
   }
   // the untouched sample work the page put on the sheet: its planted pick is not the student's own
   function inSampleOnSheet() {
-    var p = state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find' ? null : practice(state.problemId);
+    var p = bankTopic() ? practice(state.problemId) : null;
     if (!p || !p.sample || !state.sampleShown) return false;
     var a = state.lines.filter(function (x) { return String(x || '').trim(); }), b = p.sample;
     return a.length === b.length && a.every(function (x, i) { return sameRaw(x, b[i]); });
@@ -9828,7 +9835,7 @@
     el.appendChild(h('p', { text: xs.length ? xs.map(function (id) { return skillName(id) + ' (' + xl[id] + ')'; }).join(', ') : 'None yet this visit.' }));
     var log = tree.nextLog || {}, moves = Object.keys(log).sort(function (a, b) { return log[b] - log[a]; });
     el.appendChild(h('h4', { text: '“What’s next?” this visit, by move' }));
-    el.appendChild(h('p', { text: moves.length ? moves.map(function (m) { return (window.StepCheckMoves || []).filter(function (x) { return x.id === m; }).map(function (x) { return x.name; })[0] + ' × ' + log[m]; }).join('; ') : 'Not used yet this visit.' }));
+    el.appendChild(h('p', { text: moves.length ? moves.map(function (m) { return (moveById(m) || {}).name + ' × ' + log[m]; }).join('; ') : 'Not used yet this visit.' }));
     var hc = hoCard({ id: 'ho-card-tutor', full: true });   // the teacher hand-off card with every row open (behind "Show your teacher" the same rows sit under Details)
     if (hc) el.appendChild(hc);
     whichTutorRows(el);
@@ -9927,7 +9934,7 @@
     $('btn-add').addEventListener('click', function () { addCopiedLine(state.lines.length - 1); });
     $('btn-sample').addEventListener('click', function () {
       var p = practice(state.problemId);
-      if (!p || state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find') return;
+      if (!p || !bankTopic()) return;
       var mine = state.lines.filter(function (x) { return String(x).trim(); }).length && state.lines.join('\n').trim() !== p.sample.join('\n').trim()
         ? { key: problemKey(), lines: state.lines.slice(), sample: !!(state.attempt && state.attempt.sample) } : null;
       resetWork(p.sample, true);
