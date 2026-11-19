@@ -2881,6 +2881,8 @@
       'problem-data-bins': 'Estos intervalos se superponen, así que un valor podría ir en dos barras. Usa intervalos como 0–10, 10–20, 20–30.',
       'problem-data-config': 'Esta página no puede revisar problemas de datos.',
       'err-data-line': 'Escribe una línea como mediana = 8, o un cálculo como 3 + 5 = 8.',
+      'dl-why-mean': 'La línea {n} da una media que no corresponde a los datos. Suma todos los valores y divide entre cuántos valores hay.',
+      'dl-why-median': 'La línea {n} da una mediana que no corresponde a los datos. Busca el centro de los valores ordenados, y si dos comparten el centro, usa el número que está a mitad entre ellos.',
       'dl-why-center': 'La línea {n} da un centro que no corresponde a los datos. Ordena los valores y vuelve a calcularlo.',
       'dl-why-spread': 'La línea {n} da un valor que no corresponde a los datos ordenados. Revisa qué valores usaste.',
       'dl-why-sd': 'La línea {n} da una desviación estándar que no corresponde a los datos. Revisa cuál pide el problema, y cada paso.',

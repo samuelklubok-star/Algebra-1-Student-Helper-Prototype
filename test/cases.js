@@ -1612,6 +1612,9 @@ module.exports = {
     { id: 'RV136', group: 'parsing', note: 'the copied problem with "Solve:" and a word after it', problem: 'Solve 3x - 7 = 11', lines: ['Solve: 3x - 7 = 11', '3x = 18', 'x = 6'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV137', group: 'parsing', note: 'the Spanish verb on a copied problem is read the same way', problem: 'Resuelve 2(x + 3) = 14', lines: ['Resuelve 2(x + 3) = 14', '2x + 6 = 14', '2x = 8', 'x = 4'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV138', group: 'parsing', note: 'a unit word after the answer keeps the plain words message', problem: 'Solve 2x = 8', lines: ['x = 4 units'], expect: { firstWrong: -1, firstUnreadable: 0, state: 'unreadable', lineMessageKey: 'err-word' } },
+    { id: 'RV139', group: 'data', note: 'a mean divided by the wrong count gets the mean sentence, not "put in order"', problem: 'Find the mean of 7, 3, 9, 4, 6', lines: ['(7 + 3 + 9 + 4 + 6)/4'], expect: { firstWrong: 0, state: 'wrong', wrongMessageKey: 'dl-why-mean' } },
+    { id: 'RV140', group: 'data', note: 'one middle of an even sorted list gets the median sentence (two share the middle)', problem: 'Find the median of 8, 2, 5, 11', lines: ['2, 5, 8, 11', 'median = 5'], expect: { firstWrong: 1, state: 'wrong', wrongMessageKey: 'dl-why-median' } },
+    { id: 'RV141', group: 'data', note: 'the middle of the unsorted list keeps the "put the values in order" sentence', problem: 'Find the median of 9, 1, 7, 4, 2', lines: ['median = 7'], expect: { firstWrong: 0, state: 'wrong', wrongMessageKey: 'dl-why-center', tags: ['median-unsorted'] } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).

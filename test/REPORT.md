@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1447
-  First wrong step found in the right place: 1447/1447 (100%)
-  Finished / unfinished state correct: 1447/1447 (100%)
-  Mistake type detected (where specified): 465/465 (100%)
-  Cases fully passing: 1447/1447 (100%)
+Step cases: 1450
+  First wrong step found in the right place: 1450/1450 (100%)
+  Finished / unfinished state correct: 1450/1450 (100%)
+  Mistake type detected (where specified): 466/466 (100%)
+  Cases fully passing: 1450/1450 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1471,6 +1471,9 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV136 | parsing | the copied problem with "Solve:" and a word after it | none | none (complete) |  | pass |
 | RV137 | parsing | the Spanish verb on a copied problem is read the same way | none | none (complete) |  | pass |
 | RV138 | parsing | a unit word after the answer keeps the plain words message | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| RV139 | data | a mean divided by the wrong count gets the mean sentence, not "put in order" | line 1 | line 1 (wrong) | data-value | pass |
+| RV140 | data | one middle of an even sorted list gets the median sentence (two share the middle) | line 2 | line 2 (wrong) | data-value | pass |
+| RV141 | data | the middle of the unsorted list keeps the "put the values in order" sentence | line 1 | line 1 (wrong) | median-unsorted, data-value | pass |
 
 ## Answer-leak guard
 

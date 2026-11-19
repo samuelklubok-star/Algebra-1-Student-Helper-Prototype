@@ -7436,6 +7436,8 @@
   MESSAGES['problem-data-config'] ='This page can’t check data problems.';
   MESSAGES['err-data-line'] = 'Write a line like median = 8, or a calculation like 3 + 5 = 8.';
   MESSAGES['dl-why-center'] = 'Line {n} gives a center that does not fit the data. Put the values in order and work it out again.';
+  MESSAGES['dl-why-mean'] = 'Line {n} gives a mean that does not fit the data. Add every value, then divide by how many values there are.';
+  MESSAGES['dl-why-median'] = 'Line {n} gives a median that does not fit the data. Find the middle of the values in order, and if two share the middle, use the number halfway between them.';
   MESSAGES['dl-why-spread'] = 'Line {n} gives a value that does not fit the ordered data. Check which values you used.';
   MESSAGES['dl-why-sd'] = 'Line {n} gives a standard deviation that does not fit the data. Check which one the problem asks for, and each step.';
   MESSAGES['dl-why-r'] = 'Line {n} gives an r that does not fit the points. Check how you entered the points.';
@@ -7923,6 +7925,12 @@
     if (label === 'count') return asks.indexOf('count') >= 0 ? 'count' : null;
     return asks.indexOf(label) >= 0 ? label : null;
   }
+  // the sentence for a center that does not fit: order matters for a median read off the unsorted list and for a mode
+  function dlWhyKey(stat, tags) {
+    if (stat === 'mean') return 'dl-why-mean';
+    if (stat === 'median' && (tags || []).indexOf('median-unsorted') < 0) return 'dl-why-median';
+    return 'dl-why-' + (DL_GROUP[stat] || 'value');
+  }
   var DL_GROUP = { mean: 'center', median: 'center', mode: 'center', range: 'spread', min: 'spread', max: 'spread', q1: 'spread', q3: 'spread', iqr: 'spread', s: 'sd', sigma: 'sd', sd: 'sd', svar: 'sd', pvar: 'sd', var: 'sd', r: 'r', count: 'count' };
   // the named slips for a value w given for a statistic
   function dlSlips(P, stat, w) {
@@ -7971,7 +7979,7 @@
       if (c.links && !chainTrue(c.links, c.rels)) return wrong('false-arithmetic', null, []);
     }
     if (c.type === 'label') {
-      var ask = dlAskOf(P, c.label), group = DL_GROUP[c.label] || 'value';
+      var ask = dlAskOf(P, c.label);
       if (c.label === 'mode') {
         var got = c.none ? [] : c.set ? c.set : [c.links[c.links.length - 1].value];
         if (!c.none && !c.set && c.links.length > 1) got = [c.links[c.links.length - 1].value];
@@ -8004,7 +8012,7 @@
       var tags = dlSlips(P, c.label === 'sd' ? (ask || 's') : c.label, lk.value);
       // a named slip (the other standard deviation, say) wins over "rounded to another place"
       if (rounding && !tags.length) return wrong('rounding', null, ['rounding-place']);
-      return wrong('data-value', 'dl-why-' + group, tags);
+      return wrong('data-value', dlWhyKey(c.label, tags), tags);
     }
     if (c.type === 'list' || c.type === 'half') {
       if (!D.values) return wrong('data-list', 'dl-why-list', []);
@@ -8076,7 +8084,8 @@
     // the number of values is on the way to a mean as a bare number, not as the end of a calculation ("20 / 5 = 4")
     if (c.type === 'chain') sup = sup.filter(function (v) { return !near(v, D.n, 1e-9) || near(v, st.sum, 1e-9); });
     for (i = 0; i < sup.length; i++) if (near(w.value, sup[i], 1e-9)) return res;
-    return wrong('data-value', single ? 'dl-why-' + (DL_GROUP[single] || 'value') : 'dl-why-value', single ? dlSlips(P, single, w.value) : []);
+    var stags = single ? dlSlips(P, single, w.value) : [];
+    return wrong('data-value', single ? dlWhyKey(single, stags) : 'dl-why-value', stags);
   }
   function checkData(P, lineTexts) {
     var D = P.data, lines = [], firstWrong = -1, firstUnreadable = -1, lastOkIndex = -1, stopped = false, nonEmpty = 0, lastIdx = -1, i;
