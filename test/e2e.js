@@ -7162,6 +7162,28 @@ async function fixes2026Students(browser) {
     ok('fix 4b-9: unlock: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 1d-8: "Load sample work" over the student's own lines keeps them: "Bring back my lines" puts them back
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const lines = () => page.$$eval('#lines input[id^="line-"]', (els) => els.map((e) => e.value));
+    await page.click('#btn-clear');
+    const mine = ['2x + 6 = 14', '2x = 8', 'x = 4'];
+    for (let i = 0; i < mine.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, mine[i]); }
+    await page.click('#btn-sample');
+    const after = await lines(), shown = await page.isVisible('#btn-sample-undo'), note = await text(page, '#sample-undo-note');
+    ok('fix 1d-8: "Load sample work" over typed lines shows the sample and "Bring back my lines" with a note that says why',
+      after.join('|') !== mine.join('|') && shown && note === 'The sample took the place of your lines.', JSON.stringify({ after, shown, note }));
+    await page.focus('#btn-sample-undo');
+    await page.keyboard.press('Enter');
+    ok('fix 1d-8: "Bring back my lines" (by keyboard) puts the typed lines back and goes away', (await lines()).join('|') === mine.join('|') && !(await page.isVisible('#btn-sample-undo')), JSON.stringify(await lines()));
+    await page.click('#btn-sample');
+    await page.click('#btn-clear');
+    ok('fix 1d-8: Clear (or a new problem) takes the offer away', !(await page.isVisible('#btn-sample-undo')));
+    await page.click('#btn-sample');
+    ok('fix 1d-8: loading the sample over an empty sheet offers nothing to bring back', !(await page.isVisible('#btn-sample-undo')));
+    ok('fix 1d-8: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // content: one block per fix of the "content" group (E2E_ONLY=fixes-content runs it alone)

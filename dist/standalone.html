@@ -1873,6 +1873,10 @@ html:has(.te-page) { scrollbar-gutter: stable; }
         <button type="button" class="btn btn--quiet" id="btn-clear" data-i18n="btn-clear">Clear</button>
       </div>
     </div>
+    <div class="sample-undo" id="sample-undo" hidden>
+      <p class="field-note" id="sample-undo-note" role="status"></p>
+      <button type="button" class="btn btn--quiet" id="btn-sample-undo" data-i18n="btn-sample-undo">Bring back my lines</button>
+    </div>
     <p class="problem-line" id="problem-line"></p>
     <div class="rg-tasks" id="rg-tasks" hidden></div>
     <div class="speak-area" id="speak-area" hidden>
@@ -13497,7 +13501,8 @@ StepCheckBoot.add("strings.js", (function () {
     'lang-switch': 'Español', 'lang-switch-aria': 'Cambiar a español',
     'step1': 'Pick a problem', 'step2': 'Show your work', 'step3': 'Feedback',
     'aria-topics': 'Topics', 'aria-steps': 'Your steps', 'aria-keys': 'Insert a math symbol',
-    'btn-sample': 'Load sample work', 'btn-clear': 'Clear', 'btn-add': '+ Add a line',
+    'btn-sample': 'Load sample work', 'btn-clear': 'Clear',
+    'btn-sample-undo': 'Bring back my lines', 'sample-undo-note': 'The sample took the place of your lines.', 'btn-add': '+ Add a line',
     'photo-label': 'Take or upload a photo of your work', 'btn-read': 'Read my work', 'btn-stop': 'Stop', 'btn-undo': 'Undo',
     'photo-alt': 'Your photo', 'photo-privacy': 'Use practice work only. Leave names and personal details out of the photo.',
     'btn-check': 'Check my work', 'check-hint': 'Press Enter for a new line.',
@@ -14734,7 +14739,8 @@ StepCheckBoot.add("strings.js", (function () {
     'lang-switch': 'English', 'lang-switch-aria': 'Switch to English',
     'step1': 'Elige un problema', 'step2': 'Muestra tu trabajo', 'step3': 'Comentarios',
     'aria-topics': 'Temas', 'aria-steps': 'Tus pasos', 'aria-keys': 'Insertar un símbolo matemático',
-    'btn-sample': 'Ver un ejemplo', 'btn-clear': 'Borrar', 'btn-add': '+ Agregar una línea',
+    'btn-sample': 'Ver un ejemplo', 'btn-clear': 'Borrar',
+    'btn-sample-undo': 'Recuperar mis líneas', 'sample-undo-note': 'El ejemplo tomó el lugar de tus líneas.', 'btn-add': '+ Agregar una línea',
     'photo-label': 'Toma o sube una foto de tu trabajo', 'btn-read': 'Leer mi trabajo', 'btn-stop': 'Parar', 'btn-undo': 'Deshacer',
     'photo-alt': 'Tu foto', 'photo-privacy': 'Usa solo trabajo de práctica. No pongas nombres ni datos personales en la foto.',
     'btn-check': 'Revisar mi trabajo', 'check-hint': 'Presiona Enter para una línea nueva.',
@@ -29717,6 +29723,7 @@ StepCheckBoot.add("app.js", (function () {
     fromModel: {},
     prefilled: {},
     undoLines: null,
+    sampleUndo: null,
     hint: null,
     look: null, lookSpan: null, after: {}, edited: false, warm: null,
     next: null, copied: {}, keysOpen: false,
@@ -29841,6 +29848,21 @@ StepCheckBoot.add("app.js", (function () {
     nextIdleArm();
     exploreClose(true);
     nmOnReset();
+    sampleUndoShow(null);
+  }
+  function sampleUndoShow(saved) {
+    state.sampleUndo = saved;
+    var box = $('sample-undo'), note = $('sample-undo-note');
+    if (!box) return;
+    box.hidden = !saved;
+    if (note) note.textContent = saved ? t('sample-undo-note') : '';
+  }
+  function sampleUndo() {
+    var u = state.sampleUndo;
+    if (!u || u.key !== problemKey()) { sampleUndoShow(null); return; }
+    resetWork(u.lines);
+    state.attempt.sample = u.sample;
+    renderAll(state.lines.length - 1);
   }
 
   function selectTopic(id) {
@@ -37522,9 +37544,13 @@ StepCheckBoot.add("app.js", (function () {
     $('btn-sample').addEventListener('click', function () {
       var p = practice(state.problemId);
       if (!p || state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find') return;
+      var mine = state.lines.filter(function (x) { return String(x).trim(); }).length && state.lines.join('\n').trim() !== p.sample.join('\n').trim()
+        ? { key: problemKey(), lines: state.lines.slice(), sample: !!(state.attempt && state.attempt.sample) } : null;
       resetWork(p.sample, true);
       renderAll();
+      if (mine) sampleUndoShow(mine);
     });
+    $('btn-sample-undo').addEventListener('click', sampleUndo);
     $('btn-clear').addEventListener('click', function () { resetWork(['']); renderAll(0); });
     $('photo-input').addEventListener('change', onPhotoChosen);
     $('btn-read').addEventListener('click', readPhoto);

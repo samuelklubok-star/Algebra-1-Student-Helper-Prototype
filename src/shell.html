@@ -55,6 +55,12 @@
         <button type="button" class="btn btn--quiet" id="btn-clear" data-i18n="btn-clear">Clear</button>
       </div>
     </div>
+    <!-- after "Load sample work" took the place of lines the student typed: those lines wait in memory until the next
+         new work (src/app.js, sampleUndo) and this puts them back -->
+    <div class="sample-undo" id="sample-undo" hidden>
+      <p class="field-note" id="sample-undo-note" role="status"></p>
+      <button type="button" class="btn btn--quiet" id="btn-sample-undo" data-i18n="btn-sample-undo">Bring back my lines</button>
+    </div>
     <p class="problem-line" id="problem-line"></p>
     <!-- a Regents practice item's numbered tasks ("What to do"), under its story -->
     <div class="rg-tasks" id="rg-tasks" hidden></div>

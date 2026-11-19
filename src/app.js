@@ -450,6 +450,7 @@
     fromModel: {},      // lines the pictures wrote ({ index: true }): the "Written with the pictures" badge
     prefilled: {},      // lines the practice path filled in for a Finish problem ({ index: true }): the "Done for you" badge
     undoLines: null,
+    sampleUndo: null,   // the lines "Load sample work" took the place of: { key, lines, sample } (memory only)
     hint: null,         // the coach box: hint items, and the picture card for a like-terms slip (hint.picture, V3)
     // small steps, part 1, section 1: the flagged spot and its tries (look), where each marked line went wrong
     // (lookSpan for the first flagged line, after[i] for a later line that doesn't follow the one before it), an
@@ -594,6 +595,23 @@
     nextIdleArm();
     exploreClose(true);
     nmOnReset();   // naming the skills of other work ends (Part B)
+    sampleUndoShow(null);   // lines put away for the sample go with the work too
+  }
+  // "Load sample work" over lines the student typed keeps those lines (memory only, never stored or sent) until the next
+  // new work, with one note and "Bring back my lines"
+  function sampleUndoShow(saved) {
+    state.sampleUndo = saved;
+    var box = $('sample-undo'), note = $('sample-undo-note');
+    if (!box) return;
+    box.hidden = !saved;
+    if (note) note.textContent = saved ? t('sample-undo-note') : '';
+  }
+  function sampleUndo() {
+    var u = state.sampleUndo;
+    if (!u || u.key !== problemKey()) { sampleUndoShow(null); return; }
+    resetWork(u.lines);
+    state.attempt.sample = u.sample;
+    renderAll(state.lines.length - 1);
   }
 
   function selectTopic(id) {
@@ -9472,9 +9490,13 @@
     $('btn-sample').addEventListener('click', function () {
       var p = practice(state.problemId);
       if (!p || state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find') return;
+      var mine = state.lines.filter(function (x) { return String(x).trim(); }).length && state.lines.join('\n').trim() !== p.sample.join('\n').trim()
+        ? { key: problemKey(), lines: state.lines.slice(), sample: !!(state.attempt && state.attempt.sample) } : null;
       resetWork(p.sample, true);
       renderAll();
+      if (mine) sampleUndoShow(mine);
     });
+    $('btn-sample-undo').addEventListener('click', sampleUndo);
     $('btn-clear').addEventListener('click', function () { resetWork(['']); renderAll(0); });
     $('photo-input').addEventListener('change', onPhotoChosen);
     $('btn-read').addEventListener('click', readPhoto);
