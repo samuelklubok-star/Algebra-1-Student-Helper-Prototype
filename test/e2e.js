@@ -7280,6 +7280,37 @@ async function fixes2026Teachers(browser) {
     ok('12-18 (' + vp.width + ' px): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 12-6: the teacher view names problems, topics and skills in plain words (no "expr-13", "linear", kind or tag ids)
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.check('#teacher-toggle');
+    const topic0 = await page.evaluate(() => { const dt = Array.from(document.querySelectorAll('#teacher dt')).filter((x) => x.textContent === 'Topic')[0]; return dt ? dt.nextElementSibling.textContent : null; });
+    ok('12-6: the opening sample\'s Topic row is the tab\'s name ("Equations"), not "linear"', topic0 === 'Equations', String(topic0));
+    await page.uncheck('#teacher-toggle');
+    await pickProblem(page, '3x + 5 − x + 2');
+    await page.click('#btn-sample');
+    await page.click('#btn-check');
+    await tryAgain(page);
+    await page.click('#btn-pm-hint');
+    await page.waitForSelector('text=Hint 1');
+    await page.fill('#line-1', '2x + 7');
+    await page.click('#btn-check');
+    await page.check('#teacher-toggle');
+    const tv = await page.evaluate(() => {
+      const el = document.getElementById('teacher'), dt = Array.from(el.querySelectorAll('dt')).filter((x) => x.textContent === 'Topic')[0];
+      const tables = Array.from(el.querySelectorAll('table'));
+      return { text: el.textContent, topic: dt ? dt.nextElementSibling.textContent : null, heads: tables.map((t) => Array.from(t.querySelectorAll('th')).map((x) => x.textContent).join('|')),
+        rows: tables.map((t) => Array.from(t.querySelectorAll('tbody tr')).map((r) => Array.from(r.cells).map((c) => c.textContent).join(' | '))) };
+    });
+    const ck = tv.rows[1] || [];
+    ok('12-6: after expr-13 the Topic row is "Simplify & factor"', tv.topic === 'Simplify & factor', String(tv.topic));
+    ok('12-6: "Pictures for mistakes" names the problem by its words and the picture plainly (no id, kind or tag)',
+      tv.text.includes('Simplify 3x + 5 − x + 2, line 2: term groups picture; asked for a hint after it: yes; fixed on the next check: yes') && !/expr-\d/.test(tv.text) && !/\btag \w/.test(tv.text), tv.text.slice(tv.text.indexOf('Pictures for mistakes'), tv.text.indexOf('Pictures for mistakes') + 300));
+    ok('12-6: the lines table\'s column is "The line works out to", not "Checker reads it as"', tv.heads[0] === '#|Line|Status|The line works out to|Notes', tv.heads[0]);
+    ok('12-6: "Did it click?" rows name the problem by its words and the skills by name', ck.some((r) => r.indexOf('Simplify 3x + 5 − x + 2 | practice') >= 0 && r.indexOf('Combine like terms') >= 0) && !ck.some((r) => /found-/.test(r)), JSON.stringify(ck));
+    ok('12-6: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // errors: one block per fix of the "errors" group (E2E_ONLY=fixes-errors runs it alone)
@@ -9265,10 +9296,9 @@ let browser;
     const tv = await text(page, '#teacher');
     ok('pm: the teacher view lists the cards (which picture, a hint asked after it, fixed on the next check) and flags two hints asked right after a picture',
       tv.includes('Picture for the mistakenone') && tv.includes('Pictures for mistakes') &&
-      tv.includes('expr-13, line 2: term groups (unlike-number, tag combined-unlike); asked for a hint after it: yes; fixed on the next check: not yet') &&
-      // 10x and 8x have no engine clue (the coefficient sum doesn't match), so the chooser read the terms: tag "kinds"
-      tv.includes('expr-13, line 2: term groups (unlike-number, tag kinds); asked for a hint after it: yes; fixed on the next check: not yet') &&
-      tv.includes('expr-13, line 2: term groups (unlike-number, tag kinds); asked for a hint after it: no; fixed on the next check: yes') &&
+      // 12-6: the rows name the problem by its words and the picture plainly (the kind and tag ids are gone)
+      tv.split('Simplify 3x + 5 − x + 2, line 2: term groups picture; asked for a hint after it: yes; fixed on the next check: not yet').length === 3 &&
+      tv.includes('Simplify 3x + 5 − x + 2, line 2: term groups picture; asked for a hint after it: no; fixed on the next check: yes') &&
       tv.includes('Trouble this visit: asked for a hint right after the picture on 2 cards.') && tv.includes('Kept in this page only'), tv.slice(tv.indexOf('Pictures for mistakes'), tv.indexOf('Pictures for mistakes') + 600));
     await page.uncheck('#teacher-toggle');
     ok('pm: no page errors (term groups)', errors.length === 0, errors.join(' | '));
@@ -9333,7 +9363,7 @@ let browser;
     ok('pm: the next check shows no confirmation again', !v.fixed && !v.card && v.text.includes('So far, so good'), v.text);
     await page.check('#teacher-toggle');
     const tv = await text(page, '#teacher');
-    ok('pm: the teacher view row: the flip was pressed, no hint asked, fixed on the next check', tv.includes('custom, line 1: algebra tiles (group-sign, tag distribute-negative); pressed the flip: yes; asked for a hint after it: no; fixed on the next check: yes'), tv.slice(tv.indexOf('Pictures for mistakes'), tv.indexOf('Pictures for mistakes') + 300));
+    ok('pm: the teacher view row: the flip was pressed, no hint asked, fixed on the next check', tv.includes('their own problem, line 1: algebra tiles picture; pressed the flip: yes; asked for a hint after it: no; fixed on the next check: yes'), tv.slice(tv.indexOf('Pictures for mistakes'), tv.indexOf('Pictures for mistakes') + 300));
     await page.uncheck('#teacher-toggle');
     // expr-15: x² and x merged → the shapes, one per written term; expr-14: a sign slip → the number line with no end
     await sampleCheck(page, '4x − 2 + x² − x + 3x²');
@@ -9822,7 +9852,7 @@ let browser;
     ok('fixes: a hint On your own still counts after a trip to another tab: back to Finish', v.msg === 'Good effort. Let’s do the next one with a little help.', v.msg);
     await page.check('#teacher-toggle');
     // the path rows only (the Simplify tab's first problem, expr-1, has its own row)
-    const rows = await page.$$eval('#teacher table', (ts) => ts.length > 1 ? Array.from(ts[1].querySelectorAll('tbody tr')).filter((r) => r.cells[1].textContent === 'path').length : 0);
+    const rows = await page.$$eval('#teacher table', (ts) => ts.length > 1 ? Array.from(ts[1].querySelectorAll('tbody tr')).filter((r) => r.cells[1].textContent === 'Like terms practice').length : 0);
     ok('fixes: the trip to another tab adds no path row to "Did it click?" (Watch, Finish, On your own, Finish)', rows === 4, String(rows));
     await page.uncheck('#teacher-toggle');
     // a new visit for the why question

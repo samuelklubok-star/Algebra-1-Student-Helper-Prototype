@@ -481,6 +481,22 @@
     undoSample: false
   };
 
+  // the teacher view (English) names a problem by its words, never its id: a bank problem's text (a story's title, a
+  // meaning question without its markup), "their own problem" or "Like terms practice"; a topic by its tab's name
+  function teacherProblemName(id) {
+    if (id === 'custom') return 'their own problem';
+    if (id === 'path') return 'Like terms practice';
+    var p = practice(id);
+    if (!p) return String(id);
+    if (p.title) return p.title;
+    return inIsText(p.text) ? inPlainText(S.analyzeProblem(p.text)) : p.text;
+  }
+  var TOPIC_MORE = { factoring: 'Simplify & factor', function: 'Functions', graph: 'Graphs', interpret: 'What it means (pick a meaning)',
+    literal: 'Formulas (solve for a letter)', statistics: 'Data and statistics' };
+  function teacherTopicName(id) {
+    for (var i = 0; i < D.topics.length; i++) if (D.topics[i].id === id) return D.topics[i].label;
+    return TOPIC_MORE[id] || id;
+  }
   function practice(id) {
     for (var i = 0; i < D.problems.length; i++) if (D.problems[i].id === id) return D.problems[i];
     return rgBank(id);   // "Regents practice": the question with shown work that is on the sheet now, else null
@@ -2155,7 +2171,7 @@
     if (inIsText(problemText())) row(wordProblem() ? 'Question (hidden from the student)' : 'Problem', inPlainText(S.analyzeProblem(problemText())));   // a meaning question: no markup
     else row(wordProblem() ? 'Equation (hidden from the student)' : 'Problem', problemText() || '(none)');
     if (P && P.ok) {
-      row('Topic', P.topic);
+      row('Topic', teacherTopicName(P.topic));
       row('Answer', mathNodes(P.answerText || 'n/a'));
     }
     inTeacherRows(row);   // a meaning question: the key, the picks and the student's own words (Part 4, item 14)
@@ -2173,14 +2189,14 @@
       row('Mistake (checker)', D.mistakeById(state.hint.builtInMistake).label);
       row('Mistake (AI coach)', state.hint.aiMistake ? D.mistakeById(state.hint.aiMistake).label : 'n/a');
       var card = state.hint.picture;
-      row('Picture for the mistake', card ? PM_NAMES[card.model] + ' of ' + (card.prevIndex >= 0 ? 'line ' + (card.prevIndex + 1) : 'the problem') + ' (' + card.kind + ', tag ' + card.tag + ')' : 'none');
+      row('Picture for the mistake', card ? PM_NAMES[card.model] + ' picture of ' + (card.prevIndex >= 0 ? 'line ' + (card.prevIndex + 1) : 'the problem') : 'none');
     }
     row('AI coach', AI.usable() ? (AI.server ? 'on (coach server)' : 'on (Claude page)') : 'off (built-in hints)');
     if (Classes.available) row('Class totals', Classes.code ? 'counting for class ' + Classes.code : 'not in a class');
     row('Checker version', S.version);
     el.appendChild(dl);
     if (r && r.ok) {
-      var table = h('table', null, h('thead', null, h('tr', null, h('th', { text: '#' }), h('th', { text: 'Line' }), h('th', { text: 'Status' }), h('th', { text: 'Checker reads it as' }), h('th', { text: 'Notes' }))));
+      var table = h('table', null, h('thead', null, h('tr', null, h('th', { text: '#' }), h('th', { text: 'Line' }), h('th', { text: 'Status' }), h('th', { text: 'The line works out to' }), h('th', { text: 'Notes' }))));
       var tb = h('tbody');
       r.lines.forEach(function (l) {
         if (l.status === 'empty') return;
@@ -2497,7 +2513,7 @@
     el.appendChild(h('h3', { text: 'Pictures for mistakes' }));
     var ul = h('ul', { class: 'explore-rows' });
     rows.forEach(function (x) {
-      ul.appendChild(h('li', { text: x.problem + ', line ' + x.lineNo + ': ' + PM_NAMES[x.model] + ' (' + x.kind + ', tag ' + x.tag + ')' +
+      ul.appendChild(h('li', { text: teacherProblemName(x.problem) + ', line ' + x.lineNo + ': ' + PM_NAMES[x.model] + ' picture' +
         (x.canDemo ? '; pressed the flip: ' + yn(x.demo) : '') + '; asked for a hint after it: ' + yn(x.hintAfter) +
         '; fixed on the next check: ' + (x.fixed === 'next' ? 'yes' : x.fixed === 'later' ? 'later' : 'not yet') }));
     });
@@ -3531,7 +3547,7 @@
       var t1 = h('table', null, h('caption', { class: 'sr-only', text: 'Problems this visit' }),
         h('thead', null, h('tr', null, ['#', 'Problem', 'Where', 'Kind', 'Skills', 'Result', 'Help used'].map(function (x) { return h('th', { text: x }); }))));
       var b1 = h('tbody');
-      s.rows.forEach(function (r) { b1.appendChild(h('tr', null, cell(r.n), cell(r.problem), cell(r.where), cell(r.kind), cell(r.skills.join(', ')), cell(r.result), cell(r.help))); });
+      s.rows.forEach(function (r) { b1.appendChild(h('tr', null, cell(r.n), cell(teacherProblemName(r.problem)), cell(r.where), cell(r.kind), cell(r.skills.map(function (id) { return names[id] || id; }).join('; ')), cell(r.result), cell(r.help))); });
       t1.appendChild(b1);
       el.appendChild(h('div', { class: 'table-wrap' }, t1));
     }
