@@ -886,6 +886,8 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 @media (max-width: 999.98px) {
   #view-tree:has(.te-body.has-panel) { padding-bottom: 56vh; }
   .te-student .te-body.has-panel { padding-bottom: 0; }
+  /* and a control reached by Tab after the drawer is scrolled to above the sheet, never under it */
+  html:has(#view-tree:not([hidden]) .te-body.has-panel) { scroll-padding-bottom: 56vh; }
 }
 /* "My own problem" (Part B): the box (typed, or a photo read by the AI coach and confirmed), the three forms the
    checker reads, and the button on the tree tab */
@@ -1594,6 +1596,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 @media (max-width: 999.98px) {
   .te-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-height: 55vh; overflow: auto; border-radius: 16px 16px 0 0; border-bottom: 0; box-shadow: 0 -8px 28px rgba(0, 0, 0, .22); }
   .te-body.has-panel { padding-bottom: 56vh; }
+  html:has(#te-root .te-body.has-panel) { scroll-padding-bottom: 56vh; }   /* a control reached by Tab lands above the sheet */
 }
 .te-panel { gap: .75rem; min-width: 0; overscroll-behavior: contain; }
 .te-panel__top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; position: sticky; top: -1.25rem; margin: -1.25rem -1.25rem 0; padding: .7rem 1rem; background: var(--sheet); border-bottom: 1px solid var(--rule); z-index: 2; }
@@ -19435,7 +19438,7 @@ StepCheckBoot.add("tree-explorer.js", (function () {
     doc.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || !st.panel) return;
       var t = e.target;
-      if (student && !(t && rootEl.contains(t))) return;
+      if (student && !(t && (opts.escapeRoot || rootEl).contains(t))) return;
       if (student && t && t.value && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|number|tel|email|url)$/.test(t.type || 'text')))) return;
       if (t && t.tagName === 'TEXTAREA' && t.value && !e.shiftKey) {  }
       e.preventDefault();
@@ -37218,7 +37221,7 @@ StepCheckBoot.add("app.js", (function () {
     if (tree.x || !treeReady()) return tree.x;
     var start = tree.start || null;
     tree.start = null;
-    tree.x = TE.mount(document, null, { mode: 'student', root: $('tree-explorer'), model: treeModel(), lang: lang, t: t, start: start,
+    tree.x = TE.mount(document, null, { mode: 'student', root: $('tree-explorer'), escapeRoot: $('view-tree'), model: treeModel(), lang: lang, t: t, start: start,
       states: treeStates, details: renderTreeDetails, decorate: treeDecorate, markers: treeMarkers,
       onShow: function () { if (tree.view !== 'tree') showView('tree', false, true); },
       onSelect: function (id) { tree.selected = id; },

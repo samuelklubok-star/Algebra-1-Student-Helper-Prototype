@@ -7230,6 +7230,39 @@ async function fixes2026A11y(browser) {
     ok('a11y 10-5 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 10-14: below 1000 px the skill drawer is a fixed bottom sheet. Tab from its last control ("Set as goal") went on to
+  // "Practice this skill", the save code and the other controls of the tree tab, which the browser scrolled into the
+  // part of the screen under the sheet: the focus was hidden. And Escape there did nothing (only an Escape inside the
+  // explorer closed the drawer). Now a control reached by Tab is scrolled to above the sheet, and Escape anywhere on the
+  // tree tab closes the drawer. A phone (360 px) and a laptop at 200 % zoom (640 px).
+  for (const vp of [{ width: 360, height: 740 }, { width: 640, height: 400 }]) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: vp, query: '#skill-lin-two-step' });
+    await page.waitForSelector('#te-panel:not([hidden]) .te-goal');
+    await page.focus('#te-panel .te-goal');
+    const stops = [];
+    for (let k = 0; k < 8; k++) {
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(60);
+      stops.push(await page.evaluate(() => {
+        const a = document.activeElement, p = document.getElementById('te-panel'), pr = p.getBoundingClientRect(), r = a.getBoundingClientRect();
+        return { el: a.id || a.className.slice(0, 30), inPanel: p.contains(a), hidden: !p.hidden && !p.contains(a) && r.bottom > pr.top + 1 && r.top < pr.bottom, top: Math.round(r.top), bottom: Math.round(r.bottom), panelTop: Math.round(pr.top) };
+      }));
+    }
+    const out = stops.filter((x) => !x.inPanel);
+    ok('a11y 10-14 (' + vp.width + ' px): every control reached by Tab after "Set as goal" is above the drawer, not under it', out.length >= 3 && out.every((x) => !x.hidden), JSON.stringify(stops.filter((x) => x.hidden).concat(out.length < 3 ? stops : [])).slice(0, 500));
+    // Escape on a control outside the explorer (the last stop) closes the drawer
+    const where = await page.evaluate(() => { const a = document.activeElement; return { inTree: !!a.closest('#view-tree'), inExplorer: !!a.closest('#tree-explorer') }; });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(100);
+    const closed = await page.evaluate(() => document.getElementById('te-panel').hidden);
+    ok('a11y 10-14 (' + vp.width + ' px): Escape on a control of the tree tab outside the explorer closes the drawer', where.inTree && !where.inExplorer && closed, JSON.stringify(Object.assign(where, { closed })));
+    // the Practice tab is not changed by the rule: no extra room under the page there
+    await page.click('#view-tab-practice');
+    const pad = await page.evaluate(() => getComputedStyle(document.documentElement).scrollPaddingBottom);
+    ok('a11y 10-14 (' + vp.width + ' px): on the Practice tab the page has no scroll padding from the drawer', pad === 'auto' || pad === '0px', pad);
+    ok('a11y 10-14 (' + vp.width + ' px): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // look: one block per fix of the "look" group (E2E_ONLY=fixes-look runs it alone)

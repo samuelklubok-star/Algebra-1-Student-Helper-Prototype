@@ -9145,7 +9145,7 @@
     if (tree.x || !treeReady()) return tree.x;
     var start = tree.start || null;
     tree.start = null;
-    tree.x = TE.mount(document, null, { mode: 'student', root: $('tree-explorer'), model: treeModel(), lang: lang, t: t, start: start,
+    tree.x = TE.mount(document, null, { mode: 'student', root: $('tree-explorer'), escapeRoot: $('view-tree'), model: treeModel(), lang: lang, t: t, start: start,
       states: treeStates, details: renderTreeDetails, decorate: treeDecorate, markers: treeMarkers,
       onShow: function () { if (tree.view !== 'tree') showView('tree', false, true); },
       onSelect: function (id) { tree.selected = id; },

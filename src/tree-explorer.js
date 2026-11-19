@@ -668,6 +668,7 @@
   // the mode and the filters live in this closure until the page is closed.
   // Student mode (opts.mode 'student', the student page's tree tab, src/app.js):
   //   opts.root      the element to build into (default #te-root)
+  //   opts.escapeRoot  the part of the page where Escape closes the drawer (default opts.root)
   //   opts.model     a model already built (src/app.js shares one with the "What you just practiced" mini-map)
   //   opts.t(k, v)   the student's words (src/strings.js), English or Spanish; the explorer adds none of its own
   //   opts.states()  realStates() for the visit's record, read again at every redraw
@@ -1545,7 +1546,9 @@
     doc.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || !st.panel) return;
       var t = e.target;
-      if (student && !(t && rootEl.contains(t))) return;   // the student page: only an Escape inside the tree tab
+      // the student page: only an Escape inside the tree tab (opts.escapeRoot, the whole tab: on a phone a control after
+      // the drawer is outside the explorer, and Escape there closes the drawer too)
+      if (student && !(t && (opts.escapeRoot || rootEl).contains(t))) return;
       // the student page: Escape in a field with words typed in it (the unlock check's answer) keeps the drawer and the words
       if (student && t && t.value && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|number|tel|email|url)$/.test(t.type || 'text')))) return;
       if (t && t.tagName === 'TEXTAREA' && t.value && !e.shiftKey) { /* Escape in a note still closes: the note is kept */ }

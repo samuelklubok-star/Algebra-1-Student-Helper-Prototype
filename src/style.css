@@ -876,6 +876,8 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 @media (max-width: 999.98px) {
   #view-tree:has(.te-body.has-panel) { padding-bottom: 56vh; }
   .te-student .te-body.has-panel { padding-bottom: 0; }
+  /* and a control reached by Tab after the drawer is scrolled to above the sheet, never under it */
+  html:has(#view-tree:not([hidden]) .te-body.has-panel) { scroll-padding-bottom: 56vh; }
 }
 /* "My own problem" (Part B): the box (typed, or a photo read by the AI coach and confirmed), the three forms the
    checker reads, and the button on the tree tab */
