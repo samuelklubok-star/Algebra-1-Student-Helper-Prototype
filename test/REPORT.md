@@ -6,13 +6,13 @@ Engine version 0.13.0, run 2026-11-19.
 Step cases: 1313
   First wrong step found in the right place: 1313/1313 (100%)
   Finished / unfinished state correct: 1313/1313 (100%)
-  Mistake type detected (where specified): 445/445 (100%)
+  Mistake type detected (where specified): 446/446 (100%)
   Cases fully passing: 1313/1313 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
-Problem bank: 1342/1342 problems valid; samples with a detected mistake type: 1212/1342; planted mistake listed by its skills: 1342/1342
+Problem bank: 1342/1342 problems valid; samples with a detected mistake type: 1215/1342; planted mistake listed by its skills: 1342/1342
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
   Practice and real-work lines: 6989/6989 pass (4445 read, 2544 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
@@ -129,7 +129,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | I07 | inequality | distribute then flip | none | none (complete) |  | pass |
 | I08 | inequality | kept x on the right | none | none (complete) |  | pass |
 | I09 | inequality | compound inequality | none | none (complete) |  | pass |
-| I10 | inequality | compound: divided only the middle | line 2 | line 2 (wrong) |  | pass |
+| I10 | inequality | compound: divided only the middle | line 2 | line 2 (wrong) | divide-one-term | pass |
 | I11 | inequality | compound written with "and" | none | none (complete) |  | pass |
 | I12 | inequality | typed <= and >= | none | none (complete) |  | pass |
 | I13 | inequality | excluded value in an inequality: x > −2 forgets that x = 2 makes the bottom 0 | line 2 | line 2 (wrong) | extra-solution | pass |
@@ -1773,7 +1773,7 @@ prime | yes | yes | pass |
 | ineq-2 | Solve −2x + 7 ≤ 15 | lin-ineq-flip | line 2 | inequality-flip | yes | pass |
 | ineq-3 | Solve 4 − 3x < 2x − 11 | lin-ineq-flip, lin-vars-both-sides | line 2 | inequality-flip | yes | pass |
 | ineq-4 | Solve 2(x + 1) ≥ 5x − 7 | lin-ineq-flip, lin-distribute, lin-vars-both-sides | line 1 | distribute-partial | yes | pass |
-| ineq-5 | Solve −5 < 2x + 1 ≤ 9 | lin-ineq-compound | line 2 | other | yes | pass |
+| ineq-5 | Solve −5 < 2x + 1 ≤ 9 | lin-ineq-compound | line 2 | divide-one-term | yes | pass |
 | expr-1 | Simplify 3(x − 4) + 2x | found-distribute, found-combine-like-terms | line 1 | distribute-partial | yes | pass |
 | expr-2 | Simplify 2x(x + 5) − 3x | expr-mono-times-poly, found-combine-like-terms | line 1 | distribute-partial | yes | pass |
 | expr-3 | Simplify (x + 3)² | expr-square-binomial | line 1 | square-binomial | yes | pass |
@@ -2097,8 +2097,8 @@ prime | yes | yes | pass |
 | pool-lin-ineq-compound-2 | Solve 3 < x + 6 < 8 | lin-ineq-compound | line 1 | other | yes | pass |
 | pool-lin-ineq-compound-3 | Solve 0 < x + 3 < 8 | lin-ineq-compound | line 1 | other | yes | pass |
 | pool-lin-ineq-compound-4 | Hours of heating (story; equation Solve 12 < 3h + 3 ≤ 21) | lin-ineq-compound | line 3 | inequality-endpoint | yes | pass |
-| pool-lin-ineq-compound-5 | Solve 6 < 3x − 6 ≤ 21 | lin-ineq-compound | line 2 | other | yes | pass |
-| pool-lin-ineq-compound-6 | Solve 13 < 4x − 3 ≤ 25 | lin-ineq-compound | line 2 | other | yes | pass |
+| pool-lin-ineq-compound-5 | Solve 6 < 3x − 6 ≤ 21 | lin-ineq-compound | line 2 | divide-one-term | yes | pass |
+| pool-lin-ineq-compound-6 | Solve 13 < 4x − 3 ≤ 25 | lin-ineq-compound | line 2 | divide-one-term | yes | pass |
 | pool-lin-ineq-compound-7 | A cooling drink (story; equation Solve 36 ≤ 60 − 3m < 51) | lin-ineq-compound | line 3 | other | yes | pass |
 | pool-lin-ineq-compound-8 | Solve −6 ≤ −2x + 4 < 14 | lin-ineq-compound | line 2 | inequality-endpoint | yes | pass |
 | pool-lin-ineq-compound-9 | Solve −10 ≤ −3x + 2 < 8 | lin-ineq-compound | line 2 | other | yes | pass |

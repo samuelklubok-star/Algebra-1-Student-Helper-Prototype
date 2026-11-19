@@ -4584,6 +4584,21 @@ StepCheckBoot.add("engine.js", (function () {
 
   function buildSides(s, mine, other, op) { return s === 0 ? mine + ' ' + op + ' ' + other : other + ' ' + op + ' ' + mine; }
 
+  function compoundVariants(ch) {
+    var out = [];
+    if (ch.ops.some(function (o) { return o === '='; })) return out;
+    var mid = parseExpr(strip(ch.sides[1].node).toString());
+    if (mid.error || mid.vars.length !== 1) return out;
+    var pc = exprPoly(mid);
+    if (!pc || pc.length !== 2 || Math.abs(pc[1]) <= 1 || near(Math.abs(pc[1]), 1)) return out;
+    var k = '(' + fmtNum(pc[1]) + ')';
+    for (var mask = 1; mask < 7; mask++) {
+      var parts = ch.sides.map(function (sd, i) { var t = '(' + sd.node.toString() + ')'; return (mask >> i) & 1 ? t + '/' + k : t; });
+      out.push({ rule: 'divide-one-term', text: parts[0] + ' ' + ch.ops[0] + ' ' + parts[1] + ' ' + ch.ops[1] + ' ' + parts[2] });
+    }
+    return out;
+  }
+
   function equationVariants(ch) {
     var out = [], op = ch.ops[0];
     var sides = [ch.sides[0].node, ch.sides[1].node];
@@ -4733,6 +4748,7 @@ StepCheckBoot.add("engine.js", (function () {
     if (factoredLine && !prevFactored) { add('factoring'); return rules; }
     var candidates = [];
     prev.parts.forEach(function (ch) {
+      if (ch.ops.length === 2) { candidates = candidates.concat(compoundVariants(ch)); return; }
       if (ch.ops.length !== 1) return;
       candidates = candidates.concat(equationVariants(ch));
       [0, 1].forEach(function (s) {

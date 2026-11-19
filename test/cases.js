@@ -143,7 +143,7 @@ module.exports = {
     { id: 'I07', group: 'inequality', note: 'distribute then flip', problem: 'Solve 2(x + 1) ≥ 5x - 7', lines: ['2x + 2 ≥ 5x - 7', '-3x ≥ -9', 'x ≤ 3'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'I08', group: 'inequality', note: 'kept x on the right', problem: 'Solve 2(x + 1) ≥ 5x - 7', lines: ['2x + 2 ≥ 5x - 7', '9 ≥ 3x', '3 ≥ x'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'I09', group: 'inequality', note: 'compound inequality', problem: 'Solve -5 < 2x + 1 ≤ 9', lines: ['-6 < 2x ≤ 8', '-3 < x ≤ 4'], expect: { firstWrong: -1, state: 'complete' } },
-    { id: 'I10', group: 'inequality', note: 'compound: divided only the middle', problem: 'Solve -5 < 2x + 1 ≤ 9', lines: ['-6 < 2x ≤ 8', '-6 < x ≤ 8'], expect: { firstWrong: 1, state: 'wrong' } },
+    { id: 'I10', group: 'inequality', note: 'compound: divided only the middle', problem: 'Solve -5 < 2x + 1 ≤ 9', lines: ['-6 < 2x ≤ 8', '-6 < x ≤ 8'], expect: { firstWrong: 1, state: 'wrong', tags: ['divide-one-term'], mistake: 'divide-one-term' } },
     { id: 'I11', group: 'inequality', note: 'compound written with "and"', problem: 'Solve -5 < 2x + 1 ≤ 9', lines: ['-6 < 2x ≤ 8', 'x > -3 and x ≤ 4'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'I12', group: 'inequality', note: 'typed <= and >=', problem: 'Solve 3x + 4 >= 2x - 1', lines: ['x + 4 >= -1', 'x >= -5'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'I13', group: 'inequality', note: 'excluded value in an inequality: x > −2 forgets that x = 2 makes the bottom 0', problem: 'Solve (x^2 - 4)/(x - 2) > 0', lines: ['x + 2 > 0', 'x > -2'], expect: { firstWrong: 1, state: 'wrong', reason: 'excluded-value', tags: ['extra-solution'] } },
