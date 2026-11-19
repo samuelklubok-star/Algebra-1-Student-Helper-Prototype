@@ -7248,6 +7248,29 @@ async function fixes2026Words(browser) {
     ok('fix 1d-16 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // fix 4a-14: a hyphen inside a word ("five-number", "x-intercept") stays a hyphen in the problem list and the problem
+  // line; a minus in the math ("x² − 9") is still a minus sign
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const seen = [];
+    for (const [topic, id, word] of [['number', 'pool-stat-five-number-iqr-6', 'five-number summary'], ['expression', 'pool-func-intercepts-sign-2', 'x-intercept and the y-intercept'], ['quadratic', 'pool-quad-graph-features-3', 'the y-intercept']]) {
+      await page.click('#tab-' + topic);
+      if (!(await page.$('.problem-btn[data-id="' + id + '"]'))) await page.click('#more-practice');
+      const btn = await text(page, '.problem-btn[data-id="' + id + '"]');
+      await page.click('.problem-btn[data-id="' + id + '"]');
+      const line = await text(page, '#problem-line');
+      seen.push({ id, ok: btn.includes(word) && line.includes(word) && !/[a-z]−[a-z]/i.test(btn + line), btn, line });
+    }
+    ok('fix 4a-14: "five-number" and "x-intercept" keep their hyphen in the list and the problem line', seen.every((x) => x.ok), JSON.stringify(seen.filter((x) => !x.ok)));
+    ok('fix 4a-14: a minus in the math is still a minus sign', seen[2].line.includes('x² − 9'), seen[2].line);
+    await page.click('#tab-custom');
+    await page.fill('#custom-problem', 'Simplify 3x-x');
+    await useTyped(page);
+    const own = await text(page, '#problem-line');
+    ok('fix 4a-14: a typed "3x-x" still shows a minus sign', /3x ?− ?x/.test(own) && !own.includes('-'), own);
+    ok('fix 4a-14: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // a11y: one block per fix of the "a11y" group (E2E_ONLY=fixes-a11y runs it alone)

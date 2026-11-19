@@ -106,7 +106,11 @@
       .replace(/\+\/-/g, '±')
       .replace(/\*\*/g, '^').replace(/\*/g, '·')
       .replace(/sqrt\(/g, '√(');
-    s = prose ? s.replace(/(^|[\s(=<>+≤≥·])-(?=[\s0-9a-z(.])/g, '$1−') : s.replace(/-/g, '−');
+    // outside prose a hyphen is a minus, except inside a word: after a letter and before a word of three letters or more
+    // ("five-number", "x-intercept"); "3x-xy" keeps its minus (a callback: Safari before 16.4 can't read a lookbehind)
+    s = prose ? s.replace(/(^|[\s(=<>+≤≥·])-(?=[\s0-9a-z(.])/g, '$1−') : s.replace(/-/g, function (m, i) {
+      return /[A-Za-z]/.test(s.charAt(i - 1)) && /^[A-Za-z]{3,}(?![0-9^(])/.test(s.slice(i + 1)) ? '-' : '−';
+    });
     var frag = document.createDocumentFragment(), buf = '';
     var flush = function () { if (buf) { frag.appendChild(document.createTextNode(buf)); buf = ''; } };
     for (var i = 0; i < s.length; i++) {
