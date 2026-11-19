@@ -7030,6 +7030,39 @@ async function fixes2026Hints(browser) {
     ok('6-1 ' + lang + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 6-8: with the AI off, built-in hint 2 on a number-only problem (Simplify, or Evaluate for a given x) never says the
+  // answer through "Try x = 2 in both: ... comes out to 14"; a problem with a letter still gets that sentence
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, { query: lang === 'es' ? '?lang=es' : '' });
+    const SE = require('../src/engine.js');
+    const tryWords = lang === 'es' ? 'Usa x = 2' : 'Try x = 2';
+    const cases = [['Simplify 2 + 3 × 4', ['5 × 4'], /(^|[^\d.])14(?![\d.])/, true],
+      ['Simplify −7 + 3', ['−10'], /[−-]\s?4(?![\d.])/, true],
+      ['Evaluate 2x + 3 for x = 4', ['2(4) + 3', '12'], /(^|[^\d.])11(?![\d.])/, true],
+      ['Simplify 3x + 2x + 4', ['6x + 4'], null, false]];
+    for (const [problem, lines, answer, numeric] of cases) {
+      const before = await page.$eval('#problem-line', (e) => e.textContent);
+      await page.click('#tab-custom');
+      await page.fill('#custom-problem', problem);
+      await page.click('#own-use');
+      if (await page.$('#own-box[data-stage="confirm"] #own-reading')) await page.click('#own-use');
+      await page.waitForFunction((b) => document.getElementById('problem-line').textContent !== b && !document.querySelector('#own-box[data-stage="confirm"]'), before);
+      for (let i = 0; i < lines.length; i++) { if (i > 0 && !(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); }
+      await page.click('#btn-check');
+      await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+      await page.waitForSelector('[data-fk="hint-1"]');
+      await page.click('[data-fk="still-stuck"]');
+      await page.waitForSelector('[data-fk="hint-2"]');
+      const h2 = await page.$eval('[data-fk="hint-2"]', (e) => e.textContent);
+      if (numeric) {
+        ok('6-8 ' + lang + ': built-in hint 2 on "' + problem + '" says no answer and no "x = 2"', !answer.test(h2) && !h2.includes(tryWords)
+          && SE.leakCheck(h2, SE.analyzeProblem(problem)) === null, h2);
+      } else ok('6-8 ' + lang + ': built-in hint 2 on "' + problem + '" still tries a value of x', h2.includes(tryWords), h2);
+      await page.click('#btn-clear');
+    }
+    ok('6-8 ' + lang + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
   // 6-10: on the opening problem, the empty first line's grey text gives no line of that problem's worked solution
   for (const lang of ['en', 'es']) {
     const { page, ctx, errors } = await newPage(browser, { query: lang === 'es' ? '?lang=es' : '' });

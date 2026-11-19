@@ -1529,11 +1529,11 @@
     if (level === 1) return { level: 1, kind: 'question', source: 'built-in', text: fillMistake(mistakeText(m.id, 'question'), r) };
     if (level === 2) {
       var f = line.diag && line.diag.facts && line.diag.facts.substitution;
-      if (r.problem.kind === 'expr' && f && isFinite(f.previous) && isFinite(f.line)) {
-        return {
-          level: 2, kind: 'nudge', source: 'built-in',
-          text: t('try-value', { x: f.value, p: lineLabel(line.prevIndex), a: S.fmtNum(f.previous), n: lineLabel(r.firstWrong), b: S.fmtNum(f.line) }) + ' ' + fillMistake(mistakeText(m.id, 'nudge'), r)
-        };
+      // A number-only problem (or an Evaluate with its x given) has no letter to try: the value it "comes out to" is the
+      // answer. So the try-a-value sentence is only for a problem with a letter, and only when the leak guard passes it.
+      if (r.problem.kind === 'expr' && !r.problem.numeric && f && isFinite(f.previous) && isFinite(f.line)) {
+        var tv = t('try-value', { x: f.value, p: lineLabel(line.prevIndex), a: S.fmtNum(f.previous), n: lineLabel(r.firstWrong), b: S.fmtNum(f.line) });
+        if (!S.leakCheck(tv, r.problem, leakOpts())) return { level: 2, kind: 'nudge', source: 'built-in', text: tv + ' ' + fillMistake(mistakeText(m.id, 'nudge'), r) };
       }
       return { level: 2, kind: 'nudge', source: 'built-in', text: fillMistake(mistakeText(m.id, 'nudge'), r) };
     }
