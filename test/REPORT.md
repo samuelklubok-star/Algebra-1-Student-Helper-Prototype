@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1324
-  First wrong step found in the right place: 1324/1324 (100%)
-  Finished / unfinished state correct: 1324/1324 (100%)
-  Mistake type detected (where specified): 456/456 (100%)
-  Cases fully passing: 1324/1324 (100%)
+Step cases: 1330
+  First wrong step found in the right place: 1330/1330 (100%)
+  Finished / unfinished state correct: 1330/1330 (100%)
+  Mistake type detected (where specified): 462/462 (100%)
+  Cases fully passing: 1330/1330 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -39,6 +39,12 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RS13 | inequalities | compound: divided by −3 with neither sign flipped (an empty set: no by-chance divided-one-term) | line 1 | line 1 (wrong) | inequality-flip, divide-one-term | pass |
 | RS14 | inequalities | compound: 6 taken from the left part and the middle only, written in the other order | line 1 | line 1 (wrong) | one-side-only | pass |
 | RS15 | inequalities | guard: the right compound step stays right | none | none (incomplete) |  | pass |
+| RS16 | exponential | n for n − 1 in the formula of a geometric sequence | line 1 | line 1 (wrong) | n-not-n-minus-1 | pass |
+| RS17 | exponential | the ratio upside down (2 for 1/2) | line 1 | line 1 (wrong) | division-reversed | pass |
+| RS18 | exponential | two steps apart, the ratio 4 used with no root taken | line 1 | line 1 (wrong) | ratio-not-root | pass |
+| RS19 | exponential | the value at x = 1 used as the start | line 1 | line 1 (wrong) | start-not-at-zero | pass |
+| RS20 | function | 3f(x) read as a horizontal stretch | line 1 | line 1 (wrong) | shift-axis-swap | pass |
+| RS21 | data | a strong association called weak | line 1 | line 1 (wrong) | association-strength | pass |
 | L01 | linear | distribute first | none | none (complete) |  | pass |
 | L02 | linear | divide first (different valid order) | none | none (complete) |  | pass |
 | L03 | linear | distributed to the first term only | line 1 | line 1 (wrong) | distribute-partial | pass |
@@ -989,7 +995,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | EXA20 | exponential | a(n) as the name | none | none (complete) |  | pass |
 | EXA21 | exponential | an as the name | none | none (complete) |  | pass |
 | EXA22 | exponential | r on the side, then the formula | none | none (complete) |  | pass |
-| EXA23 | exponential | n for n − 1: not the sequence (no catalog entry yet) | line 1 | line 1 (wrong) | n-not-n-minus-1 | pass |
+| EXA23 | exponential | n for n − 1: not the sequence (its catalog entry since the November 2026 review, RS16) | line 1 | line 1 (wrong) | n-not-n-minus-1 | pass |
 | EXA24 | exponential | the difference 4 as the ratio: add-vs-multiply | line 1 | line 1 (wrong) | add-vs-multiply | pass |
 | EXA25 | exponential | an arithmetic formula for a geometric sequence: add-vs-multiply | line 1 | line 1 (wrong) | add-vs-multiply | pass |
 | EXA26 | exponential | first term and ratio swapped: rate-start-swap | line 1 | line 1 (wrong) | rate-start-swap | pass |

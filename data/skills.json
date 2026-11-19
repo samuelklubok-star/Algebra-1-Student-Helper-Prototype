@@ -2586,18 +2586,14 @@
     ],
     "commonMistakes": [
       "sign-slip",
-      "arithmetic"
+      "arithmetic",
+      "shift-axis-swap"
     ],
     "moves": [
       "graph",
       "compare"
     ],
-    "proposedMistakes": [
-      {
-        "id": "shift-axis-swap",
-        "label": "Moved the graph along the wrong axis"
-      }
-    ],
+    "proposedMistakes": [],
     "engineSupport": "partial",
     "reviewNotes": "Covers AI-F.BF.3a parts i–iii for f(x) + k (identify the effect, find k from graphs, write the new function, like g(x) = f(x) − 3). k·f(x) is func-transform-stretch."
   },
@@ -2616,18 +2612,14 @@
     ],
     "commonMistakes": [
       "shift-direction",
-      "distribute-partial"
+      "distribute-partial",
+      "shift-axis-swap"
     ],
     "moves": [
       "graph",
       "compare"
     ],
-    "proposedMistakes": [
-      {
-        "id": "shift-axis-swap",
-        "label": "Moved the graph along the wrong axis"
-      }
-    ],
+    "proposedMistakes": [],
     "engineSupport": "partial",
     "reviewNotes": "Includes AI-F.BF.3a parts ii and iii: find k from two graphs and write the new function, like g(x) = f(x + 2)."
   },
@@ -2646,7 +2638,8 @@
     ],
     "commonMistakes": [
       "distribute-partial",
-      "sign-slip"
+      "sign-slip",
+      "shift-axis-swap"
     ],
     "moves": [
       "graph",
@@ -3197,22 +3190,16 @@
       "arithmetic",
       "rate-start-swap",
       "add-vs-multiply",
-      "growth-factor-rate"
+      "growth-factor-rate",
+      "exp-division-reversed",
+      "exp-ratio-not-root",
+      "exp-start-not-at-zero"
     ],
     "moves": [
       "substitute",
       "undo-mult-div"
     ],
-    "proposedMistakes": [
-      {
-        "id": "division-reversed",
-        "label": "Divided in the wrong order"
-      },
-      {
-        "id": "start-not-at-zero",
-        "label": "Used a value not at x = 0 as the starting value"
-      }
-    ],
+    "proposedMistakes": [],
     "engineSupport": "checkable",
     "reviewNotes": "Reading the points from a graph is folded into this skill (AI-F.LE.2 parts i and iii). Split it into two skills if teachers want."
   },
@@ -3487,22 +3474,15 @@
     ],
     "commonMistakes": [
       "add-vs-multiply",
-      "rate-start-swap"
+      "rate-start-swap",
+      "sequence-n-off-by-one",
+      "exp-division-reversed"
     ],
     "moves": [
       "write-equation",
       "rewrite-form"
     ],
-    "proposedMistakes": [
-      {
-        "id": "division-reversed",
-        "label": "Divided in the wrong order"
-      },
-      {
-        "id": "n-not-n-minus-1",
-        "label": "Used n instead of n − 1 in the formula"
-      }
-    ],
+    "proposedMistakes": [],
     "engineSupport": "checkable",
     "reviewNotes": "Overlaps with exp-write-points, since a geometric sequence is an exponential function on the whole numbers. Kept separate because the notation (a_1, r, n − 1) is different."
   },
@@ -4370,7 +4350,8 @@
       "found-plot-points"
     ],
     "commonMistakes": [
-      "association-sign"
+      "association-sign",
+      "association-strength"
     ],
     "moves": [
       "plot",

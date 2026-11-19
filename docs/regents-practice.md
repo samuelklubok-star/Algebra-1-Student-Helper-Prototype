@@ -175,7 +175,7 @@ conceptual. Where we were least sure, the last column says "please confirm". A c
 The type matters only on 4- and 6-credit questions (on a 2-credit question either kind of single error earns 1).
 
 <!-- the table is checked by test/regents.js: every mistake, its label and its type -->
-The 73 mistakes: 20 computational, 48 conceptual, 1 rounding, 4 graphing. 16 rows are marked "please confirm".
+The 79 mistakes: 20 computational, 54 conceptual, 1 rounding, 4 graphing. 22 rows are marked "please confirm".
 
 | Mistake | What it is | Type | Why | |
 |---|---|---|---|---|
@@ -239,6 +239,12 @@ The 73 mistakes: 20 computational, 48 conceptual, 1 rounding, 4 graphing. 16 row
 | `r-sign-strength` | Read a negative r as a weak correlation | conceptual | A negative r read as weak: what r measures. |  |
 | `freq-vs-value` | Mixed up a data value with how many times it appears | conceptual | A count given where a data value is asked for: what the question asks. |  |
 | `histogram-bin-edge` | Counted a value on the edge of an interval in the interval next to it | graphing | A value counted in the neighbouring interval while making the histogram: a slip in the display. | please confirm |
+| `sequence-n-off-by-one` | Used n where the formula needs n − 1 | conceptual | n used for n − 1: the first term is multiplied by the ratio once too often. | please confirm |
+| `exp-division-reversed` | Used the ratio upside down | conceptual | The ratio taken upside down: growth read as decay, or decay as growth. | please confirm |
+| `exp-ratio-not-root` | Used the change over two or more steps as the change for one step | conceptual | The change over several steps used as the change for one step: how the steps multiply. | please confirm |
+| `exp-start-not-at-zero` | Used a starting value that is not at x = 0 | conceptual | The first value given used as the value at x = 0: what the number in front means. | please confirm |
+| `shift-axis-swap` | Mixed up a change left and right with a change up and down | conceptual | A horizontal change read as a vertical one, or the other way: what the notation means. | please confirm |
+| `association-strength` | Mixed up how strong the association is | conceptual | Strong and weak association mixed up: what the strength means. | please confirm |
 | `input-output-swap` | Mixed up the input (x) and the output (y or f(x)) | conceptual | Inputs and outputs mixed up: what the function means. |  |
 | `non-viable-answer` | Gave an answer that can’t happen in the story | conceptual | An answer that cannot happen in the story: the context was not used. |  |
 | `intercept-axis-swap` | Mixed up the x-intercept and the y-intercept | conceptual | The x-intercept and the y-intercept mixed up: what each one means. |  |
