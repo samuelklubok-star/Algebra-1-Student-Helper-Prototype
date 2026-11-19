@@ -23,6 +23,8 @@
   --pen-soft: #e7edfd;
   --mark: #f5cf2e;
   --mark-soft: #fff4c2;
+  /* dark text on the yellow --mark: the same in light and dark (the yellow stays light in both) */
+  --on-mark: #17202c;
   --ok: #1b7a45;
   --ok-soft: #e2f3e9;
   --warn: #b3412a;
@@ -235,10 +237,17 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .btn[disabled] { opacity: .5; cursor: not-allowed; }
 .btn--primary { background: var(--pen); color: var(--pen-ink); font-size: 1.05rem; padding: .75rem 1.35rem; }
 .btn--primary:hover:not([disabled]) { filter: brightness(1.08); }
+/* the keyboard ring sits 2 px outside a filled blue button, on the page: ink, so it is never the button's own blue */
+.btn--primary:focus-visible { outline-color: var(--ink); }
 .btn--ghost { align-self: flex-start; background: transparent; border-color: var(--rule); color: var(--ink); }
 .btn--ghost:hover:not([disabled]) { border-color: var(--ink-3); }
 .btn--quiet { background: transparent; color: var(--ink-2); padding: .45rem .7rem; }
 .btn--quiet:hover:not([disabled]) { color: var(--ink); background: var(--pen-soft); }
+/* pressed: a tap shows at once that it was heard (hover never fires on a phone); the Regents choices only darken (nothing moves there) */
+.btn:active:not([disabled]), .tab:active, .view-tab:active, .problem-btn:active, button.find-choice:active:not([aria-disabled="true"]), .rg-choice:active:not([aria-disabled="true"]) { filter: brightness(.94); }
+@media (prefers-reduced-motion: no-preference) {
+  .btn:active:not([disabled]), .tab:active, .view-tab:active, .problem-btn:active, button.find-choice:active:not([aria-disabled="true"]) { transform: translateY(1px); }
+}
 .check-row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
 .check-hint { font-size: .9rem; color: var(--ink-3); }
 
@@ -246,6 +255,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .photo { display: flex; flex-direction: column; gap: .6rem; border: 1px dashed var(--rule); border-radius: var(--radius); padding: .85rem; }
 .photo-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .photo-row input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+/* the file input is hidden; its label (the button you see) carries the keyboard ring */
+.photo-row:has(> input[type="file"]:focus-visible) > label { outline: 3px solid var(--pen); outline-offset: 2px; }
 .photo-thumb { max-width: 100%; max-height: 14rem; border-radius: 8px; border: 1px solid var(--rule); object-fit: contain; align-self: flex-start; }
 .photo-status { font-size: .92rem; color: var(--ink-2); }
 .photo-status.is-error { color: var(--warn); font-weight: 700; }
@@ -580,31 +591,32 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .save-note:focus { outline: none; }
 /* the game layer (T5): clean shapes, words beside every number, no sound */
 .hud { border: 1px solid var(--rule); border-radius: 14px; padding: .9rem 1rem; background: var(--sheet); }
-.hud-main { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 1rem; align-items: center; }
+/* the rocket's column is wide enough for its sentences to read as two or three lines, not a narrow tower */
+.hud-main { display: grid; grid-template-columns: minmax(12rem, 20rem) minmax(0, 1fr); gap: 1rem 1.5rem; align-items: center; }
 .hud-side { display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
 .hud-stats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .95rem; color: var(--ink-2); }
 .hud-stats strong { color: var(--ink); font-size: 1.15rem; }
 .hud-icon { color: var(--pen); margin-right: .3rem; }
 .hud-ready__label { font-size: 1rem; }
-.hud-ready__bar { height: .7rem; border-radius: 999px; background: var(--grid); border: 1px solid var(--rule); overflow: hidden; max-width: 28rem; }
+.hud-ready__bar { height: .7rem; border-radius: 999px; background: var(--grid); border: 1px solid var(--ink-3); overflow: hidden; max-width: 28rem; }
 .hud-ready__bar span { display: block; height: 100%; background: var(--ok); }
 .hud-ready__note { max-width: 36rem; }
 .hud-next { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center; }
 .hud-next button { min-height: 44px; }
-.hud-rocket { display: flex; flex-direction: column; align-items: center; gap: .3rem; }
-.hud-rocket__words { font-size: .88rem; color: var(--ink-2); text-align: center; }
+.hud-rocket { display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; }
+.hud-rocket__words { font-size: .88rem; color: var(--ink-2); }
 .rocket { width: 6rem; height: auto; overflow: visible; }
-.rocket__part { fill: none; stroke: var(--rule); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.rocket__part { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .rocket__part.is-built { fill: var(--pen-soft); stroke: var(--pen); stroke-dasharray: none; stroke-width: 2; }
 .rocket__flame { fill: var(--mark); stroke: var(--warn); stroke-width: 1.5; }
 .rocket__up { fill: var(--sheet); stroke: var(--pen); stroke-width: 1.5; }
 .rocket__up--porthole-ring { fill: none; }
 .rocket__trail { fill: var(--pen-soft); stroke: var(--pen); stroke-width: 1; }
 .rocket__deco { fill: var(--pen); font-family: var(--font-body); }
-.hud-rocket__next { font-size: .82rem; color: var(--ink); text-align: center; max-width: 12rem; }
+.hud-rocket__next { font-size: .82rem; color: var(--ink); }
 .rocket-map { width: 100%; max-width: 14rem; height: auto; overflow: visible; }
-.rocket-map__line { fill: none; stroke: var(--rule); stroke-width: 1.5; }
-.rocket-map__stop { fill: var(--sheet); stroke: var(--rule); stroke-width: 1.5; }
+.rocket-map__line { fill: none; stroke: var(--ink-3); stroke-width: 1.5; }
+.rocket-map__stop { fill: var(--sheet); stroke: var(--ink-3); stroke-width: 1.5; }
 .rocket-map__stop.is-passed { fill: var(--pen); stroke: var(--pen); }
 .rocket-map__stop.is-here { fill: var(--mark); stroke: var(--warn); stroke-width: 2; }
 .rocket-map__here { fill: var(--pen); }
@@ -625,16 +637,17 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .mission--launched .mission__mark { color: var(--ok); }
 .mission--ready .mission__mark { color: var(--pen); }
 .mission__go { grid-column: 2 / 4; }
-.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .5rem; }
+.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: .5rem; }
 .tool { display: flex; gap: .6rem; align-items: flex-start; padding: .5rem .6rem; border: 1px dashed var(--rule); border-radius: 10px; color: var(--ink-2); font-size: .9rem; }
 .tool.is-earned { border-style: solid; border-color: var(--ok); background: var(--ok-soft); color: var(--ink); }
+.tool__note { display: block; margin-top: .1rem; }
 .tool__icon { flex: none; width: 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center; border: 1px solid currentColor; font-weight: 700; }
 .tree-details__nick { color: var(--ink-2); font-size: .92rem; }
 .tree-node.just-opened { animation: node-open 1.2s ease-out 1; position: relative; z-index: 2; }
 @keyframes node-open { 0% { transform: scale(.85); box-shadow: 0 0 0 0 var(--pen); } 50% { transform: scale(1.06); box-shadow: 0 0 0 8px var(--pen-soft); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .rocket--launch, .tree-node.just-opened { animation: none; } .tree-node.just-opened { outline: 3px solid var(--pen); outline-offset: 2px; } }
 @media (max-width: 30rem) { .hud-main { grid-template-columns: minmax(0, 1fr); } }
-@media (forced-colors: active) { .rocket__part.is-built { stroke: CanvasText; } .rocket__up, .rocket__trail { stroke: CanvasText; } .rocket__deco, .rocket-map__here { fill: CanvasText; } .rocket-map__stop.is-passed { fill: CanvasText; } .rocket-map__stop.is-here { stroke: Highlight; } .hud-ready__bar span { background: Highlight; } .tool.is-earned { border-color: Highlight; } }
+@media (forced-colors: active) { .rocket__part, .rocket-map__line, .rocket-map__stop { stroke: GrayText; } .rocket__part.is-built { stroke: CanvasText; } .rocket__up, .rocket__trail { stroke: CanvasText; } .rocket__deco, .rocket-map__here { fill: CanvasText; } .rocket-map__stop.is-passed { fill: CanvasText; } .rocket-map__stop.is-here { stroke: Highlight; } .hud-ready__bar span { background: Highlight; } .tool.is-earned { border-color: Highlight; } }
 @media (forced-colors: active) {
   .tree-node[aria-current="true"] { border-color: Highlight; outline: 3px solid Highlight; outline-offset: 1px; }
   .te-st-refresh .te-skill { outline: 3px dashed Highlight; outline-offset: 3px; box-shadow: none; }
@@ -1119,6 +1132,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .rg-switch__input:checked + .rg-switch__track { background: var(--pen); border-color: var(--pen); }
 .rg-switch__input:checked + .rg-switch__track::after { left: calc(100% - 1.6rem + 6px); background: var(--pen-ink); }
 .rg-switch__input:focus-visible + .rg-switch__track { outline: 3px solid var(--pen); outline-offset: 3px; }
+.rg-switch__input:checked:focus-visible + .rg-switch__track { outline-color: var(--ink); }
 .rg-switch__input:disabled + .rg-switch__track { opacity: .7; }
 .rg-switch__input:checked + .rg-switch__track + .rg-switch__words::after { content: ' ✓'; }
 
@@ -1194,13 +1208,12 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .rg-end__skill { min-height: 44px; font-size: 1rem; }
 .rg-end__lines { display: flex; flex-direction: column; gap: .3rem; border-left: 4px solid var(--pen); padding-left: .7rem; }
 .rg-end__lines p:first-child { font-weight: 600; }
-.rg-end__summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; gap: .4rem; }
+.rg-end__summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; gap: .4rem; list-style: none; }
 /* the triangle is only for the eye: the second value gives it no words, so a screen reader hears "See credits by part" alone
    (a browser that does not know the "/" form keeps the first line) */
 .rg-end__summary::before { content: '▸'; content: '▸' / ''; }
 .rg-end__byparts[open] .rg-end__summary::before { content: '▾'; content: '▾' / ''; }
 .rg-end__summary::-webkit-details-marker { display: none; }
-.rg-end__summary { list-style: none; }
 .rg-end__summary:focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }
 .ho-regents { margin: .4rem 0 0; }
 .rg-tutor__table { font-size: .85rem; }
@@ -1458,6 +1471,9 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .gd-axis, .gd-tickmark { stroke: var(--ink); stroke-width: 1.6; }
 .gd-axis-head { fill: var(--ink); }
 .gd-tick { fill: var(--ink-2); font-size: 11px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+/* a y-axis number ends left of the axis (or starts right of it): the SVG attribute alone loses to the class rule */
+.gd-tick[text-anchor="end"] { text-anchor: end; }
+.gd-tick[text-anchor="start"] { text-anchor: start; }
 .gd-axis-name { fill: var(--ink); font-size: 13px; font-weight: 700; font-style: italic; dominant-baseline: central; }
 .gd-letter { fill: var(--ink); font-size: 16px; font-weight: 700; dominant-baseline: central; }
 .gd-given { fill: none; stroke: var(--tile-x-edge); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
@@ -1501,6 +1517,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
    on the sheet) and a soft one (fills), each with a light and a dark value. Color is never the only signal: every card
    and node also carries its region's name and icon, and every state has words and an icon. */
 :root {
+  --te-sheet-shadow: 0 -8px 28px rgba(0, 0, 0, .22);   /* the phone drawer's shadow, the same in light and dark */
   --r-foundations: #6b6358; --r-foundations-soft: #efebe5;
   --r-number: #a05a00; --r-number-soft: #fdf0dc;
   --r-expressions: #0f766e; --r-expressions-soft: #dcf3f0;
@@ -1607,7 +1624,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
   .te-panel { position: sticky; top: .75rem; max-height: calc(100vh - 1.5rem); overflow: auto; }
 }
 @media (max-width: 999.98px) {
-  .te-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-height: 55vh; overflow: auto; border-radius: 16px 16px 0 0; border-bottom: 0; box-shadow: 0 -8px 28px rgba(0, 0, 0, .22); }
+  .te-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-height: 55vh; overflow: auto; border-radius: 16px 16px 0 0; border-bottom: 0; box-shadow: var(--te-sheet-shadow); }
   .te-body.has-panel { padding-bottom: 56vh; }
 }
 .te-panel { gap: .75rem; min-width: 0; overscroll-behavior: contain; }
@@ -1724,7 +1741,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-tag--main { background: var(--ink); color: var(--sheet); }
 .te-tag--also, .te-tag--standard { background: var(--pen-soft); color: var(--ink); }
 .te-tag--flag { background: var(--warn-soft); color: var(--warn); }
-.te-tag--next { background: var(--mark); color: #17202c; }
+.te-tag--next { background: var(--mark); color: var(--on-mark); }
 .te-tag--quiet { background: transparent; color: var(--ink-2); padding: 0; font-weight: 400; }
 .te-node.is-selected .te-skill, .te-node.is-goal .te-skill, .te-node.is-main .te-skill { box-shadow: 0 0 0 3px var(--pen); }
 .te-node.is-need .te-skill, .te-node.is-route .te-skill, .te-node.is-also .te-skill, .te-node.is-standard .te-skill { border-color: var(--pen); }
@@ -18760,6 +18777,8 @@ StepCheckBoot.add("tree-explorer.js", (function () {
       if (typed) renderSearch();
       if (hadFocus) els.search.focus();
       if (student) {
+        var S1 = students(), anySoon = !!S1 && Object.keys(S1.counts || {}).some(function (u) { return S1.counts[u].soon > 0; });
+        if (!anySoon && !st.showSoon) return;
         var soonBox = h('input', { type: 'checkbox', id: 'te-soon', 'data-key': 'show-soon', checked: st.showSoon ? true : null, on: { change: function () { st.showSoon = soonBox.checked; live = null; renderView(); } } });
         els.bar.appendChild(h('div', { 'class': 'te-modes' }, [h('label', { 'class': 'te-check', 'for': 'te-soon' }, [soonBox, ' ' + W('tx-show-soon')])]));
         return;
@@ -18861,7 +18880,7 @@ StepCheckBoot.add("tree-explorer.js", (function () {
       var quest = (mk.quest || []).filter(function (id) { return M.skills[id] && M.skills[id].unit === u; });
       if (quest.length) { kids.push(h('span', { 'class': 'te-badge te-badge--quest', 'data-quest': 'true' }, [h('span', { 'aria-hidden': 'true', text: '◆ ' }), W('quest-aria')])); words.push(endDot(W('quest-aria'))); }
       var ms = (mk.missions || {})[u];
-      if (ms) { kids.push(h('span', { 'class': 'te-card__boss te-mission te-mission--' + ms.status, 'data-mission': ms.status }, [h('span', { 'aria-hidden': 'true', text: (ms.status === 'launched' ? '✓' : ms.status === 'ready' ? '▲' : '♛') + ' ' }), ms.short])); words.push(endDot(ms.short)); }
+      if (ms) { kids.push(h('span', { 'class': 'te-card__boss te-mission te-mission--' + ms.status, 'data-mission': ms.status }, [h('span', { 'aria-hidden': 'true', text: (ms.status === 'launched' ? '✓' : ms.status === 'ready' ? '➚' : '♛') + ' ' }), ms.short])); words.push(endDot(ms.short)); }
       if (lit) { kids.push(h('span', { 'class': 'te-badge te-badge--lit', text: '★ ' + W('tx-lit', { n: lit }) })); words.push(endDot(W('tx-lit', { n: lit }))); }
       return { kids: kids, info: { lit: lit, matches: 0 }, label: R.name + '. ' + words.join(' ') + ' ' + W('tx-open-region') };
     }
@@ -31067,12 +31086,12 @@ StepCheckBoot.add("app.js", (function () {
       select.appendChild(o);
     });
     select.addEventListener('change', function () { E.stepIndex = Number(select.value); E.feedback = null; renderFeedback(); });
-    var ta = h('textarea', { id: 'explain-text', maxlength: '300', placeholder: t('explain-placeholder') });
+    var ta = h('textarea', { id: 'explain-text', maxlength: '300', placeholder: t('explain-placeholder'), 'aria-labelledby': 'explain-heading', 'aria-describedby': 'explain-note' });
     ta.value = E.text;
     ta.addEventListener('input', function () { E.text = ta.value; });
     var box = h('div', { class: 'explain' },
-      h('label', { for: 'explain-step', text: t('explain-label') }),
-      h('p', { class: 'field-note', text: t('explain-note') }),
+      h('label', { for: 'explain-step', id: 'explain-heading', text: t('explain-label') }),
+      h('p', { class: 'field-note', id: 'explain-note', text: t('explain-note') }),
       select, ta);
     var btnRow = h('div', { class: 'coach-actions' });
     if (AI.usable()) {
@@ -31129,7 +31148,7 @@ StepCheckBoot.add("app.js", (function () {
     if (state.topic === 'which') { whichNext(); return; }
     if (state.topic === 'find') return;
     if (state.topic === 'regents') { rgNext(); return; }
-    if (state.topic === 'custom') { state.custom = ''; ownReset(); resetWork(['']); renderAll(); return; }
+    if (state.topic === 'custom') { state.custom = ''; ownReset(); resetWork(['']); renderAll(); var own = $('custom-problem'); if (own) own.focus(); return; }
     var list = D.problems.filter(function (p) { return p.topic === state.topic; });
     var idx = list.map(function (p) { return p.id; }).indexOf(state.problemId);
     selectProblem(list[(idx + 1) % list.length].id);
@@ -33900,7 +33919,7 @@ StepCheckBoot.add("app.js", (function () {
     R.stops.forEach(function (id, i) {
       var x = 16 + (208 / (n - 1)) * i;
       svg.appendChild(svgEl(NS, 'circle', { cx: x, cy: 18, r: i === R.stop ? 5 : 3.5 }, 'rocket-map__stop' + (i < R.stop ? ' is-passed' : '') + (i === R.stop ? ' is-here' : '')));
-      if (i === R.stop) svg.appendChild(svgEl(NS, 'path', { d: 'M' + (x - 4) + ' 10 L' + x + ' 2 L' + (x + 4) + ' 10 Z' }, 'rocket-map__here'));
+      if (i === R.stop) svg.appendChild(svgEl(NS, 'circle', { cx: x, cy: 6, r: 3 }, 'rocket-map__here'));
     });
     return svg;
   }
@@ -33925,7 +33944,7 @@ StepCheckBoot.add("app.js", (function () {
     var stats = h('ul', { class: 'hud-stats' },
       h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '★' }), h('strong', { id: 'hud-xp', text: String(tree.meta.xp) }), ' ' + t('hud-xp'),
         h('span', { class: 'field-note hud-xp-note', id: 'hud-xp-note', text: t('hud-xp-note', { alone: GM.config.xp.solvedAlone, help: GM.config.xp.solvedWithHelp }) })),
-      h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '▲' }), h('strong', { id: 'hud-streak', text: String(streak) }), ' ' + t(streak === 1 ? 'hud-streak-one' : 'hud-streak')),
+      h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '↑' }), h('strong', { id: 'hud-streak', text: String(streak) }), ' ' + t(streak === 1 ? 'hud-streak-one' : 'hud-streak')),
       h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '❄' }), h('strong', { id: 'hud-freezes', text: String(tree.meta.freezes) }), ' ' + t(tree.meta.freezes === 1 ? 'hud-freezes-one' : 'hud-freezes')));
     var bar = h('div', { class: 'hud-ready' },
       h('p', { class: 'hud-ready__label' }, h('strong', { text: t('hud-ready', { n: ready }) })),
@@ -33967,7 +33986,7 @@ StepCheckBoot.add("app.js", (function () {
     var ml = h('ul', { class: 'missions' });
     B.forEach(function (b) {
       var li = h('li', { class: 'mission mission--' + b.status, 'data-branch': b.branch },
-        h('span', { class: 'mission__mark', 'aria-hidden': 'true', text: b.status === 'launched' ? '✓' : b.status === 'ready' ? '▲' : '○' }),
+        h('span', { class: 'mission__mark', 'aria-hidden': 'true', text: b.status === 'launched' ? '✓' : b.status === 'ready' ? '➚' : '○' }),
         h('span', { class: 'mission__name', text: branchName(b.branch) }),
         h('span', { class: 'mission__state', text: b.status === 'launched' ? t('mission-launched') : b.status === 'ready' ? t('mission-ready') : t('mission-locked', { n: b.left.length }) }));
       if (b.status === 'ready') li.appendChild(h('button', { type: 'button', class: (way ? 'btn btn--ghost' : 'btn btn--primary') + ' mission__go', onclick: function () { practiceBoss(b); } }, t('mission-go')));
@@ -33980,7 +33999,8 @@ StepCheckBoot.add("app.js", (function () {
       var has = tree.meta.abilities.indexOf(a.id) >= 0;
       tl.appendChild(h('li', { class: 'tool' + (has ? ' is-earned' : ''), 'data-ability': a.id },
         h('span', { class: 'tool__icon', 'aria-hidden': 'true', text: ABILITY_ICON[a.id] || '•' }),
-        h('span', { class: 'tool__body' }, h('strong', { text: t('ab-' + a.id) }), ' ', has ? t('ab-' + a.id + '-tip') : t('tool-locked', { skill: skillName(a.skill) }))));
+        h('span', { class: 'tool__body' }, h('strong', { text: t('ab-' + a.id) }), ' ',
+          h('span', { class: 'tool__note', text: has ? t('ab-' + a.id + '-tip') : t('tool-locked', { skill: skillName(a.skill) }) }))));
     });
     tel.appendChild(tl);
     rgToolSheet(tel);
@@ -35567,7 +35587,7 @@ StepCheckBoot.add("app.js", (function () {
       onclick: function () { ssTeacherToggle(!SSN.teacher); } }, t('ho-show')));
     acts.appendChild(ssBtn('ss-close', 'btn--primary', t('ss-close-btn'), ssClose));
     stage.appendChild(acts);
-    if (SSN.teacher) { var hc = hoCard({ id: 'ho-card-ss', close: function () { ssTeacherToggle(false); } }); if (hc) stage.appendChild(hc); }
+    if (SSN.teacher) { var hc = hoCard({ id: 'ho-card-ss' }); if (hc) stage.appendChild(hc); }
   }
   function ssTeacherToggle(open) {
     SSN.teacher = open;
@@ -37276,7 +37296,8 @@ StepCheckBoot.add("app.js", (function () {
     el.hidden = !progReady();
     if (el.hidden) return;
     var icons = (TE.config && TE.config.states) || {};
-    ['open', 'working', 'done', 'refresh', 'locked', 'soon'].forEach(function (st) {
+    var soon = tree.cat.ids.some(function (id) { return !tree.cat.byId[id].canFinish; });
+    ['open', 'working', 'done', 'refresh', 'locked'].concat(soon ? ['soon'] : []).forEach(function (st) {
       el.appendChild(h('li', { class: 'tree-legend__item tree-legend__item--' + st }, h('span', { class: 'tree-legend__icon', 'aria-hidden': 'true', text: (icons[st] || {}).icon || '•' }), h('span', { text: t(ST_ICON[st]) })));
     });
   }
@@ -37327,7 +37348,8 @@ StepCheckBoot.add("app.js", (function () {
       }
       if (v.status === 'locked' && !v.unlocked) stBox.appendChild(goList(v.missing));
       if (unlockReady() && ((v.status === 'locked' && !v.unlocked && unlockOffered(n.id)) || (tree.unlock && tree.unlock.id === n.id && tree.unlock.finished))) stBox.appendChild(renderUnlockCheck(n, v));
-      if (v.status === 'open' || v.status === 'working' || v.status === 'refresh' || v.unlocked && v.status === 'locked') {
+      var unlPassed = !!(tree.unlock && tree.unlock.id === n.id && tree.unlock.finished && tree.unlock.result && tree.unlock.result.passed);
+      if (!unlPassed && (v.status === 'open' || v.status === 'working' || v.status === 'refresh' || v.unlocked && v.status === 'locked')) {
         stBox.appendChild(h('button', { type: 'button', class: 'btn btn--primary tree-practice', onclick: function () { practiceSkill(n.id); } }, t('tree-practice')));
       }
       if ((v.status === 'done' || v.status === 'refresh') && v.source === 'diagnostic' && !v.clean) stBox.appendChild(h('p', { class: 'tree-status__note qc-checked', 'data-checked-once': 'true', text: t('qc-node-checked') }));

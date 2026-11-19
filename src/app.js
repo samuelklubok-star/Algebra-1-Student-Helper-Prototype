@@ -1960,12 +1960,12 @@
       select.appendChild(o);
     });
     select.addEventListener('change', function () { E.stepIndex = Number(select.value); E.feedback = null; renderFeedback(); });
-    var ta = h('textarea', { id: 'explain-text', maxlength: '300', placeholder: t('explain-placeholder') });
+    var ta = h('textarea', { id: 'explain-text', maxlength: '300', placeholder: t('explain-placeholder'), 'aria-labelledby': 'explain-heading', 'aria-describedby': 'explain-note' });   // named by the heading, not only the placeholder
     ta.value = E.text;
     ta.addEventListener('input', function () { E.text = ta.value; });
     var box = h('div', { class: 'explain' },
-      h('label', { for: 'explain-step', text: t('explain-label') }),
-      h('p', { class: 'field-note', text: t('explain-note') }),
+      h('label', { for: 'explain-step', id: 'explain-heading', text: t('explain-label') }),
+      h('p', { class: 'field-note', id: 'explain-note', text: t('explain-note') }),
       select, ta);
     var btnRow = h('div', { class: 'coach-actions' });
     if (AI.usable()) {
@@ -2023,7 +2023,7 @@
     if (state.topic === 'which') { whichNext(); return; }
     if (state.topic === 'find') return;
     if (state.topic === 'regents') { rgNext(); return; }   // "Regents practice": on to the next question of the set
-    if (state.topic === 'custom') { state.custom = ''; ownReset(); resetWork(['']); renderAll(); return; }
+    if (state.topic === 'custom') { state.custom = ''; ownReset(); resetWork(['']); renderAll(); var own = $('custom-problem'); if (own) own.focus(); return; }   // the focus (and the view) goes back to the problem box
     var list = D.problems.filter(function (p) { return p.topic === state.topic; });
     var idx = list.map(function (p) { return p.id; }).indexOf(state.problemId);
     selectProblem(list[(idx + 1) % list.length].id);
@@ -5220,7 +5220,8 @@
     R.stops.forEach(function (id, i) {
       var x = 16 + (208 / (n - 1)) * i;
       svg.appendChild(svgEl(NS, 'circle', { cx: x, cy: 18, r: i === R.stop ? 5 : 3.5 }, 'rocket-map__stop' + (i < R.stop ? ' is-passed' : '') + (i === R.stop ? ' is-here' : '')));
-      if (i === R.stop) svg.appendChild(svgEl(NS, 'path', { d: 'M' + (x - 4) + ' 10 L' + x + ' 2 L' + (x + 4) + ' 10 Z' }, 'rocket-map__here'));
+      // "you are here": a dot over the stop (the triangle ▲ is the skill tree's own mark)
+      if (i === R.stop) svg.appendChild(svgEl(NS, 'circle', { cx: x, cy: 6, r: 3 }, 'rocket-map__here'));
     });
     return svg;
   }
@@ -5249,7 +5250,7 @@
       h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '★' }), h('strong', { id: 'hud-xp', text: String(tree.meta.xp) }), ' ' + t('hud-xp'),
         // one quiet line (Part 2, item 5): what a solve earns, on your own and with help, from the config; nothing is taken away
         h('span', { class: 'field-note hud-xp-note', id: 'hud-xp-note', text: t('hud-xp-note', { alone: GM.config.xp.solvedAlone, help: GM.config.xp.solvedWithHelp }) })),
-      h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '▲' }), h('strong', { id: 'hud-streak', text: String(streak) }), ' ' + t(streak === 1 ? 'hud-streak-one' : 'hud-streak')),
+      h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '↑' }), h('strong', { id: 'hud-streak', text: String(streak) }), ' ' + t(streak === 1 ? 'hud-streak-one' : 'hud-streak')),
       h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '❄' }), h('strong', { id: 'hud-freezes', text: String(tree.meta.freezes) }), ' ' + t(tree.meta.freezes === 1 ? 'hud-freezes-one' : 'hud-freezes')));
     var bar = h('div', { class: 'hud-ready' },
       h('p', { class: 'hud-ready__label' }, h('strong', { text: t('hud-ready', { n: ready }) })),
@@ -5295,7 +5296,7 @@
     var ml = h('ul', { class: 'missions' });
     B.forEach(function (b) {
       var li = h('li', { class: 'mission mission--' + b.status, 'data-branch': b.branch },
-        h('span', { class: 'mission__mark', 'aria-hidden': 'true', text: b.status === 'launched' ? '✓' : b.status === 'ready' ? '▲' : '○' }),
+        h('span', { class: 'mission__mark', 'aria-hidden': 'true', text: b.status === 'launched' ? '✓' : b.status === 'ready' ? '➚' : '○' }),
         h('span', { class: 'mission__name', text: branchName(b.branch) }),
         h('span', { class: 'mission__state', text: b.status === 'launched' ? t('mission-launched') : b.status === 'ready' ? t('mission-ready') : t('mission-locked', { n: b.left.length }) }));
       if (b.status === 'ready') li.appendChild(h('button', { type: 'button', class: (way ? 'btn btn--ghost' : 'btn btn--primary') + ' mission__go', onclick: function () { practiceBoss(b); } }, t('mission-go')));
@@ -5309,7 +5310,8 @@
       var has = tree.meta.abilities.indexOf(a.id) >= 0;
       tl.appendChild(h('li', { class: 'tool' + (has ? ' is-earned' : ''), 'data-ability': a.id },
         h('span', { class: 'tool__icon', 'aria-hidden': 'true', text: ABILITY_ICON[a.id] || '•' }),
-        h('span', { class: 'tool__body' }, h('strong', { text: t('ab-' + a.id) }), ' ', has ? t('ab-' + a.id + '-tip') : t('tool-locked', { skill: skillName(a.skill) }))));
+        h('span', { class: 'tool__body' }, h('strong', { text: t('ab-' + a.id) }), ' ',
+          h('span', { class: 'tool__note', text: has ? t('ab-' + a.id + '-tip') : t('tool-locked', { skill: skillName(a.skill) }) }))));   // the note on its own line (review 11-5)
     });
     tel.appendChild(tl);
     rgToolSheet(tel);   // the formula sheet ("Regents practice"), in the toolbox too
@@ -7204,7 +7206,9 @@
       onclick: function () { ssTeacherToggle(!SSN.teacher); } }, t('ho-show')));
     acts.appendChild(ssBtn('ss-close', 'btn--primary', t('ss-close-btn'), ssClose));
     stage.appendChild(acts);
-    if (SSN.teacher) { var hc = hoCard({ id: 'ho-card-ss', close: function () { ssTeacherToggle(false); } }); if (hc) stage.appendChild(hc); }
+    // no Close of its own: "Show your teacher" (aria-expanded) puts it away, and a second "Close" beside the session's own
+    // would leave the student guessing which one closes what (review 11-4)
+    if (SSN.teacher) { var hc = hoCard({ id: 'ho-card-ss' }); if (hc) stage.appendChild(hc); }
   }
   function ssTeacherToggle(open) {
     SSN.teacher = open;
@@ -9178,7 +9182,9 @@
     el.hidden = !progReady();
     if (el.hidden) return;
     var icons = (TE.config && TE.config.states) || {};
-    ['open', 'working', 'done', 'refresh', 'locked', 'soon'].forEach(function (st) {
+    // "Coming soon" only while some skill is coming soon (with the map today every skill can be finished)
+    var soon = tree.cat.ids.some(function (id) { return !tree.cat.byId[id].canFinish; });
+    ['open', 'working', 'done', 'refresh', 'locked'].concat(soon ? ['soon'] : []).forEach(function (st) {
       el.appendChild(h('li', { class: 'tree-legend__item tree-legend__item--' + st }, h('span', { class: 'tree-legend__icon', 'aria-hidden': 'true', text: (icons[st] || {}).icon || '•' }), h('span', { text: t(ST_ICON[st]) })));
     });
   }
@@ -9240,7 +9246,9 @@
       // a locked skill (not opened by the tutor): the unlock check (part 2, section 6), or its result just after it ran
       // (a skill whose every question is a guess, like a two-word classification, has no unlock check: Part 3 review)
       if (unlockReady() && ((v.status === 'locked' && !v.unlocked && unlockOffered(n.id)) || (tree.unlock && tree.unlock.id === n.id && tree.unlock.finished))) stBox.appendChild(renderUnlockCheck(n, v));
-      if (v.status === 'open' || v.status === 'working' || v.status === 'refresh' || v.unlocked && v.status === 'locked') {
+      // right after a passed unlock check its box above already carries "Practice this skill" (one button, not two)
+      var unlPassed = !!(tree.unlock && tree.unlock.id === n.id && tree.unlock.finished && tree.unlock.result && tree.unlock.result.passed);
+      if (!unlPassed && (v.status === 'open' || v.status === 'working' || v.status === 'refresh' || v.unlocked && v.status === 'locked')) {
         stBox.appendChild(h('button', { type: 'button', class: 'btn btn--primary tree-practice', onclick: function () { practiceSkill(n.id); } }, t('tree-practice')));
       }
       // step N: a check-up credit is checked once, until a problem of the skill is solved
