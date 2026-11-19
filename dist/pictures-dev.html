@@ -13613,7 +13613,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       if (firstWrong >= 0 || firstUnreadable >= 0) continue;
       r.normalized = grFlat(raw);
       var j = null;
-      try { j = judge(P, st, P.round ? rdReadable(raw) : String(raw)); } catch (e) { j = null; }
+      // a trailing period, comma or check mark is dropped, as normalize() drops it on every other kind
+      var gt = String(raw).replace(/[✓✔✗✘☑☒]/g, ' ').replace(/[.,;:\s]+$/, '');
+      try { j = judge(P, st, P.round ? rdReadable(gt) : gt); } catch (e) { j = null; }
       if (!j) j = grUnread(P);
       if (j.status === 'side') { r.status = 'side'; r.note = 'side calculation'; continue; }
       if (j.status === 'ok') { r.status = 'ok'; r.prevIndex = lastOkIndex; lastOkIndex = i; continue; }

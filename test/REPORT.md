@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1433
-  First wrong step found in the right place: 1433/1433 (100%)
-  Finished / unfinished state correct: 1433/1433 (100%)
+Step cases: 1437
+  First wrong step found in the right place: 1437/1437 (100%)
+  Finished / unfinished state correct: 1437/1437 (100%)
   Mistake type detected (where specified): 465/465 (100%)
-  Cases fully passing: 1433/1433 (100%)
+  Cases fully passing: 1437/1437 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1457,6 +1457,10 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV122 | quadratic | roots of x^2 = 2 written as decimals | line 1 | line 1 (wrong) | exact-needed | pass |
 | RV123 | linear | guard: a near miss of a terminating answer (2.4 for 2.5) is not a rounding slip | line 1 | line 1 (wrong) |  | pass |
 | RV124 | linear | guard: on a problem that asks to round, 0.33 is the answer | none | none (complete) |  | pass |
+| RV125 | graph | two points with a period at the end | none | none (complete) |  | pass |
+| RV126 | graph | two points with a check mark at the end | none | none (complete) |  | pass |
+| RV127 | graph | a plotted point with a check mark at the end | none | none (complete) |  | pass |
+| RV128 | graph | the crossing point with a period at the end | none | none (complete) |  | pass |
 
 ## Answer-leak guard
 

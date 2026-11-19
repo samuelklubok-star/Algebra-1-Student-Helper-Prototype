@@ -1595,6 +1595,11 @@ module.exports = {
     { id: 'RV122', group: 'quadratic', note: 'roots of x^2 = 2 written as decimals', problem: 'Solve x^2 = 2', lines: ['x = 1.41 or x = -1.41'], expect: { firstWrong: 0, state: 'wrong', mistake: 'exact-needed' } },
     { id: 'RV123', group: 'linear', note: 'guard: a near miss of a terminating answer (2.4 for 2.5) is not a rounding slip', problem: 'Solve 2x = 5', lines: ['x = 2.4'], expect: { firstWrong: 0, state: 'wrong', mistake: 'other' } },
     { id: 'RV124', group: 'linear', note: 'guard: on a problem that asks to round, 0.33 is the answer', problem: 'Solve 3x = 1. Round to the nearest hundredth.', lines: ['x = 0.33'], expect: { firstWrong: -1, state: 'complete' } },
+    // 5a-18: a graph line that ends in a period or a check mark is read like any other line
+    { id: 'RV125', group: 'graph', note: 'two points with a period at the end', problem: 'Graph y = 2x + 1', lines: ['(0, 1), (1, 3).'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV126', group: 'graph', note: 'two points with a check mark at the end', problem: 'Graph y = 2x + 1', lines: ['(0, 1), (1, 3) ✓'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV127', group: 'graph', note: 'a plotted point with a check mark at the end', problem: 'Plot the point that is 7 units to the right of the origin and 1 unit up.', lines: ['(7, 1) ✓'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RV128', group: 'graph', note: 'the crossing point with a period at the end', problem: 'Graph y = 12x + 21 and y = 15x. Where do the lines cross?', lines: ['(7, 105).'], expect: { firstWrong: -1, state: 'complete' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).
