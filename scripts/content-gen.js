@@ -150,8 +150,8 @@ function okText(c) {
   return !!t;
 }
 // a worked example from a candidate: the problem is the text (a story's hidden target, with no story), every solution
-// line a step with the template's move for it and the move's one-line why; verified by StepCheck.verifyExample in both
-// languages
+// line a step with the template's move for it and the move's one-line why (or, where that sentence would not fit the
+// step, shapeWhy's); verified by StepCheck.verifyExample in both languages
 const ROUND_WHY = { en: 'Keep every digit until here, then round once to the place the problem asks for.', es: 'Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.' };
 // a meaning question (Part 4, item 14; extension 9): the worked example is another question with its chosen option, the
 // option's words as the one line (English, and Spanish as lineEs) and the template's why for it (c.why / c.whyEs);
@@ -163,6 +163,34 @@ function interpretExample(c, P, level) {
   const steps = [{ line: I.keyText.en, lineEs: I.keyText.es, move: 'interpret', why: c.why, whyEs: c.whyEs }];
   if (!S.verifyExample(problem, [I.keyText.en]).ok || !S.verifyExample(X.esProblem(problem), [I.keyText.es]).ok) return null;
   return { level: LEVEL_NAMES[level - 1], problem, steps, pool: true };
+}
+// a step's why from its shape, where the move's one-line description would not fit the step (review 9a-1): a square
+// written as two copies, two groups multiplied, a minus sign or a term (not a number) in front, an expression that does
+// not factor, a square root with no equation; null keeps the move's description
+function shapeWhy(prev, line, move) {
+  const p = String(prev || ''), l = String(line || ''), groups = /\)\s*\(/;
+  if (/^\s*prime\s*$/i.test(l)) {
+    const q = p.replace(/\s+/g, '').match(/^x²([+−-]\d*x)?([+−-]\d+)$/);
+    if (q) {
+      const num = (t, x) => { const v = t ? t.replace('−', '-').replace('x', '') : '0'; return v === '+' || v === '' ? (x ? 1 : 0) : v === '-' ? -1 : Number(v); };
+      const sh = (v) => String(v).replace('-', '−'), b = num(q[1], true), cc = num(q[2], false);
+      return { en: 'No two whole numbers multiply to ' + sh(cc) + ' and add to ' + sh(b) + ', so it cannot be written as a product.',
+        es: 'Ningún par de números enteros da ' + sh(cc) + ' al multiplicarse y ' + sh(b) + ' al sumarse, así que no se puede escribir como un producto.' };
+    }
+    return { en: 'No two whole numbers fit, so it cannot be written as a product.', es: 'Ningún par de números enteros sirve, así que no se puede escribir como un producto.' };
+  }
+  if (move === 'distribute') {
+    const flat = p.replace(/\s+/g, '').replace(/\b[a-z]\([a-z]\)/gi, 'F');   // f(x), g(x): a name, not a product
+    const sq = p.match(/\(([^()]+)\)²/);
+    if (sq && norm(l).indexOf(norm('(' + sq[1] + ')(' + sq[1] + ')')) >= 0) return { en: 'A square means two copies of the group multiplied together.', es: 'Un cuadrado son dos copias del grupo multiplicadas entre sí.' };
+    if (/\([^()]*[a-z][^()]*\)\(/i.test(flat) && !/=0$/.test(flat)) return { en: 'Multiply every term in the first group by every term in the second.', es: 'Multiplica cada término del primer grupo por cada término del segundo.' };
+    if (/[−-]\(/.test(flat)) return { en: 'A minus sign in front of the parentheses changes the sign of every term inside.', es: 'Un signo menos delante del paréntesis cambia el signo de cada término de adentro.' };
+    if (/\)²/.test(flat)) return { en: 'Multiply out the parentheses. A square is the group times itself.', es: 'Desarrolla los paréntesis. Un cuadrado es el grupo multiplicado por sí mismo.' };
+    if (/(?:[a-z]|√\d+)\(/i.test(flat)) return { en: 'Multiply the term in front by every term inside the parentheses.', es: 'Multiplica el término de afuera por cada término de adentro del paréntesis.' };
+  }
+  if (move === 'combine-like-terms' && groups.test(p) && !groups.test(l) && !/=/.test(p)) return { en: 'Multiply every term in the first group by every term in the second, then add the terms that are the same kind.', es: 'Multiplica cada término del primer grupo por cada término del segundo y luego suma los términos del mismo tipo.' };
+  if (move === 'square-root' && !/=/.test(l)) return { en: 'Find the number that squares to this one.', es: 'Busca el número que al cuadrado da este.' };
+  return null;
 }
 function exampleFrom(c, tpl, level, skillId) {
   const problem = c.story ? c.target : c.text;
@@ -189,10 +217,14 @@ function exampleFrom(c, tpl, level, skillId) {
   if (lines.length > 1 && norm(lines[0]) === norm(body(problem))) { lines = lines.slice(1); if (perLine) perLine = perLine.slice(1); }   // a story's setup line is the problem itself
   const moves = (tpl.moves || []).filter((m) => moveById[m] && (fromWords || m !== 'write-equation'));
   if (!moves.length) return null;
-  const steps = lines.map((line, i) => {
+  let steps = lines.map((line, i) => {
     const m = perLine ? perLine[i] : moves.length === lines.length ? moves[i] : moves[Math.min(i, moves.length - 1)];
-    return { line, move: m, why: moveById[m].description, whyEs: moveById[m].descriptionEs };
+    const sw = shapeWhy(i ? lines[i - 1] : body(problem), line, m);
+    return { line, move: m, why: sw ? sw.en : moveById[m].description, whyEs: sw ? sw.es : moveById[m].descriptionEs };
   });
+  // a line that only writes the line before again is not a step (review 9a-1)
+  steps = steps.filter((st, i) => !i || norm(st.line) !== norm(steps[i - 1].line));
+  lines = steps.map((st) => st.line);
   const v = S.verifyExample(problem, lines);
   if (!v.ok) return null;
   // a problem with a rounding phrase (extension 8): the last step says why it rounds once, at the end, and the Spanish

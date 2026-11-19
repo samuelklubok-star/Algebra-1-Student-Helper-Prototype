@@ -184,6 +184,28 @@ console.log(`  units: ${unitSkills.length} skills, ${complete} complete, ${[...d
   ok(new Set(named).size === named.length, `one reason per skill with no examples (${named.filter((s, i) => named.indexOf(s) !== i).join(', ') || 'none twice'})`);
 }
 
+// (review 9a-1) a generated example's why fits its step: no step only writes the line before again; "prime" never gets
+// "Write the expression as a product."; "Multiply the number in front …" only where a number stands in front of the
+// parentheses; "… like 3x and 2x." never under two groups multiplied out
+{
+  const DESC = Object.fromEntries(require('../data/moves.json').map((m) => [m.id, m.description]));
+  const flat = (t) => String(t).replace(/\s+/g, '').replace(/\b[a-z]\([a-z]\)/gi, 'F');
+  let steps = 0, bad = [];
+  Object.keys(EXP.skills).forEach((sk) => EXP.skills[sk].forEach((e) => {
+    let prev = String(e.problem).replace(/^\s*[A-Za-z]+\s*/, '');
+    e.steps.forEach((st, i) => {
+      steps++;
+      const at = `${sk} "${prev}" -> "${st.line}" (${st.move})`;
+      if (i && flat(st.line) === flat(e.steps[i - 1].line)) bad.push(at + ': the line before again');
+      if (/^\s*prime\s*$/i.test(st.line) && st.why === DESC.factor) bad.push(at + ': "write it as a product" under prime');
+      if (st.move === 'distribute' && st.why === DESC.distribute && !/\d\(|\(\d+\/\d+\)\(/.test(flat(prev))) bad.push(at + ': no number in front');
+      if (st.move === 'combine-like-terms' && st.why === DESC['combine-like-terms'] && /\)\(/.test(flat(prev)) && !/\)\(/.test(flat(st.line))) bad.push(at + ': two groups multiplied out');
+      prev = st.line;
+    });
+  }));
+  ok(steps > 600 && bad.length === 0, `every generated example's why fits its step (${steps} steps): ${bad.join('; ')}`);
+}
+
 // ---------------------------------------------------------------- meaning questions (Part 4, item 14; extension 9)
 // Every meaning question of the pool and the check-up items: 3 or 4 choices in both languages, a key, a skill that is the
 // problem's own, every tag a catalog mistake of that skill or one under it; the choices give nothing away by length (the
