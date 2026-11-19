@@ -7303,6 +7303,36 @@ async function fixes2026A11y(browser) {
     ok('a11y 10-7: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 10-9: on a touch screen every tap target on the Practice tab is at least 44 px: the topic pills (37 px before), the
+  // math keys under the sheet (42 x 38), the language button (37), the quiet sheet buttons (40), the footer's "How it
+  // works" (23), the teacher-view switch (24) and a row's delete button (40). The touch is emulated through CDP (pointer:
+  // coarse), at 360 and 320 px, before and after a Check; the page still never scrolls sideways.
+  for (const w of [360, 320]) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: w, height: 800 } });
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    const sizes = () => page.evaluate(() => {
+      const sels = ['#topic-tabs .tab', '#keys .key', '#lang-toggle', '.foot summary', '#btn-sample', '#btn-clear', '#btn-check', '.teacher-toggle', '.row-del'];
+      const out = [], seen = {};
+      sels.forEach((sel) => document.querySelectorAll(sel).forEach((e) => {
+        const r = e.getBoundingClientRect();
+        if (!r.width || !e.checkVisibility()) return;
+        seen[sel] = (seen[sel] || 0) + 1;
+        const tall = e.matches('.key, .row-del') ? Math.min(r.width, r.height) : r.height;
+        if (tall < 43.9) out.push(sel + ' ' + r.width.toFixed(1) + 'x' + r.height.toFixed(1));
+      }));
+      return { coarse: matchMedia('(pointer: coarse)').matches, out, seen, side: document.documentElement.scrollWidth <= window.innerWidth };
+    });
+    const a = await sizes();
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body h3');
+    const b = await sizes();
+    ok('a11y 10-9 (' + w + ' px, touch): every topic pill, math key, the language button, the sheet buttons, "How it works", the teacher switch and the delete button are 44 px or more, before and after Check',
+      a.coarse && a.out.length === 0 && b.out.length === 0 && ['#topic-tabs .tab', '#keys .key', '#lang-toggle', '.foot summary', '#btn-sample', '.teacher-toggle'].every((s) => a.seen[s]), JSON.stringify({ a, b }));
+    ok('a11y 10-9 (' + w + ' px, touch): no sideways scroll', a.side && b.side, JSON.stringify([a.side, b.side]));
+    ok('a11y 10-9 (' + w + ' px): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // look: one block per fix of the "look" group (E2E_ONLY=fixes-look runs it alone)
