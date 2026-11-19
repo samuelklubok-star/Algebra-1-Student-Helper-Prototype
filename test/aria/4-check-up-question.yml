@@ -7,7 +7,7 @@
   - paragraph: Work it out on paper. Then type only your final answer.
   - button "Read the question aloud"
   - textbox "Your final answer":
-    - /placeholder: Like x = 5
+    - /placeholder: Like x = 2.5
   - group "Insert a math symbol":
     - button "Insert x": x
     - button "Insert x²": x²

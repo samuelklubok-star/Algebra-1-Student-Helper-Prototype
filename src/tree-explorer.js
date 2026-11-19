@@ -1241,7 +1241,7 @@
           var code = S ? S.status[x] : null;
           ol.appendChild(h('li', {}, [skillButton(x, 'route', h('span', {}, [regionName(M.skills[x].unit), code ? ' · ' + W('tree-st-' + code) : '']))]));
         });
-        box.appendChild(h('h4', { text: W('tx-route', { n: rt.length }) }));
+        box.appendChild(h('h4', { text: W(rt.length === 1 ? 'tx-route-one' : 'tx-route', { n: rt.length }) }));
         box.appendChild(ol);
       }
       body.appendChild(box);

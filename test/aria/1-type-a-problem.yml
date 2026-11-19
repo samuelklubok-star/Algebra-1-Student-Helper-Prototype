@@ -1,7 +1,7 @@
 - tabpanel "My own problem":
   - text: Is this your problem?
   - textbox "Is this your problem?":
-    - /placeholder: Solve 3x − 7 = 11   or   Simplify 2(x + 4) − x
+    - /placeholder: "Like: Solve 3x − 7 = 11"
     - text: Solve 3x + 5x + 4 = 20
   - button "Yes, use this problem"
   - paragraph: "The checker reads: Solve 3x + 5x + 4 = 20"

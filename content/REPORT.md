@@ -601,7 +601,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - Dividing by a fraction is the same as multiplying by what?
   - In {n}, flip the second fraction upside down, then multiply.
   - undefined
-  - Dividir entre una fracción es lo mismo que multiplicar ¿por qué?
+  - Dividir entre una fracción es lo mismo que multiplicar por otra. ¿Por cuál?
   - En {n}, voltea la segunda fracción y luego multiplica.
 - `freq-vs-value` (Mixed up a data value with how many times it appears):
   - The mode is a data value, not a count. Which value shows up most often?
@@ -632,7 +632,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - Pick a number that makes {p} true and see if it makes {n} true too. Then look at the symbol.
   - undefined
   - ¿Qué pasa con el símbolo de desigualdad cuando multiplicas o divides los dos lados por un número negativo?
-  - Elige un número que haga verdadera {p} y mira si también hace verdadera {n}. Luego mira el símbolo.
+  - Elige un número que funcione en {p} y mira si también funciona en {n}. Luego mira el símbolo.
 - `inequality-words` (Mixed up “at least” and “at most”):
   - Does “at least” mean the amount can be more, less, or the same?
   - In {n}, “at least” means ≥ and “at most” means ≤. Check the symbol.
@@ -668,7 +668,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - In {n}, take Q1 away from Q3 instead of the minimum from the maximum.
   - undefined
   - El rango intercuartílico usa los cuartiles, no el valor más pequeño y el más grande. ¿Qué dos números resta?
-  - En {n}, resta Q1 de Q3 en lugar del mínimo del máximo.
+  - En {n}, resta Q1 de Q3, en lugar de restar el mínimo del máximo.
 - `less-than-order` (Wrote a “less than” subtraction in reverse order):
   - In “less than” and “subtracted from”, the number said first is the one taken away. Which number is taken away in {n}?
   - Read the words again: “5 less than a number” means start with the number, then take 5 away. Check the order in {n}.

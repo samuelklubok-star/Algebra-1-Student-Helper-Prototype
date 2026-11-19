@@ -7,16 +7,15 @@ How often the math engine agrees with a teacher's marking of anonymized student 
 ```
 Real-work entries: 5 (0 real, 5 made-up examples)
   Same first wrong line as the teacher: 3/5 (60%)
-  Same mistake type, where the line matched and the teacher named one: 1/2 (50%)
+  Same mistake type, where the line matched and the teacher named one: 2/2 (100%)
   Engine couldn't read a line: 1/5
-  Disagreements: 3
+  Disagreements: 2
 ```
 
 ## Disagreements
 
 | File | Problem | Student's lines | Teacher | Engine | What differs | Teacher's note |
 | --- | --- | --- | --- | --- | --- | --- |
-| example-03.json | Solve -5 < 2x + 1 ≤ 9 | 1. -6 < 2x ≤ 8<br>2. -6 < x ≤ 8 | line 2, divide-one-term | line 2, other | same line, different mistake type | Divided the middle by 2 but not the two ends. |
 | example-04.json | Solve 2(x + 3) = 14 | 1. 2x + 6 = 14<br>2. 14 + 6 = 20<br>3. 2x = 8<br>4. x = 4 | line 2, inverse-operation | none | different first wrong line | Added 6 on the side instead of subtracting, then wrote the right next line anyway. |
 | example-05.json | Solve x^2 - 49 = 0 | 1. x2 = 49<br>2. x = ±7 | none | can't read line 1 | engine couldn't read line 1: Did you mean x^2? Use ^ for powers. | All correct. The 2 in line 1 is a small raised exponent on the paper. |
 
@@ -26,6 +25,6 @@ Real-work entries: 5 (0 real, 5 made-up examples)
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | example-01.json | yes | Solve 2(x + 3) = 14 | line 1 | line 1 | distribute-partial (Distributed to only part of the parentheses) | distribute-partial (Distributed to only part of the parentheses) | yes |
 | example-02.json | yes | Solve -2x + 7 ≤ 15 | none | none | — | — | yes |
-| example-03.json | yes | Solve -5 < 2x + 1 ≤ 9 | line 2 | line 2 | divide-one-term (Divided only some of the terms) | other (Other or unclear) | no |
+| example-03.json | yes | Solve -5 < 2x + 1 ≤ 9 | line 2 | line 2 | divide-one-term (Divided only some of the terms) | divide-one-term (Divided only some of the terms) | yes |
 | example-04.json | yes | Solve 2(x + 3) = 14 | line 2 | none | inverse-operation (Used an opposite operation that doesn’t undo the step) | — | no |
 | example-05.json | yes | Solve x^2 - 49 = 0 | none | can't read line 1 | — | — | no |
