@@ -13822,6 +13822,7 @@ StepCheckBoot.add("strings.js", (function () {
     'done-t': 'Every step checks out', 'done-sys-one': 'Every step is correct, and you found both {a} and {b}. You solved it.',
     'done-sys-special': 'Every step is correct, and you named what kind of answer the system has. You solved it.',
     'done-factor': 'It’s factored, and every step is correct.', 'done-simplify': 'It’s fully simplified, and every step is correct.',
+    'done-story': 'Every step is correct, and your last line answers the question. You solved it.',
     'done-prime': 'Every step is correct, and your last line shows it can’t be factored. You solved it.',
     'done-solve': 'Every step is correct, and {v} is by itself. You solved it.',
     'done-none': 'Every step is correct, and your last line shows there is no solution. You solved it.',
@@ -15052,6 +15053,7 @@ StepCheckBoot.add("strings.js", (function () {
     'done-t': 'Todos los pasos están bien', 'done-sys-one': 'Todos los pasos están bien, y encontraste {a} y {b}. ¡Lo resolviste!',
     'done-sys-special': 'Todos los pasos están bien, y dijiste qué tipo de respuesta tiene el sistema. ¡Lo resolviste!',
     'done-factor': 'Está factorizado, y todos los pasos están bien.', 'done-simplify': 'Está simplificado del todo, y todos los pasos están bien.',
+    'done-story': 'Todos los pasos están bien, y tu última línea responde la pregunta. ¡Lo resolviste!',
     'done-prime': 'Todos los pasos están bien, y tu última línea muestra que no se puede factorizar. ¡Lo resolviste!',
     'done-solve': 'Todos los pasos están bien, y {v} quedó sola. ¡Lo resolviste!',
     'done-none': 'Todos los pasos están bien, y tu última línea muestra que no hay solución. ¡Lo resolviste!',
@@ -31154,7 +31156,7 @@ StepCheckBoot.add("app.js", (function () {
         var msg = r.problem.kind === 'classify' ? t('done-classify') : r.problem.kind === 'interpret' ? t('done-interpret') : r.problem.kind === 'system' ? (r.problem.sys.type === 'one' ? t('done-sys-one', { a: r.problem.variables[0], b: r.problem.variables[1] }) : t('done-sys-special')) :
           r.problem.kind === 'func' && r.problem.doneKey ? t(r.problem.doneKey) :
           r.problem.kind === 'graph' ? t('done-graph') :
-          r.problem.kind === 'expr' ? (r.problem.verb === 'factor' ? (r.lines[r.lastOkIndex].claim === 'prime' ? t('done-prime') : t('done-factor')) : t('done-simplify')) :
+          r.problem.kind === 'expr' ? (r.problem.verb === 'factor' ? (r.lines[r.lastOkIndex].claim === 'prime' ? t('done-prime') : t('done-factor')) : wordProblem() ? t('done-story') : t('done-simplify')) :
           r.problem.kind === 'words' ? t('done-words') :
           r.problem.kind === 'data' ? t('done-data') :
           r.problem.kind === 'vertex-form' ? t('done-vertex-form') : r.problem.kind === 'vertex-point' ? t('done-vertex-point') :

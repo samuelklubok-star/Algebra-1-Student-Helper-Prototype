@@ -6987,6 +6987,32 @@ async function fixes2026Hints(browser) {
 
 // words: one block per fix of the "words" group (E2E_ONLY=fixes-words runs it alone)
 async function fixes2026Words(browser) {
+  // fix 9a-4: a story problem whose answer is a number ends with words about the question, never "fully simplified";
+  // a plain Simplify problem keeps them
+  {
+    const PD = require('../src/problems.js');
+    const story = PD.pool.find((p) => p.id === 'pool-found-integer-add-sub-1');
+    for (const lang of ['en', 'es']) {
+      const { page, ctx, errors } = await newPage(browser, lang === 'es' ? { query: '?lang=es' } : {});
+      await page.click('#tab-' + story.topic);
+      if (!(await page.$('.problem-btn[data-id="' + story.id + '"]'))) await page.click('#more-practice');
+      await page.click('.problem-btn[data-id="' + story.id + '"]');
+      for (let i = 0; i < story.solution.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, story.solution[i]); }
+      await page.click('#btn-check');
+      await page.waitForSelector('#feedback-body .verdict');
+      const fb = await text(page, '#feedback-body');
+      ok('fix 9a-4 (' + lang + '): a story with a number answer ends with "your last line answers the question"', lang === 'en' ? fb.includes('Every step is correct, and your last line answers the question. You solved it.') && !fb.includes('fully simplified') : fb.includes('Todos los pasos están bien, y tu última línea responde la pregunta. ¡Lo resolviste!') && !fb.includes('simplificado del todo'), fb.slice(0, 300));
+      ok('fix 9a-4 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    const { page, ctx } = await newPage(browser, {});
+    await customProblem(page, 'Simplify 3x + 2x');
+    await page.fill('#line-0', '5x');
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict');
+    ok('fix 9a-4: a plain Simplify problem still says "fully simplified"', (await text(page, '#feedback-body')).includes('It’s fully simplified, and every step is correct.'), (await text(page, '#feedback-body')).slice(0, 300));
+    await ctx.close();
+  }
   // fix 9a-3: the example in an answer box fits the question ("Like −7" under Simplify, a factored form under Factor,
   // "Like x = 5" only under an equation), it is never the question's own answer, and the note for an answer the
   // checker can't read gives the same example

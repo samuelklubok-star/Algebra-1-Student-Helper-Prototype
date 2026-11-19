@@ -2083,7 +2083,7 @@
           r.problem.kind === 'func' && r.problem.doneKey ? t(r.problem.doneKey) :
           r.problem.kind === 'graph' ? t('done-graph') :   // graphs (Part 4, item 15a; extension 6): typed on the sheet
           // a Factor problem can end with "prime" (it can't be factored) instead of a product
-          r.problem.kind === 'expr' ? (r.problem.verb === 'factor' ? (r.lines[r.lastOkIndex].claim === 'prime' ? t('done-prime') : t('done-factor')) : t('done-simplify')) :
+          r.problem.kind === 'expr' ? (r.problem.verb === 'factor' ? (r.lines[r.lastOkIndex].claim === 'prime' ? t('done-prime') : t('done-factor')) : wordProblem() ? t('done-story') : t('done-simplify')) :   // a story's answer is not "simplified"
           r.problem.kind === 'words' ? t('done-words') :   // expressions from words (Part 3, extension 2)
           r.problem.kind === 'data' ? t('done-data') :   // data lists (Part 4, item 13)
           // vertex form (Part 3, extension 10): finished at a(x − h)² + k, or the vertex (and the word) given
