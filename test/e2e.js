@@ -6971,14 +6971,375 @@ async function fixes2026Checks(browser) {
 }
 // verdicts: one block per fix of the "verdicts" group (E2E_ONLY=fixes-verdicts runs it alone)
 async function fixes2026Verdicts(browser) {
+  // shared by the blocks: type the lines of the sheet and Check; each row's mark and the feedback text
+  const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); };
+  const verdict = (page) => page.evaluate(() => ({ rows: Array.from(document.querySelectorAll('#lines .row')).map((r) => r.classList.contains('is-ok') ? 'ok' : r.classList.contains('is-wrong') ? 'wrong' : 'other'), feedback: document.getElementById('feedback-body').textContent.trim() }));
+  // fix 5a-1 (also 5c-1): a zero product solved one factor at a time, each factor and each root on its own line, is
+  // right work; one root written alone where the work stops is still a lost solution (the slip the bank plants)
+  {
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Solve x² + 5x + 6 = 0');
+      await typeLines(page, ['(x + 2)(x + 3) = 0', 'x + 2 = 0', 'x = −2', 'x + 3 = 0', 'x = −3', 'x = −2 or x = −3']);
+      const got = await verdict(page);
+      ok('fix 5a-1: each factor on its own line, then its root: every step checks out', got.rows.length === 6 && got.rows.every((st) => st === 'ok') && got.feedback.includes('Every step checks out'), JSON.stringify(got));
+      ok('fix 5a-1: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Solve x(x − 5) = 0');
+      await typeLines(page, ['x = 5']);
+      const got = await verdict(page);
+      ok('fix 5a-1: one root alone where the work stops is still a lost solution at line 1', got.rows[0] === 'wrong' && got.feedback.includes('a lost solution'), JSON.stringify(got));
+      ok('fix 5a-1: no page errors (guard)', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+  // fix 5a-2 (also 5c-2): a compound inequality worked as two parts, each part solved on its own lines, is right
+  // work; a slip inside one part is flagged on its own line; one part solved with the work stopped there says keep going
+  {
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Solve −5 < 2x + 1 ≤ 9');
+      await typeLines(page, ['−5 < 2x + 1', '−6 < 2x', '−3 < x', '2x + 1 ≤ 9', '2x ≤ 8', 'x ≤ 4', '−3 < x ≤ 4']);
+      const got = await verdict(page);
+      ok('fix 5a-2: a compound inequality worked as two parts, each on its own lines: every step checks out', got.rows.length === 7 && got.rows.every((st) => st === 'ok') && got.feedback.includes('Every step checks out'), JSON.stringify(got));
+      ok('fix 5a-2: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Solve −5 < 2x + 1 ≤ 9');
+      await typeLines(page, ['−5 < 2x + 1', '−6 < 2x', '−6 < x', '2x + 1 ≤ 9']);
+      let got = await verdict(page);
+      ok('fix 5a-2: a slip inside one part is flagged on its own line (line 3), not on line 1', got.rows[0] === 'ok' && got.rows[1] === 'ok' && got.rows[2] === 'wrong' && got.feedback.includes('line 3'), JSON.stringify(got));
+      // the first part solved and the work stopped there: keep going (the other part is still open)
+      await page.fill('#line-3', '');
+      await typeLines(page, ['−5 < 2x + 1', '−6 < 2x', '−3 < x']);
+      got = await verdict(page);
+      ok('fix 5a-2: one part solved and the work stopped there: every line checks out and the sheet says keep going', got.rows.slice(0, 3).every((st) => st === 'ok') && got.feedback.includes('Keep going'), JSON.stringify(got));
+      ok('fix 5a-2: no page errors (slip and stop)', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+  // fix 5a-3: a true number check with no letter (2 · 3 = 6) before the factors, or before distributing, is a side
+  // line as on a Solve problem, and the work still finishes; a false one is a line that isn't true, not a slip with
+  // the factors
+  {
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Factor x² + 5x + 6');
+      await typeLines(page, ['2 · 3 = 6', '2 + 3 = 5', '(x + 2)(x + 3)']);
+      const got = await verdict(page);
+      ok('fix 5a-3: the number checks before the factors are side lines and every step checks out', got.rows.length === 3 && got.rows[0] !== 'wrong' && got.rows[1] !== 'wrong' && got.rows[2] === 'ok' && got.feedback.includes('Every step checks out'), JSON.stringify(got));
+      ok('fix 5a-3: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Simplify 3(x − 4) + 2x');
+      await typeLines(page, ['3 · 4 = 12', '3x − 12 + 2x', '5x − 12']);
+      const got = await verdict(page);
+      ok('fix 5a-3: the product worked out before distributing is a side line and every step checks out', got.rows.length === 3 && got.rows[0] !== 'wrong' && got.rows[1] === 'ok' && got.rows[2] === 'ok' && got.feedback.includes('Every step checks out'), JSON.stringify(got));
+      ok('fix 5a-3: no page errors (simplify)', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Factor x² + 5x + 6');
+      await typeLines(page, ['2 · 3 = 5', '(x + 2)(x + 3)']);
+      const got = await verdict(page);
+      ok('fix 5a-3: a false number check is named a line that is not true, not a slip with the factors', got.rows[0] === 'wrong' && got.feedback.includes('true statement') && !got.feedback.includes('slip with the factors'), JSON.stringify(got));
+      ok('fix 5a-3: no page errors (false check)', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+  // fix 5a-4 (also 5c-6): on an Evaluate problem the expression written as given before the number goes in, in one
+  // chain (4x + 8 = 4(5) + 8 = 28) or copied on its own line before the work, is right work; a slip at the end of the
+  // chain is still flagged on line 1
+  {
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Evaluate 4x + 8 for x = 5');
+      await typeLines(page, ['4x + 8 = 4(5) + 8 = 28']);
+      let got = await verdict(page);
+      ok('fix 5a-4: the expression, the substitution and the value in one chain: every step checks out', got.rows.length === 1 && got.rows[0] === 'ok' && got.feedback.includes('Every step checks out'), JSON.stringify(got));
+      await page.fill('#line-0', '4x + 8 = 4(5) + 8 = 29');
+      await page.click('#btn-check');
+      got = await verdict(page);
+      ok('fix 5a-4: a slip at the end of the chain is still flagged on line 1 as a slip with the arithmetic', got.rows[0] === 'wrong' && got.feedback.includes('line 1') && got.feedback.includes('arithmetic'), JSON.stringify(got));
+      ok('fix 5a-4: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Evaluate 4x + 8 for x = 5');
+      await typeLines(page, ['4x + 8', '4(5) + 8', '28']);
+      const got = await page.evaluate(() => ({ rows: Array.from(document.querySelectorAll('#lines .row')).map((r) => r.classList.contains('is-ok') ? 'ok' : r.classList.contains('is-wrong') ? 'wrong' : r.classList.contains('is-side') ? 'side' : 'other'), note: Array.from(document.querySelectorAll('#lines .row .row-note')).map((n) => n.textContent).join('|'), feedback: document.getElementById('feedback-body').textContent.trim() }));
+      ok('fix 5a-4: the expression copied on its own line before the work is a side line and every step checks out', got.rows.join() === 'side,ok,ok' && got.note.includes('side calculation') && got.feedback.includes('Every step checks out'), JSON.stringify(got));
+      ok('fix 5a-4: no page errors (copied line)', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+  // fix 5a-5: on a "Round to the nearest …" solve, the rounded answer typed as a bare number on the last line (what the
+  // check-up, the unlock check and the Quick review ask for) is the answer, as it is without the rounding phrase; a bare
+  // number off by one in the last place is still the rounding slip; a bare ±5.92 reads as x = ±5.92
+  {
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Solve 2.4x = 8. Round to the nearest hundredth.');
+      await typeLines(page, ['x = 8/2.4', '3.33']);
+      let got = await verdict(page);
+      ok('fix 5a-5: the rounded answer as a bare number on the last line: every step checks out', got.rows.length === 2 && got.rows.every((st) => st === 'ok') && got.feedback.includes('Every step checks out'), JSON.stringify(got));
+      await page.fill('#line-1', '3.3');
+      await page.click('#btn-check');
+      got = await verdict(page);
+      ok('fix 5a-5: a bare number rounded to the tenth is still the rounding slip, named on line 2', got.rows[0] === 'ok' && got.rows[1] === 'wrong' && got.feedback.includes('line 2') && got.feedback.includes('rounding'), JSON.stringify(got));
+      ok('fix 5a-5: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Solve x² = 35. Round to the nearest hundredth.');
+      await typeLines(page, ['±5.92']);
+      const got = await verdict(page);
+      ok('fix 5a-5: a bare ±5.92 on the last line reads as x = ±5.92: every step checks out', got.rows.length === 1 && got.rows[0] === 'ok' && got.feedback.includes('Every step checks out'), JSON.stringify(got));
+      ok('fix 5a-5: no page errors (±)', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
 }
 
 // slips: one block per fix of the "slips" group (E2E_ONLY=fixes-slips runs it alone)
 async function fixes2026Slips(browser) {
+  // ---- fix 5b-4: the "look again" mark lands on the number the student worked out, not on the letter or its coefficient
+  // (x = 9 after x + 3 = 6 marks the 9; 2x = 20 after 2x + 6 = 14 marks the 20), while a changed coefficient (4x = 35
+  // after 5x + 8 = 43), a term nobody divided (x + 6 = 7 after 2x + 6 = 14) and a bare x that should be 3x keep their marks
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const marksAfterCheck = async (prob, lines) => {
+      if (prob.startsWith('bank:')) { await page.click('#tab-linear'); await page.click('.problem-btn[data-id="' + prob.slice(5) + '"]'); }
+      else { await page.click('#tab-custom'); await page.fill('#custom-problem', prob); await page.click('#own-use'); if (await page.$('#own-box[data-stage="confirm"] #own-reading')) await page.click('#own-use'); await page.waitForSelector('#line-0'); }
+      await page.evaluate(() => { const dels = document.querySelectorAll('.row-del'); for (let i = dels.length - 1; i > 0; i--) dels[i].click(); });
+      await page.fill('#line-0', '');
+      for (let i = 0; i < lines.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); }
+      await page.click('#btn-check');
+      await page.waitForSelector('#lines .row .look-mark');
+      return page.evaluate(() => Array.from(document.querySelectorAll('#lines .row')).map((row) => ({ mark: (row.querySelector('.look-mark') || {}).textContent || null, sr: (row.querySelector('.mark .sr-only') || {}).textContent || null })));
+    };
+    const CASES = [
+      ['bank:lin-1', ['2x + 6 = 14', '2x = 20'], 2, '20'], ['Solve x + 3 = 6', ['x = 9'], 1, '9'], ['Solve 7x + 6 = -36', ['7x = -30'], 1, '30'], ['Solve 9w = 81', ['w = 72'], 1, '72'],
+      ['Solve 5x + 8 = 43', ['4x = 35'], 1, '4'], ['Solve 2x + 6 = 14', ['x + 6 = 7'], 1, '6'], ['Solve 3x = 12', ['x = 12'], 1, 'x']
+    ];
+    for (const [prob, lines, n, want] of CASES) {
+      const rows = await marksAfterCheck(prob, lines), row = rows[n - 1];
+      ok('fix 5b-4: "' + lines[n - 1] + '" (' + prob + ') marks "' + want + '" and says so to a screen reader', rows.length === lines.length && row.mark === want && row.sr === 'Take another look at line ' + n + ', at ' + want + '.', JSON.stringify(rows));
+    }
+    ok('fix 5b-4: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- fix 5b-7: a sign slip on the dividing step marks the minus (x = -8 after -5x = -40, h = -6 after -8h = -48,
+  // n - 1 = -4 after -5(n - 1) = -20) or the number whose minus is missing (y = 2 after 5y = -10), while the feedback
+  // names a slip with a negative sign; x - 8 = 3 after 4x - 8 = 12 (two terms on the left: no dividing step) keeps its 8
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const marksAfterCheck = async (prob, lines) => {
+      await page.click('#tab-custom'); await page.fill('#custom-problem', prob); await page.click('#own-use'); if (await page.$('#own-box[data-stage="confirm"] #own-reading')) await page.click('#own-use'); await page.waitForSelector('#line-0');
+      await page.evaluate(() => { const dels = document.querySelectorAll('.row-del'); for (let i = dels.length - 1; i > 0; i--) dels[i].click(); });
+      await page.fill('#line-0', '');
+      for (let i = 0; i < lines.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); }
+      await page.click('#btn-check');
+      await page.waitForSelector('#lines .row .look-mark');
+      return page.evaluate(() => ({ rows: Array.from(document.querySelectorAll('#lines .row')).map((row) => ({ mark: (row.querySelector('.look-mark') || {}).textContent || null, sr: (row.querySelector('.mark .sr-only') || {}).textContent || null })), feedback: (document.getElementById('feedback-body') || {}).textContent || '' }));
+    };
+    const CASES = [
+      ['Solve -5x = -40', ['x = -8'], 1, '-', 'negative sign'], ['Solve 80 - 8h = 32', ['-8h = -48', 'h = -6'], 2, '-', 'negative sign'],
+      ['Solve 61 - 5(n - 1) = 41', ['-5(n - 1) = -20', 'n - 1 = -4'], 2, '-', null], ['Solve 5y = -10', ['y = 2'], 1, '2', 'negative sign'],
+      ['Solve 4x - 8 = 12', ['x - 8 = 3'], 1, '8', null]
+    ];
+    for (const [prob, lines, n, want, words] of CASES) {
+      const { rows, feedback } = await marksAfterCheck(prob, lines), row = rows[n - 1];
+      ok('fix 5b-7: "' + lines[n - 1] + '" (' + prob + ') marks "' + want + '" and says so to a screen reader', rows.length === lines.length && row.mark === want && row.sr === 'Take another look at line ' + n + ', at ' + want + '.', JSON.stringify(rows));
+      if (words) ok('fix 5b-7: "' + lines[n - 1] + '" (' + prob + ') the feedback names the ' + words, feedback.indexOf(words) >= 0, feedback.slice(0, 200));
+    }
+    ok('fix 5b-7: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- fix 5b-8: a ± forgotten after a square root marks the number written without it (x = 7 after x² = 49 marks the
+  // 7, x − 3 = 5 after (x − 3)² = 25 the 5), never the x, while the feedback names the ±; the bank's quad-3 sample too
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const marksAfterCheck = async (prob, lines) => {
+      if (prob.startsWith('bank:')) { await page.click('#tab-quadratic'); await page.click('.problem-btn[data-id="' + prob.slice(5) + '"]'); }
+      else { await page.click('#tab-custom'); await page.fill('#custom-problem', prob); await page.click('#own-use'); if (await page.$('#own-box[data-stage="confirm"] #own-reading')) await page.click('#own-use'); }
+      await page.waitForSelector('#line-0');
+      await page.evaluate(() => { const dels = document.querySelectorAll('.row-del'); for (let i = dels.length - 1; i > 0; i--) dels[i].click(); });
+      await page.fill('#line-0', '');
+      for (let i = 0; i < lines.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); }
+      await page.click('#btn-check');
+      await page.waitForSelector('#lines .row .look-mark');
+      return page.evaluate(() => ({ rows: Array.from(document.querySelectorAll('#lines .row')).map((row) => ({ mark: (row.querySelector('.look-mark') || {}).textContent || null, sr: (row.querySelector('.mark .sr-only') || {}).textContent || null })), feedback: (document.getElementById('feedback-body') || {}).textContent || '' }));
+    };
+    const CASES = [
+      ['Solve x^2 = 49', ['x = 7'], 1, '7'], ['bank:quad-3', ['x² = 49', 'x = 7'], 2, '7'],
+      ['Solve 4x^2 = 36', ['x^2 = 9', 'x = 3'], 2, '3'], ['Solve (x - 3)^2 = 25', ['x - 3 = 5'], 1, '5']
+    ];
+    for (const [prob, lines, n, want] of CASES) {
+      const { rows, feedback } = await marksAfterCheck(prob, lines), row = rows[n - 1];
+      ok('fix 5b-8: "' + lines[n - 1] + '" (' + prob + ') marks "' + want + '" and says so to a screen reader', rows.length === lines.length && row.mark === want && row.sr === 'Take another look at line ' + n + ', at ' + want + '.', JSON.stringify(rows));
+      ok('fix 5b-8: "' + lines[n - 1] + '" (' + prob + ') the feedback names the ±', feedback.indexOf('±') >= 0, feedback.slice(0, 200));
+    }
+    ok('fix 5b-8: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- fix 5b-9: a minus in front of parentheses that reached only the first term marks the run it missed (− 3x − 4 in
+  // 5x² − 6x − 3 − x² − 3x − 4), not a term copied right (− 6x) that could absorb the difference by changing its kind, while
+  // the feedback names the minus in front of parentheses; the earlier run (− 5x + 6) and one-term marks of this slip are as before
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const marksAfterCheck = async (prob, lines) => {
+      await page.click('#tab-custom'); await page.fill('#custom-problem', prob); await page.click('#own-use'); if (await page.$('#own-box[data-stage="confirm"] #own-reading')) await page.click('#own-use');
+      await page.waitForSelector('#line-0');
+      await page.evaluate(() => { const dels = document.querySelectorAll('.row-del'); for (let i = dels.length - 1; i > 0; i--) dels[i].click(); });
+      await page.fill('#line-0', '');
+      for (let i = 0; i < lines.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); }
+      await page.click('#btn-check');
+      await page.waitForSelector('#lines .row .look-mark');
+      return page.evaluate(() => ({ rows: Array.from(document.querySelectorAll('#lines .row')).map((row) => ({ mark: (row.querySelector('.look-mark') || {}).textContent || null, sr: (row.querySelector('.mark .sr-only') || {}).textContent || null })), feedback: (document.getElementById('feedback-body') || {}).textContent || '' }));
+    };
+    const CASES = [
+      ['Simplify (5x^2 - 6x - 3) - (x^2 - 3x - 4)', ['5x^2 - 6x - 3 - x^2 - 3x - 4'], 1, '- 3x - 4', 'minus sign in front of parentheses'],
+      ['Simplify (5x² − 6x − 3) − (x² − 3x − 4)', ['5x² − 6x − 3 − x² − 3x − 4'], 1, '− 3x − 4', 'minus sign in front of parentheses'],
+      ['Simplify 4x² − 3x + 2 − (x² − 5x + 6)', ['4x² − 3x + 2 − x² − 5x + 6'], 1, '− 5x + 6', 'minus sign in front of parentheses'],
+      ['Simplify (7x + 6) − (x + 2)', ['6x + 8'], 1, '8', null], ['Simplify 2x(x + 5) − 3x', ['2x² + 5 − 3x'], 1, '+ 5', null]
+    ];
+    for (const [prob, lines, n, want, words] of CASES) {
+      const { rows, feedback } = await marksAfterCheck(prob, lines), row = rows[n - 1];
+      ok('fix 5b-9: "' + lines[n - 1] + '" (' + prob + ') marks "' + want + '" and says so to a screen reader', rows.length === lines.length && row.mark === want && row.sr === 'Take another look at line ' + n + ', at ' + want + '.', JSON.stringify(rows));
+      if (words) ok('fix 5b-9: "' + lines[n - 1] + '" (' + prob + ') the feedback names the ' + words, feedback.indexOf(words) >= 0, feedback.slice(0, 200));
+    }
+    ok('fix 5b-9: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- fix 5b-3: a very long wrong line (a paste of hundreds of terms) gets its mark right away instead of freezing the
+  // page for seconds: past the `locate` limits of src/steps-config.js the engine marks the whole line (or the side that
+  // changed) at once, and the screen reader hears the line's number alone; a 30-term line keeps its one-term mark
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const sumN = (n) => Array.from({ length: n }, (_, i) => (i + 1) + 'x').join(' + ');
+    await page.click('#tab-linear'); await page.click('.problem-btn[data-id="lin-1"]');
+    await page.waitForSelector('#line-0');
+    await page.evaluate(() => { const dels = document.querySelectorAll('.row-del'); for (let i = dels.length - 1; i > 0; i--) dels[i].click(); });
+    const checkLine = async (line) => {
+      await page.fill('#line-0', line);
+      const ms = await page.evaluate(() => new Promise((res) => { const t0 = performance.now(); document.getElementById('btn-check').click(); requestAnimationFrame(() => requestAnimationFrame(() => res(Math.round(performance.now() - t0)))); }));
+      await page.waitForSelector('#lines .row .look-mark');
+      const got = await page.evaluate(() => { const row = document.querySelector('#lines .row'); return { mark: (row.querySelector('.look-mark') || {}).textContent || null, sr: (row.querySelector('.mark .sr-only') || {}).textContent || null, wrong: row.classList.contains('is-wrong'), feedback: (document.getElementById('feedback-body') || {}).textContent || '' }; });
+      return Object.assign(got, { ms });
+    };
+    const long = sumN(400) + ' = 5';
+    let best = null;
+    for (let i = 0; i < 2; i++) { const r = await checkLine(long); if (!best || r.ms < best.ms) best = r; }
+    ok('fix 5b-3: a 400-term wrong line (' + long.length + ' characters) is marked as the whole line and the page answers within 1,500 ms (best of two: ' + best.ms + ' ms)', best.ms < 1500 && best.wrong && best.mark === long && best.sr === 'Take another look at line 1.' && best.feedback.length > 0, JSON.stringify({ ms: best.ms, sr: best.sr, mark: (best.mark || '').slice(0, 40) }));
+    const short = await checkLine(sumN(30) + ' = 5');
+    ok('fix 5b-3: a 30-term wrong line keeps its one-term mark (the 5)', short.wrong && short.mark === '5' && short.sr === 'Take another look at line 1, at 5.', JSON.stringify({ mark: short.mark, sr: short.sr }));
+    ok('fix 5b-3: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- fix 5b-6: after a slip, a later line that is fine on its own gets no "doesn't follow" mark: a true side
+  // calculation (20 / 2 = 10) is skipped and the line after it is still compared with the slip line (x = 10 follows
+  // 2x = 20), and a line that is right for the problem (2x = 8 after the slip 2x + 3 = 14) is not marked; a line that
+  // follows neither (2x = 10 after 2x = 11) keeps its mark
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const afterMarks = async (lines) => {
+      await page.click('#tab-custom'); await page.fill('#custom-problem', 'Solve 2(x + 3) = 14'); await page.click('#own-use');
+      if (await page.$('#own-box[data-stage="confirm"] #own-reading')) await page.click('#own-use');
+      await page.waitForSelector('#line-0');
+      await page.evaluate(() => { const dels = document.querySelectorAll('.row-del'); for (let i = dels.length - 1; i > 0; i--) dels[i].click(); });
+      await page.fill('#line-0', '');
+      for (let i = 0; i < lines.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); }
+      await page.click('#btn-check');
+      await page.waitForSelector('#lines .row.is-wrong');
+      return page.evaluate(() => ({ wrong: Array.from(document.querySelectorAll('#lines .row.is-wrong')).map((r) => r.id), after: Array.from(document.querySelectorAll('#lines .row.is-after')).map((r) => r.id + ':' + ((r.querySelector('.look-mark') || {}).textContent || '')) }));
+    };
+    let v = await afterMarks(['2x + 6 = 14', '2x = 20', '20 / 2 = 10', 'x = 10']);
+    ok('fix 5b-6: a true side calculation after the slip (20 / 2 = 10) and the line after it (x = 10, which follows the slip line) get no mark', v.wrong.join() === 'row-1' && v.after.length === 0, JSON.stringify(v));
+    v = await afterMarks(['2x + 3 = 14', '2x = 8', 'x = 4']);
+    ok('fix 5b-6: a line right for the problem after the slip (2x = 8) and the line after it get no mark', v.wrong.join() === 'row-0' && v.after.length === 0, JSON.stringify(v));
+    v = await afterMarks(['2x + 3 = 14', '2x = 11', '2x = 10']);
+    ok('fix 5b-6: a line that follows neither the slip nor the problem (2x = 10) keeps its mark at the 10', v.wrong.join() === 'row-0' && v.after.join() === 'row-2:10', JSON.stringify(v));
+    ok('fix 5b-6: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- fix 5c-12: a run-on chain of = signs (5x = 43 − 8 = 35 = x = 7) is not called a slip with doing the same thing
+  // to both sides: the verdict names the link that isn't equal and asks for one step per line, in English and Spanish
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, lang === 'es' ? { query: '?lang=es' } : {});
+    await page.click('#tab-linear'); await page.click('.problem-btn[data-id="lin-8"]');
+    await page.waitForSelector('#line-0');
+    await page.evaluate(() => { const dels = document.querySelectorAll('.row-del'); for (let i = dels.length - 1; i > 0; i--) dels[i].click(); });
+    await page.fill('#line-0', '5x = 43 − 8 = 35 = x = 7');
+    await page.click('#btn-check');
+    await page.waitForSelector('#lines .row.is-wrong');
+    const fb = await text(page, '#feedback-body');
+    const want = lang === 'es' ? 'La línea 1 pone = entre 35 y x, pero no son iguales. Escribe cada paso en su propia línea.' : 'Line 1 puts = between 35 and x, but they aren’t equal. Put each step on its own line.';
+    ok('fix 5c-12 (' + lang + '): a run-on chain gets the sentence about the = sign, not a slip with both sides', fb.includes(want) && !/both sides|ambos lados|los dos lados/i.test(fb), fb);
+    ok('fix 5c-12 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // engine2: one block per fix of the "engine2" group (E2E_ONLY=fixes-engine2 runs it alone)
 async function fixes2026Engine2(browser) {
+  // fix 14b-2: a story whose hidden target is a system asks for the student's own equations before the bare answer
+  // counts, as a one-equation story does ("Write the equation first"); work with an equation first is solved as before
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#tab-word');
+    if (!(await page.$('.problem-btn[data-id="pool-sys-substitution-4"]'))) await page.click('#more-practice');
+    await page.click('.problem-btn[data-id="pool-sys-substitution-4"]');
+    await page.waitForSelector('#line-0');
+    await page.fill('#line-0', 'x = 5, y = 8');
+    await page.click('#btn-check');
+    const fb = await text(page, '#feedback-body');
+    ok('fix 14b-2: a system story with only the pair asks for the equations', fb.includes('Write the equations first') && fb.includes('using the letters x and y') && !fb.includes('You solved it'), fb.slice(0, 300));
+    await page.click('#btn-clear');
+    const work = ['x + x + 3 = 13', '2x + 3 = 13', '2x = 10', 'x = 5', 'y = 8'];
+    for (let i = 0; i < work.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, work[i]); }
+    await page.click('#btn-check');
+    const fb2 = await text(page, '#feedback-body');
+    ok('fix 14b-2: the same story with an equation first is solved', fb2.includes('found both x and y'), fb2.slice(0, 300));
+    ok('fix 14b-2: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 1b-5: "Despeja x en 2x + 3 = 11", the usual Spanish way to say "solve for x", is read and solved under "My own problem"
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
+    await customProblem(page, 'Despeja x en 2x + 3 = 11');
+    await page.fill('#line-0', '2x = 8');
+    await page.click('#btn-add');
+    await page.fill('#line-1', 'x = 4');
+    await page.click('#btn-check');
+    const fb = await text(page, '#feedback-body');
+    ok('fix 1b-5: "Despeja x en 2x + 3 = 11" is read and the work is solved', /Lo resolviste/i.test(fb), fb.slice(0, 300));
+    ok('fix 1b-5: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 1b-15: a system typed with the Spanish "y" between its equations is read, and so is the answer "x = 2 y y = 5"
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
+    await customProblem(page, 'Resuelve el sistema: y = 2x + 1 y x + y = 7');
+    await page.fill('#line-0', 'x + 2x + 1 = 7');
+    await page.click('#btn-add');
+    await page.fill('#line-1', 'x = 2 y y = 5');
+    await page.click('#btn-check');
+    const fb = await text(page, '#feedback-body');
+    ok('fix 1b-15: "y = 2x + 1 y x + y = 7" is read and "x = 2 y y = 5" finishes it', fb.includes('encontraste x y y') && /Lo resolviste/.test(fb), fb.slice(0, 300));
+    ok('fix 1b-15: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // hints: one block per fix of the "hints" group (E2E_ONLY=fixes-hints runs it alone)
