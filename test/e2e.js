@@ -7010,6 +7010,30 @@ async function fixes2026Look(browser) {
     ok('11-5 toolbox at ' + width + ' px: every tool fits inside the toolbox (no text cut off on the right)', fits);
     await ctx.close();
   }
+  // 11-1: the grid's y-axis numbers end left of the axis line (text-anchor end wins over the class rule), x numbers stay centered
+  for (const opt of [{ viewport: { width: 360, height: 800 } }, { dark: true }]) {
+    const { page, ctx } = await newPage(browser, opt);
+    await page.evaluate(() => { const c = window.StepCheckTreeConfig.regents; c.seed = 3; c.minDone = 0; c.set.mc = 0; c.set.two = 1; c.set.four = 0; c.set.minGrid = 0; });
+    await page.click('#view-tab-tree');
+    await page.click('#rg-start');
+    await page.waitForSelector('#gd-board svg .gd-tick');
+    const g = await page.evaluate(() => {
+      const svg = document.querySelector('#gd-board svg');
+      const axis = Array.from(svg.querySelectorAll('line.gd-axis')).find((l) => l.getAttribute('x1') === l.getAttribute('x2'));
+      const ax = +axis.getAttribute('x1');
+      const ys = [], xs = [];
+      svg.querySelectorAll('text.gd-tick').forEach((t) => {
+        const b = t.getBBox(), a = t.getAttribute('text-anchor');
+        if (a) ys.push({ t: t.textContent, a, cs: getComputedStyle(t).textAnchor, l: b.x, r: b.x + b.width });
+        else xs.push({ cs: getComputedStyle(t).textAnchor });
+      });
+      return { ax, ys, xs };
+    });
+    const clear = g.ys.length > 0 && g.ys.every((y) => y.cs === y.a && (y.a === 'end' ? y.r < g.ax : y.l > g.ax));
+    ok('11-1 grid' + (opt.dark ? ' (dark)' : ' (360 px)') + ': every y-axis number sits clear of the axis line', clear, JSON.stringify(g.ys.filter((y) => !(y.cs === y.a && (y.a === 'end' ? y.r < g.ax : y.l > g.ax))).slice(0, 3)));
+    ok('11-1 grid' + (opt.dark ? ' (dark)' : ' (360 px)') + ': the x-axis numbers stay centered under their marks', g.xs.length > 0 && g.xs.every((x) => x.cs === 'middle'));
+    await ctx.close();
+  }
 }
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)

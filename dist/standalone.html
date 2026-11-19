@@ -1443,6 +1443,9 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .gd-axis, .gd-tickmark { stroke: var(--ink); stroke-width: 1.6; }
 .gd-axis-head { fill: var(--ink); }
 .gd-tick { fill: var(--ink-2); font-size: 11px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+/* a y-axis number ends left of the axis (or starts right of it): the SVG attribute alone loses to the class rule */
+.gd-tick[text-anchor="end"] { text-anchor: end; }
+.gd-tick[text-anchor="start"] { text-anchor: start; }
 .gd-axis-name { fill: var(--ink); font-size: 13px; font-weight: 700; font-style: italic; dominant-baseline: central; }
 .gd-letter { fill: var(--ink); font-size: 16px; font-weight: 700; dominant-baseline: central; }
 .gd-given { fill: none; stroke: var(--tile-x-edge); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
