@@ -7420,6 +7420,34 @@ async function fixes2026A11y(browser) {
     ok('a11y 10-13: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 10-15: a save code that does not load marks the box invalid and ties the note to it, so a student who goes back to
+  // the box hears the note again there; a code that loads clears both. English and Spanish, a typo and an empty box.
+  for (const lang of ['en', 'es']) {
+    const STR = require('../src/strings.js'), SC = require('../src/savecode.js');
+    const { page, ctx, errors } = await newPage(browser, { query: lang === 'es' ? '?lang=es' : '' });
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#save-input');
+    const box = () => page.evaluate(() => { const i = document.getElementById('save-input'), n = document.getElementById('save-note'); return { invalid: i.getAttribute('aria-invalid'), by: i.getAttribute('aria-describedby'), note: n ? n.textContent : null, role: n && n.getAttribute('role'), focus: document.activeElement.id }; });
+    const start = await box();
+    ok('a11y 10-15 (' + lang + '): before any code the box is not marked invalid', start.invalid === null && start.by === null, JSON.stringify(start));
+    await page.fill('#save-input', 'AAAA-BBBB');
+    await page.press('#save-input', 'Enter');
+    await page.waitForSelector('#save-note');
+    const typo = await box();
+    ok('a11y 10-15 (' + lang + '): a code that does not match marks the box invalid and described by the note, which keeps its focus and role', typo.invalid === 'true' && typo.by === 'save-note' && typo.note === STR[lang]['save-typo'] && typo.role === 'status' && typo.focus === 'save-note', JSON.stringify(typo));
+    await page.fill('#save-input', '');
+    await page.click('#save-load');
+    const empty = await box();
+    ok('a11y 10-15 (' + lang + '): an empty box does the same', empty.invalid === 'true' && empty.by === 'save-note' && empty.note === STR[lang]['save-empty'], JSON.stringify(empty));
+    const day = await page.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); });
+    await page.fill('#save-input', SC.encode({ day, done: ['found-distribute'] }));
+    await page.press('#save-input', 'Enter');
+    await page.waitForFunction(() => /save-note--bad/.test((document.getElementById('save-note') || {}).className) === false);
+    const good = await box();
+    ok('a11y 10-15 (' + lang + '): a code that loads clears both', good.invalid === null && good.by === null, JSON.stringify(good));
+    ok('a11y 10-15 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // look: one block per fix of the "look" group (E2E_ONLY=fixes-look runs it alone)

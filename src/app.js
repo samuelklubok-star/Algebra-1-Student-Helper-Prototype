@@ -5089,8 +5089,9 @@
         try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
       } }, t('save-copy')));
     el.appendChild(row);
+    var bad = !!(tree.saveNote && tree.saveNote.bad);   // a code that did not load: the box says so, and the note is its description
     var input = h('input', { type: 'text', id: 'save-input', class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
-      placeholder: t('save-placeholder') });
+      placeholder: t('save-placeholder'), 'aria-invalid': bad ? 'true' : null, 'aria-describedby': bad ? 'save-note' : null });
     input.value = tree.saveTyped || '';
     input.addEventListener('input', function () { tree.saveTyped = input.value; });
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); loadCode(input.value); } });
