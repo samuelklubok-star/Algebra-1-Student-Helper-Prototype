@@ -210,7 +210,9 @@ add({ id: 'correlation-causation', part: 1, skills: ['stat-correlation-causation
   const L = pick(r, LINKS), rr = n(pick(r, [0.82, 0.88, 0.91, 0.94]));
   return ask(r, { stem: 'A study finds r = ' + rr + ' between ' + L[0] + ' and ' + L[1] + '. A writer says ' + L[4] + '. Is the writer right?', stemEs: 'Un estudio halla r = ' + rr + ' entre ' + L[2] + ' y ' + L[3] + '. Un autor dice que ' + L[5] + '. ¿Tiene razón el autor?', skill: 'stat-correlation-causation',
     key: { en: 'No, a link in data does not prove a cause', es: 'No, una relación en los datos no demuestra una causa' },
-    wrong: [{ en: 'Yes, a link in data proves a cause', es: 'Sí, una relación en los datos demuestra una causa', tag: 'correlation-as-cause' }, { en: 'Yes, because the two go up together', es: 'Sí, porque los dos suben juntos', tag: 'correlation-as-cause' },
+    // two "Yes" and two "No", so the key is not the odd one out by its first word; "No, because r is less than 1" is
+    // the right answer for a reason that is false (a link never proves a cause, whatever r is); the mistake's question fits it
+    wrong: [{ en: 'Yes, a link in data proves a cause', es: 'Sí, una relación en los datos demuestra una causa', tag: 'correlation-as-cause' }, { en: 'No, because r is less than 1', es: 'No, porque r es menor que 1', tag: 'correlation-as-cause' },
       { en: 'Yes, because r is close to 1', es: 'Sí, porque r está cerca de 1', tag: 'correlation-as-cause' }] });
 } });
 

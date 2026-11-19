@@ -305,7 +305,9 @@ add({ id: 'exp-compare', part: 1, skills: ['exp-compare-growth'], count: 3, make
   // plan A adds $a each week; plan B starts at $s and doubles each week
   return ask(r, { stem: 'Plan A pays $' + a + ' each week. Plan B pays $' + s + ' in week 1 and doubles the pay each week. Which plan pays more in week ' + t + '?', stemEs: 'El plan A paga $' + a + ' cada semana. El plan B paga $' + s + ' en la semana 1 y duplica el pago cada semana. ¿Qué plan paga más en la semana ' + t + '?', skill: 'exp-compare-growth',
     key: { en: 'Plan B, because doubling passes a steady amount in time', es: 'El plan B, porque duplicar supera con el tiempo a una cantidad fija' },
-    wrong: [{ en: 'Plan A, because it pays more in week 1', es: 'El plan A, porque paga más en la semana 1', tag: 'early-values-only' }, { en: 'Plan A, because $' + a + ' is more than double $' + s, es: 'El plan A, porque $' + a + ' es más que el doble de $' + s, tag: 'early-values-only' },
+    // two choices name each plan, so the key is not the odd one out by its first words; "Plan B, because it pays more in
+    // week 1" is the right plan for a reason that is false ($s < $a); the mistake's question (look past the first values) fits it
+    wrong: [{ en: 'Plan B, because it pays more in week 1', es: 'El plan B, porque paga más en la semana 1', tag: 'early-values-only' }, { en: 'Plan A, because $' + a + ' is more than double $' + s, es: 'El plan A, porque $' + a + ' es más que el doble de $' + s, tag: 'early-values-only' },
       { en: 'Plan A, because it still pays more in week 3', es: 'El plan A, porque todavía paga más en la semana 3', tag: 'early-values-only' }],
     proof: [{ text: 'Evaluate ' + s + '(2)^(n ' + M + ' 1) for n = ' + t, complete: [n(s * Math.pow(2, t - 1))] }, { text: 'Evaluate ' + s + '(2)^(n ' + M + ' 1) for n = 3', complete: [n(4 * s)] }] });
 } });

@@ -216,6 +216,19 @@ ok(NO_CHOICE.filter((id) => anyBy[id]).length >= 2, 'two of the skills with no m
   ok(twice.length === 0, `no multiple-choice question is in the file twice (${twice.join('; ')})`);
   ok(Object.keys(seenQ).length === parts[1], `the ${parts[1]} multiple-choice questions are ${Object.keys(seenQ).length} different questions`);
 }
+// (review 4c-8) a choice in words never gives the key away by its first words: in these templates the key's words
+// before its comma ("Plan B", "No") start another choice too, in English and Spanish
+{
+  const head = (t) => String(t || '').split(',')[0].trim();
+  ['exp-compare', 'correlation-causation'].forEach((tpl) => {
+    const its = items.filter((i) => i.template === tpl);
+    ok(its.length > 0, `${tpl}: has items`);
+    its.forEach((i) => ['text', 'textEs'].forEach((f) => {
+      const key = i.choices.find((c) => !c.mistake) || {}, k = head(key[f] || key.text), same = i.choices.filter((c) => head(c[f] || c.text) === k).length;
+      ok(same >= 2, `${i.id} (${f}): the key's first words "${k}" start another choice too (${same - 1} other)`);
+    }));
+  });
+}
 // (skeptic review) `plain`: a wrong choice whose mistake has no catalog question that fits the question (an x in the
 // exponent, a unit conversion with no x, "how many solutions"). The page then names the slip and asks nothing. Only
 // on a wrong choice of a question in words, and exactly on the choices listed here (template -> the mistakes).

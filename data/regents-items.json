@@ -10561,7 +10561,7 @@
    ],
    "category": "F",
    "kind": "plain",
-   "text": "Plan A pays $400 each week. Plan B pays $2 in week 1 and doubles the pay each week. Which plan pays more in week 18? (A) Plan B, because doubling passes a steady amount in time (B) Plan A, because it still pays more in week 3 (C) Plan A, because it pays more in week 1 (D) Plan A, because $400 is more than double $2 [es] El plan A paga $400 cada semana. El plan B paga $2 en la semana 1 y duplica el pago cada semana. ¿Qué plan paga más en la semana 18? (A) El plan B, porque duplicar supera con el tiempo a una cantidad fija (B) El plan A, porque todavía paga más en la semana 3 (C) El plan A, porque paga más en la semana 1 (D) El plan A, porque $400 es más que el doble de $2 [key A] [skill exp-compare-growth] [tag B early-values-only] [tag C early-values-only] [tag D early-values-only]",
+   "text": "Plan A pays $400 each week. Plan B pays $2 in week 1 and doubles the pay each week. Which plan pays more in week 18? (A) Plan B, because doubling passes a steady amount in time (B) Plan A, because it still pays more in week 3 (C) Plan B, because it pays more in week 1 (D) Plan A, because $400 is more than double $2 [es] El plan A paga $400 cada semana. El plan B paga $2 en la semana 1 y duplica el pago cada semana. ¿Qué plan paga más en la semana 18? (A) El plan B, porque duplicar supera con el tiempo a una cantidad fija (B) El plan A, porque todavía paga más en la semana 3 (C) El plan B, porque paga más en la semana 1 (D) El plan A, porque $400 es más que el doble de $2 [key A] [skill exp-compare-growth] [tag B early-values-only] [tag C early-values-only] [tag D early-values-only]",
    "story": "Plan A pays $400 each week. Plan B pays $2 in week 1 and doubles the pay each week. Which plan pays more in week 18?",
    "storyEs": "El plan A paga $400 cada semana. El plan B paga $2 en la semana 1 y duplica el pago cada semana. ¿Qué plan paga más en la semana 18?",
    "choices": [
@@ -10572,10 +10572,10 @@
      "textEs": "El plan A, porque todavía paga más en la semana 3"
     },
     {
-     "text": "Plan A, because it pays more in week 1",
+     "text": "Plan B, because it pays more in week 1",
      "mistake": "early-values-only",
      "line": "C",
-     "textEs": "El plan A, porque paga más en la semana 1"
+     "textEs": "El plan B, porque paga más en la semana 1"
     },
     {
      "text": "Plan B, because doubling passes a steady amount in time",
@@ -10603,15 +10603,15 @@
    ],
    "category": "F",
    "kind": "plain",
-   "text": "Plan A pays $100 each week. Plan B pays $3 in week 1 and doubles the pay each week. Which plan pays more in week 19? (A) Plan A, because it pays more in week 1 (B) Plan A, because it still pays more in week 3 (C) Plan A, because $100 is more than double $3 (D) Plan B, because doubling passes a steady amount in time [es] El plan A paga $100 cada semana. El plan B paga $3 en la semana 1 y duplica el pago cada semana. ¿Qué plan paga más en la semana 19? (A) El plan A, porque paga más en la semana 1 (B) El plan A, porque todavía paga más en la semana 3 (C) El plan A, porque $100 es más que el doble de $3 (D) El plan B, porque duplicar supera con el tiempo a una cantidad fija [key D] [skill exp-compare-growth] [tag A early-values-only] [tag B early-values-only] [tag C early-values-only]",
+   "text": "Plan A pays $100 each week. Plan B pays $3 in week 1 and doubles the pay each week. Which plan pays more in week 19? (A) Plan B, because it pays more in week 1 (B) Plan A, because it still pays more in week 3 (C) Plan A, because $100 is more than double $3 (D) Plan B, because doubling passes a steady amount in time [es] El plan A paga $100 cada semana. El plan B paga $3 en la semana 1 y duplica el pago cada semana. ¿Qué plan paga más en la semana 19? (A) El plan B, porque paga más en la semana 1 (B) El plan A, porque todavía paga más en la semana 3 (C) El plan A, porque $100 es más que el doble de $3 (D) El plan B, porque duplicar supera con el tiempo a una cantidad fija [key D] [skill exp-compare-growth] [tag A early-values-only] [tag B early-values-only] [tag C early-values-only]",
    "story": "Plan A pays $100 each week. Plan B pays $3 in week 1 and doubles the pay each week. Which plan pays more in week 19?",
    "storyEs": "El plan A paga $100 cada semana. El plan B paga $3 en la semana 1 y duplica el pago cada semana. ¿Qué plan paga más en la semana 19?",
    "choices": [
     {
-     "text": "Plan A, because it pays more in week 1",
+     "text": "Plan B, because it pays more in week 1",
      "mistake": "early-values-only",
      "line": "A",
-     "textEs": "El plan A, porque paga más en la semana 1"
+     "textEs": "El plan B, porque paga más en la semana 1"
     },
     {
      "text": "Plan B, because doubling passes a steady amount in time",
@@ -10645,7 +10645,7 @@
    ],
    "category": "F",
    "kind": "plain",
-   "text": "Plan A pays $100 each week. Plan B pays $3 in week 1 and doubles the pay each week. Which plan pays more in week 14? (A) Plan A, because it still pays more in week 3 (B) Plan B, because doubling passes a steady amount in time (C) Plan A, because it pays more in week 1 (D) Plan A, because $100 is more than double $3 [es] El plan A paga $100 cada semana. El plan B paga $3 en la semana 1 y duplica el pago cada semana. ¿Qué plan paga más en la semana 14? (A) El plan A, porque todavía paga más en la semana 3 (B) El plan B, porque duplicar supera con el tiempo a una cantidad fija (C) El plan A, porque paga más en la semana 1 (D) El plan A, porque $100 es más que el doble de $3 [key B] [skill exp-compare-growth] [tag A early-values-only] [tag C early-values-only] [tag D early-values-only]",
+   "text": "Plan A pays $100 each week. Plan B pays $3 in week 1 and doubles the pay each week. Which plan pays more in week 14? (A) Plan A, because it still pays more in week 3 (B) Plan B, because doubling passes a steady amount in time (C) Plan B, because it pays more in week 1 (D) Plan A, because $100 is more than double $3 [es] El plan A paga $100 cada semana. El plan B paga $3 en la semana 1 y duplica el pago cada semana. ¿Qué plan paga más en la semana 14? (A) El plan A, porque todavía paga más en la semana 3 (B) El plan B, porque duplicar supera con el tiempo a una cantidad fija (C) El plan B, porque paga más en la semana 1 (D) El plan A, porque $100 es más que el doble de $3 [key B] [skill exp-compare-growth] [tag A early-values-only] [tag C early-values-only] [tag D early-values-only]",
    "story": "Plan A pays $100 each week. Plan B pays $3 in week 1 and doubles the pay each week. Which plan pays more in week 14?",
    "storyEs": "El plan A paga $100 cada semana. El plan B paga $3 en la semana 1 y duplica el pago cada semana. ¿Qué plan paga más en la semana 14?",
    "choices": [
@@ -10656,10 +10656,10 @@
      "textEs": "El plan A, porque todavía paga más en la semana 3"
     },
     {
-     "text": "Plan A, because it pays more in week 1",
+     "text": "Plan B, because it pays more in week 1",
      "mistake": "early-values-only",
      "line": "C",
-     "textEs": "El plan A, porque paga más en la semana 1"
+     "textEs": "El plan B, porque paga más en la semana 1"
     },
     {
      "text": "Plan B, because doubling passes a steady amount in time",
@@ -14056,7 +14056,7 @@
    ],
    "category": "S",
    "kind": "plain",
-   "text": "A study finds r = 0.91 between ice cream sales and sunburns. A writer says eating ice cream causes sunburns. Is the writer right? (A) Yes, a link in data proves a cause (B) No, a link in data does not prove a cause (C) Yes, because r is close to 1 (D) Yes, because the two go up together [es] Un estudio halla r = 0.91 entre las ventas de helado y las quemaduras de sol. Un autor dice que comer helado causa quemaduras de sol. ¿Tiene razón el autor? (A) Sí, una relación en los datos demuestra una causa (B) No, una relación en los datos no demuestra una causa (C) Sí, porque r está cerca de 1 (D) Sí, porque los dos suben juntos [key B] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag C correlation-as-cause] [tag D correlation-as-cause]",
+   "text": "A study finds r = 0.91 between ice cream sales and sunburns. A writer says eating ice cream causes sunburns. Is the writer right? (A) Yes, a link in data proves a cause (B) No, a link in data does not prove a cause (C) Yes, because r is close to 1 (D) No, because r is less than 1 [es] Un estudio halla r = 0.91 entre las ventas de helado y las quemaduras de sol. Un autor dice que comer helado causa quemaduras de sol. ¿Tiene razón el autor? (A) Sí, una relación en los datos demuestra una causa (B) No, una relación en los datos no demuestra una causa (C) Sí, porque r está cerca de 1 (D) No, porque r es menor que 1 [key B] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag C correlation-as-cause] [tag D correlation-as-cause]",
    "story": "A study finds r = 0.91 between ice cream sales and sunburns. A writer says eating ice cream causes sunburns. Is the writer right?",
    "storyEs": "Un estudio halla r = 0.91 entre las ventas de helado y las quemaduras de sol. Un autor dice que comer helado causa quemaduras de sol. ¿Tiene razón el autor?",
    "choices": [
@@ -14079,10 +14079,10 @@
      "textEs": "Sí, porque r está cerca de 1"
     },
     {
-     "text": "Yes, because the two go up together",
+     "text": "No, because r is less than 1",
      "mistake": "correlation-as-cause",
      "line": "D",
-     "textEs": "Sí, porque los dos suben juntos"
+     "textEs": "No, porque r es menor que 1"
     }
    ],
    "template": "correlation-causation",
@@ -14098,7 +14098,7 @@
    ],
    "category": "S",
    "kind": "plain",
-   "text": "A study finds r = 0.88 between shoe size and spelling skill in a school. A writer says bigger feet cause better spelling. Is the writer right? (A) No, a link in data does not prove a cause (B) Yes, because the two go up together (C) Yes, because r is close to 1 (D) Yes, a link in data proves a cause [es] Un estudio halla r = 0.88 entre la talla de zapato y la ortografía en una escuela. Un autor dice que los pies más grandes causan mejor ortografía. ¿Tiene razón el autor? (A) No, una relación en los datos no demuestra una causa (B) Sí, porque los dos suben juntos (C) Sí, porque r está cerca de 1 (D) Sí, una relación en los datos demuestra una causa [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag C correlation-as-cause] [tag D correlation-as-cause]",
+   "text": "A study finds r = 0.88 between shoe size and spelling skill in a school. A writer says bigger feet cause better spelling. Is the writer right? (A) No, a link in data does not prove a cause (B) No, because r is less than 1 (C) Yes, because r is close to 1 (D) Yes, a link in data proves a cause [es] Un estudio halla r = 0.88 entre la talla de zapato y la ortografía en una escuela. Un autor dice que los pies más grandes causan mejor ortografía. ¿Tiene razón el autor? (A) No, una relación en los datos no demuestra una causa (B) No, porque r es menor que 1 (C) Sí, porque r está cerca de 1 (D) Sí, una relación en los datos demuestra una causa [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag C correlation-as-cause] [tag D correlation-as-cause]",
    "story": "A study finds r = 0.88 between shoe size and spelling skill in a school. A writer says bigger feet cause better spelling. Is the writer right?",
    "storyEs": "Un estudio halla r = 0.88 entre la talla de zapato y la ortografía en una escuela. Un autor dice que los pies más grandes causan mejor ortografía. ¿Tiene razón el autor?",
    "choices": [
@@ -14109,10 +14109,10 @@
      "textEs": "No, una relación en los datos no demuestra una causa"
     },
     {
-     "text": "Yes, because the two go up together",
+     "text": "No, because r is less than 1",
      "mistake": "correlation-as-cause",
      "line": "B",
-     "textEs": "Sí, porque los dos suben juntos"
+     "textEs": "No, porque r es menor que 1"
     },
     {
      "text": "Yes, because r is close to 1",
@@ -14140,7 +14140,7 @@
    ],
    "category": "S",
    "kind": "plain",
-   "text": "A study finds r = 0.91 between the number of books in a home and reading grades. A writer says owning more books causes better reading. Is the writer right? (A) Yes, because r is close to 1 (B) Yes, a link in data proves a cause (C) No, a link in data does not prove a cause (D) Yes, because the two go up together [es] Un estudio halla r = 0.91 entre el número de libros en una casa y el nivel de lectura. Un autor dice que tener más libros causa una mejor lectura. ¿Tiene razón el autor? (A) Sí, porque r está cerca de 1 (B) Sí, una relación en los datos demuestra una causa (C) No, una relación en los datos no demuestra una causa (D) Sí, porque los dos suben juntos [key C] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag B correlation-as-cause] [tag D correlation-as-cause]",
+   "text": "A study finds r = 0.91 between the number of books in a home and reading grades. A writer says owning more books causes better reading. Is the writer right? (A) Yes, because r is close to 1 (B) Yes, a link in data proves a cause (C) No, a link in data does not prove a cause (D) No, because r is less than 1 [es] Un estudio halla r = 0.91 entre el número de libros en una casa y el nivel de lectura. Un autor dice que tener más libros causa una mejor lectura. ¿Tiene razón el autor? (A) Sí, porque r está cerca de 1 (B) Sí, una relación en los datos demuestra una causa (C) No, una relación en los datos no demuestra una causa (D) No, porque r es menor que 1 [key C] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag B correlation-as-cause] [tag D correlation-as-cause]",
    "story": "A study finds r = 0.91 between the number of books in a home and reading grades. A writer says owning more books causes better reading. Is the writer right?",
    "storyEs": "Un estudio halla r = 0.91 entre el número de libros en una casa y el nivel de lectura. Un autor dice que tener más libros causa una mejor lectura. ¿Tiene razón el autor?",
    "choices": [
@@ -14163,10 +14163,10 @@
      "textEs": "Sí, una relación en los datos demuestra una causa"
     },
     {
-     "text": "Yes, because the two go up together",
+     "text": "No, because r is less than 1",
      "mistake": "correlation-as-cause",
      "line": "D",
-     "textEs": "Sí, porque los dos suben juntos"
+     "textEs": "No, porque r es menor que 1"
     }
    ],
    "template": "correlation-causation",
