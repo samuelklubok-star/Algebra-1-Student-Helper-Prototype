@@ -8,9 +8,9 @@
     "steps": [
      {
       "line": "24",
-      "move": "multiply-signed",
-      "why": "Multiply or divide numbers that may be negative.",
-      "whyEs": "Multiplica o divide números que pueden ser negativos."
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
      }
     ],
     "pool": true
@@ -34,15 +34,15 @@
     "steps": [
      {
       "line": "80 · 5280",
-      "move": "unit-rate",
-      "why": "Divide to find how much for one.",
-      "whyEs": "Divide para saber cuánto es por uno."
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
      },
      {
       "line": "422400",
-      "move": "multiply-signed",
-      "why": "Multiply or divide numbers that may be negative.",
-      "whyEs": "Multiplica o divide números que pueden ser negativos."
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
      }
     ],
     "pool": true
@@ -174,9 +174,9 @@
     "steps": [
      {
       "line": "16√18",
-      "move": "multiply-signed",
-      "why": "Multiply or divide numbers that may be negative.",
-      "whyEs": "Multiplica o divide números que pueden ser negativos."
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
      },
      {
       "line": "48√2",
@@ -1382,6 +1382,12 @@
       "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
      },
      {
+      "line": "−2c = −4",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
       "line": "c = 2",
       "move": "undo-mult-div",
       "why": "Multiply or divide both sides by the same number.",
@@ -1478,6 +1484,12 @@
       "move": "distribute",
       "why": "Multiply the number in front by every term inside the parentheses.",
       "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+     },
+     {
+      "line": "−4b = −32",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
      },
      {
       "line": "b = 8",
@@ -1741,15 +1753,15 @@
     "steps": [
      {
       "line": "5 + 4",
-      "move": "compare",
-      "why": "Look at two values or features and say how they differ.",
-      "whyEs": "Mira dos valores o características y di en qué se diferencian."
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
      },
      {
       "line": "9",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
      }
     ],
     "pool": true
@@ -3536,15 +3548,15 @@
     "steps": [
      {
       "line": "16 − 8",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
-     },
-     {
-      "line": "8",
       "move": "power",
       "why": "Multiply the base by itself as many times as the exponent says.",
       "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     },
+     {
+      "line": "8",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
      }
     ],
     "pool": true
@@ -3555,15 +3567,15 @@
     "steps": [
      {
       "line": "49 + 48",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
-     },
-     {
-      "line": "97",
       "move": "power",
       "why": "Multiply the base by itself as many times as the exponent says.",
       "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     },
+     {
+      "line": "97",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
      }
     ],
     "pool": true
@@ -3574,15 +3586,15 @@
     "steps": [
      {
       "line": "1 − 96",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
-     },
-     {
-      "line": "−95",
       "move": "power",
       "why": "Multiply the base by itself as many times as the exponent says.",
       "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     },
+     {
+      "line": "−95",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
      }
     ],
     "pool": true
@@ -5742,9 +5754,9 @@
     "steps": [
      {
       "line": "(1, 4)",
-      "move": "interpret",
-      "why": "Explain what a number or a feature means in the situation.",
-      "whyEs": "Explica qué significa un número o una característica en la situación."
+      "move": "plot",
+      "why": "In vertex form a(x − h)² + k, the vertex is (h, k). Watch the sign of h.",
+      "whyEs": "En la forma de vértice a(x − h)² + k, el vértice es (h, k). Fíjate en el signo de h."
      }
     ],
     "pool": true
@@ -5755,9 +5767,9 @@
     "steps": [
      {
       "line": "(3, −12)",
-      "move": "interpret",
-      "why": "Explain what a number or a feature means in the situation.",
-      "whyEs": "Explica qué significa un número o una característica en la situación."
+      "move": "plot",
+      "why": "In vertex form a(x − h)² + k, the vertex is (h, k). Watch the sign of h.",
+      "whyEs": "En la forma de vértice a(x − h)² + k, el vértice es (h, k). Fíjate en el signo de h."
      }
     ],
     "pool": true
@@ -5768,9 +5780,9 @@
     "steps": [
      {
       "line": "(2, 11)",
-      "move": "interpret",
-      "why": "Explain what a number or a feature means in the situation.",
-      "whyEs": "Explica qué significa un número o una característica en la situación."
+      "move": "plot",
+      "why": "In vertex form a(x − h)² + k, the vertex is (h, k). Watch the sign of h.",
+      "whyEs": "En la forma de vértice a(x − h)² + k, el vértice es (h, k). Fíjate en el signo de h."
      }
     ],
     "pool": true
@@ -5821,9 +5833,9 @@
     "steps": [
      {
       "line": "f(x) = 2(x² − 8x) + 7",
-      "move": "rewrite-form",
-      "why": "Write the same thing a different way, without changing its value.",
-      "whyEs": "Escribe lo mismo de otra manera, sin cambiar su valor."
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
      },
      {
       "line": "f(x) = 2(x² − 8x + 16) − 32 + 7",

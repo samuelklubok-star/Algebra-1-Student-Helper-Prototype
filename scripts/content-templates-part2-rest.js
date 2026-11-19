@@ -137,10 +137,10 @@ T['sys-number-of-solutions'] = [
 ];
 
 T['sys-create'] = [
-  { name: 'tickets', level: 1, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'write-equation', 'undo-add-sub', 'substitute', 'distribute', 'undo-mult-div', 'substitute'], make(r) {
+  { name: 'tickets', level: 1, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'write-equation', 'undo-add-sub', 'substitute', 'distribute', 'undo-add-sub', 'undo-mult-div', 'substitute'], make(r) {
     const a0 = ri(r, 2, 9), c0 = ri(r, 2, 9), pa = ri(r, 6, 12), pc = ri(r, 2, pa - 2), N = a0 + c0, Tt = pa * a0 + pc * c0; if (a0 === c0) return null;
     return Object.assign(story('Writing a ticket system', 'Escribir un sistema de boletos', `${N} tickets sold for $${Tt}. Adults paid $${pa} each and children $${pc} each. Let a be the adult tickets and c the child tickets. Write two equations and solve them.`, `Se vendieron ${N} boletos por $${Tt}. Los adultos pagaron $${pa} cada uno y los niños $${pc}. Sea a los boletos de adulto y c los de niño. Escribe dos ecuaciones y resuélvelas.`, sys(`a + c = ${N}`, `${pa}a + ${pc}c = ${Tt}`)),
-      { solution: [`a + c = ${N}`, `${pa}a + ${pc}c = ${Tt}`, `a = ${N} ${M} c`, `${pa}(${N} ${M} c) + ${pc}c = ${Tt}`, `${pa * N} ${M} ${pa - pc}c = ${Tt}`, `c = ${c0}`, `a = ${a0}`], sample: [`a + c = ${N}`, `${pc}a + ${pa}c = ${Tt}`], mistake: 'setup-wrong-operation' });
+      { solution: [`a + c = ${N}`, `${pa}a + ${pc}c = ${Tt}`, `a = ${N} ${M} c`, `${pa}(${N} ${M} c) + ${pc}c = ${Tt}`, `${pa * N} ${M} ${pa - pc}c = ${Tt}`, `${n(pc - pa)}c = ${n(Tt - pa * N)}`, `c = ${c0}`, `a = ${a0}`], sample: [`a + c = ${N}`, `${pc}a + ${pa}c = ${Tt}`], mistake: 'setup-wrong-operation' });
   } },
   { name: 'sum and difference', level: 1, topic: 'word', word: true, moves: ['write-equation', 'add-equations', 'undo-mult-div', 'substitute'], steps: ['write-equation', 'write-equation', 'add-equations', 'undo-mult-div', 'substitute'], make(r) {
     const y0 = ri(r, 1, 9), x0 = y0 + ri(r, 1, 9), s = x0 + y0, d = x0 - y0;
@@ -157,15 +157,15 @@ T['sys-create'] = [
     return Object.assign(story('Nickels and dimes', 'Monedas de 5 y de 10', `${N} coins, nickels and dimes, are worth ${V} cents. Let n be the nickels and d the dimes. Write two equations and solve them.`, `${N} monedas, de 5 y de 10 centavos, valen ${V} centavos. Sea n las de 5 y d las de 10. Escribe dos ecuaciones y resuélvelas.`, sys(`n + d = ${N}`, `5n + 10d = ${V}`)),
       { solution: [`n + d = ${N}`, `5n + 10d = ${V}`, `5n + 5d = ${5 * N}`, `5d = ${V - 5 * N}`, `d = ${d0}`, `n = ${n0}`], sample: [`n + d = ${N}`, `10n + 5d = ${V}`], mistake: 'setup-wrong-operation' });
   } },
-  { name: 'two jobs', level: 3, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'write-equation', 'undo-add-sub', 'substitute', 'distribute', 'undo-mult-div', 'substitute'], make(r) {
+  { name: 'two jobs', level: 3, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'write-equation', 'undo-add-sub', 'substitute', 'distribute', 'undo-add-sub', 'undo-mult-div', 'substitute'], make(r) {
     const h1 = ri(r, 2, 8), h2 = ri(r, 2, 8), p1 = ri(r, 9, 15), p2 = ri(r, 10, 16), Hh = h1 + h2, E = p1 * h1 + p2 * h2; if (p1 === p2) return null;
     return Object.assign(story('Two jobs', 'Dos trabajos', `Lee worked ${Hh} hours in a week, some at $${p1} an hour and the rest at $${p2} an hour, and earned $${E}. Let a be the hours at $${p1} and b the hours at $${p2}. Write two equations and solve them.`, `Lee trabajó ${Hh} horas en una semana, unas a $${p1} la hora y el resto a $${p2} la hora, y ganó $${E}. Sea a las horas a $${p1} y b las horas a $${p2}. Escribe dos ecuaciones y resuélvelas.`, sys(`a + b = ${Hh}`, `${p1}a + ${p2}b = ${E}`)),
-      { solution: [`a + b = ${Hh}`, `${p1}a + ${p2}b = ${E}`, `a = ${Hh} ${M} b`, `${p1}(${Hh} ${M} b) + ${p2}b = ${E}`, `${p1 * Hh} + ${tm(p2 - p1, 'b')} = ${E}`.replace('+ −', M + ' '), `b = ${h2}`, `a = ${h1}`], sample: [`a + b = ${Hh}`, `${p1}a + ${p2}b = ${Hh}`], mistake: 'setup-wrong-operation' });
+      { solution: [`a + b = ${Hh}`, `${p1}a + ${p2}b = ${E}`, `a = ${Hh} ${M} b`, `${p1}(${Hh} ${M} b) + ${p2}b = ${E}`, `${p1 * Hh} + ${tm(p2 - p1, 'b')} = ${E}`.replace('+ −', M + ' '), `${tm(p2 - p1, 'b')} = ${n(E - p1 * Hh)}`, `b = ${h2}`, `a = ${h1}`], sample: [`a + b = ${Hh}`, `${p1}a + ${p2}b = ${Hh}`], mistake: 'setup-wrong-operation' });
   } },
-  { name: 'mixing prices', level: 3, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'write-equation', 'undo-add-sub', 'substitute', 'distribute', 'undo-mult-div', 'substitute'], make(r) {
+  { name: 'mixing prices', level: 3, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'write-equation', 'undo-add-sub', 'substitute', 'distribute', 'undo-add-sub', 'undo-mult-div', 'substitute'], make(r) {
     const x0 = ri(r, 2, 8), y0 = ri(r, 2, 8), p = ri(r, 3, 6), q = ri(r, 7, 10), W = x0 + y0, C = p * x0 + q * y0; if (x0 === y0) return null;
     return Object.assign(story('Mixing two nut kinds', 'Mezclar dos tipos de nueces', `A ${W}-pound mix of peanuts at $${p} a pound and cashews at $${q} a pound costs $${C}. Let x be the pounds of peanuts and y the pounds of cashews. Write two equations and solve them.`, `Una mezcla de ${W} libras de cacahuates a $${p} la libra y nueces de la India a $${q} la libra cuesta $${C}. Sea x las libras de cacahuates y y las de nueces de la India. Escribe dos ecuaciones y resuélvelas.`, sys(`x + y = ${W}`, `${p}x + ${q}y = ${C}`)),
-      { solution: [`x + y = ${W}`, `${p}x + ${q}y = ${C}`, `x = ${W} ${M} y`, `${p}(${W} ${M} y) + ${q}y = ${C}`, `${p * W} + ${q - p}y = ${C}`, `y = ${y0}`, `x = ${x0}`], sample: [`x + y = ${W}`, `${q}x + ${p}y = ${C}`], mistake: 'setup-wrong-operation' });
+      { solution: [`x + y = ${W}`, `${p}x + ${q}y = ${C}`, `x = ${W} ${M} y`, `${p}(${W} ${M} y) + ${q}y = ${C}`, `${p * W} + ${tm(q - p, 'y')} = ${C}`, `${tm(q - p, 'y')} = ${C - p * W}`, `y = ${y0}`, `x = ${x0}`], sample: [`x + y = ${W}`, `${q}x + ${p}y = ${C}`], mistake: 'setup-wrong-operation' });
   } }
 ];
 
@@ -724,7 +724,7 @@ T['func-piecewise'] = [
     const m = ri(r, 2, 5), b = ri(r, 1, 6), c = ri(r, 1, 9), cut = ri(r, 2, 6); if (m * cut - b === cut + c || [m, b, c, cut, m * cut].includes(m * cut - b)) return null;
     return numStory('Right at the boundary', 'Justo en la frontera', `f(x) = ${lin(m, -b, 'x')} when x ≥ ${cut}, and f(x) = x + ${c} when x < ${cut}. Find f(${cut}): which rule includes x = ${cut}?`, `f(x) = ${lin(m, -b, 'x')} cuando x ≥ ${cut}, y f(x) = x + ${c} cuando x < ${cut}. Halla f(${cut}): ¿qué regla incluye x = ${cut}?`, `Evaluate ${lin(m, -b, 'x')} for x = ${cut}`, [`${m}(${cut}) ${M} ${b}`, n(m * cut - b)], [`${cut} + ${c}`, n(cut + c)], 'inequality-endpoint');
   } },
-  { name: 'step function', level: 3, topic: 'word', word: true, moves: ['compare', 'substitute', 'simplify-number'], make(r) {
+  { name: 'step function', level: 3, topic: 'word', word: true, moves: ['compare', 'substitute', 'simplify-number'], steps: ['compare', 'simplify-number', 'simplify-number'], make(r) {
     const base = pick(r, [2, 3, 5]), per = pick(r, [1, 2]), w = ri(r, 3, 6), extra = ri(r, 1, 3);
     return numStory('A parking fee', 'Una tarifa de estacionamiento', `A lot charges $${base} for the first hour and $${per} for each extra hour or part of an hour, so ${w} hours and ${extra * 10} minutes count as ${w + 1} hours. Find the fee: ${base} + ${per}(${w + 1} ${M} 1).`, `Un estacionamiento cobra $${base} por la primera hora y $${per} por cada hora extra o fracción, así que ${w} horas y ${extra * 10} minutos cuentan como ${w + 1} horas. Halla la tarifa: ${base} + ${per}(${w + 1} ${M} 1).`, `Simplify ${base} + ${per}(${w + 1} ${M} 1)`, [`${base} + ${per}(${w})`, n(base + per * w)], [`${base} + ${per}(${w - 1})`, n(base + per * (w - 1))], 'inequality-endpoint');
   } },
@@ -736,7 +736,7 @@ T['func-piecewise'] = [
     const m = ri(r, 2, 5), b = ri(r, 1, 6), k = ri(r, 2, 8); if ([m, b, k, m * k].includes(m * k - b)) return null;
     return { text: `Evaluate ${lin(m, -b, 'x')} for x = ${k}`, solution: [`${m}(${k}) ${M} ${b}`, n(m * k - b)], sample: [`${m}(${k}) ${M} ${b}`, n(m * k + b)], mistake: 'sign-slip' };
   } },
-  { name: 'shipping steps', level: 3, topic: 'word', word: true, moves: ['compare', 'substitute', 'simplify-number'], make(r) {
+  { name: 'shipping steps', level: 3, topic: 'word', word: true, moves: ['compare', 'substitute', 'simplify-number'], steps: ['compare', 'simplify-number', 'simplify-number'], make(r) {
     const base = pick(r, [4, 5, 6]), per = pick(r, [2, 3]), lbs = ri(r, 2, 6), oz = pick(r, [3, 8, 12]);
     return numStory('Shipping by weight', 'Envío por peso', `Shipping costs $${base} for the first pound and $${per} for each extra pound or part of one, so ${lbs} pounds ${oz} ounces counts as ${lbs + 1} pounds. Find the cost: ${base} + ${per}(${lbs + 1} ${M} 1).`, `El envío cuesta $${base} por la primera libra y $${per} por cada libra extra o fracción, así que ${lbs} libras y ${oz} onzas cuentan como ${lbs + 1} libras. Halla el costo: ${base} + ${per}(${lbs + 1} ${M} 1).`, `Simplify ${base} + ${per}(${lbs + 1} ${M} 1)`, [`${base} + ${per}(${lbs})`, n(base + per * lbs)], [`${base} + ${per}(${lbs - 1})`, n(base + per * (lbs - 1))], 'inequality-endpoint');
   } }
@@ -746,11 +746,11 @@ T['func-piecewise'] = [
 // the student decides how many extra units count (the older step stories also give the expression). Added late, like
 // the median templates below (scripts/content-gen.js: their own stream, so nothing drawn before moves)
 T['func-piecewise'].push(
-  { name: 'step function, your choice', level: 3, topic: 'word', word: true, late: true, moves: ['compare', 'substitute', 'simplify-number'], make(r) {
+  { name: 'step function, your choice', level: 3, topic: 'word', word: true, late: true, moves: ['compare', 'substitute', 'simplify-number'], steps: ['compare', 'simplify-number', 'simplify-number'], make(r) {
     const base = pick(r, [2, 3, 5]), per = pick(r, [2, 3]), w = ri(r, 3, 6), extra = ri(r, 1, 5);
     return numStory('Parking by the hour', 'Estacionar por hora', `A lot charges $${base} for the first hour and $${per} for each extra hour or part of an hour. Ana parks for ${w} hours and ${extra * 10} minutes. What is her fee?`, `Un estacionamiento cobra $${base} por la primera hora y $${per} por cada hora extra o fracción. Ana se estaciona ${w} horas y ${extra * 10} minutos. ¿Cuánto paga?`, `Simplify ${base} + ${per}(${w + 1} ${M} 1)`, [`${base} + ${per}(${w})`, n(base + per * w)], [`${base} + ${per}(${w - 1})`, n(base + per * (w - 1))], 'inequality-endpoint');
   } },
-  { name: 'shipping, your choice', level: 3, topic: 'word', word: true, late: true, moves: ['compare', 'substitute', 'simplify-number'], make(r) {
+  { name: 'shipping, your choice', level: 3, topic: 'word', word: true, late: true, moves: ['compare', 'substitute', 'simplify-number'], steps: ['compare', 'simplify-number', 'simplify-number'], make(r) {
     const base = pick(r, [4, 5, 6]), per = pick(r, [2, 3]), lbs = ri(r, 2, 6), oz = pick(r, [3, 8, 12]);
     return numStory('Mailing a box', 'Enviar una caja', `Shipping costs $${base} for the first pound and $${per} for each extra pound or part of one. A box weighs ${lbs} pounds ${oz} ounces. What does it cost to ship?`, `El envío cuesta $${base} por la primera libra y $${per} por cada libra extra o fracción. Una caja pesa ${lbs} libras y ${oz} onzas. ¿Cuánto cuesta enviarla?`, `Simplify ${base} + ${per}(${lbs + 1} ${M} 1)`, [`${base} + ${per}(${lbs})`, n(base + per * lbs)], [`${base} + ${per}(${lbs - 1})`, n(base + per * (lbs - 1))], 'inequality-endpoint');
   } }

@@ -198,6 +198,8 @@ function shapeWhy(prev, line, move) {
     if (/(?:[a-z]|√\d+)\(/i.test(flat)) return { en: 'Multiply the term in front by every term inside the parentheses.', es: 'Multiplica el término de afuera por cada término de adentro del paréntesis.' };
   }
   if (move === 'combine-like-terms' && groups.test(p) && !groups.test(l) && !/=/.test(p)) return { en: 'Multiply every term in the first group by every term in the second, then add the terms that are the same kind.', es: 'Multiplica cada término del primer grupo por cada término del segundo y luego suma los términos del mismo tipo.' };
+  // a vertex read off vertex form (review 4b-11)
+  if (move === 'plot' && /\)²/.test(p) && /^\s*(\(|[xy] =)/.test(l)) return { en: 'In vertex form a(x − h)² + k, the vertex is (h, k). Watch the sign of h.', es: 'En la forma de vértice a(x − h)² + k, el vértice es (h, k). Fíjate en el signo de h.' };
   if (move === 'square-root' && !/=/.test(l)) return { en: 'Find the number that squares to this one.', es: 'Busca el número que al cuadrado da este.' };
   return null;
 }

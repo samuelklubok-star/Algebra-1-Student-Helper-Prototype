@@ -479,15 +479,15 @@ T['quad-discriminant'] = [
     const a = ri(r, 1, 3), b = nz(r, -4, 4), c = ri(r, 2, 6), D = b * b - 4 * a * c; if (D >= 0) return null;
     return numStory('Below zero', 'Por debajo de cero', `For ${poly(a, b, c)} = 0, find the discriminant b² ${M} 4ac. What does its sign tell you about the real solutions?`, `Para ${poly(a, b, c)} = 0, halla el discriminante b² ${M} 4ac. ¿Qué te dice su signo sobre las soluciones reales?`, `Simplify ${discText(a, b, c)}`, [`${b * b} ${M} ${4 * a * c}`, n(D)], [`${b * b} ${M} ${4 * a * c}`, n(-D)], 'sign-slip');
   } },
-  { name: 'discriminant plain', level: 1, topic: 'number', moves: ['substitute', 'power', 'simplify-number'], make(r) {
+  { name: 'discriminant plain', level: 1, topic: 'number', moves: ['substitute', 'power', 'simplify-number'], steps: ['power', 'simplify-number'], make(r) {
     const a = ri(r, 1, 3), b = nz(r, -7, 7), c = nz(r, -6, 6), D = b * b - 4 * a * c;
     return { text: `Simplify ${discText(a, b, c)}`, solution: [`${b * b} ${M} ${n(4 * a * c)}`.replace(M + ' ' + M, '+ '), n(D)], sample: [`${n(-b * b)} ${M} ${n(4 * a * c)}`.replace(M + ' ' + M, '+ '), n(-b * b - 4 * a * c)], mistake: 'negative-square' };
   } },
-  { name: 'discriminant plain 2', level: 2, topic: 'number', moves: ['substitute', 'power', 'simplify-number'], make(r) {
+  { name: 'discriminant plain 2', level: 2, topic: 'number', moves: ['substitute', 'power', 'simplify-number'], steps: ['power', 'simplify-number'], make(r) {
     const a = ri(r, 2, 4), b = nz(r, -8, 8), c = -ri(r, 1, 6), D = b * b - 4 * a * c;
     return { text: `Simplify ${discText(a, b, c)}`, solution: [`${b * b} + ${-4 * a * c}`, n(D)], sample: [`${b * b} ${M} ${-4 * a * c}`, n(b * b + 4 * a * c)], mistake: 'discriminant-sign' };
   } },
-  { name: 'discriminant plain 3', level: 3, topic: 'number', moves: ['substitute', 'power', 'simplify-number'], make(r) {
+  { name: 'discriminant plain 3', level: 3, topic: 'number', moves: ['substitute', 'power', 'simplify-number'], steps: ['power', 'simplify-number'], make(r) {
     const a = ri(r, 2, 4), b = nz(r, -5, 5), c = ri(r, 3, 7), D = b * b - 4 * a * c; if (D >= 0) return null;
     return { text: `Simplify ${discText(a, b, c)}`, solution: [`${b * b} ${M} ${4 * a * c}`, n(D)], sample: [`${b * b} ${M} ${4 * a * c}`, n(-D)], mistake: 'sign-slip' };
   } }

@@ -138,6 +138,10 @@ T['quad-vertex-form-read'] = [
   } }
 ];
 
+// reading the vertex off vertex form is reading a point ("Plot or read a point", with shapeWhy's sentence for it), and
+// saying maximum or minimum is deciding the type; neither is a story's meaning (review 4b-11)
+T['quad-vertex-form-read'].forEach((t) => { if (!t.word) t.steps = (c) => c.solution.map((l) => (/[a-z]{3}/i.test(l.replace(/^[xy] =/, '')) ? 'classify' : 'plot')); });
+
 T['quad-vertex-form-convert'] = [
   // level 1: a = 1, (x − h)² + k with small positive h and k
   { name: 'complete the square, plus k', level: 1, topic: 'quadratic', moves: ['complete-square', 'rewrite-form'], make(r) {
@@ -182,19 +186,19 @@ T['quad-vertex-form-convert'] = [
       cv.text), { solution: cv.solution, sample: cv.sample, plant: cv.plant, mistake: cv.mistake });
   } },
   // level 3: a ≠ 1 (factor a out of the x terms first), integer h
-  { name: 'a number in front', level: 3, topic: 'quadratic', moves: ['rewrite-form', 'complete-square', 'rewrite-form'], make(r) {
+  { name: 'a number in front', level: 3, topic: 'quadratic', moves: ['rewrite-form', 'complete-square', 'rewrite-form'], steps: (c) => (c.solution.length === 3 ? ['factor', 'complete-square', 'rewrite-form'] : null), make(r) {
     const a = pick(r, [2, 3, 4, 5]), h = nz(r, -4, 4), c = nz(r, -9, 9);
     return convert(`Rewrite in vertex form: f(x) = ${poly(a, -2 * a * h, c)}`, 'f(x) = ', 'x', a, h, c, pick(r, ['unbalanced', 'half']));
   } },
-  { name: 'a minus in front', level: 3, topic: 'quadratic', moves: ['rewrite-form', 'complete-square', 'rewrite-form'], make(r) {
+  { name: 'a minus in front', level: 3, topic: 'quadratic', moves: ['rewrite-form', 'complete-square', 'rewrite-form'], steps: (c) => (c.solution.length === 3 ? ['factor', 'complete-square', 'rewrite-form'] : null), make(r) {
     const a = pick(r, [-1, -2, -3]), h = nz(r, -5, 5), c = nz(r, -9, 9);
     return convert(`Write y = ${poly(a, -2 * a * h, c)} in vertex form`, 'y = ', 'x', a, h, c, pick(r, ['unbalanced', 'hSign']));
   } },
-  { name: 'a number in front, no name', level: 3, topic: 'quadratic', moves: ['rewrite-form', 'complete-square', 'rewrite-form'], make(r) {
+  { name: 'a number in front, no name', level: 3, topic: 'quadratic', moves: ['rewrite-form', 'complete-square', 'rewrite-form'], steps: (c) => (c.solution.length === 3 ? ['factor', 'complete-square', 'rewrite-form'] : null), make(r) {
     const a = pick(r, [2, 3, -2]), h = nz(r, -4, 4), c = nz(r, -9, 9);
     return convert(`Complete the square to write ${poly(a, -2 * a * h, c)} in vertex form`, '', 'x', a, h, c, pick(r, ['hSign', 'kSign']));
   } },
-  { name: 'ball from a roof', level: 3, topic: 'word', word: true, moves: ['rewrite-form', 'complete-square', 'rewrite-form'], make(r) {
+  { name: 'ball from a roof', level: 3, topic: 'word', word: true, moves: ['rewrite-form', 'complete-square', 'rewrite-form'], steps: (c) => (c.solution.length === 3 ? ['factor', 'complete-square', 'rewrite-form'] : null), make(r) {
     const h = ri(r, 1, 3), c = ri(r, 4, 30), f = poly(-16, 32 * h, c, 't');
     const cv = convert(`Write h(t) = ${f} in vertex form`, 'h(t) = ', 't', -16, h, c, 'unbalanced');
     return cv && Object.assign(story('A ball from a roof', 'Una pelota desde un techo',

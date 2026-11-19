@@ -76,7 +76,7 @@ const rad = (c, k) => c === 1 ? sqrtOf(k) : n(c) + sqrtOf(k);   // c√k
 
 // ======================================================================= number: radicals and conversions
 T['num-unit-conversion'] = [
-  { name: 'feet to inches', level: 1, topic: 'number', moves: ['multiply-signed', 'unit-rate'], make(r) {
+  { name: 'feet to inches', level: 1, topic: 'number', moves: ['multiply-signed', 'unit-rate'], steps: ['simplify-number'], make(r) {
     const f = ri(r, 2, 9);
     return { text: `Simplify ${f} · 12`, solution: [n(f * 12)], sample: [n(f + 12)], mistake: 'arithmetic' };
   } },
@@ -84,7 +84,7 @@ T['num-unit-conversion'] = [
     const h = pick(r, [2, 3, 4, 5, 6, 7, 8]);
     return { text: `Simplify ${h * 60}/60`, solution: [n(h)], sample: [n(h * 60 * 60)], mistake: 'arithmetic' };
   } },
-  { name: 'two factors', level: 3, topic: 'number', moves: ['unit-rate', 'multiply-signed'], make(r) {
+  { name: 'two factors', level: 3, topic: 'number', moves: ['unit-rate', 'multiply-signed'], steps: ['simplify-number', 'simplify-number'], make(r) {
     const h = ri(r, 2, 5), mph = pick(r, [30, 40, 50, 60]);
     return { text: `Simplify ${h} · ${mph} · 5280`, solution: [`${h * mph} · 5280`, n(h * mph * 5280)], sample: [`${h * mph} · 5280`, n(h * mph * 528)], mistake: 'arithmetic' };
   } },
@@ -170,7 +170,7 @@ T['num-mult-div-radicals'] = [
     const p = a * b, s = [2, 3, 4, 5].filter((x) => p % (x * x) === 0).pop() || 1;
     return { text: `Simplify √${a} · √${b}`, solution: s === 1 ? [`√${p}`] : [`√${p}`, p === s * s ? n(s) : rad(s, p / (s * s))], sample: [`√${a + b}`], mistake: 'arithmetic' };
   } },
-  { name: 'numbers in front', level: 2, topic: 'number', moves: ['multiply-signed', 'square-root'], make(r) {
+  { name: 'numbers in front', level: 2, topic: 'number', moves: ['multiply-signed', 'square-root'], steps: ['simplify-number', 'square-root'], make(r) {
     const c = ri(r, 2, 4), d = ri(r, 2, 4), a = pick(r, [2, 3]), b = pick(r, [6, 10, 15].filter((x) => x % a === 0)); if (c + d === c * d) return null;
     const p = a * b;   // a·b = a²·(b/a)
     return { text: `Simplify ${c}√${a} · ${d}√${b}`, solution: [`${c * d}√${p}`, rad(c * d * a, b / a)], sample: [`${c + d}√${p}`, rad((c + d) * a, b / a)], mistake: 'arithmetic' };
@@ -183,7 +183,7 @@ T['num-mult-div-radicals'] = [
     const a = pick(r, [2, 3, 5]), k = ri(r, 1, 4), s = pick(r, [2, 3]);
     return { text: `Simplify √${a}(√${a * s * s} + ${k})`, solution: [`√${a * a * s * s} + ${k}√${a}`, `${a * s} + ${k}√${a}`], sample: [`√${a * a * s * s} + ${k}`], mistake: 'distribute-partial' };
   } },
-  { name: 'quotient with numbers', level: 3, topic: 'number', moves: ['multiply-signed', 'square-root'], make(r) {
+  { name: 'quotient with numbers', level: 3, topic: 'number', moves: ['multiply-signed', 'square-root'], steps: ['simplify-number', 'square-root'], make(r) {
     const q = ri(r, 2, 5), d = ri(r, 2, 4), s = pick(r, [2, 3]), b = pick(r, [2, 3, 5]);
     return { text: `Simplify ${q * d}√${s * s * b}/(${d}√${b})`, solution: [`${q}√${s * s}`, n(q * s)], sample: [`${q}√${s * s}`, n(q * s * s)], mistake: 'arithmetic' };
   } },

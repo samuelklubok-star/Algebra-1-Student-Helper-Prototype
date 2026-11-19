@@ -852,12 +852,12 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 ## Every generated example text
 
 - **num-unit-conversion**, easy: Simplify 2 · 12
-  - 24 (multiply-signed: Multiply or divide numbers that may be negative. / Multiplica o divide números que pueden ser negativos.)
+  - 24 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
 - **num-unit-conversion**, typical: Simplify 300/60
   - 5 (unit-rate: Divide to find how much for one. / Divide para saber cuánto es por uno.)
 - **num-unit-conversion**, harder: Simplify 2 · 40 · 5280
-  - 80 · 5280 (unit-rate: Divide to find how much for one. / Divide para saber cuánto es por uno.)
-  - 422400 (multiply-signed: Multiply or divide numbers that may be negative. / Multiplica o divide números que pueden ser negativos.)
+  - 80 · 5280 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - 422400 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
 - **num-simplify-sqrt**, easy: Simplify √20
   - √(4 · 5) (factor: Write the expression as a product. / Escribe la expresión como un producto.)
   - 2√5 (square-root: Find the number that squares to this one. / Busca el número que al cuadrado da este.)
@@ -877,7 +877,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **num-mult-div-radicals**, easy: Simplify √5 · √6
   - √30 (square-root: Find the number that squares to this one. / Busca el número que al cuadrado da este.)
 - **num-mult-div-radicals**, typical: Simplify 4√3 · 4√6
-  - 16√18 (multiply-signed: Multiply or divide numbers that may be negative. / Multiplica o divide números que pueden ser negativos.)
+  - 16√18 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
   - 48√2 (square-root: Find the number that squares to this one. / Busca el número que al cuadrado da este.)
 - **num-mult-div-radicals**, harder: Simplify √3(√27 + 1)
   - √81 + √3 (distribute: Multiply the term in front by every term inside the parentheses. / Multiplica el término de afuera por cada término de adentro del paréntesis.)
@@ -1062,6 +1062,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - a = 11 − c (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
   - 8(11 − c) + 6c = 84 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 88 − 2c = 84 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - −2c = −4 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
   - c = 2 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
   - a = 9 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
 - **sys-create**, typical: Solve the system: l = w + 1 and 2l + 2w = 14
@@ -1078,6 +1079,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - a = 10 − b (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
   - 14(10 − b) + 10b = 108 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 140 − 4b = 108 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - −4b = −32 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
   - b = 8 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
   - a = 2 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
 - **sys-linquad-solve**, easy: Solve x² = 2x + 3
@@ -1118,8 +1120,8 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - 5(6) − 4 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 26 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
 - **func-piecewise**, harder: Simplify 5 + (5 − 1)
-  - 5 + 4 (compare: Look at two values or features and say how they differ. / Mira dos valores o características y di en qué se diferencian.)
-  - 9 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 5 + 4 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - 9 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
 - **linf-slope-points**, easy: Simplify (21 − 1)/(5 − 1)
   - 20/4 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 5 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
@@ -1395,14 +1397,14 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - x = (−6 ± 2√3)/2 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
   - x = −3 ± √3 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
 - **quad-discriminant**, easy: Simplify (−4)² − 4(2)(1)
-  - 16 − 8 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 8 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+  - 16 − 8 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+  - 8 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
 - **quad-discriminant**, typical: Simplify (7)² − 4(3)(−4)
-  - 49 + 48 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 97 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+  - 49 + 48 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+  - 97 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
 - **quad-discriminant**, harder: Simplify (1)² − 4(4)(6)
-  - 1 − 96 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - −95 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+  - 1 − 96 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+  - −95 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
 - **quad-axis-vertex**, easy: Simplify −(−8)/(2 · 1)
   - 8/2 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 4 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
@@ -1723,11 +1725,11 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - r = 10/5 (read-table: Find the values in the table and how they change. / Busca los valores en la tabla y cómo cambian.)
   - a_1 = 5, a_n = 2a_(n − 1) (rewrite-form: Write the same thing a different way, without changing its value. / Escribe lo mismo de otra manera, sin cambiar su valor.)
 - **quad-vertex-form-read**, easy: Find the vertex of y = (x − 1)² + 4
-  - (1, 4) (interpret: Explain what a number or a feature means in the situation. / Explica qué significa un número o una característica en la situación.)
+  - (1, 4) (plot: In vertex form a(x − h)² + k, the vertex is (h, k). Watch the sign of h. / En la forma de vértice a(x − h)² + k, el vértice es (h, k). Fíjate en el signo de h.)
 - **quad-vertex-form-read**, typical: Find the vertex of y = 2(x − 3)² − 12
-  - (3, −12) (interpret: Explain what a number or a feature means in the situation. / Explica qué significa un número o una característica en la situación.)
+  - (3, −12) (plot: In vertex form a(x − h)² + k, the vertex is (h, k). Watch the sign of h. / En la forma de vértice a(x − h)² + k, el vértice es (h, k). Fíjate en el signo de h.)
 - **quad-vertex-form-read**, harder: Find the vertex of y = 11 − 5(x − 2)²
-  - (2, 11) (interpret: Explain what a number or a feature means in the situation. / Explica qué significa un número o una característica en la situación.)
+  - (2, 11) (plot: In vertex form a(x − h)² + k, the vertex is (h, k). Watch the sign of h. / En la forma de vértice a(x − h)² + k, el vértice es (h, k). Fíjate en el signo de h.)
 - **quad-vertex-form-convert**, easy: Rewrite in vertex form: y = x² − 8x + 19
   - y = (x² − 8x + 16) − 16 + 19 (complete-square: Add the number that makes a perfect square, on both sides. / Suma el número que forma un cuadrado perfecto, en los dos lados.)
   - y = (x − 4)² + 3 (rewrite-form: Write the same thing a different way, without changing its value. / Escribe lo mismo de otra manera, sin cambiar su valor.)
@@ -1735,7 +1737,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - y = (x² + 8x + 16) − 16 + 7 (complete-square: Add the number that makes a perfect square, on both sides. / Suma el número que forma un cuadrado perfecto, en los dos lados.)
   - y = (x + 4)² − 9 (rewrite-form: Write the same thing a different way, without changing its value. / Escribe lo mismo de otra manera, sin cambiar su valor.)
 - **quad-vertex-form-convert**, harder: Rewrite in vertex form: f(x) = 2x² − 16x + 7
-  - f(x) = 2(x² − 8x) + 7 (rewrite-form: Write the same thing a different way, without changing its value. / Escribe lo mismo de otra manera, sin cambiar su valor.)
+  - f(x) = 2(x² − 8x) + 7 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
   - f(x) = 2(x² − 8x + 16) − 32 + 7 (complete-square: Add the number that makes a perfect square, on both sides. / Suma el número que forma un cuadrado perfecto, en los dos lados.)
   - f(x) = 2(x − 4)² − 25 (rewrite-form: Write the same thing a different way, without changing its value. / Escribe lo mismo de otra manera, sin cambiar su valor.)
 - **quad-graph-features**, easy: Graph y = x² + 2x − 15. Label the vertex, the zeros and the y-intercept.
