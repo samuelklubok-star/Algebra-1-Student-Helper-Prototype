@@ -415,8 +415,9 @@ Under `prefers-reduced-motion: reduce` every duration is `0ms` and every animati
   - **The way in is "Start today's session"**, for a new student too (the owner's choice, November 2026). The quick
     check-up is optional: an outlined button of its own, "Check what I already know (optional)" with "About {minutes}
     minutes. Skip it if you like." under it, right under the session's box on Practice and in the check-up card on the
-    tree tab (the card stays where it was, right before "Today's session"). It is there at any time ("Run the quick check-up again" once a skill is done or
-    it was taken, "Back to the quick check-up" while one is open or stopped for now) and is never filled.
+    tree tab (the card stays where it was, right before "Today's session"). It is there at any time ("Run the quick check-up again" only once it was taken
+    this visit, never just because a skill is done; "Back to the quick check-up" while one is open or stopped for now)
+    and is never filled.
   - **Practice, nothing worked on yet**: the start button of "Today's session" at the top of the tab is the filled one,
     and "Check my work" and the optional check-up are outlined.
   - **Practice, once the student starts on the work** (a key or a tap in the problem picker, on the sheet, in the

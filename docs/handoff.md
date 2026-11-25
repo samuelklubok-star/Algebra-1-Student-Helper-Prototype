@@ -2572,8 +2572,8 @@ Practice tab: a filled **Start today's session** (the way in), and under it an o
   skill of the path when there is no starting point yet); the check-up is never the way in. `test/session.js` asserts
   the new rule on the same cases.
 - `src/app.js`: the Practice tab shows the optional check-up as one outlined button with its note right under the
-  session's box (`ssOptRender`, `#ss-opt`; "Run the quick check-up again" once a skill is done or it was taken, "Back to
-  the quick check-up" while one is open or stopped for now; away while a session has the tab). On the tree tab the
+  session's box (`ssOptRender`, `#ss-opt`; "Run the quick check-up again" only after the check-up was taken this visit,
+  never just because a skill is done by practice or a save code; "Back to the quick check-up" while one is open or stopped for now; away while a session has the tab). On the tree tab the
   check-up card says "Quick check-up" and its button is always outlined with the same note; "Today's session" right
   after it on the world map is the filled one (the tab's order is unchanged). `checkLook` no longer counts the check-up's button as a start button. How the check-up
   itself works (cards, questions, results, starting points, region checks, the tutor's full check-up) is unchanged.
@@ -2595,5 +2595,13 @@ large) and 360 px (extra large). The screen-reader snapshots did not change (non
 check`: 39 of 39 Node files and 3,498 browser checks pass (3,470 before this branch on #73). One older browser check
 changed with the design: the game test pressed "Practice this skill" under "Next on your path", which a new student no
 longer has (that box opens today's session now), so it opens the same skill's "Practice this skill" in its drawer.
+
+**Follow-up commit ("again" only after the check-up was taken):** the tree card and the Practice button used to say
+"Run the quick check-up again" / "You can run it again." as soon as any skill was done, so a student who skipped the
+check-up and finished a skill (or loaded a save code) was told to run it "again". In quick mode the "again" words now
+follow only `tree.qcTaken` (the check-up was taken this visit); the tutor's full check-up is as it was. Browser checks:
+a skill finished with no check-up and a loaded save code each keep "Check what I already know (optional)" and its
+minutes note on both tabs (English, and the Spanish label once). `npm run check` after it: 39 of 39 Node files and
+3,504 browser checks pass.
 
 **By hand:** open the page as a new student on a phone in both languages and read the two buttons on each tab.

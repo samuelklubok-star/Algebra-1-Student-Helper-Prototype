@@ -5101,6 +5101,55 @@ async function sessionChecks(browser) {
     await ctx.close();
   }
 
+  // ---- A1. a skill done with no check-up (solved alone three times with a step explained, or from a save code): the
+  // check-up was never taken, so both tabs keep its first offer, "Check what I already know (optional)" with its minutes
+  // note, never "Run the quick check-up again" / "You can run it again." ("again" waits until it was really taken: A)
+  {
+    const offerOf = (page) => page.evaluate(() => {
+      const $ = (id) => document.getElementById(id), d = $('tree-diag'), qs = $('qc-start');
+      return { practice: ($('ss-checkup') || {}).textContent || null, practiceNote: ($('ss-checkup-note') || {}).textContent || null, practiceCls: ($('ss-checkup') || {}).className || '',
+        tree: qs ? qs.textContent : null, treeNote: ($('qc-start-note') || {}).textContent || null, treeCls: qs ? qs.className : '', title: (d.querySelector('h3') || {}).textContent || null, card: d.textContent };
+    });
+    const offerBoth = async (page) => {
+      if (await page.evaluate(() => document.getElementById('view-practice').hidden)) await page.click('#view-tab-practice');
+      const a = await offerOf(page);
+      await page.click('#view-tab-tree');
+      await page.evaluate(() => { location.hash = '#map'; });
+      await page.waitForSelector('#qc-start');
+      const b = await offerOf(page);
+      return { practice: a.practice, practiceNote: a.practiceNote, practiceCls: a.practiceCls, tree: b.tree, treeNote: b.treeNote, treeCls: b.treeCls, title: b.title, card: b.card };
+    };
+    const firstOffer = (o, lg) => o.practice === STR[lg]['qc-start'] && o.tree === STR[lg]['qc-start'] && o.practiceNote === fill(lg, 'qc-optional-note', { minutes: QK_MIN }) && o.treeNote === fill(lg, 'qc-optional-note', { minutes: QK_MIN }) &&
+      o.title === STR[lg]['qc-title'] && !o.card.includes(STR[lg]['qc-again-text']) && !o.card.includes(STR[lg]['qc-again']) && /btn--ghost/.test(o.practiceCls) && /btn--ghost/.test(o.treeCls);
+    // English: three problems of an open skill solved alone, one step explained in her own words, with two problems of
+    // another skill in between (the done rule wants one solve spaced and one varied): the skill is done
+    {
+      const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+      const SKILL = 'found-integer-add-sub', probs = PDATA.problems.filter((p) => (p.skills || [])[0] === SKILL && !p.story).slice(0, 3);
+      const others = PDATA.problems.filter((p) => (p.skills || [])[0] === 'found-gcf' && !p.story).slice(0, 2);
+      const order = [probs[0], others[0], others[1], probs[1], probs[2]];
+      for (let i = 0; i < order.length; i++) {
+        await openBank(page, order[i].id);
+        await solveOnPage(page, order[i]);
+        if (i === 0) { await page.waitForSelector('#explain-text'); await page.fill('#explain-text', 'I added the two numbers and kept the sign of the bigger one.'); await page.click('[data-fk="explain-done"]'); }
+      }
+      const stDone = await treeStatus(page, SKILL);
+      const o = await offerBoth(page);
+      ok('session, a skill done by solving, no check-up: "' + SKILL + '" is done, and both tabs still offer "Check what I already know (optional)" with "About ' + QK_MIN + ' minutes. Skip it if you like." (never "Run the quick check-up again")', probs.length === 3 && others.length === 2 && (stDone === 'done' || stDone === 'refresh') && firstOffer(o, 'en'), stDone + ' ' + JSON.stringify(o));
+      ok('session, a skill done by solving, no check-up: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // a loaded save code (English, then the Spanish label once): the same first offer on both tabs
+    for (const lg of ['en', 'es']) {
+      const { page, ctx, errors } = await newPage(browser, { mode: 'quick', query: lg === 'es' ? '?lang=es' : '' });
+      await loadCode(page, codeFor(TODAY, ['found-integer-add-sub', 'found-gcf']));
+      const o = await offerBoth(page);
+      ok('session, a save code loaded, no check-up (' + lg + '): both tabs still offer "' + STR[lg]['qc-start'] + '" with its minutes note, never the "again" words', firstOffer(o, lg), JSON.stringify(o));
+      ok('session, a save code loaded, no check-up (' + lg + '): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+
   // ---- A. one primary start button on each tab, in each state
   {
     // a new student (the quick check-up is the page's own): "Start today's session" is the one way in; the check-up is

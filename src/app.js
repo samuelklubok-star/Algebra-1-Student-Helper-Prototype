@@ -5515,7 +5515,7 @@
     if (!Gq || (Gq.finished && Gq.closed)) {
       // the check-up is optional (the owner's choice, November 2026): its buttons here are always outlined, and
       // "Today's session" is the tab's one filled start button (ssRenderTree, right after this card)
-      var any = tree.cat.ids.some(qcIsDone) || !!tree.qcTaken;
+      var any = !!tree.qcTaken;   // "again" only once the check-up was really taken this visit (a done skill alone is not that)
       el.appendChild(h('h3', { text: any ? t('qc-again-title') : t('qc-title') }));
       el.appendChild(h('p', { text: any ? t('qc-again-text') : t('qc-intro') }));
       var paused = qcResumable();
@@ -7876,7 +7876,8 @@
   }
   // The optional check-up on the Practice tab (the owner's choice, November 2026): one outlined button right under the
   // session's box, "Check what I already know (optional)" with "About {minutes} minutes. Skip it if you like." under it;
-  // "Run the quick check-up again" once a skill is done or the check-up was taken; "Back to the quick check-up" while
+  // "Run the quick check-up again" only once the check-up was taken this visit (a skill done by practice or a save code
+  // is not that: she still sees the first offer); "Back to the quick check-up" while
   // one is open or stopped for now. Never filled (it is outside #ss-box, so checkLook never fills it), and away while a
   // session has the tab.
   function ssOptCheckup() {
@@ -7884,7 +7885,7 @@
     if (full ? !diagReady() : !qcReady()) return null;
     var open = full ? !!(tree.diag && !(tree.diag.finished && tree.diag.closed)) : !!(tree.qc && !(tree.qc.finished && tree.qc.closed));
     var back = open || (!full && !!qcResumable());
-    var any = full ? tree.cat.ids.some(function (id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }) : tree.cat.ids.some(qcIsDone) || !!tree.qcTaken;
+    var any = full ? tree.cat.ids.some(function (id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }) : !!tree.qcTaken;
     var minutes = full ? Math.round(DG.config.maxQuestions * DG.config.secondsEach / 60) : QK.minutesFor(null);
     return { full: full, back: back, any: any, minutes: minutes };
   }

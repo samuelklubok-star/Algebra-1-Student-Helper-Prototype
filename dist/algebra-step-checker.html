@@ -36120,7 +36120,7 @@ StepCheckBoot.add("app.js", (function () {
     ssRenderTree();
     var Gq = tree.qc, head = null;
     if (!Gq || (Gq.finished && Gq.closed)) {
-      var any = tree.cat.ids.some(qcIsDone) || !!tree.qcTaken;
+      var any = !!tree.qcTaken;
       el.appendChild(h('h3', { text: any ? t('qc-again-title') : t('qc-title') }));
       el.appendChild(h('p', { text: any ? t('qc-again-text') : t('qc-intro') }));
       var paused = qcResumable();
@@ -38116,7 +38116,7 @@ StepCheckBoot.add("app.js", (function () {
     if (full ? !diagReady() : !qcReady()) return null;
     var open = full ? !!(tree.diag && !(tree.diag.finished && tree.diag.closed)) : !!(tree.qc && !(tree.qc.finished && tree.qc.closed));
     var back = open || (!full && !!qcResumable());
-    var any = full ? tree.cat.ids.some(function (id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }) : tree.cat.ids.some(qcIsDone) || !!tree.qcTaken;
+    var any = full ? tree.cat.ids.some(function (id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }) : !!tree.qcTaken;
     var minutes = full ? Math.round(DG.config.maxQuestions * DG.config.secondsEach / 60) : QK.minutesFor(null);
     return { full: full, back: back, any: any, minutes: minutes };
   }
