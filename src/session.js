@@ -11,9 +11,10 @@
  *       the first starting-point skill of the check-up that is not done (ids or { id }), else the next skill on the
  *       path; only a skill whose status is in session.targetStatuses (open or working on it; never done, ready for a
  *       refresh, locked or coming soon). null: no session is offered.  targetSource(same) -> 'start-here' | 'path' | null.
- *   primary({ doneCount, codeLoaded, checkup: { finished, stopped, available }, target }) -> 'checkup' | 'session' | null
- *       one primary start button per tab: the check-up while there are no done skills, no save code and the check-up
- *       was neither finished nor stopped; after that the session (null when `target` is given and empty).
+ *   primary({ doneCount, codeLoaded, checkup, target }) -> 'session' | null
+ *       one primary start button per tab: the session, for a new student too (null when `target` is given and empty).
+ *       The check-up is optional (the owner's choice, November 2026): it is never the way in, whatever `checkup`,
+ *       `doneCount` and `codeLoaded` say; the page shows it as an outlined button of its own.
  *   reviewCard({ tab, reviewDue, sessionDeclined, codeJustLoaded, sessionOn }) -> true when the separate "Quick review"
  *       card may show: only after "Not today" on the session, or on the tree tab beside a just-loaded save code.
  *
@@ -168,11 +169,10 @@
   }
   function target(o, opts) { return targetInfo(o, opts).id; }
   function targetSource(o, opts) { return targetInfo(o, opts).from; }
+  // The check-up is optional: "Today's session" is the way in from the first visit on (a new student's session starts on
+  // the next skill of the path, since there is no starting point yet).
   function primary(o) {
     o = o || {};
-    var c = o.checkup, cu = typeof c === 'string' ? { finished: c === 'finished' || c === 'done', stopped: c === 'stopped' } : c || {};
-    var fresh = !(o.doneCount > 0) && !o.codeLoaded && !cu.finished && !cu.stopped && cu.available !== false;
-    if (fresh) return 'checkup';
     return own(o, 'target') && !o.target ? null : 'session';
   }
   // The separate "Quick review" card (Reviewer 2): not while the session is the way in; only after "Not today" on the

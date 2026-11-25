@@ -1381,6 +1381,10 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .ss-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-start; }
 .ss-btn { min-height: 44px; display: inline-flex; align-items: center; gap: var(--space-2); text-align: left; }
 .ss-go { min-height: 44px; }
+/* the optional quick check-up on Practice: one outlined button and its short note, under the session's box (never a card) */
+.ss-opt { display: flex; flex-direction: column; gap: var(--space-1); margin: 0 0 var(--space-3); min-width: 0; }
+.ss-opt .ss-btn { max-width: 100%; }
+.ss-opt__note { margin: 0; }
 /* the progress line: one soft pill per step, its mark an icon (done: a check, now: a filled ring, coming up: an empty
    ring) and its words; the step she is on has a pen edge and bold words (never color alone) */
 .ss-line { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: var(--step--1); }
@@ -15225,9 +15229,10 @@ html { scrollbar-gutter: stable; }
     'explain-done': 'Done explaining', 'explain-saved': 'Thanks for explaining. You can read it with your teacher.',
     // the check-up (T3)
     'diag-aria': 'Check-up',
-    'diag-title': 'New here? Start with a quick check-up',
+    'diag-title': 'Check-up',
     'diag-text': 'It takes about {minutes} minutes and finds the skills you already know. Some questions are hard on purpose, so press Not sure yet whenever you like.',
-    'diag-start': 'Start the check-up',
+    'diag-start': 'Check what I already know (optional)',
+    'diag-optional-back': 'Back to the check-up',
     'diag-again-title': 'Check-up',
     'diag-again-text': 'You can take the check-up again. It only adds done skills and never takes any away.',
     'diag-again': 'Take the check-up again',
@@ -15247,9 +15252,12 @@ html { scrollbar-gutter: stable; }
     'diag-close': 'See my tree',
     // the quick check-up (step N): cards along short chains, a done screen with Start here, region checks
     'qc-aria': 'Quick check-up',
-    'qc-title': 'New here? Start with a quick check-up',
-    'qc-intro': 'Show what you already know, so you can skip ahead. It takes about {minutes} minutes.',
-    'qc-start': 'Start the quick check-up',
+    // the check-up is optional (November 2026): "Today's session" is the way in; the check-up is an outlined button
+    'qc-title': 'Quick check-up',
+    'qc-intro': 'Show what you already know, so you can skip ahead.',
+    'qc-start': 'Check what I already know (optional)',
+    'qc-optional-note': 'About {minutes} minutes. Skip it if you like.',
+    'qc-optional-back': 'Back to the quick check-up',
     'qc-again-title': 'Quick check-up',
     'qc-again-text': 'You can run it again. It only adds done skills and never takes any away.',
     'qc-again': 'Run the quick check-up again',
@@ -16600,9 +16608,10 @@ html { scrollbar-gutter: stable; }
     'tree-came-fixed-0': 'todavía no corregido por tu cuenta', 'tree-came-fixed-once': 'corregido por tu cuenta una vez', 'tree-came-fixed-n': 'corregido por tu cuenta {n} veces',
     'explain-done': 'Ya lo expliqué', 'explain-saved': 'Gracias por explicarlo. Puedes leerlo con tu maestro.',
     'diag-aria': 'Revisión completa',
-    'diag-title': '¿Primera vez aquí? Empieza con una revisión rápida',
+    'diag-title': 'Revisión completa',
     'diag-text': 'Toma unos {minutes} minutos y encuentra las habilidades que ya sabes. Algunas preguntas son difíciles a propósito, así que presiona Todavía no sé cuando quieras.',
-    'diag-start': 'Empezar la revisión',
+    'diag-start': 'Ver lo que ya sé (opcional)',
+    'diag-optional-back': 'Volver a la revisión completa',
     'diag-again-title': 'Revisión completa',
     'diag-again-text': 'Puedes hacer la revisión otra vez. Solo agrega habilidades hechas y nunca quita ninguna.',
     'diag-again': 'Hacer la revisión otra vez',
@@ -16621,9 +16630,11 @@ html { scrollbar-gutter: stable; }
     'diag-stopped': 'Paraste por ahora. Las habilidades que mostraste hasta ahora están marcadas como hechas.',
     'diag-close': 'Ver mi árbol',
     'qc-aria': 'Revisión rápida',
-    'qc-title': '¿Primera vez aquí? Empieza con una revisión rápida',
-    'qc-intro': 'Muestra lo que ya sabes para avanzar más rápido. Toma unos {minutes} minutos.',
-    'qc-start': 'Empezar la revisión rápida',
+    'qc-title': 'Revisión rápida',
+    'qc-intro': 'Muestra lo que ya sabes para avanzar más rápido.',
+    'qc-start': 'Ver lo que ya sé (opcional)',
+    'qc-optional-note': 'Unos {minutes} minutos. Puedes saltarla si quieres.',
+    'qc-optional-back': 'Volver a la revisión rápida',
     'qc-again-title': 'Revisión rápida',
     'qc-again-text': 'Puedes hacerla otra vez. Solo agrega habilidades hechas y nunca quita ninguna.',
     'qc-again': 'Hacer la revisión rápida otra vez',

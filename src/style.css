@@ -1370,6 +1370,10 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .ss-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-start; }
 .ss-btn { min-height: 44px; display: inline-flex; align-items: center; gap: var(--space-2); text-align: left; }
 .ss-go { min-height: 44px; }
+/* the optional quick check-up on Practice: one outlined button and its short note, under the session's box (never a card) */
+.ss-opt { display: flex; flex-direction: column; gap: var(--space-1); margin: 0 0 var(--space-3); min-width: 0; }
+.ss-opt .ss-btn { max-width: 100%; }
+.ss-opt__note { margin: 0; }
 /* the progress line: one soft pill per step, its mark an icon (done: a check, now: a filled ring, coming up: an empty
    ring) and its words; the step she is on has a pen edge and bold words (never color alone) */
 .ss-line { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: var(--step--1); }

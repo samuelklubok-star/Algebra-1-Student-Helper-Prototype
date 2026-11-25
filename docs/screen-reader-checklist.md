@@ -88,7 +88,7 @@ Snapshots: `1-type-a-problem.yml`, `1-sheet-flagged-line.yml`, `1-feedback.yml`.
 
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
-| 1.1 | Load the page. Jump by headings from the top. | **Algebra Step Checker** (heading level 1), then **New here? Start with a quick check-up** (level 2), **Pick a problem** (level 2), **Show your work** (level 2), **Feedback** (level 2). No level is skipped. | ☐ | |
+| 1.1 | Load the page. Jump by headings from the top. | **Algebra Step Checker** (heading level 1), then **Today’s session** (level 2), **Pick a problem** (level 2), **Show your work** (level 2), **Feedback** (level 2). No level is skipped. | ☐ | |
 | 1.2 | Under "Pick a problem", move through the topics to **My own problem** and press it. | A row of topics, each one a "tab": **Numbers**, **Equations**, … **My own problem**. Then a text box named **Type your problem**. | ☐ | |
 | 1.3 | Type `Solve 3x + 5x + 4 = 20` in the box and press **Use this problem**. | The box is now named **Is this your problem?**, then the button **Yes, use this problem**, then **The checker reads: Solve 3x + 5x + 4 = 20**. | ☐ | |
 | 1.4 | Press **Yes, use this problem**. | You land in a text box named **Step 1**. | ☐ | |
@@ -147,7 +147,7 @@ Snapshots: `4-check-up-card.yml`, `4-check-up-question.yml`.
 
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
-| 4.1 | Still on the Skill tree tab, find **New here? Start with a quick check-up** and press **Start the quick check-up**. | You land on the card's heading, a sentence about one skill, like **Add and subtract positive and negative numbers, like −7 + 3 or 5 − (−2).** Before it: **Card 1 of up to 10**. | ☐ | |
+| 4.1 | Still on the Skill tree tab, find **Quick check-up** and press **Check what I already know (optional)** (its description says about how many minutes it takes, and that you can skip it). | You land on the card's heading, a sentence about one skill, like **Add and subtract positive and negative numbers, like −7 + 3 or 5 − (−2).** Before it: **Card 1 of up to 10**. | ☐ | |
 | 4.2 | Read the card. | **Can you do this?**, **For example:**, one example problem, then three buttons in a group: **I can do this**, **Not sure**, **New to me**. Then **Stop for now**. | ☐ | |
 | 4.3 | Press **I can do this** on each card until a card says **Your turn** (it comes within a few cards). | The heading **Your turn**, a problem, **Work it out on paper. Then type only your final answer.**, a text box named **Your final answer**, a group **Insert a math symbol**, and the buttons **Next**, **Not sure yet**, **Go back**, **Stop for now**. | ☐ | |
 | 4.4 | Move into the box **Your final answer**. | The box's name, and with it the problem and the sentence about working on paper (so you do not have to go back to find the problem). | ☐ | |
@@ -221,7 +221,7 @@ named **Cambiar a español**). The screen reader should change to a Spanish voic
 | S.3 | Press **Sí, usar este problema**. Type `2x + 4 = 20`, `2x = 16`, `x = 8` and press **Revisar mi trabajo**. | **Veamos la línea 1**, then **Parece un desliz con juntar los términos de un mismo lado. La línea 1 no sale del problema.** | ☐ | |
 | S.4 | Go back to the box **Paso 1**, then to **Paso 2**. | **Paso 1** … **Vuelve a mirar la línea 1, en 2.** and **Paso 2** … **Todavía sin revisar**. | ☐ | |
 | S.5 | Press **Quiero una pista**. | **Pista 1**, **¿Los dos términos con x están del mismo lado del signo igual? Si es así, juntarlos solo reescribe ese lado.**, **Pista incluida**, then the button **Todavía no lo entiendo**. | ☐ | |
-| S.6 | Flow 4 in Spanish: tab **Árbol de habilidades**, press **Empezar la revisión rápida**. | **Tarjeta 1 de 10 como máximo**, a skill in Spanish, **¿Sabes hacer esto?**, **Por ejemplo:**, and the buttons **Sé hacerlo**, **No sé bien**, **Es nuevo para mí**, **Parar por ahora**. | ☐ | |
+| S.6 | Flow 4 in Spanish: tab **Árbol de habilidades**, press **Ver lo que ya sé (opcional)**. | **Tarjeta 1 de 10 como máximo**, a skill in Spanish, **¿Sabes hacer esto?**, **Por ejemplo:**, and the buttons **Sé hacerlo**, **No sé bien**, **Es nuevo para mí**, **Parar por ahora**. | ☐ | |
 | S.7 | Press **Sé hacerlo** until a card says **Tu turno**. | **Resuélvelo en papel. Luego escribe solo tu respuesta final.**, a box named **Tu respuesta final**, a group **Insertar un símbolo matemático**, and **Siguiente**, **Todavía no sé**, **Volver atrás**, **Parar por ahora**. | ☐ | |
 | S.8 | Listen for English. | No English word is left on these screens, and the words "prueba", "examen", "nota" and "puntaje" are never said. | ☐ | |
 

@@ -412,8 +412,14 @@ Under `prefers-reduced-motion: reduce` every duration is `0ms` and every animati
   buttons at once (the owner's "one way in" rule): the one filled button is the one thing to do next. How each tab
   decides (`checkLook` and `treeLook` in `src/app.js`; the words, place and job of a button never change, only whether
   it is filled or outlined):
-  - **Practice, nothing worked on yet**: the start button of "Today's session" or the check-up at the top of the tab is
-    the filled one, and "Check my work" is outlined.
+  - **The way in is "Start today's session"**, for a new student too (the owner's choice, November 2026). The quick
+    check-up is optional: an outlined button of its own, "Check what I already know (optional)" with "About {minutes}
+    minutes. Skip it if you like." under it, right under the session's box on Practice and in the check-up card on the
+    tree tab (the card stays where it was, right before "Today's session"). It is there at any time ("Run the quick check-up again" only once it was taken
+    this visit, never just because a skill is done; "Back to the quick check-up" while one is open or stopped for now)
+    and is never filled.
+  - **Practice, nothing worked on yet**: the start button of "Today's session" at the top of the tab is the filled one,
+    and "Check my work" and the optional check-up are outlined.
   - **Practice, once the student starts on the work** (a key or a tap in the problem picker, on the sheet, in the
     feedback box or in a Regents set, outside a running session; remembered for the visit, in memory only): the start
     button turns outlined and "Check my work" is the filled one. Why this and not the other way round: the start button
@@ -423,9 +429,11 @@ Under `prefers-reduced-motion: reduce` every duration is `0ms` and every animati
     "Which move", "Like terms practice", a running session step, the "Quick review" card, a Regents set's end screen):
     that step's button is the filled one; the start button and Check are outlined until the step is over. A running
     session owns the page: when it is stopped, its "Keep going" leads again until the student turns to her own work.
-  - **Skill tree**: the tab's start button ("Start the quick check-up", "Start today's session", "Practice this skill"
-    under the path) is the filled one; while the drawer shows a filled button ("Practice this skill", "Unlock with a
-    quick check") the tab's other filled buttons are outlined until the drawer closes. "Try the launch" (missions) and
+  - **Skill tree**: the tab's start button ("Start today's session", or "Practice this skill" under the path when there
+    is no session to offer) is the filled one (the check-up's buttons are always outlined; a check-up card's own choice
+    and its done screen's "Start today's session" lead while that screen shows); while the drawer shows a filled button
+    ("Practice this skill", "Unlock with a quick check") the tab's other filled buttons are outlined until the drawer
+    closes. "Try the launch" (missions) and
     "Regents practice" are always outlined.
   - The browser tests check it (`twoFilled` in `test/e2e.js`): at 1280 px and 390 px, through the main states of both
     tabs, the page is scrolled from top to bottom and no stop shows two filled buttons in the window.

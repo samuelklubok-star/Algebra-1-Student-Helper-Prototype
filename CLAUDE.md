@@ -646,7 +646,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   `E2E_ONLY=review`).
 - `src/session.js` – "Today's session" (six improvements, Part 2, item 5): one ready-made session on ONE target skill.
   `target({ startHere, path, statusOf })` (the check-up's first starting-point skill that is not done, else the next on
-  the path), `primary()` (the ONE primary start button of a tab: the check-up for a new student, then the session),
+  the path), `primary()` (the ONE primary start button of a tab: the session, for a new student too; the quick check-up is optional
+  and never the way in, since November 2026),
   `reviewCard()` (the stand-alone "Quick review" card only after "Not today" on the session, or on the tree tab beside a
   just-loaded code), `gather()` / `plan()` (the steps that will really happen: Review, Learn, Practice with a "Finish"
   problem 1 when the skill has no attempts yet, the mixed problem from a done related skill right before the last
@@ -656,7 +657,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   never reaches the card or the student), `questCounts()`, `exitVerdict()`, `finishLine()`. UMD
   (`window.StepCheckSession`), plain ES5, reads only the `session` section of `src/steps-config.js`. `src/app.js`'s
   "Today's session" section shows it: `ssWay()` (the one start button; `#ss-box` on Practice, `#ss-tree` on the world
-  map, the quest box's and "Next on your path"'s plain button), `ssSend` / `ssEffect` (the effects), session problems on
+  map, right after the check-up card; `ssOptRender` draws the optional check-up's outlined button and its note in `#ss-opt`
+  under `#ss-box`, the quest box's and "Next on your path"'s plain button), `ssSend` / `ssEffect` (the effects), session problems on
   the usual sheet (`ssOpen`; they go through `runCheck`, `progressCheck` and the class totals like any problem; a
   Finish problem counts as help `partial`), the last question (`ssExitPending` sends the student's Check through
   `ssExitCheck`; `ssHides(what)` guards the hint ladder, "See an example", "What's next?" and its idle offer, Explore,

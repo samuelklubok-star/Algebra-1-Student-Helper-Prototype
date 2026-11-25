@@ -1380,6 +1380,10 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .ss-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-start; }
 .ss-btn { min-height: 44px; display: inline-flex; align-items: center; gap: var(--space-2); text-align: left; }
 .ss-go { min-height: 44px; }
+/* the optional quick check-up on Practice: one outlined button and its short note, under the session's box (never a card) */
+.ss-opt { display: flex; flex-direction: column; gap: var(--space-1); margin: 0 0 var(--space-3); min-width: 0; }
+.ss-opt .ss-btn { max-width: 100%; }
+.ss-opt__note { margin: 0; }
 /* the progress line: one soft pill per step, its mark an icon (done: a check, now: a filled ring, coming up: an empty
    ring) and its words; the step she is on has a pen edge and bold words (never color alone) */
 .ss-line { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: var(--step--1); }
@@ -2353,6 +2357,8 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   <div class="view" id="view-practice" role="tabpanel" aria-labelledby="view-tab-practice">
 
   <section class="ss" id="ss-box" aria-label="Today's session" data-i18n-aria="ss-aria" hidden></section>
+
+  <div class="ss-opt" id="ss-opt" hidden></div>
 
   <div class="rv-slot" id="rv-slot-top" hidden></div>
 
@@ -15004,9 +15010,10 @@ StepCheckBoot.add("strings.js", (function () {
     'tree-came-fixed-0': 'not fixed alone yet', 'tree-came-fixed-once': 'fixed alone once', 'tree-came-fixed-n': 'fixed alone {n} times',
     'explain-done': 'Done explaining', 'explain-saved': 'Thanks for explaining. You can read it with your teacher.',
     'diag-aria': 'Check-up',
-    'diag-title': 'New here? Start with a quick check-up',
+    'diag-title': 'Check-up',
     'diag-text': 'It takes about {minutes} minutes and finds the skills you already know. Some questions are hard on purpose, so press Not sure yet whenever you like.',
-    'diag-start': 'Start the check-up',
+    'diag-start': 'Check what I already know (optional)',
+    'diag-optional-back': 'Back to the check-up',
     'diag-again-title': 'Check-up',
     'diag-again-text': 'You can take the check-up again. It only adds done skills and never takes any away.',
     'diag-again': 'Take the check-up again',
@@ -15025,9 +15032,11 @@ StepCheckBoot.add("strings.js", (function () {
     'diag-stopped': 'You stopped for now. The skills you showed so far are marked done.',
     'diag-close': 'See my tree',
     'qc-aria': 'Quick check-up',
-    'qc-title': 'New here? Start with a quick check-up',
-    'qc-intro': 'Show what you already know, so you can skip ahead. It takes about {minutes} minutes.',
-    'qc-start': 'Start the quick check-up',
+    'qc-title': 'Quick check-up',
+    'qc-intro': 'Show what you already know, so you can skip ahead.',
+    'qc-start': 'Check what I already know (optional)',
+    'qc-optional-note': 'About {minutes} minutes. Skip it if you like.',
+    'qc-optional-back': 'Back to the quick check-up',
     'qc-again-title': 'Quick check-up',
     'qc-again-text': 'You can run it again. It only adds done skills and never takes any away.',
     'qc-again': 'Run the quick check-up again',
@@ -16291,9 +16300,10 @@ StepCheckBoot.add("strings.js", (function () {
     'tree-came-fixed-0': 'todavía no corregido por tu cuenta', 'tree-came-fixed-once': 'corregido por tu cuenta una vez', 'tree-came-fixed-n': 'corregido por tu cuenta {n} veces',
     'explain-done': 'Ya lo expliqué', 'explain-saved': 'Gracias por explicarlo. Puedes leerlo con tu maestro.',
     'diag-aria': 'Revisión completa',
-    'diag-title': '¿Primera vez aquí? Empieza con una revisión rápida',
+    'diag-title': 'Revisión completa',
     'diag-text': 'Toma unos {minutes} minutos y encuentra las habilidades que ya sabes. Algunas preguntas son difíciles a propósito, así que presiona Todavía no sé cuando quieras.',
-    'diag-start': 'Empezar la revisión',
+    'diag-start': 'Ver lo que ya sé (opcional)',
+    'diag-optional-back': 'Volver a la revisión completa',
     'diag-again-title': 'Revisión completa',
     'diag-again-text': 'Puedes hacer la revisión otra vez. Solo agrega habilidades hechas y nunca quita ninguna.',
     'diag-again': 'Hacer la revisión otra vez',
@@ -16312,9 +16322,11 @@ StepCheckBoot.add("strings.js", (function () {
     'diag-stopped': 'Paraste por ahora. Las habilidades que mostraste hasta ahora están marcadas como hechas.',
     'diag-close': 'Ver mi árbol',
     'qc-aria': 'Revisión rápida',
-    'qc-title': '¿Primera vez aquí? Empieza con una revisión rápida',
-    'qc-intro': 'Muestra lo que ya sabes para avanzar más rápido. Toma unos {minutes} minutos.',
-    'qc-start': 'Empezar la revisión rápida',
+    'qc-title': 'Revisión rápida',
+    'qc-intro': 'Muestra lo que ya sabes para avanzar más rápido.',
+    'qc-start': 'Ver lo que ya sé (opcional)',
+    'qc-optional-note': 'Unos {minutes} minutos. Puedes saltarla si quieres.',
+    'qc-optional-back': 'Volver a la revisión rápida',
     'qc-again-title': 'Revisión rápida',
     'qc-again-text': 'Puedes hacerla otra vez. Solo agrega habilidades hechas y nunca quita ninguna.',
     'qc-again': 'Hacer la revisión rápida otra vez',
@@ -22463,9 +22475,6 @@ StepCheckBoot.add("session.js", (function () {
   function targetSource(o, opts) { return targetInfo(o, opts).from; }
   function primary(o) {
     o = o || {};
-    var c = o.checkup, cu = typeof c === 'string' ? { finished: c === 'finished' || c === 'done', stopped: c === 'stopped' } : c || {};
-    var fresh = !(o.doneCount > 0) && !o.codeLoaded && !cu.finished && !cu.stopped && cu.available !== false;
-    if (fresh) return 'checkup';
     return own(o, 'target') && !o.target ? null : 'session';
   }
   function reviewCard(o) {
@@ -35956,7 +35965,7 @@ StepCheckBoot.add("app.js", (function () {
       var any = tree.cat.ids.some(function (id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; });
       el.appendChild(h('h3', { text: any ? t('diag-again-title') : t('diag-title') }));
       el.appendChild(h('p', { text: any ? t('diag-again-text') : t('diag-text', { minutes: Math.round(plan.maxQuestions * plan.secondsEach / 60) }) }));
-      el.appendChild(h('button', { type: 'button', class: any || ssPrimaryNow() === 'session' ? 'btn btn--ghost' : 'btn btn--primary', id: 'diag-start', onclick: function () { diagStart(); } }, any ? t('diag-again') : t('diag-start')));
+      el.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'diag-start', onclick: function () { diagStart(); } }, any ? t('diag-again') : t('diag-start')));
       ssRenderTree();
       return;
     }
@@ -36116,17 +36125,18 @@ StepCheckBoot.add("app.js", (function () {
     el.setAttribute('aria-label', t('qc-aria'));
     el.classList.add('qc');
     ssRenderTree();
-    var Gq = tree.qc, head = null, ssWay = ssPrimaryNow() === 'session';
+    var Gq = tree.qc, head = null;
     if (!Gq || (Gq.finished && Gq.closed)) {
-      var any = tree.cat.ids.some(qcIsDone) || !!tree.qcTaken;
+      var any = !!tree.qcTaken;
       el.appendChild(h('h3', { text: any ? t('qc-again-title') : t('qc-title') }));
-      el.appendChild(h('p', { text: any ? t('qc-again-text') : t('qc-intro', { minutes: QK.minutesFor(null) }) }));
+      el.appendChild(h('p', { text: any ? t('qc-again-text') : t('qc-intro') }));
       var paused = qcResumable();
       if (paused) el.appendChild(h('p', { text: t('qc-stopped') }));
       var row0 = h('div', { class: 'qc-done-acts' });
-      if (paused) row0.appendChild(qcBtn('qc-resume', ssWay ? 'btn--ghost' : 'btn--primary', 'next', t('qc-keep-going'), function () { qcResume(paused); }));
-      row0.appendChild(h('button', { type: 'button', class: any || paused || ssWay ? 'btn btn--ghost qc-btn' : 'btn btn--primary qc-btn', id: 'qc-start', onclick: function () { tree.qcPaused = qcResumable(); qcStart(null); } }, any ? t('qc-again') : t('qc-start')));
+      if (paused) row0.appendChild(qcBtn('qc-resume', 'btn--ghost', 'next', t('qc-keep-going'), function () { qcResume(paused); }));
+      row0.appendChild(h('button', { type: 'button', class: 'btn btn--ghost qc-btn', id: 'qc-start', 'aria-describedby': any ? null : 'qc-start-note', onclick: function () { tree.qcPaused = qcResumable(); qcStart(null); } }, any ? t('qc-again') : t('qc-start')));
       el.appendChild(row0);
+      if (!any) el.appendChild(h('p', { class: 'field-note qc-optional-note', id: 'qc-start-note', text: t('qc-optional-note', { minutes: QK.minutesFor(null) }) }));
       return;
     }
     if (Gq.region) el.appendChild(h('p', { class: 'eyebrow qc-region', text: t('qc-region-title', { region: branchName(Gq.region) }) }));
@@ -37926,8 +37936,9 @@ StepCheckBoot.add("app.js", (function () {
   }
   function ssGoCheckup() {
     showView('tree');
-    if (qcMode() === 'full' || !QK) { if (!tree.diag || tree.diag.finished) diagStart(); else renderDiag(true); }
-    else if (qcRunning()) renderQuick(true);
+    if (qcMode() === 'full' || !QK) { if (!tree.diag || (tree.diag.finished && tree.diag.closed)) diagStart(); else renderDiag(true); }
+    else if (tree.qc && !(tree.qc.finished && tree.qc.closed)) renderQuick(true);
+    else if (qcResumable()) qcResume(qcResumable());
     else qcStart(null);
     var box = $('tree-diag');
     if (box && box.scrollIntoView) box.scrollIntoView({ block: 'nearest' });
@@ -38087,10 +38098,10 @@ StepCheckBoot.add("app.js", (function () {
     if ($('pick-panel')) $('pick-panel').hidden = on || rgOn();
     box.hidden = !W.way;
     box.setAttribute('data-mode', on ? 'run' : W.way || 'none');
-    box.setAttribute('aria-label', t(W.way === 'checkup' ? (qcMode() === 'full' || !QK ? 'diag-aria' : 'qc-aria') : 'ss-aria'));
+    box.setAttribute('aria-label', t('ss-aria'));
     if (on) ssHeadRun(head, v);
-    else if (W.way === 'checkup') ssHeadCheckup(head);
     else if (W.way === 'session') ssHeadEntry(head, v, W);
+    ssOptRender(on);
     ssStage(stage, v, on, redraw === true);
     ssRenderSure(v);
     if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
@@ -38107,10 +38118,31 @@ StepCheckBoot.add("app.js", (function () {
     if (SSN.photoHid && !coach) setupPhoto();
     SSN.photoHid = coach;
   }
-  function ssHeadCheckup(head) {
-    var full = qcMode() === 'full' || !QK, running = full ? !!(tree.diag && !tree.diag.finished) : qcRunning();
-    head.appendChild(h('h2', { class: 'ss-title', id: 'ss-title', tabindex: '-1', text: t(full ? 'diag-title' : 'qc-title') }));
-    head.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-checkup', 'btn--primary', t(running ? 'qc-keep-going' : full ? 'diag-start' : 'qc-start'), ssGoCheckup, 'next')));
+  function ssOptCheckup() {
+    var full = qcMode() === 'full' || !QK;
+    if (full ? !diagReady() : !qcReady()) return null;
+    var open = full ? !!(tree.diag && !(tree.diag.finished && tree.diag.closed)) : !!(tree.qc && !(tree.qc.finished && tree.qc.closed));
+    var back = open || (!full && !!qcResumable());
+    var any = full ? tree.cat.ids.some(function (id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }) : !!tree.qcTaken;
+    var minutes = full ? Math.round(DG.config.maxQuestions * DG.config.secondsEach / 60) : QK.minutesFor(null);
+    return { full: full, back: back, any: any, minutes: minutes };
+  }
+  function ssOptRender(on) {
+    var el = $('ss-opt');
+    if (!el) return;
+    var a = document.activeElement, keep = a && a.id && el.contains(a) ? a.id : null;
+    clear(el);
+    var O = on ? null : ssOptCheckup();
+    el.hidden = !O;
+    if (!O) return;
+    var words = O.back ? t(O.full ? 'diag-optional-back' : 'qc-optional-back') : O.any ? t(O.full ? 'diag-again' : 'qc-again') : t(O.full ? 'diag-start' : 'qc-start');
+    var b = ssBtn('ss-checkup', 'btn--ghost', words, ssGoCheckup);
+    el.appendChild(h('div', { class: 'ss-acts' }, b));
+    if (!O.back && !O.any) {
+      b.setAttribute('aria-describedby', 'ss-checkup-note');
+      el.appendChild(h('p', { class: 'field-note ss-opt__note', id: 'ss-checkup-note', text: t('qc-optional-note', { minutes: O.minutes }) }));
+    }
+    if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
   }
   function ssHeadEntry(head, v, W) {
     head.appendChild(h('h2', { class: 'ss-title', id: 'ss-title', tabindex: '-1', text: t('ss-aria') }));
@@ -40268,7 +40300,7 @@ StepCheckBoot.add("app.js", (function () {
     page.appendChild(box);
   }
 
-  var lookBusy = false, LOOK_START = ['ss-checkup', 'ss-start', 'ss-keep-going'];
+  var lookBusy = false, LOOK_START = ['ss-start', 'ss-keep-going'];
   function setFilled(b, on) {
     if (b.classList.contains('btn--primary') === on) return;
     b.classList.toggle('btn--primary', on);
