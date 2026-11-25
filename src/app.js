@@ -38,12 +38,19 @@
     return px > 16 ? Math.min(px / 16, 2) : 1;
   }
   function picRoom(px) { var s = textScale(); return s === 1 ? px : Math.floor(px / s); }
+  // svg.__pz: the size the picture was drawn for (a property, never an attribute), so picRelayout can size it again when
+  // the student picks another text size in the Display panel
   function picZoom(node) {
     var s = textScale(), svg = null;
-    if (s === 1 || !node) return node;
+    if (!node) return node;
     svg = String(node.tagName || '').toLowerCase() === 'svg' ? node : (node.querySelector ? node.querySelector('svg') : null);
-    if (svg) ['width', 'height'].forEach(function (a) { var v = Number(svg.getAttribute(a)); if (v > 0) svg.setAttribute(a, String(Math.round(v * s * 100) / 100)); });
+    if (!svg) return node;
+    svg.__pz = { width: Number(svg.getAttribute('width')) || 0, height: Number(svg.getAttribute('height')) || 0 };
+    if (s !== 1) picSize(svg, s);
     return node;
+  }
+  function picSize(svg, s) {
+    ['width', 'height'].forEach(function (a) { var v = svg.__pz[a]; if (v > 0) svg.setAttribute(a, String(Math.round(v * s * 100) / 100)); });
   }
   function zoomedDraw(mod) {
     if (!mod || typeof mod.draw !== 'function') return mod;
@@ -2160,7 +2167,7 @@
   // hidden; the header's button mutes it and the tutor view's switch turns it off for everyone on this device, both for
   // the visit only. Nothing is stored or sent.
   var LKC = window.StepCheckLookConfig || {}, SNDM = window.StepCheckSound;
-  var LOOK = { seen: {}, skills: {}, cele: null, burst: null, rocketFrom: null, rocketAt: null, watch: null, player: null, muted: false, classOff: false };
+  var LOOK = { seen: {}, skills: {}, cele: null, burst: null, rocketFrom: null, rocketAt: null, watch: null, player: null, muted: false, classOff: false, display: {}, dpOpen: false };
   function celeCfg() { return LKC.celebrate || {}; }
   function celeOn() { return celeCfg().on !== false; }
   function sndPlay(cue) { if (LOOK.player) LOOK.player.play(cue); }
@@ -2302,11 +2309,140 @@
     if (w) w.textContent = t('snd-' + st);
     b.setAttribute('aria-label', t('snd-' + st + '-aria'));
     if (st === 'teacher') b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+    dpSync();   // the Display panel's Sound group says the same
   }
   function sndClassOff(on) {
     LOOK.classOff = !!on;
     if (LOOK.player) LOOK.player.setClassOff(LOOK.classOff);
     sndRender();
+  }
+
+  // ---- the Display panel (friendly look, step 5). The header's Display button (on every tab, beside the sound button)
+  // opens a small panel under the header: four groups of native radio buttons (the arrow keys move between them), the
+  // accent, light or dark, the text size and sound. Each choice applies at once as an attribute on <html> (data-accent,
+  // data-theme, data-text: src/style.css) and lasts for the visit only: LOOK.display, memory only, never stored or sent,
+  // never on the hand-off card or in the class totals. With nothing picked everyone gets the config's start look
+  // (src/look-config.js, display). Sound on / off is the header button's own state (LOOK.muted; LOOK.classOff, the
+  // teacher's switch, forces Off and says why): the two always agree. A radio says its choice as it is picked, so nothing
+  // else is announced. Close and Escape put focus back on the Display button; a press or focus outside closes the panel
+  // and leaves focus where it went. A disclosure, not a dialog: nothing else on the page is blocked.
+  var DPC = LKC.display || null, DP_GROUPS = ['accent', 'theme', 'text'], DP_ATTR = { accent: 'data-accent', theme: 'data-theme', text: 'data-text' };
+  var picScaleNow = 1;
+  function dpInit() {
+    var b = $('display-toggle'), panel = $('display-panel');
+    if (!b || !panel) return;
+    if (!DPC) { b.hidden = true; return; }
+    // a choice already on <html> when the page starts (set by whatever opened the page) is kept and shown as picked;
+    // otherwise the config's start look
+    DP_GROUPS.forEach(function (g) {
+      var c = DPC[g] || {}, was = document.documentElement.getAttribute(DP_ATTR[g]);
+      LOOK.display[g] = was && (c.choices || []).indexOf(was) >= 0 ? was : c.start || (c.choices || [])[0] || null;
+    });
+    dpApply(null, true);
+    picScaleNow = textScale();
+    b.addEventListener('click', function () { dpShow(!LOOK.dpOpen, false); });
+    b.addEventListener('keydown', dpKey);
+    panel.addEventListener('keydown', dpKey);
+    var outside = function (e) {
+      var tg = e.target;
+      if (!LOOK.dpOpen || !tg || tg === document || panel.contains(tg) || b.contains(tg)) return;
+      dpShow(false, false);
+    };
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('focusin', outside, true);
+  }
+  function dpKey(e) {
+    if (e.key !== 'Escape' || !LOOK.dpOpen) return;
+    e.preventDefault();
+    e.stopPropagation();   // a math word's card or the tree's drawer keeps its own Escape
+    dpShow(false, true);
+  }
+  function dpShow(open, refocus) {
+    var b = $('display-toggle'), panel = $('display-panel');
+    if (!b || !panel) return;
+    LOOK.dpOpen = !!open;
+    if (open) dpRender();
+    panel.hidden = !open;
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (!open && refocus) b.focus();
+  }
+  function dpSoundNow() { return LOOK.classOff || LOOK.muted ? 'off' : 'on'; }
+  function dpRender() {
+    var panel = $('display-panel');
+    if (!panel || !DPC) return;
+    clear(panel);
+    panel.appendChild(h('div', { class: 'dp__head' },
+      h('h2', { class: 'dp__title', id: 'dp-title', text: t('dp-title') }),
+      h('button', { type: 'button', class: 'btn btn--quiet dp__close', id: 'dp-close', onclick: function () { dpShow(false, true); } }, iconAs('close', 'dp__close-icon'), t('dp-close'))));
+    panel.appendChild(h('p', { class: 'dp__note', text: t('dp-note') }));
+    DP_GROUPS.forEach(function (g) { panel.appendChild(dpGroup(g, (DPC[g] || {}).choices || [], LOOK.display[g])); });
+    if (LOOK.player) panel.appendChild(dpGroup('sound', ['on', 'off'], dpSoundNow()));
+    dpSync();
+  }
+  // one group: a fieldset with its legend, one native radio per choice inside its label (a color dot for an accent,
+  // the words, and a check icon on the checked one; its ring is drawn by src/style.css)
+  function dpGroup(g, choices, now) {
+    var fs = h('fieldset', { class: 'dp-group dp-group--' + g, 'data-group': g }, h('legend', { class: 'dp-group__legend', text: t('dp-' + g) }));
+    var row = h('div', { class: 'dp-group__opts' });
+    choices.forEach(function (c) {
+      var id = 'dp-' + g + '-' + c;
+      row.appendChild(h('label', { class: 'dp-opt', 'for': id, 'data-choice': c },
+        h('input', { type: 'radio', class: 'dp-opt__input', name: 'dp-' + g, id: id, value: c, checked: c === now, onchange: function () { dpPick(g, c); } }),
+        h('span', { class: 'dp-opt__face' },
+          g === 'accent' ? h('span', { class: 'dp-dot dp-dot--' + c, 'aria-hidden': 'true' }) : null,
+          h('span', { class: 'dp-opt__words', text: t('dp-' + g + '-' + c) }),
+          iconAs('check', 'dp-opt__check'))));
+    });
+    fs.appendChild(row);
+    return fs;
+  }
+  function dpPick(g, c) {
+    if (g === 'sound') {
+      if (!LOOK.classOff) {
+        LOOK.muted = c === 'off';
+        if (LOOK.player) LOOK.player.setMuted(LOOK.muted);
+      }
+      sndRender();   // the header's button changes with it (and this group with it: dpSync)
+      return;
+    }
+    LOOK.display[g] = c;
+    dpApply(g, false);
+  }
+  // the choices onto <html>: the stylesheet's own look (plain) has no attribute
+  function dpApply(only, quiet) {
+    var root = document.documentElement;
+    DP_GROUPS.forEach(function (g) {
+      if (only && g !== only) return;
+      var v = LOOK.display[g], plain = (DPC[g] || {}).plain;
+      if (!v || v === plain) root.removeAttribute(DP_ATTR[g]); else root.setAttribute(DP_ATTR[g], v);
+    });
+    if (!quiet && (!only || only === 'text')) picRelayout();
+  }
+  // the Sound group in step with the header's button: Off and no choice while the teacher's switch is on, with why
+  function dpSync() {
+    var fs = document.querySelector('#display-panel fieldset[data-group="sound"]');
+    if (!fs) return;
+    var now = dpSoundNow(), why = fs.querySelector('.dp__why');
+    Array.prototype.forEach.call(fs.querySelectorAll('input'), function (x) { x.checked = x.value === now; });
+    fs.disabled = LOOK.classOff;
+    if (LOOK.classOff && !why) fs.appendChild(h('p', { class: 'dp__note dp__why', id: 'dp-sound-why', text: t('dp-sound-teacher') }));
+    else if (!LOOK.classOff && why) why.parentNode.removeChild(why);
+    if (LOOK.classOff) fs.setAttribute('aria-describedby', 'dp-sound-why'); else fs.removeAttribute('aria-describedby');
+  }
+  // After the text size changes: every picture on screen is sized again from the size it was drawn for (svg.__pz), and
+  // the ones laid out for their box's width are laid out again, the same way as after a phone turns (the pictures for
+  // mistakes, the explore panel, Watch, a data plot, the graph grid): only the pictures change, so the words, the buttons
+  // and focus stay where they are and nothing is read again.
+  function picRelayout() {
+    var s = textScale();
+    if (s === picScaleNow) return;
+    picScaleNow = s;
+    Array.prototype.forEach.call(document.querySelectorAll('svg'), function (svg) { if (svg.__pz) picSize(svg, s); });
+    try { dataPlotRender(); } catch (e) { /* no plot on this problem */ }
+    if (GD) gdDrawBoard();
+    var ev = null;
+    try { ev = new Event('resize'); } catch (e2) { ev = document.createEvent('Event'); ev.initEvent('resize', false, false); }
+    window.dispatchEvent(ev);
   }
 
   function hintNode(item) {
@@ -10148,6 +10284,7 @@
     var btn = $('lang-toggle');
     btn.textContent = t('lang-switch'); btn.setAttribute('aria-label', t('lang-switch-aria')); btn.setAttribute('lang', lang === 'es' ? 'en' : 'es');
     sndRender();
+    if (LOOK.dpOpen) dpRender();   // the Display panel in the new language
   }
   function setLang(next) {
     if (next === lang || !T[next]) return;
@@ -10314,6 +10451,7 @@
     initViews();
     initCheckLook();
     sndInit();   // the soft sounds and the header's sound button (celebrations and sound)
+    dpInit();    // the header's Display button and its panel (accent, light or dark, text size, sound; memory only)
     if (CK) state.clicked = CK.init();
     window.addEventListener('resize', pathOnResize);
     window.addEventListener('resize', pmOnResize);

@@ -54,6 +54,8 @@ K.ROLES.forEach(([n]) => ['light', 'dark'].forEach((mode) => K.ACCENTS.forEach((
   if (!K.isHex(v)) ok(false, 'tokens: --' + n + ' is a 6-digit color in ' + mode + ' / ' + a + ' (got ' + v + ')');
 })));
 ok(K.ACCENTS.every((a) => ['light', 'dark'].every((m) => { const t = K.theme(T, m, a); return t.focus === t.pen; })), 'tokens: --focus is the pen in every accent and theme');
+// the Display panel's dots (step 5): each accent's dot is that accent's own pen, in light and in dark
+ok(K.ACCENTS.every((a) => ['light', 'dark'].every((m) => K.theme(T, m, 'teal')['swatch-' + a] === K.theme(T, m, a).pen)), 'tokens: --swatch-<accent> is that accent\'s --pen in light and dark (the dot shows the color it gives)');
 // status, mark, celebrate, region and tile colors are the same in every accent
 const fixed = Object.keys(K.theme(T, 'light', 'teal')).filter((n) => ['pen', 'pen-ink', 'pen-soft', 'focus'].indexOf(n) < 0);
 ok(K.ACCENTS.every((a) => ['light', 'dark'].every((m) => { const t = K.theme(T, m, a), base = K.theme(T, m, 'teal'); return fixed.every((n) => t[n] === base[n]); })), 'accents: every other token (' + fixed.length + ') is the same in every accent');

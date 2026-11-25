@@ -29,8 +29,8 @@ blue-black: a warm charcoal desk, warm off-white ink, a brighter teal, coral and
 colors (`--ok`, `--warn`, `--neutral`), the highlighter, the coral, picture colors and region colors never change with the
 accent. Each accent has a light and a dark set; the dark set's selectors carry one more attribute
 (`:root:not([data-theme="light"])[data-accent="coral"]`, `:root[data-theme="dark"][data-accent="coral"]`) so it wins over
-the light set in dark mode. Every accent passes every contrast check in light and dark (the tables below). Nothing sets
-`data-accent` yet; the display panel (step 5) will, for the visit only.
+the light set in dark mode. Every accent passes every contrast check in light and dark (the tables below). The Display
+panel sets `data-accent` (and `data-theme`, `data-text`) for the visit only ("Display settings" below).
 
 **Device settings, followed by default.**
 
@@ -110,6 +110,11 @@ Light is the default; dark follows `prefers-color-scheme: dark` unless `data-the
 | `--neutral-soft` | Soft neutral: the "not checked yet" badge | `#f3eee8` | `#332e2a` | a background |
 | `--rule` | Hairline borders of cards, panels and dividers (decorative: never the only boundary of a control) | `#ecdfd2` | `#3d3631` | 1.31 / 1.31 on `--sheet` |
 | `--rule-strong` | Borders that are the boundary of a control: outlined buttons, inputs (3:1) | `#8f8378` | `#8a7e72` | 3.69 / 3.94 on `--sheet` |
+| `--swatch-teal` | The Display panel's teal dot: the teal accent's pen (beside the word "Teal") | `#0f766e` | `#4fd1c1` | 5.47 / 8.33 on `--sheet` |
+| `--swatch-coral` | The Display panel's coral dot: the coral accent's pen (beside the word "Coral") | `#b8432f` | `#ff977f` | 5.41 / 7.41 on `--sheet` |
+| `--swatch-violet` | The Display panel's violet dot: the violet accent's pen (beside the word "Violet") | `#6a45c4` | `#b9a4ff` | 6.44 / 7.29 on `--sheet` |
+| `--swatch-blue` | The Display panel's blue dot: the blue accent's pen (beside the word "Blue") | `#2457c5` | `#8fb0ff` | 6.47 / 7.29 on `--sheet` |
+| `--swatch-green` | The Display panel's green dot: the green accent's pen (beside the word "Green") | `#4a7a0f` | `#a6d85e` | 5.14 / 9.35 on `--sheet` |
 
 ### Accents
 
@@ -187,6 +192,11 @@ The lowest ratio over the five accents, in light and dark. Text needs 4.5:1; bor
 | border / icon | `--rule-strong` | `--desk` | 3:1 | 3.48 | 4.42 |
 | border / icon | `--celebrate` | `--sheet` | 3:1 | 3.28 | 6.80 |
 | border / icon | `--celebrate` | `--desk` | 3:1 | 3.10 | 7.64 |
+| border / icon | `--swatch-teal` | `--sheet` | 3:1 | 5.47 | 8.33 |
+| border / icon | `--swatch-coral` | `--sheet` | 3:1 | 5.41 | 7.41 |
+| border / icon | `--swatch-violet` | `--sheet` | 3:1 | 6.44 | 7.29 |
+| border / icon | `--swatch-blue` | `--sheet` | 3:1 | 6.47 | 7.29 |
+| border / icon | `--swatch-green` | `--sheet` | 3:1 | 5.14 | 9.35 |
 | contrast: more | `--rule` | `--sheet` | 3:1 | 4.69 | 4.87 |
 | contrast: more | `--rule` | `--desk` | 3:1 | 4.42 | 5.47 |
 | contrast: more | `--ink-2` | `--sheet` | 7:1 | 11.60 | 12.28 |
@@ -358,6 +368,11 @@ Three sizes, set by `data-text` on `<html>` (the display panel, step 5, sets it 
   divided by the text scale (`picRoom` in `src/app.js`) and draws it that much bigger (`picZoom`, on every
   `StepCheckPictures.draw` and `StepCheckVisuals.draw`). The labels grow with the text and keep their places, and the
   picture still fits its box (`max-width: 100%`). A picture already shrunk to fit a narrow phone stays that size.
+- **Changing the size while a picture is on screen** (the Display panel): every picture drawn through `picZoom` keeps the
+  size it was drawn for (`svg.__pz`, a property, never an attribute), so `picRelayout` sizes each one again at once, then
+  lays out again the pictures that fit their box's width, the same way as after a phone turns (the pictures for mistakes,
+  the explore panel, Watch, a data plot, the graph grid: only the SVG changes, so words, buttons and focus stay put and
+  nothing is read again).
 - Checked in the browser (`look-sizes`): the root font size is 16, 19 and 22 px; with each size there is no sideways page
   scroll at 320 px (default and large) and 360 px (extra large) on the Practice tab (a flagged line, the coach box open,
   a long line typed), the skill tree (the world map and a region), the check-up card and its question, Today's session
@@ -559,10 +574,55 @@ so it never says right or wrong). There is no cue for a flagged line or any mist
 
 ### Display settings
 
-Each student can pick an accent (teal, coral, violet, blue, green), light or dark, and a text size. With nothing picked
-everyone gets the same default look (teal, the device's light or dark, default text size). The choices last for the visit
-only, in memory: nothing is stored or sent (the only thing stored in the browser stays the teacher-view toggle). The
-display panel is built in step 5; this step only provides the CSS.
+Each student can pick an accent (teal, coral, violet, blue, green), light or dark, a text size, and sound on or off. With
+nothing picked everyone gets the same default look (teal, the device's light or dark, the default text size, sound on).
+
+- **The Display button** sits in the header on every tab and screen, right before the sound button: a quiet outlined
+  pill (never filled, so it never counts against the "one way in" rule), 44 px, the `settings` icon and the word
+  "Display" ("Pantalla"), `aria-expanded` and `aria-controls="display-panel"`. While the panel is open it has the
+  `--pen-soft` fill.
+- **The panel** is a disclosure, not a dialog: it sits right after its button in the page (so Tab goes from the button
+  into it) and is drawn under the header's top row at the right, `--sheet` with a `--rule-strong` edge, a 4 px pen edge
+  on top, `--radius` and `--shadow-2`, never wider than the page (`min(30rem, 100%)`). It holds a title, a Close button
+  (the `close` icon and the word), one line saying the choices last until the page is closed, and four groups, each a
+  `fieldset` with a `legend` and native radio buttons (the arrow keys move between them):
+  - **Color**: five pills, each a dot of that accent's own pen (`--swatch-teal` ... `--swatch-green`, each equal to its
+    accent's `--pen` in light and dark, checked by `test/tokens.js`) and its name in words.
+  - **Light or dark**: "Same as my device" (no `data-theme`), "Light", "Dark".
+  - **Text size**: "Default" (no `data-text`), "Large", "Extra large".
+  - **Sound**: "On", "Off": the header's sound button's own state, so the two always agree. While the teacher's switch is
+    on, the group shows Off, is disabled and says "Your teacher turned sound off on this device." (`aria-describedby`).
+- **Pills.** A choice is a soft pill (44 px, `--rule-strong` edge). The checked one shows a check icon, bold words, a 2 px
+  `--ink` edge and the `--pen-soft` fill: never color alone. Keyboard focus is the page's 3 px `--focus` ring around the
+  pill. In forced colors the edges are `ButtonText`, the checked edge `Highlight`, a disabled group `GrayText`; the dots
+  keep their color with a `CanvasText` edge (the word beside each says its name).
+- **Each choice applies at once**: `data-accent`, `data-theme` or `data-text` on `<html>` (the stylesheet's own look,
+  `plain` in the config, has no attribute), and a picture on screen is drawn again at the new text size (`picRelayout`).
+  The radio itself says the choice as it is picked, so nothing else is announced (nothing is read twice).
+- **Closing**: Close and Escape close the panel and put focus back on the Display button; a press outside it, or Tab
+  out of it, closes it and leaves focus where it went (nothing it covers can take focus behind it).
+- **Memory only.** The choices are a plain object in the page's memory (`LOOK.display` in `src/app.js`) for the visit:
+  nothing is stored or sent (the only thing stored in the browser stays the teacher-view toggle), and the hand-off card
+  ("Show your teacher"), the tutor view and the class totals never mention them. A new visit starts from the default look.
+- **Fits.** Everything is in rem, so the panel grows with the text; its pills wrap, and a long word wraps inside its pill.
+  It fits at 320 px with extra large text. (A topic pill now wraps its name too, so a long Spanish name at large text no
+  longer pushes the page sideways.)
+
+| Config key (`src/look-config.js`, `display`) | Default | What it does |
+| --- | --- | --- |
+| `accent.choices` | `teal, coral, violet, blue, green` | the accents, in the panel's order |
+| `accent.start` / `accent.plain` | `teal` / `teal` | the accent with nothing picked / the stylesheet's own (no attribute) |
+| `theme.choices` | `device, light, dark` | light or dark |
+| `theme.start` / `theme.plain` | `device` / `device` | |
+| `text.choices` | `default, large, xl` | the three text sizes |
+| `text.start` / `text.plain` | `default` / `default` | |
+
+Sound on / off has no key of its own: it is `sound.on` and the header's button. `test/look-pieces.js` checks that every
+choice has its rules in `src/style.css` and its words in both languages; the browser checks are the `look-display` group
+of `test/e2e.js` (`E2E_ONLY=look-display`): each choice applies (the attribute and a computed color or size), keyboard
+only, Close and Escape, a press outside, nothing stored or sent, the hand-off card and the class totals unchanged,
+Spanish, all ten accent x theme combinations give the filled button 4.5:1 or more in the page, no sideways scroll with
+the panel open, and a picture on screen drawn bigger after a switch to extra large.
 
 ### Forced colors
 

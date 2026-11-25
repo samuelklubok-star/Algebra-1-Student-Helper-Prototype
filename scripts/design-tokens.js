@@ -214,7 +214,12 @@ const ROLES = [
   ['neutral', 'Status "not checked yet": icon and words'],
   ['neutral-soft', 'Soft neutral: the "not checked yet" badge'],
   ['rule', 'Hairline borders of cards, panels and dividers (decorative: never the only boundary of a control)'],
-  ['rule-strong', 'Borders that are the boundary of a control: outlined buttons, inputs (3:1)']
+  ['rule-strong', 'Borders that are the boundary of a control: outlined buttons, inputs (3:1)'],
+  ['swatch-teal', 'The Display panel\'s teal dot: the teal accent\'s pen (beside the word "Teal")'],
+  ['swatch-coral', 'The Display panel\'s coral dot: the coral accent\'s pen (beside the word "Coral")'],
+  ['swatch-violet', 'The Display panel\'s violet dot: the violet accent\'s pen (beside the word "Violet")'],
+  ['swatch-blue', 'The Display panel\'s blue dot: the blue accent\'s pen (beside the word "Blue")'],
+  ['swatch-green', 'The Display panel\'s green dot: the green accent\'s pen (beside the word "Green")']
 ];
 // text pairs: [foreground, background, minimum]
 const TEXT_PAIRS = [];
@@ -224,7 +229,7 @@ const TEXT_PAIRS = [];
   ['pen', 'sheet'], ['pen', 'desk'], ['pen', 'pen-soft']].forEach((p) => TEXT_PAIRS.push([p[0], p[1], 4.5]));
 // borders and icons (3:1)
 const UI_PAIRS = [['pen', 'sheet'], ['pen', 'desk'], ['focus', 'sheet'], ['focus', 'desk'], ['ok', 'sheet'], ['ok', 'desk'], ['warn', 'sheet'], ['warn', 'desk'],
-  ['neutral', 'sheet'], ['rule-strong', 'sheet'], ['rule-strong', 'desk'], ['celebrate', 'sheet'], ['celebrate', 'desk']].map((p) => [p[0], p[1], 3]);
+  ['neutral', 'sheet'], ['rule-strong', 'sheet'], ['rule-strong', 'desk'], ['celebrate', 'sheet'], ['celebrate', 'desk']].concat(ACCENTS.map((a) => ['swatch-' + a, 'sheet'])).map((p) => [p[0], p[1], 3]);
 // prefers-contrast: more
 const MORE_PAIRS = [['rule', 'sheet', 3], ['rule', 'desk', 3], ['ink-2', 'sheet', 7], ['ink-3', 'sheet', 7], ['ink-2', 'desk', 7], ['ink-3', 'desk', 7]];
 const REGIONS = ['foundations', 'number', 'expressions', 'linear-equations', 'systems', 'functions', 'linear-functions', 'exponential', 'sequences', 'quadratics', 'statistics'];
@@ -349,7 +354,7 @@ function markdown(T) {
     '`data-theme="dark"` on `<html>`. Contrast is each token against the background it sits on (WCAG 2 ratio).\n');
   const bgOf = { ink: 'sheet', 'ink-2': 'sheet', 'ink-3': 'sheet', pen: 'sheet', 'pen-ink': 'pen', 'pen-soft': null, focus: 'sheet', mark: null, 'on-mark': 'mark',
     celebrate: 'sheet', 'on-celebrate': 'celebrate', ok: 'sheet', warn: 'sheet', neutral: 'sheet', 'rule-strong': 'sheet', rule: 'sheet', desk: null, sheet: 'desk',
-    grid: 'sheet', 'margin-rule': 'sheet', 'mark-soft': null, 'ok-soft': null, 'warn-soft': null, 'neutral-soft': null, 'celebrate-soft': null };
+    grid: 'sheet', 'margin-rule': 'sheet', 'swatch-teal': 'sheet', 'swatch-coral': 'sheet', 'swatch-violet': 'sheet', 'swatch-blue': 'sheet', 'swatch-green': 'sheet', 'mark-soft': null, 'ok-soft': null, 'warn-soft': null, 'neutral-soft': null, 'celebrate-soft': null };
   parts.push(table(['Token', 'Role', 'Light', 'Dark', 'Contrast (light / dark)'], ROLES.map(([n, role]) => {
     const bg = bgOf[n];
     const c = bg ? f2(contrast(L[n], L[bg])) + ' / ' + f2(contrast(D[n], D[bg])) + ' on `--' + bg + '`' : 'a background';

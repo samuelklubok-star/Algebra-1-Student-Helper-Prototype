@@ -1,6 +1,6 @@
 /*
- * Algebra Step Checker: the one config file for the friendly look: the small celebrations, the soft sounds and (later)
- * the display settings. Change the numbers here, never in src/app.js or src/sound.js.
+ * Algebra Step Checker: the one config file for the friendly look: the small celebrations, the soft sounds and the
+ * display settings (accent, light or dark, text size). Change the numbers here, never in src/app.js or src/sound.js.
  * UMD like src/engine.js: Node require / window.StepCheckLookConfig. Plain ES5.
  */
 (function (root, factory) {
@@ -34,6 +34,18 @@
         skill: { notes: [523.25, 659.25, 783.99], noteMs: 220, gapMs: 60, type: 'sine', level: 1 },
         tick: { notes: [740], noteMs: 45, gapMs: 0, type: 'triangle', level: 0.6 }
       }
+    },
+    // The Display panel (docs/design-system.md, "Display settings"): the header's Display button opens it on every tab.
+    // Each group is a set of radio buttons in this order; `start` is what everyone gets with nothing picked (the same
+    // look for every student); `plain` is the stylesheet's own look for that group, shown with no attribute on <html>
+    // (teal with no data-accent, the device's light or dark with no data-theme, the browser's text size with no
+    // data-text). Any other choice sets the attribute: data-accent, data-theme or data-text (src/style.css has a block
+    // for each; test/look-pieces.js checks that every choice here has one). Sound on / off mirrors the header's sound
+    // button (it starts on when sound.on is true). Choices last for the visit only, in memory: nothing is stored or sent.
+    display: {
+      accent: { choices: ['teal', 'coral', 'violet', 'blue', 'green'], start: 'teal', plain: 'teal' },
+      theme: { choices: ['device', 'light', 'dark'], start: 'device', plain: 'device' },
+      text: { choices: ['default', 'large', 'xl'], start: 'default', plain: 'default' }
     }
   };
 }));

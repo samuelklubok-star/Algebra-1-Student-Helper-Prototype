@@ -11496,6 +11496,319 @@ async function lookCelebrateChecks(browser) {
   }
 }
 
+// ------------------------------------------------ The friendly look, step 5: the Display panel
+// The header's Display button (beside the sound button, a quiet pill, 44 px) opens a disclosure under the header with
+// four groups of native radio buttons: the accent (five, each a dot and its name, the checked one with a check icon and
+// a 2 px edge), light or dark, the text size and sound (the header's sound button's own state; the teacher's switch
+// forces Off and says why). Each choice applies at once (the attribute on <html> AND a computed color or size changes);
+// keyboard only (Tab, Enter, the arrow keys, Escape, Close; focus goes back to the button); a press outside closes it
+// without moving focus. Memory only: nothing stored or sent, and the hand-off card and the class totals are the same
+// whatever is picked. Spanish. Every accent x theme gives the filled button 4.5:1. No sideways scroll with the panel
+// open (320 px default and large, 360 px extra large; the panel itself fits at 320 px extra large). A picture on screen
+// is drawn bigger when the text size goes up. E2E_ONLY=look-display runs these checks alone.
+async function lookDisplayChecks(browser) {
+  const STR = require('../src/strings.js'), LC = require('../src/look-config.js'), PDATA = require('../src/problems.js');
+  const DC = LC.display, sol = (id) => PDATA.problems.find((q) => q.id === id).solution;
+  const sent = []; const outside = (page) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '' &&
+    (typeof indexedDB === 'undefined' || typeof indexedDB.databases !== 'function' ? Promise.resolve(true) : indexedDB.databases().then((d) => d.length === 0)));
+  const attrs = (page) => page.evaluate(() => { const r = document.documentElement; return { accent: r.getAttribute('data-accent'), theme: r.getAttribute('data-theme'), text: r.getAttribute('data-text') }; });
+  // (the buttons ease their colors over --dur-quick: every running transition is finished first, so the color read is the one picked)
+  const looks = (page) => page.evaluate(() => {
+    document.getAnimations().forEach((x) => { if (typeof CSSTransition !== 'undefined' && x instanceof CSSTransition) x.finish(); });
+    const p = document.querySelector('.btn--primary'), cs = p ? getComputedStyle(p) : null;
+    return { primaryBg: cs && cs.backgroundColor, primaryInk: cs && cs.color, body: getComputedStyle(document.body).backgroundColor, rootPx: parseFloat(getComputedStyle(document.documentElement).fontSize) };
+  });
+  const isOpen = (page) => page.evaluate(() => { const p = document.getElementById('display-panel'), b = document.getElementById('display-toggle'); return !p.hidden && b.getAttribute('aria-expanded') === 'true'; });
+  const openPanel = async (page) => { if (!(await isOpen(page))) await page.click('#display-toggle'); await page.waitForSelector('#display-panel fieldset'); };
+  const pick = async (page, g, c) => { await openPanel(page); await page.click('label.dp-opt[for="dp-' + g + '-' + c + '"]'); };
+  const panelView = (page) => page.evaluate(() => {
+    const p = document.getElementById('display-panel');
+    return { title: (p.querySelector('#dp-title') || {}).textContent, close: (p.querySelector('#dp-close') || {}).textContent, note: (p.querySelector('.dp__note') || {}).textContent,
+      groups: Array.from(p.querySelectorAll('fieldset')).map((f) => ({ g: f.dataset.group, legend: f.querySelector('legend').textContent, disabled: f.disabled, why: (f.querySelector('.dp__why') || {}).textContent || null,
+        opts: Array.from(f.querySelectorAll('label.dp-opt')).map((l) => { const i = l.querySelector('input'), face = l.querySelector('.dp-opt__face'), ck = l.querySelector('.dp-opt__check'), dot = l.querySelector('.dp-dot');
+          return { c: l.dataset.choice, words: l.textContent.trim(), type: i.type, name: i.name, checked: i.checked, check: !!ck.querySelector('svg') && getComputedStyle(ck).visibility === 'visible' && ck.getAttribute('aria-hidden') === 'true',
+            edge: parseFloat(getComputedStyle(face).borderTopWidth), bold: Number(getComputedStyle(face).fontWeight) >= 700, dot: dot ? getComputedStyle(dot).backgroundColor : null, dotHidden: dot ? dot.getAttribute('aria-hidden') === 'true' : null,
+            h: Math.round(face.getBoundingClientRect().height), w: Math.round(face.getBoundingClientRect().width) }; }) })) };
+  });
+  const lum = (c) => { const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/.exec(c); return 0.2126 * lin(+m[1]) + 0.7152 * lin(+m[2]) + 0.0722 * lin(+m[3]); };
+  const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+
+  // ---- A. the button, the panel, each choice applied, the check icon and edge, sound in step with the header button
+  {
+    const { page, ctx, errors } = await newPage(browser, { init: AUDIO_MOCK });
+    outside(page);
+    const b = await page.evaluate(() => {
+      const x = document.getElementById('display-toggle'), r = x.getBoundingClientRect(), next = x.nextElementSibling;
+      return { words: x.textContent.trim(), name: x.getAttribute('aria-label'), exp: x.getAttribute('aria-expanded'), ctl: x.getAttribute('aria-controls'), primary: x.classList.contains('btn--primary'),
+        inHeader: !!x.closest('header.masthead'), icon: !!x.querySelector('[aria-hidden="true"] svg'), w: r.width, h: r.height, nextIsPanel: next && next.id === 'display-panel', soundAfter: !!next && !!next.nextElementSibling && next.nextElementSibling.id === 'sound-toggle',
+        border: getComputedStyle(x).borderTopStyle, bg: getComputedStyle(x).backgroundColor, pen: getComputedStyle(document.documentElement).getPropertyValue('--pen').trim() };
+    });
+    ok('look-display: the Display button is in the header beside the sound button: a quiet outlined pill (never filled), 44 by 44 px or more, its icon and the word "Display", aria-expanded and aria-controls',
+      b.inHeader && !b.primary && b.border === 'solid' && b.icon && b.words === STR.en['dp-btn'] && !b.name && b.exp === 'false' && b.ctl === 'display-panel' && b.w >= 44 && b.h >= 44 && b.nextIsPanel && b.soundAfter, JSON.stringify(b));
+    const a0 = await attrs(page), l0 = await looks(page);
+    ok('look-display: with nothing picked, everyone gets the same look: no data-accent, data-theme or data-text (teal, the device\'s light or dark, the default size)', !a0.accent && !a0.theme && !a0.text && l0.rootPx === 16 && DC.accent.start === 'teal' && DC.theme.start === 'device' && DC.text.start === 'default', JSON.stringify(a0));
+    await page.click('#display-toggle');
+    let v = await panelView(page);
+    ok('look-display: Display opens the panel (aria-expanded true): a title, Close, the note that choices last for the visit, and four groups, each a fieldset with its legend and native radio buttons',
+      await isOpen(page) && v.title === STR.en['dp-title'] && v.close.trim() === STR.en['dp-close'] && v.note === STR.en['dp-note'] && v.groups.map((g) => g.g).join() === 'accent,theme,text,sound' &&
+      v.groups.every((g) => g.legend === STR.en['dp-' + g.g] && g.opts.length >= 2 && g.opts.every((o) => o.type === 'radio' && o.name === 'dp-' + g.g && o.words === STR.en['dp-' + g.g + '-' + o.c] && o.h >= 44 && o.w >= 44)), JSON.stringify(v));
+    const acc = v.groups[0];
+    ok('look-display: the five accents in the config\'s order, each a color dot (aria-hidden) and its name in words; teal, the device, default and sound on are checked',
+      acc.opts.map((o) => o.c).join() === DC.accent.choices.join() && acc.opts.every((o) => o.dot && o.dotHidden) && new Set(acc.opts.map((o) => o.dot)).size === 5 &&
+      v.groups.map((g) => g.opts.filter((o) => o.checked).map((o) => o.c).join()).join() === 'teal,device,default,on', JSON.stringify(v.groups.map((g) => g.opts.map((o) => o.c + (o.checked ? '*' : '')))));
+    ok('look-display: the checked choice shows a check icon AND a 2 px edge and bold words; the others have neither (never color alone)',
+      v.groups.every((g) => g.opts.every((o) => o.checked ? o.check && o.edge === 2 && o.bold : !o.check && o.edge === 1 && !o.bold)), JSON.stringify(v.groups.map((g) => g.opts.map((o) => [o.c, o.check, o.edge, o.bold]))));
+    // each accent: the attribute and the filled button's color
+    const bgs = {};
+    for (const c of DC.accent.choices) {
+      await pick(page, 'accent', c);
+      const a = await attrs(page), l = await looks(page), vv = await panelView(page);
+      bgs[c] = l.primaryBg;
+      ok('look-display: picking ' + c + ' applies at once: ' + (c === DC.accent.plain ? 'no data-accent (the stylesheet\'s own teal)' : 'data-accent="' + c + '"') + ', its dot\'s color is the filled button\'s, and only its pill is checked',
+        (c === DC.accent.plain ? a.accent === null : a.accent === c) && vv.groups[0].opts.filter((o) => o.checked).map((o) => o.c).join() === c && vv.groups[0].opts.find((o) => o.c === c).dot === l.primaryBg && vv.groups[0].opts.find((o) => o.c === c).check, JSON.stringify([a, l.primaryBg]));
+    }
+    ok('look-display: the five accents give the filled button five different colors', new Set(Object.values(bgs)).size === 5, JSON.stringify(bgs));
+    await pick(page, 'accent', 'coral');
+    // theme
+    await pick(page, 'theme', 'dark');
+    let a = await attrs(page), l = await looks(page);
+    ok('look-display: Dark applies at once: data-theme="dark" and the page turns dark', a.theme === 'dark' && l.body !== l0.body && lum(l.body) < 0.05, JSON.stringify([a, l.body, l0.body]));
+    await pick(page, 'theme', 'light');
+    a = await attrs(page); l = await looks(page);
+    ok('look-display: Light: data-theme="light" and the light page', a.theme === 'light' && l.body === l0.body, JSON.stringify([a, l.body]));
+    await pick(page, 'theme', 'device');
+    a = await attrs(page); l = await looks(page);
+    ok('look-display: Same as my device: no data-theme (the device decides: light here)', a.theme === null && l.body === l0.body && a.accent === 'coral', JSON.stringify(a));
+    // text size
+    for (const [c, px] of [['large', 19], ['xl', 22], ['default', 16]]) {
+      await pick(page, 'text', c);
+      a = await attrs(page); l = await looks(page);
+      ok('look-display: text size ' + c + ' applies at once: ' + (c === 'default' ? 'no data-text' : 'data-text="' + c + '"') + ' and the root font size is ' + px + ' px', (c === 'default' ? a.text === null : a.text === c) && Math.abs(l.rootPx - px) < 0.1, JSON.stringify([a, l.rootPx]));
+    }
+    // sound: the panel and the header button say the same, both ways
+    await pick(page, 'sound', 'off');
+    let snd = await page.evaluate(() => document.getElementById('sound-toggle').dataset.sound);
+    ok('look-display: Sound Off in the panel mutes: the header button says "Sound off"', snd === 'off' && (await text(page, '#sound-toggle')).trim() === STR.en['snd-off'], snd);
+    await page.click('#sound-toggle');
+    ok('look-display: a press outside the panel (the header\'s sound button) closes it', !(await isOpen(page)));
+    await openPanel(page);
+    v = await panelView(page);
+    ok('look-display: the header button turned sound on: the panel\'s Sound group says On', v.groups[3].opts.find((o) => o.checked).c === 'on' && (await page.evaluate(() => document.getElementById('sound-toggle').dataset.sound)) === 'on', JSON.stringify(v.groups[3]));
+    await page.click('#sound-toggle');
+    await openPanel(page);
+    v = await panelView(page);
+    ok('look-display: the header button muted: the panel says Off', v.groups[3].opts.find((o) => o.checked).c === 'off');
+    await pick(page, 'sound', 'on');
+    // the teacher's switch: Off forced, and why
+    await page.click('#view-tab-tree');
+    await page.check('#tree-tutor');
+    await page.check('#tutor-sound-off');
+    await openPanel(page);
+    v = await panelView(page);
+    const sg = v.groups[3];
+    ok('look-display: under the teacher\'s "Sounds off for everyone on this device", the Sound group shows Off, cannot be changed, and says why in words',
+      sg.disabled && sg.opts.find((o) => o.checked).c === 'off' && sg.why === STR.en['dp-sound-teacher'] && (await page.$eval('#display-panel fieldset[data-group="sound"]', (f) => f.getAttribute('aria-describedby') === 'dp-sound-why')), JSON.stringify(sg));
+    await page.uncheck('#tutor-sound-off');
+    await openPanel(page);
+    v = await panelView(page);
+    ok('look-display: the teacher\'s switch off again: the Sound group is free and says On', !v.groups[3].disabled && v.groups[3].why === null && v.groups[3].opts.find((o) => o.checked).c === 'on', JSON.stringify(v.groups[3]));
+    await page.uncheck('#tree-tutor');
+    ok('look-display: the Display button is on the skill tree tab too, in the same header', await page.isVisible('#display-toggle'));
+    // what the page keeps: the choices in memory only (a plain object), and nothing stored or sent
+    const mem = await pageMemory(page, 'LOOK', function () { return this.display; });
+    ok('look-display: the choices live in the page\'s memory (a plain object of the three picks)', !!mem && JSON.stringify(Object.keys(mem).sort()) === '["accent","text","theme"]' && mem.accent === 'coral', JSON.stringify(mem));
+    ok('look-display: nothing stored (only the teacher-view toggle may be), nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- B. keyboard only: Tab to the button, Enter opens, arrows change radios, Escape and Close put focus back
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.evaluate(() => { document.activeElement && document.activeElement.blur(); window.scrollTo(0, 0); });
+    let reached = false;
+    for (let i = 0; i < 12 && !reached; i++) { await page.keyboard.press('Tab'); reached = await page.evaluate(() => document.activeElement && document.activeElement.id === 'display-toggle'); }
+    ok('look-display, keyboard: Tab reaches the Display button from the top of the page', reached);
+    const ring = await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle + ' ' + getComputedStyle(document.activeElement).outlineWidth);
+    ok('look-display, keyboard: the button shows the focus ring', /solid 3px/.test(ring), ring);
+    await page.keyboard.press('Enter');
+    ok('look-display, keyboard: Enter opens the panel; focus stays on the button (a disclosure)', await isOpen(page) && (await page.evaluate(() => document.activeElement.id)) === 'display-toggle');
+    await page.keyboard.press('Tab');
+    ok('look-display, keyboard: Tab goes into the panel next (Close first)', (await page.evaluate(() => document.activeElement.id)) === 'dp-close');
+    await page.keyboard.press('Tab');
+    let f = await page.evaluate(() => ({ id: document.activeElement.id, ring: getComputedStyle(document.activeElement.nextElementSibling).outlineStyle + ' ' + getComputedStyle(document.activeElement.nextElementSibling).outlineWidth }));
+    ok('look-display, keyboard: the next Tab lands on the checked accent, its pill ringed', f.id === 'dp-accent-teal' && /solid 3px/.test(f.ring), JSON.stringify(f));
+    await page.keyboard.press('ArrowRight');
+    let a = await attrs(page);
+    f = await page.evaluate(() => ({ id: document.activeElement.id, checked: document.activeElement.checked }));
+    ok('look-display, keyboard: an arrow key picks the next accent and it applies at once', f.id === 'dp-accent-coral' && f.checked && a.accent === 'coral', JSON.stringify([f, a]));
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    a = await attrs(page);
+    ok('look-display, keyboard: Tab moves to the next group (light or dark), arrows pick Dark', a.theme === 'dark' && (await page.evaluate(() => document.activeElement.id)) === 'dp-theme-dark', JSON.stringify(a));
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowRight');
+    a = await attrs(page);
+    ok('look-display, keyboard: and the text size group: Large', a.text === 'large', JSON.stringify(a));
+    await page.keyboard.press('Escape');
+    ok('look-display, keyboard: Escape closes the panel and puts focus back on the Display button', !(await isOpen(page)) && (await page.evaluate(() => document.activeElement.id)) === 'display-toggle' &&
+      (await page.getAttribute('#display-toggle', 'aria-expanded')) === 'false');
+    ok('look-display, keyboard: the choices stay after the panel closes', JSON.stringify(await attrs(page)) === JSON.stringify({ accent: 'coral', theme: 'dark', text: 'large' }));
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    ok('look-display, keyboard: Close closes the panel and puts focus back on the Display button', !(await isOpen(page)) && (await page.evaluate(() => document.activeElement.id)) === 'display-toggle');
+    // a press outside closes it without moving focus anywhere
+    await page.keyboard.press('Enter');
+    await page.mouse.click(5, 300);
+    ok('look-display: a press outside the panel closes it and does not move focus to the button or into the page\'s controls', !(await isOpen(page)) && (await page.evaluate(() => document.activeElement === document.body)));
+    // Tab past the panel's end closes it too (nothing it covers can get focus behind it)
+    await page.focus('#display-toggle');
+    await page.keyboard.press('Enter');
+    for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
+    ok('look-display, keyboard: Tab out of the panel closes it', !(await isOpen(page)) && (await page.evaluate(() => document.activeElement.id)) === 'sound-toggle', await page.evaluate(() => document.activeElement.id));
+    ok('look-display (keyboard): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- C. the hand-off card and the class totals are the same whatever is picked
+  const solveSample = async (page) => { const l = sol('lin-1'); for (let i = 0; i < l.length; i++) { if (i >= (await page.$$('#lines .row')).length) await page.click('#btn-add'); await page.fill('#line-' + i, l[i]); } await page.click('#btn-check'); };
+  const pickAll = async (page) => { await pick(page, 'accent', 'violet'); await pick(page, 'theme', 'dark'); await pick(page, 'text', 'xl'); await pick(page, 'sound', 'off'); await page.click('#dp-close'); };
+  {
+    const cards = [];
+    for (const change of [false, true]) {
+      const { page, ctx, errors } = await newPage(browser, {});
+      if (change) await pickAll(page);
+      await solveSample(page);
+      await page.click('#ho-show');
+      await page.waitForSelector('#ho-card');
+      cards.push(await page.evaluate(() => document.getElementById('ho-card').textContent));
+      if (change) ok('look-display (hand-off card): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    ok('look-display: the "Show your teacher" card is word for word the same with every display choice changed (it never mentions them)', cards[0].length > 50 && cards[0] === cards[1] &&
+      !/accent|violet|dark|extra large|text size|display/i.test(cards[1]), cards.map((c) => c.slice(0, 200)).join(' || '));
+  }
+  {
+    const os = require('os');
+    const { createServer } = require('../server/index.js');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-display-'));
+    const server = createServer({ client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
+      classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } } });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const made = await (await fetch(base + '/api/class', { method: 'POST' })).json();
+    const bodies = [];
+    for (const change of [false, true]) {
+      const S1 = await serverPage(browser, base + '/?class=' + made.code);
+      const sp = S1.page, got = [];
+      await sp.waitForSelector('#class-leave');
+      sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) got.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
+      if (change) await pickAll(sp);
+      await solveSample(sp);
+      await sp.waitForTimeout(300);
+      bodies.push(got);
+      await S1.ctx.close();
+    }
+    await new Promise((r) => server.close(r));
+    ok('look-display: the class totals get the same five-field bodies with every display choice changed, and nothing else is sent', bodies[0].length >= 1 && JSON.stringify(bodies[0]) === JSON.stringify(bodies[1]) &&
+      bodies[1].every((x) => x.what === 'POST /api/class/event' && Object.keys(JSON.parse(x.body)).every((k) => ['code', 'problem', 'outcome', 'was', 'mistakes'].includes(k))), JSON.stringify(bodies));
+  }
+
+  // ---- D. Spanish
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', init: AUDIO_MOCK });
+    ok('look-display, Spanish: the button says "' + STR.es['dp-btn'] + '"', (await text(page, '#display-toggle')).trim() === STR.es['dp-btn']);
+    await page.click('#display-toggle');
+    const v = await panelView(page);
+    ok('look-display, Spanish: the panel\'s title, Close, note, legends and every choice in Spanish',
+      v.title === STR.es['dp-title'] && v.close.trim() === STR.es['dp-close'] && v.note === STR.es['dp-note'] && v.groups.length === 4 &&
+      v.groups.every((g) => g.legend === STR.es['dp-' + g.g] && g.opts.every((o) => o.words === STR.es['dp-' + g.g + '-' + o.c])), JSON.stringify(v));
+    await page.click('#lang-toggle');
+    ok('look-display, Spanish: the language button closes the panel; the Display button says "' + STR.en['dp-btn'] + '" in English', !(await isOpen(page)) && (await text(page, '#display-toggle')).trim() === STR.en['dp-btn']);
+    ok('look-display (Spanish): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- E. every accent x theme: the filled button's words on its color at 4.5:1 or more, read from the page
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const rows = [];
+    for (const th of ['light', 'dark']) {
+      await pick(page, 'theme', th);
+      for (const c of DC.accent.choices) {
+        await pick(page, 'accent', c);
+        const l = await looks(page);
+        rows.push({ th, c, r: Math.round(ratio(l.primaryInk, l.primaryBg) * 100) / 100, bg: l.primaryBg });
+      }
+    }
+    console.log('  look-display: the filled button\'s contrast: ' + rows.map((x) => x.th + '/' + x.c + ' ' + x.r).join(', '));
+    ok('look-display: all ten accent x theme combinations give the filled button 4.5:1 or more (computed in the page)', rows.length === 10 && rows.every((x) => x.r >= 4.5) && new Set(rows.map((x) => x.bg)).size === 10, JSON.stringify(rows));
+    ok('look-display (contrast): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- F. no sideways scroll with the panel open; the panel itself fits at 320 px with extra large text
+  for (const [size, width] of [['default', 320], ['large', 320], ['xl', 360], ['xl', 320]]) {
+    for (const lang of ['en', 'es']) {
+      const { page, ctx, errors } = await newPage(browser, { viewport: { width, height: 800 }, query: lang === 'es' ? '?lang=es' : '', init: AUDIO_MOCK });
+      await pick(page, 'text', size);
+      await page.waitForTimeout(200);
+      const f = await page.evaluate(() => {
+        const p = document.getElementById('display-panel'), r = p.getBoundingClientRect();
+        const kids = Array.from(p.querySelectorAll('*')).filter((e) => e.getClientRects().length && !e.classList.contains('dp-opt__input')).map((e) => e.getBoundingClientRect()).filter((x) => x.width > 0);
+        return { sw: document.documentElement.scrollWidth, w: window.innerWidth, left: r.left, right: r.right, inner: p.scrollWidth <= p.clientWidth, kidsIn: kids.every((x) => x.left >= r.left - 0.5 && x.right <= r.right + 0.5) };
+      });
+      const tag = 'look-display (' + lang + ', ' + size + ', ' + width + ' px): ';
+      ok(tag + 'the open panel fits on the screen, everything inside it', f.left >= 0 && f.right <= f.w && f.inner && f.kidsIn, JSON.stringify(f));
+      if (!(size === 'xl' && width === 320)) ok(tag + 'no sideways page scroll with the panel open', f.sw <= f.w, JSON.stringify(f));
+      ok(tag + 'no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+
+  // ---- a size already on <html> when the page starts is kept, and the panel shows it as picked
+  {
+    const { page, ctx, errors } = await newPage(browser, { init: '(() => { const set = () => { if (document.documentElement) { document.documentElement.setAttribute("data-text", "large"); return true; } return false; }; if (!set()) new MutationObserver((m, o) => { if (set()) o.disconnect(); }).observe(document, { childList: true }); })();' });
+    const a = await attrs(page);
+    await openPanel(page);
+    const v = await panelView(page);
+    ok('look-display: a text size already on <html> when the page starts is kept, and the panel shows it checked', a.text === 'large' && v.groups[2].opts.find((o) => o.checked).c === 'large', JSON.stringify([a, v.groups[2].opts.map((o) => o.c + (o.checked ? '*' : ''))]));
+    ok('look-display (a size at the start): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- G. a picture already on screen is drawn bigger when the text size goes up (a wide screen, the coach box open)
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.waitForSelector('.row.is-wrong');
+    await askHint(page);
+    const measure = () => page.evaluate(() => {
+      const s = document.querySelector('#feedback-body figure svg'), tx = s && s.querySelector('text');
+      if (!s) return null;
+      const r = s.getBoundingClientRect(), vb = s.viewBox.baseVal;
+      return { drawn: Math.round(r.width / vb.width * 1000) / 1000, label: Math.round((tx ? tx.getBoundingClientRect().height : 0) * 10) / 10, right: r.right, box: s.closest('figure').getBoundingClientRect().right };
+    });
+    const before = await measure();
+    const live = await text(page, '#feedback-body');
+    await page.focus('#display-toggle');
+    await pick(page, 'text', 'xl');
+    await page.waitForTimeout(400);
+    const after = await measure();
+    ok('look-display: switching to extra large draws the picture already in the coach box bigger, its labels with it, and it still fits its box',
+      !!before && !!after && after.drawn > before.drawn * 1.2 && after.label > before.label * 1.2 && after.right <= after.box + 1, JSON.stringify([before, after]));
+    ok('look-display: the coach box\'s words stay as they were (only the picture is drawn again)', (await text(page, '#feedback-body')) === live);
+    await pick(page, 'text', 'default');
+    await page.waitForTimeout(400);
+    const back = await measure();
+    ok('look-display: and back to the default size, back to its first size', !!back && Math.abs(back.drawn - before.drawn) < 0.02 && Math.abs(back.label - before.label) < 0.6, JSON.stringify([before, back]));
+    ok('look-display (pictures): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 let browser;
 (async () => {
   browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
@@ -11507,6 +11820,8 @@ let browser;
   if (process.env.E2E_ONLY === 'look-sizes') { await lookSizesChecks(browser); await finish(); return; }
   // E2E_ONLY=look-celebrate runs the friendly look's celebrations and sound checks alone (step 4)
   if (process.env.E2E_ONLY === 'look-celebrate') { await lookCelebrateChecks(browser); await finish(); return; }
+  // E2E_ONLY=look-display runs the friendly look's Display panel checks alone (step 5)
+  if (process.env.E2E_ONLY === 'look-display') { await lookDisplayChecks(browser); await finish(); return; }
   // E2E_ONLY=own runs Part B's checks alone ("My own problem" and naming the skills)
   if (process.env.E2E_ONLY === 'own') { await ownChecks(browser); await finish(); return; }
   // E2E_ONLY=used runs the used-skills checks alone ("What you just practiced" lights every skill the problem used)
@@ -17780,6 +18095,9 @@ let browser;
 
   // ------------------------------------------------ the friendly look: small warm celebrations and soft sounds
   await lookCelebrateChecks(browser);
+
+  // ------------------------------------------------ the friendly look: the Display panel (accent, theme, text size, sound)
+  await lookDisplayChecks(browser);
 
   // ------------------------------------------------ screen readers: the ARIA snapshots of 8 key flows (test/aria/)
   await ariaChecks(browser);

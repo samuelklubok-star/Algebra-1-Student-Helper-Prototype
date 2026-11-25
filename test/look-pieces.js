@@ -353,6 +353,30 @@ function measure(cue, config, volume) {
   ok(pl.play('solve') && pl.play('skill') && pl.play('tick') && JSON.stringify(notes) === JSON.stringify(LC.sound.cues.solve.notes.concat(LC.sound.cues.skill.notes, LC.sound.cues.tick.notes)), 'look-config: the page\'s notes are the ones played');
 }
 
+// ------------------------------------------------------------------ 6. the Display panel's choices (src/look-config.js, display)
+{
+  const LC = require('../src/look-config.js'), STRS = require('../src/strings.js');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'style.css'), 'utf8'), app = fs.readFileSync(path.join(__dirname, '..', 'src', 'app.js'), 'utf8');
+  const D = LC.display || {}, ATTR = { accent: 'data-accent', theme: 'data-theme', text: 'data-text' };
+  ok(JSON.stringify(Object.keys(D).sort()) === '["accent","text","theme"]', 'display: the three groups (sound is the sound button\'s own state)');
+  ok(JSON.stringify(D.accent.choices) === '["teal","coral","violet","blue","green"]' && JSON.stringify(D.theme.choices) === '["device","light","dark"]' && JSON.stringify(D.text.choices) === '["default","large","xl"]',
+    'display: five accents, device / light / dark, three text sizes');
+  ok(D.accent.start === 'teal' && D.theme.start === 'device' && D.text.start === 'default', 'display: with nothing picked everyone gets teal, the device\'s light or dark and the default size');
+  Object.keys(ATTR).forEach((g) => {
+    const G = D[g];
+    ok(G.choices.indexOf(G.start) >= 0 && G.choices.indexOf(G.plain) >= 0, 'display: ' + g + '\'s start and plain are among its choices');
+    ok(!new RegExp('\\[' + ATTR[g] + '="' + G.plain + '"\\]').test(css), 'display: ' + g + '\'s plain look (' + G.plain + ') is the stylesheet\'s own, with no block of its own');
+    G.choices.filter((c) => c !== G.plain).forEach((c) => ok(new RegExp('\\[' + ATTR[g] + '="' + c + '"\\]').test(css), 'display: src/style.css has rules for ' + ATTR[g] + '="' + c + '"'));
+    ['en', 'es'].forEach((l) => ok(!!STRS[l]['dp-' + g] && G.choices.every((c) => !!STRS[l]['dp-' + g + '-' + c]), 'display: the ' + g + ' group\'s legend and every choice have words in ' + l));
+  });
+  D.accent.choices.forEach((c) => ok(new RegExp('--swatch-' + c + ':\\s*#[0-9a-f]{6}').test(css) && new RegExp('\\.dp-dot--' + c + '\\s*\\{\\s*background:\\s*var\\(--swatch-' + c + '\\)').test(css), 'display: ' + c + ' has its dot token and rule'));
+  ['en', 'es'].forEach((l) => ok(['dp-btn', 'dp-title', 'dp-note', 'dp-close', 'dp-sound', 'dp-sound-on', 'dp-sound-off', 'dp-sound-teacher'].every((k) => !!STRS[l][k]), 'display: the button, the panel and the Sound group have words in ' + l));
+  // memory only: the panel's code stores and sends nothing, and app.js holds none of the config's choices itself
+  const dpSrc = app.slice(app.indexOf('// ---- the Display panel (friendly look, step 5)'), app.indexOf('function picRelayout()'));
+  ok(dpSrc.length > 500 && !/localStorage|sessionStorage|indexedDB|document\.cookie|fetch\(|XMLHttpRequest|sendBeacon/.test(dpSrc), 'display: the panel\'s code in src/app.js stores nothing and sends nothing');
+  ok(!/'coral'|'violet'|'xl'|'large'/.test(dpSrc), 'display: src/app.js names no accent or size itself (they come from src/look-config.js)');
+}
+
 fails.forEach((f) => console.log('FAIL look-pieces: ' + f));
 console.log(`Look pieces: ${iconNames.length} icons, ${artNames.length} pictures, ${SND.CUES.length} sounds; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

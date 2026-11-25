@@ -439,7 +439,12 @@ this one describes the layout at more length, file by file. If they disagree, th
   files, storage or network. Tested by `test/look-pieces.js`.
 - `src/look-config.js` – the one config file for the friendly look (`window.StepCheckLookConfig`): `celebrate` (on,
   `solveMs` / `skillMs`, equal to the `--dur-solve` / `--dur-skill` tokens) and `sound` (on, volume, the three cues'
-  notes, passed to `StepCheckSound.create`); later the display settings. Never hard-code these in `src/app.js`. The page's
+  notes, passed to `StepCheckSound.create`) and `display` (the Display panel's accents, themes and text sizes: `choices`,
+  `start` = the look with nothing picked, `plain` = the stylesheet's own, no attribute). Never hard-code these in
+  `src/app.js`. The header's Display button and its panel (`dpInit`, `dpRender`, `dpPick`: radio groups for the accent,
+  light or dark, the text size and sound, applied as `data-accent` / `data-theme` / `data-text` on `<html>`; sound is the
+  sound button's own state; `picRelayout` redraws the pictures on screen at a new text size) keep the choices in
+  `LOOK.display`, memory only, never stored or sent. Tested by `test/look-pieces.js` and `test/e2e.js` (`look-display`). The page's
   celebrations (`celebrateSolve`, `celebrateSkills`: a solve's kind line `cele-alone` / `cele-help` / `cele-given` and the
   finished line's sparkle, once per finished work; a finished skill's "You finished …!" with the burst and the rocket's
   new part, once per skill per visit; the help notion is `solveHelp()`, the tree's own) and the header's sound button

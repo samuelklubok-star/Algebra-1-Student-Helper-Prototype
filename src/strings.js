@@ -26,6 +26,13 @@
     'snd-on': 'Sound on', 'snd-off': 'Sound off', 'snd-teacher': 'Sound off (teacher)',
     'snd-on-aria': 'Sound on. Press to turn it off.', 'snd-off-aria': 'Sound off. Press to turn it on.',
     'snd-teacher-aria': 'Sound off (teacher). Your teacher turned sound off on this device.',
+    // the header's Display button and its panel (friendly look, step 5): accent, light or dark, text size and sound, for
+    // this visit only (nothing is stored)
+    'dp-btn': 'Display', 'dp-title': 'Display', 'dp-note': 'Your choices last until you close this page.', 'dp-close': 'Close',
+    'dp-accent': 'Color', 'dp-accent-teal': 'Teal', 'dp-accent-coral': 'Coral', 'dp-accent-violet': 'Violet', 'dp-accent-blue': 'Blue', 'dp-accent-green': 'Green',
+    'dp-theme': 'Light or dark', 'dp-theme-device': 'Same as my device', 'dp-theme-light': 'Light', 'dp-theme-dark': 'Dark',
+    'dp-text': 'Text size', 'dp-text-default': 'Default', 'dp-text-large': 'Large', 'dp-text-xl': 'Extra large',
+    'dp-sound': 'Sound', 'dp-sound-on': 'On', 'dp-sound-off': 'Off', 'dp-sound-teacher': 'Your teacher turned sound off on this device.',
     // the one kind line under a solve (friendly look, step 4): on your own, with help, with line 1 done for you
     'cele-alone': 'You did every step on your own.',
     'cele-help': 'You got there with some help. That counts as practice.',
@@ -1403,6 +1410,11 @@
     'snd-on': 'Sonido activado', 'snd-off': 'Sonido desactivado', 'snd-teacher': 'Sonido desactivado (maestro)',
     'snd-on-aria': 'Sonido activado. Presiona para apagarlo.', 'snd-off-aria': 'Sonido desactivado. Presiona para encenderlo.',
     'snd-teacher-aria': 'Sonido desactivado (maestro). Tu maestro apagó el sonido en este dispositivo.',
+    'dp-btn': 'Pantalla', 'dp-title': 'Pantalla', 'dp-note': 'Tus opciones duran hasta que cierres esta página.', 'dp-close': 'Cerrar',
+    'dp-accent': 'Color', 'dp-accent-teal': 'Verde azulado', 'dp-accent-coral': 'Coral', 'dp-accent-violet': 'Violeta', 'dp-accent-blue': 'Azul', 'dp-accent-green': 'Verde',
+    'dp-theme': 'Claro u oscuro', 'dp-theme-device': 'Como mi dispositivo', 'dp-theme-light': 'Claro', 'dp-theme-dark': 'Oscuro',
+    'dp-text': 'Tamaño del texto', 'dp-text-default': 'Normal', 'dp-text-large': 'Grande', 'dp-text-xl': 'Muy grande',
+    'dp-sound': 'Sonido', 'dp-sound-on': 'Activado', 'dp-sound-off': 'Desactivado', 'dp-sound-teacher': 'Tu maestro apagó el sonido en este dispositivo.',
     'cele-alone': 'Hiciste cada paso por tu cuenta.',
     'cele-help': 'Llegaste con un poco de ayuda. Eso también cuenta como práctica.',
     'cele-given': 'Terminaste por tu cuenta los pasos después de la línea 1.',

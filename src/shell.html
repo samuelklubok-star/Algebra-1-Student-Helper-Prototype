@@ -11,14 +11,19 @@
   <header class="masthead">
     <div class="masthead__top">
       <span class="eyebrow" data-i18n="eyebrow">Algebra 1 &middot; Prototype</span>
-      <span class="masthead__tools">
+      <div class="masthead__tools">
         <button type="button" class="btn btn--quiet lang-btn" id="class-toggle" data-i18n="class-join" hidden>Join a class</button>
         <button type="button" class="btn btn--quiet lang-btn" id="lang-toggle" disabled data-boot-wait lang="es" aria-label="Cambiar a español">Español</button>
+        <!-- the Display panel (src/app.js, the Display panel section): accent, light or dark, text size and sound, for the
+             visit only (memory only). A disclosure: the panel sits right after its button, so Tab goes from the button
+             into it; it is drawn under the header (src/style.css, .dp) and built by the page when it opens. -->
+        <button type="button" class="btn btn--quiet lang-btn display-btn" id="display-toggle" disabled data-boot-wait aria-expanded="false" aria-controls="display-panel"><span class="display-btn__icon" aria-hidden="true">{{icon:settings}}</span><span class="display-btn__words" data-i18n="dp-btn">Display</span></button>
+        <div class="dp" id="display-panel" role="group" aria-labelledby="dp-title" hidden></div>
         <!-- soft sounds (src/app.js, the celebrations and sound section): on by default; this button mutes them for the visit
              (memory only). Its words say the state; its name says what a press does. -->
         <button type="button" class="btn btn--quiet lang-btn sound-btn" id="sound-toggle" disabled data-boot-wait aria-label="Sound on. Press to turn it off."><span class="sound-btn__icon" aria-hidden="true">{{icon:speaker-on}}</span><span class="sound-btn__words">Sound on</span></button>
         <span class="pill" id="ai-pill" data-state="pending">AI coach: connecting&hellip;</span>
-      </span>
+      </div>
     </div>
     <h1><span data-i18n="title-a">Algebra </span><span class="underline" data-i18n="title-b">Step</span><span data-i18n="title-c"> Checker</span></h1>
     <p class="lede" data-i18n="lede">Write your work one step per line. The checker finds the first step that went wrong, then asks you a question so you can fix it yourself. It never gives away the answer.</p>

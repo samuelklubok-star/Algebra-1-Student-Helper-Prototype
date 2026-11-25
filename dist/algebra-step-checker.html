@@ -36,6 +36,9 @@
   --neutral-soft: #f3eee8;
   --rule: #ecdfd2;   /* decorative hairlines (cards, dividers); a control's own boundary uses --rule-strong */
   --rule-strong: #8f8378;
+  /* the Display panel's color dots: each accent's own pen, so a dot shows the color it gives (the word beside it says
+     its name; test/tokens.js checks each equals its accent's --pen in light and dark) */
+  --swatch-teal: #0f766e; --swatch-coral: #b8432f; --swatch-violet: #6a45c4; --swatch-blue: #2457c5; --swatch-green: #4a7a0f;
   --shadow-1: 0 1px 2px rgba(92, 56, 28, .06), 0 4px 14px rgba(92, 56, 28, .07);
   --shadow-2: 0 2px 4px rgba(92, 56, 28, .07), 0 12px 32px rgba(92, 56, 28, .12);
   --shadow: var(--shadow-1);
@@ -84,6 +87,7 @@
     --ok: #74d69c; --ok-soft: #1a3326; --warn: #f09ccc; --warn-soft: #40222f;
     --neutral-soft: #332e2a;
     --rule: #3d3631; --rule-strong: #8a7e72;
+    --swatch-teal: #4fd1c1; --swatch-coral: #ff977f; --swatch-violet: #b9a4ff; --swatch-blue: #8fb0ff; --swatch-green: #a6d85e;
     --shadow-1: 0 1px 2px rgba(8, 4, 0, .35), 0 4px 14px rgba(8, 4, 0, .3);
     --shadow-2: 0 2px 4px rgba(8, 4, 0, .4), 0 12px 32px rgba(8, 4, 0, .45);
     color-scheme: dark;
@@ -98,6 +102,7 @@
   --ok: #74d69c; --ok-soft: #1a3326; --warn: #f09ccc; --warn-soft: #40222f;
   --neutral-soft: #332e2a;
   --rule: #3d3631; --rule-strong: #8a7e72;
+  --swatch-teal: #4fd1c1; --swatch-coral: #ff977f; --swatch-violet: #b9a4ff; --swatch-blue: #8fb0ff; --swatch-green: #a6d85e;
   --shadow-1: 0 1px 2px rgba(8, 4, 0, .35), 0 4px 14px rgba(8, 4, 0, .3);
   --shadow-2: 0 2px 4px rgba(8, 4, 0, .4), 0 12px 32px rgba(8, 4, 0, .45);
   color-scheme: dark;
@@ -211,6 +216,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 /* a topic is an outlined pill; the open one is the pen's soft tint with a 2 px pen edge (a shape change, not color alone) */
 .tab { flex: none; display: inline-flex; align-items: center; min-height: 44px; border: 1px solid var(--rule-strong); background: var(--sheet); border-radius: var(--radius-pill); padding: 0 var(--space-4); font-weight: 600; font-size: var(--step--1); color: var(--ink-2); cursor: pointer;
   transition: background-color var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out); }
+/* never wider than the row: a long name (Spanish at large or extra large text) wraps inside its pill instead of pushing
+   the page sideways */
+.tab { max-width: 100%; padding-top: var(--space-1); padding-bottom: var(--space-1); text-align: left; line-height: 1.25; }
 .tab[aria-selected="true"] { background: var(--pen-soft); border-color: var(--pen); box-shadow: inset 0 0 0 1px var(--pen); color: var(--ink); font-weight: 700; }
 .tab:hover:not([aria-selected="true"]) { border-color: var(--ink-2); color: var(--ink); background: var(--desk); }
 
@@ -1604,6 +1612,57 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   .sound-btn { border-color: ButtonText; }
   .sound-btn[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
 }
+/* ---------------------------------------------------------------- the Display panel (friendly look, step 5)
+   The header's Display button is a quiet outlined pill like the sound button (never filled). Its panel is a disclosure
+   drawn under the header's top row, at the right, never wider than the page: four groups of radio buttons as soft pills.
+   The checked pill shows a check icon, bold words and a 2 px ink edge (never color alone); keyboard focus is the page's
+   3 px ring around the pill. An accent's pill has a dot of its own pen color (--swatch-*) beside its name. Everything is
+   in rem, so the panel grows with the text size and wraps at 320 px. */
+.masthead__top { position: relative; }
+.display-btn { display: inline-flex; align-items: center; gap: var(--space-2); }
+.display-btn__icon { display: inline-grid; line-height: 0; }
+.display-btn__icon svg { width: 1.15rem; height: 1.15rem; }
+.display-btn[aria-expanded="true"] { background: var(--pen-soft); border-color: var(--ink-2); }
+.dp { position: absolute; z-index: 50; top: calc(100% + var(--space-2)); right: 0; width: min(30rem, 100%); display: flex; flex-direction: column; gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-4); background: var(--sheet); color: var(--ink); border: 1px solid var(--rule-strong); border-top: 4px solid var(--pen);
+  border-radius: var(--radius); box-shadow: var(--shadow-2); text-align: left; }
+.dp__head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); }
+.dp__title { margin: 0; font-family: var(--font-heading); font-weight: 800; font-size: var(--step-1); line-height: 1.2; color: var(--ink); }
+.dp__close { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; min-width: 44px; }
+.dp__close-icon svg { width: 1.1rem; height: 1.1rem; }
+.dp__note { margin: 0; color: var(--ink-2); font-size: var(--step--1); }
+.dp-group { margin: 0; padding: 0; border: 0; min-width: 0; }
+.dp-group__legend { padding: 0; margin-bottom: var(--space-2); font-weight: 700; color: var(--ink); }
+.dp-group__opts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.dp-opt { position: relative; display: inline-flex; max-width: 100%; }
+.dp-opt__input { position: absolute; top: 50%; left: 50%; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.dp-opt__face { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; min-width: 44px; max-width: 100%; padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--rule-strong); border-radius: var(--radius-pill); background: var(--sheet); color: var(--ink); font-size: var(--step--1); line-height: 1.25; cursor: pointer; }
+.dp-opt__words { min-width: 0; overflow-wrap: anywhere; }
+.dp-opt:hover .dp-opt__face { background: var(--pen-soft); }
+.dp-opt__check { display: inline-grid; flex: none; line-height: 0; visibility: hidden; }
+.dp-opt__check svg { width: 1rem; height: 1rem; }
+.dp-opt__input:checked + .dp-opt__face { padding: calc(var(--space-1) - 1px) calc(var(--space-3) - 1px); border: 2px solid var(--ink); background: var(--pen-soft); font-weight: 700; }
+.dp-opt__input:checked + .dp-opt__face .dp-opt__check { visibility: visible; }
+.dp-opt__input:focus-visible + .dp-opt__face { outline: 3px solid var(--focus); outline-offset: 2px; }
+.dp-dot { flex: none; width: 1rem; height: 1rem; border-radius: 50%; }
+.dp-dot--teal { background: var(--swatch-teal); }
+.dp-dot--coral { background: var(--swatch-coral); }
+.dp-dot--violet { background: var(--swatch-violet); }
+.dp-dot--blue { background: var(--swatch-blue); }
+.dp-dot--green { background: var(--swatch-green); }
+.dp-group:disabled .dp-opt__face { color: var(--ink-2); border-style: dashed; cursor: default; }
+.dp-group:disabled .dp-opt:hover .dp-opt__face { background: var(--sheet); }
+.dp-group:disabled .dp-opt__input:checked + .dp-opt__face { background: var(--neutral-soft); }
+@media (forced-colors: active) {
+  .display-btn { border-color: ButtonText; }
+  .display-btn[aria-expanded="true"] { border-color: Highlight; }
+  .dp { border-color: CanvasText; }
+  .dp-opt__face { border-color: ButtonText; }
+  .dp-opt__input:checked + .dp-opt__face { border-color: Highlight; }
+  .dp-dot { forced-color-adjust: none; border: 1px solid CanvasText; }
+  .dp-group:disabled .dp-opt__face { color: GrayText; border-color: GrayText; }
+}
 
 /* Visual models (src/pictures.js): algebra tiles, term groups, number lines, symbol chips.
    Builds on the tokens in style.css (--sheet, --ink, --ink-2, --ink-3, --font-body).
@@ -2252,12 +2311,14 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   <header class="masthead">
     <div class="masthead__top">
       <span class="eyebrow" data-i18n="eyebrow">Algebra 1 &middot; Prototype</span>
-      <span class="masthead__tools">
+      <div class="masthead__tools">
         <button type="button" class="btn btn--quiet lang-btn" id="class-toggle" data-i18n="class-join" hidden>Join a class</button>
         <button type="button" class="btn btn--quiet lang-btn" id="lang-toggle" disabled data-boot-wait lang="es" aria-label="Cambiar a español">Español</button>
+        <button type="button" class="btn btn--quiet lang-btn display-btn" id="display-toggle" disabled data-boot-wait aria-expanded="false" aria-controls="display-panel"><span class="display-btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon--settings"><path d="M4 7h9"/><path d="M17 7h3"/><path d="M13 7a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z"/><path d="M4 17h3"/><path d="M11 17h9"/><path d="M7 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z"/></svg></span><span class="display-btn__words" data-i18n="dp-btn">Display</span></button>
+        <div class="dp" id="display-panel" role="group" aria-labelledby="dp-title" hidden></div>
         <button type="button" class="btn btn--quiet lang-btn sound-btn" id="sound-toggle" disabled data-boot-wait aria-label="Sound on. Press to turn it off."><span class="sound-btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon--speaker-on"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/></svg></span><span class="sound-btn__words">Sound on</span></button>
         <span class="pill" id="ai-pill" data-state="pending">AI coach: connecting&hellip;</span>
-      </span>
+      </div>
     </div>
     <h1><span data-i18n="title-a">Algebra </span><span class="underline" data-i18n="title-b">Step</span><span data-i18n="title-c"> Checker</span></h1>
     <p class="lede" data-i18n="lede">Write your work one step per line. The checker finds the first step that went wrong, then asks you a question so you can fix it yourself. It never gives away the answer.</p>
@@ -14833,6 +14894,11 @@ StepCheckBoot.add("strings.js", (function () {
     'snd-on': 'Sound on', 'snd-off': 'Sound off', 'snd-teacher': 'Sound off (teacher)',
     'snd-on-aria': 'Sound on. Press to turn it off.', 'snd-off-aria': 'Sound off. Press to turn it on.',
     'snd-teacher-aria': 'Sound off (teacher). Your teacher turned sound off on this device.',
+    'dp-btn': 'Display', 'dp-title': 'Display', 'dp-note': 'Your choices last until you close this page.', 'dp-close': 'Close',
+    'dp-accent': 'Color', 'dp-accent-teal': 'Teal', 'dp-accent-coral': 'Coral', 'dp-accent-violet': 'Violet', 'dp-accent-blue': 'Blue', 'dp-accent-green': 'Green',
+    'dp-theme': 'Light or dark', 'dp-theme-device': 'Same as my device', 'dp-theme-light': 'Light', 'dp-theme-dark': 'Dark',
+    'dp-text': 'Text size', 'dp-text-default': 'Default', 'dp-text-large': 'Large', 'dp-text-xl': 'Extra large',
+    'dp-sound': 'Sound', 'dp-sound-on': 'On', 'dp-sound-off': 'Off', 'dp-sound-teacher': 'Your teacher turned sound off on this device.',
     'cele-alone': 'You did every step on your own.',
     'cele-help': 'You got there with some help. That counts as practice.',
     'cele-given': 'You finished the steps after line 1 on your own.',
@@ -16115,6 +16181,11 @@ StepCheckBoot.add("strings.js", (function () {
     'snd-on': 'Sonido activado', 'snd-off': 'Sonido desactivado', 'snd-teacher': 'Sonido desactivado (maestro)',
     'snd-on-aria': 'Sonido activado. Presiona para apagarlo.', 'snd-off-aria': 'Sonido desactivado. Presiona para encenderlo.',
     'snd-teacher-aria': 'Sonido desactivado (maestro). Tu maestro apagó el sonido en este dispositivo.',
+    'dp-btn': 'Pantalla', 'dp-title': 'Pantalla', 'dp-note': 'Tus opciones duran hasta que cierres esta página.', 'dp-close': 'Cerrar',
+    'dp-accent': 'Color', 'dp-accent-teal': 'Verde azulado', 'dp-accent-coral': 'Coral', 'dp-accent-violet': 'Violeta', 'dp-accent-blue': 'Azul', 'dp-accent-green': 'Verde',
+    'dp-theme': 'Claro u oscuro', 'dp-theme-device': 'Como mi dispositivo', 'dp-theme-light': 'Claro', 'dp-theme-dark': 'Oscuro',
+    'dp-text': 'Tamaño del texto', 'dp-text-default': 'Normal', 'dp-text-large': 'Grande', 'dp-text-xl': 'Muy grande',
+    'dp-sound': 'Sonido', 'dp-sound-on': 'Activado', 'dp-sound-off': 'Desactivado', 'dp-sound-teacher': 'Tu maestro apagó el sonido en este dispositivo.',
     'cele-alone': 'Hiciste cada paso por tu cuenta.',
     'cele-help': 'Llegaste con un poco de ayuda. Eso también cuenta como práctica.',
     'cele-given': 'Terminaste por tu cuenta los pasos después de la línea 1.',
@@ -30886,6 +30957,11 @@ StepCheckBoot.add("look-config.js", (function () {
         skill: { notes: [523.25, 659.25, 783.99], noteMs: 220, gapMs: 60, type: 'sine', level: 1 },
         tick: { notes: [740], noteMs: 45, gapMs: 0, type: 'triangle', level: 0.6 }
       }
+    },
+    display: {
+      accent: { choices: ['teal', 'coral', 'violet', 'blue', 'green'], start: 'teal', plain: 'teal' },
+      theme: { choices: ['device', 'light', 'dark'], start: 'device', plain: 'device' },
+      text: { choices: ['default', 'large', 'xl'], start: 'default', plain: 'default' }
     }
   };
 }));
@@ -31328,10 +31404,15 @@ StepCheckBoot.add("app.js", (function () {
   function picRoom(px) { var s = textScale(); return s === 1 ? px : Math.floor(px / s); }
   function picZoom(node) {
     var s = textScale(), svg = null;
-    if (s === 1 || !node) return node;
+    if (!node) return node;
     svg = String(node.tagName || '').toLowerCase() === 'svg' ? node : (node.querySelector ? node.querySelector('svg') : null);
-    if (svg) ['width', 'height'].forEach(function (a) { var v = Number(svg.getAttribute(a)); if (v > 0) svg.setAttribute(a, String(Math.round(v * s * 100) / 100)); });
+    if (!svg) return node;
+    svg.__pz = { width: Number(svg.getAttribute('width')) || 0, height: Number(svg.getAttribute('height')) || 0 };
+    if (s !== 1) picSize(svg, s);
     return node;
+  }
+  function picSize(svg, s) {
+    ['width', 'height'].forEach(function (a) { var v = svg.__pz[a]; if (v > 0) svg.setAttribute(a, String(Math.round(v * s * 100) / 100)); });
   }
   function zoomedDraw(mod) {
     if (!mod || typeof mod.draw !== 'function') return mod;
@@ -33151,7 +33232,7 @@ StepCheckBoot.add("app.js", (function () {
   }
 
   var LKC = window.StepCheckLookConfig || {}, SNDM = window.StepCheckSound;
-  var LOOK = { seen: {}, skills: {}, cele: null, burst: null, rocketFrom: null, rocketAt: null, watch: null, player: null, muted: false, classOff: false };
+  var LOOK = { seen: {}, skills: {}, cele: null, burst: null, rocketFrom: null, rocketAt: null, watch: null, player: null, muted: false, classOff: false, display: {}, dpOpen: false };
   function celeCfg() { return LKC.celebrate || {}; }
   function celeOn() { return celeCfg().on !== false; }
   function sndPlay(cue) { if (LOOK.player) LOOK.player.play(cue); }
@@ -33277,11 +33358,121 @@ StepCheckBoot.add("app.js", (function () {
     if (w) w.textContent = t('snd-' + st);
     b.setAttribute('aria-label', t('snd-' + st + '-aria'));
     if (st === 'teacher') b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+    dpSync();
   }
   function sndClassOff(on) {
     LOOK.classOff = !!on;
     if (LOOK.player) LOOK.player.setClassOff(LOOK.classOff);
     sndRender();
+  }
+
+  var DPC = LKC.display || null, DP_GROUPS = ['accent', 'theme', 'text'], DP_ATTR = { accent: 'data-accent', theme: 'data-theme', text: 'data-text' };
+  var picScaleNow = 1;
+  function dpInit() {
+    var b = $('display-toggle'), panel = $('display-panel');
+    if (!b || !panel) return;
+    if (!DPC) { b.hidden = true; return; }
+    DP_GROUPS.forEach(function (g) {
+      var c = DPC[g] || {}, was = document.documentElement.getAttribute(DP_ATTR[g]);
+      LOOK.display[g] = was && (c.choices || []).indexOf(was) >= 0 ? was : c.start || (c.choices || [])[0] || null;
+    });
+    dpApply(null, true);
+    picScaleNow = textScale();
+    b.addEventListener('click', function () { dpShow(!LOOK.dpOpen, false); });
+    b.addEventListener('keydown', dpKey);
+    panel.addEventListener('keydown', dpKey);
+    var outside = function (e) {
+      var tg = e.target;
+      if (!LOOK.dpOpen || !tg || tg === document || panel.contains(tg) || b.contains(tg)) return;
+      dpShow(false, false);
+    };
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('focusin', outside, true);
+  }
+  function dpKey(e) {
+    if (e.key !== 'Escape' || !LOOK.dpOpen) return;
+    e.preventDefault();
+    e.stopPropagation();
+    dpShow(false, true);
+  }
+  function dpShow(open, refocus) {
+    var b = $('display-toggle'), panel = $('display-panel');
+    if (!b || !panel) return;
+    LOOK.dpOpen = !!open;
+    if (open) dpRender();
+    panel.hidden = !open;
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (!open && refocus) b.focus();
+  }
+  function dpSoundNow() { return LOOK.classOff || LOOK.muted ? 'off' : 'on'; }
+  function dpRender() {
+    var panel = $('display-panel');
+    if (!panel || !DPC) return;
+    clear(panel);
+    panel.appendChild(h('div', { class: 'dp__head' },
+      h('h2', { class: 'dp__title', id: 'dp-title', text: t('dp-title') }),
+      h('button', { type: 'button', class: 'btn btn--quiet dp__close', id: 'dp-close', onclick: function () { dpShow(false, true); } }, iconAs('close', 'dp__close-icon'), t('dp-close'))));
+    panel.appendChild(h('p', { class: 'dp__note', text: t('dp-note') }));
+    DP_GROUPS.forEach(function (g) { panel.appendChild(dpGroup(g, (DPC[g] || {}).choices || [], LOOK.display[g])); });
+    if (LOOK.player) panel.appendChild(dpGroup('sound', ['on', 'off'], dpSoundNow()));
+    dpSync();
+  }
+  function dpGroup(g, choices, now) {
+    var fs = h('fieldset', { class: 'dp-group dp-group--' + g, 'data-group': g }, h('legend', { class: 'dp-group__legend', text: t('dp-' + g) }));
+    var row = h('div', { class: 'dp-group__opts' });
+    choices.forEach(function (c) {
+      var id = 'dp-' + g + '-' + c;
+      row.appendChild(h('label', { class: 'dp-opt', 'for': id, 'data-choice': c },
+        h('input', { type: 'radio', class: 'dp-opt__input', name: 'dp-' + g, id: id, value: c, checked: c === now, onchange: function () { dpPick(g, c); } }),
+        h('span', { class: 'dp-opt__face' },
+          g === 'accent' ? h('span', { class: 'dp-dot dp-dot--' + c, 'aria-hidden': 'true' }) : null,
+          h('span', { class: 'dp-opt__words', text: t('dp-' + g + '-' + c) }),
+          iconAs('check', 'dp-opt__check'))));
+    });
+    fs.appendChild(row);
+    return fs;
+  }
+  function dpPick(g, c) {
+    if (g === 'sound') {
+      if (!LOOK.classOff) {
+        LOOK.muted = c === 'off';
+        if (LOOK.player) LOOK.player.setMuted(LOOK.muted);
+      }
+      sndRender();
+      return;
+    }
+    LOOK.display[g] = c;
+    dpApply(g, false);
+  }
+  function dpApply(only, quiet) {
+    var root = document.documentElement;
+    DP_GROUPS.forEach(function (g) {
+      if (only && g !== only) return;
+      var v = LOOK.display[g], plain = (DPC[g] || {}).plain;
+      if (!v || v === plain) root.removeAttribute(DP_ATTR[g]); else root.setAttribute(DP_ATTR[g], v);
+    });
+    if (!quiet && (!only || only === 'text')) picRelayout();
+  }
+  function dpSync() {
+    var fs = document.querySelector('#display-panel fieldset[data-group="sound"]');
+    if (!fs) return;
+    var now = dpSoundNow(), why = fs.querySelector('.dp__why');
+    Array.prototype.forEach.call(fs.querySelectorAll('input'), function (x) { x.checked = x.value === now; });
+    fs.disabled = LOOK.classOff;
+    if (LOOK.classOff && !why) fs.appendChild(h('p', { class: 'dp__note dp__why', id: 'dp-sound-why', text: t('dp-sound-teacher') }));
+    else if (!LOOK.classOff && why) why.parentNode.removeChild(why);
+    if (LOOK.classOff) fs.setAttribute('aria-describedby', 'dp-sound-why'); else fs.removeAttribute('aria-describedby');
+  }
+  function picRelayout() {
+    var s = textScale();
+    if (s === picScaleNow) return;
+    picScaleNow = s;
+    Array.prototype.forEach.call(document.querySelectorAll('svg'), function (svg) { if (svg.__pz) picSize(svg, s); });
+    try { dataPlotRender(); } catch (e) {  }
+    if (GD) gdDrawBoard();
+    var ev = null;
+    try { ev = new Event('resize'); } catch (e2) { ev = document.createEvent('Event'); ev.initEvent('resize', false, false); }
+    window.dispatchEvent(ev);
   }
 
   function hintNode(item) {
@@ -39981,6 +40172,7 @@ StepCheckBoot.add("app.js", (function () {
     var btn = $('lang-toggle');
     btn.textContent = t('lang-switch'); btn.setAttribute('aria-label', t('lang-switch-aria')); btn.setAttribute('lang', lang === 'es' ? 'en' : 'es');
     sndRender();
+    if (LOOK.dpOpen) dpRender();
   }
   function setLang(next) {
     if (next === lang || !T[next]) return;
@@ -40125,6 +40317,7 @@ StepCheckBoot.add("app.js", (function () {
     initViews();
     initCheckLook();
     sndInit();
+    dpInit();
     if (CK) state.clicked = CK.init();
     window.addEventListener('resize', pathOnResize);
     window.addEventListener('resize', pmOnResize);

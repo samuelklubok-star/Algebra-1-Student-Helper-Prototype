@@ -31,6 +31,9 @@
   --neutral-soft: #f3eee8;
   --rule: #ecdfd2;   /* decorative hairlines (cards, dividers); a control's own boundary uses --rule-strong */
   --rule-strong: #8f8378;
+  /* the Display panel's color dots: each accent's own pen, so a dot shows the color it gives (the word beside it says
+     its name; test/tokens.js checks each equals its accent's --pen in light and dark) */
+  --swatch-teal: #0f766e; --swatch-coral: #b8432f; --swatch-violet: #6a45c4; --swatch-blue: #2457c5; --swatch-green: #4a7a0f;
   --shadow-1: 0 1px 2px rgba(92, 56, 28, .06), 0 4px 14px rgba(92, 56, 28, .07);
   --shadow-2: 0 2px 4px rgba(92, 56, 28, .07), 0 12px 32px rgba(92, 56, 28, .12);
   --shadow: var(--shadow-1);
@@ -79,6 +82,7 @@
     --ok: #74d69c; --ok-soft: #1a3326; --warn: #f09ccc; --warn-soft: #40222f;
     --neutral-soft: #332e2a;
     --rule: #3d3631; --rule-strong: #8a7e72;
+    --swatch-teal: #4fd1c1; --swatch-coral: #ff977f; --swatch-violet: #b9a4ff; --swatch-blue: #8fb0ff; --swatch-green: #a6d85e;
     --shadow-1: 0 1px 2px rgba(8, 4, 0, .35), 0 4px 14px rgba(8, 4, 0, .3);
     --shadow-2: 0 2px 4px rgba(8, 4, 0, .4), 0 12px 32px rgba(8, 4, 0, .45);
     color-scheme: dark;
@@ -93,6 +97,7 @@
   --ok: #74d69c; --ok-soft: #1a3326; --warn: #f09ccc; --warn-soft: #40222f;
   --neutral-soft: #332e2a;
   --rule: #3d3631; --rule-strong: #8a7e72;
+  --swatch-teal: #4fd1c1; --swatch-coral: #ff977f; --swatch-violet: #b9a4ff; --swatch-blue: #8fb0ff; --swatch-green: #a6d85e;
   --shadow-1: 0 1px 2px rgba(8, 4, 0, .35), 0 4px 14px rgba(8, 4, 0, .3);
   --shadow-2: 0 2px 4px rgba(8, 4, 0, .4), 0 12px 32px rgba(8, 4, 0, .45);
   color-scheme: dark;
@@ -206,6 +211,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 /* a topic is an outlined pill; the open one is the pen's soft tint with a 2 px pen edge (a shape change, not color alone) */
 .tab { flex: none; display: inline-flex; align-items: center; min-height: 44px; border: 1px solid var(--rule-strong); background: var(--sheet); border-radius: var(--radius-pill); padding: 0 var(--space-4); font-weight: 600; font-size: var(--step--1); color: var(--ink-2); cursor: pointer;
   transition: background-color var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out); }
+/* never wider than the row: a long name (Spanish at large or extra large text) wraps inside its pill instead of pushing
+   the page sideways */
+.tab { max-width: 100%; padding-top: var(--space-1); padding-bottom: var(--space-1); text-align: left; line-height: 1.25; }
 .tab[aria-selected="true"] { background: var(--pen-soft); border-color: var(--pen); box-shadow: inset 0 0 0 1px var(--pen); color: var(--ink); font-weight: 700; }
 .tab:hover:not([aria-selected="true"]) { border-color: var(--ink-2); color: var(--ink); background: var(--desk); }
 
@@ -1598,4 +1606,55 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   .cele__badge, .cele__burst { border-color: CanvasText; }
   .sound-btn { border-color: ButtonText; }
   .sound-btn[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
+}
+/* ---------------------------------------------------------------- the Display panel (friendly look, step 5)
+   The header's Display button is a quiet outlined pill like the sound button (never filled). Its panel is a disclosure
+   drawn under the header's top row, at the right, never wider than the page: four groups of radio buttons as soft pills.
+   The checked pill shows a check icon, bold words and a 2 px ink edge (never color alone); keyboard focus is the page's
+   3 px ring around the pill. An accent's pill has a dot of its own pen color (--swatch-*) beside its name. Everything is
+   in rem, so the panel grows with the text size and wraps at 320 px. */
+.masthead__top { position: relative; }
+.display-btn { display: inline-flex; align-items: center; gap: var(--space-2); }
+.display-btn__icon { display: inline-grid; line-height: 0; }
+.display-btn__icon svg { width: 1.15rem; height: 1.15rem; }
+.display-btn[aria-expanded="true"] { background: var(--pen-soft); border-color: var(--ink-2); }
+.dp { position: absolute; z-index: 50; top: calc(100% + var(--space-2)); right: 0; width: min(30rem, 100%); display: flex; flex-direction: column; gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-4); background: var(--sheet); color: var(--ink); border: 1px solid var(--rule-strong); border-top: 4px solid var(--pen);
+  border-radius: var(--radius); box-shadow: var(--shadow-2); text-align: left; }
+.dp__head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); }
+.dp__title { margin: 0; font-family: var(--font-heading); font-weight: 800; font-size: var(--step-1); line-height: 1.2; color: var(--ink); }
+.dp__close { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; min-width: 44px; }
+.dp__close-icon svg { width: 1.1rem; height: 1.1rem; }
+.dp__note { margin: 0; color: var(--ink-2); font-size: var(--step--1); }
+.dp-group { margin: 0; padding: 0; border: 0; min-width: 0; }
+.dp-group__legend { padding: 0; margin-bottom: var(--space-2); font-weight: 700; color: var(--ink); }
+.dp-group__opts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.dp-opt { position: relative; display: inline-flex; max-width: 100%; }
+.dp-opt__input { position: absolute; top: 50%; left: 50%; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.dp-opt__face { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; min-width: 44px; max-width: 100%; padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--rule-strong); border-radius: var(--radius-pill); background: var(--sheet); color: var(--ink); font-size: var(--step--1); line-height: 1.25; cursor: pointer; }
+.dp-opt__words { min-width: 0; overflow-wrap: anywhere; }
+.dp-opt:hover .dp-opt__face { background: var(--pen-soft); }
+.dp-opt__check { display: inline-grid; flex: none; line-height: 0; visibility: hidden; }
+.dp-opt__check svg { width: 1rem; height: 1rem; }
+.dp-opt__input:checked + .dp-opt__face { padding: calc(var(--space-1) - 1px) calc(var(--space-3) - 1px); border: 2px solid var(--ink); background: var(--pen-soft); font-weight: 700; }
+.dp-opt__input:checked + .dp-opt__face .dp-opt__check { visibility: visible; }
+.dp-opt__input:focus-visible + .dp-opt__face { outline: 3px solid var(--focus); outline-offset: 2px; }
+.dp-dot { flex: none; width: 1rem; height: 1rem; border-radius: 50%; }
+.dp-dot--teal { background: var(--swatch-teal); }
+.dp-dot--coral { background: var(--swatch-coral); }
+.dp-dot--violet { background: var(--swatch-violet); }
+.dp-dot--blue { background: var(--swatch-blue); }
+.dp-dot--green { background: var(--swatch-green); }
+.dp-group:disabled .dp-opt__face { color: var(--ink-2); border-style: dashed; cursor: default; }
+.dp-group:disabled .dp-opt:hover .dp-opt__face { background: var(--sheet); }
+.dp-group:disabled .dp-opt__input:checked + .dp-opt__face { background: var(--neutral-soft); }
+@media (forced-colors: active) {
+  .display-btn { border-color: ButtonText; }
+  .display-btn[aria-expanded="true"] { border-color: Highlight; }
+  .dp { border-color: CanvasText; }
+  .dp-opt__face { border-color: ButtonText; }
+  .dp-opt__input:checked + .dp-opt__face { border-color: Highlight; }
+  .dp-dot { forced-color-adjust: none; border: 1px solid CanvasText; }
+  .dp-group:disabled .dp-opt__face { color: GrayText; border-color: GrayText; }
 }
