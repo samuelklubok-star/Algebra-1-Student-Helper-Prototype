@@ -52,7 +52,7 @@
     {"line": "x ≤ 3", "move": "undo-add-sub", "why": "Add 4 to both sides. ≤ means 3 counts too: a filled circle at 3, shaded to the left.", "whyEs": "Suma 4 en los dos lados. ≤ quiere decir que el 3 también cuenta: círculo relleno en 3, sombreado a la izquierda."}]},
    {"level": "harder", "problem": "Solve 7 ≥ x + 9", "steps": [
     {"line": "−2 ≥ x", "move": "undo-add-sub", "why": "Take 9 from both sides. 7 − 9 is −2.", "whyEs": "Resta 9 en los dos lados. 7 − 9 es −2."},
-    {"line": "x ≤ −2", "move": "rewrite-form", "why": "Read it with x first: x is at most −2. A filled circle at −2, shaded to the left.", "whyEs": "Léelo con la x primero: x es como mucho −2. Círculo relleno en −2, sombreado a la izquierda."}]}
+    {"line": "x ≤ −2", "move": "rewrite-form", "why": "Read it with x first: x is at most −2. A filled circle at −2, shaded to the left.", "whyEs": "Léelo con la x primero: x es como máximo −2. Círculo relleno en −2, sombreado a la izquierda."}]}
   ],
   "found-gcf": [
    {"level": "easy", "problem": "Simplify 12/18", "steps": [
@@ -61,7 +61,7 @@
     {"line": "2/3", "move": "simplify-number", "why": "24 = 2·2·2·3 and 36 = 2·2·3·3. They share 2·2·3 = 12, so divide both by 12.", "whyEs": "24 = 2·2·2·3 y 36 = 2·2·3·3. Comparten 2·2·3 = 12, así que divide los dos entre 12."}]},
    {"level": "harder", "problem": "Simplify 45/60", "steps": [
     {"line": "9/12", "move": "simplify-number", "why": "Both end in 0 or 5, so both divide by 5. That leaves 9 and 12.", "whyEs": "Los dos terminan en 0 o 5, así que los dos se dividen entre 5. Quedan 9 y 12."},
-    {"line": "3/4", "move": "simplify-number", "why": "9 and 12 still share 3. Dividing twice by 5 and 3 is the same as dividing once by 15, the GCF.", "whyEs": "9 y 12 todavía comparten 3. Dividir entre 5 y luego entre 3 es lo mismo que dividir una vez entre 15, el MCD."}]}
+    {"line": "3/4", "move": "simplify-number", "why": "9 and 12 still share 3. Dividing twice by 5 and 3 is the same as dividing once by 15, the GCF.", "whyEs": "9 y 12 todavía comparten 3. Dividir entre 5 y luego entre 3 es lo mismo que dividir una vez entre 15, el máximo factor común."}]}
   ],
   "found-fraction-add-sub": [
    {"level": "easy", "problem": "Simplify 1/4 + 1/4", "steps": [
@@ -186,7 +186,7 @@
     {"line": "40", "move": "percent-decimal", "why": "50% is 0.5. \"Of\" means multiply.", "whyEs": "50% es 0.5. \"De\" quiere decir multiplicar."}]},
    {"level": "typical", "problem": "Simplify 0.3 · 40", "story": "What is 30% of 40?", "storyEs": "¿Cuánto es el 30% de 40?", "steps": [
     {"line": "12", "move": "percent-decimal", "why": "30% is 30 out of 100, so 0.30. Then 0.3 times 40.", "whyEs": "30% es 30 de cada 100, o sea 0.30. Luego 0.3 por 40."}]},
-   {"level": "harder", "problem": "Solve 0.2x = 15", "story": "15 is 20% of what number?", "storyEs": "15 es el 20% de qué número?", "steps": [
+   {"level": "harder", "problem": "Solve 0.2x = 15", "story": "15 is 20% of what number?", "storyEs": "¿15 es el 20% de qué número?", "steps": [
     {"line": "x = 75", "move": "undo-mult-div", "why": "20% of the whole is 15. Divide both sides by 0.2 to find the whole.", "whyEs": "El 20% del total es 15. Divide los dos lados entre 0.2 para hallar el total."}]}
   ],
   "found-percent-change": [
@@ -322,7 +322,7 @@
     {"line": "x ≤ −8", "move": "flip-inequality", "why": "Multiply both sides by −1 and flip ≥ to ≤.", "whyEs": "Multiplica los dos lados por −1 y voltea ≥ a ≤."}]}
   ],
   "lin-ineq-create": [
-   {"level": "easy", "problem": "Solve 4t ≤ 20", "story": "Tickets cost $4 each and Mia can spend at most $20. How many tickets (t)?", "storyEs": "Las entradas cuestan $4 cada una y Mia puede gastar como mucho $20. ¿Cuántas entradas (t)?", "steps": [
+   {"level": "easy", "problem": "Solve 4t ≤ 20", "story": "Tickets cost $4 each and Mia can spend at most $20. How many tickets (t)?", "storyEs": "Las entradas cuestan $4 cada una y Mia puede gastar como máximo $20. ¿Cuántas entradas (t)?", "steps": [
     {"line": "t ≤ 5", "move": "undo-mult-div", "why": "\"At most\" means ≤. 4t ≤ 20, so divide both sides by 4: 5 tickets or fewer.", "whyEs": "\"Como mucho\" quiere decir ≤. 4t ≤ 20, así que divide los dos lados entre 4: 5 entradas o menos."}]},
    {"level": "typical", "problem": "Solve 25 + 10h > 85", "story": "A plumber charges $25 plus $10 an hour. When does the bill pass $85 (h hours)?", "storyEs": "Un plomero cobra $25 más $10 por hora. ¿Cuándo pasa la cuenta de $85 (h horas)?", "steps": [
     {"line": "10h > 60", "move": "undo-add-sub", "why": "\"Passes 85\" means more than 85, so >. Take 25 from both sides.", "whyEs": "\"Pasa de 85\" quiere decir más de 85, o sea >. Resta 25 en los dos lados."},
@@ -375,7 +375,7 @@
    {"level": "typical", "problem": "Solve 15 + 2.5m = 40", "story": "A taxi costs $15 plus $2.50 a mile. How many miles (m) does $40 buy?", "storyEs": "Un taxi cuesta $15 más $2.50 por milla. ¿Cuántas millas (m) compran $40?", "steps": [
     {"line": "2.5m = 25", "move": "undo-add-sub", "why": "Take 15 from both sides.", "whyEs": "Resta 15 en los dos lados."},
     {"line": "m = 10", "move": "undo-mult-div", "why": "Divide both sides by 2.5. The answer is 10 miles: a distance, not a number of dollars.", "whyEs": "Divide los dos lados entre 2.5. La respuesta es 10 millas: una distancia, no dólares."}]},
-   {"level": "harder", "problem": "Solve 120 − 15h ≥ 30", "story": "A phone has 120 minutes of battery and uses 15 a hour. For how many hours (h) does it keep at least 30 minutes?", "storyEs": "Un teléfono tiene 120 minutos de batería y gasta 15 por hora. ¿Durante cuántas horas (h) conserva al menos 30 minutos?", "steps": [
+   {"level": "harder", "problem": "Solve 120 − 15h ≥ 30", "story": "A phone has 120 minutes of battery and uses 15 an hour. For how many hours (h) does it keep at least 30 minutes?", "storyEs": "Un teléfono tiene 120 minutos de batería y gasta 15 por hora. ¿Durante cuántas horas (h) conserva al menos 30 minutos?", "steps": [
     {"line": "−15h ≥ −90", "move": "undo-add-sub", "why": "Take 120 from both sides.", "whyEs": "Resta 120 en los dos lados."},
     {"line": "h ≤ 6", "move": "flip-inequality", "why": "Divide by −15 and flip. h ≤ 6 means any time up to 6 hours; hours can't be negative, so 0 to 6.", "whyEs": "Divide entre −15 y voltea. h ≤ 6 quiere decir cualquier tiempo hasta 6 horas; las horas no son negativas, así que de 0 a 6."}]}
   ],
@@ -409,7 +409,7 @@
    {"level": "harder", "problem": "Solve −6 ≤ −2x + 4 < 10", "steps": [
     {"line": "−10 ≤ −2x < 6", "move": "undo-add-sub", "why": "Take 4 from all three parts.", "whyEs": "Resta 4 en las tres partes."},
     {"line": "5 ≥ x > −3", "move": "flip-inequality", "why": "Divide every part by −2 and flip both signs.", "whyEs": "Divide cada parte entre −2 y voltea los dos signos."},
-    {"line": "−3 < x ≤ 5", "move": "rewrite-form", "why": "Write it from small to large: x is more than −3 and at most 5.", "whyEs": "Escríbelo de menor a mayor: x es más que −3 y como mucho 5."}]}
+    {"line": "−3 < x ≤ 5", "move": "rewrite-form", "why": "Write it from small to large: x is more than −3 and at most 5.", "whyEs": "Escríbelo de menor a mayor: x es más que −3 y como máximo 5."}]}
   ],
   "sys-create-ineq": [
    {"level": "easy", "check": "engine", "problem": "Write an inequality: 3r + 2g ≤ 24",

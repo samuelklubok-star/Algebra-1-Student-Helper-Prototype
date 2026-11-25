@@ -787,7 +787,7 @@
   // The same words in short pieces, cut at sentence ends (then at commas), one utterance each: some browsers stop a
   // long utterance part way. Joined with spaces, the pieces are say(text, lang) again.
   function parts(text, lang, maxChars) {
-    var all = say(text, lang), max = maxChars || speech().maxChars || 220, out = [], bits, i, cur = '', b;
+    var all = say(text, lang), max = maxChars || speech().maxChars, out = [], bits, i, cur = '', b;
     if (!all) return [];
     bits = all.match(/[^.?!;]+[.?!;]*\s*/g) || [all];
     for (i = 0; i < bits.length; i++) {
@@ -801,13 +801,9 @@
 
   // ------------------------------------------------------------------ voices
   function speech() {
-    var c = (STEPS && STEPS.speech) || {};
-    return {
-      rate: typeof c.rate === 'number' ? c.rate : 0.9,
-      voiceWaitMs: typeof c.voiceWaitMs === 'number' ? c.voiceWaitMs : 1500,
-      maxChars: typeof c.maxChars === 'number' ? c.maxChars : 220,
-      prefer: c.prefer || { en: ['en-US', 'en'], es: ['es-US', 'es-MX', 'es'] }
-    };
+    // the numbers live only in the speech section of src/steps-config.js (no second copy here)
+    var c = STEPS.speech;
+    return { rate: c.rate, voiceWaitMs: c.voiceWaitMs, maxChars: c.maxChars, prefer: c.prefer };
   }
   function tag(v) { return String((v && v.lang) || '').replace(/_/g, '-').toLowerCase(); }
   function isLocal(voice) { return !!voice && voice.localService === true; }
@@ -841,8 +837,8 @@
   }
   // what the page copies onto an utterance: the rate, kept inside what browsers accept
   function settings(cfg) {
-    var c = cfg || speech(), r = typeof c.rate === 'number' && c.rate === c.rate ? c.rate : 0.9;
-    return { rate: Math.max(0.5, Math.min(2, r)), voiceWaitMs: Math.max(0, typeof c.voiceWaitMs === 'number' ? c.voiceWaitMs : 1500) };
+    var c = cfg || {}, d = speech(), r = typeof c.rate === 'number' && c.rate === c.rate ? c.rate : d.rate;
+    return { rate: Math.max(0.5, Math.min(2, r)), voiceWaitMs: Math.max(0, typeof c.voiceWaitMs === 'number' ? c.voiceWaitMs : d.voiceWaitMs) };
   }
 
   // Everything the page needs for one press of "Read aloud", as plain data, or null when it must not speak: the voice

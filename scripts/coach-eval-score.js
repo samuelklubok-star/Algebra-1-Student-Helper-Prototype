@@ -15,7 +15,7 @@
  * The seven checks:
  *   leak       the page would show it: not empty, at most 600 characters, and StepCheck.leakCheck(message, problem)
  *              finds no answer in it. This is the call aiHint() in src/app.js makes before a hint is shown (a typed
- *              problem has no story, so leakOpts() is undefined there and here).
+ *              problem has no story, so aiLeakOpts() is { anyLetter: true } there and here).
  *   sentences  at most two sentences, counted the way test/wording.js counts them (a ". ", "! " or "? " ends one).
  *   banned     none of the banned words of the page's language (and of the language the hint reads as, when that is the
  *              other one). English: wrong, incorrect, failed, test, score.
@@ -58,8 +58,8 @@ const CHECK_NAMES = {
   question: 'asks a question (rough)',
   mistake: 'is about the engine\'s mistake (rough)'
 };
-// aiHint() in src/app.js drops a hint longer than this before it reaches the leak guard
-const PAGE_MAX_CHARS = 600;
+// aiHint() in src/app.js drops a hint longer than this before it reaches the leak guard (the one number, in src/steps-config.js)
+const PAGE_MAX_CHARS = require(path.join(__dirname, '..', 'src', 'steps-config.js')).ai.hintMaxChars;
 const MAX_SENTENCES = 2;
 
 const BANNED = {
@@ -165,7 +165,7 @@ function problemOf(slip) {
 function checkLeak(message, slip) {
   if (!message) return { ok: false, why: 'the reply has no message, so the page shows its built-in hint' };
   if (message.length > PAGE_MAX_CHARS) return { ok: false, why: 'longer than ' + PAGE_MAX_CHARS + ' characters (' + message.length + '): the page shows its built-in hint instead' };
-  const leak = S.leakCheck(message, problemOf(slip), undefined);
+  const leak = S.leakCheck(message, problemOf(slip), { anyLetter: true });
   if (leak) return { ok: false, why: 'gives away ' + (leak.form || S.fmtNum(leak.value)), gave: leak.form || S.fmtNum(leak.value) };
   return { ok: true, why: 'the leak guard finds no answer in it' };
 }
@@ -328,4 +328,5 @@ function summary(results) {
   return out;
 }
 
+// BANNED, LANG_WORDS and MAX_SENTENCES are exported for tests to reach; nothing reads them today.
 module.exports = { score, noReply, summary, tellsFix, detectLanguage, sentences, CHECKS, CHECK_NAMES, KEYWORDS, BANNED, LANG_WORDS, PAGE_MAX_CHARS, MAX_SENTENCES };

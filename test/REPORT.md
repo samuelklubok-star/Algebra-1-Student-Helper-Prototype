@@ -1,20 +1,20 @@
 # Math checker test report
 
-Engine version 0.13.0, run 2026-11-13.
+Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1309
-  First wrong step found in the right place: 1309/1309 (100%)
-  Finished / unfinished state correct: 1309/1309 (100%)
-  Mistake type detected (where specified): 441/441 (100%)
-  Cases fully passing: 1309/1309 (100%)
-Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Step cases: 1573
+  First wrong step found in the right place: 1573/1573 (100%)
+  Finished / unfinished state correct: 1573/1573 (100%)
+  Mistake type detected (where specified): 518/518 (100%)
+  Cases fully passing: 1573/1573 (100%)
+Answer-leak guard: 587/587; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
-Problem bank: 1342/1342 problems valid; samples with a detected mistake type: 1212/1342; planted mistake listed by its skills: 1342/1342
+Problem bank: 1351/1351 problems valid; samples with a detected mistake type: 1235/1351; planted mistake listed by its skills: 1351/1351
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
-  Practice and real-work lines: 6989/6989 pass (4445 read, 2544 refused with a known reason, 0 mismatches)
+  Practice and real-work lines: 7020/7020 pass (4452 read, 2568 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
 ```
 
@@ -24,6 +24,43 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 
 | ID | Topic | What it tests | Expected first wrong line | Found | Mistake tags | Result |
 | --- | --- | --- | --- | --- | --- | --- |
+| RS1 | linear | 6 taken off the right side only (2x: the divide-one-term line has the same solution) | line 1 | line 1 (wrong) | one-side-only, divide-one-term | pass |
+| RS2 | linear | 6 taken off the right side only (3x control) | line 1 | line 1 (wrong) | one-side-only | pass |
+| RS3 | linear | multiplied by 4 to clear x/4 but not the 3 | line 1 | line 1 (wrong) | fraction-clearing | pass |
+| RS4 | linear | multiplied by 2 to clear (1/2)x but not the 3 | line 1 | line 1 (wrong) | fraction-clearing | pass |
+| RS5 | linear | run-on = signs: 3x = 18 is right, 18 = 6 is not; no solving slip named | line 1 | line 1 (wrong) |  | pass |
+| RS6 | linear | run-on = signs through the whole solve (35 = x is the link that is not equal) | line 1 | line 1 (wrong) |  | pass |
+| RS7 | linear | guard: a chain whose first link is not a correct step keeps its slip (3x = 20 = 6) | line 1 | line 1 (wrong) | one-side-only | pass |
+| RS8 | linear | 5x and 8 added into 13x on an equation | line 1 | line 1 (wrong) | combined-unlike | pass |
+| RS9 | linear | 3x, 1 and 1x added into 5x on the right side (pool-lin-combine-first-6 shape) | line 1 | line 1 (wrong) | combined-unlike | pass |
+| RS10 | linear | guard: the letter dropped (2 + 4) stays dropped-variable, not combined-unlike | line 1 | line 1 (wrong) | dropped-variable | pass |
+| RS11 | inequalities | compound: 1 added to every part instead of taken away | line 1 | line 1 (wrong) | move-term-sign | pass |
+| RS12 | inequalities | compound: 1 taken from the middle and the right part, not the left | line 1 | line 1 (wrong) | one-side-only | pass |
+| RS13 | inequalities | compound: divided by −3 with neither sign flipped (an empty set: no by-chance divided-one-term) | line 1 | line 1 (wrong) | inequality-flip, divide-one-term | pass |
+| RS14 | inequalities | compound: 6 taken from the left part and the middle only, written in the other order | line 1 | line 1 (wrong) | one-side-only | pass |
+| RS15 | inequalities | guard: the right compound step stays right | none | none (incomplete) |  | pass |
+| RS16 | exponential | n for n − 1 in the formula of a geometric sequence | line 1 | line 1 (wrong) | n-not-n-minus-1 | pass |
+| RS17 | exponential | the ratio upside down (2 for 1/2) | line 1 | line 1 (wrong) | division-reversed | pass |
+| RS18 | exponential | two steps apart, the ratio 4 used with no root taken | line 1 | line 1 (wrong) | ratio-not-root | pass |
+| RS19 | exponential | the value at x = 1 used as the start | line 1 | line 1 (wrong) | start-not-at-zero | pass |
+| RS20 | function | 3f(x) read as a horizontal stretch | line 1 | line 1 (wrong) | shift-axis-swap | pass |
+| RS21 | data | a strong association called weak | line 1 | line 1 (wrong) | association-strength | pass |
+| RS22 | quadratic | (x + 4)² squared term by term on an equation | line 1 | line 1 (wrong) | missing-middle-term | pass |
+| RS23 | quadratic | (x − 3)² with the middle term halved, on the right side of an equation | line 1 | line 1 (wrong) | missing-middle-term | pass |
+| RS24 | expression | (x + 3)² with one middle term instead of two | line 1 | line 1 (wrong) | missing-middle-term | pass |
+| RS25 | quadratic | guard: another wrong quadratic line on (x + 4)² = 25 is not called square-binomial | line 1 | line 1 (wrong) |  | pass |
+| RS26 | expression | guard: a middle term that is not exactly half is not named | line 1 | line 1 (wrong) |  | pass |
+| RS27 | expression | x · x written as 2x (the x's added, not multiplied) | line 1 | line 1 (wrong) | degree-changed, exponent | pass |
+| RS28 | expression | x · x · x written as 3x | line 1 | line 1 (wrong) | degree-changed, exponent | pass |
+| RS29 | expression | guard: 2x² written as 4x is not called an exponent slip (no x · x written) | line 1 | line 1 (wrong) | degree-changed | pass |
+| RS30 | system | the answer as a point with x and y swapped | line 1 | line 1 (wrong) | coordinates-swapped | pass |
+| RS31 | system | the two values given to the other letters | line 1 | line 1 (wrong) | coordinates-swapped | pass |
+| RS32 | system | guard: a point that is not the answer swapped is not named | line 1 | line 1 (wrong) |  | pass |
+| RS33 | quadratic | formula divided by 2 instead of 2a | line 1 | line 1 (wrong) | formula-denominator | pass |
+| RS34 | quadratic | formula over 2 with b² − 4ac written out | line 1 | line 1 (wrong) | formula-denominator | pass |
+| RS35 | quadratic | formula over 2 with a negative b | line 1 | line 1 (wrong) | formula-denominator | pass |
+| RS36 | quadratic | guard: over 2a is fine | none | none (incomplete) |  | pass |
+| RS37 | quadratic | guard: a = 1 over 2 is the formula | none | none (incomplete) |  | pass |
 | L01 | linear | distribute first | none | none (complete) |  | pass |
 | L02 | linear | divide first (different valid order) | none | none (complete) |  | pass |
 | L03 | linear | distributed to the first term only | line 1 | line 1 (wrong) | distribute-partial | pass |
@@ -125,7 +162,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | I07 | inequality | distribute then flip | none | none (complete) |  | pass |
 | I08 | inequality | kept x on the right | none | none (complete) |  | pass |
 | I09 | inequality | compound inequality | none | none (complete) |  | pass |
-| I10 | inequality | compound: divided only the middle | line 2 | line 2 (wrong) |  | pass |
+| I10 | inequality | compound: divided only the middle | line 2 | line 2 (wrong) | divide-one-term | pass |
 | I11 | inequality | compound written with "and" | none | none (complete) |  | pass |
 | I12 | inequality | typed <= and >= | none | none (complete) |  | pass |
 | I13 | inequality | excluded value in an inequality: x > −2 forgets that x = 2 makes the bottom 0 | line 2 | line 2 (wrong) | extra-solution | pass |
@@ -234,7 +271,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | R05 | quadratic | divided only the square root by 2a | line 1 | line 1 (wrong) | formula-partial-division | pass |
 | R06 | quadratic | divided only -b by 2a | line 1 | line 1 (wrong) | formula-partial-division | pass |
 | R07 | quadratic | divided only -b when simplifying | line 3 | line 3 (wrong) | formula-partial-division | pass |
-| R08 | quadratic | used b instead of -b | line 1 | line 1 (wrong) | neg-b-dropped, move-term-sign, sign | pass |
+| R08 | quadratic | used b instead of -b | line 1 | line 1 (wrong) | formula-denominator, neg-b-dropped, move-term-sign, sign | pass |
 | R09 | quadratic | sign slip on 4ac | line 1 | line 1 (wrong) | discriminant-sign, move-term-sign | pass |
 | R10 | quadratic | radical not simplified yet (√32) | none | none (incomplete) |  | pass |
 | R11 | quadratic | fraction not reduced yet | none | none (incomplete) |  | pass |
@@ -539,7 +576,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | EX13 | exponential | a strict inequality keeps > in the answer text | none | none (complete) |  | pass |
 | EX14 | exponential | guard: 2400(1.03)^t = 3000 as before | none | none (complete) |  | pass |
 | EX15 | exponential | guard: 2400(1.03)^t = 3000, "no solution" is still flagged | line 1 | line 1 (wrong) |  | pass |
-| EX16 | exponential | guard: a rounded answer is still marked (the rounding rule is not decided) | line 2 | line 2 (wrong) |  | pass |
+| EX16 | exponential | guard: a rounded answer is still marked (the rounding rule is not decided) | line 2 | line 2 (wrong) | exact-needed | pass |
 | EX17 | exponential | doubling at 0.1% growth: the answer (t ≈ 693.5) is found | none | none (complete) |  | pass |
 | EX18 | exponential | guard: an exponential identity is still all real numbers | none | none (complete) |  | pass |
 | EX19 | exponential | guard: 1.04^t = 1.04^t + 1 still has no solution | none | none (complete) |  | pass |
@@ -607,9 +644,9 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | II5 | linear | inverse inside one side: 2x taken from 2x and from 7x | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
 | II6 | linear | inverse inside one side: the like terms on the right side | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
 | II7 | linear | inverse inside one side: 2x taken from 2x and from 6x | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
-| II8 | linear | inverse inside one side: 2x taken from 2x and from 3x; one-side-only and forgot-coefficient fit the same line and lose | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign, one-side-only, forgot-coefficient | pass |
+| II8 | linear | inverse inside one side: 2x taken from 2x and from 3x; one-side-only and forgot-coefficient fit the same line and lose | line 1 | line 1 (wrong) | inverse-inside-side, one-side-only, move-term-sign, forgot-coefficient | pass |
 | II9 | linear | inverse inside one side: 4x taken from both 4x leaves a false number line, named for the move, not the arithmetic | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
-| II10 | linear | inverse inside one side, a = 2b: 2x taken from 4x and 2x is also the larger term dropped (one-side-only); the decision is inverse-inside-side, whose warm-up and example (combine first) help either way | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign, one-side-only | pass |
+| II10 | linear | inverse inside one side, a = 2b: 2x taken from 4x and 2x is also the larger term dropped (one-side-only); the decision is inverse-inside-side, whose warm-up and example (combine first) help either way | line 1 | line 1 (wrong) | inverse-inside-side, one-side-only, move-term-sign | pass |
 | II11 | linear | inverse inside one side, three like terms: 2x taken from each (0 + x + 2x) | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
 | II12 | linear | inverse inside one side, continued: the first wrong line stays line 1; lines 2 and 3 follow from it and are left unchecked, not flagged | line 1 | line 1 (wrong) | inverse-inside-side, move-term-sign | pass |
 | II13 | linear | ambiguous: 7x − 2x as 9x is the signs ignored (also −2x taken from both): sign-slip, not inverse-inside-side | line 1 | line 1 (wrong) | combine-added, move-term-sign | pass |
@@ -851,7 +888,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RD7 | rounding | guard: a value far from a root is not a rounding slip (the exact verdict stays) | line 1 | line 1 (wrong) |  | pass |
 | RD8 | rounding | intermediate rounding still flagged: √17 written as 4.12 on a line before the end stays wrong, tag rounded-early | line 1 | line 1 (wrong) | rounded-early | pass |
 | RD9 | rounding | guard: only one rounded root of two is not the answer | line 1 | line 1 (wrong) |  | pass |
-| RD10 | rounding | guard: no rounding phrase, so the rounded roots are not the answer (exact only, as before) | line 1 | line 1 (wrong) |  | pass |
+| RD10 | rounding | guard: no rounding phrase, so the rounded roots are not the answer (exact only, as before) | line 1 | line 1 (wrong) | exact-needed | pass |
 | RD11 | rounding | guard: no rounding phrase, so ≈ stays unreadable | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | RD12 | rounding | guard: no rounding phrase on a number-only problem: 0.83 for 2.5 ÷ 3 stays wrong | line 1 | line 1 (wrong) |  | pass |
 | RD13 | rounding | a number-only problem: the setup, then a bare rounded number | none | none (complete) |  | pass |
@@ -974,7 +1011,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | EXA20 | exponential | a(n) as the name | none | none (complete) |  | pass |
 | EXA21 | exponential | an as the name | none | none (complete) |  | pass |
 | EXA22 | exponential | r on the side, then the formula | none | none (complete) |  | pass |
-| EXA23 | exponential | n for n − 1: not the sequence (no catalog entry yet) | line 1 | line 1 (wrong) | n-not-n-minus-1 | pass |
+| EXA23 | exponential | n for n − 1: not the sequence (its catalog entry since the November 2026 review, RS16) | line 1 | line 1 (wrong) | n-not-n-minus-1 | pass |
 | EXA24 | exponential | the difference 4 as the ratio: add-vs-multiply | line 1 | line 1 (wrong) | add-vs-multiply | pass |
 | EXA25 | exponential | an arithmetic formula for a geometric sequence: add-vs-multiply | line 1 | line 1 (wrong) | add-vs-multiply | pass |
 | EXA26 | exponential | first term and ratio swapped: rate-start-swap | line 1 | line 1 (wrong) | rate-start-swap | pass |
@@ -1333,6 +1370,233 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | GR148 | graph | line: the intercepts labeled, and the algebra that finds them | none | none (complete) |  | pass |
 | GR149 | graph | line: the y-intercept labeled the x-intercept is intercept-axis-swap | line 1 | line 1 (wrong) | intercept-axis-swap | pass |
 | GR150 | graph | reader: a scatter-plot question that never says "scatter plot" is not a graph problem | none | none (complete) |  | pass |
+| RV1 | quadratic | zero product with each factor on its own line, then the answer | none | none (complete) |  | pass |
+| RV2 | quadratic | the same without the summary line | none | none (complete) |  | pass |
+| RV3 | quadratic | each root on its own line after the product | none | none (complete) |  | pass |
+| RV4 | quadratic | guard: one root alone that ends the work is still a lost solution (the planted sample of pool-quad-zero-product-6) | line 1 | line 1 (wrong) | lost-solution | pass |
+| RV5 | quadratic | the "or" line, then each root on its own line | none | none (complete) |  | pass |
+| RV6 | quadratic | both factors first, then both roots | none | none (complete) |  | pass |
+| RV7 | quadratic | a slip inside one factor is flagged on its own line, not as a lost solution | line 3 | line 3 (wrong) | move-term-sign | pass |
+| RV8 | quadratic | guard: one factor solved and the work stopped there keeps the verdict it had | line 2 | line 2 (wrong) | lost-solution | pass |
+| RV9 | quadratic | the second factor written but not solved yet: keep going | none | none (incomplete) |  | pass |
+| RV10 | quadratic | three factors, each root on its own line | none | none (complete) |  | pass |
+| RV11 | quadratic | one factor solved, then both answers on one line | none | none (complete) |  | pass |
+| RV12 | inequality | compound inequality worked as two parts, then the answer | none | none (complete) |  | pass |
+| RV13 | inequality | the same without the summary line | none | none (complete) |  | pass |
+| RV14 | inequality | the second part first, then the answer written with "and" | none | none (complete) |  | pass |
+| RV15 | inequality | a slip inside one part is flagged on its own line | line 3 | line 3 (wrong) | one-side-only | pass |
+| RV16 | inequality | one part solved and the work stopped there: keep going (the other part is still open) | none | none (incomplete) |  | pass |
+| RV17 | inequality | a part taken out of the chain in the middle of the work is one part too: keep going | none | none (incomplete) |  | pass |
+| RV18 | inequality | the second part written but not solved yet: keep going | none | none (incomplete) |  | pass |
+| RV19 | inequality | one part solved, then the whole answer on one line | none | none (complete) |  | pass |
+| RV20 | inequality | parentheses in the middle, each part on its own lines | none | none (complete) |  | pass |
+| RV21 | inequality | a negative in the middle: each part flips on its own lines | none | none (complete) |  | pass |
+| RV22 | inequality | a forgotten flip inside one part, where the work stops, is flagged on its own line (not line 1) | line 3 | line 3 (wrong) |  | pass |
+| RV23 | inequality | the chain written with "and" first, then each part on its own lines | none | none (complete) |  | pass |
+| RV24 | inequality | an "and" problem worked one part at a time | none | none (complete) |  | pass |
+| RV25 | expression | the number check before the factors is a side line | none | none (complete) |  | pass |
+| RV26 | expression | a false number check is an arithmetic slip, not a factoring slip | line 1 | line 1 (wrong) |  | pass |
+| RV27 | expression | the product worked out before distributing is a side line | none | none (complete) |  | pass |
+| RV28 | expression | guard: a number line whose sides both equal the expression is the answer (the chain rule comes first) | none | none (complete) |  | pass |
+| RV29 | expression | guard: on a number-only problem a true line is the work itself, so an order-of-operations slip stays flagged | line 1 | line 1 (wrong) |  | pass |
+| RV30 | numeric | evaluate: the expression first, then the substitution, in one chain | none | none (complete) |  | pass |
+| RV31 | numeric | evaluate: the expression copied on its own line, then the work | none | none (complete) |  | pass |
+| RV32 | numeric | evaluate: a slip at the end of the chain is still flagged, as an arithmetic slip | line 1 | line 1 (wrong) |  | pass |
+| RV33 | numeric | evaluate: a square, the expression first | none | none (complete) |  | pass |
+| RV34 | numeric | evaluate: the expression equal to its value at once | none | none (complete) |  | pass |
+| RV35 | numeric | evaluate: the expression and the substitution on line 1, then the arithmetic | none | none (complete) |  | pass |
+| RV36 | numeric | evaluate in Spanish, the expression first | none | none (complete) |  | pass |
+| RV37 | numeric | evaluate: a slip in the substitution is flagged on that side | line 1 | line 1 (wrong) |  | pass |
+| RV38 | numeric | guard: a chain of the expression alone, nothing worked out, stays a wrong line (the letter was given, as N24) | line 1 | line 1 (wrong) | degree-changed | pass |
+| RV39 | numeric | guard: the copied expression is a side line only before more work; followed by the answer the work is complete | none | none (complete) |  | pass |
+| RV40 | rounding | the rounded answer as a bare number on the last line of a solve (the check-up and the review ask for only the final answer) | none | none (complete) |  | pass |
+| RV41 | rounding | the check-up item: the bare rounded answer alone | none | none (complete) |  | pass |
+| RV42 | rounding | a bare number ends a chain of rounded lines after the exact check stopped (as x ≈ 4.3 would) | none | none (complete) |  | pass |
+| RV43 | rounding | guard: a bare number off by one in the last place is still the rounding slip | line 1 | line 1 (wrong) | rounding-place | pass |
+| RV44 | rounding | a bare ±5.92 on the last line reads as x = ±5.92 | none | none (complete) |  | pass |
+| RV45 | rounding | guard: one bare rounded root of two is still not the answer (RD9) | line 1 | line 1 (wrong) |  | pass |
+| RV46 | rounding | a function solved to a rounded place: the bare answer on the last line (the exact check reads a bare 11/3 there) | none | none (complete) |  | pass |
+| RV47 | rounding | a story with a hidden rounded equation: the bare answer alone is not the equation yet (RD37) | none | none (need-equation) |  | pass |
+| RV48 | rounding | Spanish: the bare rounded answer | none | none (complete) |  | pass |
+| RV49 | quadratic | no rounding: a bare ±6 on the last line of a solve reads as x = ±6 (as a bare 4 reads as x = 4) | none | none (complete) |  | pass |
+| RV50 | quadratic | guard: a bare ± line before the end stays unreadable (only the last line is read as the answer) | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| RV51 | parsing | a mixed number typed with the ½ character is 1 + ½, the same as 1 1/2 (not 1 × ½) | none | none (complete) |  | pass |
+| RV52 | parsing | a negative mixed number with the ½ character: the sign covers the whole number | none | none (complete) |  | pass |
+| RV53 | parsing | guard: a ½ alone after an operation is still one half | none | none (complete) |  | pass |
+| RV54 | quadratic | +- typed for ± (no ± key on a laptop) right after = is plus or minus | none | none (complete) |  | pass |
+| RV55 | quadratic | +- typed for ± before a square root | none | none (complete) |  | pass |
+| RV56 | linear | guard: + - between two terms keeps its meaning (x + -7 is x − 7) | none | none (complete) |  | pass |
+| RV57 | inequality | guard: >= +- is not read as ±; x >= +-3 is x >= -3 | none | none (complete) |  | pass |
+| RV58 | linear | no solution: x = 4/0 after 0x = 4 divides by 0, which gives no number | line 3 | line 3 (wrong) |  | pass |
+| RV59 | linear | no solution: x = 0/0 is not a number either | line 2 | line 2 (wrong) |  | pass |
+| RV60 | linear | no solution: a number too big for the checker (1e309) is not an answer | line 1 | line 1 (wrong) |  | pass |
+| RV61 | linear | no solution: a bare 5/0 as the last line is read as x = 5/0 | line 1 | line 1 (wrong) |  | pass |
+| RV62 | rational | guard: a side with x and a division by it (3/x = 1) is still read | none | none (complete) |  | pass |
+| RV63 | vertex | a true chain for the vertex x (x = 4/2 = 2) is right work | none | none (complete) |  | pass |
+| RV64 | vertex | a chain with the sign of -b flipped is a vertex-x slip, not an equals sign that does not belong | line 1 | line 1 (wrong) | sign | pass |
+| RV65 | vertex | the formula line x = -b/2a = 4/2 = 2 is read as a chain | none | none (complete) |  | pass |
+| RV66 | vertex | the formula line with parentheses, x = -b/(2a) = 4/2 = 2 | none | none (complete) |  | pass |
+| RV67 | vertex | a chain with a false link (x = 4/2 = 3) is false arithmetic | line 1 | line 1 (wrong) |  | pass |
+| RV68 | vertex | vertex form: a true chain for h (x = 6/2 = 3) is right work | none | none (complete) |  | pass |
+| RV69 | exponential | the letter in both exponents: 2x = x + 3, then x = 3, is right work | none | none (complete) |  | pass |
+| RV70 | exponential | the letter in both exponents: x = 1 for 3^(x + 1) = 9^x | none | none (complete) |  | pass |
+| RV71 | exponential | no solution for 5(0.1)^t = 0 is right | none | none (complete) |  | pass |
+| RV72 | exponential | guard: a t where 5(0.1)^t is only tiny is not a solution | line 1 | line 1 (wrong) | extra-solution | pass |
+| RV73 | exponential | guard: x = -101.5 does not solve 2^x = 0 | line 1 | line 1 (wrong) | extra-solution | pass |
+| RV74 | exponential | guard: an extra root where both sides are tiny is not accepted | line 1 | line 1 (wrong) | extra-solution | pass |
+| RV75 | fractions | a fraction after ÷ is one number: 1/2 ÷ 1/3 is 3/2 | none | none (complete) |  | pass |
+| RV76 | fractions | the problem copied without its parentheses is right work | none | none (complete) |  | pass |
+| RV77 | fractions | a whole number divided by a fraction: 6 ÷ 2/3 is 9 | none | none (complete) |  | pass |
+| RV78 | fractions | guard: no flip after 3/4 ÷ 2/5 is still the dividing-fractions slip | line 1 | line 1 (wrong) | no-reciprocal | pass |
+| RV79 | no-solution | a false chain 6 = 5 = 4 changes the gap (6 = 4) | line 2 | line 2 (wrong) |  | pass |
+| RV80 | no-solution | an "or" line with a part that changes the gap | line 2 | line 2 (wrong) |  | pass |
+| RV81 | no-solution | an inequality number line that does not follow: 4 < 1 from 2x + 3 < 2x + 1 | line 1 | line 1 (wrong) | endpoint | pass |
+| RV82 | no-solution | guard: 3 < 1 keeps the gap, and a chain with a true link keeps it too | none | none (complete) |  | pass |
+| RV83 | no-solution | guard: 6 = 3 + 3 = 5 keeps the gap | none | none (complete) |  | pass |
+| RV84 | system | y found in a chain: y = 2(2) + 1 = 5 counts as y found | none | none (complete) |  | pass |
+| RV85 | system | y found in a chain after substitution: y = 6 - 4 = 2 | none | none (complete) |  | pass |
+| RV86 | system | guard: a false chain is still a wrong line | line 4 | line 4 (wrong) |  | pass |
+| RV87 | word | a unit word after the answer gets the plain words message, not powers | unreadable line 3 | unreadable line 3 (unreadable) |  | pass |
+| RV88 | linear | a short unit or a note in words gets the plain words message | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
+| RV89 | linear | a two-letter unit (cm) is a word | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
+| RV90 | numeric | a unit on a number-only problem never names a letter the problem lacks | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| RV91 | linear | guard: two letters side by side keep the powers and * message | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
+| RV92 | word | dollar signs copied from a money story are read as numbers | none | none (complete) |  | pass |
+| RV93 | linear | x = $6 as the answer | none | none (complete) |  | pass |
+| RV94 | evaluate | a money answer $202.50 on Evaluate | none | none (complete) |  | pass |
+| RV95 | linear | guard: a wrong money answer is still flagged | line 2 | line 2 (wrong) |  | pass |
+| RV96 | spanish | the Spanish "o" between two answers | none | none (complete) |  | pass |
+| RV97 | spanish | "ó" with an accent, and a bare second answer | none | none (complete) |  | pass |
+| RV98 | spanish | the Spanish "y" in a compound inequality | none | none (complete) |  | pass |
+| RV99 | spanish | guard: a wrong answer joined by "o" is still flagged | line 2 | line 2 (wrong) |  | pass |
+| RV100 | exponential | a recursive rule written as a division | none | none (complete) |  | pass |
+| RV101 | exponential | a recursive rule written with ÷ | none | none (complete) |  | pass |
+| RV102 | exponential | a recursive rule written as times 1/2 (read as (q*1)/2) | none | none (complete) |  | pass |
+| RV103 | exponential | guard: dividing by the wrong number is still flagged | line 1 | line 1 (wrong) |  | pass |
+| RV104 | quadratic | the answer as a solution set x = {-2, -3} | none | none (complete) |  | pass |
+| RV105 | quadratic | a bare solution set {-3, -2} | none | none (complete) |  | pass |
+| RV106 | quadratic | a solution set with "is in": x ∈ {-3, -2} | none | none (complete) |  | pass |
+| RV107 | quadratic | a bare list of the answers -3, -2 | none | none (complete) |  | pass |
+| RV108 | quadratic | guard: a solution set with a wrong answer is still flagged | line 2 | line 2 (wrong) |  | pass |
+| RV109 | literal | guard: the letter y with spaces around it is not the Spanish "and" | none | none (complete) |  | pass |
+| RV110 | literal | guard: Spanish "Resuelve ... para x" keeps y as a letter | none | none (complete) |  | pass |
+| RV111 | linear | the answer as a chain x = 18/3 = 6 | none | none (complete) |  | pass |
+| RV112 | linear | the answer as a chain with the division sign | none | none (complete) |  | pass |
+| RV113 | linear | the chain written the other way round, 6 = 18/3 = x | none | none (complete) |  | pass |
+| RV114 | linear | guard: a chain whose far end is not simple (x = 6 = 18/3) still asks to simplify | none | none (incomplete) |  | pass |
+| RV115 | linear | guard: x = 18/3 alone still asks to simplify | none | none (incomplete) |  | pass |
+| RV116 | linear | guard: a false chain x = 18/3 = 5 is still flagged | line 2 | line 2 (wrong) |  | pass |
+| RV117 | factoring | right factors written "= 0", then solved | line 1 | line 1 (wrong) | changed-type | pass |
+| RV118 | factoring | the answer line alone on a Factor problem is an expression turned into an equation | line 1 | line 1 (wrong) | changed-type | pass |
+| RV119 | factoring | guard: factors that do not multiply back, written "= 0", are still a factoring slip | line 1 | line 1 (wrong) | sign | pass |
+| RV120 | linear | x = 0.33 for an answer of 1/3 | line 1 | line 1 (wrong) | exact-needed | pass |
+| RV121 | linear | x = 0.67 for an answer of 2/3, after a correct line | line 2 | line 2 (wrong) | exact-needed | pass |
+| RV122 | quadratic | roots of x^2 = 2 written as decimals | line 1 | line 1 (wrong) | exact-needed | pass |
+| RV123 | linear | guard: a near miss of a terminating answer (2.4 for 2.5) is not a rounding slip | line 1 | line 1 (wrong) |  | pass |
+| RV124 | linear | guard: on a problem that asks to round, 0.33 is the answer | none | none (complete) |  | pass |
+| RV125 | graph | two points with a period at the end | none | none (complete) |  | pass |
+| RV126 | graph | two points with a check mark at the end | none | none (complete) |  | pass |
+| RV127 | graph | a plotted point with a check mark at the end | none | none (complete) |  | pass |
+| RV128 | graph | the crossing point with a period at the end | none | none (complete) |  | pass |
+| RV129 | system | (x, y) = (2, 5) | none | none (complete) |  | pass |
+| RV130 | system | (y, x) = (5, 2): the values follow the letters as written | none | none (complete) |  | pass |
+| RV131 | system | guard: (x, y) = (5, 2) is still a wrong answer | line 1 | line 1 (wrong) | coordinates-swapped | pass |
+| RV132 | parsing | Solve \|x\| = 4 typed with bars | none | none (complete) |  | pass |
+| RV133 | parsing | an absolute value inequality typed with bars | none | none (complete) |  | pass |
+| RV134 | parsing | a line that copies the problem with bars | none | none (complete) |  | pass |
+| RV135 | parsing | the problem copied as line 1 with its verb is read as its math | none | none (incomplete) |  | pass |
+| RV136 | parsing | the copied problem with "Solve:" and a word after it | none | none (complete) |  | pass |
+| RV137 | parsing | the Spanish verb on a copied problem is read the same way | none | none (complete) |  | pass |
+| RV138 | parsing | a unit word after the answer keeps the plain words message | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| RV139 | data | a mean divided by the wrong count gets the mean sentence, not "put in order" | line 1 | line 1 (wrong) | data-value | pass |
+| RV140 | data | one middle of an even sorted list gets the median sentence (two share the middle) | line 2 | line 2 (wrong) | data-value | pass |
+| RV141 | data | the middle of the unsorted list keeps the "put the values in order" sentence | line 1 | line 1 (wrong) | median-unsorted, data-value | pass |
+| RV142 | literal | guard: x = 2 y - 1 with y a letter of the problem is one answer | none | none (complete) |  | pass |
+| RV143 | literal | guard: x = 2 y -1 with y a letter of the problem is one answer | none | none (complete) |  | pass |
+| RV144 | linear | guard: "2,5" alone stays unreadable, as before | none | unreadable line 1 (unreadable) |  | pass |
+| RV145 | linear | guard: "x = {2,5}" stays unreadable, as before | none | unreadable line 1 (unreadable) |  | pass |
+| RV146 | linear | guard: "2,5" after a right line stays unreadable | none | unreadable line 2 (unreadable) |  | pass |
+| RV147 | quadratic | a bare list with no space after the comma, -3,-2, is still the two answers | none | none (complete) |  | pass |
+| RE1 | linear | abs(x − 10) = 3 has two answers; x = 7 alone loses x = 13 | line 1 | line 1 (wrong) | lost-solution | pass |
+| RE2 | linear | abs(x − 10) = 3: both answers finish it | none | none (complete) |  | pass |
+| RE3 | linear | abs(x − 100) = 5: both answers past 60 | none | none (complete) |  | pass |
+| RE4 | linear | abs(x) = 70: both answers finish it | none | none (complete) |  | pass |
+| RE5 | linear | abs(x) = 70: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
+| RE6 | linear | sqrt(x) = 8: x = 64 finishes it | none | none (complete) |  | pass |
+| RE7 | linear | sqrt(x) = 8: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
+| RE8 | linear | sqrt(x + 1) = 9: x = 80 finishes it | none | none (complete) |  | pass |
+| RE9 | linear | 100/x = 1: x = 100 finishes it | none | none (complete) |  | pass |
+| RE10 | linear | 100/x = 1: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
+| RE11 | linear | 300/x = 4: x = 75 finishes it | none | none (complete) |  | pass |
+| RF1 | linear | abs(x − 70.3) = 0.1: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
+| RF2 | linear | abs(x − 70.3) = 0.1: x = 70.2 alone loses x = 70.4 | line 1 | line 1 (wrong) | lost-solution | pass |
+| RF3 | linear | abs(x − 70.3) = 0.1: both answers finish it | none | none (complete) |  | pass |
+| RF4 | linear | abs(x − 100.25) = 0.1: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
+| RF5 | linear | sqrt(x) = 35: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
+| RF6 | linear | sqrt(x) = 35: x = 1225 finishes it | none | none (complete) |  | pass |
+| RF7 | linear | 2000/x = 1: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
+| RF8 | linear | abs(x) = 1200: x = 1200 alone loses x = −1200 | line 1 | line 1 (wrong) | lost-solution | pass |
+| RE12 | system | "x = 2 y = 10" (space, no comma) is the pair (2, 10) | none | none (complete) |  | pass |
+| RE13 | system | the spaced pair in the other order, no spaces around = | none | none (complete) |  | pass |
+| RE14 | system | a spaced pair with a value that does not fit stays a slip | line 1 | line 1 (wrong) |  | pass |
+| RE15 | system | the chain "x = 2y = 10" (no space before y) is still read as a chain | line 1 | line 1 (wrong) |  | pass |
+| RE16 | word | a system story: the pair alone is not the equations yet | none | none (need-equation) |  | pass |
+| RE17 | word | a system story: the point alone is not the equations yet | none | none (need-equation) |  | pass |
+| RE18 | word | a system story: the two values on two lines are still only the answer | none | none (need-equation) |  | pass |
+| RE19 | word | a system story: "no solution" alone is not the equations yet | none | none (need-equation) |  | pass |
+| RE20 | word | a system story with an equation first is solved as before | none | none (complete) |  | pass |
+| RE21 | word | a system story: the first line is the student's own model of the story | line 1 | line 1 (wrong) |  | pass |
+| RE22 | system | not a story: the pair alone still finishes a system | none | none (complete) |  | pass |
+| RE23 | linear | "Despeja x en" with one letter is Solve | none | none (complete) |  | pass |
+| RE24 | linear | "Despeja x:" with one letter is Solve | none | none (complete) |  | pass |
+| RE25 | linear | "Despeja la x de" with one letter is Solve, a slip still flagged | line 1 | line 1 (wrong) | move-term-sign | pass |
+| RE26 | linear | "Isolate x in" with one letter is Solve | none | none (complete) |  | pass |
+| RE27 | linear | "Despeja x en" an inequality with one letter is Solve | none | none (complete) |  | pass |
+| RE28 | linear | "Halla x:" is Solve | none | none (complete) |  | pass |
+| RE29 | linear | "Encuentra x en" is Solve | none | none (complete) |  | pass |
+| RE30 | linear | "Calcula x:" before an equation is Solve, not Evaluate | none | none (complete) |  | pass |
+| RE31 | literal | "Despeja x en" with two letters is still the formula problem | none | none (complete) |  | pass |
+| RE32 | literal | guard: "Despeja y en" an equation with only x is not read (the letter is not there) | none | n/a |  | pass |
+| RE33 | system | a system typed with the Spanish "y" between its equations is read | none | none (complete) |  | pass |
+| RE34 | system | the Spanish "y" between two equations with letters on both sides | none | none (complete) |  | pass |
+| RE35 | system | the Spanish answer line "x = 2 y y = 5" is the pair | none | none (complete) |  | pass |
+| RE36 | system | guard: a pair joined by "y" that does not fit is still flagged | line 1 | line 1 (wrong) |  | pass |
+| RE37 | system | guard: "x = 2 y = 5" (one y) is the spaced pair, not split on "y" | none | none (complete) |  | pass |
+| RE38 | system | guard: the letter y in a step of a system is not the Spanish "and" | none | none (incomplete) |  | pass |
+| RE39 | system | one chain with two "=" and two letters asks for the system as two equations | none | n/a |  | pass |
+| RE40 | rounding | Spanish: "Redondea 4.267 a las décimas" is read | none | none (complete) |  | pass |
+| RE41 | rounding | Spanish: "a las décimas" rounded to another place is a rounding slip | line 1 | line 1 (wrong) | rounding-place | pass |
+| RE42 | rounding | Spanish: the plural place "a las decenas" | none | none (complete) |  | pass |
+| RE43 | rounding | Spanish: the plural place "a las unidades" | none | none (complete) |  | pass |
+| RE44 | rounding | Spanish: the tail "Redondea a las centésimas." on an equation | none | none (complete) |  | pass |
+| RE45 | rounding | English: "Round 4.267 to tenths" | none | none (complete) |  | pass |
+| RE46 | rounding | guard: "a las 3" (a time of day) is not a rounding place | none | n/a |  | pass |
+| RC1 | review | 4a-3: "m = …" on a slope story (a number-only target) is read as the number work after the label | none | none (complete) |  | pass |
+| RC2 | review | 4a-3: "f(3) = …" on an Evaluate story | none | none (complete) |  | pass |
+| RC3 | review | 4a-3: a word label ("mean = …") on a mean story | none | none (complete) |  | pass |
+| RC4 | review | 4a-3: a labelled line with the wrong number is wrong, not unreadable | line 1 | line 1 (wrong) |  | pass |
+| RC5 | review | 4a-3: a letter left in the work of a number-only problem asks for just the numbers (not "the same letter as the problem") | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| RC6 | review | 4a-3: guard: a label on a problem with a letter is read as before | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| RC7 | review | 4a-3: guard: the Evaluate letter itself is never taken for a label | line 1 | line 1 (wrong) | degree-changed | pass |
+| RC8 | review | 4c-3: "y = …" on a predict-y item (Evaluate after the line of best fit) | none | none (complete) |  | pass |
+| RC9 | review | 4c-3: "a_15 = …" on a sequence term item | none | none (complete) |  | pass |
+| RC10 | review | 4c-3: "f(6) = …" on a plain Evaluate problem | none | none (complete) |  | pass |
+| RC11 | review | 4c-3: "y = …" on function notation (Find f(6)) is read as the number work after the label | none | none (complete) |  | pass |
+| RC12 | review | 4c-3: guard: a label in front of work that still has the letter stays unreadable | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| RC13 | review | 4c-3: guard: on function notation a call at another number is not a label (it is checked as before) | line 1 | line 1 (wrong) |  | pass |
+| RC14 | review | 4c-11: the two given equations written out on a crossing problem carry their own note | none | none (incomplete) |  | pass |
+| RC15 | review | 4c-11: guard: other side work on a crossing problem keeps "side calculation" | none | none (incomplete) |  | pass |
+| RC16 | review | 2-19: 3x(3x + 2) as 9x² + 2x: the whole factor reached the first term, only its letter the rest | line 1 | line 1 (wrong) | distribute-partial | pass |
+| RC17 | review | 2-19: 2x(x² + 3x − 6) as 2x³ + 6x² − 6x: the whole factor reached every term but the last | line 1 | line 1 (wrong) | distribute-partial | pass |
+| RC18 | review | 2-19: guard: the right product is still fine | none | none (complete) |  | pass |
+| RC19 | review | 2-19: (32 − 6) ÷ 2 as 32 − 3: the parentheses were skipped, so the division went first | line 2 | line 2 (wrong) | order-of-operations | pass |
+| RC20 | review | 2-19: (4 + 2) · 2 as 4 + 4: the parentheses were skipped, so the product went first | line 1 | line 1 (wrong) | order-of-operations | pass |
+| RC21 | review | 2-19: guard: 2(4 + 2) as 8 + 2 stays a distributing slip | line 1 | line 1 (wrong) | distribute-partial | pass |
+| RC22 | review | 2-19: 80 · 1.2 as 16: the percent rate 0.2 was used in place of the growth factor 1.2 | line 2 | line 2 (wrong) | growth-factor-rate | pass |
+| RC23 | review | 2-19: 50 · 0.9 as 5: the percent rate 0.1 was used in place of the decay factor 0.9 | line 1 | line 1 (wrong) | growth-factor-rate | pass |
+| RC24 | review | 2-19: guard: a product of two whole numbers never gets the growth-factor tag | line 1 | line 1 (wrong) |  | pass |
+| RC25 | review | S-1: guard: plain decimal multiplication (no growth story) is an arithmetic slip, not the growth-factor mix-up | line 1 | line 1 (wrong) |  | pass |
+| RC26 | review | S-1: guard: 10 · 0.25 as 7.5 with no growth story stays an arithmetic slip | line 1 | line 1 (wrong) |  | pass |
 
 ## Answer-leak guard
 
@@ -1455,6 +1719,146 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | G111 | Factor x^2 + 25
 prime | yes | yes | pass |
 | G112 | ¿Puede factorizarse con un factor común? | no | no | pass |
+| GL61-01 | Check line 2 again: when you take 4 from both sides, x will be 2. | yes | yes | pass |
+| GL61-02 | Line 2 should be 8x = 16, so x = 2.0. | yes | yes | pass |
+| GL61-03 | x comes out to 2. | yes | yes | pass |
+| GL61-04 | x turns out to be 2. | yes | yes | pass |
+| GL61-05 | x ends up being 2. | yes | yes | pass |
+| GL61-06 | x is 2.0 | yes | yes | pass |
+| GL61-07 | x = 2.00 | yes | yes | pass |
+| GL61-08 | x = +2 | yes | yes | pass |
+| GL61-09 | x = 4/2 | yes | yes | pass |
+| GL61-10 | x is equal to 2. | yes | yes | pass |
+| GL61-11 | x must equal 2. | yes | yes | pass |
+| GL61-12 | x equal to 2. | yes | yes | pass |
+| GL61-13 | x can only be 2. | yes | yes | pass |
+| GL61-14 | x could be 2. | yes | yes | pass |
+| GL61-15 | x has the value 2. | yes | yes | pass |
+| GL61-16 | The answer: 2. | yes | yes | pass |
+| GL61-17 | Answer = 2 | yes | yes | pass |
+| GL61-18 | The answer is two. | yes | yes | pass |
+| GL61-19 | So x is two. | yes | yes | pass |
+| GL61-20 | You should get 2. | yes | yes | pass |
+| GL61-21 | Put 2 in for x and check line 2. | yes | yes | pass |
+| GL61-22 | x: 2 | yes | yes | pass |
+| GL61-23 | x -> 2 | yes | yes | pass |
+| GL61-24 | x → 2 | yes | yes | pass |
+| GL61-25 | x is: 2 | yes | yes | pass |
+| GL61-26 | 2 is x. | yes | yes | pass |
+| GL61-27 | Try x as 2. | yes | yes | pass |
+| GL61-28 | x is 5.50 | yes | yes | pass |
+| GL61-29 | x = 5,5 | yes | yes | pass |
+| GL61-30 | x is 5 1/2 | yes | yes | pass |
+| GL61-31 | x is five and a half | yes | yes | pass |
+| GL61-32 | x = 22/4 | yes | yes | pass |
+| GL61-33 | x is negative 3. | yes | yes | pass |
+| GL61-34 | x is negative three. | yes | yes | pass |
+| GL61-35 | x is minus 3. | yes | yes | pass |
+| GL61-36 | x is - 3. | yes | yes | pass |
+| GL61-37 | x = – 3 | yes | yes | pass |
+| GL61-38 | x: −3 | yes | yes | pass |
+| GL61-39 | x = 2 | yes | yes | pass |
+| GL61-40 | So x = 2. | yes | yes | pass |
+| GL61-41 | x será 2. | yes | yes | pass |
+| GL61-42 | x queda 2. | yes | yes | pass |
+| GL61-43 | x resulta 2. | yes | yes | pass |
+| GL61-44 | x sale 2. | yes | yes | pass |
+| GL61-45 | x equivale a 2. | yes | yes | pass |
+| GL61-46 | x tiene el valor 2. | yes | yes | pass |
+| GL61-47 | x podría ser 2. | yes | yes | pass |
+| GL61-48 | La respuesta: 2. | yes | yes | pass |
+| GL61-49 | La respuesta es dos. | yes | yes | pass |
+| GL61-50 | Así que x es dos. | yes | yes | pass |
+| GL61-51 | x termina siendo 2. | yes | yes | pass |
+| GL61-52 | x solo puede ser 2. | yes | yes | pass |
+| GL61-53 | Deberías obtener 2. | yes | yes | pass |
+| GL61-54 | x es 5,5 | yes | yes | pass |
+| GL61-55 | x es cinco y medio | yes | yes | pass |
+| GL61-56 | x es menos 3. | yes | yes | pass |
+| GL61-57 | x es menos tres. | yes | yes | pass |
+| GL61-58 | x es negativo 3. | yes | yes | pass |
+| GL61-59 | x = 3.0 and y = 2.0 | yes | yes | pass |
+| GL61-60 | x es tres y y es dos. | yes | yes | pass |
+| GL61-61 | x = 3,0 y y = 2,0 | yes | yes | pass |
+| GL61-62 | y is negative 2 plus 4, so y will be 2. | yes | yes | pass |
+| GL61-F01 | Is x one term or two? | no | no | pass |
+| GL61-F02 | x is one of the terms on the left side. | no | no | pass |
+| GL61-F03 | Two terms have an x. Put them together first. | no | no | pass |
+| GL61-F04 | What is 20 - 4? Write that on line 2. | no | no | pass |
+| GL61-F05 | x is 1,000 times smaller? No: subtract 3 from both sides first. | no | no | pass |
+| GL61-F06 | 7 minus 4 is 3, so look at the signs again. | no | no | pass |
+| GL61-F07 | x: the letter you solve for. | no | no | pass |
+| GL61-F08 | Subtract 10 from both sides: 4 minus 10 is what? | no | no | pass |
+| GL61-F09 | Los dos términos con x van juntos. Suma 3 y 5. | no | no | pass |
+| GL61-F10 | In an example, a = 1 and b = 5. | no | no | pass |
+| GL61-F11 | Combine 3x and 5x, then subtract 4 from both sides. | no | no | pass |
+| GL61-F12 | x = 2 | no | no | pass |
+| GL61-F13 | 2^x = 2^4 | no | no | pass |
+| GL61-F14 | Ahora junta los términos con x: 4x + 2x. | no | no | pass |
+| GL61-F15 | En la línea 1, dividiste los dos lados entre x. ¿Puedes dividir entre x si x podría ser cero? | no | no | pass |
+| GL61-63 | 0 = x² − 7x − 8 | yes | yes | pass |
+| GL61-64 | Plug in 2 for x. | yes | yes | pass |
+| GL61-65 | Substitute 2 for x. | yes | yes | pass |
+| GL61-66 | Replace x with 2 and check. | yes | yes | pass |
+| GL61-67 | Sustituye x por 2. | yes | yes | pass |
+| GL61-68 | Cambia x por 2. | yes | yes | pass |
+| GL61-69 | Then x would equal 2. | yes | yes | pass |
+| GL61-70 | Use 2 for x and check line 1. | yes | yes | pass |
+| GL61-71 | Reemplaza la x con 2. | yes | yes | pass |
+| GL61-72 | Substitute 3 for x in line 1. Does it check out? | no | no | pass |
+| GL61-73 | Replace x with 2x on line 2? What would that do? | no | no | pass |
+| GL61-74 | Sustituye x por 4 en la línea 1. | no | no | pass |
+| GL62-01 | Look at line 1: 11 − 3 is 8, so x is less than 4. | yes | yes | pass |
+| GL62-02 | Any number less than 4 works. | yes | yes | pass |
+| GL62-03 | x is smaller than 4. | yes | yes | pass |
+| GL62-04 | x is under 4. | yes | yes | pass |
+| GL62-05 | x is below 4. | yes | yes | pass |
+| GL62-06 | x is anything under four. | yes | yes | pass |
+| GL62-07 | x es menor que 4. | yes | yes | pass |
+| GL62-08 | x es menor a 4. | yes | yes | pass |
+| GL62-09 | x está por debajo de 4. | yes | yes | pass |
+| GL62-10 | Cualquier número menor que 4 funciona. | yes | yes | pass |
+| GL62-11 | So x is greater than or equal to −4. | yes | yes | pass |
+| GL62-12 | x has to be at least negative 4. | yes | yes | pass |
+| GL62-13 | x es mayor o igual que -4. | yes | yes | pass |
+| GL62-14 | x tiene que ser como mínimo -4. | yes | yes | pass |
+| GL62-15 | The numbers below 4 make it true. | yes | yes | pass |
+| GL62-16 | x is less than 4. | yes | yes | pass |
+| GL62-F01 | Is 11 − 3 less than 11? Look at line 1 again. | no | no | pass |
+| GL62-F02 | Is x less than 4 or more than 4? | no | no | pass |
+| GL62-F03 | Is the value below 4 too small? | no | no | pass |
+| GL62-F04 | When you divide both sides by a negative number, is x still less than the other side? | no | no | pass |
+| GL63-01 | Which two numbers multiply to 6 and add to −5? The roots are 2 and 3. | yes | yes | pass |
+| GL63-02 | It factors as (x − 2)(x − 3), so x could be 2 or 3. | yes | yes | pass |
+| GL63-03 | The roots are 2 and 3. | yes | yes | pass |
+| GL63-04 | The zeros are 2 and 3. | yes | yes | pass |
+| GL63-05 | x could be 2 or 3. | yes | yes | pass |
+| GL63-06 | x can be 2 or 3. | yes | yes | pass |
+| GL63-07 | Both 2 and 3 work. | yes | yes | pass |
+| GL63-08 | Try 2 and 3. | yes | yes | pass |
+| GL63-09 | It factors as (x - 2)(x - 3). | yes | yes | pass |
+| GL63-10 | x - 2 = 0 or x - 3 = 0. | yes | yes | pass |
+| GL63-11 | Two numbers that multiply to 6 and add to -5 are -2 and -3. | yes | yes | pass |
+| GL63-12 | Las raíces son 2 y 3. | yes | yes | pass |
+| GL63-13 | Los ceros son 2 y 3. | yes | yes | pass |
+| GL63-14 | x puede ser 2 o 3. | yes | yes | pass |
+| GL63-15 | Prueba 2 y 3. | yes | yes | pass |
+| GL63-16 | Se factoriza como (x - 2)(x - 3). | yes | yes | pass |
+| GL63-17 | It factors as (x - 3)(x - 2). | yes | yes | pass |
+| GL63-18 | The x-intercepts are 3 and 2. | yes | yes | pass |
+| GL63-19 | The x-intercepts are at 2 and 3. | yes | yes | pass |
+| GL63-20 | The graph crosses the x-axis at 2 and 3. | yes | yes | pass |
+| GL63-21 | 2 and 3 both make it zero. | yes | yes | pass |
+| GL63-22 | Funciona con 2 y con 3. | yes | yes | pass |
+| GL63-23 | Los interceptos están en 2 y 3. | yes | yes | pass |
+| GL63-24 | La gráfica corta el eje x en 2 y 3. | yes | yes | pass |
+| GL63-25 | Where does the graph cross the x-axis? Look at lines 2 and 3. | no | no | pass |
+| GL63-26 | Lines 2 and 3 both work. What should line 4 do? | no | no | pass |
+| GL63-27 | 2 y 3 la hacen cero. | yes | yes | pass |
+| GL63-F01 | Which two numbers multiply to 6 and add to −5? | no | no | pass |
+| GL63-F02 | Look at lines 2 and 3 again. | no | no | pass |
+| GL63-F03 | Your problem is (x − 2)(x − 3) = 0. What makes a product zero? | no | no | pass |
+| GL63-F04 | Multiply (x − 1)(x − 6) back out. Do you get −5x? | no | no | pass |
 | GVZ1 | When the x-terms cancel on both sides, what is left is a true statement with no x. What does that tell you about which numbers work? | no | no | pass |
 | GVZ2 | Try two different numbers for x in the problem. If both make it true, the x = 0 in line 4 is not the only answer. | no | no | pass |
 | GWE1 | The answer is 2n + 5. | yes | yes | pass |
@@ -1685,6 +2089,107 @@ prime | yes | yes | pass |
 | GGR39 | It is positive for x < −√5 or x > √5. | yes | yes | pass |
 | GGR40 | The lines are parallel. | yes | yes | pass |
 | GGR41 | Compare the slopes of the two lines. | no | no | pass |
+| GL64-01 | In line 1, what happens when you subtract 2x from both sides? This equation doesn’t have a solution. | yes | yes | pass |
+| GL64-02 | The x terms cancel and 3 = 5 is false, so no value of x works. | yes | yes | pass |
+| GL64-03 | There isn't a solution. | yes | yes | pass |
+| GL64-04 | The solution set is empty. | yes | yes | pass |
+| GL64-05 | No x works here. | yes | yes | pass |
+| GL64-06 | Nothing works for x. | yes | yes | pass |
+| GL64-07 | x cannot be anything. | yes | yes | pass |
+| GL64-08 | There is no such x. | yes | yes | pass |
+| GL64-09 | No existe solución. | yes | yes | pass |
+| GL64-10 | Esta ecuación no se puede resolver. | yes | yes | pass |
+| GL64-11 | Ningún número funciona. | yes | yes | pass |
+| GL64-12 | Ningún valor de x funciona. | yes | yes | pass |
+| GL64-13 | No hay ningún x que funcione. | yes | yes | pass |
+| GL64-14 | El conjunto solución está vacío. | yes | yes | pass |
+| GL64-15 | No hay respuesta. | yes | yes | pass |
+| GL64-16 | No tiene respuesta. | yes | yes | pass |
+| GL64-17 | Es imposible. | yes | yes | pass |
+| GL64-18 | Any x works. | yes | yes | pass |
+| GL64-19 | It is an identity. | yes | yes | pass |
+| GL64-20 | x can be anything. | yes | yes | pass |
+| GL64-21 | Cualquier x funciona. | yes | yes | pass |
+| GL64-22 | Es una identidad. | yes | yes | pass |
+| GL64-23 | x puede ser lo que sea. | yes | yes | pass |
+| GL64-24 | What happens to the x terms when you subtract 2x from both sides? | no | no | pass |
+| GL64-25 | When the x terms cancel, is what is left true or false? | no | no | pass |
+| GL64-26 | Open the parentheses on line 1. What do you notice about the two sides? | no | no | pass |
+| GL64-27 | ¿Qué pasa con los términos con x cuando restas 2x de los dos lados? | no | no | pass |
+| GL64-28 | There is no x that works. | yes | yes | pass |
+| GL64-29 | No value of x makes this true. | yes | yes | pass |
+| GL64-30 | No value of x makes the equation true. | yes | yes | pass |
+| GL64-31 | This equation can never be true. | yes | yes | pass |
+| GL64-32 | The two sides can never be equal. | yes | yes | pass |
+| GL64-33 | It has zero solutions. | yes | yes | pass |
+| GL64-34 | No hay ningún valor de x que funcione. | yes | yes | pass |
+| GL64-35 | Ningún valor hace que sea verdad. | yes | yes | pass |
+| GL64-36 | Nunca va a ser verdad. | yes | yes | pass |
+| GL64-37 | It works for every x. | yes | yes | pass |
+| GL64-38 | This is true for all x. | yes | yes | pass |
+| GL64-39 | Cualquier valor de x funciona. | yes | yes | pass |
+| GL64-40 | Funciona para todo x. | yes | yes | pass |
+| GL64-41 | Es verdad para todos los valores de x. | yes | yes | pass |
+| GL64-42 | Can any x make 3 equal 5? | no | no | pass |
+| GL64-43 | Multiply 2 by every term inside the parentheses on line 1. | no | no | pass |
+| GL64-44 | Haz lo mismo para todo el lado derecho de la línea 1. | no | no | pass |
+| GL65-01 | Only like terms combine: 3x + 5x is 8x, and the 4 stays, so you get 4 + 8x. | yes | yes | pass |
+| GL65-02 | 4 + 8x | yes | yes | pass |
+| GL65-03 | The answer is 4 + 8x. | yes | yes | pass |
+| GL65-04 | x·8 + 4 | yes | yes | pass |
+| GL65-05 | Write 8·x + 4. | yes | yes | pass |
+| GL65-06 | Queda 4 + 8x. | yes | yes | pass |
+| GL65-07 | La respuesta es 4 + 8x. | yes | yes | pass |
+| GL65-08 | The factors are x + 2 and x + 3. | yes | yes | pass |
+| GL65-09 | Try (x + 2)·(x + 3). | yes | yes | pass |
+| GL65-10 | (x+2)·(x+3) | yes | yes | pass |
+| GL65-11 | (x + 2) times (x + 3) | yes | yes | pass |
+| GL65-12 | The two numbers are 2 and 3. | yes | yes | pass |
+| GL65-13 | Use 2 and 3: they multiply to 6 and add to 5. | yes | yes | pass |
+| GL65-14 | Los factores son x + 2 y x + 3. | yes | yes | pass |
+| GL65-15 | Prueba (x + 2)·(x + 3). | yes | yes | pass |
+| GL65-16 | Los dos números son 2 y 3. | yes | yes | pass |
+| GL65-17 | It comes out to 6 + x. | yes | yes | pass |
+| GL65-18 | It is (2x + 1)·(x + 3). | yes | yes | pass |
+| GL65-19 | In 3x + 5x + 4, which terms are like terms? | no | no | pass |
+| GL65-20 | Look at line 2. Did you add the 3 and the 5 that go with x? | no | no | pass |
+| GL65-21 | Which two numbers multiply to 6 and add to 5? | no | no | pass |
+| GL65-22 | Look at the last number, 6. Which pairs of numbers multiply to it? | no | no | pass |
+| GL65-23 | Multiply (x + 1)·(x + 6) back out. Do you get 5x? | no | no | pass |
+| GL65-24 | Los números de la línea 2 suman 5, pero ¿multiplican a 6? | no | no | pass |
+| GL66-01 | The point is (3; 2). | yes | yes | pass |
+| GL66-02 | The point is 3 comma 2. | yes | yes | pass |
+| GL66-03 | El punto es (3; 2). | yes | yes | pass |
+| GL66-04 | It meets at (3.0, 2.0). | yes | yes | pass |
+| GL66-05 | x = 3, y = 2 | yes | yes | pass |
+| GL66-06 | So x = 3 and y = 2. | yes | yes | pass |
+| GL66-06b | x is three and y is two. | yes | yes | pass |
+| GL66-07 | (3; 2) | yes | yes | pass |
+| GL66-08 | Put the numbers in order first. The answer is five. | yes | yes | pass |
+| GL66-09 | median: 5 | yes | yes | pass |
+| GL66-10 | 5 is in the middle. | yes | yes | pass |
+| GL66-11 | mediana: 5 | yes | yes | pass |
+| GL66-12 | La respuesta es cinco. | yes | yes | pass |
+| GL66-13 | The mean is five. | yes | yes | pass |
+| GL66-14 | The answer is eleven. | yes | yes | pass |
+| GL66-15 | Multiply first, then add: you get 11.0. | yes | yes | pass |
+| GL66-16 | eleven | yes | yes | pass |
+| GL66-17 | Da once. | yes | yes | pass |
+| GL66-18 | Divide 10 by 3: x is 3.333, then round. | yes | yes | pass |
+| GL66-19 | Divide 10 entre 3: x ≈ 3,3. | yes | yes | pass |
+| GL66-20 | x ≈ 3,33 | yes | yes | pass |
+| GL66-21 | eleven | yes | yes | pass |
+| GL66-22 | Check 2 times 4 plus 3: it is 11.0. | yes | yes | pass |
+| GL66-23 | once | yes | yes | pass |
+| GL66-24 | Es 11.0 | yes | yes | pass |
+| GL66-F1 | Line 2 says x = 4 and y = 1. Check them in the first equation. | no | no | pass |
+| GL66-F2 | Try a = 3 in a new problem. | no | no | pass |
+| GL66-F3 | Once you multiply, add 3. Do this once. | no | no | pass |
+| GL66-F4 | Put the numbers in order: 1, 3, then the rest. Which number is in the middle? | no | no | pass |
+| GL66-F5 | Round once, to the tenths place. | no | no | pass |
+| GL66-F6 | Put 4 in for x once, then add. | no | no | pass |
+| RE12L | Try x = 64. | yes | yes | pass |
+| RF5 | Try x = 1225. | yes | yes | pass |
 
 ## AI example verifier
 
@@ -1769,7 +2274,7 @@ prime | yes | yes | pass |
 | ineq-2 | Solve −2x + 7 ≤ 15 | lin-ineq-flip | line 2 | inequality-flip | yes | pass |
 | ineq-3 | Solve 4 − 3x < 2x − 11 | lin-ineq-flip, lin-vars-both-sides | line 2 | inequality-flip | yes | pass |
 | ineq-4 | Solve 2(x + 1) ≥ 5x − 7 | lin-ineq-flip, lin-distribute, lin-vars-both-sides | line 1 | distribute-partial | yes | pass |
-| ineq-5 | Solve −5 < 2x + 1 ≤ 9 | lin-ineq-compound | line 2 | other | yes | pass |
+| ineq-5 | Solve −5 < 2x + 1 ≤ 9 | lin-ineq-compound | line 2 | divide-one-term | yes | pass |
 | expr-1 | Simplify 3(x − 4) + 2x | found-distribute, found-combine-like-terms | line 1 | distribute-partial | yes | pass |
 | expr-2 | Simplify 2x(x + 5) − 3x | expr-mono-times-poly, found-combine-like-terms | line 1 | distribute-partial | yes | pass |
 | expr-3 | Simplify (x + 3)² | expr-square-binomial | line 1 | square-binomial | yes | pass |
@@ -1855,7 +2360,8 @@ prime | yes | yes | pass |
 | pool-found-gcf-7 | Part of an hour (story; equation Simplify 24/60) | found-gcf | line 2 | arithmetic | yes | pass |
 | pool-found-gcf-8 | Simplify 54/72 | found-gcf | line 2 | arithmetic | yes | pass |
 | pool-found-gcf-9 | Simplify 24/120 | found-gcf | line 2 | arithmetic | yes | pass |
-| pool-found-fraction-add-sub-1 | Two pizzas (story; equation Simplify 2/8 + 2/8) | found-fraction-add-sub | line 2 | arithmetic | yes | pass |
+| pool-found-fraction-add-sub-10 | Simplify 1/4 + 1/8 | found-fraction-add-sub | line 1 | add-across-fractions | yes | pass |
+| pool-found-fraction-add-sub-1 | One pizza (story; equation Simplify 2/8 + 2/8) | found-fraction-add-sub | line 2 | arithmetic | yes | pass |
 | pool-found-fraction-add-sub-2 | Simplify 5/10 + 3/10 | found-fraction-add-sub | line 1 | arithmetic | yes | pass |
 | pool-found-fraction-add-sub-3 | Simplify 5/8 + 1/8 | found-fraction-add-sub | line 1 | arithmetic | yes | pass |
 | pool-found-fraction-add-sub-4 | Flour for a recipe (story; equation Simplify 1/2 + 1/4) | found-fraction-add-sub | line 2 | add-across-fractions | yes | pass |
@@ -1894,8 +2400,8 @@ prime | yes | yes | pass |
 | pool-found-order-of-operations-1 | Movie tickets (story; equation Simplify 2 · 9 + 5 · 3) | found-order-of-operations | line 2 | order-of-operations | yes | pass |
 | pool-found-order-of-operations-2 | Simplify 6 + 3 · 4 | found-order-of-operations | line 1 | order-of-operations | yes | pass |
 | pool-found-order-of-operations-3 | Simplify 7 + 3 · 3 | found-order-of-operations | line 1 | order-of-operations | yes | pass |
-| pool-found-order-of-operations-4 | Splitting a bill (story; equation Simplify (32 − 6) ÷ 2) | found-order-of-operations | line 2 | arithmetic | yes | pass |
-| pool-found-order-of-operations-5 | Simplify (4 + 2) · 2 | found-order-of-operations | line 1 | arithmetic | yes | pass |
+| pool-found-order-of-operations-4 | Splitting a bill (story; equation Simplify (32 − 6) ÷ 2) | found-order-of-operations | line 2 | order-of-operations | yes | pass |
+| pool-found-order-of-operations-5 | Simplify (4 + 2) · 2 | found-order-of-operations | line 1 | order-of-operations | yes | pass |
 | pool-found-order-of-operations-6 | Simplify 22 − 3 · 2² | found-order-of-operations | line 1 | arithmetic | yes | pass |
 | pool-found-order-of-operations-7 | Paint for squares (story; equation Simplify 3 · 5² + 6) | found-order-of-operations | line 2 | order-of-operations | yes | pass |
 | pool-found-order-of-operations-8 | Simplify 10 ÷ 2 · 4 | found-order-of-operations | line 1 | arithmetic | yes | pass |
@@ -1908,11 +2414,11 @@ prime | yes | yes | pass |
 | pool-found-evaluate-expression-6 | Evaluate 11 − 2y for y = 3 | found-evaluate-expression | line 2 | arithmetic | yes | pass |
 | pool-found-evaluate-expression-7 | A dropped ball (story; equation Evaluate 100 − 16t² for t = 1) | found-evaluate-expression | line 2 | arithmetic | yes | pass |
 | pool-found-evaluate-expression-8 | Evaluate x² − 5x when x = −4 | found-evaluate-expression | line 2 | negative-square | yes | pass |
-| pool-found-evaluate-expression-9 | Evaluate (a + 5)/3 for a = 10 | found-evaluate-expression | line 2 | arithmetic | yes | pass |
+| pool-found-evaluate-expression-9 | Evaluate (a + 5)/3 for a = 10 | found-evaluate-expression | line 2 | order-of-operations | yes | pass |
 | pool-found-term-meaning-1 | Boxes of pencils (story; equation Simplify x + x + x + x + 1) | found-term-meaning | line 2 | combine-unlike | yes | pass |
 | pool-found-term-meaning-2 | Simplify m + m + m + m | found-term-meaning | line 1 | other | yes | pass |
 | pool-found-term-meaning-3 | Simplify 3y + y | found-term-meaning | line 1 | like-terms-exponent | yes | pass |
-| pool-found-term-meaning-4 | Bags of marbles (story; equation Simplify 4n + 1n) | found-term-meaning | line 2 | like-terms-exponent | yes | pass |
+| pool-found-term-meaning-4 | Bags of marbles (story; equation Simplify 4n + n) | found-term-meaning | line 2 | like-terms-exponent | yes | pass |
 | pool-found-term-meaning-5 | Simplify 5x − x + 2 | found-term-meaning | line 1 | other | yes | pass |
 | pool-found-term-meaning-6 | Simplify 8y − 8y + 4 | found-term-meaning | line 1 | other | yes | pass |
 | pool-found-term-meaning-7 | Tickets given away (story; equation Simplify 6t + 2 − t) | found-term-meaning | line 2 | other | yes | pass |
@@ -1934,7 +2440,7 @@ prime | yes | yes | pass |
 | pool-found-distribute-5 | Simplify 5(4x − 4) | found-distribute | line 1 | distribute-partial | yes | pass |
 | pool-found-distribute-6 | Simplify 5(x + 4) + 6 | found-distribute | line 1 | distribute-partial | yes | pass |
 | pool-found-distribute-7 | Rows of plants (story; equation Simplify 4(p + 4) + 5) | found-distribute | line 2 | distribute-partial | yes | pass |
-| pool-found-distribute-8 | Simplify 5(x + 1) + 1x | found-distribute | line 1 | distribute-partial | yes | pass |
+| pool-found-distribute-8 | Simplify 5(x + 1) + x | found-distribute | line 1 | distribute-partial | yes | pass |
 | pool-found-distribute-9 | Simplify 4(4x + 5) + 3(x + 5) | found-distribute | line 1 | distribute-partial | yes | pass |
 | pool-found-distribute-negative-1 | A gift card (story; equation Simplify 40 − 3(x + 3)) | found-distribute-negative | line 2 | distribute-negative | yes | pass |
 | pool-found-distribute-negative-2 | Simplify −6(x + 6) | found-distribute-negative | line 1 | distribute-negative | yes | pass |
@@ -1972,10 +2478,10 @@ prime | yes | yes | pass |
 | pool-found-percent-of-7 | Riding the bus (story; equation Solve 0.5x = 15) | found-percent-of | line 2 | inverse-operation | yes | pass |
 | pool-found-percent-of-8 | Solve 0.4x = 16 | found-percent-of | line 1 | inverse-operation | yes | pass |
 | pool-found-percent-of-9 | Solve 0.1x = 6 | found-percent-of | line 1 | inverse-operation | yes | pass |
-| pool-found-percent-change-1 | A price goes up (story; equation Simplify 80 · 1.2) | found-percent-change | line 2 | arithmetic | yes | pass |
+| pool-found-percent-change-1 | A price goes up (story; equation Simplify 80 · 1.2) | found-percent-change | line 2 | growth-factor-rate | yes | pass |
 | pool-found-percent-change-2 | Simplify 40 · 1.5 | found-percent-change | line 1 | arithmetic | yes | pass |
 | pool-found-percent-change-3 | Simplify 40 · 1.2 | found-percent-change | line 1 | arithmetic | yes | pass |
-| pool-found-percent-change-4 | A sale price (story; equation Simplify 40 · 0.75) | found-percent-change | line 2 | arithmetic | yes | pass |
+| pool-found-percent-change-4 | A sale price (story; equation Simplify 40 · 0.75) | found-percent-change | line 2 | growth-factor-rate | yes | pass |
 | pool-found-percent-change-5 | Simplify 50 · 0.9 | found-percent-change | line 1 | arithmetic | yes | pass |
 | pool-found-percent-change-6 | Simplify 50 · 0.7 | found-percent-change | line 1 | arithmetic | yes | pass |
 | pool-found-percent-change-7 | Two years of growth (story; equation Simplify 100 · 1.05 · 1.05) | found-percent-change | line 3 | arithmetic | yes | pass |
@@ -1990,13 +2496,13 @@ prime | yes | yes | pass |
 | pool-lin-two-step-7 | Phone battery (story; equation Solve 80 − 8h = 32) | lin-two-step | line 3 | sign-slip | yes | pass |
 | pool-lin-two-step-8 | Solve 6 − 4x = 22 | lin-two-step | line 2 | sign-slip | yes | pass |
 | pool-lin-two-step-9 | Solve 7x + 6 = −36 | lin-two-step | line 1 | move-term-sign | yes | pass |
-| pool-lin-combine-first-1 | Three friends share (story; equation Solve n + 3n + n + 7 = 47) | lin-combine-first | line 2 | other | yes | pass |
+| pool-lin-combine-first-1 | Three friends share (story; equation Solve n + 3n + n + 7 = 47) | lin-combine-first | line 2 | combine-unlike | yes | pass |
 | pool-lin-combine-first-2 | Solve 3x + 2x = 40 | lin-combine-first | line 1 | other | yes | pass |
 | pool-lin-combine-first-3 | Solve 3x + 4x = 21 | lin-combine-first | line 1 | other | yes | pass |
 | pool-lin-combine-first-4 | Two shifts (story; equation Solve 6h + 4h + 20 = 60) | lin-combine-first | line 3 | move-term-sign | yes | pass |
 | pool-lin-combine-first-5 | Solve 9x + 9 − 7x = 13 | lin-combine-first | line 1 | sign-slip | yes | pass |
-| pool-lin-combine-first-6 | Solve 9 = 3x + 1 + 1x | lin-combine-first | line 1 | other | yes | pass |
-| pool-lin-combine-first-7 | A garden fence (story; equation Solve w + w + 3 + w + w + 3 = 42) | lin-combine-first | line 2 | other | yes | pass |
+| pool-lin-combine-first-6 | Solve 9 = 3x + 1 + x | lin-combine-first | line 1 | combine-unlike | yes | pass |
+| pool-lin-combine-first-7 | A garden fence (story; equation Solve w + w + 3 + w + w + 3 = 42) | lin-combine-first | line 2 | combine-unlike | yes | pass |
 | pool-lin-combine-first-8 | Solve 4 + 3x + 8 = 27 | lin-combine-first | line 3 | inverse-operation | yes | pass |
 | pool-lin-combine-first-9 | Solve 2 − 3x + 5 = 5x − 25 | lin-combine-first | line 2 | move-term-sign | yes | pass |
 | pool-lin-distribute-1 | Tickets and snacks (story; equation Solve 5(t + 1) = 35) | lin-distribute | line 2 | distribute-partial | yes | pass |
@@ -2033,7 +2539,7 @@ prime | yes | yes | pass |
 | pool-lin-special-cases-5 | Solve 4(x + 2) = 4x + 8 | lin-special-cases | line 2 | variable-canceled-to-zero | yes | pass |
 | pool-lin-special-cases-6 | Solve 3(x + 6) = 3x + 7 | lin-special-cases | line 3 | special-case-mixup | yes | pass |
 | pool-lin-special-cases-7 | Two tanks, same rate (story; equation Solve 27 + 6t = 48 + 6t) | lin-special-cases | line 3 | special-case-mixup | yes | pass |
-| pool-lin-special-cases-8 | Solve 2(x + 2) + 2 = 2(1x + 3) | lin-special-cases | line 3 | special-case-mixup | yes | pass |
+| pool-lin-special-cases-8 | Solve 2(x + 2) + 2 = 2(x + 3) | lin-special-cases | line 3 | special-case-mixup | yes | pass |
 | pool-lin-special-cases-9 | Solve 2(x − 5) + 2 = 2x − 5 | lin-special-cases | line 4 | extra-solution | yes | pass |
 | pool-lin-justify-steps-1 | Weekly allowance (story; equation Solve 8a = 48) | lin-justify-steps | line 2 | inverse-operation | yes | pass |
 | pool-lin-justify-steps-2 | Solve x − 5 = 17 | lin-justify-steps | line 1 | move-term-sign | yes | pass |
@@ -2043,7 +2549,7 @@ prime | yes | yes | pass |
 | pool-lin-justify-steps-6 | Solve 6x + 7 = 43 | lin-justify-steps | line 1 | move-term-sign | yes | pass |
 | pool-lin-justify-steps-7 | Boxes of pears (story; equation Solve 2(p + 2) = 22) | lin-justify-steps | line 2 | distribute-partial | yes | pass |
 | pool-lin-justify-steps-8 | Solve 5(x + 5) = 40 | lin-justify-steps | line 2 | move-term-sign | yes | pass |
-| pool-lin-justify-steps-9 | Solve 2x + 6 = x + 9 | lin-justify-steps | line 3 | other | yes | pass |
+| pool-lin-justify-steps-9 | Solve 2x + 6 = x + 9 | lin-justify-steps | line 2 | other | yes | pass |
 | pool-lin-create-equation-1 | Saving each week (story; equation Solve 36 + 10w = 96) | lin-create-equation | line 1 | rate-start-swap | yes | pass |
 | pool-lin-create-equation-2 | Saving each week (story; equation Solve 22 + 6w = 70) | lin-create-equation | line 1 | rate-start-swap | yes | pass |
 | pool-lin-create-equation-3 | Tickets plus a fee (story; equation Solve 7t + 2 = 16) | lin-create-equation | line 1 | setup-wrong-operation | yes | pass |
@@ -2089,12 +2595,12 @@ prime | yes | yes | pass |
 | pool-lin-interpret-solution-7 | Below zero (story; equation Solve 26 − 5h = −4) | lin-interpret-solution | line 3 | sign-slip | yes | pass |
 | pool-lin-interpret-solution-8 | Below zero (story; equation Solve 12 − 4h = −8) | lin-interpret-solution | line 3 | sign-slip | yes | pass |
 | pool-lin-interpret-solution-9 | Chairs in rows (story; equation Solve 6(c + 2) = 54) | lin-interpret-solution, lin-distribute | line 2 | distribute-partial | yes | pass |
-| pool-lin-ineq-compound-1 | Guests and staff (story; equation Solve 20 < g + 6 ≤ 80) | lin-ineq-compound | line 2 | other | yes | pass |
-| pool-lin-ineq-compound-2 | Solve 3 < x + 6 < 8 | lin-ineq-compound | line 1 | other | yes | pass |
-| pool-lin-ineq-compound-3 | Solve 0 < x + 3 < 8 | lin-ineq-compound | line 1 | other | yes | pass |
+| pool-lin-ineq-compound-1 | Guests and staff (story; equation Solve 20 < g + 6 ≤ 80) | lin-ineq-compound | line 2 | one-side-only | yes | pass |
+| pool-lin-ineq-compound-2 | Solve 3 < x + 6 < 8 | lin-ineq-compound | line 1 | one-side-only | yes | pass |
+| pool-lin-ineq-compound-3 | Solve 0 < x + 3 < 8 | lin-ineq-compound | line 1 | one-side-only | yes | pass |
 | pool-lin-ineq-compound-4 | Hours of heating (story; equation Solve 12 < 3h + 3 ≤ 21) | lin-ineq-compound | line 3 | inequality-endpoint | yes | pass |
-| pool-lin-ineq-compound-5 | Solve 6 < 3x − 6 ≤ 21 | lin-ineq-compound | line 2 | other | yes | pass |
-| pool-lin-ineq-compound-6 | Solve 13 < 4x − 3 ≤ 25 | lin-ineq-compound | line 2 | other | yes | pass |
+| pool-lin-ineq-compound-5 | Solve 6 < 3x − 6 ≤ 21 | lin-ineq-compound | line 2 | divide-one-term | yes | pass |
+| pool-lin-ineq-compound-6 | Solve 13 < 4x − 3 ≤ 25 | lin-ineq-compound | line 2 | divide-one-term | yes | pass |
 | pool-lin-ineq-compound-7 | A cooling drink (story; equation Solve 36 ≤ 60 − 3m < 51) | lin-ineq-compound | line 3 | other | yes | pass |
 | pool-lin-ineq-compound-8 | Solve −6 ≤ −2x + 4 < 14 | lin-ineq-compound | line 2 | inequality-endpoint | yes | pass |
 | pool-lin-ineq-compound-9 | Solve −10 ≤ −3x + 2 < 8 | lin-ineq-compound | line 2 | other | yes | pass |
@@ -2117,8 +2623,8 @@ prime | yes | yes | pass |
 | pool-num-simplify-sqrt-8 | Simplify 4√12 | num-simplify-sqrt | line 2 | arithmetic | yes | pass |
 | pool-num-simplify-sqrt-9 | Simplify 3√32 | num-simplify-sqrt | line 2 | arithmetic | yes | pass |
 | pool-num-add-sub-radicals-1 | Two boards end to end (story; equation Simplify 3√2 + 2√2) | num-add-sub-radicals | line 2 | arithmetic | yes | pass |
-| pool-num-add-sub-radicals-2 | Simplify 7√7 + 1√7 | num-add-sub-radicals | line 1 | arithmetic | yes | pass |
-| pool-num-add-sub-radicals-3 | Simplify 7√5 − 1√5 | num-add-sub-radicals | line 1 | sign-slip | yes | pass |
+| pool-num-add-sub-radicals-2 | Simplify 7√7 + √7 | num-add-sub-radicals | line 1 | arithmetic | yes | pass |
+| pool-num-add-sub-radicals-3 | Simplify 7√5 − √5 | num-add-sub-radicals | line 1 | sign-slip | yes | pass |
 | pool-num-add-sub-radicals-4 | Ribbon cut off (story; equation Simplify 5√3 − 2√3) | num-add-sub-radicals | line 2 | sign-slip | yes | pass |
 | pool-num-add-sub-radicals-5 | Simplify √20 + 2√5 | num-add-sub-radicals | line 2 | arithmetic | yes | pass |
 | pool-num-add-sub-radicals-6 | Simplify √45 + 5√5 | num-add-sub-radicals | line 2 | arithmetic | yes | pass |
@@ -2151,7 +2657,7 @@ prime | yes | yes | pass |
 | pool-expr-poly-standard-form-6 | Simplify 5x + 6 + x² − 3x + x² | expr-poly-standard-form | line 1 | sign-slip | yes | pass |
 | pool-expr-poly-standard-form-7 | Pieces of a floor plan (story; equation Simplify 4x + 7 + 3x² + x² − 7) | expr-poly-standard-form | line 2 | sign-slip | yes | pass |
 | pool-expr-poly-standard-form-8 | Simplify 4 + x − 2x² + 5x² − 1 | expr-poly-standard-form | line 1 | sign-slip | yes | pass |
-| pool-expr-poly-standard-form-9 | Simplify 9 + −5x − 4x² + 3x² − 9 | expr-poly-standard-form | line 1 | sign-slip | yes | pass |
+| pool-expr-poly-standard-form-9 | Simplify 9 − 5x − 4x² + 3x² − 9 | expr-poly-standard-form | line 1 | sign-slip | yes | pass |
 | pool-expr-add-sub-poly-1 | Two gardens (story; equation Simplify (3x² + x) + (3x² + 6x + 9)) | expr-add-sub-poly | line 2 | combine-unlike | yes | pass |
 | pool-expr-add-sub-poly-2 | Simplify (2x² − x − 2) + (4x² − 3x + 5) | expr-add-sub-poly | line 1 | combine-unlike | yes | pass |
 | pool-expr-add-sub-poly-3 | Simplify (3x² + 5x − 7) + (2x² + 3x − 1) | expr-add-sub-poly | line 1 | combine-unlike | yes | pass |
@@ -2165,8 +2671,8 @@ prime | yes | yes | pass |
 | pool-expr-mult-monomials-2 | Simplify (3x)(3x³) | expr-mult-monomials | line 1 | exponent-rules | yes | pass |
 | pool-expr-mult-monomials-3 | Simplify (4x)(4x³) | expr-mult-monomials | line 1 | exponent-rules | yes | pass |
 | pool-expr-mult-monomials-4 | Rows of pixels (story; equation Simplify 5x³ · x²) | expr-mult-monomials | line 2 | exponent-rules | yes | pass |
-| pool-expr-mult-monomials-5 | Simplify 2x³ · −2x³ | expr-mult-monomials | line 1 | sign-slip | yes | pass |
-| pool-expr-mult-monomials-6 | Simplify 4x⁴ · −5x | expr-mult-monomials | line 1 | sign-slip | yes | pass |
+| pool-expr-mult-monomials-5 | Simplify 2x³ · (−2x³) | expr-mult-monomials | line 1 | sign-slip | yes | pass |
+| pool-expr-mult-monomials-6 | Simplify 4x⁴ · (−5x) | expr-mult-monomials | line 1 | sign-slip | yes | pass |
 | pool-expr-mult-monomials-7 | A prism (story; equation Simplify 3x · 3x³ · x) | expr-mult-monomials | line 3 | exponent-rules | yes | pass |
 | pool-expr-mult-monomials-8 | Simplify (2x)(4x³)(−2x) | expr-mult-monomials | line 2 | exponent-rules | yes | pass |
 | pool-expr-mult-monomials-9 | Simplify (2x)(2x²)(−x) | expr-mult-monomials | line 2 | exponent-rules | yes | pass |
@@ -2191,12 +2697,12 @@ prime | yes | yes | pass |
 | pool-expr-mono-times-poly-1 | Area of a long rectangle (story; equation Simplify x(2x + 2)) | expr-mono-times-poly | line 2 | distribute-partial | yes | pass |
 | pool-expr-mono-times-poly-2 | Simplify x(4x + 2) | expr-mono-times-poly | line 1 | distribute-partial | yes | pass |
 | pool-expr-mono-times-poly-3 | Simplify x(2x + 6) | expr-mono-times-poly | line 1 | distribute-partial | yes | pass |
-| pool-expr-mono-times-poly-4 | Tiles in rows (story; equation Simplify 3x(3x + 2)) | expr-mono-times-poly | line 2 | other | yes | pass |
-| pool-expr-mono-times-poly-5 | Simplify 5x(3x − 5) | expr-mono-times-poly | line 1 | other | yes | pass |
+| pool-expr-mono-times-poly-4 | Tiles in rows (story; equation Simplify 3x(3x + 2)) | expr-mono-times-poly | line 2 | distribute-partial | yes | pass |
+| pool-expr-mono-times-poly-5 | Simplify 5x(3x − 5) | expr-mono-times-poly | line 1 | distribute-partial | yes | pass |
 | pool-expr-mono-times-poly-6 | Simplify −2x(x − 6) | expr-mono-times-poly | line 1 | sign-slip | yes | pass |
 | pool-expr-mono-times-poly-7 | A loss per box (story; equation Simplify −4x(2x − 4)) | expr-mono-times-poly | line 2 | sign-slip | yes | pass |
-| pool-expr-mono-times-poly-8 | Simplify 2x(x² + 3x − 6) | expr-mono-times-poly | line 1 | other | yes | pass |
-| pool-expr-mono-times-poly-9 | Simplify 3x(x² − 4x + 1) | expr-mono-times-poly | line 1 | other | yes | pass |
+| pool-expr-mono-times-poly-8 | Simplify 2x(x² + 3x − 6) | expr-mono-times-poly | line 1 | distribute-partial | yes | pass |
+| pool-expr-mono-times-poly-9 | Simplify 3x(x² − 4x + 1) | expr-mono-times-poly | line 1 | distribute-partial | yes | pass |
 | pool-expr-binomial-product-1 | A garden with a border (story; equation Simplify (x + 4)(x + 5)) | expr-binomial-product | line 2 | square-binomial | yes | pass |
 | pool-expr-binomial-product-2 | Simplify (x + 2)(x + 3) | expr-binomial-product | line 1 | square-binomial | yes | pass |
 | pool-expr-binomial-product-3 | Simplify (x + 2)(x + 6) | expr-binomial-product | line 1 | square-binomial | yes | pass |
@@ -2269,13 +2775,13 @@ prime | yes | yes | pass |
 | pool-expr-factor-structure-7 | A repeated group (story; equation Factor (x + 2)² + 9(x + 2) + 18) | expr-factor-structure | line 2 | factoring | yes | pass |
 | pool-expr-factor-structure-8 | Factor (x + 2)² + 6(x + 2) + 5 | expr-factor-structure | line 1 | factoring | yes | pass |
 | pool-expr-factor-structure-9 | Factor (x + 4)² + 5(x + 4) + 6 | expr-factor-structure | line 1 | factoring | yes | pass |
-| pool-expr-exp-rewrite-1 | Doubling (story; equation Simplify 2³ · 2^1) | expr-exp-rewrite | line 2 | arithmetic | yes | pass |
-| pool-expr-exp-rewrite-2 | Simplify 2² · 2^1 | expr-exp-rewrite | line 1 | arithmetic | yes | pass |
+| pool-expr-exp-rewrite-1 | Doubling (story; equation Simplify 2³ · 2) | expr-exp-rewrite | line 2 | arithmetic | yes | pass |
+| pool-expr-exp-rewrite-2 | Simplify 2² · 2 | expr-exp-rewrite | line 1 | arithmetic | yes | pass |
 | pool-expr-exp-rewrite-3 | Simplify 2³ · 2² | expr-exp-rewrite | line 1 | arithmetic | yes | pass |
 | pool-expr-exp-rewrite-4 | Rounds of doubling (story; equation Simplify (2⁴)²) | expr-exp-rewrite | line 2 | arithmetic | yes | pass |
-| pool-expr-exp-rewrite-5 | Simplify 2^1 · 2² · 2^1 | expr-exp-rewrite | line 1 | arithmetic | yes | pass |
+| pool-expr-exp-rewrite-5 | Simplify 2 · 2² · 2 | expr-exp-rewrite | line 1 | arithmetic | yes | pass |
 | pool-expr-exp-rewrite-6 | Simplify (2³)² | expr-exp-rewrite | line 1 | arithmetic | yes | pass |
-| pool-expr-exp-rewrite-7 | Undoing some doublings (story; equation Simplify 2⁴/2^1) | expr-exp-rewrite | line 2 | arithmetic | yes | pass |
+| pool-expr-exp-rewrite-7 | Undoing some doublings (story; equation Simplify 2⁴/2) | expr-exp-rewrite | line 2 | arithmetic | yes | pass |
 | pool-expr-exp-rewrite-8 | Simplify 2³/2² | expr-exp-rewrite | line 1 | arithmetic | yes | pass |
 | pool-expr-exp-rewrite-9 | Simplify 2^5/2³ | expr-exp-rewrite | line 1 | arithmetic | yes | pass |
 | pool-sys-substitution-1 | Adult and child tickets (story; equation Solve the system: a = 10 − c and 10a + 3c = 58) | sys-substitution | line 2 | distribute-partial | yes | pass |
@@ -2287,10 +2793,10 @@ prime | yes | yes | pass |
 | pool-sys-substitution-7 | Two phone plans (story; equation Solve the system: c = 30 + 4g and c = 14 + 6g) | sys-substitution | line 1 | substituted-same-equation | yes | pass |
 | pool-sys-substitution-8 | Solve the system: x + y = 5 and 4x + 2y = 12 | sys-substitution | line 5 | move-term-sign | yes | pass |
 | pool-sys-substitution-9 | Solve the system: y = 3x − 4 and 2x + y = 1 | sys-substitution | line 1 | substituted-same-equation | yes | pass |
-| pool-sys-elimination-1 | Pens and pencils (story; equation Solve the system: 4p + 1q = 9 and 4p − 1q = 7) | sys-elimination | line 1 | other | yes | pass |
+| pool-sys-elimination-1 | Pens and pencils (story; equation Solve the system: 4p + q = 9 and 4p − q = 7) | sys-elimination | line 1 | other | yes | pass |
 | pool-sys-elimination-2 | Solve the system: 4x + 4y = 8 and 2x − 4y = −2 | sys-elimination | line 1 | other | yes | pass |
 | pool-sys-elimination-3 | Solve the system: 4x + 2y = 6 and 3x − 2y = 8 | sys-elimination | line 1 | other | yes | pass |
-| pool-sys-elimination-4 | Apples and bananas (story; equation Solve the system: 2a + 2b = 18 and 2a + 3b = 21) | sys-elimination | line 4 | move-term-sign | yes | pass |
+| pool-sys-elimination-4 | Apples and bananas (story; equation Solve the system: 2a + 2b = 18 and 2a + 3b = 21) | sys-elimination | line 3 | move-term-sign | yes | pass |
 | pool-sys-elimination-5 | Solve the system: 2x + 4y = 28 and 2x + 6y = 38 | sys-elimination | line 4 | move-term-sign | yes | pass |
 | pool-sys-elimination-6 | Solve the system: 3x + 3y = 6 and 3x − 6y = −3 | sys-elimination | line 1 | other | yes | pass |
 | pool-sys-elimination-7 | Dimes and quarters (story; equation Solve the system: d + q = 10 and 10d + 25q = 130) | sys-elimination | line 1 | other | yes | pass |
@@ -2347,6 +2853,8 @@ prime | yes | yes | pass |
 | pool-func-piecewise-4 | Right at the boundary (story; equation Evaluate 4x − 6 for x = 6) | func-piecewise | line 1 | word-setup | yes | pass |
 | pool-func-piecewise-5 | Evaluate 5x − 4 for x = 5 | func-piecewise | line 2 | sign-slip | yes | pass |
 | pool-func-piecewise-6 | Evaluate 3x − 2 for x = 2 | func-piecewise | line 2 | sign-slip | yes | pass |
+| pool-func-piecewise-10 | Parking by the hour (story; equation Simplify 5 + 3(7 − 1)) | func-piecewise | line 2 | arithmetic | yes | pass |
+| pool-func-piecewise-11 | Mailing a box (story; equation Simplify 4 + 3(6 − 1)) | func-piecewise | line 2 | arithmetic | yes | pass |
 | pool-func-piecewise-7 | A parking fee (story; equation Simplify 2 + 2(7 − 1)) | func-piecewise | line 2 | arithmetic | yes | pass |
 | pool-func-piecewise-8 | A parking fee (story; equation Simplify 5 + 2(5 − 1)) | func-piecewise | line 2 | arithmetic | yes | pass |
 | pool-func-piecewise-9 | Shipping by weight (story; equation Simplify 4 + 3(4 − 1)) | func-piecewise | line 2 | arithmetic | yes | pass |
@@ -2390,7 +2898,7 @@ prime | yes | yes | pass |
 | pool-linf-write-equation-2 | Solve 11 = 4(3) + b | linf-write-equation | line 2 | move-term-sign | yes | pass |
 | pool-linf-write-equation-3 | Solve −1 = 4(1) + b | linf-write-equation | line 2 | move-term-sign | yes | pass |
 | pool-linf-write-equation-4 | A falling line through a point (story; equation Solve −5 = −4(4) + b) | linf-write-equation | line 2 | move-term-sign | yes | pass |
-| pool-linf-write-equation-5 | A falling line through a point (story; equation Solve 3 = −1(5) + b) | linf-write-equation | line 2 | move-term-sign | yes | pass |
+| pool-linf-write-equation-5 | A falling line through a point (story; equation Solve 3 = −5 + b) | linf-write-equation | line 2 | move-term-sign | yes | pass |
 | pool-linf-write-equation-6 | From point-slope form (story; equation Simplify 5(x − 1) + 4) | linf-write-equation | line 2 | distribute-partial | yes | pass |
 | pool-linf-write-equation-7 | A line through two points (story; equation Solve the system: 3 = m + b and 8 = 2m + b) | linf-write-equation | line 4 | move-term-sign | yes | pass |
 | pool-linf-write-equation-8 | A line through two points (story; equation Solve the system: 7 = 2m + b and 10 = 5m + b) | linf-write-equation | line 4 | move-term-sign | yes | pass |
@@ -2407,21 +2915,21 @@ prime | yes | yes | pass |
 | pool-exp-interpret-params-1 | A growth rate (story; equation Simplify (1.15 − 1) · 100) | exp-interpret-params | line 2 | arithmetic | yes | pass |
 | pool-exp-interpret-params-2 | Simplify (1.11 − 1) · 100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
 | pool-exp-interpret-params-3 | Simplify (1.04 − 1) · 100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
-| pool-exp-interpret-params-4 | A decay rate (story; equation Simplify (1 − 0.96) · 100) | exp-interpret-params | line 2 | arithmetic | yes | pass |
+| pool-exp-interpret-params-4 | A decay rate (story; equation Simplify (1 − 0.96) · 100) | exp-interpret-params | line 2 | growth-factor-rate | yes | pass |
 | pool-exp-interpret-params-5 | Simplify (1 − 0.6) · 100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
 | pool-exp-interpret-params-6 | Simplify (1 − 0.85) · 100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
 | pool-exp-interpret-params-7 | The starting amount (story; equation Simplify 600(1.1)^0) | exp-interpret-params | line 2 | arithmetic | yes | pass |
 | pool-exp-interpret-params-8 | Simplify 1 − 35/100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
 | pool-exp-interpret-params-9 | Simplify 1 + 22/100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
-| pool-exp-evaluate-1 | Savings after some years (story; equation Evaluate 60(1.5)^t for t = 3) | exp-evaluate | line 2 | arithmetic | yes | pass |
-| pool-exp-evaluate-2 | Evaluate 800(0.9)^t for t = 3 | exp-evaluate | line 2 | arithmetic | yes | pass |
-| pool-exp-evaluate-3 | Evaluate 120(0.5)^t for t = 2 | exp-evaluate | line 2 | arithmetic | yes | pass |
-| pool-exp-evaluate-4 | A phone loses value (story; equation Evaluate 640(0.5)^t for t = 3) | exp-evaluate | line 2 | arithmetic | yes | pass |
-| pool-exp-evaluate-5 | Evaluate 60(1.5)^x for x = 3 | exp-evaluate | line 2 | arithmetic | yes | pass |
-| pool-exp-evaluate-6 | Evaluate 500(1.2)^x for x = 2 | exp-evaluate | line 2 | arithmetic | yes | pass |
-| pool-exp-evaluate-7 | Cells that multiply (story; equation Evaluate 20(3)^h for h = 3) | exp-evaluate | line 2 | arithmetic | yes | pass |
-| pool-exp-evaluate-8 | Simplify 500(1.2)² | exp-evaluate | line 1 | arithmetic | yes | pass |
-| pool-exp-evaluate-9 | Simplify 200(0.75)² | exp-evaluate | line 1 | arithmetic | yes | pass |
+| pool-exp-evaluate-1 | Savings after some years (story; equation Evaluate 250(1.1)^t for t = 2) | exp-evaluate | line 2 | arithmetic | yes | pass |
+| pool-exp-evaluate-2 | Simplify 900(0.9)² | exp-evaluate | line 1 | arithmetic | yes | pass |
+| pool-exp-evaluate-3 | Simplify 250(1.1)² | exp-evaluate | line 1 | arithmetic | yes | pass |
+| pool-exp-evaluate-4 | A phone loses value (story; equation Evaluate 900(0.9)^t for t = 2) | exp-evaluate | line 2 | arithmetic | yes | pass |
+| pool-exp-evaluate-5 | Evaluate 20(3)^x for x = 3 | exp-evaluate | line 2 | arithmetic | yes | pass |
+| pool-exp-evaluate-6 | Evaluate 640(0.5)^x for x = 3 | exp-evaluate | line 2 | arithmetic | yes | pass |
+| pool-exp-evaluate-7 | Cells that multiply (story; equation Evaluate 100(2)^h for h = 5) | exp-evaluate | line 2 | arithmetic | yes | pass |
+| pool-exp-evaluate-8 | Evaluate 640(0.5)^t for t = 3 | exp-evaluate | line 2 | arithmetic | yes | pass |
+| pool-exp-evaluate-9 | Evaluate 300(1.2)^t for t = 3 | exp-evaluate | line 2 | arithmetic | yes | pass |
 | pool-exp-write-context-1 | Write the exponential equation (story; equation Solve 35(3)^d = 2835) | exp-write-context | line 1 | add-vs-multiply | yes | pass |
 | pool-exp-write-context-2 | Write the exponential equation (story; equation Solve 3(4)^m = 192) | exp-write-context | line 1 | add-vs-multiply | yes | pass |
 | pool-exp-write-context-3 | Tripling (story; equation Solve 2(3)^d = 54) | exp-write-context | line 1 | add-vs-multiply | yes | pass |
@@ -2580,7 +3088,7 @@ prime | yes | yes | pass |
 | pool-quad-formula-irrational-3 | Solve x² + 5x − 2 = 0 | quad-formula-irrational | line 1 | neg-b-dropped | yes | pass |
 | pool-quad-formula-irrational-4 | An exact length (story; equation Solve x² − 10x + 22 = 0) | quad-formula-irrational | line 5 | divide-one-term | yes | pass |
 | pool-quad-formula-irrational-5 | Solve x² − 8x + 13 = 0 | quad-formula-irrational | line 4 | divide-one-term | yes | pass |
-| pool-quad-formula-irrational-6 | Solve 2x² + x − 2 = 0 | quad-formula-irrational | line 2 | other | yes | pass |
+| pool-quad-formula-irrational-6 | Solve 2x² + x − 2 = 0 | quad-formula-irrational | line 2 | formula-denominator | yes | pass |
 | pool-quad-formula-irrational-7 | A doubled design (story; equation Solve 2x² − 12x + 14 = 0) | quad-formula-irrational | line 5 | divide-one-term | yes | pass |
 | pool-quad-formula-irrational-8 | Solve x² + 8x + 14 = 0 | quad-formula-irrational | line 4 | neg-b-dropped | yes | pass |
 | pool-quad-formula-irrational-9 | Solve 2x² − 12x + 12 = 0 | quad-formula-irrational | line 4 | divide-one-term | yes | pass |
@@ -2611,12 +3119,18 @@ prime | yes | yes | pass |
 | pool-quad-create-equation-7 | A ball at a height (story; equation Solve 10x − x² = 24) | quad-create-equation | line 2 | other | yes | pass |
 | pool-quad-create-equation-8 | A ball at a height (story; equation Solve 6x − x² = 5) | quad-create-equation | line 2 | other | yes | pass |
 | pool-quad-create-equation-9 | A poster (story; equation Solve x(x + 5) = 36) | quad-create-equation | line 2 | distribute-partial | yes | pass |
+| pool-stat-mean-median-10 | Find the median of 20, 2, 5, 16, 13. | stat-mean-median | line 1 | median-unsorted | yes | pass |
+| pool-stat-mean-median-11 | The middle number (story; equation Find the median of 6, 3, 2, 4, 1.) | stat-mean-median | line 1 | median-unsorted | yes | pass |
 | pool-stat-mean-median-1 | A test average (story; equation Simplify (76 + 76 + 82 + 70)/4) | stat-mean-median | line 2 | arithmetic | yes | pass |
 | pool-stat-mean-median-2 | Simplify (61 + 85 + 91 + 71)/4 | stat-mean-median | line 1 | arithmetic | yes | pass |
 | pool-stat-mean-median-3 | Simplify (67 + 83 + 100 + 62)/4 | stat-mean-median | line 1 | arithmetic | yes | pass |
+| pool-stat-mean-median-12 | Find the median of 22, 46, 23, 50, 36, 42, 10. | stat-mean-median | line 1 | median-unsorted | yes | pass |
+| pool-stat-mean-median-13 | A week of practice (story; equation Find the median of 25, 34, 39, 58, 40, 36, 54.) | stat-mean-median | line 1 | median-unsorted | yes | pass |
 | pool-stat-mean-median-4 | Goals per game (story; equation Simplify (5 + 1 + 13 + 9 + 12)/5) | stat-mean-median | line 2 | arithmetic | yes | pass |
 | pool-stat-mean-median-5 | Simplify (7 + 19 + 15 + 13 + 1)/5 | stat-mean-median | line 1 | arithmetic | yes | pass |
 | pool-stat-mean-median-6 | Simplify (5 + 20 + 20 + 6 + 14)/5 | stat-mean-median | line 1 | arithmetic | yes | pass |
+| pool-stat-mean-median-14 | Find the median of 21, 22, 23, 35, 7, 24. | stat-mean-median | line 1 | median-unsorted | yes | pass |
+| pool-stat-mean-median-15 | Plant heights (story; equation Find the median of 62, 27, 30, 60, 57, 56.) | stat-mean-median | line 1 | median-unsorted | yes | pass |
 | pool-stat-mean-median-7 | Minutes of reading (story; equation Simplify (16 + 17 + 24 + 9)/4) | stat-mean-median | line 3 | arithmetic | yes | pass |
 | pool-stat-mean-median-8 | Simplify (23 + 40 + 32 + 37 + 13 + 35)/6 | stat-mean-median | line 1 | arithmetic | yes | pass |
 | pool-stat-mean-median-9 | Simplify (27 + 13 + 12 + 27 + 24 + 23)/6 | stat-mean-median | line 1 | arithmetic | yes | pass |
@@ -2635,7 +3149,7 @@ prime | yes | yes | pass |
 | pool-stat-conditional-association-4 | Conditional on a column (story; equation Simplify 18/20) | stat-conditional-association | line 2 | arithmetic | yes | pass |
 | pool-stat-conditional-association-5 | Simplify 10/30 | stat-conditional-association | line 1 | arithmetic | yes | pass |
 | pool-stat-conditional-association-6 | Simplify 15/40 | stat-conditional-association | line 1 | arithmetic | yes | pass |
-| pool-stat-conditional-association-7 | Is there an association (story; equation Simplify 3/32) | stat-conditional-association | line 2 | arithmetic | yes | pass |
+| pool-stat-conditional-association-7 | Is there an association (story; equation Simplify 3/100) | stat-conditional-association | line 2 | arithmetic | yes | pass |
 | pool-stat-conditional-association-8 | Simplify 24/25 | stat-conditional-association | line 1 | arithmetic | yes | pass |
 | pool-stat-conditional-association-9 | Simplify 4/32 | stat-conditional-association | line 1 | arithmetic | yes | pass |
 | pool-stat-regression-line-1 | A prediction from a regression line (story; equation Evaluate 2.5x + 10 for x = 2) | stat-regression-line | line 1 | word-setup | yes | pass |
@@ -2683,7 +3197,7 @@ prime | yes | yes | pass |
 | pool-num-accuracy-5 | Solve 2.4x = 8. Round to the nearest hundredth. | num-accuracy | line 2 | rounding-precision | yes | pass |
 | pool-num-accuracy-6 | Simplify 2.5 · 6 ÷ 7. Round to the nearest hundredth. | num-accuracy | line 1 | rounding-precision | yes | pass |
 | pool-num-accuracy-7 | A square patio (story; equation Simplify √90 to 2 decimal places.) | num-accuracy | line 2 | rounding-precision | yes | pass |
-| pool-num-accuracy-8 | Solve x^2 = 20. Round to the nearest hundredth. | num-accuracy | line 1 | rounding-precision | yes | pass |
+| pool-num-accuracy-8 | Solve x² = 20. Round to the nearest hundredth. | num-accuracy | line 1 | rounding-precision | yes | pass |
 | pool-num-accuracy-9 | Simplify (−1 + √(1 + 28)) ÷ 2. Round to the nearest hundredth. | num-accuracy | line 1 | rounding-precision | yes | pass |
 | pool-num-classify-sum-product-1 | Is 5.5 − 3.65 rational or irrational? | num-classify-sum-product | line 1 | other | yes | pass |
 | pool-num-classify-sum-product-2 | Is 1/2 + 3 rational or irrational? | num-classify-sum-product | line 1 | other | yes | pass |
@@ -2778,14 +3292,14 @@ prime | yes | yes | pass |
 | pool-func-is-function-8 | Locker list (story; equation Is this relation a function? {(15, 320), (19, 306), (18, 308), (17, 320)}) | func-is-function | line 1 | other | yes | pass |
 | pool-func-is-function-9 | Lap times (story; equation Does each input have just one output? {(5, 60), (11, 67), (8, 55), (11, 58), (10, 58)}) | func-is-function | line 1 | other | yes | pass |
 | pool-func-interpret-notation-1 | A fish tank (story; equation What does g(4) = 25 mean? (A) the tank fills 25 gallons every 4 minutes (B) after 25 minutes, the tank holds 4 gallons (C) the tank holds 29 gallons after a while (D) after 4 minutes, the tank holds 25 gallons [es] ¿Qué significa g(4) = 25? (A) la pecera se llena 25 galones cada 4 minutos (B) después de 25 minutos, la pecera tiene 4 galones (C) la pecera tiene 29 galones después de un rato (D) después de 4 minutos, la pecera tiene 25 galones [key D] [skill func-interpret-notation] [tag B input-output-swap]) | func-interpret-notation | line 1 | input-output-swap | yes | pass |
-| pool-func-interpret-notation-2 | s(x) is the dollars Omar has saved after x weeks. What does s(7) = 78 mean? (A) after 7 weeks, Omar has saved 78 dollars (B) Omar has saved 85 dollars after a while (C) Omar saves 78 dollars every 7 weeks (D) after 78 weeks, Omar has saved 7 dollars [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué significa s(7) = 78? (A) después de 7 semanas, Omar ha ahorrado 78 dólares (B) Omar ha ahorrado 85 dólares después de un rato (C) Omar ahorra 78 dólares cada 7 semanas (D) después de 78 semanas, Omar ha ahorrado 7 dólares [key A] [skill func-interpret-notation] [tag D input-output-swap] | func-interpret-notation | line 1 | input-output-swap | yes | pass |
-| pool-func-interpret-notation-3 | w(n) is the gallons of water in a tub after n minutes. What does w(0) = 33 mean? (A) the tub holds 34 gallons after a while (B) after 0 minutes, the tub holds 33 gallons (C) after 33 minutes, the tub holds 0 gallons (D) the tub fills 33 gallons every 1 minutes [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué significa w(0) = 33? (A) la tina tiene 34 galones después de un rato (B) después de 0 minutos, la tina tiene 33 galones (C) después de 33 minutos, la tina tiene 0 galones (D) la tina se llena 33 galones cada 1 minutos [key B] [skill func-interpret-notation] [tag C input-output-swap] | func-interpret-notation | line 1 | input-output-swap | yes | pass |
+| pool-func-interpret-notation-2 | s(x) is the dollars Omar has saved after x weeks. What does s(7) = 78 mean? (A) after 7 weeks, Omar has saved 78 dollars (B) after 85 weeks, Omar has saved 78 dollars (C) Omar saves 78 dollars every 7 weeks (D) after 78 weeks, Omar has saved 7 dollars [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué significa s(7) = 78? (A) después de 7 semanas, Omar ha ahorrado 78 dólares (B) después de 85 semanas, Omar ha ahorrado 78 dólares (C) Omar ahorra 78 dólares cada 7 semanas (D) después de 78 semanas, Omar ha ahorrado 7 dólares [key A] [skill func-interpret-notation] [tag D input-output-swap] | func-interpret-notation | line 1 | input-output-swap | yes | pass |
+| pool-func-interpret-notation-3 | w(n) is the gallons of water in a tub after n minutes. What does w(0) = 33 mean? (A) after 34 minutes, the tub holds 33 gallons (B) after 0 minutes, the tub holds 33 gallons (C) after 33 minutes, the tub holds 0 gallons (D) the tub fills 33 gallons every minute [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué significa w(0) = 33? (A) después de 34 minutos, la tina tiene 33 galones (B) después de 0 minutos, la tina tiene 33 galones (C) después de 33 minutos, la tina tiene 0 galones (D) la tina se llena 33 galones cada minuto [key B] [skill func-interpret-notation] [tag C input-output-swap] | func-interpret-notation | line 1 | input-output-swap | yes | pass |
 | pool-func-interpret-notation-4 | A bike trip (story; equation Which statement says that after 2 hours he has gone 14 miles? (A) m(2) = 28 (B) m(14) = 2 (C) m(2) = 14 (D) m(16) = 14 [es] ¿Qué expresión dice que después de 2 horas ha recorrido 14 millas? (A) m(2) = 28 (B) m(14) = 2 (C) m(2) = 14 (D) m(16) = 14 [key C] [skill func-interpret-notation] [tag B input-output-swap]) | func-interpret-notation | line 1 | input-output-swap | yes | pass |
-| pool-func-interpret-notation-5 | s(x) is the dollars Omar has saved after x weeks. What does s(40) = 12 mean? (A) Omar has saved 52 dollars after a while (B) after 12 weeks, Omar has saved 40 dollars (C) after 40 weeks, Omar has saved 12 dollars (D) Omar saves 12 dollars every 40 weeks [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué significa s(40) = 12? (A) Omar ha ahorrado 52 dólares después de un rato (B) después de 12 semanas, Omar ha ahorrado 40 dólares (C) después de 40 semanas, Omar ha ahorrado 12 dólares (D) Omar ahorra 12 dólares cada 40 semanas [key C] [skill func-interpret-notation] [tag B input-output-swap] | func-interpret-notation | line 1 | input-output-swap | yes | pass |
+| pool-func-interpret-notation-5 | s(x) is the dollars Omar has saved after x weeks. What does s(40) = 12 mean? (A) after 52 weeks, Omar has saved 12 dollars (B) after 12 weeks, Omar has saved 40 dollars (C) after 40 weeks, Omar has saved 12 dollars (D) Omar saves 12 dollars every 40 weeks [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué significa s(40) = 12? (A) después de 52 semanas, Omar ha ahorrado 12 dólares (B) después de 12 semanas, Omar ha ahorrado 40 dólares (C) después de 40 semanas, Omar ha ahorrado 12 dólares (D) Omar ahorra 12 dólares cada 40 semanas [key C] [skill func-interpret-notation] [tag B input-output-swap] | func-interpret-notation | line 1 | input-output-swap | yes | pass |
 | pool-func-interpret-notation-6 | w(n) is the gallons of water in a tub after n minutes. Which statement says that after 6 minutes, the tub holds 68 gallons? (A) w(6) = 68 (B) w(74) = 68 (C) w(6) = 74 (D) w(68) = 6 [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué expresión dice que después de 6 minutos, la tina tiene 68 galones? (A) w(6) = 68 (B) w(74) = 68 (C) w(6) = 74 (D) w(68) = 6 [key A] [skill func-interpret-notation] [tag D input-output-swap] | func-interpret-notation | line 1 | input-output-swap | yes | pass |
 | pool-func-interpret-notation-7 | Concert tickets (story; equation What does T(47) = 564 mean? (A) selling 47 tickets makes 611 dollars (B) each ticket costs 564 dollars (C) selling 564 tickets makes 47 dollars (D) selling 47 tickets makes 564 dollars [es] ¿Qué significa T(47) = 564? (A) vender 47 boletos deja 611 dólares (B) cada boleto cuesta 564 dólares (C) vender 564 boletos deja 47 dólares (D) vender 47 boletos deja 564 dólares [key D] [skill func-interpret-notation] [tag C input-output-swap]) | func-interpret-notation | line 1 | input-output-swap | yes | pass |
 | pool-func-interpret-notation-8 | w(n) is the gallons of water in a tub after n minutes. What do w(3) = 28 and w(6) = 55 tell you? (A) the output grew by 3 from input 28 to input 55 (B) the output grew by 27 from input 3 to input 6 (C) the output stayed at 28 from input 3 to input 6 (D) the output grew by 83 from input 3 to input 6 [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué te dicen w(3) = 28 y w(6) = 55? (A) la salida creció 3 de la entrada 28 a la entrada 55 (B) la salida creció 27 de la entrada 3 a la entrada 6 (C) la salida se quedó en 28 de la entrada 3 a la entrada 6 (D) la salida creció 83 de la entrada 3 a la entrada 6 [key B] [skill func-interpret-notation] [tag A input-output-swap] | func-interpret-notation | line 1 | input-output-swap | yes | pass |
-| pool-func-interpret-notation-9 | w(n) is the gallons of water in a tub after n minutes. What does w(0) = 29 mean? (A) after 0 minutes, the tub holds 29 gallons (B) the tub fills 29 gallons every 1 minutes (C) after 29 minutes, the tub holds 0 gallons (D) the tub holds 30 gallons after a while [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué significa w(0) = 29? (A) después de 0 minutos, la tina tiene 29 galones (B) la tina se llena 29 galones cada 1 minutos (C) después de 29 minutos, la tina tiene 0 galones (D) la tina tiene 30 galones después de un rato [key A] [skill func-interpret-notation] [tag C input-output-swap] | func-interpret-notation | line 1 | input-output-swap | yes | pass |
+| pool-func-interpret-notation-9 | w(n) is the gallons of water in a tub after n minutes. What does w(0) = 29 mean? (A) after 0 minutes, the tub holds 29 gallons (B) the tub fills 29 gallons every minute (C) after 29 minutes, the tub holds 0 gallons (D) after 30 minutes, the tub holds 29 gallons [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué significa w(0) = 29? (A) después de 0 minutos, la tina tiene 29 galones (B) la tina se llena 29 galones cada minuto (C) después de 29 minutos, la tina tiene 0 galones (D) después de 30 minutos, la tina tiene 29 galones [key A] [skill func-interpret-notation] [tag C input-output-swap] | func-interpret-notation | line 1 | input-output-swap | yes | pass |
 | pool-func-domain-range-1 | A hike (story; equation The graph of f is the segment from (0, 200) to (3, 600), with closed dots at both ends. State the domain and range.) | func-domain-range | line 1 | input-output-swap | yes | pass |
 | pool-func-domain-range-2 | The graph shows the points (−3, 2), (−2, −1), (1, −4) and (4, 2). State the domain and range. | func-domain-range | line 1 | input-output-swap | yes | pass |
 | pool-func-domain-range-3 | The graph of f is the segment from (−2, 3) to (2, −2), with closed dots at both ends. State the domain and range. | func-domain-range | line 1 | inequality-endpoint | yes | pass |
@@ -2799,11 +3313,11 @@ prime | yes | yes | pass |
 | pool-func-domain-context-2 | A theater sells tickets for $11 each, and it has 30 seats. Let R(n) = 11n be the money from n tickets. What is a sensible domain? (A) the whole numbers from −30 to 30 (B) all the numbers from 0 to 30 (C) the whole numbers from 0 to 330 (D) the whole numbers from 0 to 30 [es] Un teatro vende boletos a $11 cada uno, y tiene 30 asientos. Sea R(n) = 11n el dinero por n boletos. ¿Cuál es un dominio razonable? (A) los números enteros de −30 a 30 (B) todos los números de 0 a 30 (C) los números enteros de 0 a 330 (D) los números enteros de 0 a 30 [key D] [skill func-domain-context] [tag A non-viable-answer] [tag B non-viable-answer] [tag C input-output-swap] | func-domain-context | line 1 | non-viable-answer | yes | pass |
 | pool-func-domain-context-3 | A school orders T-shirts for a club of 70 students. Let c(n) be the cost of n shirts. Which input makes sense? (A) n = 7.5 shirts (B) n = 145 shirts (C) n = 28 shirts (D) n = −28 shirts [es] Una escuela pide camisetas para un club de 70 estudiantes. Sea c(n) el costo de n camisetas. ¿Qué entrada tiene sentido? (A) n = 7.5 camisetas (B) n = 145 camisetas (C) n = 28 camisetas (D) n = −28 camisetas [key C] [skill func-domain-context] [tag A non-viable-answer] [tag B non-viable-answer] [tag D non-viable-answer] | func-domain-context | line 1 | non-viable-answer | yes | pass |
 | pool-func-domain-context-4 | A hike (story; equation What is a sensible domain? (A) only the whole numbers from 1 to 5 (B) all the numbers greater than 5 (C) all the numbers from −5 to 5 (D) all the numbers from 0 to 5 [es] ¿Cuál es un dominio razonable? (A) solo los números enteros de 1 a 5 (B) todos los números mayores que 5 (C) todos los números de −5 a 5 (D) todos los números de 0 a 5 [key D] [skill func-domain-context] [tag B non-viable-answer] [tag C non-viable-answer]) | func-domain-context | line 1 | non-viable-answer | yes | pass |
-| pool-func-domain-context-5 | A movie lasts 8 minutes. Let s(t) be the scenes shown after t minutes. What is a sensible domain? (A) all the numbers from −8 to 8 (B) only the whole numbers from 1 to 8 (C) all the numbers greater than 8 (D) all the numbers from 0 to 8 [es] Una película dura 8 minutos. Sea s(t) las escenas mostradas después de t minutos. ¿Cuál es un dominio razonable? (A) todos los números de −8 a 8 (B) solo los números enteros de 1 a 8 (C) todos los números mayores que 8 (D) todos los números de 0 a 8 [key D] [skill func-domain-context] [tag A non-viable-answer] [tag C non-viable-answer] | func-domain-context | line 1 | non-viable-answer | yes | pass |
+| pool-func-domain-context-5 | A movie lasts 8 minutes. Let s(t) be the scenes shown after t minutes. What is a sensible domain? (A) all the numbers from −8 to 8 (B) only the whole numbers from 1 to 8 (C) all the numbers greater than 8 (D) all the numbers from 0 to 8 [es] Una película dura 8 minutos. Sea s(t) el número de escenas mostradas después de t minutos. ¿Cuál es un dominio razonable? (A) todos los números de −8 a 8 (B) solo los números enteros de 1 a 8 (C) todos los números mayores que 8 (D) todos los números de 0 a 8 [key D] [skill func-domain-context] [tag A non-viable-answer] [tag C non-viable-answer] | func-domain-context | line 1 | non-viable-answer | yes | pass |
 | pool-func-domain-context-6 | A bus holds 120 riders, and each ride costs $3. Let R(n) = 3n be the money from n riders. What is a sensible domain? (A) all the numbers from 0 to 120 (B) the whole numbers from 0 to 360 (C) the whole numbers from 0 to 120 (D) the whole numbers from −120 to 120 [es] Un autobús lleva 120 pasajeros, y cada viaje cuesta $3. Sea R(n) = 3n el dinero por n pasajeros. ¿Cuál es un dominio razonable? (A) todos los números de 0 a 120 (B) los números enteros de 0 a 360 (C) los números enteros de 0 a 120 (D) los números enteros de −120 a 120 [key C] [skill func-domain-context] [tag A non-viable-answer] [tag B input-output-swap] [tag D non-viable-answer] | func-domain-context | line 1 | non-viable-answer | yes | pass |
 | pool-func-domain-context-7 | A garden fence (story; equation What is a sensible domain? (A) only the whole numbers from 1 to 8 (B) all the numbers from 0 to 32 (C) all the numbers from −8 to 8 (D) all the numbers from 0 to 8 [es] ¿Cuál es un dominio razonable? (A) solo los números enteros de 1 a 8 (B) todos los números de 0 a 32 (C) todos los números de −8 a 8 (D) todos los números de 0 a 8 [key D] [skill func-domain-context] [tag B non-viable-answer] [tag C non-viable-answer]) | func-domain-context | line 1 | non-viable-answer | yes | pass |
 | pool-func-domain-context-8 | A school orders T-shirts for a club of 60 students. Let c(n) be the cost of n shirts. Which input makes sense? (A) n = 42 shirts (B) n = −42 shirts (C) n = 94 shirts (D) n = 7.5 shirts [es] Una escuela pide camisetas para un club de 60 estudiantes. Sea c(n) el costo de n camisetas. ¿Qué entrada tiene sentido? (A) n = 42 camisetas (B) n = −42 camisetas (C) n = 94 camisetas (D) n = 7.5 camisetas [key A] [skill func-domain-context] [tag B non-viable-answer] [tag C non-viable-answer] [tag D non-viable-answer] | func-domain-context | line 1 | non-viable-answer | yes | pass |
-| pool-func-domain-context-9 | A movie lasts 4 minutes. Let s(t) be the scenes shown after t minutes. What is a sensible domain? (A) all the numbers from 0 to 4 (B) all the numbers from −4 to 4 (C) only the whole numbers from 1 to 4 (D) all the numbers greater than 4 [es] Una película dura 4 minutos. Sea s(t) las escenas mostradas después de t minutos. ¿Cuál es un dominio razonable? (A) todos los números de 0 a 4 (B) todos los números de −4 a 4 (C) solo los números enteros de 1 a 4 (D) todos los números mayores que 4 [key A] [skill func-domain-context] [tag B non-viable-answer] [tag D non-viable-answer] | func-domain-context | line 1 | non-viable-answer | yes | pass |
+| pool-func-domain-context-9 | A movie lasts 4 minutes. Let s(t) be the scenes shown after t minutes. What is a sensible domain? (A) all the numbers from 0 to 4 (B) all the numbers from −4 to 4 (C) only the whole numbers from 1 to 4 (D) all the numbers greater than 4 [es] Una película dura 4 minutos. Sea s(t) el número de escenas mostradas después de t minutos. ¿Cuál es un dominio razonable? (A) todos los números de 0 a 4 (B) todos los números de −4 a 4 (C) solo los números enteros de 1 a 4 (D) todos los números mayores que 4 [key A] [skill func-domain-context] [tag B non-viable-answer] [tag D non-viable-answer] | func-domain-context | line 1 | non-viable-answer | yes | pass |
 | pool-func-intercepts-sign-1 | A drone flight (story; equation The graph of f is the parabola y = −x² + 4x. Find the zeros and the y-intercept.) | func-intercepts-sign | line 1 | intercept-axis-swap | yes | pass |
 | pool-func-intercepts-sign-2 | The graph of f is the line y = 3x + 15. Find the x-intercept and the y-intercept. | func-intercepts-sign | line 1 | intercept-axis-swap | yes | pass |
 | pool-func-intercepts-sign-3 | The graph of f is the line y = 2x − 4. Find the x-intercept and the y-intercept. | func-intercepts-sign | line 1 | intercept-axis-swap | yes | pass |
@@ -2908,7 +3422,7 @@ prime | yes | yes | pass |
 | pool-linf-graph-slope-intercept-9 | Graph the line through (−4, 5) with slope 2. | linf-graph-slope-intercept | line 1 | slope-flipped | yes | pass |
 | pool-linf-interpret-1 | A skate park (story; equation What does the slope mean? (A) the visit lasts 8 hours in all (B) getting in costs $8 before skating (C) each hour adds $8 to the cost (D) each hour adds $20 to the cost [es] ¿Qué significa la pendiente? (A) la visita dura 8 horas en total (B) entrar cuesta $8 antes de patinar (C) cada hora suma $8 al costo (D) cada hora suma $20 al costo [key C] [skill linf-interpret] [tag B rate-start-swap]) | linf-interpret | line 1 | rate-start-swap | yes | pass |
 | pool-linf-interpret-2 | A taxi charges y = 4x + 11 dollars for a ride of x miles. What does the slope mean? (A) the cost goes up $11 for each mile (B) the cost is $4 before any miles (C) the cost goes up $4 for each mile (D) the ride is 4 miles long in all [es] Un taxi cobra y = 4x + 11 dólares por un viaje de x millas. ¿Qué significa la pendiente? (A) el costo sube $11 por cada milla (B) el costo es $4 antes de cualquier milla (C) el costo sube $4 por cada milla (D) el viaje mide 4 millas en total [key C] [skill linf-interpret] [tag B rate-start-swap] | linf-interpret | line 1 | rate-start-swap | yes | pass |
-| pool-linf-interpret-3 | A tree is y = 6x + 33 feet tall x years after it is planted. What does the y-intercept mean? (A) the tree grows for 33 years in all (B) the tree is 6 feet tall when planted (C) the tree grows 33 feet each year (D) the tree is 33 feet tall when planted [es] Un árbol mide y = 6x + 33 pies de alto x años después de plantarlo. ¿Qué significa el intercepto en y? (A) el árbol crece durante 33 años en total (B) el árbol mide 6 pies al plantarlo (C) el árbol crece 33 pies cada año (D) el árbol mide 33 pies al plantarlo [key D] [skill linf-interpret] [tag C rate-start-swap] | linf-interpret | line 1 | rate-start-swap | yes | pass |
+| pool-linf-interpret-3 | A tree is y = 6x + 33 feet tall x years after it is planted. What does the y-intercept mean? (A) the tree grows for 33 years in all (B) the tree is 6 feet tall when planted (C) the tree grows 33 feet each year (D) the tree is 33 feet tall when planted [es] Un árbol mide y = 6x + 33 pies de alto x años después de plantarlo. ¿Qué significa el intercepto con el eje y? (A) el árbol crece durante 33 años en total (B) el árbol mide 6 pies al plantarlo (C) el árbol crece 33 pies cada año (D) el árbol mide 33 pies al plantarlo [key D] [skill linf-interpret] [tag C rate-start-swap] | linf-interpret | line 1 | rate-start-swap | yes | pass |
 | pool-linf-interpret-4 | Gas in the tank (story; equation What does 13 mean? (A) the tank holds 13 gallons at the start (B) the trip takes 13 hours in all (C) the tank holds 2 gallons at the start (D) the car uses 13 gallons each hour [es] ¿Qué significa 13? (A) el tanque tiene 13 galones al principio (B) el viaje toma 13 horas en total (C) el tanque tiene 2 galones al principio (D) el carro usa 13 galones cada hora [key A] [skill linf-interpret] [tag D rate-start-swap]) | linf-interpret | line 1 | rate-start-swap | yes | pass |
 | pool-linf-interpret-5 | A candle is h = 20 − 6t centimeters tall after t hours. What does −6 mean? (A) the candle gets 6 centimeters shorter each hour (B) the candle gets 6 centimeters taller each hour (C) the candle is 6 centimeters tall at the start (D) the candle burns for 6 hours before it is gone [es] Una vela mide h = 20 − 6t centímetros después de t horas. ¿Qué significa −6? (A) la vela se acorta 6 centímetros cada hora (B) la vela crece 6 centímetros cada hora (C) la vela mide 6 centímetros al principio (D) la vela se quema 6 horas hasta acabarse [key A] [skill linf-interpret] [tag C rate-start-swap] | linf-interpret | line 1 | rate-start-swap | yes | pass |
 | pool-linf-interpret-6 | A taxi charges y = 5x + 33 dollars for a ride of x miles. What does the slope mean? (A) the cost goes up $5 for each mile (B) the cost goes up $33 for each mile (C) the ride is 5 miles long in all (D) the cost is $5 before any miles [es] Un taxi cobra y = 5x + 33 dólares por un viaje de x millas. ¿Qué significa la pendiente? (A) el costo sube $5 por cada milla (B) el costo sube $33 por cada milla (C) el viaje mide 5 millas en total (D) el costo es $5 antes de cualquier milla [key A] [skill linf-interpret] [tag D rate-start-swap] | linf-interpret | line 1 | rate-start-swap | yes | pass |
@@ -3000,7 +3514,7 @@ prime | yes | yes | pass |
 | pool-quad-graph-features-9 | Graph y = 2x² + 8x + 6. Label the vertex, the zeros and the y-intercept. | quad-graph-features | line 1 | vertex-sign | yes | pass |
 | pool-quad-interpret-context-1 | A water fountain (story; equation What does the vertex tell you? (A) the water is highest, 66 feet, after 2 seconds (B) the water starts out 66 feet above the ground (C) the water is highest, 2 feet, after 66 seconds (D) the water falls back down after 2 seconds [es] ¿Qué te dice el vértice? (A) el agua está más alta, a 66 pies, a los 2 segundos (B) el agua empieza a 66 pies sobre el suelo (C) el agua está más alta, a 2 pies, a los 66 segundos (D) el agua vuelve a caer a los 2 segundos [key A] [skill quad-interpret-context] [tag C input-output-swap] [tag D intercept-axis-swap]) | quad-interpret-context | line 1 | input-output-swap | yes | pass |
 | pool-quad-interpret-context-2 | A ball's height is h(t) = −16t² + 96t + 5 feet after t seconds. Its vertex is (3, 149). What does the vertex mean? (A) the ball is highest, 149 feet, after 3 seconds (B) the ball starts out 149 feet above the ground (C) the ball is highest, 3 feet, after 149 seconds (D) the ball hits the ground after 3 seconds [es] La altura de una pelota es h(t) = −16t² + 96t + 5 pies después de t segundos. Su vértice es (3, 149). ¿Qué significa el vértice? (A) la pelota está más alta, a 149 pies, a los 3 segundos (B) la pelota empieza a 149 pies sobre el suelo (C) la pelota está más alta, a 3 pies, a los 149 segundos (D) la pelota cae al suelo a los 3 segundos [key A] [skill quad-interpret-context] [tag C input-output-swap] [tag D intercept-axis-swap] | quad-interpret-context | line 1 | input-output-swap | yes | pass |
-| pool-quad-interpret-context-3 | A ball's height is h(t) = −16t² + 80t + 10 feet after t seconds. What does the y-intercept, 10, mean? (A) the ball goes 10 feet high at the most (B) the ball starts 10 feet above the ground (C) the ball is 10 feet high after 1 second (D) the ball lands on the ground after 10 seconds [es] La altura de una pelota es h(t) = −16t² + 80t + 10 pies después de t segundos. ¿Qué significa el intercepto en y, 10? (A) la pelota sube 10 pies como máximo (B) la pelota empieza a 10 pies sobre el suelo (C) la pelota está a 10 pies después de 1 segundo (D) la pelota cae al suelo a los 10 segundos [key B] [skill quad-interpret-context] [tag D intercept-axis-swap] | quad-interpret-context | line 1 | intercept-axis-swap | yes | pass |
+| pool-quad-interpret-context-3 | A ball's height is h(t) = −16t² + 80t + 10 feet after t seconds. What does the y-intercept, 10, mean? (A) the ball goes 10 feet high at the most (B) the ball starts 10 feet above the ground (C) the ball is 10 feet high after 1 second (D) the ball lands on the ground after 10 seconds [es] La altura de una pelota es h(t) = −16t² + 80t + 10 pies después de t segundos. ¿Qué significa el intercepto con el eje y, 10? (A) la pelota sube 10 pies como máximo (B) la pelota empieza a 10 pies sobre el suelo (C) la pelota está a 10 pies después de 1 segundo (D) la pelota cae al suelo a los 10 segundos [key B] [skill quad-interpret-context] [tag D intercept-axis-swap] | quad-interpret-context | line 1 | intercept-axis-swap | yes | pass |
 | pool-quad-interpret-context-4 | Pricing a T-shirt (story; equation What does the vertex mean? (A) a price of $700 gives the most profit, $40 (B) a price of $40 gives no profit at all (C) a price of $40 gives the most profit, $700 (D) a price of $40 gives the least profit, $700 [es] ¿Qué significa el vértice? (A) un precio de $700 da la mayor ganancia, $40 (B) un precio de $40 no da ninguna ganancia (C) un precio de $40 da la mayor ganancia, $700 (D) un precio de $40 da la menor ganancia, $700 [key C] [skill quad-interpret-context] [tag A input-output-swap] [tag B intercept-axis-swap]) | quad-interpret-context | line 1 | input-output-swap | yes | pass |
 | pool-quad-interpret-context-5 | A rock is thrown from the ground, and h(t) = −16t(t − 2) is its height in feet after t seconds. What does the zero t = 2 mean? (A) the rock rises 2 feet each second (B) the rock is highest after 2 seconds (C) the rock lands on the ground after 2 seconds (D) the rock starts 2 feet above the ground [es] Se lanza una roca desde el suelo, y h(t) = −16t(t − 2) es su altura en pies después de t segundos. ¿Qué significa el cero t = 2? (A) la roca sube 2 pies cada segundo (B) la roca está más alta a los 2 segundos (C) la roca cae al suelo a los 2 segundos (D) la roca empieza a 2 pies sobre el suelo [key C] [skill quad-interpret-context] [tag D intercept-axis-swap] | quad-interpret-context | line 1 | intercept-axis-swap | yes | pass |
 | pool-quad-interpret-context-6 | A rock is thrown from the ground, and h(t) = −32t(t − 5) is its height in feet after t seconds. What does the zero t = 5 mean? (A) the rock starts 5 feet above the ground (B) the rock is highest after 5 seconds (C) the rock rises 5 feet each second (D) the rock lands on the ground after 5 seconds [es] Se lanza una roca desde el suelo, y h(t) = −32t(t − 5) es su altura en pies después de t segundos. ¿Qué significa el cero t = 5? (A) la roca empieza a 5 pies sobre el suelo (B) la roca está más alta a los 5 segundos (C) la roca sube 5 pies cada segundo (D) la roca cae al suelo a los 5 segundos [key D] [skill quad-interpret-context] [tag A intercept-axis-swap] | quad-interpret-context | line 1 | intercept-axis-swap | yes | pass |
@@ -3100,7 +3614,7 @@ prime | yes | yes | pass |
 
 ## Written terms (StepCheck.terms)
 
-The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 6989 lines from the practice problems and the real-work set (4445 read, 2544 refused: exponent 120, function 203, letter-in-denominator 32, letter-times-group 69, power-of-group 74, product-of-groups 306, several-parts 397, two-letters-in-term 156, unreadable:operator 123, unreadable:symbol 483, unreadable:syntax 547, words 34; 0 problems).
+The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 7020 lines from the practice problems and the real-work set (4452 read, 2568 refused: exponent 120, function 203, letter-in-denominator 32, letter-times-group 69, power-of-group 74, product-of-groups 306, several-parts 397, two-letters-in-term 156, unreadable:operator 122, unreadable:symbol 496, unreadable:syntax 559, words 34; 0 problems).
 
 | ID | Group | Line | Read as | Result |
 | --- | --- | --- | --- | --- |

@@ -27,6 +27,7 @@ const EXP = require('../data/examples-pool.json');
 // every example: the hand-written ones, then the generated ones (part 2) for the skills they do not cover
 const EX = { skills: Object.assign({}, EXP.skills, EXH.skills), dropped: EXH.dropped.concat(EXP.dropped.filter((d) => !EXH.skills[d.skill] && !EXP.skills[d.skill] && !EXH.dropped.some((h) => h.skill === d.skill))) };   // a skill both files drop is listed once, as src/examples.js lists it
 const MOVES = require('../data/moves.json');
+const ST = require('../src/steps.js');
 const SKILLS = require('../data/skills.json');
 const math = require('mathjs');
 
@@ -85,6 +86,18 @@ Object.keys(EX.skills).forEach((skill) => {
     ok(ex.steps.length >= 1 && ex.steps.every((st) => st.line && moveIds.has(st.move) && st.why && st.whyEs), `${where}: every step has a line, a move from data/moves.json and a why in both languages`);
     ex.steps.forEach((st) => ok(twoSentences(st.why) && twoSentences(st.whyEs) && !banned(st.why) && !banned(st.whyEs), `${where}: why "${st.why}" / "${st.whyEs}": at most two sentences, no banned words`));
     if (ex.story) { stories++; ok(!!ex.storyEs && twoSentences(ex.story) && twoSentences(ex.storyEs), `${where}: the story in both languages, short`); }
+    // no line only writes the line before again, and where the engine is sure which move a step made, the step's label
+    // is that move (review 4b-11)
+    ex.steps.forEach((st, i) => { if (i) ok(norm(st.line) !== norm(ex.steps[i - 1].line), `${where}: step ${i + 1} ("${st.line}") is not the line before written again`); });
+    {
+      let PP = null;
+      try { PP = S.analyzeProblem(ex.problem); } catch (e) { PP = null; }
+      if (PP && PP.ok) ex.steps.forEach((st, i) => {
+        let m = null;
+        try { m = ST.moveTaken(PP, i ? ex.steps[i - 1].line : null, st.line, { word: !!ex.story }); } catch (e) { m = null; }
+        if (m && m.sure) ok(m.moves.indexOf(st.move) >= 0, `${where}: step ${i + 1} ("${st.line}") is labeled ${st.move}, the engine is sure it is ${m.moves.join(' or ')}`);
+      });
+    }
     if (ex.pool) generated++;
     ok(!bankTexts.has(norm(body(ex.problem))), `${where}: not a practice problem of the bank`);
     if (ex.check === 'second') {
@@ -428,6 +441,39 @@ let clProblems = 0, clPicked = 0;
   ok(/ Halla los interceptos con el eje x\.$/.test(xi2), `two x-intercepts in Spanish are plural: "${xi2}"`);
   ok(templ >= 50, `"What's next?" template examples looked at: ${templ}`);
   console.log(`  Spanish page: ${shown} problem texts (${templ} "What's next?" template examples) shown in Spanish and read the same`);
+}
+
+// ---------------------------------------------------------------------------- review 2-3: the example shows the slip's move
+// When preferSkill puts the problem's own skill first, the page (exampleFor in src/app.js) takes only an example of it
+// that shows the slip's home move (pick's opts.shows: one of the home skill's moves, from a line with a negative for a
+// home skill about negatives); when none does, the home skill's own example. The same rule, worked here.
+{
+  const pre = Object.fromEntries(SKILLS.filter((s) => (s.prerequisites || []).length).map((s) => [s.id, s.prerequisites]));
+  const movesOf = Object.fromEntries(SKILLS.map((s) => [s.id, s.moves || []]));
+  const pageExample = (text, lines) => {
+    const P = S.analyzeProblem(text), r = S.check(text, lines), mid = D.pickMistake(r), home = D.skillOfMistake(mid);
+    const own = D.skillsFor(text, S, { prereqs: pre })[0], skills = [home, own];
+    let order = X.preferSkill(skills, own, pre);
+    if (order[0] !== home) {
+      const pk = X.pick([order[0]], P, { level: 'typical', shows: { moves: movesOf[home], negative: /negative/.test(home) } });
+      if (pk) return { mid, home, pk, ex: pk.items[pk.at] };
+      order = skills;
+    }
+    const pk = X.pick(order, P, { level: 'typical' });
+    return { mid, home, pk, ex: pk && pk.items[pk.at] };
+  };
+  const a = pageExample('Solve −3(x − 4) + 2x = 10', ['−3x − 12 + 2x = 10']);
+  ok(a.mid === 'distribute-negative' && a.ex && /[−-]\s*\d*\s*\(/.test(a.ex.problem) && a.ex.problem !== 'Solve 2(3x − 4) = 10',
+    `review 2-3: a negative-distribution slip on Solve −3(x − 4) + 2x = 10 gets an example with a negative times a group (${a.mid}: ${a.ex && a.ex.problem})`);
+  const b = pageExample('Solve 4(x − 1) − 2(x + 3) = 0', ['4x − 4 − 2x + 6 = 0']);
+  ok(b.ex && /[−-]\s*\d*\s*\(/.test(b.ex.problem), `review 2-3: the same on Solve 4(x − 1) − 2(x + 3) = 0 (${b.mid}: ${b.ex && b.ex.problem})`);
+  const c = pageExample('Solve 0.5(6x + 8) = 2x + 9', ['3x + 8 = 2x + 9']);
+  ok(c.ex && c.ex.steps.some((st) => st.move === 'distribute') && c.ex.problem !== 'Solve x/3 + 2 = 5',
+    `review 2-3: a partial-distribution slip on Solve 0.5(6x + 8) = 2x + 9 gets an example that distributes (${c.mid}: ${c.ex && c.ex.problem})`);
+  ok(X.showsMove({ problem: 'Solve 5 − 2(x + 1) = 11', steps: [{ line: '5 − 2x − 2 = 11', move: 'distribute' }] }, { moves: ['distribute'], negative: true }) &&
+    !X.showsMove({ problem: 'Solve 2(3x − 4) = 10', steps: [{ line: '6x − 8 = 10', move: 'distribute' }] }, { moves: ['distribute'], negative: true }) &&
+    X.showsMove({ problem: 'Solve 2(3x − 4) = 10', steps: [{ line: '6x − 8 = 10', move: 'distribute' }] }, { moves: ['distribute'] }) &&
+    !X.showsMove({ problem: 'Solve x/3 + 2 = 5', steps: [{ line: 'x/3 = 3', move: 'undo-add-sub' }] }, { moves: ['distribute'] }), 'review 2-3: showsMove reads the moves and, for a negative, a minus right before a group');
 }
 
 // ---------------------------------------------------------------------------- strings and code

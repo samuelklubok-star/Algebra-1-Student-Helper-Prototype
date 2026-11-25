@@ -141,7 +141,7 @@ T['linf-graph-slope-intercept'] = [
     const m = -ri(r, 2, 5), b = ri(r, 20, 60);
     return Object.assign(story('A draining tank', 'Un tanque que se vacía',
       `A tank holds ${b} liters and drains ${-m} liters each minute. Let y be the liters left after x minutes, so ${yEq(m, 1, b)}. Graph the line.`,
-      `Un tanque tiene ${b} litros y pierde ${-m} litros cada minuto. Sea y los litros que quedan después de x minutos, así que ${yEq(m, 1, b)}. Grafica la recta.`,
+      `Un tanque tiene ${b} litros y pierde ${-m} litros cada minuto. Sea y el número de litros que quedan después de x minutos, así que ${yEq(m, 1, b)}. Grafica la recta.`,
       `Graph ${yEq(m, 1, b)}.`), { solution: [pt(0, b), pt(1, b + m), `through ${pt(0, b)} and ${pt(1, b + m)}`], sample: [pt(0, b), pt(1, b - m)], mistake: 'sign-slip' });
   } },
   { name: 'standard form', level: 3, topic: 'linear', moves: ['undo-add-sub', 'plot', 'graph'], make(r) {
@@ -163,7 +163,7 @@ T['linf-graph-slope-intercept'] = [
     const m = -k, b = C / 2;
     return Object.assign(story('Snack money', 'Dinero para meriendas',
       `Juice costs $${a} and a muffin costs $2. Let x be the juices and y the muffins Lee buys with exactly $${C}, so ${a}x + 2y = ${C}. Graph the line.`,
-      `Un jugo cuesta $${a} y un panquecito cuesta $2. Sea x los jugos y y los panquecitos que Lee compra con exactamente $${C}, así que ${a}x + 2y = ${C}. Grafica la recta.`,
+      `Un jugo cuesta $${a} y un panquecito cuesta $2. Sea x el número de jugos y y el número de panquecitos que Lee compra con exactamente $${C}, así que ${a}x + 2y = ${C}. Grafica la recta.`,
       `Graph ${a}x + 2y = ${C}.`), { solution: [yEq(m, 1, b), pt(0, b), `through ${pt(0, b)} and ${pt(1, b + m)}`], sample: [yEq(-m, 1, b)], mistake: 'sign-slip' });
   } }
 ];
@@ -278,8 +278,8 @@ T['sys-graph-solve'] = [
     if (b2 < 0 || b2 === b0) return null;
     const Y = m1 * X + b0;
     return Object.assign(story('Two walkers', 'Dos caminantes',
-      `Mia is ${yEq(m1, 1, b0)} blocks from school after x minutes, and Sam is ${yEq(m2, 1, b2)} blocks away. Graph both lines. Where do they cross?`,
-      `Mia está a ${yEq(m1, 1, b0)} cuadras de la escuela después de x minutos, y Sam está a ${yEq(m2, 1, b2)} cuadras. Grafica las dos rectas. ¿Dónde se cruzan?`,
+      `After x minutes, Mia is y blocks from school, where ${yEq(m1, 1, b0)}, and Sam is y blocks away, where ${yEq(m2, 1, b2)}. Graph both lines. Where do they cross?`,
+      `Después de x minutos, Mia está a y cuadras de la escuela, donde ${yEq(m1, 1, b0)}, y Sam está a y cuadras, donde ${yEq(m2, 1, b2)}. Grafica las dos rectas. ¿Dónde se cruzan?`,
       `Graph ${yEq(m1, 1, b0)} and ${yEq(m2, 1, b2)}. Where do the lines cross?`),
     { solution: [pts([[0, b0], [0, b2]]), pt(X, Y)], sample: [pts([[0, b0], [0, b2]]), pt(Y, X)], mistake: 'coordinates-swapped' });
   } },
@@ -410,7 +410,7 @@ T['sys-ineq-graph'] = [
     const k = ri(r, 2, 3), C = pick(r, [24, 30, 36, 42]), m = -k, b = C / 2;
     return Object.assign(story('Movie night', 'Noche de cine',
       `Adult tickets cost $${2 * k} and kid tickets cost $2. Let x be the adult tickets and y the kid tickets, with at most $${C} to spend: ${2 * k}x + 2y ≤ ${C}. Graph the inequality.`,
-      `Las entradas de adulto cuestan $${2 * k} y las de niño cuestan $2. Sea x las entradas de adulto y y las de niño, con como máximo $${C} para gastar: ${2 * k}x + 2y ≤ ${C}. Grafica la desigualdad.`,
+      `Las entradas de adulto cuestan $${2 * k} y las de niño cuestan $2. Sea x el número de entradas de adulto y y el de niño, con como máximo $${C} para gastar: ${2 * k}x + 2y ≤ ${C}. Grafica la desigualdad.`,
       `Graph ${2 * k}x + 2y ≤ ${C}.`), { solution: [`y ≤ ${rhs(m, 1, b)}`, desc('≤', yEq(m, 1, b))], sample: [`y ≤ ${rhs(m, 1, b)}`, `solid line ${yEq(m, 1, b)}, shaded above`], mistake: 'shaded-wrong-side' });
   } },
   { name: 'a flip', level: 3, topic: 'inequality', moves: ['undo-add-sub', 'flip-inequality', 'graph'], make(r) {
@@ -478,8 +478,8 @@ T['sys-ineq-system-graph'] = [
     const N = pick(r, [10, 12, 15, 20]), m = pick(r, [1, 2]);
     const d1 = desc('≤', yEq(-1, 1, N)), d2 = desc('≥', yEq(m, 1, 0));
     return Object.assign(story('Hats and mugs', 'Gorras y tazas',
-      `A club sells x hats and y mugs. It sells at most ${N} items in all, and y ≥ ${rhs(m, 1, 0)}: x + y ≤ ${N}. Graph the system x + y ≤ ${N} and y ≥ ${rhs(m, 1, 0)}.`,
-      `Un club vende x gorras y y tazas. Vende como máximo ${N} cosas en total, y y ≥ ${rhs(m, 1, 0)}: x + y ≤ ${N}. Grafica el sistema x + y ≤ ${N} y y ≥ ${rhs(m, 1, 0)}.`,
+      `A club sells x hats and y mugs. It sells at most ${N} items in all, and at least ${m === 1 ? 'as many mugs as hats' : 'twice as many mugs as hats'}. Graph the system x + y ≤ ${N} and y ≥ ${rhs(m, 1, 0)}.`,
+      `Un club vende x gorras y y tazas. Vende como máximo ${N} cosas en total, y al menos ${m === 1 ? 'tantas tazas como gorras' : 'el doble de tazas que de gorras'}. Grafica el sistema x + y ≤ ${N} y y ≥ ${rhs(m, 1, 0)}.`,
       `Graph the system x + y ≤ ${N} and y ≥ ${rhs(m, 1, 0)}.`), { solution: [`y ≤ ${rhs(-1, 1, N)}`, `${d1}; ${d2}`], sample: [`y ≤ ${rhs(-1, 1, N)}`, `${d1}; solid line ${yEq(m, 1, 0)}, shaded below`], mistake: 'shaded-wrong-side' });
   } },
   { name: 'a flip in the system', level: 3, topic: 'system', moves: ['flip-inequality', 'graph', 'graph'], make(r) {
@@ -503,8 +503,8 @@ T['sys-ineq-system-graph'] = [
     const d1 = desc('≤', yEq(-1, 1, N)), d2 = desc('≥', yEq(-2, 1, G));
     if (G <= N) return null;
     return Object.assign(story('A bake sale', 'Una venta de pasteles',
-      `A class bakes x pies and y cakes. It bakes at most ${N} in all and needs 2x + y ≥ ${G} dollars. Graph the system x + y ≤ ${N} and 2x + y ≥ ${G}.`,
-      `Una clase hornea x pasteles y y tortas. Hornea como máximo ${N} en total y necesita 2x + y ≥ ${G} dólares. Grafica el sistema x + y ≤ ${N} y 2x + y ≥ ${G}.`,
+      `A class sells x pies at $2 each and y muffins at $1 each. It bakes at most ${N} in all and needs at least $${G}. Graph the system x + y ≤ ${N} and 2x + y ≥ ${G}.`,
+      `Una clase vende x pasteles a $2 cada uno y y panquecitos a $1 cada uno. Hornea como máximo ${N} en total y necesita al menos $${G}. Grafica el sistema x + y ≤ ${N} y 2x + y ≥ ${G}.`,
       `Graph the system x + y ≤ ${N} and 2x + y ≥ ${G}.`), { solution: [`y ≥ ${rhs(-2, 1, G)}`, `${d1}; ${d2}`], sample: [`y ≥ ${rhs(-2, 1, G)}`, `${d1}; solid line ${yEq(-2, 1, G)}, shaded below`], mistake: 'shaded-wrong-side' });
   } }
 ];
@@ -744,7 +744,7 @@ T['func-graph-story'] = [
     const o = segOptions(r, b, X, 0);
     return Object.assign(story('A draining tank', 'Un tanque que se vacía',
       `A tank holds ${b} gallons and drains ${m} gallons each minute until it is empty. Let y be the gallons left after x minutes. Which graph matches? ${o.story}`,
-      `Un tanque tiene ${b} galones y pierde ${m} galones cada minuto hasta vaciarse. Sea y los galones que quedan después de x minutos. ¿Qué gráfica corresponde? ${listEs(o.story)}`,
+      `Un tanque tiene ${b} galones y pierde ${m} galones cada minuto hasta vaciarse. Sea y el número de galones que quedan después de x minutos. ¿Qué gráfica corresponde? ${listEs(o.story)}`,
       `Which graph shows y = ${b} ${M} ${m}x for 0 ≤ x ≤ ${X}? ${o.list}`), { solution: [o.letter], sample: [o.wrong], mistake: 'other' });
   } },
   { name: 'choose a segment', level: 2, topic: 'expression', moves: ['graph'], make(r) {
@@ -762,7 +762,7 @@ T['func-graph-story'] = [
     const m = pick(r, [3, 4, 5]), X = ri(r, 3, 6), end = m * X;
     return Object.assign(story('A bike ride', 'Un paseo en bicicleta',
       `Jun rides ${m} miles each hour for ${X} hours. Let y be the miles ridden after x hours, so y = ${m}x for 0 ≤ x ≤ ${X}. Sketch the graph by its end points.`,
-      `Jun recorre ${m} millas cada hora durante ${X} horas. Sea y las millas recorridas después de x horas, así que y = ${m}x para 0 ≤ x ≤ ${X}. Dibuja la gráfica por sus extremos.`,
+      `Jun recorre ${m} millas cada hora durante ${X} horas. Sea y el número de millas recorridas después de x horas, así que y = ${m}x para 0 ≤ x ≤ ${X}. Dibuja la gráfica por sus extremos.`,
       `Sketch y = ${m}x for 0 ≤ x ≤ ${X}.`), { solution: [`closed dot at ${pt(0, 0)}`, `closed dot at ${pt(0, 0)}; closed dot at ${pt(X, end)}`], sample: [`closed dot at ${pt(0, 0)}`, `closed dot at ${pt(0, 0)}; closed dot at ${pt(end, X)}`], mistake: 'coordinates-swapped' });
   } },
   { name: 'choose a line with a negative slope', level: 3, topic: 'expression', moves: ['graph'], make(r) {
@@ -780,7 +780,7 @@ T['func-graph-story'] = [
     const o = lineOptions(r, m, b);
     return Object.assign(story('A savings jar', 'Una alcancía',
       `A jar starts with $${b}, and Ty adds $${m} each week. Let y be the dollars after x weeks. Which graph matches? ${o.story}`,
-      `Una alcancía empieza con $${b}, y Ty agrega $${m} cada semana. Sea y los dólares después de x semanas. ¿Qué gráfica corresponde? ${listEs(o.story)}`,
+      `Una alcancía empieza con $${b}, y Ty agrega $${m} cada semana. Sea y el número de dólares después de x semanas. ¿Qué gráfica corresponde? ${listEs(o.story)}`,
       `Which graph shows ${yEq(m, 1, b)}? ${o.list}`), { solution: [o.letter], sample: [o.wrong], mistake: 'other' });
   } }
 ];
@@ -1054,7 +1054,7 @@ T['quad-graph-features'] = [
     const s = pick(r, [4, 6, 8, 10]), h = s / 2, k = h * h;
     return Object.assign(story('A kicked ball', 'Una pelota pateada',
       `A kicked ball's path is y = −x² + ${s}x, with x and y in meters. Graph the path and label the vertex, the zeros and the y-intercept.`,
-      `El camino de una pelota pateada es y = −x² + ${s}x, con x y y en metros. Grafica el camino y marca el vértice, los ceros y el intercepto con el eje y.`,
+      `El camino de una pelota pateada es y = −x² + ${s}x, con x e y en metros. Grafica el camino y marca el vértice, los ceros y el intercepto con el eje y.`,
       `Graph ${quadText(-1, s, 0)}. ${LABELS}`),
     { solution: [`vertex ${pt(h, k)}`, `vertex ${pt(h, k)}; zeros ${pt(0, 0)}, ${pt(s, 0)}; y-intercept ${pt(0, 0)}`], sample: [`vertex ${pt(-h, k)}`], mistake: 'vertex-sign' });
   } },
@@ -1075,7 +1075,7 @@ T['quad-graph-features'] = [
     const d = pick(r, [2, 3, 4]), k = d * d;
     return Object.assign(story('A bridge arch', 'El arco de un puente',
       `A bridge arch is the parabola y = −x² + ${k}, with x and y in meters. Graph the arch and label the vertex, the zeros and the y-intercept.`,
-      `El arco de un puente es la parábola y = −x² + ${k}, con x y y en metros. Grafica el arco y marca el vértice, los ceros y el intercepto con el eje y.`,
+      `El arco de un puente es la parábola y = −x² + ${k}, con x e y en metros. Grafica el arco y marca el vértice, los ceros y el intercepto con el eje y.`,
       `Graph ${quadText(-1, 0, k)}. ${LABELS}`),
     { solution: [`zeros ${pt(-d, 0)}, ${pt(d, 0)}`, `vertex ${pt(0, k)}; zeros ${pt(-d, 0)}, ${pt(d, 0)}; y-intercept ${pt(0, k)}`], sample: [`zeros ${pt(0, -d)}, ${pt(0, d)}`], mistake: 'intercept-axis-swap' });
   } },
@@ -1095,7 +1095,7 @@ T['quad-graph-features'] = [
     const r2 = pick(r, [4, 6, 8]), q = quadFull(-1, 0, r2), h = r2 / 2;
     return Object.assign(story('A water jet', 'Un chorro de agua',
       `A water jet's path is y = −x² + ${r2}x, with x and y in feet. Graph the path and label the vertex, the zeros and the y-intercept.`,
-      `El camino de un chorro de agua es y = −x² + ${r2}x, con x y y en pies. Grafica el camino y marca el vértice, los ceros y el intercepto con el eje y.`,
+      `El camino de un chorro de agua es y = −x² + ${r2}x, con x e y en pies. Grafica el camino y marca el vértice, los ceros y el intercepto con el eje y.`,
       `Graph ${quadText(-1, r2, 0)}. ${LABELS}`),
     { solution: [`zeros ${pt(0, 0)}, ${pt(r2, 0)}`, `vertex ${pt(h, q.k)}; zeros ${pt(0, 0)}, ${pt(r2, 0)}; y-intercept ${pt(0, 0)}`], sample: [`zeros ${pt(0, 0)}, ${pt(r2, 0)}`, `vertex ${pt(q.k, h)}`], mistake: 'coordinates-swapped' });
   } }

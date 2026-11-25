@@ -4,8 +4,9 @@ A prototype for high school students who struggle with Algebra 1 (NY Algebra I
 Regents). A student types or photographs their work one step per line. A math
 engine finds the first wrong step, and an AI coach asks a guiding question so
 the student fixes it themselves. See `README.md` for the full picture and
-`docs/starter-issues.md` for planned features. This file is a short copy of
-`.github/copilot-instructions.md`; if they disagree, that file wins.
+`docs/starter-issues.md` for planned features. This file and
+`.github/copilot-instructions.md` (the copy GitHub Copilot reads) hold the same rules;
+this one describes the layout at more length, file by file. If they disagree, that file wins.
 
 ## Rules that must never break
 
@@ -37,7 +38,8 @@ the student fixes it themselves. See `README.md` for the full picture and
 ## Layout
 
 - `src/engine.js` – math engine. UMD (Node `require` / `window.StepCheck`),
-  depends only on math.js, no DOM code. `StepCheck.terms(line)` lists a line's terms as
+  depends on math.js and reads `src/steps-config.js` through a lazy getter (its `data` and `graph` sections), no DOM
+  code. `StepCheck.terms(line)` lists a line's terms as
   written (exact numbers, never combined) for the pictures; `check()` never uses it.
   `StepCheck.rewrite(T, op)` writes the next line after one picture action (a zero pair,
   putting a kind together, grouping), keeps the student's written form, checks itself and
@@ -85,13 +87,13 @@ the student fixes it themselves. See `README.md` for the full picture and
   hint 1 waits behind "I'd like a hint" with `mistakes.offer: 'first'`), the flip demo, the read-only card while
   the line is edited, the "Yes" after a fix (`state.confirm`, only when the fixed line has no parentheses left:
   `StepCheckExplore.confirmFits`), the in-place redraw of the coach box's tail on a hint request (`pmUpdateCoach`:
-  the verdict and the card stay the same nodes; focus moves to the thinking row, then to the new hint), and
+  the verdict, the card and the hints already shown stay the same nodes; focus moves to the thinking row, then to the new hint), and
   `state.session.pictures` (memory only) for the teacher view's "Pictures for mistakes" rows; the AI coach gets
   the caption in `hints_already_given`. Its "Like terms practice" section (V4) shows the path tab (`state.path`,
   `state.pathSet`; Watch hides steps 2 and 3 and shows the picture of the last line's move, plus, once the work is
   finished, a second picture of the result so it matches the finished line (`fd-pic-move` / `fd-pic-after`);
-  `state.prefilled` drives the "Done for you" badge; `pathHintWaits()`,
-  `pathNoCards()`, `pathPictures()` switch the hint, cards and explore button by stage) and its "did it click"
+  `state.prefilled` drives the "Done for you" badge; hint 1 always waits behind "I'd like a hint";
+  `pathNoCards()`, `pathPictures()` switch the cards and explore button by stage) and its "did it click"
   section feeds `state.clicked` (`ckHelp`, `ckCheck`, the why question `state.ckWhy`) and the teacher view's "Did it
   click?" tables. Path problems count as "custom" in class totals; Watch problems never count.
   Part B ("My own problem" and naming the skills): the custom topic is "My own problem" (its tab on Practice, and a
@@ -139,7 +141,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   and 3x − (2x + 1), 2(x + 4) + 1x and 4(x + 2) − 1x, 12/3·2 and 12·2/3, and (x³)² and (x²)³ are not. Not caught:
   problems the engine can't read are the same only with the same text ("Find x: …"); ½x and 0.5x, a retype padded
   with arithmetic (10 + 10 for 20), and a step's worth of rewriting, read as other problems. Two bank problems block each other only when `sameProblem` says
-  so (none of the 1,342 today, `test/steps.js`). The spent XP keys and `nmCheck`'s refusal are
+  so (none of the 1,351 today, `test/steps.js`). The spent XP keys and `nmCheck`'s refusal are
   defense in depth. A one-skill problem waits too (hiding the note would tell that no other skill was used); after a
   reveal the line always shows, even with the main skill alone, and takes focus (the title, `tabindex="-1"`, is the
   fallback); the redraw is quiet (`liveQuiet`: the card and the feedback box are `aria-live="off"` for a moment), so it is
@@ -378,7 +380,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   line before the slip checks out; two other catalog labels from the main skill's `commonMistakes`, or failing that the
   skills directly under it, that are fair: not mapped from the flagged line's tags, not on the hand-checked
   `find.confusable` lists, not in `find.notChoices`; labels, hint and line numbers pass the leak guard in English and,
-  with `opts.es`, Spanish; a corrected line the engine accepts): 443 items in 82 skills today (`node test/find.js`
+  with `opts.es`, Spanish; a corrected line the engine accepts): 474 items in 85 skills today (`node test/find.js`
   prints the table). `find.loose` may also name one problem by its id. `has()`, `pick()`, `choices()`, `checkFix()` (the
   typed line after the lines before the slip, by `StepCheck.check`; a line that only says an earlier line or the problem
   again, as written or with the sides of its equation swapped, is "same": not a fix and not a try), `fresh()` (a bank problem of the same skill whose worked solution uses the same move),
@@ -441,7 +443,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   lines, Check, "I'd like a hint". It reads hint 1 from the page's own `POST /api/coach` and whether the page showed it
   (`.hint-src`; a reply the page's leak guard refused is "guard refused"). The scorer (pure: `score()`, `noReply()`,
   `summary()`) runs seven checks: `leak` (the page's own call, `StepCheck.leakCheck(message, problem, undefined)`, and
-  at most 600 characters as in `aiHint()`: change both together), `sentences` (at most two), `banned`, `language`,
+  at most `ai.hintMaxChars` characters, 600, of `src/steps-config.js`, which `aiHint()` reads too), `sentences` (at most two), `banned`, `language`,
   `lines` (by number; "that line" is fine once a line is named by its number), `question` (rough: a question mark that
   ends a sentence, last or not) and `mistake` (rough: a word list per mistake, `KEYWORDS`; the coach's own pick of
   another named mistake is a miss whatever the words). For information, not checks: `tellsFix` (a piece of math in the
@@ -898,7 +900,7 @@ the student fixes it themselves. See `README.md` for the full picture and
   side written the same way, `spForm`'s canonical tree; the rules are in its comment and under "Used skills" above) are
   what `src/app.js`'s `nmShownNow` uses after "Show the skills it used". `test/steps.js` checks 104 hand pairs both ways
   (the old text key's bypasses and collisions, and the sign, coefficient-1, division and power pairs among them), the
-  bank word problem and its target, every bank problem against itself, all 188,544 pairs of bank problems of one kind and
+  bank word problem and its target, every bank problem against itself, all 190,311 pairs of bank problems of one kind and
   verb (none the same problem), and a template check (generated linear and polynomial expressions the engine calls
   equivalent: the same problem only when the trees differ by order, spaces and "*" alone).
 - `src/visuals.js` – the visual hints (small steps, part 1, section 3): seven more pictures drawn by code from one line
@@ -1014,9 +1016,14 @@ the student fixes it themselves. See `README.md` for the full picture and
 ```bash
 npm ci
 npm run build        # writes dist/
-npm test             # math engine tests
+npm test             # every Node test file through test/all.js (the engine, every module, the build, the server), about 15 minutes;
+                     # it keeps going after a failure and lists the files that failed; `node test/all.js find steps` runs the matching files
 npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
+npm run test:e2e                               # build + browser tests only (about 15 minutes)
+E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
+                     # explorer, find, gloss, handoff, own, quick, regents, review, session, size, speak, used,
+                     # usedcredit, fixes and fixes-… (the E2E_ONLY === lines near the end of test/e2e.js are the list)
 E2E_ONLY=aria node test/e2e.js                 # the screen-reader snapshots alone (test/aria/)
 ARIA_UPDATE=1 E2E_ONLY=aria node test/e2e.js   # re-record them after a change made on purpose; say so in the commit
 node scripts/size-report.js                    # what dist/standalone.html is made of, raw and gzipped

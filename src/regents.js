@@ -310,6 +310,7 @@
     if (fin === null) {
       if (step) return end('step', 0);
       out.decide = 'teacher'; out.key = 'teacher'; out.earned = 0;
+      if (last === k) out.alone = true;   // nothing written after the flagged line: no "rest" to speak of
       return out;
     }
     if (!fin) return end(floor ? 'step' : 'none', 0);
@@ -368,7 +369,7 @@
     var C = cfg(opts && opts.config), after = !!(opts && opts.when === 'after');
     var p = { earned: res.earned, of: res.of, n: res.line, all: res.of };
     if (res.key === 'unreadable') return null;
-    if (res.key === 'teacher') return { key: after ? 'rg-after-teacher' : 'rg-msg-teacher', params: p };
+    if (res.key === 'teacher') return { key: after ? 'rg-after-teacher' : res.alone ? 'rg-msg-teacher-alone' : 'rg-msg-teacher', params: p };
     // finished work with the teacher's piece typed under it: "your work above line 4 would earn all 3 credits"
     if (res.key === 'full' && !after && isInt(res.after)) return { key: 'rg-msg-full-above', params: { earned: res.earned, of: res.of, n: res.after, all: res.of } };
     if (res.key === 'full') return { key: after ? 'rg-after-full' : 'rg-msg-full', params: p };
@@ -773,6 +774,6 @@
     passLine: function (opts) { return copy(cfg(opts && opts.config).passLine); },
     classProblem: function (opts) { return cfg(opts && opts.config).classProblem; },
     errorType: function (id, item, P, opts) { return typeOf(id, item || null, P || null, cfg(opts && opts.config)); },
-    slotOf: slotOf, canon: canon, config: CONFIG.regents
+    canon: canon, config: CONFIG.regents
   };
 }));

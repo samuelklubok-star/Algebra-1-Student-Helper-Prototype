@@ -8,9 +8,9 @@
     "steps": [
      {
       "line": "24",
-      "move": "multiply-signed",
-      "why": "Multiply or divide numbers that may be negative.",
-      "whyEs": "Multiplica o divide números que pueden ser negativos."
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
      }
     ],
     "pool": true
@@ -34,15 +34,15 @@
     "steps": [
      {
       "line": "80 · 5280",
-      "move": "unit-rate",
-      "why": "Divide to find how much for one.",
-      "whyEs": "Divide para saber cuánto es por uno."
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
      },
      {
       "line": "422400",
-      "move": "multiply-signed",
-      "why": "Multiply or divide numbers that may be negative.",
-      "whyEs": "Multiplica o divide números que pueden ser negativos."
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
      }
     ],
     "pool": true
@@ -62,8 +62,8 @@
      {
       "line": "2√5",
       "move": "square-root",
-      "why": "Find the number that squares to this one. In an equation, keep both signs.",
-      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+      "why": "Find the number that squares to this one.",
+      "whyEs": "Busca el número que al cuadrado da este."
      }
     ],
     "pool": true
@@ -75,8 +75,8 @@
      {
       "line": "2√10",
       "move": "square-root",
-      "why": "Find the number that squares to this one. In an equation, keep both signs.",
-      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+      "why": "Find the number that squares to this one.",
+      "whyEs": "Busca el número que al cuadrado da este."
      }
     ],
     "pool": true
@@ -94,8 +94,8 @@
      {
       "line": "16√7",
       "move": "square-root",
-      "why": "Find the number that squares to this one. In an equation, keep both signs.",
-      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+      "why": "Find the number that squares to this one.",
+      "whyEs": "Busca el número que al cuadrado da este."
      }
     ],
     "pool": true
@@ -122,8 +122,8 @@
      {
       "line": "3√5 + 4√5",
       "move": "square-root",
-      "why": "Find the number that squares to this one. In an equation, keep both signs.",
-      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+      "why": "Find the number that squares to this one.",
+      "whyEs": "Busca el número que al cuadrado da este."
      },
      {
       "line": "7√5",
@@ -141,8 +141,8 @@
      {
       "line": "3√5 + 4√5",
       "move": "square-root",
-      "why": "Find the number that squares to this one. In an equation, keep both signs.",
-      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+      "why": "Find the number that squares to this one.",
+      "whyEs": "Busca el número que al cuadrado da este."
      },
      {
       "line": "7√5",
@@ -162,8 +162,8 @@
      {
       "line": "√30",
       "move": "square-root",
-      "why": "Find the number that squares to this one. In an equation, keep both signs.",
-      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+      "why": "Find the number that squares to this one.",
+      "whyEs": "Busca el número que al cuadrado da este."
      }
     ],
     "pool": true
@@ -174,15 +174,15 @@
     "steps": [
      {
       "line": "16√18",
-      "move": "multiply-signed",
-      "why": "Multiply or divide numbers that may be negative.",
-      "whyEs": "Multiplica o divide números que pueden ser negativos."
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
      },
      {
       "line": "48√2",
       "move": "square-root",
-      "why": "Find the number that squares to this one. In an equation, keep both signs.",
-      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+      "why": "Find the number that squares to this one.",
+      "whyEs": "Busca el número que al cuadrado da este."
      }
     ],
     "pool": true
@@ -192,16 +192,16 @@
     "problem": "Simplify √3(√27 + 1)",
     "steps": [
      {
-      "line": "√81 + 1√3",
+      "line": "√81 + √3",
       "move": "distribute",
-      "why": "Multiply the number in front by every term inside the parentheses.",
-      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+      "why": "Multiply the term in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el término de afuera por cada término de adentro del paréntesis."
      },
      {
-      "line": "9 + 1√3",
+      "line": "9 + √3",
       "move": "square-root",
-      "why": "Find the number that squares to this one. In an equation, keep both signs.",
-      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+      "why": "Find the number that squares to this one.",
+      "whyEs": "Busca el número que al cuadrado da este."
      }
     ],
     "pool": true
@@ -221,8 +221,8 @@
      {
       "line": "2√5",
       "move": "square-root",
-      "why": "Find the number that squares to this one. In an equation, keep both signs.",
-      "whyEs": "Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos."
+      "why": "Find the number that squares to this one.",
+      "whyEs": "Busca el número que al cuadrado da este."
      }
     ],
     "pool": true
@@ -316,8 +316,8 @@
      {
       "line": "3x² − 4x + 1 − x² − 5x − 2",
       "move": "distribute",
-      "why": "Multiply the number in front by every term inside the parentheses.",
-      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+      "why": "A minus sign in front of the parentheses changes the sign of every term inside.",
+      "whyEs": "Un signo menos delante del paréntesis cambia el signo de cada término de adentro."
      },
      {
       "line": "2x² − 9x − 1",
@@ -358,7 +358,7 @@
    },
    {
     "level": "typical",
-    "problem": "Simplify 3x² · −5x",
+    "problem": "Simplify 3x² · (−5x)",
     "steps": [
      {
       "line": "−15x³",
@@ -479,8 +479,8 @@
      {
       "line": "4x² − 5x",
       "move": "distribute",
-      "why": "Multiply the number in front by every term inside the parentheses.",
-      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+      "why": "Multiply the term in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el término de afuera por cada término de adentro del paréntesis."
      }
     ],
     "pool": true
@@ -492,8 +492,8 @@
      {
       "line": "20x² − 15x",
       "move": "distribute",
-      "why": "Multiply the number in front by every term inside the parentheses.",
-      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+      "why": "Multiply the term in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el término de afuera por cada término de adentro del paréntesis."
      }
     ],
     "pool": true
@@ -505,8 +505,8 @@
      {
       "line": "6x³ − 4x² − 2x",
       "move": "distribute",
-      "why": "Multiply the number in front by every term inside the parentheses.",
-      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+      "why": "Multiply the term in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el término de afuera por cada término de adentro del paréntesis."
      }
     ],
     "pool": true
@@ -520,8 +520,8 @@
      {
       "line": "x² + 2x + 5x + 10",
       "move": "distribute",
-      "why": "Multiply the number in front by every term inside the parentheses.",
-      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+      "why": "Multiply every term in the first group by every term in the second.",
+      "whyEs": "Multiplica cada término del primer grupo por cada término del segundo."
      },
      {
       "line": "x² + 7x + 10",
@@ -539,8 +539,8 @@
      {
       "line": "x² − 6x + 4x − 24",
       "move": "distribute",
-      "why": "Multiply the number in front by every term inside the parentheses.",
-      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+      "why": "Multiply every term in the first group by every term in the second.",
+      "whyEs": "Multiplica cada término del primer grupo por cada término del segundo."
      },
      {
       "line": "x² − 2x − 24",
@@ -558,8 +558,8 @@
      {
       "line": "3x² + 15x + 4x + 20",
       "move": "distribute",
-      "why": "Multiply the number in front by every term inside the parentheses.",
-      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+      "why": "Multiply every term in the first group by every term in the second.",
+      "whyEs": "Multiplica cada término del primer grupo por cada término del segundo."
      },
      {
       "line": "3x² + 19x + 20",
@@ -579,14 +579,14 @@
      {
       "line": "(x + 7)(x + 7)",
       "move": "distribute",
-      "why": "Multiply the number in front by every term inside the parentheses.",
-      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+      "why": "A square means two copies of the group multiplied together.",
+      "whyEs": "Un cuadrado son dos copias del grupo multiplicadas entre sí."
      },
      {
       "line": "x² + 14x + 49",
       "move": "combine-like-terms",
-      "why": "Add the terms that are the same kind, like 3x and 2x.",
-      "whyEs": "Suma los términos que son del mismo tipo, como 3x y 2x."
+      "why": "Multiply every term in the first group by every term in the second, then add the terms that are the same kind.",
+      "whyEs": "Multiplica cada término del primer grupo por cada término del segundo y luego suma los términos del mismo tipo."
      }
     ],
     "pool": true
@@ -598,14 +598,14 @@
      {
       "line": "(x − 2)(x − 2)",
       "move": "distribute",
-      "why": "Multiply the number in front by every term inside the parentheses.",
-      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+      "why": "A square means two copies of the group multiplied together.",
+      "whyEs": "Un cuadrado son dos copias del grupo multiplicadas entre sí."
      },
      {
       "line": "x² − 4x + 4",
       "move": "combine-like-terms",
-      "why": "Add the terms that are the same kind, like 3x and 2x.",
-      "whyEs": "Suma los términos que son del mismo tipo, como 3x y 2x."
+      "why": "Multiply every term in the first group by every term in the second, then add the terms that are the same kind.",
+      "whyEs": "Multiplica cada término del primer grupo por cada término del segundo y luego suma los términos del mismo tipo."
      }
     ],
     "pool": true
@@ -617,14 +617,14 @@
      {
       "line": "(2x − 5)(2x − 5)",
       "move": "distribute",
-      "why": "Multiply the number in front by every term inside the parentheses.",
-      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+      "why": "A square means two copies of the group multiplied together.",
+      "whyEs": "Un cuadrado son dos copias del grupo multiplicadas entre sí."
      },
      {
       "line": "4x² − 20x + 25",
       "move": "combine-like-terms",
-      "why": "Add the terms that are the same kind, like 3x and 2x.",
-      "whyEs": "Suma los términos que son del mismo tipo, como 3x y 2x."
+      "why": "Multiply every term in the first group by every term in the second, then add the terms that are the same kind.",
+      "whyEs": "Multiplica cada término del primer grupo por cada término del segundo y luego suma los términos del mismo tipo."
      }
     ],
     "pool": true
@@ -638,8 +638,8 @@
      {
       "line": "x³ + 4x² + 4x + x² + 4x + 4",
       "move": "distribute",
-      "why": "Multiply the number in front by every term inside the parentheses.",
-      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+      "why": "Multiply every term in the first group by every term in the second.",
+      "whyEs": "Multiplica cada término del primer grupo por cada término del segundo."
      },
      {
       "line": "x³ + 5x² + 8x + 4",
@@ -657,8 +657,8 @@
      {
       "line": "x³ − 3x² + 6x + 4x² − 12x + 24",
       "move": "distribute",
-      "why": "Multiply the number in front by every term inside the parentheses.",
-      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+      "why": "Multiply every term in the first group by every term in the second.",
+      "whyEs": "Multiplica cada término del primer grupo por cada término del segundo."
      },
      {
       "line": "x³ + x² − 6x + 24",
@@ -676,8 +676,8 @@
      {
       "line": "x³ + x² − 2x − 3x² − 3x + 6",
       "move": "distribute",
-      "why": "Multiply the number in front by every term inside the parentheses.",
-      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+      "why": "Multiply every term in the first group by every term in the second.",
+      "whyEs": "Multiplica cada término del primer grupo por cada término del segundo."
      },
      {
       "line": "x³ − 2x² − 5x + 6",
@@ -764,8 +764,8 @@
      {
       "line": "prime",
       "move": "factor",
-      "why": "Write the expression as a product.",
-      "whyEs": "Escribe la expresión como un producto."
+      "why": "No two whole numbers multiply to 7 and add to 3, so it cannot be written as a product.",
+      "whyEs": "Ningún par de números enteros da 7 al multiplicarse y 3 al sumarse, así que no se puede escribir como un producto."
      }
     ],
     "pool": true
@@ -805,8 +805,8 @@
      {
       "line": "prime",
       "move": "factor",
-      "why": "Write the expression as a product.",
-      "whyEs": "Escribe la expresión como un producto."
+      "why": "No two whole numbers multiply to 64 and add to 0, so it cannot be written as a product.",
+      "whyEs": "Ningún par de números enteros da 64 al multiplicarse y 0 al sumarse, así que no se puede escribir como un producto."
      }
     ],
     "pool": true
@@ -927,7 +927,7 @@
   "expr-exp-rewrite": [
    {
     "level": "easy",
-    "problem": "Simplify 2^1 · 2³",
+    "problem": "Simplify 2 · 2³",
     "steps": [
      {
       "line": "2⁴",
@@ -965,19 +965,13 @@
    },
    {
     "level": "harder",
-    "problem": "Simplify 3²/3^1",
+    "problem": "Simplify 3²/3",
     "steps": [
      {
-      "line": "3^1",
+      "line": "3",
       "move": "exponent-rule",
       "why": "Add, subtract or multiply the exponents, the way the rule says.",
       "whyEs": "Suma, resta o multiplica los exponentes, como dice la regla."
-     },
-     {
-      "line": "3",
-      "move": "power",
-      "why": "Multiply the base by itself as many times as the exponent says.",
-      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
      }
     ],
     "pool": true
@@ -989,7 +983,7 @@
     "problem": "Solve the system: y = x + 3 and x + 2y = 21",
     "steps": [
      {
-      "line": "1x + 2(x + 3) = 21",
+      "line": "x + 2(x + 3) = 21",
       "move": "substitute",
       "why": "Put a number or an expression in place of the letter.",
       "whyEs": "Pon un número o una expresión en lugar de la letra."
@@ -1013,7 +1007,7 @@
       "whyEs": "Multiplica o divide los dos lados por el mismo número."
      },
      {
-      "line": "y = 1(5) + 3",
+      "line": "y = 5 + 3",
       "move": "substitute",
       "why": "Put a number or an expression in place of the letter.",
       "whyEs": "Pon un número o una expresión en lugar de la letra."
@@ -1032,7 +1026,7 @@
     "problem": "Solve the system: y = 3x − 3 and 4x − y = 8",
     "steps": [
      {
-      "line": "4x − 1(3x − 3) = 8",
+      "line": "4x − (3x − 3) = 8",
       "move": "substitute",
       "why": "Put a number or an expression in place of the letter.",
       "whyEs": "Pon un número o una expresión en lugar de la letra."
@@ -1040,8 +1034,8 @@
      {
       "line": "4x − 3x + 3 = 8",
       "move": "distribute",
-      "why": "Multiply the number in front by every term inside the parentheses.",
-      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+      "why": "A minus sign in front of the parentheses changes the sign of every term inside.",
+      "whyEs": "Un signo menos delante del paréntesis cambia el signo de cada término de adentro."
      },
      {
       "line": "x + 3 = 8",
@@ -1054,12 +1048,6 @@
       "move": "undo-add-sub",
       "why": "Add or subtract the same number on both sides.",
       "whyEs": "Suma o resta el mismo número en los dos lados."
-     },
-     {
-      "line": "x = 5",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
      },
      {
       "line": "y = 3(5) − 3",
@@ -1144,22 +1132,16 @@
       "whyEs": "Multiplica o divide los dos lados por el mismo número."
      },
      {
-      "line": "1(6) + 1y = 4",
+      "line": "6 + y = 4",
       "move": "substitute",
       "why": "Put a number or an expression in place of the letter.",
       "whyEs": "Pon un número o una expresión en lugar de la letra."
      },
      {
-      "line": "1y = −2",
+      "line": "y = −2",
       "move": "undo-add-sub",
       "why": "Add or subtract the same number on both sides.",
       "whyEs": "Suma o resta el mismo número en los dos lados."
-     },
-     {
-      "line": "y = −2",
-      "move": "undo-mult-div",
-      "why": "Multiply or divide both sides by the same number.",
-      "whyEs": "Multiplica o divide los dos lados por el mismo número."
      }
     ],
     "pool": true
@@ -1400,6 +1382,12 @@
       "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
      },
      {
+      "line": "−2c = −4",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
+     },
+     {
       "line": "c = 2",
       "move": "undo-mult-div",
       "why": "Multiply or divide both sides by the same number.",
@@ -1492,10 +1480,16 @@
       "whyEs": "Pon un número o una expresión en lugar de la letra."
      },
      {
-      "line": "140 + -4b = 108",
+      "line": "140 − 4b = 108",
       "move": "distribute",
       "why": "Multiply the number in front by every term inside the parentheses.",
       "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+     },
+     {
+      "line": "−4b = −32",
+      "move": "undo-add-sub",
+      "why": "Add or subtract the same number on both sides.",
+      "whyEs": "Suma o resta el mismo número en los dos lados."
      },
      {
       "line": "b = 8",
@@ -1755,19 +1749,19 @@
    },
    {
     "level": "harder",
-    "problem": "Simplify 5 + 1(5 − 1)",
+    "problem": "Simplify 5 + (5 − 1)",
     "steps": [
      {
-      "line": "5 + 1(4)",
-      "move": "compare",
-      "why": "Look at two values or features and say how they differ.",
-      "whyEs": "Mira dos valores o características y di en qué se diferencian."
+      "line": "5 + 4",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
      },
      {
       "line": "9",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
      }
     ],
     "pool": true
@@ -2213,47 +2207,41 @@
   "exp-evaluate": [
    {
     "level": "easy",
-    "problem": "Evaluate 1000(0.8)^t for t = 2",
+    "problem": "Simplify 500(1.2)²",
     "steps": [
      {
-      "line": "1000(0.8)²",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
-     },
-     {
-      "line": "1000(0.64)",
+      "line": "500(1.44)",
       "move": "power",
       "why": "Multiply the base by itself as many times as the exponent says.",
       "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
      },
      {
-      "line": "640",
-      "move": "power",
-      "why": "Multiply the base by itself as many times as the exponent says.",
-      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+      "line": "720",
+      "move": "multiply-signed",
+      "why": "Multiply or divide numbers that may be negative.",
+      "whyEs": "Multiplica o divide números que pueden ser negativos."
      }
     ],
     "pool": true
    },
    {
     "level": "typical",
-    "problem": "Evaluate 1000(0.8)^x for x = 2",
+    "problem": "Evaluate 900(0.9)^x for x = 2",
     "steps": [
      {
-      "line": "1000(0.8)²",
+      "line": "900(0.9)²",
       "move": "substitute",
       "why": "Put a number or an expression in place of the letter.",
       "whyEs": "Pon un número o una expresión en lugar de la letra."
      },
      {
-      "line": "1000(0.64)",
+      "line": "900(0.81)",
       "move": "power",
       "why": "Multiply the base by itself as many times as the exponent says.",
       "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
      },
      {
-      "line": "640",
+      "line": "729",
       "move": "power",
       "why": "Multiply the base by itself as many times as the exponent says.",
       "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
@@ -2263,19 +2251,25 @@
    },
    {
     "level": "harder",
-    "problem": "Simplify 40(1.5)²",
+    "problem": "Evaluate 50(2)^t for t = 4",
     "steps": [
      {
-      "line": "40(2.25)",
+      "line": "50(2)⁴",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "50(16)",
       "move": "power",
       "why": "Multiply the base by itself as many times as the exponent says.",
       "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
      },
      {
-      "line": "90",
-      "move": "multiply-signed",
-      "why": "Multiply or divide numbers that may be negative.",
-      "whyEs": "Multiplica o divide números que pueden ser negativos."
+      "line": "800",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
      }
     ],
     "pool": true
@@ -2537,8 +2531,8 @@
      {
       "line": "4 + 7n − 7",
       "move": "distribute",
-      "why": "Multiply the number in front by every term inside the parentheses.",
-      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+      "why": "Multiply every term in the first group by every term in the second.",
+      "whyEs": "Multiplica cada término del primer grupo por cada término del segundo."
      },
      {
       "line": "7n − 3",
@@ -2556,8 +2550,8 @@
      {
       "line": "43 − 9n + 9",
       "move": "distribute",
-      "why": "Multiply the number in front by every term inside the parentheses.",
-      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+      "why": "Multiply every term in the first group by every term in the second.",
+      "whyEs": "Multiplica cada término del primer grupo por cada término del segundo."
      },
      {
       "line": "−9n + 52",
@@ -2575,8 +2569,8 @@
      {
       "line": "6 + 3n − 3",
       "move": "distribute",
-      "why": "Multiply the number in front by every term inside the parentheses.",
-      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+      "why": "Multiply every term in the first group by every term in the second.",
+      "whyEs": "Multiplica cada término del primer grupo por cada término del segundo."
      },
      {
       "line": "3n + 3",
@@ -2791,7 +2785,7 @@
     "problem": "Solve x(x − 7) = 0",
     "steps": [
      {
-      "line": "x = 0 or x + -7 = 0",
+      "line": "x = 0 or x − 7 = 0",
       "move": "zero-product",
       "why": "If a product is 0, one of the factors is 0. Solve each one.",
       "whyEs": "Si un producto es 0, uno de los factores es 0. Resuelve cada uno."
@@ -2948,8 +2942,8 @@
      {
       "line": "x² − 3x = 40",
       "move": "distribute",
-      "why": "Multiply the number in front by every term inside the parentheses.",
-      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+      "why": "Multiply the term in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el término de afuera por cada término de adentro del paréntesis."
      },
      {
       "line": "x² − 3x − 40 = 0",
@@ -3554,15 +3548,15 @@
     "steps": [
      {
       "line": "16 − 8",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
-     },
-     {
-      "line": "8",
       "move": "power",
       "why": "Multiply the base by itself as many times as the exponent says.",
       "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     },
+     {
+      "line": "8",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
      }
     ],
     "pool": true
@@ -3573,15 +3567,15 @@
     "steps": [
      {
       "line": "49 + 48",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
-     },
-     {
-      "line": "97",
       "move": "power",
       "why": "Multiply the base by itself as many times as the exponent says.",
       "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     },
+     {
+      "line": "97",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
      }
     ],
     "pool": true
@@ -3592,15 +3586,15 @@
     "steps": [
      {
       "line": "1 − 96",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
-     },
-     {
-      "line": "−95",
       "move": "power",
       "why": "Multiply the base by itself as many times as the exponent says.",
       "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+     },
+     {
+      "line": "−95",
+      "move": "simplify-number",
+      "why": "Work out one number: a fraction, a product, a sum.",
+      "whyEs": "Calcula un número: una fracción, un producto, una suma."
      }
     ],
     "pool": true
@@ -3635,12 +3629,6 @@
       "move": "substitute",
       "why": "Put a number or an expression in place of the letter.",
       "whyEs": "Pon un número o una expresión en lugar de la letra."
-     },
-     {
-      "line": "7/6",
-      "move": "simplify-number",
-      "why": "Work out one number: a fraction, a product, a sum.",
-      "whyEs": "Calcula un número: una fracción, un producto, una suma."
      }
     ],
     "pool": true
@@ -3679,8 +3667,8 @@
      {
       "line": "x² + 4x = 21",
       "move": "distribute",
-      "why": "Multiply the number in front by every term inside the parentheses.",
-      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+      "why": "Multiply the term in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el término de afuera por cada término de adentro del paréntesis."
      },
      {
       "line": "x² + 4x − 21 = 0",
@@ -3710,8 +3698,8 @@
      {
       "line": "x² + x = 42",
       "move": "distribute",
-      "why": "Multiply the number in front by every term inside the parentheses.",
-      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+      "why": "Multiply the term in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el término de afuera por cada término de adentro del paréntesis."
      },
      {
       "line": "x² + x − 42 = 0",
@@ -3741,8 +3729,8 @@
      {
       "line": "x² + 3x = 54",
       "move": "distribute",
-      "why": "Multiply the number in front by every term inside the parentheses.",
-      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+      "why": "Multiply the term in front by every term inside the parentheses.",
+      "whyEs": "Multiplica el término de afuera por cada término de adentro del paréntesis."
      },
      {
       "line": "x² + 3x − 54 = 0",
@@ -4140,7 +4128,7 @@
    },
    {
     "level": "harder",
-    "problem": "Solve x^2 = 12. Round to the nearest hundredth.",
+    "problem": "Solve x² = 12. Round to the nearest hundredth.",
     "steps": [
      {
       "line": "x = ±√12",
@@ -4341,7 +4329,7 @@
       "line": "y ≤ −3x − 3",
       "move": "flip-inequality",
       "why": "Turn the sign around when you multiply or divide by a negative number.",
-      "whyEs": "Da vuelta al signo cuando multiplicas o divides por un número negativo."
+      "whyEs": "Voltea el signo cuando multiplicas o divides por un número negativo."
      },
      {
       "line": "solid line y = −3x − 3, shaded below",
@@ -4418,7 +4406,7 @@
       "line": "y > x + 3",
       "move": "flip-inequality",
       "why": "Turn the sign around when you multiply or divide by a negative number.",
-      "whyEs": "Da vuelta al signo cuando multiplicas o divides por un número negativo."
+      "whyEs": "Voltea el signo cuando multiplicas o divides por un número negativo."
      },
      {
       "line": "dashed line y = x + 3, shaded above; solid line y = 2x + 1, shaded above",
@@ -4506,7 +4494,7 @@
   "func-interpret-notation": [
    {
     "level": "easy",
-    "problem": "s(x) is the dollars Omar has saved after x weeks. What does s(8) = 41 mean? (A) after 41 weeks, Omar has saved 8 dollars (B) Omar has saved 49 dollars after a while (C) Omar saves 41 dollars every 8 weeks (D) after 8 weeks, Omar has saved 41 dollars [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué significa s(8) = 41? (A) después de 41 semanas, Omar ha ahorrado 8 dólares (B) Omar ha ahorrado 49 dólares después de un rato (C) Omar ahorra 41 dólares cada 8 semanas (D) después de 8 semanas, Omar ha ahorrado 41 dólares [key D] [skill func-interpret-notation] [tag A input-output-swap]",
+    "problem": "s(x) is the dollars Omar has saved after x weeks. What does s(8) = 41 mean? (A) after 41 weeks, Omar has saved 8 dollars (B) after 49 weeks, Omar has saved 41 dollars (C) Omar saves 41 dollars every 8 weeks (D) after 8 weeks, Omar has saved 41 dollars [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué significa s(8) = 41? (A) después de 41 semanas, Omar ha ahorrado 8 dólares (B) después de 49 semanas, Omar ha ahorrado 41 dólares (C) Omar ahorra 41 dólares cada 8 semanas (D) después de 8 semanas, Omar ha ahorrado 41 dólares [key D] [skill func-interpret-notation] [tag A input-output-swap]",
     "steps": [
      {
       "line": "after 8 weeks, Omar has saved 41 dollars",
@@ -4520,7 +4508,7 @@
    },
    {
     "level": "typical",
-    "problem": "h(t) is the height in feet of a kite after t seconds. What does h(35) = 55 mean? (A) after 55 seconds, the kite is 35 feet high (B) after 35 seconds, the kite is 55 feet high (C) the kite rises 55 feet every 35 seconds (D) the kite is 90 feet high after a while [es] h(t) es la altura en pies de una cometa después de t segundos. ¿Qué significa h(35) = 55? (A) después de 55 segundos, la cometa está a 35 pies de altura (B) después de 35 segundos, la cometa está a 55 pies de altura (C) la cometa sube 55 pies cada 35 segundos (D) la cometa está a 90 pies de altura después de un rato [key B] [skill func-interpret-notation] [tag A input-output-swap]",
+    "problem": "h(t) is the height in feet of a kite after t seconds. What does h(35) = 55 mean? (A) after 55 seconds, the kite is 35 feet high (B) after 35 seconds, the kite is 55 feet high (C) the kite rises 55 feet every 35 seconds (D) after 90 seconds, the kite is 55 feet high [es] h(t) es la altura en pies de una cometa después de t segundos. ¿Qué significa h(35) = 55? (A) después de 55 segundos, la cometa está a 35 pies de altura (B) después de 35 segundos, la cometa está a 55 pies de altura (C) la cometa sube 55 pies cada 35 segundos (D) después de 90 segundos, la cometa está a 55 pies de altura [key B] [skill func-interpret-notation] [tag A input-output-swap]",
     "steps": [
      {
       "line": "after 35 seconds, the kite is 55 feet high",
@@ -5225,8 +5213,8 @@
      {
       "line": "g(x) = x² + 8x + 16 − 5",
       "move": "distribute",
-      "why": "Multiply the number in front by every term inside the parentheses.",
-      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+      "why": "Multiply out the parentheses. A square is the group times itself.",
+      "whyEs": "Desarrolla los paréntesis. Un cuadrado es el grupo multiplicado por sí mismo."
      },
      {
       "line": "g(x) = x² + 8x + 11",
@@ -5250,8 +5238,8 @@
      {
       "line": "g(x) = x² + 8x + 16 + 6x + 24 + 9",
       "move": "distribute",
-      "why": "Multiply the number in front by every term inside the parentheses.",
-      "whyEs": "Multiplica el número de afuera por cada término de adentro del paréntesis."
+      "why": "Multiply out the parentheses. A square is the group times itself.",
+      "whyEs": "Desarrolla los paréntesis. Un cuadrado es el grupo multiplicado por sí mismo."
      },
      {
       "line": "g(x) = x² + 14x + 49",
@@ -5766,9 +5754,9 @@
     "steps": [
      {
       "line": "(1, 4)",
-      "move": "interpret",
-      "why": "Explain what a number or a feature means in the situation.",
-      "whyEs": "Explica qué significa un número o una característica en la situación."
+      "move": "plot",
+      "why": "In vertex form a(x − h)² + k, the vertex is (h, k). Watch the sign of h.",
+      "whyEs": "En la forma de vértice a(x − h)² + k, el vértice es (h, k). Fíjate en el signo de h."
      }
     ],
     "pool": true
@@ -5779,9 +5767,9 @@
     "steps": [
      {
       "line": "(3, −12)",
-      "move": "interpret",
-      "why": "Explain what a number or a feature means in the situation.",
-      "whyEs": "Explica qué significa un número o una característica en la situación."
+      "move": "plot",
+      "why": "In vertex form a(x − h)² + k, the vertex is (h, k). Watch the sign of h.",
+      "whyEs": "En la forma de vértice a(x − h)² + k, el vértice es (h, k). Fíjate en el signo de h."
      }
     ],
     "pool": true
@@ -5792,9 +5780,9 @@
     "steps": [
      {
       "line": "(2, 11)",
-      "move": "interpret",
-      "why": "Explain what a number or a feature means in the situation.",
-      "whyEs": "Explica qué significa un número o una característica en la situación."
+      "move": "plot",
+      "why": "In vertex form a(x − h)² + k, the vertex is (h, k). Watch the sign of h.",
+      "whyEs": "En la forma de vértice a(x − h)² + k, el vértice es (h, k). Fíjate en el signo de h."
      }
     ],
     "pool": true
@@ -5845,9 +5833,9 @@
     "steps": [
      {
       "line": "f(x) = 2(x² − 8x) + 7",
-      "move": "rewrite-form",
-      "why": "Write the same thing a different way, without changing its value.",
-      "whyEs": "Escribe lo mismo de otra manera, sin cambiar su valor."
+      "move": "factor",
+      "why": "Write the expression as a product.",
+      "whyEs": "Escribe la expresión como un producto."
      },
      {
       "line": "f(x) = 2(x² − 8x + 16) − 32 + 7",
@@ -5961,11 +5949,11 @@
   "quad-interpret-context": [
    {
     "level": "easy",
-    "problem": "A ball's height is h(t) = −16t² + 32t + 4 feet after t seconds. Its vertex is (1, 20). What does the vertex mean? (A) the ball is highest, 1 feet, after 20 seconds (B) the ball hits the ground after 1 second (C) the ball starts out 20 feet above the ground (D) the ball is highest, 20 feet, after 1 second [es] La altura de una pelota es h(t) = −16t² + 32t + 4 pies después de t segundos. Su vértice es (1, 20). ¿Qué significa el vértice? (A) la pelota está más alta, a 1 pies, a los 20 segundos (B) la pelota cae al suelo a los 1 segundo (C) la pelota empieza a 20 pies sobre el suelo (D) la pelota está más alta, a 20 pies, a los 1 segundo [key D] [skill quad-interpret-context] [tag A input-output-swap] [tag B intercept-axis-swap]",
+    "problem": "A ball's height is h(t) = −16t² + 32t + 4 feet after t seconds. Its vertex is (1, 20). What does the vertex mean? (A) the ball is highest, 1 foot, after 20 seconds (B) the ball hits the ground after 1 second (C) the ball starts out 20 feet above the ground (D) the ball is highest, 20 feet, after 1 second [es] La altura de una pelota es h(t) = −16t² + 32t + 4 pies después de t segundos. Su vértice es (1, 20). ¿Qué significa el vértice? (A) la pelota está más alta, a 1 pie, a los 20 segundos (B) la pelota cae al suelo después de 1 segundo (C) la pelota empieza a 20 pies sobre el suelo (D) la pelota está más alta, a 20 pies, después de 1 segundo [key D] [skill quad-interpret-context] [tag A input-output-swap] [tag B intercept-axis-swap]",
     "steps": [
      {
       "line": "the ball is highest, 20 feet, after 1 second",
-      "lineEs": "la pelota está más alta, a 20 pies, a los 1 segundo",
+      "lineEs": "la pelota está más alta, a 20 pies, después de 1 segundo",
       "move": "interpret",
       "why": "The vertex is the top of the path: at t = 1, the height is 20 feet.",
       "whyEs": "El vértice es la parte más alta del camino: en t = 1, la altura es 20 pies."
@@ -6246,7 +6234,7 @@
       "whyEs": "Halla un número que describe los datos, como la media."
      },
      {
-      "line": "s^2 = 177.5/5",
+      "line": "s² = 177.5/5",
       "move": "simplify-number",
       "why": "Work out one number: a fraction, a product, a sum.",
       "whyEs": "Calcula un número: una fracción, un producto, una suma."

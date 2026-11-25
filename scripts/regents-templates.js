@@ -65,7 +65,7 @@ const w = (text, mistake, line) => (line ? { text, mistake, line } : { text, mis
 const wEs = (text, textEs, mistake, line) => Object.assign(w(text, mistake, line), { textEs });
 // a line of math with a few English words in it, in Spanish (for a choice's textEs; the engine reads the English line)
 const ES_WORDS = [[/\bno solution\b/g, 'no tiene solución'], [/\ball real numbers\b/g, 'todos los números reales'], [/\binfinitely many solutions\b/g, 'infinitas soluciones'],
-  [/\bdomain\b/g, 'dominio'], [/\brange\b/g, 'rango'], [/\bzeros\b/g, 'ceros'], [/\by-intercept\b/g, 'intercepto en y'], [/\bx-intercept\b/g, 'intercepto en x'],
+  [/\bdomain\b/g, 'dominio'], [/\brange\b/g, 'rango'], [/\bzeros\b/g, 'ceros'], [/\by-intercept\b/g, 'intercepto con el eje y'], [/\bx-intercept\b/g, 'intercepto con el eje x'],
   [/\bvertex\b/g, 'vértice'], [/\bmedian\b/g, 'mediana'], [/\bmean\b/g, 'media'], [/\bmode\b/g, 'moda'],
   [/ or /g, ' o '], [/ and /g, ' y ']];
 const esMath = (t) => ES_WORDS.reduce((s, [re, to]) => s.replace(re, to), String(t));

@@ -127,7 +127,6 @@
     });
     return m;
   }
-  function numVal(s) { var v = Number(String(s).replace(MINUS, '-')); return isFinite(v) ? v : null; }
   function fmt(v) { return String(r2(v)).replace('-', MINUS); }
   function text(x, y, s, cls, extra) { var o = { type: 'text', x: r2(x), y: r2(y), text: String(s), cls: cls || 'vz-label' }; if (extra) for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) o[k] = extra[k]; return o; }
   function rect(x, y, w, h, cls, extra) { var o = { type: 'rect', x: r2(x), y: r2(y), w: r2(w), h: r2(h), cls: cls }; if (extra) for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) o[k] = extra[k]; return o; }
@@ -196,11 +195,14 @@
     return { shapes: shapes, height: H };
   }
   // One chip per term as written on each pan (a group in parentheses is one chip with the group as written). The beam
-  // is level for "=", and tips toward the heavier side for an inequality. Nothing is added up.
+  // is level for "=", and tips toward the heavier side for an inequality. Nothing is added up. A line with no letter on
+  // either side is refused ('no-letter'): 12 = 3 drawn level would show a false line as true.
   function balance(vis, opts) {
     var cfg = configOf(opts), W = widthOf(opts, cfg), T = S.terms(vis.line);
     if (W < cfg.minWidth) return refuse('balance', 'too-narrow');
     if (!T.ok || T.sides.length !== 2) return refuse('balance', 'shape');
+    // numbers alone on both pans (12 = 3): a level beam would show a false line as true, so no balance for it
+    if (!T.sides.some(function (side) { return side.terms.some(function (tm) { return !!tm.variable; }); })) return refuse('balance', 'no-letter');
     var op = T.ops[0], norm = T.normalized, sides = T.sides.map(function (side) {
       var items = [], done = {};
       side.terms.forEach(function (tm) {

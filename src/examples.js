@@ -391,7 +391,7 @@
     if (P && P.ok && P.kind === 'classify') return pickClassify(list, P, opts);
     if (P && P.ok && P.kind === 'data' && P.guessAs) return pickAssoc(list, P, opts);   // Part 4, item 13
     for (i = 0; i < list.length; i++) {
-      var items = forSkill(list[i]).map(function (ex) { return { ex: ex, fit: fits(ex, P, opts) }; }).filter(function (x) { return x.fit.ok; }).map(function (x) { return x.ex; });
+      var items = forSkill(list[i]).map(function (ex) { return { ex: ex, fit: fits(ex, P, opts) }; }).filter(function (x) { return x.fit.ok && (!opts.shows || showsMove(x.ex, opts.shows)); }).map(function (x) { return x.ex; });
       if (!items.length) continue;
       items.sort(function (a, b) { return levelIndex(a.level) - levelIndex(b.level); });
       var want = levelIndex(opts.level || 'typical'), at = 0, best = 99;
@@ -411,6 +411,19 @@
         if (ps[i] === id) return true;
         if (!seen[ps[i]]) { seen[ps[i]] = true; stack.push(ps[i]); }
       }
+    }
+    return false;
+  }
+  // showsMove(ex, shows): one of the example's steps makes one of shows.moves (a slip's home skill's moves); with
+  // shows.negative (a home skill about negatives) that step starts from a line with a negative: a minus right before a
+  // group, −2(…) or −(…), for distributing, else any minus. pick()'s opts.shows keeps only such examples (review 2-3).
+  function showsMove(ex, shows) {
+    var moves = (shows && shows.moves) || [], prev = String(ex.problem || ''), steps = ex.steps || [], i, st;
+    var negRe = moves.indexOf('distribute') >= 0 ? /[−-]\s*[\d.]*\s*\(/ : /[−-]/;
+    for (i = 0; i < steps.length; i++) {
+      st = steps[i];
+      if (moves.indexOf(st.move) >= 0 && (!shows.negative || negRe.test(prev))) return true;
+      prev = String(st.line || '');
     }
     return false;
   }
@@ -434,10 +447,10 @@
     lines: lines,
     esProblem: esProblem,
     esFunc: esFunc,
-    esGraph: esGraph,
     problemIn: problemIn,
     wordsOf: wordsOf,
     fits: fits,
+    showsMove: showsMove,
     choiceKey: choiceKey,
     pick: pick,
     classifyWords: classifyWords,

@@ -57,6 +57,25 @@ const norm = (t) => S.normalize(String(t == null ? '' : t)).replace(/\s+/g, '');
 const check = (text, lines, opts) => { try { return S.check(text, lines, opts); } catch (e) { return null; } };
 const fine = (r) => !!r && r.ok && r.firstWrong < 0 && r.firstUnreadable < 0;
 
+// review finding 4c-9: every other choice is one a student could pick: never an unfinished "x² = …" beside "x = …"
+// solutions, never a number of seven digits or more beside a smaller right answer, and never the right answer moved by
+// 0.01 with no slip behind it (a hundredth question's other hundredth is only the value cut off)
+{
+  const mcs = items.filter((i) => i.type === 'mc' && Array.isArray(i.choices));
+  const numOf = (t) => { const v = Number(String(t).replace(/−/g, '-')); return isFinite(v) && String(t).trim() !== '' ? v : null; };
+  const bad = [];
+  mcs.forEach((i) => {
+    const key = i.choices.find((c) => !c.mistake), kv = key ? numOf(key.text) : null;
+    i.choices.filter((c) => c.mistake).forEach((c) => {
+      if (key && /^x =/.test(key.text) && /^x² =/.test(c.text)) bad.push(i.id + ': ' + c.text);
+      const v = numOf(c.text);
+      if (v !== null && kv !== null && Math.abs(v) >= 1e6 && Math.abs(kv) < 1e6) bad.push(i.id + ': ' + c.text);
+      if (v !== null && kv !== null && /hundredth/.test(i.text) && Math.abs(v - kv) < 0.0101 && v > kv) bad.push(i.id + ': ' + c.text + ' (the right answer + 0.01)');
+    });
+  });
+  ok(bad.length === 0, `every other choice is one a student could pick (${bad.join('; ')})`);
+}
+
 // ------------------------------------------------------------------ 1. the committed file is what the generator writes
 const G = GEN.generate();
 ok(JSON.stringify(G.out, null, 1) + '\n' === raw, 'data/regents-items.json is what the generator writes now (run node scripts/regents-gen.js)');
@@ -215,6 +234,28 @@ ok(NO_CHOICE.filter((id) => anyBy[id]).length >= 2, 'two of the skills with no m
   });
   ok(twice.length === 0, `no multiple-choice question is in the file twice (${twice.join('; ')})`);
   ok(Object.keys(seenQ).length === parts[1], `the ${parts[1]} multiple-choice questions are ${Object.keys(seenQ).length} different questions`);
+}
+// (review 4c-8) a choice in words never gives the key away by its first words: in these templates the key's words
+// before its comma ("Plan B", "No") start another choice too, in English and Spanish
+{
+  const head = (t) => String(t || '').split(',')[0].trim();
+  ['exp-compare', 'correlation-causation'].forEach((tpl) => {
+    const its = items.filter((i) => i.template === tpl);
+    ok(its.length > 0, `${tpl}: has items`);
+    its.forEach((i) => ['text', 'textEs'].forEach((f) => {
+      const key = i.choices.find((c) => !c.mistake) || {}, k = head(key[f] || key.text), same = i.choices.filter((c) => head(c[f] || c.text) === k).length;
+      ok(same >= 2, `${i.id} (${f}): the key's first words "${k}" start another choice too (${same - 1} other)`);
+    }));
+  });
+}
+// (review S-4) a correlation-causation choice tagged correlation-as-cause ("Said one thing causes the other just because
+// they are linked") says that one thing causes the other, in English and Spanish, so the label the teacher reads fits it
+{
+  const its = items.filter((i) => i.template === 'correlation-causation');
+  its.forEach((i) => i.choices.filter((c) => c.mistake === 'correlation-as-cause').forEach((c) => {
+    ok(/proves a cause|close to 1|the link shows that/.test(c.text) && !/less than 1/.test(c.text), `${i.id}: "${c.text}" claims a cause from the link`);
+    ok(/demuestra una causa|cerca de 1|la relación muestra que/.test(c.textEs) && !/menor que 1/.test(c.textEs), `${i.id}: "${c.textEs}" afirma una causa a partir de la relación`);
+  }));
 }
 // (skeptic review) `plain`: a wrong choice whose mistake has no catalog question that fits the question (an x in the
 // exponent, a unit conversion with no x, "how many solutions"). The page then names the slip and asks nothing. Only

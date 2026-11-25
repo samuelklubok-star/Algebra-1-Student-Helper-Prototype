@@ -249,10 +249,14 @@
         // a decoration for every daily quest finished, in this order
         decorations: { list: ['star', 'moon-sticker', 'ribbon', 'medal', 'comet', 'planet-sticker'] },
         // the journey: every launch (a branch's mission solved with no help) takes the rocket one stop further
-        stops: ['pad', 'orbit', 'moon', 'mars', 'asteroids', 'jupiter', 'saturn']
+        stops: ['pad', 'orbit', 'moon', 'mars', 'asteroids', 'jupiter', 'saturn'],
+        // how near each next upgrade is, measured in problems, to pick the one the line under the rocket names: a
+        // skill is about three problems and an explanation, a quest two, a mission four (a small upgrade costs the
+        // problems still to solve, a flame the streak days still to go)
+        costs: { skill: 3, quest: 2, launch: 4 }
       },
       // A boss problem at the end of a branch: Regents style, original. It opens when every skill of the branch that
-      // can be finished now is done; solving it with no help is a launch. Branches with no skill to finish yet have none.
+      // can be finished now is done; solving it with no help is a launch. Six of the eleven branches have one so far; the rest have none yet.
       // two Regents-style missions per branch (section 5: part 1 for foundations and linear equations, part 2 for the rest; `problem` is the first,
       // `problems` both: the page offers the second after a try that wasn't a launch); original problems.
       // No mission is an identity or has no solution unless its entry says `special: true` (owner decision, plan item 8;
@@ -390,7 +394,8 @@
         // 'checkup-missed-under' when a skill it needs is also Start here or was not checked)
         'checkup-new': 'first-teach',
         'checkup-not-sure': 'watch-one-problem',
-        'checkup-missed': 'redo-aloud',
+        // (the check-up asks for a typed answer only, so there is no line of work to redo: review finding 12-16)
+        'checkup-missed': 'ask-on-paper',
         'checkup-missed-under': 'prerequisite-first'
       }
     }

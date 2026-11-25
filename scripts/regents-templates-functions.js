@@ -79,7 +79,7 @@ add({ id: 'intercepts-read', part: 1, skills: ['func-intercepts-sign'], count: 3
   if (k === b || Math.abs(k) === Math.abs(b)) return null;
   // x-intercept (k, 0); y-intercept (0, b)
   const key = wantX ? pt(k, 0) : pt(0, b), swap = wantX ? pt(0, k) : pt(b, 0), other = wantX ? pt(0, b) : pt(k, 0), sign = wantX ? pt(-k, 0) : pt(0, -b), lab = wantX ? 'x-intercept: ' : 'y-intercept: ';
-  return ask(r, { stem: 'What is the ' + (wantX ? 'x' : 'y') + '-intercept of the graph of ' + e + '?', stemEs: '¿Cuál es el intercepto en ' + (wantX ? 'x' : 'y') + ' de la gráfica de ' + e + '?', skill: 'func-intercepts-sign', key: { en: key },
+  return ask(r, { stem: 'What is the ' + (wantX ? 'x' : 'y') + '-intercept of the graph of ' + e + '?', stemEs: '¿Cuál es el intercepto con el eje ' + (wantX ? 'x' : 'y') + ' de la gráfica de ' + e + '?', skill: 'func-intercepts-sign', key: { en: key },
     wrong: [{ en: swap, tag: 'intercept-axis-swap' }, { en: other, tag: 'intercept-axis-swap' }, { en: sign, tag: 'sign-slip' }],
     proof: { text: 'The graph of f is the line ' + e + '. Find the x-intercept and the y-intercept.', ok: [lab + key], wrong: [[lab + swap, 'intercept-axis-swap'], lab + other, lab + sign] } });
 } });
@@ -110,7 +110,7 @@ add({ id: 'compare-functions', part: 1, skills: ['func-compare'], count: 3, make
   return ask(r, { stem: 'The function f is f(x) = ' + lin(m, 'x', bf) + '. A table for the linear function g shows ' + tbl + '. Which statement is true?', stemEs: 'La función f es f(x) = ' + lin(m, 'x', bf) + '. Una tabla de la función lineal g muestra ' + tbl + '. ¿Qué afirmación es verdadera?', skill: 'func-compare',
     key: { en: 'f has the greater rate of change', es: 'f tiene la mayor tasa de cambio' },
     wrong: [{ en: 'g has the greater rate of change', es: 'g tiene la mayor tasa de cambio', tag: 'compare-wrong-feature' }, { en: 'f and g have the same rate of change', es: 'f y g tienen la misma tasa de cambio', tag: 'rate-ignores-x-step' },
-      { en: 'f has the greater y-intercept', es: 'f tiene el mayor intercepto en y', tag: 'compare-wrong-feature' }],
+      { en: 'f has the greater y-intercept', es: 'f tiene el mayor intercepto con el eje y', tag: 'compare-wrong-feature' }],
     proof: [{ text: intro + ' Which function has the greater rate of change?', complete: ['f'], wrong: [['g', 'compare-wrong-feature']] }, { text: intro + ' Which function has the greater y-intercept?', complete: ['g'], wrong: ['f'] }] });
 } });
 
@@ -204,7 +204,7 @@ add({ id: 'horizontal-vertical', part: 1, skills: ['linf-horizontal-vertical'], 
 add({ id: 'graph-intercepts', part: 1, skills: ['linf-graph-intercepts'], count: 3, make(r) {
   const a = nz(r, 2, 6), b = nz(r, 2, 7, [a]), k = nz(r, 1, 4), c = a * b * k, e = n(a) + 'x + ' + n(b) + 'y = ' + n(c), wantX = r() < 0.5, xi = c / a, yi = c / b;
   const key = wantX ? pt(xi, 0) : pt(0, yi), o1 = wantX ? pt(0, xi) : pt(yi, 0), o2 = wantX ? pt(yi, 0) : pt(0, xi), o3 = wantX ? pt(0, yi) : pt(xi, 0);
-  return ask(r, { stem: 'What is the ' + (wantX ? 'x' : 'y') + '-intercept of the graph of ' + e + '?', stemEs: '¿Cuál es el intercepto en ' + (wantX ? 'x' : 'y') + ' de la gráfica de ' + e + '?', skill: 'linf-graph-intercepts', key: { en: key },
+  return ask(r, { stem: 'What is the ' + (wantX ? 'x' : 'y') + '-intercept of the graph of ' + e + '?', stemEs: '¿Cuál es el intercepto con el eje ' + (wantX ? 'x' : 'y') + ' de la gráfica de ' + e + '?', skill: 'linf-graph-intercepts', key: { en: key },
     wrong: [{ en: o1, tag: 'intercept-axis-swap' }, { en: o2, tag: 'intercept-axis-swap' }, { en: o3, tag: 'intercept-axis-swap' }],
     proof: [{ text: 'Solve ' + n(a) + 'x + ' + n(b) + '(0) = ' + n(c), complete: ['x = ' + n(xi)], wrong: ['x = ' + n(yi)] }, { text: 'Solve ' + n(a) + '(0) + ' + n(b) + 'y = ' + n(c), complete: ['y = ' + n(yi)], wrong: ['y = ' + n(xi)] }] });
 } });
@@ -266,10 +266,12 @@ add({ id: 'exp-params', part: 1, skills: ['exp-interpret-params'], count: 3, mak
 
 add({ id: 'exp-evaluate', part: 1, skills: ['exp-evaluate'], count: 3, make(r) {
   const a = 10 * nz(r, 2, 9), b = pick(r, [2, 3, 1.5, 0.5]), t = pick(r, b === 1.5 || b === 0.5 ? [2] : [3, 4]), v = a * Math.pow(b, t), e = a + '(' + n(b) + ')^t';
-  const o1 = a * b * t, o2 = a + b * t, o3 = Math.pow(a * b, t);
+  // o3: multiplied before the power, (ab)^t, while the base is under 2; with a base of 2 or 3 that runs to millions
+  // (review finding 4c-9), so there the base and the exponent are swapped, a·t^b, instead
+  const swap = b >= 2, o1 = a * b * t, o2 = a + b * t, o3 = swap ? a * Math.pow(t, b) : Math.pow(a * b, t);
   if (new Set([v, o1, o2, o3]).size < 4) return null;
   return ask(r, { stem: 'A population is modeled by P(t) = ' + e + '. What is P(' + t + ')?', stemEs: 'Una población se modela con P(t) = ' + e + '. ¿Cuánto es P(' + t + ')?', skill: 'exp-evaluate', key: { en: n(v) },
-    wrong: [{ en: n(o1), tag: 'exponent-rules', plain: true }, { en: n(o2), tag: 'add-vs-multiply' }, { en: n(o3), tag: 'order-of-operations' }],   // plain: there is no x to write out
+    wrong: [{ en: n(o1), tag: 'exponent-rules', plain: true }, { en: n(o2), tag: 'add-vs-multiply' }, swap ? { en: n(o3), tag: 'exponent-rules', plain: true } : { en: n(o3), tag: 'order-of-operations' }],   // plain: there is no x to write out
     proof: { text: 'Evaluate ' + e + ' for t = ' + t, complete: [n(v)], wrong: [n(o1), n(o2), n(o3)] } });
 } });
 
@@ -305,7 +307,9 @@ add({ id: 'exp-compare', part: 1, skills: ['exp-compare-growth'], count: 3, make
   // plan A adds $a each week; plan B starts at $s and doubles each week
   return ask(r, { stem: 'Plan A pays $' + a + ' each week. Plan B pays $' + s + ' in week 1 and doubles the pay each week. Which plan pays more in week ' + t + '?', stemEs: 'El plan A paga $' + a + ' cada semana. El plan B paga $' + s + ' en la semana 1 y duplica el pago cada semana. ¿Qué plan paga más en la semana ' + t + '?', skill: 'exp-compare-growth',
     key: { en: 'Plan B, because doubling passes a steady amount in time', es: 'El plan B, porque duplicar supera con el tiempo a una cantidad fija' },
-    wrong: [{ en: 'Plan A, because it pays more in week 1', es: 'El plan A, porque paga más en la semana 1', tag: 'early-values-only' }, { en: 'Plan A, because $' + a + ' is more than double $' + s, es: 'El plan A, porque $' + a + ' es más que el doble de $' + s, tag: 'early-values-only' },
+    // two choices name each plan, so the key is not the odd one out by its first words; "Plan B, because it pays more in
+    // week 1" is the right plan for a reason that is false ($s < $a); the mistake's question (look past the first values) fits it
+    wrong: [{ en: 'Plan B, because it pays more in week 1', es: 'El plan B, porque paga más en la semana 1', tag: 'early-values-only' }, { en: 'Plan A, because $' + a + ' is more than double $' + s, es: 'El plan A, porque $' + a + ' es más que el doble de $' + s, tag: 'early-values-only' },
       { en: 'Plan A, because it still pays more in week 3', es: 'El plan A, porque todavía paga más en la semana 3', tag: 'early-values-only' }],
     proof: [{ text: 'Evaluate ' + s + '(2)^(n ' + M + ' 1) for n = ' + t, complete: [n(s * Math.pow(2, t - 1))] }, { text: 'Evaluate ' + s + '(2)^(n ' + M + ' 1) for n = 3', complete: [n(4 * s)] }] });
 } });

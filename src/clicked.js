@@ -158,15 +158,17 @@
     return !!(j && j.counts);
   }
   function summary(state, opts) {
-    var st = state, cfg = st.cfg, V = cfg.varied || {}, need = cfg.need == null ? 3 : cfg.need, prereqMap = (opts && isPlain(opts.prereqs)) ? opts.prereqs : {};
-    var js = judged(st), sigs = [], shapes = [];
+    var st = state, cfg = st.cfg, V = cfg.varied || {}, need = cfg.need, prereqMap = (opts && isPlain(opts.prereqs)) ? opts.prereqs : {};
+    // a problem only opened (a topic tab picks its first problem by itself) with no check, no counted help and not a
+    // Watch problem is not a try: no row and no "not finished" (review finding 12-8); the rows are numbered as shown
+    var js = judged(st).filter(function (x) { return x.a.checks > 0 || x.a.finished || x.help.length || x.a.stage === 'worked'; }), sigs = [], shapes = [];
     js.forEach(function (x) { if (x.counts && !has(sigs, x.a.sig)) { sigs.push(x.a.sig); if (!has(shapes, x.a.shape)) shapes.push(x.a.shape); } });
     var must = isArray(V.mustInclude) ? V.mustInclude : [], distinct = V.distinctShapes == null ? 2 : V.distinctShapes;
     var part1 = sigs.length >= need && shapes.length >= distinct && must.every(function (m) { return has(shapes, m); });
     var part2 = explanation(st).counts, parts = (part1 ? 1 : 0) + (part2 ? 1 : 0);
-    var rows = js.map(function (x) {
+    var rows = js.map(function (x, i) {
       var a = x.a;
-      return { n: a.n, problem: a.problem, where: a.source === 'path' ? 'Level ' + (a.level + 1) + ' ' + (STAGE_WORDS[a.stage] || '') : 'practice', kind: SHAPE_WORDS[a.shape], skills: a.skills.slice(),
+      return { n: i + 1, problem: a.problem, where: a.source === 'path' ? 'Level ' + (a.level + 1) + ' ' + (STAGE_WORDS[a.stage] || '') : 'practice', kind: SHAPE_WORDS[a.shape], skills: a.skills.slice(),
         result: x.result, help: x.help.length ? x.help.map(function (k) { return HELP_WORDS[k] || k; }).join(', ') : (a.flagged ? 'none (fixed ' + a.flagged + (a.flagged === 1 ? ' flagged check' : ' flagged checks') + ' alone)' : 'none') };
     });
     // by skill: the skills practiced, each with its prerequisite skills under it (quick checks by skill id)

@@ -38,10 +38,10 @@ pageData.forEach((d) => { packed[d.name] = PD.pack(d.value); });
 const skillNames = '(function (root) { var names = {}, pre = {}; (root.StepCheckSkillMap || []).forEach(function (s) { names[s.id] = s.name; ' +
   'if ((s.prerequisites || []).length) pre[s.id] = s.prerequisites; }); root.StepCheckSkills = names; root.StepCheckSkillPrereqs = pre; ' +
   '}(typeof self !== \'undefined\' ? self : this));';
-// The two messages of src/boot.js, from src/strings.js (which has not run when they are needed).
+// The messages of src/boot.js (the two failures and "Loading…"), from src/strings.js (which has not run when they are needed).
 const T = require('./src/strings.js');
-const bootWords = { old: { en: T.en['boot-old'], es: T.es['boot-old'] }, load: { en: T.en['boot-load'], es: T.es['boot-load'] } };
-if (!bootWords.old.en || !bootWords.old.es || !bootWords.load.en || !bootWords.load.es) throw new Error('boot-old / boot-load missing in src/strings.js');
+const bootWords = { old: { en: T.en['boot-old'], es: T.es['boot-old'] }, load: { en: T.en['boot-load'], es: T.es['boot-load'] }, wait: { en: T.en['boot-wait'], es: T.es['boot-wait'] } };
+if (!bootWords.old.en || !bootWords.old.es || !bootWords.load.en || !bootWords.load.es || !bootWords.wait.en || !bootWords.wait.es) throw new Error('boot-old / boot-load / boot-wait missing in src/strings.js');
 if (!src('boot.js').includes('/*@@BOOT_WORDS@@*/null')) throw new Error('placeholder /*@@BOOT_WORDS@@*/ missing in src/boot.js');
 const bootCode = src('boot.js').replace('/*@@BOOT_WORDS@@*/null', () => JSON.stringify(bootWords));
 function fill(template, parts) {

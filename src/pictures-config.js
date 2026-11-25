@@ -19,6 +19,9 @@
     // panel on a 390 px phone. Pictures are laid out for the width they get and never scaled down.
     width: 324,
     minWidth: 160,         // narrower than this, nothing is drawn (reason 'too-narrow')
+    // the data plot under a data problem's sheet (a box plot, histogram, dot plot or scatter plot): as wide as its
+    // column, at most `maxWidth` and at least `minWidth` px
+    dataPlot: { maxWidth: 520, minWidth: 200 },
 
     // Algebra tiles (owner decision 2). Tiles are all or nothing: over any limit, no tiles are drawn, but the
     // term groups and the number line still are. No tiles either for a fraction or decimal number, a power
@@ -87,7 +90,7 @@
       nudge: { firstAfterSeconds: 30, secondAfterSeconds: 60, secondNamesATerm: true, namedAfterNumberTaps: null },
       // Tap targets (StepCheckPictures.targets): one per term, at least minSize px each way, padded hitPad px
       // around the tiles they cover. chipHeight is the height of the page's term chips (HTML buttons).
-      targets: { minSize: 24, chipHeight: 44, hitPad: 3 },
+      targets: { minSize: 44, chipHeight: 44, hitPad: 3 },
       // Sorting into term groups: "Sort the rest for me" shows after the student sorts this many kinds by hand. The
       // grouped line is written only when the order changes ('never': not at all); kinds in first-appearance order
       // ('written') or highest power first ('power').
@@ -102,10 +105,11 @@
         { on: 'guess-other', model: 'numberLine' }, { on: 'guess-mixed', model: 'shapes' },
         { on: 'guess-terms', model: 'tiles' }
       ],
-      // Before the tiles move, the student guesses a number (up to maxCount) and, when the kind has both signs,
+      // Before the tiles move, the student guesses a number (up to maxCount tiles; on the number line any whole number
+      // from -maxValue to maxValue) and, when the kind has both signs,
       // Positive / Negative / None left ('always': for every kind). The verdict always waits until the line with
       // the result is on the sheet: that is a rule (no total before the line), not a setting.
-      predict: { ask: true, signChoice: 'when-mixed', maxCount: 30 },
+      predict: { ask: true, signChoice: 'when-mixed', maxCount: 30, maxValue: 1000 },
       // Zero pairs (owner decision 4): each press takes pairsPerPress pairs and writes a NEW line ('pair'; the
       // student's lines stay as they are). 'kind-live' would instead update one line per kind. "Remove all pairs"
       // shows after the guess and removeAllAfter pairs by hand, and writes one line with the rest removed.
@@ -231,7 +235,8 @@
       partial: { again: 1, backHintLevel: 3, backFlaggedChecks: 3, pictures: true, cards: true },
       // On your own: up a level after upWithoutHelp problems finished with no help; back to Finish when a hint was
       // asked (backOnHint), backFlaggedChecks checks flagged a line, or the problem was left unfinished. No pictures,
-      // no picture cards, and hint 1 waits behind "I'd like a hint" (hintWaits).
+      // no picture cards. hintWaits is still in the setProblem effect, but the page no longer reads it:
+      // hint 1 waits behind "I'd like a hint" on every topic.
       fresh: { upWithoutHelp: 1, backOnHint: true, backFlaggedChecks: 3, backOnLeave: true, pictures: false, cards: false, hintWaits: true },
       // after afterMovesBack moves back at one level, one quick check (explore.prereq items) about that level's
       // trouble; checks: which explore.prereq family each level asks about
@@ -264,7 +269,9 @@
       // draws expressions only (src/pictures.js refuses an equation with not-an-expression), so the Part 2 contrast
       // scene (one pan only: your line tips it; same pan: putting them together keeps it level), or nothing when it
       // refuses (a minus, a solution that isn't positive).
-      byMistake: { 'inverse-inside-side': ['contrast'] },
+      // zero-product, forgot-plus-minus and inequality-flip: their home skills map to the area model and the balance,
+      // pictures of another move (multiplying out, "do the same to both pans") that say nothing about the slip, so none.
+      byMistake: { 'inverse-inside-side': ['contrast'], 'zero-product': [], 'forgot-plus-minus': [], 'inequality-flip': [] },
       // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance (src/visuals.js contrast). It shows by
       // itself autoShowPerVisit times a visit in the coach box, then waits behind "Show me the balance". positiveOnly:
       // only equations with plus signs and a positive solution (the balance breaks with negatives). minFrame: the

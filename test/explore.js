@@ -970,6 +970,19 @@ const lastEffects = (h) => h.log[h.log.length - 1].effects;
   ok(k.lastSay('lab-fb-nl-right') && !k.lastSay('lab-fb-nl-right-all'), 'nl left: a jump to the left -> "Each jump to the left takes away."');
 }
 {
+  // a number-line guess is any whole number up to predict.maxValue (src/pictures-config.js), and the config can change it
+  const d = harness('Simplify 13x − 2x + 1', { label: 'nl max default' });
+  d.open(); toPredict(d);
+  d.send({ type: 'guess', value: 1001 });
+  ok(d.lastSay('lab-guess-empty') && d.view().phase === 'predict', 'nl guess: over maxValue (1000) is not a guess');
+  const m = harness('Simplify 13x − 2x + 1', { label: 'nl max 10', config: { explore: { predict: { maxValue: 10 } } } });
+  m.open(); toPredict(m);
+  m.send({ type: 'guess', value: 11 });
+  ok(m.lastSay('lab-guess-empty') && m.view().phase === 'predict', 'nl guess: config maxValue 10 refuses 11');
+  m.send({ type: 'guess', value: 10 });
+  ok(m.says.filter((s) => s.key === 'lab-guess-empty').length === 1 && m.p().guess, 'nl guess: config maxValue 10 takes 10');
+}
+{
   // the join step has a prompt, and focus goes to the one button that does it
   const h = harness('Simplify 3x + 5 − x + 2', { label: 'join step' });
   h.open(); toPredict(h);
@@ -1643,6 +1656,12 @@ const pm = { cards: 0, fuzz: 0, fuzzCards: 0, demos: 0 };
     ['expr-5', 'Simplify 4x² − 3x + 2 − (x² − 5x + 6)', ['4x² − 3x + 2 − x² − 5x + 6', '3x² − 8x + 8'], K('group-sign', 'tiles', { prevIndex: -1, groupId: 'g0.0', marks: ['t0.3', 't0.4', 't0.5', 'g0.0'], demo: true })],
     ['expr-7', 'Simplify 5x − 3(x − 2)', ['5x − 3x − 6', '2x − 6'], K('group-sign', 'tiles', { prevIndex: -1, groupId: 'g0.0' })],
     ['expr-13', 'Simplify 3x + 5 − x + 2', ['3x − x + 5 + 2', '9x'], K('unlike-number', 'termGroups', { prevIndex: 0, marks: ['t0.2', 't0.3', 't0.0', 't0.1'] })],
+    // the three lines the browser's picture-card flow writes on expr-13: the teacher view's rows no longer name the
+    // chooser's tag, so the choice between "combined-unlike" (the engine's clue) and "kinds" (read from the terms) is
+    // checked here
+    ['expr-13 sample tag', 'Simplify 3x + 5 − x + 2', ['3x − x + 5 + 2', '9x'], K('unlike-number', 'termGroups', { caption: 'pm-kinds', tag: 'combined-unlike' })],
+    ['expr-13 10x tag', 'Simplify 3x + 5 − x + 2', ['3x − x + 5 + 2', '10x'], K('unlike-number', 'termGroups', { caption: 'pm-kinds', tag: 'kinds' })],
+    ['expr-13 8x tag', 'Simplify 3x + 5 − x + 2', ['3x − x + 5 + 2', '8x'], K('unlike-number', 'termGroups', { caption: 'pm-kinds', tag: 'kinds' })],
     ['expr-14', 'Simplify 2x − 5x + 4 − 6', ['3x − 2'], K('sign', 'numberLine', { prevIndex: -1, like: 'x', marks: ['t0.0', 't0.1'] })],
     ['expr-15', 'Simplify 4x − 2 + x² − x + 3x²', ['x² + 3x² + 4x − x − 2', '7x² − 2'], K('unlike-power', 'shapes', { prevIndex: 0, marks: ['t0.2', 't0.3', 't0.0', 't0.1'] })],
     // no picture: equations, x³ alone, fractions and decimals, two letters, a slip in the arithmetic, a term left out,

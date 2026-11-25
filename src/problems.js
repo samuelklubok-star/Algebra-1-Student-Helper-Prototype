@@ -437,12 +437,15 @@
     { id: 'neg-b-dropped', label: 'Used b instead of −b in the quadratic formula', skill: 'quad-formula-rational', errorType: 'computational',
       question: 'The formula starts with −b. If b is a number, what is the opposite of that number?',
       nudge: 'In {n}, check the first number on top. It should be the opposite of b.' },
+    { id: 'formula-denominator', label: 'Divided by 2 instead of 2a in the quadratic formula', skill: 'quad-formula-rational', errorType: 'computational',
+      question: 'What is under the fraction bar in the formula: 2, or 2 times a?',
+      nudge: 'In {n}, look at the bottom of the fraction. It should be 2 times a, and a is not 1 here.' },
     { id: 'complete-square-unbalanced', label: 'Added the number to only one side when completing the square', skill: 'quad-complete-square', errorType: 'conceptual',
       question: 'You added a number to make a perfect square. Did you add it to both sides?',
       nudge: 'In {n}, whatever you add to one side, add to the other side too.' },
     { id: 'word-setup', label: 'Equation doesn’t match the story', skill: 'lin-create-equation', errorType: 'conceptual',
-      question: 'What is the starting amount, and what changes each time?',
-      nudge: 'Is the change added or multiplied? Check that {n} uses each number from the story in the right place.' },
+      question: 'Read the story again. Which numbers go together, and what does it ask you to find?',
+      nudge: 'In {n}, check each number from the story: is it added, multiplied, or put in for the letter?' },
     { id: 'rate-start-swap', label: 'Mixed up the starting amount and the amount that changes', skill: 'lin-create-equation', errorType: 'conceptual',
       question: 'Which number goes with the letter, and which number stands alone?',
       nudge: 'In {n}, check which number goes with the letter that changes. Does the other number change the total again and again?' },
@@ -464,8 +467,8 @@
       question: 'You changed one side between {p} and {n}. Did the other side get the same change?',
       nudge: 'In {n}, whatever you add, subtract, multiply or divide on one side, do on the other side too.' },
     { id: 'order-of-operations', label: 'Order of operations slip', skill: 'found-order-of-operations', errorType: 'conceptual',
-      question: 'Which operation comes first in {p}? Think powers, then multiplying and dividing, then adding and subtracting.',
-      nudge: 'In {n}, work the multiplying or dividing before the adding or subtracting, and powers before both.' },
+      question: 'Which operation comes first in {p}? Think parentheses, then powers, then multiplying and dividing, then adding and subtracting.',
+      nudge: 'In {n}, work inside parentheses first, then powers, then multiplying or dividing, then adding or subtracting.' },
     { id: 'dropped-variable', label: 'Dropped the letter', skill: 'found-combine-like-terms', errorType: 'computational',
       question: 'The terms in {p} have a letter with them. Where did the letter go in {n}?',
       nudge: 'In {n}, putting letter terms together keeps the letter: 5x − 3x is 2x, not 2.' },
@@ -504,6 +507,11 @@
     { id: 'rounding-precision', label: 'Rounded too early or to another place', skill: 'num-accuracy', errorType: 'rounding',
       question: 'Which place does the problem ask you to round to? Look at the digit just to the right of that place.',
       nudge: 'In {n}, keep every digit until the last line. Then round once, to the place the problem asks for.' },
+    // an answer rounded on a problem that doesn't ask to round (x = 0.33 for 1/3; the engine's tag exact-needed). Home
+    // skill num-accuracy.
+    { id: 'exact-needed', label: 'Rounded when the exact answer was needed', skill: 'num-accuracy', errorType: 'rounding',
+      question: 'The problem didn’t ask you to round. Can you write the exact value, as a fraction or with a square root?',
+      nudge: 'In {n}, keep the exact value. Write it as a fraction or with a square root, not a rounded decimal.' },
     // vertex form (Part 3, extension 10): the vertex of a(x − h)² + k read as (−h, k), and b (or b²) used where half
     // of b belongs when completing the square (the engine's tags vertex-sign and complete-square-half)
     { id: 'vertex-sign', label: 'Read the vertex with the sign of h flipped', skill: 'quad-vertex-form-read', errorType: 'computational',
@@ -552,6 +560,26 @@
     { id: 'histogram-bin-edge', label: 'Counted a value on the edge of an interval in the interval next to it', skill: 'stat-dot-plot-histogram', errorType: 'graphing',
       question: 'Which values sit right on the edge of the interval? Which interval does each one belong to?',
       nudge: 'In {n}, check each value at the ends of the interval again. Count it in the interval whose numbers include it.' },
+    // slips the engine already tagged with no catalog entry (November 2026 review): sequences, exponential functions
+    // from points or a table, a graph change on the other axis, the strength of an association
+    { id: 'sequence-n-off-by-one', label: 'Used n where the formula needs n − 1', skill: 'seq-geom-write', errorType: 'conceptual',
+      question: 'Put n = 1 into your formula in {n}. Do you get the first term?',
+      nudge: 'In {n}, the first term has no ratio multiplied in yet. So the exponent should be 0 when n = 1.' },
+    { id: 'exp-division-reversed', label: 'Used the ratio upside down', skill: 'exp-write-points', errorType: 'conceptual',
+      question: 'Divide one value by the value just before it. Do you get the number you used in {n}?',
+      nudge: 'In {n}, the ratio is a value divided by the value just before it, not the other way around.' },
+    { id: 'exp-ratio-not-root', label: 'Used the change over two or more steps as the change for one step', skill: 'exp-write-points', errorType: 'conceptual',
+      question: 'In {n}, how many steps of x are between the two points? What do you multiply by for each step?',
+      nudge: 'In {n}, the points are more than one step apart. Find the number that, used once for each step, gives the whole change.' },
+    { id: 'exp-start-not-at-zero', label: 'Used a starting value that is not at x = 0', skill: 'exp-write-points', errorType: 'conceptual',
+      question: 'What is y when x = 0? Is that the number in front in {n}?',
+      nudge: 'In {n}, the number in front is the value at x = 0. Work back from the first point to x = 0.' },
+    { id: 'shift-axis-swap', label: 'Mixed up a change left and right with a change up and down', skill: 'func-transform-horizontal', errorType: 'conceptual',
+      question: 'In {n}, is the change inside f( ) with the x, or outside it?',
+      nudge: 'In {n}, a change inside f( ) moves or stretches the graph left and right. A change outside moves or stretches it up and down.' },
+    { id: 'association-strength', label: 'Mixed up how strong the association is', skill: 'stat-scatter-association', errorType: 'conceptual',
+      question: 'How close do the points come to a straight line?',
+      nudge: 'In {n}, points close to a line show a strong association. Points spread far from a line show a weak one.' },
     // written explanations (Algebra 1 plan, Part 4, item 14; extension 9): a meaning question answered by choosing one
     // option; each option that is not the key carries the slip it stands for (the engine's tag is that id)
     { id: 'input-output-swap', label: 'Mixed up the input (x) and the output (y or f(x))', skill: 'func-domain-range', errorType: 'conceptual',
@@ -635,6 +663,7 @@
     'discriminant-sign': 'discriminant-sign',
     'formula-partial-division': 'divide-one-term',
     'neg-b-dropped': 'neg-b-dropped',
+    'formula-denominator': 'formula-denominator',
     'complete-square-unbalanced': 'complete-square-unbalanced',
     'forgot-plus-minus': 'forgot-plus-minus',
     'rate-start-swap': 'rate-start-swap',
@@ -654,6 +683,7 @@
     'less-than-order': 'less-than-order',
     'rounding-place': 'rounding-precision',
     'rounded-early': 'rounding-precision',
+    'exact-needed': 'exact-needed',
     'vertex-sign': 'vertex-sign',
     'complete-square-half': 'complete-square-half',
     'complete-square-take-away': 'complete-square-take-away',
@@ -668,6 +698,12 @@
     'r-sign-strength': 'r-sign-strength',
     'freq-vs-value': 'freq-vs-value',
     'histogram-bin-edge': 'histogram-bin-edge',
+    'n-not-n-minus-1': 'sequence-n-off-by-one',
+    'division-reversed': 'exp-division-reversed',
+    'ratio-not-root': 'exp-ratio-not-root',
+    'start-not-at-zero': 'exp-start-not-at-zero',
+    'shift-axis-swap': 'shift-axis-swap',
+    'association-strength': 'association-strength',
     // written explanations (Part 4, item 14; extension 9): the tag of the option picked
     'input-output-swap': 'input-output-swap',
     'non-viable-answer': 'non-viable-answer',
@@ -683,7 +719,7 @@
   };
 
   // Specific word-problem, quadratic-formula and completing-the-square tags win over the general tags.
-  var FIRST = ['rate-start-swap', 'add-vs-multiply', 'growth-factor-rate', 'setup-wrong-operation', 'inequality-words', 'negative-square', 'discriminant-sign', 'formula-partial-division', 'neg-b-dropped', 'complete-square-unbalanced', 'forgot-plus-minus'];
+  var FIRST = ['rate-start-swap', 'add-vs-multiply', 'growth-factor-rate', 'setup-wrong-operation', 'inequality-words', 'negative-square', 'discriminant-sign', 'formula-partial-division', 'neg-b-dropped', 'formula-denominator', 'complete-square-unbalanced', 'forgot-plus-minus'];
 
   function mistakeById(id) {
     for (var i = 0; i < mistakes.length; i++) if (mistakes[i].id === id) return mistakes[i];
@@ -709,9 +745,13 @@
     if (tags.indexOf('less-than-order') >= 0) return 'less-than-order';
     // rounding (extension 8): a rounded answer off in the last place, or a decimal rounded before the end
     if (tags.indexOf('rounding-place') >= 0 || tags.indexOf('rounded-early') >= 0) return 'rounding-precision';
+    if (tags.indexOf('exact-needed') >= 0) return 'exact-needed';
     if (line.reason === 'false-arithmetic') return 'arithmetic';
     // "prime" for something that factors: there are no factors to multiply back, so not 'factoring'
     if (tags.indexOf('called-prime') >= 0) return 'called-prime';
+    // the expression set equal to 0 and solved (Factor x² − x − 12 as (x − 4)(x + 3) = 0, or x = 4 or x = −3): the
+    // factors may be right, so the slip is turning the expression into an equation, not the factoring
+    if (P.verb === 'factor' && (line.reason === 'changed-type' || tags.indexOf('changed-type') >= 0)) return 'changed-type';
     if (P.verb === 'factor' && tags.indexOf('distribute-partial') < 0 && tags.indexOf('distribute-negative') < 0) return 'factoring';
     for (var j = 0; j < FIRST.length; j++) if (tags.indexOf(FIRST[j]) >= 0) return tagToMistake[FIRST[j]];
     if (line.reason === 'model-mismatch') return 'word-setup';

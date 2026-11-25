@@ -61,11 +61,13 @@ add({ id: 'rationalize', part: 1, skills: ['num-rationalize'], count: 3, make(r)
 } });
 
 add({ id: 'accuracy', part: 1, skills: ['num-accuracy'], count: 3, make(r) {
-  const k = pick(r, [3, 6, 7, 9, 11]), p = nz(r, 11, 97), N = pick(r, NAMES), q = p / k, r2 = round(q, 2), r1 = round(q, 1), trunc = Math.floor(q * 100) / 100, other = trunc === r2 ? round(r2 + 0.01, 2) : trunc;
+  const k = pick(r, [3, 6, 7, 9, 11]), p = nz(r, 11, 97), N = pick(r, NAMES), q = p / k, r2 = round(q, 2), r1 = round(q, 1), trunc = Math.floor(q * 100) / 100, r3 = round(q, 3);
   if (p % k === 0 || round(r2 * 10, 0) === r2 * 10 || r1 === r2) return null;
   return { text: 'Simplify ' + p + ' ÷ ' + k + '. Round to the nearest hundredth.', story: N + ' cuts a ' + p + '-foot rope into ' + k + ' equal pieces. To the nearest hundredth of a foot, how long is each piece?', storyEs: N + ' corta una cuerda de ' + p + ' pies en ' + k + ' pedazos iguales. A la centésima de pie más cercana, ¿cuánto mide cada pedazo?',
     right: { text: n(r2) },
-    wrong: [w(n(r1), 'rounding-precision'), w(n(other), 'rounding-precision'), w(n(Math.round(q)), 'rounding-precision'), w(n(round(r2 - 0.01, 2)), 'rounding-precision')] };
+    // review finding 4c-9: the slips a student makes (rounded to tenths, cut off instead of rounded, a whole number,
+    // one place too many), never the key plus or minus 0.01; cut off is left out when it is the key
+    wrong: [w(n(r1), 'rounding-precision')].concat(trunc === r2 ? [] : [w(n(trunc), 'rounding-precision')]).concat([w(n(Math.round(q)), 'rounding-precision'), w(n(r3), 'rounding-precision')]) };
 } });
 
 const CONVERT = [
@@ -173,7 +175,7 @@ add({ id: 'correlation-r-mc', part: 1, skills: ['stat-correlation-r'], count: 3,
 add({ id: 'scatter-association', part: 1, skills: ['stat-scatter-association'], count: 3, make(r) {
   const pts = scatter(r, true), P = pts.map(([x, y]) => pt(x, y)).join(', '), what = pick(r, [['hours of practice', 'mistakes made', 'horas de práctica', 'errores'], ['the price of a snack', 'snacks sold', 'el precio de una merienda', 'meriendas vendidas'], ['the age of a phone', 'its value', 'la edad de un teléfono', 'su valor']]);
   if (pearson(pts) > -0.85) return null;
-  return ask(r, { stem: 'A scatter plot of ' + what[0] + ', x, and ' + what[1] + ', y, has the points ' + P + '. Which describes the plot?', stemEs: 'Un diagrama de dispersión de ' + what[2] + ', x, y ' + what[3] + ', y, tiene los puntos ' + P + '. ¿Qué describe el diagrama?', skill: 'stat-scatter-association',
+  return ask(r, { stem: 'A scatter plot of ' + what[0] + ', x, and ' + what[1] + ', y, has the points ' + P + '. Which describes the plot?', stemEs: 'Un diagrama de dispersión ' + (what[2].indexOf('el ') === 0 ? 'del ' + what[2].slice(3) : 'de ' + what[2]) + ', x, y ' + what[3] + ', y, tiene los puntos ' + P + '. ¿Qué describe el diagrama?', skill: 'stat-scatter-association',
     key: { en: 'a strong negative association', es: 'una asociación negativa fuerte' },
     wrong: [{ en: 'a strong positive association', es: 'una asociación positiva fuerte', tag: 'association-sign' }, { en: 'a weak association, because y goes down', es: 'una asociación débil, porque y baja', tag: 'r-sign-strength' },
       { en: 'proof that more x makes y go down', es: 'una demostración de que más x hace bajar y', tag: 'correlation-as-cause' }],
@@ -202,15 +204,18 @@ add({ id: 'interpret-fit', part: 1, skills: ['stat-interpret-slope-intercept'], 
 } });
 
 const LINKS = [
-  ['ice cream sales', 'sunburns', 'las ventas de helado', 'las quemaduras de sol', 'eating ice cream causes sunburns', 'comer helado causa quemaduras de sol'],
-  ['the number of books in a home', 'reading grades', 'el número de libros en una casa', 'el nivel de lectura', 'owning more books causes better reading', 'tener más libros causa una mejor lectura'],
-  ['shoe size', 'spelling skill in a school', 'la talla de zapato', 'la ortografía en una escuela', 'bigger feet cause better spelling', 'los pies más grandes causan mejor ortografía']
+  ['ice cream sales', 'sunburns', 'las ventas de helado', 'las quemaduras de sol', 'eating ice cream causes sunburns', 'comer helado causa quemaduras de sol', 'sunburns make people buy ice cream', 'las quemaduras de sol hacen que la gente compre helado'],
+  ['the number of books in a home', 'reading grades', 'el número de libros en una casa', 'el nivel de lectura', 'owning more books causes better reading', 'tener más libros causa una mejor lectura', 'good readers collect more books', 'los buenos lectores juntan más libros'],
+  ['shoe size', 'spelling skill in a school', 'la talla de zapato', 'la ortografía en una escuela', 'bigger feet cause better spelling', 'los pies más grandes causan mejor ortografía', 'better spelling makes feet grow', 'una mejor ortografía hace crecer los pies']
 ];
 add({ id: 'correlation-causation', part: 1, skills: ['stat-correlation-causation'], count: 3, make(r) {
   const L = pick(r, LINKS), rr = n(pick(r, [0.82, 0.88, 0.91, 0.94]));
   return ask(r, { stem: 'A study finds r = ' + rr + ' between ' + L[0] + ' and ' + L[1] + '. A writer says ' + L[4] + '. Is the writer right?', stemEs: 'Un estudio halla r = ' + rr + ' entre ' + L[2] + ' y ' + L[3] + '. Un autor dice que ' + L[5] + '. ¿Tiene razón el autor?', skill: 'stat-correlation-causation',
     key: { en: 'No, a link in data does not prove a cause', es: 'No, una relación en los datos no demuestra una causa' },
-    wrong: [{ en: 'Yes, a link in data proves a cause', es: 'Sí, una relación en los datos demuestra una causa', tag: 'correlation-as-cause' }, { en: 'Yes, because the two go up together', es: 'Sí, porque los dos suben juntos', tag: 'correlation-as-cause' },
+    // two "Yes" and two "No", so the key is not the odd one out by its first word; the second "No" still reads a cause
+    // from the link, only the other way round (review S-4: a "No" with a false reason about r named a mix-up the
+    // student never made), so the mistake's label and question fit it
+    wrong: [{ en: 'Yes, a link in data proves a cause', es: 'Sí, una relación en los datos demuestra una causa', tag: 'correlation-as-cause' }, { en: 'No, the link shows that ' + L[6], es: 'No, la relación muestra que ' + L[7], tag: 'correlation-as-cause' },
       { en: 'Yes, because r is close to 1', es: 'Sí, porque r está cerca de 1', tag: 'correlation-as-cause' }] });
 } });
 

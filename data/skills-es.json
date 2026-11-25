@@ -1,15 +1,15 @@
 {
  "found-integer-add-sub": {
   "name": "Sumar y restar números enteros",
-  "studentDescription": "Suma y resta números positivos y negativos, como -7 + 3 o 5 - (-2)."
+  "studentDescription": "Suma y resta números positivos y negativos, como −7 + 3 o 5 − (−2)."
  },
  "found-integer-mult-div": {
   "name": "Multiplicar y dividir números enteros",
-  "studentDescription": "Multiplica y divide números positivos y negativos con el signo correcto, como (-6)(-4) o -18 ÷ 3."
+  "studentDescription": "Multiplica y divide números positivos y negativos con el signo correcto, como (−6)(−4) o −18 ÷ 3."
  },
  "found-plot-points": {
   "name": "Ubicar y leer puntos en la recta numérica y el plano de coordenadas",
-  "studentDescription": "Ubica números en una recta numérica, y marca y lee puntos en una cuadrícula, como (-3, 2)."
+  "studentDescription": "Ubica números en una recta numérica, y marca y lee puntos en una cuadrícula, como (−3, 2)."
  },
  "found-inequality-graph": {
   "name": "Usar símbolos de desigualdad y graficar una desigualdad simple en la recta numérica",
@@ -21,7 +21,7 @@
  },
  "found-fraction-add-sub": {
   "name": "Sumar y restar fracciones con distinto denominador",
-  "studentDescription": "Suma y resta fracciones buscando un denominador común, como 2/3 - 5/6."
+  "studentDescription": "Suma y resta fracciones buscando un denominador común, como 2/3 − 5/6."
  },
  "found-fraction-mult-div": {
   "name": "Multiplicar y dividir fracciones",
@@ -29,7 +29,7 @@
  },
  "found-powers": {
   "name": "Calcular potencias con exponente entero, también con bases negativas",
-  "studentDescription": "Halla el valor de una potencia, como 2^5. Fíjate que (-3)^2 y -3^2 son distintos."
+  "studentDescription": "Halla el valor de una potencia, como 2⁵. Fíjate que (−3)² y −3² son distintos."
  },
  "found-perfect-square-roots": {
   "name": "Hallar raíces cuadradas de cuadrados perfectos",
@@ -41,15 +41,15 @@
  },
  "found-order-of-operations": {
   "name": "Usar el orden de las operaciones en una expresión numérica",
-  "studentDescription": "Resuelve una expresión con números en el orden correcto, como 8 - 2 × 3 + 4^2."
+  "studentDescription": "Resuelve una expresión con números en el orden correcto, como 8 − 2 × 3 + 4²."
  },
  "found-evaluate-expression": {
   "name": "Evaluar una expresión algebraica con valores dados",
-  "studentDescription": "Pon un número en lugar de la letra y halla el valor, como 3x^2 - 5x cuando x = -2."
+  "studentDescription": "Pon un número en lugar de la letra y halla el valor, como 3x² − 5x cuando x = −2."
  },
  "found-write-expression": {
   "name": "Traducir una frase en palabras a una expresión algebraica",
-  "studentDescription": "Convierte palabras en matemáticas, como escribir \"5 menos que el doble de un número\" como 2n - 5."
+  "studentDescription": "Convierte palabras en matemáticas, como escribir \"5 menos que el doble de un número\" como 2n − 5."
  },
  "found-term-meaning": {
   "name": "Leer un término: 3x significa 3 copias de x",
@@ -57,7 +57,7 @@
  },
  "found-combine-like-terms": {
   "name": "Combinar términos semejantes en una expresión lineal",
-  "studentDescription": "Junta los términos que son semejantes, como 5x y -2x en 5x + 3 - 2x + 7."
+  "studentDescription": "Junta los términos que son semejantes, como 5x y −2x en 5x + 3 − 2x + 7."
  },
  "found-distribute": {
   "name": "Distribuir un número positivo en una suma o resta",
@@ -65,11 +65,11 @@
  },
  "found-distribute-negative": {
   "name": "Distribuir un número negativo en una suma o resta",
-  "studentDescription": "Multiplica un número negativo por cada término de los paréntesis y cuida los signos, como -2(x - 5) = -2x + 10."
+  "studentDescription": "Multiplica un número negativo por cada término de los paréntesis y cuida los signos, como −2(x − 5) = −2x + 10."
  },
  "found-one-step-equation": {
   "name": "Resolver una ecuación lineal de un paso",
-  "studentDescription": "Deshaz una operación para hallar x, como en x - 8 = -3 o -4x = 20."
+  "studentDescription": "Deshaz una operación para hallar x, como en x − 8 = −3 o −4x = 20."
  },
  "found-unit-rate": {
   "name": "Hallar una tasa unitaria a partir de una razón o una tabla",
@@ -164,7 +164,7 @@
   "studentDescription": "Cuando a un cuadrado se le resta otro, como x² − 49, escríbelo como (x + 7)(x − 7). Una suma como x² + 49 no se factoriza así."
  },
  "expr-factor-completely": {
-  "name": "Factorizar por completo: saca el MFC y luego factoriza lo que queda",
+  "name": "Factorizar por completo: saca el máximo factor común y luego factoriza lo que queda",
   "studentDescription": "Primero saca el máximo factor común y luego mira si lo que queda se puede factorizar otra vez, como en 3x² − 3x − 18 o 16x² − 36. Sigue hasta que ningún factor se pueda separar más."
  },
  "expr-factor-structure": {
@@ -205,15 +205,15 @@
  },
  "lin-create-equation": {
   "name": "Escribir una ecuación lineal de una variable para una situación real",
-  "studentDescription": "Convierte un cuento corto en una ecuación, con x para el número que no sabes."
+  "studentDescription": "Convierte una historia corta en una ecuación, con x para el número que no sabes."
  },
  "lin-ineq-two-step": {
   "name": "Resolver una desigualdad lineal de dos pasos",
   "studentDescription": "Resuelve una desigualdad igual que resuelves una ecuación, como 3x − 5 > 10."
  },
  "lin-ineq-flip": {
-  "name": "Resolver una desigualdad lineal en la que hay que invertir el signo",
-  "studentDescription": "Cuando multiplicas o divides ambos lados entre un número negativo, invierte el signo de la desigualdad."
+  "name": "Resolver una desigualdad lineal en la que hay que voltear el signo",
+  "studentDescription": "Cuando multiplicas o divides ambos lados entre un número negativo, voltea el signo de la desigualdad."
  },
  "lin-ineq-create": {
   "name": "Escribir una desigualdad lineal de una variable para una situación real",
@@ -221,7 +221,7 @@
  },
  "lin-interpret-solution": {
   "name": "Interpretar la solución de una ecuación o desigualdad en contexto",
-  "studentDescription": "Decide qué respuestas tienen sentido en el cuento, como un número entero de boletos."
+  "studentDescription": "Decide qué respuestas tienen sentido en la historia, como un número entero de boletos."
  },
  "lin-formula-rearrange": {
   "name": "Reescribir una fórmula o una ecuación de dos variables para despejar una variable",
@@ -253,15 +253,15 @@
  },
  "sys-create": {
   "name": "Escribir un sistema de ecuaciones lineales para una situación real",
-  "studentDescription": "Escribe dos ecuaciones para un cuento con dos números desconocidos, como cuántos boletos de adulto y de niño se vendieron."
+  "studentDescription": "Escribe dos ecuaciones para una historia con dos números desconocidos, como cuántos boletos de adulto y de niño se vendieron."
  },
  "sys-create-ineq": {
   "name": "Escribir una desigualdad lineal o un sistema de desigualdades lineales de dos variables para una situación real",
-  "studentDescription": "Escribe una desigualdad con dos letras para un límite en un cuento, como 3x + 5y ≤ 60 para gastar como máximo $60. Agrega otra desigualdad si el cuento tiene un segundo límite."
+  "studentDescription": "Escribe una desigualdad con dos letras para un límite en una historia, como 3x + 5y ≤ 60 para gastar como máximo $60. Agrega otra desigualdad si la historia tiene un segundo límite."
  },
  "sys-ineq-graph": {
   "name": "Graficar una desigualdad lineal de dos variables",
-  "studentDescription": "Grafica una desigualdad como y > 2x + 1. Usa una línea punteada o continua y luego sombrea un lado."
+  "studentDescription": "Grafica una desigualdad como y > 2x + 1. Usa una línea discontinua o continua y luego sombrea un lado."
  },
  "sys-ineq-system-graph": {
   "name": "Graficar un sistema de desigualdades lineales e identificar su región de solución",
@@ -285,7 +285,7 @@
  },
  "func-interpret-notation": {
   "name": "Interpretar una expresión en notación de función en contexto",
-  "studentDescription": "Di qué quiere decir una expresión como h(2) = 30 en un cuento. Usa las palabras y las unidades."
+  "studentDescription": "Di qué quiere decir una expresión como h(2) = 30 en una historia. Usa las palabras y las unidades."
  },
  "func-domain-range": {
   "name": "Dar el dominio y el rango a partir de puntos, una tabla o una gráfica",
@@ -293,7 +293,7 @@
  },
  "func-domain-context": {
   "name": "Elegir un dominio adecuado para una función en contexto",
-  "studentDescription": "Escoge las entradas que tienen sentido en un cuento, como números enteros de boletos o tiempos que no son negativos."
+  "studentDescription": "Escoge las entradas que tienen sentido en una historia, como números enteros de boletos o tiempos que no son negativos."
  },
  "func-intercepts-sign": {
   "name": "Identificar los interceptos y dónde una función es positiva o negativa",
@@ -305,7 +305,7 @@
  },
  "func-graph-story": {
   "name": "Dibujar o elegir una gráfica que corresponde a una situación",
-  "studentDescription": "Une un cuento con una gráfica, como una caminata en la que vas más rápido, te detienes y luego vuelves a casa. Una parte plana quiere decir que la cantidad no cambia."
+  "studentDescription": "Une una historia con una gráfica, como una caminata en la que vas más rápido, te detienes y luego vuelves a casa. Una parte plana quiere decir que la cantidad no cambia."
  },
  "func-avg-rate": {
   "name": "Calcular e interpretar la tasa de cambio promedio en un intervalo",
@@ -353,7 +353,7 @@
  },
  "linf-horizontal-vertical": {
   "name": "Reconocer la pendiente cero y la pendiente indefinida y graficar rectas horizontales y verticales",
-  "studentDescription": "Distingue la pendiente cero de la pendiente indefinida. Grafica rectas como y = 3 y x = -2."
+  "studentDescription": "Distingue la pendiente cero de la pendiente indefinida. Grafica rectas como y = 3 y x = −2."
  },
  "linf-point-on-line": {
   "name": "Comprobar si un par ordenado es solución de una ecuación, una desigualdad o un sistema",
@@ -368,12 +368,12 @@
   "studentDescription": "Usa la pendiente y un punto para encontrar b en y = mx + b. Si tienes dos puntos de una lista, una tabla o una gráfica, primero encuentra la pendiente."
  },
  "linf-interpret": {
-  "name": "Interpretar la pendiente y la intersección con el eje y de una función lineal en contexto",
-  "studentDescription": "Explica qué quieren decir la pendiente y la intersección con el eje y en un cuento, como el costo por hora y la tarifa inicial."
+  "name": "Interpretar la pendiente y el intercepto con el eje y de una función lineal en contexto",
+  "studentDescription": "Explica qué quieren decir la pendiente y el intercepto con el eje y en una historia, como el costo por hora y la tarifa inicial."
  },
  "linf-model": {
   "name": "Escribir y usar una función lineal para modelar una situación",
-  "studentDescription": "Escribe una función lineal para un cuento con una cantidad inicial y una tasa constante. Luego úsala para responder una pregunta."
+  "studentDescription": "Escribe una función lineal para una historia con una cantidad inicial y una tasa constante. Luego úsala para responder una pregunta."
  },
  "exp-linear-or-exp-table": {
   "name": "Decidir si una tabla muestra una función lineal o exponencial",
@@ -497,10 +497,10 @@
  },
  "quad-graph-features": {
   "name": "Graficar una función cuadrática y marcar sus características",
-  "studentDescription": "Marca el vértice, los ceros y la intersección con el eje y, y dibuja una U suave que pase por ellos. Marca el eje de simetría por el centro."
+  "studentDescription": "Marca el vértice, los ceros y el intercepto con el eje y, y dibuja una U suave que pase por ellos. Marca el eje de simetría por el centro."
  },
  "quad-interpret-context": {
-  "name": "Interpretar el vértice, los ceros y la intersección con el eje y de un modelo cuadrático en contexto",
+  "name": "Interpretar el vértice, los ceros y el intercepto con el eje y de un modelo cuadrático en contexto",
   "studentDescription": "Explica qué quieren decir los puntos clave en un problema, como qué tan alto sube una pelota o cuándo cae. Da las unidades y descarta respuestas que no pueden pasar, como un tiempo negativo."
  },
  "quad-create-equation": {
@@ -552,12 +552,12 @@
   "studentDescription": "Usa una calculadora para hallar la recta que mejor se ajusta a los datos, redondeada como se pide. Luego pon un valor para hacer una predicción."
  },
  "stat-interpret-slope-intercept": {
-  "name": "Interpretar la pendiente y la intersección de un modelo lineal en contexto",
+  "name": "Interpretar la pendiente y el intercepto de un modelo lineal en contexto",
   "studentDescription": "Di qué quieren decir la pendiente y el valor inicial de una recta de mejor ajuste en el problema real, como 'cada hora extra suma unos 4 puntos'."
  },
  "stat-correlation-r": {
   "name": "Hallar e interpretar el coeficiente de correlación",
-  "studentDescription": "Usa una calculadora para hallar r. El signo te dice si la tendencia sube o baja, y estar cerca de 1 o -1 quiere decir una relación lineal fuerte."
+  "studentDescription": "Usa una calculadora para hallar r. El signo te dice si la tendencia sube o baja, y estar cerca de 1 o −1 quiere decir una relación lineal fuerte."
  },
  "stat-correlation-causation": {
   "name": "Distinguir entre correlación y causalidad",

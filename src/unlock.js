@@ -150,5 +150,5 @@
   // whether a locked skill can be unlocked by a check (opts as for plan)
   function available(cat, state, id, opts) { return !!cat.byId[id] && plan(cat, state, id, opts).ready; }
 
-  return { plan: plan, available: available, init: init, next: next, question: question, answer: answer, stop: stop, result: result, chainOf: chainOf, config: CONFIG.unlock };
+  return { plan: plan, available: available, init: init, next: next, question: question, answer: answer, stop: stop, result: result, config: CONFIG.unlock };
 }));

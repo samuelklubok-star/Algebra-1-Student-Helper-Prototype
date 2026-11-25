@@ -1,6 +1,37 @@
 # Algebra Step Checker: project handoff
 
-Status as of October 27, 2026.
+Status as of November 19, 2026 (`main` at cfbf2c5: PR #57, Part 4 of the six improvements, is merged; the November
+review's 14 stacked draft pull requests, #58 to #71, are open and wait for the owner to merge them in order). "Where things stand" below is the current state; every section after it is history, written as things
+stood on its date (a line there that says "still version 5", "not republished yet", "paused" or "waits" was true then).
+
+## Contents
+
+**Start here:** [Where things stand](#where-things-stand) (the current state), then [Planned next work (from `docs/starter-issues.md`)](#planned-next-work-from-docsstarter-issuesmd) and [Suggested prompt for the next session](#suggested-prompt-for-the-next-session).
+
+**Background:** [What the project is](#what-the-project-is) · [Rules that must never break](#rules-that-must-never-break) · [How the work is done](#how-the-work-is-done) · [What's been built (all merged)](#whats-been-built-all-merged) · [Step 9a, engine gaps (part 1): merged](#step-9a-engine-gaps-part-1-merged) · [Step 9b, engine gaps (part 2): merged](#step-9b-engine-gaps-part-2-merged).
+
+**History, oldest first** (each section as things stood on its date; the newest is last):
+
+- [In progress: visual models for like terms](#in-progress-visual-models-for-like-terms-new-track-october-22-2026) (October 22, 2026)
+- [The skill tree track (October 26, 2026): complete](#the-skill-tree-track-october-26-2026-complete)
+- [Small steps](#small-steps-october-27-2026-part-1-done-merged-as-pr-33-and-part-2-in-progress) (October 27, 2026)
+- [Small steps, part 2](#small-steps-part-2-october-27-2026-branch-claudeaffectionate-meitner-e7dqo9-restarted-from-main-after-pr-33) (October 27, 2026)
+- [Review fixes, Part A (October 28, 2026): merged as PR #35](#review-fixes-part-a-october-28-2026-merged-as-pr-35)
+- [Algebra 1 plan, Part 1: accurate feedback, landing on the right node](#algebra-1-plan-part-1-accurate-feedback-landing-on-the-right-node-october-30-2026-merged-as-pr-38-from-step-a-feedback-tree) (October 30, 2026)
+- [Algebra 1 plan, Part 2: the tree as the spine](#algebra-1-plan-part-2-the-tree-as-the-spine-october-31-2026-branch-step-b-tree-practice) (October 31, 2026)
+- [Algebra 1 plan, Part 3: the engine reads more, the tree opens 18 skills](#algebra-1-plan-part-3-the-engine-reads-more-the-tree-opens-18-skills-november-2-2026-branch-step-c-tree-read-pr-40-sits-on-39) (November 2, 2026)
+- [Algebra 1 plan, Part 4: data lists, meaning questions and the grid open the last 31 skills](#algebra-1-plan-part-4-data-lists-meaning-questions-and-the-grid-open-the-last-31-skills-november-4-2026-branch-step-d-tree-inputs-pr-41-sits-on-40-and-39) (November 4, 2026)
+- [Skill tree explorer: an audit mockup of a redesigned tree](#skill-tree-explorer-an-audit-mockup-of-a-redesigned-tree-november-4-2026-branch-step-e-tree-explorer-pr-42) (November 4, 2026)
+- [Algebra 1 plan, Part A: the explorer becomes the student tree tab](#algebra-1-plan-part-a-the-explorer-becomes-the-student-tree-tab-november-5-2026-branch-step-f-tree-tab-pr-43-part-b-stacks-on-it) (November 5, 2026)
+- [Algebra 1 plan, Part B: "My own problem" and naming the skills](#algebra-1-plan-part-b-my-own-problem-and-naming-the-skills-november-5-2026-branch-step-g-own-problem-pr-44-stacked-on-part-as-pr-43) (November 5, 2026)
+- [Used skills light up](#used-skills-light-up-november-7-2026-branch-step-h-used-skills-pr-46) (November 7, 2026)
+- [Used skills count toward finishing them](#used-skills-count-toward-finishing-them-november-7-2026-branch-step-k-used-credit-pr-50) (November 7, 2026)
+- [The quick check-up (November 11, 2026; branch `step-n-quick-checkup`)](#the-quick-check-up-november-11-2026-branch-step-n-quick-checkup)
+- [Six improvements, Part 1: reading help and "Find the mistake"](#six-improvements-part-1-reading-help-and-find-the-mistake-november-12-2026-branch-step-o-reading-mistakes-on-main) (November 12, 2026)
+- [Six improvements, Part 2: a short review and "Today's session"](#six-improvements-part-2-a-short-review-and-todays-session-november-12-2026-branch-step-p-review-session-on-part-1s-branch) (November 12, 2026)
+- [Six improvements, Part 3: Regents practice](#six-improvements-part-3-regents-practice-november-13-2026-branch-step-q-regents-on-part-2s-branch) (November 13, 2026)
+- [Six improvements, Part 4: a smaller page, screen readers and the coach check](#six-improvements-part-4-a-smaller-page-screen-readers-and-the-coach-check-november-13-2026-branch-step-r-quality-on-part-3s-branch) (November 13, 2026)
+- [The November review and its fixes (November 18 and 19, 2026; 14 stacked pull requests #58 to #71)](#the-november-review-and-its-fixes-november-18-and-19-2026-14-stacked-pull-requests-58-to-71)
 
 ## What the project is
 
@@ -12,7 +43,7 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
   - **Skill tree audit view, published November 7, 2026:** https://claude.ai/artifact/Vuvh2RvjWXUt7iQZJDDJVH (`dist/tree-explorer.html` from the same build): every skill open, with its problems, standards, audit flags and note boxes, for the teachers' audit of the tree. Private until shared.
   - **Live app (anyone with the link can open it; shared with one teacher):** https://claude.ai/artifact/7GJXisDNG3FU33XXviSfCo. Republished November 7, 2026 from the same build (`main` e841b87), with the owner's one-time approval; it had run step 9b / engine 0.8.0 since October 22, 2026. The AI coach (`sample`) is kept.
 - **No-account version:** `dist/standalone.html`. It opens in any browser and uses built-in hints only, with no AI coach and no photo reading.
-- **Project rules:** `CLAUDE.md` in the repo (short version) and `.github/copilot-instructions.md` (full version; it wins if they disagree). Planned work is in `docs/starter-issues.md`.
+- **Project rules:** `CLAUDE.md` in the repo (the full version, with every file of the layout) and `.github/copilot-instructions.md` (the version GitHub Copilot reads; it wins if they disagree). Planned work is in `docs/starter-issues.md`.
 
 ## Rules that must never break
 
@@ -134,14 +165,15 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 
 ## Where things stand
 
+- **The November review (November 18 and 19, 2026):** a full review of the app on `main` at cfbf2c5, written up in `docs/review-2026-11.md` (306 findings, each found by one reviewer and reproduced by a second: 245 to fix now, 52 for the owner to decide, 9 bigger ideas), followed by a round of fixes: 14 stacked draft pull requests, #58 to #71, to be merged in that order (the section at the end of this file lists them). Of the 245 fix-now items, 242 are fixed, 2 are set aside for a decision and 1 was already covered. Each pull request's description says what a student or teacher notices, the test numbers, what to check by hand, and any test whose expected result changed on purpose. Nothing was republished.
 - **Apps:** the links are at the top of this file. On November 7, 2026 the presentation build (`RiRuQ…`, private) was republished from `main` e841b87 (it was last republished October 28, after PR #35) and the skill tree audit view was published (`Vuvh2…`, private). Both rebuilt byte for byte from `main` (`npm run build`), and a scan of both pages found no keys or emails and no outside resources but the pinned math.js and Google Fonts. The public live app (`7GJX…`) was republished the same day from the same build, with the owner's one-time approval (it had run step 9b, engine 0.8.0, since October 22).
 - **Check-up:** the quick check-up is the default (November 11, merged as PR #52); the full one stays in the tutor view. Not republished yet.
-- **Six improvements (November 12 and 13):** the owner's prompt for six improvements is built as four pull requests. **Part 1** ("Find the mistake", "Read aloud", math words you can tap, the short teacher card and a size budget for the page) is **merged** into `main` as PR #54. **Part 2** (one start button on each tab, "Today's session", the "Quick review" of skills finished before, and the exit question's line on the teacher card) was PR #55: it was merged into Part 1's branch, not into `main`, so it reached `main` with Part 3's pull request. **Part 3** ("Regents practice", branch `step-q-regents`) is **merged** into `main` as PR #56, which carried Part 2. **Part 4** (a smaller page, screen readers and the AI coach quality check, branch `step-r-quality`) is **open** against `main` and waits for the owner; it is the only one left. Each part has its own section near the end of this file. Nothing from them is republished: the apps above still run the November 7 build.
+- **Six improvements (November 12 and 13):** the owner's prompt for six improvements is built as four pull requests. **Part 1** ("Find the mistake", "Read aloud", math words you can tap, the short teacher card and a size budget for the page) is **merged** into `main` as PR #54. **Part 2** (one start button on each tab, "Today's session", the "Quick review" of skills finished before, and the exit question's line on the teacher card) was PR #55: it was merged into Part 1's branch, not into `main`, so it reached `main` with Part 3's pull request. **Part 3** ("Regents practice", branch `step-q-regents`) is **merged** into `main` as PR #56, which carried Part 2. **Part 4** (a smaller page, screen readers and the AI coach quality check, branch `step-r-quality`) is **merged** into `main` as PR #57; nothing from the six improvements is open. Each part has its own section near the end of this file. Nothing from them is republished: the apps above still run the November 7 build.
 - **Before a classroom uses Today's session:** its numbers (4 practice problems, 2 review questions, one mixed problem) are first guesses that no class has tried. The Quick review shows only after a save code from an earlier day is loaded, because nothing is stored between visits.
 - **Before a classroom uses Read aloud:** a person has to listen to it. The test browser has no voices, so the tests use a stand-in; which school devices have a voice of their own is not known yet.
 - **Six improvements, Part 3 (November 13):** "Regents practice" (branch `step-q-regents`) is merged into `main` as PR #56: a short set of our own questions in the format of the Algebra I Regents, with a sentence on how each piece of work would likely earn credit, a formula sheet and an end screen with the pass line. It also brought Part 2 to `main`. Its section is near the end of this file, and `docs/regents-practice.md` is the page for a teacher. Not republished.
 - **Before a classroom uses Regents practice:** a teacher should read the error-type table in `docs/regents-practice.md` (16 rows say "please confirm") and do one set to see whether the credit sentences match what they would give. The exam's figures from NYSED's Educator Guide are still as quoted in the owner's prompt: www.nysed.gov could not be reached from here.
-- **Six improvements, Part 4 (November 13):** behind the scenes (branch `step-r-quality`), built and reviewed, and its pull request waits for the owner (Parts 1 to 3 are merged). Students get the same page, smaller and faster: 4,633.7 KB down to 2,694.7 KB, and on a slow phone connection Check can be used after 6.6 s where it took 25.8 s from our own server. A browser that is too old gets a plain message, never a blank page. **Neither target is met** (1,800 KB and 3 seconds), and no feature was cut: the next steps and what each costs are the owner's call (`docs/page-size.md`). The page is also checked for screen readers (22 recorded snapshots of 8 screens), and there is one command to check the AI coach's hints. Its section is near the end of this file. Not republished.
+- **Six improvements, Part 4 (November 13):** behind the scenes (branch `step-r-quality`), built, reviewed and merged into `main` as PR #57 (Parts 1 to 3 were merged before it). Students get the same page, smaller and faster: 4,633.7 KB down to 2,694.7 KB, and on a slow phone connection Check can be used after 6.6 s where it took 25.8 s from our own server. A browser that is too old gets a plain message, never a blank page. **Neither target is met** (1,800 KB and 3 seconds), and no feature was cut: the next steps and what each costs are the owner's call (`docs/page-size.md`). The page is also checked for screen readers (22 recorded snapshots of 8 screens), and there is one command to check the AI coach's hints. Its section is near the end of this file. Not republished.
 - **Left for a person after Part 4** (no test can do these): (1) run `docs/screen-reader-checklist.md` with NVDA and VoiceOver, about 30 minutes: nobody has listened to the page with a screen reader yet; (2) run the AI coach quality check with a key (`node --env-file=.env scripts/coach-eval.js` after `npm run build`), read `docs/coach-eval.md` and commit it: that file does not exist until then, and the real coach has never been through the check; (3) open the page on the oldest device a student might use and on a real phone on a weak connection, and check the browser versions in the README against MDN.
 - **CI (November 11, branch `step-o-ci-browser`):** Ubuntu's package mirrors were unreachable from GitHub's runner, so `playwright install --with-deps` failed before any test ran. The browser now installs from Playwright's own download, and its system packages (that day only nine optional font packages) are a separate step that warns instead of failing. A library that is really missing still fails the browser tests.
 - **Teacher dashboard:** built but not deployed. It needs a hosted server, an Anthropic API key (a cost), HTTPS, and a signed data-privacy agreement with the school before real students use it.
@@ -255,7 +287,7 @@ A video-game-style skill tree for Algebra 1, as a second tab ("Skill tree") next
 - **T2: progress for one visit** (merged as PR #27 on October 26, 2026).
   - **What it does, in plain words:** each box shows its state with an icon and words (Open, Working on it, Done, Ready for a refresh, Locked, Coming soon), with a legend. A skill opens when the skills it needs are done. It is done after 3 different problems solved with no hints plus one step explained in the student's own words, and never goes back. Tapping an open skill shows its progress and "Practice this skill", which opens its next problem on the Practice tab (none left: the "Your own" tab with a problem of the same shape to copy). Work on the Practice tab updates the tree, with a line under "You solved it" and "See it on the tree". A "Tutor view" switch (English only) lists the gaps this visit and the help each skill needed, and can unlock any locked skill for the session. Progress lasts for the visit only (the save code is T4).
   - **The blocking answer:** a skill can be finished now when it has 3 built-in problems, or 1 and typed problems reach it. That's 39 skills. The other 102 are "Coming soon": they never block, so the skills above them need only what is under them. At the start 4 skills are open (combine like terms, distribute, one-step equations, multiply monomials), 35 are locked. A scripted student can finish all 39.
-  - **Choices made (owner to review):** help = a hint asked for, the example, a picture card's flip, the explore panel, lines the pictures wrote, sample work, a worked or half-done path problem; a hint 1 or picture card that opens by itself when a line is flagged is not help (config `autoHelpCounts`), and a flagged line fixed alone is "fixing your own mistake", allowed; the sample the page opens with is not help; a problem counts for every skill it lists; the explanation counts when the student writes at least 3 words and presses "Check my reason" (AI coach on; its verdict is feedback only) or "Done explaining" (no AI coach; the tutor reads it); the refresh glow after 14 days (can't happen within one visit until T4 saves dates); tapping a skill shows its details with "Practice this skill" first instead of jumping straight to Practice, so a tap while scrolling a phone doesn't pull the student away; the tutor view is English only, like the teacher view; mastery estimates (#8) aren't built, so only the done rule is.
+  - **Choices made (owner to review):** help = a hint asked for, the example, a picture card's flip, the explore panel, lines the pictures wrote, sample work, a worked or half-done path problem; a hint 1 or picture card that opens by itself when a line is flagged is not help (config `autoHelpCounts`), and a flagged line fixed alone is "fixing your own mistake", allowed; the sample the page opens with is not help; a problem counts for every skill it lists; the explanation counts when the student writes at least 3 words and presses "Check my explanation" (AI coach on; its verdict is feedback only) or "Done explaining" (no AI coach; the tutor reads it); the refresh glow after 14 days (can't happen within one visit until T4 saves dates); tapping a skill shows its details with "Practice this skill" first instead of jumping straight to Practice, so a tap while scrolling a phone doesn't pull the student away; the tutor view is English only, like the teacher view; mastery estimates (#8) aren't built, so only the done rule is.
   - **Rules:** the `progress` section of `src/tree-config.js`.
 - **T3: the check-up** (merged as PR #28 on October 27, 2026).
   - **What it does, in plain words:** a "New here? Start with a quick check-up" card at the top of the Skill tree tab. About 10 minutes, at most 15 questions. Each question is a practice problem: the student works it on paper and types only the final answer; the math engine checks it, and the page never shows right or wrong. A right answer marks that skill and everything under it known; "Not sure yet" or another answer rules out the skills over it. At the end the known skills are marked done on the tree (the tutor view shows each skill's check-up answer). It can be taken again; it only adds done skills.
@@ -835,7 +867,7 @@ Nothing new is stored or sent; no new skill; the save code is unchanged; no late
   `recheck`, the skills done today) with every threshold, the flag order and the move table in the `handoff` section of
   `src/tree-config.js` (same mistake 3 times, a warm-up that did not clear it, 3 hint rungs under 5 s apart, a
   foundation-skill slip on a later node, stuck). The page: "Show your teacher" in the session summary once a problem is
-  finished (an English region with Close; focus to the heading and back), the same card always at the end of the Tutor
+  finished (since the November 2026 review: once the student has checked her own work, finished or not) (an English region with Close; focus to the heading and back), the same card always at the end of the Tutor
   view, "⚑" markers and "Flags" / "Try" rows on the nodes in the tutor view, one kind student message when a node
   carries the same-mistake flag. `clicked.laterDay` now says the later-day check is the teacher's, on paper, from the
   card's recheck list. Rapid hints are counted from in-memory intervals only; the card holds ids, counts and codes.
@@ -2091,7 +2123,7 @@ the same. `docs/regents-practice.md` is the page for a teacher: every rule, ever
   earn more." or "On the Regents, your work before line 5 would earn 4 of 5 credits. Fix line 5 to earn more." It
   never says 0 ("Fix line 1 first. On the Regents, each correct step can earn credit."), and never a scale score.
 - **"Your teacher checks this"**: an explanation, a "how you know" or a label is credit the app cannot check. It is
-  shown apart ("Your teacher checks this: your explanation. It is worth 1 more credit.") and is never counted as
+  shown apart ("Your teacher checks this: your explanation. Write it on paper; it is worth 1 more credit.") and is never counted as
   earned or lost, so a six-credit question reads "of 5 credits".
 - **"A teacher would decide"**: when a line has a slip and the app cannot follow the rest of the work (two letters, a
   graph, a list of data), the work above that line keeps the credit it had reached. Only when it had reached none does
@@ -2254,8 +2286,8 @@ line), `build.js`, `package.json` (the `test` script only), `test/e2e.js` (secti
 
 ## Six improvements, Part 4: a smaller page, screen readers and the coach check (November 13, 2026; branch `step-r-quality`, on Part 3's branch)
 
-The last of the four pull requests. It was built on Part 3's branch (`step-q-regents`) and its pull request is opened
-against `main`. Part 3 was merged as PR #56 before this pull request was opened, so it shows only Part 4. The commits: the coach check (`c278620`), the page size (`2b1d2b9`), two merges that bring in the
+The last of the four pull requests. It was built on Part 3's branch (`step-q-regents`) and its pull request was opened
+against `main` and merged as PR #57. Part 3 was merged as PR #56 before this pull request was opened, so it shows only Part 4. The commits: the coach check (`c278620`), the page size (`2b1d2b9`), two merges that bring in the
 finished Part 3 (`b77d35c`, `c245b74`), the screen readers (`877d39b`), the fixes from the review before the PR
 (`f5bf3f8`) and these docs. No dependency, no math.js change, no workflow change, no new skill node, nothing new stored
 or sent, and the save code is the same. Three pages are written for the owner: `docs/page-size.md`,
@@ -2434,7 +2466,7 @@ docs and `dist/`.
 
 ## Planned next work (from `docs/starter-issues.md`)
 
-- **#11 Engine gaps:** done in steps 9a and 9b, except one item:
+- **#11 Engine gaps:** done in steps 9a and 9b, and rounded answers since Algebra 1 plan Part 3:
   - Rounded answers: done in Algebra 1 plan Part 3, item 9 (a problem that says "round to the nearest …" accepts an answer within half of that place).
   - Smaller gaps found during 9a and 9b are listed under #11 in `docs/starter-issues.md`.
 - **#8 Mastery estimates by skill, with the AI tutor.** A per-visit, in-page estimate (nothing stored), shown in the teacher view and used to suggest the next problem. The owner deferred the AI tutor to later.
@@ -2451,4 +2483,49 @@ docs and `dist/`.
 
 ## Suggested prompt for the next session
 
-> I'm continuing the Algebra Step Checker project (repo: samuelklubok-star/Algebra-1-Student-Helper-Prototype). Read `CLAUDE.md`, `README.md`, `docs/handoff.md` and `docs/starter-issues.md` first, and follow every rule in `CLAUDE.md`. Steps 0-10, the visual-models track (V1-V5), the skill-tree track (T1-T6) and the quick check-up are merged; the "six improvements" are four pull requests (Part 1 is merged as PR #54; Parts 2 and 3 are merged as PR #56; Part 4, `step-r-quality`, is open): check which are merged before starting anything new, and whether the screen-reader checklist and the AI coach quality check have been run ("Left for a person after Part 4" in `docs/handoff.md`). [Paste any feedback from the presentation or the teacher here.] Propose the next step (starter issue #13, practice problems for the coming-soon skills, is the biggest gap; or the owner's open reviews in "The skill tree track"): what it covers and any decision you need from me. Work on one branch with one pull request, run `npm run check` before opening it, and write the PR description in plain words.
+> I'm continuing the Algebra Step Checker project (repo: samuelklubok-star/Algebra-1-Student-Helper-Prototype). Read `CLAUDE.md`, `README.md`, `docs/handoff.md` and `docs/starter-issues.md` first, and follow every rule in `CLAUDE.md`. Steps 0-10, the visual-models track (V1-V5), the skill-tree track (T1-T6) and the quick check-up are merged; the "six improvements" are four pull requests (Part 1 is merged as PR #54; Parts 2 and 3 are merged as PR #56; Part 4 is merged as PR #57): check what has been merged since before starting anything new, and whether the screen-reader checklist and the AI coach quality check have been run ("Left for a person after Part 4" in `docs/handoff.md`). [Paste any feedback from the presentation or the teacher here.] Propose the next step (the owner's open reviews in "The skill tree track", the checks only a person can do in "Left for a person after Part 4", or starter issues #8 and #10): what it covers and any decision you need from me. Work on one branch with one pull request, run `npm run check` before opening it, and write the PR description in plain words.
+
+## The November review and its fixes (November 18 and 19, 2026; 14 stacked pull requests #58 to #71)
+
+**What was asked:** review everything (16 areas, one reviewer each, on the code and the running page, every finding verified by a second reviewer or dropped), write the findings up for the owner in plain words, then fix every "Fix now" item without waiting, grouped into stacked pull requests by area, one commit per finding, with the hard stops set aside for the owner (a dependency, the math.js version, the workflows, a size or speed target, cutting a feature, anything stored or sent about a student, a test's expected result changed to make it pass, the done rule, the check-up rules, the Regents rules, Today's session's numbers, republishing, anything that needs a key, an account or a cost).
+
+**What was done:**
+
+- The baseline: a clean checkout of `main` at cfbf2c5 built and passed `npm run check` (every Node suite, 2,333 browser checks).
+- The review: 306 findings after verification and dedup (areas 13, speed and size, and 15, test flakiness, were not reviewed on the shared machine; see below). `docs/review-2026-11.md` holds the ten that matter most and the ranked lists; the two `-details` files hold every item in full. Since the last pull request of the stack, each item carries its status (fixed in which pull request, or open with the reason).
+- The fixes, as 14 stacked draft pull requests (each on the one before it; merge them in this order, oldest first):
+  1. #58 `step-s-review-doc`: the review document (on `main`)
+  2. #59 `step-t-verdicts`: verdicts the engine got wrong (on #58)
+  3. #60 `step-u-slips`: slips the engine misnamed (on #59)
+  4. #61 `step-v-engine2`: more engine fixes (reading problems, functions, data, graphs) (on #60)
+  5. #62 `step-w-hints`: hints that gave the answer away (on #61)
+  6. #64 `step-x-words`: the words students read, English and Spanish (on #62)
+  7. #63 `step-y-a11y`: accessibility (on #64)
+  8. #65 `step-z-look`: look and feel on phones and laptops (on #63)
+  9. #66 `step-za-teachers`: the teacher's card, the tutor view and the class dashboard (on #65)
+  10. #67 `step-zb-errors`: errors, edge cases and the server (on #66)
+  11. #68 `step-zc-students`: how a student moves through the app (on #67)
+  12. #69 `step-zd-content`: the problems, examples and Regents questions (on #68)
+  13. #70 `step-ze-code`: code health and test gaps (on #69)
+  14. #71 `step-zf-docs`: the docs, and the review's status (on #70)
+- Every engine fix has a new case in `test/cases.js` that failed before it and passes after; every page fix has a check in `test/e2e.js` (one `E2E_ONLY=fixes-…` section per group) or a screen-reader snapshot re-recorded on purpose and named in its commit; content changed only through the generators. An independent skeptic read each group's whole diff and its confirmed issues were fixed before the pull request was opened. `npm run check` passed on the head of every pull request (not on every commit: 19 to 24 minutes a run).
+- The AI coach's leak guard only got stricter (hundreds of new leak rows in `test/cases.js`; look-alike rows prove fair hints still pass).
+- Tests whose expected result changed: only where a fix changed the behaviour on purpose, each named in its pull request under "Tests whose expected result changed on purpose" (the page's size budget was re-recorded twice, at #62 and #69, because the fixes grew the page past the 50 KB allowance; the 1,800 KB target is unchanged and still not met).
+
+**Needs the owner's decision** (each is also at the end of its pull request):
+
+1. **The page's size budget** was re-recorded at #62 (2,751.5 KB) and #69 (2,804.7 KB raw, 920.2 KB gzipped). The growth is the fixes themselves, nothing new inlined. Recommended: accept; or say which fixes to drop.
+2. **Finding 5c-8** (#60): a flip of an inequality with no negative is still named "Didn't flip after multiplying or dividing by a negative". The fix would rename two Regents templates' planted slip and change one item's credit. Recommended: add a separate catalog mistake ("flipped with no negative", conceptual) so the page hint is fixed and the Regents credit stays.
+3. **Finding 3-3** (#68): the XP under "You solved it" never adds up to the tree's number (+2 for the first Check and +10 per fixed line are paid in silence). The fix changes the rewards' tested words ("no total line" on a clean solve) and was taken back out; the patch is kept. Recommended: allow the changed expectation and apply the patch in a small follow-up.
+4. **Explore mode's tap boxes** now have a 44 px minimum (#65, an existing `test/pictures.js` expectation changed, the old one kept as a case with the minimum at 0). Please confirm.
+5. **The Regents formula sheet** now comes after the question and its buttons (#65); on a shown-work question it sits under the work and the feedback. You may prefer another place.
+6. **The teacher's record** no longer gets a slip typed over the sample work without pressing Clear (#66, the rule the class totals already use). Say if you want those slips recorded.
+7. **Finding 4b-3** (#68): a "solve for x" answer typed without "x =" gets one more try in the check-ups and the unlock check ("Almost there. Start with the letter, like x = and then your answer."). No question, cap, credit or done rule changed, but if you read the check-up rules broadly it is yours to confirm.
+
+**Left for a person** (no test can do these): run `docs/screen-reader-checklist.md` with NVDA and VoiceOver; run the AI coach quality check with a key (`node scripts/coach-eval.js`, writes `docs/coach-eval.md`); a Spanish-speaking teacher reads the new Spanish lines (listed in #64); a teacher confirms the error types marked "please confirm" in `docs/regents-practice.md`; republish the apps after the merge.
+
+**Open items** (small, each named in its pull request): Spanish "y y" (the conjunction before the letter y) in 28 pool problems and 17 check-up items (the templates need "e y" and a regeneration); "Find the mistake" lines show "o" but their screen-reader label still says "or"; a refused cross-site POST (403) logs the path as typed; the engine's `valueLeak` was not tightened ("x = ±3" in a system or vertex hint); the engine's VERSION stays 0.13.0; three example cards and the session's "same problem" test keep their own code (merging them would change what the page shows).
+
+**Areas 13 and 15:** Area 13 (speed and size) was measured once on a quiet machine at the end of the stack, on the docs head: the student page is 2,799.0 KB raw and 919.2 KB gzipped (2,694.7 KB and 889.7 KB on `main` before the review; the growth is the fixes themselves, nothing new inlined). Five cold loads on a slow phone connection (1.6 Mbps, 563 ms delay, processor slowed 4 times) make Check usable after 6.9 s with gzip on (6.6 s before the review) and 16.5 s with no compression; the frame is on screen after 1.3 s either way. The 1,800 KB and 3 s targets are unchanged and not met (by 999 KB and 3.9 s); `docs/page-size.md` says what each next step would cost. No finding was written for it. Area 15 (test flakiness) was not reviewed as its own area; instead, over this round the full check (`npm run check`) ran 29 times on 14 heads and the whole browser suite 4 more times. Every failure had a cause that was fixed at its step (stale expectations after a deliberate change, two slips in rewritten checks, a merge that dropped a fixed wording). One check failed once without a cause in the code: `test/coach-eval.js`'s scan of the browser's processes for the key, while another test run shared the machine; it passed on every run on a quiet machine. Nothing was retried to make it pass.
+
+**How the work was run:** the reviewers and fixers were Claude agents in workflows (one agent per area or per batch of findings; one skeptic per group), with the stack assembled and every full check run by hand. Where a check of the stack failed, the fix went to the step that caused it and was carried up by re-merging.

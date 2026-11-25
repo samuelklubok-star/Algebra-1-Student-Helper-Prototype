@@ -16,6 +16,7 @@
  *  - dayDone(meta, today) -> meta after a day with a problem solved: the streak goes on (a missed day uses a freeze
  *    day, if there is one; otherwise the streak starts again at 1), and a freeze day is earned every `freezeEvery` days.
  *    streakNow(meta, today): the streak as it stands today (0 when it has lapsed with no freeze days to cover it).
+ *    carry(meta, today) -> { streak, freezes } for the save code: the same, with the freeze days that cover missed days spent.
  *  - abilitiesFor(isDone) -> the abilities whose skill is done. rocketParts(doneCount) -> parts built (one per done skill).
  *  - rocket(meta, doneCount, launches, streak) -> the rocket's state (part 2, section 7): the parts built, the
  *    upgrades (one every few problems solved: meta.solved, every solve, which is the one count the save code carries,
@@ -103,23 +104,36 @@
     m.xp = (m.xp || 0) + gained;
     return { meta: m, xp: gained };
   }
+  // a streak day after today (a device clock that was ahead, or is behind now) counts as today: never a negative gap
+  // that hands out freeze days (review 8-7)
+  function gapTo(day, today) { var g = days(day, today); return g === null ? null : Math.max(0, g); }
   function streakNow(meta, today) {
-    var gap = days(meta.streakDay, today);
+    var gap = gapTo(meta.streakDay, today);
     if (!meta.streak || gap === null) return 0;
     if (gap <= 1) return meta.streak;
-    return gap - 1 <= (meta.freezes || 0) ? meta.streak : 0;
+    return gap - 1 <= Math.min(G.streak.maxFreezes, meta.freezes || 0) ? meta.streak : 0;
   }
   function dayDone(meta, today) {
-    var m = copy(meta), gap = days(m.streakDay, today);
+    var m = copy(meta), gap = gapTo(m.streakDay, today);
     m.usedFreezes = 0;
-    if (gap === 0) return m;
+    if (gap === 0 && m.streak) { m.streakDay = today; m.freezes = Math.min(G.streak.maxFreezes, m.freezes || 0); return m; }
     if (!m.streak || gap === null) m.streak = 1;
     else if (gap === 1) m.streak += 1;
     else if (gap - 1 <= (m.freezes || 0)) { m.usedFreezes = gap - 1; m.freezes -= gap - 1; m.streak += 1; }
     else m.streak = 1;
     m.streakDay = today;
-    if (m.streak % G.streak.freezeEvery === 0) m.freezes = Math.min(G.streak.maxFreezes, (m.freezes || 0) + 1);
+    if (m.streak % G.streak.freezeEvery === 0) m.freezes = (m.freezes || 0) + 1;
+    m.freezes = Math.min(G.streak.maxFreezes, m.freezes || 0);   // never over the maximum, by any path (review 8-7)
     return m;
+  }
+  // the streak and freeze days as they stand today, for the save code (review 14c-1): dayDone() without the new day, so
+  // a lapsed streak is 0 and the missed days a freeze day covers spend it; never adds a day. { streak, freezes }
+  function carry(meta, today) {
+    var gap = gapTo(meta.streakDay, today), streak = meta.streak || 0, freezes = Math.min(G.streak.maxFreezes, meta.freezes || 0);
+    if (!streak || gap === null) return { streak: 0, freezes: freezes };
+    if (gap <= 1) return { streak: streak, freezes: freezes };
+    if (gap - 1 <= freezes) return { streak: streak, freezes: freezes - (gap - 1) };
+    return { streak: 0, freezes: freezes };
   }
   function abilitiesFor(isDone) {
     return G.abilities.filter(function (a) { return isDone(a.skill); }).map(function (a) { return a.id; });
@@ -139,16 +153,16 @@
     var trail = Math.min(Math.floor((streak || 0) / R.trail.perDays), R.trail.max);
     var decorations = Math.min(quests, R.decorations.list.length);
     var stop = Math.min(launches || 0, R.stops.length - 1);
-    // the nearest next upgrade: the fewest things to do, measured in problems (a skill is about three problems and an
-    // explanation, a quest two, a streak day one each, a mission four); among the equally near ones the pick rotates
+    // the nearest next upgrade: the fewest things to do, measured in problems (R.costs: a skill, a quest, a mission; a
+    // streak day one each); among the equally near ones the pick rotates
     // with the problems solved, so the line under the rocket changes as the student plays
     var options = [];
     if (upgrades < R.upgrades.list.length) options.push({ kind: 'problem', need: toNext, id: R.upgrades.list[upgrades], cost: toNext });
-    if (parts < R.parts.length) options.push({ kind: 'skill', need: 1, id: R.parts[parts], cost: 3 });
-    else options.push({ kind: 'skill', need: 1, id: 'star', cost: 3 });
-    if (decorations < R.decorations.list.length) options.push({ kind: 'quest', need: 1, id: R.decorations.list[decorations], cost: 2 });
+    if (parts < R.parts.length) options.push({ kind: 'skill', need: 1, id: R.parts[parts], cost: R.costs.skill });
+    else options.push({ kind: 'skill', need: 1, id: 'star', cost: R.costs.skill });
+    if (decorations < R.decorations.list.length) options.push({ kind: 'quest', need: 1, id: R.decorations.list[decorations], cost: R.costs.quest });
     if (trail < R.trail.max) { var days = R.trail.perDays - ((streak || 0) % R.trail.perDays); options.push({ kind: 'streak', need: days, id: 'flame', cost: days }); }
-    if (stop < R.stops.length - 1) options.push({ kind: 'launch', need: 1, id: R.stops[stop + 1], cost: 4 });
+    if (stop < R.stops.length - 1) options.push({ kind: 'launch', need: 1, id: R.stops[stop + 1], cost: R.costs.launch });
     var small = options.filter(function (o) { return o.kind !== 'skill' && o.kind !== 'launch'; }), best = null, i;
     for (i = 0; i < small.length; i++) if (best === null || small[i].cost < best) best = small[i].cost;
     var near = small.filter(function (o) { return o.cost === best; });
@@ -174,6 +188,6 @@
     return { day: today, skill: pathIds[0] || null, need: G.quest.problems, refresh: leastFresh || null, solved: 0, refreshed: false, done: false };
   }
 
-  return { weights: weights, regentsReady: regentsReady, path: path, xp: xp, namedXp: namedXp, dayDone: dayDone, streakNow: streakNow, abilitiesFor: abilitiesFor,
+  return { weights: weights, regentsReady: regentsReady, path: path, xp: xp, namedXp: namedXp, dayDone: dayDone, streakNow: streakNow, carry: carry, abilitiesFor: abilitiesFor,
     rocketParts: rocketParts, rocket: rocket, bosses: bosses, quest: quest, category: category, days: days, config: G };
 }));

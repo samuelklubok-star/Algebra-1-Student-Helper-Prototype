@@ -65,7 +65,15 @@ function check(where, text, lang) {
   if (/^(en|es):qc-/.test(where)) ok(!BANNED_QC.test(text), `${where}: the quick check-up never says "test" or "score": "${text}"`);
   // six improvements: every new student-facing string never says "test" or "score" either (the new key prefixes; one per feature)
   if (NEW_KEYS.test(where)) { newStrings++; ok(!BANNED_QC.test(text), `${where}: a new string never says "test" or "score": "${text}"`); }
+  // older keys a review found naming the test: they never say "test" or "score" either
+  if (/^(en|es):explain-note$/.test(where)) ok(!BANNED_QC.test(text), `${where}: never says "test" or "score": "${text}"`);
   ok(NAMED.test(text) || VAGUE_OK[where.replace(/^(en|es):/, '')] || !(lang === 'es' ? VAGUE_LINE_ES : VAGUE_LINE).test(text), `${where}: names a line without its number: "${text}"`);
+  // review finding 4b-12: a story reads cleanly ("an hour", dollars with two decimals, a Spanish question opens with ¿)
+  if (/story/.test(where)) {
+    ok(!/\ba hour\b/i.test(text), `${where}: "a hour" (say "an hour"): "${text}"`);
+    ok(!/\$\d+\.\d(?!\d)/.test(text), `${where}: dollars with one decimal (write "$0.50"): "${text}"`);
+    if (lang === 'es') String(text).split(/(?<=[.!?])\s+/).forEach((sen) => ok(!/\?\s*$/.test(sen) || /¿/.test(sen), `${where}: a Spanish question opens with ¿: "${sen}"`));
+  }
 }
 // a meaning question (Part 4, item 14; extension 9): the question (a problem statement, like a story: at most three short
 // sentences plus the question) and every choice (at most two sentences), in both languages; the markup ("[key B]",
@@ -97,6 +105,13 @@ D.mistakes.forEach((m) => {
   const es = T.es.mistakes[m.id] || [];
   es.forEach((v, i) => check('mistake ' + m.id + ' es ' + i, v, 'es'));
 });
+// review finding 4a-4: word-setup is named for every story whose first line does not match it (an area, a piecewise
+// rule, a mean, a start-and-rate story alike), so its hints ask about no part only one kind of story has
+(() => {
+  const m = D.mistakeById('word-setup'), es = T.es.mistakes['word-setup'] || [];
+  [m.question, m.nudge].forEach((v) => ok(!/starting amount|each time|change/i.test(v), `word-setup's hint fits every story (no starting amount or change): "${v}"`));
+  es.slice(1).forEach((v) => ok(!/cantidad inicial|cada vez|cambio/i.test(v), `word-setup's Spanish hint fits every story: "${v}"`));
+})();
 D.problems.forEach((p) => checkProblem('problem ' + p.id, p.target || p.text));
 D.problems.filter((p) => p.story).forEach((p) => {
   check('story ' + p.id, p.story, 'en');
@@ -233,6 +248,20 @@ ok(newStrings >= 2 * (50 + 12 + 4 + 2 * 46 + 37 + 46), `the new features' string
     (it.choices || []).forEach((c, i) => { if (/[a-z]{3,}/i.test(c.text)) { plain('Regents item ' + it.id + ' choice ' + i, c.text, 2); plain('Regents item ' + it.id + ' choice ' + i + ' es', c.textEs || c.text, 2); } });
   });
   ok(rgStories >= 400, `the Regents practice questions' stories are read (${rgStories})`);
+}
+// review finding 6-10: the example in the first line's grey text (and in "Write a full step") is shown on every problem, the
+// opening one included, so it is no line of any bank or pool problem's sample or solution and in no problem's text
+{
+  const flat = (x) => String(x).replace(/[\s*·]/g, '').replace(/[−–]/g, '-').toLowerCase();
+  const lines = new Set();
+  D.problems.forEach((p) => [].concat(p.sample || [], p.solution || []).forEach((l) => lines.add(flat(l))));
+  ['en', 'es'].forEach((lg) => ['placeholder-first', 'nosteps-b'].forEach((k) => {
+    const m = /(?:like|como) (.+?)\.?$/.exec(T[lg][k] || '');
+    if (!ok(!!m, `${lg}:${k} gives an example`)) return;
+    const ex = flat(m[1]);
+    ok(!lines.has(ex), `${lg}:${k}: its example ${m[1]} is a line of a practice problem`);
+    ok(!D.problems.some((p) => flat(p.text).indexOf(ex) >= 0), `${lg}:${k}: its example ${m[1]} is in a practice problem`);
+  }));
 }
 fails.slice(0, 40).forEach((f) => console.log('FAIL wording: ' + f));
 ok(meaning >= 9 * 9 + 9 * 8 + 9 * 3 + 21, `the meaning questions of the pool, the check-up items, the worked examples and the warm-ups are read (${meaning})`);

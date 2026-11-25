@@ -417,10 +417,13 @@ NAMED.forEach((ch) => {
 [' or ', ' and ', 'f(x)', 'g(x)', 'x³', 'x^n', '2^x', ' cm', 'km/h'].forEach((piece) => ok(EN.some((c) => c[0].indexOf(piece) >= 0) && (ES.some((c) => c[0].indexOf(piece) >= 0) || piece === ' and '), 'both tables have a case with "' + piece.trim() + '"'));
 // the character lists of the engine's normalize(): every spelling the engine accepts is read, and read like the main one
 const engineSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'engine.js'), 'utf8');
-const normBody = engineSrc.slice(engineSrc.indexOf('function normalize(raw)'), engineSrc.indexOf('// --------------------------------------------------------------- parsing'));
+const normBody = engineSrc.slice(engineSrc.indexOf('function normalize(raw'), engineSrc.indexOf('// --------------------------------------------------------------- parsing'));
 ok(normBody.length > 500, 'found normalize() in src/engine.js');
 const classes = [];
 normBody.replace(/replace\(\/\[([^\]\\]+)\]\/g, '([^']*)'\)/g, (m, chars, to) => { classes.push([Array.from(chars), to]); return m; });
+// the dashes normalize() reads as a minus live in DASH_RE (shared with dlFlat and grFlat), named just above it
+const dashes = /var DASH_RE = \/\[([^\]\\]+)\]\/g;/.exec(engineSrc);
+if (dashes && /replace\(DASH_RE, '-'\)/.test(normBody)) classes.push([Array.from(dashes[1]), '-']);
 ok(classes.length >= 6, 'read the character lists of normalize() (' + classes.length + ')');
 const MAIN = { '-': '−', '*': '·', '/': '/', '<=': '≤', '>=': '≥', '(': '(', ')': ')', ' ': ' ' };
 let spellings = 0;
