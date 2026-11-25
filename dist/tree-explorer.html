@@ -276,7 +276,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .mark .ico { display: grid; }
 .mark svg { width: .95rem; height: .95rem; }
 .line-input { width: 100%; min-width: 0; border: 0; background: transparent; padding: .55rem .75rem; font-size: 1.12rem; font-variant-numeric: tabular-nums slashed-zero; }
-.line-input::placeholder { color: var(--ink-3); opacity: .8; }
+/* every placeholder: the softest ink at full strength (4.5:1 on the sheet, the desk and every soft tint), never the browser's grey or a faded ink */
+input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .line-input:focus { outline: none; background: color-mix(in srgb, var(--pen-soft) 55%, transparent); }
 /* keyboard focus on a work line shows a ring inside the row (the mouse keeps the soft background alone) */
 .line-input:focus-visible { outline: 2px solid var(--focus); outline-offset: -3px; border-radius: 6px; }
@@ -941,7 +942,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 
 /* the teacher hand-off card (Algebra 1 plan, Part 2, item 1): under the session summary and in the tutor view's summary */
 .ho-flag { flex: 1 1 100%; margin: var(--space-1) 0 0; color: var(--ink); }
-.ho-show { flex: 0 0 auto; }
+/* it may shrink and wrap its words: "Muéstraselo a tu maestro" at extra large text is wider than a phone's row */
+.ho-show { flex: 0 1 auto; max-width: 100%; }
 /* "Show your teacher": a clean card held up to the teacher (a solid control-strength edge, a soft shadow) */
 .ho-card { flex: 1 1 100%; margin-top: var(--space-2); border: 1px solid var(--rule-strong); border-radius: var(--radius); padding: var(--space-4) var(--space-5); color: var(--ink); background: var(--sheet); box-shadow: var(--shadow-1); font-size: var(--step--1); display: flex; flex-direction: column; gap: var(--space-2); }
 .ho-card h3, .ho-card__title { font-size: var(--step-0); font-weight: 800; margin: 0; }
@@ -1251,6 +1253,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .nm-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
 .nm-row { display: flex; gap: .55rem; align-items: flex-start; border: 1px solid var(--rule); border-radius: 10px; padding: .45rem .65rem; min-width: 0; }
 .nm-row__icon { flex: 0 0 auto; width: 1.6rem; height: 1.6rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; border: 2px solid currentColor; color: var(--ink-2); }
+.nm-row__icon svg { width: 1rem; height: 1rem; }
 .nm-row--match .nm-row__icon { color: var(--ok); }
 .nm-row--close .nm-row__icon { color: var(--pen); }
 .nm-row--match { background: var(--ok-soft); }
@@ -1262,6 +1265,10 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .tree-node--named { box-shadow: inset 0 0 0 2px var(--ok); }
 .tree-named { margin: .4rem 0; font-weight: 700; color: var(--ok); }
 .tree-strip__named { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+/* the line icons beside the words of the named and used skills, the counts and the notes (src/look-icons.js; the words carry the meaning) */
+.us-skill__icon, .tree-find__icon, .nm-inlist__icon, .nm-count__icon, .nm-xp__icon, .nm-lit__icon, .nm-again__icon, .nm-chip__dot, .tree-node__tag-icon, .tree-named__icon { display: inline-grid; flex: none; vertical-align: -.2em; }
+.us-skill__icon svg, .tree-find__icon svg, .nm-inlist__icon svg, .nm-count__icon svg, .nm-xp__icon svg, .nm-lit__icon svg, .nm-again__icon svg, .tree-node__tag-icon svg, .tree-named__icon svg { width: 1.1em; height: 1.1em; }
+.nm-chip__dot svg { width: .9em; height: .9em; }
 .te-mini__dot.is-named { fill: var(--ok); stroke: var(--sheet); stroke-width: 1.5; }
 /* used skills on "What you just practiced": the other skills the problem used are diamonds on the mini-maps and named,
    each a button, in one line; "Just used" on the tree (words and an icon, not only a color) */
@@ -1813,7 +1820,9 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 
 /* ------------------------------------------------------------ region icons */
 .te-icon { display: inline-grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: var(--radius-sm); background: var(--rc-soft, var(--desk)); color: var(--rc, var(--ink)); border: 1.5px solid var(--rc, var(--rule)); font-family: var(--font-heading); font-weight: 700; line-height: 1; }
-.te-icon__text { font-size: .85rem; white-space: nowrap; letter-spacing: -.02em; }
+/* the words of a region's icon are text (bold .85rem, so 4.5:1): ink on the soft fill, since some strong colors are 3:1 only
+   (the strong color stays on the icon's border and on the drawn icons, which need 3:1; test/tokens.js checks every region) */
+.te-icon__text { font-size: .85rem; white-space: nowrap; letter-spacing: -.02em; color: var(--ink); }
 .te-icon svg { width: 1.3rem; height: 1.3rem; overflow: visible; }
 .te-icon__line { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .te-icon__dot { fill: currentColor; }
@@ -1902,6 +1911,11 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-student .te-st-done .te-skill__icon, .te-student .te-st-refresh .te-skill__icon { color: var(--ok); }
 .te-skill__progress { font-size: .8rem; font-weight: 700; }
 .te-dots { letter-spacing: .1em; color: var(--rc); }
+/* the student's dots are drawn: a ring for each problem to go, filled for each one done on her own (the words beside them say it) */
+.te-student .te-dots { display: inline-flex; align-items: center; gap: .2em; letter-spacing: 0; vertical-align: -.05em; }
+.te-dot { display: inline-block; width: .65em; height: .65em; border-radius: 50%; border: 1.5px solid currentColor; box-sizing: border-box; }
+.te-dot.is-on { background: currentColor; }
+@media (forced-colors: active) { .te-dot { forced-color-adjust: none; border-color: CanvasText; } .te-dot.is-on { background: CanvasText; } }
 .te-tag { display: inline-block; font-size: .74rem; font-weight: 700; border-radius: var(--radius-pill); padding: .05rem .5rem; background: var(--desk); color: var(--ink); }
 .te-tag--selected, .te-tag--goal { background: var(--pen); color: var(--pen-ink); }
 .te-tag--need, .te-tag--route { background: var(--pen-soft); color: var(--ink); }
@@ -1954,7 +1968,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-mini__line { stroke: var(--ink-3); stroke-width: 1.2; }
 .te-mini__dot { fill: var(--rc-soft); stroke: var(--rc); stroke-width: 1.5; }
 .te-mini__dot.is-lit { fill: var(--rc); stroke: var(--ink); stroke-width: 2; }
-.te-mini__star { font-size: 8px; fill: var(--sheet); font-weight: 700; }
+.te-mini__star { fill: var(--sheet); stroke: none; }
 .te-std { display: flex; flex-direction: column; gap: .3rem; border: 1px solid var(--rule); border-radius: 10px; padding: .5rem .6rem; }
 .te-std.is-on { border-color: var(--pen); box-shadow: inset 0 0 0 1px var(--pen); }
 .te-std__btn { text-align: left; border: 0; background: transparent; padding: .1rem 0; cursor: pointer; font-size: .92rem; overflow-wrap: anywhere; }
@@ -4380,10 +4394,14 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     }
 
     // one skill in a branch's climb: its button (name, status in words and an icon) and its chips
+    // the student's tags: a line icon (aria-hidden) and the words; the audit page keeps its glyphs
     function roleTag(role, n) {
-      var t = student ? { selected: '● ' + W('tx-role-selected'), need: '↓ ' + W('tx-role-need'), opens: '↑ ' + W('tx-role-opens'), route: n ? W('tx-role-step', { n: n }) : '↓ ' + W('tx-role-need'),
-        goal: '★ ' + W('tx-role-goal') + (n ? ', ' + W('tx-role-step', { n: n }) : '') }[role] :
-        { selected: '● Selected', need: '↓ Needed', opens: '↑ Opens', main: '◆ Main skill', also: '◇ Also', route: n ? 'Step ' + n : '↓ Route', goal: '★ Goal' + (n ? ', step ' + n : ''), standard: '§ Tagged' }[role];
+      if (student) {
+        var sd = { selected: ['current', '●', W('tx-role-selected')], need: ['down', '↓', W('tx-role-need')], opens: ['up', '↑', W('tx-role-opens')],
+          route: n ? [null, '', W('tx-role-step', { n: n })] : ['down', '↓', W('tx-role-need')], goal: ['star', '★', W('tx-role-goal') + (n ? ', ' + W('tx-role-step', { n: n }) : '')] }[role];
+        return sd ? h('span', { 'class': 'te-tag te-tag--' + role }, [sd[0] ? lineIcon(sd[0], sd[1]) : null, sd[2]]) : null;
+      }
+      var t = { selected: '● Selected', need: '↓ Needed', opens: '↑ Opens', main: '◆ Main skill', also: '◇ Also', route: n ? 'Step ' + n : '↓ Route', goal: '★ Goal' + (n ? ', step ' + n : ''), standard: '§ Tagged' }[role];
       return t ? h('span', { 'class': 'te-tag te-tag--' + role, text: t }) : null;
     }
     function statusBits(id, S) {
@@ -4400,7 +4418,8 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       var label = nameOf(id) + '. ' + sb.words + '.';
       if (S && sb.code === 'working') {
         var v = S.view[id], dots = h('span', { 'class': 'te-dots', 'aria-hidden': 'true' }), mine = student ? W('tx-own', { n: Math.min(v.clean, v.need), need: v.need }) : v.clean + ' of ' + v.need + ' on your own';
-        for (var d = 0; d < v.need; d++) dots.appendChild(h('span', { 'class': d < v.clean ? 'is-on' : '', text: d < v.clean ? '●' : '○' }));
+        // the student's dots are drawn (filled for each one done on her own, a ring for each to go); the audit page keeps ● ○
+        for (var d = 0; d < v.need; d++) dots.appendChild(h('span', { 'class': (student ? 'te-dot' : '') + (d < v.clean ? (student ? ' ' : '') + 'is-on' : ''), text: student ? null : d < v.clean ? '●' : '○' }));
         bits.push(h('span', { 'class': 'te-skill__progress' }, [dots, ' ' + mine]));
         label += ' ' + mine + '.';
       }

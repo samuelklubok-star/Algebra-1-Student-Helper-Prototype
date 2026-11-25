@@ -81,6 +81,8 @@ K.hues(T).forEach((h) => {
 K.regionRows(T).forEach((r) => r.cells.forEach((c) => {
   ok(c.onSheet >= 3 && c.onDesk >= 3 && c.onSoft >= 3, 'regions, ' + c.mode + ': --r-' + r.id + ' clears 3:1 on the sheet, the desk and its soft fill (' + [c.onSheet, c.onDesk, c.onSoft].map(f2).join(' / ') + ')');
   ok(c.ink >= 4.5 && c.ink2 >= 4.5 && c.ink3 >= 4.5, 'regions, ' + c.mode + ': ink, ink-2 and ink-3 clear 4.5:1 on --r-' + r.id + '-soft (' + [c.ink, c.ink2, c.ink3].map(f2).join(' / ') + ')');
+  // a region icon's words (".te-icon__text": "±", "1,2,3", bold .85rem) are text: 4.5:1 on the icon's soft fill (review: the strong color gave 3.58 and 3.74)
+  ok(c.iconText >= 4.5, 'regions, ' + c.mode + ': the words of the --r-' + r.id + ' icon (.te-icon__text, --' + K.iconTextToken(T) + ') clear 4.5:1 on --r-' + r.id + '-soft (' + f2(c.iconText) + ')');
 }));
 ok(['light', 'dark'].every((m) => { const t = K.theme(T, m, 'teal'); return new Set(K.REGIONS.map((id) => t['r-' + id])).size === K.REGIONS.length; }), 'regions: 11 different colors in light and dark');
 K.tileRows(T).forEach((r) => r.cells.forEach((c) => {

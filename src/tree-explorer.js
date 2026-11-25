@@ -1040,10 +1040,14 @@
     }
 
     // one skill in a branch's climb: its button (name, status in words and an icon) and its chips
+    // the student's tags: a line icon (aria-hidden) and the words; the audit page keeps its glyphs
     function roleTag(role, n) {
-      var t = student ? { selected: '● ' + W('tx-role-selected'), need: '↓ ' + W('tx-role-need'), opens: '↑ ' + W('tx-role-opens'), route: n ? W('tx-role-step', { n: n }) : '↓ ' + W('tx-role-need'),
-        goal: '★ ' + W('tx-role-goal') + (n ? ', ' + W('tx-role-step', { n: n }) : '') }[role] :
-        { selected: '● Selected', need: '↓ Needed', opens: '↑ Opens', main: '◆ Main skill', also: '◇ Also', route: n ? 'Step ' + n : '↓ Route', goal: '★ Goal' + (n ? ', step ' + n : ''), standard: '§ Tagged' }[role];
+      if (student) {
+        var sd = { selected: ['current', '●', W('tx-role-selected')], need: ['down', '↓', W('tx-role-need')], opens: ['up', '↑', W('tx-role-opens')],
+          route: n ? [null, '', W('tx-role-step', { n: n })] : ['down', '↓', W('tx-role-need')], goal: ['star', '★', W('tx-role-goal') + (n ? ', ' + W('tx-role-step', { n: n }) : '')] }[role];
+        return sd ? h('span', { 'class': 'te-tag te-tag--' + role }, [sd[0] ? lineIcon(sd[0], sd[1]) : null, sd[2]]) : null;
+      }
+      var t = { selected: '● Selected', need: '↓ Needed', opens: '↑ Opens', main: '◆ Main skill', also: '◇ Also', route: n ? 'Step ' + n : '↓ Route', goal: '★ Goal' + (n ? ', step ' + n : ''), standard: '§ Tagged' }[role];
       return t ? h('span', { 'class': 'te-tag te-tag--' + role, text: t }) : null;
     }
     function statusBits(id, S) {
@@ -1060,7 +1064,8 @@
       var label = nameOf(id) + '. ' + sb.words + '.';
       if (S && sb.code === 'working') {
         var v = S.view[id], dots = h('span', { 'class': 'te-dots', 'aria-hidden': 'true' }), mine = student ? W('tx-own', { n: Math.min(v.clean, v.need), need: v.need }) : v.clean + ' of ' + v.need + ' on your own';
-        for (var d = 0; d < v.need; d++) dots.appendChild(h('span', { 'class': d < v.clean ? 'is-on' : '', text: d < v.clean ? '●' : '○' }));
+        // the student's dots are drawn (filled for each one done on her own, a ring for each to go); the audit page keeps ● ○
+        for (var d = 0; d < v.need; d++) dots.appendChild(h('span', { 'class': (student ? 'te-dot' : '') + (d < v.clean ? (student ? ' ' : '') + 'is-on' : ''), text: student ? null : d < v.clean ? '●' : '○' }));
         bits.push(h('span', { 'class': 'te-skill__progress' }, [dots, ' ' + mine]));
         label += ' ' + mine + '.';
       }

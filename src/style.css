@@ -265,7 +265,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .mark .ico { display: grid; }
 .mark svg { width: .95rem; height: .95rem; }
 .line-input { width: 100%; min-width: 0; border: 0; background: transparent; padding: .55rem .75rem; font-size: 1.12rem; font-variant-numeric: tabular-nums slashed-zero; }
-.line-input::placeholder { color: var(--ink-3); opacity: .8; }
+/* every placeholder: the softest ink at full strength (4.5:1 on the sheet, the desk and every soft tint), never the browser's grey or a faded ink */
+input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .line-input:focus { outline: none; background: color-mix(in srgb, var(--pen-soft) 55%, transparent); }
 /* keyboard focus on a work line shows a ring inside the row (the mouse keeps the soft background alone) */
 .line-input:focus-visible { outline: 2px solid var(--focus); outline-offset: -3px; border-radius: 6px; }
@@ -930,7 +931,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 
 /* the teacher hand-off card (Algebra 1 plan, Part 2, item 1): under the session summary and in the tutor view's summary */
 .ho-flag { flex: 1 1 100%; margin: var(--space-1) 0 0; color: var(--ink); }
-.ho-show { flex: 0 0 auto; }
+/* it may shrink and wrap its words: "Muéstraselo a tu maestro" at extra large text is wider than a phone's row */
+.ho-show { flex: 0 1 auto; max-width: 100%; }
 /* "Show your teacher": a clean card held up to the teacher (a solid control-strength edge, a soft shadow) */
 .ho-card { flex: 1 1 100%; margin-top: var(--space-2); border: 1px solid var(--rule-strong); border-radius: var(--radius); padding: var(--space-4) var(--space-5); color: var(--ink); background: var(--sheet); box-shadow: var(--shadow-1); font-size: var(--step--1); display: flex; flex-direction: column; gap: var(--space-2); }
 .ho-card h3, .ho-card__title { font-size: var(--step-0); font-weight: 800; margin: 0; }
@@ -1240,6 +1242,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .nm-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
 .nm-row { display: flex; gap: .55rem; align-items: flex-start; border: 1px solid var(--rule); border-radius: 10px; padding: .45rem .65rem; min-width: 0; }
 .nm-row__icon { flex: 0 0 auto; width: 1.6rem; height: 1.6rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; border: 2px solid currentColor; color: var(--ink-2); }
+.nm-row__icon svg { width: 1rem; height: 1rem; }
 .nm-row--match .nm-row__icon { color: var(--ok); }
 .nm-row--close .nm-row__icon { color: var(--pen); }
 .nm-row--match { background: var(--ok-soft); }
@@ -1251,6 +1254,10 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .tree-node--named { box-shadow: inset 0 0 0 2px var(--ok); }
 .tree-named { margin: .4rem 0; font-weight: 700; color: var(--ok); }
 .tree-strip__named { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+/* the line icons beside the words of the named and used skills, the counts and the notes (src/look-icons.js; the words carry the meaning) */
+.us-skill__icon, .tree-find__icon, .nm-inlist__icon, .nm-count__icon, .nm-xp__icon, .nm-lit__icon, .nm-again__icon, .nm-chip__dot, .tree-node__tag-icon, .tree-named__icon { display: inline-grid; flex: none; vertical-align: -.2em; }
+.us-skill__icon svg, .tree-find__icon svg, .nm-inlist__icon svg, .nm-count__icon svg, .nm-xp__icon svg, .nm-lit__icon svg, .nm-again__icon svg, .tree-node__tag-icon svg, .tree-named__icon svg { width: 1.1em; height: 1.1em; }
+.nm-chip__dot svg { width: .9em; height: .9em; }
 .te-mini__dot.is-named { fill: var(--ok); stroke: var(--sheet); stroke-width: 1.5; }
 /* used skills on "What you just practiced": the other skills the problem used are diamonds on the mini-maps and named,
    each a button, in one line; "Just used" on the tree (words and an icon, not only a color) */

@@ -1246,7 +1246,7 @@ async function ownChecks(browser) {
     await page.click('#nm-check');
     await page.waitForSelector('#nm-results-title');
     const res = await page.evaluate(() => ({ text: document.getElementById('tree-name').textContent, focus: document.activeElement.id, counts: Object.assign({}, document.querySelector('#tree-name .nm-counts').dataset),
-      rows: Array.from(document.querySelectorAll('#tree-name .nm-res')).map((s) => s.dataset.step + ':' + Array.from(s.querySelectorAll('.nm-row')).map((r) => r.dataset.result + (r.querySelector('.nm-row__icon').textContent ? '' : '!')).join('/')),
+      rows: Array.from(document.querySelectorAll('#tree-name .nm-res')).map((s) => s.dataset.step + ':' + Array.from(s.querySelectorAll('.nm-row')).map((r) => r.dataset.result + (r.querySelector('.nm-row__icon[aria-hidden="true"] svg') ? '' : '!')).join('/')),
       xp: (document.getElementById('nm-xp') || {}).textContent || '', picking: !!document.querySelector('#tree-explorer .tree-node[aria-pressed]') }));
     // line 2 (8x + 4 = 20 → 8x = 16) is a one-step equation: "Combine like terms first" is close (the problem's skill,
     // the right move); the whole problem matches both skills, and the close pick of a skill line 1 already counted says so
@@ -1281,8 +1281,8 @@ async function ownChecks(browser) {
     // back to the work: "What you just practiced" names the matched skill; the hand-off card has the naming row
     await page.click('#view-tab-tree');
     await page.click('#view-tab-practice');
-    const strip = await text(page, '#tree-strip');
-    ok('own: "What you just practiced" lights the matched skills too', /Named on your own: [^.]*/.test(strip) && strip.match(/Named on your own: [^★]*/)[0].includes(SK('lin-combine-first')), strip);
+    const strip = await text(page, '#tree-strip'), stripNamed = await page.evaluate(() => { const p = document.getElementById('tree-strip-named'); return p ? { words: p.textContent, icon: !!p.querySelector('.ico[aria-hidden="true"] svg.icon--star') } : null; });
+    ok('own: "What you just practiced" lights the matched skills too, in words beside a star icon', /Named on your own: [^.]*/.test(strip) && !!stripNamed && stripNamed.icon && /^ ?Named on your own: /.test(stripNamed.words) && stripNamed.words.includes(SK('lin-combine-first')), strip + ' / ' + JSON.stringify(stripNamed));
     const offer2 = await text(page, '#nm-offer');
     ok('own: the offer under "You solved it" keeps the counts and "See your skills"', offer2.includes('Match 2 · Close 1 · Different 1 · Not sure 1') && offer2.includes('See your skills'), offer2);
     await page.click('#ho-show');
@@ -1315,10 +1315,10 @@ async function ownChecks(browser) {
     const wl = await page.$$eval('#tree-name .nm-chip', (cs) => cs.map((c) => c.dataset.id).join(','));
     await page.click('#nm-check');
     await page.waitForSelector('#nm-results-title');
-    const nat = await page.evaluate(() => ({ counts: Object.assign({}, document.querySelector('#tree-name .nm-counts').dataset), xp: (document.getElementById('nm-xp') || {}).textContent || '',
+    const nat = await page.evaluate(() => ({ counts: Object.assign({}, document.querySelector('#tree-name .nm-counts').dataset), xp: (document.getElementById('nm-xp') || {}).textContent || '', xpIcon: !!document.querySelector('#nm-xp .ico[aria-hidden="true"] svg.icon--star'),
       rows: Array.from(document.querySelectorAll('#tree-name .nm-res')).map((x) => x.dataset.step + ':' + Array.from(x.querySelectorAll('.nm-row')).map((r) => r.dataset.result + (r.dataset.inStep ? '*' : '')).join('/')) }));
     ok('own natural names: every step and the whole problem match (Match 3, the whole problem\'s rows counted in the steps), +6 XP', wl === 'lin-combine-first,found-one-step-equation' && nat.rows.join(' ') === '1:match 2:match 3:match whole:match*/match*' &&
-      nat.counts.m === '3' && nat.counts.c === '0' && nat.counts.d === '0' && nat.counts.u === '0' && nat.xp === '★ Named on your own: +6 XP.', JSON.stringify({ wl, nat }));
+      nat.counts.m === '3' && nat.counts.c === '0' && nat.counts.d === '0' && nat.counts.u === '0' && nat.xp === ' Named on your own: +6 XP.' && nat.xpIcon, JSON.stringify({ wl, nat }));
     ok('own natural names: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -2249,8 +2249,8 @@ async function findChecks(browser) {
     const xp1 = await hudXp(page);
     ok('find: a first-tap spot gives game.xp.find XP (' + XP + '), once', xp1 - xp0 === XP, xp0 + ' -> ' + xp1);
     await treeOpen(page, SKILL);
-    box = await page.evaluate(() => { const b = document.getElementById('tree-find'), n = document.getElementById('tree-find-n'), g = document.getElementById('tree-find-go'); return b ? { find: b.dataset.find, n: n ? n.textContent : '', btn: g ? g.textContent : '', h: g ? g.getBoundingClientRect().height : 0 } : null; });
-    ok('find: the skill\'s drawer shows "Spotted it: 1" and a "Find the mistake" button (44 px)', !!box && box.find === 'open' && box.n.includes(say('en', 'find-spotted-count', { n: 1 })) && box.btn === STR.en['find-btn'] && box.h >= 44, JSON.stringify(box));
+    box = await page.evaluate(() => { const b = document.getElementById('tree-find'), n = document.getElementById('tree-find-n'), g = document.getElementById('tree-find-go'); return b ? { find: b.dataset.find, n: n ? n.textContent : '', star: !!(n && n.querySelector('.ico[aria-hidden="true"] svg.icon--star')), btn: g ? g.textContent : '', h: g ? g.getBoundingClientRect().height : 0 } : null; });
+    ok('find: the skill\'s drawer shows "Spotted it: 1" (beside a drawn star icon, no glyph) and a "Find the mistake" button (44 px)', !!box && box.find === 'open' && box.n.includes(say('en', 'find-spotted-count', { n: 1 })) && box.star && !/[★✦]/.test(box.n) && box.btn === STR.en['find-btn'] && box.h >= 44, JSON.stringify(box));
     // ---- B. by mouse, from the drawer: each feedback line, the second label try, the side-by-side after two tries
     await page.click('#tree-find-go');
     await page.waitForSelector('#find[data-phase="spot"]');
@@ -3498,12 +3498,12 @@ const usedCard = (page) => page.evaluate(() => {
   const maps = Array.from(el.querySelectorAll('svg:not(.icon)')).map((s) => ({ aria: s.getAttribute('aria-label'), role: s.getAttribute('role'), lit: Array.from(s.querySelectorAll('.is-lit')).map((d) => d.dataset.id), used: Array.from(s.querySelectorAll('.is-used')).map((d) => d.dataset.id + ':' + d.tagName) }));
   const r = el.getBoundingClientRect();
   return { role: el.getAttribute('role'), live: el.querySelectorAll('[role="status"], [aria-live]').length, text: el.textContent, maps, regions: Array.from(el.querySelectorAll('.us-map')).map((m) => m.dataset.unit),
-    line: line ? line.textContent : '', btns: line ? Array.from(line.querySelectorAll('button')).map((b) => ({ id: b.dataset.id, label: b.getAttribute('aria-label'), main: b.classList.contains('us-skill--main'), icon: b.querySelector('[aria-hidden]').textContent, h: b.getBoundingClientRect().height })) : [],
+    line: line ? line.textContent : '', btns: line ? Array.from(line.querySelectorAll('button')).map((b) => ({ id: b.dataset.id, label: b.getAttribute('aria-label'), main: b.classList.contains('us-skill--main'), icon: ((b.querySelector('.ico[aria-hidden="true"] svg') || { getAttribute: () => '' }).getAttribute('class') || '').replace(/^icon icon--| .*$/g, ''), h: b.getBoundingClientRect().height })) : [],
     wait: (el.querySelector('#us-wait') || {}).textContent || '', show: show ? { text: show.textContent, desc: (document.getElementById(show.getAttribute('aria-describedby')) || {}).textContent || '', h: show.getBoundingClientRect().height } : null,
     go: (el.querySelector('.tree-strip__go') || {}).textContent || '', right: r.right, w: document.documentElement.clientWidth, sw: document.documentElement.scrollWidth, offer: !!document.getElementById('nm-open'), focus: document.activeElement.id };
 });
 // the skills tagged "Just used" in the region shown (the tag in words with its icon, and in the button's label)
-const justUsed = (page) => page.$$eval('#tree-explorer .tree-node', (bs) => bs.filter((b) => b.classList.contains('tree-node--justused')).map((b) => b.dataset.id + (b.querySelector('.tree-node__justused').textContent.startsWith('◆') ? '' : '!') + (/Just used\.$|Recién usada\.$/.test(b.getAttribute('aria-label')) ? '' : '?')));
+const justUsed = (page) => page.$$eval('#tree-explorer .tree-node', (bs) => bs.filter((b) => b.classList.contains('tree-node--justused')).map((b) => b.dataset.id + (b.querySelector('.tree-node__justused .ico[aria-hidden="true"] svg.icon--diamond') ? '' : '!') + (/Just used\.$|Recién usada\.$/.test(b.getAttribute('aria-label')) ? '' : '?')));
 async function usedTreeTags(page, ids) {
   const out = [];
   for (const id of ids) { await treeShow(page, id); out.push(...(await justUsed(page))); }
@@ -3572,8 +3572,8 @@ async function usedChecks(browser) {
     ok('used: naming still earns its XP as before (+6)', (await xp(page)) - x0 === 6, x0 + ' -> ' + (await xp(page)));
     await page.click('#nm-back');
     c = await usedCard(page);
-    ok('used: after "Check my skills" the card lights every skill the problem used: the main one starred and "(main)", the other a diamond', c.line === 'This problem used: ★' + SK('lin-combine-first') + ' (main), ◆' + SK('found-one-step-equation') + '.' &&
-      c.btns.map((b) => b.id + ':' + b.main + ':' + b.icon).join() === 'lin-combine-first:true:★,found-one-step-equation:false:◆' && c.wait === '' && !c.show, JSON.stringify(c));
+    ok('used: after "Check my skills" the card lights every skill the problem used: the main one starred and "(main)", the other a diamond', c.line === 'This problem used: ' + SK('lin-combine-first') + ' (main), ' + SK('found-one-step-equation') + '.' &&
+      c.btns.map((b) => b.id + ':' + b.main + ':' + b.icon).join() === 'lin-combine-first:true:star,found-one-step-equation:false:diamond' && c.wait === '' && !c.show, JSON.stringify(c));
     ok('used: each skill name is a labeled button that opens it on the tree', c.btns[0].label === 'Open ' + SK('lin-combine-first') + ' (main) on your tree' && c.btns[1].label === 'Open ' + SK('found-one-step-equation') + ' on your tree' && c.btns.every((b) => b.h >= 24), JSON.stringify(c.btns));
     ok('used: two regions: the main skill\'s map, and a small map of Ground work with the one-step equation as a diamond; each picture\'s label lists its lit skills', c.maps.length === 2 && c.regions.join() === 'foundations' &&
       c.maps[0].lit.join() === 'lin-combine-first' && c.maps[1].used.join() === 'found-one-step-equation:polygon' && c.maps[1].lit.length === 0 && c.maps.every((m) => m.role === 'img') &&
@@ -3613,7 +3613,7 @@ async function usedChecks(browser) {
     await page.focus('#us-show');
     await page.keyboard.press('Enter');
     let c = await usedCard(page);
-    ok('used: "Show the skills it used" (by keyboard) lights every used skill and moves focus to their line', c.line === 'This problem used: ★' + SK('lin-combine-first') + ' (main), ◆' + SK('found-one-step-equation') + '.' && c.focus === 'us-line' && !c.show && c.wait === '' && c.regions.join() === 'foundations', JSON.stringify(c));
+    ok('used: "Show the skills it used" (by keyboard) lights every used skill and moves focus to their line', c.line === 'This problem used: ' + SK('lin-combine-first') + ' (main), ' + SK('found-one-step-equation') + '.' && c.focus === 'us-line' && !c.show && c.wait === '' && c.regions.join() === 'foundations', JSON.stringify(c));
     ok('used: it ends the naming of this problem ("Which skills did you use?" is gone) and gives no XP', !c.offer && !(await page.$('#nm-offer')) && (await xp(page)) === x0, x0 + ' ' + (await xp(page)));
     await page.click('#view-tab-tree');
     ok('used: the naming bar over the tree is closed and the tree is no picker', await page.evaluate(() => document.getElementById('tree-name').hidden && !document.querySelector('#tree-explorer .tree-node[aria-pressed]')));
@@ -3652,7 +3652,7 @@ async function usedChecks(browser) {
     await page.focus('#us-show');
     await page.keyboard.press('Enter');
     c = await usedCard(page);
-    ok('used (one skill): "Show the skills it used" draws the line with the main skill alone, and focus lands on it', c.line === 'This problem used: ★' + SK(main) + ' (main).' && c.btns.length === 1 && c.btns[0].main && c.btns[0].id === main &&
+    ok('used (one skill): "Show the skills it used" draws the line with the main skill alone, and focus lands on it', c.line === 'This problem used: ' + SK(main) + ' (main).' && c.btns.length === 1 && c.btns[0].main && c.btns[0].id === main &&
       c.focus === 'us-line' && !c.show && c.wait === '' && !c.offer, JSON.stringify(c));
     ok('used: the card\'s title takes focus as a fallback (tabindex="-1"), so a reveal never drops focus to the page', await page.$eval('#tree-strip .tree-strip__title', (e) => e.id === 'tree-strip-title' && e.getAttribute('tabindex') === '-1'));
     ok('used (one skill): no page errors', errors.length === 0, errors.join(' | '));
@@ -3802,7 +3802,7 @@ async function usedChecks(browser) {
     await page.click('#us-show');
     let c = await usedCard(page);
     const main = c.btns.length ? c.btns[0].id : '';
-    ok('used (line redraw): the one-skill problem\'s reveal draws the line', !!main && c.line === 'This problem used: ★' + SK(main) + ' (main).', JSON.stringify(c));
+    ok('used (line redraw): the one-skill problem\'s reveal draws the line', !!main && c.line === 'This problem used: ' + SK(main) + ' (main).', JSON.stringify(c));
     await page.fill('#line-0', 'x = 5');
     await page.click('#btn-check');
     await page.waitForTimeout(150);
@@ -3812,7 +3812,7 @@ async function usedChecks(browser) {
     await page.click('#btn-check');
     await page.waitForTimeout(150);
     c = await usedCard(page);
-    ok('used (line redraw): fixed, the line comes back (the reveal holds)', c.line === 'This problem used: ★' + SK(main) + ' (main).' && !c.show && !c.offer, JSON.stringify(c));
+    ok('used (line redraw): fixed, the line comes back (the reveal holds)', c.line === 'This problem used: ' + SK(main) + ' (main).' && !c.show && !c.offer, JSON.stringify(c));
     // the other way: revealed, a line flagged, then the work cut to the answer alone: the line shows, the reveal holds
     await ownType(page);
     await ownSolve(page);
@@ -3828,7 +3828,7 @@ async function usedChecks(browser) {
     await page.click('#btn-check');
     await page.waitForTimeout(150);
     c = await usedCard(page);
-    ok('used (line redraw): the work cut to "x = 2" alone and finished: the line shows (the reveal holds), with no note or button', c.line.startsWith('This problem used: ★' + SK('lin-combine-first') + ' (main)') && c.btns.length >= 1 && c.btns[0].main && !c.show && c.wait === '' && !c.offer, JSON.stringify(c));
+    ok('used (line redraw): the work cut to "x = 2" alone and finished: the line shows (the reveal holds), with no note or button', c.line.startsWith('This problem used: ' + SK('lin-combine-first') + ' (main)') && c.btns.length >= 1 && c.btns[0].main && !c.show && c.wait === '' && !c.offer, JSON.stringify(c));
     ok('used (line redraw): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -3884,7 +3884,7 @@ async function usedChecks(browser) {
       await ctx.close();
     }
   }
-  // (11) the skills the student named stay on the card ("★ You named" and the named color) when the same work is
+  // (11) the skills the student named stay on the card ("You named" with its star icon, and the named color) when the same work is
   // checked again, or flagged and fixed; a different problem's card has none
   {
     const { page, ctx, errors } = await newPage(browser, {});
@@ -4126,21 +4126,21 @@ async function usedChecks(browser) {
     await page.click('#us-show');
     c = await usedCard(page);
     if (mode.name === 'es') {
-      ok('used (es): the line, the labels and the tree tag in Spanish', c.line === 'Este problema usó: ★' + ES('lin-combine-first') + ' (principal), ◆' + ES('found-one-step-equation') + '.' && c.btns[1].label === 'Abrir ' + ES('found-one-step-equation') + ' en tu árbol' &&
+      ok('used (es): the line, the labels and the tree tag in Spanish', c.line === 'Este problema usó: ' + ES('lin-combine-first') + ' (principal), ' + ES('found-one-step-equation') + '.' && c.btns[1].label === 'Abrir ' + ES('found-one-step-equation') + ' en tu árbol' &&
         c.maps[1].aria === 'Mapa de ' + (require('../src/strings.js').es['branch-foundations']) + '. Habilidades iluminadas: ' + ES('found-one-step-equation') + '.' && c.text.includes('También se usó en:'), JSON.stringify(c));
       await treeShow(page, 'found-one-step-equation');
-      ok('used (es): "Recién usada" on the tree', (await page.$eval('#tree-explorer .tree-node[data-id="found-one-step-equation"] .tree-node__justused', (e) => e.textContent)) === '◆ Recién usada');
+      ok('used (es): "Recién usada" on the tree', (await page.$eval('#tree-explorer .tree-node[data-id="found-one-step-equation"] .tree-node__justused', (e) => e.textContent + (e.querySelector('.ico[aria-hidden="true"] svg.icon--diamond') ? '|diamond' : ''))) === ' Recién usada|diamond');
     } else {
       ok('used (' + mode.name + '): the card fits with no page scroll sideways, every used skill named', c.btns.length === 2 && c.right <= c.w + 1 && c.sw <= c.w + 1, JSON.stringify({ right: c.right, w: c.w, sw: c.sw }));
     }
     if (mode.name === 'forced') {
       // against reference elements of the system colors, so the check fails when the forced-colors rules go
       const want = { canvasText: await usColorOf(page, 'CanvasText'), buttonText: await usColorOf(page, 'ButtonText') };
-      const look = await page.evaluate(() => { const d = document.querySelector('#tree-strip .is-used'), b = document.querySelector('#us-line .us-skill'); return { fill: getComputedStyle(d).fill, border: getComputedStyle(b).borderTopStyle + ' ' + getComputedStyle(b).borderTopWidth, borderColor: getComputedStyle(b).borderTopColor, icon: b.querySelector('[aria-hidden]').textContent }; });
-      ok('used (forced colors): the diamonds take CanvasText, the buttons keep a ButtonText border and their icons', look.fill === want.canvasText && look.borderColor === want.buttonText && look.border.startsWith('solid') && look.icon === '★', JSON.stringify([look, want]));
+      const look = await page.evaluate(() => { const d = document.querySelector('#tree-strip .is-used'), b = document.querySelector('#us-line .us-skill'); return { fill: getComputedStyle(d).fill, border: getComputedStyle(b).borderTopStyle + ' ' + getComputedStyle(b).borderTopWidth, borderColor: getComputedStyle(b).borderTopColor, icon: (b.querySelector('.ico[aria-hidden="true"] svg') || { getAttribute: () => '' }).getAttribute('class'), iconColor: getComputedStyle(b.querySelector('.ico[aria-hidden="true"]')).color }; });
+      ok('used (forced colors): the diamonds take CanvasText, the buttons keep a ButtonText border and their icons', look.fill === want.canvasText && look.borderColor === want.buttonText && look.border.startsWith('solid') && /icon--star/.test(look.icon) && look.iconColor === want.canvasText, JSON.stringify([look, want]));
       await treeShow(page, 'lin-combine-first');
-      const tag = await page.evaluate(() => { const b = document.querySelector('#tree-explorer .tree-node[data-id="lin-combine-first"]'); return { tag: b.querySelector('.tree-node__justused').textContent, outline: getComputedStyle(b).outlineStyle }; });
-      ok('used (forced colors): "Just used" on the tree is words and an icon with an outline', tag.tag === '◆ Just used' && tag.outline === 'dashed', JSON.stringify(tag));
+      const tag = await page.evaluate(() => { const b = document.querySelector('#tree-explorer .tree-node[data-id="lin-combine-first"]'); return { tag: b.querySelector('.tree-node__justused').textContent + (b.querySelector('.tree-node__justused .ico[aria-hidden="true"] svg.icon--diamond') ? '|diamond' : ''), outline: getComputedStyle(b).outlineStyle }; });
+      ok('used (forced colors): "Just used" on the tree is words and an icon with an outline', tag.tag === ' Just used|diamond' && tag.outline === 'dashed', JSON.stringify(tag));
     }
     if (mode.name === '390-dark') await usedShot(page, 'used-two-regions-390-dark');
     if (mode.name === '1280-dark') await usedShot(page, 'used-two-regions-1280-dark');
@@ -11104,10 +11104,11 @@ async function finish() {
 // still be drawn by a real font (no empty box). The text sizes: data-text="large" / "xl" on <html> scales the root
 // font size; with each size there is no sideways page scroll at 320 px (default and large) or 360 px (extra large) on
 // the Practice tab (a flagged sample, the coach box open), the skill tree (the world map, a region), the check-up card
-// and its question, Today's session and Regents practice; a picture in the coach box grows with the text and still fits.
+// and its question, the check-up's done and stopped screens in English and Spanish ("Show your teacher" and its card),
+// Today's session and Regents practice; a picture in the coach box grows with the text and still fits.
 // E2E_ONLY=look-sizes runs these checks alone.
 async function lookSizesChecks(browser) {
-  const SCODE = require('../src/savecode.js');
+  const SCODE = require('../src/savecode.js'), STR = require('../src/strings.js');
   const GLYPHS = '− × ÷ √ ² ³ ¹ ⁴ ⁵ ⁰ ⁿ ₁ ₂ ≤ ≥ ± ∓ ≠ ≈ · ⋅ π σ ° ½ ¼ ¾ ⅓ ⅔ ∞ → ∅ ℝ ∈ ∪ ⁄ ∕'.split(' ');
   const SIZES = [['default', null, 320, 16], ['large', 'large', 320, 19], ['xl', 'xl', 360, 22]];
   const day = (() => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); })();
@@ -11167,6 +11168,101 @@ async function lookSizesChecks(browser) {
     await ctx.close();
   }
 
+  // ---- the icons on the tree tab and the screens around it are drawn line icons (src/look-icons.js), never a font's
+  // glyph (review: ● ↓ ↑ ★ on the tags, ●○○ progress dots, ✦ ★ ☽ on the rocket, ★ ◆ ● ✓ ↺ ≈ ↔ ○ on the named and used
+  // skills): with the skills named and used, a skill picked and set as a goal, one in progress and the rocket decorated,
+  // no such glyph is in the words of the tree tab, "What you just practiced" or the naming box (the lit sentence's own
+  // "(↓)" and "(↑)" are words), and the drawings have no <text>
+  {
+    const GLYPH = /[★☆◆◇●○✦✧☽▽◉☄◍↺↔✓≈↓↑]/;
+    const { page, ctx, errors } = await newPage(browser, {});
+    const scan = (where) => page.evaluate(([sels, src]) => {
+      const re = new RegExp(src), out = [];
+      sels.forEach((sel) => { const root = document.querySelector(sel); if (!root) return;
+        const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        for (let n = w.nextNode(); n; n = w.nextNode()) { const e = n.parentElement; if (!e || e.closest('.te-lightnote, svg, [hidden]') || !re.test(n.textContent)) continue; out.push(sel + ' ' + (e.className || e.tagName) + ': ' + n.textContent.trim().slice(0, 40)); } });
+      return out;
+    }, [['#view-tree', '#tree-strip', '#tree-name'], GLYPH.source]).then((x) => x.map((y) => where + ': ' + y));
+    const icons = (sel) => page.$$eval(sel + ' .ico[aria-hidden="true"] svg, ' + sel + ' svg.te-ico', (ss) => ss.map((x) => (x.getAttribute('class') || '').replace(/^icon icon--| .*$/g, '')));
+    const found = [];
+    // a practice problem of a skill open from the start: a line flagged, then solved: that skill is in progress
+    // ("1 of 3 on your own", with the dots)
+    const PDATA = require('../src/problems.js'), prob = PDATA.problems.find((q) => q.id === 'pool-found-integer-add-sub-2');
+    await page.click('#tab-' + prob.topic);
+    if (!(await page.$('.problem-btn[data-id="' + prob.id + '"]'))) await page.click('#more-practice');
+    await page.click('.problem-btn[data-id="' + prob.id + '"]');
+    await page.click('#btn-clear');
+    await page.fill('#line-0', '16');
+    await page.click('#btn-check');
+    await page.waitForSelector('.row.is-wrong');
+    await page.click('#btn-clear');
+    await solveOnPage(page, prob);
+    await page.waitForSelector('.verdict--ok');
+    await ownType(page);
+    await ownSolve(page);
+    await page.click('#nm-open');
+    await page.waitForSelector('#nm-bar-title');
+    await ownPick(page, 'lin-combine-first');
+    found.push(...await scan('naming, a pick'));
+    await ownTap(page, 'lin-combine-first');   // a skill already on the list: its drawer says so
+    await page.waitForSelector('#tree-details .nm-inlist');
+    const inList = await icons('#tree-details .nm-inlist');
+    found.push(...await scan('naming, a skill already picked'));
+    const chip = await page.$$eval('#tree-name .nm-chip .nm-chip__dot[aria-hidden="true"]', (ds) => ds.map((d) => d.querySelectorAll('svg circle, svg path').length));
+    await page.click('#nm-next');
+    await ownPick(page, 'found-one-step-equation');
+    await page.click('#nm-next');
+    const again = await icons('#tree-name .nm-again__btn');
+    found.push(...await scan('naming, the "used before" row'));
+    await page.click('#tree-name .nm-again__btn[data-again="found-one-step-equation"]');
+    await page.click('#nm-next');
+    await page.click('#nm-check');
+    await page.waitForSelector('#nm-results-title');
+    found.push(...await scan('naming, the results'));
+    const results = { rows: await icons('#tree-name .nm-row'), counts: await icons('#tree-name .nm-counts'), xp: await icons('#nm-xp'), lit: await icons('#tree-name .nm-lit') };
+    await page.click('#nm-back');
+    found.push(...await scan('the card after naming'));
+    const card = { used: await icons('#us-line'), named: await icons('#tree-strip-named'), miniText: await page.$$eval('#tree-strip svg text', (x) => x.length), miniStar: await page.$$eval('#tree-strip .te-mini__star path', (x) => x.length) };
+    // the tree: the named and used tags, the dots of a skill in progress, a skill picked (what it needs and opens), a goal
+    await treeShow(page, 'lin-combine-first');
+    const node = { named: await icons('#tree-explorer .tree-node[data-id="lin-combine-first"] .tree-node__named'), used: await icons('#tree-explorer .tree-node[data-id="lin-combine-first"] .tree-node__justused') };
+    await treeShow(page, prob.skills[0]);
+    node.dots = await page.$$eval('#tree-explorer .te-dots', (ds) => ds.map((d) => d.children.length + ':' + d.querySelectorAll('.te-dot.is-on').length + ':' + d.textContent.length));
+    found.push(...await scan('a skill in progress'));
+    await treeShow(page, 'lin-combine-first');
+    await page.click('#tree-explorer .tree-node[data-id="lin-combine-first"]');
+    await page.waitForSelector('#tree-details .tree-named');
+    node.drawer = await icons('#tree-details .tree-named');
+    await page.keyboard.press('Escape');
+    await page.click('#tree-explorer .tree-node[data-id="lin-distribute"]');   // it needs lin-combine-first, in the same climb
+    await page.waitForSelector('#tree-explorer .te-tag--selected');
+    node.tags = await page.$$eval('#tree-explorer .te-tag--selected, #tree-explorer .te-tag--need, #tree-explorer .te-tag--opens', (ts) => ts.map((x) => x.className.replace(/^te-tag te-tag--/, '') + ':' + ((x.querySelector('svg.te-ico') || { getAttribute: () => '' }).getAttribute('class') || '').replace(/^icon icon--| .*$/g, '')));
+    found.push(...await scan('a skill picked'));
+    await page.click('[data-key="goal"]');
+    node.goal = await page.$$eval('#tree-explorer .te-tag--goal', (ts) => ts.map((x) => ((x.querySelector('svg.te-ico') || { getAttribute: () => '' }).getAttribute('class') || '').replace(/^icon icon--| .*$/g, '')));
+    found.push(...await scan('a goal set'));
+    await page.keyboard.press('Escape');
+    // the rocket with every part, its stars and three decorations (a save code)
+    const ALLS = require('../data/skills.json').map((x) => x.id);
+    await page.fill('#save-input', SCODE.encode({ day: day, done: ALLS, fresh: Object.fromEntries(ALLS.map((id) => [id, day])), xp: 400, streak: 3, freezes: 0, abilities: [], solved: 30, quests: 3 }));
+    await page.press('#save-input', 'Enter');
+    await page.waitForSelector('#save-note');
+    const rocket = await page.evaluate(() => { const r = document.querySelector('svg.rocket'); return r ? { text: r.querySelectorAll('text').length, deco: r.querySelectorAll('g.rocket__deco:not(.rocket__star) path').length, stars: r.querySelectorAll('g.rocket__star path').length } : null; });
+    found.push(...await scan('the rocket'));
+    ok('look icons: no glyph icon in the words of the tree tab, "What you just practiced" or the naming box', found.length === 0, found.join(' | '));
+    ok('look icons: naming the skills: "already on your list" a check, a pick a dot, "used before" a refresh, the results\' rows, counts, XP and the lit note line icons',
+      inList.join() === 'check' && chip.join() === '1' && again.length >= 1 && again.every((x) => x === 'refresh') && results.rows.length >= 3 && results.rows.every((x) => ['check', 'approx', 'apart', 'plus', 'pending', 'question'].includes(x)) &&
+      results.counts.join() === 'check,approx,apart,question' && results.xp.join() === 'star' && results.lit.join() === 'star', JSON.stringify({ inList, chip, again, results }));
+    ok('look icons: "What you just practiced": the main skill a star, the other a diamond, "named on your own" a star; the small map\'s star is drawn (no <text>)',
+      card.used.join() === 'star,diamond' && card.named.join() === 'star' && card.miniText === 0 && card.miniStar >= 1, JSON.stringify(card));
+    ok('look icons: the tree: "named on your own" and "just used" a star and a diamond, the progress dots drawn (no ● ○), the picked skill\'s tags a ring, a down arrow and an up arrow, the goal a star',
+      node.named.join() === 'star' && node.used.join() === 'diamond' && node.drawer.join() === 'star' && node.dots.length >= 1 && node.dots.every((d) => /^\d+:\d+:0$/.test(d) && Number(d.split(':')[0]) > 0) &&
+      node.tags.includes('selected:current') && node.tags.some((x) => x === 'need:down') && node.tags.some((x) => x === 'opens:up') && node.goal.length === 1 && node.goal[0] === 'star', JSON.stringify(node));
+    ok('look icons: the rocket\'s decorations and stars are drawn shapes, no <text>', !!rocket && rocket.text === 0 && rocket.deco >= 3 && rocket.stars >= 1, JSON.stringify(rocket));
+    ok('look icons: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
   // ---- 2. the three text sizes
   const picSizes = {};
   for (const [name, attr, width, rootPx] of SIZES) {
@@ -11223,6 +11319,32 @@ async function lookSizesChecks(browser) {
       ok(tag + 'the check-up question: no sideways scroll', noSide(v) && !!(await page.$('#qc-answer')), JSON.stringify(v));
       ok(tag + 'check-up, no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
+    }
+    // the check-up's done screen and its stopped screen, in English and Spanish, with "Show your teacher" and its card open
+    // (review: "Muéstraselo a tu maestro" could not shrink in the footer's row and pushed the page sideways at large and xl)
+    for (const lang of ['en', 'es']) {
+      const ltag = tag + lang + ', ';
+      for (const how of ['done', 'stopped']) {
+        const { page, ctx, errors } = await newPage(browser, { viewport: { width, height: 800 }, init: sizeInit(attr), mode: 'quick', query: lang === 'es' ? '?lang=es' : '' });
+        await page.click('#view-tab-tree');
+        await page.click('#qc-start');
+        await page.waitForSelector('#qc-head');
+        if (how === 'stopped') await page.click('#qc-stop');
+        else await qcDrive(page, (x) => (x.kind === 'card' ? (x.skill && /^(found|lin|expr-mult|expr-mono)/.test(x.skill) ? 'can' : 'not-sure') : x.kind === 'question' ? (/^(found|lin|expr)/.test(x.skill) ? 'right' : 'miss') : x.kind === 'anyway' ? 'yes' : 'next'), 60);
+        await page.waitForSelector('#qc-done');
+        const sc = await qcScreen(page);
+        const said = await page.evaluate(() => document.getElementById('tree-diag').innerText);
+        const btn = await page.evaluate(() => { const b = document.getElementById('qc-teacher'); if (!b) return null; const r = b.getBoundingClientRect(); return { words: b.textContent, left: Math.round(r.left), right: Math.round(r.right), h: Math.round(r.height), w: window.innerWidth }; });
+        let v = await fits(page);
+        ok(ltag + 'the check-up\'s ' + how + ' screen: no sideways scroll, and "Show your teacher" in its words fits on the screen, at least 44 px tall',
+          sc.kind === 'done' && said.includes(STR[lang]['qc-stopped']) === (how === 'stopped') && noSide(v) && !!btn && btn.words === STR[lang]['ho-show'] && btn.left >= 0 && btn.right <= btn.w && btn.h >= 44, JSON.stringify(v) + JSON.stringify(btn) + sc.kind);
+        await page.click('#qc-teacher');
+        await page.waitForSelector('#ho-card-qc');
+        v = await fits(page);
+        ok(ltag + 'the check-up\'s ' + how + ' screen with the teacher\'s card open: no sideways scroll', noSide(v), JSON.stringify(v));
+        ok(ltag + 'check-up ' + how + ', no page errors', errors.length === 0, errors.join(' | '));
+        await ctx.close();
+      }
     }
     // Today's session: its first step, then its problem
     {
@@ -11505,7 +11627,8 @@ async function lookCelebrateChecks(browser) {
 // without moving focus. Memory only: nothing stored or sent, and the hand-off card and the class totals are the same
 // whatever is picked. Spanish. Every accent x theme gives the filled button 4.5:1. No sideways scroll with the panel
 // open (320 px default and large, 360 px extra large; the panel itself fits at 320 px extra large). A picture on screen
-// is drawn bigger when the text size goes up. E2E_ONLY=look-display runs these checks alone.
+// is drawn bigger when the text size goes up. Every placeholder is 4.5:1 on its box in light and dark (and on a focused
+// work line in every accent). E2E_ONLY=look-display runs these checks alone.
 async function lookDisplayChecks(browser) {
   const STR = require('../src/strings.js'), LC = require('../src/look-config.js'), PDATA = require('../src/problems.js');
   const DC = LC.display, sol = (id) => PDATA.problems.find((q) => q.id === id).solution;
@@ -11805,6 +11928,68 @@ async function lookDisplayChecks(browser) {
     const back = await measure();
     ok('look-display: and back to the default size, back to its first size', !!back && Math.abs(back.drawn - before.drawn) < 0.02 && Math.abs(back.label - before.label) < 0.6, JSON.stringify([before, back]));
     ok('look-display (pictures): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- H. every placeholder is the softest ink at full strength: 4.5:1 on the box's own background (review: the work lines'
+  // placeholder was faded to 3.77:1, and the other boxes had the browser's grey, 3.38:1 on the dark sheet), in light and dark,
+  // and on a focused work line (its soft pen tint) in every accent
+  const phMeasure = (page, where) => page.evaluate((where) => {
+    const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    const lum = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const parse = (str) => { const m = /rgba?\(([^)]+)\)/.exec(str || ''); if (m) { const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; }
+      const c = /color\(srgb ([^)]+)\)/.exec(str || ''); if (c) { const p = c[1].split(/[ /]+/).filter(Boolean).map(Number); return [p[0] * 255, p[1] * 255, p[2] * 255, p.length > 3 ? p[3] : 1]; } return null; };
+    const over = (top, bot) => [0, 1, 2].map((i) => top[i] * top[3] + bot[i] * (1 - top[3])).concat(1);
+    // the color under a box: its own background and its ancestors', laid over each other down to the first solid one
+    const under = (e) => { const layers = []; let n = e; while (n && n.nodeType === 1) { const c = parse(getComputedStyle(n).backgroundColor); if (c && c[3] > 0) { layers.push(c); if (c[3] >= 1) break; } n = n.parentElement; }
+      let col = parse(getComputedStyle(document.documentElement).backgroundColor) || [255, 255, 255, 1]; if (!col[3]) col = [255, 255, 255, 1];
+      for (let i = layers.length - 1; i >= 0; i--) col = over(layers[i], col); return col; };
+    document.getAnimations().forEach((x) => x.finish && x.playState === 'running' && x.finish());
+    return Array.from(document.querySelectorAll('input[placeholder], textarea[placeholder]')).filter((e) => e.placeholder && !e.value && e.checkVisibility() && e.getBoundingClientRect().width > 1).map((e) => {
+      const ph = getComputedStyle(e, '::placeholder'), fg = parse(ph.color), bg = under(e), op = parseFloat(ph.opacity);
+      const seen = over([fg[0], fg[1], fg[2], fg[3] * op], bg);
+      return { where, id: e.id, focus: document.activeElement === e, accent: document.documentElement.getAttribute('data-accent') || 'teal', color: ph.color, opacity: op, ratio: Math.round(ratio(seen, bg) * 100) / 100 };
+    });
+  }, where);
+  for (const dark of [false, true]) {
+    const mode = dark ? 'dark' : 'light';
+    const { page, ctx, errors } = await newPage(browser, { mock: true, dark, mode: 'quick' });
+    const got = [];
+    // a solved problem: the "explain one step" box
+    await page.fill('#line-0', '2x + 6 = 14'); await page.fill('#line-1', '2x = 8'); await page.fill('#line-2', 'x = 4');
+    await page.click('#btn-check');
+    await page.waitForSelector('#explain-text');
+    got.push(...await phMeasure(page, 'explain'));
+    // an empty sheet: the first work line, then focused in every accent (its soft pen tint)
+    await page.click('#btn-clear');
+    await page.waitForFunction(() => !document.getElementById('line-0').value);
+    got.push(...await phMeasure(page, 'sheet'));
+    await page.focus('#line-0');
+    for (const accent of DC.accent.choices.map((c) => c.id || c)) {
+      await page.evaluate((a) => { if (a === 'teal') document.documentElement.removeAttribute('data-accent'); else document.documentElement.setAttribute('data-accent', a); }, accent);
+      got.push(...(await phMeasure(page, 'sheet, focused')).filter((x) => x.focus));
+    }
+    await page.evaluate(() => document.documentElement.removeAttribute('data-accent'));
+    // "Your own problem"
+    await page.click('#tab-custom');
+    await page.waitForSelector('#custom-problem');
+    got.push(...await phMeasure(page, 'own'));
+    // the skill tree: the search box and the save code box, then a check-up question's answer box
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#te-search');
+    got.push(...await phMeasure(page, 'tree'));
+    await page.click('#qc-start');
+    await qcDrive(page, (x) => (x.kind === 'card' ? 'can' : null), 20);
+    await page.waitForSelector('#qc-answer');
+    got.push(...await phMeasure(page, 'check-up'));
+    const ids = new Set(got.map((x) => x.id));
+    const low = got.filter((x) => !(x.ratio >= 4.5) || x.opacity !== 1);
+    ok('look-display, ' + mode + ': every placeholder (the work line, "explain one step", your own problem, the tree\'s search, the save code, a check-up answer) is at full strength and 4.5:1 or more on its box, a focused work line in every accent too',
+      ['line-0', 'explain-text', 'custom-problem', 'te-search', 'save-input', 'qc-answer'].every((id) => ids.has(id)) && got.some((x) => x.focus) && low.length === 0,
+      'low: ' + JSON.stringify(low) + ' | seen: ' + JSON.stringify(got.map((x) => x.id + (x.focus ? '*' + x.accent : '') + ' ' + x.ratio)));
+    console.log('  look-display, ' + mode + ': placeholder contrast: ' + got.map((x) => x.id + (x.focus ? ' (focused, ' + x.accent + ')' : '') + ' ' + x.ratio).join(', '));
+    ok('look-display (placeholders, ' + mode + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
 }

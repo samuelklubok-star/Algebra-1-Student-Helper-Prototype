@@ -255,14 +255,22 @@ function pairRows(T) {
   add('more', MORE_PAIRS, { more: true });
   return rows;
 }
+// the token a region icon's words are drawn in: the `color` of the `.te-icon__text` rule in src/tree-explorer.css (outside any
+// @media), as a var(--token) (--rc is the region's own strong color); null when the rule or its color is missing (test/tokens.js then fails)
+function iconTextToken(T) {
+  const r = rules(T.files['src/tree-explorer.css']).filter((x) => !x.media.length && x.selector === '.te-icon__text')
+    .map((x) => /(?:^|;)\s*color\s*:\s*var\(--([\w-]+)\)\s*(?:;|$)/.exec(x.body)).filter(Boolean);
+  return r.length ? r[r.length - 1][1] : null;
+}
 function regionRows(T) {
-  const rows = [];
+  const rows = [], iconText = iconTextToken(T);
   REGIONS.concat('other').forEach((id) => {
     const r = { id, cells: [] };
     ['light', 'dark'].forEach((mode) => {
       const t = theme(T, mode, 'teal'), strong = t['r-' + id], soft = t['r-' + id + '-soft'];
       r.cells.push({ mode, strong, soft, onSheet: contrast(strong, t.sheet), onDesk: contrast(strong, t.desk), onSoft: contrast(strong, soft),
-        ink: contrast(t.ink, soft), ink2: contrast(t['ink-2'], soft), ink3: contrast(t['ink-3'], soft) });
+        ink: contrast(t.ink, soft), ink2: contrast(t['ink-2'], soft), ink3: contrast(t['ink-3'], soft),
+        iconText: (() => { const n = iconText === 'rc' ? 'r-' + id : iconText; return n && isHex(t[n]) ? contrast(t[n], soft) : NaN; })() });
     });
     rows.push(r);
   });
@@ -376,10 +384,11 @@ function markdown(T) {
   const H = hues(T);
   parts.push('\n### "Look again" and coral\n\n' + table(['Theme', '--warn', '--celebrate', 'HSL hue apart', 'OKLCH hue apart'], H.map((h) => [h.mode, '`' + h.warn + '` (' + h.warnHsl.toFixed(0) + '°)',
     '`' + h.celebrate + '` (' + h.celebrateHsl.toFixed(0) + '°)', h.hsl.toFixed(0) + '°', h.oklch.toFixed(0) + '°'])) + '\n\nBoth need at least 30°.');
-  parts.push('\n### Region colors (skill tree)\n\nStrong: borders, icons, lit marks (3:1 on sheet, desk and its own soft fill). Soft: fills under text (ink, ink-2 and ink-3 at 4.5:1).\n');
-  parts.push(table(['Region', 'Light strong / soft', 'Dark strong / soft', 'Strong on sheet (L / D)', 'ink-3 on soft (L / D)'], regionRows(T).map((r) => [r.id,
+  parts.push('\n### Region colors (skill tree)\n\nStrong: borders, icons, lit marks (3:1 on sheet, desk and its own soft fill). Soft: fills under text (ink, ink-2 and ink-3 at 4.5:1). ' +
+    'A region icon\'s words (`.te-icon__text`, bold .85rem: text, so 4.5:1) are `--' + iconTextToken(T) + '` on the soft fill; the strong color stays on its border and on the drawn icons.\n');
+  parts.push(table(['Region', 'Light strong / soft', 'Dark strong / soft', 'Strong on sheet (L / D)', 'ink-3 on soft (L / D)', 'Icon words on soft (L / D)'], regionRows(T).map((r) => [r.id,
     '`' + r.cells[0].strong + '` / `' + r.cells[0].soft + '`', '`' + r.cells[1].strong + '` / `' + r.cells[1].soft + '`', f2(r.cells[0].onSheet) + ' / ' + f2(r.cells[1].onSheet),
-    f2(r.cells[0].ink3) + ' / ' + f2(r.cells[1].ink3)])));
+    f2(r.cells[0].ink3) + ' / ' + f2(r.cells[1].ink3), f2(r.cells[0].iconText) + ' / ' + f2(r.cells[1].iconText)])));
   parts.push('\n### Tile kinds (pictures)\n\n' + table(['Kind', 'Light face / edge', 'Dark face / edge', 'Edge on sheet (L / D)', 'Edge on face (L / D)', 'Ink on face (L / D)'], tileRows(T).map((r) => [r.kind,
     '`' + r.cells[0].face + '` / `' + r.cells[0].edge + '`', '`' + r.cells[1].face + '` / `' + r.cells[1].edge + '`', f2(r.cells[0].edgeSheet) + ' / ' + f2(r.cells[1].edgeSheet),
     f2(r.cells[0].edgeFace) + ' / ' + f2(r.cells[1].edgeFace), f2(r.cells[0].inkFace) + ' / ' + f2(r.cells[1].inkFace)])));
@@ -411,7 +420,7 @@ function docUpToDate() {
 }
 
 module.exports = { rgb, lum, contrast, hslHue, oklch, hueDiff, lab, de2000, simulate, CVD, VISION, rules, blocksOf, load, theme, isHex,
-  ROLES, TEXT_PAIRS, UI_PAIRS, MORE_PAIRS, REGIONS, TILES, MIN_DE, ACCENTS, FILES, pairRows, regionRows, tileRows, distinctness, closest, hues,
+  ROLES, TEXT_PAIRS, UI_PAIRS, MORE_PAIRS, REGIONS, TILES, MIN_DE, ACCENTS, FILES, pairRows, regionRows, iconTextToken, tileRows, distinctness, closest, hues,
   strayLiterals, darkPairs, markdown, writeDoc, docUpToDate, DOC, START, END };
 
 if (require.main === module) {

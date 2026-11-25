@@ -51,7 +51,8 @@ part of this doc is out of date: after changing a token, run `node scripts/desig
   and panel: white, with `--shadow-1`. Not cream-and-terracotta: the desk is barely tinted, the accents are bright.
 - **Ink.** `--ink` is warm near-black; `--ink-2` and `--ink-3` are softer, and each clears 4.5:1 on the desk, the sheet and
   every soft tint it can sit on (`--pen-soft` in every accent, `--mark-soft`, `--ok-soft`, `--warn-soft`, `--neutral-soft`,
-  `--celebrate-soft`, every region's soft fill).
+  `--celebrate-soft`, every region's soft fill). Every placeholder in a box is `--ink-3` at full strength (`input::placeholder, textarea::placeholder`,
+  never faded and never the browser's grey; the `look-display` browser checks measure it on every box in light and dark).
 - **The pen** (`--pen`, teal by default) is the main action: filled buttons, links, the selected thing, and the focus ring
   (`--focus`). `--pen-ink` is text on a filled pen button. `--pen-soft` is its tint (hover, selected rows, tinted boxes).
   The pen clears 4.5:1 on the sheet and the desk, so it also works as link text.
@@ -73,7 +74,8 @@ part of this doc is out of date: after changing a token, run `node scripts/desig
   `--rule-strong` (3:1 on the sheet and the desk) is for borders that are a control's boundary: the outlined secondary
   button now, and text inputs and selects in step 3. Under `prefers-contrast: more`, `--rule` itself reaches 3:1.
 - **Region colors** (skill tree): one strong color (borders, icons, lit marks; 3:1 on the sheet, the desk and its own soft
-  fill) and one soft fill (under text) per region. Each region also shows its name and its icon, so color is never the
+  fill) and one soft fill (under text) per region. A region icon's words ("±", "1,2,3") are text, so they are `--ink`
+  on the soft fill (4.5:1), with the strong color on the icon's border. Each region also shows its name and its icon, so color is never the
   only signal. **Tile kinds** (pictures): one face and one edge per kind (x², x, 1, other); a negative tile has the same
   colors as a positive one and shows its sign by stripes and a minus sign. Both sets stay apart from each other with
   typical color vision and under simulated protanopia, deuteranopia and tritanopia (table below).
@@ -215,22 +217,22 @@ Both need at least 30°.
 
 ### Region colors (skill tree)
 
-Strong: borders, icons, lit marks (3:1 on sheet, desk and its own soft fill). Soft: fills under text (ink, ink-2 and ink-3 at 4.5:1).
+Strong: borders, icons, lit marks (3:1 on sheet, desk and its own soft fill). Soft: fills under text (ink, ink-2 and ink-3 at 4.5:1). A region icon's words (`.te-icon__text`, bold .85rem: text, so 4.5:1) are `--ink` on the soft fill; the strong color stays on its border and on the drawn icons.
 
-| Region | Light strong / soft | Dark strong / soft | Strong on sheet (L / D) | ink-3 on soft (L / D) |
-|---|---|---|---|---|
-| foundations | `#827d74` / `#f5efe6` | `#dbd4c7` / `#343027` | 4.09 / 10.58 | 5.54 / 5.52 |
-| number | `#8c5d0a` / `#ffedd7` | `#f8c658` / `#3b2e14` | 5.70 / 9.80 | 5.53 / 5.56 |
-| expressions | `#036357` / `#d8f8f1` | `#67af99` / `#19372e` | 7.18 / 6.06 | 5.61 / 5.42 |
-| linear-equations | `#3363e0` / `#e9f0fe` | `#91b8fe` / `#243047` | 5.25 / 7.79 | 5.53 / 5.55 |
-| systems | `#5031b7` / `#eeeffd` | `#988bff` / `#2e2d46` | 8.52 / 5.55 | 5.54 / 5.59 |
-| functions | `#76376f` / `#ffe8fb` | `#c087c6` / `#3b283d` | 8.25 / 5.58 | 5.48 / 5.67 |
-| linear-functions | `#2a8549` / `#e0f7e4` | `#addc9e` / `#25361f` | 4.62 / 10.02 | 5.60 / 5.43 |
-| exponential | `#873426` / `#fdece8` | `#d38c57` / `#422a19` | 8.24 / 5.68 | 5.53 / 5.60 |
-| sequences | `#c25098` / `#feeaf4` | `#fca2ca` / `#422733` | 4.29 / 8.28 | 5.51 / 5.62 |
-| quadratics | `#dc3b45` / `#feebea` | `#fb608a` / `#44262c` | 4.42 / 5.30 | 5.51 / 5.66 |
-| statistics | `#138cba` / `#e0f4ff` | `#89e3f7` / `#10363e` | 3.83 / 10.68 | 5.59 / 5.45 |
-| other | `#6e665f` / `#f7eee7` | `#c9bfb2` / `#352f27` | 5.63 / 8.59 | 5.53 / 5.56 |
+| Region | Light strong / soft | Dark strong / soft | Strong on sheet (L / D) | ink-3 on soft (L / D) | Icon words on soft (L / D) |
+|---|---|---|---|---|---|
+| foundations | `#827d74` / `#f5efe6` | `#dbd4c7` / `#343027` | 4.09 / 10.58 | 5.54 / 5.52 | 13.58 / 11.44 |
+| number | `#8c5d0a` / `#ffedd7` | `#f8c658` / `#3b2e14` | 5.70 / 9.80 | 5.53 / 5.56 | 13.56 / 11.52 |
+| expressions | `#036357` / `#d8f8f1` | `#67af99` / `#19372e` | 7.18 / 6.06 | 5.61 / 5.42 | 13.76 / 11.23 |
+| linear-equations | `#3363e0` / `#e9f0fe` | `#91b8fe` / `#243047` | 5.25 / 7.79 | 5.53 / 5.55 | 13.57 / 11.51 |
+| systems | `#5031b7` / `#eeeffd` | `#988bff` / `#2e2d46` | 8.52 / 5.55 | 5.54 / 5.59 | 13.60 / 11.57 |
+| functions | `#76376f` / `#ffe8fb` | `#c087c6` / `#3b283d` | 8.25 / 5.58 | 5.48 / 5.67 | 13.44 / 11.74 |
+| linear-functions | `#2a8549` / `#e0f7e4` | `#addc9e` / `#25361f` | 4.62 / 10.02 | 5.60 / 5.43 | 13.74 / 11.24 |
+| exponential | `#873426` / `#fdece8` | `#d38c57` / `#422a19` | 8.24 / 5.68 | 5.53 / 5.60 | 13.55 / 11.59 |
+| sequences | `#c25098` / `#feeaf4` | `#fca2ca` / `#422733` | 4.29 / 8.28 | 5.51 / 5.62 | 13.51 / 11.65 |
+| quadratics | `#dc3b45` / `#feebea` | `#fb608a` / `#44262c` | 4.42 / 5.30 | 5.51 / 5.66 | 13.51 / 11.72 |
+| statistics | `#138cba` / `#e0f4ff` | `#89e3f7` / `#10363e` | 3.83 / 10.68 | 5.59 / 5.45 | 13.71 / 11.29 |
+| other | `#6e665f` / `#f7eee7` | `#c9bfb2` / `#352f27` | 5.63 / 8.59 | 5.53 / 5.56 | 13.55 / 11.52 |
 
 ### Tile kinds (pictures)
 
@@ -500,8 +502,14 @@ use: `next` (start, go on, check an answer), `back`, `pause` ("Stop for now"), `
 `refresh`, `lock` / `unlock` / `practice` (a skill locked, open, working on it), `pin` ("Your starting point"), `map`
 (check a region), `target` (today's quest), `rocket` (missions), `star` (XP, the next skill, a goal), `flame` (the
 streak), `snow` (freeze days), `toolbox`, `scale` and `swap` (two tools), `practice` (Regents practice, a teacher's
-note), `calculator`, `grid`, `sheet` (the formula sheet), `info`, `look`. The glyphs they replace (★ ✓ ▶ → ❚❚ ↶ ✦ ◆ ◇ ○ ●
-↻ ♛ ➚ ❄ ✎ ▦ ✕ ☆) are gone from those screens; the words beside them stay. The math signs a tool is named for (±, ×, √)
+note), `calculator`, `grid`, `sheet` (the formula sheet), `info`, `look`, `current` / `down` / `up` (a picked skill, what it
+needs first and what it opens), `diamond` (a skill a problem used, the same diamond as on the small map), and for naming
+the skills `check`, `approx` (close), `apart` (a different skill), `plus`, `pending`, `question`, `refresh` (used before).
+The progress dots of a skill in progress are drawn (a ring for each to go, filled for each done on her own), and the
+rocket's decorations and stars and the small map's star are drawn shapes, never a font's glyph. The glyphs they replace
+(★ ✓ ▶ → ❚❚ ↶ ✦ ◆ ◇ ○ ● ↓ ↑ ↺ ↔ ≈ ☽ ▽ ◉ ☄ ◍ ↻ ♛ ➚ ❄ ✎ ▦ ✕ ☆) are gone from those screens; the words beside them stay
+(the lit sentence's "(↓)" and "(↑)" are words). The `look-sizes` browser checks scan the tree tab, "What you just
+practiced" and the naming box for them. The math signs a tool is named for (±, ×, √)
 stay signs, in the math face. The skill tree's states take their icon from `svg` in `src/tree-explorer-config.js`; the
 audit page (`dist/tree-explorer.html`) keeps its glyphs. An icon always comes with words (visible, or as the button's name when space is short); `aria-hidden` on
 the icon itself. Drawn in code as inline SVG.

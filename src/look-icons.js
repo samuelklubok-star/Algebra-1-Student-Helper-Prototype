@@ -99,7 +99,15 @@
     // graph paper (a Regents question with a grid)
     grid: ['M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z', 'M4 9.3h16', 'M4 14.7h16', 'M9.3 4v16', 'M14.7 4v16'],
     // the formula sheet: a page with lines
-    sheet: ['M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z', 'M14 3v4h4', 'M9 12h6', 'M9 16h6']
+    sheet: ['M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z', 'M14 3v4h4', 'M9 12h6', 'M9 16h6'],
+    // what a skill needs (down the map) and what it opens (up the map), beside the words "Needed first" / "Opens"
+    down: ['M12 4.5v15', 'M6.5 14l5.5 5.5 5.5-5.5'],
+    up: ['M12 19.5v-15', 'M6.5 10l5.5-5.5 5.5 5.5'],
+    // a skill a problem used (the same diamond as on the small map), beside its name
+    diamond: ['M12 3.5l8.5 8.5-8.5 8.5-8.5-8.5z'],
+    // naming the skills: "close" (nearly the same skill) and "a different skill"
+    approx: ['M4.5 9.5c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0', 'M4.5 15.5c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0'],
+    apart: ['M3.5 12h17', 'M7.5 8l-4 4 4 4', 'M16.5 8l4 4-4 4']
   };
   var NAMES = [];
   (function () { var k; for (k in ICONS) if (Object.prototype.hasOwnProperty.call(ICONS, k)) NAMES.push(k); }());

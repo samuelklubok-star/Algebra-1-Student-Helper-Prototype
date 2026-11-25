@@ -270,7 +270,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .mark .ico { display: grid; }
 .mark svg { width: .95rem; height: .95rem; }
 .line-input { width: 100%; min-width: 0; border: 0; background: transparent; padding: .55rem .75rem; font-size: 1.12rem; font-variant-numeric: tabular-nums slashed-zero; }
-.line-input::placeholder { color: var(--ink-3); opacity: .8; }
+/* every placeholder: the softest ink at full strength (4.5:1 on the sheet, the desk and every soft tint), never the browser's grey or a faded ink */
+input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .line-input:focus { outline: none; background: color-mix(in srgb, var(--pen-soft) 55%, transparent); }
 /* keyboard focus on a work line shows a ring inside the row (the mouse keeps the soft background alone) */
 .line-input:focus-visible { outline: 2px solid var(--focus); outline-offset: -3px; border-radius: 6px; }
@@ -935,7 +936,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 
 /* the teacher hand-off card (Algebra 1 plan, Part 2, item 1): under the session summary and in the tutor view's summary */
 .ho-flag { flex: 1 1 100%; margin: var(--space-1) 0 0; color: var(--ink); }
-.ho-show { flex: 0 0 auto; }
+/* it may shrink and wrap its words: "Muéstraselo a tu maestro" at extra large text is wider than a phone's row */
+.ho-show { flex: 0 1 auto; max-width: 100%; }
 /* "Show your teacher": a clean card held up to the teacher (a solid control-strength edge, a soft shadow) */
 .ho-card { flex: 1 1 100%; margin-top: var(--space-2); border: 1px solid var(--rule-strong); border-radius: var(--radius); padding: var(--space-4) var(--space-5); color: var(--ink); background: var(--sheet); box-shadow: var(--shadow-1); font-size: var(--step--1); display: flex; flex-direction: column; gap: var(--space-2); }
 .ho-card h3, .ho-card__title { font-size: var(--step-0); font-weight: 800; margin: 0; }
@@ -1245,6 +1247,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .nm-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
 .nm-row { display: flex; gap: .55rem; align-items: flex-start; border: 1px solid var(--rule); border-radius: 10px; padding: .45rem .65rem; min-width: 0; }
 .nm-row__icon { flex: 0 0 auto; width: 1.6rem; height: 1.6rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; border: 2px solid currentColor; color: var(--ink-2); }
+.nm-row__icon svg { width: 1rem; height: 1rem; }
 .nm-row--match .nm-row__icon { color: var(--ok); }
 .nm-row--close .nm-row__icon { color: var(--pen); }
 .nm-row--match { background: var(--ok-soft); }
@@ -1256,6 +1259,10 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .tree-node--named { box-shadow: inset 0 0 0 2px var(--ok); }
 .tree-named { margin: .4rem 0; font-weight: 700; color: var(--ok); }
 .tree-strip__named { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+/* the line icons beside the words of the named and used skills, the counts and the notes (src/look-icons.js; the words carry the meaning) */
+.us-skill__icon, .tree-find__icon, .nm-inlist__icon, .nm-count__icon, .nm-xp__icon, .nm-lit__icon, .nm-again__icon, .nm-chip__dot, .tree-node__tag-icon, .tree-named__icon { display: inline-grid; flex: none; vertical-align: -.2em; }
+.us-skill__icon svg, .tree-find__icon svg, .nm-inlist__icon svg, .nm-count__icon svg, .nm-xp__icon svg, .nm-lit__icon svg, .nm-again__icon svg, .tree-node__tag-icon svg, .tree-named__icon svg { width: 1.1em; height: 1.1em; }
+.nm-chip__dot svg { width: .9em; height: .9em; }
 .te-mini__dot.is-named { fill: var(--ok); stroke: var(--sheet); stroke-width: 1.5; }
 /* used skills on "What you just practiced": the other skills the problem used are diamonds on the mini-maps and named,
    each a button, in one line; "Just used" on the tree (words and an icon, not only a color) */
@@ -2084,7 +2091,9 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 
 /* ------------------------------------------------------------ region icons */
 .te-icon { display: inline-grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: var(--radius-sm); background: var(--rc-soft, var(--desk)); color: var(--rc, var(--ink)); border: 1.5px solid var(--rc, var(--rule)); font-family: var(--font-heading); font-weight: 700; line-height: 1; }
-.te-icon__text { font-size: .85rem; white-space: nowrap; letter-spacing: -.02em; }
+/* the words of a region's icon are text (bold .85rem, so 4.5:1): ink on the soft fill, since some strong colors are 3:1 only
+   (the strong color stays on the icon's border and on the drawn icons, which need 3:1; test/tokens.js checks every region) */
+.te-icon__text { font-size: .85rem; white-space: nowrap; letter-spacing: -.02em; color: var(--ink); }
 .te-icon svg { width: 1.3rem; height: 1.3rem; overflow: visible; }
 .te-icon__line { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .te-icon__dot { fill: currentColor; }
@@ -2173,6 +2182,11 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-student .te-st-done .te-skill__icon, .te-student .te-st-refresh .te-skill__icon { color: var(--ok); }
 .te-skill__progress { font-size: .8rem; font-weight: 700; }
 .te-dots { letter-spacing: .1em; color: var(--rc); }
+/* the student's dots are drawn: a ring for each problem to go, filled for each one done on her own (the words beside them say it) */
+.te-student .te-dots { display: inline-flex; align-items: center; gap: .2em; letter-spacing: 0; vertical-align: -.05em; }
+.te-dot { display: inline-block; width: .65em; height: .65em; border-radius: 50%; border: 1.5px solid currentColor; box-sizing: border-box; }
+.te-dot.is-on { background: currentColor; }
+@media (forced-colors: active) { .te-dot { forced-color-adjust: none; border-color: CanvasText; } .te-dot.is-on { background: CanvasText; } }
 .te-tag { display: inline-block; font-size: .74rem; font-weight: 700; border-radius: var(--radius-pill); padding: .05rem .5rem; background: var(--desk); color: var(--ink); }
 .te-tag--selected, .te-tag--goal { background: var(--pen); color: var(--pen-ink); }
 .te-tag--need, .te-tag--route { background: var(--pen-soft); color: var(--ink); }
@@ -2225,7 +2239,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-mini__line { stroke: var(--ink-3); stroke-width: 1.2; }
 .te-mini__dot { fill: var(--rc-soft); stroke: var(--rc); stroke-width: 1.5; }
 .te-mini__dot.is-lit { fill: var(--rc); stroke: var(--ink); stroke-width: 2; }
-.te-mini__star { font-size: 8px; fill: var(--sheet); font-weight: 700; }
+.te-mini__star { fill: var(--sheet); stroke: none; }
 .te-std { display: flex; flex-direction: column; gap: .3rem; border: 1px solid var(--rule); border-radius: 10px; padding: .5rem .6rem; }
 .te-std.is-on { border-color: var(--pen); box-shadow: inset 0 0 0 1px var(--pen); }
 .te-std__btn { text-align: left; border: 0; background: transparent; padding: .1rem 0; cursor: pointer; font-size: .92rem; overflow-wrap: anywhere; }
@@ -20496,9 +20510,12 @@ StepCheckBoot.add("tree-explorer.js", (function () {
     }
 
     function roleTag(role, n) {
-      var t = student ? { selected: '● ' + W('tx-role-selected'), need: '↓ ' + W('tx-role-need'), opens: '↑ ' + W('tx-role-opens'), route: n ? W('tx-role-step', { n: n }) : '↓ ' + W('tx-role-need'),
-        goal: '★ ' + W('tx-role-goal') + (n ? ', ' + W('tx-role-step', { n: n }) : '') }[role] :
-        { selected: '● Selected', need: '↓ Needed', opens: '↑ Opens', main: '◆ Main skill', also: '◇ Also', route: n ? 'Step ' + n : '↓ Route', goal: '★ Goal' + (n ? ', step ' + n : ''), standard: '§ Tagged' }[role];
+      if (student) {
+        var sd = { selected: ['current', '●', W('tx-role-selected')], need: ['down', '↓', W('tx-role-need')], opens: ['up', '↑', W('tx-role-opens')],
+          route: n ? [null, '', W('tx-role-step', { n: n })] : ['down', '↓', W('tx-role-need')], goal: ['star', '★', W('tx-role-goal') + (n ? ', ' + W('tx-role-step', { n: n }) : '')] }[role];
+        return sd ? h('span', { 'class': 'te-tag te-tag--' + role }, [sd[0] ? lineIcon(sd[0], sd[1]) : null, sd[2]]) : null;
+      }
+      var t = { selected: '● Selected', need: '↓ Needed', opens: '↑ Opens', main: '◆ Main skill', also: '◇ Also', route: n ? 'Step ' + n : '↓ Route', goal: '★ Goal' + (n ? ', step ' + n : ''), standard: '§ Tagged' }[role];
       return t ? h('span', { 'class': 'te-tag te-tag--' + role, text: t }) : null;
     }
     function statusBits(id, S) {
@@ -20515,7 +20532,7 @@ StepCheckBoot.add("tree-explorer.js", (function () {
       var label = nameOf(id) + '. ' + sb.words + '.';
       if (S && sb.code === 'working') {
         var v = S.view[id], dots = h('span', { 'class': 'te-dots', 'aria-hidden': 'true' }), mine = student ? W('tx-own', { n: Math.min(v.clean, v.need), need: v.need }) : v.clean + ' of ' + v.need + ' on your own';
-        for (var d = 0; d < v.need; d++) dots.appendChild(h('span', { 'class': d < v.clean ? 'is-on' : '', text: d < v.clean ? '●' : '○' }));
+        for (var d = 0; d < v.need; d++) dots.appendChild(h('span', { 'class': (student ? 'te-dot' : '') + (d < v.clean ? (student ? ' ' : '') + 'is-on' : ''), text: student ? null : d < v.clean ? '●' : '○' }));
         bits.push(h('span', { 'class': 'te-skill__progress' }, [dots, ' ' + mine]));
         label += ' ' + mine + '.';
       }
@@ -31034,7 +31051,12 @@ StepCheckBoot.add("look-icons.js", (function () {
     swap: ['M8 19V5', 'M4.5 8.5L8 5l3.5 3.5', 'M16 5v14', 'M12.5 15.5L16 19l3.5-3.5'],
     calculator: ['M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z', 'M9 7h6', dot(9.5, 12, 1), dot(14.5, 12, 1), dot(9.5, 16.5, 1), dot(14.5, 16.5, 1)],
     grid: ['M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z', 'M4 9.3h16', 'M4 14.7h16', 'M9.3 4v16', 'M14.7 4v16'],
-    sheet: ['M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z', 'M14 3v4h4', 'M9 12h6', 'M9 16h6']
+    sheet: ['M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z', 'M14 3v4h4', 'M9 12h6', 'M9 16h6'],
+    down: ['M12 4.5v15', 'M6.5 14l5.5 5.5 5.5-5.5'],
+    up: ['M12 19.5v-15', 'M6.5 10l5.5-5.5 5.5 5.5'],
+    diamond: ['M12 3.5l8.5 8.5-8.5 8.5-8.5-8.5z'],
+    approx: ['M4.5 9.5c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0', 'M4.5 15.5c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0'],
+    apart: ['M3.5 12h17', 'M7.5 8l-4 4 4 4', 'M16.5 8l4 4-4 4']
   };
   var NAMES = [];
   (function () { var k; for (k in ICONS) if (Object.prototype.hasOwnProperty.call(ICONS, k)) NAMES.push(k); }());
@@ -35697,6 +35719,12 @@ StepCheckBoot.add("app.js", (function () {
   }
   var SVG_NS = 'http://www.w3.org/2000/svg';
   function svgNode(name, attrs) { var e = document.createElementNS(SVG_NS, name); Object.keys(attrs).forEach(function (k) { if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, String(attrs[k])); }); return e; }
+  function svgShape(shape, cx, cy, size, cls) {
+    var data = typeof shape === 'string' ? (IC && IC.svg(shape) || { paths: [] }).paths.map(function (p) { return p.d; }) : shape;
+    var g = svgNode('g', { transform: 'translate(' + (cx - size / 2) + ' ' + (cy - size / 2) + ') scale(' + (size / 24) + ')', 'class': cls, 'aria-hidden': 'true' });
+    data.forEach(function (d) { g.appendChild(svgNode('path', { d: d })); });
+    return g;
+  }
   function practicedMap(id, named, used, unit) {
     var M = treeModel(), own = !unit;
     unit = unit || (treeIndex()[id] && treeIndex()[id].unit);
@@ -35720,7 +35748,7 @@ StepCheckBoot.add("app.js", (function () {
       }
       svg.appendChild(svgNode('circle', { cx: d.x, cy: d.y, r: d.lit ? 7 : nmd ? 6 : 4.5, 'class': 'te-mini__dot' + (d.lit ? ' is-lit' : nmd ? ' is-named' : ''), 'data-id': d.id }));
     });
-    if (lit) svg.appendChild(svgNode('text', { x: lit.x, y: lit.y + 3.2, 'text-anchor': 'middle', 'class': 'te-mini__star', 'aria-hidden': 'true', text: '★' }));
+    if (lit) svg.appendChild(svgShape('star', lit.x, lit.y, 9, 'te-mini__star'));
     var R = M.regions[unit], st = {};
     st['--rc'] = 'var(' + R.token + ')'; st['--rc-soft'] = 'var(' + R.token + '-soft)';
     return { svg: svg, unit: unit, style: Object.keys(st).map(function (k) { return k + ':' + st[k]; }).join(';') };
@@ -35732,7 +35760,7 @@ StepCheckBoot.add("app.js", (function () {
       if (i) p.appendChild(document.createTextNode(' '));
       var main = id === Sp.skill;
       var b = h('button', { type: 'button', class: 'us-skill' + (main ? ' us-skill--main' : ''), 'data-id': id, 'aria-label': t('strip-go-aria', { skill: main ? t('us-main', { skill: skillName(id) }) : skillName(id) }),
-        onclick: function () { selectSkill(id, true); } }, h('span', { class: 'us-skill__icon', 'aria-hidden': 'true', text: main ? '★' : '◆' }), h('span', { text: main ? t('us-main', { skill: skillName(id) }) : skillName(id) }));
+        onclick: function () { selectSkill(id, true); } }, iconAs(main ? 'star' : 'diamond', 'us-skill__icon'), h('span', { text: main ? t('us-main', { skill: skillName(id) }) : skillName(id) }));
       p.appendChild(h('span', { class: 'us-item' }, b, i < lit.length - 1 ? ',' : (tpl[1] || '')));
     });
     return p;
@@ -35778,7 +35806,7 @@ StepCheckBoot.add("app.js", (function () {
       col.appendChild(h('button', { type: 'button', class: 'btn btn--ghost us-show', id: 'us-show', 'aria-describedby': 'us-show-note', onclick: usReveal }, t('us-show')));
       col.appendChild(h('p', { class: 'field-note us-show-note', id: 'us-show-note', text: t('us-show-note') }));
     } else if (line) col.appendChild(usLine(Sp, lit));
-    if (named.length) col.appendChild(h('p', { class: 'tree-strip__named', id: 'tree-strip-named' }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-strip', { skills: named.map(skillName).join(', ') })));
+    if (named.length) col.appendChild(h('p', { class: 'tree-strip__named', id: 'tree-strip-named' }, iconAs('star', 'tree-strip__icon'), ' ', t('nm-strip', { skills: named.map(skillName).join(', ') })));
     col.appendChild(h('button', { type: 'button', class: 'btn btn--ghost tree-strip__go', 'aria-label': t('strip-go-aria', { skill: skillName(skill) }),
       onclick: function () { selectSkill(skill, true); } }, t('strip-go')));
     row.appendChild(col);
@@ -36478,7 +36506,10 @@ StepCheckBoot.add("app.js", (function () {
     hatch: ['rect', { x: 44, y: 86, width: 12, height: 8, rx: 1 }],
     'name-plate': ['rect', { x: 42, y: 44, width: 16, height: 5, rx: 1 }]
   };
-  var ROCKET_DECO = { star: '★', 'moon-sticker': '☽', ribbon: '▽', medal: '◉', comet: '☄', 'planet-sticker': '◍' };
+  var ROCKET_SPARKLE = ['M12 2c.8 5.2 4.8 9.2 10 10c-5.2.8-9.2 4.8-10 10c-.8-5.2-4.8-9.2-10-10c5.2-.8 9.2-4.8 10-10z'];
+  var ROCKET_DECO = { star: 'star', 'moon-sticker': ['M14.5 3a9 9 0 1 0 6.5 15.2A7.5 7.5 0 0 1 14.5 3z'], ribbon: ['M4 5h16l-8 15z'],
+    medal: ['M12 3a9 9 0 1 1-.01 0zM12 6a6 6 0 1 0 .01 0zM12 9a3 3 0 1 1-.01 0z'], comet: ['M17 3a4 4 0 1 1-.01 0zM14.2 9.8L3 21l8.4-13.6z'],
+    'planet-sticker': ['M12 6a6 6 0 1 1-.01 0z', 'M1.5 16.5C4 19 20 13 22.5 7.5L21 7C18.5 11 6 16.5 3 15.5z'] };
   var ROCKET_DECO_AT = [[10, 24], [90, 24], [10, 48], [90, 48], [10, 72], [90, 72]];
   var ROCKET_STARS_DRAWN = 6;
   function svgEl(NS, name, attrs, cls) {
@@ -36503,11 +36534,10 @@ StepCheckBoot.add("app.js", (function () {
     for (var f = 0; f < R.trail; f++) svg.appendChild(svgEl(NS, 'path', { d: 'M44 122 Q50 ' + (130 + 6 * f) + ' 56 122 Z' }, 'rocket__trail'));
     if (launches) svg.appendChild(svgEl(NS, 'path', { d: 'M42 120 Q50 136 58 120 Z' }, 'rocket__flame'));
     R.decorationIds.forEach(function (id, i) {
-      var at = ROCKET_DECO_AT[i] || [50, 140], tx = svgEl(NS, 'text', { x: at[0], y: at[1], 'text-anchor': 'middle', 'font-size': '9' }, 'rocket__deco');
-      tx.textContent = ROCKET_DECO[id] || '✦';
-      svg.appendChild(tx);
+      var at = ROCKET_DECO_AT[i] || [50, 140];
+      svg.appendChild(svgShape(ROCKET_DECO[id] || ROCKET_SPARKLE, at[0], at[1] - 3, 9, 'rocket__deco rocket__deco--' + (ROCKET_DECO[id] ? id : 'other')));
     });
-    for (var s = 0; s < Math.min(R.stars, ROCKET_STARS_DRAWN); s++) { var st = svgEl(NS, 'text', { x: 16 + 13 * s, y: 142, 'text-anchor': 'middle', 'font-size': '8' }, 'rocket__deco rocket__star'); st.textContent = '✦'; svg.appendChild(st); }
+    for (var s = 0; s < Math.min(R.stars, ROCKET_STARS_DRAWN); s++) svg.appendChild(svgShape(ROCKET_SPARKLE, 16 + 13 * s, 139, 8, 'rocket__deco rocket__star'));
     return svg;
   }
   function rocketMap(R) {
@@ -37402,7 +37432,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!findReady() || !fmHas(id)) return;
     var open = fmOffered(id), n = fmSpotted(id), box = h('div', { class: 'tree-find', id: 'tree-find', 'data-find': open ? 'open' : 'wait' }, h('h4', { text: t('find-title') }));
     box.appendChild(h('p', { class: 'tree-find__note', text: t(open ? 'find-lede' : 'find-tree-wait') }));
-    if (n) box.appendChild(h('p', { class: 'tree-find__n', id: 'tree-find-n', 'data-n': String(n) }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('find-spotted-count', { n: n })));
+    if (n) box.appendChild(h('p', { class: 'tree-find__n', id: 'tree-find-n', 'data-n': String(n) }, iconAs('star', 'tree-find__icon'), ' ', t('find-spotted-count', { n: n })));
     if (open) box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost tree-find__go', id: 'tree-find-go', onclick: function () { findGo(id); } }, t('find-btn')));
     el.appendChild(box);
   }
@@ -38966,7 +38996,7 @@ StepCheckBoot.add("app.js", (function () {
     var st = nmStep(), inList = nmCurrent().indexOf(id) >= 0, actions = h('div', { class: 'coach-actions nm-drawer-actions' });
     if (NM.phase === 'done') return;
     if (inList) {
-      el.appendChild(h('p', { class: 'nm-inlist', role: 'note' }, h('span', { 'aria-hidden': 'true', text: '✓ ' }), t('nm-in-list')));
+      el.appendChild(h('p', { class: 'nm-inlist', role: 'note' }, iconAs('check', 'nm-inlist__icon'), ' ', t('nm-in-list')));
       actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'nm-remove-it', onclick: function () { nmRemove(id, true); } }, t('nm-remove-it')));
     } else {
       actions.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'nm-use', 'data-id': id, onclick: function () { nmUse(id); } },
@@ -39150,9 +39180,10 @@ StepCheckBoot.add("app.js", (function () {
     renderSession();
     nmFocus('nm-results-title');
   }
-  var NM_ICON = { match: '✓', close: '≈', different: '↔', extra: '+', missed: '○', notsure: '?' };
+  var NM_ICON = { match: 'check', close: 'approx', different: 'apart', extra: 'plus', missed: 'pending', notsure: 'question' };
+  function nmIcon(kind, cls) { return iconAs(NM_ICON[kind] || 'dot', cls); }
   function nmRow(kind, pick, text, tagged, inStep) {
-    var li = h('li', { class: 'nm-row nm-row--' + kind, 'data-result': kind }, h('span', { class: 'nm-row__icon', 'aria-hidden': 'true', text: NM_ICON[kind] || '•' }));
+    var li = h('li', { class: 'nm-row nm-row--' + kind, 'data-result': kind }, nmIcon(kind, 'nm-row__icon'));
     var col = h('div', { class: 'nm-row__col' });
     if (pick) col.appendChild(h('p', { class: 'nm-row__pick' }, h('span', { text: t('nm-picked-label') + ' ' }), h('strong', { text: skillName(pick) })));
     col.appendChild(h('p', { class: 'nm-row__text' }, tagged ? h('strong', { class: 'nm-row__tag', text: t('nm-tag-' + kind) + ' · ' }) : null, mathNodes(text, true)));
@@ -39192,7 +39223,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!ids.length) { wrap.appendChild(h('p', { class: 'field-note', text: t('nm-none-yet') })); return wrap; }
     var ul = h('ul', { class: 'nm-chips' });
     ids.forEach(function (id) {
-      ul.appendChild(h('li', { class: 'nm-chip', 'data-id': id }, h('span', { class: 'nm-chip__name' }, h('span', { 'aria-hidden': 'true', text: '● ' }), skillName(id)),
+      ul.appendChild(h('li', { class: 'nm-chip', 'data-id': id }, h('span', { class: 'nm-chip__name' }, iconAs('dot', 'nm-chip__dot'), skillName(id)),
         h('button', { type: 'button', class: 'btn btn--quiet nm-chip__x', 'data-remove': id, 'aria-label': t('nm-remove-aria', { skill: skillName(id) }), onclick: function () { nmRemove(id); } }, icon('close'))));
     });
     wrap.appendChild(ul);
@@ -39227,7 +39258,7 @@ StepCheckBoot.add("app.js", (function () {
         var row = h('div', { class: 'nm-again', role: 'group', 'aria-labelledby': 'nm-again-label' }, h('span', { class: 'nm-again__label', id: 'nm-again-label', text: t('nm-used-row') }));
         again.forEach(function (id) {
           row.appendChild(h('button', { type: 'button', class: 'btn btn--quiet nm-again__btn', 'data-again': id, 'aria-label': t('nm-used-aria', { skill: skillName(id), n: st.to }), onclick: function () { nmUse(id); } },
-            h('span', { 'aria-hidden': 'true', text: '↺ ' }), skillName(id)));
+            iconAs('refresh', 'nm-again__icon'), skillName(id)));
         });
         bar.appendChild(row);
       }
@@ -39257,12 +39288,12 @@ StepCheckBoot.add("app.js", (function () {
     bar.appendChild(h('h3', { class: 'nm-bar__title', id: 'nm-results-title', tabindex: '-1', text: t('nm-results') }));
     var c = O.counts;
     bar.appendChild(h('p', { class: 'nm-counts', 'data-m': c.m, 'data-c': c.c, 'data-d': c.d, 'data-u': c.u },
-      h('span', { class: 'nm-count nm-count--match' }, h('span', { 'aria-hidden': 'true', text: NM_ICON.match + ' ' }), t('nm-tag-match') + ' ' + c.m),
-      h('span', { class: 'nm-count nm-count--close' }, h('span', { 'aria-hidden': 'true', text: NM_ICON.close + ' ' }), t('nm-tag-close') + ' ' + c.c),
-      h('span', { class: 'nm-count nm-count--different' }, h('span', { 'aria-hidden': 'true', text: NM_ICON.different + ' ' }), t('nm-tag-different') + ' ' + c.d),
-      h('span', { class: 'nm-count nm-count--notsure' }, h('span', { 'aria-hidden': 'true', text: NM_ICON.notsure + ' ' }), t('nm-tag-notsure') + ' ' + c.u)));
+      h('span', { class: 'nm-count nm-count--match' }, nmIcon('match', 'nm-count__icon'), ' ', t('nm-tag-match') + ' ' + c.m),
+      h('span', { class: 'nm-count nm-count--close' }, nmIcon('close', 'nm-count__icon'), ' ', t('nm-tag-close') + ' ' + c.c),
+      h('span', { class: 'nm-count nm-count--different' }, nmIcon('different', 'nm-count__icon'), ' ', t('nm-tag-different') + ' ' + c.d),
+      h('span', { class: 'nm-count nm-count--notsure' }, nmIcon('notsure', 'nm-count__icon'), ' ', t('nm-tag-notsure') + ' ' + c.u)));
     bar.appendChild(h('p', { class: 'field-note nm-counts-note', id: 'nm-counts-note', text: t('nm-counts-note') }));
-    if (O.xp > 0) bar.appendChild(h('p', { class: 'nm-xp', id: 'nm-xp' }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-xp', { n: O.xp })));
+    if (O.xp > 0) bar.appendChild(h('p', { class: 'nm-xp', id: 'nm-xp' }, iconAs('star', 'nm-xp__icon'), ' ', t('nm-xp', { n: O.xp })));
     else if (O.again) bar.appendChild(h('p', { class: 'field-note nm-again-note', id: 'nm-again-note', text: t('nm-again-note') }));
     bar.appendChild(h('p', { class: 'field-note', text: t('nm-free') }));
     NM.steps.forEach(function (st, i) {
@@ -39273,7 +39304,7 @@ StepCheckBoot.add("app.js", (function () {
     var ws = h('section', { class: 'nm-res', 'data-step': 'whole' }, h('h4', { text: t('nm-whole') }));
     ws.appendChild(nmStepRows(O.whole, null));
     bar.appendChild(ws);
-    if (O.lit.length) bar.appendChild(h('p', { class: 'nm-lit' }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-done-note')));
+    if (O.lit.length) bar.appendChild(h('p', { class: 'nm-lit' }, iconAs('star', 'nm-lit__icon'), ' ', t('nm-done-note')));
     bar.appendChild(h('div', { class: 'coach-actions nm-acts' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'nm-back', onclick: nmBack }, t('nm-back-work'))));
   }
   function ownGo() {
@@ -39895,13 +39926,13 @@ StepCheckBoot.add("app.js", (function () {
     if (nmScore(id) > 0) {
       btn.classList.add('tree-node--named');
       btn.setAttribute('data-named', nmNumber(nmScore(id)));
-      btn.appendChild(h('span', { class: 'tree-node__named' }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-node-tag')));
+      btn.appendChild(h('span', { class: 'tree-node__named' }, iconAs('star', 'tree-node__tag-icon'), ' ', t('nm-node-tag')));
       btn.setAttribute('aria-label', (btn.getAttribute('aria-label') || '') + ' ' + t('nm-node-tag') + '.');
     }
     if (usedOnTree().indexOf(id) >= 0) {
       btn.classList.add('tree-node--justused');
       btn.setAttribute('data-just-used', 'true');
-      btn.appendChild(h('span', { class: 'tree-node__justused' }, h('span', { 'aria-hidden': 'true', text: '◆ ' }), t('us-node-tag')));
+      btn.appendChild(h('span', { class: 'tree-node__justused' }, iconAs('diamond', 'tree-node__tag-icon'), ' ', t('us-node-tag')));
       btn.setAttribute('aria-label', (btn.getAttribute('aria-label') || '') + ' ' + t('us-node-tag') + '.');
     }
     if (progReady() && QK && qcMode() === 'quick' && qcShownIds().indexOf(id) >= 0) {
@@ -40027,7 +40058,7 @@ StepCheckBoot.add("app.js", (function () {
       if ((v.status === 'done' || v.status === 'refresh') && v.source === 'diagnostic' && !v.clean) stBox.appendChild(h('p', { class: 'tree-status__note qc-checked', 'data-checked-once': 'true', text: t('qc-node-checked') }));
       el.appendChild(stBox);
       if (qcMode() === 'quick' && qcReady() && !qcBusy() && qcRegionLive(n.unit)) el.appendChild(h('p', { class: 'qc-panel' }, h('button', { type: 'button', class: 'btn btn--ghost qc-btn', id: 'qc-region-panel', 'data-unit': n.unit, onclick: function () { qcStart(n.unit); } }, iconAs('map', 'qc-btn__icon'), h('span', { text: t('qc-region-go') }))));
-      if (v.named > 0) el.appendChild(h('p', { class: 'tree-named', 'data-named': nmNumber(v.named) }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-node', { n: nmNumber(v.named) })));
+      if (v.named > 0) el.appendChild(h('p', { class: 'tree-named', 'data-named': nmNumber(v.named) }, iconAs('star', 'tree-named__icon'), ' ', t('nm-node', { n: nmNumber(v.named) })));
     }
     if (sk.studentDescription) el.appendChild(glMark(h('p', { class: 'tree-desc', id: 'tree-desc', text: skillDescription(sk) }), glReady() && GL.dataSkill(sk)));
     var list = function (title, ids, none) { return h('div', null, h('h4', { text: title }), ids.length ? goList(ids) : h('p', { text: none })); };

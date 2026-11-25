@@ -377,6 +377,23 @@ function measure(cue, config, volume) {
   ok(!/'coral'|'violet'|'xl'|'large'/.test(dpSrc), 'display: src/app.js names no accent or size itself (they come from src/look-config.js)');
 }
 
+// ------------------------------------------------------------------ 5. the two instruction files
+// CLAUDE.md is a short copy of .github/copilot-instructions.md: both name the look's four modules, and both list the same
+// src modules as plain ES5 (review: the Copilot file named none of the four)
+{
+  const claude = fs.readFileSync(path.join(__dirname, '..', 'CLAUDE.md'), 'utf8');
+  const copilot = fs.readFileSync(path.join(__dirname, '..', '.github', 'copilot-instructions.md'), 'utf8');
+  // the bullet that holds the sentence: from the "\n- " before it to the sentence
+  const es5 = (text, phrase) => { const at = text.indexOf(phrase); if (at < 0) return null; const from = text.lastIndexOf('\n- ', at);
+    return (text.slice(from, at).match(/`src\/[^`]+`/g) || []).map((x) => x.slice(1, -1)).sort(); };
+  const a = es5(claude, 'stay plain ES5'), b = es5(copilot, 'use plain ES5-style code');
+  ['src/look-icons.js', 'src/look-art.js', 'src/sound.js', 'src/look-config.js'].forEach((f) => {
+    ok(new RegExp('\\n- `' + f.replace('.', '\\.') + '` –').test(claude) && new RegExp('\\n- `' + f.replace('.', '\\.') + '` –').test(copilot), 'instructions: CLAUDE.md and .github/copilot-instructions.md each have an entry for ' + f);
+    ok(!!a && !!b && a.indexOf(f) >= 0 && b.indexOf(f) >= 0, 'instructions: both list ' + f + ' as plain ES5');
+  });
+  ok(!!a && !!b && a.join() === b.join(), 'instructions: CLAUDE.md and .github/copilot-instructions.md list the same src modules as plain ES5 (' + (a && b ? a.filter((x) => b.indexOf(x) < 0).concat(b.filter((x) => a.indexOf(x) < 0)).join(', ') : 'a list is missing') + ')');
+}
+
 fails.forEach((f) => console.log('FAIL look-pieces: ' + f));
 console.log(`Look pieces: ${iconNames.length} icons, ${artNames.length} pictures, ${SND.CUES.length} sounds; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

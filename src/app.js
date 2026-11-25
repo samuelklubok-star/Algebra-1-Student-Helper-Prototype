@@ -5060,6 +5060,14 @@
   }
   var SVG_NS = 'http://www.w3.org/2000/svg';
   function svgNode(name, attrs) { var e = document.createElementNS(SVG_NS, name); Object.keys(attrs).forEach(function (k) { if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, String(attrs[k])); }); return e; }
+  // a shape inside a drawing: path data on the icons' 24-unit grid (a name from the line set, or a list of paths), drawn
+  // size units wide around (cx, cy); for the eye only (the drawing's label carries the words)
+  function svgShape(shape, cx, cy, size, cls) {
+    var data = typeof shape === 'string' ? (IC && IC.svg(shape) || { paths: [] }).paths.map(function (p) { return p.d; }) : shape;
+    var g = svgNode('g', { transform: 'translate(' + (cx - size / 2) + ' ' + (cy - size / 2) + ') scale(' + (size / 24) + ')', 'class': cls, 'aria-hidden': 'true' });
+    data.forEach(function (d) { g.appendChild(svgNode('path', { d: d })); });
+    return g;
+  }
   // the mini-map: the region's climb as dots (bottom row first), its lines, the skill lit and starred; a picture with
   // its words as its label. Used skills: the other skills the problem used in this region are diamonds (a shape, not
   // only a color), and the label lists every lit skill. unit: another region's small map (no main skill on it).
@@ -5087,7 +5095,7 @@
       }
       svg.appendChild(svgNode('circle', { cx: d.x, cy: d.y, r: d.lit ? 7 : nmd ? 6 : 4.5, 'class': 'te-mini__dot' + (d.lit ? ' is-lit' : nmd ? ' is-named' : ''), 'data-id': d.id }));
     });
-    if (lit) svg.appendChild(svgNode('text', { x: lit.x, y: lit.y + 3.2, 'text-anchor': 'middle', 'class': 'te-mini__star', 'aria-hidden': 'true', text: '★' }));
+    if (lit) svg.appendChild(svgShape('star', lit.x, lit.y, 9, 'te-mini__star'));
     var R = M.regions[unit], st = {};
     st['--rc'] = 'var(' + R.token + ')'; st['--rc-soft'] = 'var(' + R.token + '-soft)';
     return { svg: svg, unit: unit, style: Object.keys(st).map(function (k) { return k + ':' + st[k]; }).join(';') };
@@ -5101,7 +5109,7 @@
       if (i) p.appendChild(document.createTextNode(' '));
       var main = id === Sp.skill;
       var b = h('button', { type: 'button', class: 'us-skill' + (main ? ' us-skill--main' : ''), 'data-id': id, 'aria-label': t('strip-go-aria', { skill: main ? t('us-main', { skill: skillName(id) }) : skillName(id) }),
-        onclick: function () { selectSkill(id, true); } }, h('span', { class: 'us-skill__icon', 'aria-hidden': 'true', text: main ? '★' : '◆' }), h('span', { text: main ? t('us-main', { skill: skillName(id) }) : skillName(id) }));
+        onclick: function () { selectSkill(id, true); } }, iconAs(main ? 'star' : 'diamond', 'us-skill__icon'), h('span', { text: main ? t('us-main', { skill: skillName(id) }) : skillName(id) }));
       // the comma (or the sentence's end) stays with its button when the line wraps
       p.appendChild(h('span', { class: 'us-item' }, b, i < lit.length - 1 ? ',' : (tpl[1] || '')));
     });
@@ -5155,7 +5163,7 @@
       col.appendChild(h('p', { class: 'field-note us-show-note', id: 'us-show-note', text: t('us-show-note') }));
     } else if (line) col.appendChild(usLine(Sp, lit));   // after a reveal, even the main skill alone
     // naming the skills (Part B): the skills matched on this problem light up here too
-    if (named.length) col.appendChild(h('p', { class: 'tree-strip__named', id: 'tree-strip-named' }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-strip', { skills: named.map(skillName).join(', ') })));
+    if (named.length) col.appendChild(h('p', { class: 'tree-strip__named', id: 'tree-strip-named' }, iconAs('star', 'tree-strip__icon'), ' ', t('nm-strip', { skills: named.map(skillName).join(', ') })));
     col.appendChild(h('button', { type: 'button', class: 'btn btn--ghost tree-strip__go', 'aria-label': t('strip-go-aria', { skill: skillName(skill) }),
       onclick: function () { selectSkill(skill, true); } }, t('strip-go')));
     row.appendChild(col);
@@ -5939,7 +5947,12 @@
     hatch: ['rect', { x: 44, y: 86, width: 12, height: 8, rx: 1 }],
     'name-plate': ['rect', { x: 42, y: 44, width: 16, height: 5, rx: 1 }]
   };
-  var ROCKET_DECO = { star: '★', 'moon-sticker': '☽', ribbon: '▽', medal: '◉', comet: '☄', 'planet-sticker': '◍' };
+  // the decorations: small filled shapes on the icons' 24-unit grid (a moon, a pennant, a medal, a comet, a planet; the
+  // star is the line set's), and a sparkle for any other; drawn, never a font's glyph
+  var ROCKET_SPARKLE = ['M12 2c.8 5.2 4.8 9.2 10 10c-5.2.8-9.2 4.8-10 10c-.8-5.2-4.8-9.2-10-10c5.2-.8 9.2-4.8 10-10z'];
+  var ROCKET_DECO = { star: 'star', 'moon-sticker': ['M14.5 3a9 9 0 1 0 6.5 15.2A7.5 7.5 0 0 1 14.5 3z'], ribbon: ['M4 5h16l-8 15z'],
+    medal: ['M12 3a9 9 0 1 1-.01 0zM12 6a6 6 0 1 0 .01 0zM12 9a3 3 0 1 1-.01 0z'], comet: ['M17 3a4 4 0 1 1-.01 0zM14.2 9.8L3 21l8.4-13.6z'],
+    'planet-sticker': ['M12 6a6 6 0 1 1-.01 0z', 'M1.5 16.5C4 19 20 13 22.5 7.5L21 7C18.5 11 6 16.5 3 15.5z'] };
   var ROCKET_DECO_AT = [[10, 24], [90, 24], [10, 48], [90, 48], [10, 72], [90, 72]];
   var ROCKET_STARS_DRAWN = 6;   // the stars along the pad that fit the drawing (13 px apart); more stars draw no more
   function svgEl(NS, name, attrs, cls) {
@@ -5965,11 +5978,10 @@
     for (var f = 0; f < R.trail; f++) svg.appendChild(svgEl(NS, 'path', { d: 'M44 122 Q50 ' + (130 + 6 * f) + ' 56 122 Z' }, 'rocket__trail'));
     if (launches) svg.appendChild(svgEl(NS, 'path', { d: 'M42 120 Q50 136 58 120 Z' }, 'rocket__flame'));
     R.decorationIds.forEach(function (id, i) {
-      var at = ROCKET_DECO_AT[i] || [50, 140], tx = svgEl(NS, 'text', { x: at[0], y: at[1], 'text-anchor': 'middle', 'font-size': '9' }, 'rocket__deco');
-      tx.textContent = ROCKET_DECO[id] || '✦';
-      svg.appendChild(tx);
+      var at = ROCKET_DECO_AT[i] || [50, 140];
+      svg.appendChild(svgShape(ROCKET_DECO[id] || ROCKET_SPARKLE, at[0], at[1] - 3, 9, 'rocket__deco rocket__deco--' + (ROCKET_DECO[id] ? id : 'other')));
     });
-    for (var s = 0; s < Math.min(R.stars, ROCKET_STARS_DRAWN); s++) { var st = svgEl(NS, 'text', { x: 16 + 13 * s, y: 142, 'text-anchor': 'middle', 'font-size': '8' }, 'rocket__deco rocket__star'); st.textContent = '✦'; svg.appendChild(st); }
+    for (var s = 0; s < Math.min(R.stars, ROCKET_STARS_DRAWN); s++) svg.appendChild(svgShape(ROCKET_SPARKLE, 16 + 13 * s, 139, 8, 'rocket__deco rocket__star'));
     return svg;
   }
   // the journey map: a line of stops, the ones passed filled, the rocket at the current one. No words under the stops:
@@ -7006,7 +7018,7 @@
     if (!findReady() || !fmHas(id)) return;
     var open = fmOffered(id), n = fmSpotted(id), box = h('div', { class: 'tree-find', id: 'tree-find', 'data-find': open ? 'open' : 'wait' }, h('h4', { text: t('find-title') }));
     box.appendChild(h('p', { class: 'tree-find__note', text: t(open ? 'find-lede' : 'find-tree-wait') }));
-    if (n) box.appendChild(h('p', { class: 'tree-find__n', id: 'tree-find-n', 'data-n': String(n) }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('find-spotted-count', { n: n })));
+    if (n) box.appendChild(h('p', { class: 'tree-find__n', id: 'tree-find-n', 'data-n': String(n) }, iconAs('star', 'tree-find__icon'), ' ', t('find-spotted-count', { n: n })));
     if (open) box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost tree-find__go', id: 'tree-find-go', onclick: function () { findGo(id); } }, t('find-btn')));
     el.appendChild(box);
   }
@@ -8919,7 +8931,7 @@
     var st = nmStep(), inList = nmCurrent().indexOf(id) >= 0, actions = h('div', { class: 'coach-actions nm-drawer-actions' });
     if (NM.phase === 'done') return;
     if (inList) {
-      el.appendChild(h('p', { class: 'nm-inlist', role: 'note' }, h('span', { 'aria-hidden': 'true', text: '✓ ' }), t('nm-in-list')));
+      el.appendChild(h('p', { class: 'nm-inlist', role: 'note' }, iconAs('check', 'nm-inlist__icon'), ' ', t('nm-in-list')));
       actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'nm-remove-it', onclick: function () { nmRemove(id, true); } }, t('nm-remove-it')));
     } else {
       actions.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'nm-use', 'data-id': id, onclick: function () { nmUse(id); } },
@@ -9117,9 +9129,11 @@
     nmFocus('nm-results-title');
   }
   // one feedback row: an icon and the status in words, the student's pick, the sentence
-  var NM_ICON = { match: '✓', close: '≈', different: '↔', extra: '+', missed: '○', notsure: '?' };
+  // each result's line icon (src/look-icons.js), always beside its words
+  var NM_ICON = { match: 'check', close: 'approx', different: 'apart', extra: 'plus', missed: 'pending', notsure: 'question' };
+  function nmIcon(kind, cls) { return iconAs(NM_ICON[kind] || 'dot', cls); }
   function nmRow(kind, pick, text, tagged, inStep) {
-    var li = h('li', { class: 'nm-row nm-row--' + kind, 'data-result': kind }, h('span', { class: 'nm-row__icon', 'aria-hidden': 'true', text: NM_ICON[kind] || '•' }));
+    var li = h('li', { class: 'nm-row nm-row--' + kind, 'data-result': kind }, nmIcon(kind, 'nm-row__icon'));
     var col = h('div', { class: 'nm-row__col' });
     if (pick) col.appendChild(h('p', { class: 'nm-row__pick' }, h('span', { text: t('nm-picked-label') + ' ' }), h('strong', { text: skillName(pick) })));
     col.appendChild(h('p', { class: 'nm-row__text' }, tagged ? h('strong', { class: 'nm-row__tag', text: t('nm-tag-' + kind) + ' · ' }) : null, mathNodes(text, true)));
@@ -9161,7 +9175,7 @@
     if (!ids.length) { wrap.appendChild(h('p', { class: 'field-note', text: t('nm-none-yet') })); return wrap; }
     var ul = h('ul', { class: 'nm-chips' });
     ids.forEach(function (id) {
-      ul.appendChild(h('li', { class: 'nm-chip', 'data-id': id }, h('span', { class: 'nm-chip__name' }, h('span', { 'aria-hidden': 'true', text: '● ' }), skillName(id)),
+      ul.appendChild(h('li', { class: 'nm-chip', 'data-id': id }, h('span', { class: 'nm-chip__name' }, iconAs('dot', 'nm-chip__dot'), skillName(id)),
         h('button', { type: 'button', class: 'btn btn--quiet nm-chip__x', 'data-remove': id, 'aria-label': t('nm-remove-aria', { skill: skillName(id) }), onclick: function () { nmRemove(id); } }, icon('close'))));
     });
     wrap.appendChild(ul);
@@ -9198,7 +9212,7 @@
         var row = h('div', { class: 'nm-again', role: 'group', 'aria-labelledby': 'nm-again-label' }, h('span', { class: 'nm-again__label', id: 'nm-again-label', text: t('nm-used-row') }));
         again.forEach(function (id) {
           row.appendChild(h('button', { type: 'button', class: 'btn btn--quiet nm-again__btn', 'data-again': id, 'aria-label': t('nm-used-aria', { skill: skillName(id), n: st.to }), onclick: function () { nmUse(id); } },
-            h('span', { 'aria-hidden': 'true', text: '↺ ' }), skillName(id)));
+            iconAs('refresh', 'nm-again__icon'), skillName(id)));
         });
         bar.appendChild(row);
       }
@@ -9228,12 +9242,12 @@
     bar.appendChild(h('h3', { class: 'nm-bar__title', id: 'nm-results-title', tabindex: '-1', text: t('nm-results') }));
     var c = O.counts;
     bar.appendChild(h('p', { class: 'nm-counts', 'data-m': c.m, 'data-c': c.c, 'data-d': c.d, 'data-u': c.u },
-      h('span', { class: 'nm-count nm-count--match' }, h('span', { 'aria-hidden': 'true', text: NM_ICON.match + ' ' }), t('nm-tag-match') + ' ' + c.m),
-      h('span', { class: 'nm-count nm-count--close' }, h('span', { 'aria-hidden': 'true', text: NM_ICON.close + ' ' }), t('nm-tag-close') + ' ' + c.c),
-      h('span', { class: 'nm-count nm-count--different' }, h('span', { 'aria-hidden': 'true', text: NM_ICON.different + ' ' }), t('nm-tag-different') + ' ' + c.d),
-      h('span', { class: 'nm-count nm-count--notsure' }, h('span', { 'aria-hidden': 'true', text: NM_ICON.notsure + ' ' }), t('nm-tag-notsure') + ' ' + c.u)));
+      h('span', { class: 'nm-count nm-count--match' }, nmIcon('match', 'nm-count__icon'), ' ', t('nm-tag-match') + ' ' + c.m),
+      h('span', { class: 'nm-count nm-count--close' }, nmIcon('close', 'nm-count__icon'), ' ', t('nm-tag-close') + ' ' + c.c),
+      h('span', { class: 'nm-count nm-count--different' }, nmIcon('different', 'nm-count__icon'), ' ', t('nm-tag-different') + ' ' + c.d),
+      h('span', { class: 'nm-count nm-count--notsure' }, nmIcon('notsure', 'nm-count__icon'), ' ', t('nm-tag-notsure') + ' ' + c.u)));
     bar.appendChild(h('p', { class: 'field-note nm-counts-note', id: 'nm-counts-note', text: t('nm-counts-note') }));
-    if (O.xp > 0) bar.appendChild(h('p', { class: 'nm-xp', id: 'nm-xp' }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-xp', { n: O.xp })));
+    if (O.xp > 0) bar.appendChild(h('p', { class: 'nm-xp', id: 'nm-xp' }, iconAs('star', 'nm-xp__icon'), ' ', t('nm-xp', { n: O.xp })));
     else if (O.again) bar.appendChild(h('p', { class: 'field-note nm-again-note', id: 'nm-again-note', text: t('nm-again-note') }));
     bar.appendChild(h('p', { class: 'field-note', text: t('nm-free') }));
     NM.steps.forEach(function (st, i) {
@@ -9244,7 +9258,7 @@
     var ws = h('section', { class: 'nm-res', 'data-step': 'whole' }, h('h4', { text: t('nm-whole') }));
     ws.appendChild(nmStepRows(O.whole, null));
     bar.appendChild(ws);
-    if (O.lit.length) bar.appendChild(h('p', { class: 'nm-lit' }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-done-note')));
+    if (O.lit.length) bar.appendChild(h('p', { class: 'nm-lit' }, iconAs('star', 'nm-lit__icon'), ' ', t('nm-done-note')));
     bar.appendChild(h('div', { class: 'coach-actions nm-acts' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'nm-back', onclick: nmBack }, t('nm-back-work'))));
   }
   // "My own problem" from the tree tab: the Practice tab with the box ready to type in
@@ -9967,7 +9981,7 @@
     if (nmScore(id) > 0) {
       btn.classList.add('tree-node--named');
       btn.setAttribute('data-named', nmNumber(nmScore(id)));
-      btn.appendChild(h('span', { class: 'tree-node__named' }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-node-tag')));
+      btn.appendChild(h('span', { class: 'tree-node__named' }, iconAs('star', 'tree-node__tag-icon'), ' ', t('nm-node-tag')));
       btn.setAttribute('aria-label', (btn.getAttribute('aria-label') || '') + ' ' + t('nm-node-tag') + '.');
     }
     // used skills: the skills "What you just practiced" lights carry "Just used" while it shows (memory only; it goes
@@ -9975,7 +9989,7 @@
     if (usedOnTree().indexOf(id) >= 0) {
       btn.classList.add('tree-node--justused');
       btn.setAttribute('data-just-used', 'true');
-      btn.appendChild(h('span', { class: 'tree-node__justused' }, h('span', { 'aria-hidden': 'true', text: '◆ ' }), t('us-node-tag')));
+      btn.appendChild(h('span', { class: 'tree-node__justused' }, iconAs('diamond', 'tree-node__tag-icon'), ' ', t('us-node-tag')));
       btn.setAttribute('aria-label', (btn.getAttribute('aria-label') || '') + ' ' + t('us-node-tag') + '.');
     }
     // the quick check-up's Start here (step N): at most quick.maxStartHere at a time, in words as well as its look
@@ -10124,7 +10138,7 @@
       // the region check from the panel: always there in quick mode (no check open), whatever the automatic offer did
       if (qcMode() === 'quick' && qcReady() && !qcBusy() && qcRegionLive(n.unit)) el.appendChild(h('p', { class: 'qc-panel' }, h('button', { type: 'button', class: 'btn btn--ghost qc-btn', id: 'qc-region-panel', 'data-unit': n.unit, onclick: function () { qcStart(n.unit); } }, iconAs('map', 'qc-btn__icon'), h('span', { text: t('qc-region-go') }))));
       // naming the skills (Part B): this visit's count for the node (a close pick counts half)
-      if (v.named > 0) el.appendChild(h('p', { class: 'tree-named', 'data-named': nmNumber(v.named) }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-node', { n: nmNumber(v.named) })));
+      if (v.named > 0) el.appendChild(h('p', { class: 'tree-named', 'data-named': nmNumber(v.named) }, iconAs('star', 'tree-named__icon'), ' ', t('nm-node', { n: nmNumber(v.named) })));
     }
     // the skill's description: its math words can be tapped ("range" is the data meaning for a statistics skill)
     if (sk.studentDescription) el.appendChild(glMark(h('p', { class: 'tree-desc', id: 'tree-desc', text: skillDescription(sk) }), glReady() && GL.dataSkill(sk)));
