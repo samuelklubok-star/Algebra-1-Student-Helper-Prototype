@@ -1767,11 +1767,21 @@ html { scrollbar-gutter: stable; }
   }
 
   // Roots of a non-polynomial function by scanning for sign changes: every 0.02 for |x| <= 60 and, when
-  // wide (a letter in an exponent, like 100(1.01)^t = 200 with t ≈ 69.66), every 0.5 out to |x| <= 1000.
-  function numericRoots(fn, wide) {
+  // wide (a letter in an exponent, like 100(1.01)^t = 200 with t ≈ 69.66; abs, a square root or the letter
+  // under a bar, like √x = 8 with x = 64), every 0.5 out to |x| <= 1000.
+  // farther (abs, a square root or the letter under a bar, like √x = 35 with x = 1225): then out past 1000 to
+  // |x| <= 1e6 on a grid that grows by 0.5% a step, so two answers there closer than that can be missed.
+  function numericRoots(fn, wide, farther) {
     var roots = [];
     scanRoots(fn, -60, 60, 6000, roots);
     if (wide) { scanRoots(fn, 60, 1000, 1880, roots, true); scanRoots(fn, -1000, -60, 1880, roots, true); }
+    if (farther) {
+      for (var x = 1000; x < 1e6; x *= 1.005) {
+        var x1 = Math.min(1e6, x * 1.005);
+        scanRoots(fn, x, x1, 1, roots, true);
+        scanRoots(fn, -x1, -x, 1, roots, true);
+      }
+    }
     return uniqSorted(roots);
   }
   // far: out past |x| = 60 a value can round to exactly 0 (5(0.1)^t for t > 323), so a 0 there counts as a
@@ -2057,6 +2067,27 @@ html { scrollbar-gutter: stable; }
     return { parts: parts, conns: conns };
   }
 
+  // A system's two equations joined by the Spanish "y" ("y = 2x + 1 y x + y = 7", the answer "x = 2 y y = 5"): the
+  // text with a comma in place of that "y", else null. Only at the one "y" with a whole equation on each side (no
+  // sign at the cut, each piece read as a comparison), so the letter y in "x + y = 7" or "x = 2 y = 5" is kept.
+  function systemSpanishAnd(s) {
+    if (!/\sy\s/.test(s) || /[,;]|\sand\s/.test(s)) return null;
+    var whole = function (q) {
+      if (!q || !HAS_COMP.test(q) || /[=<>+\-*\/^(]$/.test(q) || /^[=<>+*\/^)]/.test(q)) return false;
+      var L = parseNormalized(q);
+      return !L.error && L.kind === 'statement' && !L.special && L.parts.length === 1;
+    };
+    var found = null;
+    for (var k = 1; k < s.length - 1; k++) {
+      if (s.charAt(k) !== 'y' || !/\s/.test(s.charAt(k - 1)) || !/\s/.test(s.charAt(k + 1))) continue;
+      var a = s.slice(0, k).trim(), b = s.slice(k + 1).trim();
+      if (!whole(a) || !whole(b)) continue;
+      if (found) return null;   // two places it could be cut: not guessed
+      found = a + ', ' + b;
+    }
+    return found;
+  }
+
   function parseNormalized(s, dv, letters) {
     if (SPECIAL_NONE.test(s)) return special(false, 'no solution');
     if (SPECIAL_ALL.test(s)) return special(true, 'all real numbers');
@@ -2137,6 +2168,42 @@ html { scrollbar-gutter: stable; }
     node.traverse(function (n) { if (!found && n.isOperatorNode && n.fn === 'pow' && hasLetter(n.args[1])) found = true; });
     return found;
   }
+  // A side whose graph can bend or end out past the sample points (abs, a square root, the letter under a bar):
+  // abs(x − 10) − 3 is the line 7 − x on every sample, and √x = 8, 100/x = 1 have their answers past |x| = 60.
+  function hasKink(node) {
+    var found = false;
+    node.traverse(function (n) {
+      if (found) return;
+      if (n.isFunctionNode && (n.fn.name === 'abs' || n.fn.name === 'sqrt')) found = true;
+      else if (n.isOperatorNode && n.fn === 'divide' && hasLetter(n.args[1])) found = true;
+    });
+    return found;
+  }
+  // A polynomial fitted on the sample points is kept for such a side only when it also fits far out on both
+  // sides (abs(x² + 1) is x² + 1 everywhere; abs(x − 10) − 3 is not 7 − x at x = 41.3).
+  var FAR_PROBES = [-977.1, -123.7, -41.3, 41.3, 123.7, 977.1];
+  function fitsFar(c, fn) {
+    for (var i = 0; i < FAR_PROBES.length; i++) {
+      var y = fn(FAR_PROBES[i]), p = horner(c, FAR_PROBES[i]);
+      if (!isFinite(y) || Math.abs(p - y) > 1e-8 * Math.max(1, Math.abs(y), Math.abs(p))) return false;
+    }
+    return true;
+  }
+  // Where an abs or a square root turns or starts: the real zeros of each such argument that is a polynomial in
+  // the letter (x = 70.3 in abs(x − 70.3)). Two answers either side of one can be closer than the wide scan's step.
+  function kinkPoints(nodes, letter) {
+    var pts = [];
+    nodes.forEach(function (node) {
+      node.traverse(function (n) {
+        if (!(n.isFunctionNode && (n.fn.name === 'abs' || n.fn.name === 'sqrt') && n.args.length === 1 && hasLetter(n.args[0]))) return;
+        var comp;
+        try { comp = n.args[0].compile(); } catch (e) { return; }
+        var c = fitPoly(function (v) { var sc = {}; sc[letter] = v; var r; try { r = comp.evaluate(sc); } catch (e2) { return NaN; } return typeof r === 'number' ? r : NaN; }, 6);
+        if (c && c.length > 1) pts = pts.concat(polyRealRoots(c));
+      });
+    });
+    return uniqSorted(pts);
+  }
   function stmtVarInExponent(S) {
     return !!S && !S.special && S.parts.some(function (c) { return c.sides.some(function (ex) { return varInExponent(ex.node); }); });
   }
@@ -2213,12 +2280,21 @@ html { scrollbar-gutter: stable; }
       var fn = function (v) { return evalAt(A, v) - evalAt(B, v); };
       // a letter in an exponent (1000(1.04)^t): only a constant counts as a polynomial (see rootsOf)
       var nonPoly = varInExponent(A.node) || varInExponent(B.node);
+      // abs, a square root or the letter under a bar: a fit must hold far out too, and the scan goes out to |x| <= 1e6
+      var kink = hasKink(A.node) || hasKink(B.node);
       var poly = fitPoly(fn, nonPoly ? 0 : 6), p2 = null;
+      if (poly && kink && !fitsFar(poly, fn)) poly = null;
       ch.polys[i] = poly;
       // A polynomial apart from its excluded values ((x² − 4)/(x − 2) − 4 is x − 2 for x ≠ 2): its exact roots,
       // instead of a scan that finds a "root" at every point when the sides are equal. ch.polys stays null.
       if (!poly && chainHoles(ch).length && !nonPoly) p2 = fitPoly(fn, 6, ch.holes);
-      crit = crit.concat(poly ? polyRealRoots(poly) : (p2 ? polyRealRoots(p2) : numericRoots(fn, nonPoly)));
+      crit = crit.concat(poly ? polyRealRoots(poly) : (p2 ? polyRealRoots(p2) : numericRoots(fn, nonPoly || kink, kink && !nonPoly)));
+      // a fine scan within 1 of each place an abs or a square root turns, past the narrow scan (|x| > 59)
+      if (!poly && !p2 && kink && !nonPoly && A.vars.concat(B.vars).length) {
+        kinkPoints([A.node, B.node], A.vars.concat(B.vars)[0]).forEach(function (k) {
+          if (Math.abs(k) > 59 && Math.abs(k) < 1e6) scanRoots(fn, k - 1, k + 1, 100, crit);
+        });
+      }
     }
     ch.crit = uniqSorted(crit);
     return ch.crit;
@@ -2898,6 +2974,7 @@ html { scrollbar-gutter: stable; }
     'fin-keep-going': 'Every step is correct so far. Keep going.',
     'fin-sqrt-negative': 'Every step is correct so far. What does a negative number inside the square root tell you about the solutions?',
     'need-equation': 'First write an equation that matches the story, using the letter {v}. Then solve it.',
+    'need-equations': 'First write equations that match the story, using the letters {a} and {b}. Then solve them.',
     'sys-special-what': 'Every step is correct. What does that last line tell you about the solutions?',
     'sys-found-one': 'You found {got}. Now use it to find {other}.',
     'sys-keep-going': 'Every step is correct so far. Keep going until you know both {a} and {b}.',
@@ -3013,6 +3090,11 @@ html { scrollbar-gutter: stable; }
       }
     }
     var L = parseLine(body);
+    // "Resuelve el sistema: y = 2x + 1 y x + y = 7": the Spanish "y" between the two equations of a system
+    if (!(L.kind === 'statement' && L.parts.length >= 2)) {
+      var syB = systemSpanishAnd(normalize(body)), Ly = syB ? parseLine(syB) : null;
+      if (Ly && !Ly.error && Ly.kind === 'statement' && Ly.parts.length >= 2 && Ly.vars.length === 2) { L = Ly; body = syB; }
+    }
     if (L.kind === 'empty') return withMsg({ ok: false, error: 'empty' }, 'problem-empty');
     if (hasNeq(L)) L = err('neq');   // answer lines may use ≠; a problem may not
     if (L.error) {
@@ -3026,6 +3108,9 @@ html { scrollbar-gutter: stable; }
     // checked exactly like any other expression's (the same value, then one simple number to finish).
     var numeric = L.vars.length === 0 && L.kind === 'expr' && verb !== 'solve' && verb !== 'factor';
     if (L.vars.length === 0 && !numeric) return withMsg({ ok: false, error: 'no-variable' }, 'problem-no-variable');
+    // one chain with two "=" and two letters (y = 2x + 1 = 7 − x): a system written as one line; say how to write one
+    if (L.vars.length === 2 && L.kind === 'statement' && L.parts.length === 1 && L.parts[0].ops.length >= 2 &&
+        L.parts[0].ops.every(function (o) { return o === '='; })) return withMsg({ ok: false, error: 'system' }, 'problem-system');
     if (L.vars.length > 1) return withMsg({ ok: false, error: 'many-variables' }, 'problem-many-variables');
     var v = numeric ? (evaluate ? evaluate.variable : 'x') : L.vars[0];
     var P = { ok: true, raw: text0, body: body, normalized: L.normalized, variable: v, verb: verb };
@@ -5642,7 +5727,7 @@ html { scrollbar-gutter: stable; }
     if (P.kind === 'vertex-form' || P.kind === 'vertex-point') return checkVertex(P, lineTexts || [], opts);
     if (P.kind === 'expwrite') return checkExpWrite(P, lineTexts || [], opts);
     if (P.kind === 'func') return checkFunc(P, lineTexts || [], opts);
-    if (P.kind === 'system') return checkSystem(P, lineTexts || []);
+    if (P.kind === 'system') return checkSystem(P, lineTexts || [], opts);
     lineTexts = lineTexts || [];
     var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false;
     var lastOk = null, lastOkIndex = -1, lastFull = P.kind === 'statement' ? P.stmt : null, modelIndex = -1, lastZeroCheck = false;
@@ -5985,6 +6070,7 @@ html { scrollbar-gutter: stable; }
   }
 
   var PAIR_RE = /^\(\s*([^(),]+?)\s*,\s*([^(),]+?)\s*\)$/;
+  var SPACED_PAIR_RE = /^([a-z])\s*=\s*(-?(?:\d+(?:\.\d*)?|\.\d+)(?:\/\d+)?)\s+([a-z])\s*=\s*(-?(?:\d+(?:\.\d*)?|\.\d+)(?:\/\d+)?)$/;
 
   // Read one line of system work into equations (rows), or report why it can't be checked.
   function parseSystemLine(P, raw) {
@@ -5997,6 +6083,15 @@ html { scrollbar-gutter: stable; }
     }
     var pm = PAIR_RE.exec(s);
     if (pm) s = order[0] + ' = ' + pm[1] + ', ' + order[1] + ' = ' + pm[2];
+    // "x = 2 y = 10": two "letter = number" groups with only a space between them are the pair (a chain
+    // x = 2y = 10 is typed with no space before the letter, and two different letters of the system are needed)
+    var sp = SPACED_PAIR_RE.exec(s);
+    if (sp && sp[1] !== sp[3] && names.length === 2 && names.indexOf(sp[1]) >= 0 && names.indexOf(sp[3]) >= 0) {
+      s = sp[1] + ' = ' + sp[2] + ', ' + sp[3] + ' = ' + sp[4];
+    }
+    // "x = 2 y y = 5": the Spanish "y" between two equations
+    var sy = systemSpanishAnd(s);
+    if (sy) s = sy;
     var L = parseNormalized(s);
     if (L.error) return L;
     // ≠ is read only on a line of numbers (3 ≠ −1), as a side calculation or false arithmetic
@@ -6167,7 +6262,10 @@ html { scrollbar-gutter: stable; }
     return false;
   }
 
-  function checkSystem(P, lineTexts) {
+  // opts.word: the system is the hidden target of a story; the first counted line is the student's own model, and
+  // work that is only the answer (the pair, the point, the values alone, "no solution") is not the equations yet.
+  function checkSystem(P, lineTexts, opts) {
+    var word = !!(opts && opts.word), modelIndex = -1, onlyAnswer = true;
     var names = P.variables, rows = P.rows, baseRank = rank(rows), type = P.sys.type;
     var inSpan = function (row) { return rank(rows.concat([row])) === baseRank; };
     var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false, lastOkIndex = -1, lastOk = null, lastOkL = null, known = {};
@@ -6240,7 +6338,9 @@ html { scrollbar-gutter: stable; }
         }
       } else r.status = 'ok';
       if (Q.kind === 'eqs') r.solution = Q.eqs.map(function (e) { return rowText(e.row, names); }).join(', ');
+      if (word && modelIndex < 0) { modelIndex = i; r.model = true; }
       if (r.status === 'ok') {
+        if (Q.kind === 'eqs' && Q.hasVars && !Q.eqs.every(function (e) { return e.iso; })) onlyAnswer = false;
         r.prevIndex = lastOkIndex; lastOkIndex = i; lastOk = Q; lastOkL = Q.L;
         if (Q.kind === 'eqs') Q.eqs.forEach(function (e) { if (e.iso) known[e.iso.v] = e.iso.value; if (!isZeroRow(e.row)) seenRows.push(e.row); });
       } else {
@@ -6253,7 +6353,10 @@ html { scrollbar-gutter: stable; }
     if (firstWrong >= 0) state = 'wrong';
     else if (firstUnreadable >= 0) state = 'unreadable';
     else if (lastOkIndex < 0) state = lines.some(function (l) { return l.status !== 'empty'; }) ? 'no-steps' : 'empty';
-    else {
+    else if (word && onlyAnswer) {
+      state = 'need-equation';
+      msg = withMsg({}, 'need-equations', { a: names[0], b: names[1] });
+    } else {
       var done = lastOk.kind === 'special' ||
         (type === 'one' && lastOk.eqs.some(function (e) { return e.iso; }) && names.every(function (v) { return v in known; }));
       state = done ? 'complete' : 'incomplete';
@@ -6267,7 +6370,7 @@ html { scrollbar-gutter: stable; }
     return {
       ok: true, problem: P, lines: lines, firstWrong: firstWrong, firstUnreadable: firstUnreadable,
       lastOkIndex: lastOkIndex, state: state, message: msg ? msg.message : null,
-      messageKey: msg ? msg.messageKey : null, messageParams: msg ? msg.messageParams : null
+      messageKey: msg ? msg.messageKey : null, messageParams: msg ? msg.messageParams : null, modelIndex: modelIndex
     };
   }
 
@@ -6957,6 +7060,9 @@ html { scrollbar-gutter: stable; }
   var ML_VERBS = '(?:solve|resuelve|resolver|rewrite|reescribe|reescribir|despeja|despejar|isolate|a[ií]sla|aislar)';
   var ML_FOR_FIRST = new RegExp('^\\s*' + ML_VERBS + '\\s+(?:for|para)\\s+([a-z])\\s*[:,.]?\\s+(.+?)\\s*\\.?\\s*$', 'i');
   var ML_DESPEJA = /^\s*(?:despeja|despejar|isolate|a[ií]sla|aislar)\s+(?:la\s+|the\s+)?([a-z])\s*(?:\ben\b|\bde\b|\bin\b|\bfrom\b|:|,)\s*(.+?)\s*\.?\s*$/i;
+  // "Halla x: 2x + 3 = 11", "Encuentra x en …", "Calcula x: …": a letter named, then the equation; read only when the
+  // equation has that letter alone (as Solve), so "Calcula …" stays an Evaluate verb elsewhere
+  var ML_FIND = /^\s*(?:halla|hallar|encuentra|encontrar|calcula|calcular)\s+(?:la\s+)?([a-z])\s*(?:\ben\b|:)\s*(.+?)\s*\.?\s*$/i;
   var ML_FOR_LAST = new RegExp('^\\s*' + ML_VERBS + '\\s+(?:the\\s+(?:formula|equation)\\s+|la\\s+(?:f[oó]rmula|ecuaci[oó]n)\\s+)?(.+?)\\s*,?\\s+(?:for|para(?:\\s+(?:despejar|resolver))?)\\s+([a-z])(?:\\s+in\\s+terms\\s+of\\s+[a-z ,]+?|\\s+en\\s+t[eé]rminos\\s+de\\s+[a-z ,]+?)?\\s*\\.?\\s*$', 'i');
   var ML_WRITE = /^\s*(?:write|escribe|escribir)\s+(?:an?|una|the|la)\s+(?:linear\s+)?(inequality|desigualdad|inecuaci[oó]n|equation|ecuaci[oó]n)(?:\s+lineal)?\s*[:,]\s*(.+?)\s*\.?\s*$/i;
   var ML_GRAPH = /^\s*(?:graph|grafica|graficar|sketch|plot)\s+(.+?)\s*\.?\s*$/i;
@@ -7183,9 +7289,10 @@ html { scrollbar-gutter: stable; }
   function readLiteral(raw) {
     var text0 = String(raw == null ? '' : raw).trim();
     if (!text0) return null;
-    var m, target = null, body = null, write = false, graph = false;
+    var m, target = null, body = null, write = false, graph = false, oneLetter = false, findOnly = false;
     if ((m = ML_FOR_FIRST.exec(text0))) { target = m[1].toLowerCase(); body = m[2]; }
-    else if ((m = ML_DESPEJA.exec(text0))) { target = m[1].toLowerCase(); body = m[2]; }
+    else if ((m = ML_DESPEJA.exec(text0))) { target = m[1].toLowerCase(); body = m[2]; oneLetter = true; }
+    else if ((m = ML_FIND.exec(text0))) { target = m[1].toLowerCase(); body = m[2]; oneLetter = findOnly = true; }
     else if ((m = ML_FOR_LAST.exec(text0))) { target = m[2].toLowerCase(); body = m[1]; }
     else if ((m = ML_WRITE.exec(text0))) { body = m[2]; write = true; }
     else if ((m = ML_GRAPH.exec(text0))) { body = m[1]; graph = true; }
@@ -7197,6 +7304,13 @@ html { scrollbar-gutter: stable; }
     // words still left between the letters ("Solve for w in a rectangle: A = lw"): not read, so never guessed
     if (/[a-z]\s+[a-z\d(]/.test(s.replace(/\s(?:and|or)\s/g, ' + '))) return null;
     var joined = mlJoin(s), L = parseNormalized(joined);
+    // "Despeja x en 2x + 3 = 11" (or "Halla x: …"): the named letter is the only one, so it is a plain Solve problem
+    if (oneLetter && !L.error && L.kind === 'statement' && L.vars.length === 1 && L.vars[0] === target) {
+      var PS = analyzeProblem('Solve ' + body);
+      if (PS && PS.ok) PS.raw = raw;
+      return PS && PS.ok ? PS : null;
+    }
+    if (findOnly) return null;
     if (L.error || L.kind !== 'statement' || L.special || hasNeq(L) || L.parts.length !== 1 || L.parts[0].ops.length !== 1) return null;
     if (L.vars.length < 2) return null;
     var clash = mlCaseClash(body);
@@ -8896,10 +9010,10 @@ html { scrollbar-gutter: stable; }
   // standard deviation, extension 13, rounds the same way).
   var RD_PLACE_EN = '(thousandths?|hundredths?|tenths?|whole(?:\\s+numbers?)?|integers?|units?|ones?|tens?|hundreds?|thousands?|cents?|penny|dollars?|\\d*\\.?\\d+)(?![a-z0-9])';
   var RD_DP_EN = '(one|two|three|four|1|2|3|4)\\s+decimal\\s+places?';
-  var RD_PLACE_ES = '(mil[eé]sim[ao]s?|cent[eé]sim[ao]s?|d[eé]cim[ao]s?|(?:n[uú]mero\\s+)?entero|unidad|decena|centena|millar|centavo|d[oó]lar|\\d*\\.?\\d+)(?![a-záéíóúñ0-9])';
+  var RD_PLACE_ES = '(mil[eé]sim[ao]s?|cent[eé]sim[ao]s?|d[eé]cim[ao]s?|(?:n[uú]mero\\s+)?enteros?|unidad(?:es)?|decenas?|centenas?|millar(?:es)?|centavos?|d[oó]lar(?:es)?|\\d*\\.?\\d+)(?![a-záéíóúñ0-9])';
   var RD_DP_ES = '(uno|una|un|dos|tres|cuatro|1|2|3|4)\\s+(?:lugares\\s+|cifras\\s+)?decimal(?:es)?';
-  var RD_TO_EN = '(?:correct\\s+)?to\\s+(?:the\\s+nearest\\s+' + RD_PLACE_EN + '(?:\\s+of\\s+an?\\s+[a-z]+)?|' + RD_DP_EN + ')';
-  var RD_TO_ES = '(?:(?:a\\s+la|al)\\s+' + RD_PLACE_ES + '(?:\\s+m[aá]s\\s+cercan[oa])?|(?:con|a)\\s+' + RD_DP_ES + ')';
+  var RD_TO_EN = '(?:correct\\s+)?to\\s+(?:(?:the\\s+nearest\\s+|(?=(?:thousandths|hundredths|tenths)(?![a-z0-9])))' + RD_PLACE_EN + '(?:\\s+of\\s+an?\\s+[a-z]+)?|' + RD_DP_EN + ')';
+  var RD_TO_ES = '(?:(?:(?:a\\s+la|al)\\s+|a\\s+l[ao]s\\s+(?![0-9.]))' + RD_PLACE_ES + '(?:\\s+m[aá]s\\s+cercan[oa])?|(?:con|a)\\s+' + RD_DP_ES + ')';
   var RD_TAIL_EN = new RegExp('(?:[.,;:]\\s*|\\s+)\\(?\\s*(?:(?:and\\s+)?(?:then\\s+)?(?:round(?:ed|ing)?|give|write|express)(?:\\s+(?:your|each|the|all|both|every|its)?\\s*(?:final\\s+)?(?:answers?|results?|values?|solutions?|roots?|it|them))?(?:\\s+(?:correct|rounded))?\\s+)?' + RD_TO_EN + '(?:\\s+if\\s+necessary)?\\s*\\)?\\s*[.!?]?\\s*$', 'i');
   var RD_TAIL_ES = new RegExp('(?:[.,;:]\\s*|\\s+)\\(?\\s*(?:(?:y\\s+)?(?:redonde(?:a|ar|ando|ado|ada|en|e)|da|escribe|expresa)(?:\\s+(?:tu|tus|cada|la|las|el|los|ambas|ambos|su|sus)?\\s*(?:respuestas?|resultados?|valores?|soluciones|soluci[oó]n|ra[ií]ces|ra[ií]z))?(?:\\s+redondead[oa]s?)?\\s+)?' + RD_TO_ES + '(?:\\s+si\\s+es\\s+necesario)?\\s*\\)?\\s*[.!?]?\\s*$', 'i');
   var RD_WHOLE = new RegExp('^\\s*(round|redondea|redondear)\\s+(.+?)\\s+(?:' + RD_TO_EN + '|' + RD_TO_ES + ')\\s*[.!]?\\s*$', 'i');
@@ -8924,6 +9038,9 @@ html { scrollbar-gutter: stable; }
     if (/^\d*\.?\d+$/.test(w)) { var x = Number(w); return x > 0 && isFinite(x) ? x : null; }
     if (RD_WORD[w] != null) return RD_WORD[w];
     var s = w.replace(/s$/, '');
+    if (RD_WORD[s] != null) return RD_WORD[s];
+    // the Spanish plurals in -es: unidades, millares, dólares
+    s = w.replace(/es$/, '');
     return RD_WORD[s] != null ? RD_WORD[s] : null;
   }
   // the first two non-empty groups after `from` of a match: the place word and the decimal-place count
@@ -14497,6 +14614,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'done-all': 'Every step is correct, and your last line shows every number works. You solved it.',
     'done-all-except': 'Every step is correct, and your last line shows which numbers work. You solved it.',
     'need-eq-t': 'Write the equation first',
+    'need-eqs-t': 'Write the equations first',
     'nosteps-t': 'Write a full step', 'nosteps-b': 'Each line should be a whole equation, inequality, or expression, like 2x + 6 = 14.',
     'first-t': 'Write your first step', 'first-b': 'Type one step per line, then press Check my work.',
     'session': 'This session:', 'checks-1': '1 check', 'checks-n': '{n} checks', 'finished-1': '1 problem finished', 'finished-n': '{n} problems finished',
@@ -15807,6 +15925,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'done-all': 'Todos los pasos están bien, y tu última línea muestra que cualquier número funciona. ¡Lo resolviste!',
     'done-all-except': 'Todos los pasos están bien, y tu última línea muestra qué números funcionan. ¡Lo resolviste!',
     'need-eq-t': 'Primero escribe la ecuación',
+    'need-eqs-t': 'Primero escribe las ecuaciones',
     'nosteps-t': 'Escribe un paso completo', 'nosteps-b': 'Cada línea debe ser una ecuación, desigualdad o expresión completa, como 2x + 6 = 14.',
     'first-t': 'Escribe tu primer paso', 'first-b': 'Escribe un paso por línea y presiona Revisar mi trabajo.',
     'session': 'Esta sesión:', 'checks-1': '1 revisión', 'checks-n': '{n} revisiones', 'finished-1': '1 problema terminado', 'finished-n': '{n} problemas terminados',
@@ -16836,6 +16955,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       'fin-keep-going': 'Todos los pasos están bien hasta ahora. Sigue adelante.',
       'fin-sqrt-negative': 'Todos los pasos están bien hasta ahora. ¿Qué te dice un número negativo dentro de la raíz cuadrada sobre las soluciones?',
       'need-equation': 'Primero escribe una ecuación que coincida con la historia, usando la letra {v}. Luego resuélvela.',
+      'need-equations': 'Primero escribe ecuaciones que coincidan con la historia, usando las letras {a} y {b}. Luego resuélvelas.',
       'sys-special-what': 'Todos los pasos están bien. ¿Qué te dice esa última línea sobre las soluciones?',
       'sys-found-one': 'Encontraste {got}. Ahora úsala para encontrar {other}.',
       'sys-keep-going': 'Todos los pasos están bien hasta ahora. Sigue hasta que sepas {a} y {b}.',

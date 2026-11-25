@@ -3,12 +3,12 @@
 Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1493
-  First wrong step found in the right place: 1493/1493 (100%)
-  Finished / unfinished state correct: 1493/1493 (100%)
-  Mistake type detected (where specified): 503/503 (100%)
-  Cases fully passing: 1493/1493 (100%)
-Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Step cases: 1547
+  First wrong step found in the right place: 1547/1547 (100%)
+  Finished / unfinished state correct: 1547/1547 (100%)
+  Mistake type detected (where specified): 508/508 (100%)
+  Cases fully passing: 1547/1547 (100%)
+Answer-leak guard: 348/348; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
@@ -1517,6 +1517,60 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV145 | linear | guard: "x = {2,5}" stays unreadable, as before | none | unreadable line 1 (unreadable) |  | pass |
 | RV146 | linear | guard: "2,5" after a right line stays unreadable | none | unreadable line 2 (unreadable) |  | pass |
 | RV147 | quadratic | a bare list with no space after the comma, -3,-2, is still the two answers | none | none (complete) |  | pass |
+| RE1 | linear | abs(x − 10) = 3 has two answers; x = 7 alone loses x = 13 | line 1 | line 1 (wrong) | lost-solution | pass |
+| RE2 | linear | abs(x − 10) = 3: both answers finish it | none | none (complete) |  | pass |
+| RE3 | linear | abs(x − 100) = 5: both answers past 60 | none | none (complete) |  | pass |
+| RE4 | linear | abs(x) = 70: both answers finish it | none | none (complete) |  | pass |
+| RE5 | linear | abs(x) = 70: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
+| RE6 | linear | sqrt(x) = 8: x = 64 finishes it | none | none (complete) |  | pass |
+| RE7 | linear | sqrt(x) = 8: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
+| RE8 | linear | sqrt(x + 1) = 9: x = 80 finishes it | none | none (complete) |  | pass |
+| RE9 | linear | 100/x = 1: x = 100 finishes it | none | none (complete) |  | pass |
+| RE10 | linear | 100/x = 1: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
+| RE11 | linear | 300/x = 4: x = 75 finishes it | none | none (complete) |  | pass |
+| RF1 | linear | abs(x − 70.3) = 0.1: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
+| RF2 | linear | abs(x − 70.3) = 0.1: x = 70.2 alone loses x = 70.4 | line 1 | line 1 (wrong) | lost-solution | pass |
+| RF3 | linear | abs(x − 70.3) = 0.1: both answers finish it | none | none (complete) |  | pass |
+| RF4 | linear | abs(x − 100.25) = 0.1: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
+| RF5 | linear | sqrt(x) = 35: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
+| RF6 | linear | sqrt(x) = 35: x = 1225 finishes it | none | none (complete) |  | pass |
+| RF7 | linear | 2000/x = 1: "no solution" is not the answer | line 1 | line 1 (wrong) |  | pass |
+| RF8 | linear | abs(x) = 1200: x = 1200 alone loses x = −1200 | line 1 | line 1 (wrong) | lost-solution | pass |
+| RE12 | system | "x = 2 y = 10" (space, no comma) is the pair (2, 10) | none | none (complete) |  | pass |
+| RE13 | system | the spaced pair in the other order, no spaces around = | none | none (complete) |  | pass |
+| RE14 | system | a spaced pair with a value that does not fit stays a slip | line 1 | line 1 (wrong) |  | pass |
+| RE15 | system | the chain "x = 2y = 10" (no space before y) is still read as a chain | line 1 | line 1 (wrong) |  | pass |
+| RE16 | word | a system story: the pair alone is not the equations yet | none | none (need-equation) |  | pass |
+| RE17 | word | a system story: the point alone is not the equations yet | none | none (need-equation) |  | pass |
+| RE18 | word | a system story: the two values on two lines are still only the answer | none | none (need-equation) |  | pass |
+| RE19 | word | a system story: "no solution" alone is not the equations yet | none | none (need-equation) |  | pass |
+| RE20 | word | a system story with an equation first is solved as before | none | none (complete) |  | pass |
+| RE21 | word | a system story: the first line is the student's own model of the story | line 1 | line 1 (wrong) |  | pass |
+| RE22 | system | not a story: the pair alone still finishes a system | none | none (complete) |  | pass |
+| RE23 | linear | "Despeja x en" with one letter is Solve | none | none (complete) |  | pass |
+| RE24 | linear | "Despeja x:" with one letter is Solve | none | none (complete) |  | pass |
+| RE25 | linear | "Despeja la x de" with one letter is Solve, a slip still flagged | line 1 | line 1 (wrong) | move-term-sign | pass |
+| RE26 | linear | "Isolate x in" with one letter is Solve | none | none (complete) |  | pass |
+| RE27 | linear | "Despeja x en" an inequality with one letter is Solve | none | none (complete) |  | pass |
+| RE28 | linear | "Halla x:" is Solve | none | none (complete) |  | pass |
+| RE29 | linear | "Encuentra x en" is Solve | none | none (complete) |  | pass |
+| RE30 | linear | "Calcula x:" before an equation is Solve, not Evaluate | none | none (complete) |  | pass |
+| RE31 | literal | "Despeja x en" with two letters is still the formula problem | none | none (complete) |  | pass |
+| RE32 | literal | guard: "Despeja y en" an equation with only x is not read (the letter is not there) | none | n/a |  | pass |
+| RE33 | system | a system typed with the Spanish "y" between its equations is read | none | none (complete) |  | pass |
+| RE34 | system | the Spanish "y" between two equations with letters on both sides | none | none (complete) |  | pass |
+| RE35 | system | the Spanish answer line "x = 2 y y = 5" is the pair | none | none (complete) |  | pass |
+| RE36 | system | guard: a pair joined by "y" that does not fit is still flagged | line 1 | line 1 (wrong) |  | pass |
+| RE37 | system | guard: "x = 2 y = 5" (one y) is the spaced pair, not split on "y" | none | none (complete) |  | pass |
+| RE38 | system | guard: the letter y in a step of a system is not the Spanish "and" | none | none (incomplete) |  | pass |
+| RE39 | system | one chain with two "=" and two letters asks for the system as two equations | none | n/a |  | pass |
+| RE40 | rounding | Spanish: "Redondea 4.267 a las décimas" is read | none | none (complete) |  | pass |
+| RE41 | rounding | Spanish: "a las décimas" rounded to another place is a rounding slip | line 1 | line 1 (wrong) | rounding-place | pass |
+| RE42 | rounding | Spanish: the plural place "a las decenas" | none | none (complete) |  | pass |
+| RE43 | rounding | Spanish: the plural place "a las unidades" | none | none (complete) |  | pass |
+| RE44 | rounding | Spanish: the tail "Redondea a las centésimas." on an equation | none | none (complete) |  | pass |
+| RE45 | rounding | English: "Round 4.267 to tenths" | none | none (complete) |  | pass |
+| RE46 | rounding | guard: "a las 3" (a time of day) is not a rounding place | none | n/a |  | pass |
 
 ## Answer-leak guard
 
@@ -1869,6 +1923,8 @@ prime | yes | yes | pass |
 | GGR39 | It is positive for x < −√5 or x > √5. | yes | yes | pass |
 | GGR40 | The lines are parallel. | yes | yes | pass |
 | GGR41 | Compare the slopes of the two lines. | no | no | pass |
+| RE12L | Try x = 64. | yes | yes | pass |
+| RF5 | Try x = 1225. | yes | yes | pass |
 
 ## AI example verifier
 

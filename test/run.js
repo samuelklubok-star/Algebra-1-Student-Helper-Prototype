@@ -57,7 +57,9 @@ for (const c of steps) {
   if (c.expect.problemUnreadable) { rows.push({ c, pass: false, why: 'problem read, expected not read' }); continue; }
   checkPictureFacts('step ' + c.id, r);
   const e = c.expect;
-  const locOk = r.firstWrong === e.firstWrong && (e.firstUnreadable === undefined || r.firstUnreadable === e.firstUnreadable);
+  const locOk = r.firstWrong === e.firstWrong && (e.firstUnreadable === undefined || r.firstUnreadable === e.firstUnreadable) &&
+    // optional (a story): the first counted line, the student's own equation for the story
+    (e.modelIndex === undefined || r.modelIndex === e.modelIndex);
   // optional: the message on the first unreadable line, and the problem's answer text (teacher view)
   const unreadKey = r.firstUnreadable >= 0 ? r.lines[r.firstUnreadable].messageKey : undefined;
   const lineKeyOk = e.lineMessageKey === undefined || unreadKey === e.lineMessageKey;
@@ -100,7 +102,7 @@ for (const c of steps) {
   rows.push({
     c, r, pass, tags,
     why: pass ? '' : [
-      !locOk ? `first wrong line ${r.firstWrong + 1 || 'none'} (expected ${e.firstWrong + 1 || 'none'})` : '',
+      !locOk ? `first wrong line ${r.firstWrong + 1 || 'none'} (expected ${e.firstWrong + 1 || 'none'})${e.modelIndex !== undefined ? ', model line ' + r.modelIndex + ' (expected ' + e.modelIndex + ')' : ''}` : '',
       !finishOk ? `state ${r.state}${e.messageKey ? ' / ' + r.messageKey : ''} (expected ${e.state}${e.messageKey ? ' / ' + e.messageKey : ''})` : '',
       !lineKeyOk ? `unreadable line message ${unreadKey} (expected ${e.lineMessageKey})` : '',
       !answerOk ? `answer text ${r.problem.answerText} (expected ${e.answerText})` : '',

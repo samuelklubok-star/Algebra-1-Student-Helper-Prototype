@@ -1661,6 +1661,69 @@ module.exports = {
     { id: 'RV145', group: 'linear', note: 'guard: "x = {2,5}" stays unreadable, as before', problem: 'Resuelve 2x = 5', lines: ['x = {2,5}'], expect: { firstWrong: -1, state: 'unreadable' } },
     { id: 'RV146', group: 'linear', note: 'guard: "2,5" after a right line stays unreadable', problem: 'Resuelve 4x = 10', lines: ['2x = 5', '2,5'], expect: { firstWrong: -1, state: 'unreadable' } },
     { id: 'RV147', group: 'quadratic', note: 'a bare list with no space after the comma, -3,-2, is still the two answers', problem: 'Solve x^2 + 5x + 6 = 0', lines: ['(x + 2)(x + 3) = 0', '-3,-2'], expect: { firstWrong: -1, state: 'complete' } },
+    // ---------------------------------------------------------------- November 2026 review: engine, part 2
+    // 14b-1: an abs, square-root or 1-over-x equation whose answers lie past the sample window is solved right
+    { id: 'RE1', group: 'linear', note: 'abs(x − 10) = 3 has two answers; x = 7 alone loses x = 13', problem: 'Solve abs(x - 10) = 3', lines: ['x = 7'], expect: { firstWrong: 0, state: 'wrong', tags: ['lost-solution'] } },
+    { id: 'RE2', group: 'linear', note: 'abs(x − 10) = 3: both answers finish it', problem: 'Solve abs(x - 10) = 3', lines: ['x - 10 = 3 or x - 10 = -3', 'x = 13 or x = 7'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE3', group: 'linear', note: 'abs(x − 100) = 5: both answers past 60', problem: 'Solve abs(x - 100) = 5', lines: ['x = 95 or x = 105'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE4', group: 'linear', note: 'abs(x) = 70: both answers finish it', problem: 'Solve abs(x) = 70', lines: ['x = 70 or x = -70'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE5', group: 'linear', note: 'abs(x) = 70: "no solution" is not the answer', problem: 'Solve abs(x) = 70', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'RE6', group: 'linear', note: 'sqrt(x) = 8: x = 64 finishes it', problem: 'Solve sqrt(x) = 8', lines: ['x = 64'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE7', group: 'linear', note: 'sqrt(x) = 8: "no solution" is not the answer', problem: 'Solve sqrt(x) = 8', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'RE8', group: 'linear', note: 'sqrt(x + 1) = 9: x = 80 finishes it', problem: 'Solve sqrt(x + 1) = 9', lines: ['x + 1 = 81', 'x = 80'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE9', group: 'linear', note: '100/x = 1: x = 100 finishes it', problem: 'Solve 100/x = 1', lines: ['x = 100'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE10', group: 'linear', note: '100/x = 1: "no solution" is not the answer', problem: 'Solve 100/x = 1', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'RE11', group: 'linear', note: '300/x = 4: x = 75 finishes it', problem: 'Solve 300/x = 4', lines: ['300 = 4x', 'x = 75'], expect: { firstWrong: -1, state: 'complete' } },
+    // eng2-sk-1: two answers less than 0.5 apart past |x| = 60 (near where abs turns) are both found
+    { id: 'RF1', group: 'linear', note: 'abs(x − 70.3) = 0.1: "no solution" is not the answer', problem: 'Solve abs(x - 70.3) = 0.1', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'RF2', group: 'linear', note: 'abs(x − 70.3) = 0.1: x = 70.2 alone loses x = 70.4', problem: 'Solve abs(x - 70.3) = 0.1', lines: ['x = 70.2'], expect: { firstWrong: 0, state: 'wrong', tags: ['lost-solution'] } },
+    { id: 'RF3', group: 'linear', note: 'abs(x − 70.3) = 0.1: both answers finish it', problem: 'Solve abs(x - 70.3) = 0.1', lines: ['x = 70.2 or x = 70.4'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RF4', group: 'linear', note: 'abs(x − 100.25) = 0.1: "no solution" is not the answer', problem: 'Solve abs(x - 100.25) = 0.1', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong' } },
+    // eng2-sk-2: answers past |x| = 1000 for a square root, abs or the letter under a bar
+    { id: 'RF5', group: 'linear', note: 'sqrt(x) = 35: "no solution" is not the answer', problem: 'Solve sqrt(x) = 35', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'RF6', group: 'linear', note: 'sqrt(x) = 35: x = 1225 finishes it', problem: 'Solve sqrt(x) = 35', lines: ['x = 1225'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RF7', group: 'linear', note: '2000/x = 1: "no solution" is not the answer', problem: 'Solve 2000/x = 1', lines: ['no solution'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'RF8', group: 'linear', note: 'abs(x) = 1200: x = 1200 alone loses x = −1200', problem: 'Solve abs(x) = 1200', lines: ['x = 1200'], expect: { firstWrong: 0, state: 'wrong', tags: ['lost-solution'] } },
+    // 4b-2: a system answer typed with only a space between the two values is read as the pair
+    { id: 'RE12', group: 'system', note: '"x = 2 y = 10" (space, no comma) is the pair (2, 10)', problem: 'Solve the system: y = 4x + 2 and x + 2y = 22', lines: ['x = 2 y = 10'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE13', group: 'system', note: 'the spaced pair in the other order, no spaces around =', problem: 'Solve the system: y = 4x + 2 and x + 2y = 22', lines: ['y=10 x=2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE14', group: 'system', note: 'a spaced pair with a value that does not fit stays a slip', problem: 'Solve the system: y = 4x + 2 and x + 2y = 22', lines: ['x = 3 y = 10'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'RE15', group: 'system', note: 'the chain "x = 2y = 10" (no space before y) is still read as a chain', problem: 'Solve the system: y = 4x + 2 and x + 2y = 22', lines: ['x = 2y = 10'], expect: { firstWrong: 0, state: 'wrong' } },
+    // 14b-2: a story whose hidden target is a system needs the student's own equations, not just the answer
+    { id: 'RE16', group: 'word', note: 'a system story: the pair alone is not the equations yet', problem: 'Solve the system: y = x + 3 and x + y = 13', opts: { word: true }, lines: ['x = 5, y = 8'], expect: { firstWrong: -1, state: 'need-equation', messageKey: 'need-equations' } },
+    { id: 'RE17', group: 'word', note: 'a system story: the point alone is not the equations yet', problem: 'Solve the system: y = x + 3 and x + y = 13', opts: { word: true }, lines: ['(5, 8)'], expect: { firstWrong: -1, state: 'need-equation', messageKey: 'need-equations' } },
+    { id: 'RE18', group: 'word', note: 'a system story: the two values on two lines are still only the answer', problem: 'Solve the system: y = x + 3 and x + y = 13', opts: { word: true }, lines: ['x = 5', 'y = 8'], expect: { firstWrong: -1, state: 'need-equation', messageKey: 'need-equations' } },
+    { id: 'RE19', group: 'word', note: 'a system story: "no solution" alone is not the equations yet', problem: 'Solve the system: d = 5t + 1 and d = 5t + 7', opts: { word: true }, lines: ['no solution'], expect: { firstWrong: -1, state: 'need-equation', messageKey: 'need-equations' } },
+    { id: 'RE20', group: 'word', note: 'a system story with an equation first is solved as before', problem: 'Solve the system: y = x + 3 and x + y = 13', opts: { word: true }, lines: ['x + x + 3 = 13', '2x = 10', 'x = 5', 'y = 8'], expect: { firstWrong: -1, modelIndex: 0, state: 'complete' } },
+    { id: 'RE21', group: 'word', note: 'a system story: the first line is the student\'s own model of the story', problem: 'Solve the system: y = x + 3 and x + y = 13', opts: { word: true }, lines: ['x + y = 12'], expect: { firstWrong: 0, modelIndex: 0, state: 'wrong', reason: 'changes-solutions' } },
+    { id: 'RE22', group: 'system', note: 'not a story: the pair alone still finishes a system', problem: 'Solve the system: y = x + 3 and x + y = 13', lines: ['x = 5, y = 8'], expect: { firstWrong: -1, state: 'complete' } },
+    // 1b-5: "Despeja x en / de / : …" (and "Halla x:", "Encuentra x en", "Calcula x:") on a one-letter equation is read as Solve
+    { id: 'RE23', group: 'linear', note: '"Despeja x en" with one letter is Solve', problem: 'Despeja x en 2x + 3 = 11', lines: ['2x = 8', 'x = 4'], expect: { firstWrong: -1, state: 'complete', answerText: 'x = 4' } },
+    { id: 'RE24', group: 'linear', note: '"Despeja x:" with one letter is Solve', problem: 'Despeja x: 2x + 3 = 11', lines: ['x = 4'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE25', group: 'linear', note: '"Despeja la x de" with one letter is Solve, a slip still flagged', problem: 'Despeja la x de 2x + 3 = 11', lines: ['2x = 14'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'RE26', group: 'linear', note: '"Isolate x in" with one letter is Solve', problem: 'Isolate x in 2x + 3 = 11', lines: ['x = 4'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE27', group: 'linear', note: '"Despeja x en" an inequality with one letter is Solve', problem: 'Despeja x en 2x + 3 > 11', lines: ['2x > 8', 'x > 4'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE28', group: 'linear', note: '"Halla x:" is Solve', problem: 'Halla x: 2x + 3 = 11', lines: ['x = 4'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE29', group: 'linear', note: '"Encuentra x en" is Solve', problem: 'Encuentra x en 5x − 2 = 13', lines: ['x = 3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE30', group: 'linear', note: '"Calcula x:" before an equation is Solve, not Evaluate', problem: 'Calcula x: 2x + 3 = 11', lines: ['x = 4'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE31', group: 'literal', note: '"Despeja x en" with two letters is still the formula problem', problem: 'Despeja x en 3x + y = 12', lines: ['3x = 12 - y', 'x = (12 - y)/3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE32', group: 'literal', note: 'guard: "Despeja y en" an equation with only x is not read (the letter is not there)', problem: 'Despeja y en 2x + 3 = 11', lines: ['x = 4'], expect: { refused: 'problem-unreadable' } },
+    // 1b-15: the Spanish "y" between the two equations of a system, in the problem and in the answer line
+    { id: 'RE33', group: 'system', note: 'a system typed with the Spanish "y" between its equations is read', problem: 'Resuelve el sistema: y = 2x + 1 y x + y = 7', lines: ['x + 2x + 1 = 7', '3x = 6', 'x = 2', 'y = 5'], expect: { firstWrong: -1, state: 'complete', answerText: 'x = 2 and y = 5' } },
+    { id: 'RE34', group: 'system', note: 'the Spanish "y" between two equations with letters on both sides', problem: 'Resuelve el sistema: 2x + 3y = 7 y x - y = 1', lines: ['x = 2, y = 1'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE35', group: 'system', note: 'the Spanish answer line "x = 2 y y = 5" is the pair', problem: 'Resuelve el sistema: y = 2x + 1, x + y = 7', lines: ['x = 2 y y = 5'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE36', group: 'system', note: 'guard: a pair joined by "y" that does not fit is still flagged', problem: 'Resuelve el sistema: y = 2x + 1, x + y = 7', lines: ['x = 2 y y = 4'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'RE37', group: 'system', note: 'guard: "x = 2 y = 5" (one y) is the spaced pair, not split on "y"', problem: 'Resuelve el sistema: y = 2x + 1, x + y = 7', lines: ['x = 2 y = 5'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE38', group: 'system', note: 'guard: the letter y in a step of a system is not the Spanish "and"', problem: 'Resuelve el sistema: y = 2x + 1, x + y = 7', lines: ['x + y = 7', 'x + 2x + 1 = 7'], expect: { firstWrong: -1, state: 'incomplete' } },
+    { id: 'RE39', group: 'system', note: 'one chain with two "=" and two letters asks for the system as two equations', problem: 'Solve y = 2x + 1 = 7 - x', lines: ['x = 2'], expect: { refused: 'problem-system' } },
+    // 1b-16: the short Spanish place "a las décimas" (and the plural places), and the English "to tenths"
+    { id: 'RE40', group: 'rounding', note: 'Spanish: "Redondea 4.267 a las décimas" is read', problem: 'Redondea 4.267 a las décimas', lines: ['4.3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE41', group: 'rounding', note: 'Spanish: "a las décimas" rounded to another place is a rounding slip', problem: 'Redondea 4.267 a las décimas', lines: ['4.27'], expect: { firstWrong: 0, state: 'wrong', reason: 'rounding', tags: ['rounding-place'] } },
+    { id: 'RE42', group: 'rounding', note: 'Spanish: the plural place "a las decenas"', problem: 'Redondea 1234 a las decenas', lines: ['1230'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE43', group: 'rounding', note: 'Spanish: the plural place "a las unidades"', problem: 'Redondea 45.7 a las unidades.', lines: ['46'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE44', group: 'rounding', note: 'Spanish: the tail "Redondea a las centésimas." on an equation', problem: 'Resuelve 2.4x = 8. Redondea a las centésimas.', lines: ['x = 8/2.4', '3.33'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE45', group: 'rounding', note: 'English: "Round 4.267 to tenths"', problem: 'Round 4.267 to tenths', lines: ['4.3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'RE46', group: 'rounding', note: 'guard: "a las 3" (a time of day) is not a rounding place', problem: 'Resuelve 2x + 1 = 7 a las 3', lines: ['x = 3'], expect: { refused: 'problem-unreadable' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).
@@ -2292,6 +2355,9 @@ module.exports = {
     { id: 'GGR39', problem: 'The graph of f is the parabola y = x² − 5. Where is f positive?', text: 'It is positive for x < −√5 or x > √5.', leak: true },
     { id: 'GGR40', problem: 'Graph y = 2x − 1 and y = 2x + 3. Where do the lines cross?', text: 'The lines are parallel.', leak: true },
     { id: 'GGR41', problem: 'Graph y = 2x − 1 and y = 2x + 3. Where do the lines cross?', text: 'Compare the slopes of the two lines.', leak: false },
+    // November 2026 review: engine, part 2 (14b-1): the answer past the sample window is known to the guard
+    { id: 'RE12L', problem: 'Solve sqrt(x) = 8', text: 'Try x = 64.', leak: true },
+    { id: 'RF5', problem: 'Solve sqrt(x) = 35', text: 'Try x = 1225.', leak: true },
   ],
 
   // An answer line in the other language's words (Part 4 review): fn is 'dataPhrase' or 'graphPhrase', lang the
