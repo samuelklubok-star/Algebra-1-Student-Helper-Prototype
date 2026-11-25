@@ -22,8 +22,8 @@
   </header>
   <div class="class-bar" id="class-bar" aria-live="polite" hidden></div>
   <div class="views" role="tablist" aria-label="Sections" data-i18n-aria="aria-views" id="view-tabs">
-    <button type="button" class="view-tab" role="tab" id="view-tab-practice" disabled data-boot-wait aria-controls="view-practice" aria-selected="true" tabindex="0"><span class="view-tab__icon" aria-hidden="true">&#9998;</span><span data-i18n="view-practice">Practice</span></button>
-    <button type="button" class="view-tab" role="tab" id="view-tab-tree" disabled data-boot-wait aria-controls="view-tree" aria-selected="false" tabindex="-1"><span class="view-tab__icon" aria-hidden="true">&#9650;</span><span data-i18n="view-tree">Skill tree</span></button>
+    <button type="button" class="view-tab" role="tab" id="view-tab-practice" disabled data-boot-wait aria-controls="view-practice" aria-selected="true" tabindex="0"><span class="view-tab__icon" aria-hidden="true">{{icon:practice}}</span><span data-i18n="view-practice">Practice</span></button>
+    <button type="button" class="view-tab" role="tab" id="view-tab-tree" disabled data-boot-wait aria-controls="view-tree" aria-selected="false" tabindex="-1"><span class="view-tab__icon" aria-hidden="true">{{icon:tree}}</span><span data-i18n="view-tree">Skill tree</span></button>
   </div>
 
   <div class="view" id="view-practice" role="tabpanel" aria-labelledby="view-tab-practice">
@@ -137,7 +137,7 @@
       <div class="tree-tutor-summary" id="tree-tutor-summary" lang="en" hidden></div>
       <!-- "My own problem" (Part B): after the check-up, right above the world map -->
       <div class="tree-own" id="tree-own-box">
-        <button type="button" class="btn btn--ghost tree-own__btn" id="tree-own" aria-describedby="tree-own-note"><span class="tree-own__icon" aria-hidden="true">&#9998;</span> <span data-i18n="own-title">My own problem</span></button>
+        <button type="button" class="btn btn--ghost tree-own__btn" id="tree-own" aria-describedby="tree-own-note"><span class="ico tree-own__icon" aria-hidden="true">{{icon:practice}}</span><span data-i18n="own-title">My own problem</span></button>
         <p class="field-note tree-own__note" id="tree-own-note" data-i18n="own-map-note">Have a problem from class? Add it here and solve it one step at a time.</p>
       </div>
       <!-- naming the skills (Part B): the bar over the tree while the student picks the skill of each step -->
@@ -260,6 +260,15 @@
 </script>
 <script>
 /*@@REGENTS@@*/
+</script>
+<script>
+/*@@LOOK_ICONS@@*/
+</script>
+<script>
+/*@@LOOK_ART@@*/
+</script>
+<script>
+/*@@SOUND@@*/
 </script>
 <script>
 /*@@APP@@*/

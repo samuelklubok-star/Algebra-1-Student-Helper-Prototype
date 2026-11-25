@@ -29,6 +29,15 @@ const strip = require('./scripts/strip-comments.js');
 // the page's own comments (<!-- -->) are notes for whoever edits src/shell.html: they stay there. The template holds only
 // placeholders inside its <script> and <style> blocks, so nothing but HTML comments can match here.
 let html = src('shell.html').replace(/[ \t]*<!--[\s\S]*?-->\n?/g, '');
+// the icons in the page's own frame ({{icon:name}} in src/shell.html: the two main tabs) are drawn from src/look-icons.js,
+// the same set the page draws by script, so they show before the scripts run
+const Icons = require('./src/look-icons.js');
+html = html.replace(/\{\{icon:([a-z-]+)\}\}/g, (m, name) => {
+  const d = Icons.svg(name);
+  if (!d) throw new Error('unknown icon in shell.html: ' + name);
+  return '<svg viewBox="' + d.viewBox + '" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon--' + name + '">' +
+    d.paths.map((p) => '<path d="' + p.d + '"' + (p.fill ? ' fill="' + p.fill + '"' : '') + '/>').join('') + '</svg>';
+});
 // The page's data, packed (scripts/page-data.js): { global name: base64 of the gzipped JSON }. The skill names for the
 // teacher view ({ id: name }) and each skill's prerequisites used to be written a second time beside the skill map; the
 // page now builds both from window.StepCheckSkillMap (the SKILLS block below, at the place they were always defined).
@@ -66,7 +75,8 @@ function fill(template, parts) {
 // (src/review.js: which done skills are due, the questions and the flow; after src/tree-config.js, the engine,
 // src/diagnostic.js and src/steps.js, which it reads), "Today's session" (src/session.js: the plan of one session and
 // its flow; right after src/steps-config.js, which holds its numbers and is all it reads), "Regents practice"
-// (src/regents.js; its items and the reference sheet are in the page's data), then the page logic. Every piece of
+// (src/regents.js; its items and the reference sheet are in the page's data), the friendly look's line icons, small
+// pictures and soft sounds (src/look-icons.js, src/look-art.js, src/sound.js: they read nothing), then the page logic. Every piece of
 // data the modules read (the pool, the check-up items, the skill map, ...) is in scripts/page-data.js, never here.
 // The student page's modules, in the order of the <script> blocks of src/shell.html: [placeholder, name, code].
 const modules = [['ENGINE', 'engine.js'], ['PROBLEMS', 'problems.js'], ['STRINGS', 'strings.js'], ['SKILLS', 'skills (built from the skill map)', skillNames],
@@ -74,7 +84,7 @@ const modules = [['ENGINE', 'engine.js'], ['PROBLEMS', 'problems.js'], ['STRINGS
   ['EXPLORER_CONFIG', 'tree-explorer-config.js'], ['EXPLORER', 'tree-explorer.js'], ['STEPS_CONFIG', 'steps-config.js'], ['STEPS', 'steps.js'], ['SESSION', 'session.js'],
   ['SPEAK', 'speak.js'], ['GLOSSARY', 'glossary.js'], ['PICTURES_CONFIG', 'pictures-config.js'], ['PICTURES', 'pictures.js'], ['VISUALS', 'visuals.js'], ['EXAMPLES', 'examples.js'],
   ['EXPLORE', 'explore.js'], ['FADING', 'fading.js'], ['CLICKED', 'clicked.js'], ['WHICH', 'which.js'], ['FIND', 'find.js'], ['REVIEW', 'review.js'], ['REGENTS', 'regents.js'],
-  ['APP', 'app.js']].map(([slot, name, code]) => ({ slot, name, code: code || src(name) }));
+  ['LOOK_ICONS', 'look-icons.js'], ['LOOK_ART', 'look-art.js'], ['SOUND', 'sound.js'], ['APP', 'app.js']].map(([slot, name, code]) => ({ slot, name, code: code || src(name) }));
 // the order above must be the order of the page: a module moved in src/shell.html is moved here too
 const slotOrder = (html.match(/\/\*@@[A-Z_]+@@\*\//g) || []).map((m) => m.slice(4, -4)).filter((k) => !/CSS$/.test(k) && k !== 'BOOT' && k !== 'START');
 if (slotOrder.join(' ') !== modules.map((m) => m.slot).join(' ')) throw new Error('the modules in build.js are not in the order of src/shell.html: ' + slotOrder.join(' '));

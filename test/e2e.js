@@ -92,6 +92,19 @@ const FULL_MODE = '(() => { const prev = Object.getOwnPropertyDescriptor(window,
 // is not about reading aloud runs with no speech in the browser instead: the same line, there from the start. The
 // read-aloud checks (4x) pass { speech: true } and bring their own mocked speechSynthesis (and the real wait, by the clock).
 const NO_SPEECH = '(() => { try { Object.defineProperty(window, "speechSynthesis", { configurable: true, get() { return undefined; } }); } catch (e) { /* as it is */ } })();';
+// The owner's "one way in" rule (docs/design-system.md, Buttons): a tab never shows two filled (primary) buttons in the
+// window at once. The page is scrolled from top to bottom in steps of half a window; at each stop, the filled buttons of
+// the tab that shows and that are in the window are counted. Returns the stops with two or more (empty: the rule holds).
+const twoFilled = (page) => page.evaluate(() => {
+  const out = [], H = window.innerHeight, total = document.documentElement.scrollHeight, y0 = window.scrollY;
+  for (let y = 0; y < total; y += Math.max(200, Math.floor(H / 2))) {
+    window.scrollTo(0, y);
+    const inView = Array.from(document.querySelectorAll('.view:not([hidden]) .btn--primary')).filter((b) => { const r = b.getBoundingClientRect(); return b.getClientRects().length > 0 && r.width > 0 && r.bottom > 0 && r.top < H; });
+    if (inView.length > 1) out.push(y + ': ' + inView.map((b) => b.id || b.className).join(' + '));
+  }
+  window.scrollTo(0, y0);
+  return out;
+});
 async function newPage(browser, opts) {
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, colorScheme: opts.dark ? 'dark' : 'light', deviceScaleFactor: opts.scale || 1,
     forcedColors: opts.forced ? 'active' : 'none', reducedMotion: opts.reduced ? 'reduce' : 'no-preference' });
@@ -205,8 +218,9 @@ function pathOnNewVisit(stuck) {
   return GMN.path(cat.ids, GMN.weights(MAPN), (id) => PGN.status(cat, prog, id, today), (id) => (stuck || []).indexOf(id) >= 0);
 }
 // What the first n lines show next to them: the row's status class, the icon (its first path), the
-// screen-reader label and the short note. The icons are the check mark and the "!" of src/app.js.
-const ICON_CHECK = 'M4 12.5l5 5L20 6.5', ICON_LOOK = 'M12 5v9';
+// screen-reader label and the short note. The icons are the check mark and the soft magnifier of src/look-icons.js.
+const LOOK_ICONS = require('../src/look-icons.js');
+const ICON_CHECK = LOOK_ICONS.svg('check').paths[0].d, ICON_LOOK = LOOK_ICONS.svg('look').paths[0].d;
 async function marks(page, n) {
   return page.evaluate((n) => Array.from({ length: n }, (_, i) => {
     const row = document.getElementById('row-' + i), mark = document.getElementById('mark-' + i);
@@ -3480,7 +3494,8 @@ async function usedShot(page, name) {
 }
 const usedCard = (page) => page.evaluate(() => {
   const el = document.getElementById('tree-strip'), line = el.querySelector('#us-line'), show = el.querySelector('#us-show');
-  const maps = Array.from(el.querySelectorAll('svg')).map((s) => ({ aria: s.getAttribute('aria-label'), role: s.getAttribute('role'), lit: Array.from(s.querySelectorAll('.is-lit')).map((d) => d.dataset.id), used: Array.from(s.querySelectorAll('.is-used')).map((d) => d.dataset.id + ':' + d.tagName) }));
+  // the maps are the pictures; the small line icons of the friendly look (src/look-icons.js, class "icon") are svg too
+  const maps = Array.from(el.querySelectorAll('svg:not(.icon)')).map((s) => ({ aria: s.getAttribute('aria-label'), role: s.getAttribute('role'), lit: Array.from(s.querySelectorAll('.is-lit')).map((d) => d.dataset.id), used: Array.from(s.querySelectorAll('.is-used')).map((d) => d.dataset.id + ':' + d.tagName) }));
   const r = el.getBoundingClientRect();
   return { role: el.getAttribute('role'), live: el.querySelectorAll('[role="status"], [aria-live]').length, text: el.textContent, maps, regions: Array.from(el.querySelectorAll('.us-map')).map((m) => m.dataset.unit),
     line: line ? line.textContent : '', btns: line ? Array.from(line.querySelectorAll('button')).map((b) => ({ id: b.dataset.id, label: b.getAttribute('aria-label'), main: b.classList.contains('us-skill--main'), icon: b.querySelector('[aria-hidden]').textContent, h: b.getBoundingClientRect().height })) : [],
@@ -4466,7 +4481,7 @@ async function reviewChecks(browser) {
       q1.input.label === 'Your final answer' && q1.input.described === 'rv-problem rv-how', JSON.stringify(q1));
     ok('review: no hint, no example, no coach and no pictures on the question: only the keys, "More keys", Check and "Stop for now"', v.buttons.every((b) => ['key', 'rv-keys-more', 'rv-check', 'rv-stop'].includes(b.id)) &&
       v.buttons.filter((b) => b.id !== 'key').map((b) => b.id).join() === 'rv-keys-more,rv-check,rv-stop' && !/hint|example|coach/i.test(v.text) && v.worked.length === 0 &&
-      await page.evaluate(() => !document.querySelector('#rv-box [data-fk], #rv-box svg, #rv-box .coach, #rv-box .exm')), JSON.stringify(v.buttons.filter((b) => b.id !== 'key')));
+      await page.evaluate(() => !document.querySelector('#rv-box [data-fk], #rv-box svg:not(.icon), #rv-box .coach, #rv-box .exm')), JSON.stringify(v.buttons.filter((b) => b.id !== 'key')));
     ok('review: nothing on the question gives its answer away (no worked line, no answer text)', !shown(v.text.replace(v.title, '')).includes(shown(answerOf(v.key))) || shown(answerOf(v.key)).length < 3, answerOf(v.key) + ' / ' + v.text);
     const how = await page.evaluate(() => ({ ink: getComputedStyle(document.getElementById('rv-how')).color, bg: getComputedStyle(document.getElementById('rv-box')).backgroundColor }));
     ok('review (light colors): "Work it out on paper. Then type your final answer." reads at 4.5 to 1 or better on the tinted box', contrast(how.ink, how.bg) >= 4.5, JSON.stringify(how) + ' ' + contrast(how.ink, how.bg).toFixed(2));
@@ -4761,7 +4776,7 @@ async function reviewChecks(browser) {
         move: css(row.querySelector('.rv-worked__move') || row, 'color'), refresh: css(rf, 'borderLeftColor'), next: css(nx, 'borderTopColor'), nextW: css(nx, 'borderTopWidth'), hl: probe('Highlight'), canvasText: probe('CanvasText'), buttonText: probe('ButtonText'), moving,
         words: rf.textContent };
     });
-    if (mode === 'dark') ok('review (dark): the card and the worked lines take the dark colors with light ink, readable (contrast 4.5 or more)', look.bg === 'rgb(23, 58, 54)' && look.rowBg === 'rgb(39, 35, 32)' && contrast(look.ink, look.bg) >= 4.5 && contrast(look.rowInk, look.rowBg) >= 4.5 && contrast(look.move, look.rowBg) >= 4.5, JSON.stringify(look));
+    if (mode === 'dark') ok('review (dark): the card and the worked lines take the dark colors with light ink, readable (contrast 4.5 or more) (since the friendly look the card is the dark --sheet and its rows the dark --desk)', look.bg === 'rgb(39, 35, 32)' && look.rowBg === 'rgb(28, 25, 22)' && contrast(look.ink, look.bg) >= 4.5 && contrast(look.rowInk, look.rowBg) >= 4.5 && contrast(look.move, look.rowBg) >= 4.5, JSON.stringify(look));
     else ok('review (forced colors): the card and the worked lines have the system text color as their border, "ready for a refresh" the highlight, the buttons a border; the state is in words', look.border === look.canvasText && look.rowBorder === look.canvasText && look.refresh === look.hl &&
       look.next === look.buttonText && parseFloat(look.nextW) >= 1 && look.words.includes(STR.en['rv-refresh']), JSON.stringify(look));
     ok('review (' + mode + ', reduced motion): nothing in the card moves', look.moving === 0, String(look.moving));
@@ -4955,10 +4970,11 @@ async function sessionChecks(browser) {
   const ss = (page) => page.evaluate(() => {
     const $ = (id) => document.getElementById(id), b = $('ss-box'), tt = $('ss-step-title'), a = document.activeElement, vis = (e) => !!e && e.getClientRects().length > 0, box = (e) => e.getBoundingClientRect();
     const sure = $('ss-sure'), tx = (id) => { const e = $(id); return e && vis(e) ? e.textContent : null; };
-    const btns = (root) => Array.from(root.querySelectorAll('button')).filter((x) => vis(x) && !x.classList.contains('gl-term') && !x.classList.contains('key')).map((x) => ({ id: x.id || x.className, words: x.textContent, h: Math.round(box(x).height), left: Math.round(box(x).left), right: Math.round(box(x).right),
+    const mark = (e) => { const i = e.querySelector('svg.icon'); return i ? (i.getAttribute('class').match(/icon--([a-z-]+)/) || [])[1] || null : null; };
+    const btns = (root) => Array.from(root.querySelectorAll('button')).filter((x) => vis(x) && !x.classList.contains('gl-term') && !x.classList.contains('key')).map((x) => ({ id: x.id || x.className, words: x.textContent, mark: mark(x), h: Math.round(box(x).height), left: Math.round(box(x).left), right: Math.round(box(x).right),
       primary: x.classList.contains('btn--primary'), pressed: x.getAttribute('aria-pressed'), label: x.getAttribute('aria-label') }));
     const stage = $('ss-stage'), line = $('ss-line');
-    return { hidden: b.hidden, mode: b.dataset.mode, label: b.getAttribute('aria-label'), line: Array.from(b.querySelectorAll('.ss-line__step')).map((x) => ({ id: x.dataset.step, state: x.dataset.state, text: x.textContent, cur: x.getAttribute('aria-current') })),
+    return { hidden: b.hidden, mode: b.dataset.mode, label: b.getAttribute('aria-label'), line: Array.from(b.querySelectorAll('.ss-line__step')).map((x) => ({ id: x.dataset.step, state: x.dataset.state, text: x.textContent, mark: mark(x), cur: x.getAttribute('aria-current') })),
       lineLabel: line ? line.getAttribute('aria-label') : null, title: tt ? tt.textContent : null, step: tt ? tt.dataset.step : null, key: tt ? tt.dataset.key || null : null, skill: tt ? tt.dataset.skill || null : null,
       entry: tx('ss-title'), note: tx('ss-note'), target: $('ss-note') ? $('ss-note').dataset.skill || null : null, notes: Array.from(b.querySelectorAll('#ss-head .ss-note')).map((x) => x.textContent), buttons: btns(b), focus: a ? a.id || a.tagName : null,
       workHidden: $('work').hidden, fbHidden: $('feedback').hidden, pickHidden: $('pick-panel').hidden,
@@ -5130,6 +5146,55 @@ async function sessionChecks(browser) {
     await D.ctx.close();
   }
 
+  // ---- A2. one filled button at a time (the friendly look): the tab's start button leads until she starts on the work;
+  // then "Check my work" does; a step with a filled button of its own (a check-up card, a review question, a Regents
+  // set, the drawer on the tree) leads while it shows. Never two filled buttons in the window, at 1280 px and at 390 px.
+  for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
+    const W = viewport.width + ' px';
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport });
+    const lookNow = () => page.evaluate(() => ({ check: document.getElementById('btn-check').className, start: (document.getElementById('ss-checkup') || document.getElementById('ss-start') || {}).className || '' }));
+    const states = [];
+    const at = async (what) => { const two = await twoFilled(page); states.push(what); ok('session, one way in (' + W + '): ' + what + ': never two filled buttons in the window', two.length === 0, two.join(' | ')); };
+    let f = await lookNow();
+    ok('session, one way in (' + W + '): nothing worked on yet: the check-up\'s start button is the Practice tab\'s one filled button, "Check my work" is outlined', /btn--primary/.test(f.start) && /btn--ghost/.test(f.check) && !/btn--primary/.test(f.check) && (await primaries(page, 'practice')).join() === 'ss-checkup', JSON.stringify(f));
+    await at('nothing worked on yet');
+    await page.fill('#line-0', '2x + 6 = 14');
+    f = await lookNow();
+    ok('session, one way in (' + W + '): a line typed: "Check my work" is the filled one, the start button outlined (the same words, still there)', /btn--primary/.test(f.check) && /btn--ghost/.test(f.start) && (await primaries(page, 'practice')).length === 0 && (await text(page, '#ss-checkup')).includes(STR.en['qc-start']), JSON.stringify(f));
+    await at('a line typed');
+    await page.click('#btn-check');
+    await at('after Check');
+    await page.click('#view-tab-tree');
+    await at('the world map');
+    await page.click('#qc-start');
+    await at('a check-up card');
+    await page.click('#qc-stop');
+    await page.waitForSelector('#qc-done');
+    await at('the check-up\'s done screen');
+    await page.click('#qc-close');
+    await at('the world map after the check-up');
+    await page.evaluate(() => { location.hash = '#skill-lin-two-step'; });
+    await page.waitForSelector('#te-panel:not([hidden]) #unl-offer');
+    const tr = await page.evaluate(() => ({ start: document.getElementById('ss-start-tree').className, unlock: document.getElementById('unl-offer').className }));
+    ok('session, one way in (' + W + '): the drawer\'s "Unlock with a quick check" is filled and "Start today\'s session" outlined while the drawer is open', /btn--primary/.test(tr.unlock) && /btn--ghost/.test(tr.start), JSON.stringify(tr));
+    await at('a locked skill in the drawer');
+    await page.evaluate(() => { location.hash = '#map'; });
+    await page.waitForFunction(() => /btn--primary/.test(document.getElementById('ss-start-tree').className));
+    ok('session, one way in (' + W + '): the drawer closed: "Start today\'s session" is the world map\'s filled button again', (await primaries(page, 'tree')).join() === 'ss-start-tree', (await primaries(page, 'tree')).join());
+    await page.click('#view-tab-practice');
+    await at('Practice with work on the sheet');
+    await page.click('#ss-start');
+    await page.waitForFunction(() => document.getElementById('ss-box').dataset.mode === 'run');
+    await at('a session step');
+    await page.click('#ss-stop');
+    await page.waitForSelector('#ss-keep-going');
+    f = await page.evaluate(() => document.getElementById('ss-keep-going').className);
+    ok('session, one way in (' + W + '): the session stopped for now: its "Keep going" leads again (she chose the session; her own work waits)', /btn--primary/.test(f), f);
+    await at('the session stopped for now');
+    ok('session, one way in (' + W + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
   // ---- B. the whole session by keyboard only: review due, a skill first seen today, the mixed problem, sure and right
   {
     const { page, ctx, errors } = await newPage(browser, {});
@@ -5151,7 +5216,7 @@ async function sessionChecks(browser) {
     await page.waitForSelector('#ss-stage #rv-answer');
     v = await ss(page);
     ok('session, keyboard: Enter on "Start today\'s session": the progress line names the five steps that will happen, Review first, no timer and no minutes', lineStr(v) === 'review:now learn:todo practice:todo exit:todo done:todo' && v.line[0].cur === 'step' &&
-      v.line.map((x) => x.text).join('|') === '●Review (you are here)|○Learn (coming up)|○Practice (coming up)|○One more on your own (coming up)|○Done (coming up)' && v.lineLabel === 'Today’s session, step 1 of 5: Review.' && !/minute|\d+:\d\d/i.test(v.line.map((x) => x.text).join(' ') + v.title), JSON.stringify(v.line) + v.lineLabel);
+      v.line.map((x) => x.text).join('|') === 'Review (you are here)|Learn (coming up)|Practice (coming up)|One more on your own (coming up)|Done (coming up)' && v.line.map((x) => x.mark).join() === 'current,pending,pending,pending,pending' && v.lineLabel === 'Today’s session, step 1 of 5: Review.' && !/minute|\d+:\d\d/i.test(v.line.map((x) => x.text).join(' ') + v.title), JSON.stringify(v.line) + v.lineLabel);
     const rv1 = await page.evaluate(() => { const b = document.getElementById('rv-box'), tt = document.getElementById('rv-title'); return { inStage: document.getElementById('ss-stage').contains(b), title: tt.textContent, key: tt.dataset.key, skill: tt.dataset.skill, focus: document.activeElement.id, stop: !!document.getElementById('rv-stop'), top: document.getElementById('rv-slot-top').hidden }; });
     ok('session, keyboard: the review is the first step, inside the session\'s box: "Question 1 of ' + SCFG.review + '" (the focus on it), on a skill done before; the stand-alone card is gone; the picker and the sheet are out of the way', rv1.inStage && rv1.title === 'Question 1 of ' + SCFG.review && rv1.focus === 'rv-title' &&
       rv1.skill !== TARGET && rv1.top && !rv1.stop && v.mode === 'run' && v.pickHidden && v.workHidden && v.fbHidden && v.step === 'review' && v.title === 'Review' && idOf(v.buttons.filter((b) => /^ss-/.test(b.id))) === 'ss-stop', JSON.stringify(rv1) + JSON.stringify(v.buttons.map((b) => b.id)));
@@ -5273,7 +5338,7 @@ async function sessionChecks(browser) {
     await focusId(page, 'ss-sure-not-very');
     await page.keyboard.press('Enter');
     v = await ss(page);
-    ok('session, keyboard: the pick is marked in words for a screen reader (aria-pressed) and with a filled mark, and the focus stays on it', v.sure.buttons.map((b) => b.pressed).join() === 'false,false,true' && v.sure.buttons[2].words.startsWith('●') && v.sure.buttons[0].words.startsWith('○') && v.focus === 'ss-sure-not-very', JSON.stringify(v.sure.buttons));
+    ok('session, keyboard: the pick is marked in words for a screen reader (aria-pressed) and with a filled mark, and the focus stays on it', v.sure.buttons.map((b) => b.pressed).join() === 'false,false,true' && v.sure.buttons[2].mark === 'current' && v.sure.buttons[0].mark === 'pending' && v.focus === 'ss-sure-not-very', JSON.stringify(v.sure.buttons));
     ok('session, last question: once she has picked, "First pick how sure you are…" is gone (it is not said again)', v.sure.note === null, String(v.sure.note));
     if (allButLast.length) {
       await focusId(page, 'btn-check');
@@ -5619,7 +5684,7 @@ async function sessionChecks(browser) {
       v.notes.join('|') === STR.es['ss-exit-intro'] + '|' + STR.es['ss-exit-nohelp'] && !v.help.example && !v.help.next, JSON.stringify(v.sure) + v.pageW);
     const look = await page.evaluate(() => { const css = (e, p) => getComputedStyle(e)[p], b = document.getElementById('ss-box'), s = document.getElementById('ss-sure'); return { bg: css(b, 'backgroundColor'), ink: css(document.getElementById('ss-step-title'), 'color'), note: css(b.querySelector('.ss-note'), 'color'),
       sureBg: css(s, 'backgroundColor'), ask: css(document.getElementById('ss-sure-ask'), 'color'), line: css(b.querySelector('.ss-line__step.is-done') || b.querySelector('.ss-line__step'), 'color') }; });
-    ok('session (dark): the session\'s box and the "How sure" box take the dark colors with light ink, readable (contrast 4.5 or more)', look.bg === 'rgb(23, 58, 54)' && look.sureBg === 'rgb(23, 58, 54)' && contrast(look.ink, look.bg) >= 4.5 && contrast(look.note, look.bg) >= 4.5 && contrast(look.ask, look.sureBg) >= 4.5 && contrast(look.line, look.bg) >= 4.5, JSON.stringify(look));
+    ok('session (dark): the session\'s box and the "How sure" box take the dark colors with light ink, readable (contrast 4.5 or more) (since the friendly look the box is the dark --sheet, "How sure" the dark --desk)', look.bg === 'rgb(39, 35, 32)' && look.sureBg === 'rgb(28, 25, 22)' && contrast(look.ink, look.bg) >= 4.5 && contrast(look.note, look.bg) >= 4.5 && contrast(look.ask, look.sureBg) >= 4.5 && contrast(look.line, look.bg) >= 4.5, JSON.stringify(look));
     await page.screenshot({ path: path.join(SHOTS, 'session-es-320-dark.png'), fullPage: true });
     const pe = byId[v.key];
     await page.click('#ss-sure-very');
@@ -5667,10 +5732,10 @@ async function sessionChecks(browser) {
       const probe = (c) => { const x = document.createElement('span'); x.style.color = c; document.body.appendChild(x); const out = getComputedStyle(x).color; x.remove(); return out; };
       const moving = Array.from(b.querySelectorAll('*')).concat(Array.from(s.querySelectorAll('*')), [b, s]).filter((e) => css(e, 'animationName') !== 'none' || parseFloat(css(e, 'transitionDuration')) > 0).length;
       return { border: css(b, 'borderTopColor'), sure: css(s, 'borderTopColor'), picked: css(picked, 'borderTopColor'), pickedW: parseFloat(css(picked, 'borderTopWidth')), otherW: parseFloat(css(other, 'borderTopWidth')), stop: css(stop, 'borderTopColor'), stopW: parseFloat(css(stop, 'borderTopWidth')),
-        hl: probe('Highlight'), canvasText: probe('CanvasText'), buttonText: probe('ButtonText'), pressed: picked.getAttribute('aria-pressed'), mark: picked.textContent.charAt(0), moving: moving };
+        hl: probe('Highlight'), canvasText: probe('CanvasText'), buttonText: probe('ButtonText'), pressed: picked.getAttribute('aria-pressed'), mark: (picked.querySelector('svg.icon') || { getAttribute() { return ''; } }).getAttribute('class'), markStroke: picked.querySelector('svg.icon') ? css(picked.querySelector('svg.icon'), 'stroke') : null, moving: moving };
     });
     ok('session (forced colors): the session\'s box and the "How sure" box have the system text color as their border, the buttons a border, and the pick a thicker highlight border as well as its filled mark and aria-pressed', look.border === look.canvasText && look.sure === look.canvasText && look.stop === look.buttonText && look.stopW >= 1 &&
-      look.picked === look.hl && look.pickedW > look.otherW && look.pressed === 'true' && look.mark === '●', JSON.stringify(look));
+      look.picked === look.hl && look.pickedW > look.otherW && look.pressed === 'true' && /icon--current/.test(look.mark) && look.markStroke !== 'none', JSON.stringify(look));
     ok('session (reduced motion): nothing in the session\'s boxes moves', look.moving === 0, String(look.moving));
     // a like-terms slip on the first Check: the picture card and the hint button are back
     // (a sign flipped in the last line: the first such slip the picture cards' own rules, src/explore.js forMistake, give a card for)
@@ -6184,7 +6249,7 @@ async function regentsChecks(browser) {
     const am8 = RGN.message(c8, { when: 'after' });
     ok('regents end: shown work that earned part of its credits says how it would likely be read: "' + fill('en', am8.key, am8.params) + '"', E.earned.some((t) => t.includes(fill('en', 'rg-end-item-n', { n: 8 })) && t.includes(fill('en', am8.key, am8.params))) && /^This would likely earn \d of \d credits/.test(fill('en', am8.key, am8.params)), JSON.stringify(E.earned));
     // (skeptic review) the row said the credits twice and ran two sentences together: "Question 8: 1 of 2 credits This would likely earn 1 of 2 credits: ..."
-    ok('regents end: that row says its credits once, in one sentence: "' + fill('en', 'rg-end-item-n', { n: 8 }) + ' ' + fill('en', am8.key, am8.params) + '"', E.earned.some((t) => t.replace(/^\S+\s/, '') === fill('en', 'rg-end-item-n', { n: 8 }) + ' ' + fill('en', am8.key, am8.params) && (t.match(/\d of \d credits/g) || []).length === 1) && E.earned.every((t) => (t.match(/\d of \d credits/g) || []).length === 1), JSON.stringify(E.earned));
+    ok('regents end: that row says its credits once, in one sentence: "' + fill('en', 'rg-end-item-n', { n: 8 }) + ' ' + fill('en', am8.key, am8.params) + '"', E.earned.some((t) => t.trim() === fill('en', 'rg-end-item-n', { n: 8 }) + ' ' + fill('en', am8.key, am8.params) && (t.match(/\d of \d credits/g) || []).length === 1) && E.earned.every((t) => (t.match(/\d of \d credits/g) || []).length === 1), JSON.stringify(E.earned));
     ok('regents end: then the skills to practice ("' + STR.en['rg-end-practice-h'] + '"): the skills behind the missed credits, each a button at least 44 px tall that says where it goes', E.practiceH === STR.en['rg-end-practice-h'] && E.practice.map((p) => p.id).join() === X.practice.join() && X.practice.length >= 1 && E.practice.every((p) => p.words.includes(SK(p.id)) && p.label === fill('en', 'rg-end-go', { skill: SK(p.id) }) && p.h >= 44), JSON.stringify([E.practice, X.practice]));
     const creditsLine = fill('en', 'rg-end-credits', { earned: X.total.earned, of: X.total.of, one: 1, outOf: 3 });
     ok('regents end: then the sentences: "' + creditsLine + '" and "' + STR.en['rg-end-partial'] + '"', E.lines[0] === creditsLine && E.lines[1] === STR.en['rg-end-partial'] && /^You earned \d+ of 20 credits\. On recent Regents, about 1 in 3 credits was enough to pass\.$/.test(creditsLine) && STR.en['rg-end-partial'] === 'Partial work earns credits too. Write what you can on every part.', JSON.stringify(E.lines));
@@ -6291,7 +6356,7 @@ async function regentsChecks(browser) {
     await page.click('#rg-next');
     let E = await end(page);
     const am = RGN.message(S3.credit, { when: 'after' });
-    ok('regents four credits: looking back, the end screen says "This would likely earn 3 of 4 credits: line ' + S3.credit.line + ' has one slip."', E.earned.length === 1 && E.earned[0].replace(/^\S+\s/, '') === fill('en', 'rg-end-item-n', { n: 1 }) + ' This would likely earn 3 of 4 credits: line ' + S3.credit.line + ' has one slip.' && am.key === 'rg-after-one', JSON.stringify(E.earned));
+    ok('regents four credits: looking back, the end screen says "This would likely earn 3 of 4 credits: line ' + S3.credit.line + ' has one slip."', E.earned.length === 1 && E.earned[0].trim() === fill('en', 'rg-end-item-n', { n: 1 }) + ' This would likely earn 3 of 4 credits: line ' + S3.credit.line + ' has one slip.' && am.key === 'rg-after-one', JSON.stringify(E.earned));
     ok('regents four credits: no page errors', P.errors.length === 0, P.errors.join(' | '));
     await P.ctx.close();
   }
@@ -6611,8 +6676,8 @@ async function regentsChecks(browser) {
       if (mode.reduced) ok('regents, reduced motion: nothing in the panel moves (no animation, no transition)', look.moving === 0, String(look.moving));
       await page.click('#rg-next');
       await typeLines(page, items[1].solution);
-      const cred = await page.evaluate(() => { const cs = (el) => getComputedStyle(el), m = document.getElementById('rg-credit-msg'), box = document.getElementById('rg-credit'); return { fg: cs(m).color, bg: cs(box).backgroundColor, border: cs(box).borderTopWidth + ' ' + cs(box).borderTopStyle, icon: (m.querySelector('.rg-credit__icon') || {}).textContent, words: m.textContent }; });
-      if (mode.forced) ok('regents, forced colors: the credit sentence keeps its border, its mark and its words', /^[1-9].* solid$/.test(cred.border) && cred.icon === '✓' && cred.words.includes(fill('en', 'rg-msg-full', { of: 2 })), JSON.stringify(cred));
+      const cred = await page.evaluate(() => { const cs = (el) => getComputedStyle(el), m = document.getElementById('rg-credit-msg'), box = document.getElementById('rg-credit'); return { fg: cs(m).color, bg: cs(box).backgroundColor, border: cs(box).borderTopWidth + ' ' + cs(box).borderTopStyle, icon: ((m.querySelector('.rg-credit__icon svg') || { getAttribute() { return ''; } }).getAttribute('class').match(/icon--([a-z-]+)/) || [])[1] || null, words: m.textContent }; });
+      if (mode.forced) ok('regents, forced colors: the credit sentence keeps its border, its mark and its words', /^[1-9].* solid$/.test(cred.border) && cred.icon === 'check' && cred.words.includes(fill('en', 'rg-msg-full', { of: 2 })), JSON.stringify(cred));
       else ok('regents, ' + mode.name + ': the credit sentence is readable (contrast at least 4.5 to 1)', contrast(cred.fg, cred.bg) >= 4.5, JSON.stringify(cred));
       if (!mode.reduced) await page.screenshot({ path: path.join(SHOTS, 'regents-' + mode.name.replace(/\s+/g, '-') + '.png'), fullPage: true });
       ok('regents, ' + mode.name + ': no page errors', M.errors.length === 0, M.errors.join(' | '));
@@ -8813,7 +8878,7 @@ async function fixes2026Look(browser) {
     const name = 'fix 11-11 (' + o.vp.width + 'x' + o.vp.height + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
     const v = JSON.stringify({ sheet, rocket, climb });
     if (sheet.phone) ok(name + ': on a phone the hint\'s tag and source, the line numbers, the chips and the rocket\'s next lines are at least 13.6 px (numbers 15.2 px, fitting their gutter)', sheet.tag >= 13.6 && sheet.src >= 13.6 && sheet.num >= 15.2 && sheet.numFits && sheet.chip >= 14.4 && rocket >= 14.4 && !sheet.sideways, v);
-    else ok(name + ': wider than a phone those words keep their size', sheet.tag === 12 && sheet.num === 13.6 && sheet.chip === 13.6 && !sheet.sideways, v);
+    else ok(name + ': wider than a phone those words keep their size (since the friendly look the line numbers and the chips are --step--1, 14 px)', sheet.tag === 12 && sheet.num === 14 && sheet.chip === 14 && !sheet.sideways, v);
     if (climb.oneCol) ok(name + ': the one-column climb gives each skill\'s name 16 px and its status at least 14.4 px, nothing spilling out', climb.n > 5 && climb.name >= 16 && climb.status >= 14.4 && climb.over === 0 && !climb.sideways, v);
     else ok(name + ': a climb of several columns keeps its size and spills nothing', climb.n > 5 && climb.name < 16 && climb.over === 0 && !climb.sideways, v);
     ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
@@ -9124,7 +9189,7 @@ async function fixes2026Look(browser) {
     }));
     ok('11-7 marks' + (lang ? ' (es)' : '') + ': the streak, a ready mission (list and map card) and the rocket\'s "you are here" are not the tree\'s ▲',
       !/▲/.test(tri.streak) && !/▲/.test(tri.mission) && !/▲/.test(tri.card) && tri.here === 'circle' && tri.others.length === 0, JSON.stringify(tri));
-    ok('11-7 marks' + (lang ? ' (es)' : '') + ': the "Skill tree" tab keeps its ▲', await page.$eval('#view-tab-tree', (b) => b.textContent.includes('▲')));
+    ok('11-7 marks' + (lang ? ' (es)' : '') + ': the "Skill tree" tab keeps the tree\'s mark (since the friendly look, the tree icon of src/look-icons.js in place of ▲)', await page.$eval('#view-tab-tree', (b) => !!b.querySelector('.view-tab__icon svg.icon--tree') && !/▲/.test(b.textContent)));
     await ctx.close();
   }
   // 11-8: the rocket's sentences sit in a column wide enough to read (left-aligned, two or three lines each), not a narrow tower
@@ -14837,7 +14902,7 @@ let browser;
       await treeShow(page, 'lin-ineq-compound');
       const climb = await page.evaluate(() => ({ skill: document.querySelector('.tree-node[data-id="lin-distribute"] .tree-node__name').textContent, bonus: document.querySelector('.tree-node[data-id="lin-ineq-compound"]').textContent,
         back: document.querySelector('[data-key="nav-map"]').textContent, chip: (document.querySelector('.te-chip') || {}).textContent, status: document.querySelector('.tree-node[data-id="lin-distribute"] .tree-node__status').textContent }));
-      ok('skill tree, Spanish: a climb in Spanish: skill names (T6), "Extra", the chips, the states, "Mapa del mundo"', climb.skill === ES_SKILLS['lin-distribute'].name && climb.bonus.includes('Extra') && climb.back === '← Mapa del mundo' &&
+      ok('skill tree, Spanish: a climb in Spanish: skill names (T6), "Extra", the chips, the states, "Mapa del mundo" (its arrow a line icon since the friendly look)', climb.skill === ES_SKILLS['lin-distribute'].name && climb.bonus.includes('Extra') && climb.back === 'Mapa del mundo' &&
         /Necesita:/.test(climb.chip) && /Cerrada/.test(climb.status), JSON.stringify(climb));
       await treeOpen(page, 'lin-distribute');
       ok('skill tree, Spanish: the drawer all in Spanish: the skill\'s name and description (T6)', await page.evaluate((w) => {
@@ -14920,7 +14985,9 @@ let browser;
         await treeShow(page, Object.keys(SKILL_UNIT).find((id) => SKILL_UNIT[id] === u));
         words = words && await page.evaluate(() => Array.from(document.querySelectorAll('#tree-explorer .tree-node')).every((b) => {
           const st = b.querySelector('.tree-node__status');
-          return st && b.querySelector('.te-skill__icon').textContent.trim().length > 0 && st.textContent.trim().length > 2 && b.getAttribute('aria-label').includes(st.textContent.replace(/^\s*\S+\s*/, '').trim());
+          // (since the friendly look the state's icon is a line icon of src/look-icons.js, drawn beside the words)
+          const ic = b.querySelector('.te-skill__icon');
+          return st && !!ic && /\bicon--/.test(ic.getAttribute('class') || '') && st.textContent.trim().length > 2 && b.getAttribute('aria-label').includes(st.textContent.trim());
         }));
       }
       const by = (x) => Object.keys(startAll).filter((id) => startAll[id] === x).sort();
@@ -14991,9 +15058,9 @@ let browser;
       // (with the pool, "standard form" also waits on the integer skills, so it stays locked; the done skill leaves its needs)
       await treeOpen(page, 'expr-poly-standard-form');
       const needsNow = await text(page, '#tree-details');
-      const missingBlock = (needsNow.match(/It opens when these skills are done:((?:→ [^→]*)+)/) || [])[1] || '';
-      // the list ends at the next heading (which ends with a colon): the "Needs" list after it names every prerequisite
-      const missingNames = missingBlock.split('Needs first')[0].split('→').map((x) => x.split('·')[0].trim()).filter(Boolean);
+      // the skills still missing: the rows under "It opens when these skills are done:" in the skill's state box (each row's
+      // arrow is a line icon since the friendly look: the name is the row's first words, before its state)
+      const missingNames = /It opens when these skills are done:/.test(needsNow) ? await page.$$eval('#tree-details .tree-status .tree-go', (bs) => bs.map((b) => b.textContent.split('·')[0].trim())) : [];
       ok('tree progress: finishing a skill takes it off the missing list of the skills over it', (missingNames.length > 0 && !missingNames.includes(NAME('found-combine-like-terms'))) || (await statusOf(page, 'expr-poly-standard-form')).startsWith('open|'), JSON.stringify(missingNames));
       // working on it: a flagged line (the tutor opens "Distribute a positive number" first: with the pool it waits on skills under it)
       await page.click('#view-tab-tree');
@@ -16049,7 +16116,7 @@ let browser;
 
   // ------------------------------------------------ P2-2. "Which move comes first?" (Algebra 1 plan, part 2, item 2)
   // The topic tab is locked at the start and shows the rule; one solve of lin-combine-first and one of lin-vars-both-sides
-  // open it; the sort by keyboard only (feedback words, the ✓/○ status beside each equation, the reason); mixed practice
+  // open it; the sort by keyboard only (feedback words, the status beside each equation: a check icon or an empty ring, and its words, the reason); mixed practice
   // with the move picked before line 1 by keyboard, the sheet closed until then, the solve counted clean on the tree; the
   // box on the lin-distribute node; Spanish; 320 px with no sideways scroll; forced colors; nothing stored or sent.
   {
@@ -16104,8 +16171,8 @@ let browser;
         ready: !!document.getElementById('which-ready'), work: document.getElementById('work').hidden }));
       ok('which, open: the intro, ten equations as legends, three labelled radios each, "no pick yet" beside each, no sheet yet',
         open.intro === 'Before you solve, pick the first move for each equation. You can change your pick after you see the reason.' && open.items === 10 && open.radios === 30 &&
-        open.legends[0] === 'Equation 1: Solve 3x + 5x + 4 = 20○no pick yet' && open.legends[9].startsWith('Equation 10: Solve 2x + 6 + 4x = 30') &&
-        open.labels.join('|') === 'Distribute first|Combine like terms first, on one side|Same thing to both sides first' && open.st.every((s) => s === '○no pick yet') && !open.ready && open.work, JSON.stringify(open));
+        open.legends[0] === 'Equation 1: Solve 3x + 5x + 4 = 20no pick yet' && open.legends[9].startsWith('Equation 10: Solve 2x + 6 + 4x = 30') &&
+        open.labels.join('|') === 'Distribute first|Combine like terms first, on one side|Same thing to both sides first' && open.st.every((s) => s === 'no pick yet') && !open.ready && open.work, JSON.stringify(open));
       // the sort by keyboard only: Tab to the first equation's radios, the arrow keys pick a bin
       await page.focus('#tab-which');
       ok('which, keyboard: Tab reaches the first equation\'s first radio', await tabUntil(page, () => document.activeElement.id === 'wm-S1-distribute'));
@@ -16114,7 +16181,7 @@ let browser;
       const s1 = await page.evaluate(() => ({ focus: document.activeElement.id, checked: document.querySelector('#wm-item-S1 input:checked').value, fb: document.getElementById('wm-fb-S1').textContent,
         st: document.querySelector('#wm-item-S1 .which-item__st').textContent, verdict: document.getElementById('wm-item-S1').getAttribute('data-verdict'), q: document.getElementById('wm-rq-S1').textContent, status: document.getElementById('path-status').textContent.trim() }));
       ok('which, S1 combine by arrow key: focus stays, "Your pick works…", ✓ works, the reason question', s1.focus === 'wm-S1-combine' && s1.checked === 'combine' && s1.fb === 'Your pick works, and it leaves the fewest terms to carry.' &&
-        s1.st === '✓works' && s1.verdict === 'recommended' && s1.q === 'Does this move only rewrite one side, or does it take something new off both sides?' && s1.status === s1.fb, JSON.stringify(s1));
+        s1.st === 'works' && s1.verdict === 'recommended' && s1.q === 'Does this move only rewrite one side, or does it take something new off both sides?' && s1.status === s1.fb, JSON.stringify(s1));
       ok('which, keyboard: Tab reaches the reason', await tabUntil(page, () => document.activeElement.id === 'wmr-S1-rewrite'));
       await page.keyboard.press('Space');
       await page.waitForSelector('#wm-rfb-S1');
@@ -16124,13 +16191,13 @@ let browser;
       await page.keyboard.press('ArrowRight');
       await page.waitForFunction(() => document.getElementById('wm-item-S1').getAttribute('data-verdict') === 'legal');
       const s1b = await page.evaluate(() => ({ fb: document.getElementById('wm-fb-S1').textContent, st: document.querySelector('#wm-item-S1 .which-item__st').textContent, rfb: !!document.getElementById('wm-rfb-S1') }));
-      ok('which, S1 changed to both sides: allowed, with the nudge, still ✓, the reason asked again', s1b.fb === 'That move is allowed, and it is not the one with the fewest terms. Look for two terms of the same kind on one side.' && s1b.st === '✓works' && !s1b.rfb, JSON.stringify(s1b));
+      ok('which, S1 changed to both sides: allowed, with the nudge, still ✓, the reason asked again', s1b.fb === 'That move is allowed, and it is not the one with the fewest terms. Look for two terms of the same kind on one side.' && s1b.st === 'works' && !s1b.rfb, JSON.stringify(s1b));
       // S2 picked as combine: not a first move here, ○
       await page.focus('#wm-S2-distribute');
       await page.keyboard.press('ArrowRight');
       await page.waitForSelector('#wm-fb-S2');
       const s2 = await page.evaluate(() => ({ fb: document.getElementById('wm-fb-S2').textContent, st: document.querySelector('#wm-item-S2 .which-item__st').textContent, cls: document.getElementById('wm-fb-S2').className }));
-      ok('which, S2 combine: "no two terms of the same kind…", ○ not a first move here', s2.fb === 'There are no two terms of the same kind on one side here. Which move changes both sides the same way?' && s2.st === '○not a first move here' && /is-not/.test(s2.cls), JSON.stringify(s2));
+      ok('which, S2 combine: "no two terms of the same kind…", ○ not a first move here', s2.fb === 'There are no two terms of the same kind on one side here. Which move changes both sides the same way?' && s2.st === 'not a first move here' && /is-not/.test(s2.cls), JSON.stringify(s2));
       // S3 by both sides (allowed): the nudge names the parentheses; then the rest by the recommended bin, keyboard only
       await page.focus('#wm-S3-distribute');
       await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
@@ -16217,7 +16284,7 @@ let browser;
         st: document.querySelector('#wm-item-S2 .which-item__st').textContent, q: document.getElementById('wm-rq-S2').textContent, lang: document.documentElement.lang }));
       ok('which, Spanish: the intro, the bins, the feedback, the status and the reason question', es.intro === 'Antes de resolver, elige el primer movimiento para cada ecuación. Puedes cambiar tu elección después de ver la razón.' &&
         es.labels.join('|') === 'Distribuir primero|Juntar términos semejantes primero, en un lado|Lo mismo en los dos lados primero' && es.fb === 'Aquí no hay dos términos del mismo tipo en un lado. ¿Qué movimiento cambia los dos lados de la misma manera?' &&
-        es.st === '○aquí no es un primer movimiento' && es.q === '¿Este movimiento solo reescribe un lado, o quita algo nuevo en los dos lados?' && es.lang === 'es', JSON.stringify(es));
+        es.st === 'aquí no es un primer movimiento' && es.q === '¿Este movimiento solo reescribe un lado, o quita algo nuevo en los dos lados?' && es.lang === 'es', JSON.stringify(es));
       ok('which, Spanish: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
@@ -16323,7 +16390,7 @@ let browser;
         return { active: matchMedia('(forced-colors: active)').matches, border: cs.borderTopWidth + ' ' + cs.borderTopStyle, icoBorder: ico.borderTopWidth + ' ' + ico.borderTopStyle, st: st.textContent, fb: document.getElementById('wm-fb-S1').offsetHeight > 0,
           fbBorder: getComputedStyle(document.getElementById('wm-fb-S1')).borderLeftWidth };
       });
-      ok('which, forced colors: the picked choice has a 2 px edge, the status icon its ring, the feedback its bar, and the words show', fc.active && fc.border === '2px solid' && fc.icoBorder === '2px solid' && fc.st === '✓works' && fc.fb && fc.fbBorder === '4px', JSON.stringify(fc));
+      ok('which, forced colors: the picked choice has a 2 px edge, the status icon its ring, the feedback its bar, and the words show', fc.active && fc.border === '2px solid' && fc.icoBorder === '2px solid' && fc.st === 'works' && fc.fb && fc.fbBorder === '4px', JSON.stringify(fc));
       ok('which, forced colors: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }

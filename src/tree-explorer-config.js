@@ -94,12 +94,13 @@
 
     // Student states: the words and icons shown with each (never color alone)
     states: {
-      done: { label: 'Done', icon: '✓' },
-      refresh: { label: 'Ready for a refresh', icon: '↻' },
-      open: { label: 'Open', icon: '○' },
-      working: { label: 'In progress', icon: '…' },
-      locked: { label: 'Locked', icon: '🔒︎' },
-      soon: { label: 'Coming soon', icon: '◌' }
+      // icon: the mark on the audit page; svg: the line icon of the friendly look (src/look-icons.js) on the student page
+      done: { label: 'Done', icon: '✓', svg: 'check' },
+      refresh: { label: 'Ready for a refresh', icon: '↻', svg: 'refresh' },
+      open: { label: 'Open', icon: '○', svg: 'unlock' },
+      working: { label: 'In progress', icon: '…', svg: 'practice' },
+      locked: { label: 'Locked', icon: '🔒︎', svg: 'lock' },
+      soon: { label: 'Coming soon', icon: '◌', svg: 'pending' }
     }
   };
 }));

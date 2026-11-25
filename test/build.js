@@ -86,7 +86,7 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
     shell.indexOf('/*@@BOOT@@*/') < shell.indexOf(mathTag) && shell.indexOf(mathTag) < shell.indexOf('/*@@ENGINE@@*/'), 'shell: the start script first, then math.js, then the modules, the page logic last, then the start', slots);
   const EXPECT_ORDER = ['engine.js', 'problems.js', 'strings.js', 'skills (built from the skill map)', 'tree-config.js', 'progress.js', 'diagnostic.js', 'unlock.js', 'savecode.js', 'game.js', 'tree-explorer-config.js',
     'tree-explorer.js', 'steps-config.js', 'steps.js', 'session.js', 'speak.js', 'glossary.js', 'pictures-config.js', 'pictures.js', 'visuals.js', 'examples.js', 'explore.js', 'fading.js', 'clicked.js', 'which.js',
-    'find.js', 'review.js', 'regents.js', 'app.js'];
+    'find.js', 'review.js', 'regents.js', 'look-icons.js', 'look-art.js', 'sound.js', 'app.js'];
   for (const f of ['dist/standalone.html', 'dist/algebra-step-checker.html']) {
     if (!ok(fs.existsSync(path.join(ROOT, f)), f + ' is built (run npm run build first)')) continue;
     const html = read(f);
@@ -144,7 +144,7 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
   // the ES5 modules (CLAUDE.md's list) call no built-in that came after ES5 (Number.isInteger, Object.assign, .includes(),
   // ...). src/engine.js is left out: it has its own (Number.isInteger, Math.hypot), for the engine's reviewer.
   const ES5_MODULES = ['problems', 'pictures', 'pictures-config', 'explore', 'fading', 'clicked', 'tree-config', 'tree-explorer', 'tree-explorer-config', 'progress', 'diagnostic', 'savecode',
-    'game', 'steps', 'steps-config', 'visuals', 'examples', 'find', 'speak', 'glossary', 'review', 'session', 'regents', 'boot'];
+    'game', 'steps', 'steps-config', 'visuals', 'examples', 'find', 'speak', 'glossary', 'review', 'session', 'regents', 'look-icons', 'look-art', 'sound', 'boot'];
   const LATER = /\bNumber\.(?:isInteger|isFinite|isNaN|isSafeInteger|EPSILON|parseFloat|parseInt)\b|\bObject\.(?:assign|entries|values|fromEntries)\b|\bArray\.(?:from|of)\b|\.(?:includes|startsWith|endsWith|padStart|padEnd|repeat|find|findIndex)\(|\bMath\.(?:hypot|sign|trunc|log10|log2|cbrt)\b/;
   const laterUses = ES5_MODULES.filter((n) => LATER.test(read('src/' + n + '.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')));
   ok(laterUses.length === 0, 'the ES5 modules call no built-in added after ES5', laterUses);

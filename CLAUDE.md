@@ -426,6 +426,17 @@ this one describes the layout at more length, file by file. If they disagree, th
   `E2E_ONLY=speak`, with a mocked `speechSynthesis`: headless Chromium has no voices; every other browser check runs
   with no speech in the browser, `NO_SPEECH` in `newPage`, so the "needs a voice" line is there from the start and
   never appears in the middle of a check).
+- `src/look-icons.js` – the friendly look's one line-icon set (`window.StepCheckIcons`: `names()`, `svg(name)` as plain
+  data, `draw(name, doc)`): 24 px grid, 2 px round stroke in `currentColor`, always `aria-hidden` beside words. The
+  page's `icon()` and the main tabs' icons (`{{icon:name}}` in `src/shell.html`, filled in by `build.js`) draw from it.
+  UMD, plain ES5, no DOM at load. Tested by `test/look-pieces.js`.
+- `src/look-art.js` – the small decorative pictures (`window.StepCheckArt`: stars, plane, notebook, burst, sparkle) as
+  plain data and `draw()`: no faces, no digits or words, colors from the page's tokens, `aria-hidden`, at most one per
+  screen (`docs/design-system.md`). UMD, plain ES5. Tested by `test/look-pieces.js`.
+- `src/sound.js` – soft sounds made with Web Audio oscillators (`window.StepCheckSound.create()`: cues `solve`, `skill`,
+  `tick`, never one for a mistake; nothing before the first press, muted, class-off, while Read aloud speaks or the page
+  is hidden). On the page, not yet played (step 4 and 5 of the friendly look). UMD, plain ES5, no files, storage or
+  network. Tested by `test/look-pieces.js`.
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
   (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
   tests it with the API mocked. Also serves `/teacher` and the `/api/class` routes. Since Part 4 of the six
@@ -1013,7 +1024,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
-  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js`, `src/glossary.js`, `src/review.js`, `src/session.js`, `src/regents.js` and `src/boot.js` stay plain ES5 (`var`, `function`).
+  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js`, `src/glossary.js`, `src/review.js`, `src/session.js`, `src/regents.js`, `src/look-icons.js`, `src/look-art.js`, `src/sound.js` and `src/boot.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.

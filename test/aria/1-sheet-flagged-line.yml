@@ -12,19 +12,19 @@
       - textbox "Step 1":
         - /placeholder: Your first step, like 5x + 2 = 17
         - text: 2x + 4 = 20
-      - button "Delete step 1": ×
+      - button "Delete step 1"
     - listitem:
       - text: Not checked yet
       - textbox "Step 2":
         - /placeholder: ""
         - text: 2x = 16
-      - button "Delete step 2": ×
+      - button "Delete step 2"
     - listitem:
       - text: Not checked yet
       - textbox "Step 3":
         - /placeholder: Next step
         - text: x = 8
-      - button "Delete step 3": ×
+      - button "Delete step 3"
   - button "+ Add a line"
   - group "Insert a math symbol":
     - button "Insert x": x

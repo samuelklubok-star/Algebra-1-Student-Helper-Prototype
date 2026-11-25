@@ -391,13 +391,61 @@ Under `prefers-reduced-motion: reduce` every duration is `0ms` and every animati
 
 ### Buttons
 
-- **Primary**: a filled pill, `--pen` with `--pen-ink` text, bold, at least 44 px tall. At most one primary button visible
-  per tab (the one thing to do next: "Check my work", "Next problem").
+- **Primary**: a filled pill, `--pen` with `--pen-ink` text, bold, at least 44 px tall. A tab never shows two primary
+  buttons at once (the owner's "one way in" rule): the one filled button is the one thing to do next. How each tab
+  decides (`checkLook` and `treeLook` in `src/app.js`; the words, place and job of a button never change, only whether
+  it is filled or outlined):
+  - **Practice, nothing worked on yet**: the start button of "Today's session" or the check-up at the top of the tab is
+    the filled one, and "Check my work" is outlined.
+  - **Practice, once the student starts on the work** (a key or a tap in the problem picker, on the sheet, in the
+    feedback box or in a Regents set, outside a running session; remembered for the visit, in memory only): the start
+    button turns outlined and "Check my work" is the filled one. Why this and not the other way round: the start button
+    is the way in for someone who has not begun; once there is work on the sheet, checking it is what comes next, and
+    the start button stays where it was, with the same words, one tap away.
+  - **Practice, a step with a filled button of its own** (the warm-up, a picture helper's action, "Find the mistake",
+    "Which move", "Like terms practice", a running session step, the "Quick review" card, a Regents set's end screen):
+    that step's button is the filled one; the start button and Check are outlined until the step is over. A running
+    session owns the page: when it is stopped, its "Keep going" leads again until the student turns to her own work.
+  - **Skill tree**: the tab's start button ("Start the quick check-up", "Start today's session", "Practice this skill"
+    under the path) is the filled one; while the drawer shows a filled button ("Practice this skill", "Unlock with a
+    quick check") the tab's other filled buttons are outlined until the drawer closes. "Try the launch" (missions) and
+    "Regents practice" are always outlined.
+  - The browser tests check it (`twoFilled` in `test/e2e.js`): at 1280 px and 390 px, through the main states of both
+    tabs, the page is scrolled from top to bottom and no stop shows two filled buttons in the window.
 - **Secondary**: an outlined pill, transparent with a `--rule-strong` border and `--ink` text; hover darkens the border.
 - **Quiet**: a text button, no border, `--ink-2` text, `--pen-soft` behind it on hover.
 - Every button has words (visible text; an icon-only button where space is short gets an `aria-label`), a
   `--focus` ring, and a pressed state (a slight darkening; a 1 px nudge only when motion is allowed). Disabled buttons are
   faded and say why nearby in words.
+
+### Cards on the tree tab and the screens around it
+
+- **A card the student works through** (the check-up's cards and done screen, the unlock check, the region check, the
+  "Quick review", "Today's session"): `--sheet`, a 1 px `--rule` edge, `--radius`, `--shadow-1`, and a 4 px `--pen` edge
+  along its top (the same top edge the region cards and climbs have in their region's color). Its heading is
+  `--font-heading` 800 at `--step-1`. Inside a running session, the step it holds (the review, the worked example) loses
+  its own card edge, so cards never stack. Regents practice is the page's panel with the same pen top edge.
+- **A card that shows** (the rocket and the stats, today's quest, the missions, the toolbox, the save code, the skill's
+  panel in the drawer): `--sheet`, a 1 px `--rule` edge, `--radius`, `--shadow-1`; a heading with its icon on a soft round
+  `--pen-soft` badge.
+- **Soft notes inside a card** sit on the desk (`--desk`) or a soft tint with a 4 px edge on the left: the check-up's
+  "For example" (a sunny `--mark` edge), "Your starting point" (`--mark-soft`, a map pin), "Ready for a refresh"
+  (`--mark-soft`), the "How sure are you?" box (`--desk`, a pen edge), the skill's state in the drawer (its state's soft
+  color: `--pen-soft` open or working, `--ok-soft` done, `--neutral-soft` locked), the worked lines of a review.
+- **Steps and states as pills**: the session's progress line is one soft pill per step (done: `--ok-soft` and a check,
+  now: `--pen-soft`, a 2 px pen edge, bold words and a filled ring, coming up: an empty ring); the tree's key is one pill
+  per state, its icon on a round badge of the state's color; XP, the streak and the freeze days are soft chips, the
+  number in the heading face. A mission's or a tool's icon sits on a round badge (`--ok-soft` launched or earned,
+  `--pen-soft` ready, `--neutral-soft` still to come).
+- **Controls inside cards**: an answer box or the save-code box is a control (`--rule-strong` edge, `--radius-sm`, 44 px);
+  a Regents choice is a rounded card with a 2 px `--rule-strong` edge (pen on hover, a dashed edge on `--mark-soft` when
+  tried, `--ok` when right); a skill to go to in the drawer is a 44 px row with a pen arrow; "Read aloud" is a soft
+  `--pen-soft` pill with its speaker icon and its own words; a math word's card floats a little (`--shadow-2`) with a pen
+  edge on its left.
+- **The save code** is a ticket: the code in the math face (no 0 / O, 1 / I mix-ups) on `--mark-soft` inside a dashed
+  `--rule-strong` edge.
+- **The hand-off card** ("Show your teacher") is a clean `--sheet` card with a solid `--rule-strong` edge, held up to a
+  teacher; the tutor's own notes are a dashed card on the desk, so they read as the tutor's, not the student's.
 
 ### Line marks
 
@@ -405,6 +453,10 @@ Under `prefers-reduced-motion: reduce` every duration is `0ms` and every animati
 - **"Look again"**: a soft plum badge (`--warn-soft` fill, `--warn` icon and words "Look again"), plus the wavy underline
   under the part of the line to look at. Never red, never the words "wrong", "incorrect" or "failed".
 - **"Not checked yet"**: a neutral badge (`--neutral-soft` fill, `--neutral` icon and words).
+- Where they sit: the icon on a soft round badge in the margin, next to the line number, on every sheet; the words badge
+  at the end of the line when the sheet is at least 30 rem wide (a container query), and on a narrower sheet the "look
+  again" badge drops under the line while "checks out" and "not checked yet" keep the margin badge alone. The words of
+  every badge are `aria-hidden`: the margin's own words are what a screen reader hears, once.
 - Every mark has its icon and its words, so it reads the same in grayscale, in forced colors and with a screen reader.
 
 ### Coach box
@@ -416,14 +468,25 @@ picture cards for mistakes keep their own frame inside it.
 ### Illustrations
 
 Simple, geometric and warm (rounded shapes in coral, yellow, teal and the soft tints), never cute, never a character. At
-most one per screen. Always `aria-hidden="true"` (the words around them carry the meaning), drawn in code as inline SVG,
+most one per screen. Where they are: the notebook on the empty feedback box; the paper plane at the end of a "Find the
+mistake" round and beside the heading of a finished "Today's session"; a few stars beside the heading of the check-up's
+done screen and of a Regents set's end screen (`.look-done` in `src/style.css`). Always `aria-hidden="true"` (the words around them carry the meaning), drawn in code as inline SVG,
 and they never show numbers or math (they can never give an answer away). They use tokens, so they follow dark mode and
 forced colors (in forced colors they become `CanvasText` outlines or disappear).
 
 ### Icons
 
-One rounded line set: a 24 px grid, a 2 px stroke with round caps and joins, `stroke="currentColor"`, no fill unless the
-shape needs one. An icon always comes with words (visible, or as the button's name when space is short); `aria-hidden` on
+One rounded line set (`src/look-icons.js`): a 24 px grid, a 2 px stroke with round caps and joins, `stroke="currentColor"`,
+no fill unless the shape needs one. Besides the header's and the sheet's icons, the tree tab and the screens around it
+use: `next` (start, go on, check an answer), `back`, `pause` ("Stop for now"), `check`, `question` ("Not sure"),
+`sparkle` ("New to me"), `current` and `pending` (the step she is on and the steps to come, the "How sure" pick),
+`refresh`, `lock` / `unlock` / `practice` (a skill locked, open, working on it), `pin` ("Your starting point"), `map`
+(check a region), `target` (today's quest), `rocket` (missions), `star` (XP, the next skill, a goal), `flame` (the
+streak), `snow` (freeze days), `toolbox`, `scale` and `swap` (two tools), `practice` (Regents practice, a teacher's
+note), `calculator`, `grid`, `sheet` (the formula sheet), `info`, `look`. The glyphs they replace (★ ✓ ▶ → ❚❚ ↶ ✦ ◆ ◇ ○ ●
+↻ ♛ ➚ ❄ ✎ ▦ ✕ ☆) are gone from those screens; the words beside them stay. The math signs a tool is named for (±, ×, √)
+stay signs, in the math face. The skill tree's states take their icon from `svg` in `src/tree-explorer-config.js`; the
+audit page (`dist/tree-explorer.html`) keeps its glyphs. An icon always comes with words (visible, or as the button's name when space is short); `aria-hidden` on
 the icon itself. Drawn in code as inline SVG.
 
 ### Celebrations and sound

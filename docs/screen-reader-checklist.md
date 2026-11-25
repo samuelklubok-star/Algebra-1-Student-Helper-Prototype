@@ -138,8 +138,8 @@ Snapshots: `3-world-map.yml`, `3-region-equations.yml`.
 | 3.2 | Jump to the heading **World map**. | **World map**, then **Tap a region to climb it. Every region builds on Ground work.** | ☐ | |
 | 3.3 | Move through the regions. | Eleven buttons. Each says its name, how much is done, and what pressing it does, for example **Ground work (grades 6–8). 0 of 21 done. You are here. … Open this region. Everything starts here.** and **Numbers and roots. 0 of 7 done. Open this region.** | ☐ | |
 | 3.4 | Press **Equations and inequalities**. | You land on a skill of that region. Its button says its name and its state in words, for example **Solve a two-step linear equation. Locked.** | ☐ | |
-| 3.5 | Read the region from its top. | Three buttons to move around (**← World map**, **← Before: Expressions and polynomials**, **Next: Systems →**), the heading **Equations and inequalities**, **15 skills, climbing from the bottom up. …**, then the skills. Under some skills a short list **Needs from other regions**. | ☐ | |
-| 3.6 | Press **← World map**. | You are back on the map, on the region you came from. | ☐ | |
+| 3.5 | Read the region from its top. | Three buttons to move around (**World map**, **Before: Expressions and polynomials**, **Next: Systems**; their arrows are icons a screen reader skips), the heading **Equations and inequalities**, **15 skills, climbing from the bottom up. …**, then the skills. Under some skills a short list **Needs from other regions**. | ☐ | |
+| 3.6 | Press **World map**. | You are back on the map, on the region you came from. | ☐ | |
 
 ### Flow 4: the quick check-up (3 minutes)
 

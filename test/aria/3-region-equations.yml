@@ -1,9 +1,9 @@
 - main:
   - region "Equations and inequalities":
     - navigation "Regions":
-      - button "← World map"
-      - 'button "← Before: Expressions and polynomials"'
-      - 'button "Next: Systems →"'
+      - button "World map"
+      - 'button "Before: Expressions and polynomials"'
+      - 'button "Next: Systems"'
     - heading "Equations and inequalities" [level=3]
     - paragraph: 15 skills, climbing from the bottom up. A chip names a skill it needs from another region. Arrow keys move between skills, and Tab goes on to a skill’s chips.
     - paragraph: "Quick check for this region: about 3 minutes."
