@@ -1557,6 +1557,59 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   .rg-note, .rg-entry__line, .rg-end__lines { border-left-color: Highlight; }
 }
 
+/* ---------------------------------------------------------------- celebrations and sound (friendly look, step 4)
+   A solve: one kind line in the verdict with a small sparkle badge, and the finished line's margin check pops once
+   while a sparkle passes by it (with help: a softer badge, the check only fades in). A finished skill: "You finished …!"
+   with a coral-and-yellow burst, and the rocket's new part grows in on the tree tab. Each moves once (--dur-solve,
+   --dur-skill; src/look-config.js has the same numbers for the page); a redraw continues it (--cele-at, a negative
+   delay). Under reduced motion and in forced colors nothing moves: a still badge and the same words. The sound button
+   in the header is a quiet pill like the language button. */
+.sound-btn { display: inline-flex; align-items: center; gap: var(--space-2); }
+.sound-btn__icon { display: inline-grid; line-height: 0; }
+.sound-btn__icon svg { width: 1.15rem; height: 1.15rem; }
+.sound-btn[aria-disabled="true"] { color: var(--ink-2); cursor: default; border-style: dashed; }
+.sound-btn[aria-disabled="true"]:hover { background: transparent; border-color: var(--rule-strong); color: var(--ink-2); }
+.verdict .cele { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); color: var(--ink); font-weight: 600; }
+.cele__badge { flex: none; display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--celebrate-soft); border: 1px solid transparent; line-height: 0; }
+.cele__badge svg { width: 1.35rem; height: 1.35rem; }
+.verdict .cele--soft { font-weight: 400; }
+.cele--soft .cele__badge { width: 1.6rem; height: 1.6rem; background: var(--mark-soft); }
+.cele--soft .cele__badge svg { width: 1.05rem; height: 1.05rem; }
+.tree-note__done { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-heading); font-weight: 800; font-size: var(--step-1); line-height: 1.25; color: var(--ink); }
+.tree-note p.tree-note__done { margin-bottom: var(--space-1); }
+.cele__burst { flex: none; display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--sheet); border: 1px solid transparent; line-height: 0; }
+.cele__burst svg { width: 2.5rem; height: 2.5rem; }
+.cele-spark { display: none; position: absolute; left: calc(var(--gutter) - 1.5rem); top: 50%; width: 1.5rem; height: 1.5rem; margin-top: -1.35rem; pointer-events: none; line-height: 0; }
+.cele-spark svg { width: 100%; height: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .cele.is-moving .cele__badge { animation: cele-pop var(--dur-solve) var(--ease-out) var(--cele-at, 0ms) 1 both; }
+  .cele.is-moving .cele__badge svg { animation: cele-twirl var(--dur-solve) var(--ease-out) var(--cele-at, 0ms) 1 both; }
+  .cele--soft.is-moving .cele__badge { animation-name: cele-fade; }
+  .cele--soft.is-moving .cele__badge svg { animation: none; }
+  .row.is-cele.is-moving .mark { animation: cele-pop var(--dur-solve) var(--ease-out) var(--cele-at, 0ms) 1 both; }
+  .row.is-cele-soft.is-moving .mark { animation: cele-fade var(--dur-solve) var(--ease-out) var(--cele-at, 0ms) 1 both; }
+  .row.is-moving .cele-spark { display: block; animation: cele-spark var(--dur-solve) var(--ease-out) var(--cele-at, 0ms) 1 both; }
+  .tree-note__done.is-moving .cele__burst svg { animation: cele-burst var(--dur-skill) var(--ease-out) var(--cele-at, 0ms) 1 both; }
+  .tree-note__done.is-moving .cele__words { animation: cele-fade var(--dur-solve) var(--ease-out) var(--cele-at, 0ms) 1 both; }
+  .rocket__part.is-new { transform-box: fill-box; transform-origin: center; animation: cele-pop var(--dur-skill) var(--ease-out) var(--cele-at, 0ms) 1 both; }
+}
+@keyframes cele-pop { 0% { transform: scale(.4); opacity: 0; } 55% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes cele-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cele-twirl { from { transform: rotate(-45deg); } to { transform: rotate(0deg); } }
+@keyframes cele-spark { 0% { opacity: 0; transform: scale(.5); } 35% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: scale(1); } }
+@keyframes cele-burst { 0% { opacity: 0; transform: scale(.3) rotate(-30deg); } 45% { opacity: 1; transform: scale(1.12) rotate(0deg); } 100% { opacity: 1; transform: scale(1) rotate(0deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .cele *, .cele, .tree-note__done *, .row .mark, .rocket__part { animation: none !important; }
+  .cele-spark { display: none !important; }
+}
+@media (forced-colors: active) {
+  .cele *, .cele, .tree-note__done *, .row .mark, .rocket__part { animation: none !important; }
+  .cele-spark { display: none !important; }
+  .cele__badge, .cele__burst { border-color: CanvasText; }
+  .sound-btn { border-color: ButtonText; }
+  .sound-btn[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
+}
+
 /* Teacher page (dist/teacher.html). Builds on the tokens and components in style.css. */
 
 /* One color for every chart mark (single series). Checked with the dataviz palette validator:

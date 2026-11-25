@@ -470,7 +470,9 @@ picture cards for mistakes keep their own frame inside it.
 Simple, geometric and warm (rounded shapes in coral, yellow, teal and the soft tints), never cute, never a character. At
 most one per screen. Where they are: the notebook on the empty feedback box; the paper plane at the end of a "Find the
 mistake" round and beside the heading of a finished "Today's session"; a few stars beside the heading of the check-up's
-done screen and of a Regents set's end screen (`.look-done` in `src/style.css`). Always `aria-hidden="true"` (the words around them carry the meaning), drawn in code as inline SVG,
+done screen and of a Regents set's end screen (`.look-done` in `src/style.css`). The celebrations' small badges (the `sparkle` of a
+solve, the `burst` of a finished skill) are part of their words, not illustrations of the screen (see "Celebrations and
+sound"). Always `aria-hidden="true"` (the words around them carry the meaning), drawn in code as inline SVG,
 and they never show numbers or math (they can never give an answer away). They use tokens, so they follow dark mode and
 forced colors (in forced colors they become `CanvasText` outlines or disappear).
 
@@ -491,10 +493,69 @@ the icon itself. Drawn in code as inline SVG.
 
 ### Celebrations and sound
 
-Small and warm. A solve gets a quick coral-and-yellow burst (`--dur-solve`) and one kind, specific line; finishing a
-skill gets a bigger moment (`--dur-skill`). Soft sounds are on by default with a mute button always in reach. Both are
-built in later steps (celebrations step 4, sound and the mute button step 5); under reduced motion a celebration is a still
-picture with the same words.
+Small and warm, never in the way. Every number and switch below lives in `src/look-config.js`
+(`window.StepCheckLookConfig`, the one config file for the look); `src/app.js` never holds one.
+
+**A solve** (the engine says the work is finished, on the student's own Check; a one-word classification or a meaning
+question once its reason or words count, as the tree counts them):
+
+- the finished line's margin check pops once and a small `sparkle` passes by it (`.row.is-cele`, `.cele-spark`);
+- ONE kind line in the verdict, after the engine's sentence, with a small sparkle on a soft coral badge (`.cele`):
+  "You did every step on your own." (`cele-alone`). It sits inside the feedback box's live region, so it is read once,
+  with the verdict, and never on its own.
+- With help (the tree's own notion: `solveHelp()` in `src/app.js`, the done rule's `progress.done.help` list): the gentler
+  version (`.cele--soft`): a smaller sunny badge that only fades in, the check fades in, no passing sparkle, and the line
+  "You got there with some help. That counts as practice." (`cele-help`), or, when the only help was line 1 done for her,
+  "You finished the steps after line 1 on your own." (`cele-given`). Never a penalty and never a sad tone.
+- At most `celebrate.solveMs` (600 ms, the `--dur-solve` token). It never moves focus and never blocks typing. The same
+  finished work checked again gets nothing (a hash of the problem and the lines, memory only); different finished work
+  on the same problem is a new solve.
+
+**A finished skill** (it becomes done by the student's work: a solve, the explanation after it, or naming the skills it
+used), once per skill per visit: "You finished “{skill}”!" (`tree-fb-done`, in heading type) with a coral-and-yellow
+`burst` that opens around a soft round badge beside the name (`.tree-note__done`), and on the tree tab, the first time
+the rocket is on screen after it, the rocket's new part grows in (`.rocket__part.is-new`). At most `celebrate.skillMs`
+(1400 ms, `--dur-skill`, never over 1.5 s). The kind line of the solve stays under the verdict. "What you just practiced"
+says the skill is "done." with a full stop, so the screen has one exclamation mark.
+
+**Never**: a flagged line or any mistake (no shake, no buzzer, no red flash), the check-up and the unlock check, the
+"Quick review" and the session's review questions, "Find the mistake", Regents multiple-choice picks, the warm-up,
+"Watch" on the path, a line the pictures wrote, the page's own check of the opening sample when it loads.
+
+**Still states.** Under `prefers-reduced-motion: reduce` and in forced colors nothing moves (no animation at all): the
+badge and the burst show still beside the same words, the passing sparkle is not drawn, and the rocket's part is simply
+built. In forced colors the badges keep a 1 px `CanvasText` edge and the drawings become outlines. Every drawing is
+`aria-hidden`.
+
+**Sound** (`src/sound.js`, Web Audio oscillators, no files). Three cues, `sound.cues` in the config: `solve` (a gentle
+two-note chime), `skill` (a warm three-note rise; it takes the place of the chime when a skill is finished) and `tick` (one
+very short soft note when a check-up card or question, or a review question, is answered: the same tick for every answer,
+so it never says right or wrong). There is no cue for a flagged line or any mistake. `sound.volume` is soft (0.12);
+`sound.on` is the page's own switch.
+
+- Nothing plays before the student's first real press on a control (browsers' autoplay rule), while Read aloud speaks,
+  or while the page is hidden.
+- **The sound button** sits in the header on every tab and screen: a quiet outlined pill (never filled, so it never
+  counts against the "one way in" rule), 44 px, with the `speaker-on` / `speaker-off` icon and words that say the state:
+  "Sound on" / "Sound off". Its name adds what a press does ("Sound on. Press to turn it off."). Muting lasts for the
+  visit (memory only).
+- **The teacher's switch** in the tutor view (English only): "Sounds off for everyone on this device", for the visit,
+  memory only. While it is on, the header button says "Sound off (teacher)" in words, is dashed and `aria-disabled`, and
+  its name says the teacher turned sound off.
+- Nothing is stored or sent: no storage, no network.
+
+| Config key | Default | What it does |
+| --- | --- | --- |
+| `celebrate.on` | `true` | the celebrations (the verdict's words stay either way) |
+| `celebrate.solveMs` | `600` | how long a solve moves; equals `--dur-solve` |
+| `celebrate.skillMs` | `1400` | how long a finished skill moves; equals `--dur-skill` |
+| `sound.on` | `true` | the soft sounds |
+| `sound.volume` | `0.12` | the peak of every note (0..1) |
+| `sound.attackMs` | `10` | each note's quick start |
+| `sound.cues.solve` / `.skill` / `.tick` | notes, `noteMs`, `gapMs`, `type`, `level` | each cue's notes |
+
+`test/look-pieces.js` checks the durations against the tokens and the cues' lengths; the browser checks are the
+`look-celebrate` group of `test/e2e.js`.
 
 ### Display settings
 

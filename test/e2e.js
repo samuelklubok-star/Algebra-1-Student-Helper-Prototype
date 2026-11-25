@@ -5551,7 +5551,7 @@ async function sessionChecks(browser) {
     await page.waitForSelector('#ss-close-title');
     const c = await closing(page);
     ok('session, closing after "Not sure yet": "Today’s last problem needs another look next time.", no extra line; what was practiced is the mixed skill and the session\'s own', c.sentence === STR.en['ss-close-notyet'] && c.extra === null && c.practiced.map((x) => x.id).join() === TARGET + ',' + mixedSkill, JSON.stringify(c.practiced) + c.sentence);
-    ok('session: the quest was not done before (0 of its problems), and it is done when the session ends: "Today’s quest is done!"', /\(0 of \d\)/.test(questBefore) && !!c.quest && c.quest.includes(STR.en['game-quest']), questBefore + ' / ' + c.quest);
+    ok('session: the quest was not done before (0 of its problems), and it is done when the session ends: "Today’s quest is done."', /\(0 of \d\)/.test(questBefore) && !!c.quest && c.quest.includes(STR.en['game-quest']), questBefore + ' / ' + c.quest);
     await page.click('#ss-close');
     const tut = await tutorRows(page);
     ok('session, tutor view: "Exit question: not yet (the student chose "Not sure yet")." and no private line', tut.rows.includes('Exit question: not yet (the student chose "Not sure yet").') && tut.priv.length === 0 && !tut.rows.some((r) => /^Before checking/.test(r)), JSON.stringify(tut.rows));
@@ -11261,6 +11261,241 @@ async function lookSizesChecks(browser) {
   ok('look sizes: on a wide screen a picture in the coach box is drawn bigger with each text size, its labels with it', !!(pd && pl && px) && pd.label < pl.label && pl.label < px.label && pd.drawn < pl.drawn && pl.drawn < px.drawn, JSON.stringify(picSizes));
 }
 
+// ------------------------------------------------ The friendly look, step 4: small warm celebrations and soft sounds
+// Web Audio is replaced by a recorder (every oscillator started, with its pitch), so the cues can be counted: solve, skill
+// and tick are told apart by their notes (src/look-config.js). A solve (the engine says the work is finished) gets one kind
+// line in the verdict and a check-and-sparkle on the finished line, once per finished work; the gentler version with help;
+// nothing for a flagged line or the check-up's questions; nothing moves under reduced motion or in forced colors (a still
+// badge with a visible edge there); focus stays put and typing goes on. A finished skill: "You finished …!" with the burst
+// and the rocket's new part, once per skill per visit. Sound: nothing before the first real press; never for a mistake,
+// while Read aloud speaks, under mute, under the teacher's switch or on a hidden page; a tick on a check-up card. The
+// header's sound button: words for its state, 44 px, Spanish, no sideways scroll at 320 px. Nothing stored or sent.
+// E2E_ONLY=look-celebrate runs these checks alone.
+const AUDIO_MOCK = `(() => {
+  const log = window.__audio = { made: 0, notes: [] };
+  const param = () => ({ setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} });
+  function Ctx() { log.made++; this.state = 'running'; this.currentTime = 0; this.destination = {}; }
+  Ctx.prototype.createOscillator = function () {
+    const o = { type: 'sine', hz: null, frequency: { setValueAtTime(v) { o.hz = v; } }, connect() {}, disconnect() {}, start() { log.notes.push(o.hz); }, stop() {} };
+    return o;
+  };
+  Ctx.prototype.createGain = function () { return { gain: param(), connect() {}, disconnect() {} }; };
+  Ctx.prototype.resume = function () { return Promise.resolve(); };
+  window.AudioContext = Ctx; window.webkitAudioContext = Ctx;
+})();`;
+async function lookCelebrateChecks(browser) {
+  const STR = require('../src/strings.js'), LC = require('../src/look-config.js'), PDATA = require('../src/problems.js'), ENG = require('../src/engine.js');
+  const CUES = LC.sound.cues, sol = (id) => PDATA.problems.find((q) => q.id === id).solution;
+  const NAME = (id) => require('../data/skills.json').find((x) => x.id === id).name;
+  // the cues in the order they played, read back from the notes
+  const cues = async (page) => {
+    const a = await page.evaluate(() => window.__audio ? { made: window.__audio.made, notes: window.__audio.notes.slice() } : { made: 0, notes: [] });
+    const out = []; let i = 0;
+    while (i < a.notes.length) {
+      const hit = Object.keys(CUES).find((k) => CUES[k].notes.every((hz, j) => a.notes[i + j] === hz));
+      if (!hit) { out.push('?' + a.notes[i]); i++; continue; }
+      out.push(hit); i += CUES[hit].notes.length;
+    }
+    return out;
+  };
+  const sent = []; const outside = (page) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); };
+  const open = async (page, id) => { const p = PDATA.problems.find((q) => q.id === id); await page.click('#tab-' + p.topic); await page.click('.problem-btn[data-id="' + id + '"]'); };
+  const solve = async (page, id) => { await open(page, id); await typeLines(page, sol(id)); };
+  const cele = (page) => page.evaluate(() => {
+    const c = document.querySelector('#feedback-body .verdict .cele'), b = c && c.querySelector('.cele__badge');
+    const rows = Array.from(document.querySelectorAll('#lines .row')).filter((r) => r.classList.contains('is-cele') || r.classList.contains('is-cele-soft'));
+    const anim = (els) => els.reduce((n, e) => n + e.getAnimations().length, 0);
+    const near = Array.from(document.querySelectorAll('#feedback-body .cele, #feedback-body .cele *, #lines .row, #lines .row *, .tree-note__done, .tree-note__done *'));
+    return c ? { cls: c.className, kind: c.dataset.cele, words: c.querySelector('.cele__words').textContent, art: !!b.querySelector('svg.art--sparkle') && b.getAttribute('aria-hidden') === 'true',
+      inVerdict: !!c.closest('.verdict') && !!c.closest('[aria-live]'), rows: rows.map((r) => r.id + ':' + r.className.replace(/\s+/g, ' ')), moving: c.classList.contains('is-moving'),
+      anims: anim(near), sparkShown: Array.from(document.querySelectorAll('.cele-spark')).filter((e) => getComputedStyle(e).display !== 'none').length,
+      edge: getComputedStyle(b).borderTopStyle + ' ' + getComputedStyle(b).borderTopWidth + ' ' + getComputedStyle(b).borderTopColor } : null;
+  });
+  const btnState = (page) => page.evaluate(() => { const b = document.getElementById('sound-toggle'), r = b.getBoundingClientRect(); return { words: b.textContent.trim(), label: b.getAttribute('aria-label'), st: b.dataset.sound, dis: b.getAttribute('aria-disabled'), w: r.width, h: r.height, primary: b.classList.contains('btn--primary'), inHeader: !!b.closest('header.masthead'), icon: !!b.querySelector('svg[aria-hidden="true"]') }; });
+
+  // ---- A. the main page: sound only after a press, once per work, gentler with help, nothing for a flagged line, mute,
+  // a hidden page, the teacher's switch
+  {
+    const { page, ctx, errors } = await newPage(browser, { init: AUDIO_MOCK });
+    outside(page);
+    let b = await btnState(page);
+    ok('look-celebrate: the sound button is in the header, quiet (never filled), 44 by 44 px or more, with its icon and the words "Sound on"; its name says what a press does',
+      b.inHeader && !b.primary && b.w >= 44 && b.h >= 44 && b.icon && b.words === STR.en['snd-on'] && b.label === STR.en['snd-on-aria'] && b.st === 'on', JSON.stringify(b));
+    // the opening sample fixed and checked with no real press (fill, and a click from script)
+    const l1 = sol('lin-1');
+    for (let i = 0; i < l1.length; i++) await page.fill('#line-' + i, l1[i]);
+    await page.evaluate(() => document.getElementById('btn-check').click());
+    let c = await cele(page), q = await cues(page);
+    ok('look-celebrate: a solve shows one kind line inside the verdict (the feedback box\'s live region), its sparkle aria-hidden, and the finished line\'s check-and-sparkle',
+      !!c && c.inVerdict && c.art && c.kind === 'alone' && c.words === STR.en['cele-alone'] && c.rows.length === 1 && /row-2:.*is-cele\b/.test(c.rows[0]) && (await page.$$('#feedback-body .cele')).length === 1, JSON.stringify(c));
+    ok('look-celebrate: it moves (motion allowed): the badge and the line have running animations', !!c && c.moving && c.anims > 0 && c.sparkShown === 1, JSON.stringify(c));
+    ok('look-celebrate, sound: nothing plays and no audio context is made before the student\'s first real press', q.length === 0 && (await page.evaluate(() => window.__audio.made)) === 0, JSON.stringify(q));
+    // the same work checked again with a real press: no second celebration, no sound
+    await page.click('#btn-check');
+    c = await cele(page); q = await cues(page);
+    ok('look-celebrate: the same finished work checked again: no second celebration and no sound', c === null && q.length === 0 && (await text(page, '#feedback-body')).includes(STR.en['done-t']), JSON.stringify(c) + JSON.stringify(q));
+
+    // a new problem on her own: the chime once, focus kept, typing goes on during the celebration
+    await open(page, 'lin-8');
+    const s8 = sol('lin-8');
+    for (let i = 0; i < s8.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, s8[i]); }
+    await page.focus('#btn-check');
+    await page.keyboard.press('Enter');
+    c = await cele(page);
+    const focus = await page.evaluate(() => document.activeElement.id);
+    await page.focus('#line-1');
+    await page.keyboard.type(' ');
+    const typed = await page.inputValue('#line-1');
+    q = await cues(page);
+    ok('look-celebrate, sound: after a press, a solve on her own plays the gentle chime once', q.join() === 'solve', q.join());
+    ok('look-celebrate: the celebration never moves focus (Check keeps it) and typing works while it moves', !!c && c.moving && focus === 'btn-check' && typed === s8[1] + ' ', JSON.stringify({ c, focus, typed }));
+    await page.click('#btn-check');
+    q = await cues(page);
+    ok('look-celebrate: checked twice (a space added), the same work gets one celebration and one sound', (await cele(page)) === null && q.join() === 'solve', q.join());
+
+    // a flagged line: nothing
+    await open(page, 'lin-4');
+    await typeLines(page, ['(2/3)x = 10', 'x = 20']);
+    q = await cues(page);
+    ok('look-celebrate: a flagged line gets no celebration and no sound (no shake, no buzzer)', (await cele(page)) === null && (await page.$('#row-1.is-wrong')) !== null && q.join() === 'solve' &&
+      (await page.$$('.cele, .cele-spark, .tree-note__done')).length === 0, q.join());
+    // with help: the gentler version, its own words, the same soft chime
+    await askHint(page);
+    await page.fill('#line-1', 'x = 15');
+    await page.click('#btn-check');
+    c = await cele(page); q = await cues(page);
+    ok('look-celebrate: a solve with help gets the gentler version (its own class, a softer badge, the finished line only fades in) and the words "' + STR.en['cele-help'] + '"',
+      !!c && /cele--soft/.test(c.cls) && !/cele--solve/.test(c.cls) && c.kind === 'help' && c.words === STR.en['cele-help'] && c.rows.length === 1 && /is-cele-soft/.test(c.rows[0]) && c.sparkShown === 0, JSON.stringify(c));
+    ok('look-celebrate, sound: the solve with help plays the same gentle chime (never a penalty)', q.join() === 'solve,solve', q.join());
+
+    // mute: the words change, nothing plays; the kind line still shows
+    await page.click('#sound-toggle');
+    b = await btnState(page);
+    ok('look-celebrate: the button mutes: "Sound off" in words, its name says a press turns it on', b.words === STR.en['snd-off'] && b.label === STR.en['snd-off-aria'] && b.st === 'off' && b.dis === null, JSON.stringify(b));
+    await solve(page, 'lin-2');
+    q = await cues(page);
+    ok('look-celebrate, sound: off under mute (the kind line still shows)', q.join() === 'solve,solve' && !!(await cele(page)), q.join());
+    await page.focus('#sound-toggle');
+    await page.keyboard.press('Enter');
+    b = await btnState(page);
+    ok('look-celebrate: the button works by keyboard: Enter turns sound back on', b.st === 'on' && b.words === STR.en['snd-on'], JSON.stringify(b));
+    // a hidden page
+    await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); });
+    await solve(page, 'lin-3');
+    q = await cues(page);
+    await page.evaluate(() => { delete document.hidden; delete document.visibilityState; });
+    ok('look-celebrate, sound: off while the page is hidden', q.join() === 'solve,solve' && !!(await cele(page)), q.join());
+    // the teacher's switch in the tutor view
+    await page.click('#view-tab-tree');
+    await page.check('#tree-tutor');
+    await page.check('#tutor-sound-off');
+    b = await btnState(page);
+    ok('look-celebrate: the tutor view\'s "Sounds off for everyone on this device" turns the header button to "Sound off (teacher)", in words', b.words === STR.en['snd-teacher'] && b.label === STR.en['snd-teacher-aria'] && b.dis === 'true' && b.st === 'teacher' &&
+      (await page.$eval('#tutor-sound-off', (e) => e.checked && e.closest('label').textContent.includes('Sounds off for everyone on this device'))), JSON.stringify(b));
+    await page.click('#sound-toggle', { force: true });   // (aria-disabled: Playwright waits for an enabled control otherwise)
+    ok('look-celebrate: while the teacher\'s switch is on, the student\'s button cannot turn sound on', (await btnState(page)).st === 'teacher');
+    await page.click('#view-tab-practice');
+    await solve(page, 'lin-5');
+    q = await cues(page);
+    ok('look-celebrate, sound: off under the teacher\'s switch', q.join() === 'solve,solve' && !!(await cele(page)), q.join());
+    await page.click('#view-tab-tree');
+    await page.uncheck('#tutor-sound-off');
+    ok('look-celebrate: the teacher\'s switch off again: "Sound on"', (await btnState(page)).st === 'on');
+    ok('look-celebrate: nothing stored (only the teacher-view toggle may be), nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- B. a finished skill: the bigger moment, once per skill per visit, and the rocket's new part (a done rule of one
+  // solve with no explanation, so one problem finishes the skill)
+  {
+    const ONE = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.progress) { v.progress.done.problems = 1; v.progress.done.explanation.need = false; v.progress.done.varied.need = 0; v.progress.done.spaced.need = 0; } if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+    const { page, ctx, errors } = await newPage(browser, { init: AUDIO_MOCK + ONE });
+    outside(page);
+    // a skill open at the start (no check-up yet), through "My own problem": its shape names the skill
+    const SK = 'found-integer-add-sub', words = ENG.fillMessage(STR.en['tree-fb-done'], { skill: NAME(SK) });
+    const own = async (problem, lines) => { await customProblem(page, problem); await typeLines(page, lines); };
+    await own('Simplify −5 + 7', ['2']);
+    const done = () => page.evaluate(() => Array.from(document.querySelectorAll('#feedback-body .tree-note__done')).map((p) => ({ text: p.textContent, burst: !!p.querySelector('.cele__burst[aria-hidden="true"] svg.art--burst'), moving: p.classList.contains('is-moving'), live: !!p.closest('[aria-live]') })));
+    let d = await done(), q = await cues(page);
+    ok('look-celebrate: a finished skill gets the bigger moment: "' + words + '" with the coral-and-yellow burst (aria-hidden), in the feedback box', d.length === 1 && d[0].text === words && d[0].burst && d[0].moving && d[0].live, JSON.stringify(d));
+    ok('look-celebrate, sound: a finished skill plays the warm rise in place of the solve chime', q.join() === 'skill', q.join());
+    ok('look-celebrate: "You finished" is said once on the screen (no second "done" line for the same skill)', (await text(page, '#feedback-body')).split(words).length === 2 && !(await text(page, '#tree-strip')).includes('!'), await text(page, '#tree-strip'));
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#tree-hud .rocket');
+    const rk = await page.evaluate(() => ({ fresh: document.querySelectorAll('#tree-hud .rocket__part.is-new.is-built').length, built: document.querySelectorAll('#tree-hud .rocket__part.is-built').length, anims: Array.from(document.querySelectorAll('#tree-hud .rocket__part.is-new')).reduce((n, e) => n + e.getAnimations().length, 0) }));
+    ok('look-celebrate: on the tree tab the rocket shows its new part growing in', rk.fresh === 1 && rk.built >= 1 && rk.anims >= 1, JSON.stringify(rk));
+    await page.click('#view-tab-practice');
+    await own('Simplify 3 − 13', ['−10']);
+    d = await done(); q = await cues(page);
+    ok('look-celebrate: once per skill per visit: another problem of the done skill gets the small celebration and the chime only', d.length === 0 && !!(await cele(page)) && q.join() === 'skill,solve', JSON.stringify(d) + q.join());
+    ok('look-celebrate (finished skill): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- C. reduced motion and forced colors: a still badge and the same words, nothing moves
+  for (const mode of [{ name: 'reduced motion', reduced: true }, { name: 'forced colors', forced: true }]) {
+    const { page, ctx, errors } = await newPage(browser, { init: AUDIO_MOCK, reduced: mode.reduced, forced: mode.forced });
+    await solve(page, 'lin-8');
+    const c = await cele(page);
+    ok('look-celebrate, ' + mode.name + ': the same words and a still badge: no animation on the line, the badge or the sheet, no passing sparkle',
+      !!c && c.words === STR.en['cele-alone'] && c.anims === 0 && c.sparkShown === 0, JSON.stringify(c));
+    if (mode.forced) ok('look-celebrate, forced colors: the badge keeps a visible edge', !!c && /^solid 1px /.test(c.edge) && !/rgba\(0, 0, 0, 0\)/.test(c.edge), c && c.edge);
+    ok('look-celebrate, ' + mode.name + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- D. Read aloud speaking: no sound (the speech stand-in of the read-aloud checks, still speaking after Check)
+  {
+    const { page, ctx, errors } = await newPage(browser, { speech: true, init: AUDIO_MOCK + speakMock('mixed') });
+    await page.waitForSelector('[data-speak="problem"] .speak-btn');
+    await page.click('[data-speak="problem"] .speak-btn');
+    await page.evaluate(() => { window.speechSynthesis.cancel = function () { /* the device keeps speaking */ }; });
+    await solve(page, 'lin-8');
+    let q = await cues(page);
+    ok('look-celebrate, sound: never while Read aloud speaks (the kind line still shows)', q.length === 0 && (await page.evaluate(() => window.speechSynthesis.speaking)) === true && !!(await cele(page)), q.join());
+    await page.evaluate(() => window.speechSynthesis._end());
+    await solve(page, 'lin-2');
+    q = await cues(page);
+    ok('look-celebrate, sound: once the voice is done, a solve plays its chime', q.join() === 'solve', q.join());
+    ok('look-celebrate (read aloud): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- E. the check-up: a tick on a card answered, no celebration for its questions
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick', init: AUDIO_MOCK });
+    await qcOpen(page);
+    await page.click('#qc-start');
+    await page.waitForSelector('#qc-can');
+    await page.click('#qc-can');
+    let q = await cues(page);
+    ok('look-celebrate, sound: a check-up card answered plays one soft tick', q.join() === 'tick', q.join());
+    const seen = await qcDrive(page, (sc) => sc.kind === 'card' ? 'can' : sc.kind === 'question' ? 'right' : sc.kind === 'anyway' ? 'yes' : sc.kind === 'end' ? 'next' : null, 6);
+    q = await cues(page);
+    ok('look-celebrate: the check-up\'s questions and cards get ticks only: no celebration, no chime', q.length >= 2 && q.every((x) => x === 'tick') && (await page.$$('.cele, .tree-note__done, .cele-spark')).length === 0, q.join() + ' ' + seen.map((x) => x.kind).join());
+    ok('look-celebrate (check-up): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- F. Spanish at 320 px: the button's words, the kind line, no sideways scroll
+  {
+    const { page, ctx, errors } = await newPage(browser, { init: AUDIO_MOCK, query: '?lang=es', viewport: { width: 320, height: 720 } });
+    const b = await btnState(page);
+    ok('look-celebrate, Spanish: "' + STR.es['snd-on'] + '" with its Spanish name, 44 px', b.words === STR.es['snd-on'] && b.label === STR.es['snd-on-aria'] && b.h >= 44 && b.w >= 44, JSON.stringify(b));
+    await solve(page, 'lin-8');
+    const c = await cele(page);
+    ok('look-celebrate, Spanish: the kind line in Spanish', !!c && c.words === STR.es['cele-alone'], JSON.stringify(c));
+    await page.click('#sound-toggle');
+    ok('look-celebrate, Spanish: muted, "' + STR.es['snd-off'] + '"', (await btnState(page)).words === STR.es['snd-off']);
+    const side = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, w: window.innerWidth }));
+    ok('look-celebrate, Spanish, 320 px: no sideways page scroll with the sound button in the header', side.sw <= side.w, JSON.stringify(side));
+    ok('look-celebrate (Spanish): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 let browser;
 (async () => {
   browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
@@ -11270,6 +11505,8 @@ let browser;
   if (process.env.E2E_ONLY === 'size') { await sizeChecks(browser); await finish(); return; }
   // E2E_ONLY=look-sizes runs the friendly look's faces and text sizes checks alone (step 2)
   if (process.env.E2E_ONLY === 'look-sizes') { await lookSizesChecks(browser); await finish(); return; }
+  // E2E_ONLY=look-celebrate runs the friendly look's celebrations and sound checks alone (step 4)
+  if (process.env.E2E_ONLY === 'look-celebrate') { await lookCelebrateChecks(browser); await finish(); return; }
   // E2E_ONLY=own runs Part B's checks alone ("My own problem" and naming the skills)
   if (process.env.E2E_ONLY === 'own') { await ownChecks(browser); await finish(); return; }
   // E2E_ONLY=used runs the used-skills checks alone ("What you just practiced" lights every skill the problem used)
@@ -15048,7 +15285,7 @@ let browser;
       await page.fill('#explain-text', 'I put the x terms together');
       await page.click('[data-fk="explain-done"]');
       fb = await text(page, '#feedback-body');
-      ok('tree progress: "Done explaining" (no AI coach) finishes the skill, said in the feedback', fb.includes('Skill tree: “' + NAME('found-combine-like-terms') + '” is done!') && fb.includes('Thanks! You can read it with your teacher.'), fb.slice(0, 500));
+      ok('tree progress: "Done explaining" (no AI coach) finishes the skill, said in the feedback', fb.includes('You finished “' + NAME('found-combine-like-terms') + '”!') && fb.includes('Thanks! You can read it with your teacher.'), fb.slice(0, 500));
       await page.click('#tree-strip .tree-strip__go');
       ok('tree progress: "Open it on your tree" opens the tree on the done skill, marked "Done"', await page.evaluate(() => {
         const b = document.querySelector('.tree-node[data-id="found-combine-like-terms"]');
@@ -15298,7 +15535,7 @@ let browser;
         await page.fill('#explain-text', 'I put the x terms together');
         await page.click('[data-fk="explain-done"]');
         st = await strip(page);
-        ok('on your tree: once the explained step finishes the skill, the strip says "done!"', st.n === 1 && st.text === NAME('found-combine-like-terms') + ': done!', JSON.stringify(st));
+        ok('on your tree: once the explained step finishes the skill, the strip says "done."', st.n === 1 && st.text === NAME('found-combine-like-terms') + ': done.', JSON.stringify(st));
         // Clear empties it
         await page.click('#view-tab-practice');
         await page.click('#btn-clear');
@@ -16737,7 +16974,7 @@ let browser;
         await page.waitForSelector('#which-pick:not([hidden])');
       }
       const stripM = await text(page, '#tree-strip .tree-strip__text');
-      ok('mastery: a mixed-practice solve of the skill finishes it: the strip says "done!"', !!mixedId && stripM === NAME(SK) + ': done!', mixedId + ' ' + stripM);
+      ok('mastery: a mixed-practice solve of the skill finishes it: the strip says "done."', !!mixedId && stripM === NAME(SK) + ': done.', mixedId + ' ' + stripM);
       const pM = await openNode(page, SK);
       ok('mastery: the node panel: done, "This skill stays done."', pM.status === 'done' && pM.stays && !pM.stuck, JSON.stringify(pM));
       const tutM = await page.evaluate(() => { document.getElementById('tree-tutor').click(); const t = document.getElementById('tree-details').textContent; document.getElementById('tree-tutor').click(); return t.slice(t.indexOf('Also needed for done'), t.indexOf('Also needed for done') + 320); });
@@ -17540,6 +17777,9 @@ let browser;
 
   // ------------------------------------------------ the friendly look: the faces and the three text sizes
   await lookSizesChecks(browser);
+
+  // ------------------------------------------------ the friendly look: small warm celebrations and soft sounds
+  await lookCelebrateChecks(browser);
 
   // ------------------------------------------------ screen readers: the ARIA snapshots of 8 key flows (test/aria/)
   await ariaChecks(browser);

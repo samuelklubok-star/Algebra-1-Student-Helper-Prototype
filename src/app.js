@@ -887,6 +887,7 @@
       row.classList.remove('is-after');
       var oldLook = row.querySelector('.look-line');
       if (oldLook) oldLook.remove();
+      celeRow(i, row);   // the finished line's check-and-sparkle (celebrations)
       if (line && line.status === 'unchecked' && state.after[i] && !state.stale) {
         // a later line that doesn't follow from the line before it (section 1a): marked too, without a verdict
         row.classList.add('is-after');
@@ -1162,7 +1163,10 @@
     if (!opts.auto) { if (!opts.byModel) state.session.checks++; countCheck(r); }
     if (!opts.auto && !opts.byModel && r.ok) ckCheck(r);
     if (!opts.auto) ssOutside();   // "Today's session": a session problem checked while it is stopped
-    if (!opts.auto && r.ok) progressCheck(r, opts);
+    var celeDone = !opts.auto && r.ok ? celeCollect(function () { progressCheck(r, opts); }) : [];
+    // a solve the tree counts now (a classification or a meaning question counts once its reason or words are in)
+    if (!opts.auto && !opts.byModel && r.ok && r.state === 'complete' && !clWaits(r) && !inWaits(r)) celebrateSolve(r, celeDone);
+    else if (celeDone.length && !opts.byModel) celebrateSkills(celeDone);
     rgChecked(r, opts);   // "Regents practice": how this work would likely earn credit
     state.confirm = null;   // a "Yes" picture shows for the one check that fixed the line
     if (r.ok) {
@@ -2141,6 +2145,170 @@
       h('div', null, h('h3', { text: title }), text ? h('p', { text: text }) : null));
   }
 
+  // ---------------------------------------------------------------- celebrations and sound (friendly look, step 4)
+  // A solve (the engine says the work is finished, on the student's own Check; a one-word classification or a meaning
+  // question once its reason or words count, as the tree counts them) gets a quick check-and-sparkle on the finished
+  // line and ONE kind line in the verdict, which the feedback box's live region reads with it. Help on the problem
+  // (solveHelp, the tree's own notion) makes it the gentler version and the line says so, never as a penalty. A skill
+  // that becomes done by the student's work (a solve, its explanation, the skills named after it) gets the bigger moment
+  // once per skill per visit: the burst beside "You finished …!" under the verdict and, on the tree tab, the rocket's
+  // new part. The same work checked again gets neither (LOOK.seen: a hash of the problem and the finished lines, memory
+  // only). Nothing for a flagged line, the check-up, the unlock check, the review, Find the mistake, Regents picks, the
+  // warm-up or Watch. Nothing moves focus or waits on anything; under reduced motion and in forced colors nothing moves
+  // (src/style.css): a still badge and the same words. Every number and switch is src/look-config.js.
+  // Sound: src/sound.js, made once; nothing before the student's first press, while Read aloud speaks or the page is
+  // hidden; the header's button mutes it and the tutor view's switch turns it off for everyone on this device, both for
+  // the visit only. Nothing is stored or sent.
+  var LKC = window.StepCheckLookConfig || {}, SNDM = window.StepCheckSound;
+  var LOOK = { seen: {}, skills: {}, cele: null, burst: null, rocketFrom: null, rocketAt: null, watch: null, player: null, muted: false, classOff: false };
+  function celeCfg() { return LKC.celebrate || {}; }
+  function celeOn() { return celeCfg().on !== false; }
+  function sndPlay(cue) { if (LOOK.player) LOOK.player.play(cue); }
+  // the finished work: the problem's key and the lines as checked, as a hash (the text itself is never kept)
+  function celeSig() {
+    var text = problemKey() + '\n' + linesToCheck().map(function (l) { return String(l || '').replace(/\s+/g, ' ').trim(); }).join('\n'), hsh = 5381;
+    for (var i = 0; i < text.length; i++) hsh = ((hsh << 5) + hsh + text.charCodeAt(i)) | 0;
+    return (hsh >>> 0).toString(36) + ':' + text.length;
+  }
+  // collect the skills that become done (from not done) while fn runs: progSend reports them here
+  function celeCollect(fn) {
+    var prev = LOOK.watch, got;
+    LOOK.watch = [];
+    try { fn(); } finally { got = LOOK.watch; LOOK.watch = prev; }
+    return got;
+  }
+  // a solve the tree counts now (the student's own Check, or the reason / words that complete it): its kind line,
+  // the sparkle, and the chime, or the skill moment and its warm rise. `done`: the skills that just became done.
+  function celebrateSolve(r, done) {
+    if (!r || !r.ok || r.state !== 'complete') return;
+    var sig = celeSig();
+    if (LOOK.seen[sig]) return;   // the same finished work again: nothing repeats
+    LOOK.seen[sig] = true;
+    var A = state.attempt && state.attempt.key === problemKey() ? state.attempt : null, sh = solveHelp(A);
+    var kind = sh.clean ? 'alone' : sh.given ? 'given' : 'help', line = r.lastOkIndex >= 0 ? r.lastOkIndex : r.lines.length - 1;
+    if (celeOn()) LOOK.cele = { result: r, kind: kind, line: line, at: Date.now() };
+    if (!celebrateSkills(done)) sndPlay('solve');
+  }
+  // skills finished by the student's work: once per skill per visit. True when there was one (its sound played).
+  function celebrateSkills(ids) {
+    var fresh = (ids || []).filter(function (id, i, a) { return a.indexOf(id) === i && !LOOK.skills[id]; });
+    if (!fresh.length) return false;
+    fresh.forEach(function (id) { LOOK.skills[id] = true; });
+    if (celeOn()) {
+      LOOK.burst = { ids: fresh, result: state.result, at: Date.now() };
+      // the rocket's new part, shown growing the next time the rocket is on screen
+      if (gameReady()) {
+        var done = tree.cat.ids.filter(function (id) { return isDoneId(id) && tree.cat.byId[id].canFinish; }).length;
+        var before = done - fresh.filter(function (id) { return tree.cat.byId[id] && tree.cat.byId[id].canFinish; }).length;
+        var from = Math.min(Math.max(0, before), GM.config.rocket.parts.length);
+        LOOK.rocketFrom = LOOK.rocketFrom == null ? from : Math.min(LOOK.rocketFrom, from);
+      }
+    }
+    sndPlay('skill');   // the warm rise takes the place of the solve chime for this moment
+    return true;
+  }
+  // how long ago a celebration began, while it still moves (null once it is over): a redraw within that time
+  // continues it from where it is (a negative delay) instead of starting it again
+  function celeMoving(at, ms) {
+    var dt = Date.now() - at;
+    return dt >= 0 && dt < ms ? dt : null;
+  }
+  function celeTime(el, dt) { el.classList.add('is-moving'); if (dt > 0) el.style.setProperty('--cele-at', '-' + dt + 'ms'); }
+  // the kind line in the verdict of finished work (only for the check that celebrated it)
+  function celeLine(v, r) {
+    var C = LOOK.cele;
+    if (!C || C.result !== r) return;
+    var soft = C.kind !== 'alone';
+    var p = h('p', { class: 'cele cele--' + (soft ? 'soft' : 'solve'), 'data-cele': C.kind },
+      h('span', { class: 'cele__badge', 'aria-hidden': 'true' }, window.StepCheckArt ? window.StepCheckArt.draw('sparkle', document) : null),
+      h('span', { class: 'cele__words', text: t('cele-' + C.kind) }));
+    var dt = celeMoving(C.at, celeCfg().solveMs || 0);
+    if (dt != null) celeTime(p, dt);
+    var col = v.querySelector('.verdict > div');
+    (col || v).appendChild(p);
+  }
+  // the finished line on the sheet: its margin check pops (softly with help) and a small sparkle passes by it
+  function celeRow(i, row) {
+    var C = LOOK.cele, r = state.result;
+    row.classList.remove('is-cele', 'is-cele-soft', 'is-moving');
+    row.style.removeProperty('--cele-at');
+    var old = row.querySelector('.cele-spark');
+    if (old) old.remove();
+    if (!C || C.result !== r || state.stale || C.line !== i) return;
+    var dt = celeMoving(C.at, celeCfg().solveMs || 0);
+    if (dt == null) return;
+    row.classList.add(C.kind === 'alone' ? 'is-cele' : 'is-cele-soft');
+    celeTime(row, dt);
+    if (C.kind === 'alone' && window.StepCheckArt) row.appendChild(h('span', { class: 'cele-spark', 'aria-hidden': 'true' }, window.StepCheckArt.draw('sparkle', document)));
+  }
+  // "You finished …!" under the verdict: with the burst while it belongs to this work
+  function celeSkillLine(id) {
+    var B = LOOK.burst, words = t('tree-fb-done', { skill: skillName(id) });
+    if (!B || B.ids.indexOf(id) < 0 || B.result !== state.result) return words;
+    var p = h('p', { class: 'tree-note__done cele--skill' },
+      h('span', { class: 'cele__burst', 'aria-hidden': 'true' }, window.StepCheckArt ? window.StepCheckArt.draw('burst', document) : null),
+      h('span', { class: 'cele__words', text: words }));
+    var dt = celeMoving(B.at, celeCfg().skillMs || 0);
+    if (dt != null) celeTime(p, dt);
+    return p;
+  }
+  // the rocket's parts from LOOK.rocketFrom up are new: they grow in once, from the first time the rocket is on screen
+  // after the skill was finished (a redraw within that time continues it). The time since then, or null.
+  function celeRocketNow() {
+    if (LOOK.rocketFrom == null || tree.view !== 'tree') return null;
+    if (LOOK.rocketAt == null) LOOK.rocketAt = Date.now();
+    var dt = celeMoving(LOOK.rocketAt, celeCfg().skillMs || 0);
+    if (dt == null) { LOOK.rocketFrom = null; LOOK.rocketAt = null; }
+    return dt;
+  }
+  // ---- the sound button in the header, the player, the teacher's switch
+  function sndInit() {
+    var b = $('sound-toggle');
+    if (!SNDM) { if (b) b.hidden = true; return; }
+    var S0 = LKC.sound || {};
+    LOOK.player = SNDM.create({
+      config: S0,
+      AudioContext: window.AudioContext || window.webkitAudioContext,
+      gate: function () { return S0.on !== false; },
+      isSpeaking: function () { var sy = raSynth(); return !!RA.cur || !!(sy && sy.speaking); },
+      isHidden: function () { return document.hidden === true || document.visibilityState === 'hidden'; }
+    });
+    // the first real press on a control (browsers allow sound only after one): once
+    var CONTROL = 'button, input, select, textarea, a[href], summary, label, [role="tab"], [role="button"], [tabindex]';
+    var first = function (e) {
+      var tg = e.target;
+      if (!e.isTrusted || !tg || typeof tg.closest !== 'function' || !tg.closest(CONTROL)) return;
+      LOOK.player.unlock();
+      document.removeEventListener('pointerdown', first, true);
+      document.removeEventListener('keydown', first, true);
+    };
+    document.addEventListener('pointerdown', first, true);
+    document.addEventListener('keydown', first, true);
+    if (b) b.addEventListener('click', function () {
+      if (LOOK.classOff) return;   // the teacher turned it off: the button says so
+      LOOK.muted = !LOOK.muted;
+      LOOK.player.setMuted(LOOK.muted);
+      sndRender();
+    });
+    sndRender();
+  }
+  // the button's words say the state, its name what a press does; with the teacher's switch on it says so in words
+  function sndRender() {
+    var b = $('sound-toggle');
+    if (!b || !SNDM) return;
+    var st = LOOK.classOff ? 'teacher' : LOOK.muted ? 'off' : 'on', ic = b.querySelector('.sound-btn__icon'), w = b.querySelector('.sound-btn__words');
+    if (b.getAttribute('data-sound') !== st && ic && IC) { var svg = IC.draw(st === 'on' ? 'speaker-on' : 'speaker-off', document); if (svg) clear(ic).appendChild(svg); }
+    b.setAttribute('data-sound', st);
+    if (w) w.textContent = t('snd-' + st);
+    b.setAttribute('aria-label', t('snd-' + st + '-aria'));
+    if (st === 'teacher') b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+  }
+  function sndClassOff(on) {
+    LOOK.classOff = !!on;
+    if (LOOK.player) LOOK.player.setClassOff(LOOK.classOff);
+    sndRender();
+  }
+
   function hintNode(item) {
     var tag = item.kind === 'question' ? t('hint-1') : item.kind === 'nudge' ? t('hint-2') : item.kind === 'guided' ? t('hint-4') : item.kind === 'solution' ? t('hint-5') : t('hint-3');
     var node = h('div', { class: 'hint' }, h('span', { class: 'hint-tag', text: tag }));
@@ -2483,7 +2651,9 @@
           // every number except a few excluded values (x ≠ 2)
           r.problem.set && r.problem.set.allBut ? t('done-all-except') :
           t('done-solve', { v: v });
-        body.appendChild(verdict('ok', t('done-t'), msg));
+        var okBox = verdict('ok', t('done-t'), msg);
+        celeLine(okBox, r);   // the one kind line of a solve, read with the verdict (celebrations)
+        body.appendChild(okBox);
         clWhyBox(body, r);   // one-word classifications: "Why?" (extension 7)
         inWordsBox(body, r);   // a meaning question: the meaning in the student's own words (Part 4, item 14)
         treeNoteBox(body);
@@ -4457,6 +4627,8 @@
       var now = PG.status(tree.cat, tree.prog, id, today());
       if (now !== before[id]) after.push({ id: id, was: before[id], now: now });
     });
+    // a celebration listening (celeCollect): the skills that became done, from not done
+    if (LOOK.watch) after.forEach(function (c) { if (c.now === 'done' && c.was !== 'done' && c.was !== 'refresh') LOOK.watch.push(c.id); });
     if (tree.view === 'tree') renderTree();
     return after;
   }
@@ -4514,10 +4686,7 @@
       return;
     }
     A.progressed = true;
-    var help = A.help.slice();
-    if (state.topic === 'path' && state.pathSet && state.pathSet.prefill && state.pathSet.prefill.length) help.push({ kind: 'partial', asked: true });
-    if (ssLineGiven(progressKey())) help.push({ kind: 'partial', asked: true });   // "Today's session": line 1 was done for her, as on the path
-    if (A.sample) help.push({ kind: 'sample', asked: A.help.some(function (x) { return x.kind === 'sample' && x.asked; }) });
+    var sh = solveHelp(A), help = sh.help;
     var solvedEv = { type: 'solved', key: progressKey(), skills: skills, help: help }, inF = inSolvedFields(r);
     if (inF) solvedEv.interpret = inF;   // a meaning question: first pick right, words saved (Part 4, item 14)
     if (guessIs(r)) solvedEv.guess = { firstTry: guessFirstRight() };   // a problem a guess can answer (Part 4 review)
@@ -4533,9 +4702,7 @@
       if (!Object.prototype.hasOwnProperty.call(held, pk)) held[pk] = { key: sev.key, pkey: pk, tkey: problemKey(), skills: skills.slice(), used: stepIds, words: 0, P: nmRead(problemText()), steps: usStepNumbers(r),
         help: help.slice(), mixed: sev.mixed === true, firstMove: typeof sev.firstMove === 'string' ? sev.firstMove : null, prevMove: prevMove, interpret: sev.interpret || null, guess: sev.guess || null };
     }
-    var R = PG.config.done, clean = !help.some(function (x) { return R.help.indexOf(x.kind) >= 0 && (x.asked || R.autoHelpCounts); });
-    // the only help was line 1 done for the student (a Finish problem: kind 'partial'): the words say so, not "with help"
-    var given = !clean && help.every(function (x) { return x.kind === 'partial' || !(R.help.indexOf(x.kind) >= 0 && (x.asked || R.autoHelpCounts)); });
+    var clean = sh.clean, given = sh.given;
     var game = gameReady() ? gameSolved(skills, clean, changes) : null;
     if (game && given) game.why = 'given';
     var main = skills[0], v = PG.view(tree.cat, tree.prog, main, today());
@@ -4545,6 +4712,22 @@
     A.stripInfo = { skill: main, clean: clean, given: given, guess: guessed };
     state.strip = stripRecord(r, A.stripInfo);   // the "What you just practiced" card (Tree, part 1), with the skills the problem used
     ssProblemDone(progressKey(), clean, main);   // "Today's session" keeps alone / with help (it counts nothing itself)
+  }
+  // The help on a finished problem, the one notion of "on your own" and "with help" (the tree's done rule, the XP line,
+  // the session's record and the celebration's kind line all read it): A's help, plus line 1 done for her (a Finish
+  // problem of the path, or a session's first problem: kind 'partial') and the sample. clean: no help the done rule
+  // counts (progress.done in src/tree-config.js); given: the only help was line 1 done for her.
+  function solveHelp(A) {
+    var help = A ? A.help.slice() : [];
+    if (state.topic === 'path' && state.pathSet && state.pathSet.prefill && state.pathSet.prefill.length) help.push({ kind: 'partial', asked: true });
+    if (ssLineGiven(progressKey())) help.push({ kind: 'partial', asked: true });   // "Today's session": line 1 was done for her, as on the path
+    if (A && A.sample) help.push({ kind: 'sample', asked: A.help.some(function (x) { return x.kind === 'sample' && x.asked; }) });
+    var R = PG && PG.config ? PG.config.done : null;
+    var counts = function (x) { return R ? R.help.indexOf(x.kind) >= 0 && (x.asked || R.autoHelpCounts) : !!x.asked; };
+    var clean = !help.some(counts);
+    // the only help was line 1 done for the student (a Finish problem: kind 'partial'): the words say so, not "with help"
+    var given = !clean && help.every(function (x) { return x.kind === 'partial' || !counts(x); });
+    return { help: help, clean: clean, given: given };
   }
   // Used skills: "What you just practiced" lights every skill the finished problem used, src/steps.js skillsUsed on the
   // student's own lines (nmUsed, the same call naming the skills makes): the problem's skills, the main one first, then
@@ -4691,8 +4874,11 @@
     var ev = { type: 'used', key: H.key, skills: H.skills, used: H.used, help: H.help, mixed: H.mixed, firstMove: H.firstMove, prevMove: H.prevMove };
     if (H.interpret) ev.interpret = H.interpret;
     if (H.guess) ev.guess = H.guess;
-    var changes = progSend(ev);
-    if (H.words) changes = changes.concat(progSend({ type: 'explained', skills: [], used: H.used, words: H.words }));
+    var changes, fin = celeCollect(function () {
+      changes = progSend(ev);
+      if (H.words) changes = changes.concat(progSend({ type: 'explained', skills: [], used: H.used, words: H.words }));
+    });
+    if (!leaving) celebrateSkills(fin);   // the skills she named finished one: its moment (not when she moves on)
     var g = gameReady() ? gameExplainedDone(changes) : null;   // a skill done earns its XP, as from a solve
     var N = state.treeNote;
     if (!leaving && N && N.key === H.tkey && N.key === problemKey()) {
@@ -4846,8 +5032,9 @@
     var A = state.attempt, ev = { type: 'explained', skills: skills, words: words }, H = usHeldFor(progressKey());
     if (H) H.words = Math.max(H.words, words);
     else if (A && A.key === problemKey() && A.usCredited && A.usCredited.length) ev.used = A.usCredited.slice();
-    var changes = progSend(ev);
+    var changes, fin = celeCollect(function () { changes = progSend(ev); });
     var g2 = gameReady() ? gameExplainedDone(changes) : null;
+    celebrateSkills(fin);   // the explanation finished a skill: its moment
     if (state.treeNote && state.treeNote.key === problemKey()) {
       state.treeNote.view = PG.view(tree.cat, tree.prog, state.treeNote.skill, today());
       changes.forEach(function (c) { if (c.now === 'done') state.treeNote.done.push(c.id); else if (c.was === 'locked') state.treeNote.opened.push(c.id); });
@@ -4861,7 +5048,7 @@
     var N = state.treeNote;
     if (!progReady() || !N || N.key !== problemKey()) return;
     var lines = [], v = N.view, card = !!stripText();
-    N.done.forEach(function (id) { lines.push(t('tree-fb-done', { skill: skillName(id) })); });
+    N.done.forEach(function (id) { lines.push(celeSkillLine(id)); });   // "You finished …!", with its burst once (celebrations)
     if (!v || v.status === 'soon') { /* nothing to count yet */ }
     else if (N.done.indexOf(N.skill) < 0 && v.status !== 'done' && v.status !== 'refresh') {
       var explain = v.clean >= v.need && v.needExplanation && !v.explained;
@@ -4884,7 +5071,7 @@
     if (!lines.length) return;
     var box = h('div', { class: 'tree-note' }, h('span', { class: 'tree-note__icon', 'aria-hidden': 'true' }, icon('tree')));
     var col = h('div');
-    lines.forEach(function (l) { col.appendChild(h('p', { text: l })); });
+    lines.forEach(function (l) { col.appendChild(typeof l === 'string' ? h('p', { text: l }) : l); });
     if (!card) col.appendChild(h('button', { type: 'button', class: 'btn btn--quiet tree-note__go', onclick: function () { selectSkill(N.done[0] || N.skill, true); } }, t('tree-fb-see')));
     box.appendChild(col);
     body.appendChild(box);
@@ -4984,6 +5171,7 @@
       knows = r.state === 'complete';
     }
     G.again = false;
+    sndPlay('tick');   // a question answered (or skipped): the same soft tick, never a verdict
     G.state = DG.answer(tree.diagPlan, G.state, G.current, knows);
     diagNext();
   }
@@ -5080,6 +5268,7 @@
   function qcAct(action) {
     var Gq = tree.qc;
     if (!Gq) return;
+    if (action.type === 'answer' || action.type === 'rate') sndPlay('tick');   // a card answered: one soft tick, the same for every answer
     Gq.st = QK.act(Gq.Q, Gq.st, action);
     Gq.note = ''; Gq.typed = ''; Gq.again = false;
     if (Gq.st.screen.kind === 'done') { qcFinish(); return; }
@@ -5628,11 +5817,13 @@
   function rocketSvg(R, launches) {
     var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '0 0 100 150'); svg.setAttribute('class', 'rocket' + (tree.justLaunched ? ' rocket--launch' : ''));
+    var grow = celeRocketNow();   // a part just earned grows in (celebrations)
+    if (grow) svg.style.setProperty('--cele-at', '-' + grow + 'ms');
     svg.setAttribute('role', 'img'); svg.setAttribute('focusable', 'false');
     svg.setAttribute('aria-label', t('rk-aria', { parts: R.parts, all: R.partsAll, upgrades: rkCount('rk-upgrades', R.upgrades), trail: rkCount('rk-flames', R.trail), decorations: rkCount('rk-decorations', R.decorations) }));
     GM.config.rocket.parts.forEach(function (id, i) {
       var p = ROCKET_PARTS[id];
-      if (p) svg.appendChild(svgEl(NS, p[0], p[1], 'rocket__part' + (i < R.parts ? ' is-built' : '')));
+      if (p) svg.appendChild(svgEl(NS, p[0], p[1], 'rocket__part' + (i < R.parts ? ' is-built' : '') + (grow != null && i >= LOOK.rocketFrom && i < R.parts ? ' is-new' : '')));
     });
     R.upgradeIds.forEach(function (id) { var u = ROCKET_UPGRADES[id]; if (u) svg.appendChild(svgEl(NS, u[0], u[1], 'rocket__up rocket__up--' + id)); });
     for (var f = 0; f < R.trail; f++) svg.appendChild(svgEl(NS, 'path', { d: 'M44 122 Q50 ' + (130 + 6 * f) + ' 56 122 Z' }, 'rocket__trail'));
@@ -6876,6 +7067,7 @@
     glClose(false);
     run.typed = typed;
     if (j.reason === 'empty') { run.typed = ''; run.note = 'rv-empty'; back(); return; }   // not an answer: nothing is sent
+    sndPlay('tick');   // a review question answered: the same soft tick for every answer
     var fx = rvSend({ type: 'answer', ok: j.ok });
     if (fx.some(function (e) { return e.type === 'again'; })) { back(); return; }   // one more try, the typed text kept
     run.yours = j.ok ? '' : typed.replace(/^\s+|\s+$/g, ''); run.typed = ''; run.note = '';   // shown back only beside the worked lines of a miss
@@ -7931,7 +8123,7 @@
     if (pick && pick.right) {
       W.done = true;
       W.status = W.wrong ? t('cl-why-yes-help') : t('cl-why-yes');
-      progressCheck(r, {});
+      celebrateSolve(r, celeCollect(function () { progressCheck(r, {}); }));
       renderFeedback(); renderSession(); renderTeacher();
       pmLand('[data-fk="cl-why-status"]');   // the button the student was on is gone: focus lands on the words saying so
       return;
@@ -8099,7 +8291,7 @@
     var words = String(W.words || '').trim();
     if (!words) { W.error = t('in-words-empty'); renderFeedback(); pmLand('[data-fk="in-words-status"]'); return; }
     W.saved = true; W.error = ''; W.status = t('in-words-saved');
-    progressCheck(r, {});
+    celebrateSolve(r, celeCollect(function () { progressCheck(r, {}); }));
     renderFeedback(); renderSession(); renderTeacher();
     pmLand('[data-fk="in-words-status"]');   // the button the student was on is gone: focus lands on the words saying so
   }
@@ -9910,6 +10102,14 @@
     el.appendChild(h('h4', { text: 'Done this visit' }));
     el.appendChild(h('p', { text: T2.done.length ? T2.done.map(skillNameEn).join('; ') : 'None yet.' }));
     if (T2.unlocked.length) { el.appendChild(h('h4', { text: 'Unlocked by you' })); el.appendChild(h('p', { text: T2.unlocked.map(skillNameEn).join('; ') })); }
+    // the teacher's sound switch: off for everyone on this device, for this visit (memory only; the header says so)
+    if (LOOK.player) {
+      el.appendChild(h('label', { class: 'teacher-toggle tutor-sound' }, h('input', { type: 'checkbox', id: 'tutor-sound-off', checked: LOOK.classOff, onchange: function (e) {
+        sndClassOff(e.target.checked);
+        renderTree();
+        if ($('tutor-sound-off')) $('tutor-sound-off').focus();
+      } }), ' Sounds off for everyone on this device'));
+    }
     renderTutorMistakes(el);
     // the quick check-up (step N), tutor only (never on the card): what the self-ratings did, and the full check-up
     if (QK) {
@@ -9947,6 +10147,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-alt]'), function (el) { el.setAttribute('alt', t(el.getAttribute('data-i18n-alt'))); });
     var btn = $('lang-toggle');
     btn.textContent = t('lang-switch'); btn.setAttribute('aria-label', t('lang-switch-aria')); btn.setAttribute('lang', lang === 'es' ? 'en' : 'es');
+    sndRender();
   }
   function setLang(next) {
     if (next === lang || !T[next]) return;
@@ -10112,6 +10313,7 @@
     initExplore();
     initViews();
     initCheckLook();
+    sndInit();   // the soft sounds and the header's sound button (celebrations and sound)
     if (CK) state.clicked = CK.init();
     window.addEventListener('resize', pathOnResize);
     window.addEventListener('resize', pmOnResize);

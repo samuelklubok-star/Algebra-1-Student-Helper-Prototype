@@ -76,7 +76,8 @@ function fill(template, parts) {
 // src/diagnostic.js and src/steps.js, which it reads), "Today's session" (src/session.js: the plan of one session and
 // its flow; right after src/steps-config.js, which holds its numbers and is all it reads), "Regents practice"
 // (src/regents.js; its items and the reference sheet are in the page's data), the friendly look's line icons, small
-// pictures and soft sounds (src/look-icons.js, src/look-art.js, src/sound.js: they read nothing), then the page logic. Every piece of
+// pictures and soft sounds (src/look-config.js, the one config file for the look's celebrations and sounds, then
+// src/look-icons.js, src/look-art.js, src/sound.js: they read nothing), then the page logic. Every piece of
 // data the modules read (the pool, the check-up items, the skill map, ...) is in scripts/page-data.js, never here.
 // The student page's modules, in the order of the <script> blocks of src/shell.html: [placeholder, name, code].
 const modules = [['ENGINE', 'engine.js'], ['PROBLEMS', 'problems.js'], ['STRINGS', 'strings.js'], ['SKILLS', 'skills (built from the skill map)', skillNames],
@@ -84,7 +85,7 @@ const modules = [['ENGINE', 'engine.js'], ['PROBLEMS', 'problems.js'], ['STRINGS
   ['EXPLORER_CONFIG', 'tree-explorer-config.js'], ['EXPLORER', 'tree-explorer.js'], ['STEPS_CONFIG', 'steps-config.js'], ['STEPS', 'steps.js'], ['SESSION', 'session.js'],
   ['SPEAK', 'speak.js'], ['GLOSSARY', 'glossary.js'], ['PICTURES_CONFIG', 'pictures-config.js'], ['PICTURES', 'pictures.js'], ['VISUALS', 'visuals.js'], ['EXAMPLES', 'examples.js'],
   ['EXPLORE', 'explore.js'], ['FADING', 'fading.js'], ['CLICKED', 'clicked.js'], ['WHICH', 'which.js'], ['FIND', 'find.js'], ['REVIEW', 'review.js'], ['REGENTS', 'regents.js'],
-  ['LOOK_ICONS', 'look-icons.js'], ['LOOK_ART', 'look-art.js'], ['SOUND', 'sound.js'], ['APP', 'app.js']].map(([slot, name, code]) => ({ slot, name, code: code || src(name) }));
+  ['LOOK_CONFIG', 'look-config.js'], ['LOOK_ICONS', 'look-icons.js'], ['LOOK_ART', 'look-art.js'], ['SOUND', 'sound.js'], ['APP', 'app.js']].map(([slot, name, code]) => ({ slot, name, code: code || src(name) }));
 // the order above must be the order of the page: a module moved in src/shell.html is moved here too
 const slotOrder = (html.match(/\/\*@@[A-Z_]+@@\*\//g) || []).map((m) => m.slice(4, -4)).filter((k) => !/CSS$/.test(k) && k !== 'BOOT' && k !== 'START');
 if (slotOrder.join(' ') !== modules.map((m) => m.slot).join(' ')) throw new Error('the modules in build.js are not in the order of src/shell.html: ' + slotOrder.join(' '));

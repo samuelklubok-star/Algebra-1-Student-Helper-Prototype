@@ -14,6 +14,9 @@
       <span class="masthead__tools">
         <button type="button" class="btn btn--quiet lang-btn" id="class-toggle" data-i18n="class-join" hidden>Join a class</button>
         <button type="button" class="btn btn--quiet lang-btn" id="lang-toggle" disabled data-boot-wait lang="es" aria-label="Cambiar a español">Español</button>
+        <!-- soft sounds (src/app.js, the celebrations and sound section): on by default; this button mutes them for the visit
+             (memory only). Its words say the state; its name says what a press does. -->
+        <button type="button" class="btn btn--quiet lang-btn sound-btn" id="sound-toggle" disabled data-boot-wait aria-label="Sound on. Press to turn it off."><span class="sound-btn__icon" aria-hidden="true">{{icon:speaker-on}}</span><span class="sound-btn__words">Sound on</span></button>
         <span class="pill" id="ai-pill" data-state="pending">AI coach: connecting&hellip;</span>
       </span>
     </div>
@@ -260,6 +263,9 @@
 </script>
 <script>
 /*@@REGENTS@@*/
+</script>
+<script>
+/*@@LOOK_CONFIG@@*/
 </script>
 <script>
 /*@@LOOK_ICONS@@*/

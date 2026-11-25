@@ -1558,6 +1558,59 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   .rg-note, .rg-entry__line, .rg-end__lines { border-left-color: Highlight; }
 }
 
+/* ---------------------------------------------------------------- celebrations and sound (friendly look, step 4)
+   A solve: one kind line in the verdict with a small sparkle badge, and the finished line's margin check pops once
+   while a sparkle passes by it (with help: a softer badge, the check only fades in). A finished skill: "You finished …!"
+   with a coral-and-yellow burst, and the rocket's new part grows in on the tree tab. Each moves once (--dur-solve,
+   --dur-skill; src/look-config.js has the same numbers for the page); a redraw continues it (--cele-at, a negative
+   delay). Under reduced motion and in forced colors nothing moves: a still badge and the same words. The sound button
+   in the header is a quiet pill like the language button. */
+.sound-btn { display: inline-flex; align-items: center; gap: var(--space-2); }
+.sound-btn__icon { display: inline-grid; line-height: 0; }
+.sound-btn__icon svg { width: 1.15rem; height: 1.15rem; }
+.sound-btn[aria-disabled="true"] { color: var(--ink-2); cursor: default; border-style: dashed; }
+.sound-btn[aria-disabled="true"]:hover { background: transparent; border-color: var(--rule-strong); color: var(--ink-2); }
+.verdict .cele { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); color: var(--ink); font-weight: 600; }
+.cele__badge { flex: none; display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--celebrate-soft); border: 1px solid transparent; line-height: 0; }
+.cele__badge svg { width: 1.35rem; height: 1.35rem; }
+.verdict .cele--soft { font-weight: 400; }
+.cele--soft .cele__badge { width: 1.6rem; height: 1.6rem; background: var(--mark-soft); }
+.cele--soft .cele__badge svg { width: 1.05rem; height: 1.05rem; }
+.tree-note__done { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-heading); font-weight: 800; font-size: var(--step-1); line-height: 1.25; color: var(--ink); }
+.tree-note p.tree-note__done { margin-bottom: var(--space-1); }
+.cele__burst { flex: none; display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--sheet); border: 1px solid transparent; line-height: 0; }
+.cele__burst svg { width: 2.5rem; height: 2.5rem; }
+.cele-spark { display: none; position: absolute; left: calc(var(--gutter) - 1.5rem); top: 50%; width: 1.5rem; height: 1.5rem; margin-top: -1.35rem; pointer-events: none; line-height: 0; }
+.cele-spark svg { width: 100%; height: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .cele.is-moving .cele__badge { animation: cele-pop var(--dur-solve) var(--ease-out) var(--cele-at, 0ms) 1 both; }
+  .cele.is-moving .cele__badge svg { animation: cele-twirl var(--dur-solve) var(--ease-out) var(--cele-at, 0ms) 1 both; }
+  .cele--soft.is-moving .cele__badge { animation-name: cele-fade; }
+  .cele--soft.is-moving .cele__badge svg { animation: none; }
+  .row.is-cele.is-moving .mark { animation: cele-pop var(--dur-solve) var(--ease-out) var(--cele-at, 0ms) 1 both; }
+  .row.is-cele-soft.is-moving .mark { animation: cele-fade var(--dur-solve) var(--ease-out) var(--cele-at, 0ms) 1 both; }
+  .row.is-moving .cele-spark { display: block; animation: cele-spark var(--dur-solve) var(--ease-out) var(--cele-at, 0ms) 1 both; }
+  .tree-note__done.is-moving .cele__burst svg { animation: cele-burst var(--dur-skill) var(--ease-out) var(--cele-at, 0ms) 1 both; }
+  .tree-note__done.is-moving .cele__words { animation: cele-fade var(--dur-solve) var(--ease-out) var(--cele-at, 0ms) 1 both; }
+  .rocket__part.is-new { transform-box: fill-box; transform-origin: center; animation: cele-pop var(--dur-skill) var(--ease-out) var(--cele-at, 0ms) 1 both; }
+}
+@keyframes cele-pop { 0% { transform: scale(.4); opacity: 0; } 55% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes cele-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cele-twirl { from { transform: rotate(-45deg); } to { transform: rotate(0deg); } }
+@keyframes cele-spark { 0% { opacity: 0; transform: scale(.5); } 35% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: scale(1); } }
+@keyframes cele-burst { 0% { opacity: 0; transform: scale(.3) rotate(-30deg); } 45% { opacity: 1; transform: scale(1.12) rotate(0deg); } 100% { opacity: 1; transform: scale(1) rotate(0deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .cele *, .cele, .tree-note__done *, .row .mark, .rocket__part { animation: none !important; }
+  .cele-spark { display: none !important; }
+}
+@media (forced-colors: active) {
+  .cele *, .cele, .tree-note__done *, .row .mark, .rocket__part { animation: none !important; }
+  .cele-spark { display: none !important; }
+  .cele__badge, .cele__burst { border-color: CanvasText; }
+  .sound-btn { border-color: ButtonText; }
+  .sound-btn[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
+}
+
 /* Visual models (src/pictures.js): algebra tiles, term groups, number lines, symbol chips.
    Builds on the tokens in style.css (--sheet, --ink, --ink-2, --ink-3, --font-body).
    The kind of a term is shown by shape, a letter or label, and color. The sign of a tile is shown by stripes
@@ -15002,6 +15055,15 @@ html { scrollbar-gutter: stable; }
     'boot-load': 'The page did not finish loading. Please load it again.',
     'boot-wait': 'Loading…',
     'lang-switch': 'Español', 'lang-switch-aria': 'Cambiar a español',
+    // the header's sound button (friendly look, step 4): its words say the state, its name what a press does; the
+    // teacher's switch in the tutor view turns sound off for everyone on this device
+    'snd-on': 'Sound on', 'snd-off': 'Sound off', 'snd-teacher': 'Sound off (teacher)',
+    'snd-on-aria': 'Sound on. Press to turn it off.', 'snd-off-aria': 'Sound off. Press to turn it on.',
+    'snd-teacher-aria': 'Sound off (teacher). Your teacher turned sound off on this device.',
+    // the one kind line under a solve (friendly look, step 4): on your own, with help, with line 1 done for you
+    'cele-alone': 'You did every step on your own.',
+    'cele-help': 'You got there with some help. That counts as practice.',
+    'cele-given': 'You finished the steps after line 1 on your own.',
     'step1': 'Pick a problem', 'step2': 'Show your work', 'step3': 'Feedback',
     'aria-topics': 'Topics', 'aria-steps': 'Your steps', 'aria-keys': 'Insert a math symbol',
     'btn-sample': 'Load sample work', 'btn-clear': 'Clear',
@@ -15075,14 +15137,14 @@ html { scrollbar-gutter: stable; }
     'tree-explained-yes': 'You explained a step in your own words.', 'tree-explained-no': 'Still to do: explain one step in your own words.',
     'tree-practice': 'Practice this skill',
     'tree-fb-progress': 'Skill tree: {skill}, {n} of {need} problems with no hints.', 'tree-fb-explain': 'Now explain one step below to finish it.',
-    'tree-fb-done': 'Skill tree: “{skill}” is done!', 'tree-fb-opened': 'New skill open: {skill}.', 'tree-fb-see': 'See it on the tree',
+    'tree-fb-done': 'You finished “{skill}”!', 'tree-fb-opened': 'New skill open: {skill}.', 'tree-fb-see': 'See it on the tree',
     'tree-type-like': 'To practice “{skill}”, type a new problem like this one:',
     // Tree, part 1: the "On your tree" strip after a finished problem, and "Came up this visit" on a skill's details
     'strip-progress': '{skill}: {n} of {need} solved on your own.',
     'strip-help': '{skill}: solved with help. Help is fine; this one just doesn’t count toward done.',
     'strip-given': '{skill}: line 1 was done for you, so this one doesn’t count toward done. The next ones can.',
     'strip-guess': '{skill}: right on a later try, nice work! Only a right first try counts toward done here.',
-    'strip-done': '{skill}: done!', 'strip-soon': '{skill}: solved on your own.',
+    'strip-done': '{skill}: done.', 'strip-soon': '{skill}: solved on your own.',
     'strip-go': 'Open it on your tree', 'strip-go-aria': 'Open {skill} on your tree',
     'tree-came-up': 'Came up this visit', 'tree-came-row': '{label}: {times}, {fixed}.',
     'tree-came-once': 'once', 'tree-came-n': '{n} times',
@@ -15243,7 +15305,7 @@ html { scrollbar-gutter: stable; }
     'ab-formula-key-tip': 'When factoring is hard, the quadratic formula works on every quadratic.',
     'game-xp': '+{n} XP in all.',
     'game-ability': 'New tool for your toolbox: {name}.',
-    'game-quest': 'Today’s quest is done!',
+    'game-quest': 'Today’s quest is done.',
     'game-streak': 'Streak: {n} days.', 'game-streak-one': 'Streak started: 1 day.',
     'game-streak-freeze': 'Streak: {n} days. A freeze day covered the day you missed.',
     'game-launch': 'Launch! You finished the {branch} mission.',
@@ -16372,6 +16434,12 @@ html { scrollbar-gutter: stable; }
     'boot-load': 'La página no terminó de cargar. Vuelve a cargarla.',
     'boot-wait': 'Cargando…',
     'lang-switch': 'English', 'lang-switch-aria': 'Switch to English',
+    'snd-on': 'Sonido activado', 'snd-off': 'Sonido desactivado', 'snd-teacher': 'Sonido desactivado (maestro)',
+    'snd-on-aria': 'Sonido activado. Presiona para apagarlo.', 'snd-off-aria': 'Sonido desactivado. Presiona para encenderlo.',
+    'snd-teacher-aria': 'Sonido desactivado (maestro). Tu maestro apagó el sonido en este dispositivo.',
+    'cele-alone': 'Hiciste cada paso por tu cuenta.',
+    'cele-help': 'Llegaste con un poco de ayuda. Eso también cuenta como práctica.',
+    'cele-given': 'Terminaste por tu cuenta los pasos después de la línea 1.',
     'step1': 'Elige un problema', 'step2': 'Muestra tu trabajo', 'step3': 'Comentarios',
     'aria-topics': 'Temas', 'aria-steps': 'Tus pasos', 'aria-keys': 'Insertar un símbolo matemático',
     'btn-sample': 'Cargar trabajo de muestra', 'btn-clear': 'Borrar',
@@ -16440,14 +16508,14 @@ html { scrollbar-gutter: stable; }
     'tree-explained-yes': 'Explicaste un paso con tus propias palabras.', 'tree-explained-no': 'Falta: explica un paso con tus propias palabras.',
     'tree-practice': 'Practicar esta habilidad',
     'tree-fb-progress': 'Árbol de habilidades: {skill}, {n} de {need} problemas sin pistas.', 'tree-fb-explain': 'Ahora explica un paso abajo para terminarla.',
-    'tree-fb-done': 'Árbol de habilidades: ¡«{skill}» está hecha!', 'tree-fb-opened': 'Nueva habilidad abierta: {skill}.', 'tree-fb-see': 'Verla en el árbol',
+    'tree-fb-done': '¡Terminaste «{skill}»!', 'tree-fb-opened': 'Nueva habilidad abierta: {skill}.', 'tree-fb-see': 'Verla en el árbol',
     'tree-type-like': 'Para practicar «{skill}», escribe un problema nuevo como este:',
     // Árbol, parte 1: la línea "En tu árbol" después de un problema terminado, y "Salió en esta visita" en los detalles de una habilidad
     'strip-progress': '{skill}: {n} de {need} resueltos por tu cuenta.',
     'strip-help': '{skill}: resuelto con ayuda. Pedir ayuda está bien; este solo no cuenta para «hecha».',
     'strip-given': '{skill}: la línea 1 ya estaba hecha, así que este no cuenta para «hecha». Los siguientes sí pueden contar.',
     'strip-guess': '{skill}: bien en otro intento, ¡buen trabajo! Aquí solo cuenta para «hecha» si sale bien al primer intento.',
-    'strip-done': '{skill}: ¡hecha!', 'strip-soon': '{skill}: resuelto por tu cuenta.',
+    'strip-done': '{skill}: hecha.', 'strip-soon': '{skill}: resuelto por tu cuenta.',
     'strip-go': 'Ábrela en tu árbol', 'strip-go-aria': 'Abrir {skill} en tu árbol',
     'tree-came-up': 'Salió en esta visita', 'tree-came-row': '{label}: {times}, {fixed}.',
     'tree-came-once': 'una vez', 'tree-came-n': '{n} veces',
@@ -16601,7 +16669,7 @@ html { scrollbar-gutter: stable; }
     'ab-formula-key-tip': 'Cuando factorizar es difícil, la fórmula cuadrática funciona con toda cuadrática.',
     'game-xp': '+{n} XP en total.',
     'game-ability': 'Nueva herramienta en tu caja: {name}.',
-    'game-quest': '¡El reto de hoy está terminado!',
+    'game-quest': 'El reto de hoy está terminado.',
     'game-streak': 'Racha: {n} días.', 'game-streak-one': 'Empezó tu racha: 1 día.',
     'game-streak-freeze': 'Racha: {n} días. Un día de pausa cubrió el día que faltaste.',
     'game-launch': '¡Despegue! Terminaste la misión de {branch}.',

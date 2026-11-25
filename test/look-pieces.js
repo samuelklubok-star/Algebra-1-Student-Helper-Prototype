@@ -1,6 +1,8 @@
 /*
  * Checks the friendly look's small pieces in Node: the line icons (src/look-icons.js), the decorative pictures
- * (src/look-art.js) and the soft sounds (src/sound.js).
+ * (src/look-art.js), the soft sounds (src/sound.js) and the look's config (src/look-config.js: the celebrations'
+ * durations are the --dur-solve / --dur-skill tokens of src/style.css and within their limits; the page's sound cues
+ * stay within the cue limits).
  * Usage: node test/look-pieces.js
  *
  *  - every icon and picture builds as plain data and through draw() with a stand-in DOM (createElementNS only, no
@@ -117,7 +119,7 @@ ok(A.scene('nope') === null && A.draw('nope', fakeDoc()) === null && A.draw('sta
   'unknown piece or no document: null');
 
 // ------------------------------------------------------------------ 3. code
-['look-icons.js', 'look-art.js', 'sound.js'].forEach((f) => {
+['look-icons.js', 'look-art.js', 'sound.js', 'look-config.js'].forEach((f) => {
   const raw = fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
   ok(!/#[0-9a-fA-F]{3,8}\b/.test(raw), f + ': no hex color literal');
   const code = raw.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
@@ -322,6 +324,33 @@ function measure(cue, config, volume) {
   p.unlock(); p.play('skill');
   ok(JSON.stringify(Object.keys(p.state()).sort()) === JSON.stringify(['classOff', 'created', 'muted', 'unlocked']), 'state() holds the four flags only');
   ok(Object.keys(p).sort().join() === 'play,setClassOff,setMuted,state,unlock', 'the player has no other methods');
+}
+
+// ------------------------------------------------------------------ 5. the look's config (src/look-config.js)
+{
+  const LC = require('../src/look-config.js');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'style.css'), 'utf8');
+  const token = (name) => { const m = new RegExp('--' + name + ':\\s*(\\d+)ms').exec(css); return m ? Number(m[1]) : null; };
+  ok(LC.celebrate && LC.celebrate.on === true && LC.sound && LC.sound.on === true, 'look-config: celebrations and sound are on by default');
+  ok(LC.celebrate.solveMs === token('dur-solve') && LC.celebrate.solveMs > 0 && LC.celebrate.solveMs <= 600, 'look-config: solveMs is the --dur-solve token and at most 600 ms (' + LC.celebrate.solveMs + ' / ' + token('dur-solve') + ')');
+  ok(LC.celebrate.skillMs === token('dur-skill') && LC.celebrate.skillMs > 0 && LC.celebrate.skillMs <= 1500, 'look-config: skillMs is the --dur-skill token and at most 1500 ms (' + LC.celebrate.skillMs + ' / ' + token('dur-skill') + ')');
+  ok(/prefers-reduced-motion: reduce\)\s*\{\s*:root \{ --dur-quick: 0ms; --dur-solve: 0ms; --dur-skill: 0ms; \}/.test(css), 'style.css: every duration is 0 under reduced motion');
+  ok(JSON.stringify(Object.keys(LC.sound.cues).sort()) === JSON.stringify(SND.CUES.slice().sort()), 'look-config: the three cues, no other (none for a mistake)');
+  [['solve', 300], ['skill', 900], ['tick', 80]].forEach(([cue, limit]) => {
+    const ms = SND.duration(cue, LC.sound);
+    ok(ms > 0 && ms < limit, 'look-config: the page\'s ' + cue + ' cue lasts ' + ms + ' ms, under ' + limit);
+  });
+  ok(LC.sound.volume > 0 && LC.sound.volume <= 0.2, 'look-config: a soft volume (' + LC.sound.volume + ')');
+  // the page's player with the page's config: quiet before unlock, plays each cue after
+  const notes = [];
+  const Fake = function () { this.state = 'running'; this.currentTime = 0; this.destination = {}; };
+  const prm = () => ({ setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} });
+  Fake.prototype.createOscillator = function () { const o = { frequency: { setValueAtTime(v) { o.hz = v; } }, connect() {}, disconnect() {}, start() { notes.push(o.hz); }, stop() {} }; return o; };
+  Fake.prototype.createGain = function () { return { gain: prm(), connect() {}, disconnect() {} }; };
+  const pl = SND.create({ config: LC.sound, AudioContext: Fake });
+  ok(pl.play('solve') === false && notes.length === 0, 'look-config: the page\'s player is silent before the first press');
+  pl.unlock();
+  ok(pl.play('solve') && pl.play('skill') && pl.play('tick') && JSON.stringify(notes) === JSON.stringify(LC.sound.cues.solve.notes.concat(LC.sound.cues.skill.notes, LC.sound.cues.tick.notes)), 'look-config: the page\'s notes are the ones played');
 }
 
 fails.forEach((f) => console.log('FAIL look-pieces: ' + f));

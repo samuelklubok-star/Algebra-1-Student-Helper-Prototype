@@ -1557,6 +1557,59 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   .rg-note, .rg-entry__line, .rg-end__lines { border-left-color: Highlight; }
 }
 
+/* ---------------------------------------------------------------- celebrations and sound (friendly look, step 4)
+   A solve: one kind line in the verdict with a small sparkle badge, and the finished line's margin check pops once
+   while a sparkle passes by it (with help: a softer badge, the check only fades in). A finished skill: "You finished …!"
+   with a coral-and-yellow burst, and the rocket's new part grows in on the tree tab. Each moves once (--dur-solve,
+   --dur-skill; src/look-config.js has the same numbers for the page); a redraw continues it (--cele-at, a negative
+   delay). Under reduced motion and in forced colors nothing moves: a still badge and the same words. The sound button
+   in the header is a quiet pill like the language button. */
+.sound-btn { display: inline-flex; align-items: center; gap: var(--space-2); }
+.sound-btn__icon { display: inline-grid; line-height: 0; }
+.sound-btn__icon svg { width: 1.15rem; height: 1.15rem; }
+.sound-btn[aria-disabled="true"] { color: var(--ink-2); cursor: default; border-style: dashed; }
+.sound-btn[aria-disabled="true"]:hover { background: transparent; border-color: var(--rule-strong); color: var(--ink-2); }
+.verdict .cele { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); color: var(--ink); font-weight: 600; }
+.cele__badge { flex: none; display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--celebrate-soft); border: 1px solid transparent; line-height: 0; }
+.cele__badge svg { width: 1.35rem; height: 1.35rem; }
+.verdict .cele--soft { font-weight: 400; }
+.cele--soft .cele__badge { width: 1.6rem; height: 1.6rem; background: var(--mark-soft); }
+.cele--soft .cele__badge svg { width: 1.05rem; height: 1.05rem; }
+.tree-note__done { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-heading); font-weight: 800; font-size: var(--step-1); line-height: 1.25; color: var(--ink); }
+.tree-note p.tree-note__done { margin-bottom: var(--space-1); }
+.cele__burst { flex: none; display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--sheet); border: 1px solid transparent; line-height: 0; }
+.cele__burst svg { width: 2.5rem; height: 2.5rem; }
+.cele-spark { display: none; position: absolute; left: calc(var(--gutter) - 1.5rem); top: 50%; width: 1.5rem; height: 1.5rem; margin-top: -1.35rem; pointer-events: none; line-height: 0; }
+.cele-spark svg { width: 100%; height: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .cele.is-moving .cele__badge { animation: cele-pop var(--dur-solve) var(--ease-out) var(--cele-at, 0ms) 1 both; }
+  .cele.is-moving .cele__badge svg { animation: cele-twirl var(--dur-solve) var(--ease-out) var(--cele-at, 0ms) 1 both; }
+  .cele--soft.is-moving .cele__badge { animation-name: cele-fade; }
+  .cele--soft.is-moving .cele__badge svg { animation: none; }
+  .row.is-cele.is-moving .mark { animation: cele-pop var(--dur-solve) var(--ease-out) var(--cele-at, 0ms) 1 both; }
+  .row.is-cele-soft.is-moving .mark { animation: cele-fade var(--dur-solve) var(--ease-out) var(--cele-at, 0ms) 1 both; }
+  .row.is-moving .cele-spark { display: block; animation: cele-spark var(--dur-solve) var(--ease-out) var(--cele-at, 0ms) 1 both; }
+  .tree-note__done.is-moving .cele__burst svg { animation: cele-burst var(--dur-skill) var(--ease-out) var(--cele-at, 0ms) 1 both; }
+  .tree-note__done.is-moving .cele__words { animation: cele-fade var(--dur-solve) var(--ease-out) var(--cele-at, 0ms) 1 both; }
+  .rocket__part.is-new { transform-box: fill-box; transform-origin: center; animation: cele-pop var(--dur-skill) var(--ease-out) var(--cele-at, 0ms) 1 both; }
+}
+@keyframes cele-pop { 0% { transform: scale(.4); opacity: 0; } 55% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes cele-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cele-twirl { from { transform: rotate(-45deg); } to { transform: rotate(0deg); } }
+@keyframes cele-spark { 0% { opacity: 0; transform: scale(.5); } 35% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: scale(1); } }
+@keyframes cele-burst { 0% { opacity: 0; transform: scale(.3) rotate(-30deg); } 45% { opacity: 1; transform: scale(1.12) rotate(0deg); } 100% { opacity: 1; transform: scale(1) rotate(0deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .cele *, .cele, .tree-note__done *, .row .mark, .rocket__part { animation: none !important; }
+  .cele-spark { display: none !important; }
+}
+@media (forced-colors: active) {
+  .cele *, .cele, .tree-note__done *, .row .mark, .rocket__part { animation: none !important; }
+  .cele-spark { display: none !important; }
+  .cele__badge, .cele__burst { border-color: CanvasText; }
+  .sound-btn { border-color: ButtonText; }
+  .sound-btn[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
+}
+
 /* Visual models (src/pictures.js): algebra tiles, term groups, number lines, symbol chips.
    Builds on the tokens in style.css (--sheet, --ink, --ink-2, --ink-3, --font-body).
    The kind of a term is shown by shape, a letter or label, and color. The sign of a tile is shown by stripes
@@ -2209,6 +2262,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       <span class="masthead__tools">
         <button type="button" class="btn btn--quiet lang-btn" id="class-toggle" data-i18n="class-join" hidden>Join a class</button>
         <button type="button" class="btn btn--quiet lang-btn" id="lang-toggle" disabled data-boot-wait lang="es" aria-label="Cambiar a español">Español</button>
+        <button type="button" class="btn btn--quiet lang-btn sound-btn" id="sound-toggle" disabled data-boot-wait aria-label="Sound on. Press to turn it off."><span class="sound-btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon--speaker-on"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/></svg></span><span class="sound-btn__words">Sound on</span></button>
         <span class="pill" id="ai-pill" data-state="pending">AI coach: connecting&hellip;</span>
       </span>
     </div>
@@ -14783,6 +14837,12 @@ StepCheckBoot.add("strings.js", (function () {
     'boot-load': 'The page did not finish loading. Please load it again.',
     'boot-wait': 'Loading…',
     'lang-switch': 'Español', 'lang-switch-aria': 'Cambiar a español',
+    'snd-on': 'Sound on', 'snd-off': 'Sound off', 'snd-teacher': 'Sound off (teacher)',
+    'snd-on-aria': 'Sound on. Press to turn it off.', 'snd-off-aria': 'Sound off. Press to turn it on.',
+    'snd-teacher-aria': 'Sound off (teacher). Your teacher turned sound off on this device.',
+    'cele-alone': 'You did every step on your own.',
+    'cele-help': 'You got there with some help. That counts as practice.',
+    'cele-given': 'You finished the steps after line 1 on your own.',
     'step1': 'Pick a problem', 'step2': 'Show your work', 'step3': 'Feedback',
     'aria-topics': 'Topics', 'aria-steps': 'Your steps', 'aria-keys': 'Insert a math symbol',
     'btn-sample': 'Load sample work', 'btn-clear': 'Clear',
@@ -14851,13 +14911,13 @@ StepCheckBoot.add("strings.js", (function () {
     'tree-explained-yes': 'You explained a step in your own words.', 'tree-explained-no': 'Still to do: explain one step in your own words.',
     'tree-practice': 'Practice this skill',
     'tree-fb-progress': 'Skill tree: {skill}, {n} of {need} problems with no hints.', 'tree-fb-explain': 'Now explain one step below to finish it.',
-    'tree-fb-done': 'Skill tree: “{skill}” is done!', 'tree-fb-opened': 'New skill open: {skill}.', 'tree-fb-see': 'See it on the tree',
+    'tree-fb-done': 'You finished “{skill}”!', 'tree-fb-opened': 'New skill open: {skill}.', 'tree-fb-see': 'See it on the tree',
     'tree-type-like': 'To practice “{skill}”, type a new problem like this one:',
     'strip-progress': '{skill}: {n} of {need} solved on your own.',
     'strip-help': '{skill}: solved with help. Help is fine; this one just doesn’t count toward done.',
     'strip-given': '{skill}: line 1 was done for you, so this one doesn’t count toward done. The next ones can.',
     'strip-guess': '{skill}: right on a later try, nice work! Only a right first try counts toward done here.',
-    'strip-done': '{skill}: done!', 'strip-soon': '{skill}: solved on your own.',
+    'strip-done': '{skill}: done.', 'strip-soon': '{skill}: solved on your own.',
     'strip-go': 'Open it on your tree', 'strip-go-aria': 'Open {skill} on your tree',
     'tree-came-up': 'Came up this visit', 'tree-came-row': '{label}: {times}, {fixed}.',
     'tree-came-once': 'once', 'tree-came-n': '{n} times',
@@ -15011,7 +15071,7 @@ StepCheckBoot.add("strings.js", (function () {
     'ab-formula-key-tip': 'When factoring is hard, the quadratic formula works on every quadratic.',
     'game-xp': '+{n} XP in all.',
     'game-ability': 'New tool for your toolbox: {name}.',
-    'game-quest': 'Today’s quest is done!',
+    'game-quest': 'Today’s quest is done.',
     'game-streak': 'Streak: {n} days.', 'game-streak-one': 'Streak started: 1 day.',
     'game-streak-freeze': 'Streak: {n} days. A freeze day covered the day you missed.',
     'game-launch': 'Launch! You finished the {branch} mission.',
@@ -16059,6 +16119,12 @@ StepCheckBoot.add("strings.js", (function () {
     'boot-load': 'La página no terminó de cargar. Vuelve a cargarla.',
     'boot-wait': 'Cargando…',
     'lang-switch': 'English', 'lang-switch-aria': 'Switch to English',
+    'snd-on': 'Sonido activado', 'snd-off': 'Sonido desactivado', 'snd-teacher': 'Sonido desactivado (maestro)',
+    'snd-on-aria': 'Sonido activado. Presiona para apagarlo.', 'snd-off-aria': 'Sonido desactivado. Presiona para encenderlo.',
+    'snd-teacher-aria': 'Sonido desactivado (maestro). Tu maestro apagó el sonido en este dispositivo.',
+    'cele-alone': 'Hiciste cada paso por tu cuenta.',
+    'cele-help': 'Llegaste con un poco de ayuda. Eso también cuenta como práctica.',
+    'cele-given': 'Terminaste por tu cuenta los pasos después de la línea 1.',
     'step1': 'Elige un problema', 'step2': 'Muestra tu trabajo', 'step3': 'Comentarios',
     'aria-topics': 'Temas', 'aria-steps': 'Tus pasos', 'aria-keys': 'Insertar un símbolo matemático',
     'btn-sample': 'Cargar trabajo de muestra', 'btn-clear': 'Borrar',
@@ -16127,13 +16193,13 @@ StepCheckBoot.add("strings.js", (function () {
     'tree-explained-yes': 'Explicaste un paso con tus propias palabras.', 'tree-explained-no': 'Falta: explica un paso con tus propias palabras.',
     'tree-practice': 'Practicar esta habilidad',
     'tree-fb-progress': 'Árbol de habilidades: {skill}, {n} de {need} problemas sin pistas.', 'tree-fb-explain': 'Ahora explica un paso abajo para terminarla.',
-    'tree-fb-done': 'Árbol de habilidades: ¡«{skill}» está hecha!', 'tree-fb-opened': 'Nueva habilidad abierta: {skill}.', 'tree-fb-see': 'Verla en el árbol',
+    'tree-fb-done': '¡Terminaste «{skill}»!', 'tree-fb-opened': 'Nueva habilidad abierta: {skill}.', 'tree-fb-see': 'Verla en el árbol',
     'tree-type-like': 'Para practicar «{skill}», escribe un problema nuevo como este:',
     'strip-progress': '{skill}: {n} de {need} resueltos por tu cuenta.',
     'strip-help': '{skill}: resuelto con ayuda. Pedir ayuda está bien; este solo no cuenta para «hecha».',
     'strip-given': '{skill}: la línea 1 ya estaba hecha, así que este no cuenta para «hecha». Los siguientes sí pueden contar.',
     'strip-guess': '{skill}: bien en otro intento, ¡buen trabajo! Aquí solo cuenta para «hecha» si sale bien al primer intento.',
-    'strip-done': '{skill}: ¡hecha!', 'strip-soon': '{skill}: resuelto por tu cuenta.',
+    'strip-done': '{skill}: hecha.', 'strip-soon': '{skill}: resuelto por tu cuenta.',
     'strip-go': 'Ábrela en tu árbol', 'strip-go-aria': 'Abrir {skill} en tu árbol',
     'tree-came-up': 'Salió en esta visita', 'tree-came-row': '{label}: {times}, {fixed}.',
     'tree-came-once': 'una vez', 'tree-came-n': '{n} veces',
@@ -16287,7 +16353,7 @@ StepCheckBoot.add("strings.js", (function () {
     'ab-formula-key-tip': 'Cuando factorizar es difícil, la fórmula cuadrática funciona con toda cuadrática.',
     'game-xp': '+{n} XP en total.',
     'game-ability': 'Nueva herramienta en tu caja: {name}.',
-    'game-quest': '¡El reto de hoy está terminado!',
+    'game-quest': 'El reto de hoy está terminado.',
     'game-streak': 'Racha: {n} días.', 'game-streak-one': 'Empezó tu racha: 1 día.',
     'game-streak-freeze': 'Racha: {n} días. Un día de pausa cubrió el día que faltaste.',
     'game-launch': '¡Despegue! Terminaste la misión de {branch}.',
@@ -30809,6 +30875,31 @@ StepCheckBoot.add("regents.js", (function () {
 }));
 </script>
 <script>
+StepCheckBoot.add("look-config.js", (function () {
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.StepCheckLookConfig = factory();
+}(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  return {
+    celebrate: { on: true, solveMs: 600, skillMs: 1400 },
+    sound: {
+      on: true,
+      volume: 0.12,
+      attackMs: 10,
+      cues: {
+        solve: { notes: [659.25, 880], noteMs: 120, gapMs: 30, type: 'sine', level: 1 },
+        skill: { notes: [523.25, 659.25, 783.99], noteMs: 220, gapMs: 60, type: 'sine', level: 1 },
+        tick: { notes: [740], noteMs: 45, gapMs: 0, type: 'triangle', level: 0.6 }
+      }
+    }
+  };
+}));
+
+}));
+</script>
+<script>
 StepCheckBoot.add("look-icons.js", (function () {
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -31975,6 +32066,7 @@ StepCheckBoot.add("app.js", (function () {
       row.classList.remove('is-after');
       var oldLook = row.querySelector('.look-line');
       if (oldLook) oldLook.remove();
+      celeRow(i, row);
       if (line && line.status === 'unchecked' && state.after[i] && !state.stale) {
         row.classList.add('is-after');
         mark.appendChild(icon('look'));
@@ -32222,7 +32314,9 @@ StepCheckBoot.add("app.js", (function () {
     if (!opts.auto) { if (!opts.byModel) state.session.checks++; countCheck(r); }
     if (!opts.auto && !opts.byModel && r.ok) ckCheck(r);
     if (!opts.auto) ssOutside();
-    if (!opts.auto && r.ok) progressCheck(r, opts);
+    var celeDone = !opts.auto && r.ok ? celeCollect(function () { progressCheck(r, opts); }) : [];
+    if (!opts.auto && !opts.byModel && r.ok && r.state === 'complete' && !clWaits(r) && !inWaits(r)) celebrateSolve(r, celeDone);
+    else if (celeDone.length && !opts.byModel) celebrateSkills(celeDone);
     rgChecked(r, opts);
     state.confirm = null;
     if (r.ok) {
@@ -33063,6 +33157,140 @@ StepCheckBoot.add("app.js", (function () {
       h('div', null, h('h3', { text: title }), text ? h('p', { text: text }) : null));
   }
 
+  var LKC = window.StepCheckLookConfig || {}, SNDM = window.StepCheckSound;
+  var LOOK = { seen: {}, skills: {}, cele: null, burst: null, rocketFrom: null, rocketAt: null, watch: null, player: null, muted: false, classOff: false };
+  function celeCfg() { return LKC.celebrate || {}; }
+  function celeOn() { return celeCfg().on !== false; }
+  function sndPlay(cue) { if (LOOK.player) LOOK.player.play(cue); }
+  function celeSig() {
+    var text = problemKey() + '\n' + linesToCheck().map(function (l) { return String(l || '').replace(/\s+/g, ' ').trim(); }).join('\n'), hsh = 5381;
+    for (var i = 0; i < text.length; i++) hsh = ((hsh << 5) + hsh + text.charCodeAt(i)) | 0;
+    return (hsh >>> 0).toString(36) + ':' + text.length;
+  }
+  function celeCollect(fn) {
+    var prev = LOOK.watch, got;
+    LOOK.watch = [];
+    try { fn(); } finally { got = LOOK.watch; LOOK.watch = prev; }
+    return got;
+  }
+  function celebrateSolve(r, done) {
+    if (!r || !r.ok || r.state !== 'complete') return;
+    var sig = celeSig();
+    if (LOOK.seen[sig]) return;
+    LOOK.seen[sig] = true;
+    var A = state.attempt && state.attempt.key === problemKey() ? state.attempt : null, sh = solveHelp(A);
+    var kind = sh.clean ? 'alone' : sh.given ? 'given' : 'help', line = r.lastOkIndex >= 0 ? r.lastOkIndex : r.lines.length - 1;
+    if (celeOn()) LOOK.cele = { result: r, kind: kind, line: line, at: Date.now() };
+    if (!celebrateSkills(done)) sndPlay('solve');
+  }
+  function celebrateSkills(ids) {
+    var fresh = (ids || []).filter(function (id, i, a) { return a.indexOf(id) === i && !LOOK.skills[id]; });
+    if (!fresh.length) return false;
+    fresh.forEach(function (id) { LOOK.skills[id] = true; });
+    if (celeOn()) {
+      LOOK.burst = { ids: fresh, result: state.result, at: Date.now() };
+      if (gameReady()) {
+        var done = tree.cat.ids.filter(function (id) { return isDoneId(id) && tree.cat.byId[id].canFinish; }).length;
+        var before = done - fresh.filter(function (id) { return tree.cat.byId[id] && tree.cat.byId[id].canFinish; }).length;
+        var from = Math.min(Math.max(0, before), GM.config.rocket.parts.length);
+        LOOK.rocketFrom = LOOK.rocketFrom == null ? from : Math.min(LOOK.rocketFrom, from);
+      }
+    }
+    sndPlay('skill');
+    return true;
+  }
+  function celeMoving(at, ms) {
+    var dt = Date.now() - at;
+    return dt >= 0 && dt < ms ? dt : null;
+  }
+  function celeTime(el, dt) { el.classList.add('is-moving'); if (dt > 0) el.style.setProperty('--cele-at', '-' + dt + 'ms'); }
+  function celeLine(v, r) {
+    var C = LOOK.cele;
+    if (!C || C.result !== r) return;
+    var soft = C.kind !== 'alone';
+    var p = h('p', { class: 'cele cele--' + (soft ? 'soft' : 'solve'), 'data-cele': C.kind },
+      h('span', { class: 'cele__badge', 'aria-hidden': 'true' }, window.StepCheckArt ? window.StepCheckArt.draw('sparkle', document) : null),
+      h('span', { class: 'cele__words', text: t('cele-' + C.kind) }));
+    var dt = celeMoving(C.at, celeCfg().solveMs || 0);
+    if (dt != null) celeTime(p, dt);
+    var col = v.querySelector('.verdict > div');
+    (col || v).appendChild(p);
+  }
+  function celeRow(i, row) {
+    var C = LOOK.cele, r = state.result;
+    row.classList.remove('is-cele', 'is-cele-soft', 'is-moving');
+    row.style.removeProperty('--cele-at');
+    var old = row.querySelector('.cele-spark');
+    if (old) old.remove();
+    if (!C || C.result !== r || state.stale || C.line !== i) return;
+    var dt = celeMoving(C.at, celeCfg().solveMs || 0);
+    if (dt == null) return;
+    row.classList.add(C.kind === 'alone' ? 'is-cele' : 'is-cele-soft');
+    celeTime(row, dt);
+    if (C.kind === 'alone' && window.StepCheckArt) row.appendChild(h('span', { class: 'cele-spark', 'aria-hidden': 'true' }, window.StepCheckArt.draw('sparkle', document)));
+  }
+  function celeSkillLine(id) {
+    var B = LOOK.burst, words = t('tree-fb-done', { skill: skillName(id) });
+    if (!B || B.ids.indexOf(id) < 0 || B.result !== state.result) return words;
+    var p = h('p', { class: 'tree-note__done cele--skill' },
+      h('span', { class: 'cele__burst', 'aria-hidden': 'true' }, window.StepCheckArt ? window.StepCheckArt.draw('burst', document) : null),
+      h('span', { class: 'cele__words', text: words }));
+    var dt = celeMoving(B.at, celeCfg().skillMs || 0);
+    if (dt != null) celeTime(p, dt);
+    return p;
+  }
+  function celeRocketNow() {
+    if (LOOK.rocketFrom == null || tree.view !== 'tree') return null;
+    if (LOOK.rocketAt == null) LOOK.rocketAt = Date.now();
+    var dt = celeMoving(LOOK.rocketAt, celeCfg().skillMs || 0);
+    if (dt == null) { LOOK.rocketFrom = null; LOOK.rocketAt = null; }
+    return dt;
+  }
+  function sndInit() {
+    var b = $('sound-toggle');
+    if (!SNDM) { if (b) b.hidden = true; return; }
+    var S0 = LKC.sound || {};
+    LOOK.player = SNDM.create({
+      config: S0,
+      AudioContext: window.AudioContext || window.webkitAudioContext,
+      gate: function () { return S0.on !== false; },
+      isSpeaking: function () { var sy = raSynth(); return !!RA.cur || !!(sy && sy.speaking); },
+      isHidden: function () { return document.hidden === true || document.visibilityState === 'hidden'; }
+    });
+    var CONTROL = 'button, input, select, textarea, a[href], summary, label, [role="tab"], [role="button"], [tabindex]';
+    var first = function (e) {
+      var tg = e.target;
+      if (!e.isTrusted || !tg || typeof tg.closest !== 'function' || !tg.closest(CONTROL)) return;
+      LOOK.player.unlock();
+      document.removeEventListener('pointerdown', first, true);
+      document.removeEventListener('keydown', first, true);
+    };
+    document.addEventListener('pointerdown', first, true);
+    document.addEventListener('keydown', first, true);
+    if (b) b.addEventListener('click', function () {
+      if (LOOK.classOff) return;
+      LOOK.muted = !LOOK.muted;
+      LOOK.player.setMuted(LOOK.muted);
+      sndRender();
+    });
+    sndRender();
+  }
+  function sndRender() {
+    var b = $('sound-toggle');
+    if (!b || !SNDM) return;
+    var st = LOOK.classOff ? 'teacher' : LOOK.muted ? 'off' : 'on', ic = b.querySelector('.sound-btn__icon'), w = b.querySelector('.sound-btn__words');
+    if (b.getAttribute('data-sound') !== st && ic && IC) { var svg = IC.draw(st === 'on' ? 'speaker-on' : 'speaker-off', document); if (svg) clear(ic).appendChild(svg); }
+    b.setAttribute('data-sound', st);
+    if (w) w.textContent = t('snd-' + st);
+    b.setAttribute('aria-label', t('snd-' + st + '-aria'));
+    if (st === 'teacher') b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+  }
+  function sndClassOff(on) {
+    LOOK.classOff = !!on;
+    if (LOOK.player) LOOK.player.setClassOff(LOOK.classOff);
+    sndRender();
+  }
+
   function hintNode(item) {
     var tag = item.kind === 'question' ? t('hint-1') : item.kind === 'nudge' ? t('hint-2') : item.kind === 'guided' ? t('hint-4') : item.kind === 'solution' ? t('hint-5') : t('hint-3');
     var node = h('div', { class: 'hint' }, h('span', { class: 'hint-tag', text: tag }));
@@ -33350,7 +33578,9 @@ StepCheckBoot.add("app.js", (function () {
           r.problem.answerText === 'all real numbers' ? t('done-all') :
           r.problem.set && r.problem.set.allBut ? t('done-all-except') :
           t('done-solve', { v: v });
-        body.appendChild(verdict('ok', t('done-t'), msg));
+        var okBox = verdict('ok', t('done-t'), msg);
+        celeLine(okBox, r);
+        body.appendChild(okBox);
         clWhyBox(body, r);
         inWordsBox(body, r);
         treeNoteBox(body);
@@ -35062,6 +35292,7 @@ StepCheckBoot.add("app.js", (function () {
       var now = PG.status(tree.cat, tree.prog, id, today());
       if (now !== before[id]) after.push({ id: id, was: before[id], now: now });
     });
+    if (LOOK.watch) after.forEach(function (c) { if (c.now === 'done' && c.was !== 'done' && c.was !== 'refresh') LOOK.watch.push(c.id); });
     if (tree.view === 'tree') renderTree();
     return after;
   }
@@ -35110,10 +35341,7 @@ StepCheckBoot.add("app.js", (function () {
       return;
     }
     A.progressed = true;
-    var help = A.help.slice();
-    if (state.topic === 'path' && state.pathSet && state.pathSet.prefill && state.pathSet.prefill.length) help.push({ kind: 'partial', asked: true });
-    if (ssLineGiven(progressKey())) help.push({ kind: 'partial', asked: true });
-    if (A.sample) help.push({ kind: 'sample', asked: A.help.some(function (x) { return x.kind === 'sample' && x.asked; }) });
+    var sh = solveHelp(A), help = sh.help;
     var solvedEv = { type: 'solved', key: progressKey(), skills: skills, help: help }, inF = inSolvedFields(r);
     if (inF) solvedEv.interpret = inF;
     if (guessIs(r)) solvedEv.guess = { firstTry: guessFirstRight() };
@@ -35128,8 +35356,7 @@ StepCheckBoot.add("app.js", (function () {
       if (!Object.prototype.hasOwnProperty.call(held, pk)) held[pk] = { key: sev.key, pkey: pk, tkey: problemKey(), skills: skills.slice(), used: stepIds, words: 0, P: nmRead(problemText()), steps: usStepNumbers(r),
         help: help.slice(), mixed: sev.mixed === true, firstMove: typeof sev.firstMove === 'string' ? sev.firstMove : null, prevMove: prevMove, interpret: sev.interpret || null, guess: sev.guess || null };
     }
-    var R = PG.config.done, clean = !help.some(function (x) { return R.help.indexOf(x.kind) >= 0 && (x.asked || R.autoHelpCounts); });
-    var given = !clean && help.every(function (x) { return x.kind === 'partial' || !(R.help.indexOf(x.kind) >= 0 && (x.asked || R.autoHelpCounts)); });
+    var clean = sh.clean, given = sh.given;
     var game = gameReady() ? gameSolved(skills, clean, changes) : null;
     if (game && given) game.why = 'given';
     var main = skills[0], v = PG.view(tree.cat, tree.prog, main, today());
@@ -35139,6 +35366,17 @@ StepCheckBoot.add("app.js", (function () {
     A.stripInfo = { skill: main, clean: clean, given: given, guess: guessed };
     state.strip = stripRecord(r, A.stripInfo);
     ssProblemDone(progressKey(), clean, main);
+  }
+  function solveHelp(A) {
+    var help = A ? A.help.slice() : [];
+    if (state.topic === 'path' && state.pathSet && state.pathSet.prefill && state.pathSet.prefill.length) help.push({ kind: 'partial', asked: true });
+    if (ssLineGiven(progressKey())) help.push({ kind: 'partial', asked: true });
+    if (A && A.sample) help.push({ kind: 'sample', asked: A.help.some(function (x) { return x.kind === 'sample' && x.asked; }) });
+    var R = PG && PG.config ? PG.config.done : null;
+    var counts = function (x) { return R ? R.help.indexOf(x.kind) >= 0 && (x.asked || R.autoHelpCounts) : !!x.asked; };
+    var clean = !help.some(counts);
+    var given = !clean && help.every(function (x) { return x.kind === 'partial' || !counts(x); });
+    return { help: help, clean: clean, given: given };
   }
   function usCfg() { var C = window.StepCheckTreeConfig && window.StepCheckTreeConfig.usedSkills; return C || {}; }
   function stripRecord(r, info) {
@@ -35233,8 +35471,11 @@ StepCheckBoot.add("app.js", (function () {
     var ev = { type: 'used', key: H.key, skills: H.skills, used: H.used, help: H.help, mixed: H.mixed, firstMove: H.firstMove, prevMove: H.prevMove };
     if (H.interpret) ev.interpret = H.interpret;
     if (H.guess) ev.guess = H.guess;
-    var changes = progSend(ev);
-    if (H.words) changes = changes.concat(progSend({ type: 'explained', skills: [], used: H.used, words: H.words }));
+    var changes, fin = celeCollect(function () {
+      changes = progSend(ev);
+      if (H.words) changes = changes.concat(progSend({ type: 'explained', skills: [], used: H.used, words: H.words }));
+    });
+    if (!leaving) celebrateSkills(fin);
     var g = gameReady() ? gameExplainedDone(changes) : null;
     var N = state.treeNote;
     if (!leaving && N && N.key === H.tkey && N.key === problemKey()) {
@@ -35365,8 +35606,9 @@ StepCheckBoot.add("app.js", (function () {
     var A = state.attempt, ev = { type: 'explained', skills: skills, words: words }, H = usHeldFor(progressKey());
     if (H) H.words = Math.max(H.words, words);
     else if (A && A.key === problemKey() && A.usCredited && A.usCredited.length) ev.used = A.usCredited.slice();
-    var changes = progSend(ev);
+    var changes, fin = celeCollect(function () { changes = progSend(ev); });
     var g2 = gameReady() ? gameExplainedDone(changes) : null;
+    celebrateSkills(fin);
     if (state.treeNote && state.treeNote.key === problemKey()) {
       state.treeNote.view = PG.view(tree.cat, tree.prog, state.treeNote.skill, today());
       changes.forEach(function (c) { if (c.now === 'done') state.treeNote.done.push(c.id); else if (c.was === 'locked') state.treeNote.opened.push(c.id); });
@@ -35377,7 +35619,7 @@ StepCheckBoot.add("app.js", (function () {
     var N = state.treeNote;
     if (!progReady() || !N || N.key !== problemKey()) return;
     var lines = [], v = N.view, card = !!stripText();
-    N.done.forEach(function (id) { lines.push(t('tree-fb-done', { skill: skillName(id) })); });
+    N.done.forEach(function (id) { lines.push(celeSkillLine(id)); });
     if (!v || v.status === 'soon') {  }
     else if (N.done.indexOf(N.skill) < 0 && v.status !== 'done' && v.status !== 'refresh') {
       var explain = v.clean >= v.need && v.needExplanation && !v.explained;
@@ -35398,7 +35640,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!lines.length) return;
     var box = h('div', { class: 'tree-note' }, h('span', { class: 'tree-note__icon', 'aria-hidden': 'true' }, icon('tree')));
     var col = h('div');
-    lines.forEach(function (l) { col.appendChild(h('p', { text: l })); });
+    lines.forEach(function (l) { col.appendChild(typeof l === 'string' ? h('p', { text: l }) : l); });
     if (!card) col.appendChild(h('button', { type: 'button', class: 'btn btn--quiet tree-note__go', onclick: function () { selectSkill(N.done[0] || N.skill, true); } }, t('tree-fb-see')));
     box.appendChild(col);
     body.appendChild(box);
@@ -35482,6 +35724,7 @@ StepCheckBoot.add("app.js", (function () {
       knows = r.state === 'complete';
     }
     G.again = false;
+    sndPlay('tick');
     G.state = DG.answer(tree.diagPlan, G.state, G.current, knows);
     diagNext();
   }
@@ -35564,6 +35807,7 @@ StepCheckBoot.add("app.js", (function () {
   function qcAct(action) {
     var Gq = tree.qc;
     if (!Gq) return;
+    if (action.type === 'answer' || action.type === 'rate') sndPlay('tick');
     Gq.st = QK.act(Gq.Q, Gq.st, action);
     Gq.note = ''; Gq.typed = ''; Gq.again = false;
     if (Gq.st.screen.kind === 'done') { qcFinish(); return; }
@@ -36063,11 +36307,13 @@ StepCheckBoot.add("app.js", (function () {
   function rocketSvg(R, launches) {
     var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '0 0 100 150'); svg.setAttribute('class', 'rocket' + (tree.justLaunched ? ' rocket--launch' : ''));
+    var grow = celeRocketNow();
+    if (grow) svg.style.setProperty('--cele-at', '-' + grow + 'ms');
     svg.setAttribute('role', 'img'); svg.setAttribute('focusable', 'false');
     svg.setAttribute('aria-label', t('rk-aria', { parts: R.parts, all: R.partsAll, upgrades: rkCount('rk-upgrades', R.upgrades), trail: rkCount('rk-flames', R.trail), decorations: rkCount('rk-decorations', R.decorations) }));
     GM.config.rocket.parts.forEach(function (id, i) {
       var p = ROCKET_PARTS[id];
-      if (p) svg.appendChild(svgEl(NS, p[0], p[1], 'rocket__part' + (i < R.parts ? ' is-built' : '')));
+      if (p) svg.appendChild(svgEl(NS, p[0], p[1], 'rocket__part' + (i < R.parts ? ' is-built' : '') + (grow != null && i >= LOOK.rocketFrom && i < R.parts ? ' is-new' : '')));
     });
     R.upgradeIds.forEach(function (id) { var u = ROCKET_UPGRADES[id]; if (u) svg.appendChild(svgEl(NS, u[0], u[1], 'rocket__up rocket__up--' + id)); });
     for (var f = 0; f < R.trail; f++) svg.appendChild(svgEl(NS, 'path', { d: 'M44 122 Q50 ' + (130 + 6 * f) + ' 56 122 Z' }, 'rocket__trail'));
@@ -37115,6 +37361,7 @@ StepCheckBoot.add("app.js", (function () {
     glClose(false);
     run.typed = typed;
     if (j.reason === 'empty') { run.typed = ''; run.note = 'rv-empty'; back(); return; }
+    sndPlay('tick');
     var fx = rvSend({ type: 'answer', ok: j.ok });
     if (fx.some(function (e) { return e.type === 'again'; })) { back(); return; }
     run.yours = j.ok ? '' : typed.replace(/^\s+|\s+$/g, ''); run.typed = ''; run.note = '';
@@ -37974,7 +38221,7 @@ StepCheckBoot.add("app.js", (function () {
     if (pick && pick.right) {
       W.done = true;
       W.status = W.wrong ? t('cl-why-yes-help') : t('cl-why-yes');
-      progressCheck(r, {});
+      celebrateSolve(r, celeCollect(function () { progressCheck(r, {}); }));
       renderFeedback(); renderSession(); renderTeacher();
       pmLand('[data-fk="cl-why-status"]');
       return;
@@ -38107,7 +38354,7 @@ StepCheckBoot.add("app.js", (function () {
     var words = String(W.words || '').trim();
     if (!words) { W.error = t('in-words-empty'); renderFeedback(); pmLand('[data-fk="in-words-status"]'); return; }
     W.saved = true; W.error = ''; W.status = t('in-words-saved');
-    progressCheck(r, {});
+    celebrateSolve(r, celeCollect(function () { progressCheck(r, {}); }));
     renderFeedback(); renderSession(); renderTeacher();
     pmLand('[data-fk="in-words-status"]');
   }
@@ -39698,6 +39945,13 @@ StepCheckBoot.add("app.js", (function () {
     el.appendChild(h('h4', { text: 'Done this visit' }));
     el.appendChild(h('p', { text: T2.done.length ? T2.done.map(skillNameEn).join('; ') : 'None yet.' }));
     if (T2.unlocked.length) { el.appendChild(h('h4', { text: 'Unlocked by you' })); el.appendChild(h('p', { text: T2.unlocked.map(skillNameEn).join('; ') })); }
+    if (LOOK.player) {
+      el.appendChild(h('label', { class: 'teacher-toggle tutor-sound' }, h('input', { type: 'checkbox', id: 'tutor-sound-off', checked: LOOK.classOff, onchange: function (e) {
+        sndClassOff(e.target.checked);
+        renderTree();
+        if ($('tutor-sound-off')) $('tutor-sound-off').focus();
+      } }), ' Sounds off for everyone on this device'));
+    }
     renderTutorMistakes(el);
     if (QK) {
       var F = tree.qcFound || { canThen: [], newTo: [] };
@@ -39733,6 +39987,7 @@ StepCheckBoot.add("app.js", (function () {
     Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-alt]'), function (el) { el.setAttribute('alt', t(el.getAttribute('data-i18n-alt'))); });
     var btn = $('lang-toggle');
     btn.textContent = t('lang-switch'); btn.setAttribute('aria-label', t('lang-switch-aria')); btn.setAttribute('lang', lang === 'es' ? 'en' : 'es');
+    sndRender();
   }
   function setLang(next) {
     if (next === lang || !T[next]) return;
@@ -39876,6 +40131,7 @@ StepCheckBoot.add("app.js", (function () {
     initExplore();
     initViews();
     initCheckLook();
+    sndInit();
     if (CK) state.clicked = CK.init();
     window.addEventListener('resize', pathOnResize);
     window.addEventListener('resize', pmOnResize);
