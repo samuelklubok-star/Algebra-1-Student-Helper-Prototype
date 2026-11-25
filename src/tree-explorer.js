@@ -668,6 +668,7 @@
   // the mode and the filters live in this closure until the page is closed.
   // Student mode (opts.mode 'student', the student page's tree tab, src/app.js):
   //   opts.root      the element to build into (default #te-root)
+  //   opts.escapeRoot  the part of the page where Escape closes the drawer (default opts.root)
   //   opts.model     a model already built (src/app.js shares one with the "What you just practiced" mini-map)
   //   opts.t(k, v)   the student's words (src/strings.js), English or Spanish; the explorer adds none of its own
   //   opts.states()  realStates() for the visit's record, read again at every redraw
@@ -980,7 +981,9 @@
       if (!student) G.roads.forEach(function (r) {
         board.appendChild(h('span', { 'class': 'te-road__n', 'aria-hidden': 'true', style: { left: (r.mid[0] / G.width * 100) + '%', top: (r.mid[1] / G.height * 100) + '%' }, text: String(r.count) }));
       });
-      M.units.forEach(function (u) {
+      // the cards go in the order they are drawn (bottom tier up, left to right), so Tab follows the map; M.units keeps
+      // the branch order for everything else
+      M.units.slice().sort(function (a, b) { return (G.cards[a].tier - G.cards[b].tier) || (G.cards[a].x - G.cards[b].x); }).forEach(function (u) {
         var c = G.cards[u], body = cardBody(u, L, F, S);
         var b = h('button', { type: 'button', 'class': 'te-card' + (u === root ? ' te-card--ground' : '') + (L ? (body.info.lit ? ' is-lit' : ' is-dim') : '') + (st.filter && !body.info.matches ? ' is-filtered-out' : ''),
           'data-unit': u, 'data-key': 'card-' + u, 'aria-label': cardLabel(u, body.info, S, body) + (u === root ? ' ' + (student ? W('tx-ground') : 'Everything starts here.') : ''),
@@ -1545,7 +1548,11 @@
     doc.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || !st.panel) return;
       var t = e.target;
-      if (student && !(t && rootEl.contains(t))) return;   // the student page: only an Escape inside the tree tab
+      // the student page: only an Escape inside the explorer; while the drawer is a bottom sheet (a phone, or a laptop
+      // zoomed in) inside the whole tree tab (opts.escapeRoot: a control after the drawer is outside the explorer, and
+      // Escape there closes the drawer too). Beside the map the drawer hides nothing, so Escape elsewhere is left alone.
+      var sheetNow = opts.escapeRoot && win.getComputedStyle && win.getComputedStyle(els.panel).position === 'fixed';
+      if (student && !(t && (sheetNow ? opts.escapeRoot : rootEl).contains(t))) return;
       // the student page: Escape in a field with words typed in it (the unlock check's answer) keeps the drawer and the words
       if (student && t && t.value && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|number|tel|email|url)$/.test(t.type || 'text')))) return;
       if (t && t.tagName === 'TEXTAREA' && t.value && !e.shiftKey) { /* Escape in a note still closes: the note is kept */ }

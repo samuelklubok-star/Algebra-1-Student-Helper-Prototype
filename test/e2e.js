@@ -8109,6 +8109,476 @@ async function fixes2026Words(browser) {
 
 // a11y: one block per fix of the "a11y" group (E2E_ONLY=fixes-a11y runs it alone)
 async function fixes2026A11y(browser) {
+  // 10-1: a hint request keeps the earlier hints where they are. The feedback box is a polite live region, so every
+  // node put into it is read: before the fix each rung of the ladder took every hint node out and put it back twice
+  // (with the thinking row, then with the new hint), so a screen reader heard hints 1 to n − 1 again (the whole worked
+  // example included) before hint n. Now only the thinking row, the "Read aloud" slot, the note and the buttons are
+  // drawn again: the hint nodes are the same nodes across a rung, and the inserted text holds the new hint alone.
+  {
+    const { page, ctx, errors } = await newPage(browser, { mock: true });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body h3');
+    // every node put into the feedback box, with the hints it holds (the hint's data-fk) and its words
+    await page.evaluate(() => {
+      const b = document.getElementById('feedback-body');
+      window.__ins = [];
+      new MutationObserver((ms) => ms.forEach((m) => Array.from(m.addedNodes).forEach((n) => {
+        if (n.nodeType === 3) { if (n.textContent.trim()) window.__ins.push({ hints: [], kind: 'text', text: n.textContent.trim().slice(0, 80) }); return; }
+        if (n.nodeType !== 1) return;
+        const hints = (n.matches('.hint[data-fk]') ? [n] : Array.from(n.querySelectorAll('.hint[data-fk]'))).map((x) => x.getAttribute('data-fk'));
+        const kind = n.matches('.hint') ? 'hint' : n.matches('.thinking') ? 'thinking' : n.matches('.coach-actions') ? 'actions' : n.matches('.speak') ? 'speak' : n.matches('.coach') ? 'coach' : n.tagName.toLowerCase() + '.' + n.className;
+        window.__ins.push({ hints, kind, text: n.textContent.replace(/\s+/g, ' ').trim().slice(0, 80) });
+      }))).observe(b, { childList: true, subtree: true });
+    });
+    await askHint(page);
+    // one rung: mark every node now in the box, press the button, wait for hint n, then read what came in
+    const rung = async (fk, n) => {
+      const before = await page.evaluate((n) => {
+        const b = document.getElementById('feedback-body');
+        b.querySelectorAll('.hint[data-fk], .coach figure, .verdict').forEach((x) => { x.__kept = true; });
+        window.__ins = [];
+        return Array.from(b.querySelectorAll('.hint[data-fk] .hint-text')).map((x) => x.textContent.replace(/\s+/g, ' ').trim()).filter((x) => x.length > 12);
+      }, n);
+      await page.click('[data-fk="' + fk + '"]');
+      await page.waitForSelector('text=Hint ' + n);
+      await page.waitForTimeout(200);
+      return page.evaluate((n) => {
+        const b = document.getElementById('feedback-body'), old = [];
+        for (let k = 1; k < n; k++) { const x = b.querySelector('[data-fk="hint-' + k + '"]'); old.push(x && x.__kept ? 'kept' : x ? 'new' : 'gone'); }
+        const fig = b.querySelector('.coach figure');   // the opening sample has no picture card: then there is none to keep
+        return { old, card: fig ? !!fig.__kept : 'none', verdict: !!(b.querySelector('.verdict') || {}).__kept, ins: window.__ins, count: b.querySelectorAll('.hint[data-fk]').length };
+      }, n).then((r) => Object.assign(r, { before }));
+    };
+    const check = (label, r, n) => {
+      const hintsIn = r.ins.reduce((a, x) => a.concat(x.hints), []), kinds = r.ins.map((x) => x.kind), oldText = r.before;
+      const again = r.ins.filter((x) => oldText.some((t) => x.text.includes(t.slice(0, 40))));
+      ok('a11y 10-1, ' + label + ': hints 1 to ' + (n - 1) + ' are the same nodes across the rung (never taken out and put back), and so are the card and the verdict',
+        r.old.every((x) => x === 'kept') && r.card !== false && r.verdict && r.count === n, JSON.stringify({ old: r.old, card: r.card, verdict: r.verdict, count: r.count }));
+      ok('a11y 10-1, ' + label + ': the only hint put into the live region is hint ' + n + ', once', hintsIn.join() === 'hint-' + n, JSON.stringify(hintsIn));
+      ok('a11y 10-1, ' + label + ': no node put into the live region carries the words of an earlier hint', again.length === 0, JSON.stringify(again));
+      ok('a11y 10-1, ' + label + ': besides the new hint only the thinking row, the "Read aloud" slot and the buttons were drawn again', kinds.every((k) => ['hint', 'thinking', 'actions', 'speak'].includes(k)), JSON.stringify(kinds));
+    };
+    check('hint 2', await rung('still-stuck', 2), 2);
+    check('hint 3 (the example)', await rung('show-example', 3), 3);
+    check('hint 4 (built in)', await rung('guide-step', 4), 4);
+    const v = await page.evaluate(() => ({ focus: document.activeElement && document.activeElement.getAttribute('data-fk'), tags: Array.from(document.querySelectorAll('#feedback-body .hint:not(.pm):not(.vz) .hint-tag')).map((e) => e.textContent) }));
+    ok('a11y 10-1: after four rungs the box still shows hints 1 to 4 in order, with focus on hint 4', v.tags.join() === 'Hint 1,Hint 2,Hint 3,Hint 4' && v.focus === 'hint-4', JSON.stringify(v));
+    ok('a11y 10-1: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 10-8: the topic pills are a real tab list: one Tab stop (the selected pill), the arrow keys, Home and End move along
+  // the pills without opening a topic (opening one starts a new sheet), Enter opens it and the focus stays on the picked
+  // pill (it used to fall to the page's body, so the next Tab started the list over); every pill names the panel it
+  // controls, and "My own problem" has its tab panel like the others.
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const st = () => page.evaluate(() => {
+      const tabs = Array.from(document.querySelectorAll('#topic-tabs [role="tab"]'));
+      const a = document.activeElement;
+      return { stops: tabs.filter((b) => b.getAttribute('tabindex') === '0').map((b) => b.id), minus: tabs.filter((b) => b.getAttribute('tabindex') === '-1').length, n: tabs.length,
+        controls: tabs.every((b) => b.getAttribute('aria-controls') === 'topic-body'), sel: (tabs.find((b) => b.getAttribute('aria-selected') === 'true') || {}).id || null,
+        active: a && a.id, line0: (document.querySelector('#row-0 input, #row-0 textarea') || {}).value };
+    });
+    const s0 = await st();
+    ok('a11y 10-8: one pill is a Tab stop (the selected one), every other pill is -1, and each names the panel it controls', s0.stops.length === 1 && s0.stops[0] === s0.sel && s0.minus === s0.n - 1 && s0.controls, JSON.stringify(s0));
+    await page.focus('#' + s0.sel);
+    const first = await page.evaluate(() => document.querySelector('#topic-tabs [role="tab"]').id);
+    const last = await page.evaluate(() => { const t = document.querySelectorAll('#topic-tabs [role="tab"]'); return t[t.length - 1].id; });
+    const ids = await page.evaluate(() => Array.from(document.querySelectorAll('#topic-tabs [role="tab"]')).map((b) => b.id));
+    const i0 = ids.indexOf(s0.sel);
+    await page.keyboard.press('ArrowRight');
+    const s1 = await st();
+    ok('a11y 10-8: ArrowRight moves the focus to the next pill and makes it the one Tab stop, without opening its topic', s1.active === ids[(i0 + 1) % ids.length] && s1.stops.join() === s1.active && s1.sel === s0.sel, JSON.stringify(s1));
+    await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft');
+    const s2 = await st();
+    ok('a11y 10-8: ArrowLeft moves back (and wraps from the first pill to the last)', s2.active === ids[(i0 - 1 + ids.length) % ids.length], JSON.stringify(s2));
+    await page.keyboard.press('End');
+    ok('a11y 10-8: End goes to the last pill', (await st()).active === last);
+    await page.keyboard.press('Home');
+    ok('a11y 10-8: Home goes to the first pill', (await st()).active === first);
+    // Enter on another topic's pill opens it, the focus stays on it, and one Tab leaves the list
+    const other = ids.find((x) => x !== s0.sel && x !== 'tab-custom');
+    await page.focus('#' + other);
+    await page.keyboard.press('Enter');
+    await page.waitForFunction((id) => document.getElementById(id).getAttribute('aria-selected') === 'true', other);
+    const s3 = await st();
+    ok('a11y 10-8: Enter opens the topic and the focus stays on its pill (not the page body)', s3.active === other && s3.sel === other && s3.stops.join() === other, JSON.stringify(s3));
+    await page.keyboard.press('Tab');
+    const after = await page.evaluate(() => { const a = document.activeElement; return { tab: a.getAttribute('role') === 'tab', inPanel: !!a.closest('#topic-body') }; });
+    ok('a11y 10-8: one Tab from the picked pill leaves the pill list for the topic\'s problems', !after.tab && after.inPanel, JSON.stringify(after));
+    // "My own problem" by keyboard: its box is the tab panel labelled by its pill
+    await page.focus('#' + other);
+    await page.keyboard.press('End');
+    for (let k = 0; k < 20 && (await st()).active !== 'tab-custom'; k++) await page.keyboard.press('ArrowLeft');
+    if ((await st()).active !== 'tab-custom') await page.focus('#tab-custom');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#own-box');
+    const own = await page.evaluate(() => { const b = document.getElementById('own-box'); return { role: b.getAttribute('role'), by: b.getAttribute('aria-labelledby'), active: document.activeElement.id }; });
+    ok('a11y 10-8: "My own problem" opens by keyboard, keeps the focus on its pill, and its box is the tab panel named by that pill', own.role === 'tabpanel' && own.by === 'tab-custom' && own.active === 'tab-custom', JSON.stringify(own));
+    ok('a11y 10-8: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 10-2: "More help" in "What's next?" (and a move picked, and the example panel's other example) draws the feedback box
+  // again; the box is a polite live region, so every level already shown and the coach's buttons were read again before
+  // the new level. Now the redraw is made with the live region quiet (aria-live="off", liveQuiet) and the focus lands on
+  // the new level, which is read once, by the focus; the box speaks again a moment later.
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body h3');
+    await page.click('#btn-next');
+    await page.waitForSelector('#feedback-body [data-fk="nx-level-1"]');
+    await page.waitForFunction(() => document.getElementById('feedback-body').getAttribute('aria-live') === 'polite');
+    await page.evaluate(() => {
+      const b = document.getElementById('feedback-body');
+      window.__live = [];
+      new MutationObserver((ms) => ms.forEach((m) => Array.from(m.addedNodes).forEach((n) => {
+        if (n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim())) window.__live.push({ live: b.getAttribute('aria-live'), text: n.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) });
+      }))).observe(b, { childList: true, subtree: true });
+    });
+    const press = async (sel, land) => {
+      await page.evaluate(() => { window.__live = []; });
+      await page.click(sel);
+      await page.waitForFunction((l) => document.activeElement && document.activeElement.matches(l), land);
+      await page.waitForFunction(() => document.getElementById('feedback-body').getAttribute('aria-live') === 'polite');
+      return page.evaluate(() => window.__live);
+    };
+    for (let k = 2; k <= 4; k++) {
+      const log = await press('#feedback-body [data-fk="nx-more"]', '[data-fk="nx-level-' + k + '"]');
+      const loud = log.filter((x) => x.live !== 'off');
+      ok('a11y 10-2: "More help" to level ' + k + ' puts nothing into the box while it is a live region (the earlier levels and the coach\'s buttons are not read again), and the focus lands on level ' + k,
+        log.length > 0 && loud.length === 0, JSON.stringify(loud.length ? loud : log.length).slice(0, 400));
+    }
+    const pick = await page.evaluate(() => { const b = document.querySelector('#feedback-body [data-fk^="nx-move-"]:not([disabled])'); return b ? b.getAttribute('data-fk') : null; });
+    if (pick) {
+      const log = await press('#feedback-body [data-fk="' + pick + '"]', '[data-fk="nx-pick-note"]');
+      ok('a11y 10-2: a move picked at level 2 is said by its note alone (taken by the focus), not by the whole panel again', log.length > 0 && log.every((x) => x.live === 'off'), JSON.stringify(log).slice(0, 400));
+    }
+    // the example panel: "See an example", then another example
+    await page.click('#feedback-body [data-fk="nx-close"]');
+    await page.waitForFunction(() => document.getElementById('feedback-body').getAttribute('aria-live') === 'polite');
+    let log = await press('#btn-example', '[data-fk="exm-top"]');
+    ok('a11y 10-2: "See an example" is read by the focus on its top line, with the box quiet while it is drawn', log.length > 0 && log.every((x) => x.live === 'off'), JSON.stringify(log).slice(0, 400));
+    const other = await page.evaluate(() => { const b = document.querySelector('#feedback-body [data-fk="exm-harder"], #feedback-body [data-fk="exm-easier"]'); return b ? b.getAttribute('data-fk') : null; });
+    if (other) {
+      log = await press('#feedback-body [data-fk="' + other + '"]', '[data-fk="exm-top"]');
+      ok('a11y 10-2: "Show a harder one" / "Show an easier one" does not read the box again', log.length > 0 && log.every((x) => x.live === 'off'), JSON.stringify(log).slice(0, 400));
+    }
+    const live = await page.evaluate(() => document.getElementById('feedback-body').getAttribute('aria-live'));
+    ok('a11y 10-2: the feedback box is a polite live region again afterwards', live === 'polite', live);
+    ok('a11y 10-2: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 10-3: "Close" on the "What's next?" panel takes the panel away with the button pressed; the focus fell to the page's
+  // body, so the next Tab started from the top of the page. Now it goes back to "What's next?", as the example panel's
+  // Close goes back to "See an example". A Check (which also closes the panel) leaves the focus where it was.
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body h3');
+    await page.focus('#btn-next');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#feedback-body [data-fk="nx-close"]');
+    await page.focus('#feedback-body [data-fk="nx-close"]');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => !document.querySelector('#feedback-body .next:not(.exm)'));
+    let a = await page.evaluate(() => document.activeElement.id || document.activeElement.tagName);
+    ok('a11y 10-3: Close (Enter) on "What\'s next?" puts the focus back on the "What\'s next?" button', a === 'btn-next', a);
+    // the same Close at level 4 (the second Close, under the levels)
+    await page.keyboard.press('Enter');
+    for (let k = 2; k <= 4; k++) { await page.click('#feedback-body [data-fk="nx-more"]'); await page.waitForSelector('#feedback-body [data-fk="nx-level-' + k + '"]'); }
+    await page.click('#feedback-body [data-fk="nx-close"]');
+    a = await page.evaluate(() => document.activeElement.id || document.activeElement.tagName);
+    ok('a11y 10-3: Close after "More help" also puts the focus back on "What\'s next?"', a === 'btn-next', a);
+    // Check closes the panel too, and keeps the focus off "What's next?"
+    await page.click('#btn-next');
+    await page.waitForSelector('#feedback-body [data-fk="nx-close"]');
+    await page.click('#btn-check');
+    await page.waitForFunction(() => !document.querySelector('#feedback-body .next:not(.exm)'));
+    a = await page.evaluate(() => document.activeElement.id || document.activeElement.tagName);
+    ok('a11y 10-3: a Check that closes the panel does not move the focus to "What\'s next?"', a !== 'btn-next', a);
+    ok('a11y 10-3: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 10-4: in the quick check-up a second question of the same skill (after a typed answer that did not finish it) came
+  // under the same heading, "Your turn", with the same card count, and the focus went to that heading: nothing said a new
+  // question was there. Its heading now says so, with no verdict ("Your turn: one more"); the first question keeps "Your
+  // turn".
+  {
+    const STRS = require('../src/strings.js');
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+    await qcOpen(page);
+    await page.click('#qc-start');
+    await page.click('#qc-can'); await page.click('#qc-can');
+    const q1 = await qcScreen(page);
+    const h1 = await page.evaluate(() => document.getElementById('qc-head').textContent);
+    await qcMiss(page);
+    const q2 = await qcScreen(page);
+    const h2 = await page.evaluate(() => document.getElementById('qc-head').textContent);
+    ok('a11y 10-4: the first question\'s heading is "Your turn"', q1.kind === 'question' && h1 === STRS.en['qc-turn'], JSON.stringify([q1.kind, h1]));
+    ok('a11y 10-4: the second question of the same skill has its own heading, "Your turn: one more", and the focus lands on it', q2.qkind === 'retry' && q2.key !== q1.key && h2 === STRS.en['qc-turn-again'] && q2.focus === 'qc-head', JSON.stringify([q2.qkind, h2, q2.focus]));
+    ok('a11y 10-4: the new heading carries no verdict', !/wrong|incorrect|not right|try again/i.test(h2), h2);
+    ok('a11y 10-4: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 10-5: under Word problems with "More practice" open, 166 story buttons shared their name with another one ("Story A
+  // taxi ride" four times, four different problems). A story whose title is shared now says its main skill under the
+  // title, and a number when the skill is shared too, so every button has a name of its own (English and Spanish).
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, lang === 'es' ? { query: '?lang=es' } : {});
+    await page.click('#tab-word');
+    await page.click('#more-practice');
+    await page.waitForFunction(() => document.querySelectorAll('#topic-body .problem-btn--pool').length > 50);
+    const r = await page.evaluate(() => {
+      const bs = Array.from(document.querySelectorAll('#topic-body .problem-btn'));
+      const names = bs.map((b) => b.textContent.replace(/\s+/g, ' ').trim()), c = {};
+      names.forEach((n) => { c[n] = (c[n] || 0) + 1; });
+      const taxi = bs.filter((b) => /^(Story|Historia) /.test(b.textContent) && b.querySelector('.problem-btn__skill')).length;
+      const plain = bs.filter((b) => !b.querySelector('.problem-btn__skill')).length;
+      return { n: bs.length, dup: Object.entries(c).filter(([, k]) => k > 1).map(([x, k]) => k + 'x ' + x).slice(0, 4), withSkill: taxi, plain };
+    });
+    ok('a11y 10-5 (' + lang + '): every problem button under Word problems + More practice has a name of its own', r.n > 400 && r.dup.length === 0 && r.withSkill > 100 && r.plain > 100, JSON.stringify(r));
+    if (lang === 'en') {
+      const t = await page.$$eval('#topic-body .problem-btn', (bs) => bs.filter((b) => /Story A taxi ride/.test(b.textContent)).map((b) => b.querySelector('.problem-btn__skill') && b.querySelector('.problem-btn__skill').textContent));
+      ok('a11y 10-5: the four "A taxi ride" buttons each say their skill', t.length === 4 && t.every(Boolean) && new Set(t).size === 4, JSON.stringify(t));
+      const w = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+      ok('a11y 10-5: no sideways scroll', w);
+    }
+    ok('a11y 10-5 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 10-14: below 1000 px the skill drawer is a fixed bottom sheet. Tab from its last control ("Set as goal") went on to
+  // "Practice this skill", the save code and the other controls of the tree tab, which the browser scrolled into the
+  // part of the screen under the sheet: the focus was hidden. And Escape there did nothing (only an Escape inside the
+  // explorer closed the drawer). Now a control reached by Tab is scrolled to above the sheet, and Escape anywhere on the
+  // tree tab closes the drawer. A phone (360 px) and a laptop at 200 % zoom (640 px).
+  for (const vp of [{ width: 360, height: 740 }, { width: 640, height: 400 }]) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: vp, query: '#skill-lin-two-step' });
+    await page.waitForSelector('#te-panel:not([hidden]) .te-goal');
+    await page.focus('#te-panel .te-goal');
+    const stops = [];
+    for (let k = 0; k < 8; k++) {
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(60);
+      stops.push(await page.evaluate(() => {
+        const a = document.activeElement, p = document.getElementById('te-panel'), pr = p.getBoundingClientRect(), r = a.getBoundingClientRect();
+        return { el: a.id || a.className.slice(0, 30), inPanel: p.contains(a), hidden: !p.hidden && !p.contains(a) && r.bottom > pr.top + 1 && r.top < pr.bottom, top: Math.round(r.top), bottom: Math.round(r.bottom), panelTop: Math.round(pr.top) };
+      }));
+    }
+    const out = stops.filter((x) => !x.inPanel);
+    ok('a11y 10-14 (' + vp.width + ' px): every control reached by Tab after "Set as goal" is above the drawer, not under it', out.length >= 3 && out.every((x) => !x.hidden), JSON.stringify(stops.filter((x) => x.hidden).concat(out.length < 3 ? stops : [])).slice(0, 500));
+    // Escape on a control outside the explorer (the last stop) closes the drawer
+    const where = await page.evaluate(() => { const a = document.activeElement; return { inTree: !!a.closest('#view-tree'), inExplorer: !!a.closest('#tree-explorer') }; });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(100);
+    const closed = await page.evaluate(() => document.getElementById('te-panel').hidden);
+    ok('a11y 10-14 (' + vp.width + ' px): Escape on a control of the tree tab outside the explorer closes the drawer', where.inTree && !where.inExplorer && closed, JSON.stringify(Object.assign(where, { closed })));
+    // the Practice tab is not changed by the rule: no extra room under the page there
+    await page.click('#view-tab-practice');
+    const pad = await page.evaluate(() => getComputedStyle(document.documentElement).scrollPaddingBottom);
+    ok('a11y 10-14 (' + vp.width + ' px): on the Practice tab the page has no scroll padding from the drawer', pad === 'auto' || pad === '0px', pad);
+    ok('a11y 10-14 (' + vp.width + ' px): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 10-14 follow-up: on a laptop (1280 px) the drawer is a side panel that hides nothing, so Escape in a control of the
+  // tree tab outside the explorer (the save code box) leaves the drawer, the focus and the address as they were
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1280, height: 800 }, query: '#skill-lin-two-step' });
+    await page.waitForSelector('#te-panel:not([hidden]) .te-goal');
+    await page.focus('#save-input');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(150);
+    const r = await page.evaluate(() => ({ open: !document.getElementById('te-panel').hidden, active: document.activeElement.id, hash: location.hash }));
+    ok('a11y 10-14 (1280 px): Escape in the save code box leaves the side drawer open and the focus where it was', r.open && r.active === 'save-input' && r.hash === '#skill-lin-two-step', JSON.stringify(r));
+    ok('a11y 10-14 (1280 px): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 1a-14: "Read my work" on a photo of the work is disabled while the photo is read, so the focus fell to the page's
+  // body, and the status under the photo box was not a live region: after 10 to 30 seconds nothing moved and nothing
+  // was said. Now the status is role="status" (what it says is read) and the focus lands on the first line to check,
+  // the one hard to read (the mock marks line 2), by keyboard and by touch.
+  for (const how of ['keyboard', 'touch']) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: { width: 320, height: 568 } });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+    await page.setInputFiles('#photo-input', { name: 'work.png', mimeType: 'image/png', buffer: png });
+    if (how === 'keyboard') { await page.focus('#btn-read'); await page.keyboard.press('Enter'); } else await page.click('#btn-read');
+    await page.waitForSelector('text=Check that each line matches your paper');
+    const r = await page.evaluate(() => ({ active: document.activeElement.id, role: document.getElementById('photo-status').getAttribute('role'), unclear: document.getElementById('row-1').classList.contains('is-unclear') }));
+    ok('a11y 1a-14 (' + how + '): after "Read my work" the focus is on line 2, the line hard to read, and the photo status is a live status', r.active === 'line-1' && r.unclear && r.role === 'status', JSON.stringify(r));
+    ok('a11y 1a-14 (' + how + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 10-7: the page's grey for small words (--ink-3: the line numbers, the notes under boxes, the hint tags, the verb of
+  // the problem, the eyebrow, a locked skill's name) was 4.13:1 on white in light mode, 3.67:1 on the page's background
+  // and 3.52:1 on the blue boxes (the check-up card). It is darker now: at least 4.5:1 on all three, in light and dark;
+  // and the words on the page that use it read at 4.5:1 or more.
+  for (const dark of [false, true]) {
+    const { page, ctx, errors } = await newPage(browser, { dark });
+    const v = await page.evaluate(() => {
+      const cs = getComputedStyle(document.documentElement), probe = document.createElement('span');
+      document.body.appendChild(probe);
+      const rgb = (name) => { probe.style.color = cs.getPropertyValue(name).trim(); return getComputedStyle(probe).color; };
+      const out = { ink3: rgb('--ink-3'), sheet: rgb('--sheet'), desk: rgb('--desk'), penSoft: rgb('--pen-soft') };
+      probe.remove();
+      // the words on the page in --ink-3 and the first opaque background behind each
+      const bg = (el) => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (c && !/rgba\(.*, 0\)$/.test(c) && c !== 'transparent') return c; } return getComputedStyle(document.body).backgroundColor; };
+      out.els = ['.num', '.problem-line .verb', '.eyebrow', '.check-hint', '.field-note'].map((sel) => { const e = document.querySelector(sel); return e ? { sel, fg: getComputedStyle(e).color, bg: bg(e) } : { sel, missing: true }; });
+      return out;
+    });
+    const r = ['sheet', 'desk', 'penSoft'].map((k) => [k, contrast(v.ink3, v[k])]);
+    ok('a11y 10-7 (' + (dark ? 'dark' : 'light') + '): the grey for small words (--ink-3) is at least 4.5:1 on the sheet, the page and the blue boxes', r.every(([, x]) => x >= 4.5), JSON.stringify(r.map(([k, x]) => k + ' ' + x.toFixed(2))));
+    const low = v.els.filter((e) => !e.missing && !(contrast(e.fg, e.bg) >= 4.5)).map((e) => e.sel + ' ' + contrast(e.fg, e.bg).toFixed(2));
+    ok('a11y 10-7 (' + (dark ? 'dark' : 'light') + '): the line numbers, the problem\'s verb, the eyebrow and the notes read at 4.5:1 or more', v.els.filter((e) => !e.missing).length >= 4 && low.length === 0, JSON.stringify(low.length ? low : v.els));
+    ok('a11y 10-7: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 10-9: on a touch screen every tap target on the Practice tab is at least 44 px: the topic pills (37 px before), the
+  // math keys under the sheet (42 x 38), the language button (37), the quiet sheet buttons (40), the footer's "How it
+  // works" (23), the teacher-view switch (24) and a row's delete button (40). The touch is emulated through CDP (pointer:
+  // coarse), at 360 and 320 px, before and after a Check; the page still never scrolls sideways.
+  for (const w of [360, 320]) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: w, height: 800 } });
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    const sizes = () => page.evaluate(() => {
+      const sels = ['#topic-tabs .tab', '#keys .key', '#lang-toggle', '.foot summary', '#btn-sample', '#btn-clear', '#btn-check', '.teacher-toggle', '.row-del'];
+      const out = [], seen = {};
+      sels.forEach((sel) => document.querySelectorAll(sel).forEach((e) => {
+        const r = e.getBoundingClientRect();
+        if (!r.width || !e.checkVisibility()) return;
+        seen[sel] = (seen[sel] || 0) + 1;
+        const tall = e.matches('.key, .row-del') ? Math.min(r.width, r.height) : r.height;
+        if (tall < 43.9) out.push(sel + ' ' + r.width.toFixed(1) + 'x' + r.height.toFixed(1));
+      }));
+      return { coarse: matchMedia('(pointer: coarse)').matches, out, seen, side: document.documentElement.scrollWidth <= window.innerWidth };
+    });
+    const a = await sizes();
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body h3');
+    const b = await sizes();
+    ok('a11y 10-9 (' + w + ' px, touch): every topic pill, math key, the language button, the sheet buttons, "How it works", the teacher switch and the delete button are 44 px or more, before and after Check',
+      a.coarse && a.out.length === 0 && b.out.length === 0 && ['#topic-tabs .tab', '#keys .key', '#lang-toggle', '.foot summary', '#btn-sample', '.teacher-toggle'].every((s) => a.seen[s]), JSON.stringify({ a, b }));
+    ok('a11y 10-9 (' + w + ' px, touch): no sideways scroll', a.side && b.side, JSON.stringify([a.side, b.side]));
+    ok('a11y 10-9 (' + w + ' px): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 10-10: a locked skill's drawer names each prerequisite once. The status box lists the ones still to do ("Locked. It
+  // opens when these skills are done:"); "Needs first" used to list the same buttons again, so a screen reader heard
+  // each one twice. Now it lists only the done ones and points up at the others; an open skill keeps its full list.
+  {
+    const STR = require('../src/strings.js');
+    const { page, ctx, errors } = await newPage(browser, {});
+    const drawer = () => page.evaluate(() => {
+      const d = document.getElementById('tree-details');
+      const names = Array.from(d.querySelectorAll('button')).filter((b) => b.checkVisibility()).map((b) => b.getAttribute('aria-label') || b.textContent.trim());
+      const dup = names.filter((n, i) => names.indexOf(n) !== i);
+      const lists = Array.from(d.querySelectorAll('.tree-details__lists > div')).map((x) => ({ h: (x.querySelector('h4') || {}).textContent, go: x.querySelectorAll('.tree-go').length, text: x.textContent }));
+      return { dup, lists, status: Array.from(d.querySelectorAll('.tree-status .tree-go')).map((b) => b.dataset.id) };
+    });
+    await treeOpen(page, 'lin-fractions-decimals');
+    const a = await drawer();
+    ok('a11y 10-10: a locked skill\'s drawer has no button twice; the locked note lists the prerequisites and "Needs first" says they are listed above',
+      a.status.length > 0 && a.dup.length === 0 && a.lists[0].h === 'Needs first' && a.lists[0].go === 0 && a.lists[0].text.includes(STR.en['tree-needs-above']), JSON.stringify(a));
+    // the tutor opens it for the visit: no locked list, so "Needs first" lists every prerequisite again
+    await page.check('#tree-tutor');
+    await treeOpen(page, 'lin-fractions-decimals');
+    await page.click('#tree-unlock');
+    await page.uncheck('#tree-tutor');
+    await treeOpen(page, 'lin-fractions-decimals');
+    const b = await drawer();
+    ok('a11y 10-10: a skill the tutor opened still lists every prerequisite under "Needs first"', b.status.length === 0 && b.lists[0].go === a.status.length && b.dup.length === 0 && !b.lists[0].text.includes(STR.en['tree-needs-above']), JSON.stringify(b));
+    ok('a11y 10-10: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 10-11: a solved classification shows the reason picker ("Check my reason") and, with the AI coach on, the "explain
+  // one step" box under it, whose button had the same name. That button is now "Check my explanation" (Spanish "Revisar
+  // mi explicación"), so the two buttons have different names.
+  for (const lang of ['en', 'es']) {
+    const STR = require('../src/strings.js');
+    const { page, ctx, errors } = await newPage(browser, { mock: true, query: lang === 'es' ? '?lang=es' : '' });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    await customProblem(page, 'Is √81 rational or irrational?');
+    await page.fill('#line-0', lang === 'es' ? 'racional' : 'rational');
+    await page.click('#btn-check');
+    await page.waitForSelector('input[name="cl-why"]');
+    await page.waitForSelector('#explain-text');
+    const names = await page.$$eval('#feedback button', (bs) => bs.filter((b) => b.checkVisibility()).map((b) => (b.getAttribute('aria-label') || b.textContent).trim()));
+    const dup = names.filter((n, i) => names.indexOf(n) !== i);
+    ok('a11y 10-11 (' + lang + '): the reason picker\'s "' + STR[lang]['cl-why-check'] + '" and the explain box\'s "' + STR[lang]['explain-check'] + '" are both there, and no two buttons share a name',
+      names.includes(STR[lang]['cl-why-check']) && names.includes(STR[lang]['explain-check']) && STR[lang]['cl-why-check'] !== STR[lang]['explain-check'] && dup.length === 0, JSON.stringify(names));
+    ok('a11y 10-11 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 10-12: the "▸" drawn before a marked part (What's next level 1, the look-again line) is decoration: its alternative
+  // text is empty, so a screen reader hears the math alone ("mark: 3x + 5x", never "▸3x + 5x").
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await customProblem(page, 'Solve 3x + 5x + 4 = 20');
+    const lines = ['2x + 4 = 20', '2x = 16', 'x = 8'];
+    for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); }
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict');
+    await page.click('#btn-next');
+    await page.waitForSelector('#feedback .look-mark');
+    const snap = await page.locator('#feedback').ariaSnapshot();
+    const marks = snap.split('\n').filter((l) => /- mark/.test(l));
+    ok('a11y 10-12: the marked part is read as the math alone, with no "▸" before it', marks.length > 0 && !snap.includes('▸') && marks.some((l) => l.includes('3x + 5x')), marks.join(' | ') || snap.slice(0, 400));
+    ok('a11y 10-12: the triangle still shows on the screen', await page.evaluate(() => /▸/.test(getComputedStyle(document.querySelector('.look-mark'), '::before').content)));
+    ok('a11y 10-12: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 10-13: on a laptop the world map's region cards sit in tiers (Ground work at the bottom, the top tier last), and Tab
+  // follows them: bottom tier up, left to right within a tier. Before the fix Tab went in the branch order, so Systems
+  // (second tier) came before Functions (first tier) and Quadratics (right) before Data and statistics (left).
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#view-tree .te-board .te-card');
+    const cards = await page.$$eval('#view-tree .te-board .te-card', (bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return { u: b.dataset.unit, x: Math.round(r.left), y: Math.round(r.top), vis: b.checkVisibility() }; }));
+    const bad = [];
+    for (let i = 1; i < cards.length; i++) {
+      const a = cards[i - 1], b = cards[i];
+      if (b.y > a.y + 2 || (Math.abs(b.y - a.y) <= 2 && b.x < a.x)) bad.push(a.u + '(' + a.x + ',' + a.y + ') > ' + b.u + '(' + b.x + ',' + b.y + ')');
+    }
+    ok('a11y 10-13: the world map\'s 11 region cards come in the order they are drawn (bottom tier up, left to right)', cards.length === 11 && cards.every((c) => c.vis) && bad.length === 0, bad.join(' | ') || JSON.stringify(cards));
+    // and Tab really walks them in that order
+    await page.focus('#view-tree .te-board .te-card');
+    const walked = [];
+    for (let i = 0; i < 11; i++) { walked.push(await page.evaluate(() => document.activeElement.dataset.unit || document.activeElement.id)); if (i < 10) await tabKey(page); }
+    ok('a11y 10-13: Tab walks the region cards in that same order', walked.join() === cards.map((c) => c.u).join(), walked.join(' > '));
+    ok('a11y 10-13: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 10-15: a save code that does not load marks the box invalid and ties the note to it, so a student who goes back to
+  // the box hears the note again there; a code that loads clears both. English and Spanish, a typo and an empty box.
+  for (const lang of ['en', 'es']) {
+    const STR = require('../src/strings.js'), SC = require('../src/savecode.js');
+    const { page, ctx, errors } = await newPage(browser, { query: lang === 'es' ? '?lang=es' : '' });
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#save-input');
+    const box = () => page.evaluate(() => { const i = document.getElementById('save-input'), n = document.getElementById('save-note'); return { invalid: i.getAttribute('aria-invalid'), by: i.getAttribute('aria-describedby'), note: n ? n.textContent : null, role: n && n.getAttribute('role'), focus: document.activeElement.id }; });
+    const start = await box();
+    ok('a11y 10-15 (' + lang + '): before any code the box is not marked invalid', start.invalid === null && start.by === null, JSON.stringify(start));
+    await page.fill('#save-input', 'AAAA-BBBB');
+    await page.press('#save-input', 'Enter');
+    await page.waitForSelector('#save-note');
+    const typo = await box();
+    ok('a11y 10-15 (' + lang + '): a code that does not match marks the box invalid and described by the note, which keeps its focus and role', typo.invalid === 'true' && typo.by === 'save-note' && typo.note === STR[lang]['save-typo'] && typo.role === 'status' && typo.focus === 'save-note', JSON.stringify(typo));
+    await page.fill('#save-input', '');
+    await page.click('#save-load');
+    const empty = await box();
+    ok('a11y 10-15 (' + lang + '): an empty box does the same', empty.invalid === 'true' && empty.by === 'save-note' && empty.note === STR[lang]['save-empty'], JSON.stringify(empty));
+    const day = await page.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); });
+    await page.fill('#save-input', SC.encode({ day, done: ['found-distribute'] }));
+    await page.press('#save-input', 'Enter');
+    await page.waitForFunction(() => /save-note--bad/.test((document.getElementById('save-note') || {}).className) === false);
+    const good = await box();
+    ok('a11y 10-15 (' + lang + '): a code that loads clears both', good.invalid === null && good.by === null, JSON.stringify(good));
+    ok('a11y 10-15 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // look: one block per fix of the "look" group (E2E_ONLY=fixes-look runs it alone)
@@ -8544,7 +9014,7 @@ let browser;
     await page.click('#btn-check');
     ok('no-AI: fixed work is complete', (await text(page, '#feedback-body')).includes('Every step checks out'));
     ok('no-AI: session counts the fixed mistake', (await text(page, '#session')).includes('1 mistake found and fixed'));
-    ok('no-AI: explain box without AI button', !(await page.$('text=Check my reason')));
+    ok('no-AI: explain box without AI button', !(await page.$('text=Check my explanation')));
     // unreadable line + Enter adds a line
     await page.click('#btn-clear');
     await page.fill('#line-0', '2x + 6 =');
@@ -8858,7 +9328,7 @@ let browser;
     await page.fill('#line-2', 'x = 4');
     await page.click('#btn-check');
     await page.fill('#explain-text', 'I subtracted 6 from both sides to keep it balanced.');
-    await page.click('text=Check my reason');
+    await page.click('text=Check my explanation');
     await page.waitForSelector('text=Nice reasoning');
     ok('AI: explanation feedback shown', (await text(page, '#feedback-body')).includes('keeps the equation balanced'));
     // photo flow
@@ -9331,7 +9801,7 @@ let browser;
     v = await exView(page);
     ok('explore: after 2 tries the reason is shown; then the own-words box with the offline note (no AI coach here) and no AI button',
       v.notes.join(' | ') === 'Signs don’t decide it. Look at the letter and power of each one. | Here is the reason: They are both x terms, so they count the same thing.' &&
-      v.focus === 'own' && (await text(page, '#explore')).includes('Write your reason, then compare it with your class notes.') && !v.buttons.includes('Check my reason') &&
+      v.focus === 'own' && (await text(page, '#explore')).includes('Write your reason, then compare it with your class notes.') && !v.buttons.includes('Check my explanation') &&
       v.buttons.includes('Try another problem') && v.buttons.includes('Stop for today') && (await page.$eval('label[for="explore-own"]', (l) => l.textContent)) === 'Say it in your own words (optional)', JSON.stringify(v));
     ok('explore: at the end, one textarea and one "Try another problem" on the whole page', v.textareas === 1 && v.nextButtons === 1, JSON.stringify([v.textareas, v.nextButtons]));
     ok('explore: the end keeps a bold line: the work is finished', v.prompt === 'It’s fully simplified, and every step is correct.', v.prompt);
@@ -12308,7 +12778,7 @@ let browser;
       ok('tree progress: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
-    // help asked for: the problem doesn't count, and with the AI coach on "Check my reason" counts as the explanation
+    // help asked for: the problem doesn't count, and with the AI coach on "Check my explanation" counts as the explanation
     {
       const { page, ctx, errors } = await newPage(browser, { mock: true });
       // the one-step skill waits on the integer skills now: the tutor opens it first
@@ -12335,11 +12805,11 @@ let browser;
       const fb = await text(page, '#feedback-body');
       ok('tree progress: a problem finished after asking for a hint does not count', (await text(page, '#tree-strip')).includes(': solved with help.') && fb.includes('Every step checks out'), fb.slice(0, 400));
       await page.fill('#explain-text', 'I multiplied both sides by 6');
-      await page.click('#feedback-body .explain button:has-text("Check my reason")');
+      await page.click('#feedback-body .explain button:has-text("Check my explanation")');
       await page.click('#view-tab-tree');
       ok('tree progress: help asked for marks "Working on it"', (await statusOf(page, 'found-one-step-equation')).startsWith('working|'));
       await treeOpen(page, 'found-one-step-equation');
-      ok('tree progress (AI coach on): "Check my reason" counts as the explained step, whatever the verdict', (await text(page, '#tree-details')).includes('You explained a step in your own words.'));
+      ok('tree progress (AI coach on): "Check my explanation" counts as the explained step, whatever the verdict', (await text(page, '#tree-details')).includes('You explained a step in your own words.'));
       ok('tree progress (AI mock): no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }

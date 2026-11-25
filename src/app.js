@@ -529,13 +529,36 @@
   // ---------------------------------------------------------------- problem picker
   function renderTabs() {
     var tabs = clear($('topic-tabs'));
-    D.topics.concat([{ id: 'custom', label: t('tab-custom') }], findReady() && !ssHides('find') ? [{ id: 'find', label: t('find-title') }] : [], whichReady() ? [{ id: 'which', label: t('tab-which') }] : [], pathReady() ? [{ id: 'path', label: t('tab-path') }] : []).forEach(function (tp) {
+    var list = D.topics.concat([{ id: 'custom', label: t('tab-custom') }], findReady() && !ssHides('find') ? [{ id: 'find', label: t('find-title') }] : [], whichReady() ? [{ id: 'which', label: t('tab-which') }] : [], pathReady() ? [{ id: 'path', label: t('tab-path') }] : []);
+    // one Tab stop for the whole list (the selected pill, else the first): the arrow keys move between the pills
+    var stop = list.some(function (tp) { return tp.id === state.topic; }) ? state.topic : (list[0] && list[0].id);
+    list.forEach(function (tp) {
       tabs.appendChild(h('button', {
         type: 'button', class: 'tab', role: 'tab', id: 'tab-' + tp.id,
-        'aria-selected': state.topic === tp.id ? 'true' : 'false',
-        onclick: function () { selectTopic(tp.id); }
+        'aria-selected': state.topic === tp.id ? 'true' : 'false', 'aria-controls': 'topic-body', tabindex: tp.id === stop ? '0' : '-1',
+        onclick: function () {
+          selectTopic(tp.id);
+          // the pills are drawn again: a pick by keyboard keeps its place on the picked pill (unless the topic moved the focus on)
+          var a = document.activeElement;
+          if (!a || a === document.body) focusEl($('tab-' + tp.id));
+        }
       }, topicLabel(tp)));
     });
+    if (!tabs.getAttribute('data-keys')) {
+      tabs.setAttribute('data-keys', '1');
+      // the arrow keys, Home and End move the focus along the pills; Enter or Space opens the topic (opening one starts a
+      // new sheet, so moving along the list never does)
+      tabs.addEventListener('keydown', function (e) {
+        var all = [].slice.call(tabs.querySelectorAll('[role="tab"]')), i = all.indexOf(document.activeElement);
+        if (i < 0 || !all.length) return;
+        var j = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: all.length - 1 }[e.key];
+        if (j == null) return;
+        e.preventDefault();
+        j = (j + all.length) % all.length;
+        all.forEach(function (b, k) { b.setAttribute('tabindex', k === j ? '0' : '-1'); });
+        all[j].focus();
+      });
+    }
   }
 
   function renderTopicBody() {
@@ -557,12 +580,25 @@
     var all = D.problems.filter(function (p) { return p.topic === state.topic; }), poolHere = all.filter(function (p) { return p.pool; });
     var working = poolHere.some(function (p) { return p.id === state.problemId; });
     var open = state.morePractice[state.topic] != null ? !!state.morePractice[state.topic] : working;
-    all.forEach(function (p) {
-      if (p.pool && !open && p.id !== state.problemId) return;   // closed: only the pool problem being worked on stays
+    var shown = all.filter(function (p) { return !p.pool || open || p.id === state.problemId; });   // closed: only the pool problem being worked on stays
+    // a story's button is its title; when two stories in the list share one, each says its main skill under the title,
+    // and a number when the skill is shared too, so no two buttons have the same name
+    var seen = {}, sub = {};
+    shown.forEach(function (p) { if (p.story) { var k = problemWords(p).title; (seen[k] = seen[k] || []).push(p); } });
+    Object.keys(seen).forEach(function (k) {
+      if (seen[k].length < 2) return;
+      var bySkill = {};
+      seen[k].forEach(function (p) { var n = skillName(p.skills[0]); (bySkill[n] = bySkill[n] || []).push(p); });
+      Object.keys(bySkill).forEach(function (n) {
+        bySkill[n].forEach(function (p, i) { sub[p.id] = n + (bySkill[n].length > 1 ? ' · ' + (i + 1) : ''); });
+      });
+    });
+    shown.forEach(function (p) {
       list.appendChild(h('button', {
         type: 'button', class: 'problem-btn' + (p.pool ? ' problem-btn--pool' : ''), 'aria-pressed': state.problemId === p.id ? 'true' : 'false', 'data-id': p.id,
         onclick: function () { selectProblem(p.id); }
-      }, p.story ? h('span', null, h('span', { class: 'verb', text: t('story-verb') }), ' ' + problemWords(p).title) : problemNodes(p.text, p.textEs, { short: true })));
+      }, p.story ? h('span', null, h('span', { class: 'verb', text: t('story-verb') }), ' ' + problemWords(p).title,
+        sub[p.id] ? h('span', { class: 'problem-btn__skill', text: sub[p.id] }) : null) : problemNodes(p.text, p.textEs, { short: true })));
     });
     body.appendChild(list);
     if (poolHere.length) {
@@ -1292,6 +1328,9 @@
     }, secs * 1000);
   }
   function nextClose() { if (state.next) { state.next = null; renderFeedback(); } }
+  // the panel's own Close: the button goes with the panel, so the focus goes back to "What's next?" (as the example
+  // panel's Close goes back to "See an example"); a Check closes the panel through nextClose and keeps its own focus
+  function nextCloseButton() { nextClose(); focusEl($('btn-next')); }
   function nextLogMove(move) { var log = tree.nextLog || (tree.nextLog = {}); log[move] = (log[move] || 0) + 1; }
   function nextPress() {
     if (!NX || ssHides('whats-next')) return;
@@ -1299,7 +1338,7 @@
     if (!text) return;
     nextIdleArm();
     var key = problemKey(), r = S.check(text, linesToCheck(), checkOpts());
-    if (!r.ok) { state.next = { key: key, level: 1, plan: { ok: false, reason: 'unknown' } }; renderFeedback(); pmLand('.next'); return; }
+    if (!r.ok) { state.next = { key: key, level: 1, plan: { ok: false, reason: 'unknown' } }; liveQuiet(renderFeedback); pmLand('.next'); return; }
     var fromIndex = r.lastOkIndex, fromRaw = fromIndex >= 0 ? r.lines[fromIndex].raw : null;
     var N = state.next;
     if (N && N.key === key && N.fromRaw === fromRaw && N.fromIndex === fromIndex && N.plan && N.plan.ok) {
@@ -1315,15 +1354,17 @@
     }
     if (N.plan.ok && N.level === 4 && !N.example) N.example = NX.example(N.plan, r.problem, N.seed + '|' + text, { leak: leakOpts() });
     if (N.plan.ok && N.level > 1) noteHelp('next-' + N.level, true);
-    renderFeedback();
-    pmLand('.next [data-fk="nx-level-' + N.level + '"]') ;
+    // the box is drawn again with its live region quiet: the focus lands on the new level, which is read once, by the
+    // focus (otherwise "More help" read every level already shown, and the coach's buttons, again before the new one)
+    liveQuiet(renderFeedback);
+    pmLand('.next [data-fk="nx-level-' + N.level + '"]');
   }
   function nextPick(move) {
     var N = state.next;
     if (!N || !N.plan.ok || N.right) return;
     N.picked.push(move);
     if (move === N.plan.move) N.right = true;
-    renderFeedback();
+    liveQuiet(renderFeedback);   // quiet, as in nextPress: the note is read by the focus
     pmLand('.next [data-fk="nx-pick-note"]');
   }
   // the part to look at, marked in the line it comes from (the same mark as the look-again one, in the pen color)
@@ -1414,7 +1455,7 @@
     if (!text || ssHides('example')) return;
     nextIdleArm();
     var key = problemKey(), X = state.example;
-    if (X && X.key === key) { renderFeedback(); pmLand('[data-fk="exm-top"]'); return; }
+    if (X && X.key === key) { liveQuiet(renderFeedback); pmLand('[data-fk="exm-top"]'); return; }
     var pk = exampleFor(exampleSkills()), tpl = null;
     if (!pk && NX) {
       // the template example of the next move (section 2's level 4), with other numbers
@@ -1429,7 +1470,7 @@
     state.example = { key: key, skill: pk ? pk.skill : null, items: pk ? pk.items : [], at: pk ? pk.at : 0, template: tpl };
     if (pk) exampleLog(pk.skill);
     noteHelp('example', true);
-    renderFeedback();
+    liveQuiet(renderFeedback);   // quiet, as in nextPress: the example's top line is read by the focus
     pmLand('[data-fk="exm-top"]');
   }
   function exampleClose() { if (state.example) { state.example = null; renderFeedback(); focusEl($('btn-example')); } }
@@ -1439,7 +1480,7 @@
     var at = X.at + delta;
     if (at < 0 || at >= X.items.length) return;
     X.at = at;
-    renderFeedback();
+    liveQuiet(renderFeedback);   // quiet, as in nextPress: the example's top line is read by the focus
     pmLand('[data-fk="exm-top"]');
   }
   function focusEl(el) { if (el && typeof el.focus === 'function') el.focus(); }
@@ -1511,7 +1552,7 @@
     var box = h('section', { class: 'next', 'aria-label': t('nx-btn') }), pl = N.plan;
     if (!pl.ok) {
       box.appendChild(h('p', { class: 'next-done', 'data-fk': 'nx-level-1', tabindex: '-1', text: t(pl.reason === 'finished' ? 'nx-done' : 'nx-unknown') }));
-      box.appendChild(h('div', { class: 'coach-actions' }, h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'nx-close', onclick: nextClose }, t('nx-close'))));
+      box.appendChild(h('div', { class: 'coach-actions' }, h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'nx-close', onclick: nextCloseButton }, t('nx-close'))));
       body.appendChild(box);
       return;
     }
@@ -1562,7 +1603,7 @@
     }
     var actions = h('div', { class: 'coach-actions' });
     if (N.level < n) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'nx-more', onclick: nextPress }, t('nx-more')));
-    actions.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'nx-close', onclick: nextClose }, t('nx-close')));
+    actions.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'nx-close', onclick: nextCloseButton }, t('nx-close')));
     box.appendChild(actions);
     if (!box.parentNode) body.appendChild(box);
   }
@@ -1895,7 +1936,12 @@
     coachTail(coach, H);
   }
   function coachTail(coach, H) {
-    H.items.forEach(function (it, i) { var n = hintNode(it); n.setAttribute('data-fk', 'hint-' + (i + 1)); coach.appendChild(n); });
+    // a hint already in the box stays the node it is (pmUpdateCoach keeps them): the box is a live region, and a node
+    // put back in would be read again, so only a hint that is new is made and read
+    H.items.forEach(function (it, i) {
+      if (coach.querySelector('[data-fk="hint-' + (i + 1) + '"]')) return;
+      var n = hintNode(it); n.setAttribute('data-fk', 'hint-' + (i + 1)); coach.appendChild(n);
+    });
     // "Read aloud": one button for the box, under its label (the picture card stays right over the hints and the
     // buttons); it reads the newest hint, or the coach's message so far
     var newest = H.items.length ? H.items[H.items.length - 1] : null, lab = coach.querySelector('.coach-label');
@@ -1940,7 +1986,10 @@
       fig.getAttribute('data-readonly') === 'false' && fig.getAttribute('data-lang') === lang) : !!fig) return false;
     if (!H.picture && H.visual ? !(vfig && vfig.getAttribute('data-lang') === lang) : !!vfig) return false;
     Array.prototype.slice.call(body.children).forEach(function (c) { if (c !== old && c !== coach) body.removeChild(c); });
-    Array.prototype.slice.call(coach.children).forEach(function (c) { if (c !== fig && c !== vfig && !c.classList.contains('coach-label')) coach.removeChild(c); });
+    // the hints already shown stay too: only the "Read aloud" slot, the thinking row, the note and the buttons are drawn
+    // again, so a screen reader hears the new hint and not every hint before it
+    var kept = function (c) { var m = /^hint-(\d+)$/.exec(c.getAttribute('data-fk') || ''); return !!m && +m[1] <= H.items.length; };
+    Array.prototype.slice.call(coach.children).forEach(function (c) { if (c !== fig && c !== vfig && !c.classList.contains('coach-label') && !kept(c)) coach.removeChild(c); });
     coachTail(coach, H);
     return true;
   }
@@ -2635,6 +2684,14 @@
       renderAll();
       $('btn-undo').hidden = false;
       photoStatus(Object.keys(unclear).length ? t('photo-check-unclear') : t('photo-check'));
+      // the focus lands on the first line to check (the first one hard to read, else line 1), unless the student has
+      // moved on to something else while the photo was read ("Read my work" is disabled while it reads, so the focus
+      // fell to the page's body)
+      var a = document.activeElement;
+      if (!a || a === document.body || a === $('btn-read') || a === $('btn-read-stop')) {
+        var first = Object.keys(unclear).map(Number).sort(function (x, y) { return x - y; })[0];
+        focusLine(first == null ? 0 : first);
+      }
     }, function (e) {
       var t2 = aiErrorText(e);
       photoStatus(t2 || t('photo-stopped'), !!t2);
@@ -4854,7 +4911,7 @@
       qcFoot(el);
     } else if (s.kind === 'question') {
       el.appendChild(h('p', { class: 'diag-count qc-count', id: 'qc-count', text: t('qc-count', { n: Math.max(1, Gq.st.cards), max: max }) }));
-      head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, 'data-kind': s.gate ? 'gate' : s.probe ? 'probe' : s.retry ? 'retry' : 'question', text: t('qc-turn') });
+      head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, 'data-kind': s.gate ? 'gate' : s.probe ? 'probe' : s.retry ? 'retry' : 'question', text: t(s.retry ? 'qc-turn-again' : 'qc-turn') });   // a second question of the same skill says it is a new one (no verdict)
       el.appendChild(head);
       el.appendChild(glMark(h('p', { class: 'diag-problem', id: 'qc-problem', 'data-key': s.key }, problemNodes(s.text, s.textEs)), glData(s.text, [s.skill])));
       el.appendChild(h('p', { class: 'field-note', id: 'qc-prompt', text: t('diag-prompt') }));
@@ -5110,8 +5167,9 @@
         try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
       } }, t('save-copy')));
     el.appendChild(row);
+    var bad = !!(tree.saveNote && tree.saveNote.bad);   // a code that did not load: the box says so, and the note is its description
     var input = h('input', { type: 'text', id: 'save-input', class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
-      placeholder: t('save-placeholder') });
+      placeholder: t('save-placeholder'), 'aria-invalid': bad ? 'true' : null, 'aria-describedby': bad ? 'save-note' : null });
     input.value = tree.saveTyped || '';
     input.addEventListener('input', function () { tree.saveTyped = input.value; });
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); loadCode(input.value); } });
@@ -7944,7 +8002,7 @@
   function ownReset() { var O = ownState(); O.text = null; O.error = false; O.note = ''; O.stage = 'enter'; O.source = null; O.confirmed = null; }
   function renderOwnBox(body) {
     var O = ownState(), confirming = O.stage === 'confirm';
-    var box = h('div', { class: 'custom own', id: 'own-box', 'data-stage': confirming ? 'confirm' : 'enter' });
+    var box = h('div', { class: 'custom own', id: 'own-box', role: 'tabpanel', 'aria-labelledby': 'tab-custom', 'data-stage': confirming ? 'confirm' : 'enter' });
     box.appendChild(h('label', { class: 'own-label', id: 'own-label', for: 'custom-problem', text: confirming ? t('own-confirm') : t('own-label') }));
     // confirming: how the engine read the problem (the instruction word, x², ...), under "Is this your problem?"
     var read = null;
@@ -9182,7 +9240,7 @@
     if (tree.x || !treeReady()) return tree.x;
     var start = tree.start || null;
     tree.start = null;
-    tree.x = TE.mount(document, null, { mode: 'student', root: $('tree-explorer'), model: treeModel(), lang: lang, t: t, start: start,
+    tree.x = TE.mount(document, null, { mode: 'student', root: $('tree-explorer'), escapeRoot: $('view-tree'), model: treeModel(), lang: lang, t: t, start: start,
       states: treeStates, details: renderTreeDetails, decorate: treeDecorate, markers: treeMarkers,
       onShow: function () { if (tree.view !== 'tree') showView('tree', false, true); },
       onSelect: function (id) { tree.selected = id; },
@@ -9298,7 +9356,13 @@
     // the skill's description: its math words can be tapped ("range" is the data meaning for a statistics skill)
     if (sk.studentDescription) el.appendChild(glMark(h('p', { class: 'tree-desc', id: 'tree-desc', text: skillDescription(sk) }), glReady() && GL.dataSkill(sk)));
     var list = function (title, ids, none) { return h('div', null, h('h4', { text: title }), ids.length ? goList(ids) : h('p', { text: none })); };
-    el.appendChild(h('div', { class: 'tree-details__lists' }, list(t('tree-needs'), n.prerequisites, t('tree-needs-none')), list(t('tree-opens'), n.needs, t('tree-opens-none'))));
+    // a locked skill's status box already lists the prerequisites still to do: "Needs first" names each skill once
+    // (the done ones here, and a line pointing up at the others), so a screen reader never hears a button twice
+    var above = v && v.status === 'locked' && !v.unlocked && v.missing && v.missing.length ? v.missing : [];
+    var doneNeeds = n.prerequisites.filter(function (id) { return above.indexOf(id) < 0; });
+    var needs = above.length ? h('div', null, h('h4', { text: t('tree-needs') }), doneNeeds.length ? goList(doneNeeds) : null,
+      h('p', { class: 'tree-needs-above', text: t('tree-needs-above') })) : list(t('tree-needs'), n.prerequisites, t('tree-needs-none'));
+    el.appendChild(h('div', { class: 'tree-details__lists' }, needs, list(t('tree-opens'), n.needs, t('tree-opens-none'))));
     cameUpBox(el, n.id);
     whichTreeBox(el, n.id);
     findTreeBox(el, n.id);   // "Find the mistake" (six improvements, Part 1, item 3)

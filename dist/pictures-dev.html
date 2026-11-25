@@ -18,7 +18,7 @@
   --margin-rule: #eba3a3;
   --ink: #17202c;
   --ink-2: #4c5868;
-  --ink-3: #727e8e;
+  --ink-3: #5f6b7c;   /* 5.4:1 on --sheet, 4.8:1 on --desk, 4.6:1 on --pen-soft: small words need 4.5:1 */
   --pen: #2445c4;
   --pen-ink: #ffffff;
   --pen-soft: #e7edfd;
@@ -125,6 +125,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .problem-btn { text-align: left; border: 1px solid var(--rule); background: var(--sheet); border-radius: var(--radius); padding: .65rem .8rem; cursor: pointer; min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .problem-btn:hover { border-color: var(--ink-3); }
 .problem-btn[aria-pressed="true"] { border-color: var(--pen); background: var(--pen-soft); box-shadow: inset 0 0 0 1px var(--pen); }
+.problem-btn__skill { display: block; margin-top: .2rem; font-size: .85em; color: var(--ink-2); }
 .custom { display: flex; flex-direction: column; gap: .5rem; }
 .custom-row { display: flex; gap: .5rem; flex-wrap: wrap; }
 .custom-row input { flex: 1 1 14rem; min-width: 0; border: 1px solid var(--rule); border-radius: var(--radius); padding: .6rem .75rem; background: var(--sheet); font-size: 1.05rem; }
@@ -180,7 +181,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 /* section 1: the look-again mark (the line as typed, the part that went wrong under a wavy line) */
 .look-line { grid-column: 2 / 4; padding: 0 .75rem .35rem; font-size: 1.05rem; font-variant-numeric: tabular-nums; color: var(--ink-2); overflow-wrap: anywhere; white-space: pre-wrap; }
 .look-mark { background: var(--mark-soft); color: var(--ink); border-radius: 3px; padding: 0 .12em; text-decoration: underline wavy var(--warn); text-decoration-thickness: 2px; text-underline-offset: .22em; text-decoration-skip-ink: none; }
-.look-mark::before { content: '▸'; color: var(--warn); font-size: .8em; margin-right: .1em; }
+.look-mark::before { content: '▸'; content: '▸' / ''; color: var(--warn); font-size: .8em; margin-right: .1em; }
 .row.is-after { box-shadow: inset 4px 0 0 var(--rule); }
 .row.is-after .mark { color: var(--ink-3); }
 .row.is-after .row-note { font-family: var(--font-hand); font-size: 1.2rem; color: var(--ink-3); line-height: 1.1; }
@@ -313,6 +314,15 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .teacher-link { align-self: flex-start; color: var(--pen); font-weight: 700; text-underline-offset: .2em; }
 .teacher-toggle { display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; color: var(--ink); cursor: pointer; align-self: flex-start; }
 .teacher-toggle input { width: 1.1rem; height: 1.1rem; accent-color: var(--pen); }
+/* touch screens: every tap target is at least 44 px (rule 6). The topic pills, the math keys under the sheet, the
+   language button, the quiet sheet buttons, the footer's summaries, the teacher-view switch and the row's delete button
+   were 23 to 42 px tall; a mouse keeps the smaller look. */
+@media (pointer: coarse) {
+  .tab, .lang-btn, .btn, .teacher-toggle { min-height: 44px; }
+  .key { height: auto; min-height: 44px; min-width: 44px; }
+  .foot summary { min-height: 44px; box-sizing: border-box; padding: .6rem 0; }
+  .row-del { width: 2.75rem; height: 2.75rem; }
+}
 .teacher { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 1rem; display: flex; flex-direction: column; gap: .75rem; }
 .teacher h3 { font-size: 1.05rem; }
 .table-wrap { overflow-x: auto; }
@@ -886,6 +896,8 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 @media (max-width: 999.98px) {
   #view-tree:has(.te-body.has-panel) { padding-bottom: 56vh; }
   .te-student .te-body.has-panel { padding-bottom: 0; }
+  /* and a control reached by Tab after the drawer is scrolled to above the sheet, never under it */
+  html:has(#view-tree:not([hidden]) .te-body.has-panel) { scroll-padding-bottom: 56vh; }
 }
 /* "My own problem" (Part B): the box (typed, or a photo read by the AI coach and confirmed), the three forms the
    checker reads, and the button on the tree tab */
@@ -1020,7 +1032,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .rv-btn { min-height: 44px; display: inline-flex; align-items: center; gap: .4rem; text-align: left; align-self: flex-start; }
 .rv-btn__icon { font-weight: 700; min-width: 1.1em; text-align: center; }
 .rv-note { font-weight: 600; color: var(--ink); }
-/* the small notes sit on the tinted box: the page's grey for notes (--ink-3) is 3.5:1 there, so they take --ink-2 (6:1) */
+/* the small notes sit on the tinted box: the page's grey for notes (--ink-3) was 3.5:1 there before it was darkened; they keep --ink-2 (6:1) */
 .rv .field-note:not(.rv-note), .ss .field-note:not(.rv-note) { color: var(--ink-2); }
 .rv-verdict[data-ok="true"] .rv-verdict__icon, .rv-done-right > span:first-child { color: var(--ok); }
 .rv-xp { font-weight: 700; }
@@ -14696,6 +14708,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'qc-can': 'I can do this', 'qc-not-sure': 'Not sure', 'qc-new': 'New to me',
     'qc-back': 'Go back', 'qc-stop': 'Stop for now',
     'qc-turn': 'Your turn',
+    'qc-turn-again': 'Your turn: one more',
     'qc-anyway': 'Want to try one anyway?',
     'qc-yes': 'Yes', 'qc-skip': 'Skip',
     'qc-end': 'Got it. We\u2019ll work on this one together.',
@@ -14861,6 +14874,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'tree-bonus': 'Bonus', 'tree-bonus-note': 'A bonus skill. It goes past the Algebra 1 Regents.',
     'tree-pick': 'Pick a skill to see what it needs first and what it opens up.',
     'tree-needs': 'Needs first', 'tree-opens': 'Opens up',
+    'tree-needs-above': 'The skills still to do are listed above.',
     'tree-needs-none': 'Nothing. This is a starting skill.', 'tree-opens-none': 'Nothing more. This is a top skill.',
     'tree-go-aria': 'Go to {name} in the tree',
     // the tree tab as a world map and a climb per region (src/tree-explorer.js student mode, Algebra 1 plan Part A)
@@ -14927,7 +14941,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'stop': 'Stop', 'still-stuck': 'I’m still stuck', 'show-example': 'Show me a similar example', 'ladder': 'Hint {n} of 5',
     'explain-from-line': 'Line {n}', 'explain-from-problem': 'The problem', 'explain-to': '{from} → line {n}',
     'explain-aria': 'Step to explain', 'explain-placeholder': 'I did this because…', 'explain-label': 'Explain one step in your own words',
-    'explain-note': 'Saying why a step works helps you remember it later.', 'explain-busy': 'Reading your reason…', 'explain-check': 'Check my reason',
+    'explain-note': 'Saying why a step works helps you remember it later.', 'explain-busy': 'Reading your reason…', 'explain-check': 'Check my explanation',
     'next-problem': 'Try another problem', 'fb-good': 'Nice reasoning. ', 'fb-partly': 'Almost there. ', 'fb-not': 'Not quite yet. ',
     'explain-offline': 'Write your reason, then compare it with your class notes.', 'explain-empty': 'Write a sentence first.',
     'ready-t': 'Ready when you are', 'ready-b': 'Write one step per line, then press Check my work. The checker looks at each step in order.',
@@ -16033,6 +16047,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'qc-can': 'Sé hacerlo', 'qc-not-sure': 'No sé bien', 'qc-new': 'Es nuevo para mí',
     'qc-back': 'Volver atrás', 'qc-stop': 'Parar por ahora',
     'qc-turn': 'Tu turno',
+    'qc-turn-again': 'Tu turno: una más',
     'qc-anyway': '¿Quieres intentar una de todos modos?',
     'qc-yes': 'Sí', 'qc-skip': 'Saltar',
     'qc-end': 'Entendido. Vamos a practicar esta juntos.',
@@ -16193,6 +16208,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'tree-bonus': 'Extra', 'tree-bonus-note': 'Una habilidad extra. Va más allá del Regents de Álgebra 1.',
     'tree-pick': 'Elige una habilidad para ver qué necesita antes y qué abre.',
     'tree-needs': 'Necesita antes', 'tree-opens': 'Abre',
+    'tree-needs-above': 'Las habilidades que faltan están arriba.',
     'tree-needs-none': 'Nada. Es una habilidad de inicio.', 'tree-opens-none': 'Nada más. Ninguna habilidad sigue a esta.',
     'tree-go-aria': 'Ir a {name} en el árbol',
     'tx-bar-aria': 'Busca una habilidad', 'tx-panel-aria': 'Sobre esta habilidad',
@@ -16257,7 +16273,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'stop': 'Parar', 'still-stuck': 'Todavía no lo entiendo', 'show-example': 'Muéstrame un ejemplo parecido', 'ladder': 'Pista {n} de 5',
     'explain-from-line': 'Línea {n}', 'explain-from-problem': 'El problema', 'explain-to': '{from} → línea {n}',
     'explain-aria': 'Paso para explicar', 'explain-placeholder': 'Hice esto porque…', 'explain-label': 'Explica un paso con tus propias palabras',
-    'explain-note': 'Decir por qué funciona un paso te ayuda a recordarlo más tarde.', 'explain-busy': 'Leyendo tu razón…', 'explain-check': 'Revisar mi razón',
+    'explain-note': 'Decir por qué funciona un paso te ayuda a recordarlo más tarde.', 'explain-busy': 'Leyendo tu razón…', 'explain-check': 'Revisar mi explicación',
     'next-problem': 'Probar otro problema', 'fb-good': 'Buen razonamiento. ', 'fb-partly': 'Casi. ', 'fb-not': 'Todavía no. ',
     'explain-offline': 'Escribe tu razón y compárala con tus apuntes de clase.', 'explain-empty': 'Primero escribe una oración.',
     'ready-t': 'Listo cuando tú quieras', 'ready-b': 'Escribe un paso por línea y presiona Revisar mi trabajo. El revisor mira cada paso en orden.',
