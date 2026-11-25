@@ -27,6 +27,33 @@
   // the phone keyboard (src/steps-config.js)
   var NX = window.StepCheckSteps, NXC = window.StepCheckStepsConfig;
 
+  // ---------------------------------------------------------------- text size
+  // The three text sizes (default, large, extra large: data-text on <html>, src/style.css) scale the root font size, and
+  // everything sized in rem follows. A picture's labels are in the picture's own units, so a picture is laid out for its
+  // box's width divided by that scale (picRoom) and drawn that much bigger (picZoom, on every P.draw and V.draw): its
+  // labels grow with the text and keep their places, and it still fits its box. At the default size both do nothing.
+  function textScale() {
+    var px = 16;
+    try { px = parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16; } catch (e) { px = 16; }
+    return px > 16 ? Math.min(px / 16, 2) : 1;
+  }
+  function picRoom(px) { var s = textScale(); return s === 1 ? px : Math.floor(px / s); }
+  function picZoom(node) {
+    var s = textScale(), svg = null;
+    if (s === 1 || !node) return node;
+    svg = String(node.tagName || '').toLowerCase() === 'svg' ? node : (node.querySelector ? node.querySelector('svg') : null);
+    if (svg) ['width', 'height'].forEach(function (a) { var v = Number(svg.getAttribute(a)); if (v > 0) svg.setAttribute(a, String(Math.round(v * s * 100) / 100)); });
+    return node;
+  }
+  function zoomedDraw(mod) {
+    if (!mod || typeof mod.draw !== 'function') return mod;
+    var z = Object.create(mod);
+    z.draw = function () { return picZoom(mod.draw.apply(mod, arguments)); };
+    return z;
+  }
+  P = zoomedDraw(P);
+  V = zoomedDraw(V);
+
   // ---------------------------------------------------------------- language
   // English or Spanish. Chosen from ?lang=es, else the browser's language; the switch button changes it
   // for this visit only (nothing is stored). All student-facing words come from src/strings.js.
@@ -2678,7 +2705,7 @@
   // the width a picture is drawn at: the box's (it is in the page already), or half of it for the demo's two
   // pictures side by side when that leaves room for a picture
   function pmWidth(box, half) {
-    var w = Math.floor(box.clientWidth || PC.width), hw = Math.floor((w - 16) / 2);
+    var w = picRoom(Math.floor(box.clientWidth || PC.width)), hw = Math.floor((w - 16) / 2);
     if (half && hw >= PC.minWidth) w = hw;
     return Math.max(PC.minWidth, w);
   }
@@ -3275,7 +3302,7 @@
   function explorePicture(box, v) {
     var pic = v.picture;
     if (!pic || !pic.model || !pic.line) { box.hidden = true; X.pic = { key: '', frame: null, scene: null, T: null, targets: [], width: 0 }; return; }
-    var width = Math.max(PC.minWidth, Math.floor(box.clientWidth || PC.width));
+    var width = Math.max(PC.minWidth, picRoom(Math.floor(box.clientWidth || PC.width)));
     var key = [pic.model, pic.line, JSON.stringify(pic.opts || {}), width, lang].join('|');
     if (key !== X.pic.key) {
       var T2 = S.terms(pic.line), opts = { width: width }, k;
@@ -3322,7 +3349,7 @@
   // a picture next to the main one (the number line for a quick "a − b" check): it only shows, so it is a plain
   // <svg role="img"> with its words as the label
   function exploreAside(content, picBox) {
-    var a = X.aside, T2 = S.terms(a.line), opts = { width: Math.max(PC.minWidth, Math.floor(picBox.clientWidth || PC.width)) }, k;
+    var a = X.aside, T2 = S.terms(a.line), opts = { width: Math.max(PC.minWidth, picRoom(Math.floor(picBox.clientWidth || PC.width))) }, k;
     for (k in a.opts) if (Object.prototype.hasOwnProperty.call(a.opts, k)) opts[k] = a.opts[k];
     var sc = T2.ok && typeof P[a.model] === 'function' ? P[a.model](T2, opts) : null;
     if (sc && sc.ok) {
@@ -7914,7 +7941,7 @@
     try { P = text ? S.analyzeProblem(text) : null; } catch (e) { P = null; }
     var r = state.result, done = !!(P && P.ok && r && r.ok && !state.stale && r.state === 'complete' && r.problem && r.problem.raw === P.raw);
     if (P && P.ok && P.kind === 'data' && P.data.plot) {
-      var room = Math.floor(Math.min((el.parentNode && el.parentNode.clientWidth) || PC.width, PC.dataPlot.maxWidth)) - 4;
+      var room = Math.floor(Math.min(picRoom((el.parentNode && el.parentNode.clientWidth) || PC.width), PC.dataPlot.maxWidth)) - 4;
       try { sc = V.dataScene(P, { width: Math.max(room, PC.dataPlot.minWidth), done: done }); } catch (e2) { sc = null; }
     }
     var key = sc && sc.ok ? [lang, P.raw, sc.model, sc.later || '', sc.width].join('|') : '';
@@ -8090,7 +8117,7 @@
   }
   function gdNum(v) { return String(Math.round(v * 100) / 100).replace('-', '−'); }
   function gdPt(G, p) { return G.F.dim === 1 ? gdNum(p.x) : '(' + gdNum(p.x) + ', ' + gdNum(p.y) + ')'; }
-  function gdWidth() { var el = $('lines'); return Math.floor((el && el.clientWidth) || PC.width); }
+  function gdWidth() { var el = $('lines'); return picRoom(Math.floor((el && el.clientWidth) || PC.width)); }
   // a picture shows only when none of its words, with the student's and the problem's own pieces taken out, gives the
   // answer away (the same guard as vzSafe)
   function gdSafe(sc, Pr, lo) {
@@ -8109,7 +8136,7 @@
     try { P = S.analyzeProblem(text); } catch (e) { P = null; }
     if (!(P && P.ok && P.kind === 'graph' && P.graph && P.graph.draw)) return null;
     if (lang === 'es') { shown = textEs || text; if (!textEs && EXM && EXM.esProblem) { try { shown = EXM.esProblem(text) || text; } catch (e) { shown = text; } } }
-    w = Math.min(gdWidth(), Math.floor((host && host.clientWidth) || PC.width));
+    w = Math.min(gdWidth(), picRoom(Math.floor((host && host.clientWidth) || PC.width)));
     try { list = V.givenScenes(P, { width: Math.max(200, w), words: gdWords(shown) }).filter(function (sc) { return gdSafe(sc, P, null); }); } catch (e) { list = []; }
     var figs = h('div', { class: 'gd-given-figs diag-graph' });
     list.forEach(function (sc) {

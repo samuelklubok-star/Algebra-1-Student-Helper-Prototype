@@ -388,7 +388,7 @@ function markdown(T) {
     'comes with its strong border, the region\'s name and its icon.\n');
   parts.push(table(['Theme', 'Set', 'Needs', 'Typical', 'Protanopia', 'Deuteranopia', 'Tritanopia'], dRows));
   const tk = (keys) => table(['Token', 'Value'], keys.map((k) => ['`--' + k + '`', '`' + L[k] + '`']));
-  parts.push('\n### Type, space, shape and motion tokens\n\n' + tk(['font-heading', 'font-body', 'font-math', 'font-hand', 'step--1', 'step-0', 'step-1', 'step-2', 'step-3', 'step-4',
+  parts.push('\n### Type, space, shape and motion tokens\n\n' + tk(['font-heading', 'font-body', 'font-math', 'step--1', 'step-0', 'step-1', 'step-2', 'step-3', 'step-4',
     'space-1', 'space-2', 'space-3', 'space-4', 'space-5', 'space-6', 'space-7', 'space-8', 'radius-sm', 'radius', 'radius-pill', 'shadow-1', 'shadow-2', 'dur-quick', 'dur-solve', 'dur-skill', 'ease-out']) +
     '\n\nDark shadows: `--shadow-1` `' + D['shadow-1'] + '`, `--shadow-2` `' + D['shadow-2'] + '`. Under `prefers-reduced-motion: reduce` every `--dur-*` is `0ms`.');
   return parts.join('\n');

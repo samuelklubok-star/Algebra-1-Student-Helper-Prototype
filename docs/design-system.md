@@ -250,10 +250,9 @@ The closest two colors of each set (CIEDE2000; about 2 is a just-noticeable diff
 
 | Token | Value |
 |---|---|
-| `--font-heading` | `'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif` |
+| `--font-heading` | `'Nunito', ui-rounded, 'SF Pro Rounded', 'Segoe UI', system-ui, sans-serif` |
 | `--font-body` | `'Lexend', Verdana, 'Segoe UI', system-ui, sans-serif` |
-| `--font-math` | `'Lexend', Verdana, 'Segoe UI', system-ui, sans-serif` |
-| `--font-hand` | `'Caveat', 'Segoe Print', 'Comic Sans MS', cursive` |
+| `--font-math` | `'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', Verdana, 'Segoe UI', system-ui, sans-serif` |
 | `--step--1` | `.875rem` |
 | `--step-0` | `1rem` |
 | `--step-1` | `1.2rem` |
@@ -283,14 +282,86 @@ Dark shadows: `--shadow-1` `0 1px 2px rgba(8, 4, 0, .35), 0 4px 14px rgba(8, 4, 
 
 ## Type
 
-- **Faces.** `--font-heading` (rounded, friendly headings) and `--font-body` (a very readable body face) plus
-  `--font-math` for problem lines and `--font-hand` for the handwritten touches. In step 1 they point at today's faces
-  (Bricolage Grotesque, Lexend, Caveat, with system fallbacks); step 2 brings the new faces through the existing Google
-  Fonts `<link>` in `src/shell.html`, with `ui-rounded` and system fallbacks. No font files.
-- **Scale** (ratio about 1.2, in rem so it follows the text-size setting): `--step--1` small notes and tags, `--step-0`
-  body, `--step-1` card titles, `--step-2` section headings, `--step-3` the page title on a phone, `--step-4` the page title
-  on a wide screen. Body line height 1.5; headings 1.1 to 1.25. Never smaller than `--step--1` for words a student reads.
-- **Numbers** use `font-variant-numeric: tabular-nums` wherever lines of math line up.
+### Faces
+
+All three come through the one Google Fonts `<link>` in `src/shell.html` (`display=swap`, only the weights used); the
+teacher page, the skill tree explorer and the pictures dev page get a copy of that line from `build.js` (their
+`<!--@@FONTS@@-->` line), so every page asks for the same faces. No font files: when Google Fonts can't be reached, each
+face falls back to faces already on the device.
+
+| Token | Face and weights | Fallbacks | Used for |
+|---|---|---|---|
+| `--font-heading` | Nunito 700, 800 | `ui-rounded`, `'SF Pro Rounded'`, `'Segoe UI'`, `system-ui`, `sans-serif` | `h1`-`h3` (700; the page title 800), the coach's label, card and section titles |
+| `--font-body` | Lexend 400, 600, 700 | `Verdana`, `'Segoe UI'`, `system-ui`, `sans-serif` | every word: instructions, hints, buttons, stories, notes |
+| `--font-math` | Atkinson Hyperlegible Next 400, 500, 600, 700 | `'Atkinson Hyperlegible'`, `Verdana`, `'Segoe UI'`, `system-ui`, `sans-serif` | math: the problem, the student's lines, the math keys, worked examples' lines, the check-up's problem and answer, Regents choices and the reference sheet, glossary examples, review and path lines, the line numbers of "Find the mistake" |
+
+- **Why Nunito.** Rounded terminals make it friendly; its proportions and weights are those of a plain sans, so a heading
+  in it reads as grown-up, not as a children's book. 700 for headings, 800 for the page title and the coach's label.
+- **Why Atkinson Hyperlegible Next for math.** It was drawn (by the Braille Institute) so that look-alike characters
+  can't be mixed up: `1`, `l` and `I` all differ (a flag and a foot on the 1, a tail on the l, bars on the I) and the
+  zero is slashed by default, so `0` and `O` differ too. Its digits have a tabular form (`tnum`: every digit the same
+  width, measured), so lines of math line up. It is proportional, not monospaced: a monospaced face makes
+  `2(x + 3) − 4(x − 1) = 14` about a third wider, which a 320 px phone at extra large text can't afford. Lexend, the
+  body face, has no tabular digits at all (measured: `tnum` changes nothing), which is why math moved off it.
+  `.problem-btn` and the other math rules set `font-variant-numeric: tabular-nums slashed-zero` (slashed-zero is for a
+  fallback face that has the feature; Atkinson's zero is slashed already). The words around the math (a story, a tag,
+  a skill name, the "More keys" toggle) stay in `--font-body`.
+- **Fallbacks.** Headings: `ui-rounded` is SF Pro Rounded on Apple devices, then Segoe UI on Windows, the system face
+  elsewhere. Math: Verdana (Windows and macOS) keeps the hyperlegible traits that matter here (a serifed `I`, a 1 with a
+  foot, a narrow 0) and has tabular digits; then Segoe UI and the system face.
+- **No handwriting face.** Caveat is gone. Its x-height is 0.37 em against Lexend's 0.53 em (measured in the browser), so
+  the margin notes at 1.2 to 1.3 rem read like Lexend at 0.84 to 0.91 rem: below the about-1.1 rem we want for words a
+  student has to read, and a thin pen stroke in `--ink-3` on top. It would need about 1.6 rem to get there, louder than
+  the line it is about. So the notes on a flagged line ("look again") and on the lines after it are `--font-body` in
+  italic at `--step-0` (600 and `--warn` on a flagged line, 400 and `--ink-3` after it; both clear 4.5:1 on the row's
+  tint, see the tables). Lexend has no italic on Google Fonts, so the browser slants it: no extra file. The coach's
+  label is `--font-heading` 800 at `--step-1` in `--pen`; the line numbers of "Find the mistake" are `--font-math` 700.
+
+### Glyph check
+
+Every math sign the app shows: − × ÷ √ ² ³ ¹ ⁴ ⁵ ⁰ ⁿ ₁ ₂ ≤ ≥ ± ∓ ≠ ≈ · ⋅ π σ ° ½ ¼ ¾ ⅓ ⅔ ∞ → ∅ ℝ ∈ ∪ ⁄ ∕ (read from the
+source and data files; a power is usually a raised `<sup>`, not a superscript character).
+
+- **What the web faces cover.** Google Fonts serves Atkinson Hyperlegible Next (and Lexend and Nunito) as a `latin` and
+  a `latin-ext` subset, each with a `unicode-range`; no math or symbols subset exists for any of the three. Loaded in a
+  probe browser from the files Google serves, the math face draws: − × ÷ ² ³ ¹ ± · ° ½ ¼ ¾ ⁄ ∕ (and all of ASCII). The
+  rest (√ ≤ ≥ ≠ ≈ ∓ ⋅ π σ ⁰ ⁴ ⁵ ⁿ ₁ ₂ ⅓ ⅔ ∞ → ∅ ℝ ∈ ∪) is outside those ranges, so the browser always takes it from
+  the next face in the chain that has it, even when the web face loads. Lexend and Nunito cover exactly the same set.
+- **What the fallbacks cover.** Verdana and Segoe UI have ≤ ≥ ≠ ≈ √ ∞ π and the arrows; the system face covers the
+  rest. In the test browser (Linux, Google Fonts out of reach, so the whole chain falls back) every sign above is drawn
+  by a real font: Inter (the system face there) for most, DejaVu Sans for ∓ ⋅ ℝ ∈ ∪, Liberation Sans for ∕. The
+  `look-sizes` browser checks (`E2E_ONLY=look-sizes node test/e2e.js`) assert this for every sign, by the font Chromium
+  reports for each one and by its pixels against the empty box (tofu); they print the font used for each.
+
+### Scale
+
+Ratio about 1.2, in rem so it follows the text size: `--step--1` small notes and tags, `--step-0` body, `--step-1` card
+titles, `--step-2` section headings, `--step-3` the page title on a phone, `--step-4` the page title on a wide screen.
+Body line height 1.5; headings 1.1 to 1.25. Never smaller than `--step--1` for words a student reads.
+
+### Text sizes
+
+Three sizes, set by `data-text` on `<html>` (the display panel, step 5, sets it for the visit only; nothing is stored):
+
+| Size | Attribute | Root font size | 1 rem (browser default 16 px) |
+|---|---|---|---|
+| Default | none | 100% (the browser's own size, so a reader's browser setting still counts) | 16 px |
+| Large | `data-text="large"` | 118.75% | 19 px |
+| Extra large | `data-text="xl"` | 137.5% | 22 px |
+
+- Everything a student reads is sized in rem (or em), so the whole page scales: text, buttons, the math keys, the work
+  grid, the skill tree, the check-up. `test/tokens.js` fails on a px font size in `src/style.css`, `src/teacher.css` or
+  `src/tree-explorer.css`. Borders, hairlines, the 16 px page gutter and the 44 px touch-target minimums stay in px.
+- Grids whose columns have a rem minimum use `minmax(min(16rem, 100%), 1fr)`, so a column never gets wider than its box.
+- **Pictures.** SVG labels are in the picture's own units (px in `src/pictures.css`, the skill tree's mini map), laid out
+  with the shapes around them. So the page scales the whole picture instead: it lays a picture out for its box's width
+  divided by the text scale (`picRoom` in `src/app.js`) and draws it that much bigger (`picZoom`, on every
+  `StepCheckPictures.draw` and `StepCheckVisuals.draw`). The labels grow with the text and keep their places, and the
+  picture still fits its box (`max-width: 100%`). A picture already shrunk to fit a narrow phone stays that size.
+- Checked in the browser (`look-sizes`): the root font size is 16, 19 and 22 px; with each size there is no sideways page
+  scroll at 320 px (default and large) and 360 px (extra large) on the Practice tab (a flagged line, the coach box open,
+  a long line typed), the skill tree (the world map and a region), the check-up card and its question, Today's session
+  and Regents practice; on a wide screen a picture in the coach box is drawn bigger with each size.
 
 ## Space
 

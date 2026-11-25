@@ -90,12 +90,21 @@ const parts = { '/*@@CSS@@*/': src('style.css'), '/*@@PICTURES_CSS@@*/': src('pi
   '/*@@START@@*/': 'StepCheckBoot.start();' };
 modules.forEach((m, i) => { parts['/*@@' + m.slot + '@@*/'] = 'StepCheckBoot.add(' + JSON.stringify(m.name) + ', (function () {\n' + stripped[i + 1].code + '\n}));'; });
 html = fill(html, parts);
-const teacher = fill(src('teacher.html'), { '/*@@CSS@@*/': src('style.css'), '/*@@TEACHER_CSS@@*/': src('teacher.css'), '/*@@PROBLEMS@@*/': src('problems.js'), '/*@@TEACHER@@*/': src('teacher.js') });
+// The one Google Fonts <link> (with its two preconnects) lives in src/shell.html; the other pages get a copy of it in
+// place of their <!--@@FONTS@@--> line, so every page asks for the same faces and weights.
+const fontsTag = (src('shell.html').match(/<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>\n<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?[^"]+">/) || [])[0];
+if (!fontsTag) throw new Error('the Google Fonts <link> lines were not found in shell.html');
+const withFonts = (f) => {
+  const t = src(f);
+  if (t.split('<!--@@FONTS@@-->').length !== 2) throw new Error('placeholder <!--@@FONTS@@--> missing (or twice) in src/' + f);
+  return t.replace('<!--@@FONTS@@-->', () => fontsTag);
+};
+const teacher = fill(withFonts('teacher.html'), { '/*@@CSS@@*/': src('style.css'), '/*@@TEACHER_CSS@@*/': src('teacher.css'), '/*@@PROBLEMS@@*/': src('problems.js'), '/*@@TEACHER@@*/': src('teacher.js') });
 
 // The dev page: the math.js line from shell.html, then the same engine and strings as the student page plus the pictures.
 const mathjsTag = (src('shell.html').match(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/mathjs@[0-9.]+\/lib\/browser\/math\.js"><\/script>/) || [])[0];
 if (!mathjsTag) throw new Error('math.js <script> line not found in shell.html');
-const devTemplate = src('pictures-dev.html');
+const devTemplate = withFonts('pictures-dev.html');
 if (!devTemplate.includes('<!--@@MATHJS@@-->')) throw new Error('placeholder <!--@@MATHJS@@--> missing');
 const dev = fill(devTemplate.replace('<!--@@MATHJS@@-->', () => mathjsTag), { '/*@@CSS@@*/': src('style.css'), '/*@@PICTURES_CSS@@*/': src('pictures.css'),
   '/*@@ENGINE@@*/': src('engine.js'), '/*@@STRINGS@@*/': src('strings.js'), '/*@@PICTURES_CONFIG@@*/': src('pictures-config.js'),
@@ -106,7 +115,7 @@ const dev = fill(devTemplate.replace('<!--@@MATHJS@@-->', () => mathjsTag), { '/
 // src/progress.js, src/game.js) for the student preview, the explorer's config and the explorer.
 const explorerData = '(function (root) { root.StepCheckTreeExplorerData = ' + JSON.stringify(require('./scripts/tree-explorer-data.js').build(), null, 0) +
   '; }(typeof self !== \'undefined\' ? self : this));';
-const explorer = fill(src('tree-explorer.html'), { '/*@@CSS@@*/': src('style.css'), '/*@@EXPLORER_CSS@@*/': src('tree-explorer.css'),
+const explorer = fill(withFonts('tree-explorer.html'), { '/*@@CSS@@*/': src('style.css'), '/*@@EXPLORER_CSS@@*/': src('tree-explorer.css'),
   '/*@@TREE_CONFIG@@*/': src('tree-config.js'), '/*@@PROGRESS@@*/': src('progress.js'), '/*@@GAME@@*/': src('game.js'),
   '/*@@EXPLORER_CONFIG@@*/': src('tree-explorer-config.js'), '/*@@DATA@@*/': explorerData, '/*@@EXPLORER@@*/': src('tree-explorer.js') });
 

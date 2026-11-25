@@ -30,7 +30,7 @@
 @media (prefers-reduced-motion: reduce) { .t-body { transition: none; } }
 
 /* stat tiles: label, then the value in the body sans with proportional figures */
-.t-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: .75rem; }
+.t-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10.5rem, 100%), 1fr)); gap: .75rem; }
 .t-tile { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; box-shadow: var(--shadow); padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
 .t-tile__label { font-size: .9rem; color: var(--ink-2); }
 .t-tile__value { font-family: var(--font-body); font-weight: 600; font-size: 2.2rem; line-height: 1.15; color: var(--ink); }

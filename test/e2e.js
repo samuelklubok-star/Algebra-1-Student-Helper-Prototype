@@ -28,13 +28,13 @@ const page_html = '<!doctype html><html><head><meta charset="utf-8"><meta name="
 const devHtml = fs.readFileSync(path.join(ROOT, 'dist', 'pictures-dev.html'), 'utf8');
 const MATHJS = path.join(ROOT, 'node_modules/mathjs/lib/browser/math.js');
 const FONT_DIR = path.join(ROOT, 'node_modules/@fontsource');
+// The web faces the page asks Google Fonts for, served from local files where a copy is installed (Lexend, from
+// @fontsource); the heading face (Nunito) and the math face (Atkinson Hyperlegible Next) have none here, so they fall back
+// to the device's faces, as on a device that cannot reach Google Fonts (the look-sizes checks test that fallback).
 const fontCss = [
   ['Lexend', 400, 'normal', 'lexend/files/lexend-latin-400-normal.woff2'],
   ['Lexend', 600, 'normal', 'lexend/files/lexend-latin-600-normal.woff2'],
-  ['Lexend', 700, 'normal', 'lexend/files/lexend-latin-700-normal.woff2'],
-  ['Bricolage Grotesque', 500, 'normal', 'bricolage-grotesque/files/bricolage-grotesque-latin-500-normal.woff2'],
-  ['Bricolage Grotesque', 700, 'normal', 'bricolage-grotesque/files/bricolage-grotesque-latin-700-normal.woff2'],
-  ['Caveat', 600, 'normal', 'caveat/files/caveat-latin-600-normal.woff2']
+  ['Lexend', 700, 'normal', 'lexend/files/lexend-latin-700-normal.woff2']
 ].map(([fam, w, st, f]) => `@font-face{font-family:'${fam}';font-weight:${w};font-style:${st};font-display:swap;src:url(https://fonts.gstatic.com/local/${f}) format('woff2')}`).join('\n');
 
 const MOCK = `
@@ -11032,6 +11032,170 @@ async function finish() {
   process.exitCode = failed.length ? 1 : 0;
 }
 
+// ------------------------------------------------ The friendly look, step 2: the faces and the three text sizes
+// The faces: headings in --font-heading (Nunito), words in --font-body (Lexend), math in --font-math (Atkinson
+// Hyperlegible Next, digits lined up), no handwriting face. This browser cannot reach Google Fonts and the test serves
+// only Lexend, so the heading and math faces fall back to the device's faces here: every math sign the app shows must
+// still be drawn by a real font (no empty box). The text sizes: data-text="large" / "xl" on <html> scales the root
+// font size; with each size there is no sideways page scroll at 320 px (default and large) or 360 px (extra large) on
+// the Practice tab (a flagged sample, the coach box open), the skill tree (the world map, a region), the check-up card
+// and its question, Today's session and Regents practice; a picture in the coach box grows with the text and still fits.
+// E2E_ONLY=look-sizes runs these checks alone.
+async function lookSizesChecks(browser) {
+  const SCODE = require('../src/savecode.js');
+  const GLYPHS = '− × ÷ √ ² ³ ¹ ⁴ ⁵ ⁰ ⁿ ₁ ₂ ≤ ≥ ± ∓ ≠ ≈ · ⋅ π σ ° ½ ¼ ¾ ⅓ ⅔ ∞ → ∅ ℝ ∈ ∪ ⁄ ∕'.split(' ');
+  const SIZES = [['default', null, 320, 16], ['large', 'large', 320, 19], ['xl', 'xl', 360, 22]];
+  const day = (() => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); })();
+  const ALL = require('../data/skills.json').map((s) => s.id);
+  const code = SCODE.encode({ day: day, done: ALL.filter((id) => id !== 'lin-two-step'), fresh: Object.fromEntries(ALL.filter((id) => id !== 'lin-two-step').map((id) => [id, day])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
+  // data-text on <html> as soon as there is one (before the page's own scripts draw anything)
+  const sizeInit = (attr) => attr ? '(() => { const set = () => { if (document.documentElement) { document.documentElement.setAttribute("data-text", ' + JSON.stringify(attr) + '); return true; } return false; }; ' +
+    'if (!set()) new MutationObserver((m, o) => { if (set()) o.disconnect(); }).observe(document, { childList: true }); })();' : '';
+  const fits = (page) => page.evaluate(() => ({ sw: document.documentElement.scrollWidth, w: window.innerWidth,
+    wide: Array.from(document.querySelectorAll('body *')).filter((e) => e.getClientRects().length && !e.closest('.sr-only') && getComputedStyle(e).position !== 'fixed')
+      .filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > window.innerWidth + 1; }).slice(0, 3).map((e) => (e.id || e.className || e.tagName) + ':' + Math.round(e.getBoundingClientRect().right)) }));
+  const noSide = (v) => v.sw <= v.w;
+
+  // ---- 1. the faces, and every math sign drawn by a real font with the web faces out of reach
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const faces = await page.evaluate(() => {
+      const cs = (sel) => getComputedStyle(document.querySelector(sel)), root = getComputedStyle(document.documentElement);
+      return { heading: root.getPropertyValue('--font-heading'), body: root.getPropertyValue('--font-body'), math: root.getPropertyValue('--font-math'), hand: root.getPropertyValue('--font-hand'),
+        h1: cs('.masthead h1').fontFamily, problem: cs('#problem-line').fontFamily, line: cs('#line-0').fontFamily, bodyFace: cs('body').fontFamily, num: cs('#line-0').fontVariantNumeric,
+        note: document.querySelector('.row.is-wrong .row-note') ? { family: cs('.row.is-wrong .row-note').fontFamily, style: cs('.row.is-wrong .row-note').fontStyle, size: parseFloat(cs('.row.is-wrong .row-note').fontSize) } : null };
+    });
+    ok('look faces: headings in Nunito with rounded device faces after it, words in Lexend, math in Atkinson Hyperlegible Next with device faces after it; no handwriting face',
+      /^\s*'Nunito', ui-rounded, 'SF Pro Rounded'/.test(faces.heading) && /^\s*'Lexend'/.test(faces.body) && /^\s*'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', Verdana/.test(faces.math) && !faces.hand.trim() &&
+      /Nunito/.test(faces.h1) && /Atkinson Hyperlegible Next/.test(faces.problem) && /Atkinson Hyperlegible Next/.test(faces.line) && /Lexend/.test(faces.bodyFace) && !/Caveat|Bricolage/.test(JSON.stringify(faces)), JSON.stringify(faces));
+    ok('look faces: the student\'s lines line their digits up (tabular) with a zero told apart from O', /tabular-nums/.test(faces.num) && /slashed-zero/.test(faces.num), faces.num);
+    ok('look faces: the note on a flagged line is the body face in italic at body size (the handwriting face read too small)', !!faces.note && /Lexend/.test(faces.note.family) && faces.note.style === 'italic' && faces.note.size >= 16, JSON.stringify(faces.note));
+    const link = await page.evaluate(() => Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map((l) => l.href));
+    ok('look faces: one Google Fonts link with the three faces and only their weights (display=swap)', link.length === 1 && /family=Atkinson\+Hyperlegible\+Next:wght@400;500;600;700&family=Lexend:wght@400;600;700&family=Nunito:wght@700;800&display=swap$/.test(link[0]), link.join(' '));
+    // each sign in the math face's chain: the font that draws it (Chromium's own record) and its pixels against the empty box
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
+    await page.evaluate((g) => {
+      const box = document.createElement('div'); box.id = 'glyph-probe'; box.style.cssText = 'position:absolute;left:0;top:0;font-family:var(--font-math);font-size:32px';
+      g.concat(['\u{10FFFD}']).forEach((ch, i) => { const s = document.createElement('span'); s.id = 'gp-' + i; s.textContent = ch; box.appendChild(s); });
+      document.body.appendChild(box);
+    }, GLYPHS);
+    const { root } = await cdp.send('DOM.getDocument', { depth: -1 });
+    const used = {};
+    for (let i = 0; i < GLYPHS.length; i++) {
+      const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#gp-' + i });
+      const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
+      used[GLYPHS[i]] = fonts.map((f) => f.familyName).join('+');
+    }
+    const pix = await page.evaluate((g) => {
+      const fam = getComputedStyle(document.getElementById('glyph-probe')).fontFamily, c = document.createElement('canvas'); c.width = 64; c.height = 64;
+      const x = c.getContext('2d', { willReadFrequently: true });
+      const draw = (ch) => { x.clearRect(0, 0, 64, 64); x.font = '40px ' + fam; x.fillStyle = '#000'; x.textBaseline = 'middle'; x.fillText(ch, 8, 32); return Array.from(x.getImageData(0, 0, 64, 64).data).join(','); };
+      const tofu = draw('\u{10FFFD}');
+      return g.filter((ch) => draw(ch) === tofu || draw(ch) === draw(' '));
+    }, GLYPHS);
+    const none = GLYPHS.filter((ch) => !used[ch] || /last resort/i.test(used[ch]));
+    ok('look faces: every math sign the app shows (' + GLYPHS.join('') + ') is drawn by a real font of the math face\'s fallback chain, with no empty box', none.length === 0 && pix.length === 0,
+      'no font: ' + none.join('') + ' | boxes: ' + pix.join('') + ' | ' + JSON.stringify(used));
+    console.log('  look faces: the math signs with the web faces out of reach: ' + Object.entries(used).map(([g, f]) => g + ' ' + f).join(', '));
+    ok('look faces: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- 2. the three text sizes
+  const picSizes = {};
+  for (const [name, attr, width, rootPx] of SIZES) {
+    const tag = 'look sizes (' + name + ', ' + width + ' px): ';
+    // the Practice tab: the sample checked, line 1 flagged, the coach box open with a hint
+    {
+      const { page, ctx, errors } = await newPage(browser, { viewport: { width, height: 800 }, init: sizeInit(attr) });
+      const rp = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+      ok(tag + 'the root font size is ' + rootPx + ' px, and the body text follows it', Math.abs(rp - rootPx) < 0.1 && Math.abs(await page.evaluate(() => parseFloat(getComputedStyle(document.body).fontSize)) - rootPx) < 0.1, String(rp));
+      ok(tag + 'the problem line and a work line grow with it', await page.evaluate((r) => parseFloat(getComputedStyle(document.getElementById('problem-line')).fontSize) >= 1.15 * r && parseFloat(getComputedStyle(document.getElementById('line-0')).fontSize) >= 1.09 * r, rp));
+      await page.waitForSelector('.row.is-wrong');
+      await askHint(page);
+      let v = await fits(page);
+      ok(tag + 'Practice, line 1 flagged and the coach box open: no sideways scroll', noSide(v) && !!(await page.$('#feedback-body .coach')), JSON.stringify(v));
+      const pic = await page.evaluate(() => {
+        const s = document.querySelector('#feedback-body figure svg');
+        return s ? { right: s.getBoundingClientRect().right, w: window.innerWidth } : null;
+      });
+      ok(tag + 'the picture in the coach box fits on the screen', !!pic && pic.right <= pic.w, JSON.stringify(pic));
+      // the keys and a line typed long: still no sideways scroll
+      await page.fill('#line-0', '2(x + 3) − 4(x − 1) + 5 = 3(2x − 7) + 12 − 8x');
+      v = await fits(page);
+      ok(tag + 'Practice, a long line typed: no sideways scroll', noSide(v), JSON.stringify(v));
+      // the skill tree: the world map, then one region open
+      await page.click('#view-tab-tree');
+      await page.waitForSelector('#tree-explorer');
+      v = await fits(page);
+      ok(tag + 'the skill tree\'s world map: no sideways scroll', noSide(v), JSON.stringify(v));
+      await treeShow(page, 'lin-two-step');
+      v = await fits(page);
+      ok(tag + 'the skill tree with a region open: no sideways scroll', noSide(v), JSON.stringify(v));
+      // Regents practice (offered once some skills are done: a save code typed in)
+      await page.fill('#save-input', code);
+      await page.press('#save-input', 'Enter');
+      await page.waitForSelector('#save-note');
+      await page.waitForSelector('#rg-start');
+      await page.click('#rg-start');
+      await page.waitForSelector('#rg-title');
+      v = await fits(page);
+      ok(tag + 'Regents practice, a question open: no sideways scroll', noSide(v), JSON.stringify(v));
+      ok(tag + 'no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // the check-up: its card and its question
+    {
+      const { page, ctx, errors } = await newPage(browser, { viewport: { width, height: 800 }, init: sizeInit(attr), mode: 'quick' });
+      await page.click('#view-tab-tree');
+      await page.click('#qc-start');
+      await page.waitForSelector('#qc-head');
+      let v = await fits(page);
+      ok(tag + 'the check-up card: no sideways scroll', noSide(v), JSON.stringify(v));
+      await qcDrive(page, (x) => (x.kind === 'card' ? 'can' : null), 20);
+      v = await fits(page);
+      ok(tag + 'the check-up question: no sideways scroll', noSide(v) && !!(await page.$('#qc-answer')), JSON.stringify(v));
+      ok(tag + 'check-up, no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // Today's session: its first step, then its problem
+    {
+      const { page, ctx, errors } = await newPage(browser, { viewport: { width, height: 800 }, init: sizeInit(attr) });
+      await page.click('#view-tab-tree');
+      await page.fill('#save-input', code);
+      await page.press('#save-input', 'Enter');
+      await page.waitForSelector('#save-note');
+      await page.click('#view-tab-practice');
+      await page.click('#ss-start');
+      await page.waitForSelector('#ss-learn-go');
+      let v = await fits(page);
+      ok(tag + 'Today\'s session, its first step: no sideways scroll', noSide(v), JSON.stringify(v));
+      await page.click('#ss-learn-go');
+      await page.waitForSelector('#ss-step-title');
+      v = await fits(page);
+      ok(tag + 'Today\'s session, a problem: no sideways scroll', noSide(v), JSON.stringify(v));
+      ok(tag + 'session, no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+  // a picture in the coach box on a wide screen, where it has room: drawn bigger with each size, its labels with it
+  for (const [name, attr] of SIZES) {
+    const { page, ctx } = await newPage(browser, { init: sizeInit(attr) });
+    await page.waitForSelector('.row.is-wrong');
+    await askHint(page);
+    picSizes[name] = await page.evaluate(() => {
+      const s = document.querySelector('#feedback-body figure svg'), t = s && s.querySelector('text');
+      if (!s) return null;
+      const r = s.getBoundingClientRect(), vb = s.viewBox.baseVal;
+      return { w: Math.round(r.width), drawn: Math.round(r.width / vb.width * 1000) / 1000, label: Math.round((t ? t.getBoundingClientRect().height : 0) * 10) / 10, box: Math.round(s.closest('figure').getBoundingClientRect().width) };
+    });
+    await ctx.close();
+  }
+  const pd = picSizes.default, pl = picSizes.large, px = picSizes.xl;
+  ok('look sizes: on a wide screen a picture in the coach box is drawn bigger with each text size, its labels with it', !!(pd && pl && px) && pd.label < pl.label && pl.label < px.label && pd.drawn < pl.drawn && pl.drawn < px.drawn, JSON.stringify(picSizes));
+}
+
 let browser;
 (async () => {
   browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
@@ -11039,6 +11203,8 @@ let browser;
   if (process.env.E2E_ONLY === 'explorer') { await explorerChecks(browser); await finish(); return; }
   // E2E_ONLY=size runs the page size and speed checks alone (the packed data and the start of the page, item 7a)
   if (process.env.E2E_ONLY === 'size') { await sizeChecks(browser); await finish(); return; }
+  // E2E_ONLY=look-sizes runs the friendly look's faces and text sizes checks alone (step 2)
+  if (process.env.E2E_ONLY === 'look-sizes') { await lookSizesChecks(browser); await finish(); return; }
   // E2E_ONLY=own runs Part B's checks alone ("My own problem" and naming the skills)
   if (process.env.E2E_ONLY === 'own') { await ownChecks(browser); await finish(); return; }
   // E2E_ONLY=used runs the used-skills checks alone ("What you just practiced" lights every skill the problem used)
@@ -17304,6 +17470,9 @@ let browser;
 
   // ------------------------------------------------ page size and speed: the packed data and the start of the page
   await sizeChecks(browser);
+
+  // ------------------------------------------------ the friendly look: the faces and the three text sizes
+  await lookSizesChecks(browser);
 
   // ------------------------------------------------ screen readers: the ARIA snapshots of 8 key flows (test/aria/)
   await ariaChecks(browser);

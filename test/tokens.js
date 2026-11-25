@@ -11,7 +11,8 @@
  *  - region colors (strong) and tile kinds (faces and edges) stay apart (CIEDE2000) with typical color vision and simulated
  *    protanopia, deuteranopia and tritanopia (Machado 2009, severity 1); region and tile contrast;
  *  - no hex / rgb / hsl color literal in the three stylesheets outside a custom property declaration;
- *  - the type, space, radius and motion tokens; reduced motion zeroes every duration;
+ *  - the type, space, radius and motion tokens; reduced motion zeroes every duration; the faces (step 2), the text
+ *    sizes (data-text="large" / "xl" scale the root), no px font size outside the SVG pictures;
  *  - docs/design-system.md's generated part is up to date (`node scripts/design-tokens.js --md` rewrites it).
  * Prints the table it checks. In `npm test`.
  */
@@ -108,6 +109,20 @@ const space = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => rem(L['space-' + i]));
 ok(space.every((x, i) => isFinite(x) && (i === 0 || x > space[i - 1])), 'space: --space-1 to --space-8 are rem sizes that grow (' + space.join(', ') + ')');
 ok(L.radius === '16px' && L['radius-pill'] === '999px' && /^\d+px$/.test(L['radius-sm']) && parseInt(L['radius-sm'], 10) < 16, 'shape: --radius 16px (cards), --radius-sm smaller, --radius-pill 999px');
 ok(/font-display|Bricolage|rounded/i.test(T.merged.light.map['font-heading'] || '') && !!T.merged.light.map['font-math'], 'type: --font-heading and --font-math are named');
+// step 2: the faces and the three text sizes
+const FM = T.merged.light.map;
+ok(/^'Nunito', ui-rounded, 'SF Pro Rounded', 'Segoe UI', system-ui, sans-serif$/.test(FM['font-heading'] || '') && /^'Lexend', /.test(FM['font-body'] || '') &&
+  /^'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', Verdana, /.test(FM['font-math'] || '') && /sans-serif$/.test(FM['font-math'] || '') && !FM['font-hand'] && !FM['font-display'],
+  'type: Nunito headings, Lexend words, Atkinson Hyperlegible Next math, each with device faces after it; no handwriting face');
+const css = T.files['src/style.css'], pctOf = (v) => { const m = new RegExp(':root\\[data-text="' + v + '"\\]\\s*\\{\\s*font-size:\\s*([\\d.]+)%;\\s*\\}').exec(css); return m ? parseFloat(m[1]) : NaN; };
+const large = pctOf('large'), xl = pctOf('xl');
+ok(large > 100 && xl > large && xl <= 150, 'type: data-text="large" and "xl" scale the root font size (' + large + '%, ' + xl + '%)', large + ' ' + xl);
+ok(!/(^|[\s,{};])(html|:root)\s*\{[^}]*font-size/.test(css), 'type: the default root font size is the browser\'s own (no rule sets it)');
+// words scale with the root: no font size in px in the page's stylesheets. SVG text is in the picture's own units
+// (src/pictures.css and the skill tree's mini map, .te-mini__): the whole picture is drawn bigger instead (picZoom).
+const pxFont = (f, allow) => (T.files[f] || fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).split('\n').filter((l) => /font-size:\s*[\d.]+px/.test(l) && !(allow && allow.test(l)));
+const pxLeft = pxFont('src/style.css').concat(pxFont('src/teacher.css'), pxFont('src/tree-explorer.css', /^\s*\.te-mini__/));
+ok(pxLeft.length === 0, 'type: no font size in px outside the SVG pictures (src/style.css, src/teacher.css, src/tree-explorer.css)', pxLeft.slice(0, 3).join(' | '));
 ok(ms(L['dur-quick']) > 0 && ms(L['dur-solve']) > 0 && ms(L['dur-solve']) <= 600 && ms(L['dur-skill']) > 0 && ms(L['dur-skill']) <= 1500 && /cubic-bezier|ease/.test(L['ease-out'] || ''), 'motion: --dur-solve at most 600 ms, --dur-skill at most 1500 ms, an --ease-out curve');
 const reduce = T.merged.reduce ? T.merged.reduce.map : {};
 const durs = Object.keys(T.merged.light.map).filter((n) => /^dur-/.test(n));
