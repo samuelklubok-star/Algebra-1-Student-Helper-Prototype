@@ -1,15 +1,15 @@
 {
  "found-integer-add-sub": {
   "name": "Sumar y restar números enteros",
-  "studentDescription": "Suma y resta números positivos y negativos, como -7 + 3 o 5 - (-2)."
+  "studentDescription": "Suma y resta números positivos y negativos, como −7 + 3 o 5 − (−2)."
  },
  "found-integer-mult-div": {
   "name": "Multiplicar y dividir números enteros",
-  "studentDescription": "Multiplica y divide números positivos y negativos con el signo correcto, como (-6)(-4) o -18 ÷ 3."
+  "studentDescription": "Multiplica y divide números positivos y negativos con el signo correcto, como (−6)(−4) o −18 ÷ 3."
  },
  "found-plot-points": {
   "name": "Ubicar y leer puntos en la recta numérica y el plano de coordenadas",
-  "studentDescription": "Ubica números en una recta numérica, y marca y lee puntos en una cuadrícula, como (-3, 2)."
+  "studentDescription": "Ubica números en una recta numérica, y marca y lee puntos en una cuadrícula, como (−3, 2)."
  },
  "found-inequality-graph": {
   "name": "Usar símbolos de desigualdad y graficar una desigualdad simple en la recta numérica",
@@ -21,7 +21,7 @@
  },
  "found-fraction-add-sub": {
   "name": "Sumar y restar fracciones con distinto denominador",
-  "studentDescription": "Suma y resta fracciones buscando un denominador común, como 2/3 - 5/6."
+  "studentDescription": "Suma y resta fracciones buscando un denominador común, como 2/3 − 5/6."
  },
  "found-fraction-mult-div": {
   "name": "Multiplicar y dividir fracciones",
@@ -29,7 +29,7 @@
  },
  "found-powers": {
   "name": "Calcular potencias con exponente entero, también con bases negativas",
-  "studentDescription": "Halla el valor de una potencia, como 2^5. Fíjate que (-3)^2 y -3^2 son distintos."
+  "studentDescription": "Halla el valor de una potencia, como 2⁵. Fíjate que (−3)² y −3² son distintos."
  },
  "found-perfect-square-roots": {
   "name": "Hallar raíces cuadradas de cuadrados perfectos",
@@ -41,15 +41,15 @@
  },
  "found-order-of-operations": {
   "name": "Usar el orden de las operaciones en una expresión numérica",
-  "studentDescription": "Resuelve una expresión con números en el orden correcto, como 8 - 2 × 3 + 4^2."
+  "studentDescription": "Resuelve una expresión con números en el orden correcto, como 8 − 2 × 3 + 4²."
  },
  "found-evaluate-expression": {
   "name": "Evaluar una expresión algebraica con valores dados",
-  "studentDescription": "Pon un número en lugar de la letra y halla el valor, como 3x^2 - 5x cuando x = -2."
+  "studentDescription": "Pon un número en lugar de la letra y halla el valor, como 3x² − 5x cuando x = −2."
  },
  "found-write-expression": {
   "name": "Traducir una frase en palabras a una expresión algebraica",
-  "studentDescription": "Convierte palabras en matemáticas, como escribir \"5 menos que el doble de un número\" como 2n - 5."
+  "studentDescription": "Convierte palabras en matemáticas, como escribir \"5 menos que el doble de un número\" como 2n − 5."
  },
  "found-term-meaning": {
   "name": "Leer un término: 3x significa 3 copias de x",
@@ -57,7 +57,7 @@
  },
  "found-combine-like-terms": {
   "name": "Combinar términos semejantes en una expresión lineal",
-  "studentDescription": "Junta los términos que son semejantes, como 5x y -2x en 5x + 3 - 2x + 7."
+  "studentDescription": "Junta los términos que son semejantes, como 5x y −2x en 5x + 3 − 2x + 7."
  },
  "found-distribute": {
   "name": "Distribuir un número positivo en una suma o resta",
@@ -65,11 +65,11 @@
  },
  "found-distribute-negative": {
   "name": "Distribuir un número negativo en una suma o resta",
-  "studentDescription": "Multiplica un número negativo por cada término de los paréntesis y cuida los signos, como -2(x - 5) = -2x + 10."
+  "studentDescription": "Multiplica un número negativo por cada término de los paréntesis y cuida los signos, como −2(x − 5) = −2x + 10."
  },
  "found-one-step-equation": {
   "name": "Resolver una ecuación lineal de un paso",
-  "studentDescription": "Deshaz una operación para hallar x, como en x - 8 = -3 o -4x = 20."
+  "studentDescription": "Deshaz una operación para hallar x, como en x − 8 = −3 o −4x = 20."
  },
  "found-unit-rate": {
   "name": "Hallar una tasa unitaria a partir de una razón o una tabla",
@@ -353,7 +353,7 @@
  },
  "linf-horizontal-vertical": {
   "name": "Reconocer la pendiente cero y la pendiente indefinida y graficar rectas horizontales y verticales",
-  "studentDescription": "Distingue la pendiente cero de la pendiente indefinida. Grafica rectas como y = 3 y x = -2."
+  "studentDescription": "Distingue la pendiente cero de la pendiente indefinida. Grafica rectas como y = 3 y x = −2."
  },
  "linf-point-on-line": {
   "name": "Comprobar si un par ordenado es solución de una ecuación, una desigualdad o un sistema",
@@ -557,7 +557,7 @@
  },
  "stat-correlation-r": {
   "name": "Hallar e interpretar el coeficiente de correlación",
-  "studentDescription": "Usa una calculadora para hallar r. El signo te dice si la tendencia sube o baja, y estar cerca de 1 o -1 quiere decir una relación lineal fuerte."
+  "studentDescription": "Usa una calculadora para hallar r. El signo te dice si la tendencia sube o baja, y estar cerca de 1 o −1 quiere decir una relación lineal fuerte."
  },
  "stat-correlation-causation": {
   "name": "Distinguir entre correlación y causalidad",

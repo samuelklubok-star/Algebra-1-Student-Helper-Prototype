@@ -6,8 +6,8 @@
     "name": "Reference Sheet for Algebra I, New York State Education Department",
     "note": "Our own layout of every formula and fact on NYSED's sheet, read from the last page of the June 2026 Regents Examination in Algebra I. The formulas are facts; the headings, the order and the words are ours.",
     "url": "https://www.nysedregents.org/algebraone/",
-    "linkLabel": "NYSED's own sheet is the last page of each Regents",
-    "linkLabelEs": "La hoja oficial de NYSED es la página final de cada Regents"
+    "linkLabel": "It is the last page of each Regents",
+    "linkLabelEs": "Es la página final de cada Regents"
   },
   "groups": [
     {

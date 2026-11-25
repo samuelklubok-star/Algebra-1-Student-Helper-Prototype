@@ -7,7 +7,7 @@
   --margin-rule: #eba3a3;
   --ink: #17202c;
   --ink-2: #4c5868;
-  --ink-3: #727e8e;
+  --ink-3: #5f6b7c;   /* 5.4:1 on --sheet, 4.8:1 on --desk, 4.6:1 on --pen-soft: small words need 4.5:1 */
   --pen: #2445c4;
   --pen-ink: #ffffff;
   --pen-soft: #e7edfd;
@@ -114,6 +114,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .problem-btn { text-align: left; border: 1px solid var(--rule); background: var(--sheet); border-radius: var(--radius); padding: .65rem .8rem; cursor: pointer; min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .problem-btn:hover { border-color: var(--ink-3); }
 .problem-btn[aria-pressed="true"] { border-color: var(--pen); background: var(--pen-soft); box-shadow: inset 0 0 0 1px var(--pen); }
+.problem-btn__skill { display: block; margin-top: .2rem; font-size: .85em; color: var(--ink-2); }
 .custom { display: flex; flex-direction: column; gap: .5rem; }
 .custom-row { display: flex; gap: .5rem; flex-wrap: wrap; }
 .custom-row input { flex: 1 1 14rem; min-width: 0; border: 1px solid var(--rule); border-radius: var(--radius); padding: .6rem .75rem; background: var(--sheet); font-size: 1.05rem; }
@@ -169,7 +170,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 /* section 1: the look-again mark (the line as typed, the part that went wrong under a wavy line) */
 .look-line { grid-column: 2 / 4; padding: 0 .75rem .35rem; font-size: 1.05rem; font-variant-numeric: tabular-nums; color: var(--ink-2); overflow-wrap: anywhere; white-space: pre-wrap; }
 .look-mark { background: var(--mark-soft); color: var(--ink); border-radius: 3px; padding: 0 .12em; text-decoration: underline wavy var(--warn); text-decoration-thickness: 2px; text-underline-offset: .22em; text-decoration-skip-ink: none; }
-.look-mark::before { content: '▸'; color: var(--warn); font-size: .8em; margin-right: .1em; }
+.look-mark::before { content: '▸'; content: '▸' / ''; color: var(--warn); font-size: .8em; margin-right: .1em; }
 .row.is-after { box-shadow: inset 4px 0 0 var(--rule); }
 .row.is-after .mark { color: var(--ink-3); }
 .row.is-after .row-note { font-family: var(--font-hand); font-size: 1.2rem; color: var(--ink-3); line-height: 1.1; }
@@ -302,6 +303,15 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .teacher-link { align-self: flex-start; color: var(--pen); font-weight: 700; text-underline-offset: .2em; }
 .teacher-toggle { display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; color: var(--ink); cursor: pointer; align-self: flex-start; }
 .teacher-toggle input { width: 1.1rem; height: 1.1rem; accent-color: var(--pen); }
+/* touch screens: every tap target is at least 44 px (rule 6). The topic pills, the math keys under the sheet, the
+   language button, the quiet sheet buttons, the footer's summaries, the teacher-view switch and the row's delete button
+   were 23 to 42 px tall; a mouse keeps the smaller look. */
+@media (pointer: coarse) {
+  .tab, .lang-btn, .btn, .teacher-toggle { min-height: 44px; }
+  .key { height: auto; min-height: 44px; min-width: 44px; }
+  .foot summary { min-height: 44px; box-sizing: border-box; padding: .6rem 0; }
+  .row-del { width: 2.75rem; height: 2.75rem; }
+}
 .teacher { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 1rem; display: flex; flex-direction: column; gap: .75rem; }
 .teacher h3 { font-size: 1.05rem; }
 .table-wrap { overflow-x: auto; }
@@ -822,7 +832,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 /* ---------------------------------------------------------------- rewards (Part 2, item 5): the quiet line under the XP stat */
 .hud-xp-note { display: block; font-size: .8rem; line-height: 1.3; margin-top: .1rem; }
 /* ---------------------------------------------------------------- mastery within a visit (Part 2, item 4a): the smaller-step box and the marked nodes */
-.tree-status__note { font-size: .92rem; }
+.tree-status__note, .tree-status__key { font-size: .92rem; }
 .tree-stuck { margin-top: .6rem; padding: .6rem .8rem; border: 2px solid var(--pen); border-radius: var(--radius); background: var(--sheet); }
 .tree-stuck h4 { margin: 0 0 .3rem; font-size: 1rem; }
 .tree-stuck p { margin: 0 0 .4rem; }
@@ -875,6 +885,8 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 @media (max-width: 999.98px) {
   #view-tree:has(.te-body.has-panel) { padding-bottom: 56vh; }
   .te-student .te-body.has-panel { padding-bottom: 0; }
+  /* and a control reached by Tab after the drawer is scrolled to above the sheet, never under it */
+  html:has(#view-tree:not([hidden]) .te-body.has-panel) { scroll-padding-bottom: 56vh; }
 }
 /* "My own problem" (Part B): the box (typed, or a photo read by the AI coach and confirmed), the three forms the
    checker reads, and the button on the tree tab */
@@ -1009,7 +1021,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .rv-btn { min-height: 44px; display: inline-flex; align-items: center; gap: .4rem; text-align: left; align-self: flex-start; }
 .rv-btn__icon { font-weight: 700; min-width: 1.1em; text-align: center; }
 .rv-note { font-weight: 600; color: var(--ink); }
-/* the small notes sit on the tinted box: the page's grey for notes (--ink-3) is 3.5:1 there, so they take --ink-2 (6:1) */
+/* the small notes sit on the tinted box: the page's grey for notes (--ink-3) was 3.5:1 there before it was darkened; they keep --ink-2 (6:1) */
 .rv .field-note:not(.rv-note), .ss .field-note:not(.rv-note) { color: var(--ink-2); }
 .rv-verdict[data-ok="true"] .rv-verdict__icon, .rv-done-right > span:first-child { color: var(--ok); }
 .rv-xp { font-weight: 700; }

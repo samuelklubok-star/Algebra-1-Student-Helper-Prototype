@@ -30,6 +30,13 @@
     next: { levels: 4, menuSize: 4, idleSeconds: 45 },
     // the math keyboard: the keys a phone shows first (the rest behind "More keys"); wider than `phoneMaxPx`, every key shows
     keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'] },
+    // the example in the answer box of the check-up, the unlock check and the "Quick review" ("Like x = 2.5"), ONE per
+    // question shape ({v} is the question's letter). It is chosen by the shape alone, never by the answer, so it can
+    // never hint at the answer by changing; each is a value no question in the bank or the check-up items has as its
+    // finished answer (a decimal where a number is shown: test/steps.js checks every question). A shape not listed says
+    // "Your final answer" instead.
+    answerLike: { eq: '{v} = 2.5', two: '{v} = 0.5, {v} = −1.5', ineq: '{v} > 1.5', compound: '−0.5 < {v} ≤ 2.5', num: '2.75',
+      expr: '5{v} − 3', factor: '(2{v} + 1)({v} + 7)', point: '(1.5, −2.5)', system: '{v1} = 1.5, {v2} = 2.5' },
     // "Which move comes first?" (Algebra 1 plan, part 2, item 2; src/which.js): the sort takes the first `sortItems` of
     // data/which-move.json; below `passSort` picks that work, one kind line suggests another look (never a block); the
     // mixed set is up to `mixedItems` bank problems drawn across `mixedSkills` (fewer when the visit already solved the

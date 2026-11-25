@@ -106,7 +106,11 @@
       .replace(/\+\/-/g, '±')
       .replace(/\*\*/g, '^').replace(/\*/g, '·')
       .replace(/sqrt\(/g, '√(');
-    s = prose ? s.replace(/(^|[\s(=<>+≤≥·])-(?=[\s0-9a-z(.])/g, '$1−') : s.replace(/-/g, '−');
+    // outside prose a hyphen is a minus, except inside a word: after a letter and before a word of three letters or more
+    // ("five-number", "x-intercept"); "3x-xy" keeps its minus (a callback: Safari before 16.4 can't read a lookbehind)
+    s = prose ? s.replace(/(^|[\s(=<>+≤≥·])-(?=[\s0-9a-z(.])/g, '$1−') : s.replace(/-/g, function (m, i) {
+      return /[A-Za-z]/.test(s.charAt(i - 1)) && /^[A-Za-z]{3,}(?![0-9^(])/.test(s.slice(i + 1)) ? '-' : '−';
+    });
     var frag = document.createDocumentFragment(), buf = '';
     var flush = function () { if (buf) { frag.appendChild(document.createTextNode(buf)); buf = ''; } };
     for (var i = 0; i < s.length; i++) {
@@ -131,6 +135,16 @@
     flush();
     return frag;
   }
+  // a line of math shown on the Spanish page (a worked example, a solution, a sample's line): the word between two
+  // answers in Spanish, "x = −4 or x = 3" as "x = −4 o x = 3" ("and" as "y" only where y is not a letter of the
+  // line); the text checked and the data stay as written
+  function esWords(text) {
+    if (lang !== 'es' || text == null) return text;
+    var s = String(text).replace(/(\s)or(?=\s)/g, '$1o');
+    if (!/(^|[^A-Za-z])y(?![A-Za-z])/.test(s)) s = s.replace(/(\s)and(?=\s)/g, '$1y');
+    return s;
+  }
+  function mathLine(text) { return mathNodes(esWords(text)); }
   function problemNodes(text, textEs, opts) {
     var inN = inProblemNodes(text, opts);   // a meaning question (Part 4, item 14): the question and its choices, no markup
     if (inN) return inN;
@@ -174,7 +188,8 @@
       var rest = text.slice(m[0].length);
       var method = /\s+by completing the square\s*$/i.exec(rest);   // a named method, shown in the page's language
       var system = /^the system:\s*(.+?)\s+and\s+(.+)$/i.exec(rest);  // "the system: A and B", also in the page's language
-      span.appendChild(h('span', { class: 'verb', text: t('verb-' + m[1].toLowerCase().split(' ')[0]) }));   // "Combine like terms (in)": verb-combine
+      // "Combine like terms": verb-combine; "Combine like terms in": verb-combine-in (the "in" the text has stays)
+      span.appendChild(h('span', { class: 'verb', text: t('verb-' + m[1].toLowerCase().split(' ')[0] + (/\s+in$/i.test(m[1]) ? '-in' : '')) }));
       span.appendChild(document.createTextNode(' '));
       if (system) {
         span.appendChild(h('span', { class: 'verb', text: t('system-label') }));
@@ -514,13 +529,36 @@
   // ---------------------------------------------------------------- problem picker
   function renderTabs() {
     var tabs = clear($('topic-tabs'));
-    D.topics.concat([{ id: 'custom', label: t('tab-custom') }], findReady() && !ssHides('find') ? [{ id: 'find', label: t('find-title') }] : [], whichReady() ? [{ id: 'which', label: t('tab-which') }] : [], pathReady() ? [{ id: 'path', label: t('tab-path') }] : []).forEach(function (tp) {
+    var list = D.topics.concat([{ id: 'custom', label: t('tab-custom') }], findReady() && !ssHides('find') ? [{ id: 'find', label: t('find-title') }] : [], whichReady() ? [{ id: 'which', label: t('tab-which') }] : [], pathReady() ? [{ id: 'path', label: t('tab-path') }] : []);
+    // one Tab stop for the whole list (the selected pill, else the first): the arrow keys move between the pills
+    var stop = list.some(function (tp) { return tp.id === state.topic; }) ? state.topic : (list[0] && list[0].id);
+    list.forEach(function (tp) {
       tabs.appendChild(h('button', {
         type: 'button', class: 'tab', role: 'tab', id: 'tab-' + tp.id,
-        'aria-selected': state.topic === tp.id ? 'true' : 'false',
-        onclick: function () { selectTopic(tp.id); }
+        'aria-selected': state.topic === tp.id ? 'true' : 'false', 'aria-controls': 'topic-body', tabindex: tp.id === stop ? '0' : '-1',
+        onclick: function () {
+          selectTopic(tp.id);
+          // the pills are drawn again: a pick by keyboard keeps its place on the picked pill (unless the topic moved the focus on)
+          var a = document.activeElement;
+          if (!a || a === document.body) focusEl($('tab-' + tp.id));
+        }
       }, topicLabel(tp)));
     });
+    if (!tabs.getAttribute('data-keys')) {
+      tabs.setAttribute('data-keys', '1');
+      // the arrow keys, Home and End move the focus along the pills; Enter or Space opens the topic (opening one starts a
+      // new sheet, so moving along the list never does)
+      tabs.addEventListener('keydown', function (e) {
+        var all = [].slice.call(tabs.querySelectorAll('[role="tab"]')), i = all.indexOf(document.activeElement);
+        if (i < 0 || !all.length) return;
+        var j = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: all.length - 1 }[e.key];
+        if (j == null) return;
+        e.preventDefault();
+        j = (j + all.length) % all.length;
+        all.forEach(function (b, k) { b.setAttribute('tabindex', k === j ? '0' : '-1'); });
+        all[j].focus();
+      });
+    }
   }
 
   function renderTopicBody() {
@@ -542,12 +580,25 @@
     var all = D.problems.filter(function (p) { return p.topic === state.topic; }), poolHere = all.filter(function (p) { return p.pool; });
     var working = poolHere.some(function (p) { return p.id === state.problemId; });
     var open = state.morePractice[state.topic] != null ? !!state.morePractice[state.topic] : working;
-    all.forEach(function (p) {
-      if (p.pool && !open && p.id !== state.problemId) return;   // closed: only the pool problem being worked on stays
+    var shown = all.filter(function (p) { return !p.pool || open || p.id === state.problemId; });   // closed: only the pool problem being worked on stays
+    // a story's button is its title; when two stories in the list share one, each says its main skill under the title,
+    // and a number when the skill is shared too, so no two buttons have the same name
+    var seen = {}, sub = {};
+    shown.forEach(function (p) { if (p.story) { var k = problemWords(p).title; (seen[k] = seen[k] || []).push(p); } });
+    Object.keys(seen).forEach(function (k) {
+      if (seen[k].length < 2) return;
+      var bySkill = {};
+      seen[k].forEach(function (p) { var n = skillName(p.skills[0]); (bySkill[n] = bySkill[n] || []).push(p); });
+      Object.keys(bySkill).forEach(function (n) {
+        bySkill[n].forEach(function (p, i) { sub[p.id] = n + (bySkill[n].length > 1 ? ' · ' + (i + 1) : ''); });
+      });
+    });
+    shown.forEach(function (p) {
       list.appendChild(h('button', {
         type: 'button', class: 'problem-btn' + (p.pool ? ' problem-btn--pool' : ''), 'aria-pressed': state.problemId === p.id ? 'true' : 'false', 'data-id': p.id,
         onclick: function () { selectProblem(p.id); }
-      }, p.story ? h('span', null, h('span', { class: 'verb', text: t('story-verb') }), ' ' + problemWords(p).title) : problemNodes(p.text, p.textEs, { short: true })));
+      }, p.story ? h('span', null, h('span', { class: 'verb', text: t('story-verb') }), ' ' + problemWords(p).title,
+        sub[p.id] ? h('span', { class: 'problem-btn__skill', text: sub[p.id] }) : null) : problemNodes(p.text, p.textEs, { short: true })));
     });
     body.appendChild(list);
     if (poolHere.length) {
@@ -629,10 +680,20 @@
   // engine reads first shows how it read it under "Is this your problem?" (the box still editable), and only "Yes, use
   // this problem" starts it; a problem read from a photo lands there directly. Text changed while confirming is shown
   // again. Problems the page opens itself (a boss, "Practice this skill") set state.custom and skip this.
+  // the engine's note under "The checker can't read that one yet": for an unreadable problem only its tip (the reason
+  // sentence), so "can't read" is said once
+  function ownNote(P) {
+    var mp = P.messageParams, es = lang !== 'en' && T[lang] && T[lang].engine;
+    if (P.messageKey === 'problem-unreadable' && mp && mp.reason) {
+      var tip = es && es[mp.reason] ? es[mp.reason] : S.messages[mp.reason];
+      if (tip) return S.fillMessage(tip, mp.reasonParams);
+    }
+    return engineText(P);
+  }
   function useCustom(text) {
     var P = S.analyzeProblem(text), O = ownState();
     O.text = String(text == null ? '' : text);
-    if (!P.ok) { O.error = true; O.stage = 'enter'; O.source = O.source === 'typed' ? null : O.source; O.note = engineText(P); renderTopicBody(); var inp = $('custom-problem'); if (inp) inp.focus(); return; }
+    if (!P.ok) { O.error = true; O.stage = 'enter'; O.source = O.source === 'typed' ? null : O.source; O.note = ownNote(P); renderTopicBody(); var inp = $('custom-problem'); if (inp) inp.focus(); return; }
     var typedNew = O.stage !== 'confirm' || (O.source === 'typed' && S.normalize(O.text, { keepVerb: true }) !== S.normalize(O.confirmed || '', { keepVerb: true }));
     if (typedNew) {
       O.stage = 'confirm'; O.source = O.source && O.source !== 'typed' ? O.source : 'typed'; O.confirmed = O.text; O.error = false; O.note = '';
@@ -901,6 +962,8 @@
     ['÷', '÷'], ['/', '/'], ['=', ' = '], ['<', ' < '], ['>', ' > '], ['≤', ' ≤ '], ['≥', ' ≥ '],
     ['±', '±'], ['√', '√('], ['key-or', ' or ']
   ];
+  // what a key writes: the "or" key writes " or " on every page (it shows "o" in Spanish), the word the engine reads
+  function keyText(k) { return k[1]; }
   // the math keyboard: on a phone the first keys (steps-config keyboard.first) show, the rest behind "More keys"
   function renderKeys() {
     var box = clear($('keys')), first = NXC.keyboard.first || [];
@@ -910,7 +973,7 @@
       var b = h('button', { type: 'button', class: 'key' + (first.indexOf(k[0]) >= 0 ? ' key--first' : ' key--more'), 'aria-label': t('key-insert', { k: label }) }, label);
       b.disabled = whichPickerUp();   // "Which move comes first?": no key writes into line 1 before the move is picked
       b.addEventListener('mousedown', function (e) { e.preventDefault(); });
-      b.addEventListener('click', function () { insertAtCaret(k[1]); });
+      b.addEventListener('click', function () { insertAtCaret(keyText(k)); });
       box.appendChild(b);
     });
     var more = h('button', { type: 'button', class: 'key keys-toggle', id: 'keys-more', 'aria-expanded': state.keysOpen ? 'true' : 'false', 'aria-controls': 'keys' }, t(state.keysOpen ? 'keys-fewer' : 'keys-more'));
@@ -1177,7 +1240,9 @@
     if (!pass && !skip && !show && !Wm.retry && answer) {
       Wm.retry = true;
       Wm.msg = { key: mid === Wm.mistake ? 'warm-same' : 'warm-retry' };
-      Wm.help = cap(mistakeText(mid || Wm.mistake, 'question').replace(/\{n\}/g, t('line', { n: 1 })).replace(/\{p\}/g, t('the-problem')));
+      // the warm-up has one answer box and no numbered lines: {n} is "your answer"; a slip the engine can't name
+      // ("other") gets the warm-up's own question, which says more than the generic one
+      Wm.help = cap(fillLineLabels(mistakeText(mid && mid !== 'other' ? mid : Wm.mistake, 'question'), t('warm-your-answer'), t('the-problem')));
       renderFeedback();
       pmLand('[data-fk="warm-msg"]');
       return;
@@ -1263,6 +1328,9 @@
     }, secs * 1000);
   }
   function nextClose() { if (state.next) { state.next = null; renderFeedback(); } }
+  // the panel's own Close: the button goes with the panel, so the focus goes back to "What's next?" (as the example
+  // panel's Close goes back to "See an example"); a Check closes the panel through nextClose and keeps its own focus
+  function nextCloseButton() { nextClose(); focusEl($('btn-next')); }
   function nextLogMove(move) { var log = tree.nextLog || (tree.nextLog = {}); log[move] = (log[move] || 0) + 1; }
   function nextPress() {
     if (!NX || ssHides('whats-next')) return;
@@ -1270,7 +1338,7 @@
     if (!text) return;
     nextIdleArm();
     var key = problemKey(), r = S.check(text, linesToCheck(), checkOpts());
-    if (!r.ok) { state.next = { key: key, level: 1, plan: { ok: false, reason: 'unknown' } }; renderFeedback(); pmLand('.next'); return; }
+    if (!r.ok) { state.next = { key: key, level: 1, plan: { ok: false, reason: 'unknown' } }; liveQuiet(renderFeedback); pmLand('.next'); return; }
     var fromIndex = r.lastOkIndex, fromRaw = fromIndex >= 0 ? r.lines[fromIndex].raw : null;
     var N = state.next;
     if (N && N.key === key && N.fromRaw === fromRaw && N.fromIndex === fromIndex && N.plan && N.plan.ok) {
@@ -1286,15 +1354,17 @@
     }
     if (N.plan.ok && N.level === 4 && !N.example) N.example = NX.example(N.plan, r.problem, N.seed + '|' + text, { leak: leakOpts() });
     if (N.plan.ok && N.level > 1) noteHelp('next-' + N.level, true);
-    renderFeedback();
-    pmLand('.next [data-fk="nx-level-' + N.level + '"]') ;
+    // the box is drawn again with its live region quiet: the focus lands on the new level, which is read once, by the
+    // focus (otherwise "More help" read every level already shown, and the coach's buttons, again before the new one)
+    liveQuiet(renderFeedback);
+    pmLand('.next [data-fk="nx-level-' + N.level + '"]');
   }
   function nextPick(move) {
     var N = state.next;
     if (!N || !N.plan.ok || N.right) return;
     N.picked.push(move);
     if (move === N.plan.move) N.right = true;
-    renderFeedback();
+    liveQuiet(renderFeedback);   // quiet, as in nextPress: the note is read by the focus
     pmLand('.next [data-fk="nx-pick-note"]');
   }
   // the part to look at, marked in the line it comes from (the same mark as the look-again one, in the pen color)
@@ -1385,7 +1455,7 @@
     if (!text || ssHides('example')) return;
     nextIdleArm();
     var key = problemKey(), X = state.example;
-    if (X && X.key === key) { renderFeedback(); pmLand('[data-fk="exm-top"]'); return; }
+    if (X && X.key === key) { liveQuiet(renderFeedback); pmLand('[data-fk="exm-top"]'); return; }
     var pk = exampleFor(exampleSkills()), tpl = null;
     if (!pk && NX) {
       // the template example of the next move (section 2's level 4), with other numbers
@@ -1400,7 +1470,7 @@
     state.example = { key: key, skill: pk ? pk.skill : null, items: pk ? pk.items : [], at: pk ? pk.at : 0, template: tpl };
     if (pk) exampleLog(pk.skill);
     noteHelp('example', true);
-    renderFeedback();
+    liveQuiet(renderFeedback);   // quiet, as in nextPress: the example's top line is read by the focus
     pmLand('[data-fk="exm-top"]');
   }
   function exampleClose() { if (state.example) { state.example = null; renderFeedback(); focusEl($('btn-example')); } }
@@ -1410,7 +1480,7 @@
     var at = X.at + delta;
     if (at < 0 || at >= X.items.length) return;
     X.at = at;
-    renderFeedback();
+    liveQuiet(renderFeedback);   // quiet, as in nextPress: the example's top line is read by the focus
     pmLand('[data-fk="exm-top"]');
   }
   function focusEl(el) { if (el && typeof el.focus === 'function') el.focus(); }
@@ -1443,8 +1513,8 @@
     var ol = h('ol', { class: 'exm-steps' });
     (ex.steps || []).forEach(function (st, i) {
       var li = h('li', null);
-      if (typeof st === 'string') { li.appendChild(mathNodes(st)); ol.appendChild(li); return; }
-      li.appendChild(h('div', { class: 'exm-line' }, mathNodes(lang === 'es' && st.lineEs ? st.lineEs : st.line)));
+      if (typeof st === 'string') { li.appendChild(mathLine(st)); ol.appendChild(li); return; }
+      li.appendChild(h('div', { class: 'exm-line' }, mathLine(lang === 'es' && st.lineEs ? st.lineEs : st.line)));
       li.appendChild(h('p', { class: 'ex-move' }, h('span', { class: 'ex-tag', text: t('nx-move-tag') }), ' ' + moveName(st.move)));
       li.appendChild(h('p', { class: 'ex-why' }, h('span', { class: 'ex-tag', text: t('nx-why-tag') }), ' ', mathNodes(lang === 'es' && st.whyEs ? st.whyEs : st.why, true)));
       ol.appendChild(li);
@@ -1482,7 +1552,7 @@
     var box = h('section', { class: 'next', 'aria-label': t('nx-btn') }), pl = N.plan;
     if (!pl.ok) {
       box.appendChild(h('p', { class: 'next-done', 'data-fk': 'nx-level-1', tabindex: '-1', text: t(pl.reason === 'finished' ? 'nx-done' : 'nx-unknown') }));
-      box.appendChild(h('div', { class: 'coach-actions' }, h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'nx-close', onclick: nextClose }, t('nx-close'))));
+      box.appendChild(h('div', { class: 'coach-actions' }, h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'nx-close', onclick: nextCloseButton }, t('nx-close'))));
       body.appendChild(box);
       return;
     }
@@ -1524,7 +1594,7 @@
         if (ex.story) card.appendChild(h('p', { class: 'story', text: t(ex.story.key, ex.story.params) }));
         card.appendChild(h('p', { class: 'ex-problem' }, problemNodes(ex.problem)));
         var ol = h('ol');
-        ex.steps.forEach(function (st) { ol.appendChild(h('li', null, mathNodes(st))); });
+        ex.steps.forEach(function (st) { ol.appendChild(h('li', null, mathLine(st))); });
         card.appendChild(ol);
         card.appendChild(h('p', { class: 'ex-why' }, h('span', { class: 'ex-tag', text: t('nx-why-tag') }), ' ', mathNodes(t(ex.point.key, ex.point.params), true)));
         l4.appendChild(card);
@@ -1533,18 +1603,21 @@
     }
     var actions = h('div', { class: 'coach-actions' });
     if (N.level < n) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'nx-more', onclick: nextPress }, t('nx-more')));
-    actions.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'nx-close', onclick: nextClose }, t('nx-close')));
+    actions.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'nx-close', onclick: nextCloseButton }, t('nx-close')));
     box.appendChild(actions);
     if (!box.parentNode) body.appendChild(box);
   }
 
   // ---------------------------------------------------------------- hints
+  // a mistake's hint with its {n} and {p} filled (Spanish: "de el problema" reads "del problema", as in the verdict)
+  function fillLineLabels(text, nLabel, pLabel) {
+    return String(text).replace(/\{n\}/g, nLabel).replace(/\{p\}/g, pLabel).replace(/\bde el\b/g, 'del');
+  }
   function fillMistake(text, r) {
     var line = r.lines[r.firstWrong];
     // a meaning question (Part 4 review): its line is a pick, so a hint names "the choice in line 2"
     var nLabel = inIs(r) ? t('in-line', { n: r.firstWrong + 1 }) : lineLabel(r.firstWrong);
-    var out = text.replace(/\{n\}/g, nLabel).replace(/\{p\}/g, lineLabel(line.prevIndex));
-    return cap(out);
+    return cap(fillLineLabels(text, nLabel, lineLabel(line.prevIndex)));
   }
 
   function builtInHint(level) {
@@ -1823,7 +1896,7 @@
     // level 5: the bank problem's own solution, line by line (with no solution the words of solution-none, below)
     if (item.kind === 'solution' && item.solution) {
       var sl = h('ol');
-      item.solution.steps.forEach(function (st, i) { sl.appendChild(h('li', null, h('span', { class: 'sr-only', text: cap(t('line', { n: i + 1 })) + ': ' }), mathNodes(st))); });
+      item.solution.steps.forEach(function (st, i) { sl.appendChild(h('li', null, h('span', { class: 'sr-only', text: cap(t('line', { n: i + 1 })) + ': ' }), mathLine(st))); });
       node.appendChild(h('div', { class: 'hint-text' }, h('p', null, t('solution-intro'))));
       node.appendChild(h('div', { class: 'example' }, h('p', { class: 'ex-problem' }, problemNodes(item.solution.problem, item.solution.problemEs)), sl, h('p', null, t('solution-after'))));
       node.appendChild(h('span', { class: 'hint-src', text: t('solution-src') }));
@@ -1837,7 +1910,7 @@
     }
     if (item.kind === 'example' && item.example) {
       var ol = h('ol');
-      item.example.steps.forEach(function (s) { ol.appendChild(h('li', null, mathNodes(s))); });
+      item.example.steps.forEach(function (s) { ol.appendChild(h('li', null, mathLine(s))); });
       node.appendChild(h('div', { class: 'hint-text' }, h('p', null, t('ex-intro'))));
       node.appendChild(h('div', { class: 'example' }, h('p', { class: 'ex-problem' }, problemNodes(item.example.problem)), ol,
         item.text ? glMark(h('p', null, mathNodes(item.text, true)), glMainData()) : null));
@@ -1863,7 +1936,12 @@
     coachTail(coach, H);
   }
   function coachTail(coach, H) {
-    H.items.forEach(function (it, i) { var n = hintNode(it); n.setAttribute('data-fk', 'hint-' + (i + 1)); coach.appendChild(n); });
+    // a hint already in the box stays the node it is (pmUpdateCoach keeps them): the box is a live region, and a node
+    // put back in would be read again, so only a hint that is new is made and read
+    H.items.forEach(function (it, i) {
+      if (coach.querySelector('[data-fk="hint-' + (i + 1) + '"]')) return;
+      var n = hintNode(it); n.setAttribute('data-fk', 'hint-' + (i + 1)); coach.appendChild(n);
+    });
     // "Read aloud": one button for the box, under its label (the picture card stays right over the hints and the
     // buttons); it reads the newest hint, or the coach's message so far
     var newest = H.items.length ? H.items[H.items.length - 1] : null, lab = coach.querySelector('.coach-label');
@@ -1876,6 +1954,8 @@
       coach.appendChild(row);
     }
     if (H.error) coach.appendChild(h('p', { class: 'field-note', text: H.error }));
+    // a stuck skill (item 4a), no hint yet: the teacher can go over it (the same line as the tree's stuck box)
+    if (!H.loading && H.level === 0 && attemptStuck()) coach.appendChild(h('p', { class: 'field-note stuck-teacher', 'data-fk': 'stuck-teacher', text: t('stuck-teacher') }));
     var actions = h('div', { class: 'coach-actions' });
     // no hint yet: hint 1 waits behind this button (V3 with a picture card; since section 1, always)
     if (!H.loading && H.level === 0) msWarmButton(actions);   // a stuck skill (item 4a): the warm-up offered first
@@ -1906,7 +1986,10 @@
       fig.getAttribute('data-readonly') === 'false' && fig.getAttribute('data-lang') === lang) : !!fig) return false;
     if (!H.picture && H.visual ? !(vfig && vfig.getAttribute('data-lang') === lang) : !!vfig) return false;
     Array.prototype.slice.call(body.children).forEach(function (c) { if (c !== old && c !== coach) body.removeChild(c); });
-    Array.prototype.slice.call(coach.children).forEach(function (c) { if (c !== fig && c !== vfig && !c.classList.contains('coach-label')) coach.removeChild(c); });
+    // the hints already shown stay too: only the "Read aloud" slot, the thinking row, the note and the buttons are drawn
+    // again, so a screen reader hears the new hint and not every hint before it
+    var kept = function (c) { var m = /^hint-(\d+)$/.exec(c.getAttribute('data-fk') || ''); return !!m && +m[1] <= H.items.length; };
+    Array.prototype.slice.call(coach.children).forEach(function (c) { if (c !== fig && c !== vfig && !c.classList.contains('coach-label') && !kept(c)) coach.removeChild(c); });
     coachTail(coach, H);
     return true;
   }
@@ -2115,7 +2198,7 @@
           r.problem.kind === 'func' && r.problem.doneKey ? t(r.problem.doneKey) :
           r.problem.kind === 'graph' ? t('done-graph') :   // graphs (Part 4, item 15a; extension 6): typed on the sheet
           // a Factor problem can end with "prime" (it can't be factored) instead of a product
-          r.problem.kind === 'expr' ? (r.problem.verb === 'factor' ? (r.lines[r.lastOkIndex].claim === 'prime' ? t('done-prime') : t('done-factor')) : t('done-simplify')) :
+          r.problem.kind === 'expr' ? (r.problem.verb === 'factor' ? (r.lines[r.lastOkIndex].claim === 'prime' ? t('done-prime') : t('done-factor')) : wordProblem() ? t('done-story') : t('done-simplify')) :   // a story's answer is not "simplified"
           r.problem.kind === 'words' ? t('done-words') :   // expressions from words (Part 3, extension 2)
           r.problem.kind === 'data' ? t('done-data') :   // data lists (Part 4, item 13)
           // vertex form (Part 3, extension 10): finished at a(x − h)² + k, or the vertex (and the word) given
@@ -2601,6 +2684,14 @@
       renderAll();
       $('btn-undo').hidden = false;
       photoStatus(Object.keys(unclear).length ? t('photo-check-unclear') : t('photo-check'));
+      // the focus lands on the first line to check (the first one hard to read, else line 1), unless the student has
+      // moved on to something else while the photo was read ("Read my work" is disabled while it reads, so the focus
+      // fell to the page's body)
+      var a = document.activeElement;
+      if (!a || a === document.body || a === $('btn-read') || a === $('btn-read-stop')) {
+        var first = Object.keys(unclear).map(Number).sort(function (x, y) { return x - y; })[0];
+        focusLine(first == null ? 0 : first);
+      }
     }, function (e) {
       var t2 = aiErrorText(e);
       photoStatus(t2 || t('photo-stopped'), !!t2);
@@ -4139,12 +4230,15 @@
         help: help.slice(), mixed: sev.mixed === true, firstMove: typeof sev.firstMove === 'string' ? sev.firstMove : null, prevMove: prevMove, interpret: sev.interpret || null, guess: sev.guess || null };
     }
     var R = PG.config.done, clean = !help.some(function (x) { return R.help.indexOf(x.kind) >= 0 && (x.asked || R.autoHelpCounts); });
+    // the only help was line 1 done for the student (a Finish problem: kind 'partial'): the words say so, not "with help"
+    var given = !clean && help.every(function (x) { return x.kind === 'partial' || !(R.help.indexOf(x.kind) >= 0 && (x.asked || R.autoHelpCounts)); });
     var game = gameReady() ? gameSolved(skills, clean, changes) : null;
+    if (game && given) game.why = 'given';
     var main = skills[0], v = PG.view(tree.cat, tree.prog, main, today());
     state.treeNote = { key: problemKey(), skill: main, view: v, done: changes.filter(function (c) { return c.now === 'done'; }).map(function (c) { return c.id; }),
       opened: changes.filter(function (c) { return c.was === 'locked' && (c.now === 'open' || c.now === 'working'); }).map(function (c) { return c.id; }), game: game };
     var guessed = guessIs(r) && !guessFirstRight();   // right on a later try: counts toward nothing (Part 4 review)
-    A.stripInfo = { skill: main, clean: clean, guess: guessed };
+    A.stripInfo = { skill: main, clean: clean, given: given, guess: guessed };
     state.strip = stripRecord(r, A.stripInfo);   // the "On your tree" strip (Tree, part 1), with the skills the problem used
     ssProblemDone(progressKey(), clean, main);   // "Today's session" keeps alone / with help (it counts nothing itself)
   }
@@ -4160,7 +4254,7 @@
   // Its numbers live only in src/tree-config.js (usedSkills); without it, the display is on with no small maps.
   function usCfg() { var C = window.StepCheckTreeConfig && window.StepCheckTreeConfig.usedSkills; return C || {}; }
   function stripRecord(r, info) {
-    var out = { key: problemKey(), pkey: progressKey(), sig: nmSig(r), skill: info.skill, clean: info.clean, guess: info.guess, used: [info.skill], steps: [], nameable: false };
+    var out = { key: problemKey(), pkey: progressKey(), sig: nmSig(r), skill: info.skill, clean: info.clean, given: !!info.given, guess: info.guess, used: [info.skill], steps: [], nameable: false };
     var nm = tree.nmNamedSig && Object.prototype.hasOwnProperty.call(tree.nmNamedSig, out.sig) ? tree.nmNamedSig[out.sig] : null;
     if (nm && nm.length) out.named = nm.slice();
     if (usCfg().light === false) return out;   // the main skill alone, as before
@@ -4332,7 +4426,7 @@
     if (!Sp || Sp.key !== problemKey() || !progReady()) return '';
     var v = PG.view(tree.cat, tree.prog, Sp.skill, today()), name = skillName(Sp.skill);
     if (!v) return '';
-    if (!Sp.clean) return t('strip-help', { skill: name });   // help first: a helped solve never reads as done
+    if (!Sp.clean) return t(Sp.given ? 'strip-given' : 'strip-help', { skill: name });   // help first: a helped solve never reads as done
     if (Sp.guess) return t('strip-guess', { skill: name });   // a guessable problem right on a later try (Part 4 review)
     if (v.status === 'done') return t('strip-done', { skill: name });
     if (v.status === 'soon') return t('strip-soon', { skill: name });
@@ -4480,7 +4574,7 @@
       if (Gn.streak) lines.push(t(Gn.streak.used ? 'game-streak-freeze' : Gn.streak.days === 1 ? 'game-streak-one' : 'game-streak', { n: Gn.streak.days, used: Gn.streak.used }));
       // the XP line says why (Part 2, item 5): the solve's own XP, on your own or with help; the total only when more
       // came with it (a skill done, the quest, a launch)
-      if (Gn.why) lines.push(t(Gn.why === 'help' ? 'game-xp-help' : 'game-xp-alone', { n: Gn.solveXp }));
+      if (Gn.why) lines.push(t(Gn.why === 'help' ? 'game-xp-help' : Gn.why === 'given' ? 'game-xp-given' : 'game-xp-alone', { n: Gn.solveXp }));
       if (Gn.xp && Gn.xp !== (Gn.why ? Gn.solveXp : 0)) lines.push(t('game-xp', { n: Gn.xp }));
     }
     if (!lines.length) return;
@@ -4560,6 +4654,15 @@
     renderSession();   // an open teacher card on the Practice tab follows the record (Part 2, item 1)
     renderDiag(true);
   }
+  // The example under an answer box (the check-up, the unlock check, the "Quick review"): one per question shape,
+  // chosen by the shape alone and never by the answer (src/steps.js answerLike, the list in src/steps-config.js).
+  // { ph: the placeholder, un: the note for an answer the checker can't read }
+  function answerLike(text) {
+    var ex = null;
+    try { ex = NX && NX.answerLike ? NX.answerLike(text) : null; } catch (e) { ex = null; }
+    return ex ? { ph: t('diag-placeholder', { e: ex }), un: t('diag-unreadable', { e: ex }) } : { ph: t('diag-placeholder-any'), un: t('diag-unreadable-any') };
+  }
+  function likeNote(note, like) { return note === 'diag-unreadable' ? like.un : t(note); }
   function diagAnswer(skip) {
     var G = tree.diag, input = $('diag-answer');
     if (!G || !G.current) return;
@@ -4594,7 +4697,7 @@
       var title = h('h3', { id: 'diag-done', tabindex: '-1', text: t('diag-done-title') });
       el.appendChild(title);
       if (G.stopped) el.appendChild(h('p', { text: t('diag-stopped') }));
-      el.appendChild(h('p', { text: G.marked ? t('diag-done-some', { n: G.marked }) : t('diag-done-none') }));
+      el.appendChild(h('p', { text: G.marked ? t(G.marked === 1 ? 'diag-done-one' : 'diag-done-some', { n: G.marked }) : t('diag-done-none') }));
       el.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'diag-close', onclick: function () {
         // back to the tree: focus on the first skill on the path that can be practiced now, in its region
         G.closed = true; renderDiag();
@@ -4613,12 +4716,12 @@
     el.appendChild(glMark(h('p', { class: 'diag-problem', id: 'diag-problem', 'data-problem': p.id }, p.story ? h('span', { class: 'sr-only', text: p.text }) : problemNodes(p.text, p.textEs)), gd));
     el.appendChild(h('p', { class: 'field-note', text: t(p.story ? 'diag-story' : 'diag-prompt') }));
     add(el, raSlot('checkup', 'speak-question'));   // "Read the question aloud"
-    var input = h('input', { type: 'text', id: 'diag-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
-      'aria-label': t('diag-answer-aria'), 'aria-describedby': 'diag-count diag-problem' + (G.note ? ' diag-note' : ''), placeholder: t('diag-placeholder') });
+    var like = answerLike(p.text), input = h('input', { type: 'text', id: 'diag-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+      'aria-label': t('diag-answer-aria'), 'aria-describedby': 'diag-count diag-problem' + (G.note ? ' diag-note' : ''), placeholder: like.ph });
     input.value = G.typed || '';
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); diagAnswer(false); } });
     el.appendChild(input);
-    if (G.note) el.appendChild(h('p', { class: 'field-note diag-note', id: 'diag-note', role: 'status', text: t(G.note) }));
+    if (G.note) el.appendChild(h('p', { class: 'field-note diag-note', id: 'diag-note', role: 'status', text: likeNote(G.note, like) }));
     el.appendChild(h('div', { class: 'diag-actions' },
       h('button', { type: 'button', class: 'btn btn--primary', id: 'diag-next', onclick: function () { diagAnswer(false); } }, t('diag-submit')),
       h('button', { type: 'button', class: 'btn btn--ghost', id: 'diag-skip', onclick: function () { diagAnswer(true); } }, t('diag-skip')),
@@ -4718,9 +4821,9 @@
         var el = $('qc-answer');
         if (!el) return;
         var a0 = el.selectionStart == null ? el.value.length : el.selectionStart, b0 = el.selectionEnd == null ? a0 : el.selectionEnd;
-        el.value = el.value.slice(0, a0) + k[1] + el.value.slice(b0);
+        el.value = el.value.slice(0, a0) + keyText(k) + el.value.slice(b0);
         el.focus();
-        try { el.setSelectionRange(a0 + k[1].length, a0 + k[1].length); } catch (e) { /* fine */ }
+        try { el.setSelectionRange(a0 + keyText(k).length, a0 + keyText(k).length); } catch (e) { /* fine */ }
       });
       box.appendChild(b);
     });
@@ -4808,18 +4911,18 @@
       qcFoot(el);
     } else if (s.kind === 'question') {
       el.appendChild(h('p', { class: 'diag-count qc-count', id: 'qc-count', text: t('qc-count', { n: Math.max(1, Gq.st.cards), max: max }) }));
-      head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, 'data-kind': s.gate ? 'gate' : s.probe ? 'probe' : s.retry ? 'retry' : 'question', text: t('qc-turn') });
+      head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, 'data-kind': s.gate ? 'gate' : s.probe ? 'probe' : s.retry ? 'retry' : 'question', text: t(s.retry ? 'qc-turn-again' : 'qc-turn') });   // a second question of the same skill says it is a new one (no verdict)
       el.appendChild(head);
       el.appendChild(glMark(h('p', { class: 'diag-problem', id: 'qc-problem', 'data-key': s.key }, problemNodes(s.text, s.textEs)), glData(s.text, [s.skill])));
       el.appendChild(h('p', { class: 'field-note', id: 'qc-prompt', text: t('diag-prompt') }));
       add(el, raSlot('checkup', 'speak-question'));   // "Read the question aloud"
-      var input = h('input', { type: 'text', id: 'qc-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
-        'aria-label': t('diag-answer-aria'), 'aria-describedby': 'qc-problem qc-prompt' + (Gq.note ? ' qc-note' : ''), placeholder: t('diag-placeholder') });
+      var like = answerLike(s.text), input = h('input', { type: 'text', id: 'qc-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+        'aria-label': t('diag-answer-aria'), 'aria-describedby': 'qc-problem qc-prompt' + (Gq.note ? ' qc-note' : ''), placeholder: like.ph });
       input.value = Gq.typed || '';
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); qcAnswer(false); } });
       el.appendChild(input);
       el.appendChild(qcKeys());
-      if (Gq.note) el.appendChild(h('p', { class: 'field-note diag-note', id: 'qc-note', role: 'status', text: t(Gq.note) }));
+      if (Gq.note) el.appendChild(h('p', { class: 'field-note diag-note', id: 'qc-note', role: 'status', text: likeNote(Gq.note, like) }));
       el.appendChild(h('div', { class: 'qc-choices' },
         qcBtn('qc-submit', 'btn--primary', '→', t('diag-submit'), function () { qcAnswer(false); }),
         qcBtn('qc-notsure-yet', 'btn--ghost', '?', t('diag-skip'), function () { qcAnswer(true); })));
@@ -4977,13 +5080,13 @@
     var U = tree.unlock && tree.unlock.id === n.id ? tree.unlock : null;
     var box = h('section', { class: 'diag unl', id: 'tree-unlock-check', 'aria-label': t('unl-aria') });
     if (!U) {
-      box.appendChild(h('h4', { text: t('unl-offer') }));
+      box.appendChild(h('h4', { text: t('unl-offer-title') }));
       box.appendChild(h('p', { text: t('unl-text') }));
       box.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'unl-offer', onclick: function () { unlockStart(n.id); } }, t('unl-offer')));
       return box;
     }
     if (U.finished) {
-      var res = U.result, title = h('h4', { id: 'unl-done', tabindex: '-1', text: res.passed ? t('unl-passed-title') : t('unl-failed-title') });
+      var res = U.result, title = h('h4', { id: 'unl-done', tabindex: '-1', text: res.passed ? t('unl-passed-title') : t(U.stopped ? 'unl-stopped-title' : 'unl-failed-title') });
       box.appendChild(title);
       if (U.stopped) box.appendChild(h('p', { text: t('unl-stopped') }));
       else if (res.passed) {
@@ -5006,12 +5109,12 @@
     if (q.story) box.appendChild(glMark(h('p', { class: 'diag-story story', id: 'unl-story', text: q.story }), gd));
     box.appendChild(glMark(h('p', { class: 'diag-problem', id: 'unl-problem', 'data-key': q.key }, q.story ? h('span', { class: 'sr-only', text: q.text }) : problemNodes(q.text, q.textEs)), gd));
     box.appendChild(h('p', { class: 'field-note', text: t(q.story ? 'diag-story' : 'unl-prompt') }));
-    var input = h('input', { type: 'text', id: 'unl-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
-      'aria-label': t('diag-answer-aria'), 'aria-describedby': 'unl-count unl-on unl-problem' + (U.note ? ' unl-note' : ''), placeholder: t('diag-placeholder') });
+    var like = answerLike(q.text), input = h('input', { type: 'text', id: 'unl-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+      'aria-label': t('diag-answer-aria'), 'aria-describedby': 'unl-count unl-on unl-problem' + (U.note ? ' unl-note' : ''), placeholder: like.ph });
     input.value = U.typed || '';
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); unlockAnswer(); } });
     box.appendChild(input);
-    if (U.note) box.appendChild(h('p', { class: 'field-note diag-note', id: 'unl-note', role: 'status', text: t(U.note) }));
+    if (U.note) box.appendChild(h('p', { class: 'field-note diag-note', id: 'unl-note', role: 'status', text: likeNote(U.note, like) }));
     box.appendChild(h('div', { class: 'diag-actions' },
       h('button', { type: 'button', class: 'btn btn--primary', id: 'unl-next', onclick: unlockAnswer }, t('unl-submit')),
       h('button', { type: 'button', class: 'btn btn--quiet', id: 'unl-stop', onclick: function () { unlockFinish(true); } }, t('unl-stop'))));
@@ -5040,7 +5143,7 @@
     sn.abilities.forEach(function (a) { if (m.abilities.indexOf(a) < 0) m.abilities.push(a); });
     if (sn.streak > m.streak) { m.streak = sn.streak; m.streakDay = sn.day; }
     if (gameReady()) gameAbilities();
-    tree.saveNote = { key: 'save-loaded', n: sn.done.length };
+    tree.saveNote = { key: sn.done.length === 1 ? 'save-loaded-one' : 'save-loaded', n: sn.done.length };
     tree.startHere = []; tree.codeLoaded = true;   // step N: after a save code the path works as before, and no region check is offered
     tree.saveTyped = '';
     if (tree.onLoaded) tree.onLoaded(sn);
@@ -5064,8 +5167,9 @@
         try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
       } }, t('save-copy')));
     el.appendChild(row);
+    var bad = !!(tree.saveNote && tree.saveNote.bad);   // a code that did not load: the box says so, and the note is its description
     var input = h('input', { type: 'text', id: 'save-input', class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
-      placeholder: t('save-placeholder') });
+      placeholder: t('save-placeholder'), 'aria-invalid': bad ? 'true' : null, 'aria-describedby': bad ? 'save-note' : null });
     input.value = tree.saveTyped || '';
     input.addEventListener('input', function () { tree.saveTyped = input.value; });
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); loadCode(input.value); } });
@@ -5196,11 +5300,13 @@
     if (cls) e.setAttribute('class', cls);
     return e;
   }
+  // one of the rocket's counts in words, with its singular ("1 upgrade", "2 upgrades")
+  function rkCount(key, n) { return t(n === 1 ? key + '-one' : key, { n: n }); }
   function rocketSvg(R, launches) {
     var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '0 0 100 150'); svg.setAttribute('class', 'rocket' + (tree.justLaunched ? ' rocket--launch' : ''));
     svg.setAttribute('role', 'img'); svg.setAttribute('focusable', 'false');
-    svg.setAttribute('aria-label', t('rk-aria', { parts: R.parts, all: R.partsAll, upgrades: R.upgrades, trail: R.trail, decorations: R.decorations }));
+    svg.setAttribute('aria-label', t('rk-aria', { parts: R.parts, all: R.partsAll, upgrades: rkCount('rk-upgrades', R.upgrades), trail: rkCount('rk-flames', R.trail), decorations: rkCount('rk-decorations', R.decorations) }));
     GM.config.rocket.parts.forEach(function (id, i) {
       var p = ROCKET_PARTS[id];
       if (p) svg.appendChild(svgEl(NS, p[0], p[1], 'rocket__part' + (i < R.parts ? ' is-built' : '')));
@@ -5263,7 +5369,7 @@
         h('span', { style: 'width:' + ready + '%' })),
       h('p', { class: 'field-note hud-ready__note', text: t('hud-ready-note') }));
     var rocket = h('div', { class: 'hud-rocket' }, rocketSvg(R, launches),
-      h('p', { class: 'hud-rocket__words', id: 'hud-rocket', text: t('hud-rocket', { parts: parts, all: R.partsAll, upgrades: R.upgrades, decorations: R.decorations, launches: launches, missions: B.length, stop: t('rk-stop-' + R.stopId) }) }),
+      h('p', { class: 'hud-rocket__words', id: 'hud-rocket', text: t('hud-rocket', { parts: parts, all: R.partsAll, upgrades: rkCount('rk-upgrades', R.upgrades), decorations: rkCount('rk-decorations', R.decorations), launches: launches, missions: B.length, stop: t('rk-stop-' + R.stopId) }) }),
       h('p', { class: 'hud-rocket__next', id: 'hud-rocket-next', text: rocketNextText(R, R.next) }),
       h('p', { class: 'hud-rocket__next', id: 'hud-rocket-part', text: rocketNextText(R, R.nextTrip && R.stop === 0 && R.parts >= 3 ? R.nextTrip : R.nextPart) }),
       rocketMap(R));
@@ -5303,7 +5409,7 @@
       var li = h('li', { class: 'mission mission--' + b.status, 'data-branch': b.branch },
         h('span', { class: 'mission__mark', 'aria-hidden': 'true', text: b.status === 'launched' ? '✓' : b.status === 'ready' ? '▲' : '○' }),
         h('span', { class: 'mission__name', text: branchName(b.branch) }),
-        h('span', { class: 'mission__state', text: b.status === 'launched' ? t('mission-launched') : b.status === 'ready' ? t('mission-ready') : t('mission-locked', { n: b.left.length }) }));
+        h('span', { class: 'mission__state', text: b.status === 'launched' ? t('mission-launched') : b.status === 'ready' ? t('mission-ready') : t(b.left.length === 1 ? 'mission-locked-one' : 'mission-locked', { n: b.left.length }) }));
       if (b.status === 'ready') li.appendChild(h('button', { type: 'button', class: (way ? 'btn btn--ghost' : 'btn btn--primary') + ' mission__go', onclick: function () { practiceBoss(b); } }, t('mission-go')));
       ml.appendChild(li);
     });
@@ -5506,7 +5612,7 @@
       card.appendChild(det);
     }
     card.appendChild(h('p', { class: 'field-note', text: 'This visit only; nothing here is stored or sent, and the app does not remember students between visits.' }));
-    if (opts && opts.close) card.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'ho-close', onclick: opts.close }, 'Close'));
+    if (opts && opts.close) card.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'ho-close', lang: lang, onclick: opts.close }, t('tx-close')));
     return card;
   }
   // the student's one message (EN/ES): a node with a 'same-mistake' flag, said once, from the problem where the flag
@@ -6007,9 +6113,9 @@
       b.addEventListener('mousedown', function (e) { e.preventDefault(); });
       b.addEventListener('click', function () {
         var start = input.selectionStart == null ? input.value.length : input.selectionStart, end = input.selectionEnd == null ? start : input.selectionEnd;
-        input.value = input.value.slice(0, start) + k[1] + input.value.slice(end);
+        input.value = input.value.slice(0, start) + keyText(k) + input.value.slice(end);
         input.focus();
-        try { input.setSelectionRange(start + k[1].length, start + k[1].length); } catch (e) { /* ignore */ }
+        try { input.setSelectionRange(start + keyText(k).length, start + keyText(k).length); } catch (e) { /* ignore */ }
         FMS.fix = input.value;
       });
       box.appendChild(b);
@@ -6077,7 +6183,7 @@
     var ol = h('ol', { class: 'find-lines', id: 'find-lines', 'aria-labelledby': 'find-intro' });
     v.lines.forEach(function (L) {
       var mark = L.mark === 'slip' ? t('find-mark-slip') : L.mark === 'checks-out' ? t('find-mark-ok') : L.mark === 'after' ? t('find-mark-after') : '';
-      var inner = [h('span', { class: 'find-line__no', 'aria-hidden': 'true', text: String(L.n) }), h('span', { class: 'find-line__text' }, mathNodes(L.text)),
+      var inner = [h('span', { class: 'find-line__no', 'aria-hidden': 'true', text: String(L.n) }), h('span', { class: 'find-line__text' }, mathLine(L.text)),
         mark ? h('span', { class: 'find-line__mark' }, h('span', { 'aria-hidden': 'true', text: L.mark === 'slip' ? '● ' : L.mark === 'checks-out' ? '✓ ' : '↑ ' }), mark) : null];
       var label = t('find-line', { n: L.n, line: L.text }) + (mark ? ', ' + mark : '');
       if (v.phase === 'spot') {
@@ -6136,7 +6242,7 @@
       if (msg) box.appendChild(msg);
       if (FMS.engine && fmSafe(v, FMS.engine)) box.appendChild(h('p', { class: 'field-note find-engine', id: 'find-engine', text: FMS.engine }));
       // the mistake's built-in question, behind "I'd like a hint"
-      var hintText = FMS.hint ? cap(mistakeText(FMS.hint.mistake, 'question').replace(/\{n\}/g, lineLabel(FMS.hint.n - 1)).replace(/\{p\}/g, lineLabel(FMS.hint.p - 1))) : '';
+      var hintText = FMS.hint ? cap(fillLineLabels(mistakeText(FMS.hint.mistake, 'question'), lineLabel(FMS.hint.n - 1), lineLabel(FMS.hint.p - 1))) : '';
       if (hintText && !fmSafe(v, hintText)) hintText = '';
       if (hintText) box.appendChild(h('div', { class: 'hint find-hint', id: 'find-hint', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('find-hint-tag') }), glMark(h('p', { class: 'hint-text' }, mathNodes(hintText, true)), glData(X.text, p ? p.skills : null))));
       var inp = h('input', { type: 'text', id: 'find-fix', class: 'warm-input find-fix', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-labelledby': 'find-step' });   // no description: the feedback is said once, by the status region (fmAnnounce)
@@ -6158,9 +6264,9 @@
     var side = v.side, mv = side.slip.move ? t('find-side-move', { move: moveName(side.slip.move) }) : '';
     var fixedLine = v.fix.fixed && FMS.typed ? FMS.typed : side.fixed.line;   // fixed alone: the student's own line
     box.appendChild(h('div', { class: 'find-side', id: 'find-side', role: 'group', 'aria-labelledby': 'find-step', 'data-shown': side.shown ? 'true' : 'false' },
-      h('div', { class: 'find-side__col find-side__col--slip' }, h('p', { class: 'find-side__title', text: t('find-side-slip', { n: n }) }), h('p', { class: 'find-side__line' }, mathNodes(side.slip.line)),
+      h('div', { class: 'find-side__col find-side__col--slip' }, h('p', { class: 'find-side__title', text: t('find-side-slip', { n: n }) }), h('p', { class: 'find-side__line' }, mathLine(side.slip.line)),
         mv ? h('p', { class: 'find-side__move', text: mv }) : null, h('p', { class: 'find-side__what', text: cap(mistakeText(side.slip.mistake, 'label')) })),
-      h('div', { class: 'find-side__col find-side__col--fixed' }, h('p', { class: 'find-side__title', text: t('find-side-fixed', { n: n }) }), h('p', { class: 'find-side__line' }, mathNodes(fixedLine)),
+      h('div', { class: 'find-side__col find-side__col--fixed' }, h('p', { class: 'find-side__title', text: t('find-side-fixed', { n: n }) }), h('p', { class: 'find-side__line' }, mathLine(fixedLine)),
         mv ? h('p', { class: 'find-side__move', text: mv }) : null)));
     fmPicture(box, v, X);
     if (v.fresh && practice(v.fresh.id)) {
@@ -6466,9 +6572,9 @@
         var el = $('rv-answer');
         if (!el) return;
         var a0 = el.selectionStart == null ? el.value.length : el.selectionStart, b0 = el.selectionEnd == null ? a0 : el.selectionEnd;
-        el.value = el.value.slice(0, a0) + k[1] + el.value.slice(b0);
+        el.value = el.value.slice(0, a0) + keyText(k) + el.value.slice(b0);
         el.focus();
-        try { el.setSelectionRange(a0 + k[1].length, a0 + k[1].length); } catch (e) { /* fine */ }
+        try { el.setSelectionRange(a0 + keyText(k).length, a0 + keyText(k).length); } catch (e) { /* fine */ }
       });
       box.appendChild(b);
     });
@@ -6530,7 +6636,7 @@
     box.appendChild(h('p', { class: 'field-note', id: 'rv-how', text: t('rv-how') }));
     add(box, raSlot('review', 'speak-question'));   // "Read the question aloud"
     var input = h('input', { type: 'text', id: 'rv-answer', class: 'rv-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
-      'aria-label': t('rv-answer-label'), 'aria-describedby': 'rv-problem rv-how' + (run.note ? ' rv-note' : ''), placeholder: t('diag-placeholder') });
+      'aria-label': t('rv-answer-label'), 'aria-describedby': 'rv-problem rv-how' + (run.note ? ' rv-note' : ''), placeholder: answerLike(q.check).ph });
     input.value = run.typed || '';
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); rvCheck(); } });
     box.appendChild(input);
@@ -6560,7 +6666,7 @@
       (f.worked || []).forEach(function (w) {
         var mv = rvMoveName(w.move);
         ol.appendChild(h('li', { class: 'rv-worked__row', 'data-line': String(w.n), 'data-move': w.move || null },
-          h('span', { class: 'rv-worked__n', text: t('rv-worked-line', { n: w.n }) }), h('span', { class: 'rv-worked__line' }, mathNodes(w.line)),
+          h('span', { class: 'rv-worked__n', text: t('rv-worked-line', { n: w.n }) }), h('span', { class: 'rv-worked__line' }, mathLine(w.line)),
           mv ? h('span', { class: 'rv-worked__move', text: t('rv-worked-move', { move: mv }) }) : null));
       });
       box.appendChild(ol);
@@ -7393,8 +7499,11 @@
   function msStuckBox(el, id) {
     if (!isStuckId(id)) return;
     var sg = msSuggest(id), key = sg.prereq && sg.sibling ? 'stuck-both' : sg.prereq ? 'stuck-prereq' : sg.sibling ? 'stuck-sibling' : 'stuck-none';
-    var box = h('div', { class: 'tree-stuck', 'data-skill': id, role: 'note' }, h('h4', { text: t('stuck-title') }),
-      h('p', { text: t(key, { prereq: sg.prereq ? skillName(sg.prereq) : '', sibling: sg.sibling ? skillName(sg.sibling) : '' }) }));
+    // "a smaller step" only when a prerequisite is named (a sibling is something different, not smaller); every case
+    // hands the student to the teacher too
+    var box = h('div', { class: 'tree-stuck', 'data-skill': id, role: 'note' }, h('h4', { text: t(sg.prereq ? 'stuck-title' : 'stuck-title-break') }),
+      h('p', { text: t(key, { prereq: sg.prereq ? skillName(sg.prereq) : '', sibling: sg.sibling ? skillName(sg.sibling) : '' }) }),
+      h('p', { class: 'stuck-teacher', text: t('stuck-teacher') }));
     var ids = [sg.prereq, sg.sibling].filter(Boolean);
     if (ids.length) box.appendChild(goList(ids));
     el.appendChild(box);
@@ -7893,7 +8002,7 @@
   function ownReset() { var O = ownState(); O.text = null; O.error = false; O.note = ''; O.stage = 'enter'; O.source = null; O.confirmed = null; }
   function renderOwnBox(body) {
     var O = ownState(), confirming = O.stage === 'confirm';
-    var box = h('div', { class: 'custom own', id: 'own-box', 'data-stage': confirming ? 'confirm' : 'enter' });
+    var box = h('div', { class: 'custom own', id: 'own-box', role: 'tabpanel', 'aria-labelledby': 'tab-custom', 'data-stage': confirming ? 'confirm' : 'enter' });
     box.appendChild(h('label', { class: 'own-label', id: 'own-label', for: 'custom-problem', text: confirming ? t('own-confirm') : t('own-label') }));
     // confirming: how the engine read the problem (the instruction word, x², ...), under "Is this your problem?"
     var read = null;
@@ -8119,8 +8228,8 @@
     card.appendChild(h('p', { class: 'ex-problem' }, problemNodes(lang === 'es' && EXM ? EXM.problemIn(ex, 'es') : ex.problem)));
     var ol = h('ol', { class: 'exm-steps' });
     (ex.steps || []).forEach(function (s) {
-      if (typeof s === 'string') { ol.appendChild(h('li', null, mathNodes(s))); return; }
-      ol.appendChild(h('li', null, h('span', { class: 'exm-line' }, mathNodes(lang === 'es' && s.lineEs ? s.lineEs : s.line)), s.move ? h('span', { class: 'nm-mini__move' }, ' · ' + moveName(s.move)) : null));
+      if (typeof s === 'string') { ol.appendChild(h('li', null, mathLine(s))); return; }
+      ol.appendChild(h('li', null, h('span', { class: 'exm-line' }, mathLine(lang === 'es' && s.lineEs ? s.lineEs : s.line)), s.move ? h('span', { class: 'nm-mini__move' }, ' · ' + moveName(s.move)) : null));
     });
     card.appendChild(ol);
     return card;
@@ -8441,7 +8550,8 @@
   function nmOnReset() { if (nmEndIfStale()) renderNameBar(); }
   // "Named it on your own" this visit for a node (a close pick counts half), as the student reads it
   function nmScore(id) { var r = progReady() && tree.prog.skills[id]; return r && r.named ? r.named.match + r.named.close / 2 : 0; }
-  function nmNumber(x) { var s = String(Math.round(x * 10) / 10); return lang === 'es' ? s.replace('.', ',') : s; }
+  // a decimal point in both languages, as everywhere else on the page and in what the engine reads
+  function nmNumber(x) { return String(Math.round(x * 10) / 10); }
 
   // ---------------------------------------------------------------- "Regents practice" (six improvements, Part 3, item 6)
   // StepCheckRegents (src/regents.js; numbers in the `regents` section of src/tree-config.js) decides everything: when
@@ -8620,7 +8730,7 @@
   function rgMistakeQuestion(item, mistake) {
     var q = '';
     // (Spanish: "de el problema" reads "del problema", as in the verdict's own sentence)
-    try { q = cap(String(mistakeText(mistake, 'question') || '').replace(/\{n\}/g, t('rg-mc-n')).replace(/\{p\}/g, t('rg-mc-p')).replace(/\bde el\b/g, 'del')); } catch (e) { q = ''; }
+    try { q = cap(fillLineLabels(mistakeText(mistake, 'question') || '', t('rg-mc-n'), t('rg-mc-p'))); } catch (e) { q = ''; }
     if (!q) return '';
     try {
       var P = S.analyzeProblem(item.text);
@@ -8782,7 +8892,7 @@
       box.appendChild(ul);
     });
     box.appendChild(h('p', { class: 'field-note rg-ref__source' },
-      h('a', { class: 'rg-ref__link', href: R.source.url, target: '_blank', rel: 'noopener', text: t('rg-sheet-link') }), ' ',
+      h('a', { class: 'rg-ref__link', href: R.source.url, target: '_blank', rel: 'noopener', text: t('rg-sheet-link') }), '. ',
       h('span', { text: (es && R.source.linkLabelEs ? R.source.linkLabelEs : R.source.linkLabel) + '.' })));
     return box;
   }
@@ -8910,7 +9020,7 @@
           h('span', { class: 'tree-go__arrow', 'aria-hidden': 'true', text: '→ ' }), h('span', { text: skillName(id) }))));
       });
       prac.appendChild(pl);
-    } else prac.appendChild(h('p', { id: 'rg-end-practice-none', text: t('rg-end-practice-none') }));
+    } else prac.appendChild(h('p', { id: 'rg-end-practice-none', text: t(E.total.of ? 'rg-end-practice-none' : 'rg-end-practice-none-yet') }));   // nothing tried: no praise
     body.appendChild(prac);
     var lines = h('div', { class: 'rg-end__lines', id: 'rg-end-lines' });
     E.lines.forEach(function (ln) {
@@ -8918,11 +9028,13 @@
       lines.appendChild(h('p', { 'data-line': ln.key, text: t(ln.key, ln.params) }));
     });
     body.appendChild(lines);
-    var det = h('details', { class: 'rg-end__byparts', id: 'rg-end-parts' }, h('summary', { class: 'rg-end__summary', text: t('rg-end-by-part') }));
-    var bl = h('ul', { class: 'rg-end__list' });
-    E.byPart.forEach(function (p) { bl.appendChild(h('li', { 'data-part': String(p.part), text: t('rg-end-part', { part: RG_PART[p.part] || p.part, earned: p.earned, of: p.of }) })); });
-    det.appendChild(bl);
-    body.appendChild(det);
+    if (E.total.of) {   // nothing tried yet: no "Part I: 0 of 0 credits" rows
+      var det = h('details', { class: 'rg-end__byparts', id: 'rg-end-parts' }, h('summary', { class: 'rg-end__summary', text: t('rg-end-by-part') }));
+      var bl = h('ul', { class: 'rg-end__list' });
+      E.byPart.forEach(function (p) { bl.appendChild(h('li', { 'data-part': String(p.part), text: t('rg-end-part', { part: RG_PART[p.part] || p.part, earned: p.earned, of: p.of }) })); });
+      det.appendChild(bl);
+      body.appendChild(det);
+    }
     body.appendChild(h('div', { class: 'rg-nav', id: 'rg-nav' },
       h('button', { type: 'button', class: 'btn btn--primary rg-btn', id: 'rg-keep', onclick: rgKeepGoing }, t(E.left > 0 ? 'rg-keep-going' : 'rg-new-set')),
       h('button', { type: 'button', class: 'btn btn--quiet rg-btn', id: 'rg-back', onclick: rgClose }, t('rg-back'))));
@@ -9119,7 +9231,7 @@
     GM.bosses(tree.cat, unitOf, isDoneId, tree.meta).forEach(function (b) {
       var state = b.status === 'launched' ? t('mission-launched') : b.status === 'ready' ? t('mission-ready') : t('tree-st-locked');
       missions[b.branch] = { status: b.status, short: t('tx-mission-card', { state: state }),
-        words: b.status === 'launched' ? t('mission-launched') : b.status === 'ready' ? t('mission-ready') : t('mission-locked', { n: b.left.length }),
+        words: b.status === 'launched' ? t('mission-launched') : b.status === 'ready' ? t('mission-ready') : t(b.left.length === 1 ? 'mission-locked-one' : 'mission-locked', { n: b.left.length }),
         go: b.status === 'ready' ? function () { practiceBoss(b); } : null };
     });
     return { quest: quest, missions: missions };
@@ -9128,7 +9240,7 @@
     if (tree.x || !treeReady()) return tree.x;
     var start = tree.start || null;
     tree.start = null;
-    tree.x = TE.mount(document, null, { mode: 'student', root: $('tree-explorer'), model: treeModel(), lang: lang, t: t, start: start,
+    tree.x = TE.mount(document, null, { mode: 'student', root: $('tree-explorer'), escapeRoot: $('view-tree'), model: treeModel(), lang: lang, t: t, start: start,
       states: treeStates, details: renderTreeDetails, decorate: treeDecorate, markers: treeMarkers,
       onShow: function () { if (tree.view !== 'tree') showView('tree', false, true); },
       onSelect: function (id) { tree.selected = id; },
@@ -9217,9 +9329,11 @@
         // a meaning-question skill (Part 4, item 14): first picks that were right, with the student's own words, and why
         if (v.interpret) { stBox.appendChild(h('p', { class: 'tree-status__progress', 'data-interpret': 'true', text: t('tree-in-count', { n: Math.min(v.clean, v.need), need: v.need }) })); stBox.appendChild(h('p', { class: 'tree-status__note', text: t('tree-in-rule') })); }
         else stBox.appendChild(h('p', { class: 'tree-status__progress', text: t('tree-progress', { n: Math.min(v.clean, v.need), need: v.need, m: v.varied || 0, k: v.spaced || 0 }) }));
-        if (v.needExplanation) stBox.appendChild(h('p', { text: v.explained ? t('tree-explained-yes') : t('tree-explained-no') }));
         // the varied note names the mixed set only for the skills it draws from (steps-config which.mixedSkills)
         var mixedHere = !!(WMC && (WMC.mixedSkills || []).indexOf(n.id) >= 0);
+        // what "a new way" and "later" mean, under the line until the first count is met (the two notes below say it then)
+        if (!v.interpret && v.clean < v.need && ((v.needVaried || 0) > 0 || (v.needSpaced || 0) > 0)) stBox.appendChild(h('p', { class: 'tree-status__key', text: t(mixedHere ? 'tree-progress-key' : 'tree-progress-key-move', { others: (PG.config.done.spaced || {}).others || 0 }) }));
+        if (v.needExplanation) stBox.appendChild(h('p', { text: v.explained ? t('tree-explained-yes') : t('tree-explained-no') }));
         if (v.clean >= v.need && (v.varied || 0) < (v.needVaried || 0)) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-need': 'varied', text: t(mixedHere ? 'tree-need-varied' : 'tree-need-varied-move') }));
         if (v.clean >= v.need && (v.spaced || 0) < (v.needSpaced || 0)) stBox.appendChild(h('p', { class: 'tree-status__note', 'data-need': 'spaced', text: t('tree-need-spaced', { others: (PG.config.done.spaced || {}).others || 0 }) }));
         msStuckBox(stBox, n.id);   // the wheel-spinning guard's smaller step (item 4a)
@@ -9242,7 +9356,13 @@
     // the skill's description: its math words can be tapped ("range" is the data meaning for a statistics skill)
     if (sk.studentDescription) el.appendChild(glMark(h('p', { class: 'tree-desc', id: 'tree-desc', text: skillDescription(sk) }), glReady() && GL.dataSkill(sk)));
     var list = function (title, ids, none) { return h('div', null, h('h4', { text: title }), ids.length ? goList(ids) : h('p', { text: none })); };
-    el.appendChild(h('div', { class: 'tree-details__lists' }, list(t('tree-needs'), n.prerequisites, t('tree-needs-none')), list(t('tree-opens'), n.needs, t('tree-opens-none'))));
+    // a locked skill's status box already lists the prerequisites still to do: "Needs first" names each skill once
+    // (the done ones here, and a line pointing up at the others), so a screen reader never hears a button twice
+    var above = v && v.status === 'locked' && !v.unlocked && v.missing && v.missing.length ? v.missing : [];
+    var doneNeeds = n.prerequisites.filter(function (id) { return above.indexOf(id) < 0; });
+    var needs = above.length ? h('div', null, h('h4', { text: t('tree-needs') }), doneNeeds.length ? goList(doneNeeds) : null,
+      h('p', { class: 'tree-needs-above', text: t('tree-needs-above') })) : list(t('tree-needs'), n.prerequisites, t('tree-needs-none'));
+    el.appendChild(h('div', { class: 'tree-details__lists' }, needs, list(t('tree-opens'), n.needs, t('tree-opens-none'))));
     cameUpBox(el, n.id);
     whichTreeBox(el, n.id);
     findTreeBox(el, n.id);   // "Find the mistake" (six improvements, Part 1, item 3)
@@ -9312,7 +9432,7 @@
     if (ulog.length) row('Unlock check', ulog.map(function (x) { return (x.stopped ? 'stopped' : x.passed ? 'passed' : 'not yet') + ' (' + x.asked + ' questions, ' + x.misses + ' missed' + (x.gap && !x.passed ? ', gap: ' + skillNameEn(x.gap) : '') + ')'; }).join('; '));
     var hr = hoRow(n.id);   // the hand-off card's flags and move for this node (Part 2, item 1)
     if (hr) { row('Flags', hr.flags.length ? hoFlagWords(hr).join(', ') : 'none'); row('Try', hoMoveWords(hr.suggest)); }
-    var box = h('div', { class: 'tree-review tree-tutor-box', lang: 'en' }, h('h4', { text: 'Tutor view' }), dl);
+    var box = h('div', { class: 'tree-review tree-tutor-box', lang: 'en' }, h('h4', { text: 'Teacher notes' }), dl);
     if (v.status === 'locked' || v.unlocked && v.status !== 'done' && v.status !== 'refresh') {
       box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'tree-unlock', onclick: function () {
         progSend({ type: v.unlocked ? 'relock' : 'unlock', id: n.id });
@@ -9328,7 +9448,7 @@
     el.hidden = !(tree.tutor && progReady());
     if (el.hidden) return;
     var T2 = PG.tutor(tree.cat, tree.prog, today());
-    el.appendChild(h('h3', { text: 'Tutor view: this visit' }));
+    el.appendChild(h('h3', { text: 'Teacher notes: this visit' }));
     var item = function (g) {
       var help = 0;
       Object.keys(g.help).forEach(function (k) { help += g.help[k]; });
@@ -9371,6 +9491,7 @@
   // The words written in shell.html: elements carry data-i18n (text), data-i18n-aria and data-i18n-alt.
   function applyStaticText() {
     document.documentElement.lang = lang;
+    document.title = t('title-a') + t('title-b') + t('title-c');   // the tab's name follows the language
     Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-aria]'), function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-alt]'), function (el) { el.setAttribute('alt', t(el.getAttribute('data-i18n-alt'))); });

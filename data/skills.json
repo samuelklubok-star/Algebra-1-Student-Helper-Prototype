@@ -10,7 +10,7 @@
       "NY-7.NS.1c"
     ],
     "codeCheck": false,
-    "studentDescription": "Add and subtract positive and negative numbers, like -7 + 3 or 5 - (-2).",
+    "studentDescription": "Add and subtract positive and negative numbers, like −7 + 3 or 5 − (−2).",
     "prerequisites": [],
     "commonMistakes": [
       "sign-slip",
@@ -39,7 +39,7 @@
       "NY-7.NS.2b"
     ],
     "codeCheck": false,
-    "studentDescription": "Multiply and divide positive and negative numbers and get the sign right, like (-6)(-4) or -18 ÷ 3.",
+    "studentDescription": "Multiply and divide positive and negative numbers and get the sign right, like (−6)(−4) or −18 ÷ 3.",
     "prerequisites": [
       "found-integer-add-sub"
     ],
@@ -64,7 +64,7 @@
       "NY-6.NS.8"
     ],
     "codeCheck": false,
-    "studentDescription": "Place numbers on a number line, and plot and read points on a grid, like (-3, 2).",
+    "studentDescription": "Place numbers on a number line, and plot and read points on a grid, like (−3, 2).",
     "prerequisites": [],
     "commonMistakes": [
       "coordinates-swapped",
@@ -161,7 +161,7 @@
       "NY-6.NS.4"
     ],
     "codeCheck": false,
-    "studentDescription": "Add and subtract fractions by finding a common denominator, like 2/3 - 5/6.",
+    "studentDescription": "Add and subtract fractions by finding a common denominator, like 2/3 − 5/6.",
     "prerequisites": [
       "found-gcf",
       "found-integer-add-sub"
@@ -218,7 +218,7 @@
       "NY-7.NS.2"
     ],
     "codeCheck": false,
-    "studentDescription": "Find the value of a power, like 2^5. Notice that (-3)^2 and -3^2 are different.",
+    "studentDescription": "Find the value of a power, like 2⁵. Notice that (−3)² and −3² are different.",
     "prerequisites": [
       "found-integer-mult-div"
     ],
@@ -309,7 +309,7 @@
       "NY-6.EE.2c"
     ],
     "codeCheck": false,
-    "studentDescription": "Work out a number expression in the right order, like 8 - 2 × 3 + 4^2.",
+    "studentDescription": "Work out a number expression in the right order, like 8 − 2 × 3 + 4².",
     "prerequisites": [
       "found-powers"
     ],
@@ -338,7 +338,7 @@
       "NY-7.NS.3"
     ],
     "codeCheck": false,
-    "studentDescription": "Put a number in for the letter and find the value, like 3x^2 - 5x when x = -2.",
+    "studentDescription": "Put a number in for the letter and find the value, like 3x² − 5x when x = −2.",
     "prerequisites": [
       "found-order-of-operations"
     ],
@@ -371,7 +371,7 @@
       "NY-6.EE.6"
     ],
     "codeCheck": false,
-    "studentDescription": "Turn words into math, like writing \"5 less than twice a number\" as 2n - 5.",
+    "studentDescription": "Turn words into math, like writing \"5 less than twice a number\" as 2n − 5.",
     "prerequisites": [
       "found-order-of-operations"
     ],
@@ -435,7 +435,7 @@
       "NY-7.EE.1"
     ],
     "codeCheck": false,
-    "studentDescription": "Put together terms that are alike, like 5x and -2x in 5x + 3 - 2x + 7.",
+    "studentDescription": "Put together terms that are alike, like 5x and −2x in 5x + 3 − 2x + 7.",
     "prerequisites": [
       "found-integer-add-sub",
       "found-term-meaning"
@@ -491,7 +491,7 @@
       "NY-7.EE.1"
     ],
     "codeCheck": false,
-    "studentDescription": "Multiply a negative number by every term in the parentheses and watch the signs, like -2(x - 5) = -2x + 10.",
+    "studentDescription": "Multiply a negative number by every term in the parentheses and watch the signs, like −2(x − 5) = −2x + 10.",
     "prerequisites": [
       "found-distribute"
     ],
@@ -517,7 +517,7 @@
       "NY-7.EE.4a"
     ],
     "codeCheck": false,
-    "studentDescription": "Undo one operation to find x, like in x - 8 = -3 or -4x = 20.",
+    "studentDescription": "Undo one operation to find x, like in x − 8 = −3 or −4x = 20.",
     "prerequisites": [
       "found-integer-mult-div"
     ],
@@ -2767,7 +2767,7 @@
       "AI-A.REI.10"
     ],
     "codeCheck": false,
-    "studentDescription": "Tell zero slope from undefined slope. Graph lines like y = 3 and x = -2.",
+    "studentDescription": "Tell zero slope from undefined slope. Graph lines like y = 3 and x = −2.",
     "prerequisites": [
       "linf-slope-points",
       "linf-graph-slope-intercept",
@@ -4444,7 +4444,7 @@
       "AI-S.ID.8"
     ],
     "codeCheck": false,
-    "studentDescription": "Use a calculator to find r. The sign tells you if the trend goes up or down, and being close to 1 or -1 means a strong linear link.",
+    "studentDescription": "Use a calculator to find r. The sign tells you if the trend goes up or down, and being close to 1 or −1 means a strong linear link.",
     "prerequisites": [
       "stat-regression-line"
     ],

@@ -65,6 +65,8 @@ function check(where, text, lang) {
   if (/^(en|es):qc-/.test(where)) ok(!BANNED_QC.test(text), `${where}: the quick check-up never says "test" or "score": "${text}"`);
   // six improvements: every new student-facing string never says "test" or "score" either (the new key prefixes; one per feature)
   if (NEW_KEYS.test(where)) { newStrings++; ok(!BANNED_QC.test(text), `${where}: a new string never says "test" or "score": "${text}"`); }
+  // older keys a review found naming the test: they never say "test" or "score" either
+  if (/^(en|es):explain-note$/.test(where)) ok(!BANNED_QC.test(text), `${where}: never says "test" or "score": "${text}"`);
   ok(NAMED.test(text) || VAGUE_OK[where.replace(/^(en|es):/, '')] || !(lang === 'es' ? VAGUE_LINE_ES : VAGUE_LINE).test(text), `${where}: names a line without its number: "${text}"`);
 }
 // a meaning question (Part 4, item 14; extension 9): the question (a problem statement, like a story: at most three short
