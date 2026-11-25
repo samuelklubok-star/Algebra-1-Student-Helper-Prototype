@@ -496,6 +496,24 @@
     undoSample: false
   };
 
+  // the teacher view (English) names a problem by its words, never its id: a bank problem's text (a story's title, a
+  // meaning question without its markup), "their own problem" or "Like terms practice"; a topic by its tab's name
+  function teacherProblemName(id) {
+    if (id === 'custom') return 'their own problem';
+    if (id === 'path') return 'Like terms practice';
+    var p = practice(id);
+    if (!p) return String(id);
+    if (p.topic === 'regents') return 'a Regents practice question';   // never its engine text: a story's text can hold the key
+    if (p.title) return p.title;
+    if (p.story) return 'a story problem';
+    return inIsText(p.text) ? inPlainText(S.analyzeProblem(p.text)) : p.text;
+  }
+  var TOPIC_MORE = { factoring: 'Simplify & factor', function: 'Functions', graph: 'Graphs', interpret: 'What it means (pick a meaning)',
+    literal: 'Formulas (solve for a letter)', statistics: 'Data and statistics' };
+  function teacherTopicName(id) {
+    for (var i = 0; i < D.topics.length; i++) if (D.topics[i].id === id) return D.topics[i].label;
+    return TOPIC_MORE[id] || id;
+  }
   function practice(id) {
     for (var i = 0; i < D.problems.length; i++) if (D.problems[i].id === id) return D.problems[i];
     return rgBank(id);   // "Regents practice": the question with shown work that is on the sheet now, else null
@@ -635,6 +653,7 @@
     if (state.hint && state.hint.ctl) state.hint.ctl.abort();
     if (!state.attempt || state.attempt.key !== problemKey()) startAttempt();
     state.attempt.sample = !!sample;
+    if (state.pending && state.pending.auto) state.pending = null;   // the page's own check of a sample: Clear or a new problem is not a fix of it
     if (sample) noteHelp('sample', !opened);
     state.lines = lines && lines.length ? lines.slice() : [''];
     pmClose();
@@ -1062,7 +1081,7 @@
           pmClose();
           state.hint = null;
         }
-        state.pending = { key: key, line: r.firstWrong, mistake: mid };
+        state.pending = { key: key, line: r.firstWrong, mistake: mid, auto: !!opts.auto };
       } else {
         if (state.hint && state.hint.ctl) state.hint.ctl.abort();
         pmClose();
@@ -1126,9 +1145,10 @@
     else if (mid !== 'other' || !state.look.mistake) { state.look.mistake = mid; state.look.skill = lookSkill(r, mid); }   // a slip the engine can't name keeps the earlier name
     if (student && (state.edited || !sameSpot)) state.look.tries++;
     var L = state.look;
+    var A = state.attempt, mine = !(A && A.key === problemKey() && A.sample);   // a sample's planted slip is not the student's (as cameUpLog and the class totals)
     if (student) {
-      if (L.skill && progReady()) progSend({ type: 'stumble', id: L.skill, flagged: attemptSkills().indexOf(L.skill) >= 0 });
-      tutorLogMistake(L);
+      if (mine && L.skill && progReady()) progSend({ type: 'stumble', id: L.skill, flagged: attemptSkills().indexOf(L.skill) >= 0 });
+      if (mine) tutorLogMistake(L);
       cameUpLog(L);
       if (L.tries >= NXC.tries.warm && !L.warmed) warmStart(L);
     }
@@ -1676,8 +1696,7 @@
     // (a meaning question, Part 4 review: its own skill first, never the tag's home skill's worked example)
     var pk = exampleFor((inIs(r) ? [r.problem.interpret.skill] : [state.look && state.look.skill, D.skillOfMistake(m.id)]).filter(function (x) { return x; }).concat(attemptSkills()));
     if (pk) {
-      var ex3 = pk.items[pk.at];
-      exampleLog(pk.skill);
+      var ex3 = pk.items[pk.at];   // logged for the tutor view where the hint lands (requestHint), never here (a language switch calls this again)
       return { level: 3, kind: 'example', source: 'built-in', text: '', example: { problem: ex3.problem, steps: EXM.lines(ex3), rich: ex3, skill: pk.skill } };
     }
     return {
@@ -1876,6 +1895,8 @@
       H.loading = false; H.ctl = null;
       if (!item) item = builtInHint(level);
       H.items.push(item); H.level = level;
+      // the tutor view's worked examples: counted once, when the example lands (setLang redraws it with builtInHint)
+      if (item.kind === 'example' && item.source === 'built-in' && item.example && item.example.skill) exampleLog(item.example.skill);
       noteHelp('hint-' + level, !!(opts && opts.asked));
       if (opts && opts.asked) hoHintLanded();   // the rapid-hints interval starts when the hint is on screen (Part 2, item 1)
       // the highest hint the student asked for (not hint 1 opening by itself on a check): the practice path's moves
@@ -2286,7 +2307,7 @@
     if (inIsText(problemText())) row(wordProblem() ? 'Question (hidden from the student)' : 'Problem', inPlainText(S.analyzeProblem(problemText())));   // a meaning question: no markup
     else row(wordProblem() ? 'Equation (hidden from the student)' : 'Problem', problemText() || '(none)');
     if (P && P.ok) {
-      row('Topic', P.topic);
+      row('Topic', teacherTopicName(P.topic));
       row('Answer', mathNodes(P.answerText || 'n/a'));
     }
     inTeacherRows(row);   // a meaning question: the key, the picks and the student's own words (Part 4, item 14)
@@ -2304,14 +2325,14 @@
       row('Mistake (checker)', D.mistakeById(state.hint.builtInMistake).label);
       row('Mistake (AI coach)', state.hint.aiMistake ? D.mistakeById(state.hint.aiMistake).label : 'n/a');
       var card = state.hint.picture;
-      row('Picture for the mistake', card ? PM_NAMES[card.model] + ' of ' + (card.prevIndex >= 0 ? 'line ' + (card.prevIndex + 1) : 'the problem') + ' (' + card.kind + ', tag ' + card.tag + ')' : 'none');
+      row('Picture for the mistake', card ? PM_NAMES[card.model] + ' picture of ' + (card.prevIndex >= 0 ? 'line ' + (card.prevIndex + 1) : 'the problem') : 'none');
     }
     row('AI coach', AI.usable() ? (AI.server ? 'on (coach server)' : 'on (Claude page)') : 'off (built-in hints)');
     if (Classes.available) row('Class totals', Classes.code ? 'counting for class ' + Classes.code : 'not in a class');
     row('Checker version', S.version);
     el.appendChild(dl);
     if (r && r.ok) {
-      var table = h('table', null, h('thead', null, h('tr', null, h('th', { text: '#' }), h('th', { text: 'Line' }), h('th', { text: 'Status' }), h('th', { text: 'Checker reads it as' }), h('th', { text: 'Notes' }))));
+      var table = h('table', null, h('thead', null, h('tr', null, h('th', { text: '#' }), h('th', { text: 'Line' }), h('th', { text: 'Status' }), h('th', { text: 'The line works out to' }), h('th', { text: 'Notes' }))));
       var tb = h('tbody');
       r.lines.forEach(function (l) {
         if (l.status === 'empty') return;
@@ -2628,7 +2649,7 @@
     el.appendChild(h('h3', { text: 'Pictures for mistakes' }));
     var ul = h('ul', { class: 'explore-rows' });
     rows.forEach(function (x) {
-      ul.appendChild(h('li', { text: x.problem + ', line ' + x.lineNo + ': ' + PM_NAMES[x.model] + ' (' + x.kind + ', tag ' + x.tag + ')' +
+      ul.appendChild(h('li', { text: teacherProblemName(x.problem) + ', line ' + x.lineNo + ': ' + PM_NAMES[x.model] + ' picture' +
         (x.canDemo ? '; pressed the flip: ' + yn(x.demo) : '') + '; asked for a hint after it: ' + yn(x.hintAfter) +
         '; fixed on the next check: ' + (x.fixed === 'next' ? 'yes' : x.fixed === 'later' ? 'later' : 'not yet') }));
     });
@@ -3678,7 +3699,7 @@
       var t1 = h('table', null, h('caption', { class: 'sr-only', text: 'Problems this visit' }),
         h('thead', null, h('tr', null, ['#', 'Problem', 'Where', 'Kind', 'Skills', 'Result', 'Help used'].map(function (x) { return h('th', { text: x }); }))));
       var b1 = h('tbody');
-      s.rows.forEach(function (r) { b1.appendChild(h('tr', null, cell(r.n), cell(r.problem), cell(r.where), cell(r.kind), cell(r.skills.join(', ')), cell(r.result), cell(r.help))); });
+      s.rows.forEach(function (r) { b1.appendChild(h('tr', null, cell(r.n), cell(teacherProblemName(r.problem)), cell(r.where), cell(r.kind), cell(r.skills.map(function (id) { return names[id] || id; }).join('; ')), cell(r.result), cell(r.help))); });
       t1.appendChild(b1);
       el.appendChild(h('div', { class: 'table-wrap' }, t1));
     }
@@ -4224,8 +4245,8 @@
     var A = state.attempt, skills = attemptSkills();
     guessNoteCheck(r, opts);   // a problem a guess can answer: was the first check that picked right? (Part 4 review)
     if (!progReady() || !A || A.key !== problemKey() || !skills.length) return;
-    if (!A.attempted) { A.attempted = true; progSend({ type: 'attempt', key: progressKey(), skills: skills }); }   // the first check of the problem (item 4a: spacing, the guard)
-    if (r.firstWrong >= 0 && !opts.byModel) progSend({ type: 'flagged', key: progressKey(), skills: skills });
+    if (!A.attempted && !A.sample) { A.attempted = true; progSend({ type: 'attempt', key: progressKey(), skills: skills }); }   // the first check of the problem (item 4a: spacing, the guard)
+    if (r.firstWrong >= 0 && !opts.byModel && !A.sample) progSend({ type: 'flagged', key: progressKey(), skills: skills });   // a sample's planted slip is not the student's
     inNoteCheck(r);   // a meaning question: the pick made, and whether the first pick was the key (Part 4, item 14)
     if (!opts.byModel && !A.xpAttempt) { A.xpAttempt = true; gameXp('attempt'); }
     if (r.state !== 'complete') return;
@@ -5458,8 +5479,8 @@
   // ---------------------------------------------------------------- the teacher hand-off card (Algebra 1 plan, Part 2, item 1)
   // One row per tree node touched this visit, from PG.handoff (src/progress.js) over the progress record plus what the
   // page keeps beside it (the "came up" spots, the warm-ups run, the rapid hint count): ids and counts only, memory
-  // only, never stored or sent. Shown behind "Show your teacher" in the session summary once a problem is finished
-  // (the short card: at most five items, the rows under "Details"), and always in the tutor view's summary (every row
+  // only, never stored or sent. Shown behind "Show your teacher" in the session summary once the student has checked
+  // her work (the short card: at most five items, the rows under "Details"), and always in the tutor view's summary (every row
   // open). Teacher text, English only (lang="en"), like the tutor view. No names, no
   // problem text, no work, no clock values: the student's lines never reach it. Every threshold and the move table are
   // the `handoff` section of src/tree-config.js; only the English words for the codes live here.
@@ -5467,7 +5488,8 @@
     'sit-one-line': 'sit with the student for one line', 'prerequisite-first': 'go one skill down the tree: practice the prerequisite first',
     'warm-up-prereq': 'a 2-minute warm-up on the foundation skill, then back to this one', 'area-model': 'draw the area model together, then watch one problem',
     'redo-aloud': 'have the student redo one line aloud while you watch', 'retry-warm-up': 'retry the warm-up questions together on paper',
-    'watch-one-problem': 'watch one problem start to finish', 'first-teach': 'teach this move from the start, then watch one problem' };
+    'watch-one-problem': 'watch one problem start to finish', 'first-teach': 'teach this move from the start, then watch one problem',
+    'ask-on-paper': 'ask one question on this skill on paper, then teach from where it breaks' };
   var HO_REASONS = { missed: 'missed', 'not-sure': 'not sure', 'new': 'new to them' };
   var HO_FLAGS = { 'same-mistake': 'the same mistake {n} times', 'warm-up-not-cleared': 'a warm-up that did not clear it', 'rapid-hints': 'rapid hint clicks',
     'prerequisite-gap': 'a prerequisite gap (a foundation skill)', stuck: 'stuck (many tries, no solve alone)' };
@@ -5521,7 +5543,20 @@
   function hoFlagWords(row) {
     var most = 0;
     row.mistakes.forEach(function (m) { if (m.n > most) most = m.n; });
-    return row.flags.map(function (f) { return (HO_FLAGS[f] || f).replace('{n}', String(most)); });
+    return row.flags.map(function (f) {
+      var w = (HO_FLAGS[f] || f).replace('{n}', String(most)), gaps = f === 'prerequisite-gap' ? hoGapSkills(row.id) : [];
+      return gaps.length ? w + ': ' + gaps.map(skillNameEn).join(' and ') : w;   // which foundation skill (each once)
+    });
+  }
+  // the foundation skills behind a node's 'prerequisite-gap' flag: the home skills of the slips that came up on it that
+  // sit in handoff.prerequisiteGap.unit (the rule of src/progress.js handoff(), on the same "came up" record)
+  function hoGapSkills(id) {
+    var unit = ((hoConfig().prerequisiteGap || {}).unit) || 'foundations', by = hoExtra().cameUp[id] || {}, out = [];
+    Object.keys(by).forEach(function (mid) {
+      var home = by[mid].home, s = home && home !== id && MAP.filter(function (x) { return x.id === home; })[0];
+      if (s && s.unit === unit && out.indexOf(home) < 0) out.push(home);
+    });
+    return out;
   }
   function hoMoveWords(code) { return HO_MOVES[code] || code || HO_MOVES['watch-one-problem']; }
   function hoRowWords(row) {
@@ -5549,8 +5584,19 @@
   //  - the full card (opts.full: the tutor view's summary), every row open as before.
   // A feature that needs the teacher adds at most one clause under Details; its full rows go in the tutor view.
   var hoDetailsOpen = {};   // which short cards have "Details" open (by card id), so a redraw keeps it; memory only
-  function hoWhy(x) { return '(' + (HO_REASONS[x.reason] || x.reason) + (x.from ? ' on ' + skillNameEn(x.from) : '') + ')'; }
-  function hoRecheckWords(ids) { return 'Recheck on paper another day: ' + (ids.length ? ids.map(skillNameEn).join('; ') : 'none yet') + '.'; }
+  // a missed starting point: the check-up stepped down to it from the skill whose question was missed (review finding
+  // 12-16: "missed on X" next to an easier skill read as a mistake on that skill)
+  function hoWhy(x) {
+    if (x.reason === 'missed') return x.from && x.from !== x.id ? '(the check-up stepped down here after a miss on ' + skillNameEn(x.from) + ')' : '(missed on the check-up)';
+    return '(' + (HO_REASONS[x.reason] || x.reason) + (x.from ? ' on ' + skillNameEn(x.from) : '') + ')';
+  }
+  // a skill the quick check-up credited from a right answer above it was never asked: say so wherever it is listed for a
+  // recheck (review finding 12-4), so the teacher can tell the skills the student answered from the ones inferred
+  function hoRecheckName(d) {
+    var cr = (d && d.checkup && d.checkup.credited) || [];
+    return function (id) { return skillNameEn(id) + (cr.indexOf(id) >= 0 ? ' (credited, not asked)' : ''); };
+  }
+  function hoRecheckWords(ids, d) { return 'Recheck on paper another day: ' + (ids.length ? ids.map(hoRecheckName(d)).join('; ') : 'none yet') + '.'; }
   // the at most five items of the closed card, in the spec's order; each an <li> with data-item
   function hoShortList(d) {
     var S = d.short, cfg = hoConfig(), times = ((cfg.short || {}).repeatMistake || {}).times, ul = h('ul', { class: 'ho-short' });
@@ -5564,7 +5610,13 @@
       var F = S.focus, row = null;
       d.rows.forEach(function (r) { if (!row && r.id === F.id) row = r; });
       var whyWords = F.source === 'flagged' ? (row ? hoFlagWords(row).join(', ') : F.flags.join(', ')) : 'where the check-up starts ' + hoWhy(F);
-      item('focus', 'Needs you most: ' + skillNameEn(F.id) + ' — ' + whyWords + ' — try: ' + hoMoveWords(F.move), null, { 'data-focus': F.id, 'data-source': F.source });
+      // three short lines with bold labels, so the item stays short on a phone (review finding 12-17)
+      item('focus', '', null, { 'data-focus': F.id, 'data-source': F.source });
+      var fli = ul.lastChild;
+      [['Needs you most:', skillNameEn(F.id)], ['Why:', whyWords], ['Try:', hoMoveWords(F.move)]].forEach(function (p, i) {
+        if (i) fli.appendChild(document.createTextNode(' '));
+        fli.appendChild(h('span', { class: 'ho-line' }, h('strong', { text: p[0] }), ' ' + p[1]));
+      });
     }
     // 4. mistakes that came up twice or more (the threshold: handoff.short.repeatMistake.times)
     if (S.repeats.length) {
@@ -5572,8 +5624,8 @@
         (S.repeatsMore ? ', and ' + S.repeatsMore + ' more under Details' : '') + '.');
     }
     // 5. "Recheck on paper another day": the first few skills by name; the whole list under Details when there are more
-    if (S.recheckMore) item('recheck', 'Recheck on paper another day: ' + S.recheck.map(skillNameEn).join('; ') + '; and ' + S.recheckMore + ' more under Details.', 'ho-recheck-short');
-    else item('recheck', hoRecheckWords(d.recheck), 'ho-recheck');
+    if (S.recheckMore) item('recheck', 'Recheck on paper another day: ' + S.recheck.map(hoRecheckName(d)).join('; ') + '; and ' + S.recheckMore + ' more under Details.', 'ho-recheck-short');
+    else item('recheck', hoRecheckWords(d.recheck, d), 'ho-recheck');
     return ul;
   }
   function hoCard(opts) {
@@ -5606,7 +5658,10 @@
       if (C.starting.length) cu.appendChild(su);
       var line = C.starting.length ? 'Starting point: ' + skillNameEn(C.starting[0].id) + ' ' + hoWhy(C.starting[0]) : 'Starting point: none yet';
       line += '; also: ' + (C.starting.length > 1 ? C.starting.slice(1).map(function (x) { return skillNameEn(x.id); }).join(', ') : 'none');
-      line += '; checked once, recheck another day: ' + (C.recheck.length ? C.recheck.map(skillNameEn).join(', ') : 'none');
+      // the recheck list in two parts: the skills the student answered right, and the ones credited without a question
+      var rcAns = C.recheck.filter(function (id) { return C.checked.indexOf(id) >= 0; }), rcCred = C.recheck.filter(function (id) { return C.checked.indexOf(id) < 0; });
+      line += '; answered right, recheck another day: ' + (rcAns.length ? rcAns.map(skillNameEn).join(', ') : 'none');
+      if (rcCred.length) line += '; credited, not asked: ' + rcCred.map(skillNameEn).join(', ');
       cu.appendChild(h('p', { class: 'ho-copy-label', text: 'To copy onto a group sheet:' }));
       cu.appendChild(h('p', { class: 'ho-copy', id: pre + 'copy', text: line }));
     }
@@ -5621,7 +5676,7 @@
     if (full) {
       card.appendChild(h('p', { class: 'ho-totals', text: 'Finished alone: ' + d.totals.alone + '. With help: ' + d.totals.helped + '.' }));
       card.appendChild(rowsEl);
-      card.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck) }));
+      card.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck, d) }));
       if (fmEl) card.appendChild(fmEl);
       if (rvEl) card.appendChild(rvEl);
       if (ssEl) card.appendChild(ssEl);
@@ -5631,7 +5686,7 @@
       card.appendChild(hoShortList(d));
       var det = h('details', { class: 'ho-details', id: pre + 'details', open: !!hoDetailsOpen[cid], ontoggle: function () { hoDetailsOpen[cid] = det.open; } },
         h('summary', { class: 'ho-details__summary', text: 'Details' }), h('h4', { text: 'Each skill worked on' }), rowsEl);
-      if (d.short.recheckMore) det.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck) }));
+      if (d.short.recheckMore) det.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck, d) }));
       if (fmEl) det.appendChild(fmEl);
       if (rvEl) det.appendChild(rvEl);
       if (ssEl) det.appendChild(ssEl);
@@ -5656,11 +5711,13 @@
     });
     return show;
   }
-  // in the session summary: the message, and once a problem is finished the "Show your teacher" button and its card
+  // in the session summary: the message, and once the student has checked her own work (a problem finished or not:
+  // the stuck student is the one whose card the teacher needs) the "Show your teacher" button and its card; the page's
+  // own check of the opening sample is not a check (state.session.checks stays 0, and renderSession draws nothing)
   function hoSessionPart(el, finished) {
     if (!hoReady()) return;
     if (hoStudentFlag()) el.appendChild(h('p', { class: 'ho-flag', role: 'note', text: t('ho-flag', { n: (hoConfig().sameMistake || {}).times || 3 }) }));
-    if (!finished) return;
+    if (!finished && !state.session.checks) return;
     var open = !!state.hoOpen;
     el.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ho-show', id: 'ho-show', 'aria-expanded': open ? 'true' : 'false', 'aria-controls': open ? 'ho-card' : null,
       onclick: function () { hoToggle(!open); } }, t('ho-show')));
@@ -9095,10 +9152,22 @@
     RGS.hist.forEach(function (x) { if (rgTried(x)) F = x; });
     if (!F) return '';
     var S2 = RG.teacherSummary(F);
-    var parts = S2.byPart.map(function (p) { return 'Part ' + (RG_PART[p.part] || p.part) + ': ' + p.tried + ' of ' + p.items + ' tried, ' + p.earned + ' of ' + p.of + ' credits'; }).join('; ');
-    return 'Regents practice, set ' + S2.setNumber + ': ' + S2.tried + ' of ' + S2.items + ' questions tried (' + parts + '); ' + S2.credits.earned + ' of ' + S2.credits.of + ' credits' +
+    var parts = S2.byPart.map(function (p) {
+      var name = 'Part ' + (RG_PART[p.part] || p.part) + ': ';
+      if (p.tried === 0) { var of = rgSetOf(F, p.part); return name + 'not tried (' + p.items + (p.items === 1 ? ' question, ' : ' questions, ') + of + (of === 1 ? ' credit)' : ' credits)'); }
+      return name + p.tried + ' of ' + p.items + ' tried, ' + p.earned + ' of ' + p.of + ' credits';
+    }).join('; ');
+    return 'Regents practice, set ' + S2.setNumber + ': ' + S2.tried + ' of ' + S2.items + ' questions tried (' + parts + '); ' + rgCreditWords(F, S2) +
       (S2.share != null ? ', ' + S2.share + '% next to about ' + S2.passShare + '% to pass (' + (RG_GUIDE[S2.guide] || S2.guide) + ')' : '') +
       '; skills behind the missed credits: ' + (S2.skills.length ? S2.skills.map(function (x) { return skillNameEn(x.id); }).join('; ') : 'none') + '.';
+  }
+  // a set's credits (without the pieces a teacher checks), of one part or of the whole set
+  function rgSetOf(F, part) { var n = 0; F.items.forEach(function (x) { if (part == null || x.part === part) n += x.of; }); return n; }
+  // "13 of 16 credits"; for a set not every question of which was reached, "on the 8 questions tried (20 credits in the set)"
+  function rgCreditWords(F, S2) {
+    var all = rgSetOf(F, null), reached = F.items.filter(function (x) { return x.tries > 0 || x.passed; }).length, w = S2.credits.earned + ' of ' + S2.credits.of + ' credits';
+    if (S2.credits.of >= all) return w;
+    return w + ' on the ' + reached + (reached === S2.tried ? (reached === 1 ? ' question tried' : ' questions tried') : (reached === 1 ? ' question tried or skipped' : ' questions tried or skipped')) + ' (' + all + ' credits in the set)';
   }
   // the tutor view: every set of the visit, a row per question
   function regentsTutorRows(el) {
@@ -9109,7 +9178,7 @@
     sets.forEach(function (F) {
       var S2 = RG.teacherSummary(F);
       el.appendChild(h('p', { class: 'rg-tutor__sum', 'data-set': String(S2.setNumber), text: 'Set ' + S2.setNumber + (S2.mixAll ? ' (every topic mixed in)' : '') + (S2.six ? ' (with a six-credit question)' : '') + ': ' + S2.tried + ' of ' + S2.items + ' questions tried' +
-        (S2.stopped ? ', stopped for now' : S2.done ? ', finished' : ', under way') + '; ' + S2.credits.earned + ' of ' + S2.credits.of + ' credits' +
+        (S2.stopped ? ', stopped for now' : S2.done ? ', finished' : ', under way') + '; ' + rgCreditWords(F, S2) +
         (S2.share != null ? ' (' + S2.share + '%, next to about ' + S2.passShare + '% to pass: ' + (RG_GUIDE[S2.guide] || S2.guide) + ')' : '') +
         '; multiple choice right on the first pick: ' + S2.firstTry.right + ' of ' + S2.firstTry.of + '; credits a teacher checks: ' + S2.teacherChecks + '; questions where a teacher would decide: ' + S2.decide + '.' }));
       var table = h('table', { class: 'rg-tutor__table' }, h('thead', null, h('tr', null, h('th', { text: '#' }), h('th', { text: 'Part' }), h('th', { text: 'Skill' }), h('th', { text: 'Kind' }), h('th', { text: 'Tries' }), h('th', { text: 'Credits' }), h('th', { text: 'Mistakes named' }))));
@@ -9181,7 +9250,13 @@
       showView(next, true);
     });
     $('tree-review').addEventListener('change', function () { tree.review = $('tree-review').checked; renderTree(); });
-    $('tree-tutor').addEventListener('change', function () { tree.tutor = $('tree-tutor').checked; renderTree(); });
+    $('tree-tutor').addEventListener('change', function () {
+      tree.tutor = $('tree-tutor').checked;
+      renderTree();
+      // the switch sits at the bottom of the tab and the summary over the tree: go to it, so ticking it visibly does something
+      var hd = tree.tutor && $('tree-tutor-title');
+      if (hd) { hd.focus({ preventScroll: true }); hd.scrollIntoView({ block: 'start' }); }
+    });
     // Back, Forward or a typed link: an entry with no tree link shows Practice (its work as it was); a tree link shows
     // the tree tab at that view (before the tree is drawn, the tab opens with it; on the tree tab, the tree hears it)
     window.addEventListener('hashchange', function () {
@@ -9465,13 +9540,18 @@
   function tutorDetails(n, v) {
     var dl = h('dl'), row = function (k, val) { dl.appendChild(h('dt', { text: k })); dl.appendChild(h('dd', { text: val })); };
     var help = Object.keys(v.help).map(function (k) { return (HELP_NAMES[k] || k) + ' × ' + v.help[k]; });
-    row(v.interpret ? 'Right on the first pick, with their words' : 'Solved with no help', v.clean + ' of ' + v.need + (v.needExplanation ? (v.explained ? ', step explained' : ', no step explained yet') : ''));
+    row(v.interpret ? 'Right on the first pick, with their words' : 'Solved with no help', v.clean + ' of ' + v.need + (v.needExplanation ? (v.explained ? ', step explained' : ', no step explained yet (after a solve, the student says in their own words why one step works)') : ''));
     row('Solved with help', String(v.helped));
     row('Help used', help.length ? help.join(', ') : 'none');
     row('Lines flagged', String(v.flagged));
     // mastery within a visit (item 4a): the varied and spaced solves, the tries, the full solutions, the guard
-    row('Mastery', 'varied ' + (v.varied || 0) + ' of ' + (v.needVaried || 0) + ', later in this visit ' + (v.spaced || 0) + ' of ' + (v.needSpaced || 0) + '; problems tried since the last solve alone ' + (v.attempts || 0) +
-      ', problems with the full solution since then ' + (v.fulls || 0) + (v.stuck ? '; stuck (the path, the quest and the hints step aside; never a lockout)' : ''));
+    // in plain words (review finding 12-7): what "done" still needs besides the solves alone, and the tries since the last one
+    var more = [];
+    if (v.needVaried) more.push('a solve on their own that starts with a different first move than the problem before, or one from the mixed set: ' + (v.varied || 0) + ' of ' + v.needVaried);
+    if (v.needSpaced) more.push('a solve on their own after ' + ((PG.config.done.spaced || {}).others || 0) + ' problems of other skills: ' + (v.spaced || 0) + ' of ' + v.needSpaced);
+    row('Also needed for done', more.length ? more.join(' · ') : 'nothing else');
+    row('Since the last solve on their own', (v.attempts || 0) + ' problems tried, ' + (v.fulls || 0) + ' with the full solution shown' +
+      (v.stuck ? '; looks stuck, so the app suggests an easier skill and a warm-up first and leaves this skill off the path for now (it never locks it)' : ''));
     if (v.status === 'done' || v.status === 'refresh') row('Done', (v.source === 'practice' ? 'by practice' : 'by ' + v.source) + (v.doneOn ? ' on ' + v.doneOn : ''));
     var dl0 = tree.diagLast || (tree.diag && tree.diag.state);
     if (dl0 && tree.diagPlan && tree.diagPlan.item[n.id]) {
@@ -9500,7 +9580,7 @@
     el.hidden = !(tree.tutor && progReady());
     if (el.hidden) return;
     var T2 = PG.tutor(tree.cat, tree.prog, today());
-    el.appendChild(h('h3', { text: 'Teacher notes: this visit' }));
+    el.appendChild(h('h3', { id: 'tree-tutor-title', tabindex: '-1', text: 'Teacher notes: this visit' }));   // the switch's change focuses it
     var item = function (g) {
       var help = 0;
       Object.keys(g.help).forEach(function (k) { help += g.help[k]; });

@@ -1719,7 +1719,7 @@ async function quickChecks(browser) {
     await page.click('#qc-teacher');
     const card = await text(page, '#ho-card-qc');
     ok('quick: "Show your teacher" before any problem is finished: the card with the check-up row and a line to copy', card.includes('Check-up') && card.includes('Starting at:') && card.includes('(new to them)') &&
-      card.includes('teach this move from the start, then watch one problem') && /Starting point: .+ \(new to them\); also: .+; checked once, recheck another day: none/.test(card), card);
+      card.includes('teach this move from the start, then watch one problem') && /Starting point: .+ \(new to them\); also: .+; answered right, recheck another day: none/.test(card), card);
     ok('quick: the card never shows the tutor-only lines', !card.includes('Picked I can do this') && !card.includes('Picked New to me'), card);
     await ctx.close();
     // n ≥ 1: an honest strong student
@@ -1944,8 +1944,8 @@ async function handoffShortChecks(browser) {
   ok('short card: "Details" is a native <details> that starts closed, its summary at least 44 px tall', !!v.details && v.details.tag === 'DETAILS' && v.details.open === false && v.details.summary === 'Details' && v.details.summaryH >= 44, JSON.stringify(v.details));
   const foc = v.items.find((x) => x.kind === 'focus');
   ok('short card: with no flagged skill, the one skill is the check-up\'s first Start here skill, with its reason and one move', !!foc && foc.source === 'checkup' && !!v.firstStart && foc.focus === v.firstStart &&
-    foc.text.startsWith('Needs you most: ' + SK(v.firstStart) + ' — where the check-up starts (') && / — try: [a-z0-9]/.test(foc.text), JSON.stringify(foc) + ' / ' + v.firstStart);
-  ok('short card: the full check-up row and the line to copy are inside Details, out of sight while it is closed', v.checkupIn && v.copyIn && !v.copyShown && !v.rowsShown && /^Starting point: .+; also: .+; checked once, recheck another day: /.test(v.copy), JSON.stringify({ in: [v.checkupIn, v.copyIn], shown: [v.copyShown, v.rowsShown], copy: v.copy }));
+    foc.text.startsWith('Needs you most: ' + SK(v.firstStart) + ' Why: where the check-up starts (') && / Try: [a-z0-9]/.test(foc.text), JSON.stringify(foc) + ' / ' + v.firstStart);
+  ok('short card: the full check-up row and the line to copy are inside Details, out of sight while it is closed', v.checkupIn && v.copyIn && !v.copyShown && !v.rowsShown && /^Starting point: .+; also: .+; answered right, recheck another day: /.test(v.copy), JSON.stringify({ in: [v.checkupIn, v.copyIn], shown: [v.copyShown, v.rowsShown], copy: v.copy }));
   ok('short card: the words the full card had are all still on the card or under Details', ['Finished alone: 0. With help: 0.', 'Recheck on paper another day:', 'Check-up', 'Checked: answered right:', 'Credited from a right answer:', 'Starting at:', 'To copy onto a group sheet:', 'This visit only; nothing here is stored or sent'].every((w) => v.text.includes(w)), v.text);
   const rc = v.items.find((x) => x.kind === 'recheck');
   const named = rc.text.replace(/^Recheck on paper another day: /, '').replace(/; and \d+ more under Details\.$|\.$/, '').split('; ').filter((x) => x && x !== 'none yet');
@@ -1990,7 +1990,7 @@ async function handoffShortChecks(browser) {
   const rep = v && v.items.find((x) => x.kind === 'repeats'), foc2 = v && v.items.find((x) => x.kind === 'focus');
   ok('short card: the same slip twice: "Came up twice or more: <label> (2 times; fixed alone 0)."', !!rep && rep.text === 'Came up twice or more: ' + capLabel + ' (2 times; fixed alone 0).', JSON.stringify(rep));
   ok('short card: a flagged skill is now the one that most needs the teacher (before the check-up\'s Start here), with its flag in words and its move', !!foc2 && foc2.source === 'flagged' && foc2.focus === 'lin-distribute' &&
-    foc2.text.startsWith('Needs you most: ' + SK('lin-distribute') + ' — ') && foc2.text.includes('a prerequisite gap (a foundation skill)') && foc2.text.includes(' — try: '), JSON.stringify(foc2));
+    foc2.text.startsWith('Needs you most: ' + SK('lin-distribute') + ' Why: ') && foc2.text.includes('a prerequisite gap (a foundation skill)') && foc2.text.includes(' Try: '), JSON.stringify(foc2));
   ok('short card, 320 px, every item that can show today: still five or fewer, in order, and Details stayed open through the redraws', v.items.length <= 5 && v.items.map((x) => x.kind).join() === 'finished,focus,repeats,recheck' && v.details.open && v.copyShown &&
     v.pageW <= v.winW && v.right <= v.winW, JSON.stringify({ kinds: v.items.map((x) => x.kind), d: v.details, pageW: v.pageW, right: v.right }));
   ok('short card: the card has none of the typed problems or lines', !/[=]|−3x|−4x|\d{4}-\d{2}-\d{2}/.test(v.text), v.text.slice(0, 300));
@@ -9278,6 +9278,378 @@ async function fixes2026Look(browser) {
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)
 async function fixes2026Teachers(browser) {
+  // 12-1: Check on the untouched opening sample is not the student's work: no gap, no flag, no "Mistakes this visit" row,
+  // no stumble (a done foundation skill from a save code stays done); her own slip after Clear still counts. 1d-10: the
+  // page's own check of the sample is not a mistake she found and fixed.
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#btn-check');
+    await page.waitForSelector('#row-0.is-wrong');
+    await page.click('#view-tab-tree');
+    await page.check('#tree-tutor');
+    const sum = await page.evaluate(() => document.getElementById('tree-tutor-summary').textContent);
+    ok('12-1: Check on the untouched sample: the tutor view has no gap and no "Mistakes this visit" row', sum.includes('Gaps (help needed or lines flagged, not done yet)None yet this visit.') && !/Distribute/.test(sum), sum.slice(0, 400));
+    await page.uncheck('#tree-tutor');
+    await page.click('#view-tab-practice');
+    await page.click('#btn-clear');
+    await page.fill('#line-0', '2x + 3 = 14');
+    await page.click('#btn-check');
+    await page.waitForSelector('#row-0.is-wrong');
+    await page.click('#view-tab-tree');
+    await page.check('#tree-tutor');
+    const sum2 = await page.evaluate(() => document.getElementById('tree-tutor-summary').textContent);
+    ok('12-1: her own slip after Clear is still a gap in the tutor view', /Gaps \(help needed or lines flagged, not done yet\)[^]*1 flagged/.test(sum2), sum2.slice(0, 400));
+    await page.uncheck('#tree-tutor');
+    ok('12-1: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    const SCODE = require('../src/savecode.js');
+    const { page, ctx, errors } = await newPage(browser, {});
+    const d = await page.evaluate(() => { const x = new Date(); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); });
+    const done = ['found-integer-add-sub', 'found-integer-mult-div', 'found-distribute'];
+    await page.click('#view-tab-tree');
+    await page.fill('#save-input', SCODE.encode({ day: d, done: done, fresh: Object.fromEntries(done.map((id) => [id, d])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 }));
+    await page.press('#save-input', 'Enter');
+    await page.waitForSelector('#save-note');
+    const before = await treeStatus(page, 'found-distribute');
+    await page.click('#view-tab-practice');
+    await page.click('#btn-check');
+    await page.waitForSelector('#row-0.is-wrong');
+    const after = await treeStatus(page, 'found-distribute');
+    ok('12-1: a done foundation skill from a save code stays done after Check on the untouched sample', before === 'done' && after === 'done', before + ' → ' + after);
+    ok('12-1 (save code): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#btn-clear');
+    await page.fill('#line-0', '2x + 6 = 14'); await page.click('#btn-add'); await page.fill('#line-1', '2x = 8'); await page.click('#btn-add'); await page.fill('#line-2', 'x = 4');
+    await page.click('#btn-check');
+    await page.waitForSelector('#session .chip');
+    const ses = await page.evaluate(() => document.getElementById('session').textContent);
+    ok('1d-10: Clear and a clean solve: the session line counts no "mistake found and fixed" for the sample\'s planted slip', /0 mistakes found and fixed/.test(ses) && !/Distributed to only part/.test(ses), ses);
+    ok('1d-10: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 1d-7: "Show your teacher" is on the Practice tab after a check of her own, not only once a problem is finished (the
+  // stuck student is the one whose card the teacher needs); the untouched sample's slip is not on the early card (12-1)
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 320, height: 800 } });
+    ok('1d-7: no button on a fresh page (no check of her own yet)', !(await page.$('#ho-show')));
+    await page.click('#btn-check');
+    await page.waitForSelector('#row-0.is-wrong');
+    let b = await page.$('#ho-show');
+    ok('1d-7: after Check on the sample (nothing finished), "Show your teacher" is in the session summary', !!b && (await b.textContent()) === 'Show your teacher' && !!(await page.$('#session #ho-show')));
+    if (b) await b.click();
+    let card = await page.evaluate(() => { const c = document.getElementById('ho-card'); return c ? { text: c.textContent, rows: c.querySelectorAll('.ho-rows li').length } : null; });
+    ok('1d-7: the early card carries no row for the sample\'s planted slip', !!card && card.rows === 0 && !/Distribute/.test(card.text), JSON.stringify(card));
+    if (card) await page.click('#ho-close');
+    await page.click('#btn-clear');
+    await page.fill('#line-0', '2x + 3 = 14');
+    for (let i = 0; i < 2; i++) { await page.click('#btn-check'); await page.waitForSelector('#row-0.is-wrong'); }
+    b = await page.$('#ho-show');
+    ok('1d-7: a stuck student (her own slip, nothing finished) has "Show your teacher"', !!b);
+    if (b) await b.click();
+    card = await page.evaluate(() => { const c = document.getElementById('ho-card'); return c ? { text: c.textContent, rows: c.querySelectorAll('.ho-rows li').length, items: c.querySelectorAll('.ho-short > li').length, w: document.documentElement.scrollWidth } : null; });
+    ok('1d-7: her card has her row, five items or fewer, and fits 320 px', !!card && card.rows >= 1 && card.items <= 5 && card.w <= 320 && /lines flagged/.test(card.text), JSON.stringify(card).slice(0, 400));
+    ok('1d-7: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 12-2: "a prerequisite gap (a foundation skill)" names the foundation skill, on the closed card's "Needs you most",
+  // the row under Details, and the tutor view's Flags row and node mark
+  {
+    const NAMEOF = Object.fromEntries(require('../data/skills.json').map((s) => [s.id, s.name]));
+    const GAP = NAMEOF['found-distribute-negative'];
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 320, height: 800 } });
+    const own = async (text, line) => {
+      await page.click('#tab-custom');
+      await page.fill('#custom-problem', text);
+      await page.click('#own-use');
+      await page.waitForSelector('#own-box[data-stage="confirm"]');
+      await page.click('#own-use');
+      await page.fill('#line-0', line);
+      await page.click('#btn-check');
+      await page.waitForSelector('#row-0.is-wrong');
+    };
+    await own('Solve −3(x − 5) = 9', '−3x − 15 = 9');
+    await page.click('#btn-clear');
+    await page.evaluate(() => { const b = document.getElementById('own-change') || null; if (b) b.click(); });
+    await own('Solve −4(x − 2) = 12', '−4x − 8 = 12');
+    await page.click('#ho-show');
+    const card = await page.evaluate(() => { const c = document.getElementById('ho-card'), f = c && Array.from(c.querySelectorAll('.ho-short > li')).find((x) => /^Needs you most/.test(x.textContent)); return c ? { focus: f ? f.textContent : '', text: c.textContent, w: document.documentElement.scrollWidth } : null; });
+    ok('12-2: "Needs you most" names the foundation skill of the prerequisite gap', !!card && card.focus.includes('a prerequisite gap (a foundation skill): ' + GAP) && card.w <= 320, JSON.stringify(card && card.focus));
+    ok('12-2: the row under Details names it too', !!card && /flag: a prerequisite gap \(a foundation skill\): /.test(card.text) && card.text.split(GAP).length >= 3, card && card.text.slice(0, 500));
+    await page.click('#view-tab-tree');
+    await page.check('#tree-tutor');
+    await treeOpen(page, 'lin-distribute');
+    const dr = await text(page, '#tree-details');
+    ok('12-2: the tutor view\'s Flags row names the foundation skill', dr.includes('a prerequisite gap (a foundation skill): ' + GAP), dr.slice(0, 400));
+    await page.uncheck('#tree-tutor');
+    ok('12-2: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 12-4: after a quick check-up the card tells the skills the student answered right from the ones credited without a
+  // question: the line to copy has two parts, and "Recheck on paper another day" marks each credited skill
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport: { width: 320, height: 720 } });
+    await qcOpen(page);
+    await page.click('#qc-start');
+    await qcDrive(page, (x) => (x.kind === 'card' ? (x.skill && /^(found|lin|expr-mult|expr-mono)/.test(x.skill) ? 'can' : 'not-sure') : x.kind === 'question' ? (/^(found|lin|expr)/.test(x.skill) ? 'right' : 'miss') : x.kind === 'anyway' ? 'yes' : 'next'), 40);
+    await page.click('#qc-teacher');
+    const v = await page.evaluate(() => {
+      const c = document.getElementById('ho-card-qc'), t = (q) => (c.querySelector(q) || {}).textContent || '';
+      return { checked: t('.ho-checked'), credited: t('.ho-credited'), copy: t('.ho-copy'), recheck: Array.from(c.querySelectorAll('.ho-recheck, .ho-recheck-short')).map((e) => e.textContent), w: document.documentElement.scrollWidth };
+    });
+    const list = (s, pre) => s.replace(pre, '').replace(/\.$/, '').split('; ').filter((x) => x && x !== 'none');
+    const credited = list(v.credited, 'Credited from a right answer: '), checked = list(v.checked, 'Checked: answered right: ');
+    const m = /; answered right, recheck another day: (.*?)(?:; credited, not asked: (.*))?$/.exec(v.copy) || [];
+    const ans = (m[1] || '').split(', '), cred = (m[2] || '').split(', ');
+    ok('12-4: the check-up credited skills without asking (the case this checks)', credited.length > 0 && checked.length > 0, v.credited);
+    ok('12-4: the line to copy calls only the skills answered right "answered right", and lists the credited ones as "credited, not asked"', !!m[0] && !/checked once/.test(v.copy) &&
+      credited.every((n) => !ans.includes(n) && cred.includes(n)) && ans.every((n) => n === 'none' || checked.includes(n)), v.copy);
+    ok('12-4: "Recheck on paper another day" marks each credited skill it names "(credited, not asked)" and no skill answered right', v.recheck.length > 0 && v.recheck.every((r) =>
+      credited.every((n) => !r.includes(n + ';') && !r.includes(n + '.') || r.includes(n + ' (credited, not asked)')) && !checked.some((n) => r.includes(n + ' (credited, not asked)'))), v.recheck.join(' | '));
+    ok('12-4: the card still fits 320 px', v.w <= 320, String(v.w));
+    ok('12-4: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 12-12: the class dashboard at 320 px: the Problems table's first column keeps a short equation on one line (the
+  // table scrolls sideways inside its own box), and the page itself never scrolls sideways
+  {
+    const os = require('os');
+    const { createServer } = require('../server/index.js');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-12-12-'));
+    const server = createServer({
+      client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
+      classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } }
+    });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const T = await serverPage(browser, base + '/teacher', { viewport: { width: 320, height: 800 } });
+    await T.page.waitForSelector('#btn-make');
+    await T.page.click('#btn-make');
+    await T.page.waitForSelector('#private-link');
+    const privateUrl = await T.page.inputValue('#private-link'), code = /class=([A-Z0-9]+)/.exec(await T.page.inputValue('#student-link'))[1];
+    for (const [problem, outcome] of [['lin-1', 'finished'], ['lin-2', 'unfinished'], ['lin-3', 'unfinished']]) {
+      await fetch(base + '/api/class/event', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: code, problem: problem, outcome: outcome }) });
+    }
+    await T.page.goto(privateUrl);
+    await T.page.waitForSelector('#t-problems tbody tr');
+    const m = await T.page.evaluate(() => ({
+      rows: Array.from(document.querySelectorAll('#t-problems tbody tr')).map((r) => {
+        const pr = r.querySelector('.t-problem') || r.querySelector('th'), range = document.createRange(); range.selectNodeContents(pr);
+        return { text: pr.textContent.trim(), lines: new Set(Array.from(range.getClientRects()).map((x) => Math.round(x.top))).size };
+      }),
+      docW: document.documentElement.scrollWidth, win: innerWidth
+    }));
+    const short = m.rows.filter((r) => r.text.length <= 19);
+    ok('12-12: at 320 px the dashboard draws a short equation on one line', short.length > 0 && short.every((r) => r.lines === 1), JSON.stringify(m.rows));
+    ok('12-12: at 320 px no equation takes more than two lines', m.rows.every((r) => r.lines <= 2), JSON.stringify(m.rows));
+    ok('12-12: at 320 px the page itself does not scroll sideways', m.docW <= m.win, JSON.stringify({ docW: m.docW, win: m.win }));
+    ok('12-12: no page errors', T.errors.length === 0, T.errors.join(' | '));
+    await T.ctx.close();
+    await new Promise((r) => server.close(r));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  // 12-3: ticking "Tutor view" at the bottom of the tree tab brings its summary into view and puts the focus on its
+  // heading (by keyboard and at 320 px too); unticking leaves the focus on the checkbox
+  for (const vp of [{ width: 1280, height: 800 }, { width: 320, height: 700 }]) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: vp });
+    await page.click('#btn-check');
+    await page.click('#view-tab-tree');
+    await page.focus('#tree-tutor');
+    await page.keyboard.press('Space');
+    await page.waitForSelector('#tree-tutor-summary h3', { state: 'visible' });
+    await page.waitForTimeout(300);
+    const v = await page.evaluate(() => { const hd = document.querySelector('#tree-tutor-summary h3'), r = hd.getBoundingClientRect(); return { focus: document.activeElement === hd, top: r.top, bottom: r.bottom, h: window.innerHeight, text: hd.textContent }; });
+    ok('12-3 (' + vp.width + ' px): ticking the teacher switch puts the focus on "Teacher notes: this visit" and it is on screen', v.focus && v.top >= 0 && v.bottom <= v.h && v.text === 'Teacher notes: this visit', JSON.stringify(v));
+    await page.focus('#tree-tutor');
+    await page.keyboard.press('Space');
+    const off = await page.evaluate(() => ({ focus: document.activeElement.id, hidden: document.getElementById('tree-tutor-summary').hidden }));
+    ok('12-3 (' + vp.width + ' px): unticking hides the summary and leaves the focus on the checkbox', off.focus === 'tree-tutor' && off.hidden, JSON.stringify(off));
+    ok('12-3 (' + vp.width + ' px): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 12-13: a Regents set stopped after its first question: a part never reached reads "not tried (n questions, m
+  // credits)", never "0 of 1 tried, 0 of 0 credits", and the total says it is over the questions tried
+  {
+    const SCODE = require('../src/savecode.js'), ALL = require('../data/skills.json').map((s) => s.id);
+    const { page, ctx, errors } = await newPage(browser, {});
+    const d = await page.evaluate(() => { const x = new Date(); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); });
+    await page.click('#view-tab-tree');
+    await page.fill('#save-input', SCODE.encode({ day: d, done: ALL, fresh: Object.fromEntries(ALL.map((id) => [id, d])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 }));
+    await page.press('#save-input', 'Enter');
+    await page.waitForSelector('#save-note');
+    await page.click('#rg-start');
+    await page.waitForSelector('#rg-choices .rg-choice');
+    await page.click('#rg-choices .rg-choice');
+    await page.waitForSelector('#rg-stop');
+    await page.click('#rg-stop');
+    await page.click('#view-tab-tree');
+    await page.check('#tree-tutor');
+    const v = await page.evaluate(() => ({ clause: (document.getElementById('ho-card-tutor-regents') || {}).textContent || '', sum: (document.querySelector('#tree-tutor-summary .rg-tutor__sum') || {}).textContent || '' }));
+    ok('12-13: the Regents clause has no "0 of 0 credits" and names a part never reached as "not tried (… credits)"', !/0 of 0 credits/.test(v.clause) && /Part III: not tried \(\d+ questions?, \d+ credits?\)/.test(v.clause) && /Part II: not tried/.test(v.clause), v.clause);
+    ok('12-13: the clause and the tutor line say the credits are over the one question tried, out of the whole set', /credits on the 1 question tried \(\d+ credits in the set\)/.test(v.clause) && /stopped for now; \d+ of \d+ credits on the 1 question tried \(\d+ credits in the set\)/.test(v.sum), v.clause + ' / ' + v.sum);
+    await page.uncheck('#tree-tutor');
+    ok('12-13: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 12-16: a check-up starting point after a miss: the card says where the check-up stepped down from and suggests a
+  // move a teacher can do (the student wrote no line on the check-up, so "redo one line aloud" has nothing to redo)
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+    await qcOpen(page);
+    await page.click('#qc-start');
+    await qcDrive(page, (x) => (x.kind === 'card' ? 'can' : x.kind === 'question' ? 'miss' : x.kind === 'anyway' ? 'skip' : 'next'), 40);
+    await page.click('#qc-teacher');
+    const v = await page.evaluate(() => ({ card: document.getElementById('ho-card-qc').textContent, missed: Array.from(document.querySelectorAll('#ho-card-qc li[data-reason="missed"]')).map((li) => li.textContent) }));
+    ok('12-16: the check-up row has a starting point after a miss', v.missed.length > 0, v.card.slice(0, 600));
+    ok('12-16: no "redo one line aloud" and no "(missed on …)" on the check-up card', !/redo one line aloud/.test(v.card) && !/\(missed on /.test(v.card), v.card.slice(0, 900));
+    ok('12-16: each missed starting point says why in words a teacher can use and suggests a paper question or the prerequisite', v.missed.every((t) => /\((the check-up stepped down here after a miss on .+|missed on the check-up)\) — try: (ask one question on this skill on paper, then teach from where it breaks|go one skill down the tree: practice the prerequisite first)$/.test(t)), JSON.stringify(v.missed));
+    ok('12-16: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 12-17: on a 320 px phone the closed card's "Needs you most" is three short lines with bold labels (the skill, Why,
+  // Try), not one long sentence, and the whole closed card fits the screen with Close on it
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 320, height: 568 } });
+    const own = async (text, line) => {
+      await page.click('#tab-custom');
+      await page.fill('#custom-problem', text);
+      await page.click('#own-use');
+      await page.waitForSelector('#own-box[data-stage="confirm"]');
+      await page.click('#own-use');
+      await page.fill('#line-0', line);
+      await page.click('#btn-check');
+      await page.waitForSelector('#row-0.is-wrong');
+    };
+    await own('Solve −3(x − 5) = 9', '−3x − 15 = 9');
+    await page.click('#btn-clear');
+    await page.evaluate(() => { const b = document.getElementById('own-change') || null; if (b) b.click(); });
+    await own('Solve −4(x − 2) = 12', '−4x − 8 = 12');
+    await page.click('#ho-show');
+    const v = await page.evaluate(() => {
+      const c = document.getElementById('ho-card'), f = c.querySelector('.ho-short li[data-item="focus"]'), close = Array.from(c.querySelectorAll('button')).find((b) => /Close/.test(b.textContent));
+      const lines = f ? Array.from(f.querySelectorAll('.ho-line')).map((x) => ({ label: (x.querySelector('strong') || {}).textContent, text: x.textContent, rows: Math.round(x.getBoundingClientRect().height / parseFloat(getComputedStyle(x).lineHeight || '20')) })) : [];
+      const top = c.getBoundingClientRect().top, cb = close ? close.getBoundingClientRect().bottom : 1e9;
+      return { items: c.querySelectorAll('.ho-short > li').length, text: f ? f.textContent : '', lines: lines, span: Math.round(cb - top), closeH: close ? Math.round(close.getBoundingClientRect().height) : 0, win: innerHeight, docW: document.documentElement.scrollWidth };
+    });
+    ok('12-17: "Needs you most" is three lines with bold labels: Needs you most, Why, Try', v.lines.length === 3 && v.lines.map((x) => x.label).join('|') === 'Needs you most:|Why:|Try:', JSON.stringify(v.lines));
+    ok('12-17: still five items or fewer, and read as one sentence-like item ("Needs you most: … Why: … Try: …")', v.items <= 5 && /^Needs you most: .+ Why: .+ Try: .+$/.test(v.text), JSON.stringify([v.items, v.text]));
+    ok('12-17: at 320 px the closed card, from its top to Close, fits on the 568 px screen', v.span <= v.win && v.docW <= 320, JSON.stringify({ span: v.span, win: v.win, docW: v.docW }));
+    ok('12-17: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 12-18: "Show your teacher" and the card's skill buttons under Details are at least 44 px tall, like the page's
+  // other controls (at 1280 px, where a skill name fits on one line, and at 320 px)
+  for (const vp of [{ width: 1280, height: 800 }, { width: 320, height: 700 }]) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: vp });
+    await page.fill('#line-0', '2x + 6 = 14');
+    await page.fill('#line-1', '2x = 8');
+    await page.fill('#line-2', 'x = 4');
+    await page.click('#btn-check');
+    await page.waitForSelector('#ho-show');
+    const showH = await page.evaluate(() => document.getElementById('ho-show').getBoundingClientRect().height);
+    await page.click('#ho-show');
+    await page.click('#ho-card .ho-details summary');
+    const goH = await page.evaluate(() => Array.from(document.querySelectorAll('#ho-card .ho-rows .tree-go')).map((b) => b.getBoundingClientRect().height));
+    ok('12-18 (' + vp.width + ' px): "Show your teacher" is at least 44 px tall', showH >= 44, String(showH));
+    ok('12-18 (' + vp.width + ' px): each skill button under Details is at least 44 px tall', goH.length > 0 && goH.every((x) => x >= 44), JSON.stringify(goH));
+    ok('12-18 (' + vp.width + ' px): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 12-6: the teacher view names problems, topics and skills in plain words (no "expr-13", "linear", kind or tag ids)
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.check('#teacher-toggle');
+    const topic0 = await page.evaluate(() => { const dt = Array.from(document.querySelectorAll('#teacher dt')).filter((x) => x.textContent === 'Topic')[0]; return dt ? dt.nextElementSibling.textContent : null; });
+    ok('12-6: the opening sample\'s Topic row is the tab\'s name ("Equations"), not "linear"', topic0 === 'Equations', String(topic0));
+    await page.uncheck('#teacher-toggle');
+    await pickProblem(page, '3x + 5 − x + 2');
+    await page.click('#btn-sample');
+    await page.click('#btn-check');
+    await tryAgain(page);
+    await page.click('#btn-pm-hint');
+    await page.waitForSelector('text=Hint 1');
+    await page.fill('#line-1', '2x + 7');
+    await page.click('#btn-check');
+    await page.check('#teacher-toggle');
+    const tv = await page.evaluate(() => {
+      const el = document.getElementById('teacher'), dt = Array.from(el.querySelectorAll('dt')).filter((x) => x.textContent === 'Topic')[0];
+      const tables = Array.from(el.querySelectorAll('table'));
+      return { text: el.textContent, topic: dt ? dt.nextElementSibling.textContent : null, heads: tables.map((t) => Array.from(t.querySelectorAll('th')).map((x) => x.textContent).join('|')),
+        rows: tables.map((t) => Array.from(t.querySelectorAll('tbody tr')).map((r) => Array.from(r.cells).map((c) => c.textContent).join(' | '))) };
+    });
+    const ck = tv.rows[1] || [];
+    ok('12-6: after expr-13 the Topic row is "Simplify & factor"', tv.topic === 'Simplify & factor', String(tv.topic));
+    ok('12-6: "Pictures for mistakes" names the problem by its words and the picture plainly (no id, kind or tag)',
+      tv.text.includes('Simplify 3x + 5 − x + 2, line 2: term groups picture; asked for a hint after it: yes; fixed on the next check: yes') && !/expr-\d/.test(tv.text) && !/\btag \w/.test(tv.text), tv.text.slice(tv.text.indexOf('Pictures for mistakes'), tv.text.indexOf('Pictures for mistakes') + 300));
+    ok('12-6: the lines table\'s column is "The line works out to", not "Checker reads it as"', tv.heads[0] === '#|Line|Status|The line works out to|Notes', tv.heads[0]);
+    ok('12-6: "Did it click?" rows name the problem by its words and the skills by name', ck.some((r) => r.indexOf('Simplify 3x + 5 − x + 2 | practice') >= 0 && r.indexOf('Combine like terms') >= 0) && !ck.some((r) => /found-/.test(r)), JSON.stringify(ck));
+    ok('12-6: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 12-7: the tutor box says what "done" still needs in plain words (no "Mastery: varied 1 of 1, later in this visit …")
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#btn-clear');
+    await page.fill('#line-0', '2x + 6 = 14'); await page.click('#btn-add'); await page.fill('#line-1', '2x = 8'); await page.click('#btn-add'); await page.fill('#line-2', 'x = 4');
+    await page.click('#btn-check');
+    await page.waitForSelector('#session .chip');
+    await page.click('#view-tab-tree');
+    await page.check('#tree-tutor');
+    await treeOpen(page, 'lin-distribute');
+    await page.waitForSelector('#tree-details .tree-tutor-box');
+    const rows = await page.evaluate(() => Array.from(document.querySelectorAll('#tree-details .tree-tutor-box dt')).map((dt) => dt.textContent + ': ' + dt.nextElementSibling.textContent));
+    const all = rows.join(' | ');
+    ok('12-7: the tutor box has no "Mastery" jargon row ("varied", "later in this visit")', !/Mastery|varied|later in this visit/.test(all), all);
+    ok('12-7: "Also needed for done" names the different first move and the solve after other skills\' problems, with counts',
+      rows.some((r) => /^Also needed for done: a solve on their own that starts with a different first move than the problem before, or one from the mixed set: [01] of 1 · a solve on their own after 2 problems of other skills: 0 of 1$/.test(r)), all);
+    ok('12-7: "Since the last solve on their own" says the problems tried and the full solutions shown', rows.indexOf('Since the last solve on their own: 0 problems tried, 0 with the full solution shown') >= 0, all);
+    ok('12-7: "Solved with no help" says what explaining a step means', rows.indexOf('Solved with no help: 1 of 3, no step explained yet (after a solve, the student says in their own words why one step works)') >= 0, all);
+    ok('12-7: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 12-8: the Simplify tab picks its first problem by itself; never tried, it is no row of "Did it click?"
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#tab-expression');
+    await pickProblem(page, '3x + 5 − x + 2');
+    await page.click('#btn-sample');
+    await page.click('#btn-check');
+    await page.check('#teacher-toggle');
+    const ck = await page.evaluate(() => { const t = Array.from(document.querySelectorAll('#teacher table')).filter((x) => (x.querySelector('caption') || {}).textContent === 'Problems this visit')[0];
+      return t ? Array.from(t.querySelectorAll('tbody tr')).map((r) => Array.from(r.cells).map((c) => c.textContent).join(' | ')) : null; });
+    ok('12-8: "Did it click?" has one row, the problem worked on (row 1), and none for the tab\'s first problem never tried', ck && ck.length === 1 && ck[0].indexOf('1 | Simplify 3x + 5 − x + 2 |') === 0 && !ck.some((r) => r.indexOf('3(x − 4)') >= 0), JSON.stringify(ck));
+    ok('12-8: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 14a-2: switching the language redraws the built-in hints; the worked example the student saw is still counted once
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#btn-check');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+    await page.waitForSelector('[data-fk="hint-1"]');
+    await page.click('[data-fk="still-stuck"]');
+    await page.waitForSelector('[data-fk="hint-2"]');
+    await page.click('text=Show me a similar example');
+    await page.waitForSelector('[data-fk="hint-3"]');
+    const exLine = async () => {
+      await page.click('#view-tab-tree');
+      await page.check('#tree-tutor');
+      const s = await page.evaluate(() => { const hs = Array.from(document.querySelectorAll('#tree-tutor-summary h4')).filter((x) => x.textContent === 'Worked examples this visit, by skill')[0]; return hs ? hs.nextElementSibling.textContent : null; });
+      await page.uncheck('#tree-tutor');
+      await page.click('#view-tab-practice');
+      return s;
+    };
+    const before = await exLine();
+    await page.click('#lang-toggle'); await page.click('#lang-toggle');
+    const after = await exLine();
+    ok('14a-2: the tutor view counts the one worked example once ("(1)"), before and after two language switches', /\(1\)$/.test(before || '') && after === before, before + ' / ' + after);
+    ok('14a-2: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // errors: one block per fix of the "errors" group (E2E_ONLY=fixes-errors runs it alone)
@@ -11263,10 +11635,9 @@ let browser;
     const tv = await text(page, '#teacher');
     ok('pm: the teacher view lists the cards (which picture, a hint asked after it, fixed on the next check) and flags two hints asked right after a picture',
       tv.includes('Picture for the mistakenone') && tv.includes('Pictures for mistakes') &&
-      tv.includes('expr-13, line 2: term groups (unlike-number, tag combined-unlike); asked for a hint after it: yes; fixed on the next check: not yet') &&
-      // 10x and 8x have no engine clue (the coefficient sum doesn't match), so the chooser read the terms: tag "kinds"
-      tv.includes('expr-13, line 2: term groups (unlike-number, tag kinds); asked for a hint after it: yes; fixed on the next check: not yet') &&
-      tv.includes('expr-13, line 2: term groups (unlike-number, tag kinds); asked for a hint after it: no; fixed on the next check: yes') &&
+      // 12-6: the rows name the problem by its words and the picture plainly (the kind and tag ids are gone)
+      tv.split('Simplify 3x + 5 − x + 2, line 2: term groups picture; asked for a hint after it: yes; fixed on the next check: not yet').length === 3 &&
+      tv.includes('Simplify 3x + 5 − x + 2, line 2: term groups picture; asked for a hint after it: no; fixed on the next check: yes') &&
       tv.includes('Trouble this visit: asked for a hint right after the picture on 2 cards.') && tv.includes('Kept in this page only'), tv.slice(tv.indexOf('Pictures for mistakes'), tv.indexOf('Pictures for mistakes') + 600));
     await page.uncheck('#teacher-toggle');
     ok('pm: no page errors (term groups)', errors.length === 0, errors.join(' | '));
@@ -11331,7 +11702,7 @@ let browser;
     ok('pm: the next check shows no confirmation again', !v.fixed && !v.card && v.text.includes('So far, so good'), v.text);
     await page.check('#teacher-toggle');
     const tv = await text(page, '#teacher');
-    ok('pm: the teacher view row: the flip was pressed, no hint asked, fixed on the next check', tv.includes('custom, line 1: algebra tiles (group-sign, tag distribute-negative); pressed the flip: yes; asked for a hint after it: no; fixed on the next check: yes'), tv.slice(tv.indexOf('Pictures for mistakes'), tv.indexOf('Pictures for mistakes') + 300));
+    ok('pm: the teacher view row: the flip was pressed, no hint asked, fixed on the next check', tv.includes('their own problem, line 1: algebra tiles picture; pressed the flip: yes; asked for a hint after it: no; fixed on the next check: yes'), tv.slice(tv.indexOf('Pictures for mistakes'), tv.indexOf('Pictures for mistakes') + 300));
     await page.uncheck('#teacher-toggle');
     // expr-15: x² and x merged → the shapes, one per written term; expr-14: a sign slip → the number line with no end
     await sampleCheck(page, '4x − 2 + x² − x + 3x²');
@@ -11820,7 +12191,7 @@ let browser;
     ok('fixes: a hint On your own still counts after a trip to another tab: back to Finish', v.msg === 'Good effort. Let’s do the next one with a little help.', v.msg);
     await page.check('#teacher-toggle');
     // the path rows only (the Simplify tab's first problem, expr-1, has its own row)
-    const rows = await page.$$eval('#teacher table', (ts) => ts.length > 1 ? Array.from(ts[1].querySelectorAll('tbody tr')).filter((r) => r.cells[1].textContent === 'path').length : 0);
+    const rows = await page.$$eval('#teacher table', (ts) => ts.length > 1 ? Array.from(ts[1].querySelectorAll('tbody tr')).filter((r) => r.cells[1].textContent === 'Like terms practice').length : 0);
     ok('fixes: the trip to another tab adds no path row to "Did it click?" (Watch, Finish, On your own, Finish)', rows === 4, String(rows));
     await page.uncheck('#teacher-toggle');
     // a new visit for the why question
@@ -15098,9 +15469,10 @@ let browser;
       ok('mastery: a mixed-practice solve of the skill finishes it: the strip says "done!"', !!mixedId && stripM === NAME(SK) + ': done!', mixedId + ' ' + stripM);
       const pM = await openNode(page, SK);
       ok('mastery: the node panel: done, "This skill stays done."', pM.status === 'done' && pM.stays && !pM.stuck, JSON.stringify(pM));
-      const tutM = await page.evaluate(() => { document.getElementById('tree-tutor').click(); const t = document.getElementById('tree-details').textContent; document.getElementById('tree-tutor').click(); return t.slice(t.indexOf('Mastery'), t.indexOf('Mastery') + 160); });
-      // (the mixed solve is spaced too when other mixed problems came before it: 1 or 2 of 1)
-      ok('mastery: the tutor view counts varied and later-in-this-visit solves', /^Mastery\s*varied 1 of 1, later in this visit [12] of 1; problems tried since the last solve alone 0, problems with the full solution since then 0/.test(tutM), tutM);
+      const tutM = await page.evaluate(() => { document.getElementById('tree-tutor').click(); const t = document.getElementById('tree-details').textContent; document.getElementById('tree-tutor').click(); return t.slice(t.indexOf('Also needed for done'), t.indexOf('Also needed for done') + 320); });
+      // (the mixed solve is spaced too when other mixed problems came before it: 1 or 2 of 1; the rows are in plain words
+      // since review fix 12-7, in place of the "Mastery: varied …" row)
+      ok('mastery: the tutor view counts varied and later-in-this-visit solves', /^Also needed for done\s*a solve on their own that starts with a different first move than the problem before, or one from the mixed set: 1 of 1 · a solve on their own after \d+ problems of other skills: [12] of 1\s*Since the last solve on their own\s*0 problems tried, 0 with the full solution shown/.test(tutM), tutM);
       ok('mastery: nothing sent, nothing stored but the teacher toggle', sent.length === 0 && await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0), sent.join(' | '));
       ok('mastery: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();

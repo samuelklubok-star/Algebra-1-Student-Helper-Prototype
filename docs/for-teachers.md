@@ -1,0 +1,94 @@
+# Using the Algebra Step Checker with a class
+
+One page for a teacher or tutor. It says where things are on the page and what they mean. Nothing here needs any
+setup beyond opening the page. The words on the page in **bold** below are the words of the buttons and switches.
+
+## The one thing to know first
+
+The app keeps nothing about a student after the page is closed. No names, no accounts, no saved work. What you want
+to keep, you write down on paper while the page is open, or the student writes down their **save code** (below).
+
+## Before class
+
+- **Open the page once yourself.** It has two tabs at the top: **Practice** (one problem at a time, one step per line)
+  and **Skill tree** (every Algebra I skill on a map, with the student's progress).
+- **Spanish.** The **Español / English** button at the top switches the student's words. Everything meant for you
+  (the card for the teacher, the tutor view) stays in English.
+- **Class totals (optional).** If the page runs on the class server, open `/teacher` (or the "For teachers: make a
+  class code" link at the bottom of the student page) and press **Make a class code**. Give students the link it shows.
+  Save the private dashboard link: it is the only way back to the totals, and a lost link can't be recovered. The
+  README's "Teacher dashboard (class totals)" section has the details.
+
+## The first visit of a student
+
+- On the **Skill tree** tab a new student sees **Start the quick check-up**: about 5 minutes, one card per skill with
+  **I can do this**, **Not sure** and **New to me**. "I can do this" asks one typed question (at most 6 questions and
+  10 cards). It never says right or wrong to the student.
+- At the end the student sees "Your starting point: …" and a big **Start today's session** button.
+- Ask the student to press **Show your teacher** on that screen before they start (see "The card for you" below).
+
+## During class
+
+- **Today's session** is one ready-made lesson on one skill: a short review when there is something to review, one
+  worked example, 4 practice problems from easy to harder, one problem mixed in from a related skill, and **One more on
+  your own** (no hints until the first Check). There is no timer. **Stop for now** keeps the place for the visit.
+- **Practice** has every problem by topic, **My own problem** (the student types or photographs a problem from their
+  worksheet), **Find the mistake** and, once it opens, **Which move comes first?**.
+- **Regents practice** appears under the "Regents ready" bar on the Skill tree tab once 8 skills are done: a short set
+  in the Regents format, untimed. How it gives credit is in [`regents-practice.md`](regents-practice.md).
+- The help a student gets: a mark on the line to look at again, then a guiding question, an example with other
+  numbers, pictures, and at the very end a full worked solution. Help never gives the answer before the last step of
+  the ladder, and a problem solved with help does not count toward finishing a skill.
+
+## The card for you: "Show your teacher"
+
+The student presses **Show your teacher** (in the summary under the problem once they have checked their own work,
+and on the check-up's last screen). The card is short, at most five lines:
+
+- **Finished alone / With help**: problems finished this visit.
+- **Exit question**: how the last problem of today's session went on its first check.
+- **Needs you most**: the one skill to look at, why, and one move to try with the student.
+- **Came up twice or more**: mistakes that kept coming back.
+- **Recheck on paper another day**: the skills finished today. The app can't check them on a later day, so a short
+  paper question next week is yours to give. A skill marked "(credited, not asked)" was given by the check-up from a
+  right answer on a harder skill; the student was not asked it.
+
+**Details** (closed at first) has one row per skill touched, the check-up's results ("Checked: answered right" and
+"Credited from a right answer"), and one line to copy onto a group sheet.
+
+## The tutor view
+
+At the very bottom of the **Skill tree** tab is a switch, **Tutor view**. Ticking it shows "Tutor view: this visit":
+the gaps, the help each skill needed, the same card with every row open, and a way to unlock a skill for this visit.
+It is meant for you, not for the student. Untick it before handing the device back.
+
+The **Teacher view (shows answers)** switch at the very bottom of the page is different: it shows the answer and
+the mistake the checker found for the problem on screen. Keep it off while a student works. It is the one thing the
+page remembers in the browser.
+
+## Between days: the save code
+
+The Skill tree tab shows a short **save code** (like `0H58-04W8-0S00-1D2S-98TN`). The student writes it down or takes
+a photo. Next time they type it under "Have a save code? Type it here." and their tree comes back. It holds only which
+skills are done and how fresh, the day, XP, the streak and the rewards: no name and no work. A typo is caught. A lost
+code is not a disaster: the check-up rebuilds most of it.
+
+## After class
+
+- Read the cards you were shown, or the notes you copied. That is the whole record of the visit.
+- On the class dashboard (if you made a class code): problems finished, problems started but not finished, and the
+  mistake types that came up most, for the last 7 or 30 days. No names and no work, only counts. **Delete all class
+  data** removes everything at once.
+
+## What is kept, and where
+
+- **In the open page only (gone when it is closed):** the work on screen, the progress on the tree, the card for you,
+  the tutor view.
+- **In the browser:** only whether the Teacher view switch is on.
+- **On the class server (only with a class code):** counts per class code per day, no names, no work, nothing that
+  tells students apart. Days older than 30 are deleted, and a class with no practice for 30 days is deleted with its
+  code.
+- **With the student:** the save code, on paper or a photo.
+
+The full privacy review is [`privacy/privacy-review.md`](privacy/privacy-review.md). Real use with students needs a
+data-privacy agreement under NY Education Law 2-d (template in [`privacy/`](privacy/)), plus FERPA and COPPA.

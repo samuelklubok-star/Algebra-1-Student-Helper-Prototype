@@ -524,7 +524,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .tree-practice { margin-top: .2rem; }
 .tree-go__st { color: var(--ink-2); font-size: .85em; }
 .tree-tutor-summary { border: 1px dashed var(--ink-3); border-radius: 12px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .4rem; font-size: .92rem; }
-.tree-tutor-summary h3 { font-size: 1rem; }
+.tree-tutor-summary h3 { font-size: 1rem; scroll-margin-top: 1rem; }   /* ticking "Tutor view" scrolls to it (12-3) */
 .tree-tutor-summary h4 { font-size: .88rem; margin: .3rem 0 0; color: var(--ink-2); }
 .tree-tutor-summary ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .3rem; }
 .tree-tutor-box button { margin-top: .5rem; }
@@ -697,12 +697,17 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .ho-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
 .ho-rows li { display: flex; flex-wrap: wrap; gap: .2rem .4rem; align-items: baseline; }
 .ho-rows .tree-go { width: auto; }
+/* the same 44 px tap target as the page's other controls (review finding 12-18; .tree-go is 36 px in the tree's drawer) */
+.ho-show, .ho-rows .tree-go { min-height: 44px; }
 .ho-row__words { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
 .ho-rows li[data-flags]:not([data-flags=""]) .tree-go { border-left: 4px solid var(--pen); }
 /* the short card (behind "Show your teacher"): at most five items, then "Details", a native <details> that starts closed */
 .ho-short { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
 .ho-short li { overflow-wrap: anywhere; }
 .ho-short li[data-item="focus"] { border-left: 4px solid var(--pen); padding-left: .5rem; }
+.ho-short .ho-line { display: block; }
+/* on a phone the card is held up to a teacher: less padding, so the lines wrap less (review finding 12-17) */
+@media (max-width: 30rem) { .ho-card { padding: .5rem .65rem; gap: .25rem; } .ho-short { gap: .25rem; } .ho-short li[data-item="focus"] { padding-left: .4rem; border-left-width: 3px; } }
 .ho-details { border-top: 1px solid var(--rule); }
 .ho-details > summary { min-height: 44px; box-sizing: border-box; padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--ink); }
 .ho-details > * + * { margin-top: .45rem; }
@@ -1321,6 +1326,9 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
   .t-tile__note { display: none; }
   .t-bar-cell { width: 40%; min-width: 5.5rem; }
   .t-table th, .t-table td { padding-inline: .35rem; }
+  /* the first column keeps an equation readable: a short one on one line, a long one on two at most; the table scrolls
+     sideways inside its .table-wrap instead of breaking "5x − 7" across lines */
+  .t-table tbody th { min-width: 9rem; }
   /* the share is the two counts divided, so on a phone the counts carry it */
   .t-share-col { display: none; }
 }

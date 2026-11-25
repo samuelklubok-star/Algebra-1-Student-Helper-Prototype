@@ -254,6 +254,8 @@ Other options: `--date 2026-11-12` (the date in the report; today when left out)
 
 ## Teacher dashboard (class totals)
 
+**New to the app?** [`docs/for-teachers.md`](docs/for-teachers.md) is one page on using it with a class: where the card for the teacher ("Show your teacher") and the tutor view are, what "Recheck on paper another day" and the check-up's credits mean, how save codes carry progress between days, how a session or a Regents practice set fits a period, and what is and is not kept.
+
 Teachers can see how their class is doing without collecting names or student work. It works on the coach server, with or without an API key.
 
 1. Open `http://127.0.0.1:3000/teacher` (or the "For teachers" link at the bottom of the student page) and press **Make a class code**.

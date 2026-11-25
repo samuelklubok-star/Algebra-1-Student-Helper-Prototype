@@ -524,7 +524,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .tree-practice { margin-top: .2rem; }
 .tree-go__st { color: var(--ink-2); font-size: .85em; }
 .tree-tutor-summary { border: 1px dashed var(--ink-3); border-radius: 12px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .4rem; font-size: .92rem; }
-.tree-tutor-summary h3 { font-size: 1rem; }
+.tree-tutor-summary h3 { font-size: 1rem; scroll-margin-top: 1rem; }   /* ticking "Tutor view" scrolls to it (12-3) */
 .tree-tutor-summary h4 { font-size: .88rem; margin: .3rem 0 0; color: var(--ink-2); }
 .tree-tutor-summary ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .3rem; }
 .tree-tutor-box button { margin-top: .5rem; }
@@ -697,12 +697,17 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .ho-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
 .ho-rows li { display: flex; flex-wrap: wrap; gap: .2rem .4rem; align-items: baseline; }
 .ho-rows .tree-go { width: auto; }
+/* the same 44 px tap target as the page's other controls (review finding 12-18; .tree-go is 36 px in the tree's drawer) */
+.ho-show, .ho-rows .tree-go { min-height: 44px; }
 .ho-row__words { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
 .ho-rows li[data-flags]:not([data-flags=""]) .tree-go { border-left: 4px solid var(--pen); }
 /* the short card (behind "Show your teacher"): at most five items, then "Details", a native <details> that starts closed */
 .ho-short { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
 .ho-short li { overflow-wrap: anywhere; }
 .ho-short li[data-item="focus"] { border-left: 4px solid var(--pen); padding-left: .5rem; }
+.ho-short .ho-line { display: block; }
+/* on a phone the card is held up to a teacher: less padding, so the lines wrap less (review finding 12-17) */
+@media (max-width: 30rem) { .ho-card { padding: .5rem .65rem; gap: .25rem; } .ho-short { gap: .25rem; } .ho-short li[data-item="focus"] { padding-left: .4rem; border-left-width: 3px; } }
 .ho-details { border-top: 1px solid var(--rule); }
 .ho-details > summary { min-height: 44px; box-sizing: border-box; padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--ink); }
 .ho-details > * + * { margin-top: .45rem; }
@@ -17524,7 +17529,7 @@ StepCheckBoot.add("tree-config.js", (function () {
         default: 'watch-one-problem',
         'checkup-new': 'first-teach',
         'checkup-not-sure': 'watch-one-problem',
-        'checkup-missed': 'redo-aloud',
+        'checkup-missed': 'ask-on-paper',
         'checkup-missed-under': 'prerequisite-first'
       }
     }
@@ -28464,14 +28469,14 @@ StepCheckBoot.add("clicked.js", (function () {
   }
   function summary(state, opts) {
     var st = state, cfg = st.cfg, V = cfg.varied || {}, need = cfg.need == null ? 3 : cfg.need, prereqMap = (opts && isPlain(opts.prereqs)) ? opts.prereqs : {};
-    var js = judged(st), sigs = [], shapes = [];
+    var js = judged(st).filter(function (x) { return x.a.checks > 0 || x.a.finished || x.help.length || x.a.stage === 'worked'; }), sigs = [], shapes = [];
     js.forEach(function (x) { if (x.counts && !has(sigs, x.a.sig)) { sigs.push(x.a.sig); if (!has(shapes, x.a.shape)) shapes.push(x.a.shape); } });
     var must = isArray(V.mustInclude) ? V.mustInclude : [], distinct = V.distinctShapes == null ? 2 : V.distinctShapes;
     var part1 = sigs.length >= need && shapes.length >= distinct && must.every(function (m) { return has(shapes, m); });
     var part2 = explanation(st).counts, parts = (part1 ? 1 : 0) + (part2 ? 1 : 0);
-    var rows = js.map(function (x) {
+    var rows = js.map(function (x, i) {
       var a = x.a;
-      return { n: a.n, problem: a.problem, where: a.source === 'path' ? 'Level ' + (a.level + 1) + ' ' + (STAGE_WORDS[a.stage] || '') : 'practice', kind: SHAPE_WORDS[a.shape], skills: a.skills.slice(),
+      return { n: i + 1, problem: a.problem, where: a.source === 'path' ? 'Level ' + (a.level + 1) + ' ' + (STAGE_WORDS[a.stage] || '') : 'practice', kind: SHAPE_WORDS[a.shape], skills: a.skills.slice(),
         result: x.result, help: x.help.length ? x.help.map(function (k) { return HELP_WORDS[k] || k; }).join(', ') : (a.flagged ? 'none (fixed ' + a.flagged + (a.flagged === 1 ? ' flagged check' : ' flagged checks') + ' alone)' : 'none') };
     });
     var bySkill = [], listed = [];
@@ -30741,6 +30746,22 @@ StepCheckBoot.add("app.js", (function () {
     undoSample: false
   };
 
+  function teacherProblemName(id) {
+    if (id === 'custom') return 'their own problem';
+    if (id === 'path') return 'Like terms practice';
+    var p = practice(id);
+    if (!p) return String(id);
+    if (p.topic === 'regents') return 'a Regents practice question';
+    if (p.title) return p.title;
+    if (p.story) return 'a story problem';
+    return inIsText(p.text) ? inPlainText(S.analyzeProblem(p.text)) : p.text;
+  }
+  var TOPIC_MORE = { factoring: 'Simplify & factor', function: 'Functions', graph: 'Graphs', interpret: 'What it means (pick a meaning)',
+    literal: 'Formulas (solve for a letter)', statistics: 'Data and statistics' };
+  function teacherTopicName(id) {
+    for (var i = 0; i < D.topics.length; i++) if (D.topics[i].id === id) return D.topics[i].label;
+    return TOPIC_MORE[id] || id;
+  }
   function practice(id) {
     for (var i = 0; i < D.problems.length; i++) if (D.problems[i].id === id) return D.problems[i];
     return rgBank(id);
@@ -30862,6 +30883,7 @@ StepCheckBoot.add("app.js", (function () {
     if (state.hint && state.hint.ctl) state.hint.ctl.abort();
     if (!state.attempt || state.attempt.key !== problemKey()) startAttempt();
     state.attempt.sample = !!sample;
+    if (state.pending && state.pending.auto) state.pending = null;
     if (sample) noteHelp('sample', !opened);
     state.lines = lines && lines.length ? lines.slice() : [''];
     pmClose();
@@ -31250,7 +31272,7 @@ StepCheckBoot.add("app.js", (function () {
           pmClose();
           state.hint = null;
         }
-        state.pending = { key: key, line: r.firstWrong, mistake: mid };
+        state.pending = { key: key, line: r.firstWrong, mistake: mid, auto: !!opts.auto };
       } else {
         if (state.hint && state.hint.ctl) state.hint.ctl.abort();
         pmClose();
@@ -31301,9 +31323,10 @@ StepCheckBoot.add("app.js", (function () {
     else if (mid !== 'other' || !state.look.mistake) { state.look.mistake = mid; state.look.skill = lookSkill(r, mid); }
     if (student && (state.edited || !sameSpot)) state.look.tries++;
     var L = state.look;
+    var A = state.attempt, mine = !(A && A.key === problemKey() && A.sample);
     if (student) {
-      if (L.skill && progReady()) progSend({ type: 'stumble', id: L.skill, flagged: attemptSkills().indexOf(L.skill) >= 0 });
-      tutorLogMistake(L);
+      if (mine && L.skill && progReady()) progSend({ type: 'stumble', id: L.skill, flagged: attemptSkills().indexOf(L.skill) >= 0 });
+      if (mine) tutorLogMistake(L);
       cameUpLog(L);
       if (L.tries >= NXC.tries.warm && !L.warmed) warmStart(L);
     }
@@ -31772,7 +31795,6 @@ StepCheckBoot.add("app.js", (function () {
     var pk = exampleFor((inIs(r) ? [r.problem.interpret.skill] : [state.look && state.look.skill, D.skillOfMistake(m.id)]).filter(function (x) { return x; }).concat(attemptSkills()));
     if (pk) {
       var ex3 = pk.items[pk.at];
-      exampleLog(pk.skill);
       return { level: 3, kind: 'example', source: 'built-in', text: '', example: { problem: ex3.problem, steps: EXM.lines(ex3), rich: ex3, skill: pk.skill } };
     }
     return {
@@ -31958,6 +31980,7 @@ StepCheckBoot.add("app.js", (function () {
       H.loading = false; H.ctl = null;
       if (!item) item = builtInHint(level);
       H.items.push(item); H.level = level;
+      if (item.kind === 'example' && item.source === 'built-in' && item.example && item.example.skill) exampleLog(item.example.skill);
       noteHelp('hint-' + level, !!(opts && opts.asked));
       if (opts && opts.asked) hoHintLanded();
       if (opts && opts.asked && state.attempt && state.attempt.key === H.key) state.attempt.hintTop = Math.max(state.attempt.hintTop || 0, level);
@@ -32309,7 +32332,7 @@ StepCheckBoot.add("app.js", (function () {
     if (inIsText(problemText())) row(wordProblem() ? 'Question (hidden from the student)' : 'Problem', inPlainText(S.analyzeProblem(problemText())));
     else row(wordProblem() ? 'Equation (hidden from the student)' : 'Problem', problemText() || '(none)');
     if (P && P.ok) {
-      row('Topic', P.topic);
+      row('Topic', teacherTopicName(P.topic));
       row('Answer', mathNodes(P.answerText || 'n/a'));
     }
     inTeacherRows(row);
@@ -32325,14 +32348,14 @@ StepCheckBoot.add("app.js", (function () {
       row('Mistake (checker)', D.mistakeById(state.hint.builtInMistake).label);
       row('Mistake (AI coach)', state.hint.aiMistake ? D.mistakeById(state.hint.aiMistake).label : 'n/a');
       var card = state.hint.picture;
-      row('Picture for the mistake', card ? PM_NAMES[card.model] + ' of ' + (card.prevIndex >= 0 ? 'line ' + (card.prevIndex + 1) : 'the problem') + ' (' + card.kind + ', tag ' + card.tag + ')' : 'none');
+      row('Picture for the mistake', card ? PM_NAMES[card.model] + ' picture of ' + (card.prevIndex >= 0 ? 'line ' + (card.prevIndex + 1) : 'the problem') : 'none');
     }
     row('AI coach', AI.usable() ? (AI.server ? 'on (coach server)' : 'on (Claude page)') : 'off (built-in hints)');
     if (Classes.available) row('Class totals', Classes.code ? 'counting for class ' + Classes.code : 'not in a class');
     row('Checker version', S.version);
     el.appendChild(dl);
     if (r && r.ok) {
-      var table = h('table', null, h('thead', null, h('tr', null, h('th', { text: '#' }), h('th', { text: 'Line' }), h('th', { text: 'Status' }), h('th', { text: 'Checker reads it as' }), h('th', { text: 'Notes' }))));
+      var table = h('table', null, h('thead', null, h('tr', null, h('th', { text: '#' }), h('th', { text: 'Line' }), h('th', { text: 'Status' }), h('th', { text: 'The line works out to' }), h('th', { text: 'Notes' }))));
       var tb = h('tbody');
       r.lines.forEach(function (l) {
         if (l.status === 'empty') return;
@@ -32595,7 +32618,7 @@ StepCheckBoot.add("app.js", (function () {
     el.appendChild(h('h3', { text: 'Pictures for mistakes' }));
     var ul = h('ul', { class: 'explore-rows' });
     rows.forEach(function (x) {
-      ul.appendChild(h('li', { text: x.problem + ', line ' + x.lineNo + ': ' + PM_NAMES[x.model] + ' (' + x.kind + ', tag ' + x.tag + ')' +
+      ul.appendChild(h('li', { text: teacherProblemName(x.problem) + ', line ' + x.lineNo + ': ' + PM_NAMES[x.model] + ' picture' +
         (x.canDemo ? '; pressed the flip: ' + yn(x.demo) : '') + '; asked for a hint after it: ' + yn(x.hintAfter) +
         '; fixed on the next check: ' + (x.fixed === 'next' ? 'yes' : x.fixed === 'later' ? 'later' : 'not yet') }));
     });
@@ -33541,7 +33564,7 @@ StepCheckBoot.add("app.js", (function () {
       var t1 = h('table', null, h('caption', { class: 'sr-only', text: 'Problems this visit' }),
         h('thead', null, h('tr', null, ['#', 'Problem', 'Where', 'Kind', 'Skills', 'Result', 'Help used'].map(function (x) { return h('th', { text: x }); }))));
       var b1 = h('tbody');
-      s.rows.forEach(function (r) { b1.appendChild(h('tr', null, cell(r.n), cell(r.problem), cell(r.where), cell(r.kind), cell(r.skills.join(', ')), cell(r.result), cell(r.help))); });
+      s.rows.forEach(function (r) { b1.appendChild(h('tr', null, cell(r.n), cell(teacherProblemName(r.problem)), cell(r.where), cell(r.kind), cell(r.skills.map(function (id) { return names[id] || id; }).join('; ')), cell(r.result), cell(r.help))); });
       t1.appendChild(b1);
       el.appendChild(h('div', { class: 'table-wrap' }, t1));
     }
@@ -33986,8 +34009,8 @@ StepCheckBoot.add("app.js", (function () {
     var A = state.attempt, skills = attemptSkills();
     guessNoteCheck(r, opts);
     if (!progReady() || !A || A.key !== problemKey() || !skills.length) return;
-    if (!A.attempted) { A.attempted = true; progSend({ type: 'attempt', key: progressKey(), skills: skills }); }
-    if (r.firstWrong >= 0 && !opts.byModel) progSend({ type: 'flagged', key: progressKey(), skills: skills });
+    if (!A.attempted && !A.sample) { A.attempted = true; progSend({ type: 'attempt', key: progressKey(), skills: skills }); }
+    if (r.firstWrong >= 0 && !opts.byModel && !A.sample) progSend({ type: 'flagged', key: progressKey(), skills: skills });
     inNoteCheck(r);
     if (!opts.byModel && !A.xpAttempt) { A.xpAttempt = true; gameXp('attempt'); }
     if (r.state !== 'complete') return;
@@ -35058,7 +35081,8 @@ StepCheckBoot.add("app.js", (function () {
     'sit-one-line': 'sit with the student for one line', 'prerequisite-first': 'go one skill down the tree: practice the prerequisite first',
     'warm-up-prereq': 'a 2-minute warm-up on the foundation skill, then back to this one', 'area-model': 'draw the area model together, then watch one problem',
     'redo-aloud': 'have the student redo one line aloud while you watch', 'retry-warm-up': 'retry the warm-up questions together on paper',
-    'watch-one-problem': 'watch one problem start to finish', 'first-teach': 'teach this move from the start, then watch one problem' };
+    'watch-one-problem': 'watch one problem start to finish', 'first-teach': 'teach this move from the start, then watch one problem',
+    'ask-on-paper': 'ask one question on this skill on paper, then teach from where it breaks' };
   var HO_REASONS = { missed: 'missed', 'not-sure': 'not sure', 'new': 'new to them' };
   var HO_FLAGS = { 'same-mistake': 'the same mistake {n} times', 'warm-up-not-cleared': 'a warm-up that did not clear it', 'rapid-hints': 'rapid hint clicks',
     'prerequisite-gap': 'a prerequisite gap (a foundation skill)', stuck: 'stuck (many tries, no solve alone)' };
@@ -35104,7 +35128,18 @@ StepCheckBoot.add("app.js", (function () {
   function hoFlagWords(row) {
     var most = 0;
     row.mistakes.forEach(function (m) { if (m.n > most) most = m.n; });
-    return row.flags.map(function (f) { return (HO_FLAGS[f] || f).replace('{n}', String(most)); });
+    return row.flags.map(function (f) {
+      var w = (HO_FLAGS[f] || f).replace('{n}', String(most)), gaps = f === 'prerequisite-gap' ? hoGapSkills(row.id) : [];
+      return gaps.length ? w + ': ' + gaps.map(skillNameEn).join(' and ') : w;
+    });
+  }
+  function hoGapSkills(id) {
+    var unit = ((hoConfig().prerequisiteGap || {}).unit) || 'foundations', by = hoExtra().cameUp[id] || {}, out = [];
+    Object.keys(by).forEach(function (mid) {
+      var home = by[mid].home, s = home && home !== id && MAP.filter(function (x) { return x.id === home; })[0];
+      if (s && s.unit === unit && out.indexOf(home) < 0) out.push(home);
+    });
+    return out;
   }
   function hoMoveWords(code) { return HO_MOVES[code] || code || HO_MOVES['watch-one-problem']; }
   function hoRowWords(row) {
@@ -35123,8 +35158,15 @@ StepCheckBoot.add("app.js", (function () {
     return bits.join('; ');
   }
   var hoDetailsOpen = {};
-  function hoWhy(x) { return '(' + (HO_REASONS[x.reason] || x.reason) + (x.from ? ' on ' + skillNameEn(x.from) : '') + ')'; }
-  function hoRecheckWords(ids) { return 'Recheck on paper another day: ' + (ids.length ? ids.map(skillNameEn).join('; ') : 'none yet') + '.'; }
+  function hoWhy(x) {
+    if (x.reason === 'missed') return x.from && x.from !== x.id ? '(the check-up stepped down here after a miss on ' + skillNameEn(x.from) + ')' : '(missed on the check-up)';
+    return '(' + (HO_REASONS[x.reason] || x.reason) + (x.from ? ' on ' + skillNameEn(x.from) : '') + ')';
+  }
+  function hoRecheckName(d) {
+    var cr = (d && d.checkup && d.checkup.credited) || [];
+    return function (id) { return skillNameEn(id) + (cr.indexOf(id) >= 0 ? ' (credited, not asked)' : ''); };
+  }
+  function hoRecheckWords(ids, d) { return 'Recheck on paper another day: ' + (ids.length ? ids.map(hoRecheckName(d)).join('; ') : 'none yet') + '.'; }
   function hoShortList(d) {
     var S = d.short, cfg = hoConfig(), times = ((cfg.short || {}).repeatMistake || {}).times, ul = h('ul', { class: 'ho-short' });
     var item = function (kind, words, cls, attrs) { var li = h('li', attrs || null); li.className = 'ho-item' + (cls ? ' ' + cls : ''); li.setAttribute('data-item', kind); li.textContent = words; ul.appendChild(li); };
@@ -35134,14 +35176,19 @@ StepCheckBoot.add("app.js", (function () {
       var F = S.focus, row = null;
       d.rows.forEach(function (r) { if (!row && r.id === F.id) row = r; });
       var whyWords = F.source === 'flagged' ? (row ? hoFlagWords(row).join(', ') : F.flags.join(', ')) : 'where the check-up starts ' + hoWhy(F);
-      item('focus', 'Needs you most: ' + skillNameEn(F.id) + ' — ' + whyWords + ' — try: ' + hoMoveWords(F.move), null, { 'data-focus': F.id, 'data-source': F.source });
+      item('focus', '', null, { 'data-focus': F.id, 'data-source': F.source });
+      var fli = ul.lastChild;
+      [['Needs you most:', skillNameEn(F.id)], ['Why:', whyWords], ['Try:', hoMoveWords(F.move)]].forEach(function (p, i) {
+        if (i) fli.appendChild(document.createTextNode(' '));
+        fli.appendChild(h('span', { class: 'ho-line' }, h('strong', { text: p[0] }), ' ' + p[1]));
+      });
     }
     if (S.repeats.length) {
       item('repeats', 'Came up ' + (times === 2 ? 'twice' : times + ' times') + ' or more: ' + S.repeats.map(function (m) { return cap(D.mistakeById(m.id).label) + ' (' + m.n + ' times; fixed alone ' + m.alone + ')'; }).join(', ') +
         (S.repeatsMore ? ', and ' + S.repeatsMore + ' more under Details' : '') + '.');
     }
-    if (S.recheckMore) item('recheck', 'Recheck on paper another day: ' + S.recheck.map(skillNameEn).join('; ') + '; and ' + S.recheckMore + ' more under Details.', 'ho-recheck-short');
-    else item('recheck', hoRecheckWords(d.recheck), 'ho-recheck');
+    if (S.recheckMore) item('recheck', 'Recheck on paper another day: ' + S.recheck.map(hoRecheckName(d)).join('; ') + '; and ' + S.recheckMore + ' more under Details.', 'ho-recheck-short');
+    else item('recheck', hoRecheckWords(d.recheck, d), 'ho-recheck');
     return ul;
   }
   function hoCard(opts) {
@@ -35171,7 +35218,9 @@ StepCheckBoot.add("app.js", (function () {
       if (C.starting.length) cu.appendChild(su);
       var line = C.starting.length ? 'Starting point: ' + skillNameEn(C.starting[0].id) + ' ' + hoWhy(C.starting[0]) : 'Starting point: none yet';
       line += '; also: ' + (C.starting.length > 1 ? C.starting.slice(1).map(function (x) { return skillNameEn(x.id); }).join(', ') : 'none');
-      line += '; checked once, recheck another day: ' + (C.recheck.length ? C.recheck.map(skillNameEn).join(', ') : 'none');
+      var rcAns = C.recheck.filter(function (id) { return C.checked.indexOf(id) >= 0; }), rcCred = C.recheck.filter(function (id) { return C.checked.indexOf(id) < 0; });
+      line += '; answered right, recheck another day: ' + (rcAns.length ? rcAns.map(skillNameEn).join(', ') : 'none');
+      if (rcCred.length) line += '; credited, not asked: ' + rcCred.map(skillNameEn).join(', ');
       cu.appendChild(h('p', { class: 'ho-copy-label', text: 'To copy onto a group sheet:' }));
       cu.appendChild(h('p', { class: 'ho-copy', id: pre + 'copy', text: line }));
     }
@@ -35182,7 +35231,7 @@ StepCheckBoot.add("app.js", (function () {
     if (full) {
       card.appendChild(h('p', { class: 'ho-totals', text: 'Finished alone: ' + d.totals.alone + '. With help: ' + d.totals.helped + '.' }));
       card.appendChild(rowsEl);
-      card.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck) }));
+      card.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck, d) }));
       if (fmEl) card.appendChild(fmEl);
       if (rvEl) card.appendChild(rvEl);
       if (ssEl) card.appendChild(ssEl);
@@ -35192,7 +35241,7 @@ StepCheckBoot.add("app.js", (function () {
       card.appendChild(hoShortList(d));
       var det = h('details', { class: 'ho-details', id: pre + 'details', open: !!hoDetailsOpen[cid], ontoggle: function () { hoDetailsOpen[cid] = det.open; } },
         h('summary', { class: 'ho-details__summary', text: 'Details' }), h('h4', { text: 'Each skill worked on' }), rowsEl);
-      if (d.short.recheckMore) det.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck) }));
+      if (d.short.recheckMore) det.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck, d) }));
       if (fmEl) det.appendChild(fmEl);
       if (rvEl) det.appendChild(rvEl);
       if (ssEl) det.appendChild(ssEl);
@@ -35218,7 +35267,7 @@ StepCheckBoot.add("app.js", (function () {
   function hoSessionPart(el, finished) {
     if (!hoReady()) return;
     if (hoStudentFlag()) el.appendChild(h('p', { class: 'ho-flag', role: 'note', text: t('ho-flag', { n: (hoConfig().sameMistake || {}).times || 3 }) }));
-    if (!finished) return;
+    if (!finished && !state.session.checks) return;
     var open = !!state.hoOpen;
     el.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ho-show', id: 'ho-show', 'aria-expanded': open ? 'true' : 'false', 'aria-controls': open ? 'ho-card' : null,
       onclick: function () { hoToggle(!open); } }, t('ho-show')));
@@ -38146,10 +38195,20 @@ StepCheckBoot.add("app.js", (function () {
     RGS.hist.forEach(function (x) { if (rgTried(x)) F = x; });
     if (!F) return '';
     var S2 = RG.teacherSummary(F);
-    var parts = S2.byPart.map(function (p) { return 'Part ' + (RG_PART[p.part] || p.part) + ': ' + p.tried + ' of ' + p.items + ' tried, ' + p.earned + ' of ' + p.of + ' credits'; }).join('; ');
-    return 'Regents practice, set ' + S2.setNumber + ': ' + S2.tried + ' of ' + S2.items + ' questions tried (' + parts + '); ' + S2.credits.earned + ' of ' + S2.credits.of + ' credits' +
+    var parts = S2.byPart.map(function (p) {
+      var name = 'Part ' + (RG_PART[p.part] || p.part) + ': ';
+      if (p.tried === 0) { var of = rgSetOf(F, p.part); return name + 'not tried (' + p.items + (p.items === 1 ? ' question, ' : ' questions, ') + of + (of === 1 ? ' credit)' : ' credits)'); }
+      return name + p.tried + ' of ' + p.items + ' tried, ' + p.earned + ' of ' + p.of + ' credits';
+    }).join('; ');
+    return 'Regents practice, set ' + S2.setNumber + ': ' + S2.tried + ' of ' + S2.items + ' questions tried (' + parts + '); ' + rgCreditWords(F, S2) +
       (S2.share != null ? ', ' + S2.share + '% next to about ' + S2.passShare + '% to pass (' + (RG_GUIDE[S2.guide] || S2.guide) + ')' : '') +
       '; skills behind the missed credits: ' + (S2.skills.length ? S2.skills.map(function (x) { return skillNameEn(x.id); }).join('; ') : 'none') + '.';
+  }
+  function rgSetOf(F, part) { var n = 0; F.items.forEach(function (x) { if (part == null || x.part === part) n += x.of; }); return n; }
+  function rgCreditWords(F, S2) {
+    var all = rgSetOf(F, null), reached = F.items.filter(function (x) { return x.tries > 0 || x.passed; }).length, w = S2.credits.earned + ' of ' + S2.credits.of + ' credits';
+    if (S2.credits.of >= all) return w;
+    return w + ' on the ' + reached + (reached === S2.tried ? (reached === 1 ? ' question tried' : ' questions tried') : (reached === 1 ? ' question tried or skipped' : ' questions tried or skipped')) + ' (' + all + ' credits in the set)';
   }
   function regentsTutorRows(el) {
     if (!RG) return;
@@ -38159,7 +38218,7 @@ StepCheckBoot.add("app.js", (function () {
     sets.forEach(function (F) {
       var S2 = RG.teacherSummary(F);
       el.appendChild(h('p', { class: 'rg-tutor__sum', 'data-set': String(S2.setNumber), text: 'Set ' + S2.setNumber + (S2.mixAll ? ' (every topic mixed in)' : '') + (S2.six ? ' (with a six-credit question)' : '') + ': ' + S2.tried + ' of ' + S2.items + ' questions tried' +
-        (S2.stopped ? ', stopped for now' : S2.done ? ', finished' : ', under way') + '; ' + S2.credits.earned + ' of ' + S2.credits.of + ' credits' +
+        (S2.stopped ? ', stopped for now' : S2.done ? ', finished' : ', under way') + '; ' + rgCreditWords(F, S2) +
         (S2.share != null ? ' (' + S2.share + '%, next to about ' + S2.passShare + '% to pass: ' + (RG_GUIDE[S2.guide] || S2.guide) + ')' : '') +
         '; multiple choice right on the first pick: ' + S2.firstTry.right + ' of ' + S2.firstTry.of + '; credits a teacher checks: ' + S2.teacherChecks + '; questions where a teacher would decide: ' + S2.decide + '.' }));
       var table = h('table', { class: 'rg-tutor__table' }, h('thead', null, h('tr', null, h('th', { text: '#' }), h('th', { text: 'Part' }), h('th', { text: 'Skill' }), h('th', { text: 'Kind' }), h('th', { text: 'Tries' }), h('th', { text: 'Credits' }), h('th', { text: 'Mistakes named' }))));
@@ -38221,7 +38280,12 @@ StepCheckBoot.add("app.js", (function () {
       showView(next, true);
     });
     $('tree-review').addEventListener('change', function () { tree.review = $('tree-review').checked; renderTree(); });
-    $('tree-tutor').addEventListener('change', function () { tree.tutor = $('tree-tutor').checked; renderTree(); });
+    $('tree-tutor').addEventListener('change', function () {
+      tree.tutor = $('tree-tutor').checked;
+      renderTree();
+      var hd = tree.tutor && $('tree-tutor-title');
+      if (hd) { hd.focus({ preventScroll: true }); hd.scrollIntoView({ block: 'start' }); }
+    });
     window.addEventListener('hashchange', function () {
       var hh = window.location.hash;
       if (!treeHash(hh)) { if (tree.view === 'tree' && !/^#(map$|branch-|skill-)/.test(hh)) showView('practice'); return; }
@@ -38460,12 +38524,16 @@ StepCheckBoot.add("app.js", (function () {
   function tutorDetails(n, v) {
     var dl = h('dl'), row = function (k, val) { dl.appendChild(h('dt', { text: k })); dl.appendChild(h('dd', { text: val })); };
     var help = Object.keys(v.help).map(function (k) { return (HELP_NAMES[k] || k) + ' × ' + v.help[k]; });
-    row(v.interpret ? 'Right on the first pick, with their words' : 'Solved with no help', v.clean + ' of ' + v.need + (v.needExplanation ? (v.explained ? ', step explained' : ', no step explained yet') : ''));
+    row(v.interpret ? 'Right on the first pick, with their words' : 'Solved with no help', v.clean + ' of ' + v.need + (v.needExplanation ? (v.explained ? ', step explained' : ', no step explained yet (after a solve, the student says in their own words why one step works)') : ''));
     row('Solved with help', String(v.helped));
     row('Help used', help.length ? help.join(', ') : 'none');
     row('Lines flagged', String(v.flagged));
-    row('Mastery', 'varied ' + (v.varied || 0) + ' of ' + (v.needVaried || 0) + ', later in this visit ' + (v.spaced || 0) + ' of ' + (v.needSpaced || 0) + '; problems tried since the last solve alone ' + (v.attempts || 0) +
-      ', problems with the full solution since then ' + (v.fulls || 0) + (v.stuck ? '; stuck (the path, the quest and the hints step aside; never a lockout)' : ''));
+    var more = [];
+    if (v.needVaried) more.push('a solve on their own that starts with a different first move than the problem before, or one from the mixed set: ' + (v.varied || 0) + ' of ' + v.needVaried);
+    if (v.needSpaced) more.push('a solve on their own after ' + ((PG.config.done.spaced || {}).others || 0) + ' problems of other skills: ' + (v.spaced || 0) + ' of ' + v.needSpaced);
+    row('Also needed for done', more.length ? more.join(' · ') : 'nothing else');
+    row('Since the last solve on their own', (v.attempts || 0) + ' problems tried, ' + (v.fulls || 0) + ' with the full solution shown' +
+      (v.stuck ? '; looks stuck, so the app suggests an easier skill and a warm-up first and leaves this skill off the path for now (it never locks it)' : ''));
     if (v.status === 'done' || v.status === 'refresh') row('Done', (v.source === 'practice' ? 'by practice' : 'by ' + v.source) + (v.doneOn ? ' on ' + v.doneOn : ''));
     var dl0 = tree.diagLast || (tree.diag && tree.diag.state);
     if (dl0 && tree.diagPlan && tree.diagPlan.item[n.id]) {
@@ -38493,7 +38561,7 @@ StepCheckBoot.add("app.js", (function () {
     el.hidden = !(tree.tutor && progReady());
     if (el.hidden) return;
     var T2 = PG.tutor(tree.cat, tree.prog, today());
-    el.appendChild(h('h3', { text: 'Teacher notes: this visit' }));
+    el.appendChild(h('h3', { id: 'tree-tutor-title', tabindex: '-1', text: 'Teacher notes: this visit' }));
     var item = function (g) {
       var help = 0;
       Object.keys(g.help).forEach(function (k) { help += g.help[k]; });
