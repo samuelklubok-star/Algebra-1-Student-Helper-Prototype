@@ -839,14 +839,14 @@ Each practice problem is tagged with the skill it exists to practice (main skill
 | Simplify 1 − 35/100<br><sub>`pool-exp-interpret-params-8`</sub> | Identify the starting amount, growth or decay factor, and percent rate in a(b)^x <sub>`exp-interpret-params`</sub> | — |  |
 | Simplify 1 + 22/100<br><sub>`pool-exp-interpret-params-9`</sub> | Identify the starting amount, growth or decay factor, and percent rate in a(b)^x <sub>`exp-interpret-params`</sub> | — |  |
 | Savings after some years (word problem)<br><sub>`pool-exp-evaluate-1`</sub> | Evaluate an exponential function or model for a given input <sub>`exp-evaluate`</sub> | — |  |
-| Evaluate 800(0.9)^t for t = 3<br><sub>`pool-exp-evaluate-2`</sub> | Evaluate an exponential function or model for a given input <sub>`exp-evaluate`</sub> | — |  |
-| Evaluate 120(0.5)^t for t = 2<br><sub>`pool-exp-evaluate-3`</sub> | Evaluate an exponential function or model for a given input <sub>`exp-evaluate`</sub> | — |  |
+| Simplify 900(0.9)²<br><sub>`pool-exp-evaluate-2`</sub> | Evaluate an exponential function or model for a given input <sub>`exp-evaluate`</sub> | — |  |
+| Simplify 250(1.1)²<br><sub>`pool-exp-evaluate-3`</sub> | Evaluate an exponential function or model for a given input <sub>`exp-evaluate`</sub> | — |  |
 | A phone loses value (word problem)<br><sub>`pool-exp-evaluate-4`</sub> | Evaluate an exponential function or model for a given input <sub>`exp-evaluate`</sub> | — |  |
-| Evaluate 60(1.5)^x for x = 3<br><sub>`pool-exp-evaluate-5`</sub> | Evaluate an exponential function or model for a given input <sub>`exp-evaluate`</sub> | — |  |
-| Evaluate 500(1.2)^x for x = 2<br><sub>`pool-exp-evaluate-6`</sub> | Evaluate an exponential function or model for a given input <sub>`exp-evaluate`</sub> | — |  |
+| Evaluate 20(3)^x for x = 3<br><sub>`pool-exp-evaluate-5`</sub> | Evaluate an exponential function or model for a given input <sub>`exp-evaluate`</sub> | — |  |
+| Evaluate 640(0.5)^x for x = 3<br><sub>`pool-exp-evaluate-6`</sub> | Evaluate an exponential function or model for a given input <sub>`exp-evaluate`</sub> | — |  |
 | Cells that multiply (word problem)<br><sub>`pool-exp-evaluate-7`</sub> | Evaluate an exponential function or model for a given input <sub>`exp-evaluate`</sub> | — |  |
-| Simplify 500(1.2)²<br><sub>`pool-exp-evaluate-8`</sub> | Evaluate an exponential function or model for a given input <sub>`exp-evaluate`</sub> | — |  |
-| Simplify 200(0.75)²<br><sub>`pool-exp-evaluate-9`</sub> | Evaluate an exponential function or model for a given input <sub>`exp-evaluate`</sub> | — |  |
+| Evaluate 640(0.5)^t for t = 3<br><sub>`pool-exp-evaluate-8`</sub> | Evaluate an exponential function or model for a given input <sub>`exp-evaluate`</sub> | — |  |
+| Evaluate 300(1.2)^t for t = 3<br><sub>`pool-exp-evaluate-9`</sub> | Evaluate an exponential function or model for a given input <sub>`exp-evaluate`</sub> | — |  |
 | Write the exponential equation (word problem)<br><sub>`pool-exp-write-context-1`</sub> | Write an exponential function from a description <sub>`exp-write-context`</sub> | — |  |
 | Write the exponential equation (word problem)<br><sub>`pool-exp-write-context-2`</sub> | Write an exponential function from a description <sub>`exp-write-context`</sub> | — |  |
 | Tripling (word problem)<br><sub>`pool-exp-write-context-3`</sub> | Write an exponential function from a description <sub>`exp-write-context`</sub> | — |  |

@@ -170,6 +170,28 @@ Object.keys(T.en).filter((k) => /^(nx-|why-|copy-|keys-)/.test(k)).forEach((k) =
   ok(pl.kind === kind, `${where}: the kind is ${kind} (got ${pl.kind})`);
   if (shown) ok(pl.text === shown, `${where}: the plan's text is the expression alone, "${shown}" (got "${pl.text}")`);
 });
+// review 2-16: the move named at hint 4 fits the problem. x/6 = −2 (the letter alone with a fraction in front, whole
+// numbers across) undoes the dividing; x/3 + 2 = 5 still clears the fraction (above). A square of a group or a product of
+// groups is still "Distribute", with words that fit it (desc). The slope from a graph's two points divides the change in
+// y by the change in x ('unit-rate', desc 'slope'); its level-4 example is none, and the page says so.
+[
+  ['Solve x/6 = −2', null, 'undo-mult-div', null],
+  ['Solve 0.5x = 3', null, 'undo-mult-div', null],
+  ['Solve x/2 = x − 4', null, 'clear-fractions', null],
+  ['Simplify (x + 3)²', null, 'distribute', 'power-group'],
+  ['Simplify (x + 2)(x + 5)', null, 'distribute', 'groups'],
+  ['Simplify 3(x + 2)', null, 'distribute', null],
+  ['The graph shows the line through (1, 3) and (4, 9). What is its slope?', null, 'unit-rate', 'slope']
+].forEach(([text, from, move, desc]) => {
+  const P = S.analyzeProblem(text), pl = ST.plan(P, from, {}), where = `review 2-16: ${text}`;
+  ok(pl.ok && pl.move === move && (pl.desc || null) === desc, `${where}: the move is ${move}${desc ? ' (' + desc + ')' : ''} (got ${pl.ok ? pl.move + ' ' + pl.desc : pl.reason})`);
+});
+['power-group', 'groups', 'slope'].forEach((k) => ['en', 'es'].forEach((lang) => ok(!!T[lang]['move-desc-' + k], `review 2-16: move-desc-${k} has words in ${lang}`)));
+['nx-l3-none-end', 'nx-l4-none'].forEach((k) => ['en', 'es'].forEach((lang) => ok(!!T[lang][k], `review 2-16: ${k} has words in ${lang}`)));
+{
+  const P = S.analyzeProblem('The graph shows the line through (1, 3) and (4, 9). What is its slope?'), pl = ST.plan(P, null, {});
+  ok(ST.hasExample && !ST.hasExample(pl) && ST.example(pl, P, 1) === null && ST.hasExample(ST.plan(S.analyzeProblem('Solve 2x + 3 = 11'), null, {})), 'review 2-16: hasExample says when level 4 has no example (a graph problem) and when it has one');
+}
 // the Evaluate menu: substituting, then the arithmetic that follows
 {
   const P = S.analyzeProblem('Evaluate 3x + 2 for x = 4'), m = ST.menu(ST.plan(P, null, {}), 7, 4);

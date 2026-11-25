@@ -264,7 +264,9 @@
       // draws expressions only (src/pictures.js refuses an equation with not-an-expression), so the Part 2 contrast
       // scene (one pan only: your line tips it; same pan: putting them together keeps it level), or nothing when it
       // refuses (a minus, a solution that isn't positive).
-      byMistake: { 'inverse-inside-side': ['contrast'] },
+      // zero-product, forgot-plus-minus and inequality-flip: their home skills map to the area model and the balance,
+      // pictures of another move (multiplying out, "do the same to both pans") that say nothing about the slip, so none.
+      byMistake: { 'inverse-inside-side': ['contrast'], 'zero-product': [], 'forgot-plus-minus': [], 'inequality-flip': [] },
       // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance (src/visuals.js contrast). It shows by
       // itself autoShowPerVisit times a visit in the coach box, then waits behind "Show me the balance". positiveOnly:
       // only equations with plus signs and a positive solution (the balance breaks with negatives). minFrame: the

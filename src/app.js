@@ -486,6 +486,7 @@
     fromModel: {},      // lines the pictures wrote ({ index: true }): the "Written with the pictures" badge
     prefilled: {},      // lines the practice path filled in for a Finish problem ({ index: true }): the "Done for you" badge
     undoLines: null,
+    sampleUndo: null,   // the lines "Load sample work" took the place of: { key, lines, sample } (memory only)
     hint: null,         // the coach box: hint items, and the picture card for a like-terms slip (hint.picture, V3)
     // small steps, part 1, section 1: the flagged spot and its tries (look), where each marked line went wrong
     // (lookSpan for the first flagged line, after[i] for a later line that doesn't follow the one before it), an
@@ -688,7 +689,24 @@
     nextIdleArm();
     exploreClose(true);
     nmOnReset();   // naming the skills of other work ends (Part B)
+    sampleUndoShow(null);   // lines put away for the sample go with the work too
     if (!photoKeep) photoDrop();   // the photo of the work and its Undo go with the work (Clear, a new problem)
+  }
+  // "Load sample work" over lines the student typed keeps those lines (memory only, never stored or sent) until the next
+  // new work, with one note and "Bring back my lines"
+  function sampleUndoShow(saved) {
+    state.sampleUndo = saved;
+    var box = $('sample-undo'), note = $('sample-undo-note');
+    if (!box) return;
+    box.hidden = !saved;
+    if (note) note.textContent = saved ? t('sample-undo-note') : '';
+  }
+  function sampleUndo() {
+    var u = state.sampleUndo;
+    if (!u || u.key !== problemKey()) { sampleUndoShow(null); return; }
+    resetWork(u.lines);
+    state.attempt.sample = u.sample;
+    renderAll(state.lines.length - 1);
   }
 
   function selectTopic(id) {
@@ -1259,8 +1277,37 @@
     var P = nmRead(open), Q = nmRead(it.check || it.text);
     try { return !!(P && Q && NX.sameProblem(P, Q)); } catch (e) { return false; }
   }
+  // the catch-all slips (an arithmetic slip, a sign slip, a slip the engine can't name) have no kind of step of their
+  // own: their warm-up is three problems of the problem's own main skill (plain ones, easiest first, finished by the
+  // engine, none opened, solved, asked or planned this visit), so the numbers are the problem's kind; else the set
+  var WARM_OWN = { arithmetic: true, 'sign-slip': true, other: true };
+  function warmAvoid() {
+    var avoid = {};
+    try { avoid = rvUsed(); } catch (e) { avoid = {}; }
+    if (typeof SSN !== 'undefined' && SSN) {
+      if (SSN.st) { (SSN.st.problems || []).forEach(function (x) { avoid[x.key] = true; }); if (SSN.st.exit) avoid[SSN.st.exit.key] = true; }
+      (SSN.rvQs || []).forEach(function (q) { avoid[q.id] = true; if (q.alt) avoid[q.alt.id] = true; });
+    }
+    return avoid;
+  }
+  function warmOwn(mid, seen) {
+    var sk = WARM_OWN[mid] ? attemptSkills()[0] : null, want = NXC.warm.questions, out = [];
+    if (!sk) return null;
+    var avoid = warmAvoid(), cur = S.normalize(problemText() || '');
+    var cands = D.problems.filter(function (p) { return p.text && !p.story && p.skills && p.skills[0] === sk && p.id !== state.problemId && !avoid[p.id] && !seen['problem:' + p.id] && S.normalize(p.text) !== cur && !warmIsOpen({ text: p.text }); })
+      .map(function (p, i) { return { p: p, i: i }; }).sort(function (a, b) { return (a.p.level || 1) - (b.p.level || 1) || a.i - b.i; });
+    for (var i = 0; i < cands.length && out.length < want; i++) {
+      var p = cands[i].p, last = p.solution[p.solution.length - 1], r = null;
+      if (DG && DG.guessable && DG.guessable(p.text)) continue;
+      try { r = S.check(p.text, [last]); } catch (e) { r = null; }
+      if (r && r.ok && r.state === 'complete') out.push({ item: { level: p.level || 1, text: p.text, textEs: p.textEs, answer: last }, id: 'problem:' + p.id });
+    }
+    return out.length >= want ? out : null;
+  }
   function warmItems(mid) {
-    var seen = state.session.warmSeen || (state.session.warmSeen = {}), all = (WU[mid] || WU.other || []).map(function (it, i) { return { item: it, id: mid + '#' + i }; }).filter(function (x) { return !warmIsOpen(x.item); });
+    var seen = state.session.warmSeen || (state.session.warmSeen = {}), own = warmOwn(mid, seen);
+    if (own) { own.forEach(function (x) { seen[x.id] = true; }); return own; }
+    var all = (WU[mid] || WU.other || []).map(function (it, i) { return { item: it, id: mid + '#' + i }; }).filter(function (x) { return !warmIsOpen(x.item); });
     var fresh = all.filter(function (x) { return !seen[x.id]; });
     var want = NXC.warm.questions, pick = (fresh.length >= want ? fresh : fresh.concat(all.filter(function (x) { return seen[x.id]; }))).slice(0, want);
     pick.sort(function (a, b) { return (a.item.level || 0) - (b.item.level || 0); });
@@ -1274,8 +1321,9 @@
     state.warm = { key: L.key, mistake: L.mistake, skill: L.skill, items: warmItems(L.mistake), at: 0, answer: '', msg: null, retry: false, help: null, shown: null, done: false, results: [] };
   }
   function warmItem() { var Wm = state.warm; return Wm && Wm.items[Wm.at] ? Wm.items[Wm.at].item : null; }
-  // the item's own answer to show: its answer field, else what the engine says the item comes out to
+  // the item's own answer to show: its answer field, a story's equation, else what the engine says the item comes out to
   function warmAnswer(item, text) {
+    if (item.story && !item.answer) return item.check;   // a story asks for its equation: the equation is its answer, not the value that solves it
     var ans = item.answer || null, kind = null;
     try { var wp = S.check(text, []).problem; kind = wp.kind; if (!ans) ans = wp.answerText || null; } catch (e) { if (!ans) ans = null; }
     // the two word answers in the page's language
@@ -1317,7 +1365,13 @@
     Wm.retry = false;
     Wm.results.push(pass);
     if (pass) { Wm.msg = { key: 'warm-good' }; Wm.shown = null; Wm.help = null; }
-    else { Wm.msg = { key: 'warm-show' }; Wm.shown = warmAnswer(item, text); }
+    else {
+      Wm.msg = { key: 'warm-show' }; Wm.shown = warmAnswer(item, text);
+      // a bank problem whose answer is on screen now: a later solve of it this visit is a solve with help, and the
+      // review and the session never ask it (as for the worked lines the "Quick review" shows: rvNoteOpened, rvUsed)
+      var wid = Wm.items[Wm.at] && Wm.items[Wm.at].id;
+      if (wid && wid.indexOf('problem:') === 0) RVS.shown[wid.slice(8)] = true;
+    }
     renderFeedback();
     pmLand('[data-fk="warm-msg"]');
   }
@@ -1490,10 +1544,12 @@
   // A one-word classification (extension 7) gets a balanced set chosen without its answer (src/examples.js pick: every
   // answer word the skill's examples use, the first shown by a hash of the problem's text); only that set may name an
   // answer word, every other hint, reason and picture keeps the strict classify leak rule.
+  // the three catch-all slips: their home skill (integers) is rarely what the problem practices (review 2-2)
+  var CATCH_ALL = { 'sign-slip': true, arithmetic: true, other: true };
   function exampleSkills() {
     var out = [], seen = {};
     function add(id) { if (id && !seen[id]) { seen[id] = true; out.push(id); } }
-    if (state.look && state.look.key === problemKey()) add(state.look.skill);
+    if (state.look && state.look.key === problemKey() && !CATCH_ALL[state.look.mistake]) add(state.look.skill);
     attemptSkills().forEach(add);
     if (state.result && state.result.ok && state.result.firstWrong >= 0) add(D.skillOfMistake(D.pickMistake(state.result)));
     return out;
@@ -1509,11 +1565,45 @@
     if (!P || !P.ok) return null;
     // the problem's own skill first when the slip's home skill is under it in the map (the rule lives in src/examples.js)
     var order = EXM.preferSkill ? EXM.preferSkill(skills, attemptSkills()[0], window.StepCheckSkillPrereqs || null) : skills;
+    // ... but only an example of it that shows the slip's move (one of the home skill's moves, with a negative for a home
+    // skill about negatives); when it has none, the home skill's own example comes first again (review 2-3)
+    var given = (skills || []).filter(function (x) { return !!x; });
+    if (given.length && order[0] !== given[0] && EXM.showsMove) {
+      var home = given[0], hm = (window.StepCheckSkillMap || []).filter(function (x) { return x.id === home; })[0];
+      var pk0 = hm && hm.moves && hm.moves.length ? EXM.pick([order[0]], P, { exclude: exampleExclude(order[0]), leak: leakOpts(), level: level || 'typical', lang: lang,
+        shows: { moves: hm.moves, negative: /negative/.test(home) } }) : null;
+      if (pk0) return pk0;
+      order = given;
+    }
     for (var i = 0; i < order.length; i++) {
       var pk = EXM.pick([order[i]], P, { exclude: exampleExclude(order[i]), leak: leakOpts(), level: level || 'typical', lang: lang });
       if (pk) return pk;
     }
     return null;
+  }
+  // a catch-all slip's example: the first skill with one that fits; for a sign slip, an example with a negative in it
+  // when one of the skill's levels has one, else the usual one
+  function catchExample(skills, mid) {
+    if (mid === 'sign-slip') {
+      var lv = ['typical', 'harder', 'easy'];
+      for (var i = 0; i < lv.length; i++) {
+        var pk = exampleFor(skills, lv[i]), ex = pk && pk.items[pk.at];
+        if (ex && /[−-]/.test(ex.problem)) return pk;
+      }
+    }
+    return exampleFor(skills);
+  }
+  // a catch-all slip's nudge (hint 2): where to look, the part of the line the page already marks, as the student
+  // wrote it; null when there's no part to name (then the catalog's own nudge)
+  function catchNudge(r, mid) {
+    if (!CATCH_ALL[mid]) return null;
+    var L = state.look, span = state.lookSpan, line = r.lines[r.firstWrong];
+    if (!L || L.key !== problemKey() || L.lineIndex !== r.firstWrong || !span || span.level === 'line') return null;
+    var part = lookPartText(line.raw, span).replace(/^\s+|\s+$/g, '');
+    if (!part || part.length > 24) return null;
+    var text = fillMistake(t('catch-nudge-' + mid, { part: part }), r);
+    try { if (S.leakCheck(text, r.problem, leakOpts())) return null; } catch (e) { return null; }
+    return text;
   }
   function exampleLog(skill) { var log = tree.exampleLog || (tree.exampleLog = {}); log[skill] = (log[skill] || 0) + 1; }
   function examplePress() {
@@ -1651,7 +1741,8 @@
       box.appendChild(l3);
       body.appendChild(box);   // in the page first, so the picture is laid out for the width it gets
       var vis = NX.visual(pl);
-      if (vis) nextPicture(l3, vis); else l3.appendChild(h('p', { class: 'field-note', text: t('nx-l3-none') }));
+      // no picture: the next press shows an example, or, when this move has none (a graph problem), try it on the work
+      if (vis) nextPicture(l3, vis); else l3.appendChild(h('p', { class: 'field-note', text: t(NX.hasExample && !NX.hasExample(pl) ? 'nx-l3-none-end' : 'nx-l3-none') }));
     }
     // level 4: the example
     if (N.level >= 4) {
@@ -1667,7 +1758,7 @@
         card.appendChild(ol);
         card.appendChild(h('p', { class: 'ex-why' }, h('span', { class: 'ex-tag', text: t('nx-why-tag') }), ' ', mathNodes(t(ex.point.key, ex.point.params), true)));
         l4.appendChild(card);
-      } else l4.appendChild(h('p', { class: 'field-note', text: t('nx-l3-none') }));
+      } else l4.appendChild(h('p', { class: 'field-note', text: t('nx-l4-none') }));
       box.appendChild(l4);
     }
     var actions = h('div', { class: 'coach-actions' });
@@ -1698,13 +1789,15 @@
     if (level === 1) return { level: 1, kind: 'question', source: 'built-in', text: fillMistake(mistakeText(m.id, 'question'), r) };
     if (level === 2) {
       var f = line.diag && line.diag.facts && line.diag.facts.substitution;
+      // a catch-all slip's nudge says where to look, in the student's own written part (review 2-2); else the catalog's
+      var nudge2 = catchNudge(r, m.id) || fillMistake(mistakeText(m.id, 'nudge'), r);
       // A number-only problem (or an Evaluate with its x given) has no letter to try: the value it "comes out to" is the
       // answer. So the try-a-value sentence is only for a problem with a letter, and only when the leak guard passes it.
       if (r.problem.kind === 'expr' && !r.problem.numeric && f && isFinite(f.previous) && isFinite(f.line)) {
         var tv = t('try-value', { x: f.value, p: lineLabel(line.prevIndex), a: S.fmtNum(f.previous), n: lineLabel(r.firstWrong), b: S.fmtNum(f.line) });
-        if (!S.leakCheck(tv, r.problem, leakOpts())) return { level: 2, kind: 'nudge', source: 'built-in', text: tv + ' ' + fillMistake(mistakeText(m.id, 'nudge'), r) };
+        if (!S.leakCheck(tv, r.problem, leakOpts())) return { level: 2, kind: 'nudge', source: 'built-in', text: tv + ' ' + nudge2 };
       }
-      return { level: 2, kind: 'nudge', source: 'built-in', text: fillMistake(mistakeText(m.id, 'nudge'), r) };
+      return { level: 2, kind: 'nudge', source: 'built-in', text: nudge2 };
     }
     // 4: a guided step (built-in only, never the AI coach): the planner's move for the flagged line from the last
     // correct line (src/steps.js), named with its description. Never the line itself; the note says to write it alone.
@@ -1713,7 +1806,7 @@
       try { pl4 = NX ? NX.plan(r.problem, fromRaw, { word: !!wordProblem() }) : null; } catch (e4) { pl4 = null; }
       var mv4 = pl4 && pl4.ok ? (window.StepCheckMoves || []).filter(function (x) { return x.id === pl4.move; })[0] : null;
       var from4 = lineLabel(line.prevIndex), note4 = t('guided-note', { n: r.firstWrong + 1 });
-      if (mv4) return { level: 4, kind: 'guided', source: 'built-in', text: t('guided', { from: from4, move: moveName(mv4.id), desc: lang === 'es' ? mv4.descriptionEs : mv4.description }), note: note4 };
+      if (mv4) return { level: 4, kind: 'guided', source: 'built-in', text: t('guided', { from: from4, move: moveName(mv4.id), desc: pl4.desc ? t('move-desc-' + pl4.desc) : lang === 'es' ? mv4.descriptionEs : mv4.description }), note: note4 };
       return { level: 4, kind: 'guided', source: 'built-in', text: t('guided-none', { from: from4 }), note: note4 };
     }
     // 5: the full worked solution of a bank problem (built-in only), only after every other level; the engine checks
@@ -1725,7 +1818,11 @@
     }
     // a worked example of the slip's home skill (section 4), when one fits this problem; else the words as before
     // (a meaning question, Part 4 review: its own skill first, never the tag's home skill's worked example)
-    var pk = exampleFor((inIs(r) ? [r.problem.interpret.skill] : [state.look && state.look.skill, D.skillOfMistake(m.id)]).filter(function (x) { return x; }).concat(attemptSkills()));
+    // a catch-all slip (a sign slip, an arithmetic slip, other) is about the problem, not its home skill: the problem's
+    // own skills first, and for a sign slip an example with a negative in it when one fits (review 2-2)
+    var home3 = [state.look && state.look.skill, D.skillOfMistake(m.id)].filter(function (x) { return x; });
+    var pk = inIs(r) ? exampleFor([r.problem.interpret.skill].filter(function (x) { return x; }).concat(attemptSkills())) :
+      CATCH_ALL[m.id] ? catchExample(attemptSkills().concat(home3), m.id) : exampleFor(home3.concat(attemptSkills()));
     if (pk) {
       var ex3 = pk.items[pk.at];   // logged for the tutor view where the hint lands (requestHint), never here (a language switch calls this again)
       return { level: 3, kind: 'example', source: 'built-in', text: '', example: { problem: ex3.problem, steps: EXM.lines(ex3), rich: ex3, skill: pk.skill } };
@@ -4298,6 +4395,7 @@
     var A = state.attempt;
     if (A && A.key === problemKey()) A.help.push({ kind: kind, asked: !!asked });
     progSend({ type: 'help', key: progressKey(), skills: attemptSkills(), kind: kind, asked: !!asked });
+    bossTryUsed();   // a mission: help ends this try, so the next "Try the launch" is the next problem (the banner says so)
     ssOutside();   // "Today's session": help on a session problem while it is stopped
   }
   // A check of the sheet: a flagged line marks "working on it"; a finished problem counts once, with its help
@@ -4314,6 +4412,9 @@
     if (inWaits(r)) return;   // a meaning question counts once the student's own words are saved (Part 4, item 14)
     if (A.progressed) {   // solved again (checked again, fixed, or after Clear): the same strip (the used skills of these lines)
       if (A.stripInfo) state.strip = stripRecord(r, A.stripInfo);   // with the skills named for this work (stripRecord)
+      // nothing new was given: the streak, XP, quest, skill done and skill opened lines were said once (review 3-14)
+      var N0 = state.treeNote;
+      if (N0 && N0.key === problemKey()) { N0.game = null; N0.done = []; N0.opened = []; }
       return;
     }
     A.progressed = true;
@@ -4675,7 +4776,7 @@
     var Gn = N.game;
     if (Gn) {
       if (Gn.launch) lines.unshift(t('game-launch', { branch: branchName(Gn.launch) }));
-      if (Gn.bossRetry) lines.push(t('game-boss-retry'));
+      if (Gn.bossRetry) lines.push(t(Gn.bossNew ? 'game-boss-retry-new' : 'game-boss-retry'));
       Gn.abilities.forEach(function (a) { lines.push(t('game-ability', { name: t('ab-' + a) })); });
       if (Gn.quest) lines.push(t('game-quest'));
       if (Gn.streak) lines.push(t(Gn.streak.used ? 'game-streak-freeze' : Gn.streak.days === 1 ? 'game-streak-one' : 'game-streak', { n: Gn.streak.days, used: Gn.streak.used }));
@@ -4769,7 +4870,9 @@
     try { ex = NX && NX.answerLike ? NX.answerLike(text) : null; } catch (e) { ex = null; }
     return ex ? { ph: t('diag-placeholder', { e: ex }), un: t('diag-unreadable', { e: ex }) } : { ph: t('diag-placeholder-any'), un: t('diag-unreadable-any') };
   }
-  function likeNote(note, like) { return note === 'diag-unreadable' ? like.un : t(note); }
+  function likeNote(note, like) { return note && note.text ? note.text : note === 'diag-unreadable' ? like.un : t(note); }
+  // the expression alone on a "solve for x" question (state no-steps, review 4b-3): say to start with the letter
+  function noStepsNote(text) { var P = null; try { P = S.analyzeProblem(text); } catch (e) { P = null; } return t('diag-no-letter', { v: (P && P.variable) || 'x' }); }
   function diagAnswer(skip) {
     var G = tree.diag, input = $('diag-answer');
     if (!G || !G.current) return;
@@ -4779,7 +4882,8 @@
       if (!text) { G.note = 'diag-empty'; renderDiag(true); return; }
       var r = S.check(p.text, [text]);
       if (!r.ok || r.state === 'unreadable') { G.typed = text; G.note = 'diag-unreadable'; renderDiag(true); return; }
-      if (r.state === 'incomplete' && !G.again) { G.typed = text; G.note = 'diag-incomplete'; G.again = true; renderDiag(true); return; }
+      // a step on the way, or a "solve for x" answer typed as the expression alone (no "x ="), gets one more try
+      if ((r.state === 'incomplete' || r.state === 'no-steps') && !G.again) { G.typed = text; G.note = r.state === 'no-steps' ? { text: noStepsNote(p.text) } : 'diag-incomplete'; G.again = true; renderDiag(true); return; }
       knows = r.state === 'complete';
     }
     G.again = false;
@@ -4821,6 +4925,7 @@
     var gd = glData(p.text, [G.current]);   // math words you can tap: in the story and the problem, never in the buttons
     if (p.story) el.appendChild(glMark(h('p', { class: 'diag-story story', id: 'diag-story', text: p.story }), gd));
     el.appendChild(glMark(h('p', { class: 'diag-problem', id: 'diag-problem', 'data-problem': p.id }, p.story ? h('span', { class: 'sr-only', text: p.text }) : problemNodes(p.text, p.textEs)), gd));
+    if (!p.story) add(el, gdGivenFigs(p.text, p.textEs, el));   // the graph the question tells of
     el.appendChild(h('p', { class: 'field-note', text: t(p.story ? 'diag-story' : 'diag-prompt') }));
     add(el, raSlot('checkup', 'speak-question'));   // "Read the question aloud"
     var like = answerLike(p.text), input = h('input', { type: 'text', id: 'diag-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
@@ -4902,6 +5007,7 @@
     // every item shown or asked is used for the visit, so a retake or a region check gets new questions
     Object.keys(st.used || {}).forEach(function (k) { tree.diagUsed[k] = true; });
     Gq.finished = true; Gq.stopped = !!st.stopped; Gq.result = res;
+    if (!Gq.region) tree.qcTaken = true;   // the whole check-up was taken this visit, even when it found nothing (memory only)
     // what the check-ups found this visit (memory only): for the teacher card, the tutor view and the region offers
     var F = tree.qcFound || (tree.qcFound = { right: [], credited: [], canThen: [], newTo: [], units: {} });
     res.right.forEach(function (id) { if (F.right.indexOf(id) < 0) F.right.push(id); F.units[unitOf(id)] = true; });
@@ -4955,7 +5061,8 @@
     var r = S.check(s.text, [text]);
     // an answer the checker can't read, or a step on the way, gets one more try (as in the full check-up)
     if (!r.ok || r.state === 'unreadable') { Gq.typed = text; Gq.note = 'diag-unreadable'; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
-    if (r.state === 'incomplete' && !Gq.again) { Gq.typed = text; Gq.note = 'diag-incomplete'; Gq.again = true; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
+    // (the expression alone for a "solve for x" question, with no "x =", is state no-steps: "write it like x = 5")
+    if ((r.state === 'incomplete' || r.state === 'no-steps') && !Gq.again) { Gq.typed = text; Gq.note = r.state === 'no-steps' ? { text: noStepsNote(s.text) } : 'diag-incomplete'; Gq.again = true; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
     qcAct({ type: 'answer', right: r.state === 'complete' });
   }
   // one button with an icon (hidden from screen readers) and its words
@@ -4990,7 +5097,7 @@
     ssRenderTree();   // "Today's session": its start button on this tab shows only while no check-up screen is open
     var Gq = tree.qc, head = null, ssWay = ssPrimaryNow() === 'session';   // one primary start button on the tab
     if (!Gq || (Gq.finished && Gq.closed)) {
-      var any = tree.cat.ids.some(qcIsDone), Q0 = qcPlan(null);
+      var any = tree.cat.ids.some(qcIsDone) || !!tree.qcTaken, Q0 = qcPlan(null);
       el.appendChild(h('h3', { text: any ? t('qc-again-title') : t('qc-title') }));
       el.appendChild(h('p', { text: any ? t('qc-again-text') : t('qc-intro', { minutes: QK.minutes(Q0) }) }));
       var paused = qcResumable();
@@ -5009,7 +5116,7 @@
       head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, text: qcFirstSentence(s.skill) });
       el.appendChild(head);
       el.appendChild(h('p', { class: 'qc-ask', text: t('qc-ask') }));
-      if (s.sample) el.appendChild(h('div', { class: 'qc-sample' }, h('p', { class: 'qc-sample__label', text: t('qc-example') }), glMark(h('p', { class: 'diag-problem qc-sample__problem', id: 'qc-sample', 'data-key': s.sample.key }, problemNodes(s.sample.text, s.sample.textEs)), glData(s.sample.text, [s.skill]))));
+      if (s.sample) el.appendChild(h('div', { class: 'qc-sample' }, h('p', { class: 'qc-sample__label', text: t('qc-example') }), glMark(h('p', { class: 'diag-problem qc-sample__problem', id: 'qc-sample', 'data-key': s.sample.key }, problemNodes(s.sample.text, s.sample.textEs)), glData(s.sample.text, [s.skill])), gdGivenFigs(s.sample.text, s.sample.textEs, el)));
       add(el, raSlot('checkup', 'speak-card'));   // "Read the card aloud"
       el.appendChild(h('div', { class: 'qc-choices', role: 'group', 'aria-labelledby': 'qc-head' },
         qcBtn('qc-can', 'btn--primary', '✓', t('qc-can'), function () { qcAct({ type: 'rate', value: 'can' }); }),
@@ -5021,6 +5128,7 @@
       head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, 'data-kind': s.gate ? 'gate' : s.probe ? 'probe' : s.retry ? 'retry' : 'question', text: t(s.retry ? 'qc-turn-again' : 'qc-turn') });   // a second question of the same skill says it is a new one (no verdict)
       el.appendChild(head);
       el.appendChild(glMark(h('p', { class: 'diag-problem', id: 'qc-problem', 'data-key': s.key }, problemNodes(s.text, s.textEs)), glData(s.text, [s.skill])));
+      add(el, gdGivenFigs(s.text, s.textEs, el));   // the graph the question tells of
       el.appendChild(h('p', { class: 'field-note', id: 'qc-prompt', text: t('diag-prompt') }));
       add(el, raSlot('checkup', 'speak-question'));   // "Read the question aloud"
       var like = answerLike(s.text), input = h('input', { type: 'text', id: 'qc-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
@@ -5177,7 +5285,7 @@
     if (!text) { U.note = 'unl-empty'; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
     var r = S.check(q.text, [text]);
     if (!r.ok || r.state === 'unreadable') { U.typed = text; U.note = 'diag-unreadable'; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
-    if (r.state === 'incomplete' && !U.again) { U.typed = text; U.note = 'diag-incomplete'; U.again = true; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
+    if ((r.state === 'incomplete' || r.state === 'no-steps') && !U.again) { U.typed = text; U.note = r.state === 'no-steps' ? { text: noStepsNote(q.text) } : 'diag-incomplete'; U.again = true; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
     U.state = UNL.answer(U.plan, U.state, U.current, r.state === 'complete');
     unlockNext();
   }
@@ -5215,6 +5323,7 @@
     var gd = glData(q.text, [U.current]);   // math words you can tap: in the story and the problem
     if (q.story) box.appendChild(glMark(h('p', { class: 'diag-story story', id: 'unl-story', text: q.story }), gd));
     box.appendChild(glMark(h('p', { class: 'diag-problem', id: 'unl-problem', 'data-key': q.key }, q.story ? h('span', { class: 'sr-only', text: q.text }) : problemNodes(q.text, q.textEs)), gd));
+    if (!q.story) add(box, gdGivenFigs(q.text, q.textEs, $('tree-diag')));   // the graph the question tells of
     box.appendChild(h('p', { class: 'field-note', text: t(q.story ? 'diag-story' : 'unl-prompt') }));
     var like = answerLike(q.text), input = h('input', { type: 'text', id: 'unl-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
       'aria-label': t('diag-answer-aria'), 'aria-describedby': 'unl-count unl-on unl-problem' + (U.note ? ' unl-note' : ''), placeholder: like.ph });
@@ -5233,25 +5342,36 @@
   // is stored: the code is shown, copied if the student asks, and typed back in next time.
   var SC = window.StepCheckSaveCode;
   function saveReady() { return !!(progReady() && SC); }
+  // XP, problems solved and quests come from two places: the codes loaded this visit (codeBase: the largest of each) and
+  // what was earned this visit (the rest of tree.meta). A load keeps what was earned this visit on top of the code, so
+  // nothing is ever taken away; a code made earlier this visit (codesMade: what of the visit it already held) adds
+  // nothing again. Memory only.
+  function codeBase() { return tree.codeBase || (tree.codeBase = { xp: 0, solved: 0, quests: 0 }); }
+  function visitEarned() { var m = tree.meta, B = codeBase(); return { xp: Math.max(0, (m.xp || 0) - B.xp), solved: Math.max(0, (m.solved || 0) - B.solved), quests: Math.max(0, (m.quests || 0) - B.quests) }; }
   function saveCode() {
     var snap = PG.snapshot(tree.cat, tree.prog), m = tree.meta, st = GM.carry(m, today());   // the streak as it stands today (review 14c-1)
-    return SC.encode({ day: today(), done: snap.done, fresh: snap.fresh, xp: m.xp, streak: st.streak, freezes: st.freezes, abilities: m.abilities, solved: m.solved || 0, quests: m.quests || 0 });
+    var code = SC.encode({ day: today(), done: snap.done, fresh: snap.fresh, xp: m.xp, streak: st.streak, freezes: st.freezes, abilities: m.abilities, solved: m.solved || 0, quests: m.quests || 0 });
+    (tree.codesMade || (tree.codesMade = {}))[code] = visitEarned();
+    return code;
   }
   function loadCode(text) {
     var res = SC.decode(text);
     if (!res.ok) { tree.saveNote = { key: res.reason === 'empty' ? 'save-empty' : res.reason === 'newer' ? 'save-newer' : 'save-typo', bad: true }; renderSave(true); return; }
     var sn = res.snapshot;
     progSendMany(sn.done.map(function (id) { return { type: 'restore', id: id, doneOn: sn.fresh[id] || sn.day, freshOn: sn.fresh[id] || sn.day }; }));
-    var m = tree.meta;
-    m.xp = Math.max(m.xp, sn.xp);
+    var m = tree.meta, B = codeBase(), V = visitEarned(), canon = null;
+    try { canon = SC.encode(sn); } catch (e) { canon = null; }
+    var had = (canon && tree.codesMade && tree.codesMade[canon]) || { xp: 0, solved: 0, quests: 0 };   // a code made this visit already holds that much of it
+    B.xp = Math.max(B.xp, (sn.xp || 0) - had.xp); B.solved = Math.max(B.solved, (sn.solved || 0) - had.solved); B.quests = Math.max(B.quests, (sn.quests || 0) - had.quests);
+    m.xp = B.xp + V.xp;
     var maxF = window.StepCheckTreeConfig.game.streak.maxFreezes;   // a code holds up to 7; the rule's maximum wins (review 8-7)
     m.freezes = Math.min(maxF, Math.max(m.freezes, sn.freezes));
-    if ((sn.solved || 0) > (m.solved || 0)) { m.solved = sn.solved; m.helped = 0; }   // a loaded code's solves count fully for the rocket (Part 2, item 5)
-    m.quests = Math.max(m.quests || 0, sn.quests || 0);
+    m.solved = B.solved + V.solved;   // a loaded code's solves count fully for the rocket (Part 2, item 5); this visit's helped ones keep their weight
+    m.quests = B.quests + V.quests;
     sn.abilities.forEach(function (a) { if (m.abilities.indexOf(a) < 0) m.abilities.push(a); });
     if (sn.streak > m.streak) { m.streak = sn.streak; m.streakDay = sn.day > today() ? today() : sn.day; }   // a code dated after today counts as today (review 8-7)
     if (gameReady()) gameAbilities();
-    tree.saveNote = { key: sn.done.length === 1 ? 'save-loaded-one' : 'save-loaded', n: sn.done.length };
+    tree.saveNote = { key: V.xp > 0 ? 'save-loaded-kept' : sn.done.length === 1 ? 'save-loaded-one' : 'save-loaded', n: sn.done.length };
     tree.startHere = []; tree.codeLoaded = true;   // step N: after a save code the path works as before, and no region check is offered
     tree.saveTyped = '';
     if (tree.onLoaded) tree.onLoaded(sn);
@@ -5350,7 +5470,7 @@
     if (state.topic === 'custom' && state.boss && S.normalize(problemText(), { keepVerb: true }) === S.normalize(state.boss.problem, { keepVerb: true })) {
       if (clean && tree.meta.abilities.indexOf('launch-' + state.boss.branch) < 0) {
         tree.meta.abilities.push('launch-' + state.boss.branch); gameXp('launch'); note.launch = state.boss.branch; tree.justLaunched = true;
-      } else if (!clean) { note.bossRetry = state.boss.branch; tree.bossTries = tree.bossTries || {}; tree.bossTries[state.boss.branch] = (tree.bossTries[state.boss.branch] || 0) + 1; }
+      } else if (!clean) { note.bossRetry = state.boss.branch; note.bossNew = !!state.boss.more; bossTryUsed(); }
     }
     note.xp = tree.meta.xp - before;
     return note;
@@ -5360,13 +5480,20 @@
     changes.forEach(function (c) { if (c.now === 'done' && c.was !== 'done' && c.was !== 'refresh') gameXp('skillDone'); });
     return { xp: tree.meta.xp - before, abilities: gameAbilities() };
   }
+  // a try at a mission is used once help comes up on it (or it is solved with help): counted once a try
+  function bossTryUsed() {
+    if (!state.boss || state.boss.used || !bossOn()) return;
+    state.boss.used = true;
+    tree.bossTries = tree.bossTries || {};
+    tree.bossTries[state.boss.branch] = (tree.bossTries[state.boss.branch] || 0) + 1;
+  }
   function practiceBoss(b) {
     // two missions per branch (section 5): the first on a first try, the other after a try that wasn't a launch
     var tries = (tree.bossTries && tree.bossTries[b.branch]) || 0, list = b.problems && b.problems.length ? b.problems : [b.problem], problem = list[tries % list.length];
     showView('practice');
     selectTopic('custom');
     state.custom = problem; state.customLike = null; ownReset();
-    state.boss = { branch: b.branch, problem: problem };
+    state.boss = { branch: b.branch, problem: problem, more: list.length > 1 };
     resetWork(['']);
     renderAll();
     $('pick-title').scrollIntoView({ block: 'start' });
@@ -5446,6 +5573,10 @@
     return svg;
   }
   // the words for a next upgrade: the nearest small one, the next part, the next trip; there is always one to see
+  function rocketSecond(R) {
+    if (R.next && R.next.kind === 'skill') return R.nextTrip;
+    return R.nextTrip && R.stop === 0 && R.parts >= 3 ? R.nextTrip : R.nextPart;
+  }
   function rocketNextText(R, nx) {
     if (!nx) return t('rk-next-none');
     if (nx.kind === 'problem') return t(nx.need === 1 ? 'rk-next-problem' : 'rk-next-problems', { n: nx.need, what: t('rk-up-' + nx.id) });
@@ -5480,7 +5611,9 @@
     var rocket = h('div', { class: 'hud-rocket' }, rocketSvg(R, launches),
       h('p', { class: 'hud-rocket__words', id: 'hud-rocket', text: t('hud-rocket', { parts: parts, all: R.partsAll, upgrades: rkCount('rk-upgrades', R.upgrades), decorations: rkCount('rk-decorations', R.decorations), launches: launches, missions: B.length, stop: t('rk-stop-' + R.stopId) }) }),
       h('p', { class: 'hud-rocket__next', id: 'hud-rocket-next', text: rocketNextText(R, R.next) }),
-      h('p', { class: 'hud-rocket__next', id: 'hud-rocket-part', text: rocketNextText(R, R.nextTrip && R.stop === 0 && R.parts >= 3 ? R.nextTrip : R.nextPart) }),
+      // the second line never repeats the first (review 3-16): when the first is already the next part (every small
+      // upgrade built), it says the next trip, and with no trip left there is no second line
+      rocketSecond(R) && h('p', { class: 'hud-rocket__next', id: 'hud-rocket-part', text: rocketNextText(R, rocketSecond(R)) }),
       rocketMap(R));
     // "Today's session" is the one way in: with a session to offer, this box and the quest box get a plain button that
     // opens it; the one primary start button of the tab is the check-up's or the session's (ssPrimaryNow)
@@ -6555,10 +6688,10 @@
   function reviewShown(id) { return !!RVS.shown[id]; }
   // every key asked, opened, shown or solved this visit: the check-ups' and the unlock checks' items, the problems
   // opened, the problems whose work "Find the mistake" showed, the problems the progress record counted, and the
-  // review's own questions
+  // review's own questions, and the problems whose answer or worked lines a review or a warm-up showed
   function rvUsed() {
     var used = {}, k;
-    [tree.diagUsed, tree.unlockUsed, RVS.opened, RVS.used, FMS.seen].forEach(function (m) { for (k in m || {}) if (rvOwn(m, k)) used[k] = true; });
+    [tree.diagUsed, tree.unlockUsed, RVS.opened, RVS.used, RVS.shown, FMS.seen].forEach(function (m) { for (k in m || {}) if (rvOwn(m, k)) used[k] = true; });
     Object.keys(tree.prog.skills || {}).forEach(function (id) {
       var r = tree.prog.skills[id];
       (r.clean || []).concat(r.helped || []).forEach(function (key) { used[key] = true; });
@@ -7457,6 +7590,20 @@
     if (c.sentence) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-sentence', 'data-exit': c.exit, text: t(c.sentence) }));
     if (c.extra) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-extra', text: t(c.extra) }));
     if (SSN.questDone) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-quest' }, h('span', { 'aria-hidden': 'true', text: '◆ ' }), t('game-quest')));
+    // the save code is the only way a later visit can review today's work (review 2-11): the same code the tree tab
+    // shows, with one line on why to bring it; nothing new is stored or sent
+    if (saveReady()) {
+      var code = saveCode(), cnote = h('p', { class: 'field-note', id: 'ss-code-note', role: 'status' });
+      stage.appendChild(h('div', { class: 'ss-code', id: 'ss-code' },
+        h('p', { class: 'ss-close__line', id: 'ss-code-line', text: t('ss-close-code') }),
+        h('div', { class: 'save-row' },
+          h('code', { class: 'save-code', id: 'ss-code-text', 'aria-label': t('save-code-aria', { code: code.split('').join(' ') }), text: code }),
+          h('button', { type: 'button', class: 'btn btn--ghost', id: 'ss-code-copy', onclick: function () {
+            var done = function (ok) { cnote.textContent = t(ok ? 'save-copied' : 'save-copy-failed'); };
+            try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+          } }, t('save-copy'))),
+        cnote));
+    }
     var acts = h('div', { class: 'ss-acts' });
     if (hoReady()) acts.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ho-show ss-btn', id: 'ss-teacher', 'aria-expanded': SSN.teacher ? 'true' : 'false', 'aria-controls': SSN.teacher ? 'ho-card-ss' : null,
       onclick: function () { ssTeacherToggle(!SSN.teacher); } }, t('ho-show')));
@@ -7945,11 +8092,31 @@
   function gdWidth() { var el = $('lines'); return Math.floor((el && el.clientWidth) || (PC && PC.width) || 324); }
   // a picture shows only when none of its words, with the student's and the problem's own pieces taken out, gives the
   // answer away (the same guard as vzSafe)
-  function gdSafe(sc, Pr) {
+  function gdSafe(sc, Pr, lo) {
     if (!sc || !sc.ok) return false;
-    var list = V.leakTexts(sc, t), i;
-    for (i = 0; i < list.length; i++) { if (S.leakCheck(String(list[i]), Pr, leakOpts())) return false; }
+    var list = V.leakTexts(sc, t), i, o = lo === undefined ? leakOpts() : (lo || undefined);
+    for (i = 0; i < list.length; i++) { if (S.leakCheck(String(list[i]), Pr, o)) return false; }
     return true;
+  }
+  // A check-up, region check or unlock question (or a check-up card's example) of the engine's graph kind that tells of
+  // a graph ("The graph shows the line through …") shows that graph, drawn read-only as Practice's "The graph in the
+  // problem" box draws it (givenScenes, each picture through gdSafe; no word problem here, so no model for the guard).
+  // Null when there is nothing to draw. The picture is an svg, which "Read aloud" leaves out, so nothing is read twice.
+  function gdGivenFigs(text, textEs, host) {
+    var P = null, list = [], shown = text, w;
+    if (!gdReady() || !text) return null;
+    try { P = S.analyzeProblem(text); } catch (e) { P = null; }
+    if (!(P && P.ok && P.kind === 'graph' && P.graph && P.graph.draw)) return null;
+    if (lang === 'es') { shown = textEs || text; if (!textEs && EXM && EXM.esProblem) { try { shown = EXM.esProblem(text) || text; } catch (e) { shown = text; } } }
+    w = Math.min(gdWidth(), Math.floor((host && host.clientWidth) || 324));
+    try { list = V.givenScenes(P, { width: Math.max(200, w), words: gdWords(shown) }).filter(function (sc) { return gdSafe(sc, P, null); }); } catch (e) { list = []; }
+    var figs = h('div', { class: 'gd-given-figs diag-graph' });
+    list.forEach(function (sc) {
+      var svg = null;
+      try { svg = V.draw(sc, document, t); } catch (e) { svg = null; }
+      if (svg) figs.appendChild(h('figure', { class: 'gd-fig' + (sc.letter ? ' gd-fig--option' : ''), 'data-letter': sc.letter || null }, svg));
+    });
+    return figs.firstChild ? figs : null;
   }
   // the problem as the student sees it (the story, or the Spanish words), then the part that shows the graph: every
   // sentence that is not the question; the choices "A: …" each on their own
@@ -7959,8 +8126,8 @@
     if (lang === 'es' && EXM && EXM.esProblem) { try { return EXM.esProblem(text) || text; } catch (e) { return text; } }
     return text;
   }
-  function gdWords() {
-    var s = String(gdShown() || '').replace(/(\d)\.(\d)/g, '$1․$2'), out = { main: '', options: {} };
+  function gdWords(shown) {
+    var s = String((shown === undefined ? gdShown() : shown) || '').replace(/(\d)\.(\d)/g, '$1․$2'), out = { main: '', options: {} };
     var at = s.search(/(?:^|\s)[A-D]:\s/), body = at >= 0 ? s.slice(0, at) : s, opts = at >= 0 ? s.slice(at) : '';
     var re = /(?:^|\s)([A-D]):\s*([\s\S]+?)(?=\s[A-D]:\s|$)/g, m;
     while ((m = re.exec(opts))) out.options[m[1]] = m[2].replace(/[\s.;,]+$/, '').replace(/․/g, '.');
@@ -9710,8 +9877,19 @@
     if (NM && NM.active && NM.phase !== 'done') nmTree(false);   // the picker's "Used again" in the new language (Part B)
   }
 
+  // a mission opened by "Try the launch": one banner over the problem says it is the mission, that it launches with no
+  // hints, and that a hint ends this try (it goes when the student types another problem: state.boss is cleared then)
+  function bossOn() { return !!(state.boss && state.topic === 'custom' && S.normalize(state.custom || '') === S.normalize(state.boss.problem)); }
+  function renderBossBanner() {
+    var el = $('boss-banner');
+    if (!el) return;
+    el.hidden = !bossOn();
+    if (el.hidden) return;
+    $('boss-banner-title').textContent = t('mission-banner', { branch: branchName(state.boss.branch) });
+    $('boss-banner-note').textContent = t(state.boss.more ? 'mission-banner-hint-new' : 'mission-banner-hint');
+  }
   function renderAll(focusIndex) {
-    renderTabs(); renderTopicBody(); renderProblemLine();
+    renderTabs(); renderTopicBody(); renderBossBanner(); renderProblemLine();
     renderSheet(focusIndex); renderFeedback(); renderSession(); renderTeacher();
     renderExplore(null);
     whichRenderPicker();
@@ -9758,9 +9936,13 @@
     $('btn-sample').addEventListener('click', function () {
       var p = practice(state.problemId);
       if (!p || state.topic === 'custom' || state.topic === 'path' || state.topic === 'which' || state.topic === 'find') return;
+      var mine = state.lines.filter(function (x) { return String(x).trim(); }).length && state.lines.join('\n').trim() !== p.sample.join('\n').trim()
+        ? { key: problemKey(), lines: state.lines.slice(), sample: !!(state.attempt && state.attempt.sample) } : null;
       resetWork(p.sample, true);
       renderAll();
+      if (mine) sampleUndoShow(mine);
     });
+    $('btn-sample-undo').addEventListener('click', sampleUndo);
     $('btn-clear').addEventListener('click', function () { resetWork(['']); renderAll(0); });
     $('photo-input').addEventListener('change', onPhotoChosen);
     $('btn-read').addEventListener('click', readPhoto);

@@ -127,6 +127,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 /* ---------------------------------------------------------------- the sheet */
 .sheet-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
 .sheet-actions { display: flex; flex-wrap: wrap; gap: .25rem; }
+.boss-banner { border: 2px solid var(--pen); background: var(--pen-soft); color: var(--ink); border-radius: var(--radius); padding: 0.5rem 0.75rem; margin: 0 0 0.5rem; }
+.boss-banner__title { font-weight: 600; margin: 0; }
+.boss-banner .field-note { margin: 0.25rem 0 0; }
 .problem-line { font-family: var(--font-display); font-size: 1.35rem; font-weight: 500; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .problem-line .verb { color: var(--ink-3); font-weight: 500; }
 .problem-line .story { display: block; font-family: var(--font-body); font-size: 1.05rem; font-weight: 400; line-height: 1.55; }
@@ -1097,6 +1100,8 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .ss-practiced__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
 .ss-skill { min-height: 44px; text-align: left; }
 .ss-close__line { font-size: 1.05rem; }
+.ss-code { margin: .75rem 0; }
+.ss-code .ss-close__line { margin-bottom: .4rem; }
 .ss-sure { margin: .8rem 0 .2rem; padding: .7rem .8rem; border: 2px solid var(--pen); border-radius: 12px; background: var(--pen-soft); display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
 .ss-sure p { margin: 0; }
 .ss-sure__ask { font-weight: 700; }

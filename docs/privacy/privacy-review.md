@@ -229,6 +229,10 @@ for its first check, the AI coach is not called at all, and the photo reader, wh
 
 **What is stored:** nothing. The save code holds nothing about a session.
 
+The closing screen also shows the visit's save code (the same code the "Skill tree" tab shows, made the same way) with
+one line asking the student to bring it next time for a quick review, and a **Copy code** button (review 2-11). It
+stores and sends nothing new: the code is drawn on the screen and copied to the clipboard only on that press.
+
 **What it shows the teacher:** on the hand-off card, the last problem's result as first checked ("Exit question on …:
 solved on the first check." or "not yet on the first check.") and the session's skill under "Recheck on paper another
 day"; one clause under "Details" (the skill, "first seen in the app today", the review, practice alone and with help,

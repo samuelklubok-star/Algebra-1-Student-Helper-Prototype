@@ -2213,47 +2213,41 @@
   "exp-evaluate": [
    {
     "level": "easy",
-    "problem": "Evaluate 1000(0.8)^t for t = 2",
+    "problem": "Simplify 500(1.2)²",
     "steps": [
      {
-      "line": "1000(0.8)²",
-      "move": "substitute",
-      "why": "Put a number or an expression in place of the letter.",
-      "whyEs": "Pon un número o una expresión en lugar de la letra."
-     },
-     {
-      "line": "1000(0.64)",
+      "line": "500(1.44)",
       "move": "power",
       "why": "Multiply the base by itself as many times as the exponent says.",
       "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
      },
      {
-      "line": "640",
-      "move": "power",
-      "why": "Multiply the base by itself as many times as the exponent says.",
-      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
+      "line": "720",
+      "move": "multiply-signed",
+      "why": "Multiply or divide numbers that may be negative.",
+      "whyEs": "Multiplica o divide números que pueden ser negativos."
      }
     ],
     "pool": true
    },
    {
     "level": "typical",
-    "problem": "Evaluate 1000(0.8)^x for x = 2",
+    "problem": "Evaluate 900(0.9)^x for x = 2",
     "steps": [
      {
-      "line": "1000(0.8)²",
+      "line": "900(0.9)²",
       "move": "substitute",
       "why": "Put a number or an expression in place of the letter.",
       "whyEs": "Pon un número o una expresión en lugar de la letra."
      },
      {
-      "line": "1000(0.64)",
+      "line": "900(0.81)",
       "move": "power",
       "why": "Multiply the base by itself as many times as the exponent says.",
       "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
      },
      {
-      "line": "640",
+      "line": "729",
       "move": "power",
       "why": "Multiply the base by itself as many times as the exponent says.",
       "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
@@ -2263,19 +2257,25 @@
    },
    {
     "level": "harder",
-    "problem": "Simplify 40(1.5)²",
+    "problem": "Evaluate 50(2)^t for t = 4",
     "steps": [
      {
-      "line": "40(2.25)",
+      "line": "50(2)⁴",
+      "move": "substitute",
+      "why": "Put a number or an expression in place of the letter.",
+      "whyEs": "Pon un número o una expresión en lugar de la letra."
+     },
+     {
+      "line": "50(16)",
       "move": "power",
       "why": "Multiply the base by itself as many times as the exponent says.",
       "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
      },
      {
-      "line": "90",
-      "move": "multiply-signed",
-      "why": "Multiply or divide numbers that may be negative.",
-      "whyEs": "Multiplica o divide números que pueden ser negativos."
+      "line": "800",
+      "move": "power",
+      "why": "Multiply the base by itself as many times as the exponent says.",
+      "whyEs": "Multiplica la base por sí misma tantas veces como dice el exponente."
      }
     ],
     "pool": true

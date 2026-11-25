@@ -2892,15 +2892,15 @@ prime | yes | yes | pass |
 | pool-exp-interpret-params-7 | The starting amount (story; equation Simplify 600(1.1)^0) | exp-interpret-params | line 2 | arithmetic | yes | pass |
 | pool-exp-interpret-params-8 | Simplify 1 − 35/100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
 | pool-exp-interpret-params-9 | Simplify 1 + 22/100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
-| pool-exp-evaluate-1 | Savings after some years (story; equation Evaluate 60(1.5)^t for t = 3) | exp-evaluate | line 2 | arithmetic | yes | pass |
-| pool-exp-evaluate-2 | Evaluate 800(0.9)^t for t = 3 | exp-evaluate | line 2 | arithmetic | yes | pass |
-| pool-exp-evaluate-3 | Evaluate 120(0.5)^t for t = 2 | exp-evaluate | line 2 | arithmetic | yes | pass |
-| pool-exp-evaluate-4 | A phone loses value (story; equation Evaluate 640(0.5)^t for t = 3) | exp-evaluate | line 2 | arithmetic | yes | pass |
-| pool-exp-evaluate-5 | Evaluate 60(1.5)^x for x = 3 | exp-evaluate | line 2 | arithmetic | yes | pass |
-| pool-exp-evaluate-6 | Evaluate 500(1.2)^x for x = 2 | exp-evaluate | line 2 | arithmetic | yes | pass |
-| pool-exp-evaluate-7 | Cells that multiply (story; equation Evaluate 20(3)^h for h = 3) | exp-evaluate | line 2 | arithmetic | yes | pass |
-| pool-exp-evaluate-8 | Simplify 500(1.2)² | exp-evaluate | line 1 | arithmetic | yes | pass |
-| pool-exp-evaluate-9 | Simplify 200(0.75)² | exp-evaluate | line 1 | arithmetic | yes | pass |
+| pool-exp-evaluate-1 | Savings after some years (story; equation Evaluate 250(1.1)^t for t = 2) | exp-evaluate | line 2 | arithmetic | yes | pass |
+| pool-exp-evaluate-2 | Simplify 900(0.9)² | exp-evaluate | line 1 | arithmetic | yes | pass |
+| pool-exp-evaluate-3 | Simplify 250(1.1)² | exp-evaluate | line 1 | arithmetic | yes | pass |
+| pool-exp-evaluate-4 | A phone loses value (story; equation Evaluate 900(0.9)^t for t = 2) | exp-evaluate | line 2 | arithmetic | yes | pass |
+| pool-exp-evaluate-5 | Evaluate 20(3)^x for x = 3 | exp-evaluate | line 2 | arithmetic | yes | pass |
+| pool-exp-evaluate-6 | Evaluate 640(0.5)^x for x = 3 | exp-evaluate | line 2 | arithmetic | yes | pass |
+| pool-exp-evaluate-7 | Cells that multiply (story; equation Evaluate 100(2)^h for h = 5) | exp-evaluate | line 2 | arithmetic | yes | pass |
+| pool-exp-evaluate-8 | Evaluate 640(0.5)^t for t = 3 | exp-evaluate | line 2 | arithmetic | yes | pass |
+| pool-exp-evaluate-9 | Evaluate 300(1.2)^t for t = 3 | exp-evaluate | line 2 | arithmetic | yes | pass |
 | pool-exp-write-context-1 | Write the exponential equation (story; equation Solve 35(3)^d = 2835) | exp-write-context | line 1 | add-vs-multiply | yes | pass |
 | pool-exp-write-context-2 | Write the exponential equation (story; equation Solve 3(4)^m = 192) | exp-write-context | line 1 | add-vs-multiply | yes | pass |
 | pool-exp-write-context-3 | Tripling (story; equation Solve 2(3)^d = 54) | exp-write-context | line 1 | add-vs-multiply | yes | pass |

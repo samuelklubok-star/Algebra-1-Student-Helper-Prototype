@@ -3846,8 +3846,11 @@ async function usedChecks(browser) {
     await usOffer({ p: 'Solve for x: 2x + y = 4', lines: LIT_X }, { p: 'Solve for y: 2x + y = 4', lines: LIT_Y }, '"Solve for x:" then "Solve for y:"', true);
     await usOffer({ p: 'Solve 2x + y = 4 for y', lines: LIT_Y }, { p: 'Solve 2x + y = 4 for x', lines: LIT_X }, '"… for y" then "… for x"', true);
     await usOffer({ p: 'Factor 6x + 9', lines: ['3(2x + 3)'] }, { p: 'Simplify 6x + 9', lines: ['6x + 9'] }, '"Factor 6x + 9" then "Simplify 6x + 9"', true);
-    const EV = PDATA.problems.find((p) => p.id === 'pool-exp-evaluate-5').solution;
-    await usOffer({ bank: ['exponential', 'pool-exp-evaluate-5'], lines: EV }, { bank: ['word', 'pool-exp-evaluate-1'], lines: EV }, 'bank pool-exp-evaluate-5, then the story pool-exp-evaluate-1 with the same numbers', true);
+    // pool-exp-evaluate-2 is "Simplify 900(0.9)²" and the story pool-exp-evaluate-4 evaluates 900(0.9)^t for t = 2
+    // (review finding 2-15 regenerated exp-evaluate; the pair before was -5 and the story -1)
+    const EV2 = PDATA.problems.find((p) => p.id === 'pool-exp-evaluate-2').solution;
+    await usOffer({ bank: ['number', 'pool-exp-evaluate-2'], lines: EV2 }, { bank: ['word', 'pool-exp-evaluate-4'], lines: EV2 }, 'bank pool-exp-evaluate-2, then the story pool-exp-evaluate-4 with the same numbers', true);
+    const EV = ['60(1.5)³', '60(3.375)', '202.5'];
     await usOffer({ p: 'Evaluate 60(1.5)^x for x = 3', lines: EV }, { p: 'Evaluate 60(1.5)^t for t = 3', lines: EV }, 'evaluated for x, then for t', true);
     await usOffer({ p: OWN_PROBLEM, lines: OWN_LINES }, { p: '3*x + 5*x + 4 = 20', lines: OWN_LINES }, '"3*x + 5*x + 4 = 20" is the same problem', false);
     await usOffer({ p: OWN_PROBLEM, lines: OWN_LINES }, { p: '3·x + 5·x + 4 = 20', lines: OWN_LINES }, '"3·x + 5·x + 4 = 20" is the same problem', false);
@@ -4975,7 +4978,7 @@ async function sessionChecks(browser) {
     return { title: tx('ss-close-title'), sentence: tx('ss-close-sentence'), exit: $('ss-close-sentence') ? $('ss-close-sentence').dataset.exit : null, extra: tx('ss-close-extra'), quest: tx('ss-close-quest'), text: st.textContent,
       practiced: Array.from(st.querySelectorAll('.ss-practiced__list button')).map((b) => ({ id: b.dataset.id, words: b.textContent, label: b.getAttribute('aria-label'), h: Math.round(b.getBoundingClientRect().height) })),
       heading: (st.querySelector('.ss-practiced__title') || {}).textContent || null, map: map ? map.getAttribute('aria-label') : null, lit: map ? Array.from(map.querySelectorAll('.is-lit')).map((d) => d.getAttribute('data-id')) : [],
-      buttons: Array.from(st.querySelectorAll('button')).filter((x) => x.getClientRects().length && !x.closest('.ss-practiced') && !x.closest('.ho-card')).map((x) => ({ id: x.id, words: x.textContent, h: Math.round(x.getBoundingClientRect().height) })),
+      buttons: Array.from(st.querySelectorAll('button')).filter((x) => x.getClientRects().length && !x.closest('.ss-practiced') && !x.closest('.ho-card') && !x.closest('.ss-code')).map((x) => ({ id: x.id, words: x.textContent, h: Math.round(x.getBoundingClientRect().height) })),
       focus: document.activeElement ? document.activeElement.id : null, line: Array.from(document.querySelectorAll('#ss-line .ss-line__step')).map((x) => x.dataset.step + ':' + x.dataset.state).join(' '), workHidden: $('work').hidden,
       summary: $('session').textContent, pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
   });
@@ -9960,6 +9963,475 @@ async function fixes2026Errors(browser) {
 
 // students: one block per fix of the "students" group (E2E_ONLY=fixes-students runs it alone)
 async function fixes2026Students(browser) {
+  // fix 4b-3: a "solve for x" answer typed as the expression alone (no "x =") gets one more try, not a miss
+  {
+    const ENG = require('../src/engine.js');
+    const DITEMS = require('../data/diagnostic-items.json').items;
+    const PDATA = require('../src/problems.js');
+    const answerFor = (key) => {
+      const m = /^item:.*:(\d+)$/.exec(key);
+      if (m) return DITEMS[Number(m[1])].answer;
+      const p = PDATA.problems.find((x) => 'problem:' + x.id === key);
+      return p.solution[p.solution.length - 1];
+    };
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#view-tab-tree');
+    await treeOpen(page, 'lin-formula-rearrange');
+    await page.click('#unl-offer');
+    await page.waitForSelector('#unl-answer');
+    const key = await page.$eval('#unl-problem', (e) => e.dataset.key), q = await text(page, '#unl-problem');
+    const full = answerFor(key), bare = full.replace(/^\s*[a-zA-Z]\s*=\s*/, '');
+    const probe = ENG.check(q.replace(/^.*?(Solve|Resuelve)/, '$1'), [bare]);
+    await page.fill('#unl-answer', bare);
+    await page.press('#unl-answer', 'Enter');
+    ok('fix 4b-3: unlock check: the solved-for expression alone ("' + bare + '") keeps question 1 and says to start with the letter',
+      (await text(page, '#unl-count')) === 'Question 1 of up to 6' && (await text(page, '#unl-note')).includes('Start with the letter, like x = and then your answer') && (await page.inputValue('#unl-answer')) === bare,
+      key + ' | ' + q + ' | engine: ' + probe.state + ' | ' + (await text(page, '#tree-unlock-check')).slice(0, 200));
+    await page.fill('#unl-answer', full);
+    await page.press('#unl-answer', 'Enter');
+    ok('fix 4b-3: unlock check: then "' + full + '" counts as right (question 2 is on the same skill)', (await text(page, '#unl-count')) === 'Question 2 of up to 6' &&
+      (await text(page, '#unl-on')).includes(SKILL_NAME['lin-formula-rearrange'].replace(/\s*\[enrichment\]$/, '')), await text(page, '#tree-unlock-check'));
+    ok('fix 4b-3: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 2-11: the closing screen of "Today's session" shows the save code (the same one the tree tab shows) and says
+  // to bring it next time for a quick review; a Copy button beside it
+  {
+    const PD = require('../src/problems.js'), SCODE = require('../src/savecode.js'), MAPN = require('../data/skills.json'), STR = require('../src/strings.js');
+    const byId = Object.fromEntries(PD.problems.map((p) => [p.id, p]));
+    const d = new Date(), TODAY = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), TARGET = 'lin-two-step';
+    const done = MAPN.map((x) => x.id).filter((id) => id !== TARGET);
+    const code0 = SCODE.encode({ day: TODAY, done: done, fresh: Object.fromEntries(done.map((id) => [id, TODAY])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
+    const { page, ctx, errors } = await newPage(browser, {});
+    const sent = [];
+    page.on('request', (r) => { if (!/artifact\.test|fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url()) && !/^(data|blob):/.test(r.url())) sent.push(r.method() + ' ' + r.url()); });
+    await page.click('#view-tab-tree');
+    await page.fill('#save-input', code0); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note');
+    await page.click('#view-tab-practice');
+    await page.click('#ss-start');
+    await page.waitForSelector('#ss-step-title');
+    const stepOf = () => page.getAttribute('#ss-step-title', 'data-step');
+    for (let i = 0; i < 10 && (await stepOf()) !== 'exit'; i++) await page.click((await stepOf()) === 'learn' ? '#ss-learn-go' : '#ss-next');
+    const pe = byId[await page.getAttribute('#ss-step-title', 'data-key')];
+    await page.click('#ss-sure-very');
+    for (let i = 0; i < pe.solution.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, pe.solution[i]); }
+    await page.click('#btn-check');
+    await page.waitForSelector('#ss-exit-verdict');
+    await page.click('#ss-finish');
+    await page.waitForSelector('#ss-close-title');
+    const c = await page.evaluate(() => ({ line: (document.getElementById('ss-code-line') || {}).textContent || null, code: (document.getElementById('ss-code-text') || {}).textContent || null,
+      label: document.getElementById('ss-code-text') ? document.getElementById('ss-code-text').getAttribute('aria-label') : null, copy: (document.getElementById('ss-code-copy') || {}).textContent || null,
+      copyH: document.getElementById('ss-code-copy') ? document.getElementById('ss-code-copy').getBoundingClientRect().height : 0 }));
+    ok('fix 2-11: the session\'s closing screen shows the save code with why to bring it next time, and a Copy button', c.line === STR.en['ss-close-code'] && /^[0-9A-Z]{4}(-[0-9A-Z]{2,4})+$/.test(c.code || '') &&
+      c.label === 'Save code: ' + c.code.split('').join(' ') && c.copy === 'Copy code' && c.copyH >= 44, JSON.stringify(c));
+    // review S-4: the Quick review covers done skills only, so the line never promises a review of today's skill
+    ok('fix S-4: the save code line says why to bring it back without promising a review (English and Spanish)',
+      !/review/i.test(STR.en['ss-close-code']) && !/repaso/i.test(STR.es['ss-close-code']) && /next time/i.test(STR.en['ss-close-code']), STR.en['ss-close-code'] + ' | ' + STR.es['ss-close-code']);
+    await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'https://artifact.test' }).catch(() => {});
+    await page.click('#ss-code-copy');
+    await page.waitForFunction(() => document.getElementById('ss-code-note').textContent !== '', null, { timeout: 5000 }).catch(() => {});
+    const cp = await page.evaluate(async () => { let clip = null; try { clip = await navigator.clipboard.readText(); } catch (e) { clip = null; } return { note: document.getElementById('ss-code-note').textContent, clip }; });
+    ok('fix 2-11: Copy copies that code and says so (or says this browser can\'t, and to write it down)', (cp.note === 'Copied.' && cp.clip === c.code) || cp.note === STR.en['save-copy-failed'], JSON.stringify(cp));
+    await page.click('#ss-close');
+    await page.click('#view-tab-tree');
+    ok('fix 2-11: it is the same code the tree tab shows', (await text(page, '#save-code')) === c.code, c.code + ' / ' + (await text(page, '#save-code')));
+    ok('fix 2-11: nothing stored or sent, no page errors', sent.length === 0 && (await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0)) && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+  // fix 2-2: a catch-all slip (a sign slip, an arithmetic slip) gets a rung 2 that adds something (where to look, in
+  // the student's own written part) and a rung 3 example of the problem's own skill, not the catch-all's home skill
+  {
+    const PD = require('../src/problems.js'), S2 = require('../src/engine.js'), STR = require('../src/strings.js');
+    const byId = Object.fromEntries(PD.problems.map((p) => [p.id, p]));
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    const ladder = async (id, line) => {
+      const p = byId[id];
+      await page.click('#tab-' + p.topic);
+      if (!(await page.$('.problem-btn[data-id="' + id + '"]'))) await page.click('#more-practice');
+      await page.click('.problem-btn[data-id="' + id + '"]');
+      await page.fill('#line-0', line);
+      for (let i = 1; await page.$('#line-' + i); ) { await page.fill('#line-' + i, ''); i++; }
+      await page.click('#btn-check');
+      await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+      await page.waitForSelector('[data-fk="hint-1"]');
+      await page.click('[data-fk="still-stuck"]');
+      await page.waitForSelector('[data-fk="hint-2"]');
+      await page.click('[data-fk="show-example"]');
+      await page.waitForSelector('[data-fk="hint-3"]');
+      return page.evaluate(() => ({ h1: document.querySelector('[data-fk="hint-1"]').textContent, h2: document.querySelector('[data-fk="hint-2"]').textContent, h3: document.querySelector('[data-fk="hint-3"]').textContent }));
+    };
+    const a = await ladder('lin-9', '2x + 8 = 2');
+    ok('fix 2-2: a sign slip (Solve 3x + 8 − 5x = 2, line 1: 2x + 8 = 2): hint 2 says where to look ("2x") and is not hint 1 again',
+      a.h2.includes('look at 2x') && !a.h2.includes(STR.en['line'].replace('{n}', '1') + ' with') && a.h2 !== a.h1 && !S2.leakCheck(a.h2.replace(/^Hint 2|Built-in hint$/g, ''), S2.analyzeProblem('Solve 3x + 8 − 5x = 2')), JSON.stringify(a));
+    ok('fix 2-2: ... and hint 3 is an example of combining like terms first (the problem\'s own skill), with a negative in it', /−/.test(a.h3.split('\n')[0] || a.h3) && !/Solve 3x \+ 2x = 20/.test(a.h3), a.h3.slice(0, 300));
+    const b = await ladder('pool-found-gcf-2', '1/6');
+    ok('fix 2-2: an arithmetic slip (Simplify 3/6, line 1: 1/6): hint 2 says where to look ("1/6")', b.h2.includes('look at 1/6') && b.h2 !== b.h1, JSON.stringify(b));
+    ok('fix 2-2: ... and hint 3 is not the integers example (Simplify 5 − (−2))', !/5 − \(−2\)/.test(b.h3), b.h3.slice(0, 300));
+    ok('fix 2-2: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 4b-9: a check-up card or question that says "The graph shows the line …" shows that graph (as Practice draws it),
+  // and so does the unlock check's question on the same skill
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+    await qcOpen(page);
+    await page.click('#qc-start');
+    const figs = (sel) => page.evaluate((s) => { const el = document.querySelector(s); if (!el) return null; const svgs = el.querySelectorAll('.diag-graph svg[role="img"]'); return { n: svgs.length, label: svgs[0] ? svgs[0].getAttribute('aria-label') : '', text: (el.querySelector('#qc-sample, #qc-problem, #unl-problem') || {}).textContent || '' }; }, sel);
+    let card = null, question = null;
+    await qcDrive(page, (sc) => sc.kind === 'card' && sc.skill === 'linf-slope-graph' ? null : sc.kind === 'card' ? 'new' : sc.kind === 'anyway' ? 'skip' : sc.kind === 'end' ? 'next' : sc.kind === 'question' ? 'notyet' : null);
+    if ((await qcScreen(page)).skill === 'linf-slope-graph') { card = await figs('.qc-sample'); await page.click('#qc-can'); question = await figs('#tree-diag'); }
+    ok('fix 4b-9: the quick check-up\'s Lines and graphs card ("The graph shows the line through …") draws that graph under its example, labeled in words',
+      !!card && /The graph shows the line/.test(card.text) && card.n === 1 && /\(0, 4\)/.test(card.label), JSON.stringify(card));
+    ok('fix 4b-9: ... and "I can do this" opens its question with the graph drawn too', !!question && /The graph shows the line/.test(question.text) && question.n === 1, JSON.stringify(question));
+    ok('fix 4b-9: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+    await page.click('#view-tab-tree');
+    await treeOpen(page, 'linf-slope-graph');
+    await page.click('#unl-offer');
+    await page.waitForSelector('#unl-answer');
+    const q = await page.evaluate(() => { const el = document.getElementById('tree-unlock-check'); const svgs = el.querySelectorAll('.diag-graph svg[role="img"]'); return { text: document.getElementById('unl-problem').textContent, n: svgs.length }; });
+    ok('fix 4b-9: the unlock check\'s question that tells of a graph draws it', !/The graph shows/.test(q.text) || q.n === 1, JSON.stringify(q));
+    ok('fix 4b-9: unlock: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 1d-8: "Load sample work" over the student's own lines keeps them: "Bring back my lines" puts them back
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const lines = () => page.$$eval('#lines input[id^="line-"]', (els) => els.map((e) => e.value));
+    await page.click('#btn-clear');
+    const mine = ['2x + 6 = 14', '2x = 8', 'x = 4'];
+    for (let i = 0; i < mine.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, mine[i]); }
+    await page.click('#btn-sample');
+    const after = await lines(), shown = await page.isVisible('#btn-sample-undo'), note = await text(page, '#sample-undo-note');
+    ok('fix 1d-8: "Load sample work" over typed lines shows the sample and "Bring back my lines" with a note that says why',
+      after.join('|') !== mine.join('|') && shown && note === 'The sample took the place of your lines.', JSON.stringify({ after, shown, note }));
+    await page.focus('#btn-sample-undo');
+    await page.keyboard.press('Enter');
+    ok('fix 1d-8: "Bring back my lines" (by keyboard) puts the typed lines back and goes away', (await lines()).join('|') === mine.join('|') && !(await page.isVisible('#btn-sample-undo')), JSON.stringify(await lines()));
+    await page.click('#btn-sample');
+    await page.click('#btn-clear');
+    ok('fix 1d-8: Clear (or a new problem) takes the offer away', !(await page.isVisible('#btn-sample-undo')));
+    await page.click('#btn-sample');
+    ok('fix 1d-8: loading the sample over an empty sheet offers nothing to bring back', !(await page.isVisible('#btn-sample-undo')));
+    ok('fix 1d-8: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 2-16: hint 4 names a move whose words fit the problem: the square of a group, x/6 = −2, the slope from a graph;
+  // and "What's next?" never promises an example it cannot show
+  {
+    const PD = require('../src/problems.js');
+    const byId = Object.fromEntries(PD.problems.map((p) => [p.id, p]));
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    const hint4 = async (id, line) => {
+      const p = byId[id];
+      await page.click('#tab-' + p.topic);
+      if (!(await page.$('.problem-btn[data-id="' + id + '"]'))) await page.click('#more-practice');
+      await page.click('.problem-btn[data-id="' + id + '"]');
+      await page.fill('#line-0', line);
+      for (let i = 1; await page.$('#line-' + i); ) { await page.fill('#line-' + i, ''); i++; }
+      await page.click('#btn-check');
+      for (const [b, w] of [['[data-fk="pm-hint"], [data-fk="look-hint"]', 'hint-1'], ['[data-fk="still-stuck"]', 'hint-2'], ['[data-fk="show-example"]', 'hint-3'], ['[data-fk="guide-step"]', 'hint-4']]) {
+        await page.click(b);
+        await page.waitForSelector('[data-fk="' + w + '"]');
+      }
+      return text(page, '[data-fk="hint-4"]');
+    };
+    const a = await hint4('expr-3', 'x² + 9');
+    ok('fix 2-16: (x + 3)²: hint 4 says to write the square as two copies of the group, not "the number in front"',
+      a.includes('Distribute') && a.includes('two copies of the group') && !a.includes('number in front'), a);
+    const b = await hint4('lin-7', 'x = −2 ÷ 6');
+    ok('fix 2-16: Solve x/6 = −2: hint 4 is undoing the dividing (multiply or divide both sides), not clearing fractions',
+      b.includes('Undo multiplying or dividing') && !b.includes('Clear the fractions'), b);
+    const c = await hint4('pool-linf-slope-graph-2', '(4 − 1)/(9 − 3)');
+    ok('fix 2-16: the slope from a graph: hint 4 says to divide the change in y by the change in x', c.includes('Divide the change in y by the change in x') && !c.includes('Draw or read a graph'), c);
+    const nx = [];
+    for (let k = 0; k < 4; k++) {
+      const btn = await page.$('#btn-next:not([hidden]), [data-fk="nx-more"]');
+      if (!btn) break;
+      await btn.click();
+      await page.waitForTimeout(150);
+      nx.push(await page.evaluate(() => { const n = document.querySelector('#feedback-body .next'); return n ? n.textContent.replace(/\s+/g, ' ').trim() : ''; }));
+    }
+    const last = nx[nx.length - 1] || '';
+    ok('fix 2-16: ... and "What\'s next?" on it never says "The next press shows an example" when there is none', nx.length >= 3 && !last.includes('The next press shows an example') && last.includes('Try the move on your work'), JSON.stringify(nx));
+    ok('fix 2-16: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 2-3: hint 3's example shows the move the student slipped on: a negative times a group for a negative-distribution
+  // slip, a distribution for a partial-distribution slip (the problem's own skill when one of its examples does, else the
+  // slip's home skill)
+  {
+    const PD = require('../src/problems.js');
+    const byId = Object.fromEntries(PD.problems.map((p) => [p.id, p]));
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    const hint3 = async (id, line) => {
+      const p = byId[id];
+      await page.click('#tab-' + p.topic);
+      if (!(await page.$('.problem-btn[data-id="' + id + '"]'))) await page.click('#more-practice');
+      await page.click('.problem-btn[data-id="' + id + '"]');
+      await page.fill('#line-0', line);
+      for (let i = 1; await page.$('#line-' + i); ) { await page.fill('#line-' + i, ''); i++; }
+      await page.click('#btn-check');
+      for (const [b, w] of [['[data-fk="pm-hint"], [data-fk="look-hint"]', 'hint-1'], ['[data-fk="still-stuck"]', 'hint-2'], ['[data-fk="show-example"]', 'hint-3']]) {
+        await page.click(b);
+        await page.waitForSelector('[data-fk="' + w + '"]');
+      }
+      return page.evaluate(() => { const h3 = document.querySelector('[data-fk="hint-3"]'); const pr = h3.querySelector('.ex-problem, .exm-problem, p'); return { all: h3.textContent, moves: Array.from(h3.querySelectorAll('*')).map((e) => e.textContent).filter((x) => /^Move /.test(x)).join('|') }; });
+    };
+    const a = await hint3('lin-3', '−3x − 12 + 2x = 10');
+    ok('fix 2-3: a negative-distribution slip (Solve −3(x − 4) + 2x = 10) gets an example with a negative times a group, not Solve 2(3x − 4) = 10',
+      !a.all.includes('2(3x − 4) = 10') && /[−-]\s*\d*\(/.test(a.all.split('Move')[0]), a.all.slice(0, 300));
+    const b = await hint3('lin-6', '3x + 8 = 2x + 9');
+    ok('fix 2-3: a partial-distribution slip (Solve 0.5(6x + 8) = 2x + 9) gets an example that distributes, not Solve x/3 + 2 = 5',
+      !b.all.includes('x/3 + 2 = 5') && b.all.includes('Distribute'), b.all.slice(0, 300));
+    ok('fix 2-3: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 2-7: the warm-up of a catch-all slip (an arithmetic slip, a sign slip) asks problems of the problem's own skill,
+  // not integer drills; a factor's number taken as a root gets a quadratic among its three
+  {
+    const PD = require('../src/problems.js');
+    const byId = Object.fromEntries(PD.problems.map((p) => [p.id, p]));
+    const { page, ctx, errors } = await newPage(browser, {});
+    const warmQs = async (id, lines) => {
+      const p = byId[id];
+      await page.click('#tab-' + p.topic);
+      if (!(await page.$('.problem-btn[data-id="' + id + '"]'))) await page.click('#more-practice');
+      await page.click('.problem-btn[data-id="' + id + '"]');
+      for (let i = 0; i < lines.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); }
+      for (let i = lines.length; await page.$('#line-' + i); i++) await page.fill('#line-' + i, '');
+      await page.click('#btn-check');
+      await tryAgain(page); await tryAgain(page);
+      await page.waitForSelector('.warm-problem');
+      const qs = [];
+      for (let i = 0; i < 3; i++) {
+        qs.push(await text(page, '.warm-problem'));
+        await page.click('[data-fk="warm-skip"]');
+        qs[i] += ' => ' + (await text(page, '.warm-shown'));
+        await page.click(i < 2 ? '[data-fk="warm-next"]' : '[data-fk="warm-back"]');
+      }
+      return qs;
+    };
+    const a = await warmQs('pool-found-gcf-2', ['1/6']);
+    ok('fix 2-7: an arithmetic slip on Simplify 3/6 warms up on simplifying fractions (three other problems of that skill, each with its answer), not 17 − 9',
+      a.length === 3 && a.every((q) => /Simplify \d+\/\d+ => Answer\s*\d+\/\d+$/.test(q) && !q.includes('3/6')) && !a.join().includes('17'), JSON.stringify(a));
+    // review S-1: a warm-up problem whose answer was shown counts as solved with help when it is opened and solved later
+    {
+      const q0 = a[0].split(' => ')[0].replace(/\s+/g, ' ').trim();
+      const tp = PD.problems.find((x) => x.text && x.text.replace(/\s+/g, ' ').trim() === q0);
+      if (tp) {
+        await page.click('#tab-' + tp.topic);
+        if (!(await page.$('.problem-btn[data-id="' + tp.id + '"]'))) await page.click('#more-practice');
+        await page.click('.problem-btn[data-id="' + tp.id + '"]');
+        await page.fill('#line-0', tp.solution[tp.solution.length - 1]);
+        for (let i = 1; await page.$('#line-' + i); i++) await page.fill('#line-' + i, '');
+        await page.click('#btn-check');
+        await page.waitForTimeout(300);
+      }
+      const fb = tp ? await text(page, '#feedback-body') : '';
+      ok('fix S-1: a warm-up problem whose answer was shown, solved later this visit, counts as solved with help (not on your own)',
+        !!tp && /Solved with help/.test(fb) && !/Solved on your own/.test(fb), (tp && tp.id) + ' ' + fb.slice(0, 300));
+    }
+    const b = await warmQs('quad-10', ['3(x² − 2x − 8) = 0', '3(x − 4)(x + 2) = 0', 'x = 3 or x = 4 or x = −2']);
+    ok('fix 2-7: a factor taken as a root (quad-10) gets a factored quadratic among its warm-up questions', b.some((q) => q.includes('2(x − 3)(x + 1) = 0')), JSON.stringify(b));
+    ok('fix 2-7: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 2-8: a story warm-up asks for an equation, so its "Answer" is the equation (not the value that solves it), in
+  // English and in Spanish
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, lang === 'es' ? { query: '?lang=es' } : {});
+    await page.click('#tab-word');
+    if (!(await page.$('.problem-btn[data-id="word-5"]'))) await page.click('#more-practice');
+    await page.click('.problem-btn[data-id="word-5"]');
+    await page.fill('#line-0', '100 + 2h = 3200');
+    await page.click('#btn-check');
+    await tryAgain(page); await tryAgain(page);
+    await page.waitForSelector('.warm-problem');
+    const q = await text(page, '.warm-problem');
+    await page.click('[data-fk="warm-skip"]');
+    const shown = (await text(page, '.warm-shown')).replace(/\s+/g, ' ');
+    ok('fix 2-8 (' + lang + '): the story warm-up ("Write an equation …") shows the equation as its answer, not h = 3',
+      /(cells|células)/.test(q) && /50\s*\(2\)\s*\^?\s*h\s*=\s*400/.test(shown) && !/h = 3\b/.test(shown), q + ' | ' + shown);
+    ok('fix 2-8 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 3-4: XP, problems solved and quests earned before a save code is loaded are kept on top of the code (nothing is
+  // ever taken away), and loading the same code again, or a code made earlier this visit, adds nothing twice
+  {
+    const PD = require('../src/problems.js'), SCODE = require('../src/savecode.js'), STR = require('../src/strings.js');
+    const p = PD.problems.find((x) => x.id === 'lin-3');
+    const d = new Date(Date.now() - 864e5), YDAY = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    const codeY = SCODE.encode({ day: YDAY, done: [], fresh: {}, xp: 100, streak: 0, freezes: 0, abilities: [], solved: 4, quests: 1 });
+    const code5 = SCODE.encode({ day: YDAY, done: [], fresh: {}, xp: 5, streak: 0, freezes: 0, abilities: [], solved: 1, quests: 0 });
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('.problem-btn[data-id="lin-3"]');
+    for (let i = 0; i < p.solution.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, p.solution[i]); }
+    await page.click('#btn-check');
+    await page.click('#view-tab-tree');
+    const hud = async () => Number(await text(page, '#hud-xp'));
+    const shownCode = async () => SCODE.decode(await text(page, '#save-code')).snapshot;
+    const x1 = await hud(), made = await text(page, '#save-code');
+    const load = async (code) => { await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); };
+    await load(codeY);
+    const x2 = await hud(), s2 = await shownCode(), note = await text(page, '#save-note');
+    ok('fix 3-4: a solve (' + x1 + ' XP) and then yesterday\'s 100-XP code: the tree shows ' + (100 + x1) + ', and the new code holds it and the solve',
+      x1 > 0 && x2 === 100 + x1 && s2.xp === 100 + x1 && s2.solved === 5 && s2.quests === 1, x1 + ' -> ' + x2 + ' | ' + JSON.stringify(s2));
+    ok('fix 3-4: the welcome line says the XP earned today still counts', note === STR.en['save-loaded-kept'].replace('{n}', '0'), note);
+    await load(codeY);
+    ok('fix 3-4: the same code loaded again adds nothing', (await hud()) === 100 + x1, String(await hud()));
+    await load(made);
+    ok('fix 3-4: a code made earlier this visit (after the solve) adds nothing again', (await hud()) === 100 + x1 && (await shownCode()).solved === 5, String(await hud()));
+    await load(code5);
+    ok('fix 3-4: a smaller code takes nothing away', (await hud()) === 100 + x1 && (await shownCode()).solved === 5, String(await hud()));
+    ok('fix 3-4: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 3-7: "Try the launch" opens the mission with a banner over the problem that says it is the mission, that it launches
+  // with no hints and that a hint ends this try; after a helped try the green box says the next try is a new problem
+  {
+    const PD = require('../src/problems.js'), SCODE = require('../src/savecode.js'), MAPN = require('../data/skills.json'), PRG = require('../src/progress.js');
+    const cat = PRG.catalog(MAPN, PD.problems, PD.typedSkillIds);
+    const d = new Date(), TODAY = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    const under = new Set(), down = (id) => (cat.byId[id].prerequisites || []).forEach((q) => { if (!under.has(q)) { under.add(q); down(q); } });
+    MAPN.filter((x) => x.unit === 'expressions' && cat.byId[x.id].canFinish).forEach((x) => { under.add(x.id); down(x.id); });
+    const code = SCODE.encode({ day: TODAY, done: [...under], fresh: {}, xp: 400, streak: 0, freezes: 0, abilities: [] });
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#view-tab-tree');
+    await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note');
+    await page.click('.mission--ready[data-branch="expressions"] .mission__go');
+    const banner = () => page.evaluate(() => { const b = document.getElementById('boss-banner'); return b && !b.hidden ? b.textContent.replace(/\s+/g, ' ').trim() : null; });
+    const b1 = await banner();
+    ok('fix 3-7: "Try the launch" shows a banner over the problem: the mission, no hints to launch, a hint ends this try',
+      b1 === 'Mission: Expressions and polynomials. Solve it with no hints to launch. A hint ends this try, and the next try is a new problem.' &&
+      await page.evaluate(() => !!(document.getElementById('boss-banner').compareDocumentPosition(document.getElementById('problem-line')) & Node.DOCUMENT_POSITION_FOLLOWING)), String(b1));
+    await page.fill('#line-0', '2x² − 8x + 3x − 12 − x² − 5x + 2');
+    await page.click('#btn-check');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]');
+    await page.fill('#line-0', '2x² − 8x + 3x − 12 − x² + 5x − 2');
+    if (!(await page.$('#line-1'))) await page.click('#btn-add');
+    await page.fill('#line-1', 'x² − 14');
+    await page.click('#btn-check');
+    const fb = await text(page, '#feedback-body');
+    ok('fix 3-7: a helped solve of the mission says the next try is a new problem', fb.includes('Almost there. Try the launch again with no hints: it will be a new problem.'), fb.slice(0, 400));
+    await page.click('#view-tab-tree');
+    await page.click('.mission--ready[data-branch="expressions"] .mission__go');
+    const v2 = await page.$eval('#custom-problem', (e) => e.value), b2 = await banner();
+    ok('fix 3-7: the second try is another problem, with the banner again', v2 !== 'Simplify (2x + 3)(x − 4) − (x² − 5x + 2)' && !!b2 && b2.startsWith('Mission: Expressions and polynomials.'), v2 + ' | ' + b2);
+    // review S-3: a hint asked on a try that is then left unsolved ends that try too: the next try is a new problem
+    await page.fill('#line-0', 'x');
+    await page.click('#btn-check');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]');
+    await page.click('#view-tab-tree');
+    await page.click('.mission--ready[data-branch="expressions"] .mission__go');
+    const v3 = await page.$eval('#custom-problem', (e) => e.value);
+    ok('fix S-3: a hint on a mission left unsolved ends the try: "Try the launch" opens a new problem', v3 !== v2, v2 + ' | ' + v3);
+    await page.fill('#custom-problem', 'Simplify 3x + 2x');
+    await page.click('#own-use');
+    if (await page.$('#own-reading')) await page.click('#own-use');
+    ok('fix 3-7: another problem typed in its place takes the banner away', (await banner()) === null, String(await banner()));
+    ok('fix 3-7: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 2-6: a line with numbers alone (12 = 3) is never drawn as a level balance: the coach box shows no balance of it
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('.problem-btn[data-id="lin-10"]');
+    const L = ['4x + 12 − x = 3x + 3', '3x + 12 = 3x + 3', '12 = 3', 'x = 0'];
+    for (let i = 0; i < L.length; i++) { if (i > 0 && !(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, L[i]); }
+    await page.click('#btn-check');
+    const hint = await page.$('[data-fk="pm-hint"], [data-fk="look-hint"]');
+    if (hint) { await hint.click(); await page.waitForSelector('[data-fk="hint-1"]'); }
+    const labels = await page.$$eval('svg[aria-label]', (els) => els.map((e) => e.getAttribute('aria-label')));
+    const fb = await text(page, '#feedback-body');
+    ok('fix 2-6: lin-10 with 12 = 3 then x = 0 is flagged and no balance shows 12 and 3 level', fb.length > 0 && !labels.some((l) => /pan: 12\. .*pan: 3\./.test(l) || (/^A balance scale/.test(l) && /level/.test(l) && !/x/.test(l))),
+      labels.join(' | ') + ' || ' + fb.slice(0, 300));
+    ok('fix 2-6: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 1d-11: a quick check-up that found nothing still counts as taken: the box on the tree says "run it again",
+  // not "New here?"
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+    await qcOpen(page);
+    const before = await text(page, '#tree-diag');
+    await page.click('#qc-start');
+    const seen = await qcDrive(page, (x) => (x.kind === 'card' ? 'new' : x.kind === 'question' ? 'miss' : x.kind === 'anyway' ? 'skip' : 'next'), 40);
+    const last = seen[seen.length - 1];
+    await page.click('#qc-close');
+    const after = await text(page, '#tree-diag'), btn = await text(page, '#qc-start');
+    ok('fix 1d-11: before the check-up the box says "New here?"', before.includes('New here? Start with a quick check-up'), before);
+    ok('fix 1d-11: after a check-up that found nothing, the box says it can be run again (not "New here?")', last.kind === 'done' && last.text.includes('Your tree is ready. We picked a good place to start.') &&
+      after.includes('Quick check-up') && after.includes('You can run it again.') && !after.includes('New here?') && btn.includes('Run the quick check-up again'), last.text + ' || ' + after);
+    ok('fix 1d-11: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 2-18: a zero-product slip, a forgotten ± and an unflipped inequality get no picture of another move (the area
+  // model, the balance with "do the same to both pans") in the coach box
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const cases = [['quad-2', ['(x − 4)(x − 5) = 0', 'x = −4 or x = −5']], ['quad-3', ['x² = 49', 'x = 7']], ['ineq-2', ['−2x ≤ 8', 'x ≤ −4']]];
+    for (const [id, L] of cases) {
+      await page.click(id.startsWith('quad') ? '#tab-quadratic' : '#tab-inequality');
+      await page.click('.problem-btn[data-id="' + id + '"]');
+      for (let i = 0; i < L.length; i++) { if (i > 0 && !(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, L[i]); }
+      await page.click('#btn-check');
+      const hint = await page.$('[data-fk="pm-hint"], [data-fk="look-hint"]');
+      if (hint) { await hint.click(); await page.waitForSelector('[data-fk="hint-1"]'); }
+      const fb = await text(page, '#feedback-body');
+      const pics = await page.$$eval('#feedback-body figure.vz svg[aria-label]', (els) => els.map((e) => e.getAttribute('aria-label')));
+      ok('fix 2-18: ' + id + ': line 2 is flagged and the coach box shows no area model or balance', /line 2/i.test(fb) && !pics.some((l) => /^(An area model|A balance scale)/.test(l)) && !fb.includes('Whatever you do to one pan'), pics.join(' | ') + ' || ' + fb.slice(0, 300));
+    }
+    ok('fix 2-18: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 3-14: a problem already solved, checked again (picked again, after Clear, or Check with nothing changed), does
+  // not say "Streak started" or "+10 XP" again, since nothing more is given
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const hud = async () => { await page.click('#view-tab-tree'); const n = Number(await text(page, '#hud-xp')); await page.click('#view-tab-practice'); return n; };
+    const open = async () => { await page.click('#tab-number'); if (!(await page.$('.problem-btn[data-id="pool-found-integer-add-sub-2"]'))) await page.click('#more-practice'); await page.click('.problem-btn[data-id="pool-found-integer-add-sub-2"]'); };
+    const solve = async () => { await page.fill('#line-0', '−10'); await page.click('#btn-check'); return text(page, '#feedback-body'); };
+    await open();
+    const fb1 = await solve(), x1 = await hud();
+    ok('fix 3-14: the first solve says the streak and the XP', fb1.includes('Streak started: 1 day.') && fb1.includes('Solved on your own: +10 XP.'), fb1.slice(0, 400));
+    await open();
+    const fb2 = await solve(), x2 = await hud();
+    await page.click('#btn-clear');
+    const fb3 = await solve();
+    await page.click('#btn-check');
+    const fb4 = await text(page, '#feedback-body'), x4 = await hud();
+    ok('fix 3-14: picked again, after Clear, and checked again: no streak or XP line, and the XP did not move', [fb2, fb3, fb4].every((f) => !f.includes('Streak started') && !/\+\d+ XP/.test(f)) && x2 === x1 && x4 === x1,
+      [fb2, fb3, fb4].map((f) => f.slice(0, 200)).join(' || ') + ' | ' + [x1, x2, x4]);
+    ok('fix 3-14: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 3-16: once every small upgrade is built, the two lines under the rocket no longer say the same sentence: the
+  // second says the next trip, and with no trip left there is one line only
+  {
+    const SCODE = require('../src/savecode.js'), MAP = require('../data/skills.json'), STR = require('../src/strings.js');
+    const d = new Date(), TODAY = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    const done = MAP.filter((x) => x.unit === 'foundations' || x.unit === 'expressions').map((x) => x.id);
+    const rich = (branches) => SCODE.encode({ day: TODAY, xp: 4200, streak: 8, freezes: 1, done: done, fresh: Object.fromEntries(done.map((id) => [id, TODAY])),
+      abilities: ['zero-pairs', 'balance', 'flip-group'].concat(branches.map((b) => 'launch-' + b)), solved: 16, quests: 6 });
+    const { page, ctx, errors } = await newPage(browser, {});
+    await page.click('#view-tab-tree');
+    const lines = async (code) => { await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note');
+      return page.evaluate(() => ({ next: (document.getElementById('hud-rocket-next') || {}).textContent, part: (document.getElementById('hud-rocket-part') || {}).textContent })); };
+    const two = await lines(rich(['foundations', 'expressions']));
+    const part = STR.en['rk-next-skill'].replace('{what}', STR.en['rk-part-star']), trip = STR.en['rk-next-launch'].replace('{what}', STR.en['rk-stop-mars']);
+    ok('fix 3-16: every small upgrade built, two missions launched: the first line says the next part, the second the next trip', two.next === part && two.part === trip, JSON.stringify(two));
+    const six = await lines(rich(['foundations', 'expressions', 'linear-equations', 'systems', 'exponential', 'quadratics']));
+    ok('fix 3-16: and with every trip made, one line only (never the same sentence twice)', six.next === part && six.part === undefined, JSON.stringify(six));
+    ok('fix 3-16: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // content: one block per fix of the "content" group (E2E_ONLY=fixes-content runs it alone)

@@ -138,6 +138,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 /* ---------------------------------------------------------------- the sheet */
 .sheet-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
 .sheet-actions { display: flex; flex-wrap: wrap; gap: .25rem; }
+.boss-banner { border: 2px solid var(--pen); background: var(--pen-soft); color: var(--ink); border-radius: var(--radius); padding: 0.5rem 0.75rem; margin: 0 0 0.5rem; }
+.boss-banner__title { font-weight: 600; margin: 0; }
+.boss-banner .field-note { margin: 0.25rem 0 0; }
 .problem-line { font-family: var(--font-display); font-size: 1.35rem; font-weight: 500; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .problem-line .verb { color: var(--ink-3); font-weight: 500; }
 .problem-line .story { display: block; font-family: var(--font-body); font-size: 1.05rem; font-weight: 400; line-height: 1.55; }
@@ -1108,6 +1111,8 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .ss-practiced__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
 .ss-skill { min-height: 44px; text-align: left; }
 .ss-close__line { font-size: 1.05rem; }
+.ss-code { margin: .75rem 0; }
+.ss-code .ss-close__line { margin-bottom: .4rem; }
 .ss-sure { margin: .8rem 0 .2rem; padding: .7rem .8rem; border: 2px solid var(--pen); border-radius: 12px; background: var(--pen-soft); display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
 .ss-sure p { margin: 0; }
 .ss-sure__ask { font-weight: 700; }
@@ -14634,7 +14639,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'lang-switch': 'Español', 'lang-switch-aria': 'Cambiar a español',
     'step1': 'Pick a problem', 'step2': 'Show your work', 'step3': 'Feedback',
     'aria-topics': 'Topics', 'aria-steps': 'Your steps', 'aria-keys': 'Insert a math symbol',
-    'btn-sample': 'Load sample work', 'btn-clear': 'Clear', 'btn-add': '+ Add a line',
+    'btn-sample': 'Load sample work', 'btn-clear': 'Clear',
+    'btn-sample-undo': 'Bring back my lines', 'sample-undo-note': 'The sample took the place of your lines.', 'btn-add': '+ Add a line',
     'photo-label': 'Take or upload a photo of your work', 'btn-read': 'Read my work', 'btn-stop': 'Stop', 'btn-undo': 'Undo',
     'photo-alt': 'Your photo', 'photo-privacy': 'Use practice work only. Leave names and personal details out of the photo.',
     'btn-check': 'Check my work', 'check-hint': 'Press Enter for a new line.',
@@ -14732,6 +14738,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'diag-empty': 'Type an answer, or press Not sure yet.',
     'diag-unreadable': 'I can’t read that yet. Try writing it like {e}.', 'diag-unreadable-any': 'I can’t read that yet. Try writing just your final answer.',
     'diag-incomplete': 'That looks like a step on the way. Type your final answer.',
+    'diag-no-letter': 'Almost there. Start with the letter, like {v} = and then your answer.',
     'diag-done-title': 'Check-up done',
     'diag-done-some': 'You already know {n} skills. They are marked done on your tree.',
     'diag-done-one': 'You already know 1 skill. It is marked done on your tree.',
@@ -14801,6 +14808,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'save-typo': 'That code doesn’t match. Check each letter and number, then try again.',
     'save-newer': 'This code is from a newer version of the app. Ask your teacher.',
     'save-loaded': 'Welcome back! Your tree is loaded with {n} done skills.',
+    'save-loaded-kept': 'Welcome back! Your tree is loaded with {n} done skills, and the XP you earned today still counts.',
     'save-loaded-one': 'Welcome back! Your tree is loaded with 1 done skill.',
     // the game layer (T5): the bar over the tree, the quest, the missions, the toolbox, nicknames (proposed)
     'hud-aria': 'Your rocket and score',
@@ -14875,6 +14883,10 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'game-streak-freeze': 'Streak: {n} days. A freeze day covered the day you missed.',
     'game-launch': 'Launch! You finished the {branch} mission.',
     'game-boss-retry': 'Almost there. Try the launch again with no hints.',
+    'game-boss-retry-new': 'Almost there. Try the launch again with no hints: it will be a new problem.',
+    'mission-banner': 'Mission: {branch}. Solve it with no hints to launch.',
+    'mission-banner-hint': 'A hint ends this try, and then you can try the launch again.',
+    'mission-banner-hint-new': 'A hint ends this try, and the next try is a new problem.',
     'tree-nickname': 'Nickname:',
     'nick-found-combine-like-terms': 'Sorting Bay',
     'nick-found-distribute': 'Fuel Splitter',
@@ -14967,6 +14979,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'warm-your-answer': 'your answer',
     'false-arith': '{L} isn’t a true statement. Work out each side again: do they really match?',
     'try-value': 'Try x = {x} in both: {p} comes out to {a}, but {n} comes out to {b}. Equal expressions always match.',
+    'catch-nudge-sign-slip': 'In {n}, look at {part}. Work out the sign of that part again from {p}, one term at a time.',
+    'catch-nudge-arithmetic': 'In {n}, look at {part}. Work that part out again from {p} on the side of your paper.',
+    'catch-nudge-other': 'In {n}, look at {part}. Redo just that part from {p}: what should it be?',
     'ex-word': 'Read the story one sentence at a time and write what each number means, like “$25 at the start” or “$8 each week”. Then build {n} again from those parts.',
     'ex-notes': 'Look in your notes for a worked example of this kind of step, or ask your teacher to show you one. Then try {n} again.',
     'hint-1': 'Hint 1', 'hint-2': 'Hint 2', 'hint-3': 'Hint 3', 'hint-4': 'Hint 4', 'hint-5': 'Solution',
@@ -15397,6 +15412,11 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'nx-wrong': 'That’s not the move this hint has in mind. Try another one.',
     'nx-l3': 'Here is a picture for that move.',
     'nx-l3-none': 'No picture for this move yet. The next press shows an example.',
+    'nx-l3-none-end': 'No picture for this move yet. Try the move on your work, then press Check my work.',
+    'nx-l4-none': 'No example for this move yet. Try the move on your work, then press Check my work.',
+    'move-desc-power-group': 'Write the square as two copies of the group, then multiply every term by every term.',
+    'move-desc-groups': 'Multiply every term in one group by every term in the other.',
+    'move-desc-slope': 'Divide the change in y by the change in x.',
     'nx-l4': 'Here is the same move with other numbers.',
     'nx-done': 'You finished this one. Nice work.',
     'nx-unknown': 'I can’t plan the next move for this line yet. A hint can still help.',
@@ -15662,6 +15682,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'ss-close-notyet': 'Today’s last problem needs another look next time.',
     'ss-close-unsure': 'You weren’t sure, and you solved it on your own.',
     'ss-close-btn': 'Close',
+    'ss-close-code': 'Here is your save code. Next time, type it on the Skill tree tab to pick up where you left off.',
     // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance (src/visuals.js contrast). The words of each
     // frame for a screen reader, its caption, the three sentences, and the buttons. No total, no next line.
     'vz-contrast': 'A balance scale, before and after.',
@@ -15988,7 +16009,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'lang-switch': 'English', 'lang-switch-aria': 'Switch to English',
     'step1': 'Elige un problema', 'step2': 'Muestra tu trabajo', 'step3': 'Comentarios',
     'aria-topics': 'Temas', 'aria-steps': 'Tus pasos', 'aria-keys': 'Insertar un símbolo matemático',
-    'btn-sample': 'Cargar trabajo de muestra', 'btn-clear': 'Borrar', 'btn-add': '+ Agregar una línea',
+    'btn-sample': 'Cargar trabajo de muestra', 'btn-clear': 'Borrar',
+    'btn-sample-undo': 'Recuperar mis líneas', 'sample-undo-note': 'El ejemplo tomó el lugar de tus líneas.', 'btn-add': '+ Agregar una línea',
     'photo-label': 'Toma o sube una foto de tu trabajo', 'btn-read': 'Leer mi trabajo', 'btn-stop': 'Parar', 'btn-undo': 'Deshacer',
     'photo-alt': 'Tu foto', 'photo-privacy': 'Usa solo trabajo de práctica. No pongas nombres ni datos personales en la foto.',
     'btn-check': 'Revisar mi trabajo', 'check-hint': 'Presiona Enter para una línea nueva.',
@@ -16080,6 +16102,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'diag-empty': 'Escribe una respuesta, o pulsa Todavía no sé.',
     'diag-unreadable': 'Todavía no puedo leer eso. Intenta escribirlo como {e}.', 'diag-unreadable-any': 'Todavía no puedo leer eso. Intenta escribir solo tu respuesta final.',
     'diag-incomplete': 'Parece un paso del camino. Escribe tu respuesta final.',
+    'diag-no-letter': 'Casi. Empieza con la letra, como {v} = y luego tu respuesta.',
     'diag-done-title': 'Revisión terminada',
     'diag-done-some': 'Ya sabes {n} habilidades. Están marcadas como hechas en tu árbol.',
     'diag-done-one': 'Ya sabes 1 habilidad. Está marcada como hecha en tu árbol.',
@@ -16147,6 +16170,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'save-newer': 'Este código es de una versión más nueva de la app. Pregúntale a tu maestro.',
     'save-loaded': '¡Hola de nuevo! Tu árbol está cargado con {n} habilidades hechas.',
     'save-loaded-one': '¡Hola de nuevo! Tu árbol está cargado con 1 habilidad hecha.',
+    'save-loaded-kept': '¡Hola de nuevo! Tu árbol está cargado con {n} habilidades hechas, y la XP que ganaste hoy sigue contando.',
     'hud-aria': 'Tu cohete y tus puntos',
     'hud-xp': 'XP',
     'hud-streak': 'días seguidos',
@@ -16217,6 +16241,10 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'game-streak-freeze': 'Racha: {n} días. Un día de pausa cubrió el día que faltaste.',
     'game-launch': '¡Despegue! Terminaste la misión de {branch}.',
     'game-boss-retry': 'Casi. Intenta el lanzamiento otra vez sin pistas.',
+    'game-boss-retry-new': 'Casi. Intenta el lanzamiento otra vez sin pistas: será un problema nuevo.',
+    'mission-banner': 'Misión: {branch}. Resuélvelo sin pistas para despegar.',
+    'mission-banner-hint': 'Una pista termina este intento, y luego puedes intentar el lanzamiento otra vez.',
+    'mission-banner-hint-new': 'Una pista termina este intento, y el próximo intento es un problema nuevo.',
     'tree-nickname': 'Apodo:',
     'nick-found-combine-like-terms': 'Bahía de orden',
     'nick-found-distribute': 'Repartidor de combustible',
@@ -16308,6 +16336,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'warm-your-answer': 'tu respuesta',
     'false-arith': '{L} no es una afirmación verdadera. Calcula cada lado otra vez: ¿de verdad son iguales?',
     'try-value': 'Usa x = {x} en las dos: {p} da {a}, pero {n} da {b}. Las expresiones iguales siempre coinciden.',
+    'catch-nudge-sign-slip': 'En {n}, mira {part}. Vuelve a sacar el signo de esa parte desde {p}, un término a la vez.',
+    'catch-nudge-arithmetic': 'En {n}, mira {part}. Vuelve a calcular esa parte desde {p} al lado de tu hoja.',
+    'catch-nudge-other': 'En {n}, mira {part}. Rehaz solo esa parte desde {p}: ¿qué debería ser?',
     'ex-word': 'Lee la historia una oración a la vez y escribe qué significa cada número, como “$25 al principio” o “$8 cada semana”. Luego arma {n} otra vez con esas partes.',
     'ex-notes': 'Busca en tus apuntes un ejemplo resuelto de este tipo de paso, o pide a tu maestro que te muestre uno. Luego intenta {n} otra vez.',
     'hint-1': 'Pista 1', 'hint-2': 'Pista 2', 'hint-3': 'Pista 3', 'hint-4': 'Pista 4', 'hint-5': 'Solución',
@@ -16724,6 +16755,11 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'nx-wrong': 'Ese no es el movimiento que esta pista tiene en mente. Intenta otro.',
     'nx-l3': 'Aquí hay un dibujo para ese movimiento.',
     'nx-l3-none': 'Todavía no hay dibujo para este movimiento. El siguiente toque muestra un ejemplo.',
+    'nx-l3-none-end': 'Todavía no hay dibujo para este movimiento. Haz el movimiento en tu trabajo y presiona Revisar mi trabajo.',
+    'nx-l4-none': 'Todavía no hay ejemplo para este movimiento. Haz el movimiento en tu trabajo y presiona Revisar mi trabajo.',
+    'move-desc-power-group': 'Escribe el cuadrado como dos copias del grupo y multiplica cada término por cada término.',
+    'move-desc-groups': 'Multiplica cada término de un grupo por cada término del otro.',
+    'move-desc-slope': 'Divide el cambio en y entre el cambio en x.',
     'nx-l4': 'Aquí está el mismo movimiento con otros números.',
     'nx-done': 'Terminaste este. Buen trabajo.',
     'nx-unknown': 'Todavía no puedo planear el siguiente movimiento para esta línea. Una pista puede ayudar.',
@@ -17115,6 +17151,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'ss-close-notyet': 'El último problema de hoy necesita otra mirada la próxima vez.',
     'ss-close-unsure': 'No tenías mucha confianza, y lo resolviste por tu cuenta.',
     'ss-close-btn': 'Cerrar',
+    'ss-close-code': 'Aquí está tu código para guardar. La próxima vez, escríbelo en la pestaña Árbol de habilidades para seguir donde lo dejaste.',
     // rewards (Part 2, item 5): the XP line under "You solved it" and the bar under the tree
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
     'game-xp-help': 'Resuelto con ayuda: +{n} XP. Usar ayuda nunca te quita XP.',
@@ -18018,7 +18055,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       // draws expressions only (src/pictures.js refuses an equation with not-an-expression), so the Part 2 contrast
       // scene (one pan only: your line tips it; same pan: putting them together keeps it level), or nothing when it
       // refuses (a minus, a solution that isn't positive).
-      byMistake: { 'inverse-inside-side': ['contrast'] },
+      // zero-product, forgot-plus-minus and inequality-flip: their home skills map to the area model and the balance,
+      // pictures of another move (multiplying out, "do the same to both pans") that say nothing about the slip, so none.
+      byMistake: { 'inverse-inside-side': ['contrast'], 'zero-product': [], 'forgot-plus-minus': [], 'inequality-flip': [] },
       // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance (src/visuals.js contrast). It shows by
       // itself autoShowPerVisit times a visit in the coach box, then waits behind "Show me the balance". positiveOnly:
       // only equations with plus signs and a positive solution (the balance breaks with negatives). minFrame: the
