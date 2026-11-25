@@ -85,6 +85,41 @@ let many = m0;
 for (let d = 0; d < 40; d++) many = GM.dayDone(many, plus(d));
 ok(many.freezes === CFG.game.streak.maxFreezes, `freeze days stop at ${CFG.game.streak.maxFreezes}`);
 
+// the streak a save code carries is the streak as it stands today (review 14c-1): a lapsed streak is 0, a missed day a
+// freeze day covers spends that freeze day, and carry() never adds a day
+{
+  const five = { xp: 0, streak: 5, streakDay: DAY, freezes: 0, abilities: [] };
+  ok(typeof GM.carry === 'function', 'carry() exists');
+  if (typeof GM.carry === 'function') {
+    ok(GM.carry(five, plus(21)).streak === 0, 'a code made 3 weeks after the last solve carries a streak of 0');
+    ok(GM.carry(five, DAY).streak === 5 && GM.carry(five, plus(1)).streak === 5, 'the same day or the next: the streak as it is, never +1');
+    const fr = Object.assign({}, five, { freezes: 2 });
+    const c2 = GM.carry(fr, plus(3));
+    ok(c2.streak === 5 && c2.freezes === 0, `two missed days covered by two freeze days: they are spent (${c2.streak}, ${c2.freezes})`);
+    const c3 = GM.carry(fr, plus(4));
+    ok(c3.streak === 0 && c3.freezes === 2, 'three missed days with two freeze days: lapsed, the freeze days kept');
+    ok(GM.carry(m0, DAY).streak === 0, 'no streak: 0');
+    ok(JSON.stringify(five.streak) === '5' && five.freezes === 0, 'carry() changes nothing it is given');
+  }
+}
+
+// a streak day after today (a device clock off, review 8-7): counts as today, never freeze days by the gap
+{
+  const MAXF = CFG.game.streak.maxFreezes;
+  const ahead = { xp: 0, streak: 5, streakDay: plus(1100), freezes: 1, abilities: [] };
+  const d1 = GM.dayDone(ahead, DAY);
+  ok(d1.streak === 5 && d1.freezes === 1 && d1.usedFreezes === 0 && d1.streakDay === DAY, `a streak day years ahead: the same streak, no freeze day used or added (${JSON.stringify(d1)})`);
+  const one = GM.dayDone(Object.assign({}, ahead, { streakDay: plus(1) }), DAY);
+  ok(one.streak === 5 && one.freezes === 1 && one.usedFreezes === 0, `one day ahead: the same (${JSON.stringify(one)})`);
+  ok(GM.dayDone(d1, plus(1)).streak === 6, 'the next day the streak goes on from today');
+  ok(GM.streakNow(ahead, DAY) === 5, 'streakNow: a streak day ahead is the streak as it is');
+  const cf = GM.carry(ahead, DAY);
+  ok(cf.streak === 5 && cf.freezes === 1, 'carry: a streak day ahead is the streak as it is');
+  const big = GM.dayDone({ xp: 0, streak: 3, streakDay: DAY, freezes: 7, abilities: [] }, plus(2));
+  ok(big.freezes <= MAXF, `freeze days never pass ${MAXF}, even from a code holding 7 (${big.freezes})`);
+  ok(GM.carry({ streak: 3, streakDay: DAY, freezes: 7 }, DAY).freezes === MAXF, 'carry: freeze days at most the maximum');
+}
+
 // ------------------------------------------------------------------ 4. abilities, rocket, bosses, quest
 const allDone = () => true;
 ok(GM.abilitiesFor(allDone).length === CFG.game.abilities.length && GM.abilitiesFor(() => false).length === 0, 'abilities follow their skills');

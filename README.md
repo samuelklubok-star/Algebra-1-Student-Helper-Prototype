@@ -217,7 +217,7 @@ To check that it really is using your key, ask for a hint and look at the server
 | `COACH_SLOW_TIMEOUT_MS` | `30000` | Time limit for worked examples and photos (30 seconds). |
 | `COACH_RATE_LIMIT`, `COACH_RATE_WINDOW_MS` | `30`, `300000` | Each address may make 30 coach requests per 5 minutes. |
 | `PORT`, `HOST` | `3000`, `127.0.0.1` | Where the server listens. `127.0.0.1` means only this computer; use `0.0.0.0` to reach it from other devices on your network. |
-| `COACH_TRUST_PROXY` | (off) | Set to `1` only behind a proxy you run, so the rate limit uses the real client address from `X-Forwarded-For`. |
+| `COACH_TRUST_PROXY` | (off) | Set to `1` only behind a proxy you run, so the rate limit uses the real client address from `X-Forwarded-For`. The server reads the last entry, so the proxy must set or append the client's address itself (nginx: `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` or `$remote_addr`). |
 | `CLASSES` | (on) | Set to `off` to turn off class codes and the teacher dashboard. |
 | `CLASS_DATA_FILE` | `server/.data/classes.json` | Where class totals are kept (already in `.gitignore`). |
 | `CLASS_MAX` | `500` | Most classes the server holds at once. |
@@ -226,7 +226,7 @@ To check that it really is using your key, ask for a hint and look at the server
 
 ### What it logs and keeps
 
-Nothing a student types or uploads is stored or logged. Each request logs one line with its path (class codes replaced by `:code`), task, model, status and duration. Client addresses are kept in memory only for the rate limits and dropped when their window ends. Photos and prompts go to Anthropic's API to produce the answer, as they do in the Artifact version. The only thing the server keeps is class totals (next section). Before real students use a hosted copy, the school needs a data-privacy agreement under NY Education Law 2-d (see Privacy below).
+Nothing a student types or uploads is stored or logged. Each request logs one line with its path (class codes replaced by `:code`, a path the server doesn't know by `(unknown)`), task, model, status and duration. Client addresses are kept in memory only for the rate limits and dropped when their window ends. Photos and prompts go to Anthropic's API to produce the answer, as they do in the Artifact version. The only thing the server keeps is class totals (next section). Before real students use a hosted copy, the school needs a data-privacy agreement under NY Education Law 2-d (see Privacy below).
 
 ## Checking the AI coach
 

@@ -14,8 +14,8 @@
  *   StepCheckBoot.failed                   '' or why the page did not start: 'old' (no DecompressionStream) or 'load'
  *                                          (the data is damaged: not base64, not gzip or not JSON; loading again can help)
  *
- * While the data unpacks the page shows its frame as it always did while math.js loaded. A browser without
- * DecompressionStream (Chrome and Edge before 80, Firefox before 113, Safari before 16.4) or a page whose data does not
+ * While the data unpacks the page shows its frame, its buttons off and "Loading…" in the Feedback box (waiting()).
+ * A browser without DecompressionStream (Chrome and Edge before 80, Firefox before 113, Safari before 16.4) or a page whose data does not
  * unpack gets a plain message in English or Spanish instead of the app, never a blank page and never an uncaught error.
  * The words are 'boot-old' and 'boot-load' of src/strings.js (build.js writes them in here, because the strings module
  * itself has not run yet); the language is ?lang= or the browser's, as in src/app.js.
@@ -62,6 +62,13 @@
     page.appendChild(box);
   }
 
+  // While the page loads its buttons are off (src/shell.html gives them "disabled"; src/app.js boot() turns them on) and
+  // the Feedback box says "Loading…" ('boot-wait'), which the app's first feedback replaces.
+  function waiting() {
+    var doc = root.document, box = doc && doc.getElementById && doc.getElementById('feedback-body'), w = WORDS && WORDS.wait;
+    if (box && w && !box.textContent) box.textContent = w[lang()] || w.en || '';
+  }
+
   function unpack(text) {
     var bin = root.atob(text), n = bin.length, bytes = new root.Uint8Array(n), i;
     for (i = 0; i < n; i++) bytes[i] = bin.charCodeAt(i);
@@ -71,6 +78,7 @@
 
   function data(blobs) {
     var jobs = [], k;
+    waiting();
     if (typeof root.DecompressionStream !== 'function' || typeof root.Response !== 'function' || typeof root.Blob !== 'function' ||
         typeof root.Promise !== 'function' || typeof root.atob !== 'function' || typeof root.Uint8Array !== 'function') { fail('old'); return; }
     try {

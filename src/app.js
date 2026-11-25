@@ -223,20 +223,25 @@
   // Mode 1, a Claude Artifact: Claude's in-page sample capability (each viewer's own Claude account).
   // Mode 2, served by server/index.js: POST /api/coach, where the server holds the API key.
   // Otherwise (a file opened directly, or no key on the server) the coach is off and built-in hints are used.
+  // How long the pill waits for the host or the server before it says "built-in hints" (a later answer still turns it on).
+  var AI_WAIT_MS = 10000;
   var AI = {
     sample: null, server: false, limits: null, ready: false, off: false, checked: false,
-    init: function () {
-      var self = this;
-      var done = function (ok) { self.checked = true; return ok; };
-      if (window.claude && typeof window.claude.use === 'function') {
-        return window.claude.use('sample').then(function (s) {
-          if (!s) return false;
-          self.sample = s;
-          return s.limits().then(function (l) { self.limits = l; }, function () { self.limits = null; })
-            .then(function () { self.ready = true; return true; });
-        }, function () { return false; }).then(done);
-      }
-      return self.initServer().then(done, function () { return done(false); });
+    // later(): called when the coach turns on after the wait already ran out
+    init: function (later) {
+      var self = this, waited = false, found;
+      try {
+        found = window.claude && typeof window.claude.use === 'function' ?
+          Promise.resolve(window.claude.use('sample')).then(function (s) {
+            if (!s) return false;
+            self.sample = s;
+            return s.limits().then(function (l) { self.limits = l; }, function () { self.limits = null; })
+              .then(function () { self.ready = true; return true; });
+          }) : self.initServer();
+      } catch (e) { found = Promise.resolve(false); }   // a host that throws: the coach is off, the page goes on
+      found = found.then(function (ok) { if (ok && waited && later) later(); return !!ok; }, function () { return false; });
+      var wait = new Promise(function (resolve) { setTimeout(function () { waited = true; resolve(false); }, AI_WAIT_MS); });
+      return Promise.race([found, wait]).then(function (ok) { self.checked = true; return ok; });
     },
     initServer: function () {
       var self = this;
@@ -250,6 +255,8 @@
     images: function () { return this.usable() && !!(this.limits && this.limits.images); },
     // opts.task names the request for the server: hint, example, transcribe, or explain.
     // ("Today's session": no call at all while "One more on your own" waits for its first Check)
+    // the largest photo the coach takes, in bytes: the server's limit or the host's (null: none known)
+    imageMaxBytes: function () { var im = this.limits && this.limits.images; var n = im && (im.maxBytes || im.maxInputBytes); return typeof n === 'number' && n > 0 ? n : null; },
     json: function (prompt, opts) { if (ssHides('coach')) return Promise.reject({ code: 'cancelled' }); return this.server ? serverJson(prompt, opts || {}) : this.sample.json(prompt, opts || {}); }
   };
 
@@ -290,13 +297,27 @@
       case 'rate_limited': return t('ai-rate');
       case 'timeout': return t('ai-timeout');
       case 'session_expired': return t('ai-session');
-      case 'image_rejected': return t('ai-image');
+      case 'image_rejected': case 'too_large': return photoSizeText();   // a photo too big for the server's request too (review 8-2)
       case 'images_unavailable': $('photo').hidden = true; return t('ai-images-unavailable');
       case 'refused': return t('ai-refused');
       case 'invalid_json': case 'empty_completion': return t('ai-invalid');
       default: return t('ai-default');
     }
   }
+
+  // the same error under a hint the ladder already gave from the built-in set: nothing to try again, so the note says
+  // what took the AI coach's place (review 8-6); the photo path keeps "try again", where the Read button comes back
+  var HINT_ERR = { rate_limited: 'ai-rate-hint', timeout: 'ai-timeout-hint', refused: 'ai-refused-hint', invalid_json: 'ai-invalid-hint', empty_completion: 'ai-invalid-hint' };
+  function aiHintErrorText(e) {
+    var text = aiErrorText(e), code = e && e.code;
+    if (!text || PERMANENT.indexOf(code) >= 0 || code === 'session_expired') return text;
+    return t(HINT_ERR[code] || 'ai-default-hint');
+  }
+
+  // "That photo couldn't be used. Try a JPG or PNG under {mb} MB." with the real limit (20 when none is known)
+  function photoSizeText() { var n = AI.imageMaxBytes(); return t('ai-image', { mb: n ? Math.max(1, Math.floor(n / 1e6)) : 20 }); }
+  // a photo over the limit is never sent: the student hears the real limit at once, not "try again" (review 8-2)
+  function photoTooBig(file) { var n = AI.imageMaxBytes(); return !!(file && n && file.size > n); }
 
   // ---------------------------------------------------------------- class totals (teacher dashboard)
   // Only when the page comes from server/index.js with class totals on. A student joins with the teacher's
@@ -493,7 +514,8 @@
     own: null,           // "My own problem" (Part B): the box's stage (enter / confirm), its text, the photo of the problem (ownState)
     grid: null,          // the grid on the page for a graph problem (Part 4, item 15b): its marks, in memory only
     attempt: null,
-    undoSample: false
+    undoSample: false,
+    undoSampleShown: false   // the "Sample work" note was up when the photo was read (Undo brings it back, review 14a-3)
   };
 
   // the teacher view (English) names a problem by its words, never its id: a bank problem's text (a story's title, a
@@ -666,6 +688,7 @@
     nextIdleArm();
     exploreClose(true);
     nmOnReset();   // naming the skills of other work ends (Part B)
+    if (!photoKeep) photoDrop();   // the photo of the work and its Undo go with the work (Clear, a new problem)
   }
 
   function selectTopic(id) {
@@ -725,7 +748,15 @@
     ownReset();
     state.custom = text.trim(); state.customLike = null;
     if (state.boss && S.normalize(state.custom, { keepVerb: true }) !== S.normalize(state.boss.problem, { keepVerb: true })) state.boss = null;
-    resetWork(keep || ['']);
+    if (keep) {
+      // the photo those lines came from stays, with its "check each line" status and its blue marks, so the student can
+      // check the lines against it; Undo goes: it would bring back the sheet from before this problem
+      var unclear = state.unclear;
+      photoKeep = true;
+      try { resetWork(keep); } finally { photoKeep = false; }
+      state.unclear = unclear;
+      state.undoLines = null; $('btn-undo').hidden = true;
+    } else resetWork(['']);
     renderAll();
     focusLine(0);
   }
@@ -1820,7 +1851,7 @@
 
   function aiHint(level) {
     var H = state.hint, P = state.result.problem;
-    var ctl = new AbortController(); H.ctl = ctl;
+    var ctl = H.ctl || (H.ctl = new AbortController());   // requestHint makes it first, so Stop shows with the thinking row
     return AI.json(hintPrompt(level), { task: 'hint', modelTier: 'quick', signal: ctl.signal }).then(function (res) {
       var msg = res && typeof res.message === 'string' ? res.message.trim() : '';
       if (res && validMistake(res.misconception)) H.aiMistake = res.misconception;
@@ -1848,7 +1879,7 @@
   function aiExample() {
     var H = state.hint, P = state.result.problem;
     var attempt = function (feedback) {
-      var ctl = new AbortController(); H.ctl = ctl;
+      var ctl = H.ctl || (H.ctl = new AbortController());   // one controller for both tries: Stop ends the retry too
       return AI.json(examplePrompt(feedback), { task: 'example', modelTier: 'default', signal: ctl.signal }).then(function (res) {
         var prob = res && typeof res.example_problem === 'string' ? res.example_problem.trim() : '';
         var steps = res && Array.isArray(res.example_steps) ?
@@ -1880,8 +1911,6 @@
     var fromBox = !!(document.activeElement && $('feedback-body').contains(document.activeElement));
     H.loading = true; H.error = ''; H.loadingLevel = level; H.landNext = fromBox;
     if (opts && opts.asked) hoHintAsked();   // the hand-off card's rapid-hints count (Part 2, item 1)
-    renderFeedback();
-    if (fromBox) pmLand('.thinking');
     var modelLine = wordProblem() && state.result && state.result.lines[state.result.firstWrong] && state.result.lines[state.result.firstWrong].model;
     // the AI coach writes levels 1 to 3 only; the guided step (4) and the full solution (5) are always built in
     // a one-word classification never gets an AI example: one example alone could only end on the other word (the leak
@@ -1889,8 +1918,12 @@
     var classifyEx = level === 3 && state.result && state.result.ok && state.result.problem && (state.result.problem.kind === 'classify' || (state.result.problem.kind === 'data' && !!state.result.problem.guessAs));   // an association alone (Part 4, item 13) too
     var inEx = level === 3 && inIs(state.result);   // a meaning question's example is its skill's own (src/examples.js), never the AI's
     var useAI = AI.usable() && !(opts && opts.noAI) && level <= 3 && !(level === 3 && modelLine) && !classifyEx && !inEx;
+    // the controller exists before the thinking row is drawn, so its Stop button is there from the start (review 8-1)
+    H.ctl = useAI ? new AbortController() : null;
+    renderFeedback();
+    if (fromBox) pmLand('.thinking');
     var p = useAI ? (level <= 2 ? aiHint(level) : aiExample()) : Promise.resolve(null);
-    p.then(null, function (e) { H.error = aiErrorText(e); return null; }).then(function (item) {
+    p.then(null, function (e) { H.error = aiHintErrorText(e); return null; }).then(function (item) {
       if (state.hint !== H) return;
       H.loading = false; H.ctl = null;
       if (!item) item = builtInHint(level);
@@ -2673,6 +2706,23 @@
     el.textContent = text;
     el.classList.toggle('is-error', !!isError);
   }
+  // The photo, its status and the Undo belong to the work on the sheet: Clear or another problem drops them all, so
+  // the next student on a shared device never sees the photo or brings back the lines (review finding 7-1).
+  // readPhoto and undoPhoto set photoKeep around their own resetWork.
+  var photoKeep = false;
+  function photoDrop() {
+    var P = state.photo;
+    if (P.ctl) P.ctl.abort();
+    if (P.url) URL.revokeObjectURL(P.url);
+    P.file = null; P.url = null;
+    state.undoLines = null; state.undoSample = false; state.undoSampleShown = false;
+    var img = $('photo-thumb'), inp = $('photo-input'), undo = $('btn-undo'), read = $('btn-read');
+    if (img) { img.removeAttribute('src'); img.hidden = true; }
+    if (inp) inp.value = '';
+    if (undo) undo.hidden = true;
+    if (read) read.disabled = true;
+    if ($('photo-status')) photoStatus(t('photo-privacy'));
+  }
   function onPhotoChosen() {
     var f = $('photo-input').files && $('photo-input').files[0];
     if (!f) return;
@@ -2699,30 +2749,36 @@
       'Reply with only JSON: {"problem": "<text or null>", "lines": ["<line 1>", "<line 2>"], "unclear": [<numbers>]}'
     ].filter(function (x) { return x !== null; }).join('\n');
   }
+  var PHOTO_MAX_LINES = 30;   // the lines of one photo that go on the sheet
   function readPhoto() {
     var P = state.photo;
     if (!P.file || P.busy || !AI.images()) return;
+    if (photoTooBig(P.file)) { photoStatus(photoSizeText(), true); return; }
     P.busy = true;
     P.ctl = new AbortController();
     $('btn-read').disabled = true; $('btn-read-stop').hidden = false;
     photoStatus(t('photo-reading'));
     AI.json(transcribePrompt(), { task: 'transcribe', images: P.file, modelTier: 'default', signal: P.ctl.signal }).then(function (res) {
-      var lines = res && Array.isArray(res.lines) ? res.lines.filter(function (s) { return typeof s === 'string'; })
-        .map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 30) : [];
+      if (!P.file) return;   // dropped while it was read: these lines belong to no work now
+      var read = res && Array.isArray(res.lines) ? res.lines.filter(function (s) { return typeof s === 'string'; })
+        .map(function (s) { return s.trim(); }).filter(Boolean) : [];
+      var lines = read.slice(0, PHOTO_MAX_LINES);   // more than that and the status says so (the rest is the student's to add)
       if (!lines.length) { photoStatus(t('photo-none'), true); return; }
       state.undoLines = state.lines.slice();
       state.undoSample = !!(state.attempt && state.attempt.sample);
+      state.undoSampleShown = !!state.sampleShown;
       var unclear = {};
       if (res && Array.isArray(res.unclear)) res.unclear.forEach(function (n) { if (typeof n === 'number' && n >= 0 && n < lines.length) unclear[n] = true; });
       // "My own problem" with no problem yet: the problem read from the photo waits in the box as "Is this your problem?"
       // (Part B: the student always confirms it before solving; the lines read stay when they do)
       var ownRead = state.topic === 'custom' && !state.custom && res && typeof res.problem === 'string' && S.analyzeProblem(res.problem).ok ? res.problem.trim() : null;
-      resetWork(lines);
+      photoKeep = true;
+      try { resetWork(lines); } finally { photoKeep = false; }
       if (ownRead) { var O0 = ownState(); O0.text = ownRead; O0.stage = 'confirm'; O0.source = 'photo-work'; O0.error = false; }
       state.unclear = unclear;
       renderAll();
       $('btn-undo').hidden = false;
-      photoStatus(Object.keys(unclear).length ? t('photo-check-unclear') : t('photo-check'));
+      photoStatus(read.length > lines.length ? t('photo-cut', { n: lines.length }) : Object.keys(unclear).length ? t('photo-check-unclear') : t('photo-check'));
       // the focus lands on the first line to check (the first one hard to read, else line 1), unless the student has
       // moved on to something else while the photo was read ("Read my work" is disabled while it reads, so the focus
       // fell to the page's body)
@@ -2732,6 +2788,7 @@
         focusLine(first == null ? 0 : first);
       }
     }, function (e) {
+      if (!P.file) return;   // the photo was dropped while it was read (Clear, a new problem): the privacy note stays
       var t2 = aiErrorText(e);
       photoStatus(t2 || t('photo-stopped'), !!t2);
     }).then(function () {
@@ -2741,11 +2798,14 @@
   }
   function undoPhoto() {
     if (!state.undoLines) return;
-    resetWork(state.undoLines);
+    photoKeep = true;
+    try { resetWork(state.undoLines); } finally { photoKeep = false; }
     state.attempt.sample = state.undoSample;
+    // the sample comes back as the sample: its note, and a check of it is not the student's own (review 14a-3)
+    state.sampleShown = state.undoSampleShown;
     state.undoLines = null;
     $('btn-undo').hidden = true;
-    photoStatus(t('photo-back'));
+    photoStatus(t(state.sampleShown ? 'photo-back-sample' : 'photo-back'));
     renderAll();
   }
 
@@ -5174,8 +5234,8 @@
   var SC = window.StepCheckSaveCode;
   function saveReady() { return !!(progReady() && SC); }
   function saveCode() {
-    var snap = PG.snapshot(tree.cat, tree.prog), m = tree.meta;
-    return SC.encode({ day: today(), done: snap.done, fresh: snap.fresh, xp: m.xp, streak: m.streak, freezes: m.freezes, abilities: m.abilities, solved: m.solved || 0, quests: m.quests || 0 });
+    var snap = PG.snapshot(tree.cat, tree.prog), m = tree.meta, st = GM.carry(m, today());   // the streak as it stands today (review 14c-1)
+    return SC.encode({ day: today(), done: snap.done, fresh: snap.fresh, xp: m.xp, streak: st.streak, freezes: st.freezes, abilities: m.abilities, solved: m.solved || 0, quests: m.quests || 0 });
   }
   function loadCode(text) {
     var res = SC.decode(text);
@@ -5184,11 +5244,12 @@
     progSendMany(sn.done.map(function (id) { return { type: 'restore', id: id, doneOn: sn.fresh[id] || sn.day, freshOn: sn.fresh[id] || sn.day }; }));
     var m = tree.meta;
     m.xp = Math.max(m.xp, sn.xp);
-    m.freezes = Math.max(m.freezes, sn.freezes);
+    var maxF = window.StepCheckTreeConfig.game.streak.maxFreezes;   // a code holds up to 7; the rule's maximum wins (review 8-7)
+    m.freezes = Math.min(maxF, Math.max(m.freezes, sn.freezes));
     if ((sn.solved || 0) > (m.solved || 0)) { m.solved = sn.solved; m.helped = 0; }   // a loaded code's solves count fully for the rocket (Part 2, item 5)
     m.quests = Math.max(m.quests || 0, sn.quests || 0);
     sn.abilities.forEach(function (a) { if (m.abilities.indexOf(a) < 0) m.abilities.push(a); });
-    if (sn.streak > m.streak) { m.streak = sn.streak; m.streakDay = sn.day; }
+    if (sn.streak > m.streak) { m.streak = sn.streak; m.streakDay = sn.day > today() ? today() : sn.day; }   // a code dated after today counts as today (review 8-7)
     if (gameReady()) gameAbilities();
     tree.saveNote = { key: sn.done.length === 1 ? 'save-loaded-one' : 'save-loaded', n: sn.done.length };
     tree.startHere = []; tree.codeLoaded = true;   // step N: after a save code the path works as before, and no region check is offered
@@ -8160,6 +8221,7 @@
   function ownReadPhoto() {
     var O = ownState(), Ph = O.photo;
     if (!Ph.file || Ph.busy || !AI.images()) return;
+    if (photoTooBig(Ph.file)) { Ph.status = { text: photoSizeText() }; Ph.isError = true; ownRedraw('own-photo-read'); return; }
     Ph.busy = true; Ph.ctl = new AbortController(); Ph.status = { key: 'own-photo-reading' }; Ph.isError = false;
     ownRedraw('own-photo-stop');
     AI.json(ownPhotoPrompt(), { task: 'transcribe', images: Ph.file, modelTier: 'default', signal: Ph.ctl.signal }).then(function (res) {
@@ -9657,11 +9719,31 @@
     rgRender();   // "Regents practice": its panel, in place of "Pick a problem" while a set is on
   }
 
+  // math.js (or a module the page needs) did not load: nothing on the page can work. Like src/boot.js's own message:
+  // the title stays, everything else is hidden (no dead buttons), and an alert at the top says so in the page's
+  // language, with one button that loads the page again. t() needs the engine, so the words come from T directly.
+  function noMath() {
+    var page = document.querySelector('.page'), words, kids, off, box, i;
+    lang = startLang();
+    words = (T && (T[lang] || T.en)) || {};
+    document.documentElement.lang = T ? lang : 'en';
+    if (!page) return;
+    off = page.querySelectorAll('.masthead h1 [data-i18n]');
+    for (i = 0; i < off.length; i++) if (words[off[i].getAttribute('data-i18n')]) off[i].textContent = words[off[i].getAttribute('data-i18n')];
+    kids = page.children;
+    for (i = 0; i < kids.length; i++) if (!/(^|\s)masthead(\s|$)/.test(kids[i].className || '')) kids[i].hidden = true;
+    off = page.querySelectorAll('.masthead__top, .masthead .lede');   // the language and AI buttons, the lede
+    for (i = 0; i < off.length; i++) off[i].hidden = true;
+    box = h('section', { 'class': 'panel boot-msg', id: 'no-math', role: 'alert', lang: T ? lang : 'en' },
+      h('p', { text: words['no-math'] || 'The math checker didn’t load. Check your internet connection and reload the page.' }),
+      h('button', { type: 'button', 'class': 'btn btn--primary', text: words['no-math-reload'] || 'Load the page again', onclick: function () { window.location.reload(); } }));
+    page.appendChild(box);
+  }
+
   function boot() {
-    if (!window.math || !S || !D || !T) {
-      $('feedback-body').textContent = T ? t('no-math') : 'The math checker didn’t load. Check your internet connection and reload the page.';
-      return;
-    }
+    if (!window.math || !S || !D || !T) { noMath(); return; }
+    // the frame's buttons wait off while the page loads (src/shell.html); from here they work
+    Array.prototype.forEach.call(document.querySelectorAll('[data-boot-wait]'), function (el) { el.disabled = false; el.removeAttribute('data-boot-wait'); });
     try { state.teacher = window.localStorage.getItem('stepcheck-teacher') === '1'; } catch (e) { state.teacher = false; }
     $('teacher-toggle').checked = state.teacher;
     $('teacher-toggle').addEventListener('change', function () {
@@ -9708,7 +9790,8 @@
     runCheck({ auto: true });
 
     renderAiPill();
-    AI.init().then(function () { renderAiPill(); setupPhoto(); renderFeedback(); renderTeacher(); });
+    var aiShow = function () { renderAiPill(); setupPhoto(); renderFeedback(); renderTeacher(); };
+    AI.init(aiShow).then(aiShow);
     initClasses();
     openTreeLink();   // a tree link (#map, #branch-…, #skill-…) opens the tree tab; Practice stays as it is underneath
   }

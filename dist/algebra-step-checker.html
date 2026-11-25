@@ -1883,7 +1883,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
       <span class="eyebrow" data-i18n="eyebrow">Algebra 1 &middot; Prototype</span>
       <span class="masthead__tools">
         <button type="button" class="btn btn--quiet lang-btn" id="class-toggle" data-i18n="class-join" hidden>Join a class</button>
-        <button type="button" class="btn btn--quiet lang-btn" id="lang-toggle" lang="es" aria-label="Cambiar a español">Español</button>
+        <button type="button" class="btn btn--quiet lang-btn" id="lang-toggle" disabled data-boot-wait lang="es" aria-label="Cambiar a español">Español</button>
         <span class="pill" id="ai-pill" data-state="pending">AI coach: connecting&hellip;</span>
       </span>
     </div>
@@ -1892,8 +1892,8 @@ html:has(.te-page) { scrollbar-gutter: stable; }
   </header>
   <div class="class-bar" id="class-bar" aria-live="polite" hidden></div>
   <div class="views" role="tablist" aria-label="Sections" data-i18n-aria="aria-views" id="view-tabs">
-    <button type="button" class="view-tab" role="tab" id="view-tab-practice" aria-controls="view-practice" aria-selected="true" tabindex="0"><span class="view-tab__icon" aria-hidden="true">&#9998;</span><span data-i18n="view-practice">Practice</span></button>
-    <button type="button" class="view-tab" role="tab" id="view-tab-tree" aria-controls="view-tree" aria-selected="false" tabindex="-1"><span class="view-tab__icon" aria-hidden="true">&#9650;</span><span data-i18n="view-tree">Skill tree</span></button>
+    <button type="button" class="view-tab" role="tab" id="view-tab-practice" disabled data-boot-wait aria-controls="view-practice" aria-selected="true" tabindex="0"><span class="view-tab__icon" aria-hidden="true">&#9998;</span><span data-i18n="view-practice">Practice</span></button>
+    <button type="button" class="view-tab" role="tab" id="view-tab-tree" disabled data-boot-wait aria-controls="view-tree" aria-selected="false" tabindex="-1"><span class="view-tab__icon" aria-hidden="true">&#9650;</span><span data-i18n="view-tree">Skill tree</span></button>
   </div>
 
   <div class="view" id="view-practice" role="tabpanel" aria-labelledby="view-tab-practice">
@@ -1915,9 +1915,9 @@ html:has(.te-page) { scrollbar-gutter: stable; }
     <div class="sheet-head">
       <h2 class="step-title" id="work-title"><span class="step-no" aria-hidden="true">2</span><span data-i18n="step2">Show your work</span></h2>
       <div class="sheet-actions">
-        <button type="button" class="btn btn--quiet" id="btn-sample" data-i18n="btn-sample">Load sample work</button>
+        <button type="button" class="btn btn--quiet" id="btn-sample" disabled data-boot-wait data-i18n="btn-sample">Load sample work</button>
         <button type="button" class="btn btn--ghost explore-entry" id="btn-explore" data-i18n="lab-open" hidden>Explore with pictures</button>
-        <button type="button" class="btn btn--quiet" id="btn-clear" data-i18n="btn-clear">Clear</button>
+        <button type="button" class="btn btn--quiet" id="btn-clear" disabled data-boot-wait data-i18n="btn-clear">Clear</button>
       </div>
     </div>
     <p class="problem-line" id="problem-line"></p>
@@ -1930,7 +1930,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
     <div class="which-pick" id="which-pick" role="group" aria-labelledby="which-pick-title" hidden></div>
     <ol class="sheet" id="lines" aria-label="Your steps" data-i18n-aria="aria-steps"></ol>
     <div class="sheet-tools">
-      <button type="button" class="btn btn--ghost" id="btn-add" data-i18n="btn-add">+ Add a line</button>
+      <button type="button" class="btn btn--ghost" id="btn-add" disabled data-boot-wait data-i18n="btn-add">+ Add a line</button>
       <div class="keys" id="keys" role="group" aria-label="Insert a math symbol" data-i18n-aria="aria-keys"></div>
     </div>
     <div class="gd" id="grid-panel" role="region" aria-labelledby="gd-title" hidden></div>
@@ -1952,9 +1952,9 @@ html:has(.te-page) { scrollbar-gutter: stable; }
     </div>
     <div class="ss-sure" id="ss-sure" hidden></div>
     <div class="check-row">
-      <button type="button" class="btn btn--primary" id="btn-check" data-i18n="btn-check">Check my work</button>
-      <button type="button" class="btn btn--ghost" id="btn-next" data-i18n="nx-btn" data-i18n-aria="nx-aria">What’s next?</button>
-      <button type="button" class="btn btn--ghost" id="btn-example" data-i18n="exm-btn" data-i18n-aria="exm-aria">See an example</button>
+      <button type="button" class="btn btn--primary" id="btn-check" disabled data-boot-wait data-i18n="btn-check">Check my work</button>
+      <button type="button" class="btn btn--ghost" id="btn-next" disabled data-boot-wait data-i18n="nx-btn" data-i18n-aria="nx-aria">What’s next?</button>
+      <button type="button" class="btn btn--ghost" id="btn-example" disabled data-boot-wait data-i18n="exm-btn" data-i18n-aria="exm-aria">See an example</button>
       <span class="check-hint" data-i18n="check-hint">Press Enter for a new line.</span>
     </div>
     <p class="next-offer" id="next-offer" role="status" aria-live="polite" hidden></p>
@@ -2010,14 +2010,14 @@ html:has(.te-page) { scrollbar-gutter: stable; }
       <p><strong data-i18n="how-3a">This is a prototype.</strong> <span data-i18n="how-3b">It handles one-variable equations and inequalities, simplifying and factoring, quadratics, systems of two equations, and word problems. Use practice work only, never real student names or records.</span></p>
     </details>
     <a class="teacher-link" id="class-teacher-link" href="/teacher" target="_blank" rel="noopener" data-i18n="class-teacher-link" hidden>For teachers: make a class code</a>
-    <label class="teacher-toggle"><input type="checkbox" id="teacher-toggle"> <span data-i18n="teacher-toggle">Teacher view (shows answers)</span></label>
+    <label class="teacher-toggle"><input type="checkbox" id="teacher-toggle" disabled data-boot-wait> <span data-i18n="teacher-toggle">Teacher view (shows answers)</span></label>
     <div class="teacher" id="teacher" hidden></div>
   </footer>
 </div>
 <script>
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory;
-  else root.StepCheckBoot = factory(root, {"old":{"en":"This browser is too old for this page. Please open the page in a newer Chrome, Edge, Firefox or Safari.","es":"Este navegador es muy antiguo para esta página. Abre la página en un Chrome, Edge, Firefox o Safari más nuevo."},"load":{"en":"The page did not finish loading. Please load it again.","es":"La página no terminó de cargar. Vuelve a cargarla."}});
+  else root.StepCheckBoot = factory(root, {"old":{"en":"This browser is too old for this page. Please open the page in a newer Chrome, Edge, Firefox or Safari.","es":"Este navegador es muy antiguo para esta página. Abre la página en un Chrome, Edge, Firefox o Safari más nuevo."},"load":{"en":"The page did not finish loading. Please load it again.","es":"La página no terminó de cargar. Vuelve a cargarla."},"wait":{"en":"Loading…","es":"Cargando…"}});
 }(typeof self !== 'undefined' ? self : this, function (root, WORDS) {
   'use strict';
 
@@ -2053,6 +2053,11 @@ html:has(.te-page) { scrollbar-gutter: stable; }
     page.appendChild(box);
   }
 
+  function waiting() {
+    var doc = root.document, box = doc && doc.getElementById && doc.getElementById('feedback-body'), w = WORDS && WORDS.wait;
+    if (box && w && !box.textContent) box.textContent = w[lang()] || w.en || '';
+  }
+
   function unpack(text) {
     var bin = root.atob(text), n = bin.length, bytes = new root.Uint8Array(n), i;
     for (i = 0; i < n; i++) bytes[i] = bin.charCodeAt(i);
@@ -2062,6 +2067,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 
   function data(blobs) {
     var jobs = [], k;
+    waiting();
     if (typeof root.DecompressionStream !== 'function' || typeof root.Response !== 'function' || typeof root.Blob !== 'function' ||
         typeof root.Promise !== 'function' || typeof root.atob !== 'function' || typeof root.Uint8Array !== 'function') { fail('old'); return; }
     try {
@@ -14400,6 +14406,7 @@ StepCheckBoot.add("strings.js", (function () {
     'lede': 'Write your work one step per line. The checker finds the first step that doesn’t follow and asks you a question so you can fix it yourself, and it never gives away the answer.',
     'boot-old': 'This browser is too old for this page. Please open the page in a newer Chrome, Edge, Firefox or Safari.',
     'boot-load': 'The page did not finish loading. Please load it again.',
+    'boot-wait': 'Loading…',
     'lang-switch': 'Español', 'lang-switch-aria': 'Cambiar a español',
     'step1': 'Pick a problem', 'step2': 'Show your work', 'step3': 'Feedback',
     'aria-topics': 'Topics', 'aria-steps': 'Your steps', 'aria-keys': 'Insert a math symbol',
@@ -14427,11 +14434,16 @@ StepCheckBoot.add("strings.js", (function () {
     'ai-rate': 'Too many requests right now. Wait a minute, then try again.',
     'ai-timeout': 'The AI coach took too long. Try again in a moment.',
     'ai-session': 'Sign in to Claude again to use the AI coach.',
-    'ai-image': 'That photo couldn’t be used. Try a JPG or PNG under 20 MB.',
+    'ai-image': 'That photo couldn’t be used. Try a JPG or PNG under {mb} MB.',
     'ai-images-unavailable': 'Photos can’t be read in this view. Type your steps instead.',
     'ai-refused': 'The AI coach couldn’t help with that. Try different input.',
     'ai-invalid': 'The AI coach sent back something I couldn’t use. Try again.',
     'ai-default': 'The AI coach didn’t answer. Try again in a moment.',
+    'ai-rate-hint': 'The AI coach is busy right now, so this is a built-in hint.',
+    'ai-timeout-hint': 'The AI coach took too long, so this is a built-in hint.',
+    'ai-refused-hint': 'The AI coach couldn’t help with that, so this is a built-in hint.',
+    'ai-invalid-hint': 'The AI coach sent back something I couldn’t use, so this is a built-in hint.',
+    'ai-default-hint': 'The AI coach didn’t answer, so this is a built-in hint.',
     'tab-custom': 'My own problem',
     'aria-views': 'Sections', 'view-practice': 'Practice', 'view-tree': 'Skill tree',
     'tree-title': 'Your skill tree',
@@ -14764,8 +14776,10 @@ StepCheckBoot.add("strings.js", (function () {
     'photo-none': 'I couldn’t find any math in that photo. Try a closer, brighter photo.',
     'photo-check': 'Check that each line matches your paper. Then press Check my work.',
     'photo-check-unclear': 'Check that each line matches your paper (lines marked in blue were hard to read). Then press Check my work.',
-    'photo-stopped': 'Stopped.', 'photo-back': 'Your typed lines are back.',
+    'photo-stopped': 'Stopped.', 'photo-back': 'Your typed lines are back.', 'photo-back-sample': 'The sample work is back.',
+    'photo-cut': 'Only the first {n} lines of the photo fit on the sheet. Check that each one matches your paper, then add the rest.',
     'no-math': 'The math checker didn’t load. Check your internet connection and reload the page.',
+    'no-math-reload': 'Load the page again',
 
     'pic-kind-1': 'Number terms', 'pic-kind-x': '{letter} terms', 'pic-kind-x2': '{letter} squared terms',
     'pic-kind-xp': '{letter} to the power {p} terms', 'pic-bin-parens': 'Still in parentheses', 'pic-bin-flip': 'Minus a negative',
@@ -15652,6 +15666,7 @@ StepCheckBoot.add("strings.js", (function () {
     'lede': 'Escribe tu trabajo, un paso por línea. El revisor encuentra el primer paso que no sigue y te hace una pregunta para que lo arregles tú, y nunca te da la respuesta.',
     'boot-old': 'Este navegador es muy antiguo para esta página. Abre la página en un Chrome, Edge, Firefox o Safari más nuevo.',
     'boot-load': 'La página no terminó de cargar. Vuelve a cargarla.',
+    'boot-wait': 'Cargando…',
     'lang-switch': 'English', 'lang-switch-aria': 'Switch to English',
     'step1': 'Elige un problema', 'step2': 'Muestra tu trabajo', 'step3': 'Comentarios',
     'aria-topics': 'Temas', 'aria-steps': 'Tus pasos', 'aria-keys': 'Insertar un símbolo matemático',
@@ -15679,11 +15694,16 @@ StepCheckBoot.add("strings.js", (function () {
     'ai-rate': 'Hay demasiadas solicitudes ahora. Espera un minuto y vuelve a intentarlo.',
     'ai-timeout': 'El tutor de IA tardó demasiado. Inténtalo otra vez en un momento.',
     'ai-session': 'Vuelve a iniciar sesión en Claude para usar el tutor de IA.',
-    'ai-image': 'No se pudo usar esa foto. Intenta con un JPG o PNG de menos de 20 MB.',
+    'ai-image': 'No se pudo usar esa foto. Intenta con un JPG o PNG de menos de {mb} MB.',
     'ai-images-unavailable': 'Aquí no se pueden leer fotos. Escribe tus pasos.',
     'ai-refused': 'El tutor de IA no pudo ayudar con eso. Intenta con otra cosa.',
     'ai-invalid': 'El tutor de IA envió algo que no pude usar. Inténtalo otra vez.',
     'ai-default': 'El tutor de IA no respondió. Inténtalo otra vez en un momento.',
+    'ai-rate-hint': 'El tutor de IA está ocupado ahora, así que esta es una pista incluida.',
+    'ai-timeout-hint': 'El tutor de IA tardó demasiado, así que esta es una pista incluida.',
+    'ai-refused-hint': 'El tutor de IA no pudo ayudar con eso, así que esta es una pista incluida.',
+    'ai-invalid-hint': 'El tutor de IA envió algo que no pude usar, así que esta es una pista incluida.',
+    'ai-default-hint': 'El tutor de IA no respondió, así que esta es una pista incluida.',
     'tab-custom': 'Mi propio problema',
     'aria-views': 'Secciones', 'view-practice': 'Práctica', 'view-tree': 'Árbol de habilidades',
     'tree-title': 'Tu árbol de habilidades',
@@ -16016,8 +16036,10 @@ StepCheckBoot.add("strings.js", (function () {
     'photo-none': 'No encontré matemáticas en esa foto. Intenta con una foto más cerca y con más luz.',
     'photo-check': 'Revisa que cada línea sea igual a tu hoja. Luego presiona Revisar mi trabajo.',
     'photo-check-unclear': 'Revisa que cada línea sea igual a tu hoja (las líneas marcadas en azul eran difíciles de leer). Luego presiona Revisar mi trabajo.',
-    'photo-stopped': 'Detenido.', 'photo-back': 'Volvieron tus líneas escritas.',
+    'photo-stopped': 'Detenido.', 'photo-back': 'Volvieron tus líneas escritas.', 'photo-back-sample': 'Volvió el trabajo de ejemplo.',
+    'photo-cut': 'Solo las primeras {n} líneas de la foto caben en la hoja. Revisa que cada una sea igual a tu hoja y luego agrega las demás.',
     'no-math': 'El revisor de matemáticas no cargó. Revisa tu conexión a internet y vuelve a cargar la página.',
+    'no-math-reload': 'Volver a cargar la página',
 
     'pic-kind-1': 'Términos numéricos', 'pic-kind-x': 'Términos con {letter}', 'pic-kind-x2': 'Términos con {letter} al cuadrado',
     'pic-kind-xp': 'Términos con {letter} a la {p}', 'pic-bin-parens': 'Todavía entre paréntesis', 'pic-bin-flip': 'Menos un negativo',
@@ -18850,23 +18872,32 @@ StepCheckBoot.add("game.js", (function () {
     m.xp = (m.xp || 0) + gained;
     return { meta: m, xp: gained };
   }
+  function gapTo(day, today) { var g = days(day, today); return g === null ? null : Math.max(0, g); }
   function streakNow(meta, today) {
-    var gap = days(meta.streakDay, today);
+    var gap = gapTo(meta.streakDay, today);
     if (!meta.streak || gap === null) return 0;
     if (gap <= 1) return meta.streak;
-    return gap - 1 <= (meta.freezes || 0) ? meta.streak : 0;
+    return gap - 1 <= Math.min(G.streak.maxFreezes, meta.freezes || 0) ? meta.streak : 0;
   }
   function dayDone(meta, today) {
-    var m = copy(meta), gap = days(m.streakDay, today);
+    var m = copy(meta), gap = gapTo(m.streakDay, today);
     m.usedFreezes = 0;
-    if (gap === 0) return m;
+    if (gap === 0 && m.streak) { m.streakDay = today; m.freezes = Math.min(G.streak.maxFreezes, m.freezes || 0); return m; }
     if (!m.streak || gap === null) m.streak = 1;
     else if (gap === 1) m.streak += 1;
     else if (gap - 1 <= (m.freezes || 0)) { m.usedFreezes = gap - 1; m.freezes -= gap - 1; m.streak += 1; }
     else m.streak = 1;
     m.streakDay = today;
-    if (m.streak % G.streak.freezeEvery === 0) m.freezes = Math.min(G.streak.maxFreezes, (m.freezes || 0) + 1);
+    if (m.streak % G.streak.freezeEvery === 0) m.freezes = (m.freezes || 0) + 1;
+    m.freezes = Math.min(G.streak.maxFreezes, m.freezes || 0);
     return m;
+  }
+  function carry(meta, today) {
+    var gap = gapTo(meta.streakDay, today), streak = meta.streak || 0, freezes = Math.min(G.streak.maxFreezes, meta.freezes || 0);
+    if (!streak || gap === null) return { streak: 0, freezes: freezes };
+    if (gap <= 1) return { streak: streak, freezes: freezes };
+    if (gap - 1 <= freezes) return { streak: streak, freezes: freezes - (gap - 1) };
+    return { streak: 0, freezes: freezes };
   }
   function abilitiesFor(isDone) {
     return G.abilities.filter(function (a) { return isDone(a.skill); }).map(function (a) { return a.id; });
@@ -18914,7 +18945,7 @@ StepCheckBoot.add("game.js", (function () {
     return { day: today, skill: pathIds[0] || null, need: G.quest.problems, refresh: leastFresh || null, solved: 0, refreshed: false, done: false };
   }
 
-  return { weights: weights, regentsReady: regentsReady, path: path, xp: xp, namedXp: namedXp, dayDone: dayDone, streakNow: streakNow, abilitiesFor: abilitiesFor,
+  return { weights: weights, regentsReady: regentsReady, path: path, xp: xp, namedXp: namedXp, dayDone: dayDone, streakNow: streakNow, carry: carry, abilitiesFor: abilitiesFor,
     rocketParts: rocketParts, rocket: rocket, bosses: bosses, quest: quest, category: category, days: days, config: G };
 }));
 
@@ -30495,20 +30526,23 @@ StepCheckBoot.add("app.js", (function () {
     return statusRequest;
   }
 
+  var AI_WAIT_MS = 10000;
   var AI = {
     sample: null, server: false, limits: null, ready: false, off: false, checked: false,
-    init: function () {
-      var self = this;
-      var done = function (ok) { self.checked = true; return ok; };
-      if (window.claude && typeof window.claude.use === 'function') {
-        return window.claude.use('sample').then(function (s) {
-          if (!s) return false;
-          self.sample = s;
-          return s.limits().then(function (l) { self.limits = l; }, function () { self.limits = null; })
-            .then(function () { self.ready = true; return true; });
-        }, function () { return false; }).then(done);
-      }
-      return self.initServer().then(done, function () { return done(false); });
+    init: function (later) {
+      var self = this, waited = false, found;
+      try {
+        found = window.claude && typeof window.claude.use === 'function' ?
+          Promise.resolve(window.claude.use('sample')).then(function (s) {
+            if (!s) return false;
+            self.sample = s;
+            return s.limits().then(function (l) { self.limits = l; }, function () { self.limits = null; })
+              .then(function () { self.ready = true; return true; });
+          }) : self.initServer();
+      } catch (e) { found = Promise.resolve(false); }
+      found = found.then(function (ok) { if (ok && waited && later) later(); return !!ok; }, function () { return false; });
+      var wait = new Promise(function (resolve) { setTimeout(function () { waited = true; resolve(false); }, AI_WAIT_MS); });
+      return Promise.race([found, wait]).then(function (ok) { self.checked = true; return ok; });
     },
     initServer: function () {
       var self = this;
@@ -30520,6 +30554,7 @@ StepCheckBoot.add("app.js", (function () {
     },
     usable: function () { return this.ready && !this.off; },
     images: function () { return this.usable() && !!(this.limits && this.limits.images); },
+    imageMaxBytes: function () { var im = this.limits && this.limits.images; var n = im && (im.maxBytes || im.maxInputBytes); return typeof n === 'number' && n > 0 ? n : null; },
     json: function (prompt, opts) { if (ssHides('coach')) return Promise.reject({ code: 'cancelled' }); return this.server ? serverJson(prompt, opts || {}) : this.sample.json(prompt, opts || {}); }
   };
 
@@ -30558,13 +30593,23 @@ StepCheckBoot.add("app.js", (function () {
       case 'rate_limited': return t('ai-rate');
       case 'timeout': return t('ai-timeout');
       case 'session_expired': return t('ai-session');
-      case 'image_rejected': return t('ai-image');
+      case 'image_rejected': case 'too_large': return photoSizeText();
       case 'images_unavailable': $('photo').hidden = true; return t('ai-images-unavailable');
       case 'refused': return t('ai-refused');
       case 'invalid_json': case 'empty_completion': return t('ai-invalid');
       default: return t('ai-default');
     }
   }
+
+  var HINT_ERR = { rate_limited: 'ai-rate-hint', timeout: 'ai-timeout-hint', refused: 'ai-refused-hint', invalid_json: 'ai-invalid-hint', empty_completion: 'ai-invalid-hint' };
+  function aiHintErrorText(e) {
+    var text = aiErrorText(e), code = e && e.code;
+    if (!text || PERMANENT.indexOf(code) >= 0 || code === 'session_expired') return text;
+    return t(HINT_ERR[code] || 'ai-default-hint');
+  }
+
+  function photoSizeText() { var n = AI.imageMaxBytes(); return t('ai-image', { mb: n ? Math.max(1, Math.floor(n / 1e6)) : 20 }); }
+  function photoTooBig(file) { var n = AI.imageMaxBytes(); return !!(file && n && file.size > n); }
 
   var CLASS_CODE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/;
   function classCode(s) { return String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); }
@@ -30736,7 +30781,8 @@ StepCheckBoot.add("app.js", (function () {
     own: null,
     grid: null,
     attempt: null,
-    undoSample: false
+    undoSample: false,
+    undoSampleShown: false
   };
 
   function teacherProblemName(id) {
@@ -30889,6 +30935,7 @@ StepCheckBoot.add("app.js", (function () {
     nextIdleArm();
     exploreClose(true);
     nmOnReset();
+    if (!photoKeep) photoDrop();
   }
 
   function selectTopic(id) {
@@ -30941,7 +30988,13 @@ StepCheckBoot.add("app.js", (function () {
     ownReset();
     state.custom = text.trim(); state.customLike = null;
     if (state.boss && S.normalize(state.custom, { keepVerb: true }) !== S.normalize(state.boss.problem, { keepVerb: true })) state.boss = null;
-    resetWork(keep || ['']);
+    if (keep) {
+      var unclear = state.unclear;
+      photoKeep = true;
+      try { resetWork(keep); } finally { photoKeep = false; }
+      state.unclear = unclear;
+      state.undoLines = null; $('btn-undo').hidden = true;
+    } else resetWork(['']);
     renderAll();
     focusLine(0);
   }
@@ -31904,7 +31957,7 @@ StepCheckBoot.add("app.js", (function () {
 
   function aiHint(level) {
     var H = state.hint, P = state.result.problem;
-    var ctl = new AbortController(); H.ctl = ctl;
+    var ctl = H.ctl || (H.ctl = new AbortController());
     return AI.json(hintPrompt(level), { task: 'hint', modelTier: 'quick', signal: ctl.signal }).then(function (res) {
       var msg = res && typeof res.message === 'string' ? res.message.trim() : '';
       if (res && validMistake(res.misconception)) H.aiMistake = res.misconception;
@@ -31932,7 +31985,7 @@ StepCheckBoot.add("app.js", (function () {
   function aiExample() {
     var H = state.hint, P = state.result.problem;
     var attempt = function (feedback) {
-      var ctl = new AbortController(); H.ctl = ctl;
+      var ctl = H.ctl || (H.ctl = new AbortController());
       return AI.json(examplePrompt(feedback), { task: 'example', modelTier: 'default', signal: ctl.signal }).then(function (res) {
         var prob = res && typeof res.example_problem === 'string' ? res.example_problem.trim() : '';
         var steps = res && Array.isArray(res.example_steps) ?
@@ -31961,14 +32014,15 @@ StepCheckBoot.add("app.js", (function () {
     var fromBox = !!(document.activeElement && $('feedback-body').contains(document.activeElement));
     H.loading = true; H.error = ''; H.loadingLevel = level; H.landNext = fromBox;
     if (opts && opts.asked) hoHintAsked();
-    renderFeedback();
-    if (fromBox) pmLand('.thinking');
     var modelLine = wordProblem() && state.result && state.result.lines[state.result.firstWrong] && state.result.lines[state.result.firstWrong].model;
     var classifyEx = level === 3 && state.result && state.result.ok && state.result.problem && (state.result.problem.kind === 'classify' || (state.result.problem.kind === 'data' && !!state.result.problem.guessAs));
     var inEx = level === 3 && inIs(state.result);
     var useAI = AI.usable() && !(opts && opts.noAI) && level <= 3 && !(level === 3 && modelLine) && !classifyEx && !inEx;
+    H.ctl = useAI ? new AbortController() : null;
+    renderFeedback();
+    if (fromBox) pmLand('.thinking');
     var p = useAI ? (level <= 2 ? aiHint(level) : aiExample()) : Promise.resolve(null);
-    p.then(null, function (e) { H.error = aiErrorText(e); return null; }).then(function (item) {
+    p.then(null, function (e) { H.error = aiHintErrorText(e); return null; }).then(function (item) {
       if (state.hint !== H) return;
       H.loading = false; H.ctl = null;
       if (!item) item = builtInHint(level);
@@ -32634,6 +32688,20 @@ StepCheckBoot.add("app.js", (function () {
     el.textContent = text;
     el.classList.toggle('is-error', !!isError);
   }
+  var photoKeep = false;
+  function photoDrop() {
+    var P = state.photo;
+    if (P.ctl) P.ctl.abort();
+    if (P.url) URL.revokeObjectURL(P.url);
+    P.file = null; P.url = null;
+    state.undoLines = null; state.undoSample = false; state.undoSampleShown = false;
+    var img = $('photo-thumb'), inp = $('photo-input'), undo = $('btn-undo'), read = $('btn-read');
+    if (img) { img.removeAttribute('src'); img.hidden = true; }
+    if (inp) inp.value = '';
+    if (undo) undo.hidden = true;
+    if (read) read.disabled = true;
+    if ($('photo-status')) photoStatus(t('photo-privacy'));
+  }
   function onPhotoChosen() {
     var f = $('photo-input').files && $('photo-input').files[0];
     if (!f) return;
@@ -32660,34 +32728,41 @@ StepCheckBoot.add("app.js", (function () {
       'Reply with only JSON: {"problem": "<text or null>", "lines": ["<line 1>", "<line 2>"], "unclear": [<numbers>]}'
     ].filter(function (x) { return x !== null; }).join('\n');
   }
+  var PHOTO_MAX_LINES = 30;
   function readPhoto() {
     var P = state.photo;
     if (!P.file || P.busy || !AI.images()) return;
+    if (photoTooBig(P.file)) { photoStatus(photoSizeText(), true); return; }
     P.busy = true;
     P.ctl = new AbortController();
     $('btn-read').disabled = true; $('btn-read-stop').hidden = false;
     photoStatus(t('photo-reading'));
     AI.json(transcribePrompt(), { task: 'transcribe', images: P.file, modelTier: 'default', signal: P.ctl.signal }).then(function (res) {
-      var lines = res && Array.isArray(res.lines) ? res.lines.filter(function (s) { return typeof s === 'string'; })
-        .map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 30) : [];
+      if (!P.file) return;
+      var read = res && Array.isArray(res.lines) ? res.lines.filter(function (s) { return typeof s === 'string'; })
+        .map(function (s) { return s.trim(); }).filter(Boolean) : [];
+      var lines = read.slice(0, PHOTO_MAX_LINES);
       if (!lines.length) { photoStatus(t('photo-none'), true); return; }
       state.undoLines = state.lines.slice();
       state.undoSample = !!(state.attempt && state.attempt.sample);
+      state.undoSampleShown = !!state.sampleShown;
       var unclear = {};
       if (res && Array.isArray(res.unclear)) res.unclear.forEach(function (n) { if (typeof n === 'number' && n >= 0 && n < lines.length) unclear[n] = true; });
       var ownRead = state.topic === 'custom' && !state.custom && res && typeof res.problem === 'string' && S.analyzeProblem(res.problem).ok ? res.problem.trim() : null;
-      resetWork(lines);
+      photoKeep = true;
+      try { resetWork(lines); } finally { photoKeep = false; }
       if (ownRead) { var O0 = ownState(); O0.text = ownRead; O0.stage = 'confirm'; O0.source = 'photo-work'; O0.error = false; }
       state.unclear = unclear;
       renderAll();
       $('btn-undo').hidden = false;
-      photoStatus(Object.keys(unclear).length ? t('photo-check-unclear') : t('photo-check'));
+      photoStatus(read.length > lines.length ? t('photo-cut', { n: lines.length }) : Object.keys(unclear).length ? t('photo-check-unclear') : t('photo-check'));
       var a = document.activeElement;
       if (!a || a === document.body || a === $('btn-read') || a === $('btn-read-stop')) {
         var first = Object.keys(unclear).map(Number).sort(function (x, y) { return x - y; })[0];
         focusLine(first == null ? 0 : first);
       }
     }, function (e) {
+      if (!P.file) return;
       var t2 = aiErrorText(e);
       photoStatus(t2 || t('photo-stopped'), !!t2);
     }).then(function () {
@@ -32697,11 +32772,13 @@ StepCheckBoot.add("app.js", (function () {
   }
   function undoPhoto() {
     if (!state.undoLines) return;
-    resetWork(state.undoLines);
+    photoKeep = true;
+    try { resetWork(state.undoLines); } finally { photoKeep = false; }
     state.attempt.sample = state.undoSample;
+    state.sampleShown = state.undoSampleShown;
     state.undoLines = null;
     $('btn-undo').hidden = true;
-    photoStatus(t('photo-back'));
+    photoStatus(t(state.sampleShown ? 'photo-back-sample' : 'photo-back'));
     renderAll();
   }
 
@@ -34795,8 +34872,8 @@ StepCheckBoot.add("app.js", (function () {
   var SC = window.StepCheckSaveCode;
   function saveReady() { return !!(progReady() && SC); }
   function saveCode() {
-    var snap = PG.snapshot(tree.cat, tree.prog), m = tree.meta;
-    return SC.encode({ day: today(), done: snap.done, fresh: snap.fresh, xp: m.xp, streak: m.streak, freezes: m.freezes, abilities: m.abilities, solved: m.solved || 0, quests: m.quests || 0 });
+    var snap = PG.snapshot(tree.cat, tree.prog), m = tree.meta, st = GM.carry(m, today());
+    return SC.encode({ day: today(), done: snap.done, fresh: snap.fresh, xp: m.xp, streak: st.streak, freezes: st.freezes, abilities: m.abilities, solved: m.solved || 0, quests: m.quests || 0 });
   }
   function loadCode(text) {
     var res = SC.decode(text);
@@ -34805,11 +34882,12 @@ StepCheckBoot.add("app.js", (function () {
     progSendMany(sn.done.map(function (id) { return { type: 'restore', id: id, doneOn: sn.fresh[id] || sn.day, freshOn: sn.fresh[id] || sn.day }; }));
     var m = tree.meta;
     m.xp = Math.max(m.xp, sn.xp);
-    m.freezes = Math.max(m.freezes, sn.freezes);
+    var maxF = window.StepCheckTreeConfig.game.streak.maxFreezes;
+    m.freezes = Math.min(maxF, Math.max(m.freezes, sn.freezes));
     if ((sn.solved || 0) > (m.solved || 0)) { m.solved = sn.solved; m.helped = 0; }
     m.quests = Math.max(m.quests || 0, sn.quests || 0);
     sn.abilities.forEach(function (a) { if (m.abilities.indexOf(a) < 0) m.abilities.push(a); });
-    if (sn.streak > m.streak) { m.streak = sn.streak; m.streakDay = sn.day; }
+    if (sn.streak > m.streak) { m.streak = sn.streak; m.streakDay = sn.day > today() ? today() : sn.day; }
     if (gameReady()) gameAbilities();
     tree.saveNote = { key: sn.done.length === 1 ? 'save-loaded-one' : 'save-loaded', n: sn.done.length };
     tree.startHere = []; tree.codeLoaded = true;
@@ -37303,6 +37381,7 @@ StepCheckBoot.add("app.js", (function () {
   function ownReadPhoto() {
     var O = ownState(), Ph = O.photo;
     if (!Ph.file || Ph.busy || !AI.images()) return;
+    if (photoTooBig(Ph.file)) { Ph.status = { text: photoSizeText() }; Ph.isError = true; ownRedraw('own-photo-read'); return; }
     Ph.busy = true; Ph.ctl = new AbortController(); Ph.status = { key: 'own-photo-reading' }; Ph.isError = false;
     ownRedraw('own-photo-stop');
     AI.json(ownPhotoPrompt(), { task: 'transcribe', images: Ph.file, modelTier: 'default', signal: Ph.ctl.signal }).then(function (res) {
@@ -38628,11 +38707,27 @@ StepCheckBoot.add("app.js", (function () {
     rgRender();
   }
 
+  function noMath() {
+    var page = document.querySelector('.page'), words, kids, off, box, i;
+    lang = startLang();
+    words = (T && (T[lang] || T.en)) || {};
+    document.documentElement.lang = T ? lang : 'en';
+    if (!page) return;
+    off = page.querySelectorAll('.masthead h1 [data-i18n]');
+    for (i = 0; i < off.length; i++) if (words[off[i].getAttribute('data-i18n')]) off[i].textContent = words[off[i].getAttribute('data-i18n')];
+    kids = page.children;
+    for (i = 0; i < kids.length; i++) if (!/(^|\s)masthead(\s|$)/.test(kids[i].className || '')) kids[i].hidden = true;
+    off = page.querySelectorAll('.masthead__top, .masthead .lede');
+    for (i = 0; i < off.length; i++) off[i].hidden = true;
+    box = h('section', { 'class': 'panel boot-msg', id: 'no-math', role: 'alert', lang: T ? lang : 'en' },
+      h('p', { text: words['no-math'] || 'The math checker didn’t load. Check your internet connection and reload the page.' }),
+      h('button', { type: 'button', 'class': 'btn btn--primary', text: words['no-math-reload'] || 'Load the page again', onclick: function () { window.location.reload(); } }));
+    page.appendChild(box);
+  }
+
   function boot() {
-    if (!window.math || !S || !D || !T) {
-      $('feedback-body').textContent = T ? t('no-math') : 'The math checker didn’t load. Check your internet connection and reload the page.';
-      return;
-    }
+    if (!window.math || !S || !D || !T) { noMath(); return; }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-boot-wait]'), function (el) { el.disabled = false; el.removeAttribute('data-boot-wait'); });
     try { state.teacher = window.localStorage.getItem('stepcheck-teacher') === '1'; } catch (e) { state.teacher = false; }
     $('teacher-toggle').checked = state.teacher;
     $('teacher-toggle').addEventListener('change', function () {
@@ -38677,7 +38772,8 @@ StepCheckBoot.add("app.js", (function () {
     runCheck({ auto: true });
 
     renderAiPill();
-    AI.init().then(function () { renderAiPill(); setupPhoto(); renderFeedback(); renderTeacher(); });
+    var aiShow = function () { renderAiPill(); setupPhoto(); renderFeedback(); renderTeacher(); };
+    AI.init(aiShow).then(aiShow);
     initClasses();
     openTreeLink();
   }

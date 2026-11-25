@@ -67,7 +67,17 @@ function createClassStore(opts) {
       for (const code of Object.keys(saved.classes)) {
         const c = saved.classes[code];
         const ok = CODE_RE.test(code) && c && typeof c.keyHash === 'string' && typeof c.made === 'string' && c.days && typeof c.days === 'object';
-        if (ok) data.classes[code] = c;
+        if (ok) {
+          // a day whose three count maps are not plain objects of numbers is dropped (a damaged or hand-edited file)
+          const isCounts = (m) => m && typeof m === 'object' && !Array.isArray(m) && Object.keys(m).every((k) => typeof m[k] === 'number' && isFinite(m[k]));
+          let dropped = 0;
+          for (const d of Object.keys(c.days)) {
+            const day = c.days[d];
+            if (!(day && isCounts(day.finished) && isCounts(day.unfinished) && isCounts(day.mistakes))) { delete c.days[d]; dropped++; }
+          }
+          if (dropped) log({ classes: 'data file had ' + dropped + ' damaged day(s); they were dropped' });
+          data.classes[code] = c;
+        }
       }
     } else log({ classes: 'data file is not in the expected format; starting with no classes' });
   } catch (e) {
@@ -165,6 +175,7 @@ function createClassStore(opts) {
       if (!c) return false;
       const today = dayString(now());
       const day = c.days[today] || (c.days[today] = { finished: {}, unfinished: {}, mistakes: {} });
+      for (const k of ['finished', 'unfinished', 'mistakes']) if (!day[k] || typeof day[k] !== 'object') day[k] = {};
       if (ev.was !== 'unfinished') {
         day[ev.outcome][ev.problem] = (day[ev.outcome][ev.problem] || 0) + 1;
       } else if (ev.outcome === 'finished') {

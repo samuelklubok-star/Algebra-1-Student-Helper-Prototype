@@ -57,9 +57,9 @@ const MOCK = `
     calls.push({ kind, task: opts.task, modelTier: opts.modelTier, images: !!opts.images, input });
     await wait(window.__aiDelay || 400);   // a test can make the coach slow (the rapid-hints clock check)
     if (opts.signal && opts.signal.aborted) throw { code: 'cancelled', message: 'stopped' };
-    if (window.__failNext) { window.__failNext = false; throw { code: 'rate_limited', message: 'slow down' }; }
+    if (window.__failNext) { const code = typeof window.__failNext === 'string' ? window.__failNext : 'rate_limited'; window.__failNext = false; throw { code, message: 'slow down' }; }
     switch (kind) {
-      case 'transcribe': return { problem: null, lines: ['2x + 3 = 14', '2x = 11', 'x = 5.5'], unclear: [1] };
+      case 'transcribe': return window.__transcribeReply || { problem: null, lines: ['2x + 3 = 14', '2x = 11', 'x = 5.5'], unclear: [1] };
       case 'problem': return window.__problemReply || { problem: 'Solve 3x + 5x + 4 = 20', sure: true };
       case 'hint1': return { misconception: 'distribute-partial', message: 'In line 1, the 2 is outside the parentheses. Which terms inside should it multiply?' };
       case 'hint2': return window.__hint2 ? { misconception: 'sign-slip', message: window.__hint2 } : { misconception: 'distribute-partial', message: 'Look at the 3 in line 1. So x = 4.' };
@@ -9654,6 +9654,308 @@ async function fixes2026Teachers(browser) {
 
 // errors: one block per fix of the "errors" group (E2E_ONLY=fixes-errors runs it alone)
 async function fixes2026Errors(browser) {
+  // 7-1: the photo of the work, its status and Undo go with the work (Clear, another problem)
+  {
+    const { page, ctx, errors } = await newPage(browser, { mock: true });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+    const photoState = () => page.evaluate(() => ({
+      thumb: !document.getElementById('photo-thumb').hidden, undo: !document.getElementById('btn-undo').hidden,
+      read: !document.getElementById('btn-read').disabled, status: document.getElementById('photo-status').textContent,
+      src: document.getElementById('photo-thumb').getAttribute('src') || '' }));
+    const readPhoto = async () => {
+      await page.setInputFiles('#photo-input', { name: 'work.png', mimeType: 'image/png', buffer: png });
+      await page.click('#btn-read');
+      await page.waitForSelector('text=Check that each line matches your paper');
+    };
+    await page.fill('#line-0', 'Jordan 2x = 11');
+    await readPhoto();
+    let st = await photoState();
+    ok('fixes-errors 7-1: photo and Undo shown after the read', st.thumb && st.undo, JSON.stringify(st));
+    await page.click('#btn-undo');
+    ok('fixes-errors 7-1: Undo on the same problem still brings the typed lines back', (await page.inputValue('#line-0')) === 'Jordan 2x = 11');
+    await readPhoto();
+    await page.click('#btn-clear');
+    st = await photoState();
+    ok('fixes-errors 7-1: Clear drops the photo, its status and Undo', !st.thumb && !st.undo && !st.read && !st.src && /practice work only/.test(st.status), JSON.stringify(st));
+    await readPhoto();
+    await page.click('.problem-btn[data-id="lin-2"]');
+    st = await photoState();
+    ok('fixes-errors 7-1: another problem drops the photo and Undo', !st.thumb && !st.undo && !st.read && /practice work only/.test(st.status), JSON.stringify(st));
+    const lines = await page.evaluate(() => Array.from(document.querySelectorAll('[id^="line-"]')).map((el) => el.value));
+    ok('fixes-errors 7-1: the new problem gets none of the photo\'s lines', lines.join('') === '', JSON.stringify(lines));
+    // "My own problem": a photo of the problem and the work, then "Yes, use this problem": the lines, the photo and its
+    // "check each line" status stay (the student checks the lines against it); Undo goes (it belonged to the sheet before)
+    await page.click('#tab-custom');
+    await page.evaluate(() => { window.__transcribeReply = { problem: 'Solve 2x + 3 = 14', lines: ['2x + 3 = 14', '2x = 11', 'x = 5.5'], unclear: [1] }; });
+    await readPhoto();
+    await page.click('#own-use');
+    st = await photoState();
+    const ownLines = await page.evaluate(() => Array.from(document.querySelectorAll('#lines .line-input')).map((el) => el.value));
+    ok('fixes-errors 7-1: "Yes, use this problem" after a photo of the work keeps its lines', ownLines.join('|') === '2x + 3 = 14|2x = 11|x = 5.5', JSON.stringify(ownLines));
+    ok('fixes-errors 7-1: "Yes, use this problem" after a photo of the work keeps the photo and its "check each line" status', st.thumb && st.src && /Check that each line matches your paper/.test(st.status), JSON.stringify(st));
+    ok('fixes-errors 7-1: "Yes, use this problem" takes Undo away (it would bring back the sheet from before the problem)', !st.undo, JSON.stringify(st));
+    await page.evaluate(() => { delete window.__transcribeReply; });
+    ok('fixes-errors 7-1: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 8-1: a slow AI coach: the thinking row has its Stop button from the start, for a hint and for an example
+  {
+    const { page, ctx, errors } = await newPage(browser, { mock: true });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    await page.click('#btn-check');
+    await page.evaluate(() => { window.__aiDelay = 4000; });
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+    await page.waitForSelector('#feedback-body .thinking');
+    ok('fixes-errors 8-1: Stop shown with the thinking row of hint 1', !!(await page.$('#feedback-body [data-fk="pm-stop"]')));
+    await page.click('#feedback-body [data-fk="pm-stop"]');
+    await page.waitForSelector('text=Hint 1', { timeout: 8000 });
+    ok('fixes-errors 8-1: Stop gives the built-in hint', (await text(page, '#feedback-body')).includes('Built-in hint'));
+    await page.evaluate(() => { window.__aiDelay = 300; });
+    await page.click('text=I’m still stuck');
+    await page.waitForSelector('text=Hint 2');
+    await page.evaluate(() => { window.__aiDelay = 4000; });
+    await page.click('text=Show me a similar example');
+    await page.waitForSelector('#feedback-body .thinking');
+    ok('fixes-errors 8-1: Stop shown with the thinking row of the example', !!(await page.$('#feedback-body [data-fk="pm-stop"]')));
+    await page.evaluate(() => { window.__aiDelay = 300; });
+    await page.waitForSelector('text=Hint 3', { timeout: 15000 });
+    ok('fixes-errors 8-1: no Stop once the example is in', !(await page.$('#feedback-body [data-fk="pm-stop"]')));
+    ok('fixes-errors 8-1: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 8-2: a photo over the coach's limit is never sent; the student hears the real limit (5 MB from the server, 20 MB
+  // from the Artifact host), not "try again"
+  {
+    const big = (mb) => ({ name: 'work.jpg', mimeType: 'image/jpeg', buffer: Buffer.alloc(Math.round(mb * 1024 * 1024), 1) });
+    const { page, ctx, errors } = await newPage(browser, { mock: true });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    await page.setInputFiles('#photo-input', big(21));
+    await page.click('#btn-read');
+    const st = await text(page, '#photo-status');
+    const calls = await page.evaluate(() => window.__calls.filter((c) => c.kind === 'transcribe').length);
+    ok('fixes-errors 8-2: Artifact, a 21 MB photo: the 20 MB limit at once, nothing sent', /under 20 MB/.test(st) && calls === 0, st + ' / ' + calls);
+    await page.click('#tab-custom');
+    await page.waitForSelector('#own-photo');
+    await page.setInputFiles('#own-photo-input', big(21));
+    await page.click('#own-photo-read');
+    const own = await text(page, '#own-photo-status');
+    const calls2 = await page.evaluate(() => window.__calls.filter((c) => c.kind === 'problem').length);
+    ok('fixes-errors 8-2: Artifact, "My own problem", a 21 MB photo: the same, nothing sent', /under 20 MB/.test(own) && calls2 === 0, own + ' / ' + calls2);
+    ok('fixes-errors 8-2: Artifact: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+    const os = require('os');
+    const { createServer } = require('../server/index.js');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-photo-'));
+    const stub = { messages: { create: async () => { throw new Error('not called'); } } };
+    const server = createServer({ client: stub, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'), classes: false });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const S1 = await serverPage(browser, 'http://127.0.0.1:' + server.address().port + '/');
+    const sp = S1.page;
+    await sp.waitForFunction(() => !document.getElementById('photo').hidden);
+    const coach = [];
+    sp.on('request', (r) => { if (/\/api\/coach/.test(r.url())) coach.push(r.url()); });
+    for (const mb of [5.2, 6.1, 12]) {
+      await sp.setInputFiles('#photo-input', big(mb));
+      await sp.click('#btn-read');
+      const msg = await text(sp, '#photo-status');
+      ok('fixes-errors 8-2: server, a ' + mb + ' MB photo: "under 5 MB", marked as a note, nothing sent', /under 5 MB/.test(msg) && !/Try again/.test(msg) && coach.length === 0 &&
+        await sp.$eval('#photo-status', (el) => el.classList.contains('is-error')), msg + ' / ' + coach.length);
+    }
+    ok('fixes-errors 8-2: server: no page errors', S1.errors.length === 0, S1.errors.join(' | '));
+    await S1.ctx.close();
+    await new Promise((r) => server.close(r));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  // 8-3: math.js does not load: the page says so at the top, in the page's language, with a way to load it again, and
+  // leaves no dead button on screen
+  {
+    const STR = require('../src/strings.js');
+    for (const c of [{ name: 'Spanish (?lang=es), phone, aborted', query: '?lang=es', lang: 'es', viewport: { width: 360, height: 740 }, how: (r) => r.abort() },
+      { name: 'English, a 500', query: '', lang: 'en', viewport: { width: 1280, height: 900 }, how: (r) => r.fulfill({ status: 500, body: 'no' }) }]) {
+      const ctx = await browser.newContext({ viewport: c.viewport });
+      const page = await ctx.newPage();
+      page.setDefaultTimeout(15000);
+      const errors = [];
+      page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+      await page.route('https://artifact.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: page_html }));
+      await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', c.how);
+      await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+      await page.addInitScript(NO_SPEECH);
+      await page.goto('https://artifact.test/' + c.query, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => window.StepCheckBoot && window.StepCheckBoot.ready);
+      const f = await page.evaluate(() => {
+        const vis = (q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+        const msg = document.getElementById('no-math'), btn = msg && msg.querySelector('button');
+        const shown = Array.from(document.querySelectorAll('button, [role="tab"], input')).filter((e) => e.getClientRects().length > 0).map((e) => e.id || e.textContent.trim());
+        return { msg: msg ? msg.querySelector('p').textContent : null, role: msg && msg.getAttribute('role'), lang: msg && msg.getAttribute('lang'), html: document.documentElement.lang,
+          top: msg ? msg.getBoundingClientRect().bottom : 9999, h: window.innerHeight, btn: btn ? btn.textContent : null, shown: shown,
+          check: vis('#btn-check'), tabs: vis('#view-tab-tree'), pill: vis('#ai-pill'), lede: vis('.masthead .lede'), pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
+      });
+      ok('fixes-errors 8-3: math.js missing, ' + c.name + ': the message in the page\'s language, an alert at the top of the first screen', f.msg === STR[c.lang]['no-math'] && f.role === 'alert' && f.lang === c.lang && f.html === c.lang && f.top < f.h, JSON.stringify(f));
+      ok('fixes-errors 8-3: math.js missing, ' + c.name + ': no dead button on screen (no Check, tabs, language switch or AI pill); one button loads the page again', !f.check && !f.tabs && !f.pill && !f.lede &&
+        f.btn === STR[c.lang]['no-math-reload'] && f.shown.length === 1 && f.pageW <= f.winW, JSON.stringify(f));
+      let navs = 0;
+      page.on('framenavigated', (fr) => { if (fr === page.mainFrame()) navs++; });
+      await page.click('#no-math button');
+      await page.waitForTimeout(300);
+      ok('fixes-errors 8-3: math.js missing, ' + c.name + ': the button loads the page again', navs >= 1, String(navs));
+      ok('fixes-errors 8-3: math.js missing, ' + c.name + ': no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+  // 8-4: a photo read as more than 30 lines: the sheet keeps 30 and the status says so, with the number, in both languages
+  {
+    const STR = require('../src/strings.js');
+    for (const lg of ['en', 'es']) {
+      const { page, ctx, errors } = await newPage(browser, { mock: true, query: lg === 'es' ? '?lang=es' : '' });
+      await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+      const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+      const read = async (n) => {
+        await page.evaluate((k) => { window.__transcribeReply = { problem: null, lines: Array.from({ length: k }, (_, i) => 'x = ' + i), unclear: [] }; }, n);
+        await page.setInputFiles('#photo-input', { name: 'work.png', mimeType: 'image/png', buffer: png });
+        await page.click('#btn-read');
+        await page.waitForFunction(() => !document.getElementById('btn-undo').hidden);
+        return page.evaluate(() => ({ status: document.getElementById('photo-status').textContent, rows: document.querySelectorAll('#lines input, #lines textarea').length }));
+      };
+      const cut = await read(50);
+      ok('fixes-errors 8-4 (' + lg + '): 50 lines read: 30 kept and the status says only the first 30 were kept', cut.rows === 30 && cut.status === (STR[lg]['photo-cut'] || '@@').replace('{n}', '30'), JSON.stringify(cut));
+      await page.click('#btn-clear');
+      const all = await read(30);
+      ok('fixes-errors 8-4 (' + lg + '): 30 lines read: all kept, the usual status', all.rows === 30 && all.status === STR[lg]['photo-check'], JSON.stringify(all));
+      ok('fixes-errors 8-4 (' + lg + '): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+  // 8-5: while the page loads, its buttons are off and the Feedback box says "Loading…"; once the app runs they work
+  {
+    const STR = require('../src/strings.js');
+    for (const lg of ['en', 'es']) {
+      const ctx = await browser.newContext({ viewport: { width: 360, height: 740 } });
+      const page = await ctx.newPage();
+      page.setDefaultTimeout(15000);
+      const errors = [];
+      page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+      let go;
+      const gate = new Promise((r) => { go = r; });
+      await page.route('https://artifact.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: page_html }));
+      await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', async (r) => { await gate; r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(MATHJS) }); });
+      await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+      await page.addInitScript(NO_SPEECH);
+      await page.goto('https://artifact.test/' + (lg === 'es' ? '?lang=es' : ''), { waitUntil: 'commit' });
+      await page.waitForSelector('#btn-check', { state: 'attached' });
+      await page.waitForTimeout(500);
+      const ids = ['lang-toggle', 'view-tab-practice', 'view-tab-tree', 'btn-sample', 'btn-clear', 'btn-add', 'btn-check', 'btn-next', 'btn-example', 'teacher-toggle'];
+      const look = () => page.evaluate((list) => ({ on: list.filter((id) => { const e = document.getElementById(id); return e && !e.disabled; }), fb: document.getElementById('feedback-body').textContent, ready: !!(window.StepCheckBoot && window.StepCheckBoot.ready) }), ids);
+      const before = await look();
+      ok('fixes-errors 8-5 (' + lg + '): while the page loads every button of the frame is off and Feedback says it is loading', !before.ready && before.on.length === 0 && before.fb === STR[lg]['boot-wait'], JSON.stringify(before));
+      go();
+      await page.waitForSelector('#row-0');
+      const after = await look();
+      ok('fixes-errors 8-5 (' + lg + '): once the app runs every one of them works and "Loading" is gone', after.ready && after.on.length === ids.length && after.fb !== STR[lg]['boot-wait'], JSON.stringify(after));
+      await page.click('#btn-check');
+      ok('fixes-errors 8-5 (' + lg + '): Check answers', (await text(page, '#feedback-body')).trim().length > 0);
+      ok('fixes-errors 8-5 (' + lg + '): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+  // 14a-3: Undo after a photo read on the opening sample brings the sample back as the sample (its note, its status)
+  {
+    const STR = require('../src/strings.js');
+    const { page, ctx, errors } = await newPage(browser, { mock: true });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+    const before = await page.evaluate(() => ({ note: !document.getElementById('example-note').hidden, line: document.getElementById('line-0').value }));
+    ok('fixes-errors 14a-3: the opening sample shows its note', before.note, JSON.stringify(before));
+    await page.setInputFiles('#photo-input', { name: 'work.png', mimeType: 'image/png', buffer: png });
+    await page.click('#btn-read');
+    await page.waitForSelector('text=Check that each line matches your paper');
+    await page.click('#btn-undo');
+    const after = await page.evaluate(() => ({ note: !document.getElementById('example-note').hidden, line: document.getElementById('line-0').value,
+      status: document.getElementById('photo-status').textContent }));
+    ok('fixes-errors 14a-3: after Undo the sample is back with its "Sample work" note', after.note && after.line === before.line, JSON.stringify(after));
+    ok('fixes-errors 14a-3: the status says the sample work is back, not typed lines', after.status === STR.en['photo-back-sample'], JSON.stringify(after));
+    ok('fixes-errors 14a-3: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 14c-1: a lapsed streak loaded from an old save code is not brought back by the new save code
+  {
+    const SCODE = require('../src/savecode.js');
+    const { page, ctx, errors } = await newPage(browser, {});
+    const day = await page.evaluate(() => { const d = new Date(Date.now() - 21 * 86400000); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); });
+    const old = SCODE.encode({ day, done: ['found-integer-add-sub'], fresh: { 'found-integer-add-sub': day }, xp: 20, streak: 5, freezes: 0, abilities: [], solved: 2, quests: 0 });
+    await page.click('#view-tab-tree');
+    await page.fill('#save-input', old); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note');
+    const hud = await text(page, '#hud-streak');
+    const res = SCODE.decode(await text(page, '#save-code'));
+    ok('fixes-errors 14c-1: a code made 3 weeks ago with a 5-day streak: the page shows 0 days', /^\D*0\b/.test(hud.trim()), hud);
+    ok('fixes-errors 14c-1: the new save code carries the streak as it stands (0), not 5', res.ok && res.snapshot.streak === 0 && res.snapshot.xp === 20, JSON.stringify(res.snapshot || res));
+    ok('fixes-errors 14c-1: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 8-7: a save code dated after today: no freeze days by the gap, never more than the rule's maximum
+  {
+    const SCODE = require('../src/savecode.js'), MAXF = require('../src/tree-config.js').game.streak.maxFreezes;
+    const { page, ctx, errors } = await newPage(browser, {});
+    const fut = SCODE.encode({ day: '2030-01-01', done: ['found-integer-add-sub'], fresh: { 'found-integer-add-sub': '2030-01-01' }, xp: 50, streak: 5, freezes: 7, abilities: [], solved: 3, quests: 1 });
+    await page.click('#view-tab-tree');
+    await page.fill('#save-input', fut); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note');
+    const fr = Number((await text(page, '#hud-freezes')).trim());
+    const res = SCODE.decode(await text(page, '#save-code'));
+    ok('fixes-errors 8-7: a code dated 2030 holding 7 freeze days: the page shows at most ' + MAXF, fr <= MAXF, String(fr));
+    ok('fixes-errors 8-7: its new save code carries the 5-day streak and at most ' + MAXF + ' freeze days', res.ok && res.snapshot.streak === 5 && res.snapshot.freezes <= MAXF, JSON.stringify(res.snapshot || res));
+    ok('fixes-errors 8-7: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 8-6: an AI error under a built-in hint says the built-in hint took its place, never "try again" (no button for it)
+  for (const lg of ['en', 'es']) {
+    const STR = require('../src/strings.js');
+    const { page, ctx, errors } = await newPage(browser, { mock: true, query: lg === 'es' ? '?lang=es' : '' });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    const cases = [['rate_limited', 'ai-rate-hint'], ['timeout', 'ai-timeout-hint'], ['server_error', 'ai-default-hint']];
+    for (const [code, key] of cases) {
+      await page.click('#btn-sample');
+      await page.evaluate((c) => { window.__failNext = c; }, code);
+      await page.click('#btn-check');
+      await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+      await page.waitForSelector('[data-fk="hint-1"]');
+      const notes = await page.$$eval('#feedback-body .field-note', (els) => els.map((el) => el.textContent));
+      ok('fixes-errors 8-6 (' + lg + ', ' + code + '): the note says a built-in hint took the coach\'s place', notes.includes(STR[lg][key]), JSON.stringify(notes));
+      ok('fixes-errors 8-6 (' + lg + ', ' + code + '): no "try again" under the hint', !notes.some((n) => /try again|otra vez|vuelve a intentarlo/i.test(n)), JSON.stringify(notes));
+    }
+    ok('fixes-errors 8-6 (' + lg + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 8-9: a host whose claude.use never settles, or throws: the pill stops waiting, a late answer still turns it on
+  {
+    const pill = (page) => page.evaluate(() => document.getElementById('ai-pill').dataset.state);
+    const HANG = '(() => { window.claude = { use: () => new Promise(() => {}) }; })();';
+    let { page, ctx, errors } = await newPage(browser, { init: HANG, clock: true });
+    ok('fixes-errors 8-9: a host that never answers: the pill waits at first', (await pill(page)) === 'pending');
+    await page.clock.runFor(11000);
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending', null, { timeout: 5000 }).catch(() => {});
+    ok('fixes-errors 8-9: after the wait the pill says built-in hints', (await pill(page)) === 'off', await text(page, '#ai-pill'));
+    ok('fixes-errors 8-9: no page errors (hang)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+    const LATE = '(() => { const use = window.claude.use; let go; const gate = new Promise((r) => { go = r; }); window.__go = go; window.claude = { use: (n) => gate.then(() => use(n)) }; })();';
+    ({ page, ctx, errors } = await newPage(browser, { mock: true, init: LATE, clock: true }));
+    await page.clock.runFor(11000);
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending', null, { timeout: 5000 }).catch(() => {});
+    ok('fixes-errors 8-9: a slow host: off after the wait', (await pill(page)) === 'off');
+    await page.evaluate(() => window.__go());
+    await page.clock.runFor(1000);
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on', null, { timeout: 5000 }).catch(() => {});
+    ok('fixes-errors 8-9: its late answer turns the coach on, photo box too', (await pill(page)) === 'on' && !(await page.evaluate(() => document.getElementById('photo').hidden)), await text(page, '#ai-pill'));
+    ok('fixes-errors 8-9: no page errors (late)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+    const THROW = '(() => { window.claude = { use: () => { throw new Error("host broke"); } }; })();';
+    ({ page, ctx, errors } = await newPage(browser, { init: THROW, query: '#map' }));
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending', null, { timeout: 5000 }).catch(() => {});
+    ok('fixes-errors 8-9: a host that throws: the pill says built-in hints at once', (await pill(page)) === 'off', await text(page, '#ai-pill'));
+    ok('fixes-errors 8-9: a host that throws: the #map link still opens the tree', !(await page.evaluate(() => document.getElementById('view-tree').hidden)));
+    ok('fixes-errors 8-9: no page errors (throw)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // students: one block per fix of the "students" group (E2E_ONLY=fixes-students runs it alone)
@@ -10411,7 +10713,7 @@ let browser;
     await page.click('#btn-check');
     await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
     await page.waitForSelector('text=Built-in hint');
-    ok('AI: rate limit falls back to a built-in hint', (await text(page, '#feedback-body')).includes('Wait a minute'));
+    ok('AI: rate limit falls back to a built-in hint', (await text(page, '#feedback-body')).includes('busy right now, so this is a built-in hint'));
     ok('AI: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }

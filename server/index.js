@@ -18,7 +18,7 @@
  *   DELETE /api/class/:code          delete the class and all its totals (same header)
  *
  * Privacy: nothing a student writes or uploads is stored or logged. Each request logs only its path
- * (with any class code replaced by :code), task, model, status and duration. Client IP addresses are held
+ * (with any class code replaced by :code, a path it doesn't know by "(unknown)"), task, model, status and duration. Client IP addresses are held
  * in memory for the rate limits and dropped when their window ends. Class totals are counts only; see
  * docs/privacy/privacy-review.md.
  *
@@ -94,9 +94,14 @@ function parseJsonReply(text) {
   } catch (e) { return null; }
 }
 
+// The task's settings, or null: only the tasks named in TASKS, never a key every object has ("constructor", "toString").
+function taskSpec(task) {
+  return typeof task === 'string' && Object.prototype.hasOwnProperty.call(TASKS, task) ? TASKS[task] : null;
+}
+
 function validate(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return 'bad_request';
-  const spec = TASKS[body.task];
+  const spec = taskSpec(body.task);
   if (!spec) return 'unknown_task';
   if (typeof body.prompt !== 'string' || !body.prompt.trim()) return 'bad_request';
   if (body.prompt.length > MAX_PROMPT_CHARS) return 'prompt_too_long';
@@ -189,7 +194,9 @@ function createServer(options) {
   const classes = o.classes ? createClassStore({ file: o.classes.file, now, log, max: o.classes.max }) : null;
   const allowCreate = classes && makeRateLimiter(o.classes.createLimit.max, o.classes.createLimit.windowMs, now);
   const allowClass = classes && makeRateLimiter(o.classes.eventLimit.max, o.classes.eventLimit.windowMs, now);
-  const clientIp = (req) => (o.trustProxy && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress || 'unknown';
+  // Behind a proxy (COACH_TRUST_PROXY=1) the client's address is the LAST X-Forwarded-For entry: the one our proxy set or
+  // appended. Entries before it come from the client and can be anything, so they never pick a rate-limit window.
+  const clientIp = (req) => (o.trustProxy && String(req.headers['x-forwarded-for'] || '').split(',').pop().trim()) || req.socket.remoteAddress || 'unknown';
   const bearer = (req) => { const m = /^Bearer\s+(\S+)$/i.exec(String(req.headers.authorization || '')); return m ? m[1] : ''; };
 
   // A page is sent gzipped (Node's own zlib) to a browser that says it reads gzip: about a third of the bytes, which is
@@ -201,7 +208,7 @@ function createServer(options) {
     return !!m && (m[1] === undefined || parseFloat(m[1]) > 0);
   });
   function servePage(req, res, file, headers, done) {
-    if (req.method !== 'GET' && req.method !== 'HEAD') { send(res, 405, { error: 'method_not_allowed' }); return; }
+    if (req.method !== 'GET' && req.method !== 'HEAD') { send(res, 405, { error: 'method_not_allowed' }); done(405); return; }
     fs.readFile(file, (err, html) => {
       if (err) { send(res, 500, { error: 'page_missing', hint: 'Run npm run build first.' }); done(500); return; }
       const head = Object.assign({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', vary: 'accept-encoding' }, headers);
@@ -220,7 +227,7 @@ function createServer(options) {
   // The class routes. Errors use the same { error: code } shape as the coach.
   async function classRoute(req, res, url, done) {
     const m = /^\/api\/class(?:\/([^/]+))?(\/totals)?$/.exec(url);
-    if (!m) { send(res, 404, { error: 'not_found' }); return; }
+    if (!m) { send(res, 404, { error: 'not_found' }); done(404, null, null, true); return; }
     const ip = clientIp(req);
     if (!m[1]) {                                             // POST /api/class: a new class
       if (req.method !== 'POST') { send(res, 405, { error: 'method_not_allowed' }); done(405); return; }
@@ -261,7 +268,7 @@ function createServer(options) {
   }
 
   async function coach(body) {
-    const spec = TASKS[body.task];
+    const spec = taskSpec(body.task);
     const model = o.models[spec.tier];
     const content = [];
     if (body.image) content.push({ type: 'image', source: { type: 'base64', media_type: body.image.mediaType, data: body.image.data } });
@@ -299,8 +306,29 @@ function createServer(options) {
     const url = (req.url || '/').split('?')[0];
     // Log the route, not the class code in it: the log should not become a record of a class's activity.
     const logPath = /^\/api\/class\/(?!event$)[^/]+/.test(url) ? url.replace(/^\/api\/class\/[^/]+/, '/api/class/:code') : url;
-    const done = (status, task, model) => log({ time: new Date(start).toISOString(), path: logPath, task: task || null, model: model || null, status, ms: now() - start });
+    // Every answer gets one line. A path the server doesn't know is logged as "(unknown)", never as the client typed it.
+    const done = (status, task, model, unknown) => log({ time: new Date(start).toISOString(), path: unknown ? '(unknown)' : logPath, task: task || null, model: model || null, status, ms: now() - start });
 
+    // Anything thrown in a route is one 500 and the usual log line (route and status, never the error's message,
+    // which could hold a student's words); an unhandled rejection here would end the server for every student.
+    try {
+      await route(req, res, url, done);
+    } catch (e) {
+      if (!res.headersSent) send(res, 500, { error: 'server_error' });
+      else res.destroy();
+      done(500);
+    }
+  });
+
+  async function route(req, res, url, done) {
+    // A browser says where a request comes from (Sec-Fetch-Site). A POST or DELETE that another site's page sends
+    // through a visitor's browser is refused: it would spend the coach's quota or change a class's totals. The page's
+    // own requests say same-origin; a request with no such header (curl, an older browser) goes on as before.
+    // Only the status is logged, never the other site's address.
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      const site = String(req.headers['sec-fetch-site'] || '').toLowerCase();
+      if (site === 'cross-site' || site === 'same-site') { send(res, 403, { error: 'forbidden' }); done(403); return; }
+    }
     if (url === '/' || url === '/index.html') { servePage(req, res, page, {}, done); return; }
     if (url === '/teacher' && classes) {
       // frame-ancestors keeps other sites from framing the delete button
@@ -309,18 +337,18 @@ function createServer(options) {
     }
 
     if (url === '/api/coach/status') {
-      if (req.method !== 'GET') { send(res, 405, { error: 'method_not_allowed' }); return; }
+      if (req.method !== 'GET') { send(res, 405, { error: 'method_not_allowed' }); done(405); return; }
       send(res, 200, { ok: true, configured: !!client, limits: { images: { mediaTypes: MEDIA_TYPES, maxBytes: MAX_IMAGE_BYTES } }, classes: classes ? { retentionDays: RETENTION_DAYS } : false });
-      return;
+      done(200); return;
     }
 
     if (url === '/api/class' || url.indexOf('/api/class/') === 0) {
-      if (!classes) { send(res, 404, { error: 'not_found' }); return; }
+      if (!classes) { send(res, 404, { error: 'not_found' }); done(404); return; }
       await classRoute(req, res, url, done);
       return;
     }
 
-    if (url !== '/api/coach') { send(res, 404, { error: 'not_found' }); return; }
+    if (url !== '/api/coach') { send(res, 404, { error: 'not_found' }); done(404, null, null, true); return; }
     if (req.method !== 'POST') { send(res, 405, { error: 'method_not_allowed' }); done(405); return; }
     if (!client) { send(res, 503, { error: 'not_configured' }); done(503); return; }
 
@@ -333,12 +361,12 @@ function createServer(options) {
       send(res, big ? 413 : 400, { error: big ? 'too_large' : 'bad_request' }); done(big ? 413 : 400); return;
     }
     const bad = validate(body);
-    if (bad) { send(res, bad === 'prompt_too_long' ? 413 : 400, { error: bad }); done(400, body && TASKS[body.task] ? body.task : null); return; }
+    if (bad) { const status = bad === 'prompt_too_long' ? 413 : 400; send(res, status, { error: bad }); done(status, body && taskSpec(body.task) ? body.task : null); return; }
 
     const out = await coach(body);
     send(res, out.status, out.body);
     done(out.status, body.task, out.model);
-  });
+  }
   server.classes = classes;
   server.on('close', () => { if (classes) classes.close(); });
   return server;
@@ -359,6 +387,9 @@ if (require.main === module) {
   });
   // Write any pending counts before the process stops.
   const stop = () => { if (server.classes) server.classes.close(); process.exit(0); };
+  // The last net: a rejection nothing caught is one line in the log, never the end of the server (no stack, no message:
+  // they could hold a student's words).
+  process.on('unhandledRejection', (e) => console.error('unhandled error: ' + ((e && e.name) || 'unknown') + ' (the server keeps running)'));
   process.on('SIGINT', stop);
   process.on('SIGTERM', stop);
 }
