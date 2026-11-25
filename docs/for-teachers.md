@@ -21,10 +21,12 @@ to keep, you write down on paper while the page is open, or the student writes d
 
 ## The first visit of a student
 
-- On the **Skill tree** tab a new student sees **Start the quick check-up**: about 5 minutes, one card per skill with
-  **I can do this**, **Not sure** and **New to me**. "I can do this" asks one typed question (at most 6 questions and
-  10 cards). It never says right or wrong to the student.
-- At the end the student sees "Your starting point: …" and a big **Start today's session** button.
+- A new student's way in is **Start today's session** (on both tabs): it begins on the next skill of the path.
+- The quick check-up is optional: **Check what I already know (optional)**, under the session on Practice and on the
+  **Skill tree** tab, about 5 minutes, one card per skill with **I can do this**, **Not sure** and **New to me**. "I can
+  do this" asks one typed question (at most 6 questions and 10 cards). It never says right or wrong to the student. A
+  student who skips it simply has no check-up row on the card.
+- At the end of the check-up the student sees "Your starting point: …" and a big **Start today's session** button.
 - Ask the student to press **Show your teacher** on that screen before they start (see "The card for you" below).
 
 ## During class

@@ -5328,8 +5328,8 @@
       var any = tree.cat.ids.some(function (id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; });
       el.appendChild(h('h3', { text: any ? t('diag-again-title') : t('diag-title') }));
       el.appendChild(h('p', { text: any ? t('diag-again-text') : t('diag-text', { minutes: Math.round(plan.maxQuestions * plan.secondsEach / 60) }) }));
-      // one primary start button on the tab ("Today's session"): the check-up's only while it is the way in
-      el.appendChild(h('button', { type: 'button', class: any || ssPrimaryNow() === 'session' ? 'btn btn--ghost' : 'btn btn--primary', id: 'diag-start', onclick: function () { diagStart(); } }, any ? t('diag-again') : t('diag-start')));
+      // the check-up is optional: always outlined ("Today's session" is the tab's one filled start button)
+      el.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'diag-start', onclick: function () { diagStart(); } }, any ? t('diag-again') : t('diag-start')));
       ssRenderTree();
       return;
     }
@@ -5511,18 +5511,21 @@
     el.setAttribute('aria-label', t('qc-aria'));
     el.classList.add('qc');
     ssRenderTree();   // "Today's session": its start button on this tab shows only while no check-up screen is open
-    var Gq = tree.qc, head = null, ssWay = ssPrimaryNow() === 'session';   // one primary start button on the tab
+    var Gq = tree.qc, head = null;
     if (!Gq || (Gq.finished && Gq.closed)) {
-      var any = tree.cat.ids.some(qcIsDone) || !!tree.qcTaken;
+      // the check-up is optional (the owner's choice, November 2026): its buttons here are always outlined, and
+      // "Today's session" is the tab's one filled start button (ssRenderTree, right after this card)
+      var any = !!tree.qcTaken;   // "again" only once the check-up was really taken this visit (a done skill alone is not that)
       el.appendChild(h('h3', { text: any ? t('qc-again-title') : t('qc-title') }));
-      // the minutes come from the config: the plan (the whole bank read by the engine) waits for Start (qcStart)
-      el.appendChild(h('p', { text: any ? t('qc-again-text') : t('qc-intro', { minutes: QK.minutesFor(null) }) }));
+      el.appendChild(h('p', { text: any ? t('qc-again-text') : t('qc-intro') }));
       var paused = qcResumable();
       if (paused) el.appendChild(h('p', { text: t('qc-stopped') }));
       var row0 = h('div', { class: 'qc-done-acts' });
-      if (paused) row0.appendChild(qcBtn('qc-resume', ssWay ? 'btn--ghost' : 'btn--primary', 'next', t('qc-keep-going'), function () { qcResume(paused); }));
-      row0.appendChild(h('button', { type: 'button', class: any || paused || ssWay ? 'btn btn--ghost qc-btn' : 'btn btn--primary qc-btn', id: 'qc-start', onclick: function () { tree.qcPaused = qcResumable(); qcStart(null); } }, any ? t('qc-again') : t('qc-start')));
+      if (paused) row0.appendChild(qcBtn('qc-resume', 'btn--ghost', 'next', t('qc-keep-going'), function () { qcResume(paused); }));
+      row0.appendChild(h('button', { type: 'button', class: 'btn btn--ghost qc-btn', id: 'qc-start', 'aria-describedby': any ? null : 'qc-start-note', onclick: function () { tree.qcPaused = qcResumable(); qcStart(null); } }, any ? t('qc-again') : t('qc-start')));
       el.appendChild(row0);
+      // the minutes come from the config: the plan (the whole bank read by the engine) waits for Start (qcStart)
+      if (!any) el.appendChild(h('p', { class: 'field-note qc-optional-note', id: 'qc-start-note', text: t('qc-optional-note', { minutes: QK.minutesFor(null) }) }));
       return;
     }
     if (Gq.region) el.appendChild(h('p', { class: 'eyebrow qc-region', text: t('qc-region-title', { region: branchName(Gq.region) }) }));
@@ -7494,9 +7497,10 @@
   // practice problems with one problem of an already-done related skill mixed in, "One more on your own", and a closing
   // screen. StepCheckSession (src/session.js; every number is the `session` section of src/steps-config.js) makes the
   // plan and runs the flow; this section shows it and carries out its effects. The math engine decides everything.
-  //  - One way in (Reviewer 2): each tab has ONE primary start button (ssWay). With no done skill and no save code it
-  //    is the check-up's; once the check-up is done or stopped (or skills are done, or a code is loaded) it is "Start
-  //    today's session". The quest box and "Next on your path" get a plain button that opens the session (renderGame),
+  //  - One way in (Reviewer 2): each tab has ONE primary start button (ssWay): "Start today's session", for a new student
+  //    too (the owner's choice, November 2026: the quick check-up is optional). The check-up is an outlined button of its
+  //    own, on both tabs and at any time (ssOptRender under this box; the tree tab's check-up card), never the way in.
+  //    The quest box and "Next on your path" get a plain button that opens the session (renderGame),
   //    and the session is today's quest: the quest is done when the session ends or by its old rule, whichever comes first.
   //  - The target skill: the check-up's first starting-point skill that is not done, else the next skill on the path.
   //  - The steps, each only when it will really happen, named on a progress line (no timer, no minutes): Review (the
@@ -7603,7 +7607,7 @@
       hasAttempts: full ? SS.hasAttempts(tree.prog.skills[target]) : true, reviewDue: full ? qs.length : 0, example: full ? !!ssExampleFor(target, null, []) : true,
       seed: SSN.seed + '|' + SSN.past.length });
   }
-  // the ONE primary start button of each tab: { way: 'checkup' | 'session' | null, target, full }
+  // the ONE primary start button of each tab: { way: 'session' | null, target, full } (the check-up is never the way in)
   function ssWay() {
     if (!ssReady()) return { way: null, target: null, full: false };
     if (SSN.st) return { way: 'session', target: SSN.st.plan.target, full: SSN.st.plan.kind === 'full' };
@@ -7654,10 +7658,13 @@
     if (ssReviewCard('practice', false)) reviewOfferOnPractice(false);   // the stand-alone "Quick review" card, at the top of Practice
     ssFocus('ss-note');
   }
+  // the optional check-up's button on the Practice tab: back to an open check-up (or its done screen), "Keep going" on
+  // one stopped for now, else a new one
   function ssGoCheckup() {
     showView('tree');
-    if (qcMode() === 'full' || !QK) { if (!tree.diag || tree.diag.finished) diagStart(); else renderDiag(true); }
-    else if (qcRunning()) renderQuick(true);
+    if (qcMode() === 'full' || !QK) { if (!tree.diag || (tree.diag.finished && tree.diag.closed)) diagStart(); else renderDiag(true); }
+    else if (tree.qc && !(tree.qc.finished && tree.qc.closed)) renderQuick(true);
+    else if (qcResumable()) qcResume(qcResumable());
     else qcStart(null);
     var box = $('tree-diag');
     if (box && box.scrollIntoView) box.scrollIntoView({ block: 'nearest' });
@@ -7846,10 +7853,10 @@
     if ($('pick-panel')) $('pick-panel').hidden = on || rgOn();   // the session has the tab: the picker comes back with "Stop for now" (a "Regents practice" set takes its place too: rgRender)
     box.hidden = !W.way;
     box.setAttribute('data-mode', on ? 'run' : W.way || 'none');
-    box.setAttribute('aria-label', t(W.way === 'checkup' ? (qcMode() === 'full' || !QK ? 'diag-aria' : 'qc-aria') : 'ss-aria'));
+    box.setAttribute('aria-label', t('ss-aria'));
     if (on) ssHeadRun(head, v);
-    else if (W.way === 'checkup') ssHeadCheckup(head);
     else if (W.way === 'session') ssHeadEntry(head, v, W);
+    ssOptRender(on);
     ssStage(stage, v, on, redraw === true);
     ssRenderSure(v);
     if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
@@ -7867,10 +7874,37 @@
     if (SSN.photoHid && !coach) setupPhoto();
     SSN.photoHid = coach;
   }
-  function ssHeadCheckup(head) {
-    var full = qcMode() === 'full' || !QK, running = full ? !!(tree.diag && !tree.diag.finished) : qcRunning();
-    head.appendChild(h('h2', { class: 'ss-title', id: 'ss-title', tabindex: '-1', text: t(full ? 'diag-title' : 'qc-title') }));
-    head.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-checkup', 'btn--primary', t(running ? 'qc-keep-going' : full ? 'diag-start' : 'qc-start'), ssGoCheckup, 'next')));
+  // The optional check-up on the Practice tab (the owner's choice, November 2026): one outlined button right under the
+  // session's box, "Check what I already know (optional)" with "About {minutes} minutes. Skip it if you like." under it;
+  // "Run the quick check-up again" only once the check-up was taken this visit (a skill done by practice or a save code
+  // is not that: she still sees the first offer); "Back to the quick check-up" while
+  // one is open or stopped for now. Never filled (it is outside #ss-box, so checkLook never fills it), and away while a
+  // session has the tab.
+  function ssOptCheckup() {
+    var full = qcMode() === 'full' || !QK;
+    if (full ? !diagReady() : !qcReady()) return null;
+    var open = full ? !!(tree.diag && !(tree.diag.finished && tree.diag.closed)) : !!(tree.qc && !(tree.qc.finished && tree.qc.closed));
+    var back = open || (!full && !!qcResumable());
+    var any = full ? tree.cat.ids.some(function (id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }) : !!tree.qcTaken;
+    var minutes = full ? Math.round(DG.config.maxQuestions * DG.config.secondsEach / 60) : QK.minutesFor(null);
+    return { full: full, back: back, any: any, minutes: minutes };
+  }
+  function ssOptRender(on) {
+    var el = $('ss-opt');
+    if (!el) return;
+    var a = document.activeElement, keep = a && a.id && el.contains(a) ? a.id : null;
+    clear(el);
+    var O = on ? null : ssOptCheckup();
+    el.hidden = !O;
+    if (!O) return;
+    var words = O.back ? t(O.full ? 'diag-optional-back' : 'qc-optional-back') : O.any ? t(O.full ? 'diag-again' : 'qc-again') : t(O.full ? 'diag-start' : 'qc-start');
+    var b = ssBtn('ss-checkup', 'btn--ghost', words, ssGoCheckup);
+    el.appendChild(h('div', { class: 'ss-acts' }, b));
+    if (!O.back && !O.any) {
+      b.setAttribute('aria-describedby', 'ss-checkup-note');
+      el.appendChild(h('p', { class: 'field-note ss-opt__note', id: 'ss-checkup-note', text: t('qc-optional-note', { minutes: O.minutes }) }));
+    }
+    if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
   }
   function ssHeadEntry(head, v, W) {
     head.appendChild(h('h2', { class: 'ss-title', id: 'ss-title', tabindex: '-1', text: t('ss-aria') }));
@@ -8033,7 +8067,7 @@
     var tg = open ? $('ho-card-ss') && $('ho-card-ss').querySelector('.ho-card__title') : $('ss-teacher');
     if (tg) tg.focus();
   }
-  // the world map's one start button, once the check-up is done or stopped (never beside an open check-up screen)
+  // the world map's one start button, for a new student too (never beside an open check-up screen)
   function ssRenderTree() {
     var el = $('ss-tree');
     if (!el) return;
@@ -10365,14 +10399,14 @@
   // The "one way in" rule (docs/design-system.md, Buttons): a tab never shows two filled (primary) buttons at once.
   // Practice: until the student starts on the work (a key or a tap in the problem picker, on the sheet, in the feedback
   // box or in a Regents set, outside a running session: state.workStarted, for this visit, in memory only), the start
-  // button of "Today's session" or the check-up at the top of the tab is the filled one and "Check my work" is outlined; once the work has begun, that start button is
+  // button of "Today's session" at the top of the tab is the filled one (the optional check-up's is always outlined) and "Check my work" is outlined; once the work has begun, that start button is
   // outlined (the same words, the same place, the same job) and Check is the filled one, except while another step on the
   // tab shows a filled button of its own (the warm-up, a picture helper, Find / Which / Like terms, a running session
   // step, the "Quick review" card, Regents practice): then that step's button is the one filled button, and the start
   // button and Check are outlined until that step is over.
   // Skill tree: while the drawer shows a filled button ("Practice this skill", "Unlock with a quick check"), the tab's
   // other filled buttons (the start button, "Practice this skill" under the path) are outlined until the drawer closes.
-  var lookBusy = false, LOOK_START = ['ss-checkup', 'ss-start', 'ss-keep-going'];
+  var lookBusy = false, LOOK_START = ['ss-start', 'ss-keep-going'];   // (the optional check-up's button is never filled)
   function setFilled(b, on) {
     if (b.classList.contains('btn--primary') === on) return;
     b.classList.toggle('btn--primary', on);

@@ -36,9 +36,12 @@
 
   <div class="view" id="view-practice" role="tabpanel" aria-labelledby="view-tab-practice">
 
-  <!-- "Today's session" (src/app.js, the session section): the ONE start button of this tab (the check-up for a new
-       student, then "Start today's session"), and, while a session runs, its progress line and its step -->
+  <!-- "Today's session" (src/app.js, the session section): the ONE start button of this tab ("Start today's session",
+       for a new student too), and, while a session runs, its progress line and its step -->
   <section class="ss" id="ss-box" aria-label="Today's session" data-i18n-aria="ss-aria" hidden></section>
+
+  <!-- the optional quick check-up: one outlined button and its note (ssOptRender); away while a session has the tab -->
+  <div class="ss-opt" id="ss-opt" hidden></div>
 
   <!-- the "Quick review" card's place at the top of Practice (after "Not today" on today's session): empty until then -->
   <div class="rv-slot" id="rv-slot-top" hidden></div>
@@ -138,8 +141,9 @@
       <h2 class="step-title" id="tree-title"><span data-i18n="tree-title">Your skill tree</span></h2>
       <p class="tree-intro" data-i18n="tree-intro">Each region on the map is one part of Algebra 1. Open a region to climb it one skill at a time, from the bottom up.</p>
       <p class="tree-scroll-note" data-i18n="tree-scroll">Pick a skill to see what it needs first and what it opens up.</p>
+      <!-- the check-up: optional, its buttons outlined; its cards and done screen while one runs -->
       <section class="diag" id="tree-diag" aria-label="Check-up" data-i18n-aria="diag-aria" hidden></section>
-      <!-- "Today's session": the one start button of the world map once the check-up is done or stopped -->
+      <!-- "Today's session": the one start button of the world map (hidden while a check-up screen is open) -->
       <section class="ss ss--tree" id="ss-tree" aria-label="Today's session" data-i18n-aria="ss-aria" hidden></section>
       <ul class="tree-legend" id="tree-legend" aria-label="What the marks mean" data-i18n-aria="tree-legend"></ul>
       <div class="tree-tutor-summary" id="tree-tutor-summary" lang="en" hidden></div>

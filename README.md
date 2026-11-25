@@ -80,7 +80,7 @@ finished now (a skill without enough would show **Coming soon** and never block 
 notes** switch (the tutor view; English only) shows the gaps and the help each skill needed, and lets the teacher
 unlock a skill for the visit.
 
-**The check-up (T3).** The first check-up, now the **Full check-up** in the tutor view (a new student gets the quick
+**The check-up (T3).** The first check-up, now the **Full check-up** in the tutor view (the page offers the quick
 one below): about 10 minutes, at most 17 questions. Each question is a practice problem; the student works it on paper
 and types only the final answer, which the math engine checks. A question a guess could answer (like "rational or
 irrational") is never asked, here or in the unlock check. It never says right or wrong. A right answer marks that
@@ -90,8 +90,9 @@ know get about a third fewer skills credited that they do not know); "Not sure y
 skills over it, so each question decides many skills. At the end the known skills are marked done on the tree. It can
 be taken again (it only adds done skills), for example when a save code is lost.
 
-**The quick check-up (step N, now the default).** The check-up a new student sees is short: "Show what you already
-know, so you can skip it. About 5 minutes." One card per screen names a skill in one sentence with a sample problem
+**The quick check-up (step N, now the default).** The check-up is optional (November 2026): a new student's way in is
+**Start today's session**, and the check-up is an outlined button, **Check what I already know (optional)** with
+"About 5 minutes. Skip it if you like.", under the session on Practice and in its card on the Skill tree tab. One card per screen names a skill in one sentence with a sample problem
 and three buttons, **I can do this**, **Not sure** and **New to me**; "I can do this" opens one question (at most 6
 questions and 10 cards). Every region ends with the same line, "Got it. We'll work on this one together.", so nothing
 is given away. The done screen marks the skills found as done, names the skill to begin with ("Your starting point:

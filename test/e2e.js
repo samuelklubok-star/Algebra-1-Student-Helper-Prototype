@@ -1620,7 +1620,8 @@ async function quickChecks(browser) {
     await qcOpen(page);
     const intro = await text(page, '#tree-diag');
     const minutes = Math.round((QC_CFG.maxQuestions * 35 + QC_CFG.maxCards * QC_CFG.secondsPerCard) / 60);
-    ok('quick: the intro says what it is for and how long, never "test"', intro.includes('Show what you already know, so you can skip ahead. It takes about ' + minutes + ' minutes.') && !/\btest\b|\bscore\b/i.test(intro), intro);
+    ok('quick: the intro says what it is for and how long (the minutes in the note under its optional button), never "test"', intro.includes('Quick check-up') && intro.includes('Show what you already know, so you can skip ahead.') && intro.includes('Check what I already know (optional)') &&
+      intro.includes('About ' + minutes + ' minutes. Skip it if you like.') && !/New here/.test(intro) && !/\btest\b|\bscore\b/i.test(intro), intro);
     await page.focus('#qc-start');
     await page.keyboard.press('Enter');
     let sc = await qcScreen(page);
@@ -1849,7 +1850,8 @@ async function quickChecks(browser) {
   {
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport: { width: 320, height: 700 }, query: '?lang=es' });
     await qcOpen(page);
-    ok('quick, Spanish: the intro', (await text(page, '#tree-diag')).includes('Muestra lo que ya sabes para avanzar más rápido. Toma unos') && !/prueba|examen|puntaje|calificación/i.test(await text(page, '#tree-diag')));
+    ok('quick, Spanish: the intro', (await text(page, '#tree-diag')).includes('Muestra lo que ya sabes para avanzar más rápido.') && (await text(page, '#tree-diag')).includes('Ver lo que ya sé (opcional)') && (await text(page, '#tree-diag')).includes(' minutos. Puedes saltarla si quieres.') &&
+      !/prueba|examen|puntaje|calificación/i.test(await text(page, '#tree-diag')), await text(page, '#tree-diag'));
     await page.click('#qc-start');
     const es = await page.$$eval('.qc-choices button', (bs) => bs.map((b) => b.textContent.replace(/^\W+/, '')));
     ok('quick, Spanish: Sé hacerlo, No sé bien, Es nuevo para mí', es.join('|') === 'Sé hacerlo|No sé bien|Es nuevo para mí', es.join('|'));
@@ -5055,30 +5057,133 @@ async function sessionChecks(browser) {
     await page.keyboard.press('Enter');
   };
   const idOf = (list) => list.map((b) => b.id).join();
+  // the optional check-up's button on Practice (#ss-opt, right under the session's box), as a person sees it
+  const optOf = (page) => page.evaluate(() => {
+    const $ = (id) => document.getElementById(id), box = $('ss-opt'), b = $('ss-checkup'), n = $('ss-checkup-note');
+    return { hidden: box.hidden, inBox: !!(b && $('ss-box').contains(b)), words: b ? b.textContent : null, cls: b ? b.className : '', h: b ? Math.round(b.getBoundingClientRect().height) : 0, note: n ? n.textContent : null,
+      desc: b ? b.getAttribute('aria-describedby') : null, below: !!b && b.getBoundingClientRect().top >= $('ss-box').getBoundingClientRect().bottom,
+      right: b ? Math.round(b.getBoundingClientRect().right) : 0, noteRight: n ? Math.round(n.getBoundingClientRect().right) : 0, winW: window.innerWidth, pageW: document.documentElement.scrollWidth };
+  });
+  const QK_MIN = require('../src/diagnostic.js').quick.minutesFor(null);
+
+  // ---- A0. a new student starts "Today's session" directly (the check-up is optional): a sensible skill, nothing that
+  // waits on a check-up; the optional check-up is still there afterwards, and runs to its end from the tree's button
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+    let v = await ss(page);
+    const target = v.target, st0 = await treeStatus(page, target);
+    ok('session, new student, no check-up: the session\'s skill is an open skill of the first region (nothing done, no starting point yet)', !!target && st0 === 'open' && MAPN.find((x) => x.id === target).unit === 'foundations' && PDATA.problems.some((p) => (p.skills || [])[0] === target), target + ' ' + st0);
+    await page.click('#ss-start');
+    await page.waitForFunction(() => document.getElementById('ss-box').dataset.mode === 'run');
+    v = await ss(page);
+    const o1 = await optOf(page);
+    ok('session, new student, no check-up: "Start today\'s session" starts it at once, on that skill: the progress line, the first step (Learn) with the focus on its heading; the optional check-up is away while the session has the tab', v.mode === 'run' && v.line.length >= 3 && v.line[v.line.length - 1].id === 'done' &&
+      (v.step === 'learn' ? v.title === STR.en['ss-learn-title'] && v.stageButtons.some((b) => b.id === 'ss-learn-go') : v.step === 'practice' && v.skill === target) && (v.step !== 'learn' || v.skill === target) && v.focus === 'ss-step-title' && o1.hidden && !(await page.$('#ss-checkup')), JSON.stringify(v.line) + v.step + v.title + JSON.stringify(o1));
+    if (v.step === 'learn') { await page.click('#ss-learn-go'); v = await ss(page); }
+    ok('session, new student, no check-up: Practice problem 1 is a problem of that skill on the usual sheet (when its line 1 is done for her, it is the solution\'s own line 1)', v.step === 'practice' && v.skill === target && !!byId[v.key] && byId[v.key].skills.includes(target) && !v.workHidden &&
+      (!v.badge || v.lines[0] === byId[v.key].solution[0]), JSON.stringify({ step: v.step, key: v.key, lines: v.lines, badge: v.badge }));
+    const quest = await page.evaluate(() => document.getElementById('tree-quest').textContent);
+    ok('session, new student, no check-up: the session is today\'s quest (the quest names its skill)', quest.includes(SK(target)), quest);
+    await page.click('#ss-stop');
+    await page.waitForSelector('#ss-keep-going');
+    const o2 = await optOf(page);
+    ok('session, new student, no check-up: "Stop for now": the optional check-up button is back under the box, outlined, with its note', !o2.hidden && o2.words === STR.en['qc-start'] && /btn--ghost/.test(o2.cls) && o2.note === fill('en', 'qc-optional-note', { minutes: QK_MIN }), JSON.stringify(o2));
+    // the check-up from the tree tab's own (outlined) button, after she started practicing: it runs and finishes as always
+    await page.click('#view-tab-tree');
+    await page.evaluate(() => { location.hash = '#map'; });
+    await page.waitForSelector('#ss-start-tree');
+    ok('session, new student, no check-up: on the tree the stopped session\'s "Keep going" is the filled one; the check-up\'s button is outlined', (await primaries(page, 'tree')).join() === 'ss-start-tree' && /btn--ghost/.test(await page.getAttribute('#qc-start', 'class')), (await primaries(page, 'tree')).join());
+    await page.click('#qc-start');
+    await page.waitForSelector('#qc-head');
+    const seen = await qcDrive(page, (x) => (x.kind === 'card' ? 'new' : x.kind === 'question' ? 'miss' : x.kind === 'anyway' ? 'skip' : 'next'), 40);
+    ok('session, new student: the optional check-up started from the tree\'s button runs to its done screen', seen.length > 1 && seen[seen.length - 1].kind === 'done' && !!(await page.$('#qc-done')) && (await twoFilled(page)).length === 0, JSON.stringify(seen.map((x) => x.kind)));
+    ok('session, new student, no check-up: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- A1. a skill done with no check-up (solved alone three times with a step explained, or from a save code): the
+  // check-up was never taken, so both tabs keep its first offer, "Check what I already know (optional)" with its minutes
+  // note, never "Run the quick check-up again" / "You can run it again." ("again" waits until it was really taken: A)
+  {
+    const offerOf = (page) => page.evaluate(() => {
+      const $ = (id) => document.getElementById(id), d = $('tree-diag'), qs = $('qc-start');
+      return { practice: ($('ss-checkup') || {}).textContent || null, practiceNote: ($('ss-checkup-note') || {}).textContent || null, practiceCls: ($('ss-checkup') || {}).className || '',
+        tree: qs ? qs.textContent : null, treeNote: ($('qc-start-note') || {}).textContent || null, treeCls: qs ? qs.className : '', title: (d.querySelector('h3') || {}).textContent || null, card: d.textContent };
+    });
+    const offerBoth = async (page) => {
+      if (await page.evaluate(() => document.getElementById('view-practice').hidden)) await page.click('#view-tab-practice');
+      const a = await offerOf(page);
+      await page.click('#view-tab-tree');
+      await page.evaluate(() => { location.hash = '#map'; });
+      await page.waitForSelector('#qc-start');
+      const b = await offerOf(page);
+      return { practice: a.practice, practiceNote: a.practiceNote, practiceCls: a.practiceCls, tree: b.tree, treeNote: b.treeNote, treeCls: b.treeCls, title: b.title, card: b.card };
+    };
+    const firstOffer = (o, lg) => o.practice === STR[lg]['qc-start'] && o.tree === STR[lg]['qc-start'] && o.practiceNote === fill(lg, 'qc-optional-note', { minutes: QK_MIN }) && o.treeNote === fill(lg, 'qc-optional-note', { minutes: QK_MIN }) &&
+      o.title === STR[lg]['qc-title'] && !o.card.includes(STR[lg]['qc-again-text']) && !o.card.includes(STR[lg]['qc-again']) && /btn--ghost/.test(o.practiceCls) && /btn--ghost/.test(o.treeCls);
+    // English: three problems of an open skill solved alone, one step explained in her own words, with two problems of
+    // another skill in between (the done rule wants one solve spaced and one varied): the skill is done
+    {
+      const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+      const SKILL = 'found-integer-add-sub', probs = PDATA.problems.filter((p) => (p.skills || [])[0] === SKILL && !p.story).slice(0, 3);
+      const others = PDATA.problems.filter((p) => (p.skills || [])[0] === 'found-gcf' && !p.story).slice(0, 2);
+      const order = [probs[0], others[0], others[1], probs[1], probs[2]];
+      for (let i = 0; i < order.length; i++) {
+        await openBank(page, order[i].id);
+        await solveOnPage(page, order[i]);
+        if (i === 0) { await page.waitForSelector('#explain-text'); await page.fill('#explain-text', 'I added the two numbers and kept the sign of the bigger one.'); await page.click('[data-fk="explain-done"]'); }
+      }
+      const stDone = await treeStatus(page, SKILL);
+      const o = await offerBoth(page);
+      ok('session, a skill done by solving, no check-up: "' + SKILL + '" is done, and both tabs still offer "Check what I already know (optional)" with "About ' + QK_MIN + ' minutes. Skip it if you like." (never "Run the quick check-up again")', probs.length === 3 && others.length === 2 && (stDone === 'done' || stDone === 'refresh') && firstOffer(o, 'en'), stDone + ' ' + JSON.stringify(o));
+      ok('session, a skill done by solving, no check-up: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    // a loaded save code (English, then the Spanish label once): the same first offer on both tabs
+    for (const lg of ['en', 'es']) {
+      const { page, ctx, errors } = await newPage(browser, { mode: 'quick', query: lg === 'es' ? '?lang=es' : '' });
+      await loadCode(page, codeFor(TODAY, ['found-integer-add-sub', 'found-gcf']));
+      const o = await offerBoth(page);
+      ok('session, a save code loaded, no check-up (' + lg + '): both tabs still offer "' + STR[lg]['qc-start'] + '" with its minutes note, never the "again" words', firstOffer(o, lg), JSON.stringify(o));
+      ok('session, a save code loaded, no check-up (' + lg + '): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
 
   // ---- A. one primary start button on each tab, in each state
   {
-    // a new student (the quick check-up is the page's own): the check-up is the one way in
+    // a new student (the quick check-up is the page's own): "Start today's session" is the one way in; the check-up is
+    // optional, an outlined button of its own on both tabs (the owner's choice, November 2026)
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
-    let v = await ss(page);
-    ok('session, new student: the Practice tab\'s one start button is the check-up\'s ("Start the quick check-up"), in its own box at the top', v.mode === 'checkup' && !v.hidden && v.entry === STR.en['qc-title'] && idOf(v.buttons) === 'ss-checkup' && v.buttons[0].primary &&
-      v.buttons[0].words.includes(STR.en['qc-start']) && v.label === STR.en['qc-aria'] && (await primaries(page, 'practice')).join() === 'ss-checkup' && tall(v.buttons) && !v.pickHidden && !v.workHidden, JSON.stringify(v.buttons) + (await primaries(page, 'practice')));
-    ok('session, new student: no "Start today\'s session" anywhere yet, and no minutes on the button', !(await page.$('#ss-start')) && !/minute/i.test(v.buttons[0].words));
+    let v = await ss(page), o = await optOf(page);
+    ok('session, new student: the Practice tab\'s one start button is "Start today\'s session" (the skill named, "Not today" beside it), in its own box at the top', v.mode === 'session' && !v.hidden && v.entry === STR.en['ss-aria'] && idOf(v.buttons) === 'ss-start,ss-not-today' && v.buttons[0].primary && !v.buttons[1].primary &&
+      v.buttons[0].words.includes(STR.en['ss-start']) && v.label === STR.en['ss-aria'] && !!v.target && v.note === fill('en', 'ss-intro', { skill: SK(v.target) }) && (await primaries(page, 'practice')).join() === 'ss-start' && tall(v.buttons) && !v.pickHidden && !v.workHidden, JSON.stringify(v.buttons) + v.note + (await primaries(page, 'practice')));
+    ok('session, new student: under the session\'s box, the check-up is an outlined button labelled optional, "Check what I already know (optional)", with "About ' + QK_MIN + ' minutes. Skip it if you like." (its description)', !o.hidden && !o.inBox && o.below && o.words === STR.en['qc-start'] && /\(optional\)/.test(o.words) &&
+      /btn--ghost/.test(o.cls) && !/btn--primary/.test(o.cls) && o.h >= 44 && o.note === fill('en', 'qc-optional-note', { minutes: QK_MIN }) && o.desc === 'ss-checkup-note' && STR.en['qc-title'] === 'Quick check-up' && !/New here/.test(STR.en['qc-title'] + STR.en['diag-title']), JSON.stringify(o));
+    ok('session, new student: no minutes on the start button', !/minute/i.test(v.buttons[0].words));
+    const target0 = v.target;
     await page.click('#view-tab-tree');
-    ok('session, new student: the world map\'s one primary start button is the check-up\'s; "Next on your path" keeps "Practice this skill" as a plain button; no session box', (await primaries(page, 'tree')).join() === 'qc-start' &&
-      await page.evaluate(() => document.getElementById('ss-tree').hidden && !!document.getElementById('hud-practice') && !document.getElementById('hud-practice').classList.contains('btn--primary') && !document.getElementById('ss-path-go') && !document.getElementById('ss-quest-go')), (await primaries(page, 'tree')).join());
+    const tr0 = await page.evaluate(() => { const qs = document.getElementById('qc-start'), tb = document.getElementById('ss-tree');
+      return { box: tb.hidden, after: !!(tb.compareDocumentPosition(document.getElementById('tree-diag')) & Node.DOCUMENT_POSITION_PRECEDING), target: (document.getElementById('ss-tree-note') || { dataset: {} }).dataset.skill, btn: (document.getElementById('ss-start-tree') || {}).textContent,
+        title: document.querySelector('#tree-diag h3').textContent, intro: document.querySelector('#tree-diag h3 + p').textContent, qc: qs.className, words: qs.textContent, desc: qs.getAttribute('aria-describedby'), note: (document.getElementById('qc-start-note') || {}).textContent || null,
+        hud: !!document.getElementById('hud-practice'), pathGo: (document.getElementById('ss-path-go') || {}).className || '', questGo: (document.getElementById('ss-quest-go') || {}).className || '' }; });
+    ok('session, new student: the world map\'s one primary start button is "Start today\'s session" (on the same skill), right after the check-up card (the tab\'s order is kept)', (await primaries(page, 'tree')).join() === 'ss-start-tree' && !tr0.box && tr0.after && tr0.btn.includes(STR.en['ss-start']) && tr0.target === target0, JSON.stringify(tr0) + (await primaries(page, 'tree')));
+    ok('session, new student: the tree\'s check-up card says "Quick check-up" (not "New here?"); its button is outlined and labelled optional, with the minutes in its note', tr0.title === STR.en['qc-title'] && tr0.intro === STR.en['qc-intro'] && /btn--ghost/.test(tr0.qc) && !/btn--primary/.test(tr0.qc) &&
+      tr0.words === STR.en['qc-start'] && tr0.desc === 'qc-start-note' && tr0.note === fill('en', 'qc-optional-note', { minutes: QK_MIN }), JSON.stringify(tr0));
+    ok('session, new student: "Next on your path" and the quest box each show a plain "Open today’s session" button (no "Practice this skill")', !tr0.hud && /btn--ghost/.test(tr0.pathGo) && /btn--ghost/.test(tr0.questGo), JSON.stringify(tr0));
     ok('session: the quest title has no minutes ("Today’s quest")', (await text(page, '#tree-quest h3')).replace(/^\W+/, '') === 'Today’s quest' && !/minute/i.test(await text(page, '#tree-quest')), await text(page, '#tree-quest'));
-    // the Practice tab's button opens the check-up on the tree tab
+    // the Practice tab's optional button opens the check-up on the tree tab
     await page.click('#view-tab-practice');
     await page.focus('#ss-checkup');
     await page.keyboard.press('Enter');
     await page.waitForSelector('#qc-head');
-    ok('session, new student: the Practice tab\'s button opens the check-up on the tree tab, the focus on its first card', await page.evaluate(() => !document.getElementById('view-tree').hidden && document.activeElement.id === 'qc-head' && !!document.getElementById('qc-can')));
+    ok('session, new student: the Practice tab\'s optional button opens the check-up on the tree tab, the focus on its first card', await page.evaluate(() => !document.getElementById('view-tree').hidden && document.activeElement.id === 'qc-head' && !!document.getElementById('qc-can')));
     await page.click('#view-tab-practice');
-    v = await ss(page);
-    ok('session: while the check-up runs, the Practice tab\'s button says "Keep going" and goes back to it', v.mode === 'checkup' && v.buttons[0].words.includes(STR.en['qc-keep-going']) && (await primaries(page, 'practice')).join() === 'ss-checkup');
+    v = await ss(page); o = await optOf(page);
+    ok('session: while the check-up runs, the Practice tab\'s optional button says "Back to the quick check-up" (outlined, no note) and "Start today\'s session" stays the one filled button', o.words === STR.en['qc-optional-back'] && /btn--ghost/.test(o.cls) && o.note === null && !o.desc &&
+      v.mode === 'session' && (await primaries(page, 'practice')).join() === 'ss-start', JSON.stringify(o) + (await primaries(page, 'practice')));
     await page.click('#ss-checkup');
-    ok('session: ... and the same card is still open (nothing restarted)', await page.evaluate(() => !document.getElementById('view-tree').hidden && !!document.getElementById('qc-can') && document.getElementById('qc-count').textContent.includes('1')));
+    ok('session: ... and it goes back to the same card (nothing restarted)', await page.evaluate(() => !document.getElementById('view-tree').hidden && !!document.getElementById('qc-can') && document.getElementById('qc-count').textContent.includes('1')));
     // "New to me" everywhere: the done screen names the starting point and its one big button starts today's session
     await qcDrive(page, (x) => (x.kind === 'card' ? 'new' : x.kind === 'question' ? 'miss' : x.kind === 'anyway' ? 'skip' : 'next'), 40);
     const done = await page.evaluate(() => ({ point: document.getElementById('qc-start-point').textContent, skill: document.getElementById('qc-start-point').dataset.skill, go: document.getElementById('qc-go').textContent, text: document.getElementById('tree-diag').textContent, treeBox: document.getElementById('ss-tree').hidden }));
@@ -5100,6 +5205,8 @@ async function sessionChecks(browser) {
     v = await ss(page);
     ok('session, after the check-up: the Practice tab\'s one primary start button is "Start today\'s session", with "Not today" beside it and the skill named', v.mode === 'session' && idOf(v.buttons) === 'ss-start,ss-not-today' && v.buttons[0].primary && !v.buttons[1].primary &&
       v.buttons[0].words.includes('Start today’s session') && v.buttons[1].words === 'Not today' && v.entry === 'Today’s session' && v.target === done.skill && v.note === fill('en', 'ss-intro', { skill: SK(done.skill) }) && (await primaries(page, 'practice')).join() === 'ss-start' && tall(v.buttons), JSON.stringify(v.buttons) + v.note);
+    o = await optOf(page);
+    ok('session, after the check-up: the optional button on Practice offers it again ("Run the quick check-up again"), still outlined', o.words === STR.en['qc-again'] && /btn--ghost/.test(o.cls) && !/btn--primary/.test(o.cls) && !o.hidden, JSON.stringify(o));
     // "Not today": a kind line, the button stays, nothing else changes
     await page.click('#ss-not-today');
     v = await ss(page);
@@ -5124,7 +5231,8 @@ async function sessionChecks(browser) {
     // a loaded save code (the full check-up's page): the session at once, on both tabs; the review card's Start is a plain one
     const C = await newPage(browser, {}), pc = C.page;
     v = await ss(pc);
-    ok('session, new student (full check-up): the Practice tab\'s button says "Start the check-up" and opens it', v.mode === 'checkup' && v.buttons[0].words.includes(STR.en['diag-start']) && v.label === STR.en['diag-aria']);
+    o = await optOf(pc);
+    ok('session, new student (full check-up): "Start today\'s session" is the way in, and the optional button says "' + STR.en['diag-start'] + '" (outlined) and opens it', v.mode === 'session' && (await primaries(pc, 'practice')).join() === 'ss-start' && o.words === STR.en['diag-start'] && /btn--ghost/.test(o.cls) && o.desc === 'ss-checkup-note', JSON.stringify(o));
     await pc.click('#ss-checkup');
     await pc.waitForSelector('#diag-answer');
     ok('session, new student (full check-up): its first question is open on the tree tab', await pc.evaluate(() => !document.getElementById('view-tree').hidden && document.activeElement.id === 'diag-answer'));
@@ -5152,15 +5260,15 @@ async function sessionChecks(browser) {
   for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
     const W = viewport.width + ' px';
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport });
-    const lookNow = () => page.evaluate(() => ({ check: document.getElementById('btn-check').className, start: (document.getElementById('ss-checkup') || document.getElementById('ss-start') || {}).className || '' }));
+    const lookNow = () => page.evaluate(() => ({ check: document.getElementById('btn-check').className, start: (document.getElementById('ss-start') || {}).className || '', opt: (document.getElementById('ss-checkup') || {}).className || '' }));
     const states = [];
     const at = async (what) => { const two = await twoFilled(page); states.push(what); ok('session, one way in (' + W + '): ' + what + ': never two filled buttons in the window', two.length === 0, two.join(' | ')); };
     let f = await lookNow();
-    ok('session, one way in (' + W + '): nothing worked on yet: the check-up\'s start button is the Practice tab\'s one filled button, "Check my work" is outlined', /btn--primary/.test(f.start) && /btn--ghost/.test(f.check) && !/btn--primary/.test(f.check) && (await primaries(page, 'practice')).join() === 'ss-checkup', JSON.stringify(f));
+    ok('session, one way in (' + W + '): nothing worked on yet: "Start today\'s session" is the Practice tab\'s one filled button; "Check my work" and the optional check-up are outlined', /btn--primary/.test(f.start) && /btn--ghost/.test(f.check) && !/btn--primary/.test(f.check) && /btn--ghost/.test(f.opt) && !/btn--primary/.test(f.opt) && (await primaries(page, 'practice')).join() === 'ss-start', JSON.stringify(f));
     await at('nothing worked on yet');
     await page.fill('#line-0', '2x + 6 = 14');
     f = await lookNow();
-    ok('session, one way in (' + W + '): a line typed: "Check my work" is the filled one, the start button outlined (the same words, still there)', /btn--primary/.test(f.check) && /btn--ghost/.test(f.start) && (await primaries(page, 'practice')).length === 0 && (await text(page, '#ss-checkup')).includes(STR.en['qc-start']), JSON.stringify(f));
+    ok('session, one way in (' + W + '): a line typed: "Check my work" is the filled one, the start button outlined (the same words, still there), the optional check-up still outlined', /btn--primary/.test(f.check) && /btn--ghost/.test(f.start) && /btn--ghost/.test(f.opt) && (await primaries(page, 'practice')).length === 0 && (await text(page, '#ss-start')).includes(STR.en['ss-start']) && (await text(page, '#ss-checkup')) === STR.en['qc-start'], JSON.stringify(f));
     await at('a line typed');
     await page.click('#btn-check');
     await at('after Check');
@@ -5168,6 +5276,9 @@ async function sessionChecks(browser) {
     await at('the world map');
     await page.click('#qc-start');
     await at('a check-up card');
+    await page.click('#view-tab-practice');
+    await at('Practice while the check-up is open ("Back to the quick check-up")');
+    await page.click('#view-tab-tree');
     await page.click('#qc-stop');
     await page.waitForSelector('#qc-done');
     await at('the check-up\'s done screen');
@@ -5638,12 +5749,16 @@ async function sessionChecks(browser) {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 
-  // ---- F. Spanish on a 320 px phone in dark colors: the check-up's big button starts it; every feature on the teacher's card
+  // ---- F. Spanish on a 320 px phone in dark colors: the optional check-up from its button, then its big button starts the
+  // session; every feature on the teacher's card
   {
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick', query: '?lang=es', viewport: { width: 320, height: 800 }, dark: true });
     const sent = watch(page);
     let v = await ss(page);
-    ok('session, Spanish, 320 px: a new student\'s one start button says "Empezar la revisión rápida"; it fits and is 44 px tall', v.mode === 'checkup' && v.buttons[0].words.includes(STR.es['qc-start']) && fits(v) && tall(v.buttons), JSON.stringify(v.buttons));
+    const oEs = await optOf(page);
+    ok('session, Spanish, 320 px: a new student\'s one start button says "Empezar la sesión de hoy"; it fits and is 44 px tall', v.mode === 'session' && v.buttons[0].words.includes(STR.es['ss-start']) && v.buttons[0].primary && fits(v) && tall(v.buttons), JSON.stringify(v.buttons));
+    ok('session, Spanish, 320 px: under it, the optional check-up "Ver lo que ya sé (opcional)" (outlined) with "Unos ' + QK_MIN + ' minutos. Puedes saltarla si quieres."; both fit and the button is 44 px tall', oEs.words === STR.es['qc-start'] && /\(opcional\)/.test(oEs.words) && /btn--ghost/.test(oEs.cls) &&
+      oEs.note === fill('es', 'qc-optional-note', { minutes: QK_MIN }) && oEs.h >= 44 && oEs.right <= oEs.winW && oEs.noteRight <= oEs.winW && oEs.pageW <= oEs.winW, JSON.stringify(oEs));
     await page.click('#ss-checkup');
     await page.waitForSelector('#qc-head');
     await qcDrive(page, (x) => (x.kind === 'card' ? 'new' : x.kind === 'question' ? 'miss' : x.kind === 'anyway' ? 'skip' : 'next'), 40);
@@ -8040,7 +8155,7 @@ async function fixes2026Words(browser) {
     const unlTitle = await page.$eval('#tree-unlock-check h4', (e) => e.textContent.trim());
     const ES5 = require('../src/strings.js').es, quick = /revisión rápida/i;
     ok('fix 4d-5: in Spanish the unlock check is not called "revisión rápida" (the check-up\'s name), the region check names its region, and the quest box names the check-up the page runs',
-      !quick.test(offer) && !quick.test(unlTitle) && quick.test(ES5['qc-start']) && !quick.test(ES5['tree-unlocked-check']) && !/^Revisión rápida:/.test(ES5['qc-region-title']) &&
+      !quick.test(offer) && !quick.test(unlTitle) && quick.test(ES5['qc-title']) && quick.test(ES5['qc-optional-back']) && !quick.test(ES5['tree-unlocked-check']) && !/^Revisión rápida:/.test(ES5['qc-region-title']) &&
       /revisión rápida/.test(ES5['quest-none']) && !/inicial/.test(ES5['quest-none'] + ES5['diag-aria'] + ES5['diag-again-title']), offer + ' | ' + unlTitle);
     await page.click('#unl-stop');
     // fix 9b-1: a built-in hint that names "the problem" after "de" reads "del problema", not "de el problema"
@@ -8056,9 +8171,9 @@ async function fixes2026Words(browser) {
     await page.click('#view-tab-tree');
     const tree = await page.evaluate(() => document.getElementById('view-tree').textContent);
     const ES4 = require('../src/strings.js').es, masc = /\b(nuevo\?|seguro|Bienvenido|Listo para el Regents|No seguro)\b/;
-    const said = ['diag-title', 'qc-title', 'qc-not-sure', 'nm-unsure', 'nm-free', 'nm-you-unsure', 'nm-counts', 'nm-tag-notsure', 'save-loaded', 'hud-ready', 'hud-ready-aria'].map((k) => ES4[k]);
+    const said = ['diag-title', 'qc-title', 'qc-start', 'qc-optional-note', 'qc-optional-back', 'diag-optional-back', 'qc-not-sure', 'nm-unsure', 'nm-free', 'nm-you-unsure', 'nm-counts', 'nm-tag-notsure', 'save-loaded', 'hud-ready', 'hud-ready-aria'].map((k) => ES4[k]);
     ok('fix 9b-4: in Spanish the tree tab and the check-up, naming, save-code and Regents-bar words never address the student in the masculine',
-      !/¿Eres nuevo\?|Listo para el Regents/.test(tree) && /¿Primera vez aquí\?/.test(tree) && said.every((w) => !masc.test(w)), said.filter((w) => masc.test(w)).join(' | '));
+      !/¿Eres nuevo\?|Listo para el Regents/.test(tree) && tree.includes(ES4['qc-start']) && said.every((w) => !masc.test(w)), said.filter((w) => masc.test(w)).join(' | '));
     // fix 1b-4: the "o" key writes " or " (the word the engine reads), and a worked example's two answers read "o", not "or"
     await page.click('#view-tab-practice');
     await page.click('#tab-quadratic');
@@ -10429,7 +10544,7 @@ async function fixes2026Students(browser) {
     await ctx.close();
   }
   // fix 1d-11: a quick check-up that found nothing still counts as taken: the box on the tree says "run it again",
-  // not "New here?"
+  // not the first offer (it said "New here?" then; since the check-up is optional, "Check what I already know (optional)")
   {
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
     await qcOpen(page);
@@ -10439,9 +10554,9 @@ async function fixes2026Students(browser) {
     const last = seen[seen.length - 1];
     await page.click('#qc-close');
     const after = await text(page, '#tree-diag'), btn = await text(page, '#qc-start');
-    ok('fix 1d-11: before the check-up the box says "New here?"', before.includes('New here? Start with a quick check-up'), before);
-    ok('fix 1d-11: after a check-up that found nothing, the box says it can be run again (not "New here?")', last.kind === 'done' && last.text.includes('Your tree is ready. We picked a good place to start.') &&
-      after.includes('Quick check-up') && after.includes('You can run it again.') && !after.includes('New here?') && btn.includes('Run the quick check-up again'), last.text + ' || ' + after);
+    ok('fix 1d-11: before the check-up the box offers it, optional', before.includes('Check what I already know (optional)') && before.includes('Skip it if you like.'), before);
+    ok('fix 1d-11: after a check-up that found nothing, the box says it can be run again (not the first offer)', last.kind === 'done' && last.text.includes('Your tree is ready. We picked a good place to start.') &&
+      after.includes('Quick check-up') && after.includes('You can run it again.') && !after.includes('(optional)') && !after.includes('Skip it if you like.') && btn.includes('Run the quick check-up again'), last.text + ' || ' + after);
     ok('fix 1d-11: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -10556,7 +10671,7 @@ async function fixes2026Code(browser) {
     await page.click('#view-tab-tree');
     await page.waitForSelector('#qc-start');
     const ms = Date.now() - t0, intro = await page.$eval('#tree-diag', (e) => e.textContent), built = await page.evaluate(() => window.__qcPlans);
-    const want = STR.en['qc-intro'].replace('{minutes}', String(DGN.quick.minutesFor(null)));
+    const want = STR.en['qc-optional-note'].replace('{minutes}', String(DGN.quick.minutesFor(null)));
     ok('fix 14a-1: the first open of the Skill tree tab builds no check-up plan (' + ms + ' ms) and still says "' + want + '"', built === 0 && intro.includes(want), JSON.stringify({ built, intro: intro.slice(0, 160) }));
     await page.click('#qc-start');
     await page.waitForTimeout(200);
@@ -11326,7 +11441,18 @@ async function lookSizesChecks(browser) {
       const ltag = tag + lang + ', ';
       for (const how of ['done', 'stopped']) {
         const { page, ctx, errors } = await newPage(browser, { viewport: { width, height: 800 }, init: sizeInit(attr), mode: 'quick', query: lang === 'es' ? '?lang=es' : '' });
+        // a new student: "Start today's session" and, under it, the optional check-up ("Ver lo que ya sé (opcional)" in
+        // Spanish) on Practice; the check-up card with the same outlined button on the tree tab
+        const optFits = (id) => page.evaluate((x) => { const e = document.getElementById(x), r = e.getBoundingClientRect(); return { words: e.textContent, left: Math.round(r.left), right: Math.round(r.right), h: Math.round(r.height), w: innerWidth, outlined: e.classList.contains('btn--ghost') && !e.classList.contains('btn--primary') }; }, id);
+        if (how === 'done') {
+          const v0 = await fits(page), ob = await optFits('ss-checkup');
+          ok(ltag + 'Practice, a new student: "Start today\'s session" with the optional check-up under it: no sideways scroll; the optional button fits, outlined, at least 44 px tall', noSide(v0) && ob.words === STR[lang]['qc-start'] && ob.left >= 0 && ob.right <= ob.w && ob.h >= 44 && ob.outlined, JSON.stringify(v0) + JSON.stringify(ob));
+        }
         await page.click('#view-tab-tree');
+        if (how === 'done') {
+          const v1 = await fits(page), tb = await optFits('qc-start');
+          ok(ltag + 'the tree tab, a new student: the check-up card with its optional button: no sideways scroll; the button fits, outlined, at least 44 px tall', noSide(v1) && tb.words === STR[lang]['qc-start'] && tb.left >= 0 && tb.right <= tb.w && tb.h >= 44 && tb.outlined, JSON.stringify(v1) + JSON.stringify(tb));
+        }
         await page.click('#qc-start');
         await page.waitForSelector('#qc-head');
         if (how === 'stopped') await page.click('#qc-stop');
@@ -16093,7 +16219,8 @@ let browser;
       const { page, ctx, errors } = await newPage(browser, {});
       await page.click('#view-tab-tree');
       const card = await text(page, '#tree-diag');
-      ok('check-up: a new visit offers it, about 10 minutes, "Not sure yet" invited', card.includes('New here? Start with a quick check-up') && card.includes('about 10 minutes and finds the skills you already know') && card.includes('press Not sure yet whenever you like') && !!(await page.$('#diag-start')), card);
+      ok('check-up: a new visit offers it (optional, outlined), about 10 minutes, "Not sure yet" invited', card.includes('Check-up') && card.includes('Check what I already know (optional)') && !card.includes('New here?') && card.includes('about 10 minutes and finds the skills you already know') && card.includes('press Not sure yet whenever you like') &&
+        !!(await page.$('#diag-start')) && /btn--ghost/.test(await page.getAttribute('#diag-start', 'class')), card);
       await page.click('#diag-start');
       ok('check-up: question 1, focus on the answer box, labelled, with the problem', await page.evaluate(() => document.activeElement.id === 'diag-answer' &&
         document.getElementById('diag-count').textContent === 'Question 1 of up to 17' && document.activeElement.getAttribute('aria-label') === 'Your final answer' &&
@@ -16158,7 +16285,7 @@ let browser;
     {
       const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 }, scale: 2 });
       await page.click('#view-tab-tree');
-      ok('check-up, Spanish: the offer', (await text(page, '#tree-diag')).includes('¿Primera vez aquí? Empieza con una revisión rápida'));
+      ok('check-up, Spanish: the offer', (await text(page, '#tree-diag')).includes('Revisión completa') && (await text(page, '#tree-diag')).includes('Ver lo que ya sé (opcional)'), await text(page, '#tree-diag'));
       await page.click('#diag-start');
       const es = await page.evaluate(() => ({ count: document.getElementById('diag-count').textContent, skip: document.getElementById('diag-skip').textContent,
         ph: document.getElementById('diag-answer').placeholder, w: document.documentElement.scrollWidth,
@@ -16262,8 +16389,15 @@ let browser;
       ok('rocket: the journey map has its 7 stops and no tiny words under them (the stop is named in its label)', rk0.mapStops === 7 && rk0.mapWords === 0, JSON.stringify(rk0));
       ok('game: the quest, 6 missions locked (the foundations one is new), 8 tools to earn', (await text(page, '#tree-quest')).includes('Today’s quest') && !/minutes/.test(await text(page, '#tree-quest')) &&   // (step P: no minutes on a title)
         await page.$$eval('.mission--locked', (x) => x.length) === 6 && await page.$$eval('.tool:not(.is-earned)', (x) => x.length) === 8);
-      // next on the path: practice, solve it with no hints
-      await page.click('#hud-practice');
+      // next on the path: practice, solve it with no hints. Since the check-up is optional, "Next on your path" opens
+      // today's session for a new student too (a plain "Open today's session"); the skill's own "Practice this skill" in
+      // its drawer opens one problem of it, as "Practice this skill" under the path did before
+      const nextId = await page.$eval('#ss-tree-note', (e) => e.dataset.skill);
+      ok('game: "Next on your path" names the session\'s skill and opens today\'s session (a plain button, no "Practice this skill")', !!(await page.$('#ss-path-go')) && !(await page.$('#hud-practice')) && /btn--ghost/.test(await page.getAttribute('#ss-path-go', 'class')) &&
+        (await text(page, '.hud-next')).includes(SKILL_NAME[nextId].replace(/\s*\[enrichment\]\s*$/, '')), nextId + ' | ' + (await text(page, '.hud-next')));
+      await treeOpen(page, nextId);
+      await page.click('#tree-details .tree-practice');
+      await page.waitForFunction(() => !document.getElementById('view-practice').hidden);
       const pid = await page.evaluate(() => document.getElementById('problem-line').textContent);
       // the path's first skill opens a story from the pool now (section 5), so match by the story too
       const prob = PDATA.problems.find((p) => p.story && pid.includes(p.story)) ||
