@@ -22,8 +22,9 @@ and 4: `FILL` in `scripts/content-gen.js`, each drawn last from its own random s
 | Moves | the moves the skill uses | `moves` in `data/skills.json` | `scripts/check-skills.js` |
 | Unlock diagnostic items | at least 8 short final-answer questions, so a retake gets new ones | `data/diagnostic-items.json` | `test/content.js` (each answer finished by the engine) |
 
-Every branch also gets two Regents-style boss problems (`game.bosses` in `src/tree-config.js`), original, finished by the
-engine (`test/game.js`).
+Six branches (Ground work, expressions, linear equations, systems, growth and decay, quadratics) have two Regents-style
+boss problems each (`game.bosses` in `src/tree-config.js`), original, finished by the engine (`test/game.js`); the other
+five branches have none yet.
 
 ## Quality rules
 

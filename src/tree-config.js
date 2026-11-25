@@ -256,7 +256,7 @@
         costs: { skill: 3, quest: 2, launch: 4 }
       },
       // A boss problem at the end of a branch: Regents style, original. It opens when every skill of the branch that
-      // can be finished now is done; solving it with no help is a launch. Branches with no skill to finish yet have none.
+      // can be finished now is done; solving it with no help is a launch. Six of the eleven branches have one so far; the rest have none yet.
       // two Regents-style missions per branch (section 5: part 1 for foundations and linear equations, part 2 for the rest; `problem` is the first,
       // `problems` both: the page offers the second after a try that wasn't a launch); original problems.
       // No mission is an identity or has no solution unless its entry says `special: true` (owner decision, plan item 8;

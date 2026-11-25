@@ -52,7 +52,8 @@ instead.
 2. **The page's own code goes in without its comments** (620 KB of notes for programmers). The source files keep
    every comment. The tool that takes them out does not trust itself: for every file, the JavaScript engine (V8, the
    one in Chrome) must compile the code with the comments blanked into exactly the same program, byte for byte, or
-   that file goes into the page untouched. All 30 files pass today.
+   that file goes into the page untouched. All 29 files (`src/boot.js` and the 28 modules) pass
+   today, and so does the small piece of skill names the build makes from the skill map.
 3. **Two small lists were in the page twice** (each skill's name and its prerequisites, 19.3 KB, also inside the
    skill map). The page now builds them from the skill map.
 4. **The server gzips the page** (`server/index.js`, a few lines with Node's own `zlib`).
@@ -174,7 +175,7 @@ node scripts/load-time.js --page path/to/an/older/standalone.html   # the same f
 ```
 
 `test/size.js` fails when the page grows more than 50 KB past the recorded size (2,804.7 KB now). It prints the target
-line ("target 1,800 KB: not met by 895 KB") and never fails on it. It also fails when this file or the README's line
+line ("target 1,800 KB: not met by N KB") and never fails on it. It also fails when this file or the README's line
 on page size no longer quotes the recorded sizes, so a re-recorded size cannot leave these numbers behind: after
 `node test/size.js --record`, put the new sizes in the table at the top, paste the output of
 `node scripts/size-report.js --md` over the table of pieces, and change the README's line.
