@@ -312,9 +312,20 @@
   function pmAscii(m, idx, t) { return /(^|[^<>!]=\s*)$/.test(t.slice(0, idx)) ? '±' : m; }
   // normalize(raw, { keepVerb: true }) keeps a leading problem verb ("Factor 6x + 9"): the page keys a typed problem by it,
   // so two problems with the same math and different verbs stay two problems; a line read by check() never keeps it
+  // every dash a student may type for a minus (normalize, dlFlat, grFlat)
+  var DASH_RE = /[−‒–—―﹣－]/g;
+  // the accented vowels a Spanish (or English) phrase may carry, each to its plain letter, for the readers that match
+  // words (primeClaim, clPlain, inPlain, dlFlat, fnPlain, grFlat); circ: circumflexes too (inPlain). Lower case only.
+  var ACCENTS = [['a', /[áàä]/g, /[áàäâ]/g], ['e', /[éèë]/g, /[éèëê]/g], ['i', /[íìï]/g, /[íìïî]/g], ['o', /[óòö]/g, /[óòöô]/g], ['u', /[úùü]/g, /[úùüû]/g]];
+  function stripAccents(s, circ) {
+    for (var i = 0; i < ACCENTS.length; i++) s = s.replace(ACCENTS[i][circ ? 2 : 1], ACCENTS[i][0]);
+    return s;
+  }
+  // a piece of math with no spaces and no "*" (the leak guards compare the hint and the answer this way)
+  function tightMath(x) { return normalize(x).replace(/\s+/g, '').replace(/\*/g, ''); }
   function normalize(raw, opts) {
     var s = grBars(String(raw == null ? '' : raw));   // |x − 3| -> abs(x − 3)
-    s = s.replace(/[−‒–—―﹣－]/g, '-')
+    s = s.replace(DASH_RE, '-')
       .replace(/[×·∙⋅∗✕✖]/g, '*')
       .replace(DOLLAR, '')   // "$25 + $8w = $89": a money sign copied from the story
       .replace(DIV_FRAC, divFrac)   // "1/2 ÷ 1/3": the fraction after ÷ is one number
@@ -1002,8 +1013,7 @@
   // Returns null (not a claim), an error (the expression in front can't be read), or
   // { kind: 'prime', of: the expression in front or null, vars, normalized }.
   function primeClaim(raw) {
-    var s = normalize(raw), w = s.replace(/[‘’`´]/g, "'")
-      .replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i').replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u');
+    var s = normalize(raw), w = stripAccents(s.replace(/[‘’`´]/g, "'"));
     var m = PRIME_RE.exec(w);
     if (!m) return null;
     var pre = m[1].trim();
@@ -1613,7 +1623,6 @@
       default: return { key: 'err-syntax', params: {} };
     }
   }
-  function errorMessage(L) { var e = errorInfo(L); return msgText(e.key, e.params); }
   // Mark a line unreadable with the reason's message (English text plus key and params).
   function unreadableMsg(r, L, P) { var e = errorInfo(L, P); return withMsg(r, e.key, e.params); }
 
@@ -3349,8 +3358,8 @@
     // same side (3x + 5x + 4 = 20 as 2x + 4 = 20) are not this slip: no term of the other side is used, and neither
     // is a number line (1 = 1), which has nothing left to solve. Here with the other one-side-only variants, before
     // the slips below, so those still win when one of them also fits.
-    var hasLetter = [0, 1].some(function (k1) { var ex1 = parseExpr(sides[k1].toString()); return !ex1.error && ex1.vars.length > 0; });
-    for (var s1 = 0; hasLetter && s1 < 2; s1++) {
+    var anyLetter = [0, 1].some(function (k1) { var ex1 = parseExpr(sides[k1].toString()); return !ex1.error && ex1.vars.length > 0; });
+    for (var s1 = 0; anyLetter && s1 < 2; s1++) {
       var me1 = '(' + sides[s1].toString() + ')', os1 = '(' + sides[1 - s1].toString() + ')';
       signedTerms(sides[1 - s1]).forEach(function (t) {
         // literal: the student's line must be this line itself (sides swapped or the x terms dropped count), never a
@@ -4920,7 +4929,7 @@
 
   // Does a hint give away the answer? Returns null or what leaked.
   function modelLeak(text, model) {
-    var tight = function (x) { return normalize(x).replace(/\s+/g, '').replace(/\*/g, ''); };
+    var tight = tightMath;
     var t = tight(text), forms = [tight(model)], L = parseLine(model);
     // a model written with its verb ("Solve x² = x + 20") is held back whole, never side by side: a side as short as
     // "x^2" sits in many a safe hint ("Factor x² + 7x + 12")
@@ -5098,14 +5107,12 @@
   function statedValue(texts, v, form, withAnswer, other) {
     var e = escRe(form), tail = '(?![0-9]|[./][0-9])', i, j, m;
     if (!other) {
-      var olds = withAnswer ? [
-        new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:' + LEAK_VERBS_OLD + ')\\s+)±?\\s*\\(?\\s*±?\\s*' + e + tail),
-        new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b'),
-        new RegExp('(?:answer|answers|solution|solutions|result|respuesta|respuestas|solución|soluciones|resultado)\\s+(?:is|are|will be|should be|es|son|será|serán|debe ser)\\s+(?:' + v + '(?:<=|>=|=|<|>))?±?\\s*\\(?\\s*±?\\s*' + e + tail)
-      ] : [
-        new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:' + LEAK_VERBS_OLD + ')\\s+)\\(?' + e + tail),
+      // "x = 6" and "6 = x" (the statement branch also takes a ± and spaces before the number, and "the answer is 6")
+      var pm = '±?\\s*\\(?\\s*±?\\s*', olds = [
+        new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:' + LEAK_VERBS_OLD + ')\\s+)' + (withAnswer ? pm : '\\(?') + e + tail),
         new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b')
       ];
+      if (withAnswer) olds.push(new RegExp('(?:answer|answers|solution|solutions|result|respuesta|respuestas|solución|soluciones|resultado)\\s+(?:is|are|will be|should be|es|son|será|serán|debe ser)\\s+(?:' + v + '(?:<=|>=|=|<|>))?' + pm + e + tail));
       for (j = 0; j < olds.length; j++) if (olds[j].test(texts[0])) return true;
     }
     var tail2 = '(?![0-9^]|[./][0-9])(?![a-z(²³])', sign = '[+±]?\\s*\\(?\\s*[+±]?\\s*';
@@ -5707,11 +5714,6 @@
         kept = [sameExpr(wz[0], pz[0]) || sameExpr(wz[0], pz[1]), sameExpr(wz[1], pz[1]) || sameExpr(wz[1], pz[0])];
       }
     } catch (e7) { kept = [false, false]; }
-    var numberSpan = function (t) {
-      var b = bodyStart(t), m = /^\(?\d+(?:\.\d+)?(?:\s*\/\s*\d+)?\)?/.exec(norm.slice(b, t.end));
-      if (!m || !/^\s*(?:\*?\s*[a-z](?:\^\d+)?)?$/.test(norm.slice(b + m[0].length, t.end))) return null;   // 5 * 4, x·3: the whole term
-      return { start: b, end: b + m[0].length };
-    };
     var spanFor = function (t, level) {
       if (level === 'number') { var ns = numberSpan(t); return ns ? { level: 'number', start: ns.start, end: ns.end, text: norm } : { level: 'term', start: t.start, end: t.end, text: norm }; }
       return { level: level, start: t.start, end: t.end, text: norm };
@@ -5983,14 +5985,14 @@
     if (rest === null) { rest = mlClean(rest0); coef = mlClean(coef0); }
     if (rest === null || coef === null) return null;
     // linear in v: f(2) − f(0) = 2·coef at every draw of the other letters (checked by value)
-    var check = parseExpr(scale + ' * ((' + at(2) + ') - (' + at(0) + ')) - 2 * (' + coef + ')');
-    if (check.error) return null;
-    var others = check.vars, pts = [[1.37, -2.11, 3.73, 0.59], [-0.83, 2.29, -4.17, 1.61]];
+    var chk = parseExpr(scale + ' * ((' + at(2) + ') - (' + at(0) + ')) - 2 * (' + coef + ')');
+    if (chk.error) return null;
+    var others = chk.vars, pts = [[1.37, -2.11, 3.73, 0.59], [-0.83, 2.29, -4.17, 1.61]];
     for (var q = 0; q < pts.length; q++) {
       var scope = {};
       for (var i = 0; i < others.length; i++) scope[others[i]] = pts[q][i % 4] + i * 0.113;
       var val;
-      try { val = check.compiled.evaluate(scope); } catch (e) { return null; }
+      try { val = chk.compiled.evaluate(scope); } catch (e) { return null; }
       if (typeof val !== 'number' || !near(val, 0, 1e-7 * Math.max(1, Math.abs(val)))) return null;
     }
     return { coef: coef, rest: rest };
@@ -6332,7 +6334,7 @@
   // −(y − 12)/3, and "x = 12 − y" when the coefficient is 1); with no target, the statement and its sides (modelLeak)
   function literalLeak(t, P) {
     if (!P.target) return modelLeak(t, P.body) || mlRunsLeak(t, P);
-    var tight = function (x) { return normalize(String(x)).replace(/\s+/g, '').replace(/\*/g, ''); };
+    var tight = tightMath;
     var sv = P.solved, forms = [];
     var add = function (x) { if (x == null) return; var f = tight(x); if (f.length >= 3 && forms.indexOf(f) < 0) forms.push(f); };
     add(sv.expr); add(mlPretty(sv.expr)); add(mlSimplify(sv.expr));
@@ -6875,7 +6877,8 @@
   // readClassify(raw) → the problem object or null (the text is not a classify problem); checkClassify(P, lines) → the
   // same result shape check() returns. answerText is the right word in English (the leak guard protects it).
   // The statistics thresholds (the 1.5 × IQR outlier rule, and how far the mean may sit from the median before the data
-  // counts as lopsided) live here because the engine depends on math.js alone, with no config file.
+  // counts as lopsided) live here, beside the rules that use them (the data and graph sections of src/steps-config.js
+  // are the ones the engine reads from a config file).
   var CLASSIFY_STAT = { outlierIqr: 1.5, skewIqr: 0.2, skewRange: 0.08 };
   // the engine's sentences for a classify problem (Spanish in src/strings.js, engine table)
   MESSAGES['cl-why-rational'] = 'Look again at {x}. Can it be written as a fraction of two whole numbers, or does its decimal go on forever with no pattern?';
@@ -6910,7 +6913,7 @@
   var CL_ES_WORD = { rational: 'racional', irrational: 'irracional', linear: 'lineal', exponential: 'exponencial', neither: 'ninguno', 'function': 'función', 'not a function': 'no es función',
     yes: 'sí', no: 'no', mean: 'media', median: 'mediana', IQR: 'rango intercuartil', 'standard deviation': 'desviación estándar' };
   function clPlain(s) {
-    return String(s || '').toLowerCase().replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i').replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u')
+    return stripAccents(String(s || '').toLowerCase())
       .replace(/[’']/g, '').replace(/[¿?¡!.,;:]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function clGcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
@@ -7286,7 +7289,8 @@
   var CL_SPREAD = /\b(?:(?:the )?(?:iqr|interquartile range) or (?:the )?standard deviation|(?:the )?standard deviation or (?:the )?(?:iqr|interquartile range)|which (?:measure of )?spread|(?:best|better) (?:measure of )?spread|(?:el )?rango intercuart[ií]l(?:ico)? o (?:la )?desviaci[oó]n (?:est[aá]ndar|t[ií]pica)|(?:la )?desviaci[oó]n (?:est[aá]ndar|t[ií]pica) o (?:el )?rango intercuart[ií]l(?:ico)?|qu[eé] (?:medida de )?dispersi[oó]n)\b/i;
   var CL_COMPARE = /\b(?:greater|larger|bigger|smaller|less|lesser|higher|lower|more|mayor|menor|m[aá]s grande|m[aá]s peque[nñ])\b/i;
   function clSeed(text) { var hsh = 5381; for (var i = 0; i < text.length; i++) hsh = ((hsh << 5) + hsh + text.charCodeAt(i)) | 0; return hsh >>> 0; }
-  // 32-bit integer multiply, written in plain ES5 (the same results as the ES2015 Math.imul)
+  // 32-bit integer multiply, written out (the same results as Math.imul). The engine's own code is ES5 syntax; a few
+  // ES2015 library calls every supported browser has (Number.isInteger, Math.hypot) are used as they are.
   function clImul(x, y) {
     var xh = (x >>> 16) & 0xffff, xl = x & 0xffff, yh = (y >>> 16) & 0xffff, yl = y & 0xffff;
     return ((xl * yl) + (((xh * yl + xl * yh) << 16) >>> 0)) | 0;
@@ -7573,7 +7577,7 @@
   // word "neg" (review fix: "n = −28 shirts" and "n = 28 shirts" are two different choices), never a minus between two
   // terms ("t − 2", "x-2")
   function inPlain(s) {
-    return String(s || '').toLowerCase().replace(/(^|[^a-z0-9)\]])[\u2212\u2013-](?=\d)/g, '$1 neg ').replace(/[áàäâ]/g, 'a').replace(/[éèëê]/g, 'e').replace(/[íìïî]/g, 'i').replace(/[óòöô]/g, 'o').replace(/[úùüû]/g, 'u')
+    return stripAccents(String(s || '').toLowerCase().replace(/(^|[^a-z0-9)\]])[\u2212\u2013-](?=\d)/g, '$1 neg '), true)
       .replace(/[’']/g, '').replace(/[^a-z0-9ñ]+/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function inSplit(part) {
@@ -8202,8 +8206,7 @@
 
   // the text with accents taken off, lower case, the dashes as '-', Σ kept apart from σ (∑), ¿ ¡ dropped
   function dlFlat(s) {
-    return String(s == null ? '' : s).replace(/Σ/g, '∑').toLowerCase().replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i')
-      .replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u').replace(/[−–—﹣－‒―]/g, '-').replace(/[¿¡]/g, ' ');
+    return stripAccents(String(s == null ? '' : s).replace(/Σ/g, '∑').toLowerCase()).replace(DASH_RE, '-').replace(/[¿¡]/g, ' ');
   }
   // the statistic a problem asks for, in the order tried: each phrase is taken out once found, so "standard deviation"
   // inside "sample standard deviation" and "range" inside "interquartile range" count once
@@ -8277,7 +8280,6 @@
     });
     return { runs: runs, ambiguous: ambiguous };
   }
-  function dlMedian(a) { return clMedianOf(a); }
   function dlModes(a) {
     var cnt = {}, most = 0, keys = [];
     a.forEach(function (v) { var k = String(v); if (!cnt[k]) { cnt[k] = 0; keys.push(v); } cnt[k]++; if (cnt[k] > most) most = cnt[k]; });
@@ -8738,7 +8740,7 @@
       }
       var truth = dlTruth(P, c.label);
       if (!truth) return wrong('data-value', 'dl-why-value', []);
-      var lk = c.links[c.links.length - 1], best = null, rounding = false, lastOk = false;
+      var lk = c.links[c.links.length - 1], best = null, roundedOff = false, lastOk = false;
       // every link joined by "=" to the label holds the label's value: the first one is compared exactly when it is not
       // the last ("IQR = 9 − 4 = 5"); the last link is the claim, so it must hold too ("mean = 4.5 ≈ 4" rounds the
       // wrong way even though 4.5 is right)
@@ -8748,7 +8750,7 @@
           // a link after a "≈" is the value rounded; one joined by "=" all the way is the value itself
           var cm = dlCompare(P, ask || c.label, c.links[li], c.rels.slice(0, li + 1).indexOf('≈') >= 0, truth[i]);
           if (cm.ok) { if (!bestI || (cm.finished && !bestI.finished)) bestI = cm; if (li === c.links.length - 1) lastI = true; }
-          else if (cm.rounding && li === c.links.length - 1) rounding = true;
+          else if (cm.rounding && li === c.links.length - 1) roundedOff = true;
         }
         if (lastI && (!best || (bestI.finished && !best.finished))) { best = bestI; lastOk = true; }
       }
@@ -8761,7 +8763,7 @@
       }
       var tags = dlSlips(P, c.label === 'sd' ? (ask || 's') : c.label, lk.value);
       // a named slip (the other standard deviation, say) wins over "rounded to another place"
-      if (rounding && !tags.length) return wrong('rounding', null, ['rounding-place']);
+      if (roundedOff && !tags.length) return wrong('rounding', null, ['rounding-place']);
       return wrong('data-value', dlWhyKey(c.label, tags), tags);
     }
     if (c.type === 'list' || c.type === 'half') {
@@ -9264,7 +9266,7 @@
   function vpWord(w) { return /^(?:max|maximum|m[aá]ximo)$/i.test(w || '') ? 'maximum' : /^(?:min|minimum|m[ií]nimo)$/i.test(w || '') ? 'minimum' : null; }
   // the point and the word a line carries: { x, y } and/or { word }, or null when the line is neither
   function vpRead(raw, P) {
-    var s = normalize(String(raw == null ? '' : raw).replace(/^\s*(?:the\s+|el\s+)?(?:vertex|v[eé]rtice)\s*(?:is|es|:|=|is\s+at|est[aá]\s+en)?\s*/i, '')).replace(/^\((.*)\)$/, function (m0, inner) { return /[=<>]/.test(inner) ? m0 : m0; });
+    var s = normalize(String(raw == null ? '' : raw).replace(/^\s*(?:the\s+|el\s+)?(?:vertex|v[eé]rtice)\s*(?:is|es|:|=|is\s+at|est[aá]\s+en)?\s*/i, ''));
     if (!s) return null;
     var lead = '(?:(?:it\\s+is|it\'s|it’s|is|es|and\\s+it\\s+is|y\\s+es|and|y)\\s+)?(?:a|an|un|una|the|el)?\\s*';
     var mw = new RegExp('^' + lead + VP_WORD + '(?:\\s+(?:point|value|punto|valor))?$', 'i').exec(s);
@@ -9758,7 +9760,7 @@
       return chained;
     }
     var params = T.seq ? ['a', 'r'] : ['a', 'b'];
-    var paramVal = function (k) { return T.seq ? (k === 'a' ? T.a : T.b) : (k === 'a' ? T.a : T.b); };
+    var paramVal = function (k) { return k === 'a' ? T.a : T.b; };
     var lhs = sides.length === 2 ? sides[0].trim() : null, rhs = (sides.length === 2 ? sides[1] : sides[0]).trim();
     if (!rhs || (lhs !== null && !lhs)) return { unreadable: err('empty-side') };
     var isFnName = lhs === null ? false :
@@ -9981,8 +9983,7 @@
   var FN_NUM = '-?\\d+(?:\\.\\d+)?(?:/\\d+)?';
   MESSAGES['err-func-phrase'] = 'Write how the graph changes, like “up 3”, “left 2” or “stretched by 2”.';
   function fnPlain(s) {
-    return normalizeSymbols(String(s || '')).toLowerCase().replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i')
-      .replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u').replace(/\s+/g, ' ').trim();
+    return stripAccents(normalizeSymbols(String(s || '')).toLowerCase()).replace(/\s+/g, ' ').trim();
   }
   function fnNumber(text) {
     var ex = parseExpr(normalize(String(text || '')));
@@ -10312,11 +10313,6 @@
     var lp = fnLineParts(P, raw);
     return lp.parts && lp.parts.length ? normalize(lp.parts[lp.parts.length - 1]) : null;
   }
-  function funcLines(P, lines) {
-    var out = [];
-    (lines || []).forEach(function (t) { if (!P || !P.inner) return; var lp = fnLineParts(P, t); if (lp.parts) out = out.concat(lp.parts); });
-    return out;
-  }
   // shift-direction: for g(x) = f(x ± c), a part equal to f(x ∓ c), written with the shift (x ∓ c) or as the first line.
   // A first line that only matches by value is not tagged when the plain problem names the slip distribute-negative:
   // for a rule like 36 − 2x, distributing −2 over (x − 2) with the sign slipped gives f(x + 2) too, and the student
@@ -10538,7 +10534,7 @@
   MESSAGES['problem-graph'] = 'I can’t read this graph problem. Try one like “Graph y = 2x + 1” or “Plot the point (2, 3)”.';
   MESSAGES['problem-graph-config'] = 'This page can’t check graph problems.';
   // a line that can't be read: what a line of this mode looks like, with letters in place of numbers (never an answer)
-MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a grid, or a number for a number line.';
+  MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a grid, or a number for a number line.';
   MESSAGES['err-graph-line-line'] = 'Write a point as (x, y), the line’s equation, or “through (a, b) and (c, d)”.';
   MESSAGES['err-graph-line-numline'] = 'Say what goes at the boundary and which way to shade, like “open circle at a, shaded left” or “closed dot at a, shaded right”.';
   MESSAGES['err-graph-line-ineq'] = 'Describe each boundary, like “dashed line y = mx + b, shaded above” or “solid line …, shaded below”.';
@@ -10578,9 +10574,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   // ---- text and numbers
   // lower case, accents off, the dashes and inequality signs as plain text, spaces collapsed (same length is not kept)
   function grFlat(s) {
-    return String(s == null ? '' : s).replace(/[−‒–—―﹣－]/g, '-').replace(/[≤⩽]/g, '<=').replace(/[≥⩾]/g, '>=').replace(/≠/g, '!=')
-      .toLowerCase().replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i').replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u')
-      .replace(/[¿¡]/g, ' ').replace(/\s+/g, ' ').trim();
+    return stripAccents(String(s == null ? '' : s).replace(DASH_RE, '-').replace(/[≤⩽]/g, '<=').replace(/[≥⩾]/g, '>=').replace(/≠/g, '!=')
+      .toLowerCase()).replace(/[¿¡]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   // |…| → abs(…): a bar opens after the start, an operator, "(" or "=", and closes otherwise
   function grBars(s) { return barsCore(s).t; }
@@ -10656,20 +10651,20 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   function grEq(a, b) { return a === b || (isFinite(a) && isFinite(b) && near(a, b, 1e-12)); }
   function grIv(lo, hi, loIn, hiIn) { return { lo: lo, hi: hi, loIn: !!loIn && isFinite(lo), hiIn: !!hiIn && isFinite(hi) }; }
   function grSetNorm(parts) {
-    var a = parts.filter(function (p) { return p && (p.lo < p.hi - 1e-12 || (grEq(p.lo, p.hi, 1e-12) && p.loIn && p.hiIn)); })
+    var a = parts.filter(function (p) { return p && (p.lo < p.hi - 1e-12 || (grEq(p.lo, p.hi) && p.loIn && p.hiIn)); })
       .map(function (p) { return grIv(p.lo, p.hi, p.loIn, p.hiIn); })
       .sort(function (p, q) { return p.lo - q.lo || (q.loIn ? 1 : 0) - (p.loIn ? 1 : 0); });
     var out = [];
     a.forEach(function (p) {
       var last = out[out.length - 1];
-      if (last && (p.lo < last.hi - 1e-12 || (grEq(p.lo, last.hi, 1e-12) && (p.loIn || last.hiIn)))) {
+      if (last && (p.lo < last.hi - 1e-12 || (grEq(p.lo, last.hi) && (p.loIn || last.hiIn)))) {
         if (p.hi > last.hi + 1e-12) { last.hi = p.hi; last.hiIn = p.hiIn; } else if (grEq(p.hi, last.hi)) last.hiIn = last.hiIn || p.hiIn;
-        if (grEq(p.lo, last.lo, 1e-12) && p.loIn) last.loIn = true;
+        if (grEq(p.lo, last.lo) && p.loIn) last.loIn = true;
       } else out.push(grIv(p.lo, p.hi, p.loIn, p.hiIn));
     });
     return out;
   }
-  function grEnd(a, b) { return (!isFinite(a) && !isFinite(b) && (a > 0) === (b > 0)) || (isFinite(a) && isFinite(b) && (grEq(a, b, 1e-9) || grClose(a, b))); }
+  function grEnd(a, b) { return (!isFinite(a) && !isFinite(b) && (a > 0) === (b > 0)) || (isFinite(a) && isFinite(b) && (grEq(a, b) || grClose(a, b))); }
   // ends: false ignores whether an end point is in (an increasing interval may be written either way)
   function grSetEq(A, B, ends) {
     if (A.length !== B.length) return false;
@@ -10681,7 +10676,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
   }
   function grInSet(S, v) {
     for (var i = 0; i < S.length; i++) {
-      var p = S[i], lo = v > p.lo + 1e-12 || (p.loIn && grEq(v, p.lo, 1e-12)), hi = v < p.hi - 1e-12 || (p.hiIn && grEq(v, p.hi, 1e-12));
+      var p = S[i], lo = v > p.lo + 1e-12 || (p.loIn && grEq(v, p.lo)), hi = v < p.hi - 1e-12 || (p.hiIn && grEq(v, p.hi));
       if (lo && hi) return true;
     }
     return false;
@@ -10694,9 +10689,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     var v = letter || 'x', es = lang === 'es', nt = function (x) { return F ? grNumT(x, F) : fmtNum(x); };
     if (!S.length) return es ? 'ningún número' : 'no numbers';
     if (grIsAll(S)) return es ? 'todos los números reales' : 'all real numbers';
-    if (S.every(function (p) { return grEq(p.lo, p.hi, 1e-12); })) return '{' + S.map(function (p) { return nt(p.lo); }).join(', ') + '}';
+    if (S.every(function (p) { return grEq(p.lo, p.hi); })) return '{' + S.map(function (p) { return nt(p.lo); }).join(', ') + '}';
     return S.map(function (p) {
-      if (grEq(p.lo, p.hi, 1e-12)) return v + ' = ' + nt(p.lo);
+      if (grEq(p.lo, p.hi)) return v + ' = ' + nt(p.lo);
       if (p.lo === -Infinity) return v + (p.hiIn ? ' ≤ ' : ' < ') + nt(p.hi);
       if (p.hi === Infinity) return v + (p.loIn ? ' ≥ ' : ' > ') + nt(p.lo);
       return nt(p.lo) + (p.loIn ? ' ≤ ' : ' < ') + v + (p.hiIn ? ' ≤ ' : ' < ') + nt(p.hi);
@@ -11123,7 +11118,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     if (F.kind === 'points') return grSetNorm(F.pts.map(function (p) { return grIv(p.y, p.y, true, true); }));
     var raw = F.raw || F.f, pieces;
     if (F.kind === 'piecewise') pieces = F.pieces.map(function (pc) {
-      return { iv: pc.iv, f: pc.f, turns: [], lim: function (side) { return grEq(pc.m, 0, 1e-12) ? pc.b : (pc.m > 0) === (side > 0) ? Infinity : -Infinity; } };
+      return { iv: pc.iv, f: pc.f, turns: [], lim: function (side) { return grEq(pc.m, 0) ? pc.b : (pc.m > 0) === (side > 0) ? Infinity : -Infinity; } };
     });
     else pieces = F.dom.map(function (iv) { return { iv: iv, f: raw, turns: grTurns(F).filter(function (c) { return c > iv.lo && c < iv.hi; }), lim: function (side) { return grLimit(F, side); } }; });
     var parts = [];
@@ -11135,12 +11130,12 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       var lo = Infinity, hi = -Infinity, loIn = false, hiIn = false;
       cand.forEach(function (c) {
         if (isNaN(c.v)) return;
-        if (c.v < lo - 1e-12) { lo = c.v; loIn = c.inn; } else if (grEq(c.v, lo, 1e-12)) loIn = loIn || c.inn;
-        if (c.v > hi + 1e-12) { hi = c.v; hiIn = c.inn; } else if (grEq(c.v, hi, 1e-12)) hiIn = hiIn || c.inn;
+        if (c.v < lo - 1e-12) { lo = c.v; loIn = c.inn; } else if (grEq(c.v, lo)) loIn = loIn || c.inn;
+        if (c.v > hi + 1e-12) { hi = c.v; hiIn = c.inn; } else if (grEq(c.v, hi)) hiIn = hiIn || c.inn;
       });
       if (lo === Infinity) return;
       // a flat piece reaches its one value inside the piece, whatever its ends
-      if (grEq(lo, hi, 1e-12)) { loIn = hiIn = true; }
+      if (grEq(lo, hi)) { loIn = hiIn = true; }
       parts.push(grIv(lo, hi, loIn, hiIn));
     });
     return grSetNorm(parts);
@@ -11221,7 +11216,6 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     var s = flat.replace(/([.?!])\s+(?=\S)/g, '$1\u0001');
     return s.split('\u0001').map(function (x) { return x.trim().replace(/[.?!]+$/, '').trim(); }).filter(Boolean);
   }
-  function grCut(s, re) { return String(s).replace(re, '').trim(); }
   // a list of items "A and B", "A; B", "A, B", "A junto con B" (top level only)
   function grList(s) {
     var parts = [];
@@ -12060,12 +12054,6 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     try { S0 = describeSet(L, L.vars[0]); } catch (e2) { S0 = null; }
     if (!S0) return null;
     return { v: L.vars[0], set: S0 };
-  }
-  // two sorted lists of numbers are the same (grClose, so a rounded problem's numbers may be rounded)
-  function grSameVals(A, B) {
-    if (A.length !== B.length) return false;
-    for (var i = 0; i < A.length; i++) if (!grClose(A[i], B[i])) return false;
-    return true;
   }
   function grTag(list, tag) { if (list.indexOf(tag) < 0) list.push(tag); return list; }
 
@@ -13042,7 +13030,6 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     interpretShow: interpretShow,
     check: check,
     funcLine: funcLine,
-    funcLines: funcLines,
     // a graph phrase ("left 7", "shifted 2 units to the left") in one language's words ("izquierda 7"), or null
     funcPhrase: function (text, lang) { var g = fnPhrase(text); return g ? fnEffectText(g, lang) : null; },
     // graphs (extension 6, Part 4): a graph answer line in one language's words ("dashed line …, shaded above" /
@@ -13051,14 +13038,10 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     // data lists (extension 13): a data answer line in one language's words ("median = 5" / "mediana = 5"), or null
     dataPhrase: dataPhrase,
     graphKey: function (P) { return P && P.ok && P.kind === 'graph' ? grKey(P) : null; },
-    describeSet: describeSet,
-    sameSet: sameSet,
     sameExpr: sameExpr,
     leakCheck: leakCheck,
     verifyExample: verifyExample,
     fmtNum: fmtNum,
-    polyToString: polyToString,
-    errorMessage: errorMessage,
     messages: MESSAGES,
     fillMessage: fillMessage,
     literalNext: literalNext,

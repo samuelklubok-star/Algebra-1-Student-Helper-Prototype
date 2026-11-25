@@ -249,7 +249,11 @@
         // a decoration for every daily quest finished, in this order
         decorations: { list: ['star', 'moon-sticker', 'ribbon', 'medal', 'comet', 'planet-sticker'] },
         // the journey: every launch (a branch's mission solved with no help) takes the rocket one stop further
-        stops: ['pad', 'orbit', 'moon', 'mars', 'asteroids', 'jupiter', 'saturn']
+        stops: ['pad', 'orbit', 'moon', 'mars', 'asteroids', 'jupiter', 'saturn'],
+        // how near each next upgrade is, measured in problems, to pick the one the line under the rocket names: a
+        // skill is about three problems and an explanation, a quest two, a mission four (a small upgrade costs the
+        // problems still to solve, a flame the streak days still to go)
+        costs: { skill: 3, quest: 2, launch: 4 }
       },
       // A boss problem at the end of a branch: Regents style, original. It opens when every skill of the branch that
       // can be finished now is done; solving it with no help is a launch. Branches with no skill to finish yet have none.

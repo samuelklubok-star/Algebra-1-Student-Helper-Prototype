@@ -833,7 +833,7 @@
     }
     if (node.isOperatorNode && node.fn === 'pow') {
       var b = topOf(node.args[1]);
-      if (b.isConstantNode && Number.isInteger(b.value) && hasSum(node.args[0])) { var c3 = productTerms(node.args[0]); return c3 == null ? null : Math.pow(c3, b.value); }
+      if (b.isConstantNode && typeof b.value === 'number' && isFinite(b.value) && b.value % 1 === 0 && hasSum(node.args[0])) { var c3 = productTerms(node.args[0]); return c3 == null ? null : Math.pow(c3, b.value); }
       return 1;
     }
     return 1;
@@ -1448,7 +1448,7 @@
     return r && (r.state === 'wrong' || r.state === 'incomplete') ? ex : null;
   }
 
-  return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample, families: FAMILIES, builders: Object.keys(BUILD),
+  return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample,
     moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills,
     readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike };
 }));

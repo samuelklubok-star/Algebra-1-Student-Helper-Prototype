@@ -57,6 +57,23 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
   const reg = JSON.parse(read('data/regents-items.json'));
   ok(byName.StepCheckRegentsItems.items.length === reg.items.length && byName.StepCheckRegentsItems.items.every((it, i) => !('template' in it) && !('seed' in it) &&
     same(it, Object.assign({}, reg.items[i], { template: undefined, seed: undefined }))), 'data: the Regents items without the generator\'s template and seed');
+  // Every data global a module reads in the browser is a packed piece, a module's own global or one build.js writes
+  // (the modules fall back quietly, `root.StepCheckWhichItems || { items: [] }`, so a renamed or missing piece would
+  // empty a feature with no error), and every packed piece is read by some module.
+  const allSrc = fs.readdirSync(path.join(ROOT, 'src')).filter((f) => /\.js$/.test(f));
+  const readsOf = new Set(), definedBy = new Set();
+  allSrc.forEach((f) => {
+    const code = read('src/' + f);
+    (code.match(/\b(?:root|window)\.StepCheck[A-Za-z]+/g) || []).forEach((m) => readsOf.add(m.replace(/^\w+\./, '')));
+    (code.match(/\broot\.StepCheck[A-Za-z]+\s*=[^=]/g) || []).forEach((m) => definedBy.add(m.replace(/^root\.|\s*=[^=]$/g, '')));
+  });
+  (read('build.js').match(/\broot\.StepCheck[A-Za-z]+\s*=[^=]/g) || []).forEach((m) => definedBy.add(m.replace(/^root\.|\s*=[^=]$/g, '')));
+  const packedNames = new Set(PD.BLOBS.map((b) => b.name));
+  const unknown = [...readsOf].filter((n) => !definedBy.has(n) && !packedNames.has(n));
+  ok(unknown.length === 0, 'data: every StepCheck global a module reads is packed, a module\'s own or written by build.js', unknown);
+  const unread = [...packedNames].filter((n) => !readsOf.has(n));
+  ok(unread.length === 0, 'data: every packed piece is read by some module', unread);
+  ok(definedBy.has('StepCheckSkills') && definedBy.has('StepCheckSkillPrereqs') && readsOf.size > 40, 'data: the scan of the modules found the globals', [readsOf.size, definedBy.size]);
   const derived = PD.derived(byName.StepCheckSkillMap);
   ok(same(derived.StepCheckSkills, Object.fromEntries(skills.map((s) => [s.id, s.name]))) &&
     same(derived.StepCheckSkillPrereqs, Object.fromEntries(skills.filter((s) => (s.prerequisites || []).length).map((s) => [s.id, s.prerequisites]))), 'data: the skill names and prerequisites built from the map are the lists build.js used to write');
@@ -124,6 +141,27 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
   // ------------------------------------------------------------------ 3. the start of the page
   const bootSrc = read('src/boot.js');
   ok(!/=>|\blet\b|\bconst\b|`/.test(bootSrc), 'boot.js is plain ES5');
+  // the ES5 modules (CLAUDE.md's list) call no built-in that came after ES5 (Number.isInteger, Object.assign, .includes(),
+  // ...). src/engine.js is left out: it has its own (Number.isInteger, Math.hypot), for the engine's reviewer.
+  const ES5_MODULES = ['problems', 'pictures', 'pictures-config', 'explore', 'fading', 'clicked', 'tree-config', 'tree-explorer', 'tree-explorer-config', 'progress', 'diagnostic', 'savecode',
+    'game', 'steps', 'steps-config', 'visuals', 'examples', 'find', 'speak', 'glossary', 'review', 'session', 'regents', 'boot'];
+  const LATER = /\bNumber\.(?:isInteger|isFinite|isNaN|isSafeInteger|EPSILON|parseFloat|parseInt)\b|\bObject\.(?:assign|entries|values|fromEntries)\b|\bArray\.(?:from|of)\b|\.(?:includes|startsWith|endsWith|padStart|padEnd|repeat|find|findIndex)\(|\bMath\.(?:hypot|sign|trunc|log10|log2|cbrt)\b/;
+  const laterUses = ES5_MODULES.filter((n) => LATER.test(read('src/' + n + '.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')));
+  ok(laterUses.length === 0, 'the ES5 modules call no built-in added after ES5', laterUses);
+  // a config number has one home, its config file: these modules read it from there with no second copy as a fallback
+  // (`x || 4`, `x == null ? 60 : x`, `typeof x === 'number' ? x : 0.9`), so the two can never drift apart (review 14c-8)
+  const CONFIG_READS = { speak: ['rate', 'voiceWaitMs', 'maxChars'], diagnostic: ['maxQuestions', 'maxCards', 'secondsPerCard', 'maxStartHere'],
+    which: ['mixedItems', 'passSort'], find: ['choices'], fading: ['tries'], explore: ['perTerm', 'shift', 'outside', 'perList', 'tries'], clicked: ['need'] };
+  const copies = [];
+  Object.keys(CONFIG_READS).forEach((n) => {
+    const code = read('src/' + n + '.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+    CONFIG_READS[n].forEach((k) => {
+      const re = new RegExp('\\.' + k + '\\b\\)?\\s*(\\|\\|\\s*\\[?\\s*\\d|==\\s*null\\s*\\?\\s*\\[?\\s*\\d|\\.length\\s*\\?\\s*[\\w.]+\\s*:\\s*\\[?\\s*\\d|:\\s*\\[?\\s*\\d)');
+      const m = code.match(new RegExp('[^\\n]{0,30}' + re.source + '[^\\n]{0,10}'));
+      if (m) copies.push(n + '.js: ' + m[0].trim());
+    });
+  });
+  ok(copies.length === 0, 'config numbers have no fallback copy in the modules that read them', copies);
   ok(!/localStorage|sessionStorage|indexedDB|document\.cookie|\bfetch\(|XMLHttpRequest|sendBeacon|innerHTML|\beval\(|new Function/.test(bootSrc), 'boot.js stores nothing, sends nothing, and never turns text into code');
   const WORDS = { old: { en: T.en['boot-old'], es: T.es['boot-old'] }, load: { en: T.en['boot-load'], es: T.es['boot-load'] } };
   ok(Object.values(WORDS).every((w) => w.en && w.es && w.en !== w.es), 'the two messages are in src/strings.js, English and Spanish');

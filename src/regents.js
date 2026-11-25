@@ -774,6 +774,6 @@
     passLine: function (opts) { return copy(cfg(opts && opts.config).passLine); },
     classProblem: function (opts) { return cfg(opts && opts.config).classProblem; },
     errorType: function (id, item, P, opts) { return typeOf(id, item || null, P || null, cfg(opts && opts.config)); },
-    slotOf: slotOf, canon: canon, config: CONFIG.regents
+    canon: canon, config: CONFIG.regents
   };
 }));

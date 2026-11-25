@@ -10448,6 +10448,262 @@ async function fixes2026Content(browser) {
 
 // code: one block per fix of the "code" group (E2E_ONLY=fixes-code runs it alone)
 async function fixes2026Code(browser) {
+  // fix 14a-7: a session started on the "My own problem" tab, then the tree's "My own problem" button: the session stops
+  // for now and the box is there with the focus in it (the same as from any other tab; selectTopic skipped it for the
+  // same topic)
+  {
+    const SCODE = require('../src/savecode.js');
+    const dayStr = (back) => { const d = new Date(); d.setDate(d.getDate() - back); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+    const DONE = ['found-combine-like-terms', 'found-distribute', 'lin-two-step', 'expr-binomial-product', 'quad-zero-product'], OLD = dayStr(10);
+    const code = SCODE.encode({ day: OLD, done: DONE, fresh: Object.fromEntries(DONE.map((id) => [id, OLD])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
+    const look = (page) => page.evaluate(() => {
+      const $ = (id) => document.getElementById(id), b = $('custom-problem');
+      return { mode: $('ss-box').getAttribute('data-mode'), box: !!(b && b.getClientRects().length), work: $('work').hidden, practice: !$('view-practice').hidden, active: document.activeElement && (document.activeElement.id || document.activeElement.tagName) };
+    });
+    for (const tab of ['tab-custom', 'tab-linear']) {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await page.click('#view-tab-tree');
+      await page.fill('#save-input', code);
+      await page.press('#save-input', 'Enter');
+      await page.waitForSelector('#save-note');
+      await page.click('#view-tab-practice');
+      await page.click('#' + tab);
+      await page.click('#ss-start');
+      await page.waitForTimeout(200);
+      const before = await look(page);
+      await page.click('#view-tab-tree');
+      await page.click('#tree-own');
+      await page.waitForTimeout(200);
+      const v = await look(page);
+      ok('fix 14a-7: a session started on the ' + tab + ' tab, then the tree\'s "My own problem": the session stops for now and the box is there with the focus in it',
+        before.mode === 'run' && v.practice && v.mode === 'session' && v.box && v.active === 'custom-problem', JSON.stringify({ before, v }));
+      ok('fix 14a-7 (' + tab + '): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+  // fix 14a-1: the first open of the Skill tree tab builds no check-up plan (the whole bank read by the engine, most of a
+  // second on a laptop) just to say "About n minutes"; the plan is built when Start is pressed
+  {
+    const DGN = require('../src/diagnostic.js'), STR = require('../src/strings.js');
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+    await page.evaluate(() => { const Q = window.StepCheckDiagnostic.quick, p = Q.plan; window.__qcPlans = 0; Q.plan = function () { window.__qcPlans++; return p.apply(this, arguments); }; });
+    const t0 = Date.now();
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#qc-start');
+    const ms = Date.now() - t0, intro = await page.$eval('#tree-diag', (e) => e.textContent), built = await page.evaluate(() => window.__qcPlans);
+    const want = STR.en['qc-intro'].replace('{minutes}', String(DGN.quick.minutesFor(null)));
+    ok('fix 14a-1: the first open of the Skill tree tab builds no check-up plan (' + ms + ' ms) and still says "' + want + '"', built === 0 && intro.includes(want), JSON.stringify({ built, intro: intro.slice(0, 160) }));
+    await page.click('#qc-start');
+    await page.waitForTimeout(200);
+    const after = await page.evaluate(() => window.__qcPlans);
+    ok('fix 14a-1: "Start" builds the plan (once) and the check-up starts', after === 1 && !(await page.$('#qc-start')), 'plans built: ' + after);
+    ok('fix 14a-1: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 14a-10: controls no test drove before (the recovery paths and the alternatives a stuck student reaches for)
+  {
+    const STR = require('../src/strings.js');
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+    const { page, ctx, errors } = await newPage(browser, { mock: true });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    // "Stop" while a photo of the work is read: nothing goes on the sheet, "Read my work" comes back
+    await page.fill('#line-0', '2x = 11');
+    const linesBefore = await page.$$eval('#lines .line-input', (es) => es.map((e) => e.value));
+    await page.evaluate(() => { window.__aiDelay = 2500; });
+    await page.setInputFiles('#photo-input', { name: 'work.png', mimeType: 'image/png', buffer: png });
+    await page.click('#btn-read');
+    await page.waitForSelector('#btn-read-stop:visible');
+    await page.click('#btn-read-stop');
+    await page.waitForSelector('#btn-read-stop', { state: 'hidden', timeout: 8000 });
+    let st = await page.evaluate(() => ({ status: document.getElementById('photo-status').textContent, read: !document.getElementById('btn-read').disabled, undo: !document.getElementById('btn-undo').hidden,
+      lines: Array.from(document.querySelectorAll('#lines .line-input')).map((e) => e.value) }));
+    ok('fix 14a-10: "Stop" while a photo of the work is read: "' + STR.en['photo-stopped'] + '", the sheet as it was, "Read my work" is back, no Undo',
+      st.status === STR.en['photo-stopped'] && st.read && !st.undo && st.lines.join('|') === linesBefore.join('|') && linesBefore[0] === '2x = 11', JSON.stringify({ linesBefore, st }));
+    // "Stop" while a photo of the problem is read ("My own problem"): the box stays empty and says so
+    await page.click('#tab-custom');
+    await page.waitForSelector('#own-photo');
+    await page.setInputFiles('#own-photo-input', { name: 'problem.png', mimeType: 'image/png', buffer: png });
+    await page.click('#own-photo-read');
+    await page.waitForSelector('#own-photo-stop');
+    const stopFocus = await page.evaluate(() => document.activeElement && document.activeElement.id);
+    await page.click('#own-photo-stop');
+    await page.waitForSelector('#own-photo-stop', { state: 'detached', timeout: 8000 });
+    st = await page.evaluate(() => ({ status: document.getElementById('own-photo-status').textContent, box: document.getElementById('custom-problem').value, confirm: !!document.getElementById('own-reading'), focus: document.activeElement && document.activeElement.id }));
+    ok('fix 14a-10: "Stop" while a photo of the problem is read: the focus was on Stop, then "' + STR.en['photo-stopped'] + '", nothing in the box, no "Is this your problem?", the focus in the box',
+      stopFocus === 'own-photo-stop' && st.status.includes(STR.en['photo-stopped']) && st.box === '' && !st.confirm && st.focus === 'custom-problem', JSON.stringify({ stopFocus, st }));
+    await page.evaluate(() => { window.__aiDelay = 300; });
+    // the explanation's step select: another step is the one the AI coach is asked about
+    await customProblem(page, 'Solve 2x + 3 = 11');
+    await page.fill('#line-0', '2x = 8');
+    await page.click('#btn-add');
+    await page.fill('#line-1', 'x = 4');
+    await page.click('#btn-check');
+    await page.waitForSelector('#explain-step');
+    const opts = await page.$$eval('#explain-step option', (os) => os.map((o) => o.value + '=' + o.textContent));
+    await page.selectOption('#explain-step', '1');
+    await page.fill('#explain-text', 'I divided both sides by 2.');
+    await page.click('#feedback-body .explain .btn--ghost');
+    await page.waitForFunction(() => window.__calls.some((c) => c.kind === 'explain'));
+    const ask = await page.evaluate(() => window.__calls.filter((c) => c.kind === 'explain').pop().input);
+    ok('fix 14a-10: the explanation\'s step select: picking "line 1 → line 2" asks the coach about that step (from "2x = 8" to "x = 4")',
+      opts.length === 2 && /Step: from "2x = 8" to "x = 4"/.test(ask), JSON.stringify(opts) + ' | ' + (ask.match(/Step: .*/) || [''])[0]);
+    // the grid of a sketch: the label of the next point, and Clear
+    await customProblem(page, 'Sketch y = 18 − 3x for 0 ≤ x ≤ 4.');
+    await page.waitForSelector('#gd-label');
+    await page.selectOption('#gd-label', 'closed');
+    await page.focus('#gd-board');
+    await page.keyboard.press('Enter');
+    const lab = await page.evaluate(() => ({ status: document.getElementById('gd-status').textContent, label: document.querySelector('#gd-board svg').getAttribute('aria-label'), marks: document.querySelectorAll('#gd-board circle[data-value]').length }));
+    ok('fix 14a-10: the grid\'s label select: a point placed after picking "Closed dot" is a closed dot in the picture\'s words', lab.marks === 1 && /closed dot/i.test(lab.label), JSON.stringify(lab));
+    await page.click('[data-fk="gd-clear"]');
+    const clr = await page.evaluate(() => ({ status: document.getElementById('gd-status').textContent, marks: document.querySelectorAll('#gd-board circle[data-value]').length, label: document.querySelector('#gd-board svg').getAttribute('aria-label') }));
+    ok('fix 14a-10: the grid\'s Clear takes every point away and says "' + STR.en['gd-cleared'] + '"', clr.marks === 0 && clr.status.trim() === STR.en['gd-cleared'] && /No points yet/.test(clr.label), JSON.stringify(clr));
+    // the explore slider by mouse: a drag sets the guess (the tests moved it with the arrow keys only)
+    await customProblem(page, 'Simplify 13x − 2x + 1');
+    await page.click('#btn-explore');
+    await tapChip(page, '13x');
+    await tapChip(page, '−2x');
+    await exBtn(page, 'sortRest');
+    const sl = '#explore [role="slider"]';
+    await page.waitForSelector(sl);
+    const r = await page.$eval(sl, (e) => { e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return { x: b.left, y: b.top + b.height / 2, w: b.width, min: Number(e.getAttribute('aria-valuemin')), max: Number(e.getAttribute('aria-valuemax')) }; });
+    await page.mouse.move(r.x + 22, r.y);
+    await page.mouse.down();
+    await page.mouse.move(r.x + r.w / 2, r.y, { steps: 4 });
+    await page.mouse.move(r.x + r.w - 22, r.y, { steps: 4 });
+    await page.mouse.up();
+    const end = await page.$eval(sl, (e) => ({ now: Number(e.getAttribute('aria-valuenow')), focus: document.activeElement === e }));
+    await page.mouse.move(r.x + r.w / 2, r.y + 200);
+    const after = await page.$eval(sl, (e) => Number(e.getAttribute('aria-valuenow')));
+    ok('fix 14a-10: the explore slider dragged with the mouse to its right end: the guess is its largest value, the slider has the focus, and moving the mouse after letting go changes nothing',
+      end.now === r.max && end.focus && after === r.max, JSON.stringify({ r, end, after }));
+    ok('fix 14a-10: no page errors (photos, explanation, grid, slider)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    // the region check from its quiet offer, and another starting point from the done screen
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+    await qcOpen(page);
+    await page.evaluate(() => { location.hash = '#map'; });
+    await page.waitForSelector('.te-card[data-unit="expressions"]');
+    await page.click('.te-card[data-unit="expressions"]:visible');
+    await page.waitForSelector('#qc-offer-go');
+    await page.click('#qc-offer-go');
+    const rs = await qcScreen(page);
+    ok('fix 14a-10: "Check this region" in the quiet offer starts the region check: a card of that region under its name', rs.kind === 'card' && SKILL_UNIT[rs.skill] === 'expressions' && /^Quick check: /.test(await text(page, '.qc-region')), JSON.stringify(rs));
+    await page.click('#qc-stop');
+    await ctx.close();
+    const P2 = await newPage(browser, { mode: 'quick' }), p2 = P2.page;
+    await qcOpen(p2);
+    await p2.click('#qc-start');
+    // knows Ground work only: the starting points are in Equations and Lines and graphs, so the done screen lists the others
+    await qcDrive(p2, (x) => (x.kind === 'card' ? (x.skill && /^found/.test(x.skill) ? 'can' : 'new') : x.kind === 'question' ? (/^found/.test(x.skill) ? 'right' : 'miss') : x.kind === 'anyway' ? 'skip' : 'next'), 40);
+    const others = await p2.$$eval('#qc-others [id^="qc-other-"]', (bs) => bs.map((b) => b.id.slice('qc-other-'.length)));
+    if (others.length) {
+      await p2.click('#qc-others summary');
+      await p2.click('#qc-other-' + others[0]);
+      const v = await p2.evaluate(() => ({ practice: !document.getElementById('view-practice').hidden, done: !!document.getElementById('qc-done') }));
+      await p2.check('#teacher-toggle');
+      const tv = await text(p2, '#teacher');
+      ok('fix 14a-10: another starting point from the done screen ("' + others[0] + '"): the Practice tab with a problem of that skill', v.practice && !v.done && (tv.includes(others[0]) || tv.includes(SKILL_NAME[others[0]])), JSON.stringify(v) + ' ' + tv.slice(0, 400));
+    } else ok('fix 14a-10: the done screen lists other starting points to drive', false, 'none listed');
+    ok('fix 14a-10: no page errors (check-up)', errors.length === 0 && P2.errors.length === 0, errors.concat(P2.errors).join(' | '));
+    await P2.ctx.close();
+  }
+  {
+    // the practice path's quick check (after two moves back at one level): a number typed in #path-check-answer
+    const Fd = require('../src/fading.js'), STR = require('../src/strings.js');
+    const { page, ctx, errors } = await newPage(browser, {});
+    const problem = () => page.evaluate(() => (document.getElementById('problem-line') || {}).textContent || '');
+    const linesOf = async () => {
+      const shown = (await problem()).trim();
+      const w = Fd.worked(/^(Subtract|Resta)\s/.test(shown) ? shown : 'Simplify ' + shown.replace(/^\s*(Simplify|Simplifica|Combine like terms(?: in)?|Combina los términos semejantes(?: en)?)\s*/, ''));
+      return w.ok ? w.lines.map((l) => l.text) : [];
+    };
+    const solve = async (wrongAt) => {
+      const lines = await linesOf(), first = await page.inputValue('#line-0');
+      for (let k = first && first === lines[0] ? 1 : 0; k < lines.length; k++) {
+        if (!(await page.$('#line-' + k))) await page.click('#btn-add');
+        await page.fill('#line-' + k, k === wrongAt ? '99x + 1' : lines[k]);
+      }
+      await page.click('#btn-check');
+      return lines;
+    };
+    const next = async () => { await page.focus('#path-next'); await page.keyboard.press('Enter'); };
+    await page.click('#tab-path');
+    await page.focus('#path-my-turn'); await page.keyboard.press('Enter');
+    for (let round = 0; round < 2; round++) {
+      await solve(-1); await next();   // Finish, done alone: On your own
+      const fy = await solve(1);       // On your own: a slip, a hint, the fix: back to Finish
+      await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+      await page.waitForSelector('[data-fk="hint-1"]');
+      await page.fill('#line-1', fy[1]);
+      await page.click('#btn-check');
+      await next();
+    }
+    await page.waitForSelector('#path-check-answer');
+    const q = await text(page, '#path-check-q');
+    await page.press('#path-check-answer', 'Enter');
+    const empty = await text(page, '#path-status');
+    await page.fill('#path-check-answer', '999');
+    await page.press('#path-check-answer', 'Enter');
+    await page.waitForSelector('#path-check-fb');
+    const fb = await text(page, '#path-check-fb');
+    ok('fix 14a-10: the path\'s quick check after two moves back: Enter on an empty box asks for a number, a typed answer gets its feedback and the box goes',
+      q.startsWith(STR.en['lab-pre-intro']) && empty.includes(STR.en['lab-guess-empty']) && fb.length > 0 && !(await page.$('#path-check-answer')), JSON.stringify({ q, empty, fb }));
+    ok('fix 14a-10: no page errors (the path\'s quick check)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 14a-9: a throw inside a reply's success step never leaves a button off for good, and Enter in the class-code
+  // field while the code is checked sends one request, not two
+  {
+    const STR = require('../src/strings.js');
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+    const { page, ctx, errors } = await newPage(browser, { mock: true });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    await page.click('#tab-custom');
+    await page.waitForSelector('#custom-problem');
+    await page.evaluate(async () => {   // the mock's reply to a photo throws when the page reads its lines
+      const s = await window.claude.use('sample'), json = s.json;
+      s.json = async (input, o) => { const r = await json(input, o); return o && o.task === 'transcribe' ? Object.defineProperty(Object.assign({}, r), 'lines', { get() { throw new Error('a throw in the success step'); } }) : r; };
+    });
+    await page.setInputFiles('#photo-input', { name: 'work.png', mimeType: 'image/png', buffer: png });
+    await page.click('#btn-read');
+    await page.waitForSelector('#btn-read-stop', { state: 'hidden', timeout: 8000 }).catch(() => {});
+    const st = await page.evaluate(() => ({ read: !document.getElementById('btn-read').disabled, status: document.getElementById('photo-status').textContent }));
+    ok('fix 14a-9: a throw while a photo of the work is read: "Read my work" comes back, Stop goes and the status says "' + STR.en['ai-default'] + '"',
+      st.read && st.status.includes(STR.en['ai-default']), JSON.stringify(st));
+    ok('fix 14a-9: no page errors (the photo)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    const os = require('os');
+    const { createServer } = require('../server/index.js');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-fix14a9-'));
+    const server = createServer({ client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
+      classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } } });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const S1 = await serverPage(browser, base + '/');
+    const sp = S1.page, asked = [];
+    sp.on('request', (rq) => { if (/\/api\/class\/[A-Z0-9]+$/.test(rq.url())) asked.push(rq.url()); });
+    await sp.route('**/api/class/**', async (route) => { await new Promise((r) => setTimeout(r, 1200)); await route.continue(); });
+    await sp.waitForSelector('#class-toggle:not([hidden])');
+    await sp.click('#class-toggle');
+    await sp.fill('#class-code', 'ABCDEF');
+    await sp.press('#class-code', 'Enter');
+    await sp.waitForTimeout(100);
+    await sp.click('#class-code');
+    await sp.keyboard.press('Enter');
+    await sp.keyboard.press('Enter');
+    await sp.waitForSelector('#class-msg.field-error', { timeout: 8000 });
+    await sp.waitForTimeout(300);
+    ok('fix 14a-9: Enter pressed again in the class-code field while the code is checked: one request, not two', asked.length === 1, asked.length + ' requests: ' + JSON.stringify(asked));
+    ok('fix 14a-9: no page errors (the class code)', S1.errors.length === 0, S1.errors.join(' | '));
+    await S1.ctx.close();
+    await new Promise((r) => server.close(r));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 async function ariaChecks(browser) {

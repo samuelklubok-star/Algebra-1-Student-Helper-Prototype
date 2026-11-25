@@ -58,8 +58,8 @@ const CHECK_NAMES = {
   question: 'asks a question (rough)',
   mistake: 'is about the engine\'s mistake (rough)'
 };
-// aiHint() in src/app.js drops a hint longer than this before it reaches the leak guard
-const PAGE_MAX_CHARS = 600;
+// aiHint() in src/app.js drops a hint longer than this before it reaches the leak guard (the one number, in src/steps-config.js)
+const PAGE_MAX_CHARS = require(path.join(__dirname, '..', 'src', 'steps-config.js')).ai.hintMaxChars;
 const MAX_SENTENCES = 2;
 
 const BANNED = {
@@ -328,4 +328,5 @@ function summary(results) {
   return out;
 }
 
+// BANNED, LANG_WORDS and MAX_SENTENCES are exported for tests to reach; nothing reads them today.
 module.exports = { score, noReply, summary, tellsFix, detectLanguage, sentences, CHECKS, CHECK_NAMES, KEYWORDS, BANNED, LANG_WORDS, PAGE_MAX_CHARS, MAX_SENTENCES };

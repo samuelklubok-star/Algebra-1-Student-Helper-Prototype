@@ -759,8 +759,10 @@
     if (p.phase !== 'predict') return;
     var guess, max = (cfg.predict || {}).maxCount;
     if (p.model === 'numberLine') {
-      // any whole number: the number line's own range is the page's slider (maxCount is a number of tiles)
-      if (typeof ev.value !== 'number' || ev.value !== Math.floor(ev.value) || Math.abs(ev.value) > 1000) { note(c, 'lab-guess-empty'); return; }
+      // any whole number up to predict.maxValue either way: the number line's own range is the page's slider (maxCount
+      // is a number of tiles)
+      var maxValue = (cfg.predict || {}).maxValue;
+      if (typeof ev.value !== 'number' || ev.value !== Math.floor(ev.value) || (maxValue != null && Math.abs(ev.value) > maxValue)) { note(c, 'lab-guess-empty'); return; }
       guess = { value: ev.value };
     } else {
       var n = ev.count;
@@ -1006,7 +1008,7 @@
       return whyEnd(c);
     }
     note(c, ch.fb, ch.fbParams);
-    if (p.why.tries >= (W.tries || 2)) {
+    if (p.why.tries >= W.tries) {
       var rc = find(q.choices, function (x) { return x.right; });
       note(c, 'lab-why-reason', { reason: { key: rc.key, params: rc.params } });
       p.why.right = false; p.why.shown = true;
@@ -1661,7 +1663,7 @@
     if (D.enabled === false || !g.paren || g.factor.n >= 0) return null;
     var inside = g.termIds.map(function (id) { return termOf(T, id); });
     if (!inside.length || inside.some(function (t) { return !t; })) return null;
-    var avoid = {}, totals = {}, perTerm = C.perTerm || 12, p0 = inside[0].power;
+    var avoid = {}, totals = {}, perTerm = C.perTerm, p0 = inside[0].power;
     function avoidAdd(p, n) { if (!avoid[p]) avoid[p] = []; if (!has(avoid[p], Math.abs(n))) avoid[p].push(Math.abs(n)); }
     sd.terms.forEach(function (t) { avoidAdd(t.power, t.coef.n); avoidAdd(t.power, t.value.n); });
     // and no number of the demo is a kind's combined total of the student's line (written or flipped: |c| covers both)
@@ -1674,8 +1676,8 @@
       return sum;
     }
     function otherTotal(coefs, power, o) { return totals[power] != null && Math.abs(opened(coefs, power, o)) === Math.abs(totals[power]); }
-    var shifts = isArray(D.shift) && D.shift.length ? D.shift : [1, 2, 3], deltas = [], tries = D.tries == null ? 6 : D.tries, tried = 0, i, j, k;
-    var outside = isArray(D.outside) && D.outside.length ? D.outside : [2, 3, 1, 4, 5], perList = D.perList == null ? 2 : D.perList;
+    var shifts = isArray(D.shift) ? D.shift : [], deltas = [], tries = D.tries, tried = 0, i, j, k;
+    var outside = isArray(D.outside) ? D.outside : [], perList = D.perList;
     shifts.forEach(function (x) { deltas.push(x, -x); });
     function fitting(t) { return deltas.filter(function (d) { return fits(t, t.coef.n + d); }); }
     // the coefficient lists to try: every term moved the same way; each term moved the first way that fits it; and

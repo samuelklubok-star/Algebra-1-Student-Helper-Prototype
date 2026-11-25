@@ -27,7 +27,8 @@
  *   lists the kinds of help it had, from the click record; in Finish, 'pictures-wrote' counts like a hint), { type: 'prereqAnswer', id,
  *   skill, label, right }, { type: 'avoid', text } (a problem shown worked out elsewhere, like the AI coach's example: no
  *   later problem is it or has its answer).
- * Effects, in order: { type: 'setProblem', text, level, levelId, stage, prefill: [lines], pictures, cards, hintWaits,
+ * Effects, in order: { type: 'setProblem', text, level, levelId, stage, prefill: [lines], pictures, cards, hintWaits (the
+ *   page no longer reads it: hint 1 waits behind "I'd like a hint" on every topic),
  *   skills }, { type: 'reveal', index } (a worked line goes on), { type: 'say', key, params, slot: 'move' | 'step' },
  *   { type: 'prereq', family, level } (one quick check), { type: 'focus', target: 'next-step' | 'my-turn' | 'sheet' |
  *   'path' }, { type: 'record', event } (a row for the teacher view, kept in the state; never sent or stored).
@@ -228,7 +229,7 @@
   function generate(levelId, seed, avoid, opts) {
     var over = opts && isPlain(opts.config) ? opts.config : null, cfg = configOf(over), L = levelById(cfg, levelId);
     if (!L) return { ok: false, reason: 'level' };
-    var tpl = (cfg.templates || {})[L.template || L.id], tries = cfg.tries == null ? 60 : cfg.tries, i, v, last = 'none';
+    var tpl = (cfg.templates || {})[L.template || L.id], tries = cfg.tries, i, v, last = 'none';
     var anchors = isArray(L.anchors) ? L.anchors : [];
     for (i = 0; i < anchors.length; i++) {
       v = vet(String(anchors[i]), null, avoid, over, null);
@@ -446,8 +447,6 @@
     step: step,
     view: view,
     teacherSummary: teacherSummary,
-    configOf: configOf,
-    levelWords: LEVEL_WORDS,
-    stageWords: STAGE_WORDS
+    configOf: configOf
   };
 }));

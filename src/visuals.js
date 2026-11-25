@@ -127,7 +127,6 @@
     });
     return m;
   }
-  function numVal(s) { var v = Number(String(s).replace(MINUS, '-')); return isFinite(v) ? v : null; }
   function fmt(v) { return String(r2(v)).replace('-', MINUS); }
   function text(x, y, s, cls, extra) { var o = { type: 'text', x: r2(x), y: r2(y), text: String(s), cls: cls || 'vz-label' }; if (extra) for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) o[k] = extra[k]; return o; }
   function rect(x, y, w, h, cls, extra) { var o = { type: 'rect', x: r2(x), y: r2(y), w: r2(w), h: r2(h), cls: cls }; if (extra) for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) o[k] = extra[k]; return o; }

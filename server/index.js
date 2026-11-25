@@ -394,4 +394,5 @@ if (require.main === module) {
   process.on('SIGTERM', stop);
 }
 
+// envFile, parseJsonReply and TASKS are exported for tests to reach; nothing reads them today.
 module.exports = { createServer, settingsFromEnv, envFile, parseJsonReply, validate, TASKS, SYSTEM };
