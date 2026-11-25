@@ -175,7 +175,7 @@ conceptual. Where we were least sure, the last column says "please confirm". A c
 The type matters only on 4- and 6-credit questions (on a 2-credit question either kind of single error earns 1).
 
 <!-- the table is checked by test/regents.js: every mistake, its label and its type -->
-The 73 mistakes: 20 computational, 48 conceptual, 1 rounding, 4 graphing. 16 rows are marked "please confirm".
+The 80 mistakes: 21 computational, 54 conceptual, 1 rounding, 4 graphing. 23 rows are marked "please confirm".
 
 | Mistake | What it is | Type | Why | |
 |---|---|---|---|---|
@@ -208,6 +208,7 @@ The 73 mistakes: 20 computational, 48 conceptual, 1 rounding, 4 graphing. 16 row
 | `negative-square` | Squared a negative without parentheses (−3² instead of (−3)²) | computational | −3² entered for (−3)²: a sign slip when squaring. | please confirm |
 | `discriminant-sign` | Sign slip in b² − 4ac | computational | A sign slip while working out b² − 4ac. |  |
 | `neg-b-dropped` | Used b instead of −b in the quadratic formula | computational | b used for −b: a sign slip in a correct formula. |  |
+| `formula-denominator` | Divided by 2 instead of 2a in the quadratic formula | computational | 2 written for 2a under a correct formula: a slip in copying it. | please confirm |
 | `complete-square-unbalanced` | Added the number to only one side when completing the square | conceptual | A number added to one side only: the equation is no longer the same. | please confirm |
 | `word-setup` | Equation doesn’t match the story | conceptual | The equation does not match the story. (A Part IV rubric may count one wrongly written equation as 1 credit off: an item can say so in its own rubric.) | please confirm |
 | `rate-start-swap` | Mixed up the starting amount and the amount that changes | conceptual | The starting amount and the rate swapped: the model does not match the story. |  |
@@ -240,6 +241,12 @@ The 73 mistakes: 20 computational, 48 conceptual, 1 rounding, 4 graphing. 16 row
 | `r-sign-strength` | Read a negative r as a weak correlation | conceptual | A negative r read as weak: what r measures. |  |
 | `freq-vs-value` | Mixed up a data value with how many times it appears | conceptual | A count given where a data value is asked for: what the question asks. |  |
 | `histogram-bin-edge` | Counted a value on the edge of an interval in the interval next to it | graphing | A value counted in the neighbouring interval while making the histogram: a slip in the display. | please confirm |
+| `sequence-n-off-by-one` | Used n where the formula needs n − 1 | conceptual | n used for n − 1: the first term is multiplied by the ratio once too often. | please confirm |
+| `exp-division-reversed` | Used the ratio upside down | conceptual | The ratio taken upside down: growth read as decay, or decay as growth. | please confirm |
+| `exp-ratio-not-root` | Used the change over two or more steps as the change for one step | conceptual | The change over several steps used as the change for one step: how the steps multiply. | please confirm |
+| `exp-start-not-at-zero` | Used a starting value that is not at x = 0 | conceptual | The first value given used as the value at x = 0: what the number in front means. | please confirm |
+| `shift-axis-swap` | Mixed up a change left and right with a change up and down | conceptual | A horizontal change read as a vertical one, or the other way: what the notation means. | please confirm |
+| `association-strength` | Mixed up how strong the association is | conceptual | Strong and weak association mixed up: what the strength means. | please confirm |
 | `input-output-swap` | Mixed up the input (x) and the output (y or f(x)) | conceptual | Inputs and outputs mixed up: what the function means. |  |
 | `non-viable-answer` | Gave an answer that can’t happen in the story | conceptual | An answer that cannot happen in the story: the context was not used. |  |
 | `intercept-axis-swap` | Mixed up the x-intercept and the y-intercept | conceptual | The x-intercept and the y-intercept mixed up: what each one means. |  |
