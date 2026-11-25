@@ -3,52 +3,52 @@
    on the sheet) and a soft one (fills), each with a light and a dark value. Color is never the only signal: every card
    and node also carries its region's name and icon, and every state has words and an icon. */
 :root {
-  --te-sheet-shadow: 0 -8px 28px rgba(0, 0, 0, .22);   /* the phone drawer's shadow, the same in light and dark */
-  --r-foundations: #6b6358; --r-foundations-soft: #efebe5;
-  --r-number: #a05a00; --r-number-soft: #fdf0dc;
-  --r-expressions: #0f766e; --r-expressions-soft: #dcf3f0;
-  --r-linear-equations: #2457c5; --r-linear-equations-soft: #e3ecfc;
-  --r-systems: #4b3fb3; --r-systems-soft: #e8e6fa;
-  --r-functions: #8a3fa8; --r-functions-soft: #f4e6fa;
-  --r-linear-functions: #2f7d32; --r-linear-functions-soft: #e3f2e3;
-  --r-exponential: #b8431a; --r-exponential-soft: #fde8de;
-  --r-sequences: #b0306a; --r-sequences-soft: #fbe4ef;
-  --r-quadratics: #b3261e; --r-quadratics-soft: #fbe3e1;
-  --r-statistics: #0b6e8f; --r-statistics-soft: #dff1f7;
-  --r-other: #4c5868; --r-other-soft: #eef2f7;
-  --road: #b9c4d3; --road-line: #ffffff;
+  --te-sheet-shadow: 0 -8px 28px rgba(40, 24, 12, .22);   /* the phone drawer's shadow, the same in light and dark */
+  --r-foundations: #827d74; --r-foundations-soft: #f5efe6;
+  --r-number: #8c5d0a; --r-number-soft: #ffedd7;
+  --r-expressions: #036357; --r-expressions-soft: #d8f8f1;
+  --r-linear-equations: #3363e0; --r-linear-equations-soft: #e9f0fe;
+  --r-systems: #5031b7; --r-systems-soft: #eeeffd;
+  --r-functions: #76376f; --r-functions-soft: #ffe8fb;
+  --r-linear-functions: #2a8549; --r-linear-functions-soft: #e0f7e4;
+  --r-exponential: #873426; --r-exponential-soft: #fdece8;
+  --r-sequences: #c25098; --r-sequences-soft: #feeaf4;
+  --r-quadratics: #dc3b45; --r-quadratics-soft: #feebea;
+  --r-statistics: #138cba; --r-statistics-soft: #e0f4ff;
+  --r-other: #6e665f; --r-other-soft: #f7eee7;
+  --road: #dbc9b6; --road-line: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --r-foundations: #c9bfb2; --r-foundations-soft: #2a2621;
-    --r-number: #f2b45c; --r-number-soft: #33270f;
-    --r-expressions: #5fd1c6; --r-expressions-soft: #0f2e2b;
-    --r-linear-equations: #8fb0ff; --r-linear-equations-soft: #16233f;
-    --r-systems: #b0a8ff; --r-systems-soft: #221f45;
-    --r-functions: #d9a2f0; --r-functions-soft: #2e1a38;
-    --r-linear-functions: #8fd492; --r-linear-functions-soft: #15301a;
-    --r-exponential: #ff9f7a; --r-exponential-soft: #3a1f14;
-    --r-sequences: #f59ac3; --r-sequences-soft: #3a1626;
-    --r-quadratics: #ff8f87; --r-quadratics-soft: #3b1716;
-    --r-statistics: #6fd0ef; --r-statistics-soft: #102c36;
-    --r-other: #aeb9c7; --r-other-soft: #1e2835;
-    --road: #3a4757; --road-line: #151c26;
+    --r-foundations: #dbd4c7; --r-foundations-soft: #343027;
+    --r-number: #f8c658; --r-number-soft: #3b2e14;
+    --r-expressions: #67af99; --r-expressions-soft: #19372e;
+    --r-linear-equations: #91b8fe; --r-linear-equations-soft: #243047;
+    --r-systems: #988bff; --r-systems-soft: #2e2d46;
+    --r-functions: #c087c6; --r-functions-soft: #3b283d;
+    --r-linear-functions: #addc9e; --r-linear-functions-soft: #25361f;
+    --r-exponential: #d38c57; --r-exponential-soft: #422a19;
+    --r-sequences: #fca2ca; --r-sequences-soft: #422733;
+    --r-quadratics: #fb608a; --r-quadratics-soft: #44262c;
+    --r-statistics: #89e3f7; --r-statistics-soft: #10363e;
+    --r-other: #c9bfb2; --r-other-soft: #352f27;
+    --road: #4a413a; --road-line: #272320;
   }
 }
 :root[data-theme="dark"] {
-  --r-foundations: #c9bfb2; --r-foundations-soft: #2a2621;
-  --r-number: #f2b45c; --r-number-soft: #33270f;
-  --r-expressions: #5fd1c6; --r-expressions-soft: #0f2e2b;
-  --r-linear-equations: #8fb0ff; --r-linear-equations-soft: #16233f;
-  --r-systems: #b0a8ff; --r-systems-soft: #221f45;
-  --r-functions: #d9a2f0; --r-functions-soft: #2e1a38;
-  --r-linear-functions: #8fd492; --r-linear-functions-soft: #15301a;
-  --r-exponential: #ff9f7a; --r-exponential-soft: #3a1f14;
-  --r-sequences: #f59ac3; --r-sequences-soft: #3a1626;
-  --r-quadratics: #ff8f87; --r-quadratics-soft: #3b1716;
-  --r-statistics: #6fd0ef; --r-statistics-soft: #102c36;
-  --r-other: #aeb9c7; --r-other-soft: #1e2835;
-  --road: #3a4757; --road-line: #151c26;
+  --r-foundations: #dbd4c7; --r-foundations-soft: #343027;
+  --r-number: #f8c658; --r-number-soft: #3b2e14;
+  --r-expressions: #67af99; --r-expressions-soft: #19372e;
+  --r-linear-equations: #91b8fe; --r-linear-equations-soft: #243047;
+  --r-systems: #988bff; --r-systems-soft: #2e2d46;
+  --r-functions: #c087c6; --r-functions-soft: #3b283d;
+  --r-linear-functions: #addc9e; --r-linear-functions-soft: #25361f;
+  --r-exponential: #d38c57; --r-exponential-soft: #422a19;
+  --r-sequences: #fca2ca; --r-sequences-soft: #422733;
+  --r-quadratics: #fb608a; --r-quadratics-soft: #44262c;
+  --r-statistics: #89e3f7; --r-statistics-soft: #10363e;
+  --r-other: #c9bfb2; --r-other-soft: #352f27;
+  --road: #4a413a; --road-line: #272320;
 }
 
 /* the explorer page only (dist/tree-explorer.html); on the student page these styles live under the tree tab */
@@ -63,12 +63,12 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-page code { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; font-size: .85em; background: var(--desk); border-radius: 4px; padding: .05em .3em; overflow-wrap: anywhere; }
 
 /* ------------------------------------------------------------ the toolbar */
-.te-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem 1.25rem; background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: .75rem 1rem; box-shadow: var(--shadow); }
+.te-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem 1.25rem; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); padding: .75rem 1rem; box-shadow: var(--shadow-1); }
 .te-search { position: relative; display: flex; flex-direction: column; gap: .2rem; flex: 1 1 14rem; min-width: 0; }
 .te-search label { font-weight: 700; font-size: .9rem; }
-.te-search input, .te-pform input[type="search"] { width: 100%; min-width: 0; border: 1px solid var(--rule); border-radius: var(--radius); padding: .5rem .7rem; background: var(--sheet); }
-.te-search__list { position: absolute; z-index: 30; top: 100%; left: 0; right: 0; margin: .2rem 0 0; padding: .3rem; list-style: none; background: var(--sheet); border: 1px solid var(--ink-3); border-radius: var(--radius); box-shadow: var(--shadow); max-height: 22rem; overflow: auto; }
-.te-search__hit { display: block; width: 100%; text-align: left; border: 0; background: transparent; border-radius: 8px; padding: .45rem .55rem; cursor: pointer; overflow-wrap: anywhere; }
+.te-search input, .te-pform input[type="search"] { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--rule-strong); border-radius: var(--radius-pill); padding: .5rem 1rem; background: var(--sheet); color: var(--ink); }
+.te-search__list { position: absolute; z-index: 30; top: 100%; left: 0; right: 0; margin: .2rem 0 0; padding: .3rem; list-style: none; background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: var(--radius); box-shadow: var(--shadow-2); max-height: 22rem; overflow: auto; }
+.te-search__hit { display: block; width: 100%; min-height: 44px; text-align: left; border: 0; background: transparent; border-radius: var(--radius-sm); padding: .45rem .55rem; cursor: pointer; overflow-wrap: anywhere; }
 .te-search__hit:hover, .te-search__hit:focus-visible { background: var(--pen-soft); }
 .te-search__where { color: var(--ink-2); font-size: .88rem; }
 .te-search__none { padding: .45rem .55rem; color: var(--ink-2); }
@@ -103,14 +103,14 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; }
 .te-view { min-width: 0; container-type: inline-size; outline: none; }
 .te-view__head { display: flex; flex-direction: column; gap: .3rem; margin-bottom: .6rem; }
-.te-lightnote { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem .75rem; background: var(--mark-soft); border-radius: 10px; padding: .4rem .5rem .4rem .8rem; margin-bottom: .6rem; font-size: .92rem; }
+.te-lightnote { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem .75rem; background: var(--mark-soft); border-radius: var(--radius-sm); padding: .4rem .5rem .4rem .8rem; margin-bottom: .6rem; font-size: .92rem; }
 .te-lightnote p { flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }
 @media (min-width: 1000px) {
   .te-body.has-panel { grid-template-columns: minmax(0, 1fr) minmax(20rem, 24rem); }
   .te-panel { position: sticky; top: .75rem; max-height: calc(100vh - 1.5rem); overflow: auto; }
 }
 @media (max-width: 999.98px) {
-  .te-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-height: 55vh; overflow: auto; border-radius: 16px 16px 0 0; border-bottom: 0; box-shadow: var(--te-sheet-shadow); }
+  .te-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-height: 55vh; overflow: auto; border-radius: var(--radius) var(--radius) 0 0; border-bottom: 0; box-shadow: var(--te-sheet-shadow); }
   .te-body.has-panel { padding-bottom: 56vh; }
   html:has(#te-root .te-body.has-panel) { scroll-padding-bottom: 56vh; }   /* a control reached by Tab lands above the sheet */
 }
@@ -140,8 +140,10 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-copy-status:empty { display: none; }
 
 /* ------------------------------------------------------------ region icons */
-.te-icon { display: inline-grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: 8px; background: var(--rc-soft, var(--desk)); color: var(--rc, var(--ink)); border: 1.5px solid var(--rc, var(--rule)); font-family: var(--font-display); font-weight: 700; line-height: 1; }
-.te-icon__text { font-size: .85rem; white-space: nowrap; letter-spacing: -.02em; }
+.te-icon { display: inline-grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: var(--radius-sm); background: var(--rc-soft, var(--desk)); color: var(--rc, var(--ink)); border: 1.5px solid var(--rc, var(--rule)); font-family: var(--font-heading); font-weight: 700; line-height: 1; }
+/* the words of a region's icon are text (bold .85rem, so 4.5:1): ink on the soft fill, since some strong colors are 3:1 only
+   (the strong color stays on the icon's border and on the drawn icons, which need 3:1; test/tokens.js checks every region) */
+.te-icon__text { font-size: .85rem; white-space: nowrap; letter-spacing: -.02em; color: var(--ink); }
 .te-icon svg { width: 1.3rem; height: 1.3rem; overflow: visible; }
 .te-icon__line { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .te-icon__dot { fill: currentColor; }
@@ -158,14 +160,15 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-road--minor { stroke-dasharray: 2 6; }
 .te-road__bed.is-lit { stroke: var(--pen); }
 .te-road__n { position: absolute; z-index: 3; transform: translate(-50%, -50%); background: var(--sheet); border: 1.5px solid var(--ink-3); border-radius: 999px; min-width: 1.6rem; padding: 0 .35rem; font-size: .78rem; font-weight: 700; text-align: center; color: var(--ink); pointer-events: none; font-variant-numeric: tabular-nums; }
-.te-card { position: absolute; display: flex; flex-direction: column; align-items: flex-start; gap: .15rem; text-align: left; background: var(--sheet); color: var(--ink); border: 1.5px solid var(--rule); border-top: 6px solid var(--rc); border-radius: 12px; padding: .5rem .6rem; box-shadow: var(--shadow); cursor: pointer; overflow: hidden; font-size: .8rem; line-height: 1.3; min-width: 0; }
-.te-card:hover { border-color: var(--rc); }
+.te-card { position: absolute; display: flex; flex-direction: column; align-items: flex-start; gap: .2rem; text-align: left; background: var(--sheet); color: var(--ink); border: 1.5px solid var(--rule); border-top: 6px solid var(--rc); border-radius: var(--radius); padding: .55rem .7rem; box-shadow: var(--shadow-1); cursor: pointer; overflow: hidden; font-size: .8rem; line-height: 1.3; min-width: 0; }
+.te-card:hover { border-color: var(--rc); box-shadow: var(--shadow-2); }
 .te-card__head { display: flex; align-items: center; gap: .4rem; width: 100%; margin-bottom: .1rem; }
-.te-card__name { font-family: var(--font-display); font-weight: 700; font-size: .95rem; line-height: 1.15; min-width: 0; overflow-wrap: anywhere; }
+.te-card__name { font-family: var(--font-heading); font-weight: 800; font-size: .95rem; line-height: 1.15; min-width: 0; overflow-wrap: anywhere; }
 .te-card__stat { color: var(--ink-2); }
 .te-card__short { display: none; color: var(--ink-2); }
 .te-card__boss { font-weight: 700; color: var(--ink); }
 .te-card__ring { display: inline-flex; align-items: center; gap: .3rem; font-weight: 700; }
+.te-student .te-card__boss { display: inline-flex; align-items: center; gap: .3rem; }
 .te-card--ground { flex-direction: row; flex-wrap: wrap; align-items: center; gap: .2rem .9rem; background: var(--rc-soft); border-top-width: 1.5px; border-left: 8px solid var(--rc); }
 .te-card--ground .te-card__head { width: auto; }
 .te-card__ground-note { flex: 1 1 100%; color: var(--ink-2); }
@@ -177,10 +180,14 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-card.is-lit { box-shadow: 0 0 0 3px var(--pen), var(--shadow); }
 .te-card.is-filtered-out { opacity: .45; }
 .te-node.is-filtered-out .te-skill { color: var(--ink-3); border-style: dotted; }
-.te-badge { display: inline-block; font-size: .74rem; font-weight: 700; border-radius: 999px; padding: .05rem .45rem; border: 1px solid var(--ink-3); background: var(--sheet); color: var(--ink); }
+.te-badge { display: inline-block; font-size: .74rem; font-weight: 700; border-radius: var(--radius-pill); padding: .1rem .55rem; border: 1px solid var(--rule-strong); background: var(--sheet); color: var(--ink); }
 .te-badge--lit { border-color: var(--pen); color: var(--pen); }
 .te-badge--match { border-color: var(--warn); color: var(--warn); }
-.te-badge--here { background: var(--mark-soft); border-color: var(--ink); }
+.te-badge--here { background: var(--mark-soft); border-color: var(--ink-3); }
+/* a line icon of the friendly look inside a badge, a tag, a skill's status or a button (src/look-icons.js) */
+.te-ico { width: 1.1em; height: 1.1em; flex: none; vertical-align: -.2em; }
+.te-badge .te-ico, .te-tag .te-ico { width: 1em; height: 1em; }
+.te-student .te-badge, .te-student .te-tag { display: inline-flex; align-items: center; gap: .25rem; }
 .te-ring { flex: none; }
 .te-ring__track { fill: none; stroke: var(--rule); stroke-width: 4; }
 .te-ring__fill { fill: none; stroke: var(--rc); stroke-width: 4; stroke-linecap: round; }
@@ -204,7 +211,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-branch__nav { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .6rem; }
 .te-branch__nav .btn { padding: .4rem .7rem; font-size: .9rem; }
 .te-branch__title { gap: .5rem; }
-.te-climb { position: relative; background: var(--sheet); border: 1px solid var(--rule); border-top: 6px solid var(--rc); border-radius: 14px; padding: .75rem; box-shadow: var(--shadow); }
+.te-climb { position: relative; background: var(--sheet); border: 1px solid var(--rule); border-top: 6px solid var(--rc); border-radius: var(--radius); padding: .75rem; box-shadow: var(--shadow-1); }
 .te-lines { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
 .te-line { fill: none; stroke: var(--ink-3); stroke-width: 1.6; }
 .te-line.is-lit { stroke: var(--pen); stroke-width: 2.6; }
@@ -214,14 +221,23 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-row__label { flex: none; width: 3.2rem; font-size: .72rem; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; padding-top: .6rem; }
 .te-row__nodes { flex: 1 1 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.6rem .7rem; min-width: 0; }
 .te-node { display: flex; flex-direction: column; gap: .25rem; width: 11.25rem; max-width: 100%; min-width: 0; }
-.te-skill { display: flex; flex-direction: column; align-items: flex-start; gap: .2rem; width: 100%; text-align: left; background: var(--sheet); color: var(--ink); border: 1.5px solid var(--rule); border-left: 5px solid var(--rc); border-radius: 10px; padding: .45rem .55rem; cursor: pointer; font-size: .86rem; line-height: 1.3; position: relative; z-index: 1; }
+.te-skill { display: flex; flex-direction: column; align-items: flex-start; gap: .2rem; width: 100%; text-align: left; background: var(--sheet); color: var(--ink); border: 1.5px solid var(--rule); border-left: 5px solid var(--rc); border-radius: var(--radius-sm); padding: .45rem .6rem; cursor: pointer; font-size: .86rem; line-height: 1.3; position: relative; z-index: 1; }
 .te-skill:hover { border-color: var(--rc); }
 .te-skill__name { font-weight: 700; overflow-wrap: anywhere; }
 .te-skill__status { font-size: .8rem; color: var(--ink-2); }
 .te-skill__icon { font-weight: 700; }
+.te-student .te-skill__status { display: inline-flex; align-items: center; gap: .3rem; }
+.te-student .te-skill__icon { color: var(--ink-3); }
+.te-student .te-st-open .te-skill__icon, .te-student .te-st-working .te-skill__icon { color: var(--pen); }
+.te-student .te-st-done .te-skill__icon, .te-student .te-st-refresh .te-skill__icon { color: var(--ok); }
 .te-skill__progress { font-size: .8rem; font-weight: 700; }
 .te-dots { letter-spacing: .1em; color: var(--rc); }
-.te-tag { display: inline-block; font-size: .74rem; font-weight: 700; border-radius: 6px; padding: .02rem .35rem; background: var(--desk); color: var(--ink); }
+/* the student's dots are drawn: a ring for each problem to go, filled for each one done on her own (the words beside them say it) */
+.te-student .te-dots { display: inline-flex; align-items: center; gap: .2em; letter-spacing: 0; vertical-align: -.05em; }
+.te-dot { display: inline-block; width: .65em; height: .65em; border-radius: 50%; border: 1.5px solid currentColor; box-sizing: border-box; }
+.te-dot.is-on { background: currentColor; }
+@media (forced-colors: active) { .te-dot { forced-color-adjust: none; border-color: CanvasText; } .te-dot.is-on { background: CanvasText; } }
+.te-tag { display: inline-block; font-size: .74rem; font-weight: 700; border-radius: var(--radius-pill); padding: .05rem .5rem; background: var(--desk); color: var(--ink); }
 .te-tag--selected, .te-tag--goal { background: var(--pen); color: var(--pen-ink); }
 .te-tag--need, .te-tag--route { background: var(--pen-soft); color: var(--ink); }
 .te-tag--opens { background: var(--mark-soft); color: var(--ink); }
@@ -235,11 +251,12 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-node.is-opens .te-skill { border-color: var(--ink); border-style: dashed; border-left-style: solid; }
 .te-node.is-match .te-skill { outline: 2px dashed var(--warn); outline-offset: 2px; }
 .te-chips { position: relative; z-index: 1; list-style: none; margin: 0; padding: 0 0 0 .4rem; display: flex; flex-direction: column; gap: .2rem; }
-.te-chip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem; text-align: left; border: 1px dashed var(--rc); background: var(--rc-soft); color: var(--ink); border-radius: 8px; padding: .15rem .45rem .15rem .2rem; font-size: .74rem; line-height: 1.25; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; }
+.te-chip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem; text-align: left; border: 1px dashed var(--rc); background: var(--rc-soft); color: var(--ink); border-radius: var(--radius-sm); padding: .15rem .45rem .15rem .2rem; font-size: .74rem; line-height: 1.25; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; }
 .te-chip.is-lit { border-style: solid; border-width: 2px; box-shadow: 0 0 0 2px var(--pen); }
 .te-chip__where { color: var(--ink-2); }
-.te-boss { display: flex; align-items: center; gap: .6rem; margin: 0 auto; max-width: 36rem; background: var(--mark-soft); border: 2px solid var(--rc); border-radius: 14px; padding: .5rem .8rem; font-size: .9rem; }
+.te-boss { display: flex; align-items: center; gap: .6rem; margin: 0 auto; max-width: 36rem; background: var(--mark-soft); border: 2px solid var(--rc); border-radius: var(--radius); padding: .6rem .9rem; font-size: .9rem; }
 .te-boss__crown { font-size: 1.6rem; line-height: 1; color: var(--rc); }
+svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink); }
 .te-boss__problem { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 
 /* student preview states: words and an icon on every node; color and line style add to them */
@@ -264,15 +281,15 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-problem__id { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; font-size: .76rem; font-weight: 700; color: var(--ink-2); }
 .te-problem__text { font-variant-numeric: tabular-nums; }
 .te-problem__skill { font-size: .78rem; color: var(--ink-2); }
-.te-picked { display: flex; flex-direction: column; gap: .45rem; border: 2px solid var(--pen); border-radius: 12px; padding: .7rem; background: var(--pen-soft); }
+.te-picked { display: flex; flex-direction: column; gap: .45rem; border: 2px solid var(--pen); border-radius: var(--radius); padding: .7rem; background: var(--pen-soft); }
 .te-picked h3 { font-size: 1rem; }
 .te-picked__words { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; font-size: .92rem; }
-.te-practiced { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; background: var(--sheet); border: 1px solid var(--rule); border-left: 6px solid var(--rc); border-radius: 12px; padding: .6rem .7rem; }
+.te-practiced { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; background: var(--sheet); border: 1px solid var(--rule); border-left: 6px solid var(--rc); border-radius: var(--radius); padding: .6rem .7rem; }
 .te-mini { max-width: 100%; height: auto; }
 .te-mini__line { stroke: var(--ink-3); stroke-width: 1.2; }
 .te-mini__dot { fill: var(--rc-soft); stroke: var(--rc); stroke-width: 1.5; }
 .te-mini__dot.is-lit { fill: var(--rc); stroke: var(--ink); stroke-width: 2; }
-.te-mini__star { font-size: 8px; fill: var(--sheet); font-weight: 700; }
+.te-mini__star { fill: var(--sheet); stroke: none; }
 .te-std { display: flex; flex-direction: column; gap: .3rem; border: 1px solid var(--rule); border-radius: 10px; padding: .5rem .6rem; }
 .te-std.is-on { border-color: var(--pen); box-shadow: inset 0 0 0 1px var(--pen); }
 .te-std__btn { text-align: left; border: 0; background: transparent; padding: .1rem 0; cursor: pointer; font-size: .92rem; overflow-wrap: anywhere; }
@@ -285,7 +302,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-methods td .te-link { margin: .1rem 0; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .te-card, .te-skill, .te-chip, .te-toggle { transition: box-shadow .15s ease, opacity .15s ease, border-color .15s ease; }
+  .te-card, .te-skill, .te-chip, .te-toggle { transition: box-shadow var(--dur-quick) var(--ease-out), opacity var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out); }
 }
 @media (forced-colors: active) {
   .te-card, .te-skill, .te-link, .te-problem, .te-chip, .te-std, .te-climb, .te-icon { border-color: CanvasText; }
@@ -311,7 +328,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 
 /* ------------------------------------------------------------ the student tree tab (src/app.js, student mode) */
 .te-student { display: flex; flex-direction: column; gap: .8rem; min-width: 0; }
-.te-student .te-bar { box-shadow: none; padding: .6rem .8rem; }
+.te-student .te-bar { box-shadow: none; padding: .6rem .8rem; background: var(--desk); }
 .te-student .te-board { height: clamp(500px, 50cqw, 620px); }
 .te-student .te-skill { scroll-margin-top: 12px; }
 .te-rocket { flex: none; width: 1.1rem; height: 1.1rem; vertical-align: -.2em; overflow: visible; }
@@ -321,6 +338,9 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-student .te-badge--here { display: inline-flex; align-items: center; gap: .2rem; }
 .te-badge--quest { border-color: var(--rc); }
 .te-mission { font-weight: 700; }
+/* "Set as goal": the star is filled while the skill is the goal (its words say so too) */
+.te-goal__star.is-on path { fill: currentColor; }
+.te-panel__close .te-ico { width: 1.15rem; height: 1.15rem; }
 .te-mission--ready { color: var(--ink); }
 .te-mission--launched { color: var(--ok); }
 .te-card .te-mission--locked { color: var(--ink-2); font-weight: 600; }

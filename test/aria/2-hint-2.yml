@@ -1,6 +1,6 @@
 - region "Feedback":
   - heading "Feedback" [level=2]
-  - heading "Take another look at line 1" [level=3]
+  - heading "Let’s look at line 1 together" [level=3]
   - paragraph:
     - text: This looks like a slip with combining
     - button "terms"

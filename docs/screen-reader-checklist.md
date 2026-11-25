@@ -94,7 +94,7 @@ Snapshots: `1-type-a-problem.yml`, `1-sheet-flagged-line.yml`, `1-feedback.yml`.
 | 1.4 | Press **Yes, use this problem**. | You land in a text box named **Step 1**. | ☐ | |
 | 1.5 | Type `2x + 4 = 20` and press **Enter**. | A new box, **Step 2**. It starts as a copy of the line above, and says so: **Copied from the line above. Change the part you’re working on.** | ☐ | |
 | 1.5b | Clear the box (Ctrl + A, on a Mac Command + A, then type over it) and type `2x = 16`. Press Enter, clear the new box the same way and type `x = 8`. | **Step 3** for the third box. What you type is what is read back, with nothing left of the copy. | ☐ | |
-| 1.6 | Move to **Check my work** and press it. | The feedback is read by itself: **Take another look at line 1**, then **This looks like a slip with combining terms on one side. Line 1 doesn’t follow from the problem.** | ☐ | |
+| 1.6 | Move to **Check my work** and press it. | The feedback is read by itself: **Let’s look at line 1 together**, then **This looks like a slip with combining terms on one side. Line 1 doesn’t follow from the problem.** | ☐ | |
 | 1.7 | Go back to the box **Step 1** with Shift + Tab (iPhone: swipe left). | **Step 1**, the line `2x + 4 = 20`, and its status in words: **Take another look at line 1, at 2.** You hear that status once, not twice. | ☐ | |
 | 1.8 | Move to **Step 2**. | **Step 2** … **Not checked yet**. | ☐ | |
 | 1.9 | Keep going past the lines. | **Delete step 1** (and 2, 3), **+ Add a line**, a group **Insert a math symbol** whose keys are named **Insert x**, **Insert x²**, **Insert −** and so on, then **Check my work**, **What’s next?** and **See an example**. No button is named only by a symbol. | ☐ | |
@@ -105,12 +105,12 @@ Snapshots: `2-hint-1.yml`, `2-hint-2.yml`.
 
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
-| 2.1 | In **Feedback**, read down from **Take another look at line 1**. | **Coach**, **Picture**, **The problem as a picture.**, then a group **A balance scale, before and after.** with three pictures, each described in words (the first: **Before. On the left pan: 3x, 5x, 4. On the right pan: 20. The pans are level.**). Then the button **I’d like a hint**. | ☐ | |
+| 2.1 | In **Feedback**, read down from **Let’s look at line 1 together**. | **Coach**, **Picture**, **The problem as a picture.**, then a group **A balance scale, before and after.** with three pictures, each described in words (the first: **Before. On the left pan: 3x, 5x, 4. On the right pan: 20. The pans are level.**). Then the button **I’d like a hint**. | ☐ | |
 | 2.2 | Press **I’d like a hint**. | You are taken to the hint and it is read: **Hint 1**, **Are the two x-terms on the same side of the equals sign? If they are, putting them together only rewrites that side.** The picture is not read again. | ☐ | |
 | 2.3 | Read on. | **Built-in hint** (when the AI coach is on: **From the AI coach, checked for answer giveaways**), the button **I’m still stuck**, and where you are on the ladder: **Picture, then hint 1 of 5**. | ☐ | |
 | 2.4 | Press **I’m still stuck**. | **Hint 2**, then **In line 1, one side lost a term and the other side stayed the same. Put the like terms on that side together instead, and leave the other side as it is.** Then the button **Show me a similar example**. | ☐ | |
 | 2.5 | Listen to both hints again. | Each hint names the line by its number (**line 1**). Neither hint says the answer (`8x`, `x = 2`). | ☐ | |
-| 2.6 | Change Step 1 to `8x + 4 = 20` and do not press Check yet. Move to Step 2 and back to Step 1. | **Step 1** … **Not checked yet**: the old **Take another look at line 1** is gone, because the line has changed. In **Feedback**: **You changed your work**, **Press Check my work to check it again.** | ☐ | |
+| 2.6 | Change Step 1 to `8x + 4 = 20` and do not press Check yet. Move to Step 2 and back to Step 1. | **Step 1** … **Not checked yet**: the old **Take another look at line 1** is gone, because the line has changed. In **Feedback**: **You changed your work**, **Press Check my work when you’re ready.** | ☐ | |
 
 Now fix the rest of the work, so the next flows have something to build on: with Step 1 now `8x + 4 = 20`, change
 Step 2 to `8x = 16` and Step 3 to `x = 2`, and press **Check my work**. You should hear **Every step checks out**.
@@ -138,8 +138,8 @@ Snapshots: `3-world-map.yml`, `3-region-equations.yml`.
 | 3.2 | Jump to the heading **World map**. | **World map**, then **Tap a region to climb it. Every region builds on Ground work.** | ☐ | |
 | 3.3 | Move through the regions. | Eleven buttons. Each says its name, how much is done, and what pressing it does, for example **Ground work (grades 6–8). 0 of 21 done. You are here. … Open this region. Everything starts here.** and **Numbers and roots. 0 of 7 done. Open this region.** | ☐ | |
 | 3.4 | Press **Equations and inequalities**. | You land on a skill of that region. Its button says its name and its state in words, for example **Solve a two-step linear equation. Locked.** | ☐ | |
-| 3.5 | Read the region from its top. | Three buttons to move around (**← World map**, **← Before: Expressions and polynomials**, **Next: Systems →**), the heading **Equations and inequalities**, **15 skills, climbing from the bottom up. …**, then the skills. Under some skills a short list **Needs from other regions**. | ☐ | |
-| 3.6 | Press **← World map**. | You are back on the map, on the region you came from. | ☐ | |
+| 3.5 | Read the region from its top. | Three buttons to move around (**World map**, **Before: Expressions and polynomials**, **Next: Systems**; their arrows are icons a screen reader skips), the heading **Equations and inequalities**, **15 skills, climbing from the bottom up. …**, then the skills. Under some skills a short list **Needs from other regions**. | ☐ | |
+| 3.6 | Press **World map**. | You are back on the map, on the region you came from. | ☐ | |
 
 ### Flow 4: the quick check-up (3 minutes)
 
@@ -165,14 +165,14 @@ Snapshots: `6-session-start.yml`, `6-session-review-question.yml`, `6-session-pr
 | 6.2 | Read back to the start of the box. | A list named **Today’s session, step 1 of 4: Learn.** with four items: Learn **(you are here)**, then **Practice (coming up)**, **One more on your own (coming up)**, **Done (coming up)**. Where you are is said in words. | ☐ | |
 | 6.3 | Read the example. | A problem, then each line of work with its **Move** and its **Why**, then the button **I read it. Start practicing**. | ☐ | |
 | 6.4 | Press **I read it. Start practicing**. | The heading **Practice: Problem 1 of 4** (the number can differ), **Line 1 is done for you. Finish the problem, then press Check my work.**, and the buttons **Skip this one** and **Stop for now**. | ☐ | |
-| 6.5 | Move to the box **Step 1**. | **Step 1**, a line that is already filled in, **Correct step** and **Done for you**. | ☐ | |
+| 6.5 | Move to the box **Step 1**. | **Step 1**, a line that is already filled in, **This step checks out** and **Done for you**. | ☐ | |
 | 6.6 | Press **Skip this one** until the heading says **One more on your own**. | The list at the top now says **Practice (done)** and **One more on your own (you are here)**. Then **Work the whole problem, then press Check my work. Your first check is the one that counts today.** and **Hints and examples come back after your first check.** | ☐ | |
 | 6.7 | Read on, past the lines of the sheet. | **How sure are you about this answer?**, then a group with that same name and three buttons: **Very sure**, **Kind of sure**, **Not very sure**. | ☐ | |
 | 6.8 | Press **Very sure**. Move away and back. | The button says that it is the one picked ("pressed" or "selected"), in words and not only by its color. | ☐ | |
 | 6.9 | Press **Stop for now**. | **You stopped for now. Your place is kept for this visit.** and the button **Keep going**. | ☐ | |
 
 A student who comes back with a save code hears one more step first, **Review**: **Question 1 of 2**, a problem, a box
-named **Your final answer**, the group **Insert a math symbol** and the button **Check**
+named **Your final answer**, the group **Insert a math symbol** and the button **Check my answer**
 (`6-session-review-question.yml`). You hear it in flow 7 if you start the session there.
 
 ### Flow 7: a Regents-format question (4 minutes)
@@ -186,7 +186,7 @@ nothing about any person):
 
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
-| 7.1 | On the Skill tree tab, find the box **Have a save code? Type it here.**, type the code (the dashes can be left out) and press **Load my tree**. | You are taken to: **Welcome back! Your tree is loaded with 10 done skills.** | ☐ | |
+| 7.1 | On the Skill tree tab, find the box **Have a save code? Type it here.**, type the code (the dashes can be left out) and press **Load my tree**. | You are taken to: **Welcome back. Your tree is loaded with 10 done skills.** | ☐ | |
 | 7.2 | Find the button **Regents practice · 9 questions** (the number can differ) and read around it. | **Questions like the ones on the Regents. Nothing is timed.**, then a switch named **Mix in every topic** (it says "off" or "not checked"). | ☐ | |
 | 7.3 | Press **Regents practice · 9 questions**. | You land on the heading **Question 1 of 9**. Around it: **Regents practice · 9 questions** and **Multiple choice · 2 credits**. | ☐ | |
 | 7.4 | Read the question. | The question, **Choose one answer.**, and a group **Choices** with four buttons named **(1) …**, **(2) …**, **(3) …**, **(4) …**; after **Next question** and **Stop for now**, the button **Hide the formula sheet** (on a phone: **Show the formula sheet**). | ☐ | |
@@ -218,7 +218,7 @@ named **Cambiar a español**). The screen reader should change to a Spanish voic
 |---|---|---|---|---|
 | S.1 | Load the page with `?lang=es`. | The two tabs are **Práctica** and **Árbol de habilidades**. The voice is a Spanish one (or English reading Spanish words: write down which). | ☐ | |
 | S.2 | Flow 1 in Spanish: topic **Mi propio problema**, type `Resuelve 3x + 5x + 4 = 20`, press **Usar este problema**. | **¿Es este tu problema?**, **Sí, usar este problema**, **El revisor lee:** Resuelve 3x + 5x + 4 = 20. | ☐ | |
-| S.3 | Press **Sí, usar este problema**. Type `2x + 4 = 20`, `2x = 16`, `x = 8` and press **Revisar mi trabajo**. | **Vuelve a mirar la línea 1**, then **Parece un desliz con juntar los términos de un mismo lado. La línea 1 no sale del problema.** | ☐ | |
+| S.3 | Press **Sí, usar este problema**. Type `2x + 4 = 20`, `2x = 16`, `x = 8` and press **Revisar mi trabajo**. | **Veamos la línea 1**, then **Parece un desliz con juntar los términos de un mismo lado. La línea 1 no sale del problema.** | ☐ | |
 | S.4 | Go back to the box **Paso 1**, then to **Paso 2**. | **Paso 1** … **Vuelve a mirar la línea 1, en 2.** and **Paso 2** … **Todavía sin revisar**. | ☐ | |
 | S.5 | Press **Quiero una pista**. | **Pista 1**, **¿Los dos términos con x están del mismo lado del signo igual? Si es así, juntarlos solo reescribe ese lado.**, **Pista incluida**, then the button **Todavía no lo entiendo**. | ☐ | |
 | S.6 | Flow 4 in Spanish: tab **Árbol de habilidades**, press **Empezar la revisión rápida**. | **Tarjeta 1 de 10 como máximo**, a skill in Spanish, **¿Sabes hacer esto?**, **Por ejemplo:**, and the buttons **Sé hacerlo**, **No sé bien**, **Es nuevo para mí**, **Parar por ahora**. | ☐ | |

@@ -1,0 +1,15 @@
+# The friendly look: screenshots
+
+Taken from `dist/standalone.html` before the branch (`main` at ebbc664, in `before/`) and after it (`after/`), with the web fonts loaded. Each screen at 1280 px (1x) and 390 px (2x, a phone), in light and dark, scrolled to the screen's key content. The Display panel is new, so it is in `after/` only. The worked example on Today's session's Learn step is picked at random, so it differs between shots.
+
+| Screen | 1280 light | 1280 dark | 390 light | 390 dark |
+|---|---|---|---|---|
+| practice-flagged | [before](before/practice-flagged-1280-light.png) · [after](after/practice-flagged-1280-light.png) | [before](before/practice-flagged-1280-dark.png) · [after](after/practice-flagged-1280-dark.png) | [before](before/practice-flagged-390-light.png) · [after](after/practice-flagged-390-light.png) | [before](before/practice-flagged-390-dark.png) · [after](after/practice-flagged-390-dark.png) |
+| practice-solved | [before](before/practice-solved-1280-light.png) · [after](after/practice-solved-1280-light.png) | [before](before/practice-solved-1280-dark.png) · [after](after/practice-solved-1280-dark.png) | [before](before/practice-solved-390-light.png) · [after](after/practice-solved-390-light.png) | [before](before/practice-solved-390-dark.png) · [after](after/practice-solved-390-dark.png) |
+| tree-map | [before](before/tree-map-1280-light.png) · [after](after/tree-map-1280-light.png) | [before](before/tree-map-1280-dark.png) · [after](after/tree-map-1280-dark.png) | [before](before/tree-map-390-light.png) · [after](after/tree-map-390-light.png) | [before](before/tree-map-390-dark.png) · [after](after/tree-map-390-dark.png) |
+| tree-region | [before](before/tree-region-1280-light.png) · [after](after/tree-region-1280-light.png) | [before](before/tree-region-1280-dark.png) · [after](after/tree-region-1280-dark.png) | [before](before/tree-region-390-light.png) · [after](after/tree-region-390-light.png) | [before](before/tree-region-390-dark.png) · [after](after/tree-region-390-dark.png) |
+| checkup-card | [before](before/checkup-card-1280-light.png) · [after](after/checkup-card-1280-light.png) | [before](before/checkup-card-1280-dark.png) · [after](after/checkup-card-1280-dark.png) | [before](before/checkup-card-390-light.png) · [after](after/checkup-card-390-light.png) | [before](before/checkup-card-390-dark.png) · [after](after/checkup-card-390-dark.png) |
+| session | [before](before/session-1280-light.png) · [after](after/session-1280-light.png) | [before](before/session-1280-dark.png) · [after](after/session-1280-dark.png) | [before](before/session-390-light.png) · [after](after/session-390-light.png) | [before](before/session-390-dark.png) · [after](after/session-390-dark.png) |
+| display-panel | [after](after/display-panel-1280-light.png) | [after](after/display-panel-1280-dark.png) | [after](after/display-panel-390-light.png) | [after](after/display-panel-390-dark.png) |
+
+`strings-changed.md` lists every changed student string, old → new, in English and Spanish.

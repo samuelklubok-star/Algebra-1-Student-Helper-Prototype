@@ -18,10 +18,12 @@ out, without a new dependency, and still as one file plus the math.js line.
 | Until the page's frame is on screen (title, tabs, the work panel), from our own server | 1.4 s | 1.2 s | |
 
 After the review fixes of November 2026 (the stacked pull requests that fixed the review's findings: new slip detectors,
-a stricter leak guard, new words in both languages, clearer screens) the page is 2,804.7 KB raw (2872033 bytes) and
-920.2 KB gzipped (942237 bytes): the target of 1,800 KB is not met by 1,005 KB. The recorded size
+a stricter leak guard, new words in both languages, clearer screens) the page was 2,804.7 KB raw and 920.2 KB gzipped.
+(Part way through those fixes it was 2,751.5 KB raw and 905.2 KB gzipped.) The friendly look (a new design system on
+every student screen: the tokens, three web fonts by link, line icons and small drawings in code, the restyled
+components, and the fixes from its review before the pull request) brings it to 2,888.9 KB raw (2958284 bytes) and
+941.3 KB gzipped (963902 bytes): the target of 1,800 KB is not met by 1,089 KB. The recorded size
 (`test/size-budget.json`) is that one; the table of pieces below is for that page. The waits were not measured again.
-(Part way through those fixes it was 2,751.5 KB raw and 905.2 KB gzipped.)
 
 "After" is the page as it stands at the end of Part 4, with Regents practice (Part 3), the screen-reader step and
 the fixes from the review merged in: the sizes and the waits are for that same page. "Before" is the page as this
@@ -79,60 +81,64 @@ itself, about what it adds to the download; "unpacked" is a data piece's size as
 
 | Piece | Kind | In the file (KB) | Gzipped alone (KB) | Unpacked (KB) | Share of the file |
 |---|---|---:|---:|---:|---:|
-| engine.js | code | 648.7 | 175.7 |  | 23.1% |
-| app.js | code | 517.3 | 132.9 |  | 18.4% |
-| strings.js | code | 249.9 | 69.7 |  | 8.9% |
-| StepCheckProblemPool (packed) | data | 137.3 | 103.4 | 610.2 | 4.9% |
-| tree-explorer.js | code | 105.6 | 27.7 |  | 3.8% |
-| style.css | styles | 97.3 | 19.3 |  | 3.5% |
-| visuals.js | code | 93.8 | 25.8 |  | 3.3% |
-| steps.js | code | 78.9 | 20.3 |  | 2.8% |
-| explore.js | code | 78.7 | 21.2 |  | 2.8% |
-| problems.js | code | 72.1 | 17.6 |  | 2.6% |
-| StepCheckRegentsItems (packed) | data | 70.2 | 52.8 | 445.4 | 2.5% |
-| pictures.js | code | 59.9 | 17.0 |  | 2.1% |
-| StepCheckDiagnosticItems (packed) | data | 47.2 | 35.6 | 204.2 | 1.7% |
-| speak.js | code | 44.7 | 12.8 |  | 1.6% |
-| regents.js | code | 38.1 | 10.7 |  | 1.4% |
-| session.js | code | 33.0 | 9.3 |  | 1.2% |
+| engine.js | code | 646.9 | 175.4 |  | 22.4% |
+| app.js | code | 531.3 | 138.4 |  | 18.4% |
+| strings.js | code | 252.1 | 70.5 |  | 8.7% |
+| style.css | styles | 142.5 | 28.1 |  | 4.9% |
+| StepCheckProblemPool (packed) | data | 137.3 | 103.4 | 610.2 | 4.8% |
+| tree-explorer.js | code | 106.5 | 28.0 |  | 3.7% |
+| visuals.js | code | 93.7 | 25.7 |  | 3.2% |
+| steps.js | code | 78.9 | 20.2 |  | 2.7% |
+| explore.js | code | 78.7 | 21.1 |  | 2.7% |
+| problems.js | code | 72.1 | 17.6 |  | 2.5% |
+| StepCheckRegentsItems (packed) | data | 70.2 | 52.8 | 445.4 | 2.4% |
+| pictures.js | code | 59.9 | 16.9 |  | 2.1% |
+| StepCheckDiagnosticItems (packed) | data | 47.2 | 35.6 | 204.2 | 1.6% |
+| speak.js | code | 44.5 | 12.8 |  | 1.5% |
+| regents.js | code | 38.1 | 10.7 |  | 1.3% |
+| session.js | code | 33.0 | 9.3 |  | 1.1% |
 | StepCheckSkillMap (packed) | data | 31.7 | 23.9 | 98.8 | 1.1% |
-| examples.js | code | 28.6 | 7.9 |  | 1.0% |
-| diagnostic.js | code | 28.4 | 7.4 |  | 1.0% |
-| tree-explorer.css | styles | 28.2 | 6.1 |  | 1.0% |
-| StepCheckExamplesPool (packed) | data | 27.4 | 20.7 | 170.8 | 1.0% |
+| tree-explorer.css | styles | 30.5 | 6.7 |  | 1.1% |
+| diagnostic.js | code | 28.7 | 7.5 |  | 1.0% |
+| examples.js | code | 28.5 | 7.9 |  | 1.0% |
+| StepCheckExamplesPool (packed) | data | 27.4 | 20.7 | 170.8 | 0.9% |
 | find.js | code | 25.5 | 7.3 |  | 0.9% |
 | progress.js | code | 23.7 | 6.6 |  | 0.8% |
-| fading.js | code | 23.5 | 6.9 |  | 0.8% |
+| fading.js | code | 23.4 | 6.8 |  | 0.8% |
 | pictures.css | styles | 19.9 | 4.9 |  | 0.7% |
 | StepCheckExamplesData (packed) | data | 19.0 | 14.3 | 53.2 | 0.7% |
-| which.js | code | 17.7 | 5.2 |  | 0.6% |
+| which.js | code | 17.5 | 5.1 |  | 0.6% |
 | review.js | code | 16.9 | 5.0 |  | 0.6% |
+| the page's own HTML (frame, tags) | html | 15.1 | 3.9 |  | 0.5% |
 | StepCheckWarmups (packed) | data | 14.7 | 11.1 | 39.8 | 0.5% |
-| the page's own HTML (frame, tags) | html | 12.7 | 3.5 |  | 0.5% |
-| StepCheckSkillMapEs (packed) | data | 12.6 | 9.5 | 33.7 | 0.5% |
+| StepCheckSkillMapEs (packed) | data | 12.6 | 9.5 | 33.7 | 0.4% |
 | glossary.js | code | 12.4 | 3.8 |  | 0.4% |
 | clicked.js | code | 11.9 | 4.1 |  | 0.4% |
-| savecode.js | code | 10.0 | 3.5 |  | 0.4% |
+| savecode.js | code | 10.0 | 3.5 |  | 0.3% |
 | tree-config.js | code | 9.5 | 3.3 |  | 0.3% |
 | game.js | code | 8.8 | 2.9 |  | 0.3% |
 | StepCheckGlossaryData (packed) | data | 8.5 | 6.4 | 22.6 | 0.3% |
-| pictures-config.js | code | 8.1 | 2.8 |  | 0.3% |
-| steps-config.js | code | 7.3 | 2.4 |  | 0.3% |
+| pictures-config.js | code | 8.2 | 2.8 |  | 0.3% |
+| steps-config.js | code | 7.4 | 2.5 |  | 0.3% |
 | unlock.js | code | 6.7 | 2.1 |  | 0.2% |
+| look-art.js | code | 6.5 | 2.1 |  | 0.2% |
+| look-icons.js | code | 6.3 | 2.5 |  | 0.2% |
+| sound.js | code | 5.2 | 1.8 |  | 0.2% |
 | StepCheckSkillVisuals (packed) | data | 4.8 | 3.7 | 29.5 | 0.2% |
 | boot.js | code | 3.6 | 1.5 |  | 0.1% |
 | StepCheckMoves (packed) | data | 3.0 | 2.3 | 6.9 | 0.1% |
-| tree-explorer-config.js | code | 2.8 | 1.1 |  | 0.1% |
+| tree-explorer-config.js | code | 2.9 | 1.2 |  | 0.1% |
 | StepCheckRegentsReference (packed) | data | 2.7 | 2.1 | 6.5 | 0.1% |
+| look-config.js | code | 1.0 | 0.5 |  | 0.0% |
 | StepCheckWhichItems (packed) | data | 0.4 | 0.3 | 1.1 | 0.0% |
 | skills (built from the skill map) | code | 0.4 | 0.2 |  | 0.0% |
 | start (one line) | code | 0.0 | 0.0 |  | 0.0% |
 
-- code: 2266.6 KB in the file in 31 pieces (80.8%), 614.7 KB gzipped piece by piece
-- data: 379.6 KB in the file in 13 pieces (13.5%), 286.3 KB gzipped piece by piece
-- styles: 145.5 KB in the file in 3 pieces (5.2%), 30.3 KB gzipped piece by piece
-- html: 12.7 KB in the file in 1 piece (0.5%), 3.5 KB gzipped piece by piece
-- total: 2804.7 KB raw (2872033 bytes), 920.2 KB gzipped as one file (942237 bytes)
+- code: 2300.9 KB in the file in 35 pieces (79.6%), 627.6 KB gzipped piece by piece
+- data: 379.6 KB in the file in 13 pieces (13.1%), 286.3 KB gzipped piece by piece
+- styles: 192.9 KB in the file in 3 pieces (6.7%), 39.7 KB gzipped piece by piece
+- html: 15.1 KB in the file in 1 piece (0.5%), 3.9 KB gzipped piece by piece
+- total: 2888.9 KB raw (2958284 bytes), 941.3 KB gzipped as one file (963902 bytes)
 - not counted in a piece: 349 bytes
 
 Before this step the same four kinds were: code 2,758.3 KB, data 1,721.7 KB, styles 139.9 KB, HTML 13.7 KB.
@@ -174,7 +180,7 @@ node scripts/load-time.js            # five cold loads each way on the slow prof
 node scripts/load-time.js --page path/to/an/older/standalone.html   # the same for an older build
 ```
 
-`test/size.js` fails when the page grows more than 50 KB past the recorded size (2,804.7 KB now). It prints the target
+`test/size.js` fails when the page grows more than 50 KB past the recorded size (2,888.9 KB now). It prints the target
 line ("target 1,800 KB: not met by N KB") and never fails on it. It also fails when this file or the README's line
 on page size no longer quotes the recorded sizes, so a re-recorded size cannot leave these numbers behind: after
 `node test/size.js --record`, put the new sizes in the table at the top, paste the output of

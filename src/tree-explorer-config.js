@@ -59,7 +59,7 @@
       systems: { token: '--r-systems', color: 'indigo', icon: { paths: ['M3 19L21 5', 'M3 7L21 17'], dot: [12, 11.7] } },
       functions: { token: '--r-functions', color: 'violet', icon: { text: 'f(x)' } },
       'linear-functions': { token: '--r-linear-functions', color: 'green', icon: { paths: ['M3 20L21 4', 'M3 21h18', 'M3 21V3'] } },
-      exponential: { token: '--r-exponential', color: 'orange', icon: { paths: ['M3 20C11 20 15 17 21 3', 'M3 21h18'] } },
+      exponential: { token: '--r-exponential', color: 'rust', icon: { paths: ['M3 20C11 20 15 17 21 3', 'M3 21h18'] } },
       sequences: { token: '--r-sequences', color: 'rose', icon: { text: '1,2,3' } },
       quadratics: { token: '--r-quadratics', color: 'red', icon: { paths: ['M3 4C7 26 17 26 21 4', 'M3 21h18'] } },
       statistics: { token: '--r-statistics', color: 'cyan', icon: { bars: [[4, 12], [9, 6], [14, 15], [19, 9]] } }
@@ -94,12 +94,13 @@
 
     // Student states: the words and icons shown with each (never color alone)
     states: {
-      done: { label: 'Done', icon: '✓' },
-      refresh: { label: 'Ready for a refresh', icon: '↻' },
-      open: { label: 'Open', icon: '○' },
-      working: { label: 'In progress', icon: '…' },
-      locked: { label: 'Locked', icon: '🔒︎' },
-      soon: { label: 'Coming soon', icon: '◌' }
+      // icon: the mark on the audit page; svg: the line icon of the friendly look (src/look-icons.js) on the student page
+      done: { label: 'Done', icon: '✓', svg: 'check' },
+      refresh: { label: 'Ready for a refresh', icon: '↻', svg: 'refresh' },
+      open: { label: 'Open', icon: '○', svg: 'unlock' },
+      working: { label: 'In progress', icon: '…', svg: 'practice' },
+      locked: { label: 'Locked', icon: '🔒︎', svg: 'lock' },
+      soon: { label: 'Coming soon', icon: '◌', svg: 'pending' }
     }
   };
 }));

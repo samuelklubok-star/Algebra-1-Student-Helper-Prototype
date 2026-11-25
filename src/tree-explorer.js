@@ -736,6 +736,11 @@
       box.appendChild(svg);
       return box;
     }
+    // a line icon of the friendly look (src/look-icons.js, on the student page), aria-hidden; the glyph when it is not there
+    function lineIcon(name, glyph, cls) {
+      var IC = student && win && win.StepCheckIcons, el = IC ? IC.draw(name, doc, { className: 'te-ico' + (cls ? ' ' + cls : '') }) : null;
+      return el || h('span', { 'class': cls || null, 'aria-hidden': 'true', text: glyph + ' ' });
+    }
     function regionStyle(u) { var o = {}; o['--rc'] = 'var(' + M.regions[u].token + ')'; o['--rc-soft'] = 'var(' + M.regions[u].token + '-soft)'; return o; }
     function focusKey(key, noScroll) {
       if (!key) return false;
@@ -929,10 +934,10 @@
       words.push(endDot(W('tx-card-done', { n: done, total: total })));
       if (S && S.hereUnit === u) { kids.push(h('span', { 'class': 'te-badge te-badge--here', 'data-here': 'true' }, [rocketIcon(), ' ' + W('tx-here')])); words.push(endDot(W('tx-here'))); }
       var quest = (mk.quest || []).filter(function (id) { return M.skills[id] && M.skills[id].unit === u; });
-      if (quest.length) { kids.push(h('span', { 'class': 'te-badge te-badge--quest', 'data-quest': 'true' }, [h('span', { 'aria-hidden': 'true', text: '◆ ' }), W('quest-aria')])); words.push(endDot(W('quest-aria'))); }
+      if (quest.length) { kids.push(h('span', { 'class': 'te-badge te-badge--quest', 'data-quest': 'true' }, [lineIcon('target', '◆'), W('quest-aria')])); words.push(endDot(W('quest-aria'))); }
       var ms = (mk.missions || {})[u];
-      if (ms) { kids.push(h('span', { 'class': 'te-card__boss te-mission te-mission--' + ms.status, 'data-mission': ms.status }, [h('span', { 'aria-hidden': 'true', text: (ms.status === 'launched' ? '✓' : ms.status === 'ready' ? '➚' : '♛') + ' ' }), ms.short])); words.push(endDot(ms.short)); }
-      if (lit) { kids.push(h('span', { 'class': 'te-badge te-badge--lit', text: '★ ' + W('tx-lit', { n: lit }) })); words.push(endDot(W('tx-lit', { n: lit }))); }
+      if (ms) { kids.push(h('span', { 'class': 'te-card__boss te-mission te-mission--' + ms.status, 'data-mission': ms.status }, [lineIcon(ms.status === 'launched' ? 'check' : ms.status === 'ready' ? 'rocket' : 'lock', ms.status === 'launched' ? '✓' : ms.status === 'ready' ? '➚' : '♛'), ms.short])); words.push(endDot(ms.short)); }
+      if (lit) { kids.push(h('span', { 'class': 'te-badge te-badge--lit' }, [lineIcon('star', '★'), W('tx-lit', { n: lit })])); words.push(endDot(W('tx-lit', { n: lit }))); }
       return { kids: kids, info: { lit: lit, matches: 0 }, label: R.name + '. ' + words.join(' ') + ' ' + W('tx-open-region') };
     }
     function cardBody(u, L, F, S) {
@@ -1035,35 +1040,40 @@
     }
 
     // one skill in a branch's climb: its button (name, status in words and an icon) and its chips
+    // the student's tags: a line icon (aria-hidden) and the words; the audit page keeps its glyphs
     function roleTag(role, n) {
-      var t = student ? { selected: '● ' + W('tx-role-selected'), need: '↓ ' + W('tx-role-need'), opens: '↑ ' + W('tx-role-opens'), route: n ? W('tx-role-step', { n: n }) : '↓ ' + W('tx-role-need'),
-        goal: '★ ' + W('tx-role-goal') + (n ? ', ' + W('tx-role-step', { n: n }) : '') }[role] :
-        { selected: '● Selected', need: '↓ Needed', opens: '↑ Opens', main: '◆ Main skill', also: '◇ Also', route: n ? 'Step ' + n : '↓ Route', goal: '★ Goal' + (n ? ', step ' + n : ''), standard: '§ Tagged' }[role];
+      if (student) {
+        var sd = { selected: ['current', '●', W('tx-role-selected')], need: ['down', '↓', W('tx-role-need')], opens: ['up', '↑', W('tx-role-opens')],
+          route: n ? [null, '', W('tx-role-step', { n: n })] : ['down', '↓', W('tx-role-need')], goal: ['star', '★', W('tx-role-goal') + (n ? ', ' + W('tx-role-step', { n: n }) : '')] }[role];
+        return sd ? h('span', { 'class': 'te-tag te-tag--' + role }, [sd[0] ? lineIcon(sd[0], sd[1]) : null, sd[2]]) : null;
+      }
+      var t = { selected: '● Selected', need: '↓ Needed', opens: '↑ Opens', main: '◆ Main skill', also: '◇ Also', route: n ? 'Step ' + n : '↓ Route', goal: '★ Goal' + (n ? ', step ' + n : ''), standard: '§ Tagged' }[role];
       return t ? h('span', { 'class': 'te-tag te-tag--' + role, text: t }) : null;
     }
     function statusBits(id, S) {
       var k = M.skills[id];
       if (!S) return { cls: k.canFinish ? 'te-st-practice' : 'te-st-soon', icon: k.canFinish ? '✓' : '◌', words: k.canFinish ? 'Practice now' : 'Coming soon' };
       var code = S.status[id], def = C.states[code] || { label: code, icon: '' };
-      return { cls: 'te-st-' + code, icon: def.icon, words: student ? W('tree-st-' + code) : def.label, code: code };
+      return { cls: 'te-st-' + code, icon: def.icon, svg: def.svg, words: student ? W('tree-st-' + code) : def.label, code: code };
     }
     function nodeFor(id, L, F, S, steps) {
       var k = M.skills[id], role = L ? L.roles[id] : null, sb = statusBits(id, S), isNext = S && S.next === id;
       var cls = 'te-node ' + sb.cls + (role ? ' is-' + role : (L ? ' is-dim' : '')) + (st.filter && !F[id] ? ' is-filtered-out' : '') + (st.filter && F[id] ? ' is-match' : '') + (isNext ? ' is-next' : '') + (st.skill === id ? ' is-current' : '');
       var node = h('div', { 'class': cls, 'data-id': id, style: regionStyle(k.unit) });
-      var bits = [h('span', { 'class': 'te-skill__name tree-node__name' }, [skillName(id)]), h('span', { 'class': 'te-skill__status tree-node__status' }, [h('span', { 'class': 'te-skill__icon', 'aria-hidden': 'true', text: sb.icon }), ' ' + sb.words])];
+      var bits = [h('span', { 'class': 'te-skill__name tree-node__name' }, [skillName(id)]), h('span', { 'class': 'te-skill__status tree-node__status' }, [student && sb.svg ? lineIcon(sb.svg, sb.icon, 'te-skill__icon') : h('span', { 'class': 'te-skill__icon', 'aria-hidden': 'true', text: sb.icon }), ' ' + sb.words])];
       var label = nameOf(id) + '. ' + sb.words + '.';
       if (S && sb.code === 'working') {
         var v = S.view[id], dots = h('span', { 'class': 'te-dots', 'aria-hidden': 'true' }), mine = student ? W('tx-own', { n: Math.min(v.clean, v.need), need: v.need }) : v.clean + ' of ' + v.need + ' on your own';
-        for (var d = 0; d < v.need; d++) dots.appendChild(h('span', { 'class': d < v.clean ? 'is-on' : '', text: d < v.clean ? '●' : '○' }));
+        // the student's dots are drawn (filled for each one done on her own, a ring for each to go); the audit page keeps ● ○
+        for (var d = 0; d < v.need; d++) dots.appendChild(h('span', { 'class': (student ? 'te-dot' : '') + (d < v.clean ? (student ? ' ' : '') + 'is-on' : ''), text: student ? null : d < v.clean ? '●' : '○' }));
         bits.push(h('span', { 'class': 'te-skill__progress' }, [dots, ' ' + mine]));
         label += ' ' + mine + '.';
       }
-      if (isNext) { var nx = student ? W('hud-next').replace(/[:：]\s*$/, '') : 'Recommended next'; bits.push(h('span', { 'class': 'te-tag te-tag--next', text: '★ ' + nx })); label += ' ' + nx + '.'; }
+      if (isNext) { var nx = student ? W('hud-next').replace(/[:：]\s*$/, '') : 'Recommended next'; bits.push(student ? h('span', { 'class': 'te-tag te-tag--next' }, [lineIcon('star', '★'), nx]) : h('span', { 'class': 'te-tag te-tag--next', text: '★ ' + nx })); label += ' ' + nx + '.'; }
       if (!S && k.engine === 'partial') bits.push(h('span', { 'class': 'te-tag te-tag--quiet', text: 'engine: partial' }));
       if (!S && M.flags.flaggedSkills[id]) { bits.push(h('span', { 'class': 'te-tag te-tag--flag', text: '⚑ Audit flag' })); label += ' Has an audit flag.'; }
       if (k.enrichment) { bits.push(h('span', { 'class': 'te-tag te-tag--quiet' + (student ? ' te-tag--bonus' : ''), text: student ? W('tree-bonus') : 'enrichment' })); if (student) label += ' ' + W('tree-bonus') + '.'; }
-      if (student && has(markers().quest || [], id)) { bits.push(h('span', { 'class': 'te-tag te-tag--quest', text: '◆ ' + W('quest-aria') })); label += ' ' + W('quest-aria') + '.'; }
+      if (student && has(markers().quest || [], id)) { bits.push(h('span', { 'class': 'te-tag te-tag--quest' }, [lineIcon('target', '◆'), W('quest-aria')])); label += ' ' + W('quest-aria') + '.'; }
       var pk = student && st.pick ? st.pick : null;
       if (pk && has(pk.used || [], id) && pk.usedText) { bits.push(h('span', { 'class': 'te-tag te-tag--used', text: pk.usedText })); label += ' ' + pk.usedText + '.'; }
       var n = steps ? steps[id] : 0, tag = roleTag(role, n);
@@ -1094,9 +1104,9 @@
       if (L && L.kind === 'goal') { steps = {}; route(M, L.id).forEach(function (id, k) { steps[id] = k + 1; }); }
       var sec = h('section', { 'class': 'te-branch', 'aria-labelledby': 'te-branch-title', style: regionStyle(u), 'data-unit': u });
       sec.appendChild(h('nav', { 'class': 'te-branch__nav', 'aria-label': student ? W('tx-regions') : 'Regions' }, student ? [
-        h('button', { type: 'button', 'class': 'btn btn--ghost', 'data-key': 'nav-map', text: W('tx-back-map'), on: { click: function () { go('#map'); } } }),
-        h('button', { type: 'button', 'class': 'btn btn--quiet', 'data-key': 'nav-prev', text: W('tx-prev', { name: M.regions[prev].name }), on: { click: function () { go('#branch-' + prev); } } }),
-        h('button', { type: 'button', 'class': 'btn btn--quiet', 'data-key': 'nav-next', text: W('tx-next', { name: M.regions[next].name }), on: { click: function () { go('#branch-' + next); } } })
+        h('button', { type: 'button', 'class': 'btn btn--ghost', 'data-key': 'nav-map', on: { click: function () { go('#map'); } } }, [lineIcon('map', '←'), W('tx-back-map')]),
+        h('button', { type: 'button', 'class': 'btn btn--quiet', 'data-key': 'nav-prev', on: { click: function () { go('#branch-' + prev); } } }, [lineIcon('back', '←'), W('tx-prev', { name: M.regions[prev].name })]),
+        h('button', { type: 'button', 'class': 'btn btn--quiet', 'data-key': 'nav-next', on: { click: function () { go('#branch-' + next); } } }, [W('tx-next', { name: M.regions[next].name }), lineIcon('next', '→')])
       ] : [
         h('button', { type: 'button', 'class': 'btn btn--ghost', 'data-key': 'nav-map', text: '← World map', on: { click: function () { go('#map'); } } }),
         h('button', { type: 'button', 'class': 'btn btn--quiet', 'data-key': 'nav-prev', on: { click: function () { go('#branch-' + prev); } } }, ['← Previous region: ', regionName(prev)]),
@@ -1118,9 +1128,9 @@
       var rows = h('div', { 'class': 'te-rows' });
       var ms = student ? (markers().missions || {})[u] : null;
       if (ms) {
-        rows.appendChild(h('div', { 'class': 'te-boss te-mission te-mission--' + ms.status, 'data-mission': ms.status }, [h('span', { 'class': 'te-boss__crown', 'aria-hidden': 'true', text: '♛' }),
+        rows.appendChild(h('div', { 'class': 'te-boss te-mission te-mission--' + ms.status, 'data-mission': ms.status }, [lineIcon('rocket', '♛', 'te-boss__crown'),
           h('span', { 'class': 'te-boss__words' }, [h('strong', { text: W('tx-mission-top') }), ' ' + ms.words]),
-          ms.go ? h('button', { type: 'button', 'class': 'btn btn--primary te-boss__go', 'data-key': 'mission-go-' + u, text: W('mission-go'), on: { click: function () { ms.go(); } } }) : null]));
+          ms.go ? h('button', { type: 'button', 'class': 'btn btn--ghost te-boss__go', 'data-key': 'mission-go-' + u, text: W('mission-go'), on: { click: function () { ms.go(); } } }) : null]));
       } else if (R.boss && !student) rows.appendChild(h('div', { 'class': 'te-boss' }, [h('span', { 'class': 'te-boss__crown', 'aria-hidden': 'true', text: '♛' }), h('span', {}, [h('strong', { text: 'Boss mission' }), ' at the top of the climb: ', h('span', { 'class': 'te-boss__problem', text: R.boss.problem })])]));
       for (var d = R.rows.length - 1; d >= 0; d--) {
         if (student && !R.rows[d].some(function (x) { return !hiddenSoon(x); })) continue;
@@ -1230,7 +1240,7 @@
     function studentPanel() {
       var id = st.skill;
       els.panel.appendChild(h('div', { 'class': 'te-panel__top' }, [h('span', { 'class': 'te-panel__where', style: regionStyle(M.skills[id].unit) }, [icon(M.skills[id].unit, 'te-icon--sm'), regionName(M.skills[id].unit)]),
-        h('button', { type: 'button', 'class': 'btn btn--quiet te-panel__close', 'data-key': 'panel-close', 'aria-label': W('tx-close-aria'), text: '✕ ' + W('tx-close'), on: { click: closePanel } })]));
+        h('button', { type: 'button', 'class': 'btn btn--quiet te-panel__close', 'data-key': 'panel-close', 'aria-label': W('tx-close-aria'), on: { click: closePanel } }, [lineIcon('close', '✕'), W('tx-close')])]));
       var body = h('div', { 'class': 'te-panel__body' });
       els.panel.appendChild(body);
       var det = h('div', { 'class': 'tree-details', id: 'tree-details' });
@@ -1240,8 +1250,8 @@
       if (opts.details) opts.details(det, id);
       var goalOn = st.light && st.light.kind === 'goal' && st.light.id === id;
       var box = h('div', { 'class': 'te-goalbox' });
-      box.appendChild(h('div', { 'class': 'te-actions' }, [h('button', { type: 'button', 'class': 'btn btn--ghost te-goal', 'data-key': 'goal', 'aria-pressed': goalOn ? 'true' : 'false', text: goalOn ? '★ ' + W('tx-goal-clear') : '☆ ' + W('tx-goal-set'),
-        on: { click: function () { if (goalOn) { st.goal = null; st.light = { kind: 'skill', id: id }; } else { st.goal = id; st.light = { kind: 'goal', id: id }; } renderView(); renderPanel(); focusKey('goal'); say(goalOn ? W('tx-goal-cleared') : W('tx-goal-said')); } } })]));
+      box.appendChild(h('div', { 'class': 'te-actions' }, [h('button', { type: 'button', 'class': 'btn btn--ghost te-goal', 'data-key': 'goal', 'aria-pressed': goalOn ? 'true' : 'false',
+        on: { click: function () { if (goalOn) { st.goal = null; st.light = { kind: 'skill', id: id }; } else { st.goal = id; st.light = { kind: 'goal', id: id }; } renderView(); renderPanel(); focusKey('goal'); say(goalOn ? W('tx-goal-cleared') : W('tx-goal-said')); } } }, [lineIcon('star', goalOn ? '★' : '☆', goalOn ? 'te-goal__star is-on' : 'te-goal__star'), W(goalOn ? 'tx-goal-clear' : 'tx-goal-set')])]));
       if (goalOn) {
         var rt = route(M, id), ol = h('ol', { 'class': 'te-route' }), S = students();
         rt.forEach(function (x) {

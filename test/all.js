@@ -18,7 +18,7 @@ var FILES = [
   'test/savecode.js', 'test/game.js', 'test/regents.js', 'test/regents-items.js', 'test/pilot.js', 'test/locate.js',
   'test/warmups.js', 'test/steps.js', 'test/which.js', 'test/find.js', 'test/review.js', 'test/session.js',
   'test/speak.js', 'test/glossary.js', 'test/visuals.js', 'test/examples.js', 'test/content.js', 'test/wording.js',
-  'test/size.js', 'test/build.js', 'test/coach-eval.js', 'test/server.js'
+  'test/look-pieces.js', 'test/tokens.js', 'test/size.js', 'test/build.js', 'test/coach-eval.js', 'test/server.js'
 ];
 
 function secs(ms) { return (ms / 1000).toFixed(1) + ' s'; }

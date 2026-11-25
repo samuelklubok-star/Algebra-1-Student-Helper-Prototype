@@ -27,6 +27,40 @@
   // the phone keyboard (src/steps-config.js)
   var NX = window.StepCheckSteps, NXC = window.StepCheckStepsConfig;
 
+  // ---------------------------------------------------------------- text size
+  // The three text sizes (default, large, extra large: data-text on <html>, src/style.css) scale the root font size, and
+  // everything sized in rem follows. A picture's labels are in the picture's own units, so a picture is laid out for its
+  // box's width divided by that scale (picRoom) and drawn that much bigger (picZoom, on every P.draw and V.draw): its
+  // labels grow with the text and keep their places, and it still fits its box. At the default size both do nothing.
+  function textScale() {
+    var px = 16;
+    try { px = parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16; } catch (e) { px = 16; }
+    return px > 16 ? Math.min(px / 16, 2) : 1;
+  }
+  function picRoom(px) { var s = textScale(); return s === 1 ? px : Math.floor(px / s); }
+  // svg.__pz: the size the picture was drawn for (a property, never an attribute), so picRelayout can size it again when
+  // the student picks another text size in the Display panel
+  function picZoom(node) {
+    var s = textScale(), svg = null;
+    if (!node) return node;
+    svg = String(node.tagName || '').toLowerCase() === 'svg' ? node : (node.querySelector ? node.querySelector('svg') : null);
+    if (!svg) return node;
+    svg.__pz = { width: Number(svg.getAttribute('width')) || 0, height: Number(svg.getAttribute('height')) || 0 };
+    if (s !== 1) picSize(svg, s);
+    return node;
+  }
+  function picSize(svg, s) {
+    ['width', 'height'].forEach(function (a) { var v = svg.__pz[a]; if (v > 0) svg.setAttribute(a, String(Math.round(v * s * 100) / 100)); });
+  }
+  function zoomedDraw(mod) {
+    if (!mod || typeof mod.draw !== 'function') return mod;
+    var z = Object.create(mod);
+    z.draw = function () { return picZoom(mod.draw.apply(mod, arguments)); };
+    return z;
+  }
+  P = zoomedDraw(P);
+  V = zoomedDraw(V);
+
   // ---------------------------------------------------------------- language
   // English or Spanish. Chosen from ?lang=es, else the browser's language; the switch button changes it
   // for this visit only (nothing is stored). All student-facing words come from src/strings.js.
@@ -88,19 +122,30 @@
   }
   function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); return el; }
 
+  // The icons: one rounded line set (src/look-icons.js, window.StepCheckIcons), always beside words and aria-hidden. Three
+  // the page needs that are not in the set (a side calculation's dot, an unreadable line's question mark, the two tiles
+  // of a line written with the pictures) are drawn here in the same style: 24 px grid, 2 px round stroke.
+  var IC = window.StepCheckIcons;
+  var ICON_NAME = { speaker: 'read-aloud' };
   var ICONS = {
-    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>',
-    look: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v9"/><path d="M12 19h.01"/></svg>',
-    dot: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>',
-    query: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4.2 2.7c-.8.4-1.2 1-1.2 1.8v.5"/><path d="M12 18h.01"/></svg>',
-    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 11v6"/><path d="M12 7h.01"/></svg>',
+    dot: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>',
+    query: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 9a3 3 0 1 1 4.2 2.7c-.8.4-1.2 1-1.2 1.8v.5"/><path d="M12 18h.01" stroke-width="2.6"/></svg>',
     // two tiles: a line written with the pictures, and the "Show another way" button when it is suggested
-    tiles: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="6" height="12" rx="1.5"/><rect x="12" y="10" width="8" height="8" rx="1.5"/></svg>'
+    tiles: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="6" width="6" height="12" rx="1.5"/><rect x="12" y="10" width="8" height="8" rx="1.5"/></svg>'
   };
-  // "Read aloud": a speaker, and a square while a card is read
-  ICONS.speaker = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18 6.5a7.8 7.8 0 0 1 0 11"/></svg>';
-  ICONS.stop = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="currentColor"/></svg>';
-  function icon(name) { var s = h('span', { class: 'ico' }); s.innerHTML = ICONS[name]; return s; } // static, trusted markup only
+  function icon(name) {
+    var s = h('span', { class: 'ico' }), el = IC ? IC.draw(ICON_NAME[name] || name, document) : null;
+    if (el) s.appendChild(el);
+    else if (ICONS[name]) s.innerHTML = ICONS[name];   // static, trusted markup only
+    return s;
+  }
+  // an icon with its own class beside words (a button's or a line's mark): for the eye only, the words carry the meaning
+  function iconAs(name, cls) {
+    var s = icon(name);
+    s.className = 'ico' + (cls ? ' ' + cls : '');
+    s.setAttribute('aria-hidden', 'true');
+    return s;
+  }
 
   // Show math nicely: real minus signs, ≤ ≥, · for times, superscript powers.
   // prose = true keeps hyphens inside words (for hint sentences).
@@ -486,12 +531,13 @@
     result: null,
     stale: false,
     sampleShown: false,
+    workStarted: false,    // the student has started on the work (a key or a tap in the picker, the sheet or the feedback): "one way in", this visit only
     focusIndex: 0,
     unclear: {},
     fromModel: {},      // lines the pictures wrote ({ index: true }): the "Written with the pictures" badge
     prefilled: {},      // lines the practice path filled in for a Finish problem ({ index: true }): the "Done for you" badge
     undoLines: null,
-    sampleUndo: null,   // the lines "Load sample work" took the place of: { key, lines, sample } (memory only)
+    sampleUndo: null,   // the lines "Show me sample work" took the place of: { key, lines, sample } (memory only)
     hint: null,         // the coach box: hint items, and the picture card for a like-terms slip (hint.picture, V3)
     // small steps, part 1, section 1: the flagged spot and its tries (look), where each marked line went wrong
     // (lookSpan for the first flagged line, after[i] for a later line that doesn't follow the one before it), an
@@ -701,7 +747,7 @@
     sampleUndoShow(null);   // lines put away for the sample go with the work too
     if (!photoKeep) photoDrop();   // the photo of the work and its Undo go with the work (Clear, a new problem)
   }
-  // "Load sample work" over lines the student typed keeps those lines (memory only, never stored or sent) until the next
+  // "Show me sample work" over lines the student typed keeps those lines (memory only, never stored or sent) until the next
   // new work, with one note and "Bring back my lines"
   function sampleUndoShow(saved) {
     state.sampleUndo = saved;
@@ -794,8 +840,11 @@
     side: { cls: 'is-side', icon: 'dot', sr: 'sr-side' },
     wrong: { cls: 'is-wrong', icon: 'look', sr: 'sr-wrong' },
     unreadable: { cls: 'is-unreadable', icon: 'query', sr: 'sr-unreadable' },
-    unchecked: { cls: 'is-unchecked', icon: null, sr: 'sr-unchecked' }
+    unchecked: { cls: 'is-unchecked', icon: 'pending', sr: 'sr-unchecked' }
   };
+  // the soft badge at the end of a checked line (a wide sheet shows it; a narrow one keeps the icon in the margin): the
+  // status in words beside its icon, for the eye only (the margin's words say it to a screen reader)
+  var ROW_STATUS = { ok: { icon: 'check', words: 'find-mark-ok' }, unchecked: { icon: 'pending', words: 'sr-unchecked' } };
 
   function renderSheet(focusIndex) {
     var list = clear($('lines'));
@@ -814,7 +863,7 @@
       var row = h('li', { class: 'row', id: 'row-' + i },
         h('span', { class: 'gutter' }, h('span', { class: 'num', 'aria-hidden': 'true', text: String(i + 1) }), h('span', { class: 'mark', id: 'mark-' + i })),
         input,
-        h('button', { type: 'button', class: 'row-del', title: t('del-title'), 'aria-label': t('aria-del', { n: i + 1 }), disabled: whichPickerUp() ? 'disabled' : null, onclick: function () { removeLine(i, true); } }, '×'));
+        h('button', { type: 'button', class: 'row-del', title: t('del-title'), 'aria-label': t('aria-del', { n: i + 1 }), disabled: whichPickerUp() ? 'disabled' : null, onclick: function () { removeLine(i, true); } }, icon('close')));
       list.appendChild(row);
     });
     applyStatuses();
@@ -833,6 +882,8 @@
       if (old) old.remove();
       var oldBadge = row.querySelector('.row-badge');
       if (oldBadge) oldBadge.remove();
+      var oldStatus = row.querySelector('.row-status');
+      if (oldStatus) oldStatus.remove();
       var input = $('line-' + i);
       if (input) input.removeAttribute('aria-describedby');
       // what the line's text box says after its name when it has the focus (screen readers, item 7b): its status,
@@ -843,6 +894,7 @@
       row.classList.remove('is-after');
       var oldLook = row.querySelector('.look-line');
       if (oldLook) oldLook.remove();
+      celeRow(i, row);   // the finished line's check-and-sparkle (celebrations)
       if (line && line.status === 'unchecked' && state.after[i] && !state.stale) {
         // a later line that doesn't follow from the line before it (section 1a): marked too, without a verdict
         row.classList.add('is-after');
@@ -855,6 +907,10 @@
         var st = STATUS[line.status];
         row.classList.add(st.cls);
         if (st.icon) mark.appendChild(icon(st.icon));
+        if (ROW_STATUS[line.status] && !state.stale) {
+          row.appendChild(h('span', { class: 'row-status row-status--' + line.status, 'aria-hidden': 'true' },
+            icon(ROW_STATUS[line.status].icon), h('span', { class: 'row-status__words', text: t(ROW_STATUS[line.status].words) })));
+        }
         var note = null, noteSaid = false;   // noteSaid: the mark's own words say the note already, so it is not read again
         said.push('mark-' + i);
         if (state.stale) {
@@ -873,7 +929,10 @@
           if (line.status === 'unreadable') note = rgTeacherLineAt() === i ? t('rg-line-teacher') : engineText(line) || t('note-unreadable');
           else if (line.status === 'side') note = line.note === 'one side worked separately' ? t('note-side-one') : line.note === 'equation of a line' ? t('note-side-line') : t('note-side');
         }
-        if (note && !state.stale) {
+        if (note && !state.stale && line.status === 'wrong') {
+          // "look again": a soft badge with its icon under the line (its words are the mark's, so it is not read again)
+          row.appendChild(h('span', { class: 'row-note', 'aria-hidden': 'true' }, icon('look'), h('span', { class: 'row-note__words', text: note })));
+        } else if (note && !state.stale) {
           row.appendChild(h('span', { class: 'row-note', id: noteSaid ? null : 'row-note-' + i, 'aria-hidden': noteSaid ? 'true' : null, text: note }));
           if (!noteSaid) said.push('row-note-' + i);
         }
@@ -1111,7 +1170,10 @@
     if (!opts.auto) { if (!opts.byModel) state.session.checks++; countCheck(r); }
     if (!opts.auto && !opts.byModel && r.ok) ckCheck(r);
     if (!opts.auto) ssOutside();   // "Today's session": a session problem checked while it is stopped
-    if (!opts.auto && r.ok) progressCheck(r, opts);
+    var celeDone = !opts.auto && r.ok ? celeCollect(function () { progressCheck(r, opts); }) : [];
+    // a solve the tree counts now (a classification or a meaning question counts once its reason or words are in)
+    if (!opts.auto && !opts.byModel && r.ok && r.state === 'complete' && !clWaits(r) && !inWaits(r)) celebrateSolve(r, celeDone);
+    else if (celeDone.length && !opts.byModel) celebrateSkills(celeDone);
     rgChecked(r, opts);   // "Regents practice": how this work would likely earn credit
     state.confirm = null;   // a "Yes" picture shows for the one check that fixed the line
     if (r.ok) {
@@ -1754,7 +1816,7 @@
       var menu = h('div', { class: 'next-menu', role: 'group', 'aria-labelledby': 'nx-menu-label' });
       N.menu.forEach(function (id) {
         var picked = N.picked.indexOf(id) >= 0, right = picked && id === pl.move;
-        var b = h('button', { type: 'button', class: 'btn btn--ghost next-move' + (right ? ' is-right' : picked ? ' is-tried' : ''), 'data-fk': 'nx-move-' + id, 'aria-pressed': picked ? 'true' : 'false', disabled: N.right || null, onclick: function () { nextPick(id); } }, moveName(id));
+        var b = h('button', { type: 'button', class: 'btn btn--ghost next-move' + (right ? ' is-right' : picked ? ' is-tried' : ''), 'data-fk': 'nx-move-' + id, 'aria-pressed': picked ? 'true' : 'false', disabled: N.right || null, onclick: function () { nextPick(id); } }, right ? icon('check') : null, moveName(id));
         menu.appendChild(b);
       });
       l2.appendChild(menu);
@@ -2077,11 +2139,310 @@
   }
 
   // ---------------------------------------------------------------- feedback panel
+  // a small drawing of the friendly look (src/look-art.js): decoration only (aria-hidden, no words, no numbers), at most
+  // one per screen; null when the module is missing
+  function artNode(name) {
+    var A = window.StepCheckArt, el = A ? A.draw(name, document) : null;
+    return el ? h('span', { class: 'art-slot', 'aria-hidden': 'true' }, el) : null;
+  }
   function verdict(kind, title, text) {
     var ico = kind === 'ok' ? 'check' : kind === 'wrong' ? 'look' : 'info';
     return h('div', { class: 'verdict verdict--' + kind },
       h('span', { class: 'verdict-icon' }, icon(ico)),
       h('div', null, h('h3', { text: title }), text ? h('p', { text: text }) : null));
+  }
+
+  // ---------------------------------------------------------------- celebrations and sound (friendly look, step 4)
+  // A solve (the engine says the work is finished, on the student's own Check; a one-word classification or a meaning
+  // question once its reason or words count, as the tree counts them) gets a quick check-and-sparkle on the finished
+  // line and ONE kind line in the verdict, which the feedback box's live region reads with it. Help on the problem
+  // (solveHelp, the tree's own notion) makes it the gentler version and the line says so, never as a penalty. A skill
+  // that becomes done by the student's work (a solve, its explanation, the skills named after it) gets the bigger moment
+  // once per skill per visit: the burst beside "You finished …!" under the verdict and, on the tree tab, the rocket's
+  // new part. The same work checked again gets neither (LOOK.seen: a hash of the problem and the finished lines, memory
+  // only). Nothing for a flagged line, the check-up, the unlock check, the review, Find the mistake, Regents picks, the
+  // warm-up or Watch. Nothing moves focus or waits on anything; under reduced motion and in forced colors nothing moves
+  // (src/style.css): a still badge and the same words. Every number and switch is src/look-config.js.
+  // Sound: src/sound.js, made once; nothing before the student's first press, while Read aloud speaks or the page is
+  // hidden; the header's button mutes it and the tutor view's switch turns it off for everyone on this device, both for
+  // the visit only. Nothing is stored or sent.
+  var LKC = window.StepCheckLookConfig || {}, SNDM = window.StepCheckSound;
+  var LOOK = { seen: {}, skills: {}, cele: null, burst: null, rocketFrom: null, rocketAt: null, watch: null, player: null, muted: false, classOff: false, display: {}, dpOpen: false };
+  function celeCfg() { return LKC.celebrate || {}; }
+  function celeOn() { return celeCfg().on !== false; }
+  function sndPlay(cue) { if (LOOK.player) LOOK.player.play(cue); }
+  // the finished work: the problem's key and the lines as checked, as a hash (the text itself is never kept)
+  function celeSig() {
+    var text = problemKey() + '\n' + linesToCheck().map(function (l) { return String(l || '').replace(/\s+/g, ' ').trim(); }).join('\n'), hsh = 5381;
+    for (var i = 0; i < text.length; i++) hsh = ((hsh << 5) + hsh + text.charCodeAt(i)) | 0;
+    return (hsh >>> 0).toString(36) + ':' + text.length;
+  }
+  // collect the skills that become done (from not done) while fn runs: progSend reports them here
+  function celeCollect(fn) {
+    var prev = LOOK.watch, got;
+    LOOK.watch = [];
+    try { fn(); } finally { got = LOOK.watch; LOOK.watch = prev; }
+    return got;
+  }
+  // a solve the tree counts now (the student's own Check, or the reason / words that complete it): its kind line,
+  // the sparkle, and the chime, or the skill moment and its warm rise. `done`: the skills that just became done.
+  function celebrateSolve(r, done) {
+    if (!r || !r.ok || r.state !== 'complete') return;
+    var sig = celeSig();
+    if (LOOK.seen[sig]) return;   // the same finished work again: nothing repeats
+    LOOK.seen[sig] = true;
+    var A = state.attempt && state.attempt.key === problemKey() ? state.attempt : null, sh = solveHelp(A);
+    var kind = sh.clean ? 'alone' : sh.given ? 'given' : 'help', line = r.lastOkIndex >= 0 ? r.lastOkIndex : r.lines.length - 1;
+    if (celeOn()) LOOK.cele = { result: r, kind: kind, line: line, at: Date.now() };
+    if (!celebrateSkills(done)) sndPlay('solve');
+  }
+  // skills finished by the student's work: once per skill per visit. True when there was one (its sound played).
+  function celebrateSkills(ids) {
+    var fresh = (ids || []).filter(function (id, i, a) { return a.indexOf(id) === i && !LOOK.skills[id]; });
+    if (!fresh.length) return false;
+    fresh.forEach(function (id) { LOOK.skills[id] = true; });
+    if (celeOn()) {
+      LOOK.burst = { ids: fresh, result: state.result, at: Date.now() };
+      // the rocket's new part, shown growing the next time the rocket is on screen
+      if (gameReady()) {
+        var done = tree.cat.ids.filter(function (id) { return isDoneId(id) && tree.cat.byId[id].canFinish; }).length;
+        var before = done - fresh.filter(function (id) { return tree.cat.byId[id] && tree.cat.byId[id].canFinish; }).length;
+        var from = Math.min(Math.max(0, before), GM.config.rocket.parts.length);
+        LOOK.rocketFrom = LOOK.rocketFrom == null ? from : Math.min(LOOK.rocketFrom, from);
+      }
+    }
+    sndPlay('skill');   // the warm rise takes the place of the solve chime for this moment
+    return true;
+  }
+  // how long ago a celebration began, while it still moves (null once it is over): a redraw within that time
+  // continues it from where it is (a negative delay) instead of starting it again
+  function celeMoving(at, ms) {
+    var dt = Date.now() - at;
+    return dt >= 0 && dt < ms ? dt : null;
+  }
+  function celeTime(el, dt) { el.classList.add('is-moving'); if (dt > 0) el.style.setProperty('--cele-at', '-' + dt + 'ms'); }
+  // the kind line in the verdict of finished work (only for the check that celebrated it)
+  function celeLine(v, r) {
+    var C = LOOK.cele;
+    if (!C || C.result !== r) return;
+    var soft = C.kind !== 'alone';
+    var p = h('p', { class: 'cele cele--' + (soft ? 'soft' : 'solve'), 'data-cele': C.kind },
+      h('span', { class: 'cele__badge', 'aria-hidden': 'true' }, window.StepCheckArt ? window.StepCheckArt.draw('sparkle', document) : null),
+      h('span', { class: 'cele__words', text: t('cele-' + C.kind) }));
+    var dt = celeMoving(C.at, celeCfg().solveMs || 0);
+    if (dt != null) celeTime(p, dt);
+    var col = v.querySelector('.verdict > div');
+    (col || v).appendChild(p);
+  }
+  // the finished line on the sheet: its margin check pops (softly with help) and a small sparkle passes by it
+  function celeRow(i, row) {
+    var C = LOOK.cele, r = state.result;
+    row.classList.remove('is-cele', 'is-cele-soft', 'is-moving');
+    row.style.removeProperty('--cele-at');
+    var old = row.querySelector('.cele-spark');
+    if (old) old.remove();
+    if (!C || C.result !== r || state.stale || C.line !== i) return;
+    var dt = celeMoving(C.at, celeCfg().solveMs || 0);
+    if (dt == null) return;
+    row.classList.add(C.kind === 'alone' ? 'is-cele' : 'is-cele-soft');
+    celeTime(row, dt);
+    if (C.kind === 'alone' && window.StepCheckArt) row.appendChild(h('span', { class: 'cele-spark', 'aria-hidden': 'true' }, window.StepCheckArt.draw('sparkle', document)));
+  }
+  // "You finished …!" under the verdict: with the burst while it belongs to this work
+  function celeSkillLine(id) {
+    var B = LOOK.burst, words = t('tree-fb-done', { skill: skillName(id) });
+    if (!B || B.ids.indexOf(id) < 0 || B.result !== state.result) return words;
+    var p = h('p', { class: 'tree-note__done cele--skill' },
+      h('span', { class: 'cele__burst', 'aria-hidden': 'true' }, window.StepCheckArt ? window.StepCheckArt.draw('burst', document) : null),
+      h('span', { class: 'cele__words', text: words }));
+    var dt = celeMoving(B.at, celeCfg().skillMs || 0);
+    if (dt != null) celeTime(p, dt);
+    return p;
+  }
+  // the rocket's parts from LOOK.rocketFrom up are new: they grow in once, from the first time the rocket is on screen
+  // after the skill was finished (a redraw within that time continues it). The time since then, or null.
+  function celeRocketNow() {
+    if (LOOK.rocketFrom == null || tree.view !== 'tree') return null;
+    if (LOOK.rocketAt == null) LOOK.rocketAt = Date.now();
+    var dt = celeMoving(LOOK.rocketAt, celeCfg().skillMs || 0);
+    if (dt == null) { LOOK.rocketFrom = null; LOOK.rocketAt = null; }
+    return dt;
+  }
+  // ---- the sound button in the header, the player, the teacher's switch
+  function sndInit() {
+    var b = $('sound-toggle');
+    if (!SNDM) { if (b) b.hidden = true; return; }
+    var S0 = LKC.sound || {};
+    LOOK.player = SNDM.create({
+      config: S0,
+      AudioContext: window.AudioContext || window.webkitAudioContext,
+      gate: function () { return S0.on !== false; },
+      isSpeaking: function () { var sy = raSynth(); return !!RA.cur || !!(sy && sy.speaking); },
+      isHidden: function () { return document.hidden === true || document.visibilityState === 'hidden'; }
+    });
+    // the first real press on a control (browsers allow sound only after one): once
+    var CONTROL = 'button, input, select, textarea, a[href], summary, label, [role="tab"], [role="button"], [tabindex]';
+    var first = function (e) {
+      var tg = e.target;
+      if (!e.isTrusted || !tg || typeof tg.closest !== 'function' || !tg.closest(CONTROL)) return;
+      LOOK.player.unlock();
+      document.removeEventListener('pointerdown', first, true);
+      document.removeEventListener('keydown', first, true);
+    };
+    document.addEventListener('pointerdown', first, true);
+    document.addEventListener('keydown', first, true);
+    if (b) b.addEventListener('click', function () {
+      if (LOOK.classOff) return;   // the teacher turned it off: the button says so
+      LOOK.muted = !LOOK.muted;
+      LOOK.player.setMuted(LOOK.muted);
+      sndRender();
+    });
+    sndRender();
+  }
+  // the button's words say the state, its name what a press does; with the teacher's switch on it says so in words
+  function sndRender() {
+    var b = $('sound-toggle');
+    if (!b || !SNDM) return;
+    var st = LOOK.classOff ? 'teacher' : LOOK.muted ? 'off' : 'on', ic = b.querySelector('.sound-btn__icon'), w = b.querySelector('.sound-btn__words');
+    if (b.getAttribute('data-sound') !== st && ic && IC) { var svg = IC.draw(st === 'on' ? 'speaker-on' : 'speaker-off', document); if (svg) clear(ic).appendChild(svg); }
+    b.setAttribute('data-sound', st);
+    if (w) w.textContent = t('snd-' + st);
+    b.setAttribute('aria-label', t('snd-' + st + '-aria'));
+    if (st === 'teacher') b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+    dpSync();   // the Display panel's Sound group says the same
+  }
+  function sndClassOff(on) {
+    LOOK.classOff = !!on;
+    if (LOOK.player) LOOK.player.setClassOff(LOOK.classOff);
+    sndRender();
+  }
+
+  // ---- the Display panel (friendly look, step 5). The header's Display button (on every tab, beside the sound button)
+  // opens a small panel under the header: four groups of native radio buttons (the arrow keys move between them), the
+  // accent, light or dark, the text size and sound. Each choice applies at once as an attribute on <html> (data-accent,
+  // data-theme, data-text: src/style.css) and lasts for the visit only: LOOK.display, memory only, never stored or sent,
+  // never on the hand-off card or in the class totals. With nothing picked everyone gets the config's start look
+  // (src/look-config.js, display). Sound on / off is the header button's own state (LOOK.muted; LOOK.classOff, the
+  // teacher's switch, forces Off and says why): the two always agree. A radio says its choice as it is picked, so nothing
+  // else is announced. Close and Escape put focus back on the Display button; a press or focus outside closes the panel
+  // and leaves focus where it went. A disclosure, not a dialog: nothing else on the page is blocked.
+  var DPC = LKC.display || null, DP_GROUPS = ['accent', 'theme', 'text'], DP_ATTR = { accent: 'data-accent', theme: 'data-theme', text: 'data-text' };
+  var picScaleNow = 1;
+  function dpInit() {
+    var b = $('display-toggle'), panel = $('display-panel');
+    if (!b || !panel) return;
+    if (!DPC) { b.hidden = true; return; }
+    // a choice already on <html> when the page starts (set by whatever opened the page) is kept and shown as picked;
+    // otherwise the config's start look
+    DP_GROUPS.forEach(function (g) {
+      var c = DPC[g] || {}, was = document.documentElement.getAttribute(DP_ATTR[g]);
+      LOOK.display[g] = was && (c.choices || []).indexOf(was) >= 0 ? was : c.start || (c.choices || [])[0] || null;
+    });
+    dpApply(null, true);
+    picScaleNow = textScale();
+    b.addEventListener('click', function () { dpShow(!LOOK.dpOpen, false); });
+    b.addEventListener('keydown', dpKey);
+    panel.addEventListener('keydown', dpKey);
+    var outside = function (e) {
+      var tg = e.target;
+      if (!LOOK.dpOpen || !tg || tg === document || panel.contains(tg) || b.contains(tg)) return;
+      dpShow(false, false);
+    };
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('focusin', outside, true);
+  }
+  function dpKey(e) {
+    if (e.key !== 'Escape' || !LOOK.dpOpen) return;
+    e.preventDefault();
+    e.stopPropagation();   // a math word's card or the tree's drawer keeps its own Escape
+    dpShow(false, true);
+  }
+  function dpShow(open, refocus) {
+    var b = $('display-toggle'), panel = $('display-panel');
+    if (!b || !panel) return;
+    LOOK.dpOpen = !!open;
+    if (open) dpRender();
+    panel.hidden = !open;
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (!open && refocus) b.focus();
+  }
+  function dpSoundNow() { return LOOK.classOff || LOOK.muted ? 'off' : 'on'; }
+  function dpRender() {
+    var panel = $('display-panel');
+    if (!panel || !DPC) return;
+    clear(panel);
+    panel.appendChild(h('div', { class: 'dp__head' },
+      h('h2', { class: 'dp__title', id: 'dp-title', text: t('dp-title') }),
+      h('button', { type: 'button', class: 'btn btn--quiet dp__close', id: 'dp-close', onclick: function () { dpShow(false, true); } }, iconAs('close', 'dp__close-icon'), t('dp-close'))));
+    panel.appendChild(h('p', { class: 'dp__note', text: t('dp-note') }));
+    DP_GROUPS.forEach(function (g) { panel.appendChild(dpGroup(g, (DPC[g] || {}).choices || [], LOOK.display[g])); });
+    if (LOOK.player) panel.appendChild(dpGroup('sound', ['on', 'off'], dpSoundNow()));
+    dpSync();
+  }
+  // one group: a fieldset with its legend, one native radio per choice inside its label (a color dot for an accent,
+  // the words, and a check icon on the checked one; its ring is drawn by src/style.css)
+  function dpGroup(g, choices, now) {
+    var fs = h('fieldset', { class: 'dp-group dp-group--' + g, 'data-group': g }, h('legend', { class: 'dp-group__legend', text: t('dp-' + g) }));
+    var row = h('div', { class: 'dp-group__opts' });
+    choices.forEach(function (c) {
+      var id = 'dp-' + g + '-' + c;
+      row.appendChild(h('label', { class: 'dp-opt', 'for': id, 'data-choice': c },
+        h('input', { type: 'radio', class: 'dp-opt__input', name: 'dp-' + g, id: id, value: c, checked: c === now, onchange: function () { dpPick(g, c); } }),
+        h('span', { class: 'dp-opt__face' },
+          g === 'accent' ? h('span', { class: 'dp-dot dp-dot--' + c, 'aria-hidden': 'true' }) : null,
+          h('span', { class: 'dp-opt__words', text: t('dp-' + g + '-' + c) }),
+          iconAs('check', 'dp-opt__check'))));
+    });
+    fs.appendChild(row);
+    return fs;
+  }
+  function dpPick(g, c) {
+    if (g === 'sound') {
+      if (!LOOK.classOff) {
+        LOOK.muted = c === 'off';
+        if (LOOK.player) LOOK.player.setMuted(LOOK.muted);
+      }
+      sndRender();   // the header's button changes with it (and this group with it: dpSync)
+      return;
+    }
+    LOOK.display[g] = c;
+    dpApply(g, false);
+  }
+  // the choices onto <html>: the stylesheet's own look (plain) has no attribute
+  function dpApply(only, quiet) {
+    var root = document.documentElement;
+    DP_GROUPS.forEach(function (g) {
+      if (only && g !== only) return;
+      var v = LOOK.display[g], plain = (DPC[g] || {}).plain;
+      if (!v || v === plain) root.removeAttribute(DP_ATTR[g]); else root.setAttribute(DP_ATTR[g], v);
+    });
+    if (!quiet && (!only || only === 'text')) picRelayout();
+  }
+  // the Sound group in step with the header's button: Off and no choice while the teacher's switch is on, with why
+  function dpSync() {
+    var fs = document.querySelector('#display-panel fieldset[data-group="sound"]');
+    if (!fs) return;
+    var now = dpSoundNow(), why = fs.querySelector('.dp__why');
+    Array.prototype.forEach.call(fs.querySelectorAll('input'), function (x) { x.checked = x.value === now; });
+    fs.disabled = LOOK.classOff;
+    if (LOOK.classOff && !why) fs.appendChild(h('p', { class: 'dp__note dp__why', id: 'dp-sound-why', text: t('dp-sound-teacher') }));
+    else if (!LOOK.classOff && why) why.parentNode.removeChild(why);
+    if (LOOK.classOff) fs.setAttribute('aria-describedby', 'dp-sound-why'); else fs.removeAttribute('aria-describedby');
+  }
+  // After the text size changes: every picture on screen is sized again from the size it was drawn for (svg.__pz), and
+  // the ones laid out for their box's width are laid out again, the same way as after a phone turns (the pictures for
+  // mistakes, the explore panel, Watch, a data plot, the graph grid): only the pictures change, so the words, the buttons
+  // and focus stay where they are and nothing is read again.
+  function picRelayout() {
+    var s = textScale();
+    if (s === picScaleNow) return;
+    picScaleNow = s;
+    Array.prototype.forEach.call(document.querySelectorAll('svg'), function (svg) { if (svg.__pz) picSize(svg, s); });
+    try { dataPlotRender(); } catch (e) { /* no plot on this problem */ }
+    if (GD) gdDrawBoard();
+    var ev = null;
+    try { ev = new Event('resize'); } catch (e2) { ev = document.createEvent('Event'); ev.initEvent('resize', false, false); }
+    window.dispatchEvent(ev);
   }
 
   function hintNode(item) {
@@ -2365,7 +2726,10 @@
     clear(body);
     renderEntry();
     if (!r) {
-      body.appendChild(verdict('info', t('ready-t'), t('ready-b')));
+      // nothing checked yet: the words, and the notebook drawing beside them (the screen's one picture, for the eye only)
+      var ready = verdict('info', t('ready-t'), t('ready-b')), nb = artNode('notebook');
+      if (nb) { ready.classList.add('verdict--empty'); ready.appendChild(nb); }
+      body.appendChild(ready);
       return;
     }
     if (state.stale) {
@@ -2423,7 +2787,9 @@
           // every number except a few excluded values (x ≠ 2)
           r.problem.set && r.problem.set.allBut ? t('done-all-except') :
           t('done-solve', { v: v });
-        body.appendChild(verdict('ok', t('done-t'), msg));
+        var okBox = verdict('ok', t('done-t'), msg);
+        celeLine(okBox, r);   // the one kind line of a solve, read with the verdict (celebrations)
+        body.appendChild(okBox);
         clWhyBox(body, r);   // one-word classifications: "Why?" (extension 7)
         inWordsBox(body, r);   // a meaning question: the meaning in the student's own words (Part 4, item 14)
         treeNoteBox(body);
@@ -2678,7 +3044,7 @@
   // the width a picture is drawn at: the box's (it is in the page already), or half of it for the demo's two
   // pictures side by side when that leaves room for a picture
   function pmWidth(box, half) {
-    var w = Math.floor(box.clientWidth || PC.width), hw = Math.floor((w - 16) / 2);
+    var w = picRoom(Math.floor(box.clientWidth || PC.width)), hw = Math.floor((w - 16) / 2);
     if (half && hw >= PC.minWidth) w = hw;
     return Math.max(PC.minWidth, w);
   }
@@ -3275,7 +3641,7 @@
   function explorePicture(box, v) {
     var pic = v.picture;
     if (!pic || !pic.model || !pic.line) { box.hidden = true; X.pic = { key: '', frame: null, scene: null, T: null, targets: [], width: 0 }; return; }
-    var width = Math.max(PC.minWidth, Math.floor(box.clientWidth || PC.width));
+    var width = Math.max(PC.minWidth, picRoom(Math.floor(box.clientWidth || PC.width)));
     var key = [pic.model, pic.line, JSON.stringify(pic.opts || {}), width, lang].join('|');
     if (key !== X.pic.key) {
       var T2 = S.terms(pic.line), opts = { width: width }, k;
@@ -3322,7 +3688,7 @@
   // a picture next to the main one (the number line for a quick "a − b" check): it only shows, so it is a plain
   // <svg role="img"> with its words as the label
   function exploreAside(content, picBox) {
-    var a = X.aside, T2 = S.terms(a.line), opts = { width: Math.max(PC.minWidth, Math.floor(picBox.clientWidth || PC.width)) }, k;
+    var a = X.aside, T2 = S.terms(a.line), opts = { width: Math.max(PC.minWidth, picRoom(Math.floor(picBox.clientWidth || PC.width))) }, k;
     for (k in a.opts) if (Object.prototype.hasOwnProperty.call(a.opts, k)) opts[k] = a.opts[k];
     var sc = T2.ok && typeof P[a.model] === 'function' ? P[a.model](T2, opts) : null;
     if (sc && sc.ok) {
@@ -4397,6 +4763,8 @@
       var now = PG.status(tree.cat, tree.prog, id, today());
       if (now !== before[id]) after.push({ id: id, was: before[id], now: now });
     });
+    // a celebration listening (celeCollect): the skills that became done, from not done
+    if (LOOK.watch) after.forEach(function (c) { if (c.now === 'done' && c.was !== 'done' && c.was !== 'refresh') LOOK.watch.push(c.id); });
     if (tree.view === 'tree') renderTree();
     return after;
   }
@@ -4454,10 +4822,7 @@
       return;
     }
     A.progressed = true;
-    var help = A.help.slice();
-    if (state.topic === 'path' && state.pathSet && state.pathSet.prefill && state.pathSet.prefill.length) help.push({ kind: 'partial', asked: true });
-    if (ssLineGiven(progressKey())) help.push({ kind: 'partial', asked: true });   // "Today's session": line 1 was done for her, as on the path
-    if (A.sample) help.push({ kind: 'sample', asked: A.help.some(function (x) { return x.kind === 'sample' && x.asked; }) });
+    var sh = solveHelp(A), help = sh.help;
     var solvedEv = { type: 'solved', key: progressKey(), skills: skills, help: help }, inF = inSolvedFields(r);
     if (inF) solvedEv.interpret = inF;   // a meaning question: first pick right, words saved (Part 4, item 14)
     if (guessIs(r)) solvedEv.guess = { firstTry: guessFirstRight() };   // a problem a guess can answer (Part 4 review)
@@ -4473,9 +4838,7 @@
       if (!Object.prototype.hasOwnProperty.call(held, pk)) held[pk] = { key: sev.key, pkey: pk, tkey: problemKey(), skills: skills.slice(), used: stepIds, words: 0, P: nmRead(problemText()), steps: usStepNumbers(r),
         help: help.slice(), mixed: sev.mixed === true, firstMove: typeof sev.firstMove === 'string' ? sev.firstMove : null, prevMove: prevMove, interpret: sev.interpret || null, guess: sev.guess || null };
     }
-    var R = PG.config.done, clean = !help.some(function (x) { return R.help.indexOf(x.kind) >= 0 && (x.asked || R.autoHelpCounts); });
-    // the only help was line 1 done for the student (a Finish problem: kind 'partial'): the words say so, not "with help"
-    var given = !clean && help.every(function (x) { return x.kind === 'partial' || !(R.help.indexOf(x.kind) >= 0 && (x.asked || R.autoHelpCounts)); });
+    var clean = sh.clean, given = sh.given;
     var game = gameReady() ? gameSolved(skills, clean, changes) : null;
     if (game && given) game.why = 'given';
     var main = skills[0], v = PG.view(tree.cat, tree.prog, main, today());
@@ -4485,6 +4848,22 @@
     A.stripInfo = { skill: main, clean: clean, given: given, guess: guessed };
     state.strip = stripRecord(r, A.stripInfo);   // the "What you just practiced" card (Tree, part 1), with the skills the problem used
     ssProblemDone(progressKey(), clean, main);   // "Today's session" keeps alone / with help (it counts nothing itself)
+  }
+  // The help on a finished problem, the one notion of "on your own" and "with help" (the tree's done rule, the XP line,
+  // the session's record and the celebration's kind line all read it): A's help, plus line 1 done for her (a Finish
+  // problem of the path, or a session's first problem: kind 'partial') and the sample. clean: no help the done rule
+  // counts (progress.done in src/tree-config.js); given: the only help was line 1 done for her.
+  function solveHelp(A) {
+    var help = A ? A.help.slice() : [];
+    if (state.topic === 'path' && state.pathSet && state.pathSet.prefill && state.pathSet.prefill.length) help.push({ kind: 'partial', asked: true });
+    if (ssLineGiven(progressKey())) help.push({ kind: 'partial', asked: true });   // "Today's session": line 1 was done for her, as on the path
+    if (A && A.sample) help.push({ kind: 'sample', asked: A.help.some(function (x) { return x.kind === 'sample' && x.asked; }) });
+    var R = PG && PG.config ? PG.config.done : null;
+    var counts = function (x) { return R ? R.help.indexOf(x.kind) >= 0 && (x.asked || R.autoHelpCounts) : !!x.asked; };
+    var clean = !help.some(counts);
+    // the only help was line 1 done for the student (a Finish problem: kind 'partial'): the words say so, not "with help"
+    var given = !clean && help.every(function (x) { return x.kind === 'partial' || !counts(x); });
+    return { help: help, clean: clean, given: given };
   }
   // Used skills: "What you just practiced" lights every skill the finished problem used, src/steps.js skillsUsed on the
   // student's own lines (nmUsed, the same call naming the skills makes): the problem's skills, the main one first, then
@@ -4631,8 +5010,11 @@
     var ev = { type: 'used', key: H.key, skills: H.skills, used: H.used, help: H.help, mixed: H.mixed, firstMove: H.firstMove, prevMove: H.prevMove };
     if (H.interpret) ev.interpret = H.interpret;
     if (H.guess) ev.guess = H.guess;
-    var changes = progSend(ev);
-    if (H.words) changes = changes.concat(progSend({ type: 'explained', skills: [], used: H.used, words: H.words }));
+    var changes, fin = celeCollect(function () {
+      changes = progSend(ev);
+      if (H.words) changes = changes.concat(progSend({ type: 'explained', skills: [], used: H.used, words: H.words }));
+    });
+    if (!leaving) celebrateSkills(fin);   // the skills she named finished one: its moment (not when she moves on)
     var g = gameReady() ? gameExplainedDone(changes) : null;   // a skill done earns its XP, as from a solve
     var N = state.treeNote;
     if (!leaving && N && N.key === H.tkey && N.key === problemKey()) {
@@ -4678,6 +5060,14 @@
   }
   var SVG_NS = 'http://www.w3.org/2000/svg';
   function svgNode(name, attrs) { var e = document.createElementNS(SVG_NS, name); Object.keys(attrs).forEach(function (k) { if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, String(attrs[k])); }); return e; }
+  // a shape inside a drawing: path data on the icons' 24-unit grid (a name from the line set, or a list of paths), drawn
+  // size units wide around (cx, cy); for the eye only (the drawing's label carries the words)
+  function svgShape(shape, cx, cy, size, cls) {
+    var data = typeof shape === 'string' ? (IC && IC.svg(shape) || { paths: [] }).paths.map(function (p) { return p.d; }) : shape;
+    var g = svgNode('g', { transform: 'translate(' + (cx - size / 2) + ' ' + (cy - size / 2) + ') scale(' + (size / 24) + ')', 'class': cls, 'aria-hidden': 'true' });
+    data.forEach(function (d) { g.appendChild(svgNode('path', { d: d })); });
+    return g;
+  }
   // the mini-map: the region's climb as dots (bottom row first), its lines, the skill lit and starred; a picture with
   // its words as its label. Used skills: the other skills the problem used in this region are diamonds (a shape, not
   // only a color), and the label lists every lit skill. unit: another region's small map (no main skill on it).
@@ -4705,7 +5095,7 @@
       }
       svg.appendChild(svgNode('circle', { cx: d.x, cy: d.y, r: d.lit ? 7 : nmd ? 6 : 4.5, 'class': 'te-mini__dot' + (d.lit ? ' is-lit' : nmd ? ' is-named' : ''), 'data-id': d.id }));
     });
-    if (lit) svg.appendChild(svgNode('text', { x: lit.x, y: lit.y + 3.2, 'text-anchor': 'middle', 'class': 'te-mini__star', 'aria-hidden': 'true', text: '★' }));
+    if (lit) svg.appendChild(svgShape('star', lit.x, lit.y, 9, 'te-mini__star'));
     var R = M.regions[unit], st = {};
     st['--rc'] = 'var(' + R.token + ')'; st['--rc-soft'] = 'var(' + R.token + '-soft)';
     return { svg: svg, unit: unit, style: Object.keys(st).map(function (k) { return k + ':' + st[k]; }).join(';') };
@@ -4719,7 +5109,7 @@
       if (i) p.appendChild(document.createTextNode(' '));
       var main = id === Sp.skill;
       var b = h('button', { type: 'button', class: 'us-skill' + (main ? ' us-skill--main' : ''), 'data-id': id, 'aria-label': t('strip-go-aria', { skill: main ? t('us-main', { skill: skillName(id) }) : skillName(id) }),
-        onclick: function () { selectSkill(id, true); } }, h('span', { class: 'us-skill__icon', 'aria-hidden': 'true', text: main ? '★' : '◆' }), h('span', { text: main ? t('us-main', { skill: skillName(id) }) : skillName(id) }));
+        onclick: function () { selectSkill(id, true); } }, iconAs(main ? 'star' : 'diamond', 'us-skill__icon'), h('span', { text: main ? t('us-main', { skill: skillName(id) }) : skillName(id) }));
       // the comma (or the sentence's end) stays with its button when the line wraps
       p.appendChild(h('span', { class: 'us-item' }, b, i < lit.length - 1 ? ',' : (tpl[1] || '')));
     });
@@ -4746,7 +5136,7 @@
     el.appendChild(h('p', { class: 'eyebrow tree-strip__title', id: 'tree-strip-title', tabindex: '-1', text: t('tx-practiced') }));
     var row = h('div', { class: 'tree-strip__row' });
     if (mm) {
-      var pic = h('div', { class: 'tree-strip__pic' }, mm.svg, h('p', { class: 'tree-strip__where' }, h('span', { class: 'tree-strip__icon', 'aria-hidden': 'true', text: '▲' }), h('span', { text: branchName(mm.unit) })));
+      var pic = h('div', { class: 'tree-strip__pic' }, mm.svg, h('p', { class: 'tree-strip__where' }, h('span', { class: 'tree-strip__icon', 'aria-hidden': 'true' }, icon('tree')), h('span', { text: branchName(mm.unit) })));
       // used skills in other regions: one small map per region, at most usedSkills.maxRegions (the words name them all)
       var others = [];
       lit.forEach(function (id) { var u = unitOf(id); if (u && u !== mm.unit && others.indexOf(u) < 0) others.push(u); });
@@ -4757,7 +5147,7 @@
         others.forEach(function (u) {
           var m2 = practicedMap(null, named, lit, u);
           if (!m2) return;
-          maps.appendChild(h('div', { class: 'us-map', 'data-unit': u, style: m2.style }, m2.svg, h('p', { class: 'us-map__where' }, h('span', { class: 'tree-strip__icon', 'aria-hidden': 'true', text: '▲' }), h('span', { text: branchName(u) }))));
+          maps.appendChild(h('div', { class: 'us-map', 'data-unit': u, style: m2.style }, m2.svg, h('p', { class: 'us-map__where' }, h('span', { class: 'tree-strip__icon', 'aria-hidden': 'true' }, icon('tree')), h('span', { text: branchName(u) }))));
         });
         more.appendChild(maps);
         pic.appendChild(more);
@@ -4768,12 +5158,12 @@
     col.appendChild(h('p', { class: 'tree-strip__text', text: words }));
     if (hidden) {
       // naming the skills is offered for this problem: the main skill only, until the student names them or asks
-      col.appendChild(h('p', { class: 'us-wait', id: 'us-wait' }, h('span', { 'aria-hidden': 'true', text: '▲ ' }), t('us-wait')));
+      col.appendChild(h('p', { class: 'us-wait', id: 'us-wait' }, h('span', { class: 'us-wait__icon', 'aria-hidden': 'true' }, icon('tree')), ' ', t('us-wait')));
       col.appendChild(h('button', { type: 'button', class: 'btn btn--ghost us-show', id: 'us-show', 'aria-describedby': 'us-show-note', onclick: usReveal }, t('us-show')));
       col.appendChild(h('p', { class: 'field-note us-show-note', id: 'us-show-note', text: t('us-show-note') }));
     } else if (line) col.appendChild(usLine(Sp, lit));   // after a reveal, even the main skill alone
     // naming the skills (Part B): the skills matched on this problem light up here too
-    if (named.length) col.appendChild(h('p', { class: 'tree-strip__named', id: 'tree-strip-named' }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-strip', { skills: named.map(skillName).join(', ') })));
+    if (named.length) col.appendChild(h('p', { class: 'tree-strip__named', id: 'tree-strip-named' }, iconAs('star', 'tree-strip__icon'), ' ', t('nm-strip', { skills: named.map(skillName).join(', ') })));
     col.appendChild(h('button', { type: 'button', class: 'btn btn--ghost tree-strip__go', 'aria-label': t('strip-go-aria', { skill: skillName(skill) }),
       onclick: function () { selectSkill(skill, true); } }, t('strip-go')));
     row.appendChild(col);
@@ -4786,8 +5176,9 @@
     var A = state.attempt, ev = { type: 'explained', skills: skills, words: words }, H = usHeldFor(progressKey());
     if (H) H.words = Math.max(H.words, words);
     else if (A && A.key === problemKey() && A.usCredited && A.usCredited.length) ev.used = A.usCredited.slice();
-    var changes = progSend(ev);
+    var changes, fin = celeCollect(function () { changes = progSend(ev); });
     var g2 = gameReady() ? gameExplainedDone(changes) : null;
+    celebrateSkills(fin);   // the explanation finished a skill: its moment
     if (state.treeNote && state.treeNote.key === problemKey()) {
       state.treeNote.view = PG.view(tree.cat, tree.prog, state.treeNote.skill, today());
       changes.forEach(function (c) { if (c.now === 'done') state.treeNote.done.push(c.id); else if (c.was === 'locked') state.treeNote.opened.push(c.id); });
@@ -4801,7 +5192,7 @@
     var N = state.treeNote;
     if (!progReady() || !N || N.key !== problemKey()) return;
     var lines = [], v = N.view, card = !!stripText();
-    N.done.forEach(function (id) { lines.push(t('tree-fb-done', { skill: skillName(id) })); });
+    N.done.forEach(function (id) { lines.push(celeSkillLine(id)); });   // "You finished …!", with its burst once (celebrations)
     if (!v || v.status === 'soon') { /* nothing to count yet */ }
     else if (N.done.indexOf(N.skill) < 0 && v.status !== 'done' && v.status !== 'refresh') {
       var explain = v.clean >= v.need && v.needExplanation && !v.explained;
@@ -4822,9 +5213,9 @@
       if (Gn.xp && Gn.xp !== (Gn.why ? Gn.solveXp : 0)) lines.push(t('game-xp', { n: Gn.xp }));
     }
     if (!lines.length) return;
-    var box = h('div', { class: 'tree-note' }, h('span', { class: 'tree-note__icon', 'aria-hidden': 'true', text: '▲' }));
+    var box = h('div', { class: 'tree-note' }, h('span', { class: 'tree-note__icon', 'aria-hidden': 'true' }, icon('tree')));
     var col = h('div');
-    lines.forEach(function (l) { col.appendChild(h('p', { text: l })); });
+    lines.forEach(function (l) { col.appendChild(typeof l === 'string' ? h('p', { text: l }) : l); });
     if (!card) col.appendChild(h('button', { type: 'button', class: 'btn btn--quiet tree-note__go', onclick: function () { selectSkill(N.done[0] || N.skill, true); } }, t('tree-fb-see')));
     box.appendChild(col);
     body.appendChild(box);
@@ -4924,6 +5315,7 @@
       knows = r.state === 'complete';
     }
     G.again = false;
+    sndPlay('tick');   // a question answered (or skipped): the same soft tick, never a verdict
     G.state = DG.answer(tree.diagPlan, G.state, G.current, knows);
     diagNext();
   }
@@ -5020,6 +5412,7 @@
   function qcAct(action) {
     var Gq = tree.qc;
     if (!Gq) return;
+    if (action.type === 'answer' || action.type === 'rate') sndPlay('tick');   // a card answered: one soft tick, the same for every answer
     Gq.st = QK.act(Gq.Q, Gq.st, action);
     Gq.note = ''; Gq.typed = ''; Gq.again = false;
     if (Gq.st.screen.kind === 'done') { qcFinish(); return; }
@@ -5090,12 +5483,12 @@
   }
   // one button with an icon (hidden from screen readers) and its words
   function qcBtn(id, cls, icon, words, fn) {
-    return h('button', { type: 'button', class: 'btn qc-btn ' + cls, id: id, onclick: fn }, icon ? h('span', { class: 'qc-btn__icon', 'aria-hidden': 'true', text: icon }) : null, h('span', { text: words }));
+    return h('button', { type: 'button', class: 'btn qc-btn ' + cls, id: id, onclick: fn }, icon ? iconAs(icon, 'qc-btn__icon') : null, h('span', { text: words }));
   }
   function qcFoot(box) {
     var Gq = tree.qc, row = h('div', { class: 'qc-foot' });
-    if (Gq.st.hist.length) row.appendChild(qcBtn('qc-back', 'btn--quiet', '↶', t('qc-back'), function () { qcAct({ type: 'back' }); }));
-    row.appendChild(qcBtn('qc-stop', 'btn--quiet', '❚❚', t('qc-stop'), function () { qcAct({ type: 'stop' }); }));
+    if (Gq.st.hist.length) row.appendChild(qcBtn('qc-back', 'btn--quiet', 'back', t('qc-back'), function () { qcAct({ type: 'back' }); }));
+    row.appendChild(qcBtn('qc-stop', 'btn--quiet', 'pause', t('qc-stop'), function () { qcAct({ type: 'stop' }); }));
     box.appendChild(row);
   }
   // a stopped check-up the student can pick up again this visit: the one on screen, or one kept while a region check ran
@@ -5127,7 +5520,7 @@
       var paused = qcResumable();
       if (paused) el.appendChild(h('p', { text: t('qc-stopped') }));
       var row0 = h('div', { class: 'qc-done-acts' });
-      if (paused) row0.appendChild(qcBtn('qc-resume', ssWay ? 'btn--ghost' : 'btn--primary', '→', t('qc-keep-going'), function () { qcResume(paused); }));
+      if (paused) row0.appendChild(qcBtn('qc-resume', ssWay ? 'btn--ghost' : 'btn--primary', 'next', t('qc-keep-going'), function () { qcResume(paused); }));
       row0.appendChild(h('button', { type: 'button', class: any || paused || ssWay ? 'btn btn--ghost qc-btn' : 'btn btn--primary qc-btn', id: 'qc-start', onclick: function () { tree.qcPaused = qcResumable(); qcStart(null); } }, any ? t('qc-again') : t('qc-start')));
       el.appendChild(row0);
       return;
@@ -5143,9 +5536,9 @@
       if (s.sample) el.appendChild(h('div', { class: 'qc-sample' }, h('p', { class: 'qc-sample__label', text: t('qc-example') }), glMark(h('p', { class: 'diag-problem qc-sample__problem', id: 'qc-sample', 'data-key': s.sample.key }, problemNodes(s.sample.text, s.sample.textEs)), glData(s.sample.text, [s.skill])), gdGivenFigs(s.sample.text, s.sample.textEs, el)));
       add(el, raSlot('checkup', 'speak-card'));   // "Read the card aloud"
       el.appendChild(h('div', { class: 'qc-choices', role: 'group', 'aria-labelledby': 'qc-head' },
-        qcBtn('qc-can', 'btn--primary', '✓', t('qc-can'), function () { qcAct({ type: 'rate', value: 'can' }); }),
-        qcBtn('qc-not-sure', 'btn--ghost', '?', t('qc-not-sure'), function () { qcAct({ type: 'rate', value: 'not-sure' }); }),
-        qcBtn('qc-new', 'btn--ghost', '✦', t('qc-new'), function () { qcAct({ type: 'rate', value: 'new' }); })));
+        qcBtn('qc-can', 'btn--primary', 'check', t('qc-can'), function () { qcAct({ type: 'rate', value: 'can' }); }),
+        qcBtn('qc-not-sure', 'btn--ghost', 'question', t('qc-not-sure'), function () { qcAct({ type: 'rate', value: 'not-sure' }); }),
+        qcBtn('qc-new', 'btn--ghost', 'sparkle', t('qc-new'), function () { qcAct({ type: 'rate', value: 'new' }); })));
       qcFoot(el);
     } else if (s.kind === 'question') {
       el.appendChild(h('p', { class: 'diag-count qc-count', id: 'qc-count', text: t('qc-count', { n: Math.max(1, Gq.st.cards), max: max }) }));
@@ -5163,8 +5556,8 @@
       el.appendChild(qcKeys());
       if (Gq.note) el.appendChild(h('p', { class: 'field-note diag-note', id: 'qc-note', role: 'status', text: likeNote(Gq.note, like) }));
       el.appendChild(h('div', { class: 'qc-choices' },
-        qcBtn('qc-submit', 'btn--primary', '→', t('diag-submit'), function () { qcAnswer(false); }),
-        qcBtn('qc-notsure-yet', 'btn--ghost', '?', t('diag-skip'), function () { qcAnswer(true); })));
+        qcBtn('qc-submit', 'btn--primary', 'next', t('diag-submit'), function () { qcAnswer(false); }),
+        qcBtn('qc-notsure-yet', 'btn--ghost', 'question', t('diag-skip'), function () { qcAnswer(true); })));
       qcFoot(el);
     } else if (s.kind === 'anyway') {
       head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, text: t('qc-anyway') });
@@ -5172,15 +5565,15 @@
       el.appendChild(h('p', { class: 'qc-ask', text: qcFirstSentence(s.skill) }));
       add(el, raSlot('checkup', 'speak-card'));
       el.appendChild(h('div', { class: 'qc-choices' },
-        qcBtn('qc-yes', 'btn--primary', '✓', t('qc-yes'), function () { qcAct({ type: 'anyway', yes: true }); }),
-        qcBtn('qc-skip', 'btn--ghost', '→', t('qc-skip'), function () { qcAct({ type: 'anyway', yes: false }); })));
+        qcBtn('qc-yes', 'btn--primary', 'check', t('qc-yes'), function () { qcAct({ type: 'anyway', yes: true }); }),
+        qcBtn('qc-skip', 'btn--ghost', 'next', t('qc-skip'), function () { qcAct({ type: 'anyway', yes: false }); })));
       qcFoot(el);
     } else if (s.kind === 'end') {
       // the same line on every path: a miss, "Not sure", "New to me" or a climb that stopped reveal nothing
       head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-end': s.branch, text: t('qc-end') });
       el.appendChild(head);
       add(el, raSlot('checkup', 'speak-card'));
-      el.appendChild(h('div', { class: 'qc-choices' }, qcBtn('qc-next', 'btn--primary', '→', t('qc-next'), function () { qcAct({ type: 'next' }); })));
+      el.appendChild(h('div', { class: 'qc-choices' }, qcBtn('qc-next', 'btn--primary', 'next', t('qc-next'), function () { qcAct({ type: 'next' }); })));
       qcFoot(el);
     }
     if (focus && head) head.focus();
@@ -5188,7 +5581,9 @@
   function renderQuickDone(el, focus) {
     var Gq = tree.qc, n = Gq.marked, shown = qcShown();
     var title = h('h3', { id: 'qc-done', class: 'qc-head', tabindex: '-1', text: n > 1 ? t('qc-done-some', { n: n }) : n === 1 ? t('qc-done-one') : t('qc-done-none') });
-    el.appendChild(title);
+    // the check-up is done: its heading with a few stars beside it (the screen's one drawing, for the eye only)
+    var qcArt = artNode('stars');
+    el.appendChild(qcArt ? h('div', { class: 'look-done' }, title, qcArt) : title);
     if (Gq.stopped) el.appendChild(h('p', { text: t('qc-stopped') }));
     var acts = h('div', { class: 'qc-done-acts' });
     // one big "Start here", the others collapsed; else the first open skill on the path
@@ -5197,17 +5592,17 @@
     // button starts the session on it; with no session to offer, the button opens the skill's practice as before
     var ssGoal = ssPrimaryNow() === 'session' ? ssTarget() : null;
     if (ssGoal) {
-      el.appendChild(h('p', { class: 'qc-start-point', id: 'qc-start-point', 'data-skill': ssGoal }, h('span', { 'aria-hidden': 'true', text: '▶ ' }), t('qc-start-here', { skill: skillName(ssGoal) })));
-      acts.appendChild(qcBtn('qc-go', 'btn--primary qc-go', '▶', t('ss-start'), function () { tree.qc.closed = true; renderQuick(false); ssStart(); }));
-    } else if (first) acts.appendChild(qcBtn('qc-go', 'btn--primary qc-go', '▶', t('qc-start-here', { skill: skillName(first) }), function () { tree.qc.closed = true; renderQuick(false); practiceSkill(first); }));
-    if (Gq.stopped) acts.appendChild(qcBtn('qc-resume', 'btn--ghost', '→', t('qc-keep-going'), function () { qcResume(Gq); }));
+      el.appendChild(h('p', { class: 'qc-start-point', id: 'qc-start-point', 'data-skill': ssGoal }, iconAs('pin', 'qc-start-point__icon'), t('qc-start-here', { skill: skillName(ssGoal) })));
+      acts.appendChild(qcBtn('qc-go', 'btn--primary qc-go', 'next', t('ss-start'), function () { tree.qc.closed = true; renderQuick(false); ssStart(); }));
+    } else if (first) acts.appendChild(qcBtn('qc-go', 'btn--primary qc-go', 'next', t('qc-start-here', { skill: skillName(first) }), function () { tree.qc.closed = true; renderQuick(false); practiceSkill(first); }));
+    if (Gq.stopped) acts.appendChild(qcBtn('qc-resume', 'btn--ghost', 'next', t('qc-keep-going'), function () { qcResume(Gq); }));
     el.appendChild(acts);
     if (shown.filter(function (sh) { return sh.id !== (ssGoal || first); }).length) {
       var det = h('details', { class: 'qc-others', id: 'qc-others' }, h('summary', { text: t('qc-others') }));
       if (Gq.otherOpen) det.setAttribute('open', '');
       det.addEventListener('toggle', function () { Gq.otherOpen = det.open; });
       var ul = h('ul');
-      shown.filter(function (sh) { return sh.id !== (ssGoal || first); }).forEach(function (sh) { ul.appendChild(h('li', null, qcBtn('qc-other-' + sh.id, 'btn--quiet', '▶', t('qc-start-here', { skill: skillName(sh.id) }), function () { tree.qc.closed = true; renderQuick(false); practiceSkill(sh.id); }))); });
+      shown.filter(function (sh) { return sh.id !== (ssGoal || first); }).forEach(function (sh) { ul.appendChild(h('li', null, qcBtn('qc-other-' + sh.id, 'btn--quiet', 'next', t('qc-start-here', { skill: skillName(sh.id) }), function () { tree.qc.closed = true; renderQuick(false); practiceSkill(sh.id); }))); });
       det.appendChild(ul);
       el.appendChild(det);
     }
@@ -5248,7 +5643,7 @@
     tree.qcOffer.shown = u;
     var Qr = qcPlan(u);
     return h('div', { class: 'qc-offer', id: 'qc-offer', 'data-unit': u },
-      h('p', { class: 'qc-offer__text' }, h('span', { 'aria-hidden': 'true', text: '◇ ' }), t('qc-region-offer', { minutes: QK.minutes(Qr) })),
+      h('p', { class: 'qc-offer__text' }, iconAs('map', 'qc-offer__icon'), t('qc-region-offer', { minutes: QK.minutes(Qr) })),
       h('div', { class: 'qc-offer__acts' },
         h('button', { type: 'button', class: 'btn btn--ghost qc-btn', id: 'qc-offer-go', onclick: function () { if (!qcBusy()) qcStart(u); } }, t('qc-region-go')),
         h('button', { type: 'button', class: 'btn btn--quiet qc-btn', id: 'qc-offer-no', onclick: function () {
@@ -5552,7 +5947,12 @@
     hatch: ['rect', { x: 44, y: 86, width: 12, height: 8, rx: 1 }],
     'name-plate': ['rect', { x: 42, y: 44, width: 16, height: 5, rx: 1 }]
   };
-  var ROCKET_DECO = { star: '★', 'moon-sticker': '☽', ribbon: '▽', medal: '◉', comet: '☄', 'planet-sticker': '◍' };
+  // the decorations: small filled shapes on the icons' 24-unit grid (a moon, a pennant, a medal, a comet, a planet; the
+  // star is the line set's), and a sparkle for any other; drawn, never a font's glyph
+  var ROCKET_SPARKLE = ['M12 2c.8 5.2 4.8 9.2 10 10c-5.2.8-9.2 4.8-10 10c-.8-5.2-4.8-9.2-10-10c5.2-.8 9.2-4.8 10-10z'];
+  var ROCKET_DECO = { star: 'star', 'moon-sticker': ['M14.5 3a9 9 0 1 0 6.5 15.2A7.5 7.5 0 0 1 14.5 3z'], ribbon: ['M4 5h16l-8 15z'],
+    medal: ['M12 3a9 9 0 1 1-.01 0zM12 6a6 6 0 1 0 .01 0zM12 9a3 3 0 1 1-.01 0z'], comet: ['M17 3a4 4 0 1 1-.01 0zM14.2 9.8L3 21l8.4-13.6z'],
+    'planet-sticker': ['M12 6a6 6 0 1 1-.01 0z', 'M1.5 16.5C4 19 20 13 22.5 7.5L21 7C18.5 11 6 16.5 3 15.5z'] };
   var ROCKET_DECO_AT = [[10, 24], [90, 24], [10, 48], [90, 48], [10, 72], [90, 72]];
   var ROCKET_STARS_DRAWN = 6;   // the stars along the pad that fit the drawing (13 px apart); more stars draw no more
   function svgEl(NS, name, attrs, cls) {
@@ -5566,21 +5966,22 @@
   function rocketSvg(R, launches) {
     var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '0 0 100 150'); svg.setAttribute('class', 'rocket' + (tree.justLaunched ? ' rocket--launch' : ''));
+    var grow = celeRocketNow();   // a part just earned grows in (celebrations)
+    if (grow) svg.style.setProperty('--cele-at', '-' + grow + 'ms');
     svg.setAttribute('role', 'img'); svg.setAttribute('focusable', 'false');
     svg.setAttribute('aria-label', t('rk-aria', { parts: R.parts, all: R.partsAll, upgrades: rkCount('rk-upgrades', R.upgrades), trail: rkCount('rk-flames', R.trail), decorations: rkCount('rk-decorations', R.decorations) }));
     GM.config.rocket.parts.forEach(function (id, i) {
       var p = ROCKET_PARTS[id];
-      if (p) svg.appendChild(svgEl(NS, p[0], p[1], 'rocket__part' + (i < R.parts ? ' is-built' : '')));
+      if (p) svg.appendChild(svgEl(NS, p[0], p[1], 'rocket__part' + (i < R.parts ? ' is-built' : '') + (grow != null && i >= LOOK.rocketFrom && i < R.parts ? ' is-new' : '')));
     });
     R.upgradeIds.forEach(function (id) { var u = ROCKET_UPGRADES[id]; if (u) svg.appendChild(svgEl(NS, u[0], u[1], 'rocket__up rocket__up--' + id)); });
     for (var f = 0; f < R.trail; f++) svg.appendChild(svgEl(NS, 'path', { d: 'M44 122 Q50 ' + (130 + 6 * f) + ' 56 122 Z' }, 'rocket__trail'));
     if (launches) svg.appendChild(svgEl(NS, 'path', { d: 'M42 120 Q50 136 58 120 Z' }, 'rocket__flame'));
     R.decorationIds.forEach(function (id, i) {
-      var at = ROCKET_DECO_AT[i] || [50, 140], tx = svgEl(NS, 'text', { x: at[0], y: at[1], 'text-anchor': 'middle', 'font-size': '9' }, 'rocket__deco');
-      tx.textContent = ROCKET_DECO[id] || '✦';
-      svg.appendChild(tx);
+      var at = ROCKET_DECO_AT[i] || [50, 140];
+      svg.appendChild(svgShape(ROCKET_DECO[id] || ROCKET_SPARKLE, at[0], at[1] - 3, 9, 'rocket__deco rocket__deco--' + (ROCKET_DECO[id] ? id : 'other')));
     });
-    for (var s = 0; s < Math.min(R.stars, ROCKET_STARS_DRAWN); s++) { var st = svgEl(NS, 'text', { x: 16 + 13 * s, y: 142, 'text-anchor': 'middle', 'font-size': '8' }, 'rocket__deco rocket__star'); st.textContent = '✦'; svg.appendChild(st); }
+    for (var s = 0; s < Math.min(R.stars, ROCKET_STARS_DRAWN); s++) svg.appendChild(svgShape(ROCKET_SPARKLE, 16 + 13 * s, 139, 8, 'rocket__deco rocket__star'));
     return svg;
   }
   // the journey map: a line of stops, the ones passed filled, the rocket at the current one. No words under the stops:
@@ -5611,7 +6012,13 @@
     if (nx.kind === 'streak') return t(nx.need === 1 ? 'rk-next-streak' : 'rk-next-streaks', { n: nx.need });
     return t('rk-next-launch', { what: t('rk-stop-' + nx.id) });
   }
-  var ABILITY_ICON = { 'zero-pairs': '±', balance: '⚖', 'flip-group': '⇅', 'check-number': '✓', 'factor-finder': '×', 'pattern-spotter': '◆', 'graph-glasses': '◎', 'formula-key': '√' };
+  // each tool's mark: a line icon, or the math sign the tool is about (in the math face), beside the tool's name
+  var ABILITY_ICON = { 'zero-pairs': '±', balance: 'scale', 'flip-group': 'swap', 'check-number': 'check', 'factor-finder': '×', 'pattern-spotter': 'sparkle', 'graph-glasses': 'look', 'formula-key': '√' };
+  function abilityIcon(id) {
+    var name = ABILITY_ICON[id] || 'toolbox';
+    if (IC && IC.svg(name)) return iconAs(name, 'tool__icon');
+    return h('span', { class: 'tool__icon tool__icon--sign', 'aria-hidden': 'true', text: name });
+  }
   function renderGame() {
     var hud = clear($('tree-hud')), qel = clear($('tree-quest')), mel = clear($('tree-missions')), tel = clear($('tree-tools'));
     hud.hidden = qel.hidden = mel.hidden = tel.hidden = !gameReady();
@@ -5624,11 +6031,11 @@
     // the bar under the tree (the check-up and the tree come first on the tab): XP, the streak, Regents ready, the rocket,
     // next on the path
     var stats = h('ul', { class: 'hud-stats' },
-      h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '★' }), h('strong', { id: 'hud-xp', text: String(tree.meta.xp) }), ' ' + t('hud-xp'),
+      h('li', null, iconAs('star', 'hud-icon'), h('strong', { id: 'hud-xp', text: String(tree.meta.xp) }), ' ' + t('hud-xp'),
         // one quiet line (Part 2, item 5): what a solve earns, on your own and with help, from the config; nothing is taken away
         h('span', { class: 'field-note hud-xp-note', id: 'hud-xp-note', text: t('hud-xp-note', { alone: GM.config.xp.solvedAlone, help: GM.config.xp.solvedWithHelp }) })),
-      h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '↑' }), h('strong', { id: 'hud-streak', text: String(streak) }), ' ' + t(streak === 1 ? 'hud-streak-one' : 'hud-streak')),
-      h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '❄' }), h('strong', { id: 'hud-freezes', text: String(tree.meta.freezes) }), ' ' + t(tree.meta.freezes === 1 ? 'hud-freezes-one' : 'hud-freezes')));
+      h('li', null, iconAs('flame', 'hud-icon'), h('strong', { id: 'hud-streak', text: String(streak) }), ' ' + t(streak === 1 ? 'hud-streak-one' : 'hud-streak')),
+      h('li', null, iconAs('snow', 'hud-icon'), h('strong', { id: 'hud-freezes', text: String(tree.meta.freezes) }), ' ' + t(tree.meta.freezes === 1 ? 'hud-freezes-one' : 'hud-freezes')));
     var bar = h('div', { class: 'hud-ready' },
       h('p', { class: 'hud-ready__label' }, h('strong', { text: t('hud-ready', { n: ready }) })),
       h('div', { class: 'hud-ready__bar', role: 'progressbar', 'aria-valuenow': String(ready), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': t('hud-ready-aria') },
@@ -5656,11 +6063,11 @@
     // the day's quest ("Today's session" is the quest: one not begun yet names the session's skill)
     var Q = gameQuest();
     if (way === 'session' && wayNow.target && !Q.done && !Q.solved && Q.skill !== wayNow.target) Q.skill = wayNow.target;
-    qel.appendChild(h('h3', null, h('span', { 'aria-hidden': 'true', text: '◆ ' }), t('quest-title')));
+    qel.appendChild(h('h3', { class: 'game-title' }, iconAs('target', 'game-title__icon'), h('span', { text: t('quest-title') })));
     var ql = h('ul', { class: 'quest-list' });
-    if (Q.skill) ql.appendChild(h('li', { class: Q.solved >= Q.need || Q.done ? 'is-done' : '' }, h('span', { class: 'quest-mark', 'aria-hidden': 'true', text: Q.solved >= Q.need || Q.done ? '✓' : '○' }),
+    if (Q.skill) ql.appendChild(h('li', { class: Q.solved >= Q.need || Q.done ? 'is-done' : '' }, iconAs(Q.solved >= Q.need || Q.done ? 'check' : 'pending', 'quest-mark'),
       t('quest-skill', { n: Q.need, skill: skillName(Q.skill) }) + ' ' + t('quest-count', { n: Q.solved, need: Q.need })));
-    if (Q.refresh) ql.appendChild(h('li', { class: Q.refreshed || Q.done ? 'is-done' : '' }, h('span', { class: 'quest-mark', 'aria-hidden': 'true', text: Q.refreshed || Q.done ? '✓' : '○' }),
+    if (Q.refresh) ql.appendChild(h('li', { class: Q.refreshed || Q.done ? 'is-done' : '' }, iconAs(Q.refreshed || Q.done ? 'check' : 'pending', 'quest-mark'),
       t('quest-refresh', { skill: skillName(Q.refresh) })));
     if (!Q.skill && !Q.refresh) ql.appendChild(h('li', { text: t('quest-none') }));
     qel.appendChild(ql);
@@ -5671,24 +6078,24 @@
       if (target && PG.status(tree.cat, tree.prog, target, today()) !== 'locked') qel.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'quest-go', onclick: function () { practiceSkill(target); } }, t('quest-go')));
     }
     // the missions: one boss problem per branch
-    mel.appendChild(h('h3', { text: t('missions-title') }));
+    mel.appendChild(h('h3', { class: 'game-title' }, iconAs('rocket', 'game-title__icon'), h('span', { text: t('missions-title') })));
     var ml = h('ul', { class: 'missions' });
     B.forEach(function (b) {
       var li = h('li', { class: 'mission mission--' + b.status, 'data-branch': b.branch },
-        h('span', { class: 'mission__mark', 'aria-hidden': 'true', text: b.status === 'launched' ? '✓' : b.status === 'ready' ? '➚' : '○' }),
+        iconAs(b.status === 'launched' ? 'check' : b.status === 'ready' ? 'rocket' : 'lock', 'mission__mark'),
         h('span', { class: 'mission__name', text: branchName(b.branch) }),
         h('span', { class: 'mission__state', text: b.status === 'launched' ? t('mission-launched') : b.status === 'ready' ? t('mission-ready') : t(b.left.length === 1 ? 'mission-locked-one' : 'mission-locked', { n: b.left.length }) }));
-      if (b.status === 'ready') li.appendChild(h('button', { type: 'button', class: (way ? 'btn btn--ghost' : 'btn btn--primary') + ' mission__go', onclick: function () { practiceBoss(b); } }, t('mission-go')));
+      if (b.status === 'ready') li.appendChild(h('button', { type: 'button', class: 'btn btn--ghost mission__go', onclick: function () { practiceBoss(b); } }, t('mission-go')));
       ml.appendChild(li);
     });
     mel.appendChild(ml);
     // the toolbox: abilities kept once their skill is done
-    tel.appendChild(h('h3', { text: t('tools-title') }));
+    tel.appendChild(h('h3', { class: 'game-title' }, iconAs('toolbox', 'game-title__icon'), h('span', { text: t('tools-title') })));
     var tl = h('ul', { class: 'tools' });
     GM.config.abilities.forEach(function (a) {
       var has = tree.meta.abilities.indexOf(a.id) >= 0;
       tl.appendChild(h('li', { class: 'tool' + (has ? ' is-earned' : ''), 'data-ability': a.id },
-        h('span', { class: 'tool__icon', 'aria-hidden': 'true', text: ABILITY_ICON[a.id] || '•' }),
+        abilityIcon(a.id),
         h('span', { class: 'tool__body' }, h('strong', { text: t('ab-' + a.id) }), ' ',
           h('span', { class: 'tool__note', text: has ? t('ab-' + a.id + '-tip') : t('tool-locked', { skill: skillName(a.skill) }) }))));   // the note on its own line (review 11-5)
     });
@@ -5861,7 +6268,7 @@
       d.rows.forEach(function (row) {
         rowsEl.appendChild(h('li', { 'data-skill': row.id, 'data-flags': row.flags.join(' ') },
           h('button', { type: 'button', class: 'tree-go ho-go', 'aria-label': 'Open ' + skillNameEn(row.id) + ' on the tree', onclick: function () { selectSkill(row.id, true); } },
-            h('span', { class: 'tree-go__arrow', 'aria-hidden': 'true', text: '→ ' }), h('span', { text: skillNameEn(row.id) })),
+            iconAs('next', 'tree-go__arrow'), h('span', { text: skillNameEn(row.id) })),
           h('span', { class: 'ho-row__words', text: ' — ' + hoRowWords(row) })));
       });
     } else rowsEl = h('p', { class: 'ho-norows', text: 'No skill touched yet this visit.' });
@@ -6057,7 +6464,7 @@
   function whichStatusNode(verdict) {
     var st = verdict == null ? 'none' : verdict === 'none' ? 'not' : 'works';
     return h('span', { class: 'which-item__st' + (st === 'works' ? ' is-works' : ''), 'data-st': st },
-      h('span', { class: 'which-ico', 'aria-hidden': 'true', text: st === 'works' ? '✓' : '○' }), h('span', { text: t('wm-st-' + st) }));
+      h('span', { class: 'which-ico', 'aria-hidden': 'true' }, st === 'works' ? icon('check') : null), h('span', { text: t('wm-st-' + st) }));
   }
   function whichRadios(name, prefix, choices, picked, onPick) {
     var row = h('div', { class: 'which-choices' });
@@ -6079,7 +6486,7 @@
       (WMC.unlockAfter || []).forEach(function (id) {
         var st = nodeStatus(id);
         ul.appendChild(h('li', null, h('button', { type: 'button', class: 'tree-go', 'aria-label': t('tree-go-aria', { name: skillName(id) }) + (st ? ' (' + t(ST_ICON[st]) + ')' : ''),
-          onclick: function () { selectSkill(id, true); } }, h('span', { class: 'tree-go__arrow', 'aria-hidden': 'true', text: '→ ' }), h('span', { text: skillName(id) }),
+          onclick: function () { selectSkill(id, true); } }, iconAs('next', 'tree-go__arrow'), h('span', { text: skillName(id) }),
           st ? h('span', { class: 'tree-go__st tree-go__st--' + st, text: ' · ' + t(ST_ICON[st]) }) : null)));
       });
       box.appendChild(h('div', { class: 'which-locked', id: 'which-locked' }, h('p', { text: whichLockedText() }), ul));
@@ -6478,7 +6885,7 @@
     v.lines.forEach(function (L) {
       var mark = L.mark === 'slip' ? t('find-mark-slip') : L.mark === 'checks-out' ? t('find-mark-ok') : L.mark === 'after' ? t('find-mark-after') : '';
       var inner = [h('span', { class: 'find-line__no', 'aria-hidden': 'true', text: String(L.n) }), h('span', { class: 'find-line__text' }, mathLine(L.text)),
-        mark ? h('span', { class: 'find-line__mark' }, h('span', { 'aria-hidden': 'true', text: L.mark === 'slip' ? '● ' : L.mark === 'checks-out' ? '✓ ' : '↑ ' }), mark) : null];
+        mark ? h('span', { class: 'find-line__mark' }, icon(L.mark === 'slip' ? 'look' : L.mark === 'checks-out' ? 'check' : 'pending'), h('span', { text: mark })) : null];
       var label = t('find-line', { n: L.n, line: L.text }) + (mark ? ', ' + mark : '');
       if (v.phase === 'spot') {
         ol.appendChild(h('li', null, h('button', { type: 'button', class: 'find-line', id: 'find-line-' + L.n, 'data-line': String(L.n), 'data-mark': L.mark || '', 'aria-label': label,
@@ -6503,13 +6910,13 @@
     var asking = v.phase === 'label';
     if (asking) { box.appendChild(findStepHead(2, t('find-step-2', { n: n }))); if (msg) box.appendChild(msg); }
     else box.appendChild(h('p', { class: 'find-q', id: 'find-what', text: t('find-step-2', { n: n }) }));
-    if (asking && FMS.xp && v.spotted && fmSafe(v, t('find-xp', { n: FMS.xp }))) box.appendChild(h('p', { class: 'find-xp', id: 'find-xp' }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('find-xp', { n: FMS.xp })));
+    if (asking && FMS.xp && v.spotted && fmSafe(v, t('find-xp', { n: FMS.xp }))) box.appendChild(h('p', { class: 'find-xp', id: 'find-xp' }, icon('star'), h('span', { text: t('find-xp', { n: FMS.xp }) })));
     var ul = h('ul', { class: 'find-choices' + (asking ? '' : ' find-choices--still'), id: 'find-choices', 'aria-labelledby': asking ? 'find-step' : 'find-what' });
     v.choices.forEach(function (c) {
       var label = cap(mistakeText(c.id, 'label'));
       if (!over && !fmSafe(v, label)) return;   // src/find.js offers no such item; were one to slip through, its label stays off the screen
       var note = c.right ? t('find-choice-yes') : c.tried ? t('find-choice-no') : '';
-      var inner = [h('span', { class: 'find-choice__text', text: label }), note ? h('span', { class: 'find-choice__mark' }, h('span', { 'aria-hidden': 'true', text: c.right ? ' ✓ ' : ' · ' }), h('span', { class: 'sr-only', text: ', ' }), note) : null];
+      var inner = [h('span', { class: 'find-choice__text', text: label }), note ? h('span', { class: 'find-choice__mark' }, ' ', c.right ? icon('check') : h('span', { 'aria-hidden': 'true', text: '· ' }), h('span', { class: 'sr-only', text: ', ' }), note) : null];
       if (asking) {
         ul.appendChild(h('li', null, h('button', { type: 'button', class: 'find-choice', 'data-id': c.id, 'data-tried': c.tried ? 'true' : 'false', 'aria-disabled': c.open ? null : 'true',
           onclick: c.open ? function () { fmPick(c.id); } : null }, inner)));
@@ -6553,7 +6960,9 @@
     }
     // the fix step is over: the slip line and the corrected line side by side, each with the move of the step; then the
     // mistake's picture where one exists; then one fresh problem with the same move
-    box.appendChild(findStepHead(5, t('find-step-5', { n: n })));
+    // the round is done: its heading with the paper plane beside it (the screen's one drawing, for the eye only)
+    var doneHead = findStepHead(5, t('find-step-5', { n: n })), plane = artNode('plane');
+    box.appendChild(plane ? h('div', { class: 'find-done' }, doneHead, plane) : doneHead);
     if (msg) box.appendChild(msg);
     var side = v.side, mv = side.slip.move ? t('find-side-move', { move: moveName(side.slip.move) }) : '';
     var fixedLine = v.fix.fixed && FMS.typed ? FMS.typed : side.fixed.line;   // fixed alone: the student's own line
@@ -6609,7 +7018,7 @@
     if (!findReady() || !fmHas(id)) return;
     var open = fmOffered(id), n = fmSpotted(id), box = h('div', { class: 'tree-find', id: 'tree-find', 'data-find': open ? 'open' : 'wait' }, h('h4', { text: t('find-title') }));
     box.appendChild(h('p', { class: 'tree-find__note', text: t(open ? 'find-lede' : 'find-tree-wait') }));
-    if (n) box.appendChild(h('p', { class: 'tree-find__n', id: 'tree-find-n', 'data-n': String(n) }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('find-spotted-count', { n: n })));
+    if (n) box.appendChild(h('p', { class: 'tree-find__n', id: 'tree-find-n', 'data-n': String(n) }, iconAs('star', 'tree-find__icon'), ' ', t('find-spotted-count', { n: n })));
     if (open) box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost tree-find__go', id: 'tree-find-go', onclick: function () { findGo(id); } }, t('find-btn')));
     el.appendChild(box);
   }
@@ -6782,7 +7191,7 @@
     return $(place === 'tree' ? 'rv-slot-tree' : place === 'after' ? 'rv-slot-after' : 'rv-slot-top');
   }
   function rvBtn(id, cls, words, fn, icon) {
-    return h('button', { type: 'button', class: 'btn rv-btn ' + cls, id: id, onclick: fn }, icon ? h('span', { class: 'rv-btn__icon', 'aria-hidden': 'true', text: icon }) : null, h('span', { text: words }));
+    return h('button', { type: 'button', class: 'btn rv-btn ' + cls, id: id, onclick: fn }, icon ? iconAs(icon, 'rv-btn__icon') : null, h('span', { text: words }));
   }
   // ---- the buttons
   function rvStart() {
@@ -6806,6 +7215,7 @@
     glClose(false);
     run.typed = typed;
     if (j.reason === 'empty') { run.typed = ''; run.note = 'rv-empty'; back(); return; }   // not an answer: nothing is sent
+    sndPlay('tick');   // a review question answered: the same soft tick for every answer
     var fx = rvSend({ type: 'answer', ok: j.ok });
     if (fx.some(function (e) { return e.type === 'again'; })) { back(); return; }   // one more try, the typed text kept
     run.yours = j.ok ? '' : typed.replace(/^\s+|\s+$/g, ''); run.typed = ''; run.note = '';   // shown back only beside the worked lines of a miss
@@ -6900,7 +7310,7 @@
     // the second offer comes by itself under a solved problem: said politely, the focus stays on her work
     box.appendChild(h('p', { class: 'rv-body', id: 'rv-body', role: v.offer.second ? 'status' : null, 'data-second': v.offer.second ? 'true' : null, text: t(v.offer.second ? 'rv-offer-again' : 'rv-offer-body') }));
     // (one primary start button on a tab: while the check-up's or "Today's session"'s is there, this Start is a plain one)
-    var start = rvBtn('rv-start', ssPrimaryNow() ? 'btn--ghost' : 'btn--primary', t('rv-start'), rvStart, '▶'), no = rvBtn('rv-not-today', ssPrimaryNow() ? 'btn--quiet' : 'btn--ghost', t('rv-not-today'), rvNotToday);
+    var start = rvBtn('rv-start', ssPrimaryNow() ? 'btn--ghost' : 'btn--primary', t('rv-start'), rvStart, 'next'), no = rvBtn('rv-not-today', ssPrimaryNow() ? 'btn--quiet' : 'btn--ghost', t('rv-not-today'), rvNotToday);
     start.setAttribute('aria-describedby', 'rv-title'); no.setAttribute('aria-describedby', 'rv-title');
     box.appendChild(h('div', { class: 'rv-acts' }, start, no));
     return head;
@@ -6922,8 +7332,8 @@
     box.appendChild(input);
     box.appendChild(rvKeys());
     if (run.note) box.appendChild(h('p', { class: 'field-note rv-note', id: 'rv-note', role: 'status', text: t(run.note) }));
-    box.appendChild(h('div', { class: 'rv-acts' }, rvBtn('rv-check', 'btn--primary', t('rv-check'), rvCheck, '→'),
-      run.session && run.session.stop === false ? null : rvBtn('rv-stop', 'btn--quiet', t('rv-stop'), rvStop, '❚❚')));
+    box.appendChild(h('div', { class: 'rv-acts' }, rvBtn('rv-check', 'btn--primary', t('rv-check'), rvCheck, 'next'),
+      run.session && run.session.stop === false ? null : rvBtn('rv-stop', 'btn--quiet', t('rv-stop'), rvStop, 'pause')));
     return head;
   }
   function rvMoveName(id) {
@@ -6932,7 +7342,7 @@
   }
   function rvDrawFeedback(box, run, v) {
     var f = v.feedback, q = v.question, head = h('h3', { class: 'rv-title rv-verdict', id: 'rv-title', tabindex: '-1', 'data-ok': f.ok ? 'true' : 'false', 'data-skill': f.skill, 'data-kind': f.redo ? 'redo' : 'question' },
-      h('span', { class: 'rv-verdict__icon', 'aria-hidden': 'true', text: f.ok ? '✓ ' : '→ ' }), t(f.key));
+      iconAs(f.ok ? 'check' : 'look', 'rv-verdict__icon'), t(f.key));
     box.appendChild(head);
     if (f.ok && f.xp) box.appendChild(h('p', { class: 'rv-xp', id: 'rv-xp', text: t('rv-xp', { n: f.xp }) }));
     if (!f.ok) {
@@ -6950,16 +7360,16 @@
           mv ? h('span', { class: 'rv-worked__move', text: t('rv-worked-move', { move: mv }) }) : null));
       });
       box.appendChild(ol);
-      if (!f.redo) box.appendChild(h('p', { class: 'rv-refresh', id: 'rv-refresh' }, h('span', { 'aria-hidden': 'true', text: '↻ ' }), h('strong', { text: skillName(f.skill) + '. ' }), t('rv-refresh')));
+      if (!f.redo) box.appendChild(h('p', { class: 'rv-refresh', id: 'rv-refresh' }, iconAs('refresh', 'rv-line__icon'), h('strong', { text: skillName(f.skill) + '. ' }), t('rv-refresh')));
       if (f.redoAdded) box.appendChild(h('p', { class: 'rv-redo-added', id: 'rv-redo-added', text: t('rv-redo-added') }));
     }
-    var acts = h('div', { class: 'rv-acts' }, rvBtn('rv-next', 'btn--primary', t(f.last ? 'rv-finish' : 'rv-next'), rvNext, '→'));
+    var acts = h('div', { class: 'rv-acts' }, rvBtn('rv-next', 'btn--primary', t(f.last ? 'rv-finish' : 'rv-next'), rvNext, 'next'));
     if (f.practice && !(run.session && run.session.practice === false)) {
       var pb = rvBtn('rv-practice', 'btn--ghost', t('rv-practice'), function () { rvPractice(f.skill); });
       pb.setAttribute('aria-label', t('rv-practice-named', { skill: skillName(f.skill) }));
       acts.appendChild(pb);
     }
-    if (!f.last && !(run.session && run.session.stop === false)) acts.appendChild(rvBtn('rv-stop', 'btn--quiet', t('rv-stop'), rvStop, '❚❚'));
+    if (!f.last && !(run.session && run.session.stop === false)) acts.appendChild(rvBtn('rv-stop', 'btn--quiet', t('rv-stop'), rvStop, 'pause'));
     box.appendChild(acts);
     return head;
   }
@@ -6967,8 +7377,8 @@
     var d = v.done, names = function (ids) { return ids.map(skillName).join('; '); };
     var head = h('h3', { class: 'rv-title', id: 'rv-title', tabindex: '-1', 'data-done': d.stopped ? 'stopped' : 'finished', text: t(d.stopped ? 'rv-stopped' : d.refresh.length ? 'rv-done-some' : 'rv-done-all') });
     box.appendChild(head);
-    if (d.stillGotIt.length) box.appendChild(h('p', { class: 'rv-done-right', id: 'rv-done-right' }, h('span', { 'aria-hidden': 'true', text: '✓ ' }), t('rv-done-right', { skills: names(d.stillGotIt) })));
-    if (d.refresh.length) box.appendChild(h('p', { class: 'rv-done-refresh', id: 'rv-done-refresh' }, h('span', { 'aria-hidden': 'true', text: '↻ ' }), t('rv-done-refresh', { skills: names(d.refresh) })));
+    if (d.stillGotIt.length) box.appendChild(h('p', { class: 'rv-done-right', id: 'rv-done-right' }, iconAs('check', 'rv-line__icon'), t('rv-done-right', { skills: names(d.stillGotIt) })));
+    if (d.refresh.length) box.appendChild(h('p', { class: 'rv-done-refresh', id: 'rv-done-refresh' }, iconAs('refresh', 'rv-line__icon'), t('rv-done-refresh', { skills: names(d.refresh) })));
     if (d.xp) box.appendChild(h('p', { class: 'rv-xp', id: 'rv-xp', text: t('rv-xp', { n: d.xp }) }));
     var acts = h('div', { class: 'rv-acts' });
     d.refresh.forEach(function (id) { acts.appendChild(h('button', { type: 'button', class: 'btn btn--ghost rv-btn rv-practice-btn', 'data-skill': id, onclick: function () { rvPractice(id); } }, t('rv-practice-named', { skill: skillName(id) }))); });
@@ -7445,7 +7855,7 @@
     if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
   }
   function ssBtn(id, cls, words, fn, icon) {
-    return h('button', { type: 'button', class: 'btn ss-btn ' + cls, id: id, onclick: fn }, icon ? h('span', { class: 'ss-btn__icon', 'aria-hidden': 'true', text: icon }) : null, h('span', { text: words }));
+    return h('button', { type: 'button', class: 'btn ss-btn ' + cls, id: id, onclick: fn }, icon ? iconAs(icon, 'ss-btn__icon') : null, h('span', { text: words }));
   }
   // until the first Check of "One more on your own": the buttons that are off the page (the rest is guarded where it starts)
   function ssApplyHide() {
@@ -7460,17 +7870,17 @@
   function ssHeadCheckup(head) {
     var full = qcMode() === 'full' || !QK, running = full ? !!(tree.diag && !tree.diag.finished) : qcRunning();
     head.appendChild(h('h2', { class: 'ss-title', id: 'ss-title', tabindex: '-1', text: t(full ? 'diag-title' : 'qc-title') }));
-    head.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-checkup', 'btn--primary', t(running ? 'qc-keep-going' : full ? 'diag-start' : 'qc-start'), ssGoCheckup, '▶')));
+    head.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-checkup', 'btn--primary', t(running ? 'qc-keep-going' : full ? 'diag-start' : 'qc-start'), ssGoCheckup, 'next')));
   }
   function ssHeadEntry(head, v, W) {
     head.appendChild(h('h2', { class: 'ss-title', id: 'ss-title', tabindex: '-1', text: t('ss-aria') }));
     var acts = h('div', { class: 'ss-acts' });
     if (v && v.paused) {
       head.appendChild(h('p', { class: 'ss-note', id: 'ss-note', text: t('ss-stopped') }));
-      acts.appendChild(ssBtn('ss-keep-going', 'btn--primary', t('ss-keep-going'), ssKeepGoing, '▶'));
+      acts.appendChild(ssBtn('ss-keep-going', 'btn--primary', t('ss-keep-going'), ssKeepGoing, 'next'));
     } else {
       head.appendChild(h('p', { class: 'ss-note', id: 'ss-note', tabindex: '-1', 'data-skill': W.target, text: SSN.declined ? t('ss-put-away') : t(W.full ? 'ss-intro' : 'ss-intro-short', { skill: skillName(W.target) }) }));
-      acts.appendChild(ssBtn('ss-start', 'btn--primary', t('ss-start'), ssStart, '▶'));
+      acts.appendChild(ssBtn('ss-start', 'btn--primary', t('ss-start'), ssStart, 'next'));
       if (!SSN.declined) acts.appendChild(ssBtn('ss-not-today', 'btn--quiet', t('ss-not-today'), ssNotToday));
     }
     acts.firstChild.setAttribute('aria-describedby', 'ss-note');
@@ -7481,7 +7891,7 @@
     var ol = h('ol', { class: 'ss-line', id: 'ss-line', 'aria-label': t('ss-line-aria', { n: v.lineAt || v.lineOf, m: v.lineOf, step: v.lineStep && SS.keys.steps[v.lineStep] ? t(SS.keys.steps[v.lineStep]) : '' }) });
     v.line.forEach(function (x) {
       ol.appendChild(h('li', { class: 'ss-line__step is-' + x.state, 'data-step': x.id, 'data-state': x.state, 'aria-current': x.state === 'now' ? 'step' : null },
-        h('span', { class: 'ss-line__mark', 'aria-hidden': 'true', text: x.state === 'done' ? '✓' : x.state === 'now' ? '●' : '○' }), h('span', { class: 'ss-line__name', text: t(x.key) }),
+        iconAs(x.state === 'done' ? 'check' : x.state === 'now' ? 'current' : 'pending', 'ss-line__mark'), h('span', { class: 'ss-line__name', text: t(x.key) }),
         h('span', { class: 'sr-only', text: ' (' + t('ss-line-' + x.state) + ')' })));
     });
     return ol;
@@ -7500,8 +7910,8 @@
     }
     var acts = h('div', { class: 'ss-acts' });
     // (on "One more on your own" the way on, "Finish today's session", sits by the Check button: ssRenderSure)
-    if (v.canNext && isProblem) acts.appendChild(ssBtn('ss-next', v.next === 'leave' ? 'btn--quiet' : 'btn--primary', t(v.next === 'leave' ? 'ss-leave' : 'ss-next'), ssNext, v.next === 'leave' ? null : '→'));
-    if (v.canStop) acts.appendChild(ssBtn('ss-stop', 'btn--quiet', t('ss-stop'), ssStop, '❚❚'));
+    if (v.canNext && isProblem) acts.appendChild(ssBtn('ss-next', v.next === 'leave' ? 'btn--quiet' : 'btn--primary', t(v.next === 'leave' ? 'ss-leave' : 'ss-next'), ssNext, v.next === 'leave' ? null : 'next'));
+    if (v.canStop) acts.appendChild(ssBtn('ss-stop', 'btn--quiet', t('ss-stop'), ssStop, 'pause'));
     head.appendChild(acts);
   }
   // by the Check button, on "One more on your own": "How sure are you about this answer?" with its three picks, the one
@@ -7522,7 +7932,7 @@
       var row = h('div', { class: 'ss-sure__choices', role: 'group', 'aria-labelledby': 'ss-sure-ask' });
       X.choices.forEach(function (c) {
         row.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ss-btn ss-sure__btn' + (c.picked ? ' is-picked' : ''), id: 'ss-sure-' + c.level, 'aria-pressed': c.picked ? 'true' : 'false', onclick: function () { ssPickSure(c.level); } },
-          h('span', { class: 'ss-btn__icon', 'aria-hidden': 'true', text: c.picked ? '●' : '○' }), h('span', { text: t(c.key) })));
+          iconAs(c.picked ? 'current' : 'pending', 'ss-btn__icon'), h('span', { text: t(c.key) })));
       });
       el.appendChild(row);
       if (SSN.note) {
@@ -7534,8 +7944,8 @@
       if (X.canSkip && check) check.parentNode.insertBefore(ssBtn('ss-exit-skip', 'btn--quiet', t('ss-exit-skip'), ssExitSkip), check.nextSibling);
     } else {
       el.appendChild(h('p', { class: 'ss-sure__verdict', id: 'ss-exit-verdict', tabindex: '-1', 'data-ok': X.ok ? 'true' : 'false' },
-        h('span', { 'aria-hidden': 'true', text: X.ok ? '✓ ' : '→ ' }), t(SSN.verdict || (X.ok ? 'ss-exit-right' : X.skipped ? 'ss-exit-skipped' : 'ss-exit-notyet'))));
-      el.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-finish', 'btn--primary', t('ss-finish'), ssNext, '→')));
+        iconAs(X.ok ? 'check' : 'look', 'ss-sure__icon'), t(SSN.verdict || (X.ok ? 'ss-exit-right' : X.skipped ? 'ss-exit-skipped' : 'ss-exit-notyet'))));
+      el.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-finish', 'btn--primary', t('ss-finish'), ssNext, 'next')));
     }
     if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
   }
@@ -7544,7 +7954,7 @@
     var v = ssView();
     if (!v || !ssOnSheet() || v.step === 'exit' || !v.canNext || v.next !== 'go-on') return;
     body.appendChild(h('div', { class: 'coach-actions ss-fb' }, h('button', { type: 'button', class: 'btn btn--primary ss-btn', id: 'ss-next-fb', 'data-fk': 'ss-next-fb', onclick: ssNext },
-      h('span', { class: 'ss-btn__icon', 'aria-hidden': 'true', text: '→' }), h('span', { text: t('ss-next') }))));
+      iconAs('next', 'ss-btn__icon'), h('span', { text: t('ss-next') }))));
   }
   function ssStage(stage, v, on, redraw) {
     var sig = !on ? '' : v.phase === 'done' ? 'done|' + lang + '|' + (SSN.teacher ? 1 : 0) : v.step === 'review' ? 'review' : v.step === 'learn' ? 'learn|' + lang : '';
@@ -7564,7 +7974,7 @@
     if (!L) return;
     add(stage, raSlot('session', 'speak-example'));   // "Read the example aloud"
     (L.balanced ? L.items : [L.items[L.at]]).forEach(function (ex) { stage.appendChild(exampleCard(ex, { skill: L.skill })); });
-    stage.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-learn-go', 'btn--primary', t(plan.practice.length ? 'ss-learn-go' : 'ss-learn-on'), function () { raCancel(); ssSend({ type: 'example-seen' }); }, '→')));
+    stage.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-learn-go', 'btn--primary', t(plan.practice.length ? 'ss-learn-go' : 'ss-learn-on'), function () { raCancel(); ssSend({ type: 'example-seen' }); }, 'next')));
   }
   RA_TEXT.session = function () { var el = $('ss-stage'); return el && !el.hidden ? raRead(Array.prototype.slice.call(el.querySelectorAll('.exm-card'))) : ''; };
   // The closing screen: what was practiced, lit on "What you just practiced" (the same mini-map as after a solve), ONE
@@ -7572,25 +7982,27 @@
   // never a count of right answers; then the usual ways on.
   function ssDrawClosing(stage) {
     var c = SS.closing(SSN.st);
-    stage.appendChild(h('h2', { class: 'ss-title', id: 'ss-close-title', tabindex: '-1', text: t('ss-close-title') }));
+    // the session is done: its heading with the paper plane beside it (the screen's one drawing, for the eye only)
+    var ssTitle = h('h2', { class: 'ss-title', id: 'ss-close-title', tabindex: '-1', text: t('ss-close-title') }), ssArt = artNode('plane');
+    stage.appendChild(ssArt ? h('div', { class: 'look-done' }, ssTitle, ssArt) : ssTitle);
     if (c.practiced.length) {
       var wrap = h('div', { class: 'ss-practiced', id: 'ss-practiced' }, h('p', { class: 'eyebrow ss-practiced__title', text: t('tx-practiced') })), mm = null;
       try { mm = practicedMap(c.practiced[0], [], c.practiced); } catch (e) { mm = null; }
       if (mm) {
         wrap.setAttribute('style', mm.style);
-        wrap.appendChild(h('div', { class: 'tree-strip__pic' }, mm.svg, h('p', { class: 'tree-strip__where' }, h('span', { class: 'tree-strip__icon', 'aria-hidden': 'true', text: '▲' }), h('span', { text: branchName(mm.unit) }))));
+        wrap.appendChild(h('div', { class: 'tree-strip__pic' }, mm.svg, h('p', { class: 'tree-strip__where' }, h('span', { class: 'tree-strip__icon', 'aria-hidden': 'true' }, icon('tree')), h('span', { text: branchName(mm.unit) }))));
       }
       var ul = h('ul', { class: 'ss-practiced__list' });
       c.practiced.forEach(function (id, i) {
         ul.appendChild(h('li', null, h('button', { type: 'button', class: 'us-skill ss-skill' + (i ? '' : ' us-skill--main'), 'data-id': id, 'aria-label': t('strip-go-aria', { skill: skillName(id) }), onclick: function () { selectSkill(id, true); } },
-          h('span', { class: 'us-skill__icon', 'aria-hidden': 'true', text: i ? '◆' : '★' }), h('span', { text: skillName(id) }))));
+          iconAs(i ? 'tree' : 'star', 'us-skill__icon'), h('span', { text: skillName(id) }))));
       });
       wrap.appendChild(ul);
       stage.appendChild(wrap);
     }
     if (c.sentence) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-sentence', 'data-exit': c.exit, text: t(c.sentence) }));
     if (c.extra) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-extra', text: t(c.extra) }));
-    if (SSN.questDone) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-quest' }, h('span', { 'aria-hidden': 'true', text: '◆ ' }), t('game-quest')));
+    if (SSN.questDone) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-quest' }, iconAs('target', 'ss-close__icon'), t('game-quest')));
     // the save code is the only way a later visit can review today's work (review 2-11): the same code the tree tab
     // shows, with one line on why to bring it; nothing new is stored or sent
     if (saveReady()) {
@@ -7633,7 +8045,7 @@
     var v = ssView();
     el.appendChild(h('h3', { class: 'ss-title', id: 'ss-tree-title', text: t('ss-aria') }));
     el.appendChild(h('p', { class: 'ss-note', id: 'ss-tree-note', 'data-skill': W.target, text: v && v.paused ? t('ss-stopped') : t(W.full && !v ? 'ss-intro' : 'ss-intro-short', { skill: skillName(W.target) }) }));
-    var b = ssBtn('ss-start-tree', 'btn--primary', t(v ? 'ss-keep-going' : 'ss-start'), ssGo, '▶');
+    var b = ssBtn('ss-start-tree', 'btn--primary', t(v ? 'ss-keep-going' : 'ss-start'), ssGo, 'next');
     b.setAttribute('aria-describedby', 'ss-tree-note');
     el.appendChild(h('div', { class: 'ss-acts' }, b));
   }
@@ -7859,7 +8271,7 @@
     if (pick && pick.right) {
       W.done = true;
       W.status = W.wrong ? t('cl-why-yes-help') : t('cl-why-yes');
-      progressCheck(r, {});
+      celebrateSolve(r, celeCollect(function () { progressCheck(r, {}); }));
       renderFeedback(); renderSession(); renderTeacher();
       pmLand('[data-fk="cl-why-status"]');   // the button the student was on is gone: focus lands on the words saying so
       return;
@@ -7914,7 +8326,7 @@
     try { P = text ? S.analyzeProblem(text) : null; } catch (e) { P = null; }
     var r = state.result, done = !!(P && P.ok && r && r.ok && !state.stale && r.state === 'complete' && r.problem && r.problem.raw === P.raw);
     if (P && P.ok && P.kind === 'data' && P.data.plot) {
-      var room = Math.floor(Math.min((el.parentNode && el.parentNode.clientWidth) || PC.width, PC.dataPlot.maxWidth)) - 4;
+      var room = Math.floor(Math.min(picRoom((el.parentNode && el.parentNode.clientWidth) || PC.width), PC.dataPlot.maxWidth)) - 4;
       try { sc = V.dataScene(P, { width: Math.max(room, PC.dataPlot.minWidth), done: done }); } catch (e2) { sc = null; }
     }
     var key = sc && sc.ok ? [lang, P.raw, sc.model, sc.later || '', sc.width].join('|') : '';
@@ -8027,7 +8439,7 @@
     var words = String(W.words || '').trim();
     if (!words) { W.error = t('in-words-empty'); renderFeedback(); pmLand('[data-fk="in-words-status"]'); return; }
     W.saved = true; W.error = ''; W.status = t('in-words-saved');
-    progressCheck(r, {});
+    celebrateSolve(r, celeCollect(function () { progressCheck(r, {}); }));
     renderFeedback(); renderSession(); renderTeacher();
     pmLand('[data-fk="in-words-status"]');   // the button the student was on is gone: focus lands on the words saying so
   }
@@ -8090,7 +8502,7 @@
   }
   function gdNum(v) { return String(Math.round(v * 100) / 100).replace('-', '−'); }
   function gdPt(G, p) { return G.F.dim === 1 ? gdNum(p.x) : '(' + gdNum(p.x) + ', ' + gdNum(p.y) + ')'; }
-  function gdWidth() { var el = $('lines'); return Math.floor((el && el.clientWidth) || PC.width); }
+  function gdWidth() { var el = $('lines'); return picRoom(Math.floor((el && el.clientWidth) || PC.width)); }
   // a picture shows only when none of its words, with the student's and the problem's own pieces taken out, gives the
   // answer away (the same guard as vzSafe)
   function gdSafe(sc, Pr, lo) {
@@ -8109,7 +8521,7 @@
     try { P = S.analyzeProblem(text); } catch (e) { P = null; }
     if (!(P && P.ok && P.kind === 'graph' && P.graph && P.graph.draw)) return null;
     if (lang === 'es') { shown = textEs || text; if (!textEs && EXM && EXM.esProblem) { try { shown = EXM.esProblem(text) || text; } catch (e) { shown = text; } } }
-    w = Math.min(gdWidth(), Math.floor((host && host.clientWidth) || PC.width));
+    w = Math.min(gdWidth(), picRoom(Math.floor((host && host.clientWidth) || PC.width)));
     try { list = V.givenScenes(P, { width: Math.max(200, w), words: gdWords(shown) }).filter(function (sc) { return gdSafe(sc, P, null); }); } catch (e) { list = []; }
     var figs = h('div', { class: 'gd-given-figs diag-graph' });
     list.forEach(function (sc) {
@@ -8455,7 +8867,7 @@
   function nmOfferBox(body, r) {
     if (!nmOffered(r)) return;
     var sig = nmSig(r), mine = NM && NM.sig === sig ? NM : nmDoneFor(sig);
-    var box = h('div', { class: 'nm-offer', id: 'nm-offer' }, h('span', { class: 'nm-offer__icon', 'aria-hidden': 'true', text: '▲' }));
+    var box = h('div', { class: 'nm-offer', id: 'nm-offer' }, h('span', { class: 'nm-offer__icon', 'aria-hidden': 'true' }, icon('tree')));
     var col = h('div');
     col.appendChild(h('h3', { class: 'nm-offer__title', text: t('nm-open-title') }));
     if (mine && mine.out) col.appendChild(h('p', { class: 'nm-offer__counts', text: t('nm-counts', mine.out.counts) }));
@@ -8519,7 +8931,7 @@
     var st = nmStep(), inList = nmCurrent().indexOf(id) >= 0, actions = h('div', { class: 'coach-actions nm-drawer-actions' });
     if (NM.phase === 'done') return;
     if (inList) {
-      el.appendChild(h('p', { class: 'nm-inlist', role: 'note' }, h('span', { 'aria-hidden': 'true', text: '✓ ' }), t('nm-in-list')));
+      el.appendChild(h('p', { class: 'nm-inlist', role: 'note' }, iconAs('check', 'nm-inlist__icon'), ' ', t('nm-in-list')));
       actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'nm-remove-it', onclick: function () { nmRemove(id, true); } }, t('nm-remove-it')));
     } else {
       actions.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'nm-use', 'data-id': id, onclick: function () { nmUse(id); } },
@@ -8717,9 +9129,11 @@
     nmFocus('nm-results-title');
   }
   // one feedback row: an icon and the status in words, the student's pick, the sentence
-  var NM_ICON = { match: '✓', close: '≈', different: '↔', extra: '+', missed: '○', notsure: '?' };
+  // each result's line icon (src/look-icons.js), always beside its words
+  var NM_ICON = { match: 'check', close: 'approx', different: 'apart', extra: 'plus', missed: 'pending', notsure: 'question' };
+  function nmIcon(kind, cls) { return iconAs(NM_ICON[kind] || 'dot', cls); }
   function nmRow(kind, pick, text, tagged, inStep) {
-    var li = h('li', { class: 'nm-row nm-row--' + kind, 'data-result': kind }, h('span', { class: 'nm-row__icon', 'aria-hidden': 'true', text: NM_ICON[kind] || '•' }));
+    var li = h('li', { class: 'nm-row nm-row--' + kind, 'data-result': kind }, nmIcon(kind, 'nm-row__icon'));
     var col = h('div', { class: 'nm-row__col' });
     if (pick) col.appendChild(h('p', { class: 'nm-row__pick' }, h('span', { text: t('nm-picked-label') + ' ' }), h('strong', { text: skillName(pick) })));
     col.appendChild(h('p', { class: 'nm-row__text' }, tagged ? h('strong', { class: 'nm-row__tag', text: t('nm-tag-' + kind) + ' · ' }) : null, mathNodes(text, true)));
@@ -8761,8 +9175,8 @@
     if (!ids.length) { wrap.appendChild(h('p', { class: 'field-note', text: t('nm-none-yet') })); return wrap; }
     var ul = h('ul', { class: 'nm-chips' });
     ids.forEach(function (id) {
-      ul.appendChild(h('li', { class: 'nm-chip', 'data-id': id }, h('span', { class: 'nm-chip__name' }, h('span', { 'aria-hidden': 'true', text: '● ' }), skillName(id)),
-        h('button', { type: 'button', class: 'btn btn--quiet nm-chip__x', 'data-remove': id, 'aria-label': t('nm-remove-aria', { skill: skillName(id) }), onclick: function () { nmRemove(id); } }, '✕')));
+      ul.appendChild(h('li', { class: 'nm-chip', 'data-id': id }, h('span', { class: 'nm-chip__name' }, iconAs('dot', 'nm-chip__dot'), skillName(id)),
+        h('button', { type: 'button', class: 'btn btn--quiet nm-chip__x', 'data-remove': id, 'aria-label': t('nm-remove-aria', { skill: skillName(id) }), onclick: function () { nmRemove(id); } }, icon('close'))));
     });
     wrap.appendChild(ul);
     return wrap;
@@ -8798,7 +9212,7 @@
         var row = h('div', { class: 'nm-again', role: 'group', 'aria-labelledby': 'nm-again-label' }, h('span', { class: 'nm-again__label', id: 'nm-again-label', text: t('nm-used-row') }));
         again.forEach(function (id) {
           row.appendChild(h('button', { type: 'button', class: 'btn btn--quiet nm-again__btn', 'data-again': id, 'aria-label': t('nm-used-aria', { skill: skillName(id), n: st.to }), onclick: function () { nmUse(id); } },
-            h('span', { 'aria-hidden': 'true', text: '↺ ' }), skillName(id)));
+            iconAs('refresh', 'nm-again__icon'), skillName(id)));
         });
         bar.appendChild(row);
       }
@@ -8828,12 +9242,12 @@
     bar.appendChild(h('h3', { class: 'nm-bar__title', id: 'nm-results-title', tabindex: '-1', text: t('nm-results') }));
     var c = O.counts;
     bar.appendChild(h('p', { class: 'nm-counts', 'data-m': c.m, 'data-c': c.c, 'data-d': c.d, 'data-u': c.u },
-      h('span', { class: 'nm-count nm-count--match' }, h('span', { 'aria-hidden': 'true', text: NM_ICON.match + ' ' }), t('nm-tag-match') + ' ' + c.m),
-      h('span', { class: 'nm-count nm-count--close' }, h('span', { 'aria-hidden': 'true', text: NM_ICON.close + ' ' }), t('nm-tag-close') + ' ' + c.c),
-      h('span', { class: 'nm-count nm-count--different' }, h('span', { 'aria-hidden': 'true', text: NM_ICON.different + ' ' }), t('nm-tag-different') + ' ' + c.d),
-      h('span', { class: 'nm-count nm-count--notsure' }, h('span', { 'aria-hidden': 'true', text: NM_ICON.notsure + ' ' }), t('nm-tag-notsure') + ' ' + c.u)));
+      h('span', { class: 'nm-count nm-count--match' }, nmIcon('match', 'nm-count__icon'), ' ', t('nm-tag-match') + ' ' + c.m),
+      h('span', { class: 'nm-count nm-count--close' }, nmIcon('close', 'nm-count__icon'), ' ', t('nm-tag-close') + ' ' + c.c),
+      h('span', { class: 'nm-count nm-count--different' }, nmIcon('different', 'nm-count__icon'), ' ', t('nm-tag-different') + ' ' + c.d),
+      h('span', { class: 'nm-count nm-count--notsure' }, nmIcon('notsure', 'nm-count__icon'), ' ', t('nm-tag-notsure') + ' ' + c.u)));
     bar.appendChild(h('p', { class: 'field-note nm-counts-note', id: 'nm-counts-note', text: t('nm-counts-note') }));
-    if (O.xp > 0) bar.appendChild(h('p', { class: 'nm-xp', id: 'nm-xp' }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-xp', { n: O.xp })));
+    if (O.xp > 0) bar.appendChild(h('p', { class: 'nm-xp', id: 'nm-xp' }, iconAs('star', 'nm-xp__icon'), ' ', t('nm-xp', { n: O.xp })));
     else if (O.again) bar.appendChild(h('p', { class: 'field-note nm-again-note', id: 'nm-again-note', text: t('nm-again-note') }));
     bar.appendChild(h('p', { class: 'field-note', text: t('nm-free') }));
     NM.steps.forEach(function (st, i) {
@@ -8844,7 +9258,7 @@
     var ws = h('section', { class: 'nm-res', 'data-step': 'whole' }, h('h4', { text: t('nm-whole') }));
     ws.appendChild(nmStepRows(O.whole, null));
     bar.appendChild(ws);
-    if (O.lit.length) bar.appendChild(h('p', { class: 'nm-lit' }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-done-note')));
+    if (O.lit.length) bar.appendChild(h('p', { class: 'nm-lit' }, iconAs('star', 'nm-lit__icon'), ' ', t('nm-done-note')));
     bar.appendChild(h('div', { class: 'coach-actions nm-acts' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'nm-back', onclick: nmBack }, t('nm-back-work'))));
   }
   // "My own problem" from the tree tab: the Practice tab with the box ready to type in
@@ -8948,7 +9362,7 @@
     var box = h('div', { class: 'rg-entry', id: 'rg-entry' }), v = rgView(), going = rgUnderWay();
     var set = going ? null : rgPreview(), count = going ? v.count : set.count;
     var btn = h('button', { type: 'button', class: 'btn btn--ghost rg-entry__btn', id: 'rg-start', 'aria-describedby': 'rg-open-note', 'aria-disabled': !going && !count ? 'true' : null, onclick: function () { if (going || count) rgStart(); } },
-      h('span', { class: 'rg-entry__icon', 'aria-hidden': 'true', text: '✎' }), h('span', { class: 'rg-entry__name', text: t('rg-open') }),
+      iconAs('practice', 'rg-entry__icon'), h('span', { class: 'rg-entry__name', text: t('rg-open') }),
       h('span', { class: 'rg-entry__count', id: 'rg-entry-count', text: going ? t('rg-progress', { n: Math.max(1, v.number || (v.count - v.left + 1)), count: v.count }) : rgCountWords(count) }));
     box.appendChild(btn);
     box.appendChild(h('p', { class: 'field-note rg-entry__note', id: 'rg-open-note', text: t('rg-open-note') }));
@@ -9168,8 +9582,8 @@
       var key = M.credit.key;
       cred.setAttribute('data-level', key === 'full' ? 'full' : key === 'teacher' ? 'teacher' : M.credit.earned > 0 ? 'some' : 'none');
       cred.appendChild(h('h3', { class: 'rg-credit__h', text: t('rg-credit-h') }));
-      cred.appendChild(h('p', { class: 'rg-credit__msg', id: 'rg-credit-msg' }, h('span', { class: 'rg-credit__icon', 'aria-hidden': 'true', text: key === 'full' ? '✓' : '◆' }), h('span', { text: words })));
-      if (teach) cred.appendChild(h('p', { class: 'rg-credit__teacher', id: 'rg-credit-teacher' }, h('span', { class: 'rg-credit__icon', 'aria-hidden': 'true', text: '✎' }), h('span', { text: teach })));
+      cred.appendChild(h('p', { class: 'rg-credit__msg', id: 'rg-credit-msg' }, iconAs(key === 'full' ? 'check' : 'info', 'rg-credit__icon'), h('span', { text: words })));
+      if (teach) cred.appendChild(h('p', { class: 'rg-credit__teacher', id: 'rg-credit-teacher' }, iconAs('practice', 'rg-credit__icon'), h('span', { text: teach })));
     } else cred.removeAttribute('data-level');
     // the buttons stay the same nodes while the question is the same (focus stays where it is)
     if (fresh || nav.getAttribute('data-last') !== (v.last ? '1' : '0')) {
@@ -9238,7 +9652,7 @@
     if (!RGREF || !RGREF.groups) return null;
     var wrap = h('div', { class: 'rg-sheet', id: pre + '-box' });
     wrap.appendChild(h('button', { type: 'button', class: 'btn btn--ghost rg-btn rg-sheet__toggle', id: pre + '-toggle', 'aria-expanded': open ? 'true' : 'false', 'aria-controls': open ? pre + '-sheet' : null, onclick: toggle },
-      h('span', { 'aria-hidden': 'true', text: open ? '▾ ' : '▸ ' }), t(open ? 'rg-sheet-hide' : 'rg-sheet-show')));
+      iconAs('sheet', 'rg-sheet__icon'), h('span', { text: t(open ? 'rg-sheet-hide' : 'rg-sheet-show') })));
     if (open) wrap.appendChild(rgSheet(pre, level));
     return wrap;
   }
@@ -9289,14 +9703,14 @@
     body.appendChild(h('h2', { class: 'rg-title', id: 'rg-title', tabindex: '-1', text: t('rg-progress', { n: v.number, count: v.count }) }));
     body.appendChild(h('p', { class: 'rg-part', id: 'rg-part', text: t(item.type === 'mc' ? 'rg-part-mc' : 'rg-part-cr', { n: item.credits }) }));
     var notes = h('div', { class: 'rg-notes' });
-    if (v.calculator) notes.appendChild(h('p', { class: 'rg-note', id: 'rg-calc-item' }, h('span', { class: 'rg-note__icon', 'aria-hidden': 'true', text: '▦ ' }), t('rg-calc-item')));
+    if (v.calculator) notes.appendChild(h('p', { class: 'rg-note', id: 'rg-calc-item' }, iconAs('calculator', 'rg-note__icon'), t('rg-calc-item')));
     // (two lines that cross: the grid marks points and does not draw the lines, so the note says how to show them)
     var cross = false;
     if (v.grid) { try { var gfr = V.gridFrame(S.analyzeProblem(item.text)); cross = !!(gfr && gfr.ok && gfr.mode === 'cross'); } catch (e) { cross = false; } }
-    if (v.grid) notes.appendChild(h('p', { class: 'rg-note', id: 'rg-grid-item' }, h('span', { class: 'rg-note__icon', 'aria-hidden': 'true', text: '▦ ' }), t(cross ? 'rg-grid-cross' : 'rg-grid-item')));
+    if (v.grid) notes.appendChild(h('p', { class: 'rg-note', id: 'rg-grid-item' }, iconAs('grid', 'rg-note__icon'), t(cross ? 'rg-grid-cross' : 'rg-grid-item')));
     // the piece of credit the app can't check is said up front too: the student writes it on paper for her teacher
     var teach = item.type === 'cr' ? rgTeacherWords(RG.credit(item, null)) : '';
-    if (teach) notes.appendChild(h('p', { class: 'rg-note rg-note--teacher', id: 'rg-teacher-note' }, h('span', { class: 'rg-note__icon', 'aria-hidden': 'true', text: '✎ ' }), teach));
+    if (teach) notes.appendChild(h('p', { class: 'rg-note rg-note--teacher', id: 'rg-teacher-note' }, iconAs('practice', 'rg-note__icon'), teach));
     if (notes.firstChild) body.appendChild(notes);
     if (item.type === 'mc') {
       // the question's own words, never the engine's text; the choices in the place the visit's seed gives each
@@ -9308,8 +9722,8 @@
         var b = h('button', { type: 'button', class: 'rg-choice' + (mine ? ' is-right' : tried ? ' is-tried' : ''), 'data-choice': String(pos), 'aria-disabled': off ? 'true' : null,
           onclick: function () { rgPick(pos); } },
           h('span', { class: 'rg-choice__n', text: '(' + (pos + 1) + ')' }), h('span', { class: 'rg-choice__text' }, rgMath(lang === 'es' && c.textEs ? c.textEs : c.text)));
-        if (mine) b.appendChild(h('span', { class: 'rg-choice__tag' }, h('span', { 'aria-hidden': 'true', text: '✓ ' }), t('rg-mc-yours')));
-        else if (tried) b.appendChild(h('span', { class: 'rg-choice__tag' }, h('span', { 'aria-hidden': 'true', text: '↺ ' }), t('rg-mc-tried')));
+        if (mine) b.appendChild(h('span', { class: 'rg-choice__tag' }, iconAs('check', 'rg-choice__icon'), t('rg-mc-yours')));
+        else if (tried) b.appendChild(h('span', { class: 'rg-choice__tag' }, iconAs('look', 'rg-choice__icon'), t('rg-mc-tried')));
         group.appendChild(b);
       });
       body.appendChild(group);
@@ -9336,7 +9750,9 @@
   function rgRenderEnd(body) {
     var E = RG.ending(RGS.flow), at = {};
     RGS.flow.items.forEach(function (x, i) { at[x.id] = i; });
-    body.appendChild(h('h2', { class: 'rg-title', id: 'rg-title', tabindex: '-1', text: t(E.stopped ? 'rg-end-title-stopped' : 'rg-end-title') }));
+    // the set is over: its heading with a few stars beside it (the screen's one drawing, for the eye only)
+    var rgTitle = h('h2', { class: 'rg-title', id: 'rg-title', tabindex: '-1', text: t(E.stopped ? 'rg-end-title-stopped' : 'rg-end-title') }), rgArt = artNode('stars');
+    body.appendChild(rgArt ? h('div', { class: 'look-done' }, rgTitle, rgArt) : rgTitle);
     var earned = h('section', { class: 'rg-end__part', id: 'rg-end-earned', 'aria-labelledby': 'rg-end-earned-h' }, h('h3', { id: 'rg-end-earned-h', text: t('rg-end-earned-h') }));
     if (E.earned.length) {
       var ul = h('ul', { class: 'rg-end__list' });
@@ -9344,7 +9760,7 @@
         // shown work that earned part of its credits: how it would likely be read ("Question 8: This would likely earn
         // 3 of 4 credits: line 3 has one slip."). That sentence says the credits, so the row says them once.
         var best = RGS.best[x.id], am = best && x.earned < x.of ? RG.message(best, { when: 'after' }) : null;
-        var li = h('li', { 'data-n': String(at[x.id] + 1) }, h('span', { class: 'rg-end__icon', 'aria-hidden': 'true', text: '✓ ' }),
+        var li = h('li', { 'data-n': String(at[x.id] + 1) }, iconAs('check', 'rg-end__icon'),
           h('span', { text: am ? t('rg-end-item-n', { n: at[x.id] + 1 }) : t('rg-end-item', { n: at[x.id] + 1, earned: x.earned, of: x.of }) }));
         if (am) li.appendChild(h('span', { class: 'rg-end__after', text: ' ' + t(am.key, am.params) }));
         ul.appendChild(li);
@@ -9357,7 +9773,7 @@
       var pl = h('ul', { class: 'rg-end__skills' });
       E.practice.forEach(function (id) {
         pl.appendChild(h('li', null, h('button', { type: 'button', class: 'tree-go rg-end__skill', 'data-id': id, 'aria-label': t('rg-end-go', { skill: skillName(id) }), onclick: function () { selectSkill(id, true); } },
-          h('span', { class: 'tree-go__arrow', 'aria-hidden': 'true', text: '→ ' }), h('span', { text: skillName(id) }))));
+          iconAs('next', 'tree-go__arrow'), h('span', { text: skillName(id) }))));
       });
       prac.appendChild(pl);
     } else prac.appendChild(h('p', { id: 'rg-end-practice-none', text: t(E.total.of ? 'rg-end-practice-none' : 'rg-end-practice-none-yet') }));   // nothing tried: no praise
@@ -9514,6 +9930,12 @@
   }
 
   // ---- drawing
+  // a tree status's mark: the line icon the explorer's config names for it (src/tree-explorer-config.js), else its glyph
+  function treeStatusIcon(st, icons, cls) {
+    var def = icons[st] || {};
+    if (def.svg && IC && IC.svg(def.svg)) return iconAs(def.svg, cls);
+    return h('span', { class: cls, 'aria-hidden': 'true', text: def.icon || '•' });
+  }
   var ST_ICON = { locked: 'tree-st-locked', open: 'tree-st-open', working: 'tree-st-working', done: 'tree-st-done', refresh: 'tree-st-refresh', soon: 'tree-st-soon' };
   function nodeStatus(id) { return progReady() ? PG.status(tree.cat, tree.prog, id, today()) : null; }
   function tutorMeta(id) {
@@ -9559,7 +9981,7 @@
     if (nmScore(id) > 0) {
       btn.classList.add('tree-node--named');
       btn.setAttribute('data-named', nmNumber(nmScore(id)));
-      btn.appendChild(h('span', { class: 'tree-node__named' }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-node-tag')));
+      btn.appendChild(h('span', { class: 'tree-node__named' }, iconAs('star', 'tree-node__tag-icon'), ' ', t('nm-node-tag')));
       btn.setAttribute('aria-label', (btn.getAttribute('aria-label') || '') + ' ' + t('nm-node-tag') + '.');
     }
     // used skills: the skills "What you just practiced" lights carry "Just used" while it shows (memory only; it goes
@@ -9567,14 +9989,14 @@
     if (usedOnTree().indexOf(id) >= 0) {
       btn.classList.add('tree-node--justused');
       btn.setAttribute('data-just-used', 'true');
-      btn.appendChild(h('span', { class: 'tree-node__justused' }, h('span', { 'aria-hidden': 'true', text: '◆ ' }), t('us-node-tag')));
+      btn.appendChild(h('span', { class: 'tree-node__justused' }, iconAs('diamond', 'tree-node__tag-icon'), ' ', t('us-node-tag')));
       btn.setAttribute('aria-label', (btn.getAttribute('aria-label') || '') + ' ' + t('us-node-tag') + '.');
     }
     // the quick check-up's Start here (step N): at most quick.maxStartHere at a time, in words as well as its look
     if (progReady() && QK && qcMode() === 'quick' && qcShownIds().indexOf(id) >= 0) {
       btn.classList.add('tree-node--start');
       btn.setAttribute('data-start-here', 'true');
-      btn.appendChild(h('span', { class: 'tree-node__start' }, h('span', { 'aria-hidden': 'true', text: '▶ ' }), t('qc-tag')));
+      btn.appendChild(h('span', { class: 'tree-node__start' }, iconAs('pin', 'tree-node__mark'), t('qc-tag')));
       btn.setAttribute('aria-label', (btn.getAttribute('aria-label') || '') + ' ' + t('qc-tag') + '. ' + t('qc-tag-aria'));
     }
     if (tree.review || tree.tutor) {
@@ -9642,7 +10064,7 @@
     // "Coming soon" only while some skill is coming soon (with the map today every skill can be finished)
     var soon = tree.cat.ids.some(function (id) { return !tree.cat.byId[id].canFinish; });
     ['open', 'working', 'done', 'refresh', 'locked'].concat(soon ? ['soon'] : []).forEach(function (st) {
-      el.appendChild(h('li', { class: 'tree-legend__item tree-legend__item--' + st }, h('span', { class: 'tree-legend__icon', 'aria-hidden': 'true', text: (icons[st] || {}).icon || '•' }), h('span', { text: t(ST_ICON[st]) })));
+      el.appendChild(h('li', { class: 'tree-legend__item tree-legend__item--' + st }, treeStatusIcon(st, icons, 'tree-legend__icon'), h('span', { text: t(ST_ICON[st]) })));
     });
   }
   // A skill's button in its region gets focus (its region is shown; no drawer)
@@ -9661,7 +10083,7 @@
     ids.forEach(function (id) {
       var st = nodeStatus(id);
       ul.appendChild(h('li', null, h('button', { type: 'button', class: 'tree-go', 'data-id': id, 'aria-label': t('tree-go-aria', { name: skillName(id) }) + (st ? ' (' + t(ST_ICON[st]) + ')' : ''),
-        onclick: function () { selectSkill(id); } }, h('span', { class: 'tree-go__arrow', 'aria-hidden': 'true', text: '→ ' }), h('span', { text: skillName(id) }),
+        onclick: function () { selectSkill(id); } }, iconAs('next', 'tree-go__arrow'), h('span', { text: skillName(id) }),
         st ? h('span', { class: 'tree-go__st tree-go__st--' + st, text: ' · ' + t(ST_ICON[st]) }) : null)));
     });
     return ul;
@@ -9714,9 +10136,9 @@
       if ((v.status === 'done' || v.status === 'refresh') && v.source === 'diagnostic' && !v.clean) stBox.appendChild(h('p', { class: 'tree-status__note qc-checked', 'data-checked-once': 'true', text: t('qc-node-checked') }));
       el.appendChild(stBox);
       // the region check from the panel: always there in quick mode (no check open), whatever the automatic offer did
-      if (qcMode() === 'quick' && qcReady() && !qcBusy() && qcRegionLive(n.unit)) el.appendChild(h('p', { class: 'qc-panel' }, h('button', { type: 'button', class: 'btn btn--ghost qc-btn', id: 'qc-region-panel', 'data-unit': n.unit, onclick: function () { qcStart(n.unit); } }, h('span', { 'aria-hidden': 'true', text: '◇ ' }), t('qc-region-go'))));
+      if (qcMode() === 'quick' && qcReady() && !qcBusy() && qcRegionLive(n.unit)) el.appendChild(h('p', { class: 'qc-panel' }, h('button', { type: 'button', class: 'btn btn--ghost qc-btn', id: 'qc-region-panel', 'data-unit': n.unit, onclick: function () { qcStart(n.unit); } }, iconAs('map', 'qc-btn__icon'), h('span', { text: t('qc-region-go') }))));
       // naming the skills (Part B): this visit's count for the node (a close pick counts half)
-      if (v.named > 0) el.appendChild(h('p', { class: 'tree-named', 'data-named': nmNumber(v.named) }, h('span', { 'aria-hidden': 'true', text: '★ ' }), t('nm-node', { n: nmNumber(v.named) })));
+      if (v.named > 0) el.appendChild(h('p', { class: 'tree-named', 'data-named': nmNumber(v.named) }, iconAs('star', 'tree-named__icon'), ' ', t('nm-node', { n: nmNumber(v.named) })));
     }
     // the skill's description: its math words can be tapped ("range" is the data meaning for a statistics skill)
     if (sk.studentDescription) el.appendChild(glMark(h('p', { class: 'tree-desc', id: 'tree-desc', text: skillDescription(sk) }), glReady() && GL.dataSkill(sk)));
@@ -9830,6 +10252,14 @@
     el.appendChild(h('h4', { text: 'Done this visit' }));
     el.appendChild(h('p', { text: T2.done.length ? T2.done.map(skillNameEn).join('; ') : 'None yet.' }));
     if (T2.unlocked.length) { el.appendChild(h('h4', { text: 'Unlocked by you' })); el.appendChild(h('p', { text: T2.unlocked.map(skillNameEn).join('; ') })); }
+    // the teacher's sound switch: off for everyone on this device, for this visit (memory only; the header says so)
+    if (LOOK.player) {
+      el.appendChild(h('label', { class: 'teacher-toggle tutor-sound' }, h('input', { type: 'checkbox', id: 'tutor-sound-off', checked: LOOK.classOff, onchange: function (e) {
+        sndClassOff(e.target.checked);
+        renderTree();
+        if ($('tutor-sound-off')) $('tutor-sound-off').focus();
+      } }), ' Sounds off for everyone on this device'));
+    }
     renderTutorMistakes(el);
     // the quick check-up (step N), tutor only (never on the card): what the self-ratings did, and the full check-up
     if (QK) {
@@ -9867,6 +10297,8 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-alt]'), function (el) { el.setAttribute('alt', t(el.getAttribute('data-i18n-alt'))); });
     var btn = $('lang-toggle');
     btn.textContent = t('lang-switch'); btn.setAttribute('aria-label', t('lang-switch-aria')); btn.setAttribute('lang', lang === 'es' ? 'en' : 'es');
+    sndRender();
+    if (LOOK.dpOpen) dpRender();   // the Display panel in the new language
   }
   function setLang(next) {
     if (next === lang || !T[next]) return;
@@ -9930,6 +10362,73 @@
     page.appendChild(box);
   }
 
+  // The "one way in" rule (docs/design-system.md, Buttons): a tab never shows two filled (primary) buttons at once.
+  // Practice: until the student starts on the work (a key or a tap in the problem picker, on the sheet, in the feedback
+  // box or in a Regents set, outside a running session: state.workStarted, for this visit, in memory only), the start
+  // button of "Today's session" or the check-up at the top of the tab is the filled one and "Check my work" is outlined; once the work has begun, that start button is
+  // outlined (the same words, the same place, the same job) and Check is the filled one, except while another step on the
+  // tab shows a filled button of its own (the warm-up, a picture helper, Find / Which / Like terms, a running session
+  // step, the "Quick review" card, Regents practice): then that step's button is the one filled button, and the start
+  // button and Check are outlined until that step is over.
+  // Skill tree: while the drawer shows a filled button ("Practice this skill", "Unlock with a quick check"), the tab's
+  // other filled buttons (the start button, "Practice this skill" under the path) are outlined until the drawer closes.
+  var lookBusy = false, LOOK_START = ['ss-checkup', 'ss-start', 'ss-keep-going'];
+  function setFilled(b, on) {
+    if (b.classList.contains('btn--primary') === on) return;
+    b.classList.toggle('btn--primary', on);
+    b.classList.toggle('btn--ghost', !on);
+  }
+  function lookShown(el) { return el.getClientRects().length > 0; }
+  function checkLook() {
+    var b = $('btn-check'), view = $('view-practice');
+    if (!b || !view || lookBusy) return;
+    lookBusy = true;
+    try {
+      // a running session owns the page: when it stops, its "Keep going" leads again until she turns to her own work
+      if ($('ss-box') && $('ss-box').getAttribute('data-mode') === 'run') state.workStarted = false;
+      var starts = LOOK_START.map($).filter(function (x) { return x && x.closest('#ss-box .ss-head'); });
+      var busy = Array.prototype.some.call(view.querySelectorAll('.btn--primary'), function (x) { return x !== b && starts.indexOf(x) < 0 && lookShown(x); });
+      starts.forEach(function (x) { setFilled(x, !state.workStarted && !busy); });
+      var other = Array.prototype.some.call(view.querySelectorAll('.btn--primary'), function (x) { return x !== b && lookShown(x); });
+      setFilled(b, !other);
+    } finally { lookBusy = false; }
+  }
+  function treeLook() {
+    var view = $('view-tree');
+    if (!view || lookBusy) return;
+    lookBusy = true;
+    try {
+      var drawer = view.querySelector('.te-panel'), lead = !!drawer && lookShown(drawer) && Array.prototype.some.call(drawer.querySelectorAll('.btn--primary'), lookShown);
+      // outlined for now: marked, so the same button is filled again when the drawer closes
+      Array.prototype.forEach.call(view.querySelectorAll(lead ? '.btn--primary' : '[data-look-out]'), function (x) {
+        if (lead && drawer.contains(x)) return;
+        setFilled(x, !lead);
+        if (lead) x.setAttribute('data-look-out', ''); else x.removeAttribute('data-look-out');
+      });
+    } finally { lookBusy = false; }
+  }
+  function initCheckLook() {
+    var view = $('view-practice'), tv = $('view-tree');
+    // the student's own start on the work: a key or a tap in the picker, the sheet or the feedback box (not the session's
+    // box, the review card or the page's footer)
+    function started(e) {
+      var t0 = e.target, box = $('ss-box');
+      if (!t0 || !t0.closest) return;
+      // work on a session's own problem is the session's: its "Keep going" stays the way back in
+      if (state.workStarted || (box && box.getAttribute('data-mode') === 'run') || !t0.closest('#pick-panel, #work, #feedback, #regents')) return;
+      if (e.type === 'click' && !t0.closest('button, a, input, select, textarea, label')) return;
+      state.workStarted = true;
+      checkLook();
+    }
+    if (view) { view.addEventListener('input', started, true); view.addEventListener('click', started, true); }
+    checkLook();
+    treeLook();
+    if (typeof MutationObserver !== 'function') return;
+    var opts = { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] };
+    if (view) new MutationObserver(function () { checkLook(); }).observe(view, opts);
+    if (tv) new MutationObserver(function () { treeLook(); }).observe(tv, opts);
+  }
+
   function boot() {
     if (!window.math || !S || !D || !T) { noMath(); return; }
     // the frame's buttons wait off while the page loads (src/shell.html); from here they work
@@ -9964,6 +10463,9 @@
     $('tree-own').addEventListener('click', ownGo);   // "My own problem" on the tree tab (Part B)
     initExplore();
     initViews();
+    initCheckLook();
+    sndInit();   // the soft sounds and the header's sound button (celebrations and sound)
+    dpInit();    // the header's Display button and its panel (accent, light or dark, text size, sound; memory only)
     if (CK) state.clicked = CK.init();
     window.addEventListener('resize', pathOnResize);
     window.addEventListener('resize', pmOnResize);

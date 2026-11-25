@@ -426,6 +426,30 @@ this one describes the layout at more length, file by file. If they disagree, th
   `E2E_ONLY=speak`, with a mocked `speechSynthesis`: headless Chromium has no voices; every other browser check runs
   with no speech in the browser, `NO_SPEECH` in `newPage`, so the "needs a voice" line is there from the start and
   never appears in the middle of a check).
+- `src/look-icons.js` – the friendly look's one line-icon set (`window.StepCheckIcons`: `names()`, `svg(name)` as plain
+  data, `draw(name, doc)`): 24 px grid, 2 px round stroke in `currentColor`, always `aria-hidden` beside words. The
+  page's `icon()` and the main tabs' icons (`{{icon:name}}` in `src/shell.html`, filled in by `build.js`) draw from it.
+  UMD, plain ES5, no DOM at load. Tested by `test/look-pieces.js`.
+- `src/look-art.js` – the small decorative pictures (`window.StepCheckArt`: stars, plane, notebook, burst, sparkle) as
+  plain data and `draw()`: no faces, no digits or words, colors from the page's tokens, `aria-hidden`, at most one per
+  screen (`docs/design-system.md`). UMD, plain ES5. Tested by `test/look-pieces.js`.
+- `src/sound.js` – soft sounds made with Web Audio oscillators (`window.StepCheckSound.create()`: cues `solve`, `skill`,
+  `tick`, never one for a mistake; nothing before the first press, muted, class-off, while Read aloud speaks or the page
+  is hidden). Played by `src/app.js`'s celebrations and sound section (`sndInit`, `sndPlay`). UMD, plain ES5, no
+  files, storage or network. Tested by `test/look-pieces.js`.
+- `src/look-config.js` – the one config file for the friendly look (`window.StepCheckLookConfig`): `celebrate` (on,
+  `solveMs` / `skillMs`, equal to the `--dur-solve` / `--dur-skill` tokens) and `sound` (on, volume, the three cues'
+  notes, passed to `StepCheckSound.create`) and `display` (the Display panel's accents, themes and text sizes: `choices`,
+  `start` = the look with nothing picked, `plain` = the stylesheet's own, no attribute). Never hard-code these in
+  `src/app.js`. The header's Display button and its panel (`dpInit`, `dpRender`, `dpPick`: radio groups for the accent,
+  light or dark, the text size and sound, applied as `data-accent` / `data-theme` / `data-text` on `<html>`; sound is the
+  sound button's own state; `picRelayout` redraws the pictures on screen at a new text size) keep the choices in
+  `LOOK.display`, memory only, never stored or sent. Tested by `test/look-pieces.js` and `test/e2e.js` (`look-display`). The page's
+  celebrations (`celebrateSolve`, `celebrateSkills`: a solve's kind line `cele-alone` / `cele-help` / `cele-given` and the
+  finished line's sparkle, once per finished work; a finished skill's "You finished …!" with the burst and the rocket's
+  new part, once per skill per visit; the help notion is `solveHelp()`, the tree's own) and the header's sound button
+  and the tutor view's "Sounds off for everyone on this device" switch (memory only) are in `src/app.js`. UMD, plain ES5.
+  Tested by `test/look-pieces.js` and `test/e2e.js` (`E2E_ONLY=look-celebrate`, Web Audio replaced by a recorder).
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
   (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
   tests it with the API mocked. Also serves `/teacher` and the `/api/class` routes. Since Part 4 of the six
@@ -822,6 +846,15 @@ this one describes the layout at more length, file by file. If they disagree, th
   headings on the Practice tab are `h2` (the box comes before "Pick a problem"), and the triangle of "See credits by
   part" has no words (`content: '▸' / ''` in `src/style.css`). A new control needs a name in words, a new status needs
   words, and a new heading must not skip a level.
+- `docs/design-system.md`, `scripts/design-tokens.js`, `test/tokens.js` – the design system (Friendly look, step 1): every color is a
+  custom property declared only in the token blocks of `src/style.css` (light; the dark media block and the
+  `[data-theme="dark"]` block, identical; the accents `data-accent="coral|violet|blue|green"`, teal the default, which change
+  only `--pen`, `--pen-ink`, `--pen-soft` and `--focus`; `prefers-contrast: more`; reduced motion zeroes `--dur-*`),
+  `src/pictures.css` (tile kinds) and `src/tree-explorer.css` (region colors). `test/tokens.js` (in `npm test`) parses them
+  and checks every text pair at 4.5:1 and border / icon pair at 3:1 in all ten accent x theme combinations, "look again"
+  at least 30 degrees of hue from the coral, region colors and tile kinds apart (CIEDE2000) under simulated color vision
+  differences, no color literal outside a token, and that the doc's generated part is up to date (run
+  `node scripts/design-tokens.js --md` after changing a token).
 - `test/wording.js` – every student-facing string in both languages (strings, hints, stories, examples, warm-ups,
   engine messages): at most two sentences (a story at most three plus the question), never "wrong", "incorrect" or
   "failed", a line pointed at is named by its number; the new features' keys (`NEW_KEYS`: `find-`, `speak-`, `gl-`, `how-speak`,
@@ -1004,7 +1037,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
-  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js`, `src/glossary.js`, `src/review.js`, `src/session.js`, `src/regents.js` and `src/boot.js` stay plain ES5 (`var`, `function`).
+  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js`, `src/glossary.js`, `src/review.js`, `src/session.js`, `src/regents.js`, `src/look-config.js`, `src/look-icons.js`, `src/look-art.js`, `src/sound.js` and `src/boot.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.

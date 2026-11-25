@@ -9,7 +9,9 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 45 minutes (was 30, owner's decision, November 25, 2026): main's run took 26 minutes, and the friendly look's
+    # browser checks pushed it past 30 while every test was still passing.
+    timeout-minutes: 45
     permissions:
       contents: read
     steps:
