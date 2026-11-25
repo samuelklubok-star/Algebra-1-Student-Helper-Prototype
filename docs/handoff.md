@@ -32,6 +32,8 @@ stood on its date (a line there that says "still version 5", "not republished ye
 - [Six improvements, Part 3: Regents practice](#six-improvements-part-3-regents-practice-november-13-2026-branch-step-q-regents-on-part-2s-branch) (November 13, 2026)
 - [Six improvements, Part 4: a smaller page, screen readers and the coach check](#six-improvements-part-4-a-smaller-page-screen-readers-and-the-coach-check-november-13-2026-branch-step-r-quality-on-part-3s-branch) (November 13, 2026)
 - [The November review and its fixes (November 18 and 19, 2026; 14 stacked pull requests #58 to #71)](#the-november-review-and-its-fixes-november-18-and-19-2026-14-stacked-pull-requests-58-to-71)
+- [The friendly look](#the-friendly-look-november-25-2026-branch-step-t-friendly-look-one-pull-request) (November 25, 2026)
+- [Optional check-up](#optional-check-up-branch-step-u-optional-checkup-on-73) (November 25, 2026)
 
 ## What the project is
 
@@ -166,6 +168,7 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 ## Where things stand
 
 - **The friendly look (November 25, 2026; branch `step-t-friendly-look`, one pull request, not merged yet):** the whole student app gets a warmer look and voice for teens 15–18 who failed Algebra 1 before: warm tokens and five accent colors (`docs/design-system.md`), Nunito headings and a clear math face, three text sizes, every student screen restyled, small celebrations and soft sounds with a mute button, a Display panel (accent, light or dark, text size, sound; memory only) and warmer words in English and Spanish (`docs/look/strings-changed.md`). Screenshots before and after are in `docs/look/`. Its section is at the end of this file. Not republished.
+- **Optional check-up (November 25, 2026; branch `step-u-optional-checkup`, on #73, not merged yet):** the quick check-up is optional: "Start today's session" is the one filled way in for a new student on both tabs, and the check-up is an outlined "Check what I already know (optional)" button with "About 5 minutes. Skip it if you like." under it. Its section is at the end of this file. Not republished.
 - **The November review (November 18 and 19, 2026):** a full review of the app on `main` at cfbf2c5, written up in `docs/review-2026-11.md` (306 findings, each found by one reviewer and reproduced by a second: 245 to fix now, 52 for the owner to decide, 9 bigger ideas), followed by a round of fixes: 14 stacked draft pull requests, #58 to #71, to be merged in that order (the section at the end of this file lists them). Of the 245 fix-now items, 242 are fixed, 2 are set aside for a decision and 1 was already covered. Each pull request's description says what a student or teacher notices, the test numbers, what to check by hand, and any test whose expected result changed on purpose. Nothing was republished.
 - **Apps:** the links are at the top of this file. On November 7, 2026 the presentation build (`RiRuQ…`, private) was republished from `main` e841b87 (it was last republished October 28, after PR #35) and the skill tree audit view was published (`Vuvh2…`, private). Both rebuilt byte for byte from `main` (`npm run build`), and a scan of both pages found no keys or emails and no outside resources but the pinned math.js and Google Fonts. The public live app (`7GJX…`) was republished the same day from the same build, with the owner's one-time approval (it had run step 9b, engine 0.8.0, since October 22).
 - **Check-up:** the quick check-up is the default (November 11, merged as PR #52); the full one stays in the tutor view. Not republished yet.
@@ -2555,3 +2558,42 @@ docs and `dist/`.
 - **By hand:** listen to the sounds on a real device and in a classroom; try Dark and Extra large on a phone; compare a solve on your own with a solve with a hint; check the five accents on a projector.
 - **Unused dev dependencies:** `@fontsource/bricolage-grotesque` and `@fontsource/caveat` in `package.json` are no longer used by the tests; removing them is a dependency change for the owner.
 - Not republished.
+
+## Optional check-up (branch step-u-optional-checkup, on #73)
+
+**What was asked (November 25, 2026):** "On the diagnostic, make it a button that allows students to check if they know
+it, it's optional." The owner clarified: make the quick check-up optional, with this design for a new student on the
+Practice tab: a filled **Start today's session** (the way in), and under it an outlined **Check what I already know
+(optional)** with "About 5 minutes. Skip it if you like." This branch starts from `step-t-friendly-look` (pull request
+#73, not merged yet), so it is merged after it.
+
+**What changed:**
+- `src/session.js` `primary()`: "Today's session" is the one way in from the first visit on (it starts on the next
+  skill of the path when there is no starting point yet); the check-up is never the way in. `test/session.js` asserts
+  the new rule on the same cases.
+- `src/app.js`: the Practice tab shows the optional check-up as one outlined button with its note right under the
+  session's box (`ssOptRender`, `#ss-opt`; "Run the quick check-up again" once a skill is done or it was taken, "Back to
+  the quick check-up" while one is open or stopped for now; away while a session has the tab). On the tree tab the
+  check-up card says "Quick check-up" and its button is always outlined with the same note; "Today's session" right
+  after it on the world map is the filled one (the tab's order is unchanged). `checkLook` no longer counts the check-up's button as a start button. How the check-up
+  itself works (cards, questions, results, starting points, region checks, the tutor's full check-up) is unchanged.
+- Words, English and Spanish (`docs/look/strings-changed.md`, last section): `qc-title`, `qc-intro`, `qc-start`,
+  `diag-title`, `diag-start` changed; `qc-optional-note`, `qc-optional-back`, `diag-optional-back` are new.
+- The teacher card: a student who skips the check-up has no check-up row (nothing says "skipped"); the tutor view is
+  unchanged.
+- Docs: `docs/design-system.md` (the "one way in" rule), `README.md`, `docs/for-teachers.md`, `docs/tryout-guide.md`,
+  `docs/screen-reader-checklist.md` (1.1, 4.1, S.6), `CLAUDE.md` and the Copilot instructions.
+
+**Tests:** the browser checks that said the check-up was a new student's one filled start button now say "Start
+today's session" is, and that the check-up's button is outlined and labelled optional (English and Spanish, 320 px).
+New checks: a new student starts Today's session directly (an open skill of the first region; the quest names it;
+the optional button is away during the session and back after "Stop for now"); the optional check-up starts from its
+button on Practice and on the tree, runs and reaches its done screen (also after she started practicing); "Back to the
+quick check-up" while one is open; never two filled buttons at 1280 and 390 px, with a new stop on Practice while the
+check-up is open. The `look-sizes` group checks both new-student screens (English and Spanish) for no sideways scroll at 320 px (default,
+large) and 360 px (extra large). The screen-reader snapshots did not change (none of them holds the offer). `npm run
+check`: 39 of 39 Node files and 3,498 browser checks pass (3,470 before this branch on #73). One older browser check
+changed with the design: the game test pressed "Practice this skill" under "Next on your path", which a new student no
+longer has (that box opens today's session now), so it opens the same skill's "Practice this skill" in its drawer.
+
+**By hand:** open the page as a new student on a phone in both languages and read the two buttons on each tab.

@@ -74,8 +74,9 @@ solves it.
 
 **Tests:** the check-up with the new item pool (section 5), "More practice", a boss mission.
 
-Ask the student to take the quick check-up ("Start the quick check-up", about 5 minutes: up to 10 cards with "I can do
-this", "Not sure" and "New to me", and at most 6 typed questions; "Not sure" and "New to me" are always allowed). The
+The quick check-up is optional: a new student can begin with "Start today's session" and skip it. For this part, ask
+the student to take it ("Check what I already know (optional)", about 5 minutes: up to 10 cards with "I can do this",
+"Not sure" and "New to me", and at most 6 typed questions; "Not sure" and "New to me" are always allowed). The
 longer check-up (up to 17 questions) is behind "Full check-up" in the tutor view. Then open a skill the check-up left
 open, press "Practice this skill", and solve a problem. If they finish the Ground work branch, the "Ground work (grades
 6–8)" mission appears.

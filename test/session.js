@@ -66,8 +66,9 @@ ok(SS.config === R, 'the module reads the session section of src/steps-config.js
   ok(SS.target({ path: ['x', 'y'] }) === 'x', 'target: with no status function, the first on the path');
   ok(SS.target({ startHere: ['a', 'b'], path: [], statusOf }, { config: { targetStatuses: ['working'] } }) === null, 'target: the statuses are config');
 
-  ok(SS.primary({ doneCount: 0, codeLoaded: false, checkup: { finished: false, stopped: false }, target: 'b' }) === 'checkup', 'primary: a new visit -> the check-up');
-  ok(SS.primary({ doneCount: 0, codeLoaded: false, checkup: null }) === 'checkup' && SS.primary({}) === 'checkup' && SS.primary() === 'checkup', 'primary: nothing known yet -> the check-up');
+  // the check-up is optional (the owner's choice, November 2026): "Today's session" is the way in from the first visit on
+  ok(SS.primary({ doneCount: 0, codeLoaded: false, checkup: { finished: false, stopped: false }, target: 'b' }) === 'session', 'primary: a new visit -> the session (the check-up is optional)');
+  ok(SS.primary({ doneCount: 0, codeLoaded: false, checkup: null }) === 'session' && SS.primary({}) === 'session' && SS.primary() === 'session', 'primary: nothing known yet -> the session');
   ok(SS.primary({ doneCount: 0, codeLoaded: false, checkup: { finished: true }, target: 'b' }) === 'session', 'primary: the check-up finished -> the session');
   ok(SS.primary({ doneCount: 0, codeLoaded: false, checkup: { stopped: true }, target: 'b' }) === 'session', 'primary: the check-up stopped -> the session');
   ok(SS.primary({ doneCount: 0, codeLoaded: false, checkup: 'stopped', target: 'b' }) === 'session' && SS.primary({ checkup: 'finished' }) === 'session', 'primary: the check-up as a word');
@@ -75,7 +76,8 @@ ok(SS.config === R, 'the module reads the session section of src/steps-config.js
   ok(SS.primary({ doneCount: 0, codeLoaded: true, checkup: {}, target: 'b' }) === 'session', 'primary: a save code -> the session');
   ok(SS.primary({ doneCount: 0, codeLoaded: false, checkup: { available: false }, target: 'b' }) === 'session', 'primary: no check-up on this page -> the session');
   ok(SS.primary({ doneCount: 5, codeLoaded: true, checkup: { finished: true }, target: null }) === null, 'primary: no target -> no session button');
-  ok(SS.primary({ doneCount: 0, checkup: {}, target: null }) === 'checkup', 'primary: the check-up comes first even with no target yet');
+  ok(SS.primary({ doneCount: 0, checkup: {}, target: null }) === null, 'primary: a new visit with no target -> no start button (the check-up is never the way in)');
+  ok(['checkup', 'session', null, { doneCount: 0 }, { checkup: 'stopped', codeLoaded: true }].every((c) => SS.primary(c && typeof c === 'object' ? c : { checkup: c }) !== 'checkup'), 'primary: never the check-up, whatever it is given');
 
   ok(SS.reviewCard({ tab: 'practice', reviewDue: 3 }) === false, 'review card: not beside the session button');
   ok(SS.reviewCard({ tab: 'practice', reviewDue: 3, sessionDeclined: true }) === true, 'review card: after "Not today" on the session');

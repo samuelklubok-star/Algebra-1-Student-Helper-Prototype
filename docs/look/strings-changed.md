@@ -192,3 +192,29 @@ Step 4 added one switch to the tutor view in `src/app.js` (teacher text, English
 
 - Step 6: 114 strings changed (58 keys; English and Spanish counted separately).
 - Earlier in this branch: 76 strings changed or added (38 keys), plus the tutor view's one English switch.
+
+## The optional check-up (branch `step-u-optional-checkup`, on #73)
+
+The owner's request: make the quick check-up optional. "Start today's session" is the one filled way in on both tabs,
+for a new student too; the check-up is an outlined button that says it is optional, with a short note under it, on
+Practice (right under the session's box) and on the tree tab (its card, right before "Today's session"). The old title
+"New here? Start with a quick check-up" pushed it as the start, so it is the plain name now, and the minutes moved from
+the intro to the note under the button. The Spanish uses the tú form and no gendered word ("saltarla": la revisión).
+
+| Key | English: old → new | Spanish: old → new |
+|---|---|---|
+| `qc-title` | New here? Start with a quick check-up → Quick check-up | ¿Primera vez aquí? Empieza con una revisión rápida → Revisión rápida |
+| `qc-intro` | Show what you already know, so you can skip ahead. It takes about {minutes} minutes. → Show what you already know, so you can skip ahead. | Muestra lo que ya sabes para avanzar más rápido. Toma unos {minutes} minutos. → Muestra lo que ya sabes para avanzar más rápido. |
+| `qc-start` | Start the quick check-up → Check what I already know (optional) | Empezar la revisión rápida → Ver lo que ya sé (opcional) |
+| `qc-optional-note` | new: About {minutes} minutes. Skip it if you like. | new: Unos {minutes} minutos. Puedes saltarla si quieres. |
+| `qc-optional-back` | new: Back to the quick check-up | new: Volver a la revisión rápida |
+| `diag-title` | New here? Start with a quick check-up → Check-up | ¿Primera vez aquí? Empieza con una revisión rápida → Revisión completa |
+| `diag-start` | Start the check-up → Check what I already know (optional) | Empezar la revisión → Ver lo que ya sé (opcional) |
+| `diag-optional-back` | new: Back to the check-up | new: Volver a la revisión completa |
+
+`diag-` is the longer check-up the tutor can switch to in the tutor view; its intro (`diag-text`) keeps its minutes.
+`qc-optional-back` is the Practice button while a check-up is open or stopped for now (it used to say `qc-keep-going`,
+"Keep going", under the old title). Keys kept as they were: `qc-again-title`, `qc-again-text`, `qc-again`,
+`qc-keep-going`, `diag-again`.
+
+- This change: 16 strings (8 keys; English and Spanish counted separately), 3 of the keys new.
