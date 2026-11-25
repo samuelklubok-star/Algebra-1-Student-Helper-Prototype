@@ -14,7 +14,8 @@
  * Every candidate is verified before it is kept: the engine reads the problem and finishes the solution step by step,
  * the sample is flagged exactly at its planted line, and the text is new (not in the hand-written bank, the worked
  * examples, the pool so far or the items). Part 1's templates are scripts/content-templates.js (foundations and linear
- * equations); part 2's are scripts/content-templates-part2*.js (every other unit).
+ * equations); part 2's are scripts/content-templates-part2*.js (every other unit); the 49 skills filled in Parts 3 and 4
+ * (FILL below) are scripts/content-templates-part3-ext*.js and scripts/content-templates-part4-ext*.js.
  */
 'use strict';
 const fs = require('fs');
@@ -71,6 +72,15 @@ function allowedMistakes(ids) {
 }
 
 // ---------------------------------------------------------------- verification
+// A worked line that repeats the line before, or a double sign ("3n − −3", "x + -5"), is a template's formatting slip:
+// the build stops (it never re-draws, which would move every later skill's problems)
+function formatGuard(c, skillId, tpl) {
+  ['solution', 'sample'].forEach((k) => (c[k] || []).forEach((line, i, all) => {
+    if (i && line === all[i - 1]) throw new Error(`${skillId} "${tpl.name}": ${k} line ${i + 1} repeats line ${i} (${line})`);
+    if (/[+−-]\s*[−-]\s*\d/.test(line.replace(/^[−-]/, ''))) throw new Error(`${skillId} "${tpl.name}": ${k} line ${i + 1} has a double sign (${line})`);
+  }));
+}
+
 function verify(c, strict) {
   const word = !!c.story, text = c.story ? c.target : c.text, opts = word ? { word: true } : undefined;
   if (!text || !c.solution || !c.solution.length || !c.sample || !c.sample.length) return { ok: false, why: 'incomplete candidate' };
@@ -150,8 +160,8 @@ function okText(c) {
   return !!t;
 }
 // a worked example from a candidate: the problem is the text (a story's hidden target, with no story), every solution
-// line a step with the template's move for it and the move's one-line why; verified by StepCheck.verifyExample in both
-// languages
+// line a step with the template's move for it and the move's one-line why (or, where that sentence would not fit the
+// step, shapeWhy's); verified by StepCheck.verifyExample in both languages
 const ROUND_WHY = { en: 'Keep every digit until here, then round once to the place the problem asks for.', es: 'Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.' };
 // a meaning question (Part 4, item 14; extension 9): the worked example is another question with its chosen option, the
 // option's words as the one line (English, and Spanish as lineEs) and the template's why for it (c.why / c.whyEs);
@@ -163,6 +173,36 @@ function interpretExample(c, P, level) {
   const steps = [{ line: I.keyText.en, lineEs: I.keyText.es, move: 'interpret', why: c.why, whyEs: c.whyEs }];
   if (!S.verifyExample(problem, [I.keyText.en]).ok || !S.verifyExample(X.esProblem(problem), [I.keyText.es]).ok) return null;
   return { level: LEVEL_NAMES[level - 1], problem, steps, pool: true };
+}
+// a step's why from its shape, where the move's one-line description would not fit the step (review 9a-1): a square
+// written as two copies, two groups multiplied, a minus sign or a term (not a number) in front, an expression that does
+// not factor, a square root with no equation; null keeps the move's description
+function shapeWhy(prev, line, move) {
+  const p = String(prev || ''), l = String(line || ''), groups = /\)\s*\(/;
+  if (/^\s*prime\s*$/i.test(l)) {
+    const q = p.replace(/\s+/g, '').match(/^x²([+−-]\d*x)?([+−-]\d+)$/);
+    if (q) {
+      const num = (t, x) => { const v = t ? t.replace('−', '-').replace('x', '') : '0'; return v === '+' || v === '' ? (x ? 1 : 0) : v === '-' ? -1 : Number(v); };
+      const sh = (v) => String(v).replace('-', '−'), b = num(q[1], true), cc = num(q[2], false);
+      return { en: 'No two whole numbers multiply to ' + sh(cc) + ' and add to ' + sh(b) + ', so it cannot be written as a product.',
+        es: 'Ningún par de números enteros da ' + sh(cc) + ' al multiplicarse y ' + sh(b) + ' al sumarse, así que no se puede escribir como un producto.' };
+    }
+    return { en: 'No two whole numbers fit, so it cannot be written as a product.', es: 'Ningún par de números enteros sirve, así que no se puede escribir como un producto.' };
+  }
+  if (move === 'distribute') {
+    const flat = p.replace(/\s+/g, '').replace(/\b[a-z]\([a-z]\)/gi, 'F');   // f(x), g(x): a name, not a product
+    const sq = p.match(/\(([^()]+)\)²/);
+    if (sq && norm(l).indexOf(norm('(' + sq[1] + ')(' + sq[1] + ')')) >= 0) return { en: 'A square means two copies of the group multiplied together.', es: 'Un cuadrado son dos copias del grupo multiplicadas entre sí.' };
+    if (/\([^()]*[a-z][^()]*\)\(/i.test(flat) && !/=0$/.test(flat)) return { en: 'Multiply every term in the first group by every term in the second.', es: 'Multiplica cada término del primer grupo por cada término del segundo.' };
+    if (/[−-]\(/.test(flat)) return { en: 'A minus sign in front of the parentheses changes the sign of every term inside.', es: 'Un signo menos delante del paréntesis cambia el signo de cada término de adentro.' };
+    if (/\)²/.test(flat)) return { en: 'Multiply out the parentheses. A square is the group times itself.', es: 'Desarrolla los paréntesis. Un cuadrado es el grupo multiplicado por sí mismo.' };
+    if (/(?:[a-z]|√\d+)\(/i.test(flat)) return { en: 'Multiply the term in front by every term inside the parentheses.', es: 'Multiplica el término de afuera por cada término de adentro del paréntesis.' };
+  }
+  if (move === 'combine-like-terms' && groups.test(p) && !groups.test(l) && !/=/.test(p)) return { en: 'Multiply every term in the first group by every term in the second, then add the terms that are the same kind.', es: 'Multiplica cada término del primer grupo por cada término del segundo y luego suma los términos del mismo tipo.' };
+  // a vertex read off vertex form (review 4b-11)
+  if (move === 'plot' && /\)²/.test(p) && /^\s*(\(|[xy] =)/.test(l)) return { en: 'In vertex form a(x − h)² + k, the vertex is (h, k). Watch the sign of h.', es: 'En la forma de vértice a(x − h)² + k, el vértice es (h, k). Fíjate en el signo de h.' };
+  if (move === 'square-root' && !/=/.test(l)) return { en: 'Find the number that squares to this one.', es: 'Busca el número que al cuadrado da este.' };
+  return null;
 }
 function exampleFrom(c, tpl, level, skillId) {
   const problem = c.story ? c.target : c.text;
@@ -189,10 +229,14 @@ function exampleFrom(c, tpl, level, skillId) {
   if (lines.length > 1 && norm(lines[0]) === norm(body(problem))) { lines = lines.slice(1); if (perLine) perLine = perLine.slice(1); }   // a story's setup line is the problem itself
   const moves = (tpl.moves || []).filter((m) => moveById[m] && (fromWords || m !== 'write-equation'));
   if (!moves.length) return null;
-  const steps = lines.map((line, i) => {
+  let steps = lines.map((line, i) => {
     const m = perLine ? perLine[i] : moves.length === lines.length ? moves[i] : moves[Math.min(i, moves.length - 1)];
-    return { line, move: m, why: moveById[m].description, whyEs: moveById[m].descriptionEs };
+    const sw = shapeWhy(i ? lines[i - 1] : body(problem), line, m);
+    return { line, move: m, why: sw ? sw.en : moveById[m].description, whyEs: sw ? sw.es : moveById[m].descriptionEs };
   });
+  // a line that only writes the line before again is not a step (review 9a-1)
+  steps = steps.filter((st, i) => !i || norm(st.line) !== norm(steps[i - 1].line));
+  lines = steps.map((st) => st.line);
   const v = S.verifyExample(problem, lines);
   if (!v.ok) return null;
   // a problem with a rounding phrase (extension 8): the last step says why it rounds once, at the end, and the Spanish
@@ -306,12 +350,14 @@ unitSkills.forEach((skill) => {
   for (let i = 0; i < (OWN_STREAM[skill.id] || 0); i++) sharedRng();
   // a template marked itemOnly is a check-up item only, never a practice problem or a worked example (no template
   // before the fill round has the flag, so every earlier skill draws exactly as before)
-  const TpAll = TEMPLATES[skill.id], Tp = TpAll && TpAll.filter((t) => !t.itemOnly);
+  // a template marked late is drawn after every skill from a stream of its own (see LATE below), never here
+  const TpAll = TEMPLATES[skill.id] && TEMPLATES[skill.id].filter((t) => !t.late), Tp = TpAll && TpAll.filter((t) => !t.itemOnly);
   const row = { id: skill.id, name: skill.name, unit: skill.unit, support: skill.engineSupport, levels: [0, 0, 0], words: 0, items: 0, examples: 0, caught: 0, named: 0, total: 0, mistakes: {}, existing: D.base.filter((p) => (p.skills || []).includes(skill.id)).length };
   report.push(row);
   if (!Tp) { row.reason = TEMPLATES.dropped[skill.id] || 'no templates'; return; }
   const mine = [];
   const accept = (c, v, tpl) => {
+    formatGuard(c, skill.id, tpl);
     const ids = [skill.id].concat(tpl.also || []);
     if (v.named && v.named !== 'other' && D.mistakeById(v.named) && !allowedMistakes(ids).has(v.named)) { dropped.push({ skill: skill.id, level: tpl.level, template: tpl.name, text: c.story ? c.target : c.text, why: 'the engine names ' + v.named + ', which the skill does not list' }); return false; }
     const p = { id: 'pool-' + skill.id + '-' + (mine.length + 1), topic: tpl.topic, level: tpl.level, pool: true, skills: ids };
@@ -361,7 +407,114 @@ unitSkills.forEach((skill) => {
     else if (!(EX.dropped || []).some((d) => d.skill === skill.id)) examplesDropped.push({ skill: skill.id, reason: Tp.noExamples || 'The templates gave ' + made.length + ' of 3 examples the engine finishes in both languages.' });
   } else row.examples = EX.skills[skill.id].length;
 });
+// Templates added after the November 2026 review (`late: true`) to skills on the shared stream: drawn after every skill,
+// each skill's from its own stream (seeded by its id and ':late'), so no problem, item or example drawn before moves.
+// Their practice problems go first in their level (the page serves a skill's problems level by level, in this order;
+// the ids continue the skill's numbering), and their check-up items (from the late templates that are not stories, at
+// most half of ITEMS) alternate with the skill's earlier ones. They make no worked examples.
+unitSkills.forEach((skill) => {
+  const late = (TEMPLATES[skill.id] || []).filter((t) => t.late);
+  if (!late.length) return;
+  rng = mulberry(seedOf(skill.id + ':late'));
+  const row = report.find((r) => r.id === skill.id), mine = pool.filter((p) => p.skills[0] === skill.id), before = mine.length, added = [];
+  const accept = (c, v, tpl) => {
+    formatGuard(c, skill.id, tpl);
+    const ids = [skill.id].concat(tpl.also || []);
+    if (v.named && v.named !== 'other' && D.mistakeById(v.named) && !allowedMistakes(ids).has(v.named)) { dropped.push({ skill: skill.id, level: tpl.level, template: tpl.name, text: c.story ? c.target : c.text, why: 'the engine names ' + v.named + ', which the skill does not list' }); return false; }
+    const p = { id: 'pool-' + skill.id + '-' + (mine.length + 1), topic: tpl.topic, level: tpl.level, pool: true, skills: ids };
+    if (c.story) { p.title = c.title; p.titleEs = c.titleEs; p.story = c.story; p.storyEs = c.storyEs; p.target = c.target; } else { p.text = c.text; if (c.textEs) p.textEs = c.textEs; }
+    p.sample = c.sample; p.solution = c.solution; p.mistake = c.mistake; p.plant = v.plant; p.named = v.named;
+    mine.push(p); added.push(p);
+    row.levels[tpl.level - 1]++; row.total++; if (c.story) row.words++;
+    if (v.named === c.mistake) row.named++;
+    row.caught++;
+    row.mistakes[c.mistake] = (row.mistakes[c.mistake] || 0) + 1;
+    (tpl.moves || []).forEach((m) => { byMove[m] = (byMove[m] || 0) + 1; });
+  };
+  for (let level = 1; level <= 3; level++) {
+    const tpls = late.filter((t) => t.level === level && !t.itemOnly);
+    if (tpls.length) tryTemplates(tpls, tpls.length, accept, skill.id);
+  }
+  // each added problem goes in front of the first problem of its level drawn before (or after the skill's last one)
+  added.forEach((p) => {
+    const first = pool.findIndex((q) => q.skills[0] === skill.id && q.level === p.level && mine.indexOf(q) < before);
+    const last = pool.reduce((k, q, i) => (q.skills[0] === skill.id ? i : k), -1);
+    pool.splice(first >= 0 ? first : last + 1, 0, p);
+  });
+  const plain = late.filter((t) => !t.word), lateItems = [];
+  if (plain.length) {
+    tryTemplates(plain, Math.min(ITEMS / 2, 2 * plain.length), (c, v, tpl) => {
+      lateItems.push({ skill: skill.id, text: c.text, answer: v.P.kind === 'system' ? v.P.answerText : c.solution[c.solution.length - 1], level: tpl.level });
+      row.items++;
+    }, skill.id + ' (items)');
+    // the j-th added item goes right after the skill's j-th earlier item
+    const at = items.reduce((a, it, i) => (it.skill === skill.id ? a.concat(i) : a), []);
+    lateItems.slice().reverse().forEach((it, r) => { const j = lateItems.length - 1 - r; items.splice(j < at.length ? at[j] + 1 : (at.length ? at[at.length - 1] + 1 : items.length), 0, it); });
+  }
+});
 Object.keys(TEMPLATES.dropped).forEach((id) => { if (!EX.skills[id] && !(EX.dropped || []).some((d) => d.skill === id)) examplesDropped.push({ skill: id, reason: TEMPLATES.dropped[id] }); });
+
+// ---------------------------------------------------------------- written forms (review 4b-10)
+// A template that writes a drawn number straight into its text can make forms no textbook writes. tidyMath writes a
+// coefficient of 1 as the bare letter, root or group (1x → x, −1x → −x, 1√7 → √7, −1(3x − 3) → −(3x − 3), 1(5) → 5),
+// "+ −2x" as "− 2x", a negative factor after "·" in parentheses ("· (−5x²)"), "^1" as nothing and "^2", "^3" as "²",
+// "³". A word is never touched ("1st"): the letter after a 1 must stand alone. It runs on what was kept, AFTER every
+// draw, so every keep-or-draw-again decision (and with it every later draw) is the one made on the template's own text;
+// each record is checked again by the engine as tidied and keeps the template's own text when that check differs. A line
+// that then only repeats the line before is left out (the planted line moves with it).
+function tidyMath(s) {
+  if (typeof s !== 'string') return s;
+  return s
+    .replace(/(^|[\s(=+·−-])1\((−?\d+(?:\.\d+)?)\)/g, '$1$2')
+    .replace(/(^|[\s(=+·−-])1(?=[a-zσ](?![a-zA-Záéíóúñ])|√|\()/g, '$1')
+    .replace(/\+ −(?=[\da-z√(])/g, '− ')
+    .replace(/· −([^\s·)]+)/g, '· (−$1)')
+    .replace(/\^1(?![\d.])/g, '')
+    .replace(/\^2(?![\d.])/g, '²')
+    .replace(/\^3(?![\d.])/g, '³');
+}
+// the lines tidied, a line equal to the one before left out; `at` follows a planted line index
+function tidyLines(list, plant) {
+  const out = [];
+  let at = plant;
+  (list || []).forEach((l, i) => {
+    const t = tidyMath(l);
+    if (out.length && norm(out[out.length - 1]) === norm(t)) { if (at != null && i <= plant) at--; return; }
+    out.push(t);
+  });
+  return { out, at };
+}
+const tidyKept = { problems: 0, items: 0, examples: 0, refused: [] };
+pool.forEach((p, i) => {
+  const c = { story: p.story && tidyMath(p.story), storyEs: p.storyEs && tidyMath(p.storyEs), target: p.target && tidyMath(p.target), text: p.text && tidyMath(p.text), solution: tidyLines(p.solution).out, sample: tidyLines(p.sample, p.plant).out };
+  if (JSON.stringify([c.story, c.storyEs, c.target, c.text, c.solution, c.sample]) === JSON.stringify([p.story, p.storyEs, p.target, p.text, p.solution, p.sample])) return;
+  if (!c.story) { delete c.story; delete c.storyEs; delete c.target; } else delete c.text;
+  const v = verify(c, false);
+  if (!v.ok || v.named !== p.named) { tidyKept.refused.push(p.id + ': ' + (v.why || 'the engine names ' + v.named)); return; }
+  ['story', 'storyEs', 'target', 'text'].forEach((k) => { if (c[k] != null) p[k] = c[k]; });
+  if (p.textEs) p.textEs = tidyMath(p.textEs);
+  p.solution = c.solution; p.sample = c.sample; p.plant = v.plant;
+  tidyKept.problems++;
+});
+items.forEach((it) => {
+  const text = tidyMath(it.text), answer = tidyMath(it.answer);
+  if (text === it.text && answer === it.answer) return;
+  const r = S.check(text, [answer]);
+  if (!r.ok || r.firstWrong >= 0 || r.state !== 'complete') { tidyKept.refused.push('item ' + it.text); return; }
+  it.text = text; it.answer = answer; if (it.textEs) it.textEs = tidyMath(it.textEs); if (it.story) { it.story = tidyMath(it.story); it.storyEs = tidyMath(it.storyEs); }
+  tidyKept.items++;
+});
+Object.keys(examplesPool).forEach((id) => examplesPool[id].forEach((ex, k) => {
+  const problem = tidyMath(ex.problem), steps = [];
+  ex.steps.forEach((st) => { const line = tidyMath(st.line); if (steps.length && norm(steps[steps.length - 1].line) === norm(line)) return; steps.push(Object.assign({}, st, { line })); });
+  if (problem === ex.problem && JSON.stringify(steps) === JSON.stringify(ex.steps)) return;
+  // a step whose shape changed ("−1(3x − 3)" is now "−(3x − 3)") gets shapeWhy's sentence for its new shape
+  steps.forEach((st, i) => { const sw = shapeWhy(i ? steps[i - 1].line : body(problem), st.line, st.move); if (sw) { st.why = sw.en; st.whyEs = sw.es; } });
+  const lines = steps.map((st) => st.line), es = ex.problemEs ? null : X.esProblem(problem);
+  if (!S.verifyExample(problem, lines).ok || (es && es !== problem && !S.verifyExample(es, lines).ok)) { tidyKept.refused.push('example ' + id + ' ' + ex.level); return; }
+  examplesPool[id][k] = Object.assign({}, ex, { problem, steps });
+  tidyKept.examples++;
+}));
 
 // ---------------------------------------------------------------- output
 const poolOut = { _about: 'Generated practice problems (small steps, section 5) for every unit: node scripts/content-gen.js writes this file from scripts/content-templates*.js and verifies every problem with the engine (the solution finishes step by step; the sample is flagged exactly at its planted line, `plant`, with the mistake `mistake`; `named` is what the engine calls it). Original problems, not copied from any exam or book. Loaded by src/problems.js after the hand-written bank, each marked pool: true; the page keeps them behind "More practice". Checked by test/content.js. Do not edit by hand: change a template and rerun.', seed: SEED, problems: pool };
@@ -374,7 +527,7 @@ fs.writeFileSync(path.join(ROOT, 'data', 'examples-pool.json'), JSON.stringify(e
 // the report (docs/content-report.md)
 const stepsText = (r) => !r.total ? '—' : r.support === 'checkable' ? 'every step' : r.support === 'partial' ? 'every line is checked against the line before it; the final form is what the engine can judge' : 'every line is checked; the skill itself (the reasoning) is in the story, the hints and the examples';
 let md = '# Content report: every unit (small steps, section 5)\n\n';
-md += `Written by \`node scripts/content-gen.js\` (seed ${SEED}) from \`scripts/content-templates.js\` (foundations and linear equations, part 1) and \`scripts/content-templates-part2*.js\` (the other units, part 2); the pipeline and its rules are \`docs/content-prompts.md\`. Every problem below was verified by the engine before it was kept: the solution finishes one move per line, and the sample's planted mistake is flagged on exactly that line. "Named" is how often the engine also names the planted mistake type (the hint and the warm-up then match it; otherwise the student gets the general hint for a line that doesn't follow). Part 2's content for the units the engine only partly reads is stories with a hidden numeric target (a slope, a mean, a term, an intercept): the engine checks every line of the arithmetic, and the reasoning that chooses it lives in the story, the hints and the examples.\n\n`;
+md += `Written by \`node scripts/content-gen.js\` (seed ${SEED}) from \`scripts/content-templates.js\` (foundations and linear equations, part 1) and \`scripts/content-templates-part2*.js\` (the other units, part 2), and \`scripts/content-templates-part3-ext*.js\` / \`scripts/content-templates-part4-ext*.js\` (the 49 skills filled in Parts 3 and 4: \`FILL\` in \`scripts/content-gen.js\`); the pipeline and its rules are \`docs/content-prompts.md\`. Every problem below was verified by the engine before it was kept: the solution finishes one move per line, and the sample's planted mistake is flagged on exactly that line. "Named" is how often the engine also names the planted mistake type (the hint and the warm-up then match it; otherwise the student gets the general hint for a line that doesn't follow). Part 2's content for the units the engine only partly reads is stories with a hidden numeric target (a slope, a mean, a term, an intercept): the engine checks every line of the arithmetic, and the reasoning that chooses it lives in the story, the hints and the examples.\n\n`;
 const totals = report.reduce((a, r) => ({ problems: a.problems + r.total, words: a.words + r.words, items: a.items + r.items, named: a.named + r.named, examples: a.examples + (r.examples || 0) }), { problems: 0, words: 0, items: 0, named: 0, examples: 0 });
 md += `**In all:** ${totals.problems} practice problems (${totals.words} stories), ${totals.items} check-up items and ${totals.examples} worked examples (${Object.keys(EX.skills).length * 3} hand-written, ${Object.keys(examplesPool).length * 3} generated) over ${report.filter((r) => r.total).length} skills; the engine named the planted mistake in ${totals.named} of ${totals.problems} samples. ${report.filter((r) => !r.total).length} skills got nothing (listed below with the reason).\n\n`;
 UNIT_ORDER.forEach((unit) => {
@@ -414,7 +567,7 @@ md += '10. **Vertex form** (done in Part 3, item 10: the `vertex-form` and `vert
 md += '11. **Exponential expressions as answers** (done in Part 3, item 11: the `expwrite` kind). Opened `exp-write-points` and `seq-geom-write`.\n';
 md += '12. **Function notation and transformations** (done in Part 3, item 12: the `func` kind). Opened `func-transform-vertical`, `func-transform-horizontal` and `func-transform-stretch`, and `func-evaluate` reads f(x) form; the effect on a graph is still a sentence (9) or a picture (6).\n';
 md += '14. **Factored answer text**: a Factor problem whose answer is a common factor times a polynomial (16x + 12 → 4(4x + 3)), a cubic or a quadratic in form (x⁴ + 6x² + 5) shows the polynomial itself as its answer in the teacher view and to the leak guard; write the factored form instead. Tidies the teacher view for `expr-factor-gcf`, `expr-factor-completely` and `expr-factor-structure`.\n';
-md += '13. **Data lists** (done in Part 4, item 13: the `data` kind). A list of numbers or (x, y) pairs and a statistic: the mean, median, mode, range, quartiles (TI-84 / Regents: the median left out of both halves), IQR, five-number summary, sample or population standard deviation, a count, r and the association, in English and Spanish, rounded as the problem says; the page draws the plot a problem names, never marking an answer. Opened `stat-dot-plot-histogram`, `stat-five-number-iqr`, `stat-box-plot`, `stat-std-dev`, `stat-scatter-association` and `stat-correlation-r`, and `stat-mean-median` reads its median half (its practice stays the mean arithmetic).\n';
+md += '13. **Data lists** (done in Part 4, item 13: the `data` kind). A list of numbers or (x, y) pairs and a statistic: the mean, median, mode, range, quartiles (TI-84 / Regents: the median left out of both halves), IQR, five-number summary, sample or population standard deviation, a count, r and the association, in English and Spanish, rounded as the problem says; the page draws the plot a problem names, never marking an answer. Opened `stat-dot-plot-histogram`, `stat-five-number-iqr`, `stat-box-plot`, `stat-std-dev`, `stat-scatter-association` and `stat-correlation-r`, and `stat-mean-median` reads its median half (since the November 2026 review its practice problems and check-up items ask for medians too, review 4a-12).\n';
 fs.writeFileSync(path.join(ROOT, 'docs', 'content-report.md'), md);
 
 // content/REPORT.md (part 2): counts, the unverifiable, mistake ids, coverage, a random sample, every hint and example text
@@ -444,5 +597,6 @@ fs.writeFileSync(path.join(ROOT, 'docs', 'content-report.md'), md);
   fs.mkdirSync(path.join(ROOT, 'content'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'content', 'REPORT.md'), out);
 }
+console.log(`content-gen: written forms tidied in ${tidyKept.problems} problems, ${tidyKept.items} items and ${tidyKept.examples} examples` + (tidyKept.refused.length ? `; kept as written (the engine reads the tidied form differently): ${tidyKept.refused.join('; ')}` : ''));
 console.log(`content-gen: ${pool.length} problems (${totals.words} stories), ${items.length} items, ${Object.keys(examplesPool).length * 3} generated examples, ${dropped.length} candidates dropped (${impossibleCount} for a negative length, time or count), ${none.length} skills with nothing; moves: ${Object.keys(byMove).join(', ')}`);
 report.forEach((r) => { if (r.total && (r.total < 9 || r.words < WORDS || r.levels.some((k) => k < PER_LEVEL) || r.items < ITEMS || (r.examples || 0) < EXAMPLES)) console.log('  short: ' + r.id + ' levels ' + r.levels.join('/') + ' words ' + r.words + ' items ' + r.items + ' examples ' + (r.examples || 0)); });

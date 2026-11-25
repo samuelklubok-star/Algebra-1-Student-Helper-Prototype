@@ -390,7 +390,7 @@ add({ id: 'w4-linquad', part: 3, skills: ['sys-linquad-solve', 'quad-factor-rear
   if (b === 0 || p + q === 0) return null;
   const f = quad(1, b, c), g = lin(m, 'x', k), std = quad(1, -(p + q), p * q) + ' = 0', f1 = fac('x', p) + fac('x', q) + ' = 0', f2 = fac('x', q) + fac('x', p) + ' = 0';
   return cr({ text: 'Solve ' + f + ' = ' + g,
-    story: 'The graphs of y = ' + f + ' and y = ' + g + ' cross at two points. Find the x-values of those points. Use algebra and show each step.', storyEs: 'Las gráficas de y = ' + f + ' y y = ' + g + ' se cruzan en dos puntos. Halla los valores de x de esos puntos. Usa álgebra y muestra cada paso.',
+    story: 'The graphs of y = ' + f + ' and y = ' + g + ' cross at two points. Find the x-values of those points. Use algebra and show each step.', storyEs: 'La gráfica de y = ' + f + ' y la de y = ' + g + ' se cruzan en dos puntos. Halla los valores de x de esos puntos. Usa álgebra y muestra cada paso.',
     solution: [f + ' = ' + g, std, f1, xs(p, q)],
     rubric: { steps: [{ id: 'standard-form', credits: 1, needs: [std] }, { id: 'factored', credits: 2, needs: [[f1, f2]] }] },
     slips: [
@@ -615,9 +615,8 @@ add({ id: 'w6-two-plans', part: 4, skills: ['linf-graph-slope-intercept', 'sys-g
 } });
 
 const TWO_LIMITS = [
-  { en: (N, T, a, b, C) => N + ' works x hours walking dogs at $' + a + ' an hour and y hours tutoring at $' + b + ' an hour. ' + N + ' can work at most ' + T + ' hours and wants to earn at least $' + C + '.', es: (N, T, a, b, C) => N + ' trabaja x horas paseando perros a $' + a + ' por hora y y horas dando tutorías a $' + b + ' por hora. ' + N + ' puede trabajar como máximo ' + T + ' horas y quiere ganar al menos $' + C + '.' },
-  { en: (N, T, a, b, C) => 'In a card game, each red card is worth ' + a + ' point' + (a === 1 ? '' : 's') + ' and each blue card is worth ' + b + ' points. ' + N + ' holds x red cards and y blue cards: at most ' + T + ' cards, and at least ' + C + ' points.', es: (N, T, a, b, C) => 'En un juego de cartas, cada carta roja vale ' + a + ' punto' + (a === 1 ? '' : 's') + ' y cada carta azul vale ' + b + ' puntos. ' + N + ' tiene x cartas rojas y y cartas azules: como máximo ' + T + ' cartas, y al menos ' + C + ' puntos.' },
-  { en: (N, T, a, b, C) => 'A stand sells x cups of tea for $' + a + ' each and y cups of cocoa for $' + b + ' each. It has at most ' + T + ' cups to sell and needs to take in at least $' + C + '.', es: (N, T, a, b, C) => 'Un puesto vende x tazas de té a $' + a + ' cada una y y tazas de chocolate a $' + b + ' cada una. Tiene como máximo ' + T + ' tazas para vender y necesita juntar al menos $' + C + '.' }
+  { en: (N, T, a, b, C) => 'In a card game, each red card is worth ' + a + ' point' + (a === 1 ? '' : 's') + ' and each blue card is worth ' + b + ' points. ' + N + ' holds x red cards and y blue cards: at most ' + T + ' cards, and at least ' + C + ' points.', es: (N, T, a, b, C) => 'En un juego de cartas, cada carta roja vale ' + a + ' punto' + (a === 1 ? '' : 's') + ' y cada carta azul vale ' + b + ' puntos. ' + N + ' tiene x cartas rojas, junto con y cartas azules: como máximo ' + T + ' cartas, y al menos ' + C + ' puntos.' },
+  { en: (N, T, a, b, C) => 'A stand sells x cups of tea for $' + a + ' each and y cups of cocoa for $' + b + ' each. It has at most ' + T + ' cups to sell and needs to take in at least $' + C + '.', es: (N, T, a, b, C) => 'Un puesto vende x tazas de té a $' + a + ' cada una, junto con y tazas de chocolate a $' + b + ' cada una. Tiene como máximo ' + T + ' tazas para vender y necesita juntar al menos $' + C + '.' }
 ];
 add({ id: 'w6-two-limits', part: 4, skills: ['sys-ineq-system-graph', 'sys-create-ineq'], count: 4, make(r) {
   const S = pick(r, TWO_LIMITS), N = pick(r, NAMES), [T, a, b, C] = pick(r, [[10, 3, 5, 30], [9, 2, 3, 12], [8, 1, 2, 8], [10, 2, 5, 20], [8, 3, 4, 12], [9, 1, 3, 9], [10, 1, 2, 10], [9, 2, 4, 16]]);
@@ -631,7 +630,7 @@ add({ id: 'w6-two-limits', part: 4, skills: ['sys-ineq-system-graph', 'sys-creat
   const EA = [i1, 'y + x ≤ ' + T, 'y ≤ ' + M + 'x + ' + T, 'y ≤ ' + T + ' ' + M + ' x'], EB = [i2, b + 'y + ' + (a === 1 ? '' : a) + 'x ≥ ' + C, 'y ≥ ' + y2], pA = { problem: 'Graph ' + i1 + '.' }, pB = { problem: 'Graph ' + i2 + '.' };
   return cr({ text: 'Graph the system ' + i1 + ' and ' + i2 + '.', story: S.en(N, T, a, b, C), storyEs: S.es(N, T, a, b, C),
     tasks: ['Write a system of inequalities for the story.', 'Graph the system on the grid.', 'State one pair of numbers x and y that works.', 'Tell how you know your pair works.'],
-    tasksEs: ['Escribe un sistema de desigualdades para la historia.', 'Grafica el sistema en la cuadrícula.', 'Di un par de números x y y que funcione.', 'Di cómo sabes que tu par funciona.'],
+    tasksEs: ['Escribe un sistema de desigualdades para la historia.', 'Grafica el sistema en la cuadrícula.', 'Di un par (x, y) que funcione.', 'Di cómo sabes que tu par funciona.'],
     solution: [i1, i2, g1, g2, mine], teacherChecks: [{ id: 'justification', credits: 1 }],
     rubric: { full: [EA, EB, pA, pB, anyPoint],
       // (the graph-only steps, for graphs with no inequality written, are our reading: see sixRubric)

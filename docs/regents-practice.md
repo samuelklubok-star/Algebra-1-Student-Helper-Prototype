@@ -121,7 +121,9 @@ Two limits, said plainly to the student:
   what the answer means, such as "8 crates") on the sheet under finished work, the finished work is scored by itself
   and the extra line is left for the teacher; it is never counted as a slip. That holds for any line typed under
   the finished work, a mistaken conclusion included (c ≥ 8 for c ≤ 8.5): the app does not judge it. The sheet may
-  still mark that line "take another look", because that is the engine's verdict on the line.
+  still mark that line "take another look", because that is the engine's verdict on the line. When the engine cannot
+  read that line as math (a sentence), the words under it say "This line is for your teacher to read." in place of
+  "I can't read line n … Then check again", and the teacher's line says to write it on paper.
 
 What the app cannot see at all: whether a required method was used ("algebraically", "graphically": the General Rules
 give half credit for another method), and whether the work is laid out so a rater can follow it.
@@ -398,7 +400,7 @@ What each kind of question is:
 - **Multiple choice.** Four choices. 114 of the 118 Algebra I skills have at least three (the other four are listed
   below with the reason). Each of the 1,110 other choices is the answer a real common mistake leads to, and it was kept
   only when the engine flagged it and named that very mistake; a question with fewer than three such choices was thrown
-  away (23 were). There are two kinds, and they are not equally strong:
+  away (32 were). There are two kinds, and they are not equally strong:
   - *A problem the engine works itself* (196 questions, 588 other choices: "What is the solution to 3x + 7 = 25?").
     The engine's own detectors look at the line of work behind each choice and name the mistake. The template only
     proposes; a choice the engine names another way is dropped.

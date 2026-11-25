@@ -27,6 +27,7 @@ const EXP = require('../data/examples-pool.json');
 // every example: the hand-written ones, then the generated ones (part 2) for the skills they do not cover
 const EX = { skills: Object.assign({}, EXP.skills, EXH.skills), dropped: EXH.dropped.concat(EXP.dropped.filter((d) => !EXH.skills[d.skill] && !EXP.skills[d.skill] && !EXH.dropped.some((h) => h.skill === d.skill))) };   // a skill both files drop is listed once, as src/examples.js lists it
 const MOVES = require('../data/moves.json');
+const ST = require('../src/steps.js');
 const SKILLS = require('../data/skills.json');
 const math = require('mathjs');
 
@@ -85,6 +86,18 @@ Object.keys(EX.skills).forEach((skill) => {
     ok(ex.steps.length >= 1 && ex.steps.every((st) => st.line && moveIds.has(st.move) && st.why && st.whyEs), `${where}: every step has a line, a move from data/moves.json and a why in both languages`);
     ex.steps.forEach((st) => ok(twoSentences(st.why) && twoSentences(st.whyEs) && !banned(st.why) && !banned(st.whyEs), `${where}: why "${st.why}" / "${st.whyEs}": at most two sentences, no banned words`));
     if (ex.story) { stories++; ok(!!ex.storyEs && twoSentences(ex.story) && twoSentences(ex.storyEs), `${where}: the story in both languages, short`); }
+    // no line only writes the line before again, and where the engine is sure which move a step made, the step's label
+    // is that move (review 4b-11)
+    ex.steps.forEach((st, i) => { if (i) ok(norm(st.line) !== norm(ex.steps[i - 1].line), `${where}: step ${i + 1} ("${st.line}") is not the line before written again`); });
+    {
+      let PP = null;
+      try { PP = S.analyzeProblem(ex.problem); } catch (e) { PP = null; }
+      if (PP && PP.ok) ex.steps.forEach((st, i) => {
+        let m = null;
+        try { m = ST.moveTaken(PP, i ? ex.steps[i - 1].line : null, st.line, { word: !!ex.story }); } catch (e) { m = null; }
+        if (m && m.sure) ok(m.moves.indexOf(st.move) >= 0, `${where}: step ${i + 1} ("${st.line}") is labeled ${st.move}, the engine is sure it is ${m.moves.join(' or ')}`);
+      });
+    }
     if (ex.pool) generated++;
     ok(!bankTexts.has(norm(body(ex.problem))), `${where}: not a practice problem of the bank`);
     if (ex.check === 'second') {

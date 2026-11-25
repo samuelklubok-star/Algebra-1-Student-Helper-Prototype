@@ -7,7 +7,7 @@
 'use strict';
 const H = require('./content-templates.js').helpers;
 const H2 = require('./content-templates-part2.js').helpers;
-const { M, n, ri, pick, nz, fr, tm, lin, story, plural } = H;
+const { M, n, ri, pick, nz, fr, tm, lin, story, plural, seq, cash, aAn } = H;
 // "at 1 minute" / "at 5 minutes", and in Spanish "al minuto 1" / "a los 5 minutos"
 const atMinutes = (k) => `at ${k} ${plural(k, 'minute', 'minutes')}`;
 const atMinutesEs = (k) => (k === 1 ? 'al minuto 1' : `a los ${k} minutos`);
@@ -66,7 +66,7 @@ T['sys-elimination'] = [
   } },
   { name: 'subtract to cancel x', level: 2, topic: 'system', moves: ['add-equations', 'undo-mult-div', 'substitute'], steps: ['add-equations', 'undo-mult-div', 'substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const a = ri(r, 2, 5), b = ri(r, 1, 4), d = ri(r, b + 1, 7), x0 = ri(r, 1, 5), y0 = ri(r, 1, 5), e = a * x0 + b * y0, f = a * x0 + d * y0;
-    return { text: sys(eqn(a, b, e), eqn(a, d, f)), solution: [`${tm(d - b, 'y')} = ${f - e}`, `y = ${y0}`, `${a}x + ${b}(${y0}) = ${e}`, `${a}x = ${e - b * y0}`, `x = ${x0}`], sample: [`${tm(d - b, 'y')} = ${f - e}`, `y = ${y0}`, `${a}x + ${b}(${y0}) = ${e}`, `${a}x = ${e + b * y0}`], mistake: 'move-term-sign' };
+    return { text: sys(eqn(a, b, e), eqn(a, d, f)), solution: seq([`${tm(d - b, 'y')} = ${f - e}`, `y = ${y0}`, `${a}x + ${b}(${y0}) = ${e}`, `${a}x = ${e - b * y0}`, `x = ${x0}`]), sample: seq([`${tm(d - b, 'y')} = ${f - e}`, `y = ${y0}`, `${a}x + ${b}(${y0}) = ${e}`, `${a}x = ${e + b * y0}`]), mistake: 'move-term-sign' };
   } },
   { name: 'multiply one equation', level: 2, topic: 'system', moves: ['undo-mult-div', 'add-equations', 'substitute'], steps: ['undo-mult-div', 'add-equations', 'undo-mult-div', 'substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const a = ri(r, 1, 3), b = ri(r, 1, 3), k = pick(r, [2, 3]), c = ri(r, 1, 4), x0 = ri(r, 1, 5), y0 = ri(r, 1, 5), e = a * x0 + b * y0, f = c * x0 - k * b * y0; if (c + k * a === 0) return null;
@@ -82,17 +82,17 @@ T['sys-elimination'] = [
   } },
   { name: 'pens and pencils', level: 1, topic: 'word', word: true, moves: ['add-equations', 'undo-mult-div', 'substitute'], steps: ['add-equations', 'undo-mult-div', 'substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const p0 = ri(r, 1, 6), q0 = ri(r, 1, 6), a = ri(r, 2, 4), b = ri(r, 1, 3), e = a * p0 + b * q0, f = a * p0 - b * q0; if (f <= 0) return null;
-    return Object.assign(story('Pens and pencils', 'Bolígrafos y lápices', `${a} pens and ${b} pencils cost $${e}; ${a} pens cost $${f} more than ${b} pencils. Let p be a pen's price and q a pencil's. Find both.`, `${a} bolígrafos y ${b} lápices cuestan $${e}; ${a} bolígrafos cuestan $${f} más que ${b} lápices. Sea p el precio de un bolígrafo y q el de un lápiz. Halla los dos.`, sys(`${a}p + ${b}q = ${e}`, `${a}p ${M} ${b}q = ${f}`)),
+    return Object.assign(story('Pens and pencils', 'Bolígrafos y lápices', `${a} pens and ${b} ${plural(b, 'pencil', 'pencils')} cost $${e}; ${a} pens cost $${f} more than ${b} ${plural(b, 'pencil', 'pencils')}. Let p be a pen's price and q a pencil's. Find both.`, `${a} bolígrafos y ${b} ${plural(b, 'lápiz', 'lápices')} cuestan $${e}; ${a} bolígrafos cuestan $${f} más que ${b} ${plural(b, 'lápiz', 'lápices')}. Sea p el precio de un bolígrafo y q el de un lápiz. Halla los dos.`, sys(`${a}p + ${b}q = ${e}`, `${a}p ${M} ${b}q = ${f}`)),
       { solution: [`${2 * a}p = ${e + f}`, `p = ${p0}`, `${a}(${p0}) + ${b}q = ${e}`, `${b}q = ${e - a * p0}`, `q = ${q0}`], sample: [`${2 * a}p = ${e - f}`], mistake: 'sign-slip' });
   } },
   { name: 'two kinds of fruit', level: 2, topic: 'word', word: true, moves: ['add-equations', 'undo-mult-div', 'substitute'], steps: ['add-equations', 'undo-mult-div', 'substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const a0 = ri(r, 1, 6), b0 = ri(r, 1, 6), k1 = ri(r, 2, 4), k2 = ri(r, 1, 3), k3 = ri(r, k2 + 1, 6), e = k1 * a0 + k2 * b0, f = k1 * a0 + k3 * b0;
     return Object.assign(story('Apples and bananas', 'Manzanas y plátanos', `${k1} apples and ${k2} bananas cost $${e}; ${k1} apples and ${k3} bananas cost $${f}. Let a be an apple's price and b a banana's. Find both.`, `${k1} manzanas y ${k2} plátanos cuestan $${e}; ${k1} manzanas y ${k3} plátanos cuestan $${f}. Sea a el precio de una manzana y b el de un plátano. Halla los dos.`, sys(`${k1}a + ${k2}b = ${e}`, `${k1}a + ${k3}b = ${f}`)),
-      { solution: [`${tm(k3 - k2, 'b')} = ${f - e}`, `b = ${b0}`, `${k1}a + ${k2}(${b0}) = ${e}`, `${k1}a = ${e - k2 * b0}`, `a = ${a0}`], sample: [`${tm(k3 - k2, 'b')} = ${f - e}`, `b = ${b0}`, `${k1}a + ${k2}(${b0}) = ${e}`, `${k1}a = ${e + k2 * b0}`], mistake: 'move-term-sign' });
+      { solution: seq([`${tm(k3 - k2, 'b')} = ${f - e}`, `b = ${b0}`, `${k1}a + ${k2}(${b0}) = ${e}`, `${k1}a = ${e - k2 * b0}`, `a = ${a0}`]), sample: seq([`${tm(k3 - k2, 'b')} = ${f - e}`, `b = ${b0}`, `${k1}a + ${k2}(${b0}) = ${e}`, `${k1}a = ${e + k2 * b0}`]), mistake: 'move-term-sign' });
   } },
   { name: 'coins', level: 3, topic: 'word', word: true, moves: ['undo-mult-div', 'add-equations', 'substitute'], steps: ['undo-mult-div', 'add-equations', 'undo-mult-div', 'substitute', 'undo-add-sub'], make(r) {
     const d0 = ri(r, 2, 9), q0 = ri(r, 1, 8), N = d0 + q0, V = 10 * d0 + 25 * q0;
-    return Object.assign(story('Dimes and quarters', 'Monedas de 10 y de 25', `A jar has ${N} coins, dimes and quarters, worth ${V} cents. Let d be the dimes and q the quarters. Find both.`, `Un frasco tiene ${N} monedas, de 10 y de 25 centavos, que valen ${V} centavos. Sea d las de 10 y q las de 25. Halla las dos.`, sys(`d + q = ${N}`, `10d + 25q = ${V}`)),
+    return Object.assign(story('Dimes and quarters', 'Monedas de 10 y de 25', `A jar has ${N} coins, dimes and quarters, worth ${V} cents. Let d be the dimes and q the quarters. Find both.`, `Un frasco tiene ${N} monedas, de 10 y de 25 centavos, que valen ${V} centavos. Sea d el número de monedas de 10 y q el de monedas de 25. Halla las dos.`, sys(`d + q = ${N}`, `10d + 25q = ${V}`)),
       { solution: [`10d + 10q = ${10 * N}`, `15q = ${V - 10 * N}`, `q = ${q0}`, `d + ${q0} = ${N}`, `d = ${d0}`], sample: [`10d + q = ${10 * N}`], mistake: 'distribute-partial' });
   } }
 ];
@@ -120,7 +120,7 @@ T['sys-number-of-solutions'] = [
   } },
   { name: 'two runners', level: 1, topic: 'word', word: true, moves: ['substitute', 'classify'], steps: ['substitute', 'undo-add-sub', 'classify'], make(r) {
     const a = ri(r, 2, 6), b = ri(r, 1, 5), c = ri(r, b + 1, 12);
-    return Object.assign(story('Two runners', 'Dos corredores', `Two runners go ${a} meters a second. One starts ${b} meters ahead of the line, the other ${c} meters ahead: d = ${lin(a, b, 't')} and d = ${lin(a, c, 't')}. When are they at the same distance d?`, `Dos corredores van a ${a} metros por segundo. Uno empieza ${b} metros adelante de la línea, el otro ${c} metros: d = ${lin(a, b, 't')} y d = ${lin(a, c, 't')}. ¿Cuándo están a la misma distancia d?`, sys(`d = ${lin(a, b, 't')}`, `d = ${lin(a, c, 't')}`)),
+    return Object.assign(story('Two runners', 'Dos corredores', `Two runners go ${a} meters a second. One starts ${b} ${plural(b, 'meter', 'meters')} ahead of the line, the other ${c} meters ahead: d = ${lin(a, b, 't')} and d = ${lin(a, c, 't')}. When are they at the same distance d?`, `Dos corredores van a ${a} metros por segundo. Uno empieza ${b} ${plural(b, 'metro', 'metros')} adelante de la línea, el otro ${c} metros: d = ${lin(a, b, 't')} y d = ${lin(a, c, 't')}. ¿Cuándo están a la misma distancia d?`, sys(`d = ${lin(a, b, 't')}`, `d = ${lin(a, c, 't')}`)),
       { solution: [`${lin(a, b, 't')} = ${lin(a, c, 't')}`, `${b} = ${c}`, 'no solution'], sample: [`${lin(a, b, 't')} = ${lin(a, c, 't')}`, `${b} = ${c}`, 'infinitely many solutions'], mistake: 'special-case-mixup' });
   } },
   { name: 'same plan twice', level: 2, topic: 'word', word: true, moves: ['substitute', 'distribute', 'classify'], steps: ['substitute', 'distribute', 'combine-like-terms', 'classify'], make(r) {
@@ -137,14 +137,14 @@ T['sys-number-of-solutions'] = [
 ];
 
 T['sys-create'] = [
-  { name: 'tickets', level: 1, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'write-equation', 'undo-add-sub', 'substitute', 'distribute', 'undo-mult-div', 'substitute'], make(r) {
+  { name: 'tickets', level: 1, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'write-equation', 'undo-add-sub', 'substitute', 'distribute', 'undo-add-sub', 'undo-mult-div', 'substitute'], make(r) {
     const a0 = ri(r, 2, 9), c0 = ri(r, 2, 9), pa = ri(r, 6, 12), pc = ri(r, 2, pa - 2), N = a0 + c0, Tt = pa * a0 + pc * c0; if (a0 === c0) return null;
-    return Object.assign(story('Writing a ticket system', 'Escribir un sistema de boletos', `${N} tickets sold for $${Tt}. Adults paid $${pa} each and children $${pc} each. Let a be the adult tickets and c the child tickets. Write two equations and solve them.`, `Se vendieron ${N} boletos por $${Tt}. Los adultos pagaron $${pa} cada uno y los niños $${pc}. Sea a los boletos de adulto y c los de niño. Escribe dos ecuaciones y resuélvelas.`, sys(`a + c = ${N}`, `${pa}a + ${pc}c = ${Tt}`)),
-      { solution: [`a + c = ${N}`, `${pa}a + ${pc}c = ${Tt}`, `a = ${N} ${M} c`, `${pa}(${N} ${M} c) + ${pc}c = ${Tt}`, `${pa * N} ${M} ${pa - pc}c = ${Tt}`, `c = ${c0}`, `a = ${a0}`], sample: [`a + c = ${N}`, `${pc}a + ${pa}c = ${Tt}`], mistake: 'setup-wrong-operation' });
+    return Object.assign(story('Writing a ticket system', 'Escribir un sistema de boletos', `${N} tickets sold for $${Tt}. Adults paid $${pa} each and children $${pc} each. Let a be the adult tickets and c the child tickets. Write two equations and solve them.`, `Se vendieron ${N} boletos por $${Tt}. Los adultos pagaron $${pa} cada uno y los niños $${pc}. Sea a el número de boletos de adulto y c el de niño. Escribe dos ecuaciones y resuélvelas.`, sys(`a + c = ${N}`, `${pa}a + ${pc}c = ${Tt}`)),
+      { solution: [`a + c = ${N}`, `${pa}a + ${pc}c = ${Tt}`, `a = ${N} ${M} c`, `${pa}(${N} ${M} c) + ${pc}c = ${Tt}`, `${pa * N} ${M} ${pa - pc}c = ${Tt}`, `${n(pc - pa)}c = ${n(Tt - pa * N)}`, `c = ${c0}`, `a = ${a0}`], sample: [`a + c = ${N}`, `${pc}a + ${pa}c = ${Tt}`], mistake: 'setup-wrong-operation' });
   } },
   { name: 'sum and difference', level: 1, topic: 'word', word: true, moves: ['write-equation', 'add-equations', 'undo-mult-div', 'substitute'], steps: ['write-equation', 'write-equation', 'add-equations', 'undo-mult-div', 'substitute'], make(r) {
     const y0 = ri(r, 1, 9), x0 = y0 + ri(r, 1, 9), s = x0 + y0, d = x0 - y0;
-    return Object.assign(story('Sum and difference', 'Suma y diferencia', `Two numbers x and y add to ${s}, and x minus y is ${d}. Write two equations and find both numbers.`, `Dos números x y y suman ${s}, y x menos y es ${d}. Escribe dos ecuaciones y halla los dos números.`, sys(`x + y = ${s}`, `x ${M} y = ${d}`)),
+    return Object.assign(story('Sum and difference', 'Suma y diferencia', `Two numbers x and y add to ${s}, and x minus y is ${d}. Write two equations and find both numbers.`, `Dos números x e y suman ${s}, y x menos y es ${d}. Escribe dos ecuaciones y halla los dos números.`, sys(`x + y = ${s}`, `x ${M} y = ${d}`)),
       { solution: [`x + y = ${s}`, `x ${M} y = ${d}`, `2x = ${s + d}`, `x = ${x0}`, `y = ${y0}`], sample: [`x + y = ${s}`, `y ${M} x = ${d}`], mistake: 'setup-wrong-operation' });
   } },
   { name: 'perimeter', level: 2, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'write-equation', 'substitute', 'distribute', 'undo-add-sub', 'undo-mult-div', 'substitute'], make(r) {
@@ -154,18 +154,18 @@ T['sys-create'] = [
   } },
   { name: 'coins', level: 2, topic: 'word', word: true, moves: ['write-equation', 'add-equations', 'undo-mult-div', 'substitute'], steps: ['write-equation', 'write-equation', 'undo-mult-div', 'add-equations', 'undo-mult-div', 'substitute'], make(r) {
     const n0 = ri(r, 2, 9), d0 = ri(r, 2, 9), N = n0 + d0, V = 5 * n0 + 10 * d0; if (n0 === d0) return null;
-    return Object.assign(story('Nickels and dimes', 'Monedas de 5 y de 10', `${N} coins, nickels and dimes, are worth ${V} cents. Let n be the nickels and d the dimes. Write two equations and solve them.`, `${N} monedas, de 5 y de 10 centavos, valen ${V} centavos. Sea n las de 5 y d las de 10. Escribe dos ecuaciones y resuélvelas.`, sys(`n + d = ${N}`, `5n + 10d = ${V}`)),
+    return Object.assign(story('Nickels and dimes', 'Monedas de 5 y de 10', `${N} coins, nickels and dimes, are worth ${V} cents. Let n be the nickels and d the dimes. Write two equations and solve them.`, `${N} monedas, de 5 y de 10 centavos, valen ${V} centavos. Sea n el número de monedas de 5 y d el de monedas de 10. Escribe dos ecuaciones y resuélvelas.`, sys(`n + d = ${N}`, `5n + 10d = ${V}`)),
       { solution: [`n + d = ${N}`, `5n + 10d = ${V}`, `5n + 5d = ${5 * N}`, `5d = ${V - 5 * N}`, `d = ${d0}`, `n = ${n0}`], sample: [`n + d = ${N}`, `10n + 5d = ${V}`], mistake: 'setup-wrong-operation' });
   } },
-  { name: 'two jobs', level: 3, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'write-equation', 'undo-add-sub', 'substitute', 'distribute', 'undo-mult-div', 'substitute'], make(r) {
+  { name: 'two jobs', level: 3, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'write-equation', 'undo-add-sub', 'substitute', 'distribute', 'undo-add-sub', 'undo-mult-div', 'substitute'], make(r) {
     const h1 = ri(r, 2, 8), h2 = ri(r, 2, 8), p1 = ri(r, 9, 15), p2 = ri(r, 10, 16), Hh = h1 + h2, E = p1 * h1 + p2 * h2; if (p1 === p2) return null;
-    return Object.assign(story('Two jobs', 'Dos trabajos', `Lee worked ${Hh} hours in a week, some at $${p1} an hour and the rest at $${p2} an hour, and earned $${E}. Let a be the hours at $${p1} and b the hours at $${p2}. Write two equations and solve them.`, `Lee trabajó ${Hh} horas en una semana, unas a $${p1} la hora y el resto a $${p2} la hora, y ganó $${E}. Sea a las horas a $${p1} y b las horas a $${p2}. Escribe dos ecuaciones y resuélvelas.`, sys(`a + b = ${Hh}`, `${p1}a + ${p2}b = ${E}`)),
-      { solution: [`a + b = ${Hh}`, `${p1}a + ${p2}b = ${E}`, `a = ${Hh} ${M} b`, `${p1}(${Hh} ${M} b) + ${p2}b = ${E}`, `${p1 * Hh} + ${p2 - p1}b = ${E}`.replace('+ −', M + ' '), `b = ${h2}`, `a = ${h1}`], sample: [`a + b = ${Hh}`, `${p1}a + ${p2}b = ${Hh}`], mistake: 'setup-wrong-operation' });
+    return Object.assign(story('Two jobs', 'Dos trabajos', `Lee worked ${Hh} hours in a week, some at $${p1} an hour and the rest at $${p2} an hour, and earned $${E}. Let a be the hours at $${p1} and b the hours at $${p2}. Write two equations and solve them.`, `Lee trabajó ${Hh} horas en una semana, unas a $${p1} la hora y el resto a $${p2} la hora, y ganó $${E}. Sea a el número de horas a $${p1} y b el número de horas a $${p2}. Escribe dos ecuaciones y resuélvelas.`, sys(`a + b = ${Hh}`, `${p1}a + ${p2}b = ${E}`)),
+      { solution: [`a + b = ${Hh}`, `${p1}a + ${p2}b = ${E}`, `a = ${Hh} ${M} b`, `${p1}(${Hh} ${M} b) + ${p2}b = ${E}`, `${p1 * Hh} + ${tm(p2 - p1, 'b')} = ${E}`.replace('+ −', M + ' '), `${tm(p2 - p1, 'b')} = ${n(E - p1 * Hh)}`, `b = ${h2}`, `a = ${h1}`], sample: [`a + b = ${Hh}`, `${p1}a + ${p2}b = ${Hh}`], mistake: 'setup-wrong-operation' });
   } },
-  { name: 'mixing prices', level: 3, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'write-equation', 'undo-add-sub', 'substitute', 'distribute', 'undo-mult-div', 'substitute'], make(r) {
+  { name: 'mixing prices', level: 3, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'write-equation', 'undo-add-sub', 'substitute', 'distribute', 'undo-add-sub', 'undo-mult-div', 'substitute'], make(r) {
     const x0 = ri(r, 2, 8), y0 = ri(r, 2, 8), p = ri(r, 3, 6), q = ri(r, 7, 10), W = x0 + y0, C = p * x0 + q * y0; if (x0 === y0) return null;
-    return Object.assign(story('Mixing two nut kinds', 'Mezclar dos tipos de nueces', `A ${W}-pound mix of peanuts at $${p} a pound and cashews at $${q} a pound costs $${C}. Let x be the pounds of peanuts and y the pounds of cashews. Write two equations and solve them.`, `Una mezcla de ${W} libras de cacahuates a $${p} la libra y nueces de la India a $${q} la libra cuesta $${C}. Sea x las libras de cacahuates y y las de nueces de la India. Escribe dos ecuaciones y resuélvelas.`, sys(`x + y = ${W}`, `${p}x + ${q}y = ${C}`)),
-      { solution: [`x + y = ${W}`, `${p}x + ${q}y = ${C}`, `x = ${W} ${M} y`, `${p}(${W} ${M} y) + ${q}y = ${C}`, `${p * W} + ${q - p}y = ${C}`, `y = ${y0}`, `x = ${x0}`], sample: [`x + y = ${W}`, `${q}x + ${p}y = ${C}`], mistake: 'setup-wrong-operation' });
+    return Object.assign(story('Mixing two nut kinds', 'Mezclar dos tipos de nueces', `${aAn(W, true)} ${W}-pound mix of peanuts at $${p} a pound and cashews at $${q} a pound costs $${C}. Let x be the pounds of peanuts and y the pounds of cashews. Write two equations and solve them.`, `Una mezcla de ${W} libras de cacahuates a $${p} la libra y nueces de la India a $${q} la libra cuesta $${C}. Sea x el número de libras de cacahuates y y el de nueces de la India. Escribe dos ecuaciones y resuélvelas.`, sys(`x + y = ${W}`, `${p}x + ${q}y = ${C}`)),
+      { solution: [`x + y = ${W}`, `${p}x + ${q}y = ${C}`, `x = ${W} ${M} y`, `${p}(${W} ${M} y) + ${q}y = ${C}`, `${p * W} + ${tm(q - p, 'y')} = ${C}`, `${tm(q - p, 'y')} = ${C - p * W}`, `y = ${y0}`, `x = ${x0}`], sample: [`x + y = ${W}`, `${q}x + ${p}y = ${C}`], mistake: 'setup-wrong-operation' });
   } }
 ];
 
@@ -263,6 +263,8 @@ T['exp-evaluate'] = [
   } }
 ];
 
+// the Spanish plural of a unit: "mes" is "meses", the others add an s (hora, día, año, semana)
+const pluralEs = (u) => (/[aeiouáéíóú]$/.test(u) ? u + 's' : u + 'es');
 const EXPW = [[100, 2, 5, 'h', 'doubles', 'se duplica', 'hour', 'hora'], [5, 3, 4, 'd', 'triples', 'se triplica', 'day', 'día'], [640, 0.5, 3, 't', 'halves', 'se reduce a la mitad', 'year', 'año'], [2000, 1.1, 2, 't', 'grows by 10%', 'crece un 10%', 'year', 'año'], [50, 2, 4, 'w', 'doubles', 'se duplica', 'week', 'semana'], [20, 3, 3, 'd', 'triples', 'se triplica', 'day', 'día'], [1000, 0.5, 4, 'h', 'halves', 'se reduce a la mitad', 'hour', 'hora'], [400, 1.5, 2, 't', 'grows by 50%', 'crece un 50%', 'year', 'año'], [3, 4, 3, 'm', 'is multiplied by 4', 'se multiplica por 4', 'month', 'mes'], [800, 0.9, 2, 't', 'loses 10%', 'pierde un 10%', 'year', 'año']];
 const expEq = (A, b, v, V) => `${A}(${dec(b)})^${v} = ${dec(V)}`;
 // one of the exponential shapes with its starting amount scaled by 1 to 9 (the answer stays exact)
@@ -270,22 +272,22 @@ const expPick = (r, list) => { const e = pick(r, list).slice(), k = ri(r, 1, 9);
 T['exp-write-context'] = [
   { name: 'write and solve', level: 1, topic: 'word', word: true, moves: ['write-equation', 'undo-mult-div', 'power'], make(r) {
     const [A, b, t, v, verb, verbEs, unit, unitEs] = expPick(r, EXPW.filter((e) => e[1] >= 2)), V = A * Math.pow(b, t);
-    return Object.assign(story('Write the exponential equation', 'Escribe la ecuación exponencial', `A count starts at ${A} and ${verb} every ${unit}. Let ${v} be the number of ${unit}s. Write an equation for when the count is ${V}, and solve it.`, `Una cantidad empieza en ${A} y ${verbEs} cada ${unitEs}. Sea ${v} el número de ${unitEs}s. Escribe una ecuación para cuando la cantidad es ${V}, y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
+    return Object.assign(story('Write the exponential equation', 'Escribe la ecuación exponencial', `A count starts at ${A} and ${verb} every ${unit}. Let ${v} be the number of ${unit}s. Write an equation for when the count is ${V}, and solve it.`, `Una cantidad empieza en ${A} y ${verbEs} cada ${unitEs}. Sea ${v} el número de ${pluralEs(unitEs)}. Escribe una ecuación para cuando la cantidad es ${V}, y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
       { solution: [expEq(A, b, v, V), `${b}^${v} = ${V / A}`, `${v} = ${t}`], sample: [`${A} + ${b}${v} = ${V}`], mistake: 'add-vs-multiply' });
   } },
   { name: 'percent growth', level: 2, topic: 'word', word: true, moves: ['write-equation', 'percent-decimal', 'undo-mult-div'], make(r) {
     const [A, b, t, v, verb, verbEs, unit, unitEs] = expPick(r, EXPW.filter((e) => e[1] > 1 && e[1] < 2)), V = Math.round(A * Math.pow(b, t) * 100) / 100;
-    return Object.assign(story('Percent growth', 'Crecimiento en porcentaje', `A town starts at ${A} people and ${verb} every ${unit}. Let ${v} be the number of ${unit}s. Write an equation for when it reaches ${V}, and solve it.`, `Un pueblo empieza con ${A} personas y ${verbEs} cada ${unitEs}. Sea ${v} el número de ${unitEs}s. Escribe una ecuación para cuando llega a ${V}, y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
+    return Object.assign(story('Percent growth', 'Crecimiento en porcentaje', `A town starts at ${A} people and ${verb} every ${unit}. Let ${v} be the number of ${unit}s. Write an equation for when it reaches ${V}, and solve it.`, `Un pueblo empieza con ${A} personas y ${verbEs} cada ${unitEs}. Sea ${v} el número de ${pluralEs(unitEs)}. Escribe una ecuación para cuando llega a ${V}, y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
       { solution: [expEq(A, b, v, V), `${dec(b)}^${v} = ${dec(V / A)}`, `${v} = ${t}`], sample: [`${A}(${dec(b - 1)})^${v} = ${V}`], mistake: 'growth-factor-rate' });
   } },
   { name: 'decay', level: 3, topic: 'word', word: true, moves: ['write-equation', 'undo-mult-div', 'power'], make(r) {
     const [A, b, t, v, verb, verbEs, unit, unitEs] = expPick(r, EXPW.filter((e) => e[1] < 1)), V = A * Math.pow(b, t);
-    return Object.assign(story('Decay', 'Decrecimiento', `An amount starts at ${A} and ${verb} every ${unit}. Let ${v} be the number of ${unit}s. Write an equation for when it is ${dec(V)}, and solve it.`, `Una cantidad empieza en ${A} y ${verbEs} cada ${unitEs}. Sea ${v} el número de ${unitEs}s. Escribe una ecuación para cuando es ${dec(V)}, y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
+    return Object.assign(story('Decay', 'Decrecimiento', `An amount starts at ${A} and ${verb} every ${unit}. Let ${v} be the number of ${unit}s. Write an equation for when it is ${dec(V)}, and solve it.`, `Una cantidad empieza en ${A} y ${verbEs} cada ${unitEs}. Sea ${v} el número de ${pluralEs(unitEs)}. Escribe una ecuación para cuando es ${dec(V)}, y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
       { solution: [expEq(A, b, v, V), `${dec(b)}^${v} = ${dec(V / A)}`, `${v} = ${t}`], sample: [`${A} ${M} ${dec(A * (1 - b))}${v} = ${dec(V)}`], mistake: 'word-setup' });
   } },
   { name: 'start and factor swapped', level: 2, topic: 'word', word: true, moves: ['write-equation', 'undo-mult-div', 'power'], make(r) {
     const [A, b, t, v, verb, verbEs, unit, unitEs] = expPick(r, EXPW.filter((e) => e[1] >= 2 && e[0] !== e[1])), V = A * Math.pow(b, t);
-    return Object.assign(story('Start and factor', 'Inicio y factor', `A number of visitors starts at ${A} and ${verb} every ${unit}. Let ${v} be the number of ${unit}s. Write an equation for when there are ${V}, and solve it.`, `Un número de visitantes empieza en ${A} y ${verbEs} cada ${unitEs}. Sea ${v} el número de ${unitEs}s. Escribe una ecuación para cuando hay ${V}, y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
+    return Object.assign(story('Start and factor', 'Inicio y factor', `A number of visitors starts at ${A} and ${verb} every ${unit}. Let ${v} be the number of ${unit}s. Write an equation for when there are ${V}, and solve it.`, `Un número de visitantes empieza en ${A} y ${verbEs} cada ${unitEs}. Sea ${v} el número de ${pluralEs(unitEs)}. Escribe una ecuación para cuando hay ${V}, y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
       { solution: [expEq(A, b, v, V), `${b}^${v} = ${V / A}`, `${v} = ${t}`], sample: [`${b}(${A})^${v} = ${V}`], mistake: 'rate-start-swap' });
   } },
   { name: 'tripling', level: 1, topic: 'word', word: true, moves: ['write-equation', 'undo-mult-div', 'power'], make(r) {
@@ -303,17 +305,17 @@ T['exp-write-context'] = [
 T['exp-solve-table-graph'] = [
   { name: 'exact solve', level: 1, topic: 'word', word: true, moves: ['write-equation', 'undo-mult-div', 'power'], make(r) {
     const [A, b, t, v, verb, verbEs, unit, unitEs] = expPick(r, EXPW.filter((e) => e[1] >= 2)), V = A * Math.pow(b, t);
-    return Object.assign(story('When does it reach the goal', 'Cuándo llega a la meta', `A count is modeled by y = ${A}(${b})^${v}, where ${v} is the number of ${unit}s. After how many ${unit}s is the count ${V}? Write the equation and solve it.`, `Una cantidad sigue y = ${A}(${b})^${v}, donde ${v} es el número de ${unitEs}s. ¿Después de cuántos ${unitEs}s la cantidad es ${V}? Escribe la ecuación y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
+    return Object.assign(story('When does it reach the goal', 'Cuándo llega a la meta', `A count is modeled by y = ${A}(${b})^${v}, where ${v} is the number of ${unit}s. After how many ${unit}s is the count ${V}? Write the equation and solve it.`, `Una cantidad sigue y = ${A}(${b})^${v}, donde ${v} es el número de ${pluralEs(unitEs)}. ¿Después de cuántos ${pluralEs(unitEs)} la cantidad es ${V}? Escribe la ecuación y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
       { solution: [expEq(A, b, v, V), `${b}^${v} = ${V / A}`, `${v} = ${t}`], sample: [expEq(A, b, v, V), `${b}^${v} = ${V - A}`], mistake: 'word-setup' });
   } },
   { name: 'growth factor near 1', level: 2, topic: 'word', word: true, moves: ['write-equation', 'undo-mult-div', 'power'], make(r) {
     const [A, b, t, v, verb, verbEs, unit, unitEs] = expPick(r, EXPW.filter((e) => e[1] > 1 && e[1] < 2)), V = Math.round(A * Math.pow(b, t) * 100) / 100;
-    return Object.assign(story('Reaching a target', 'Alcanzar un objetivo', `A population is modeled by y = ${A}(${dec(b)})^${v}, where ${v} is the number of ${unit}s. When is it ${V}? Write the equation and solve it.`, `Una población sigue y = ${A}(${dec(b)})^${v}, donde ${v} es el número de ${unitEs}s. ¿Cuándo es ${V}? Escribe la ecuación y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
+    return Object.assign(story('Reaching a target', 'Alcanzar un objetivo', `A population is modeled by y = ${A}(${dec(b)})^${v}, where ${v} is the number of ${unit}s. When is it ${V}? Write the equation and solve it.`, `Una población sigue y = ${A}(${dec(b)})^${v}, donde ${v} es el número de ${pluralEs(unitEs)}. ¿Cuándo es ${V}? Escribe la ecuación y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
       { solution: [expEq(A, b, v, V), `${dec(b)}^${v} = ${dec(V / A)}`, `${v} = ${t}`], sample: [`${A}(${dec(b - 1)})^${v} = ${V}`], mistake: 'growth-factor-rate' });
   } },
   { name: 'decay to a level', level: 3, topic: 'word', word: true, moves: ['write-equation', 'undo-mult-div', 'power'], make(r) {
     const [A, b, t, v, verb, verbEs, unit, unitEs] = expPick(r, EXPW.filter((e) => e[1] < 1)), V = A * Math.pow(b, t);
-    return Object.assign(story('Down to a level', 'Bajar hasta un nivel', `An amount is modeled by y = ${A}(${dec(b)})^${v}, where ${v} is the number of ${unit}s. When is it ${dec(V)}? Write the equation and solve it.`, `Una cantidad sigue y = ${A}(${dec(b)})^${v}, donde ${v} es el número de ${unitEs}s. ¿Cuándo es ${dec(V)}? Escribe la ecuación y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
+    return Object.assign(story('Down to a level', 'Bajar hasta un nivel', `An amount is modeled by y = ${A}(${dec(b)})^${v}, where ${v} is the number of ${unit}s. When is it ${dec(V)}? Write the equation and solve it.`, `Una cantidad sigue y = ${A}(${dec(b)})^${v}, donde ${v} es el número de ${pluralEs(unitEs)}. ¿Cuándo es ${dec(V)}? Escribe la ecuación y resuélvela.`, `Solve ${expEq(A, b, v, V)}`),
       { solution: [expEq(A, b, v, V), `${dec(b)}^${v} = ${dec(V / A)}`, `${v} = ${t}`], sample: [expEq(A, b, v, V), `${dec(b)}^${v} = ${dec(A / V)}`], mistake: 'word-setup' });
   } },
   { name: 'doubling goal', level: 1, topic: 'word', word: true, moves: ['write-equation', 'undo-mult-div', 'power'], make(r) {
@@ -432,7 +434,7 @@ T['seq-arith-find-n'] = [
   { name: 'distribute first', level: 2, topic: 'word', word: true, moves: ['write-equation', 'distribute', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'distribute', 'combine-like-terms', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const a = ri(r, 2, 9), d = ri(r, 3, 8), k = ri(r, 5, 14), v = a + (k - 1) * d;
     return Object.assign(story('Term number by distributing', 'Número de término al distribuir', `The nth term of a sequence is ${a} + ${d}(n ${M} 1). Which term equals ${v}? Write an equation and solve for n.`, `El término n de una sucesión es ${a} + ${d}(n ${M} 1). ¿Qué término es igual a ${v}? Escribe una ecuación y despeja n.`, `Solve ${a} + ${d}(n ${M} 1) = ${v}`),
-      { solution: [`${a} + ${d}(n ${M} 1) = ${v}`, `${a} + ${d}n ${M} ${d} = ${v}`, `${d}n ${M} ${d - a} = ${v}`.replace(M + ' ' + M, '+ ').replace(/ − 0 /, ' '), `${d}n = ${v - a + d}`, `n = ${k}`], sample: [`${a} + ${d}(n ${M} 1) = ${v}`, `${a} + ${d}n ${M} 1 = ${v}`], mistake: 'distribute-partial' });
+      { solution: [`${a} + ${d}(n ${M} 1) = ${v}`, `${a} + ${d}n ${M} ${d} = ${v}`, `${d}n ${M} ${n(d - a)} = ${v}`.replace(M + ' ' + M, '+ ').replace(/ − 0 /, ' '), `${d}n = ${v - a + d}`, `n = ${k}`], sample: [`${a} + ${d}(n ${M} 1) = ${v}`, `${a} + ${d}n ${M} 1 = ${v}`], mistake: 'distribute-partial' });
   } },
   { name: 'going down', level: 3, topic: 'word', word: true, moves: ['write-equation', 'undo-add-sub', 'undo-mult-div'], steps: ['write-equation', 'undo-add-sub', 'undo-mult-div', 'undo-add-sub'], make(r) {
     const a = ri(r, 40, 90), d = -ri(r, 2, 6), k = ri(r, 5, 12), v = a + (k - 1) * d; if (v <= 0) return null;
@@ -509,7 +511,7 @@ T['linf-slope-points'] = [
   } },
   { name: 'cost per mile', level: 3, topic: 'word', word: true, moves: ['substitute', 'simplify-number'], make(r) {
     const x1 = ri(r, 2, 5), dx = pick(r, [2, 4, 5]), m = pick(r, [1.5, 2.5, 0.5]), y1 = ri(r, 5, 12), x2 = x1 + dx, y2 = y1 + m * dx;
-    return numStory('Cost per mile', 'Costo por milla', `A ride of ${x1} miles costs $${dec(y1)} and a ride of ${x2} miles costs $${dec(y2)}. Find the cost per mile: the change in cost over the change in miles.`, `Un viaje de ${x1} millas cuesta $${dec(y1)} y uno de ${x2} millas cuesta $${dec(y2)}. Halla el costo por milla: el cambio en costo entre el cambio en millas.`, `Simplify (${dec(y2)} ${M} ${dec(y1)})/(${x2} ${M} ${x1})`, [`${dec(y2 - y1)}/${dx}`, dec(m)], [`${dec(y2 - y1)}/${x2}`], 'arithmetic');
+    return numStory('Cost per mile', 'Costo por milla', `A ride of ${x1} miles costs $${cash(y1)} and a ride of ${x2} miles costs $${cash(y2)}. Find the cost per mile: the change in cost over the change in miles.`, `Un viaje de ${x1} millas cuesta $${cash(y1)} y uno de ${x2} millas cuesta $${cash(y2)}. Halla el costo por milla: el cambio en costo entre el cambio en millas.`, `Simplify (${dec(y2)} ${M} ${dec(y1)})/(${x2} ${M} ${x1})`, [`${dec(y2 - y1)}/${dx}`, dec(m)], [`${dec(y2 - y1)}/${x2}`], 'arithmetic');
   } }
 ];
 
@@ -570,32 +572,32 @@ T['linf-point-on-line'] = [
 T['linf-graph-intercepts'] = [
   { name: 'x-intercept', level: 1, topic: 'word', word: true, moves: ['substitute', 'undo-mult-div'], make(r) {
     const a = ri(r, 2, 5), b = ri(r, 2, 6), x0 = ri(r, 1, 6), c = a * x0;
-    return Object.assign(story('The x-intercept', 'La intersección con el eje x', `Find the x-intercept of ${a}x + ${b}y = ${c}: put y = 0 and solve for x.`, `Halla la intersección con el eje x de ${a}x + ${b}y = ${c}: pon y = 0 y despeja x.`, `Solve ${a}x + ${b}(0) = ${c}`),
+    return Object.assign(story('The x-intercept', 'El intercepto con el eje x', `Find the x-intercept of ${a}x + ${b}y = ${c}: put y = 0 and solve for x.`, `Halla el intercepto con el eje x de ${a}x + ${b}y = ${c}: pon y = 0 y despeja x.`, `Solve ${a}x + ${b}(0) = ${c}`),
       { solution: [`${a}x + ${b}(0) = ${c}`, `${a}x = ${c}`, `x = ${x0}`], sample: [`${a}x + ${b}(0) = ${c}`, `${a}x = ${c}`, `x = ${c - a}`], mistake: 'inverse-operation' });
   } },
   { name: 'y-intercept', level: 1, topic: 'word', word: true, moves: ['substitute', 'undo-mult-div'], make(r) {
     const a = ri(r, 2, 5), b = ri(r, 2, 6), y0 = ri(r, 1, 6), c = b * y0;
-    return Object.assign(story('The y-intercept', 'La intersección con el eje y', `Find the y-intercept of ${a}x + ${b}y = ${c}: put x = 0 and solve for y.`, `Halla la intersección con el eje y de ${a}x + ${b}y = ${c}: pon x = 0 y despeja y.`, `Solve ${a}(0) + ${b}y = ${c}`),
+    return Object.assign(story('The y-intercept', 'El intercepto con el eje y', `Find the y-intercept of ${a}x + ${b}y = ${c}: put x = 0 and solve for y.`, `Halla el intercepto con el eje y de ${a}x + ${b}y = ${c}: pon x = 0 y despeja y.`, `Solve ${a}(0) + ${b}y = ${c}`),
       { solution: [`${a}(0) + ${b}y = ${c}`, `${b}y = ${c}`, `y = ${y0}`], sample: [`${a}(0) + ${b}y = ${c}`, `${b}y = ${c}`, `y = ${c * b}`], mistake: 'inverse-operation' });
   } },
   { name: 'x-intercept with a minus', level: 2, topic: 'word', word: true, moves: ['substitute', 'undo-mult-div'], make(r) {
     const a = ri(r, 2, 5), b = ri(r, 2, 6), x0 = ri(r, 1, 6), c = a * x0;
-    return Object.assign(story('An intercept with a minus', 'Una intersección con un menos', `Find the x-intercept of ${a}x ${M} ${b}y = ${c}: put y = 0 and solve for x.`, `Halla la intersección con el eje x de ${a}x ${M} ${b}y = ${c}: pon y = 0 y despeja x.`, `Solve ${a}x ${M} ${b}(0) = ${c}`),
+    return Object.assign(story('An intercept with a minus', 'Un intercepto con un menos', `Find the x-intercept of ${a}x ${M} ${b}y = ${c}: put y = 0 and solve for x.`, `Halla el intercepto con el eje x de ${a}x ${M} ${b}y = ${c}: pon y = 0 y despeja x.`, `Solve ${a}x ${M} ${b}(0) = ${c}`),
       { solution: [`${a}x ${M} ${b}(0) = ${c}`, `${a}x = ${c}`, `x = ${x0}`], sample: [`${a}x ${M} ${b}(0) = ${c}`, `${a}x = ${c + b}`], mistake: 'arithmetic' });
   } },
   { name: 'y-intercept, negative', level: 2, topic: 'word', word: true, moves: ['substitute', 'undo-mult-div'], make(r) {
     const a = ri(r, 2, 5), b = ri(r, 2, 6), y0 = -ri(r, 1, 6), c = b * y0;
-    return Object.assign(story('A negative y-intercept', 'Una intersección negativa con el eje y', `Find the y-intercept of ${a}x + ${b}y = ${n(c)}: put x = 0 and solve for y.`, `Halla la intersección con el eje y de ${a}x + ${b}y = ${n(c)}: pon x = 0 y despeja y.`, `Solve ${a}(0) + ${b}y = ${n(c)}`),
+    return Object.assign(story('A negative y-intercept', 'Un intercepto negativo con el eje y', `Find the y-intercept of ${a}x + ${b}y = ${n(c)}: put x = 0 and solve for y.`, `Halla el intercepto con el eje y de ${a}x + ${b}y = ${n(c)}: pon x = 0 y despeja y.`, `Solve ${a}(0) + ${b}y = ${n(c)}`),
       { solution: [`${a}(0) + ${b}y = ${n(c)}`, `${b}y = ${n(c)}`, `y = ${n(y0)}`], sample: [`${a}(0) + ${b}y = ${n(c)}`, `${b}y = ${n(c)}`, `y = ${n(-y0)}`], mistake: 'sign-slip' });
   } },
   { name: 'slope-intercept x-intercept', level: 3, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub', 'undo-mult-div'], steps: ['substitute', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const m = ri(r, 2, 5), x0 = nz(r, -5, 5), b = -m * x0;
-    return Object.assign(story('Where a line crosses the x-axis', 'Dónde cruza una recta el eje x', `Find the x-intercept of y = ${lin(m, b, 'x')}: put y = 0 and solve for x.`, `Halla la intersección con el eje x de y = ${lin(m, b, 'x')}: pon y = 0 y despeja x.`, `Solve 0 = ${lin(m, b, 'x')}`),
+    return Object.assign(story('Where a line crosses the x-axis', 'Dónde cruza una recta el eje x', `Find the x-intercept of y = ${lin(m, b, 'x')}: put y = 0 and solve for x.`, `Halla el intercepto con el eje x de y = ${lin(m, b, 'x')}: pon y = 0 y despeja x.`, `Solve 0 = ${lin(m, b, 'x')}`),
       { solution: [`0 = ${lin(m, b, 'x')}`, `${n(-b)} = ${m}x`, `x = ${n(x0)}`], sample: [`0 = ${lin(m, b, 'x')}`, `${n(b)} = ${m}x`, `x = ${n(-x0)}`], mistake: 'move-term-sign' });
   } },
   { name: 'both intercepts for a graph', level: 3, topic: 'word', word: true, moves: ['substitute', 'undo-mult-div'], make(r) {
     const a = ri(r, 2, 4), b = ri(r, 2, 5), x0 = ri(r, 2, 6), c = a * x0; if (c % b === 0) return null;
-    return Object.assign(story('Intercepts to graph a line', 'Intersecciones para graficar una recta', `To graph ${a}x + ${b}y = ${c}, first find its x-intercept: put y = 0 and solve for x.`, `Para graficar ${a}x + ${b}y = ${c}, halla primero su intersección con el eje x: pon y = 0 y despeja x.`, `Solve ${a}x + ${b}(0) = ${c}`),
+    return Object.assign(story('Intercepts to graph a line', 'Interceptos para graficar una recta', `To graph ${a}x + ${b}y = ${c}, first find its x-intercept: put y = 0 and solve for x.`, `Para graficar ${a}x + ${b}y = ${c}, halla primero su intercepto con el eje x: pon y = 0 y despeja x.`, `Solve ${a}x + ${b}(0) = ${c}`),
       { solution: [`${a}x + ${b}(0) = ${c}`, `${a}x = ${c}`, `x = ${x0}`], sample: [`${a}x + ${b}(0) = ${c}`, `${a}x + ${b} = ${c}`], mistake: 'arithmetic' });
   } }
 ];
@@ -603,7 +605,7 @@ T['linf-graph-intercepts'] = [
 T['linf-write-equation'] = [
   { name: 'find b', level: 1, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub'], make(r) {
     const m = ri(r, 2, 5), p = ri(r, 1, 6), b = nz(r, -8, 8), q = m * p + b;
-    return Object.assign(story('Find the y-intercept', 'Halla la intersección con el eje y', `A line has slope ${m} and passes through ${pt(p, q)}. In y = ${m}x + b, put in the point and solve for b.`, `Una recta tiene pendiente ${m} y pasa por ${pt(p, q)}. En y = ${m}x + b, pon el punto y despeja b.`, `Solve ${n(q)} = ${m}(${p}) + b`),
+    return Object.assign(story('Find the y-intercept', 'Halla el intercepto con el eje y', `A line has slope ${m} and passes through ${pt(p, q)}. In y = ${m}x + b, put in the point and solve for b.`, `Una recta tiene pendiente ${m} y pasa por ${pt(p, q)}. En y = ${m}x + b, pon el punto y despeja b.`, `Solve ${n(q)} = ${m}(${p}) + b`),
       { solution: [`${n(q)} = ${m}(${p}) + b`, `${n(q)} = ${m * p} + b`, `b = ${n(b)}`], sample: [`${n(q)} = ${m}(${p}) + b`, `${n(q)} = ${m * p} + b`, `b = ${n(q + m * p)}`], mistake: 'move-term-sign' });
   } },
   { name: 'negative slope b', level: 2, topic: 'word', word: true, moves: ['substitute', 'undo-add-sub'], make(r) {
@@ -639,7 +641,7 @@ T['linf-model'] = [
   } },
   { name: 'find the input', level: 2, topic: 'word', word: true, moves: ['write-equation', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const f = pick(r, [50, 60, 80]), k = ri(r, 15, 30), h = ri(r, 2, 6), C = f + k * h;
-    return Object.assign(story('Hours from a bill', 'Horas a partir de una factura', `A plumber charges $${f} plus $${k} an hour. Let h be the hours. Write an equation for a bill of $${C} and solve it.`, `Un plomero cobra $${f} más $${k} la hora. Sea h las horas. Escribe una ecuación para una factura de $${C} y resuélvela.`, `Solve ${f} + ${k}h = ${C}`),
+    return Object.assign(story('Hours from a bill', 'Horas a partir de una factura', `A plumber charges $${f} plus $${k} an hour. Let h be the hours. Write an equation for a bill of $${C} and solve it.`, `Un plomero cobra $${f} más $${k} la hora. Sea h el número de horas. Escribe una ecuación para una factura de $${C} y resuélvela.`, `Solve ${f} + ${k}h = ${C}`),
       { solution: [`${f} + ${k}h = ${C}`, `${k}h = ${C - f}`, `h = ${h}`], sample: [`${k} + ${f}h = ${C}`], mistake: 'rate-start-swap' });
   } },
   { name: 'decreasing model', level: 3, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'simplify-number'], make(r) {
@@ -652,7 +654,7 @@ T['linf-model'] = [
   } },
   { name: 'find the input, taxi', level: 2, topic: 'word', word: true, moves: ['write-equation', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const f = ri(r, 2, 5), k = ri(r, 2, 4), d = ri(r, 4, 15), C = f + k * d;
-    return Object.assign(story('Miles from a fare', 'Millas a partir de una tarifa', `A taxi charges $${f} plus $${k} a mile. Let d be the miles. Write an equation for a fare of $${C} and solve it.`, `Un taxi cobra $${f} más $${k} por milla. Sea d las millas. Escribe una ecuación para una tarifa de $${C} y resuélvela.`, `Solve ${f} + ${k}d = ${C}`),
+    return Object.assign(story('Miles from a fare', 'Millas a partir de una tarifa', `A taxi charges $${f} plus $${k} a mile. Let d be the miles. Write an equation for a fare of $${C} and solve it.`, `Un taxi cobra $${f} más $${k} por milla. Sea d el número de millas. Escribe una ecuación para una tarifa de $${C} y resuélvela.`, `Solve ${f} + ${k}d = ${C}`),
       { solution: [`${f} + ${k}d = ${C}`, `${k}d = ${C - f}`, `d = ${d}`], sample: [`${f}(${k})^d = ${C}`], mistake: 'add-vs-multiply' });
   } },
   { name: 'temperature model', level: 3, topic: 'word', word: true, moves: ['write-equation', 'substitute', 'multiply-signed'], make(r) {
@@ -700,7 +702,7 @@ T['func-avg-rate'] = [
   } },
   { name: 'fraction rate', level: 3, topic: 'word', word: true, moves: ['substitute', 'simplify-number'], make(r) {
     const a = ri(r, 0, 2), dx = pick(r, [3, 4, 6]), dy = pick(r, [2, 3, 9].filter((v) => v % dx)), b = a + dx, fa = ri(r, 1, 8), fb = fa + dy;
-    return numStory('A rate that is a fraction', 'Una tasa que es una fracción', `A function has f(${a}) = ${fa} and f(${b}) = ${fb}. Find the average rate of change from x = ${a} to x = ${b}, in lowest terms.`, `Una función tiene f(${a}) = ${fa} y f(${b}) = ${fb}. Halla la tasa de cambio promedio de x = ${a} a x = ${b}, en su forma más simple.`, `Simplify (${fb} ${M} ${fa})/(${b} ${M} ${a})`, [`${dy}/${dx}`, fr(dy, dx)], [`${dx}/${dy}`, fr(dx, dy)], 'arithmetic');
+    return numStory('A rate that is a fraction', 'Una tasa que es una fracción', `A function has f(${a}) = ${fa} and f(${b}) = ${fb}. Find the average rate of change from x = ${a} to x = ${b}, in lowest terms.`, `Una función tiene f(${a}) = ${fa} y f(${b}) = ${fb}. Halla la tasa de cambio promedio de x = ${a} a x = ${b}, en su forma más simple.`, `Simplify (${fb} ${M} ${fa})/(${b} ${M} ${a})`, seq([`${dy}/${dx}`, fr(dy, dx)]), seq([`${dx}/${dy}`, fr(dx, dy)]), 'arithmetic');
   } },
   { name: 'rate plain', level: 1, topic: 'number', moves: ['simplify-number'], make(r) {
     const a = ri(r, 0, 3), b = a + ri(r, 2, 5), fa = ri(r, 1, 10), rate = ri(r, 2, 6), fb = fa + rate * (b - a);
@@ -725,7 +727,7 @@ T['func-piecewise'] = [
     const m = ri(r, 2, 5), b = ri(r, 1, 6), c = ri(r, 1, 9), cut = ri(r, 2, 6); if (m * cut - b === cut + c || [m, b, c, cut, m * cut].includes(m * cut - b)) return null;
     return numStory('Right at the boundary', 'Justo en la frontera', `f(x) = ${lin(m, -b, 'x')} when x ≥ ${cut}, and f(x) = x + ${c} when x < ${cut}. Find f(${cut}): which rule includes x = ${cut}?`, `f(x) = ${lin(m, -b, 'x')} cuando x ≥ ${cut}, y f(x) = x + ${c} cuando x < ${cut}. Halla f(${cut}): ¿qué regla incluye x = ${cut}?`, `Evaluate ${lin(m, -b, 'x')} for x = ${cut}`, [`${m}(${cut}) ${M} ${b}`, n(m * cut - b)], [`${cut} + ${c}`, n(cut + c)], 'inequality-endpoint');
   } },
-  { name: 'step function', level: 3, topic: 'word', word: true, moves: ['compare', 'substitute', 'simplify-number'], make(r) {
+  { name: 'step function', level: 3, topic: 'word', word: true, moves: ['compare', 'substitute', 'simplify-number'], steps: ['compare', 'simplify-number', 'simplify-number'], make(r) {
     const base = pick(r, [2, 3, 5]), per = pick(r, [1, 2]), w = ri(r, 3, 6), extra = ri(r, 1, 3);
     return numStory('A parking fee', 'Una tarifa de estacionamiento', `A lot charges $${base} for the first hour and $${per} for each extra hour or part of an hour, so ${w} hours and ${extra * 10} minutes count as ${w + 1} hours. Find the fee: ${base} + ${per}(${w + 1} ${M} 1).`, `Un estacionamiento cobra $${base} por la primera hora y $${per} por cada hora extra o fracción, así que ${w} horas y ${extra * 10} minutos cuentan como ${w + 1} horas. Halla la tarifa: ${base} + ${per}(${w + 1} ${M} 1).`, `Simplify ${base} + ${per}(${w + 1} ${M} 1)`, [`${base} + ${per}(${w})`, n(base + per * w)], [`${base} + ${per}(${w - 1})`, n(base + per * (w - 1))], 'inequality-endpoint');
   } },
@@ -737,13 +739,40 @@ T['func-piecewise'] = [
     const m = ri(r, 2, 5), b = ri(r, 1, 6), k = ri(r, 2, 8); if ([m, b, k, m * k].includes(m * k - b)) return null;
     return { text: `Evaluate ${lin(m, -b, 'x')} for x = ${k}`, solution: [`${m}(${k}) ${M} ${b}`, n(m * k - b)], sample: [`${m}(${k}) ${M} ${b}`, n(m * k + b)], mistake: 'sign-slip' };
   } },
-  { name: 'shipping steps', level: 3, topic: 'word', word: true, moves: ['compare', 'substitute', 'simplify-number'], make(r) {
+  { name: 'shipping steps', level: 3, topic: 'word', word: true, moves: ['compare', 'substitute', 'simplify-number'], steps: ['compare', 'simplify-number', 'simplify-number'], make(r) {
     const base = pick(r, [4, 5, 6]), per = pick(r, [2, 3]), lbs = ri(r, 2, 6), oz = pick(r, [3, 8, 12]);
     return numStory('Shipping by weight', 'Envío por peso', `Shipping costs $${base} for the first pound and $${per} for each extra pound or part of one, so ${lbs} pounds ${oz} ounces counts as ${lbs + 1} pounds. Find the cost: ${base} + ${per}(${lbs + 1} ${M} 1).`, `El envío cuesta $${base} por la primera libra y $${per} por cada libra extra o fracción, así que ${lbs} libras y ${oz} onzas cuentan como ${lbs + 1} libras. Halla el costo: ${base} + ${per}(${lbs + 1} ${M} 1).`, `Simplify ${base} + ${per}(${lbs + 1} ${M} 1)`, [`${base} + ${per}(${lbs})`, n(base + per * lbs)], [`${base} + ${per}(${lbs - 1})`, n(base + per * (lbs - 1))], 'inequality-endpoint');
   } }
 ];
 
+// the rule stated and the choice left to the student (review 4a-12): the story gives the rule and the time or weight, and
+// the student decides how many extra units count (the older step stories also give the expression). Added late, like
+// the median templates below (scripts/content-gen.js: their own stream, so nothing drawn before moves)
+T['func-piecewise'].push(
+  { name: 'step function, your choice', level: 3, topic: 'word', word: true, late: true, moves: ['compare', 'substitute', 'simplify-number'], steps: ['compare', 'simplify-number', 'simplify-number'], make(r) {
+    const base = pick(r, [2, 3, 5]), per = pick(r, [2, 3]), w = ri(r, 3, 6), extra = ri(r, 1, 5);
+    return numStory('Parking by the hour', 'Estacionar por hora', `A lot charges $${base} for the first hour and $${per} for each extra hour or part of an hour. Ana parks for ${w} hours and ${extra * 10} minutes. What is her fee?`, `Un estacionamiento cobra $${base} por la primera hora y $${per} por cada hora extra o fracción. Ana se estaciona ${w} horas y ${extra * 10} minutos. ¿Cuánto paga?`, `Simplify ${base} + ${per}(${w + 1} ${M} 1)`, [`${base} + ${per}(${w})`, n(base + per * w)], [`${base} + ${per}(${w - 1})`, n(base + per * (w - 1))], 'inequality-endpoint');
+  } },
+  { name: 'shipping, your choice', level: 3, topic: 'word', word: true, late: true, moves: ['compare', 'substitute', 'simplify-number'], steps: ['compare', 'simplify-number', 'simplify-number'], make(r) {
+    const base = pick(r, [4, 5, 6]), per = pick(r, [2, 3]), lbs = ri(r, 2, 6), oz = pick(r, [3, 8, 12]);
+    return numStory('Mailing a box', 'Enviar una caja', `Shipping costs $${base} for the first pound and $${per} for each extra pound or part of one. A box weighs ${lbs} pounds ${oz} ounces. What does it cost to ship?`, `El envío cuesta $${base} por la primera libra y $${per} por cada libra extra o fracción. Una caja pesa ${lbs} libras y ${oz} onzas. ¿Cuánto cuesta enviarla?`, `Simplify ${base} + ${per}(${lbs + 1} ${M} 1)`, [`${base} + ${per}(${lbs})`, n(base + per * lbs)], [`${base} + ${per}(${lbs - 1})`, n(base + per * (lbs - 1))], 'inequality-endpoint');
+  } }
+);
+
 // ======================================================================= statistics
+// a list of k different whole numbers whose median, middle as written (the unsorted middle) and mean all differ; an even
+// count's median is the mean of the two middle values (a decimal like 10.5 when they differ by an odd number)
+function medianList(r, k, lo, hi) {
+  for (let t = 0; t < 60; t++) {
+    const v = [];
+    while (v.length < k) { const x = ri(r, lo, hi); if (v.indexOf(x) < 0) v.push(x); }
+    const sorted = v.slice().sort((a, b) => a - b), h = k >> 1;
+    const median = k % 2 ? sorted[h] : (sorted[h - 1] + sorted[h]) / 2, mid = k % 2 ? v[h] : (v[h - 1] + v[h]) / 2;
+    const mean = v.reduce((a, b) => a + b, 0) / k;
+    if (mid !== median && mean !== median && mean !== mid && !sorted.every((x, i) => x === v[i])) return { v, sorted, median, mid };
+  }
+  return null;
+}
 const meanList = (r, k, lo, hi, want) => { for (let t = 0; t < 50; t++) { const L = Array.from({ length: k }, () => ri(r, lo, hi)); const s = L.reduce((a, b) => a + b, 0); if (!want || s % k === 0) return L; } return null; };
 T['stat-mean-median'] = [
   { name: 'mean of four', level: 1, topic: 'word', word: true, moves: ['compute-statistic', 'simplify-number'], make(r) {
@@ -777,6 +806,36 @@ T['stat-mean-median'] = [
   { name: 'mean plain, decimal', level: 3, topic: 'number', moves: ['compute-statistic', 'simplify-number'], make(r) {
     const L = meanList(r, 4, 5, 30, false); if (!L) return null; const s = L.reduce((a, b) => a + b, 0); if (s % 4 === 0 || s % 2) return null;
     return { text: `Simplify (${L.join(' + ')})/4`, solution: [`${s}/4`, dec(s / 4)], sample: [`${s}/4`, dec(s / 2)], mistake: 'arithmetic' };
+  } },
+  // the median half of the skill (review 4a-12): added late (scripts/content-gen.js draws `late` templates after every
+  // skill from their own stream, so no problem drawn before moves). The list in order, then the middle; the slip is the
+  // middle of the list as written (median-unsorted). An even count takes the mean of the two middle values.
+  { name: 'median of five', level: 1, topic: 'number', late: true, moves: ['compute-statistic'], make(r) {
+    const M5 = medianList(r, 5, 1, 20); if (!M5) return null;
+    return { text: `Find the median of ${M5.v.join(', ')}.`, solution: [M5.sorted.join(', '), `median = ${M5.median}`], sample: [`median = ${M5.mid}`], mistake: 'median-unsorted' };
+  } },
+  { name: 'median, pets', level: 1, topic: 'word', word: true, late: true, moves: ['compute-statistic'], make(r) {
+    const M5 = medianList(r, 5, 1, 9); if (!M5) return null;
+    return Object.assign(story('The middle number', 'El número del medio', `Five friends have ${M5.v.join(', ')} cousins. Find the median number of cousins.`, `Cinco amigos tienen ${M5.v.join(', ')} primos. Halla la mediana del número de primos.`, `Find the median of ${M5.v.join(', ')}.`),
+      { solution: [M5.sorted.join(', '), `median = ${M5.median}`], sample: [`median = ${M5.mid}`], mistake: 'median-unsorted' });
+  } },
+  { name: 'median of seven', level: 2, topic: 'number', late: true, moves: ['compute-statistic'], make(r) {
+    const M7 = medianList(r, 7, 10, 60); if (!M7) return null;
+    return { text: `Find the median of ${M7.v.join(', ')}.`, solution: [M7.sorted.join(', '), `median = ${M7.median}`], sample: [`median = ${M7.mid}`], mistake: 'median-unsorted' };
+  } },
+  { name: 'median, minutes', level: 2, topic: 'word', word: true, late: true, moves: ['compute-statistic'], make(r) {
+    const M7 = medianList(r, 7, 10, 60); if (!M7) return null;
+    return Object.assign(story('A week of practice', 'Una semana de práctica', `Kai practiced piano for ${M7.v.join(', ')} minutes on seven days. Find the median number of minutes.`, `Kai practicó piano ${M7.v.join(', ')} minutos en siete días. Halla la mediana de los minutos.`, `Find the median of ${M7.v.join(', ')}.`),
+      { solution: [M7.sorted.join(', '), `median = ${M7.median}`], sample: [`median = ${M7.mid}`], mistake: 'median-unsorted' });
+  } },
+  { name: 'median of six', level: 3, topic: 'number', late: true, moves: ['compute-statistic'], make(r) {
+    const M6 = medianList(r, 6, 2, 40); if (!M6) return null;
+    return { text: `Find the median of ${M6.v.join(', ')}.`, solution: [M6.sorted.join(', '), `median = ${M6.median}`], sample: [`median = ${M6.mid}`], mistake: 'median-unsorted' };
+  } },
+  { name: 'median, heights', level: 3, topic: 'word', word: true, late: true, moves: ['compute-statistic'], make(r) {
+    const M6 = medianList(r, 6, 20, 70); if (!M6) return null;
+    return Object.assign(story('Plant heights', 'Altura de las plantas', `Six plants are ${M6.v.join(', ')} centimeters tall. Find the median height.`, `Seis plantas miden ${M6.v.join(', ')} centímetros de alto. Halla la mediana de la altura.`, `Find the median of ${M6.v.join(', ')}.`),
+      { solution: [M6.sorted.join(', '), `median = ${M6.median}`], sample: [`median = ${M6.mid}`], mistake: 'median-unsorted' });
   } }
 ];
 
@@ -787,7 +846,7 @@ T['stat-two-way-table'] = [
   } },
   { name: 'marginal relative frequency', level: 2, topic: 'word', word: true, moves: ['read-table', 'compute-statistic'], make(r) {
     const N = pick(r, [40, 50, 60, 80]), a = ri(r, 5, 20), b = ri(r, 5, 20), k = a + b; if (k >= N) return null;
-    return numStory('A marginal relative frequency', 'Una frecuencia relativa marginal', `In a table of ${N} students, the pizza column has ${a} ninth graders and ${b} tenth graders. Find the marginal relative frequency of pizza: the column total out of ${N}, in lowest terms.`, `En una tabla de ${N} estudiantes, la columna de pizza tiene ${a} de noveno y ${b} de décimo. Halla la frecuencia relativa marginal de pizza: el total de la columna de ${N}, en su forma más simple.`, `Simplify (${a} + ${b})/${N}`, [`${k}/${N}`, fr(k, N)], [fr(a, N)], 'arithmetic');
+    return numStory('A marginal relative frequency', 'Una frecuencia relativa marginal', `In a table of ${N} students, the pizza column has ${a} ninth graders and ${b} tenth graders. Find the marginal relative frequency of pizza: the column total out of ${N}, in lowest terms.`, `En una tabla de ${N} estudiantes, la columna de pizza tiene ${a} de noveno y ${b} de décimo. Halla la frecuencia relativa marginal de pizza: el total de la columna de ${N}, en su forma más simple.`, `Simplify (${a} + ${b})/${N}`, seq([`${k}/${N}`, fr(k, N)]), [fr(a, N)], 'arithmetic');
   } },
   { name: 'as a decimal', level: 3, topic: 'word', word: true, moves: ['read-table', 'compute-statistic', 'percent-decimal'], make(r) {
     const N = pick(r, [40, 50, 80, 200]), k = pick(r, [4, 10, 12, 16, 20, 30, 50].filter((v) => v < N && (v * 1000 / N) % 1 === 0));
@@ -799,7 +858,7 @@ T['stat-two-way-table'] = [
   } },
   { name: 'sum then fraction plain', level: 2, topic: 'number', moves: ['compute-statistic'], make(r) {
     const N = pick(r, [40, 50, 60, 80]), a = ri(r, 5, 20), b = ri(r, 5, 20), k = a + b; if (k >= N) return null;
-    return { text: `Simplify (${a} + ${b})/${N}`, solution: [`${k}/${N}`, fr(k, N)], sample: [fr(a, N)], mistake: 'arithmetic' };
+    return { text: `Simplify (${a} + ${b})/${N}`, solution: seq([`${k}/${N}`, fr(k, N)]), sample: [fr(a, N)], mistake: 'arithmetic' };
   } },
   { name: 'decimal plain', level: 3, topic: 'number', moves: ['compute-statistic', 'percent-decimal'], make(r) {
     const N = pick(r, [40, 50, 80, 200]), k = pick(r, [4, 10, 12, 16, 20, 30, 50].filter((v) => v < N && (v * 1000 / N) % 1 === 0));
@@ -817,7 +876,7 @@ T['stat-conditional-association'] = [
     return numStory('Conditional on a column', 'Condicional a una columna', `Of the ${col} students who chose pizza in a survey of ${total}, ${k} are tenth graders. What fraction of the pizza choosers are tenth graders? Use the column total, in lowest terms.`, `De los ${col} estudiantes que eligieron pizza en una encuesta de ${total}, ${k} son de décimo. ¿Qué fracción de los que eligieron pizza es de décimo? Usa el total de la columna, en su forma más simple.`, `Simplify ${k}/${col}`, [fr(k, col)], [fr(k, total)], 'arithmetic');
   } },
   { name: 'compare two rows', level: 3, topic: 'word', word: true, moves: ['read-table', 'compute-statistic', 'compare'], make(r) {
-    const r1 = pick(r, [16, 20, 25, 32, 40, 50, 80]), k1 = pick(r, [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 24, 30].filter((v) => v < r1 && v * 2 !== r1));
+    const r1 = pick(r, [20, 25, 50, 100, 20, 25, 50]), k1 = pick(r, [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 24, 30].filter((v) => v < r1 && v * 2 !== r1));
     return numStory('Is there an association', 'Hay una asociación', `${k1} of ${r1} ninth graders chose pizza, and half of the tenth graders did. Write the ninth graders' fraction as a decimal to compare it with 0.5.`, `${k1} de ${r1} estudiantes de noveno eligieron pizza, y la mitad de los de décimo también. Escribe la fracción de noveno como decimal para compararla con 0.5.`, `Simplify ${k1}/${r1}`, [dec(k1 / r1)], [dec(r1 / k1)], 'arithmetic');
   } },
   { name: 'row fraction plain', level: 1, topic: 'number', moves: ['compute-statistic'], make(r) {

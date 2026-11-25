@@ -2263,8 +2263,8 @@
    "category": "A",
    "kind": "plain",
    "text": "Write an inequality: 12x + 5y ≥ 160",
-   "story": "Jalen earns $12 an hour walking dogs and $5 an hour raking leaves. Jalen wants to earn at least $160. Which inequality shows the hours walking dogs, x, and raking leaves, y?",
-   "storyEs": "Jalen gana $12 por hora paseando perros y $5 por hora juntando hojas. Jalen quiere ganar al menos $160. ¿Qué desigualdad muestra las horas paseando perros, x, y juntando hojas, y?",
+   "story": "A school club sells adult tickets for $12 each and student tickets for $5 each. Jalen wants the club to take in at least $160. Which inequality shows the adult tickets, x, and student tickets, y, the club needs to sell?",
+   "storyEs": "Un club escolar vende boletos de adulto a $12 cada uno y boletos de estudiante a $5 cada uno. Jalen quiere que el club junte al menos $160. ¿Qué desigualdad muestra los boletos de adulto, x, y los boletos de estudiante, y, que el club necesita vender?",
    "word": true,
    "choices": [
     {
@@ -2379,7 +2379,7 @@
    ],
    "category": "A",
    "kind": "plain",
-   "text": "Which describes the graph of y ≤ x + 1? (A) a dashed line, shaded above it (B) a solid line, shaded below it (C) a dashed line, shaded below it (D) a solid line, shaded above it [es] ¿Qué describe la gráfica de y ≤ x + 1? (A) una línea punteada, sombreada por encima (B) una línea continua, sombreada por debajo (C) una línea punteada, sombreada por debajo (D) una línea continua, sombreada por encima [key B] [skill sys-ineq-graph] [tag A boundary-dashed-solid] [tag C boundary-dashed-solid] [tag D shaded-wrong-side]",
+   "text": "Which describes the graph of y ≤ x + 1? (A) a dashed line, shaded above it (B) a solid line, shaded below it (C) a dashed line, shaded below it (D) a solid line, shaded above it [es] ¿Qué describe la gráfica de y ≤ x + 1? (A) una línea discontinua, sombreada por encima (B) una línea continua, sombreada por debajo (C) una línea discontinua, sombreada por debajo (D) una línea continua, sombreada por encima [key B] [skill sys-ineq-graph] [tag A boundary-dashed-solid] [tag C boundary-dashed-solid] [tag D shaded-wrong-side]",
    "story": "Which describes the graph of y ≤ x + 1?",
    "storyEs": "¿Qué describe la gráfica de y ≤ x + 1?",
    "choices": [
@@ -2393,7 +2393,7 @@
      "text": "a dashed line, shaded above it",
      "mistake": "boundary-dashed-solid",
      "line": "A",
-     "textEs": "una línea punteada, sombreada por encima"
+     "textEs": "una línea discontinua, sombreada por encima"
     },
     {
      "text": "a solid line, shaded above it",
@@ -2405,7 +2405,7 @@
      "text": "a dashed line, shaded below it",
      "mistake": "boundary-dashed-solid",
      "line": "C",
-     "textEs": "una línea punteada, sombreada por debajo"
+     "textEs": "una línea discontinua, sombreada por debajo"
     }
    ],
    "template": "ineq-graph-describe",
@@ -2421,7 +2421,7 @@
    ],
    "category": "A",
    "kind": "plain",
-   "text": "Which describes the graph of y < 2x + 3? (A) a dashed line, shaded below it (B) a dashed line, shaded above it (C) a solid line, shaded above it (D) a solid line, shaded below it [es] ¿Qué describe la gráfica de y < 2x + 3? (A) una línea punteada, sombreada por debajo (B) una línea punteada, sombreada por encima (C) una línea continua, sombreada por encima (D) una línea continua, sombreada por debajo [key A] [skill sys-ineq-graph] [tag B shaded-wrong-side] [tag C boundary-dashed-solid] [tag D boundary-dashed-solid]",
+   "text": "Which describes the graph of y < 2x + 3? (A) a dashed line, shaded below it (B) a dashed line, shaded above it (C) a solid line, shaded above it (D) a solid line, shaded below it [es] ¿Qué describe la gráfica de y < 2x + 3? (A) una línea discontinua, sombreada por debajo (B) una línea discontinua, sombreada por encima (C) una línea continua, sombreada por encima (D) una línea continua, sombreada por debajo [key A] [skill sys-ineq-graph] [tag B shaded-wrong-side] [tag C boundary-dashed-solid] [tag D boundary-dashed-solid]",
    "story": "Which describes the graph of y < 2x + 3?",
    "storyEs": "¿Qué describe la gráfica de y < 2x + 3?",
    "choices": [
@@ -2429,7 +2429,7 @@
      "text": "a dashed line, shaded above it",
      "mistake": "shaded-wrong-side",
      "line": "B",
-     "textEs": "una línea punteada, sombreada por encima"
+     "textEs": "una línea discontinua, sombreada por encima"
     },
     {
      "text": "a solid line, shaded above it",
@@ -2441,7 +2441,7 @@
      "text": "a dashed line, shaded below it",
      "mistake": null,
      "line": "A",
-     "textEs": "una línea punteada, sombreada por debajo"
+     "textEs": "una línea discontinua, sombreada por debajo"
     },
     {
      "text": "a solid line, shaded below it",
@@ -2463,7 +2463,7 @@
    ],
    "category": "A",
    "kind": "plain",
-   "text": "Which describes the graph of y > x − 4? (A) a solid line, shaded above it (B) a dashed line, shaded below it (C) a solid line, shaded below it (D) a dashed line, shaded above it [es] ¿Qué describe la gráfica de y > x − 4? (A) una línea continua, sombreada por encima (B) una línea punteada, sombreada por debajo (C) una línea continua, sombreada por debajo (D) una línea punteada, sombreada por encima [key D] [skill sys-ineq-graph] [tag A boundary-dashed-solid] [tag B shaded-wrong-side] [tag C boundary-dashed-solid]",
+   "text": "Which describes the graph of y > x − 4? (A) a solid line, shaded above it (B) a dashed line, shaded below it (C) a solid line, shaded below it (D) a dashed line, shaded above it [es] ¿Qué describe la gráfica de y > x − 4? (A) una línea continua, sombreada por encima (B) una línea discontinua, sombreada por debajo (C) una línea continua, sombreada por debajo (D) una línea discontinua, sombreada por encima [key D] [skill sys-ineq-graph] [tag A boundary-dashed-solid] [tag B shaded-wrong-side] [tag C boundary-dashed-solid]",
    "story": "Which describes the graph of y > x − 4?",
    "storyEs": "¿Qué describe la gráfica de y > x − 4?",
    "choices": [
@@ -2471,7 +2471,7 @@
      "text": "a dashed line, shaded above it",
      "mistake": null,
      "line": "D",
-     "textEs": "una línea punteada, sombreada por encima"
+     "textEs": "una línea discontinua, sombreada por encima"
     },
     {
      "text": "a solid line, shaded above it",
@@ -2483,7 +2483,7 @@
      "text": "a dashed line, shaded below it",
      "mistake": "shaded-wrong-side",
      "line": "B",
-     "textEs": "una línea punteada, sombreada por debajo"
+     "textEs": "una línea discontinua, sombreada por debajo"
     },
     {
      "text": "a solid line, shaded below it",
@@ -2849,7 +2849,7 @@
    "kind": "plain",
    "text": "Solve x² + 6x + 18 = −3x − 2",
    "story": "The graphs of y = x² + 6x + 18 and y = −3x − 2 cross at two points. What are the x-values of those points?",
-   "storyEs": "Las gráficas de y = x² + 6x + 18 y y = −3x − 2 se cruzan en dos puntos. ¿Cuáles son los valores de x de esos puntos?",
+   "storyEs": "La gráfica de y = x² + 6x + 18 y la de y = −3x − 2 se cruzan en dos puntos. ¿Cuáles son los valores de x de esos puntos?",
    "choices": [
     {
      "text": "x = 5 or x = 4",
@@ -2889,7 +2889,7 @@
    "kind": "plain",
    "text": "Solve x² + 13x + 23 = 4x + 5",
    "story": "The graphs of y = x² + 13x + 23 and y = 4x + 5 cross at two points. What are the x-values of those points?",
-   "storyEs": "Las gráficas de y = x² + 13x + 23 y y = 4x + 5 se cruzan en dos puntos. ¿Cuáles son los valores de x de esos puntos?",
+   "storyEs": "La gráfica de y = x² + 13x + 23 y la de y = 4x + 5 se cruzan en dos puntos. ¿Cuáles son los valores de x de esos puntos?",
    "choices": [
     {
      "text": "x = 6 or x = 3",
@@ -2929,7 +2929,7 @@
    "kind": "plain",
    "text": "Solve x² − 3x − 9 = 2x − 3",
    "story": "The graphs of y = x² − 3x − 9 and y = 2x − 3 cross at two points. What are the x-values of those points?",
-   "storyEs": "Las gráficas de y = x² − 3x − 9 y y = 2x − 3 se cruzan en dos puntos. ¿Cuáles son los valores de x de esos puntos?",
+   "storyEs": "La gráfica de y = x² − 3x − 9 y la de y = 2x − 3 se cruzan en dos puntos. ¿Cuáles son los valores de x de esos puntos?",
    "choices": [
     {
      "text": "x = −1 or x = 6",
@@ -3820,44 +3820,6 @@
    ],
    "category": "A",
    "kind": "plain",
-   "text": "Solve 4x² + 3 = 199",
-   "story": "What are the solutions to 4x² + 3 = 199?",
-   "storyEs": "¿Cuáles son las soluciones de 4x² + 3 = 199?",
-   "choices": [
-    {
-     "text": "x = 7",
-     "mistake": "lost-solution",
-     "line": "x = 7"
-    },
-    {
-     "text": "x = ±7",
-     "mistake": null,
-     "line": "x = ±7"
-    },
-    {
-     "text": "x² = 101/2",
-     "mistake": "move-term-sign",
-     "line": "x² = 101/2"
-    },
-    {
-     "text": "x = −7",
-     "mistake": "lost-solution",
-     "line": "x = −7"
-    }
-   ],
-   "template": "sqrt-solve",
-   "seed": 1
-  },
-  {
-   "id": "rg-1-sqrt-solve-2",
-   "part": 1,
-   "type": "mc",
-   "credits": 2,
-   "skills": [
-    "quad-sqrt-solve"
-   ],
-   "category": "A",
-   "kind": "plain",
    "text": "Solve 4x² − 8 = 188",
    "story": "What are the solutions to 4x² − 8 = 188?",
    "storyEs": "¿Cuáles son las soluciones de 4x² − 8 = 188?",
@@ -3868,9 +3830,9 @@
      "line": "x = 7"
     },
     {
-     "text": "x² = 45",
+     "text": "x = ±3√5",
      "mistake": "move-term-sign",
-     "line": "x² = 45"
+     "line": "x = ±3√5"
     },
     {
      "text": "x = ±7",
@@ -3887,6 +3849,44 @@
    "seed": 2
   },
   {
+   "id": "rg-1-sqrt-solve-2",
+   "part": 1,
+   "type": "mc",
+   "credits": 2,
+   "skills": [
+    "quad-sqrt-solve"
+   ],
+   "category": "A",
+   "kind": "plain",
+   "text": "Solve 2x² + 3 = 131",
+   "story": "What are the solutions to 2x² + 3 = 131?",
+   "storyEs": "¿Cuáles son las soluciones de 2x² + 3 = 131?",
+   "choices": [
+    {
+     "text": "x = 8",
+     "mistake": "lost-solution",
+     "line": "x = 8"
+    },
+    {
+     "text": "x = ±√67",
+     "mistake": "move-term-sign",
+     "line": "x = ±√67"
+    },
+    {
+     "text": "x = −8",
+     "mistake": "lost-solution",
+     "line": "x = −8"
+    },
+    {
+     "text": "x = ±8",
+     "mistake": null,
+     "line": "x = ±8"
+    }
+   ],
+   "template": "sqrt-solve",
+   "seed": 4
+  },
+  {
    "id": "rg-1-sqrt-solve-3",
    "part": 1,
    "type": "mc",
@@ -3896,33 +3896,33 @@
    ],
    "category": "A",
    "kind": "plain",
-   "text": "Solve 3x² + 8 = 56",
-   "story": "What are the solutions to 3x² + 8 = 56?",
-   "storyEs": "¿Cuáles son las soluciones de 3x² + 8 = 56?",
+   "text": "Solve 3x² − 6 = 237",
+   "story": "What are the solutions to 3x² − 6 = 237?",
+   "storyEs": "¿Cuáles son las soluciones de 3x² − 6 = 237?",
    "choices": [
     {
-     "text": "x = ±4",
-     "mistake": null,
-     "line": "x = ±4"
-    },
-    {
-     "text": "x = 4",
+     "text": "x = 9",
      "mistake": "lost-solution",
-     "line": "x = 4"
+     "line": "x = 9"
     },
     {
-     "text": "x² = 64/3",
+     "text": "x = ±√77",
      "mistake": "move-term-sign",
-     "line": "x² = 64/3"
+     "line": "x = ±√77"
     },
     {
-     "text": "x = −4",
+     "text": "x = ±9",
+     "mistake": null,
+     "line": "x = ±9"
+    },
+    {
+     "text": "x = −9",
      "mistake": "lost-solution",
-     "line": "x = −4"
+     "line": "x = −9"
     }
    ],
    "template": "sqrt-solve",
-   "seed": 3
+   "seed": 6
   },
   {
    "id": "rg-1-sqrt-binomial-1",
@@ -7873,9 +7873,9 @@
    ],
    "category": "F",
    "kind": "plain",
-   "text": "What is the y-intercept of the graph of y = −4x + 16? (A) (0, 16) (B) (16, 0) (C) (0, −16) (D) (4, 0) [es] ¿Cuál es el intercepto en y de la gráfica de y = −4x + 16? (A) (0, 16) (B) (16, 0) (C) (0, −16) (D) (4, 0) [key A] [skill func-intercepts-sign] [tag B intercept-axis-swap] [tag C sign] [tag D intercept-axis-swap]",
+   "text": "What is the y-intercept of the graph of y = −4x + 16? (A) (0, 16) (B) (16, 0) (C) (0, −16) (D) (4, 0) [es] ¿Cuál es el intercepto con el eje y de la gráfica de y = −4x + 16? (A) (0, 16) (B) (16, 0) (C) (0, −16) (D) (4, 0) [key A] [skill func-intercepts-sign] [tag B intercept-axis-swap] [tag C sign] [tag D intercept-axis-swap]",
    "story": "What is the y-intercept of the graph of y = −4x + 16?",
-   "storyEs": "¿Cuál es el intercepto en y de la gráfica de y = −4x + 16?",
+   "storyEs": "¿Cuál es el intercepto con el eje y de la gráfica de y = −4x + 16?",
    "choices": [
     {
      "text": "(16, 0)",
@@ -7911,9 +7911,9 @@
    ],
    "category": "F",
    "kind": "plain",
-   "text": "What is the y-intercept of the graph of y = 2x − 2? (A) (0, 2) (B) (0, −2) (C) (1, 0) (D) (−2, 0) [es] ¿Cuál es el intercepto en y de la gráfica de y = 2x − 2? (A) (0, 2) (B) (0, −2) (C) (1, 0) (D) (−2, 0) [key B] [skill func-intercepts-sign] [tag A sign] [tag C intercept-axis-swap] [tag D intercept-axis-swap]",
+   "text": "What is the y-intercept of the graph of y = 2x − 2? (A) (0, 2) (B) (0, −2) (C) (1, 0) (D) (−2, 0) [es] ¿Cuál es el intercepto con el eje y de la gráfica de y = 2x − 2? (A) (0, 2) (B) (0, −2) (C) (1, 0) (D) (−2, 0) [key B] [skill func-intercepts-sign] [tag A sign] [tag C intercept-axis-swap] [tag D intercept-axis-swap]",
    "story": "What is the y-intercept of the graph of y = 2x − 2?",
-   "storyEs": "¿Cuál es el intercepto en y de la gráfica de y = 2x − 2?",
+   "storyEs": "¿Cuál es el intercepto con el eje y de la gráfica de y = 2x − 2?",
    "choices": [
     {
      "text": "(0, 2)",
@@ -7949,9 +7949,9 @@
    ],
    "category": "F",
    "kind": "plain",
-   "text": "What is the y-intercept of the graph of y = −2x + 12? (A) (0, −12) (B) (0, 12) (C) (6, 0) (D) (12, 0) [es] ¿Cuál es el intercepto en y de la gráfica de y = −2x + 12? (A) (0, −12) (B) (0, 12) (C) (6, 0) (D) (12, 0) [key B] [skill func-intercepts-sign] [tag A sign] [tag C intercept-axis-swap] [tag D intercept-axis-swap]",
+   "text": "What is the y-intercept of the graph of y = −2x + 12? (A) (0, −12) (B) (0, 12) (C) (6, 0) (D) (12, 0) [es] ¿Cuál es el intercepto con el eje y de la gráfica de y = −2x + 12? (A) (0, −12) (B) (0, 12) (C) (6, 0) (D) (12, 0) [key B] [skill func-intercepts-sign] [tag A sign] [tag C intercept-axis-swap] [tag D intercept-axis-swap]",
    "story": "What is the y-intercept of the graph of y = −2x + 12?",
-   "storyEs": "¿Cuál es el intercepto en y de la gráfica de y = −2x + 12?",
+   "storyEs": "¿Cuál es el intercepto con el eje y de la gráfica de y = −2x + 12?",
    "choices": [
     {
      "text": "(0, −12)",
@@ -8215,7 +8215,7 @@
    ],
    "category": "F",
    "kind": "plain",
-   "text": "The function f is f(x) = 10x + 5. A table for the linear function g shows x: 0, 2, 4; g(x): 25, 35, 45. Which statement is true? (A) f and g have the same rate of change (B) f has the greater rate of change (C) f has the greater y-intercept (D) g has the greater rate of change [es] La función f es f(x) = 10x + 5. Una tabla de la función lineal g muestra x: 0, 2, 4; g(x): 25, 35, 45. ¿Qué afirmación es verdadera? (A) f y g tienen la misma tasa de cambio (B) f tiene la mayor tasa de cambio (C) f tiene el mayor intercepto en y (D) g tiene la mayor tasa de cambio [key B] [skill func-compare] [tag A rate-ignores-x-step] [tag C compare-wrong-feature] [tag D compare-wrong-feature]",
+   "text": "The function f is f(x) = 10x + 5. A table for the linear function g shows x: 0, 2, 4; g(x): 25, 35, 45. Which statement is true? (A) f and g have the same rate of change (B) f has the greater rate of change (C) f has the greater y-intercept (D) g has the greater rate of change [es] La función f es f(x) = 10x + 5. Una tabla de la función lineal g muestra x: 0, 2, 4; g(x): 25, 35, 45. ¿Qué afirmación es verdadera? (A) f y g tienen la misma tasa de cambio (B) f tiene la mayor tasa de cambio (C) f tiene el mayor intercepto con el eje y (D) g tiene la mayor tasa de cambio [key B] [skill func-compare] [tag A rate-ignores-x-step] [tag C compare-wrong-feature] [tag D compare-wrong-feature]",
    "story": "The function f is f(x) = 10x + 5. A table for the linear function g shows x: 0, 2, 4; g(x): 25, 35, 45. Which statement is true?",
    "storyEs": "La función f es f(x) = 10x + 5. Una tabla de la función lineal g muestra x: 0, 2, 4; g(x): 25, 35, 45. ¿Qué afirmación es verdadera?",
    "choices": [
@@ -8235,7 +8235,7 @@
      "text": "f has the greater y-intercept",
      "mistake": "compare-wrong-feature",
      "line": "C",
-     "textEs": "f tiene el mayor intercepto en y"
+     "textEs": "f tiene el mayor intercepto con el eje y"
     },
     {
      "text": "g has the greater rate of change",
@@ -8257,7 +8257,7 @@
    ],
    "category": "F",
    "kind": "plain",
-   "text": "The function f is f(x) = 6x + 10. A table for the linear function g shows x: 0, 2, 4; g(x): 25, 31, 37. Which statement is true? (A) f has the greater rate of change (B) f and g have the same rate of change (C) f has the greater y-intercept (D) g has the greater rate of change [es] La función f es f(x) = 6x + 10. Una tabla de la función lineal g muestra x: 0, 2, 4; g(x): 25, 31, 37. ¿Qué afirmación es verdadera? (A) f tiene la mayor tasa de cambio (B) f y g tienen la misma tasa de cambio (C) f tiene el mayor intercepto en y (D) g tiene la mayor tasa de cambio [key A] [skill func-compare] [tag B rate-ignores-x-step] [tag C compare-wrong-feature] [tag D compare-wrong-feature]",
+   "text": "The function f is f(x) = 6x + 10. A table for the linear function g shows x: 0, 2, 4; g(x): 25, 31, 37. Which statement is true? (A) f has the greater rate of change (B) f and g have the same rate of change (C) f has the greater y-intercept (D) g has the greater rate of change [es] La función f es f(x) = 6x + 10. Una tabla de la función lineal g muestra x: 0, 2, 4; g(x): 25, 31, 37. ¿Qué afirmación es verdadera? (A) f tiene la mayor tasa de cambio (B) f y g tienen la misma tasa de cambio (C) f tiene el mayor intercepto con el eje y (D) g tiene la mayor tasa de cambio [key A] [skill func-compare] [tag B rate-ignores-x-step] [tag C compare-wrong-feature] [tag D compare-wrong-feature]",
    "story": "The function f is f(x) = 6x + 10. A table for the linear function g shows x: 0, 2, 4; g(x): 25, 31, 37. Which statement is true?",
    "storyEs": "La función f es f(x) = 6x + 10. Una tabla de la función lineal g muestra x: 0, 2, 4; g(x): 25, 31, 37. ¿Qué afirmación es verdadera?",
    "choices": [
@@ -8277,7 +8277,7 @@
      "text": "f has the greater y-intercept",
      "mistake": "compare-wrong-feature",
      "line": "C",
-     "textEs": "f tiene el mayor intercepto en y"
+     "textEs": "f tiene el mayor intercepto con el eje y"
     },
     {
      "text": "g has the greater rate of change",
@@ -8299,7 +8299,7 @@
    ],
    "category": "F",
    "kind": "plain",
-   "text": "The function f is f(x) = 8x + 10. A table for the linear function g shows x: 0, 2, 4; g(x): 30, 38, 46. Which statement is true? (A) g has the greater rate of change (B) f has the greater rate of change (C) f has the greater y-intercept (D) f and g have the same rate of change [es] La función f es f(x) = 8x + 10. Una tabla de la función lineal g muestra x: 0, 2, 4; g(x): 30, 38, 46. ¿Qué afirmación es verdadera? (A) g tiene la mayor tasa de cambio (B) f tiene la mayor tasa de cambio (C) f tiene el mayor intercepto en y (D) f y g tienen la misma tasa de cambio [key B] [skill func-compare] [tag A compare-wrong-feature] [tag C compare-wrong-feature] [tag D rate-ignores-x-step]",
+   "text": "The function f is f(x) = 8x + 10. A table for the linear function g shows x: 0, 2, 4; g(x): 30, 38, 46. Which statement is true? (A) g has the greater rate of change (B) f has the greater rate of change (C) f has the greater y-intercept (D) f and g have the same rate of change [es] La función f es f(x) = 8x + 10. Una tabla de la función lineal g muestra x: 0, 2, 4; g(x): 30, 38, 46. ¿Qué afirmación es verdadera? (A) g tiene la mayor tasa de cambio (B) f tiene la mayor tasa de cambio (C) f tiene el mayor intercepto con el eje y (D) f y g tienen la misma tasa de cambio [key B] [skill func-compare] [tag A compare-wrong-feature] [tag C compare-wrong-feature] [tag D rate-ignores-x-step]",
    "story": "The function f is f(x) = 8x + 10. A table for the linear function g shows x: 0, 2, 4; g(x): 30, 38, 46. Which statement is true?",
    "storyEs": "La función f es f(x) = 8x + 10. Una tabla de la función lineal g muestra x: 0, 2, 4; g(x): 30, 38, 46. ¿Qué afirmación es verdadera?",
    "choices": [
@@ -8325,7 +8325,7 @@
      "text": "f has the greater y-intercept",
      "mistake": "compare-wrong-feature",
      "line": "C",
-     "textEs": "f tiene el mayor intercepto en y"
+     "textEs": "f tiene el mayor intercepto con el eje y"
     }
    ],
    "template": "compare-functions",
@@ -9508,9 +9508,9 @@
    ],
    "category": "F",
    "kind": "plain",
-   "text": "What is the y-intercept of the graph of 5x + 7y = 70? (A) (0, 14) (B) (0, 10) (C) (10, 0) (D) (14, 0) [es] ¿Cuál es el intercepto en y de la gráfica de 5x + 7y = 70? (A) (0, 14) (B) (0, 10) (C) (10, 0) (D) (14, 0) [key B] [skill linf-graph-intercepts] [tag A intercept-axis-swap] [tag C intercept-axis-swap] [tag D intercept-axis-swap]",
+   "text": "What is the y-intercept of the graph of 5x + 7y = 70? (A) (0, 14) (B) (0, 10) (C) (10, 0) (D) (14, 0) [es] ¿Cuál es el intercepto con el eje y de la gráfica de 5x + 7y = 70? (A) (0, 14) (B) (0, 10) (C) (10, 0) (D) (14, 0) [key B] [skill linf-graph-intercepts] [tag A intercept-axis-swap] [tag C intercept-axis-swap] [tag D intercept-axis-swap]",
    "story": "What is the y-intercept of the graph of 5x + 7y = 70?",
-   "storyEs": "¿Cuál es el intercepto en y de la gráfica de 5x + 7y = 70?",
+   "storyEs": "¿Cuál es el intercepto con el eje y de la gráfica de 5x + 7y = 70?",
    "choices": [
     {
      "text": "(0, 14)",
@@ -9546,9 +9546,9 @@
    ],
    "category": "F",
    "kind": "plain",
-   "text": "What is the x-intercept of the graph of 4x + 2y = 32? (A) (0, 8) (B) (0, 16) (C) (16, 0) (D) (8, 0) [es] ¿Cuál es el intercepto en x de la gráfica de 4x + 2y = 32? (A) (0, 8) (B) (0, 16) (C) (16, 0) (D) (8, 0) [key D] [skill linf-graph-intercepts] [tag A intercept-axis-swap] [tag B intercept-axis-swap] [tag C intercept-axis-swap]",
+   "text": "What is the x-intercept of the graph of 4x + 2y = 32? (A) (0, 8) (B) (0, 16) (C) (16, 0) (D) (8, 0) [es] ¿Cuál es el intercepto con el eje x de la gráfica de 4x + 2y = 32? (A) (0, 8) (B) (0, 16) (C) (16, 0) (D) (8, 0) [key D] [skill linf-graph-intercepts] [tag A intercept-axis-swap] [tag B intercept-axis-swap] [tag C intercept-axis-swap]",
    "story": "What is the x-intercept of the graph of 4x + 2y = 32?",
-   "storyEs": "¿Cuál es el intercepto en x de la gráfica de 4x + 2y = 32?",
+   "storyEs": "¿Cuál es el intercepto con el eje x de la gráfica de 4x + 2y = 32?",
    "choices": [
     {
      "text": "(0, 8)",
@@ -9584,9 +9584,9 @@
    ],
    "category": "F",
    "kind": "plain",
-   "text": "What is the x-intercept of the graph of 2x + 4y = 8? (A) (0, 4) (B) (4, 0) (C) (0, 2) (D) (2, 0) [es] ¿Cuál es el intercepto en x de la gráfica de 2x + 4y = 8? (A) (0, 4) (B) (4, 0) (C) (0, 2) (D) (2, 0) [key B] [skill linf-graph-intercepts] [tag A intercept-axis-swap] [tag C intercept-axis-swap] [tag D intercept-axis-swap]",
+   "text": "What is the x-intercept of the graph of 2x + 4y = 8? (A) (0, 4) (B) (4, 0) (C) (0, 2) (D) (2, 0) [es] ¿Cuál es el intercepto con el eje x de la gráfica de 2x + 4y = 8? (A) (0, 4) (B) (4, 0) (C) (0, 2) (D) (2, 0) [key B] [skill linf-graph-intercepts] [tag A intercept-axis-swap] [tag C intercept-axis-swap] [tag D intercept-axis-swap]",
    "story": "What is the x-intercept of the graph of 2x + 4y = 8?",
-   "storyEs": "¿Cuál es el intercepto en x de la gráfica de 2x + 4y = 8?",
+   "storyEs": "¿Cuál es el intercepto con el eje x de la gráfica de 2x + 4y = 8?",
    "choices": [
     {
      "text": "(0, 4)",
@@ -10102,84 +10102,6 @@
    ],
    "category": "F",
    "kind": "plain",
-   "text": "A population is modeled by P(t) = 40(2)^t. What is P(4)? (A) 640 (B) 320 (C) 48 (D) 40960000 [es] Una población se modela con P(t) = 40(2)^t. ¿Cuánto es P(4)? (A) 640 (B) 320 (C) 48 (D) 40960000 [key A] [skill exp-evaluate] [tag B exponent] [tag C add-vs-multiply] [tag D order-of-operations]",
-   "story": "A population is modeled by P(t) = 40(2)^t. What is P(4)?",
-   "storyEs": "Una población se modela con P(t) = 40(2)^t. ¿Cuánto es P(4)?",
-   "choices": [
-    {
-     "text": "320",
-     "mistake": "exponent-rules",
-     "line": "B",
-     "plain": true
-    },
-    {
-     "text": "48",
-     "mistake": "add-vs-multiply",
-     "line": "C"
-    },
-    {
-     "text": "40960000",
-     "mistake": "order-of-operations",
-     "line": "D"
-    },
-    {
-     "text": "640",
-     "mistake": null,
-     "line": "A"
-    }
-   ],
-   "template": "exp-evaluate",
-   "seed": 1
-  },
-  {
-   "id": "rg-1-exp-evaluate-2",
-   "part": 1,
-   "type": "mc",
-   "credits": 2,
-   "skills": [
-    "exp-evaluate"
-   ],
-   "category": "F",
-   "kind": "plain",
-   "text": "A population is modeled by P(t) = 80(2)^t. What is P(4)? (A) 640 (B) 88 (C) 1280 (D) 655360000 [es] Una población se modela con P(t) = 80(2)^t. ¿Cuánto es P(4)? (A) 640 (B) 88 (C) 1280 (D) 655360000 [key C] [skill exp-evaluate] [tag A exponent] [tag B add-vs-multiply] [tag D order-of-operations]",
-   "story": "A population is modeled by P(t) = 80(2)^t. What is P(4)?",
-   "storyEs": "Una población se modela con P(t) = 80(2)^t. ¿Cuánto es P(4)?",
-   "choices": [
-    {
-     "text": "640",
-     "mistake": "exponent-rules",
-     "line": "A",
-     "plain": true
-    },
-    {
-     "text": "88",
-     "mistake": "add-vs-multiply",
-     "line": "B"
-    },
-    {
-     "text": "655360000",
-     "mistake": "order-of-operations",
-     "line": "D"
-    },
-    {
-     "text": "1280",
-     "mistake": null,
-     "line": "C"
-    }
-   ],
-   "template": "exp-evaluate",
-   "seed": 2
-  },
-  {
-   "id": "rg-1-exp-evaluate-3",
-   "part": 1,
-   "type": "mc",
-   "credits": 2,
-   "skills": [
-    "exp-evaluate"
-   ],
-   "category": "F",
-   "kind": "plain",
    "text": "A population is modeled by P(t) = 70(0.5)^t. What is P(2)? (A) 17.5 (B) 70 (C) 71 (D) 1225 [es] Una población se modela con P(t) = 70(0.5)^t. ¿Cuánto es P(2)? (A) 17.5 (B) 70 (C) 71 (D) 1225 [key A] [skill exp-evaluate] [tag B exponent] [tag C add-vs-multiply] [tag D order-of-operations]",
    "story": "A population is modeled by P(t) = 70(0.5)^t. What is P(2)?",
    "storyEs": "Una población se modela con P(t) = 70(0.5)^t. ¿Cuánto es P(2)?",
@@ -10208,6 +10130,84 @@
    ],
    "template": "exp-evaluate",
    "seed": 3
+  },
+  {
+   "id": "rg-1-exp-evaluate-2",
+   "part": 1,
+   "type": "mc",
+   "credits": 2,
+   "skills": [
+    "exp-evaluate"
+   ],
+   "category": "F",
+   "kind": "plain",
+   "text": "A population is modeled by P(t) = 40(1.5)^t. What is P(2)? (A) 3600 (B) 90 (C) 43 (D) 120 [es] Una población se modela con P(t) = 40(1.5)^t. ¿Cuánto es P(2)? (A) 3600 (B) 90 (C) 43 (D) 120 [key B] [skill exp-evaluate] [tag A order-of-operations] [tag C add-vs-multiply] [tag D exponent]",
+   "story": "A population is modeled by P(t) = 40(1.5)^t. What is P(2)?",
+   "storyEs": "Una población se modela con P(t) = 40(1.5)^t. ¿Cuánto es P(2)?",
+   "choices": [
+    {
+     "text": "3600",
+     "mistake": "order-of-operations",
+     "line": "A"
+    },
+    {
+     "text": "43",
+     "mistake": "add-vs-multiply",
+     "line": "C"
+    },
+    {
+     "text": "120",
+     "mistake": "exponent-rules",
+     "line": "D",
+     "plain": true
+    },
+    {
+     "text": "90",
+     "mistake": null,
+     "line": "B"
+    }
+   ],
+   "template": "exp-evaluate",
+   "seed": 4
+  },
+  {
+   "id": "rg-1-exp-evaluate-3",
+   "part": 1,
+   "type": "mc",
+   "credits": 2,
+   "skills": [
+    "exp-evaluate"
+   ],
+   "category": "F",
+   "kind": "plain",
+   "text": "A population is modeled by P(t) = 90(1.5)^t. What is P(2)? (A) 202.5 (B) 93 (C) 18225 (D) 270 [es] Una población se modela con P(t) = 90(1.5)^t. ¿Cuánto es P(2)? (A) 202.5 (B) 93 (C) 18225 (D) 270 [key A] [skill exp-evaluate] [tag B add-vs-multiply] [tag C order-of-operations] [tag D exponent]",
+   "story": "A population is modeled by P(t) = 90(1.5)^t. What is P(2)?",
+   "storyEs": "Una población se modela con P(t) = 90(1.5)^t. ¿Cuánto es P(2)?",
+   "choices": [
+    {
+     "text": "93",
+     "mistake": "add-vs-multiply",
+     "line": "B"
+    },
+    {
+     "text": "18225",
+     "mistake": "order-of-operations",
+     "line": "C"
+    },
+    {
+     "text": "270",
+     "mistake": "exponent-rules",
+     "line": "D",
+     "plain": true
+    },
+    {
+     "text": "202.5",
+     "mistake": null,
+     "line": "A"
+    }
+   ],
+   "template": "exp-evaluate",
+   "seed": 7
   },
   {
    "id": "rg-1-exp-write-context-1",
@@ -10561,7 +10561,7 @@
    ],
    "category": "F",
    "kind": "plain",
-   "text": "Plan A pays $400 each week. Plan B pays $2 in week 1 and doubles the pay each week. Which plan pays more in week 18? (A) Plan B, because doubling passes a steady amount in time (B) Plan A, because it still pays more in week 3 (C) Plan A, because it pays more in week 1 (D) Plan A, because $400 is more than double $2 [es] El plan A paga $400 cada semana. El plan B paga $2 en la semana 1 y duplica el pago cada semana. ¿Qué plan paga más en la semana 18? (A) El plan B, porque duplicar supera con el tiempo a una cantidad fija (B) El plan A, porque todavía paga más en la semana 3 (C) El plan A, porque paga más en la semana 1 (D) El plan A, porque $400 es más que el doble de $2 [key A] [skill exp-compare-growth] [tag B early-values-only] [tag C early-values-only] [tag D early-values-only]",
+   "text": "Plan A pays $400 each week. Plan B pays $2 in week 1 and doubles the pay each week. Which plan pays more in week 18? (A) Plan B, because doubling passes a steady amount in time (B) Plan A, because it still pays more in week 3 (C) Plan B, because it pays more in week 1 (D) Plan A, because $400 is more than double $2 [es] El plan A paga $400 cada semana. El plan B paga $2 en la semana 1 y duplica el pago cada semana. ¿Qué plan paga más en la semana 18? (A) El plan B, porque duplicar supera con el tiempo a una cantidad fija (B) El plan A, porque todavía paga más en la semana 3 (C) El plan B, porque paga más en la semana 1 (D) El plan A, porque $400 es más que el doble de $2 [key A] [skill exp-compare-growth] [tag B early-values-only] [tag C early-values-only] [tag D early-values-only]",
    "story": "Plan A pays $400 each week. Plan B pays $2 in week 1 and doubles the pay each week. Which plan pays more in week 18?",
    "storyEs": "El plan A paga $400 cada semana. El plan B paga $2 en la semana 1 y duplica el pago cada semana. ¿Qué plan paga más en la semana 18?",
    "choices": [
@@ -10572,10 +10572,10 @@
      "textEs": "El plan A, porque todavía paga más en la semana 3"
     },
     {
-     "text": "Plan A, because it pays more in week 1",
+     "text": "Plan B, because it pays more in week 1",
      "mistake": "early-values-only",
      "line": "C",
-     "textEs": "El plan A, porque paga más en la semana 1"
+     "textEs": "El plan B, porque paga más en la semana 1"
     },
     {
      "text": "Plan B, because doubling passes a steady amount in time",
@@ -10603,15 +10603,15 @@
    ],
    "category": "F",
    "kind": "plain",
-   "text": "Plan A pays $100 each week. Plan B pays $3 in week 1 and doubles the pay each week. Which plan pays more in week 19? (A) Plan A, because it pays more in week 1 (B) Plan A, because it still pays more in week 3 (C) Plan A, because $100 is more than double $3 (D) Plan B, because doubling passes a steady amount in time [es] El plan A paga $100 cada semana. El plan B paga $3 en la semana 1 y duplica el pago cada semana. ¿Qué plan paga más en la semana 19? (A) El plan A, porque paga más en la semana 1 (B) El plan A, porque todavía paga más en la semana 3 (C) El plan A, porque $100 es más que el doble de $3 (D) El plan B, porque duplicar supera con el tiempo a una cantidad fija [key D] [skill exp-compare-growth] [tag A early-values-only] [tag B early-values-only] [tag C early-values-only]",
+   "text": "Plan A pays $100 each week. Plan B pays $3 in week 1 and doubles the pay each week. Which plan pays more in week 19? (A) Plan B, because it pays more in week 1 (B) Plan A, because it still pays more in week 3 (C) Plan A, because $100 is more than double $3 (D) Plan B, because doubling passes a steady amount in time [es] El plan A paga $100 cada semana. El plan B paga $3 en la semana 1 y duplica el pago cada semana. ¿Qué plan paga más en la semana 19? (A) El plan B, porque paga más en la semana 1 (B) El plan A, porque todavía paga más en la semana 3 (C) El plan A, porque $100 es más que el doble de $3 (D) El plan B, porque duplicar supera con el tiempo a una cantidad fija [key D] [skill exp-compare-growth] [tag A early-values-only] [tag B early-values-only] [tag C early-values-only]",
    "story": "Plan A pays $100 each week. Plan B pays $3 in week 1 and doubles the pay each week. Which plan pays more in week 19?",
    "storyEs": "El plan A paga $100 cada semana. El plan B paga $3 en la semana 1 y duplica el pago cada semana. ¿Qué plan paga más en la semana 19?",
    "choices": [
     {
-     "text": "Plan A, because it pays more in week 1",
+     "text": "Plan B, because it pays more in week 1",
      "mistake": "early-values-only",
      "line": "A",
-     "textEs": "El plan A, porque paga más en la semana 1"
+     "textEs": "El plan B, porque paga más en la semana 1"
     },
     {
      "text": "Plan B, because doubling passes a steady amount in time",
@@ -10645,7 +10645,7 @@
    ],
    "category": "F",
    "kind": "plain",
-   "text": "Plan A pays $100 each week. Plan B pays $3 in week 1 and doubles the pay each week. Which plan pays more in week 14? (A) Plan A, because it still pays more in week 3 (B) Plan B, because doubling passes a steady amount in time (C) Plan A, because it pays more in week 1 (D) Plan A, because $100 is more than double $3 [es] El plan A paga $100 cada semana. El plan B paga $3 en la semana 1 y duplica el pago cada semana. ¿Qué plan paga más en la semana 14? (A) El plan A, porque todavía paga más en la semana 3 (B) El plan B, porque duplicar supera con el tiempo a una cantidad fija (C) El plan A, porque paga más en la semana 1 (D) El plan A, porque $100 es más que el doble de $3 [key B] [skill exp-compare-growth] [tag A early-values-only] [tag C early-values-only] [tag D early-values-only]",
+   "text": "Plan A pays $100 each week. Plan B pays $3 in week 1 and doubles the pay each week. Which plan pays more in week 14? (A) Plan A, because it still pays more in week 3 (B) Plan B, because doubling passes a steady amount in time (C) Plan B, because it pays more in week 1 (D) Plan A, because $100 is more than double $3 [es] El plan A paga $100 cada semana. El plan B paga $3 en la semana 1 y duplica el pago cada semana. ¿Qué plan paga más en la semana 14? (A) El plan A, porque todavía paga más en la semana 3 (B) El plan B, porque duplicar supera con el tiempo a una cantidad fija (C) El plan B, porque paga más en la semana 1 (D) El plan A, porque $100 es más que el doble de $3 [key B] [skill exp-compare-growth] [tag A early-values-only] [tag C early-values-only] [tag D early-values-only]",
    "story": "Plan A pays $100 each week. Plan B pays $3 in week 1 and doubles the pay each week. Which plan pays more in week 14?",
    "storyEs": "El plan A paga $100 cada semana. El plan B paga $3 en la semana 1 y duplica el pago cada semana. ¿Qué plan paga más en la semana 14?",
    "choices": [
@@ -10656,10 +10656,10 @@
      "textEs": "El plan A, porque todavía paga más en la semana 3"
     },
     {
-     "text": "Plan A, because it pays more in week 1",
+     "text": "Plan B, because it pays more in week 1",
      "mistake": "early-values-only",
      "line": "C",
-     "textEs": "El plan A, porque paga más en la semana 1"
+     "textEs": "El plan B, porque paga más en la semana 1"
     },
     {
      "text": "Plan B, because doubling passes a steady amount in time",
@@ -12538,82 +12538,6 @@
    ],
    "category": "N",
    "kind": "plain",
-   "text": "Simplify 67 ÷ 7. Round to the nearest hundredth.",
-   "story": "Kwame cuts a 67-foot rope into 7 equal pieces. To the nearest hundredth of a foot, how long is each piece?",
-   "storyEs": "Kwame corta una cuerda de 67 pies en 7 pedazos iguales. A la centésima de pie más cercana, ¿cuánto mide cada pedazo?",
-   "choices": [
-    {
-     "text": "9.6",
-     "mistake": "rounding-precision",
-     "line": "9.6"
-    },
-    {
-     "text": "9.58",
-     "mistake": "rounding-precision",
-     "line": "9.58"
-    },
-    {
-     "text": "9.57",
-     "mistake": null,
-     "line": "9.57"
-    },
-    {
-     "text": "10",
-     "mistake": "rounding-precision",
-     "line": "10"
-    }
-   ],
-   "template": "accuracy",
-   "seed": 1
-  },
-  {
-   "id": "rg-1-accuracy-2",
-   "part": 1,
-   "type": "mc",
-   "credits": 2,
-   "skills": [
-    "num-accuracy"
-   ],
-   "category": "N",
-   "kind": "plain",
-   "text": "Simplify 29 ÷ 7. Round to the nearest hundredth.",
-   "story": "Lucía cuts a 29-foot rope into 7 equal pieces. To the nearest hundredth of a foot, how long is each piece?",
-   "storyEs": "Lucía corta una cuerda de 29 pies en 7 pedazos iguales. A la centésima de pie más cercana, ¿cuánto mide cada pedazo?",
-   "choices": [
-    {
-     "text": "4.1",
-     "mistake": "rounding-precision",
-     "line": "4.1"
-    },
-    {
-     "text": "4.14",
-     "mistake": null,
-     "line": "4.14"
-    },
-    {
-     "text": "4.15",
-     "mistake": "rounding-precision",
-     "line": "4.15"
-    },
-    {
-     "text": "4",
-     "mistake": "rounding-precision",
-     "line": "4"
-    }
-   ],
-   "template": "accuracy",
-   "seed": 2
-  },
-  {
-   "id": "rg-1-accuracy-3",
-   "part": 1,
-   "type": "mc",
-   "credits": 2,
-   "skills": [
-    "num-accuracy"
-   ],
-   "category": "N",
-   "kind": "plain",
    "text": "Simplify 51 ÷ 11. Round to the nearest hundredth.",
    "story": "Jalen cuts a 51-foot rope into 11 equal pieces. To the nearest hundredth of a foot, how long is each piece?",
    "storyEs": "Jalen corta una cuerda de 51 pies en 11 pedazos iguales. A la centésima de pie más cercana, ¿cuánto mide cada pedazo?",
@@ -12641,6 +12565,82 @@
    ],
    "template": "accuracy",
    "seed": 4
+  },
+  {
+   "id": "rg-1-accuracy-2",
+   "part": 1,
+   "type": "mc",
+   "credits": 2,
+   "skills": [
+    "num-accuracy"
+   ],
+   "category": "N",
+   "kind": "plain",
+   "text": "Simplify 39 ÷ 11. Round to the nearest hundredth.",
+   "story": "Jalen cuts a 39-foot rope into 11 equal pieces. To the nearest hundredth of a foot, how long is each piece?",
+   "storyEs": "Jalen corta una cuerda de 39 pies en 11 pedazos iguales. A la centésima de pie más cercana, ¿cuánto mide cada pedazo?",
+   "choices": [
+    {
+     "text": "3.55",
+     "mistake": null,
+     "line": "3.55"
+    },
+    {
+     "text": "3.5",
+     "mistake": "rounding-precision",
+     "line": "3.5"
+    },
+    {
+     "text": "3.54",
+     "mistake": "rounding-precision",
+     "line": "3.54"
+    },
+    {
+     "text": "4",
+     "mistake": "rounding-precision",
+     "line": "4"
+    }
+   ],
+   "template": "accuracy",
+   "seed": 11
+  },
+  {
+   "id": "rg-1-accuracy-3",
+   "part": 1,
+   "type": "mc",
+   "credits": 2,
+   "skills": [
+    "num-accuracy"
+   ],
+   "category": "N",
+   "kind": "plain",
+   "text": "Simplify 46 ÷ 6. Round to the nearest hundredth.",
+   "story": "Dario cuts a 46-foot rope into 6 equal pieces. To the nearest hundredth of a foot, how long is each piece?",
+   "storyEs": "Dario corta una cuerda de 46 pies en 6 pedazos iguales. A la centésima de pie más cercana, ¿cuánto mide cada pedazo?",
+   "choices": [
+    {
+     "text": "7.7",
+     "mistake": "rounding-precision",
+     "line": "7.7"
+    },
+    {
+     "text": "7.66",
+     "mistake": "rounding-precision",
+     "line": "7.66"
+    },
+    {
+     "text": "8",
+     "mistake": "rounding-precision",
+     "line": "8"
+    },
+    {
+     "text": "7.67",
+     "mistake": null,
+     "line": "7.67"
+    }
+   ],
+   "template": "accuracy",
+   "seed": 14
   },
   {
    "id": "rg-1-unit-conversion-1",
@@ -13729,9 +13729,9 @@
    ],
    "category": "S",
    "kind": "plain",
-   "text": "A scatter plot of the price of a snack, x, and snacks sold, y, has the points (1, 45), (2, 45), (3, 37), (4, 37), (5, 29), (6, 30). Which describes the plot? (A) a strong positive association (B) a strong negative association (C) proof that more x makes y go down (D) a weak association, because y goes down [es] Un diagrama de dispersión de el precio de una merienda, x, y meriendas vendidas, y, tiene los puntos (1, 45), (2, 45), (3, 37), (4, 37), (5, 29), (6, 30). ¿Qué describe el diagrama? (A) una asociación positiva fuerte (B) una asociación negativa fuerte (C) una demostración de que más x hace bajar y (D) una asociación débil, porque y baja [key B] [skill stat-scatter-association] [tag A association-sign] [tag C correlation-as-cause] [tag D r-sign-strength]",
+   "text": "A scatter plot of the price of a snack, x, and snacks sold, y, has the points (1, 45), (2, 45), (3, 37), (4, 37), (5, 29), (6, 30). Which describes the plot? (A) a strong positive association (B) a strong negative association (C) proof that more x makes y go down (D) a weak association, because y goes down [es] Un diagrama de dispersión del precio de una merienda, x, y meriendas vendidas, y, tiene los puntos (1, 45), (2, 45), (3, 37), (4, 37), (5, 29), (6, 30). ¿Qué describe el diagrama? (A) una asociación positiva fuerte (B) una asociación negativa fuerte (C) una demostración de que más x hace bajar y (D) una asociación débil, porque y baja [key B] [skill stat-scatter-association] [tag A association-sign] [tag C correlation-as-cause] [tag D r-sign-strength]",
    "story": "A scatter plot of the price of a snack, x, and snacks sold, y, has the points (1, 45), (2, 45), (3, 37), (4, 37), (5, 29), (6, 30). Which describes the plot?",
-   "storyEs": "Un diagrama de dispersión de el precio de una merienda, x, y meriendas vendidas, y, tiene los puntos (1, 45), (2, 45), (3, 37), (4, 37), (5, 29), (6, 30). ¿Qué describe el diagrama?",
+   "storyEs": "Un diagrama de dispersión del precio de una merienda, x, y meriendas vendidas, y, tiene los puntos (1, 45), (2, 45), (3, 37), (4, 37), (5, 29), (6, 30). ¿Qué describe el diagrama?",
    "choices": [
     {
      "text": "a strong positive association",
@@ -14056,7 +14056,7 @@
    ],
    "category": "S",
    "kind": "plain",
-   "text": "A study finds r = 0.91 between ice cream sales and sunburns. A writer says eating ice cream causes sunburns. Is the writer right? (A) Yes, a link in data proves a cause (B) No, a link in data does not prove a cause (C) Yes, because r is close to 1 (D) Yes, because the two go up together [es] Un estudio halla r = 0.91 entre las ventas de helado y las quemaduras de sol. Un autor dice que comer helado causa quemaduras de sol. ¿Tiene razón el autor? (A) Sí, una relación en los datos demuestra una causa (B) No, una relación en los datos no demuestra una causa (C) Sí, porque r está cerca de 1 (D) Sí, porque los dos suben juntos [key B] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag C correlation-as-cause] [tag D correlation-as-cause]",
+   "text": "A study finds r = 0.91 between ice cream sales and sunburns. A writer says eating ice cream causes sunburns. Is the writer right? (A) Yes, a link in data proves a cause (B) No, a link in data does not prove a cause (C) Yes, because r is close to 1 (D) No, the link shows that sunburns make people buy ice cream [es] Un estudio halla r = 0.91 entre las ventas de helado y las quemaduras de sol. Un autor dice que comer helado causa quemaduras de sol. ¿Tiene razón el autor? (A) Sí, una relación en los datos demuestra una causa (B) No, una relación en los datos no demuestra una causa (C) Sí, porque r está cerca de 1 (D) No, la relación muestra que las quemaduras de sol hacen que la gente compre helado [key B] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag C correlation-as-cause] [tag D correlation-as-cause]",
    "story": "A study finds r = 0.91 between ice cream sales and sunburns. A writer says eating ice cream causes sunburns. Is the writer right?",
    "storyEs": "Un estudio halla r = 0.91 entre las ventas de helado y las quemaduras de sol. Un autor dice que comer helado causa quemaduras de sol. ¿Tiene razón el autor?",
    "choices": [
@@ -14079,10 +14079,10 @@
      "textEs": "Sí, porque r está cerca de 1"
     },
     {
-     "text": "Yes, because the two go up together",
+     "text": "No, the link shows that sunburns make people buy ice cream",
      "mistake": "correlation-as-cause",
      "line": "D",
-     "textEs": "Sí, porque los dos suben juntos"
+     "textEs": "No, la relación muestra que las quemaduras de sol hacen que la gente compre helado"
     }
    ],
    "template": "correlation-causation",
@@ -14098,7 +14098,7 @@
    ],
    "category": "S",
    "kind": "plain",
-   "text": "A study finds r = 0.88 between shoe size and spelling skill in a school. A writer says bigger feet cause better spelling. Is the writer right? (A) No, a link in data does not prove a cause (B) Yes, because the two go up together (C) Yes, because r is close to 1 (D) Yes, a link in data proves a cause [es] Un estudio halla r = 0.88 entre la talla de zapato y la ortografía en una escuela. Un autor dice que los pies más grandes causan mejor ortografía. ¿Tiene razón el autor? (A) No, una relación en los datos no demuestra una causa (B) Sí, porque los dos suben juntos (C) Sí, porque r está cerca de 1 (D) Sí, una relación en los datos demuestra una causa [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag C correlation-as-cause] [tag D correlation-as-cause]",
+   "text": "A study finds r = 0.88 between shoe size and spelling skill in a school. A writer says bigger feet cause better spelling. Is the writer right? (A) No, a link in data does not prove a cause (B) No, the link shows that better spelling makes feet grow (C) Yes, because r is close to 1 (D) Yes, a link in data proves a cause [es] Un estudio halla r = 0.88 entre la talla de zapato y la ortografía en una escuela. Un autor dice que los pies más grandes causan mejor ortografía. ¿Tiene razón el autor? (A) No, una relación en los datos no demuestra una causa (B) No, la relación muestra que una mejor ortografía hace crecer los pies (C) Sí, porque r está cerca de 1 (D) Sí, una relación en los datos demuestra una causa [key A] [skill stat-correlation-causation] [tag B correlation-as-cause] [tag C correlation-as-cause] [tag D correlation-as-cause]",
    "story": "A study finds r = 0.88 between shoe size and spelling skill in a school. A writer says bigger feet cause better spelling. Is the writer right?",
    "storyEs": "Un estudio halla r = 0.88 entre la talla de zapato y la ortografía en una escuela. Un autor dice que los pies más grandes causan mejor ortografía. ¿Tiene razón el autor?",
    "choices": [
@@ -14109,10 +14109,10 @@
      "textEs": "No, una relación en los datos no demuestra una causa"
     },
     {
-     "text": "Yes, because the two go up together",
+     "text": "No, the link shows that better spelling makes feet grow",
      "mistake": "correlation-as-cause",
      "line": "B",
-     "textEs": "Sí, porque los dos suben juntos"
+     "textEs": "No, la relación muestra que una mejor ortografía hace crecer los pies"
     },
     {
      "text": "Yes, because r is close to 1",
@@ -14140,7 +14140,7 @@
    ],
    "category": "S",
    "kind": "plain",
-   "text": "A study finds r = 0.91 between the number of books in a home and reading grades. A writer says owning more books causes better reading. Is the writer right? (A) Yes, because r is close to 1 (B) Yes, a link in data proves a cause (C) No, a link in data does not prove a cause (D) Yes, because the two go up together [es] Un estudio halla r = 0.91 entre el número de libros en una casa y el nivel de lectura. Un autor dice que tener más libros causa una mejor lectura. ¿Tiene razón el autor? (A) Sí, porque r está cerca de 1 (B) Sí, una relación en los datos demuestra una causa (C) No, una relación en los datos no demuestra una causa (D) Sí, porque los dos suben juntos [key C] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag B correlation-as-cause] [tag D correlation-as-cause]",
+   "text": "A study finds r = 0.91 between the number of books in a home and reading grades. A writer says owning more books causes better reading. Is the writer right? (A) Yes, because r is close to 1 (B) Yes, a link in data proves a cause (C) No, a link in data does not prove a cause (D) No, the link shows that good readers collect more books [es] Un estudio halla r = 0.91 entre el número de libros en una casa y el nivel de lectura. Un autor dice que tener más libros causa una mejor lectura. ¿Tiene razón el autor? (A) Sí, porque r está cerca de 1 (B) Sí, una relación en los datos demuestra una causa (C) No, una relación en los datos no demuestra una causa (D) No, la relación muestra que los buenos lectores juntan más libros [key C] [skill stat-correlation-causation] [tag A correlation-as-cause] [tag B correlation-as-cause] [tag D correlation-as-cause]",
    "story": "A study finds r = 0.91 between the number of books in a home and reading grades. A writer says owning more books causes better reading. Is the writer right?",
    "storyEs": "Un estudio halla r = 0.91 entre el número de libros en una casa y el nivel de lectura. Un autor dice que tener más libros causa una mejor lectura. ¿Tiene razón el autor?",
    "choices": [
@@ -14163,10 +14163,10 @@
      "textEs": "Sí, una relación en los datos demuestra una causa"
     },
     {
-     "text": "Yes, because the two go up together",
+     "text": "No, the link shows that good readers collect more books",
      "mistake": "correlation-as-cause",
      "line": "D",
-     "textEs": "Sí, porque los dos suben juntos"
+     "textEs": "No, la relación muestra que los buenos lectores juntan más libros"
     }
    ],
    "template": "correlation-causation",
@@ -17670,7 +17670,7 @@
    "kind": "plain",
    "text": "Solve x² − 2x − 21 = −3x − 1",
    "story": "The graphs of y = x² − 2x − 21 and y = −3x − 1 cross at two points. Find the x-values of those points. Use algebra and show each step.",
-   "storyEs": "Las gráficas de y = x² − 2x − 21 y y = −3x − 1 se cruzan en dos puntos. Halla los valores de x de esos puntos. Usa álgebra y muestra cada paso.",
+   "storyEs": "La gráfica de y = x² − 2x − 21 y la de y = −3x − 1 se cruzan en dos puntos. Halla los valores de x de esos puntos. Usa álgebra y muestra cada paso.",
    "solution": [
     "x² − 2x − 21 = −3x − 1",
     "x² + x − 20 = 0",
@@ -17716,7 +17716,7 @@
    "kind": "plain",
    "text": "Solve x² + 3x − 11 = x + 4",
    "story": "The graphs of y = x² + 3x − 11 and y = x + 4 cross at two points. Find the x-values of those points. Use algebra and show each step.",
-   "storyEs": "Las gráficas de y = x² + 3x − 11 y y = x + 4 se cruzan en dos puntos. Halla los valores de x de esos puntos. Usa álgebra y muestra cada paso.",
+   "storyEs": "La gráfica de y = x² + 3x − 11 y la de y = x + 4 se cruzan en dos puntos. Halla los valores de x de esos puntos. Usa álgebra y muestra cada paso.",
    "solution": [
     "x² + 3x − 11 = x + 4",
     "x² + 2x − 15 = 0",
@@ -17762,7 +17762,7 @@
    "kind": "plain",
    "text": "Solve x² − x − 3 = 4x + 3",
    "story": "The graphs of y = x² − x − 3 and y = 4x + 3 cross at two points. Find the x-values of those points. Use algebra and show each step.",
-   "storyEs": "Las gráficas de y = x² − x − 3 y y = 4x + 3 se cruzan en dos puntos. Halla los valores de x de esos puntos. Usa álgebra y muestra cada paso.",
+   "storyEs": "La gráfica de y = x² − x − 3 y la de y = 4x + 3 se cruzan en dos puntos. Halla los valores de x de esos puntos. Usa álgebra y muestra cada paso.",
    "solution": [
     "x² − x − 3 = 4x + 3",
     "x² − 5x − 6 = 0",
@@ -21529,7 +21529,7 @@
    "kind": "graph",
    "text": "Graph the system x + y ≤ 10 and 2x + 5y ≥ 20.",
    "story": "A stand sells x cups of tea for $2 each and y cups of cocoa for $5 each. It has at most 10 cups to sell and needs to take in at least $20.",
-   "storyEs": "Un puesto vende x tazas de té a $2 cada una y y tazas de chocolate a $5 cada una. Tiene como máximo 10 tazas para vender y necesita juntar al menos $20.",
+   "storyEs": "Un puesto vende x tazas de té a $2 cada una, junto con y tazas de chocolate a $5 cada una. Tiene como máximo 10 tazas para vender y necesita juntar al menos $20.",
    "tasks": [
     "Write a system of inequalities for the story.",
     "Graph the system on the grid.",
@@ -21539,7 +21539,7 @@
    "tasksEs": [
     "Escribe un sistema de desigualdades para la historia.",
     "Grafica el sistema en la cuadrícula.",
-    "Di un par de números x y y que funcione.",
+    "Di un par (x, y) que funcione.",
     "Di cómo sabes que tu par funciona."
    ],
    "solution": [
@@ -21803,8 +21803,8 @@
    "category": "A",
    "kind": "graph",
    "text": "Graph the system x + y ≤ 10 and 3x + 5y ≥ 30.",
-   "story": "Mateo works x hours walking dogs at $3 an hour and y hours tutoring at $5 an hour. Mateo can work at most 10 hours and wants to earn at least $30.",
-   "storyEs": "Mateo trabaja x horas paseando perros a $3 por hora y y horas dando tutorías a $5 por hora. Mateo puede trabajar como máximo 10 horas y quiere ganar al menos $30.",
+   "story": "In a card game, each red card is worth 3 points and each blue card is worth 5 points. Mateo holds x red cards and y blue cards: at most 10 cards, and at least 30 points.",
+   "storyEs": "En un juego de cartas, cada carta roja vale 3 puntos y cada carta azul vale 5 puntos. Mateo tiene x cartas rojas, junto con y cartas azules: como máximo 10 cartas, y al menos 30 puntos.",
    "tasks": [
     "Write a system of inequalities for the story.",
     "Graph the system on the grid.",
@@ -21814,7 +21814,7 @@
    "tasksEs": [
     "Escribe un sistema de desigualdades para la historia.",
     "Grafica el sistema en la cuadrícula.",
-    "Di un par de números x y y que funcione.",
+    "Di un par (x, y) que funcione.",
     "Di cómo sabes que tu par funciona."
    ],
    "solution": [
@@ -22057,7 +22057,7 @@
    "kind": "graph",
    "text": "Graph the system x + y ≤ 10 and 3x + 5y ≥ 30.",
    "story": "A stand sells x cups of tea for $3 each and y cups of cocoa for $5 each. It has at most 10 cups to sell and needs to take in at least $30.",
-   "storyEs": "Un puesto vende x tazas de té a $3 cada una y y tazas de chocolate a $5 cada una. Tiene como máximo 10 tazas para vender y necesita juntar al menos $30.",
+   "storyEs": "Un puesto vende x tazas de té a $3 cada una, junto con y tazas de chocolate a $5 cada una. Tiene como máximo 10 tazas para vender y necesita juntar al menos $30.",
    "tasks": [
     "Write a system of inequalities for the story.",
     "Graph the system on the grid.",
@@ -22067,7 +22067,7 @@
    "tasksEs": [
     "Escribe un sistema de desigualdades para la historia.",
     "Grafica el sistema en la cuadrícula.",
-    "Di un par de números x y y que funcione.",
+    "Di un par (x, y) que funcione.",
     "Di cómo sabes que tu par funciona."
    ],
    "solution": [
@@ -22310,7 +22310,7 @@
    "kind": "graph",
    "text": "Graph the system x + y ≤ 9 and x + 3y ≥ 9.",
    "story": "In a card game, each red card is worth 1 point and each blue card is worth 3 points. Priya holds x red cards and y blue cards: at most 9 cards, and at least 9 points.",
-   "storyEs": "En un juego de cartas, cada carta roja vale 1 punto y cada carta azul vale 3 puntos. Priya tiene x cartas rojas y y cartas azules: como máximo 9 cartas, y al menos 9 puntos.",
+   "storyEs": "En un juego de cartas, cada carta roja vale 1 punto y cada carta azul vale 3 puntos. Priya tiene x cartas rojas, junto con y cartas azules: como máximo 9 cartas, y al menos 9 puntos.",
    "tasks": [
     "Write a system of inequalities for the story.",
     "Graph the system on the grid.",
@@ -22320,7 +22320,7 @@
    "tasksEs": [
     "Escribe un sistema de desigualdades para la historia.",
     "Grafica el sistema en la cuadrícula.",
-    "Di un par de números x y y que funcione.",
+    "Di un par (x, y) que funcione.",
     "Di cómo sabes que tu par funciona."
    ],
    "solution": [

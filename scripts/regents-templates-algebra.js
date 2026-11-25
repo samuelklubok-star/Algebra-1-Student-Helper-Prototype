@@ -272,7 +272,7 @@ add({ id: 'system-create', part: 1, skills: ['sys-create'], count: 3, make(r) {
 
 const TWO_COSTS = [
   { en: (N, a, b, c) => N + ' can spend at most $' + c + ' on pens that cost $' + a + ' each and notebooks that cost $' + b + ' each. Which inequality shows the pens, x, and notebooks, y, ' + N + ' can buy?', es: (N, a, b, c) => N + ' puede gastar como máximo $' + c + ' en plumas de $' + a + ' cada una y cuadernos de $' + b + ' cada uno. ¿Qué desigualdad muestra las plumas, x, y los cuadernos, y, que ' + N + ' puede comprar?', s: '≤' },
-  { en: (N, a, b, c) => N + ' earns $' + a + ' an hour walking dogs and $' + b + ' an hour raking leaves. ' + N + ' wants to earn at least $' + c + '. Which inequality shows the hours walking dogs, x, and raking leaves, y?', es: (N, a, b, c) => N + ' gana $' + a + ' por hora paseando perros y $' + b + ' por hora juntando hojas. ' + N + ' quiere ganar al menos $' + c + '. ¿Qué desigualdad muestra las horas paseando perros, x, y juntando hojas, y?', s: '≥' },
+  { en: (N, a, b, c) => 'A school club sells adult tickets for $' + a + ' each and student tickets for $' + b + ' each. ' + N + ' wants the club to take in at least $' + c + '. Which inequality shows the adult tickets, x, and student tickets, y, the club needs to sell?', es: (N, a, b, c) => 'Un club escolar vende boletos de adulto a $' + a + ' cada uno y boletos de estudiante a $' + b + ' cada uno. ' + N + ' quiere que el club junte al menos $' + c + '. ¿Qué desigualdad muestra los boletos de adulto, x, y los boletos de estudiante, y, que el club necesita vender?', s: '≥' },
   { en: (N, a, b, c) => 'A van can carry less than ' + c + ' pounds. Each chair weighs ' + a + ' pounds and each table weighs ' + b + ' pounds. Which inequality shows the chairs, x, and tables, y, it can carry?', es: (N, a, b, c) => 'Una camioneta puede llevar menos de ' + c + ' libras. Cada silla pesa ' + a + ' libras y cada mesa pesa ' + b + ' libras. ¿Qué desigualdad muestra las sillas, x, y las mesas, y, que puede llevar?', s: '<' }
 ];
 add({ id: 'system-create-ineq', part: 1, skills: ['sys-create-ineq'], count: 3, make(r) {
@@ -284,7 +284,7 @@ add({ id: 'system-create-ineq', part: 1, skills: ['sys-create-ineq'], count: 3, 
 
 add({ id: 'ineq-graph-describe', part: 1, skills: ['sys-ineq-graph'], count: 3, make(r) {
   const m = nz(r, -3, 3), b = nz(r, -6, 6), s = pick(r, ['<', '>', '≤', '≥']), solid = s === '≤' || s === '≥', above = s === '>' || s === '≥', line = 'y = ' + lin(m, 'x', b), ineq = 'y ' + s + ' ' + lin(m, 'x', b);
-  const d = (so, ab) => ({ en: 'a ' + (so ? 'solid' : 'dashed') + ' line, shaded ' + (ab ? 'above' : 'below') + ' it', es: 'una línea ' + (so ? 'continua' : 'punteada') + ', sombreada por ' + (ab ? 'encima' : 'debajo') });
+  const d = (so, ab) => ({ en: 'a ' + (so ? 'solid' : 'dashed') + ' line, shaded ' + (ab ? 'above' : 'below') + ' it', es: 'una línea ' + (so ? 'continua' : 'discontinua') + ', sombreada por ' + (ab ? 'encima' : 'debajo') });
   const g = (so, ab) => (so ? 'solid' : 'dashed') + ' line ' + line + ', shaded ' + (ab ? 'above' : 'below');
   return ask(r, { stem: 'Which describes the graph of ' + ineq + '?', stemEs: '¿Qué describe la gráfica de ' + ineq + '?', skill: 'sys-ineq-graph', key: d(solid, above),
     wrong: [Object.assign({ tag: 'boundary-dashed-solid' }, d(!solid, above)), Object.assign({ tag: 'shaded-wrong-side' }, d(solid, !above)), Object.assign({ tag: 'boundary-dashed-solid' }, d(!solid, !above))],
@@ -326,7 +326,7 @@ add({ id: 'linquad-x', part: 1, skills: ['sys-linquad-solve'], count: 3, make(r)
   const p = nz(r, -6, 7), q = nz(r, -6, 7, [p, -p]), m = nz(r, -3, 4), k = nz(r, -6, 6), b = m - (p + q), c = k + p * q;
   if (b === 0) return null;
   const f = quad(1, b, c), g = lin(m, 'x', k);
-  return { text: 'Solve ' + f + ' = ' + g, story: 'The graphs of y = ' + f + ' and y = ' + g + ' cross at two points. What are the x-values of those points?', storyEs: 'Las gráficas de y = ' + f + ' y y = ' + g + ' se cruzan en dos puntos. ¿Cuáles son los valores de x de esos puntos?',
+  return { text: 'Solve ' + f + ' = ' + g, story: 'The graphs of y = ' + f + ' and y = ' + g + ' cross at two points. What are the x-values of those points?', storyEs: 'La gráfica de y = ' + f + ' y la de y = ' + g + ' se cruzan en dos puntos. ¿Cuáles son los valores de x de esos puntos?',
     right: { text: xs(p, q) },
     wrong: [w(xs(-p, -q), 'zero-product'), w('x = ' + n(p), 'lost-solution'), w('x = ' + n(q), 'lost-solution')] };
 } });
@@ -384,9 +384,16 @@ add({ id: 'zeros-factors', part: 1, skills: ['quad-zeros-factors'], count: 3, ma
 
 add({ id: 'sqrt-solve', part: 1, skills: ['quad-sqrt-solve'], count: 3, make(r) {
   const a = nz(r, 1, 5), k = nz(r, 2, 9), c = nz(r, -9, 9), d = a * k * k + c, eq = sum([[a, 'x²'], [c, '']]) + ' = ' + n(d);
+  // the constant moved with the wrong sign, carried to the end: x² = (d + c)/a, so x = ±√((d + c)/a), simplified
+  // (review finding 4c-9: a choice is a solution, never the unfinished "x² = 45"); none when that is not a whole number
+  const m = (d + c) / a;
+  if (!Number.isInteger(m) || m <= 0) return null;
+  let s = 1;
+  for (let f = 2; f * f <= m; f++) if (m % (f * f) === 0) s = f;
+  const rest = m / (s * s), slipped = 'x = ±' + (rest === 1 ? n(s) : (s === 1 ? '' : n(s)) + '√' + rest);
   return Object.assign({ text: 'Solve ' + eq, right: { text: 'x = ±' + n(k) },
     wrong: [w('x = ' + n(k), ['forgot-plus-minus', 'lost-solution']), w('x = ' + n(-k), 'lost-solution'), w('x = ±' + n(k * k), 'inverse-operation'), w('x = ±' + fr(k * k, 2), 'inverse-operation'),
-      w('x² = ' + fr(d + c, a), 'move-term-sign')] }, solveStems(eq));
+      w(slipped, 'move-term-sign')] }, solveStems(eq));
 } });
 
 add({ id: 'sqrt-binomial', part: 1, skills: ['quad-sqrt-binomial'], count: 3, make(r) {

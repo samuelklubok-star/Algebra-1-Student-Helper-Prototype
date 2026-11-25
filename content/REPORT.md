@@ -10,7 +10,7 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 | `found-integer-mult-div` | foundations | 17 | 0 | 1 |
 | `found-inequality-graph` | foundations | 17 | 0 | 0 |
 | `found-gcf` | foundations | 17 | 0 | 3 |
-| `found-fraction-add-sub` | foundations | 17 | 0 | 4 |
+| `found-fraction-add-sub` | foundations | 20 | 0 | 4 |
 | `found-fraction-mult-div` | foundations | 17 | 1 | 3 |
 | `found-powers` | foundations | 17 | 0 | 10 |
 | `found-perfect-square-roots` | foundations | 17 | 0 | 1 |
@@ -64,7 +64,7 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 | `sys-linquad-solve` | systems | 20 | 0 | 4 |
 | `func-evaluate` | functions | 20 | 0 | 3 |
 | `func-avg-rate` | functions | 20 | 0 | 0 |
-| `func-piecewise` | functions | 20 | 1 | 0 |
+| `func-piecewise` | functions | 22 | 1 | 0 |
 | `linf-slope-points` | linear-functions | 20 | 6 | 0 |
 | `linf-horizontal-vertical` | linear-functions | 20 | 0 | 0 |
 | `linf-point-on-line` | linear-functions | 20 | 3 | 1 |
@@ -94,7 +94,7 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 | `quad-discriminant` | quadratics | 20 | 0 | 1 |
 | `quad-axis-vertex` | quadratics | 20 | 1 | 1 |
 | `quad-create-equation` | quadratics | 20 | 0 | 5 |
-| `stat-mean-median` | statistics | 20 | 0 | 0 |
+| `stat-mean-median` | statistics | 30 | 0 | 0 |
 | `stat-two-way-table` | statistics | 20 | 0 | 3 |
 | `stat-conditional-association` | statistics | 20 | 0 | 0 |
 | `stat-regression-line` | statistics | 20 | 0 | 2 |
@@ -157,7 +157,7 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 
 No new mistake id was added in part 2: every planted mistake is a catalog id from part 1 or earlier. Planted, by id:
 
-- `add-across-fractions`: 9
+- `add-across-fractions`: 10
 - `add-vs-multiply`: 51
 - `arithmetic`: 156
 - `association-sign`: 13
@@ -185,7 +185,7 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - `freq-vs-value`: 2
 - `growth-factor-rate`: 21
 - `histogram-bin-edge`: 6
-- `inequality-endpoint`: 37
+- `inequality-endpoint`: 39
 - `inequality-flip`: 13
 - `inequality-words`: 10
 - `input-output-swap`: 28
@@ -196,7 +196,7 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - `less-than-order`: 6
 - `like-terms-exponent`: 6
 - `lost-solution`: 13
-- `median-unsorted`: 2
+- `median-unsorted`: 8
 - `mixed-measures`: 5
 - `move-term-sign`: 65
 - `neg-b-dropped`: 8
@@ -374,61 +374,65 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - **pool-found-evaluate-expression-2** (found-evaluate-expression, level 1): Evaluate 4x + 8 for x = 5
   - solution: 4(5) + 8 → 20 + 8 → 28
   - sample with `arithmetic` at line 1: 45 + 8 → 53
-- **pool-func-transform-horizontal-1** (func-transform-horizontal, level 1): A candle is f(x) = 36 − 2x cm tall x hours after it is lit. A second candle just like it is lit 2 hours later, so its height is g(x) = f(x − 2). Write g(x). [target: f(x) = 36 − 2x and g(x) = f(x − 2). Write g(x).]
-  - solution: g(x) = 36 − 2(x − 2) → g(x) = 36 − 2x + 4 → g(x) = 40 − 2x
-  - sample with `distribute-partial` at line 2: g(x) = 36 − 2(x − 2) → g(x) = 36 − 2x − 2 → g(x) = 34 − 2x
-  - Spanish: Una vela mide f(x) = 36 − 2x cm x horas después de encenderla. Una segunda vela igual se enciende 2 horas más tarde, así que su altura es g(x) = f(x − 2). Escribe g(x).
-- **pool-linf-slope-points-8** (linf-slope-points, level 3): A line passes through (−1, −3) and (3, 0). Find its slope: the change in y over the change in x. [target: Simplify (0 − (−3))/(3 − (−1))]
-  - solution: (0 − (−3))/(3 − (−1)) → 3/4
-  - sample with `sign-slip` at line 2: (0 − (−3))/(3 − (−1)) → 9/4
-  - Spanish: Una recta pasa por (−1, −3) y (3, 0). Halla su pendiente: el cambio en y entre el cambio en x.
+- **pool-func-transform-vertical-10** (func-transform-vertical, level 1): A plant is f(x) = 4x + 9 cm tall after x weeks. A second plant is always 2 cm taller, so its height is g(x) = f(x) + 2. Write g(x). [target: f(x) = 4x + 9 and g(x) = f(x) + 2. Write g(x).]
+  - solution: g(x) = 4x + 9 + 2 → g(x) = 4x + 11
+  - sample with `sign-slip` at line 2: g(x) = 4x + 9 + 2 → g(x) = 4x + 7
+  - Spanish: Una planta mide f(x) = 4x + 9 cm después de x semanas. Una segunda planta siempre mide 2 cm más, así que su altura es g(x) = f(x) + 2. Escribe g(x).
+- **pool-linf-slope-points-9** (linf-slope-points, level 3): A ride of 5 miles costs $11 and a ride of 9 miles costs $17. Find the cost per mile: the change in cost over the change in miles. [target: Simplify (17 − 11)/(9 − 5)]
+  - solution: (17 − 11)/(9 − 5) → 6/4 → 1.5
+  - sample with `arithmetic` at line 2: (17 − 11)/(9 − 5) → 6/9
+  - Spanish: Un viaje de 5 millas cuesta $11 y uno de 9 millas cuesta $17. Halla el costo por milla: el cambio en costo entre el cambio en millas.
 - **pool-found-perfect-square-roots-3** (found-perfect-square-roots, level 1): Simplify √121
   - solution: 11
   - sample with `arithmetic` at line 1: 60.5
-- **pool-lin-interpret-solution-3** (lin-interpret-solution, level 1): A field trip costs $100 for the bus plus $10 per student, and this trip cost $300. Let s be the students. How many went, and what does s count? [target: Solve 100 + 10s = 300]
-  - solution: 100 + 10s = 300 → 10s = 200 → s = 20
-  - sample with `inverse-operation` at line 3: 100 + 10s = 300 → 10s = 200 → s = 190
-  - Spanish: Una excursión cuesta $100 por el autobús más $10 por estudiante, y esta excursión costó $300. Sea s los estudiantes. ¿Cuántos fueron, y qué cuenta s?
-- **pool-quad-factor-gcf-3** (quad-factor-gcf, level 1): Solve 5x² + 15x = 0
-  - solution: 5x(x + 3) = 0 → x = 0 or x = −3
-  - sample with `lost-solution` at line 1: 5x + 15 = 0 → x = −3
-- **pool-expr-interpret-context-8** (expr-interpret-context, level 3): A pool holds 60 − 9t liters after t minutes of draining. What does 60 mean? (A) the minutes it takes to drain (B) the liters in the pool at the start (C) the liters that drain out each minute (D) the liters left after one minute [es] Una piscina tiene 60 − 9t litros después de t minutos de vaciarse. ¿Qué significa 60? (A) los minutos que tarda en vaciarse (B) los litros de la piscina al principio (C) los litros que salen cada minuto (D) los litros que quedan después de un minuto [key B] [skill expr-interpret-context] [tag C rate-start-swap]
-  - solution: B
-  - sample with `rate-start-swap` at line 1: C
-- **pool-expr-square-binomial-5** (expr-square-binomial, level 2): Simplify (x − 7)²
-  - solution: (x − 7)(x − 7) → x² − 14x + 49
-  - sample with `sign-slip` at line 2: (x − 7)(x − 7) → x² − 14x − 49
-- **pool-func-domain-range-3** (func-domain-range, level 1): The graph of f is the segment from (−2, 3) to (2, −2), with closed dots at both ends. State the domain and range.
-  - solution: domain: −2 ≤ x ≤ 2 → range: −2 ≤ y ≤ 3 → domain: −2 ≤ x ≤ 2; range: −2 ≤ y ≤ 3
-  - sample with `inequality-endpoint` at line 1: domain: −2 < x ≤ 2
-- **pool-quad-formula-irrational-2** (quad-formula-irrational, level 1): Solve x² + 3x − 3 = 0
-  - solution: x = (−3 ± √(3² − 4(1)(−3)))/(2(1)) → x = (−3 ± √21)/2
-  - sample with `neg-b-dropped` at line 1: x = (3 ± √(3² − 4(1)(−3)))/(2(1))
-- **pool-sys-elimination-9** (sys-elimination, level 3): Solve the system: 2x + 3y = 16 and 3x − 2y = 11
-  - solution: 4x + 6y = 32 → 9x − 6y = 33 → 13x = 65 → x = 5 → 2(5) + 3y = 16 → 3y = 6 → y = 2
-  - sample with `sign-slip` at line 3: 4x + 6y = 32 → 9x − 6y = 33 → 13x = −1
-- **pool-sys-number-of-solutions-6** (sys-number-of-solutions, level 2): Solve the system: y = 2x + 2 and 3y − 6x = 6
-  - solution: 3(2x + 2) − 6x = 6 → 6x + 6 − 6x = 6 → 6 = 6 → infinitely many solutions
-  - sample with `special-case-mixup` at line 4: 3(2x + 2) − 6x = 6 → 6x + 6 − 6x = 6 → 6 = 6 → no solution
-- **pool-expr-exp-rewrite-4** (expr-exp-rewrite, level 2): A rumor doubles 4 times each day for 2 days. Write (2⁴)² as one power, then as a number. [target: Simplify (2⁴)²]
-  - solution: (2⁴)² → 2^8 → 256
-  - sample with `exponent-rules` at line 2: (2⁴)² → 2^6 → 64
-  - Spanish: Un rumor se duplica 4 veces cada día durante 2 días. Escribe (2⁴)² como una sola potencia y luego como número.
-- **pool-found-plot-points-2** (found-plot-points, level 1): Plot the point that is 7 units to the right of the origin and 1 unit up.
-  - solution: (7, 1)
-  - sample with `coordinates-swapped` at line 1: (1, 7)
-- **pool-lin-special-cases-6** (lin-special-cases, level 2): Solve 3(x + 6) = 3x + 7
-  - solution: 3x + 18 = 3x + 7 → 18 = 7 → no solution
-  - sample with `special-case-mixup` at line 3: 3x + 18 = 3x + 7 → 18 = 7 → all real numbers
-- **pool-func-avg-rate-5** (func-avg-rate, level 2): Simplify (22 − 34)/(4 − 1)
-  - solution: −12/3 → −4
-  - sample with `sign-slip` at line 1: 12/3 → 4
-- **pool-func-domain-context-5** (func-domain-context, level 2): A movie lasts 8 minutes. Let s(t) be the scenes shown after t minutes. What is a sensible domain? (A) all the numbers from −8 to 8 (B) only the whole numbers from 1 to 8 (C) all the numbers greater than 8 (D) all the numbers from 0 to 8 [es] Una película dura 8 minutos. Sea s(t) las escenas mostradas después de t minutos. ¿Cuál es un dominio razonable? (A) todos los números de −8 a 8 (B) solo los números enteros de 1 a 8 (C) todos los números mayores que 8 (D) todos los números de 0 a 8 [key D] [skill func-domain-context] [tag A non-viable-answer] [tag C non-viable-answer]
-  - solution: D
+- **pool-lin-interpret-solution-4** (lin-interpret-solution, level 2): A taxi costs $12 plus $2 a mile. Let m be the miles. How many miles does $26 buy? Say what the answer means (a distance, not dollars). [target: Solve 12 + 2m = 26]
+  - solution: 12 + 2m = 26 → 2m = 14 → m = 7
+  - sample with `move-term-sign` at line 2: 12 + 2m = 26 → 2m = 38
+  - Spanish: Un taxi cuesta $12 más $2 por milla. Sea m el número de millas. ¿Cuántas millas compran $26? Di qué significa la respuesta (una distancia, no dólares).
+- **pool-quad-factor-gcf-5** (quad-factor-gcf, level 2): Solve 4x² − 4x − 8 = 0
+  - solution: 4(x² − x − 2) = 0 → 4(x + 1)(x − 2) = 0 → x = −1 or x = 2
+  - sample with `extra-solution` at line 3: 4(x² − x − 2) = 0 → 4(x + 1)(x − 2) = 0 → x = 4 or x = −1 or x = 2
+- **pool-expr-interpret-context-5** (expr-interpret-context, level 2): A plant is 56 + 12w centimeters tall after w weeks. What does 56 mean? (A) the height of the plant after a week (B) the centimeters it grows each week (C) the height of the plant at the start (D) the number of weeks it has grown [es] Una planta mide 56 + 12w centímetros después de w semanas. ¿Qué significa 56? (A) la altura de la planta después de una semana (B) los centímetros que crece cada semana (C) la altura de la planta al principio (D) el número de semanas que ha crecido [key C] [skill expr-interpret-context] [tag B rate-start-swap]
+  - solution: C
+  - sample with `rate-start-swap` at line 1: B
+- **pool-expr-square-binomial-7** (expr-square-binomial, level 3): A square has sides of (2x + 5) meters, where x is a number. Write its area with no parentheses. [target: Simplify (2x + 5)²]
+  - solution: (2x + 5)² → (2x + 5)(2x + 5) → 4x² + 20x + 25
+  - sample with `exponent-rules` at line 3: (2x + 5)² → (2x + 5)(2x + 5) → 2x² + 20x + 25
+  - Spanish: Un cuadrado tiene lados de (2x + 5) metros, donde x es un número. Escribe su área sin paréntesis.
+- **pool-func-domain-range-1** (func-domain-range, level 1): A hiker walks for 3 hours. The graph of her height h, in meters, is the segment from (0, 200) to (3, 600), with closed dots at both ends. State the domain and range. [target: The graph of f is the segment from (0, 200) to (3, 600), with closed dots at both ends. State the domain and range.]
+  - solution: domain: 0 ≤ x ≤ 3 → domain: 0 ≤ x ≤ 3; range: 200 ≤ y ≤ 600
+  - sample with `input-output-swap` at line 1: domain: 200 ≤ x ≤ 600
+  - Spanish: Una excursionista camina 3 horas. La gráfica de su altura h, en metros, es el segmento de (0, 200) a (3, 600), con puntos cerrados en los dos extremos. Da el dominio y el rango.
+- **pool-quad-formula-irrational-5** (quad-formula-irrational, level 2): Solve x² − 8x + 13 = 0
+  - solution: x = (8 ± √((−8)² − 4(1)(13)))/(2(1)) → x = (8 ± √12)/2 → x = (8 ± 2√3)/2 → x = 4 ± √3
+  - sample with `divide-one-term` at line 4: x = (8 ± √((−8)² − 4(1)(13)))/(2(1)) → x = (8 ± √12)/2 → x = (8 ± 2√3)/2 → x = 4 ± 2√3
+- **pool-sys-number-of-solutions-3** (sys-number-of-solutions, level 1): Solve the system: y = 4x + 5 and y = 4x + 10
+  - solution: 4x + 5 = 4x + 10 → 5 = 10 → no solution
+  - sample with `special-case-mixup` at line 3: 4x + 5 = 4x + 10 → 5 = 10 → infinitely many solutions
+- **pool-sys-number-of-solutions-9** (sys-number-of-solutions, level 3): Solve the system: 4x + 2y = 5 and 16x + 8y = 20
+  - solution: 16x + 8y = 20 → 0 = 0 → infinitely many solutions
+  - sample with `special-case-mixup` at line 3: 16x + 8y = 20 → 0 = 0 → no solution
+- **pool-expr-exp-rewrite-6** (expr-exp-rewrite, level 2): Simplify (2³)²
+  - solution: 2^6 → 64
+  - sample with `exponent-rules` at line 1: 2^5 → 32
+- **pool-stat-regression-line-8** (stat-regression-line, level 3): Evaluate 50 − 1.5x for x = 12
+  - solution: 50 − 1.5(12) → 50 − 18 → 32
+  - sample with `order-of-operations` at line 2: 50 − 1.5(12) → 48.5(12) → 582
+- **pool-lin-special-cases-7** (lin-special-cases, level 3): Tank A holds 27 liters and tank B holds 48 liters. Both gain 6 liters a minute. Let t be the minutes. When do they hold the same amount? [target: Solve 27 + 6t = 48 + 6t]
+  - solution: 27 + 6t = 48 + 6t → 27 = 48 → no solution
+  - sample with `special-case-mixup` at line 3: 27 + 6t = 48 + 6t → 27 = 48 → all real numbers
+  - Spanish: El tanque A tiene 27 litros y el tanque B tiene 48 litros. Los dos ganan 6 litros por minuto. Sea t el número de minutos. ¿Cuándo tienen la misma cantidad?
+- **pool-func-avg-rate-7** (func-avg-rate, level 3): A function has f(2) = 3 and f(6) = 6. Find the average rate of change from x = 2 to x = 6, in lowest terms. [target: Simplify (6 − 3)/(6 − 2)]
+  - solution: (6 − 3)/(6 − 2) → 3/4
+  - sample with `arithmetic` at line 2: (6 − 3)/(6 − 2) → 4/3
+  - Spanish: Una función tiene f(2) = 3 y f(6) = 6. Halla la tasa de cambio promedio de x = 2 a x = 6, en su forma más simple.
+- **pool-func-domain-context-3** (func-domain-context, level 1): A school orders T-shirts for a club of 70 students. Let c(n) be the cost of n shirts. Which input makes sense? (A) n = 7.5 shirts (B) n = 145 shirts (C) n = 28 shirts (D) n = −28 shirts [es] Una escuela pide camisetas para un club de 70 estudiantes. Sea c(n) el costo de n camisetas. ¿Qué entrada tiene sentido? (A) n = 7.5 camisetas (B) n = 145 camisetas (C) n = 28 camisetas (D) n = −28 camisetas [key C] [skill func-domain-context] [tag A non-viable-answer] [tag B non-viable-answer] [tag D non-viable-answer]
+  - solution: C
   - sample with `non-viable-answer` at line 1: A
-- **pool-expr-factor-trinomial-8** (expr-factor-trinomial, level 3): Factor x² + x + 3
-  - solution: prime
-  - sample with `factoring` at line 1: (x + 1)(x + 3)
+- **pool-expr-factor-dos-1** (expr-factor-dos, level 1): A square x inches on a side has a 2-inch square cut out, leaving an area of x² − 4. Write that area as a product of two binomials. [target: Factor x² − 4]
+  - solution: x² − 4 → (x + 2)(x − 2)
+  - sample with `sign-slip` at line 2: x² − 4 → (x − 2)(x − 2)
+  - Spanish: A un cuadrado de x pulgadas de lado se le recorta un cuadrado de 2 pulgadas, y queda un área de x² − 4. Escribe esa área como el producto de dos binomios.
 - **pool-stat-shape-center-1** (stat-shape-center, level 1): Lena's quiz scores out of 10 are 2, 8, 7, 7, 9, 7. Which center describes them best, the mean or the median? [target: The data is 2, 8, 7, 7, 9, 7. Which center is best, the mean or the median?]
   - solution: median
   - sample with `other` at line 1: mean
@@ -439,12 +443,13 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - **pool-stat-interpret-slope-intercept-8** (stat-interpret-slope-intercept, level 3): A line of best fit for hours studied, x, and test score, y, is y = 4.4x + 55. What does 4.4 mean? (A) each extra hour of study goes with about 55 more points (B) a student who studies 0 hours scores about 4.4 points (C) each extra hour of study goes with about 4.4 more points (D) a typical student studies about 4.4 hours for the test [es] Una recta de mejor ajuste para las horas de estudio, x, y la nota del examen, y, es y = 4.4x + 55. ¿Qué significa 4.4? (A) cada hora más de estudio va con unos 55 puntos más (B) un estudiante que estudia 0 horas saca unos 4.4 puntos (C) cada hora más de estudio va con unos 4.4 puntos más (D) un estudiante típico estudia unas 4.4 horas para el examen [key C] [skill stat-interpret-slope-intercept] [tag B rate-start-swap]
   - solution: C
   - sample with `rate-start-swap` at line 1: B
-- **pool-expr-exp-rewrite-9** (expr-exp-rewrite, level 3): Simplify 2^5/2³
-  - solution: 2² → 4
-  - sample with `exponent-rules` at line 1: 2^8 → 256
-- **pool-linf-horizontal-vertical-9** (linf-horizontal-vertical, level 3): Simplify (50 − 50)/(8 − 2)
-  - solution: 0/6 → 0
-  - sample with `arithmetic` at line 1: 50/6
+- **pool-sys-substitution-2** (sys-substitution, level 1): Solve the system: y = 4x + 1 and 2x + 2y = 32
+  - solution: 2x + 2(4x + 1) = 32 → 10x + 2 = 32 → 10x = 30 → x = 3 → y = 4(3) + 1 → y = 13
+  - sample with `distribute-partial` at line 2: 2x + 2(4x + 1) = 32 → 10x + 1 = 32
+- **pool-linf-point-on-line-1** (linf-point-on-line, level 1): Is (1, 0) on the line y = 3x − 1? Find y when x = 1, then compare it with 0. [target: Evaluate 3x − 1 for x = 1]
+  - solution: 3(1) − 1 → 2
+  - sample with `sign-slip` at line 2: 3(1) − 1 → 4
+  - Spanish: ¿Está (1, 0) en la recta y = 3x − 1? Halla y cuando x = 1 y luego compáralo con 0.
 - **pool-found-fraction-mult-div-3** (found-fraction-mult-div, level 1): Simplify (1/5) · (4/5)
   - solution: 4/25
   - sample with `arithmetic` at line 1: 1/2
@@ -667,7 +672,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - The IQR uses the quartiles, not the smallest and largest values. Which two numbers does it subtract?
   - In {n}, take Q1 away from Q3 instead of the minimum from the maximum.
   - undefined
-  - El rango intercuartílico usa los cuartiles, no el valor más pequeño y el más grande. ¿Qué dos números resta?
+  - El rango intercuartil usa los cuartiles, no el valor más pequeño y el más grande. ¿Qué dos números resta?
   - En {n}, resta Q1 de Q3, en lugar de restar el mínimo del máximo.
 - `less-than-order` (Wrote a “less than” subtraction in reverse order):
   - In “less than” and “subtracted from”, the number said first is the one taken away. Which number is taken away in {n}?
@@ -730,11 +735,11 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - Cambiaste un lado entre {p} y {n}. ¿El otro lado recibió el mismo cambio?
   - En {n}, lo que sumes, restes, multipliques o dividas en un lado, hazlo también en el otro.
 - `order-of-operations` (Order of operations slip):
-  - Which operation comes first in {p}? Think powers, then multiplying and dividing, then adding and subtracting.
-  - In {n}, work the multiplying or dividing before the adding or subtracting, and powers before both.
+  - Which operation comes first in {p}? Think parentheses, then powers, then multiplying and dividing, then adding and subtracting.
+  - In {n}, work inside parentheses first, then powers, then multiplying or dividing, then adding or subtracting.
   - undefined
-  - ¿Qué operación va primero en {p}? Piensa: potencias, luego multiplicar y dividir, luego sumar y restar.
-  - En {n}, haz la multiplicación o la división antes de la suma o la resta, y las potencias antes que todo.
+  - ¿Qué operación va primero en {p}? Piensa: paréntesis, luego potencias, luego multiplicar y dividir, luego sumar y restar.
+  - En {n}, haz primero lo que está entre paréntesis, luego las potencias, luego multiplicar o dividir, y al final sumar o restar.
 - `other` (Other or unclear):
   - Compare {n} with {p}. What changed, and was that change allowed?
   - Redo the step from {p} to {n} slowly, doing the same thing to both sides. Which part comes out different?
@@ -832,11 +837,11 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - ¿Qué valor de x hace que el paréntesis sea cero?
   - En {n}, revisa el signo de cada número del punto. Compáralo con la función en {p}.
 - `word-setup` (Equation doesn’t match the story):
-  - What is the starting amount, and what changes each time?
-  - Is the change added or multiplied? Check that {n} uses each number from the story in the right place.
+  - Read the story again. Which numbers go together, and what does it ask you to find?
+  - In {n}, check each number from the story: is it added, multiplied, or put in for the letter?
   - undefined
-  - ¿Cuál es la cantidad inicial, y qué cambia cada vez?
-  - ¿El cambio se suma o se multiplica? Revisa que {n} use cada número de la historia en el lugar correcto.
+  - Lee la historia otra vez. ¿Qué números van juntos, y qué te pide encontrar?
+  - En {n}, revisa cada número de la historia: ¿se suma, se multiplica o se pone en lugar de la letra?
 - `zero-product` (Solved the factors with the sign flipped):
   - If (x − a) = 0, what value of x makes that factor equal zero?
   - In {n}, set each factor equal to 0 and solve each small equation separately.
@@ -847,39 +852,39 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 ## Every generated example text
 
 - **num-unit-conversion**, easy: Simplify 2 · 12
-  - 24 (multiply-signed: Multiply or divide numbers that may be negative. / Multiplica o divide números que pueden ser negativos.)
+  - 24 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
 - **num-unit-conversion**, typical: Simplify 300/60
   - 5 (unit-rate: Divide to find how much for one. / Divide para saber cuánto es por uno.)
 - **num-unit-conversion**, harder: Simplify 2 · 40 · 5280
-  - 80 · 5280 (unit-rate: Divide to find how much for one. / Divide para saber cuánto es por uno.)
-  - 422400 (multiply-signed: Multiply or divide numbers that may be negative. / Multiplica o divide números que pueden ser negativos.)
+  - 80 · 5280 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - 422400 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
 - **num-simplify-sqrt**, easy: Simplify √20
   - √(4 · 5) (factor: Write the expression as a product. / Escribe la expresión como un producto.)
-  - 2√5 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
+  - 2√5 (square-root: Find the number that squares to this one. / Busca el número que al cuadrado da este.)
 - **num-simplify-sqrt**, typical: Simplify √40
-  - 2√10 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
+  - 2√10 (square-root: Find the number that squares to this one. / Busca el número que al cuadrado da este.)
 - **num-simplify-sqrt**, harder: Simplify 4√112
   - 4 · 4√7 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
-  - 16√7 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
+  - 16√7 (square-root: Find the number that squares to this one. / Busca el número que al cuadrado da este.)
 - **num-add-sub-radicals**, easy: Simplify 5√5 + 3√5
   - 8√5 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
 - **num-add-sub-radicals**, typical: Simplify √45 + 4√5
-  - 3√5 + 4√5 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
+  - 3√5 + 4√5 (square-root: Find the number that squares to this one. / Busca el número que al cuadrado da este.)
   - 7√5 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
 - **num-add-sub-radicals**, harder: Simplify √45 + √80
-  - 3√5 + 4√5 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
+  - 3√5 + 4√5 (square-root: Find the number that squares to this one. / Busca el número que al cuadrado da este.)
   - 7√5 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
 - **num-mult-div-radicals**, easy: Simplify √5 · √6
-  - √30 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
+  - √30 (square-root: Find the number that squares to this one. / Busca el número que al cuadrado da este.)
 - **num-mult-div-radicals**, typical: Simplify 4√3 · 4√6
-  - 16√18 (multiply-signed: Multiply or divide numbers that may be negative. / Multiplica o divide números que pueden ser negativos.)
-  - 48√2 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
+  - 16√18 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - 48√2 (square-root: Find the number that squares to this one. / Busca el número que al cuadrado da este.)
 - **num-mult-div-radicals**, harder: Simplify √3(√27 + 1)
-  - √81 + 1√3 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
-  - 9 + 1√3 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
+  - √81 + √3 (distribute: Multiply the term in front by every term inside the parentheses. / Multiplica el término de afuera por cada término de adentro del paréntesis.)
+  - 9 + √3 (square-root: Find the number that squares to this one. / Busca el número que al cuadrado da este.)
 - **num-rationalize**, easy: Simplify 10/√5
   - 10√5/5 (multiply-signed: Multiply or divide numbers that may be negative. / Multiplica o divide números que pueden ser negativos.)
-  - 2√5 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
+  - 2√5 (square-root: Find the number that squares to this one. / Busca el número que al cuadrado da este.)
 - **num-rationalize**, typical: Simplify 7/√2
   - 7√2/2 (multiply-signed: Multiply or divide numbers that may be negative. / Multiplica o divide números que pueden ser negativos.)
 - **num-rationalize**, harder: Simplify √2/√7
@@ -893,13 +898,13 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **expr-add-sub-poly**, easy: Simplify (2x² − 4x + 2) + (x² − 3x − 5)
   - 3x² − 7x − 3 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
 - **expr-add-sub-poly**, typical: Simplify (3x² − 4x + 1) − (x² + 5x + 2)
-  - 3x² − 4x + 1 − x² − 5x − 2 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - 3x² − 4x + 1 − x² − 5x − 2 (distribute: A minus sign in front of the parentheses changes the sign of every term inside. / Un signo menos delante del paréntesis cambia el signo de cada término de adentro.)
   - 2x² − 9x − 1 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
 - **expr-add-sub-poly**, harder: Simplify (3x² − 5x + 8) + (2x² + 2x + 4)
   - 5x² − 3x + 12 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
 - **expr-mult-monomials**, easy: Simplify (5x³)(3x²)
   - 15x^5 (exponent-rule: Add, subtract or multiply the exponents, the way the rule says. / Suma, resta o multiplica los exponentes, como dice la regla.)
-- **expr-mult-monomials**, typical: Simplify 3x² · −5x
+- **expr-mult-monomials**, typical: Simplify 3x² · (−5x)
   - −15x³ (exponent-rule: Add, subtract or multiply the exponents, the way the rule says. / Suma, resta o multiplica los exponentes, como dice la regla.)
 - **expr-mult-monomials**, harder: Simplify (2x)(2x³)(−2x)
   - (4x⁴)(−2x) (exponent-rule: Add, subtract or multiply the exponents, the way the rule says. / Suma, resta o multiplica los exponentes, como dice la regla.)
@@ -917,37 +922,37 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **expr-divide-monomials**, harder: Simplify (4x²) ÷ (2x²)
   - 2 (exponent-rule: Add, subtract or multiply the exponents, the way the rule says. / Suma, resta o multiplica los exponentes, como dice la regla.)
 - **expr-mono-times-poly**, easy: Simplify x(4x − 5)
-  - 4x² − 5x (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - 4x² − 5x (distribute: Multiply the term in front by every term inside the parentheses. / Multiplica el término de afuera por cada término de adentro del paréntesis.)
 - **expr-mono-times-poly**, typical: Simplify 5x(4x − 3)
-  - 20x² − 15x (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - 20x² − 15x (distribute: Multiply the term in front by every term inside the parentheses. / Multiplica el término de afuera por cada término de adentro del paréntesis.)
 - **expr-mono-times-poly**, harder: Simplify 2x(3x² − 2x − 1)
-  - 6x³ − 4x² − 2x (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - 6x³ − 4x² − 2x (distribute: Multiply the term in front by every term inside the parentheses. / Multiplica el término de afuera por cada término de adentro del paréntesis.)
 - **expr-binomial-product**, easy: Simplify (x + 5)(x + 2)
-  - x² + 2x + 5x + 10 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - x² + 2x + 5x + 10 (distribute: Multiply every term in the first group by every term in the second. / Multiplica cada término del primer grupo por cada término del segundo.)
   - x² + 7x + 10 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
 - **expr-binomial-product**, typical: Simplify (x + 4)(x − 6)
-  - x² − 6x + 4x − 24 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - x² − 6x + 4x − 24 (distribute: Multiply every term in the first group by every term in the second. / Multiplica cada término del primer grupo por cada término del segundo.)
   - x² − 2x − 24 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
 - **expr-binomial-product**, harder: Simplify (3x + 4)(x + 5)
-  - 3x² + 15x + 4x + 20 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - 3x² + 15x + 4x + 20 (distribute: Multiply every term in the first group by every term in the second. / Multiplica cada término del primer grupo por cada término del segundo.)
   - 3x² + 19x + 20 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
 - **expr-square-binomial**, easy: Simplify (x + 7)²
-  - (x + 7)(x + 7) (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
-  - x² + 14x + 49 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
+  - (x + 7)(x + 7) (distribute: A square means two copies of the group multiplied together. / Un cuadrado son dos copias del grupo multiplicadas entre sí.)
+  - x² + 14x + 49 (combine-like-terms: Multiply every term in the first group by every term in the second, then add the terms that are the same kind. / Multiplica cada término del primer grupo por cada término del segundo y luego suma los términos del mismo tipo.)
 - **expr-square-binomial**, typical: Simplify (x − 2)²
-  - (x − 2)(x − 2) (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
-  - x² − 4x + 4 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
+  - (x − 2)(x − 2) (distribute: A square means two copies of the group multiplied together. / Un cuadrado son dos copias del grupo multiplicadas entre sí.)
+  - x² − 4x + 4 (combine-like-terms: Multiply every term in the first group by every term in the second, then add the terms that are the same kind. / Multiplica cada término del primer grupo por cada término del segundo y luego suma los términos del mismo tipo.)
 - **expr-square-binomial**, harder: Simplify (2x − 5)²
-  - (2x − 5)(2x − 5) (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
-  - 4x² − 20x + 25 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
+  - (2x − 5)(2x − 5) (distribute: A square means two copies of the group multiplied together. / Un cuadrado son dos copias del grupo multiplicadas entre sí.)
+  - 4x² − 20x + 25 (combine-like-terms: Multiply every term in the first group by every term in the second, then add the terms that are the same kind. / Multiplica cada término del primer grupo por cada término del segundo y luego suma los términos del mismo tipo.)
 - **expr-poly-product**, easy: Simplify (x + 1)(x² + 4x + 4)
-  - x³ + 4x² + 4x + x² + 4x + 4 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - x³ + 4x² + 4x + x² + 4x + 4 (distribute: Multiply every term in the first group by every term in the second. / Multiplica cada término del primer grupo por cada término del segundo.)
   - x³ + 5x² + 8x + 4 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
 - **expr-poly-product**, typical: Simplify (x + 4)(x² − 3x + 6)
-  - x³ − 3x² + 6x + 4x² − 12x + 24 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - x³ − 3x² + 6x + 4x² − 12x + 24 (distribute: Multiply every term in the first group by every term in the second. / Multiplica cada término del primer grupo por cada término del segundo.)
   - x³ + x² − 6x + 24 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
 - **expr-poly-product**, harder: Simplify (x − 3)(x² + x − 2)
-  - x³ + x² − 2x − 3x² − 3x + 6 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - x³ + x² − 2x − 3x² − 3x + 6 (distribute: Multiply every term in the first group by every term in the second. / Multiplica cada término del primer grupo por cada término del segundo.)
   - x³ − 2x² − 5x + 6 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
 - **expr-factor-gcf**, easy: Factor 2x + 8
   - 2(x + 4) (factor: Write the expression as a product. / Escribe la expresión como un producto.)
@@ -960,13 +965,13 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **expr-factor-trinomial**, typical: Factor x² − 12x + 32
   - (x − 4)(x − 8) (factor: Write the expression as a product. / Escribe la expresión como un producto.)
 - **expr-factor-trinomial**, harder: Factor x² + 3x + 7
-  - prime (factor: Write the expression as a product. / Escribe la expresión como un producto.)
+  - prime (factor: No two whole numbers multiply to 7 and add to 3, so it cannot be written as a product. / Ningún par de números enteros da 7 al multiplicarse y 3 al sumarse, así que no se puede escribir como un producto.)
 - **expr-factor-dos**, easy: Factor x² − 64
   - (x + 8)(x − 8) (factor: Write the expression as a product. / Escribe la expresión como un producto.)
 - **expr-factor-dos**, typical: Factor 25x² − 4
   - (5x + 2)(5x − 2) (factor: Write the expression as a product. / Escribe la expresión como un producto.)
 - **expr-factor-dos**, harder: Factor x² + 64
-  - prime (factor: Write the expression as a product. / Escribe la expresión como un producto.)
+  - prime (factor: No two whole numbers multiply to 64 and add to 0, so it cannot be written as a product. / Ningún par de números enteros da 64 al multiplicarse y 0 al sumarse, así que no se puede escribir como un producto.)
 - **expr-factor-completely**, easy: Factor 3x² − 48
   - 3(x² − 16) (factor: Write the expression as a product. / Escribe la expresión como un producto.)
   - 3(x + 4)(x − 4) (factor: Write the expression as a product. / Escribe la expresión como un producto.)
@@ -984,28 +989,26 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **expr-factor-structure**, harder: Factor (x + 2)² + 9(x + 2) + 20
   - (x + 2 + 4)(x + 2 + 5) (factor: Write the expression as a product. / Escribe la expresión como un producto.)
   - (x + 6)(x + 7) (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
-- **expr-exp-rewrite**, easy: Simplify 2^1 · 2³
+- **expr-exp-rewrite**, easy: Simplify 2 · 2³
   - 2⁴ (exponent-rule: Add, subtract or multiply the exponents, the way the rule says. / Suma, resta o multiplica los exponentes, como dice la regla.)
   - 16 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
 - **expr-exp-rewrite**, typical: Simplify (3³)²
   - 3^6 (exponent-rule: Add, subtract or multiply the exponents, the way the rule says. / Suma, resta o multiplica los exponentes, como dice la regla.)
   - 729 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
-- **expr-exp-rewrite**, harder: Simplify 3²/3^1
-  - 3^1 (exponent-rule: Add, subtract or multiply the exponents, the way the rule says. / Suma, resta o multiplica los exponentes, como dice la regla.)
-  - 3 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+- **expr-exp-rewrite**, harder: Simplify 3²/3
+  - 3 (exponent-rule: Add, subtract or multiply the exponents, the way the rule says. / Suma, resta o multiplica los exponentes, como dice la regla.)
 - **sys-substitution**, easy: Solve the system: y = x + 3 and x + 2y = 21
-  - 1x + 2(x + 3) = 21 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - x + 2(x + 3) = 21 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 3x + 6 = 21 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
   - 3x = 15 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
   - x = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
-  - y = 1(5) + 3 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - y = 5 + 3 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - y = 8 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
 - **sys-substitution**, typical: Solve the system: y = 3x − 3 and 4x − y = 8
-  - 4x − 1(3x − 3) = 8 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 4x − 3x + 3 = 8 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - 4x − (3x − 3) = 8 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - 4x − 3x + 3 = 8 (distribute: A minus sign in front of the parentheses changes the sign of every term inside. / Un signo menos delante del paréntesis cambia el signo de cada término de adentro.)
   - x + 3 = 8 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
   - x = 5 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - x = 5 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
   - y = 3(5) − 3 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - y = 12 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
 - **sys-substitution**, harder: Solve the system: x + y = 6 and 3x + 2y = 15
@@ -1019,9 +1022,8 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **sys-elimination**, easy: Solve the system: x + y = 4 and 2x − y = 14
   - 3x = 18 (add-equations: Line up the terms and add or subtract so one letter cancels. / Alinea los términos y suma o resta para que una letra se cancele.)
   - x = 6 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
-  - 1(6) + 1y = 4 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 1y = −2 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - y = −2 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
+  - 6 + y = 4 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+  - y = −2 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
 - **sys-elimination**, typical: Solve the system: 2x + 2y = 16 and 2x + 4y = 24
   - 2y = 8 (add-equations: Line up the terms and add or subtract so one letter cancels. / Alinea los términos y suma o resta para que una letra se cancele.)
   - y = 4 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
@@ -1060,6 +1062,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - a = 11 − c (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
   - 8(11 − c) + 6c = 84 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 88 − 2c = 84 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - −2c = −4 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
   - c = 2 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
   - a = 9 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
 - **sys-create**, typical: Solve the system: l = w + 1 and 2l + 2w = 14
@@ -1075,7 +1078,8 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - 14a + 10b = 108 (write-equation: Turn the story into an equation or expression with a letter. / Convierte la historia en una ecuación o expresión con una letra.)
   - a = 10 − b (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
   - 14(10 − b) + 10b = 108 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 140 + -4b = 108 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - 140 − 4b = 108 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - −4b = −32 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
   - b = 8 (undo-mult-div: Multiply or divide both sides by the same number. / Multiplica o divide los dos lados por el mismo número.)
   - a = 2 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
 - **sys-linquad-solve**, easy: Solve x² = 2x + 3
@@ -1115,9 +1119,9 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **func-piecewise**, typical: Evaluate 5x − 4 for x = 6
   - 5(6) − 4 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 26 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
-- **func-piecewise**, harder: Simplify 5 + 1(5 − 1)
-  - 5 + 1(4) (compare: Look at two values or features and say how they differ. / Mira dos valores o características y di en qué se diferencian.)
-  - 9 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
+- **func-piecewise**, harder: Simplify 5 + (5 − 1)
+  - 5 + 4 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - 9 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
 - **linf-slope-points**, easy: Simplify (21 − 1)/(5 − 1)
   - 20/4 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 5 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
@@ -1235,13 +1239,13 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - 60 + 6 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
   - 66 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
 - **seq-arith-write**, easy: Simplify 4 + (n − 1)(7)
-  - 4 + 7n − 7 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - 4 + 7n − 7 (distribute: Multiply every term in the first group by every term in the second. / Multiplica cada término del primer grupo por cada término del segundo.)
   - 7n − 3 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
 - **seq-arith-write**, typical: Simplify 43 + (n − 1)(−9)
-  - 43 − 9n + 9 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - 43 − 9n + 9 (distribute: Multiply every term in the first group by every term in the second. / Multiplica cada término del primer grupo por cada término del segundo.)
   - −9n + 52 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
 - **seq-arith-write**, harder: Simplify 6 + (n − 1)(3)
-  - 6 + 3n − 3 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - 6 + 3n − 3 (distribute: Multiply every term in the first group by every term in the second. / Multiplica cada término del primer grupo por cada término del segundo.)
   - 3n + 3 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
 - **seq-arith-find-n**, easy: Solve 6 + 6(n − 1) = 66
   - 6(n − 1) = 60 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
@@ -1275,7 +1279,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - x − 2 = 0 or x + 7 = 0 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
   - x = 2 or x = −7 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
 - **quad-zero-product**, typical: Solve x(x − 7) = 0
-  - x = 0 or x + -7 = 0 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
+  - x = 0 or x − 7 = 0 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
   - x = 0 or x = 7 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
 - **quad-zero-product**, harder: Solve (3x + 5)(4x − 7) = 0
   - 3x + 5 = 0 or 4x − 7 = 0 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
@@ -1299,7 +1303,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - (x + 1)(x + 4) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
   - x = −1 or x = −4 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
 - **quad-factor-rearrange**, harder: Solve x(x − 3) = 40
-  - x² − 3x = 40 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - x² − 3x = 40 (distribute: Multiply the term in front by every term inside the parentheses. / Multiplica el término de afuera por cada término de adentro del paréntesis.)
   - x² − 3x − 40 = 0 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
   - (x + 5)(x − 8) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
   - x = −5 or x = 8 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
@@ -1393,36 +1397,35 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - x = (−6 ± 2√3)/2 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
   - x = −3 ± √3 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
 - **quad-discriminant**, easy: Simplify (−4)² − 4(2)(1)
-  - 16 − 8 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 8 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+  - 16 − 8 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+  - 8 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
 - **quad-discriminant**, typical: Simplify (7)² − 4(3)(−4)
-  - 49 + 48 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 97 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+  - 49 + 48 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+  - 97 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
 - **quad-discriminant**, harder: Simplify (1)² − 4(4)(6)
-  - 1 − 96 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - −95 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+  - 1 − 96 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
+  - −95 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
 - **quad-axis-vertex**, easy: Simplify −(−8)/(2 · 1)
   - 8/2 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 4 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
 - **quad-axis-vertex**, typical: Simplify −(−7)/(2 · 3)
   - 7/6 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - 7/6 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
 - **quad-axis-vertex**, harder: Evaluate x² − 6x + 1 for x = 3
   - (3)² − 6(3) + 1 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
   - 9 − 18 + 1 (power: Multiply the base by itself as many times as the exponent says. / Multiplica la base por sí misma tantas veces como dice el exponente.)
   - −8 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
 - **quad-create-equation**, easy: Solve x(x + 4) = 21
-  - x² + 4x = 21 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - x² + 4x = 21 (distribute: Multiply the term in front by every term inside the parentheses. / Multiplica el término de afuera por cada término de adentro del paréntesis.)
   - x² + 4x − 21 = 0 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
   - (x + 7)(x − 3) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
   - x = 3 or x = −7 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
 - **quad-create-equation**, typical: Solve x(x + 1) = 42
-  - x² + x = 42 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - x² + x = 42 (distribute: Multiply the term in front by every term inside the parentheses. / Multiplica el término de afuera por cada término de adentro del paréntesis.)
   - x² + x − 42 = 0 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
   - (x + 7)(x − 6) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
   - x = 6 or x = −7 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
 - **quad-create-equation**, harder: Solve x(x + 3) = 54
-  - x² + 3x = 54 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - x² + 3x = 54 (distribute: Multiply the term in front by every term inside the parentheses. / Multiplica el término de afuera por cada término de adentro del paréntesis.)
   - x² + 3x − 54 = 0 (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
   - (x + 9)(x − 6) = 0 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
   - x = 6 or x = −9 (zero-product: If a product is 0, one of the factors is 0. Solve each one. / Si un producto es 0, uno de los factores es 0. Resuelve cada uno.)
@@ -1482,7 +1485,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **num-accuracy**, typical: Simplify 2.75 · 8 ÷ 6. Round to the nearest hundredth.
   - 22 ÷ 6 (multiply-signed: Multiply or divide numbers that may be negative. / Multiplica o divide números que pueden ser negativos.)
   - 3.67 (simplify-number: Keep every digit until here, then round once to the place the problem asks for. / Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.)
-- **num-accuracy**, harder: Solve x^2 = 12. Round to the nearest hundredth.
+- **num-accuracy**, harder: Solve x² = 12. Round to the nearest hundredth.
   - x = ±√12 (square-root: Find the number that squares to this one. In an equation, keep both signs. / Busca el número que al cuadrado da este. En una ecuación, conserva los dos signos.)
   - x ≈ ±3.46 (simplify-number: Keep every digit until here, then round once to the place the problem asks for. / Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.)
 - **expr-interpret-context**, easy: A pottery class costs 5k + 16 dollars for k classes. What does 16 mean? (A) the fee paid once to sign up (B) the cost for each class you take (C) the total cost after one class (D) the number of classes you take [es] Un curso de cerámica cuesta 5k + 16 dólares por k clases. ¿Qué significa 16? (A) la cuota que se paga una vez al inscribirse (B) el costo de cada clase que tomas (C) el costo total después de una clase (D) el número de clases que tomas [key A] [skill expr-interpret-context] [tag B rate-start-swap]
@@ -1512,7 +1515,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - solid line y = 3x − 1, shaded below (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
 - **sys-ineq-graph**, harder: Graph −9x − 3y ≥ 9.
   - −3y ≥ 9 + 9x (undo-add-sub: Add or subtract the same number on both sides. / Suma o resta el mismo número en los dos lados.)
-  - y ≤ −3x − 3 (flip-inequality: Turn the sign around when you multiply or divide by a negative number. / Da vuelta al signo cuando multiplicas o divides por un número negativo.)
+  - y ≤ −3x − 3 (flip-inequality: Turn the sign around when you multiply or divide by a negative number. / Voltea el signo cuando multiplicas o divides por un número negativo.)
   - solid line y = −3x − 3, shaded below (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
 - **sys-ineq-system-graph**, easy: Graph the system y ≥ −x + 4 and y ≥ −2x − 3.
   - solid line y = −x + 4, shaded above (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
@@ -1523,7 +1526,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - solid line y = −x + 5, shaded above (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
   - solid line y = −x + 5, shaded above; solid line y = 2x + 1, shaded above (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
 - **sys-ineq-system-graph**, harder: Graph the system −y < −x − 3 and y ≥ 2x + 1.
-  - y > x + 3 (flip-inequality: Turn the sign around when you multiply or divide by a negative number. / Da vuelta al signo cuando multiplicas o divides por un número negativo.)
+  - y > x + 3 (flip-inequality: Turn the sign around when you multiply or divide by a negative number. / Voltea el signo cuando multiplicas o divides por un número negativo.)
   - dashed line y = x + 3, shaded above; solid line y = 2x + 1, shaded above (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
 - **sys-intersect-solve**, easy: Use the graphs of f(x) = 2x − 4 and g(x) = x − 1 to solve f(x) = g(x).
   - f(3) = 2 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
@@ -1536,9 +1539,9 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - (−2, −1) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
   - (3, −6) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
   - x = −2 or x = 3 (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
-- **func-interpret-notation**, easy: s(x) is the dollars Omar has saved after x weeks. What does s(8) = 41 mean? (A) after 41 weeks, Omar has saved 8 dollars (B) Omar has saved 49 dollars after a while (C) Omar saves 41 dollars every 8 weeks (D) after 8 weeks, Omar has saved 41 dollars [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué significa s(8) = 41? (A) después de 41 semanas, Omar ha ahorrado 8 dólares (B) Omar ha ahorrado 49 dólares después de un rato (C) Omar ahorra 41 dólares cada 8 semanas (D) después de 8 semanas, Omar ha ahorrado 41 dólares [key D] [skill func-interpret-notation] [tag A input-output-swap]
+- **func-interpret-notation**, easy: s(x) is the dollars Omar has saved after x weeks. What does s(8) = 41 mean? (A) after 41 weeks, Omar has saved 8 dollars (B) after 49 weeks, Omar has saved 41 dollars (C) Omar saves 41 dollars every 8 weeks (D) after 8 weeks, Omar has saved 41 dollars [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué significa s(8) = 41? (A) después de 41 semanas, Omar ha ahorrado 8 dólares (B) después de 49 semanas, Omar ha ahorrado 41 dólares (C) Omar ahorra 41 dólares cada 8 semanas (D) después de 8 semanas, Omar ha ahorrado 41 dólares [key D] [skill func-interpret-notation] [tag A input-output-swap]
   - after 8 weeks, Omar has saved 41 dollars (interpret: The number inside the parentheses, 8, is the input. The output, 41, is what the function gives for it. / El número dentro del paréntesis, 8, es la entrada. La salida, 41, es lo que la función da para ella.)
-- **func-interpret-notation**, typical: h(t) is the height in feet of a kite after t seconds. What does h(35) = 55 mean? (A) after 55 seconds, the kite is 35 feet high (B) after 35 seconds, the kite is 55 feet high (C) the kite rises 55 feet every 35 seconds (D) the kite is 90 feet high after a while [es] h(t) es la altura en pies de una cometa después de t segundos. ¿Qué significa h(35) = 55? (A) después de 55 segundos, la cometa está a 35 pies de altura (B) después de 35 segundos, la cometa está a 55 pies de altura (C) la cometa sube 55 pies cada 35 segundos (D) la cometa está a 90 pies de altura después de un rato [key B] [skill func-interpret-notation] [tag A input-output-swap]
+- **func-interpret-notation**, typical: h(t) is the height in feet of a kite after t seconds. What does h(35) = 55 mean? (A) after 55 seconds, the kite is 35 feet high (B) after 35 seconds, the kite is 55 feet high (C) the kite rises 55 feet every 35 seconds (D) after 90 seconds, the kite is 55 feet high [es] h(t) es la altura en pies de una cometa después de t segundos. ¿Qué significa h(35) = 55? (A) después de 55 segundos, la cometa está a 35 pies de altura (B) después de 35 segundos, la cometa está a 55 pies de altura (C) la cometa sube 55 pies cada 35 segundos (D) después de 90 segundos, la cometa está a 55 pies de altura [key B] [skill func-interpret-notation] [tag A input-output-swap]
   - after 35 seconds, the kite is 55 feet high (interpret: The number inside the parentheses, 35, is the input. The output, 55, is what the function gives for it. / El número dentro del paréntesis, 35, es la entrada. La salida, 55, es lo que la función da para ella.)
 - **func-interpret-notation**, harder: s(x) is the dollars Omar has saved after x weeks. What do s(6) = 23 and s(9) = 39 tell you? (A) the output grew by 16 from input 6 to input 9 (B) the output stayed at 23 from input 6 to input 9 (C) the output grew by 3 from input 23 to input 39 (D) the output grew by 62 from input 6 to input 9 [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué te dicen s(6) = 23 y s(9) = 39? (A) la salida creció 16 de la entrada 6 a la entrada 9 (B) la salida se quedó en 23 de la entrada 6 a la entrada 9 (C) la salida creció 3 de la entrada 23 a la entrada 39 (D) la salida creció 62 de la entrada 6 a la entrada 9 [key A] [skill func-interpret-notation] [tag C input-output-swap]
   - the output grew by 16 from input 6 to input 9 (interpret: Inputs go inside the parentheses. The outputs went from 23 to 39, a change of 16. / Las entradas van dentro del paréntesis. Las salidas pasaron de 23 a 39, un cambio de 16.)
@@ -1641,11 +1644,11 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - g(x) = 2x + 13 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
 - **func-transform-horizontal**, typical: Simplify g(x) for f(x) = x² − 5 and g(x) = f(x + 4)
   - g(x) = (x + 4)² − 5 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - g(x) = x² + 8x + 16 − 5 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - g(x) = x² + 8x + 16 − 5 (distribute: Multiply out the parentheses. A square is the group times itself. / Desarrolla los paréntesis. Un cuadrado es el grupo multiplicado por sí mismo.)
   - g(x) = x² + 8x + 11 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
 - **func-transform-horizontal**, harder: Simplify g(x) for f(x) = x² + 6x + 9 and g(x) = f(x + 4)
   - g(x) = (x + 4)² + 6(x + 4) + 9 (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
-  - g(x) = x² + 8x + 16 + 6x + 24 + 9 (distribute: Multiply the number in front by every term inside the parentheses. / Multiplica el número de afuera por cada término de adentro del paréntesis.)
+  - g(x) = x² + 8x + 16 + 6x + 24 + 9 (distribute: Multiply out the parentheses. A square is the group times itself. / Desarrolla los paréntesis. Un cuadrado es el grupo multiplicado por sí mismo.)
   - g(x) = x² + 14x + 49 (combine-like-terms: Add the terms that are the same kind, like 3x and 2x. / Suma los términos que son del mismo tipo, como 3x y 2x.)
 - **func-transform-stretch**, easy: Simplify g(x) for f(x) = 6x − 1 and g(x) = 2f(x)
   - g(x) = 2(6x − 1) (substitute: Put a number or an expression in place of the letter. / Pon un número o una expresión en lugar de la letra.)
@@ -1722,11 +1725,11 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - r = 10/5 (read-table: Find the values in the table and how they change. / Busca los valores en la tabla y cómo cambian.)
   - a_1 = 5, a_n = 2a_(n − 1) (rewrite-form: Write the same thing a different way, without changing its value. / Escribe lo mismo de otra manera, sin cambiar su valor.)
 - **quad-vertex-form-read**, easy: Find the vertex of y = (x − 1)² + 4
-  - (1, 4) (interpret: Explain what a number or a feature means in the situation. / Explica qué significa un número o una característica en la situación.)
+  - (1, 4) (plot: In vertex form a(x − h)² + k, the vertex is (h, k). Watch the sign of h. / En la forma de vértice a(x − h)² + k, el vértice es (h, k). Fíjate en el signo de h.)
 - **quad-vertex-form-read**, typical: Find the vertex of y = 2(x − 3)² − 12
-  - (3, −12) (interpret: Explain what a number or a feature means in the situation. / Explica qué significa un número o una característica en la situación.)
+  - (3, −12) (plot: In vertex form a(x − h)² + k, the vertex is (h, k). Watch the sign of h. / En la forma de vértice a(x − h)² + k, el vértice es (h, k). Fíjate en el signo de h.)
 - **quad-vertex-form-read**, harder: Find the vertex of y = 11 − 5(x − 2)²
-  - (2, 11) (interpret: Explain what a number or a feature means in the situation. / Explica qué significa un número o una característica en la situación.)
+  - (2, 11) (plot: In vertex form a(x − h)² + k, the vertex is (h, k). Watch the sign of h. / En la forma de vértice a(x − h)² + k, el vértice es (h, k). Fíjate en el signo de h.)
 - **quad-vertex-form-convert**, easy: Rewrite in vertex form: y = x² − 8x + 19
   - y = (x² − 8x + 16) − 16 + 19 (complete-square: Add the number that makes a perfect square, on both sides. / Suma el número que forma un cuadrado perfecto, en los dos lados.)
   - y = (x − 4)² + 3 (rewrite-form: Write the same thing a different way, without changing its value. / Escribe lo mismo de otra manera, sin cambiar su valor.)
@@ -1734,7 +1737,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - y = (x² + 8x + 16) − 16 + 7 (complete-square: Add the number that makes a perfect square, on both sides. / Suma el número que forma un cuadrado perfecto, en los dos lados.)
   - y = (x + 4)² − 9 (rewrite-form: Write the same thing a different way, without changing its value. / Escribe lo mismo de otra manera, sin cambiar su valor.)
 - **quad-vertex-form-convert**, harder: Rewrite in vertex form: f(x) = 2x² − 16x + 7
-  - f(x) = 2(x² − 8x) + 7 (rewrite-form: Write the same thing a different way, without changing its value. / Escribe lo mismo de otra manera, sin cambiar su valor.)
+  - f(x) = 2(x² − 8x) + 7 (factor: Write the expression as a product. / Escribe la expresión como un producto.)
   - f(x) = 2(x² − 8x + 16) − 32 + 7 (complete-square: Add the number that makes a perfect square, on both sides. / Suma el número que forma un cuadrado perfecto, en los dos lados.)
   - f(x) = 2(x − 4)² − 25 (rewrite-form: Write the same thing a different way, without changing its value. / Escribe lo mismo de otra manera, sin cambiar su valor.)
 - **quad-graph-features**, easy: Graph y = x² + 2x − 15. Label the vertex, the zeros and the y-intercept.
@@ -1750,7 +1753,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - vertex (2, −4) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
   - y-intercept (0, 0) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
   - vertex (2, −4); y-intercept (0, 0); (4, 0) (graph: Draw the graph, or read what it shows. / Dibuja la gráfica, o lee lo que muestra.)
-- **quad-interpret-context**, easy: A ball's height is h(t) = −16t² + 32t + 4 feet after t seconds. Its vertex is (1, 20). What does the vertex mean? (A) the ball is highest, 1 feet, after 20 seconds (B) the ball hits the ground after 1 second (C) the ball starts out 20 feet above the ground (D) the ball is highest, 20 feet, after 1 second [es] La altura de una pelota es h(t) = −16t² + 32t + 4 pies después de t segundos. Su vértice es (1, 20). ¿Qué significa el vértice? (A) la pelota está más alta, a 1 pies, a los 20 segundos (B) la pelota cae al suelo a los 1 segundo (C) la pelota empieza a 20 pies sobre el suelo (D) la pelota está más alta, a 20 pies, a los 1 segundo [key D] [skill quad-interpret-context] [tag A input-output-swap] [tag B intercept-axis-swap]
+- **quad-interpret-context**, easy: A ball's height is h(t) = −16t² + 32t + 4 feet after t seconds. Its vertex is (1, 20). What does the vertex mean? (A) the ball is highest, 1 foot, after 20 seconds (B) the ball hits the ground after 1 second (C) the ball starts out 20 feet above the ground (D) the ball is highest, 20 feet, after 1 second [es] La altura de una pelota es h(t) = −16t² + 32t + 4 pies después de t segundos. Su vértice es (1, 20). ¿Qué significa el vértice? (A) la pelota está más alta, a 1 pie, a los 20 segundos (B) la pelota cae al suelo después de 1 segundo (C) la pelota empieza a 20 pies sobre el suelo (D) la pelota está más alta, a 20 pies, después de 1 segundo [key D] [skill quad-interpret-context] [tag A input-output-swap] [tag B intercept-axis-swap]
   - the ball is highest, 20 feet, after 1 second (interpret: The vertex is the top of the path: at t = 1, the height is 20 feet. / El vértice es la parte más alta del camino: en t = 1, la altura es 20 pies.)
 - **quad-interpret-context**, typical: A rock is thrown from the ground, and h(t) = −48t(t − 4) is its height in feet after t seconds. What does the zero t = 4 mean? (A) the rock rises 4 feet each second (B) the rock is highest after 4 seconds (C) the rock starts 4 feet above the ground (D) the rock lands on the ground after 4 seconds [es] Se lanza una roca desde el suelo, y h(t) = −48t(t − 4) es su altura en pies después de t segundos. ¿Qué significa el cero t = 4? (A) la roca sube 4 pies cada segundo (B) la roca está más alta a los 4 segundos (C) la roca empieza a 4 pies sobre el suelo (D) la roca cae al suelo a los 4 segundos [key D] [skill quad-interpret-context] [tag C intercept-axis-swap]
   - the rock lands on the ground after 4 seconds (interpret: At a zero, the height is 0, so the rock is on the ground at t = 4. / En un cero, la altura es 0, por eso la roca está en el suelo en t = 4.)
@@ -1794,7 +1797,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - s ≈ 4.8 (simplify-number: Keep every digit until here, then round once to the place the problem asks for. / Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.)
 - **stat-std-dev**, typical: Find the sample standard deviation of 21, 12, 22, 6, 15, 17. Round to the nearest hundredth.
   - mean = 15.5 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)
-  - s^2 = 177.5/5 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
+  - s² = 177.5/5 (simplify-number: Work out one number: a fraction, a product, a sum. / Calcula un número: una fracción, un producto, una suma.)
   - s ≈ 5.96 (simplify-number: Keep every digit until here, then round once to the place the problem asks for. / Conserva todos los dígitos hasta aquí y luego redondea una sola vez al lugar que pide el problema.)
 - **stat-std-dev**, harder: Find the sample standard deviation of 17, 13, 13, 24, 35, 34, 18. Round to the nearest hundredth.
   - 17 + 13 + 13 + 24 + 35 + 34 + 18 = 154 (compute-statistic: Find a number that describes the data, like the mean. / Halla un número que describe los datos, como la media.)

@@ -10,7 +10,7 @@
  */
 'use strict';
 const H = require('./content-templates.js').helpers;
-const { M, n, ri, pick, nz, gcd, fr, tm, lin, dec, story, SUP } = H;
+const { M, n, ri, pick, nz, gcd, fr, tm, lin, dec, story, SUP, plural, aAn } = H;
 const T = {};
 const dropped = {
   'num-accuracy': 'Rounding and "about" answers are what the skill is, and the engine compares values exactly (proposed extension 8).',
@@ -76,7 +76,7 @@ const rad = (c, k) => c === 1 ? sqrtOf(k) : n(c) + sqrtOf(k);   // c√k
 
 // ======================================================================= number: radicals and conversions
 T['num-unit-conversion'] = [
-  { name: 'feet to inches', level: 1, topic: 'number', moves: ['multiply-signed', 'unit-rate'], make(r) {
+  { name: 'feet to inches', level: 1, topic: 'number', moves: ['multiply-signed', 'unit-rate'], steps: ['simplify-number'], make(r) {
     const f = ri(r, 2, 9);
     return { text: `Simplify ${f} · 12`, solution: [n(f * 12)], sample: [n(f + 12)], mistake: 'arithmetic' };
   } },
@@ -84,7 +84,7 @@ T['num-unit-conversion'] = [
     const h = pick(r, [2, 3, 4, 5, 6, 7, 8]);
     return { text: `Simplify ${h * 60}/60`, solution: [n(h)], sample: [n(h * 60 * 60)], mistake: 'arithmetic' };
   } },
-  { name: 'two factors', level: 3, topic: 'number', moves: ['unit-rate', 'multiply-signed'], make(r) {
+  { name: 'two factors', level: 3, topic: 'number', moves: ['unit-rate', 'multiply-signed'], steps: ['simplify-number', 'simplify-number'], make(r) {
     const h = ri(r, 2, 5), mph = pick(r, [30, 40, 50, 60]);
     return { text: `Simplify ${h} · ${mph} · 5280`, solution: [`${h * mph} · 5280`, n(h * mph * 5280)], sample: [`${h * mph} · 5280`, n(h * mph * 528)], mistake: 'arithmetic' };
   } },
@@ -170,7 +170,7 @@ T['num-mult-div-radicals'] = [
     const p = a * b, s = [2, 3, 4, 5].filter((x) => p % (x * x) === 0).pop() || 1;
     return { text: `Simplify √${a} · √${b}`, solution: s === 1 ? [`√${p}`] : [`√${p}`, p === s * s ? n(s) : rad(s, p / (s * s))], sample: [`√${a + b}`], mistake: 'arithmetic' };
   } },
-  { name: 'numbers in front', level: 2, topic: 'number', moves: ['multiply-signed', 'square-root'], make(r) {
+  { name: 'numbers in front', level: 2, topic: 'number', moves: ['multiply-signed', 'square-root'], steps: ['simplify-number', 'square-root'], make(r) {
     const c = ri(r, 2, 4), d = ri(r, 2, 4), a = pick(r, [2, 3]), b = pick(r, [6, 10, 15].filter((x) => x % a === 0)); if (c + d === c * d) return null;
     const p = a * b;   // a·b = a²·(b/a)
     return { text: `Simplify ${c}√${a} · ${d}√${b}`, solution: [`${c * d}√${p}`, rad(c * d * a, b / a)], sample: [`${c + d}√${p}`, rad((c + d) * a, b / a)], mistake: 'arithmetic' };
@@ -183,7 +183,7 @@ T['num-mult-div-radicals'] = [
     const a = pick(r, [2, 3, 5]), k = ri(r, 1, 4), s = pick(r, [2, 3]);
     return { text: `Simplify √${a}(√${a * s * s} + ${k})`, solution: [`√${a * a * s * s} + ${k}√${a}`, `${a * s} + ${k}√${a}`], sample: [`√${a * a * s * s} + ${k}`], mistake: 'distribute-partial' };
   } },
-  { name: 'quotient with numbers', level: 3, topic: 'number', moves: ['multiply-signed', 'square-root'], make(r) {
+  { name: 'quotient with numbers', level: 3, topic: 'number', moves: ['multiply-signed', 'square-root'], steps: ['simplify-number', 'square-root'], make(r) {
     const q = ri(r, 2, 5), d = ri(r, 2, 4), s = pick(r, [2, 3]), b = pick(r, [2, 3, 5]);
     return { text: `Simplify ${q * d}√${s * s * b}/(${d}√${b})`, solution: [`${q}√${s * s}`, n(q * s)], sample: [`${q}√${s * s}`, n(q * s * s)], mistake: 'arithmetic' };
   } },
@@ -396,7 +396,7 @@ T['expr-mono-times-poly'] = [
   } },
   { name: 'cost taken away', level: 3, topic: 'word', word: true, moves: ['distribute', 'exponent-rule'], make(r) {
     const k = ri(r, 2, 4), a = ri(r, 1, 4), b = ri(r, 1, 6);
-    return numStory('A loss per box', 'Una pérdida por caja', `Each of ${k}x boxes loses ${lin(a, -b, 'x')} dollars. Write the total change as ${M}${k}x(${lin(a, -b, 'x')}) with no parentheses.`, `Cada una de ${k}x cajas pierde ${lin(a, -b, 'x')} dólares. Escribe el cambio total como ${M}${k}x(${lin(a, -b, 'x')}) sin paréntesis.`, `Simplify ${M}${k}x(${lin(a, -b, 'x')})`, [poly(-k * a, k * b, 0)], [poly(-k * a, -k * b, 0)], 'distribute-negative');
+    return numStory('A loss per box', 'Una pérdida por caja', `A store has ${k}x boxes, and each box loses ${lin(a, -b, 'x')} dollars in value. A loss is a negative change, so the total change is ${M}${k}x(${lin(a, -b, 'x')}). Write it with no parentheses.`, `Una tienda tiene ${k}x cajas, y cada caja pierde ${lin(a, -b, 'x')} dólares de valor. Una pérdida es un cambio negativo, así que el cambio total es ${M}${k}x(${lin(a, -b, 'x')}). Escríbelo sin paréntesis.`, `Simplify ${M}${k}x(${lin(a, -b, 'x')})`, [poly(-k * a, k * b, 0)], [poly(-k * a, -k * b, 0)], 'distribute-negative');
   } }
 ];
 
@@ -546,6 +546,9 @@ const dosAsk = (a, k, es) => gcd(a, k) === 1
   ? (es ? 'Escribe esa área como el producto de dos binomios.' : 'Write that area as a product of two binomials.')
   : (es ? 'Factoriza esa área por completo: saca primero el factor común.' : 'Factor that area completely: take out the common factor first.');
 
+// the GCF skill asks only for the greatest common factor: a last number c that would let what is left factor again
+// (4x³ + 6x² + 2x = 2x(2x + 1)(x + 1)) moves up to the next c that does not, with no new random draw
+const gcfOnly = (a, b, c) => { while (triFactors(a, b, c)) c++; return c; };
 T['expr-factor-gcf'] = [
   { name: 'number gcf', level: 1, topic: 'expression', moves: ['factor'], make(r) {
     const g = pick(r, [2, 3, 4, 5]), a = ri(r, 1, 4), b = ri(r, 1, 5); if (gcd(a, b) !== 1) return null;
@@ -560,7 +563,7 @@ T['expr-factor-gcf'] = [
     return { text: `Factor ${M}${g * a}x ${M} ${g * b}`, solution: [`${M}${g}(${lin(a, b, 'x')})`], sample: [`${M}${g}(${lin(a, -b, 'x')})`], mistake: 'sign-slip' };
   } },
   { name: 'three terms', level: 3, topic: 'expression', moves: ['factor'], make(r) {
-    const g = pick(r, [2, 3]), a = ri(r, 1, 3), b = ri(r, 1, 4), c = ri(r, 1, 5); if (gcd(gcd(a, b), c) !== 1) return null;
+    const g = pick(r, [2, 3]), a = ri(r, 1, 3), b = ri(r, 1, 4), c = gcfOnly(a, b, ri(r, 1, 5)); if (gcd(gcd(a, b), c) !== 1) return null;
     return { text: `Factor ${mono(g * a, 3)} + ${mono(g * b, 2)} + ${g * c}x`, solution: gcfCubicLines(g, a, b, c), sample: [`${g}x(${poly(a, b, g * c)})`], mistake: 'factoring' };
   } },
   { name: 'equal rows', level: 1, topic: 'word', word: true, moves: ['factor'], make(r) {
@@ -572,7 +575,7 @@ T['expr-factor-gcf'] = [
     return numStory('Sides from an area', 'Lados a partir del área', `A rectangle has an area of ${sq(g * a)} + ${g * b}x. Write the area as its greatest common factor times what is left.`, `Un rectángulo tiene un área de ${sq(g * a)} + ${g * b}x. Escribe el área como su máximo factor común por lo que queda.`, `Factor ${sq(g * a)} + ${g * b}x`, [`${g}x(${lin(a, b, 'x')})`], [`${g}x(${lin(a, g * b, 'x')})`], 'factoring');
   } },
   { name: 'shared cost', level: 3, topic: 'word', word: true, moves: ['factor'], make(r) {
-    const g = pick(r, [2, 3]), a = ri(r, 1, 3), b = ri(r, 1, 4), c = ri(r, 1, 5); if (gcd(gcd(a, b), c) !== 1) return null;
+    const g = pick(r, [2, 3]), a = ri(r, 1, 3), b = ri(r, 1, 4), c = gcfOnly(a, b, ri(r, 1, 5)); if (gcd(gcd(a, b), c) !== 1) return null;
     return numStory('A volume factored', 'Un volumen factorizado', `A box's volume is ${mono(g * a, 3)} + ${mono(g * b, 2)} + ${g * c}x. Write it as its greatest common factor times what is left.`, `El volumen de una caja es ${mono(g * a, 3)} + ${mono(g * b, 2)} + ${g * c}x. Escríbelo como su máximo factor común por lo que queda.`, `Factor ${mono(g * a, 3)} + ${mono(g * b, 2)} + ${g * c}x`, gcfCubicLines(g, a, b, c), [`${g}x(${poly(a, b, g * c)})`], 'factoring');
   } }
 ];
@@ -632,7 +635,7 @@ T['expr-factor-dos'] = [
   } },
   { name: 'square with a hole', level: 1, topic: 'word', word: true, moves: ['factor'], make(r) {
     const k = ri(r, 2, 9);
-    return numStory('A square with a square cut out', 'Un cuadrado con un cuadrado recortado', `A square x inches on a side has a ${k}-inch square cut out, leaving an area of x² ${M} ${k * k}. Write that area as a product of two binomials.`, `A un cuadrado de x pulgadas de lado se le recorta un cuadrado de ${k} pulgadas, y queda un área de x² ${M} ${k * k}. Escribe esa área como el producto de dos binomios.`, `Factor x² ${M} ${k * k}`, [`${bin(k)}${bin(-k)}`], [`${bin(-k)}${bin(-k)}`], 'sign-slip');
+    return numStory('A square with a square cut out', 'Un cuadrado con un cuadrado recortado', `A square x inches on a side has ${aAn(k)} ${k}-inch square cut out, leaving an area of x² ${M} ${k * k}. Write that area as a product of two binomials.`, `A un cuadrado de x pulgadas de lado se le recorta un cuadrado de ${k} pulgadas, y queda un área de x² ${M} ${k * k}. Escribe esa área como el producto de dos binomios.`, `Factor x² ${M} ${k * k}`, [`${bin(k)}${bin(-k)}`], [`${bin(-k)}${bin(-k)}`], 'sign-slip');
   } },
   { name: 'two square fields', level: 2, topic: 'word', word: true, moves: ['factor'], make(r) {
     const a = ri(r, 2, 4), k = ri(r, 1, 6);
@@ -721,7 +724,7 @@ T['expr-exp-rewrite'] = [
   } },
   { name: 'doubling twice', level: 1, topic: 'word', word: true, moves: ['exponent-rule', 'power'], make(r) {
     const e1 = ri(r, 2, 4), e2 = ri(r, 1, 3); if (e1 + e2 === e1 * e2) return null;
-    return numStory('Doubling', 'Duplicar', `A number of cells doubles ${e1} times, then ${e2} more times. Write 2${POW(e1)} · 2${POW(e2)} as one power, then as a number.`, `Una cantidad de células se duplica ${e1} veces y luego ${e2} veces más. Escribe 2${POW(e1)} · 2${POW(e2)} como una sola potencia y luego como número.`, `Simplify 2${POW(e1)} · 2${POW(e2)}`, [`2${POW(e1 + e2)}`, n(Math.pow(2, e1 + e2))], [`2${POW(e1 * e2)}`, n(Math.pow(2, e1 * e2))], 'exponent-rules');
+    return numStory('Doubling', 'Duplicar', `A number of cells doubles ${e1} times, then ${e2} more ${plural(e2, 'time', 'times')}. Write 2${POW(e1)} · 2${POW(e2)} as one power, then as a number.`, `Una cantidad de células se duplica ${e1} veces y luego ${e2} ${plural(e2, 'vez', 'veces')} más. Escribe 2${POW(e1)} · 2${POW(e2)} como una sola potencia y luego como número.`, `Simplify 2${POW(e1)} · 2${POW(e2)}`, [`2${POW(e1 + e2)}`, n(Math.pow(2, e1 + e2))], [`2${POW(e1 * e2)}`, n(Math.pow(2, e1 * e2))], 'exponent-rules');
   } },
   { name: 'tripling rounds', level: 2, topic: 'word', word: true, moves: ['exponent-rule', 'power'], make(r) {
     const e1 = ri(r, 3, 4);
@@ -729,7 +732,7 @@ T['expr-exp-rewrite'] = [
   } },
   { name: 'halving back', level: 3, topic: 'word', word: true, moves: ['exponent-rule', 'power'], make(r) {
     const e2 = ri(r, 1, 3), e1 = e2 + ri(r, 2, 4);
-    return numStory('Undoing some doublings', 'Deshacer algunas duplicaciones', `A count reached 2${POW(e1)} by doubling, then was halved ${e2} times. Write 2${POW(e1)}/2${POW(e2)} as one power, then as a number.`, `Una cantidad llegó a 2${POW(e1)} duplicándose y luego se redujo a la mitad ${e2} veces. Escribe 2${POW(e1)}/2${POW(e2)} como una sola potencia y luego como número.`, `Simplify 2${POW(e1)}/2${POW(e2)}`, [`2${POW(e1 - e2)}`, n(Math.pow(2, e1 - e2))], [`2${POW(e1 + e2)}`, n(Math.pow(2, e1 + e2))], 'exponent-rules');
+    return numStory('Undoing some doublings', 'Deshacer algunas duplicaciones', `A count reached 2${POW(e1)} by doubling, then was halved ${e2} ${plural(e2, 'time', 'times')}. Write 2${POW(e1)}/2${POW(e2)} as one power, then as a number.`, `Una cantidad llegó a 2${POW(e1)} duplicándose y luego se redujo a la mitad ${e2} ${plural(e2, 'vez', 'veces')}. Escribe 2${POW(e1)}/2${POW(e2)} como una sola potencia y luego como número.`, `Simplify 2${POW(e1)}/2${POW(e2)}`, [`2${POW(e1 - e2)}`, n(Math.pow(2, e1 - e2))], [`2${POW(e1 + e2)}`, n(Math.pow(2, e1 + e2))], 'exponent-rules');
   } }
 ];
 

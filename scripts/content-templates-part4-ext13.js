@@ -184,7 +184,7 @@ function fiveTemplates(box) {
       const v = evenList(r, 8, 4, 30); if (!v) return null; const s = st(v);
       return Object.assign(story(box ? 'Bean plants in a box plot' : 'Bean plants', box ? 'Plantas de frijol en un diagrama de caja' : 'Plantas de frijol',
         box ? `Eight bean plants grew ${L(v)} cm. Make a box plot of the heights. What is the IQR?` : `Eight bean plants grew ${L(v)} cm. What is the interquartile range of the heights?`,
-        box ? `Ocho plantas de frijol crecieron ${L(v)} cm. Haz un diagrama de caja de las alturas. ¿Cuál es el rango intercuartílico?` : `Ocho plantas de frijol crecieron ${L(v)} cm. ¿Cuál es el rango intercuartílico de las alturas?`,
+        box ? `Ocho plantas de frijol crecieron ${L(v)} cm. Haz un diagrama de caja de las alturas. ¿Cuál es el rango intercuartil?` : `Ocho plantas de frijol crecieron ${L(v)} cm. ¿Cuál es el rango intercuartílico de las alturas?`,
         ask(box ? 'IQR' : 'interquartile range', v)),
       { solution: [L(s.sorted), `Q1 = ${f(s.q1)}, Q3 = ${f(s.q3)}`, `IQR = ${f(s.q3)} − ${f(s.q1)} = ${f(s.iqr)}`],
         sample: [L(s.sorted), `Q1 = ${f(s.q1)}, Q3 = ${f(s.q3)}`, `IQR = ${f(s.max)} − ${f(s.min)} = ${f(s.range)}`], mistake: 'iqr-vs-range' });
@@ -222,7 +222,7 @@ function fiveTemplates(box) {
       const v = oddList(r, 11, 20, 60); if (!v) return null; const s = st(v);
       return Object.assign(story(box ? 'Race times in a box plot' : 'Race times', box ? 'Tiempos de carrera en un diagrama de caja' : 'Tiempos de carrera',
         box ? `Eleven runners finished in ${L(v)} minutes. Make a box plot of the times. What is the IQR?` : `Eleven runners finished in ${L(v)} minutes. What is the interquartile range of the times?`,
-        box ? `Once corredores terminaron en ${L(v)} minutos. Haz un diagrama de caja de los tiempos. ¿Cuál es el rango intercuartílico?` : `Once corredores terminaron en ${L(v)} minutos. ¿Cuál es el rango intercuartílico de los tiempos?`,
+        box ? `Once corredores terminaron en ${L(v)} minutos. Haz un diagrama de caja de los tiempos. ¿Cuál es el rango intercuartil?` : `Once corredores terminaron en ${L(v)} minutos. ¿Cuál es el rango intercuartílico de los tiempos?`,
         ask(box ? 'IQR' : 'interquartile range', v)),
       { solution: [L(s.sorted), `Q1 = ${f(s.q1)}, Q3 = ${f(s.q3)}`, `IQR = ${f(s.q3)} − ${f(s.q1)} = ${f(s.iqr)}`], sample: [L(s.sorted), `Q1 = ${f(s.q1In)}, Q3 = ${f(s.q3In)}`], mistake: 'quartile-include-median' });
     } }

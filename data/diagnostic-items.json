@@ -201,9 +201,21 @@
   },
   {
    "skill": "found-fraction-add-sub",
+   "text": "Simplify 1/5 + 3/10",
+   "answer": "1/2",
+   "level": 1
+  },
+  {
+   "skill": "found-fraction-add-sub",
    "text": "Simplify 3/4 + 5/8",
    "answer": "11/8",
    "level": 2
+  },
+  {
+   "skill": "found-fraction-add-sub",
+   "text": "Simplify 1/4 + 3/8",
+   "answer": "5/8",
+   "level": 1
   },
   {
    "skill": "found-fraction-add-sub",
@@ -561,7 +573,7 @@
   },
   {
    "skill": "found-combine-like-terms",
-   "text": "Simplify 2x² + 3x − x² + 1x",
+   "text": "Simplify 2x² + 3x − x² + x",
    "answer": "x² + 4x",
    "level": 3
   },
@@ -574,7 +586,7 @@
   {
    "skill": "found-combine-like-terms",
    "text": "Simplify 9m − 8m",
-   "answer": "1m",
+   "answer": "m",
    "level": 1
   },
   {
@@ -915,13 +927,13 @@
   },
   {
    "skill": "lin-combine-first",
-   "text": "Solve 6x + 1x = 42",
+   "text": "Solve 6x + x = 42",
    "answer": "x = 6",
    "level": 1
   },
   {
    "skill": "lin-combine-first",
-   "text": "Solve 4x + 6 − 1x = 27",
+   "text": "Solve 4x + 6 − x = 27",
    "answer": "x = 7",
    "level": 2
   },
@@ -939,7 +951,7 @@
   },
   {
    "skill": "lin-combine-first",
-   "text": "Solve 5 − 1x + 5 = 6x − 4",
+   "text": "Solve 5 − x + 5 = 6x − 4",
    "answer": "x = 2",
    "level": 3
   },
@@ -1239,7 +1251,7 @@
    "answer": "h = 8",
    "level": 2,
    "story": "At 5 pm it was 54°F. The temperature fell 3°F each hour. Let h be the hours after 5 pm. When was it 30°F?",
-   "storyEs": "A las 5 pm había 54 °F. La temperatura bajó 3 °F cada hora. Sea h las horas después de las 5 pm. ¿Cuándo hubo 30 °F?"
+   "storyEs": "A las 5 pm había 54 °F. La temperatura bajó 3 °F cada hora. Sea h el número de horas después de las 5 pm. ¿Cuándo hubo 30 °F?"
   },
   {
    "skill": "lin-create-equation",
@@ -1263,7 +1275,7 @@
    "answer": "g = 3",
    "level": 1,
    "story": "A phone plan costs $25 a month plus $8 for each gigabyte over the limit. Let g be the extra gigabytes. The bill was $49. How many extra gigabytes were used?",
-   "storyEs": "Un plan de teléfono cuesta $25 al mes más $8 por cada gigabyte extra. Sea g los gigabytes extra. La cuenta fue de $49. ¿Cuántos gigabytes extra se usaron?"
+   "storyEs": "Un plan de teléfono cuesta $25 al mes más $8 por cada gigabyte extra. Sea g el número de gigabytes extra. La cuenta fue de $49. ¿Cuántos gigabytes extra se usaron?"
   },
   {
    "skill": "lin-ineq-two-step",
@@ -1367,7 +1379,7 @@
    "answer": "t ≤ 8",
    "level": 1,
    "story": "Tickets cost $5 each. Let t be the number of tickets. Sam can spend at most $40. Write and solve an inequality for t.",
-   "storyEs": "Las entradas cuestan $5 cada una. Sea t el número de entradas. Sam puede gastar como mucho $40. Escribe y resuelve una desigualdad para t."
+   "storyEs": "Las entradas cuestan $5 cada una. Sea t el número de entradas. Sam puede gastar como máximo $40. Escribe y resuelve una desigualdad para t."
   },
   {
    "skill": "lin-ineq-create",
@@ -1375,7 +1387,7 @@
    "answer": "h > 8",
    "level": 1,
    "story": "A repair costs $15 plus $8 an hour. Let h be the hours. For which h is the bill more than $79? Write and solve an inequality.",
-   "storyEs": "Una reparación cuesta $15 más $8 por hora. Sea h las horas. ¿Para qué h la cuenta pasa de $79? Escribe y resuelve una desigualdad."
+   "storyEs": "Una reparación cuesta $15 más $8 por hora. Sea h el número de horas. ¿Para qué h la cuenta pasa de $79? Escribe y resuelve una desigualdad."
   },
   {
    "skill": "lin-ineq-create",
@@ -1383,7 +1395,7 @@
    "answer": "w ≥ 6",
    "level": 2,
    "story": "Jo has $27 and saves $10 a week. Let w be the weeks. When will she have at least $87? Write and solve an inequality.",
-   "storyEs": "Jo tiene $27 y ahorra $10 por semana. Sea w las semanas. ¿Cuándo tendrá al menos $87? Escribe y resuelve una desigualdad."
+   "storyEs": "Jo tiene $27 y ahorra $10 por semana. Sea w el número de semanas. ¿Cuándo tendrá al menos $87? Escribe y resuelve una desigualdad."
   },
   {
    "skill": "lin-ineq-create",
@@ -1391,7 +1403,7 @@
    "answer": "b ≤ 5",
    "level": 2,
    "story": "An elevator carries a 20-kilogram cart plus boxes of 14 kilograms each. Let b be the boxes. The total must stay at most 90 kilograms. Write and solve an inequality for b.",
-   "storyEs": "Un elevador lleva un carrito de 20 kilogramos más cajas de 14 kilogramos cada una. Sea b las cajas. El total debe quedar como mucho en 90 kilogramos. Escribe y resuelve una desigualdad para b."
+   "storyEs": "Un elevador lleva un carrito de 20 kilogramos más cajas de 14 kilogramos cada una. Sea b el número de cajas. El total debe quedar como máximo en 90 kilogramos. Escribe y resuelve una desigualdad para b."
   },
   {
    "skill": "lin-ineq-create",
@@ -1399,7 +1411,7 @@
    "answer": "d ≤ 9",
    "level": 3,
    "story": "A pool holds 60 gallons and loses 5 gallons a day. Let d be the days. For which d does it still hold at least 15 gallons? Write and solve an inequality.",
-   "storyEs": "Una alberca tiene 60 galones y pierde 5 galones al día. Sea d los días. ¿Para qué d todavía tiene al menos 15 galones? Escribe y resuelve una desigualdad."
+   "storyEs": "Una piscina tiene 60 galones y pierde 5 galones al día. Sea d el número de días. ¿Para qué d todavía tiene al menos 15 galones? Escribe y resuelve una desigualdad."
   },
   {
    "skill": "lin-ineq-create",
@@ -1414,8 +1426,8 @@
    "text": "Solve 15 + 0.5m ≤ 30",
    "answer": "m ≤ 30",
    "level": 3,
-   "story": "A phone plan costs $15 plus $0.5 a minute. Let m be the minutes. Keep the bill at most $30. Write and solve an inequality for m.",
-   "storyEs": "Un plan de teléfono cuesta $15 más $0.5 por minuto. Sea m los minutos. Mantén la cuenta como mucho en $30. Escribe y resuelve una desigualdad para m."
+   "story": "A phone plan costs $15 plus $0.50 a minute. Let m be the minutes. Keep the bill at most $30. Write and solve an inequality for m.",
+   "storyEs": "Un plan de teléfono cuesta $15 más $0.50 por minuto. Sea m el número de minutos. Mantén la cuenta como máximo en $30. Escribe y resuelve una desigualdad para m."
   },
   {
    "skill": "lin-ineq-create",
@@ -1423,7 +1435,7 @@
    "answer": "h > 3",
    "level": 1,
    "story": "A repair costs $15 plus $10 an hour. Let h be the hours. For which h is the bill more than $45? Write and solve an inequality.",
-   "storyEs": "Una reparación cuesta $15 más $10 por hora. Sea h las horas. ¿Para qué h la cuenta pasa de $45? Escribe y resuelve una desigualdad."
+   "storyEs": "Una reparación cuesta $15 más $10 por hora. Sea h el número de horas. ¿Para qué h la cuenta pasa de $45? Escribe y resuelve una desigualdad."
   },
   {
    "skill": "lin-interpret-solution",
@@ -1431,7 +1443,7 @@
    "answer": "w = 7",
    "level": 1,
    "story": "Sam saves $9 a week. Let w be the weeks. After how many weeks does he have $63? Say what your answer means in the story.",
-   "storyEs": "Sam ahorra $9 por semana. Sea w las semanas. ¿Después de cuántas semanas tiene $63? Di qué significa tu respuesta en la historia."
+   "storyEs": "Sam ahorra $9 por semana. Sea w el número de semanas. ¿Después de cuántas semanas tiene $63? Di qué significa tu respuesta en la historia."
   },
   {
    "skill": "lin-interpret-solution",
@@ -1439,15 +1451,15 @@
    "answer": "m = 9",
    "level": 2,
    "story": "A taxi costs $12 plus $3 a mile. Let m be the miles. How many miles does $39 buy? Say what the answer means (a distance, not dollars).",
-   "storyEs": "Un taxi cuesta $12 más $3 por milla. Sea m las millas. ¿Cuántas millas compran $39? Di qué significa la respuesta (una distancia, no dólares)."
+   "storyEs": "Un taxi cuesta $12 más $3 por milla. Sea m el número de millas. ¿Cuántas millas compran $39? Di qué significa la respuesta (una distancia, no dólares)."
   },
   {
    "skill": "lin-interpret-solution",
    "text": "Solve 120 − 15h ≥ 60",
    "answer": "h ≤ 4",
    "level": 2,
-   "story": "A phone has 120 minutes of battery and uses 15 a hour. Let h be the hours. For how long does it keep at least 60 minutes? Say what the answer means: hours can't be negative.",
-   "storyEs": "Un teléfono tiene 120 minutos de batería y gasta 15 por hora. Sea h las horas. ¿Durante cuánto tiempo conserva al menos 60 minutos? Di qué significa la respuesta: las horas no pueden ser negativas."
+   "story": "A phone has 120 minutes of battery and uses 15 minutes of it each hour. Let h be the hours. For how long does it keep at least 60 minutes? Say what the answer means: hours can't be negative.",
+   "storyEs": "Un teléfono tiene 120 minutos de batería y gasta 15 minutos de batería por hora. Sea h el número de horas. ¿Durante cuánto tiempo conserva al menos 60 minutos? Di qué significa la respuesta: las horas no pueden ser negativas."
   },
   {
    "skill": "lin-interpret-solution",
@@ -1455,7 +1467,7 @@
    "answer": "s = 29",
    "level": 1,
    "story": "A field trip costs $100 for the bus plus $11 per student, and this trip cost $419. Let s be the students. How many went, and what does s count?",
-   "storyEs": "Una excursión cuesta $100 por el autobús más $11 por estudiante, y esta excursión costó $419. Sea s los estudiantes. ¿Cuántos fueron, y qué cuenta s?"
+   "storyEs": "Una excursión cuesta $100 por el autobús más $11 por estudiante, y esta excursión costó $419. Sea s el número de estudiantes. ¿Cuántos fueron, y qué cuenta s?"
   },
   {
    "skill": "lin-interpret-solution",
@@ -1463,7 +1475,7 @@
    "answer": "h = 7",
    "level": 3,
    "story": "At noon it was 22°F and the temperature fell 4°F an hour. Let h be the hours after noon. When was it −6°F? Say what h means as a time of day.",
-   "storyEs": "Al mediodía había 22 °F y la temperatura bajó 4 °F por hora. Sea h las horas después del mediodía. ¿Cuándo hubo −6 °F? Di qué significa h como hora del día."
+   "storyEs": "Al mediodía había 22 °F y la temperatura bajó 4 °F por hora. Sea h el número de horas después del mediodía. ¿Cuándo hubo −6 °F? Di qué significa h como hora del día."
   },
   {
    "skill": "lin-interpret-solution",
@@ -1479,7 +1491,7 @@
    "answer": "d = 6",
    "level": 2,
    "story": "A book has 300 pages and Mia reads 15 a day. Let d be the days. After how many days are 210 pages left, and what does d count?",
-   "storyEs": "Un libro tiene 300 páginas y Mia lee 15 al día. Sea d los días. ¿Después de cuántos días quedan 210 páginas, y qué cuenta d?"
+   "storyEs": "Un libro tiene 300 páginas y Mia lee 15 al día. Sea d el número de días. ¿Después de cuántos días quedan 210 páginas, y qué cuenta d?"
   },
   {
    "skill": "lin-interpret-solution",
@@ -1487,7 +1499,7 @@
    "answer": "m = 4",
    "level": 3,
    "story": "Plan A costs $12 plus $5 a month and Plan B costs $8 a month. Let m be the months. When do they cost the same? Say what the answer means for a person choosing a plan.",
-   "storyEs": "El plan A cuesta $12 más $5 al mes y el plan B cuesta $8 al mes. Sea m los meses. ¿Cuándo cuestan lo mismo? Di qué significa la respuesta para alguien que elige un plan."
+   "storyEs": "El plan A cuesta $12 más $5 al mes y el plan B cuesta $8 al mes. Sea m el número de meses. ¿Cuándo cuestan lo mismo? Di qué significa la respuesta para alguien que elige un plan."
   },
   {
    "skill": "lin-ineq-compound",
@@ -1768,7 +1780,7 @@
   {
    "skill": "num-rationalize",
    "text": "Simplify 1/√2",
-   "answer": "1√2/2",
+   "answer": "√2/2",
    "level": 2
   },
   {
@@ -1779,7 +1791,7 @@
   },
   {
    "skill": "expr-poly-standard-form",
-   "text": "Simplify 5x − 5 + 3x² + 1x",
+   "text": "Simplify 5x − 5 + 3x² + x",
    "answer": "3x² + 6x − 5",
    "level": 1
   },
@@ -1809,13 +1821,13 @@
   },
   {
    "skill": "expr-poly-standard-form",
-   "text": "Simplify 1 + −2x − 3x² + 4x² − 4",
+   "text": "Simplify 1 − 2x − 3x² + 4x² − 4",
    "answer": "x² − 2x − 3",
    "level": 3
   },
   {
    "skill": "expr-poly-standard-form",
-   "text": "Simplify 5x + 7 + 3x² + 1x",
+   "text": "Simplify 5x + 7 + 3x² + x",
    "answer": "3x² + 6x + 7",
    "level": 1
   },
@@ -1887,7 +1899,7 @@
   },
   {
    "skill": "expr-mult-monomials",
-   "text": "Simplify 5x³ · −5x²",
+   "text": "Simplify 5x³ · (−5x²)",
    "answer": "−25x^5",
    "level": 2
   },
@@ -1911,7 +1923,7 @@
   },
   {
    "skill": "expr-mult-monomials",
-   "text": "Simplify 3x³ · −4x²",
+   "text": "Simplify 3x³ · (−4x²)",
    "answer": "−12x^5",
    "level": 2
   },
@@ -2241,8 +2253,8 @@
   },
   {
    "skill": "expr-factor-gcf",
-   "text": "Factor 4x³ + 6x² + 2x",
-   "answer": "2x(2x + 1)(x + 1)",
+   "text": "Factor 4x³ + 6x² + 4x",
+   "answer": "2x(2x² + 3x + 2)",
    "level": 3
   },
   {
@@ -2451,37 +2463,37 @@
   },
   {
    "skill": "expr-exp-rewrite",
-   "text": "Simplify 5³ · 5^1",
+   "text": "Simplify 5³ · 5",
    "answer": "625",
    "level": 1
   },
   {
    "skill": "expr-exp-rewrite",
-   "text": "Simplify 3² · 3^1 · 3²",
+   "text": "Simplify 3² · 3 · 3²",
    "answer": "243",
    "level": 2
   },
   {
    "skill": "expr-exp-rewrite",
-   "text": "Simplify 3^1 · 3³",
+   "text": "Simplify 3 · 3³",
    "answer": "81",
    "level": 1
   },
   {
    "skill": "expr-exp-rewrite",
-   "text": "Simplify 2^1 · 2^1 · 2^1",
+   "text": "Simplify 2 · 2 · 2",
    "answer": "8",
    "level": 2
   },
   {
    "skill": "expr-exp-rewrite",
-   "text": "Simplify 3² · 3^1",
+   "text": "Simplify 3² · 3",
    "answer": "27",
    "level": 1
   },
   {
    "skill": "expr-exp-rewrite",
-   "text": "Simplify 5^1 · 5^1 · 5^1",
+   "text": "Simplify 5 · 5 · 5",
    "answer": "125",
    "level": 2
   },
@@ -2493,7 +2505,7 @@
   },
   {
    "skill": "expr-exp-rewrite",
-   "text": "Simplify 5² · 5^1",
+   "text": "Simplify 5² · 5",
    "answer": "125",
    "level": 1
   },
@@ -2647,7 +2659,7 @@
    "answer": "a = 5 and c = 2",
    "level": 1,
    "story": "7 tickets sold for $55. Adults paid $9 each and children $5 each. Let a be the adult tickets and c the child tickets. Write two equations and solve them.",
-   "storyEs": "Se vendieron 7 boletos por $55. Los adultos pagaron $9 cada uno y los niños $5. Sea a los boletos de adulto y c los de niño. Escribe dos ecuaciones y resuélvelas."
+   "storyEs": "Se vendieron 7 boletos por $55. Los adultos pagaron $9 cada uno y los niños $5. Sea a el número de boletos de adulto y c el de niño. Escribe dos ecuaciones y resuélvelas."
   },
   {
    "skill": "sys-create",
@@ -2655,7 +2667,7 @@
    "answer": "x = 12 and y = 9",
    "level": 1,
    "story": "Two numbers x and y add to 21, and x minus y is 3. Write two equations and find both numbers.",
-   "storyEs": "Dos números x y y suman 21, y x menos y es 3. Escribe dos ecuaciones y halla los dos números."
+   "storyEs": "Dos números x e y suman 21, y x menos y es 3. Escribe dos ecuaciones y halla los dos números."
   },
   {
    "skill": "sys-create",
@@ -2671,7 +2683,7 @@
    "answer": "d = 3 and n = 5",
    "level": 2,
    "story": "8 coins, nickels and dimes, are worth 55 cents. Let n be the nickels and d the dimes. Write two equations and solve them.",
-   "storyEs": "8 monedas, de 5 y de 10 centavos, valen 55 centavos. Sea n las de 5 y d las de 10. Escribe dos ecuaciones y resuélvelas."
+   "storyEs": "8 monedas, de 5 y de 10 centavos, valen 55 centavos. Sea n el número de monedas de 5 y d el de monedas de 10. Escribe dos ecuaciones y resuélvelas."
   },
   {
    "skill": "sys-create",
@@ -2679,7 +2691,7 @@
    "answer": "a = 5 and b = 3",
    "level": 3,
    "story": "Lee worked 8 hours in a week, some at $12 an hour and the rest at $10 an hour, and earned $90. Let a be the hours at $12 and b the hours at $10. Write two equations and solve them.",
-   "storyEs": "Lee trabajó 8 horas en una semana, unas a $12 la hora y el resto a $10 la hora, y ganó $90. Sea a las horas a $12 y b las horas a $10. Escribe dos ecuaciones y resuélvelas."
+   "storyEs": "Lee trabajó 8 horas en una semana, unas a $12 la hora y el resto a $10 la hora, y ganó $90. Sea a el número de horas a $12 y b el número de horas a $10. Escribe dos ecuaciones y resuélvelas."
   },
   {
    "skill": "sys-create",
@@ -2687,7 +2699,7 @@
    "answer": "x = 4 and y = 6",
    "level": 3,
    "story": "A 10-pound mix of peanuts at $3 a pound and cashews at $9 a pound costs $66. Let x be the pounds of peanuts and y the pounds of cashews. Write two equations and solve them.",
-   "storyEs": "Una mezcla de 10 libras de cacahuates a $3 la libra y nueces de la India a $9 la libra cuesta $66. Sea x las libras de cacahuates y y las de nueces de la India. Escribe dos ecuaciones y resuélvelas."
+   "storyEs": "Una mezcla de 10 libras de cacahuates a $3 la libra y nueces de la India a $9 la libra cuesta $66. Sea x el número de libras de cacahuates y y el de nueces de la India. Escribe dos ecuaciones y resuélvelas."
   },
   {
    "skill": "sys-create",
@@ -2695,7 +2707,7 @@
    "answer": "a = 5 and c = 3",
    "level": 1,
    "story": "8 tickets sold for $55. Adults paid $8 each and children $5 each. Let a be the adult tickets and c the child tickets. Write two equations and solve them.",
-   "storyEs": "Se vendieron 8 boletos por $55. Los adultos pagaron $8 cada uno y los niños $5. Sea a los boletos de adulto y c los de niño. Escribe dos ecuaciones y resuélvelas."
+   "storyEs": "Se vendieron 8 boletos por $55. Los adultos pagaron $8 cada uno y los niños $5. Sea a el número de boletos de adulto y c el de niño. Escribe dos ecuaciones y resuélvelas."
   },
   {
    "skill": "sys-create",
@@ -2703,7 +2715,7 @@
    "answer": "x = 5 and y = 3",
    "level": 1,
    "story": "Two numbers x and y add to 8, and x minus y is 2. Write two equations and find both numbers.",
-   "storyEs": "Dos números x y y suman 8, y x menos y es 2. Escribe dos ecuaciones y halla los dos números."
+   "storyEs": "Dos números x e y suman 8, y x menos y es 2. Escribe dos ecuaciones y halla los dos números."
   },
   {
    "skill": "sys-linquad-solve",
@@ -2783,7 +2795,7 @@
   },
   {
    "skill": "func-evaluate",
-   "text": "Evaluate 3x² + 1x for x = −2",
+   "text": "Evaluate 3x² + x for x = −2",
    "answer": "10",
    "level": 3
   },
@@ -2795,7 +2807,7 @@
   },
   {
    "skill": "func-evaluate",
-   "text": "Evaluate 2x² + 1x for x = −4",
+   "text": "Evaluate 2x² + x for x = −4",
    "answer": "28",
    "level": 3
   },
@@ -3063,7 +3075,7 @@
    "answer": "x = 2",
    "level": 1,
    "story": "Find the x-intercept of 4x + 3y = 8: put y = 0 and solve for x.",
-   "storyEs": "Halla la intersección con el eje x de 4x + 3y = 8: pon y = 0 y despeja x."
+   "storyEs": "Halla el intercepto con el eje x de 4x + 3y = 8: pon y = 0 y despeja x."
   },
   {
    "skill": "linf-graph-intercepts",
@@ -3071,7 +3083,7 @@
    "answer": "y = 4",
    "level": 1,
    "story": "Find the y-intercept of 5x + 3y = 12: put x = 0 and solve for y.",
-   "storyEs": "Halla la intersección con el eje y de 5x + 3y = 12: pon x = 0 y despeja y."
+   "storyEs": "Halla el intercepto con el eje y de 5x + 3y = 12: pon x = 0 y despeja y."
   },
   {
    "skill": "linf-graph-intercepts",
@@ -3079,7 +3091,7 @@
    "answer": "x = 1",
    "level": 2,
    "story": "Find the x-intercept of 5x − 6y = 5: put y = 0 and solve for x.",
-   "storyEs": "Halla la intersección con el eje x de 5x − 6y = 5: pon y = 0 y despeja x."
+   "storyEs": "Halla el intercepto con el eje x de 5x − 6y = 5: pon y = 0 y despeja x."
   },
   {
    "skill": "linf-graph-intercepts",
@@ -3087,7 +3099,7 @@
    "answer": "y = −5",
    "level": 2,
    "story": "Find the y-intercept of 5x + 4y = −20: put x = 0 and solve for y.",
-   "storyEs": "Halla la intersección con el eje y de 5x + 4y = −20: pon x = 0 y despeja y."
+   "storyEs": "Halla el intercepto con el eje y de 5x + 4y = −20: pon x = 0 y despeja y."
   },
   {
    "skill": "linf-graph-intercepts",
@@ -3095,7 +3107,7 @@
    "answer": "x = 3",
    "level": 3,
    "story": "Find the x-intercept of y = 3x − 9: put y = 0 and solve for x.",
-   "storyEs": "Halla la intersección con el eje x de y = 3x − 9: pon y = 0 y despeja x."
+   "storyEs": "Halla el intercepto con el eje x de y = 3x − 9: pon y = 0 y despeja x."
   },
   {
    "skill": "linf-graph-intercepts",
@@ -3103,7 +3115,7 @@
    "answer": "x = 4",
    "level": 1,
    "story": "Find the x-intercept of 2x + 3y = 8: put y = 0 and solve for x.",
-   "storyEs": "Halla la intersección con el eje x de 2x + 3y = 8: pon y = 0 y despeja x."
+   "storyEs": "Halla el intercepto con el eje x de 2x + 3y = 8: pon y = 0 y despeja x."
   },
   {
    "skill": "linf-graph-intercepts",
@@ -3111,7 +3123,7 @@
    "answer": "y = 4",
    "level": 1,
    "story": "Find the y-intercept of 2x + 2y = 8: put x = 0 and solve for y.",
-   "storyEs": "Halla la intersección con el eje y de 2x + 2y = 8: pon x = 0 y despeja y."
+   "storyEs": "Halla el intercepto con el eje y de 2x + 2y = 8: pon x = 0 y despeja y."
   },
   {
    "skill": "linf-graph-intercepts",
@@ -3119,7 +3131,7 @@
    "answer": "x = 6",
    "level": 2,
    "story": "Find the x-intercept of 2x − 3y = 12: put y = 0 and solve for x.",
-   "storyEs": "Halla la intersección con el eje x de 2x − 3y = 12: pon y = 0 y despeja x."
+   "storyEs": "Halla el intercepto con el eje x de 2x − 3y = 12: pon y = 0 y despeja x."
   },
   {
    "skill": "linf-write-equation",
@@ -3183,7 +3195,7 @@
    "answer": "h = 3",
    "level": 2,
    "story": "A plumber charges $80 plus $21 an hour. Let h be the hours. Write an equation for a bill of $143 and solve it.",
-   "storyEs": "Un plomero cobra $80 más $21 la hora. Sea h las horas. Escribe una ecuación para una factura de $143 y resuélvela."
+   "storyEs": "Un plomero cobra $80 más $21 la hora. Sea h el número de horas. Escribe una ecuación para una factura de $143 y resuélvela."
   },
   {
    "skill": "linf-model",
@@ -3207,7 +3219,7 @@
    "answer": "d = 15",
    "level": 2,
    "story": "A taxi charges $3 plus $3 a mile. Let d be the miles. Write an equation for a fare of $48 and solve it.",
-   "storyEs": "Un taxi cobra $3 más $3 por milla. Sea d las millas. Escribe una ecuación para una tarifa de $48 y resuélvela."
+   "storyEs": "Un taxi cobra $3 más $3 por milla. Sea d el número de millas. Escribe una ecuación para una tarifa de $48 y resuélvela."
   },
   {
    "skill": "linf-model",
@@ -3231,7 +3243,7 @@
    "answer": "h = 5",
    "level": 2,
    "story": "A plumber charges $60 plus $24 an hour. Let h be the hours. Write an equation for a bill of $180 and solve it.",
-   "storyEs": "Un plomero cobra $60 más $24 la hora. Sea h las horas. Escribe una ecuación para una factura de $180 y resuélvela."
+   "storyEs": "Un plomero cobra $60 más $24 la hora. Sea h el número de horas. Escribe una ecuación para una factura de $180 y resuélvela."
   },
   {
    "skill": "exp-interpret-params",
@@ -3375,7 +3387,7 @@
    "answer": "m = 3",
    "level": 1,
    "story": "A count starts at 12 and is multiplied by 4 every month. Let m be the number of months. Write an equation for when the count is 768, and solve it.",
-   "storyEs": "Una cantidad empieza en 12 y se multiplica por 4 cada mes. Sea m el número de mess. Escribe una ecuación para cuando la cantidad es 768, y resuélvela."
+   "storyEs": "Una cantidad empieza en 12 y se multiplica por 4 cada mes. Sea m el número de meses. Escribe una ecuación para cuando la cantidad es 768, y resuélvela."
   },
   {
    "skill": "exp-write-context",
@@ -4441,8 +4453,20 @@
   },
   {
    "skill": "stat-mean-median",
+   "text": "Find the median of 11, 19, 9, 6, 16.",
+   "answer": "median = 11",
+   "level": 1
+  },
+  {
+   "skill": "stat-mean-median",
    "text": "Simplify (20 + 7 + 12 + 16 + 20)/5",
    "answer": "15",
+   "level": 2
+  },
+  {
+   "skill": "stat-mean-median",
+   "text": "Find the median of 39, 48, 14, 25, 45, 43, 16.",
+   "answer": "median = 39",
    "level": 2
   },
   {
@@ -4453,8 +4477,20 @@
   },
   {
    "skill": "stat-mean-median",
+   "text": "Find the median of 11, 32, 34, 25, 22, 37.",
+   "answer": "median = 28.5",
+   "level": 3
+  },
+  {
+   "skill": "stat-mean-median",
    "text": "Simplify (83 + 71 + 94 + 68)/4",
    "answer": "79",
+   "level": 1
+  },
+  {
+   "skill": "stat-mean-median",
+   "text": "Find the median of 6, 19, 14, 8, 10.",
+   "answer": "median = 10",
    "level": 1
   },
   {
@@ -4797,7 +4833,7 @@
   },
   {
    "skill": "num-accuracy",
-   "text": "Solve x^2 = 35. Round to the nearest hundredth.",
+   "text": "Solve x² = 35. Round to the nearest hundredth.",
    "answer": "x ≈ ±5.92",
    "level": 3
   },
@@ -5095,7 +5131,7 @@
    "answer": "1.25x + 2.5y < 15",
    "level": 3,
    "story": "Apples cost $1.25 a pound and pears cost $2.50 a pound. Let x be the pounds of apples and y the pounds of pears. Kai wants to spend less than $15. Write an inequality for what he can buy.",
-   "storyEs": "Las manzanas cuestan $1.25 la libra y las peras cuestan $2.50 la libra. Sea x las libras de manzanas y sea y las libras de peras. Kai quiere gastar menos de $15. Escribe una desigualdad para lo que puede comprar."
+   "storyEs": "Las manzanas cuestan $1.25 la libra y las peras cuestan $2.50 la libra. Sea x el número de libras de manzanas y sea y el número de libras de peras. Kai quiere gastar menos de $15. Escribe una desigualdad para lo que puede comprar."
   },
   {
    "skill": "sys-create-ineq",
@@ -5323,19 +5359,19 @@
   },
   {
    "skill": "func-interpret-notation",
-   "text": "w(n) is the gallons of water in a tub after n minutes. What does w(9) = 87 mean? (A) the tub holds 96 gallons after a while (B) the tub fills 87 gallons every 9 minutes (C) after 87 minutes, the tub holds 9 gallons (D) after 9 minutes, the tub holds 87 gallons [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué significa w(9) = 87? (A) la tina tiene 96 galones después de un rato (B) la tina se llena 87 galones cada 9 minutos (C) después de 87 minutos, la tina tiene 9 galones (D) después de 9 minutos, la tina tiene 87 galones [key D] [skill func-interpret-notation] [tag C input-output-swap]",
+   "text": "w(n) is the gallons of water in a tub after n minutes. What does w(9) = 87 mean? (A) after 96 minutes, the tub holds 87 gallons (B) the tub fills 87 gallons every 9 minutes (C) after 87 minutes, the tub holds 9 gallons (D) after 9 minutes, the tub holds 87 gallons [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué significa w(9) = 87? (A) después de 96 minutos, la tina tiene 87 galones (B) la tina se llena 87 galones cada 9 minutos (C) después de 87 minutos, la tina tiene 9 galones (D) después de 9 minutos, la tina tiene 87 galones [key D] [skill func-interpret-notation] [tag C input-output-swap]",
    "answer": "D",
    "level": 1
   },
   {
    "skill": "func-interpret-notation",
-   "text": "w(n) is the gallons of water in a tub after n minutes. What does w(0) = 6 mean? (A) the tub holds 7 gallons after a while (B) the tub fills 6 gallons every 1 minutes (C) after 6 minutes, the tub holds 0 gallons (D) after 0 minutes, the tub holds 6 gallons [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué significa w(0) = 6? (A) la tina tiene 7 galones después de un rato (B) la tina se llena 6 galones cada 1 minutos (C) después de 6 minutos, la tina tiene 0 galones (D) después de 0 minutos, la tina tiene 6 galones [key D] [skill func-interpret-notation] [tag C input-output-swap]",
+   "text": "w(n) is the gallons of water in a tub after n minutes. What does w(0) = 6 mean? (A) after 7 minutes, the tub holds 6 gallons (B) the tub fills 6 gallons every minute (C) after 6 minutes, the tub holds 0 gallons (D) after 0 minutes, the tub holds 6 gallons [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué significa w(0) = 6? (A) después de 7 minutos, la tina tiene 6 galones (B) la tina se llena 6 galones cada minuto (C) después de 6 minutos, la tina tiene 0 galones (D) después de 0 minutos, la tina tiene 6 galones [key D] [skill func-interpret-notation] [tag C input-output-swap]",
    "answer": "D",
    "level": 1
   },
   {
    "skill": "func-interpret-notation",
-   "text": "w(n) is the gallons of water in a tub after n minutes. What does w(31) = 14 mean? (A) after 14 minutes, the tub holds 31 gallons (B) after 31 minutes, the tub holds 14 gallons (C) the tub fills 14 gallons every 31 minutes (D) the tub holds 45 gallons after a while [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué significa w(31) = 14? (A) después de 14 minutos, la tina tiene 31 galones (B) después de 31 minutos, la tina tiene 14 galones (C) la tina se llena 14 galones cada 31 minutos (D) la tina tiene 45 galones después de un rato [key B] [skill func-interpret-notation] [tag A input-output-swap]",
+   "text": "w(n) is the gallons of water in a tub after n minutes. What does w(31) = 14 mean? (A) after 14 minutes, the tub holds 31 gallons (B) after 31 minutes, the tub holds 14 gallons (C) the tub fills 14 gallons every 31 minutes (D) after 45 minutes, the tub holds 14 gallons [es] w(n) son los galones de agua en una tina después de n minutos. ¿Qué significa w(31) = 14? (A) después de 14 minutos, la tina tiene 31 galones (B) después de 31 minutos, la tina tiene 14 galones (C) la tina se llena 14 galones cada 31 minutos (D) después de 45 minutos, la tina tiene 14 galones [key B] [skill func-interpret-notation] [tag A input-output-swap]",
    "answer": "B",
    "level": 2
   },
@@ -5353,19 +5389,19 @@
   },
   {
    "skill": "func-interpret-notation",
-   "text": "s(x) is the dollars Omar has saved after x weeks. What does s(0) = 25 mean? (A) Omar has saved 26 dollars after a while (B) Omar saves 25 dollars every 1 weeks (C) after 25 weeks, Omar has saved 0 dollars (D) after 0 weeks, Omar has saved 25 dollars [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué significa s(0) = 25? (A) Omar ha ahorrado 26 dólares después de un rato (B) Omar ahorra 25 dólares cada 1 semanas (C) después de 25 semanas, Omar ha ahorrado 0 dólares (D) después de 0 semanas, Omar ha ahorrado 25 dólares [key D] [skill func-interpret-notation] [tag C input-output-swap]",
+   "text": "s(x) is the dollars Omar has saved after x weeks. What does s(0) = 25 mean? (A) after 26 weeks, Omar has saved 25 dollars (B) Omar saves 25 dollars every week (C) after 25 weeks, Omar has saved 0 dollars (D) after 0 weeks, Omar has saved 25 dollars [es] s(x) son los dólares que Omar ha ahorrado después de x semanas. ¿Qué significa s(0) = 25? (A) después de 26 semanas, Omar ha ahorrado 25 dólares (B) Omar ahorra 25 dólares cada semana (C) después de 25 semanas, Omar ha ahorrado 0 dólares (D) después de 0 semanas, Omar ha ahorrado 25 dólares [key D] [skill func-interpret-notation] [tag C input-output-swap]",
    "answer": "D",
    "level": 3
   },
   {
    "skill": "func-interpret-notation",
-   "text": "p(n) is the pages Lin has read after n days. What does p(2) = 26 mean? (A) after 2 days, Lin has read 26 pages (B) Lin reads 26 pages every 2 days (C) after 26 days, Lin has read 2 pages (D) Lin has read 28 pages after a while [es] p(n) son las páginas que Lin ha leído después de n días. ¿Qué significa p(2) = 26? (A) después de 2 días, Lin ha leído 26 páginas (B) Lin lee 26 páginas cada 2 días (C) después de 26 días, Lin ha leído 2 páginas (D) Lin ha leído 28 páginas después de un rato [key A] [skill func-interpret-notation] [tag C input-output-swap]",
+   "text": "p(n) is the pages Lin has read after n days. What does p(2) = 26 mean? (A) after 2 days, Lin has read 26 pages (B) Lin reads 26 pages every 2 days (C) after 26 days, Lin has read 2 pages (D) after 28 days, Lin has read 26 pages [es] p(n) son las páginas que Lin ha leído después de n días. ¿Qué significa p(2) = 26? (A) después de 2 días, Lin ha leído 26 páginas (B) Lin lee 26 páginas cada 2 días (C) después de 26 días, Lin ha leído 2 páginas (D) después de 28 días, Lin ha leído 26 páginas [key A] [skill func-interpret-notation] [tag C input-output-swap]",
    "answer": "A",
    "level": 1
   },
   {
    "skill": "func-interpret-notation",
-   "text": "p(n) is the pages Lin has read after n days. What does p(0) = 15 mean? (A) Lin has read 16 pages after a while (B) Lin reads 15 pages every 1 days (C) after 0 days, Lin has read 15 pages (D) after 15 days, Lin has read 0 pages [es] p(n) son las páginas que Lin ha leído después de n días. ¿Qué significa p(0) = 15? (A) Lin ha leído 16 páginas después de un rato (B) Lin lee 15 páginas cada 1 días (C) después de 0 días, Lin ha leído 15 páginas (D) después de 15 días, Lin ha leído 0 páginas [key C] [skill func-interpret-notation] [tag D input-output-swap]",
+   "text": "p(n) is the pages Lin has read after n days. What does p(0) = 15 mean? (A) after 16 days, Lin has read 15 pages (B) Lin reads 15 pages every day (C) after 0 days, Lin has read 15 pages (D) after 15 days, Lin has read 0 pages [es] p(n) son las páginas que Lin ha leído después de n días. ¿Qué significa p(0) = 15? (A) después de 16 días, Lin ha leído 15 páginas (B) Lin lee 15 páginas cada día (C) después de 0 días, Lin ha leído 15 páginas (D) después de 15 días, Lin ha leído 0 páginas [key C] [skill func-interpret-notation] [tag D input-output-swap]",
    "answer": "C",
    "level": 1
   },
@@ -5431,7 +5467,7 @@
   },
   {
    "skill": "func-domain-context",
-   "text": "A movie lasts 12 minutes. Let s(t) be the scenes shown after t minutes. What is a sensible domain? (A) only the whole numbers from 1 to 12 (B) all the numbers from 0 to 12 (C) all the numbers from −12 to 12 (D) all the numbers greater than 12 [es] Una película dura 12 minutos. Sea s(t) las escenas mostradas después de t minutos. ¿Cuál es un dominio razonable? (A) solo los números enteros de 1 a 12 (B) todos los números de 0 a 12 (C) todos los números de −12 a 12 (D) todos los números mayores que 12 [key B] [skill func-domain-context] [tag C non-viable-answer] [tag D non-viable-answer]",
+   "text": "A movie lasts 12 minutes. Let s(t) be the scenes shown after t minutes. What is a sensible domain? (A) only the whole numbers from 1 to 12 (B) all the numbers from 0 to 12 (C) all the numbers from −12 to 12 (D) all the numbers greater than 12 [es] Una película dura 12 minutos. Sea s(t) el número de escenas mostradas después de t minutos. ¿Cuál es un dominio razonable? (A) solo los números enteros de 1 a 12 (B) todos los números de 0 a 12 (C) todos los números de −12 a 12 (D) todos los números mayores que 12 [key B] [skill func-domain-context] [tag C non-viable-answer] [tag D non-viable-answer]",
    "answer": "B",
    "level": 2
   },
@@ -6001,7 +6037,7 @@
   },
   {
    "skill": "linf-interpret",
-   "text": "A taxi charges y = 9x + 24 dollars for a ride of x miles. What does the y-intercept mean? (A) the cost is $9 before any miles (B) the cost is $24 before any miles (C) the cost goes up $24 for each mile (D) the ride is 24 miles long in all [es] Un taxi cobra y = 9x + 24 dólares por un viaje de x millas. ¿Qué significa el intercepto en y? (A) el costo es $9 antes de cualquier milla (B) el costo es $24 antes de cualquier milla (C) el costo sube $24 por cada milla (D) el viaje mide 24 millas en total [key B] [skill linf-interpret] [tag C rate-start-swap]",
+   "text": "A taxi charges y = 9x + 24 dollars for a ride of x miles. What does the y-intercept mean? (A) the cost is $9 before any miles (B) the cost is $24 before any miles (C) the cost goes up $24 for each mile (D) the ride is 24 miles long in all [es] Un taxi cobra y = 9x + 24 dólares por un viaje de x millas. ¿Qué significa el intercepto con el eje y? (A) el costo es $9 antes de cualquier milla (B) el costo es $24 antes de cualquier milla (C) el costo sube $24 por cada milla (D) el viaje mide 24 millas en total [key B] [skill linf-interpret] [tag C rate-start-swap]",
    "answer": "B",
    "level": 1
   },
@@ -6037,7 +6073,7 @@
   },
   {
    "skill": "linf-interpret",
-   "text": "A taxi charges y = 8x + 19 dollars for a ride of x miles. What does the y-intercept mean? (A) the cost is $8 before any miles (B) the cost goes up $19 for each mile (C) the cost is $19 before any miles (D) the ride is 19 miles long in all [es] Un taxi cobra y = 8x + 19 dólares por un viaje de x millas. ¿Qué significa el intercepto en y? (A) el costo es $8 antes de cualquier milla (B) el costo sube $19 por cada milla (C) el costo es $19 antes de cualquier milla (D) el viaje mide 19 millas en total [key C] [skill linf-interpret] [tag B rate-start-swap]",
+   "text": "A taxi charges y = 8x + 19 dollars for a ride of x miles. What does the y-intercept mean? (A) the cost is $8 before any miles (B) the cost goes up $19 for each mile (C) the cost is $19 before any miles (D) the ride is 19 miles long in all [es] Un taxi cobra y = 8x + 19 dólares por un viaje de x millas. ¿Qué significa el intercepto con el eje y? (A) el costo es $8 antes de cualquier milla (B) el costo sube $19 por cada milla (C) el costo es $19 antes de cualquier milla (D) el viaje mide 19 millas en total [key C] [skill linf-interpret] [tag B rate-start-swap]",
    "answer": "C",
    "level": 1
   },
@@ -6497,7 +6533,7 @@
   },
   {
    "skill": "quad-interpret-context",
-   "text": "A ball's height is h(t) = −16t² + 64t + 4 feet after t seconds. What does the y-intercept, 4, mean? (A) the ball is 4 feet high after 1 second (B) the ball goes 4 feet high at the most (C) the ball starts 4 feet above the ground (D) the ball lands on the ground after 4 seconds [es] La altura de una pelota es h(t) = −16t² + 64t + 4 pies después de t segundos. ¿Qué significa el intercepto en y, 4? (A) la pelota está a 4 pies después de 1 segundo (B) la pelota sube 4 pies como máximo (C) la pelota empieza a 4 pies sobre el suelo (D) la pelota cae al suelo a los 4 segundos [key C] [skill quad-interpret-context] [tag D intercept-axis-swap]",
+   "text": "A ball's height is h(t) = −16t² + 64t + 4 feet after t seconds. What does the y-intercept, 4, mean? (A) the ball is 4 feet high after 1 second (B) the ball goes 4 feet high at the most (C) the ball starts 4 feet above the ground (D) the ball lands on the ground after 4 seconds [es] La altura de una pelota es h(t) = −16t² + 64t + 4 pies después de t segundos. ¿Qué significa el intercepto con el eje y, 4? (A) la pelota está a 4 pies después de 1 segundo (B) la pelota sube 4 pies como máximo (C) la pelota empieza a 4 pies sobre el suelo (D) la pelota cae al suelo a los 4 segundos [key C] [skill quad-interpret-context] [tag D intercept-axis-swap]",
    "answer": "C",
    "level": 1
   },
@@ -6533,7 +6569,7 @@
   },
   {
    "skill": "quad-interpret-context",
-   "text": "A ball's height is h(t) = −16t² + 64t + 15 feet after t seconds. What does the y-intercept, 15, mean? (A) the ball is 15 feet high after 1 second (B) the ball lands on the ground after 15 seconds (C) the ball starts 15 feet above the ground (D) the ball goes 15 feet high at the most [es] La altura de una pelota es h(t) = −16t² + 64t + 15 pies después de t segundos. ¿Qué significa el intercepto en y, 15? (A) la pelota está a 15 pies después de 1 segundo (B) la pelota cae al suelo a los 15 segundos (C) la pelota empieza a 15 pies sobre el suelo (D) la pelota sube 15 pies como máximo [key C] [skill quad-interpret-context] [tag B intercept-axis-swap]",
+   "text": "A ball's height is h(t) = −16t² + 64t + 15 feet after t seconds. What does the y-intercept, 15, mean? (A) the ball is 15 feet high after 1 second (B) the ball lands on the ground after 15 seconds (C) the ball starts 15 feet above the ground (D) the ball goes 15 feet high at the most [es] La altura de una pelota es h(t) = −16t² + 64t + 15 pies después de t segundos. ¿Qué significa el intercepto con el eje y, 15? (A) la pelota está a 15 pies después de 1 segundo (B) la pelota cae al suelo a los 15 segundos (C) la pelota empieza a 15 pies sobre el suelo (D) la pelota sube 15 pies como máximo [key C] [skill quad-interpret-context] [tag B intercept-axis-swap]",
    "answer": "C",
    "level": 1
   },

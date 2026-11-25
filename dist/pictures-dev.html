@@ -3007,6 +3007,7 @@ html { scrollbar-gutter: stable; }
     'err-system-ineq': 'In a system, write each line as an equation with =.',
     'err-system-nonlinear': 'In a system, each line should be a straight-line equation, like 2x + y = 7.',
     'err-variable': 'Use the same letter as the problem ({v}).',
+    'err-numeric': 'Write just the numbers for this step.',
     'err-many-vars': 'This line has more than one letter. Use only {v}.',
     'err-neq': 'I can’t check ≠ yet.',
     'err-chain': 'This chain mixes directions (like 1 < x > 3). Write it as two lines.',
@@ -3232,6 +3233,7 @@ html { scrollbar-gutter: stable; }
         if (P && P.numeric && !P.evaluate) return { key: 'err-word', params: {} };
         return { key: 'err-variable', params: { v: L.expected } };
       case 'many-vars': return { key: 'err-many-vars', params: { v: L.expected || 'x' } };
+      case 'numeric': return { key: 'err-numeric', params: {} };
       case 'neq': case 'chain': case 'mixed': case 'one-side': case 'pm': case 'empty-side': case 'function': case 'operator':
         return { key: 'err-' + L.error, params: {} };
       default: return { key: 'err-syntax', params: {} };
@@ -3243,6 +3245,28 @@ html { scrollbar-gutter: stable; }
 
 
   // ------------------------------------------------------------- judging
+
+  // A label in front of number-only work ("m = 12/3", "f(3) = 2(3) + 5", "a_15 = 109", "mean = 16.5", "y = 31"):
+  // the text after the label, or null. The caller asks only on a number-only problem; never the problem's own
+  // letter (an Evaluate for x = 3 keeps x), and only when what follows the one = is number-only (review 4a-3, 4c-3).
+  var NUMBER_LABEL = /^\s*([a-z]{1,12}|[a-z]\s*\(\s*[-\u2212]?\s*[0-9.]+\s*\)|[a-z]_\{?[0-9]+\}?)\s*=\s*([^=<>\u2264\u2265\u2260]+)$/i;
+  function numberLabel(raw, letter) {
+    var m = NUMBER_LABEL.exec(String(raw == null ? '' : raw));
+    if (!m) return null;
+    if (letter && m[1].toLowerCase() === letter) return null;
+    var L = parseLine(m[2]);
+    if (L.kind !== 'expr' || L.error || (L.vars || []).length) return null;
+    return m[2];
+  }
+  // A letter on a number-only problem with no letter the student sees (a plain number problem, or a story):
+  // "the same letter as the problem (x)" would name a letter that is not there, so ask for just the numbers.
+  // A unit written after a number ("0.73 m", "6 cm") keeps the plain words message (errorInfo: err-word).
+  function numericLineError(P, L, word, text) {
+    if (!L.error || !(P.kind === 'expr' && P.numeric && (word || !P.evaluate))) return L;
+    if (/\d\s*[a-z]{1,2}\.?$/i.test(String(text || '')) && !/[a-z].*\d/i.test(String(text || ''))) return L;
+    if (L.error !== 'variable' && L.error !== 'many-vars' && !(L.error === 'symbol' && errorInfo(L).key === 'err-symbol')) return L;
+    return err('numeric');
+  }
 
   function varProblem(L, v) {
     var vs = L.vars || [];
@@ -4682,6 +4706,24 @@ html { scrollbar-gutter: stable; }
       if (fv != null && fv < 0) {
         found.push({ rule: 'distribute-negative', target: n, text: first + ' ' + rest.map(function (t) { return '- ' + fs + '*' + signedStr(t); }).join(' '), group: grp(sum, fv, [terms[0]], rest) });
       }
+      // a factor with a number and a letter (3x, 2x²): the whole factor reached the first term (or every term but
+      // the last) and only its letter part the rest: 3x(3x + 2) as 9x² + 2x, 2x(x² + 3x − 6) as 2x³ + 6x² − 6x
+      // (review 2-19). Simplify problems only, like the other V3 variants.
+      var fc = strip(f);
+      if (fc.isOperatorNode && fc.fn === 'multiply' && fc.args.length === 2) {
+        var cv = constValue(fc.args[0]);
+        if (cv != null && !near(cv, 1, 1e-12) && !near(cv, 0, 1e-12) && constValue(fc.args[1]) == null) {
+          var lp = '(' + fc.args[1].toString() + ')';
+          var heads = terms.length >= 3 ? [1, terms.length - 1] : [1];
+          heads.forEach(function (k) {
+            found.push({
+              rule: 'distribute-partial', target: n,
+              text: terms.map(function (t, i) { return (i ? '+ ' : '') + (i < k ? fs : lp) + '*' + signedStr(t); }).join(' '),
+              group: grp(sum, null, terms.slice(0, k), terms.slice(k)), exprOnly: true
+            });
+          });
+        }
+      }
     });
     return found.map(function (vnt) {
       var replaced = root.transform(function (n) { return n === vnt.target ? math.parse('(' + vnt.text + ')') : n; });
@@ -5151,7 +5193,7 @@ html { scrollbar-gutter: stable; }
 
   // Deterministic clues about a wrong line, for the hint writer and the teacher view.
   // Each detector is best-effort and has its own try, so one that fails can't drop another's tags.
-  function diagnose(P, prev, W) {
+  function diagnose(P, prev, W, dopts) {
     // "prime" for something that factors: there are no factors to compare, so name the claim itself.
     var called = false;
     try { called = !!W && W.kind === 'prime'; } catch (e6) { called = false; }
@@ -5161,7 +5203,7 @@ html { scrollbar-gutter: stable; }
     var mix = false;
     try { mix = specialMixup(P, W); } catch (e5) { mix = false; }
     if (mix) {
-      var md = diagnoseShape(P, prev, W);
+      var md = diagnoseShape(P, prev, W, dopts);
       md.tags = ['special-mixup'];
       return md;
     }
@@ -5175,7 +5217,7 @@ html { scrollbar-gutter: stable; }
       try { cd.tags = complexRules(P, W); } catch (e1) { cd.tags = []; }
       return cd;
     }
-    var d = diagnoseShape(P, prev, W);
+    var d = diagnoseShape(P, prev, W, dopts);
     try {
       mistakeRules(P, prev, W, d.facts).forEach(function (r) { if (d.tags.indexOf(r) < 0) d.tags.unshift(r); });
     } catch (e) { /* best effort */ }
@@ -5220,6 +5262,39 @@ html { scrollbar-gutter: stable; }
       return acc;
     }
     try { var r = seq(); return i === s.length && isFinite(r) ? r : null; } catch (e) { return null; }
+  }
+  // The values of a number-only line with one parenthesized sum read as if it had no parentheses, where that
+  // changes what goes first: (32 − 6) ÷ 2 as 32 − 6 ÷ 2, (4 + 2) · 2 as 4 + 2 · 2, (8 − 5)² as 8 − 5² (review 2-19).
+  // Only a group on the left of a product or quotient, or under a power: 2(4 + 2) as 8 + 2 stays distribute-partial.
+  function parenSkippedValues(node) {
+    var out = [], targets = [];
+    node.traverse(function (n) {
+      if (!n.isOperatorNode || n.args.length !== 2) return;
+      if ((n.fn === 'multiply' || n.fn === 'divide' || n.fn === 'pow') && n.args[0].isParenthesisNode && isSum(n.args[0])) targets.push(n.args[0]);
+    });
+    targets.forEach(function (t) {
+      try {
+        var ph = new math.SymbolNode('PSKIP');
+        var text = node.transform(function (n) { return n === t ? ph : n; }).toString().replace('PSKIP', t.content.toString());
+        var ex = parseExpr(text);
+        if (!ex.error && !ex.vars.length) { var v = evalAt(ex, 0); if (isFinite(v)) out.push(v); }
+      } catch (e) { /* best effort */ }
+    });
+    return out;
+  }
+  // A product of two numbers where one is a growth or decay factor (a decimal between 0 and 2, not 1) worked with
+  // the percent rate in its place: 80 · 1.2 as 80 · 0.2, 50 · 0.9 as 50 · 0.1 (review 2-19). The list of those values.
+  // Only asked on a story (opts.word): a typed 4 · 1.5 is plain multiplying, and 2 for it is an arithmetic slip.
+  function rateForFactorValues(node) {
+    var n = strip(node), out = [];
+    if (!n.isOperatorNode || n.fn !== 'multiply' || n.args.length !== 2) return out;
+    var a = constValue(n.args[0]), b = constValue(n.args[1]);
+    if (a == null || b == null) return out;
+    [[a, b], [b, a]].forEach(function (pr) {
+      var g = pr[1];
+      if (g > 0 && g < 2 && !near(g, 1, 1e-12) && !near(g, Math.round(g), 1e-12)) out.push(pr[0] * Math.abs(g - 1));
+    });
+    return out;
   }
   // The value of a number-only sum with the sign of exactly one of its terms changed (−7 + 3 as −10, or as 10,
   // or 7 + 3 as 4): the list of those values.
@@ -5274,11 +5349,13 @@ html { scrollbar-gutter: stable; }
     return out;
   }
   // The slips a number-only line can show, from the line before it (pe, with no letter) and the student's line (W).
-  function numericTags(pe, W) {
+  function numericTags(pe, W, word) {
     var out = [], want = evalAt(pe, 0), got = evalAt(W, 0);
     if (!isFinite(want) || !isFinite(got) || near(want, got, 1e-9)) return out;
     var ltr = ltrValue(pe.normalized || pe.text);
     if (ltr !== null && !near(ltr, want, 1e-9) && near(ltr, got, 1e-9)) out.push('order-of-operations');
+    else if (parenSkippedValues(pe.node).some(function (x) { return !near(x, want, 1e-9) && near(x, got, 1e-9); })) out.push('order-of-operations');
+    if (word && rateForFactorValues(pe.node).some(function (x) { return near(x, got, 1e-9); })) out.push('growth-factor-rate');
     if (signFlipValues(pe.node).some(function (x) { return near(x, got, 1e-9); })) out.push('sign');
     var ns = negSquareValue(pe.node, pe);
     if (ns !== null && near(ns, got, 1e-9)) out.push('negative-square');
@@ -5396,7 +5473,7 @@ html { scrollbar-gutter: stable; }
     return ok && count > 1 ? count : 0;
   }
 
-  function diagnoseShape(P, prev, W) {
+  function diagnoseShape(P, prev, W, dopts) {
     var v = P.variable, tags = [], facts = {};
     if (P.kind === 'expr') {
       var pe = prev && prev.kind === 'expr' ? prev : P.expr;
@@ -5409,7 +5486,7 @@ html { scrollbar-gutter: stable; }
       // a number-only step (P.numeric, or a line after the letter dropped out): the order of operations, a sign,
       // (−3)² against −3², fractions added across or divided without the flip
       if (!pe.vars.length && !W.vars.length) {
-        try { numericTags(pe, W).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (en) { /* best effort */ }
+        try { numericTags(pe, W, !!(dopts && dopts.word)).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (en) { /* best effort */ }
         // a slope shape worked upside down or as the change in y alone (A3): after the number-only slips, never over them
         try { slopeTags(pe, evalAt(W, 0), W).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (esl) { /* best effort */ }
       }
@@ -5798,13 +5875,16 @@ html { scrollbar-gutter: stable; }
       if (stopped) continue;
       // "prime" ("can't be factored") is read only on Factor problems.
       // "all real numbers except 2" is read only in one-variable statement work (not next to an expression)
-      var L = (P.kind === 'expr' && P.verb === 'factor' && primeClaim(lineTexts[i])) ||
-        parseLine(lineTexts[i], P.kind === 'statement' ? P.variable : null);
+      // number-only work after a label ("m = 12/3", "f(3) = 11") on a number-only problem: the work is read
+      var lineText = (P.kind === 'expr' && P.numeric && numberLabel(lineTexts[i], P.variable)) || lineTexts[i];
+      var L = (P.kind === 'expr' && P.verb === 'factor' && primeClaim(lineText)) ||
+        parseLine(lineText, P.kind === 'statement' ? P.variable : null);
       if (L.kind === 'empty') { r.status = 'empty'; continue; }
       // a bare "±6" on the last line of a solve is its answer, x = ±6, as a bare number is (judgeStatementLine)
       if (L.error === 'pm' && P.kind === 'statement' && i === lastIdx) L = pmAnswer(P, lineTexts[i]) || L;
       if (P.kind === 'expr' && hasNeq(L) && L.normalized.indexOf('!=') >= 0) L = err('neq');   // x ≠ 2 next to an expression
       if (!L.error) { var bad = varProblem(L, P.variable); if (bad) L = bad; }
+      L = numericLineError(P, L, word, lineTexts[i]);
       // A line that can't be read otherwise may name a, b and c for the quadratic formula: a side line when
       // they are right, a wrong line (reason 'coefficients') when they aren't.
       var jg = null;
@@ -5859,7 +5939,7 @@ html { scrollbar-gutter: stable; }
         if (as.kind === 'statement') { lastFull = as; zp = null; zpLine = false; }
       } else if (r.status === 'wrong') {
         r.prevIndex = lastOkIndex;
-        r.diag = diagnose(P, lastOk || (P.kind === 'expr' ? P.expr : P.stmt), as);
+        r.diag = diagnose(P, lastOk || (P.kind === 'expr' ? P.expr : P.stmt), as, { word: word });
         // x = 0.33 for an exact answer of 1/3 on a problem that doesn't ask to round: the verdict stays (answers are
         // exact unless the problem says to round), and the slip is named (exact-needed) ahead of a chance match
         var xn = false;
@@ -11831,6 +11911,8 @@ html { scrollbar-gutter: stable; }
           var same = ask.mode === 'write' ? /^\s*x\s*$/i.test(lead[2]) : (function () { var v = fnNumber(lead[2]); return !!v && near(v.value, ask.arg.value, 1e-12); })();
           if (same) pieces = pieces.slice(1);
         }
+        // a label that is no call of the problem ("y = 3.5(6) + 10", "a_6 = 31") in front of number-only work
+        else if (!lead && ask.mode === 'evaluate' && pieces.length === 2 && numberLabel(t, P.variable)) pieces = pieces.slice(1);
         for (var i = 0; i < pieces.length; i++) {
           if (!pieces[i].trim()) return { parts: [t] };   // "f(3) =": the engine names the empty side
           var r = fnResolve(pieces[i], F, 0);
@@ -13859,9 +13941,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     if (sd) return sd;
     // a given equation copied or rewritten ("y = −x + 5" for x + y = 5)
     var M = grLine(raw);
-    if (M && !M.vertical && g.fns.some(function (F) { return (F.kind === 'linear' || F.kind === 'const') && near(F.p.m, M.m, 1e-9) && near(F.p.b, M.b, 1e-9); })) return { status: 'side' };
+    if (M && !M.vertical && g.fns.some(function (F) { return (F.kind === 'linear' || F.kind === 'const') && near(F.p.m, M.m, 1e-9) && near(F.p.b, M.b, 1e-9); })) return { status: 'side', note: 'equation of a line' };
     var Fm = /^\s*(?:y|[fghpq]\s*\(\s*x\s*\))\s*=/.test(raw) ? grFn(raw) : null;
-    if (Fm && g.fns.some(function (F) { return grSameGraph(F, Fm); })) return { status: 'side' };
+    if (Fm && g.fns.some(function (F) { return grSameGraph(F, Fm); })) return { status: 'side', note: 'equation of a line' };
     // algebra toward the crossing, checked exactly: the rules set equal and solved ("−3x + 2 = 3x − 10", "−6x = −12"),
     // a substitution ("x + (−2x + 4) = 4"), "y = 3" after "x = 2": an equation in one letter whose answers are crossing
     // values (some of them: one factor at a time)
@@ -14384,7 +14466,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       var gt = String(raw).replace(/[✓✔✗✘☑☒]/g, ' ').replace(/[.,;:\s]+$/, '');
       try { j = judge(P, st, P.round ? rdReadable(gt) : gt); } catch (e) { j = null; }
       if (!j) j = grUnread(P);
-      if (j.status === 'side') { r.status = 'side'; r.note = 'side calculation'; continue; }
+      if (j.status === 'side') { r.status = 'side'; r.note = j.note || 'side calculation'; continue; }
       if (j.status === 'ok') { r.status = 'ok'; r.prevIndex = lastOkIndex; lastOkIndex = i; continue; }
       if (j.status === 'unreadable') {
         r.status = 'unreadable'; r.reason = 'graph-line';
@@ -14971,7 +15053,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'sr-unreadable': 'This line could not be read', 'sr-unchecked': 'Not checked yet',
     'placeholder-first': 'Your first step, like 5x + 2 = 17', 'placeholder-word': 'Your equation for the story, using {v}', 'placeholder-next': 'Next step',
     'aria-step': 'Step {n}', 'del-title': 'Delete this line', 'aria-del': 'Delete step {n}',
-    'note-wrong': 'check this step', 'note-unreadable': 'I can’t read this line.', 'note-side-one': 'side work: one side only',
+    'note-wrong': 'check this step', 'note-unreadable': 'I can’t read this line.', 'note-side-one': 'side work: one side only', 'note-side-line': 'the equation of one line',
     'note-side': 'side calculation', 'note-unclear': 'Hard to read in the photo. Check this line.',
     'key-insert': 'Insert {k}', 'key-or': 'or',
     'pick-first': 'Pick a practice problem or type your own first.',
@@ -16099,7 +16181,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'diag-prompt': 'Resuélvelo en papel. Luego escribe solo tu respuesta final.',
     'diag-answer-aria': 'Tu respuesta final', 'diag-placeholder': 'Como {e}', 'diag-placeholder-any': 'Tu respuesta final',
     'diag-submit': 'Siguiente', 'diag-skip': 'Todavía no sé', 'diag-stop': 'Parar por ahora',
-    'diag-empty': 'Escribe una respuesta, o pulsa Todavía no sé.',
+    'diag-empty': 'Escribe una respuesta, o presiona Todavía no sé.',
     'diag-unreadable': 'Todavía no puedo leer eso. Intenta escribirlo como {e}.', 'diag-unreadable-any': 'Todavía no puedo leer eso. Intenta escribir solo tu respuesta final.',
     'diag-incomplete': 'Parece un paso del camino. Escribe tu respuesta final.',
     'diag-no-letter': 'Casi. Empieza con la letra, como {v} = y luego tu respuesta.',
@@ -16293,7 +16375,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'tree-go-aria': 'Ir a {name} en el árbol',
     'tx-bar-aria': 'Busca una habilidad', 'tx-panel-aria': 'Sobre esta habilidad',
     'tx-search': 'Busca una habilidad', 'tx-search-try': 'Intenta «pendiente» o «factorizar»', 'tx-search-list': 'Habilidades que coinciden', 'tx-search-none': 'Ninguna habilidad coincide.',
-    'tx-search-help': 'Escribe parte del nombre de una habilidad. Pulsa Enter para ir a la primera, o la flecha hacia abajo para elegir una.',
+    'tx-search-help': 'Escribe parte del nombre de una habilidad. Presiona Enter para ir a la primera, o la flecha hacia abajo para elegir una.',
     'tx-show-soon': 'Mostrar las que llegan pronto',
     'tx-map': 'Mapa del mundo', 'tx-map-note': 'Toca una región para subirla. Cada región se apoya en las Bases.',
     'tx-card-done': '{n} de {total} hechas', 'tx-here': 'Estás aquí', 'tx-lit': '{n} iluminadas', 'tx-open-region': 'Abre esta región.', 'tx-ground': 'Todo empieza aquí.',
@@ -16328,7 +16410,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'sr-unreadable': 'No se pudo leer esta línea', 'sr-unchecked': 'Todavía sin revisar',
     'placeholder-first': 'Tu primer paso, como 5x + 2 = 17', 'placeholder-word': 'Tu ecuación para la historia, con {v}', 'placeholder-next': 'Siguiente paso',
     'aria-step': 'Paso {n}', 'del-title': 'Borrar esta línea', 'aria-del': 'Borrar el paso {n}',
-    'note-wrong': 'revisa este paso', 'note-unreadable': 'No puedo leer esta línea.', 'note-side-one': 'trabajo aparte: un solo lado',
+    'note-wrong': 'revisa este paso', 'note-unreadable': 'No puedo leer esta línea.', 'note-side-one': 'trabajo aparte: un solo lado', 'note-side-line': 'la ecuación de una recta',
     'note-side': 'cálculo aparte', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
     'key-insert': 'Insertar {k}', 'key-or': 'o',
     'pick-first': 'Primero elige un problema de práctica o escribe el tuyo.',
@@ -16794,7 +16876,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'why-combine': '{a}x y {b}x son el mismo tipo de término, así que suman {s}x.',
     'why-undo-add': 'Quitar {c} en los dos lados mantiene los dos lados iguales.',
     'why-undo-mult': 'Dividir los dos lados entre {a} deja la x sola.',
-    'why-flip': 'Dividir entre −{a} da vuelta al signo de la desigualdad.',
+    'why-flip': 'Dividir entre −{a} voltea el signo de la desigualdad.',
     'why-clear': 'Multiplicar cada término por {a} quita la fracción.',
     'why-classify': 'Las letras se fueron y queda una afirmación falsa, así que ningún número funciona.',
     'why-order': 'Multiplicar va antes que sumar.',
@@ -16944,7 +17026,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'mt-correlation-as-cause': 'una relación que no es una causa',
     'mt-early-values-only': 'los valores de más adelante, no solo los primeros',
     // graphs (Part 4, item 15a; extension 6)
-    'mt-coordinates-swapped': 'el orden de x y y en un punto', 'mt-boundary-dashed-solid': 'una línea del borde discontinua o continua',
+    'mt-coordinates-swapped': 'el orden de x e y en un punto', 'mt-boundary-dashed-solid': 'una línea del borde discontinua o continua',
     'mt-shaded-wrong-side': 'qué lado sombrear',
     'mt-interval-uses-y': 'los valores de x en un intervalo', 'mt-compare-wrong-feature': 'la característica que pide la pregunta',
     'done-graph': 'Cada línea va con la gráfica, y tu respuesta está completa.',
@@ -17184,7 +17266,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'nm-what-combine-like-terms': 'juntar los términos del mismo tipo en un lado',
     'nm-what-undo-add-sub': 'sumar o restar lo mismo en los dos lados',
     'nm-what-undo-mult-div': 'multiplicar o dividir los dos lados por el mismo número',
-    'nm-what-flip-inequality': 'dividir entre un número negativo y dar vuelta al signo',
+    'nm-what-flip-inequality': 'dividir entre un número negativo y voltear el signo',
     'nm-what-factor': 'escribir la expresión como un producto',
     'nm-what-substitute': 'poner un número o una expresión en lugar de una letra',
     'nm-what-simplify-number': 'calcular un número',
@@ -17299,7 +17381,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       'sign-slip': ['Perdió o cambió un signo negativo', '¿Qué signos cambiaron entre {p} y {n}? ¿Estaba permitido cada cambio?', 'Compara los signos de {n} con los de {p}, un término a la vez.'],
       'arithmetic': ['Error de cálculo', 'Revisa el cálculo en {n}. ¿Qué te da si haces esa parte otra vez despacio?', 'Vuelve a hacer el cálculo de {n} al lado de tu hoja, una operación a la vez.'],
       'combine-unlike': ['Combinó términos que no son semejantes', '¿Los términos que juntaste en {n} son del mismo tipo? ¿Cuáles son términos semejantes?', 'En {n}, solo se combinan términos con la misma parte de variable (como 3x y 2x).'],
-      'inequality-flip': ['No invirtió la desigualdad al multiplicar o dividir por un negativo', '¿Qué pasa con el símbolo de desigualdad cuando multiplicas o divides los dos lados por un número negativo?', 'Elige un número que funcione en {p} y mira si también funciona en {n}. Luego mira el símbolo.'],
+      'inequality-flip': ['No volteó la desigualdad al multiplicar o dividir por un negativo', '¿Qué pasa con el símbolo de desigualdad cuando multiplicas o divides los dos lados por un número negativo?', 'Elige un número que funcione en {p} y mira si también funciona en {n}. Luego mira el símbolo.'],
       'inequality-endpoint': ['Cambió si el número del borde está incluido (< o ≤)', '¿El número del borde es una solución? ¿Qué símbolo lo muestra?', 'Compara los símbolos de desigualdad en {p} y {n}. ¿Algún paso cambió si el borde está incluido?'],
       'square-binomial': ['Elevó al cuadrado una suma término por término', '¿Qué significa (a + b)² si lo escribes como una multiplicación?', 'En {n}, escribe el cuadrado como dos copias del grupo multiplicadas, y multiplica cada término por cada término.'],
       'factoring': ['Los factores no dan la expresión original al multiplicarlos', 'Si vuelves a multiplicar tus factores, ¿te da la expresión de {p}?', 'Revisa {n} multiplicando los factores. Mira bien el término del medio y su signo.'],
@@ -17322,14 +17404,14 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       'neg-b-dropped': ['Usó b en vez de −b en la fórmula cuadrática', 'La fórmula empieza con −b. Si b es un número, ¿cuál es el opuesto de ese número?', 'En {n}, revisa el primer número de arriba. Debe ser el opuesto de b.'],
       'formula-denominator': ['Dividió entre 2 en vez de 2a en la fórmula cuadrática', '¿Qué va debajo de la raya de fracción en la fórmula: 2, o 2 por a?', 'En {n}, mira la parte de abajo de la fracción. Debe ser 2 por a, y aquí a no es 1.'],
       'complete-square-unbalanced': ['Sumó el número a un solo lado al completar el cuadrado', 'Sumaste un número para formar un cuadrado perfecto. ¿Lo sumaste a los dos lados?', 'En {n}, lo que sumas a un lado, súmalo también al otro lado.'],
-      'word-setup': ['La ecuación no coincide con la historia', '¿Cuál es la cantidad inicial, y qué cambia cada vez?', '¿El cambio se suma o se multiplica? Revisa que {n} use cada número de la historia en el lugar correcto.'],
+      'word-setup': ['La ecuación no coincide con la historia', 'Lee la historia otra vez. ¿Qué números van juntos, y qué te pide encontrar?', 'En {n}, revisa cada número de la historia: ¿se suma, se multiplica o se pone en lugar de la letra?'],
       'rate-start-swap': ['Confundió la cantidad inicial con la cantidad que cambia', '¿Qué número va con la letra y cuál va solo?', 'En {n}, revisa qué número va con la letra que cambia. ¿El otro número cambia el total muchas veces?'],
       'add-vs-multiply': ['Sumó el cambio cuando debía multiplicarlo, o al revés', '¿El cambio se suma o se multiplica cada vez?', 'En {n}, la misma cantidad cada vez significa sumar. Duplicar o un porcentaje cada vez significa multiplicar.'],
       'setup-wrong-operation': ['Usó una operación que no va con las palabras', '¿La historia hace que la cantidad suba o baje?', 'En {n}, revisa el signo delante de la cantidad que cambia cada vez.'],
       'growth-factor-rate': ['Usó el porcentaje en vez del factor de crecimiento', 'Si algo crece un 10% cada vez, ¿por cuánto multiplicas?', 'En {n}, crecer en una tasa r significa multiplicar por 1 + r. Bajar en r significa multiplicar por 1 − r.'],
       'inequality-words': ['Confundió “por lo menos” con “como máximo”', '¿“Por lo menos” significa que la cantidad puede ser más, menos o igual?', 'En {n}, “por lo menos” es ≥ y “como máximo” es ≤. Revisa el símbolo.'],
       'one-side-only': ['Cambió solo un lado', 'Cambiaste un lado entre {p} y {n}. ¿El otro lado recibió el mismo cambio?', 'En {n}, lo que sumes, restes, multipliques o dividas en un lado, hazlo también en el otro.'],
-      'order-of-operations': ['Desliz en el orden de las operaciones', '¿Qué operación va primero en {p}? Piensa: potencias, luego multiplicar y dividir, luego sumar y restar.', 'En {n}, haz la multiplicación o la división antes de la suma o la resta, y las potencias antes que todo.'],
+      'order-of-operations': ['Desliz en el orden de las operaciones', '¿Qué operación va primero en {p}? Piensa: paréntesis, luego potencias, luego multiplicar y dividir, luego sumar y restar.', 'En {n}, haz primero lo que está entre paréntesis, luego las potencias, luego multiplicar o dividir, y al final sumar o restar.'],
       'dropped-variable': ['Se le perdió la letra', 'Los términos de {p} llevan una letra. ¿Adónde se fue la letra en {n}?', 'En {n}, juntar términos con letra conserva la letra: 5x − 3x es 2x, no 2.'],
       'add-across-fractions': ['Sumó los de arriba y los de abajo', '¿Se pueden sumar dos fracciones cuando los de abajo son distintos? ¿Qué tiene que coincidir primero?', 'En {n}, dale a las dos fracciones el mismo número de abajo primero. Luego suma solo los de arriba.'],
       'fraction-divide-flip': ['Dividió fracciones sin voltear la segunda', 'Dividir entre una fracción es lo mismo que multiplicar por otra. ¿Por cuál?', 'En {n}, voltea la segunda fracción y luego multiplica.'],
@@ -17361,7 +17443,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       'correlation-as-cause': ['Dijo que una cosa causa la otra solo porque están relacionadas', '¿Podría otra cosa hacer que ambas suban juntas?', 'En {n}, piensa en qué más podría hacer que ambas cosas cambien juntas. Luego lee de nuevo cada opción.'],
       'early-values-only': ['Decidió cuál crece más rápido mirando solo los primeros valores', '¿Qué sucede con cada una si sigues más allá de los primeros valores?', 'En {n}, mira también entradas más grandes. ¿Cuál va adelante cuando las entradas son grandes?'],
       // graphs (Part 4, item 15a; extension 6)
-      'coordinates-swapped': ['Cambió el orden de x y y en un punto', 'En un punto (x, y), ¿qué número dice cuánto ir a la izquierda o a la derecha, y cuál dice cuánto subir o bajar?', 'En {n}, revisa el orden del punto. Primero va el valor de x y luego el de y.'],
+      'coordinates-swapped': ['Cambió el orden de x e y en un punto', 'En un punto (x, y), ¿qué número dice cuánto ir a la izquierda o a la derecha, y cuál dice cuánto subir o bajar?', 'En {n}, revisa el orden del punto. Primero va el valor de x y luego el de y.'],
       'boundary-dashed-solid': ['Usó una línea discontinua con ≤ o ≥, o una continua con < o >', '¿Los puntos de la línea del borde son soluciones? ¿Qué signo te lo dice?', 'En {n}, mira el signo de desigualdad. Con < o > la línea es discontinua, y con ≤ o ≥ es continua.'],
       'shaded-wrong-side': ['Sombreó el otro lado del borde', 'Elige un punto para comprobar, como (0, 0). ¿Hace verdadera la desigualdad?', 'En {n}, pon un punto para comprobar en la desigualdad. Si la hace verdadera, sombrea el lado de ese punto.'],
       'interval-uses-y': ['Escribió un intervalo con valores de y en vez de valores de x', 'Donde una gráfica sube o baja es un conjunto de valores de x. ¿Qué valor de x hay en la vuelta?', 'En {n}, usa el valor de x del punto donde la gráfica da la vuelta, no su valor de y.'],
@@ -17385,7 +17467,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       'problem-unreadable': 'No puedo leer este problema.',
       'problem-special': 'Escribe una ecuación, desigualdad o expresión para trabajar.',
       'problem-no-variable': 'El problema necesita una variable, como x.',
-      'problem-many-variables': 'Este prototipo revisa problemas con una variable, como x, o un sistema de dos ecuaciones con x y y.',
+      'problem-many-variables': 'Este prototipo revisa problemas con una variable, como x, o un sistema de dos ecuaciones con x e y.',
       'problem-solve-expr': 'Para resolver, el problema necesita un signo = o un signo de desigualdad.',
       'problem-system': 'Escribe un sistema como dos ecuaciones con un = cada una, separadas por una coma, como y = 2x + 1, x + y = 7.',
       'problem-system-nonlinear': 'Este prototipo revisa sistemas de dos ecuaciones de rectas, como y = 2x + 1, x + y = 7.',
@@ -17395,6 +17477,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       'err-system-ineq': 'En un sistema, escribe cada línea como una ecuación con =.',
       'err-system-nonlinear': 'En un sistema, cada línea debe ser la ecuación de una recta, como 2x + y = 7.',
       'err-variable': 'Usa la misma letra que el problema ({v}).',
+      'err-numeric': 'Escribe solo los números en este paso.',
       'err-many-vars': 'Esta línea tiene más de una letra. Usa solo {v}.',
       'err-neq': 'Todavía no puedo revisar ≠.',
       'err-chain': 'Esta cadena mezcla direcciones (como 1 < x > 3). Escríbela en dos líneas.',
@@ -17559,7 +17642,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     });
     put(es, {
       'mt-median-unsorted': 'ordenar los datos', 'mt-mean-median-mixup': 'la media y la mediana',
-      'mt-quartile-include-median': 'las mitades para los cuartiles', 'mt-iqr-vs-range': 'el rango intercuartílico y el rango',
+      'mt-quartile-include-median': 'las mitades para los cuartiles', 'mt-iqr-vs-range': 'el rango intercuartil y el rango',
       'mt-population-sd': 'qué desviación estándar usar', 'mt-association-sign': 'la dirección de la asociación',
       'mt-r-sign-strength': 'qué tan fuerte es una r negativa', 'mt-freq-vs-value': 'un valor y cuántas veces aparece',
       'mt-histogram-bin-edge': 'los valores en el borde de un intervalo',
@@ -17577,7 +17660,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       'median-unsorted': ['Tomó el número del medio sin ordenar los datos', '¿La lista está ordenada de menor a mayor? La mediana es el valor del medio de la lista ordenada.', 'Escribe los valores de menor a mayor antes de {n}. Luego busca el del medio.'],
       'mean-median-mixup': ['Confundió la media y la mediana', '¿Cuál pide el problema: el valor del medio, o el total repartido en partes iguales?', 'En {n}, revisa la palabra. La mediana es el medio de la lista ordenada, y la media es el total dividido entre cuántos hay.'],
       'quartile-include-median': ['Contó la mediana en las dos mitades al hallar Q1 y Q3', 'Cuando la lista tiene una cantidad impar de valores, ¿el valor del medio está en alguna de las mitades?', 'En {n}, deja la mediana fuera de las dos mitades. Luego busca el medio de cada mitad.'],
-      'iqr-vs-range': ['Halló el rango en lugar del rango intercuartílico', 'El rango intercuartílico usa los cuartiles, no el valor más pequeño y el más grande. ¿Qué dos números resta?', 'En {n}, resta Q1 de Q3, en lugar de restar el mínimo del máximo.'],
+      'iqr-vs-range': ['Halló el rango en lugar del rango intercuartil', 'El rango intercuartil usa los cuartiles, no el valor más pequeño y el más grande. ¿Qué dos números resta?', 'En {n}, resta Q1 de Q3, en lugar de restar el mínimo del máximo.'],
       'population-sd': ['Confundió la desviación estándar muestral y la poblacional', '¿El problema pide la desviación estándar muestral o la poblacional? La muestral divide entre uno menos que la cantidad de datos.', 'En {n}, revisa entre qué dividiste. Usa s para una muestra y σ para una población, la que nombra el problema.'],
       'association-sign': ['Confundió una asociación positiva con una negativa', 'Cuando x crece, ¿los valores de y suben o bajan?', 'En {n}, mira los puntos de izquierda a derecha. Si suben es positiva, y si bajan es negativa.'],
       'r-sign-strength': ['Leyó una r negativa como una correlación débil', 'La fuerza depende de qué tan cerca está r de 1 o de −1. ¿Qué tan cerca está esta r de −1?', 'En {n}, mira el tamaño de r sin su signo. Cerca de 1 es fuerte, y cerca de 0 es débil.'],
@@ -17667,8 +17750,12 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       'rg-msg-step-fix': 'On the Regents, your work before line {n} would earn {earned} of {of} credits. Fix line {n} to earn more.',
       'rg-msg-none': 'Keep going. On the Regents, each correct step can earn credit.',
       'rg-msg-teacher': 'Line {n} has a slip. On the Regents, a teacher would decide the credit for the rest.',
-      'rg-msg-teacher-checks-one': 'Your teacher checks this: {what}. It is worth 1 more credit.',
-      'rg-msg-teacher-checks': 'Your teacher checks this: {what}. It is worth {n} more credits.',
+      'rg-msg-teacher-alone': 'Line {n} has a slip. On the Regents, a teacher would decide the credit.',
+      'rg-msg-teacher-checks-one': 'Your teacher checks this: {what}. Write it on paper; it is worth 1 more credit.',
+      'rg-msg-teacher-checks': 'Your teacher checks this: {what}. Write it on paper; it is worth {n} more credits.',
+      'rg-line-teacher': 'This line is for your teacher to read.',
+      'rg-line-teacher-t': 'Line {n} is for your teacher',
+      'rg-line-teacher-b': 'The checker reads only the math above it. Write this part on paper for your teacher.',
       'rg-tc-explanation': 'your explanation',
       'rg-tc-justification': 'how you know',
       'rg-tc-label': 'your labels',
@@ -17747,8 +17834,12 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       'rg-msg-step-fix': 'En el Regents, tu trabajo antes de la línea {n} ganaría {earned} de {of} créditos. Arregla la línea {n} para ganar más.',
       'rg-msg-none': 'Sigue. En el Regents, cada paso correcto puede ganar crédito.',
       'rg-msg-teacher': 'La línea {n} tiene un desliz. En el Regents, un maestro decidiría el crédito del resto.',
-      'rg-msg-teacher-checks-one': 'Tu maestro revisa esto: {what}. Vale 1 crédito más.',
-      'rg-msg-teacher-checks': 'Tu maestro revisa esto: {what}. Vale {n} créditos más.',
+      'rg-msg-teacher-alone': 'La línea {n} tiene un desliz. En el Regents, un maestro decidiría el crédito.',
+      'rg-msg-teacher-checks-one': 'Tu maestro revisa esto: {what}. Va en papel; vale 1 crédito más.',
+      'rg-msg-teacher-checks': 'Tu maestro revisa esto: {what}. Va en papel; vale {n} créditos más.',
+      'rg-line-teacher': 'Esta línea es para que la lea tu maestro.',
+      'rg-line-teacher-t': 'La línea {n} es para tu maestro',
+      'rg-line-teacher-b': 'El revisor solo lee las matemáticas de arriba. Escribe esta parte en papel para tu maestro.',
       'rg-tc-explanation': 'tu explicación',
       'rg-tc-justification': 'cómo lo sabes',
       'rg-tc-label': 'tus etiquetas',

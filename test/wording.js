@@ -68,6 +68,12 @@ function check(where, text, lang) {
   // older keys a review found naming the test: they never say "test" or "score" either
   if (/^(en|es):explain-note$/.test(where)) ok(!BANNED_QC.test(text), `${where}: never says "test" or "score": "${text}"`);
   ok(NAMED.test(text) || VAGUE_OK[where.replace(/^(en|es):/, '')] || !(lang === 'es' ? VAGUE_LINE_ES : VAGUE_LINE).test(text), `${where}: names a line without its number: "${text}"`);
+  // review finding 4b-12: a story reads cleanly ("an hour", dollars with two decimals, a Spanish question opens with ¿)
+  if (/story/.test(where)) {
+    ok(!/\ba hour\b/i.test(text), `${where}: "a hour" (say "an hour"): "${text}"`);
+    ok(!/\$\d+\.\d(?!\d)/.test(text), `${where}: dollars with one decimal (write "$0.50"): "${text}"`);
+    if (lang === 'es') String(text).split(/(?<=[.!?])\s+/).forEach((sen) => ok(!/\?\s*$/.test(sen) || /¿/.test(sen), `${where}: a Spanish question opens with ¿: "${sen}"`));
+  }
 }
 // a meaning question (Part 4, item 14; extension 9): the question (a problem statement, like a story: at most three short
 // sentences plus the question) and every choice (at most two sentences), in both languages; the markup ("[key B]",
@@ -99,6 +105,13 @@ D.mistakes.forEach((m) => {
   const es = T.es.mistakes[m.id] || [];
   es.forEach((v, i) => check('mistake ' + m.id + ' es ' + i, v, 'es'));
 });
+// review finding 4a-4: word-setup is named for every story whose first line does not match it (an area, a piecewise
+// rule, a mean, a start-and-rate story alike), so its hints ask about no part only one kind of story has
+(() => {
+  const m = D.mistakeById('word-setup'), es = T.es.mistakes['word-setup'] || [];
+  [m.question, m.nudge].forEach((v) => ok(!/starting amount|each time|change/i.test(v), `word-setup's hint fits every story (no starting amount or change): "${v}"`));
+  es.slice(1).forEach((v) => ok(!/cantidad inicial|cada vez|cambio/i.test(v), `word-setup's Spanish hint fits every story: "${v}"`));
+})();
 D.problems.forEach((p) => checkProblem('problem ' + p.id, p.target || p.text));
 D.problems.filter((p) => p.story).forEach((p) => {
   check('story ' + p.id, p.story, 'en');

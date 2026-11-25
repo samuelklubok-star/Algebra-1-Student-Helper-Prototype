@@ -1381,6 +1381,7 @@
     'err-system-ineq': 'In a system, write each line as an equation with =.',
     'err-system-nonlinear': 'In a system, each line should be a straight-line equation, like 2x + y = 7.',
     'err-variable': 'Use the same letter as the problem ({v}).',
+    'err-numeric': 'Write just the numbers for this step.',
     'err-many-vars': 'This line has more than one letter. Use only {v}.',
     'err-neq': 'I can’t check ≠ yet.',
     'err-chain': 'This chain mixes directions (like 1 < x > 3). Write it as two lines.',
@@ -1606,6 +1607,7 @@
         if (P && P.numeric && !P.evaluate) return { key: 'err-word', params: {} };
         return { key: 'err-variable', params: { v: L.expected } };
       case 'many-vars': return { key: 'err-many-vars', params: { v: L.expected || 'x' } };
+      case 'numeric': return { key: 'err-numeric', params: {} };
       case 'neq': case 'chain': case 'mixed': case 'one-side': case 'pm': case 'empty-side': case 'function': case 'operator':
         return { key: 'err-' + L.error, params: {} };
       default: return { key: 'err-syntax', params: {} };
@@ -1617,6 +1619,28 @@
 
 
   // ------------------------------------------------------------- judging
+
+  // A label in front of number-only work ("m = 12/3", "f(3) = 2(3) + 5", "a_15 = 109", "mean = 16.5", "y = 31"):
+  // the text after the label, or null. The caller asks only on a number-only problem; never the problem's own
+  // letter (an Evaluate for x = 3 keeps x), and only when what follows the one = is number-only (review 4a-3, 4c-3).
+  var NUMBER_LABEL = /^\s*([a-z]{1,12}|[a-z]\s*\(\s*[-\u2212]?\s*[0-9.]+\s*\)|[a-z]_\{?[0-9]+\}?)\s*=\s*([^=<>\u2264\u2265\u2260]+)$/i;
+  function numberLabel(raw, letter) {
+    var m = NUMBER_LABEL.exec(String(raw == null ? '' : raw));
+    if (!m) return null;
+    if (letter && m[1].toLowerCase() === letter) return null;
+    var L = parseLine(m[2]);
+    if (L.kind !== 'expr' || L.error || (L.vars || []).length) return null;
+    return m[2];
+  }
+  // A letter on a number-only problem with no letter the student sees (a plain number problem, or a story):
+  // "the same letter as the problem (x)" would name a letter that is not there, so ask for just the numbers.
+  // A unit written after a number ("0.73 m", "6 cm") keeps the plain words message (errorInfo: err-word).
+  function numericLineError(P, L, word, text) {
+    if (!L.error || !(P.kind === 'expr' && P.numeric && (word || !P.evaluate))) return L;
+    if (/\d\s*[a-z]{1,2}\.?$/i.test(String(text || '')) && !/[a-z].*\d/i.test(String(text || ''))) return L;
+    if (L.error !== 'variable' && L.error !== 'many-vars' && !(L.error === 'symbol' && errorInfo(L).key === 'err-symbol')) return L;
+    return err('numeric');
+  }
 
   function varProblem(L, v) {
     var vs = L.vars || [];
@@ -3056,6 +3080,24 @@
       if (fv != null && fv < 0) {
         found.push({ rule: 'distribute-negative', target: n, text: first + ' ' + rest.map(function (t) { return '- ' + fs + '*' + signedStr(t); }).join(' '), group: grp(sum, fv, [terms[0]], rest) });
       }
+      // a factor with a number and a letter (3x, 2x²): the whole factor reached the first term (or every term but
+      // the last) and only its letter part the rest: 3x(3x + 2) as 9x² + 2x, 2x(x² + 3x − 6) as 2x³ + 6x² − 6x
+      // (review 2-19). Simplify problems only, like the other V3 variants.
+      var fc = strip(f);
+      if (fc.isOperatorNode && fc.fn === 'multiply' && fc.args.length === 2) {
+        var cv = constValue(fc.args[0]);
+        if (cv != null && !near(cv, 1, 1e-12) && !near(cv, 0, 1e-12) && constValue(fc.args[1]) == null) {
+          var lp = '(' + fc.args[1].toString() + ')';
+          var heads = terms.length >= 3 ? [1, terms.length - 1] : [1];
+          heads.forEach(function (k) {
+            found.push({
+              rule: 'distribute-partial', target: n,
+              text: terms.map(function (t, i) { return (i ? '+ ' : '') + (i < k ? fs : lp) + '*' + signedStr(t); }).join(' '),
+              group: grp(sum, null, terms.slice(0, k), terms.slice(k)), exprOnly: true
+            });
+          });
+        }
+      }
     });
     return found.map(function (vnt) {
       var replaced = root.transform(function (n) { return n === vnt.target ? math.parse('(' + vnt.text + ')') : n; });
@@ -3525,7 +3567,7 @@
 
   // Deterministic clues about a wrong line, for the hint writer and the teacher view.
   // Each detector is best-effort and has its own try, so one that fails can't drop another's tags.
-  function diagnose(P, prev, W) {
+  function diagnose(P, prev, W, dopts) {
     // "prime" for something that factors: there are no factors to compare, so name the claim itself.
     var called = false;
     try { called = !!W && W.kind === 'prime'; } catch (e6) { called = false; }
@@ -3535,7 +3577,7 @@
     var mix = false;
     try { mix = specialMixup(P, W); } catch (e5) { mix = false; }
     if (mix) {
-      var md = diagnoseShape(P, prev, W);
+      var md = diagnoseShape(P, prev, W, dopts);
       md.tags = ['special-mixup'];
       return md;
     }
@@ -3549,7 +3591,7 @@
       try { cd.tags = complexRules(P, W); } catch (e1) { cd.tags = []; }
       return cd;
     }
-    var d = diagnoseShape(P, prev, W);
+    var d = diagnoseShape(P, prev, W, dopts);
     try {
       mistakeRules(P, prev, W, d.facts).forEach(function (r) { if (d.tags.indexOf(r) < 0) d.tags.unshift(r); });
     } catch (e) { /* best effort */ }
@@ -3594,6 +3636,39 @@
       return acc;
     }
     try { var r = seq(); return i === s.length && isFinite(r) ? r : null; } catch (e) { return null; }
+  }
+  // The values of a number-only line with one parenthesized sum read as if it had no parentheses, where that
+  // changes what goes first: (32 − 6) ÷ 2 as 32 − 6 ÷ 2, (4 + 2) · 2 as 4 + 2 · 2, (8 − 5)² as 8 − 5² (review 2-19).
+  // Only a group on the left of a product or quotient, or under a power: 2(4 + 2) as 8 + 2 stays distribute-partial.
+  function parenSkippedValues(node) {
+    var out = [], targets = [];
+    node.traverse(function (n) {
+      if (!n.isOperatorNode || n.args.length !== 2) return;
+      if ((n.fn === 'multiply' || n.fn === 'divide' || n.fn === 'pow') && n.args[0].isParenthesisNode && isSum(n.args[0])) targets.push(n.args[0]);
+    });
+    targets.forEach(function (t) {
+      try {
+        var ph = new math.SymbolNode('PSKIP');
+        var text = node.transform(function (n) { return n === t ? ph : n; }).toString().replace('PSKIP', t.content.toString());
+        var ex = parseExpr(text);
+        if (!ex.error && !ex.vars.length) { var v = evalAt(ex, 0); if (isFinite(v)) out.push(v); }
+      } catch (e) { /* best effort */ }
+    });
+    return out;
+  }
+  // A product of two numbers where one is a growth or decay factor (a decimal between 0 and 2, not 1) worked with
+  // the percent rate in its place: 80 · 1.2 as 80 · 0.2, 50 · 0.9 as 50 · 0.1 (review 2-19). The list of those values.
+  // Only asked on a story (opts.word): a typed 4 · 1.5 is plain multiplying, and 2 for it is an arithmetic slip.
+  function rateForFactorValues(node) {
+    var n = strip(node), out = [];
+    if (!n.isOperatorNode || n.fn !== 'multiply' || n.args.length !== 2) return out;
+    var a = constValue(n.args[0]), b = constValue(n.args[1]);
+    if (a == null || b == null) return out;
+    [[a, b], [b, a]].forEach(function (pr) {
+      var g = pr[1];
+      if (g > 0 && g < 2 && !near(g, 1, 1e-12) && !near(g, Math.round(g), 1e-12)) out.push(pr[0] * Math.abs(g - 1));
+    });
+    return out;
   }
   // The value of a number-only sum with the sign of exactly one of its terms changed (−7 + 3 as −10, or as 10,
   // or 7 + 3 as 4): the list of those values.
@@ -3648,11 +3723,13 @@
     return out;
   }
   // The slips a number-only line can show, from the line before it (pe, with no letter) and the student's line (W).
-  function numericTags(pe, W) {
+  function numericTags(pe, W, word) {
     var out = [], want = evalAt(pe, 0), got = evalAt(W, 0);
     if (!isFinite(want) || !isFinite(got) || near(want, got, 1e-9)) return out;
     var ltr = ltrValue(pe.normalized || pe.text);
     if (ltr !== null && !near(ltr, want, 1e-9) && near(ltr, got, 1e-9)) out.push('order-of-operations');
+    else if (parenSkippedValues(pe.node).some(function (x) { return !near(x, want, 1e-9) && near(x, got, 1e-9); })) out.push('order-of-operations');
+    if (word && rateForFactorValues(pe.node).some(function (x) { return near(x, got, 1e-9); })) out.push('growth-factor-rate');
     if (signFlipValues(pe.node).some(function (x) { return near(x, got, 1e-9); })) out.push('sign');
     var ns = negSquareValue(pe.node, pe);
     if (ns !== null && near(ns, got, 1e-9)) out.push('negative-square');
@@ -3770,7 +3847,7 @@
     return ok && count > 1 ? count : 0;
   }
 
-  function diagnoseShape(P, prev, W) {
+  function diagnoseShape(P, prev, W, dopts) {
     var v = P.variable, tags = [], facts = {};
     if (P.kind === 'expr') {
       var pe = prev && prev.kind === 'expr' ? prev : P.expr;
@@ -3783,7 +3860,7 @@
       // a number-only step (P.numeric, or a line after the letter dropped out): the order of operations, a sign,
       // (−3)² against −3², fractions added across or divided without the flip
       if (!pe.vars.length && !W.vars.length) {
-        try { numericTags(pe, W).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (en) { /* best effort */ }
+        try { numericTags(pe, W, !!(dopts && dopts.word)).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (en) { /* best effort */ }
         // a slope shape worked upside down or as the change in y alone (A3): after the number-only slips, never over them
         try { slopeTags(pe, evalAt(W, 0), W).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); } catch (esl) { /* best effort */ }
       }
@@ -4172,13 +4249,16 @@
       if (stopped) continue;
       // "prime" ("can't be factored") is read only on Factor problems.
       // "all real numbers except 2" is read only in one-variable statement work (not next to an expression)
-      var L = (P.kind === 'expr' && P.verb === 'factor' && primeClaim(lineTexts[i])) ||
-        parseLine(lineTexts[i], P.kind === 'statement' ? P.variable : null);
+      // number-only work after a label ("m = 12/3", "f(3) = 11") on a number-only problem: the work is read
+      var lineText = (P.kind === 'expr' && P.numeric && numberLabel(lineTexts[i], P.variable)) || lineTexts[i];
+      var L = (P.kind === 'expr' && P.verb === 'factor' && primeClaim(lineText)) ||
+        parseLine(lineText, P.kind === 'statement' ? P.variable : null);
       if (L.kind === 'empty') { r.status = 'empty'; continue; }
       // a bare "±6" on the last line of a solve is its answer, x = ±6, as a bare number is (judgeStatementLine)
       if (L.error === 'pm' && P.kind === 'statement' && i === lastIdx) L = pmAnswer(P, lineTexts[i]) || L;
       if (P.kind === 'expr' && hasNeq(L) && L.normalized.indexOf('!=') >= 0) L = err('neq');   // x ≠ 2 next to an expression
       if (!L.error) { var bad = varProblem(L, P.variable); if (bad) L = bad; }
+      L = numericLineError(P, L, word, lineTexts[i]);
       // A line that can't be read otherwise may name a, b and c for the quadratic formula: a side line when
       // they are right, a wrong line (reason 'coefficients') when they aren't.
       var jg = null;
@@ -4233,7 +4313,7 @@
         if (as.kind === 'statement') { lastFull = as; zp = null; zpLine = false; }
       } else if (r.status === 'wrong') {
         r.prevIndex = lastOkIndex;
-        r.diag = diagnose(P, lastOk || (P.kind === 'expr' ? P.expr : P.stmt), as);
+        r.diag = diagnose(P, lastOk || (P.kind === 'expr' ? P.expr : P.stmt), as, { word: word });
         // x = 0.33 for an exact answer of 1/3 on a problem that doesn't ask to round: the verdict stays (answers are
         // exact unless the problem says to round), and the slip is named (exact-needed) ahead of a chance match
         var xn = false;
@@ -10205,6 +10285,8 @@
           var same = ask.mode === 'write' ? /^\s*x\s*$/i.test(lead[2]) : (function () { var v = fnNumber(lead[2]); return !!v && near(v.value, ask.arg.value, 1e-12); })();
           if (same) pieces = pieces.slice(1);
         }
+        // a label that is no call of the problem ("y = 3.5(6) + 10", "a_6 = 31") in front of number-only work
+        else if (!lead && ask.mode === 'evaluate' && pieces.length === 2 && numberLabel(t, P.variable)) pieces = pieces.slice(1);
         for (var i = 0; i < pieces.length; i++) {
           if (!pieces[i].trim()) return { parts: [t] };   // "f(3) =": the engine names the empty side
           var r = fnResolve(pieces[i], F, 0);
@@ -12233,9 +12315,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     if (sd) return sd;
     // a given equation copied or rewritten ("y = −x + 5" for x + y = 5)
     var M = grLine(raw);
-    if (M && !M.vertical && g.fns.some(function (F) { return (F.kind === 'linear' || F.kind === 'const') && near(F.p.m, M.m, 1e-9) && near(F.p.b, M.b, 1e-9); })) return { status: 'side' };
+    if (M && !M.vertical && g.fns.some(function (F) { return (F.kind === 'linear' || F.kind === 'const') && near(F.p.m, M.m, 1e-9) && near(F.p.b, M.b, 1e-9); })) return { status: 'side', note: 'equation of a line' };
     var Fm = /^\s*(?:y|[fghpq]\s*\(\s*x\s*\))\s*=/.test(raw) ? grFn(raw) : null;
-    if (Fm && g.fns.some(function (F) { return grSameGraph(F, Fm); })) return { status: 'side' };
+    if (Fm && g.fns.some(function (F) { return grSameGraph(F, Fm); })) return { status: 'side', note: 'equation of a line' };
     // algebra toward the crossing, checked exactly: the rules set equal and solved ("−3x + 2 = 3x − 10", "−6x = −12"),
     // a substitution ("x + (−2x + 4) = 4"), "y = 3" after "x = 2": an equation in one letter whose answers are crossing
     // values (some of them: one factor at a time)
@@ -12758,7 +12840,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       var gt = String(raw).replace(/[✓✔✗✘☑☒]/g, ' ').replace(/[.,;:\s]+$/, '');
       try { j = judge(P, st, P.round ? rdReadable(gt) : gt); } catch (e) { j = null; }
       if (!j) j = grUnread(P);
-      if (j.status === 'side') { r.status = 'side'; r.note = 'side calculation'; continue; }
+      if (j.status === 'side') { r.status = 'side'; r.note = j.note || 'side calculation'; continue; }
       if (j.status === 'ok') { r.status = 'ok'; r.prevIndex = lastOkIndex; lastOkIndex = i; continue; }
       if (j.status === 'unreadable') {
         r.status = 'unreadable'; r.reason = 'graph-line';

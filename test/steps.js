@@ -220,6 +220,14 @@ Object.keys(T.en).filter((k) => /^(nx-|why-|copy-|keys-)/.test(k)).forEach((k) =
   ok(c.b === 2 * c.h && say('es', cs.point) === 'La mitad de ' + c.b + ' es ' + c.h + ', y ' + c.h + ' al cuadrado es ' + c.hh + ': súmalo en los dos lados.' && say('en', cs.point) === 'Half of ' + c.b + ' is ' + c.h + ', and ' + c.h + ' squared is ' + c.hh + ': add it to both sides.' && cs.problem.indexOf(c.b + 'x') >= 0,
     `the why of the complete-the-square example names half of the x coefficient (${say('es', cs.point)} / ${say('en', cs.point)})`);
 }
+// a template example never writes a coefficient of 1 ("4x + 1x"; review 4b-10, 2-14)
+{
+  const P = S.analyzeProblem('Solve 3x + 5x + 4 = 20'), pl = ST.plan(P, null, {});
+  const seen = [];
+  for (let sd = 1; sd <= 300; sd++) { const ex = ST.example(pl, P, sd); if (ex) seen.push([ex.problem].concat(ex.steps).join(' | ')); }
+  const one = seen.filter((t) => /(^|[^\d.])1[a-z]\b/.test(t));
+  ok(seen.length > 0 && !one.length, `the combine-like-terms example never writes 1x (${seen.length} seeds; ${one.slice(0, 2).join(' / ')})`);
+}
 // function notation (extension 12): a graph phrase has no move to plan, and no line of any kind crashes the planner
 {
   const Pc = S.analyzeProblem('g(x) = f(x + 2). How does the graph of g compare to the graph of f?');

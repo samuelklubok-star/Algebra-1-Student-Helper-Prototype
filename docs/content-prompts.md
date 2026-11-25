@@ -6,7 +6,9 @@ and extended to every other unit (part 2). Everything below is run by `node scri
 `data/problems-pool.json`, `data/diagnostic-items.json`, `data/examples-pool.json`, `docs/content-report.md` and
 `content/REPORT.md`; `test/content.js` and `test/examples.js` check the result on every `npm test`. The templates are
 `scripts/content-templates.js` (part 1) and `scripts/content-templates-part2.js`, `-part2-quad.js` and `-part2-rest.js`
-(part 2: number, expressions, quadratics; systems, exponential, sequences, linear functions, functions, statistics).
+(part 2: number, expressions, quadratics; systems, exponential, sequences, linear functions, functions, statistics), and
+`scripts/content-templates-part3-ext*.js` and `scripts/content-templates-part4-ext*.js` (the 49 skills filled in Parts 3
+and 4: `FILL` in `scripts/content-gen.js`, each drawn last from its own random stream).
 
 ## What every skill gets
 
@@ -14,7 +16,7 @@ and extended to every other unit (part 2). Everything below is run by `node scri
 | --- | --- | --- | --- |
 | Practice problems | at least 9: 3 easy, 3 typical, 3 harder, at least 3 of them short word problems | `data/problems-pool.json` (`pool: true`, loaded by `src/problems.js`) | the engine finishes every solution step; the sample's planted mistake is flagged on its line |
 | Mistake practice | at least 3 questions per mistake type of the skill | `data/warmups.json` | `test/warmups.js` (each finished by the engine) |
-| Worked examples | 3 (easy, typical, harder), every step with its move and why | `data/examples.json` (hand-written, part 1) or `data/examples-pool.json` (generated from the templates, part 2: the why is the move's one-line description) | `test/examples.js` (`StepCheck.verifyExample` in both languages, the leak guard, a second check for letters) |
+| Worked examples | 3 (easy, typical, harder), every step with its move and why | `data/examples.json` (hand-written, part 1) or `data/examples-pool.json` (generated from the templates, part 2: the why is the move's one-line description, or a sentence from the step's shape where that would not fit, and a line that only repeats the line before is left out) | `test/examples.js` (`StepCheck.verifyExample` in both languages, the leak guard, a second check for letters) |
 | A visual mapping | one or two pictures, or a stated reason for none | `data/skill-visuals.json` | `test/visuals.js` |
 | Hints | one per mistake type (question, nudge, example) | the mistake catalog in `src/problems.js` | `test/run.js` (the leak guard) |
 | Moves | the moves the skill uses | `moves` in `data/skills.json` | `scripts/check-skills.js` |
@@ -87,7 +89,9 @@ practice problem of the skill."
 **Worked example.** "Write an {easy | typical | harder} example of {skill} with numbers unlike the practice problems.
 For every step: the line, the move's name from the moves list, and one sentence saying why, in English and Spanish."
 (Part 2's generated examples take the line and the move from the template and the why from the move's description in
-`data/moves.json`; a hand-written example in `data/examples.json` always wins over a generated one for the same skill.)
+`data/moves.json`, except where `shapeWhy` in `scripts/content-gen.js` gives one that fits the step: a square written as
+two copies, two groups multiplied, a minus sign or a term in front of parentheses, "prime", a square root with no
+equation; a hand-written example in `data/examples.json` always wins over a generated one for the same skill.)
 
 ## Format
 

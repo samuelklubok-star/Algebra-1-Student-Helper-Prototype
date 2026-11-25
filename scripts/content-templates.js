@@ -23,8 +23,15 @@ const lin = (a, b, v) => b === 0 ? tm(a, v) : tm(a, v) + (b > 0 ? ' + ' + b : ' 
 const linR = (b, a, v) => (a > 0 ? n(b) + ' + ' + tm(a, v) : n(b) + ' ' + M + ' ' + tm(-a, v));
 const eq = (l, rr) => l + ' = ' + rr;
 const dec = (v) => n(String(Math.round(v * 100) / 100));
+// dollars in a story: whole dollars as they are, else two decimals ("$0.50", "$32.50", never "$0.5")
+const cash = (v) => { const c = Math.round(v * 100) / 100; return c % 1 === 0 ? String(c) : c.toFixed(2); };
 // the unit after a count: "1 second", "3 seconds" (and "1 segundo", "3 segundos"); a story never says "1 seconds"
 const plural = (k, one, many) => (k === 1 ? one : many);
+// "a" or "an" before a number said aloud: "an 8-mile ride", "an $80 jacket", "an 11-inch", "a $18,000" is "an" too
+const aAn = (k, cap) => { const s = String(k).replace(/,/g, ''); const an = s.charAt(0) === '8' || (s.length % 3 === 2 && /^1[18]/.test(s)); return (cap ? 'A' : 'a') + (an ? 'n' : ''); };
+// a worked line that would only repeat the line before ("x = 8" after "x = 8" when the coefficient is 1) is left out;
+// formatting only, so no template draws a different number
+const seq = (lines) => lines.filter((l, i) => i === 0 || l !== lines[i - 1]);
 const T = {};
 const dropped = {
   'found-plot-points': 'Plotting a point has no line the engine can check (proposed extension 6).',
@@ -142,7 +149,7 @@ T['found-inequality-graph'] = [
   } },
   { name: 'at most', level: 2, topic: 'word', word: true, moves: ['undo-add-sub'], make(r) {
     const a = ri(r, 2, 8), c = ri(r, 12, 30), x0 = c - a;
-    return Object.assign(story('Room on the bus', 'Lugar en el autobús', `A bus seats at most ${c} people. ${a} adults ride with x students. What do we know about x?`, `En un autobús caben como mucho ${c} personas. Viajan ${a} adultos con x estudiantes. ¿Qué sabemos de x?`, `Solve x + ${a} ≤ ${c}`),
+    return Object.assign(story('Room on the bus', 'Lugar en el autobús', `A bus seats at most ${c} people. ${a} adults ride with x students. What do we know about x?`, `En un autobús caben como máximo ${c} personas. Viajan ${a} adultos con x estudiantes. ¿Qué sabemos de x?`, `Solve x + ${a} ≤ ${c}`),
       { solution: [`x + ${a} ≤ ${c}`, `x ≤ ${x0}`], sample: [`x + ${a} ≤ ${c}`, `x < ${x0}`], mistake: 'inequality-endpoint' });
   } },
   { name: 'at least', level: 3, topic: 'word', word: true, moves: ['undo-mult-div'], make(r) {
@@ -179,7 +186,7 @@ T['found-gcf'] = [
   } },
   { name: 'minutes', level: 3, topic: 'word', word: true, moves: ['simplify-number'], make(r) {
     const a = pick(r, [15, 20, 24, 36, 40, 45, 48]), b = 60; const g = gcd(a, b);
-    return Object.assign(story('Part of an hour', 'Parte de una hora', `A song lasts ${a} minutes out of a ${b}-minute hour. What fraction of the hour is that, in simplest form?`, `Una canción dura ${a} minutos de una hora de ${b} minutos. ¿Qué fracción de la hora es, en su forma más simple?`, `Simplify ${a}/${b}`),
+    return Object.assign(story('Part of an hour', 'Parte de una hora', `A song lasts ${a} minutes out of ${aAn(b)} ${b}-minute hour. What fraction of the hour is that, in simplest form?`, `Una canción dura ${a} minutos de una hora de ${b} minutos. ¿Qué fracción de la hora es, en su forma más simple?`, `Simplify ${a}/${b}`),
       { solution: [`${a}/${b}`, `${a / g}/${b / g}`], sample: [`${a}/${b}`, `${a / g}/${b}`], mistake: 'arithmetic' });
   } }
 ];
@@ -208,9 +215,15 @@ T['found-fraction-add-sub'] = [
     return Object.assign(story('Ribbon left', 'Cinta que queda', `Mia has ${a}/${d1} yard of ribbon and uses ${b}/${d2} yard. How much ribbon is left?`, `Mia tiene ${a}/${d1} de yarda de cinta y usa ${b}/${d2} de yarda. ¿Cuánta cinta le queda?`, `Simplify ${a}/${d1} ${M} ${b}/${d2}`),
       { solution: [`${a}/${d1} ${M} ${b}/${d2}`, `${A}/${L} ${M} ${B}/${L}`, fr(A - B, L)], sample: [`${a}/${d1} ${M} ${b}/${d2}`, fr(a - b, d1 - d2 || 1)], mistake: 'add-across-fractions' });
   } },
+  // unlike bottoms at the easy level (review 4a-12): one bottom twice the other. Added late (scripts/content-gen.js draws
+  // `late` templates after every skill from their own stream, so part 1's problems stay as drawn)
+  { name: 'halves and fourths', level: 1, topic: 'number', late: true, moves: ['rewrite-form', 'add-signed'], make(r) {
+    const d1 = pick(r, [2, 3, 4, 5]), d2 = 2 * d1, a = 1, b = ri(r, 1, d2 - 1); if (gcd(b, d2) !== 1 || 2 * a + b >= d2) return null;
+    return { text: `Simplify ${a}/${d1} + ${b}/${d2}`, solution: [`${2 * a}/${d2} + ${b}/${d2}`, fr(2 * a + b, d2)], sample: [fr(a + b, d1 + d2)], mistake: 'add-across-fractions' };
+  } },
   { name: 'pizza halves', level: 1, topic: 'word', word: true, moves: ['add-signed', 'simplify-number'], make(r) {
     const d = pick(r, [6, 8]), a = ri(r, 1, 3), b = ri(r, 1, 3); if ((a + b) % 2) return null;
-    return Object.assign(story('Two pizzas', 'Dos pizzas', `Sam eats ${a}/${d} of a pizza and later ${b}/${d} of the same pizza. What fraction did he eat, in simplest form?`, `Sam come ${a}/${d} de una pizza y luego ${b}/${d} de la misma pizza. ¿Qué fracción comió, en su forma más simple?`, `Simplify ${a}/${d} + ${b}/${d}`),
+    return Object.assign(story('One pizza', 'Una pizza', `Sam eats ${a}/${d} of a pizza and later ${b}/${d} of the same pizza. What fraction did he eat, in simplest form?`, `Sam come ${a}/${d} de una pizza y luego ${b}/${d} de la misma pizza. ¿Qué fracción comió, en su forma más simple?`, `Simplify ${a}/${d} + ${b}/${d}`),
       { solution: [`${a}/${d} + ${b}/${d}`, `${a + b}/${d}`, fr(a + b, d)], sample: [`${a}/${d} + ${b}/${d}`, `${a + b}/${2 * d}`], mistake: 'add-across-fractions' });
   } }
 ];
@@ -358,7 +371,7 @@ T['found-order-of-operations'] = [
   } },
   { name: 'split a bill', level: 2, topic: 'word', word: true, moves: ['simplify-number'], make(r) {
     const k = ri(r, 2, 5), tip = ri(r, 4, 12), each = ri(r, 6, 15), bill = k * each + tip;
-    return Object.assign(story('Splitting a bill', 'Dividir la cuenta', `A dinner bill is $${bill}. After taking off a $${tip} coupon, ${k} friends split the rest equally. How much does each pay?`, `La cuenta de una cena es de $${bill}. Después de restar un cupón de $${tip}, ${k} amigos se reparten el resto en partes iguales. ¿Cuánto paga cada uno?`, `Simplify (${bill} ${M} ${tip}) ÷ ${k}`),
+    return Object.assign(story('Splitting a bill', 'Dividir la cuenta', `A dinner bill is $${bill}. After taking off ${aAn(tip)} $${tip} coupon, ${k} friends split the rest equally. How much does each pay?`, `La cuenta de una cena es de $${bill}. Después de restar un cupón de $${tip}, ${k} amigos se reparten el resto en partes iguales. ¿Cuánto paga cada uno?`, `Simplify (${bill} ${M} ${tip}) ÷ ${k}`),
       { solution: [`(${bill} ${M} ${tip}) ÷ ${k}`, `${bill - tip} ÷ ${k}`, n(each)], sample: [`(${bill} ${M} ${tip}) ÷ ${k}`, `${bill} ${M} ${fr(tip, k)}`], mistake: 'order-of-operations' });
   } },
   { name: 'square field', level: 3, topic: 'word', word: true, moves: ['power', 'simplify-number'], make(r) {
@@ -393,12 +406,12 @@ T['found-evaluate-expression'] = [
   } },
   { name: 'taxi', level: 1, topic: 'word', word: true, moves: ['substitute', 'simplify-number'], make(r) {
     const f = ri(r, 2, 5), k = ri(r, 2, 4), m = ri(r, 3, 9);
-    return Object.assign(story('Taxi fare', 'Tarifa de taxi', `A taxi charges ${f} + ${k}m dollars for a ride of m miles. What does a ${m}-mile ride cost?`, `Un taxi cobra ${f} + ${k}m dólares por un viaje de m millas. ¿Cuánto cuesta un viaje de ${m} millas?`, `Evaluate ${f} + ${k}m for m = ${m}`),
+    return Object.assign(story('Taxi fare', 'Tarifa de taxi', `A taxi charges ${f} + ${k}m dollars for a ride of m miles. What does ${aAn(m)} ${m}-mile ride cost?`, `Un taxi cobra ${f} + ${k}m dólares por un viaje de m millas. ¿Cuánto cuesta un viaje de ${m} millas?`, `Evaluate ${f} + ${k}m for m = ${m}`),
       { solution: [`${f} + ${k}(${m})`, `${f} + ${k * m}`, n(f + k * m)], sample: [`${f} + ${k}(${m})`, `${f + k}(${m})`, n((f + k) * m)], mistake: 'order-of-operations' });
   } },
   { name: 'temperature formula', level: 2, topic: 'word', word: true, moves: ['substitute', 'multiply-signed', 'add-signed'], make(r) {
     const k = pick(r, [2, 3]), c = ri(r, 10, 30), h = -ri(r, 2, 6);
-    return Object.assign(story('Temperature with height', 'Temperatura con la altura', `On a mountain the temperature is ${c} + ${k}h degrees, where h is the change in height in thousands of feet. What is the temperature when h = ${n(h)}?`, `En una montaña la temperatura es ${c} + ${k}h grados, donde h es el cambio de altura en miles de pies. ¿Cuál es la temperatura cuando h = ${n(h)}?`, `Evaluate ${c} + ${k}h for h = ${n(h)}`),
+    return Object.assign(story('Temperature with height', 'Temperatura con la altura', `On a mountain the temperature is ${c} + ${k}h degrees, where h is how far you go down, in thousands of feet. A negative h means going up. What is the temperature when h = ${n(h)}?`, `En una montaña la temperatura es ${c} + ${k}h grados, donde h es cuánto bajas, en miles de pies. Una h negativa quiere decir subir. ¿Cuál es la temperatura cuando h = ${n(h)}?`, `Evaluate ${c} + ${k}h for h = ${n(h)}`),
       { solution: [`${c} + ${k}(${n(h)})`, `${c} ${M} ${-k * h}`, n(c + k * h)], sample: [`${c} + ${k}(${n(h)})`, `${c} + ${-k * h}`, n(c - k * h)], mistake: 'sign-slip' });
   } },
   { name: 'falling object', level: 3, topic: 'word', word: true, moves: ['substitute', 'power', 'simplify-number'], make(r) {
@@ -436,12 +449,12 @@ T['found-term-meaning'] = [
   } },
   { name: 'pencil boxes', level: 1, topic: 'word', word: true, moves: ['combine-like-terms'], make(r) {
     const k = ri(r, 2, 4), c = ri(r, 1, 6);
-    return Object.assign(story('Boxes of pencils', 'Cajas de lápices', `A box holds x pencils. Jo has ${k} boxes and ${c} loose pencils. Write how many pencils Jo has, as simply as you can.`, `Una caja tiene x lápices. Jo tiene ${k} cajas y ${c} lápices sueltos. Escribe cuántos lápices tiene Jo, lo más simple que puedas.`, `Simplify ${Array(k).fill('x').join(' + ')} + ${c}`),
+    return Object.assign(story('Boxes of pencils', 'Cajas de lápices', `A box holds x pencils. Jo has ${k} boxes and ${c} ${plural(c, 'loose pencil', 'loose pencils')}. Write how many pencils Jo has, as simply as you can.`, `Una caja tiene x lápices. Jo tiene ${k} cajas y ${c} ${plural(c, 'lápiz suelto', 'lápices sueltos')}. Escribe cuántos lápices tiene Jo, lo más simple que puedas.`, `Simplify ${Array(k).fill('x').join(' + ')} + ${c}`),
       { solution: [`${Array(k).fill('x').join(' + ')} + ${c}`, `${k}x + ${c}`], sample: [`${Array(k).fill('x').join(' + ')} + ${c}`, `${k + c}x`], mistake: 'combine-unlike' });
   } },
   { name: 'bags of marbles', level: 2, topic: 'word', word: true, moves: ['combine-like-terms'], make(r) {
     const a = ri(r, 2, 5), b = ri(r, 1, 4);
-    return Object.assign(story('Bags of marbles', 'Bolsas de canicas', `Each bag holds n marbles. Ana has ${a} bags and her brother gives her ${b} more bags. How many marbles does she have, in terms of n?`, `Cada bolsa tiene n canicas. Ana tiene ${a} bolsas y su hermano le da ${b} bolsas más. ¿Cuántas canicas tiene, en términos de n?`, `Simplify ${a}n + ${b}n`),
+    return Object.assign(story('Bags of marbles', 'Bolsas de canicas', `Each bag holds n marbles. Ana has ${a} bags and her brother gives her ${b} more ${plural(b, 'bag', 'bags')}. How many marbles does she have, in terms of n?`, `Cada bolsa tiene n canicas. Ana tiene ${a} bolsas y su hermano le da ${b} ${plural(b, 'bolsa', 'bolsas')} más. ¿Cuántas canicas tiene, en términos de n?`, `Simplify ${a}n + ${b}n`),
       { solution: [`${a}n + ${b}n`, `${a + b}n`], sample: [`${a}n + ${b}n`, `${a + b}n²`], mistake: 'like-terms-exponent' });
   } },
   { name: 'tickets given away', level: 3, topic: 'word', word: true, moves: ['combine-like-terms'], make(r) {
@@ -488,7 +501,7 @@ T['found-combine-like-terms'] = [
   } },
   { name: 'spent and earned', level: 3, topic: 'word', word: true, moves: ['combine-like-terms'], make(r) {
     const a = ri(r, 5, 9), b = ri(r, 1, 4), c = ri(r, 2, 9), d = ri(r, 1, 6);
-    return Object.assign(story('Earned and spent', 'Ganado y gastado', `Mia earns ${a}h dollars for h hours, spends ${b}h dollars on bus fare, gets a $${c} tip and spends $${d} on lunch. Write what she has left as simply as you can.`, `Mia gana ${a}h dólares por h horas, gasta ${b}h dólares en el autobús, recibe $${c} de propina y gasta $${d} en el almuerzo. Escribe lo que le queda lo más simple que puedas.`, `Simplify ${a}h ${M} ${b}h + ${c} ${M} ${d}`),
+    return Object.assign(story('Earned and spent', 'Ganado y gastado', `Mia earns ${a}h dollars for h hours, spends ${b}h dollars on bus fare, gets ${aAn(c)} $${c} tip and spends $${d} on lunch. Write what she has left as simply as you can.`, `Mia gana ${a}h dólares por h horas, gasta ${b}h dólares en el autobús, recibe $${c} de propina y gasta $${d} en el almuerzo. Escribe lo que le queda lo más simple que puedas.`, `Simplify ${a}h ${M} ${b}h + ${c} ${M} ${d}`),
       { solution: [`${a}h ${M} ${b}h + ${c} ${M} ${d}`, `${a - b}h + ${c - d === 0 ? 0 : c - d}`.replace(/ \+ 0$/, '').replace(/\+ -(\d)/, `${M} $1`)], sample: [`${a}h ${M} ${b}h + ${c} ${M} ${d}`, `${a + b}h + ${c - d}`.replace(/\+ -(\d)/, `${M} $1`)], mistake: 'sign-slip' });
   } }
 ];
@@ -554,7 +567,7 @@ T['found-distribute-negative'] = [
   } },
   { name: 'gift card', level: 1, topic: 'word', word: true, moves: ['distribute', 'combine-like-terms'], make(r) {
     const card = pick(r, [25, 30, 40, 50]), k = ri(r, 2, 4), b = ri(r, 1, 3);
-    return Object.assign(story('A gift card', 'Una tarjeta de regalo', `A $${card} gift card pays for ${k} songs that cost x + ${b} dollars each. Write what is left on the card as simply as you can.`, `Una tarjeta de regalo de $${card} paga ${k} canciones que cuestan x + ${b} dólares cada una. Escribe lo que queda en la tarjeta lo más simple que puedas.`, `Simplify ${card} ${M} ${k}(x + ${b})`),
+    return Object.assign(story('A gift card', 'Una tarjeta de regalo', `${aAn(card, true)} $${card} gift card pays for ${k} songs that cost x + ${b} dollars each. Write what is left on the card as simply as you can.`, `Una tarjeta de regalo de $${card} paga ${k} canciones que cuestan x + ${b} dólares cada una. Escribe lo que queda en la tarjeta lo más simple que puedas.`, `Simplify ${card} ${M} ${k}(x + ${b})`),
       { solution: [`${card} ${M} ${k}(x + ${b})`, `${card} ${M} ${k}x ${M} ${k * b}`, `${card - k * b} ${M} ${k}x`], sample: [`${card} ${M} ${k}(x + ${b})`, `${card} ${M} ${k}x + ${k * b}`, `${card + k * b} ${M} ${k}x`], mistake: 'distribute-negative' });
   } },
   { name: 'cooler', level: 2, topic: 'word', word: true, moves: ['distribute', 'combine-like-terms'], make(r) {
@@ -631,7 +644,7 @@ T['found-unit-rate'] = [
   } },
   { name: 'cost per item', level: 2, topic: 'word', word: true, moves: ['unit-rate'], make(r) {
     const k = ri(r, 2, 6), p = pick(r, [1.5, 2.25, 2.5, 3.5, 4.25]); const tot = Math.round(k * p * 100) / 100;
-    return Object.assign(story('Price of one', 'Precio de uno', `${k} notebooks cost $${dec(tot)} in all. What does one notebook cost?`, `${k} cuadernos cuestan $${dec(tot)} en total. ¿Cuánto cuesta un cuaderno?`, `Simplify ${dec(tot)}/${k}`),
+    return Object.assign(story('Price of one', 'Precio de uno', `${k} notebooks cost $${cash(tot)} in all. What does one notebook cost?`, `${k} cuadernos cuestan $${cash(tot)} en total. ¿Cuánto cuesta un cuaderno?`, `Simplify ${dec(tot)}/${k}`),
       { solution: [`${dec(tot)}/${k}`, dec(p)], sample: [`${dec(tot)}/${k}`, dec(tot * k)], mistake: 'arithmetic' });
   } },
   { name: 'words per minute', level: 2, topic: 'word', word: true, moves: ['unit-rate'], make(r) {
@@ -661,7 +674,7 @@ T['found-percent-of'] = [
   } },
   { name: 'discount', level: 1, topic: 'word', word: true, moves: ['percent-decimal'], make(r) {
     const p = pick(r, [10, 20, 25, 30, 50]), w = pick(r, [20, 40, 60, 80]);
-    return Object.assign(story('A discount', 'Un descuento', `A $${w} game is ${p}% off. How many dollars is the discount?`, `Un juego de $${w} tiene ${p}% de descuento. ¿De cuántos dólares es el descuento?`, `Simplify ${dec(p / 100)} · ${w}`),
+    return Object.assign(story('A discount', 'Un descuento', `${aAn(w, true)} $${w} game is ${p}% off. How many dollars is the discount?`, `Un juego de $${w} tiene ${p}% de descuento. ¿De cuántos dólares es el descuento?`, `Simplify ${dec(p / 100)} · ${w}`),
       { solution: [`${dec(p / 100)} · ${w}`, dec(p * w / 100)], sample: [`${dec(p / 100)} · ${w}`, dec(p * w / 10)], mistake: 'arithmetic' });
   } },
   { name: 'tip', level: 2, topic: 'word', word: true, moves: ['percent-decimal'], make(r) {
@@ -691,7 +704,7 @@ T['found-percent-change'] = [
   } },
   { name: 'price goes up', level: 1, topic: 'word', word: true, moves: ['percent-decimal'], make(r) {
     const p = pick(r, [10, 20, 25, 50]), w = pick(r, [20, 40, 60, 80]);
-    return Object.assign(story('A price goes up', 'Un precio que sube', `A $${w} jacket goes up ${p}% in price. What is the new price?`, `Una chaqueta de $${w} sube ${p}% de precio. ¿Cuál es el precio nuevo?`, `Simplify ${w} · ${dec(1 + p / 100)}`),
+    return Object.assign(story('A price goes up', 'Un precio que sube', `${aAn(w, true)} $${w} jacket goes up ${p}% in price. What is the new price?`, `Una chaqueta de $${w} sube ${p}% de precio. ¿Cuál es el precio nuevo?`, `Simplify ${w} · ${dec(1 + p / 100)}`),
       { solution: [`${w} · ${dec(1 + p / 100)}`, dec(w * (1 + p / 100))], sample: [`${w} · ${dec(1 + p / 100)}`, dec(w * p / 100)], mistake: 'growth-factor-rate' });
   } },
   { name: 'sale', level: 2, topic: 'word', word: true, moves: ['percent-decimal'], make(r) {
@@ -749,12 +762,12 @@ T['lin-two-step'] = [
   } },
   { name: 'taxi ride', level: 2, topic: 'word', word: true, moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
     const f = ri(r, 2, 5), k = ri(r, 2, 4), d = ri(r, 4, 12), tot = f + k * d;
-    return Object.assign(story('A taxi ride', 'Un viaje en taxi', `A taxi costs $${f} plus $${k} per mile. Let d be the miles. How many miles is a $${tot} ride?`, `Un taxi cuesta $${f} más $${k} por milla. Sea d las millas. ¿Cuántas millas tiene un viaje de $${tot}?`, `Solve ${f} + ${k}d = ${tot}`),
+    return Object.assign(story('A taxi ride', 'Un viaje en taxi', `A taxi costs $${f} plus $${k} per mile. Let d be the miles. How many miles is a $${tot} ride?`, `Un taxi cuesta $${f} más $${k} por milla. Sea d el número de millas. ¿Cuántas millas tiene un viaje de $${tot}?`, `Solve ${f} + ${k}d = ${tot}`),
       { solution: [`${f} + ${k}d = ${tot}`, `${k}d = ${tot - f}`, `d = ${d}`], sample: [`${f} + ${k}d = ${tot}`, `d = ${tot - f - k}`], mistake: 'inverse-operation' });
   } },
   { name: 'phone battery', level: 3, topic: 'word', word: true, moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
     const start = pick(r, [80, 90, 100]), k = ri(r, 5, 12), h = ri(r, 3, 7), left = start - k * h; if (left <= 0) return null;
-    return Object.assign(story('Phone battery', 'Batería del teléfono', `A phone starts at ${start}% battery and loses ${k}% each hour. Let h be the hours. After how many hours is it at ${left}%?`, `Un teléfono empieza con ${start}% de batería y pierde ${k}% cada hora. Sea h las horas. ¿Después de cuántas horas está en ${left}%?`, `Solve ${start} ${M} ${k}h = ${left}`),
+    return Object.assign(story('Phone battery', 'Batería del teléfono', `A phone starts at ${start}% battery and loses ${k}% each hour. Let h be the hours. After how many hours is it at ${left}%?`, `Un teléfono empieza con ${start}% de batería y pierde ${k}% cada hora. Sea h el número de horas. ¿Después de cuántas horas está en ${left}%?`, `Solve ${start} ${M} ${k}h = ${left}`),
       { solution: [`${start} ${M} ${k}h = ${left}`, `${M}${k}h = ${n(left - start)}`, `h = ${h}`], sample: [`${start} ${M} ${k}h = ${left}`, `${M}${k}h = ${n(left - start)}`, `h = ${n(-h)}`], mistake: 'sign-slip' });
   } }
 ];
@@ -843,7 +856,7 @@ T['lin-vars-both-sides'] = [
   } },
   { name: 'ax + b = cx + d', level: 2, topic: 'linear', moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
     const c = ri(r, 1, 4), a = ri(r, c + 1, 8), b = ri(r, 1, 9), x0 = ri(r, 2, 8), d = (a - c) * x0 + b, k = a - c;
-    return { text: `Solve ${a}x + ${b} = ${lin(c, d, 'x')}`, solution: [`${tm(k, 'x')} + ${b} = ${d}`, `${tm(k, 'x')} = ${d - b}`, `x = ${x0}`], sample: [`${tm(k, 'x')} + ${b} = ${d}`, `${tm(k, 'x')} = ${d + b}`, `x = ${fr(d + b, k)}`], mistake: 'move-term-sign' };
+    return { text: `Solve ${a}x + ${b} = ${lin(c, d, 'x')}`, solution: seq([`${tm(k, 'x')} + ${b} = ${d}`, `${tm(k, 'x')} = ${d - b}`, `x = ${x0}`]), sample: seq([`${tm(k, 'x')} + ${b} = ${d}`, `${tm(k, 'x')} = ${d + b}`, `x = ${fr(d + b, k)}`]), mistake: 'move-term-sign' };
   } },
   { name: 'ax − b = d − cx', level: 2, topic: 'linear', moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
     const a = ri(r, 2, 6), c = ri(r, 1, 4), b = ri(r, 1, 9), x0 = ri(r, 2, 7), d = (a + c) * x0 - b;
@@ -855,22 +868,22 @@ T['lin-vars-both-sides'] = [
   } },
   { name: 'negative answer both sides', level: 3, topic: 'linear', moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
     const c = ri(r, 1, 4), a = ri(r, c + 1, 8), b = ri(r, 1, 9), x0 = -ri(r, 2, 6), d = (a - c) * x0 + b, k = a - c;
-    return { text: `Solve ${a}x + ${b} = ${lin(c, d, 'x')}`, solution: [`${tm(k, 'x')} + ${b} = ${n(d)}`, `${tm(k, 'x')} = ${n(d - b)}`, `x = ${n(x0)}`], sample: [`${tm(k, 'x')} + ${b} = ${n(d)}`, `${tm(k, 'x')} = ${n(d - b)}`, `x = ${n(-x0)}`], mistake: 'sign-slip' };
+    return { text: `Solve ${a}x + ${b} = ${lin(c, d, 'x')}`, solution: seq([`${tm(k, 'x')} + ${b} = ${n(d)}`, `${tm(k, 'x')} = ${n(d - b)}`, `x = ${n(x0)}`]), sample: [`${tm(k, 'x')} + ${b} = ${n(d)}`].concat(k === 1 ? [] : [`${tm(k, 'x')} = ${n(d - b)}`], [`x = ${n(-x0)}`]), mistake: 'sign-slip' };
   } },
   { name: 'two plans', level: 1, topic: 'word', word: true, moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
     const f = pick(r, [12, 20, 24, 30]), a = ri(r, 2, 5), b = a + pick(r, [2, 3, 4, 5]); if (f % (b - a)) return null; const m = f / (b - a);
-    return Object.assign(story('Two phone plans', 'Dos planes de teléfono', `Plan A costs $${f} plus $${a} a month. Plan B costs $${b} a month. Let m be the months. After how many months do they cost the same?`, `El plan A cuesta $${f} más $${a} al mes. El plan B cuesta $${b} al mes. Sea m los meses. ¿Después de cuántos meses cuestan lo mismo?`, `Solve ${f} + ${a}m = ${b}m`),
+    return Object.assign(story('Two phone plans', 'Dos planes de teléfono', `Plan A costs $${f} plus $${a} a month. Plan B costs $${b} a month. Let m be the months. After how many months do they cost the same?`, `El plan A cuesta $${f} más $${a} al mes. El plan B cuesta $${b} al mes. Sea m el número de meses. ¿Después de cuántos meses cuestan lo mismo?`, `Solve ${f} + ${a}m = ${b}m`),
       { solution: [`${f} + ${a}m = ${b}m`, `${f} = ${b - a}m`, `m = ${m}`], sample: [`${f} + ${a}m = ${b}m`, `${f} = ${a + b}m`, `m = ${fr(f, a + b)}`], mistake: 'move-term-sign' });
   } },
   { name: 'two tanks', level: 2, topic: 'word', word: true, moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
     const s1 = ri(r, 20, 40), a = ri(r, 2, 4), s2 = ri(r, 2, 10), b = a + ri(r, 2, 4), t = ri(r, 3, 9); const s2b = s1 + a * t - b * t; if (s2b <= 0) return null;
-    return Object.assign(story('Two tanks filling', 'Dos tanques que se llenan', `Tank A has ${s1} liters and gains ${a} liters a minute. Tank B has ${s2b} liters and gains ${b} liters a minute. Let t be the minutes. When do they hold the same amount?`, `El tanque A tiene ${s1} litros y gana ${a} litros por minuto. El tanque B tiene ${s2b} litros y gana ${b} litros por minuto. Sea t los minutos. ¿Cuándo tienen la misma cantidad?`, `Solve ${s1} + ${a}t = ${s2b} + ${b}t`),
+    return Object.assign(story('Two tanks filling', 'Dos tanques que se llenan', `Tank A has ${s1} liters and gains ${a} liters a minute. Tank B has ${s2b} liters and gains ${b} liters a minute. Let t be the minutes. When do they hold the same amount?`, `El tanque A tiene ${s1} litros y gana ${a} litros por minuto. El tanque B tiene ${s2b} litros y gana ${b} litros por minuto. Sea t el número de minutos. ¿Cuándo tienen la misma cantidad?`, `Solve ${s1} + ${a}t = ${s2b} + ${b}t`),
       { solution: [`${s1} + ${a}t = ${s2b} + ${b}t`, `${s1} = ${s2b} + ${b - a}t`, `${s1 - s2b} = ${b - a}t`, `t = ${t}`], sample: [`${s1} + ${a}t = ${s2b} + ${b}t`, `${s1} = ${s2b} + ${b + a}t`], mistake: 'move-term-sign' });
   } },
   { name: 'ages', level: 3, topic: 'word', word: true, also: ['lin-distribute'], moves: ['distribute', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const k = pick(r, [2, 3]), d = ri(r, 2, 6), x0 = ri(r, 4, 12), c = k * (x0 + d) - x0 - d; if (c <= 0) return null;
-    return Object.assign(story('Ages in a few years', 'Edades en unos años', `Lia is a years old. In ${d} years her uncle will be ${k} times as old as she will be then, and he will also be a + ${d} + ${c}. How old is Lia now?`, `Lia tiene a años. En ${d} años su tío tendrá ${k} veces la edad que ella tendrá entonces, y también tendrá a + ${d} + ${c}. ¿Cuántos años tiene Lia ahora?`, `Solve ${k}(a + ${d}) = a + ${d} + ${c}`),
-      { solution: [`${k}(a + ${d}) = a + ${d} + ${c}`, `${k}a + ${k * d} = a + ${d + c}`, `${tm(k - 1, 'a')} + ${k * d} = ${d + c}`, `${tm(k - 1, 'a')} = ${d + c - k * d}`, `a = ${x0}`], sample: [`${k}(a + ${d}) = a + ${d} + ${c}`, `${k}a + ${d} = a + ${d + c}`], mistake: 'distribute-partial' });
+    return Object.assign(story('Ages in a few years', 'Edades en unos años', `Lia is a years old, and her uncle is ${c} years older. In ${d} years he will be ${k} times as old as she will be then. How old is Lia now?`, `Lia tiene a años, y su tío tiene ${c} años más que ella. En ${d} años él tendrá ${k} veces la edad que ella tendrá entonces. ¿Cuántos años tiene Lia ahora?`, `Solve ${k}(a + ${d}) = a + ${d} + ${c}`),
+      { solution: seq([`${k}(a + ${d}) = a + ${d} + ${c}`, `${k}a + ${k * d} = a + ${d + c}`, `${tm(k - 1, 'a')} + ${k * d} = ${d + c}`, `${tm(k - 1, 'a')} = ${d + c - k * d}`, `a = ${x0}`]), sample: [`${k}(a + ${d}) = a + ${d} + ${c}`, `${k}a + ${d} = a + ${d + c}`], mistake: 'distribute-partial' });
   } }
 ];
 
@@ -902,7 +915,7 @@ T['lin-fractions-decimals'] = [
   } },
   { name: 'gas money', level: 2, topic: 'word', word: true, moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
     const a = pick(r, [0.5, 0.4, 0.25]), f = pick(r, [2, 3, 5]), m = pick(r, [20, 40, 60]), c = Math.round((a * m + f) * 100) / 100;
-    return Object.assign(story('A delivery fee', 'Una tarifa de entrega', `A courier charges $${dec(a)} per mile plus a $${f} fee. Let m be the miles. A delivery cost $${dec(c)}. How many miles was it?`, `Un mensajero cobra $${dec(a)} por milla más una tarifa de $${f}. Sea m las millas. Una entrega costó $${dec(c)}. ¿Cuántas millas fueron?`, `Solve ${dec(a)}m + ${f} = ${dec(c)}`),
+    return Object.assign(story('A delivery fee', 'Una tarifa de entrega', `A courier charges $${cash(a)} per mile plus a $${f} fee. Let m be the miles. A delivery cost $${cash(c)}. How many miles was it?`, `Un mensajero cobra $${cash(a)} por milla más una tarifa de $${f}. Sea m el número de millas. Una entrega costó $${cash(c)}. ¿Cuántas millas fueron?`, `Solve ${dec(a)}m + ${f} = ${dec(c)}`),
       { solution: [`${dec(a)}m + ${f} = ${dec(c)}`, `${dec(a)}m = ${dec(c - f)}`, `m = ${m}`], sample: [`${dec(a)}m + ${f} = ${dec(c)}`, `${dec(a)}m = ${dec(c + f)}`, `m = ${dec((c + f) / a)}`], mistake: 'move-term-sign' });
   } },
   { name: 'two thirds of a trip', level: 3, topic: 'word', word: true, moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
@@ -936,17 +949,17 @@ T['lin-special-cases'] = [
   } },
   { name: 'plans never equal', level: 1, topic: 'word', word: true, moves: ['undo-add-sub', 'classify'], make(r) {
     const a = ri(r, 10, 20), b = ri(r, a + 1, 30), k = ri(r, 3, 9);
-    return Object.assign(story('Two plans, same rate', 'Dos planes, misma tarifa', `Plan A costs $${a} plus $${k} a month and Plan B costs $${b} plus $${k} a month. Let m be the months. When do the plans cost the same?`, `El plan A cuesta $${a} más $${k} al mes y el plan B cuesta $${b} más $${k} al mes. Sea m los meses. ¿Cuándo cuestan lo mismo los planes?`, `Solve ${a} + ${k}m = ${b} + ${k}m`),
+    return Object.assign(story('Two plans, same rate', 'Dos planes, misma tarifa', `Plan A costs $${a} plus $${k} a month and Plan B costs $${b} plus $${k} a month. Let m be the months. When do the plans cost the same?`, `El plan A cuesta $${a} más $${k} al mes y el plan B cuesta $${b} más $${k} al mes. Sea m el número de meses. ¿Cuándo cuestan lo mismo los planes?`, `Solve ${a} + ${k}m = ${b} + ${k}m`),
       { solution: [`${a} + ${k}m = ${b} + ${k}m`, `${a} = ${b}`, 'no solution'], sample: [`${a} + ${k}m = ${b} + ${k}m`, `${a} = ${b}`, `m = ${b - a}`], mistake: 'special-case-mixup' });
   } },
   { name: 'always equal', level: 2, topic: 'word', word: true, moves: ['distribute', 'classify'], make(r) {
     const k = ri(r, 2, 4), b = ri(r, 2, 6);
-    return Object.assign(story('Two ways to pay', 'Dos formas de pagar', `A shop charges ${k}(p + ${b}) dollars for ${k} prints at p dollars each with $${b} handling on each, or ${k}p + ${k * b} dollars. For which p are the two charges equal?`, `Una tienda cobra ${k}(p + ${b}) dólares por ${k} impresiones a p dólares cada una con $${b} de manejo por cada una, o ${k}p + ${k * b} dólares. ¿Para qué p son iguales los dos cobros?`, `Solve ${k}(p + ${b}) = ${k}p + ${k * b}`),
+    return Object.assign(story('Two ways to pay', 'Dos formas de pagar', `A print costs p dollars plus $${b} for handling. Shop A writes the bill for ${k} prints as ${k}(p + ${b}) dollars, and Shop B writes it as ${k}p + ${k * b} dollars. For which p are the two bills equal?`, `Una impresión cuesta p dólares más $${b} de manejo. La tienda A escribe la cuenta de ${k} impresiones como ${k}(p + ${b}) dólares, y la tienda B la escribe como ${k}p + ${k * b} dólares. ¿Para qué p son iguales las dos cuentas?`, `Solve ${k}(p + ${b}) = ${k}p + ${k * b}`),
       { solution: [`${k}(p + ${b}) = ${k}p + ${k * b}`, `${k}p + ${k * b} = ${k}p + ${k * b}`, 'all real numbers'], sample: [`${k}(p + ${b}) = ${k}p + ${k * b}`, `${k}p + ${k * b} = ${k}p + ${k * b}`, 'p = 0'], mistake: 'special-case-mixup' });
   } },
   { name: 'two tanks never meet', level: 3, topic: 'word', word: true, moves: ['undo-add-sub', 'classify'], make(r) {
     const a = ri(r, 10, 30), b = ri(r, a + 5, 60), k = ri(r, 2, 6);
-    return Object.assign(story('Two tanks, same rate', 'Dos tanques, misma velocidad', `Tank A holds ${a} liters and tank B holds ${b} liters. Both gain ${k} liters a minute. Let t be the minutes. When do they hold the same amount?`, `El tanque A tiene ${a} litros y el tanque B tiene ${b} litros. Los dos ganan ${k} litros por minuto. Sea t los minutos. ¿Cuándo tienen la misma cantidad?`, `Solve ${a} + ${k}t = ${b} + ${k}t`),
+    return Object.assign(story('Two tanks, same rate', 'Dos tanques, misma velocidad', `Tank A holds ${a} liters and tank B holds ${b} liters. Both gain ${k} liters a minute. Let t be the minutes. When do they hold the same amount?`, `El tanque A tiene ${a} litros y el tanque B tiene ${b} litros. Los dos ganan ${k} litros por minuto. Sea t el número de minutos. ¿Cuándo tienen la misma cantidad?`, `Solve ${a} + ${k}t = ${b} + ${k}t`),
       { solution: [`${a} + ${k}t = ${b} + ${k}t`, `${a} = ${b}`, 'no solution'], sample: [`${a} + ${k}t = ${b} + ${k}t`, `${a} = ${b}`, 'all real numbers'], mistake: 'special-case-mixup' });
   } }
 ];
@@ -966,7 +979,7 @@ T['lin-justify-steps'] = [
   } },
   { name: 'both sides, properties', level: 3, topic: 'linear', moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
     const c = ri(r, 1, 4), a = ri(r, c + 1, 8), b = ri(r, 1, 9), x0 = ri(r, 2, 8), d = (a - c) * x0 + b, k = a - c;
-    return { text: `Solve ${a}x + ${b} = ${lin(c, d, 'x')}`, solution: [`${tm(k, 'x')} + ${b} = ${d}`, `${tm(k, 'x')} = ${d - b}`, `x = ${x0}`], sample: [`${tm(k, 'x')} + ${b} = ${d}`, `${tm(k, 'x')} = ${d - b}`, `x = ${d - b - k}`], mistake: 'inverse-operation' };
+    return { text: `Solve ${a}x + ${b} = ${lin(c, d, 'x')}`, solution: seq([`${tm(k, 'x')} + ${b} = ${d}`, `${tm(k, 'x')} = ${d - b}`, `x = ${x0}`]), sample: [`${tm(k, 'x')} + ${b} = ${d}`].concat(k === 1 ? [] : [`${tm(k, 'x')} = ${d - b}`], [`x = ${d - b - k}`]), mistake: 'inverse-operation' };
   } },
   { name: 'allowance', level: 1, topic: 'word', word: true, moves: ['undo-mult-div'], make(r) {
     const k = ri(r, 3, 9), w = ri(r, 4, 12);
@@ -975,7 +988,7 @@ T['lin-justify-steps'] = [
   } },
   { name: 'club dues', level: 2, topic: 'word', word: true, moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
     const f = ri(r, 5, 15), k = ri(r, 2, 6), m = ri(r, 3, 10), tot = f + k * m;
-    return Object.assign(story('Club dues', 'Cuotas del club', `A club charges $${f} to join and $${k} per meeting. Let m be the meetings. Pat paid $${tot} in all. Find m, naming the property for each step.`, `Un club cobra $${f} por inscribirse y $${k} por reunión. Sea m las reuniones. Pat pagó $${tot} en total. Halla m y nombra la propiedad de cada paso.`, `Solve ${f} + ${k}m = ${tot}`),
+    return Object.assign(story('Club dues', 'Cuotas del club', `A club charges $${f} to join and $${k} per meeting. Let m be the meetings. Pat paid $${tot} in all. Find m, naming the property for each step.`, `Un club cobra $${f} por inscribirse y $${k} por reunión. Sea m el número de reuniones. Pat pagó $${tot} en total. Halla m y nombra la propiedad de cada paso.`, `Solve ${f} + ${k}m = ${tot}`),
       { solution: [`${f} + ${k}m = ${tot}`, `${k}m = ${tot - f}`, `m = ${m}`], sample: [`${f} + ${k}m = ${tot}`, `${k}m = ${tot}`, `m = ${fr(tot, k)}`], mistake: 'one-side-only' });
   } },
   { name: 'boxes of pears', level: 3, topic: 'word', word: true, moves: ['distribute', 'undo-add-sub', 'undo-mult-div'], make(r) {
@@ -1009,7 +1022,7 @@ T['lin-create-equation'] = [
   } },
   { name: 'temperature drop', level: 2, topic: 'word', word: true, moves: ['write-equation', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const s = ri(r, 40, 70), k = ri(r, 2, 5), h = ri(r, 3, 9), e = s - k * h;
-    return Object.assign(story('A cooling evening', 'Una tarde que se enfría', `At 5 pm it was ${s}°F. The temperature fell ${k}°F each hour. Let h be the hours after 5 pm. When was it ${e}°F?`, `A las 5 pm había ${s} °F. La temperatura bajó ${k} °F cada hora. Sea h las horas después de las 5 pm. ¿Cuándo hubo ${e} °F?`, `Solve ${s} ${M} ${k}h = ${e}`),
+    return Object.assign(story('A cooling evening', 'Una tarde que se enfría', `At 5 pm it was ${s}°F. The temperature fell ${k}°F each hour. Let h be the hours after 5 pm. When was it ${e}°F?`, `A las 5 pm había ${s} °F. La temperatura bajó ${k} °F cada hora. Sea h el número de horas después de las 5 pm. ¿Cuándo hubo ${e} °F?`, `Solve ${s} ${M} ${k}h = ${e}`),
       { solution: [`${s} ${M} ${k}h = ${e}`, `${M}${k}h = ${n(e - s)}`, `h = ${h}`], sample: [`${s} + ${k}h = ${e}`, `${k}h = ${n(e - s)}`, `h = ${fr(e - s, k)}`], mistake: 'setup-wrong-operation' });
   } },
   { name: 'shared cost', level: 3, topic: 'word', word: true, moves: ['write-equation', 'distribute', 'undo-add-sub', 'undo-mult-div'], make(r) {
@@ -1029,12 +1042,12 @@ T['lin-create-equation'] = [
   } },
   { name: 'phone plan', level: 1, topic: 'word', word: true, moves: ['write-equation', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const f = pick(r, [15, 20, 25, 30]), k = pick(r, [5, 8, 10]), g = ri(r, 2, 9), tot = f + k * g;
-    return Object.assign(story('A data plan', 'Un plan de datos', `A phone plan costs $${f} a month plus $${k} for each gigabyte over the limit. Let g be the extra gigabytes. The bill was $${tot}. How many extra gigabytes were used?`, `Un plan de teléfono cuesta $${f} al mes más $${k} por cada gigabyte extra. Sea g los gigabytes extra. La cuenta fue de $${tot}. ¿Cuántos gigabytes extra se usaron?`, `Solve ${f} + ${k}g = ${tot}`),
+    return Object.assign(story('A data plan', 'Un plan de datos', `A phone plan costs $${f} a month plus $${k} for each gigabyte over the limit. Let g be the extra gigabytes. The bill was $${tot}. How many extra gigabytes were used?`, `Un plan de teléfono cuesta $${f} al mes más $${k} por cada gigabyte extra. Sea g el número de gigabytes extra. La cuenta fue de $${tot}. ¿Cuántos gigabytes extra se usaron?`, `Solve ${f} + ${k}g = ${tot}`),
       { solution: [`${f} + ${k}g = ${tot}`, `${k}g = ${tot - f}`, `g = ${g}`], sample: [`${f}g + ${k} = ${tot}`, `${f}g = ${tot - k}`, `g = ${fr(tot - k, f)}`], mistake: 'rate-start-swap' });
   } }
 ];
 
-const INEQ = { '<': { word: 'less than', es: 'menos de' }, '≤': { word: 'at most', es: 'como mucho' }, '>': { word: 'more than', es: 'más de' }, '≥': { word: 'at least', es: 'al menos' } };
+const INEQ = { '<': { word: 'less than', es: 'menos de' }, '≤': { word: 'at most', es: 'como máximo' }, '>': { word: 'more than', es: 'más de' }, '≥': { word: 'at least', es: 'al menos' } };
 const flipOf = { '<': '>', '>': '<', '≤': '≥', '≥': '≤' };
 const openOf = { '<': '≤', '>': '≥', '≤': '<', '≥': '>' };
 T['lin-ineq-two-step'] = [
@@ -1060,12 +1073,12 @@ T['lin-ineq-two-step'] = [
   } },
   { name: 'tickets budget', level: 1, topic: 'word', word: true, moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
     const p = ri(r, 3, 9), f = ri(r, 2, 6), t = ri(r, 3, 9), c = p * t + f;
-    return Object.assign(story('Tickets on a budget', 'Entradas con presupuesto', `Tickets cost $${p} each plus a $${f} fee for the order. Let t be the tickets. Mia can spend at most $${c}. How many tickets can she buy?`, `Las entradas cuestan $${p} cada una más una tarifa de $${f} por pedido. Sea t las entradas. Mia puede gastar como mucho $${c}. ¿Cuántas entradas puede comprar?`, `Solve ${p}t + ${f} ≤ ${c}`),
+    return Object.assign(story('Tickets on a budget', 'Entradas con presupuesto', `Tickets cost $${p} each plus a $${f} fee for the order. Let t be the tickets. Mia can spend at most $${c}. How many tickets can she buy?`, `Las entradas cuestan $${p} cada una más una tarifa de $${f} por pedido. Sea t el número de entradas. Mia puede gastar como máximo $${c}. ¿Cuántas entradas puede comprar?`, `Solve ${p}t + ${f} ≤ ${c}`),
       { solution: [`${p}t + ${f} ≤ ${c}`, `${p}t ≤ ${c - f}`, `t ≤ ${t}`], sample: [`${p}t + ${f} ≤ ${c}`, `${p}t ≤ ${c - f}`, `t < ${t}`], mistake: 'inequality-endpoint' });
   } },
   { name: 'plumber', level: 2, topic: 'word', word: true, moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
     const f = pick(r, [20, 25, 30, 40]), k = pick(r, [10, 15, 20]), h = ri(r, 3, 8), c = f + k * h;
-    return Object.assign(story('A repair bill', 'Una cuenta de reparación', `A plumber charges $${f} plus $${k} an hour. Let h be the hours. For which h is the bill more than $${c}?`, `Un plomero cobra $${f} más $${k} por hora. Sea h las horas. ¿Para qué h la cuenta pasa de $${c}?`, `Solve ${f} + ${k}h > ${c}`),
+    return Object.assign(story('A repair bill', 'Una cuenta de reparación', `A plumber charges $${f} plus $${k} an hour. Let h be the hours. For which h is the bill more than $${c}?`, `Un plomero cobra $${f} más $${k} por hora. Sea h el número de horas. ¿Para qué h la cuenta pasa de $${c}?`, `Solve ${f} + ${k}h > ${c}`),
       { solution: [`${f} + ${k}h > ${c}`, `${k}h > ${c - f}`, `h > ${h}`], sample: [`${f} + ${k}h > ${c}`, `${k}h > ${c + f}`, `h > ${fr(c + f, k)}`], mistake: 'move-term-sign' });
   } },
   { name: 'score needed', level: 3, topic: 'word', word: true, moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
@@ -1098,17 +1111,17 @@ T['lin-ineq-flip'] = [
   } },
   { name: 'tank draining', level: 1, topic: 'word', word: true, moves: ['undo-add-sub', 'flip-inequality'], make(r) {
     const s = pick(r, [60, 80, 90, 120]), k = ri(r, 3, 8), d = ri(r, 4, 10), left = s - k * d; if (left <= 0) return null;
-    return Object.assign(story('A draining tank', 'Un tanque que se vacía', `A tank holds ${s} gallons and loses ${k} gallons a day. Let d be the days. For how many days does it keep at least ${left} gallons?`, `Un tanque tiene ${s} galones y pierde ${k} galones al día. Sea d los días. ¿Durante cuántos días conserva al menos ${left} galones?`, `Solve ${s} ${M} ${k}d ≥ ${left}`),
+    return Object.assign(story('A draining tank', 'Un tanque que se vacía', `A tank holds ${s} gallons and loses ${k} gallons a day. Let d be the days. For how many days does it keep at least ${left} gallons?`, `Un tanque tiene ${s} galones y pierde ${k} galones al día. Sea d el número de días. ¿Durante cuántos días conserva al menos ${left} galones?`, `Solve ${s} ${M} ${k}d ≥ ${left}`),
       { solution: [`${s} ${M} ${k}d ≥ ${left}`, `${M}${k}d ≥ ${n(left - s)}`, `d ≤ ${d}`], sample: [`${s} ${M} ${k}d ≥ ${left}`, `${M}${k}d ≥ ${n(left - s)}`, `d ≥ ${d}`], mistake: 'inequality-flip' });
   } },
   { name: 'gift card', level: 2, topic: 'word', word: true, moves: ['undo-add-sub', 'flip-inequality'], make(r) {
     const s = pick(r, [40, 50, 60]), k = ri(r, 2, 6), c = ri(r, 3, 8), left = s - k * c; if (left <= 0) return null;
-    return Object.assign(story('Coffee on a gift card', 'Café con una tarjeta', `A $${s} gift card buys coffees at $${k} each. Let c be the coffees. For how many coffees does more than $${left} stay on the card?`, `Una tarjeta de regalo de $${s} compra cafés a $${k} cada uno. Sea c los cafés. ¿Para cuántos cafés quedan más de $${left} en la tarjeta?`, `Solve ${s} ${M} ${k}c > ${left}`),
+    return Object.assign(story('Coffee on a gift card', 'Café con una tarjeta', `A $${s} gift card buys coffees at $${k} each. Let c be the coffees. For how many coffees does more than $${left} stay on the card?`, `Una tarjeta de regalo de $${s} compra cafés a $${k} cada uno. Sea c el número de cafés. ¿Para cuántos cafés quedan más de $${left} en la tarjeta?`, `Solve ${s} ${M} ${k}c > ${left}`),
       { solution: [`${s} ${M} ${k}c > ${left}`, `${M}${k}c > ${n(left - s)}`, `c < ${c}`], sample: [`${s} ${M} ${k}c > ${left}`, `${M}${k}c > ${n(left - s)}`, `c > ${c}`], mistake: 'inequality-flip' });
   } },
   { name: 'elevator', level: 3, topic: 'word', word: true, moves: ['undo-add-sub', 'flip-inequality'], make(r) {
     const top = pick(r, [30, 40, 50]), k = ri(r, 2, 4), f = ri(r, 5, 12), under = top - k * f;
-    return Object.assign(story('Going down', 'Bajando', `An elevator starts at floor ${top} and goes down ${k} floors every second. Let s be the seconds. When is it below floor ${under}?`, `Un elevador empieza en el piso ${top} y baja ${k} pisos cada segundo. Sea s los segundos. ¿Cuándo está por debajo del piso ${under}?`, `Solve ${top} ${M} ${k}s < ${under}`),
+    return Object.assign(story('Going down', 'Bajando', `An elevator starts at floor ${top} and goes down ${k} floors every second. Let s be the seconds. When is it below floor ${under}?`, `Un elevador empieza en el piso ${top} y baja ${k} pisos cada segundo. Sea s el número de segundos. ¿Cuándo está por debajo del piso ${under}?`, `Solve ${top} ${M} ${k}s < ${under}`),
       { solution: [`${top} ${M} ${k}s < ${under}`, `${M}${k}s < ${n(under - top)}`, `s > ${f}`], sample: [`${top} ${M} ${k}s < ${under}`, `${M}${k}s < ${n(under - top)}`, `s < ${f}`], mistake: 'inequality-flip' });
   } }
 ];
@@ -1116,32 +1129,32 @@ T['lin-ineq-flip'] = [
 T['lin-ineq-create'] = [
   { name: 'at most tickets', level: 1, topic: 'word', word: true, moves: ['write-equation', 'undo-mult-div'], make(r) {
     const p = ri(r, 3, 9), t = ri(r, 3, 9), c = p * t;
-    return Object.assign(story('How many tickets', 'Cuántas entradas', `Tickets cost $${p} each. Let t be the number of tickets. Sam can spend at most $${c}. Write and solve an inequality for t.`, `Las entradas cuestan $${p} cada una. Sea t el número de entradas. Sam puede gastar como mucho $${c}. Escribe y resuelve una desigualdad para t.`, `Solve ${p}t ≤ ${c}`),
+    return Object.assign(story('How many tickets', 'Cuántas entradas', `Tickets cost $${p} each. Let t be the number of tickets. Sam can spend at most $${c}. Write and solve an inequality for t.`, `Las entradas cuestan $${p} cada una. Sea t el número de entradas. Sam puede gastar como máximo $${c}. Escribe y resuelve una desigualdad para t.`, `Solve ${p}t ≤ ${c}`),
       { solution: [`${p}t ≤ ${c}`, `t ≤ ${t}`], sample: [`${p}t < ${c}`, `t < ${t}`], mistake: 'inequality-words' });
   } },
   { name: 'more than a bill', level: 1, topic: 'word', word: true, moves: ['write-equation', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const f = pick(r, [15, 20, 25, 30]), k = pick(r, [8, 10, 12]), h = ri(r, 3, 8), c = f + k * h;
-    return Object.assign(story('When the bill passes', 'Cuando la cuenta pasa', `A repair costs $${f} plus $${k} an hour. Let h be the hours. For which h is the bill more than $${c}? Write and solve an inequality.`, `Una reparación cuesta $${f} más $${k} por hora. Sea h las horas. ¿Para qué h la cuenta pasa de $${c}? Escribe y resuelve una desigualdad.`, `Solve ${f} + ${k}h > ${c}`),
+    return Object.assign(story('When the bill passes', 'Cuando la cuenta pasa', `A repair costs $${f} plus $${k} an hour. Let h be the hours. For which h is the bill more than $${c}? Write and solve an inequality.`, `Una reparación cuesta $${f} más $${k} por hora. Sea h el número de horas. ¿Para qué h la cuenta pasa de $${c}? Escribe y resuelve una desigualdad.`, `Solve ${f} + ${k}h > ${c}`),
       { solution: [`${f} + ${k}h > ${c}`, `${k}h > ${c - f}`, `h > ${h}`], sample: [`${f} + ${k}h ≥ ${c}`, `${k}h ≥ ${c - f}`, `h ≥ ${h}`], mistake: 'inequality-words' });
   } },
   { name: 'at least savings', level: 2, topic: 'word', word: true, moves: ['write-equation', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const s = ri(r, 10, 40), k = ri(r, 5, 12), w = ri(r, 4, 10), g = s + k * w;
-    return Object.assign(story('Saving for a goal', 'Ahorrar para una meta', `Jo has $${s} and saves $${k} a week. Let w be the weeks. When will she have at least $${g}? Write and solve an inequality.`, `Jo tiene $${s} y ahorra $${k} por semana. Sea w las semanas. ¿Cuándo tendrá al menos $${g}? Escribe y resuelve una desigualdad.`, `Solve ${s} + ${k}w ≥ ${g}`),
+    return Object.assign(story('Saving for a goal', 'Ahorrar para una meta', `Jo has $${s} and saves $${k} a week. Let w be the weeks. When will she have at least $${g}? Write and solve an inequality.`, `Jo tiene $${s} y ahorra $${k} por semana. Sea w el número de semanas. ¿Cuándo tendrá al menos $${g}? Escribe y resuelve una desigualdad.`, `Solve ${s} + ${k}w ≥ ${g}`),
       { solution: [`${s} + ${k}w ≥ ${g}`, `${k}w ≥ ${g - s}`, `w ≥ ${w}`], sample: [`${k} + ${s}w ≥ ${g}`, `${s}w ≥ ${g - k}`], mistake: 'rate-start-swap' });
   } },
   { name: 'under a weight limit', level: 2, topic: 'word', word: true, moves: ['write-equation', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const base = pick(r, [20, 30, 40]), k = ri(r, 5, 15), b = ri(r, 3, 9), limit = base + k * b;
-    return Object.assign(story('An elevator limit', 'El límite de un elevador', `An elevator carries a ${base}-kilogram cart plus boxes of ${k} kilograms each. Let b be the boxes. The total must stay at most ${limit} kilograms. Write and solve an inequality for b.`, `Un elevador lleva un carrito de ${base} kilogramos más cajas de ${k} kilogramos cada una. Sea b las cajas. El total debe quedar como mucho en ${limit} kilogramos. Escribe y resuelve una desigualdad para b.`, `Solve ${base} + ${k}b ≤ ${limit}`),
+    return Object.assign(story('An elevator limit', 'El límite de un elevador', `An elevator carries a ${base}-kilogram cart plus boxes of ${k} kilograms each. Let b be the boxes. The total must stay at most ${limit} kilograms. Write and solve an inequality for b.`, `Un elevador lleva un carrito de ${base} kilogramos más cajas de ${k} kilogramos cada una. Sea b el número de cajas. El total debe quedar como máximo en ${limit} kilogramos. Escribe y resuelve una desigualdad para b.`, `Solve ${base} + ${k}b ≤ ${limit}`),
       { solution: [`${base} + ${k}b ≤ ${limit}`, `${k}b ≤ ${limit - base}`, `b ≤ ${b}`], sample: [`${base} + ${k}b ≤ ${limit}`, `${k}b ≤ ${limit + base}`], mistake: 'move-term-sign' });
   } },
   { name: 'fewer than', level: 2, topic: 'word', word: true, moves: ['write-equation', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const f = ri(r, 2, 5), k = ri(r, 2, 4), c = ri(r, 10, 30); const t = (c - f) / k; if (t !== Math.round(t) || t < 2) return null;
-    return Object.assign(story('A short ride', 'Un viaje corto', `A ride costs $${f} plus $${k} a mile. Let m be the miles. For which m does the ride cost less than $${c}? Write and solve an inequality.`, `Un viaje cuesta $${f} más $${k} por milla. Sea m las millas. ¿Para qué m el viaje cuesta menos de $${c}? Escribe y resuelve una desigualdad.`, `Solve ${f} + ${k}m < ${c}`),
+    return Object.assign(story('A short ride', 'Un viaje corto', `A ride costs $${f} plus $${k} a mile. Let m be the miles. For which m does the ride cost less than $${c}? Write and solve an inequality.`, `Un viaje cuesta $${f} más $${k} por milla. Sea m el número de millas. ¿Para qué m el viaje cuesta menos de $${c}? Escribe y resuelve una desigualdad.`, `Solve ${f} + ${k}m < ${c}`),
       { solution: [`${f} + ${k}m < ${c}`, `${k}m < ${c - f}`, `m < ${t}`], sample: [`${f} + ${k}m ≤ ${c}`, `${k}m ≤ ${c - f}`, `m ≤ ${t}`], mistake: 'inequality-words' });
   } },
   { name: 'draining, at least', level: 3, topic: 'word', word: true, moves: ['write-equation', 'undo-add-sub', 'flip-inequality'], make(r) {
     const s = pick(r, [60, 80, 100]), k = ri(r, 3, 8), d = ri(r, 4, 10), left = s - k * d; if (left <= 0) return null;
-    return Object.assign(story('A pool draining', 'Una alberca que se vacía', `A pool holds ${s} gallons and loses ${k} gallons a day. Let d be the days. For which d does it still hold at least ${left} gallons? Write and solve an inequality.`, `Una alberca tiene ${s} galones y pierde ${k} galones al día. Sea d los días. ¿Para qué d todavía tiene al menos ${left} galones? Escribe y resuelve una desigualdad.`, `Solve ${s} ${M} ${k}d ≥ ${left}`),
+    return Object.assign(story('A pool draining', 'Una piscina que se vacía', `A pool holds ${s} gallons and loses ${k} gallons a day. Let d be the days. For which d does it still hold at least ${left} gallons? Write and solve an inequality.`, `Una piscina tiene ${s} galones y pierde ${k} galones al día. Sea d el número de días. ¿Para qué d todavía tiene al menos ${left} galones? Escribe y resuelve una desigualdad.`, `Solve ${s} ${M} ${k}d ≥ ${left}`),
       { solution: [`${s} ${M} ${k}d ≥ ${left}`, `${M}${k}d ≥ ${n(left - s)}`, `d ≤ ${d}`], sample: [`${s} + ${k}d ≥ ${left}`], mistake: 'setup-wrong-operation' });
   } },
   { name: 'average needed', level: 3, topic: 'word', word: true, moves: ['write-equation', 'undo-mult-div', 'undo-add-sub'], make(r) {
@@ -1151,7 +1164,7 @@ T['lin-ineq-create'] = [
   } },
   { name: 'phone minutes', level: 3, topic: 'word', word: true, moves: ['write-equation', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const f = pick(r, [10, 15, 20]), k = pick(r, [0.5, 0.25, 0.2]), budget = pick(r, [20, 30, 40]); const m = (budget - f) / k; if (m !== Math.round(m)) return null;
-    return Object.assign(story('Minutes on a budget', 'Minutos con presupuesto', `A phone plan costs $${f} plus $${dec(k)} a minute. Let m be the minutes. Keep the bill at most $${budget}. Write and solve an inequality for m.`, `Un plan de teléfono cuesta $${f} más $${dec(k)} por minuto. Sea m los minutos. Mantén la cuenta como mucho en $${budget}. Escribe y resuelve una desigualdad para m.`, `Solve ${f} + ${dec(k)}m ≤ ${budget}`),
+    return Object.assign(story('Minutes on a budget', 'Minutos con presupuesto', `A phone plan costs $${f} plus $${cash(k)} a minute. Let m be the minutes. Keep the bill at most $${budget}. Write and solve an inequality for m.`, `Un plan de teléfono cuesta $${f} más $${cash(k)} por minuto. Sea m el número de minutos. Mantén la cuenta como máximo en $${budget}. Escribe y resuelve una desigualdad para m.`, `Solve ${f} + ${dec(k)}m ≤ ${budget}`),
       { solution: [`${f} + ${dec(k)}m ≤ ${budget}`, `${dec(k)}m ≤ ${budget - f}`, `m ≤ ${m}`], sample: [`${f} + ${dec(k)}m ≤ ${budget}`, `${dec(k)}m ≤ ${budget - f}`, `m ≤ ${dec((budget - f) * k)}`], mistake: 'inverse-operation' });
   } }
 ];
@@ -1159,27 +1172,27 @@ T['lin-ineq-create'] = [
 T['lin-interpret-solution'] = [
   { name: 'weeks saved', level: 1, topic: 'word', word: true, moves: ['undo-mult-div'], make(r) {
     const k = ri(r, 4, 12), w = ri(r, 4, 10);
-    return Object.assign(story('Weeks of saving', 'Semanas de ahorro', `Sam saves $${k} a week. Let w be the weeks. After how many weeks does he have $${k * w}? Say what your answer means in the story.`, `Sam ahorra $${k} por semana. Sea w las semanas. ¿Después de cuántas semanas tiene $${k * w}? Di qué significa tu respuesta en la historia.`, `Solve ${k}w = ${k * w}`),
+    return Object.assign(story('Weeks of saving', 'Semanas de ahorro', `Sam saves $${k} a week. Let w be the weeks. After how many weeks does he have $${k * w}? Say what your answer means in the story.`, `Sam ahorra $${k} por semana. Sea w el número de semanas. ¿Después de cuántas semanas tiene $${k * w}? Di qué significa tu respuesta en la historia.`, `Solve ${k}w = ${k * w}`),
       { solution: [`${k}w = ${k * w}`, `w = ${w}`], sample: [`${k}w = ${k * w}`, `w = ${k * w - k}`], mistake: 'inverse-operation' });
   } },
   { name: 'miles for the money', level: 2, topic: 'word', word: true, moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
     const f = pick(r, [10, 12, 15]), k = pick(r, [2, 2.5, 3]), m = ri(r, 4, 12), tot = f + k * m;
-    return Object.assign(story('Miles for the money', 'Millas por el dinero', `A taxi costs $${f} plus $${dec(k)} a mile. Let m be the miles. How many miles does $${dec(tot)} buy? Say what the answer means (a distance, not dollars).`, `Un taxi cuesta $${f} más $${dec(k)} por milla. Sea m las millas. ¿Cuántas millas compran $${dec(tot)}? Di qué significa la respuesta (una distancia, no dólares).`, `Solve ${f} + ${dec(k)}m = ${dec(tot)}`),
+    return Object.assign(story('Miles for the money', 'Millas por el dinero', `A taxi costs $${f} plus $${cash(k)} a mile. Let m be the miles. How many miles does $${cash(tot)} buy? Say what the answer means (a distance, not dollars).`, `Un taxi cuesta $${f} más $${cash(k)} por milla. Sea m el número de millas. ¿Cuántas millas compran $${cash(tot)}? Di qué significa la respuesta (una distancia, no dólares).`, `Solve ${f} + ${dec(k)}m = ${dec(tot)}`),
       { solution: [`${f} + ${dec(k)}m = ${dec(tot)}`, `${dec(k)}m = ${dec(tot - f)}`, `m = ${m}`], sample: [`${f} + ${dec(k)}m = ${dec(tot)}`, `${dec(k)}m = ${dec(tot + f)}`], mistake: 'move-term-sign' });
   } },
   { name: 'hours of battery', level: 2, topic: 'word', word: true, also: ['lin-ineq-flip'], moves: ['undo-add-sub', 'flip-inequality'], make(r) {
     const s = pick(r, [90, 120, 150]), k = pick(r, [10, 15, 20]), h = ri(r, 3, 6), left = s - k * h; if (left <= 0) return null;
-    return Object.assign(story('Battery that lasts', 'Batería que dura', `A phone has ${s} minutes of battery and uses ${k} a hour. Let h be the hours. For how long does it keep at least ${left} minutes? Say what the answer means: hours can't be negative.`, `Un teléfono tiene ${s} minutos de batería y gasta ${k} por hora. Sea h las horas. ¿Durante cuánto tiempo conserva al menos ${left} minutos? Di qué significa la respuesta: las horas no pueden ser negativas.`, `Solve ${s} ${M} ${k}h ≥ ${left}`),
+    return Object.assign(story('Battery that lasts', 'Batería que dura', `A phone has ${s} minutes of battery and uses ${k} minutes of it each hour. Let h be the hours. For how long does it keep at least ${left} minutes? Say what the answer means: hours can't be negative.`, `Un teléfono tiene ${s} minutos de batería y gasta ${k} minutos de batería por hora. Sea h el número de horas. ¿Durante cuánto tiempo conserva al menos ${left} minutos? Di qué significa la respuesta: las horas no pueden ser negativas.`, `Solve ${s} ${M} ${k}h ≥ ${left}`),
       { solution: [`${s} ${M} ${k}h ≥ ${left}`, `${M}${k}h ≥ ${n(left - s)}`, `h ≤ ${h}`], sample: [`${s} ${M} ${k}h ≥ ${left}`, `${M}${k}h ≥ ${n(left - s)}`, `h ≥ ${h}`], mistake: 'inequality-flip' });
   } },
   { name: 'people on a trip', level: 1, topic: 'word', word: true, moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
     const bus = pick(r, [100, 150, 200]), p = ri(r, 8, 15), k = ri(r, 10, 30), tot = bus + p * k;
-    return Object.assign(story('A field trip', 'Una excursión', `A field trip costs $${bus} for the bus plus $${p} per student, and this trip cost $${tot}. Let s be the students. How many went, and what does s count?`, `Una excursión cuesta $${bus} por el autobús más $${p} por estudiante, y esta excursión costó $${tot}. Sea s los estudiantes. ¿Cuántos fueron, y qué cuenta s?`, `Solve ${bus} + ${p}s = ${tot}`),
+    return Object.assign(story('A field trip', 'Una excursión', `A field trip costs $${bus} for the bus plus $${p} per student, and this trip cost $${tot}. Let s be the students. How many went, and what does s count?`, `Una excursión cuesta $${bus} por el autobús más $${p} por estudiante, y esta excursión costó $${tot}. Sea s el número de estudiantes. ¿Cuántos fueron, y qué cuenta s?`, `Solve ${bus} + ${p}s = ${tot}`),
       { solution: [`${bus} + ${p}s = ${tot}`, `${p}s = ${tot - bus}`, `s = ${k}`], sample: [`${bus} + ${p}s = ${tot}`, `${p}s = ${tot - bus}`, `s = ${tot - bus - p}`], mistake: 'inverse-operation' });
   } },
   { name: 'temperature time', level: 3, topic: 'word', word: true, moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
     const s = ri(r, 10, 30), k = ri(r, 2, 5), h = ri(r, 3, 9), e = s - k * h;
-    return Object.assign(story('Below zero', 'Bajo cero', `At noon it was ${s}°F and the temperature fell ${k}°F an hour. Let h be the hours after noon. When was it ${n(e)}°F? Say what h means as a time of day.`, `Al mediodía había ${s} °F y la temperatura bajó ${k} °F por hora. Sea h las horas después del mediodía. ¿Cuándo hubo ${n(e)} °F? Di qué significa h como hora del día.`, `Solve ${s} ${M} ${k}h = ${n(e)}`),
+    return Object.assign(story('Below zero', 'Bajo cero', `At noon it was ${s}°F and the temperature fell ${k}°F an hour. Let h be the hours after noon. When was it ${n(e)}°F? Say what h means as a time of day.`, `Al mediodía había ${s} °F y la temperatura bajó ${k} °F por hora. Sea h el número de horas después del mediodía. ¿Cuándo hubo ${n(e)} °F? Di qué significa h como hora del día.`, `Solve ${s} ${M} ${k}h = ${n(e)}`),
       { solution: [`${s} ${M} ${k}h = ${n(e)}`, `${M}${k}h = ${n(e - s)}`, `h = ${h}`], sample: [`${s} ${M} ${k}h = ${n(e)}`, `${M}${k}h = ${n(e - s)}`, `h = ${n(-h)}`], mistake: 'sign-slip' });
   } },
   { name: 'rows of chairs', level: 3, topic: 'word', word: true, also: ['lin-distribute'], moves: ['distribute', 'undo-add-sub', 'undo-mult-div'], make(r) {
@@ -1189,12 +1202,12 @@ T['lin-interpret-solution'] = [
   } },
   { name: 'pages left', level: 2, topic: 'word', word: true, moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
     const total = pick(r, [180, 240, 300]), k = pick(r, [15, 20, 30]), d = ri(r, 3, 8), left = total - k * d;
-    return Object.assign(story('Pages left to read', 'Páginas por leer', `A book has ${total} pages and Mia reads ${k} a day. Let d be the days. After how many days are ${left} pages left, and what does d count?`, `Un libro tiene ${total} páginas y Mia lee ${k} al día. Sea d los días. ¿Después de cuántos días quedan ${left} páginas, y qué cuenta d?`, `Solve ${total} ${M} ${k}d = ${left}`),
+    return Object.assign(story('Pages left to read', 'Páginas por leer', `A book has ${total} pages and Mia reads ${k} a day. Let d be the days. After how many days are ${left} pages left, and what does d count?`, `Un libro tiene ${total} páginas y Mia lee ${k} al día. Sea d el número de días. ¿Después de cuántos días quedan ${left} páginas, y qué cuenta d?`, `Solve ${total} ${M} ${k}d = ${left}`),
       { solution: [`${total} ${M} ${k}d = ${left}`, `${M}${k}d = ${n(left - total)}`, `d = ${d}`], sample: [`${total} ${M} ${k}d = ${left}`, `${M}${k}d = ${n(left + total)}`], mistake: 'move-term-sign' });
   } },
   { name: 'equal plans', level: 3, topic: 'word', word: true, moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
     const f = pick(r, [12, 18, 24, 36]), a = ri(r, 2, 5), b = a + pick(r, [2, 3, 4, 6]); if (f % (b - a)) return null; const m = f / (b - a);
-    return Object.assign(story('Same cost, which month', 'Mismo costo, qué mes', `Plan A costs $${f} plus $${a} a month and Plan B costs $${b} a month. Let m be the months. When do they cost the same? Say what the answer means for a person choosing a plan.`, `El plan A cuesta $${f} más $${a} al mes y el plan B cuesta $${b} al mes. Sea m los meses. ¿Cuándo cuestan lo mismo? Di qué significa la respuesta para alguien que elige un plan.`, `Solve ${f} + ${a}m = ${b}m`),
+    return Object.assign(story('Same cost, which month', 'Mismo costo, qué mes', `Plan A costs $${f} plus $${a} a month and Plan B costs $${b} a month. Let m be the months. When do they cost the same? Say what the answer means for a person choosing a plan.`, `El plan A cuesta $${f} más $${a} al mes y el plan B cuesta $${b} al mes. Sea m el número de meses. ¿Cuándo cuestan lo mismo? Di qué significa la respuesta para alguien que elige un plan.`, `Solve ${f} + ${a}m = ${b}m`),
       { solution: [`${f} + ${a}m = ${b}m`, `${f} = ${b - a}m`, `m = ${m}`], sample: [`${f} + ${a}m = ${b}m`, `${f} = ${b + a}m`], mistake: 'move-term-sign' });
   } }
 ];
@@ -1214,24 +1227,24 @@ T['lin-ineq-compound'] = [
   } },
   { name: 'guests', level: 1, topic: 'word', word: true, moves: ['undo-add-sub'], make(r) {
     const s = ri(r, 2, 6), lo = pick(r, [20, 25, 30]), hi = pick(r, [50, 60, 80]);
-    return Object.assign(story('Guests and staff', 'Invitados y personal', `A room holds more than ${lo} and at most ${hi} people. ${s} staff are there with g guests. What do we know about g?`, `En un salón caben más de ${lo} y como mucho ${hi} personas. Hay ${s} miembros del personal con g invitados. ¿Qué sabemos de g?`, `Solve ${lo} < g + ${s} ≤ ${hi}`),
+    return Object.assign(story('Guests and staff', 'Invitados y personal', `A room holds more than ${lo} and at most ${hi} people. ${s} staff are there with g guests. What do we know about g?`, `En un salón caben más de ${lo} y como máximo ${hi} personas. Hay ${s} miembros del personal con g invitados. ¿Qué sabemos de g?`, `Solve ${lo} < g + ${s} ≤ ${hi}`),
       { solution: [`${lo} < g + ${s} ≤ ${hi}`, `${lo - s} < g ≤ ${hi - s}`], sample: [`${lo} < g + ${s} ≤ ${hi}`, `${lo - s} < g ≤ ${hi}`], mistake: 'one-side-only' });
   } },
   { name: 'pool temperature', level: 2, topic: 'word', word: true, moves: ['undo-add-sub', 'undo-mult-div'], make(r) {
     const k = ri(r, 2, 3), b = ri(r, 1, 5), lo = ri(r, 1, 4), hi = ri(r, lo + 2, 8);
-    return Object.assign(story('Hours of heating', 'Horas de calentamiento', `A heater raises a pool's temperature by ${k} degrees an hour after a first jump of ${b} degrees. Let h be the hours. The total rise must be more than ${k * lo + b} and at most ${k * hi + b} degrees. What do we know about h?`, `Un calentador sube la temperatura de una alberca ${k} grados por hora después de un primer salto de ${b} grados. Sea h las horas. La subida total debe ser más de ${k * lo + b} y como mucho ${k * hi + b} grados. ¿Qué sabemos de h?`, `Solve ${k * lo + b} < ${k}h + ${b} ≤ ${k * hi + b}`),
+    return Object.assign(story('Hours of heating', 'Horas de calentamiento', `A heater warms a pool ${b} degrees as soon as it starts, then ${k} degrees each hour. Let h be the hours. The total rise must be more than ${k * lo + b} and at most ${k * hi + b} degrees. What do we know about h?`, `Un calentador calienta una piscina ${b} grados en cuanto empieza, y luego ${k} grados cada hora. Sea h el número de horas. La subida total debe ser más de ${k * lo + b} y como máximo ${k * hi + b} grados. ¿Qué sabemos de h?`, `Solve ${k * lo + b} < ${k}h + ${b} ≤ ${k * hi + b}`),
       { solution: [`${k * lo + b} < ${k}h + ${b} ≤ ${k * hi + b}`, `${k * lo} < ${k}h ≤ ${k * hi}`, `${lo} < h ≤ ${hi}`], sample: [`${k * lo + b} < ${k}h + ${b} ≤ ${k * hi + b}`, `${k * lo} < ${k}h ≤ ${k * hi}`, `${lo} ≤ h ≤ ${hi}`], mistake: 'inequality-endpoint' });
   } },
   { name: 'cooling', level: 3, topic: 'word', word: true, moves: ['undo-add-sub', 'flip-inequality', 'rewrite-form'], make(r) {
     const s = pick(r, [60, 70, 80]), k = ri(r, 2, 4), lo = ri(r, 2, 4), hi = ri(r, lo + 2, 8); const L = s - k * hi, H = s - k * lo;
-    return Object.assign(story('A cooling drink', 'Una bebida que se enfría', `A drink starts at ${s}°F and cools ${k}°F a minute. Let m be the minutes. When is it at least ${L}°F and less than ${H}°F?`, `Una bebida empieza a ${s} °F y se enfría ${k} °F por minuto. Sea m los minutos. ¿Cuándo está al menos a ${L} °F y a menos de ${H} °F?`, `Solve ${L} ≤ ${s} ${M} ${k}m < ${H}`),
+    return Object.assign(story('A cooling drink', 'Una bebida que se enfría', `A drink starts at ${s}°F and cools ${k}°F a minute. Let m be the minutes. When is it at least ${L}°F and less than ${H}°F?`, `Una bebida empieza a ${s} °F y se enfría ${k} °F por minuto. Sea m el número de minutos. ¿Cuándo está al menos a ${L} °F y a menos de ${H} °F?`, `Solve ${L} ≤ ${s} ${M} ${k}m < ${H}`),
       { solution: [`${L} ≤ ${s} ${M} ${k}m < ${H}`, `${n(L - s)} ≤ ${M}${k}m < ${n(H - s)}`, `${hi} ≥ m > ${lo}`, `${lo} < m ≤ ${hi}`], sample: [`${L} ≤ ${s} ${M} ${k}m < ${H}`, `${n(L - s)} ≤ ${M}${k}m < ${n(H - s)}`, `${n(-hi)} ≤ m < ${n(-lo)}`], mistake: 'inequality-flip' });
   } }
 ];
 
 module.exports = T;
 module.exports.dropped = dropped;
-module.exports.helpers = { M, n, ri, pick, nz, gcd, fr, tm, lin, linR, eq, dec, story, SUP, plural };
+module.exports.helpers = { M, n, ri, pick, nz, gcd, fr, tm, lin, linR, eq, dec, cash, story, SUP, plural, seq, aAn };
 // part 2 (the other units): scripts/content-templates-part2*.js reuse the helpers above, so they load after the exports
 [require('./content-templates-part2.js'), require('./content-templates-part2-quad.js'), require('./content-templates-part2-rest.js'),
   require('./content-templates-part3-ext2.js'),

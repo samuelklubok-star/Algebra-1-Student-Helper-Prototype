@@ -3,7 +3,8 @@
  *
  * The words live in data/glossary.json (on the page as window.StepCheckGlossaryData): each term has an id, the word in
  * English and Spanish with the other forms that should match (plurals, "y-intercept" / "y intercept", Spanish gender
- * and plural forms; accents and capitals never matter), a one-sentence meaning and a tiny example in each language.
+ * and plural forms; accents and capitals never matter, except for a word marked "exact" in a language: there an
+ * accent must be written as in the file, so the verb "termino" / "terminó" is not the term "término"), a one-sentence meaning and a tiny example in each language.
  * This module finds the words in one block of text and hands back plain data; the page draws the buttons.
  *
  *   mark(text, lang, opts)   one block of text (a problem line, a story, a hint, a skill description) as an ordered
@@ -82,6 +83,18 @@
     }
     return out;
   }
+  // lower case only, accents kept (the other characters of ACCENTS still read as the plain ones): for a word marked
+  // "exact" in its language, so "termino" / "terminó" (to finish) never open "término" (term)
+  function lowerKeep(s) {
+    var out = '', i, ch, lo;
+    s = String(s == null ? '' : s);
+    for (i = 0; i < s.length; i++) {
+      ch = s.charAt(i); lo = ch.toLowerCase();
+      if (lo.length !== 1) lo = ch;
+      out += Object.prototype.hasOwnProperty.call(ACCENTS, lo) && !/[a-z]/.test(ACCENTS[lo]) ? ACCENTS[lo] : lo;
+    }
+    return out;
+  }
   function isWord(ch) {
     if (!ch) return false;
     if (/[a-z0-9_]/.test(ch)) return true;
@@ -123,16 +136,17 @@
   // ---------------------------------------------------------------- the compiled word lists, one per language
   function foldList(list) { var out = [], i; for (i = 0; i < (list || []).length; i++) out.push(fold(list[i])); return out; }
   function compile(terms, lang) {
-    var forms = [], seen = {}, i, j, t, L, all, f;
+    var forms = [], seen = {}, i, j, t, L, all, f, k;
     for (i = 0; i < terms.length; i++) {
       t = terms[i]; L = t[lang];
       if (!L || !L.word) continue;
       all = [L.word].concat(L.forms || []);
       for (j = 0; j < all.length; j++) {
         f = fold(all[j]).replace(/\s+/g, ' ').replace(/^ | $/g, '');
-        if (!f || seen[t.id + '|' + f]) continue;
-        seen[t.id + '|' + f] = true;
-        forms.push({ id: t.id, form: f, when: t.when || null, basic: !!t.basic, order: i,
+        k = lowerKeep(all[j]).replace(/\s+/g, ' ').replace(/^ | $/g, '');
+        if (!f || seen[t.id + '|' + k]) continue;
+        seen[t.id + '|' + k] = true;
+        forms.push({ id: t.id, form: f, exact: L.exact && k !== f ? k : null, when: t.when || null, basic: !!t.basic, order: i,
           near: L.near ? { before: foldList(L.near.before), after: foldList(L.near.after) } : null,
           avoid: L.avoid ? { before: foldList(L.avoid.before), after: foldList(L.avoid.after) } : null,
           needs: L.needs ? foldList(L.needs) : null });
@@ -194,7 +208,7 @@
       at = f.indexOf(F.form);
       while (at >= 0) {
         end = at + F.form.length;
-        if (boundaryOk(f, at, end) && !overlaps(taken, at, end)) {
+        if (boundaryOk(f, at, end) && !overlaps(taken, at, end) && (!F.exact || lowerKeep(text.slice(at, end)) === F.exact)) {
           // the place is taken whether or not the words around it fit: a shorter term inside it is never marked
           taken.push([at, end]);
           if (contextOk(F, f, at, end)) out.push({ start: at, end: end, term: F.id, text: text.slice(at, end), basic: F.basic });

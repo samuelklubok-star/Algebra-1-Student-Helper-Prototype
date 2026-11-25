@@ -146,24 +146,24 @@ T['expr-interpret-context'] = [
 const FUNCS = [
   { f: 'h', v: 't', en: 'h(t) is the height in feet of a kite after t seconds.', es: 'h(t) es la altura en pies de una cometa después de t segundos.',
     say: (x, y) => ({ en: `after ${x} seconds, the kite is ${y} feet high`, es: `después de ${x} segundos, la cometa está a ${y} pies de altura` }),
-    rate: (x, y) => ({ en: `the kite rises ${y} feet every ${x} seconds`, es: `la cometa sube ${y} pies cada ${x} segundos` }),
-    sum: (x, y) => ({ en: `the kite is ${x + y} feet high after a while`, es: `la cometa está a ${x + y} pies de altura después de un rato` }) },
+    rate: (x, y) => ({ en: `the kite rises ${y} feet ${x === 1 ? 'every second' : `every ${x} seconds`}`, es: `la cometa sube ${y} pies ${x === 1 ? 'cada segundo' : `cada ${x} segundos`}` }),
+    sum: (x, y) => ({ en: `after ${x + y} seconds, the kite is ${y} feet high`, es: `después de ${x + y} segundos, la cometa está a ${y} pies de altura` }) },
   { f: 'm', v: 't', en: 'm(t) is the miles a car has gone after t hours.', es: 'm(t) son las millas que un carro ha recorrido después de t horas.',
     say: (x, y) => ({ en: `after ${x} hours, the car has gone ${y} miles`, es: `después de ${x} horas, el carro ha recorrido ${y} millas` }),
-    rate: (x, y) => ({ en: `the car goes ${y} miles every ${x} hours`, es: `el carro recorre ${y} millas cada ${x} horas` }),
-    sum: (x, y) => ({ en: `the car has gone ${x + y} miles after a while`, es: `el carro ha recorrido ${x + y} millas después de un rato` }) },
+    rate: (x, y) => ({ en: `the car goes ${y} miles ${x === 1 ? 'every hour' : `every ${x} hours`}`, es: `el carro recorre ${y} millas ${x === 1 ? 'cada hora' : `cada ${x} horas`}` }),
+    sum: (x, y) => ({ en: `after ${x + y} hours, the car has gone ${y} miles`, es: `después de ${x + y} horas, el carro ha recorrido ${y} millas` }) },
   { f: 'w', v: 'n', en: 'w(n) is the gallons of water in a tub after n minutes.', es: 'w(n) son los galones de agua en una tina después de n minutos.',
     say: (x, y) => ({ en: `after ${x} minutes, the tub holds ${y} gallons`, es: `después de ${x} minutos, la tina tiene ${y} galones` }),
-    rate: (x, y) => ({ en: `the tub fills ${y} gallons every ${x} minutes`, es: `la tina se llena ${y} galones cada ${x} minutos` }),
-    sum: (x, y) => ({ en: `the tub holds ${x + y} gallons after a while`, es: `la tina tiene ${x + y} galones después de un rato` }) },
+    rate: (x, y) => ({ en: `the tub fills ${y} gallons ${x === 1 ? 'every minute' : `every ${x} minutes`}`, es: `la tina se llena ${y} galones ${x === 1 ? 'cada minuto' : `cada ${x} minutos`}` }),
+    sum: (x, y) => ({ en: `after ${x + y} minutes, the tub holds ${y} gallons`, es: `después de ${x + y} minutos, la tina tiene ${y} galones` }) },
   { f: 's', v: 'x', en: 's(x) is the dollars Omar has saved after x weeks.', es: 's(x) son los dólares que Omar ha ahorrado después de x semanas.',
     say: (x, y) => ({ en: `after ${x} weeks, Omar has saved ${y} dollars`, es: `después de ${x} semanas, Omar ha ahorrado ${y} dólares` }),
-    rate: (x, y) => ({ en: `Omar saves ${y} dollars every ${x} weeks`, es: `Omar ahorra ${y} dólares cada ${x} semanas` }),
-    sum: (x, y) => ({ en: `Omar has saved ${x + y} dollars after a while`, es: `Omar ha ahorrado ${x + y} dólares después de un rato` }) },
+    rate: (x, y) => ({ en: `Omar saves ${y} dollars ${x === 1 ? 'every week' : `every ${x} weeks`}`, es: `Omar ahorra ${y} dólares ${x === 1 ? 'cada semana' : `cada ${x} semanas`}` }),
+    sum: (x, y) => ({ en: `after ${x + y} weeks, Omar has saved ${y} dollars`, es: `después de ${x + y} semanas, Omar ha ahorrado ${y} dólares` }) },
   { f: 'p', v: 'n', en: 'p(n) is the pages Lin has read after n days.', es: 'p(n) son las páginas que Lin ha leído después de n días.',
     say: (x, y) => ({ en: `after ${x} days, Lin has read ${y} pages`, es: `después de ${x} días, Lin ha leído ${y} páginas` }),
-    rate: (x, y) => ({ en: `Lin reads ${y} pages every ${x} days`, es: `Lin lee ${y} páginas cada ${x} días` }),
-    sum: (x, y) => ({ en: `Lin has read ${x + y} pages after a while`, es: `Lin ha leído ${x + y} páginas después de un rato` }) }
+    rate: (x, y) => ({ en: `Lin reads ${y} pages ${x === 1 ? 'every day' : `every ${x} days`}`, es: `Lin lee ${y} páginas ${x === 1 ? 'cada día' : `cada ${x} días`}` }),
+    sum: (x, y) => ({ en: `after ${x + y} days, Lin has read ${y} pages`, es: `después de ${x + y} días, Lin ha leído ${y} páginas` }) }
 ];
 function notationMeaning(r, skill, lowX) {
   const c = pick(r, FUNCS), x = lowX ? ri(r, 2, 9) : ri(r, 10, 40), y = ri(r, 12, 95);
@@ -195,7 +195,7 @@ T['func-interpret-notation'] = [
   { name: 'a fish tank (story)', level: 1, topic: 'word', word: true, moves: ['interpret'], make(r) {
     const x = ri(r, 2, 8), y = ri(r, 20, 60);
     return mcStory(r, 'A fish tank', 'Una pecera', `Ava fills a fish tank with a hose. Let g(t) be the gallons in the tank after t minutes. She finds that g(${x}) = ${y}. What does that mean?`,
-      `Ava llena una pecera con una manguera. Sea g(t) los galones de la pecera después de t minutos. Ella ve que g(${x}) = ${y}. ¿Qué significa eso?`,
+      `Ava llena una pecera con una manguera. Sea g(t) el número de galones de la pecera después de t minutos. Ella ve que g(${x}) = ${y}. ¿Qué significa eso?`,
       { skill: 'func-interpret-notation', en: `What does g(${x}) = ${y} mean?`, es: `¿Qué significa g(${x}) = ${y}?`,
         key: { en: `after ${x} minutes, the tank holds ${y} gallons`, es: `después de ${x} minutos, la pecera tiene ${y} galones` },
         wrong: [{ en: `after ${y} minutes, the tank holds ${x} gallons`, es: `después de ${y} minutos, la pecera tiene ${x} galones`, tag: 'input-output-swap' }, { en: `the tank fills ${y} gallons every ${x} minutes`, es: `la pecera se llena ${y} galones cada ${x} minutos` }, { en: `the tank holds ${x + y} gallons after a while`, es: `la pecera tiene ${x + y} galones después de un rato` }],
@@ -206,7 +206,7 @@ T['func-interpret-notation'] = [
   { name: 'a bike trip (story)', level: 2, topic: 'word', word: true, moves: ['interpret'], make(r) {
     const x = ri(r, 2, 6), y = ri(r, 3, 9) * x;
     return mcStory(r, 'A bike trip', 'Un paseo en bicicleta', `Sam rides a bike on a trail. Let m(t) be the miles he has gone after t hours. Which statement says that after ${x} hours he has gone ${y} miles?`,
-      `Sam anda en bicicleta por un sendero. Sea m(t) las millas que ha recorrido después de t horas. ¿Qué expresión dice que después de ${x} horas ha recorrido ${y} millas?`,
+      `Sam anda en bicicleta por un sendero. Sea m(t) el número de millas que ha recorrido después de t horas. ¿Qué expresión dice que después de ${x} horas ha recorrido ${y} millas?`,
       { skill: 'func-interpret-notation', en: `Which statement says that after ${x} hours he has gone ${y} miles?`, es: `¿Qué expresión dice que después de ${x} horas ha recorrido ${y} millas?`,
         key: { en: `m(${x}) = ${y}`, es: `m(${x}) = ${y}` },
         wrong: [{ en: `m(${y}) = ${x}`, es: `m(${y}) = ${x}`, tag: 'input-output-swap' }, { en: `m(${x + y}) = ${y}`, es: `m(${x + y}) = ${y}` }, { en: `m(${x}) = ${x * y}`, es: `m(${x}) = ${x * y}` }],
@@ -223,7 +223,7 @@ T['func-interpret-notation'] = [
   { name: 'a concert (story)', level: 3, topic: 'word', word: true, moves: ['interpret'], make(r) {
     const x = ri(r, 20, 90), y = x * ri(r, 12, 30);
     return mcStory(r, 'Concert tickets', 'Boletos de concierto', `A band sells tickets for a show. Let T(n) be the dollars made from n tickets. The band says T(${x}) = ${y}. What does this mean?`,
-      `Una banda vende boletos para un concierto. Sea T(n) los dólares que gana por n boletos. La banda dice que T(${x}) = ${y}. ¿Qué significa esto?`,
+      `Una banda vende boletos para un concierto. Sea T(n) el número de dólares que gana por n boletos. La banda dice que T(${x}) = ${y}. ¿Qué significa esto?`,
       { skill: 'func-interpret-notation', en: `What does T(${x}) = ${y} mean?`, es: `¿Qué significa T(${x}) = ${y}?`,
         key: { en: `selling ${x} tickets makes ${y} dollars`, es: `vender ${x} boletos deja ${y} dólares` },
         wrong: [{ en: `selling ${y} tickets makes ${x} dollars`, es: `vender ${y} boletos deja ${x} dólares`, tag: 'input-output-swap' }, { en: `each ticket costs ${y} dollars`, es: `cada boleto cuesta ${y} dólares` }, { en: `selling ${x} tickets makes ${x + y} dollars`, es: `vender ${x} boletos deja ${x + y} dólares` }],
@@ -247,7 +247,7 @@ function domainCount(r, skill) {
 function domainTime(r, skill) {
   const ctx = pick(r, [
     { en: (k) => `A ball is in the air for ${k} seconds. Let h(t) be its height after t seconds.`, es: (k) => `Una pelota está en el aire durante ${k} segundos. Sea h(t) su altura después de t segundos.` },
-    { en: (k) => `A movie lasts ${k} minutes. Let s(t) be the scenes shown after t minutes.`, es: (k) => `Una película dura ${k} minutos. Sea s(t) las escenas mostradas después de t minutos.` },
+    { en: (k) => `A movie lasts ${k} minutes. Let s(t) be the scenes shown after t minutes.`, es: (k) => `Una película dura ${k} minutos. Sea s(t) el número de escenas mostradas después de t minutos.` },
     { en: (k) => `A candle burns for ${k} hours. Let h(t) be its height after t hours.`, es: (k) => `Una vela se quema durante ${k} horas. Sea h(t) su altura después de t horas.` }
   ]);
   const k = ri(r, 3, 12);
@@ -281,7 +281,7 @@ T['func-domain-context'] = [
   { name: 'a hike (story)', level: 2, topic: 'word', word: true, moves: ['interpret'], make(r) {
     const k = ri(r, 3, 8);
     return mcStory(r, 'A hike', 'Una caminata', `Nia hikes for ${k} hours on a trail. Let m(t) be the miles she has walked after t hours. What is a sensible domain?`,
-      `Nia camina ${k} horas por un sendero. Sea m(t) las millas que ha caminado después de t horas. ¿Cuál es un dominio razonable?`,
+      `Nia camina ${k} horas por un sendero. Sea m(t) el número de millas que ha caminado después de t horas. ¿Cuál es un dominio razonable?`,
       { skill: 'func-domain-context', en: 'What is a sensible domain?', es: '¿Cuál es un dominio razonable?',
         key: { en: `all the numbers from 0 to ${k}`, es: `todos los números de 0 a ${k}` },
         wrong: [{ en: `all the numbers from ${M}${k} to ${k}`, es: `todos los números de ${M}${k} a ${k}`, tag: 'non-viable-answer' }, { en: `all the numbers greater than ${k}`, es: `todos los números mayores que ${k}`, tag: 'non-viable-answer' }, { en: `only the whole numbers from 1 to ${k}`, es: `solo los números enteros de 1 a ${k}` }],
@@ -296,7 +296,7 @@ T['func-domain-context'] = [
       { skill: 'func-domain-context', en: 'What is a sensible domain?', es: '¿Cuál es un dominio razonable?',
         key: { en: `all the numbers from 0 to ${k / 4}`, es: `todos los números de 0 a ${k / 4}` },
         wrong: [{ en: `all the numbers from ${M}${k / 4} to ${k / 4}`, es: `todos los números de ${M}${k / 4} a ${k / 4}`, tag: 'non-viable-answer' }, { en: `all the numbers from 0 to ${k}`, es: `todos los números de 0 a ${k}`, tag: 'non-viable-answer' }, { en: `only the whole numbers from 1 to ${k / 4}`, es: `solo los números enteros de 1 a ${k / 4}` }],
-        why: `Four sides use the ${k} feet, so a side is at most ${k / 4} feet.`, whyEs: `Los cuatro lados usan los ${k} pies, por eso un lado mide como mucho ${k / 4} pies.` });
+        why: `Four sides use the ${k} feet, so a side is at most ${k / 4} feet.`, whyEs: `Los cuatro lados usan los ${k} pies, por eso un lado mide como máximo ${k / 4} pies.` });
   } }
 ];
 
@@ -314,11 +314,11 @@ function lineQuestion(r, skill, askSlope) {
   if (m === b) return null;
   const rate = { en: c.rateEn(m), es: c.rateEs(m) }, start = { en: c.startEn(b), es: c.startEs(b) };
   const swapRate = { en: c.rateEn(b), es: c.rateEs(b) }, swapStart = { en: c.startEn(m), es: c.startEs(m) };
-  return mc(r, { skill, en: `${c.en(m, b)} What does the ${askSlope ? 'slope' : 'y-intercept'} mean?`, es: `${c.es(m, b)} ¿Qué significa ${askSlope ? 'la pendiente' : 'el intercepto en y'}?`,
+  return mc(r, { skill, en: `${c.en(m, b)} What does the ${askSlope ? 'slope' : 'y-intercept'} mean?`, es: `${c.es(m, b)} ¿Qué significa ${askSlope ? 'la pendiente' : 'el intercepto con el eje y'}?`,
     key: askSlope ? rate : start,
     wrong: [Object.assign({ tag: 'rate-start-swap' }, askSlope ? swapStart : swapRate), askSlope ? swapRate : swapStart, { en: c.lenEn(askSlope ? m : b), es: c.lenEs(askSlope ? m : b) }],
     why: askSlope ? `The slope, ${m}, is the change in y for each 1 added to x.` : `The y-intercept, ${b}, is y when x is 0.`,
-    whyEs: askSlope ? `La pendiente, ${m}, es el cambio de y por cada 1 que se suma a x.` : `El intercepto en y, ${b}, es y cuando x es 0.` });
+    whyEs: askSlope ? `La pendiente, ${m}, es el cambio de y por cada 1 que se suma a x.` : `El intercepto con el eje y, ${b}, es y cuando x es 0.` });
 }
 function lineDown(r, skill) {
   const m = ri(r, 2, 6), b = ri(r, 4, 9) * 5;
@@ -373,19 +373,21 @@ T['linf-interpret'] = [
 // ======================================================================= quadratics: the vertex, a zero, the y-intercept
 function ballVertex(r, skill) {
   const k = ri(r, 1, 4), c = ri(r, 3, 12), top = 16 * k * k + c;
+  // one/many words for k = 1 ("1 foot", "a 1 pie", "después de 1 segundo", never "1 feet" or "a los 1 segundo")
+  const ftK = k === 1 ? 'foot' : 'feet', pieK = k === 1 ? 'pie' : 'pies', segK = k === 1 ? 'después de 1 segundo' : `a los ${k} segundos`;
   return mc(r, { skill, en: `A ball's height is h(t) = ${M}16t² + ${32 * k}t + ${c} feet after t seconds. Its vertex is (${k}, ${top}). What does the vertex mean?`,
     es: `La altura de una pelota es h(t) = ${M}16t² + ${32 * k}t + ${c} pies después de t segundos. Su vértice es (${k}, ${top}). ¿Qué significa el vértice?`,
-    key: { en: `the ball is highest, ${top} feet, after ${k} ${k === 1 ? 'second' : 'seconds'}`, es: `la pelota está más alta, a ${top} pies, a los ${k} ${k === 1 ? 'segundo' : 'segundos'}` },
-    wrong: [{ en: `the ball is highest, ${k} feet, after ${top} seconds`, es: `la pelota está más alta, a ${k} pies, a los ${top} segundos`, tag: 'input-output-swap' }, { en: `the ball hits the ground after ${k} ${k === 1 ? 'second' : 'seconds'}`, es: `la pelota cae al suelo a los ${k} ${k === 1 ? 'segundo' : 'segundos'}`, tag: 'intercept-axis-swap' }, { en: `the ball starts out ${top} feet above the ground`, es: `la pelota empieza a ${top} pies sobre el suelo` }],
+    key: { en: `the ball is highest, ${top} feet, after ${k} ${k === 1 ? 'second' : 'seconds'}`, es: `la pelota está más alta, a ${top} pies, ${segK}` },
+    wrong: [{ en: `the ball is highest, ${k} ${ftK}, after ${top} seconds`, es: `la pelota está más alta, a ${k} ${pieK}, a los ${top} segundos`, tag: 'input-output-swap' }, { en: `the ball hits the ground after ${k} ${k === 1 ? 'second' : 'seconds'}`, es: `la pelota cae al suelo ${segK}`, tag: 'intercept-axis-swap' }, { en: `the ball starts out ${top} feet above the ground`, es: `la pelota empieza a ${top} pies sobre el suelo` }],
     why: `The vertex is the top of the path: at t = ${k}, the height is ${top} feet.`, whyEs: `El vértice es la parte más alta del camino: en t = ${k}, la altura es ${top} pies.` });
 }
 function ballStart(r, skill) {
   const b = ri(r, 2, 6) * 16, c = ri(r, 3, 15);
   return mc(r, { skill, en: `A ball's height is h(t) = ${M}16t² + ${b}t + ${c} feet after t seconds. What does the y-intercept, ${c}, mean?`,
-    es: `La altura de una pelota es h(t) = ${M}16t² + ${b}t + ${c} pies después de t segundos. ¿Qué significa el intercepto en y, ${c}?`,
+    es: `La altura de una pelota es h(t) = ${M}16t² + ${b}t + ${c} pies después de t segundos. ¿Qué significa el intercepto con el eje y, ${c}?`,
     key: { en: `the ball starts ${c} feet above the ground`, es: `la pelota empieza a ${c} pies sobre el suelo` },
     wrong: [{ en: `the ball lands on the ground after ${c} seconds`, es: `la pelota cae al suelo a los ${c} segundos`, tag: 'intercept-axis-swap' }, { en: `the ball goes ${c} feet high at the most`, es: `la pelota sube ${c} pies como máximo` }, { en: `the ball is ${c} feet high after 1 second`, es: `la pelota está a ${c} pies después de 1 segundo` }],
-    why: `The y-intercept is the height when t = 0, the moment the ball leaves the hand.`, whyEs: `El intercepto en y es la altura cuando t = 0, el momento en que la pelota sale de la mano.` });
+    why: `The y-intercept is the height when t = 0, the moment the ball leaves the hand.`, whyEs: `El intercepto con el eje y es la altura cuando t = 0, el momento en que la pelota sale de la mano.` });
 }
 function ballZero(r, skill) {
   const k = ri(r, 2, 6), a = ri(r, 1, 3);
@@ -550,7 +552,7 @@ function fitQuestion(r, skill, askSlope, decimal) {
     key: askSlope ? rate : start,
     wrong: [Object.assign({ tag: 'rate-start-swap' }, askSlope ? c.start(m) : c.rate(b)), askSlope ? c.rate(b) : c.start(m), c.count(askSlope ? m : b)],
     why: askSlope ? `${m} is the slope: the predicted change in y for each 1 added to x.` : `${b} is the y-intercept: the predicted y when x is 0.`,
-    whyEs: askSlope ? `${m} es la pendiente: el cambio predicho de y por cada 1 que se suma a x.` : `${b} es el intercepto en y: la y predicha cuando x es 0.` });
+    whyEs: askSlope ? `${m} es la pendiente: el cambio predicho de y por cada 1 que se suma a x.` : `${b} es el intercepto con el eje y: la y predicha cuando x es 0.` });
 }
 T['stat-interpret-slope-intercept'] = [
   { name: 'the slope of a fit', level: 1, topic: 'word', moves: ['interpret'], make: (r) => fitQuestion(r, 'stat-interpret-slope-intercept', true, false) },

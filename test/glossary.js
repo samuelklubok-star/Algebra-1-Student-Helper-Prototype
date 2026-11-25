@@ -196,6 +196,10 @@ eq(show(G.mark('The slope', 'xx')), 'The [slope|slope]', 'an unknown language re
 hand('Combina los términos semejantes.', 'es', null, 'Combina los [términos semejantes|like-terms].', 'Spanish: the longest term first');
 hand('Suma los términos que son del mismo tipo, como 2x y 3x.', 'es', null, 'Suma los [términos que son del mismo tipo|like-terms], como 2x y 3x.', 'Spanish: the hint\'s own words for like terms; "Suma" the verb is not a sum');
 hand('La suma de 3 y 4 es 7.', 'es', null, 'La [suma|sum] de 3 y 4 es 7.', 'Spanish: the sum');
+hand('Mostrar dónde termino', 'es', null, 'Mostrar dónde termino', 'Spanish: the verb "termino" is not the term "término" (exact accents)');
+hand('La página no terminó de cargar', 'es', null, 'La página no terminó de cargar', 'Spanish: the verb "terminó" is not the term "término"');
+hand('El término 4x.', 'es', null, 'El [término|term] 4x.', 'Spanish: "término" itself still matches');
+hand('Los Términos son dos.', 'es', null, 'Los [Términos|term] son dos.', 'Spanish: an exact word still folds its capitals');
 hand('Halla la raiz cuadrada de 49.', 'es', null, 'Halla la [raiz cuadrada|square-root] de 49.', 'Spanish: a missing accent still matches');
 hand('HALLA LA RAÍZ CUADRADA.', 'es', null, 'HALLA LA [RAÍZ CUADRADA|square-root].', 'Spanish: capitals with accents');
 hand('Las funciones cuadráticas tienen un vértice.', 'es', null, 'Las [funciones|function] [cuadráticas|quadratic] tienen un vértice.', 'Spanish: plural and gender forms, the limit of 2');

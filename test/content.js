@@ -78,6 +78,12 @@ POOL.problems.forEach((p) => {
     ok(!impossibleValue(p, PT), `${p.id}: a story that calls x a length or a time with a negative solution asks which value makes sense, in both languages ("${p.story}")`);
   } else ok(!!p.text && !p.title, `${p.id}: a text`);
   ok(!banned(p.story) && !banned(p.title) && !banned(p.storyEs), `${p.id}: no banned words`);
+  ok(!/\bmess\b/.test(p.storyEs || ''), `${p.id}: "meses" in Spanish, never "mess"`);
+  if (p.skills[0] === 'expr-factor-gcf') { const last = p.solution[p.solution.length - 1]; ok((last.match(/\(/g) || []).length <= 1, `${p.id}: a GCF problem's answer is the common factor times one group ("${last}")`); }
+  ['solution', 'sample'].forEach((k) => p[k].forEach((line, i) => {
+    ok(!i || line !== p[k][i - 1], `${p.id}: ${k} line ${i + 1} does not repeat the line before ("${line}")`);
+    ok(!/[+−-]\s*[−-]\s*\d/.test(line.replace(/^[−-]/, '')), `${p.id}: ${k} line ${i + 1} has no double sign ("${line}")`);
+  }));
 });
 ok(POOL.problems.length >= 800 && caught === POOL.problems.length, `${POOL.problems.length} pool problems, every sample caught at its planted line (${caught})`);
 console.log(`  pool: ${POOL.problems.length} problems (${stories} stories); the engine names the planted mistake in ${named}`);
@@ -113,6 +119,8 @@ console.log(`  pool: ${POOL.problems.length} problems (${stories} stories); the 
 const itemKeys = new Set();
 ITEMS.items.forEach((it, k) => {
   ok(skillIds.has(it.skill) && it.text && it.answer, `item ${k}: skill, text and answer`);
+  ok(!/\bmess\b/.test(it.storyEs || ''), `item ${k}: "meses" in Spanish, never "mess"`);
+  if (it.skill === 'expr-factor-gcf') ok((it.answer.match(/\(/g) || []).length <= 1, `item ${k}: a GCF question's answer is the common factor times one group, so the GCF form is the final answer ("${it.answer}")`);
   const r = S.check(it.text, [it.answer]);
   ok(r.ok && r.state === 'complete', `item ${k} (${it.skill}): the engine takes "${it.answer}" as the final answer to "${it.text}"`);
   const key = norm(body(it.text));
@@ -184,6 +192,28 @@ console.log(`  units: ${unitSkills.length} skills, ${complete} complete, ${[...d
   ok(new Set(named).size === named.length, `one reason per skill with no examples (${named.filter((s, i) => named.indexOf(s) !== i).join(', ') || 'none twice'})`);
 }
 
+// (review 9a-1) a generated example's why fits its step: no step only writes the line before again; "prime" never gets
+// "Write the expression as a product."; "Multiply the number in front …" only where a number stands in front of the
+// parentheses; "… like 3x and 2x." never under two groups multiplied out
+{
+  const DESC = Object.fromEntries(require('../data/moves.json').map((m) => [m.id, m.description]));
+  const flat = (t) => String(t).replace(/\s+/g, '').replace(/\b[a-z]\([a-z]\)/gi, 'F');
+  let steps = 0, bad = [];
+  Object.keys(EXP.skills).forEach((sk) => EXP.skills[sk].forEach((e) => {
+    let prev = String(e.problem).replace(/^\s*[A-Za-z]+\s*/, '');
+    e.steps.forEach((st, i) => {
+      steps++;
+      const at = `${sk} "${prev}" -> "${st.line}" (${st.move})`;
+      if (i && flat(st.line) === flat(e.steps[i - 1].line)) bad.push(at + ': the line before again');
+      if (/^\s*prime\s*$/i.test(st.line) && st.why === DESC.factor) bad.push(at + ': "write it as a product" under prime');
+      if (st.move === 'distribute' && st.why === DESC.distribute && !/\d\(|\(\d+\/\d+\)\(/.test(flat(prev))) bad.push(at + ': no number in front');
+      if (st.move === 'combine-like-terms' && st.why === DESC['combine-like-terms'] && /\)\(/.test(flat(prev)) && !/\)\(/.test(flat(st.line))) bad.push(at + ': two groups multiplied out');
+      prev = st.line;
+    });
+  }));
+  ok(steps > 600 && bad.length === 0, `every generated example's why fits its step (${steps} steps): ${bad.join('; ')}`);
+}
+
 // ---------------------------------------------------------------- meaning questions (Part 4, item 14; extension 9)
 // Every meaning question of the pool and the check-up items: 3 or 4 choices in both languages, a key, a skill that is the
 // problem's own, every tag a catalog mistake of that skill or one under it; the choices give nothing away by length (the
@@ -239,6 +269,37 @@ console.log(`  units: ${unitSkills.length} skills, ${complete} complete, ${[...d
     ok((EX.skills[id] || []).length === 3 && EX.skills[id].every((ex) => S.analyzeProblem(ex.problem).kind === 'interpret' && ex.steps.length === 1 && ex.steps[0].lineEs && ex.steps[0].move === 'interpret'), `${id}: 3 worked examples, each another question with its chosen choice in both languages`);
   });
   console.log(`  meaning questions: ${n} (${JSON.stringify(keyAt)} keys by letter; the key is the longest choice in ${lengthMarks.longest} and the shortest in ${lengthMarks.shortest} of ${lengthMarks.total} lists)`);
+}
+
+// ---------------------------------------------------------------- written forms (review 4b-10)
+// what a student reads (a problem, a story, a worked line, a check-up item and its answer, an example) never writes a
+// coefficient of 1 (1x, −1x, 1√7, 1(…)), "+ −2x", a negative factor after "·" with no parentheses, "^1" or "^2" (a
+// planted sample is a student's own work and may)
+{
+  const odd = /(^|[\s(=+·−-])1(?:[a-zσ](?![a-zA-Záéíóúñ])|√|\()|\+ −[\da-z√(]|· −|\^[12](?![\d.])/;
+  const bad = [];
+  const look = (where, s) => { if (typeof s === 'string' && odd.test(s)) bad.push(where + ': ' + s); };
+  POOL.problems.forEach((p) => { ['text', 'textEs', 'target', 'story', 'storyEs'].forEach((k) => look(p.id, p[k])); (p.solution || []).forEach((l) => look(p.id, l)); });
+  ITEMS.items.forEach((it) => { look('item ' + it.skill, it.text); look('item ' + it.skill, it.answer); look('item ' + it.skill, it.story); });
+  Object.keys(EXP.skills).forEach((id) => EXP.skills[id].forEach((ex) => { look('example ' + id, ex.problem); ex.steps.forEach((st) => look('example ' + id, st.line)); }));
+  ok(!bad.length, `no generated text writes 1x, "+ −", "· −", ^1 or ^2 (${bad.length}: ${bad.slice(0, 4).join('; ')})`);
+}
+
+// ---------------------------------------------------------------- the whole skill (review 4a-12)
+// "mean and median" asks a median too (practice and check-up), the piecewise stories leave the choice of the rule to the
+// student, and the easy fractions include unlike bottoms: each served first in its level (the page serves a skill's
+// problems level by level in pool order)
+{
+  const of = (id) => POOL.problems.filter((p) => p.skills[0] === id);
+  const median = (t) => /^Find the median of /.test(t || '');
+  const mm = of('stat-mean-median');
+  ok([1, 2, 3].every((lv) => median((mm.find((p) => p.level === lv) || {}).target || (mm.find((p) => p.level === lv) || {}).text)), 'stat-mean-median: each level starts with a median problem');
+  ok(ITEMS.items.filter((it) => it.skill === 'stat-mean-median' && median(it.text)).length >= 3 && median((ITEMS.items.filter((it) => it.skill === 'stat-mean-median')[1] || {}).text), 'stat-mean-median: the check-up asks a median by its second item');
+  const pw3 = of('func-piecewise').filter((p) => p.level === 3);
+  ok(pw3[0] && pw3[0].story && !/\d\s*[+−-]\s*\d+\(/.test(pw3[0].story) && pw3.filter((p) => p.story && !/\d\s*[+−-]\s*\d+\(/.test(p.story)).length >= 2, 'func-piecewise: the first harder stories state the rule and leave the choice (no expression given)');
+  const unlike = (t) => { const m = /^Simplify (\d+)\/(\d+) [+−] (\d+)\/(\d+)$/.exec(t || ''); return !!m && m[2] !== m[4]; };
+  const fr1 = of('found-fraction-add-sub').filter((p) => p.level === 1);
+  ok(fr1.length && unlike(fr1[0].target || fr1[0].text), 'found-fraction-add-sub: the first easy problem has unlike bottoms');
 }
 
 // ---------------------------------------------------------------- deterministic, documented

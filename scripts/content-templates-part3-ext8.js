@@ -94,10 +94,10 @@ T['num-accuracy'] = [
   { name: 'side of a square', level: 3, topic: 'word', word: true, moves: ['square-root', 'simplify-number'], make(r) {
     const A = ri(r, 11, 95), v = Math.sqrt(A);
     if (Number.isInteger(v) || !roundable(v, 2)) return null;
-    const what = pick(r, [['patio', 'un patio'], ['garden', 'un jardín'], ['rug', 'una alfombra']]);
-    return Object.assign(story('A square ' + what[0], 'Un cuadrado',
+    const what = pick(r, [['patio', 'Un patio cuadrado'], ['garden', 'Un jardín cuadrado'], ['rug', 'Una alfombra cuadrada']]);
+    return Object.assign(story('A square ' + what[0], what[1],
       `A square ${what[0]} has an area of ${A} square meters. How long is one side in meters, to 2 decimal places?`,
-      `${what[1].charAt(0).toUpperCase() + what[1].slice(1)} cuadrado tiene un área de ${A} metros cuadrados. ¿Cuánto mide un lado en metros, con dos decimales?`,
+      `${what[1]} tiene un área de ${A} metros cuadrados. ¿Cuánto mide un lado en metros, con dos decimales?`,
       `Simplify √${A} to 2 decimal places.`),
     { solution: [`√${A}`, fixed(v, 2)], sample: [`√${A}`, slip(r, v, 2)], mistake: 'rounding-precision' });
   } },
