@@ -1,6 +1,6 @@
 - region "Show your work":
   - heading "Show your work" [level=2]
-  - button "Load sample work" [disabled]
+  - button "Show me sample work" [disabled]
   - button "Clear"
   - paragraph:
     - button "Solve"

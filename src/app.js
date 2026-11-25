@@ -537,7 +537,7 @@
     fromModel: {},      // lines the pictures wrote ({ index: true }): the "Written with the pictures" badge
     prefilled: {},      // lines the practice path filled in for a Finish problem ({ index: true }): the "Done for you" badge
     undoLines: null,
-    sampleUndo: null,   // the lines "Load sample work" took the place of: { key, lines, sample } (memory only)
+    sampleUndo: null,   // the lines "Show me sample work" took the place of: { key, lines, sample } (memory only)
     hint: null,         // the coach box: hint items, and the picture card for a like-terms slip (hint.picture, V3)
     // small steps, part 1, section 1: the flagged spot and its tries (look), where each marked line went wrong
     // (lookSpan for the first flagged line, after[i] for a later line that doesn't follow the one before it), an
@@ -747,7 +747,7 @@
     sampleUndoShow(null);   // lines put away for the sample go with the work too
     if (!photoKeep) photoDrop();   // the photo of the work and its Undo go with the work (Clear, a new problem)
   }
-  // "Load sample work" over lines the student typed keeps those lines (memory only, never stored or sent) until the next
+  // "Show me sample work" over lines the student typed keeps those lines (memory only, never stored or sent) until the next
   // new work, with one note and "Bring back my lines"
   function sampleUndoShow(saved) {
     state.sampleUndo = saved;

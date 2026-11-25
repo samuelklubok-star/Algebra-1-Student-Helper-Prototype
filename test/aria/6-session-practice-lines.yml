@@ -1,6 +1,6 @@
 - list "Your steps":
   - listitem:
-    - text: Correct step
+    - text: This step checks out
     - textbox "Step 1":
       - /placeholder: Your first step, like 5x + 2 = 17
       - text: 2x = 14
