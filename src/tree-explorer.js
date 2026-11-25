@@ -823,7 +823,10 @@
       if (typed) renderSearch();
       if (hadFocus) els.search.focus();
       if (student) {
-        // coming soon stays behind its switch (off by default): a coming-soon skill never blocks the skills after it
+        // coming soon stays behind its switch (off by default): a coming-soon skill never blocks the skills after it.
+        // The switch shows only while some skill is coming soon (or it is on), so it never sits there doing nothing.
+        var S1 = students(), anySoon = !!S1 && Object.keys(S1.counts || {}).some(function (u) { return S1.counts[u].soon > 0; });
+        if (!anySoon && !st.showSoon) return;
         var soonBox = h('input', { type: 'checkbox', id: 'te-soon', 'data-key': 'show-soon', checked: st.showSoon ? true : null, on: { change: function () { st.showSoon = soonBox.checked; live = null; renderView(); } } });
         els.bar.appendChild(h('div', { 'class': 'te-modes' }, [h('label', { 'class': 'te-check', 'for': 'te-soon' }, [soonBox, ' ' + W('tx-show-soon')])]));
         return;
@@ -928,7 +931,7 @@
       var quest = (mk.quest || []).filter(function (id) { return M.skills[id] && M.skills[id].unit === u; });
       if (quest.length) { kids.push(h('span', { 'class': 'te-badge te-badge--quest', 'data-quest': 'true' }, [h('span', { 'aria-hidden': 'true', text: '◆ ' }), W('quest-aria')])); words.push(endDot(W('quest-aria'))); }
       var ms = (mk.missions || {})[u];
-      if (ms) { kids.push(h('span', { 'class': 'te-card__boss te-mission te-mission--' + ms.status, 'data-mission': ms.status }, [h('span', { 'aria-hidden': 'true', text: (ms.status === 'launched' ? '✓' : ms.status === 'ready' ? '▲' : '♛') + ' ' }), ms.short])); words.push(endDot(ms.short)); }
+      if (ms) { kids.push(h('span', { 'class': 'te-card__boss te-mission te-mission--' + ms.status, 'data-mission': ms.status }, [h('span', { 'aria-hidden': 'true', text: (ms.status === 'launched' ? '✓' : ms.status === 'ready' ? '➚' : '♛') + ' ' }), ms.short])); words.push(endDot(ms.short)); }
       if (lit) { kids.push(h('span', { 'class': 'te-badge te-badge--lit', text: '★ ' + W('tx-lit', { n: lit }) })); words.push(endDot(W('tx-lit', { n: lit }))); }
       return { kids: kids, info: { lit: lit, matches: 0 }, label: R.name + '. ' + words.join(' ') + ' ' + W('tx-open-region') };
     }
@@ -1203,8 +1206,10 @@
       var t = doc.getElementById('te-panel-title');
       if (t) t.focus();
     }
-    function closePanel() {
-      var back = st.opener;
+    // o.quiet (the page leaves the tree tab): no new history entry and no focus move; the tree's view lets the skill go,
+    // so the tab comes back with the drawer closed, while Back to the skill's own link still opens it
+    function closePanel(o) {
+      var back = st.opener, quiet = !!(o && o.quiet);
       st.panel = null;
       st.demo = false;
       els.panel.hidden = true;
@@ -1213,9 +1218,11 @@
       if (student) {
         // the address follows: the region stays, the skill is let go
         var hh = st.view === 'branch' && st.unit ? '#branch-' + st.unit : '#map';
-        pushHash(hh); st.shownHash = hh; rootEl.setAttribute('data-shown', hh);
+        if (!quiet) pushHash(hh);
+        st.shownHash = hh; rootEl.setAttribute('data-shown', hh);
         if (opts.onSelect) opts.onSelect(null);
       }
+      if (quiet) return;
       if (!focusKey(back) && !(st.skill && focusKey('skill-' + st.skill))) els.view.focus();
     }
     // student mode: the drawer holds the page's own panel for the skill (#tree-details, filled by opts.details), then
@@ -1586,7 +1593,7 @@
         if (b && b.scrollIntoView) b.scrollIntoView({ block: (o && o.block) || 'nearest' });
         return focusKey('skill-' + id, true);
       },
-      close: function () { if (st.panel) closePanel(); },
+      close: function (o) { if (st.panel) closePanel(o); },
       pick: function (p) { st.pick = p && typeof p.onPick === 'function' ? p : null; redraw(); },
       shown: function () { return st.shownHash; },
       setModel: function (M2, lang2) { M = M2; C = M.C; M.api = API; lang = lang2 === 'es' ? 'es' : 'en'; buildBar(); redraw(); }

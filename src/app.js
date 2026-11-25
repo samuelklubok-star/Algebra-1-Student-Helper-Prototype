@@ -576,10 +576,10 @@
     if (state.topic === 'custom') { renderOwnBox(body); return; }   // "My own problem" (Part B)
     var list = h('div', { class: 'problems', role: 'tabpanel', 'aria-labelledby': 'tab-' + state.topic });
     // the hand-written problems of the topic, then the generated pool (section 5) behind "More practice"; the pool shows
-    // when the student opened it, or when the problem being worked on is one of them (opened from the skill tree)
+    // only when the student opened it (a pool problem the page opened itself, from the skill tree or a review, stays in
+    // the closed list alone: hundreds of buttons would push the sheet screens away)
     var all = D.problems.filter(function (p) { return p.topic === state.topic; }), poolHere = all.filter(function (p) { return p.pool; });
-    var working = poolHere.some(function (p) { return p.id === state.problemId; });
-    var open = state.morePractice[state.topic] != null ? !!state.morePractice[state.topic] : working;
+    var open = !!state.morePractice[state.topic];
     var shown = all.filter(function (p) { return !p.pool || open || p.id === state.problemId; });   // closed: only the pool problem being worked on stays
     // a story's button is its title; when two stories in the list share one, each says its main skill under the title,
     // and a number when the skill is shared too, so no two buttons have the same name
@@ -838,9 +838,10 @@
     return el;
   }
 
-  function focusLine(i) {
+  // opts.preventScroll: the caller has put the line on the screen itself (pathFocus)
+  function focusLine(i, opts) {
     var el = $('line-' + i);
-    if (el) { el.focus(); var n = el.value.length; try { el.setSelectionRange(n, n); } catch (e) { /* ignore */ } }
+    if (el) { el.focus(opts && opts.preventScroll ? { preventScroll: true } : undefined); var n = el.value.length; try { el.setSelectionRange(n, n); } catch (e) { /* ignore */ } }
   }
 
   function markStale() {
@@ -1077,6 +1078,20 @@
     if (r.ok && r.state === 'complete' && !opts.auto) reviewSolved();   // the "Quick review": offered once more after a solved problem (Part 2, item 4)
     // the explore flow hears about every check of the sheet, the student's and the pictures' own
     if (r.ok && state.explore && state.explore.p) exploreSend({ type: 'sheetChecked', result: r, lines: state.lines.slice() }, { fromCheck: true });
+    // the grid's "Write this line" (opts.fromGrid) checks like Check, but the page stays put: its button keeps the focus
+    if (!opts.auto && !opts.byModel && !opts.fromGrid) feedbackIntoView(r);
+  }
+  // after the student's Check the verdict comes into view (on a phone the Check button often sits at the bottom edge,
+  // with the verdict a screen below); focus stays where it is. A slip: the marked line at the top when it and the
+  // verdict fit on one screen. A verdict already on screen: nothing moves.
+  function feedbackIntoView(r) {
+    var fb = $('feedback'), v = fb && !fb.hidden ? $('feedback-body').querySelector('.verdict') : null;
+    if (!v || !v.scrollIntoView) return;
+    var ih = window.innerHeight || document.documentElement.clientHeight, vr = v.getBoundingClientRect();
+    if (!ih || (vr.top >= 0 && vr.bottom <= ih)) return;
+    var row = r && r.ok && r.firstWrong >= 0 ? $('row-' + r.firstWrong) : null;
+    if (row && vr.bottom - row.getBoundingClientRect().top <= ih) { row.scrollIntoView({ block: 'start' }); return; }
+    v.scrollIntoView({ block: vr.height <= ih ? 'end' : 'start' });
   }
 
   // ---------------------------------------------------------------- show where, then what, then practice (section 1)
@@ -1467,7 +1482,7 @@
         }
       } catch (e) { tpl = null; }
     }
-    state.example = { key: key, skill: pk ? pk.skill : null, items: pk ? pk.items : [], at: pk ? pk.at : 0, template: tpl };
+    state.example = { key: key, skill: pk ? pk.skill : null, items: pk ? pk.items : [], at: pk ? pk.at : 0, stepped: false, template: tpl };
     if (pk) exampleLog(pk.skill);
     noteHelp('example', true);
     liveQuiet(renderFeedback);   // quiet, as in nextPress: the example's top line is read by the focus
@@ -1480,6 +1495,7 @@
     var at = X.at + delta;
     if (at < 0 || at >= X.items.length) return;
     X.at = at;
+    X.stepped = true;
     liveQuiet(renderFeedback);   // quiet, as in nextPress: the example's top line is read by the focus
     pmLand('[data-fk="exm-top"]');
   }
@@ -1533,7 +1549,9 @@
     box.appendChild(h('div', { class: 'next-level', 'data-fk': 'exm-top', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('exm-title') }), h('p', { class: 'hint-text', text: X.items.length || X.template ? t('exm-intro') : t('exm-none') })));
     var ex = X.items.length ? X.items[X.at] : X.template;
     if (ex) {
-      if (X.items.length) box.appendChild(h('p', { class: 'field-note exm-level', text: t('exm-level-' + ex.level) }));
+      // the level line ("An easier one") only says something next to another card: the first card shown carries it only
+      // when it is the typical one (review 1a-11: the typical one can be the student's own problem, so none is shown)
+      if (X.items.length && (ex.level === 'typical' || X.stepped)) box.appendChild(h('p', { class: 'field-note exm-level', text: t('exm-level-' + ex.level) }));
       add(box, raSlot('example', 'speak-example'));   // "Read the example aloud"
       box.appendChild(exampleCard(ex, { skill: X.skill }));
     }
@@ -2057,12 +2075,12 @@
       select.appendChild(o);
     });
     select.addEventListener('change', function () { E.stepIndex = Number(select.value); E.feedback = null; renderFeedback(); });
-    var ta = h('textarea', { id: 'explain-text', maxlength: '300', placeholder: t('explain-placeholder') });
+    var ta = h('textarea', { id: 'explain-text', maxlength: '300', placeholder: t('explain-placeholder'), 'aria-labelledby': 'explain-heading', 'aria-describedby': 'explain-note' });   // named by the heading, not only the placeholder
     ta.value = E.text;
     ta.addEventListener('input', function () { E.text = ta.value; });
     var box = h('div', { class: 'explain' },
-      h('label', { for: 'explain-step', text: t('explain-label') }),
-      h('p', { class: 'field-note', text: t('explain-note') }),
+      h('label', { for: 'explain-step', id: 'explain-heading', text: t('explain-label') }),
+      h('p', { class: 'field-note', id: 'explain-note', text: t('explain-note') }),
       select, ta);
     var btnRow = h('div', { class: 'coach-actions' });
     if (AI.usable()) {
@@ -2120,7 +2138,7 @@
     if (state.topic === 'which') { whichNext(); return; }
     if (state.topic === 'find') return;
     if (state.topic === 'regents') { rgNext(); return; }   // "Regents practice": on to the next question of the set
-    if (state.topic === 'custom') { state.custom = ''; ownReset(); resetWork(['']); renderAll(); return; }
+    if (state.topic === 'custom') { state.custom = ''; ownReset(); resetWork(['']); renderAll(); var own = $('custom-problem'); if (own) own.focus(); return; }   // the focus (and the view) goes back to the problem box
     var list = D.problems.filter(function (p) { return p.topic === state.topic; });
     var idx = list.map(function (p) { return p.id; }).indexOf(state.problemId);
     selectProblem(list[(idx + 1) % list.length].id);
@@ -3363,7 +3381,15 @@
     else if (target === 'sheet') {
       var i = state.lines.length - 1;
       for (var k = 0; k < state.lines.length; k++) if (!state.prefilled[k] && !String(state.lines[k] || '').trim()) { i = k; break; }
-      focusLine(i);
+      // the problem and the lines done for the student come into view with the empty line, so line 1 can be read
+      // and continued (review finding 1a-9); a sheet too long for the screen keeps the empty line in view
+      var pl = $('problem-line'), ln = $('line-' + i);
+      if (pl && ln && pl.getClientRects().length) {
+        pl.scrollIntoView({ block: 'start' });
+        var lr = ln.getBoundingClientRect();
+        if (lr.bottom > window.innerHeight || lr.top < 0) ln.scrollIntoView({ block: 'nearest' });
+        focusLine(i, { preventScroll: true });
+      } else focusLine(i);
     }
   }
   // "Next problem": how the problem on the sheet went decides where the path goes next
@@ -4601,7 +4627,7 @@
     if (next) {
       selectTopic(practice(next).topic);
       selectProblem(next);
-      $('pick-title').scrollIntoView({ block: 'start' });
+      $('work-title').scrollIntoView({ block: 'start' });   // the student lands on the problem they asked for
       return;
     }
     var ex = practice(v.problems[0]);
@@ -5332,7 +5358,8 @@
     R.stops.forEach(function (id, i) {
       var x = 16 + (208 / (n - 1)) * i;
       svg.appendChild(svgEl(NS, 'circle', { cx: x, cy: 18, r: i === R.stop ? 5 : 3.5 }, 'rocket-map__stop' + (i < R.stop ? ' is-passed' : '') + (i === R.stop ? ' is-here' : '')));
-      if (i === R.stop) svg.appendChild(svgEl(NS, 'path', { d: 'M' + (x - 4) + ' 10 L' + x + ' 2 L' + (x + 4) + ' 10 Z' }, 'rocket-map__here'));
+      // "you are here": a dot over the stop (the triangle ▲ is the skill tree's own mark)
+      if (i === R.stop) svg.appendChild(svgEl(NS, 'circle', { cx: x, cy: 6, r: 3 }, 'rocket-map__here'));
     });
     return svg;
   }
@@ -5361,7 +5388,7 @@
       h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '★' }), h('strong', { id: 'hud-xp', text: String(tree.meta.xp) }), ' ' + t('hud-xp'),
         // one quiet line (Part 2, item 5): what a solve earns, on your own and with help, from the config; nothing is taken away
         h('span', { class: 'field-note hud-xp-note', id: 'hud-xp-note', text: t('hud-xp-note', { alone: GM.config.xp.solvedAlone, help: GM.config.xp.solvedWithHelp }) })),
-      h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '▲' }), h('strong', { id: 'hud-streak', text: String(streak) }), ' ' + t(streak === 1 ? 'hud-streak-one' : 'hud-streak')),
+      h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '↑' }), h('strong', { id: 'hud-streak', text: String(streak) }), ' ' + t(streak === 1 ? 'hud-streak-one' : 'hud-streak')),
       h('li', null, h('span', { class: 'hud-icon', 'aria-hidden': 'true', text: '❄' }), h('strong', { id: 'hud-freezes', text: String(tree.meta.freezes) }), ' ' + t(tree.meta.freezes === 1 ? 'hud-freezes-one' : 'hud-freezes')));
     var bar = h('div', { class: 'hud-ready' },
       h('p', { class: 'hud-ready__label' }, h('strong', { text: t('hud-ready', { n: ready }) })),
@@ -5407,7 +5434,7 @@
     var ml = h('ul', { class: 'missions' });
     B.forEach(function (b) {
       var li = h('li', { class: 'mission mission--' + b.status, 'data-branch': b.branch },
-        h('span', { class: 'mission__mark', 'aria-hidden': 'true', text: b.status === 'launched' ? '✓' : b.status === 'ready' ? '▲' : '○' }),
+        h('span', { class: 'mission__mark', 'aria-hidden': 'true', text: b.status === 'launched' ? '✓' : b.status === 'ready' ? '➚' : '○' }),
         h('span', { class: 'mission__name', text: branchName(b.branch) }),
         h('span', { class: 'mission__state', text: b.status === 'launched' ? t('mission-launched') : b.status === 'ready' ? t('mission-ready') : t(b.left.length === 1 ? 'mission-locked-one' : 'mission-locked', { n: b.left.length }) }));
       if (b.status === 'ready') li.appendChild(h('button', { type: 'button', class: (way ? 'btn btn--ghost' : 'btn btn--primary') + ' mission__go', onclick: function () { practiceBoss(b); } }, t('mission-go')));
@@ -5421,7 +5448,8 @@
       var has = tree.meta.abilities.indexOf(a.id) >= 0;
       tl.appendChild(h('li', { class: 'tool' + (has ? ' is-earned' : ''), 'data-ability': a.id },
         h('span', { class: 'tool__icon', 'aria-hidden': 'true', text: ABILITY_ICON[a.id] || '•' }),
-        h('span', { class: 'tool__body' }, h('strong', { text: t('ab-' + a.id) }), ' ', has ? t('ab-' + a.id + '-tip') : t('tool-locked', { skill: skillName(a.skill) }))));
+        h('span', { class: 'tool__body' }, h('strong', { text: t('ab-' + a.id) }), ' ',
+          h('span', { class: 'tool__note', text: has ? t('ab-' + a.id + '-tip') : t('tool-locked', { skill: skillName(a.skill) }) }))));   // the note on its own line (review 11-5)
     });
     tel.appendChild(tl);
     rgToolSheet(tel);   // the formula sheet ("Regents practice"), in the toolbox too
@@ -7316,7 +7344,9 @@
       onclick: function () { ssTeacherToggle(!SSN.teacher); } }, t('ho-show')));
     acts.appendChild(ssBtn('ss-close', 'btn--primary', t('ss-close-btn'), ssClose));
     stage.appendChild(acts);
-    if (SSN.teacher) { var hc = hoCard({ id: 'ho-card-ss', close: function () { ssTeacherToggle(false); } }); if (hc) stage.appendChild(hc); }
+    // no Close of its own: "Show your teacher" (aria-expanded) puts it away, and a second "Close" beside the session's own
+    // would leave the student guessing which one closes what (review 11-4)
+    if (SSN.teacher) { var hc = hoCard({ id: 'ho-card-ss' }); if (hc) stage.appendChild(hc); }
   }
   function ssTeacherToggle(open) {
     SSN.teacher = open;
@@ -7976,7 +8006,7 @@
       G.view.marks = []; G.view.style = null; G.view.shade = null;
     }
     renderSheet();
-    runCheck();
+    runCheck({ fromGrid: true });
     gdDrawBoard(); gdDrawTools();
     gdSay(t('gd-wrote', { n: idx + 1, line: res.text }));
   }
@@ -8828,7 +8858,7 @@
     // (the question by its place in the set, never by its id: nothing on the page names an item)
     var at = lang + '|' + RGS.n + '|' + v.index, sig = [at, words, teach, v.last ? 1 : 0].join('|');
     box.hidden = false;
-    if (box.getAttribute('data-sig') === sig && box.firstChild) return;
+    if (box.getAttribute('data-sig') === sig && box.firstChild) { rgAfterSheet(box); return; }
     var fresh = box.getAttribute('data-at') !== at || !$('rg-credit') || !$('rg-nav-work');
     box.setAttribute('data-sig', sig);
     if (fresh) {
@@ -8853,6 +8883,18 @@
       nav.appendChild(h('button', { type: 'button', class: 'btn btn--primary rg-btn', id: 'rg-next', onclick: rgNext }, t(v.last ? 'rg-finish' : 'rg-next')));
       nav.appendChild(h('button', { type: 'button', class: 'btn btn--quiet rg-btn', id: 'rg-stop', onclick: rgStop }, t('rg-stop')));
     }
+    rgAfterSheet(box);
+  }
+  // a shown-work question's formula sheet: last in #rg-after, under the work and the buttons, so the problem line comes
+  // first on screen (drawn again only when it opens, closes or changes language; the credit above is left alone)
+  function rgAfterSheet(box) {
+    var slot = $('rg-after-sheet'), open = rgSheetOpenNow(), sig = lang + '|' + (open ? 1 : 0);
+    if (!slot) { slot = h('div', { id: 'rg-after-sheet' }); box.appendChild(slot); }
+    if (slot.getAttribute('data-sig') === sig && slot.firstChild) return;
+    slot.setAttribute('data-sig', sig);
+    clear(slot);
+    var sheet = rgSheetBox('rg-item', 3, open, rgItemSheetToggle);
+    if (sheet) slot.appendChild(sheet);
   }
   // under the problem line: a multi-step question's numbered tasks (renderProblemLine calls this)
   function rgProblemExtras() {
@@ -8896,6 +8938,7 @@
       h('span', { text: (es && R.source.linkLabelEs ? R.source.linkLabelEs : R.source.linkLabel) + '.' })));
     return box;
   }
+  function rgItemSheetToggle() { RGS.sheetOpen = !rgSheetOpenNow(); rgRender(); var b = $('rg-item-toggle'); if (b) b.focus(); }
   function rgSheetBox(pre, level, open, toggle) {
     if (!RGREF || !RGREF.groups) return null;
     var wrap = h('div', { class: 'rg-sheet', id: pre + '-box' });
@@ -8960,8 +9003,6 @@
     var teach = item.type === 'cr' ? rgTeacherWords(RG.credit(item, null)) : '';
     if (teach) notes.appendChild(h('p', { class: 'rg-note rg-note--teacher', id: 'rg-teacher-note' }, h('span', { class: 'rg-note__icon', 'aria-hidden': 'true', text: '✎ ' }), teach));
     if (notes.firstChild) body.appendChild(notes);
-    var sheet = rgSheetBox('rg-item', 3, open, function () { RGS.sheetOpen = !rgSheetOpenNow(); rgRender(); var b = $('rg-item-toggle'); if (b) b.focus(); });
-    if (sheet) body.appendChild(sheet);
     if (item.type === 'mc') {
       // the question's own words, never the engine's text; the choices in the place the visit's seed gives each
       body.appendChild(h('p', { class: 'rg-question story', id: 'rg-question' }, rgMath(lang === 'es' && item.storyEs ? item.storyEs : item.story || '')));
@@ -8988,6 +9029,10 @@
       body.appendChild(h('div', { class: 'rg-nav', id: 'rg-nav' },
         h('button', { type: 'button', class: 'btn ' + (v.right ? 'btn--primary' : 'btn--ghost') + ' rg-btn', id: 'rg-next', onclick: rgNext }, t(v.last ? 'rg-finish' : 'rg-next')),
         h('button', { type: 'button', class: 'btn btn--quiet rg-btn', id: 'rg-stop', onclick: rgStop }, t('rg-stop'))));
+      // the formula sheet is a reference, not the task: it comes after the question, its choices and the buttons, so the
+      // question is on screen first (a shown-work question has it under the work: rgAfterRender)
+      var sheet = rgSheetBox('rg-item', 3, open, rgItemSheetToggle);
+      if (sheet) body.appendChild(sheet);
     }
     body.appendChild(h('p', { class: 'field-note rg-calc', id: 'rg-calc', text: t('rg-calc') }));
   }
@@ -9085,6 +9130,9 @@
   function showView(name, focusTab, fromTree) {
     if (!treeReady()) name = 'practice';
     var was = tree.view;
+    // leaving the tree tab closes the skill's drawer (on a phone a fixed sheet that would cover the check-up's buttons
+    // when the tab comes back); quietly: no history entry, no focus move
+    if (was === 'tree' && name !== 'tree' && tree.x) tree.x.close({ quiet: true });
     raCancel();   // "Read aloud" stops when the tab switches
     glClose(false);   // a math word's open card closes too
     tree.view = name;
@@ -9278,7 +9326,9 @@
     el.hidden = !progReady();
     if (el.hidden) return;
     var icons = (TE.config && TE.config.states) || {};
-    ['open', 'working', 'done', 'refresh', 'locked', 'soon'].forEach(function (st) {
+    // "Coming soon" only while some skill is coming soon (with the map today every skill can be finished)
+    var soon = tree.cat.ids.some(function (id) { return !tree.cat.byId[id].canFinish; });
+    ['open', 'working', 'done', 'refresh', 'locked'].concat(soon ? ['soon'] : []).forEach(function (st) {
       el.appendChild(h('li', { class: 'tree-legend__item tree-legend__item--' + st }, h('span', { class: 'tree-legend__icon', 'aria-hidden': 'true', text: (icons[st] || {}).icon || '•' }), h('span', { text: t(ST_ICON[st]) })));
     });
   }
@@ -9342,7 +9392,9 @@
       // a locked skill (not opened by the tutor): the unlock check (part 2, section 6), or its result just after it ran
       // (a skill whose every question is a guess, like a two-word classification, has no unlock check: Part 3 review)
       if (unlockReady() && ((v.status === 'locked' && !v.unlocked && unlockOffered(n.id)) || (tree.unlock && tree.unlock.id === n.id && tree.unlock.finished))) stBox.appendChild(renderUnlockCheck(n, v));
-      if (v.status === 'open' || v.status === 'working' || v.status === 'refresh' || v.unlocked && v.status === 'locked') {
+      // right after a passed unlock check its box above already carries "Practice this skill" (one button, not two)
+      var unlPassed = !!(tree.unlock && tree.unlock.id === n.id && tree.unlock.finished && tree.unlock.result && tree.unlock.result.passed);
+      if (!unlPassed && (v.status === 'open' || v.status === 'working' || v.status === 'refresh' || v.unlocked && v.status === 'locked')) {
         stBox.appendChild(h('button', { type: 'button', class: 'btn btn--primary tree-practice', onclick: function () { practiceSkill(n.id); } }, t('tree-practice')));
       }
       // step N: a check-up credit is checked once, until a problem of the skill is solved

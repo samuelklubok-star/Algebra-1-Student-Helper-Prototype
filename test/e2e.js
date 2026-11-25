@@ -3421,7 +3421,10 @@ async function glossChecks(browser) {
       // Two dotted words on neighbouring lines (the skeptic review: "paréntesis" right above "términos" in hint 1): each
       // button is about 50 px tall on a 26 px line, so the boxes overlap; a tap on a word's letters (their middle, their
       // top and their bottom) must still land on that word's own button, and open its own card.
+      // (since review fix 11-3 a phone's hint takes the whole box, so the two words may share a line; the hint's words are
+      // held to the 160 px they had beside the tag, which puts them on neighbouring lines again for this check)
       const taps = await page.evaluate(() => {
+        document.querySelectorAll('#feedback-body .hint .hint-text').forEach((el) => { el.style.maxWidth = '160px'; });
         const bs = Array.from(document.querySelectorAll('#feedback-body .hint .gl-term'));
         const boxes = bs.map((b) => b.getBoundingClientRect());
         let overlap = false;
@@ -8583,6 +8586,694 @@ async function fixes2026A11y(browser) {
 
 // look: one block per fix of the "look" group (E2E_ONLY=fixes-look runs it alone)
 async function fixes2026Look(browser) {
+  // fix 1a-1: "Practice this skill" opens one problem with the pool closed and lands the student on the sheet
+  for (const vp of [{ width: 320, height: 568 }, { width: 568, height: 320 }, { width: 1280, height: 800 }]) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: vp });
+    await treeOpen(page, 'found-integer-add-sub');
+    await page.click('#tree-details .tree-practice');
+    await page.waitForFunction(() => !document.getElementById('view-practice').hidden);
+    await page.waitForTimeout(100);
+    const v = await page.evaluate(() => {
+      const sel = document.querySelector('.problem-btn[aria-pressed="true"]'), more = document.getElementById('more-practice');
+      const wt = document.getElementById('work-title').getBoundingClientRect();
+      return { pool: document.querySelectorAll('.problem-btn--pool').length, sel: sel ? sel.dataset.id : null, selPool: !!(sel && sel.classList.contains('problem-btn--pool')),
+        more: more ? more.getAttribute('aria-expanded') : null, workTop: wt.top, innerH: innerHeight, docH: document.documentElement.scrollHeight, sideways: document.documentElement.scrollWidth > innerWidth };
+    });
+    ok('fix 1a-1 (' + vp.width + 'x' + vp.height + '): "Practice this skill" lists only the opened pool problem, the pool closed ("More practice"), the page short', v.sel && v.pool <= 1 && (!v.selPool || v.pool === 1) && v.more !== 'true' && v.docH < 6000 && !v.sideways, JSON.stringify(v));
+    ok('fix 1a-1 (' + vp.width + 'x' + vp.height + '): the student lands on "Show your work" (its title at the top of the screen)', v.workTop >= -1 && v.workTop < v.innerH / 2, JSON.stringify(v));
+    ok('fix 1a-1 (' + vp.width + 'x' + vp.height + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 1a-2: the skill drawer (a fixed sheet on phones) closes when the student leaves the tree tab, so it never covers
+  // the check-up's buttons when the tree tab comes back; Back to the skill's own link still opens it
+  for (const vp of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { width: 740, height: 360 }]) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: vp, mode: 'quick' });
+    await treeOpen(page, 'found-integer-add-sub');
+    const before = await page.evaluate(() => !document.getElementById('te-panel').hidden);
+    await page.click('#tree-details .tree-practice');
+    await page.waitForFunction(() => !document.getElementById('view-practice').hidden);
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.click('#ss-checkup');
+    await page.waitForFunction(() => !document.getElementById('view-tree').hidden && document.querySelectorAll('#tree-diag button').length > 0);
+    const v = await page.evaluate(() => {
+      const panel = document.getElementById('te-panel'), out = [];
+      document.querySelectorAll('#tree-diag button').forEach((b) => {
+        b.scrollIntoView({ block: 'center' });
+        const r = b.getBoundingClientRect(); if (!r.width) return;
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        out.push({ t: b.textContent.trim().slice(0, 20), covered: !!(hit && panel.contains(hit)), own: !!(hit && (hit === b || b.contains(hit))) });
+      });
+      return { panelHidden: panel.hidden, hash: location.hash, buttons: out, sideways: document.documentElement.scrollWidth > innerWidth };
+    });
+    ok('fix 1a-2 (' + vp.width + 'x' + vp.height + '): the drawer was open, and after "Practice this skill" and the check-up it is closed; no check-up button is under it', before && v.panelHidden && v.buttons.length >= 3 && v.buttons.every((b) => !b.covered && b.own) && !/#skill-/.test(v.hash) && !v.sideways, JSON.stringify(v));
+    ok('fix 1a-2 (' + vp.width + 'x' + vp.height + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    // the tab itself: open a skill, go to Practice by the tab, come back by the tab: no drawer; Back twice: the skill's link opens it again
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: { width: 320, height: 568 } });
+    await treeOpen(page, 'found-integer-add-sub');
+    await page.click('#view-tab-practice');
+    await page.click('#view-tab-tree');
+    await page.waitForFunction(() => !document.getElementById('view-tree').hidden);
+    const v1 = await page.evaluate(() => ({ panelHidden: document.getElementById('te-panel').hidden, hash: location.hash }));
+    ok('fix 1a-2: Practice and back by the tabs: the drawer stays closed and the address names no skill', v1.panelHidden && !/#skill-/.test(v1.hash), JSON.stringify(v1));
+    await page.goBack(); await page.goBack();
+    await page.waitForFunction(() => !document.getElementById('view-tree').hidden && location.hash === '#skill-found-integer-add-sub' && !document.getElementById('te-panel').hidden).catch(() => {});
+    const v2 = await page.evaluate(() => ({ tree: !document.getElementById('view-tree').hidden, panelOpen: !document.getElementById('te-panel').hidden, hash: location.hash }));
+    ok('fix 1a-2: Back to the skill\'s link opens its drawer again, as before', v2.tree && v2.panelOpen && v2.hash === '#skill-found-integer-add-sub', JSON.stringify(v2));
+    ok('fix 1a-2: no page errors (tabs)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 11-3: on a phone each hint stacks its tag above its words, so the words (and the worked solution) get the
+  // coach box's whole width; wider screens keep the tag beside the words
+  for (const o of [{ vp: { width: 320, height: 568 } }, { vp: { width: 360, height: 740 }, dark: true }, { vp: { width: 320, height: 568 }, forced: true }, { vp: { width: 568, height: 320 } }, { vp: { width: 768, height: 1024 } }, { vp: { width: 1280, height: 800 } }]) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: o.vp, dark: o.dark, forced: o.forced });
+    await page.click('#btn-check');
+    for (const [fk, n] of [['pm-hint', 1], ['still-stuck', 2], ['show-example', 3], ['guide-step', 4], ['show-solution', 5]]) {
+      await page.click('[data-fk="' + fk + '"]'); await page.waitForSelector('[data-fk="hint-' + n + '"]');
+    }
+    const v = await page.evaluate(() => {
+      const coach = document.querySelector('#feedback-body .coach'), cw = coach.clientWidth - parseFloat(getComputedStyle(coach).paddingLeft) - parseFloat(getComputedStyle(coach).paddingRight);
+      return { cw, phone: matchMedia('(max-width: 30rem)').matches, sideways: document.documentElement.scrollWidth > innerWidth, hints: Array.from(coach.querySelectorAll('[data-fk^="hint-"]')).map((hn) => {
+        const words = hn.querySelector('.hint-text, .example'), tag = hn.querySelector('.hint-tag');
+        const w = words.getBoundingClientRect(), tg = tag.getBoundingClientRect();
+        return { fk: hn.dataset.fk, cols: getComputedStyle(hn).gridTemplateColumns.split(' ').length, words: Math.round(w.width), below: w.top >= tg.bottom - 1 };
+      }) };
+    });
+    const name = 'fix 11-3 (' + o.vp.width + 'x' + o.vp.height + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
+    if (v.phone) ok(name + ': every hint, the solution included, puts its tag above its words and the words take the whole box', v.hints.length === 5 && v.hints.every((x) => x.cols === 1 && x.below && x.words >= v.cw - 2) && !v.sideways, JSON.stringify(v));
+    else ok(name + ': wider than a phone the tag stays beside the words', v.hints.length === 5 && v.hints.every((x) => x.cols === 2 && !x.below) && !v.sideways, JSON.stringify(v));
+    ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 1a-3: after the student's Check the verdict comes into view (the button may sit at the bottom edge of a phone's
+  // screen); focus stays on Check; a verdict already in view does not move the page
+  for (const vp of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { width: 568, height: 320 }, { width: 740, height: 360 }, { width: 768, height: 1024 }, { width: 1280, height: 800 }]) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: vp });
+    const seen = () => page.evaluate(() => {
+      const v = document.querySelector('#feedback-body .verdict'), r = v ? v.getBoundingClientRect() : null;
+      return { top: r ? Math.round(r.top) : null, inView: !!r && r.top >= 0 && r.top + Math.min(r.height, 40) <= innerHeight, text: v ? v.textContent.slice(0, 40) : '', focus: document.activeElement.id, y: Math.round(scrollY), sideways: document.documentElement.scrollWidth > innerWidth };
+    });
+    await page.click('#btn-clear');
+    const L = ['2x + 6 = 14', '2x = 8', 'x = 4'];
+    for (let i = 0; i < L.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, L[i]); }
+    await page.evaluate(() => document.getElementById('btn-check').scrollIntoView({ block: 'end' }));
+    await page.click('#btn-check');
+    await page.waitForTimeout(50);
+    const a = await seen();
+    ok('fix 1a-3 (' + vp.width + 'x' + vp.height + '): Check with the button at the bottom edge: the verdict of a finished solve is on screen, focus stays on Check', a.inView && a.focus === 'btn-check' && /checks out/i.test(a.text) && !a.sideways, JSON.stringify(a));
+    await page.click('#btn-check');
+    await page.waitForTimeout(50);
+    const a2 = await seen();
+    ok('fix 1a-3 (' + vp.width + 'x' + vp.height + '): Check again with the verdict in view: the page does not move', a2.inView && a2.y === a.y, JSON.stringify({ a, a2 }));
+    await page.click('#btn-sample');
+    await page.evaluate(() => document.getElementById('btn-check').scrollIntoView({ block: 'end' }));
+    await page.click('#btn-check');
+    await page.waitForTimeout(50);
+    const b = await seen();
+    ok('fix 1a-3 (' + vp.width + 'x' + vp.height + '): Check on the sample\'s slip: the verdict is on screen, focus stays on Check', b.inView && b.focus === 'btn-check' && /line 1/i.test(b.text), JSON.stringify(b));
+    ok('fix 1a-3 (' + vp.width + 'x' + vp.height + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 1a-3 (review S-1): the grid's "Write this line" checks the sheet the way Check does, but the page does not
+  // scroll for it: the button keeps the focus and stays on screen, so a second boundary can be drawn at once
+  for (const vp of [{ width: 568, height: 320 }, { width: 360, height: 740 }]) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: vp });
+    await page.click('#tab-custom');
+    await page.fill('#custom-problem', 'Graph y = 2x + 1.');
+    await page.click('#own-use');
+    if (await page.$('#own-box[data-stage="confirm"] #own-reading')) await page.click('#own-use');
+    await page.waitForSelector('#gd-board');
+    await page.focus('#gd-board');
+    for (const k of ['ArrowUp', 'Enter', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'Enter']) await page.keyboard.press(k);
+    await page.focus('[data-fk="gd-write"]');
+    const y0 = await page.evaluate(() => Math.round(scrollY));
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#feedback-body .verdict');
+    await page.waitForTimeout(300);
+    const g = await page.evaluate(() => { const w = document.querySelector('[data-fk="gd-write"]'), r = w ? w.getBoundingClientRect() : null;
+      return { y: Math.round(scrollY), top: r ? Math.round(r.top) : null, bottom: r ? Math.round(r.bottom) : null, ih: innerHeight, focus: document.activeElement.getAttribute('data-fk'), line: (document.getElementById('line-0') || {}).value }; });
+    ok('fix 1a-3 (' + vp.width + 'x' + vp.height + '): the grid\'s "Write this line" writes the line and the page does not scroll: the button keeps the focus on screen', g.y === y0 && g.focus === 'gd-write' && g.top >= 0 && g.bottom <= g.ih && !!g.line, JSON.stringify({ y0, g }));
+    ok('fix 1a-3 (' + vp.width + 'x' + vp.height + ', grid): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 1c-3: the check-up's answer box has "More keys" at every width, so a laptop can type √, ±, "or", ×, ÷, =, <, >
+  // (the sheet shows all its keys on a wide screen; the check-up shows its first eight and the toggle)
+  for (const o of [{ vp: { width: 320, height: 568 } }, { vp: { width: 568, height: 320 } }, { vp: { width: 768, height: 1024 }, dark: true }, { vp: { width: 1280, height: 800 } }, { vp: { width: 1280, height: 800 }, forced: true }]) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: o.vp, dark: o.dark, forced: o.forced, mode: 'quick' });
+    await qcOpen(page);
+    await page.click('#qc-start');
+    await page.waitForSelector('#qc-can');
+    await qcDrive(page, (x) => (x.kind === 'card' ? 'can' : null), 12);
+    await page.waitForSelector('#qc-keys');
+    const shown = () => page.evaluate(() => ({ keys: Array.from(document.querySelectorAll('#qc-keys .key:not(.keys-toggle)')).filter((k) => k.checkVisibility()).map((k) => k.textContent),
+      more: (() => { const m = document.getElementById('qc-keys-more'); return m && m.checkVisibility() ? m.textContent : null; })(), sideways: document.documentElement.scrollWidth > innerWidth }));
+    const a = await shown();
+    if (a.more) await page.click('#qc-keys-more');
+    const b = await shown();
+    const name = 'fix 1c-3 (' + o.vp.width + 'x' + o.vp.height + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
+    ok(name + ': the check-up\'s keys show "More keys", and it opens √, ± and "or"', !!a.more && !a.keys.includes('√') && b.keys.includes('√') && b.keys.includes('±') && b.keys.length > a.keys.length && !a.sideways && !b.sideways, JSON.stringify({ a, b }));
+    ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 1d-12: a Regents question comes before the formula sheet: on a wide page the sheet still starts open, but it sits
+  // after the choices and buttons (a multiple-choice question) or under the work (shown work), so the question is on screen
+  {
+    const RGN = require('../src/regents.js'), ITEMS = require('../data/regents-items.json').items;
+    const over = { mc: 1, two: 1, four: 0, minGrid: 0 };
+    const setOf = (seed) => RGN.set({ items: ITEMS, seed: seed, setNumber: 1, mixAll: false, statusOf: () => 'locked', config: { set: over } });
+    let seed = 0;
+    for (let s = 1; s < 400 && !seed; s++) { const st = setOf(s); if (st.count === 2 && st.items[0].type === 'mc' && st.items[1].type === 'cr' && !st.items[1].story) seed = s; }
+    ok('fix 1d-12: a seed gives a set of one multiple-choice and one shown-work question', seed > 0, 'no seed under 400');
+    for (const o of [{ vp: { width: 1280, height: 800 } }, { vp: { width: 1024, height: 768 }, dark: true }, { vp: { width: 768, height: 1024 }, forced: true }, { vp: { width: 740, height: 360 } }, { vp: { width: 360, height: 740 } }, { vp: { width: 320, height: 568 } }]) {
+      if (!seed) break;
+      const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: o.vp, dark: o.dark, forced: o.forced });
+      await page.evaluate((x) => { const c = window.StepCheckTreeConfig.regents; c.seed = x.seed; c.minDone = 0; Object.keys(x.set).forEach((k) => { c.set[k] = x.set[k]; }); }, { seed: seed, set: over });
+      await page.click('#view-tab-tree');
+      await page.click('#rg-start');
+      await page.waitForSelector('#rg-question');
+      await page.waitForTimeout(150);
+      const geo = (q) => page.evaluate((q) => {
+        const r = (sel) => { const e = document.querySelector(sel); if (!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom) }; };
+        const tg = document.getElementById('rg-item-toggle');
+        return { q: r(q), toggle: r('#rg-item-toggle'), sheet: r('#rg-item-sheet'), nav: r('#rg-nav'), choices: r('#rg-choices'), work: r('#lines'), open: tg ? tg.getAttribute('aria-expanded') : null, innerH: innerHeight, wide: innerWidth >= window.StepCheckTreeConfig.regents.sheetClosedBelowPx, sideways: document.documentElement.scrollWidth > innerWidth };
+      }, q);
+      const a = await geo('#rg-question');
+      const name = 'fix 1d-12 (' + o.vp.width + 'x' + o.vp.height + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
+      ok(name + ': question 1 is on screen and its choices and buttons come before the formula sheet (still open on a wide page, closed on a narrow one)',
+        a.q && a.q.top >= 0 && a.q.top < a.innerH && a.toggle && a.toggle.top >= a.nav.bottom && a.choices.bottom <= a.toggle.top && a.open === (a.wide ? 'true' : 'false') && (a.wide ? !!a.sheet && a.sheet.top > a.toggle.top : !a.sheet) && !a.sideways, JSON.stringify(a));
+      await page.click('#rg-next');
+      await page.waitForFunction(() => document.getElementById('regents').dataset.phase === 'cr');
+      await page.waitForTimeout(150);
+      const b = await geo('#problem-line');
+      ok(name + ': on the shown-work question the problem line and the lines come before the formula sheet, which keeps its state', b.q && b.q.top < b.innerH && b.work && b.toggle && b.toggle.top > b.work.bottom && b.open === a.open && !b.sideways, JSON.stringify(b));
+      await page.click('#rg-item-toggle');
+      const c = await page.evaluate(() => ({ focus: document.activeElement.id, open: document.getElementById('rg-item-toggle').getAttribute('aria-expanded'), sheet: !!document.getElementById('rg-item-sheet'), n: document.querySelectorAll('#rg-item-toggle').length }));
+      ok(name + ': the toggle under the work opens and closes the sheet, focus stays on it, one toggle on the page', c.focus === 'rg-item-toggle' && c.open === (a.open === 'true' ? 'false' : 'true') && c.sheet === (c.open === 'true') && c.n === 1, JSON.stringify(c));
+      ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+  // fix 11-11: on a phone the small words that orient a student are bigger: a hint's tag and source, the line numbers,
+  // the session chips, the rocket's next lines, and on a one-column climb each skill's name (body size) and status
+  for (const o of [{ vp: { width: 320, height: 568 } }, { vp: { width: 360, height: 740 }, dark: true }, { vp: { width: 360, height: 740 }, forced: true }, { vp: { width: 568, height: 320 } }, { vp: { width: 768, height: 1024 } }, { vp: { width: 1280, height: 800 } }]) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: o.vp, dark: o.dark, forced: o.forced });
+    await page.click('#btn-check');
+    await page.click('[data-fk="pm-hint"]'); await page.waitForSelector('[data-fk="hint-1"]');
+    const px = (sel) => page.evaluate((sel) => { const e = document.querySelector(sel); return e ? parseFloat(getComputedStyle(e).fontSize) : null; }, sel);
+    const sheet = await page.evaluate(() => {
+      const chip = document.createElement('span'); chip.className = 'chip'; chip.textContent = '3 checks'; document.body.appendChild(chip);
+      const fs = (e) => (e ? parseFloat(getComputedStyle(e).fontSize) : null), num = document.querySelector('#lines .num');
+      const out = { phone: matchMedia('(max-width: 30rem)').matches, tag: fs(document.querySelector('[data-fk="hint-1"] .hint-tag')), src: fs(document.querySelector('[data-fk="hint-1"] .hint-src')), num: fs(num), numFits: num ? num.scrollWidth <= num.clientWidth + 1 : null, chip: fs(chip), sideways: document.documentElement.scrollWidth > innerWidth };
+      chip.remove(); return out;
+    });
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#hud-rocket-next');
+    const rocket = await px('#hud-rocket-next');
+    await treeShow(page, 'found-integer-add-sub');
+    const climb = await page.evaluate(() => {
+      const nodes = Array.from(document.querySelectorAll('#tree-explorer .te-skill')).filter((b) => b.getClientRects().length), row = nodes[0] && nodes[0].closest('.te-row__nodes');
+      const lefts = new Set(nodes.map((b) => Math.round(b.getBoundingClientRect().left)));
+      return { n: nodes.length, oneCol: lefts.size === 1, name: Math.min(...nodes.map((b) => parseFloat(getComputedStyle(b.querySelector('.te-skill__name')).fontSize))),
+        status: Math.min(...nodes.map((b) => b.querySelector('.te-skill__status')).filter(Boolean).map((s) => parseFloat(getComputedStyle(s).fontSize))),
+        over: nodes.filter((b) => b.scrollWidth > b.clientWidth + 1).length, sideways: document.documentElement.scrollWidth > innerWidth, rowW: row ? Math.round(row.getBoundingClientRect().width) : 0 };
+    });
+    const name = 'fix 11-11 (' + o.vp.width + 'x' + o.vp.height + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
+    const v = JSON.stringify({ sheet, rocket, climb });
+    if (sheet.phone) ok(name + ': on a phone the hint\'s tag and source, the line numbers, the chips and the rocket\'s next lines are at least 13.6 px (numbers 15.2 px, fitting their gutter)', sheet.tag >= 13.6 && sheet.src >= 13.6 && sheet.num >= 15.2 && sheet.numFits && sheet.chip >= 14.4 && rocket >= 14.4 && !sheet.sideways, v);
+    else ok(name + ': wider than a phone those words keep their size', sheet.tag === 12 && sheet.num === 13.6 && sheet.chip === 13.6 && !sheet.sideways, v);
+    if (climb.oneCol) ok(name + ': the one-column climb gives each skill\'s name 16 px and its status at least 14.4 px, nothing spilling out', climb.n > 5 && climb.name >= 16 && climb.status >= 14.4 && climb.over === 0 && !climb.sideways, v);
+    else ok(name + ': a climb of several columns keeps its size and spills nothing', climb.n > 5 && climb.name < 16 && climb.over === 0 && !climb.sideways, v);
+    ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 11-12: the "Regents practice · 9 questions" button never starts a line with its middle dot: on a phone the count
+  // is its own line with no dot; wherever else the count still wraps, the dot goes too
+  for (const o of [{ vp: { width: 320, height: 568 } }, { vp: { width: 360, height: 740 }, dark: true }, { vp: { width: 360, height: 740 }, forced: true }, { vp: { width: 360, height: 740 }, es: true }, { vp: { width: 568, height: 320 }, es: true }, { vp: { width: 1280, height: 800 } }, { vp: { width: 1280, height: 800 }, es: true }]) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: o.vp, dark: o.dark, forced: o.forced });
+    await page.evaluate(() => { window.StepCheckTreeConfig.regents.minDone = 0; });
+    if (o.es) await page.click('#lang-toggle');
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#rg-entry-count');
+    const v = await page.evaluate(() => {
+      const b = document.getElementById('rg-start'), n = b.querySelector('.rg-entry__name').getBoundingClientRect(), c = document.getElementById('rg-entry-count'), cr = c.getBoundingClientRect();
+      const dot = getComputedStyle(c, '::before').content;
+      return { phone: matchMedia('(max-width: 40rem)').matches, wrapped: cr.top >= n.bottom - 2, dot: dot !== 'none' && dot !== 'normal' && /·/.test(dot), count: c.textContent, inside: cr.right <= b.getBoundingClientRect().right + 1, sideways: document.documentElement.scrollWidth > innerWidth };
+    });
+    const name = 'fix 11-12 (' + o.vp.width + 'x' + o.vp.height + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + (o.es ? ', Spanish' : '') + ')';
+    if (v.phone) ok(name + ': on a phone the count is a line of its own with no dot in front', v.wrapped && !v.dot && /\d/.test(v.count) && v.inside && !v.sideways, JSON.stringify(v));
+    else ok(name + ': "· n questions" beside the name, never a line that starts with the dot', (v.wrapped ? !v.dot : v.dot) && v.inside && !v.sideways, JSON.stringify(v));
+    ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 11-14: a tab whose label wraps (Spanish "Árbol de habilidades" on a phone) keeps its words next to its icon
+  for (const o of [{ vp: { width: 320, height: 568 }, es: true }, { vp: { width: 360, height: 740 }, es: true }, { vp: { width: 360, height: 740 }, es: true, dark: true }, { vp: { width: 360, height: 740 }, es: true, forced: true },
+    { vp: { width: 568, height: 320 }, es: true }, { vp: { width: 740, height: 360 }, es: true }, { vp: { width: 768, height: 1024 }, es: true }, { vp: { width: 1280, height: 800 }, es: true }, { vp: { width: 360, height: 740 } }]) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: o.vp, dark: o.dark, forced: o.forced });
+    if (o.es) await page.click('#lang-toggle');
+    const v = await page.evaluate(() => Array.from(document.querySelectorAll('.view-tab')).map((t) => {
+      const icon = t.querySelector('.view-tab__icon').getBoundingClientRect(), label = t.querySelector('span:last-child'), rg = document.createRange();
+      rg.selectNodeContents(label);
+      const lines = Array.from(rg.getClientRects()).filter((r) => r.width > 0);
+      return { text: label.textContent, lines: new Set(lines.map((r) => Math.round(r.top))).size, gap: Math.round(Math.max(...lines.map((r) => r.left)) - icon.right), right: Math.round(t.getBoundingClientRect().right) };
+    }).concat([{ sideways: document.documentElement.scrollWidth > innerWidth }]));
+    const name = 'fix 11-14 (' + o.vp.width + 'x' + o.vp.height + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + (o.es ? ', Spanish' : '') + ')';
+    const tabs = v.slice(0, -1);
+    ok(name + ': every line of each tab\'s label starts next to its icon (at most 12 px away), wrapped or not', tabs.length === 2 && tabs.every((t) => t.gap >= 0 && t.gap <= 12 && t.right <= o.vp.width) && !v[v.length - 1].sideways, JSON.stringify(v));
+    ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 1a-12: in "Explore with pictures" every button over the picture (the term groups' tray, the tiles) is at least
+  // 44 x 44 px, the buttons never overlap and each still covers what it stands for
+  for (const o of [{ vp: { width: 320, height: 568 } }, { vp: { width: 360, height: 740 }, dark: true }, { vp: { width: 360, height: 740 }, forced: true }, { vp: { width: 568, height: 320 } }, { vp: { width: 768, height: 1024 } }, { vp: { width: 1280, height: 800 } }]) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: o.vp, dark: o.dark, forced: o.forced });
+    const hitBoxes = () => page.evaluate(() => {
+      const hs = Array.from(document.querySelectorAll('#explore-pic .explore-hit')).map((b) => {
+        const r = b.getBoundingClientRect(), parts = Array.from(document.querySelectorAll('#explore-pic svg [data-term="' + b.dataset.term + '"]')).map((g) => g.getBoundingClientRect()).filter((x) => x.width);
+        return { id: b.dataset.term, x: r.left, y: r.top, w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10, covers: parts.length > 0 && parts.every((x) => x.left >= r.left - 0.5 && x.right <= r.right + 0.5 && x.top >= r.top - 0.5 && x.bottom <= r.bottom + 0.5) };
+      });
+      const meet = hs.some((a, i) => hs.slice(i + 1).some((b) => a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5));
+      return { pic: document.querySelector('#explore-pic .pic-frame').dataset.pic, hs, meet, sideways: document.documentElement.scrollWidth > innerWidth };
+    });
+    await pickProblem(page, '3x + 5 − x + 2');
+    await page.click('#btn-explore');
+    await tapChip(page, '3x');
+    const groups = await hitBoxes();
+    for (const c of ['−x', '5', '2']) await tapChip(page, c);
+    await guessTiles(page, 2, 1);
+    const tilesV = await hitBoxes();
+    const name = 'fix 1a-12 (' + o.vp.width + 'x' + o.vp.height + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
+    const good = (v, pic, n) => v.pic === pic && v.hs.length === n && v.hs.every((x) => x.w >= 44 - 0.5 && x.h >= 44 - 0.5 && x.covers) && !v.meet && !v.sideways;
+    ok(name + ': the term groups\' buttons (the tray of terms not sorted yet and the sorted one) are 44 x 44 px or more, apart, each on its term', good(groups, 'termGroups', 4), JSON.stringify(groups));
+    ok(name + ': the tiles\' buttons are 44 x 44 px or more, apart, each on its tiles', good(tilesV, 'tiles', 4), JSON.stringify(tilesV));
+    ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 1a-13: the skill drawer's title bar is as wide as the drawer (no sideways scroll inside it, its edges whole) and
+  // sits flush with the drawer's top edge, before and after the drawer is scrolled
+  for (const o of [{ vp: { width: 320, height: 568 } }, { vp: { width: 360, height: 740 }, dark: true }, { vp: { width: 360, height: 740 }, forced: true }, { vp: { width: 568, height: 320 } }, { vp: { width: 740, height: 360 } }, { vp: { width: 768, height: 1024 } }, { vp: { width: 1280, height: 800 } }]) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: o.vp, dark: o.dark, forced: o.forced });
+    await treeOpen(page, 'found-integer-add-sub');
+    const read = () => page.evaluate(() => {
+      const p = document.getElementById('te-panel'), top = p.querySelector('.te-panel__top'), pr = p.getBoundingClientRect(), tr = top.getBoundingClientRect(), cs = getComputedStyle(p);
+      const inner = { left: pr.left + parseFloat(cs.borderLeftWidth), right: pr.right - parseFloat(cs.borderRightWidth), top: pr.top + parseFloat(cs.borderTopWidth) };
+      return { scrollW: p.scrollWidth, clientW: p.clientWidth, left: Math.round(tr.left - inner.left), right: Math.round(inner.right - tr.right), top: Math.round(tr.top - inner.top), scrolled: p.scrollTop, canScroll: p.scrollHeight > p.clientHeight + 40, sideways: document.documentElement.scrollWidth > innerWidth };
+    });
+    const before = await read();
+    await page.evaluate(() => { const p = document.getElementById('te-panel'); p.scrollLeft = 50; p.scrollTop = 120; });
+    const after = await read();
+    const name = 'fix 1a-13 (' + o.vp.width + 'x' + o.vp.height + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
+    const flush = (v) => v.scrollW <= v.clientW && Math.abs(v.left) <= 1 && Math.abs(v.right) <= 1 && Math.abs(v.top) <= 1 && !v.sideways;
+    ok(name + ': the drawer\'s title bar fills the drawer edge to edge at its top, and the drawer does not scroll sideways', flush(before), JSON.stringify(before));
+    ok(name + ': after the drawer is scrolled down the title bar still sits flush with its top edge', flush(after) && (!after.canScroll || after.scrolled > 0), JSON.stringify(after));
+    ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 1a-9: "Like terms practice": after "My turn" the problem, line 1 ("Done for you") and the empty line 2 that has
+  // the focus are all on the screen, wherever the button was when the student pressed it
+  for (const o of [{ vp: { width: 320, height: 568 }, at: 'center' }, { vp: { width: 320, height: 568 }, at: 'end' }, { vp: { width: 360, height: 740 }, at: 'start', dark: true }, { vp: { width: 360, height: 740 }, at: 'center', forced: true },
+    { vp: { width: 568, height: 320 }, at: 'center' }, { vp: { width: 740, height: 360 }, at: 'end' }, { vp: { width: 768, height: 1024 }, at: 'center' }, { vp: { width: 1280, height: 800 }, at: 'center' }]) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: o.vp, dark: o.dark, forced: o.forced });
+    await page.click('#tab-path');
+    for (let n = 0; n < 8 && await page.$('#path-next-step'); n++) await page.click('#path-next-step');
+    await page.$eval('#path-my-turn', (b, at) => b.scrollIntoView({ block: at }), o.at);
+    await page.click('#path-my-turn');
+    await page.waitForFunction(() => document.activeElement && /^line-/.test(document.activeElement.id));
+    await page.waitForTimeout(150);
+    const v = await page.evaluate(() => {
+      const r = (id) => { const e = document.getElementById(id), b = e.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom), in: b.top >= -1 && b.bottom <= innerHeight + 1 }; };
+      return { focus: document.activeElement.id, problem: r('problem-line'), line1: r('line-0'), line2: r('line-1'), badge: (document.querySelector('#row-0 .row-badge') || {}).textContent || '', innerH: innerHeight, sideways: document.documentElement.scrollWidth > innerWidth };
+    });
+    const name = 'fix 1a-9 (' + o.vp.width + 'x' + o.vp.height + ', "My turn" at the ' + o.at + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
+    ok(name + ': the problem, line 1 ("Done for you") and the focused empty line 2 are all on the screen', v.focus === 'line-1' && v.problem.in && v.line1.in && v.line2.in && /Done for you/.test(v.badge) && !v.sideways, JSON.stringify(v));
+    ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }  // fix 1a-11: "See an example" never opens on "An easier one" (or "A harder one") with nothing shown to compare it to:
+  // for "Solve 5x − 7 = 18" the typical example is the student's own problem, so the first card shown is the easy one;
+  // its level line waits until the student steps to another one, and the typical card still says "A typical one"
+  for (const o of [{ vp: { width: 320, height: 568 } }, { vp: { width: 360, height: 740 }, lang: 'es', dark: true }, { vp: { width: 1280, height: 800 }, forced: true }]) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: o.vp, dark: o.dark, forced: o.forced, query: o.lang ? '?lang=' + o.lang : '' });
+    const W = require('../src/strings.js')[o.lang || 'en'];
+    const read = () => page.evaluate(() => {
+      const x = document.querySelector('#feedback-body .exm');
+      return x ? { level: x.querySelector('.exm-level') ? x.querySelector('.exm-level').textContent : null, problem: (x.querySelector('.ex-problem') || {}).textContent || '',
+        btns: Array.from(x.querySelectorAll('button[data-fk]')).map((b) => b.getAttribute('data-fk')), sideways: document.documentElement.scrollWidth > innerWidth } : null;
+    });
+    await customProblem(page, 'Solve 5x − 7 = 18');
+    await page.click('#btn-example');
+    await page.waitForSelector('#feedback-body .exm');
+    const first = await read();
+    await page.click('[data-fk="exm-harder"]');
+    const harder = await read();
+    await page.click('[data-fk="exm-easier"]');
+    const back = await read();
+    const name = 'fix 1a-11 (' + o.vp.width + 'x' + o.vp.height + (o.lang ? ', ' + o.lang : '') + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
+    ok(name + ': the first example (the easy one, as the typical one is the student\'s problem) shows no level line, only "Show a harder one"',
+      first && first.level === null && /2x \+ 3 = 11/.test(first.problem) && first.btns.indexOf('exm-harder') >= 0 && first.btns.indexOf('exm-easier') < 0 && !first.sideways, JSON.stringify(first));
+    ok(name + ': after a step the level lines are there to compare ("' + W['exm-level-harder'] + '", then "' + W['exm-level-easy'] + '")',
+      harder && harder.level === W['exm-level-harder'] && back && back.level === W['exm-level-easy'] && !harder.sideways && !back.sideways, JSON.stringify([harder, back]));
+    ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // fix 1a-11: a problem whose first example is the typical one still says "A typical one" at once
+  {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: { width: 320, height: 568 } });
+    await customProblem(page, 'Solve 2x + 3 = 11');
+    await page.click('#btn-example');
+    await page.waitForSelector('#feedback-body .exm');
+    const lvl = await page.evaluate(() => { const e = document.querySelector('#feedback-body .exm .exm-level'); return e ? e.textContent : null; });
+    ok('fix 1a-11 (320x568): a first example that is the typical one says "A typical one" at once', lvl === 'A typical one', String(lvl));
+    ok('fix 1a-11 (320x568, typical): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- look-b: buttons, pictures, polish
+  // look-b
+  // 11-5: in "Your toolbox" the tool's name and its sentence are two lines, never one run-on sentence
+  for (const [lang, width] of [['', 360], ['?lang=es', 320]]) {
+    const { page, ctx } = await newPage(browser, { viewport: { width, height: 800 }, query: lang });
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#tree-tools .tool');
+    const tools = await page.evaluate(() => Array.from(document.querySelectorAll('#tree-tools .tool__body')).map((b) => {
+      const name = b.querySelector('strong'), note = b.querySelector('.tool__note');
+      return { name: name && name.getBoundingClientRect(), note: note && note.getBoundingClientRect(), noteText: note ? note.textContent : '', loose: Array.from(b.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim()) };
+    }));
+    ok('11-5 toolbox' + (lang ? ' (es)' : '') + ': every tool name sits on its own line above its note', tools.length > 0 && tools.every((x) => x.name && x.note && x.noteText && !x.loose && x.note.top >= x.name.bottom - 1), JSON.stringify(tools[0]));
+    const fits = await page.evaluate(() => { const box = document.querySelector('#tree-tools .tools').getBoundingClientRect(); return Array.from(document.querySelectorAll('#tree-tools .tool')).every((t) => t.getBoundingClientRect().right <= box.right + 0.5); });
+    ok('11-5 toolbox at ' + width + ' px: every tool fits inside the toolbox (no text cut off on the right)', fits);
+    await ctx.close();
+  }
+  // 11-1: the grid's y-axis numbers end left of the axis line (text-anchor end wins over the class rule), x numbers stay centered
+  for (const opt of [{ viewport: { width: 360, height: 800 } }, { dark: true }]) {
+    const { page, ctx } = await newPage(browser, opt);
+    await page.evaluate(() => { const c = window.StepCheckTreeConfig.regents; c.seed = 3; c.minDone = 0; c.set.mc = 0; c.set.two = 1; c.set.four = 0; c.set.minGrid = 0; });
+    await page.click('#view-tab-tree');
+    await page.click('#rg-start');
+    await page.waitForSelector('#gd-board svg .gd-tick');
+    const g = await page.evaluate(() => {
+      const svg = document.querySelector('#gd-board svg');
+      const axis = Array.from(svg.querySelectorAll('line.gd-axis')).find((l) => l.getAttribute('x1') === l.getAttribute('x2'));
+      const ax = +axis.getAttribute('x1');
+      const ys = [], xs = [];
+      svg.querySelectorAll('text.gd-tick').forEach((t) => {
+        const b = t.getBBox(), a = t.getAttribute('text-anchor');
+        if (a) ys.push({ t: t.textContent, a, cs: getComputedStyle(t).textAnchor, l: b.x, r: b.x + b.width });
+        else xs.push({ cs: getComputedStyle(t).textAnchor });
+      });
+      return { ax, ys, xs };
+    });
+    const clear = g.ys.length > 0 && g.ys.every((y) => y.cs === y.a && (y.a === 'end' ? y.r < g.ax : y.l > g.ax));
+    ok('11-1 grid' + (opt.dark ? ' (dark)' : ' (360 px)') + ': every y-axis number sits clear of the axis line', clear, JSON.stringify(g.ys.filter((y) => !(y.cs === y.a && (y.a === 'end' ? y.r < g.ax : y.l > g.ax))).slice(0, 3)));
+    ok('11-1 grid' + (opt.dark ? ' (dark)' : ' (360 px)') + ': the x-axis numbers stay centered under their marks', g.xs.length > 0 && g.xs.every((x) => x.cs === 'middle'));
+    await ctx.close();
+  }
+  // 11-4: after "Show your teacher" on the session's closing screen there is one Close (the session's), not two
+  for (const lang of ['', '?lang=es']) {
+    const { page, ctx } = await newPage(browser, { viewport: { width: 360, height: 800 }, mock: true, mode: 'quick', query: lang });
+    await page.click('#ss-checkup');
+    await page.waitForSelector('#qc-stop');
+    await page.click('#qc-stop');
+    if (await page.$('#qc-go')) await page.click('#qc-go'); else { await page.click('#view-tab-practice'); await page.click('#ss-start'); }
+    await page.waitForSelector('#ss-step-title');
+    const ssNow = () => page.evaluate(() => { const tt = document.getElementById('ss-step-title'); return { step: tt ? tt.dataset.step : null, key: tt ? tt.dataset.key : null, lines: Array.from(document.querySelectorAll('.line-input')).map((x) => x.value) }; });
+    for (let i = 0; i < 14; i++) {
+      const v = await ssNow();
+      if (!v.step || v.step === 'done') break;
+      if (v.step === 'learn') { await page.click('#ss-learn-go'); await page.waitForFunction((k) => { const tt = document.getElementById('ss-step-title'); return !tt || tt.dataset.step !== 'learn'; }); continue; }
+      const sol = await page.evaluate((k) => { const p = window.StepCheckData.problems.find((x) => x.id === k || ('problem:' + x.id) === k); return p ? p.solution : null; }, v.key);
+      if (!sol) break;
+      if (v.step === 'exit') { const sb = await page.$('#ss-sure button'); if (sb) await sb.click(); }
+      const start = v.lines[0] && v.lines[0] === sol[0] ? 1 : 0;
+      for (let k = start; k < sol.length; k++) { if (!(await page.$('#line-' + k))) await page.click('#btn-add'); await page.fill('#line-' + k, sol[k]); }
+      await page.click('#btn-check');
+      await page.waitForSelector('#ss-finish, #ss-next-fb, #ss-next');
+      if (await page.$('#ss-finish')) { await page.click('#ss-finish'); break; }
+      const before = v.key;
+      await page.click((await page.$('#ss-next-fb')) ? '#ss-next-fb' : '#ss-next');
+      await page.waitForFunction((k) => { const tt = document.getElementById('ss-step-title'); return !tt || tt.dataset.key !== k || tt.dataset.step === 'done'; }, before);
+    }
+    await page.waitForSelector('#ss-teacher');
+    await page.click('#ss-teacher');
+    await page.waitForSelector('#ho-card-ss');
+    const btns = await page.$$eval('#ss-box button', (bs) => bs.filter((b) => b.checkVisibility()).map((b) => ({ id: b.id, text: b.textContent.trim() })));
+    const closes = btns.filter((b) => /^(Close|Cerrar)$/.test(b.text));
+    ok('11-4 session closing' + (lang ? ' (es)' : '') + ': with the teacher card open there is one Close, the session\'s', closes.length === 1 && closes[0].id === 'ss-close', JSON.stringify(closes));
+    const exp = await page.$eval('#ss-teacher', (b) => b.getAttribute('aria-expanded') + ' ' + b.getAttribute('aria-controls'));
+    await page.click('#ss-teacher');
+    ok('11-4 session closing' + (lang ? ' (es)' : '') + ': "Show your teacher" opens and closes the card (aria-expanded, aria-controls)', exp === 'true ho-card-ss' && !(await page.$('#ho-card-ss')) && await page.$eval('#ss-teacher', (b) => b.getAttribute('aria-expanded') === 'false' && document.activeElement === b), exp);
+    await ctx.close();
+  }
+  // 11-10: the keyboard ring on a primary button (and on the checked Regents switch) is not the button's own blue
+  for (const dark of [false, true]) {
+    const { page, ctx } = await newPage(browser, { dark });
+    await page.focus('#btn-check');
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    const btn = await page.evaluate(() => { const b = document.activeElement, cs = getComputedStyle(b); return { id: b.id, fv: b.matches(':focus-visible'), ring: cs.outlineColor, style: cs.outlineStyle, width: cs.outlineWidth, bg: cs.backgroundColor }; });
+    ok('11-10 focus ring' + (dark ? ' (dark)' : '') + ': "Check my work" with keyboard focus has a 3 px ring of another color than the button', btn.id === 'btn-check' && btn.fv && btn.style === 'solid' && btn.width === '3px' && btn.ring !== btn.bg, JSON.stringify(btn));
+    // the checked Regents switch: its track is the same blue when on
+    const sw = await page.evaluate(() => {
+      const lab = document.createElement('label'); lab.className = 'rg-switch'; lab.id = 'probe-11-10';
+      lab.innerHTML = '<input type="checkbox" role="switch" class="rg-switch__input" checked><span class="rg-switch__track" aria-hidden="true"></span><span class="rg-switch__words">probe</span>';
+      document.getElementById('btn-check').after(lab);
+      return true;
+    });
+    await page.focus('#btn-check');
+    await page.keyboard.press('Tab');
+    const tr = await page.evaluate(() => { const i = document.activeElement, t = i.nextElementSibling, cs = getComputedStyle(t); const r = { onSwitch: i.classList.contains('rg-switch__input'), fv: i.matches(':focus-visible'), ring: cs.outlineColor, style: cs.outlineStyle, bg: cs.backgroundColor }; document.getElementById('probe-11-10').remove(); return r; });
+    ok('11-10 focus ring' + (dark ? ' (dark)' : '') + ': the checked Regents switch with keyboard focus has a ring of another color than its track', sw && tr.onSwitch && tr.fv && tr.style === 'solid' && tr.ring !== tr.bg, JSON.stringify(tr));
+    await ctx.close();
+  }
+  // 11-9: a pressed button looks pressed (darker, and 1 px down unless motion is reduced); a Regents choice only darkens
+  for (const opt of [{ viewport: { width: 360, height: 800 } }, { viewport: { width: 360, height: 800 }, reduced: true }, { dark: true }]) {
+    const { page, ctx } = await newPage(browser, opt);
+    await page.evaluate(() => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'rg-choice'; b.id = 'probe-11-9'; b.textContent = '(1) probe';
+      document.getElementById('btn-check').after(b);
+    });
+    const pressed = async (sel) => {
+      await page.$eval(sel, (e) => e.scrollIntoView({ block: 'center' }));
+      const box = await page.$eval(sel, (e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+      const st = () => page.$eval(sel, (e) => { const cs = getComputedStyle(e); return { filter: cs.filter, transform: cs.transform }; });
+      const up = await st();
+      await page.mouse.move(box.x, box.y); await page.mouse.down();
+      const down = await st();
+      await page.mouse.move(1, 1); await page.mouse.up();
+      return { up, down };
+    };
+    const tag = opt.reduced ? ' (reduced motion)' : opt.dark ? ' (dark)' : ' (360 px)';
+    const moves = !opt.reduced;
+    for (const [sel, name] of [['#btn-check', '"Check my work"'], ['#tab-custom', 'a topic pill'], ['#view-tab-tree', 'the "Skill tree" tab']]) {
+      const r = await pressed(sel);
+      ok('11-9 pressed' + tag + ': ' + name + ' darkens while pressed' + (moves ? ' and moves 1 px down' : ' and does not move'),
+        r.up.filter === 'none' && /brightness\(0\.94\)/.test(r.down.filter) && (moves ? /matrix\(1, 0, 0, 1, 0, 1\)/.test(r.down.transform) : r.down.transform === 'none'), JSON.stringify(r));
+    }
+    const rg = await pressed('#probe-11-9');
+    ok('11-9 pressed' + tag + ': a Regents choice darkens while pressed and never moves', /brightness\(0\.94\)/.test(rg.down.filter) && rg.down.transform === 'none', JSON.stringify(rg));
+    await page.$eval('#probe-11-9', (b) => b.setAttribute('aria-disabled', 'true'));
+    const off = await pressed('#probe-11-9');
+    ok('11-9 pressed' + tag + ': a Regents choice that is off does not react', off.down.filter === 'none', JSON.stringify(off));
+    await ctx.close();
+  }
+  // 1c-9: the rocket's unbuilt parts, the journey line and its stops, and the Regents-ready bar's edge are visible (3:1 or more)
+  for (const opt of [{ viewport: { width: 320, height: 800 } }, { dark: true }, { forced: true }]) {
+    const { page, ctx } = await newPage(browser, opt);
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#tree-hud .rocket__part');
+    const m = await page.evaluate(() => {
+      const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const b = getComputedStyle(e).backgroundColor; if (b && !/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(b)) return b; } return getComputedStyle(document.body).backgroundColor; };
+      const one = (sel, prop) => { const el = document.querySelector(sel); return el ? { c: getComputedStyle(el)[prop], bg: bgOf(el.closest('svg') || el.parentElement) } : null; };
+      return { ghost: one('#tree-hud .rocket__part:not(.is-built)', 'stroke'), line: one('#tree-hud .rocket-map__line', 'stroke'), stop: one('#tree-hud .rocket-map__stop:not(.is-passed):not(.is-here)', 'stroke'), bar: one('#tree-hud .hud-ready__bar', 'borderTopColor') };
+    });
+    const tag = opt.forced ? ' (forced colors)' : opt.dark ? ' (dark)' : ' (320 px)';
+    for (const [k, name] of [['ghost', 'an unbuilt rocket part'], ['line', 'the journey line'], ['stop', 'a stop not reached yet'], ['bar', 'the Regents-ready bar\'s edge']]) {
+      const v = m[k];
+      if (!v && k !== 'ghost') continue;
+      const r = v ? contrast(v.c, v.bg) : NaN;
+      ok('1c-9 rocket' + tag + ': ' + name + ' stands out from the panel (' + (r ? r.toFixed(2) : '?') + ':1, 3:1 needed)', r >= 3, JSON.stringify(v));
+    }
+    await ctx.close();
+  }
+  // 11-7: ▲ is the skill tree's mark only: the streak, a mission that is ready and the rocket's "you are here" use other marks
+  for (const lang of ['', '?lang=es']) {
+    const d0 = new Date(), dayS = d0.getFullYear() + '-' + String(d0.getMonth() + 1).padStart(2, '0') + '-' + String(d0.getDate()).padStart(2, '0');
+    const doneG = require('../data/skills.json').filter((x) => x.unit === 'foundations').map((x) => x.id);
+    const codeG = require('../src/savecode.js').encode({ day: dayS, done: doneG, fresh: Object.fromEntries(doneG.map((id) => [id, dayS])), xp: 100, streak: 1, freezes: 0, abilities: [], solved: 5, quests: 0 });
+    const { page, ctx } = await newPage(browser, { query: lang });
+    await page.click('#view-tab-tree');
+    await page.fill('#save-input', codeG);
+    await page.click('#save-load');
+    await page.waitForFunction(() => !!document.querySelector('.te-board .te-card[data-unit="foundations"] [data-mission="ready"]') && !!document.querySelector('.mission--ready'));
+    const tri = await page.evaluate(() => ({
+      streak: document.getElementById('hud-streak').previousElementSibling.textContent,
+      mission: document.querySelector('.mission--ready .mission__mark').textContent,
+      card: document.querySelector('.te-board .te-card[data-unit="foundations"] [data-mission="ready"]').textContent,
+      here: (document.querySelector('#tree-hud .rocket-map__here') || {}).tagName,
+      others: Array.from(document.querySelectorAll('#view-tree *')).filter((e) => e.children.length === 0 && /▲/.test(e.textContent) && e.checkVisibility()).map((e) => e.className)
+    }));
+    ok('11-7 marks' + (lang ? ' (es)' : '') + ': the streak, a ready mission (list and map card) and the rocket\'s "you are here" are not the tree\'s ▲',
+      !/▲/.test(tri.streak) && !/▲/.test(tri.mission) && !/▲/.test(tri.card) && tri.here === 'circle' && tri.others.length === 0, JSON.stringify(tri));
+    ok('11-7 marks' + (lang ? ' (es)' : '') + ': the "Skill tree" tab keeps its ▲', await page.$eval('#view-tab-tree', (b) => b.textContent.includes('▲')));
+    await ctx.close();
+  }
+  // 11-8: the rocket's sentences sit in a column wide enough to read (left-aligned, two or three lines each), not a narrow tower
+  for (const opt of [{ viewport: { width: 1280, height: 800 } }, { viewport: { width: 1280, height: 800 }, query: '?lang=es', dark: true }, { viewport: { width: 320, height: 800 } }]) {
+    const { page, ctx } = await newPage(browser, opt);
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#tree-hud .rocket');
+    const m = await page.evaluate(() => {
+      const lines = (id) => { const e = document.getElementById(id), cs = getComputedStyle(e); return { n: Math.round(e.getBoundingClientRect().height / parseFloat(cs.lineHeight)), align: cs.textAlign }; };
+      return { col: document.querySelector('.hud-rocket').getBoundingClientRect().width, words: lines('hud-rocket'), next: lines('hud-rocket-next'), part: lines('hud-rocket-part'),
+        hud: document.getElementById('tree-hud').getBoundingClientRect().height, wide: document.documentElement.scrollWidth > window.innerWidth };
+    });
+    const w = opt.viewport.width, tag = ' at ' + w + ' px' + (opt.query ? ' (es, dark)' : '');
+    const left = [m.words, m.next, m.part].every((x) => x.align === 'start' || x.align === 'left');
+    if (w > 480) ok('11-8 rocket panel' + tag + ': a column of 12rem or more, the sentences left-aligned in 3 lines or fewer each, the panel under 400 px tall',
+      m.col >= 192 && left && m.words.n <= 3 && m.next.n <= 2 && m.part.n <= 2 && m.hud < 400, JSON.stringify(m));
+    else ok('11-8 rocket panel' + tag + ': the sentences left-aligned and the page does not scroll sideways', left && !m.wide, JSON.stringify(m));
+    await ctx.close();
+  }
+  // look-b
+  // 1c-5: the photo file inputs are hidden; Tab onto one rings the button-like label you see (sheet and "My own problem")
+  for (const opt of [{ viewport: { width: 320, height: 800 } }, { dark: true, query: '?lang=es' }, { forced: true }]) {
+    const { page, ctx } = await newPage(browser, Object.assign({ mock: true }, opt));
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    const ring = async (input) => {
+      await page.focus(input);
+      await page.keyboard.press('Shift+Tab');
+      await page.keyboard.press('Tab');
+      return page.evaluate((sel) => {
+        const i = document.querySelector(sel), l = document.querySelector('label[for="' + i.id + '"]'), cs = getComputedStyle(l);
+        return { active: document.activeElement === i, fv: i.matches(':focus-visible'), style: cs.outlineStyle, width: parseFloat(cs.outlineWidth), color: cs.outlineColor };
+      }, input);
+    };
+    const tag = opt.forced ? ' (forced colors)' : opt.dark ? ' (es, dark)' : ' (320 px)';
+    const a = await ring('#photo-input');
+    ok('1c-5 photo' + tag + ': Tab onto the hidden photo input rings "Take or upload a photo"', a.active && a.fv && a.style === 'solid' && a.width >= 2, JSON.stringify(a));
+    const quiet = await page.evaluate(() => { document.activeElement.blur(); return getComputedStyle(document.querySelector('label[for="photo-input"]')).outlineStyle; });
+    ok('1c-5 photo' + tag + ': the label has no ring once the focus leaves the input', quiet === 'none', quiet);
+    await page.click('#tab-custom');
+    await page.waitForSelector('#own-photo-input');
+    const b = await ring('#own-photo-input');
+    ok('1c-5 own photo' + tag + ': Tab onto the hidden photo input rings "Take or upload a photo of your problem"', b.active && b.fv && b.style === 'solid' && b.width >= 2, JSON.stringify(b));
+    await ctx.close();
+  }
+  // 1c-8: "Show coming soon" and the legend's "Coming soon" show only while some skill is coming soon (none with today's map)
+  {
+    const SOON = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.progress) v.progress.canFinish = { problems: 40, withTyped: 40 }; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+    for (const [name, opt] of [['today\'s map', {}], ['today\'s map (es)', { query: '?lang=es' }], ['a map with coming-soon skills', { init: SOON }]]) {
+      const { page, ctx, errors } = await newPage(browser, opt);
+      await page.click('#view-tab-tree');
+      await page.waitForSelector('#tree-legend .tree-legend__item');
+      const m = await page.evaluate(() => ({ box: !!document.getElementById('te-soon'), legend: !!document.querySelector('#tree-legend .tree-legend__item--soon'),
+        soon: StepCheckTreeConfig.progress.canFinish.problems }));
+      const want = !!opt.init;
+      ok('1c-8 ' + name + ': the "Show coming soon" switch and the legend\'s "Coming soon" are ' + (want ? 'there' : 'left out'), m.box === want && m.legend === want, JSON.stringify(m));
+      if (want) {
+        await page.evaluate(() => { location.hash = '#branch-foundations'; });
+        await page.waitForSelector('#tree-explorer .te-branch[data-unit="foundations"]');
+        const before = await page.$$eval('#tree-explorer .tree-node', (n) => n.length);
+        await page.check('#te-soon');
+        await page.waitForTimeout(100);
+        const after = await page.$$eval('#tree-explorer .tree-node', (n) => n.length);
+        ok('1c-8 ' + name + ': ticking the switch shows more skills, and it stays to be unticked', after > before && !!(await page.$('#te-soon')), before + ' -> ' + after);
+      }
+      ok('1c-8 ' + name + ': no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+  // 1d-13: "Explain one step in your own words" names the reason box (not only its placeholder), with the note as its description
+  for (const [lang, opt] of [['en', { mock: true }], ['es', { query: '?lang=es' }]]) {
+    const { page, ctx, errors } = await newPage(browser, opt);
+    await page.fill('#line-0', '2x + 6 = 14');
+    await page.fill('#line-1', '2x = 8');
+    await page.fill('#line-2', 'x = 4');
+    await page.click('#btn-check');
+    await page.waitForSelector('#explain-text');
+    const words = lang === 'es' ? ['Explica un paso con tus propias palabras', 'Decir por qué funciona un paso'] : ['Explain one step in your own words', 'Saying why a step works'];
+    const snap = await page.locator('.explain').ariaSnapshot();
+    const named = await page.getByRole('textbox', { name: words[0] }).count();
+    const desc = await page.$eval('#explain-text', (ta) => (ta.getAttribute('aria-describedby') || '').split(' ').map((id) => (document.getElementById(id) || {}).textContent || '').join(' '));
+    ok('1d-13 explain (' + lang + '): the reason box is named by the visible heading, and the note describes it', named === 1 && desc.includes(words[1]), snap + ' | ' + desc);
+    ok('1d-13 explain (' + lang + '): the step menu keeps its own name', /combobox "(Step to explain|Paso para explicar)"/.test(snap), snap);
+    ok('1d-13 explain (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 1d-14: "Try another problem" on "My own problem" puts the focus (and the view) back on the empty problem box
+  const STR = require('../src/strings.js');
+  for (const [lang, opt, keys] of [['en', { mock: true }, false], ['es', { query: '?lang=es', viewport: { width: 320, height: 640 } }, true]]) {
+    const { page, ctx, errors } = await newPage(browser, opt);
+    await ownType(page);
+    await ownSolve(page);
+    const next = page.getByRole('button', { name: STR[lang]['next-problem'], exact: true });
+    if (keys) { await next.focus(); await page.keyboard.press('Enter'); } else await next.click();
+    await page.waitForFunction(() => document.getElementById('custom-problem') && document.getElementById('custom-problem').value === '');
+    const m = await page.evaluate(() => { const r = document.getElementById('custom-problem').getBoundingClientRect(); return { active: document.activeElement && document.activeElement.id, top: r.top, bottom: r.bottom, vh: innerHeight }; });
+    ok('1d-14 own problem (' + lang + (keys ? ', keyboard, 320 px' : '') + '): after "Try another problem" the focus is in the empty problem box, on screen', m.active === 'custom-problem' && m.top >= 0 && m.bottom <= m.vh, JSON.stringify(m));
+    ok('1d-14 own problem (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // look-b
+  // 1d-15: after passing an unlock check the drawer shows ONE "Practice this skill" (the check's own), and after
+  // "Back to the skill" the panel's own button comes back
+  {
+    const ENG1 = require('../src/engine.js'), PD1 = require('../src/problems.js'), DI1 = require('../data/diagnostic-items.json').items;
+    const answer = (key) => {
+      const m = /^item:.*:(\d+)$/.exec(key);
+      if (m) return DI1[Number(m[1])].answer;
+      const p = PD1.problems.find((x) => 'problem:' + x.id === key), A = ENG1.analyzeProblem(p.text);
+      return A.kind === 'system' ? A.answerText : p.solution[p.solution.length - 1];
+    };
+    for (const [lang, opt] of [['en', {}], ['es', { query: '?lang=es', viewport: { width: 320, height: 640 } }]]) {
+      const { page, ctx, errors } = await newPage(browser, opt);
+      await page.click('#view-tab-tree');
+      await treeOpen(page, 'lin-distribute');
+      await page.click('#unl-offer');
+      let n = 0;
+      while (await page.$('#unl-answer') && n < 8) {
+        const key = await page.$eval('#unl-problem', (e) => e.dataset.key);
+        await page.fill('#unl-answer', answer(key));
+        await page.press('#unl-answer', 'Enter');
+        n++;
+      }
+      const word = STR[lang]['tree-practice'];
+      const count = () => page.$$eval('#tree-details button', (bs, w) => bs.filter((b) => b.textContent.trim() === w).map((b) => b.id || b.className), word);
+      const after = await count();
+      ok('1d-15 unlock pass (' + lang + '): one "' + word + '" button in the drawer, the check\'s own', after.length === 1 && after[0] === 'unl-practice' && !!(await page.$('#unl-done')), JSON.stringify(after));
+      await page.click('#unl-close');
+      const back = await count();
+      ok('1d-15 unlock pass (' + lang + '): after "Back to the skill" the panel\'s own button is there, once', back.length === 1 && /tree-practice/.test(back[0]), JSON.stringify(back));
+      ok('1d-15 unlock pass (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+  // 11-16: every color of the three stylesheets is a token (a "--" line), "On the path" keeps dark text on its yellow in
+  // light and dark, and the Regents end screen's summary is one rule
+  {
+    const fs1 = require('fs');
+    const loose = [];
+    for (const f of ['src/style.css', 'src/pictures.css', 'src/tree-explorer.css']) {
+      fs1.readFileSync(path.join(__dirname, '..', f), 'utf8').split('\n').forEach((line, i) => {
+        const code = line.replace(/\/\*.*?\*\//g, '');
+        if (/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(code) && !/^\s*(:root[^{]*\{\s*)?--/.test(code) && !/;\s*--[\w-]+\s*:/.test(code)) loose.push(f + ':' + (i + 1));
+      });
+    }
+    ok('11-16: no color outside a token line in the three stylesheets', loose.length === 0, loose.join(', '));
+    const css = fs1.readFileSync(path.join(__dirname, '..', 'src/style.css'), 'utf8');
+    ok('11-16: ".rg-end__summary {" is declared once', (css.match(/^\.rg-end__summary \{/gm) || []).length === 1);
+    for (const dark of [false, true]) {
+      const { page, ctx, errors } = await newPage(browser, { dark, viewport: { width: 320, height: 640 } });
+      const m = await page.evaluate(() => {
+        const t = document.createElement('span'); t.className = 'te-tag te-tag--next'; t.textContent = 'x'; document.body.appendChild(t);
+        const d = document.createElement('details'); d.className = 'rg-end__byparts'; const s = document.createElement('summary'); s.className = 'rg-end__summary'; s.textContent = 'y'; d.appendChild(s); document.body.appendChild(d);
+        const r = { color: getComputedStyle(t).color, bg: getComputedStyle(t).backgroundColor, list: getComputedStyle(s).listStyleType, h: s.getBoundingClientRect().height };
+        t.remove(); d.remove(); return r;
+      });
+      ok('11-16 (' + (dark ? 'dark' : 'light') + '): "On the path" is dark text on yellow, and the summary keeps no list marker and its 44 px', m.color === 'rgb(23, 32, 44)' && /^rgb\((2[0-5]\d), (1[89]\d|2\d\d), /.test(m.bg) && m.list === 'none' && m.h >= 44, JSON.stringify(m));
+      ok('11-16 (' + (dark ? 'dark' : 'light') + '): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
 }
 
 // teachers: one block per fix of the "teachers" group (E2E_ONLY=fixes-teachers runs it alone)
@@ -8787,8 +9478,8 @@ async function ariaChecks(browser) {
       await page.click('#btn-check');
       await page.waitForSelector('#rg-credit.is-on');
       await sheetOpen(true);
-      await snap(page, '7-regents-shown-work', '#regents', 'flow 7, a shown-work question with the formula sheet open');
-      await snap(page, '7-regents-credit', '#rg-after', 'flow 7, the credit box under the checked work');
+      await snap(page, '7-regents-shown-work', '#regents', 'flow 7, a shown-work question (its formula sheet, open, is under the work)');
+      await snap(page, '7-regents-credit', '#rg-after', 'flow 7, the credit box under the checked work, then the open formula sheet');
       // the end of the set: the line that opens the credits by part is named by its words alone (its triangle is drawn by the styles)
       await page.click('#rg-next');
       await page.waitForSelector('#rg-end-parts');
@@ -11999,9 +12690,16 @@ let browser;
     await tabKey(page);
     await page.click('#more-practice');
     ok('s5: "Fewer problems" hides the pool again but keeps the problem being worked on in the list', (await page.$$eval('.problem-btn--pool', (b) => b.length)) === 1 && (await page.$eval('#more-practice', (b) => b.getAttribute('aria-expanded'))) === 'false');
-    // the Numbers topic is new and all pool: its first problem opens, so its list shows
+    // the Numbers topic is new and all pool: its first problem opens and stays in the closed list; the rest of the pool
+    // opens only on "More practice" (review fix 1a-1: a problem the page opens no longer expands the whole pool)
     await page.click('#tab-number');
-    ok('s5: the new Numbers topic holds number-only problems, all from the pool', (await page.$$eval('.problem-btn:not(.problem-btn--pool)', (b) => b.length)) === 0 && (await page.$$eval('.problem-btn--pool', (b) => b.length)) > 20 && /^Simplify /.test(await page.$eval('.problem-btn--pool', (b) => b.textContent)));
+    ok('s5: the new Numbers topic opens one pool problem and keeps the rest behind "More practice"', (await page.$$eval('.problem-btn:not(.problem-btn--pool)', (b) => b.length)) === 0 && (await page.$$eval('.problem-btn--pool', (b) => b.length)) === 1 &&
+      (await page.$eval('#more-practice', (b) => b.getAttribute('aria-expanded'))) === 'false');
+    await page.click('#more-practice');
+    await page.waitForFunction(() => document.getElementById('more-practice').getAttribute('aria-expanded') === 'true').catch(() => {});
+    const numbers = { nonpool: await page.$$eval('.problem-btn:not(.problem-btn--pool)', (b) => b.length), pool: await page.$$eval('.problem-btn--pool', (b) => b.length), first: await page.$$eval('.problem-btn--pool', (b) => b.slice(0, 2).map((x) => x.textContent)), open: await page.$eval('#more-practice', (b) => b.getAttribute('aria-expanded') + ' ' + b.textContent) };
+    ok('s5: the new Numbers topic holds number-only problems, all from the pool', numbers.nonpool === 0 && numbers.pool > 20 && /^Simplify /.test(numbers.first[0] || ''), JSON.stringify(numbers));
+    await page.click('#more-practice');
     // the check-up asks from the item pool; a retake gets new questions
     await page.click('#view-tab-tree');
     await page.click('#diag-start');
@@ -12340,8 +13038,11 @@ let browser;
       ok('skill tree: switching tabs keeps the work in progress (lines and feedback)', JSON.stringify(after) === JSON.stringify(before) && before.lines.join('|') === '2x + 6 = 14|x = 5', JSON.stringify([before, after]).slice(0, 300));
       ok('skill tree: on Practice the address carries no tree link', await page.evaluate(() => location.hash === ''));
       await page.click('#view-tab-tree');
-      ok('skill tree: back on the tree, the same skill is picked and its link is back in the address', await page.evaluate(() =>
-        document.querySelector('.tree-node[aria-current="true"]').dataset.id === 'quad-factor-solve' && location.hash === '#skill-quad-factor-solve' && !document.getElementById('te-panel').hidden));
+      await shownIs(page, '#branch-quadratics').catch(() => {});
+      // (review fix 1a-2: leaving the tree tab closes the drawer quietly, so it never sits over the Practice tab on a phone;
+      // the skill is let go and the address names its region)
+      const backOn = await page.evaluate(() => ({ cur: (document.querySelector('.tree-node[aria-current="true"]') || { dataset: {} }).dataset.id, hash: location.hash, panel: document.getElementById('te-panel').hidden, shown: document.getElementById('tree-explorer').getAttribute('data-shown') }));
+      ok('skill tree: back on the tree, the drawer is closed and the address names the skill\'s region, which is shown', backOn.hash === '#branch-quadratics' && backOn.panel && backOn.shown === '#branch-quadratics', JSON.stringify(backOn));
       // a tree link typed while on Practice opens the tree tab; the work underneath is kept
       await page.click('#view-tab-practice');
       await page.evaluate(() => { location.hash = '#skill-lin-two-step'; });
@@ -12354,9 +13055,10 @@ let browser;
       const back1 = { lines: await page.$$eval('.line-input', (xs) => xs.map((x) => x.value)), fb: await text(page, '#feedback-body'), hash: await page.evaluate(() => location.hash), practice: await page.evaluate(() => !document.getElementById('view-practice').hidden && document.getElementById('view-tree').hidden) };
       ok('skill tree: the browser\'s Back after a typed tree link shows Practice again, with the work in progress', back1.practice && back1.hash === '' && JSON.stringify([back1.lines, back1.fb]) === JSON.stringify([before.lines, before.fb]), JSON.stringify(back1).slice(0, 200));
       await page.goBack();
-      await shownIs(page, '#skill-quad-factor-solve').catch(() => {});
-      ok('skill tree: Back again steps back to the tree view before it, with its drawer as the address says', await page.evaluate(() => !document.getElementById('view-tree').hidden && location.hash === '#skill-quad-factor-solve' &&
-        !document.getElementById('te-panel').hidden && document.querySelector('.tree-node[aria-current="true"]').dataset.id === 'quad-factor-solve'));
+      await shownIs(page, '#branch-quadratics').catch(() => {});
+      // (the entry before is the region view the quiet close left in the address: fix 1a-2 adds no history entry)
+      const back2 = await page.evaluate(() => ({ tree: !document.getElementById('view-tree').hidden, hash: location.hash, panel: document.getElementById('te-panel').hidden, cur: (document.querySelector('.tree-node[aria-current="true"]') || { dataset: {} }).dataset.id }));
+      ok('skill tree: Back again steps back to the tree view before it, the region with no drawer, as the address says', back2.tree && back2.hash === '#branch-quadratics' && back2.panel, JSON.stringify(back2));
       await page.click('#view-tab-practice');
       const after2 = { lines: await page.$$eval('.line-input', (xs) => xs.map((x) => x.value)), fb: await text(page, '#feedback-body') };
       ok('skill tree: after a tree link, Practice still has the work in progress', JSON.stringify(after2) === JSON.stringify(before), JSON.stringify(after2).slice(0, 200));
@@ -12652,8 +13354,9 @@ let browser;
       // (Part 4: found-plot-points opens, and func-is-function, found-inequality-graph, stat-dot-plot-histogram and
       // stat-scatter-association lock behind it; every skill can be finished, so none is coming soon)
       ok('tree progress: a new visit starts with 4 skills open, 137 locked and none coming soon (Part 3: 5, 105 and 31; part 2\'s content: 52 locked and 85 coming soon before)', start.open.join() === 'found-gcf,found-integer-add-sub,found-plot-points,found-term-meaning' && start.locked === 137 && start.soon === 0, JSON.stringify(start));
-      ok('tree progress: every box shows its state with an icon and words, also in its label; the legend names all 6 states', start.words &&
-        start.legend.join('|') === 'Open|Working on it|Done|Ready for a refresh|Locked|Coming soon', JSON.stringify(start.legend));
+      // (review fix 1c-8: "Coming soon" is in the legend only while some skill is coming soon; with today's map none is)
+      ok('tree progress: every box shows its state with an icon and words, also in its label; the legend names the 5 states in use', start.words &&
+        start.legend.join('|') === 'Open|Working on it|Done|Ready for a refresh|Locked', JSON.stringify(start.legend));
       await treeOpen(page, 'lin-distribute');
       const lockedDet = await text(page, '#tree-details');
       ok('tree progress: a locked skill says what it needs, with no practice button', lockedDet.includes('Locked.') && lockedDet.includes('It opens when these skills are done:') &&
@@ -12820,7 +13523,7 @@ let browser;
       await treeShow(page, 'found-integer-add-sub');
       const es = await page.evaluate(() => ({ legend: Array.from(document.querySelectorAll('#tree-legend li')).map((li) => li.querySelector('span:last-child').textContent).join('|'),
         open: document.querySelector('.tree-node[data-id="found-integer-add-sub"]').textContent, pageW: document.documentElement.scrollWidth }));
-      ok('tree progress, Spanish: the states in Spanish; the page fits a phone', es.legend === 'Abierta|Trabajando en ella|Hecha|Lista para repasar|Cerrada|Muy pronto' && es.open.includes('Abierta') && es.pageW <= 390, JSON.stringify(es));
+      ok('tree progress, Spanish: the states in Spanish; the page fits a phone', es.legend === 'Abierta|Trabajando en ella|Hecha|Lista para repasar|Cerrada' && es.open.includes('Abierta') && es.pageW <= 390, JSON.stringify(es));
       await treeOpen(page, 'found-integer-add-sub');
       ok('tree progress, Spanish: "Practicar esta habilidad"', (await text(page, '#tree-details .tree-practice')) === 'Practicar esta habilidad');
       ok('tree progress, Spanish: the open skill stays in view above the drawer on a phone', await page.evaluate(() => {

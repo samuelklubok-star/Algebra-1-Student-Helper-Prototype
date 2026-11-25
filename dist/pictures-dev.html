@@ -24,6 +24,8 @@
   --pen-soft: #e7edfd;
   --mark: #f5cf2e;
   --mark-soft: #fff4c2;
+  /* dark text on the yellow --mark: the same in light and dark (the yellow stays light in both) */
+  --on-mark: #17202c;
   --ok: #1b7a45;
   --ok-soft: #e2f3e9;
   --warn: #b3412a;
@@ -110,7 +112,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .class-form input { flex: 1 1 9rem; min-width: 0; border: 1px solid var(--rule); border-radius: var(--radius); padding: .5rem .7rem; background: var(--sheet); font-size: 1.05rem; letter-spacing: .1em; text-transform: uppercase; }
 
 /* ---------------------------------------------------------------- panels */
-.panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; box-shadow: var(--shadow); padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+/* --panel-pad: the panel's padding, also read by a bar that runs edge to edge inside it (.te-panel__top) */
+.panel { --panel-pad: 1.25rem; background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; box-shadow: var(--shadow); padding: var(--panel-pad); display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
 .step-title { display: flex; align-items: center; gap: .6rem; font-size: 1.2rem; font-weight: 700; }
 .step-no { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--ink); color: var(--sheet); font-size: .95rem; flex: none; }
 
@@ -236,10 +239,17 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .btn[disabled] { opacity: .5; cursor: not-allowed; }
 .btn--primary { background: var(--pen); color: var(--pen-ink); font-size: 1.05rem; padding: .75rem 1.35rem; }
 .btn--primary:hover:not([disabled]) { filter: brightness(1.08); }
+/* the keyboard ring sits 2 px outside a filled blue button, on the page: ink, so it is never the button's own blue */
+.btn--primary:focus-visible { outline-color: var(--ink); }
 .btn--ghost { align-self: flex-start; background: transparent; border-color: var(--rule); color: var(--ink); }
 .btn--ghost:hover:not([disabled]) { border-color: var(--ink-3); }
 .btn--quiet { background: transparent; color: var(--ink-2); padding: .45rem .7rem; }
 .btn--quiet:hover:not([disabled]) { color: var(--ink); background: var(--pen-soft); }
+/* pressed: a tap shows at once that it was heard (hover never fires on a phone); the Regents choices only darken (nothing moves there) */
+.btn:active:not([disabled]), .tab:active, .view-tab:active, .problem-btn:active, button.find-choice:active:not([aria-disabled="true"]), .rg-choice:active:not([aria-disabled="true"]) { filter: brightness(.94); }
+@media (prefers-reduced-motion: no-preference) {
+  .btn:active:not([disabled]), .tab:active, .view-tab:active, .problem-btn:active, button.find-choice:active:not([aria-disabled="true"]) { transform: translateY(1px); }
+}
 .check-row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
 .check-hint { font-size: .9rem; color: var(--ink-3); }
 
@@ -247,6 +257,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .photo { display: flex; flex-direction: column; gap: .6rem; border: 1px dashed var(--rule); border-radius: var(--radius); padding: .85rem; }
 .photo-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .photo-row input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+/* the file input is hidden; its label (the button you see) carries the keyboard ring */
+.photo-row:has(> input[type="file"]:focus-visible) > label { outline: 3px solid var(--pen); outline-offset: 2px; }
 .photo-thumb { max-width: 100%; max-height: 14rem; border-radius: 8px; border: 1px solid var(--rule); object-fit: contain; align-self: flex-start; }
 .photo-status { font-size: .92rem; color: var(--ink-2); }
 .photo-status.is-error { color: var(--warn); font-weight: 700; }
@@ -476,7 +488,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 /* ---------------------------------------------------------------- Practice / Skill tree tabs (T1) */
 .page.is-wide { max-width: 90rem; }
 .views { display: flex; gap: .4rem; border-bottom: 1px solid var(--rule); }
-.view-tab { display: inline-flex; align-items: center; gap: .45rem; border: 1px solid transparent; border-bottom: 0; background: transparent; border-radius: 12px 12px 0 0; padding: .6rem 1.1rem; margin-bottom: -1px; font-weight: 700; font-size: 1rem; color: var(--ink-2); cursor: pointer; min-height: 44px; }
+.view-tab { display: inline-flex; align-items: center; gap: .45rem; border: 1px solid transparent; border-bottom: 0; background: transparent; border-radius: 12px 12px 0 0; padding: .6rem 1.1rem; margin-bottom: -1px; font-weight: 700; font-size: 1rem; color: var(--ink-2); cursor: pointer; min-height: 44px; text-align: start; }
 .view-tab[aria-selected="true"] { background: var(--sheet); border-color: var(--rule); color: var(--ink); box-shadow: inset 0 3px 0 var(--pen); }
 .view-tab:hover:not([aria-selected="true"]) { color: var(--ink); }
 .view-tab__icon { font-size: .9em; color: var(--pen); }
@@ -563,6 +575,8 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .qc-others ul { list-style: none; padding: 0; margin: .3rem 0 0; display: flex; flex-direction: column; gap: .35rem; }
 .qc-keys { display: flex; flex-wrap: wrap; gap: .35rem; }
 .qc-keys .key--more { display: none; }
+/* the check-up's "More keys" shows at every width (the sheet shows every key on a wide screen; this box only its first eight) */
+.qc-keys .keys-toggle { display: inline-flex; align-items: center; }
 .qc-keys.is-open .key--more { display: inline-flex; }
 .qc-region { margin: 0; }
 .qc-offer { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: .4rem 0 .6rem; padding: .45rem .7rem; border: 1px dashed var(--pen); border-radius: 10px; background: var(--pen-soft); }
@@ -588,31 +602,32 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .save-note:focus { outline: none; }
 /* the game layer (T5): clean shapes, words beside every number, no sound */
 .hud { border: 1px solid var(--rule); border-radius: 14px; padding: .9rem 1rem; background: var(--sheet); }
-.hud-main { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 1rem; align-items: center; }
+/* the rocket's column is wide enough for its sentences to read as two or three lines, not a narrow tower */
+.hud-main { display: grid; grid-template-columns: minmax(12rem, 20rem) minmax(0, 1fr); gap: 1rem 1.5rem; align-items: center; }
 .hud-side { display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
 .hud-stats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .95rem; color: var(--ink-2); }
 .hud-stats strong { color: var(--ink); font-size: 1.15rem; }
 .hud-icon { color: var(--pen); margin-right: .3rem; }
 .hud-ready__label { font-size: 1rem; }
-.hud-ready__bar { height: .7rem; border-radius: 999px; background: var(--grid); border: 1px solid var(--rule); overflow: hidden; max-width: 28rem; }
+.hud-ready__bar { height: .7rem; border-radius: 999px; background: var(--grid); border: 1px solid var(--ink-3); overflow: hidden; max-width: 28rem; }
 .hud-ready__bar span { display: block; height: 100%; background: var(--ok); }
 .hud-ready__note { max-width: 36rem; }
 .hud-next { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center; }
 .hud-next button { min-height: 44px; }
-.hud-rocket { display: flex; flex-direction: column; align-items: center; gap: .3rem; }
-.hud-rocket__words { font-size: .88rem; color: var(--ink-2); text-align: center; }
+.hud-rocket { display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; }
+.hud-rocket__words { font-size: .88rem; color: var(--ink-2); }
 .rocket { width: 6rem; height: auto; overflow: visible; }
-.rocket__part { fill: none; stroke: var(--rule); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.rocket__part { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .rocket__part.is-built { fill: var(--pen-soft); stroke: var(--pen); stroke-dasharray: none; stroke-width: 2; }
 .rocket__flame { fill: var(--mark); stroke: var(--warn); stroke-width: 1.5; }
 .rocket__up { fill: var(--sheet); stroke: var(--pen); stroke-width: 1.5; }
 .rocket__up--porthole-ring { fill: none; }
 .rocket__trail { fill: var(--pen-soft); stroke: var(--pen); stroke-width: 1; }
 .rocket__deco { fill: var(--pen); font-family: var(--font-body); }
-.hud-rocket__next { font-size: .82rem; color: var(--ink); text-align: center; max-width: 12rem; }
+.hud-rocket__next { font-size: .82rem; color: var(--ink); }
 .rocket-map { width: 100%; max-width: 14rem; height: auto; overflow: visible; }
-.rocket-map__line { fill: none; stroke: var(--rule); stroke-width: 1.5; }
-.rocket-map__stop { fill: var(--sheet); stroke: var(--rule); stroke-width: 1.5; }
+.rocket-map__line { fill: none; stroke: var(--ink-3); stroke-width: 1.5; }
+.rocket-map__stop { fill: var(--sheet); stroke: var(--ink-3); stroke-width: 1.5; }
 .rocket-map__stop.is-passed { fill: var(--pen); stroke: var(--pen); }
 .rocket-map__stop.is-here { fill: var(--mark); stroke: var(--warn); stroke-width: 2; }
 .rocket-map__here { fill: var(--pen); }
@@ -633,16 +648,17 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .mission--launched .mission__mark { color: var(--ok); }
 .mission--ready .mission__mark { color: var(--pen); }
 .mission__go { grid-column: 2 / 4; }
-.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .5rem; }
+.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: .5rem; }
 .tool { display: flex; gap: .6rem; align-items: flex-start; padding: .5rem .6rem; border: 1px dashed var(--rule); border-radius: 10px; color: var(--ink-2); font-size: .9rem; }
 .tool.is-earned { border-style: solid; border-color: var(--ok); background: var(--ok-soft); color: var(--ink); }
+.tool__note { display: block; margin-top: .1rem; }
 .tool__icon { flex: none; width: 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center; border: 1px solid currentColor; font-weight: 700; }
 .tree-details__nick { color: var(--ink-2); font-size: .92rem; }
 .tree-node.just-opened { animation: node-open 1.2s ease-out 1; position: relative; z-index: 2; }
 @keyframes node-open { 0% { transform: scale(.85); box-shadow: 0 0 0 0 var(--pen); } 50% { transform: scale(1.06); box-shadow: 0 0 0 8px var(--pen-soft); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .rocket--launch, .tree-node.just-opened { animation: none; } .tree-node.just-opened { outline: 3px solid var(--pen); outline-offset: 2px; } }
 @media (max-width: 30rem) { .hud-main { grid-template-columns: minmax(0, 1fr); } }
-@media (forced-colors: active) { .rocket__part.is-built { stroke: CanvasText; } .rocket__up, .rocket__trail { stroke: CanvasText; } .rocket__deco, .rocket-map__here { fill: CanvasText; } .rocket-map__stop.is-passed { fill: CanvasText; } .rocket-map__stop.is-here { stroke: Highlight; } .hud-ready__bar span { background: Highlight; } .tool.is-earned { border-color: Highlight; } }
+@media (forced-colors: active) { .rocket__part, .rocket-map__line, .rocket-map__stop { stroke: GrayText; } .rocket__part.is-built { stroke: CanvasText; } .rocket__up, .rocket__trail { stroke: CanvasText; } .rocket__deco, .rocket-map__here { fill: CanvasText; } .rocket-map__stop.is-passed { fill: CanvasText; } .rocket-map__stop.is-here { stroke: Highlight; } .hud-ready__bar span { background: Highlight; } .tool.is-earned { border-color: Highlight; } }
 @media (forced-colors: active) {
   .tree-node[aria-current="true"] { border-color: Highlight; outline: 3px solid Highlight; outline-offset: 1px; }
   .te-st-refresh .te-skill { outline: 3px dashed Highlight; outline-offset: 3px; box-shadow: none; }
@@ -651,7 +667,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 
 @media (max-width: 30rem) {
   :root { --gutter: 3rem; }
-  .panel { padding: 1rem; }
+  .panel { --panel-pad: 1rem; }
   .problem-line { font-size: 1.2rem; }
   .line-input { font-size: 1.1rem; padding-inline: .6rem; }
   .btn--primary { width: 100%; }
@@ -660,6 +676,14 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
   /* the picture card: the tag above the body, so the picture gets the whole width */
   .pm, .vz { grid-template-columns: minmax(0, 1fr); }
   .pm-body { grid-column: 1; }
+  /* a hint the same way: its tag above its words, so the words and a worked solution get the whole width */
+  .hint { grid-template-columns: minmax(0, 1fr); }
+  .hint-text, .hint-src, .example { grid-column: 1; }
+  .hint-tag { padding-top: 0; }
+  /* the small words that say where the student is are read on a phone too: which hint, from where, which line */
+  .hint-tag, .hint-src { font-size: .85rem; }
+  .num { font-size: .95rem; }
+  .chip, .hud-rocket__next { font-size: .9rem; }
 }
 
 /* section 1 in forced colors: the mark keeps a visible outline */
@@ -1108,6 +1132,11 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .rg-entry__icon { color: var(--pen); }
 .rg-entry__count { font-weight: 600; color: var(--ink-2); }
 .rg-entry__count::before { content: '· '; }
+/* a phone, upright or on its side: the count is a line of its own under the name, with no dot to start that line */
+@media (max-width: 40rem) {
+  .rg-entry__count { flex-basis: 100%; }
+  .rg-entry__count::before { content: none; }
+}
 .rg-entry__line { border-left: 4px solid var(--mark); padding-left: .6rem; max-width: 36rem; }
 .rg-switch { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; cursor: pointer; position: relative; font-weight: 600; }
 .rg-switch__input { position: absolute; opacity: 0; width: 2.9rem; height: 1.6rem; margin: 0; cursor: pointer; }
@@ -1116,6 +1145,7 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .rg-switch__input:checked + .rg-switch__track { background: var(--pen); border-color: var(--pen); }
 .rg-switch__input:checked + .rg-switch__track::after { left: calc(100% - 1.6rem + 6px); background: var(--pen-ink); }
 .rg-switch__input:focus-visible + .rg-switch__track { outline: 3px solid var(--pen); outline-offset: 3px; }
+.rg-switch__input:checked:focus-visible + .rg-switch__track { outline-color: var(--ink); }
 .rg-switch__input:disabled + .rg-switch__track { opacity: .7; }
 .rg-switch__input:checked + .rg-switch__track + .rg-switch__words::after { content: ' ✓'; }
 
@@ -1191,13 +1221,12 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .rg-end__skill { min-height: 44px; font-size: 1rem; }
 .rg-end__lines { display: flex; flex-direction: column; gap: .3rem; border-left: 4px solid var(--pen); padding-left: .7rem; }
 .rg-end__lines p:first-child { font-weight: 600; }
-.rg-end__summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; gap: .4rem; }
+.rg-end__summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; gap: .4rem; list-style: none; }
 /* the triangle is only for the eye: the second value gives it no words, so a screen reader hears "See credits by part" alone
    (a browser that does not know the "/" form keeps the first line) */
 .rg-end__summary::before { content: '▸'; content: '▸' / ''; }
 .rg-end__byparts[open] .rg-end__summary::before { content: '▾'; content: '▾' / ''; }
 .rg-end__summary::-webkit-details-marker { display: none; }
-.rg-end__summary { list-style: none; }
 .rg-end__summary:focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }
 .ho-regents { margin: .4rem 0 0; }
 .rg-tutor__table { font-size: .85rem; }
@@ -1455,6 +1484,9 @@ figure.ct:focus { outline: 2px solid var(--pen); outline-offset: 3px; }
 .gd-axis, .gd-tickmark { stroke: var(--ink); stroke-width: 1.6; }
 .gd-axis-head { fill: var(--ink); }
 .gd-tick { fill: var(--ink-2); font-size: 11px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+/* a y-axis number ends left of the axis (or starts right of it): the SVG attribute alone loses to the class rule */
+.gd-tick[text-anchor="end"] { text-anchor: end; }
+.gd-tick[text-anchor="start"] { text-anchor: start; }
 .gd-axis-name { fill: var(--ink); font-size: 13px; font-weight: 700; font-style: italic; dominant-baseline: central; }
 .gd-letter { fill: var(--ink); font-size: 16px; font-weight: 700; dominant-baseline: central; }
 .gd-given { fill: none; stroke: var(--tile-x-edge); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
@@ -17787,7 +17819,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       nudge: { firstAfterSeconds: 30, secondAfterSeconds: 60, secondNamesATerm: true, namedAfterNumberTaps: null },
       // Tap targets (StepCheckPictures.targets): one per term, at least minSize px each way, padded hitPad px
       // around the tiles they cover. chipHeight is the height of the page's term chips (HTML buttons).
-      targets: { minSize: 24, chipHeight: 44, hitPad: 3 },
+      targets: { minSize: 44, chipHeight: 44, hitPad: 3 },
       // Sorting into term groups: "Sort the rest for me" shows after the student sorts this many kinds by hand. The
       // grouped line is written only when the order changes ('never': not at all); kinds in first-appearance order
       // ('written') or highest power first ('power').
@@ -18314,6 +18346,19 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     });
     return { w: w, h: y + rowH };
   }
+  // flow() for things a student taps (explore.targets.minSize, src/pictures-config.js): each box gets a slot at least
+  // min - gapX wide (the box in its middle) and rows at least min apart from the top of the shortest box to the next
+  // row, so the centers of two neighbors are min px apart or more and each tap target can be min x min (targets()).
+  // Boxes stay at the top of their row. With min 0 this is flow().
+  function flowTap(items, room, gapX, gapY, min) {
+    if (!(min > 0) || !items.length) return flow(items, room, gapX, gapY);
+    var sw = min - gapX, hMin = Math.min.apply(null, items.map(function (it) { return it.h; }));
+    var slots = items.map(function (it) { return { it: it, w: Math.max(it.w, sw), h: it.h }; });
+    var used = flow(slots, room, gapX, Math.max(gapY, min - hMin));
+    slots.forEach(function (sl) { sl.it.x = r2(sl.x + (sl.w - sl.it.w) / 2); sl.it.y = sl.y; });
+    return used;
+  }
+  function tapMin(C) { return Number(C.explore && C.explore.targets && C.explore.targets.minSize) || 0; }
   function chipWidth(text) { return r2(textWidth(text, CHIP_FONT) + 2 * CHIP_PAD); }
   // Size a chip for the room it has. A chip too wide for the room is broken into lines at the spaces between
   // terms (an operator stays with the term after it); a piece wider than a line is broken between letters.
@@ -18456,7 +18501,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
 
       // 2. Layout, from the structure only (never from the state), so both states put every tile in the same slot.
       // A term's tiles stay together in one cluster, in rows of perRow; terms keep their written order.
-      var unit = C.unit, xl = r2(unit * C.xLength), margin = C.margin, pad = C.framePad, room = P.W - 2 * margin;
+      var unit = C.unit, xl = r2(unit * C.xLength), margin = C.margin, pad = C.framePad, tap = tapMin(P.C);
+      // the tap targets (explore.targets.minSize) reach past the tiles: room for them inside the picture
+      var edgeX = Math.max(margin, tap > unit ? C.termGap / 2 : 0), edgeY = Math.max(margin, (tap - unit) / 2), room = P.W - 2 * edgeX;
       var narrow = false;
       function cluster(term, copy, count, space) {
         var kind = kindOf(term.power), tw = kind === 'x2' ? xl : unit, th = kind === '1' ? unit : xl;
@@ -18478,7 +18525,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
         if (neg || copies > 1) hasTop = true;
         for (var k = 1; k <= copies; k++) {
           var inner = b.terms.map(function (term) { return cluster(term, k, Math.abs(term.coef.n), room - 2 * pad); });
-          var f = flow(inner, room - 2 * pad, C.termGap, C.rowGap);
+          var f = flowTap(inner, room - 2 * pad, C.termGap, C.rowGap, tap);
           items.push({ group: gr, copy: k, copies: copies, inner: inner, w: r2(Math.min(room, Math.max(f.w + 2 * pad, least))), h: r2(f.h + 2 * pad) });
         }
       });
@@ -18486,8 +18533,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       // with opts.pair (even null), every row has room under it for the line that joins a zero pair, so picking a
       // pair (or a different one) never moves a tile
       var pairing = P.opts.pair !== undefined, rowGap = pairing ? Math.max(C.rowGap, PAIR_GAP) : C.rowGap;
-      var used = flow(items, room, C.termGap, rowGap);
-      var ox = margin, oy = margin + (hasTop ? TAB_H / 2 : 0);
+      var used = flowTap(items, room, C.termGap, rowGap, tap);
+      var ox = edgeX, oy = Math.max(edgeY, margin + (hasTop ? TAB_H / 2 : 0));
 
       // 3. Shapes. The state only decides the signs drawn and whether the frames are drawn.
       function signOf(term) {
@@ -18540,7 +18587,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       });
 
       // 3b. A zero pair: one tile of each picked term, joined by a line with a "0" on it. Nothing moves.
-      var width = r2(ox + used.w + margin), height = r2(oy + used.h + (pairing ? rowGap : 0) + margin), pair = null;
+      var width = r2(ox + used.w + edgeX), height = r2(oy + used.h + (pairing ? rowGap : 0) + edgeY), pair = null;
       if (pairing) {
         pair = pairOf(side, P.opts.pair);
         if (pair && pair.ok) pairShape(pair);
@@ -18695,7 +18742,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       var shapes = [], y = m, room = W - 2 * m - 2 * BIN_PAD;
       bins.forEach(function (b) {
         b.chips.forEach(function (c) { fitChip(c, room, c.text); });
-        var f = flow(b.chips, room, CHIP_GAP, CHIP_GAP), h = r2(BIN_PAD + BIN_HEAD + f.h + BIN_PAD), ix = m + BIN_PAD, iy = y + BIN_PAD;
+        var f = flowTap(b.chips, room, CHIP_GAP, CHIP_GAP, tapMin(P.C)), h = r2(BIN_PAD + BIN_HEAD + f.h + BIN_PAD), ix = m + BIN_PAD, iy = y + BIN_PAD;
         var icon = b.kind === 'x2' ? { x: ix, y: iy, w: 18, h: 18 } : b.kind === 'x' ? { x: ix + 6, y: iy, w: 6, h: 18 } :
           b.kind === '1' ? { x: ix + 6, y: iy + 6, w: 6, h: 6 } : null;
         shapes.push({ type: 'bin', bin: b.bin, like: b.L ? b.L.like : null, kind: b.kind, label: b.label, members: b.members.slice(),
@@ -18984,14 +19031,14 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
         c.show = pretty(c.text);
         fitChip(c, W - 2 * m, c.show);
       });
-      var used = flow(chips, W - 2 * m, 4, CHIP_GAP);
-      chips.forEach(function (c) { c.x = r2(m + c.x); c.y = r2(m + c.y); });
+      var tap = tapMin(P.C), ey = Math.max(m, (tap - CHIP_H) / 2), used = flowTap(chips, W - 2 * m, 4, CHIP_GAP, tap);   // room for the tap targets
+      chips.forEach(function (c) { c.x = r2(m + c.x); c.y = r2(ey + c.y); });
       // "Written as …" only for what the student wrote; an opened line says how it was changed
       var paren = false, any = false;
       T.sides.forEach(function (sd) { var k = openedKinds(sd, st); if (k.paren) paren = true; if (k.any) any = true; });
       var key = paren ? 'pic-symbols-opened' : (any ? 'pic-symbols-signs' : 'pic-symbols');
       return { ok: true, version: VERSION, kind: 'symbols', side: null, state: st.name, open: st.ids.slice(), joined: joined,
-        width: r2(used.w + 2 * m), height: r2(used.h + 2 * m), shapes: chips, text: [{ key: key, params: { expr: pretty(joined) } }] };
+        width: r2(used.w + 2 * m), height: r2(used.h + 2 * ey), shapes: chips, text: [{ key: key, params: { expr: pretty(joined) } }] };
     });
   }
 
@@ -19081,28 +19128,30 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       t.box = { x: x, y: y, w: w, h: h };
       return t;
     });
-    for (var i = 0; i < list.length; i++) for (var j = i + 1; j < list.length; j++) apart(list[i], list[j]);
+    for (var i = 0; i < list.length; i++) for (var j = i + 1; j < list.length; j++) apart(list[i], list[j], pad);
     return list.map(function (t) {
       var b = t.box, x0 = r2(b.x), y0 = r2(b.y);
       return { id: t.id, termId: t.termId, termIds: t.termIds, groupId: t.groupId, like: t.like, kind: t.kind, copy: t.copy,
         box: { x: x0, y: y0, w: r2(b.x + b.w - x0), h: r2(b.y + b.h - y0) } };
     });
   }
-  // two boxes that meet are cut back to the middle of the space between what they cover (which never meets:
-  // the scenes lay out terms apart), across the way that space is widest
-  function apart(a, b) {
+  // two boxes that meet are cut back to the space between what they cover (which never meets: the scenes lay out
+  // terms apart), across the way that space is widest: halfway between the two centers (so two boxes of minSize keep
+  // it when the scene put their centers minSize apart: flowTap), kept pad px off both, else the middle of the space
+  function apart(a, b, pad) {
     var A = a.box, B = b.box;
     if (!(A.x < B.x + B.w && B.x < A.x + A.w && A.y < B.y + B.h && B.y < A.y + A.h)) return;
     var ra = a.raw, rb = b.raw, gx = Math.max(rb.x - (ra.x + ra.w), ra.x - (rb.x + rb.w)), gy = Math.max(rb.y - (ra.y + ra.h), ra.y - (rb.y + rb.h));
     var first, second, mid;
+    function cut(lo, hi, c1, c2) { return r2(hi - lo >= 2 * pad ? clamp((c1 + c2) / 2, lo + pad, hi - pad) : (lo + hi) / 2); }
     if (gx >= gy) {
       first = ra.x <= rb.x ? a : b; second = first === a ? b : a;
-      mid = r2((first.raw.x + first.raw.w + second.raw.x) / 2);
+      mid = cut(first.raw.x + first.raw.w, second.raw.x, first.raw.x + first.raw.w / 2, second.raw.x + second.raw.w / 2);
       if (first.box.x + first.box.w > mid) first.box.w = Math.max(0, mid - first.box.x);
       if (second.box.x < mid) { second.box.w = Math.max(0, second.box.x + second.box.w - mid); second.box.x = mid; }
     } else {
       first = ra.y <= rb.y ? a : b; second = first === a ? b : a;
-      mid = r2((first.raw.y + first.raw.h + second.raw.y) / 2);
+      mid = cut(first.raw.y + first.raw.h, second.raw.y, first.raw.y + first.raw.h / 2, second.raw.y + second.raw.h / 2);
       if (first.box.y + first.box.h > mid) first.box.h = Math.max(0, mid - first.box.y);
       if (second.box.y < mid) { second.box.h = Math.max(0, second.box.y + second.box.h - mid); second.box.y = mid; }
     }
