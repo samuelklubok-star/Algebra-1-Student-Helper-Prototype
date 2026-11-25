@@ -7344,6 +7344,155 @@ async function fixes2026Engine2(browser) {
 
 // hints: one block per fix of the "hints" group (E2E_ONLY=fixes-hints runs it alone)
 async function fixes2026Hints(browser) {
+  // 6-1: an AI nudge that states the equation's answer in other words ("x will be 2", "x = 2.0", "x será 2", "x = 2" on
+  // a problem in n) is refused by the leak guard, and the built-in nudge shows; a nudge with no answer still shows as the AI's
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, query: lang === 'es' ? '?lang=es' : '' });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    const S2 = require('../src/strings.js'), L = lang === 'es' ? S2.es : S2.en;
+    const cases = lang === 'en'
+      ? [['Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', '8x = 24', 'x = 3'], 'Line 2 should take 4 from both sides, so x will be 2.', true],
+        ['Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', '8x = 24', 'x = 3'], 'Check line 2: what is 20 take away 4? Then x = 2.0.', true],
+        ['Solve 2x + 10 = 4', ['2x = 14', 'x = 7'], 'Look at line 1 again. x is negative 3.', true],
+        ['Solve 3n + 5n + 4 = 20', ['8n + 4 = 20', '8n = 24', 'n = 3'], 'Look at line 2 again. So x = 2.', true],
+        ['Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', '8x = 24', 'x = 3'], 'Look at line 2 again. What do you get when you take 4 from 20?', false],
+        // 6-2: an inequality's answer in words
+        ['Solve 2x + 3 < 11', ['2x < 14', 'x < 7'], 'Look at line 1: 11 − 3 is 8, so x is less than 4.', true, '6-2'],
+        ['Solve 2x + 3 < 11', ['2x < 14', 'x < 7'], 'Any number less than 4 works.', true, '6-2'],
+        ['Solve 2x + 3 < 11', ['2x < 14', 'x < 7'], 'Look at line 1 again. What is 11 take away 3?', false, '6-2']]
+      : [['Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', '8x = 24', 'x = 3'], 'Revisa la línea 2: al quitar 4 de los dos lados, x será 2.', true],
+        ['Solve 2x + 3 = 14', ['2x = 17', 'x = 8.5'], 'Mira la línea 1 otra vez. x es cinco y medio.', true],
+        ['Solve 3x + 5x + 4 = 20', ['8x + 4 = 20', '8x = 24', 'x = 3'], 'Mira la línea 2 otra vez. ¿Cuánto es 20 menos 4?', false],
+        ['Solve 2x + 3 < 11', ['2x < 14', 'x < 7'], 'Mira la línea 1: 11 − 3 es 8, así que x es menor que 4.', true, '6-2'],
+        ['Solve 2x + 3 < 11', ['2x < 14', 'x < 7'], 'Cualquier número menor que 4 funciona.', true, '6-2']];
+    let prev = null;
+    for (const [problem, lines, nudge, leaky, fid = '6-1'] of cases) {
+      const before = await page.$eval('#problem-line', (e) => e.textContent);
+      if (problem !== prev) {
+      prev = problem;
+      await page.click('#tab-custom');
+      await page.fill('#custom-problem', problem);
+      await page.click('#own-use');
+      if (await page.$('#own-box[data-stage="confirm"] #own-reading')) await page.click('#own-use');
+      await page.waitForFunction((b) => document.getElementById('problem-line').textContent !== b && !document.querySelector('#own-box[data-stage="confirm"]'), before);
+      }
+      for (let i = 0; i < lines.length; i++) { if (i > 0 && !(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); }
+      await page.evaluate((m) => { window.__hint2 = m; }, nudge);
+      await page.click('#btn-check');
+      await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+      await page.waitForSelector('[data-fk="hint-1"] .hint-src');
+      await page.click('[data-fk="still-stuck"]');
+      await page.waitForSelector('[data-fk="hint-2"] .hint-src');
+      const h2 = await page.$eval('[data-fk="hint-2"]', (e) => ({ text: e.textContent, src: e.querySelector('.hint-src').textContent }));
+      if (leaky) ok(fid + ' ' + lang + ': the AI nudge "' + nudge + '" (' + problem + ') is refused and the built-in nudge shows', !h2.text.includes(nudge) && h2.src === L['src-builtin'], JSON.stringify(h2));
+      else ok(fid + ' ' + lang + ': a nudge with no answer in it still shows from the AI coach', h2.text.includes(nudge) && h2.src === L['src-ai'], JSON.stringify(h2));
+      await page.click('#btn-clear');
+    }
+    ok('6-1 ' + lang + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 6-8: with the AI off, built-in hint 2 on a number-only problem (Simplify, or Evaluate for a given x) never says the
+  // answer through "Try x = 2 in both: ... comes out to 14"; a problem with a letter still gets that sentence
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, { query: lang === 'es' ? '?lang=es' : '' });
+    const SE = require('../src/engine.js');
+    const tryWords = lang === 'es' ? 'Usa x = 2' : 'Try x = 2';
+    const cases = [['Simplify 2 + 3 × 4', ['5 × 4'], /(^|[^\d.])14(?![\d.])/, true],
+      ['Simplify −7 + 3', ['−10'], /[−-]\s?4(?![\d.])/, true],
+      ['Evaluate 2x + 3 for x = 4', ['2(4) + 3', '12'], /(^|[^\d.])11(?![\d.])/, true],
+      ['Simplify 3x + 2x + 4', ['6x + 4'], null, false]];
+    for (const [problem, lines, answer, numeric] of cases) {
+      const before = await page.$eval('#problem-line', (e) => e.textContent);
+      await page.click('#tab-custom');
+      await page.fill('#custom-problem', problem);
+      await page.click('#own-use');
+      if (await page.$('#own-box[data-stage="confirm"] #own-reading')) await page.click('#own-use');
+      await page.waitForFunction((b) => document.getElementById('problem-line').textContent !== b && !document.querySelector('#own-box[data-stage="confirm"]'), before);
+      for (let i = 0; i < lines.length; i++) { if (i > 0 && !(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); }
+      await page.click('#btn-check');
+      await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+      await page.waitForSelector('[data-fk="hint-1"]');
+      await page.click('[data-fk="still-stuck"]');
+      await page.waitForSelector('[data-fk="hint-2"]');
+      const h2 = await page.$eval('[data-fk="hint-2"]', (e) => e.textContent);
+      if (numeric) {
+        ok('6-8 ' + lang + ': built-in hint 2 on "' + problem + '" says no answer and no "x = 2"', !answer.test(h2) && !h2.includes(tryWords)
+          && SE.leakCheck(h2, SE.analyzeProblem(problem)) === null, h2);
+      } else ok('6-8 ' + lang + ': built-in hint 2 on "' + problem + '" still tries a value of x', h2.includes(tryWords), h2);
+      await page.click('#btn-clear');
+    }
+    ok('6-8 ' + lang + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 6-9: "What's next?" level 3 on a number-only problem: a number line never lands on the answer (it asks "Where do you
+  // end up?"), and never shows a jump that is the next line's work (3 × 4 drawn as a jump of 12); else no picture
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, { query: lang === 'es' ? '?lang=es' : '' });
+    const SE = require('../src/engine.js'), L = require('../src/strings.js')[lang];
+    const cases = [['Simplify −7 + 3', ['4'], true], ['Simplify −5 + 7', ['2'], true], ['Simplify 2 + 3 × 4', ['14', '12'], false], ['Simplify 12 − 4 × 2', ['4', '8'], false]];
+    for (const [problem, hidden, line] of cases) {
+      const before = await page.$eval('#problem-line', (e) => e.textContent);
+      await page.click('#tab-custom');
+      await page.fill('#custom-problem', problem);
+      await page.click('#own-use');
+      if (await page.$('#own-box[data-stage="confirm"] #own-reading')) await page.click('#own-use');
+      await page.waitForFunction((b) => document.getElementById('problem-line').textContent !== b && !document.querySelector('#own-box[data-stage="confirm"]'), before);
+      await page.click('#btn-next');
+      await page.click('[data-fk="nx-more"]');
+      await page.click('[data-fk="nx-more"]');
+      await page.waitForSelector('[data-fk="nx-level-3"]');
+      const v = await page.evaluate(() => { const lv = document.querySelector('[data-fk="nx-level-3"]'); const s = lv && lv.querySelector('.next-pic svg');
+        return { text: lv ? lv.textContent : '', label: s ? s.getAttribute('aria-label') : null, texts: s ? Array.from(s.querySelectorAll('text')).map((x) => x.textContent.trim()) : [], end: s ? s.querySelectorAll('[class*="--end"]').length : 0 }; });
+      const said = (v.label || '') + ' ' + v.texts.join(' ');
+      // the answer is never said or marked (the axis's own tick numbers are not a landing spot); a product is never a jump
+      const hid = !new RegExp('(^|[^\\d])' + hidden[0] + '(?![\\d])').test(v.label || '') && v.end === 0 && (line || !v.texts.some((x) => x === '+' + hidden[1] || x === '−' + hidden[1]));
+      ok('6-9 ' + lang + ': level 3 on "' + problem + '" ' + (line ? 'asks where the number line ends up' : 'shows no jump of the next line') + ' and the answer is nowhere',
+        hid && !said.includes(L['pic-nl-end'].split(' {')[0]) && SE.leakCheck(v.label || '', SE.analyzeProblem(problem)) === null && (!line || (v.label || '').endsWith(L['pic-nl-ask'])), JSON.stringify(v));
+    }
+    ok('6-9 ' + lang + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 6-10: on the opening problem, the empty first line's grey text gives no line of that problem's worked solution
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, { query: lang === 'es' ? '?lang=es' : '' });
+    const flat = (x) => String(x).replace(/[\s*·]/g, '').replace(/[−–]/g, '-').toLowerCase();
+    const prob = await page.$eval('#problem-line', (e) => e.textContent);
+    const p0 = require('../src/problems.js').problems.find((p) => prob.includes(p.text.replace(/^Solve /, '')));
+    await page.click('#btn-clear');
+    const ph = await page.$eval('#line-0', (e) => e.placeholder);
+    ok('6-10 ' + lang + ': the opening problem is a bank problem with a solution', !!(p0 && p0.solution), prob);
+    ok('6-10 ' + lang + ': the empty line 1 has its grey example and it is no line of the problem\'s solution (' + ph + ')',
+      !!ph && /\d/.test(ph) && !(p0 ? p0.solution : []).some((l) => flat(ph).includes(flat(l))), ph);
+    ok('6-10 ' + lang + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 6-11: the warm-up never asks the open problem itself (its terms in another order count): "Show me how" or a skip
+  // would show the student's own answer. "Simplify 1/6 + 1/3" typed, added across three times: no question is it
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, { query: lang === 'es' ? '?lang=es' : '' });
+    const ST = require('../src/steps.js'), mine = ST.readProblem('Simplify 1/6 + 1/3');
+    const W = require('../data/warmups.json')['add-across-fractions'];
+    ok('6-11 ' + lang + ': a warm-up question for adding across is the same problem as the one typed (the case the guard is for)', W.some((it) => ST.sameProblem(ST.readProblem(it.text), mine)), '');
+    const before = await page.$eval('#problem-line', (e) => e.textContent);
+    await page.click('#tab-custom');
+    await page.fill('#custom-problem', 'Simplify 1/6 + 1/3');
+    await page.click('#own-use');
+    if (await page.$('#own-box[data-stage="confirm"] #own-reading')) await page.click('#own-use');
+    await page.waitForFunction((b) => document.getElementById('problem-line').textContent !== b && !document.querySelector('#own-box[data-stage="confirm"]'), before);
+    for (const v of ['2/9', '2/9 ', '2/9  ']) { await page.fill('#line-0', v); await page.click('#btn-check'); }
+    await page.waitForSelector('.warm-q');
+    const asked = [];
+    for (let i = 0; i < 3 && await page.$('.warm-problem'); i++) {
+      asked.push(await page.$eval('.warm-problem', (e) => e.textContent));
+      await page.click('[data-fk="warm-skip"]');
+      await page.click(i < 2 ? '[data-fk="warm-next"]' : '[data-fk="warm-back"]');
+    }
+    const flat = (x) => String(x).replace(/\s/g, '');
+    ok('6-11 ' + lang + ': three warm-up questions, none of them the problem typed (' + asked.join(' / ') + ')',
+      asked.length === 3 && asked.every((q) => !/1\/3\+1\/6|1\/6\+1\/3/.test(flat(q))), JSON.stringify(asked));
+    ok('6-11 ' + lang + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // words: one block per fix of the "words" group (E2E_ONLY=fixes-words runs it alone)

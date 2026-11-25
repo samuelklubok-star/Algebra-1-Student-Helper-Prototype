@@ -4871,7 +4871,7 @@
     if (P.kind === 'literal') return literalLeak(t, P);
     if (P.kind === 'classify') return classifyLeak(t, P);
     if (P.kind === 'data') return dataLeak(t, P);   // extension 13
-    if (P.kind === 'system') return systemLeak(t, P);
+    if (P.kind === 'system') return systemLeak(t, P, opts);
     if (P.kind === 'words') return wordsLeak(t, P);
     if (P.kind === 'vertex-form' || P.kind === 'vertex-point') return vertexLeak(t, P);
     if (P.kind === 'expwrite') return expWriteLeak(t, P);
@@ -4888,16 +4888,27 @@
         if (sb) return { form: sb };
       }
       var vals = (P.set && P.set.values) || [];
+      // The text as written, and the same text with the answer's other spellings made plain (review fix 6-1).
+      var texts = answerSpellings(t, true, true);
+      // An AI hint (opts.anyLetter) that never names the problem's letter may state the answer with another one
+      // ("x = 2" on a problem in n). Not for the built-in examples, whose own letter and numbers are checked elsewhere.
+      var lets = [v];
+      if (opts && opts.anyLetter && !new RegExp('\\b' + v + '\\b').test(t)) lets.push(OTHER_LETTER);
       for (var i = 0; i < vals.length; i++) {
         var forms = numberForms(vals[i]);
         for (var k = 0; k < forms.length; k++) {
-          var e = escRe(forms[k]);
-          var tail = '(?![0-9]|[./][0-9])';
-          var r1 = new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:is about|is approximately|is roughly|is close to|is|equals|would be|should be|must be|has to be|es aproximadamente|es más o menos|es cerca de|es igual a|es|vale|sería|debe ser|tiene que ser|da)\\s+)±?\\s*\\(?\\s*±?\\s*' + e + tail);
-          var r2 = new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b');
-          var r3 = new RegExp('(?:answer|answers|solution|solutions|result|respuesta|respuestas|solución|soluciones|resultado)\\s+(?:is|are|will be|should be|es|son|será|serán|debe ser)\\s+(?:' + v + '(?:<=|>=|=|<|>))?±?\\s*\\(?\\s*±?\\s*' + e + tail);
-          if (r1.test(t) || r2.test(t) || r3.test(t)) return { value: vals[i], form: forms[k] };
+          for (var li = 0; li < lets.length; li++) {
+            var res = statedValue(texts, lets[li], forms[k], true, li > 0);
+            if (res) return { value: vals[i], form: forms[k] };
+          }
+          // an inequality's boundary with its direction in words (review fix 6-2)
+          if (st.intervals && st.intervals.length && ineqWordLeak(texts, lets, forms[k])) return { value: vals[i], form: forms[k] };
         }
+      }
+      // two or more answers: listed together or as the factored form (review fix 6-3)
+      if (vals.length >= 2 && !(st.intervals && st.intervals.length)) {
+        var rl = rootListLeak(texts, vals, v, P);
+        if (rl) return { form: rl };
       }
       if (P.exact) {
         var tight = t.replace(/√\s*\(/g, 'sqrt(').replace(/√\s*(\d+)/g, 'sqrt($1)').replace(/\s+/g, '').replace(/\*/g, '');
@@ -4917,20 +4928,269 @@
         var nre = new RegExp('(?:^|[^0-9./a-z])' + escRe(ansForms[na]) + '(?![0-9]|[./][0-9])');
         if (nre.test(t)) return { value: ans, form: ansForms[na] };
       }
+      // review fix 6-6: "11.0", "11,0", and a number word after a verb ("the answer is eleven", "da once")
+      var nsf = numberSaid(t, ansForms, []);
+      if (nsf) return { value: ans, form: nsf };
     }
-    var compact = t.replace(/\s+/g, '');
+    var compact = t.replace(/\s+/g, ''), noStar = compact.replace(/\*/g, '');
     var fs = expressionAnswerForms(P);
-    for (var j = 0; j < fs.length; j++) if (compact.indexOf(fs[j]) >= 0) return { form: fs[j] };
+    for (var j = 0; j < fs.length; j++) if (compact.indexOf(fs[j]) >= 0 || noStar.indexOf(fs[j]) >= 0) return { form: fs[j] };
+    // review fix 6-5: the answer in another order or with a dot ("4 + 8x", "(x + 2)·(x + 3)"), two factors joined by
+    // words ("x + 2 and x + 3"), or a Factor problem's two numbers ("the numbers are 2 and 3")
+    if (!P.numeric && !P.prime) { var rl = exprRunLeak(t, P); if (rl) return { form: rl }; }
+    return null;
+  }
+
+  // Review fix 6-5: a math run of the hint (between words and punctuation, as wordsLeak cuts them) that is worth the
+  // answer of a Simplify or Factor problem and is finished the way check() finishes it (at least 3 characters, as for
+  // expressionAnswerForms: a short answer like 3x also turns up in examples such as "like 3x and 2x"), or (Factor) two runs joined by
+  // "and / times / y / por" whose product is the answer. A run the problem itself writes is left alone. On a Factor
+  // problem x² + bx + c with two whole-number roots, the two numbers listed ("the numbers are 2 and 3") leak too.
+  var EXPR_JOIN = { and: 1, times: 1, y: 1, por: 1, '&': 1 };
+  function exprRunLeak(t, P) {
+    var v = P.variable, ans = P.expr, i, j;
+    if (!ans || !P.poly) return null;
+    var tightOf = function (x) { return String(x).toLowerCase().replace(/\s+/g, '').replace(/\*/g, ''); };
+    var given = tightOf(normalize(P.body || P.normalized || ''));
+    var parts = [];   // { run } or { word }, in order
+    normalize(String(t)).split(/[;:?!,¿¡“”"]|\.(?!\d)/).forEach(function (chunk) {
+      var run = [];
+      parts.push({ word: '|' });
+      chunk.split(/\s+/).forEach(function (tok) {
+        var word = (/^[a-záéíóúñ]+$/.test(tok) && (tok.length > 1 || tok !== v)) || tok === '&';
+        if (word || !tok) { if (run.length) parts.push({ run: run.join(' ') }); run = []; if (tok) parts.push({ word: tok }); }
+        else run.push(tok);
+      });
+      if (run.length) parts.push({ run: run.join(' ') });
+    });
+    var same = function (ex) { try { return sameExpr(ans, ex); } catch (e) { return false; } };
+    var mine = function (ex) { return !ex.error && ex.vars.every(function (x) { return x === v; }); };
+    var prev = null, joined = true;
+    for (i = 0; i < parts.length; i++) {
+      if (parts[i].word) { if (!EXPR_JOIN[parts[i].word]) joined = false; continue; }
+      var r = parts[i].run, ex = parseExpr(r);
+      if (mine(ex) && ex.vars.length && tightOf(r).length >= 3 && given.indexOf(tightOf(r)) < 0 && same(ex)) {
+        var fin = false;
+        try { fin = !!finished(P, { kind: 'expr', node: ex.node, vars: ex.vars, text: r }).done; } catch (e2) { fin = false; }
+        if (fin) return r;
+      }
+      if (P.verb === 'factor' && prev && joined && mine(ex) && mine(prev.ex) && (ex.vars.length || prev.ex.vars.length)) {
+        var both = parseExpr('(' + prev.r + ')*(' + r + ')');
+        if (!both.error && given.indexOf(tightOf('(' + prev.r + ')(' + r + ')')) < 0 && same(both)) return prev.r + ' · ' + r;
+      }
+      prev = { r: r, ex: ex }; joined = true;
+    }
+    // x² + bx + c with two whole-number roots: the two numbers that multiply to c and add to b are the roots' opposites
+    var c = P.poly;
+    if (P.verb === 'factor' && c.length === 3 && c[2] === 1) {
+      var roots = polyRealRoots(c);
+      if (roots.length === 2 && roots[0] !== roots[1] && roots.every(function (x) { return Number.isInteger(x); })) {
+        var rl = rootListLeak(answerSpellings(t, true, true), roots, v, P);
+        if (rl) return rl;
+      }
+    }
     return null;
   }
 
   function valueLeak(t, v, value) {
-    var forms = numberForms(value);
+    var forms = numberForms(value), texts = answerSpellings(t, true, false);
+    for (var k = 0; k < forms.length; k++) if (statedValue(texts, v, forms[k], false, false)) return forms[k];
+    return null;
+  }
+
+  // Review fix 6-1: the ways a hint can state "letter = value" in words. LEAK_VERBS joins a letter and its value
+  // (longer phrases first); the letter may also be followed by "=", "<", ":", "->", "→" or "≡", and the value by "+".
+  var LEAK_VERBS = 'is about|is approximately|is roughly|is close to|is equal to|is the number|is just|is|equals|equal to|' +
+    'would be|should be|must be|has to be|will be|can only be|could be|can be|might be|may be|must equal|should equal|would equal|' +
+    'comes out to be|comes out to|comes out as|turns out to be|ends up being|ends up as|ends up|has the value of|has the value|' +
+    'es aproximadamente|es más o menos|es cerca de|es igual a|es|vale|sería|será|debe ser|tiene que ser|tiene que valer|' +
+    'debe valer|da|queda|queda en|resulta ser|resulta|sale|equivale a|tiene el valor de|tiene el valor|podría ser|puede ser|' +
+    'solo puede ser|sólo puede ser|termina siendo|acaba siendo';
+  // Any one-letter name but the Spanish words "a", "e", "o", "y" (and "i"), for a hint that names another letter.
+  var OTHER_LETTER = '(?![aeiouy]\\b)[a-z]';
+  // Does one of the texts state letter v (a pattern) = the number written as e? withAnswer: the statement branch (also
+  // "the answer is 2", "you should get 2", "2 is x", "try x as 2", "put 2 in for x"); else valueLeak's patterns. other: v
+  // is another letter than the problem's, so a power ("2^x = 2^3") is not a value. The patterns the guard always had run
+  // first on the text as written; the wider ones (review fix 6-1) skip a value followed by a letter ("x: 4x + 2x"), a
+  // condition ("if x could be zero") and a question.
+  var LEAK_VERBS_OLD = 'is about|is approximately|is roughly|is close to|is|equals|would be|should be|must be|has to be|' +
+    'es aproximadamente|es más o menos|es cerca de|es igual a|es|vale|sería|debe ser|tiene que ser|da';
+  function statedValue(texts, v, form, withAnswer, other) {
+    var e = escRe(form), tail = '(?![0-9]|[./][0-9])', i, j, m;
+    if (!other) {
+      var olds = withAnswer ? [
+        new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:' + LEAK_VERBS_OLD + ')\\s+)±?\\s*\\(?\\s*±?\\s*' + e + tail),
+        new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b'),
+        new RegExp('(?:answer|answers|solution|solutions|result|respuesta|respuestas|solución|soluciones|resultado)\\s+(?:is|are|will be|should be|es|son|será|serán|debe ser)\\s+(?:' + v + '(?:<=|>=|=|<|>))?±?\\s*\\(?\\s*±?\\s*' + e + tail)
+      ] : [
+        new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:' + LEAK_VERBS_OLD + ')\\s+)\\(?' + e + tail),
+        new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b')
+      ];
+      for (j = 0; j < olds.length; j++) if (olds[j].test(texts[0])) return true;
+    }
+    var tail2 = '(?![0-9^]|[./][0-9])(?![a-z(²³])', sign = '[+±]?\\s*\\(?\\s*[+±]?\\s*';
+    var res = [
+      new RegExp((other ? '(?:^|[^a-z0-9^])' : '\\b') + v + '(?:<=|>=|=|<|>|≈|\\s*(?::|->|→|≡)\\s*|\\s+(?:' + LEAK_VERBS + ')\\s*(?::\\s*)?)' + sign + e + tail2, 'g'),
+      new RegExp('(?:^|[^0-9./a-z])' + e + '\\s+(?:is|es)\\s+' + v + '\\b(?![\'’(^])', 'g')
+    ];
+    if (other) res.push(new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b(?![\'’(^])', 'g'));
+    if (withAnswer) {
+      res.push(new RegExp('(?:answer|answers|solution|solutions|result|respuesta|respuestas|solución|soluciones|resultado)(?:\\s+(?:is|are|will be|should be|es|son|será|serán|debe ser)\\s+|\\s*[:=]\\s*)(?:' + v + '(?:<=|>=|=|<|>))?' + sign + e + tail2, 'g'));
+      res.push(new RegExp('\\b(?:you should get|you will get|you\'ll get|deberías obtener|debes obtener|obtendrás)\\s+(?:' + v + '(?:<=|>=|=|<|>))?' + sign + e + tail2 + '(?!\\s*[a-z(])', 'g'));
+      res.push(new RegExp('\\b(?:try|prueba|usa)\\s+' + v + '\\s*(?:as|=|con|como|igual a)\\s*' + sign + e + tail2, 'g'));
+      res.push(new RegExp('\\b(?:put|plug|pon|sustituye|reemplaza)\\s+' + sign + e + '\\s+(?:in\\s+)?(?:for|en lugar de|por|en vez de)\\s+(?:la\\s+)?' + v + '\\b', 'g'));
+      // review fix S-2: "plug in 2 for x", "substitute 2 for x", "replace x with 2", "sustituye x por 2"
+      res.push(new RegExp('\\b(?:plug|put)\\s+in\\s+' + sign + e + '\\s+for\\s+' + v + '\\b', 'g'));
+      res.push(new RegExp('\\b(?:substitute|use)\\s+' + sign + e + '\\s+for\\s+' + v + '\\b', 'g'));
+      res.push(new RegExp('\\b(?:replace|sustituye|reemplaza|cambia)\\s+(?:la\\s+)?' + v + '\\s+(?:with|por|con)\\s+' + sign + e + tail2, 'g'));
+    }
+    return statedIn(texts, res);
+  }
+
+  // Review fix 6-3: a problem with two or more answers (a quadratic's roots) leaks when a hint lists two of them after
+  // "the roots / zeros / solutions / numbers are", "x could be", "try", "both" ("the roots are 2 and 3", "x puede ser 2 o 3",
+  // "prueba 2 y 3"), lists their opposites the same way ("two numbers that multiply to 6 and add to -5 are -2 and -3"),
+  // writes the factored form "(x - 2)(x - 3)" in either order, or sets both factors to zero ("x - 2 = 0 or x - 3 = 0").
+  // A form the problem itself writes is left alone.
+  var LIST_LEAD = '(?:\\b(?:roots?|zeros?|x-intercepts?|intercepts?|solutions?|answers?|results?|values?|numbers?|' +
+    'ra[ií]z|ra[ií]ces|ceros?|soluciones|respuestas|resultados|valores|n[uú]meros|interceptos?)\\s*' +
+    '(?:(?:of\\s+[a-z]\\s+|de\\s+[a-z]\\s+)?(?:are|is|will be|would be|should be|could be|might be|son|es|serán|serían|deben ser|pueden ser|est[aá]n)\\s+(?:(?:at|en)\\s+)?|[:=]\\s*)|' +
+    '\\b(?:numbers?|values?|n[uú]meros|valores)\\b[^.!?\\n]{0,60}?\\s(?:are|son)\\s+|' +
+    // review fix S-3: "crosses the x-axis at 2 and 3", "corta el eje x en 2 y 3", "works with 2 and with 3"
+    '\\bcross(?:es)?\\s+(?:the\\s+x-axis\\s+)?at\\s+|\\bcorta\\s+(?:el\\s+eje\\s+x\\s+)?en\\s+|\\b(?:works|funciona)\\s+(?:with|con)\\s+|' +
+    '\\b(?:try|test|check|use|both|either|prueba|usa|ambos|tanto|o bien)\\s+(?:(?:the\\s+numbers?|los\\s+n[uú]meros)\\s+)?)';
+  var LIST_SEP = '(?:\\s*,\\s*(?:(?:and|or|y|o|como)\\s+)?|\\s+(?:and|y)\\s+(?:with|con)\\s+|\\s+(?:and|or|y|o|&|como)\\s+|\\s*\\/\\s*)';
+  function rootListLeak(texts, vals, v, P) {
+    var i, j, k, a, b, tail = '(?![0-9^]|[./][0-9])(?![a-z(²³])', sign = '[+±]?\\s*\\(?\\s*';
+    var opt = '(?:' + v + '\\s*=\\s*)?';
+    var res = [], pairs = [];
+    for (i = 0; i < vals.length; i++) for (j = 0; j < vals.length; j++) if (i !== j) {
+      pairs.push([vals[i], vals[j]]);
+      if (vals.length === 2) pairs.push([-vals[i], -vals[j]]);
+    }
+    for (k = 0; k < pairs.length; k++) {
+      var fa = numberForms(pairs[k][0]), fb = numberForms(pairs[k][1]);
+      for (a = 0; a < fa.length; a++) for (b = 0; b < fb.length; b++) {
+        res.push(new RegExp(LIST_LEAD + opt + sign + escRe(fa[a]) + '\\)?' + LIST_SEP + opt + sign + escRe(fb[b]) + tail, 'g'));
+        // "2 and 3 both make it zero", "2 y 3 la hacen cero"
+        res.push(new RegExp('(?:^|[^0-9./a-z])' + opt + sign + escRe(fa[a]) + '\\)?' + LIST_SEP + opt + sign + escRe(fb[b]) + tail +
+          '\\s+(?:both\\s+|ambos\\s+|los\\s+dos\\s+)?(?:(?:make|give)s?\\s+(?:it\\s+|the\\s+equation\\s+)?(?:zero|0)|(?:la|lo)\\s+hacen\\s+cero|dan\\s+cero)\\b', 'g'));
+      }
+    }
+    if (statedIn(texts, res)) return 'list';
+    // the factors, from each answer that is a whole number or a fraction
+    var given = String(P.normalized || '').toLowerCase().replace(/\s+/g, '').replace(/\*/g, '');
+    var factors = [], zeros = [];
+    for (i = 0; i < vals.length; i++) {
+      var f = fmtNum(vals[i]);
+      if (!/^-?\d+(?:\/\d+)?$/.test(f)) continue;
+      var num = Number(f.split('/')[0]), den = f.indexOf('/') >= 0 ? Number(f.split('/')[1]) : 1;
+      var lead = den === 1 ? v : den + v, inner = lead + (num < 0 ? '+' + (-num) : num === 0 ? '' : '-' + num);
+      factors.push(num === 0 ? v : '(' + inner + ')');
+      zeros.push(num === 0 ? null : inner + '=0');
+    }
+    for (k = 0; k < texts.length; k++) {
+      var c = texts[k].replace(/\s+/g, '').replace(/\*/g, '');
+      for (i = 0; i < factors.length; i++) for (j = 0; j < factors.length; j++) {
+        if (i === j) continue;
+        var prod = factors[i] + factors[j];
+        if (prod.length >= 5 && c.indexOf(prod) >= 0 && given.indexOf(prod) < 0) return prod;
+        if (zeros[i] && zeros[j] && c.indexOf(zeros[i]) >= 0 && c.indexOf(zeros[j]) >= 0 &&
+          given.indexOf(zeros[i]) < 0) return zeros[i];
+      }
+    }
+    return null;
+  }
+
+  // Does one of the global patterns res match one of the texts outside a condition ("if x could be zero") or a question?
+  function statedIn(texts, res) {
+    var i, j, m;
+    for (i = 0; i < texts.length; i++) for (j = 0; j < res.length; j++) {
+      res[j].lastIndex = 0;
+      while ((m = res[j].exec(texts[i]))) {
+        var before = texts[i].slice(0, m.index + (/^[^a-z0-9]/.test(m[0]) ? 1 : 0)), after = texts[i].slice(m.index + m[0].length);
+        var cond = /(?:^|[^a-z])(?:if|whether|when|unless|si|cuando|aunque)\s+$/.test(before);
+        var question = /^[^.!?\n]*\?/.test(after) || /¿[^.!?\n]*$/.test(before);
+        if (!cond && !question) return true;
+        if (res[j].lastIndex === m.index) res[j].lastIndex++;
+      }
+    }
+    return false;
+  }
+
+  // Review fix 6-2: an inequality's answer said in words, the boundary and its direction ("x is less than 4",
+  // "any number less than 4 works", "x es menor que 4", "cualquier número menor que 4"). INEQ_WORDS are the
+  // direction words (longer phrases first); a letter or "number(s) / value(s)" comes before them, the boundary after.
+  var INEQ_WORDS = '(?:less|smaller|lower|fewer|greater|more|bigger|larger|higher)\\s+than(?:\\s+or\\s+equal\\s+to)?|' +
+    'at\\s+least|at\\s+most|no\\s+(?:more|less|bigger|smaller|greater|lower|higher)\\s+than|not\\s+(?:more|less)\\s+than|' +
+    'up\\s+to|under|below|over|above|' +
+    '(?:menor|mayor)(?:es)?(?:\\s+o\\s+igual(?:es)?)?\\s+(?:que|a)|más\\s+(?:pequeño|pequeña|grande|chico|chica)s?\\s+que|' +
+    'menos\\s+de|más\\s+de|por\\s+debajo\\s+de|por\\s+encima\\s+de|al\\s+menos|como\\s+(?:máximo|mínimo)|' +
+    'a\\s+lo\\s+sumo|no\\s+(?:más|menos)\\s+de|inferior(?:es)?\\s+a|superior(?:es)?\\s+a|debajo\\s+de|encima\\s+de';
+  var INEQ_LINK = '(?:(?:' + LEAK_VERBS + '|stays?|needs\\s+to\\s+be|has\\s+to\\s+stay|está|esté|estar|debe\\s+estar|tiene\\s+que\\s+estar|' +
+    'queda|se\\s+queda)\\s+)?(?:(?:anything|any\\s+number|any\\s+value|some\\s+number|cualquier\\s+(?:número|valor|cosa)|' +
+    'un\\s+número)\\s+)?';
+  function ineqWordLeak(texts, lets, form) {
+    var e = escRe(form), sign = '[+±]?\\s*\\(?\\s*[+±]?\\s*', tail = '(?![0-9^]|[./][0-9])(?![a-z(²³])', res = [];
+    for (var li = 0; li < lets.length; li++) {
+      res.push(new RegExp((li > 0 ? '(?:^|[^a-z0-9^])' : '\\b') + lets[li] + '\\s+' + INEQ_LINK + '(?:' + INEQ_WORDS + ')\\s+' + sign + e + tail, 'g'));
+    }
+    res.push(new RegExp('\\b(?:numbers?|values?|números?|valores?)\\s+(?:(?:that\\s+are|that\\s+is|that\\s*\'s|que\\s+(?:sea|sean|son|es))\\s+)?' +
+      '(?:' + INEQ_WORDS + ')\\s+' + sign + e + tail, 'g'));
+    return statedIn(texts, res);
+  }
+
+  // Review fix 6-1: [t] and, when it differs, t with a number's other spellings made plain, for the patterns above,
+  // which need a letter or "answer" next to the number: "5,5" -> 5.5, "2.0" / "5.50" -> 2 / 5.5, "22/4" -> 11/2 (with fractions),
+  // "5 1/2" -> 11/2, "negative 3" / "x is minus 3" / "x = - 3" -> -3, and with words "two" -> 2, "five and a half" -> 5.5.
+  var NUM_WORDS = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+    eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18,
+    nineteen: 19, twenty: 20, cero: 0, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8,
+    nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciséis: 16, diecisiete: 17,
+    dieciocho: 18, diecinueve: 19, veinte: 20 };
+  var NUM_WORD_RE = new RegExp('\\b(' + Object.keys(NUM_WORDS).join('|') + ')(\\s+(?:and a half|y medio|y media))?' +
+    '(?=\\s*(?:$|[.,;:!?)]|(?:and|or|y|o|so|then|entonces|así)\\b))', 'g');
+  function gcdInt(a, b) { while (b) { var r = a % b; a = b; b = r; } return a; }
+  function answerSpellings(t, words, fractions) {
+    var u = t;
+    if (words) u = u.replace(NUM_WORD_RE, function (m, w, half) { return String(NUM_WORDS[w]) + (half ? '.5' : ''); });
+    u = u.replace(/(\d)\s+(?:and a half|y medio|y media)\b/g, '$1.5')
+      // a decimal comma, never a point "(2,3)", a list "1,3,5" or a thousands comma "1,000"
+      .replace(/(^|[^\d(.,])(\d+),(\d{1,2})(?![\d,])/g, '$1$2.$3')
+      // trailing zeros after a decimal point
+      .replace(/(\d\.\d*?)0+(?!\d)/g, '$1').replace(/(\d)\.(?!\d)/g, '$1')
+      // a mixed number, then (with fractions) a fraction in lowest terms
+      .replace(/(^|[^\d./])(\d+)\s+(\d+)\/(\d+)(?![\d.\/])/g, function (m, pre, a, b, c) {
+        return +b < +c && +c > 0 ? pre + (+a * +c + +b) + '/' + c : m;
+      })
+      .replace(/(^|[^\d./])(\d+)\/(\d+)(?![\d.\/])/g, function (m, pre, a, b) {
+        var g = gcdInt(+a, +b);
+        if (!fractions || !+b || g <= 1) return m;
+        return pre + (+a / g) + (+b / g === 1 ? '' : '/' + (+b / g));
+      })
+      // a negative said in words, or "- 3" with a space after a joiner
+      .replace(/\b(?:negative|negativo|negativa)\s+(?=\d)/g, '-')
+      .replace(/((?:^|[^a-z])[a-z](?:\s+(?:is|es|equals|will be|será|queda|vale|da)\s+|\s*[=:<>≈]\s*))(?:minus|menos|-)\s+(?=\d)/g, '$1-');
+    return u === t ? [t] : [t, u];
+  }
+
+  // Review fix 6-6: is one of the forms of an answer number said in t in another spelling? A form is found anywhere in
+  // t with its digits made plain ("11.0", "11,0" -> 11), and after a verb, "=" or at the very start when a number word
+  // stands for it ("the answer is eleven", "da once", "eleven"; "once you add" and "do this once" stay words). A form in
+  // own (a number the problem writes) is found only after a verb or "=". The old patterns run before this one.
+  var NUM_CTX = '(?:^\\s*|[=≈]\\s*|\\b(?:is|are|be|was|get|gets|got|equals?|makes?|gives?|comes? out to|about|around|' +
+    'approximately|roughly|nearly|es|son|da|sale|queda|vale|obtienes|igual a|aproximadamente|cerca de)\\s+)' +
+    '(?:about\\s+|aproximadamente\\s+)?-?\\s*';
+  function numberSaid(t, forms, own) {
+    var plain = answerSpellings(t, false, false), worded = answerSpellings(t, true, false), tail = '(?![0-9]|[./][0-9])';
     for (var k = 0; k < forms.length; k++) {
-      var e = escRe(forms[k]), tail = '(?![0-9]|[./][0-9])';
-      var r1 = new RegExp('\\b' + v + '(?:<=|>=|=|<|>|≈|\\s+(?:is about|is approximately|is roughly|is close to|is|equals|would be|should be|must be|has to be|es aproximadamente|es más o menos|es cerca de|es igual a|es|vale|sería|debe ser|tiene que ser|da)\\s+)\\(?' + e + tail);
-      var r2 = new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b');
-      if (r1.test(t) || r2.test(t)) return forms[k];
+      var e = escRe(forms[k]), mine = own.indexOf(forms[k]) >= 0, i;
+      var ctx = new RegExp((mine ? NUM_CTX.replace('^\\s*|', '') : NUM_CTX) + e + tail);
+      if (!mine) {
+        var bare = new RegExp('(?:^|[^0-9./a-z])' + e + tail);
+        for (i = 0; i < plain.length; i++) if (bare.test(plain[i])) return forms[k];
+      }
+      for (i = 0; i < worded.length; i++) if (ctx.test(worded[i])) return forms[k];
     }
     return null;
   }
@@ -4947,7 +5207,24 @@
     // roots, but not square roots ("sin raíces cuadradas")
     'no (?:tiene|hay|existen?) (?:ninguna )?ra[ií](?:z|ces)(?!\\s+cuadrad)', 'ninguna ra[ií]z(?!\\s+cuadrad)', 'sin ra[ií](?:z|ces)(?!\\s+cuadrad)', 'ra[ií]ces no son reales',
     'todos los n[uú]meros', '\\btodos los reales\\b', 'cualquier (?:n[uú]mero|valor) (?:funciona|sirve|es (?:una )?soluci[oó]n)', '\\b[a-z] puede ser cualquier (?:n[uú]mero|valor)',
-    '(?:siempre|nunca) (?:es )?(?:verdad|cierto|igual)'
+    '(?:siempre|nunca) (?:es )?(?:verdad|cierto|igual)',
+    // review fix 6-4: the same answers in everyday words. "Both sides are the same" is left out: it is a fair
+    // observation one step before the answer (a worked example says it), not the answer itself.
+    '(?:does not|doesn[\'’]t|do not|don[\'’]t|will not|won[\'’]t) have (?:a|any) (?:real )?solutions?',
+    '\\bthere (?:is not|isn[\'’]t|are not|aren[\'’]t) (?:a |any )?(?:real )?solutions?', 'solution set is empty',
+    '\\bno (?:real )?(?:values?|numbers?)(?: of [a-z])? (?:works?|will work|makes? it true|satisf)',
+    '\\bno [a-z] (?:works?|will work|makes? it true|satisf)', '\\bnothing works\\b', '\\bno such [a-z]\\b',
+    '\\b[a-z] (?:cannot|can[\'’]t|can not) be anything\\b', '\\b(?:is|it[\'’]s) an identity\\b',
+    '\\b(?:any|every) [a-z] (?:works?|will work|makes? it true|is a solution)', '\\b[a-z] (?:can|could|may) be anything\\b',
+    'no existe (?:ninguna )?soluci[oó]n', 'no se puede resolver',
+    'ning[uú]n (?:n[uú]mero|valor)(?: de [a-z])? (?:funciona|sirve|es (?:una )?soluci)', '\\bno hay ning[uú]n [a-z]\\b',
+    'conjunto soluci[oó]n (?:est[aá] )?vac[ií]o', '\\bno (?:hay|tiene) respuesta', '\\bes imposible\\b', '\\bes una identidad\\b',
+    'cualquier [a-z] (?:funciona|sirve|es (?:una )?soluci)', '\\b[a-z] puede ser lo que sea',
+    // review fix S-1: more everyday words for the same two answers
+    '\\bno (?:values?|numbers?)(?: of [a-z])? makes? (?:it|this|the equation) true', '\\bthere(?: is|[\'’]s) no [a-z] that\\b',
+    '\\b(?:can )?never (?:be )?(?:true|equal)', '\\bzero solutions', '\\b(?:works|true) for (?:every|all|any) [a-z]\\b',
+    'cualquier (?:n[uú]mero|valor)(?: de [a-z])? (?:funciona|sirve)', '\\bno hay ning[uú]n (?:valor|n[uú]mero)(?: de [a-z])?',
+    'ning[uú]n valor hace', '\\bnunca (?:va a ser|ser[aá]|es) (?:verdad|cierto)', '\\bpara todo [a-z]\\b', '\\bpara todos los valores'
   ].join('|'));
 
   // Words that give away an "every number except 2" answer (checked as well as SPECIAL_LEAK).
@@ -4996,7 +5273,7 @@
     return null;
   }
 
-  function systemLeak(t, P) {
+  function systemLeak(t, P, opts) {
     if (P.sys.type !== 'one') {
       var m = /every point|same line|la misma recta/.exec(t) || SPECIAL_LEAK.exec(t);
       return m ? { form: m[0] } : null;
@@ -5009,6 +5286,24 @@
     var compact = t.replace(/\s+/g, ''), xs = numberForms(pt[0]), ys = numberForms(pt[1]);
     for (var a = 0; a < xs.length; a++) for (var b = 0; b < ys.length; b++) {
       if (compact.indexOf('(' + xs[a] + ',' + ys[b] + ')') >= 0) return { form: '(' + xs[a] + ', ' + ys[b] + ')' };
+    }
+    // review fix 6-6: the point in another spelling ("(3; 2)", "(3.0, 2.0)", "3 comma 2"), and in an AI hint the two
+    // values under two other letters ("x = 3, y = 2" on a system in a and b); one value alone is not the point
+    var texts = answerSpellings(t, true, false);
+    for (var k = 0; k < texts.length; k++) {
+      var c = texts[k].replace(/\s+/g, '');
+      for (a = 0; a < xs.length; a++) for (b = 0; b < ys.length; b++) {
+        if (c.indexOf('(' + xs[a] + ';' + ys[b] + ')') >= 0 || c.indexOf('(' + xs[a] + ',' + ys[b] + ')') >= 0 ||
+          new RegExp('(?:^|[^0-9./a-z])' + escRe(xs[a]) + '\\s*(?:comma|coma|;)\\s*' + escRe(ys[b]) + '(?![0-9]|[./][0-9])').test(texts[k])) {
+          return { form: '(' + xs[a] + ', ' + ys[b] + ')' };
+        }
+      }
+    }
+    if (opts && opts.anyLetter) {
+      var other = '(?:' + OTHER_LETTER + '|y(?=\\s*[=:≈]|\\s+(?:is|equals|will be|should be|must be)\\b))', fx = null, fy = null;
+      for (a = 0; a < xs.length && !fx; a++) if (statedValue(texts, other, xs[a], false, true)) fx = xs[a];
+      for (b = 0; b < ys.length && !fy; b++) if (statedValue(texts, other, ys[b], false, true)) fy = ys[b];
+      if (fx && fy) return { form: '(' + fx + ', ' + fy + ')' };
     }
     return null;
   }
@@ -7751,8 +8046,15 @@
     var E = roundTargets(P);
     if (!E) return null;
     var own = (normalize(P.raw) || '').match(/\d*\.?\d+/g) || [];
+    // review fix 6-6: a decimal comma or trailing zeros ("3,3", "3.30") made plain, and the value to one or two more
+    // places than asked ("3.33", "3.333": the answer before its last rounding)
+    var texts = answerSpellings(t, false, false);
     for (var i = 0; i < E.length; i++) {
       var f = rdForm(Math.abs(E[i]), P.round.place), forms = [f];
+      [10, 100].forEach(function (d) {
+        var mf = rdForm(Math.abs(E[i]), Number((P.round.place / d).toPrecision(1)));
+        if (mf.indexOf('.') >= 0 && forms.indexOf(mf) < 0) forms.push(mf);
+      });
       if (f.indexOf('.') >= 0) { var g = f.replace(/0+$/, '').replace(/\.$/, ''); if (forms.indexOf(g) < 0 && g !== '0') forms.push(g); }
       for (var z = forms.length - 1; z >= 0; z--) if (/^0\.\d/.test(forms[z]) && forms.indexOf(forms[z].slice(1)) < 0) forms.push(forms[z].slice(1));
       for (var k = 0; k < forms.length; k++) {
@@ -7760,7 +8062,7 @@
         if (own.indexOf(forms[k]) >= 0) continue;
         var re = forms[k].indexOf('.') >= 0 ? new RegExp('(?:^|[^0-9./a-z])' + e + tail) :
           new RegExp('(?:=|≈|\\b(?:about|around|approximately|roughly|nearly|close to|near|is|are|be|was|equals?|gives?|gets?|makes?|to|aproximadamente|cerca de|m[aá]s o menos|alrededor de|es|son|sea|da|igual a|a))\\s*-?\\s*' + e + tail);
-        if (re.test(t)) return { value: E[i], form: forms[k] };
+        for (var ti = 0; ti < texts.length; ti++) if (re.test(texts[ti])) return { value: E[i], form: forms[k] };
       }
     }
     return null;
@@ -8569,6 +8871,20 @@
         var e = escRe(forms[k]);
         if (own.indexOf(forms[k]) < 0) { if (new RegExp('(?:^|[^0-9./a-z])' + e + tail).test(t)) return { value: v, form: forms[k] }; }
         else if (new RegExp('(?:=|≈|\\b(?:is|are|equals?|be|es|son|sea|igual a)\\s+)(?:about\\s+|aproximadamente\\s+)?-?' + e + tail).test(t)) return { value: v, form: forms[k] };
+      }
+      // review fix 6-6: other spellings ("five" after a verb, "5.0", "5,5"), a label and a colon ("median: 5"), and
+      // "5 is in the middle"
+      var said = numberSaid(t, forms, own);
+      if (said) return { value: v, form: said };
+      var texts = answerSpellings(t, true, false);
+      for (k = 0; k < forms.length; k++) {
+        e = escRe(forms[k]);
+        if (statedIn(texts, [
+          new RegExp('\\b(?:answer|respuesta|result|resultado|median|mediana|mean|media|average|promedio|mode|moda|range|rango|' +
+            'iqr|q1|q3|minimum|maximum|m[ií]nimo|m[aá]ximo)\\s*[:=]\\s*(?:about\\s+|aproximadamente\\s+)?-?' + e + tail, 'g'),
+          new RegExp('(?:^|[^0-9./a-z])' + e + '\\s+(?:is|es|est[aá]|sits|lies|queda)\\s+(?:right\\s+|justo\\s+)?' +
+            '(?:in\\s+the\\s+(?:middle|center|centre)|en\\s+(?:el\\s+)?(?:medio|centro)|the\\s+middle|el\\s+del\\s+medio)', 'g')
+        ])) return { value: v, form: forms[k] };
       }
     }
     if (D.asks.indexOf('mode') >= 0 && !D.answers.mode.length && /\bno mode\b|\bno (?:hay|tiene) moda\b|\bsin moda\b|\bninguna moda\b/.test(dlFlat(t))) return { form: 'no mode' };

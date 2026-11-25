@@ -502,6 +502,8 @@
   function typedSkills() { return D.skillsFor ? D.skillsFor(problemText(), S, { prereqs: window.StepCheckSkillPrereqs || null }) : []; }
   function checkOpts() { if (state.topic === 'regents') return rgCheckOpts(); return wordProblem() ? { word: true } : undefined; }   // a Regents question says itself whether its first line is the student's own equation
   function leakOpts() { var w = wordProblem(); return w ? { model: w.target } : undefined; }
+  // An AI hint is also checked for the answer said with another letter ("x = 2" on a problem in n): anyLetter.
+  function aiLeakOpts() { var w = wordProblem(); return w ? { model: w.target, anyLetter: true } : { anyLetter: true }; }
   function problemKey() {
     if (state.topic === 'path') return 'path:' + S.normalize(state.pathProblem || '', { keepVerb: true });
     if (state.topic === 'which') return 'which:' + S.normalize(WMS.cur ? WMS.cur.text : '', { keepVerb: true });
@@ -1120,8 +1122,16 @@
   // A miss gets a hint (the mistake's question) and one more try; a second miss, a skip or "Show me how" shows the
   // item's own answer to compare with, then the student moves on (help that ends, never a loop of guessing).
   var WU = window.StepCheckWarmups || {};
+  // A question that is the open problem itself (its terms in another order count: src/steps.js sameProblem; a word
+  // problem's hidden target) is never asked: its shown answer would be the student's own answer.
+  function warmIsOpen(it) {
+    var open = problemText();
+    if (!open || !NX || !NX.sameProblem) return false;
+    var P = nmRead(open), Q = nmRead(it.check || it.text);
+    try { return !!(P && Q && NX.sameProblem(P, Q)); } catch (e) { return false; }
+  }
   function warmItems(mid) {
-    var seen = state.session.warmSeen || (state.session.warmSeen = {}), all = (WU[mid] || WU.other || []).map(function (it, i) { return { item: it, id: mid + '#' + i }; });
+    var seen = state.session.warmSeen || (state.session.warmSeen = {}), all = (WU[mid] || WU.other || []).map(function (it, i) { return { item: it, id: mid + '#' + i }; }).filter(function (x) { return !warmIsOpen(x.item); });
     var fresh = all.filter(function (x) { return !seen[x.id]; });
     var want = NXC.warm.questions, pick = (fresh.length >= want ? fresh : fresh.concat(all.filter(function (x) { return seen[x.id]; }))).slice(0, want);
     pick.sort(function (a, b) { return (a.item.level || 0) - (b.item.level || 0); });
@@ -1301,6 +1311,13 @@
     return el;
   }
   function moveName(id) { var m = (window.StepCheckMoves || []).filter(function (x) { return x.id === id; })[0]; return m ? (lang === 'es' ? m.es : m.name) : id; }
+  // a term whose jump on the number line is its number as written (a sign, digits, maybe a letter after them), not a
+  // number worked out from it (3 × 4, 7²)
+  function nlAsWritten(u) {
+    var w = String(u.text || '').replace(/[\s+\-\u2212\u2013]/g, '').replace(/[a-z]+$/i, '');
+    var n = w === '' ? 1 : /^\d+$/.test(w) ? Number(w) : NaN;
+    return !!u.coef && u.coef.d === 1 && isFinite(n) && n === Math.abs(u.coef.n);
+  }
   function nextPicture(box, vis) {
     var drawn = null;
     try {
@@ -1311,7 +1328,12 @@
         drawn = sc3.ok && vzSafe(sc3, state.result && state.result.ok ? state.result.problem : null) ? V.draw(sc3, document, t) : null;
       }
       else if (P && (vis.model === 'tiles' || vis.model === 'termGroups' || vis.model === 'numberLine')) {
-        var T2 = S.terms(vis.line), scene = T2 && T2.ok ? P[vis.model](T2, { width: pmWidth(box) }) : null;
+        var T2 = S.terms(vis.line), nl = vis.model === 'numberLine';
+        // a number line never lands on the total (hideEnd: it asks "Where do you end up?", as explore mode does) and
+        // draws only jumps written as plain numbers: a jump of 12 for 3 × 4 would be the next line's work
+        if (nl && T2 && T2.ok && !T2.sides.every(function (sd) { return sd.terms.every(nlAsWritten); })) T2 = null;
+        var scene = T2 && T2.ok ? P[vis.model](T2, nl ? { width: pmWidth(box), hideEnd: true } : { width: pmWidth(box) }) : null;
+        if (scene && scene.ok && nl && state.result && state.result.ok && S.leakCheck(P.words(scene.text, t), state.result.problem, leakOpts())) scene = null;
         if (scene && scene.ok) {
           drawn = P.draw(scene, document, function (text) { return P.words(text, t); });
           var ids = T2.sides[0].terms.filter(function (u) { return u.start >= vis.focus.start && u.end <= vis.focus.end; }).map(function (u) { return u.id; });
@@ -1534,11 +1556,11 @@
     if (level === 1) return { level: 1, kind: 'question', source: 'built-in', text: fillMistake(mistakeText(m.id, 'question'), r) };
     if (level === 2) {
       var f = line.diag && line.diag.facts && line.diag.facts.substitution;
-      if (r.problem.kind === 'expr' && f && isFinite(f.previous) && isFinite(f.line)) {
-        return {
-          level: 2, kind: 'nudge', source: 'built-in',
-          text: t('try-value', { x: f.value, p: lineLabel(line.prevIndex), a: S.fmtNum(f.previous), n: lineLabel(r.firstWrong), b: S.fmtNum(f.line) }) + ' ' + fillMistake(mistakeText(m.id, 'nudge'), r)
-        };
+      // A number-only problem (or an Evaluate with its x given) has no letter to try: the value it "comes out to" is the
+      // answer. So the try-a-value sentence is only for a problem with a letter, and only when the leak guard passes it.
+      if (r.problem.kind === 'expr' && !r.problem.numeric && f && isFinite(f.previous) && isFinite(f.line)) {
+        var tv = t('try-value', { x: f.value, p: lineLabel(line.prevIndex), a: S.fmtNum(f.previous), n: lineLabel(r.firstWrong), b: S.fmtNum(f.line) });
+        if (!S.leakCheck(tv, r.problem, leakOpts())) return { level: 2, kind: 'nudge', source: 'built-in', text: tv + ' ' + fillMistake(mistakeText(m.id, 'nudge'), r) };
       }
       return { level: 2, kind: 'nudge', source: 'built-in', text: fillMistake(mistakeText(m.id, 'nudge'), r) };
     }
@@ -1693,7 +1715,7 @@
       var msg = res && typeof res.message === 'string' ? res.message.trim() : '';
       if (res && validMistake(res.misconception)) H.aiMistake = res.misconception;
       if (!msg || msg.length > 600) return null;
-      var leak = S.leakCheck(msg, P, leakOpts());
+      var leak = S.leakCheck(msg, P, aiLeakOpts());
       if (leak) {
         state.guardLog.push({ what: 'Hint ' + level + ' blocked: it gave away ' + (leak.form || S.fmtNum(leak.value)), text: msg });
         return null;

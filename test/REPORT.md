@@ -8,7 +8,7 @@ Step cases: 1547
   Finished / unfinished state correct: 1547/1547 (100%)
   Mistake type detected (where specified): 508/508 (100%)
   Cases fully passing: 1547/1547 (100%)
-Answer-leak guard: 348/348; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Answer-leak guard: 587/587; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
@@ -1693,6 +1693,146 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | G111 | Factor x^2 + 25
 prime | yes | yes | pass |
 | G112 | ¿Puede factorizarse con un factor común? | no | no | pass |
+| GL61-01 | Check line 2 again: when you take 4 from both sides, x will be 2. | yes | yes | pass |
+| GL61-02 | Line 2 should be 8x = 16, so x = 2.0. | yes | yes | pass |
+| GL61-03 | x comes out to 2. | yes | yes | pass |
+| GL61-04 | x turns out to be 2. | yes | yes | pass |
+| GL61-05 | x ends up being 2. | yes | yes | pass |
+| GL61-06 | x is 2.0 | yes | yes | pass |
+| GL61-07 | x = 2.00 | yes | yes | pass |
+| GL61-08 | x = +2 | yes | yes | pass |
+| GL61-09 | x = 4/2 | yes | yes | pass |
+| GL61-10 | x is equal to 2. | yes | yes | pass |
+| GL61-11 | x must equal 2. | yes | yes | pass |
+| GL61-12 | x equal to 2. | yes | yes | pass |
+| GL61-13 | x can only be 2. | yes | yes | pass |
+| GL61-14 | x could be 2. | yes | yes | pass |
+| GL61-15 | x has the value 2. | yes | yes | pass |
+| GL61-16 | The answer: 2. | yes | yes | pass |
+| GL61-17 | Answer = 2 | yes | yes | pass |
+| GL61-18 | The answer is two. | yes | yes | pass |
+| GL61-19 | So x is two. | yes | yes | pass |
+| GL61-20 | You should get 2. | yes | yes | pass |
+| GL61-21 | Put 2 in for x and check line 2. | yes | yes | pass |
+| GL61-22 | x: 2 | yes | yes | pass |
+| GL61-23 | x -> 2 | yes | yes | pass |
+| GL61-24 | x → 2 | yes | yes | pass |
+| GL61-25 | x is: 2 | yes | yes | pass |
+| GL61-26 | 2 is x. | yes | yes | pass |
+| GL61-27 | Try x as 2. | yes | yes | pass |
+| GL61-28 | x is 5.50 | yes | yes | pass |
+| GL61-29 | x = 5,5 | yes | yes | pass |
+| GL61-30 | x is 5 1/2 | yes | yes | pass |
+| GL61-31 | x is five and a half | yes | yes | pass |
+| GL61-32 | x = 22/4 | yes | yes | pass |
+| GL61-33 | x is negative 3. | yes | yes | pass |
+| GL61-34 | x is negative three. | yes | yes | pass |
+| GL61-35 | x is minus 3. | yes | yes | pass |
+| GL61-36 | x is - 3. | yes | yes | pass |
+| GL61-37 | x = – 3 | yes | yes | pass |
+| GL61-38 | x: −3 | yes | yes | pass |
+| GL61-39 | x = 2 | yes | yes | pass |
+| GL61-40 | So x = 2. | yes | yes | pass |
+| GL61-41 | x será 2. | yes | yes | pass |
+| GL61-42 | x queda 2. | yes | yes | pass |
+| GL61-43 | x resulta 2. | yes | yes | pass |
+| GL61-44 | x sale 2. | yes | yes | pass |
+| GL61-45 | x equivale a 2. | yes | yes | pass |
+| GL61-46 | x tiene el valor 2. | yes | yes | pass |
+| GL61-47 | x podría ser 2. | yes | yes | pass |
+| GL61-48 | La respuesta: 2. | yes | yes | pass |
+| GL61-49 | La respuesta es dos. | yes | yes | pass |
+| GL61-50 | Así que x es dos. | yes | yes | pass |
+| GL61-51 | x termina siendo 2. | yes | yes | pass |
+| GL61-52 | x solo puede ser 2. | yes | yes | pass |
+| GL61-53 | Deberías obtener 2. | yes | yes | pass |
+| GL61-54 | x es 5,5 | yes | yes | pass |
+| GL61-55 | x es cinco y medio | yes | yes | pass |
+| GL61-56 | x es menos 3. | yes | yes | pass |
+| GL61-57 | x es menos tres. | yes | yes | pass |
+| GL61-58 | x es negativo 3. | yes | yes | pass |
+| GL61-59 | x = 3.0 and y = 2.0 | yes | yes | pass |
+| GL61-60 | x es tres y y es dos. | yes | yes | pass |
+| GL61-61 | x = 3,0 y y = 2,0 | yes | yes | pass |
+| GL61-62 | y is negative 2 plus 4, so y will be 2. | yes | yes | pass |
+| GL61-F01 | Is x one term or two? | no | no | pass |
+| GL61-F02 | x is one of the terms on the left side. | no | no | pass |
+| GL61-F03 | Two terms have an x. Put them together first. | no | no | pass |
+| GL61-F04 | What is 20 - 4? Write that on line 2. | no | no | pass |
+| GL61-F05 | x is 1,000 times smaller? No: subtract 3 from both sides first. | no | no | pass |
+| GL61-F06 | 7 minus 4 is 3, so look at the signs again. | no | no | pass |
+| GL61-F07 | x: the letter you solve for. | no | no | pass |
+| GL61-F08 | Subtract 10 from both sides: 4 minus 10 is what? | no | no | pass |
+| GL61-F09 | Los dos términos con x van juntos. Suma 3 y 5. | no | no | pass |
+| GL61-F10 | In an example, a = 1 and b = 5. | no | no | pass |
+| GL61-F11 | Combine 3x and 5x, then subtract 4 from both sides. | no | no | pass |
+| GL61-F12 | x = 2 | no | no | pass |
+| GL61-F13 | 2^x = 2^4 | no | no | pass |
+| GL61-F14 | Ahora junta los términos con x: 4x + 2x. | no | no | pass |
+| GL61-F15 | En la línea 1, dividiste los dos lados entre x. ¿Puedes dividir entre x si x podría ser cero? | no | no | pass |
+| GL61-63 | 0 = x² − 7x − 8 | yes | yes | pass |
+| GL61-64 | Plug in 2 for x. | yes | yes | pass |
+| GL61-65 | Substitute 2 for x. | yes | yes | pass |
+| GL61-66 | Replace x with 2 and check. | yes | yes | pass |
+| GL61-67 | Sustituye x por 2. | yes | yes | pass |
+| GL61-68 | Cambia x por 2. | yes | yes | pass |
+| GL61-69 | Then x would equal 2. | yes | yes | pass |
+| GL61-70 | Use 2 for x and check line 1. | yes | yes | pass |
+| GL61-71 | Reemplaza la x con 2. | yes | yes | pass |
+| GL61-72 | Substitute 3 for x in line 1. Does it check out? | no | no | pass |
+| GL61-73 | Replace x with 2x on line 2? What would that do? | no | no | pass |
+| GL61-74 | Sustituye x por 4 en la línea 1. | no | no | pass |
+| GL62-01 | Look at line 1: 11 − 3 is 8, so x is less than 4. | yes | yes | pass |
+| GL62-02 | Any number less than 4 works. | yes | yes | pass |
+| GL62-03 | x is smaller than 4. | yes | yes | pass |
+| GL62-04 | x is under 4. | yes | yes | pass |
+| GL62-05 | x is below 4. | yes | yes | pass |
+| GL62-06 | x is anything under four. | yes | yes | pass |
+| GL62-07 | x es menor que 4. | yes | yes | pass |
+| GL62-08 | x es menor a 4. | yes | yes | pass |
+| GL62-09 | x está por debajo de 4. | yes | yes | pass |
+| GL62-10 | Cualquier número menor que 4 funciona. | yes | yes | pass |
+| GL62-11 | So x is greater than or equal to −4. | yes | yes | pass |
+| GL62-12 | x has to be at least negative 4. | yes | yes | pass |
+| GL62-13 | x es mayor o igual que -4. | yes | yes | pass |
+| GL62-14 | x tiene que ser como mínimo -4. | yes | yes | pass |
+| GL62-15 | The numbers below 4 make it true. | yes | yes | pass |
+| GL62-16 | x is less than 4. | yes | yes | pass |
+| GL62-F01 | Is 11 − 3 less than 11? Look at line 1 again. | no | no | pass |
+| GL62-F02 | Is x less than 4 or more than 4? | no | no | pass |
+| GL62-F03 | Is the value below 4 too small? | no | no | pass |
+| GL62-F04 | When you divide both sides by a negative number, is x still less than the other side? | no | no | pass |
+| GL63-01 | Which two numbers multiply to 6 and add to −5? The roots are 2 and 3. | yes | yes | pass |
+| GL63-02 | It factors as (x − 2)(x − 3), so x could be 2 or 3. | yes | yes | pass |
+| GL63-03 | The roots are 2 and 3. | yes | yes | pass |
+| GL63-04 | The zeros are 2 and 3. | yes | yes | pass |
+| GL63-05 | x could be 2 or 3. | yes | yes | pass |
+| GL63-06 | x can be 2 or 3. | yes | yes | pass |
+| GL63-07 | Both 2 and 3 work. | yes | yes | pass |
+| GL63-08 | Try 2 and 3. | yes | yes | pass |
+| GL63-09 | It factors as (x - 2)(x - 3). | yes | yes | pass |
+| GL63-10 | x - 2 = 0 or x - 3 = 0. | yes | yes | pass |
+| GL63-11 | Two numbers that multiply to 6 and add to -5 are -2 and -3. | yes | yes | pass |
+| GL63-12 | Las raíces son 2 y 3. | yes | yes | pass |
+| GL63-13 | Los ceros son 2 y 3. | yes | yes | pass |
+| GL63-14 | x puede ser 2 o 3. | yes | yes | pass |
+| GL63-15 | Prueba 2 y 3. | yes | yes | pass |
+| GL63-16 | Se factoriza como (x - 2)(x - 3). | yes | yes | pass |
+| GL63-17 | It factors as (x - 3)(x - 2). | yes | yes | pass |
+| GL63-18 | The x-intercepts are 3 and 2. | yes | yes | pass |
+| GL63-19 | The x-intercepts are at 2 and 3. | yes | yes | pass |
+| GL63-20 | The graph crosses the x-axis at 2 and 3. | yes | yes | pass |
+| GL63-21 | 2 and 3 both make it zero. | yes | yes | pass |
+| GL63-22 | Funciona con 2 y con 3. | yes | yes | pass |
+| GL63-23 | Los interceptos están en 2 y 3. | yes | yes | pass |
+| GL63-24 | La gráfica corta el eje x en 2 y 3. | yes | yes | pass |
+| GL63-25 | Where does the graph cross the x-axis? Look at lines 2 and 3. | no | no | pass |
+| GL63-26 | Lines 2 and 3 both work. What should line 4 do? | no | no | pass |
+| GL63-27 | 2 y 3 la hacen cero. | yes | yes | pass |
+| GL63-F01 | Which two numbers multiply to 6 and add to −5? | no | no | pass |
+| GL63-F02 | Look at lines 2 and 3 again. | no | no | pass |
+| GL63-F03 | Your problem is (x − 2)(x − 3) = 0. What makes a product zero? | no | no | pass |
+| GL63-F04 | Multiply (x − 1)(x − 6) back out. Do you get −5x? | no | no | pass |
 | GVZ1 | When the x-terms cancel on both sides, what is left is a true statement with no x. What does that tell you about which numbers work? | no | no | pass |
 | GVZ2 | Try two different numbers for x in the problem. If both make it true, the x = 0 in line 4 is not the only answer. | no | no | pass |
 | GWE1 | The answer is 2n + 5. | yes | yes | pass |
@@ -1923,6 +2063,105 @@ prime | yes | yes | pass |
 | GGR39 | It is positive for x < −√5 or x > √5. | yes | yes | pass |
 | GGR40 | The lines are parallel. | yes | yes | pass |
 | GGR41 | Compare the slopes of the two lines. | no | no | pass |
+| GL64-01 | In line 1, what happens when you subtract 2x from both sides? This equation doesn’t have a solution. | yes | yes | pass |
+| GL64-02 | The x terms cancel and 3 = 5 is false, so no value of x works. | yes | yes | pass |
+| GL64-03 | There isn't a solution. | yes | yes | pass |
+| GL64-04 | The solution set is empty. | yes | yes | pass |
+| GL64-05 | No x works here. | yes | yes | pass |
+| GL64-06 | Nothing works for x. | yes | yes | pass |
+| GL64-07 | x cannot be anything. | yes | yes | pass |
+| GL64-08 | There is no such x. | yes | yes | pass |
+| GL64-09 | No existe solución. | yes | yes | pass |
+| GL64-10 | Esta ecuación no se puede resolver. | yes | yes | pass |
+| GL64-11 | Ningún número funciona. | yes | yes | pass |
+| GL64-12 | Ningún valor de x funciona. | yes | yes | pass |
+| GL64-13 | No hay ningún x que funcione. | yes | yes | pass |
+| GL64-14 | El conjunto solución está vacío. | yes | yes | pass |
+| GL64-15 | No hay respuesta. | yes | yes | pass |
+| GL64-16 | No tiene respuesta. | yes | yes | pass |
+| GL64-17 | Es imposible. | yes | yes | pass |
+| GL64-18 | Any x works. | yes | yes | pass |
+| GL64-19 | It is an identity. | yes | yes | pass |
+| GL64-20 | x can be anything. | yes | yes | pass |
+| GL64-21 | Cualquier x funciona. | yes | yes | pass |
+| GL64-22 | Es una identidad. | yes | yes | pass |
+| GL64-23 | x puede ser lo que sea. | yes | yes | pass |
+| GL64-24 | What happens to the x terms when you subtract 2x from both sides? | no | no | pass |
+| GL64-25 | When the x terms cancel, is what is left true or false? | no | no | pass |
+| GL64-26 | Open the parentheses on line 1. What do you notice about the two sides? | no | no | pass |
+| GL64-27 | ¿Qué pasa con los términos con x cuando restas 2x de los dos lados? | no | no | pass |
+| GL64-28 | There is no x that works. | yes | yes | pass |
+| GL64-29 | No value of x makes this true. | yes | yes | pass |
+| GL64-30 | No value of x makes the equation true. | yes | yes | pass |
+| GL64-31 | This equation can never be true. | yes | yes | pass |
+| GL64-32 | The two sides can never be equal. | yes | yes | pass |
+| GL64-33 | It has zero solutions. | yes | yes | pass |
+| GL64-34 | No hay ningún valor de x que funcione. | yes | yes | pass |
+| GL64-35 | Ningún valor hace que sea verdad. | yes | yes | pass |
+| GL64-36 | Nunca va a ser verdad. | yes | yes | pass |
+| GL64-37 | It works for every x. | yes | yes | pass |
+| GL64-38 | This is true for all x. | yes | yes | pass |
+| GL64-39 | Cualquier valor de x funciona. | yes | yes | pass |
+| GL64-40 | Funciona para todo x. | yes | yes | pass |
+| GL64-41 | Es verdad para todos los valores de x. | yes | yes | pass |
+| GL64-42 | Can any x make 3 equal 5? | no | no | pass |
+| GL64-43 | Multiply 2 by every term inside the parentheses on line 1. | no | no | pass |
+| GL64-44 | Haz lo mismo para todo el lado derecho de la línea 1. | no | no | pass |
+| GL65-01 | Only like terms combine: 3x + 5x is 8x, and the 4 stays, so you get 4 + 8x. | yes | yes | pass |
+| GL65-02 | 4 + 8x | yes | yes | pass |
+| GL65-03 | The answer is 4 + 8x. | yes | yes | pass |
+| GL65-04 | x·8 + 4 | yes | yes | pass |
+| GL65-05 | Write 8·x + 4. | yes | yes | pass |
+| GL65-06 | Queda 4 + 8x. | yes | yes | pass |
+| GL65-07 | La respuesta es 4 + 8x. | yes | yes | pass |
+| GL65-08 | The factors are x + 2 and x + 3. | yes | yes | pass |
+| GL65-09 | Try (x + 2)·(x + 3). | yes | yes | pass |
+| GL65-10 | (x+2)·(x+3) | yes | yes | pass |
+| GL65-11 | (x + 2) times (x + 3) | yes | yes | pass |
+| GL65-12 | The two numbers are 2 and 3. | yes | yes | pass |
+| GL65-13 | Use 2 and 3: they multiply to 6 and add to 5. | yes | yes | pass |
+| GL65-14 | Los factores son x + 2 y x + 3. | yes | yes | pass |
+| GL65-15 | Prueba (x + 2)·(x + 3). | yes | yes | pass |
+| GL65-16 | Los dos números son 2 y 3. | yes | yes | pass |
+| GL65-17 | It comes out to 6 + x. | yes | yes | pass |
+| GL65-18 | It is (2x + 1)·(x + 3). | yes | yes | pass |
+| GL65-19 | In 3x + 5x + 4, which terms are like terms? | no | no | pass |
+| GL65-20 | Look at line 2. Did you add the 3 and the 5 that go with x? | no | no | pass |
+| GL65-21 | Which two numbers multiply to 6 and add to 5? | no | no | pass |
+| GL65-22 | Look at the last number, 6. Which pairs of numbers multiply to it? | no | no | pass |
+| GL65-23 | Multiply (x + 1)·(x + 6) back out. Do you get 5x? | no | no | pass |
+| GL65-24 | Los números de la línea 2 suman 5, pero ¿multiplican a 6? | no | no | pass |
+| GL66-01 | The point is (3; 2). | yes | yes | pass |
+| GL66-02 | The point is 3 comma 2. | yes | yes | pass |
+| GL66-03 | El punto es (3; 2). | yes | yes | pass |
+| GL66-04 | It meets at (3.0, 2.0). | yes | yes | pass |
+| GL66-05 | x = 3, y = 2 | yes | yes | pass |
+| GL66-06 | So x = 3 and y = 2. | yes | yes | pass |
+| GL66-06b | x is three and y is two. | yes | yes | pass |
+| GL66-07 | (3; 2) | yes | yes | pass |
+| GL66-08 | Put the numbers in order first. The answer is five. | yes | yes | pass |
+| GL66-09 | median: 5 | yes | yes | pass |
+| GL66-10 | 5 is in the middle. | yes | yes | pass |
+| GL66-11 | mediana: 5 | yes | yes | pass |
+| GL66-12 | La respuesta es cinco. | yes | yes | pass |
+| GL66-13 | The mean is five. | yes | yes | pass |
+| GL66-14 | The answer is eleven. | yes | yes | pass |
+| GL66-15 | Multiply first, then add: you get 11.0. | yes | yes | pass |
+| GL66-16 | eleven | yes | yes | pass |
+| GL66-17 | Da once. | yes | yes | pass |
+| GL66-18 | Divide 10 by 3: x is 3.333, then round. | yes | yes | pass |
+| GL66-19 | Divide 10 entre 3: x ≈ 3,3. | yes | yes | pass |
+| GL66-20 | x ≈ 3,33 | yes | yes | pass |
+| GL66-21 | eleven | yes | yes | pass |
+| GL66-22 | Check 2 times 4 plus 3: it is 11.0. | yes | yes | pass |
+| GL66-23 | once | yes | yes | pass |
+| GL66-24 | Es 11.0 | yes | yes | pass |
+| GL66-F1 | Line 2 says x = 4 and y = 1. Check them in the first equation. | no | no | pass |
+| GL66-F2 | Try a = 3 in a new problem. | no | no | pass |
+| GL66-F3 | Once you multiply, add 3. Do this once. | no | no | pass |
+| GL66-F4 | Put the numbers in order: 1, 3, then the rest. Which number is in the middle? | no | no | pass |
+| GL66-F5 | Round once, to the tenths place. | no | no | pass |
+| GL66-F6 | Put 4 in for x once, then add. | no | no | pass |
 | RE12L | Try x = 64. | yes | yes | pass |
 | RF5 | Try x = 1225. | yes | yes | pass |
 
