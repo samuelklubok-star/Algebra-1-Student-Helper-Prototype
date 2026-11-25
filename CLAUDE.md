@@ -822,6 +822,15 @@ this one describes the layout at more length, file by file. If they disagree, th
   headings on the Practice tab are `h2` (the box comes before "Pick a problem"), and the triangle of "See credits by
   part" has no words (`content: '▸' / ''` in `src/style.css`). A new control needs a name in words, a new status needs
   words, and a new heading must not skip a level.
+- `docs/design-system.md`, `scripts/design-tokens.js`, `test/tokens.js` – the design system (Friendly look, step 1): every color is a
+  custom property declared only in the token blocks of `src/style.css` (light; the dark media block and the
+  `[data-theme="dark"]` block, identical; the accents `data-accent="coral|violet|blue|green"`, teal the default, which change
+  only `--pen`, `--pen-ink`, `--pen-soft` and `--focus`; `prefers-contrast: more`; reduced motion zeroes `--dur-*`),
+  `src/pictures.css` (tile kinds) and `src/tree-explorer.css` (region colors). `test/tokens.js` (in `npm test`) parses them
+  and checks every text pair at 4.5:1 and border / icon pair at 3:1 in all ten accent x theme combinations, "look again"
+  at least 30 degrees of hue from the coral, region colors and tile kinds apart (CIEDE2000) under simulated color vision
+  differences, no color literal outside a token, and that the doc's generated part is up to date (run
+  `node scripts/design-tokens.js --md` after changing a token).
 - `test/wording.js` – every student-facing string in both languages (strings, hints, stories, examples, warm-ups,
   engine messages): at most two sentences (a story at most three plus the question), never "wrong", "incorrect" or
   "failed", a line pointed at is named by its number; the new features' keys (`NEW_KEYS`: `find-`, `speak-`, `gl-`, `how-speak`,

@@ -3,52 +3,52 @@
    on the sheet) and a soft one (fills), each with a light and a dark value. Color is never the only signal: every card
    and node also carries its region's name and icon, and every state has words and an icon. */
 :root {
-  --te-sheet-shadow: 0 -8px 28px rgba(0, 0, 0, .22);   /* the phone drawer's shadow, the same in light and dark */
-  --r-foundations: #6b6358; --r-foundations-soft: #efebe5;
-  --r-number: #a05a00; --r-number-soft: #fdf0dc;
-  --r-expressions: #0f766e; --r-expressions-soft: #dcf3f0;
-  --r-linear-equations: #2457c5; --r-linear-equations-soft: #e3ecfc;
-  --r-systems: #4b3fb3; --r-systems-soft: #e8e6fa;
-  --r-functions: #8a3fa8; --r-functions-soft: #f4e6fa;
-  --r-linear-functions: #2f7d32; --r-linear-functions-soft: #e3f2e3;
-  --r-exponential: #b8431a; --r-exponential-soft: #fde8de;
-  --r-sequences: #b0306a; --r-sequences-soft: #fbe4ef;
-  --r-quadratics: #b3261e; --r-quadratics-soft: #fbe3e1;
-  --r-statistics: #0b6e8f; --r-statistics-soft: #dff1f7;
-  --r-other: #4c5868; --r-other-soft: #eef2f7;
-  --road: #b9c4d3; --road-line: #ffffff;
+  --te-sheet-shadow: 0 -8px 28px rgba(40, 24, 12, .22);   /* the phone drawer's shadow, the same in light and dark */
+  --r-foundations: #827d74; --r-foundations-soft: #f5efe6;
+  --r-number: #8c5d0a; --r-number-soft: #ffedd7;
+  --r-expressions: #036357; --r-expressions-soft: #d8f8f1;
+  --r-linear-equations: #3363e0; --r-linear-equations-soft: #e9f0fe;
+  --r-systems: #5031b7; --r-systems-soft: #eeeffd;
+  --r-functions: #76376f; --r-functions-soft: #ffe8fb;
+  --r-linear-functions: #2a8549; --r-linear-functions-soft: #e0f7e4;
+  --r-exponential: #873426; --r-exponential-soft: #fdece8;
+  --r-sequences: #c25098; --r-sequences-soft: #feeaf4;
+  --r-quadratics: #dc3b45; --r-quadratics-soft: #feebea;
+  --r-statistics: #138cba; --r-statistics-soft: #e0f4ff;
+  --r-other: #6e665f; --r-other-soft: #f7eee7;
+  --road: #dbc9b6; --road-line: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --r-foundations: #c9bfb2; --r-foundations-soft: #2a2621;
-    --r-number: #f2b45c; --r-number-soft: #33270f;
-    --r-expressions: #5fd1c6; --r-expressions-soft: #0f2e2b;
-    --r-linear-equations: #8fb0ff; --r-linear-equations-soft: #16233f;
-    --r-systems: #b0a8ff; --r-systems-soft: #221f45;
-    --r-functions: #d9a2f0; --r-functions-soft: #2e1a38;
-    --r-linear-functions: #8fd492; --r-linear-functions-soft: #15301a;
-    --r-exponential: #ff9f7a; --r-exponential-soft: #3a1f14;
-    --r-sequences: #f59ac3; --r-sequences-soft: #3a1626;
-    --r-quadratics: #ff8f87; --r-quadratics-soft: #3b1716;
-    --r-statistics: #6fd0ef; --r-statistics-soft: #102c36;
-    --r-other: #aeb9c7; --r-other-soft: #1e2835;
-    --road: #3a4757; --road-line: #151c26;
+    --r-foundations: #dbd4c7; --r-foundations-soft: #343027;
+    --r-number: #f8c658; --r-number-soft: #3b2e14;
+    --r-expressions: #67af99; --r-expressions-soft: #19372e;
+    --r-linear-equations: #91b8fe; --r-linear-equations-soft: #243047;
+    --r-systems: #988bff; --r-systems-soft: #2e2d46;
+    --r-functions: #c087c6; --r-functions-soft: #3b283d;
+    --r-linear-functions: #addc9e; --r-linear-functions-soft: #25361f;
+    --r-exponential: #d38c57; --r-exponential-soft: #422a19;
+    --r-sequences: #fca2ca; --r-sequences-soft: #422733;
+    --r-quadratics: #fb608a; --r-quadratics-soft: #44262c;
+    --r-statistics: #89e3f7; --r-statistics-soft: #10363e;
+    --r-other: #c9bfb2; --r-other-soft: #352f27;
+    --road: #4a413a; --road-line: #272320;
   }
 }
 :root[data-theme="dark"] {
-  --r-foundations: #c9bfb2; --r-foundations-soft: #2a2621;
-  --r-number: #f2b45c; --r-number-soft: #33270f;
-  --r-expressions: #5fd1c6; --r-expressions-soft: #0f2e2b;
-  --r-linear-equations: #8fb0ff; --r-linear-equations-soft: #16233f;
-  --r-systems: #b0a8ff; --r-systems-soft: #221f45;
-  --r-functions: #d9a2f0; --r-functions-soft: #2e1a38;
-  --r-linear-functions: #8fd492; --r-linear-functions-soft: #15301a;
-  --r-exponential: #ff9f7a; --r-exponential-soft: #3a1f14;
-  --r-sequences: #f59ac3; --r-sequences-soft: #3a1626;
-  --r-quadratics: #ff8f87; --r-quadratics-soft: #3b1716;
-  --r-statistics: #6fd0ef; --r-statistics-soft: #102c36;
-  --r-other: #aeb9c7; --r-other-soft: #1e2835;
-  --road: #3a4757; --road-line: #151c26;
+  --r-foundations: #dbd4c7; --r-foundations-soft: #343027;
+  --r-number: #f8c658; --r-number-soft: #3b2e14;
+  --r-expressions: #67af99; --r-expressions-soft: #19372e;
+  --r-linear-equations: #91b8fe; --r-linear-equations-soft: #243047;
+  --r-systems: #988bff; --r-systems-soft: #2e2d46;
+  --r-functions: #c087c6; --r-functions-soft: #3b283d;
+  --r-linear-functions: #addc9e; --r-linear-functions-soft: #25361f;
+  --r-exponential: #d38c57; --r-exponential-soft: #422a19;
+  --r-sequences: #fca2ca; --r-sequences-soft: #422733;
+  --r-quadratics: #fb608a; --r-quadratics-soft: #44262c;
+  --r-statistics: #89e3f7; --r-statistics-soft: #10363e;
+  --r-other: #c9bfb2; --r-other-soft: #352f27;
+  --road: #4a413a; --road-line: #272320;
 }
 
 /* the explorer page only (dist/tree-explorer.html); on the student page these styles live under the tree tab */
