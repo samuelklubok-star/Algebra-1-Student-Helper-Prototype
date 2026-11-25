@@ -1,13 +1,13 @@
 # Math checker test report
 
-Engine version 0.13.0, run 2026-11-13.
+Engine version 0.13.0, run 2026-11-19.
 
 ```
-Step cases: 1309
-  First wrong step found in the right place: 1309/1309 (100%)
-  Finished / unfinished state correct: 1309/1309 (100%)
-  Mistake type detected (where specified): 441/441 (100%)
-  Cases fully passing: 1309/1309 (100%)
+Step cases: 1456
+  First wrong step found in the right place: 1456/1456 (100%)
+  Finished / unfinished state correct: 1456/1456 (100%)
+  Mistake type detected (where specified): 466/466 (100%)
+  Cases fully passing: 1456/1456 (100%)
 Answer-leak guard: 346/346; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -539,7 +539,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | EX13 | exponential | a strict inequality keeps > in the answer text | none | none (complete) |  | pass |
 | EX14 | exponential | guard: 2400(1.03)^t = 3000 as before | none | none (complete) |  | pass |
 | EX15 | exponential | guard: 2400(1.03)^t = 3000, "no solution" is still flagged | line 1 | line 1 (wrong) |  | pass |
-| EX16 | exponential | guard: a rounded answer is still marked (the rounding rule is not decided) | line 2 | line 2 (wrong) |  | pass |
+| EX16 | exponential | guard: a rounded answer is still marked (the rounding rule is not decided) | line 2 | line 2 (wrong) | exact-needed | pass |
 | EX17 | exponential | doubling at 0.1% growth: the answer (t ≈ 693.5) is found | none | none (complete) |  | pass |
 | EX18 | exponential | guard: an exponential identity is still all real numbers | none | none (complete) |  | pass |
 | EX19 | exponential | guard: 1.04^t = 1.04^t + 1 still has no solution | none | none (complete) |  | pass |
@@ -851,7 +851,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RD7 | rounding | guard: a value far from a root is not a rounding slip (the exact verdict stays) | line 1 | line 1 (wrong) |  | pass |
 | RD8 | rounding | intermediate rounding still flagged: √17 written as 4.12 on a line before the end stays wrong, tag rounded-early | line 1 | line 1 (wrong) | rounded-early | pass |
 | RD9 | rounding | guard: only one rounded root of two is not the answer | line 1 | line 1 (wrong) |  | pass |
-| RD10 | rounding | guard: no rounding phrase, so the rounded roots are not the answer (exact only, as before) | line 1 | line 1 (wrong) |  | pass |
+| RD10 | rounding | guard: no rounding phrase, so the rounded roots are not the answer (exact only, as before) | line 1 | line 1 (wrong) | exact-needed | pass |
 | RD11 | rounding | guard: no rounding phrase, so ≈ stays unreadable | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | RD12 | rounding | guard: no rounding phrase on a number-only problem: 0.83 for 2.5 ÷ 3 stays wrong | line 1 | line 1 (wrong) |  | pass |
 | RD13 | rounding | a number-only problem: the setup, then a bare rounded number | none | none (complete) |  | pass |
@@ -1333,6 +1333,153 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | GR148 | graph | line: the intercepts labeled, and the algebra that finds them | none | none (complete) |  | pass |
 | GR149 | graph | line: the y-intercept labeled the x-intercept is intercept-axis-swap | line 1 | line 1 (wrong) | intercept-axis-swap | pass |
 | GR150 | graph | reader: a scatter-plot question that never says "scatter plot" is not a graph problem | none | none (complete) |  | pass |
+| RV1 | quadratic | zero product with each factor on its own line, then the answer | none | none (complete) |  | pass |
+| RV2 | quadratic | the same without the summary line | none | none (complete) |  | pass |
+| RV3 | quadratic | each root on its own line after the product | none | none (complete) |  | pass |
+| RV4 | quadratic | guard: one root alone that ends the work is still a lost solution (the planted sample of pool-quad-zero-product-6) | line 1 | line 1 (wrong) | lost-solution | pass |
+| RV5 | quadratic | the "or" line, then each root on its own line | none | none (complete) |  | pass |
+| RV6 | quadratic | both factors first, then both roots | none | none (complete) |  | pass |
+| RV7 | quadratic | a slip inside one factor is flagged on its own line, not as a lost solution | line 3 | line 3 (wrong) | move-term-sign | pass |
+| RV8 | quadratic | guard: one factor solved and the work stopped there keeps the verdict it had | line 2 | line 2 (wrong) | lost-solution | pass |
+| RV9 | quadratic | the second factor written but not solved yet: keep going | none | none (incomplete) |  | pass |
+| RV10 | quadratic | three factors, each root on its own line | none | none (complete) |  | pass |
+| RV11 | quadratic | one factor solved, then both answers on one line | none | none (complete) |  | pass |
+| RV12 | inequality | compound inequality worked as two parts, then the answer | none | none (complete) |  | pass |
+| RV13 | inequality | the same without the summary line | none | none (complete) |  | pass |
+| RV14 | inequality | the second part first, then the answer written with "and" | none | none (complete) |  | pass |
+| RV15 | inequality | a slip inside one part is flagged on its own line | line 3 | line 3 (wrong) | one-side-only | pass |
+| RV16 | inequality | one part solved and the work stopped there: keep going (the other part is still open) | none | none (incomplete) |  | pass |
+| RV17 | inequality | a part taken out of the chain in the middle of the work is one part too: keep going | none | none (incomplete) |  | pass |
+| RV18 | inequality | the second part written but not solved yet: keep going | none | none (incomplete) |  | pass |
+| RV19 | inequality | one part solved, then the whole answer on one line | none | none (complete) |  | pass |
+| RV20 | inequality | parentheses in the middle, each part on its own lines | none | none (complete) |  | pass |
+| RV21 | inequality | a negative in the middle: each part flips on its own lines | none | none (complete) |  | pass |
+| RV22 | inequality | a forgotten flip inside one part, where the work stops, is flagged on its own line (not line 1) | line 3 | line 3 (wrong) |  | pass |
+| RV23 | inequality | the chain written with "and" first, then each part on its own lines | none | none (complete) |  | pass |
+| RV24 | inequality | an "and" problem worked one part at a time | none | none (complete) |  | pass |
+| RV25 | expression | the number check before the factors is a side line | none | none (complete) |  | pass |
+| RV26 | expression | a false number check is an arithmetic slip, not a factoring slip | line 1 | line 1 (wrong) |  | pass |
+| RV27 | expression | the product worked out before distributing is a side line | none | none (complete) |  | pass |
+| RV28 | expression | guard: a number line whose sides both equal the expression is the answer (the chain rule comes first) | none | none (complete) |  | pass |
+| RV29 | expression | guard: on a number-only problem a true line is the work itself, so an order-of-operations slip stays flagged | line 1 | line 1 (wrong) |  | pass |
+| RV30 | numeric | evaluate: the expression first, then the substitution, in one chain | none | none (complete) |  | pass |
+| RV31 | numeric | evaluate: the expression copied on its own line, then the work | none | none (complete) |  | pass |
+| RV32 | numeric | evaluate: a slip at the end of the chain is still flagged, as an arithmetic slip | line 1 | line 1 (wrong) |  | pass |
+| RV33 | numeric | evaluate: a square, the expression first | none | none (complete) |  | pass |
+| RV34 | numeric | evaluate: the expression equal to its value at once | none | none (complete) |  | pass |
+| RV35 | numeric | evaluate: the expression and the substitution on line 1, then the arithmetic | none | none (complete) |  | pass |
+| RV36 | numeric | evaluate in Spanish, the expression first | none | none (complete) |  | pass |
+| RV37 | numeric | evaluate: a slip in the substitution is flagged on that side | line 1 | line 1 (wrong) |  | pass |
+| RV38 | numeric | guard: a chain of the expression alone, nothing worked out, stays a wrong line (the letter was given, as N24) | line 1 | line 1 (wrong) | degree-changed | pass |
+| RV39 | numeric | guard: the copied expression is a side line only before more work; followed by the answer the work is complete | none | none (complete) |  | pass |
+| RV40 | rounding | the rounded answer as a bare number on the last line of a solve (the check-up and the review ask for only the final answer) | none | none (complete) |  | pass |
+| RV41 | rounding | the check-up item: the bare rounded answer alone | none | none (complete) |  | pass |
+| RV42 | rounding | a bare number ends a chain of rounded lines after the exact check stopped (as x ≈ 4.3 would) | none | none (complete) |  | pass |
+| RV43 | rounding | guard: a bare number off by one in the last place is still the rounding slip | line 1 | line 1 (wrong) | rounding-place | pass |
+| RV44 | rounding | a bare ±5.92 on the last line reads as x = ±5.92 | none | none (complete) |  | pass |
+| RV45 | rounding | guard: one bare rounded root of two is still not the answer (RD9) | line 1 | line 1 (wrong) |  | pass |
+| RV46 | rounding | a function solved to a rounded place: the bare answer on the last line (the exact check reads a bare 11/3 there) | none | none (complete) |  | pass |
+| RV47 | rounding | a story with a hidden rounded equation: the bare answer alone is not the equation yet (RD37) | none | none (need-equation) |  | pass |
+| RV48 | rounding | Spanish: the bare rounded answer | none | none (complete) |  | pass |
+| RV49 | quadratic | no rounding: a bare ±6 on the last line of a solve reads as x = ±6 (as a bare 4 reads as x = 4) | none | none (complete) |  | pass |
+| RV50 | quadratic | guard: a bare ± line before the end stays unreadable (only the last line is read as the answer) | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| RV51 | parsing | a mixed number typed with the ½ character is 1 + ½, the same as 1 1/2 (not 1 × ½) | none | none (complete) |  | pass |
+| RV52 | parsing | a negative mixed number with the ½ character: the sign covers the whole number | none | none (complete) |  | pass |
+| RV53 | parsing | guard: a ½ alone after an operation is still one half | none | none (complete) |  | pass |
+| RV54 | quadratic | +- typed for ± (no ± key on a laptop) right after = is plus or minus | none | none (complete) |  | pass |
+| RV55 | quadratic | +- typed for ± before a square root | none | none (complete) |  | pass |
+| RV56 | linear | guard: + - between two terms keeps its meaning (x + -7 is x − 7) | none | none (complete) |  | pass |
+| RV57 | inequality | guard: >= +- is not read as ±; x >= +-3 is x >= -3 | none | none (complete) |  | pass |
+| RV58 | linear | no solution: x = 4/0 after 0x = 4 divides by 0, which gives no number | line 3 | line 3 (wrong) |  | pass |
+| RV59 | linear | no solution: x = 0/0 is not a number either | line 2 | line 2 (wrong) |  | pass |
+| RV60 | linear | no solution: a number too big for the checker (1e309) is not an answer | line 1 | line 1 (wrong) |  | pass |
+| RV61 | linear | no solution: a bare 5/0 as the last line is read as x = 5/0 | line 1 | line 1 (wrong) |  | pass |
+| RV62 | rational | guard: a side with x and a division by it (3/x = 1) is still read | none | none (complete) |  | pass |
+| RV63 | vertex | a true chain for the vertex x (x = 4/2 = 2) is right work | none | none (complete) |  | pass |
+| RV64 | vertex | a chain with the sign of -b flipped is a vertex-x slip, not an equals sign that does not belong | line 1 | line 1 (wrong) | sign | pass |
+| RV65 | vertex | the formula line x = -b/2a = 4/2 = 2 is read as a chain | none | none (complete) |  | pass |
+| RV66 | vertex | the formula line with parentheses, x = -b/(2a) = 4/2 = 2 | none | none (complete) |  | pass |
+| RV67 | vertex | a chain with a false link (x = 4/2 = 3) is false arithmetic | line 1 | line 1 (wrong) |  | pass |
+| RV68 | vertex | vertex form: a true chain for h (x = 6/2 = 3) is right work | none | none (complete) |  | pass |
+| RV69 | exponential | the letter in both exponents: 2x = x + 3, then x = 3, is right work | none | none (complete) |  | pass |
+| RV70 | exponential | the letter in both exponents: x = 1 for 3^(x + 1) = 9^x | none | none (complete) |  | pass |
+| RV71 | exponential | no solution for 5(0.1)^t = 0 is right | none | none (complete) |  | pass |
+| RV72 | exponential | guard: a t where 5(0.1)^t is only tiny is not a solution | line 1 | line 1 (wrong) | extra-solution | pass |
+| RV73 | exponential | guard: x = -101.5 does not solve 2^x = 0 | line 1 | line 1 (wrong) | extra-solution | pass |
+| RV74 | exponential | guard: an extra root where both sides are tiny is not accepted | line 1 | line 1 (wrong) | extra-solution | pass |
+| RV75 | fractions | a fraction after ÷ is one number: 1/2 ÷ 1/3 is 3/2 | none | none (complete) |  | pass |
+| RV76 | fractions | the problem copied without its parentheses is right work | none | none (complete) |  | pass |
+| RV77 | fractions | a whole number divided by a fraction: 6 ÷ 2/3 is 9 | none | none (complete) |  | pass |
+| RV78 | fractions | guard: no flip after 3/4 ÷ 2/5 is still the dividing-fractions slip | line 1 | line 1 (wrong) | no-reciprocal | pass |
+| RV79 | no-solution | a false chain 6 = 5 = 4 changes the gap (6 = 4) | line 2 | line 2 (wrong) |  | pass |
+| RV80 | no-solution | an "or" line with a part that changes the gap | line 2 | line 2 (wrong) |  | pass |
+| RV81 | no-solution | an inequality number line that does not follow: 4 < 1 from 2x + 3 < 2x + 1 | line 1 | line 1 (wrong) | endpoint | pass |
+| RV82 | no-solution | guard: 3 < 1 keeps the gap, and a chain with a true link keeps it too | none | none (complete) |  | pass |
+| RV83 | no-solution | guard: 6 = 3 + 3 = 5 keeps the gap | none | none (complete) |  | pass |
+| RV84 | system | y found in a chain: y = 2(2) + 1 = 5 counts as y found | none | none (complete) |  | pass |
+| RV85 | system | y found in a chain after substitution: y = 6 - 4 = 2 | none | none (complete) |  | pass |
+| RV86 | system | guard: a false chain is still a wrong line | line 4 | line 4 (wrong) |  | pass |
+| RV87 | word | a unit word after the answer gets the plain words message, not powers | unreadable line 3 | unreadable line 3 (unreadable) |  | pass |
+| RV88 | linear | a short unit or a note in words gets the plain words message | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
+| RV89 | linear | a two-letter unit (cm) is a word | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
+| RV90 | numeric | a unit on a number-only problem never names a letter the problem lacks | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| RV91 | linear | guard: two letters side by side keep the powers and * message | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
+| RV92 | word | dollar signs copied from a money story are read as numbers | none | none (complete) |  | pass |
+| RV93 | linear | x = $6 as the answer | none | none (complete) |  | pass |
+| RV94 | evaluate | a money answer $202.50 on Evaluate | none | none (complete) |  | pass |
+| RV95 | linear | guard: a wrong money answer is still flagged | line 2 | line 2 (wrong) |  | pass |
+| RV96 | spanish | the Spanish "o" between two answers | none | none (complete) |  | pass |
+| RV97 | spanish | "ó" with an accent, and a bare second answer | none | none (complete) |  | pass |
+| RV98 | spanish | the Spanish "y" in a compound inequality | none | none (complete) |  | pass |
+| RV99 | spanish | guard: a wrong answer joined by "o" is still flagged | line 2 | line 2 (wrong) |  | pass |
+| RV100 | exponential | a recursive rule written as a division | none | none (complete) |  | pass |
+| RV101 | exponential | a recursive rule written with ÷ | none | none (complete) |  | pass |
+| RV102 | exponential | a recursive rule written as times 1/2 (read as (q*1)/2) | none | none (complete) |  | pass |
+| RV103 | exponential | guard: dividing by the wrong number is still flagged | line 1 | line 1 (wrong) |  | pass |
+| RV104 | quadratic | the answer as a solution set x = {-2, -3} | none | none (complete) |  | pass |
+| RV105 | quadratic | a bare solution set {-3, -2} | none | none (complete) |  | pass |
+| RV106 | quadratic | a solution set with "is in": x ∈ {-3, -2} | none | none (complete) |  | pass |
+| RV107 | quadratic | a bare list of the answers -3, -2 | none | none (complete) |  | pass |
+| RV108 | quadratic | guard: a solution set with a wrong answer is still flagged | line 2 | line 2 (wrong) |  | pass |
+| RV109 | literal | guard: the letter y with spaces around it is not the Spanish "and" | none | none (complete) |  | pass |
+| RV110 | literal | guard: Spanish "Resuelve ... para x" keeps y as a letter | none | none (complete) |  | pass |
+| RV111 | linear | the answer as a chain x = 18/3 = 6 | none | none (complete) |  | pass |
+| RV112 | linear | the answer as a chain with the division sign | none | none (complete) |  | pass |
+| RV113 | linear | the chain written the other way round, 6 = 18/3 = x | none | none (complete) |  | pass |
+| RV114 | linear | guard: a chain whose far end is not simple (x = 6 = 18/3) still asks to simplify | none | none (incomplete) |  | pass |
+| RV115 | linear | guard: x = 18/3 alone still asks to simplify | none | none (incomplete) |  | pass |
+| RV116 | linear | guard: a false chain x = 18/3 = 5 is still flagged | line 2 | line 2 (wrong) |  | pass |
+| RV117 | factoring | right factors written "= 0", then solved | line 1 | line 1 (wrong) | changed-type | pass |
+| RV118 | factoring | the answer line alone on a Factor problem is an expression turned into an equation | line 1 | line 1 (wrong) | changed-type | pass |
+| RV119 | factoring | guard: factors that do not multiply back, written "= 0", are still a factoring slip | line 1 | line 1 (wrong) | sign | pass |
+| RV120 | linear | x = 0.33 for an answer of 1/3 | line 1 | line 1 (wrong) | exact-needed | pass |
+| RV121 | linear | x = 0.67 for an answer of 2/3, after a correct line | line 2 | line 2 (wrong) | exact-needed | pass |
+| RV122 | quadratic | roots of x^2 = 2 written as decimals | line 1 | line 1 (wrong) | exact-needed | pass |
+| RV123 | linear | guard: a near miss of a terminating answer (2.4 for 2.5) is not a rounding slip | line 1 | line 1 (wrong) |  | pass |
+| RV124 | linear | guard: on a problem that asks to round, 0.33 is the answer | none | none (complete) |  | pass |
+| RV125 | graph | two points with a period at the end | none | none (complete) |  | pass |
+| RV126 | graph | two points with a check mark at the end | none | none (complete) |  | pass |
+| RV127 | graph | a plotted point with a check mark at the end | none | none (complete) |  | pass |
+| RV128 | graph | the crossing point with a period at the end | none | none (complete) |  | pass |
+| RV129 | system | (x, y) = (2, 5) | none | none (complete) |  | pass |
+| RV130 | system | (y, x) = (5, 2): the values follow the letters as written | none | none (complete) |  | pass |
+| RV131 | system | guard: (x, y) = (5, 2) is still a wrong answer | line 1 | line 1 (wrong) |  | pass |
+| RV132 | parsing | Solve \|x\| = 4 typed with bars | none | none (complete) |  | pass |
+| RV133 | parsing | an absolute value inequality typed with bars | none | none (complete) |  | pass |
+| RV134 | parsing | a line that copies the problem with bars | none | none (complete) |  | pass |
+| RV135 | parsing | the problem copied as line 1 with its verb is read as its math | none | none (incomplete) |  | pass |
+| RV136 | parsing | the copied problem with "Solve:" and a word after it | none | none (complete) |  | pass |
+| RV137 | parsing | the Spanish verb on a copied problem is read the same way | none | none (complete) |  | pass |
+| RV138 | parsing | a unit word after the answer keeps the plain words message | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| RV139 | data | a mean divided by the wrong count gets the mean sentence, not "put in order" | line 1 | line 1 (wrong) | data-value | pass |
+| RV140 | data | one middle of an even sorted list gets the median sentence (two share the middle) | line 2 | line 2 (wrong) | data-value | pass |
+| RV141 | data | the middle of the unsorted list keeps the "put the values in order" sentence | line 1 | line 1 (wrong) | median-unsorted, data-value | pass |
+| RV142 | literal | guard: x = 2 y - 1 with y a letter of the problem is one answer | none | none (complete) |  | pass |
+| RV143 | literal | guard: x = 2 y -1 with y a letter of the problem is one answer | none | none (complete) |  | pass |
+| RV144 | linear | guard: "2,5" alone stays unreadable, as before | none | unreadable line 1 (unreadable) |  | pass |
+| RV145 | linear | guard: "x = {2,5}" stays unreadable, as before | none | unreadable line 1 (unreadable) |  | pass |
+| RV146 | linear | guard: "2,5" after a right line stays unreadable | none | unreadable line 2 (unreadable) |  | pass |
+| RV147 | quadratic | a bare list with no space after the comma, -3,-2, is still the two answers | none | none (complete) |  | pass |
 
 ## Answer-leak guard
 
@@ -3100,7 +3247,7 @@ prime | yes | yes | pass |
 
 ## Written terms (StepCheck.terms)
 
-The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 6989 lines from the practice problems and the real-work set (4445 read, 2544 refused: exponent 120, function 203, letter-in-denominator 32, letter-times-group 69, power-of-group 74, product-of-groups 306, several-parts 397, two-letters-in-term 156, unreadable:operator 123, unreadable:symbol 483, unreadable:syntax 547, words 34; 0 problems).
+The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 6989 lines from the practice problems and the real-work set (4445 read, 2544 refused: exponent 120, function 203, letter-in-denominator 32, letter-times-group 69, power-of-group 74, product-of-groups 306, several-parts 397, two-letters-in-term 156, unreadable:operator 122, unreadable:symbol 484, unreadable:syntax 547, words 34; 0 problems).
 
 | ID | Group | Line | Read as | Result |
 | --- | --- | --- | --- | --- |

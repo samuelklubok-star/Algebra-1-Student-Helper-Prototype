@@ -1846,20 +1846,53 @@ html { scrollbar-gutter: stable; }
     return Number(num) < Number(den) && Number(den) > 0 ? pre + neg + (Number(w) * Number(den) + Number(num)) + '/' + den : m;
   }
 
-  function normalize(raw) {
-    var s = String(raw == null ? '' : raw);
+  // a whole number written right before a fraction character is a mixed number, the same as "1 1/2": 1½ -> 3/2,
+  // -2¾ -> -11/4 (the sign stays where it is, as MIXED_RUN keeps it). The same edges as MIXED_RUN: not after a digit,
+  // a letter, "." "/" ")" or "^", and not before a digit, "." "/" "(" or "^" (then each ½ is (1/2) as before).
+  var VULGAR = { '½': [1, 2], '¼': [1, 4], '¾': [3, 4], '⅓': [1, 3], '⅔': [2, 3] };
+  var VULGAR_MIXED = /(^|[^\d.\/a-zA-Z)^])(-?)(\d+)([½¼¾⅓⅔])(?![\d.\/(^])/g;
+  function vulgarMixed(m, pre, neg, w, v) {
+    var f = VULGAR[v];
+    return pre + neg + (Number(w) * f[1] + f[0]) + '/' + f[1];
+  }
+
+  // "+-" typed for ± (a keyboard with no ± key): only right after "=" or at the start of a line, before a number,
+  // "(" or a square root, so "3 + -2" and "x >= +-3" keep their meaning
+  // A fraction written right after ÷ is one number: "1/2 ÷ 1/3" is one half divided by one third, not ((1/2)/1)/3, and
+  // "6 ÷ 2/3" is 6 divided by two thirds. Only a number or a single letter over a number or a single letter, and not
+  // when a digit, ".", "/", "(", "^" or a letter follows it (1/3x, 1/3^2 and 1/f(x) are left as written).
+  var DIV_FRAC = /÷(\s*)(-?\s*(?:\d+(?:\.\d+)?|[a-zA-Z])\s*\/\s*(?:\d+(?:\.\d+)?|[a-zA-Z]))(?![\d.\/(^a-zA-Z])/g;
+  function divFrac(m, sp, f) { return '÷' + sp + '(' + f + ')'; }
+  var PM_ASCII = /\+-(?=\s*[\d(√s])/g;
+  // a solution set at the end of a line, "x = {-2, -3}", "x ∈ {-3, -2}" or "{-3, -2}": the braces go and the list
+  // stays (x = -2, -3). Only braces around a comma list (a set of one, {6}, already reads as (6)), and never a comma
+  // between two digits: "{2,5}" may be the Spanish way to write 2.5, so it stays as it was.
+  var SET_BRACES = /^(\s*(?:[a-zA-Z]\s*(?:=|∈)\s*)?)\{(?![^{}]*\d,\d)([^{}]*,[^{}]*)\}(?=[\s.]*$)/g;
+  function setBraces(m, head, list) { return head.replace('∈', '=') + list; }
+  // a dollar sign right before a number, ".", "(" or a minus is dropped: $25, $8w, x = $6, $202.50 (as rdReadable)
+  var DOLLAR = /\$\s*(?=[\d.(-])/g;
+  function pmAscii(m, idx, t) { return /(^|[^<>!]=\s*)$/.test(t.slice(0, idx)) ? '±' : m; }
+  // normalize(raw, { keepVerb: true }) keeps a leading problem verb ("Factor 6x + 9"): the page keys a typed problem by it,
+  // so two problems with the same math and different verbs stay two problems; a line read by check() never keeps it
+  function normalize(raw, opts) {
+    var s = grBars(String(raw == null ? '' : raw));   // |x − 3| -> abs(x − 3)
     s = s.replace(/[−‒–—―﹣－]/g, '-')
       .replace(/[×·∙⋅∗✕✖]/g, '*')
+      .replace(DOLLAR, '')   // "$25 + $8w = $89": a money sign copied from the story
+      .replace(DIV_FRAC, divFrac)   // "1/2 ÷ 1/3": the fraction after ÷ is one number
       .replace(/[÷∕]/g, '/')
       .replace(/[≤⩽]/g, '<=')
       .replace(/[≥⩾]/g, '>=')
       .replace(/≠/g, '!=')
       .replace(SUP_RUN, superscriptRun)
+      .replace(VULGAR_MIXED, vulgarMixed)
       .replace(/½/g, '(1/2)').replace(/¼/g, '(1/4)').replace(/¾/g, '(3/4)')
       .replace(/⅓/g, '(1/3)').replace(/⅔/g, '(2/3)')
       .replace(/\*\*/g, '^')
+      .replace(SET_BRACES, setBraces)
       .replace(/[\[{]/g, '(').replace(/[\]}]/g, ')')
       .replace(/\+\s*\/\s*-/g, '±')
+      .replace(PM_ASCII, pmAscii)   // "x = +-7": +- typed for ± right after = (not after <=, >=, !=) or at the start
       .replace(/∓/g, '±');
     s = s.toLowerCase().replace(/\s+/g, ' ').trim();
     s = s.replace(/(\d),(\d{3})(?!\d)/g, '$1$2');   // 1,000 -> 1000 (a comma with no space)
@@ -1867,6 +1900,7 @@ html { scrollbar-gutter: stable; }
     s = s.replace(/[✓✔✗✘☑☒]/g, ' ').replace(/\s+/g, ' ').trim();
     s = s.replace(/^(?:=>|->|→|⇒|∴|(?:therefore|so|then|thus)\b)\s*/, '');
     s = s.replace(/^(?:final answer|answer|ans|solution|check)\s*[:\-]\s*/, '');
+    if (!(opts && opts.keepVerb)) s = s.replace(VERB_STRIP, '');   // "Solve 2(x + 3) = 14": the problem copied with its verb reads as its math
     // a boxed answer like [x = 4] arrives as (x = 4): drop the outer parentheses
     if (/^\(.*\)$/.test(s) && /[=<>]/.test(s)) {
       var inner = s.slice(1, -1), depth = 0, balanced = true;
@@ -1999,7 +2033,31 @@ html { scrollbar-gutter: stable; }
     return { kind: 'statement', parts: chains, conn: 'and', vars: unionVars(chains), text: s, allExcept: true };
   }
 
-  function parseNormalized(s, dv) {
+  // The Spanish words between two answers: 'o' / 'ó' read as 'or', 'y' as 'and' (x = -2 o x = -3,
+  // x > -1 y x < 3). Only when the problem's letter is known and is not o or y (a system keeps y as a
+  // letter), and only when the first piece is a comparison and every other piece is one too or holds no letter.
+  // letters (optional): every letter of the problem; when o or y is one of them ("Solve x - 2y = -1 for x"), the
+  // words are never read, so "x = 2 y - 1" keeps y.
+  function spanishConnectors(s, dv, letters) {
+    if (!dv || dv === 'o' || dv === 'y' || !/\s(o|ó|y)\s/.test(s)) return null;
+    if (letters && (letters.indexOf('o') >= 0 || letters.indexOf('y') >= 0)) return null;
+    var re = /\s+(or|and|o|ó|y)\s+|\s*([,;])\s*/g, parts = [], conns = [], last = 0, m;
+    while ((m = re.exec(s))) {
+      parts.push(s.slice(last, m.index));
+      conns.push(m[2] || (m[1] === 'and' || m[1] === 'y' ? 'and' : 'or'));
+      last = re.lastIndex;
+    }
+    parts.push(s.slice(last));
+    for (var i = 0; i < parts.length; i++) {
+      var q = parts[i].trim();
+      // "x = y - 5" keeps y as a letter: no piece may end with a sign or start with one other than a minus
+      if (/[=<>+\-*\/^(]$/.test(q) || /^[=<>+*\/^)]/.test(q)) return null;
+      if (!HAS_COMP.test(q) && (i === 0 || !/^-?\s*\d+(?:\.\d+)?(?:\s*\/\s*\d+)?$/.test(q))) return null;
+    }
+    return { parts: parts, conns: conns };
+  }
+
+  function parseNormalized(s, dv, letters) {
     if (SPECIAL_NONE.test(s)) return special(false, 'no solution');
     if (SPECIAL_ALL.test(s)) return special(true, 'all real numbers');
     // only in one-variable work, where the problem's letter is known (not in a problem or a system)
@@ -2007,8 +2065,8 @@ html { scrollbar-gutter: stable; }
     if (ae) return parseAllExcept(ae, s, dv);
     var pm = s.indexOf('±');
     if (pm >= 0) {
-      var a = parseNormalized(s.slice(0, pm) + '+' + s.slice(pm + 1), dv);
-      var b = parseNormalized(s.slice(0, pm) + '-' + s.slice(pm + 1), dv);
+      var a = parseNormalized(s.slice(0, pm) + '+' + s.slice(pm + 1), dv, letters);
+      var b = parseNormalized(s.slice(0, pm) + '-' + s.slice(pm + 1), dv, letters);
       if (a.error) return a;
       if (b.error) return b;
       if (a.kind !== 'statement' || b.kind !== 'statement' || a.special || b.special) return err('pm');
@@ -2019,7 +2077,12 @@ html { scrollbar-gutter: stable; }
     var parts = [], conns = [], re = /\s+(or|and)\s+|\s*([,;])\s*/g, last = 0, m;
     while ((m = re.exec(s))) { parts.push(s.slice(last, m.index)); conns.push(m[1] || m[2]); last = re.lastIndex; }
     parts.push(s.slice(last));
+    var es = spanishConnectors(s, dv, letters);
+    if (es) { parts = es.parts; conns = es.conns; }
     var chains = [], prevVar = null;
+    // a bare list of numbers ("-3, -2", from a solution set) is the answers for the problem's letter; never with a
+    // comma between two digits ("2,5" may be the Spanish way to write 2.5: it stays unreadable)
+    if (dv && parts.length > 1 && !/\d,\d/.test(s) && parts.every(function (q) { return q.trim() && !HAS_COMP.test(q) && !/[a-z]/.test(q); })) parts[0] = dv + ' = ' + parts[0];
     for (var i = 0; i < parts.length; i++) {
       var p = parts[i].trim();
       if (!p) return err('syntax');
@@ -2120,9 +2183,13 @@ html { scrollbar-gutter: stable; }
     if (nearAny(v, chainHoles(ch))) return false;
     var vals = ch.sides.map(function (e) { return evalAt(e, v); });
     for (var k = 0; k < vals.length; k++) if (!isFinite(vals[k])) return false;
+    if (ch.expo === undefined) ch.expo = ch.sides.some(function (ex) { return varInExponent(ex.node); });
     for (var i = 0; i < ch.ops.length; i++) {
       var a = vals[i], b = vals[i + 1], d = a - b;
-      var eq = Math.abs(d) <= REL_TOL * Math.max(1, Math.abs(a), Math.abs(b));
+      // With the letter in an exponent both sides can be tiny but unequal (4^x and 2^(x + 3) far to the
+      // left), so the tolerance there is relative only, with no floor of 1.
+      var eq = ch.expo ? (d === 0 || Math.abs(d) <= REL_TOL * Math.max(Math.abs(a), Math.abs(b)))
+        : Math.abs(d) <= REL_TOL * Math.max(1, Math.abs(a), Math.abs(b));
       var ok;
       switch (ch.ops[i]) {
         case '=': ok = eq; break;
@@ -2464,13 +2531,26 @@ html { scrollbar-gutter: stable; }
       if (ch.ops.length === 1) {
         return (isVar(s[0]) && noVar(ch.sides[1])) || (isVar(s[1]) && noVar(ch.sides[0]));
       }
-      if (ch.ops.length === 2) return isVar(s[1]) && noVar(ch.sides[0]) && noVar(ch.sides[2]);
-      return false;
+      if (ch.ops.length === 2 && isVar(s[1]) && noVar(ch.sides[0]) && noVar(ch.sides[2])) return true;
+      return !!eqChainEnd(ch, v);
     });
   }
 
-  function constSidesSimple(S) {
+  // An answer written as a chain of '=' (x = 18/3 = 6, or 6 = 18/3 = x): the letter alone at one end, every
+  // other side with no letter. Returns the far end (the side the answer is read from), else null.
+  function eqChainEnd(ch, v) {
+    if (ch.ops.length < 2 || !ch.ops.every(function (op) { return op === '='; })) return null;
+    var n = ch.sides.length, isVar = function (ex) { var t = strip(ex.node); return t.isSymbolNode && t.name === v; };
+    var rest = function (skip) { return ch.sides.every(function (ex, i) { return i === skip || ex.vars.length === 0; }); };
+    if (isVar(ch.sides[0]) && rest(0)) return ch.sides[n - 1];
+    if (isVar(ch.sides[n - 1]) && rest(n - 1)) return ch.sides[0];
+    return null;
+  }
+
+  function constSidesSimple(S, v) {
     return S.parts.every(function (ch) {
+      var end = v ? eqChainEnd(ch, v) : null;
+      if (end) return isSimpleNumber(end.node);
       return ch.sides.every(function (ex) { return ex.vars.length > 0 || isSimpleNumber(ex.node); });
     });
   }
@@ -2792,6 +2872,7 @@ html { scrollbar-gutter: stable; }
     'problem-system-nonlinear': 'This prototype checks systems of two straight-line equations, like y = 2x + 1 and x + y = 7.',
     'err-symbol-power': 'Did you mean {s}? Use ^ for powers.',
     'err-symbol': 'Use ^ for powers (x^2) and put a * between two letters.',
+    'err-word': 'Leave out words and units like cm or weeks, and keep just the math.',
     'err-system-ineq': 'In a system, write each line as an equation with =.',
     'err-system-nonlinear': 'In a system, each line should be a straight-line equation, like 2x + y = 7.',
     'err-variable': 'Use the same letter as the problem ({v}).',
@@ -2923,7 +3004,7 @@ html { scrollbar-gutter: stable; }
         if (isFinite(val)) {
           var valNode = math.parse('(' + ev.text + ')');
           var subst = eb.node.transform(function (n) { return n.isSymbolNode && n.name === vname ? valNode : n; });
-          evaluate = { variable: vname, value: val, valueText: ev.text, expression: body.slice(0, em.index).trim() };
+          evaluate = { variable: vname, value: val, valueText: ev.text, expression: body.slice(0, em.index).trim(), expr: eb };
           body = subst.toString();
           verb = 'evaluate';
         }
@@ -2992,14 +3073,23 @@ html { scrollbar-gutter: stable; }
 
   // ------------------------------------------------------------- messages
 
-  function errorInfo(L) {
+  // A run of three or more letters ("weeks", "because", "divide"), or a short unit, is a word, not two letters
+  // multiplied: it gets err-word. Two letters that are no unit ("ab") keep err-symbol.
+  var UNIT_WORDS = { cm: 1, mm: 1, km: 1, ft: 1, yd: 1, mi: 1, kg: 1, lb: 1, oz: 1, hr: 1, ml: 1 };
+  function isWordSymbol(sym) { return !!sym && (/^[a-z]{3,}$/.test(sym) || UNIT_WORDS[sym] === 1); }
+  // P (optional): on a number-only problem with no letter of its own (P.numeric, not Evaluate) a letter is a unit
+  // or a word ("0.73 m"), so it gets err-word and never names a letter the problem doesn't have.
+  function errorInfo(L, P) {
     switch (L.error) {
       case 'symbol':
         if (L.symbol && /^[a-z][0-9]+$/.test(L.symbol)) return { key: 'err-symbol-power', params: { s: L.symbol[0] + '^' + L.symbol.slice(1) } };
+        if (isWordSymbol(L.symbol)) return { key: 'err-word', params: {} };
         return { key: 'err-symbol', params: {} };
       case 'system-ineq': return { key: 'err-system-ineq', params: {} };
       case 'system-nonlinear': return { key: 'err-system-nonlinear', params: {} };
-      case 'variable': return { key: 'err-variable', params: { v: L.expected } };
+      case 'variable':
+        if (P && P.numeric && !P.evaluate) return { key: 'err-word', params: {} };
+        return { key: 'err-variable', params: { v: L.expected } };
       case 'many-vars': return { key: 'err-many-vars', params: { v: L.expected || 'x' } };
       case 'neq': case 'chain': case 'mixed': case 'one-side': case 'pm': case 'empty-side': case 'function': case 'operator':
         return { key: 'err-' + L.error, params: {} };
@@ -3008,7 +3098,7 @@ html { scrollbar-gutter: stable; }
   }
   function errorMessage(L) { var e = errorInfo(L); return msgText(e.key, e.params); }
   // Mark a line unreadable with the reason's message (English text plus key and params).
-  function unreadableMsg(r, L) { var e = errorInfo(L); return withMsg(r, e.key, e.params); }
+  function unreadableMsg(r, L, P) { var e = errorInfo(L, P); return withMsg(r, e.key, e.params); }
 
 
   // ------------------------------------------------------------- judging
@@ -3325,6 +3415,39 @@ html { scrollbar-gutter: stable; }
     return 'changed';
   }
 
+  // A one-op line (A < B, A = B) read as the plain equation A = B, so its gap can be compared; S itself when it
+  // is one already, null when it is a chain or has several parts.
+  function asGapEquation(S) {
+    if (!S || S.kind !== 'statement' || S.special || S.parts.length !== 1 || S.parts[0].ops.length !== 1) return S;
+    if (S.parts[0].ops[0] === '=') return S;
+    return { kind: 'statement', special: false, vars: S.vars, normalized: S.normalized, text: S.text,
+      parts: [{ sides: S.parts[0].sides.slice(), ops: ['='] }] };
+  }
+
+  // gapStep for a false number line of any shape: a chain (6 = 5 = 4), an "or" line (6 = 4 or 6 = 5) or an
+  // inequality (4 < 1 after 2x + 3 < 2x + 1). Each false claim of the line (a part, or two sides of a chain with
+  // only "=" between them) must keep the gap of the line before; one that changes it changes the line. A plain
+  // one-equation line goes to gapStep as it is.
+  function gapStepPieces(prev, W, P) {
+    if (W.parts.length === 1 && W.parts[0].ops.length === 1 && W.parts[0].ops[0] === '=') return gapStep(prev, W, P);
+    var prevEq = asGapEquation(prev), PEq = P && P.stmt ? { stmt: asGapEquation(P.stmt) } : P, out = 'kept';
+    W.parts.forEach(function (ch) {
+      for (var i = 0; i < ch.sides.length; i++) {
+        for (var j = i + 1; j < ch.sides.length; j++) {
+          var ops = ch.ops.slice(i, j);
+          if (j > i + 1 && !ops.every(function (o) { return o === '='; })) continue;
+          var piece = { sides: [ch.sides[i], ch.sides[j]], ops: [j > i + 1 ? '=' : ops[0]] };
+          if (chainTruth(piece, 0)) continue;
+          var st = gapStep(prevEq, { kind: 'statement', special: false, vars: [], normalized: W.normalized, text: W.text,
+            parts: [{ sides: piece.sides, ops: ['='] }] }, PEq);
+          if (st === 'changed') out = 'changed';
+          else if (st === 'not-cancelled' && out !== 'changed') out = 'not-cancelled';
+        }
+      }
+    });
+    return out;
+  }
+
   // ------------------------------------------------ clearing a denominator with x
   // Multiplying both sides by a denominator with x is a correct step that the gap rule above doesn't cover:
   // the gap is multiplied by that denominator. 1/x = 0 times x gives 1 = 0, and x/(x − 3) = 3/(x − 3)
@@ -3439,21 +3562,65 @@ html { scrollbar-gutter: stable; }
     return false;
   }
 
+  // A side of S with no letter that works out to no number at all: a division by 0 (4/0, 0/0) or a number too big to
+  // hold (1e309). A square root of a negative is left out: it is a complex number, and complexLine decides it.
+  function undefinedSide(S) {
+    return sidesOf(S).some(function (ex) {
+      if (ex.vars.length) return false;
+      var r;
+      try { r = ex.compiled.evaluate({}); } catch (e) { return false; }
+      return typeof r === 'number' && !isFinite(r);
+    });
+  }
+
   // Every side of S is a real number where it is worked out (√(−4) is not).
   function realSides(S) {
     return sidesOf(S).every(function (ex) { return isFinite(evalAt(ex, 0)); });
   }
 
-  function judgeExprLine(P, L) {
-    if (L.kind === 'expr') return sameExpr(P.expr, L) ? { status: 'ok', as: L } : { status: 'wrong', reason: 'not-equivalent', as: L };
+  // An Evaluate problem's expression written as it was given, letter and all (4x + 8 before 4(5) + 8): in a chain
+  // (4x + 8 = 4(5) + 8 = 28) it is the problem repeated and the other sides are the work; alone on a line before more
+  // work it is a side line. A line with nothing else (a lone "4x + 8", or "4x + 8 = 8 + 4x") is judged as before: the
+  // letter was given, so a line that never puts the number in is not a step (N24).
+  function isGivenExpr(P, ex) {
+    return !!(P.evaluate && P.evaluate.expr) && ex.vars.length > 0 && sameExpr(P.evaluate.expr, ex);
+  }
+
+  function judgeExprLine(P, L, isLast) {
+    if (L.kind === 'expr') {
+      if (!isLast && isGivenExpr(P, L)) return { status: 'side', note: 'the problem repeated' };
+      return sameExpr(P.expr, L) ? { status: 'ok', as: L } : { status: 'wrong', reason: 'not-equivalent', as: L };
+    }
     if (L.kind === 'statement' && !L.special && L.parts.length === 1 && isEquationOnly(L)) {
       var sides = L.parts[0].sides;
+      var given = sides.map(function (ex) { return isGivenExpr(P, ex); });
+      if (given.every(Boolean)) given = null;
+      var last = sides.length - 1;
+      while (given && given[last]) last--;
       for (var i = 0; i < sides.length; i++) {
-        if (!sameExpr(P.expr, sides[i])) return { status: 'wrong', reason: 'not-equivalent', as: sides[i], badSide: i };
+        if (given && given[i]) continue;
+        if (!sameExpr(P.expr, sides[i])) {
+          // A number line with no letter on a problem that has one (2 · 3 = 6 before factoring x² + 5x + 6, 3 · 4 = 12
+          // before distributing) is a check on the side, as on a Solve problem: a side line when it is true, an
+          // arithmetic slip when it is false. The chain rule above comes first (0 + 6 = 6 is the answer to 3x − 3x + 6).
+          // On a number-only problem (P.numeric) a number line is the work itself, so it is judged as before.
+          if (!P.numeric && L.vars.length === 0) return stmtTruth(L, 0) ? { status: 'side', note: 'side calculation' } : { status: 'wrong', reason: 'false-arithmetic', as: L };
+          // The expression (or its factoring) set equal to 0, (x − 4)(x + 3) = 0 on "Factor x² − x − 12": the work
+          // is right, but the expression became an equation to solve (changed-type), not a slip in the expression.
+          if (isZeroSide(sides[i]) && sides.every(function (ex, k) { return k === i || sameExpr(P.expr, ex); })) {
+            return { status: 'wrong', reason: 'changed-type', as: L };
+          }
+          return { status: 'wrong', reason: 'not-equivalent', as: sides[i], badSide: i };
+        }
       }
-      return { status: 'ok', as: sides[sides.length - 1] };
+      return { status: 'ok', as: sides[last] };
     }
     return { status: 'wrong', reason: 'changed-type', as: L };
+  }
+
+  function isZeroSide(ex) {
+    var n = strip(ex.node);
+    return ex.vars.length === 0 && n.isConstantNode && Number(n.value) === 0;
   }
 
   // Is e2 the expression e1, or e1 with its sign changed (x² + 4 for −x² − 4)?
@@ -3528,7 +3695,7 @@ html { scrollbar-gutter: stable; }
         // cancelled in the line before, and only if it keeps that line's gap (6 = 5 from 2x + 6 = 2x + 5,
         // not 6 = 4). Other lines whose sides aren't real numbers (√(−4)) are left as they are.
         if (!none || stmtTruth(L, 0) || !realSides(L)) return { status: 'ok', as: L };
-        var step = gapStep(lastFull, L, P);
+        var step = gapStepPieces(lastFull, L, P);
         // Where the x terms never cancelled, a false number line is false arithmetic only in a quadratic with
         // no real roots (9 − 40 = 31); in other problems (abs(x) = −2, x⁴ + 4 = 0) it is left as it was.
         if (step === 'not-cancelled') return complexRoots(P) ? { status: 'wrong', reason: 'false-arithmetic', as: L } : { status: 'ok', as: L };
@@ -3540,6 +3707,8 @@ html { scrollbar-gutter: stable; }
       if (holes.length && !realSides(L)) return { status: 'side', note: 'side calculation', zeroCheck: true };
       return { status: 'wrong', reason: 'false-arithmetic', as: L };
     }
+    // x = 4/0 or x = 1e309: its set is empty, the same as "no solution", but the line names no number (a slip, not a step)
+    if (!L.special && undefinedSide(L)) return { status: 'wrong', reason: 'undefined-value', as: L };
     if (sameSet(P.stmt, L, holes)) {
       if (cx) return complexAgrees(P, L) ? { status: 'ok', as: L } : { status: 'wrong', reason: 'changes-solutions', as: L };
       if (none && gapStep(lastFull, L, P) === 'changed') return { status: 'wrong', reason: 'gap-changed', as: L };
@@ -4938,6 +5107,8 @@ html { scrollbar-gutter: stable; }
     var v = P.variable, tags = [], facts = {};
     if (P.kind === 'expr') {
       var pe = prev && prev.kind === 'expr' ? prev : P.expr;
+      // a false number check with no letter (2 · 3 = 5 before factoring): an arithmetic slip, not a changed type
+      if (W && W.kind === 'statement' && !W.special && W.vars.length === 0 && W.parts.length === 1 && isEquationOnly(W)) return { tags: tags, facts: facts };
       if (!W || W.kind !== 'expr') { tags.push('changed-type'); return { tags: tags, facts: facts }; }
       var pc = exprPoly(pe), wc = exprPoly(W);
       if (pc) facts.previousSimplified = polyToString(pc, v);
@@ -5213,13 +5384,84 @@ html { scrollbar-gutter: stable; }
     }
     if (last.special || last.vars.length === 0) return { done: true };
     if (isolated(last, v)) {
-      return constSidesSimple(last) ? { done: true } :
+      return constSidesSimple(last, v) ? { done: true } :
         withMsg({ done: false }, /sqrt/.test(last.normalized || last.text || '') ? 'fin-isolated-radical' : 'fin-isolated-simplify', { v: v });
     }
     // When no x can be left by itself (no solution, or every number works), don't say "until x is by itself".
     var ans = P.set || {};
     if (ans.all || ans.allBut || ans.none || ans.text === 'no solution' || ans.text === 'all real numbers') return withMsg({ done: false }, 'fin-keep-going');
     return withMsg({ done: false }, 'fin-isolate', { v: v });
+  }
+
+  // ------------------------------------------------------- one factor, or one part, at a time
+  // After a zero product ((x + 2)(x + 3) = 0, or x + 2 = 0 or x + 3 = 0) a student may solve one factor at a
+  // time, each factor or each root on its own line; after a compound inequality (−5 < 2x + 1 ≤ 9, or
+  // −5 < 2x + 1 and 2x + 1 ≤ 9) one part at a time, each part on its own lines. Such a line has the solutions
+  // of one piece, not of the whole problem, so judgeStatementLine calls it changes-solutions; check() accepts it
+  // as ok (note 'one factor at a time' or 'one part at a time'). A factor's line is accepted only when every
+  // factor not started yet is covered by a later line (one with that factor's solutions, or with the whole
+  // problem's): a root written alone where the work stops keeps its verdict, a lost solution, which the bank
+  // plants the same way (x(x − 5) = 0, then x = 5). A part of a compound is accepted at once: one part alone is
+  // work in progress, and the work says "keep going" until the other part is solved. The work is complete when
+  // every piece was reached and each one is solved: the factors join by "or" and the parts by "and", so the
+  // solved pieces together are the whole problem's answer.
+  // The pieces of a line a student may take one at a time: each factor of a product equal to 0 (as "factor = 0"),
+  // each part of an "or" line, each part of an "and" line of inequalities, or the two halves of a chain with two
+  // inequality signs (a < b and b ≤ c, from the line's own sides). Null for any other line.
+  function branchPieces(S) {
+    if (!S || S.kind !== 'statement' || S.special || !S.vars.length) return null;
+    var pieces = [], ineqOnly = function (c) { return c.ops.every(function (o) { return o !== '=' && o !== '!='; }); };
+    if (S.parts.length >= 2) {
+      if (S.conn === 'and' && !S.parts.every(function (c) { return c.ops.length === 1 && ineqOnly(c); })) return null;
+      S.parts.forEach(function (c) { pieces.push({ kind: 'statement', parts: [c], conn: S.conn, vars: S.vars, text: S.text }); });
+      return pieces;
+    }
+    var ch = S.parts[0];
+    if (ch.ops.length === 2 && ineqOnly(ch)) {
+      for (var h = 0; h < 2; h++) {
+        var half = { kind: 'chain', sides: [ch.sides[h], ch.sides[h + 1]], ops: [ch.ops[h]], vars: unionVars([ch.sides[h], ch.sides[h + 1]]), crit: null, polys: [] };
+        pieces.push({ kind: 'statement', parts: [half], conn: 'and', vars: half.vars, text: S.text });
+      }
+      return pieces;
+    }
+    if (ch.ops.length !== 1 || ch.ops[0] !== '=' || ch.sides.length !== 2) return null;
+    var side = -1;
+    for (var i = 0; i < 2; i++) { var cv = constValue(ch.sides[i].node); if (cv !== null && near(cv, 0)) side = 1 - i; }
+    if (side < 0) return null;
+    var prod = strip(ch.sides[side].node);
+    if (!(prod.isOperatorNode && prod.fn === 'multiply')) return null;
+    var factors = [];
+    (function walk(n) { n = strip(n); if (n.isOperatorNode && n.fn === 'multiply') n.args.forEach(walk); else factors.push(n); })(prod);
+    factors.forEach(function (f) {
+      var L = parseLine(f.toString() + ' = 0');
+      if (!L.error && L.kind === 'statement' && !L.special && L.vars.length) pieces.push(L);
+    });
+    return pieces.length >= 2 ? pieces : null;
+  }
+
+  // Which piece the line works on (its solutions are that piece's), or -1. For a product, every factor not
+  // started yet must be covered by a later line, else -1 and the line is judged against the whole problem, as
+  // before; a part of a compound ("and") needs no later line.
+  function zpPiece(P, zp, as, lineTexts, i) {
+    var holes = P.holes || [], q = -1, k;
+    for (k = 0; k < zp.pieces.length && q < 0; k++) if (sameSet(zp.pieces[k], as, holes)) q = k;
+    if (q < 0 || zp.join === 'and') return q;
+    var later = null, whole = false;
+    for (k = 0; k < zp.pieces.length; k++) {
+      if (k === q || zp.lines[k]) continue;
+      if (later === null) {
+        later = [];
+        for (var m = i + 1; m < lineTexts.length; m++) {
+          var L = parseLine(lineTexts[m], P.variable);
+          if (!L.error && L.kind === 'statement' && !L.special && L.vars.length && !varProblem(L, P.variable)) later.push(L);
+        }
+        whole = later.some(function (L) { return sameSet(P.stmt, L, holes); });
+      }
+      if (whole) break;
+      var piece = zp.pieces[k];
+      if (!later.some(function (L) { return sameSet(piece, L, holes); })) return -1;
+    }
+    return q;
   }
 
   // opts.word: the problem is the hidden equation of a word problem. The first line the student writes
@@ -5247,6 +5489,8 @@ html { scrollbar-gutter: stable; }
     var lastIdx = nonEmpty.length ? nonEmpty[nonEmpty.length - 1] : -1;
     // a, b and c lines (givensLine): the values named on the coefficient lines just before
     var canGiven = givensEligible(P, word), group = null;
+    // one factor, or one part, at a time: the pieces of lastFull, how they join and the latest line on each (branchPieces)
+    var zp = null, zpLine = false;
     for (var i = 0; i < lineTexts.length; i++) {
       var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
       lines.push(r);
@@ -5256,6 +5500,8 @@ html { scrollbar-gutter: stable; }
       var L = (P.kind === 'expr' && P.verb === 'factor' && primeClaim(lineTexts[i])) ||
         parseLine(lineTexts[i], P.kind === 'statement' ? P.variable : null);
       if (L.kind === 'empty') { r.status = 'empty'; continue; }
+      // a bare "±6" on the last line of a solve is its answer, x = ±6, as a bare number is (judgeStatementLine)
+      if (L.error === 'pm' && P.kind === 'statement' && i === lastIdx) L = pmAnswer(P, lineTexts[i]) || L;
       if (P.kind === 'expr' && hasNeq(L) && L.normalized.indexOf('!=') >= 0) L = err('neq');   // x ≠ 2 next to an expression
       if (!L.error) { var bad = varProblem(L, P.variable); if (bad) L = bad; }
       // A line that can't be read otherwise may name a, b and c for the quadratic formula: a side line when
@@ -5275,19 +5521,19 @@ html { scrollbar-gutter: stable; }
         firstWrong = i; stopped = true; continue;
       }
       if (L.error) {
-        r.status = 'unreadable'; r.reason = L.error; unreadableMsg(r, L);
+        r.status = 'unreadable'; r.reason = L.error; unreadableMsg(r, L, P);
         firstUnreadable = i; stopped = true; continue;
       }
       r.normalized = L.normalized;
       var j = L.kind === 'prime' ? judgePrimeLine(P, L, lastOk) :
-        P.kind === 'expr' ? judgeExprLine(P, L) : judgeStatementLine(P, L, lastFull, i === lastIdx);
+        P.kind === 'expr' ? judgeExprLine(P, L, i === lastIdx) : judgeStatementLine(P, L, lastFull, i === lastIdx);
       // a "prime" line, unless it is a product with a note about its sums ("2(x² + 4) is prime")
       if (L.kind === 'prime' && !j.product) r.claim = 'prime';
       r.status = j.status;
       if (j.note) r.note = j.note;
       if (j.reason) r.reason = j.reason;
       if (j.message) { r.message = j.message; r.messageKey = j.messageKey; r.messageParams = j.messageParams; }
-      if (j.readAs) r.readAs = j.readAs;
+      if (j.readAs || L.readAs) r.readAs = j.readAs || L.readAs;
       lastZeroCheck = !!j.zeroCheck;
       var as = j.as || L;
       if (word && modelIndex < 0 && (r.status === 'ok' || r.status === 'wrong')) { modelIndex = i; r.model = true; }
@@ -5295,13 +5541,28 @@ html { scrollbar-gutter: stable; }
         if (as.kind === 'statement') r.solution = r.status === 'ok' && P.exact ? P.exact.text : describeSet(as, P.variable).text;
         else if (as.kind === 'expr') { var pc = exprPoly(as); if (pc) r.simplified = polyToString(pc, P.variable); }
       }
-      if (r.status === 'ok') {
+      // a line with one piece's solutions is ok: a part of a compound at once, a factor when every other factor is covered later (zpPiece)
+      var zq = -1;
+      if (r.status === 'wrong' && !r.model && j.reason === 'changes-solutions' && P.kind === 'statement' && as.kind === 'statement' && !as.special) {
+        if (!zp) { var zps = branchPieces(lastFull); zp = zps ? { pieces: zps, lines: [], join: zps[0].conn } : null; }
+        if (zp) zq = zpPiece(P, zp, as, lineTexts, i);
+      }
+      if (zq >= 0) {
+        zp.lines[zq] = as;
+        r.status = 'ok'; r.note = zp.join === 'and' ? 'one part at a time' : 'one factor at a time'; delete r.reason;
+        r.prevIndex = lastOkIndex; lastOk = as; lastOkIndex = i; zpLine = true;
+      } else if (r.status === 'ok') {
         r.prevIndex = lastOkIndex;
         lastOk = as; lastOkIndex = i;
-        if (as.kind === 'statement') lastFull = as;
+        if (as.kind === 'statement') { lastFull = as; zp = null; zpLine = false; }
       } else if (r.status === 'wrong') {
         r.prevIndex = lastOkIndex;
         r.diag = diagnose(P, lastOk || (P.kind === 'expr' ? P.expr : P.stmt), as);
+        // x = 0.33 for an exact answer of 1/3 on a problem that doesn't ask to round: the verdict stays (answers are
+        // exact unless the problem says to round), and the slip is named (exact-needed) ahead of a chance match
+        var xn = false;
+        try { xn = exactNeeded(P, as, lineTexts[i], opts); } catch (exn) { xn = false; }
+        if (xn) r.diag.tags = ['exact-needed'].concat(r.diag.tags.filter(function (t) { return t !== 'exact-needed'; }));
         // A wrong line with the problem's own solutions (6 = 4 when the answer is "no solution"): its
         // solutions would give the answer away in a fact that isn't secret, so leave them out.
         if (P.kind === 'statement' && r.diag.facts.lineSolution && as.kind === 'statement' && sameSet(P.stmt, as, P.holes)) delete r.diag.facts.lineSolution;
@@ -5332,6 +5593,15 @@ html { scrollbar-gutter: stable; }
     else if (word && modelIndex >= 0 && answerOnly(P, lines[modelIndex], lineTexts[modelIndex])) {
       state = 'need-equation';
       msg = withMsg({}, 'need-equation', { v: P.variable });
+    } else if (zpLine && zp) {
+      // one factor or one part at a time: every piece reached and each one solved; else the first still open says what is left
+      var zf = null;
+      for (var zk = 0; zk < zp.pieces.length && !zf; zk++) {
+        if (!zp.lines[zk]) zf = withMsg({ done: false }, 'fin-keep-going');
+        else { var zfin = finished(P, zp.lines[zk]); if (!zfin.done) zf = zfin; }
+      }
+      state = zf ? 'incomplete' : 'complete';
+      if (zf && zf.message) msg = zf;
     } else {
       var fin = finished(P, lastOk);
       state = fin.done ? 'complete' : 'incomplete';
@@ -5342,6 +5612,29 @@ html { scrollbar-gutter: stable; }
       lastOkIndex: lastOkIndex, state: state, message: msg ? msg.message : null,
       messageKey: msg ? msg.messageKey : null, messageParams: msg ? msg.messageParams : null, modelIndex: modelIndex
     };
+  }
+
+  // A wrong line of decimals that are the exact solutions rounded or cut off (each within one unit of the last place
+  // written) when every exact solution it misses is not a terminating decimal (1/3, √2): the problem wanted the exact
+  // value. Not on a problem that asks to round (checkRounded calls check() on the problem without its phrase).
+  function exactNeeded(P, W, raw, opts) {
+    if ((opts && opts.rounded) || P.kind !== 'statement' || !P.set || W.kind !== 'statement' || W.special) return false;
+    if (P.set.intervals.length || !P.set.points.length) return false;
+    var decs = (normalize(raw) || '').match(/\d*\.(\d+)/g);
+    if (!decs) return false;
+    var digits = Math.min.apply(null, decs.map(function (d) { return d.split('.')[1].length; }));
+    var place = Math.pow(10, -digits), S = describeSet(W, P.variable);
+    if (S.intervals.length || S.points.length !== P.set.points.length) return false;
+    var E = P.set.points.slice().sort(function (a, b) { return a - b; }), Wv = S.points.slice().sort(function (a, b) { return a - b; });
+    var off = false;
+    for (var k = 0; k < E.length; k++) {
+      var d = Math.abs(Wv[k] - E[k]);
+      if (d <= 1e-9 * Math.max(1, Math.abs(E[k]))) continue;
+      var big = E[k] * 1e8;
+      if (Math.abs(big - Math.round(big)) <= 1e-4 || d > place * (1 + 1e-9)) return false;
+      off = true;
+    }
+    return off;
   }
 
   // The final answer may not include an excluded value: "all real numbers" or "x = 2" when x = 2 makes a
@@ -5360,6 +5653,18 @@ html { scrollbar-gutter: stable; }
     wl.diag = { tags: ['extra-solution'], facts: facts };
     for (var k = lastOkIndex + 1; k < lines.length; k++) if (lines[k].status !== 'empty') { lines[k].status = 'unchecked'; delete lines[k].note; }
     return lastOkIndex;
+  }
+
+  // A bare "±6", "±5.92" or "(−3 ± √17)/2" on the last line of a solve (parseLine: 'pm', since neither half is a
+  // statement) is its answer, x = ±6, as a bare number is (judgeStatementLine): only a line with no letter, read as
+  // the problem's letter = the line. null when it isn't that.
+  function pmAnswer(P, raw) {
+    var half = parseLine(String(raw).replace(/±/g, '+'), P.variable);
+    if (half.error || half.kind !== 'expr' || half.vars.length) return null;
+    var L = parseLine(P.variable + ' = ' + raw, P.variable);
+    if (L.error || L.kind !== 'statement' || L.special) return null;
+    L.readAs = P.variable + ' = ' + normalize(raw);
+    return L;
   }
 
   // The first counted line of a word problem is only the answer (w = 8, or just 8), not an equation.
@@ -5521,8 +5826,13 @@ html { scrollbar-gutter: stable; }
   function parseSystemLine(P, raw) {
     var names = P.variables, s = normalize(raw);
     if (!s) return { kind: 'empty' };
+    // "(x, y) = (2, 5)" (either order of the two letters): each value goes to the letter written above it
+    var lm = /^\(\s*([a-z])\s*,\s*([a-z])\s*\)\s*=\s*(\(.*\))$/.exec(s), order = names;
+    if (lm && PAIR_RE.test(lm[3]) && lm[1] !== lm[2] && names.length === 2 && names.indexOf(lm[1]) >= 0 && names.indexOf(lm[2]) >= 0) {
+      order = [lm[1], lm[2]]; s = lm[3];
+    }
     var pm = PAIR_RE.exec(s);
-    if (pm) s = names[0] + ' = ' + pm[1] + ', ' + names[1] + ' = ' + pm[2];
+    if (pm) s = order[0] + ' = ' + pm[1] + ', ' + order[1] + ' = ' + pm[2];
     var L = parseNormalized(s);
     if (L.error) return L;
     // ≠ is read only on a line of numbers (3 ≠ −1), as a side calculation or false arithmetic
@@ -5542,6 +5852,16 @@ html { scrollbar-gutter: stable; }
         if (a.isSymbolNode && B.vars.length === 0 && isSimpleNumber(B.node)) iso = { v: a.name, value: evalAt2(B, names, [0, 0]) };
         else if (b.isSymbolNode && A.vars.length === 0 && isSimpleNumber(A.node)) iso = { v: b.name, value: evalAt2(A, names, [0, 0]) };
         eqs.push({ row: row, iso: iso });
+      }
+      // a chain y = 2(2) + 1 = 5: a bare letter at one end and a simple number at the other finds that letter
+      // (each link is compared on its own above, so a false chain is still a wrong line)
+      var cn = ch.sides.length;
+      if (cn > 2) {
+        var c0 = ch.sides[0], c1 = ch.sides[cn - 1], s0 = strip(c0.node), s1 = strip(c1.node), ci = null;
+        if (s0.isSymbolNode && c1.vars.length === 0 && isSimpleNumber(c1.node)) ci = { v: s0.name, value: evalAt2(c1, names, [0, 0]) };
+        else if (s1.isSymbolNode && c0.vars.length === 0 && isSimpleNumber(c0.node)) ci = { v: s1.name, value: evalAt2(c0, names, [0, 0]) };
+        var first = eqs[eqs.length - ch.ops.length];
+        if (ci && !eqs.slice(eqs.length - ch.ops.length).some(function (e) { return e.iso; })) first.iso = ci;
       }
     }
     return { kind: 'eqs', eqs: eqs, L: L, hasVars: L.vars.length > 0 };
@@ -5790,7 +6110,7 @@ html { scrollbar-gutter: stable; }
     return t.replace(/[−‒–—﹣－]/g, '-')
       .replace(/[≤⩽]/g, '<=').replace(/[≥⩾]/g, '>=')
       .replace(/[×·⋅]/g, '*').replace(SUP_RUN, superscriptRun)
-      .replace(/\+\s*\/\s*-/g, '±').replace(/∓/g, '±');
+      .replace(/\+\s*\/\s*-/g, '±').replace(PM_ASCII, pmAscii).replace(/∓/g, '±');
   }
   function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&'); }
 
@@ -5820,7 +6140,10 @@ html { scrollbar-gutter: stable; }
   function modelLeak(text, model) {
     var tight = function (x) { return normalize(x).replace(/\s+/g, '').replace(/\*/g, ''); };
     var t = tight(text), forms = [tight(model)], L = parseLine(model);
-    if (!L.error && L.kind === 'statement' && L.parts.length === 1) {
+    // a model written with its verb ("Solve x² = x + 20") is held back whole, never side by side: a side as short as
+    // "x^2" sits in many a safe hint ("Factor x² + 7x + 12")
+    var verb = String(model).replace(VERB_STRIP, '') !== String(model);
+    if (!verb && !L.error && L.kind === 'statement' && L.parts.length === 1) {
       L.parts[0].sides.forEach(function (sd) {
         if (!sd.vars.length) return;
         forms.push(tight(sd.text));
@@ -6070,11 +6393,12 @@ html { scrollbar-gutter: stable; }
   function mapSlice(st, a, b) { return { t: st.t.slice(a, b), from: st.from.slice(a, b), to: st.to.slice(a, b) }; }
   // the mixed numbers (MIXED_RUN): the character before one keeps its own place, and the fraction written for it
   // covers exactly the typed "1 1/2", so a mark on "3/2" lands on the mixed number and not on the space before it
-  function mapMixed(st) {
+  function mapMixed(st, re, fn) {
     var t = st.t, out = '', nf = [], nt = [], last = 0, m, k;
-    MIXED_RUN.lastIndex = 0;
-    while ((m = MIXED_RUN.exec(t))) {
-      var r = mixedNumber.apply(null, m);
+    re = re || MIXED_RUN; fn = fn || mixedNumber;
+    re.lastIndex = 0;
+    while ((m = re.exec(t))) {
+      var r = fn.apply(null, m);
       if (r === m[0]) continue;
       var start = m.index + m[1].length, end = m.index + m[0].length, frac = r.slice(m[1].length);
       out += t.slice(last, start);
@@ -6090,10 +6414,12 @@ html { scrollbar-gutter: stable; }
     var s0 = String(raw == null ? '' : raw), st = { t: s0, from: [], to: [] }, i;
     for (i = 0; i < s0.length; i++) { st.from.push(i); st.to.push(i + 1); }
     var R = function (re, rep) { st = mapReplace(st, re, rep); };
-    R(/[−‒–—―﹣－]/g, '-'); R(/[×·∙⋅∗✕✖]/g, '*'); R(/[÷∕]/g, '/'); R(/[≤⩽]/g, '<='); R(/[≥⩾]/g, '>='); R(/≠/g, '!=');
+    st = mapBars(st);   // |x − 3| -> abs(x − 3), each piece of "abs(" on its bar
+    R(/[−‒–—―﹣－]/g, '-'); R(/[×·∙⋅∗✕✖]/g, '*'); R(DOLLAR, ''); R(DIV_FRAC, divFrac); R(/[÷∕]/g, '/'); R(/[≤⩽]/g, '<='); R(/[≥⩾]/g, '>='); R(/≠/g, '!=');
     R(SUP_RUN, superscriptRun);
+    st = mapMixed(st, VULGAR_MIXED, vulgarMixed);   // "1½" becomes "3/2", covering the typed "1½"
     R(/½/g, '(1/2)'); R(/¼/g, '(1/4)'); R(/¾/g, '(3/4)'); R(/⅓/g, '(1/3)'); R(/⅔/g, '(2/3)');
-    R(/\*\*/g, '^'); R(/[\[{]/g, '('); R(/[\]}]/g, ')'); R(/\+\s*\/\s*-/g, '±'); R(/∓/g, '±');
+    R(/\*\*/g, '^'); R(SET_BRACES, setBraces); R(/[\[{]/g, '('); R(/[\]}]/g, ')'); R(/\+\s*\/\s*-/g, '±'); R(PM_ASCII, pmAscii); R(/∓/g, '±');
     // lower case, one character at a time (a character that grows when lowered keeps its place)
     var low = '', lf = [], lt = [];
     for (i = 0; i < st.t.length; i++) { var c = st.t.charAt(i).toLowerCase(); if (c.length !== 1) c = st.t.charAt(i); low += c; lf.push(st.from[i]); lt.push(st.to[i]); }
@@ -6104,6 +6430,7 @@ html { scrollbar-gutter: stable; }
     R(/[✓✔✗✘☑☒]/g, ' '); R(/\s+/g, ' '); st = mapTrim(st);
     R(/^(?:=>|->|→|⇒|∴|(?:therefore|so|then|thus)\b)\s*/, '');
     R(/^(?:final answer|answer|ans|solution|check)\s*[:\-]\s*/, '');
+    R(VERB_STRIP, '');
     if (/^\(.*\)$/.test(st.t) && /[=<>]/.test(st.t)) {
       var inner = st.t.slice(1, -1), depth = 0, balanced = true;
       for (var ci = 0; ci < inner.length; ci++) {
@@ -6458,10 +6785,10 @@ html { scrollbar-gutter: stable; }
   function mlParseLine(raw, P) {
     var s = normalize(raw);
     if (!s) return { kind: 'empty' };
-    var r = parseNormalized(s, P.variable);
+    var r = parseNormalized(s, P.variable, P.letters);
     if (!r.error && r.special) { r.normalized = s; return r; }
     var joined = mlJoin(s);
-    if (joined !== s || r.error) { var r2 = parseNormalized(joined, P.variable); if (!r2.error || r.error) r = r2; }
+    if (joined !== s || r.error) { var r2 = parseNormalized(joined, P.variable, P.letters); if (!r2.error || r.error) r = r2; }
     if (!r.error) r.normalized = joined;
     return r;
   }
@@ -7523,7 +7850,7 @@ html { scrollbar-gutter: stable; }
     return { frac: clFrac(num, den), block: block, pre: pre, whole: whole };
   }
   function clTokens(text) {
-    var s = normalizeSymbols(String(text)).replace(/\bpi\b/gi, 'π').replace(/\bsqrt\b/gi, '√').replace(/\s+/g, ' ');
+    var s = normalizeSymbols(String(text)).replace(DIV_FRAC, divFrac).replace(/\bpi\b/gi, 'π').replace(/\bsqrt\b/gi, '√').replace(/\s+/g, ' ');
     var out = [], i = 0, m;
     while (i < s.length) {
       var ch = s.charAt(i), rest = s.slice(i);
@@ -8468,7 +8795,9 @@ html { scrollbar-gutter: stable; }
   var RD_NUM = /^([+-]?)\s*(±?)\s*(\d+(?:\.\d*)?|\.\d+)$/;
   // the values of a final line written as rounded numbers: "0.83", "x = 0.56 or x = -3.56", "x = ±2.24", "s = 2.55",
   // "2.5/3 = 0.83" (a number-only problem: the left side must be the exact value). null when it isn't that shape.
-  function rdLineValues(text, P, E) {
+  // last: the line is the last one, where a solve's bare "3.33" or "±5.92" is its answer, as the exact check reads it
+  // (judgeStatementLine, pmAnswer).
+  function rdLineValues(text, P, E, last) {
     if (P.kind === 'func') {
       // "f(10) = 671.96" / "671.96" for find f(10); "x = 3.67" for solve f(x) = 9
       var T = rdTarget(P), s0 = rdReadable(text);
@@ -8477,7 +8806,7 @@ html { scrollbar-gutter: stable; }
         var hm = new RegExp('^\\s*' + P.ask.name + '\\s*\\(\\s*([^()]+?)\\s*\\)\\s*=(?!=)\\s*', 'i').exec(s0);
         if (hm) { var an = fnNumber(hm[1]); if (!an || !near(an.value, P.ask.arg.value, 1e-9)) return null; s0 = s0.slice(hm[0].length); }
       }
-      return rdLineValues(s0, T, E);
+      return rdLineValues(s0, T, E, last);
     }
     var t = normalize(rdReadable(text));
     if (!t) return null;
@@ -8497,7 +8826,7 @@ html { scrollbar-gutter: stable; }
         if (lx.error || lx.vars.length || !near(evalAt(lx, 0), E[0], 1e-7)) return null;
         rhs = m[2];
       } else {
-        if (P.kind === 'statement' && !letter) return null;   // a solve's answer names its letter first
+        if (P.kind === 'statement' && !letter) { if (!last) return null; letter = v; }   // a solve's answer names its letter first, except a bare answer on the last line
         rhs = p;
       }
       if (P.kind === 'statement' && letter !== v) return null;
@@ -8556,7 +8885,10 @@ html { scrollbar-gutter: stable; }
   function checkRounded(P, lineTexts, opts) {
     var RD = P.round, word = !!(opts && opts.word), T = rdTarget(P) || P;
     var texts = lineTexts.map(rdReadable);
-    var R = check(RD.base, texts, opts);
+    var ro = { rounded: true };
+    for (var ok in (opts || {})) if (Object.prototype.hasOwnProperty.call(opts, ok)) ro[ok] = opts[ok];
+    ro.rounded = true;
+    var R = check(RD.base, texts, ro);
     if (!R.ok) return R;
     R.problem = P;
     R.lines.forEach(function (r, i) { r.raw = lineTexts[i]; });
@@ -8573,7 +8905,7 @@ html { scrollbar-gutter: stable; }
       var verdicts = [], chain = true, j;
       for (j = stop; j <= lastIdx && chain; j++) {
         if (!normalize(texts[j])) { verdicts[j] = null; continue; }
-        var W = rdLineValues(texts[j], P, E), vd = rdVerdict(W, E, RD.place);
+        var W = rdLineValues(texts[j], P, E, j === lastIdx), vd = rdVerdict(W, E, RD.place);
         if (vd === 'within' && RD.required && j === lastIdx && !rdExact(W, E, RD.place)) vd = 'rounding';
         if (vd === 'within' || (vd === 'rounding' && j === lastIdx)) verdicts[j] = vd; else chain = false;
       }
@@ -8686,6 +9018,8 @@ html { scrollbar-gutter: stable; }
   MESSAGES['problem-data-config'] ='This page can’t check data problems.';
   MESSAGES['err-data-line'] = 'Write a line like median = 8, or a calculation like 3 + 5 = 8.';
   MESSAGES['dl-why-center'] = 'Line {n} gives a center that does not fit the data. Put the values in order and work it out again.';
+  MESSAGES['dl-why-mean'] = 'Line {n} gives a mean that does not fit the data. Add every value, then divide by how many values there are.';
+  MESSAGES['dl-why-median'] = 'Line {n} gives a median that does not fit the data. Find the middle of the values in order, and if two share the middle, use the number halfway between them.';
   MESSAGES['dl-why-spread'] = 'Line {n} gives a value that does not fit the ordered data. Check which values you used.';
   MESSAGES['dl-why-sd'] = 'Line {n} gives a standard deviation that does not fit the data. Check which one the problem asks for, and each step.';
   MESSAGES['dl-why-r'] = 'Line {n} gives an r that does not fit the points. Check how you entered the points.';
@@ -9173,6 +9507,12 @@ html { scrollbar-gutter: stable; }
     if (label === 'count') return asks.indexOf('count') >= 0 ? 'count' : null;
     return asks.indexOf(label) >= 0 ? label : null;
   }
+  // the sentence for a center that does not fit: order matters for a median read off the unsorted list and for a mode
+  function dlWhyKey(stat, tags) {
+    if (stat === 'mean') return 'dl-why-mean';
+    if (stat === 'median' && (tags || []).indexOf('median-unsorted') < 0) return 'dl-why-median';
+    return 'dl-why-' + (DL_GROUP[stat] || 'value');
+  }
   var DL_GROUP = { mean: 'center', median: 'center', mode: 'center', range: 'spread', min: 'spread', max: 'spread', q1: 'spread', q3: 'spread', iqr: 'spread', s: 'sd', sigma: 'sd', sd: 'sd', svar: 'sd', pvar: 'sd', var: 'sd', r: 'r', count: 'count' };
   // the named slips for a value w given for a statistic
   function dlSlips(P, stat, w) {
@@ -9221,7 +9561,7 @@ html { scrollbar-gutter: stable; }
       if (c.links && !chainTrue(c.links, c.rels)) return wrong('false-arithmetic', null, []);
     }
     if (c.type === 'label') {
-      var ask = dlAskOf(P, c.label), group = DL_GROUP[c.label] || 'value';
+      var ask = dlAskOf(P, c.label);
       if (c.label === 'mode') {
         var got = c.none ? [] : c.set ? c.set : [c.links[c.links.length - 1].value];
         if (!c.none && !c.set && c.links.length > 1) got = [c.links[c.links.length - 1].value];
@@ -9254,7 +9594,7 @@ html { scrollbar-gutter: stable; }
       var tags = dlSlips(P, c.label === 'sd' ? (ask || 's') : c.label, lk.value);
       // a named slip (the other standard deviation, say) wins over "rounded to another place"
       if (rounding && !tags.length) return wrong('rounding', null, ['rounding-place']);
-      return wrong('data-value', 'dl-why-' + group, tags);
+      return wrong('data-value', dlWhyKey(c.label, tags), tags);
     }
     if (c.type === 'list' || c.type === 'half') {
       if (!D.values) return wrong('data-list', 'dl-why-list', []);
@@ -9326,7 +9666,8 @@ html { scrollbar-gutter: stable; }
     // the number of values is on the way to a mean as a bare number, not as the end of a calculation ("20 / 5 = 4")
     if (c.type === 'chain') sup = sup.filter(function (v) { return !near(v, D.n, 1e-9) || near(v, st.sum, 1e-9); });
     for (i = 0; i < sup.length; i++) if (near(w.value, sup[i], 1e-9)) return res;
-    return wrong('data-value', single ? 'dl-why-' + (DL_GROUP[single] || 'value') : 'dl-why-value', single ? dlSlips(P, single, w.value) : []);
+    var stags = single ? dlSlips(P, single, w.value) : [];
+    return wrong('data-value', single ? dlWhyKey(single, stags) : 'dl-why-value', stags);
   }
   function checkData(P, lineTexts) {
     var D = P.data, lines = [], firstWrong = -1, firstUnreadable = -1, lastOkIndex = -1, stopped = false, nonEmpty = 0, lastIdx = -1, i;
@@ -9800,11 +10141,24 @@ html { scrollbar-gutter: stable; }
         else { j = { status: 'ok' }; if (pr.x !== undefined) gotPoint = true; if (pr.word) gotWord = true; }
       } else {
         // x = …, y = … (h = …, k = …) with a number expression: one coordinate at a time
-        var st = vfStrip(raw, P), L1 = parseLine(norm0), coord = null, lin = null, call = vpCall(raw, P);
+        // the formula's head ("x = −b/2a = 4/2 = 2", "x = −b/(2a) = …") is taken off, as the graph checker does
+        var normC = norm0, fh = /^\s*([a-z])\s*=\s*-\s*b\s*\/\s*(?:\(\s*2\s*\*?\s*a\s*\)|2\s*\*?\s*a)\s*=(?!=)/i.exec(norm0);
+        if (fh && v !== 'a' && v !== 'b' && (fh[1].toLowerCase() === v || fh[1].toLowerCase() === 'h')) normC = fh[1] + ' =' + norm0.slice(fh[0].length);
+        var st = vfStrip(raw, P), L1 = parseLine(normC), coord = null, lin = null, call = vpCall(raw, P), chainFalse = false;
         if (!L1.error && L1.kind === 'statement' && !L1.special && L1.parts.length === 1 && L1.parts[0].sides.length === 2 && isEquationOnly(L1)) {
           var s0 = L1.parts[0].sides[0], s1 = L1.parts[0].sides[1];
           if (s0.node.isSymbolNode && !s1.vars.length) coord = { letter: s0.node.name, val: evalAt(s1, 0), plain: isSimpleNumber(s1.node) };
           else if (s1.node.isSymbolNode && !s0.vars.length) coord = { letter: s1.node.name, val: evalAt(s0, 0), plain: isSimpleNumber(s0.node) };
+        }
+        // one coordinate as a chain of numbers ("x = 4/2 = 2"): every link equal names the last one, a false link is
+        // false arithmetic
+        if (!coord && !L1.error && L1.kind === 'statement' && !L1.special && L1.parts.length === 1 && L1.parts[0].sides.length > 2 && isEquationOnly(L1) &&
+            L1.parts[0].sides[0].node.isSymbolNode && L1.parts[0].sides.slice(1).every(function (sd) { return !sd.vars.length; })) {
+          var cs = L1.parts[0].sides, cl = cs[0].node.name, cv = cs.slice(1).map(function (sd) { return evalAt(sd, 0); });
+          if ([v, 'h', y, 'k'].indexOf(cl) >= 0 && cv.every(isFinite)) {
+            if (cv.some(function (z) { return !near(z, cv[0], 1e-9); })) chainFalse = true;
+            else coord = { letter: cl, val: cv[cv.length - 1], plain: isSimpleNumber(cs[cs.length - 1].node) };
+          }
         }
         // an equation in x alone of the first degree ("x − 3 = 0": the x that makes the parentheses zero) names x
         if (!coord && !L1.error && L1.kind === 'statement' && !L1.special && L1.parts.length === 1 && L1.parts[0].sides.length === 2 && isEquationOnly(L1) &&
@@ -9816,7 +10170,10 @@ html { scrollbar-gutter: stable; }
             if (!hi && !near(d1, 0, 1e-12)) lin = cleanNum(-d0 / d1);
           }
         }
-        if (call) {
+        if (chainFalse) {
+          r.normalized = norm0;
+          j = { status: 'wrong', reason: 'false-arithmetic', diag: { tags: [], facts: {} } };
+        } else if (call) {
           // f(3) = 9 − 18 + 5: the function's value at a number (at h it is the vertex's y)
           r.normalized = norm0;
           if (near(call.arg, P.h, 1e-9)) {
@@ -10114,6 +10471,8 @@ html { scrollbar-gutter: stable; }
   function ewRuleForm(node) {
     var n = strip(node);
     if (n.isOperatorNode && n.fn === 'unaryMinus') n = strip(n.args[0]);
+    // the term before over a number (a_(n-1)/2, or a_(n-1) · 1/2 read as (q·1)/2): the fraction is the one number
+    if (n.isOperatorNode && n.fn === 'divide' && isSimpleNumber(strip(n.args[1]))) return ewRuleForm(n.args[0]);
     var fs = ewFactors(n, []), qs = 0, nums = 0;
     for (var i = 0; i < fs.length; i++) {
       if (fs[i].isSymbolNode && fs[i].name === 'q') qs++;
@@ -11040,18 +11399,30 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       .replace(/[¿¡]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   // |…| → abs(…): a bar opens after the start, an operator, "(" or "=", and closes otherwise
-  function grBars(s) {
+  function grBars(s) { return barsCore(s).t; }
+  // |…| -> abs(…): a bar opens after the start, an operator, "(" or "=" and closes otherwise. src[k] is the index of
+  // the typed character that output character k comes from (every piece of "abs(" from its bar), for normalizeMap.
+  function barsCore(s) {
     s = String(s == null ? '' : s);
-    if (s.indexOf('|') < 0) return s;
-    var out = '', depth = 0;
+    var out = '', src = [], depth = 0, k;
+    if (s.indexOf('|') < 0) { for (k = 0; k < s.length; k++) src.push(k); return { t: s, src: src }; }
     for (var i = 0; i < s.length; i++) {
-      var ch = s.charAt(i);
-      if (ch !== '|') { out += ch; continue; }
-      var before = out.replace(/\s+$/, ''), last = before.charAt(before.length - 1);
-      var opens = depth === 0 || !before || /[+\-−*\/^(=<>,·×÷]/.test(last);
-      if (opens && !(depth > 0 && /[\w)\]]/.test(last))) { out += (before && /[\w)\]]/.test(last) ? '*' : '') + 'abs('; depth++; } else { out += ')'; depth--; }
+      var ch = s.charAt(i), piece;
+      if (ch !== '|') piece = ch;
+      else {
+        var before = out.replace(/\s+$/, ''), last = before.charAt(before.length - 1);
+        var opens = depth === 0 || !before || /[+\-−*\/^(=<>,·×÷]/.test(last);
+        if (opens && !(depth > 0 && /[\w)\]]/.test(last))) { piece = (before && /[\w)\]]/.test(last) ? '*' : '') + 'abs('; depth++; } else { piece = ')'; depth--; }
+      }
+      out += piece;
+      for (k = 0; k < piece.length; k++) src.push(i);
     }
-    return out;
+    return { t: out, src: src };
+  }
+  function mapBars(st) {
+    var b = barsCore(st.t), nf = [], nt = [];
+    for (var k = 0; k < b.src.length; k++) { nf.push(st.from[b.src[k]]); nt.push(st.to[b.src[k]]); }
+    return { t: b.t, from: nf, to: nt };
   }
   // a number written with no letter ("−3", "1/2", "2.5", "√2"), or null
   function grNum(text) {
@@ -13281,7 +13652,9 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       if (firstWrong >= 0 || firstUnreadable >= 0) continue;
       r.normalized = grFlat(raw);
       var j = null;
-      try { j = judge(P, st, P.round ? rdReadable(raw) : String(raw)); } catch (e) { j = null; }
+      // a trailing period, comma or check mark is dropped, as normalize() drops it on every other kind
+      var gt = String(raw).replace(/[✓✔✗✘☑☒]/g, ' ').replace(/[.,;:\s]+$/, '');
+      try { j = judge(P, st, P.round ? rdReadable(gt) : gt); } catch (e) { j = null; }
       if (!j) j = grUnread(P);
       if (j.status === 'side') { r.status = 'side'; r.note = 'side calculation'; continue; }
       if (j.status === 'ok') { r.status = 'ok'; r.prevIndex = lastOkIndex; lastOkIndex = i; continue; }
@@ -13871,7 +14244,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'lead': 'Everything through line {n} is correct. ',
     'why-false': 'Line {n} isn’t a true statement.', 'why-dead': 'Line {n} is true, but it can’t help you find a value.',
     'why-model': 'Line {n} doesn’t match the story yet.', 'why-type': 'Line {n} turns the expression into something else.',
-    'why-follow': 'Line {n} doesn’t follow from {p}.', 'why-excluded': 'Line {n} includes a number that doesn’t work in the original problem.', 'wrong-t': 'Line {n} needs another look', 'wrong-end': ' Fix that line, then check again.',
+    'why-follow': 'Line {n} doesn’t follow from {p}.', 'why-excluded': 'Line {n} includes a number that doesn’t work in the original problem.', 'why-undefined': 'Line {n} has a side that doesn’t work out to a number, like a division by 0.', 'wrong-t': 'Line {n} needs another look', 'wrong-end': ' Fix that line, then check again.',
     'unread-t': 'I can’t read line {n}', 'unread-default': 'Check for a typo.', 'unread-end': ' Then check again.',
     'incomplete-t': 'So far, so good', 'incomplete-default': 'Every step is correct so far. Keep going.',
     'done-t': 'Every step checks out', 'done-sys-one': 'Every step is correct, and you found both {a} and {b}. You solved it.',
@@ -14771,6 +15144,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'cl-r-iqr-always': 'The spread of the middle half is always the best spread.',
     // rounding (extension 8, Part 3 item 9)
     'mt-rounding-precision': 'rounding to the place the problem asks for',
+    'mt-exact-needed': 'keeping the exact value',
     'why-rounding': 'Line {n} is close, but it isn’t rounded to the place the problem asks for.',
     // a rounding phrase in a problem's text, shown in the page's language (extension 8 content; problemNodes in src/app.js)
     'round-verb': 'Round', 'round-to-whole': 'to the nearest whole number', 'round-to-tenth': 'to the nearest tenth',
@@ -15180,7 +15554,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'lead': 'Todo hasta la línea {n} está bien. ',
     'why-false': 'La línea {n} no es una afirmación verdadera.', 'why-dead': 'La línea {n} es verdadera, pero no te ayuda a encontrar un valor.',
     'why-model': 'La línea {n} todavía no coincide con la historia.', 'why-type': 'La línea {n} convierte la expresión en otra cosa.',
-    'why-follow': 'La línea {n} no sale de {p}.', 'why-excluded': 'La línea {n} incluye un número que no funciona en el problema original.', 'wrong-t': 'La línea {n} necesita otra mirada', 'wrong-end': ' Arregla esa línea y revisa otra vez.',
+    'why-follow': 'La línea {n} no sale de {p}.', 'why-excluded': 'La línea {n} incluye un número que no funciona en el problema original.', 'why-undefined': 'La línea {n} tiene un lado que no da un número, como una división entre 0.', 'wrong-t': 'La línea {n} necesita otra mirada', 'wrong-end': ' Arregla esa línea y revisa otra vez.',
     'unread-t': 'No puedo leer la línea {n}', 'unread-default': 'Busca un error al escribir.', 'unread-end': ' Luego revisa otra vez.',
     'incomplete-t': 'Hasta ahora, todo bien', 'incomplete-default': 'Todos los pasos están bien hasta ahora. Sigue adelante.',
     'done-t': 'Todos los pasos están bien', 'done-sys-one': 'Todos los pasos están bien, y encontraste {a} y {b}. ¡Lo resolviste!',
@@ -15711,6 +16085,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
     'cl-r-iqr-always': 'La dispersión de la mitad central siempre es la mejor.',
     // rounding (extension 8, Part 3 item 9)
     'mt-rounding-precision': 'redondear al lugar que pide el problema',
+    'mt-exact-needed': 'conservar el valor exacto',
     'why-rounding': 'La línea {n} está cerca, pero no está redondeada al lugar que pide el problema.',
     'round-verb': 'Redondea', 'round-to-whole': 'al entero más cercano', 'round-to-tenth': 'a la décima',
     'round-to-hundredth': 'a la centésima', 'round-to-thousandth': 'a la milésima', 'round-2dp': 'con dos decimales',
@@ -16142,6 +16517,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       'less-than-order': ['Escribió una resta con “menos que” en el orden contrario', 'En “menos que” y “restado de”, el número que se dice primero es el que se quita. ¿Qué número se quita en {n}?', 'Lee otra vez: “5 menos que un número” significa empezar con el número y luego quitar 5. Revisa el orden en {n}.'],
       // rounding (extension 8, Part 3 item 9)
       'rounding-precision': ['Redondeó muy pronto o a otro lugar', '¿A qué lugar pide redondear el problema? Mira el dígito justo a la derecha de ese lugar.', 'En {n}, conserva todos los dígitos hasta la última línea. Luego redondea una sola vez, al lugar que pide el problema.'],
+      'exact-needed': ['Redondeó cuando se necesitaba la respuesta exacta', 'El problema no pidió redondear. ¿Puedes escribir el valor exacto, como fracción o con raíz cuadrada?', 'En {n}, conserva el valor exacto. Escríbelo como fracción o con raíz cuadrada, no como decimal redondeado.'],
       // vertex form (Part 3, extension 10)
       'vertex-sign': ['Leyó el vértice con el signo de h al revés', '¿Qué valor de x hace que el paréntesis sea cero?', 'En {n}, revisa el signo de cada número del punto. Compáralo con la función en {p}.'],
       'complete-square-take-away': ['Restó una cantidad distinta de la que sumó al completar el cuadrado', 'Sumaste un número dentro del paréntesis para formar un cuadrado perfecto. ¿Cuánto le sumó eso de verdad a la función?', 'En {n}, revisa el número que restaste. Debe deshacer justo lo que sumaste dentro del paréntesis.'],
@@ -16193,6 +16569,7 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       'problem-system-nonlinear': 'Este prototipo revisa sistemas de dos ecuaciones de rectas, como y = 2x + 1, x + y = 7.',
       'err-symbol-power': '¿Quisiste decir {s}? Usa ^ para las potencias.',
       'err-symbol': 'Usa ^ para las potencias (x^2) y pon un * entre dos letras.',
+      'err-word': 'Quita las palabras y las unidades como cm o semanas, y deja solo la cuenta.',
       'err-system-ineq': 'En un sistema, escribe cada línea como una ecuación con =.',
       'err-system-nonlinear': 'En un sistema, cada línea debe ser la ecuación de una recta, como 2x + y = 7.',
       'err-variable': 'Usa la misma letra que el problema ({v}).',
@@ -16392,6 +16769,8 @@ MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a
       'problem-data-bins': 'Estos intervalos se superponen, así que un valor podría ir en dos barras. Usa intervalos como 0–10, 10–20, 20–30.',
       'problem-data-config': 'Esta página no puede revisar problemas de datos.',
       'err-data-line': 'Escribe una línea como mediana = 8, o un cálculo como 3 + 5 = 8.',
+      'dl-why-mean': 'La línea {n} da una media que no corresponde a los datos. Suma todos los valores y divide entre cuántos valores hay.',
+      'dl-why-median': 'La línea {n} da una mediana que no corresponde a los datos. Busca el centro de los valores ordenados, y si dos comparten el centro, usa el número que está a mitad entre ellos.',
       'dl-why-center': 'La línea {n} da un centro que no corresponde a los datos. Ordena los valores y vuelve a calcularlo.',
       'dl-why-spread': 'La línea {n} da un valor que no corresponde a los datos ordenados. Revisa qué valores usaste.',
       'dl-why-sd': 'La línea {n} da una desviación estándar que no corresponde a los datos. Revisa cuál pide el problema, y cada paso.',

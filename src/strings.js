@@ -356,7 +356,7 @@
     'lead': 'Everything through line {n} is correct. ',
     'why-false': 'Line {n} isn’t a true statement.', 'why-dead': 'Line {n} is true, but it can’t help you find a value.',
     'why-model': 'Line {n} doesn’t match the story yet.', 'why-type': 'Line {n} turns the expression into something else.',
-    'why-follow': 'Line {n} doesn’t follow from {p}.', 'why-excluded': 'Line {n} includes a number that doesn’t work in the original problem.', 'wrong-t': 'Line {n} needs another look', 'wrong-end': ' Fix that line, then check again.',
+    'why-follow': 'Line {n} doesn’t follow from {p}.', 'why-excluded': 'Line {n} includes a number that doesn’t work in the original problem.', 'why-undefined': 'Line {n} has a side that doesn’t work out to a number, like a division by 0.', 'wrong-t': 'Line {n} needs another look', 'wrong-end': ' Fix that line, then check again.',
     'unread-t': 'I can’t read line {n}', 'unread-default': 'Check for a typo.', 'unread-end': ' Then check again.',
     'incomplete-t': 'So far, so good', 'incomplete-default': 'Every step is correct so far. Keep going.',
     'done-t': 'Every step checks out', 'done-sys-one': 'Every step is correct, and you found both {a} and {b}. You solved it.',
@@ -1256,6 +1256,7 @@
     'cl-r-iqr-always': 'The spread of the middle half is always the best spread.',
     // rounding (extension 8, Part 3 item 9)
     'mt-rounding-precision': 'rounding to the place the problem asks for',
+    'mt-exact-needed': 'keeping the exact value',
     'why-rounding': 'Line {n} is close, but it isn’t rounded to the place the problem asks for.',
     // a rounding phrase in a problem's text, shown in the page's language (extension 8 content; problemNodes in src/app.js)
     'round-verb': 'Round', 'round-to-whole': 'to the nearest whole number', 'round-to-tenth': 'to the nearest tenth',
@@ -1665,7 +1666,7 @@
     'lead': 'Todo hasta la línea {n} está bien. ',
     'why-false': 'La línea {n} no es una afirmación verdadera.', 'why-dead': 'La línea {n} es verdadera, pero no te ayuda a encontrar un valor.',
     'why-model': 'La línea {n} todavía no coincide con la historia.', 'why-type': 'La línea {n} convierte la expresión en otra cosa.',
-    'why-follow': 'La línea {n} no sale de {p}.', 'why-excluded': 'La línea {n} incluye un número que no funciona en el problema original.', 'wrong-t': 'La línea {n} necesita otra mirada', 'wrong-end': ' Arregla esa línea y revisa otra vez.',
+    'why-follow': 'La línea {n} no sale de {p}.', 'why-excluded': 'La línea {n} incluye un número que no funciona en el problema original.', 'why-undefined': 'La línea {n} tiene un lado que no da un número, como una división entre 0.', 'wrong-t': 'La línea {n} necesita otra mirada', 'wrong-end': ' Arregla esa línea y revisa otra vez.',
     'unread-t': 'No puedo leer la línea {n}', 'unread-default': 'Busca un error al escribir.', 'unread-end': ' Luego revisa otra vez.',
     'incomplete-t': 'Hasta ahora, todo bien', 'incomplete-default': 'Todos los pasos están bien hasta ahora. Sigue adelante.',
     'done-t': 'Todos los pasos están bien', 'done-sys-one': 'Todos los pasos están bien, y encontraste {a} y {b}. ¡Lo resolviste!',
@@ -2196,6 +2197,7 @@
     'cl-r-iqr-always': 'La dispersión de la mitad central siempre es la mejor.',
     // rounding (extension 8, Part 3 item 9)
     'mt-rounding-precision': 'redondear al lugar que pide el problema',
+    'mt-exact-needed': 'conservar el valor exacto',
     'why-rounding': 'La línea {n} está cerca, pero no está redondeada al lugar que pide el problema.',
     'round-verb': 'Redondea', 'round-to-whole': 'al entero más cercano', 'round-to-tenth': 'a la décima',
     'round-to-hundredth': 'a la centésima', 'round-to-thousandth': 'a la milésima', 'round-2dp': 'con dos decimales',
@@ -2627,6 +2629,7 @@
       'less-than-order': ['Escribió una resta con “menos que” en el orden contrario', 'En “menos que” y “restado de”, el número que se dice primero es el que se quita. ¿Qué número se quita en {n}?', 'Lee otra vez: “5 menos que un número” significa empezar con el número y luego quitar 5. Revisa el orden en {n}.'],
       // rounding (extension 8, Part 3 item 9)
       'rounding-precision': ['Redondeó muy pronto o a otro lugar', '¿A qué lugar pide redondear el problema? Mira el dígito justo a la derecha de ese lugar.', 'En {n}, conserva todos los dígitos hasta la última línea. Luego redondea una sola vez, al lugar que pide el problema.'],
+      'exact-needed': ['Redondeó cuando se necesitaba la respuesta exacta', 'El problema no pidió redondear. ¿Puedes escribir el valor exacto, como fracción o con raíz cuadrada?', 'En {n}, conserva el valor exacto. Escríbelo como fracción o con raíz cuadrada, no como decimal redondeado.'],
       // vertex form (Part 3, extension 10)
       'vertex-sign': ['Leyó el vértice con el signo de h al revés', '¿Qué valor de x hace que el paréntesis sea cero?', 'En {n}, revisa el signo de cada número del punto. Compáralo con la función en {p}.'],
       'complete-square-take-away': ['Restó una cantidad distinta de la que sumó al completar el cuadrado', 'Sumaste un número dentro del paréntesis para formar un cuadrado perfecto. ¿Cuánto le sumó eso de verdad a la función?', 'En {n}, revisa el número que restaste. Debe deshacer justo lo que sumaste dentro del paréntesis.'],
@@ -2678,6 +2681,7 @@
       'problem-system-nonlinear': 'Este prototipo revisa sistemas de dos ecuaciones de rectas, como y = 2x + 1, x + y = 7.',
       'err-symbol-power': '¿Quisiste decir {s}? Usa ^ para las potencias.',
       'err-symbol': 'Usa ^ para las potencias (x^2) y pon un * entre dos letras.',
+      'err-word': 'Quita las palabras y las unidades como cm o semanas, y deja solo la cuenta.',
       'err-system-ineq': 'En un sistema, escribe cada línea como una ecuación con =.',
       'err-system-nonlinear': 'En un sistema, cada línea debe ser la ecuación de una recta, como 2x + y = 7.',
       'err-variable': 'Usa la misma letra que el problema ({v}).',
@@ -2877,6 +2881,8 @@
       'problem-data-bins': 'Estos intervalos se superponen, así que un valor podría ir en dos barras. Usa intervalos como 0–10, 10–20, 20–30.',
       'problem-data-config': 'Esta página no puede revisar problemas de datos.',
       'err-data-line': 'Escribe una línea como mediana = 8, o un cálculo como 3 + 5 = 8.',
+      'dl-why-mean': 'La línea {n} da una media que no corresponde a los datos. Suma todos los valores y divide entre cuántos valores hay.',
+      'dl-why-median': 'La línea {n} da una mediana que no corresponde a los datos. Busca el centro de los valores ordenados, y si dos comparten el centro, usa el número que está a mitad entre ellos.',
       'dl-why-center': 'La línea {n} da un centro que no corresponde a los datos. Ordena los valores y vuelve a calcularlo.',
       'dl-why-spread': 'La línea {n} da un valor que no corresponde a los datos ordenados. Revisa qué valores usaste.',
       'dl-why-sd': 'La línea {n} da una desviación estándar que no corresponde a los datos. Revisa cuál pide el problema, y cada paso.',

@@ -678,7 +678,8 @@
       "found-integer-mult-div"
     ],
     "commonMistakes": [
-      "rounding-precision"
+      "rounding-precision",
+      "exact-needed"
     ],
     "moves": [
       "simplify-number"
@@ -1540,7 +1541,8 @@
       "inverse-operation",
       "arithmetic",
       "one-side-only",
-      "rounding-precision"
+      "rounding-precision",
+      "exact-needed"
     ],
     "moves": [
       "clear-fractions",
@@ -3852,7 +3854,8 @@
       "negative-square",
       "discriminant-sign",
       "neg-b-dropped",
-      "rounding-precision"
+      "rounding-precision",
+      "exact-needed"
     ],
     "moves": [
       "quadratic-formula",

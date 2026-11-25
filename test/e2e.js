@@ -6971,6 +6971,144 @@ async function fixes2026Checks(browser) {
 }
 // verdicts: one block per fix of the "verdicts" group (E2E_ONLY=fixes-verdicts runs it alone)
 async function fixes2026Verdicts(browser) {
+  // shared by the blocks: type the lines of the sheet and Check; each row's mark and the feedback text
+  const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); };
+  const verdict = (page) => page.evaluate(() => ({ rows: Array.from(document.querySelectorAll('#lines .row')).map((r) => r.classList.contains('is-ok') ? 'ok' : r.classList.contains('is-wrong') ? 'wrong' : 'other'), feedback: document.getElementById('feedback-body').textContent.trim() }));
+  // fix 5a-1 (also 5c-1): a zero product solved one factor at a time, each factor and each root on its own line, is
+  // right work; one root written alone where the work stops is still a lost solution (the slip the bank plants)
+  {
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Solve x² + 5x + 6 = 0');
+      await typeLines(page, ['(x + 2)(x + 3) = 0', 'x + 2 = 0', 'x = −2', 'x + 3 = 0', 'x = −3', 'x = −2 or x = −3']);
+      const got = await verdict(page);
+      ok('fix 5a-1: each factor on its own line, then its root: every step checks out', got.rows.length === 6 && got.rows.every((st) => st === 'ok') && got.feedback.includes('Every step checks out'), JSON.stringify(got));
+      ok('fix 5a-1: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Solve x(x − 5) = 0');
+      await typeLines(page, ['x = 5']);
+      const got = await verdict(page);
+      ok('fix 5a-1: one root alone where the work stops is still a lost solution at line 1', got.rows[0] === 'wrong' && got.feedback.includes('a lost solution'), JSON.stringify(got));
+      ok('fix 5a-1: no page errors (guard)', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+  // fix 5a-2 (also 5c-2): a compound inequality worked as two parts, each part solved on its own lines, is right
+  // work; a slip inside one part is flagged on its own line; one part solved with the work stopped there says keep going
+  {
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Solve −5 < 2x + 1 ≤ 9');
+      await typeLines(page, ['−5 < 2x + 1', '−6 < 2x', '−3 < x', '2x + 1 ≤ 9', '2x ≤ 8', 'x ≤ 4', '−3 < x ≤ 4']);
+      const got = await verdict(page);
+      ok('fix 5a-2: a compound inequality worked as two parts, each on its own lines: every step checks out', got.rows.length === 7 && got.rows.every((st) => st === 'ok') && got.feedback.includes('Every step checks out'), JSON.stringify(got));
+      ok('fix 5a-2: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Solve −5 < 2x + 1 ≤ 9');
+      await typeLines(page, ['−5 < 2x + 1', '−6 < 2x', '−6 < x', '2x + 1 ≤ 9']);
+      let got = await verdict(page);
+      ok('fix 5a-2: a slip inside one part is flagged on its own line (line 3), not on line 1', got.rows[0] === 'ok' && got.rows[1] === 'ok' && got.rows[2] === 'wrong' && got.feedback.includes('line 3'), JSON.stringify(got));
+      // the first part solved and the work stopped there: keep going (the other part is still open)
+      await page.fill('#line-3', '');
+      await typeLines(page, ['−5 < 2x + 1', '−6 < 2x', '−3 < x']);
+      got = await verdict(page);
+      ok('fix 5a-2: one part solved and the work stopped there: every line checks out and the sheet says keep going', got.rows.slice(0, 3).every((st) => st === 'ok') && got.feedback.includes('Keep going'), JSON.stringify(got));
+      ok('fix 5a-2: no page errors (slip and stop)', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+  // fix 5a-3: a true number check with no letter (2 · 3 = 6) before the factors, or before distributing, is a side
+  // line as on a Solve problem, and the work still finishes; a false one is a line that isn't true, not a slip with
+  // the factors
+  {
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Factor x² + 5x + 6');
+      await typeLines(page, ['2 · 3 = 6', '2 + 3 = 5', '(x + 2)(x + 3)']);
+      const got = await verdict(page);
+      ok('fix 5a-3: the number checks before the factors are side lines and every step checks out', got.rows.length === 3 && got.rows[0] !== 'wrong' && got.rows[1] !== 'wrong' && got.rows[2] === 'ok' && got.feedback.includes('Every step checks out'), JSON.stringify(got));
+      ok('fix 5a-3: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Simplify 3(x − 4) + 2x');
+      await typeLines(page, ['3 · 4 = 12', '3x − 12 + 2x', '5x − 12']);
+      const got = await verdict(page);
+      ok('fix 5a-3: the product worked out before distributing is a side line and every step checks out', got.rows.length === 3 && got.rows[0] !== 'wrong' && got.rows[1] === 'ok' && got.rows[2] === 'ok' && got.feedback.includes('Every step checks out'), JSON.stringify(got));
+      ok('fix 5a-3: no page errors (simplify)', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Factor x² + 5x + 6');
+      await typeLines(page, ['2 · 3 = 5', '(x + 2)(x + 3)']);
+      const got = await verdict(page);
+      ok('fix 5a-3: a false number check is named a line that is not true, not a slip with the factors', got.rows[0] === 'wrong' && got.feedback.includes('true statement') && !got.feedback.includes('slip with the factors'), JSON.stringify(got));
+      ok('fix 5a-3: no page errors (false check)', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+  // fix 5a-4 (also 5c-6): on an Evaluate problem the expression written as given before the number goes in, in one
+  // chain (4x + 8 = 4(5) + 8 = 28) or copied on its own line before the work, is right work; a slip at the end of the
+  // chain is still flagged on line 1
+  {
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Evaluate 4x + 8 for x = 5');
+      await typeLines(page, ['4x + 8 = 4(5) + 8 = 28']);
+      let got = await verdict(page);
+      ok('fix 5a-4: the expression, the substitution and the value in one chain: every step checks out', got.rows.length === 1 && got.rows[0] === 'ok' && got.feedback.includes('Every step checks out'), JSON.stringify(got));
+      await page.fill('#line-0', '4x + 8 = 4(5) + 8 = 29');
+      await page.click('#btn-check');
+      got = await verdict(page);
+      ok('fix 5a-4: a slip at the end of the chain is still flagged on line 1 as a slip with the arithmetic', got.rows[0] === 'wrong' && got.feedback.includes('line 1') && got.feedback.includes('arithmetic'), JSON.stringify(got));
+      ok('fix 5a-4: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Evaluate 4x + 8 for x = 5');
+      await typeLines(page, ['4x + 8', '4(5) + 8', '28']);
+      const got = await page.evaluate(() => ({ rows: Array.from(document.querySelectorAll('#lines .row')).map((r) => r.classList.contains('is-ok') ? 'ok' : r.classList.contains('is-wrong') ? 'wrong' : r.classList.contains('is-side') ? 'side' : 'other'), note: Array.from(document.querySelectorAll('#lines .row .row-note')).map((n) => n.textContent).join('|'), feedback: document.getElementById('feedback-body').textContent.trim() }));
+      ok('fix 5a-4: the expression copied on its own line before the work is a side line and every step checks out', got.rows.join() === 'side,ok,ok' && got.note.includes('side calculation') && got.feedback.includes('Every step checks out'), JSON.stringify(got));
+      ok('fix 5a-4: no page errors (copied line)', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+  // fix 5a-5: on a "Round to the nearest …" solve, the rounded answer typed as a bare number on the last line (what the
+  // check-up, the unlock check and the Quick review ask for) is the answer, as it is without the rounding phrase; a bare
+  // number off by one in the last place is still the rounding slip; a bare ±5.92 reads as x = ±5.92
+  {
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Solve 2.4x = 8. Round to the nearest hundredth.');
+      await typeLines(page, ['x = 8/2.4', '3.33']);
+      let got = await verdict(page);
+      ok('fix 5a-5: the rounded answer as a bare number on the last line: every step checks out', got.rows.length === 2 && got.rows.every((st) => st === 'ok') && got.feedback.includes('Every step checks out'), JSON.stringify(got));
+      await page.fill('#line-1', '3.3');
+      await page.click('#btn-check');
+      got = await verdict(page);
+      ok('fix 5a-5: a bare number rounded to the tenth is still the rounding slip, named on line 2', got.rows[0] === 'ok' && got.rows[1] === 'wrong' && got.feedback.includes('line 2') && got.feedback.includes('rounding'), JSON.stringify(got));
+      ok('fix 5a-5: no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { page, ctx, errors } = await newPage(browser, {});
+      await customProblem(page, 'Solve x² = 35. Round to the nearest hundredth.');
+      await typeLines(page, ['±5.92']);
+      const got = await verdict(page);
+      ok('fix 5a-5: a bare ±5.92 on the last line reads as x = ±5.92: every step checks out', got.rows.length === 1 && got.rows[0] === 'ok' && got.feedback.includes('Every step checks out'), JSON.stringify(got));
+      ok('fix 5a-5: no page errors (±)', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
 }
 
 // slips: one block per fix of the "slips" group (E2E_ONLY=fixes-slips runs it alone)
