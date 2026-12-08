@@ -686,7 +686,7 @@
   // the mode and the filters live in this closure until the page is closed.
   // Student mode (opts.mode 'student', the student page's tree tab, src/app.js):
   //   opts.root      the element to build into (default #te-root)
-  //   opts.escapeRoot  the part of the page where Escape closes the drawer (default opts.root)
+  //   opts.escapeRoot  the part of the page where Escape closes the drawer (default opts.root; an element or anything with contains(node))
   //   opts.model     a model already built (src/app.js shares one with the "What you just practiced" mini-map)
   //   opts.t(k, v)   the student's words (src/strings.js), English or Spanish; the explorer adds none of its own
   //   opts.states()  realStates() for the visit's record, read again at every redraw

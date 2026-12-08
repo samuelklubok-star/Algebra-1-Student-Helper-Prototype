@@ -21,11 +21,6 @@
     'boot-load': 'The page did not finish loading. Please load it again.',
     'boot-wait': 'Loading…',
     'lang-switch': 'Español', 'lang-switch-aria': 'Cambiar a español',
-    // the header's sound button (friendly look, step 4): its words say the state, its name what a press does; the
-    // teacher's switch in the tutor view turns sound off for everyone on this device
-    'snd-on': 'Sound on', 'snd-off': 'Sound off', 'snd-teacher': 'Sound off (teacher)',
-    'snd-on-aria': 'Sound on. Press to turn it off.', 'snd-off-aria': 'Sound off. Press to turn it on.',
-    'snd-teacher-aria': 'Sound off (teacher). Your teacher turned sound off on this device.',
     // the header's Display button and its panel (friendly look, step 5): accent, light or dark, text size and sound, for
     // this visit only (nothing is stored)
     'dp-btn': 'Display', 'dp-title': 'Display', 'dp-note': 'Your choices last until you close this page.', 'dp-close': 'Close',
@@ -1541,9 +1536,6 @@
     'boot-load': 'La página no terminó de cargar. Vuelve a cargarla.',
     'boot-wait': 'Cargando…',
     'lang-switch': 'English', 'lang-switch-aria': 'Switch to English',
-    'snd-on': 'Sonido activado', 'snd-off': 'Sonido desactivado', 'snd-teacher': 'Sonido desactivado (maestro)',
-    'snd-on-aria': 'Sonido activado. Presiona para apagarlo.', 'snd-off-aria': 'Sonido desactivado. Presiona para encenderlo.',
-    'snd-teacher-aria': 'Sonido desactivado (maestro). Tu maestro apagó el sonido en este dispositivo.',
     'dp-btn': 'Pantalla', 'dp-title': 'Pantalla', 'dp-note': 'Tus opciones duran hasta que cierres esta página.', 'dp-close': 'Cerrar',
     'dp-accent': 'Color', 'dp-accent-teal': 'Verde azulado', 'dp-accent-coral': 'Coral', 'dp-accent-violet': 'Violeta', 'dp-accent-blue': 'Azul', 'dp-accent-green': 'Verde',
     'dp-theme': 'Claro u oscuro', 'dp-theme-device': 'Como mi dispositivo', 'dp-theme-light': 'Claro', 'dp-theme-dark': 'Oscuro',

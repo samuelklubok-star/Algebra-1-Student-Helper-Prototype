@@ -14311,6 +14311,24 @@ async function feelQuietHeaderChecks(browser) {
     ok('feel-4-5, Spanish, 320 px, ' + look.name + ': nothing stored or sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
     await ctx.close();
   }
+
+  // ---- E. 390 px, a skill's drawer open as a bottom sheet: Escape on a footer control closes it (the footer can scroll
+  // above the sheet), Escape on the header's Display button leaves it alone (the header has Escapes of its own)
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 390, height: 800 } });
+    await page.click('#view-tab-tree');
+    await page.evaluate(() => { location.hash = '#skill-lin-combine-first'; });
+    const sheet = () => page.evaluate(() => { const b = document.querySelector('#tree-explorer .te-body'); return !!b && b.classList.contains('has-panel'); });
+    await page.waitForFunction(() => { const b = document.querySelector('#tree-explorer .te-body'); return !!b && b.classList.contains('has-panel'); });
+    await page.focus('#display-toggle');
+    await page.keyboard.press('Escape');
+    ok('feel-4-5, 390 px: Escape on the header\'s Display button leaves the skill\'s drawer open', await sheet());
+    await page.focus('#for-teachers > summary');
+    await page.keyboard.press('Escape');
+    ok('feel-4-5, 390 px: Escape on "For teachers" in the footer closes the skill\'s drawer', !(await sheet()));
+    ok('feel-4-5, 390 px: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 let browser;

@@ -10643,11 +10643,17 @@
     });
     return { quest: quest, missions: missions };
   }
+  // where Escape closes the drawer while it is a bottom sheet: the tree tab and the footer under it ("How it works",
+  // "For teachers"), which can scroll up above the sheet; never the header (its own Escape: the class form, Display)
+  function treeEscapeRoot() {
+    var tab = $('view-tree'), foot = document.querySelector('.foot');
+    return { contains: function (n) { return !!n && (tab.contains(n) || (!!foot && foot.contains(n))); } };
+  }
   function treeMount() {
     if (tree.x || !treeReady()) return tree.x;
     var start = tree.start || null;
     tree.start = null;
-    tree.x = TE.mount(document, null, { mode: 'student', root: $('tree-explorer'), escapeRoot: document.querySelector('.page') || $('view-tree'), model: treeModel(), lang: lang, t: t, start: start,
+    tree.x = TE.mount(document, null, { mode: 'student', root: $('tree-explorer'), escapeRoot: treeEscapeRoot(), model: treeModel(), lang: lang, t: t, start: start,
       states: treeStates, details: renderTreeDetails, decorate: treeDecorate, markers: treeMarkers,
       onShow: function () { if (tree.view !== 'tree') showView('tree', false, true); },
       onSelect: function (id) { tree.selected = id; },
