@@ -364,6 +364,20 @@ up for it: it holds 10 done skills and nothing about any person.
 uses only words already on the screen. Nothing is kept, stored or sent for it, and the page cannot tell whether a
 screen reader is in use.
 
+## The December 2026 feel changes (29 small proposals, December 2026)
+
+These changes (`docs/review-2026-12-feel.md`) change words, layout and pictures only. Some of them need the page to
+remember a little during one visit, and all of it stays in the page's memory and is gone when the tab closes: which
+worked examples and pictures were already shown this visit (so the same help is not shown twice), whether a worked
+example was on screen before a solve (for the honest "with a look at an example" line), whether hints were shown for
+the problem on screen (for "the hints start again"), which lines the grid wrote, the typed points it reads again from
+the lines on screen, the order of the number cards, a session's change of pace (whether it was taken, how many flagged
+checks in a row, the lines of a problem left in the middle), the one finished step a celebration names, and whether
+each new fold ("Or pick a problem myself", "More", "Math keys", "Earlier help", "For teachers", "My rocket and tools",
+"What the marks mean", "More about this problem") is open. Nothing new is stored in the browser (the teacher-view
+toggle is still the only thing kept), nothing new is sent, and the class totals have no new field. Moving the teacher
+switches into a closed "For teachers" box folds them away; it does not lock the teacher view.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |
