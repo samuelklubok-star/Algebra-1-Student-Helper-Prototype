@@ -176,6 +176,50 @@
     return out;
   }
 
+  // The one part of a graph problem to look at first ("What's next?" level 1; the December 2026 review, 4.4): its first
+  // equation or inequality, else the first point written in it, else a "7 units to the right" phrase. A part that is
+  // the answer as written (a point to plot) is never marked: then the whole line, as before. An empty line marks nothing.
+  // The math runs of a normalized line: numbers, letters standing alone, signs and brackets; a word of two letters or
+  // more, a comma, a colon or a sentence's period ends one. Only a run with a letter and =, < or > is an equation.
+  function mathRuns(s) {
+    var runs = [], at = -1, i = 0, c, j;
+    function close(end) { if (at >= 0) runs.push({ start: at, end: end }); at = -1; }
+    while (i < s.length) {
+      c = s.charAt(i);
+      if (c >= 'a' && c <= 'z') {
+        j = i; while (j < s.length && s.charAt(j) >= 'a' && s.charAt(j) <= 'z') j++;
+        if (j - i === 1) { if (at < 0) at = i; } else close(i);
+        i = j; continue;
+      }
+      if (/[\d+\-*\/^()<>=\s]/.test(c) || (c === '.' && /\d/.test(s.charAt(i + 1)))) { if (at < 0 && c !== ' ') at = i; }
+      else close(i);
+      i++;
+    }
+    close(s.length);
+    return runs.map(function (r) { var t = s.slice(r.start, r.end), e = r.start + t.replace(/\s+$/, '').length; return { start: r.start, end: e, text: s.slice(r.start, e) }; });
+  }
+  var GRAPH_PARTS = [
+    /\(\s*-?[\d.\/]+\s*,\s*-?[\d.\/]+\s*\)/g,
+    /\b\d+(?:\.\d+)?\s+units?\s+(?:to\s+the\s+)?(?:right|left|up|down)\b/g
+  ];
+  function graphFocus(P, gt) {
+    if (!gt) return span(0, 0);
+    var ans = S.normalize(String(P.answerText || '')).replace(/\s+/g, '');
+    function fits(start, end) {
+      var part = gt.slice(start, end);
+      return end > start && end - start < gt.length && S.normalize(part).replace(/\s+/g, '') !== ans;
+    }
+    var runs = mathRuns(gt);
+    for (var r = 0; r < runs.length; r++) {
+      if (/[a-z]/.test(runs[r].text) && /[<>=]/.test(runs[r].text) && fits(runs[r].start, runs[r].end)) return span(runs[r].start, runs[r].end);
+    }
+    for (var i = 0; i < GRAPH_PARTS.length; i++) {
+      var re = new RegExp(GRAPH_PARTS[i].source, 'g'), m;
+      while ((m = re.exec(gt))) if (fits(m.index, m.index + m[0].length)) return span(m.index, m.index + m[0].length);
+    }
+    return whole(gt);
+  }
+
   function plan(P, fromText, opts) {
     opts = opts || {};
     if (!P || !P.ok) return { ok: false, reason: 'unknown' };
@@ -194,7 +238,8 @@
       if (gslope) gmove = fromText == null ? 'unit-rate' : 'simplify-number';
       // a story from the start marks nothing (its hidden target is not the text the student reads); otherwise the whole line
       var gt = opts.word && fromText == null ? '' : S.normalize(fromText == null ? (P.body || P.raw) : fromText);
-      var gout = { ok: true, move: gmove, focus: { start: 0, end: gt.length }, text: gt, kind: 'graph' };
+      // from the problem, one part of it is marked (review 2026-12, 4.4): graphFocus; from a line, the whole line
+      var gout = { ok: true, move: gmove, focus: fromText == null ? graphFocus(P, gt) : { start: 0, end: gt.length }, text: gt, kind: 'graph' };
       if (gslope && fromText == null) gout.desc = 'slope';
       return gout;
     }

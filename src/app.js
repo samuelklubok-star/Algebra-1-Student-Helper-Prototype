@@ -903,13 +903,44 @@
   // status in words beside its icon, for the eye only (the margin's words say it to a screen reader)
   var ROW_STATUS = { ok: { icon: 'check', words: 'find-mark-ok' }, unchecked: { icon: 'pending', words: 'sr-unchecked' } };
 
+  // The grey text of an empty line 1 in the problem's own shape (the December 2026 review, 4.4): a point, a number on
+  // the number line, a letter, a statistic's list, a graph's move or a function's name, never "like 5x + 2 = 17" on a
+  // problem whose lines are not equations. Words only, no number of the problem, so it can never point at the answer;
+  // null: the usual words (an equation, an expression, a story's equation).
+  function shapePlaceholder(text) {
+    var P = null;
+    try { P = S.analyzeProblem(text); } catch (e) { P = null; }
+    if (!P || !P.ok) return null;
+    if (P.kind === 'graph') {
+      var gm = P.graph.mode;
+      if (gm === 'choose') return t('placeholder-choose');
+      if (gm === 'read' || gm === 'compare') return t('placeholder-read');
+      if (gm === 'ineq') return t('placeholder-boundary');
+      return t(gm === 'plot' && P.graph.dim === 1 ? 'placeholder-number-line' : 'placeholder-point');
+    }
+    if (P.kind === 'data') return t(P.data.asks.length === 1 && P.data.asks[0] === 'association' ? 'placeholder-data-word' : 'placeholder-data');
+    if (P.kind === 'func' && P.mode === 'compare') return t('placeholder-shift');
+    if (P.kind === 'func' && P.mode === 'write') {
+      var fm = /^\s*([a-z])\s*\(\s*([a-z])\s*\)\s*=/i.exec(String(P.answerText || ''));
+      if (fm) return t('placeholder-func', { f: fm[1] + '(' + fm[2] + ')' });
+    }
+    return null;
+  }
+  function firstPlaceholder() {
+    var text = problemText();
+    if (inIsText(text)) return t('in-placeholder');
+    var own = shapePlaceholder(text);
+    if (own) return own;
+    return wordProblem() && checkOpts() ? t('placeholder-word', { v: S.analyzeProblem(text).variable || 'x' }) : t('placeholder-first');
+  }
+
   function renderSheet(focusIndex) {
     var list = clear($('lines'));
     state.lines.forEach(function (text, i) {
       var input = h('input', {
         class: 'line-input', id: 'line-' + i, type: 'text', autocomplete: 'off', autocapitalize: 'off',
         spellcheck: 'false', 'aria-label': t('aria-step', { n: i + 1 }),
-        placeholder: i === 0 ? (inIsText(problemText()) ? t('in-placeholder') : wordProblem() && checkOpts() ? t('placeholder-word', { v: S.analyzeProblem(problemText()).variable || 'x' }) : t('placeholder-first')) : (i === state.lines.length - 1 ? t('placeholder-next') : '')
+        placeholder: i === 0 ? firstPlaceholder() : (i === state.lines.length - 1 ? t('placeholder-next') : '')
       });
       input.value = text;
       if (whichPickerUp()) input.disabled = true;   // "Which move comes first?": the first move is picked before line 1
@@ -1666,6 +1697,8 @@
   // the part to look at, marked in the line it comes from (the same mark as the look-again one, in the pen color)
   function nextFocusLine(N) {
     var pl = N.plan, raw = N.fromRaw == null ? (wordProblem() ? null : problemText().replace(/^\s*\S+\s*/, '')) : N.fromRaw;
+    // a graph problem's plan reads the whole problem (its first word too) and marks one part of it (review 2026-12, 4.4)
+    if (N.fromRaw == null && pl.kind === 'graph' && !wordProblem()) raw = problemText();
     // an Evaluate problem's plan is the expression alone (src/steps.js): drop the "for x = …" part so the typed text matches
     if (N.fromRaw == null && raw != null && /^\s*evaluate\b/i.test(problemText())) raw = raw.replace(/^(.+?)\s+(?:for|when|if)\s+[a-z]\s*=.*$/i, '$1');
     if (!pl.text) return null;   // a story from the start: nothing to mark (its equation stays hidden)
@@ -1835,6 +1868,24 @@
     }
     return exampleFor(skills);
   }
+  // The shape of a problem whose lines are points, marks, statistics or a graph's move rather than equations (the
+  // December 2026 review, 4.4): a catch-all slip there gets hint words of that shape ("kh-" keys), never "both sides"
+  // or "which signs changed between line 1 and line 2". null for every other problem (the catalog's words, as before).
+  function hintShape(P) {
+    if (!P) return null;
+    if (P.kind === 'graph') return 'graph';
+    if (P.kind === 'data') return 'data';
+    if (P.kind === 'func' && P.mode === 'compare') return 'shift';
+    return null;
+  }
+  // a catch-all slip's hint 1 ('q') or 2 ('n') in the problem's shape, through the leak guard; null: the catalog's words
+  function shapeHint(r, mid, field) {
+    var shape = hintShape(r.problem);
+    if (!shape || !CATCH_ALL[mid]) return null;
+    var text = fillMistake(t('kh-' + shape + '-' + mid + '-' + field), r);
+    try { if (S.leakCheck(text, r.problem, leakOpts())) return null; } catch (e) { return null; }
+    return text;
+  }
   // a catch-all slip's nudge (hint 2): where to look, the part of the line the page already marks, as the student
   // wrote it; null when there's no part to name (then the catalog's own nudge)
   function catchNudge(r, mid) {
@@ -1843,7 +1894,8 @@
     if (!L || L.key !== problemKey() || L.lineIndex !== r.firstWrong || !span || span.level === 'line') return null;
     var part = lookPartText(line.raw, span).replace(/^\s+|\s+$/g, '');
     if (!part || part.length > 24) return null;
-    var text = fillMistake(t('catch-nudge-' + mid, { part: part }), r);
+    // a graph, data or graph-move problem: check the part against the problem, not "one term at a time" (4.4)
+    var text = fillMistake(t(hintShape(r.problem) ? 'kh-part' : 'catch-nudge-' + mid, { part: part }), r);
     try { if (S.leakCheck(text, r.problem, leakOpts())) return null; } catch (e) { return null; }
     return text;
   }
@@ -2048,11 +2100,12 @@
     if (line.reason === 'false-arithmetic' && level === 1) {
       return { level: 1, kind: 'question', source: 'built-in', text: t('false-arith', { L: cap(lineLabel(r.firstWrong)) }) };
     }
-    if (level === 1) return { level: 1, kind: 'question', source: 'built-in', text: fillMistake(mistakeText(m.id, 'question'), r) };
+    // a catch-all slip on a graph, data or graph-move problem: words of that problem's shape (review 2026-12, 4.4)
+    if (level === 1) return { level: 1, kind: 'question', source: 'built-in', text: shapeHint(r, m.id, 'q') || fillMistake(mistakeText(m.id, 'question'), r) };
     if (level === 2) {
       var f = line.diag && line.diag.facts && line.diag.facts.substitution;
       // a catch-all slip's nudge says where to look, in the student's own written part (review 2-2); else the catalog's
-      var nudge2 = catchNudge(r, m.id) || fillMistake(mistakeText(m.id, 'nudge'), r);
+      var nudge2 = catchNudge(r, m.id) || shapeHint(r, m.id, 'n') || fillMistake(mistakeText(m.id, 'nudge'), r);
       // A number-only problem (or an Evaluate with its x given) has no letter to try: the value it "comes out to" is the
       // answer. So the try-a-value sentence is only for a problem with a letter, and only when the leak guard passes it.
       if (r.problem.kind === 'expr' && !r.problem.numeric && f && isFinite(f.previous) && isFinite(f.line)) {

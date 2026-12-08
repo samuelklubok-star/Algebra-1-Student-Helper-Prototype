@@ -14055,6 +14055,106 @@ async function feelHelpChecks(browser) {
   }
 }
 
+// ------------------------------------------------ The December 2026 review, 4.4: hints and the input hint that fit the kind of problem
+// A graph, data or graph-move problem gets line 1's grey text in its own shape (never "like 5x + 2 = 17"), a catch-all
+// slip there gets hint words of that shape (never "which signs changed between …" or "both sides"), and "What's next?"
+// level 1 on a graph problem marks one part of it. An equation keeps the words it had. Keyboard only, English at 1280 px
+// and Spanish at 320 px, nothing stored or sent.
+async function feel44Checks(browser) {
+  const STR = require('../src/strings.js'), SE = require('../src/engine.js');
+  for (const lang of ['en', 'es']) {
+    const L = lang === 'es' ? STR.es : STR.en, phone = lang === 'es';
+    const { page, ctx, errors } = await newPage(browser, phone ? { query: '?lang=es', viewport: { width: 320, height: 720 } } : {});
+    const sent = []; page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    const tag = '4.4 (' + lang + (phone ? ', 320 px' : '') + ')';
+    const fill = (key, n) => SE.fillMessage(L[key], {}).replace(/\{n\}/g, n).replace(/\bde el\b/g, 'del');
+    const line1 = lang === 'es' ? 'la línea 1' : 'line 1';
+    const capFirst = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+    // press a button by keyboard: focus it, then Enter
+    const press = async (sel) => { await page.focus(sel); await page.keyboard.press('Enter'); };
+    const ph = () => page.$eval('#line-0', (e) => e.getAttribute('placeholder'));
+    const fits = () => page.$eval('#line-0', (el, old) => {
+      const cs = getComputedStyle(el), c = document.createElement('canvas').getContext('2d');
+      c.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+      // no wider than the grey text the line had before (an equation's example), so a phone shows as much of it as before
+      return Math.ceil(c.measureText(el.placeholder).width) <= Math.ceil(c.measureText(old).width) || Math.ceil(c.measureText(el.placeholder).width) + ' px > ' + Math.ceil(c.measureText(old).width) + ' px';
+    }, L['placeholder-first']);
+    const hints = async (n) => {
+      await press('[data-fk="pm-hint"], [data-fk="look-hint"]');
+      await page.waitForSelector('[data-fk="hint-1"] .hint-text, [data-fk="hint-1"]');
+      const h1 = await text(page, '[data-fk="hint-1"]');
+      let h2 = null;
+      if (n > 1) { await press('[data-fk="still-stuck"]'); await page.waitForSelector('[data-fk="hint-2"]'); h2 = await text(page, '[data-fk="hint-2"]'); }
+      return { h1, h2 };
+    };
+    const noEquationWords = (s) => !/both sides|ambos lados|los dos lados|one term at a time|un término a la vez|Which signs changed between|Qué signos cambiaron entre/.test(s);
+
+    // (1) a number to plot: its own grey text, the sign slip's own words at hints 1 and 2
+    await customProblem(page, 'Plot −6 on a number line.');
+    let p = await ph();
+    ok(tag + ': a number-line problem\'s line 1 says "' + L['placeholder-number-line'] + '", not an equation', p === L['placeholder-number-line'] && !/5x/.test(p), p);
+    if (phone) { const fw = await fits(); ok(tag + ': that grey text is no wider than the equation example it replaces', fw === true, String(fw)); }
+    await page.fill('#line-0', 'point at 6');
+    await press('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict');
+    let hs = await hints(2);
+    ok(tag + ': on a plotting problem, hint 1 is about which point landed on the other side of zero, not "which signs changed between …"',
+      hs.h1.includes(capFirst(fill('kh-graph-sign-slip-q', line1))) && noEquationWords(hs.h1), hs.h1);
+    ok(tag + ': hint 2 checks the line against the problem in the graph\'s own words, never "both sides" or "one term at a time"',
+      noEquationWords(hs.h2) && (hs.h2.includes(capFirst(fill('kh-graph-sign-slip-n', line1))) || hs.h2.includes(L['kh-part'].split('{part}')[1].trim())), hs.h2);
+    ok(tag + ': hints 1 and 2 pass the leak guard on this problem', !SE.leakCheck(hs.h1 + ' ' + hs.h2, SE.analyzeProblem('Plot −6 on a number line.')));
+    ok(tag + ': focus moved to the newest hint', await page.evaluate(() => !!(document.activeElement && document.activeElement.closest('[data-fk="hint-2"]'))));
+
+    // (2) "What's next?" level 1 on a graph problem marks one part of it, not the whole problem
+    await customProblem(page, 'Plot the point that is 7 units to the right of the origin and 1 unit up.');
+    p = await ph();
+    ok(tag + ': a point to plot says "' + L['placeholder-point'] + '"', p === L['placeholder-point'], p);
+    if (phone) { const fw = await fits(); ok(tag + ': that grey text is no wider than the equation example it replaces', fw === true, String(fw)); }
+    await press('#btn-next');
+    await page.waitForSelector('#feedback-body [data-fk="nx-level-1"]');
+    const nx = await page.evaluate(() => { const n = document.querySelector('#feedback-body [data-fk="nx-level-1"]'), m = n.querySelector('.next-mark'), l = n.querySelector('.next-line');
+      return { mark: m ? m.textContent : null, line: l ? l.textContent : null, focus: document.activeElement && document.activeElement.getAttribute('data-fk') }; });
+    ok(tag + ': "What\'s next?" level 1 marks one part ("7 units to the right") inside the whole problem as written, focus on it',
+      nx.mark === '7 units to the right' && nx.line === 'Plot the point that is 7 units to the right of the origin and 1 unit up.' && nx.focus === 'nx-level-1', JSON.stringify(nx));
+
+    // (3) a statistic and a graph's move: their own grey text and hint words
+    await customProblem(page, 'Find the range of 4, 8, 9, 15.');
+    p = await ph();
+    ok(tag + ': a data problem says "' + L['placeholder-data'] + '"', p === L['placeholder-data'], p);
+    if (phone) { const fw = await fits(); ok(tag + ': that grey text is no wider than the equation example it replaces', fw === true, String(fw)); }
+    await page.fill('#line-0', 'range = 15 − 4');
+    await press('#btn-add');
+    await page.fill('#line-1', 'range = 12');
+    await press('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict');
+    hs = await hints(1);
+    ok(tag + ': an arithmetic slip on a data problem asks about the list, in its own words', hs.h1.includes(capFirst(fill('kh-data-arithmetic-q', lang === 'es' ? 'la línea 2' : 'line 2'))) && noEquationWords(hs.h1), hs.h1);
+    const shiftText = 'g(x) = f(x) + 9. How does the graph of g compare to the graph of f?';
+    await customProblem(page, shiftText);
+    p = await ph();
+    ok(tag + ': a graph-move problem says "' + L['placeholder-shift'] + '"', p === L['placeholder-shift'], p);
+    if (phone) { const fw = await fits(); ok(tag + ': that grey text is no wider than the equation example it replaces', fw === true, String(fw)); }
+    await page.fill('#line-0', 'down 9');
+    await press('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict');
+    hs = await hints(2);
+    ok(tag + ': a sign slip on a graph move asks which way the change moves the graph', hs.h1.includes(capFirst(fill('kh-shift-sign-slip-q', line1))) && noEquationWords(hs.h1 + ' ' + hs.h2), hs.h1 + ' | ' + hs.h2);
+    ok(tag + ': the graph-move hints never say the answer (up 9)', !/\bup 9\b|arriba 9/i.test(hs.h1 + ' ' + hs.h2) && !SE.leakCheck(hs.h1 + ' ' + hs.h2, SE.analyzeProblem(shiftText)), hs.h1 + ' | ' + hs.h2);
+
+    // (4) an equation keeps its words: "like 5x + 2 = 17" and the catalog's question
+    await customProblem(page, 'Solve 2x + 3 = 11');
+    p = await ph();
+    ok(tag + ': an equation keeps "' + L['placeholder-first'] + '"', p === L['placeholder-first'], p);
+
+    // nothing stored or sent, no sideways scroll, no page errors
+    ok(tag + ': no sideways scroll', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    ok(tag + ': nothing stored but the teacher toggle, nothing sent', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0) && sent.length === 0, sent.join(' | '));
+    ok(tag + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 let browser;
 (async () => {
   browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
@@ -14138,6 +14238,8 @@ let browser;
   if (process.env.E2E_ONLY === 'feel-4-1') { await feel41Checks(browser); await finish(); return; }
   // E2E_ONLY=feel-4-3 runs the checks of the feel review's proposal 4.3 alone (help that replaces, not piles up)
   if (process.env.E2E_ONLY === 'feel-4-3') { await feelHelpChecks(browser); await finish(); return; }
+  // E2E_ONLY=feel-4-4: the December 2026 review's proposal 4.4 alone (hints and line 1's grey text fit the problem's kind)
+  if (process.env.E2E_ONLY === 'feel-4-4') { await feel44Checks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -20421,6 +20523,8 @@ let browser;
   await feel42Checks(browser);
   // ------------------------------------------------ feel review 4.3: help that replaces, not piles up
   await feelHelpChecks(browser);
+  // ------------------------------------------------ the December 2026 review, 4.4: hints and line 1's grey text in the problem's shape
+  await feel44Checks(browser);
 
   // ------------------------------------------------ screen readers: the ARIA snapshots of 8 key flows (test/aria/)
   await ariaChecks(browser);

@@ -810,6 +810,66 @@ let likeQuestions = 0;
   ok(unread.length === 0, `answerLike: the checker reads every example for its question (${unread.slice(0, 6).join('; ')})`);
 }
 
+// The December 2026 review, 4.4: hints and the input hint that fit the kind of problem.
+// (a) "What's next?" level 1 on a graph problem marks ONE part of it (its first equation, else its first point, else a
+// "7 units to the right" phrase), never the answer and never a part that is the whole line, except where no such part
+// is there (a number to plot on a number line); a story marks nothing (checked above).
+let graphParts = 0, graphPlans = 0;
+{
+  D.problems.forEach((p) => {
+    const text = p.target || p.text, P = S.analyzeProblem(text);
+    if (!P.ok || P.kind !== 'graph' || p.story) return;
+    const pl = ST.plan(P, null, {});
+    if (!pl.ok) return;
+    graphPlans++;
+    const part = pl.text.slice(pl.focus.start, pl.focus.end), flat = (x) => S.normalize(String(x)).replace(/\s+/g, '');
+    if (part.length < pl.text.length) graphParts++;
+    ok(part.trim() === part && part.length > 0, `4.4 ${p.id}: the marked part has no spaces at its ends ("${part}")`);
+    ok(part.length === pl.text.length || flat(part) !== flat(P.answerText || ''), `4.4 ${p.id}: the marked part is not the answer ("${part}")`);
+    ok(part.length === pl.text.length || flat(part) !== flat(p.solution[0] || ''), `4.4 ${p.id}: the marked part is not line 1 of the solution ("${part}")`);
+  });
+  ok(graphPlans > 60 && graphParts / graphPlans >= 0.9, `4.4: at least 90% of the graph problems mark one part, not the whole problem (${graphParts} of ${graphPlans})`);
+  const partOf = (text) => { const pl = ST.plan(S.analyzeProblem(text), null, {}); return pl.text.slice(pl.focus.start, pl.focus.end); };
+  ok(partOf('Graph x + y = −5 and y = 3x + 3. Where do the lines cross?') === 'x + y = -5', `4.4: the first equation whole, never "y = -5" (${partOf('Graph x + y = −5 and y = 3x + 3. Where do the lines cross?')})`);
+  ok(partOf('Plot the point that is 7 units to the right of the origin and 1 unit up.') === '7 units to the right', '4.4: a units phrase is marked');
+  ok(partOf('The point (2, −4) moves 6 units to the right and 3 units up. Where does it land?') === '(2, -4)', '4.4: the starting point is marked');
+  ok(partOf('Plot the point (3, −2).') === 'plot the point (3, -2)', `4.4: a point that is the answer is never the marked part (${partOf('Plot the point (3, −2).')})`);
+  ok(partOf('Sketch f(x) = 2x for 0 ≤ x ≤ 2 and f(x) = 4 for 2 < x ≤ 4.') === 'f*(x) = 2x', '4.4: the first piece of a piecewise function is marked');
+}
+// (b) the hint words of a catch-all slip (sign slip, arithmetic, other) on a graph, data or graph-move problem (the
+// kh- keys of src/strings.js, which src/app.js shapeHint uses): every key in English and Spanish, filled with line
+// labels, at most two sentences, a question at hint 1, never "both sides", "term" or "between {p} and {n}", and through
+// the leak guard against every such problem of the bank; and line 1's grey text for those problems (the placeholder-
+// keys), words with no digit, so it never names a number of the problem.
+let shapeLeaks = 0;
+{
+  const shapes = { graph: (P) => P.kind === 'graph', data: (P) => P.kind === 'data', shift: (P) => P.kind === 'func' && P.mode === 'compare' };
+  const mids = ['sign-slip', 'arithmetic', 'other'];
+  const probs = D.problems.map((p) => ({ p, P: S.analyzeProblem(p.target || p.text) })).filter((x) => x.P.ok);
+  Object.keys(shapes).forEach((sh) => {
+    const mine = probs.filter((x) => shapes[sh](x.P));
+    ok(mine.length > 0, `4.4: the bank has ${sh} problems`);
+    mids.forEach((mid) => ['q', 'n'].forEach((f) => ['en', 'es'].forEach((lang) => {
+      const key = 'kh-' + sh + '-' + mid + '-' + f, raw = (lang === 'es' ? T.es : T.en)[key];
+      if (!ok(typeof raw === 'string' && raw.length > 0, `4.4: ${lang}:${key} is there`)) return;
+      ok(/\{n\}/.test(raw), `4.4: ${lang}:${key} names the line by its number`);
+      ok(!/both sides|ambos lados|los dos lados|\bterms?\b|t[ée]rminos?|\{p\}/i.test(raw), `4.4: ${lang}:${key} speaks the problem's shape, not an equation's ("${raw}")`);
+      if (f === 'q') ok(/\?/.test(raw), `4.4: ${lang}:${key} asks a question`);
+      const filled = raw.replace(/\{n\}/g, lang === 'es' ? 'la línea 1' : 'line 1');
+      ok((filled.match(/[.?!](\s|$)/g) || []).length <= 2, `4.4: ${lang}:${key} is at most two sentences`);
+      mine.forEach((x) => { shapeLeaks++; ok(!S.leakCheck(filled, x.P, x.p.story ? { model: x.p.target } : undefined), `4.4: ${lang}:${key} passes the leak guard on ${x.p.id}`); });
+    })));
+  });
+  ['en', 'es'].forEach((lang) => {
+    const kp = (lang === 'es' ? T.es : T.en)['kh-part'];
+    ok(typeof kp === 'string' && /\{n\}/.test(kp) && /\{part\}/.test(kp) && !/\{p\}/.test(kp), `4.4: ${lang}:kh-part names the line and the part`);
+    ['placeholder-point', 'placeholder-number-line', 'placeholder-boundary', 'placeholder-choose', 'placeholder-read', 'placeholder-data', 'placeholder-data-word', 'placeholder-shift', 'placeholder-func'].forEach((k) => {
+      const v = (lang === 'es' ? T.es : T.en)[k];
+      ok(typeof v === 'string' && v.length > 0 && v.length <= 42 && !/\d/.test(v), `4.4: ${lang}:${k} is short words with no number ("${v}")`);
+    });
+  });
+}
+
 fails.slice(0, 30).forEach((f) => console.log('FAIL steps: ' + f));
-console.log(`What's next?: ${plans} plans over ${D.problems.length} problems (${finished} finished), ${examples} examples finished by the engine, ${leakChecks} words through the leak guard in English and Spanish, moves: ${Object.keys(byMove).map((k) => k + ' ' + byMove[k]).join(', ')}; sameProblem: ${samePairs} hand pairs, ${sameBankCompared} bank pairs compared (${sameBank} the same problem), ${templateSummary}; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
+console.log(`What's next?: ${plans} plans over ${D.problems.length} problems (${finished} finished), ${examples} examples finished by the engine, ${leakChecks} words through the leak guard in English and Spanish, moves: ${Object.keys(byMove).map((k) => k + ' ' + byMove[k]).join(', ')}; sameProblem: ${samePairs} hand pairs, ${sameBankCompared} bank pairs compared (${sameBank} the same problem), ${templateSummary}; 4.4: ${graphParts} of ${graphPlans} graph problems mark one part, ${shapeLeaks} shape hints through the leak guard; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;
