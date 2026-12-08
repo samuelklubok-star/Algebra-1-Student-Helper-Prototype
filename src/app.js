@@ -3059,7 +3059,16 @@
     // (one drawn already for this problem: the other pictures first, the balance only when none of them draws)
     var ctLast = models.indexOf('contrast') >= 0 && picSeen('next').contrast && models.length > 1;
     if (models.indexOf('contrast') >= 0 && !ctLast) { if (ctAttach(r, H, line, fromLine, skill)) { picSeenNote('contrast', 'coach'); return; } models = models.filter(function (m) { return m !== 'contrast'; }); if (!models.length) return; }
-    try { sc = V.first(models.filter(function (m) { return m !== 'contrast'; }), fromLine, { problem: r.problem, width: PC && PC.width }); } catch (e) { sc = null; }
+    // every one of the slip's pictures drawn already by "What's next?" level 3 (and no picture of its own in the config):
+    // the problem's own skills' other pictures first (as level 3 does the other way round), the slip's own after them
+    var plain = models.filter(function (m) { return m !== 'contrast'; }), extra = [], seenNx = picSeen('next');
+    if (!own && plain.length && plain.every(function (m) { return seenNx[m]; })) {
+      attemptSkills().forEach(function (id) {
+        ((VMAP[id] && VMAP[id].visuals) || []).forEach(function (m) { if (m !== 'contrast' && !seenNx[m] && V.models.indexOf(m) >= 0 && plain.indexOf(m) < 0 && extra.indexOf(m) < 0) extra.push(m); });
+      });
+    }
+    if (extra.length) { try { sc = V.first(extra, fromLine, { problem: r.problem, width: PC && PC.width }); } catch (e) { sc = null; } if (sc && !vzSafe(sc, r.problem)) sc = null; }
+    if (!sc) { try { sc = V.first(plain, fromLine, { problem: r.problem, width: PC && PC.width }); } catch (e2) { sc = null; } }
     if (sc && !vzSafe(sc, r.problem)) sc = null;
     if (!sc) { if (ctLast && ctAttach(r, H, line, fromLine, skill)) picSeenNote('contrast', 'coach'); return; }
     H.visual = { scene: sc, model: sc.model, kind: sc.kind || null, lineNo: line.prevIndex >= 0 ? line.prevIndex + 1 : 0, skill: skill };

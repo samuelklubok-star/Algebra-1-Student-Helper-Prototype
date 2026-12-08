@@ -13208,6 +13208,27 @@ async function feel31Checks(browser) {
     await page.locator('#feedback').screenshot({ path: path.join(SHOTS, 'feel-3-1-pictures-' + L + '.png') });
     await ctx.close();
   }
+  // C. the other way round, at 1280 px in Spanish: "What's next?" level 3 drew the area model first, so the coach box on
+  // Check draws another picture of the problem (the slip's own skill has no other one the coach can draw)
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 1280, height: 900 } });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    await customProblem(page, 'Resuelve −3(x − 4) = 18');
+    await page.fill('#line-0', '−3x − 4 = 18');
+    await press(page, '#btn-next');
+    await page.waitForSelector('[data-fk="nx-level-1"]');
+    await press(page, '[data-fk="nx-more"]'); await page.waitForSelector('[data-fk="nx-level-2"]');
+    await press(page, '[data-fk="nx-more"]'); await page.waitForSelector('[data-fk="nx-level-3"]');
+    const first = await page.evaluate(() => { const p = document.querySelector('[data-fk="nx-level-3"] .next-pic'); return p ? p.getAttribute('data-pic') : null; });
+    ok('feel-3-1 (level 3 first): "What\'s next?" level 3 draws the area model', first === 'area', String(first));
+    await press(page, '#btn-check');
+    await page.waitForSelector('#feedback-body figure.vz, #feedback-body figure.pm');
+    const c = await page.evaluate(() => { const f = document.querySelector('#feedback-body figure.vz'); const s = f && f.querySelector('svg'); return f ? { model: f.getAttribute('data-pic'), label: (s && s.getAttribute('aria-label')) || '', text: f.textContent } : null; });
+    ok('feel-3-1 (level 3 first): the coach box then draws another picture, not the area model again', c && c.model && c.model !== 'area', JSON.stringify(c));
+    ok('feel-3-1 (level 3 first): that picture says nothing past the problem as written', c && !/−3x|\b12\b|−12/.test(c.label + ' ' + c.text), JSON.stringify(c));
+    ok('feel-3-1 (level 3 first): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 let browser;
