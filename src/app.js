@@ -2402,7 +2402,7 @@
   // warm-up or Watch. Nothing moves focus or waits on anything; under reduced motion and in forced colors nothing moves
   // (src/style.css): a still badge and the same words. Every number and switch is src/look-config.js.
   // Sound: src/sound.js, made once; nothing before the student's first press, while Read aloud speaks or the page is
-  // hidden; the header's button mutes it and the tutor view's switch turns it off for everyone on this device, both for
+  // hidden; the Display panel's Sound group mutes it and the tutor view's switch turns it off for everyone on this device, both for
   // the visit only. Nothing is stored or sent.
   var LKC = window.StepCheckLookConfig || {}, SNDM = window.StepCheckSound;
   var LOOK = { seen: {}, skills: {}, cele: null, found: null, burst: null, rocketFrom: null, rocketAt: null, watch: null, player: null, muted: false, classOff: false, display: {}, dpOpen: false };
@@ -2570,10 +2570,10 @@
     if (dt == null) { LOOK.rocketFrom = null; LOOK.rocketAt = null; }
     return dt;
   }
-  // ---- the sound button in the header, the player, the teacher's switch
+  // ---- the player and the teacher's switch. Sound on / off is the Display panel's Sound group ("A quiet header": the
+  // header has no sound button of its own)
   function sndInit() {
-    var b = $('sound-toggle');
-    if (!SNDM) { if (b) b.hidden = true; return; }
+    if (!SNDM) return;
     var S0 = LKC.sound || {};
     LOOK.player = SNDM.create({
       config: S0,
@@ -2593,25 +2593,10 @@
     };
     document.addEventListener('pointerdown', first, true);
     document.addEventListener('keydown', first, true);
-    if (b) b.addEventListener('click', function () {
-      if (LOOK.classOff) return;   // the teacher turned it off: the button says so
-      LOOK.muted = !LOOK.muted;
-      LOOK.player.setMuted(LOOK.muted);
-      sndRender();
-    });
-    sndRender();
   }
-  // the button's words say the state, its name what a press does; with the teacher's switch on it says so in words
+  // the Display panel's Sound group says the state; with the teacher's switch on it says so in words (dpSync)
   function sndRender() {
-    var b = $('sound-toggle');
-    if (!b || !SNDM) return;
-    var st = LOOK.classOff ? 'teacher' : LOOK.muted ? 'off' : 'on', ic = b.querySelector('.sound-btn__icon'), w = b.querySelector('.sound-btn__words');
-    if (b.getAttribute('data-sound') !== st && ic && IC) { var svg = IC.draw(st === 'on' ? 'speaker-on' : 'speaker-off', document); if (svg) clear(ic).appendChild(svg); }
-    b.setAttribute('data-sound', st);
-    if (w) w.textContent = t('snd-' + st);
-    b.setAttribute('aria-label', t('snd-' + st + '-aria'));
-    if (st === 'teacher') b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
-    dpSync();   // the Display panel's Sound group says the same
+    if (SNDM) dpSync();
   }
   function sndClassOff(on) {
     LOOK.classOff = !!on;
@@ -2619,12 +2604,12 @@
     sndRender();
   }
 
-  // ---- the Display panel (friendly look, step 5). The header's Display button (on every tab, beside the sound button)
+  // ---- the Display panel (friendly look, step 5). The header's Display button (on every tab, beside the language button)
   // opens a small panel under the header: four groups of native radio buttons (the arrow keys move between them), the
   // accent, light or dark, the text size and sound. Each choice applies at once as an attribute on <html> (data-accent,
   // data-theme, data-text: src/style.css) and lasts for the visit only: LOOK.display, memory only, never stored or sent,
   // never on the hand-off card or in the class totals. With nothing picked everyone gets the config's start look
-  // (src/look-config.js, display). Sound on / off is the header button's own state (LOOK.muted; LOOK.classOff, the
+  // (src/look-config.js, display). Sound on / off is the Sound group's (LOOK.muted; LOOK.classOff, the
   // teacher's switch, forces Off and says why): the two always agree. A radio says its choice as it is picked, so nothing
   // else is announced. Close and Escape put focus back on the Display button; a press or focus outside closes the panel
   // and leaves focus where it went. A disclosure, not a dialog: nothing else on the page is blocked.
@@ -2704,7 +2689,7 @@
         LOOK.muted = c === 'off';
         if (LOOK.player) LOOK.player.setMuted(LOOK.muted);
       }
-      sndRender();   // the header's button changes with it (and this group with it: dpSync)
+      sndRender();   // the group says the choice (dpSync)
       return;
     }
     LOOK.display[g] = c;
@@ -2720,7 +2705,7 @@
     });
     if (!quiet && (!only || only === 'text')) picRelayout();
   }
-  // the Sound group in step with the header's button: Off and no choice while the teacher's switch is on, with why
+  // the Sound group in step with LOOK: Off and no choice while the teacher's switch is on, with why
   function dpSync() {
     var fs = document.querySelector('#display-panel fieldset[data-group="sound"]');
     if (!fs) return;
@@ -5086,9 +5071,12 @@
   // ---------------------------------------------------------------- top level
   function renderAiPill() {
     var pill = $('ai-pill');
-    if (!AI.checked) { pill.dataset.state = 'pending'; pill.textContent = t('pill-pending'); return; }
+    if (!AI.checked) { pill.dataset.state = 'pending'; pill.textContent = t('pill-pending'); pill.hidden = false; if ($('how-ai')) $('how-ai').hidden = true; return; }
     pill.dataset.state = AI.usable() ? 'on' : 'off';
     pill.textContent = AI.usable() ? t('pill-on') : t('pill-off');
+    // "A quiet header": with the coach off the pill is away and "How it works" says so in one sentence
+    pill.hidden = !AI.usable();
+    if ($('how-ai')) $('how-ai').hidden = AI.usable();
   }
 
   // ---------------------------------------------------------------- Practice / Skill tree tabs, the skill tree (T1, T2, Part A)
@@ -10521,7 +10509,11 @@
     return r.view ? r : null;
   }
   function initViews() {
-    if (!treeReady()) { $('view-tabs').hidden = true; return; }
+    if (!treeReady()) {
+      $('view-tabs').hidden = true;
+      ['tree-tutor', 'tree-review'].forEach(function (id) { if ($(id)) $(id).parentNode.hidden = true; });   // no tree: no tree switches in "For teachers"
+      return;
+    }
     progInit();
     ['practice', 'tree'].forEach(function (v) { $('view-tab-' + v).addEventListener('click', function () { showView(v); }); });
     $('view-tabs').addEventListener('keydown', function (e) {
@@ -10530,10 +10522,15 @@
       e.preventDefault();
       showView(next, true);
     });
-    $('tree-review').addEventListener('change', function () { tree.review = $('tree-review').checked; renderTree(); });
+    // the two tree switches live in the footer's "For teachers" box, on both tabs: turned on from Practice, the tree tab
+    // opens, since that is where they show
+    $('tree-review').addEventListener('change', function () {
+      tree.review = $('tree-review').checked;
+      if (tree.review && tree.view !== 'tree') showView('tree'); else renderTree();
+    });
     $('tree-tutor').addEventListener('change', function () {
       tree.tutor = $('tree-tutor').checked;
-      renderTree();
+      if (tree.tutor && tree.view !== 'tree') showView('tree'); else renderTree();
       // the switch sits at the bottom of the tab and the summary over the tree: go to it, so ticking it visibly does something
       var hd = tree.tutor && $('tree-tutor-title');
       if (hd) { hd.focus({ preventScroll: true }); hd.scrollIntoView({ block: 'start' }); }
@@ -10650,7 +10647,7 @@
     if (tree.x || !treeReady()) return tree.x;
     var start = tree.start || null;
     tree.start = null;
-    tree.x = TE.mount(document, null, { mode: 'student', root: $('tree-explorer'), escapeRoot: $('view-tree'), model: treeModel(), lang: lang, t: t, start: start,
+    tree.x = TE.mount(document, null, { mode: 'student', root: $('tree-explorer'), escapeRoot: document.querySelector('.page') || $('view-tree'), model: treeModel(), lang: lang, t: t, start: start,
       states: treeStates, details: renderTreeDetails, decorate: treeDecorate, markers: treeMarkers,
       onShow: function () { if (tree.view !== 'tree') showView('tree', false, true); },
       onSelect: function (id) { tree.selected = id; },
@@ -10881,7 +10878,7 @@
     el.appendChild(h('h4', { text: 'Done this visit' }));
     el.appendChild(h('p', { text: T2.done.length ? T2.done.map(skillNameEn).join('; ') : 'None yet.' }));
     if (T2.unlocked.length) { el.appendChild(h('h4', { text: 'Unlocked by you' })); el.appendChild(h('p', { text: T2.unlocked.map(skillNameEn).join('; ') })); }
-    // the teacher's sound switch: off for everyone on this device, for this visit (memory only; the header says so)
+    // the teacher's sound switch: off for everyone on this device, for this visit (memory only; the Display panel's Sound group says so)
     if (LOOK.player) {
       el.appendChild(h('label', { class: 'teacher-toggle tutor-sound' }, h('input', { type: 'checkbox', id: 'tutor-sound-off', checked: LOOK.classOff, onchange: function (e) {
         sndClassOff(e.target.checked);
@@ -11069,6 +11066,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-boot-wait]'), function (el) { el.disabled = false; el.removeAttribute('data-boot-wait'); });
     try { state.teacher = window.localStorage.getItem('stepcheck-teacher') === '1'; } catch (e) { state.teacher = false; }
     $('teacher-toggle').checked = state.teacher;
+    if (state.teacher && $('for-teachers')) $('for-teachers').open = true;   // the switch that turns it off is in view
     $('teacher-toggle').addEventListener('change', function () {
       state.teacher = $('teacher-toggle').checked;
       try { window.localStorage.setItem('stepcheck-teacher', state.teacher ? '1' : '0'); } catch (e) { /* ignore */ }

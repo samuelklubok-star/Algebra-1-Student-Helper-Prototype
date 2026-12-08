@@ -19,9 +19,8 @@
              into it; it is drawn under the header (src/style.css, .dp) and built by the page when it opens. -->
         <button type="button" class="btn btn--quiet lang-btn display-btn" id="display-toggle" disabled data-boot-wait aria-expanded="false" aria-controls="display-panel"><span class="display-btn__icon" aria-hidden="true">{{icon:settings}}</span><span class="display-btn__words" data-i18n="dp-btn">Display</span></button>
         <div class="dp" id="display-panel" role="group" aria-labelledby="dp-title" hidden></div>
-        <!-- soft sounds (src/app.js, the celebrations and sound section): on by default; this button mutes them for the visit
-             (memory only). Its words say the state; its name says what a press does. -->
-        <button type="button" class="btn btn--quiet lang-btn sound-btn" id="sound-toggle" disabled data-boot-wait aria-label="Sound on. Press to turn it off."><span class="sound-btn__icon" aria-hidden="true">{{icon:speaker-on}}</span><span class="sound-btn__words">Sound on</span></button>
+        <!-- the AI coach's state: hidden while the coach is off ("A quiet header": its sentence is under "How it works",
+             #how-ai); soft sounds are turned on and off in the Display panel's Sound group -->
         <span class="pill" id="ai-pill" data-state="pending">AI coach: connecting&hellip;</span>
       </div>
     </div>
@@ -165,8 +164,6 @@
       <!-- the "Quick review" card's place beside a just-loaded save code: empty until a loaded code has skills old enough -->
       <div class="rv-slot" id="rv-slot-tree" hidden></div>
       <section class="tools-box" id="tree-tools" aria-label="Your toolbox" data-i18n-aria="tools-aria" hidden></section>
-      <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-tutor"> <span data-i18n="tree-tutor-toggle">Teacher notes: gaps, the help each skill needed, and unlocking a skill for this visit (English only)</span></label>
-      <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-review"> <span data-i18n="tree-review-toggle">Map review for teachers: show skill ids, practice problems and what the checker can do (English only)</span></label>
     </section>
   </div>
 
@@ -176,11 +173,19 @@
       <p><strong data-i18n="how-1a">The math checker decides what&rsquo;s right.</strong> <span data-i18n="how-1b">It compares every line with the problem by exact computation: equations and inequalities must keep the same solutions, and expressions must keep the same value for every x. It runs in your browser and doesn&rsquo;t use AI.</span></p>
       <p><strong data-i18n="how-2a">AI only helps with words and pictures.</strong> <span data-i18n="how-2b">When the AI coach is on, Claude reads photos of handwritten work and writes the hint questions. Every hint is checked before you see it, and a hint that gives away the answer is blocked. AI-written examples are checked step by step by the math checker.</span></p>
       <p id="how-speak" data-i18n="how-speak">The Read aloud button shows only when this device has its own voice for your language. That way the words stay on this device.</p>
+      <p id="how-ai" data-i18n="how-ai-off" hidden>The AI coach is off right now, so the hints come from the checker&rsquo;s own list.</p>
       <p id="gl-help" data-i18n="gl-help">Tap a word with dots under it to see what it means.</p>
       <p><strong data-i18n="how-3a">This is a prototype.</strong> <span data-i18n="how-3b">It handles one-variable equations and inequalities, simplifying and factoring, quadratics, systems of two equations, and word problems. Use practice work only, never real student names or records.</span></p>
     </details>
-    <a class="teacher-link" id="class-teacher-link" href="/teacher" target="_blank" rel="noopener" data-i18n="class-teacher-link" hidden>For teachers: make a class code</a>
-    <label class="teacher-toggle"><input type="checkbox" id="teacher-toggle" disabled data-boot-wait> <span data-i18n="teacher-toggle">Teacher view (shows answers)</span></label>
+    <!-- "For teachers" (a quiet header and footer): the teacher's switches in one closed box, on both tabs. Folded, not
+         locked. Teacher notes and the map review show on the Skill tree tab: turning one on from Practice opens that tab. -->
+    <details class="for-teachers" id="for-teachers">
+      <summary data-i18n="ft-summary">For teachers</summary>
+      <a class="teacher-link" id="class-teacher-link" href="/teacher" target="_blank" rel="noopener" data-i18n="class-teacher-link" hidden>For teachers: make a class code</a>
+      <label class="teacher-toggle"><input type="checkbox" id="teacher-toggle" disabled data-boot-wait> <span data-i18n="teacher-toggle">Teacher view (shows answers)</span></label>
+      <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-tutor"> <span data-i18n="tree-tutor-toggle">Teacher notes: gaps, the help each skill needed, and unlocking a skill for this visit (English only)</span></label>
+      <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-review"> <span data-i18n="tree-review-toggle">Map review for teachers: show skill ids, practice problems and what the checker can do (English only)</span></label>
+    </details>
     <div class="teacher" id="teacher" hidden></div>
   </footer>
 </div>

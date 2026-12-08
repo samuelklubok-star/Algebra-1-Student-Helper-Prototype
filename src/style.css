@@ -503,6 +503,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .teacher-link { align-self: flex-start; color: var(--pen); font-weight: 700; text-underline-offset: .2em; }
 .teacher-toggle { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; font-weight: 700; color: var(--ink); cursor: pointer; align-self: flex-start; }
 .teacher-toggle input { width: 1.25rem; height: 1.25rem; accent-color: var(--pen); }
+.for-teachers .teacher-toggle, .for-teachers .teacher-link { display: flex; margin-top: var(--space-1); }
+.for-teachers .teacher-toggle input { flex: none; }
 /* touch screens: every tap target is at least 44 px (rule 6). The topic pills, the math keys under the sheet, the
    language button, the quiet sheet buttons, the footer's summaries, the teacher-view switch and the row's delete button
    were 23 to 42 px tall; a mouse keeps the smaller look. */
@@ -1215,10 +1217,10 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .in-words__status { margin: .4rem 0 0; }
 .in-words__status:empty { display: none; }
 @media (forced-colors: active) { .in-words, .in-words__text { border-color: CanvasText; } }
-/* the tree's drawer is a bottom sheet below 1000 px: the whole tab gets room under it, so every part of the tab (the
-   climb, the rocket, the save code, the switches) can scroll up above the sheet */
+/* the tree's drawer is a bottom sheet below 1000 px: the page gets room under its footer, so every part of the tab (the
+   climb, the rocket, the save code) and the footer ("How it works", "For teachers") can scroll up above the sheet */
 @media (max-width: 999.98px) {
-  #view-tree:has(.te-body.has-panel) { padding-bottom: 56vh; }
+  .page:has(#view-tree:not([hidden]) .te-body.has-panel) > .foot { padding-bottom: 56vh; }
   .te-student .te-body.has-panel { padding-bottom: 0; }
   /* and a control reached by Tab after the drawer is scrolled to above the sheet, never under it */
   html:has(#view-tree:not([hidden]) .te-body.has-panel) { scroll-padding-bottom: 56vh; }
@@ -1617,11 +1619,6 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
    --dur-skill; src/look-config.js has the same numbers for the page); a redraw continues it (--cele-at, a negative
    delay). Under reduced motion and in forced colors nothing moves: a still badge and the same words. The sound button
    in the header is a quiet pill like the language button. */
-.sound-btn { display: inline-flex; align-items: center; gap: var(--space-2); }
-.sound-btn__icon { display: inline-grid; line-height: 0; }
-.sound-btn__icon svg { width: 1.15rem; height: 1.15rem; }
-.sound-btn[aria-disabled="true"] { color: var(--ink-2); cursor: default; border-style: dashed; }
-.sound-btn[aria-disabled="true"]:hover { background: transparent; border-color: var(--rule-strong); color: var(--ink-2); }
 .verdict .cele { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); color: var(--ink); font-weight: 600; }
 .cele__badge { flex: none; display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--celebrate-soft); border: 1px solid transparent; line-height: 0; }
 .cele__badge svg { width: 1.35rem; height: 1.35rem; }
@@ -1661,8 +1658,6 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   .cele *, .cele, .tree-note__done *, .row .mark, .rocket__part { animation: none !important; }
   .cele-spark { display: none !important; }
   .cele__badge, .cele__burst { border-color: CanvasText; }
-  .sound-btn { border-color: ButtonText; }
-  .sound-btn[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
 }
 /* ---------------------------------------------------------------- the Display panel (friendly look, step 5)
    The header's Display button is a quiet outlined pill like the sound button (never filled). Its panel is a disclosure
