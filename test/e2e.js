@@ -12617,6 +12617,9 @@ async function feel47Checks(browser) {
     let v = await sheet(page);
     ok('feel-4-7: on a laptop the sheet shows "More" (closed) and "Math keys" (closed, aria-expanded false, aria-controls keys); the sample work and Clear are in the list and out of sight; no key shows',
       !v.open && v.sumShown && v.sum === STR.en['sheet-more'] && v.inMore && !v.sample && !v.clear && v.check && v.add && v.ksShown && v.ksExp === 'false' && v.ksCtl === 'keys' && v.ksWords === STR.en['keys-show'] && v.keys === 0, JSON.stringify(v));
+    // the opening sample's note sends her to Clear, which is in the list now: the note says where it is
+    const sampleNote = await text(page, '#example-note');
+    ok('feel-4-7: the sample work\'s note says Clear is under "More"', sampleNote.includes('Clear under More'), sampleNote);
     // Tab from line 1 backwards reaches "More"; Enter opens it, and the browser says it is open (details[open])
     await page.focus('#line-0');
     ok('feel-4-7: Shift+Tab from line 1 reaches "More"', await tabUntil(page, () => document.activeElement.id === 'sheet-more-sum', true));

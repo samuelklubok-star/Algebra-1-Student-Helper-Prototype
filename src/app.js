@@ -4795,9 +4795,10 @@
     // it is shown under keeps it; another problem drops it for the rest of the visit (memory only; "How it works" still
     // says it)
     if (show) {
+      // (no problem on the sheet yet, as on an empty "My own problem": nothing is decided until one is there)
       var pk = problemText() || '';
-      if (RA.noneAt == null) RA.noneAt = pk;
-      else if (RA.noneAt !== pk) RA.noneGone = true;
+      if (pk && RA.noneAt == null) RA.noneAt = pk;
+      else if (pk && RA.noneAt !== pk) RA.noneGone = true;
       show = !RA.noneGone;
     }
     if (none) { none.hidden = !show; none.textContent = show ? t('speak-no-voice') : ''; }
