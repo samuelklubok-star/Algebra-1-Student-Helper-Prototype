@@ -742,6 +742,18 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 /* progress on the tree (T2): every state has an icon and words; the look only adds to them */
 @keyframes tree-glow { 50% { box-shadow: 0 0 0 7px var(--mark-soft), var(--shadow); } }
 /* the key under the intro: one soft pill per state, its icon on a round badge of the state's color */
+/* the tree tab's folds (review 4.9): "What the marks mean" and "My rocket and tools", closed until asked for; the summary
+   is a 44 px control with words and a chevron that turns when open */
+.tree-fold { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); padding: 0 var(--space-4); min-width: 0; }
+.tree-fold[open] { padding-bottom: var(--space-4); }
+.tree-fold__summary { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; box-sizing: border-box; padding: var(--space-2) 0; cursor: pointer; list-style: none; font-weight: 800; color: var(--ink); }
+.tree-fold__summary::-webkit-details-marker { display: none; }
+.tree-fold__summary::before { content: ''; flex: none; width: .5rem; height: .5rem; margin: 0 var(--space-1); border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; border-radius: 0 0 2px 0; transform: rotate(-45deg); transition: transform var(--dur-quick) var(--ease-out); }
+.tree-fold[open] > .tree-fold__summary::before { transform: rotate(45deg); }
+.tree-fold__summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.tree-legend-box { align-self: flex-start; max-width: 100%; }
+.tree-more__body { margin-top: var(--space-1); }
+@media (forced-colors: active) { .tree-fold { border-color: CanvasText; } .tree-fold__summary::before { border-color: CanvasText; } }
 .tree-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: var(--step--1); color: var(--ink-2); }
 .tree-legend__item { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1); border: 1px solid var(--rule); border-radius: var(--radius-pill); background: var(--sheet); }
 .tree-legend__icon { display: inline-grid; place-items: center; flex: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--neutral-soft); color: var(--neutral); font-weight: 700; }
@@ -1280,9 +1292,6 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .own-ex { border: 1px dashed var(--rule-strong); min-height: 44px; text-align: left; max-width: 100%; overflow-wrap: anywhere; }
 .own-photo { margin-top: .3rem; }
 .own-or { margin: 0; font-size: .85rem; font-weight: 700; color: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; }
-.tree-own { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; }
-.tree-own__btn { min-height: 44px; }
-.tree-own__note { margin: 0; flex: 1 1 14rem; min-width: 0; }
 /* naming the skills (Part B): the offer under "You solved it", the bar over the tree while picking, the drawer's
    example, the feedback rows and the counts, the "named" mark on a skill and in "What you just practiced" */
 .nm-offer { display: flex; gap: var(--space-3); align-items: flex-start; border: 1px solid var(--rule); border-left: 6px solid var(--pen); border-radius: var(--radius); padding: var(--space-3) var(--space-4); margin-top: var(--space-3); background: var(--pen-soft); }
@@ -2016,6 +2025,9 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-chip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem; text-align: left; border: 1px dashed var(--rc); background: var(--rc-soft); color: var(--ink); border-radius: var(--radius-sm); padding: .15rem .45rem .15rem .2rem; font-size: .74rem; line-height: 1.25; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; }
 .te-chip.is-lit { border-style: solid; border-width: 2px; box-shadow: 0 0 0 2px var(--pen); }
 .te-chip__where { color: var(--ink-2); }
+/* the student's card: "Needs …" as plain text, not a button (review 4.9); a lit one is bold and solid, not only colored */
+.te-chip--text { border: 0; border-left: 3px solid var(--rc); border-radius: 0; background: var(--sheet); cursor: default; padding: 0 .2rem 0 .4rem; }
+.te-chip--text.is-lit { border-width: 0 0 0 5px; border-style: solid; box-shadow: none; font-weight: 700; }
 .te-boss { display: flex; align-items: center; gap: .6rem; margin: 0 auto; max-width: 36rem; background: var(--mark-soft); border: 2px solid var(--rc); border-radius: var(--radius); padding: .6rem .9rem; font-size: .9rem; }
 .te-boss__crown { font-size: 1.6rem; line-height: 1; color: var(--rc); }
 svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink); }
@@ -4568,9 +4580,16 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
         var ul = h('ul', { 'class': 'te-chips', 'aria-label': student ? W('tx-chips-aria') : 'Needs from other branches' });
         k.chips.forEach(function (c) {
           var lit = L && L.roles[c.needs];
-          ul.appendChild(h('li', {}, [h('button', { type: 'button', 'class': 'te-chip' + (lit ? ' is-lit' : ''), 'data-key': 'chip-' + id + '-' + c.needs, 'data-needs': c.needs, style: regionStyle(c.unit), tabindex: student ? -1 : null,
-            'aria-label': student ? W('tx-chip-aria', { skill: nameOf(c.needs), region: M.regions[c.unit].name }) : 'Needs: ' + M.skills[c.needs].name + ', in ' + M.regions[c.unit].name + (lit ? ' (lit)' : '') + '. Go there.',
-            on: { click: function () { st.opener = 'skill-' + c.needs; go('#skill-' + c.needs); } } }, [icon(c.unit, 'te-icon--sm'), h('span', { text: student ? W('tx-needs') + ' ' : 'Needs: ' }), skillName(c.needs), h('span', { 'class': 'te-chip__where' }, [' · ', regionName(c.unit)])])]));
+          // the student's card says what it needs from another region in plain text (review 4.9): no tab stop of its own;
+          // the drawer's "Needs first" list still goes there
+          if (student) {
+            ul.appendChild(h('li', { 'class': 'te-chip te-chip--text' + (lit ? ' is-lit' : ''), 'data-key': 'chip-' + id + '-' + c.needs, 'data-needs': c.needs, style: regionStyle(c.unit) },
+              [icon(c.unit, 'te-icon--sm'), h('span', { text: W('tx-needs') + ' ' }), skillName(c.needs), h('span', { 'class': 'te-chip__where' }, [' · ', regionName(c.unit)])]));
+            return;
+          }
+          ul.appendChild(h('li', {}, [h('button', { type: 'button', 'class': 'te-chip' + (lit ? ' is-lit' : ''), 'data-key': 'chip-' + id + '-' + c.needs, 'data-needs': c.needs, style: regionStyle(c.unit),
+            'aria-label': 'Needs: ' + M.skills[c.needs].name + ', in ' + M.regions[c.unit].name + (lit ? ' (lit)' : '') + '. Go there.',
+            on: { click: function () { st.opener = 'skill-' + c.needs; go('#skill-' + c.needs); } } }, [icon(c.unit, 'te-icon--sm'), h('span', { text: 'Needs: ' }), skillName(c.needs), h('span', { 'class': 'te-chip__where' }, [' · ', regionName(c.unit)])])]));
         });
         node.appendChild(ul);
       }
@@ -4653,14 +4672,13 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       });
     }
     // student mode: a climb is one Tab stop (a roving tabindex): only one skill has tabindex 0, the one last focused or
-    // picked; the arrow keys (climbKeys) move between the skills, and Tab from that skill goes on to its own chips (the
-    // other skills' chips wait until their skill is focused), then out of the climb
+    // picked; the arrow keys (climbKeys) move between the skills, and Tab from that skill goes out of the climb (its
+    // "Needs" chips are plain text since review 4.9)
     function rove(id) {
       var climb = els.view.querySelector('.te-climb');
       if (!climb || !id) return;
       st.rove = id;
       Array.prototype.forEach.call(climb.querySelectorAll('.te-skill'), function (b) { b.tabIndex = b.getAttribute('data-id') === id ? 0 : -1; });
-      Array.prototype.forEach.call(climb.querySelectorAll('.te-chip'), function (c) { var n = c.closest ? c.closest('.te-node') : null; c.tabIndex = n && n.getAttribute('data-id') === id ? 0 : -1; });
     }
     // arrow keys in the climb: left and right along a row, up and down to the nearest skill in the row above or below
     function climbKeys(e) {

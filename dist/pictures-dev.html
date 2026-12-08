@@ -742,6 +742,18 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 /* progress on the tree (T2): every state has an icon and words; the look only adds to them */
 @keyframes tree-glow { 50% { box-shadow: 0 0 0 7px var(--mark-soft), var(--shadow); } }
 /* the key under the intro: one soft pill per state, its icon on a round badge of the state's color */
+/* the tree tab's folds (review 4.9): "What the marks mean" and "My rocket and tools", closed until asked for; the summary
+   is a 44 px control with words and a chevron that turns when open */
+.tree-fold { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); padding: 0 var(--space-4); min-width: 0; }
+.tree-fold[open] { padding-bottom: var(--space-4); }
+.tree-fold__summary { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; box-sizing: border-box; padding: var(--space-2) 0; cursor: pointer; list-style: none; font-weight: 800; color: var(--ink); }
+.tree-fold__summary::-webkit-details-marker { display: none; }
+.tree-fold__summary::before { content: ''; flex: none; width: .5rem; height: .5rem; margin: 0 var(--space-1); border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; border-radius: 0 0 2px 0; transform: rotate(-45deg); transition: transform var(--dur-quick) var(--ease-out); }
+.tree-fold[open] > .tree-fold__summary::before { transform: rotate(45deg); }
+.tree-fold__summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.tree-legend-box { align-self: flex-start; max-width: 100%; }
+.tree-more__body { margin-top: var(--space-1); }
+@media (forced-colors: active) { .tree-fold { border-color: CanvasText; } .tree-fold__summary::before { border-color: CanvasText; } }
 .tree-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: var(--step--1); color: var(--ink-2); }
 .tree-legend__item { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1); border: 1px solid var(--rule); border-radius: var(--radius-pill); background: var(--sheet); }
 .tree-legend__icon { display: inline-grid; place-items: center; flex: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--neutral-soft); color: var(--neutral); font-weight: 700; }
@@ -1280,9 +1292,6 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .own-ex { border: 1px dashed var(--rule-strong); min-height: 44px; text-align: left; max-width: 100%; overflow-wrap: anywhere; }
 .own-photo { margin-top: .3rem; }
 .own-or { margin: 0; font-size: .85rem; font-weight: 700; color: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; }
-.tree-own { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; }
-.tree-own__btn { min-height: 44px; }
-.tree-own__note { margin: 0; flex: 1 1 14rem; min-width: 0; }
 /* naming the skills (Part B): the offer under "You solved it", the bar over the tree while picking, the drawer's
    example, the feedback rows and the counts, the "named" mark on a skill and in "What you just practiced" */
 .nm-offer { display: flex; gap: var(--space-3); align-items: flex-start; border: 1px solid var(--rule); border-left: 6px solid var(--pen); border-radius: var(--radius); padding: var(--space-3) var(--space-4); margin-top: var(--space-3); background: var(--pen-soft); }
@@ -15320,6 +15329,7 @@ html { scrollbar-gutter: stable; }
     'tree-scroll': 'Pick a skill to see what it needs first and what it opens up.',
     // progress on the tree (T2)
     'tree-legend': 'What the marks mean',
+    'tree-more': 'My rocket and tools',
     'tree-st-locked': 'Locked', 'tree-st-open': 'Open', 'tree-st-working': 'Working on it', 'tree-st-done': 'Done',
     'tree-st-refresh': 'Ready for a refresh', 'tree-st-soon': 'Coming soon',
     'tree-note-open': 'Ready to practice.', 'tree-note-working': 'You’re working on this one. Every try helps.',
@@ -15600,10 +15610,10 @@ html { scrollbar-gutter: stable; }
     'tx-own': '{n} of {need} on your own',
     // a card whose count is met but whose skill is not done names what is left (proposal 1.1)
     'tx-left-explain': 'explain one step', 'tx-left-varied': 'one solved a new way', 'tx-left-spaced': 'one more later in this visit', 'tx-left-aria': 'Still to do: {list}.',
-    'tx-needs': 'Needs:', 'tx-chips-aria': 'Needs from other regions', 'tx-chip-aria': 'Needs {skill}, in {region}. Go there.',
+    'tx-needs': 'Needs:', 'tx-chips-aria': 'Needs from other regions',
     'tx-regions': 'Regions', 'tx-back-map': 'World map', 'tx-prev': 'Before: {name}', 'tx-next': 'Next: {name}',
     'tx-climb': '{n} skills, climbing from the bottom up.', 'tx-climb-one': '{n} skill, climbing from the bottom up.',
-    'tx-climb-help': 'A chip names a skill it needs from another region. Arrow keys move between skills, and Tab goes on to a skill’s chips.',
+    'tx-climb-help': '“Needs” under a skill names what it needs from another region. Arrow keys move between skills.',
     'tx-soon-hidden': 'Coming soon hidden: {n}.',
     'tx-close': 'Close', 'tx-close-aria': 'Close (Escape)',
     'tx-goal-set': 'Set as goal', 'tx-goal-clear': 'Goal set: clear it', 'tx-goal-said': 'Goal set. Its route is lit and listed below.', 'tx-goal-cleared': 'Goal cleared.',
@@ -16377,7 +16387,6 @@ html { scrollbar-gutter: stable; }
     'ss-intro-short': 'Today’s skill: {skill}. The steps are listed below.',
     'ss-not-today': 'Not today',
     'ss-put-away': 'Okay. Today’s session can wait.',
-    'ss-quest-go': 'Open today’s session',
     'ss-step-review': 'Review',
     'ss-step-learn': 'Learn',
     'ss-step-practice': 'Practice',
@@ -16573,7 +16582,6 @@ html { scrollbar-gutter: stable; }
     // "My own problem" (Part B): type a problem, or take a photo of it (read by the AI coach, then confirmed by the student);
     // own-ex-* are three forms the checker reads, shown when it can't read what was typed
     'own-title': 'My own problem',
-    'own-map-note': 'Have a problem from class? Add it here and solve it one step at a time.',
     'own-label': 'Type your problem',
     'own-confirm': 'Is this your problem?',
     'own-reading': 'The checker reads:',
@@ -16828,6 +16836,7 @@ html { scrollbar-gutter: stable; }
     'tree-intro': 'Cada región del mapa es una parte de Álgebra 1. Abre una región para subirla habilidad por habilidad, desde abajo.',
     'tree-scroll': 'Elige una habilidad para ver qué necesita antes y qué abre.',
     'tree-legend': 'Qué significan las marcas',
+    'tree-more': 'Mi cohete y mis herramientas',
     'tree-st-locked': 'Cerrada', 'tree-st-open': 'Abierta', 'tree-st-working': 'Trabajando en ella', 'tree-st-done': 'Hecha',
     'tree-st-refresh': 'Lista para repasar', 'tree-st-soon': 'Muy pronto',
     'tree-note-open': 'Lista para practicar.', 'tree-note-working': 'Estás trabajando en esta. Cada intento ayuda.',
@@ -17094,10 +17103,10 @@ html { scrollbar-gutter: stable; }
     'tx-role-selected': 'Elegida', 'tx-role-need': 'Se necesita antes', 'tx-role-opens': 'Abre', 'tx-role-step': 'Paso {n}', 'tx-role-goal': 'Meta',
     'tx-own': '{n} de {need} por tu cuenta',
     'tx-left-explain': 'explica un paso', 'tx-left-varied': 'uno resuelto de otra manera', 'tx-left-spaced': 'uno más, más tarde en esta visita', 'tx-left-aria': 'Falta: {list}.',
-    'tx-needs': 'Necesita:', 'tx-chips-aria': 'Lo que necesita de otras regiones', 'tx-chip-aria': 'Necesita {skill}, en {region}. Ve allí.',
+    'tx-needs': 'Necesita:', 'tx-chips-aria': 'Lo que necesita de otras regiones',
     'tx-regions': 'Regiones', 'tx-back-map': 'Mapa del mundo', 'tx-prev': 'Antes: {name}', 'tx-next': 'Siguiente: {name}',
     'tx-climb': '{n} habilidades, subiendo desde abajo.', 'tx-climb-one': '{n} habilidad, subiendo desde abajo.',
-    'tx-climb-help': 'Una etiqueta nombra una habilidad que necesita de otra región. Las flechas te mueven entre habilidades, y Tab pasa a sus etiquetas.',
+    'tx-climb-help': '“Necesita” bajo una habilidad nombra lo que necesita de otra región. Las flechas te mueven entre habilidades.',
     'tx-soon-hidden': 'Ocultas porque llegan pronto: {n}.',
     'tx-close': 'Cerrar', 'tx-close-aria': 'Cerrar (Escape)',
     'tx-goal-set': 'Elegir como meta', 'tx-goal-clear': 'Meta elegida: quitarla', 'tx-goal-said': 'Meta elegida. Su camino está iluminado y en la lista de abajo.', 'tx-goal-cleared': 'Meta quitada.',
@@ -17975,7 +17984,6 @@ html { scrollbar-gutter: stable; }
     'ss-intro-short': 'La habilidad de hoy: {skill}. Los pasos están abajo.',
     'ss-not-today': 'Hoy no',
     'ss-put-away': 'Está bien. La sesión de hoy puede esperar.',
-    'ss-quest-go': 'Abrir la sesión de hoy',
     'ss-step-review': 'Repaso',
     'ss-step-learn': 'Aprende',
     'ss-step-practice': 'Practica',
@@ -18141,7 +18149,6 @@ html { scrollbar-gutter: stable; }
     'nm-added-whole': 'Agregaste «{skill}» a la lista.',
     'nm-removed': 'Quitaste «{skill}» de la lista.',
     'own-title': 'Mi propio problema',
-    'own-map-note': '¿Tienes un problema de clase? Agrégalo aquí y resuélvelo paso a paso.',
     'own-label': 'Escribe tu problema',
     'own-confirm': '¿Es este tu problema?',
     'own-reading': 'El revisor lee:',

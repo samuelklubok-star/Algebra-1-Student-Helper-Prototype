@@ -5,7 +5,7 @@
       - 'button "Before: Expressions and polynomials"'
       - 'button "Next: Systems"'
     - heading "Equations and inequalities" [level=3]
-    - paragraph: 15 skills, climbing from the bottom up. A chip names a skill it needs from another region. Arrow keys move between skills, and Tab goes on to a skill’s chips.
+    - paragraph: 15 skills, climbing from the bottom up. “Needs” under a skill names what it needs from another region. Arrow keys move between skills.
     - paragraph: "Quick check for this region: about 3 minutes."
     - button "Check this region"
     - button "Not now"
@@ -13,48 +13,37 @@
     - text: Finish 15 more skills to unlock the launch.
     - button "Solve a linear equation with fraction or decimal coefficients. Locked.": Solve a linear equation with fraction or decimal coefficients Locked
     - list "Needs from other regions":
-      - listitem:
-        - button "Needs Multiply and divide fractions, in Ground work (grades 6–8). Go there.": "Needs: Multiply and divide fractions · Ground work (grades 6–8)"
-      - listitem:
-        - button "Needs Add and subtract fractions with unlike denominators, in Ground work (grades 6–8). Go there.": "Needs: Add and subtract fractions with unlike denominators · Ground work (grades 6–8)"
+      - listitem: "Needs: Multiply and divide fractions · Ground work (grades 6–8)"
+      - listitem: "Needs: Add and subtract fractions with unlike denominators · Ground work (grades 6–8)"
     - button "Recognize a linear equation with no solution or infinitely many solutions. Locked.": Recognize a linear equation with no solution or infinitely many solutions Locked
     - button "Justify each step of solving an equation with a property. Locked.": Justify each step of solving an equation with a property Locked
     - button "Interpret the solution of an equation or inequality in context. Locked.": Interpret the solution of an equation or inequality in context Locked
     - list "Needs from other regions":
-      - listitem:
-        - button "Needs Choose a sensible level of accuracy when reporting an answer, in Numbers and roots. Go there.": "Needs: Choose a sensible level of accuracy when reporting an answer · Numbers and roots"
+      - listitem: "Needs: Choose a sensible level of accuracy when reporting an answer · Numbers and roots"
     - button "Solve a linear equation whose coefficients are letters. Locked.": Solve a linear equation whose coefficients are letters Locked
     - list "Needs from other regions":
-      - listitem:
-        - button "Needs Factor out the greatest common factor, in Expressions and polynomials. Go there.": "Needs: Factor out the greatest common factor · Expressions and polynomials"
+      - listitem: "Needs: Factor out the greatest common factor · Expressions and polynomials"
     - button "Solve a compound inequality (and / or). Locked. Bonus.": Solve a compound inequality (and / or) Locked Bonus
     - button "Solve a linear equation that needs the distributive property. Locked.": Solve a linear equation that needs the distributive property Locked
     - list "Needs from other regions":
-      - listitem:
-        - button "Needs Distribute a negative number over a sum or difference, in Ground work (grades 6–8). Go there.": "Needs: Distribute a negative number over a sum or difference · Ground work (grades 6–8)"
+      - listitem: "Needs: Distribute a negative number over a sum or difference · Ground work (grades 6–8)"
     - button "Solve a linear equation with variables on both sides. Locked.": Solve a linear equation with variables on both sides Locked
     - button "Solve a linear inequality that requires reversing the sign. Locked.": Solve a linear inequality that requires reversing the sign Locked
     - button "Write a one-variable linear inequality for a real-world situation. Locked.": Write a one-variable linear inequality for a real-world situation Locked
     - list "Needs from other regions":
-      - listitem:
-        - button "Needs Use inequality symbols and graph a simple inequality on a number line, in Ground work (grades 6–8). Go there.": "Needs: Use inequality symbols and graph a simple inequality on a number line · Ground work (grades 6–8)"
+      - listitem: "Needs: Use inequality symbols and graph a simple inequality on a number line · Ground work (grades 6–8)"
     - button "Solve a linear equation that needs like terms combined first. Locked.": Solve a linear equation that needs like terms combined first Locked
     - list "Needs from other regions":
-      - listitem:
-        - button "Needs Combine like terms in a linear expression, in Ground work (grades 6–8). Go there.": "Needs: Combine like terms in a linear expression · Ground work (grades 6–8)"
+      - listitem: "Needs: Combine like terms in a linear expression · Ground work (grades 6–8)"
     - button "Write a one-variable linear equation for a real-world situation. Locked.": Write a one-variable linear equation for a real-world situation Locked
     - list "Needs from other regions":
-      - listitem:
-        - button "Needs Translate a verbal phrase into an algebraic expression, in Ground work (grades 6–8). Go there.": "Needs: Translate a verbal phrase into an algebraic expression · Ground work (grades 6–8)"
+      - listitem: "Needs: Translate a verbal phrase into an algebraic expression · Ground work (grades 6–8)"
     - button "Solve a two-step linear inequality. Locked.": Solve a two-step linear inequality Locked
     - list "Needs from other regions":
-      - listitem:
-        - button "Needs Use inequality symbols and graph a simple inequality on a number line, in Ground work (grades 6–8). Go there.": "Needs: Use inequality symbols and graph a simple inequality on a number line · Ground work (grades 6–8)"
+      - listitem: "Needs: Use inequality symbols and graph a simple inequality on a number line · Ground work (grades 6–8)"
     - button "Rewrite a formula or a two-variable equation to solve for a given variable. Locked.": Rewrite a formula or a two-variable equation to solve for a given variable Locked
     - list "Needs from other regions":
-      - listitem:
-        - button "Needs Multiply and divide fractions, in Ground work (grades 6–8). Go there.": "Needs: Multiply and divide fractions · Ground work (grades 6–8)"
+      - listitem: "Needs: Multiply and divide fractions · Ground work (grades 6–8)"
     - button "Solve a two-step linear equation. Locked.": Solve a two-step linear equation Locked
     - list "Needs from other regions":
-      - listitem:
-        - button "Needs Solve a one-step linear equation, in Ground work (grades 6–8). Go there.": "Needs: Solve a one-step linear equation · Ground work (grades 6–8)"
+      - listitem: "Needs: Solve a one-step linear equation · Ground work (grades 6–8)"
