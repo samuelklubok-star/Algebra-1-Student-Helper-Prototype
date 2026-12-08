@@ -10722,7 +10722,9 @@
       var state = b.status === 'launched' ? t('mission-launched') : b.status === 'ready' ? t('mission-ready') : t('tree-st-locked');
       missions[b.branch] = { status: b.status, short: t('tx-mission-card', { state: state }),
         words: b.status === 'launched' ? t('mission-launched') : b.status === 'ready' ? t('mission-ready') : t(b.left.length === 1 ? 'mission-locked-one' : 'mission-locked', { n: b.left.length }),
-        go: b.status === 'ready' ? function () { practiceBoss(b); } : null };
+        go: b.status === 'ready' ? function () { practiceBoss(b); } : null,
+        // within reach (the feel review, 4.11): the region's climb shows a locked mission only this near the end
+        near: b.status !== 'locked' || (b.need.length > 0 && b.left.length <= GM.config.missionNear) };
     });
     return { quest: quest, missions: missions };
   }

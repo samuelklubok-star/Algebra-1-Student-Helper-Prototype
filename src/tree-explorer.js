@@ -784,6 +784,10 @@
       if (student) { var S0 = students(); return !st.showSoon && !!S0 && S0.status[id] === 'soon'; }
       return st.student && !st.showSoon && !M.skills[id].canFinish;
     }
+    // a touch screen with no mouse (a phone or tablet): the region's help says "Tap", not arrow keys and Tab (4.11)
+    function touchScreen() {
+      try { return !!(win.matchMedia && win.matchMedia('(hover: none) and (pointer: coarse)').matches); } catch (e) { return false; }
+    }
     function markers() { return (student && opts.markers ? opts.markers() : null) || { quest: [], missions: {} }; }
     // a small rocket drawn in code: the student's rocket on the world map (src/app.js draws the big one)
     function rocketIcon() {
@@ -1149,7 +1153,7 @@
       var hidden = R.skills.filter(hiddenSoon).length;
       sec.appendChild(h('div', { 'class': 'te-view__head' }, [
         h(student ? 'h3' : 'h2', { id: 'te-branch-title', 'class': 'step-title te-branch__title' }, [icon(u), regionName(u)]),
-        student ? h('p', { 'class': 'te-note', text: W(R.skills.length === 1 ? 'tx-climb-one' : 'tx-climb', { n: R.skills.length - hidden }) + ' ' + W('tx-climb-help') + (hidden ? ' ' + W('tx-soon-hidden', { n: hidden }) : '') }) :
+        student ? h('p', { 'class': 'te-note', 'data-help': touchScreen() ? 'touch' : 'keys', text: W(R.skills.length === 1 ? 'tx-climb-one' : 'tx-climb', { n: R.skills.length - hidden }) + ' ' + W(touchScreen() ? 'tx-climb-help-touch' : 'tx-climb-help') + (hidden ? ' ' + W('tx-soon-hidden', { n: hidden }) : '') }) :
         h('p', { 'class': 'te-note', text: plural(R.skills.length, 'skill') + ' in ' + plural(R.rows.length, 'row') + ', climbing from the bottom up. Lines join skills in this branch; a chip names a skill it needs from another branch (tap it to go there). Arrow keys move between skills.' + (hidden ? ' ' + plural(hidden, 'coming-soon skill') + ' hidden.' : '') })
       ]));
       // step N: the page's quiet line in the region's header (the region check's offer), never a pop-up
@@ -1161,6 +1165,7 @@
       climb.appendChild(lines);
       var rows = h('div', { 'class': 'te-rows' });
       var ms = student ? (markers().missions || {})[u] : null;
+      if (ms && ms.near === false) ms = null;   // the feel review, 4.11: a locked mission shows only once it is within reach
       if (ms) {
         rows.appendChild(h('div', { 'class': 'te-boss te-mission te-mission--' + ms.status, 'data-mission': ms.status }, [lineIcon('rocket', '♛', 'te-boss__crown'),
           h('span', { 'class': 'te-boss__words' }, [h('strong', { text: W('tx-mission-top') }), ' ' + ms.words]),
@@ -1597,9 +1602,22 @@
         if (r.problem && focusKey('problem-' + r.problem)) return;
         if (r.standard && focusKey('stdbtn-' + r.standard)) return;
         if (t) t.focus({ preventScroll: true });
-      } else if (r.view === 'branch') { (student && st.skill && M.skills[st.skill].unit === r.unit && focusKey('skill-' + st.skill)) || focusKey('skill-' + (M.regions[r.unit].rows[0] || [])[0]) || els.view.focus(); }
+      } else if (r.view === 'branch') { (student && st.skill && M.skills[st.skill].unit === r.unit && focusKey('skill-' + st.skill)) || (student && focusHere(r.unit)) || focusKey('skill-' + (M.regions[r.unit].rows[0] || [])[0]) || els.view.focus(); }
       else if (st.unit === null && st.lastUnit) focusKey('card-' + st.lastUnit) || focusKey('lcard-' + st.lastUnit) || els.view.focus();
       st.lastUnit = r.view === 'branch' ? r.unit : st.lastUnit;
+    }
+    // the feel review, 4.11: a region opens at "You are here" (the states' `here`: the starting point, the skill being
+    // worked on, else next on the path) when that skill is in it: the climb's Tab stop moves there, it takes focus and
+    // is scrolled to the middle of the screen, so a phone doesn't open on a wall of locks at the top of the climb
+    function focusHere(u) {
+      var S = students(), id = S && S.here;
+      if (!id || !M.skills[id] || M.skills[id].unit !== u) return false;
+      var b = els.view.querySelector('.te-climb .te-skill[data-id="' + id + '"]');
+      if (!b || b.offsetParent === null) return false;
+      rove(id);
+      b.focus({ preventScroll: true });
+      if (b.scrollIntoView) b.scrollIntoView({ block: 'center' });
+      return true;
     }
     doc.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || !st.panel) return;

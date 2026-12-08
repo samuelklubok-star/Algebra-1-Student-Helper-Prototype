@@ -113,7 +113,7 @@ const twoFilled = (page) => page.evaluate(() => {
 });
 async function newPage(browser, opts) {
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, colorScheme: opts.dark ? 'dark' : 'light', deviceScaleFactor: opts.scale || 1,
-    forcedColors: opts.forced ? 'active' : 'none', reducedMotion: opts.reduced ? 'reduce' : 'no-preference' });
+    forcedColors: opts.forced ? 'active' : 'none', reducedMotion: opts.reduced ? 'reduce' : 'no-preference', hasTouch: !!opts.touch, isMobile: !!opts.touch });
   const page = await ctx.newPage();
   page.setDefaultTimeout(15000);
   const errors = [];
@@ -14981,6 +14981,116 @@ async function feel410Checks(browser) {
   }
 }
 
+// ------------------------------------------------ The feel review, 4.11: the region view for phones
+// A region opens at "You are here" (the skill the states call `here`: a save code's student has no working skill and no
+// starting point, so it is next on the path, the skill with "Next on your path"), focused and in the window; the help
+// under the region's name says "Tap" on a touch screen and keeps the arrow keys and Tab with a mouse and keyboard; a
+// locked mission shows at the top of the climb only once game.missionNear skills or fewer are left (the region card on
+// the world map keeps its mission line). Keyboard, Spanish, 320 px, nothing stored or sent.
+async function feel411Checks(browser) {
+  const STR = require('../src/strings.js'), SCODE = require('../src/savecode.js'), TCFG = require('../src/tree-config.js');
+  const NEAR = TCFG.game.missionNear;
+  const dayStr = () => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  const TODAY = dayStr();
+  const codeFor = (done) => SCODE.encode({ day: TODAY, done: done, fresh: Object.fromEntries(done.map((id) => [id, TODAY])), xp: 0, streak: 0, freezes: 0, abilities: [], solved: 0, quests: 0 });
+  const outside = (page, sent) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  const loadCode = async (page, code) => { if (await page.evaluate(() => document.getElementById('view-tree').hidden)) await page.click('#view-tab-tree'); await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); };
+  // foundations: every skill done but NEAR of them (its mission within reach); the rest of the map not started
+  const FOUND = Object.keys(SKILL_UNIT).filter((id) => SKILL_UNIT[id] === 'foundations');
+  const region = (page) => page.evaluate(() => {
+    const sec = document.querySelector('#tree-explorer .te-branch'), a = document.activeElement;
+    if (!sec) return null;
+    const b = a && a.closest ? a.closest('.te-skill') : null, r = b ? b.getBoundingClientRect() : null;
+    const skills = Array.from(sec.querySelectorAll('.te-climb .te-skill'));
+    const note = sec.querySelector('.te-view__head .te-note'), ms = sec.querySelector('.te-mission');
+    return { unit: sec.dataset.unit, focus: b ? b.dataset.id : (a ? a.id || a.tagName : null), next: b ? !!b.closest('.te-node.is-next') : false, depth: b ? Number(b.closest('.te-row').dataset.depth) : null,
+      inWindow: !!r && r.top >= 0 && r.bottom <= window.innerHeight, tabStops: skills.filter((x) => x.tabIndex === 0).map((x) => x.dataset.id),
+      bottom: skills.length ? skills[skills.length - 1].dataset.id : null, index: b ? skills.indexOf(b) : -1, count: skills.length,
+      help: note ? note.textContent : '', helpKind: note ? note.dataset.help : null, mission: ms ? ms.textContent : null,
+      scrollY: Math.round(window.scrollY), pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
+  });
+  const toMap = async (page) => {
+    await page.evaluate(() => { const b = document.querySelector('#tree-explorer [data-key="nav-map"]'); if (b) b.click(); });
+    await page.waitForFunction(() => !document.querySelector('#tree-explorer .te-branch'));
+  };
+  const openRegion = async (page, unit, keyboard) => {
+    if (await page.evaluate(() => document.getElementById('view-tree').hidden)) await page.click('#view-tab-tree');
+    if (await page.$('#tree-explorer .te-branch')) await toMap(page);
+    const key = await page.evaluate((u) => { const all = Array.from(document.querySelectorAll('#tree-explorer [data-key="card-' + u + '"], #tree-explorer [data-key="lcard-' + u + '"]')).filter((e) => e.getClientRects().length); return all.length ? all[0].dataset.key : null; }, unit);
+    if (keyboard) { await page.focus('#tree-explorer [data-key="' + key + '"]'); await page.keyboard.press('Enter'); } else await page.click('#tree-explorer [data-key="' + key + '"]');
+    await page.waitForSelector('#tree-explorer .te-branch[data-unit="' + unit + '"]');
+    await page.waitForTimeout(200);
+    return region(page);
+  };
+  const hereUnit = (page) => page.evaluate(() => { const b = Array.from(document.querySelectorAll('#tree-explorer .te-badge--here')).filter((e) => e.getClientRects().length)[0]; const c = b && b.closest('[data-unit]'); return c ? c.dataset.unit : null; });
+  const missionWords = (W, n) => (n === 1 ? W['mission-locked-one'] : W['mission-locked'].replace('{n}', n));
+
+  for (const L of [{ tag: 'feel-4-11, phone', lang: 'en', vp: { width: 390, height: 844 } }, { tag: 'feel-4-11, Spanish, 320 px', lang: 'es', vp: { width: 320, height: 640 } }]) {
+    const W = STR[L.lang];
+    const { page, ctx, errors } = await newPage(browser, { touch: true, viewport: L.vp, query: L.lang === 'es' ? '?lang=es' : '' });
+    const sent = []; outside(page, sent);
+    await loadCode(page, codeFor(FOUND.slice(0, FOUND.length - NEAR)));
+    await page.waitForSelector('#tree-explorer .te-badge--here', { state: 'attached' });
+    const hu = await hereUnit(page);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const v = await openRegion(page, hu, false);
+    console.log('  ' + L.tag + ': "You are here" in ' + hu + ', focused ' + v.focus + ' (' + (v.index + 1) + ' of ' + v.count + ' from the top, row ' + (v.depth + 1) + ' from the bottom), scrollY ' + v.scrollY);
+    ok(L.tag + ': the region with "You are here" opens at its next-on-the-path skill: focused, in the window, the climb\'s one Tab stop', v.unit === hu && v.next && v.inWindow && v.tabStops.length === 1 && v.tabStops[0] === v.focus, JSON.stringify(v));
+    ok(L.tag + ': on a touch screen the help says to tap, with no arrow keys or Tab', v.helpKind === 'touch' && v.help.includes(W['tx-climb-help-touch']) && !v.help.includes(W['tx-climb-help']) && !/\bTab\b|arrow|flecha/i.test(v.help), v.help);
+    ok(L.tag + ': no sideways scroll in the region', v.pageW <= v.winW, v.pageW + ' > ' + v.winW);
+    // foundations: NEAR skills left, so its mission shows at the top of the climb
+    const f = await openRegion(page, 'foundations', false);
+    ok(L.tag + ': a mission within reach (' + NEAR + ' left) shows at the top of the climb', !!f.mission && f.mission.includes(W['tx-mission-top']) && f.mission.includes(missionWords(W, NEAR)), JSON.stringify(f.mission));
+    // a region with every skill left: no mission in its climb, while its world-map card keeps the mission line
+    const far = ['linear-equations', 'expressions', 'quadratics'].find((u) => u !== hu && u !== 'foundations');
+    const g = await openRegion(page, far, false);
+    ok(L.tag + ': a mission far out of reach is not in the climb', g.mission === null, JSON.stringify(g.mission));
+    await toMap(page);
+    const card = await page.evaluate((u) => { const c = Array.from(document.querySelectorAll('#tree-explorer [data-unit="' + u + '"] [data-mission]')).filter((e) => e.getClientRects().length)[0]; return c ? c.textContent : null; }, far);
+    ok(L.tag + ': the world map\'s card for that region keeps its mission line', !!card, String(card));
+    // "You are here" high in a climb: every skill done but the top two (not bonus) of linear-equations; the region opens
+    // scrolled to that skill, far from the bottom, not at the bottom of its climb as before
+    await openRegion(page, 'linear-equations', false);
+    const top = await page.evaluate(() => Array.from(document.querySelectorAll('#tree-explorer .te-climb .te-skill')).filter((b) => !b.classList.contains('tree-node--bonus')).slice(0, 2).map((b) => b.dataset.id));
+    await toMap(page);
+    await loadCode(page, codeFor(Object.keys(SKILL_UNIT).filter((id) => top.indexOf(id) < 0)));
+    await page.evaluate(() => { location.hash = '#map'; });
+    await page.waitForSelector('#tree-explorer .te-badge--here', { state: 'attached' });
+    const hu2 = await hereUnit(page);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const hv = await openRegion(page, hu2, false);
+    console.log('  ' + L.tag + ': high case: "You are here" in ' + hu2 + ', focused ' + hv.focus + ' (row ' + (hv.depth + 1) + ' from the bottom), scrollY ' + hv.scrollY);
+    ok(L.tag + ': "You are here" high in a climb: the region opens scrolled to it (focused, in the window, the one Tab stop), not at the bottom', hu2 === 'linear-equations' && top.indexOf(hv.focus) >= 0 && hv.next && hv.depth > 0 && hv.inWindow &&
+      hv.tabStops.length === 1 && hv.tabStops[0] === hv.focus, JSON.stringify({ top, hv }));
+    ok(L.tag + ': nothing stored or sent', await stored(page) && sent.length === 0, sent.join(' | '));
+    ok(L.tag + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // a mouse and keyboard: the help keeps the arrow keys and Tab; Enter on the region's card opens it at "You are here"
+  for (const L of [{ tag: 'feel-4-11, keyboard', lang: 'en' }, { tag: 'feel-4-11, keyboard, Spanish', lang: 'es' }]) {
+    const W = STR[L.lang];
+    const { page, ctx, errors } = await newPage(browser, { query: L.lang === 'es' ? '?lang=es' : '' });
+    const sent = []; outside(page, sent);
+    await loadCode(page, codeFor(FOUND.slice(0, FOUND.length - NEAR)));
+    await page.waitForSelector('#tree-explorer .te-badge--here', { state: 'attached' });
+    const hu = await hereUnit(page);
+    const v = await openRegion(page, hu, true);
+    ok(L.tag + ': Enter on the "You are here" region opens it at its next-on-the-path skill, focused, in the window, the one Tab stop', v.unit === hu && v.next && v.inWindow && v.tabStops.length === 1 && v.tabStops[0] === v.focus, JSON.stringify(v));
+    ok(L.tag + ': with a mouse and keyboard the help keeps the arrow keys and Tab', v.helpKind === 'keys' && v.help.includes(W['tx-climb-help']) && !v.help.includes(W['tx-climb-help-touch']), v.help);
+    await page.keyboard.press(v.index > 0 ? 'ArrowUp' : 'ArrowDown');
+    const w = await region(page);
+    ok(L.tag + ': an arrow key moves on from "You are here"', !!w.focus && w.focus !== v.focus && w.unit === hu, JSON.stringify(w));
+    // a region with no "You are here" still opens at the bottom of its climb, as before
+    const other = ['linear-equations', 'expressions', 'quadratics'].find((u) => u !== hu && u !== 'foundations');
+    const o = await openRegion(page, other, true);
+    ok(L.tag + ': a region without "You are here" opens at the bottom of its climb, as before', o.focus === o.bottom, JSON.stringify(o));
+    ok(L.tag + ': nothing stored or sent', await stored(page) && sent.length === 0, sent.join(' | '));
+    ok(L.tag + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 let browser;
 (async () => {
   browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
@@ -15077,6 +15187,8 @@ let browser;
   if (process.env.E2E_ONLY === 'feel-4-5') { await feelQuietHeaderChecks(browser); await finish(); return; }
   // E2E_ONLY=feel-4-9: the skill tree tab with the map first and the extras folded (review 4.9)
   if (process.env.E2E_ONLY === 'feel-4-9') { await feel49Checks(browser); await finish(); return; }
+  // E2E_ONLY=feel-4-11 runs the December 2026 feel review's 4.11 checks alone (the region view for phones)
+  if (process.env.E2E_ONLY === 'feel-4-11') { await feel411Checks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {

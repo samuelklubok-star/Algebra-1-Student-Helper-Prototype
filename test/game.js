@@ -174,6 +174,11 @@ B = GM.bosses(cat, unitOf, exprDone, m0);
 ok(B.find((b) => b.branch === 'expressions').status === 'ready' && B.filter((b) => b.status === 'ready').length === 1, 'a branch with every skill done: its boss is ready');
 B = GM.bosses(cat, unitOf, exprDone, Object.assign({}, m0, { abilities: ['launch-expressions'] }));
 ok(B.find((b) => b.branch === 'expressions').status === 'launched', 'after the launch: launched');
+// the feel review, 4.11: a region's climb shows a locked mission only once game.missionNear skills or fewer are left
+// (src/app.js treeMarkers' `near`): a small positive whole number, below every mission branch's skill count, so no
+// branch shows "Finish every skill" at the start
+ok(Number.isInteger(CFG.game.missionNear) && CFG.game.missionNear >= 1 && GM.bosses(cat, unitOf, () => false, m0).every((b) => b.left.length > CFG.game.missionNear),
+  'game.missionNear is a positive whole number smaller than every mission branch, so a fresh region hides its locked mission');
 const Q = GM.quest(DAY, p0, 'found-distribute');
 ok(Q.skill === p0[0] && Q.refresh === 'found-distribute' && Q.need === CFG.game.quest.problems && !Q.done, 'the quest: the next skill on the path and the least fresh done skill');
 
