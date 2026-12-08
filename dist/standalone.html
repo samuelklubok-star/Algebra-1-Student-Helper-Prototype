@@ -2190,6 +2190,8 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-student .te-st-open .te-skill__icon, .te-student .te-st-working .te-skill__icon { color: var(--pen); }
 .te-student .te-st-done .te-skill__icon, .te-student .te-st-refresh .te-skill__icon { color: var(--ok); }
 .te-skill__progress { font-size: .8rem; font-weight: 700; }
+/* what a "3 of 3" card still needs (review of December 2026, proposal 1.1): plain words under the count */
+.te-skill__left { display: block; font-size: .78rem; }
 .te-dots { letter-spacing: .1em; color: var(--rc); }
 /* the student's dots are drawn: a ring for each problem to go, filled for each one done on her own (the words beside them say it) */
 .te-student .te-dots { display: inline-flex; align-items: center; gap: .2em; letter-spacing: 0; vertical-align: -.05em; }
@@ -14977,6 +14979,7 @@ StepCheckBoot.add("strings.js", (function () {
     'tree-note-open': 'Ready to practice.', 'tree-note-working': 'You’re working on this one. Every try helps.',
     'tree-note-done': 'This skill stays done.', 'tree-note-refresh': 'Solve one problem with no hints to keep it fresh.',
     'tree-note-locked': 'It opens when these skills are done:',
+    'tree-note-locked-started': 'You’ve started this one, and your work on it is kept. It opens when these skills are done:',
     'tree-note-soon': 'Practice for this skill is coming soon. It doesn’t block the skills after it.',
     'tree-unlocked-note': 'Your teacher opened this skill for today.',
     'tree-progress': '{n} of {need} solved on your own · {m} solved a new way · {k} solved later in this visit',
@@ -15227,6 +15230,7 @@ StepCheckBoot.add("strings.js", (function () {
     'tx-lit-clear': 'Clear the highlight',
     'tx-role-selected': 'Picked', 'tx-role-need': 'Needed first', 'tx-role-opens': 'Opens up', 'tx-role-step': 'Step {n}', 'tx-role-goal': 'Goal',
     'tx-own': '{n} of {need} on your own',
+    'tx-left-explain': 'explain one step', 'tx-left-varied': 'one solved a new way', 'tx-left-spaced': 'one more later in this visit', 'tx-left-aria': 'Still to do: {list}.',
     'tx-needs': 'Needs:', 'tx-chips-aria': 'Needs from other regions', 'tx-chip-aria': 'Needs {skill}, in {region}. Go there.',
     'tx-regions': 'Regions', 'tx-back-map': 'World map', 'tx-prev': 'Before: {name}', 'tx-next': 'Next: {name}',
     'tx-climb': '{n} skills, climbing from the bottom up.', 'tx-climb-one': '{n} skill, climbing from the bottom up.',
@@ -16267,6 +16271,7 @@ StepCheckBoot.add("strings.js", (function () {
     'tree-note-open': 'Lista para practicar.', 'tree-note-working': 'Estás trabajando en esta. Cada intento ayuda.',
     'tree-note-done': 'Esta habilidad queda hecha.', 'tree-note-refresh': 'Resuelve un problema sin pistas para mantenerla fresca.',
     'tree-note-locked': 'Se abre cuando termines estas habilidades:',
+    'tree-note-locked-started': 'Ya empezaste esta habilidad, y tu trabajo en ella no se pierde. Se abre cuando termines estas habilidades:',
     'tree-note-soon': 'La práctica de esta habilidad llega pronto. No bloquea las habilidades que siguen.',
     'tree-unlocked-note': 'Tu maestro abrió esta habilidad por hoy.',
     'tree-progress': '{n} de {need} resueltos por tu cuenta · {m} resueltos de otra manera · {k} resueltos más tarde en esta visita',
@@ -16517,6 +16522,7 @@ StepCheckBoot.add("strings.js", (function () {
     'tx-lit-clear': 'Quitar el resaltado',
     'tx-role-selected': 'Elegida', 'tx-role-need': 'Se necesita antes', 'tx-role-opens': 'Abre', 'tx-role-step': 'Paso {n}', 'tx-role-goal': 'Meta',
     'tx-own': '{n} de {need} por tu cuenta',
+    'tx-left-explain': 'explica un paso', 'tx-left-varied': 'uno resuelto de otra manera', 'tx-left-spaced': 'uno más, más tarde en esta visita', 'tx-left-aria': 'Falta: {list}.',
     'tx-needs': 'Necesita:', 'tx-chips-aria': 'Lo que necesita de otras regiones', 'tx-chip-aria': 'Necesita {skill}, en {region}. Ve allí.',
     'tx-regions': 'Regiones', 'tx-back-map': 'Mapa del mundo', 'tx-prev': 'Antes: {name}', 'tx-next': 'Siguiente: {name}',
     'tx-climb': '{n} habilidades, subiendo desde abajo.', 'tx-climb-one': '{n} habilidad, subiendo desde abajo.',
@@ -20132,6 +20138,17 @@ StepCheckBoot.add("tree-explorer.js", (function () {
     if (fns.start && M.skills[fns.start]) here = fns.start;
     return { status: status, view: view, next: next, here: here || next, hereUnit: (here || next) ? M.skills[here || next].unit : null, counts: counts };
   }
+  function leftToDo(v) {
+    var out = [];
+    if (!v || !(v.clean >= v.need) || v.status === 'done' || v.status === 'refresh') return out;
+    if (v.needExplanation && !v.explained) out.push('explain');
+    if ((v.varied || 0) < (v.needVaried || 0)) out.push('varied');
+    if ((v.spaced || 0) < (v.needSpaced || 0)) out.push('spaced');
+    return out;
+  }
+  function startedOn(v) {
+    return !!(v && (v.clean > 0 || v.attempts > 0 || v.helped > 0 || v.flagged > 0 || v.explained));
+  }
   function studentRegion(M, S, unit, showSoon) {
     var R = M.regions[unit], hidden = 0, rows = [];
     if (!R) return null;
@@ -20189,7 +20206,7 @@ StepCheckBoot.add("tree-explorer.js", (function () {
   }
 
   var API = { model: model, ancestors: ancestors, descendants: descendants, route: route, light: light, filter: filter, search: search, searchProblems: searchProblems,
-    miniMap: miniMap, studentStates: studentStates, realStates: realStates, studentRegion: studentRegion, pageData: pageData, notesText: notesText, parseHash: parseHash,
+    miniMap: miniMap, studentStates: studentStates, realStates: realStates, leftToDo: leftToDo, startedOn: startedOn, studentRegion: studentRegion, pageData: pageData, notesText: notesText, parseHash: parseHash,
     practiceWords: practiceWords, config: CONFIG };
   function mount(doc, data, opts) {
     opts = opts || {};
@@ -20549,11 +20566,17 @@ StepCheckBoot.add("tree-explorer.js", (function () {
       var node = h('div', { 'class': cls, 'data-id': id, style: regionStyle(k.unit) });
       var bits = [h('span', { 'class': 'te-skill__name tree-node__name' }, [skillName(id)]), h('span', { 'class': 'te-skill__status tree-node__status' }, [student && sb.svg ? lineIcon(sb.svg, sb.icon, 'te-skill__icon') : h('span', { 'class': 'te-skill__icon', 'aria-hidden': 'true', text: sb.icon }), ' ' + sb.words])];
       var label = nameOf(id) + '. ' + sb.words + '.';
-      if (S && sb.code === 'working') {
+      if (S && (sb.code === 'working' || student && sb.code === 'open' && leftToDo(S.view[id]).length)) {
         var v = S.view[id], dots = h('span', { 'class': 'te-dots', 'aria-hidden': 'true' }), mine = student ? W('tx-own', { n: Math.min(v.clean, v.need), need: v.need }) : v.clean + ' of ' + v.need + ' on your own';
         for (var d = 0; d < v.need; d++) dots.appendChild(h('span', { 'class': (student ? 'te-dot' : '') + (d < v.clean ? (student ? ' ' : '') + 'is-on' : ''), text: student ? null : d < v.clean ? '●' : '○' }));
         bits.push(h('span', { 'class': 'te-skill__progress' }, [dots, ' ' + mine]));
         label += ' ' + mine + '.';
+        var left = student ? leftToDo(v) : [];
+        if (left.length) {
+          var leftWords = left.map(function (k) { return W('tx-left-' + k); });
+          bits.push(h('span', { 'class': 'te-skill__left', 'data-left': left.join(' ') }, [leftWords.map(function (w) { return '+ ' + w; }).join(' · ')]));
+          label += ' ' + W('tx-left-aria', { list: leftWords.join(', ') });
+        }
       }
       if (isNext) { var nx = student ? W('hud-next').replace(/[:：]\s*$/, '') : 'Recommended next'; bits.push(student ? h('span', { 'class': 'te-tag te-tag--next' }, [lineIcon('star', '★'), nx]) : h('span', { 'class': 'te-tag te-tag--next', text: '★ ' + nx })); label += ' ' + nx + '.'; }
       if (!S && k.engine === 'partial') bits.push(h('span', { 'class': 'te-tag te-tag--quiet', text: 'engine: partial' }));
@@ -40076,7 +40099,8 @@ StepCheckBoot.add("app.js", (function () {
     el.appendChild(h('p', { class: 'tree-details__branch', text: branchName(n.unit) + (n.bonus ? ' · ' + t('tree-bonus-note') : '') }));
     if (v) {
       var stBox = h('div', { class: 'tree-status tree-status--' + v.status },
-        h('p', { class: 'tree-status__title' }, h('strong', { text: t(ST_ICON[v.status]) + '. ' }), t('tree-note-' + v.status)));
+        h('p', { class: 'tree-status__title' }, h('strong', { text: t(ST_ICON[v.status]) + '. ' }),
+          t(v.status === 'locked' && !v.unlocked && TE.startedOn && TE.startedOn(v) ? 'tree-note-locked-started' : 'tree-note-' + v.status)));
       if (v.unlocked && v.status !== 'done' && v.status !== 'refresh') stBox.appendChild(h('p', { text: t(v.unlockedBy === 'check' ? 'tree-unlocked-check' : 'tree-unlocked-note') }));
       if (v.status === 'open' || v.status === 'working' || v.status === 'locked' && v.unlocked) {
         if (v.interpret) { stBox.appendChild(h('p', { class: 'tree-status__progress', 'data-interpret': 'true', text: t('tree-in-count', { n: Math.min(v.clean, v.need), need: v.need }) })); stBox.appendChild(h('p', { class: 'tree-status__note', text: t('tree-in-rule') })); }
