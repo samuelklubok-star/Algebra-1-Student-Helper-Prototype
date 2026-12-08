@@ -12120,6 +12120,81 @@ async function lookDisplayChecks(browser) {
   }
 }
 
+// The review of December 2026, proposal 1.1 (E2E_ONLY=feel-1-1): a locked skill the student has worked on says the work
+// is kept and what opens it; a card whose count on your own is met but whose skill is not done names what is left
+// ("+ explain one step" …), in words and in its label. Words only: the statuses and the done rule are as before.
+// Keyboard only, Spanish at 320 px, dark and forced colors, nothing stored or sent.
+async function feel11Checks(browser) {
+  const STR = require('../src/strings.js'), PDATA = require('../src/problems.js');
+  const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); };
+  const watch = (page) => { const sent = []; page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u.slice(0, 80)); }); return sent; };
+  const shown = async (page, skill) => { const t = (await text(page, '#problem-line')).trim(); return PDATA.problems.find((q) => (q.skills || [])[0] === skill && ((q.story && t.includes(q.story)) || (q.storyEs && t.includes(q.storyEs)) || (q.text && t.includes(q.text.replace(/^\S+\s*/, ''))))); };
+  const LOCKED_MAIN = PDATA.problems.find((q) => q.id === 'lin-4').skills[0];   // lin-fractions-decimals: locked on a new visit
+  const UNTOUCHED = 'lin-distribute';
+  const SKILL = 'found-integer-add-sub';   // open on a new visit
+  for (const L of [
+    { tag: 'feel 1.1 (en, 1280, keyboard)', lang: 'en', opts: {} },
+    { tag: 'feel 1.1 (es, 320)', lang: 'es', opts: { query: '?lang=es', viewport: { width: 320, height: 720 } } },
+    { tag: 'feel 1.1 (en, 390, dark)', lang: 'en', opts: { viewport: { width: 390, height: 800 }, dark: true } },
+    { tag: 'feel 1.1 (en, forced colors)', lang: 'en', opts: { forced: true } },
+  ]) {
+    const W = STR[L.lang];
+    const { page, ctx, errors } = await newPage(browser, L.opts);
+    const sent = watch(page);
+    // a problem of a locked skill, solved on the Practice tab: the skill stays locked, its drawer says the work is kept
+    await page.click('#tab-linear');
+    await page.click('.problem-btn[data-id="lin-4"]');
+    await typeLines(page, PDATA.problems.find((q) => q.id === 'lin-4').solution);
+    await treeOpen(page, LOCKED_MAIN);
+    const det = await text(page, '#tree-details');
+    ok(L.tag + ': a locked skill with work says the work is kept and what opens it, and is still locked',
+      det.includes(W['tree-st-locked'] + '.') && det.includes(W['tree-note-locked-started']) &&
+      (await page.$$('#tree-details .tree-status .tree-go')).length > 0 && !(await page.$('#tree-details .tree-practice')) &&
+      (await page.$eval('#tree-explorer .tree-node[data-id="' + LOCKED_MAIN + '"]', (b) => b.dataset.status)) === 'locked', det.slice(0, 300));
+    await treeOpen(page, UNTOUCHED);
+    const det2 = await text(page, '#tree-details');
+    ok(L.tag + ': a locked skill with no work keeps the old words', det2.includes(W['tree-note-locked']) && !det2.includes(W['tree-note-locked-started']), det2.slice(0, 200));
+    // three clean solves of an open skill: "3 of 3" and what is left, on the card and in its label; not done
+    for (let i = 0; i < 3; i++) {
+      await treeOpen(page, SKILL);
+      if (i === 0 && L.tag.includes('keyboard')) { await page.focus('#tree-details .tree-practice'); await page.keyboard.press('Enter'); }
+      else await page.click('#tree-details .tree-practice');
+      await page.waitForFunction(() => !document.getElementById('view-practice').hidden);
+      const p = await shown(page, SKILL);
+      if (!p) { ok(L.tag + ': the practiced problem is found', false, await text(page, '#problem-line')); break; }
+      await solveOnPage(page, p, L.lang);
+      await page.waitForSelector('#tree-strip');
+    }
+    await page.click('#view-tab-tree');
+    await treeShow(page, SKILL);
+    const card = await page.$eval('#tree-explorer .tree-node[data-id="' + SKILL + '"]', (b) => {
+      const left = b.querySelector('.te-skill__left'), r = left && left.getBoundingClientRect();
+      return { status: b.dataset.status, label: b.getAttribute('aria-label'), text: b.textContent, left: left ? left.textContent : null, keys: left ? left.dataset.left : null, w: r ? r.width : 0, fits: r ? r.right <= document.documentElement.clientWidth + 1 : false };
+    });
+    const keys = (card.keys || '').split(' ').filter(Boolean), words = keys.map((k) => W['tx-left-' + k]);
+    ok(L.tag + ': the card says 3 of 3 and what is left, starting with explaining one step; the status is unchanged (open, not done)',
+      card.status === 'open' && card.text.includes(W['tx-own'].replace('{n}', '3').replace('{need}', '3')) && keys[0] === 'explain' &&
+      card.left === words.map((w) => '+ ' + w).join(' · ') && card.w > 0 && card.fits, JSON.stringify(card));
+    ok(L.tag + ': the card\'s label says the same in words', card.label.includes(W['tx-left-aria'].replace('{list}', words.join(', '))), card.label);
+    // the drawer still has its own notes (unchanged), and naming what is left on the card leaks no answer: words only
+    await treeOpen(page, SKILL);
+    ok(L.tag + ': the drawer keeps its "explain one step" note and its button', (await text(page, '#tree-details')).includes(W['tree-explained-no']) && !!(await page.$('#tree-details .tree-practice')));
+    if (L.tag.includes('keyboard')) {
+      // by keyboard: the card takes focus and Enter opens its drawer, focus on the title
+      await treeShow(page, LOCKED_MAIN);
+      await page.focus('#tree-explorer .tree-node[data-id="' + LOCKED_MAIN + '"]');
+      await page.keyboard.press('Enter');
+      await page.waitForFunction((x) => document.getElementById('tree-explorer').getAttribute('data-shown') === '#skill-' + x, LOCKED_MAIN);
+      ok(L.tag + ': by keyboard, Enter on the locked card opens its drawer with the note, focus on its title',
+        (await text(page, '#tree-details')).includes(W['tree-note-locked-started']) && await page.evaluate(() => document.activeElement && document.activeElement.id === 'te-panel-title'));
+    }
+    ok(L.tag + ': no page scroll sideways', await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
+    ok(L.tag + ': nothing stored or sent', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '') && sent.length === 0, sent.join(' | '));
+    ok(L.tag + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 let browser;
 (async () => {
   browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
@@ -12173,6 +12248,7 @@ let browser;
   if (process.env.E2E_ONLY === 'fixes-students') { await fixes2026Students(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'fixes-content') { await fixes2026Content(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'fixes-code') { await fixes2026Code(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'feel-1-1') { await feel11Checks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -18417,6 +18493,9 @@ let browser;
 
   // ------------------------------------------------ the friendly look: the Display panel (accent, theme, text size, sound)
   await lookDisplayChecks(browser);
+
+  // ------------------------------------------------ the review of December 2026, proposal 1.1: kind words on the tree
+  await feel11Checks(browser);
 
   // ------------------------------------------------ screen readers: the ARIA snapshots of 8 key flows (test/aria/)
   await ariaChecks(browser);

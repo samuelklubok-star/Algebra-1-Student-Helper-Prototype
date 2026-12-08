@@ -88,6 +88,8 @@
     'tree-note-open': 'Ready to practice.', 'tree-note-working': 'You’re working on this one. Every try helps.',
     'tree-note-done': 'This skill stays done.', 'tree-note-refresh': 'Solve one problem with no hints to keep it fresh.',
     'tree-note-locked': 'It opens when these skills are done:',
+    // a locked skill the student has worked on (review of December 2026, proposal 1.1): the work is kept, and what opens it
+    'tree-note-locked-started': 'You’ve started this one, and your work on it is kept. It opens when these skills are done:',
     'tree-note-soon': 'Practice for this skill is coming soon. It doesn’t block the skills after it.',
     'tree-unlocked-note': 'Your teacher opened this skill for today.',
     // mastery within a visit (Algebra 1 plan, Part 2, item 4a): the node panel's progress line, the two notes when the
@@ -350,6 +352,8 @@
     'tx-lit-clear': 'Clear the highlight',
     'tx-role-selected': 'Picked', 'tx-role-need': 'Needed first', 'tx-role-opens': 'Opens up', 'tx-role-step': 'Step {n}', 'tx-role-goal': 'Goal',
     'tx-own': '{n} of {need} on your own',
+    // a card whose count is met but whose skill is not done names what is left (proposal 1.1)
+    'tx-left-explain': 'explain one step', 'tx-left-varied': 'one solved a new way', 'tx-left-spaced': 'one more later in this visit', 'tx-left-aria': 'Still to do: {list}.',
     'tx-needs': 'Needs:', 'tx-chips-aria': 'Needs from other regions', 'tx-chip-aria': 'Needs {skill}, in {region}. Go there.',
     'tx-regions': 'Regions', 'tx-back-map': 'World map', 'tx-prev': 'Before: {name}', 'tx-next': 'Next: {name}',
     'tx-climb': '{n} skills, climbing from the bottom up.', 'tx-climb-one': '{n} skill, climbing from the bottom up.',
@@ -1470,6 +1474,7 @@
     'tree-note-open': 'Lista para practicar.', 'tree-note-working': 'Estás trabajando en esta. Cada intento ayuda.',
     'tree-note-done': 'Esta habilidad queda hecha.', 'tree-note-refresh': 'Resuelve un problema sin pistas para mantenerla fresca.',
     'tree-note-locked': 'Se abre cuando termines estas habilidades:',
+    'tree-note-locked-started': 'Ya empezaste esta habilidad, y tu trabajo en ella no se pierde. Se abre cuando termines estas habilidades:',
     'tree-note-soon': 'La práctica de esta habilidad llega pronto. No bloquea las habilidades que siguen.',
     'tree-unlocked-note': 'Tu maestro abrió esta habilidad por hoy.',
     'tree-progress': '{n} de {need} resueltos por tu cuenta · {m} resueltos de otra manera · {k} resueltos más tarde en esta visita',
@@ -1721,6 +1726,7 @@
     'tx-lit-clear': 'Quitar el resaltado',
     'tx-role-selected': 'Elegida', 'tx-role-need': 'Se necesita antes', 'tx-role-opens': 'Abre', 'tx-role-step': 'Paso {n}', 'tx-role-goal': 'Meta',
     'tx-own': '{n} de {need} por tu cuenta',
+    'tx-left-explain': 'explica un paso', 'tx-left-varied': 'uno resuelto de otra manera', 'tx-left-spaced': 'uno más, más tarde en esta visita', 'tx-left-aria': 'Falta: {list}.',
     'tx-needs': 'Necesita:', 'tx-chips-aria': 'Lo que necesita de otras regiones', 'tx-chip-aria': 'Necesita {skill}, en {region}. Ve allí.',
     'tx-regions': 'Regiones', 'tx-back-map': 'Mapa del mundo', 'tx-prev': 'Antes: {name}', 'tx-next': 'Siguiente: {name}',
     'tx-climb': '{n} habilidades, subiendo desde abajo.', 'tx-climb-one': '{n} habilidad, subiendo desde abajo.',

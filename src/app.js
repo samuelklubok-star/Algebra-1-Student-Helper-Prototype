@@ -10140,7 +10140,9 @@
     if (v) {
       // where the skill stands, in words as well as the box's look
       var stBox = h('div', { class: 'tree-status tree-status--' + v.status },
-        h('p', { class: 'tree-status__title' }, h('strong', { text: t(ST_ICON[v.status]) + '. ' }), t('tree-note-' + v.status)));
+        h('p', { class: 'tree-status__title' }, h('strong', { text: t(ST_ICON[v.status]) + '. ' }),
+          // a locked skill the student has worked on says the work is kept (review of December 2026, proposal 1.1)
+          t(v.status === 'locked' && !v.unlocked && TE.startedOn && TE.startedOn(v) ? 'tree-note-locked-started' : 'tree-note-' + v.status)));
       if (v.unlocked && v.status !== 'done' && v.status !== 'refresh') stBox.appendChild(h('p', { text: t(v.unlockedBy === 'check' ? 'tree-unlocked-check' : 'tree-unlocked-note') }));
       if (v.status === 'open' || v.status === 'working' || v.status === 'locked' && v.unlocked) {
         // the owner's progress line (item 4a): on your own, mixed (varied), later in this visit (spaced); a note when the

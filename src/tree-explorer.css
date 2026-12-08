@@ -231,6 +231,8 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-student .te-st-open .te-skill__icon, .te-student .te-st-working .te-skill__icon { color: var(--pen); }
 .te-student .te-st-done .te-skill__icon, .te-student .te-st-refresh .te-skill__icon { color: var(--ok); }
 .te-skill__progress { font-size: .8rem; font-weight: 700; }
+/* what a "3 of 3" card still needs (review of December 2026, proposal 1.1): plain words under the count */
+.te-skill__left { display: block; font-size: .78rem; }
 .te-dots { letter-spacing: .1em; color: var(--rc); }
 /* the student's dots are drawn: a ring for each problem to go, filled for each one done on her own (the words beside them say it) */
 .te-student .te-dots { display: inline-flex; align-items: center; gap: .2em; letter-spacing: 0; vertical-align: -.05em; }

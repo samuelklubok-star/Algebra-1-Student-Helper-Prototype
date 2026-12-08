@@ -593,6 +593,24 @@
     if (fns.start && M.skills[fns.start]) here = fns.start;
     return { status: status, view: view, next: next, here: here || next, hereUnit: (here || next) ? M.skills[here || next].unit : null, counts: counts };
   }
+  // What a skill's progress record still needs once its count on your own is met (the review of December 2026,
+  // proposal 1.1): a "3 of 3" card names what is left, so it never reads as finished, or as work that didn't count.
+  // From src/progress.js view(): 'explain' (one step explained), 'varied' (a solve a new way), 'spaced' (a solve later in
+  // this visit), in that order; [] while the count is short or nothing else is missing. Ids only; the done rule is
+  // progress.js's and does not change here.
+  function leftToDo(v) {
+    var out = [];
+    if (!v || !(v.clean >= v.need) || v.status === 'done' || v.status === 'refresh') return out;
+    if (v.needExplanation && !v.explained) out.push('explain');
+    if ((v.varied || 0) < (v.needVaried || 0)) out.push('varied');
+    if ((v.spaced || 0) < (v.needSpaced || 0)) out.push('spaced');
+    return out;
+  }
+  // Whether the student has worked on a skill this visit (a check, a solve, help, a flagged line or a step explained):
+  // a locked skill with work says the work is kept (proposal 1.1). From src/progress.js view().
+  function startedOn(v) {
+    return !!(v && (v.clean > 0 || v.attempts > 0 || v.helped > 0 || v.flagged > 0 || v.explained));
+  }
   // A region as a student sees it: its rows bottom up with the coming-soon skills left out unless the switch is on, and
   // how many were left out. A coming-soon skill never blocks the skills after it (src/progress.js), so hiding it hides
   // nothing a student needs.
@@ -660,7 +678,7 @@
   }
 
   var API = { model: model, ancestors: ancestors, descendants: descendants, route: route, light: light, filter: filter, search: search, searchProblems: searchProblems,
-    miniMap: miniMap, studentStates: studentStates, realStates: realStates, studentRegion: studentRegion, pageData: pageData, notesText: notesText, parseHash: parseHash,
+    miniMap: miniMap, studentStates: studentStates, realStates: realStates, leftToDo: leftToDo, startedOn: startedOn, studentRegion: studentRegion, pageData: pageData, notesText: notesText, parseHash: parseHash,
     practiceWords: practiceWords, config: CONFIG };
   // ------------------------------------------------------------------ the page (the only DOM code)
   // mount(doc, data, opts): builds the explorer into #te-root. opts.config merges into src/tree-explorer-config.js.
@@ -1062,12 +1080,21 @@
       var node = h('div', { 'class': cls, 'data-id': id, style: regionStyle(k.unit) });
       var bits = [h('span', { 'class': 'te-skill__name tree-node__name' }, [skillName(id)]), h('span', { 'class': 'te-skill__status tree-node__status' }, [student && sb.svg ? lineIcon(sb.svg, sb.icon, 'te-skill__icon') : h('span', { 'class': 'te-skill__icon', 'aria-hidden': 'true', text: sb.icon }), ' ' + sb.words])];
       var label = nameOf(id) + '. ' + sb.words + '.';
-      if (S && sb.code === 'working') {
+      // the count on a working card; on the student's page also on an open card whose count is met but which is not
+      // done yet (no flag or help made it "working"), so its "+ …" line below has its count (proposal 1.1)
+      if (S && (sb.code === 'working' || student && sb.code === 'open' && leftToDo(S.view[id]).length)) {
         var v = S.view[id], dots = h('span', { 'class': 'te-dots', 'aria-hidden': 'true' }), mine = student ? W('tx-own', { n: Math.min(v.clean, v.need), need: v.need }) : v.clean + ' of ' + v.need + ' on your own';
         // the student's dots are drawn (filled for each one done on her own, a ring for each to go); the audit page keeps ● ○
         for (var d = 0; d < v.need; d++) dots.appendChild(h('span', { 'class': (student ? 'te-dot' : '') + (d < v.clean ? (student ? ' ' : '') + 'is-on' : ''), text: student ? null : d < v.clean ? '●' : '○' }));
         bits.push(h('span', { 'class': 'te-skill__progress' }, [dots, ' ' + mine]));
         label += ' ' + mine + '.';
+        // the count is met but the skill is not done: name what is left (proposal 1.1), so "3 of 3" never reads as finished
+        var left = student ? leftToDo(v) : [];
+        if (left.length) {
+          var leftWords = left.map(function (k) { return W('tx-left-' + k); });
+          bits.push(h('span', { 'class': 'te-skill__left', 'data-left': left.join(' ') }, [leftWords.map(function (w) { return '+ ' + w; }).join(' · ')]));
+          label += ' ' + W('tx-left-aria', { list: leftWords.join(', ') });
+        }
       }
       if (isNext) { var nx = student ? W('hud-next').replace(/[:：]\s*$/, '') : 'Recommended next'; bits.push(student ? h('span', { 'class': 'te-tag te-tag--next' }, [lineIcon('star', '★'), nx]) : h('span', { 'class': 'te-tag te-tag--next', text: '★ ' + nx })); label += ' ' + nx + '.'; }
       if (!S && k.engine === 'partial') bits.push(h('span', { 'class': 'te-tag te-tag--quiet', text: 'engine: partial' }));

@@ -343,6 +343,50 @@ const byId = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
   ['tx-tier-0', 'tx-tier-1', 'tx-tier-2', 'tx-tier-3'].concat(['open', 'working', 'done', 'refresh', 'locked', 'soon'].map((x) => 'tree-st-' + x)).forEach((k) => ok(STR.en[k] && STR.es[k], 'student: ' + k + ' in both languages'));
 }
 
+// ---------------------------------------------------------------- what a "3 of 3" card still needs, and a locked skill
+// with work (the review of December 2026, proposal 1.1): words only, from the real progress rules; the done rule is
+// src/progress.js's and never moves here
+{
+  const STR = require('../src/strings.js');
+  const cat = PG.catalog(SKILLS, D.problems, D.typedSkillIds), day = CFG.examples.day;
+  let st = PG.init();
+  const go = (ev) => { const r = PG.step(cat, st, ev); st = r.state || r; };
+  const id = cat.ids.find((i) => PG.status(cat, st, i, day) === 'open');
+  const keys = cat.byId[id].problems.slice(0, 3);
+  ok(TE.leftToDo(PG.view(cat, st, id, day)).length === 0 && !TE.startedOn(PG.view(cat, st, id, day)), '1.1: an untouched skill has nothing listed and is not started');
+  go({ type: 'attempt', key: keys[0], skills: [id] });
+  ok(TE.startedOn(PG.view(cat, st, id, day)) && TE.leftToDo(PG.view(cat, st, id, day)).length === 0, '1.1: one check starts a skill; nothing is listed while the count is short');
+  keys.forEach((k) => { go({ type: 'attempt', key: k, skills: [id] }); go({ type: 'solved', key: k, skills: [id], help: [], today: day }); });
+  const v = PG.view(cat, st, id, day), left = TE.leftToDo(v);
+  ok(v.clean >= v.need && v.status !== 'done', '1.1: ' + id + ' is ' + v.clean + ' of ' + v.need + ' and not done');
+  ok(left.join() === ['explain', v.varied < v.needVaried ? 'varied' : null, v.spaced < v.needSpaced ? 'spaced' : null].filter(Boolean).join(), '1.1: what is left follows the view (' + left.join() + ')');
+  go({ type: 'explained', skills: [id], words: 3, today: day });
+  const v2 = PG.view(cat, st, id, day);
+  ok(v2.explained && TE.leftToDo(v2).indexOf('explain') < 0, '1.1: a step explained leaves the list');
+  // hand-made views: every condition alone, a done skill lists nothing, a meaning question has no explanation to ask for
+  const base = { status: 'working', clean: 3, need: 3, needExplanation: true, explained: true, varied: 1, needVaried: 1, spaced: 1, needSpaced: 1 };
+  ok(TE.leftToDo(base).length === 0, '1.1: all met, nothing listed');
+  ok(TE.leftToDo(Object.assign({}, base, { explained: false })).join() === 'explain', '1.1: explain alone');
+  ok(TE.leftToDo(Object.assign({}, base, { varied: 0 })).join() === 'varied', '1.1: varied alone');
+  ok(TE.leftToDo(Object.assign({}, base, { spaced: 0 })).join() === 'spaced', '1.1: spaced alone');
+  ok(TE.leftToDo(Object.assign({}, base, { clean: 2, explained: false })).length === 0, '1.1: nothing listed while the count is short');
+  ok(TE.leftToDo(Object.assign({}, base, { status: 'done', explained: false })).length === 0 && TE.leftToDo(Object.assign({}, base, { status: 'refresh', varied: 0 })).length === 0, '1.1: a done skill lists nothing');
+  ok(TE.leftToDo(Object.assign({}, base, { needExplanation: false, explained: false })).length === 0, '1.1: a skill with no explanation in its rule never asks for one');
+  ok(TE.leftToDo(null).length === 0 && !TE.startedOn(null), '1.1: no view, nothing');
+  // a locked skill with work: help, a flag, a solve or an explanation each count as started
+  ['clean', 'attempts', 'helped', 'flagged'].forEach((f) => ok(TE.startedOn({ [f]: 1 }), '1.1: started by ' + f));
+  ok(TE.startedOn({ explained: true }) && !TE.startedOn({ clean: 0, attempts: 0, helped: 0, flagged: 0, explained: false }), '1.1: started by an explanation; zeroes are not started');
+  // the words, both languages: short, kind, and never a number, an answer or "wrong"
+  ['tx-left-explain', 'tx-left-varied', 'tx-left-spaced', 'tx-left-aria', 'tree-note-locked-started'].forEach((k) => {
+    ['en', 'es'].forEach((lang) => {
+      const s = STR[lang][k];
+      ok(typeof s === 'string' && s.length > 0 && !/wrong|incorrect|failed/i.test(s), '1.1: ' + k + ' in ' + lang);
+    });
+  });
+  ok(STR.en['tx-left-aria'].indexOf('{list}') >= 0 && STR.es['tx-left-aria'].indexOf('{list}') >= 0, '1.1: the screen-reader line carries the list');
+  ok(/kept/.test(STR.en['tree-note-locked-started']) && !/saved|stored/i.test(STR.en['tree-note-locked-started']), '1.1: the locked note says the work is kept for the visit, never "saved" (nothing is stored)');
+}
+
 // ---------------------------------------------------------------- nothing stored or sent; plain ES5; the doc is up to date
 {
   ['src/tree-explorer.js', 'src/tree-explorer-config.js'].forEach((f) => {
