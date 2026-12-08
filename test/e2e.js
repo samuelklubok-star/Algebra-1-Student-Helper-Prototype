@@ -13894,6 +13894,23 @@ async function feel42Checks(browser) {
     ok('feel 4.2 (' + R.name + '): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
     await ctx.close();
   }
+  // a classification whose reason is still to pick: "Next problem" waits under the reason box and takes no focus
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await customProblem(page, 'Is √81 rational or irrational?');
+    await page.fill('#line-0', 'rational');
+    await page.click('#btn-check');
+    await page.waitForSelector('input[name="cl-why"]');
+    const where = () => page.evaluate(() => {
+      const nb = document.getElementById('next-win'), why = document.querySelector('#feedback-body .cl-why'), ok = document.querySelector('#feedback-body .verdict');
+      return { next: !!nb, afterWhy: !!nb && !!why && !!(why.compareDocumentPosition(nb.parentNode) & Node.DOCUMENT_POSITION_FOLLOWING), underWin: !!nb && !!ok && ok.nextElementSibling === nb.parentNode,
+        active: document.activeElement ? document.activeElement.id : null };
+    });
+    let w = await where();
+    ok('feel 4.2: a classification with its reason still to pick: "Next problem" waits under the reason box and does not take the focus', w.next && w.afterWhy && !w.underWin && w.active !== 'next-win', JSON.stringify(w));
+    ok('feel 4.2: no page errors on the classification', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 let browser;
@@ -13948,8 +13965,9 @@ let browser;
   if (process.env.E2E_ONLY === 'aria') { await ariaChecks(browser); await finish(); return; }
   // E2E_ONLY=both runs the checks of "Today's session" and "Regents practice" side by side alone
   if (process.env.E2E_ONLY === 'both') { await sessionRegentsChecks(browser); await finish(); return; }
-  // E2E_ONLY=fixes runs the checks of the November 2026 review's fixes alone (docs/review-2026-11.md)
+  // E2E_ONLY=feel-4-2 runs the checks of the December 2026 feel review's item 4.2 alone (one "Next problem" after a solve)
   if (process.env.E2E_ONLY === 'feel-4-2') { await feel42Checks(browser); await finish(); return; }
+  // E2E_ONLY=fixes runs the checks of the November 2026 review's fixes alone (docs/review-2026-11.md)
   if (process.env.E2E_ONLY === 'fixes') { await fixes2026Checks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'fixes-verdicts') { await fixes2026Verdicts(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'fixes-slips') { await fixes2026Slips(browser); await finish(); return; }
