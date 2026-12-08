@@ -727,7 +727,8 @@ async function tabKey(page, back) {
 }
 // review 4.9: the missions and the toolbox sit in the tree tab's closed "My rocket and tools" fold; a check that taps a
 // mission's button or reads the toolbox on screen opens the fold first, as a student would
-async function openMore(page) { await page.evaluate(() => { const d = document.getElementById('tree-more'); if (d) d.open = true; }); }
+// the tree tab's "My rocket and tools" fold (review 4.9; not the sheet's "More" list of 4.7)
+async function openTreeMore(page) { await page.evaluate(() => { const d = document.getElementById('tree-more'); if (d) d.open = true; }); }
 async function tabUntil(page, pred, back) {
   for (let i = 0; i < 40; i++) {
     if (await page.evaluate(pred)) return true;
@@ -5673,7 +5674,7 @@ async function sessionChecks(browser) {
     v = await ss(page);
     const k2 = v.key, shown2 = v.problem;
     await page.click('#view-tab-tree');
-    await openMore(page);
+    await openTreeMore(page);
     await page.click('.mission__go');
     await page.waitForSelector('#row-0', { state: 'visible' });
     v = await ss(page);
@@ -6690,7 +6691,7 @@ async function regentsChecks(browser) {
       v.groups.length === 7 && REF.groups.every((g, i) => v.groups[i].endsWith(':' + (lg === 'es' ? g.labelEs : g.label))) && v.lists === 7;
     const W = await small({ set: { mc: 1, two: 0, four: 0, minGrid: 0 } }, (st) => st.count === 1, {});
     await W.page.click('#view-tab-tree');
-    await openMore(W.page);   // review 4.9: the toolbox is in "My rocket and tools"
+    await openTreeMore(W.page);   // review 4.9: the toolbox is in "My rocket and tools"
     let tool = await sheet(W.page, 'rg-tool');
     ok('formula sheet: it is in the toolbox too, for every student, closed until asked for ("' + STR.en['rg-sheet-show'] + '", at least 44 px tall)', tool.open === 'false' && !tool.sheet && tool.words.includes(STR.en['rg-sheet-show']) && tool.h >= 44 && await W.page.evaluate(() => document.getElementById('tree-tools').contains(document.getElementById('rg-tool-toggle'))), JSON.stringify(tool));
     await W.page.focus('#rg-tool-toggle');
@@ -7877,7 +7878,7 @@ async function feel12Checks(browser) {
     await page.fill('#save-input', code);
     await page.press('#save-input', 'Enter');
     await page.waitForSelector('#save-note');
-    await press(page, '#ss-path-go');
+    await press(page, '#ss-start-tree');   // review 4.9: the map's session box is the tab's one session button
     await page.waitForSelector('#ss-step-title');
     if (await page.$('#ss-learn-go')) await press(page, '#ss-learn-go');
     const seen = [];
@@ -9381,7 +9382,7 @@ async function fixes2026Look(browser) {
     const { page, ctx } = await newPage(browser, { viewport: { width, height: 800 }, query: lang });
     await page.click('#view-tab-tree');
     await page.waitForSelector('#tree-tools .tool', { state: 'attached' });
-    await openMore(page);   // review 4.9: the toolbox is in "My rocket and tools"
+    await openTreeMore(page);   // review 4.9: the toolbox is in "My rocket and tools"
     const tools = await page.evaluate(() => Array.from(document.querySelectorAll('#tree-tools .tool__body')).map((b) => {
       const name = b.querySelector('strong'), note = b.querySelector('.tool__note');
       return { name: name && name.getBoundingClientRect(), note: note && note.getBoundingClientRect(), noteText: note ? note.textContent : '', loose: Array.from(b.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim()) };
@@ -10733,7 +10734,7 @@ async function fixes2026Students(browser) {
     const { page, ctx, errors } = await newPage(browser, {});
     await page.click('#view-tab-tree');
     await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note');
-    await openMore(page); await page.click('.mission--ready[data-branch="expressions"] .mission__go');
+    await openTreeMore(page); await page.click('.mission--ready[data-branch="expressions"] .mission__go');
     const banner = () => page.evaluate(() => { const b = document.getElementById('boss-banner'); return b && !b.hidden ? b.textContent.replace(/\s+/g, ' ').trim() : null; });
     const b1 = await banner();
     ok('fix 3-7: "Try the launch" shows a banner over the problem: the mission, no hints to launch, a hint ends this try',
@@ -10749,7 +10750,7 @@ async function fixes2026Students(browser) {
     const fb = await text(page, '#feedback-body');
     ok('fix 3-7: a helped solve of the mission says the next try is a new problem', fb.includes('Almost there. Try the launch again with no hints: it will be a new problem.'), fb.slice(0, 400));
     await page.click('#view-tab-tree');
-    await openMore(page); await page.click('.mission--ready[data-branch="expressions"] .mission__go');
+    await openTreeMore(page); await page.click('.mission--ready[data-branch="expressions"] .mission__go');
     const v2 = await page.$eval('#custom-problem', (e) => e.value), b2 = await banner();
     ok('fix 3-7: the second try is another problem, with the banner again', v2 !== 'Simplify (2x + 3)(x − 4) − (x² − 5x + 2)' && !!b2 && b2.startsWith('Mission: Expressions and polynomials.'), v2 + ' | ' + b2);
     // review S-3: a hint asked on a try that is then left unsolved ends that try too: the next try is a new problem
@@ -10757,7 +10758,7 @@ async function fixes2026Students(browser) {
     await page.click('#btn-check');
     await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]');
     await page.click('#view-tab-tree');
-    await openMore(page); await page.click('.mission--ready[data-branch="expressions"] .mission__go');
+    await openTreeMore(page); await page.click('.mission--ready[data-branch="expressions"] .mission__go');
     const v3 = await page.$eval('#custom-problem', (e) => e.value);
     ok('fix S-3: a hint on a mission left unsolved ends the try: "Try the launch" opens a new problem', v3 !== v2, v2 + ' | ' + v3);
     await page.fill('#custom-problem', 'Simplify 3x + 2x');
@@ -19226,7 +19227,7 @@ let browser;
       const rk2 = await rkOf();
       // (with a body built and no launch yet, the second line points at the first trip instead of the next part)
       ok('rocket: with the expressions branch done, every part is built and the first trip is the next thing to see', rk2.svg.startsWith('Your rocket: 12 of 12 parts built') && rk2.parts === 12 && rk2.part === 'Next trip: solve a mission with no help to reach orbit.', JSON.stringify(rk2));
-      await openMore(page); await page.click('.mission--ready[data-branch="expressions"] .mission__go');
+      await openTreeMore(page); await page.click('.mission--ready[data-branch="expressions"] .mission__go');
       ok('game: "Try the launch" opens the boss problem on Practice', (await page.$eval('#custom-problem', (e) => e.value)) === 'Simplify (2x + 3)(x − 4) − (x² − 5x + 2)');
       await page.fill('#line-0', '2x² − 8x + 3x − 12 − x² + 5x − 2');
       await page.click('#btn-add');
