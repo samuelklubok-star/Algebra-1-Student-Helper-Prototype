@@ -21481,6 +21481,8 @@ let browser;
   await feel47Checks(browser);
   // ------------------------------------------------ December 2026 review, proposal 4.10: a skill drawer with one main button
   await feel410Checks(browser);
+  // ------------------------------------------------ the feel review, 4.11: the region view for phones
+  await feel411Checks(browser);
 
   // ------------------------------------------------ screen readers: the ARIA snapshots of 8 key flows (test/aria/)
   await ariaChecks(browser);
