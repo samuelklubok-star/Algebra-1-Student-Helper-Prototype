@@ -13104,6 +13104,112 @@ async function feel25Checks(browser) {
   }
 }
 
+// ------------------------------------------------ feel-3-1. Review 2026-12, proposal 3.1: never the same help twice
+// The worked examples shown this visit (hint 3, "See an example") are remembered in memory: the next one asked for is
+// another of the skill's examples while one is left, then the first again. The coach box's picture and "What's next?"
+// level 3 never draw the same picture of one problem when the skill has another picture that draws. A language switch
+// keeps hint 3's own example. Keyboard only, 320 px, Spanish, nothing stored or sent.
+async function feel31Checks(browser) {
+  const exOf = (page, sel) => page.evaluate((sel) => {
+    const x = document.querySelector(sel);
+    return x ? { text: x.textContent, problem: x.querySelector('.ex-problem') ? x.querySelector('.ex-problem').textContent : null } : null;
+  }, sel);
+  const watchSent = (page) => { const sent = []; page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); }); return sent; };
+  const press = async (page, sel) => { await page.focus(sel); await page.keyboard.press('Enter'); };
+  // A. the examples, keyboard only, at 320 px
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 320, height: 720 } });
+    const sent = watchSent(page);
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    await customProblem(page, 'Solve 3x + 5x + 4 = 20');
+    await page.fill('#line-0', '8x + 4 = 20');
+    await page.click('#btn-add');
+    await page.fill('#line-1', '8x = 24');
+    await press(page, '#btn-check');
+    await page.waitForSelector('[data-fk="pm-hint"], [data-fk="look-hint"]');
+    await press(page, '[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]');
+    await press(page, '[data-fk="still-stuck"]'); await page.waitForSelector('[data-fk="hint-2"]');
+    await press(page, '[data-fk="show-example"]'); await page.waitForSelector('[data-fk="hint-3"]');
+    const h3 = await exOf(page, '#feedback-body [data-fk="hint-3"]');
+    ok('feel-3-1: hint 3 is the typical example of the problem\'s skill', h3 && h3.problem === 'Solve 4x + 5 − x = 17', JSON.stringify(h3));
+    // the language switch redraws hint 3 with its own example (it is not "already seen" for itself), and back again
+    await page.click('#lang-toggle');
+    await page.waitForSelector('#feedback-body [data-fk="hint-3"]');
+    const es3 = await exOf(page, '#feedback-body [data-fk="hint-3"]');
+    ok('feel-3-1: Spanish after the switch: hint 3 keeps its own example', es3 && es3.problem === 'Resuelve 4x + 5 − x = 17', JSON.stringify(es3 && es3.problem));
+    await page.click('#lang-toggle');
+    await page.waitForSelector('#feedback-body [data-fk="hint-3"]');
+    const en3 = await exOf(page, '#feedback-body [data-fk="hint-3"]');
+    ok('feel-3-1: back in English: still the same example', en3 && en3.problem === 'Solve 4x + 5 − x = 17', JSON.stringify(en3 && en3.problem));
+    // (the skill's harder example has this problem's answer, so two fit: the typical one and the easy one)
+    await press(page, '#btn-example');
+    await page.waitForSelector('#feedback-body .exm');
+    const x1 = await exOf(page, '#feedback-body .exm');
+    ok('feel-3-1: "See an example" (keyboard) after hint 3 shows the skill\'s other example, not the one hint 3 showed', x1 && x1.problem === 'Solve 3x + 2x = 20', JSON.stringify(x1 && x1.problem));
+    await press(page, '[data-fk="exm-close"]');
+    ok('feel-3-1: Close puts the focus back on "See an example"', (await page.evaluate(() => document.activeElement.id)) === 'btn-example');
+    await press(page, '#btn-example');
+    await page.waitForSelector('#feedback-body .exm');
+    const again = await exOf(page, '#feedback-body .exm');
+    ok('feel-3-1: every example that fits seen: the typical one again (never nothing)', again && again.problem === 'Solve 4x + 5 − x = 17', JSON.stringify(again && again.problem));
+    await press(page, '[data-fk="exm-close"]');
+    // another problem of the same skill: the examples seen on the first one are seen still (the visit, not the problem)
+    await customProblem(page, 'Solve 6x − 2x + 3 = 15');
+    await press(page, '#btn-example');
+    await page.waitForSelector('#feedback-body .exm');
+    const x2 = await exOf(page, '#feedback-body .exm');
+    ok('feel-3-1: a new problem of the same skill: "See an example" skips the examples seen earlier in the visit when one is left', x2 && /^Solve /.test(x2.problem) && x2.problem !== 'Solve 4x + 5 − x = 17' && x2.problem !== 'Solve 3x + 2x = 20', JSON.stringify(x2 && x2.problem));
+    await press(page, '[data-fk="exm-close"]');
+    await customProblem(page, 'Solve 3x + 5x + 4 = 20');
+    await page.fill('#line-0', '8x + 4 = 20');
+    await page.click('#btn-add');
+    await page.fill('#line-1', '8x = 24');
+    await press(page, '#btn-check');
+    await page.waitForSelector('[data-fk="pm-hint"], [data-fk="look-hint"]');
+    await press(page, '[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]');
+    await press(page, '[data-fk="still-stuck"]'); await page.waitForSelector('[data-fk="hint-2"]');
+    await press(page, '[data-fk="show-example"]'); await page.waitForSelector('[data-fk="hint-3"]');
+    const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+    ok('feel-3-1: 320 px: no page scroll sideways', sw <= 320, String(sw));
+    ok('feel-3-1: nothing stored but the teacher toggle', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0));
+    ok('feel-3-1: nothing sent', sent.length === 0, sent.join(' | '));
+    ok('feel-3-1 (examples): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // B. the pictures: the coach box drew the area model of −3(x − 4); "What's next?" level 3 draws the skill's other
+  // picture, and keeps it on the next level. In Spanish, keyboard only.
+  for (const L of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, { query: L === 'es' ? '?lang=es' : '', viewport: { width: 390, height: 800 } });
+    const sent = watchSent(page);
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
+    await customProblem(page, (L === 'es' ? 'Resuelve' : 'Solve') + ' −3(x − 4) = 18');
+    await page.fill('#line-0', '−3x − 4 = 18');
+    await press(page, '#btn-check');
+    await page.waitForSelector('#feedback-body figure.vz, #feedback-body figure.pm');
+    const coach = await page.evaluate(() => { const f = document.querySelector('#feedback-body figure.vz'); return f ? f.getAttribute('data-pic') : null; });
+    ok('feel-3-1 (' + L + '): the coach box draws the area model of the problem', coach === 'area', String(coach));
+    await press(page, '#btn-next');
+    await page.waitForSelector('[data-fk="nx-level-1"]');
+    await press(page, '[data-fk="nx-more"]'); await page.waitForSelector('[data-fk="nx-level-2"]');
+    await press(page, '[data-fk="nx-more"]'); await page.waitForSelector('[data-fk="nx-level-3"]');
+    const l3 = () => page.evaluate(() => {
+      const p = document.querySelector('[data-fk="nx-level-3"] .next-pic'), s = p && p.querySelector('svg');
+      return p ? { model: p.getAttribute('data-pic'), label: s ? (s.getAttribute('aria-label') || '') : '', text: p.textContent } : null;
+    });
+    const a = await l3();
+    ok('feel-3-1 (' + L + '): "What\'s next?" level 3 draws the skill\'s other picture, not the area model the coach box shows', a && a.model && a.model !== 'area', JSON.stringify(a));
+    ok('feel-3-1 (' + L + '): the picture says nothing past the line as written (no −3x or 12 worked out)', a && !/−3x|\b12\b|−12/.test(a.label + ' ' + a.text), JSON.stringify(a));
+    await press(page, '[data-fk="nx-more"]'); await page.waitForSelector('[data-fk="nx-level-4"]');
+    const b = await l3();
+    ok('feel-3-1 (' + L + '): the next level keeps the same level-3 picture', b && a && b.model === a.model, JSON.stringify({ a, b }));
+    ok('feel-3-1 (' + L + '): nothing stored but the teacher toggle', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0));
+    ok('feel-3-1 (' + L + '): nothing sent', sent.length === 0, sent.join(' | '));
+    ok('feel-3-1 (' + L + ', pictures): no page errors', errors.length === 0, errors.join(' | '));
+    await page.locator('#feedback').screenshot({ path: path.join(SHOTS, 'feel-3-1-pictures-' + L + '.png') });
+    await ctx.close();
+  }
+}
+
 let browser;
 (async () => {
   browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
@@ -13174,6 +13280,7 @@ let browser;
   if (process.env.E2E_ONLY === 'feel-2-2') { await feel22Checks(browser); await finish(); return; }
   // E2E_ONLY=feel-2-5: the pictures for the units that had none (the December 2026 review, proposal 2.5)
   if (process.env.E2E_ONLY === 'feel-2-5') { await feel25Checks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'feel-3-1') { await feel31Checks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -16058,7 +16165,8 @@ let browser;
     await page.click('#btn-example');
     await page.waitForSelector('#feedback-body .exm');
     v = await exOf('#feedback-body .exm');
-    ok('s4, own skill: "See an example" shows the same multi-step example', v && v.problem === 'Solve 4x + 5 − x = 17', JSON.stringify(v && { problem: v.problem, steps: v.steps }));
+    // review 2026-12, proposal 3.1: never the same example twice in a visit, so the button shows the skill's other example
+    ok('s4, own skill: "See an example" shows another example of the same multi-step skill (hint 3\'s was seen already)', v && v.problem === 'Solve 3x + 2x = 20', JSON.stringify(v && { problem: v.problem, steps: v.steps }));
     await page.click('[data-fk="exm-close"]');
     // a one-step problem: the slip's home skill is the problem's skill, so the one-step example stays
     await customProblem(page, 'Solve 5x = 30');

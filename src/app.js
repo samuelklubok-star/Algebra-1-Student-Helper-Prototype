@@ -1600,8 +1600,11 @@
     var n = w === '' ? 1 : /^\d+$/.test(w) ? Number(w) : NaN;
     return !!u.coef && u.coef.d === 1 && isFinite(n) && n === Math.abs(u.coef.n);
   }
-  function nextPicture(box, vis) {
-    var drawn = null;
+  // one picture of a line for "What's next?" level 3: { node, model } (the model that drew, the fallback's when the
+  // contrast balance refused), or null. alt: one of the skill's other pictures (proposal 3.1): its words always go
+  // through the leak guard, a V1 picture's too
+  function nextPictureOf(box, vis, alt) {
+    var drawn = null, model = vis.model, Pr = state.result && state.result.ok ? state.result.problem : null;
     try {
       if (V && typeof V.draw === 'function' && V.models && V.models.indexOf(vis.model) >= 0) {
         // asks: the problem as read even before the first Check, so a picture that could show its answer (the parabola
@@ -1612,10 +1615,10 @@
           else { var askText = problemText(); asks = S.analyzeProblem(askText); if (!asks || !asks.ok) asks = { ok: false, raw: askText }; }
         } catch (e) { asks = null; }
         var vopts = { width: pmWidth(box), asks: asks };
-        var sc3 = V.scene({ model: vis.model, mode: vis.mode, line: vis.line, focus: vis.focus, problem: state.result && state.result.ok ? state.result.problem : null }, vopts);
+        var sc3 = V.scene({ model: vis.model, mode: vis.mode, line: vis.line, focus: vis.focus, problem: Pr }, vopts);
         // the contrast balance (Part 2, item 4) refused: the move's plain picture instead (vis.fallback, src/steps.js)
-        if (!sc3.ok && vis.fallback && V.models.indexOf(vis.fallback) >= 0) sc3 = V.scene({ model: vis.fallback, line: vis.line, focus: vis.focus, problem: state.result && state.result.ok ? state.result.problem : null }, vopts);
-        drawn = sc3.ok && vzSafe(sc3, state.result && state.result.ok ? state.result.problem : null) ? V.draw(sc3, document, t) : null;
+        if (!sc3.ok && vis.fallback && V.models.indexOf(vis.fallback) >= 0) { sc3 = V.scene({ model: vis.fallback, line: vis.line, focus: vis.focus, problem: Pr }, vopts); model = vis.fallback; }
+        drawn = sc3.ok && vzSafe(sc3, Pr) ? V.draw(sc3, document, t) : null;
       }
       else if (P && (vis.model === 'tiles' || vis.model === 'termGroups' || vis.model === 'numberLine')) {
         var T2 = S.terms(vis.line), nl = vis.model === 'numberLine';
@@ -1623,7 +1626,7 @@
         // draws only jumps written as plain numbers: a jump of 12 for 3 × 4 would be the next line's work
         if (nl && T2 && T2.ok && !T2.sides.every(function (sd) { return sd.terms.every(nlAsWritten); })) T2 = null;
         var scene = T2 && T2.ok ? P[vis.model](T2, nl ? { width: pmWidth(box), hideEnd: true } : { width: pmWidth(box) }) : null;
-        if (scene && scene.ok && nl && state.result && state.result.ok && S.leakCheck(P.words(scene.text, t), state.result.problem, leakOpts())) scene = null;
+        if (scene && scene.ok && (nl || alt) && Pr && S.leakCheck(P.words(scene.text, t), Pr, leakOpts())) scene = null;
         if (scene && scene.ok) {
           drawn = P.draw(scene, document, function (text) { return P.words(text, t); });
           var ids = T2.sides[0].terms.filter(function (u) { return u.start >= vis.focus.start && u.end <= vis.focus.end; }).map(function (u) { return u.id; });
@@ -1631,8 +1634,45 @@
         }
       }
     } catch (e) { drawn = null; }
-    if (!drawn) { box.appendChild(h('p', { class: 'field-note', text: t('nx-l3-none') })); return; }
-    box.appendChild(h('div', { class: 'next-pic' }, drawn));
+    return drawn ? { node: drawn, model: model } : null;
+  }
+  // the skill's other pictures for the line of `vis` (the models mapped to the problem's skills and the slip's home
+  // skill, data/skill-visuals.json), never the one `vis` draws, the contrast balance or one the page can't draw here
+  function nextPictureAlts(vis) {
+    var out = [], seen = {};
+    seen[vis.model] = true; if (vis.fallback) seen[vis.fallback] = true; seen.contrast = true;
+    exampleSkills().forEach(function (id) {
+      var map = VMAP[id];
+      ((map && map.visuals) || []).forEach(function (m) {
+        if (seen[m]) return;
+        seen[m] = true;
+        if ((V && V.models && V.models.indexOf(m) >= 0) || (P && (m === 'tiles' || m === 'termGroups' || m === 'numberLine'))) out.push({ model: m, line: vis.line, focus: vis.focus });
+      });
+    });
+    return out;
+  }
+  // level 3's picture. A picture already drawn for this problem (the coach box's, an earlier "What's next?") gives way to
+  // the skill's other picture when one draws (proposal 3.1: never the same help twice); else it is drawn again. The
+  // choice is kept on the panel (N.pic3), so a redraw shows the same picture.
+  function nextPicture(box, vis, N) {
+    var got = null, alts = nextPictureAlts(vis), i;
+    if (N && N.pic3 && N.pic3 !== vis.model && N.pic3 !== vis.fallback) {
+      for (i = 0; i < alts.length && !got; i++) if (alts[i].model === N.pic3) got = nextPictureOf(box, alts[i], true);
+    }
+    if (!got) {
+      got = nextPictureOf(box, vis, false);
+      if (!(N && N.pic3) && (!got || picSeen('coach')[got.model])) {
+        for (i = 0; i < alts.length; i++) {
+          if (picSeen('coach')[alts[i].model]) continue;
+          var other = nextPictureOf(box, alts[i], true);
+          if (other) { got = other; break; }
+        }
+      }
+    }
+    if (!got) { box.appendChild(h('p', { class: 'field-note', text: t('nx-l3-none') })); return; }
+    if (N && !N.pic3) N.pic3 = got.model;
+    picSeenNote(got.model, 'next');
+    box.appendChild(h('div', { class: 'next-pic', 'data-pic': got.model }, got.node));
   }
   // ---------------------------------------------------------------- "See an example" (section 4)
   // A worked example of the problem's skill (its practice problem's first skill, a typed problem's skills, or the
@@ -1659,6 +1699,22 @@
     D.problems.forEach(function (p) { if ((p.skills || []).indexOf(skill) >= 0 || (p.skills || []).some(function (id) { return attemptSkills().indexOf(id) >= 0; })) list.push(p.target || p.text); });
     return list;
   }
+  // ---- help never shown twice in a visit (review 2026-12, proposal 3.1). Memory only, nothing stored or sent: the
+  // problems of the worked examples already on screen this visit ("See an example", the hint ladder's level 3, the
+  // session's Learn step), so the next one asked for is another of the skill's examples while one is left
+  // (src/examples.js pick, opts.seen); and the pictures already drawn for the problem on the sheet by the coach box and
+  // by "What's next?" level 3, so each of the two draws the skill's other picture, when one draws, in place of the
+  // picture the other one already showed (a picture repeated on a later check of the same slip stays as it was).
+  var EX_SEEN = {}, EX_KEEP = null, PIC_SEEN = { key: null, coach: {}, next: {} };
+  function exSeenList() { return Object.keys(EX_SEEN).filter(function (k) { return k !== EX_KEEP; }); }
+  function exSeenNote(ex) { if (ex && ex.problem) EX_SEEN[ex.problem] = true; }
+  function picSeen(from) { var key = problemKey(); if (PIC_SEEN.key !== key) { PIC_SEEN.key = key; PIC_SEEN.coach = {}; PIC_SEEN.next = {}; } return PIC_SEEN[from]; }
+  function picSeenNote(model, from) { if (model) picSeen(from)[model] = true; }
+  // a list of picture models with the ones already drawn for this problem moved to the end (the order kept otherwise)
+  function picFreshFirst(models) {
+    var seen = picSeen('next');
+    return models.filter(function (m) { return !seen[m]; }).concat(models.filter(function (m) { return seen[m]; }));
+  }
   function exampleFor(skills, level) {
     if (!EXM) return null;
     var P = state.result && state.result.ok ? state.result.problem : S.analyzeProblem(problemText());
@@ -1671,12 +1727,12 @@
     if (given.length && order[0] !== given[0] && EXM.showsMove) {
       var home = given[0], hm = (window.StepCheckSkillMap || []).filter(function (x) { return x.id === home; })[0];
       var pk0 = hm && hm.moves && hm.moves.length ? EXM.pick([order[0]], P, { exclude: exampleExclude(order[0]), leak: leakOpts(), level: level || 'typical', lang: lang,
-        shows: { moves: hm.moves, negative: /negative/.test(home) } }) : null;
+        shows: { moves: hm.moves, negative: /negative/.test(home) }, seen: exSeenList() }) : null;
       if (pk0) return pk0;
       order = given;
     }
     for (var i = 0; i < order.length; i++) {
-      var pk = EXM.pick([order[i]], P, { exclude: exampleExclude(order[i]), leak: leakOpts(), level: level || 'typical', lang: lang });
+      var pk = EXM.pick([order[i]], P, { exclude: exampleExclude(order[i]), leak: leakOpts(), level: level || 'typical', lang: lang, seen: exSeenList() });
       if (pk) return pk;
     }
     return null;
@@ -1724,7 +1780,7 @@
       } catch (e) { tpl = null; }
     }
     state.example = { key: key, skill: pk ? pk.skill : null, items: pk ? pk.items : [], at: pk ? pk.at : 0, stepped: false, template: tpl };
-    if (pk) exampleLog(pk.skill);
+    if (pk) { exampleLog(pk.skill); exSeenNote(pk.items[pk.at]); }
     if (pk || tpl) celeNoteExample();   // a worked example is on screen, not the kind note (proposal 1.3)
     noteHelp('example', true);
     liveQuiet(renderFeedback);   // quiet, as in nextPress: the example's top line is read by the focus
@@ -1738,6 +1794,7 @@
     if (at < 0 || at >= X.items.length) return;
     X.at = at;
     X.stepped = true;
+    exSeenNote(X.items[at]);
     liveQuiet(renderFeedback);   // quiet, as in nextPress: the example's top line is read by the focus
     pmLand('[data-fk="exm-top"]');
   }
@@ -1856,7 +1913,7 @@
       body.appendChild(box);   // in the page first, so the picture is laid out for the width it gets
       var vis = NX.visual(pl);
       // no picture: the next press shows an example, or, when this move has none (a graph problem), try it on the work
-      if (vis) nextPicture(l3, vis); else l3.appendChild(h('p', { class: 'field-note', text: t(NX.hasExample && !NX.hasExample(pl) ? 'nx-l3-none-end' : 'nx-l3-none') }));
+      if (vis) nextPicture(l3, vis, N); else l3.appendChild(h('p', { class: 'field-note', text: t(NX.hasExample && !NX.hasExample(pl) ? 'nx-l3-none-end' : 'nx-l3-none') }));
     }
     // level 4: the example
     if (N.level >= 4) {
@@ -2141,6 +2198,7 @@
       H.items.push(item); H.level = level;
       // the tutor view's worked examples: counted once, when the example lands (setLang redraws it with builtInHint)
       if (item.kind === 'example' && item.source === 'built-in' && item.example && item.example.skill) exampleLog(item.example.skill);
+      if (item.kind === 'example' && item.example && item.example.rich) exSeenNote(item.example.rich);   // the next example asked for is another one
       noteHelp('hint-' + level, !!(opts && opts.asked));
       if (opts && opts.asked) hoHintLanded();   // the rapid-hints interval starts when the hint is on screen (Part 2, item 1)
       // the highest hint the student asked for (not hint 1 opening by itself on a check): the practice path's moves
@@ -2959,6 +3017,7 @@
     try { card = E.forMistake(r, { count: pmRecords(key).length }); } catch (e) { card = null; }
     if (!card) { vzAttach(r, H); return; }
     H.picture = card; H.demo = false;
+    picSeenNote(card.model, 'coach');   // proposal 3.1: "What's next?" level 3 then draws the skill's other picture
     noteHelp('card', false);   // opens by itself on a check
     H.record = { key: key, problem: state.topic === 'custom' || state.topic === 'path' ? state.topic : state.problemId, lineNo: card.lineNo, kind: card.kind, model: card.model, tag: card.tag,
       caption: card.caption.key, canDemo: !!card.demo, demo: false, hintAfter: false, checks: 0, fixed: false, open: true };
@@ -2981,13 +3040,14 @@
     var own = PC && PC.visuals && PC.visuals.byMistake ? PC.visuals.byMistake[mid] : null;
     if (typeof own === 'string') own = [own];
     var map = skill && VMAP[skill], list = own || (map && map.visuals) || [];
-    var models = list.filter(function (m) { return V.models.indexOf(m) >= 0; });
+    // a picture already drawn for this problem ("What's next?" level 3) goes last (proposal 3.1: never the same help twice)
+    var models = picFreshFirst(list.filter(function (m) { return V.models.indexOf(m) >= 0; }));
     // a catch-all slip (a sign, arithmetic, other): its home skill (integers) is rarely what the problem practices, so
     // the problem's own picture when it is one of the later units' (the December 2026 review, proposal 2.5); the older
     // units keep what they had
     if (!models.length && (!mid || CATCH_ALL[mid]) && V.laterModels) {
       var main = attemptSkills()[0], mm = main && VMAP[main];
-      models = ((mm && mm.visuals) || []).filter(function (m) { return V.laterModels.indexOf(m) >= 0; });
+      models = picFreshFirst(((mm && mm.visuals) || []).filter(function (m) { return V.laterModels.indexOf(m) >= 0; }));
       if (models.length) skill = main;
     }
     if (!models.length) return;
@@ -2996,10 +3056,14 @@
     if (line.prevIndex < 0 && (r.problem.subtractFrom || wordProblem())) return;
     var fromLine = line.prevIndex >= 0 ? r.lines[line.prevIndex].raw : r.problem.body || r.problem.raw, sc = null;
     // the "same pan vs both pans" balance (Part 2, item 4) when the config names it; when it refuses, the other pictures
-    if (models.indexOf('contrast') >= 0) { if (ctAttach(r, H, line, fromLine, skill)) return; models = models.filter(function (m) { return m !== 'contrast'; }); if (!models.length) return; }
-    try { sc = V.first(models, fromLine, { problem: r.problem, width: PC && PC.width }); } catch (e) { sc = null; }
-    if (!sc || !vzSafe(sc, r.problem)) return;
+    // (one drawn already for this problem: the other pictures first, the balance only when none of them draws)
+    var ctLast = models.indexOf('contrast') >= 0 && picSeen('next').contrast && models.length > 1;
+    if (models.indexOf('contrast') >= 0 && !ctLast) { if (ctAttach(r, H, line, fromLine, skill)) { picSeenNote('contrast', 'coach'); return; } models = models.filter(function (m) { return m !== 'contrast'; }); if (!models.length) return; }
+    try { sc = V.first(models.filter(function (m) { return m !== 'contrast'; }), fromLine, { problem: r.problem, width: PC && PC.width }); } catch (e) { sc = null; }
+    if (sc && !vzSafe(sc, r.problem)) sc = null;
+    if (!sc) { if (ctLast && ctAttach(r, H, line, fromLine, skill)) picSeenNote('contrast', 'coach'); return; }
     H.visual = { scene: sc, model: sc.model, kind: sc.kind || null, lineNo: line.prevIndex >= 0 ? line.prevIndex + 1 : 0, skill: skill };
+    picSeenNote(sc.model, 'coach');
     noteHelp('card', false);
   }
   function vzFigure(parent, H) {
@@ -7680,7 +7744,7 @@
     try { P = ref ? S.analyzeProblem(ref.target || ref.text) : null; } catch (e) { P = null; }
     var exclude = D.problems.filter(function (p) { return (p.skills || []).indexOf(skill) >= 0 || keys.indexOf(p.id) >= 0; }).map(function (p) { return p.target || p.text; });
     var pk = null;
-    try { pk = EXM.pick([skill], P && P.ok ? P : null, { exclude: exclude, leak: ref && ref.story ? { model: ref.target } : undefined, level: 'typical', lang: lang }); } catch (e2) { pk = null; }
+    try { pk = EXM.pick([skill], P && P.ok ? P : null, { exclude: exclude, leak: ref && ref.story ? { model: ref.target } : undefined, level: 'typical', lang: lang, seen: exSeenList() }); } catch (e2) { pk = null; }
     return pk && pk.items && pk.items.length ? pk : null;
   }
   // what the plan is made from (ids, levels and true / false only). full: with the engine's word on "line 1 done", the
@@ -8102,7 +8166,7 @@
       try { Pk = pr ? S.analyzeProblem(pr.target || pr.text) : null; } catch (e) { Pk = null; }
       return Pk && Pk.ok ? Pk : null;
     }).filter(function (x) { return !!x; });
-    (L.balanced ? L.items : [L.items[L.at]]).forEach(function (ex) { stage.appendChild(exampleCard(ex, { skill: L.skill, against: against })); });
+    (L.balanced ? L.items : [L.items[L.at]]).forEach(function (ex) { exSeenNote(ex); stage.appendChild(exampleCard(ex, { skill: L.skill, against: against })); });
     stage.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-learn-go', 'btn--primary', t(plan.practice.length ? 'ss-learn-go' : 'ss-learn-on'), function () { raCancel(); ssSend({ type: 'example-seen' }); }, 'next')));
   }
   RA_TEXT.session = function () { var el = $('ss-stage'); return el && !el.hidden ? raRead(Array.prototype.slice.call(el.querySelectorAll('.exm-card'))) : ''; };
@@ -10517,7 +10581,12 @@
     applyStaticText(); renderKeys(); renderAiPill(); renderClassBar();
     // Built-in hints are rebuilt in the new language; AI hints stay as written and the next one uses the new language.
     if (state.hint && state.result && state.result.firstWrong >= 0) {
-      state.hint.items = state.hint.items.map(function (it) { return it.source === 'built-in' ? builtInHint(it.level) : it; });
+      // a worked example keeps its own example in the other language (it is not "already seen" for itself)
+      state.hint.items = state.hint.items.map(function (it) {
+        if (it.source !== 'built-in') return it;
+        EX_KEEP = it.example && it.example.rich ? it.example.rich.problem : null;
+        try { return builtInHint(it.level); } finally { EX_KEEP = null; }
+      });
     }
     renderAll();
     renderTree();

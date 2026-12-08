@@ -476,6 +476,54 @@ let clProblems = 0, clPicked = 0;
     !X.showsMove({ problem: 'Solve x/3 + 2 = 5', steps: [{ line: 'x/3 = 3', move: 'undo-add-sub' }] }, { moves: ['distribute'] }), 'review 2-3: showsMove reads the moves and, for a negative, a minus right before a group');
 }
 
+// ---------------------------------------------------------------------------- review 2026-12, proposal 3.1: never the same example twice
+// opts.seen (the problems of the examples already shown this visit) moves `at` to one not seen yet, the nearest level
+// first, while one is left; the items never change; every example seen: `at` as without it. A balanced classify set
+// keeps its set and moves its first card round the set, the same whatever the answer would be.
+let seenMoved = 0, seenSkills = 0;
+{
+  const sig = (pk) => (pk ? pk.skill + '#' + pk.items.map((e) => e.problem).join('|') : 'none');
+  D.problems.forEach((p) => {
+    const text = p.target || p.text, P = S.analyzeProblem(text);
+    if (!P.ok) return;
+    const skills = (p.skills || []).filter((id) => EX.skills[id]);
+    if (!skills.length) return;
+    const exclude = [text].concat(D.problems.filter((q) => (q.skills || []).some((id) => (p.skills || []).includes(id))).map((q) => q.target || q.text));
+    const leak = p.story ? { model: p.target } : undefined;
+    const pk = X.pick(skills, P, { exclude, leak, lang: 'en' });
+    if (!pk) return;
+    seenSkills++;
+    const first = pk.items[pk.at];
+    const pk2 = X.pick(skills, P, { exclude, leak, lang: 'en', seen: [first.problem] });
+    ok(sig(pk2) === sig(pk), `${p.id}: opts.seen never changes the examples offered`);
+    if (pk.items.length > 1) {
+      seenMoved++;
+      ok(pk2.items[pk2.at].problem !== first.problem, `${p.id}: the example seen already is skipped ("${first.problem}")`);
+      if (!pk.balanced) {
+        const want = 1, d = (ex) => Math.abs(['easy', 'typical', 'harder'].indexOf(ex.level) - want);
+        const best = Math.min(...pk.items.filter((ex) => ex.problem !== first.problem).map(d));
+        ok(d(pk2.items[pk2.at]) === best, `${p.id}: the next example is the nearest level not seen yet`);
+      }
+      // all seen: the first one again (nothing else to show)
+      const pk3 = X.pick(skills, P, { exclude, leak, lang: 'en', seen: pk.items.map((ex) => ex.problem) });
+      ok(pk3.at === pk.at, `${p.id}: every example seen: the same first one as without opts.seen`);
+      // seen in turn, each press shows a new one until none is left
+      const shown = [];
+      for (let k = 0; k < pk.items.length; k++) { const q = X.pick(skills, P, { exclude, leak, lang: 'en', seen: shown.slice() }); shown.push(q.items[q.at].problem); }
+      ok(new Set(shown).size === pk.items.length, `${p.id}: one press after another shows every example once (${shown.length})`);
+    }
+    if (pk.balanced && P.kind === 'classify') {
+      Object.keys(P.classify.vocab).forEach((w) => {
+        const Q = Object.assign({}, P, { answerText: w }); Q.classify = Object.assign({}, P.classify, { answer: w, meaning: w === 'yes' ? 'function' : w === 'no' ? 'not a function' : w });
+        const q = X.pick(skills, Q, { exclude, leak, seen: [first.problem] });
+        ok(q && q.at === pk2.at && sig(q) === sig(pk2), `${p.id}: a classify set's next card is the same with "${w}" as the answer`);
+      });
+    }
+  });
+  ok(seenMoved > 50, `proposal 3.1: many bank problems have a second example to show (${seenMoved})`);
+  console.log(`  never twice (proposal 3.1): ${seenMoved} of ${seenSkills} bank problems with an example have another one to show next`);
+}
+
 // ---------------------------------------------------------------------------- strings and code
 Object.keys(T.en).filter((k) => /^exm-/.test(k)).forEach((k) => {
   ok(!!T.es[k], `${k} in Spanish`);
