@@ -1220,7 +1220,9 @@
     }
     var r = S.check(text, linesToCheck(), checkOpts());
     var key = problemKey();
-    if (!opts.auto && !opts.byModel) { nextIdleArm(); nextClose(); }
+    // feel review 4.3: a Check that closes "What's next?" gives the coach's newest hint its place back (no panel is left
+    // open: "What's next?" opening closed the example panel)
+    if (!opts.auto && !opts.byModel) { nextIdleArm(); if (state.next && !state.example) helpUnfold(); nextClose(); }
     state.result = r; state.stale = false;
     // the student pressed Check and a line needs another look: the feedback box speaks even with the panel open
     state.feedbackLive = !opts.byModel && !opts.auto && (!r.ok || r.state === 'wrong' || r.state === 'unreadable');

@@ -14010,6 +14010,15 @@ async function feelHelpChecks(browser) {
     ok('feel 4.3: hint 4 closes "What’s next?" and the example panel; hints 1 to 3 under "Earlier help (3)", in order', !v.next && !v.example && v.fold.words === W('en', 3) && v.fold.inside.join() === 'hint-1,hint-2,hint-3' && v.shown.join() === 'hint-4', JSON.stringify(v));
     // the buttons still read the help: the newest hint is what "Read aloud" would read (the last hint in the box)
     ok('feel 4.3: every hint is still in the box in order (folded, never thrown away)', v.all.join() === 'hint-1,hint-2,hint-3,hint-4', JSON.stringify(v.all));
+    // a Check closes "What's next?" and gives the newest hint its place back
+    await page.focus('#btn-next'); await page.keyboard.press('Enter');
+    await page.waitForSelector('#feedback-body [data-fk="nx-level-1"]');
+    v = await view(page);
+    ok('feel 4.3: "What’s next?" after hint 4 folds all four hints', v.next && v.fold.words === W('en', 4) && v.shown.length === 0, JSON.stringify(v));
+    await page.focus('#btn-check'); await page.keyboard.press('Enter');
+    await page.waitForFunction(() => !document.querySelector('#feedback-body [data-fk="nx-level-1"]'));
+    v = await view(page);
+    ok('feel 4.3: a Check closes "What’s next?" and shows hint 4 again, hints 1 to 3 under "Earlier help (3)"', !v.next && v.fold && v.fold.words === W('en', 3) && v.shown.join() === 'hint-4', JSON.stringify(v));
     ok('feel 4.3: nothing stored and nothing sent', (await stored(page)) && sent.length === 0, sent.join(' | '));
     ok('feel 4.3 (English): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -20408,6 +20417,8 @@ let browser;
   await feel41Checks(browser);
   // ------------------------------------------------ feel review 4.2: one "Next problem" after a solve
   await feel42Checks(browser);
+  // ------------------------------------------------ feel review 4.3: help that replaces, not piles up
+  await feelHelpChecks(browser);
 
   // ------------------------------------------------ screen readers: the ARIA snapshots of 8 key flows (test/aria/)
   await ariaChecks(browser);
