@@ -624,8 +624,17 @@
 
   // ---------------------------------------------------------------- problem picker
   function renderTabs() {
-    var tabs = clear($('topic-tabs'));
-    var list = D.topics.concat([{ id: 'custom', label: t('tab-custom') }], findReady() && !ssHides('find') ? [{ id: 'find', label: t('find-title') }] : [], whichReady() ? [{ id: 'which', label: t('tab-which') }] : [], pathReady() ? [{ id: 'path', label: t('tab-path') }] : []);
+    var modes = [{ id: 'custom', label: t('tab-custom') }].concat(findReady() && !ssHides('find') ? [{ id: 'find', label: t('find-title') }] : [], whichReady() ? [{ id: 'which', label: t('tab-which') }] : [], pathReady() ? [{ id: 'path', label: t('tab-path') }] : []);
+    if (pfOn()) {
+      pfMake();
+      // one way in (4.1): the kinds of problem in the first row; the other ways to practice in their own fold
+      renderTabList($('topic-tabs'), D.topics.slice());
+      renderTabList($('mode-tabs'), modes);
+      pfSync();
+    } else renderTabList($('topic-tabs'), D.topics.concat(modes));
+  }
+  function renderTabList(tabsEl, list) {
+    var tabs = clear(tabsEl);
     // one Tab stop for the whole list (the selected pill, else the first): the arrow keys move between the pills
     var stop = list.some(function (tp) { return tp.id === state.topic; }) ? state.topic : (list[0] && list[0].id);
     list.forEach(function (tp) {
@@ -655,6 +664,52 @@
         all[j].focus();
       });
     }
+  }
+
+  // ---- one way in on Practice (docs/review-2026-12-feel.md, 4.1; the switch is practice.fold in src/look-config.js).
+  // The pills and the problem list sit in a native <details> (#pick-fold): the browser's own open and close, so the
+  // keyboard and a screen reader work as for any fold. Closed under "Or pick a problem myself" while today's session's
+  // card shows; open once that card goes away with nothing picked; closed again under "Pick another problem" whenever
+  // another problem is opened on the sheet (a problem in the list, the tree, a review, a session step). A pill or one of
+  // the other ways to practice keeps it open (its list or its screen is inside). Memory only: nothing is stored.
+  var PF = { made: false, topic: null, key: null, sess: false, declined: false, picked: false, keepOpen: false, pick: false };
+  function pfOn() { var c = window.StepCheckLookConfig; return !!(c && c.practice && c.practice.fold); }
+  function pfIsMode(id) { return id === 'custom' || id === 'find' || id === 'which' || id === 'path'; }
+  function pfMake() {
+    if (PF.made) return;
+    var panel = $('pick-panel'), tabs = $('topic-tabs'), body = $('topic-body');
+    if (!panel || !tabs || !body) return;
+    PF.made = true;
+    var fold = h('details', { class: 'pick-fold', id: 'pick-fold' }, h('summary', { class: 'pick-fold__sum', id: 'pick-fold-sum' }));
+    var modes = h('details', { class: 'pick-fold pick-fold--modes', id: 'mode-fold' },
+      h('summary', { class: 'pick-fold__sum', id: 'mode-fold-sum' }),
+      h('div', { class: 'tabs', role: 'tablist', id: 'mode-tabs', 'aria-labelledby': 'mode-fold-sum' }));
+    panel.insertBefore(fold, tabs);
+    fold.appendChild(tabs); fold.appendChild(modes); fold.appendChild(body);
+  }
+  // today's session's card offers the session (not while it runs: then the whole panel is away)
+  function pfSessionCard() { var b = $('ss-box'); return !!(b && !b.hidden && b.getAttribute('data-mode') === 'session'); }
+  function pfSync() {
+    if (!pfOn() || !PF.made) return;
+    var fold = $('pick-fold'), modes = $('mode-fold'), sess = pfSessionCard(), key = problemKey(), topic = state.topic, mode = pfIsMode(topic);
+    if (PF.topic === null) {   // the page's first drawing
+      fold.open = !sess;
+      modes.open = mode;
+    } else {
+      if (PF.sess && !sess && !PF.picked) fold.open = true;   // the session's card went away ("Not today") with nothing picked
+      if (!PF.sess && sess && !PF.picked) fold.open = false;   // the session's card came (it is drawn after the pills)
+      if (SSN && SSN.declined && !PF.declined && !PF.picked) fold.open = true;   // "Not today": she picks herself
+      if (topic !== PF.topic && mode) { fold.open = true; modes.open = true; }   // another way to practice: its screen is inside
+      else if (PF.keepOpen) fold.open = true;   // a pill: its list is inside
+      else if ((PF.pick || key !== PF.key) && !mode) { fold.open = false; PF.picked = true; }   // a problem was opened on the sheet (or picked again)
+    }
+    PF.keepOpen = false; PF.pick = false; PF.topic = topic; PF.key = key; PF.sess = sess; PF.declined = !!(SSN && SSN.declined);
+    $('pick-fold-sum').textContent = sess && !PF.picked ? t('pk-first') : t('pk-again');
+    $('mode-fold-sum').textContent = t('pk-modes');
+  }
+  // a pill the page puts the focus on is shown first (its folds open)
+  function pfReveal(el) {
+    for (var p = el && el.parentNode; p; p = p.parentNode) if (p.tagName === 'DETAILS' && !p.open) p.open = true;
   }
 
   function renderTopicBody() {
@@ -771,6 +826,7 @@
     glClose(false);   // and a math word's open card closes
     state.topic = id;
     state.customLike = null;
+    PF.keepOpen = true;   // one way in (4.1): a pill keeps "Pick a problem" open, its list is inside
     if (id === 'path') { pathEnter(); return; }
     if (id === 'which') { whichEnter(); return; }
     if (id === 'find') { findEnter(); return; }
@@ -786,6 +842,7 @@
     glClose(false);
     ssLeft();   // "Today's session": a problem picked outside it stops it for now (the session opens its own with ssOpen)
     state.problemId = id;
+    PF.pick = true;   // one way in (4.1): the picked problem folds "Pick a problem"
     resetWork(['']);
     renderAll();
     focusLine(0);
@@ -6674,7 +6731,7 @@
     ssLeft();   // (selectTopic skips it, and draws nothing, when the topic is already this one)
     if (state.topic === 'which') renderAll(); else selectTopic('which');
     $('pick-title').scrollIntoView({ block: 'start' });
-    if ($('tab-which')) $('tab-which').focus();
+    if ($('tab-which')) { pfReveal($('tab-which')); $('tab-which').focus(); }
   }
   // the contract with the mastery item (part 2, item 3): a mixed solve carries mixed: true and the first move picked
   function whichSolvedEvent(ev) {
@@ -8107,6 +8164,7 @@
     ssOptRender(on);
     ssStage(stage, v, on, redraw === true);
     ssRenderSure(v);
+    pfSync();   // one way in (4.1): the fold of "Pick a problem" follows the session's card
     if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
   }
   function ssBtn(id, cls, words, fn, icon) {
@@ -9875,7 +9933,7 @@
     var first = D.topics[0].id;
     selectTopic(first);
     var tb = $('tab-' + first);
-    if (tb) tb.focus();
+    if (tb) { pfReveal(tb); tb.focus(); }
   }
 
   // ---- a multiple-choice pick

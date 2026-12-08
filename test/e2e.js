@@ -91,6 +91,12 @@ const FULL_MODE = '(() => { const prev = Object.getOwnPropertyDescriptor(window,
 // speech.voiceWaitMs and then show its "needs a voice" line, in the middle of whatever a check is doing. Every check that
 // is not about reading aloud runs with no speech in the browser instead: the same line, there from the start. The
 // read-aloud checks (4x) pass { speech: true } and bring their own mocked speechSynthesis (and the real wait, by the clock).
+// One way in on Practice (docs/review-2026-12-feel.md, 4.1): the pills and the problem list now sit in a fold that is
+// closed while today's session's card shows and closes again after a problem is picked. The checks written before it
+// click the pills and the problems directly, so they run with the fold switched off (practice.fold in
+// src/look-config.js): the older open panel with one row of pills. The fold's own checks (section feel-4-1) pass
+// { fold: true }, and E2E_FOLD=1 runs every check with the fold on.
+const NO_FOLD = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckLookConfig"); let c; Object.defineProperty(window, "StepCheckLookConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.practice) v.practice.fold = false; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
 const NO_SPEECH = '(() => { try { Object.defineProperty(window, "speechSynthesis", { configurable: true, get() { return undefined; } }); } catch (e) { /* as it is */ } })();';
 // The owner's "one way in" rule (docs/design-system.md, Buttons): a tab never shows two filled (primary) buttons in the
 // window at once. The page is scrolled from top to bottom in steps of half a window; at each stop, the filled buttons of
@@ -123,6 +129,7 @@ async function newPage(browser, opts) {
   });
   if (opts.mock) await page.addInitScript(MOCK);
   if (!opts.speech) await page.addInitScript(NO_SPEECH);
+  if (!opts.fold && !process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills directly
   if (opts.init) await page.addInitScript(opts.init);   // a script that runs before the page's own (a config override)
   if (opts.mode !== 'quick') await page.addInitScript(FULL_MODE);   // step N: the checks written for the full check-up run it (4h, 4o, the plan)
   if (opts.before) { await page.route('https://other.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p id="other">another page</p>' })); await page.goto('https://other.test/'); }   // a page before the app in the history
@@ -13653,6 +13660,140 @@ async function feelPaceChecks(browser) {
   }
 }
 
+// ------------------------------------------------ one way in on Practice (docs/review-2026-12-feel.md, 4.1)
+// The pills and the problem list in a native fold: closed under "Or pick a problem myself" while today's session's card
+// shows, the four ways to practice that are not a kind of problem under "Other ways to practice", and closed again under
+// "Pick another problem" once a problem is opened on the sheet. Keyboard only, Spanish, 320 px, dark, forced colors,
+// nothing stored or sent. E2E_ONLY=feel-4-1 runs these alone.
+async function feel41Checks(browser) {
+  const STR = require('../src/strings.js'), PDATA = require('../src/problems.js');
+  const KINDS = PDATA.topics.map((t) => t.id), MODES = ['custom', 'find', 'which', 'path'];
+  const sent = []; const outside = (page) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  const view = (page) => page.evaluate(() => {
+    const vis = (el) => !!el && el.getClientRects().length > 0 && el.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true });
+    const f = document.getElementById('pick-fold'), m = document.getElementById('mode-fold'), s = document.getElementById('pick-fold-sum');
+    const ids = (sel) => Array.from(document.querySelectorAll(sel)).map((b) => b.id.replace(/^tab-/, ''));
+    const pickBtns = Array.from(document.querySelectorAll('#pick-panel button, #pick-panel summary')).filter(vis).length;
+    const tabBtns = Array.from(document.querySelectorAll('#view-practice button, #view-practice summary, #view-practice input, #view-practice select, #view-practice textarea')).filter(vis).length;
+    return { made: !!f, open: f && f.open, sum: s && s.textContent, sumH: s ? s.getBoundingClientRect().height : 0, modesOpen: m && m.open, modesSum: (document.getElementById('mode-fold-sum') || {}).textContent,
+      kinds: ids('#topic-tabs [role="tab"]'), modes: ids('#mode-tabs [role="tab"]'), modesName: (document.getElementById('mode-tabs') || { getAttribute() { return null; } }).getAttribute('aria-labelledby'),
+      pillsShown: vis(document.querySelector('#topic-tabs [role="tab"]')), listShown: vis(document.querySelector('#topic-body .problem-btn')), ownShown: vis(document.getElementById('custom-problem')),
+      sheet: vis(document.getElementById('row-0')), session: vis(document.getElementById('ss-box')) && document.getElementById('ss-box').getAttribute('data-mode'),
+      pickBtns, tabBtns, active: document.activeElement && (document.activeElement.id || document.activeElement.tagName), sideScroll: document.documentElement.scrollWidth > window.innerWidth,
+      topic: (document.querySelector('#pick-panel [role="tab"][aria-selected="true"]') || {}).id || null,
+      headings: Array.from(document.querySelectorAll('#view-practice h1, #view-practice h2, #view-practice h3, #view-practice h4')).filter(vis).map((x) => +x.tagName[1]) };
+  });
+  const brief = (v) => JSON.stringify(Object.assign({}, v, { kinds: undefined, modes: undefined, headings: undefined, modesSum: undefined, modesName: undefined }));
+  const tabTo = (page, id) => tabUntil(page, '!!document.activeElement && document.activeElement.id === ' + JSON.stringify(id));
+
+  // --- English at 390 px, keyboard only
+  {
+    const { page, ctx, errors } = await newPage(browser, { fold: true, viewport: { width: 390, height: 844 } });
+    outside(page);
+    await page.waitForSelector('#ss-box:not([hidden])');
+    let v = await view(page);
+    console.log('  feel-4-1: the first screen at 390 px: ' + v.tabBtns + ' controls on the Practice tab, ' + v.pickBtns + ' in "Pick a problem"');
+    ok('feel-4-1: while the session\'s card shows, the pills and the problem list are folded under "Or pick a problem myself"; the sample sheet stays',
+      v.made && v.open === false && v.sum === 'Or pick a problem myself' && v.session === 'session' && !v.pillsShown && !v.listShown && v.sheet && v.pickBtns === 1, brief(v));
+    ok('feel-4-1: the kinds of problem are the first row; the four other ways to practice are their own row, named "Other ways to practice"',
+      JSON.stringify(v.kinds) === JSON.stringify(KINDS) && v.modes.length >= 1 && v.modes.every((id) => MODES.includes(id)) && v.modes[0] === 'custom' && !v.kinds.some((id) => MODES.includes(id)) &&
+      v.modesSum === 'Other ways to practice' && v.modesName === 'mode-fold-sum' && v.modesOpen === false, brief(v));
+    ok('feel-4-1: the summary is a 44 px tap target and the headings skip no level', v.sumH >= 44 && v.headings.every((x, i) => i === 0 || x <= v.headings[i - 1] + 1), brief(v));
+    ok('feel-4-1: one filled button in the window at every stop of the first screen', (await twoFilled(page)).length === 0, JSON.stringify(await twoFilled(page)));
+    // open it by keyboard
+    ok('feel-4-1: the fold\'s summary is reached with Tab', await tabTo(page, 'pick-fold-sum'), brief(await view(page)));
+    await page.keyboard.press('Enter');
+    v = await view(page);
+    ok('feel-4-1: Enter opens it: the pills and the problem list show, "Other ways to practice" still closed', v.open && v.pillsShown && v.listShown && v.modesOpen === false, brief(v));
+    // arrow keys along the kinds
+    ok('feel-4-1: Tab reaches the first row of pills', await tabTo(page, 'tab-' + PDATA.problems[0].topic), brief(await view(page)));
+    await page.keyboard.press('End');
+    v = await view(page);
+    ok('feel-4-1: End moves along the kinds only (the last kind, never a mode)', v.active === 'tab-' + KINDS[KINDS.length - 1], v.active);
+    await page.keyboard.press('Enter');
+    v = await view(page);
+    ok('feel-4-1: picking a kind keeps the fold open with its list', v.open && v.listShown && v.topic === 'tab-' + KINDS[KINDS.length - 1], brief(v));
+    // a problem by keyboard
+    ok('feel-4-1: Tab reaches a problem in the list', await tabUntil(page, () => !!document.activeElement && document.activeElement.classList.contains('problem-btn')), brief(await view(page)));
+    await page.keyboard.press('Enter');
+    v = await view(page);
+    ok('feel-4-1: picking a problem folds the panel to "Pick another problem" and puts the focus on line 1', v.open === false && v.sum === 'Pick another problem' && v.active === 'line-0' && !v.listShown, brief(v));
+    // the other ways to practice
+    await page.focus('#pick-fold-sum');
+    await page.keyboard.press('Enter');
+    ok('feel-4-1: Tab reaches "Other ways to practice"', await tabTo(page, 'mode-fold-sum'), brief(await view(page)));
+    await page.keyboard.press('Enter');
+    ok('feel-4-1: Tab reaches "My own problem" inside it', await tabTo(page, 'tab-custom'), brief(await view(page)));
+    await page.keyboard.press('Enter');
+    v = await view(page);
+    ok('feel-4-1: "My own problem" opens its box inside the open folds', v.open && v.modesOpen && v.ownShown && v.topic === 'tab-custom', brief(v));
+    // back to a kind and a problem by mouse
+    await page.click('#tab-linear');
+    await page.click('#topic-body .problem-btn >> nth=1');
+    v = await view(page);
+    ok('feel-4-1: a problem picked with the mouse folds it again', v.open === false && v.sum === 'Pick another problem', brief(v));
+    ok('feel-4-1: nothing stored or sent, no page errors', sent.length === 0 && await stored(page) && errors.length === 0, sent.concat(errors).join(' | '));
+    await page.screenshot({ path: path.join(SHOTS, 'feel-4-1-picked.png'), fullPage: false });
+    await ctx.close();
+  }
+
+  // --- "Not today" opens it; the session hides the panel and the session's own problem leaves it folded
+  {
+    const { page, ctx, errors } = await newPage(browser, { fold: true, viewport: { width: 1280, height: 900 } });
+    outside(page);
+    await page.waitForSelector('#ss-box:not([hidden])');
+    await page.screenshot({ path: path.join(SHOTS, 'feel-4-1-first.png'), fullPage: true });
+    await page.click('#ss-not-today');
+    let v = await view(page);
+    ok('feel-4-1: "Not today" on the session opens "Pick a problem"', v.open && v.pillsShown && v.listShown, brief(v));
+    await page.click('#ss-start');
+    await page.waitForSelector('#pick-panel', { state: 'hidden' });
+    const stop = await page.$('#ss-stop');
+    if (stop) {
+      await stop.click();
+      await page.waitForSelector('#pick-panel', { state: 'visible' });
+      v = await view(page);
+      ok('feel-4-1: after "Stop for now" the session\'s card offers "Keep going" and "Pick a problem" is back, folded under its summary',
+        v.made && v.open === false && v.session === 'session' && !!(await page.$('#ss-keep-going')) && v.pickBtns === 1, brief(v));
+    }
+    ok('feel-4-1 (session): nothing stored or sent, no page errors', sent.length === 0 && await stored(page) && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // --- Spanish at 320 px, dark; then forced colors
+  for (const c of [{ name: 'Spanish at 320 px, dark', opts: { query: '?lang=es', dark: true }, es: true }, { name: 'English at 320 px, forced colors', opts: { forced: true }, es: false }]) {
+    const { page, ctx, errors } = await newPage(browser, Object.assign({ fold: true, viewport: { width: 320, height: 640 } }, c.opts));
+    outside(page);
+    await page.waitForSelector('#ss-box:not([hidden])');
+    const W = c.es ? STR.es : STR.en;
+    let v = await view(page);
+    ok('feel-4-1, ' + c.name + ': the fold\'s words, folded, no sideways scroll', v.open === false && v.sum === W['pk-first'] && v.modesSum === W['pk-modes'] && !v.sideScroll && v.sumH >= 44, brief(v));
+    await page.click('#pick-fold-sum');
+    await page.click('#mode-fold-sum');
+    v = await view(page);
+    ok('feel-4-1, ' + c.name + ': both folds open, every pill inside the width', v.open && v.modesOpen && !v.sideScroll &&
+      await page.evaluate(() => Array.from(document.querySelectorAll('#pick-panel [role="tab"]')).every((b) => b.getBoundingClientRect().right <= window.innerWidth + 0.5)), brief(v));
+    const chevron = await page.evaluate(() => { const cs = getComputedStyle(document.getElementById('pick-fold-sum'), '::before'); return { w: cs.borderRightWidth, color: cs.borderRightColor, ink: getComputedStyle(document.getElementById('pick-fold-sum')).color }; });
+    ok('feel-4-1, ' + c.name + ': the open / closed chevron is drawn (a shape, not color alone)', parseFloat(chevron.w) >= 2, JSON.stringify(chevron));
+    await page.click('#topic-body .problem-btn >> nth=2');
+    v = await view(page);
+    ok('feel-4-1, ' + c.name + ': a problem folds it to its words for "Pick another problem"', v.open === false && v.sum === W['pk-again'], brief(v));
+    if (c.es) await page.screenshot({ path: path.join(SHOTS, 'feel-4-1-es-320-dark.png'), fullPage: false });
+    ok('feel-4-1, ' + c.name + ': nothing stored or sent, no page errors', sent.length === 0 && await stored(page) && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // --- the switch: practice.fold false is the older open panel with one row of pills (what the older checks run on)
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const v = await view(page);
+    ok('feel-4-1: with practice.fold false there is no fold and one row of pills, the ways to practice last', !v.made && v.pillsShown && v.kinds.slice(0, KINDS.length).join() === KINDS.join() && v.kinds[KINDS.length] === 'custom', brief(v));
+    ok('feel-4-1 (switch off): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 
 let browser;
 (async () => {
@@ -13731,6 +13872,8 @@ let browser;
   // E2E_ONLY=feel-2-5: the pictures for the units that had none (the December 2026 review, proposal 2.5)
   if (process.env.E2E_ONLY === 'feel-2-5') { await feel25Checks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'feel-3-1') { await feel31Checks(browser); await finish(); return; }
+  // one way in on Practice (docs/review-2026-12-feel.md, 4.1)
+  if (process.env.E2E_ONLY === 'feel-4-1') { await feel41Checks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -20003,6 +20146,8 @@ let browser;
 
   // ------------------------------------------------ a change of pace inside "Today's session" (December 2026 review, 3.4)
   await feelPaceChecks(browser);
+  // ------------------------------------------------ one way in on Practice (docs/review-2026-12-feel.md, 4.1)
+  await feel41Checks(browser);
 
   // ------------------------------------------------ screen readers: the ARIA snapshots of 8 key flows (test/aria/)
   await ariaChecks(browser);
