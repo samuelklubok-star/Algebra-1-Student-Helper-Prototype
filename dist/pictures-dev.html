@@ -1929,6 +1929,9 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .gd-mark--open { fill: var(--sheet); stroke: var(--pen); stroke-width: 2.5; }
 .gd-mark-label { fill: var(--ink); font-size: 12px; font-weight: 700; dominant-baseline: central; paint-order: stroke; stroke: var(--sheet); stroke-width: 3px; }
 .gd-userline, .gd-boundary { stroke: var(--pen); stroke-width: 2.5; }
+/* the points the student typed on the sheet (review December 2026, 2.2): an outlined diamond, apart from a placed dot */
+.gd-typed { fill: var(--sheet); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+.gd-typed-label { fill: var(--ink-2); font-size: 11px; font-weight: 700; dominant-baseline: central; paint-order: stroke; stroke: var(--sheet); stroke-width: 3px; }
 .gd-boundary--dashed { stroke-dasharray: 9 6; }
 .gd-boundary--draft { stroke-width: 1.5; stroke-dasharray: 2 4; }
 .gd-shade { fill: var(--pen); fill-opacity: .16; stroke: none; }
@@ -1949,6 +1952,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   .gd text { fill: CanvasText; stroke: none; }
   .gd-mark { fill: Highlight; stroke: Canvas; }
   .gd-mark--open { fill: Canvas; stroke: Highlight; }
+  .gd-typed { fill: Canvas; stroke: CanvasText; }
   .gd-userline, .gd-boundary, .gd-ray { stroke: Highlight; }
   .gd-ray-head { fill: Highlight; }
   .gd-shade { fill: Highlight; fill-opacity: .25; }
@@ -16518,7 +16522,10 @@ html { scrollbar-gutter: stable; }
     'gd-dot-open': 'An open circle at {p}.', 'gd-dot-closed': 'A closed dot at {p}.', 'gd-dot-plain': 'A point at {p}.',
     'gd-done': 'Lines you wrote before: {n}, drawn lighter.',
     'gd-given': 'The graph from the problem: {what}', 'gd-given-plain': 'The graph from the problem.', 'gd-given-option': 'Graph {letter}: {what}',
-    'gd-given-table': 'The table from the problem: {what}'
+    'gd-given-table': 'The table from the problem: {what}',
+    'gd-typed': 'Points you typed on line {n}: {list}.', 'gd-typed-nums': 'Numbers you typed on line {n}: {list}.',
+    'gd-typed-off': 'Some of them do not fit in this picture.',
+    'gd-typed-note': 'The diamonds show the points you typed on line {n}.', 'gd-typed-note-line': 'The diamonds show the numbers you typed on line {n}.'
   };
 
   var es = {
@@ -18081,7 +18088,10 @@ html { scrollbar-gutter: stable; }
     'gd-dot-open': 'Un círculo abierto en {p}.', 'gd-dot-closed': 'Un punto cerrado en {p}.', 'gd-dot-plain': 'Un punto en {p}.',
     'gd-done': 'Líneas que ya escribiste: {n}, dibujadas más claras.',
     'gd-given': 'La gráfica del problema: {what}', 'gd-given-plain': 'La gráfica del problema.', 'gd-given-option': 'Gráfica {letter}: {what}',
-    'gd-given-table': 'La tabla del problema: {what}'
+    'gd-given-table': 'La tabla del problema: {what}',
+    'gd-typed': 'Puntos que escribiste en la línea {n}: {list}.', 'gd-typed-nums': 'Números que escribiste en la línea {n}: {list}.',
+    'gd-typed-off': 'Algunos no caben en este dibujo.',
+    'gd-typed-note': 'Los rombos muestran los puntos que escribiste en la línea {n}.', 'gd-typed-note-line': 'Los rombos muestran los números que escribiste en la línea {n}.'
   };
 
   // ---- data lists (Part 4, item 13; extension 13): the named slips, the plots and the engine's words, English then
@@ -18646,14 +18656,15 @@ html { scrollbar-gutter: stable; }
     // squares of a half lands on the half), so a half in the answer changes nothing the student sees or hears.
     // A square is at least minCell px tall, the grid at most maxHeight px tall (taller: the squares get shorter). A tick
     // label at most every labelGapX / labelGapY px. maxPoints: the most points the student places at once (line and
-    // ineq keep the last two, numline one). samples: points per curve of a given graph. given: the picture of a read,
+    // ineq keep the last two, numline one). typedMax: the most points typed on a line that the grid draws as the
+    // student's own (review December 2026, 2.2). samples: points per curve of a given graph. given: the picture of a read,
     // compare or choose problem (maxCells squares at most each way; optionWidth for each graph to choose from).
     grid: {
       tools: { plot: 'points', move: 'points', cross: 'points', line: 'line', numline: 'numline', ineq: 'ineq', curve: 'curve' },
       steps: [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000],
       maxCells: 30, maxCellsExact: 60, minHalf: 10, slack: 3, round: 5, around: 4, crossReach: 20, halfTap: 0.2,
       minCell: 9, maxHeight: 460, labelGapX: 26, labelGapY: 18,
-      maxPoints: 8, samples: 200,
+      maxPoints: 8, samples: 200, typedMax: 12,
       numline: { height: 78 },
       given: { maxCells: 20, optionWidth: 230 }
     },
