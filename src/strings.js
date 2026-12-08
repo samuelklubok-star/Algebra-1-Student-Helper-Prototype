@@ -913,6 +913,8 @@
     'nx-level': 'Help {k} of {n}',
     'nx-more': 'More help',
     'nx-close': 'Close',
+    // help that replaces, not piles up (feel review 4.3): the help already shown, folded under one closed line
+    'help-earlier': 'Earlier help ({n})',
     'nx-move-tag': 'Move',
     'nx-why-tag': 'Why',
     'nx-step': 'Step {k}',
@@ -2359,6 +2361,7 @@
     'nx-level': 'Ayuda {k} de {n}',
     'nx-more': 'Más ayuda',
     'nx-close': 'Cerrar',
+    'help-earlier': 'Ayuda anterior ({n})',
     'nx-move-tag': 'Movimiento',
     'nx-why-tag': 'Por qué',
     'nx-step': 'Paso {k}',

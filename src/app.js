@@ -1594,10 +1594,35 @@
       if (o) { o.textContent = t('nx-offer'); o.hidden = false; }
     }, secs * 1000);
   }
+  // ---------------------------------------------------------------- help that replaces, not piles up (feel review 4.3)
+  // One help tool at a time: "What's next?" or "See an example" opening (or moving on) closes the other panel and
+  // folds the coach's hints under "Earlier help"; the coach's hints moving on close both panels (requestHint). All
+  // three buttons stay; nothing here changes what counts as help.
+  function helpTakeOver(which) {
+    var H = state.hint;
+    if (H && H.items && H.items.length) { H.foldAll = true; H.earlierOpen = false; }
+    if (which !== 'next') state.next = null;
+    if (which !== 'example') state.example = null;
+  }
+  function helpUnfold() { if (state.hint) state.hint.foldAll = false; }
+  // the fold: a native <details> (opens by keyboard, says whether it is open), closed unless the student opened it
+  function earlierFold(n, open, onToggle) {
+    var d = h('details', { class: 'help-earlier', 'data-fk': 'help-earlier' }, h('summary', { class: 'help-earlier__sum', 'data-fk': 'help-earlier-sum', text: t('help-earlier', { n: n }) }));
+    if (open) d.open = true;
+    d.addEventListener('toggle', function () { onToggle(d.open); });
+    return d;
+  }
+  function earlierFoldSet(d, n, open) {
+    var sum = d.querySelector('summary'), words = t('help-earlier', { n: n });
+    if (sum && sum.textContent !== words) sum.textContent = words;
+    if (d.open !== open) d.open = open;
+  }
   function nextClose() { if (state.next) { state.next = null; renderFeedback(); } }
   // the panel's own Close: the button goes with the panel, so the focus goes back to "What's next?" (as the example
   // panel's Close goes back to "See an example"); a Check closes the panel through nextClose and keeps its own focus
-  function nextCloseButton() { nextClose(); focusEl($('btn-next')); }
+  // (feel review 4.3: the panel closed by its own button gives the coach's newest hint its place back, quietly: it was
+  // read when it came)
+  function nextCloseButton() { if (state.next) helpUnfold(); liveQuiet(nextClose); focusEl($('btn-next')); }
   function nextLogMove(move) { var log = tree.nextLog || (tree.nextLog = {}); log[move] = (log[move] || 0) + 1; }
   function nextPress() {
     if (!NX || ssHides('whats-next')) return;
@@ -1605,11 +1630,12 @@
     if (!text) return;
     nextIdleArm();
     var key = problemKey(), r = S.check(text, linesToCheck(), checkOpts());
-    if (!r.ok) { state.next = { key: key, level: 1, plan: { ok: false, reason: 'unknown' } }; liveQuiet(renderFeedback); pmLand('.next'); return; }
+    if (!r.ok) { helpTakeOver('next'); state.next = { key: key, level: 1, plan: { ok: false, reason: 'unknown' } }; liveQuiet(renderFeedback); pmLand('.next'); return; }
     var fromIndex = r.lastOkIndex, fromRaw = fromIndex >= 0 ? r.lines[fromIndex].raw : null;
     var N = state.next;
+    helpTakeOver('next');
     if (N && N.key === key && N.fromRaw === fromRaw && N.fromIndex === fromIndex && N.plan && N.plan.ok) {
-      if (N.level < NXC.next.levels) N.level++;
+      if (N.level < NXC.next.levels) { N.level++; N.earlierOpen = false; }
     } else {
       var pl = r.state === 'complete' ? { ok: false, reason: 'finished' } : NX.plan(r.problem, fromRaw, { word: !!wordProblem(), lines: linesToCheck() });
       N = state.next = { key: key, fromIndex: fromIndex, fromRaw: fromRaw, level: 1, plan: pl, picked: [], right: false, menu: [], example: null, seed: (state.session.checks || 0) + ':' + fromIndex };
@@ -1837,6 +1863,7 @@
         }
       } catch (e) { tpl = null; }
     }
+    helpTakeOver('example');
     state.example = { key: key, skill: pk ? pk.skill : null, items: pk ? pk.items : [], at: pk ? pk.at : 0, stepped: false, template: tpl };
     if (pk) { exampleLog(pk.skill); exSeenNote(pk.items[pk.at]); }
     if (pk || tpl) celeNoteExample();   // a worked example is on screen, not the kind note (proposal 1.3)
@@ -1844,7 +1871,7 @@
     liveQuiet(renderFeedback);   // quiet, as in nextPress: the example's top line is read by the focus
     pmLand('[data-fk="exm-top"]');
   }
-  function exampleClose() { if (state.example) { state.example = null; renderFeedback(); focusEl($('btn-example')); } }
+  function exampleClose() { if (state.example) { state.example = null; helpUnfold(); liveQuiet(renderFeedback); focusEl($('btn-example')); } }
   function exampleStep(delta) {
     var X = state.example;
     if (!X || !X.items.length) return;
@@ -1945,12 +1972,16 @@
       return;
     }
     var n = NXC.next.levels;
+    // the levels before the newest fold under one closed "Earlier help (n)" (feel review 4.3)
+    var fold = N.level > 1 ? earlierFold(N.level - 1, !!N.earlierOpen, function (open) { N.earlierOpen = open; }) : null;
+    if (fold) box.appendChild(fold);
+    var place = function (k, el) { (k < N.level ? fold : box).appendChild(el); };
     // level 1: the part to look at
     var l1 = h('div', { class: 'next-level', 'data-fk': 'nx-level-1', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('nx-level', { k: 1, n: n }) }),
       h('p', { class: 'hint-text', text: N.fromIndex >= 0 ? t('nx-l1', { n: N.fromIndex + 1 }) : t('nx-l1-problem') }));
     var fl1 = nextFocusLine(N);
     if (fl1) l1.appendChild(fl1);
-    box.appendChild(l1);
+    place(1, l1);
     // level 2: pick the move
     if (N.level >= 2) {
       var l2 = h('div', { class: 'next-level', 'data-fk': 'nx-level-2', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('nx-level', { k: 2, n: n }) }), h('p', { class: 'hint-text', id: 'nx-menu-label', text: t('nx-l2') }));
@@ -1962,12 +1993,12 @@
       });
       l2.appendChild(menu);
       if (N.picked.length) l2.appendChild(h('p', { class: 'next-note', role: 'status', 'data-fk': 'nx-pick-note', tabindex: '-1', text: N.right ? t('nx-right') : t('nx-wrong') }));
-      box.appendChild(l2);
+      place(2, l2);
     }
     // level 3: the picture
     if (N.level >= 3) {
       var l3 = h('div', { class: 'next-level', 'data-fk': 'nx-level-3', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('nx-level', { k: 3, n: n }) }), h('p', { class: 'hint-text', text: t('nx-l3') }));
-      box.appendChild(l3);
+      place(3, l3);
       body.appendChild(box);   // in the page first, so the picture is laid out for the width it gets
       var vis = NX.visual(pl);
       // no picture: the next press shows an example, or, when this move has none (a graph problem), try it on the work
@@ -1988,7 +2019,7 @@
         card.appendChild(h('p', { class: 'ex-why' }, h('span', { class: 'ex-tag', text: t('nx-why-tag') }), ' ', mathNodes(t(ex.point.key, ex.point.params), true)));
         l4.appendChild(card);
       } else l4.appendChild(h('p', { class: 'field-note', text: t('nx-l4-none') }));
-      box.appendChild(l4);
+      place(4, l4);
     }
     var actions = h('div', { class: 'coach-actions' });
     if (N.level < n) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'nx-more', onclick: nextPress }, t('nx-more')));
@@ -2236,6 +2267,10 @@
     // or a sample's own first hint moves nothing.
     var fromBox = !!(document.activeElement && $('feedback-body').contains(document.activeElement));
     H.loading = true; H.error = ''; H.loadingLevel = level; H.landNext = fromBox;
+    // help that replaces, not piles up (feel review 4.3): the coach's hints move on, so "What's next?" and the example
+    // panel close, and the hints already shown fold (closed) under "Earlier help"
+    H.foldAll = false; H.earlierOpen = false;
+    state.next = null; state.example = null;
     if (opts && opts.asked) hoHintAsked();   // the hand-off card's rapid-hints count (Part 2, item 1)
     var modelLine = wordProblem() && state.result && state.result.lines[state.result.firstWrong] && state.result.lines[state.result.firstWrong].model;
     // the AI coach writes levels 1 to 3 only; the guided step (4) and the full solution (5) are always built in
@@ -2705,9 +2740,21 @@
   function coachTail(coach, H) {
     // a hint already in the box stays the node it is (pmUpdateCoach keeps them): the box is a live region, and a node
     // put back in would be read again, so only a hint that is new is made and read
+    // help that replaces, not piles up (feel review 4.3): the newest hint stays in view and the hints before it fold
+    // into one closed "Earlier help (n)"; while a new hint is on its way, or "What's next?" or "See an example" took
+    // over (H.foldAll), every hint shown so far folds. A hint moved into the closed fold is the same node and is not
+    // read again (a closed <details> hides its content from a screen reader).
+    var nFold = H.foldAll || H.loading ? H.items.length : Math.max(0, H.items.length - 1);
+    var fold = coach.querySelector('.help-earlier');
+    if (nFold > 0) {
+      if (!fold) { fold = earlierFold(nFold, !!H.earlierOpen, function (open) { H.earlierOpen = open; }); coach.appendChild(fold); }
+      else earlierFoldSet(fold, nFold, !!H.earlierOpen);
+    } else if (fold) { fold.parentNode.removeChild(fold); fold = null; }
     H.items.forEach(function (it, i) {
-      if (coach.querySelector('[data-fk="hint-' + (i + 1) + '"]')) return;
-      var n = hintNode(it); n.setAttribute('data-fk', 'hint-' + (i + 1)); coach.appendChild(n);
+      var n = coach.querySelector('[data-fk="hint-' + (i + 1) + '"]');
+      if (!n) { n = hintNode(it); n.setAttribute('data-fk', 'hint-' + (i + 1)); }
+      var home = i < nFold ? fold : coach;
+      if (n.parentNode !== home) home.appendChild(n);
     });
     // "Read aloud": one button for the box, under its label (the picture card stays right over the hints and the
     // buttons); it reads the newest hint, or the coach's message so far
@@ -2756,7 +2803,7 @@
     // the hints already shown stay too: only the "Read aloud" slot, the thinking row, the note and the buttons are drawn
     // again, so a screen reader hears the new hint and not every hint before it
     var kept = function (c) { var m = /^hint-(\d+)$/.exec(c.getAttribute('data-fk') || ''); return !!m && +m[1] <= H.items.length; };
-    Array.prototype.slice.call(coach.children).forEach(function (c) { if (c !== fig && c !== vfig && !c.classList.contains('coach-label') && !kept(c)) coach.removeChild(c); });
+    Array.prototype.slice.call(coach.children).forEach(function (c) { if (c !== fig && c !== vfig && !c.classList.contains('coach-label') && !c.classList.contains('help-earlier') && !kept(c)) coach.removeChild(c); });
     coachTail(coach, H);
     return true;
   }

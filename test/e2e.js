@@ -8501,9 +8501,14 @@ async function fixes2026A11y(browser) {
     await page.evaluate(() => {
       const b = document.getElementById('feedback-body');
       window.__ins = [];
+      // feel review 4.3: a hint moved into the closed "Earlier help" fold is not read (a closed <details> hides its
+      // content), so it is left out; the fold itself is heard by its summary's words alone
+      const folded = (n) => !!n.parentElement && !!n.parentElement.closest('details:not([open])') && !(n.parentElement.closest('summary'));
       new MutationObserver((ms) => ms.forEach((m) => Array.from(m.addedNodes).forEach((n) => {
-        if (n.nodeType === 3) { if (n.textContent.trim()) window.__ins.push({ hints: [], kind: 'text', text: n.textContent.trim().slice(0, 80) }); return; }
+        if (folded(n)) return;
+        if (n.nodeType === 3) { if (n.textContent.trim()) window.__ins.push({ hints: [], kind: n.parentElement && n.parentElement.closest('.help-earlier > summary') ? 'fold' : 'text', text: n.textContent.trim().slice(0, 80) }); return; }
         if (n.nodeType !== 1) return;
+        if (n.matches('details.help-earlier')) { window.__ins.push({ hints: [], kind: 'fold', text: n.querySelector('summary').textContent }); return; }
         const hints = (n.matches('.hint[data-fk]') ? [n] : Array.from(n.querySelectorAll('.hint[data-fk]'))).map((x) => x.getAttribute('data-fk'));
         const kind = n.matches('.hint') ? 'hint' : n.matches('.thinking') ? 'thinking' : n.matches('.coach-actions') ? 'actions' : n.matches('.speak') ? 'speak' : n.matches('.coach') ? 'coach' : n.tagName.toLowerCase() + '.' + n.className;
         window.__ins.push({ hints, kind, text: n.textContent.replace(/\s+/g, ' ').trim().slice(0, 80) });
@@ -8531,17 +8536,18 @@ async function fixes2026A11y(browser) {
     const check = (label, r, n) => {
       const hintsIn = r.ins.reduce((a, x) => a.concat(x.hints), []), kinds = r.ins.map((x) => x.kind), oldText = r.before;
       const again = r.ins.filter((x) => oldText.some((t) => x.text.includes(t.slice(0, 40))));
-      ok('a11y 10-1, ' + label + ': hints 1 to ' + (n - 1) + ' are the same nodes across the rung (never taken out and put back), and so are the card and the verdict',
+      ok('a11y 10-1, ' + label + ': hints 1 to ' + (n - 1) + ' are the same nodes across the rung (never redrawn; since feel review 4.3 moved into the closed "Earlier help" fold), and so are the card and the verdict',
         r.old.every((x) => x === 'kept') && r.card !== false && r.verdict && r.count === n, JSON.stringify({ old: r.old, card: r.card, verdict: r.verdict, count: r.count }));
       ok('a11y 10-1, ' + label + ': the only hint put into the live region is hint ' + n + ', once', hintsIn.join() === 'hint-' + n, JSON.stringify(hintsIn));
       ok('a11y 10-1, ' + label + ': no node put into the live region carries the words of an earlier hint', again.length === 0, JSON.stringify(again));
-      ok('a11y 10-1, ' + label + ': besides the new hint only the thinking row, the "Read aloud" slot and the buttons were drawn again', kinds.every((k) => ['hint', 'thinking', 'actions', 'speak'].includes(k)), JSON.stringify(kinds));
+      ok('a11y 10-1, ' + label + ': besides the new hint only the thinking row, the "Read aloud" slot, the buttons and the "Earlier help" fold\'s words were drawn again', kinds.every((k) => ['hint', 'thinking', 'actions', 'speak', 'fold'].includes(k)) &&
+        r.ins.filter((x) => x.kind === 'fold').every((x) => /^Earlier help \(\d+\)$/.test(x.text)), JSON.stringify(kinds));
     };
     check('hint 2', await rung('still-stuck', 2), 2);
     check('hint 3 (the example)', await rung('show-example', 3), 3);
     check('hint 4 (built in)', await rung('guide-step', 4), 4);
     const v = await page.evaluate(() => ({ focus: document.activeElement && document.activeElement.getAttribute('data-fk'), tags: Array.from(document.querySelectorAll('#feedback-body .hint:not(.pm):not(.vz) .hint-tag')).map((e) => e.textContent) }));
-    ok('a11y 10-1: after four rungs the box still shows hints 1 to 4 in order, with focus on hint 4', v.tags.join() === 'Hint 1,Hint 2,Hint 3,Hint 4' && v.focus === 'hint-4', JSON.stringify(v));
+    ok('a11y 10-1: after four rungs the box still holds hints 1 to 4 in order (1 to 3 folded under "Earlier help", feel review 4.3), with focus on hint 4', v.tags.join() === 'Hint 1,Hint 2,Hint 3,Hint 4' && v.focus === 'hint-4', JSON.stringify(v));
     ok('a11y 10-1: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -8628,6 +8634,8 @@ async function fixes2026A11y(browser) {
       ok('a11y 10-2: "More help" to level ' + k + ' puts nothing into the box while it is a live region (the earlier levels and the coach\'s buttons are not read again), and the focus lands on level ' + k,
         log.length > 0 && loud.length === 0, JSON.stringify(loud.length ? loud : log.length).slice(0, 400));
     }
+    // feel review 4.3: at level 4 the move menu (level 2) is folded under "Earlier help": the student opens it first
+    await page.evaluate(() => { const d = document.querySelector('#feedback-body .next > .help-earlier'); if (d) d.open = true; });
     const pick = await page.evaluate(() => { const b = document.querySelector('#feedback-body [data-fk^="nx-move-"]:not([disabled])'); return b ? b.getAttribute('data-fk') : null; });
     if (pick) {
       const log = await press('#feedback-body [data-fk="' + pick + '"]', '[data-fk="nx-pick-note"]');
@@ -13913,6 +13921,129 @@ async function feel42Checks(browser) {
   }
 }
 
+// Feel review 4.3 (docs/review-2026-12-feel.md): help that replaces, not piles up. The coach's hints before the newest
+// fold under one closed "Earlier help (n)"; "What's next?" and "See an example" each close the other and fold every
+// coach hint; the coach's hints moving on close both panels. All three buttons stay. Keyboard, Spanish at 320 px, dark
+// and forced colors, nothing stored or sent.
+async function feelHelpChecks(browser) {
+  const STR = require('../src/strings.js');
+  const sent = []; const outside = (page) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '' &&
+    (typeof indexedDB === 'undefined' || typeof indexedDB.databases !== 'function' ? Promise.resolve(true) : indexedDB.databases().then((d) => d.length === 0)));
+  // what the help area shows: the coach's fold (its words, open or not, the hints in it), the hints in view, the panels
+  const view = (page) => page.evaluate(() => {
+    const b = document.getElementById('feedback-body'), coach = b.querySelector('.coach:not(.pm-confirm)'), cf = coach && coach.querySelector(':scope > .help-earlier');
+    const seen = (e) => !!e && e.getClientRects().length > 0 && (typeof e.checkVisibility !== 'function' || e.checkVisibility());   // a closed <details> hides its content
+    const nx = b.querySelector('.next:not(.exm)'), nf = nx && nx.querySelector(':scope > .help-earlier');
+    return {
+      fold: cf ? { words: cf.querySelector('summary').textContent, open: cf.open, inside: Array.from(cf.querySelectorAll('.hint[data-fk]')).map((x) => x.getAttribute('data-fk')) } : null,
+      shown: Array.from(b.querySelectorAll('.coach .hint[data-fk]')).filter(seen).map((x) => x.getAttribute('data-fk')),
+      all: Array.from(b.querySelectorAll('.coach .hint[data-fk]')).map((x) => x.getAttribute('data-fk')),
+      next: nx ? { fold: nf ? { words: nf.querySelector('summary').textContent, open: nf.open, inside: Array.from(nf.querySelectorAll('.next-level[data-fk]')).map((x) => x.getAttribute('data-fk')) } : null,
+        shown: Array.from(nx.querySelectorAll('.next-level[data-fk]')).filter(seen).map((x) => x.getAttribute('data-fk')) } : null,
+      example: !!b.querySelector('.exm'),
+      buttons: ['btn-next', 'btn-example'].every((id) => seen(document.getElementById(id))),
+      focus: document.activeElement && (document.activeElement.getAttribute('data-fk') || document.activeElement.id),
+      sideways: document.documentElement.scrollWidth > innerWidth
+    };
+  });
+  const press = async (page, fk) => { await page.focus('[data-fk="' + fk + '"]'); await page.keyboard.press('Enter'); };
+  const W = (lang, n) => STR[lang]['help-earlier'].replace('{n}', n);
+
+  // ---- A. English, keyboard only, the whole round
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    outside(page);
+    await page.focus('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.keyboard.press('Enter');
+    await page.waitForSelector('[data-fk="hint-1"]');
+    let v = await view(page);
+    ok('feel 4.3: one hint shown: no "Earlier help" yet, hint 1 in view', !v.fold && v.shown.join() === 'hint-1', JSON.stringify(v));
+    await press(page, 'still-stuck'); await page.waitForSelector('[data-fk="hint-2"]');
+    await page.waitForFunction(() => document.activeElement && document.activeElement.getAttribute('data-fk') === 'hint-2');
+    v = await view(page);
+    ok('feel 4.3: "I’m still stuck" (by keyboard): hint 2 in view with the focus on it, hint 1 folded under one closed "Earlier help (1)"',
+      v.fold && v.fold.words === W('en', 1) && !v.fold.open && v.fold.inside.join() === 'hint-1' && v.shown.join() === 'hint-2' && v.focus === 'hint-2' && v.buttons, JSON.stringify(v));
+    // the fold opens by keyboard (a native <details>: its summary says whether it is open) and shows hint 1 again
+    await page.focus('.coach .help-earlier > summary'); await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.querySelector('.coach .help-earlier').open);
+    v = await view(page);
+    const role = await page.evaluate(() => { const s = document.querySelector('.coach .help-earlier > summary'); return { tag: s.tagName, h: s.getBoundingClientRect().height, tab: s.tabIndex }; });
+    ok('feel 4.3: "Earlier help" opens by keyboard (Enter on its summary) and shows hint 1 above hint 2; it is a native summary 44 px tall or more',
+      v.fold.open && v.shown.join() === 'hint-1,hint-2' && role.tag === 'SUMMARY' && role.h >= 44 && role.tab === 0, JSON.stringify({ v, role }));
+    // "What's next?": the coach's hints all fold (closed again), the panel opens; the example panel is not there
+    await page.focus('#btn-next'); await page.keyboard.press('Enter');
+    await page.waitForSelector('#feedback-body [data-fk="nx-level-1"]');
+    v = await view(page);
+    ok('feel 4.3: "What’s next?" opening folds every coach hint under a closed "Earlier help (2)" and shows level 1 alone',
+      v.fold && v.fold.words === W('en', 2) && !v.fold.open && v.shown.length === 0 && v.all.join() === 'hint-1,hint-2' && v.next && !v.next.fold && v.next.shown.join() === 'nx-level-1' && !v.example, JSON.stringify(v));
+    await press(page, 'nx-more');
+    await page.waitForFunction(() => document.activeElement && document.activeElement.getAttribute('data-fk') === 'nx-level-2');
+    v = await view(page);
+    ok('feel 4.3: "More help" in "What’s next?": level 2 in view with the focus on it, level 1 folded under a closed "Earlier help (1)" in the panel',
+      v.next && v.next.fold && v.next.fold.words === W('en', 1) && !v.next.fold.open && v.next.fold.inside.join() === 'nx-level-1' && v.next.shown.join() === 'nx-level-2' && v.focus === 'nx-level-2', JSON.stringify(v));
+    // the coach's next hint closes "What's next?"
+    await press(page, 'show-example'); await page.waitForSelector('[data-fk="hint-3"]');
+    v = await view(page);
+    ok('feel 4.3: the coach’s hints moving on ("Show me a similar example") close "What’s next?"; hint 3 in view, hints 1 and 2 under "Earlier help (2)"',
+      !v.next && v.fold && v.fold.words === W('en', 2) && !v.fold.open && v.fold.inside.join() === 'hint-1,hint-2' && v.shown.join() === 'hint-3' && v.buttons, JSON.stringify(v));
+    // "See an example": the coach's hints all fold
+    await page.focus('#btn-example'); await page.keyboard.press('Enter');
+    await page.waitForSelector('#feedback-body [data-fk="exm-top"]');
+    v = await view(page);
+    ok('feel 4.3: "See an example" folds every coach hint under "Earlier help (3)" and opens alone', v.example && !v.next && v.fold && v.fold.words === W('en', 3) && v.shown.length === 0, JSON.stringify(v));
+    // its own Close gives the newest hint its place back, and the focus goes back to "See an example"
+    await press(page, 'exm-close');
+    await page.waitForFunction(() => !document.querySelector('#feedback-body .exm'));
+    v = await view(page);
+    ok('feel 4.3: closing the example panel by its Close button shows hint 3 again (hints 1 and 2 stay under "Earlier help (2)"), focus back on "See an example"',
+      !v.example && v.fold.words === W('en', 2) && v.shown.join() === 'hint-3' && v.focus === 'btn-example', JSON.stringify(v));
+    await page.focus('#btn-example'); await page.keyboard.press('Enter');
+    await page.waitForSelector('#feedback-body [data-fk="exm-top"]');
+    // and "What's next?" after it closes the example panel
+    await page.focus('#btn-next'); await page.keyboard.press('Enter');
+    await page.waitForSelector('#feedback-body [data-fk="nx-level-1"]');
+    v = await view(page);
+    ok('feel 4.3: "What’s next?" after "See an example" closes the example panel (one help panel at a time)', !v.example && v.next && v.next.shown.join() === 'nx-level-1', JSON.stringify(v));
+    // the coach's next rung closes it again and shows hint 4 alone
+    await press(page, 'guide-step'); await page.waitForSelector('[data-fk="hint-4"]');
+    v = await view(page);
+    ok('feel 4.3: hint 4 closes "What’s next?" and the example panel; hints 1 to 3 under "Earlier help (3)", in order', !v.next && !v.example && v.fold.words === W('en', 3) && v.fold.inside.join() === 'hint-1,hint-2,hint-3' && v.shown.join() === 'hint-4', JSON.stringify(v));
+    // the buttons still read the help: the newest hint is what "Read aloud" would read (the last hint in the box)
+    ok('feel 4.3: every hint is still in the box in order (folded, never thrown away)', v.all.join() === 'hint-1,hint-2,hint-3,hint-4', JSON.stringify(v.all));
+    ok('feel 4.3: nothing stored and nothing sent', (await stored(page)) && sent.length === 0, sent.join(' | '));
+    ok('feel 4.3 (English): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- B. Spanish at 320 px (and dark): the words, no sideways scroll
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 320, height: 720 }, dark: true });
+    outside(page);
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]');
+    await page.click('[data-fk="still-stuck"]'); await page.waitForSelector('[data-fk="hint-2"]');
+    let v = await view(page);
+    ok('feel 4.3 (Spanish, 320 px, dark): hint 1 folds under "Ayuda anterior (1)", no page scroll sideways', v.fold && v.fold.words === W('es', 1) && v.shown.join() === 'hint-2' && !v.sideways, JSON.stringify(v));
+    await page.click('#btn-next'); await page.waitForSelector('#feedback-body [data-fk="nx-level-1"]');
+    await page.click('#feedback-body [data-fk="nx-more"]'); await page.waitForSelector('#feedback-body [data-fk="nx-level-2"]');
+    v = await view(page);
+    ok('feel 4.3 (Spanish, 320 px): "¿Qué sigue?" folds level 1 under "Ayuda anterior (1)" and the coach under "Ayuda anterior (2)", no sideways scroll',
+      v.next && v.next.fold && v.next.fold.words === W('es', 1) && v.fold.words === W('es', 2) && !v.sideways, JSON.stringify(v));
+    ok('feel 4.3 (Spanish): nothing stored and nothing sent', (await stored(page)) && sent.length === 0, sent.join(' | '));
+    ok('feel 4.3 (Spanish): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- C. forced colors: the fold keeps its edge and its open/closed mark
+  {
+    const { page, ctx, errors } = await newPage(browser, { forced: true });
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]');
+    await page.click('[data-fk="still-stuck"]'); await page.waitForSelector('[data-fk="hint-2"]');
+    const f = await page.evaluate(() => { const d = document.querySelector('.coach .help-earlier'), s = d.querySelector('summary'), cs = getComputedStyle(d), mk = getComputedStyle(s, '::before');
+      return { edge: cs.borderTopStyle, w: parseFloat(cs.borderTopWidth), mark: mk.borderRightStyle, words: s.textContent }; });
+    ok('feel 4.3 (forced colors): "Earlier help" keeps its edge and its open / closed mark, with its words', f.edge !== 'none' && f.w >= 1 && f.mark === 'solid' && f.words === W('en', 1), JSON.stringify(f));
+    ok('feel 4.3 (forced colors): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 let browser;
 (async () => {
   browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
@@ -13994,6 +14125,8 @@ let browser;
   if (process.env.E2E_ONLY === 'feel-3-1') { await feel31Checks(browser); await finish(); return; }
   // one way in on Practice (docs/review-2026-12-feel.md, 4.1)
   if (process.env.E2E_ONLY === 'feel-4-1') { await feel41Checks(browser); await finish(); return; }
+  // E2E_ONLY=feel-4-3 runs the checks of the feel review's proposal 4.3 alone (help that replaces, not piles up)
+  if (process.env.E2E_ONLY === 'feel-4-3') { await feelHelpChecks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
