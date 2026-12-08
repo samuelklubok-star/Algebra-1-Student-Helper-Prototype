@@ -14374,15 +14374,19 @@ async function feelTopChecks(browser) {
     await ctx.close();
   }
 
-  // B. typing on the sheet, and picking another problem, shorten the top; the tree's map has the full top; a check-up card is short
+  // B. writing on the sheet (at the next Check), and picking another problem, shorten the top; the tree's map has the full top; a check-up card is short
   {
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
     outside(page);
     await page.focus('#line-0');
     await page.keyboard.press('End');
     await page.keyboard.type(' ');
+    const v0 = await top(page);
+    ok('feel-4-6: while the student types, the top stays as it is (it changes at Check, not under the caret: Safari has no scroll anchoring)', full(v0), JSON.stringify(v0));
+    await page.focus('#btn-check');
+    await page.keyboard.press('Enter');
     const v1 = await top(page);
-    ok('feel-4-6: writing on the sheet shortens the top', shortTop(v1), JSON.stringify(v1));
+    ok('feel-4-6: writing on the sheet and pressing Check shortens the top', shortTop(v1), JSON.stringify(v1));
     await page.click('#view-tab-tree');
     await page.waitForSelector('#qc-start');
     const v2 = await top(page);
@@ -14408,6 +14412,31 @@ async function feelTopChecks(browser) {
     ok('feel-4-6 (pick): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  {
+    // a line added with "Add a line" or Enter (no input event) is writing too, and so is a line removed
+    const { page, ctx, errors } = await newPage(browser, {});
+    const c0 = await top(page);
+    await page.focus('#btn-check');
+    await page.keyboard.press('Enter');
+    const c1 = await top(page);
+    ok('feel-4-6: Check on the opening sample with nothing written keeps the full top', full(c0) && full(c1), JSON.stringify(c1));
+    await page.focus('#btn-add');
+    await page.keyboard.press('Enter');
+    const v0 = await top(page);
+    await page.click('#btn-check');
+    const v1 = await top(page);
+    ok('feel-4-6: "Add a line" (no typing), then Check, shortens the top too', full(v0) && shortTop(v1), JSON.stringify(v0) + JSON.stringify(v1));
+    await ctx.close();
+    const two = await newPage(browser, {});
+    await two.page.focus('#line-0');
+    await two.page.keyboard.press('End');
+    await two.page.keyboard.press('Enter');
+    await two.page.click('#btn-check');
+    const v2 = await top(two.page);
+    ok('feel-4-6: Enter at the end of a line (a copy-down line), then Check, shortens the top too', shortTop(v2), JSON.stringify(v2));
+    ok('feel-4-6 (add a line): no page errors', errors.length === 0 && two.errors.length === 0, errors.concat(two.errors).join(' | '));
+    await two.ctx.close();
+  }
 
   // C. Spanish at 320 px, dark, forced colors: the same, the title in Spanish, no sideways scroll
   for (const o of [{ name: 'Spanish 320 px', viewport: { width: 320, height: 640 }, query: '?lang=es' }, { name: 'dark', dark: true }, { name: 'forced colors', forced: true }]) {
@@ -14425,11 +14454,6 @@ async function feelTopChecks(browser) {
 
 let browser;
 (async () => {
-  // E2E_ONLY=feel-4-6 runs the "shorter top while working" checks alone (review December 2026, proposal 4.6)
-  if (process.env.E2E_ONLY === 'feel-4-6') {
-    browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
-    await feelTopChecks(browser); await finish(); return;
-  }
   browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
   // E2E_ONLY=explorer runs the skill tree explorer's checks alone (for working on dist/tree-explorer.html)
   if (process.env.E2E_ONLY === 'explorer') { await explorerChecks(browser); await finish(); return; }
@@ -14452,6 +14476,8 @@ let browser;
   if (process.env.E2E_ONLY === 'feel-2-4') { await feel24Checks(browser); await finish(); return; }
   // E2E_ONLY=feel-3-2 runs "See what you found" alone (the feel review, proposal 3.2)
   if (process.env.E2E_ONLY === 'feel-3-2') { await feelFoundChecks(browser); await finish(); return; }
+  // E2E_ONLY=feel-4-6 runs the "shorter top while working" checks alone (review December 2026, proposal 4.6)
+  if (process.env.E2E_ONLY === 'feel-4-6') { await feelTopChecks(browser); await finish(); return; }
   // E2E_ONLY=own runs Part B's checks alone ("My own problem" and naming the skills)
   if (process.env.E2E_ONLY === 'own') { await ownChecks(browser); await finish(); return; }
   // E2E_ONLY=used runs the used-skills checks alone ("What you just practiced" lights every skill the problem used)
@@ -20801,6 +20827,8 @@ let browser;
   await feel44Checks(browser);
   // ------------------------------------------------ the December 2026 feel review, 4.5: a quiet header
   await feelQuietHeaderChecks(browser);
+  // ------------------------------------------------ review December 2026, proposal 4.6: a shorter top while working
+  await feelTopChecks(browser);
 
   // ------------------------------------------------ screen readers: the ARIA snapshots of 8 key flows (test/aria/)
   await ariaChecks(browser);

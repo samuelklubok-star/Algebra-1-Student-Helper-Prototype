@@ -1090,7 +1090,7 @@
       try { input.setSelectionRange(before.length, before.length); } catch (e) { /* ignore */ }
     }
     state.lines[i] = input.value;
-    if (!TOP.typed) { TOP.typed = true; topUpdate(); }   // a shorter top once the student writes (proposal 4.6)
+    topWrote();   // a shorter top once the student has written and checked (proposal 4.6)
     state.edited = true;
     nextIdleArm();
     if (state.copied[i] && input.value !== state.copied[i]) { delete state.copied[i]; applyStatuses(); }
@@ -1131,11 +1131,13 @@
     state.lines.splice.apply(state.lines, [at, 0].concat(items));
     remapUnclear(at, items.length);
     state.edited = true;
+    topWrote();
     markStale();
     renderSheet(keepFocusAtEnd ? at + items.length - 1 : at);
     exploreSheetEdited();
   }
   function removeLine(i, fromButton) {
+    topWrote();
     if (state.lines.length === 1) { state.lines[0] = ''; state.fromModel = {}; state.prefilled = {}; renderSheet(0); markStale(); exploreSheetEdited(); return; }
     state.lines.splice(i, 1);
     remapRemoved(i);
@@ -1247,6 +1249,7 @@
     glClose(false);   // a math word's open card closes when Check runs
     // "Today's session": until "One more on your own" is decided, the student's Check goes through the session first
     if (!opts.auto && !opts.byModel && ssExitPending()) { ssExitPress(); return; }
+    if (!opts.auto) topChecked();   // a shorter top once the student has written and checked (proposal 4.6)
     var text = problemText();
     if (!text) {
       state.result = { ok: false, problem: { message: t('pick-first') } };
@@ -3858,6 +3861,7 @@
     state.lines = next;
     Object.keys(state.unclear).forEach(function (k) { if (Number(k) >= idx) delete state.unclear[k]; });
     state.fromModel[idx] = true;
+    topWrote();
     delete state.prefilled[idx];
     noteHelp('pictures-wrote', true);
     if (state.sampleShown) { state.sampleShown = false; renderProblemLine(); }
@@ -5074,7 +5078,7 @@
   // card, the small eyebrow, the intro paragraph and the AI pill step aside (.masthead.is-short in src/style.css), so
   // the work starts higher on a phone. The title (the page's h1), the language, Display and sound buttons stay. The
   // first screen (the opening sample, nobody has typed yet) and the tree's map keep the full top. Memory only.
-  var TOP = { startKey: null, typed: false };
+  var TOP = { startKey: null, typed: false, wrote: false };
   function topKey() { return [state.topic, state.problemId, state.custom].join('|'); }
   function topWorking() {
     if (tree.view === 'tree') {
@@ -5087,6 +5091,11 @@
     if (TOP.typed) return true;                     // the student has written on the sheet
     return TOP.startKey !== null && topKey() !== TOP.startKey;   // a problem other than the opening sample
   }
+  // the student changed the sheet: typed, a math key, Enter or "Add a line", a line removed, the grid or the pictures wrote.
+  // The top shortens at the student's next Check (topChecked), never in the middle of typing, so the line being typed
+  // in does not jump up under the caret.
+  function topWrote() { TOP.wrote = true; }
+  function topChecked() { if (TOP.wrote && !TOP.typed) { TOP.typed = true; topUpdate(); } }
   function topUpdate() {
     var m = document.querySelector('.masthead');
     if (m) m.classList.toggle('is-short', topWorking());
@@ -9338,6 +9347,7 @@
     if (idx === n) state.lines.push(res.text); else state.lines[idx] = res.text;
     delete state.copied[idx]; delete state.unclear[idx]; delete state.fromModel[idx]; delete state.prefilled[idx];
     state.edited = true;
+    topWrote();
     if (state.sampleShown) { state.sampleShown = false; renderProblemLine(); }
     if (G.F.tools === 'ineq' && G.F.system && G.view.marks.length === 2) {
       G.view.done.push({ a: G.view.marks[0], b: G.view.marks[1], style: G.view.style, shade: G.view.shade });
