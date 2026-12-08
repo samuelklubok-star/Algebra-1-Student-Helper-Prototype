@@ -1172,6 +1172,7 @@
     if (!opts.auto) { if (!opts.byModel) state.session.checks++; countCheck(r); }
     if (!opts.auto && !opts.byModel && r.ok) ckCheck(r);
     if (!opts.auto) ssOutside();   // "Today's session": a session problem checked while it is stopped
+    if (!opts.auto && !opts.byModel) ssSlipCount(r);   // "Today's session": two slips in a row offer a change of pace
     var celeDone = !opts.auto && r.ok ? celeCollect(function () { progressCheck(r, opts); }) : [];
     // a solve the tree counts now (a classification or a meaning question counts once its reason or words are in)
     if (!opts.auto && !opts.byModel && r.ok && r.state === 'complete' && !clWaits(r) && !inWaits(r)) celebrateSolve(r, celeDone);
@@ -6631,7 +6632,7 @@
   function whichAvoid() {
     var ids = Object.keys(state.session.finished).filter(function (k) { return !!practice(k); });
     (WMC.mixedSkills || []).forEach(function (id) { var r = tree.prog.skills[id]; if (r) ids = ids.concat(r.clean, r.helped); });
-    return ids;
+    return ids.concat(Object.keys(ssPlanKeys()));   // never a problem of "Today's session" (a change of pace, proposal 3.4)
   }
   function whichStart() {
     var out = whichSend({ type: 'start', avoid: whichAvoid() });
@@ -6835,7 +6836,7 @@
   // it runs no check of the sheet, so it sends nothing to the class totals. Teacher rows: FMS.rows (ids, counts and
   // true / false only, memory only).
   var FM = window.StepCheckFind, FMC = NXC.find || null;
-  var FMS = { st: null, seed: 0, n: 0, rows: [], row: -1, seen: {}, played: {}, has: {}, words: '', fix: null, typed: '', hint: null, xp: 0, note: null, engine: '', keysOpen: false, fill: 0, P: null };
+  var FMS = { st: null, seed: 0, n: 0, rows: [], row: -1, seen: {}, played: {}, has: {}, words: '', fix: null, typed: '', hint: null, xp: 0, note: null, engine: '', keysOpen: false, fill: 0, P: null, pace: false };
   function findReady() { return !!(FM && FMC && NX && progReady()); }
   // the Spanish labels and hints go through the module's leak guard too, whatever the page's language is now
   function fmOpts(extra) {
@@ -6882,7 +6883,7 @@
     Object.keys(state.session.finished).forEach(function (k) { if (practice(k)) ex[k] = true; });
     return ex;
   }
-  function fmClear() { FMS.st = null; FMS.row = -1; FMS.words = ''; FMS.fix = null; FMS.typed = ''; FMS.hint = null; FMS.xp = 0; FMS.note = null; FMS.engine = ''; FMS.P = null; }
+  function fmClear() { FMS.st = null; FMS.row = -1; FMS.words = ''; FMS.fix = null; FMS.typed = ''; FMS.hint = null; FMS.xp = 0; FMS.note = null; FMS.engine = ''; FMS.P = null; FMS.pace = false; }
   // a round ends: stopped (true) marks a round under way as stopped in its row; the student's words go with it
   function fmEnd(stopped) {
     if (FMS.st && stopped && FMS.st.phase !== 'done' && FMS.st.phase !== 'after') fmSend({ type: 'stop' });
@@ -6897,12 +6898,15 @@
     fmEnd(true);
     if (!FMS.seed) FMS.seed = Math.floor(Math.random() * 2147483646) + 1;
     var it = null, seed = FMS.seed + '|' + FMS.n, skip = fmSolved();   // first an item not seen and not solved by the student this visit
-    Object.keys(FMS.seen).forEach(function (k) { skip[k] = true; });
-    try { it = FM.pick(skill, seed, fmOpts({ exclude: skip })) || FM.pick(skill, seed, fmOpts({ exclude: FMS.seen })) || FM.pick(skill, seed, fmOpts()); } catch (e) { it = null; }
+    // never a problem of "Today's session" (its worked lines would be on screen): neither the item nor the fresh problem
+    var plan = ssPlanKeys(), seen = {}, fresh = fmSolved();
+    Object.keys(FMS.seen).forEach(function (k) { skip[k] = true; seen[k] = true; });
+    Object.keys(plan).forEach(function (k) { skip[k] = true; seen[k] = true; fresh[k] = true; });
+    try { it = FM.pick(skill, seed, fmOpts({ exclude: skip })) || FM.pick(skill, seed, fmOpts({ exclude: seen })) || FM.pick(skill, seed, fmOpts({ exclude: plan })); } catch (e) { it = null; }
     if (!it) return false;
     FMS.n++;
     FMS.seen[it.id] = true;
-    FMS.st = FM.init(it, { seed: seed, exclude: fmSolved(), again: Object.prototype.hasOwnProperty.call(FMS.played, it.id) });
+    FMS.st = FM.init(it, { seed: seed, exclude: fresh, again: Object.prototype.hasOwnProperty.call(FMS.played, it.id) });
     return !!FMS.st;
   }
   // one event through the record; what it changes on the page is carried out here. The round's row for the teacher is
@@ -6946,12 +6950,13 @@
     renderAll();
   }
   // a skill's button (the topic's list, or the box in the tree's drawer): the Practice tab, this topic, a new round
-  function findGo(skill) {
+  function findGo(skill, pace) {
     if (!findReady() || ssHides('find')) return;
     showView('practice');
     ssLeft();   // (selectTopic skips it when the topic is already this one)
     if (state.topic !== 'find') selectTopic('find');
     var started = findStart(skill);
+    if (started && pace) FMS.pace = true;   // a change of pace from "Today's session": the round leads back there
     renderAll();
     $('pick-title').scrollIntoView({ block: 'start' });
     var go = $(started ? 'find-title' : 'find-list-title');
@@ -7023,6 +7028,12 @@
   function fmBack(stopped) {
     fmEnd(!!stopped);
     fmRender('#find-list-title');
+  }
+  // a round taken as a change of pace in "Today's session": its stop and its end go back to the session's place
+  function fmPaceOn() { var v = ssView(); return !!(FMS.pace && v && v.paused); }
+  function fmPaceBack(stopped) {
+    fmEnd(!!stopped);
+    if (ssView() && ssView().canKeepGoing) ssKeepGoing(); else fmRender('#find-list-title');
   }
   // progress.findCountsAsSolve (default false): a round spotted on the first tap and fixed with no hint and no "Show me
   // how" counts as one solve with no help of the item's main skill, by the bank problem's id
@@ -7124,7 +7135,9 @@
     // the latest feedback, in words: under the lines while a line is looked for, then under the step's heading
     var m = FMS.note || v.message, words = m ? fmWords(m) : '';
     var msg = words && (over || fmSafe(v, words)) ? h('p', { class: 'find-msg' + (FM_GOOD[m.key] ? ' is-yes' : ''), id: 'find-msg', 'data-key': m.key, text: words }) : null;
-    var stop = h('button', { type: 'button', class: 'btn btn--quiet', id: 'find-stop', onclick: function () { fmBack(true); } }, t('find-stop-btn'));
+    var pace = fmPaceOn();
+    var stop = pace ? h('button', { type: 'button', class: 'btn btn--quiet', id: 'find-stop', 'data-pace': 'true', onclick: function () { fmPaceBack(true); } }, t('ss-pace-back'))
+      : h('button', { type: 'button', class: 'btn btn--quiet', id: 'find-stop', onclick: function () { fmBack(true); } }, t('find-stop-btn'));
     if (v.phase === 'spot') {
       if (msg) box.appendChild(msg);
       box.appendChild(h('div', { class: 'coach-actions find-actions' }, stop));
@@ -7196,7 +7209,9 @@
       h('div', { class: 'find-side__col find-side__col--fixed' }, h('p', { class: 'find-side__title', text: t('find-side-fixed', { n: n }) }), h('p', { class: 'find-side__line' }, mathLine(fixedLine)),
         mv ? h('p', { class: 'find-side__move', text: mv }) : null)));
     fmPicture(box, v, X);
-    if (v.fresh && practice(v.fresh.id)) {
+    if (pace) {   // a change of pace: one way on, back to the session
+      box.appendChild(h('div', { class: 'coach-actions find-actions' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'find-pace-back', onclick: function () { fmPaceBack(false); } }, t('ss-pace-back'))));
+    } else if (v.fresh && practice(v.fresh.id)) {
       box.appendChild(h('p', { class: 'find-next', id: 'find-next-note', text: t('find-next') }));
       box.appendChild(h('div', { class: 'coach-actions find-actions' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'find-next', onclick: fmNext }, t('find-next-btn')),
         h('button', { type: 'button', class: 'btn btn--quiet', id: 'find-back', onclick: function () { fmBack(false); } }, t('find-back-btn'))));
@@ -7753,7 +7768,8 @@
   // teacher); given: session problems whose line 1 was done for her; keep: the lines typed on "One more on your own"
   // when it was stopped; note / verdict: the words by the Check button; learn: the worked example picked for the Learn step
   // rvQs: the review questions picked with the plan; rvDone: the results of a review that ended while the session was stopped
-  var SSN = { st: null, past: [], seed: 0, declined: false, opening: false, given: {}, keep: null, note: null, verdict: null, learn: null, rv: null, rvQs: null, rvDone: null, drawn: '', questDone: false, teacher: false, photoHid: false, unread: 1, engine: null };
+  var SSN = { st: null, past: [], seed: 0, declined: false, opening: false, given: {}, keep: null, note: null, verdict: null, learn: null, rv: null, rvQs: null, rvDone: null, drawn: '', questDone: false, teacher: false, photoHid: false, unread: 1, engine: null,
+    pace: null, slips: {}, paceKeep: null, paceFind: {} };
   function ssReady() { return !!(SS && SSC && progReady() && gameReady()); }
   function ssView() { return SSN.st && SS ? SS.view(SSN.st) : null; }
   function ssBankTopic() { return bankTopic() && state.topic !== 'regents'; }   // (a "Regents practice" question is never a session problem)
@@ -7858,6 +7874,7 @@
     if (!plan.ok) { SSN.rvQs = null; ssRender(); return; }
     SSN.st = SS.init(plan);
     SSN.given = {}; SSN.keep = null; SSN.note = null; SSN.verdict = null; SSN.learn = null; SSN.rv = null; SSN.questDone = false; SSN.teacher = false;
+    SSN.pace = null; SSN.slips = {}; SSN.paceKeep = null; SSN.paceFind = {};
     // the session is today's quest: a quest not begun yet names the session's skill
     var Q = gameQuest();
     if (!Q.done && !Q.solved && Q.skill !== tg) Q.skill = tg;
@@ -7974,7 +7991,7 @@
     return r.effects;
   }
   function ssEffect(e, A) {
-    if (e.type === 'resumed') A.resumed = true;
+    if (e.type === 'resumed') { A.resumed = true; FMS.pace = false; }
     else if (e.type === 'review') { A.all = true; A.review = e.count; }
     else if (e.type === 'example') {
       var plan = SSN.st.plan, keys = plan.practice.concat(plan.mixed).map(function (x) { return x.key; }).concat(plan.exit ? [plan.exit.key] : []);
@@ -8031,7 +8048,17 @@
       return;
     }
     // "Keep going" with the same problem still on the sheet: her work stays as it is
-    if (A.resumed && ssBankTopic() && state.problemId === e.key) return;
+    if (A.resumed && ssBankTopic() && state.problemId === e.key) { SSN.paceKeep = null; return; }
+    // back from a change of pace taken in the middle of this problem: her lines, and the same attempt (so the help she
+    // had on it still counts as help), come back as she left them
+    var pk = SSN.paceKeep;
+    SSN.paceKeep = null;
+    if (A.resumed && pk && pk.key === e.key) {
+      state.attempt = pk.attempt;   // (resetWork keeps an attempt whose key is the problem's)
+      ssOpen(p, pk.lines);
+      if (pk.given) state.prefilled = { 0: true };
+      return;
+    }
     var fl = e.finish ? SS.finishLine(p, S.check) : null;
     if (fl && fl.ok) {
       // a skill with no attempts yet: line 1 of problem 1 is done for her ("Done for you"), as on the like-terms path
@@ -8168,6 +8195,65 @@
     if (v.canNext && isProblem) acts.appendChild(ssBtn('ss-next', v.next === 'leave' ? 'btn--quiet' : 'btn--primary', t(v.next === 'leave' ? 'ss-leave' : 'ss-next'), ssNext, v.next === 'leave' ? null : 'next'));
     if (v.canStop) acts.appendChild(ssBtn('ss-stop', 'btn--quiet', t('ss-stop'), ssStop, 'pause'));
     head.appendChild(acts);
+    var O = ssPaceOffer();
+    if (O) {
+      var note = 'ss-pace-note' + (O.kind === 'which' ? '-which' : '') + (O.why === 'slips' ? '-slips' : '');
+      var go = ssBtn('ss-pace-go', 'btn--ghost', t(O.kind === 'which' ? 'ss-pace-which' : 'ss-pace-find'), ssPaceGo, 'swap');
+      go.setAttribute('aria-describedby', 'ss-pace-note');
+      head.appendChild(h('div', { class: 'ss-pace', id: 'ss-pace', 'data-kind': O.kind, 'data-why': O.why },
+        h('p', { class: 'ss-note ss-pace__note', id: 'ss-pace-note', text: t(note) }), h('div', { class: 'ss-acts' }, go)));
+    }
+  }
+  // ---- a change of pace (the December 2026 review, proposal 3.4): between two practice problems, or after two checks
+  // in a row that flag a line on one, a quiet offer of "Find the mistake" on the session's skill (else "Which move comes
+  // first?" when it is open and the skill is one of its three). Never on "One more on your own", never after the last
+  // problem before it, and taken once a session. Taking it stops the session for now, as any problem opened outside it
+  // does: "Keep going" (or "Back to today's session" in the round) brings her back to the same place, with the lines and
+  // the attempt of a problem she left in the middle. A round never shows a session problem (ssPlanKeys). Nothing new is
+  // counted, stored or sent: the round and the sort count as they always do.
+  function ssPlanKeys() {
+    var m = {}, plan = SSN.st ? SSN.st.plan : null;
+    if (!plan) return m;
+    plan.practice.concat(plan.mixed).forEach(function (x) { m[x.key] = true; });
+    if (plan.exit) m[plan.exit.key] = true;
+    return m;
+  }
+  // a "Find the mistake" item of the skill that is none of the session's problems (worked out once per skill a session)
+  function ssPaceFind(skill) {
+    if (!findReady() || !fmOffered(skill) || !fmHas(skill)) return false;
+    if (!Object.prototype.hasOwnProperty.call(SSN.paceFind, skill)) {
+      var it = null;
+      try { it = FM.pick(skill, 'pace', fmOpts({ exclude: ssPlanKeys() })); } catch (e) { it = null; }
+      SSN.paceFind[skill] = !!it;
+    }
+    return SSN.paceFind[skill];
+  }
+  function ssPaceOffer() {
+    var v = ssView();
+    if (!v || v.phase !== 'running' || (v.step !== 'practice' && v.step !== 'mixed') || !v.problem || !ssOnSheet() || SSN.pace || ssHides('find')) return null;
+    var why = null;
+    if (v.problem.finished) { if (SSN.st.problems.slice(v.n).some(function (x) { return x.status === 'todo'; })) why = 'between'; }
+    else if ((SSN.slips[v.problem.key] || 0) >= 2) why = 'slips';
+    if (!why) return null;
+    var tg = SSN.st.plan.target;
+    if (ssPaceFind(tg)) return { kind: 'find', why: why, skill: tg };
+    if (whichUnlocked() && (WMC.mixedSkills || []).indexOf(tg) >= 0) return { kind: 'which', why: why, skill: tg };
+    return null;
+  }
+  // two checks in a row that flag a line on the session problem on the sheet (a check with no flagged line starts over)
+  function ssSlipCount(r) {
+    var v = ssView();
+    if (!v || v.phase !== 'running' || !v.problem || v.step === 'exit' || !ssOnSheet() || !r || !r.ok) return;
+    var k = v.problem.key, was = SSN.slips[k] || 0;
+    SSN.slips[k] = r.firstWrong >= 0 ? was + 1 : 0;
+    if ((was >= 2) !== (SSN.slips[k] >= 2)) ssRender();
+  }
+  function ssPaceGo() {
+    var O = ssPaceOffer(), v = ssView();
+    if (!O) return;
+    SSN.pace = { kind: O.kind, why: O.why };
+    SSN.paceKeep = v.problem.finished ? null : { key: v.problem.key, lines: state.lines.slice(), attempt: state.attempt, given: !!SSN.given[v.problem.key] && !!state.prefilled[0] };
+    if (O.kind === 'find') findGo(O.skill, true); else whichOpen();
   }
   // by the Check button, on "One more on your own": "How sure are you about this answer?" with its three picks, the one
   // line the session may say before the first Check, and "Not sure yet" beside Check; after the first Check, its result

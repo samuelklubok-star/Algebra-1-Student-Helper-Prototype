@@ -13462,11 +13462,205 @@ async function feelFoundChecks(browser) {
   }
 }
 
+// ------------------------------------------------ A change of pace inside "Today's session" (the December 2026 review,
+// proposal 3.4). Between two practice problems, or after two checks in a row that flag a line, the running session
+// offers "Find the mistake" on its skill (else "Which move comes first?"); never on "One more on your own" and once a
+// session. Taking it stops the session for now; "Back to today's session" (the round's stop and its end) brings her back
+// to the same place, with the lines of a problem left in the middle. A round never shows a session problem.
+// E2E_ONLY=feel-3-4 runs these checks alone: English by keyboard, Spanish at 320 px, dark and forced colors, the "Which
+// move comes first?" offer through a config override, nothing stored or sent.
+async function feelPaceChecks(browser) {
+  const PDATA = require('../src/problems.js'), STR = require('../src/strings.js'), SCODE = require('../src/savecode.js'), ENG = require('../src/engine.js');
+  const FND = require('../src/find.js'), MAPN = require('../data/skills.json');
+  const byId = Object.fromEntries(PDATA.problems.map((p) => [p.id, p]));
+  const ALL = MAPN.map((s) => s.id);
+  const dayStr = () => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  const codeFor = (done) => SCODE.encode({ day: dayStr(), done: done, fresh: Object.fromEntries(done.map((id) => [id, dayStr()])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
+  const allBut = (x) => ALL.filter((id) => id !== x);
+  const itemOf = (id) => FND.item(byId[id], { es: STR.es.mistakes });
+  const watch = (page) => { const sent = []; page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); }); return sent; };
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  const loadCode = async (page, code) => { await page.click('#view-tab-tree'); await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); await page.click('#view-tab-practice'); };
+  const start = async (page) => {
+    await page.click('#ss-start');
+    await page.waitForFunction(() => document.getElementById('ss-box').dataset.mode === 'run');
+    if (await page.$('#ss-learn-go')) await page.click('#ss-learn-go');
+    await page.waitForSelector('#ss-step-title[data-step="practice"]');
+  };
+  const pace = (page) => page.evaluate(() => {
+    const $ = (id) => document.getElementById(id), box = $('ss-pace'), go = $('ss-pace-go'), note = $('ss-pace-note'), r = (e) => e.getBoundingClientRect();
+    const step = $('ss-step-title'), a = document.activeElement;
+    return { on: !!box && box.checkVisibility(), kind: box ? box.dataset.kind : null, why: box ? box.dataset.why : null, note: note ? note.textContent : null, words: go ? go.textContent : null,
+      desc: go ? go.getAttribute('aria-describedby') : null, h: go ? Math.round(r(go).height) : 0, right: go ? Math.round(Math.max(r(go).right, r(note).right)) : 0, tag: go ? go.tagName : null,
+      step: step ? step.dataset.step : null, key: step ? step.dataset.key : null, paused: !!$('ss-keep-going'), mode: $('ss-box').dataset.mode, focus: a ? a.id || a.tagName : null,
+      lines: Array.from(document.querySelectorAll('.line-input')).map((x) => x.value), find: $('find') ? { phase: $('find').dataset.phase, item: $('find').dataset.item || null } : null,
+      stop: $('find-stop') ? $('find-stop').textContent : null, back: $('find-pace-back') ? $('find-pace-back').textContent : null, next: !!$('find-next'), listBack: !!$('find-back'),
+      winW: window.innerWidth, pageW: document.documentElement.scrollWidth };
+  });
+  const tabTo = async (page, id) => {
+    const at = () => page.evaluate((x) => !!document.activeElement && document.activeElement.id === x, id);
+    for (let i = 0; i < 80; i++) { if (await at()) return true; await tabKey(page, false); }
+    return at();
+  };
+  // the session's current problem solved as a student does (line 1 kept when it was done for her)
+  const solveHere = async (page, lang) => {
+    const key = await page.getAttribute('#ss-step-title', 'data-key'), p = byId[key], have = await page.$$eval('.line-input', (xs) => xs.map((x) => x.value));
+    if (!(have[0] && have[0].trim())) { await solveOnPage(page, p, lang); return key; }
+    for (let k = 1; k < p.solution.length; k++) { if (!(await page.$('#line-' + k))) await page.click('#btn-add'); await page.fill('#line-' + k, p.solution[k]); }
+    await page.click('#btn-check');
+    return key;
+  };
+  const wrongLines = (p) => { const bad = ['x = 987', '987', 'y = 987', '987x'].find((c) => { const r = ENG.check(p.target || p.text, p.solution.slice(0, -1).concat([c]), p.story ? { word: true } : undefined); return r.ok && r.firstWrong === p.solution.length - 1; }); return bad ? p.solution.slice(0, -1).concat([bad]) : null; };
+  const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } };
+  // the rest of the session, problem by problem, until "One more on your own": every key it serves, and whether a
+  // change of pace was offered on the way (it is taken once a session)
+  const walkRest = async (page) => {
+    const keys = [], offered = [];
+    for (let i = 0; i < 10; i++) {
+      const step = await page.getAttribute('#ss-step-title', 'data-step');
+      keys.push(await page.getAttribute('#ss-step-title', 'data-key'));
+      if (step === 'exit') { offered.push((await pace(page)).on); break; }
+      await solveHere(page);
+      await page.waitForFunction(() => !!document.getElementById('ss-next-fb') || !!document.getElementById('ss-next'));
+      offered.push((await pace(page)).on);
+      await page.click(await page.$('#ss-next-fb') ? '#ss-next-fb' : '#ss-next');
+      await page.waitForFunction(() => { const t = document.getElementById('ss-step-title'); return !t || t.dataset.step !== 'learn'; });
+      if (!(await page.$('#ss-step-title'))) break;
+    }
+    return { keys, offered };
+  };
+
+  // ---- A. English, desktop, by keyboard: the offer after a solved practice problem, the round, back to the session
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const sent = watch(page);
+    await loadCode(page, codeFor(allBut('lin-two-step')));
+    await start(page);
+    let v = await pace(page);
+    const first = v.key;
+    ok('feel-3-4: no change of pace before the first practice problem is worked on', !v.on && v.step === 'practice', JSON.stringify(v));
+    await solveHere(page, 'en');
+    await page.waitForSelector('#ss-pace');
+    v = await pace(page);
+    ok('feel-3-4: after a solved practice problem with more to come, the session offers "Find the mistake" in words, its button described by the note', v.on && v.kind === 'find' && v.why === 'between' &&
+      v.note === STR.en['ss-pace-note'] && v.words === STR.en['ss-pace-find'] && v.desc === 'ss-pace-note' && v.tag === 'BUTTON' && v.h >= 44 && !v.paused, JSON.stringify(v));
+    ok('feel-3-4: the session\'s own "Next" stays the main way on (the offer is a quiet outlined button)', !!(await page.$('#ss-next-fb.btn--primary')) && /btn--ghost/.test(await page.getAttribute('#ss-pace-go', 'class')));
+    ok('feel-3-4: the offer is reached by keyboard', await tabTo(page, 'ss-pace-go'));
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#find[data-phase="spot"]');
+    v = await pace(page);
+    const item = v.find.item, it = itemOf(item);
+    ok('feel-3-4: taking it opens a "Find the mistake" round on the session\'s skill with the focus on its title, and stops the session for now ("Keep going" waits above)', v.paused && v.focus === 'find-title' && !!it && it.skill === 'lin-two-step' && item !== first, JSON.stringify(v) + ' ' + item);
+    ok('feel-3-4: the round\'s stop button says "Back to today\'s session"', v.stop === STR.en['ss-pace-back'], v.stop);
+    // the round by keyboard: the slip line, what happened, own words, "Show me how"
+    ok('feel-3-4: the round\'s slip line is reached by keyboard', await tabTo(page, 'find-line-' + (it.slip + 1)));
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#find[data-phase="label"]');
+    await page.click('#find-choices [data-id="' + it.mistake + '"]');
+    await page.waitForSelector('#find-words');
+    await page.fill('#find-words', 'it should keep the sign');
+    await page.click('#find-say-go');
+    await page.waitForSelector('#find-show');
+    await page.click('#find-show');
+    await page.waitForSelector('#find-pace-back');
+    v = await pace(page);
+    ok('feel-3-4: the end of the round has one way on, "Back to today\'s session" (no "Try one like it", no "Back to the list")', v.back === STR.en['ss-pace-back'] && !v.next && !v.listBack && /btn--primary/.test(await page.getAttribute('#find-pace-back', 'class')), JSON.stringify(v));
+    ok('feel-3-4: "Back to today\'s session" is reached by keyboard', await tabTo(page, 'find-pace-back'));
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#ss-step-title[data-step="practice"]');
+    v = await pace(page);
+    ok('feel-3-4: back in the session at the next problem, running, focus on its heading, and no second offer', v.mode === 'run' && !v.paused && v.step === 'practice' && v.key !== first && v.focus === 'ss-step-title' && !v.on && !v.find, JSON.stringify(v));
+    const rest = await walkRest(page);
+    ok('feel-3-4: the round\'s problem is none of the session\'s problems, "One more on your own" included', rest.keys.length >= 2 && rest.keys.indexOf(item) < 0 && rest.keys.indexOf(it.id) < 0, JSON.stringify(rest) + ' ' + item);
+    ok('feel-3-4: the change of pace is taken once a session and never offered on "One more on your own"', rest.offered.every((x) => !x), JSON.stringify(rest));
+    ok('feel-3-4 (English): nothing stored, nothing sent', await stored(page) && sent.length === 0, sent.join(' '));
+    ok('feel-3-4 (English): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- B. Spanish at 320 px: two checks in a row that flag a line, the round stopped, the lines back as she left them
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 320, height: 760 } });
+    const sent = watch(page);
+    await loadCode(page, codeFor(allBut('lin-two-step')));
+    await start(page);
+    const key = await page.getAttribute('#ss-step-title', 'data-key'), bad = wrongLines(byId[key]);
+    await typeLines(page, bad);
+    await page.click('#btn-check');
+    let v = await pace(page);
+    ok('feel-3-4 (es): one flagged check offers nothing yet', !v.on, JSON.stringify(v));
+    await page.click('#btn-check');
+    await page.waitForSelector('#ss-pace');
+    v = await pace(page);
+    ok('feel-3-4 (es): a second flagged check in a row offers a short break, in Spanish', v.on && v.why === 'slips' && v.kind === 'find' && v.note === STR.es['ss-pace-note-slips'] && v.words === STR.es['ss-pace-find'], JSON.stringify(v));
+    ok('feel-3-4 (es, 320 px): the offer fits, no sideways scroll, 44 px button', v.right <= v.winW && v.pageW <= v.winW && v.h >= 44, JSON.stringify(v));
+    const typed = v.lines.slice();
+    await page.click('#ss-pace-go');
+    await page.waitForSelector('#find[data-phase="spot"]');
+    v = await pace(page);
+    ok('feel-3-4 (es): the round opens, the session waits, its stop says "Volver a la sesión de hoy", and nothing scrolls sideways', v.paused && v.stop === STR.es['ss-pace-back'] && v.pageW <= v.winW, JSON.stringify(v));
+    await page.click('#find-stop');
+    await page.waitForSelector('#ss-step-title[data-step="practice"]');
+    v = await pace(page);
+    ok('feel-3-4 (es): "Volver a la sesión de hoy" goes back to the same problem with her lines as she left them, and the offer is gone', v.mode === 'run' && !v.paused && v.key === key && JSON.stringify(v.lines) === JSON.stringify(typed) && !v.on, JSON.stringify(v) + ' ' + JSON.stringify(typed));
+    await page.click('#btn-check');
+    v = await pace(page);
+    ok('feel-3-4 (es): a third flagged check offers no second break (once a session)', !v.on, JSON.stringify(v));
+    ok('feel-3-4 (es): nothing stored, nothing sent', await stored(page) && sent.length === 0, sent.join(' '));
+    ok('feel-3-4 (es): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- C. dark and forced colors: the offer is words and an outlined button, readable in both
+  for (const mode of ['dark', 'forced']) {
+    const { page, ctx, errors } = await newPage(browser, mode === 'dark' ? { dark: true } : { forced: true });
+    await loadCode(page, codeFor(allBut('lin-two-step')));
+    await start(page);
+    await solveHere(page, 'en');
+    await page.waitForSelector('#ss-pace');
+    const look = await page.evaluate(() => {
+      const n = document.getElementById('ss-pace-note'), b = document.getElementById('ss-pace-go'), cs = (e) => getComputedStyle(e);
+      return { note: cs(n).color, bg: cs(document.getElementById('ss-box')).backgroundColor, border: cs(b).borderTopStyle + ' ' + cs(b).borderTopWidth, icon: !!b.querySelector('svg'), words: b.textContent };
+    });
+    ok('feel-3-4 (' + mode + '): the offer shows its words and a bordered button', look.words === STR.en['ss-pace-find'] && look.note !== look.bg && look.border.indexOf('none') < 0, JSON.stringify(look));
+    ok('feel-3-4 (' + mode + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- D. "Which move comes first?" when the skill has no "Find the mistake" round to give (a config override: Find
+  // offered for no skill, the sort open) on a skill of the sort: the offer names it; "Keep going" brings her back
+  {
+    const init = '(() => { let c; Object.defineProperty(window, "StepCheckStepsConfig", { configurable: true, get() { return c; }, set(v) { if (v && v.find) { v.find.offer = { statuses: [], solves: 999 }; v.which.unlockAfter = ["lin-vars-both-sides"]; } c = v; } }); })();';
+    const { page, ctx, errors } = await newPage(browser, { init });
+    const sent = watch(page);
+    await loadCode(page, codeFor(allBut('lin-combine-first')));
+    await start(page);
+    const first = await solveHere(page, 'en');
+    await page.waitForSelector('#ss-pace');
+    let v = await pace(page);
+    ok('feel-3-4 (which): with no round to give, the offer is "Which move comes first?" in words', v.on && v.kind === 'which' && v.note === STR.en['ss-pace-note-which'] && v.words === STR.en['ss-pace-which'], JSON.stringify(v));
+    await page.click('#ss-pace-go');
+    await page.waitForSelector('#ss-keep-going');
+    const which = await page.evaluate(() => { const t = document.getElementById('tab-which'); return { selected: t ? t.getAttribute('aria-selected') : null, focus: document.activeElement ? document.activeElement.id : null }; });
+    ok('feel-3-4 (which): taking it opens the sort with the focus on its tab, and the session waits', which.selected === 'true' && which.focus === 'tab-which', JSON.stringify(which));
+    await page.click('#ss-keep-going');
+    await page.waitForSelector('#ss-step-title[data-step="practice"]');
+    v = await pace(page);
+    ok('feel-3-4 (which): "Keep going" goes on to the next problem, and the offer is not made again', v.mode === 'run' && v.key !== first && !v.on, JSON.stringify(v));
+    ok('feel-3-4 (which): nothing stored, nothing sent', await stored(page) && sent.length === 0, sent.join(' '));
+    ok('feel-3-4 (which): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
+
 let browser;
 (async () => {
   browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
   // E2E_ONLY=explorer runs the skill tree explorer's checks alone (for working on dist/tree-explorer.html)
   if (process.env.E2E_ONLY === 'explorer') { await explorerChecks(browser); await finish(); return; }
+  // E2E_ONLY=feel-3-4 runs the change of pace inside "Today's session" alone (the December 2026 review, proposal 3.4)
+  if (process.env.E2E_ONLY === 'feel-3-4') { await feelPaceChecks(browser); await finish(); return; }
   // E2E_ONLY=size runs the page size and speed checks alone (the packed data and the start of the page, item 7a)
   if (process.env.E2E_ONLY === 'size') { await sizeChecks(browser); await finish(); return; }
   // E2E_ONLY=look-sizes runs the friendly look's faces and text sizes checks alone (step 2)
