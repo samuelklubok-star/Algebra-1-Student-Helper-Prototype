@@ -12417,9 +12417,9 @@ let browser;
   if (process.env.E2E_ONLY === 'size') { await sizeChecks(browser); await finish(); return; }
   // E2E_ONLY=look-sizes runs the friendly look's faces and text sizes checks alone (step 2)
   if (process.env.E2E_ONLY === 'look-sizes') { await lookSizesChecks(browser); await finish(); return; }
-  // E2E_ONLY=look-celebrate runs the friendly look's celebrations and sound checks alone (step 4)
   // E2E_ONLY=feel-1-3 runs the December review's proposal 1.3 alone (honest celebration words)
   if (process.env.E2E_ONLY === 'feel-1-3') { await feel13Checks(browser); await finish(); return; }
+  // E2E_ONLY=look-celebrate runs the friendly look's celebrations and sound checks alone (step 4)
   if (process.env.E2E_ONLY === 'look-celebrate') { await lookCelebrateChecks(browser); await finish(); return; }
   // E2E_ONLY=look-display runs the friendly look's Display panel checks alone (step 5)
   if (process.env.E2E_ONLY === 'look-display') { await lookDisplayChecks(browser); await finish(); return; }

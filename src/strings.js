@@ -1427,7 +1427,7 @@
     'dp-text': 'Tamaño del texto', 'dp-text-default': 'Normal', 'dp-text-large': 'Grande', 'dp-text-xl': 'Muy grande',
     'dp-sound': 'Sonido', 'dp-sound-on': 'Activado', 'dp-sound-off': 'Desactivado', 'dp-sound-teacher': 'Tu maestro apagó el sonido en este dispositivo.',
     'cele-alone': 'Hiciste cada paso por tu cuenta.',
-    'cele-example': 'Escribiste cada paso tú, después de mirar un ejemplo.',
+    'cele-example': 'Hiciste cada paso tú, después de mirar un ejemplo.',
     'cele-help': 'Llegaste con un poco de ayuda, y eso también cuenta como práctica.',
     'cele-given': 'Terminaste por tu cuenta los pasos después de la línea 1.',
     'step1': 'Elige un problema', 'step2': 'Muestra tu trabajo', 'step3': 'Comentarios',
