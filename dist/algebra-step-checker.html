@@ -760,6 +760,24 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .tree-status--done, .tree-status--refresh { border-left-color: var(--ok); background: var(--ok-soft); }
 .tree-status ul { width: 100%; max-width: 30rem; }
 .tree-practice { margin-top: var(--space-1); }
+/* the drawer's title bar (review 4.10): the skill's name and Close, then its state in words and the one main button;
+   it is the drawer's sticky .te-panel__top (src/tree-explorer.css), laid out in two rows */
+.te-panel__top.tree-head { flex-direction: column; align-items: stretch; gap: var(--space-2); }
+.tree-head__name { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2); min-width: 0; }
+.tree-head__name h3 { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.tree-head__act { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
+.tree-head__status { margin: 0; display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 700; font-size: var(--step--1); color: var(--ink); }
+.tree-head__status--open .tree-head__icon, .tree-head__status--working .tree-head__icon { background: var(--pen-soft); color: var(--pen); }
+.tree-head__status--done .tree-head__icon, .tree-head__status--refresh .tree-head__icon { background: var(--ok-soft); color: var(--ok); }
+.tree-head .tree-practice { margin-top: 0; }
+/* what the skill opens, folded (review 4.10) */
+.tree-opens__sum { cursor: pointer; font-weight: 800; min-height: 44px; display: flex; align-items: center; gap: var(--space-2); }
+.tree-opens__sum { list-style: none; }
+.tree-opens__sum::-webkit-details-marker { display: none; }
+.tree-opens__sum::before { content: '▸'; content: '▸' / ''; color: var(--pen); }
+.tree-opens[open] > .tree-opens__sum::before { content: '▾'; content: '▾' / ''; }
+.tree-opens[open] > .tree-opens__sum { margin-bottom: var(--space-2); }
+.qc-head { margin: var(--space-2) 0 var(--space-3); }
 .tree-go__st { color: var(--ink-2); font-size: .9em; }
 /* the tutor's view (English only): a dashed card on the desk, so it reads as the tutor's, not the student's */
 .tree-tutor-summary { border: 1px dashed var(--rule-strong); border-radius: var(--radius); background: var(--desk); padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--step--1); }
@@ -854,7 +872,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .qc-offer__text { margin: 0; font-size: var(--step--1); display: flex; align-items: center; gap: var(--space-2); }
 .qc-offer__icon, .qc-start-point__icon { display: inline-grid; flex: none; color: var(--pen); }
 .qc-offer__icon svg, .qc-start-point__icon svg { width: 1.15rem; height: 1.15rem; }
-.qc-panel { margin: var(--space-2) 0; }
 /* "Your starting point": a sunny note with a map pin */
 .qc-start-point { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; background: var(--mark-soft); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); }
 /* a done screen's heading with its one small drawing beside it (the check-up, the session, Regents practice) */
@@ -1271,10 +1288,10 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 /* the tree's drawer is a bottom sheet below 1000 px: the page gets room under its footer, so every part of the tab (the
    climb, the rocket, the save code) and the footer ("How it works", "For teachers") can scroll up above the sheet */
 @media (max-width: 999.98px) {
-  .page:has(#view-tree:not([hidden]) .te-body.has-panel) > .foot { padding-bottom: 56vh; }
+  .page:has(#view-tree:not([hidden]) .te-body.has-panel) > .foot { padding-bottom: calc(min(80vh, 100vh - 10rem) + 1vh); }   /* the sheet's height (src/tree-explorer.css) and a little more */
   .te-student .te-body.has-panel { padding-bottom: 0; }
   /* and a control reached by Tab after the drawer is scrolled to above the sheet, never under it */
-  html:has(#view-tree:not([hidden]) .te-body.has-panel) { scroll-padding-bottom: 56vh; }
+  html:has(#view-tree:not([hidden]) .te-body.has-panel) { scroll-padding-bottom: calc(min(80vh, 100vh - 10rem) + 1vh); }
 }
 /* "My own problem" (Part B): the box (typed, or a photo read by the AI coach and confirmed), the three forms the
    checker reads, and the button on the tree tab */
@@ -2186,9 +2203,11 @@ html:has(.te-page) { scrollbar-gutter: stable; }
   .te-panel { position: sticky; top: .75rem; max-height: calc(100vh - 1.5rem); overflow: auto; }
 }
 @media (max-width: 999.98px) {
-  .te-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-height: 55vh; overflow: auto; border-radius: var(--radius) var(--radius) 0 0; border-bottom: 0; box-shadow: var(--te-sheet-shadow); }
-  .te-body.has-panel { padding-bottom: 56vh; }
-  html:has(#te-root .te-body.has-panel) { scroll-padding-bottom: 56vh; }   /* a control reached by Tab lands above the sheet */
+  /* review 4.10: a taller sheet on a phone (it was 55vh, a small window over a long panel), leaving 10rem above it on
+     a short screen (a laptop zoomed in) so a control reached by Tab still fits there; src/style.css pads the tab to match */
+  .te-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-height: min(80vh, 100vh - 10rem); overflow: auto; border-radius: var(--radius) var(--radius) 0 0; border-bottom: 0; box-shadow: var(--te-sheet-shadow); }
+  .te-body.has-panel { padding-bottom: calc(min(80vh, 100vh - 10rem) + 1vh); }
+  html:has(#te-root .te-body.has-panel) { scroll-padding-bottom: calc(min(80vh, 100vh - 10rem) + 1vh); }   /* a control reached by Tab lands above the sheet */
 }
 .te-panel { gap: .75rem; min-width: 0; overscroll-behavior: contain; }
 .te-panel__top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; position: sticky; top: calc(-1 * var(--panel-pad, 1.25rem)); margin: calc(-1 * var(--panel-pad, 1.25rem)) calc(-1 * var(--panel-pad, 1.25rem)) 0; padding: .7rem 1rem; background: var(--sheet); border-bottom: 1px solid var(--rule); z-index: 2; }
@@ -21105,14 +21124,18 @@ StepCheckBoot.add("tree-explorer.js", (function () {
     }
     function studentPanel() {
       var id = st.skill;
-      els.panel.appendChild(h('div', { 'class': 'te-panel__top' }, [h('span', { 'class': 'te-panel__where', style: regionStyle(M.skills[id].unit) }, [icon(M.skills[id].unit, 'te-icon--sm'), regionName(M.skills[id].unit)]),
-        h('button', { type: 'button', 'class': 'btn btn--quiet te-panel__close', 'data-key': 'panel-close', 'aria-label': W('tx-close-aria'), on: { click: closePanel } }, [lineIcon('close', '✕'), W('tx-close')])]));
+      var closeBtn = h('button', { type: 'button', 'class': 'btn btn--quiet te-panel__close', 'data-key': 'panel-close', 'aria-label': W('tx-close-aria'), on: { click: closePanel } }, [lineIcon('close', '✕'), W('tx-close')]);
       var body = h('div', { 'class': 'te-panel__body' });
       els.panel.appendChild(body);
       var det = h('div', { 'class': 'tree-details', id: 'tree-details' });
       body.appendChild(det);
-      if (st.pick && typeof st.pick.details === 'function') { st.pick.details(det, id); return; }
-      if (opts.details) opts.details(det, id);
+      var bar = function () {
+        if (det.contains(closeBtn)) return;
+        els.panel.insertBefore(h('div', { 'class': 'te-panel__top' }, [h('span', { 'class': 'te-panel__where', style: regionStyle(M.skills[id].unit) }, [icon(M.skills[id].unit, 'te-icon--sm'), regionName(M.skills[id].unit)]), closeBtn]), body);
+      };
+      if (st.pick && typeof st.pick.details === 'function') { bar(); st.pick.details(det, id); return; }
+      if (opts.details) opts.details(det, id, { close: closeBtn });
+      bar();
       var goalOn = st.light && st.light.kind === 'goal' && st.light.id === id;
       var box = h('div', { 'class': 'te-goalbox' });
       box.appendChild(h('div', { 'class': 'te-actions' }, [h('button', { type: 'button', 'class': 'btn btn--ghost te-goal', 'data-key': 'goal', 'aria-pressed': goalOn ? 'true' : 'false',
@@ -37609,7 +37632,12 @@ StepCheckBoot.add("app.js", (function () {
       !(tree.qcFound && tree.qcFound.units[u]) && !qcBelow(u) && qcRegionLive(u) && !(NM && NM.active && NM.phase !== 'done');
   }
   function qcRegionNote(u) {
-    if (!progReady() || !qcOfferOk(u)) return null;
+    if (!progReady()) return null;
+    if (!qcOfferOk(u)) {
+      if (!(qcMode() === 'quick' && qcReady() && !qcBusy() && qcRegionLive(u)) || (NM && NM.active && NM.phase !== 'done')) return null;
+      return h('p', { class: 'qc-head', id: 'qc-region-head', 'data-unit': u }, h('button', { type: 'button', class: 'btn btn--ghost qc-btn', id: 'qc-region-go', 'data-unit': u,
+        onclick: function () { if (!qcBusy()) qcStart(u); } }, iconAs('map', 'qc-btn__icon'), h('span', { text: t('qc-region-go') })));
+    }
     tree.qcOffer.shown = u;
     var Qr = qcPlan(u);
     return h('div', { class: 'qc-offer', id: 'qc-offer', 'data-unit': u },
@@ -37631,8 +37659,7 @@ StepCheckBoot.add("app.js", (function () {
     tree.unlockUsed = tree.unlockUsed || {};
     var plan = UNL.plan(tree.cat, tree.prog, id, { items: diagItems(), used: tree.unlockUsed, problems: D.problems });
     tree.unlock = { id: id, plan: plan, state: UNL.init(), current: null, note: '', typed: '', finished: false, result: null, again: false };
-    var qo = $('qc-offer');
-    if (qo && qo.parentNode) qo.parentNode.removeChild(qo);
+    ['qc-offer', 'qc-region-head'].forEach(function (x) { var qo = $(x); if (qo && qo.parentNode) qo.parentNode.removeChild(qo); });
     unlockNext();
   }
   function unlockQuestion() {
@@ -37673,13 +37700,14 @@ StepCheckBoot.add("app.js", (function () {
     unlockNext();
   }
   function unlockClose() { tree.unlock = null; renderTreeDetails(); var b = $('unl-offer'); if (b) b.focus(); }
-  function renderUnlockCheck(n, v) {
+  function unlockOfferBtn(id) { return h('button', { type: 'button', class: 'btn btn--primary', id: 'unl-offer', onclick: function () { unlockStart(id); } }, t('unl-offer')); }
+  function renderUnlockCheck(n, v, inHead) {
     var U = tree.unlock && tree.unlock.id === n.id ? tree.unlock : null;
     var box = h('section', { class: 'diag unl', id: 'tree-unlock-check', 'aria-label': t('unl-aria') });
     if (!U) {
       box.appendChild(h('h4', { text: t('unl-offer-title') }));
       box.appendChild(h('p', { text: t('unl-text') }));
-      box.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'unl-offer', onclick: function () { unlockStart(n.id); } }, t('unl-offer')));
+      if (!inHead) box.appendChild(unlockOfferBtn(n.id));
       return box;
     }
     if (U.finished) {
@@ -41591,16 +41619,20 @@ StepCheckBoot.add("app.js", (function () {
     });
     return ul;
   }
-  function renderTreeDetails(target) {
+  function renderTreeDetails(target, id, o) {
     var el = target || $('tree-details');
     if (!el) return;
+    if (o && o.close) tree.drawerClose = o.close;
     clear(el);
     var n = tree.selected && treeIndex()[tree.selected];
     if (target && !n && tree.x) n = treeIndex()[tree.x.state.skill];
     if (!n) { el.appendChild(h('p', { class: 'tree-details__pick', text: t('tree-pick') })); return; }
     var sk = MAP.filter(function (x) { return x.id === n.id; })[0];
     var v = progReady() ? PG.view(tree.cat, tree.prog, n.id, today()) : null;
-    el.appendChild(h('h3', { id: 'te-panel-title', tabindex: '-1', text: skillName(n.id) }));
+    var title = h('h3', { id: 'te-panel-title', tabindex: '-1', text: skillName(n.id) });
+    var closeBtn = tree.drawerClose && $('te-panel') && $('te-panel').contains(el) ? tree.drawerClose : null;
+    var head = closeBtn ? h('div', { class: 'te-panel__top tree-head' }, h('div', { class: 'tree-head__name' }, title, closeBtn)) : null;
+    el.appendChild(head || title);
     var nick = t('nick-' + n.id);
     if (nick !== 'nick-' + n.id) el.appendChild(h('p', { class: 'tree-details__nick' }, h('span', { text: t('tree-nickname') + ' ' }), h('strong', { text: nick })));
     el.appendChild(h('p', { class: 'tree-details__branch', text: branchName(n.unit) + (n.bonus ? ' · ' + t('tree-bonus-note') : '') }));
@@ -41620,14 +41652,20 @@ StepCheckBoot.add("app.js", (function () {
         msStuckBox(stBox, n.id);
       }
       if (v.status === 'locked' && !v.unlocked) stBox.appendChild(goList(v.missing));
-      if (unlockReady() && ((v.status === 'locked' && !v.unlocked && unlockOffered(n.id)) || (tree.unlock && tree.unlock.id === n.id && tree.unlock.finished))) stBox.appendChild(renderUnlockCheck(n, v));
+      if (unlockReady() && ((v.status === 'locked' && !v.unlocked && unlockOffered(n.id)) || (tree.unlock && tree.unlock.id === n.id && tree.unlock.finished))) stBox.appendChild(renderUnlockCheck(n, v, !!head));
       var unlPassed = !!(tree.unlock && tree.unlock.id === n.id && tree.unlock.finished && tree.unlock.result && tree.unlock.result.passed);
+      var mainBtn = null;
       if (!unlPassed && (v.status === 'open' || v.status === 'working' || v.status === 'refresh' || v.unlocked && v.status === 'locked')) {
-        stBox.appendChild(h('button', { type: 'button', class: 'btn btn--primary tree-practice', onclick: function () { practiceSkill(n.id); } }, t('tree-practice')));
+        mainBtn = h('button', { type: 'button', class: 'btn btn--primary tree-practice', onclick: function () { practiceSkill(n.id); } }, t('tree-practice'));
+        if (!head) stBox.appendChild(mainBtn);
+      } else if (head && unlockReady() && v.status === 'locked' && !v.unlocked && unlockOffered(n.id) && !(tree.unlock && tree.unlock.id === n.id)) mainBtn = unlockOfferBtn(n.id);
+      if (head) {
+        var icons = (TE.config && TE.config.states) || {};
+        head.appendChild(h('div', { class: 'tree-head__act' }, h('p', { class: 'tree-head__status tree-head__status--' + v.status, 'data-status': v.status },
+          treeStatusIcon(v.status, icons, 'tree-legend__icon tree-head__icon'), h('span', { text: t(ST_ICON[v.status]) })), mainBtn));
       }
       if ((v.status === 'done' || v.status === 'refresh') && v.source === 'diagnostic' && !v.clean) stBox.appendChild(h('p', { class: 'tree-status__note qc-checked', 'data-checked-once': 'true', text: t('qc-node-checked') }));
       el.appendChild(stBox);
-      if (qcMode() === 'quick' && qcReady() && !qcBusy() && qcRegionLive(n.unit)) el.appendChild(h('p', { class: 'qc-panel' }, h('button', { type: 'button', class: 'btn btn--ghost qc-btn', id: 'qc-region-panel', 'data-unit': n.unit, onclick: function () { qcStart(n.unit); } }, iconAs('map', 'qc-btn__icon'), h('span', { text: t('qc-region-go') }))));
       if (v.named > 0) el.appendChild(h('p', { class: 'tree-named', 'data-named': nmNumber(v.named) }, iconAs('star', 'tree-named__icon'), ' ', t('nm-node', { n: nmNumber(v.named) })));
     }
     if (sk.studentDescription) el.appendChild(glMark(h('p', { class: 'tree-desc', id: 'tree-desc', text: skillDescription(sk) }), glReady() && GL.dataSkill(sk)));
@@ -41636,7 +41674,9 @@ StepCheckBoot.add("app.js", (function () {
     var doneNeeds = n.prerequisites.filter(function (id) { return above.indexOf(id) < 0; });
     var needs = above.length ? h('div', null, h('h4', { text: t('tree-needs') }), doneNeeds.length ? goList(doneNeeds) : null,
       h('p', { class: 'tree-needs-above', text: t('tree-needs-above') })) : list(t('tree-needs'), n.prerequisites, t('tree-needs-none'));
-    el.appendChild(h('div', { class: 'tree-details__lists' }, needs, list(t('tree-opens'), n.needs, t('tree-opens-none'))));
+    var opens = n.needs.length ? h('details', { class: 'tree-opens' }, h('summary', { class: 'tree-opens__sum' }, h('span', { text: t('tree-opens') + ' (' + n.needs.length + ')' })), goList(n.needs)) :
+      list(t('tree-opens'), n.needs, t('tree-opens-none'));
+    el.appendChild(h('div', { class: 'tree-details__lists' }, needs, opens));
     cameUpBox(el, n.id);
     whichTreeBox(el, n.id);
     findTreeBox(el, n.id);

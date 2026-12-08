@@ -766,6 +766,24 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .tree-status--done, .tree-status--refresh { border-left-color: var(--ok); background: var(--ok-soft); }
 .tree-status ul { width: 100%; max-width: 30rem; }
 .tree-practice { margin-top: var(--space-1); }
+/* the drawer's title bar (review 4.10): the skill's name and Close, then its state in words and the one main button;
+   it is the drawer's sticky .te-panel__top (src/tree-explorer.css), laid out in two rows */
+.te-panel__top.tree-head { flex-direction: column; align-items: stretch; gap: var(--space-2); }
+.tree-head__name { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2); min-width: 0; }
+.tree-head__name h3 { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.tree-head__act { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
+.tree-head__status { margin: 0; display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 700; font-size: var(--step--1); color: var(--ink); }
+.tree-head__status--open .tree-head__icon, .tree-head__status--working .tree-head__icon { background: var(--pen-soft); color: var(--pen); }
+.tree-head__status--done .tree-head__icon, .tree-head__status--refresh .tree-head__icon { background: var(--ok-soft); color: var(--ok); }
+.tree-head .tree-practice { margin-top: 0; }
+/* what the skill opens, folded (review 4.10) */
+.tree-opens__sum { cursor: pointer; font-weight: 800; min-height: 44px; display: flex; align-items: center; gap: var(--space-2); }
+.tree-opens__sum { list-style: none; }
+.tree-opens__sum::-webkit-details-marker { display: none; }
+.tree-opens__sum::before { content: '▸'; content: '▸' / ''; color: var(--pen); }
+.tree-opens[open] > .tree-opens__sum::before { content: '▾'; content: '▾' / ''; }
+.tree-opens[open] > .tree-opens__sum { margin-bottom: var(--space-2); }
+.qc-head { margin: var(--space-2) 0 var(--space-3); }
 .tree-go__st { color: var(--ink-2); font-size: .9em; }
 /* the tutor's view (English only): a dashed card on the desk, so it reads as the tutor's, not the student's */
 .tree-tutor-summary { border: 1px dashed var(--rule-strong); border-radius: var(--radius); background: var(--desk); padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--step--1); }
@@ -860,7 +878,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .qc-offer__text { margin: 0; font-size: var(--step--1); display: flex; align-items: center; gap: var(--space-2); }
 .qc-offer__icon, .qc-start-point__icon { display: inline-grid; flex: none; color: var(--pen); }
 .qc-offer__icon svg, .qc-start-point__icon svg { width: 1.15rem; height: 1.15rem; }
-.qc-panel { margin: var(--space-2) 0; }
 /* "Your starting point": a sunny note with a map pin */
 .qc-start-point { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; background: var(--mark-soft); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); }
 /* a done screen's heading with its one small drawing beside it (the check-up, the session, Regents practice) */
@@ -1277,10 +1294,10 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 /* the tree's drawer is a bottom sheet below 1000 px: the page gets room under its footer, so every part of the tab (the
    climb, the rocket, the save code) and the footer ("How it works", "For teachers") can scroll up above the sheet */
 @media (max-width: 999.98px) {
-  .page:has(#view-tree:not([hidden]) .te-body.has-panel) > .foot { padding-bottom: 56vh; }
+  .page:has(#view-tree:not([hidden]) .te-body.has-panel) > .foot { padding-bottom: calc(min(80vh, 100vh - 10rem) + 1vh); }   /* the sheet's height (src/tree-explorer.css) and a little more */
   .te-student .te-body.has-panel { padding-bottom: 0; }
   /* and a control reached by Tab after the drawer is scrolled to above the sheet, never under it */
-  html:has(#view-tree:not([hidden]) .te-body.has-panel) { scroll-padding-bottom: 56vh; }
+  html:has(#view-tree:not([hidden]) .te-body.has-panel) { scroll-padding-bottom: calc(min(80vh, 100vh - 10rem) + 1vh); }
 }
 /* "My own problem" (Part B): the box (typed, or a photo read by the AI coach and confirmed), the three forms the
    checker reads, and the button on the tree tab */
