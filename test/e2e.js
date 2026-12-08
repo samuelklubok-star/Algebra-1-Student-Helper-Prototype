@@ -11851,6 +11851,112 @@ async function lookCelebrateChecks(browser) {
   }
 }
 
+// ------------------------------------------------ Review, December 2026, proposal 1.3: honest celebration words
+// A solve with no help the done rule counts, after a worked example was on screen ("See an example", "What's next?"
+// level 4, or a warm-up answer shown), says "You did every step yourself, with a look at an example." in place of "You
+// did every step on your own." Words only: the solve still counts as on her own (the XP line, the tree), a solve with no
+// example keeps the old words, a solve with a hint keeps "with some help". Keyboard only, Spanish at 320 px, nothing
+// stored or sent. E2E_ONLY=feel-1-3 runs these checks alone.
+async function feel13Checks(browser) {
+  const STR = require('../src/strings.js'), PDATA = require('../src/problems.js');
+  const sol = (id) => PDATA.problems.find((q) => q.id === id).solution;
+  const sent = []; const outside = (page) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  const open = async (page, id) => { const p = PDATA.problems.find((q) => q.id === id); await page.click('#tab-' + p.topic); await page.click('.problem-btn[data-id="' + id + '"]'); };
+  const fillLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (i > 0 && !(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } };
+  const cele = (page) => page.evaluate(() => {
+    const c = document.querySelector('#feedback-body .verdict .cele');
+    return c ? { kind: c.dataset.cele, cls: c.className, words: c.querySelector('.cele__words').textContent, live: !!c.closest('[aria-live]') } : null;
+  });
+  const xpAlone = (lang) => STR[lang]['game-xp-alone'].split('{n}')[0];
+
+  // ---- A. English, keyboard only: "See an example", then the solve
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    outside(page);
+    await open(page, 'lin-2');
+    await page.focus('#btn-example');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('[data-fk="exm-top"]');
+    await fillLines(page, sol('lin-2'));
+    await page.focus('#btn-check');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#feedback-body .verdict');
+    let c = await cele(page);
+    ok('feel-1-3: after "See an example" (by keyboard), a solve with no hint says "' + STR.en['cele-example'] + '"', !!c && c.kind === 'example' && c.words === STR.en['cele-example'] && c.live, JSON.stringify(c));
+    ok('feel-1-3: it is still a solve on her own: the full celebration style and the "solved on your own" XP line (the done rule is unchanged)',
+      !!c && /cele--solve/.test(c.cls) && !/cele--soft/.test(c.cls) && (await text(page, '#feedback-body')).includes(xpAlone('en')), JSON.stringify(c));
+    ok('feel-1-3: the words never claim "on your own" after an example', !!c && !/on your own/.test(c.words), c && c.words);
+
+    // no example: the old words
+    await open(page, 'lin-8');
+    await fillLines(page, sol('lin-8'));
+    await page.click('#btn-check');
+    c = await cele(page);
+    ok('feel-1-3: a solve with no example keeps "' + STR.en['cele-alone'] + '"', !!c && c.kind === 'alone' && c.words === STR.en['cele-alone'], JSON.stringify(c));
+
+    // "What's next?" up to its last level (the worked example), then the solve
+    await open(page, 'lin-3');
+    for (let k = 0; k < 4; k++) { await page.focus('#btn-next'); await page.keyboard.press('Enter'); }
+    const l4 = await page.$('[data-fk="nx-level-4"] .example');
+    await fillLines(page, sol('lin-3'));
+    await page.click('#btn-check');
+    c = await cele(page);
+    ok('feel-1-3: after "What\'s next?" level 4 showed a worked example, the solve says "with a look at an example"', !!l4 && !!c && c.kind === 'example' && c.words === STR.en['cele-example'], JSON.stringify(c));
+
+    // an example and a hint: help wins ("with some help"), as before
+    await open(page, 'lin-4');
+    await page.click('#btn-example');
+    await fillLines(page, ['(2/3)x = 10', 'x = 20']);
+    await page.click('#btn-check');
+    await askHint(page);
+    await page.fill('#line-1', 'x = 15');
+    await page.click('#btn-check');
+    c = await cele(page);
+    ok('feel-1-3: an example and a hint: the solve still says "' + STR.en['cele-help'] + '"', !!c && c.kind === 'help' && c.words === STR.en['cele-help'], JSON.stringify(c));
+    ok('feel-1-3 (English): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- B. the warm-up: its answers shown (each question skipped), then the problem solved with no hint
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    outside(page);
+    await open(page, 'lin-8');
+    await fillLines(page, ['5x = 51']);
+    await page.click('#btn-check');
+    for (let k = 0; k < 3 && !(await page.$('#warm-input')); k++) { await tryAgain(page); await page.waitForSelector('#feedback-body .verdict, #warm-input'); }
+    await page.waitForSelector('#warm-input');
+    const shown = await warmThrough(page);
+    await fillLines(page, sol('lin-8'));
+    await page.click('#btn-check');
+    const c = await cele(page);
+    ok('feel-1-3: after the warm-up showed its answers, a solve with no hint says "with a look at an example"', shown.length === 3 && !!c && c.kind === 'example' && c.words === STR.en['cele-example'], JSON.stringify({ c, shown }));
+    ok('feel-1-3 (warm-up): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- C. Spanish at 320 px
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 320, height: 720 } });
+    outside(page);
+    await open(page, 'lin-2');
+    await page.focus('#btn-example');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('[data-fk="exm-top"]');
+    await fillLines(page, sol('lin-2'));
+    await page.focus('#btn-check');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#feedback-body .verdict');
+    const c = await cele(page);
+    ok('feel-1-3, Spanish: "' + STR.es['cele-example'] + '"', !!c && c.kind === 'example' && c.words === STR.es['cele-example'] && (await text(page, '#feedback-body')).includes(xpAlone('es')), JSON.stringify(c));
+    const side = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, w: window.innerWidth }));
+    ok('feel-1-3, Spanish, 320 px: no sideways page scroll', side.sw <= side.w, JSON.stringify(side));
+    ok('feel-1-3 (Spanish): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+}
+
 // ------------------------------------------------ The friendly look, step 5: the Display panel
 // The header's Display button (beside the sound button, a quiet pill, 44 px) opens a disclosure under the header with
 // four groups of native radio buttons: the accent (five, each a dot and its name, the checked one with a check icon and
@@ -12312,6 +12418,8 @@ let browser;
   // E2E_ONLY=look-sizes runs the friendly look's faces and text sizes checks alone (step 2)
   if (process.env.E2E_ONLY === 'look-sizes') { await lookSizesChecks(browser); await finish(); return; }
   // E2E_ONLY=look-celebrate runs the friendly look's celebrations and sound checks alone (step 4)
+  // E2E_ONLY=feel-1-3 runs the December review's proposal 1.3 alone (honest celebration words)
+  if (process.env.E2E_ONLY === 'feel-1-3') { await feel13Checks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'look-celebrate') { await lookCelebrateChecks(browser); await finish(); return; }
   // E2E_ONLY=look-display runs the friendly look's Display panel checks alone (step 5)
   if (process.env.E2E_ONLY === 'look-display') { await lookDisplayChecks(browser); await finish(); return; }
@@ -18599,6 +18707,9 @@ let browser;
 
   // ------------------------------------------------ the friendly look: small warm celebrations and soft sounds
   await lookCelebrateChecks(browser);
+
+  // ------------------------------------------------ the December review, proposal 1.3: honest celebration words
+  await feel13Checks(browser);
 
   // ------------------------------------------------ the friendly look: the Display panel (accent, theme, text size, sound)
   await lookDisplayChecks(browser);

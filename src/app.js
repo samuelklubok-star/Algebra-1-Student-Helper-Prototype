@@ -1453,6 +1453,7 @@
     if (pass) { Wm.msg = { key: 'warm-good' }; Wm.shown = null; Wm.help = null; }
     else {
       Wm.msg = { key: 'warm-show' }; Wm.shown = warmAnswer(item, text);
+      celeNoteExample();   // an item's answer on screen is an example looked at (proposal 1.3)
       // a bank problem whose answer is on screen now: a later solve of it this visit is a solve with help, and the
       // review and the session never ask it (as for the worked lines the "Quick review" shows: rvNoteOpened, rvUsed)
       var wid = Wm.items[Wm.at] && Wm.items[Wm.at].id;
@@ -1559,6 +1560,7 @@
       }
     }
     if (N.plan.ok && N.level === 4 && !N.example) N.example = NX.example(N.plan, r.problem, N.seed + '|' + text, { leak: leakOpts() });
+    if (N.plan.ok && N.level === 4 && N.example) celeNoteExample();   // a worked example is on screen (proposal 1.3)
     if (N.plan.ok && N.level > 1) noteHelp('next-' + N.level, true);
     // the box is drawn again with its live region quiet: the focus lands on the new level, which is read once, by the
     // focus (otherwise "More help" read every level already shown, and the coach's buttons, again before the new one)
@@ -1713,6 +1715,7 @@
     }
     state.example = { key: key, skill: pk ? pk.skill : null, items: pk ? pk.items : [], at: pk ? pk.at : 0, stepped: false, template: tpl };
     if (pk) exampleLog(pk.skill);
+    if (pk || tpl) celeNoteExample();   // a worked example is on screen, not the kind note (proposal 1.3)
     noteHelp('example', true);
     liveQuiet(renderFeedback);   // quiet, as in nextPress: the example's top line is read by the focus
     pmLand('[data-fk="exm-top"]');
@@ -2192,10 +2195,16 @@
     if (LOOK.seen[sig]) return;   // the same finished work again: nothing repeats
     LOOK.seen[sig] = true;
     var A = state.attempt && state.attempt.key === problemKey() ? state.attempt : null, sh = solveHelp(A);
-    var kind = sh.clean ? 'alone' : sh.given ? 'given' : 'help', line = r.lastOkIndex >= 0 ? r.lastOkIndex : r.lines.length - 1;
+    var kind = sh.clean ? (celeLooked(A) ? 'example' : 'alone') : sh.given ? 'given' : 'help', line = r.lastOkIndex >= 0 ? r.lastOkIndex : r.lines.length - 1;
     if (celeOn()) LOOK.cele = { result: r, kind: kind, line: line, at: Date.now() };
     if (!celebrateSkills(done)) sndPlay('solve');
   }
+  // a clean solve after a worked example was on screen ("See an example", "What's next?" level 4, a warm-up answer):
+  // the kind line says "with a look at an example", so the praise stays true (proposal 1.3). Words only: none of these
+  // is help the done rule counts, and nothing here changes what counts (progress.done.help in src/tree-config.js).
+  // Kept on the problem's attempt (memory only); never sent, never read by src/progress.js.
+  function celeNoteExample() { var A = state.attempt; if (A && A.key === problemKey()) A.lookedExample = true; }
+  function celeLooked(A) { return !!(A && A.lookedExample); }
   // skills finished by the student's work: once per skill per visit. True when there was one (its sound played).
   function celebrateSkills(ids) {
     var fresh = (ids || []).filter(function (id, i, a) { return a.indexOf(id) === i && !LOOK.skills[id]; });
@@ -2225,7 +2234,7 @@
   function celeLine(v, r) {
     var C = LOOK.cele;
     if (!C || C.result !== r) return;
-    var soft = C.kind !== 'alone';
+    var soft = C.kind !== 'alone' && C.kind !== 'example';
     var p = h('p', { class: 'cele cele--' + (soft ? 'soft' : 'solve'), 'data-cele': C.kind },
       h('span', { class: 'cele__badge', 'aria-hidden': 'true' }, window.StepCheckArt ? window.StepCheckArt.draw('sparkle', document) : null),
       h('span', { class: 'cele__words', text: t('cele-' + C.kind) }));
@@ -2244,9 +2253,9 @@
     if (!C || C.result !== r || state.stale || C.line !== i) return;
     var dt = celeMoving(C.at, celeCfg().solveMs || 0);
     if (dt == null) return;
-    row.classList.add(C.kind === 'alone' ? 'is-cele' : 'is-cele-soft');
+    row.classList.add((C.kind === 'alone' || C.kind === 'example') ? 'is-cele' : 'is-cele-soft');
     celeTime(row, dt);
-    if (C.kind === 'alone' && window.StepCheckArt) row.appendChild(h('span', { class: 'cele-spark', 'aria-hidden': 'true' }, window.StepCheckArt.draw('sparkle', document)));
+    if ((C.kind === 'alone' || C.kind === 'example') && window.StepCheckArt) row.appendChild(h('span', { class: 'cele-spark', 'aria-hidden': 'true' }, window.StepCheckArt.draw('sparkle', document)));
   }
   // "You finished …!" under the verdict: with the burst while it belongs to this work
   function celeSkillLine(id) {
