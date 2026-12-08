@@ -832,9 +832,15 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .qc-others summary::before { content: ''; flex: none; width: .5rem; height: .5rem; margin: 0 var(--space-1); border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; border-radius: 0 0 2px 0; transform: rotate(-45deg); }
 .qc-others[open] > summary::before { transform: rotate(45deg); }
 .qc-others ul { list-style: none; padding: 0; margin: var(--space-1) 0 0; display: flex; flex-direction: column; gap: var(--space-1); }
+/* focus mode (src/app.js qcFocusSet): while a check-up runs, the tree tab shows its title and the check-up card alone */
+.tree-panel.is-qc-focus > :not(.step-title):not(#tree-diag) { display: none; }
+/* "Go back" on a check-up card: a small text link, so the card's own choices lead (44 px tall to tap) */
+.qc-link { background: none; border: 0; color: var(--ink-2); font: inherit; font-size: var(--step--1); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 var(--space-2); cursor: pointer; border-radius: var(--radius-sm); }
+.qc-link:hover { color: var(--ink); }
+.qc-foot { align-items: center; }
 .qc-keys { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .qc-keys .key--more { display: none; }
-/* the check-up's "More keys" shows at every width (the sheet shows every key on a wide screen; this box only its first eight) */
+/* the check-up's "More keys" shows at every width (the sheet shows every key on a wide screen; this box only its first keys, keyboard.checkupFirst) */
 .qc-keys .keys-toggle { display: inline-flex; align-items: center; }
 .qc-keys.is-open .key--more { display: inline-flex; }
 .qc-region { margin: 0; }

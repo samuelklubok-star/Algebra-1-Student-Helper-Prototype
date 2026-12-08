@@ -831,9 +831,15 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .qc-others summary::before { content: ''; flex: none; width: .5rem; height: .5rem; margin: 0 var(--space-1); border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; border-radius: 0 0 2px 0; transform: rotate(-45deg); }
 .qc-others[open] > summary::before { transform: rotate(45deg); }
 .qc-others ul { list-style: none; padding: 0; margin: var(--space-1) 0 0; display: flex; flex-direction: column; gap: var(--space-1); }
+/* focus mode (src/app.js qcFocusSet): while a check-up runs, the tree tab shows its title and the check-up card alone */
+.tree-panel.is-qc-focus > :not(.step-title):not(#tree-diag) { display: none; }
+/* "Go back" on a check-up card: a small text link, so the card's own choices lead (44 px tall to tap) */
+.qc-link { background: none; border: 0; color: var(--ink-2); font: inherit; font-size: var(--step--1); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 var(--space-2); cursor: pointer; border-radius: var(--radius-sm); }
+.qc-link:hover { color: var(--ink); }
+.qc-foot { align-items: center; }
 .qc-keys { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .qc-keys .key--more { display: none; }
-/* the check-up's "More keys" shows at every width (the sheet shows every key on a wide screen; this box only its first eight) */
+/* the check-up's "More keys" shows at every width (the sheet shows every key on a wide screen; this box only its first keys, keyboard.checkupFirst) */
 .qc-keys .keys-toggle { display: inline-flex; align-items: center; }
 .qc-keys.is-open .key--more { display: inline-flex; }
 .qc-region { margin: 0; }
@@ -21461,7 +21467,7 @@ StepCheckBoot.add("steps-config.js", (function () {
     locate: { maxTerms: 40, maxChars: 400 },
     warm: { questions: 3 },
     next: { levels: 4, menuSize: 4, idleSeconds: 45 },
-    keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'] },
+    keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'], checkupFirst: ['x', '−', '/'] },
     ai: { hintMaxChars: 600, exampleMaxSteps: 6, ownWordsMaxChars: 300, feedbackMaxChars: 400, photoProblemMaxChars: 300, photoMaxLines: 30 },
     answerLike: { eq: '{v} = 2.5', two: '{v} = 0.5, {v} = −1.5', ineq: '{v} > 1.5', compound: '−0.5 < {v} ≤ 2.5', num: '2.75',
       expr: '5{v} − 3', factor: '(2{v} + 1)({v} + 7)', point: '(1.5, −2.5)', system: '{v1} = 1.5, {v2} = 2.5' },
@@ -33456,7 +33462,7 @@ StepCheckBoot.add("app.js", (function () {
   ];
   function keyText(k) { return k[1]; }
   function mathKeys(box, o) {
-    var first = NXC.keyboard.first || [];
+    var first = o.first || NXC.keyboard.first || [];
     box.classList.toggle('is-open', !!o.open);
     KEYS.forEach(function (k) {
       var label = k[0] === 'key-or' ? t('key-or') : k[0];
@@ -37290,6 +37296,7 @@ StepCheckBoot.add("app.js", (function () {
   function renderDiagFull(focus) {
     topUpdate();
     var el = clear($('tree-diag'));
+    qcFocusSet();
     el.hidden = !diagReady();
     if (el.hidden) return;
     var G = tree.diag, plan = tree.diagPlan || diagPlanNow();
@@ -37407,7 +37414,7 @@ StepCheckBoot.add("app.js", (function () {
   function qcKeys() {
     var box = h('div', { class: 'keys qc-keys', id: 'qc-keys', role: 'group', 'aria-label': t('aria-keys') });
     return mathKeys(box, {
-      more: 'qc-keys-more', open: !!tree.qcKeysOpen,
+      first: NXC.keyboard.checkupFirst, more: 'qc-keys-more', open: !!tree.qcKeysOpen,
       insert: function (text) { var el = $('qc-answer'); if (el) writeAtCaret(el, text); },
       toggle: function () {
         tree.qcKeysOpen = !tree.qcKeysOpen;
@@ -37434,7 +37441,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function qcFoot(box) {
     var Gq = tree.qc, row = h('div', { class: 'qc-foot' });
-    if (Gq.st.hist.length) row.appendChild(qcBtn('qc-back', 'btn--quiet', 'back', t('qc-back'), function () { qcAct({ type: 'back' }); }));
+    if (Gq.st.hist.length) row.appendChild(h('button', { type: 'button', class: 'qc-link', id: 'qc-back', onclick: function () { qcAct({ type: 'back' }); } }, t('qc-back')));
     row.appendChild(qcBtn('qc-stop', 'btn--quiet', 'pause', t('qc-stop'), function () { qcAct({ type: 'stop' }); }));
     box.appendChild(row);
   }
@@ -37450,9 +37457,16 @@ StepCheckBoot.add("app.js", (function () {
     if (qcMode() === 'full' || !QK) { renderDiagFull(focus); return; }
     renderQuick(focus);
   }
+  function qcFocusSet() {
+    var panel = $('tree-diag') && $('tree-diag').closest('.tree-panel');
+    if (!panel) return;
+    var naming = !!(NM && NM.active && tree.view === 'tree');
+    panel.classList.toggle('is-qc-focus', qcMode() !== 'full' && qcReady() && qcRunning() && !naming);
+  }
   function renderQuick(focus) {
     topUpdate();
     var el = clear($('tree-diag'));
+    qcFocusSet();
     el.hidden = !qcReady();
     if (el.hidden) return;
     el.setAttribute('aria-label', t('qc-aria'));
@@ -40781,6 +40795,7 @@ StepCheckBoot.add("app.js", (function () {
     var on = !!(NM && NM.active && tree.view === 'tree');
     bar.hidden = !on;
     if ($('tree-diag')) $('tree-diag').classList.toggle('is-naming', on);
+    qcFocusSet();
     if ($('tree-own-box')) $('tree-own-box').hidden = on;
     clear(bar);
     if (!on) return;
