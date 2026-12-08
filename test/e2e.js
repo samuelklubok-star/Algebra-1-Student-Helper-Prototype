@@ -12180,6 +12180,18 @@ async function feelGridChecks(browser) {
     await page.waitForSelector('#gd-board svg');
     const L = await look(page);
     ok('feel-2-3: at 1280 px the grid fits its board, with no line about sliding', L.svgW <= L.boardW + 1 && !L.wide && L.sq >= MS - 0.5, JSON.stringify(L));
+    // a tall window (y from −10 to 80 by 2): the grid is taller than the screen, and the arrow keys keep the cursor in sight
+    // up and down too (the page scrolls with it)
+    await customProblem(page, 'Sketch y = 60 − 4x for 0 ≤ x ≤ 3.');
+    await page.waitForSelector('#gd-board svg');
+    const curY = () => page.evaluate(() => { const c = document.querySelector('#gd-board .gd-cursor').getBoundingClientRect(); return { top: c.top, bottom: c.bottom, vh: window.innerHeight, svgH: document.querySelector('#gd-board svg').getBoundingClientRect().height, st: document.getElementById('gd-status').textContent }; });
+    await page.focus('#gd-board');
+    await page.keyboard.press('Home');
+    const seen = [];
+    for (let i = 0; i < 10; i++) { await page.keyboard.press('PageUp'); seen.push(await curY()); }
+    for (let i = 0; i < 50; i++) { await page.keyboard.press('ArrowDown'); seen.push(await curY()); }
+    const lost = seen.filter((c) => c.top < 0 || c.bottom > c.vh);
+    ok('feel-2-3: on a grid taller than the screen, the arrow keys keep the cursor in sight up and down', seen[0].svgH > seen[0].vh && lost.length === 0 && /\(0, −10\)/.test(seen[seen.length - 1].st), JSON.stringify(lost[0] || seen[seen.length - 1]));
     ok('feel-2-3 (1280 px): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }

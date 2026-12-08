@@ -8791,7 +8791,17 @@
     e.preventDefault();
     G.view.cursor = c;
     gdDrawBoard();
+    gdCursorInView();
     gdAnnounce();
+  }
+  // a grid taller than the screen (each square at least minSquare px, proposal 2.3): after a key, the page scrolls up or
+  // down just enough that the cursor stays in sight (sideways is the board's own slide, gdShowCursor)
+  function gdCursorInView() {
+    var cur = GD && GD.board.querySelector('.gd-cursor'), r = cur && cur.getBoundingClientRect ? cur.getBoundingClientRect() : null;
+    var vh = window.innerHeight || document.documentElement.clientHeight, pad = 40;
+    if (!r || !vh || !r.height) return;
+    if (r.top < pad) window.scrollBy(0, r.top - pad);
+    else if (r.bottom > vh - pad) window.scrollBy(0, r.bottom - vh + pad);
   }
   // a tap or a click: the grid point nearest it (the SVG scales with the panel, so the tap is mapped back through it)
   function gdTap(e) {
