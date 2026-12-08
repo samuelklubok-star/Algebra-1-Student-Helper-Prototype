@@ -1347,16 +1347,21 @@
     return state.hintsWere === key || !!(state.hint && state.hint.key === key && (state.hint.level > 0 || state.hint.items.length > 0));
   }
   // after the student's Check the verdict comes into view (on a phone the Check button often sits at the bottom edge,
-  // with the verdict a screen below); focus stays where it is. A slip: the marked line at the top when it and the
-  // verdict fit on one screen. A verdict already on screen: nothing moves.
+  // with the verdict a screen below); focus stays where it is. A slip: the verdict with the coach box under it (its
+  // picture and "I'd like a hint", review 4.13), and the marked line at the top when they all fit on one screen; a
+  // verdict and coach box taller than the screen put the verdict at the top. All already on screen: nothing moves.
   function feedbackIntoView(r) {
-    var fb = $('feedback'), v = fb && !fb.hidden ? $('feedback-body').querySelector('.verdict') : null;
-    if (!v || !v.scrollIntoView) return;
-    var ih = window.innerHeight || document.documentElement.clientHeight, vr = v.getBoundingClientRect();
-    if (!ih || (vr.top >= 0 && vr.bottom <= ih)) return;
+    var fb = $('feedback'), body = fb && !fb.hidden ? $('feedback-body') : null;
+    var v = body ? body.querySelector('.verdict') : null, slip = !!(r && r.ok && r.state === 'wrong');
+    var tail = slip && body ? body.querySelector('.verdict ~ .coach, .look-box') : null;
+    var start = v || tail, end = tail || v;
+    if (!start || !start.scrollIntoView) return;
+    var ih = window.innerHeight || document.documentElement.clientHeight, top = start.getBoundingClientRect().top, bottom = end.getBoundingClientRect().bottom;
+    if (!ih || (top >= 0 && bottom <= ih)) return;
     var row = r && r.ok && r.firstWrong >= 0 ? $('row-' + r.firstWrong) : null;
-    if (row && vr.bottom - row.getBoundingClientRect().top <= ih) { row.scrollIntoView({ block: 'start' }); return; }
-    v.scrollIntoView({ block: vr.height <= ih ? 'end' : 'start' });
+    if (row && bottom - row.getBoundingClientRect().top <= ih) { row.scrollIntoView({ block: 'start' }); return; }
+    if (bottom - top <= ih) end.scrollIntoView({ block: 'end' });
+    else start.scrollIntoView({ block: 'start' });
   }
 
   // ---------------------------------------------------------------- show where, then what, then practice (section 1)
@@ -3024,6 +3029,17 @@
     var list = D.problems.filter(function (p) { return p.topic === state.topic; });
     var idx = list.map(function (p) { return p.id; }).indexOf(state.problemId);
     selectProblem(list[(idx + 1) % list.length].id);
+    landOnProblem();
+  }
+  // "Try another problem": the student lands on the new problem, not on an empty line 1 under it (review 4.13): the
+  // problem line at the top of the screen, line 1 on screen too, with the focus
+  function landOnProblem() {
+    var pl = $('problem-line'), ln = $('line-0');
+    if (!(pl && ln && pl.getClientRects().length && pl.scrollIntoView)) { focusLine(0); return; }
+    pl.scrollIntoView({ block: 'start' });
+    var lr = ln.getBoundingClientRect(), ih = window.innerHeight || document.documentElement.clientHeight;
+    if (lr.bottom > ih || lr.top < 0) ln.scrollIntoView({ block: 'nearest' });
+    focusLine(0, { preventScroll: true });
   }
 
   // The feedback box is drawn again as a whole, except: while the flagged line is edited a picture card stays
@@ -9240,7 +9256,7 @@
     inner.appendChild(tools);
     inner.appendChild(h('div', { class: 'coach-actions gd-actions' },
       h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'gd-write', onclick: gdWrite }, t('gd-btn-write')),
-      h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'gd-clear', onclick: gdClear }, t('gd-btn-clear'))));
+      h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'gd-clear', onclick: gdClear }, t(one ? 'gd-btn-clear-line' : 'gd-btn-clear'))));
     var status = h('p', { class: 'gd-status', id: 'gd-status', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
     inner.appendChild(status);
     box.appendChild(inner);
@@ -9402,17 +9418,37 @@
     G.view = V.gridView();
     G.view.cursor = c;
     gdDrawBoard(); gdDrawTools();
-    gdSay(t('gd-cleared'));
+    gdSay(t(G.F.dim === 1 ? 'gd-cleared-line' : 'gd-cleared'));
+  }
+  // the line a new graph replaces: the checked sheet's flagged line, when it is still as checked (nothing edited since)
+  // and every line after it is empty or an unchanged copy; else -1
+  function gdFlaggedLine() {
+    var r = state.result;
+    if (!r || !r.ok || r.state !== 'wrong' || state.stale || !(r.firstWrong >= 0) || r.firstWrong >= state.lines.length) return -1;
+    for (var i = r.firstWrong + 1; i < state.lines.length; i++) if (String(state.lines[i] || '').trim() !== '' && !isCopy(i)) return -1;
+    return r.firstWrong;
+  }
+  function gdWrittenCount() {
+    var c = 0;
+    for (var i = 0; i < state.lines.length; i++) if (String(state.lines[i] || '').trim() !== '' && !isCopy(i)) c++;
+    return c;
   }
   // "Write this line": the line the marks say goes on the sheet as the next line (the empty last line, or a new one),
-  // and the sheet is checked the same way as the Check button does. A system's boundary, once written, stays on the
-  // grid lighter, and the next one starts fresh.
+  // and the sheet is checked the same way as the Check button does. After a check that flagged the last written line,
+  // the new graph replaces that line instead (review 4.13). A system's boundary, once written, stays on the grid
+  // lighter, and the next one starts fresh.
   function gdWrite() {
     var G = state.grid;
     if (!G || !G.F) return;
     var res = V.gridLine(G.F, G.view, lang);
-    if (!res.ok) { gdSay(t(res.reason === 'need-two' ? 'gd-need-two' : 'gd-need-empty')); return; }
+    if (!res.ok) { gdSay(t(res.reason === 'need-two' ? 'gd-need-two' : G.F.dim === 1 ? 'gd-need-empty-line' : 'gd-need-empty')); return; }
     var n = state.lines.length, lastFree = String(state.lines[n - 1] || '').trim() === '' || isCopy(n - 1), idx = lastFree ? n - 1 : n;
+    var redo = gdFlaggedLine();   // a flagged line with nothing written after it: the new graph takes its place (review 4.13)
+    if (redo >= 0) {
+      idx = redo;
+      // a system's boundary drawn for that line, kept lighter on the grid, goes too (one drawn boundary per line)
+      if (G.F.tools === 'ineq' && G.F.system && G.view.done.length === gdWrittenCount() && G.view.done[idx]) G.view.done.splice(idx, 1);
+    }
     if (idx === n) state.lines.push(res.text); else state.lines[idx] = res.text;
     delete state.copied[idx]; delete state.unclear[idx]; delete state.fromModel[idx]; delete state.prefilled[idx];
     state.edited = true;

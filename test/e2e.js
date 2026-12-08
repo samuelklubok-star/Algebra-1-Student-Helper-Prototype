@@ -10937,6 +10937,175 @@ async function fixes2026Students(browser) {
 async function fixes2026Content(browser) {
 }
 
+// review 4.13 (docs/review-2026-12-feel.md), "Keep the student's place" (E2E_ONLY=feel-4-13 runs it alone): after Check on
+// a slip the coach box's picture and "I'd like a hint" come into view with the verdict; "Try another problem" lands on
+// the new problem's line; the grid's "Write this line" on a flagged line takes its place; the number line's Clear says
+// "number line". Keyboard, Spanish, 320 px, dark, forced colors; nothing stored or sent.
+async function feel413Checks(browser) {
+  const STR = require('../src/strings.js'), ENG = require('../src/engine.js');
+  const watch = (page) => { const sent = []; page.on('request', (rq) => { if (!/fonts\.(googleapis|gstatic)\.com|artifact\.test|cdn\.jsdelivr/.test(rq.url())) sent.push(rq.method() + ' ' + rq.url()); }); return sent; };
+  const quiet = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  // 1. Check on a slip with the Check button at the bottom edge: the verdict, the picture and the hint button are all on screen
+  for (const o of [{ vp: { width: 320, height: 568 } }, { vp: { width: 360, height: 740 }, dark: true }, { vp: { width: 390, height: 844 }, lang: 'es' }, { vp: { width: 768, height: 1024 }, forced: true }, { vp: { width: 1280, height: 800 } }]) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: o.vp, dark: o.dark, forced: o.forced, query: o.lang ? '?lang=' + o.lang : '' });
+    const sent = watch(page);
+    const name = '4.13 coach in view (' + o.vp.width + 'x' + o.vp.height + (o.lang ? ', ' + o.lang : '') + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
+    await page.click('#btn-sample');
+    await page.focus('#line-0');
+    await page.evaluate(() => document.getElementById('btn-check').scrollIntoView({ block: 'end' }));
+    await page.focus('#btn-check');
+    await page.keyboard.press('Enter');   // keyboard: Check
+    await page.waitForSelector('#feedback-body .coach #btn-pm-hint');
+    await page.waitForTimeout(100);
+    const v = await page.evaluate(() => {
+      const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; };
+      const coach = document.querySelector('#feedback-body .coach');
+      return { verdict: box(document.querySelector('#feedback-body .verdict')), pic: box(coach && coach.querySelector('svg')), hint: box(document.getElementById('btn-pm-hint')), coach: box(coach),
+        hintText: (document.getElementById('btn-pm-hint') || {}).textContent, focus: document.activeElement.id, ih: innerHeight, sideways: document.documentElement.scrollWidth > innerWidth };
+    });
+    const span = v.coach && v.verdict ? v.coach.bottom - v.verdict.top : 0, inView = (b) => !!b && b.top >= -1 && b.bottom <= v.ih + 1;
+    ok(name + ': the slip\'s verdict, the coach\'s picture and "' + STR[o.lang || 'en']['pm-hint'] + '" are all on the screen after Check; focus stays on Check',
+      inView(v.verdict) && inView(v.pic) && inView(v.hint) && v.hintText === STR[o.lang || 'en']['pm-hint'] && v.focus === 'btn-check' && !v.sideways && span <= v.ih, JSON.stringify(v));
+    ok(name + ': nothing stored, nothing sent', await quiet(page) && sent.length === 0, sent.join(' | '));
+    ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    // a phone on its side: the verdict and the coach box are taller than the screen, so the verdict goes to the top
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 568, height: 320 } });
+    await page.click('#btn-sample');
+    await page.evaluate(() => document.getElementById('btn-check').scrollIntoView({ block: 'end' }));
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body .coach #btn-pm-hint');
+    await page.waitForTimeout(100);
+    const v = await page.evaluate(() => { const vr = document.querySelector('#feedback-body .verdict').getBoundingClientRect(), cr = document.querySelector('#feedback-body .coach').getBoundingClientRect(); return { top: Math.round(vr.top), bottom: Math.round(cr.bottom), ih: innerHeight }; });
+    ok('4.13 coach in view (568x320): too tall for the screen, the verdict is still on screen at the top', v.top >= -1 && v.top < v.ih / 2 && (v.bottom - v.top > v.ih || v.bottom <= v.ih + 1), JSON.stringify(v));
+    ok('4.13 coach in view (568x320): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 2. "Try another problem" after a solve: the new problem's line is at the top of the screen and line 1, empty, has the focus
+  for (const o of [{ vp: { width: 320, height: 568 } }, { vp: { width: 320, height: 568 }, lang: 'es', dark: true }, { vp: { width: 1280, height: 800 }, forced: true }]) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: o.vp, dark: o.dark, forced: o.forced, query: o.lang ? '?lang=' + o.lang : '' });
+    const sent = watch(page), W = STR[o.lang || 'en'];
+    const name = '4.13 next problem (' + o.vp.width + 'x' + o.vp.height + (o.lang ? ', ' + o.lang : '') + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
+    await page.click('#btn-clear');
+    const L = ['2x + 6 = 14', '2x = 8', 'x = 4'];
+    for (let i = 0; i < L.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, L[i]); }
+    const before = await page.$eval('#problem-line', (e) => e.textContent);
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict--ok');
+    const btn = page.locator('#feedback-body button', { hasText: W['next-problem'] }).first();
+    await btn.focus();
+    await page.keyboard.press('Enter');   // keyboard: "Try another problem"
+    await page.waitForFunction((b) => document.getElementById('problem-line').textContent !== b, before);
+    await page.waitForTimeout(100);
+    const v = await page.evaluate(() => {
+      const pr = document.getElementById('problem-line').getBoundingClientRect(), lr = document.getElementById('line-0').getBoundingClientRect();
+      return { pTop: Math.round(pr.top), pBottom: Math.round(pr.bottom), lTop: Math.round(lr.top), lBottom: Math.round(lr.bottom), ih: innerHeight, focus: document.activeElement.id,
+        value: document.getElementById('line-0').value, text: document.getElementById('problem-line').textContent, sideways: document.documentElement.scrollWidth > innerWidth };
+    });
+    ok(name + ': a new problem opens; its problem line is at the top of the screen and the empty line 1 is on screen with the focus',
+      v.text !== before && v.pTop >= -1 && v.pTop < 40 && v.pBottom <= v.ih && v.lTop >= 0 && v.lBottom <= v.ih + 1 && v.focus === 'line-0' && v.value === '' && !v.sideways, JSON.stringify(v));
+    ok(name + ': nothing stored, nothing sent', await quiet(page) && sent.length === 0, sent.join(' | '));
+    ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 3. the grid's "Write this line" on a flagged line takes its place; the number line's Clear names the number line
+  for (const o of [{ vp: { width: 1280, height: 800 } }, { vp: { width: 320, height: 640 }, lang: 'es' }, { vp: { width: 360, height: 740 }, dark: true, forced: true }]) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: o.vp, dark: o.dark, forced: o.forced, query: o.lang ? '?lang=' + o.lang : '' });
+    const sent = watch(page), W = STR[o.lang || 'en'];
+    const name = '4.13 grid (' + o.vp.width + 'x' + o.vp.height + (o.lang ? ', ' + o.lang : '') + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
+    const read = () => page.evaluate(() => ({ lines: Array.from(document.querySelectorAll('.line-input')).map((i) => i.value), ok: !!document.querySelector('#feedback-body .verdict--ok'),
+      wrong: !!document.querySelector('#row-0.is-wrong'), status: (document.getElementById('gd-status') || {}).textContent || '', clear: (document.querySelector('[data-fk="gd-clear"]') || {}).textContent,
+      marks: document.querySelectorAll('#gd-board circle[data-value]').length, focus: document.activeElement.getAttribute('data-fk') || document.activeElement.id, sideways: document.documentElement.scrollWidth > innerWidth }));
+    const press = async (fk) => { await page.focus('[data-fk="' + fk + '"]'); await page.keyboard.press('Enter'); };
+    // a number line: a closed dot at −2 shaded the wrong way is flagged, then shading right and writing again replaces line 1
+    const nl = 'Graph x ≥ −2 on a number line.';
+    await customProblem(page, nl);
+    let v = await read();
+    ok(name + ': on a number line the Clear button says "' + W['gd-btn-clear-line'] + '"', v.clear === W['gd-btn-clear-line'] && !v.sideways, JSON.stringify(v));
+    await page.focus('#gd-board');
+    for (const k of ['Home', 'ArrowLeft', 'ArrowLeft', 'Enter']) await page.keyboard.press(k);
+    await press('gd-dot-closed');
+    await press('gd-shade-left');
+    await press('gd-write');
+    await page.waitForSelector('#feedback-body .verdict');
+    v = await read();
+    const first = v.lines.slice();
+    ok(name + ': shaded left, line 1 is written and the engine flags it', v.lines.length === 1 && v.wrong && !v.ok && ENG.check(nl, v.lines).state === 'wrong', JSON.stringify(v));
+    await press('gd-shade-right');
+    await press('gd-write');
+    await page.waitForSelector('#feedback-body .verdict--ok');
+    v = await read();
+    ok(name + ': drawn again and written, the new graph takes line 1\'s place (no line 2) and the engine finishes it; focus stays on "' + W['gd-btn-write'] + '"',
+      v.lines.length === 1 && v.lines[0] !== first[0] && v.ok && ENG.check(nl, v.lines).state === 'complete' && v.focus === 'gd-write', JSON.stringify({ first, v }));
+    ok(name + ': the status says line 1 was written', v.status.indexOf(W['gd-wrote'].split('{n}')[0] + '1') === 0, v.status);
+    // a finished line is never replaced: the next write goes on line 2
+    await press('gd-write');
+    await page.waitForFunction(() => document.querySelectorAll('.line-input').length === 2);
+    v = await read();
+    ok(name + ': after a finished check, "' + W['gd-btn-write'] + '" adds line 2 as before', v.lines.length === 2 && v.lines[0] === v.lines[1], JSON.stringify(v.lines));
+    // Clear on the number line says the number line is clear
+    await press('gd-clear');
+    v = await read();
+    ok(name + ': Clear takes the points away and says "' + W['gd-cleared-line'] + '"', v.marks === 0 && v.status.trim() === W['gd-cleared-line'] && v.focus === 'gd-clear', JSON.stringify(v));
+    await press('gd-write');
+    v = await read();
+    ok(name + ': "' + W['gd-btn-write'] + '" with no point says "' + W['gd-need-empty-line'] + '"', v.status.trim() === W['gd-need-empty-line'], v.status);
+    // a grid keeps "Clear the grid"
+    await customProblem(page, 'Plot the point (2, 3).');
+    v = await read();
+    ok(name + ': a grid keeps "' + W['gd-btn-clear'] + '"', v.clear === W['gd-btn-clear'], JSON.stringify(v));
+    // a typed line after the flagged one: the grid's line goes after it, nothing is replaced
+    await page.focus('#gd-board');
+    for (const k of ['Home', 'ArrowRight', 'Enter']) await page.keyboard.press(k);
+    await press('gd-write');
+    await page.waitForSelector('#feedback-body .verdict');
+    v = await read();
+    if (v.wrong) {
+      await page.click('#btn-add');
+      await page.fill('#line-1', '(1, 3)');
+      await press('gd-write');
+      await page.waitForFunction(() => document.querySelectorAll('.line-input').length === 3);
+      v = await read();
+      ok(name + ': with a line typed after the flagged one, the grid\'s line goes on after it (nothing replaced)', v.lines.length === 3 && v.lines[1] === '(1, 3)', JSON.stringify(v.lines));
+    } else ok(name + ': the first point of the grid check was flagged (setup)', false, JSON.stringify(v));
+    ok(name + ': nothing stored, nothing sent', await quiet(page) && sent.length === 0, sent.join(' | '));
+    ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 4. a system of inequalities: a flagged boundary written again leaves one boundary drawn lighter per line
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await customProblem(page, 'Graph the system y > x + 1 and y ≤ −x + 3.');
+    const sys = await page.$('#gd-board');
+    if (sys) {
+      await page.focus('#gd-board');
+      for (const k of ['Home', 'ArrowUp', 'Enter', 'ArrowRight', 'ArrowUp', 'Enter']) await page.keyboard.press(k);
+      await page.click('[data-fk="gd-style-solid"]');
+      await page.click('[data-fk="gd-shade-above"]');
+      await page.click('[data-fk="gd-write"]');
+      await page.waitForSelector('#feedback-body .verdict');
+      const doneN = () => page.evaluate(() => { const m = (document.querySelector('#gd-board svg').getAttribute('aria-label') || '').match(/Lines you wrote before: (\d+)/); return m ? Number(m[1]) : 0; });
+      const a = await page.evaluate(() => ({ lines: Array.from(document.querySelectorAll('.line-input')).map((i) => i.value), wrong: !!document.querySelector('#row-0.is-wrong') }));
+      a.done = await doneN();
+      if (a.wrong) {
+        await page.focus('#gd-board');
+        for (const k of ['Home', 'ArrowUp', 'Enter', 'ArrowRight', 'ArrowUp', 'Enter']) await page.keyboard.press(k);
+        await page.click('[data-fk="gd-style-dashed"]');
+        await page.click('[data-fk="gd-shade-above"]');
+        await page.click('[data-fk="gd-write"]');
+        await page.waitForTimeout(150);
+        const b = await page.evaluate(() => ({ lines: Array.from(document.querySelectorAll('.line-input')).map((i) => i.value) }));
+        b.done = await doneN();
+        ok('4.13 grid (system): the flagged first boundary drawn again takes line 1\'s place, and the grid keeps one lighter boundary, not two', b.lines.filter((l) => l.trim()).length === 1 && /dashed/.test(b.lines[0]) && a.done === 1 && b.done === 1, JSON.stringify({ a, b }));
+      } else ok('4.13 grid (system): a solid boundary for > is flagged (setup)', false, JSON.stringify(a));
+    } else ok('4.13 grid (system): the system shows a grid (setup)', false, '');
+    ok('4.13 grid (system): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 // code: one block per fix of the "code" group (E2E_ONLY=fixes-code runs it alone)
 async function fixes2026Code(browser) {
   // fix 14a-7 guarded the tree's "My own problem" button (a session started on the "My own problem" tab, then that
@@ -15261,6 +15430,8 @@ let browser;
   if (process.env.E2E_ONLY === 'feel-4-11') { await feel411Checks(browser); await finish(); return; }
   // E2E_ONLY=feel-4-12 runs the clearer "Look again" mark's checks alone (docs/review-2026-12-feel.md, 4.12)
   if (process.env.E2E_ONLY === 'feel-4-12') { await feel412Checks(browser); await finish(); return; }
+  // E2E_ONLY=feel-4-13 runs the checks of review 4.13, "Keep the student's place" (docs/review-2026-12-feel.md)
+  if (process.env.E2E_ONLY === 'feel-4-13') { await feel413Checks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -21366,14 +21537,10 @@ let browser;
     ok('4q grid: a solid line for > is written as it is and the engine flags line 1 (the grid never judges)', st.lines[0] === 'solid line y = 2x − 1, shaded above' && !st.ok && /dashed or a solid boundary line|boundary line/i.test(st.fb), JSON.stringify(st).slice(0, 400));
     await page.click('[data-fk="gd-style-dashed"]');
     await page.click('[data-fk="gd-write"]');
-    await page.waitForSelector('#feedback-body .verdict');
-    st = await gridState();
-    ok('4q grid: the dashed line goes on as the next line (line 2) and the check runs; line 1 stays flagged until the student changes it', st.lines.join('|') === 'solid line y = 2x − 1, shaded above|dashed line y = 2x − 1, shaded above' && !st.ok &&
-      (await page.evaluate(() => document.getElementById('row-0').classList.contains('is-wrong'))), JSON.stringify(st.lines));
-    await page.click('#row-0 .row-del');
-    await page.click('#btn-check');
     await page.waitForSelector('#feedback-body .verdict--ok');
-    ok('4q grid: with line 1 taken away, the grid\'s dashed line finishes it', (await gridState()).lines.join('|') === 'dashed line y = 2x − 1, shaded above');
+    st = await gridState();
+    // review 4.13: on a flagged line with nothing after it, the new graph takes that line's place (no line 2)
+    ok('4q grid: the dashed line takes the flagged line 1\'s place (no line 2), the check runs and the grid\'s dashed line finishes it', st.lines.join('|') === 'dashed line y = 2x − 1, shaded above' && st.ok && /^Line 1 written/.test(st.status), JSON.stringify(st.lines));
     // the mouse: a click on the grid point (2, 3) places it
     await customProblem(page, 'Plot the point (2, 3).');
     await page.$eval('#gd-board', (e) => e.scrollIntoView({ block: 'center' }));
@@ -21436,7 +21603,7 @@ let browser;
     const es0 = await page.evaluate(() => ({ title: document.querySelector('#grid-panel h3').textContent, aria: document.getElementById('gd-board').getAttribute('aria-label'),
       btns: Array.from(document.querySelectorAll('#grid-panel button')).map((b) => b.textContent), label: document.querySelector('#gd-board svg').getAttribute('aria-label') }));
     ok('4q grid (Spanish): the number line\'s title, keys, buttons and words are in Spanish', es0.title === 'Grafícalo en la recta numérica' && /^Recta numérica\./.test(es0.aria) && /Mayús con una flecha mueve media marca/.test(es0.aria) &&
-      es0.btns.join('|') === 'Círculo abierto|Punto cerrado|Sombrear a la izquierda|Sombrear a la derecha|Escribir esta línea|Borrar la cuadrícula' && /^Una recta numérica de −10 a 10\./.test(es0.label), JSON.stringify(es0));
+      es0.btns.join('|') === 'Círculo abierto|Punto cerrado|Sombrear a la izquierda|Sombrear a la derecha|Escribir esta línea|Borrar la recta numérica' && /^Una recta numérica de −10 a 10\./.test(es0.label), JSON.stringify(es0));
     await page.focus('#gd-board');
     for (const k of ['Home', 'ArrowLeft', 'ArrowLeft', 'ArrowUp', 'Enter']) await page.keyboard.press(k);
     const said = await page.evaluate(() => document.getElementById('gd-status').textContent);
@@ -21557,6 +21724,8 @@ let browser;
   await feel411Checks(browser);
   // ------------------------------------------------ December 2026 review, 4.12: a clearer "Look again" mark
   await feel412Checks(browser);
+  // ------------------------------------------------ review 4.13: keep the student's place (docs/review-2026-12-feel.md)
+  await feel413Checks(browser);
 
   // ------------------------------------------------ screen readers: the ARIA snapshots of 8 key flows (test/aria/)
   await ariaChecks(browser);
