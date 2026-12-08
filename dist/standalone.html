@@ -16453,11 +16453,11 @@ StepCheckBoot.add("strings.js", (function () {
     'gd-tools': 'Grid tools', 'gd-on': '{what}: on.', 'gd-off': '{what}: off.',
     'gd-btn-open': 'Open circle', 'gd-btn-closed': 'Closed dot', 'gd-btn-left': 'Shade left', 'gd-btn-right': 'Shade right',
     'gd-btn-above': 'Shade above', 'gd-btn-below': 'Shade below', 'gd-btn-dashed': 'Dashed line', 'gd-btn-solid': 'Solid line',
-    'gd-btn-write': 'Write this line', 'gd-btn-clear': 'Clear the grid',
+    'gd-btn-write': 'Write this line', 'gd-btn-clear': 'Clear the grid', 'gd-btn-clear-line': 'Clear the number line',
     'gd-label': 'Label for the next point', 'gd-lab-none': 'Just a point', 'gd-lab-vertex': 'Vertex', 'gd-lab-zero': 'Zero', 'gd-lab-yint': 'y-intercept',
     'gd-lab-endpoint': 'Endpoint', 'gd-lab-open': 'Open dot', 'gd-lab-closed': 'Closed dot', 'gd-lab-axis': 'Axis of symmetry', 'gd-lab-asymptote': 'Asymptote',
     'gd-wrote': 'Line {n} written: {line}.', 'gd-need-empty': 'Place a point on the grid first.', 'gd-need-two': 'Place two points for the line first.',
-    'gd-cleared': 'The grid is clear.',
+    'gd-cleared': 'The grid is clear.', 'gd-cleared-line': 'The number line is clear.', 'gd-need-empty-line': 'Place a point on the number line first.',
     'gd-grid': 'A grid with x from {xmin} to {xmax} and y from {ymin} to {ymax}.', 'gd-grid-step': 'One square is {xs} across and {ys} up.',
     'gd-numline': 'A number line from {xmin} to {xmax}.', 'gd-numline-step': 'One mark is {xs}.',
     'gd-grid-plain': 'A grid for your graph.', 'gd-numline-plain': 'A number line for your graph.',
@@ -18065,11 +18065,11 @@ StepCheckBoot.add("strings.js", (function () {
     'gd-tools': 'Herramientas de la cuadrícula', 'gd-on': '{what}: sí.', 'gd-off': '{what}: no.',
     'gd-btn-open': 'Círculo abierto', 'gd-btn-closed': 'Punto cerrado', 'gd-btn-left': 'Sombrear a la izquierda', 'gd-btn-right': 'Sombrear a la derecha',
     'gd-btn-above': 'Sombrear arriba', 'gd-btn-below': 'Sombrear abajo', 'gd-btn-dashed': 'Línea discontinua', 'gd-btn-solid': 'Línea continua',
-    'gd-btn-write': 'Escribir esta línea', 'gd-btn-clear': 'Borrar la cuadrícula',
+    'gd-btn-write': 'Escribir esta línea', 'gd-btn-clear': 'Borrar la cuadrícula', 'gd-btn-clear-line': 'Borrar la recta numérica',
     'gd-label': 'Etiqueta para el próximo punto', 'gd-lab-none': 'Solo un punto', 'gd-lab-vertex': 'Vértice', 'gd-lab-zero': 'Cero', 'gd-lab-yint': 'Intercepto con el eje y',
     'gd-lab-endpoint': 'Extremo', 'gd-lab-open': 'Punto abierto', 'gd-lab-closed': 'Punto cerrado', 'gd-lab-axis': 'Eje de simetría', 'gd-lab-asymptote': 'Asíntota',
     'gd-wrote': 'Línea {n} escrita: {line}.', 'gd-need-empty': 'Primero pon un punto en la cuadrícula.', 'gd-need-two': 'Primero pon dos puntos para la línea.',
-    'gd-cleared': 'La cuadrícula está vacía.',
+    'gd-cleared': 'La cuadrícula está vacía.', 'gd-cleared-line': 'La recta numérica está vacía.', 'gd-need-empty-line': 'Primero pon un punto en la recta numérica.',
     'gd-grid': 'Una cuadrícula con x de {xmin} a {xmax} e y de {ymin} a {ymax}.', 'gd-grid-step': 'Un cuadro mide {xs} de ancho y {ys} de alto.',
     'gd-numline': 'Una recta numérica de {xmin} a {xmax}.', 'gd-numline-step': 'Cada marca vale {xs}.',
     'gd-grid-plain': 'Una cuadrícula para tu gráfica.', 'gd-numline-plain': 'Una recta numérica para tu gráfica.',
@@ -33650,13 +33650,17 @@ StepCheckBoot.add("app.js", (function () {
     return state.hintsWere === key || !!(state.hint && state.hint.key === key && (state.hint.level > 0 || state.hint.items.length > 0));
   }
   function feedbackIntoView(r) {
-    var fb = $('feedback'), v = fb && !fb.hidden ? $('feedback-body').querySelector('.verdict') : null;
-    if (!v || !v.scrollIntoView) return;
-    var ih = window.innerHeight || document.documentElement.clientHeight, vr = v.getBoundingClientRect();
-    if (!ih || (vr.top >= 0 && vr.bottom <= ih)) return;
+    var fb = $('feedback'), body = fb && !fb.hidden ? $('feedback-body') : null;
+    var v = body ? body.querySelector('.verdict') : null, slip = !!(r && r.ok && r.state === 'wrong');
+    var tail = slip && body ? body.querySelector('.verdict ~ .coach, .look-box') : null;
+    var start = v || tail, end = tail || v;
+    if (!start || !start.scrollIntoView) return;
+    var ih = window.innerHeight || document.documentElement.clientHeight, top = start.getBoundingClientRect().top, bottom = end.getBoundingClientRect().bottom;
+    if (!ih || (top >= 0 && bottom <= ih)) return;
     var row = r && r.ok && r.firstWrong >= 0 ? $('row-' + r.firstWrong) : null;
-    if (row && vr.bottom - row.getBoundingClientRect().top <= ih) { row.scrollIntoView({ block: 'start' }); return; }
-    v.scrollIntoView({ block: vr.height <= ih ? 'end' : 'start' });
+    if (row && bottom - row.getBoundingClientRect().top <= ih) { row.scrollIntoView({ block: 'start' }); return; }
+    if (bottom - top <= ih) end.scrollIntoView({ block: 'end' });
+    else start.scrollIntoView({ block: 'start' });
   }
 
   function lookCheck(r, key, mid, opts) {
@@ -35041,6 +35045,15 @@ StepCheckBoot.add("app.js", (function () {
     var list = D.problems.filter(function (p) { return p.topic === state.topic; });
     var idx = list.map(function (p) { return p.id; }).indexOf(state.problemId);
     selectProblem(list[(idx + 1) % list.length].id);
+    landOnProblem();
+  }
+  function landOnProblem() {
+    var pl = $('problem-line'), ln = $('line-0');
+    if (!(pl && ln && pl.getClientRects().length && pl.scrollIntoView)) { focusLine(0); return; }
+    pl.scrollIntoView({ block: 'start' });
+    var lr = ln.getBoundingClientRect(), ih = window.innerHeight || document.documentElement.clientHeight;
+    if (lr.bottom > ih || lr.top < 0) ln.scrollIntoView({ block: 'nearest' });
+    focusLine(0, { preventScroll: true });
   }
 
   function renderFeedback() {
@@ -40271,7 +40284,7 @@ StepCheckBoot.add("app.js", (function () {
     inner.appendChild(tools);
     inner.appendChild(h('div', { class: 'coach-actions gd-actions' },
       h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'gd-write', onclick: gdWrite }, t('gd-btn-write')),
-      h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'gd-clear', onclick: gdClear }, t('gd-btn-clear'))));
+      h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'gd-clear', onclick: gdClear }, t(one ? 'gd-btn-clear-line' : 'gd-btn-clear'))));
     var status = h('p', { class: 'gd-status', id: 'gd-status', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
     inner.appendChild(status);
     box.appendChild(inner);
@@ -40417,15 +40430,33 @@ StepCheckBoot.add("app.js", (function () {
     G.view = V.gridView();
     G.view.cursor = c;
     gdDrawBoard(); gdDrawTools();
-    gdSay(t('gd-cleared'));
+    gdSay(t(G.F.dim === 1 ? 'gd-cleared-line' : 'gd-cleared'));
+  }
+  function gdFlaggedLine() {
+    var r = state.result, G = state.grid;
+    if (!r || !r.ok || r.state !== 'wrong' || state.stale || !(r.firstWrong >= 0) || r.firstWrong >= state.lines.length) return -1;
+    if (!G || !G.wrote || G.wrote[r.firstWrong] !== state.lines[r.firstWrong]) return -1;
+    for (var i = r.firstWrong + 1; i < state.lines.length; i++) if (String(state.lines[i] || '').trim() !== '' && !isCopy(i)) return -1;
+    return r.firstWrong;
+  }
+  function gdWrittenCount() {
+    var c = 0;
+    for (var i = 0; i < state.lines.length; i++) if (String(state.lines[i] || '').trim() !== '' && !isCopy(i)) c++;
+    return c;
   }
   function gdWrite() {
     var G = state.grid;
     if (!G || !G.F) return;
     var res = V.gridLine(G.F, G.view, lang);
-    if (!res.ok) { gdSay(t(res.reason === 'need-two' ? 'gd-need-two' : 'gd-need-empty')); return; }
+    if (!res.ok) { gdSay(t(res.reason === 'need-two' ? 'gd-need-two' : G.F.dim === 1 ? 'gd-need-empty-line' : 'gd-need-empty')); return; }
     var n = state.lines.length, lastFree = String(state.lines[n - 1] || '').trim() === '' || isCopy(n - 1), idx = lastFree ? n - 1 : n;
+    var redo = gdFlaggedLine();
+    if (redo >= 0) {
+      idx = redo;
+      if (G.F.tools === 'ineq' && G.F.system && G.view.done.length === gdWrittenCount() && G.view.done[idx]) G.view.done.splice(idx, 1);
+    }
     if (idx === n) state.lines.push(res.text); else state.lines[idx] = res.text;
+    (G.wrote || (G.wrote = {}))[idx] = res.text;
     delete state.copied[idx]; delete state.unclear[idx]; delete state.fromModel[idx]; delete state.prefilled[idx];
     state.edited = true;
     topWrote();

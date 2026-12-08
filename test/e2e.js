@@ -10950,7 +10950,7 @@ async function feel413Checks(browser) {
     const { page, ctx, errors } = await newPage(browser, { viewport: o.vp, dark: o.dark, forced: o.forced, query: o.lang ? '?lang=' + o.lang : '' });
     const sent = watch(page);
     const name = '4.13 coach in view (' + o.vp.width + 'x' + o.vp.height + (o.lang ? ', ' + o.lang : '') + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
-    await page.click('#btn-sample');
+    await moreClick(page, '#btn-sample');
     await page.focus('#line-0');
     await page.evaluate(() => document.getElementById('btn-check').scrollIntoView({ block: 'end' }));
     await page.focus('#btn-check');
@@ -10973,7 +10973,7 @@ async function feel413Checks(browser) {
   {
     // a phone on its side: the verdict and the coach box are taller than the screen, so the verdict goes to the top
     const { page, ctx, errors } = await newPage(browser, { viewport: { width: 568, height: 320 } });
-    await page.click('#btn-sample');
+    await moreClick(page, '#btn-sample');
     await page.evaluate(() => document.getElementById('btn-check').scrollIntoView({ block: 'end' }));
     await page.click('#btn-check');
     await page.waitForSelector('#feedback-body .coach #btn-pm-hint');
@@ -10988,15 +10988,15 @@ async function feel413Checks(browser) {
     const { page, ctx, errors } = await newPage(browser, { viewport: o.vp, dark: o.dark, forced: o.forced, query: o.lang ? '?lang=' + o.lang : '' });
     const sent = watch(page), W = STR[o.lang || 'en'];
     const name = '4.13 next problem (' + o.vp.width + 'x' + o.vp.height + (o.lang ? ', ' + o.lang : '') + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     const L = ['2x + 6 = 14', '2x = 8', 'x = 4'];
     for (let i = 0; i < L.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, L[i]); }
     const before = await page.$eval('#problem-line', (e) => e.textContent);
     await page.click('#btn-check');
     await page.waitForSelector('#feedback-body .verdict--ok');
-    const btn = page.locator('#feedback-body button', { hasText: W['next-problem'] }).first();
-    await btn.focus();
-    await page.keyboard.press('Enter');   // keyboard: "Try another problem"
+    await page.waitForSelector('#next-win');
+    await page.focus('#next-win');
+    await page.keyboard.press('Enter');   // keyboard: "Next problem" (feel review 4.2; was "Try another problem")
     await page.waitForFunction((b) => document.getElementById('problem-line').textContent !== b, before);
     await page.waitForTimeout(100);
     const v = await page.evaluate(() => {
