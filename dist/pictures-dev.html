@@ -1903,8 +1903,10 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .gd-h { margin: 0 0 6px; font-size: 1rem; font-weight: 700; color: var(--ink); }
 .gd-given-figs { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 10px; }
 .gd-fig { margin: 0; max-width: 100%; }
-.gd-fig svg, .gd-board svg { display: block; max-width: 100%; height: auto; }
-.gd-board { margin: 6px 0; border-radius: 6px; cursor: crosshair; touch-action: manipulation; max-width: 100%; }
+.gd-fig svg { display: block; max-width: 100%; height: auto; }
+/* the student's grid keeps its squares at least minSquare px (src/pictures-config.js grid): a wider grid slides sideways */
+.gd-board svg { display: block; max-width: none; height: auto; }
+.gd-board { margin: 6px 0; border-radius: 6px; cursor: crosshair; touch-action: manipulation; max-width: 100%; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; }
 .gd-board:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
 .gd-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; align-items: center; }
 .gd-toggle[aria-pressed="true"] { border-color: var(--pen); background: var(--pen-soft); box-shadow: inset 0 0 0 1px var(--pen); }
@@ -16498,6 +16500,8 @@ html { scrollbar-gutter: stable; }
     'gd-given-title': 'The graph in the problem', 'gd-given-title-table': 'The table in the problem', 'gd-given-title-options': 'The graphs to choose from',
     'gd-help': 'Move with the arrow keys (hold Shift to move half a square), or tap the grid. Enter or Space puts a point down or takes it away.',
     'gd-help-line': 'Move with the arrow keys (hold Shift to move half a mark), or tap the number line. Enter or Space puts a point down or takes it away.',
+    'gd-wide': 'The grid is wider than your screen. Slide it sideways, or move with the arrow keys.',
+    'gd-wide-line': 'The number line is wider than your screen. Slide it sideways, or move with the arrow keys.',
     'gd-aria-grid': 'Grid. Arrow keys move one square, Shift with an arrow moves half a square, Page Up and Page Down move five, Enter places or takes away a point, and Escape goes back to your work.',
     'gd-aria-numline': 'Number line. The left and right arrows move one mark, Shift with an arrow moves half a mark, Enter places or takes away a point, and Escape goes back to your work.',
     'gd-at': 'At {p}.', 'gd-at-mark': 'At {p}. Your point is here.',
@@ -18064,6 +18068,8 @@ html { scrollbar-gutter: stable; }
     'gd-given-title': 'La gráfica del problema', 'gd-given-title-table': 'La tabla del problema', 'gd-given-title-options': 'Las gráficas para elegir',
     'gd-help': 'Muévete con las flechas (mantén Mayús para moverte medio cuadro) o toca la cuadrícula. Enter o Espacio pone un punto o lo quita.',
     'gd-help-line': 'Muévete con las flechas (mantén Mayús para moverte media marca) o toca la recta numérica. Enter o Espacio pone un punto o lo quita.',
+    'gd-wide': 'La cuadrícula es más ancha que tu pantalla. Deslízala de lado o muévete con las flechas.',
+    'gd-wide-line': 'La recta numérica es más ancha que tu pantalla. Deslízala de lado o muévete con las flechas.',
     'gd-aria-grid': 'Cuadrícula. Las flechas mueven un cuadro, Mayús con una flecha mueve medio cuadro, Re Pág y Av Pág mueven cinco, Enter pone o quita un punto y Escape vuelve a tu trabajo.',
     'gd-aria-numline': 'Recta numérica. Las flechas izquierda y derecha mueven una marca, Mayús con una flecha mueve media marca, Enter pone o quita un punto y Escape vuelve a tu trabajo.',
     'gd-at': 'En {p}.', 'gd-at-mark': 'En {p}. Aquí está tu punto.',
@@ -18655,7 +18661,11 @@ html { scrollbar-gutter: stable; }
     // the first that fits. Every grid takes half squares (Shift with an arrow moves half a square; a tap within halfTap
     // squares of a half lands on the half), so a half in the answer changes nothing the student sees or hears.
     // A square is at least minCell px tall, the grid at most maxHeight px tall (taller: the squares get shorter). A tick
-    // label at most every labelGapX / labelGapY px. maxPoints: the most points the student places at once (line and
+    // label at most every labelGapX / labelGapY px. The student's own grid and number line (not a given picture): a square,
+    // or the room between two marks, is at least minSquare px each way (proposal 2.3 of docs/review-2026-12-feel.md: about
+    // the size of a fingertip), so on a phone the grid is wider than the screen and the page lets the student slide it
+    // sideways; the window stays the same, only the pixels change. Its two axes then count by the same number of squares
+    // when a square is the same number across and up. maxPoints: the most points the student places at once (line and
     // ineq keep the last two, numline one). typedMax: the most points typed on a line that the grid draws as the
     // student's own (review December 2026, 2.2). samples: points per curve of a given graph. given: the picture of a read,
     // compare or choose problem (maxCells squares at most each way; optionWidth for each graph to choose from).
@@ -18663,7 +18673,7 @@ html { scrollbar-gutter: stable; }
       tools: { plot: 'points', move: 'points', cross: 'points', line: 'line', numline: 'numline', ineq: 'ineq', curve: 'curve' },
       steps: [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000],
       maxCells: 30, maxCellsExact: 60, minHalf: 10, slack: 3, round: 5, around: 4, crossReach: 20, halfTap: 0.2,
-      minCell: 9, maxHeight: 460, labelGapX: 26, labelGapY: 18,
+      minCell: 9, minSquare: 24, maxHeight: 460, labelGapX: 26, labelGapY: 18,
       maxPoints: 8, samples: 200, typedMax: 12,
       numline: { height: 78 },
       given: { maxCells: 20, optionWidth: 230 }

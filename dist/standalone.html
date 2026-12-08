@@ -1902,8 +1902,10 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .gd-h { margin: 0 0 6px; font-size: 1rem; font-weight: 700; color: var(--ink); }
 .gd-given-figs { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 10px; }
 .gd-fig { margin: 0; max-width: 100%; }
-.gd-fig svg, .gd-board svg { display: block; max-width: 100%; height: auto; }
-.gd-board { margin: 6px 0; border-radius: 6px; cursor: crosshair; touch-action: manipulation; max-width: 100%; }
+.gd-fig svg { display: block; max-width: 100%; height: auto; }
+/* the student's grid keeps its squares at least minSquare px (src/pictures-config.js grid): a wider grid slides sideways */
+.gd-board svg { display: block; max-width: none; height: auto; }
+.gd-board { margin: 6px 0; border-radius: 6px; cursor: crosshair; touch-action: manipulation; max-width: 100%; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; }
 .gd-board:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
 .gd-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; align-items: center; }
 .gd-toggle[aria-pressed="true"] { border-color: var(--pen); background: var(--pen-soft); box-shadow: inset 0 0 0 1px var(--pen); }
@@ -16189,6 +16191,8 @@ StepCheckBoot.add("strings.js", (function () {
     'gd-given-title': 'The graph in the problem', 'gd-given-title-table': 'The table in the problem', 'gd-given-title-options': 'The graphs to choose from',
     'gd-help': 'Move with the arrow keys (hold Shift to move half a square), or tap the grid. Enter or Space puts a point down or takes it away.',
     'gd-help-line': 'Move with the arrow keys (hold Shift to move half a mark), or tap the number line. Enter or Space puts a point down or takes it away.',
+    'gd-wide': 'The grid is wider than your screen. Slide it sideways, or move with the arrow keys.',
+    'gd-wide-line': 'The number line is wider than your screen. Slide it sideways, or move with the arrow keys.',
     'gd-aria-grid': 'Grid. Arrow keys move one square, Shift with an arrow moves half a square, Page Up and Page Down move five, Enter places or takes away a point, and Escape goes back to your work.',
     'gd-aria-numline': 'Number line. The left and right arrows move one mark, Shift with an arrow moves half a mark, Enter places or takes away a point, and Escape goes back to your work.',
     'gd-at': 'At {p}.', 'gd-at-mark': 'At {p}. Your point is here.',
@@ -17700,6 +17704,8 @@ StepCheckBoot.add("strings.js", (function () {
     'gd-given-title': 'La gráfica del problema', 'gd-given-title-table': 'La tabla del problema', 'gd-given-title-options': 'Las gráficas para elegir',
     'gd-help': 'Muévete con las flechas (mantén Mayús para moverte medio cuadro) o toca la cuadrícula. Enter o Espacio pone un punto o lo quita.',
     'gd-help-line': 'Muévete con las flechas (mantén Mayús para moverte media marca) o toca la recta numérica. Enter o Espacio pone un punto o lo quita.',
+    'gd-wide': 'La cuadrícula es más ancha que tu pantalla. Deslízala de lado o muévete con las flechas.',
+    'gd-wide-line': 'La recta numérica es más ancha que tu pantalla. Deslízala de lado o muévete con las flechas.',
     'gd-aria-grid': 'Cuadrícula. Las flechas mueven un cuadro, Mayús con una flecha mueve medio cuadro, Re Pág y Av Pág mueven cinco, Enter pone o quita un punto y Escape vuelve a tu trabajo.',
     'gd-aria-numline': 'Recta numérica. Las flechas izquierda y derecha mueven una marca, Mayús con una flecha mueve media marca, Enter pone o quita un punto y Escape vuelve a tu trabajo.',
     'gd-at': 'En {p}.', 'gd-at-mark': 'En {p}. Aquí está tu punto.',
@@ -24225,7 +24231,7 @@ StepCheckBoot.add("pictures-config.js", (function () {
       tools: { plot: 'points', move: 'points', cross: 'points', line: 'line', numline: 'numline', ineq: 'ineq', curve: 'curve' },
       steps: [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000],
       maxCells: 30, maxCellsExact: 60, minHalf: 10, slack: 3, round: 5, around: 4, crossReach: 20, halfTap: 0.2,
-      minCell: 9, maxHeight: 460, labelGapX: 26, labelGapY: 18,
+      minCell: 9, minSquare: 24, maxHeight: 460, labelGapX: 26, labelGapY: 18,
       maxPoints: 8, samples: 200, typedMax: 12,
       numline: { height: 78 },
       given: { maxCells: 20, optionWidth: 230 }
@@ -26410,16 +26416,18 @@ StepCheckBoot.add("visuals.js", (function () {
     return { ok: true, pts: seen, off: off };
   }
   function gridSideFits(L, side) { return !!L && !!side && (L.vertical ? side === 'left' || side === 'right' : side === 'above' || side === 'below'); }
-  function gridGeom(win, W, C) {
+  function gridGeom(win, W, C, minSq) {
     var xCells = Math.max(1, Math.round((win.xmax - win.xmin) / win.xStep)), yCells = Math.max(1, Math.round((win.ymax - win.ymin) / win.yStep));
-    var w = W - 2 * GRID_MARGIN, cx = w / xCells, cy = cx;
+    var w = W - 2 * GRID_MARGIN, cx = w / xCells, cy, least = Math.max(C.minCell || 0, minSq || 0);
+    if (minSq && cx < minSq) { cx = minSq; w = cx * xCells; }
+    cy = cx;
     if (cy * yCells > C.maxHeight) cy = C.maxHeight / yCells;
-    if (cy < C.minCell) cy = C.minCell;
+    if (cy < least) cy = least;
     var h = cy * yCells, x0 = GRID_MARGIN, y0 = GRID_MARGIN;
-    return { x0: x0, y0: y0, w: w, h: h, cx: cx, cy: cy, width: W, height: h + 2 * GRID_MARGIN,
+    return { x0: x0, y0: y0, w: w, h: h, cx: cx, cy: cy, width: w + 2 * GRID_MARGIN, height: h + 2 * GRID_MARGIN,
       X: function (x) { return r2(x0 + (x - win.xmin) / (win.xmax - win.xmin) * w); }, Y: function (y) { return r2(y0 + h - (y - win.ymin) / (win.ymax - win.ymin) * h); } };
   }
-  function gridAxes(shapes, G, win, C) {
+  function gridAxes(shapes, G, win, C, even) {
     var xv, yv, k;
     shapes.push(rect(G.x0, G.y0, G.w, G.h, 'gd-plot'));
     var x1 = Math.ceil(win.xmin / win.xStep - 1e-7), x2 = Math.floor(win.xmax / win.xStep + 1e-7), y1 = Math.ceil(win.ymin / win.yStep - 1e-7), y2 = Math.floor(win.ymax / win.yStep + 1e-7);
@@ -26429,6 +26437,7 @@ StepCheckBoot.add("visuals.js", (function () {
     shapes.push(line(G.x0, ay, G.x0 + G.w, ay, 'gd-axis'));
     shapes.push(line(ax, G.y0, ax, G.y0 + G.h, 'gd-axis'));
     var kx = Math.max(1, Math.ceil(C.labelGapX / (G.w / Math.max(1, x2 - x1)))), ky = Math.max(1, Math.ceil(C.labelGapY / (G.h / Math.max(1, y2 - y1))));
+    if (even && win.xStep === win.yStep) kx = ky = Math.max(kx, ky);
     var below = G.y0 + G.h - ay >= 16, left = ax - G.x0 >= 30, ticks = [];
     for (k = x1; k <= x2; k++) if (k !== 0 && k % kx === 0) { xv = r6(k * win.xStep); shapes.push(text(G.X(xv), below ? ay + 11 : ay - 9, fmt(xv), 'gd-tick')); ticks.push(fmt(xv)); }
     for (k = y1; k <= y2; k++) if (k !== 0 && k % ky === 0) { yv = r6(k * win.yStep); shapes.push(text(left ? ax - 4 : ax + 4, G.Y(yv), fmt(yv), 'gd-tick', { anchor: left ? 'end' : 'start' })); ticks.push(fmt(yv)); }
@@ -26568,8 +26577,8 @@ StepCheckBoot.add("visuals.js", (function () {
     var v = view || gridView(), W = Math.max(cfg.minWidth, Math.min(C.maxWidth || cfg.visuals.maxWidth, opts && opts.width ? Math.floor(opts.width) : cfg.width));
     var shapes = [], labels = [], txt = [], cur = v.cursor || { x: 0, y: 0 }, plain = !!(opts && opts.plain);
     if (F.dim === 1) return numlineScene(F, v, W, C, plain, opts && opts.typed && opts.typed.pts && opts.typed.pts.length ? opts.typed : null);
-    var win = { xmin: F.xmin, xmax: F.xmax, ymin: F.ymin, ymax: F.ymax, xStep: F.xStep, yStep: F.yStep }, G = gridGeom(win, W, C);
-    var ticks = gridAxes(shapes, G, win, C);
+    var win = { xmin: F.xmin, xmax: F.xmax, ymin: F.ymin, ymax: F.ymax, xStep: F.xStep, yStep: F.yStep }, G = gridGeom(win, W, C, C.minSquare);
+    var ticks = gridAxes(shapes, G, win, C, true);
     (F.backdrop || []).forEach(function (Fn) { shapes = shapes.concat(fnShapes(Fn, G, win, C, 'gd-given')); });
     (v.done || []).forEach(function (d) { shapes = shapes.concat(boundaryShapes(d.a, d.b, d.style, d.shade, G, win, true)); });
     var marks = v.marks || [];
@@ -26595,13 +26604,15 @@ StepCheckBoot.add("visuals.js", (function () {
     if ((v.done || []).length) txt.push({ key: 'gd-done', params: { n: String(v.done.length) } });
     txt = txt.concat(marksText(F, v, labels));
     if (typed) txt = txt.concat(typedWords(typed, 2, labels));
-    return { ok: true, model: 'grid', width: W, height: r2(G.height), shapes: shapes, text: txt, labels: labels, ticks: ticks,
+    return { ok: true, model: 'grid', width: r2(G.width), height: r2(G.height), shapes: shapes, text: txt, labels: labels, ticks: ticks,
       plot: { x0: G.x0, y0: G.y0, w: r2(G.w), h: r2(G.h), xmin: F.xmin, xmax: F.xmax, ymin: F.ymin, ymax: F.ymax } };
   }
   function numlineScene(F, v, W, C, plain, typed) {
     var H = (C.numline && C.numline.height) || 78, x0 = GRID_MARGIN + 8, x1 = W - GRID_MARGIN - 8, ay = Math.round(H / 2) - 4, shapes = [], labels = [], ticks = [], k;
+    var cells = Math.round((F.xmax - F.xmin) / F.xStep);
+    if (C.minSquare && (x1 - x0) / Math.max(1, cells) < C.minSquare) { x1 = x0 + Math.max(1, cells) * C.minSquare; W = x1 + GRID_MARGIN + 8; }
     var X = function (x) { return r2(x0 + (x - F.xmin) / (F.xmax - F.xmin) * (x1 - x0)); };
-    var cells = Math.round((F.xmax - F.xmin) / F.xStep), kx = Math.max(1, Math.ceil(C.labelGapX / ((x1 - x0) / Math.max(1, cells))));
+    var kx = Math.max(1, Math.ceil(C.labelGapX / ((x1 - x0) / Math.max(1, cells))));
     shapes.push(line(x0 - 8, ay, x1 + 8, ay, 'gd-axis'));
     shapes.push(poly([[x0 - 12, ay], [x0 - 4, ay - 5], [x0 - 4, ay + 5]], 'gd-axis-head'));
     shapes.push(poly([[x1 + 12, ay], [x1 + 4, ay - 5], [x1 + 4, ay + 5]], 'gd-axis-head'));
@@ -38879,6 +38890,8 @@ StepCheckBoot.add("app.js", (function () {
       if (e.key === 'Escape') { e.preventDefault(); focusLine(state.lines.length - 1); }
     });
     inner.appendChild(h('p', { class: 'field-note', id: 'gd-help', text: t(one ? 'gd-help-line' : 'gd-help') }));
+    var wide = h('p', { class: 'field-note gd-wide', id: 'gd-wide', hidden: true, text: t(one ? 'gd-wide-line' : 'gd-wide') });
+    inner.appendChild(wide);
     var board = h('div', { class: 'gd-board', id: 'gd-board', tabindex: '0', role: 'application', 'aria-label': t(one ? 'gd-aria-numline' : 'gd-aria-grid'), 'aria-describedby': 'gd-status' });
     board.addEventListener('keydown', gdKey);
     board.addEventListener('click', gdTap);
@@ -38893,20 +38906,23 @@ StepCheckBoot.add("app.js", (function () {
     var status = h('p', { class: 'gd-status', id: 'gd-status', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
     inner.appendChild(status);
     box.appendChild(inner);
-    GD = { board: board, tools: tools, status: status, scene: null, typedNote: typedNote, typedSig: null };
+    GD = { board: board, tools: tools, status: status, scene: null, typedNote: typedNote, typedSig: null, wide: wide, bw: 0 };
     gdDrawBoard();
     gdDrawTools();
   }
   function gdDrawBoard() {
     var G = state.grid;
     if (!GD || !G || !G.F) return;
-    var w = gdWidth(), sc = null, typed = gdTyped(G), sig = gdTypedSig(typed), plain;
+    var bw = GD.board.clientWidth, w = bw ? Math.min(gdWidth(), picRoom(bw)) : gdWidth(), sc = null;
+    var first = !GD.board.firstChild, keep = GD.board.scrollLeft;
+    var typed = gdTyped(G), sig = gdTypedSig(typed), plain;
     try {
       plain = !gdSafe(V.gridScene(G.F, G.view, { width: w }), G.P);
       sc = V.gridScene(G.F, G.view, { width: w, plain: plain, typed: typed });
       if (typed && !gdSafe(sc, G.P)) { typed = null; sc = V.gridScene(G.F, G.view, { width: w, plain: plain }); }
     } catch (e) { sc = null; }
     GD.scene = sc && sc.ok ? sc : null;
+    GD.bw = bw;
     clear(GD.board);
     var svg = GD.scene ? V.draw(GD.scene, document, t) : null;
     if (svg) GD.board.appendChild(svg);
@@ -38916,6 +38932,27 @@ StepCheckBoot.add("app.js", (function () {
       GD.typedNote.hidden = !shows;
       GD.typedNote.textContent = shows ? t(G.F.dim === 1 ? 'gd-typed-note-line' : 'gd-typed-note', { n: typed.line }) + (typed.off ? ' ' + t('gd-typed-off') : '') : '';
     }
+    GD.board.scrollLeft = keep;
+    gdShowCursor(first);
+  }
+  function gdShowCursor(center) {
+    var board = GD.board, sc = GD.scene, svg = board.querySelector('svg'), c = state.grid && state.grid.view && state.grid.view.cursor;
+    var bw = board.clientWidth, sw = svg ? svg.getBoundingClientRect().width : 0, wide = !!(sc && sc.plot && c && bw && sw > bw + 1);
+    if (GD.wide) GD.wide.hidden = !wide;
+    if (!wide) return;
+    var pl = sc.plot, k = sw / sc.width, span = pl.xmax - pl.xmin || 1, px = (pl.x0 + (c.x - pl.xmin) / span * pl.w) * k;
+    var pad = Math.min(bw / 3, 40 * k);
+    if (center) board.scrollLeft = px - bw / 2;
+    else if (px - pad < board.scrollLeft) board.scrollLeft = px - pad;
+    else if (px + pad > board.scrollLeft + bw) board.scrollLeft = px + pad - bw;
+  }
+  var gdResizeTimer = null;
+  function gdOnResize() {
+    if (gdResizeTimer) clearTimeout(gdResizeTimer);
+    gdResizeTimer = setTimeout(function () {
+      gdResizeTimer = null;
+      if (GD && GD.board && document.body.contains(GD.board) && GD.board.clientWidth !== GD.bw) gdDrawBoard();
+    }, RESIZE_WAIT_MS);
   }
   function gdTyped(G) {
     if (!G || !G.F || state.sampleShown || typeof V.gridTyped !== 'function') return null;
@@ -38974,7 +39011,15 @@ StepCheckBoot.add("app.js", (function () {
     e.preventDefault();
     G.view.cursor = c;
     gdDrawBoard();
+    gdCursorInView();
     gdAnnounce();
+  }
+  function gdCursorInView() {
+    var cur = GD && GD.board.querySelector('.gd-cursor'), r = cur && cur.getBoundingClientRect ? cur.getBoundingClientRect() : null;
+    var vh = window.innerHeight || document.documentElement.clientHeight, pad = 40;
+    if (!r || !vh || !r.height) return;
+    if (r.top < pad) window.scrollBy(0, r.top - pad);
+    else if (r.bottom > vh - pad) window.scrollBy(0, r.bottom - vh + pad);
   }
   function gdTap(e) {
     var G = state.grid, sc = GD && GD.scene;
@@ -40568,6 +40613,7 @@ StepCheckBoot.add("app.js", (function () {
     if (CK) state.clicked = CK.init();
     window.addEventListener('resize', pathOnResize);
     window.addEventListener('resize', pmOnResize);
+    window.addEventListener('resize', gdOnResize);
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') reportAttempt('unfinished', true); });
     window.addEventListener('pagehide', function () { reportAttempt('unfinished', true); });
     lang = startLang();
