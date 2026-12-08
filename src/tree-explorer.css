@@ -258,7 +258,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-chip__where { color: var(--ink-2); }
 /* the student's card: "Needs …" as plain text, not a button (review 4.9); a lit one is bold and solid, not only colored */
 .te-chip--text { border: 0; border-left: 3px solid var(--rc); border-radius: 0; background: var(--sheet); cursor: default; padding: 0 .2rem 0 .4rem; }
-.te-chip--text.is-lit { border-left-width: 5px; box-shadow: none; font-weight: 700; }
+.te-chip--text.is-lit { border-width: 0 0 0 5px; border-style: solid; box-shadow: none; font-weight: 700; }
 .te-boss { display: flex; align-items: center; gap: .6rem; margin: 0 auto; max-width: 36rem; background: var(--mark-soft); border: 2px solid var(--rc); border-radius: var(--radius); padding: .6rem .9rem; font-size: .9rem; }
 .te-boss__crown { font-size: 1.6rem; line-height: 1; color: var(--rc); }
 svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink); }
