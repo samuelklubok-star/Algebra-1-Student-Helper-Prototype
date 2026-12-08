@@ -20001,6 +20001,9 @@ let browser;
   // ------------------------------------------------ the feel review, proposal 3.2: "See what you found"
   await feelFoundChecks(browser);
 
+  // ------------------------------------------------ a change of pace inside "Today's session" (December 2026 review, 3.4)
+  await feelPaceChecks(browser);
+
   // ------------------------------------------------ screen readers: the ARIA snapshots of 8 key flows (test/aria/)
   await ariaChecks(browser);
 
