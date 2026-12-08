@@ -1598,6 +1598,8 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .cele__badge { flex: none; display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--celebrate-soft); border: 1px solid transparent; line-height: 0; }
 .cele__badge svg { width: 1.35rem; height: 1.35rem; }
 .verdict .cele--soft { font-weight: 400; }
+/* the sentence naming what one of the student's lines did (feel review 3.3): plain weight, after the kind words */
+.cele__move { font-weight: 400; }
 .cele--soft .cele__badge { width: 1.6rem; height: 1.6rem; background: var(--mark-soft); }
 .cele--soft .cele__badge svg { width: 1.05rem; height: 1.05rem; }
 .tree-note__done { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-heading); font-weight: 800; font-size: var(--step-1); line-height: 1.25; color: var(--ink); }
@@ -15186,6 +15188,25 @@ html { scrollbar-gutter: stable; }
     'cele-given': 'You finished the steps after line 1 on your own.',
     'step1': 'Pick a problem', 'step2': 'Show your work', 'step3': 'Feedback',
     'aria-topics': 'Topics', 'aria-steps': 'Your steps', 'aria-keys': 'Insert a math symbol',
+    // celebrations that name what the student did (feel review 3.3): one sentence about one of the student's own lines
+    // after a solve, from src/steps.js doneStep; {v} is a term or number from the student's own line before it
+    'cm-distribute': 'Line {n} multiplied out the parentheses.',
+    'cm-combine-like-terms': 'Line {n} put the like terms together.',
+    'cm-undo-add-sub': 'Line {n} added or subtracted the same thing on both sides.',
+    'cm-undo-add-sub-term': 'Line {n} undid the {v} on both sides.',
+    'cm-undo-mult-div': 'Line {n} multiplied or divided both sides by the same number.',
+    'cm-undo-mult-div-by': 'Line {n} divided both sides by {v}.',
+    'cm-undo-mult-div-times': 'Line {n} multiplied both sides by {v}.',
+    'cm-flip-inequality': 'Line {n} flipped the inequality sign when it needed to.',
+    'cm-factor': 'Line {n} wrote it as a product of factors.',
+    'cm-zero-product': 'Line {n} set each factor equal to 0.',
+    'cm-substitute': 'Line {n} swapped a letter for what it equals.',
+    'cm-square-root': 'Line {n} took the square root of both sides.',
+    'cm-clear-fractions': 'Line {n} cleared the fractions.',
+    'cm-quadratic-formula': 'Line {n} used the quadratic formula.',
+    'cm-complete-square': 'Line {n} completed the square.',
+    'cm-add-equations': 'Line {n} added or subtracted the equations.',
+    'cm-exponent-rule': 'Line {n} used an exponent rule.',
     'btn-sample': 'Show me sample work', 'btn-clear': 'Clear',
     'btn-sample-undo': 'Bring back my lines', 'sample-undo-note': 'The sample took the place of your lines.', 'btn-add': '+ Add a line',
     'photo-label': 'Take or upload a photo of your work', 'btn-read': 'Read my work', 'btn-stop': 'Stop', 'btn-undo': 'Undo',
@@ -16638,6 +16659,23 @@ html { scrollbar-gutter: stable; }
     'cele-given': 'Terminaste por tu cuenta los pasos después de la línea 1.',
     'step1': 'Elige un problema', 'step2': 'Muestra tu trabajo', 'step3': 'Comentarios',
     'aria-topics': 'Temas', 'aria-steps': 'Tus pasos', 'aria-keys': 'Insertar un símbolo matemático',
+    'cm-distribute': 'La línea {n} multiplicó para quitar los paréntesis.',
+    'cm-combine-like-terms': 'La línea {n} juntó los términos semejantes.',
+    'cm-undo-add-sub': 'La línea {n} sumó o restó lo mismo en los dos lados.',
+    'cm-undo-add-sub-term': 'La línea {n} deshizo el {v} en los dos lados.',
+    'cm-undo-mult-div': 'La línea {n} multiplicó o dividió los dos lados por el mismo número.',
+    'cm-undo-mult-div-by': 'La línea {n} dividió los dos lados entre {v}.',
+    'cm-undo-mult-div-times': 'La línea {n} multiplicó los dos lados por {v}.',
+    'cm-flip-inequality': 'La línea {n} volteó el signo de la desigualdad cuando hacía falta.',
+    'cm-factor': 'La línea {n} lo escribió como un producto de factores.',
+    'cm-zero-product': 'La línea {n} igualó cada factor a 0.',
+    'cm-substitute': 'La línea {n} cambió una letra por lo que vale.',
+    'cm-square-root': 'La línea {n} sacó la raíz cuadrada de los dos lados.',
+    'cm-clear-fractions': 'La línea {n} quitó las fracciones.',
+    'cm-quadratic-formula': 'La línea {n} usó la fórmula cuadrática.',
+    'cm-complete-square': 'La línea {n} completó el cuadrado.',
+    'cm-add-equations': 'La línea {n} sumó o restó las ecuaciones.',
+    'cm-exponent-rule': 'La línea {n} usó una regla de exponentes.',
     'btn-sample': 'Ver un trabajo de muestra', 'btn-clear': 'Borrar',
     'btn-sample-undo': 'Recuperar mis líneas', 'sample-undo-note': 'El ejemplo tomó el lugar de tus líneas.', 'btn-add': '+ Agregar una línea',
     'photo-label': 'Toma o sube una foto de tu trabajo', 'btn-read': 'Leer mi trabajo', 'btn-stop': 'Parar', 'btn-undo': 'Deshacer',
