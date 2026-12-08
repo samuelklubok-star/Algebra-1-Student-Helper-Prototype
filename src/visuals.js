@@ -1259,17 +1259,22 @@
   // a side to shade that fits the boundary: above / below a slanted or flat line, left / right of an upright one
   function gridSideFits(L, side) { return !!L && !!side && (L.vertical ? side === 'left' || side === 'right' : side === 'above' || side === 'below'); }
   // the plot box of a two-axis window W px wide
-  function gridGeom(win, W, C) {
+  // minSq (the student's own grid only: the config's minSquare): no square narrower or shorter than that many px; the
+  // grid then grows wider than W (the page lets the student slide it sideways) and taller, with the same window
+  function gridGeom(win, W, C, minSq) {
     var xCells = Math.max(1, Math.round((win.xmax - win.xmin) / win.xStep)), yCells = Math.max(1, Math.round((win.ymax - win.ymin) / win.yStep));
-    var w = W - 2 * GRID_MARGIN, cx = w / xCells, cy = cx;
+    var w = W - 2 * GRID_MARGIN, cx = w / xCells, cy, least = Math.max(C.minCell || 0, minSq || 0);
+    if (minSq && cx < minSq) { cx = minSq; w = cx * xCells; }
+    cy = cx;
     if (cy * yCells > C.maxHeight) cy = C.maxHeight / yCells;
-    if (cy < C.minCell) cy = C.minCell;
+    if (cy < least) cy = least;
     var h = cy * yCells, x0 = GRID_MARGIN, y0 = GRID_MARGIN;
-    return { x0: x0, y0: y0, w: w, h: h, cx: cx, cy: cy, width: W, height: h + 2 * GRID_MARGIN,
+    return { x0: x0, y0: y0, w: w, h: h, cx: cx, cy: cy, width: w + 2 * GRID_MARGIN, height: h + 2 * GRID_MARGIN,
       X: function (x) { return r2(x0 + (x - win.xmin) / (win.xmax - win.xmin) * w); }, Y: function (y) { return r2(y0 + h - (y - win.ymin) / (win.ymax - win.ymin) * h); } };
   }
-  // grid lines (every step), the axes, and the tick numbers (as many as fit)
-  function gridAxes(shapes, G, win, C) {
+  // grid lines (every step), the axes, and the tick numbers (as many as fit; with `even`, when a square is the same
+  // number across and up, both axes count by the same number of squares)
+  function gridAxes(shapes, G, win, C, even) {
     var xv, yv, k;
     shapes.push(rect(G.x0, G.y0, G.w, G.h, 'gd-plot'));
     var x1 = Math.ceil(win.xmin / win.xStep - 1e-7), x2 = Math.floor(win.xmax / win.xStep + 1e-7), y1 = Math.ceil(win.ymin / win.yStep - 1e-7), y2 = Math.floor(win.ymax / win.yStep + 1e-7);
@@ -1279,6 +1284,7 @@
     shapes.push(line(G.x0, ay, G.x0 + G.w, ay, 'gd-axis'));
     shapes.push(line(ax, G.y0, ax, G.y0 + G.h, 'gd-axis'));
     var kx = Math.max(1, Math.ceil(C.labelGapX / (G.w / Math.max(1, x2 - x1)))), ky = Math.max(1, Math.ceil(C.labelGapY / (G.h / Math.max(1, y2 - y1))));
+    if (even && win.xStep === win.yStep) kx = ky = Math.max(kx, ky);
     var below = G.y0 + G.h - ay >= 16, left = ax - G.x0 >= 30, ticks = [];
     for (k = x1; k <= x2; k++) if (k !== 0 && k % kx === 0) { xv = r6(k * win.xStep); shapes.push(text(G.X(xv), below ? ay + 11 : ay - 9, fmt(xv), 'gd-tick')); ticks.push(fmt(xv)); }
     for (k = y1; k <= y2; k++) if (k !== 0 && k % ky === 0) { yv = r6(k * win.yStep); shapes.push(text(left ? ax - 4 : ax + 4, G.Y(yv), fmt(yv), 'gd-tick', { anchor: left ? 'end' : 'start' })); ticks.push(fmt(yv)); }
@@ -1427,8 +1433,8 @@
     var v = view || gridView(), W = Math.max(cfg.minWidth, Math.min(C.maxWidth || cfg.visuals.maxWidth, opts && opts.width ? Math.floor(opts.width) : cfg.width));
     var shapes = [], labels = [], txt = [], cur = v.cursor || { x: 0, y: 0 }, plain = !!(opts && opts.plain);
     if (F.dim === 1) return numlineScene(F, v, W, C, plain, opts && opts.typed && opts.typed.pts && opts.typed.pts.length ? opts.typed : null);
-    var win = { xmin: F.xmin, xmax: F.xmax, ymin: F.ymin, ymax: F.ymax, xStep: F.xStep, yStep: F.yStep }, G = gridGeom(win, W, C);
-    var ticks = gridAxes(shapes, G, win, C);
+    var win = { xmin: F.xmin, xmax: F.xmax, ymin: F.ymin, ymax: F.ymax, xStep: F.xStep, yStep: F.yStep }, G = gridGeom(win, W, C, C.minSquare);
+    var ticks = gridAxes(shapes, G, win, C, true);
     (F.backdrop || []).forEach(function (Fn) { shapes = shapes.concat(fnShapes(Fn, G, win, C, 'gd-given')); });
     (v.done || []).forEach(function (d) { shapes = shapes.concat(boundaryShapes(d.a, d.b, d.style, d.shade, G, win, true)); });
     var marks = v.marks || [];
@@ -1454,14 +1460,17 @@
     if ((v.done || []).length) txt.push({ key: 'gd-done', params: { n: String(v.done.length) } });
     txt = txt.concat(marksText(F, v, labels));
     if (typed) txt = txt.concat(typedWords(typed, 2, labels));
-    return { ok: true, model: 'grid', width: W, height: r2(G.height), shapes: shapes, text: txt, labels: labels, ticks: ticks,
+    return { ok: true, model: 'grid', width: r2(G.width), height: r2(G.height), shapes: shapes, text: txt, labels: labels, ticks: ticks,
       plot: { x0: G.x0, y0: G.y0, w: r2(G.w), h: r2(G.h), xmin: F.xmin, xmax: F.xmax, ymin: F.ymin, ymax: F.ymax } };
   }
   // a number line (numline and "Plot −2 on a number line"): one axis, the dot, the shaded ray
+  // (a mark at least minSquare px from the next, as a square of the grid: a longer line is wider than W, to slide sideways)
   function numlineScene(F, v, W, C, plain, typed) {
     var H = (C.numline && C.numline.height) || 78, x0 = GRID_MARGIN + 8, x1 = W - GRID_MARGIN - 8, ay = Math.round(H / 2) - 4, shapes = [], labels = [], ticks = [], k;
+    var cells = Math.round((F.xmax - F.xmin) / F.xStep);
+    if (C.minSquare && (x1 - x0) / Math.max(1, cells) < C.minSquare) { x1 = x0 + Math.max(1, cells) * C.minSquare; W = x1 + GRID_MARGIN + 8; }
     var X = function (x) { return r2(x0 + (x - F.xmin) / (F.xmax - F.xmin) * (x1 - x0)); };
-    var cells = Math.round((F.xmax - F.xmin) / F.xStep), kx = Math.max(1, Math.ceil(C.labelGapX / ((x1 - x0) / Math.max(1, cells))));
+    var kx = Math.max(1, Math.ceil(C.labelGapX / ((x1 - x0) / Math.max(1, cells))));
     shapes.push(line(x0 - 8, ay, x1 + 8, ay, 'gd-axis'));
     shapes.push(poly([[x0 - 12, ay], [x0 - 4, ay - 5], [x0 - 4, ay + 5]], 'gd-axis-head'));
     shapes.push(poly([[x1 + 12, ay], [x1 + 4, ay - 5], [x1 + 4, ay + 5]], 'gd-axis-head'));

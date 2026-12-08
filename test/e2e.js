@@ -12080,6 +12080,124 @@ async function feel13Checks(browser) {
   }
 }
 
+// ------------------------------------------------ feel-2-3. Proposal 2.3 of docs/review-2026-12-feel.md: bigger grid
+// squares and number-line marks on a phone. A square of the student's grid (and the room between two marks of a number
+// line) is at least the config's minSquare px; on a phone the picture is wider than its board, which slides sideways
+// (the page itself never scrolls sideways), one line says so, and the arrow keys keep the cursor in sight. The window
+// comes only from the problem, as before. Keyboard, mouse, Spanish, 320 px, a phone turned, dark, forced colors;
+// nothing stored or sent.
+async function feelGridChecks(browser) {
+  const STR = require('../src/strings.js'), PCF = require('../src/pictures-config.js'), MS = PCF.grid.minSquare;
+  const sent = []; const outside = (page) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  // the picture as the student sees it: one square in screen px, the board and what shows of it
+  const look = (page) => page.evaluate(() => {
+    const board = document.getElementById('gd-board'), svg = board && board.querySelector('svg');
+    if (!svg) return null;
+    const r = svg.getBoundingClientRect(), b = board.getBoundingClientRect(), k = r.width / svg.viewBox.baseVal.width;
+    const vx = Array.from(svg.querySelectorAll('line.gd-gridline, line.gd-axis, line.gd-tickmark')).filter((l) => l.getAttribute('x1') === l.getAttribute('x2')).map((l) => Number(l.getAttribute('x1'))).sort((a, c) => a - c);
+    const hy = Array.from(svg.querySelectorAll('line.gd-gridline, line.gd-axis')).filter((l) => l.getAttribute('y1') === l.getAttribute('y2')).map((l) => Number(l.getAttribute('y1'))).sort((a, c) => a - c);
+    const gap = (l) => { let m = Infinity; for (let i = 1; i < l.length; i++) if (l[i] - l[i - 1] > 0.5) m = Math.min(m, l[i] - l[i - 1]); return m === Infinity ? null : m * k; };
+    const cur = svg.querySelector('.gd-cursor circle'), cr = cur ? cur.getBoundingClientRect() : null;
+    const wide = document.getElementById('gd-wide');
+    return { sq: gap(vx), sqY: hy.length > 1 ? gap(hy) : null, svgW: r.width, boardW: board.clientWidth, boardL: b.left, boardR: b.right, scroll: board.scrollLeft,
+      panelR: document.getElementById('grid-panel').getBoundingClientRect().right, pageW: document.documentElement.scrollWidth, vw: window.innerWidth,
+      cursorIn: cr ? cr.left + cr.width / 2 >= b.left && cr.left + cr.width / 2 <= b.right : null,
+      wide: wide ? (!wide.hidden && wide.getClientRects().length > 0) : null, wideText: wide ? wide.textContent : '', focus: document.activeElement && document.activeElement.id,
+      status: (document.getElementById('gd-status') || {}).textContent || '', lines: Array.from(document.querySelectorAll('.line-input')).map((i) => i.value) };
+  });
+  // English at 320 px: squares, the board, the line, the cursor, keyboard, a tap
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 320, height: 760 } });
+    outside(page);
+    await customProblem(page, 'Graph y = 2x + 1.');
+    await page.waitForSelector('#gd-board svg');
+    let L = await look(page);
+    ok('feel-2-3: at 320 px a grid square is at least minSquare px each way (' + MS + ')', L && L.sq >= MS - 0.5 && L.sqY >= MS - 0.5, JSON.stringify(L));
+    ok('feel-2-3: the grid is wider than its board, and the page itself never scrolls sideways', L.svgW > L.boardW + 1 && L.pageW <= L.vw + 1 && L.boardR <= L.panelR + 0.5, JSON.stringify(L));
+    ok('feel-2-3: one line says the grid slides sideways (English)', L.wide && L.wideText === STR.en['gd-wide'], L.wideText);
+    ok('feel-2-3: the board opens with the cursor (the origin) in sight, slid from its left edge', L.cursorIn && L.scroll > 0, JSON.stringify(L));
+    // keyboard only: Tab reaches the board; arrows keep the cursor in sight at the far right and back at the far left
+    await page.focus('#line-0');
+    let tabs = 0;
+    while (tabs < 40 && (await page.evaluate(() => document.activeElement && document.activeElement.id)) !== 'gd-board') { await tabKey(page); tabs++; }
+    ok('feel-2-3: Tab reaches the grid', (await page.evaluate(() => document.activeElement.id)) === 'gd-board', 'tabs ' + tabs);
+    await page.keyboard.press('Home');
+    for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowRight');
+    L = await look(page);
+    ok('feel-2-3: at x = 10 the board has slid so the cursor is still in sight', L.cursorIn && /At \(10, 0\)/.test(L.status) && L.focus === 'gd-board', JSON.stringify(L));
+    for (let i = 0; i < 20; i++) await page.keyboard.press('ArrowLeft');
+    L = await look(page);
+    ok('feel-2-3: at x = −10 it slides back the other way', L.cursorIn && /At \(−10, 0\)/.test(L.status) && L.scroll < 2, JSON.stringify(L));
+    // two points by keyboard, written as a line: the engine finishes it
+    await page.keyboard.press('Home'); await page.keyboard.press('ArrowUp'); await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowUp'); await page.keyboard.press('Enter');
+    await page.click('[data-fk="gd-write"]');
+    await page.waitForSelector('#feedback-body .verdict');
+    L = await look(page);
+    ok('feel-2-3: by keyboard on a phone, the two points written as a line finish it', L.lines.join('|') === 'through (0, 1) and (1, 3)' && !!(await page.$('#feedback-body .verdict--ok')), JSON.stringify(L.lines));
+    // a tap: the point (2, 3) is in sight; a tap on it lands there
+    await customProblem(page, 'Plot the point (2, 3).');
+    await page.waitForSelector('#gd-board svg');
+    await page.$eval('#gd-board', (e) => e.scrollIntoView({ block: 'center' }));
+    const spot = await page.evaluate(() => {
+      const svg = document.querySelector('#gd-board svg'), r = svg.getBoundingClientRect(), k = r.width / svg.viewBox.baseVal.width;
+      const axes = Array.from(svg.querySelectorAll('line.gd-axis')), hor = axes.find((l) => l.getAttribute('y1') === l.getAttribute('y2')), ver = axes.find((l) => l.getAttribute('x1') === l.getAttribute('x2'));
+      const ax = Number(ver.getAttribute('x1')), ay = Number(hor.getAttribute('y1'));
+      const xs = Array.from(svg.querySelectorAll('line.gd-gridline')).filter((l) => l.getAttribute('x1') === l.getAttribute('x2')).map((l) => Number(l.getAttribute('x1'))).sort((a, b) => a - b);
+      const sx = xs.find((x) => x > ax) - ax;
+      const bd = document.getElementById('gd-board').getBoundingClientRect();
+      return { x: r.left + (ax + 2 * sx) * k, y: r.top + (ay - 3 * sx) * k, left: bd.left, right: bd.right };
+    });
+    ok('feel-2-3: the point (2, 3) is in sight without sliding (the origin is in the middle)', spot.x > spot.left && spot.x < spot.right, JSON.stringify(spot));
+    await page.mouse.click(spot.x, spot.y);
+    L = await look(page);
+    ok('feel-2-3: a tap on a bigger square lands on its point', /Point placed at \(2, 3\)/.test(L.status) && L.focus === 'gd-board', JSON.stringify(L));
+    // a number line: marks at least minSquare apart, its own words
+    await customProblem(page, 'Graph x + 5 > 18 on a number line.');
+    await page.waitForSelector('#gd-board svg');
+    L = await look(page);
+    ok('feel-2-3: a number line at 320 px has marks at least minSquare px apart and says it slides', L.sq >= MS - 0.5 && L.svgW > L.boardW && L.wide && L.wideText === STR.en['gd-wide-line'] && L.pageW <= L.vw + 1, JSON.stringify(L));
+    // a phone turned: laid out again for the wider board; the line goes away when it all fits
+    await customProblem(page, 'Graph y = 2x + 1.');
+    await page.waitForSelector('#gd-board svg');
+    await page.setViewportSize({ width: 900, height: 760 });
+    await page.waitForFunction(() => { const w = document.getElementById('gd-wide'); return w && w.hidden; }, null, { timeout: 5000 }).catch(() => {});
+    L = await look(page);
+    ok('feel-2-3: turned to 900 px, the grid fits its board and the line is gone', L.svgW <= L.boardW + 1 && !L.wide && L.sq >= MS - 0.5, JSON.stringify(L));
+    await page.setViewportSize({ width: 320, height: 760 });
+    await page.waitForFunction(() => { const w = document.getElementById('gd-wide'); return w && !w.hidden; }, null, { timeout: 5000 }).catch(() => {});
+    L = await look(page);
+    ok('feel-2-3: back at 320 px, it slides again and says so', L.svgW > L.boardW && L.wide && L.pageW <= L.vw + 1, JSON.stringify(L));
+    ok('feel-2-3: nothing stored but the teacher toggle, nothing sent', (await stored(page)) && sent.length === 0, sent.join(' | '));
+    ok('feel-2-3: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // a wide screen: no slide, no line
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    await customProblem(page, 'Graph y = 2x + 1.');
+    await page.waitForSelector('#gd-board svg');
+    const L = await look(page);
+    ok('feel-2-3: at 1280 px the grid fits its board, with no line about sliding', L.svgW <= L.boardW + 1 && !L.wide && L.sq >= MS - 0.5, JSON.stringify(L));
+    ok('feel-2-3 (1280 px): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // Spanish at 320 px, dark and forced colors
+  for (const opt of [{ query: '?lang=es' }, { dark: true }, { forced: true }]) {
+    const { page, ctx, errors } = await newPage(browser, Object.assign({ viewport: { width: 320, height: 760 } }, opt));
+    outside(page);
+    const tag = opt.query ? 'Spanish' : opt.dark ? 'dark' : 'forced colors';
+    await customProblem(page, 'Graph y = 2x + 1.');
+    await page.waitForSelector('#gd-board svg');
+    const L = await look(page);
+    const words = opt.query ? STR.es['gd-wide'] : STR.en['gd-wide'];
+    ok('feel-2-3 (' + tag + '): squares at least minSquare px, the board slides, the page does not, and the line is in the page\'s language', L.sq >= MS - 0.5 && L.svgW > L.boardW && L.pageW <= L.vw + 1 && L.wide && L.wideText === words, JSON.stringify(L));
+    ok('feel-2-3 (' + tag + '): no page errors, nothing stored or sent', errors.length === 0 && (await stored(page)) && sent.length === 0, errors.concat(sent).join(' | '));
+    await ctx.close();
+  }
+}
+
 // ------------------------------------------------ The friendly look, step 5: the Display panel
 // The header's Display button (beside the sound button, a quiet pill, 44 px) opens a disclosure under the header with
 // four groups of native radio buttons: the accent (five, each a dot and its name, the checked one with a check icon and
@@ -12723,6 +12841,8 @@ let browser;
   if (process.env.E2E_ONLY === 'look-celebrate') { await lookCelebrateChecks(browser); await finish(); return; }
   // E2E_ONLY=look-display runs the friendly look's Display panel checks alone (step 5)
   if (process.env.E2E_ONLY === 'look-display') { await lookDisplayChecks(browser); await finish(); return; }
+  // E2E_ONLY=feel-2-3 runs proposal 2.3's checks alone (bigger grid squares and number-line marks on a phone)
+  if (process.env.E2E_ONLY === 'feel-2-3') { await feelGridChecks(browser); await finish(); return; }
   // E2E_ONLY=own runs Part B's checks alone ("My own problem" and naming the skills)
   if (process.env.E2E_ONLY === 'own') { await ownChecks(browser); await finish(); return; }
   // E2E_ONLY=used runs the used-skills checks alone ("What you just practiced" lights every skill the problem used)
@@ -18920,8 +19040,9 @@ let browser;
     await customProblem(page, 'Graph y = 12x + 21 and y = 15x. Where do the lines cross?');
     await page.setViewportSize({ width: 320, height: 700 });
     await customProblem(page, 'Graph y = 4x + 7 and y = −2x + 37. Where do the lines cross?');
-    const phone = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, board: document.getElementById('gd-board').getBoundingClientRect().width, svg: document.querySelector('#gd-board svg').getBoundingClientRect().right, panel: document.getElementById('grid-panel').getBoundingClientRect().right }));
-    ok('4q grid: at 320 px the grid fits its panel with no sideways scroll', phone.sw <= 321 && phone.svg <= phone.panel + 0.5, JSON.stringify(phone));
+    const phone = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, board: document.getElementById('gd-board').getBoundingClientRect().width, boardRight: document.getElementById('gd-board').getBoundingClientRect().right, panel: document.getElementById('grid-panel').getBoundingClientRect().right }));
+    // (proposal 2.3 of docs/review-2026-12-feel.md: the squares keep a fingertip's size, so the picture slides inside the board)
+    ok('4q grid: at 320 px the grid\'s board fits its panel with no sideways scroll of the page', phone.sw <= 321 && phone.boardRight <= phone.panel + 0.5, JSON.stringify(phone));
     await page.focus('#gd-board');
     await page.keyboard.press('Home');
     for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight');

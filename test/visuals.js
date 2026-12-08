@@ -514,6 +514,33 @@ const grid = { problems: 0, frames: 0, scripted: 0, finished: 0, finishedEs: 0, 
   ok(JSON.stringify(V.gridMove(F0, { x: 0, y: 0 }, 'ArrowUp', true)) === '{"x":0,"y":0.5}' && JSON.stringify(V.gridMove(F0, { x: 0, y: 0 }, 'PageDown', true)) === '{"x":0,"y":-2.5}', 'Shift halves the arrows and Page Up / Page Down on a grid too');
   ok(JSON.stringify(V.gridSnap(F0, 2.45, 3.1)) === '{"x":2.5,"y":3}' && JSON.stringify(V.gridSnap(F0, 2.25, 2.62)) === '{"x":2,"y":2.5}', 'a tap lands on a half only within halfTap of a square of it, else on the nearest corner');
   ok(V.gridScene(Fn, V.gridView(), { width: 320 }).height === PC.grid.numline.height, 'a number line is as tall as the config says');
+  // proposal 2.3 (docs/review-2026-12-feel.md): on a phone a square of the student's grid, and the room between two marks of
+  // a number line, is at least minSquare px; the picture is then wider than the box (the page slides it sideways), and the
+  // window, the steps and the words stay the same
+  (function () {
+    const MS = PC.grid.minSquare;
+    ok(MS >= 20 && MS <= 48, 'the grid\'s smallest square is in src/pictures-config.js and about a fingertip: ' + MS);
+    const squares = (sc) => { const xs = [], ys = []; sc.shapes.forEach((s) => { if (s.type === 'line' && /\bgd-gridline\b|\bgd-axis\b/.test(s.cls)) { if (s.x1 === s.x2) xs.push(s.x1); else if (s.y1 === s.y2) ys.push(s.y1); } }); xs.sort((a, b) => a - b); ys.sort((a, b) => a - b); const gap = (l) => Math.min(...l.slice(1).map((v, i) => v - l[i])); return { x: gap(xs), y: gap(ys) }; };
+    const phone = V.gridScene(F0, V.gridView(), { width: 300 }), desk = V.gridScene(F0, V.gridView(), { width: 520 });
+    const sp = squares(phone), sd = squares(desk);
+    ok(sp.x >= MS - 0.01 && sp.y >= MS - 0.01 && phone.width > 300 && Math.abs(phone.plot.w - 20 * MS) < 0.5, 'a −10 to 10 grid at 300 px: squares at least minSquare each way, the picture wider than the box (' + JSON.stringify(sp) + ', ' + phone.width + ')');
+    ok(Math.abs(sp.x - sp.y) < 0.01, 'the squares stay square: ' + JSON.stringify(sp));
+    ok(desk.width === 520 && sd.x >= MS && Math.abs(sd.x - (520 - 28) / 20) < 0.01, 'a wide box keeps its layout: ' + JSON.stringify(sd));
+    ok(JSON.stringify(phone.text) === JSON.stringify(V.gridScene(F0, V.gridView(), { width: 520 }).text) && phone.plot.xmin === -10 && phone.plot.xmax === 10, 'the window and the words are the same at every width');
+    const tk = (sc) => { const x = [], y = []; sc.shapes.forEach((s) => { if (s.type === 'text' && /gd-tick/.test(s.cls) && s.text !== '0') (s.anchor ? y : x).push(Number(s.text.replace('−', '-'))); }); return { x, y }; };
+    const tp = tk(phone), stride = (l) => Math.min(...l.filter((v) => v > 0)) ;
+    ok(tp.x.length && tp.y.length && stride(tp.x) === stride(tp.y), 'the two axes count by the same step: ' + JSON.stringify(tp));
+    const nl = V.gridScene(Fn, V.gridView(), { width: 300 }), mk = nl.shapes.filter((s) => s.type === 'line' && /gd-tickmark/.test(s.cls)).map((s) => s.x1).sort((a, b) => a - b);
+    ok(Math.min(...mk.slice(1).map((v, i) => v - mk[i])) >= MS - 0.01 && nl.width > 300 && nl.height === PC.grid.numline.height, 'a number line at 300 px: marks at least minSquare apart, wider than the box, as tall as before (' + nl.width + ')');
+    // a cursor and a mark at the far right are inside the picture
+    let vr = V.gridToggle(F0, V.gridView(), { x: 10, y: 10 }).view; vr.cursor = { x: 10, y: 10 };
+    const far = V.gridScene(F0, vr, { width: 300 }), dot = far.shapes.find((s) => s.type === 'circle' && /gd-mark/.test(s.cls));
+    ok(dot && dot.x <= far.width && dot.x >= far.width - 2 * MS, 'a point at the far edge is drawn inside the wider picture');
+    // a given picture (read, compare, choose) still fits the width it is given
+    const Pg = S.analyzeProblem('Which graph shows y = 2x + 5? A: the line through (0, 5) and (2, 6). B: the line through (0, 5) and (1, 7). C: the line through (5, 0) and (6, 2).');
+    const gv = V.givenScenes(Pg, { width: 230, words: { main: '', options: {} } });
+    ok(gv.length && gv.every((sc) => sc.width <= 230), 'a given picture is not widened: ' + gv.map((sc) => sc.width));
+  })();
   ok(!V.gridFrame(S.analyzeProblem('The graph of y = |x| moves to y = |x − 2| + 3. Describe the move.')).ok, 'a graph that moves is described in words: no grid');
   ok(PC.grid && PC.grid.maxCells > 0 && PC.grid.steps.length && PC.grid.tools.ineq === 'ineq', 'the grid\'s limits are in src/pictures-config.js');
   // the points the student typed (review December 2026, proposal 2.2): drawn as theirs, numbers only as written

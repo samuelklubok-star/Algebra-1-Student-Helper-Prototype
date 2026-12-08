@@ -8657,6 +8657,8 @@
       if (e.key === 'Escape') { e.preventDefault(); focusLine(state.lines.length - 1); }
     });
     inner.appendChild(h('p', { class: 'field-note', id: 'gd-help', text: t(one ? 'gd-help-line' : 'gd-help') }));
+    var wide = h('p', { class: 'field-note gd-wide', id: 'gd-wide', hidden: true, text: t(one ? 'gd-wide-line' : 'gd-wide') });
+    inner.appendChild(wide);
     var board = h('div', { class: 'gd-board', id: 'gd-board', tabindex: '0', role: 'application', 'aria-label': t(one ? 'gd-aria-numline' : 'gd-aria-grid'), 'aria-describedby': 'gd-status' });
     board.addEventListener('keydown', gdKey);
     board.addEventListener('click', gdTap);
@@ -8671,14 +8673,18 @@
     var status = h('p', { class: 'gd-status', id: 'gd-status', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
     inner.appendChild(status);
     box.appendChild(inner);
-    GD = { board: board, tools: tools, status: status, scene: null, typedNote: typedNote, typedSig: null };
+    GD = { board: board, tools: tools, status: status, scene: null, typedNote: typedNote, typedSig: null, wide: wide, bw: 0 };
     gdDrawBoard();
     gdDrawTools();
   }
   function gdDrawBoard() {
     var G = state.grid;
     if (!GD || !G || !G.F) return;
-    var w = gdWidth(), sc = null, typed = gdTyped(G), sig = gdTypedSig(typed), plain;
+    // laid out for the board's own width; a square is never smaller than the config's minSquare, so on a phone the
+    // picture is wider than the board and the board slides sideways (proposal 2.3; the window is the same)
+    var bw = GD.board.clientWidth, w = bw ? Math.min(gdWidth(), picRoom(bw)) : gdWidth(), sc = null;
+    var first = !GD.board.firstChild, keep = GD.board.scrollLeft;
+    var typed = gdTyped(G), sig = gdTypedSig(typed), plain;
     // whether the window's words are said with numbers is decided on the grid without the typed points, so what the
     // student types (the answer or not) can never change those words: the leak guard reads the typed points taken out
     try {
@@ -8687,6 +8693,7 @@
       if (typed && !gdSafe(sc, G.P)) { typed = null; sc = V.gridScene(G.F, G.view, { width: w, plain: plain }); }
     } catch (e) { sc = null; }
     GD.scene = sc && sc.ok ? sc : null;
+    GD.bw = bw;
     clear(GD.board);
     var svg = GD.scene ? V.draw(GD.scene, document, t) : null;
     if (svg) GD.board.appendChild(svg);
@@ -8696,6 +8703,30 @@
       GD.typedNote.hidden = !shows;
       GD.typedNote.textContent = shows ? t(G.F.dim === 1 ? 'gd-typed-note-line' : 'gd-typed-note', { n: typed.line }) + (typed.off ? ' ' + t('gd-typed-off') : '') : '';
     }
+    GD.board.scrollLeft = keep;
+    gdShowCursor(first);
+  }
+  // A grid wider than its board: the one line that says it slides sideways, and the cursor kept in sight (in the middle
+  // the first time, so the origin shows; then at least a square from the edge after each move). Only the view slides.
+  function gdShowCursor(center) {
+    var board = GD.board, sc = GD.scene, svg = board.querySelector('svg'), c = state.grid && state.grid.view && state.grid.view.cursor;
+    var bw = board.clientWidth, sw = svg ? svg.getBoundingClientRect().width : 0, wide = !!(sc && sc.plot && c && bw && sw > bw + 1);
+    if (GD.wide) GD.wide.hidden = !wide;
+    if (!wide) return;
+    var pl = sc.plot, k = sw / sc.width, span = pl.xmax - pl.xmin || 1, px = (pl.x0 + (c.x - pl.xmin) / span * pl.w) * k;
+    var pad = Math.min(bw / 3, 40 * k);
+    if (center) board.scrollLeft = px - bw / 2;
+    else if (px - pad < board.scrollLeft) board.scrollLeft = px - pad;
+    else if (px + pad > board.scrollLeft + bw) board.scrollLeft = px + pad - bw;
+  }
+  // a phone turned: the board is laid out again for its new width (the picture only; focus and words stay)
+  var gdResizeTimer = null;
+  function gdOnResize() {
+    if (gdResizeTimer) clearTimeout(gdResizeTimer);
+    gdResizeTimer = setTimeout(function () {
+      gdResizeTimer = null;
+      if (GD && GD.board && document.body.contains(GD.board) && GD.board.clientWidth !== GD.bw) gdDrawBoard();
+    }, RESIZE_WAIT_MS);
   }
   // The points the student typed (review December 2026, 2.2): the last line of the sheet the student wrote (not a line
   // done for them, a copy not changed yet or the sample work), read by StepCheckVisuals.gridTyped, which reads only
@@ -10577,6 +10608,7 @@
     if (CK) state.clicked = CK.init();
     window.addEventListener('resize', pathOnResize);
     window.addEventListener('resize', pmOnResize);
+    window.addEventListener('resize', gdOnResize);
     // Leaving the page ends the problem: count it as unfinished (it moves to finished if the student comes back and finishes).
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') reportAttempt('unfinished', true); });
     window.addEventListener('pagehide', function () { reportAttempt('unfinished', true); });

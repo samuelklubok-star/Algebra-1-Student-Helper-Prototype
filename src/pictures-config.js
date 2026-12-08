@@ -299,7 +299,11 @@
     // the first that fits. Every grid takes half squares (Shift with an arrow moves half a square; a tap within halfTap
     // squares of a half lands on the half), so a half in the answer changes nothing the student sees or hears.
     // A square is at least minCell px tall, the grid at most maxHeight px tall (taller: the squares get shorter). A tick
-    // label at most every labelGapX / labelGapY px. maxPoints: the most points the student places at once (line and
+    // label at most every labelGapX / labelGapY px. The student's own grid and number line (not a given picture): a square,
+    // or the room between two marks, is at least minSquare px each way (proposal 2.3 of docs/review-2026-12-feel.md: about
+    // the size of a fingertip), so on a phone the grid is wider than the screen and the page lets the student slide it
+    // sideways; the window stays the same, only the pixels change. Its two axes then count by the same number of squares
+    // when a square is the same number across and up. maxPoints: the most points the student places at once (line and
     // ineq keep the last two, numline one). typedMax: the most points typed on a line that the grid draws as the
     // student's own (review December 2026, 2.2). samples: points per curve of a given graph. given: the picture of a read,
     // compare or choose problem (maxCells squares at most each way; optionWidth for each graph to choose from).
@@ -307,7 +311,7 @@
       tools: { plot: 'points', move: 'points', cross: 'points', line: 'line', numline: 'numline', ineq: 'ineq', curve: 'curve' },
       steps: [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000],
       maxCells: 30, maxCellsExact: 60, minHalf: 10, slack: 3, round: 5, around: 4, crossReach: 20, halfTap: 0.2,
-      minCell: 9, maxHeight: 460, labelGapX: 26, labelGapY: 18,
+      minCell: 9, minSquare: 24, maxHeight: 460, labelGapX: 26, labelGapY: 18,
       maxPoints: 8, samples: 200, typedMax: 12,
       numline: { height: 78 },
       given: { maxCells: 20, optionWidth: 230 }
