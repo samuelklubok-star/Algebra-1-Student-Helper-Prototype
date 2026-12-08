@@ -9,8 +9,6 @@
     - paragraph: "Quick check for this region: about 3 minutes."
     - button "Check this region"
     - button "Not now"
-    - strong: "Mission at the top:"
-    - text: Finish 15 more skills to unlock the launch.
     - button "Solve a linear equation with fraction or decimal coefficients. Locked.": Solve a linear equation with fraction or decimal coefficients Locked
     - list "Needs from other regions":
       - listitem: "Needs: Multiply and divide fractions · Ground work (grades 6–8)"

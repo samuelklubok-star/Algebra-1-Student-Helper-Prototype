@@ -15413,6 +15413,7 @@ StepCheckBoot.add("strings.js", (function () {
     'tx-regions': 'Regions', 'tx-back-map': 'World map', 'tx-prev': 'Before: {name}', 'tx-next': 'Next: {name}',
     'tx-climb': '{n} skills, climbing from the bottom up.', 'tx-climb-one': '{n} skill, climbing from the bottom up.',
     'tx-climb-help': '“Needs” under a skill names what it needs from another region. Arrow keys move between skills.',
+    'tx-climb-help-touch': 'Tap a skill to open it. “Needs” under a skill names what it needs from another region.',
     'tx-soon-hidden': 'Coming soon hidden: {n}.',
     'tx-close': 'Close', 'tx-close-aria': 'Close (Escape)',
     'tx-goal-set': 'Set as goal', 'tx-goal-clear': 'Goal set: clear it', 'tx-goal-said': 'Goal set. Its route is lit and listed below.', 'tx-goal-cleared': 'Goal cleared.',
@@ -16815,6 +16816,7 @@ StepCheckBoot.add("strings.js", (function () {
     'tx-regions': 'Regiones', 'tx-back-map': 'Mapa del mundo', 'tx-prev': 'Antes: {name}', 'tx-next': 'Siguiente: {name}',
     'tx-climb': '{n} habilidades, subiendo desde abajo.', 'tx-climb-one': '{n} habilidad, subiendo desde abajo.',
     'tx-climb-help': '“Necesita” bajo una habilidad nombra lo que necesita de otra región. Las flechas te mueven entre habilidades.',
+    'tx-climb-help-touch': 'Toca una habilidad para abrirla. “Necesita” bajo una habilidad nombra lo que necesita de otra región.',
     'tx-soon-hidden': 'Ocultas porque llegan pronto: {n}.',
     'tx-close': 'Cerrar', 'tx-close-aria': 'Cerrar (Escape)',
     'tx-goal-set': 'Elegir como meta', 'tx-goal-clear': 'Meta elegida: quitarla', 'tx-goal-said': 'Meta elegida. Su camino está iluminado y en la lista de abajo.', 'tx-goal-cleared': 'Meta quitada.',
@@ -18436,6 +18438,7 @@ StepCheckBoot.add("tree-config.js", (function () {
         stops: ['pad', 'orbit', 'moon', 'mars', 'asteroids', 'jupiter', 'saturn'],
         costs: { skill: 3, quest: 2, launch: 4 }
       },
+      missionNear: 3,
       bosses: [
         { branch: 'foundations', problem: 'Simplify 4(2x − 3) − 2(x − 5)', problems: ['Simplify 4(2x − 3) − 2(x − 5)', 'Evaluate 3x² − 2(x − 4) for x = −2'] },
         { branch: 'expressions', problem: 'Simplify (2x + 3)(x − 4) − (x² − 5x + 2)', problems: ['Simplify (2x + 3)(x − 4) − (x² − 5x + 2)', 'Factor 3x³ − 12x'] },
@@ -20671,6 +20674,9 @@ StepCheckBoot.add("tree-explorer.js", (function () {
       if (student) { var S0 = students(); return !st.showSoon && !!S0 && S0.status[id] === 'soon'; }
       return st.student && !st.showSoon && !M.skills[id].canFinish;
     }
+    function touchScreen() {
+      try { return !!(win.matchMedia && win.matchMedia('(hover: none) and (pointer: coarse)').matches); } catch (e) { return false; }
+    }
     function markers() { return (student && opts.markers ? opts.markers() : null) || { quest: [], missions: {} }; }
     function rocketIcon() {
       return s('svg', { 'class': 'te-rocket', viewBox: '0 0 24 24', width: 18, height: 18, 'aria-hidden': 'true', focusable: 'false' }, [
@@ -21015,7 +21021,7 @@ StepCheckBoot.add("tree-explorer.js", (function () {
       var hidden = R.skills.filter(hiddenSoon).length;
       sec.appendChild(h('div', { 'class': 'te-view__head' }, [
         h(student ? 'h3' : 'h2', { id: 'te-branch-title', 'class': 'step-title te-branch__title' }, [icon(u), regionName(u)]),
-        student ? h('p', { 'class': 'te-note', text: W(R.skills.length === 1 ? 'tx-climb-one' : 'tx-climb', { n: R.skills.length - hidden }) + ' ' + W('tx-climb-help') + (hidden ? ' ' + W('tx-soon-hidden', { n: hidden }) : '') }) :
+        student ? h('p', { 'class': 'te-note', 'data-help': touchScreen() ? 'touch' : 'keys', text: W(R.skills.length === 1 ? 'tx-climb-one' : 'tx-climb', { n: R.skills.length - hidden }) + ' ' + W(touchScreen() ? 'tx-climb-help-touch' : 'tx-climb-help') + (hidden ? ' ' + W('tx-soon-hidden', { n: hidden }) : '') }) :
         h('p', { 'class': 'te-note', text: plural(R.skills.length, 'skill') + ' in ' + plural(R.rows.length, 'row') + ', climbing from the bottom up. Lines join skills in this branch; a chip names a skill it needs from another branch (tap it to go there). Arrow keys move between skills.' + (hidden ? ' ' + plural(hidden, 'coming-soon skill') + ' hidden.' : '') })
       ]));
       var rnote = student && opts.regionNote ? opts.regionNote(u) : null;
@@ -21026,6 +21032,7 @@ StepCheckBoot.add("tree-explorer.js", (function () {
       climb.appendChild(lines);
       var rows = h('div', { 'class': 'te-rows' });
       var ms = student ? (markers().missions || {})[u] : null;
+      if (ms && ms.near === false) ms = null;
       if (ms) {
         rows.appendChild(h('div', { 'class': 'te-boss te-mission te-mission--' + ms.status, 'data-mission': ms.status }, [lineIcon('rocket', '♛', 'te-boss__crown'),
           h('span', { 'class': 'te-boss__words' }, [h('strong', { text: W('tx-mission-top') }), ' ' + ms.words]),
@@ -21437,9 +21444,19 @@ StepCheckBoot.add("tree-explorer.js", (function () {
         if (r.problem && focusKey('problem-' + r.problem)) return;
         if (r.standard && focusKey('stdbtn-' + r.standard)) return;
         if (t) t.focus({ preventScroll: true });
-      } else if (r.view === 'branch') { (student && st.skill && M.skills[st.skill].unit === r.unit && focusKey('skill-' + st.skill)) || focusKey('skill-' + (M.regions[r.unit].rows[0] || [])[0]) || els.view.focus(); }
+      } else if (r.view === 'branch') { (student && st.skill && M.skills[st.skill].unit === r.unit && focusKey('skill-' + st.skill)) || (student && focusHere(r.unit)) || focusKey('skill-' + (M.regions[r.unit].rows[0] || [])[0]) || els.view.focus(); }
       else if (st.unit === null && st.lastUnit) focusKey('card-' + st.lastUnit) || focusKey('lcard-' + st.lastUnit) || els.view.focus();
       st.lastUnit = r.view === 'branch' ? r.unit : st.lastUnit;
+    }
+    function focusHere(u) {
+      var S = students(), id = S && S.here;
+      if (!id || !M.skills[id] || M.skills[id].unit !== u) return false;
+      var b = els.view.querySelector('.te-climb .te-skill[data-id="' + id + '"]');
+      if (!b || b.offsetParent === null) return false;
+      rove(id);
+      b.focus({ preventScroll: true });
+      if (b.scrollIntoView) b.scrollIntoView({ block: 'center' });
+      return true;
     }
     doc.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || !st.panel) return;
@@ -41549,7 +41566,8 @@ StepCheckBoot.add("app.js", (function () {
       var state = b.status === 'launched' ? t('mission-launched') : b.status === 'ready' ? t('mission-ready') : t('tree-st-locked');
       missions[b.branch] = { status: b.status, short: t('tx-mission-card', { state: state }),
         words: b.status === 'launched' ? t('mission-launched') : b.status === 'ready' ? t('mission-ready') : t(b.left.length === 1 ? 'mission-locked-one' : 'mission-locked', { n: b.left.length }),
-        go: b.status === 'ready' ? function () { practiceBoss(b); } : null };
+        go: b.status === 'ready' ? function () { practiceBoss(b); } : null,
+        near: b.status !== 'locked' || (b.need.length > 0 && b.left.length <= GM.config.missionNear) };
     });
     return { quest: quest, missions: missions };
   }
