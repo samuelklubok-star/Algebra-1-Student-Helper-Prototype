@@ -15395,7 +15395,7 @@ StepCheckBoot.add("strings.js", (function () {
     'vz-parabola': 'A sketch of {expr}.',
     'vz-opens-up': 'The curve opens up, like a cup.',
     'vz-opens-down': 'The curve opens down, like a hill.',
-    'vz-y-intercept': 'It crosses the y axis at {c}. The x axis has tick marks with no numbers.',
+    'vz-y-intercept': 'It crosses the y axis at {c}.',
     'vz-dots': 'A dot plot of {n} values.',
     'vz-dots-values': 'The values: {items}.',
     'vz-dot-each': 'Each dot is one value, stacked over its number.',
@@ -16695,7 +16695,7 @@ StepCheckBoot.add("strings.js", (function () {
     'vz-parabola': 'Un bosquejo de {expr}.',
     'vz-opens-up': 'La curva abre hacia arriba, como una taza.',
     'vz-opens-down': 'La curva abre hacia abajo, como una loma.',
-    'vz-y-intercept': 'Cruza el eje y en {c}. El eje x tiene marcas sin números.',
+    'vz-y-intercept': 'Cruza el eje y en {c}.',
     'vz-dots': 'Un diagrama de puntos de {n} valores.',
     'vz-dots-values': 'Los valores: {items}.',
     'vz-dot-each': 'Cada punto es un valor, apilado sobre su número.',
@@ -25877,7 +25877,7 @@ StepCheckBoot.add("visuals.js", (function () {
       pts.forEach(function (p) { txt.push({ key: 'vz-table-row', params: { x: p.xs, y: p.ys } }); });
       txt.push({ key: pts.length === 2 ? 'vz-graph-two' : 'vz-graph-points', params: { n: pts.length } });
     } else {
-      txt.push({ key: 'vz-table-blank', params: { xs: rows.map(function (r) { return r[0]; }).join(', ') } });
+      txt.push({ key: 'vz-table-blank', params: { x: colX, xs: rows.map(function (r) { return r[0]; }).join(', ') } });
       txt.push({ key: 'vz-graph-start', params: { b: rule.bLabel } });
       txt.push({ key: rule.m.n > 0 ? 'vz-graph-step-up' : rule.m.n < 0 ? 'vz-graph-step-down' : 'vz-graph-step-flat', params: { m: numText({ n: Math.abs(rule.m.n), d: rule.m.d }) } });
     }
@@ -25886,6 +25886,12 @@ StepCheckBoot.add("visuals.js", (function () {
     return { ok: true, model: 'tableGraph', width: W, height: Math.max(ty + rowH * (rows.length + 1), ty + gh) + PAD, shapes: shapes, text: txt, labels: labels, points: pts, rule: rule ? { m: rule.mLabel, b: rule.bLabel } : null };
   }
 
+  var ASKS_VERTEX = /\b(?:vertex|vertices|maximum|minimum|axis of symmetry)\b|v[eé]rtice|m[aá]xim[oa]|m[ií]nim[oa]|eje de simetr[ií]a/i;
+  function asksVertex(P) {
+    if (!P) return false;
+    if (P.kind === 'vertex-point' || P.kind === 'vertex-form' || P.verb === 'vertex' || P.verb === 'vertex-form' || P.extremeWord) return true;
+    return ASKS_VERTEX.test(String(P.raw || '') + ' ' + String(P.body || ''));
+  }
   function quadIn(lineText) {
     var s = String(lineText).replace(/\s*=\s*0\s*$/, ''), lead = stripLead(s), expr = lead ? lead.rule : s, T = S.terms(expr);
     if (!T.ok || T.sides.length !== 1 || T.sides[0].groups.length) return null;
@@ -25900,9 +25906,10 @@ StepCheckBoot.add("visuals.js", (function () {
   function parabola(vis, opts) {
     var cfg = configOf(opts), W = widthOf(opts, cfg), C = cfg.visuals.parabola;
     if (W < cfg.minWidth) return refuse('parabola', 'too-narrow');
+    if (asksVertex(vis.problem) || asksVertex(opts.asks) || asksVertex(opts.problem)) return refuse('parabola', 'asks-vertex');
     var Q = quadIn(vis.line);
     if (!Q) return refuse('parabola', 'shape');
-    var xv = -Q.b / (2 * Q.a), span = Math.max(C.span, Math.abs(xv) + 1.5), xr = [Math.floor(Math.min(xv - span, -1)), Math.ceil(Math.max(xv + span, 1))];
+    var xv = -Q.b / (2 * Q.a), reach = Math.ceil(Math.abs(xv) + C.span), xr = [-reach, reach];
     var pts = [], ys = [], n = C.samples;
     for (var i = 0; i <= n; i++) { var x = xr[0] + (xr[1] - xr[0]) * i / n, y = Q.a * x * x + Q.b * x + Q.c; pts.push([x, y]); ys.push(y); }
     var yv = Q.a * xv * xv + Q.b * xv + Q.c, lo = Math.min(yv, 0, Q.c), hi = Math.max(yv, 0, Q.c), room = Math.max(4, (hi - lo) * 1.6);
@@ -25911,7 +25918,6 @@ StepCheckBoot.add("visuals.js", (function () {
     shapes.push(rect(gx, gy, gw, gh, 'vz-grid'));
     shapes.push(line(gx, g.Y(0), gx + gw, g.Y(0), 'vz-axis'));
     if (0 >= xr[0] && 0 <= xr[1]) shapes.push(line(g.X(0), gy, g.X(0), gy + gh, 'vz-axis'));
-    for (var xt = xr[0]; xt <= xr[1]; xt++) shapes.push(line(g.X(xt), g.Y(0) - 3, g.X(xt), g.Y(0) + 3, 'vz-tick'));
     var curve = pts.filter(function (p) { return p[1] >= yr[0] - 0.5 && p[1] <= yr[1] + 0.5; }).map(function (p) { return [g.X(p[0]), g.Y(p[1])]; });
     shapes.push(pathOf(curve, 'vz-curve'));
     shapes.push(circle(g.X(0), g.Y(Q.c), 4.5, 'vz-point vz-point--intercept'));
@@ -32834,8 +32840,14 @@ StepCheckBoot.add("app.js", (function () {
     var drawn = null;
     try {
       if (V && typeof V.draw === 'function' && V.models && V.models.indexOf(vis.model) >= 0) {
-        var sc3 = V.scene({ model: vis.model, mode: vis.mode, line: vis.line, focus: vis.focus, problem: state.result && state.result.ok ? state.result.problem : null }, { width: pmWidth(box) });
-        if (!sc3.ok && vis.fallback && V.models.indexOf(vis.fallback) >= 0) sc3 = V.scene({ model: vis.fallback, line: vis.line, focus: vis.focus, problem: state.result && state.result.ok ? state.result.problem : null }, { width: pmWidth(box) });
+        var asks = null;
+        try {
+          if (state.result && state.result.ok) asks = state.result.problem;
+          else { var askText = problemText(); asks = S.analyzeProblem(askText); if (!asks || !asks.ok) asks = { ok: false, raw: askText }; }
+        } catch (e) { asks = null; }
+        var vopts = { width: pmWidth(box), asks: asks };
+        var sc3 = V.scene({ model: vis.model, mode: vis.mode, line: vis.line, focus: vis.focus, problem: state.result && state.result.ok ? state.result.problem : null }, vopts);
+        if (!sc3.ok && vis.fallback && V.models.indexOf(vis.fallback) >= 0) sc3 = V.scene({ model: vis.fallback, line: vis.line, focus: vis.focus, problem: state.result && state.result.ok ? state.result.problem : null }, vopts);
         drawn = sc3.ok && vzSafe(sc3, state.result && state.result.ok ? state.result.problem : null) ? V.draw(sc3, document, t) : null;
       }
       else if (P && (vis.model === 'tiles' || vis.model === 'termGroups' || vis.model === 'numberLine')) {
