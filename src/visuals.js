@@ -71,7 +71,10 @@
     'vz-tables', 'vz-tables-one', 'vz-tables-blank', 'vz-chain', 'vz-chain-step', 'vz-chain-count', 'vz-chain-more', 'vz-chain-end',
     'vz-slope', 'vz-slope-legs', 'vz-slope-slant', 'vz-square', 'vz-square-take', 'vz-square-sides', 'vz-square-corner',
     'vz-strips', 'vz-strip', 'vz-bar', 'vz-bar-whole', 'vz-bar-part', 'vz-cards',
-    'vz-cap-twoTables', 'vz-cap-timesChain', 'vz-cap-slopeTriangle', 'vz-cap-squareTiles', 'vz-cap-fractionStrips', 'vz-cap-percentBar', 'vz-cap-numberCards'
+    'vz-cap-twoTables', 'vz-cap-timesChain', 'vz-cap-slopeTriangle', 'vz-cap-squareTiles', 'vz-cap-fractionStrips', 'vz-cap-percentBar', 'vz-cap-numberCards',
+    // "See what you found" (feel review, proposal 3.2)
+    'vz-found-balance', 'vz-found-cross', 'vz-found-cross-at', 'vz-found-roots', 'vz-found-roots-one', 'vz-found-roots-two',
+    'vz-found-median', 'vz-found-median-lab', 'vz-cap-found-balance', 'vz-cap-found-cross', 'vz-cap-found-roots', 'vz-cap-found-median'
   ].concat(GRID_TEXT_KEYS);
   var WHY = { 'too-many': 'vz-why-too-many', 'too-narrow': 'vz-why-narrow', 'not-linear': 'vz-why-not-linear', 'negative-copies': 'vz-why-negative-copies', 'fraction': 'vz-why-fraction' };
   var FONT = 15, PAD = 8;
@@ -99,7 +102,8 @@
       dataPlot: { maxValues: 40, maxTicks: 25 },
       contrast: { autoShowPerVisit: 2, positiveOnly: true, minFrame: 230, gap: 16, examples: {} },
       plotExample: { maxPoints: 3, maxCoord: 9, minSpan: 4, cell: 44, maxHeight: 280 },
-      twoTables: { rows: 3 }, timesChain: { maxSteps: 4, steps: 3 }, fractionStrips: { maxParts: 12 }, percentBar: { maxTimes: 3 }, numberCards: { maxCards: 12 }
+      twoTables: { rows: 3 }, timesChain: { maxSteps: 4, steps: 3 }, fractionStrips: { maxParts: 12 }, percentBar: { maxTimes: 3 }, numberCards: { maxCards: 12 },
+      found: { on: true, kinds: ['balance', 'cross', 'roots', 'median'], span: 8, maxSquares: 24, maxHeight: 240 }
     },
     grid: {
       tools: { plot: 'points', move: 'points', cross: 'points', line: 'line', numline: 'numline', ineq: 'ineq', curve: 'curve' },
@@ -752,6 +756,11 @@
       var key = whole ? String(x) : String(r2(x)), i = seen[key] = (seen[key] || 0) + 1;
       shapes.push(circle(X(x), axisY - 8 - (i - 1) * dotStep, r, 'vz-dot', { value: fmt(x) }));
     });
+    // "See what you found" (found(), below): a line at the median the student found, drawn only after the work is finished
+    if (typeof vis.mark === 'number' && isFinite(vis.mark) && vis.mark >= lo && vis.mark <= hi) {
+      shapes.push(line(X(vis.mark), PAD, X(vis.mark), axisY, 'vz-found-mark'));
+      shapes.push(text(X(vis.mark) + (X(vis.mark) > W / 2 ? -4 : 4), PAD + 4, fmt(vis.mark), 'vz-point__label', { key: 'vz-found-median-lab', anchor: X(vis.mark) > W / 2 ? 'end' : 'start' }));
+    }
     var list = vals.map(fmt).join(', ');
     return { ok: true, model: 'dataPlot', width: W, height: H, shapes: shapes, text: [{ key: 'vz-dots', params: { n: vals.length } }, { key: 'vz-dots-values', params: { items: list } }, { key: 'vz-dot-each' }], labels: ticks.map(fmt), values: vals.slice() };
   }
@@ -863,6 +872,132 @@
     else sc = boxScene(D, W, C);
     if (sc && sc.ok) { sc.plot = D.plot; if (waits) sc.later = D.plot; sc.caption = 'vz-cap-' + (waits || D.plot === 'dot' ? 'dot' : D.plot); }
     return sc;
+  }
+
+  // ------------------------------------------------------------------ "See what you found" (feel review, proposal 3.2)
+  // found(P, opts): ONE picture of the answer in its home, for a problem the math engine has found finished
+  // (opts.done must be true, or it refuses: before that it would show the answer). opts.line is the student's finished
+  // line as written. The answer drawn is the engine's own (P.set, P.sys.point, P.data.stats), which a finished check
+  // says the student wrote. Kinds, in the order of visuals.found.kinds in the config:
+  //   balance  a one-letter equation with one solution: the level scale with the letter alone on one pan and the
+  //            number on the other (the student's finished line itself when it is written that way)
+  //   cross    a system of two lines with one point: both lines on a grid, crossing at the point found
+  //   roots    a quadratic equation with one or two real solutions: the curve of (left side) − (right side), with a
+  //            dot at each solution on the x axis
+  //   median   a data problem asking for the median, with no plot of its own: the dot plot with a line at the median
+  // Anything else (a story's hidden equation drawn as lines or a curve, an inequality, a value with more than two
+  // decimal places, a plot the problem already names) is refused, and the page shows nothing.
+  // Plain data like every scene here; caption: its vz-cap-found- key.
+  function exact2(v) { return typeof v === 'number' && isFinite(v) && Math.abs(r2(v) - v) < 1e-9; }
+  function engNum(v) { return String(r2(v)); }
+  function foundBalance(P, opts) {
+    var set = P.set, v = P.variable;
+    if (P.kind !== 'statement' || P.topic !== 'linear' || !set || set.all || set.none || set.allBut || (set.intervals || []).length) return null;
+    if ((set.values || []).length !== 1 || !exact2(set.values[0]) || !v || v.length !== 1) return null;
+    var tries = [], own = String(opts.line || ''), T = null;
+    try { T = own ? S.terms(own) : null; } catch (e) { T = null; }
+    // the student's own finished line, when it is the letter alone on one side and one number on the other
+    if (T && T.ok && T.sides.length === 2 && T.ops[0] === '=' && T.sides.every(function (sd) { return sd.terms.length === 1 && !sd.groups.length; }) &&
+      T.sides.filter(function (sd) { var tm = sd.terms[0]; return tm.variable === v && tm.power === 1 && tm.coef && tm.coef.n === 1 && tm.coef.d === 1; }).length === 1 &&
+      T.sides.filter(function (sd) { return sd.terms[0].power === 0; }).length === 1) tries.push(own);
+    tries.push(v + ' = ' + engNum(set.values[0]));
+    for (var i = 0; i < tries.length; i++) {
+      var sc = balance({ model: 'balance', line: tries[i] }, opts);
+      if (sc.ok && sc.tilt === 0) { sc.text.push({ key: 'vz-found-balance', params: { v: v, value: fmt(set.values[0]) } }); return sc; }
+    }
+    return null;
+  }
+  function foundCross(P, opts) {
+    var cfg = configOf(opts), W = widthOf(opts, cfg), C = cfg.visuals.found;
+    if (P.kind !== 'system' || !P.sys || P.sys.type !== 'one' || !P.rows || P.rows.length !== 2 || (P.variables || []).length !== 2) return null;
+    var pt = P.sys.point;
+    if (!pt || !exact2(pt[0]) || !exact2(pt[1])) return null;
+    if (!P.rows.every(function (rw) { return rw.length === 3 && rw.every(function (n) { return typeof n === 'number' && isFinite(n); }) && (rw[0] !== 0 || rw[1] !== 0); })) return null;
+    var xr = rangeAround([pt[0]], C.span), yr = rangeAround([pt[1]], C.span);
+    if ((xr[1] - xr[0]) > C.maxSquares || (yr[1] - yr[0]) > C.maxSquares) return null;
+    var gx = PAD + 18, gy = PAD, side = Math.min(W - gx - PAD, C.maxHeight), g = grid(gx, gy, side, side, xr, yr), shapes = [], box = { x: gx, y: gy, w: side, h: side };
+    axes(shapes, g, gx, gy, side, side, xr, yr);
+    P.rows.forEach(function (rw, i) {
+      var a = rw[0], b = rw[1], c = rw[2], x1, y1, x2, y2;
+      if (b !== 0) { x1 = xr[0] - 1; x2 = xr[1] + 1; y1 = (c - a * x1) / b; y2 = (c - a * x2) / b; } else { x1 = x2 = c / a; y1 = yr[0] - 1; y2 = yr[1] + 1; }
+      shapes.push({ type: 'clipLine', x1: g.X(x1), y1: g.Y(y1), x2: g.X(x2), y2: g.Y(y2), box: box, cls: i ? 'vz-line vz-line--b' : 'vz-line' });
+    });
+    var ptLabel = '(' + fmt(pt[0]) + ', ' + fmt(pt[1]) + ')', right = g.X(pt[0]) > gx + side / 2;
+    shapes.push(circle(g.X(pt[0]), g.Y(pt[1]), 5, 'vz-point', { value: ptLabel }));
+    shapes.push(text(g.X(pt[0]) + (right ? -8 : 8), g.Y(pt[1]) - 12, ptLabel, 'vz-point__label', { anchor: right ? 'end' : 'start' }));
+    shapes.push(text(gx + side - 4, g.Y(0) - 8, P.variables[0], 'vz-axis__name', { anchor: 'end' }));
+    shapes.push(text(g.X(0) - 10, gy + 10, P.variables[1], 'vz-axis__name'));
+    return { ok: true, model: 'found', width: W, height: gy + side + PAD, shapes: shapes,
+      text: [{ key: 'vz-found-cross' }, { key: 'vz-found-cross-at', params: { pt: ptLabel } }], labels: [ptLabel, P.variables[0], P.variables[1]], point: ptLabel };
+  }
+  // f(x) = left side − right side of a one-letter quadratic equation, from the engine's own reading (its compiled sides)
+  function quadOf(P) {
+    var part = P.stmt && P.stmt.parts && P.stmt.parts.length === 1 ? P.stmt.parts[0] : null, v = P.variable;
+    if (!part || !part.sides || part.sides.length !== 2 || !v || !part.sides[0].compiled || !part.sides[1].compiled) return null;
+    var f = function (x) { var sc = {}; sc[v] = x; return Number(part.sides[0].compiled.evaluate(sc)) - Number(part.sides[1].compiled.evaluate(sc)); };
+    try {
+      var c = f(0), a = (f(1) + f(-1)) / 2 - c, b = (f(1) - f(-1)) / 2;
+      if (!isFinite(a) || !isFinite(b) || !isFinite(c) || Math.abs(a) < 1e-12) return null;
+      // a quadratic exactly: two more points on the same curve
+      for (var x = 2; x <= 3; x++) if (Math.abs(f(x) - (a * x * x + b * x + c)) > 1e-7 * (1 + Math.abs(f(x)))) return null;
+      return { a: a, b: b, c: c };
+    } catch (e) { return null; }
+  }
+  function foundRoots(P, opts) {
+    var cfg = configOf(opts), W = widthOf(opts, cfg), C = cfg.visuals.found, set = P.set;
+    if (P.kind !== 'statement' || P.topic !== 'quadratic' || !set || set.all || set.none || set.allBut || (set.intervals || []).length) return null;
+    var xs = (set.values || []).slice().sort(function (p, q) { return p - q; });
+    if (xs.length < 1 || xs.length > 2 || !xs.every(exact2)) return null;
+    var Q = quadOf(P);
+    if (!Q || !xs.every(function (x) { return Math.abs(Q.a * x * x + Q.b * x + Q.c) < 1e-7 * (1 + Math.abs(Q.c) + Math.abs(Q.b * x) + Math.abs(Q.a * x * x)); })) return null;
+    var xv = -Q.b / (2 * Q.a), yv = Q.a * xv * xv + Q.b * xv + Q.c;
+    var xr = rangeAround(xs.concat([xv - 2, xv + 2]), C.span);
+    if (xr[1] - xr[0] > C.maxSquares) return null;
+    var lo = Math.min(yv, 0), hi = Math.max(yv, 0), room = Math.max(4, (hi - lo) * 1.6);
+    var yr = Q.a > 0 ? [Math.floor(lo - 1), Math.ceil(lo + room)] : [Math.floor(hi - room), Math.ceil(hi + 1)];
+    var gx = PAD + 18, gy = PAD, gw = W - gx - PAD, gh = Math.min(C.maxHeight, Math.max(120, gw * 0.7)), g = grid(gx, gy, gw, gh, xr, yr), shapes = [];
+    shapes.push(rect(gx, gy, gw, gh, 'vz-grid'));
+    shapes.push(line(gx, g.Y(0), gx + gw, g.Y(0), 'vz-axis'));
+    if (0 >= xr[0] && 0 <= xr[1]) shapes.push(line(g.X(0), gy, g.X(0), gy + gh, 'vz-axis'));
+    var pts = [], n = cfg.visuals.parabola.samples * 2;
+    for (var i = 0; i <= n; i++) { var x = xr[0] + (xr[1] - xr[0]) * i / n; pts.push([x, Q.a * x * x + Q.b * x + Q.c]); }
+    var curve = pts.filter(function (p) { return p[1] >= yr[0] - 0.5 && p[1] <= yr[1] + 0.5; }).map(function (p) { return [g.X(p[0]), g.Y(p[1])]; });
+    shapes.push(pathOf(curve, 'vz-curve'));
+    var labels = [];
+    xs.forEach(function (x, k) {
+      shapes.push(circle(g.X(x), g.Y(0), 5, 'vz-point', { value: fmt(x) }));
+      // the labels go under the axis where the curve opens up, over it where it opens down
+      shapes.push(text(g.X(x) + (xs.length === 2 ? (k ? 6 : -6) : 0), g.Y(0) + (Q.a > 0 ? 16 : -14), fmt(x), 'vz-point__label', { anchor: xs.length === 2 ? (k ? 'start' : 'end') : null }));
+      labels.push(fmt(x));
+    });
+    shapes.push(text(gx + gw - 4, g.Y(0) + (Q.a > 0 ? -8 : 10), P.variable, 'vz-axis__name', { anchor: 'end' }));
+    return { ok: true, model: 'found', width: W, height: gy + gh + PAD, shapes: shapes,
+      text: [{ key: 'vz-found-roots', params: { v: P.variable } }, { key: xs.length === 2 ? 'vz-found-roots-two' : 'vz-found-roots-one', params: { a: labels[0], b: labels[1] || '' } }],
+      labels: labels.concat([P.variable]), roots: labels };
+  }
+  function foundMedian(P, opts) {
+    var D = P.data;
+    if (P.kind !== 'data' || !D || D.plot || D.pairs || !D.values || (D.asks || []).indexOf('median') < 0 || !D.stats || !exact2(D.stats.median)) return null;
+    var sc = dataPlot({ model: 'dataPlot', line: D.values.map(engNum).join(', '), mark: D.stats.median }, opts);
+    if (!sc.ok) return null;
+    sc.text.push({ key: 'vz-found-median', params: { m: fmt(D.stats.median) } });
+    sc.labels.push(fmt(D.stats.median));
+    return sc;
+  }
+  var FOUND = { balance: foundBalance, cross: foundCross, roots: foundRoots, median: foundMedian };
+  function found(P, opts) {
+    opts = opts || {};
+    var cfg = configOf(opts), C = cfg.visuals.found, W = widthOf(opts, cfg);
+    if (!C || C.on === false || !opts.done || !P || !P.ok) return refuse('found', 'shape');   // never before the engine finds the work finished
+    if (W < cfg.minWidth) return refuse('found', 'too-narrow');
+    // a story's hidden equation is never drawn as lines or a curve (its setup is the student's own line 1)
+    var kinds = (C.kinds || []).filter(function (k) { return FOUND[k] && !(opts.story && (k === 'cross' || k === 'roots')); });
+    for (var i = 0; i < kinds.length; i++) {
+      var sc = null;
+      try { sc = FOUND[kinds[i]](P, opts); } catch (e) { sc = null; }
+      if (sc && sc.ok) { sc.found = kinds[i]; sc.model = 'found'; sc.caption = 'vz-cap-found-' + kinds[i]; return sc; }
+    }
+    return refuse('found', 'shape');
   }
 
   // ------------------------------------------------------------------ the grid on the page (extension 6, Part 4)
@@ -2009,6 +2144,7 @@
     dataScene: dataScene,   // Part 4, item 13: the plot a data problem names
     exampleModels: exampleModels,   // feel review 2.4: a worked example's own picture
     plotExample: plotExample,
+    found: found,   // "See what you found": one picture of the answer, after the engine finds the work finished
 
     config: function (opts) { return configOf(opts); },
     // the grid on the page (extension 6, Part 4)

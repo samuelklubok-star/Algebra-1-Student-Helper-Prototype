@@ -304,3 +304,9 @@
   .gd-board:focus { outline-color: Highlight; }
   .gd-toggle[aria-pressed="true"] { border-color: Highlight; }
 }
+/* "See what you found" (feel review, proposal 3.2): the second line of a system dashed, the median's mark */
+.vz-line--b { stroke: var(--tile-x2-edge); stroke-dasharray: 7 4; }
+.vz-found-mark { stroke: var(--pen); stroke-width: 2.5; stroke-dasharray: 5 3; }
+@media (forced-colors: active) {
+  .vz-line--b, .vz-found-mark { stroke: CanvasText; }
+}

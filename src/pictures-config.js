@@ -287,7 +287,14 @@
       // narrowest frame drawn next to another (narrower, the frames stack); gap between frames. examples: the problem
       // each skill's node panel draws in both modes (same pan and both pans).
       contrast: { autoShowPerVisit: 2, positiveOnly: true, minFrame: 230, gap: 16,
-        examples: { 'lin-combine-first': 'Solve 3x + 5x + 4 = 20', 'lin-vars-both-sides': 'Solve 4x + 10 = 2x + 16' } }
+        examples: { 'lin-combine-first': 'Solve 3x + 5x + 4 = 20', 'lin-vars-both-sides': 'Solve 4x + 10 = 2x + 16' } },
+      // feel review (December 2026), proposal 3.2: "See what you found", ONE picture of the answer in its home after the
+      // math engine finds the work finished (src/visuals.js found(), drawn by src/app.js foundFigure in the sparkle's
+      // place). on: false brings back the sparkle alone. kinds: which pictures, tried in this order (balance: the level
+      // scale with the letter alone; cross: two lines crossing at the point found; roots: the curve meeting the x axis at
+      // each solution; median: the dot plot with a line at the median). span: the smallest grid span around the point or
+      // the roots; maxSquares: the widest grid drawn (wider: no picture); maxHeight: the tallest grid, in pixels.
+      found: { on: true, kinds: ['balance', 'cross', 'roots', 'median'], span: 8, maxSquares: 24, maxHeight: 240 }
     },
 
     // Part 4, item 15b (extension 6): the grid on the page under the sheet for a graph problem (src/visuals.js gridFrame,

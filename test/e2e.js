@@ -11785,13 +11785,15 @@ async function lookCelebrateChecks(browser) {
   const solve = async (page, id) => { await open(page, id); await typeLines(page, sol(id)); };
   const cele = (page) => page.evaluate(() => {
     const c = document.querySelector('#feedback-body .verdict .cele'), b = c && c.querySelector('.cele__badge');
+    // feel review 3.2: "See what you found" takes the sparkle's place (badge and line sparkle) when a picture of the answer fits
+    const fig = document.querySelector('#feedback-body figure.found');
     const rows = Array.from(document.querySelectorAll('#lines .row')).filter((r) => r.classList.contains('is-cele') || r.classList.contains('is-cele-soft'));
     const anim = (els) => els.reduce((n, e) => n + e.getAnimations().length, 0);
     const near = Array.from(document.querySelectorAll('#feedback-body .cele, #feedback-body .cele *, #lines .row, #lines .row *, .tree-note__done, .tree-note__done *'));
-    return c ? { cls: c.className, kind: c.dataset.cele, words: c.querySelector('.cele__words').textContent, art: !!b.querySelector('svg.art--sparkle') && b.getAttribute('aria-hidden') === 'true',
+    return c ? { cls: c.className, kind: c.dataset.cele, words: c.querySelector('.cele__words').textContent, art: b ? !!b.querySelector('svg.art--sparkle') && b.getAttribute('aria-hidden') === 'true' && !fig : !!fig,
       inVerdict: !!c.closest('.verdict') && !!c.closest('[aria-live]'), rows: rows.map((r) => r.id + ':' + r.className.replace(/\s+/g, ' ')), moving: c.classList.contains('is-moving'),
       anims: anim(near), sparkShown: Array.from(document.querySelectorAll('.cele-spark')).filter((e) => getComputedStyle(e).display !== 'none').length,
-      edge: getComputedStyle(b).borderTopStyle + ' ' + getComputedStyle(b).borderTopWidth + ' ' + getComputedStyle(b).borderTopColor } : null;
+      found: !!fig, edge: b ? getComputedStyle(b).borderTopStyle + ' ' + getComputedStyle(b).borderTopWidth + ' ' + getComputedStyle(b).borderTopColor : null } : null;
   });
   const btnState = (page) => page.evaluate(() => { const b = document.getElementById('sound-toggle'), r = b.getBoundingClientRect(); return { words: b.textContent.trim(), label: b.getAttribute('aria-label'), st: b.dataset.sound, dis: b.getAttribute('aria-disabled'), w: r.width, h: r.height, primary: b.classList.contains('btn--primary'), inHeader: !!b.closest('header.masthead'), icon: !!b.querySelector('svg[aria-hidden="true"]') }; });
 
@@ -11810,7 +11812,8 @@ async function lookCelebrateChecks(browser) {
     let c = await cele(page), q = await cues(page);
     ok('look-celebrate: a solve shows one kind line inside the verdict (the feedback box\'s live region), its sparkle aria-hidden, and the finished line\'s check-and-sparkle',
       !!c && c.inVerdict && c.art && c.kind === 'alone' && c.words === STR.en['cele-alone'] && c.rows.length === 1 && /row-2:.*is-cele\b/.test(c.rows[0]) && (await page.$$('#feedback-body .cele')).length === 1, JSON.stringify(c));
-    ok('look-celebrate: it moves (motion allowed): the badge and the line have running animations', !!c && c.moving && c.anims > 0 && c.sparkShown === 1, JSON.stringify(c));
+    // (feel review 3.2: a linear equation's finished work gets "See what you found" in the place of the passing sparkle)
+    ok('look-celebrate: it moves (motion allowed): the badge and the line have running animations', !!c && c.moving && c.anims > 0 && (c.sparkShown === 1 || (c.found && c.sparkShown === 0)), JSON.stringify(c));
     ok('look-celebrate, sound: nothing plays and no audio context is made before the student\'s first real press', q.length === 0 && (await page.evaluate(() => window.__audio.made)) === 0, JSON.stringify(q));
     // the same work checked again with a real press: no second celebration, no sound
     await page.click('#btn-check');
@@ -11921,7 +11924,9 @@ async function lookCelebrateChecks(browser) {
     const c = await cele(page);
     ok('look-celebrate, ' + mode.name + ': the same words and a still badge: no animation on the line, the badge or the sheet, no passing sparkle',
       !!c && c.words === STR.en['cele-alone'] && c.anims === 0 && c.sparkShown === 0, JSON.stringify(c));
-    if (mode.forced) ok('look-celebrate, forced colors: the badge keeps a visible edge', !!c && /^solid 1px /.test(c.edge) && !/rgba\(0, 0, 0, 0\)/.test(c.edge), c && c.edge);
+    // the badge itself: a Simplify problem, which has no "See what you found" picture to take the sparkle's place (feel review 3.2)
+    const cb = mode.forced ? (await solve(page, 'expr-1'), await cele(page)) : null;
+    if (mode.forced) ok('look-celebrate, forced colors: the badge keeps a visible edge', !!cb && !cb.found && /^solid 1px /.test(cb.edge) && !/rgba\(0, 0, 0, 0\)/.test(cb.edge), cb && cb.edge);
     ok('look-celebrate, ' + mode.name + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -13233,6 +13238,107 @@ async function feel31Checks(browser) {
   }
 }
 
+// ---- "See what you found" (feel review, December 2026, proposal 3.2): one picture of the answer under the verdict of
+// finished work, in the sparkle's place, only after the math engine finds the work finished. E2E_ONLY=feel-3-2.
+async function feelFoundChecks(browser) {
+  const STR = require('../src/strings.js'), PDATA = require('../src/problems.js');
+  const sol = (id) => PDATA.problems.find((q) => q.id === id).solution;
+  const sent = []; const outside = (page) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  const open = async (page, id) => { const p = PDATA.problems.find((q) => q.id === id); await page.click('#tab-' + p.topic); await page.click('.problem-btn[data-id="' + id + '"]'); };
+  const fillLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (i > 0 && !(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } };
+  // Check by keyboard: focus the button and press Enter
+  const checkKey = async (page) => { await page.focus('#btn-check'); await page.keyboard.press('Enter'); };
+  const found = (page) => page.evaluate(() => {
+    const f = document.querySelector('#feedback-body figure.found');
+    if (!f) return null;
+    const svg = f.querySelector('svg'), r = f.getBoundingClientRect(), box = document.getElementById('feedback-body').getBoundingClientRect();
+    return { kind: f.dataset.found, title: (f.querySelector('.found__title') || {}).textContent, cap: (f.querySelector('figcaption') || {}).textContent,
+      role: svg && svg.getAttribute('role'), label: svg && svg.getAttribute('aria-label'), afterVerdict: !!(f.previousElementSibling && f.previousElementSibling.classList.contains('verdict')),
+      count: document.querySelectorAll('figure.found').length, fits: r.right <= box.right + 1 && r.left >= box.left - 1, w: r.width,
+      badge: !!document.querySelector('#feedback-body .cele__badge'), spark: document.querySelectorAll('.cele-spark').length,
+      cele: (document.querySelector('#feedback-body .cele__words') || {}).textContent || null };
+  });
+
+  // ---- A. English, a wide screen, keyboard only: nothing before the work is finished, then the level scale
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    outside(page);
+    await open(page, 'lin-8');
+    ok('feel-3-2: a new problem shows no "See what you found" picture', (await found(page)) === null);
+    await fillLines(page, [sol('lin-8')[0]]);
+    await checkKey(page);
+    ok('feel-3-2: work on the way (not finished yet) shows no picture of the answer', (await found(page)) === null && (await page.$$('#feedback-body svg[role="img"]')).length === 0);
+    await page.fill('#line-0', '5x = 51');
+    await checkKey(page);
+    ok('feel-3-2: a flagged line shows no picture of the answer', (await found(page)) === null);
+    await fillLines(page, sol('lin-8'));
+    await checkKey(page);
+    let f = await found(page);
+    ok('feel-3-2: finished work (Check by keyboard) shows ONE picture under the verdict: "' + STR.en['found-title'] + '", the level scale with x alone and 7, its caption',
+      !!f && f.count === 1 && f.kind === 'balance' && f.afterVerdict && f.title === STR.en['found-title'] && f.cap === STR.en['vz-cap-found-balance'] && f.role === 'img' && /level/.test(f.label) && /\bx\b/.test(f.label) && /7/.test(f.label), JSON.stringify(f));
+    ok('feel-3-2: the picture takes the sparkle\'s place: the kind line\'s words stay, with no sparkle beside them or on the finished line',
+      !!f && f.cele === STR.en['cele-alone'] && !f.badge && f.spark === 0, JSON.stringify(f));
+    ok('feel-3-2: focus stays on Check', (await page.evaluate(() => document.activeElement.id)) === 'btn-check');
+    // the work edited after the check: the old verdict is withdrawn, and so is the picture
+    await page.fill('#line-1', 'x = 7 ');
+    ok('feel-3-2: editing the finished work takes the picture away until the next Check', (await found(page)) === null);
+    await checkKey(page);
+    f = await found(page);
+    ok('feel-3-2: the same finished work checked again shows the picture again (no second celebration)', !!f && f.kind === 'balance' && f.cele === null, JSON.stringify(f));
+    // a system: two lines crossing at the point found
+    await open(page, 'sys-1');
+    await fillLines(page, sol('sys-1'));
+    await checkKey(page);
+    f = await found(page);
+    ok('feel-3-2: a system: two lines crossing at (2, 5), its words and caption', !!f && f.kind === 'cross' && /\(2, 5\)/.test(f.label) && f.cap === STR.en['vz-cap-found-cross'] && f.count === 1, JSON.stringify(f));
+    // a quadratic: the curve with a dot at each solution
+    await open(page, 'quad-1');
+    await fillLines(page, sol('quad-1'));
+    await checkKey(page);
+    f = await found(page);
+    ok('feel-3-2: a quadratic: the curve meeting the x axis at −5 and 2', !!f && f.kind === 'roots' && /−5/.test(f.label) && /\b2\b/.test(f.label) && f.cap === STR.en['vz-cap-found-roots'], JSON.stringify(f));
+    // a typed median problem ("My own problem"): the dot plot with a mark at the median
+    await page.click('#tab-custom');
+    await page.fill('#custom-problem', 'Find the median of 20, 2, 5, 16, 13.');
+    await useTyped(page);
+    await page.waitForSelector('#line-0');
+    await fillLines(page, ['2, 5, 13, 16, 20', 'median = 13']);
+    await checkKey(page);
+    f = await found(page);
+    ok('feel-3-2: a median: the dot plot with a mark at 13, the median found', !!f && f.kind === 'median' && /13/.test(f.label) && f.cap === STR.en['vz-cap-found-median'], JSON.stringify(f));
+    // a problem with no picture that fits (an inequality): the sparkle as before
+    await page.click('#tab-custom');
+    await page.fill('#custom-problem', 'Solve 2x + 3 < 11');
+    await useTyped(page);
+    await page.waitForSelector('#line-0');
+    await fillLines(page, ['2x < 8', 'x < 4']);
+    await checkKey(page);
+    f = await found(page);
+    const sparkBack = await page.evaluate(() => !!document.querySelector('#feedback-body .cele__badge svg'));
+    ok('feel-3-2: an inequality has no picture of its home here: the sparkle shows as before', f === null && sparkBack, JSON.stringify(f));
+    ok('feel-3-2: nothing stored, nothing sent, no page errors', (await stored(page)) && sent.length === 0 && errors.length === 0, JSON.stringify({ sent, errors }));
+    await ctx.close();
+  }
+
+  // ---- B. Spanish at 320 px, dark: the words in Spanish, no sideways scroll; forced colors draws it too
+  for (const look of [{ dark: true }, { forced: true }]) {
+    const { page, ctx, errors } = await newPage(browser, Object.assign({ query: '?lang=es', viewport: { width: 320, height: 720 } }, look));
+    outside(page);
+    await open(page, 'sys-1');
+    await fillLines(page, sol('sys-1'));
+    await checkKey(page);
+    const f = await found(page);
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+    ok('feel-3-2 (' + Object.keys(look)[0] + ', es, 320 px): the picture in Spanish ("' + STR.es['found-title'] + '"), inside the feedback box, no sideways scroll',
+      !!f && f.title === STR.es['found-title'] && f.cap === STR.es['vz-cap-found-cross'] && /se cruzan/i.test(f.label) && f.fits && wide, JSON.stringify(f));
+    const strokes = await page.evaluate(() => Array.from(document.querySelectorAll('figure.found .vz-line')).map((l) => getComputedStyle(l).stroke));
+    ok('feel-3-2 (' + Object.keys(look)[0] + '): both lines are drawn with a visible stroke', strokes.length === 2 && strokes.every((s) => s && s !== 'none'), JSON.stringify(strokes));
+    ok('feel-3-2 (' + Object.keys(look)[0] + '): nothing stored, nothing sent, no page errors', (await stored(page)) && sent.length === 0 && errors.length === 0, JSON.stringify({ sent, errors }));
+    await ctx.close();
+  }
+}
+
 let browser;
 (async () => {
   browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
@@ -13251,6 +13357,8 @@ let browser;
   // E2E_ONLY=feel-2-3 runs proposal 2.3's checks alone (bigger grid squares and number-line marks on a phone)
   if (process.env.E2E_ONLY === 'feel-2-3') { await feelGridChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'feel-2-4') { await feel24Checks(browser); await finish(); return; }
+  // E2E_ONLY=feel-3-2 runs "See what you found" alone (the feel review, proposal 3.2)
+  if (process.env.E2E_ONLY === 'feel-3-2') { await feelFoundChecks(browser); await finish(); return; }
   // E2E_ONLY=own runs Part B's checks alone ("My own problem" and naming the skills)
   if (process.env.E2E_ONLY === 'own') { await ownChecks(browser); await finish(); return; }
   // E2E_ONLY=used runs the used-skills checks alone ("What you just practiced" lights every skill the problem used)

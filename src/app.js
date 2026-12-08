@@ -2251,7 +2251,7 @@
   // hidden; the header's button mutes it and the tutor view's switch turns it off for everyone on this device, both for
   // the visit only. Nothing is stored or sent.
   var LKC = window.StepCheckLookConfig || {}, SNDM = window.StepCheckSound;
-  var LOOK = { seen: {}, skills: {}, cele: null, burst: null, rocketFrom: null, rocketAt: null, watch: null, player: null, muted: false, classOff: false, display: {}, dpOpen: false };
+  var LOOK = { seen: {}, skills: {}, cele: null, found: null, burst: null, rocketFrom: null, rocketAt: null, watch: null, player: null, muted: false, classOff: false, display: {}, dpOpen: false };
   function celeCfg() { return LKC.celebrate || {}; }
   function celeOn() { return celeCfg().on !== false; }
   function sndPlay(cue) { if (LOOK.player) LOOK.player.play(cue); }
@@ -2272,6 +2272,7 @@
   // the sparkle, and the chime, or the skill moment and its warm rise. `done`: the skills that just became done.
   function celebrateSolve(r, done) {
     if (!r || !r.ok || r.state !== 'complete') return;
+    LOOK.found = { result: r, key: null, scene: null };   // "See what you found": the finished work's picture (feel review 3.2)
     var sig = celeSig();
     if (LOOK.seen[sig]) return;   // the same finished work again: nothing repeats
     LOOK.seen[sig] = true;
@@ -2315,9 +2316,9 @@
   function celeLine(v, r) {
     var C = LOOK.cele;
     if (!C || C.result !== r) return;
-    var soft = C.kind !== 'alone' && C.kind !== 'example';
+    var soft = C.kind !== 'alone' && C.kind !== 'example', spark = !foundScene(r);   // "See what you found" takes the sparkle's place
     var p = h('p', { class: 'cele cele--' + (soft ? 'soft' : 'solve'), 'data-cele': C.kind },
-      h('span', { class: 'cele__badge', 'aria-hidden': 'true' }, window.StepCheckArt ? window.StepCheckArt.draw('sparkle', document) : null),
+      spark ? h('span', { class: 'cele__badge', 'aria-hidden': 'true' }, window.StepCheckArt ? window.StepCheckArt.draw('sparkle', document) : null) : null,
       h('span', { class: 'cele__words', text: t('cele-' + C.kind) }));
     var dt = celeMoving(C.at, celeCfg().solveMs || 0);
     if (dt != null) celeTime(p, dt);
@@ -2336,7 +2337,41 @@
     if (dt == null) return;
     row.classList.add((C.kind === 'alone' || C.kind === 'example') ? 'is-cele' : 'is-cele-soft');
     celeTime(row, dt);
-    if ((C.kind === 'alone' || C.kind === 'example') && window.StepCheckArt) row.appendChild(h('span', { class: 'cele-spark', 'aria-hidden': 'true' }, window.StepCheckArt.draw('sparkle', document)));
+    if ((C.kind === 'alone' || C.kind === 'example') && window.StepCheckArt && !foundScene(r)) row.appendChild(h('span', { class: 'cele-spark', 'aria-hidden': 'true' }, window.StepCheckArt.draw('sparkle', document)));
+  }
+  // ---- "See what you found" (feel review, December 2026, proposal 3.2): ONE picture of the answer in its home under the
+  // verdict of finished work, in the sparkle's place (the sparkle comes back when no picture fits): the level scale
+  // with the letter alone, two lines crossing at the point found, the curve meeting the x axis at the solutions, the
+  // dot plot with a line at the median (src/visuals.js found(); its switches are visuals.found in
+  // src/pictures-config.js). Only for the check celebrateSolve heard (the student's own Check that the math engine finds
+  // finished: never Watch, the picture helper's lines, a flagged or unfinished check, or work edited since), and while
+  // nothing else on the page is a picture of the problem: not in "Regents practice", not with the picture helper open,
+  // never for a problem whose picture is the grid or the plot it names (found() refuses those). A story's hidden
+  // equation is never drawn as lines or a curve. The answer is on the sheet already, so its words need no leak guard.
+  // Built once per finished check and width; nothing is stored or sent.
+  function foundScene(r) {
+    var F = LOOK.found;
+    if (!V || typeof V.found !== 'function' || !F || !r || F.result !== r || r !== state.result || state.stale || !r.ok || r.state !== 'complete') return null;
+    if (rgOn() || exploreIsOpen()) return null;
+    var fb = $('feedback-body'), room = Math.floor(Math.min(picRoom((fb && fb.clientWidth) || PC.width), (PC.visuals && PC.visuals.maxWidth) || 520)) - 4;
+    var key = String(room);
+    if (F.key !== key) {
+      var line = r.lines[r.lastOkIndex >= 0 ? r.lastOkIndex : r.lines.length - 1], sc = null;
+      try { sc = V.found(r.problem, { done: true, line: line ? line.raw : '', story: !!wordProblem(), width: Math.max(room, PC.minWidth || 160) }); } catch (e) { sc = null; }
+      F.key = key;
+      F.scene = sc && sc.ok ? sc : null;
+    }
+    return F.scene;
+  }
+  function foundFigure(body, r) {
+    var sc = foundScene(r), svg = null;
+    if (!sc) return;
+    try { svg = V.draw(sc, document, t); } catch (e) { svg = null; }
+    if (!svg) return;
+    body.appendChild(h('figure', { class: 'found', 'data-found': sc.found },
+      h('p', { class: 'found__title', text: t('found-title') }),
+      svg,
+      h('figcaption', { class: 'found__cap', text: t(sc.caption) })));
   }
   // "You finished …!" under the verdict: with the burst while it belongs to this work
   function celeSkillLine(id) {
@@ -2880,6 +2915,7 @@
         var okBox = verdict('ok', t('done-t'), msg);
         celeLine(okBox, r);   // the one kind line of a solve, read with the verdict (celebrations)
         body.appendChild(okBox);
+        foundFigure(body, r);   // "See what you found": one picture of the answer (feel review 3.2)
         clWhyBox(body, r);   // one-word classifications: "Why?" (extension 7)
         inWordsBox(body, r);   // a meaning question: the meaning in the student's own words (Part 4, item 14)
         treeNoteBox(body);

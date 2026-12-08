@@ -988,7 +988,59 @@ let exPics = 0, exArea = 0, exTape = 0, exPlot = 0;
   console.log(`  worked examples (feel review 2.4): ${exPics} examples draw a picture of their own numbers (area ${exArea}, tape ${exTape}, plotting grid ${exPlot})`);
 }
 
+// ---------------------------------------------------------------------------- "See what you found" (feel review 3.2)
+// found(P, opts): one picture of the answer, only once the math engine finds the work finished (opts.done). Every bank
+// problem's worked solution: never drawn without done; with done, the picture names the engine's own answer (the level
+// scale's number, the crossing point, each root, the median), every word in both languages; a story never gets lines
+// or a curve (its hidden equation). Hand cases for each kind and for what it refuses.
+let foundCount = 0;
+const foundBy = {};
+{
+  const onePic = (sc) => sc && sc.ok && sc.model === 'found' && ['balance', 'cross', 'roots', 'median'].includes(sc.found) && sc.caption === 'vz-cap-found-' + sc.found;
+  D.problems.forEach((p) => {
+    const text = p.target || p.text, word = !!p.story;
+    if (!text || !p.solution) return;
+    const r = S.check(text, p.solution, word ? { word: true } : undefined);
+    if (!r.ok || r.state !== 'complete') return;
+    const line = p.solution[p.solution.length - 1];
+    const before = V.found(r.problem, { line, story: word });
+    ok(before && !before.ok, `found ${p.id}: nothing without done (the engine's "finished")`);
+    // the work one line short of finished: the page never asks, and found refuses without done all the same
+    const sc = V.found(r.problem, { done: true, line, story: word });
+    if (!sc.ok) return;
+    foundCount++; foundBy[sc.found] = (foundBy[sc.found] || 0) + 1;
+    ok(onePic(sc), `found ${p.id}: one of the four pictures, with its caption (${sc.found})`);
+    ok(!(word && (sc.found === 'cross' || sc.found === 'roots')), `found ${p.id}: a story's hidden equation is never drawn as lines or a curve`);
+    ['en', 'es'].forEach((lg) => {
+      ok(sc.text.every((t) => V.textKeys.includes(t.key) && T.en[t.key] && T.es[t.key]) && T[lg][sc.caption], `found ${p.id} (${lg}): every key listed and in both languages`);
+      ok(V.texts(sc, say(lg)).every((w) => !/\{|undefined|NaN/.test(w)), `found ${p.id} (${lg}): every word filled in`);
+    });
+    const ans = r.problem;
+    if (sc.found === 'balance') ok(sc.tilt === 0 && sc.labels.some((l) => Math.abs(Number(l.replace('−', '-')) - ans.set.values[0]) < 1e-9), `found ${p.id}: the level scale holds the answer ${ans.set.values[0]}`);
+    if (sc.found === 'cross') ok(sc.point === '(' + ans.sys.point.map((v) => String(Math.round(v * 100) / 100).replace('-', '−')).join(', ') + ')', `found ${p.id}: the lines cross at the point found ${sc.point}`);
+    if (sc.found === 'roots') ok(sc.roots.length === ans.set.values.length && sc.roots.every((l) => ans.set.values.some((v) => Math.abs(Number(l.replace('−', '-')) - v) < 1e-9)), `found ${p.id}: a dot at each solution (${sc.roots})`);
+    if (sc.found === 'median') ok(sc.labels.includes(String(Math.round(ans.data.stats.median * 100) / 100).replace('-', '−')), `found ${p.id}: the mark at the median ${ans.data.stats.median}`);
+  });
+  ok(foundBy.balance > 0 && foundBy.cross > 0 && foundBy.roots > 0 && foundBy.median > 0, `the bank draws all four pictures (${JSON.stringify(foundBy)})`);
+  const F = (text, line, o) => V.found(S.analyzeProblem(text), Object.assign({ done: true, line }, o || {}));
+  const own = F('Solve 3x + 5 = 20', '5 = x');
+  ok(own.ok && own.found === 'balance' && own.labels[0] === '5' && own.labels[1] === 'x', 'balance: the student\'s own finished line as written (5 = x)');
+  ok(F('Solve 3x + 5 = 20', '3x = 15').ok && F('Solve 3x + 5 = 20', '3x = 15').labels.join() === 'x,5', 'balance: a line not written as the letter alone falls back to "x = 5"');
+  ok(!F('Solve 2x + 3 < 11', 'x < 4').ok, 'an inequality: no picture');
+  ok(!F('Solve x^2 + 2x - 1 = 0', '').ok, 'roots with more than two decimal places: no picture');
+  ok(!F('Solve x^2 + 4 = 0', 'no solution').ok, 'no real solution: no picture');
+  ok(!F('Simplify 3x + 2x', '5x').ok, 'a Simplify problem: no picture');
+  ok(!F('Make a dot plot of 2, 3, 3, 5, 6. Find the median.', 'median = 3').ok, 'a data problem that names its own plot: no second picture');
+  ok(!F('Solve the system: y = 2x + 1 and y = -x + 7', 'y = 5', { story: true }).ok, 'a story: never the lines of its hidden system');
+  ok(!F('Solve 3x + 5 = 20', 'x = 5', { config: { visuals: { found: { on: false } } } }).ok, 'visuals.found.on false: no picture (the sparkle comes back)');
+  ok(!F('Solve 3x + 5 = 20', 'x = 5', { width: 100 }).ok, 'too narrow: refused');
+  const md = F('Find the median of 3, 7, 1, 9', 'median = 5');
+  ok(md.ok && md.found === 'median' && md.shapes.some((s) => s.cls === 'vz-found-mark'), 'median of an even list: the mark between the middle dots (5)');
+  ok(PC.visuals.found && PC.visuals.found.kinds.length === 4, 'the switches are in src/pictures-config.js (visuals.found)');
+}
+
 fails.slice(0, 60).forEach((f) => console.log('FAIL visuals: ' + f));
+console.log(`  "See what you found" (feel review 3.2): ${foundCount} finished bank problems drawn (${Object.keys(foundBy).map((k) => k + ' ' + foundBy[k]).join(', ')})`);
 console.log(`  data plots (Part 4, item 13): ${dataPlots} bank problems that name a plot, each through the leak guard in both languages`);
 console.log(`Visual hints: 7 renderers and the grid, ${drawn} bank lines drawn (${Object.keys(byModel).map((k) => k + ' ' + byModel[k]).join(', ')}), ${planPics} of ${planned} "What's next?" level-3 picks drawn, ${leakChecks} words through the leak guard in English and Spanish; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;
