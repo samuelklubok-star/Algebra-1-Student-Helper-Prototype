@@ -139,6 +139,50 @@ Object.keys(CASES).forEach((model) => {
   // review finding 2-6: numbers alone on both pans are never drawn level (12 = 3 would read as true)
   ['12 = 3', '2 + 3 = 5', '7 < 4'].forEach((ln) => { const r = V.scene({ model: 'balance', line: ln }, {}); ok(!r.ok && r.reason === 'no-letter', `balance: no letter on either pan is refused (${ln})`); });
   ok(V.scene({ model: 'balance', line: '12 = 3x' }, {}).ok, 'balance: a letter on one pan still draws');
+  // review 2026-12, 2.1: nothing can be counted off the parabola sketch. No ticks or grid lines on its axes, the window
+  // the same distance either side of the y axis (never centered on the vertex), and no sketch at all on a problem that
+  // asks for the vertex, vertex form, a maximum or minimum or the axis of symmetry
+  [['y = x² − 6x + 5', 3], ['x² + 4x − 3 = 0', -2], ['−x² + 2x + 8 = 0', 1], ['2x² − 3', 0], ['x² − 10x + 21 = 0', 5]].forEach(([ln, xv]) => {
+    const sc = V.scene({ model: 'parabola', line: ln, problem: S.analyzeProblem('Solve ' + ln.replace(/^y = /, '') + (/=/.test(ln.replace(/^y = /, '')) ? '' : ' = 0')) }, { width: 320 });
+    if (!ok(sc.ok, `parabola "${ln}": draws on a solve problem (${sc.reason})`)) return;
+    const flat = []; (function w(list) { (list || []).forEach((s) => { flat.push(s); w(s.shapes); }); })(sc.shapes);
+    ok(!flat.some((s) => /vz-tick|vz-gridline/.test(s.cls || '')), `parabola "${ln}": no ticks or grid lines to count`);
+    ok(flat.filter((s) => s.type === 'line').every((s) => s.cls === 'vz-axis'), `parabola "${ln}": the only lines are the two axes`);
+    const axes = flat.filter((s) => s.type === 'line' && s.cls === 'vz-axis');
+    const grid = flat.filter((s) => s.type === 'rect' && s.cls === 'vz-grid')[0];
+    const yAxis = axes.filter((s) => s.x1 === s.x2)[0];
+    ok(grid && yAxis && Math.abs((yAxis.x1 - grid.x) - (grid.x + grid.w - yAxis.x1)) < 1, `parabola "${ln}": the y axis is in the middle, so the window says nothing about the vertex (${JSON.stringify({ yAxis, grid })})`);
+    // the lowest or highest point of the curve sits on the vertex's side of the y axis (the shape), never in the middle
+    const curve = flat.filter((s) => s.type === 'path')[0], ys = curve ? curve.points.map((p) => p[1]) : [];
+    const turn = curve ? curve.points[ys.indexOf(sc.opens === 'up' ? Math.max.apply(null, ys) : Math.min.apply(null, ys))] : null;
+    ok(turn && (xv === 0 ? Math.abs(turn[0] - yAxis.x1) < 3 : Math.sign(turn[0] - yAxis.x1) === Math.sign(xv)), `parabola "${ln}": the curve turns on the vertex's side of the y axis`);
+    ok(!/tick|marca/i.test(V.words(sc, say('en')) + V.words(sc, say('es'))), `parabola "${ln}": the words no longer speak of tick marks`);
+    ok(V.leakTexts(sc, say('en')).every((w) => !/\{/.test(w)) && V.texts(sc, say('es')).every((w) => !/\{/.test(w)), `parabola "${ln}": every word filled in`);
+  });
+  ['Find the vertex of y = x² − 6x + 5', 'Rewrite in vertex form: y = x² − 4x + 12', 'Find the vertex of y = (x + 5)² + 8', 'Halla el vértice de y = x² − 6x + 5'].forEach((txt) => {
+    const P = S.analyzeProblem(txt), line = txt.replace(/^.*?(y = )/, '$1');
+    const sc = V.scene({ model: 'parabola', line, problem: P.ok ? P : { ok: false, raw: txt } }, { width: 320 });
+    ok(!sc.ok && sc.reason === 'asks-vertex', `parabola: no sketch on "${txt}" (${sc.ok ? 'drew it' : sc.reason})`);
+    const viaFirst = V.first(['parabola'], line, { problem: P.ok ? P : { ok: false, raw: txt }, width: 320 });
+    ok(viaFirst === null, `parabola through first(): none on "${txt}"`);
+    const viaAsks = V.scene({ model: 'parabola', line }, { width: 320, asks: P.ok ? P : { ok: false, raw: txt } });
+    ok(!viaAsks.ok && viaAsks.reason === 'asks-vertex', `parabola: opts.asks (the page's reading before a Check) holds it back on "${txt}"`);
+  });
+  ['the maximum height of y = −x² + 4x + 1', 'el mínimo de y = x² + 2', 'the axis of symmetry of y = x² − 2x', 'el eje de simetría de y = x² − 2x'].forEach((txt) => {
+    const sc = V.scene({ model: 'parabola', line: txt.replace(/^.*?(y = )/, '$1'), problem: { ok: false, raw: txt } }, { width: 320 });
+    ok(!sc.ok && sc.reason === 'asks-vertex', `parabola: no sketch when the problem asks "${txt}"`);
+  });
+  // the table picture's words name its column: "The x column holds …", never "The {x} column" (review 2026-12, 2.1)
+  ['y = x + 2', 'y = −2x + 3', 'y = 4'].forEach((ln) => {
+    const sc = V.scene({ model: 'tableGraph', line: ln }, { width: 320 });
+    const blank = sc.ok && sc.text.filter((t) => t.key === 'vz-table-blank')[0];
+    ok(blank && blank.params.x === 'x', `tableGraph "${ln}": the blank column's words carry its letter`);
+    ['en', 'es'].forEach((lg) => {
+      const words = V.words(sc, say(lg));
+      ok(!/\{|\}/.test(words), `tableGraph "${ln}" (${lg}): every word filled in: ${words}`);
+      ok(lg === 'en' ? /The x column holds/.test(words) : /La columna x tiene/.test(words), `tableGraph "${ln}" (${lg}): names the x column: ${words}`);
+    });
+  });
   ok(V.scene({ model: 'balance', line: '2x + 3 = 11' }, { width: 900 }).width === PC.visuals.maxWidth, 'a wide box: laid out for maxWidth');
   ok(V.scene({ model: 'tape', line: '5x + 1 = 16' }, { config: { visuals: { tape: { maxCopies: 4 } } } }).reason === 'too-many', 'config override: maxCopies');
   ok(V.scene({ model: 'nothing', line: 'x = 1' }).ok === false && V.scene(null).ok === false && V.draw(null, fakeDoc()) === null, 'an unknown model or no scene: refused, nothing drawn');

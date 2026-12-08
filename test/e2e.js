@@ -11358,6 +11358,73 @@ async function ariaChecks(browser) {
   ok('aria: every YAML file in test/aria/ is used by a flow (' + used.length + ' snapshots over 8 flows)', stray.length === 0 && used.length === new Set(used).size, 'not used by any flow: ' + stray.join(', '));
 }
 
+// ------------------------------------------------ Feel review (December 2026), proposal 2.1: two picture defects
+// The parabola sketch at "What's next?" level 3 has nothing to count: no ticks or grid lines, only the two axes, the
+// y axis in the middle (the window is never centered on the vertex), and only the y-intercept as written labelled. A
+// problem that asks for the vertex (here "Rewrite in vertex form") gets no sketch at all, only the "no picture" note.
+// The table picture's words name its column ("The x column holds …"), never "{x}". By keyboard only, at 320 px, in
+// English and Spanish, dark and forced colors; nothing stored or sent. E2E_ONLY=feel-2-1 runs these checks alone.
+async function feel21Checks(browser) {
+  const STR = require('../src/strings.js');
+  const sent = []; const outside = (page) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  const press = async (page, sel) => { await page.focus(sel); await page.keyboard.press('Enter'); };
+  // "What's next?" from the problem up to level 3, by keyboard only (level 2's menu is passed with the right move)
+  const toLevel3 = async (page, move) => {
+    await press(page, '#btn-next');
+    await press(page, '[data-fk="nx-more"]');
+    if (await page.$('[data-fk="nx-move-' + move + '"]')) await press(page, '[data-fk="nx-move-' + move + '"]');
+    await press(page, '[data-fk="nx-more"]');
+    await page.waitForSelector('[data-fk="nx-level-3"]');
+  };
+  const pic = (page) => page.evaluate(() => {
+    const lv = document.querySelector('[data-fk="nx-level-3"]'), s = lv && lv.querySelector('.next-pic svg');
+    if (!s) return { none: lv ? lv.textContent : null, focus: document.activeElement && document.activeElement.getAttribute('data-fk') };
+    const rect = s.querySelector('rect'), lines = Array.from(s.querySelectorAll('line')), yAxis = lines.filter((l) => l.getAttribute('x1') === l.getAttribute('x2'))[0];
+    const rx = rect ? +rect.getAttribute('x') : NaN, rw = rect ? +rect.getAttribute('width') : NaN;
+    return { model: s.getAttribute('data-model'), role: s.getAttribute('role'), label: s.getAttribute('aria-label'), texts: Array.from(s.querySelectorAll('text')).map((t) => t.textContent),
+      lines: lines.length, ticks: s.querySelectorAll('.vz-tick, .vz-gridline').length, axes: lines.filter((l) => /\bvz-axis\b/.test(l.getAttribute('class') || '')).length,
+      centered: !!yAxis && Math.abs(+yAxis.getAttribute('x1') - (rx + rw / 2)) < 1, axisStroke: yAxis ? getComputedStyle(yAxis).stroke : null,
+      focus: document.activeElement && document.activeElement.getAttribute('data-fk'), scrollW: document.documentElement.scrollWidth };
+  });
+  const tableWords = (page, lg) => page.evaluate((lg) => {
+    const V = window.StepCheckVisuals, T = window.StepCheckStrings, tb = T[lg] || T.en;
+    const say = (k, p) => String(tb[k] || T.en[k]).replace(/\{(\w+)\}/g, (_, n) => (p && p[n] != null ? p[n] : '{' + n + '}'));
+    return ['y = x + 2', 'y = −2x + 3'].map((ln) => { const sc = V.scene({ model: 'tableGraph', line: ln }, { width: 300 }); return sc.ok ? V.words(sc, say) : 'refused ' + sc.reason; });
+  }, lg);
+
+  for (const lg of ['en', 'es']) {
+    for (const look of [{}, { dark: true }, { forced: true }]) {
+      const tag = 'feel 2.1 (' + lg + (look.dark ? ', dark' : look.forced ? ', forced colors' : '') + ', 320 px)';
+      const { page, ctx, errors } = await newPage(browser, Object.assign({ viewport: { width: 320, height: 800 }, query: lg === 'es' ? '?lang=es' : '' }, look));
+      outside(page);
+      // ---- a root problem: the sketch draws, with nothing to count
+      await customProblem(page, 'Solve x² − 6x + 5 = 0 by completing the square');
+      await toLevel3(page, 'complete-square');
+      const a = await pic(page);
+      ok(tag + ': a root problem\'s level 3 is the parabola sketch, an SVG with role img and its words, focus on level 3', a.model === 'parabola' && a.role === 'img' && !!a.label && a.focus === 'nx-level-3', JSON.stringify(a));
+      ok(tag + ': the sketch has no ticks or grid lines to count: its only lines are the two axes', a.ticks === 0 && a.lines === 2 && a.axes === 2, JSON.stringify(a));
+      ok(tag + ': the y axis sits in the middle of the sketch, so the window says nothing about the vertex', a.centered, JSON.stringify(a));
+      ok(tag + ': the only labels are the y-intercept as written and the axis names; the roots 1 and 5 and the vertex 3 are never written', (a.texts || []).join() === '5,x,y' && !/\b1\b|\b3\b|\(3|−4/.test(a.label), JSON.stringify(a));
+      ok(tag + ': the sketch\'s words are filled in and in the page\'s language', !!a.label && !/[{}]/.test(a.label) && (lg === 'en' ? /^A sketch of/.test(a.label) : /^Un bosquejo de/.test(a.label)), a.label);
+      if (look.forced) ok(tag + ': the axes still draw in forced colors', !!a.axisStroke && a.axisStroke !== 'none', a.axisStroke);
+      ok(tag + ': no sideways scroll at 320 px', a.scrollW <= 320, String(a.scrollW));
+      // ---- a vertex problem: no sketch at all, the kind "no picture" note instead
+      await customProblem(page, 'Rewrite in vertex form: y = x² − 6x + 5');
+      await toLevel3(page, 'complete-square');
+      const b = await pic(page);
+      ok(tag + ': a problem that asks for the vertex gets no parabola sketch at level 3, only the "no picture" note', b.none != null && b.none.includes(STR[lg]['nx-l3-none']) && b.focus === 'nx-level-3', JSON.stringify(b));
+      // ---- the table picture's words name the x column
+      const tw = await tableWords(page, lg);
+      ok(tag + ': the table picture says which column holds the numbers ("The x column holds …"), never "{x}"', tw.every((w) => !/[{}]/.test(w) && (lg === 'en' ? /The x column holds/.test(w) : /La columna x tiene/.test(w))), JSON.stringify(tw));
+      ok(tag + ': nothing stored but the teacher toggle', await stored(page));
+      ok(tag + ': no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+  ok('feel 2.1: nothing sent anywhere', sent.length === 0, sent.join(' | '));
+}
+
 async function finish() {
   await browser.close();
   const failed = results.filter((r) => !r.pass);
@@ -12600,6 +12667,8 @@ let browser;
   if (process.env.E2E_ONLY === 'feel-1-2') { await feel12Checks(browser); await finish(); return; }
   // E2E_ONLY=feel-1-5 runs the December 2026 review's proposal 1.5 alone ("Regents ready" waits until it means something)
   if (process.env.E2E_ONLY === 'feel-1-5') { await feel15Checks(browser); await finish(); return; }
+  // E2E_ONLY=feel-2-1 runs the feel review's picture fixes alone (proposal 2.1: the parabola sketch, the table's words)
+  if (process.env.E2E_ONLY === 'feel-2-1') { await feel21Checks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -18855,6 +18924,8 @@ let browser;
 
   // ------------------------------------------------ December 2026 review, 1.5: "Regents ready" waits until it means something
   await feel15Checks(browser);
+  // ------------------------------------------------ the feel review, proposal 2.1: nothing to count on the parabola sketch
+  await feel21Checks(browser);
 
   // ------------------------------------------------ screen readers: the ARIA snapshots of 8 key flows (test/aria/)
   await ariaChecks(browser);

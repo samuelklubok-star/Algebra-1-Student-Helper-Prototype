@@ -645,7 +645,7 @@
       pts.forEach(function (p) { txt.push({ key: 'vz-table-row', params: { x: p.xs, y: p.ys } }); });
       txt.push({ key: pts.length === 2 ? 'vz-graph-two' : 'vz-graph-points', params: { n: pts.length } });
     } else {
-      txt.push({ key: 'vz-table-blank', params: { xs: rows.map(function (r) { return r[0]; }).join(', ') } });
+      txt.push({ key: 'vz-table-blank', params: { x: colX, xs: rows.map(function (r) { return r[0]; }).join(', ') } });
       txt.push({ key: 'vz-graph-start', params: { b: rule.bLabel } });
       txt.push({ key: rule.m.n > 0 ? 'vz-graph-step-up' : rule.m.n < 0 ? 'vz-graph-step-down' : 'vz-graph-step-flat', params: { m: numText({ n: Math.abs(rule.m.n), d: rule.m.d }) } });
     }
@@ -656,7 +656,17 @@
 
   // ------------------------------------------------------------------ parabola
   // A sketch of y = ax² + bx + c (also "f(x) = ...", "... = 0", or the expression alone): the curve, the axes, and the
-  // y-intercept labelled as written. The x axis has unlabelled ticks: no root or vertex is named or marked.
+  // y-intercept labelled as written. No root or vertex is named or marked, and nothing can be counted off the sketch
+  // (review 2026-12, 2.1): the x axis has no ticks and the window is set around the y axis, not centered on the vertex.
+  // A problem that asks for the vertex (its point, vertex form, a maximum or minimum, the axis of symmetry) gets no
+  // sketch at all: the lowest or highest point, measured against the labelled intercept, would be part of its answer.
+  // The problem is vis.problem, or opts.asks (the page's reading of the problem before its first Check).
+  var ASKS_VERTEX = /\b(?:vertex|vertices|maximum|minimum|axis of symmetry)\b|v[eé]rtice|m[aá]xim[oa]|m[ií]nim[oa]|eje de simetr[ií]a/i;
+  function asksVertex(P) {
+    if (!P) return false;
+    if (P.kind === 'vertex-point' || P.kind === 'vertex-form' || P.verb === 'vertex' || P.verb === 'vertex-form' || P.extremeWord) return true;
+    return ASKS_VERTEX.test(String(P.raw || '') + ' ' + String(P.body || ''));
+  }
   function quadIn(lineText) {
     var s = String(lineText).replace(/\s*=\s*0\s*$/, ''), lead = stripLead(s), expr = lead ? lead.rule : s, T = S.terms(expr);
     if (!T.ok || T.sides.length !== 1 || T.sides[0].groups.length) return null;
@@ -671,9 +681,11 @@
   function parabola(vis, opts) {
     var cfg = configOf(opts), W = widthOf(opts, cfg), C = cfg.visuals.parabola;
     if (W < cfg.minWidth) return refuse('parabola', 'too-narrow');
+    if (asksVertex(vis.problem) || asksVertex(opts.asks) || asksVertex(opts.problem)) return refuse('parabola', 'asks-vertex');
     var Q = quadIn(vis.line);
     if (!Q) return refuse('parabola', 'shape');
-    var xv = -Q.b / (2 * Q.a), span = Math.max(C.span, Math.abs(xv) + 1.5), xr = [Math.floor(Math.min(xv - span, -1)), Math.ceil(Math.max(xv + span, 1))];
+    // the window is the same distance either side of the y axis, wide enough to hold the vertex and C.span past it
+    var xv = -Q.b / (2 * Q.a), reach = Math.ceil(Math.abs(xv) + C.span), xr = [-reach, reach];
     var pts = [], ys = [], n = C.samples;
     for (var i = 0; i <= n; i++) { var x = xr[0] + (xr[1] - xr[0]) * i / n, y = Q.a * x * x + Q.b * x + Q.c; pts.push([x, y]); ys.push(y); }
     var yv = Q.a * xv * xv + Q.b * xv + Q.c, lo = Math.min(yv, 0, Q.c), hi = Math.max(yv, 0, Q.c), room = Math.max(4, (hi - lo) * 1.6);
@@ -682,7 +694,6 @@
     shapes.push(rect(gx, gy, gw, gh, 'vz-grid'));
     shapes.push(line(gx, g.Y(0), gx + gw, g.Y(0), 'vz-axis'));
     if (0 >= xr[0] && 0 <= xr[1]) shapes.push(line(g.X(0), gy, g.X(0), gy + gh, 'vz-axis'));
-    for (var xt = xr[0]; xt <= xr[1]; xt++) shapes.push(line(g.X(xt), g.Y(0) - 3, g.X(xt), g.Y(0) + 3, 'vz-tick'));
     var curve = pts.filter(function (p) { return p[1] >= yr[0] - 0.5 && p[1] <= yr[1] + 0.5; }).map(function (p) { return [g.X(p[0]), g.Y(p[1])]; });
     shapes.push(pathOf(curve, 'vz-curve'));
     shapes.push(circle(g.X(0), g.Y(Q.c), 4.5, 'vz-point vz-point--intercept'));
