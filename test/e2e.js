@@ -9139,7 +9139,7 @@ async function fixes2026Look(browser) {
     await ctx.close();
   }
   // fix 1c-3: the check-up's answer box has "More keys" at every width, so a laptop can type √, ±, "or", ×, ÷, =, <, >
-  // (the sheet shows all its keys on a wide screen; the check-up shows its first eight and the toggle)
+  // (the sheet shows all its keys on a wide screen; the check-up shows its first keys, keyboard.checkupFirst, and the toggle)
   for (const o of [{ vp: { width: 320, height: 568 } }, { vp: { width: 568, height: 320 } }, { vp: { width: 768, height: 1024 }, dark: true }, { vp: { width: 1280, height: 800 } }, { vp: { width: 1280, height: 800 }, forced: true }]) {
     const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: o.vp, dark: o.dark, forced: o.forced, mode: 'quick' });
     await qcOpen(page);

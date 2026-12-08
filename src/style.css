@@ -829,7 +829,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .qc-foot { align-items: center; }
 .qc-keys { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .qc-keys .key--more { display: none; }
-/* the check-up's "More keys" shows at every width (the sheet shows every key on a wide screen; this box only its first eight) */
+/* the check-up's "More keys" shows at every width (the sheet shows every key on a wide screen; this box only its first keys, keyboard.checkupFirst) */
 .qc-keys .keys-toggle { display: inline-flex; align-items: center; }
 .qc-keys.is-open .key--more { display: inline-flex; }
 .qc-region { margin: 0; }

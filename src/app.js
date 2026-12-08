@@ -1198,7 +1198,7 @@
   function keyText(k) { return k[1]; }
   // the math keyboard, one builder for every answer box (the sheet, the check-up, "Find the mistake", the "Quick
   // review"): on a phone the first keys (steps-config keyboard.first) show, the rest behind "More keys" (o.more, its id).
-  // o.open: the rest shown; o.disabled: no key writes; o.insert(text): what a key does; o.toggle(): "More keys".
+  // o.first: another list of first keys (the check-up's keyboard.checkupFirst). o.open: the rest shown; o.disabled: no key writes; o.insert(text): what a key does; o.toggle(): "More keys".
   function mathKeys(box, o) {
     var first = o.first || NXC.keyboard.first || [];
     box.classList.toggle('is-open', !!o.open);
