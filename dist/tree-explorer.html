@@ -451,6 +451,16 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .hint-text { font-size: 1.08rem; line-height: 1.5; overflow-wrap: anywhere; }
 .hint-src { grid-column: 2; font-size: .8rem; color: var(--ink-3); }
 .hint + .hint { border-top: 1px dashed var(--rule); padding-top: var(--space-3); }
+/* help that replaces, not piles up (feel review 4.3): the help already shown, folded under one closed line */
+/* a line above and below, no side padding: a hint opened in the fold keeps the coach box's whole width (fix 11-3) */
+.help-earlier { border-block: 1px dashed var(--rule); padding: 0; }
+.help-earlier > summary { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; box-sizing: border-box; padding: var(--space-2) 0; cursor: pointer; list-style: none; font-weight: 700; color: var(--ink-2); }
+.help-earlier > summary::-webkit-details-marker { display: none; }
+.help-earlier > summary::before { content: ''; flex: none; width: .5rem; height: .5rem; margin: 0 var(--space-1); border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; border-radius: 0 0 2px 0; transform: rotate(-45deg); }
+.help-earlier[open] > summary::before { transform: rotate(45deg); }
+.help-earlier[open] { padding-bottom: var(--space-3); }
+.help-earlier > summary ~ * { margin-top: var(--space-3); }
+@media (forced-colors: active) { .help-earlier { border-color: CanvasText; } .help-earlier > summary::before { border-color: CanvasText; } }
 .example { grid-column: 2; display: flex; flex-direction: column; gap: var(--space-1); background: var(--desk); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); }
 .example ol { margin: 0; padding-left: 1.4rem; display: flex; flex-direction: column; gap: .15rem; font-variant-numeric: tabular-nums slashed-zero; }
 .example .ex-problem { font-weight: 700; }
