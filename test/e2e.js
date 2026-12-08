@@ -11492,6 +11492,17 @@ async function feel33Checks(browser) {
     const w4 = want('lin-4', 'en');
     ok('feel-3-3: a solve with help keeps its own kind words and adds the sentence "' + w4 + '"', !!m && m.kind === 'help' && m.kindWords === STR.en['cele-help'] && m.words === w4 && w4 === 'Line 1 undid the −4 on both sides.', JSON.stringify(m));
 
+    // sample work: a line the sample wrote is never praised as the student's own (lin-2's sample line 1 is right; the
+    // student fixes lines 2 and 3): the sentence names the student's line 2, never the sample's line 1
+    await open(page, 'lin-2');
+    await page.click('#btn-sample');
+    await page.fill('#line-1', '2x = 16');
+    await page.fill('#line-2', 'x = 8');
+    await checkByKey(page);
+    m = await moveLine(page);
+    ok('feel-3-3: after "Show me sample work" the sentence names the student\'s own line, never the sample\'s: "Line 2 undid the −7 on both sides."',
+      !!m && m.words === 'Line 2 undid the −7 on both sides.', JSON.stringify(m));
+
     // a problem with no move to name (a sure step the config does not list, or no sure step): the kind line alone
     await open(page, 'lin-1');
     await fillLines(page, prob('lin-1').solution);

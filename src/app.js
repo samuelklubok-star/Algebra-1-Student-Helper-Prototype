@@ -2278,7 +2278,7 @@
     LOOK.seen[sig] = true;
     var A = state.attempt && state.attempt.key === problemKey() ? state.attempt : null, sh = solveHelp(A);
     var kind = sh.clean ? (celeLooked(A) ? 'example' : 'alone') : sh.given ? 'given' : 'help', line = r.lastOkIndex >= 0 ? r.lastOkIndex : r.lines.length - 1;
-    if (celeOn()) LOOK.cele = { result: r, kind: kind, line: line, at: Date.now(), move: celeMove(r, kind) };
+    if (celeOn()) LOOK.cele = { result: r, kind: kind, line: line, at: Date.now(), move: celeMove(r, sh, A) };
     if (!celebrateSkills(done)) sndPlay('solve');
   }
   // a clean solve after a worked example was on screen ("See an example", "What's next?" level 4, a warm-up answer):
@@ -2288,11 +2288,18 @@
   function celeNoteExample() { var A = state.attempt; if (A && A.key === problemKey()) A.lookedExample = true; }
   function celeLooked(A) { return !!(A && A.lookedExample); }
   // one thing the student's own lines did (feel review 3.3; src/steps.js doneStep), or null: only for finished work,
-  // never a line done for the student (`given`: line 1 was done for them), from the lines as written (a term or number
-  // it names is one the student wrote in the line before it). Kept as data, so its words follow the page's language.
-  function celeMove(r, kind) {
+  // never a line done for the student (a Finish problem's line 1: help kind 'partial', whatever other help was used) nor
+  // a line the sample work wrote (one the same as a line of the problem's sample, anywhere on it), from the lines as
+  // written (a term or number it names is one the student wrote in the line before it). Kept as data, so its words
+  // follow the page's language.
+  function celeMove(r, sh, A) {
     if (!NX || !NX.doneStep || !r || !r.problem) return null;
-    try { return NX.doneStep(r.problem, nmLines(r), { word: !!wordProblem(), from: kind === 'given' ? 2 : 1 }); } catch (e) { return null; }
+    try {
+      var lines = nmLines(r), skip = [], given = sh && sh.help.some(function (x) { return x.kind === 'partial'; });
+      var p = A && A.sample && bankTopic() ? practice(state.problemId) : null;
+      if (p && p.sample) lines.forEach(function (x, i) { if (p.sample.some(function (y) { return sameRaw(x, y); })) skip.push(i); });
+      return NX.doneStep(r.problem, lines, { word: !!wordProblem(), from: given ? 2 : 1, skip: skip });
+    } catch (e) { return null; }
   }
   // its sentence ("Line 2 undid the +5 on both sides."), or '' when the move has no words
   function celeMoveWords(d) {

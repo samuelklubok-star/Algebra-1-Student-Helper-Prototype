@@ -1111,7 +1111,8 @@
   // read from the student's own lines with moveTaken (sure steps only, one move, or the flip of an inequality sign),
   // the move picked by the order of `celebrate.moves` in src/steps-config.js, the earliest line on a tie. Only for work
   // the engine calls finished (so nothing it names can be an answer the student hasn't written). `opts.from`: the
-  // first line number that may be named (a line done for the student is never named). Returns { line, move, detail }
+  // first line number that may be named (a line done for the student is never named); `opts.skip`: line indexes (from 0)
+  // never named either (lines the page's sample work wrote, not the student). Returns { line, move, detail }
   // or null; `detail` is { kind: 'term', value } (the term taken off both sides, as written in the line before),
   // { kind: 'by', value } (both sides divided by the number in front of the letter) or { kind: 'times', value } (both
   // sides multiplied by the number under the letter), only when the two written lines show it exactly; else null.
@@ -1172,10 +1173,10 @@
     var list = lines || [], res = null;
     try { res = S.check(P.raw, list, opts.word ? { word: true } : undefined); } catch (e) { res = null; }
     if (!res || !res.ok || res.state !== 'complete') return null;
-    var order = cfg.moves || [], from = opts.from > 1 ? opts.from : 1, best = null;
+    var order = cfg.moves || [], from = opts.from > 1 ? opts.from : 1, skip = opts.skip || [], best = null;
     for (var i = 0; i < res.lines.length && i < list.length; i++) {
       if (res.lines[i].status !== 'ok') break;
-      if (i + 1 < from) continue;
+      if (i + 1 < from || skip.indexOf(i) >= 0) continue;
       var r = moveTaken(P, i === 0 ? null : list[i - 1], list[i], { word: opts.word });
       if (!r.sure) continue;
       var mv = r.moves.indexOf('flip-inequality') >= 0 ? 'flip-inequality' : r.moves.length === 1 ? r.moves[0] : null;

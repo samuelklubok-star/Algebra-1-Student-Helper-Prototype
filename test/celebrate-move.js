@@ -58,6 +58,10 @@ ok(ST.doneStep('Solve: 3x + 5 = 20', ['3x = 15', 'x = 5'], { config: { celebrate
   const g = ST.doneStep('Solve: 3x + 5 = 20', ['3x = 15', 'x = 5'], { from: 2 });
   ok(g && g.line === 2 && g.move === 'undo-mult-div' && g.detail && g.detail.value === '3', `from 2: line 1 (done for the student) is never named: ${J(g)}`);
   ok(ST.doneStep('Solve: 2x + 6 = 14', ['2x = 8', 'x = 4'], { from: 3 }) === null, 'from past the last line: nothing');
+  // a line the sample work wrote (opts.skip, by index from 0) is never named; the student's own line after it can be
+  const k = ST.doneStep('Solve: 3x + 5 = 20', ['3x = 15', 'x = 5'], { skip: [0] });
+  ok(k && k.line === 2 && k.move === 'undo-mult-div', `skip 0: the sample's line 1 is never named: ${J(k)}`);
+  ok(ST.doneStep('Solve: 3x + 5 = 20', ['3x = 15', 'x = 5'], { skip: [0, 1] }) === null, 'every line skipped: nothing');
 }
 // the config list order: with undo-mult-div first, line 2 is named
 {
