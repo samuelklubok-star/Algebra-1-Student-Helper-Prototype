@@ -21781,6 +21781,7 @@ let browser;
 
   // ------------------------------------------------ 4w. "Find the mistake" (six improvements, Part 1, item 3)
   await findChecks(browser);
+  await feel414Checks(browser);   // proposal 4.14 of docs/review-2026-12-feel.md ("Smoother Find the mistake")
   await speakChecks(browser);
   await glossChecks(browser);
   await reviewChecks(browser);
