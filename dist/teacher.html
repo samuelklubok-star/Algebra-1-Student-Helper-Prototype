@@ -199,6 +199,10 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .pill { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 2rem; font-size: var(--step--1); font-weight: 600; padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); border: 1px solid var(--rule); color: var(--ink-2); background: var(--sheet); }
 .pill::before { content: ''; flex: none; width: .55rem; height: .55rem; border-radius: 50%; background: var(--neutral); }
 .pill[data-state="on"]::before { background: var(--ok); }
+/* a shorter top while working (review December 2026, proposal 4.6; topUpdate in src/app.js): during a problem, a session
+   step or a check-up card the eyebrow, the intro paragraph and the AI pill step aside; the title and the buttons stay */
+.masthead.is-short .eyebrow, .masthead.is-short .lede, .masthead.is-short #ai-pill { display: none; }
+.masthead.is-short .masthead__top { justify-content: flex-end; }
 
 /* class bar: joined a class (class totals for the teacher dashboard), or typing a class code */
 .class-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); background: var(--pen-soft); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); font-size: var(--step-0); }

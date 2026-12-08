@@ -194,6 +194,10 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .pill { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 2rem; font-size: var(--step--1); font-weight: 600; padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); border: 1px solid var(--rule); color: var(--ink-2); background: var(--sheet); }
 .pill::before { content: ''; flex: none; width: .55rem; height: .55rem; border-radius: 50%; background: var(--neutral); }
 .pill[data-state="on"]::before { background: var(--ok); }
+/* a shorter top while working (review December 2026, proposal 4.6; topUpdate in src/app.js): during a problem, a session
+   step or a check-up card the eyebrow, the intro paragraph and the AI pill step aside; the title and the buttons stay */
+.masthead.is-short .eyebrow, .masthead.is-short .lede, .masthead.is-short #ai-pill { display: none; }
+.masthead.is-short .masthead__top { justify-content: flex-end; }
 
 /* class bar: joined a class (class totals for the teacher dashboard), or typing a class code */
 .class-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); background: var(--pen-soft); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); font-size: var(--step-0); }
@@ -33306,6 +33310,7 @@ StepCheckBoot.add("app.js", (function () {
       try { input.setSelectionRange(before.length, before.length); } catch (e) {  }
     }
     state.lines[i] = input.value;
+    topWrote();
     state.edited = true;
     nextIdleArm();
     if (state.copied[i] && input.value !== state.copied[i]) { delete state.copied[i]; applyStatuses(); }
@@ -33346,11 +33351,13 @@ StepCheckBoot.add("app.js", (function () {
     state.lines.splice.apply(state.lines, [at, 0].concat(items));
     remapUnclear(at, items.length);
     state.edited = true;
+    topWrote();
     markStale();
     renderSheet(keepFocusAtEnd ? at + items.length - 1 : at);
     exploreSheetEdited();
   }
   function removeLine(i, fromButton) {
+    topWrote();
     if (state.lines.length === 1) { state.lines[0] = ''; state.fromModel = {}; state.prefilled = {}; renderSheet(0); markStale(); exploreSheetEdited(); return; }
     state.lines.splice(i, 1);
     remapRemoved(i);
@@ -33450,6 +33457,7 @@ StepCheckBoot.add("app.js", (function () {
     raCancel();
     glClose(false);
     if (!opts.auto && !opts.byModel && ssExitPending()) { ssExitPress(); return; }
+    if (!opts.auto) topChecked();
     var text = problemText();
     if (!text) {
       state.result = { ok: false, problem: { message: t('pick-first') } };
@@ -35634,6 +35642,7 @@ StepCheckBoot.add("app.js", (function () {
     state.lines = next;
     Object.keys(state.unclear).forEach(function (k) { if (Number(k) >= idx) delete state.unclear[k]; });
     state.fromModel[idx] = true;
+    topWrote();
     delete state.prefilled[idx];
     noteHelp('pictures-wrote', true);
     if (state.sampleShown) { state.sampleShown = false; renderProblemLine(); }
@@ -36696,6 +36705,25 @@ StepCheckBoot.add("app.js", (function () {
     if (page) page.addEventListener('click', outside, true);
   }
 
+  var TOP = { startKey: null, typed: false, wrote: false };
+  function topKey() { return [state.topic, state.problemId, state.custom].join('|'); }
+  function topWorking() {
+    if (tree.view === 'tree') {
+      var q = tree.qc, d = tree.diag;
+      return !!((q && !q.finished) || (d && !d.finished));
+    }
+    var v = ssView();
+    if (v && v.phase === 'running') return true;
+    if (rgOn()) return true;
+    if (TOP.typed) return true;
+    return TOP.startKey !== null && topKey() !== TOP.startKey;
+  }
+  function topWrote() { TOP.wrote = true; }
+  function topChecked() { if (TOP.wrote && !TOP.typed) { TOP.typed = true; topUpdate(); } }
+  function topUpdate() {
+    var m = document.querySelector('.masthead');
+    if (m) m.classList.toggle('is-short', topWorking());
+  }
   function renderAiPill() {
     var pill = $('ai-pill');
     if (!AI.checked) { pill.dataset.state = 'pending'; pill.textContent = t('pill-pending'); pill.hidden = false; if ($('how-ai')) $('how-ai').hidden = true; return; }
@@ -37207,6 +37235,7 @@ StepCheckBoot.add("app.js", (function () {
     diagNext();
   }
   function renderDiagFull(focus) {
+    topUpdate();
     var el = clear($('tree-diag'));
     el.hidden = !diagReady();
     if (el.hidden) return;
@@ -37369,6 +37398,7 @@ StepCheckBoot.add("app.js", (function () {
     renderQuick(focus);
   }
   function renderQuick(focus) {
+    topUpdate();
     var el = clear($('tree-diag'));
     el.hidden = !qcReady();
     if (el.hidden) return;
@@ -39385,6 +39415,7 @@ StepCheckBoot.add("app.js", (function () {
     else if (W.way === 'session') ssHeadEntry(head, v, W);
     ssOptRender(on);
     ssStage(stage, v, on, redraw === true);
+    topUpdate();
     ssRenderSure(v);
     pfSync();
     if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
@@ -40239,6 +40270,7 @@ StepCheckBoot.add("app.js", (function () {
     if (idx === n) state.lines.push(res.text); else state.lines[idx] = res.text;
     delete state.copied[idx]; delete state.unclear[idx]; delete state.fromModel[idx]; delete state.prefilled[idx];
     state.edited = true;
+    topWrote();
     if (state.sampleShown) { state.sampleShown = false; renderProblemLine(); }
     if (G.F.tools === 'ineq' && G.F.system && G.view.marks.length === 2) {
       G.view.done.push({ a: G.view.marks[0], b: G.view.marks[1], style: G.view.style, shade: G.view.shade });
@@ -41274,6 +41306,7 @@ StepCheckBoot.add("app.js", (function () {
       try { window.history.pushState(null, '', window.location.pathname + window.location.search); } catch (e) {  }
     }
     if (focusTab) $('view-tab-' + name).focus();
+    topUpdate();
     if (name === 'practice') ssRender();
     if (name === 'tree' && fromTree && was !== 'tree') {
       if (tree.x && tree.xLang !== lang) { tree.xLang = lang; tree.x.setModel(treeModel(), lang); }
@@ -41697,6 +41730,7 @@ StepCheckBoot.add("app.js", (function () {
     whichRenderPicker();
     gdRender();
     rgRender();
+    topUpdate();
   }
 
   function noMath() {
@@ -41823,6 +41857,7 @@ StepCheckBoot.add("app.js", (function () {
     resetWork(first.sample, true, true);
     renderAll();
     runCheck({ auto: true });
+    TOP.startKey = topKey(); topUpdate();
 
     renderAiPill();
     var aiShow = function () { renderAiPill(); setupPhoto(); renderFeedback(); renderTeacher(); };
