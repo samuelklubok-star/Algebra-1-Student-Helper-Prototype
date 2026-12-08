@@ -106,9 +106,10 @@ Object.assign(CASES, {
   },
   slopeTriangle: {
     negative: ['(10 − 30)/(5 − 1)', (sc) => sc.kind === 'differences' && sc.labels.join('|') === '10 − 30|5 − 1'],
-    one: ['(2, 3) and (6, 11)', (sc) => sc.kind === 'points' && sc.labels.join('|') === '(2, 3)|(6, 11)' && sc.text.some((t) => t.key === 'vz-slope-legs-blank')],
+    one: ['(11 − 3)/(6 − 2)', (sc) => sc.kind === 'differences' && sc.labels.join('|') === '11 − 3|6 − 2' && sc.text.some((t) => t.key === 'vz-slope-legs')],
     square: ['x² + 1', null, 'shape'],
-    more: [['(2, 9) and (6, 1)', (sc) => sc.kind === 'points'], ['(2, 3) and (2, 8)', null, 'shape'], ['(1, 4) and (5, 4)', null, 'shape']]
+    // two points alone get no triangle: which way it leans would be the sign of the slope, part of the answer
+    more: [['(2, 3) and (6, 11)', null, 'shape'], ['(2, 9) and (6, 1)', null, 'shape'], ['(1, 4) and (5, 4)', null, 'shape']]
   },
   squareTiles: {
     negative: ['y = x² − 4x + 12', (sc) => sc.b === -4 && sc.part === '−4x' && sc.text.some((t) => t.key === 'vz-square-take')],
@@ -255,8 +256,10 @@ Object.keys(CASES).forEach((model) => {
   const tri = V.scene({ model: 'slopeTriangle', line: '(27 − 9)/(5 − 2)' }, {});
   ok(tri.ok && !shapesOf(tri).some((s) => /vz-grid|vz-tick|vz-axis/.test(s.cls || '')), 'slope triangle: no grid, tick or axis');
   noNumber(tri, [18, 3, 6], 'slope triangle (27 − 9)/(5 − 2)');
-  const tri2 = V.scene({ model: 'slopeTriangle', line: '(2, 3) and (6, 11)' }, {});
-  noNumber(tri2, [4, 8], 'slope triangle (2, 3) and (6, 11)');
+  // the triangle leans the same way whatever the signs: a rising and a falling slope draw the very same shapes
+  const shapeKey = (sc) => JSON.stringify(shapesOf(sc).filter((x) => x.type !== 'text'));
+  const up = V.scene({ model: 'slopeTriangle', line: '(30 − 10)/(5 − 1)' }, {}), down = V.scene({ model: 'slopeTriangle', line: '(10 − 30)/(5 − 1)' }, {});
+  ok(up.ok && down.ok && shapeKey(up) === shapeKey(down), 'slope triangle: a positive and a negative slope lean the same way (the sign is part of the answer)');
   const sq = V.scene({ model: 'squareTiles', line: 'x² + 6x = 72' }, {});
   ok(sq.ok && shapesOf(sq).filter((s) => s.type === 'text' && s.text === '?').length === 5, 'square tiles: both strips, the corner and its two sides are blank');
   noNumber(sq, [3, 9, 81, 3 + 'x'], 'square tiles x² + 6x');

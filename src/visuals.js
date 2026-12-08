@@ -69,7 +69,7 @@
     'vz-plot-lab-right', 'vz-plot-lab-left', 'vz-plot-lab-up', 'vz-plot-lab-down',
     // the later units (the December 2026 review, proposal 2.5)
     'vz-tables', 'vz-tables-one', 'vz-tables-blank', 'vz-chain', 'vz-chain-step', 'vz-chain-count', 'vz-chain-more', 'vz-chain-end',
-    'vz-slope', 'vz-slope-points', 'vz-slope-legs', 'vz-slope-legs-blank', 'vz-slope-slant', 'vz-square', 'vz-square-take', 'vz-square-sides', 'vz-square-corner',
+    'vz-slope', 'vz-slope-legs', 'vz-slope-slant', 'vz-square', 'vz-square-take', 'vz-square-sides', 'vz-square-corner',
     'vz-strips', 'vz-strip', 'vz-bar', 'vz-bar-whole', 'vz-bar-part', 'vz-cards',
     'vz-cap-twoTables', 'vz-cap-timesChain', 'vz-cap-slopeTriangle', 'vz-cap-squareTiles', 'vz-cap-fractionStrips', 'vz-cap-percentBar', 'vz-cap-numberCards'
   ].concat(GRID_TEXT_KEYS);
@@ -1622,7 +1622,7 @@
   // every value that would be worked out (never a sum, a product, a slope, a corner, a median or the next line):
   //   twoTables      a system: one small table per equation, every cell blank
   //   timesChain     an exponential a(b)^n: the start as written, then an arrow "× b" to a blank box, n times
-  //   slopeTriangle  two points, or (y2 − y1)/(x2 − x1) as written: a right triangle with no grid, no ticks, no scale
+  //   slopeTriangle  (y2 − y1)/(x2 − x1) as written: a right triangle with no grid, no ticks, no scale, always leaning up
   //   squareTiles    x² + bx: the x² tile, the x-term as two strips of the same size, a blank corner
   //   fractionStrips proper fractions a/b: one strip each, b equal parts, a shaded; no strip for the result
   //   percentBar     p% of n, or a decimal times n: the whole as written over a bar of that part, its amount blank
@@ -1726,51 +1726,39 @@
       labels: [K.a, step].concat(K.end ? [K.end] : []).concat(more ? ['…'] : []), start: K.a, factor: K.b, arrows: exact ? n : null, end: K.end };
   }
 
-  // a slope: two points as written (the triangle leans the way they go), or (y2 − y1)/(x2 − x1) as written (the legs
-  // carry the two differences; the triangle is a sketch with two-way arrows on its legs, since working out either
-  // difference would be the work). Never to scale, never a grid or a tick.
+  // a slope: (y2 − y1)/(x2 − x1) as written. The legs carry the two differences; the triangle is a sketch with two-way
+  // arrows on its legs, since working out either difference would be the work. Never to scale, never a grid or a tick,
+  // and it always leans the same way: which way two points go is the sign of the slope, part of the answer (the same
+  // reason the December 2026 review leaves a scatter plot on "Find r" to the owner), so two points alone get no triangle.
   function slopeIn(lineText) {
     var s = plainOf(lineText).replace(/\s+/g, ''), N = '(-?\\d+(?:\\.\\d+)?)';
     var m = new RegExp('^\\(' + N + '-' + N + '\\)/\\(' + N + '-' + N + '\\)$').exec(s);
-    if (m) return { dy: pretty(m[1]) + ' ' + MINUS + ' ' + pretty(m[2]), dx: pretty(m[3]) + ' ' + MINUS + ' ' + pretty(m[4]) };
-    if (/=/.test(String(lineText))) return null;
-    var pts = pointsIn(lineText);
-    if (pts.length !== 2 || pts[0].x === pts[1].x || pts[0].y === pts[1].y) return null;
-    var L = pts[0].x < pts[1].x ? pts[0] : pts[1], R = L === pts[0] ? pts[1] : pts[0];
-    return { from: '(' + pts[0].xs + ', ' + pts[0].ys + ')', to: '(' + pts[1].xs + ', ' + pts[1].ys + ')', L: '(' + L.xs + ', ' + L.ys + ')', R: '(' + R.xs + ', ' + R.ys + ')', down: R.y < L.y };
+    return m ? { dy: pretty(m[1]) + ' ' + MINUS + ' ' + pretty(m[2]), dx: pretty(m[3]) + ' ' + MINUS + ' ' + pretty(m[4]) } : null;
   }
   function slopeTriangle(vis, opts) {
     var cfg = configOf(opts), W = widthOf(opts, cfg);
     if (W < cfg.minWidth) return refuse('slopeTriangle', 'too-narrow');
     var Q = slopeIn(vis.line);
     if (!Q) return refuse('slopeTriangle', 'shape');
-    var pts = !!Q.L, legY = pts ? '?' : Q.dy, legX = pts ? '?' : Q.dx;
-    var room = Math.max(40, textWidth(legY, 13) + 16), tw = Math.min(230, W - 2 * PAD - room - (pts ? 40 : 10)), th = Math.round(tw * 0.55);
+    var legY = Q.dy, legX = Q.dx;
+    var room = Math.max(40, textWidth(legY, 13) + 16), tw = Math.min(230, W - 2 * PAD - room - 10), th = Math.round(tw * 0.55);
     if (tw < 90) return refuse('slopeTriangle', 'too-narrow');
-    var x0 = PAD + (pts ? 40 : 10), x1 = x0 + tw, yt = PAD + 22, yb = yt + th, shapes = [], down = pts && Q.down;
-    // the corners: the slanted side from the left point to the right one; the right angle under the higher end
-    var A = down ? [x0, yt] : [x0, yb], Bp = down ? [x1, yb] : [x1, yt], Cn = down ? [x0, yb] : [x1, yb];
+    var x0 = PAD + 10, x1 = x0 + tw, yt = PAD + 22, yb = yt + th, shapes = [];
+    // the corners: the slanted side from the lower left to the upper right; the right angle under the higher end
+    var A = [x0, yb], Bp = [x1, yt], Cn = [x1, yb];
     shapes.push(poly([A, Bp, Cn], 'vz-tri'));
     shapes.push(line(A[0], A[1], Bp[0], Bp[1], 'vz-tri__slant'));
     var vx = Cn[0], up = [vx, yt + 4], dn = [vx, yb - 4];
     shapes = shapes.concat(arrow(vx, (yt + yb) / 2, up[0], up[1], 'vz-step'), arrow(vx, (yt + yb) / 2, dn[0], dn[1], 'vz-step'));
     shapes = shapes.concat(arrow((x0 + x1) / 2, yb, x0 + 4, yb, 'vz-step'), arrow((x0 + x1) / 2, yb, x1 - 4, yb, 'vz-step'));
-    shapes.push(rect(Cn[0] + (down ? 0 : -10), yb - 10, 10, 10, 'vz-tri__corner'));
-    shapes.push(text(down ? vx - 8 : vx + 8, (yt + yb) / 2, legY, legY === '?' ? 'vz-cell__q' : 'vz-step__label', { anchor: down ? 'end' : 'start' }));
-    shapes.push(text((x0 + x1) / 2, yb + 16, legX, legX === '?' ? 'vz-cell__q' : 'vz-step__label'));
+    shapes.push(rect(Cn[0] - 10, yb - 10, 10, 10, 'vz-tri__corner'));
+    // centered to the right of the leg (the label's class centers its text, so an anchor of 'start' would put it on the line)
+    shapes.push(text(vx + 8 + textWidth(legY, 13) / 2, (yt + yb) / 2, legY, 'vz-step__label'));
+    shapes.push(text((x0 + x1) / 2, yb + 16, legX, 'vz-step__label'));
     // the slope itself: blank, beside the middle of the slanted side, on the side away from the right angle
-    shapes.push(text((A[0] + Bp[0]) / 2 + (down ? 12 : -12), (A[1] + Bp[1]) / 2 - 12, '?', 'vz-cell__q'));
-    var labels = [];
-    if (pts) {
-      shapes.push(text(A[0] - 4, A[1] + (down ? -12 : 14), Q.L, 'vz-point__label', { anchor: 'middle' }));
-      shapes.push(text(Bp[0] + 4, Bp[1] + (down ? 14 : -12), Q.R, 'vz-point__label', { anchor: 'middle' }));
-      labels.push(Q.L, Q.R);
-    } else labels.push(Q.dy, Q.dx);
-    var txt = [{ key: 'vz-slope' }];
-    if (pts) txt.push({ key: 'vz-slope-points', params: { a: Q.from, b: Q.to } }, { key: 'vz-slope-legs-blank' });
-    else txt.push({ key: 'vz-slope-legs', params: { dy: Q.dy, dx: Q.dx } });
-    txt.push({ key: 'vz-slope-slant' });
-    return { ok: true, model: 'slopeTriangle', width: W, height: yb + 26 + PAD, shapes: shapes, text: txt, labels: labels, kind: pts ? 'points' : 'differences', part: pts ? null : Q.dy, expr: pts ? null : Q.dx };
+    shapes.push(text((A[0] + Bp[0]) / 2 - 12, (A[1] + Bp[1]) / 2 - 12, '?', 'vz-cell__q'));
+    var txt = [{ key: 'vz-slope' }, { key: 'vz-slope-legs', params: { dy: Q.dy, dx: Q.dx } }, { key: 'vz-slope-slant' }];
+    return { ok: true, model: 'slopeTriangle', width: W, height: yb + 26 + PAD, shapes: shapes, text: txt, labels: [Q.dy, Q.dx], kind: 'differences', part: Q.dy, expr: Q.dx };
   }
 
   // completing the square: a side holding x² (coefficient 1) and one x-term with a whole number, no parentheses.

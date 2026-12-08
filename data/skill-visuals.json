@@ -474,7 +474,7 @@
    "visuals": [
     "slopeTriangle"
    ],
-   "why": "A slope triangle with no grid, ticks or scale: the two changes as written (or blank) on its legs."
+   "why": "A slope triangle with no grid, ticks or scale: the two changes as written on its legs, always leaning the same way."
   },
   "func-compare": {
    "visuals": [],
@@ -525,7 +525,7 @@
    "visuals": [
     "slopeTriangle"
    ],
-   "why": "A slope triangle with no grid, ticks or scale: the two changes as written (or blank) on its legs."
+   "why": "A slope triangle with no grid, ticks or scale: the two changes as written on its legs, always leaning the same way."
   },
   "linf-graph-slope-intercept": {
    "visuals": [],
