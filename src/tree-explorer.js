@@ -1270,17 +1270,23 @@
     }
     // student mode: the drawer holds the page's own panel for the skill (#tree-details, filled by opts.details), then
     // "Set as goal" and the goal's route
+    // The page's panel may take the Close button into its own title bar (opts.details(el, id, { close }): the skill's
+    // name, its status and its one main button, review 4.10); when it does not, the bar names the region as before.
     function studentPanel() {
       var id = st.skill;
-      els.panel.appendChild(h('div', { 'class': 'te-panel__top' }, [h('span', { 'class': 'te-panel__where', style: regionStyle(M.skills[id].unit) }, [icon(M.skills[id].unit, 'te-icon--sm'), regionName(M.skills[id].unit)]),
-        h('button', { type: 'button', 'class': 'btn btn--quiet te-panel__close', 'data-key': 'panel-close', 'aria-label': W('tx-close-aria'), on: { click: closePanel } }, [lineIcon('close', '✕'), W('tx-close')])]));
+      var closeBtn = h('button', { type: 'button', 'class': 'btn btn--quiet te-panel__close', 'data-key': 'panel-close', 'aria-label': W('tx-close-aria'), on: { click: closePanel } }, [lineIcon('close', '✕'), W('tx-close')]);
       var body = h('div', { 'class': 'te-panel__body' });
       els.panel.appendChild(body);
       var det = h('div', { 'class': 'tree-details', id: 'tree-details' });
       body.appendChild(det);
+      var bar = function () {
+        if (det.contains(closeBtn)) return;
+        els.panel.insertBefore(h('div', { 'class': 'te-panel__top' }, [h('span', { 'class': 'te-panel__where', style: regionStyle(M.skills[id].unit) }, [icon(M.skills[id].unit, 'te-icon--sm'), regionName(M.skills[id].unit)]), closeBtn]), body);
+      };
       // a skill picker (Part B) fills the drawer itself (pick.details): its own panel, and no goal box
-      if (st.pick && typeof st.pick.details === 'function') { st.pick.details(det, id); return; }
-      if (opts.details) opts.details(det, id);
+      if (st.pick && typeof st.pick.details === 'function') { bar(); st.pick.details(det, id); return; }
+      if (opts.details) opts.details(det, id, { close: closeBtn });
+      bar();
       var goalOn = st.light && st.light.kind === 'goal' && st.light.id === id;
       var box = h('div', { 'class': 'te-goalbox' });
       box.appendChild(h('div', { 'class': 'te-actions' }, [h('button', { type: 'button', 'class': 'btn btn--ghost te-goal', 'data-key': 'goal', 'aria-pressed': goalOn ? 'true' : 'false',

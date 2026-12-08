@@ -6109,7 +6109,14 @@
       !(tree.qcFound && tree.qcFound.units[u]) && !qcBelow(u) && qcRegionLive(u) && !(NM && NM.active && NM.phase !== 'done');
   }
   function qcRegionNote(u) {
-    if (!progReady() || !qcOfferOk(u)) return null;
+    if (!progReady()) return null;
+    // no offer: the region's header still has "Check this region" (review 4.10: it lives here, not in the skill's drawer),
+    // the same button the drawer had, there in quick mode while no check is open and the region has a skill not done
+    if (!qcOfferOk(u)) {
+      if (!(qcMode() === 'quick' && qcReady() && !qcBusy() && qcRegionLive(u)) || (NM && NM.active && NM.phase !== 'done')) return null;
+      return h('p', { class: 'qc-head', id: 'qc-region-head', 'data-unit': u }, h('button', { type: 'button', class: 'btn btn--ghost qc-btn', id: 'qc-region-go', 'data-unit': u,
+        onclick: function () { if (!qcBusy()) qcStart(u); } }, iconAs('map', 'qc-btn__icon'), h('span', { text: t('qc-region-go') })));
+    }
     tree.qcOffer.shown = u;
     var Qr = qcPlan(u);
     return h('div', { class: 'qc-offer', id: 'qc-offer', 'data-unit': u },
@@ -6137,8 +6144,7 @@
     tree.unlockUsed = tree.unlockUsed || {};
     var plan = UNL.plan(tree.cat, tree.prog, id, { items: diagItems(), used: tree.unlockUsed, problems: D.problems });
     tree.unlock = { id: id, plan: plan, state: UNL.init(), current: null, note: '', typed: '', finished: false, result: null, again: false };
-    var qo = $('qc-offer');   // step N: no region-check offer while an unlock check is open
-    if (qo && qo.parentNode) qo.parentNode.removeChild(qo);
+    ['qc-offer', 'qc-region-head'].forEach(function (x) { var qo = $(x); if (qo && qo.parentNode) qo.parentNode.removeChild(qo); });   // step N: no region check while an unlock check is open
     unlockNext();
   }
   function unlockQuestion() {
@@ -6179,14 +6185,16 @@
     unlockNext();
   }
   function unlockClose() { tree.unlock = null; renderTreeDetails(); var b = $('unl-offer'); if (b) b.focus(); }
+  function unlockOfferBtn(id) { return h('button', { type: 'button', class: 'btn btn--primary', id: 'unl-offer', onclick: function () { unlockStart(id); } }, t('unl-offer')); }
   // the panel inside the skill's details: the offer, a question, or the result
-  function renderUnlockCheck(n, v) {
+  // inHead: the drawer's title bar carries the offer's button (review 4.10), so the box keeps only its words
+  function renderUnlockCheck(n, v, inHead) {
     var U = tree.unlock && tree.unlock.id === n.id ? tree.unlock : null;
     var box = h('section', { class: 'diag unl', id: 'tree-unlock-check', 'aria-label': t('unl-aria') });
     if (!U) {
       box.appendChild(h('h4', { text: t('unl-offer-title') }));
       box.appendChild(h('p', { text: t('unl-text') }));
-      box.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'unl-offer', onclick: function () { unlockStart(n.id); } }, t('unl-offer')));
+      if (!inHead) box.appendChild(unlockOfferBtn(n.id));
       return box;
     }
     if (U.finished) {
@@ -10796,16 +10804,23 @@
   }
   // The skill's panel in the tree's side drawer (src/tree-explorer.js calls it with #tree-details; the unlock check and
   // the tutor's buttons call it again to redraw the open panel)
-  function renderTreeDetails(target) {
+  // o.close (src/tree-explorer.js): the drawer's Close button. The panel then starts with its own title bar (review
+  // 4.10, December 2026): the skill's name, its status in words and the ONE filled button ("Practice this skill" or
+  // "Unlock with a quick check"), sticky at the drawer's top. A redraw from the page (the unlock check) keeps that button.
+  function renderTreeDetails(target, id, o) {   // id: the skill src/tree-explorer.js names (tree.selected is the same one)
     var el = target || $('tree-details');
     if (!el) return;
+    if (o && o.close) tree.drawerClose = o.close;
     clear(el);
     var n = tree.selected && treeIndex()[tree.selected];
     if (target && !n && tree.x) n = treeIndex()[tree.x.state.skill];
     if (!n) { el.appendChild(h('p', { class: 'tree-details__pick', text: t('tree-pick') })); return; }
     var sk = MAP.filter(function (x) { return x.id === n.id; })[0];
     var v = progReady() ? PG.view(tree.cat, tree.prog, n.id, today()) : null;
-    el.appendChild(h('h3', { id: 'te-panel-title', tabindex: '-1', text: skillName(n.id) }));
+    var title = h('h3', { id: 'te-panel-title', tabindex: '-1', text: skillName(n.id) });
+    var closeBtn = tree.drawerClose && $('te-panel') && $('te-panel').contains(el) ? tree.drawerClose : null;
+    var head = closeBtn ? h('div', { class: 'te-panel__top tree-head' }, h('div', { class: 'tree-head__name' }, title, closeBtn)) : null;
+    el.appendChild(head || title);
     var nick = t('nick-' + n.id);
     if (nick !== 'nick-' + n.id) el.appendChild(h('p', { class: 'tree-details__nick' }, h('span', { text: t('tree-nickname') + ' ' }), h('strong', { text: nick })));
     el.appendChild(h('p', { class: 'tree-details__branch', text: branchName(n.unit) + (n.bonus ? ' · ' + t('tree-bonus-note') : '') }));
@@ -10834,17 +10849,24 @@
       if (v.status === 'locked' && !v.unlocked) stBox.appendChild(goList(v.missing));
       // a locked skill (not opened by the tutor): the unlock check (part 2, section 6), or its result just after it ran
       // (a skill whose every question is a guess, like a two-word classification, has no unlock check: Part 3 review)
-      if (unlockReady() && ((v.status === 'locked' && !v.unlocked && unlockOffered(n.id)) || (tree.unlock && tree.unlock.id === n.id && tree.unlock.finished))) stBox.appendChild(renderUnlockCheck(n, v));
+      if (unlockReady() && ((v.status === 'locked' && !v.unlocked && unlockOffered(n.id)) || (tree.unlock && tree.unlock.id === n.id && tree.unlock.finished))) stBox.appendChild(renderUnlockCheck(n, v, !!head));
       // right after a passed unlock check its box above already carries "Practice this skill" (one button, not two)
       var unlPassed = !!(tree.unlock && tree.unlock.id === n.id && tree.unlock.finished && tree.unlock.result && tree.unlock.result.passed);
+      var mainBtn = null;
       if (!unlPassed && (v.status === 'open' || v.status === 'working' || v.status === 'refresh' || v.unlocked && v.status === 'locked')) {
-        stBox.appendChild(h('button', { type: 'button', class: 'btn btn--primary tree-practice', onclick: function () { practiceSkill(n.id); } }, t('tree-practice')));
+        mainBtn = h('button', { type: 'button', class: 'btn btn--primary tree-practice', onclick: function () { practiceSkill(n.id); } }, t('tree-practice'));
+        if (!head) stBox.appendChild(mainBtn);
+      } else if (head && unlockReady() && v.status === 'locked' && !v.unlocked && unlockOffered(n.id) && !(tree.unlock && tree.unlock.id === n.id)) mainBtn = unlockOfferBtn(n.id);
+      if (head) {
+        // the title bar's second row: where the skill stands, in words beside its icon, and the one filled button
+        var icons = (TE.config && TE.config.states) || {};
+        head.appendChild(h('div', { class: 'tree-head__act' }, h('p', { class: 'tree-head__status tree-head__status--' + v.status, 'data-status': v.status },
+          treeStatusIcon(v.status, icons, 'tree-legend__icon tree-head__icon'), h('span', { text: t(ST_ICON[v.status]) })), mainBtn));
       }
       // step N: a check-up credit is checked once, until a problem of the skill is solved
       if ((v.status === 'done' || v.status === 'refresh') && v.source === 'diagnostic' && !v.clean) stBox.appendChild(h('p', { class: 'tree-status__note qc-checked', 'data-checked-once': 'true', text: t('qc-node-checked') }));
       el.appendChild(stBox);
-      // the region check from the panel: always there in quick mode (no check open), whatever the automatic offer did
-      if (qcMode() === 'quick' && qcReady() && !qcBusy() && qcRegionLive(n.unit)) el.appendChild(h('p', { class: 'qc-panel' }, h('button', { type: 'button', class: 'btn btn--ghost qc-btn', id: 'qc-region-panel', 'data-unit': n.unit, onclick: function () { qcStart(n.unit); } }, iconAs('map', 'qc-btn__icon'), h('span', { text: t('qc-region-go') }))));
+      // "Check this region" lives in the region's header only (review 4.10: qcRegionNote); the drawer has one main button
       // naming the skills (Part B): this visit's count for the node (a close pick counts half)
       if (v.named > 0) el.appendChild(h('p', { class: 'tree-named', 'data-named': nmNumber(v.named) }, iconAs('star', 'tree-named__icon'), ' ', t('nm-node', { n: nmNumber(v.named) })));
     }
@@ -10857,7 +10879,10 @@
     var doneNeeds = n.prerequisites.filter(function (id) { return above.indexOf(id) < 0; });
     var needs = above.length ? h('div', null, h('h4', { text: t('tree-needs') }), doneNeeds.length ? goList(doneNeeds) : null,
       h('p', { class: 'tree-needs-above', text: t('tree-needs-above') })) : list(t('tree-needs'), n.prerequisites, t('tree-needs-none'));
-    el.appendChild(h('div', { class: 'tree-details__lists' }, needs, list(t('tree-opens'), n.needs, t('tree-opens-none'))));
+    // what the skill opens is folded (review 4.10): a closed list the student opens when they want it
+    var opens = n.needs.length ? h('details', { class: 'tree-opens' }, h('summary', { class: 'tree-opens__sum' }, h('span', { text: t('tree-opens') + ' (' + n.needs.length + ')' })), goList(n.needs)) :
+      list(t('tree-opens'), n.needs, t('tree-opens-none'));
+    el.appendChild(h('div', { class: 'tree-details__lists' }, needs, opens));
     cameUpBox(el, n.id);
     whichTreeBox(el, n.id);
     findTreeBox(el, n.id);   // "Find the mistake" (six improvements, Part 1, item 3)

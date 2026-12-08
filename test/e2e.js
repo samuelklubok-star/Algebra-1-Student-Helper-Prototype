@@ -1889,8 +1889,8 @@ async function quickChecks(browser) {
     await page.waitForSelector('.te-branch[data-unit="number"]');
     ok('quick: after "Not now", no automatic offer again this visit', !(await page.$('#qc-offer')));
     await treeOpen(page, 'num-simplify-sqrt');
-    ok('quick: the node panel\'s "Check this region" stays', !!(await page.$('#qc-region-panel')));
-    await page.click('#qc-region-panel');
+    ok('quick: "Check this region" stays, in the region\'s header (review 4.10: not in the skill\'s drawer)', !!(await page.$('.te-branch #qc-region-go')) && !(await page.$('#te-panel #qc-region-go')));
+    await page.click('#qc-region-go');
     const rs = await qcScreen(page);
     ok('quick: "Check this region": the same cards along that region\'s chain, under its name', rs.kind === 'card' && QC_CFG.spine.number.includes(rs.skill) && (await text(page, '.qc-region')) === 'Quick check: Numbers and roots', JSON.stringify(rs));
     await page.click('#qc-stop');
@@ -1936,7 +1936,7 @@ async function quickChecks(browser) {
     await treeOpen(p5, 'expr-factor-structure');
     await p5.click('#unl-offer');
     await p5.waitForSelector('#unl-answer');
-    ok('quick: an unlock check opened: the region offer goes, and the panel has no "Check this region"', !(await p5.$('#qc-offer')) && !(await p5.$('#qc-region-panel')));
+    ok('quick: an unlock check opened: the region offer goes, and the page has no "Check this region"', !(await p5.$('#qc-offer')) && !(await p5.$('#qc-region-go')));
     ok('quick: no page errors (offer and unlock)', P5.errors.length === 0 && P4.errors.length === 0, P5.errors.concat(P4.errors).join(' | '));
     await P5.ctx.close();
   }
@@ -14871,6 +14871,115 @@ async function feel48Checks(browser) {
   }
 }
 
+// ---- December 2026 review, proposal 4.10: a skill drawer with one main button. The drawer's sticky title bar names the
+// skill (not the region), says its status in words beside the icon and carries the ONE filled button ("Practice this
+// skill" or "Unlock with a quick check"); "Opens up" is folded; "Check this region" sits in the region's header only;
+// the sheet is taller on a phone. Keyboard, Spanish, 320 px, dark, forced colors, nothing stored or sent.
+async function feel410Checks(browser) {
+  const STR = require('../src/strings.js');
+  const outside = (page, sent) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  const drawer = (page) => page.evaluate(() => {
+    const p = document.getElementById('te-panel'), d = document.getElementById('tree-details'), head = d && d.querySelector('.tree-head');
+    const vis = (b) => b.getClientRects().length > 0 && !b.closest('details:not([open])');
+    const prim = Array.from(p.querySelectorAll('.btn--primary')).filter(vis);
+    const st = head && head.querySelector('.tree-head__status');
+    const opens = d.querySelector('details.tree-opens');
+    return { head: !!head, firstChild: !!head && d.firstElementChild === head, title: head && (head.querySelector('h3#te-panel-title') || {}).textContent, close: !!head && !!head.querySelector('[data-key="panel-close"]'),
+      status: st ? st.textContent.trim() : null, statusIcon: !!st && !!st.querySelector('[aria-hidden="true"]'), primary: prim.map((b) => (b.id || b.classList[2] || b.className) + (head && head.contains(b) ? '@head' : '')),
+      oldBar: !!p.querySelector(':scope > .te-panel__top'), where: !!p.querySelector('.te-panel__where'), region: !!p.querySelector('#qc-region-panel, #qc-region-go'),
+      opens: opens ? { open: opens.open, sum: opens.querySelector('summary').textContent, go: opens.querySelectorAll('.tree-go').length } : null,
+      sheet: Math.round(p.getBoundingClientRect().height), vh: innerHeight, sideways: document.documentElement.scrollWidth > innerWidth || p.scrollWidth > p.clientWidth };
+  });
+  const headTop = (page) => page.evaluate(() => { const p = document.getElementById('te-panel'), t = p.querySelector('.tree-head'), cs = getComputedStyle(p); return Math.round(t.getBoundingClientRect().top - p.getBoundingClientRect().top - parseFloat(cs.borderTopWidth)); });
+
+  // A. English at 1280 px: a locked skill, then an open one; the fold by keyboard; the unlock check from the bar
+  {
+    const sent = [];
+    const { page, ctx, errors } = await newPage(browser, {});
+    outside(page, sent);
+    await treeOpen(page, 'lin-distribute');
+    const a = await drawer(page);
+    ok('feel-4-10: a locked skill\'s drawer starts with its title bar: the skill\'s name, Close, "Locked" in words beside its icon, and "Unlock with a quick check" as its one filled button',
+      a.head && a.firstChild && a.title === SKILL_NAME['lin-distribute'] && a.close && a.status === STR.en['tree-st-locked'] && a.statusIcon && a.primary.join() === 'unl-offer@head' && !a.oldBar && !a.where, JSON.stringify(a));
+    ok('feel-4-10: the unlock box keeps its words but not a second button, and the drawer has no "Check this region"',
+      (await text(page, '#tree-unlock-check')).includes(STR.en['unl-text']) && !(await page.$('#tree-unlock-check #unl-offer')) && !a.region, JSON.stringify(a));
+    ok('feel-4-10: "Opens up" is folded, with its count, and its skills are inside', !!a.opens && !a.opens.open && a.opens.sum === STR.en['tree-opens'] + ' (' + a.opens.go + ')' && a.opens.go > 0, JSON.stringify(a.opens));
+    await page.focus('#tree-details details.tree-opens > summary');
+    await page.keyboard.press('Enter');
+    ok('feel-4-10: Enter on "Opens up" opens the list', await page.evaluate(() => document.querySelector('#tree-details details.tree-opens').open));
+    // keyboard: the title has focus on open; Tab reaches Close, then the main button
+    await page.click('[data-key="panel-close"]');
+    await treeShow(page, 'lin-distribute');
+    await page.focus('#tree-explorer .tree-node[data-id="lin-distribute"]');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'te-panel-title');
+    await tabKey(page);
+    const f1 = await page.evaluate(() => document.activeElement.getAttribute('data-key'));
+    await tabKey(page);
+    const f2 = await page.evaluate(() => document.activeElement.id);
+    ok('feel-4-10: by keyboard the drawer opens on the skill\'s name, then Tab reaches Close and the main button', f1 === 'panel-close' && f2 === 'unl-offer', f1 + ' / ' + f2);
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#unl-answer');
+    const b = await drawer(page);
+    ok('feel-4-10: while the unlock check runs, the bar says "Locked" and carries no filled button (the question\'s own button is the only one)', b.status === STR.en['tree-st-locked'] && b.primary.join() === 'unl-next', JSON.stringify(b));
+    await page.click('#unl-stop');
+    await page.click('#unl-close');
+    ok('feel-4-10: "Back to the skill" puts the bar\'s button back, with focus', await page.evaluate(() => document.activeElement.id === 'unl-offer' && !!document.activeElement.closest('.tree-head')));
+    // an open skill: "Practice this skill" in the bar
+    await treeOpen(page, 'found-integer-add-sub');
+    const c = await drawer(page);
+    ok('feel-4-10: an open skill\'s bar says "Open" and its one filled button is "Practice this skill"', c.status === STR.en['tree-st-open'] && c.primary.join() === 'tree-practice@head' && (await text(page, '#tree-details .tree-head .tree-practice')) === STR.en['tree-practice'], JSON.stringify(c));
+    // the bar stays at the drawer's top when the drawer scrolls
+    await page.evaluate(() => { document.getElementById('te-panel').scrollTop = 400; });
+    ok('feel-4-10 (1280 px): the title bar stays at the drawer\'s top when it scrolls', Math.abs(await headTop(page)) <= 1);
+    await page.click('#tree-details .tree-practice');
+    ok('feel-4-10: "Practice this skill" in the bar opens Practice', await page.evaluate(() => !document.getElementById('view-practice').hidden));
+    ok('feel-4-10 (1280 px): nothing stored or sent', sent.length === 0 && await stored(page), sent.join(' | '));
+    ok('feel-4-10 (1280 px): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // B. "Check this region" in the region's header only (quick mode), and it starts the region check
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+    await qcOpen(page);
+    await page.evaluate(() => { location.hash = '#branch-number'; });
+    await page.waitForSelector('.te-branch[data-unit="number"]');
+    const hd = await page.evaluate(() => { const b = document.getElementById('qc-region-go'); return b ? { words: b.textContent.trim(), inHead: !!b.closest('.te-branch') && !b.closest('#te-panel'), filled: b.classList.contains('btn--primary') } : null; });
+    ok('feel-4-10: a region\'s header has "Check this region" (outlined) when no offer shows', !!hd && hd.words === STR.en['qc-region-go'] && hd.inHead && !hd.filled && !(await page.$('#qc-offer')), JSON.stringify(hd));
+    await treeOpen(page, 'num-simplify-sqrt');
+    ok('feel-4-10: the skill\'s drawer has no "Check this region"; the header keeps it', !(await drawer(page)).region && !!(await page.$('.te-branch #qc-region-go')));
+    await page.click('[data-key="panel-close"]');
+    await page.focus('#qc-region-go');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('.qc-region');
+    ok('feel-4-10: the header\'s "Check this region" starts that region\'s check', (await text(page, '.qc-region')) === 'Quick check: Numbers and roots');
+    ok('feel-4-10 (region): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // C. a phone: Spanish at 390 px (the taller sheet), then 320 px dark, and 320 px forced colors in Spanish
+  for (const o of [{ vp: { width: 390, height: 740 }, es: true }, { vp: { width: 320, height: 568 }, dark: true }, { vp: { width: 320, height: 568 }, forced: true, es: true }]) {
+    const sent = [];
+    const L = o.es ? 'es' : 'en', name = 'feel-4-10 (' + o.vp.width + ' px' + (o.es ? ', Spanish' : '') + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
+    const { page, ctx, errors } = await newPage(browser, { viewport: o.vp, dark: o.dark, forced: o.forced, query: o.es ? '?lang=es' : '' });
+    outside(page, sent);
+    await page.click('#view-tab-tree');
+    await treeOpen(page, 'lin-distribute');
+    const a = await drawer(page);
+    const nameWant = o.es ? ES_SKILLS['lin-distribute'].name : SKILL_NAME['lin-distribute'];
+    ok(name + ': the bar names the skill, says its status in words and has the one filled button', a.head && a.title === nameWant && a.status === STR[L]['tree-st-locked'] && a.primary.join() === 'unl-offer@head' &&
+      (await text(page, '#unl-offer')) === STR[L]['unl-offer'], JSON.stringify(a));
+    ok(name + ': the sheet is taller (up to four fifths of the screen, 10rem left above it; it was 55%), and nothing scrolls sideways', a.sheet >= Math.min(0.8 * a.vh, a.vh - 160) - 2 && a.sheet <= 0.8 * a.vh + 1 && a.sheet > 0.7 * a.vh && !a.sideways, JSON.stringify(a));
+    const btn = await page.$eval('#unl-offer', (e) => { const r = e.getBoundingClientRect(); return { h: r.height, inView: r.top >= 0 && r.bottom <= innerHeight }; });
+    ok(name + ': the main button is 44 px tall or more and on the screen', btn.h >= 44 && btn.inView, JSON.stringify(btn));
+    await page.evaluate(() => { document.getElementById('te-panel').scrollTop = 300; });
+    ok(name + ': the bar stays at the sheet\'s top when it scrolls', Math.abs(await headTop(page)) <= 1);
+    ok(name + ': nothing stored or sent', sent.length === 0 && await stored(page), sent.join(' | '));
+    ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 let browser;
 (async () => {
   browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
@@ -14899,6 +15008,8 @@ let browser;
   if (process.env.E2E_ONLY === 'feel-4-6') { await feelTopChecks(browser); await finish(); return; }
   // the December 2026 review, 4.7: fewer controls around one line of work
   if (process.env.E2E_ONLY === 'feel-4-7') { await feel47Checks(browser); await finish(); return; }
+  // E2E_ONLY=feel-4-10 runs the checks of the December 2026 review's proposal 4.10 alone (a skill drawer with one main button)
+  if (process.env.E2E_ONLY === 'feel-4-10') { await feel410Checks(browser); await finish(); return; }
   // E2E_ONLY=own runs Part B's checks alone ("My own problem" and naming the skills)
   if (process.env.E2E_ONLY === 'own') { await ownChecks(browser); await finish(); return; }
   // E2E_ONLY=used runs the used-skills checks alone ("What you just practiced" lights every skill the problem used)
