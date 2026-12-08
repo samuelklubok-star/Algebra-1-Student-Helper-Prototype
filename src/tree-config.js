@@ -221,6 +221,10 @@
       // Educator Guide to the Regents Examination in Algebra I (Next Generation), updated October 2023: the middle of
       // each range. A skill's category is its first Algebra I standard (AI-N, AI-A, AI-F, AI-S); a category's share is
       // split evenly over its Algebra I skills. Foundations and bonus skills don't count.
+      // How the page shows it (December 2026 review, proposal 1.5; display only, the weights above don't change): until
+      // `readyFrom` skills that count toward the Regents are done, the bar under the tree is a count of them ("3 skills
+      // done toward the Regents"), not a small percentage; from then on, the "Regents ready" bar.
+      readyFrom: 8,
       regents: {
         source: 'NYSED, Educator Guide to the Regents Examination in Algebra I (Next Generation), October 2023: percent of test credits',
         categories: { N: [4, 10], A: [48, 61], F: [24, 32], S: [7, 15] }

@@ -6061,11 +6061,15 @@
         h('span', { class: 'field-note hud-xp-note', id: 'hud-xp-note', text: t('hud-xp-note', { alone: GM.config.xp.solvedAlone, help: GM.config.xp.solvedWithHelp }) })),
       h('li', null, iconAs('flame', 'hud-icon'), h('strong', { id: 'hud-streak', text: String(streak) }), ' ' + t(streak === 1 ? 'hud-streak-one' : 'hud-streak')),
       h('li', null, iconAs('snow', 'hud-icon'), h('strong', { id: 'hud-freezes', text: String(tree.meta.freezes) }), ' ' + t(tree.meta.freezes === 1 ? 'hud-freezes-one' : 'hud-freezes')));
-    var bar = h('div', { class: 'hud-ready' },
+    // "Regents ready" waits until it means something (December 2026 review, 1.5; display only): a count of the done
+    // skills that count toward the Regents until `game.readyFrom` of them are done, then the percentage bar
+    var RV = GM.readyView(w, isDoneId), bar = RV.bar ? h('div', { class: 'hud-ready', id: 'hud-ready' },
       h('p', { class: 'hud-ready__label' }, h('strong', { text: t('hud-ready', { n: ready }) })),
       h('div', { class: 'hud-ready__bar', role: 'progressbar', 'aria-valuenow': String(ready), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': t('hud-ready-aria') },
         h('span', { style: 'width:' + ready + '%' })),
-      h('p', { class: 'field-note hud-ready__note', text: t('hud-ready-note') }));
+      h('p', { class: 'field-note hud-ready__note', text: t('hud-ready-note') })) : h('div', { class: 'hud-ready hud-ready--count', id: 'hud-ready' },
+      h('p', { class: 'hud-ready__label' }, h('strong', { text: !RV.n ? t('hud-ready-start') : t(RV.n === 1 ? 'hud-ready-count-one' : 'hud-ready-count', { n: RV.n }) })),
+      h('p', { class: 'field-note hud-ready__note', text: t('hud-ready-later', { n: RV.from }) }));
     var rocket = h('div', { class: 'hud-rocket' }, rocketSvg(R, launches),
       h('p', { class: 'hud-rocket__words', id: 'hud-rocket', text: t('hud-rocket', { parts: parts, all: R.partsAll, upgrades: rkCount('rk-upgrades', R.upgrades), decorations: rkCount('rk-decorations', R.decorations), launches: launches, missions: B.length, stop: t('rk-stop-' + R.stopId) }) }),
       h('p', { class: 'hud-rocket__next', id: 'hud-rocket-next', text: rocketNextText(R, R.next) }),

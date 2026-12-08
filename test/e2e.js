@@ -12464,6 +12464,81 @@ async function feel11Checks(browser) {
   }
 }
 
+// December 2026 review, proposal 1.5 (docs/review-2026-12-feel.md): "Regents ready" waits until it means something.
+// Until `game.readyFrom` done skills count toward the Regents, the bar under the tree is a count of them in words, never
+// a small percentage; from then on the "Regents ready" bar as before (same percent as src/game.js regentsReady). English
+// and Spanish, 320 px, dark and forced colors (the bar's edge), keyboard (the save code typed in), nothing stored or
+// sent. E2E_ONLY=feel-1-5 runs these checks alone.
+async function feel15Checks(browser) {
+  const GM = require('../src/game.js'), STR = require('../src/strings.js'), SCODE = require('../src/savecode.js'), ENG = require('../src/engine.js'), TCFG = require('../src/tree-config.js');
+  const SKILLS = require('../data/skills.json'), W = GM.weights(SKILLS), WIDS = Object.keys(W), FROM = TCFG.game.readyFrom;
+  const fill = (lg, key, params) => ENG.fillMessage(STR[lg][key], params);
+  const today = (() => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); })();
+  const codeFor = (done) => SCODE.encode({ day: today, done: done, fresh: Object.fromEntries(done.map((id) => [id, today])), xp: 0, streak: 0, freezes: 0, abilities: [], solved: 0, quests: 0 });
+  // the save code typed in and sent with Enter, keyboard only
+  const loadCode = async (page, done) => {
+    await page.fill('#save-input', '');
+    await page.focus('#save-input'); await page.keyboard.type(codeFor(done)); await page.keyboard.press('Enter');
+    await page.waitForSelector('#save-note'); await page.waitForSelector('#hud-ready');
+  };
+  const read = (page) => page.evaluate(() => {
+    const r = document.getElementById('hud-ready'), pb = r && r.querySelector('[role="progressbar"]');
+    return r ? { count: r.classList.contains('hud-ready--count'), label: r.querySelector('.hud-ready__label').textContent, note: (r.querySelector('.hud-ready__note') || {}).textContent || '',
+      pb: pb ? { now: pb.getAttribute('aria-valuenow'), name: pb.getAttribute('aria-label') } : null, text: r.textContent, n: document.querySelectorAll('.hud-ready').length,
+      focusable: r.querySelectorAll('button, a, input, [tabindex]').length, pageW: document.documentElement.scrollWidth, winW: window.innerWidth } : null;
+  });
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  const watch = (page) => { const sent = []; page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u.slice(0, 80)); }); return sent; };
+  ok('feel 1.5: readyFrom is a whole number above 1, and there are enough Regents skills to reach it', Number.isInteger(FROM) && FROM > 1 && WIDS.length >= FROM, String(FROM));
+  for (const L of [{ lg: 'en', tag: 'English', opts: {} }, { lg: 'es', tag: 'Spanish at 320 px', opts: { query: '?lang=es', viewport: { width: 320, height: 800 } } }]) {
+    const { page, ctx, errors } = await newPage(browser, L.opts), sent = watch(page);
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#hud-ready');
+    let v = await read(page);
+    ok('feel 1.5 (' + L.tag + '): a new student sees a kind line in words, no percent and no "Regents ready" bar',
+      !!v && v.count && v.n === 1 && !v.pb && v.label === STR[L.lg]['hud-ready-start'] && v.note === fill(L.lg, 'hud-ready-later', { n: FROM }) && !/%/.test(v.text) && v.text.indexOf(fill(L.lg, 'hud-ready', { n: 0 })) < 0 && v.focusable === 0, JSON.stringify(v));
+    ok('feel 1.5 (' + L.tag + '): the tree tab fits the width', !!v && v.pageW <= v.winW, JSON.stringify(v && [v.pageW, v.winW]));
+    // a done foundations skill carries no Regents share: it is not counted (a loaded code adds to what is done, so the
+    // counts below only grow)
+    const fnd = SKILLS.find((s) => !W[s.id] && s.unit === 'foundations').id;
+    await loadCode(page, [fnd]);
+    v = await read(page);
+    ok('feel 1.5 (' + L.tag + '): a done skill with no Regents share is not counted', !!v && v.count && !v.pb && v.label === STR[L.lg]['hud-ready-start'], JSON.stringify(v));
+    await loadCode(page, [fnd].concat(WIDS.slice(0, 1)));
+    v = await read(page);
+    ok('feel 1.5 (' + L.tag + '): one Regents skill done is the singular count line, still no bar', !!v && v.count && !v.pb && v.label === STR[L.lg]['hud-ready-count-one'] && !/%/.test(v.text), JSON.stringify(v));
+    await loadCode(page, [fnd].concat(WIDS.slice(0, FROM - 1)));
+    v = await read(page);
+    ok('feel 1.5 (' + L.tag + '): ' + (FROM - 1) + ' Regents skills done is a count in words, still no bar', !!v && v.count && !v.pb && v.label === fill(L.lg, 'hud-ready-count', { n: FROM - 1 }) && !/%/.test(v.text), JSON.stringify(v));
+    await loadCode(page, WIDS.slice(0, FROM));
+    v = await read(page);
+    const pct = GM.regentsReady(W, (id) => WIDS.slice(0, FROM).indexOf(id) >= 0);
+    ok('feel 1.5 (' + L.tag + '): with ' + FROM + ' Regents skills done the "Regents ready" bar shows, its percent the same as before (' + pct + '%)',
+      !!v && !v.count && v.n === 1 && !!v.pb && v.pb.now === String(pct) && v.pb.name === STR[L.lg]['hud-ready-aria'] && v.label === fill(L.lg, 'hud-ready', { n: pct }) && v.note === STR[L.lg]['hud-ready-note'], JSON.stringify(v));
+    ok('feel 1.5 (' + L.tag + '): the tree tab still fits the width with the bar', !!v && v.pageW <= v.winW, JSON.stringify(v && [v.pageW, v.winW]));
+    ok('feel 1.5 (' + L.tag + '): nothing stored', await stored(page));
+    ok('feel 1.5 (' + L.tag + '): nothing sent', sent.length === 0, sent.join(' | '));
+    ok('feel 1.5 (' + L.tag + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // the bar's edge, once it shows, stands out in dark and forced colors (the rocket section's check, which a new page
+  // with no bar now steps over)
+  for (const opt of [{ dark: true }, { forced: true }, { viewport: { width: 320, height: 800 } }]) {
+    const { page, ctx, errors } = await newPage(browser, opt);
+    await page.click('#view-tab-tree');
+    await loadCode(page, WIDS.slice(0, FROM));
+    const m = await page.evaluate(() => {
+      const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const b = getComputedStyle(e).backgroundColor; if (b && !/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(b)) return b; } return getComputedStyle(document.body).backgroundColor; };
+      const el = document.querySelector('#tree-hud .hud-ready__bar');
+      return el ? { c: getComputedStyle(el).borderTopColor, bg: bgOf(el.parentElement) } : null;
+    });
+    const r = m ? contrast(m.c, m.bg) : NaN, tag = opt.forced ? 'forced colors' : opt.dark ? 'dark' : '320 px';
+    ok('feel 1.5 (' + tag + '): the Regents-ready bar\'s edge stands out (' + (r ? r.toFixed(2) : '?') + ':1, 3:1 needed)', r >= 3, JSON.stringify(m));
+    ok('feel 1.5 (' + tag + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 let browser;
 (async () => {
   browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
@@ -12523,6 +12598,8 @@ let browser;
   if (process.env.E2E_ONLY === 'fixes-code') { await fixes2026Code(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'feel-1-1') { await feel11Checks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'feel-1-2') { await feel12Checks(browser); await finish(); return; }
+  // E2E_ONLY=feel-1-5 runs the December 2026 review's proposal 1.5 alone ("Regents ready" waits until it means something)
+  if (process.env.E2E_ONLY === 'feel-1-5') { await feel15Checks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {

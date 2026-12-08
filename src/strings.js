@@ -229,6 +229,11 @@
     'hud-ready': 'Regents ready: {n}%',
     'hud-ready-aria': 'Regents ready',
     'hud-ready-note': 'The share of the Algebra 1 Regents your done skills cover, using how much each topic counts on the test.',
+    // before `game.readyFrom` done skills count toward the Regents, the bar is a count (December 2026 review, 1.5)
+    'hud-ready-start': 'Each skill you finish counts toward the Regents.',
+    'hud-ready-count': '{n} skills done toward the Regents',
+    'hud-ready-count-one': '1 skill done toward the Regents',
+    'hud-ready-later': 'Your Regents bar shows up once you finish {n} Algebra 1 skills.',
     'hud-rocket': 'Rocket: {parts} of {all} parts, {upgrades}, {decorations}. Launches: {launches} of {missions}, now at {stop}.',
     // the rocket (part 2, section 7): parts, upgrades, decorations, stops on the journey, and the next upgrade
     'rk-aria': 'Your rocket: {parts} of {all} parts built, {upgrades}, {trail}, {decorations}.',
@@ -1610,6 +1615,10 @@
     'hud-ready': 'Preparación para el Regents: {n}%',
     'hud-ready-aria': 'Preparación para el Regents',
     'hud-ready-note': 'La parte del Regents de Álgebra 1 que cubren tus habilidades hechas, según cuánto cuenta cada tema en el Regents.',
+    'hud-ready-start': 'Cada habilidad que terminas cuenta para el Regents.',
+    'hud-ready-count': '{n} habilidades hechas para el Regents',
+    'hud-ready-count-one': '1 habilidad hecha para el Regents',
+    'hud-ready-later': 'Tu barra del Regents aparece cuando termines {n} habilidades de Álgebra 1.',
     'hud-rocket': 'Cohete: {parts} de {all} piezas, {upgrades}, {decorations}. Lanzamientos: {launches} de {missions}, ahora en {stop}.',
     'rk-aria': 'Tu cohete: {parts} de {all} piezas armadas, {upgrades}, {trail}, {decorations}.',
     'rk-upgrades': '{n} mejoras', 'rk-upgrades-one': '1 mejora', 'rk-decorations': '{n} adornos', 'rk-decorations-one': '1 adorno',

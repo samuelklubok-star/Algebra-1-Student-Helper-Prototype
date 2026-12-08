@@ -4,6 +4,8 @@
  *   meta = { xp, streak, streakDay ('YYYY-MM-DD' of the last day that counted), freezes, abilities: [ids and launches] }
  *  - weights(skills, opts): each Algebra I skill's share of the Regents (percent; they add up to 100), from the
  *    `regents` section of src/tree-config.js (a named NYSED source). regentsReady(weights, isDone) -> 0..100.
+ *    readyView(weights, isDone, opts) -> { bar, n, from, percent }: how the page shows it (display only): n done skills
+ *    that count toward the Regents; bar is true from `readyFrom` of them on (the "Regents ready" bar), else a count.
  *  - path(ids, weights, statusOf, isStuck, startHere): the skills to work on next, best first: open ones before locked
  *    ones, the quick check-up's Start here skills first within a rank (optional, lowest first), then the bigger Regents
  *    share first, never a skill isStuck(id) says is stuck (the wheel-spinning guard, Part 2, item 4a).
@@ -64,6 +66,15 @@
     var sum = 0;
     for (var id in w) if (Object.prototype.hasOwnProperty.call(w, id) && isDone(id)) sum += w[id];
     return Math.min(100, Math.round(sum));
+  }
+  // how the page shows "Regents ready" (December 2026 review, proposal 1.5): a count of the done skills that carry a
+  // Regents weight until `readyFrom` of them are done, then the percentage bar. Display only: the weights and
+  // regentsReady() are as before. opts.from overrides `readyFrom` (tests).
+  function readyView(w, isDone, opts) {
+    var n = 0, from = opts && typeof opts.from === 'number' ? opts.from : G.readyFrom;
+    for (var id in w) if (Object.prototype.hasOwnProperty.call(w, id) && w[id] > 0 && isDone(id)) n++;
+    from = Math.max(0, Math.floor(Number(from) || 0));
+    return { bar: n >= from, n: n, from: from, percent: regentsReady(w, isDone) };
   }
   // startHere (step N, optional): the quick check-up's Start here skills, lowest first (global depth, then branch order, as
   // src/diagnostic.js quick result() sorts them); within one rank they come first, in that order. Without it, as before.
@@ -188,6 +199,6 @@
     return { day: today, skill: pathIds[0] || null, need: G.quest.problems, refresh: leastFresh || null, solved: 0, refreshed: false, done: false };
   }
 
-  return { weights: weights, regentsReady: regentsReady, path: path, xp: xp, namedXp: namedXp, dayDone: dayDone, streakNow: streakNow, carry: carry, abilitiesFor: abilitiesFor,
+  return { weights: weights, regentsReady: regentsReady, readyView: readyView, path: path, xp: xp, namedXp: namedXp, dayDone: dayDone, streakNow: streakNow, carry: carry, abilitiesFor: abilitiesFor,
     rocketParts: rocketParts, rocket: rocket, bosses: bosses, quest: quest, category: category, days: days, config: G };
 }));
