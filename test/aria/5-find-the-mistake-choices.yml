@@ -9,14 +9,14 @@
     - listitem: "Line 3: 4w + 6 = 40 first slip"
     - listitem: "Line 4: 4w = 34"
     - listitem: "Line 5: w = 17/2"
-  - heading "What happened on line 3?" [level=4]
   - paragraph: You spotted it. The first slip is on line 3.
   - paragraph: "Spotted on the first tap: +3 XP."
+  - heading "What happened on line 3?" [level=4]
   - list "What happened on line 3?":
     - listitem:
       - button "Moved a term to the other side without changing its sign"
     - listitem:
-      - button "Distributed to only part of the parentheses"
+      - button "Multiplied only part of what is in the parentheses"
     - listitem:
-      - button "Took a term away inside one side instead of combining"
+      - button "Took away a term on one side instead of putting like terms together"
   - button "Stop for now"

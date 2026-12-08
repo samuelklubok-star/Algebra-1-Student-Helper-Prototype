@@ -2171,7 +2171,7 @@ async function feel414Checks(browser) {
     const went = await page.evaluate(() => { const a = document.activeElement, sel = document.querySelector('#topic-tabs [aria-selected="true"]'); return { find: !!document.getElementById('find'), topic: sel ? sel.id : null, focus: a ? a.className : '', inBody: !!(a && a.closest('#topic-body')), sheet: !document.getElementById('work').hidden }; });
     ok(tag + ': "' + STR[lang]['find-pick-btn'] + '" opens the first topic\'s problems with the focus on its first problem, and the sheet is back', !went.find && went.topic === 'tab-' + PDATA.topics[0].id && /problem-btn/.test(went.focus) && went.inBody && went.sheet, JSON.stringify(went));
     // 2. one solve, then a round of the distributive skill whose planted mistake has plain words
-    await page.click('#tab-linear'); await page.click('#btn-clear'); await typeLines(page, LIN1.solution);
+    await page.click('#tab-linear'); await moreClick(page, '#btn-clear'); await typeLines(page, LIN1.solution);
     await page.click('#tab-find');
     await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
     ok(tag + ': after one solve the list has skills and no "' + STR[lang]['find-pick-btn'] + '" button', !(await page.$('#find-pick-problem')) && (await page.$$('.find-skill')).length > 0);

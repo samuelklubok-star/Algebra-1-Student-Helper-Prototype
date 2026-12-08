@@ -16077,6 +16077,22 @@ StepCheckBoot.add("strings.js", (function () {
     'find-spotted-count': 'Spotted it: {n}',
     'find-stop-btn': 'Stop for now',
     'find-back-btn': 'Back to the list',
+    'find-pick-btn': 'Pick a problem',
+    'find-ch-distribute-negative': 'Didn’t change every sign when a minus multiplied the parentheses',
+    'find-ch-distribute-partial': 'Multiplied only part of what is in the parentheses',
+    'find-ch-inverse-inside-side': 'Took away a term on one side instead of putting like terms together',
+    'find-ch-inverse-operation': 'Used a step that doesn’t undo the operation',
+    'find-ch-combine-unlike': 'Put together terms that are not alike',
+    'find-ch-changed-type': 'Added an equals sign that doesn’t belong',
+    'find-ch-exponent-rules': 'Mixed up an exponent rule',
+    'find-ch-order-of-operations': 'Didn’t follow the order of operations',
+    'find-ch-discriminant-sign': 'Lost or changed a sign inside b² − 4ac',
+    'find-ch-inequality-endpoint': 'Mixed up < and ≤ (or > and ≥)',
+    'find-ch-add-vs-multiply': 'Mixed up adding and multiplying',
+    'find-ch-square-binomial': 'Squared a sum by squaring each part on its own',
+    'find-ch-one-side-only': 'Changed one side but not the other',
+    'find-ch-zero-product': 'Flipped the sign when solving each factor',
+    'find-ch-lost-solution': 'Left out one of the solutions',
     'speak-problem': 'Read the problem aloud',
     'speak-hint': 'Read hint {n} aloud',
     'speak-solution': 'Read the solution aloud',
@@ -17613,6 +17629,22 @@ StepCheckBoot.add("strings.js", (function () {
     'find-spotted-count': 'Lo encontraste: {n}',
     'find-stop-btn': 'Parar por ahora',
     'find-back-btn': 'Volver a la lista',
+    'find-pick-btn': 'Elige un problema',
+    'find-ch-distribute-negative': 'No cambió todos los signos al multiplicar el paréntesis por un menos',
+    'find-ch-distribute-partial': 'Multiplicó solo una parte de lo que está en el paréntesis',
+    'find-ch-inverse-inside-side': 'Quitó un término en un lado en vez de juntar los términos semejantes',
+    'find-ch-inverse-operation': 'Usó un paso que no deshace la operación',
+    'find-ch-combine-unlike': 'Juntó términos que no son semejantes',
+    'find-ch-changed-type': 'Agregó un signo igual que no va',
+    'find-ch-exponent-rules': 'Confundió una regla de los exponentes',
+    'find-ch-order-of-operations': 'No siguió el orden de las operaciones',
+    'find-ch-discriminant-sign': 'Perdió o cambió un signo dentro de b² − 4ac',
+    'find-ch-inequality-endpoint': 'Confundió < con ≤ (o > con ≥)',
+    'find-ch-add-vs-multiply': 'Confundió sumar con multiplicar',
+    'find-ch-square-binomial': 'Elevó al cuadrado una suma elevando cada parte por separado',
+    'find-ch-one-side-only': 'Cambió un lado pero no el otro',
+    'find-ch-zero-product': 'Volteó el signo al resolver cada factor',
+    'find-ch-lost-solution': 'Dejó fuera una de las soluciones',
     'speak-problem': 'Leer el problema en voz alta',
     'speak-hint': 'Leer la pista {n} en voz alta',
     'speak-solution': 'Leer la solución en voz alta',
@@ -38620,6 +38652,29 @@ StepCheckBoot.add("app.js", (function () {
     renderTopicBody();
     var el = focusSel ? document.querySelector(focusSel) : null;
     if (el) { el.focus(); if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }
+    if (el && (focusSel === '#find-step' || focusSel === '#find-hint')) fmBoxInView();
+  }
+  function fmBoxInView() {
+    var box = $('find-fix') || $('find-words'), go = $('find-fix') ? $('find-fix-go') : $('find-say-go');
+    if (!box || !box.getBoundingClientRect || !window.scrollBy) return;
+    var vh = window.innerHeight || document.documentElement.clientHeight, b = box.getBoundingClientRect();
+    var down = (go ? go.getBoundingClientRect().bottom : b.bottom) + 16 - vh;
+    if (down <= 0) return;
+    if (down > b.top - 8) down = Math.max(b.top - 8, b.bottom + 16 - vh);
+    if (down > 0) window.scrollBy(0, down);
+  }
+  function fmPickProblem() {
+    var tp = D.topics[0];
+    if (!tp) return;
+    selectTopic(tp.id);
+    $('pick-title').scrollIntoView({ block: 'start' });
+    var b = document.querySelector('#topic-body .problem-btn');
+    if (b) b.focus({ preventScroll: true });
+  }
+  function fmLabel(v, id, over) {
+    var k = 'find-ch-' + id, plain = (T[lang] && T[lang][k]) || T.en[k];
+    if (plain && (over || fmSafe(v, plain))) return t(k);
+    return cap(mistakeText(id, 'label'));
   }
   function findEnter() {
     if (!findReady()) return;
@@ -38755,6 +38810,7 @@ StepCheckBoot.add("app.js", (function () {
       if (i < ids.length) { setTimeout(turn, 0); return; }
       note.textContent = t(shown ? 'find-pick-skill' : 'find-none-yet');
       list.hidden = !shown;
+      if (!shown) box.appendChild(h('div', { class: 'coach-actions find-actions' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'find-pick-problem', onclick: fmPickProblem }, t('find-pick-btn'))));
       box.setAttribute('data-ready', 'true');
     }
     turn();
@@ -38804,13 +38860,15 @@ StepCheckBoot.add("app.js", (function () {
       box.appendChild(h('div', { class: 'coach-actions find-actions' }, stop));
       return;
     }
+    var praise = !!(msg && FM_GOOD[m.key]);
     var asking = v.phase === 'label';
-    if (asking) { box.appendChild(findStepHead(2, t('find-step-2', { n: n }))); if (msg) box.appendChild(msg); }
+    var xpLine = asking && FMS.xp && v.spotted && fmSafe(v, t('find-xp', { n: FMS.xp })) ? h('p', { class: 'find-xp', id: 'find-xp' }, icon('star'), h('span', { text: t('find-xp', { n: FMS.xp }) })) : null;
+    if (asking && praise) { box.appendChild(msg); add(box, xpLine); box.appendChild(findStepHead(2, t('find-step-2', { n: n }))); }
+    else if (asking) { box.appendChild(findStepHead(2, t('find-step-2', { n: n }))); if (msg) box.appendChild(msg); add(box, xpLine); }
     else box.appendChild(h('p', { class: 'find-q', id: 'find-what', text: t('find-step-2', { n: n }) }));
-    if (asking && FMS.xp && v.spotted && fmSafe(v, t('find-xp', { n: FMS.xp }))) box.appendChild(h('p', { class: 'find-xp', id: 'find-xp' }, icon('star'), h('span', { text: t('find-xp', { n: FMS.xp }) })));
     var ul = h('ul', { class: 'find-choices' + (asking ? '' : ' find-choices--still'), id: 'find-choices', 'aria-labelledby': asking ? 'find-step' : 'find-what' });
     v.choices.forEach(function (c) {
-      var label = cap(mistakeText(c.id, 'label'));
+      var label = fmLabel(v, c.id, over);
       if (!over && !fmSafe(v, label)) return;
       var note = c.right ? t('find-choice-yes') : c.tried ? t('find-choice-no') : '';
       var inner = [h('span', { class: 'find-choice__text', text: label }), note ? h('span', { class: 'find-choice__mark' }, ' ', c.right ? icon('check') : h('span', { 'aria-hidden': 'true', text: '· ' }), h('span', { class: 'sr-only', text: ', ' }), note) : null];
@@ -38823,8 +38881,9 @@ StepCheckBoot.add("app.js", (function () {
     box.appendChild(ul);
     if (asking) { box.appendChild(h('div', { class: 'coach-actions find-actions' }, stop)); return; }
     if (v.phase === 'say') {
+      if (praise) box.appendChild(msg);
       box.appendChild(findStepHead(3, t('find-step-3', { n: n })));
-      if (msg) box.appendChild(msg);
+      if (msg && !praise) box.appendChild(msg);
       var ta = h('textarea', { id: 'find-words', class: 'in-words__text find-words', maxlength: '300', rows: '3', 'aria-labelledby': 'find-step', 'aria-describedby': 'find-say-note' });
       ta.value = FMS.words;
       ta.addEventListener('input', function () { FMS.words = ta.value; });
@@ -38835,8 +38894,9 @@ StepCheckBoot.add("app.js", (function () {
     }
     if (FMS.words.trim()) box.appendChild(h('p', { class: 'find-said', id: 'find-said' }, h('strong', { text: t('find-said-label') + ' ' }), h('span', { text: FMS.words.trim() })));
     if (v.phase === 'fix') {
+      if (praise) box.appendChild(msg);
       box.appendChild(findStepHead(4, t('find-step-4', { n: n })));
-      if (msg) box.appendChild(msg);
+      if (msg && !praise) box.appendChild(msg);
       if (FMS.engine && fmSafe(v, FMS.engine)) box.appendChild(h('p', { class: 'field-note find-engine', id: 'find-engine', text: FMS.engine }));
       var hintText = FMS.hint ? cap(fillLineLabels(mistakeText(FMS.hint.mistake, 'question'), lineLabel(FMS.hint.n - 1), lineLabel(FMS.hint.p - 1))) : '';
       if (hintText && !fmSafe(v, hintText)) hintText = '';
@@ -38854,13 +38914,14 @@ StepCheckBoot.add("app.js", (function () {
       return;
     }
     var doneHead = findStepHead(5, t('find-step-5', { n: n })), plane = artNode('plane');
+    if (praise) box.appendChild(msg);
     box.appendChild(plane ? h('div', { class: 'find-done' }, doneHead, plane) : doneHead);
-    if (msg) box.appendChild(msg);
+    if (msg && !praise) box.appendChild(msg);
     var side = v.side, mv = side.slip.move ? t('find-side-move', { move: moveName(side.slip.move) }) : '';
     var fixedLine = v.fix.fixed && FMS.typed ? FMS.typed : side.fixed.line;
     box.appendChild(h('div', { class: 'find-side', id: 'find-side', role: 'group', 'aria-labelledby': 'find-step', 'data-shown': side.shown ? 'true' : 'false' },
       h('div', { class: 'find-side__col find-side__col--slip' }, h('p', { class: 'find-side__title', text: t('find-side-slip', { n: n }) }), h('p', { class: 'find-side__line' }, mathLine(side.slip.line)),
-        mv ? h('p', { class: 'find-side__move', text: mv }) : null, h('p', { class: 'find-side__what', text: cap(mistakeText(side.slip.mistake, 'label')) })),
+        mv ? h('p', { class: 'find-side__move', text: mv }) : null, h('p', { class: 'find-side__what', text: fmLabel(v, side.slip.mistake, true) })),
       h('div', { class: 'find-side__col find-side__col--fixed' }, h('p', { class: 'find-side__title', text: t('find-side-fixed', { n: n }) }), h('p', { class: 'find-side__line' }, mathLine(fixedLine)),
         mv ? h('p', { class: 'find-side__move', text: mv }) : null)));
     fmPicture(box, v, X);
