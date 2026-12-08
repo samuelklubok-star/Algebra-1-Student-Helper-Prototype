@@ -11361,7 +11361,7 @@ async function ariaChecks(browser) {
 // ------------------------------------------------ Feel review (December 2026), proposal 2.1: two picture defects
 // The parabola sketch at "What's next?" level 3 has nothing to count: no ticks or grid lines, only the two axes, the
 // y axis in the middle (the window is never centered on the vertex), and only the y-intercept as written labelled. A
-// problem that asks for the vertex (here "Rewrite in vertex form") gets no sketch at all, only the "no picture" note.
+// problem that asks for the vertex (here "Rewrite in vertex form") gets no sketch: the "no picture" note, or since 3.1 another picture.
 // The table picture's words name its column ("The x column holds …"), never "{x}". By keyboard only, at 320 px, in
 // English and Spanish, dark and forced colors; nothing stored or sent. E2E_ONLY=feel-2-1 runs these checks alone.
 async function feel21Checks(browser) {
@@ -11413,7 +11413,9 @@ async function feel21Checks(browser) {
       await customProblem(page, 'Rewrite in vertex form: y = x² − 6x + 5');
       await toLevel3(page, 'complete-square');
       const b = await pic(page);
-      ok(tag + ': a problem that asks for the vertex gets no parabola sketch at level 3, only the "no picture" note', b.none != null && b.none.includes(STR[lg]['nx-l3-none']) && b.focus === 'nx-level-3', JSON.stringify(b));
+      // Since proposal 3.1 level 3 may show the skill's other picture (the square tiles) in the sketch's place; it
+      // never names the vertex (3, −4) either.
+      ok(tag + ': a problem that asks for the vertex gets no parabola sketch at level 3: the "no picture" note or another picture with no vertex in it', b.focus === 'nx-level-3' && (b.none != null ? b.none.includes(STR[lg]['nx-l3-none']) : b.model !== 'parabola' && b.ticks === 0 && !/\(3|−4|-4/.test((b.label || '') + (b.texts || []).join(' '))), JSON.stringify(b));
       // ---- the table picture's words name the x column
       const tw = await tableWords(page, lg);
       ok(tag + ': the table picture says which column holds the numbers ("The x column holds …"), never "{x}"', tw.every((w) => !/[{}]/.test(w) && (lg === 'en' ? /The x column holds/.test(w) : /La columna x tiene/.test(w))), JSON.stringify(tw));
