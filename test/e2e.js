@@ -1944,7 +1944,7 @@ async function quickChecks(browser) {
   {
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport: { width: 320, height: 700 }, query: '?lang=es' });
     await qcOpen(page);
-    ok('quick, Spanish: the intro', (await text(page, '#tree-diag')).includes('Muestra lo que ya sabes para avanzar más rápido.') && (await text(page, '#tree-diag')).includes('Ver lo que ya sé (opcional)') && (await text(page, '#tree-diag')).includes(' minutos. Puedes saltarla si quieres.') &&
+    ok('quick, Spanish: the intro', (await text(page, '#tree-diag')).includes('Muestra lo que ya sabes para avanzar más rápido.') && (await text(page, '#tree-diag')).includes('Ver lo que ya sé (opcional)') && (await text(page, '#tree-diag')).includes(' minutos. Puedes saltarlo si quieres.') &&
       !/prueba|examen|puntaje|calificación/i.test(await text(page, '#tree-diag')), await text(page, '#tree-diag'));
     await page.click('#qc-start');
     const es = await page.$$eval('.qc-choices button', (bs) => bs.map((b) => b.textContent.replace(/^\W+/, '')));
@@ -5975,7 +5975,7 @@ async function sessionChecks(browser) {
     let v = await ss(page);
     const oEs = await optOf(page);
     ok('session, Spanish, 320 px: a new student\'s one start button says "Empezar la sesión de hoy"; it fits and is 44 px tall', v.mode === 'session' && v.buttons[0].words.includes(STR.es['ss-start']) && v.buttons[0].primary && fits(v) && tall(v.buttons), JSON.stringify(v.buttons));
-    ok('session, Spanish, 320 px: under it, the optional check-up "Ver lo que ya sé (opcional)" (outlined) with "Unos ' + QK_MIN + ' minutos. Puedes saltarla si quieres."; both fit and the button is 44 px tall', oEs.words === STR.es['qc-start'] && /\(opcional\)/.test(oEs.words) && /btn--ghost/.test(oEs.cls) &&
+    ok('session, Spanish, 320 px: under it, the optional check-up "Ver lo que ya sé (opcional)" (outlined) with "Unos ' + QK_MIN + ' minutos. Puedes saltarlo si quieres."; both fit and the button is 44 px tall', oEs.words === STR.es['qc-start'] && /\(opcional\)/.test(oEs.words) && /btn--ghost/.test(oEs.cls) &&
       oEs.note === fill('es', 'qc-optional-note', { minutes: QK_MIN }) && oEs.h >= 44 && oEs.right <= oEs.winW && oEs.noteRight <= oEs.winW && oEs.pageW <= oEs.winW, JSON.stringify(oEs));
     await page.click('#ss-checkup');
     await page.waitForSelector('#qc-head');
@@ -8474,10 +8474,10 @@ async function fixes2026Words(browser) {
     const offer = await text(page, '#unl-offer');
     await page.click('#unl-offer');
     const unlTitle = await page.$eval('#tree-unlock-check h4', (e) => e.textContent.trim());
-    const ES5 = require('../src/strings.js').es, quick = /revisión rápida/i;
-    ok('fix 4d-5: in Spanish the unlock check is not called "revisión rápida" (the check-up\'s name), the region check names its region, and the quest box names the check-up the page runs',
-      !quick.test(offer) && !quick.test(unlTitle) && quick.test(ES5['qc-title']) && quick.test(ES5['qc-optional-back']) && !quick.test(ES5['tree-unlocked-check']) && !/^Revisión rápida:/.test(ES5['qc-region-title']) &&
-      /revisión rápida/.test(ES5['quest-none']) && !/inicial/.test(ES5['quest-none'] + ES5['diag-aria'] + ES5['diag-again-title']), offer + ' | ' + unlTitle);
+    const ES5 = require('../src/strings.js').es, quick = /chequeo rápido/i;
+    ok('fix 4d-5: in Spanish the unlock check is not called "chequeo rápido" (the check-up\'s name), the region check names its region, and the quest box names the check-up the page runs',
+      !quick.test(offer) && !quick.test(unlTitle) && quick.test(ES5['qc-title']) && quick.test(ES5['qc-optional-back']) && !quick.test(ES5['tree-unlocked-check']) && !/^Chequeo rápido:/.test(ES5['qc-region-title']) &&
+      /chequeo rápido/.test(ES5['quest-none']) && !/inicial/.test(ES5['quest-none'] + ES5['diag-aria'] + ES5['diag-again-title']), offer + ' | ' + unlTitle);
     await page.click('#unl-stop');
     // fix 9b-1: a built-in hint that names "the problem" after "de" reads "del problema", not "de el problema"
     await page.click('#view-tab-practice');
@@ -11974,6 +11974,62 @@ async function feel33Checks(browser) {
     const m = await moveLine(page), w = want('word-1', 'en');
     ok('feel-3-3: a word problem names a line after its first: "' + w + '"', !!m && m.words === w && /^Line [2-9]/.test(w), JSON.stringify(m));
     ok('feel-3-3: no page errors (word problem)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
+// review 2026-12 (feel), 4.15: in Spanish the check-up is a "chequeo" ("Chequeo rápido", "Chequeo completo"), never a
+// "revisión" (which means review, and clashed with "Repaso rápido", the Quick review). Keyboard only, 320 px, nothing
+// stored or sent; the English names stay as they were.
+async function feel415Checks(browser) {
+  const STR = require('../src/strings.js'), ES = STR.es, EN = STR.en;
+  const minutes = require('../src/diagnostic.js').quick.minutesFor(null);
+  const fillEs = (k, p) => ES[k].replace(/\{(\w+)\}/g, (m, x) => String(p[x]));
+  const watchReq = (page) => { const sent = []; page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); }); return sent; };
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  const press = async (page, sel) => { await page.focus(sel); await page.keyboard.press('Enter'); };
+  // ---- the quick check-up, Spanish, 320 px, keyboard only
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick', query: '?lang=es', viewport: { width: 320, height: 720 } });
+    const sent = watchReq(page);
+    const opt = await page.evaluate(() => ({ btn: (document.getElementById('ss-checkup') || {}).textContent || '', note: (document.getElementById('ss-checkup-note') || {}).textContent || '' }));
+    ok('feel 4.15, Spanish: the optional check-up\'s note on Practice says "Puedes saltarlo" (el chequeo)', opt.note === fillEs('qc-optional-note', { minutes }) && /saltarlo/.test(opt.note) && !/revis/i.test(opt.btn + opt.note), JSON.stringify(opt));
+    await press(page, '#view-tab-tree');
+    await page.waitForSelector('#qc-start');
+    const card = await page.evaluate(() => { const el = document.getElementById('tree-diag'); return { label: el.getAttribute('aria-label'), title: el.querySelector('h3').textContent, text: el.textContent, w: document.documentElement.scrollWidth }; });
+    ok('feel 4.15, Spanish: the check-up card is "Chequeo rápido" (its title and its name for a screen reader)', card.label === 'Chequeo rápido' && card.title === 'Chequeo rápido', JSON.stringify(card));
+    ok('feel 4.15, Spanish: the check-up card never says "revisión" or "Repaso rápido" (the Quick review\'s name)', !/revis/i.test(card.text) && !/repaso rápido/i.test(card.text), card.text);
+    ok('feel 4.15, Spanish, 320 px: no sideways scroll', card.w <= 320, String(card.w));
+    await press(page, '#qc-start');
+    await page.waitForSelector('#qc-stop');
+    ok('feel 4.15, Spanish: the running check-up keeps its name for a screen reader', (await page.getAttribute('#tree-diag', 'aria-label')) === 'Chequeo rápido' && !/revis/i.test(await text(page, '#tree-diag')), await text(page, '#tree-diag'));
+    await press(page, '#qc-stop');
+    await press(page, '#view-tab-practice');
+    await page.waitForSelector('#ss-checkup');
+    const back = await text(page, '#ss-checkup');
+    ok('feel 4.15, Spanish: after "Parar por ahora" the way back says "chequeo rápido"', [ES['qc-optional-back'], ES['qc-again']].indexOf(back.trim()) >= 0 && /chequeo rápido/.test(back), back);
+    ok('feel 4.15, Spanish, 320 px: no sideways scroll on Practice', await page.evaluate(() => document.documentElement.scrollWidth <= 320));
+    ok('feel 4.15: nothing stored or sent', sent.length === 0 && await stored(page), sent.join(' | '));
+    ok('feel 4.15: no page errors (quick, Spanish)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- the full check-up, Spanish: "Chequeo completo"
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
+    await press(page, '#view-tab-tree');
+    await page.waitForSelector('#diag-start');
+    const d = await text(page, '#tree-diag');
+    ok('feel 4.15, Spanish: the full check-up is "Chequeo completo" and never says "revisión"', d.includes('Chequeo completo') && !/revis/i.test(d), d);
+    ok('feel 4.15: no page errors (full, Spanish)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- English is unchanged
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+    await press(page, '#view-tab-tree');
+    await page.waitForSelector('#qc-start');
+    ok('feel 4.15, English: the check-up is still "Quick check-up"', (await page.$eval('#tree-diag h3', (e) => e.textContent)) === EN['qc-title'] && EN['qc-title'] === 'Quick check-up');
+    ok('feel 4.15: no page errors (English)', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
 }
@@ -15514,6 +15570,8 @@ let browser;
   if (process.env.E2E_ONLY === 'regents') { await regentsChecks(browser); await finish(); return; }
   // E2E_ONLY=aria runs the ARIA snapshot checks alone (screen readers, six improvements, Part 4, item 7b); with ARIA_UPDATE=1 it re-records test/aria/
   if (process.env.E2E_ONLY === 'aria') { await ariaChecks(browser); await finish(); return; }
+  // E2E_ONLY=feel-4-15 runs the Spanish check-up name checks alone (review 2026-12, feel, 4.15)
+  if (process.env.E2E_ONLY === 'feel-4-15') { await feel415Checks(browser); await finish(); return; }
   // E2E_ONLY=both runs the checks of "Today's session" and "Regents practice" side by side alone
   if (process.env.E2E_ONLY === 'both') { await sessionRegentsChecks(browser); await finish(); return; }
   // E2E_ONLY=feel-4-2 runs the checks of the December 2026 feel review's item 4.2 alone (one "Next problem" after a solve)
@@ -19674,7 +19732,7 @@ let browser;
     {
       const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 }, scale: 2 });
       await page.click('#view-tab-tree');
-      ok('check-up, Spanish: the offer', (await text(page, '#tree-diag')).includes('Revisión completa') && (await text(page, '#tree-diag')).includes('Ver lo que ya sé (opcional)'), await text(page, '#tree-diag'));
+      ok('check-up, Spanish: the offer', (await text(page, '#tree-diag')).includes('Chequeo completo') && (await text(page, '#tree-diag')).includes('Ver lo que ya sé (opcional)'), await text(page, '#tree-diag'));
       await page.click('#diag-start');
       const es = await page.evaluate(() => ({ count: document.getElementById('diag-count').textContent, skip: document.getElementById('diag-skip').textContent,
         ph: document.getElementById('diag-answer').placeholder, w: document.documentElement.scrollWidth,
