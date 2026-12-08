@@ -3019,6 +3019,12 @@
   function renderFeedback() {
     var body = $('feedback-body'), active = document.activeElement, fk = active && body.contains(active) ? active.getAttribute('data-fk') : null;
     renderFeedbackBox(body);
+    // the warm-up card has its own Check: the sheet's Check, "What's next?" and "See an example" are away while it is up
+    // (the December 2026 review, 4.7; src/style.css #work.is-warm)
+    var warmUp = !!body.querySelector('.warm'), from = document.activeElement;
+    $('work').classList.toggle('is-warm', warmUp);
+    // a Check pressed by keyboard that opens the warm-up: the focus leaves the hidden row for the card's answer box
+    if (warmUp && from && from.closest && from.closest('.check-row')) focusEl(body.querySelector('#warm-input') || body.querySelector('.warm button'));
     dataPlotRender();   // a box plot or histogram that waits for the work to check out (Part 4, item 13)
     renderNextPanel(body);
     renderExamplePanel(body);
@@ -4228,7 +4234,7 @@
   function exploreFocus(target) { var el = exploreFocusEl(target); if (el) el.focus(); }
   // the control a focus target names (null while the panel is closed, except the entry button)
   function exploreFocusEl(target) {
-    if (target === 'entry') { var b = $('btn-explore'); return b && !b.hidden ? b : $('btn-check'); }
+    if (target === 'entry') { var b = $('btn-explore'), more = $('sheet-more'); return b && !b.hidden && (!more || more.open) ? b : $('btn-check'); }   // the button is in the "More" list: only while that list is open
     var box = $('explore-content');
     if (!box || $('explore').hidden) return null;
     var el = null;
@@ -4785,6 +4791,15 @@
   function raApply() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-speak]'), raFill);
     var none = $('speak-none'), area = $('speak-area'), slot = $('speak-problem'), show = !!SPK && RA.decided && !RA.can;
+    // the line shows under one problem a visit, not under every problem (the December 2026 review, 4.7): the first problem
+    // it is shown under keeps it; another problem drops it for the rest of the visit (memory only; "How it works" still
+    // says it)
+    if (show) {
+      var pk = problemText() || '';
+      if (RA.noneAt == null) RA.noneAt = pk;
+      else if (RA.noneAt !== pk) RA.noneGone = true;
+      show = !RA.noneGone;
+    }
     if (none) { none.hidden = !show; none.textContent = show ? t('speak-no-voice') : ''; }
     if (area) area.hidden = !SPK || (RA.decided && !show && !(slot && !slot.hidden));
   }
@@ -8332,7 +8347,24 @@
     topUpdate();   // a session step shortens the top (proposal 4.6)
     ssRenderSure(v);
     pfSync();   // one way in (4.1): the fold of "Pick a problem" follows the session's card
+    ssSkipSlot(on ? v : null);
     if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
+  }
+  // "Skip this one" of a session problem that is on the sheet: in the sheet's "More" list with the other less used tools
+  // (the December 2026 review, 4.7), the same button (id ss-next) and the same press as in the session's box
+  function ssSkipInMore(v) {
+    return !!v && v.phase === 'running' && v.canNext && v.next === 'leave' && (v.step === 'practice' || v.step === 'mixed') && ssOnSheet();
+  }
+  function ssSkipSlot(v) {
+    var slot = $('sheet-more-skip');
+    if (!slot) return;
+    var had = document.activeElement && slot.contains(document.activeElement);
+    clear(slot);
+    slot.hidden = !ssSkipInMore(v);
+    if (slot.hidden) return;
+    var b = ssBtn('ss-next', 'btn--quiet', t('ss-leave'), ssNext);
+    slot.appendChild(b);
+    if (had) b.focus({ preventScroll: true });
   }
   function ssBtn(id, cls, words, fn, icon) {
     return h('button', { type: 'button', class: 'btn ss-btn ' + cls, id: id, onclick: fn }, icon ? iconAs(icon, 'ss-btn__icon') : null, h('span', { text: words }));
@@ -8417,7 +8449,9 @@
     }
     var acts = h('div', { class: 'ss-acts' });
     // (on "One more on your own" the way on, "Finish today's session", sits by the Check button: ssRenderSure)
-    if (v.canNext && isProblem) acts.appendChild(ssBtn('ss-next', v.next === 'leave' ? 'btn--quiet' : 'btn--primary', t(v.next === 'leave' ? 'ss-leave' : 'ss-next'), ssNext, v.next === 'leave' ? null : 'next'));
+    // "Skip this one" goes in the sheet's "More" list while the problem is on the sheet (ssSkipSlot); "Next" and "Stop
+    // for now" stay here, in view
+    if (v.canNext && isProblem && !ssSkipInMore(v)) acts.appendChild(ssBtn('ss-next', v.next === 'leave' ? 'btn--quiet' : 'btn--primary', t(v.next === 'leave' ? 'ss-leave' : 'ss-next'), ssNext, v.next === 'leave' ? null : 'next'));
     if (v.canStop) acts.appendChild(ssBtn('ss-stop', 'btn--quiet', t('ss-stop'), ssStop, 'pause'));
     head.appendChild(acts);
     var O = ssPaceOffer();
@@ -11117,6 +11151,14 @@
     });
     $('btn-check').addEventListener('click', function () { runCheck(); });
     $('btn-next').addEventListener('click', nextPress);
+    // "Math keys" (a laptop only, src/style.css): opens and closes the sheet's keys; the focus stays where it was, so a key
+    // still writes into the line the student is on
+    $('keys-show').addEventListener('mousedown', function (e) { e.preventDefault(); });
+    $('keys-show').addEventListener('click', function () {
+      state.keysShown = !state.keysShown;
+      $('keys-show').setAttribute('aria-expanded', state.keysShown ? 'true' : 'false');
+      $('keys-show').parentNode.classList.toggle('keys-shown', state.keysShown);
+    });
     $('btn-example').addEventListener('click', examplePress);
     $('btn-add').addEventListener('click', function () { addCopiedLine(state.lines.length - 1); });
     $('btn-sample').addEventListener('click', function () {

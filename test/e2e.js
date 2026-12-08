@@ -674,6 +674,20 @@ async function guessTiles(page, count, sign) {
   if (sign != null) await page.check('input[name="explore-sign"][value="' + sign + '"]');
   await exBtn(page, 'guess-go');
 }
+// The December 2026 review, 4.7: the sample work, Clear, Explore, the photo reader and a session's "Skip this one" are in
+// the sheet's "More" list (a native <details>, closed on load). A check that presses one of them opens the list first, as
+// a student does; the list then stays open until it is closed.
+async function openMore(page) {
+  if (!(await page.evaluate(() => { const m = document.getElementById('sheet-more'); return !m || m.open; }))) await page.click('#sheet-more-sum');
+}
+async function moreClick(page, sel, opts) {
+  if (await page.evaluate((s) => { const e = document.querySelector(s); return !!e && !!e.closest('#sheet-more'); }, sel)) await openMore(page);
+  return opts ? page.click(sel, opts) : page.click(sel);
+}
+// "Math keys" (4.7): on a laptop the sheet's keys start closed behind it; a check that presses a key opens them first
+async function openMathKeys(page) {
+  if (await page.evaluate(() => { const b = document.getElementById('keys-show'); return !!b && b.checkVisibility() && b.getAttribute('aria-expanded') !== 'true'; })) await page.click('#keys-show');
+}
 async function pickProblem(page, text) {
   await page.click('#tab-expression');
   await page.click('.problem-btn:has-text("' + text + '")');
@@ -693,7 +707,7 @@ async function customProblem(page, text) {
 // "Simplify 3x + 5 − x + 2" (expr-13) all the way with the mouse: sort, guess, one zero pair, put the units together
 async function explore13(page) {
   await pickProblem(page, '3x + 5 − x + 2');
-  await page.click('#btn-explore');
+  await moreClick(page, '#btn-explore');
   for (const c of ['3x', '−x', '5', '2']) await tapChip(page, c);
   await guessTiles(page, 2, 1);
   await pickTile(page, '3x');
@@ -1982,7 +1996,7 @@ async function quickChecks(browser) {
     const shown = (await text(sp, '#problem-line')).replace(/\s+/g, ' ').trim();
     // then a plain bank problem solved on the Practice tab
     const prob = require('../src/problems.js').problems.find((x) => /3x \+ 5 − x \+ 2/.test(String(x.text || '')));
-    if (prob) { await pickProblem(sp, '3x + 5 − x + 2'); await sp.click('#btn-clear').catch(() => {}); await solveOnPage(sp, prob); await sp.waitForTimeout(400); }
+    if (prob) { await pickProblem(sp, '3x + 5 − x + 2'); await moreClick(sp, '#btn-clear').catch(() => {}); await solveOnPage(sp, prob); await sp.waitForTimeout(400); }
     const events = sent.filter((x) => x.what === 'POST /api/class/event').map((x) => JSON.parse(x.body));
     const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'];
     ok('class + quick: the check-up sends nothing; a bank problem solved after it on the Practice tab sends five-field class bodies only', during === 0 && !!prob && events.length >= 1 && sent.every((x) => x.what === 'POST /api/class/event') && events.every((b) => Object.keys(b).every((k) => FIELDS.includes(k))), shown + ' ' + JSON.stringify(sent));
@@ -2059,7 +2073,7 @@ async function handoffShortChecks(browser) {
   await page.click('#ho-card-qc #ho-close');
   // ---- a problem done after the check-up: the card behind "Show your teacher" in the session summary
   await page.click('#view-tab-practice');
-  await page.click('#btn-clear');
+  await moreClick(page, '#btn-clear');
   await typeLines(page, PDATA.problems.find((p) => p.id === 'lin-1').solution);
   await page.focus('#ho-show');
   await page.keyboard.press('Enter');
@@ -2161,7 +2175,7 @@ async function findChecks(browser) {
     };
   });
   const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); };
-  const solveLin1 = async (page) => { await page.click('#tab-linear'); await page.click('#btn-clear'); await typeLines(page, LIN1.solution); };
+  const solveLin1 = async (page) => { await page.click('#tab-linear'); await moreClick(page, '#btn-clear'); await typeLines(page, LIN1.solution); };
   const openList = async (page) => { await page.click('#view-tab-practice'); await page.click('#tab-find'); await page.waitForSelector('#find[data-phase="list"][data-ready="true"]'); };
   const hudXp = async (page) => { await page.click('#view-tab-tree'); const n = Number(await text(page, '#hud-xp')); await page.click('#view-tab-practice'); return n; };
   // a round of the skill whose item fits `want` (rounds left with no tap leave no row); the item as test/find.js builds it
@@ -2790,7 +2804,7 @@ async function speakChecks(browser) {
     ok('speak: picking another problem while its card is read cancels the reading', sp.cancels > c0 && sp.events[sp.events.length - 1] === 'cancel' && bs.every((b) => !b.on) && cardsOf(bs) === 'problem', JSON.stringify(sp.events.slice(-4)) + JSON.stringify(bs));
     // back to the sample: hints
     await page.click('.problem-btn[data-id="lin-1"]');
-    await page.click('#btn-sample');
+    await moreClick(page, '#btn-sample');
     await page.click('#btn-check');
     await page.waitForSelector(btn('coach'));
     await page.click(btn('coach'));
@@ -3167,6 +3181,7 @@ async function glossChecks(browser) {
     ok('gloss: the help text says once what the dotted words are', (await text(page, '#gl-help')) === STR.en['gl-help'] && (await page.$$eval('.foot details p', (ps, s) => ps.filter((p) => p.textContent === s).length, STR.en['gl-help'])) === 1);
 
     // keyboard: Tab reaches the word, Enter opens, Escape closes, focus returns
+    await openMore(page);   // Clear is in the sheet's "More" list (the December 2026 review, 4.7)
     await page.focus('#btn-clear');
     await page.keyboard.press('Tab');
     ok('gloss, keyboard: Tab from "Clear" lands on the word "Solve"', (await focusOn(page)) === 'word:Solve', await focusOn(page));
@@ -3403,7 +3418,7 @@ async function glossChecks(browser) {
   {
     const LIN1 = PDATA.problems.find((p) => p.id === 'lin-1');
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     await typeLines(page, LIN1.solution);
     await page.click('#tab-find');
     await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
@@ -3676,7 +3691,7 @@ async function usedChecks(browser) {
     await page.keyboard.press('Escape');
     await page.click('#view-tab-practice');
     // a new problem: the card and the tags go
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     c = await usedCard(page);
     ok('used: Clear takes the card away', c.maps.length === 0 && c.line === '' && !c.text, JSON.stringify(c));
     ok('used: and the "Just used" tags with it', (await usedTreeTags(page, OWN_USED)).length === 0);
@@ -3706,7 +3721,7 @@ async function usedChecks(browser) {
     ok('used: on the tree every used skill carries "Just used"', (await usedTreeTags(page, OWN_USED)).join() === OWN_USED.slice().sort().join());
     await page.click('#view-tab-practice');
     // Clear and solve it again the same way: still no naming (so no way to name for XP after seeing them), the full set at once
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     await page.fill('#line-0', OWN_LINES[0]); await page.press('#line-0', 'Enter'); await page.fill('#line-1', OWN_LINES[1]); await page.press('#line-1', 'Enter'); await page.fill('#line-2', OWN_LINES[2]);
     await page.click('#btn-check');
     await page.waitForSelector('#us-line', { state: 'attached' });
@@ -3715,7 +3730,7 @@ async function usedChecks(browser) {
     ok('used: after it, no naming XP for this problem at all', (await xp(page)) === x0, x0 + ' ' + (await xp(page)));
     // a new problem: the card goes, and so do the tags
     await page.click('#tab-linear');
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     ok('used: a new problem clears the card and the "Just used" tags', (await usedCard(page)).maps.length === 0 && (await usedTreeTags(page, OWN_USED)).length === 0);
     ok('used (show): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -3723,7 +3738,7 @@ async function usedChecks(browser) {
   // ---- review fixes. Type a problem and its lines and check, whether naming is offered or not.
   const usSolve = async (page, problem, lines) => {
     if (problem) await ownType(page, problem);
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     await typeLines(page, lines);
     await page.waitForSelector('#tree-strip[data-sig]');
   };
@@ -4084,12 +4099,12 @@ async function usedChecks(browser) {
     await recheck();
     n = await named();
     ok('used (named follow): a flagged check shows no named row', n.row === '' && n.dots === '', JSON.stringify(n));
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     await typeLines(page, OWN_LINES);
     await page.waitForTimeout(150);
     n = await named();
     ok('used (named follow): after Clear, the same lines again: the naming box\'s counts and the card\'s named row agree', n.counts === n0.counts && n.counts.includes('3') && n.row === n0.row && n.dots === n0.dots, JSON.stringify(n));
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     await typeLines(page, ['8x = 16', 'x = 2']);
     await page.waitForTimeout(150);
     n = await named();
@@ -4149,7 +4164,7 @@ async function usedChecks(browser) {
     const q1 = PDATA.problems.find((p) => p.id === 'quad-1');
     await page.click('#tab-quadratic');
     await page.click('.problem-btn[data-id="quad-1"]');
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     await typeLines(page, q1.solution);
     let c = await usedCard(page);
     ok('used: a bank problem with naming offered waits too (main skill only, the note)', c.maps.length === 1 && c.maps[0].lit.join() === 'quad-factor-solve' && !!c.show && c.offer, JSON.stringify(c));
@@ -4159,7 +4174,7 @@ async function usedChecks(browser) {
     await page.click('#nm-check');
     await page.waitForSelector('#nm-results-title');
     await page.click('#nm-back');
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     await typeLines(page, q1.solution);
     c = await usedCard(page);
     ok('used: a bank problem the student already named lights every skill it used at once (no note, no button)', c.btns.map((b) => b.id).join() === 'quad-factor-solve,found-one-step-equation' && !c.show && c.wait === '' && c.regions.join() === 'foundations', JSON.stringify(c));
@@ -4292,7 +4307,7 @@ async function usedCreditChecks(browser) {
   const STEP = 'found-one-step-equation';   // 3x + 5x + 4 = 20 lists lin-combine-first; its last step is a one-step equation
   const ALL = '(() => { let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return c; }, set(v) { if (v && v.progress) v.progress.done.credit = "all"; c = v; } }); })();';
   const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); };
-  const solveTyped = async (page, problem, lines) => { await ownType(page, problem); await page.click('#btn-clear'); await typeLines(page, lines || OWN_LINES); await page.waitForSelector('#tree-strip[data-sig]'); };
+  const solveTyped = async (page, problem, lines) => { await ownType(page, problem); await moreClick(page, '#btn-clear'); await typeLines(page, lines || OWN_LINES); await page.waitForSelector('#tree-strip[data-sig]'); };
   const watch = (page) => { const sent = []; page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); }); return sent; };
   const storageOf = (page) => page.evaluate(() => { const o = []; try { for (let i = 0; i < localStorage.length; i++) o.push(localStorage.key(i)); } catch (e) { /* none */ } let ss = 0; try { ss = sessionStorage.length; } catch (e) { /* none */ } return { local: o, session: ss }; });
   // the step skill's panel on the tree with the tutor view on (English only; the skill is locked, so its own panel shows
@@ -4510,7 +4525,7 @@ async function reviewChecks(browser) {
   const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); };
   const solveBank = async (page, id) => {
     const p = byId[id];
-    await page.click('#view-tab-practice'); await page.click('#btn-clear'); await page.click('#tab-' + p.topic);
+    await page.click('#view-tab-practice'); await moreClick(page, '#btn-clear'); await page.click('#tab-' + p.topic);
     if (!(await page.$('.problem-btn[data-id="' + id + '"]'))) await page.click('#more-practice');
     await page.click('.problem-btn[data-id="' + id + '"]');
     await solveOnPage(page, p);
@@ -4733,7 +4748,7 @@ async function reviewChecks(browser) {
     await page.click('#view-tab-practice');
     ok('review: the line goes when the focus leaves it; no card on the Practice tab', (await rv(page)) === null);
     // her first solved problem: the card is offered once more, under the feedback, and the focus stays on her work
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     await typeLines(page, byId['lin-1'].solution);
     await page.waitForSelector('#rv-box');
     v = await rv(page);
@@ -4792,7 +4807,7 @@ async function reviewChecks(browser) {
     await page.click('#rv-not-today');
     ok('review, Spanish: "Está bien. El repaso puede esperar."', (await rv(page)).away === STR.es['rv-put-away']);
     await page.click('#view-tab-practice');
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     await typeLines(page, byId['lin-1'].solution);
     await page.waitForSelector('#rv-box');
     v = await rv(page);
@@ -4829,7 +4844,7 @@ async function reviewChecks(browser) {
     const after = await page.evaluate(() => ({ box: !!document.getElementById('rv-box'), practice: !document.getElementById('view-practice').hidden, id: (document.querySelector('.problem-btn[aria-pressed="true"]') || { dataset: {} }).dataset.id || null, w: document.documentElement.scrollWidth, win: window.innerWidth }));
     ok('review, Spanish: "Practice this skill" stops the review (the card is gone) and opens a problem of that skill on the Practice tab', !after.box && after.practice && !!after.id && byId[after.id].skills.includes(s2.skill) && after.id !== s2.key && after.w <= after.win, JSON.stringify(after));
     // the teacher's short card at 320 px with a review taken: still five items or fewer while closed; the clause is under Details, in English
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     await typeLines(page, byId['lin-1'].solution);
     await page.click('#ho-show');
     const hc = await page.evaluate(() => {
@@ -4963,6 +4978,7 @@ async function reviewChecks(browser) {
     await page.click('#tab-' + byId[first.key].topic);
     if (!(await page.$('.problem-btn[data-id="' + first.key + '"]'))) await page.click('#more-practice');
     await page.click('.problem-btn[data-id="' + first.key + '"]');
+    await openMore(page);   // the sample work is in the sheet's "More" list (4.7)
     ok('review, a question\'s problem opened: on the Practice tab that problem has its sample work and "See an example" as usual', (await page.isVisible('#btn-sample')) && (await page.isVisible('#btn-example')));
     await page.click('#view-tab-tree');
     let v = await rv(page);
@@ -5457,8 +5473,10 @@ async function sessionChecks(browser) {
     const m = SCFG.practice + SCFG.interleave, keys = [], p1 = byId[v.key];
     ok('session, keyboard: Practice, "Problem 1 of ' + m + '" (the focus on the heading): a skill first seen today gets line 1 done for her, with the "Done for you" badge and "Line 1 is done for you. Finish the problem, then press Check my work."', v.step === 'practice' && v.title === 'Practice: Problem 1 of ' + m && v.focus === 'ss-step-title' &&
       v.skill === TARGET && !!p1 && p1.skills.includes(TARGET) && v.lines.length === 2 && v.lines[0] === p1.solution[0] && v.lines[1] === '' && v.badge.includes(STR.en['fd-badge']) && v.notes.includes(STR.en['fd-partial-start']) && p1.solution.length >= SCFG.finish.minLines && v.marks[0] === 'ok', JSON.stringify(v));
-    ok('session, Practice: the usual sheet with all the usual help ("What’s next?", "See an example", the sample work), the picker out of the way, "Skip this one" and "Stop for now" in the session\'s box', v.help.next && v.help.example && v.help.sample && !v.workHidden && v.pickHidden &&
-      idOf(v.buttons) === 'ss-next,ss-stop' && v.buttons[0].words === STR.en['ss-leave'] && tall(v.buttons), JSON.stringify(v.help) + JSON.stringify(v.buttons));
+    // (the December 2026 review, 4.7: "Skip this one" is in the sheet's "More" list; "Stop for now" stays in the session's box)
+    const skipIn = (page) => page.evaluate(() => { const b = document.querySelector('#sheet-more #ss-next'); return b ? b.textContent.trim() : null; });
+    ok('session, Practice: the usual sheet with all the usual help ("What’s next?", "See an example", the sample work), the picker out of the way, "Stop for now" in the session\'s box and "Skip this one" in the sheet\'s "More" list', v.help.next && v.help.example && v.help.sample && !v.workHidden && v.pickHidden &&
+      idOf(v.buttons) === 'ss-stop' && (await skipIn(page)) === STR.en['ss-leave'] && tall(v.buttons), JSON.stringify(v.help) + JSON.stringify(v.buttons));
     keys.push(v.key);
     await kbLines(page, p1.solution, 1);
     await page.waitForSelector('#ss-next-fb');
@@ -5475,7 +5493,7 @@ async function sessionChecks(browser) {
     await kbLines(page, bad2, 0);
     await page.waitForSelector('#feedback-body .coach');
     v = await ss(page);
-    ok('session, Practice: a flagged line gets the usual feedback: the line marked, the coach box with "I’d like a hint"; no Next under it yet', v.marks[bad2.length - 1] === 'wrong' && v.help.coach && v.help.hint && !v.nextFb && v.buttons[0].words === STR.en['ss-leave'], JSON.stringify(v.marks));
+    ok('session, Practice: a flagged line gets the usual feedback: the line marked, the coach box with "I’d like a hint"; no Next under it yet', v.marks[bad2.length - 1] === 'wrong' && v.help.coach && v.help.hint && !v.nextFb && (await skipIn(page)) === STR.en['ss-leave'], JSON.stringify(v.marks));
     await focusId(page, 'btn-pm-hint');
     await page.keyboard.press('Enter');
     await page.waitForSelector('[data-fk="hint-1"]');
@@ -5518,7 +5536,10 @@ async function sessionChecks(browser) {
     // a story's words may hold no math word at all (3 of the 10 two-step problems): the dotted words must be exactly the
     // ones the glossary finds in the line the page shows, whichever problem the visit's seed drew
     const exitWords = require('../src/glossary.js').mark(await text(page, '#problem-line'), 'en', {}).filter((x) => x.term).length;
-    ok('session, last question: the math words (every one the glossary finds in its line) and the read-aloud place stay', v.help.gloss === exitWords && v.help.speak, JSON.stringify(v.help) + ' glossary: ' + exitWords);
+    // (the December 2026 review, 4.7: with no voice on the device, "Read aloud needs a voice" shows under one problem a
+    // visit; this page has had others, so the place is away for that reason alone: its slot is still on the page)
+    const speakGone = await page.evaluate(() => !!document.getElementById('speak-problem') && document.getElementById('speak-none').hidden && !('speechSynthesis' in window && window.speechSynthesis));
+    ok('session, last question: the math words (every one the glossary finds in its line) and the read-aloud place stay', v.help.gloss === exitWords && (v.help.speak || speakGone), JSON.stringify(v.help) + ' glossary: ' + exitWords);
     await treeOpen(page, TARGET);
     const findBefore = await page.evaluate(() => !!document.getElementById('tree-find'));
     await page.click('#view-tab-practice');
@@ -5658,7 +5679,7 @@ async function sessionChecks(browser) {
     v = await ss(page);
     ok('session: "Keep going" comes back to problem 2 (problem 1, finished, is not repeated)', v.mode === 'run' && v.key === k2 && v.title.startsWith('Practice: Problem 2 of '), v.key + ' ' + v.title);
     // "Skip this one" leaves a problem unfinished; the rest solved
-    await page.click('#ss-next');
+    await moreClick(page, '#ss-next');
     v = await ss(page);
     ok('session: "Skip this one" goes on to problem 3 (a student is never held on a problem)', v.title.startsWith('Practice: Problem 3 of ') && v.key !== k2, v.title);
     for (let i = 0; i < 6; i++) {
@@ -5726,7 +5747,7 @@ async function sessionChecks(browser) {
   {
     const { page, ctx, errors } = await newPage(browser, {});
     const mine = PDATA.problems.filter((p) => (p.skills || []).includes(TARGET)), keep = mine.filter((p) => p.id !== 'lin-1' && !p.story)[mine.length > 3 ? 2 : 0];
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     for (const p of mine.filter((x) => x.id !== keep.id)) { await openBank(page, p.id); await solveOnPage(page, p); await page.waitForSelector('.verdict--ok'); }
     await loadCode(page, codeFor(TODAY, allBut(TARGET)));
     const questBefore = await text(page, '#tree-quest');
@@ -5804,7 +5825,7 @@ async function sessionChecks(browser) {
       const v = await ss(A.page);
       keys.push(v.key);
       if (v.step === 'exit') { await A.page.click('#ss-sure-kind'); await typeLines(A.page, byId[v.key].solution); await A.page.click('#btn-check'); await A.page.waitForSelector('#ss-exit-verdict'); break; }
-      await A.page.click('#btn-clear');
+      await moreClick(A.page, '#btn-clear');
       await solveOnPage(A.page, byId[v.key]);
       await A.page.waitForSelector('#ss-next-fb');
       await A.page.click('#ss-next-fb');
@@ -5815,7 +5836,7 @@ async function sessionChecks(browser) {
     ok('session, counting: after a look at the tree the last question is still there, decided, with "Finish today’s session" (switching tabs never loses the place)', vA.step === 'exit' && !!vA.sure && vA.sure.decided === 'true' && keys.length === SCFG.practice + SCFG.interleave + 1, JSON.stringify(keys));
     // outside a session: the same problems, in the same order, solved the same way
     const B = await open();
-    for (const k of keys) { await openBank(B.page, k); await B.page.click('#btn-clear'); await solveOnPage(B.page, byId[k]); await B.page.waitForSelector('.verdict--ok'); }
+    for (const k of keys) { await openBank(B.page, k); await moreClick(B.page, '#btn-clear'); await solveOnPage(B.page, byId[k]); await B.page.waitForSelector('.verdict--ok'); }
     await B.page.waitForTimeout(300);
     const recB = await record(B.page);
     ok('session, counting: progress is the same as for the same solves outside a session: the same save code (done skills, XP, problems solved), the same XP, the same totals and rows for the teacher', recA.code === recB.code && recA.xp === recB.xp && recA.totals === recB.totals &&
@@ -5868,8 +5889,10 @@ async function sessionChecks(browser) {
       v = await ss(page);
       if (v.step === 'exit') break;
       if (v.step === 'mixed') mixedSeen = true;
-      if (i === 0) ok('session, Spanish, 320 px: "Practica: Problema 1 de ' + v.title.split(' de ')[1] + '" fits, with "Saltar este" and "Parar por ahora" at least 44 px tall', v.title.startsWith('Practica: Problema 1 de ') && fits(v) && tall(v.buttons) &&
-        v.buttons.map((b) => b.words.replace(/^[^A-Za-zÁÉÍÓÚáéíóúñ¿]+/, '')).join('|') === STR.es['ss-leave'] + '|' + STR.es['ss-stop'], JSON.stringify(v.buttons) + v.title);
+      // (the December 2026 review, 4.7: "Saltar este" is in the sheet's "Más" list, opened here to measure it)
+      const skipEs = i === 0 ? await (async () => { await openMore(page); return page.evaluate(() => { const b = document.querySelector('#sheet-more #ss-next'); return b ? { words: b.textContent.trim(), h: b.getBoundingClientRect().height } : null; }); })() : null;
+      if (i === 0) ok('session, Spanish, 320 px: "Practica: Problema 1 de ' + v.title.split(' de ')[1] + '" fits, with "Parar por ahora" in the box and "Saltar este" in "Más", each at least 44 px tall', v.title.startsWith('Practica: Problema 1 de ') && fits(v) && tall(v.buttons) &&
+        v.buttons.map((b) => b.words.replace(/^[^A-Za-zÁÉÍÓÚáéíóúñ¿]+/, '')).join('|') === STR.es['ss-stop'] && !!skipEs && skipEs.words === STR.es['ss-leave'] && skipEs.h >= 44, JSON.stringify(v.buttons) + JSON.stringify(skipEs) + v.title);
       const p = byId[v.key], sl = !(v.lines[0] && v.lines[0].trim()) ? slipOf(p) : null;
       if (sl && slips < 2 && (!slipId || sl.id === slipId)) {
         slipId = sl.id; slips++;
@@ -5927,7 +5950,7 @@ async function sessionChecks(browser) {
     await page.click('#ss-learn-go');
     let v = await ss(page);
     ok('session, like terms: on a practice problem "Explore with pictures" is offered as usual', v.step === 'practice' && v.skill === LIKE && (v.help.explore || !!v.badge), JSON.stringify(v.help));
-    for (let i = 0; i < 8 && v.step !== 'exit'; i++) { await page.click('#ss-next'); v = await ss(page); }
+    for (let i = 0; i < 8 && v.step !== 'exit'; i++) { await moreClick(page, '#ss-next'); v = await ss(page); }
     const pe = byId[v.key];
     ok('session, like terms: every practice problem can be skipped; the last question waits with no "Explore with pictures"', v.step === 'exit' && !v.help.explore && !v.help.exploreFb && !v.help.exploreOffer && !v.help.card, JSON.stringify(v.help));
     await page.click('#ss-sure-kind');
@@ -5982,7 +6005,7 @@ async function sessionChecks(browser) {
       for (let i = 0; i < 10 && v.mode === 'run' && v.step !== 'exit'; i++) {
         if (v.step === 'learn') await page.click('#ss-learn-go');
         else if (v.step === 'mixed') { mixed = { key: v.key, skill: v.skill }; break; }
-        else if (await page.$('#ss-next')) await page.click('#ss-next');
+        else if (await page.$('#ss-next')) await moreClick(page, '#ss-next');
         else break;
         v = await ss(page);
       }
@@ -6012,7 +6035,7 @@ async function sessionChecks(browser) {
     await page.click('#ss-stop');
     ok('session, review, "Stop for now": the picker is back', !(await ss(page)).pickHidden);
     await openBank(page, q1.key);
-    await page.click('#btn-sample');
+    await moreClick(page, '#btn-sample');
     ok('session, review, stopped: the same problem opened from its topic list shows its sample work', (await page.$$eval('.line-input', (xs) => xs.filter((x) => x.value.trim()).length)) >= 1);
     await page.click('#ss-keep-going');
     await page.waitForSelector('#ss-stage #rv-answer');
@@ -6046,7 +6069,7 @@ async function sessionChecks(browser) {
     await page.click('#ss-start');
     await page.waitForSelector('#ss-step-title');
     let v = await ss(page);
-    for (let i = 0; i < 10 && v.step !== 'exit'; i++) { await page.click(v.step === 'learn' ? '#ss-learn-go' : '#ss-next'); v = await ss(page); }
+    for (let i = 0; i < 10 && v.step !== 'exit'; i++) { await moreClick(page, v.step === 'learn' ? '#ss-learn-go' : '#ss-next'); v = await ss(page); }
     const pe = byId[v.key], last = pe.solution[pe.solution.length - 1], letter = ENG.analyzeProblem(pe.target).variable;
     ok('session, a story as the last question: "One more on your own" is a story of the skill (its equation is never on the page)', v.step === 'exit' && !!pe.story && pe.skills.includes(STORY) && !v.problem.replace(/\s+/g, '').includes(pe.target.replace(/\s+/g, '')), v.key + ' ' + v.problem);
     await page.click('#ss-sure-very');
@@ -6081,7 +6104,7 @@ async function sessionChecks(browser) {
     await page.click('#ss-start');
     await page.waitForSelector('#ss-step-title');
     let v = await ss(page);
-    for (let i = 0; i < 10 && v.step !== 'exit'; i++) { await page.click(v.step === 'learn' ? '#ss-learn-go' : '#ss-next'); v = await ss(page); }
+    for (let i = 0; i < 10 && v.step !== 'exit'; i++) { await moreClick(page, v.step === 'learn' ? '#ss-learn-go' : '#ss-next'); v = await ss(page); }
     const pe = byId[v.key], body = ENG.analyzeProblem(pe.target || pe.text).body.replace(/\s+/g, '');
     ok('session, a typed copy: (the last question is on the sheet)', v.step === 'exit' && !!pe && !!body, v.step + ' ' + v.key);
     await page.fill('#line-0', pe.solution[0]);
@@ -6113,7 +6136,7 @@ async function sessionChecks(browser) {
     await pb.click('#ss-start');
     await pb.waitForSelector('#ss-step-title');
     v = await ss(pb);
-    for (let i = 0; i < 10 && v.step !== 'exit'; i++) { await pb.click(v.step === 'learn' ? '#ss-learn-go' : '#ss-next'); v = await ss(pb); }
+    for (let i = 0; i < 10 && v.step !== 'exit'; i++) { await moreClick(pb, v.step === 'learn' ? '#ss-learn-go' : '#ss-next'); v = await ss(pb); }
     const pe2 = byId[v.key];
     await pb.fill('#line-0', pe2.solution[0]);
     await pb.click('#ss-stop');
@@ -6132,7 +6155,7 @@ async function sessionChecks(browser) {
     const { page, ctx, errors } = await newPage(browser, {});
     const mine = PDATA.problems.filter((p) => (p.skills || []).includes(TARGET)), firstOne = mine.find((p) => !p.story && !p.pool);
     // one solve of the skill (so "Find the mistake" is offered for it), then a round is opened: its problem's work is on screen
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     await openBank(page, firstOne.id); await solveOnPage(page, firstOne); await page.waitForSelector('.verdict--ok');
     await treeOpen(page, TARGET);
     await page.click('#tree-find-go');
@@ -6150,7 +6173,7 @@ async function sessionChecks(browser) {
     const steps = [];
     for (let i = 0; i < 6 && v.mode === 'run' && v.step !== 'exit'; i++) {
       steps.push(v.step + ':' + (v.key || ''));
-      if (v.step === 'learn') await page.click('#ss-learn-go'); else if (await page.$('#ss-next')) await page.click('#ss-next'); else break;
+      if (v.step === 'learn') await page.click('#ss-learn-go'); else if (await page.$('#ss-next')) await moreClick(page, '#ss-next'); else break;
       v = await ss(page);
     }
     ok('session, Find the mistake first: the problem whose work the round showed is not "One more on your own" (the session has no last question, and that problem is plain practice)', !v.line.some((x) => x.id === 'exit') && !(v.step === 'exit' && v.key === item) && steps.includes('practice:' + item), lineStr(v) + ' ' + steps.join() + ' ' + v.step + ':' + v.key);
@@ -6277,7 +6300,7 @@ async function regentsChecks(browser) {
   // the names of every attribute inside the Regents panel (none may tell a choice apart or name an item or a mistake)
   const panelAttrs = (page) => page.evaluate(() => Array.from(new Set(Array.from(document.querySelectorAll('#regents, #regents *, #rg-after, #rg-after *, #rg-tasks, #rg-tasks *')).reduce((a, el) => a.concat(Array.from(el.attributes).map((x) => x.name)), []))).sort());
   const plainAttrs = (list) => list.every((n) => !/mistake|key|right|answer|item|orig|correct/i.test(n));
-  const typeLines = async (page, lines) => { await page.click('#btn-clear'); for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); };
+  const typeLines = async (page, lines) => { await moreClick(page, '#btn-clear'); for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); };
   const tabTo = async (page, sel, max) => {
     for (let i = 0; i < (max || 120); i++) {
       if (await page.evaluate((q) => !!document.activeElement && document.activeElement.matches(q), sel)) return true;
@@ -7038,7 +7061,7 @@ async function regentsChecks(browser) {
       // a problem solved
       await page.click('#view-tab-practice');
       const pid = await page.evaluate(() => { const x = document.querySelector('.problem-btn[aria-pressed="true"]'); return x ? x.dataset.id : null; }), prob = PDATA.problems.find((q) => q.id === pid);
-      await page.click('#btn-clear');
+      await moreClick(page, '#btn-clear');
       for (let i = 0; i < prob.solution.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, prob.solution[i]); }
       await page.click('#btn-check'); await page.waitForSelector('#ho-show');
       // Find the mistake: one tap, then stop
@@ -7181,7 +7204,7 @@ async function sessionRegentsChecks(browser) {
     for (let i = 0; i < 12; i++) {
       const at = await see(page);
       if (at.step === 'exit') break;
-      if (await page.$('#ss-learn-go')) await page.click('#ss-learn-go'); else await page.click('#ss-next');
+      if (await page.$('#ss-learn-go')) await page.click('#ss-learn-go'); else await moreClick(page, '#ss-next');
     }
     let v = await see(page);
     ok('session + regents: the session is at "One more on your own" (the help is away until its first Check)', v.step === 'exit' && v.sure && v.helpOff === 'btn-next,btn-example,btn-sample', JSON.stringify(v));
@@ -7588,7 +7611,7 @@ async function fixes2026Engine2(browser) {
     await page.click('#btn-check');
     const fb = await text(page, '#feedback-body');
     ok('fix 14b-2: a system story with only the pair asks for the equations', fb.includes('Write the equations first') && fb.includes('using the letters x and y') && !fb.includes(require('../src/strings.js').en['done-t']), fb.slice(0, 300));
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     const work = ['x + x + 3 = 13', '2x + 3 = 13', '2x = 10', 'x = 5', 'y = 8'];
     for (let i = 0; i < work.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, work[i]); }
     await page.click('#btn-check');
@@ -7669,7 +7692,7 @@ async function fixes2026Hints(browser) {
       const h2 = await page.$eval('[data-fk="hint-2"]', (e) => ({ text: e.textContent, src: e.querySelector('.hint-src').textContent }));
       if (leaky) ok(fid + ' ' + lang + ': the AI nudge "' + nudge + '" (' + problem + ') is refused and the built-in nudge shows', !h2.text.includes(nudge) && h2.src === L['src-builtin'], JSON.stringify(h2));
       else ok(fid + ' ' + lang + ': a nudge with no answer in it still shows from the AI coach', h2.text.includes(nudge) && h2.src === L['src-ai'], JSON.stringify(h2));
-      await page.click('#btn-clear');
+      await moreClick(page, '#btn-clear');
     }
     ok('6-1 ' + lang + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -7702,7 +7725,7 @@ async function fixes2026Hints(browser) {
         ok('6-8 ' + lang + ': built-in hint 2 on "' + problem + '" says no answer and no "x = 2"', !answer.test(h2) && !h2.includes(tryWords)
           && SE.leakCheck(h2, SE.analyzeProblem(problem)) === null, h2);
       } else ok('6-8 ' + lang + ': built-in hint 2 on "' + problem + '" still tries a value of x', h2.includes(tryWords), h2);
-      await page.click('#btn-clear');
+      await moreClick(page, '#btn-clear');
     }
     ok('6-8 ' + lang + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -7741,7 +7764,7 @@ async function fixes2026Hints(browser) {
     const flat = (x) => String(x).replace(/[\s*·]/g, '').replace(/[−–]/g, '-').toLowerCase();
     const prob = await page.$eval('#problem-line', (e) => e.textContent);
     const p0 = require('../src/problems.js').problems.find((p) => prob.includes(p.text.replace(/^Solve /, '')));
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     const ph = await page.$eval('#line-0', (e) => e.placeholder);
     ok('6-10 ' + lang + ': the opening problem is a bank problem with a solution', !!(p0 && p0.solution), prob);
     ok('6-10 ' + lang + ': the empty line 1 has its grey example and it is no line of the problem\'s solution (' + ph + ')',
@@ -7811,7 +7834,7 @@ async function feel12Checks(browser) {
     const p = byId['lin-3'];
     await page.click('#tab-' + p.topic);
     await page.click('.problem-btn[data-id="lin-3"]');
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     for (let i = 0; i < p.sample.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, p.sample[i]); }
     await page.click('#btn-check');
     await page.waitForSelector('[data-fk="pm-hint"], [data-fk="look-hint"]');
@@ -7897,7 +7920,7 @@ async function fixes2026Words(browser) {
       await page.click('#tab-' + p.topic);
       if (!(await page.$('.problem-btn[data-id="' + p.id + '"]'))) await page.click('#more-practice');
       await page.click('.problem-btn[data-id="' + p.id + '"]');
-      await page.click('#btn-clear');
+      await moreClick(page, '#btn-clear');
       await page.fill('#line-0', 'x = 1000');
       await page.click('#btn-check');
       await page.waitForSelector('#feedback-body .verdict');
@@ -7919,7 +7942,7 @@ async function fixes2026Words(browser) {
   // miss the engine can't name gets the warm-up's own question
   for (const lang of ['en', 'es']) {
     const { page, ctx, errors } = await newPage(browser, lang === 'es' ? { query: '?lang=es' } : {});
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     for (let k = 0; k < 3 && !(await page.$('#warm-input')); k++) { await page.fill('#line-0', '2x + 3 = 14'); await page.click('#btn-check'); await page.waitForSelector('#feedback-body .verdict, #warm-input'); }
     await page.waitForSelector('#warm-input');
     const q = await text(page, '#feedback-body');
@@ -8057,7 +8080,7 @@ async function fixes2026Words(browser) {
   // fix 1d-19: the note under "Explain one step in your own words" says "later" in both languages, never "the test"
   for (const lang of ['en', 'es']) {
     const { page, ctx, errors } = await newPage(browser, lang === 'es' ? { query: '?lang=es' } : {});
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     const L = ['2x + 6 = 14', '2x = 8', 'x = 4'];
     for (let i = 0; i < L.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, L[i]); }
     await page.click('#btn-check');
@@ -8118,9 +8141,10 @@ async function fixes2026Words(browser) {
   for (const lang of ['en', 'es']) {
     const { page, ctx, errors } = await newPage(browser, lang === 'es' ? { query: '?lang=es' } : {});
     await pickProblem(page, '3x + 5 − x + 2');
+    await openMore(page);   // Explore is in the sheet's "More" list (the December 2026 review, 4.7)
     await page.waitForSelector('#btn-explore');
     const btn = (await text(page, '#btn-explore')).trim();
-    await page.click('#btn-explore');
+    await moreClick(page, '#btn-explore');
     await page.waitForSelector('#explore-title');
     const title = (await text(page, '#explore-title')).trim();
     const want = lang === 'en' ? 'Explore with pictures' : 'Explorar con dibujos';
@@ -8332,7 +8356,7 @@ async function fixes2026Words(browser) {
     const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
     // fix 9b-2: the sample-work button and the example button have two different names
     const two = await page.evaluate(() => ({ sample: document.getElementById('btn-sample').textContent.trim(), example: document.getElementById('btn-example').textContent.trim() }));
-    await page.click('#btn-sample');
+    await moreClick(page, '#btn-sample');
     const tag = await page.$eval('#example-note strong', (e) => e.textContent.trim()).catch(() => '');
     ok('fix 9b-2: in Spanish the sample-work button and "See an example" read differently, and the sample is tagged as sample work', two.sample !== two.example && two.sample === 'Ver un trabajo de muestra' && two.example === 'Ver un ejemplo' && tag === 'Trabajo de muestra.', JSON.stringify(two) + ' ' + tag);
     // fix 4d-5: the check-up, the unlock check and the region check each have their own name in Spanish
@@ -8369,6 +8393,7 @@ async function fixes2026Words(browser) {
     await page.fill('#line-0', 'x = 2');
     await page.click('#line-0');
     await page.press('#line-0', 'End');
+    await openMathKeys(page);   // on a laptop the keys start closed behind "Math keys" (4.7)
     if (!(await page.isVisible('#keys [aria-label="Insertar o"]'))) await page.click('#keys-more');
     await page.click('#keys [aria-label="Insertar o"]');
     const typedOr = await page.inputValue('#line-0');
@@ -8385,7 +8410,7 @@ async function fixes2026Words(browser) {
     ok('fix 1b-4: in Spanish the worked example of a quadratic reads "x = … o x = …", never "or"',
       exLines.some((l) => / o x = /.test(l)) && exLines.every((l) => !/\bor\b/.test(l)), JSON.stringify(typedOr) + ' ' + JSON.stringify(exLines));
     // fix 4d-2: the full solution (hint 5) and the worked example of hint 3 read "o" between two answers, not "or"
-    await page.click('#btn-sample');
+    await moreClick(page, '#btn-sample');
     await page.click('#btn-check');
     await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]');
     await page.click('[data-fk="still-stuck"]'); await page.waitForSelector('[data-fk="hint-2"]');
@@ -8421,7 +8446,7 @@ async function fixes2026Words(browser) {
     const sw14 = await page.evaluate(() => ['tree-tutor', 'tree-review'].map((id) => document.getElementById(id).parentElement.textContent.trim()));
     await page.click('#view-tab-practice');
     await customProblem(page, 'Resuelve 2x + 3 = 11');
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     await page.fill('#line-0', '2x = 8');
     await page.click('#btn-add');
     await page.fill('#line-1', 'x = 4');
@@ -8795,7 +8820,7 @@ async function fixes2026A11y(browser) {
     await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
     const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
     await page.setInputFiles('#photo-input', { name: 'work.png', mimeType: 'image/png', buffer: png });
-    if (how === 'keyboard') { await page.focus('#btn-read'); await page.keyboard.press('Enter'); } else await page.click('#btn-read');
+    if (how === 'keyboard') { await openMore(page); await page.focus('#btn-read'); await page.keyboard.press('Enter'); } else await moreClick(page, '#btn-read');
     await page.waitForSelector('text=Check that each line matches your paper');
     const r = await page.evaluate(() => ({ active: document.activeElement.id, role: document.getElementById('photo-status').getAttribute('role'), unclear: document.getElementById('row-1').classList.contains('is-unclear') }));
     ok('a11y 1a-14 (' + how + '): after "Read my work" the focus is on line 2, the line hard to read, and the photo status is a live status', r.active === 'line-1' && r.unclear && r.role === 'status', JSON.stringify(r));
@@ -8835,7 +8860,7 @@ async function fixes2026A11y(browser) {
     const cdp = await ctx.newCDPSession(page);
     await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     const sizes = () => page.evaluate(() => {
-      const sels = ['#topic-tabs .tab', '#keys .key', '#lang-toggle', '.foot summary', '#btn-sample', '#btn-clear', '#btn-check', '.teacher-toggle', '.row-del'];
+      const sels = ['#topic-tabs .tab', '#keys .key', '#lang-toggle', '.foot summary', '#sheet-more-sum', '#btn-sample', '#btn-clear', '#btn-check', '.teacher-toggle', '.row-del'];
       const out = [], seen = {};
       sels.forEach((sel) => document.querySelectorAll(sel).forEach((e) => {
         const r = e.getBoundingClientRect();
@@ -8847,6 +8872,7 @@ async function fixes2026A11y(browser) {
       return { coarse: matchMedia('(pointer: coarse)').matches, out, seen, side: document.documentElement.scrollWidth <= window.innerWidth };
     });
     await openTeachers(page);   // (review 4.5: the teacher switch is in the footer's "For teachers" box)
+    await openMore(page);   // the sheet buttons are in the "More" list (the December 2026 review, 4.7): opened, so their size is measured
     const a = await sizes();
     await page.click('#btn-check');
     await page.waitForSelector('#feedback-body h3');
@@ -9068,7 +9094,7 @@ async function fixes2026Look(browser) {
       const v = document.querySelector('#feedback-body .verdict'), r = v ? v.getBoundingClientRect() : null;
       return { top: r ? Math.round(r.top) : null, inView: !!r && r.top >= 0 && r.top + Math.min(r.height, 40) <= innerHeight, text: v ? v.textContent.slice(0, 40) : '', focus: document.activeElement.id, y: Math.round(scrollY), sideways: document.documentElement.scrollWidth > innerWidth };
     });
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     const L = ['2x + 6 = 14', '2x = 8', 'x = 4'];
     for (let i = 0; i < L.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, L[i]); }
     await page.evaluate(() => document.getElementById('btn-check').scrollIntoView({ block: 'end' }));
@@ -9081,7 +9107,7 @@ async function fixes2026Look(browser) {
     await page.waitForTimeout(50);
     const a2 = await seen();
     ok('fix 1a-3 (' + vp.width + 'x' + vp.height + '): Check again with the verdict in view: the page does not move', a2.inView && a2.y === a.y, JSON.stringify({ a, a2 }));
-    await page.click('#btn-sample');
+    await moreClick(page, '#btn-sample');
     await page.evaluate(() => document.getElementById('btn-check').scrollIntoView({ block: 'end' }));
     await page.click('#btn-check');
     await page.waitForTimeout(50);
@@ -9251,7 +9277,7 @@ async function fixes2026Look(browser) {
       return { pic: document.querySelector('#explore-pic .pic-frame').dataset.pic, hs, meet, sideways: document.documentElement.scrollWidth > innerWidth };
     });
     await pickProblem(page, '3x + 5 − x + 2');
-    await page.click('#btn-explore');
+    await moreClick(page, '#btn-explore');
     await tapChip(page, '3x');
     const groups = await hitBoxes();
     for (const c of ['−x', '5', '2']) await tapChip(page, c);
@@ -9403,7 +9429,7 @@ async function fixes2026Look(browser) {
       await page.waitForSelector('#ss-finish, #ss-next-fb, #ss-next');
       if (await page.$('#ss-finish')) { await page.click('#ss-finish'); break; }
       const before = v.key;
-      await page.click((await page.$('#ss-next-fb')) ? '#ss-next-fb' : '#ss-next');
+      await moreClick(page, (await page.$('#ss-next-fb')) ? '#ss-next-fb' : '#ss-next');
       await page.waitForFunction((k) => { const tt = document.getElementById('ss-step-title'); return !tt || tt.dataset.key !== k || tt.dataset.step === 'done'; }, before);
     }
     await page.waitForSelector('#ss-teacher');
@@ -9533,6 +9559,7 @@ async function fixes2026Look(browser) {
     const { page, ctx } = await newPage(browser, Object.assign({ mock: true }, opt));
     await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
     const ring = async (input) => {
+      await openMore(page);   // the photo reader is in the sheet's "More" list (the December 2026 review, 4.7)
       await page.focus(input);
       await page.keyboard.press('Shift+Tab');
       await page.keyboard.press('Tab');
@@ -9685,7 +9712,7 @@ async function fixes2026Teachers(browser) {
     ok('12-1: Check on the untouched sample: the tutor view has no gap and no "Mistakes this visit" row', sum.includes('Gaps (help needed or lines flagged, not done yet)None yet this visit.') && !/Distribute/.test(sum), sum.slice(0, 400));
     await teacherSwitch(page, '#tree-tutor', false);
     await page.click('#view-tab-practice');
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     await page.fill('#line-0', '2x + 3 = 14');
     await page.click('#btn-check');
     await page.waitForSelector('#row-0.is-wrong');
@@ -9717,7 +9744,7 @@ async function fixes2026Teachers(browser) {
   }
   {
     const { page, ctx, errors } = await newPage(browser, {});
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     await page.fill('#line-0', '2x + 6 = 14'); await page.click('#btn-add'); await page.fill('#line-1', '2x = 8'); await page.click('#btn-add'); await page.fill('#line-2', 'x = 4');
     await page.click('#btn-check');
     await visitCounts(page);
@@ -9739,7 +9766,7 @@ async function fixes2026Teachers(browser) {
     let card = await page.evaluate(() => { const c = document.getElementById('ho-card'); return c ? { text: c.textContent, rows: c.querySelectorAll('.ho-rows li').length } : null; });
     ok('1d-7: the early card carries no row for the sample\'s planted slip', !!card && card.rows === 0 && !/Distribute/.test(card.text), JSON.stringify(card));
     if (card) await page.click('#ho-close');
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     await page.fill('#line-0', '2x + 3 = 14');
     for (let i = 0; i < 2; i++) { await page.click('#btn-check'); await page.waitForSelector('#row-0.is-wrong'); }
     b = await page.$('#ho-show');
@@ -9767,7 +9794,7 @@ async function fixes2026Teachers(browser) {
       await page.waitForSelector('#row-0.is-wrong');
     };
     await own('Solve −3(x − 5) = 9', '−3x − 15 = 9');
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     await page.evaluate(() => { const b = document.getElementById('own-change') || null; if (b) b.click(); });
     await own('Solve −4(x − 2) = 12', '−4x − 8 = 12');
     await page.click('#ho-show');
@@ -9921,7 +9948,7 @@ async function fixes2026Teachers(browser) {
       await page.waitForSelector('#row-0.is-wrong');
     };
     await own('Solve −3(x − 5) = 9', '−3x − 15 = 9');
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     await page.evaluate(() => { const b = document.getElementById('own-change') || null; if (b) b.click(); });
     await own('Solve −4(x − 2) = 12', '−4x − 8 = 12');
     await page.click('#ho-show');
@@ -9963,7 +9990,7 @@ async function fixes2026Teachers(browser) {
     ok('12-6: the opening sample\'s Topic row is the tab\'s name ("Equations"), not "linear"', topic0 === 'Equations', String(topic0));
     await teacherSwitch(page, '#teacher-toggle', false);
     await pickProblem(page, '3x + 5 − x + 2');
-    await page.click('#btn-sample');
+    await moreClick(page, '#btn-sample');
     await page.click('#btn-check');
     await tryAgain(page);
     await page.click('#btn-pm-hint');
@@ -9989,7 +10016,7 @@ async function fixes2026Teachers(browser) {
   // 12-7: the tutor box says what "done" still needs in plain words (no "Mastery: varied 1 of 1, later in this visit …")
   {
     const { page, ctx, errors } = await newPage(browser, {});
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     await page.fill('#line-0', '2x + 6 = 14'); await page.click('#btn-add'); await page.fill('#line-1', '2x = 8'); await page.click('#btn-add'); await page.fill('#line-2', 'x = 4');
     await page.click('#btn-check');
     await page.waitForSelector('#session #ho-show');
@@ -10012,7 +10039,7 @@ async function fixes2026Teachers(browser) {
     const { page, ctx, errors } = await newPage(browser, {});
     await page.click('#tab-expression');
     await pickProblem(page, '3x + 5 − x + 2');
-    await page.click('#btn-sample');
+    await moreClick(page, '#btn-sample');
     await page.click('#btn-check');
     await teacherSwitch(page, '#teacher-toggle', true);
     const ck = await page.evaluate(() => { const t = Array.from(document.querySelectorAll('#teacher table')).filter((x) => (x.querySelector('caption') || {}).textContent === 'Problems this visit')[0];
@@ -10061,17 +10088,17 @@ async function fixes2026Errors(browser) {
       src: document.getElementById('photo-thumb').getAttribute('src') || '' }));
     const readPhoto = async () => {
       await page.setInputFiles('#photo-input', { name: 'work.png', mimeType: 'image/png', buffer: png });
-      await page.click('#btn-read');
+      await moreClick(page, '#btn-read');
       await page.waitForSelector('text=Check that each line matches your paper');
     };
     await page.fill('#line-0', 'Jordan 2x = 11');
     await readPhoto();
     let st = await photoState();
     ok('fixes-errors 7-1: photo and Undo shown after the read', st.thumb && st.undo, JSON.stringify(st));
-    await page.click('#btn-undo');
+    await moreClick(page, '#btn-undo');
     ok('fixes-errors 7-1: Undo on the same problem still brings the typed lines back', (await page.inputValue('#line-0')) === 'Jordan 2x = 11');
     await readPhoto();
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     st = await photoState();
     ok('fixes-errors 7-1: Clear drops the photo, its status and Undo', !st.thumb && !st.undo && !st.read && !st.src && /practice work only/.test(st.status), JSON.stringify(st));
     await readPhoto();
@@ -10127,7 +10154,7 @@ async function fixes2026Errors(browser) {
     const { page, ctx, errors } = await newPage(browser, { mock: true });
     await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
     await page.setInputFiles('#photo-input', big(21));
-    await page.click('#btn-read');
+    await moreClick(page, '#btn-read');
     const st = await text(page, '#photo-status');
     const calls = await page.evaluate(() => window.__calls.filter((c) => c.kind === 'transcribe').length);
     ok('fixes-errors 8-2: Artifact, a 21 MB photo: the 20 MB limit at once, nothing sent', /under 20 MB/.test(st) && calls === 0, st + ' / ' + calls);
@@ -10153,7 +10180,7 @@ async function fixes2026Errors(browser) {
     sp.on('request', (r) => { if (/\/api\/coach/.test(r.url())) coach.push(r.url()); });
     for (const mb of [5.2, 6.1, 12]) {
       await sp.setInputFiles('#photo-input', big(mb));
-      await sp.click('#btn-read');
+      await moreClick(sp, '#btn-read');
       const msg = await text(sp, '#photo-status');
       ok('fixes-errors 8-2: server, a ' + mb + ' MB photo: "under 5 MB", marked as a note, nothing sent', /under 5 MB/.test(msg) && !/Try again/.test(msg) && coach.length === 0 &&
         await sp.$eval('#photo-status', (el) => el.classList.contains('is-error')), msg + ' / ' + coach.length);
@@ -10210,13 +10237,13 @@ async function fixes2026Errors(browser) {
       const read = async (n) => {
         await page.evaluate((k) => { window.__transcribeReply = { problem: null, lines: Array.from({ length: k }, (_, i) => 'x = ' + i), unclear: [] }; }, n);
         await page.setInputFiles('#photo-input', { name: 'work.png', mimeType: 'image/png', buffer: png });
-        await page.click('#btn-read');
+        await moreClick(page, '#btn-read');
         await page.waitForFunction(() => !document.getElementById('btn-undo').hidden);
         return page.evaluate(() => ({ status: document.getElementById('photo-status').textContent, rows: document.querySelectorAll('#lines input, #lines textarea').length }));
       };
       const cut = await read(50);
       ok('fixes-errors 8-4 (' + lg + '): 50 lines read: 30 kept and the status says only the first 30 were kept', cut.rows === 30 && cut.status === (STR[lg]['photo-cut'] || '@@').replace('{n}', '30'), JSON.stringify(cut));
-      await page.click('#btn-clear');
+      await moreClick(page, '#btn-clear');
       const all = await read(30);
       ok('fixes-errors 8-4 (' + lg + '): 30 lines read: all kept, the usual status', all.rows === 30 && all.status === STR[lg]['photo-check'], JSON.stringify(all));
       ok('fixes-errors 8-4 (' + lg + '): no page errors', errors.length === 0, errors.join(' | '));
@@ -10264,9 +10291,9 @@ async function fixes2026Errors(browser) {
     const before = await page.evaluate(() => ({ note: !document.getElementById('example-note').hidden, line: document.getElementById('line-0').value }));
     ok('fixes-errors 14a-3: the opening sample shows its note', before.note, JSON.stringify(before));
     await page.setInputFiles('#photo-input', { name: 'work.png', mimeType: 'image/png', buffer: png });
-    await page.click('#btn-read');
+    await moreClick(page, '#btn-read');
     await page.waitForSelector('text=Check that each line matches your paper');
-    await page.click('#btn-undo');
+    await moreClick(page, '#btn-undo');
     const after = await page.evaluate(() => ({ note: !document.getElementById('example-note').hidden, line: document.getElementById('line-0').value,
       status: document.getElementById('photo-status').textContent }));
     ok('fixes-errors 14a-3: after Undo the sample is back with its "Sample work" note', after.note && after.line === before.line, JSON.stringify(after));
@@ -10310,7 +10337,7 @@ async function fixes2026Errors(browser) {
     await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
     const cases = [['rate_limited', 'ai-rate-hint'], ['timeout', 'ai-timeout-hint'], ['server_error', 'ai-default-hint']];
     for (const [code, key] of cases) {
-      await page.click('#btn-sample');
+      await moreClick(page, '#btn-sample');
       await page.evaluate((c) => { window.__failNext = c; }, code);
       await page.click('#btn-check');
       await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
@@ -10404,7 +10431,7 @@ async function fixes2026Students(browser) {
     await page.click('#ss-start');
     await page.waitForSelector('#ss-step-title');
     const stepOf = () => page.getAttribute('#ss-step-title', 'data-step');
-    for (let i = 0; i < 10 && (await stepOf()) !== 'exit'; i++) await page.click((await stepOf()) === 'learn' ? '#ss-learn-go' : '#ss-next');
+    for (let i = 0; i < 10 && (await stepOf()) !== 'exit'; i++) await moreClick(page, (await stepOf()) === 'learn' ? '#ss-learn-go' : '#ss-next');
     const pe = byId[await page.getAttribute('#ss-step-title', 'data-key')];
     await page.click('#ss-sure-very');
     for (let i = 0; i < pe.solution.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, pe.solution[i]); }
@@ -10495,20 +10522,20 @@ async function fixes2026Students(browser) {
   {
     const { page, ctx, errors } = await newPage(browser, {});
     const lines = () => page.$$eval('#lines input[id^="line-"]', (els) => els.map((e) => e.value));
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     const mine = ['2x + 6 = 14', '2x = 8', 'x = 4'];
     for (let i = 0; i < mine.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, mine[i]); }
-    await page.click('#btn-sample');
+    await moreClick(page, '#btn-sample');
     const after = await lines(), shown = await page.isVisible('#btn-sample-undo'), note = await text(page, '#sample-undo-note');
     ok('fix 1d-8: "Show me sample work" over typed lines shows the sample and "Bring back my lines" with a note that says why',
       after.join('|') !== mine.join('|') && shown && note === 'The sample took the place of your lines.', JSON.stringify({ after, shown, note }));
     await page.focus('#btn-sample-undo');
     await page.keyboard.press('Enter');
     ok('fix 1d-8: "Bring back my lines" (by keyboard) puts the typed lines back and goes away', (await lines()).join('|') === mine.join('|') && !(await page.isVisible('#btn-sample-undo')), JSON.stringify(await lines()));
-    await page.click('#btn-sample');
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-sample');
+    await moreClick(page, '#btn-clear');
     ok('fix 1d-8: Clear (or a new problem) takes the offer away', !(await page.isVisible('#btn-sample-undo')));
-    await page.click('#btn-sample');
+    await moreClick(page, '#btn-sample');
     ok('fix 1d-8: loading the sample over an empty sheet offers nothing to bring back', !(await page.isVisible('#btn-sample-undo')));
     ok('fix 1d-8: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -10796,7 +10823,7 @@ async function fixes2026Students(browser) {
     ok('fix 3-14: the first solve says the streak and the XP', fb1.includes('Streak started: 1 day.') && fb1.includes('Solved on your own: +10 XP.'), fb1.slice(0, 400));
     await open();
     const fb2 = await solve(), x2 = await hud();
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     const fb3 = await solve();
     await page.click('#btn-check');
     const fb4 = await text(page, '#feedback-body'), x4 = await hud();
@@ -10896,9 +10923,9 @@ async function fixes2026Code(browser) {
     const linesBefore = await page.$$eval('#lines .line-input', (es) => es.map((e) => e.value));
     await page.evaluate(() => { window.__aiDelay = 2500; });
     await page.setInputFiles('#photo-input', { name: 'work.png', mimeType: 'image/png', buffer: png });
-    await page.click('#btn-read');
+    await moreClick(page, '#btn-read');
     await page.waitForSelector('#btn-read-stop:visible');
-    await page.click('#btn-read-stop');
+    await moreClick(page, '#btn-read-stop');
     await page.waitForSelector('#btn-read-stop', { state: 'hidden', timeout: 8000 });
     let st = await page.evaluate(() => ({ status: document.getElementById('photo-status').textContent, read: !document.getElementById('btn-read').disabled, undo: !document.getElementById('btn-undo').hidden,
       lines: Array.from(document.querySelectorAll('#lines .line-input')).map((e) => e.value) }));
@@ -10945,7 +10972,7 @@ async function fixes2026Code(browser) {
     ok('fix 14a-10: the grid\'s Clear takes every point away and says "' + STR.en['gd-cleared'] + '"', clr.marks === 0 && clr.status.trim() === STR.en['gd-cleared'] && /No points yet/.test(clr.label), JSON.stringify(clr));
     // the explore slider by mouse: a drag sets the guess (the tests moved it with the arrow keys only)
     await customProblem(page, 'Simplify 13x − 2x + 1');
-    await page.click('#btn-explore');
+    await moreClick(page, '#btn-explore');
     await tapChip(page, '13x');
     await tapChip(page, '−2x');
     await exBtn(page, 'sortRest');
@@ -11053,7 +11080,7 @@ async function fixes2026Code(browser) {
       s.json = async (input, o) => { const r = await json(input, o); return o && o.task === 'transcribe' ? Object.defineProperty(Object.assign({}, r), 'lines', { get() { throw new Error('a throw in the success step'); } }) : r; };
     });
     await page.setInputFiles('#photo-input', { name: 'work.png', mimeType: 'image/png', buffer: png });
-    await page.click('#btn-read');
+    await moreClick(page, '#btn-read');
     await page.waitForSelector('#btn-read-stop', { state: 'hidden', timeout: 8000 }).catch(() => {});
     const st = await page.evaluate(() => ({ read: !document.getElementById('btn-read').disabled, status: document.getElementById('photo-status').textContent }));
     ok('fix 14a-9: a throw while a photo of the work is read: "Read my work" comes back, Stop goes and the status says "' + STR.en['ai-default'] + '"',
@@ -11201,7 +11228,7 @@ async function ariaChecks(browser) {
   {
     const { page, ctx, errors } = await fresh();
     await pill(page, 'tab-linear');
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     await typeLines(page, byId['lin-1'].solution);
     await page.click('#btn-check');
     await pill(page, 'tab-find');
@@ -11240,7 +11267,7 @@ async function ariaChecks(browser) {
     await page.waitForFunction(() => (document.getElementById('ss-step-title') || { dataset: {} }).dataset.step === 'practice');
     await snap(page, '6-session-practice', '#ss-box', 'flow 6, a practice step');
     await snap(page, '6-session-practice-lines', '#lines', 'flow 6, the practice step\'s sheet with line 1 done for her');
-    for (let i = 0; i < 12 && (await page.getAttribute('#ss-step-title', 'data-step')) !== 'exit'; i++) await page.click('#ss-next');
+    for (let i = 0; i < 12 && (await page.getAttribute('#ss-step-title', 'data-step')) !== 'exit'; i++) await moreClick(page, '#ss-next');
     await page.waitForFunction(() => !document.getElementById('ss-sure').hidden);
     await snap(page, '6-session-one-more', '#ss-box', 'flow 6, "One more on your own"');
     await snap(page, '6-session-how-sure', '#ss-sure', 'flow 6, the "how sure" group under the sheet');
@@ -11299,7 +11326,7 @@ async function ariaChecks(browser) {
     await page.click('#qc-close');
     // one problem finished alone, then the same slip on two typed problems
     await page.click('#view-tab-practice');
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     await typeLines(page, byId['lin-1'].solution);
     await page.click('#btn-check');
     for (const [problem, line] of [['Solve −3(x − 5) = 9', '−3x − 15 = 9'], ['Solve −4(x − 2) = 12', '−4x − 8 = 12']]) {
@@ -11547,7 +11574,7 @@ async function feel33Checks(browser) {
     // sample work: a line the sample wrote is never praised as the student's own (lin-2's sample line 1 is right; the
     // student fixes lines 2 and 3): the sentence names the student's line 2, never the sample's line 1
     await open(page, 'lin-2');
-    await page.click('#btn-sample');
+    await moreClick(page, '#btn-sample');
     await page.fill('#line-1', '2x = 16');
     await page.fill('#line-2', 'x = 8');
     await checkByKey(page);
@@ -11713,11 +11740,11 @@ async function lookSizesChecks(browser) {
     await page.click('#tab-' + prob.topic);
     if (!(await page.$('.problem-btn[data-id="' + prob.id + '"]'))) await page.click('#more-practice');
     await page.click('.problem-btn[data-id="' + prob.id + '"]');
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     await page.fill('#line-0', '16');
     await page.click('#btn-check');
     await page.waitForSelector('.row.is-wrong');
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     await solveOnPage(page, prob);
     await page.waitForSelector('.verdict--ok');
     await ownType(page);
@@ -12561,6 +12588,176 @@ async function feel24Checks(browser) {
   }
 }
 
+// ------------------------------------------------ the December 2026 review, 4.7: fewer controls around one line of work
+// (E2E_ONLY=feel-4-7). The sheet's less used tools in one "More" list (a native <details>: keyboard, open state said by
+// the browser), "Skip this one" of a session problem in it and "Stop for now" in view, the 18 math keys closed behind
+// "Math keys" on a laptop and open on a touch screen, the session's step line as text, Check / "What's next?" / "See an
+// example" away while the warm-up card is up, and "Read aloud needs a voice" under one problem a visit. Keyboard, Spanish,
+// 320 px, dark, forced colors, nothing stored or sent.
+async function feel47Checks(browser) {
+  const STR = require('../src/strings.js');
+  const sent = []; const outside = (page) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  const vis = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); return !!e && e.checkVisibility(); }, sel);
+  const sheet = (page) => page.evaluate(() => {
+    const m = document.getElementById('sheet-more'), sum = document.getElementById('sheet-more-sum'), ks = document.getElementById('keys-show');
+    const shown = (id) => { const e = document.getElementById(id); return !!e && e.checkVisibility(); };
+    return { open: m.open, sum: sum.textContent.trim(), sumShown: sum.checkVisibility(), sumH: sum.getBoundingClientRect().height,
+      inMore: ['btn-sample', 'btn-clear', 'btn-explore', 'photo', 'sheet-more-skip'].every((id) => m.contains(document.getElementById(id))),
+      sample: shown('btn-sample'), clear: shown('btn-clear'), check: shown('btn-check'), add: shown('btn-add'),
+      ksShown: ks.checkVisibility(), ksExp: ks.getAttribute('aria-expanded'), ksCtl: ks.getAttribute('aria-controls'), ksWords: ks.textContent.trim(),
+      keys: Array.from(document.querySelectorAll('#keys .key')).filter((k) => k.checkVisibility()).length,
+      focus: document.activeElement ? document.activeElement.id : null, side: document.documentElement.scrollWidth <= window.innerWidth };
+  });
+
+  // ---- A. a laptop (1280 px, a mouse), English: the "More" list and "Math keys" by keyboard only
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    outside(page);
+    let v = await sheet(page);
+    ok('feel-4-7: on a laptop the sheet shows "More" (closed) and "Math keys" (closed, aria-expanded false, aria-controls keys); the sample work and Clear are in the list and out of sight; no key shows',
+      !v.open && v.sumShown && v.sum === STR.en['sheet-more'] && v.inMore && !v.sample && !v.clear && v.check && v.add && v.ksShown && v.ksExp === 'false' && v.ksCtl === 'keys' && v.ksWords === STR.en['keys-show'] && v.keys === 0, JSON.stringify(v));
+    // Tab from line 1 backwards reaches "More"; Enter opens it, and the browser says it is open (details[open])
+    await page.focus('#line-0');
+    ok('feel-4-7: Shift+Tab from line 1 reaches "More"', await tabUntil(page, () => document.activeElement.id === 'sheet-more-sum', true));
+    await page.keyboard.press('Enter');
+    v = await sheet(page);
+    ok('feel-4-7: Enter on "More" opens the list: the sample work and Clear show, the focus stays on "More"', v.open && v.sample && v.clear && v.focus === 'sheet-more-sum', JSON.stringify(v));
+    const named = await page.evaluate(() => { const s = document.getElementById('sheet-more-sum'); return { role: s.tagName, words: s.textContent.trim() }; });
+    ok('feel-4-7: "More" is a native summary with its name in words', named.role === 'SUMMARY' && named.words === 'More', JSON.stringify(named));
+    // Tab on to Clear and press it: the sheet empties
+    await page.fill('#line-0', '2x + 6 = 14');
+    await page.focus('#sheet-more-sum');
+    ok('feel-4-7: Tab from "More" reaches Clear', await tabUntil(page, () => document.activeElement.id === 'btn-clear'));
+    await page.keyboard.press('Enter');
+    ok('feel-4-7: Clear in the list empties the sheet', (await page.inputValue('#line-0')) === '');
+    await page.focus('#sheet-more-sum');
+    await page.keyboard.press('Enter');
+    v = await sheet(page);
+    ok('feel-4-7: Enter again closes the list', !v.open && !v.sample, JSON.stringify(v));
+    // "Math keys": Enter opens the keys, the focus stays on the button, a key then writes into line 1
+    await page.focus('#line-0');
+    await page.keyboard.type('2x');
+    await page.focus('#keys-show');
+    await page.keyboard.press('Enter');
+    v = await sheet(page);
+    ok('feel-4-7: Enter on "Math keys" shows all 18 keys and says so (aria-expanded true), focus on the button', v.ksExp === 'true' && v.keys === 18 && v.focus === 'keys-show', JSON.stringify(v));
+    await page.focus('#line-0');
+    await page.press('#line-0', 'End');
+    await page.click('#keys [aria-label="Insert ="]');
+    ok('feel-4-7: a key writes into the line as before', (await page.inputValue('#line-0')) === '2x = ', await page.inputValue('#line-0'));
+    await page.focus('#keys-show');
+    await page.keyboard.press('Space');
+    v = await sheet(page);
+    ok('feel-4-7: Space closes the keys again', v.ksExp === 'false' && v.keys === 0, JSON.stringify(v));
+    // the warm-up: three checks of the same slip open it; Check, "What's next?" and "See an example" go away while it is up
+    await page.focus('#sheet-more-sum'); await page.keyboard.press('Enter');
+    await page.click('#btn-clear');
+    for (let k = 0; k < 3 && !(await page.$('#warm-input')); k++) {
+      await page.fill('#line-0', '2x + ' + (3 + k) + ' = 14');
+      await page.focus('#btn-check'); await page.keyboard.press('Enter');
+      await page.waitForSelector('#feedback-body .verdict, #warm-input');
+    }
+    await page.waitForSelector('#warm-input');
+    const w = await page.evaluate(() => ({ check: document.getElementById('btn-check').checkVisibility(), next: document.getElementById('btn-next').checkVisibility(), ex: document.getElementById('btn-example').checkVisibility(),
+      focus: document.activeElement.id, own: !!document.querySelector('[data-fk="warm-check"]') }));
+    ok('feel-4-7: while the warm-up card is up, Check, "What’s next?" and "See an example" are away; the card has its own Check and the focus is in its answer box',
+      !w.check && !w.next && !w.ex && w.own && w.focus === 'warm-input', JSON.stringify(w));
+    for (let i = 0; i < 3; i++) {
+      await page.click('[data-fk="warm-skip"]');
+      await page.click(i < 2 ? '[data-fk="warm-next"]' : '[data-fk="warm-back"]');
+    }
+    ok('feel-4-7: back to the problem, Check and the help buttons are back', await vis(page, '#btn-check') && await vis(page, '#btn-next') && await vis(page, '#btn-example'));
+    // "Read aloud needs a voice": under the first problem only, once a visit
+    await page.waitForSelector('#speak-none:not([hidden])');
+    const first = await text(page, '#speak-none');
+    await pickProblem(page, '3x + 5 − x + 2');
+    const second = await page.evaluate(() => { const e = document.getElementById('speak-none'); return e.hidden || !e.checkVisibility(); });
+    await page.click('#tab-linear');
+    await page.click('.problem-btn >> nth=0');
+    const third = await page.evaluate(() => { const e = document.getElementById('speak-none'); return e.hidden || !e.checkVisibility(); });
+    const help = await page.evaluate(() => document.querySelector('.foot').textContent);
+    ok('feel-4-7: "Read aloud needs a voice" shows under the first problem, and not under the next ones this visit; "How it works" still says how to read aloud',
+      first === STR.en['speak-no-voice'] && second && third && help.includes(STR.en['how-speak'].slice(0, 30)), JSON.stringify({ first, second, third }));
+    ok('feel-4-7: nothing sent, nothing stored but the teacher toggle', sent.length === 0 && await stored(page), sent.join(' | '));
+    ok('feel-4-7: no page errors (laptop)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- B. "Today's session": the step line as text, "Skip this one" in "More", "Stop for now" in view
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    outside(page);
+    await page.click('#ss-start');
+    for (let i = 0; i < 4 && !(await page.$('#ss-step-title[data-step="practice"]')); i++) {
+      if (await page.$('#ss-learn-go')) await page.click('#ss-learn-go'); else break;
+    }
+    await page.waitForSelector('#ss-step-title[data-step="practice"]');
+    const s = await page.evaluate(() => {
+      const steps = Array.from(document.querySelectorAll('.ss-line__step'));
+      const cs = steps.map((li) => getComputedStyle(li));
+      const skip = document.getElementById('ss-next'), stop = document.getElementById('ss-stop');
+      return { n: steps.length, borders: cs.every((c) => parseFloat(c.borderTopWidth) === 0), bg: cs.every((c) => c.backgroundColor === 'rgba(0, 0, 0, 0)'),
+        buttons: steps.some((li) => li.querySelector('button, a')), now: (document.querySelector('.ss-line__step[aria-current="step"]') || {}).textContent || '',
+        words: steps.every((li) => !!li.querySelector('.sr-only')), skipInMore: !!skip && !!skip.closest('#sheet-more'), skipWords: skip ? skip.textContent.trim() : null,
+        stopShown: !!stop && stop.checkVisibility(), stopInBox: !!stop && !!stop.closest('#ss-box'), skipShown: !!skip && skip.checkVisibility() };
+    });
+    ok('feel-4-7: the session\'s step line reads as text (no border, no fill, no button), the step now said in words (aria-current and its state)',
+      s.n >= 3 && s.borders && s.bg && !s.buttons && s.words && s.now.includes(STR.en['ss-step-practice']), JSON.stringify(s));
+    ok('feel-4-7: "Skip this one" is in the sheet\'s "More" list (out of sight until it opens); "Stop for now" stays in view in the session\'s box',
+      s.skipInMore && s.skipWords === STR.en['ss-leave'] && !s.skipShown && s.stopShown && s.stopInBox, JSON.stringify(s));
+    const key1 = await page.getAttribute('#ss-step-title', 'data-key');
+    await page.focus('#sheet-more-sum'); await page.keyboard.press('Enter');
+    await page.focus('#ss-next'); await page.keyboard.press('Enter');
+    await page.waitForFunction((k) => { const e = document.getElementById('ss-step-title'); return e && e.getAttribute('data-key') !== k; }, key1);
+    const t2 = await text(page, '#ss-step-title');
+    ok('feel-4-7: "Skip this one" from the list goes on to problem 2', t2.includes('2'), t2);
+    ok('feel-4-7: nothing sent or stored in the session', sent.length === 0 && await stored(page), sent.join(' | '));
+    ok('feel-4-7: no page errors (session)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- C. a phone with a touch screen, Spanish, 320 px: no "Math keys" button, the keys as before; "Más" by keyboard
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 320, height: 760 }, query: '?lang=es' });
+    outside(page);
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    let v = await sheet(page);
+    ok('feel-4-7 (es, 320 px, touch): no "Math keys" button; the first keys show with "More keys", as before; "Más" closed; no sideways scroll',
+      !v.ksShown && v.keys === 9 && v.sum === STR.es['sheet-more'] && !v.open && v.sumShown && v.side, JSON.stringify(v));
+    ok('feel-4-7 (es, 320 px, touch): "Más" is 44 px tall or more', v.sumH >= 43.9, String(v.sumH));
+    await page.focus('#sheet-more-sum');
+    await page.keyboard.press('Space');
+    v = await sheet(page);
+    const words = await page.evaluate(() => [document.getElementById('btn-sample').textContent, document.getElementById('btn-clear').textContent]);
+    ok('feel-4-7 (es, 320 px): Space opens "Más": the sample work and Clear in Spanish, still no sideways scroll', v.open && v.sample && v.clear && words[0] === STR.es['btn-sample'] && words[1] === STR.es['btn-clear'] && v.side, JSON.stringify({ v, words }));
+    ok('feel-4-7 (es): nothing sent or stored', sent.length === 0 && await stored(page), sent.join(' | '));
+    ok('feel-4-7 (es): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- D. a laptop window narrowed to a phone (390 px, a mouse): the phone keys as before, no "Math keys"
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 390, height: 800 } });
+    const v = await sheet(page);
+    ok('feel-4-7 (390 px, a mouse): no "Math keys" button; the first keys and "More keys" as before', !v.ksShown && v.keys === 9 && v.side, JSON.stringify(v));
+    ok('feel-4-7 (390 px): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- E. dark and forced colors: the list's edge and "More" stay visible
+  for (const o of [{ dark: true }, { forced: true }]) {
+    const { page, ctx, errors } = await newPage(browser, o);
+    await page.click('#sheet-more-sum');
+    const c = await page.evaluate(() => { const l = document.getElementById('sheet-more-list'), s = document.getElementById('sheet-more-sum'), cs = getComputedStyle(l);
+      return { edge: cs.borderTopStyle, w: parseFloat(cs.borderTopWidth), color: cs.borderTopColor, bg: getComputedStyle(document.body).backgroundColor, sum: s.checkVisibility(), ink: getComputedStyle(s).color }; });
+    ok('feel-4-7 (' + (o.dark ? 'dark' : 'forced colors') + '): the open list has a solid edge and "More" shows', c.edge === 'solid' && c.w >= 1 && c.color !== c.bg && c.sum && c.ink !== c.bg, JSON.stringify(c));
+    ok('feel-4-7 (' + (o.dark ? 'dark' : 'forced colors') + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 async function lookDisplayChecks(browser) {
   const STR = require('../src/strings.js'), LC = require('../src/look-config.js'), PDATA = require('../src/problems.js');
   const DC = LC.display, sol = (id) => PDATA.problems.find((q) => q.id === id).solution;
@@ -12892,7 +13089,7 @@ async function lookDisplayChecks(browser) {
     await page.waitForSelector('#explain-text');
     got.push(...await phMeasure(page, 'explain'));
     // an empty sheet: the first work line, then focused in every accent (its soft pen tint)
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     await page.waitForFunction(() => !document.getElementById('line-0').value);
     got.push(...await phMeasure(page, 'sheet'));
     await page.focus('#line-0');
@@ -13863,7 +14060,7 @@ async function feel42Checks(browser) {
   const PDATA = require('../src/problems.js');
   const lin1 = PDATA.problems.find((p) => p.id === 'lin-1'), lin2 = PDATA.problems.find((p) => p.id === 'lin-2');
   const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
-  const typeLines = async (page, lines) => { await page.click('#btn-clear'); for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } };
+  const typeLines = async (page, lines) => { await moreClick(page, '#btn-clear'); for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } };
   const view = (page) => page.evaluate(() => {
     const shown = (e) => !!e && e.getClientRects().length > 0 && e.checkVisibility();
     const body = document.getElementById('feedback-body'), ok = body.querySelector('.verdict'), nb = document.getElementById('next-win');
@@ -14492,6 +14689,8 @@ let browser;
   if (process.env.E2E_ONLY === 'feel-3-2') { await feelFoundChecks(browser); await finish(); return; }
   // E2E_ONLY=feel-4-6 runs the "shorter top while working" checks alone (review December 2026, proposal 4.6)
   if (process.env.E2E_ONLY === 'feel-4-6') { await feelTopChecks(browser); await finish(); return; }
+  // the December 2026 review, 4.7: fewer controls around one line of work
+  if (process.env.E2E_ONLY === 'feel-4-7') { await feel47Checks(browser); await finish(); return; }
   // E2E_ONLY=own runs Part B's checks alone ("My own problem" and naming the skills)
   if (process.env.E2E_ONLY === 'own') { await ownChecks(browser); await finish(); return; }
   // E2E_ONLY=used runs the used-skills checks alone ("What you just practiced" lights every skill the problem used)
@@ -14593,7 +14792,7 @@ let browser;
     ok('no-AI: session counts the fixed mistake', (await text(page, '#session')).includes('1 mistake found and fixed'));
     ok('no-AI: explain box without AI button', !(await page.$('text=Check my explanation')));
     // unreadable line + Enter adds a line
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     await page.fill('#line-0', '2x + 6 =');
     await page.press('#line-0', 'Enter');
     ok('no-AI: Enter adds a line', !!(await page.$('#line-1')));
@@ -14602,6 +14801,7 @@ let browser;
     // math keys insert at caret
     await page.fill('#line-0', '2x');
     await page.focus('#line-0');
+    await openMathKeys(page);   // on a laptop the keys start closed behind "Math keys" (the December 2026 review, 4.7)
     await page.click('button[aria-label="Insert x²"]');
     ok('no-AI: x² key inserts ^2', (await page.inputValue('#line-0')) === '2x^2');
     // custom problem
@@ -14791,7 +14991,7 @@ let browser;
     // inequality flip, teacher view
     await page.click('#tab-inequality');
     await page.click('text=Solve −2x + 7');
-    await page.click('#btn-sample');
+    await moreClick(page, '#btn-sample');
     await page.click('#btn-check');
     await askHint(page);
     ok('no-AI: inequality flip question', (await text(page, '#feedback-body')).includes('inequality symbol'));
@@ -14814,12 +15014,12 @@ let browser;
     // systems of two equations
     await page.click('#tab-system');
     await page.click('text=Solve the system: y = 2x + 1');
-    await page.click('#btn-sample');
+    await moreClick(page, '#btn-sample');
     await page.click('#btn-check');
     await askHint(page);
     const sysFb = await text(page, '#feedback-body');
     ok('no-AI: system dead end explained', sysFb.includes('can’t help you find a value') && sysFb.includes('other equation'), sysFb.slice(0, 300));
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     const sysWork = ['x + (2x + 1) = 7', '3x + 1 = 7', '3x = 6', 'x = 2', 'y = 5'];
     for (let i = 0; i < sysWork.length; i++) {
       await page.fill('#line-' + i, sysWork[i]);
@@ -14830,7 +15030,7 @@ let browser;
     // quadratic formula: built-in hint and exact answer in the teacher view
     await page.click('#tab-quadratic');
     await page.click('text=Solve x² + 3x − 5 = 0');
-    await page.click('#btn-sample');
+    await moreClick(page, '#btn-sample');
     await page.click('#btn-check');
     await askHint(page);
     const qfFb = await text(page, '#feedback-body');
@@ -14844,17 +15044,17 @@ let browser;
     await page.click('text=Saving each week');
     const story = await text(page, '#problem-line');
     ok('word problem: story shown, equation hidden', story.includes('Maya has $25') && !story.includes('89 ='), story);
-    await page.click('#btn-sample');
+    await moreClick(page, '#btn-sample');
     await page.click('#btn-check');
     await askHint(page);
     const wFb = await text(page, '#feedback-body');
     ok('no-AI: word problem setup question', wFb.includes('doesn’t match the story') && wFb.includes('starting amount'), wFb.slice(0, 300));
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     await page.fill('#line-0', 'w = 8');
     await page.click('#btn-check');
     ok('no-AI: answer only asks for the equation', (await text(page, '#feedback-body')).includes('Write the equation first'));
     // multi-line paste
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     await page.evaluate(() => {
       const el = document.getElementById('line-0');
       const dt = new DataTransfer(); dt.setData('text/plain', '-2x ≤ 8\nx ≥ -4');
@@ -14911,16 +15111,16 @@ let browser;
     // photo flow
     const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
     await page.setInputFiles('#photo-input', { name: 'work.png', mimeType: 'image/png', buffer: png });
-    await page.click('#btn-read');
+    await moreClick(page, '#btn-read');
     await page.waitForSelector('text=Check that each line matches your paper');
     ok('AI: photo lines loaded', (await page.inputValue('#line-0')) === '2x + 3 = 14');
     ok('AI: unclear line marked', await page.$eval('#row-1', (el) => el.classList.contains('is-unclear')));
     const tcall = await page.evaluate(() => window.__calls.find((c) => c.kind === 'transcribe'));
     ok('AI: transcription sent the image on the default model', tcall && tcall.images && tcall.modelTier === 'default');
-    await page.click('#btn-undo');
+    await moreClick(page, '#btn-undo');
     ok('AI: undo restores typed lines', (await page.inputValue('#line-0')) === '2x + 6 = 14');
     // rate limit error is shown and built-in hint still appears
-    await page.click('#btn-sample');
+    await moreClick(page, '#btn-sample');
     await page.evaluate(() => { window.__failNext = true; });
     await page.click('#btn-check');
     await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
@@ -14956,7 +15156,7 @@ let browser;
     ok('es: finished work in Spanish', fb.includes('Todos los pasos están bien') && fb.includes('Explica un paso con tus propias palabras'), fb.slice(0, 300));
     await visitCounts(page);
     ok('es: session chips in Spanish', (await text(page, '#session')).includes('1 error encontrado y arreglado'));
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     await page.fill('#line-0', '2x + 6 =');
     await page.click('#btn-check');
     ok('es: engine message in Spanish', (await text(page, '#feedback-body')).includes('Un lado de esta línea está vacío'));
@@ -15416,7 +15616,7 @@ let browser;
   {
     const { page, ctx, errors } = await newPage(browser, {});
     await pickProblem(page, '3x + 5 − x + 2');
-    await page.click('#btn-explore');
+    await moreClick(page, '#btn-explore');
     await tapChip(page, '3x');
     await tapChip(page, '−x');
     await exBtn(page, 'sortRest');
@@ -15511,7 +15711,7 @@ let browser;
     const ring = await page.evaluate(() => { const a = document.activeElement, cs = getComputedStyle(a), pick = document.querySelector('.explore-hit[aria-pressed="true"]');
       return { fk: a.getAttribute('data-fk'), style: cs.outlineStyle, color: cs.outlineColor, offset: parseFloat(cs.outlineOffset), pickEdge: getComputedStyle(pick).borderTopColor, pressed: a.getAttribute('aria-pressed') }; });
     ok('explore: a focused tile block (not picked) has a ring in another color with a gap, so focus never looks like picked', /^hit:/.test(ring.fk) && ring.style === 'solid' && ring.offset >= 3 && ring.color !== ring.pickEdge, JSON.stringify(ring));
-    await page.click('#btn-clear');
+    await moreClick(page, '#btn-clear');
     ok('explore: Clear (a reset of the work) closes the panel', !(await exView(page)).open && (await exView(page)).lines.join() === '' && (await exView(page)).entry);
     ok('explore: no page errors (highlight, another way)', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -15521,6 +15721,7 @@ let browser;
   {
     const { page, ctx, errors } = await newPage(browser, {});
     await pickProblem(page, '2x − 5x + 4 − 6');
+    await openMore(page);   // the sample work and Explore are in the sheet's "More" list (4.7)
     await page.focus('#btn-sample');
     await tabKey(page);
     const onEntry = await page.evaluate(() => document.activeElement.id);
@@ -15627,7 +15828,7 @@ let browser;
     for (let i = 0; i < cases.length; i++) {
       const [kind, problem, first, count, sign, want] = cases[i];
       await customProblem(page, problem);
-      await page.click('#btn-explore');
+      await moreClick(page, '#btn-explore');
       await tapChip(page, first);
       await tapChip(page, '−x');
       await exBtn(page, 'sortRest');
@@ -15645,7 +15846,7 @@ let browser;
     ok('explore: after 3 explore problems a kind note suggests stopping (no hard stop)', third === 'You did 3 problems. This is a great place to stop.', third);
     // 13x has too many tiles: the number line, with the guess on a slider
     await customProblem(page, 'Simplify 13x − 2x + 1');
-    await page.click('#btn-explore');
+    await moreClick(page, '#btn-explore');
     await tapChip(page, '13x');
     await tapChip(page, '−2x');
     await exBtn(page, 'sortRest');
@@ -15671,7 +15872,7 @@ let browser;
   {
     const { page, ctx, errors } = await newPage(browser, {});
     await pickProblem(page, '3x + 5 − x + 2');
-    await page.click('#btn-explore');
+    await moreClick(page, '#btn-explore');
     await tapChip(page, '3x');
     await tapChip(page, '−x');
     await exBtn(page, 'sortRest');
@@ -15719,7 +15920,7 @@ let browser;
   {
     const { page, ctx, errors } = await newPage(browser, {});
     await customProblem(page, 'Simplify 3x − x + 4 − 6');
-    await page.click('#btn-explore');
+    await moreClick(page, '#btn-explore');
     await tapChip(page, '3x');
     await tapChip(page, '−x');
     await exBtn(page, 'sortRest');
@@ -15757,13 +15958,13 @@ let browser;
     await page.clock.runFor(59000);
     ok('clock: no offer before 60 s on an empty sheet', (await exView(page)).offer === null);
     await page.clock.runFor(1000);
-    ok('clock: after 60 s on an empty sheet, one quiet line offers the pictures (nothing opens by itself)', (await exView(page)).offer === 'Not sure how to start? Try the pictures.' && !(await exView(page)).open &&
+    ok('clock: after 60 s on an empty sheet, one quiet line offers the pictures (nothing opens by itself)', (await exView(page)).offer === 'Not sure how to start? Try the pictures under More.' && !(await exView(page)).open &&
       (await page.$eval('#explore-offer', (e) => e.getAttribute('aria-live') === null && e.getAttribute('role') === null)));
     await page.fill('#line-0', '2x');
     ok('clock: typing takes the offer away', (await exView(page)).offer === null);
     await page.fill('#line-0', '');
     await pickProblem(page, '3x + 5 − x + 2');
-    await page.click('#btn-explore');
+    await moreClick(page, '#btn-explore');
     await page.clock.runFor(29000);
     ok('clock: no hint before 30 s', (await exView(page)).notes.length === 0);
     await page.clock.runFor(1000);
@@ -15798,7 +15999,7 @@ let browser;
   {
     const { page, ctx, errors } = await newPage(browser, {});
     await pickProblem(page, '4x − 2 + x² − x + 3x²');
-    await page.click('#btn-explore');
+    await moreClick(page, '#btn-explore');
     await tapChip(page, '4x');
     await tapChip(page, 'x²');
     let v = await exView(page);
@@ -15850,7 +16051,7 @@ let browser;
     const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
     await pickProblem(page, '3x + 5 − x + 2');
     ok('es: the button in Spanish', (await text(page, '#btn-explore')) === 'Explorar con dibujos');
-    await page.click('#btn-explore');
+    await moreClick(page, '#btn-explore');
     let v = await exView(page);
     const head = await page.$eval('#explore-title', (e) => e.textContent) + ' | ' + v.buttons.slice(0, 2).join(' | ');
     ok('es: the panel in Spanish', v.prompt === 'Toca un término que tenga x.' && head === 'Explorar con dibujos | Tomar un descanso | Volver a escribir' &&
@@ -15925,7 +16126,7 @@ let browser;
     });
     const stages = [];
     await pickProblem(page, '4x − 2 + x² − x + 3x²');
-    await page.click('#btn-explore');
+    await moreClick(page, '#btn-explore');
     stages.push(['start', await measure()]);
     await tapChip(page, '4x');
     stages.push(['sort', await measure()]);
@@ -15950,7 +16151,7 @@ let browser;
   {
     const { page, ctx, errors } = await newPage(browser, { dark: true });
     await pickProblem(page, '2x − 5x + 4 − 6');
-    await page.click('#btn-explore');
+    await moreClick(page, '#btn-explore');
     for (const c of ['2x', '−5x', '4', '−6']) await tapChip(page, c);
     await guessTiles(page, 3, -1);
     await pickTile(page, '2x');
@@ -15978,7 +16179,7 @@ let browser;
   {
     const { page, ctx, errors } = await newPage(browser, { forced: true });
     await pickProblem(page, '3x + 5 − x + 2');
-    await page.click('#btn-explore');
+    await moreClick(page, '#btn-explore');
     await tapChip(page, '3x');
     await tapChip(page, '−x');
     await exBtn(page, 'sortRest');
@@ -16003,7 +16204,7 @@ let browser;
   {
     const { page, ctx, errors } = await newPage(browser, { reduced: true });
     await pickProblem(page, '3x + 5 − x + 2');
-    await page.click('#btn-explore');
+    await moreClick(page, '#btn-explore');
     await tapChip(page, '3x');
     const rm = await page.evaluate(() => ({ chip: getComputedStyle(document.querySelector('.explore-chip')).transitionDuration, hit: getComputedStyle(document.querySelector('.explore-hit')).transitionDuration,
       animations: document.getAnimations().length, reduce: matchMedia('(prefers-reduced-motion: reduce)').matches }));
@@ -16075,7 +16276,7 @@ let browser;
   // the strings a card must never put in front of the student, anywhere: the box text, every aria-label, the hidden words
   const pmLeaks = (v, forms) => forms.filter((f) => v.text.includes(f) || v.aria.some((l) => l.includes(f)) || ((v.card && v.card.words) || []).some((w) => w.includes(f)));
   // the sample (or the typed slip) checked, then one try that leaves it as it is: the slip is named and the card opens (section 1c)
-  async function sampleCheck(page, text) { await pickProblem(page, text); await page.click('#btn-sample'); await page.click('#btn-check'); await tryAgain(page); }
+  async function sampleCheck(page, text) { await pickProblem(page, text); await moreClick(page, '#btn-sample'); await page.click('#btn-check'); await tryAgain(page); }
   async function groupCheck(page) { await customProblem(page, 'Simplify (7x + 6) − (x + 2)'); await page.fill('#line-0', '6x + 8'); await page.click('#btn-check'); await tryAgain(page); }
   // the four picture kinds, each checked and the feedback box photographed as pm-<kind>-<suffix>.png
   const PM_CASES = [['groups', (p) => sampleCheck(p, '3x + 5 − x + 2'), 'termGroups'], ['tiles', groupCheck, 'tiles'], ['shapes', (p) => sampleCheck(p, '4x − 2 + x² − x + 3x²'), 'shapes'], ['line', (p) => sampleCheck(p, '2x − 5x + 4 − 6'), 'numberLine']];
@@ -16779,7 +16980,7 @@ let browser;
     v = await pathv(page);
     ok('path, level 3 Finish 2: nothing done this time, the student opens the parentheses (the pictures are there)', v.lines.join('') === '' && v.msg === 'You finished it. Let’s finish one more like it.' &&
       v.intro === 'This time you open the parentheses. The pictures are here if you want them.' && v.explore, JSON.stringify(v));
-    await page.click('#btn-explore');
+    await moreClick(page, '#btn-explore');
     await page.waitForSelector('#explore [data-fk="openFrame"]');
     ok('explore: the panel starts at "Open the frame" with the prompt about the minus frame', (await text(page, '#explore-prompt')).startsWith('The minus on the frame takes away every tile inside it. Press Open the frame.') &&
       await page.evaluate(() => document.activeElement.getAttribute('data-fk')) === 'openFrame');
@@ -16796,7 +16997,7 @@ let browser;
     const { page, ctx, errors } = await newPage(browser, {});
     await pickProblem(page, '4x² − 3x + 2 − (x² − 5x + 6)');
     ok('explore: expr-5 now offers the pictures', await page.evaluate(() => !document.getElementById('btn-explore').hidden));
-    await page.click('#btn-explore');
+    await moreClick(page, '#btn-explore');
     await page.waitForSelector('#explore [data-fk="openFrame"]');
     await exBtn(page, 'openFrame');
     await page.waitForFunction(() => document.querySelector('#line-0').value.trim() !== '');
@@ -16889,7 +17090,7 @@ let browser;
     await pickProblem(page, 'Subtract (x² − 3x + 4) from (5x² + x − 2)');
     let pl = await text(page, '#problem-line');
     ok('pilot: "Subtract A from B" shows with its verb and "from"', /^Subtract\s*\(x² − 3x \+ 4\)\s*from\s*\(5x² \+ x − 2\)/.test(pl.trim()), pl);
-    await page.click('#btn-sample');
+    await moreClick(page, '#btn-sample');
     await page.click('#btn-check');
     await tryAgain(page);
     await page.click('#btn-pm-hint');
@@ -16902,7 +17103,7 @@ let browser;
     // a negative number times parentheses: the V3 card (no explore button, as before)
     await pickProblem(page, '−2(x − 4) + 3x');
     ok('pilot: −2(x − 4) + 3x has no explore button', await page.evaluate(() => document.getElementById('btn-explore').hidden));
-    await page.click('#btn-sample');
+    await moreClick(page, '#btn-sample');
     await page.click('#btn-check');
     await tryAgain(page);
     const card = await page.evaluate(() => { const f = document.querySelector('#feedback-body figure.pm'); return f ? f.dataset.pic + '/' + f.dataset.kind : null; });
@@ -16920,7 +17121,7 @@ let browser;
     await pickProblem(ES.page, 'Resta (x² − 3x + 4) de (5x² + x − 2)');
     pl = await text(ES.page, '#problem-line');
     ok('pilot, Spanish: "Resta A de B"', /^Resta\s*\(x² − 3x \+ 4\)\s*de\s*\(5x² \+ x − 2\)/.test(pl.trim()), pl);
-    await ES.page.click('#btn-sample');
+    await moreClick(ES.page, '#btn-sample');
     await ES.page.click('#btn-check');
     await tryAgain(ES.page);
     await ES.page.click('#btn-pm-hint');
@@ -17805,7 +18006,7 @@ let browser;
           document.getElementById('view-tree').getAttribute('aria-labelledby') === 'view-tab-tree' && document.querySelectorAll('#tree-explorer .te-card').length === 0;
       }));
       // work in progress: type a line, check it, open a hint
-      await page.click('#btn-clear');
+      await moreClick(page, '#btn-clear');
       await page.fill('#line-0', '2x + 6 = 14');
       await page.click('#btn-add');
       await page.fill('#line-1', 'x = 5');
@@ -18007,7 +18208,7 @@ let browser;
       await shownIs(page, '#branch-linear-equations');
       const t0 = await tab();
       await page.click('#view-tab-practice');
-      await page.click('#btn-clear');
+      await moreClick(page, '#btn-clear');
       await solveOnPage(page, require('../src/problems.js').problems.find((p) => p.id === 'lin-1'));
       await page.waitForSelector('#tree-strip .tree-strip__go');
       await page.click('#lang-toggle');
@@ -18077,7 +18278,7 @@ let browser;
     // "Open it on your tree" after a solve, then Back: Practice with its work, never the page before the app
     {
       const { page, ctx, errors } = await newPage(browser, { before: true });
-      await page.click('#btn-clear');
+      await moreClick(page, '#btn-clear');
       await solveOnPage(page, require('../src/problems.js').problems.find((p) => p.id === 'lin-1'));
       await page.click('#tree-strip .tree-strip__go');
       await shownIs(page, '#skill-lin-distribute');
@@ -18354,13 +18555,13 @@ let browser;
         own = await page.evaluate(() => ({ tab: document.getElementById('tab-custom').getAttribute('aria-selected'), note: (document.getElementById('tree-like') || {}).textContent || '', focus: document.activeElement.id,
           pid: (document.querySelector('.problem-btn[aria-pressed="true"]') || {}).dataset ? document.querySelector('.problem-btn[aria-pressed="true"]').dataset.id : null }));
         if (own.tab === 'true') break;
-        await page.click('#btn-clear');
+        await moreClick(page, '#btn-clear');
         await typeLines(page, sol(own.pid));
       }
       ok('tree progress: with no built-in problem left, "Your own" with a problem to copy the shape of', own.tab === 'true' && own.note.includes('To practice “' + NAME('expr-mult-monomials') + '”, type a new problem like this one:') && own.focus === 'custom-problem', JSON.stringify(own));
       // one distribute problem solved alone first (whichever the skill opens), then the typed one: 2 of 3
       await practiceFromTree(page, 'found-distribute');
-      await page.click('#btn-clear');
+      await moreClick(page, '#btn-clear');
       const pd = await shownOf('found-distribute');
       await typeLines(page, pd.solution);
       await page.click('#tab-custom');
@@ -18445,7 +18646,7 @@ let browser;
         page.on('request', (r) => { if (!/artifact\.test|fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push(r.method() + ' ' + r.url()); });
         ok('on your tree: nothing shows before a problem is finished', (await strip(page)).empty);
         // a bank problem solved alone: the strip names its main skill with the clean count against the done rule's need
-        await page.click('#btn-clear');
+        await moreClick(page, '#btn-clear');
         await typeLines(page, prob('lin-1').solution);
         let st = await strip(page);
         ok('on your tree: a bank problem solved alone shows one strip (role="status") with the skill and "1 of 3 solved on your own"', st.n === 1 && st.role === 'status' &&
@@ -18476,7 +18677,7 @@ let browser;
           // the tree's fonts load when it first shows; when they arrive late (a slow runner), their swap must not push the
           // skill out of view: it keeps a margin from the window's edge, and it is brought back once the fonts are in
           const late = await newPage(browser, { fontDelay: 400 });
-          await late.page.click('#btn-clear');
+          await moreClick(late.page, '#btn-clear');
           for (let i = 0; i < prob('lin-1').solution.length; i++) { if (i > 0) await late.page.click('#btn-add'); await late.page.fill('#line-' + i, prob('lin-1').solution[i]); }
           await late.page.click('#btn-check');
           await late.page.waitForSelector('.tree-strip__go');
@@ -18551,7 +18752,7 @@ let browser;
         ok('on your tree: once the explained step finishes the skill, the strip says "done."', st.n === 1 && st.text === NAME('found-combine-like-terms') + ': done.', JSON.stringify(st));
         // Clear empties it
         await page.click('#view-tab-practice');
-        await page.click('#btn-clear');
+        await moreClick(page, '#btn-clear');
         ok('on your tree: Clear empties the strip', (await strip(page)).empty);
         ok('on your tree: nothing sent anywhere, nothing in browser storage but the teacher toggle', sent.length === 0 &&
           await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0), sent.join(' | '));
@@ -18561,7 +18762,7 @@ let browser;
       // Spanish, on a phone
       {
         const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 }, scale: 2 });
-        await page.click('#btn-clear');
+        await moreClick(page, '#btn-clear');
         await typeLines(page, prob('lin-1').solution);
         const st = await strip(page);
         ok('on your tree, Spanish on a phone: the strip in Spanish, inside 390 px, no sideways scroll', st.text === ES_SKILLS['lin-distribute'].name + ': 1 de 3 resueltos por tu cuenta.' && st.btn === 'Ábrela en tu árbol' && st.h > 0 && st.right <= 390 &&
@@ -18584,7 +18785,7 @@ let browser;
       // forced colors: the strip keeps a visible edge and its button
       {
         const { page, ctx, errors } = await newPage(browser, { forced: true });
-        await page.click('#btn-clear');
+        await moreClick(page, '#btn-clear');
         await typeLines(page, prob('lin-1').solution);
         const fc = await page.evaluate(() => { const el = document.getElementById('tree-strip'), cs = getComputedStyle(el); return { h: el.offsetHeight, border: cs.borderLeftStyle + ' ' + cs.borderLeftWidth, btn: !!el.querySelector('button') && el.querySelector('button').offsetHeight > 0 }; });
         ok('on your tree, forced colors: the strip shows with a solid edge and its button', fc.h > 0 && fc.border === 'solid 6px' && fc.btn, JSON.stringify(fc));
@@ -19182,7 +19383,7 @@ let browser;
       page.on('request', (r) => { if (!/artifact\.test|fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push(r.method() + ' ' + r.url()); });
       ok('hand-off: no button before a problem is finished (the opening sample is not finished)', !(await page.$('#ho-show')) && !(await page.$('.ho-card')));
       // a bank problem solved alone
-      await page.click('#btn-clear');
+      await moreClick(page, '#btn-clear');
       await typeLines(page, prob('lin-1').solution);
       const btn = await page.evaluate(() => { const b = document.getElementById('ho-show'); return b ? { text: b.textContent, expanded: b.getAttribute('aria-expanded'), inSession: !!b.closest('#session'), tag: b.tagName } : null; });
       ok('hand-off: a finished problem shows "Show your teacher" in the session summary, a real button, closed', btn && btn.text === 'Show your teacher' && btn.expanded === 'false' && btn.inSession && btn.tag === 'BUTTON', JSON.stringify(btn));
@@ -19278,7 +19479,7 @@ let browser;
     // Spanish, on a 390 px phone: the student's button in Spanish, the card still English, no sideways scroll
     {
       const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 }, scale: 2 });
-      await page.click('#btn-clear');
+      await moreClick(page, '#btn-clear');
       await typeLines(page, prob('lin-1').solution);
       ok('hand-off, es: the button reads "Muéstraselo a tu maestro"', (await text(page, '#ho-show')) === 'Muéstraselo a tu maestro');
       await page.click('#ho-show');
@@ -19305,7 +19506,7 @@ let browser;
     const recheckOf = (page, sel) => page.evaluate((x) => { const e = document.querySelector(x + ' .ho-recheck'); return e ? e.textContent : null; }, sel);
     {
       const { page, ctx, errors } = await newPage(browser, {});
-      await page.click('#btn-clear');
+      await moreClick(page, '#btn-clear');
       const sol = PDATA.problems.find((p) => p.id === 'lin-1').solution;
       for (let i = 0; i < sol.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, sol[i]); }
       await page.click('#btn-check');
@@ -20552,7 +20753,7 @@ let browser;
       await page.click('.problem-btn[data-id="' + id + '"]');
     };
     const toSolution = async (page) => {
-      await page.click('#btn-sample');
+      await moreClick(page, '#btn-sample');
       await page.click('#btn-check');
       await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]');
       await page.click('[data-fk="still-stuck"]'); await page.waitForSelector('[data-fk="hint-2"]');
@@ -20843,6 +21044,8 @@ let browser;
   await feelQuietHeaderChecks(browser);
   // ------------------------------------------------ review December 2026, proposal 4.6: a shorter top while working
   await feelTopChecks(browser);
+  // ------------------------------------------------ the December 2026 review, 4.7: fewer controls around one line of work
+  await feel47Checks(browser);
 
   // ------------------------------------------------ screen readers: the ARIA snapshots of 8 key flows (test/aria/)
   await ariaChecks(browser);

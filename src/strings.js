@@ -648,7 +648,7 @@
     // V2 explore mode (src/explore.js): the picture helper's words, word for word from the approved list
     // opening and the sheet
     'lab-open': 'Explore with pictures',
-    'lab-offer': 'Not sure how to start? Try the pictures.',
+    'lab-offer': 'Not sure how to start? Try the pictures under More.',
     // the panel's title is its button's name (review 11-13: one name for one thing)
     'lab-panel': 'Explore with pictures',
     'lab-close': 'Back to typing',
@@ -962,6 +962,9 @@
     'copy-badge': 'Copied from the line above. Change the part you’re working on.',
     'keys-more': 'More keys',
     'keys-fewer': 'Fewer keys',
+    // the December 2026 review, 4.7: the sheet's keys behind one button on a laptop, and the sheet's less used tools in one list
+    'keys-show': 'Math keys',
+    'sheet-more': 'More',
     'ex-story-saving': 'Ana has ${a}. She saves ${b} every week, for w weeks, until she has ${c}.',
     'why-distribute': 'The {a} multiplies both terms inside: {a} times x and {a} times {b}, which is {ab}.',
     'why-combine': '{a}x and {b}x are the same kind of term, so they add to {s}x.',
@@ -2127,7 +2130,7 @@
     // V2 explore mode (src/explore.js): the picture helper's words, word for word from the approved list
     // opening and the sheet
     'lab-open': 'Explorar con dibujos',
-    'lab-offer': '¿No sabes cómo empezar? Intenta con los dibujos.',
+    'lab-offer': '¿No sabes cómo empezar? Intenta con los dibujos en Más.',
     'lab-panel': 'Explorar con dibujos',
     'lab-close': 'Volver a escribir',
     'lab-chips': 'Términos de la línea {n}',
@@ -2431,6 +2434,8 @@
     'copy-badge': 'Copiada de la línea de arriba. Cambia la parte en la que estás trabajando.',
     'keys-more': 'Más teclas',
     'keys-fewer': 'Menos teclas',
+    'keys-show': 'Teclas de matemáticas',
+    'sheet-more': 'Más',
     'ex-story-saving': 'Ana tiene ${a}. Ahorra ${b} cada semana, durante w semanas, hasta tener ${c}.',
     'why-distribute': 'El {a} multiplica los dos términos de adentro: {a} por x y {a} por {b}, que da {ab}.',
     'why-combine': '{a}x y {b}x son el mismo tipo de término, así que suman {s}x.',
