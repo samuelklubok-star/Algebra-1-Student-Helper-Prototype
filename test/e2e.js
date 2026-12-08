@@ -145,6 +145,12 @@ async function newPage(browser, opts) {
 }
 
 async function text(page, sel) { return (await page.textContent(sel)) || ''; }
+// feel review 4.2: the visit's counts and mistake chips ("This visit: …") show under the teacher card, once it is open
+async function visitCounts(page) {
+  await page.waitForSelector('#ho-show');
+  if (!(await page.$('#session-chips'))) await page.click('#ho-show');
+  await page.waitForSelector('#session-chips');
+}
 // The student tree (Part A: src/tree-explorer.js student mode on the tree tab). A skill shows only in its own region's
 // climb, so a check that reads or taps a skill first shows that region through its hash link (#branch-…), the way a
 // shared link opens it; the tree tab opens first if it is hidden (switching tabs only hides and shows).
@@ -646,7 +652,7 @@ function exploreView() {
     chips: all('.explore-chip').map((b) => ({ id: b.dataset.term, text: b.textContent, pressed: b.getAttribute('aria-pressed') === 'true', check: !!b.querySelector('.ico svg'), tab: b.tabIndex, label: b.getAttribute('aria-label'), outlined: b.classList.contains('is-outlined') })),
     hits: all('.explore-hit').map((b) => ({ id: b.dataset.term, label: b.getAttribute('aria-label'), pressed: b.getAttribute('aria-pressed') === 'true', check: !!b.querySelector('.explore-hit__check svg'), tab: b.tabIndex, outlined: b.classList.contains('is-outlined') })),
     marked: all('#explore-pic svg [data-term].is-marked').map((g) => g.dataset.term), outlinedTiles: all('#explore-pic svg [data-term].is-outlined').map((g) => g.dataset.term),
-    textareas: all('textarea').filter((x) => x.offsetParent !== null).length, nextButtons: all('button').filter((b) => b.offsetParent !== null && b.textContent.trim() === 'Try another problem').length,
+    textareas: all('textarea').filter((x) => x.offsetParent !== null).length, nextButtons: all('button').filter((b) => b.offsetParent !== null && /^(Try another problem|Next problem)$/.test(b.textContent.trim())).length,
     buttons: all('#explore-content button').map((b) => b.textContent.trim()).filter(Boolean),
     lines: all('.line-input').map((i) => i.value), badges: all('.row-badge').map((b) => b.id + ':' + b.textContent),
     focus: a ? (a.getAttribute('data-fk') || a.id || a.tagName) : null, focusText: a ? a.textContent.trim() : '',
@@ -3560,7 +3566,14 @@ async function usedShot(page, name) {
   await page.waitForTimeout(100);
   await el.screenshot({ path: path.join(USED_SHOTS, name + '.png') });
 }
+// feel review 4.2: the card is one line, its maps and used skills under "More about this problem" (a <details> that
+// starts closed); the checks of what is in the card open it first, as a student does
+async function stripFold(page) {
+  if (await page.evaluate(() => { const d = document.getElementById('tree-strip-more'); return !!d && !d.open; })) await page.click('#tree-strip-more > summary');
+}
 const usedCard = (page) => page.evaluate(() => {
+  const fold = document.getElementById('tree-strip-more');
+  if (fold && !fold.open) fold.open = true;
   const el = document.getElementById('tree-strip'), line = el.querySelector('#us-line'), show = el.querySelector('#us-show');
   // the maps are the pictures; the small line icons of the friendly look (src/look-icons.js, class "icon") are svg too
   const maps = Array.from(el.querySelectorAll('svg:not(.icon)')).map((s) => ({ aria: s.getAttribute('aria-label'), role: s.getAttribute('role'), lit: Array.from(s.querySelectorAll('.is-lit')).map((d) => d.dataset.id), used: Array.from(s.querySelectorAll('.is-used')).map((d) => d.dataset.id + ':' + d.tagName) }));
@@ -3651,6 +3664,7 @@ async function usedChecks(browser) {
     ok('used: on the tree, every used skill carries "Just used" after the naming', (await usedTreeTags(page, OWN_USED)).join() === OWN_USED.slice().sort().join());
     await page.click('#view-tab-practice');
     // a skill's button opens it on the tree
+    await stripFold(page);
     await page.click('#us-line button[data-id="found-one-step-equation"]');
     await page.waitForSelector('#tree-details #te-panel-title');
     ok('used: a used skill\'s button opens it on the tree, its panel focused', (await page.evaluate(() => ({ h: location.hash, f: document.activeElement.id, t: document.getElementById('te-panel-title').textContent }))).h === '#skill-found-one-step-equation' &&
@@ -3678,7 +3692,7 @@ async function usedChecks(browser) {
     await ownPick(page, 'lin-combine-first');
     await page.click('#nm-back');
     const x0 = await xp(page);
-    await page.focus('#us-show');
+    await stripFold(page); await page.focus('#us-show');
     await page.keyboard.press('Enter');
     let c = await usedCard(page);
     ok('used: "Show the skills it used" (by keyboard) lights every used skill and moves focus to their line', c.line === 'This problem used: ' + SK('lin-combine-first') + ' (main), ' + SK('found-one-step-equation') + '.' && c.focus === 'us-line' && !c.show && c.wait === '' && c.regions.join() === 'foundations', JSON.stringify(c));
@@ -3691,7 +3705,7 @@ async function usedChecks(browser) {
     await page.click('#btn-clear');
     await page.fill('#line-0', OWN_LINES[0]); await page.press('#line-0', 'Enter'); await page.fill('#line-1', OWN_LINES[1]); await page.press('#line-1', 'Enter'); await page.fill('#line-2', OWN_LINES[2]);
     await page.click('#btn-check');
-    await page.waitForSelector('#us-line');
+    await page.waitForSelector('#us-line', { state: 'attached' });
     c = await usedCard(page);
     ok('used: solved again after "Show the skills it used": naming is not offered again and the card lights the full set at once', !c.offer && c.btns.length === 2 && !c.show, JSON.stringify(c));
     ok('used: after it, no naming XP for this problem at all', (await xp(page)) === x0, x0 + ' ' + (await xp(page)));
@@ -3717,7 +3731,7 @@ async function usedChecks(browser) {
     let c = await usedCard(page);
     const main = c.maps.length ? c.maps[0].lit[0] : '';
     ok('used (one skill): the card still waits with the note and the button, as for any problem with naming offered', !!main && !!c.show && c.wait.includes('Name the skills to see which ones this problem used.') && c.line === '' && c.offer, JSON.stringify(c));
-    await page.focus('#us-show');
+    await stripFold(page); await page.focus('#us-show');
     await page.keyboard.press('Enter');
     c = await usedCard(page);
     ok('used (one skill): "Show the skills it used" draws the line with the main skill alone, and focus lands on it', c.line === 'This problem used: ' + SK(main) + ' (main).' && c.btns.length === 1 && c.btns[0].main && c.btns[0].id === main &&
@@ -3746,7 +3760,7 @@ async function usedChecks(browser) {
     await page.click('#btn-check');
     let c = await usedCard(page);
     ok('used (stale): finished again, the card waits again with the note and the button', !!c.show && c.wait !== '' && c.offer && c.line === '', JSON.stringify(c));
-    await page.click('#us-show');
+    await stripFold(page); await page.click('#us-show');
     c = await usedCard(page);
     ok('used (stale): then "Show the skills it used" lights both', c.btns.length === 2, JSON.stringify(c));
     await page.fill('#line-1', '8x = 17');
@@ -3770,7 +3784,7 @@ async function usedChecks(browser) {
     await ownType(page);
     await ownSolve(page);
     const x0 = await xp(page);
-    await page.click('#us-show');
+    await stripFold(page); await page.click('#us-show');
     for (const v of ['3x+5x+4=20', 'Solve 3x + 5x + 4 = 20', 'solve: 3x + 5x + 4 = 20']) {
       await usSolve(page, v, OWN_LINES);
       const c = await usedCard(page);
@@ -3782,7 +3796,7 @@ async function usedChecks(browser) {
     await page.click('#tab-quadratic');
     await page.click('.problem-btn[data-id="quad-1"]');
     await usSolve(page, null, q1.solution);
-    await page.click('#us-show');
+    await stripFold(page); await page.click('#us-show');
     await usSolve(page, q1.text, q1.solution);
     let c = await usedCard(page);
     ok('used (retyped): a bank problem\'s own text typed after its reveal offers no naming', !c.offer && !c.show && c.btns.length >= 1, JSON.stringify(c));
@@ -3790,7 +3804,7 @@ async function usedChecks(browser) {
     const l8 = PDATA.problems.find((p) => p.id === 'lin-8');
     await usSolve(page, l8.text, l8.solution);
     ok('used (retyped): lin-8\'s text typed offers naming before its reveal', !!(await usedCard(page)).offer);
-    await page.click('#us-show');
+    await stripFold(page); await page.click('#us-show');
     await page.click('#tab-linear');
     await page.click('.problem-btn[data-id="lin-8"]');
     await usSolve(page, null, l8.solution);
@@ -3834,7 +3848,7 @@ async function usedChecks(browser) {
     await frames();
     let L = await page.evaluate(() => window.__liveTake());
     ok('used (announce): the first card after a finished problem is drawn in its live region, which speaks', L.strip.length > 0 && L.strip.every((v) => v !== 'off') && L.now.strip !== 'off', JSON.stringify(L));
-    await page.click('#us-show');
+    await stripFold(page); await page.click('#us-show');
     const during = await page.evaluate(() => document.getElementById('tree-strip').getAttribute('aria-live'));
     await frames();
     L = await page.evaluate(() => window.__liveTake());
@@ -3855,7 +3869,7 @@ async function usedChecks(browser) {
     const { page, ctx, errors } = await newPage(browser, { init });
     await ownType(page);
     await ownSolve(page);
-    await page.click('#us-show');
+    await stripFold(page); await page.click('#us-show');
     const c = await usedCard(page);
     ok('used (maxRegions ' + n + '): ' + (n ? 'one small map, of Ground work' : 'no small map and no "Also used in:"') + ', and the line still names every used skill',
       c.btns.map((b) => b.id).join() === OWN_USED.join() && (n === 0 ? c.regions.length === 0 && !c.text.includes('Also used in:') && !(await page.$('#tree-strip .us-map')) : c.regions.join() === 'foundations' && c.text.includes('Also used in:')), JSON.stringify(c));
@@ -3867,7 +3881,7 @@ async function usedChecks(browser) {
     const { page, ctx, errors } = await newPage(browser, {});
     // a one-skill problem: revealed, then a flagged line takes the line away; fixed, the line comes back (the reveal holds)
     await usSolve(page, '2x = 8', ['x = 4']);
-    await page.click('#us-show');
+    await stripFold(page); await page.click('#us-show');
     let c = await usedCard(page);
     const main = c.btns.length ? c.btns[0].id : '';
     ok('used (line redraw): the one-skill problem\'s reveal draws the line', !!main && c.line === 'This problem used: ' + SK(main) + ' (main).', JSON.stringify(c));
@@ -3884,7 +3898,7 @@ async function usedChecks(browser) {
     // the other way: revealed, a line flagged, then the work cut to the answer alone: the line shows, the reveal holds
     await ownType(page);
     await ownSolve(page);
-    await page.click('#us-show');
+    await stripFold(page); await page.click('#us-show');
     await page.fill('#line-1', '8x = 17');
     await page.click('#btn-check');
     await page.waitForTimeout(150);
@@ -3916,7 +3930,7 @@ async function usedChecks(browser) {
       await usOpen(page, first);
       let c = await usedCard(page);
       const could = !!c.show && c.offer;
-      await page.click('#us-show');
+      await stripFold(page); await page.click('#us-show');
       const x0 = await xp(page);
       await usOpen(page, second);
       c = await usedCard(page);
@@ -3942,7 +3956,7 @@ async function usedChecks(browser) {
     {
       const { page, ctx, errors } = await newPage(browser, {});
       await usSolve(page, OWN_PROBLEM, OWN_LINES);
-      await page.click('#us-show');
+      await stripFold(page); await page.click('#us-show');
       await usSolve(page, '3x + 5x + 4 = 28', ['8x + 4 = 28', '8x = 24', 'x = 3']);
       ok('used (canon): a different problem (3x + 5x + 4 = 28) still offers naming', (await usedCard(page)).offer);
       const x0 = await xp(page);
@@ -3999,7 +4013,7 @@ async function usedChecks(browser) {
       await usOpen(page, first);
       let c = await usedCard(page);
       const could = !!c.show && c.offer;
-      await page.click('#us-show');
+      await stripFold(page); await page.click('#us-show');
       const x0 = await xp(page);
       await usOpen(page, second);
       c = await usedCard(page);
@@ -4160,7 +4174,7 @@ async function usedChecks(browser) {
       await ownType(P.page);
       await ownSolve(P.page);
       const card = await usedCard(P.page);
-      if (await P.page.$('#us-show')) await P.page.click('#us-show');
+      if (await P.page.$('#us-show')) { await stripFold(P.page); await P.page.click('#us-show'); }
       const after = await usedCard(P.page);
       await P.page.click('#ho-show');
       const out = await P.page.evaluate(() => ({ card: document.getElementById('ho-card').textContent, xp: (document.getElementById('hud-xp') || {}).textContent }));
@@ -4191,7 +4205,7 @@ async function usedChecks(browser) {
     }
     if (mode.name === '390-dark') await usedShot(page, 'used-naming-offered-before-390-dark');
     if (mode.name === '1280-dark') await usedShot(page, 'used-naming-offered-before-1280-dark');
-    await page.click('#us-show');
+    await stripFold(page); await page.click('#us-show');
     c = await usedCard(page);
     if (mode.name === 'es') {
       ok('used (es): the line, the labels and the tree tag in Spanish', c.line === 'Este problema usó: ' + ES('lin-combine-first') + ' (principal), ' + ES('found-one-step-equation') + '.' && c.btns[1].label === 'Abrir ' + ES('found-one-step-equation') + ' en tu árbol' &&
@@ -4234,8 +4248,13 @@ async function usedChecks(browser) {
     await usedShot(page, 'used-naming-offered-before-390-light');
     await page.focus('#btn-check');
     let seen = [];
-    for (let i = 0; i < 60 && (await page.evaluate(() => document.activeElement.id)) !== 'us-show'; i++) { await tabKey(page); seen.push(await page.evaluate(() => document.activeElement.id || document.activeElement.className)); }
-    ok('used (keyboard): Tab reaches "Show the skills it used"', (await page.evaluate(() => document.activeElement.id)) === 'us-show', seen.join(' '));
+    // (feel review 4.2: on the way, Tab reaches the card's fold, "More about this problem", and Enter opens it)
+    for (let i = 0; i < 60 && (await page.evaluate(() => document.activeElement.id)) !== 'us-show'; i++) {
+      await tabKey(page);
+      if (await page.evaluate(() => { const d = document.getElementById('tree-strip-more'); return !!d && !d.open && document.activeElement === d.querySelector('summary'); })) { seen.push('fold'); await page.keyboard.press('Enter'); }
+      seen.push(await page.evaluate(() => document.activeElement.id || document.activeElement.className));
+    }
+    ok('used (keyboard): Tab reaches the fold, Enter opens it, and Tab reaches "Show the skills it used"', seen.includes('fold') && (await page.evaluate(() => document.activeElement.id)) === 'us-show', seen.join(' '));
     await page.keyboard.press('Enter');
     ok('used (keyboard): Enter shows the skills, focus on their line', (await page.evaluate(() => document.activeElement.id)) === 'us-line');
     await usedShot(page, 'used-two-regions-390-light');
@@ -4253,7 +4272,7 @@ async function usedChecks(browser) {
     const { page, ctx } = await newPage(browser, {});
     await ownType(page);
     await ownSolve(page);
-    await page.click('#us-show');
+    await stripFold(page); await page.click('#us-show');
     await usedShot(page, 'used-two-regions-1280-light');
     await ctx.close();
   }
@@ -4333,7 +4352,7 @@ async function usedCreditChecks(browser) {
     const pick = (page) => page.evaluate(() => ({ tree: document.getElementById('view-tree').innerText, labels: Array.from(document.querySelectorAll('#view-tree [aria-label]')).map((e) => e.getAttribute('aria-label')).join('|'), st: Array.from(document.querySelectorAll('#tree-explorer .tree-node')).map((b) => b.dataset.id + ':' + b.dataset.status).join() }));
     const pu = await pick(U.page), pa = await pick(A.page);
     ok('used credit (' + lang + '): with the tree as the naming\'s picker, nothing differs (words, labels, statuses)', JSON.stringify(pu) === JSON.stringify(pa), JSON.stringify(pu).slice(0, 300));
-    for (const P of [U, A]) { await P.page.click('#nm-back'); await P.page.waitForSelector('#us-show'); await P.page.click('#us-show'); }
+    for (const P of [U, A]) { await P.page.click('#nm-back'); await P.page.waitForSelector('#us-show', { state: 'attached' }); await stripFold(P.page); await P.page.click('#us-show'); }
     // "Show the skills it used": the credit lands with 'used'; 'all' gives the old record
     const pU = await panel(U.page), pA = await panel(A.page);
     const explained = /step explained(?! yet)/;
@@ -4398,7 +4417,7 @@ async function usedCreditChecks(browser) {
     ok('used credit (naming left open): moving on keeps the credit waiting for the naming', countOf(await panel(page)) === 0);
     await solveTyped(page, OWN_PROBLEM, OWN_LINES);
     ok('used credit (naming left open): back to the problem, its naming is there to finish', /Keep naming|Name the skills/.test(await text(page, '#nm-open')));
-    await page.click('#us-show');
+    await stripFold(page); await page.click('#us-show');
     ok('used credit (naming left open): "Show the skills it used" then sends it', countOf(await panel(page)) === 1);
     ok('used credit (naming left open): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -4417,7 +4436,7 @@ async function usedCreditChecks(browser) {
     await page.fill('#line-2', 'x = 2');
     await page.click('#btn-check');
     await page.waitForSelector('#tree-strip[data-sig]');
-    if (await page.$('#us-show')) await page.click('#us-show');
+    if (await page.$('#us-show')) { await stripFold(page); await page.click('#us-show'); }
     const p = await panel(page);
     ok('used credit (help): after a hint, the step skill counts no solve on its own', countOf(p) === 0, p.slice(0, 300));
     ok('used credit (help): no page errors', errors.length === 0, errors.join(' | '));
@@ -5568,7 +5587,7 @@ async function sessionChecks(browser) {
     await focusId(page, 'ss-close');
     await page.keyboard.press('Enter');
     v = await ss(page);
-    ok('session, keyboard: Close: the usual page is back (the picker, the sheet, "Try another problem"), the focus on "Pick a problem"', v.mode === 'session' && !v.pickHidden && !v.workHidden && v.focus === 'pick-title' && v.sure === null && /Try another problem/.test(v.fb), JSON.stringify({ m: v.mode, f: v.focus }));
+    ok('session, keyboard: Close: the usual page is back (the picker, the sheet, "Try another problem"), the focus on "Pick a problem"', v.mode === 'session' && !v.pickHidden && !v.workHidden && v.focus === 'pick-title' && v.sure === null && /Next problem/.test(v.fb), JSON.stringify({ m: v.mode, f: v.focus }));
     // the tutor view: the full rows
     const tut = await tutorRows(page);
     ok('session, tutor view: the full rows: the target skill (no "first seen in the app today" after a save code), the review by skill, practice alone / with help with "line 1 done by the app", the mixed problem, the last question, how sure', tut.rows.length === 6 &&
@@ -8050,8 +8069,8 @@ async function fixes2026Words(browser) {
   for (const lang of ['en', 'es']) {
     const { page, ctx, errors } = await newPage(browser, lang === 'es' ? { query: '?lang=es' } : {});
     await page.click('#btn-check');
-    await page.waitForSelector('#session strong');
-    const sum = await text(page, '#session strong');
+    await visitCounts(page);
+    const sum = await text(page, '#session-chips strong');
     ok('fix 9a-11 (' + lang + '): the visit\'s counts start with "This visit:"', sum === (lang === 'en' ? 'This visit:' : 'Esta visita:'), sum);
     await page.click('#view-tab-tree');
     const lab = await page.$eval('#tree-tutor', (el) => el.parentNode.textContent.trim());
@@ -9024,7 +9043,8 @@ async function fixes2026Look(browser) {
     await ctx.close();
   }
   // fix 1a-3: after the student's Check the verdict comes into view (the button may sit at the bottom edge of a phone's
-  // screen); focus stays on Check; a verdict already in view does not move the page
+  // screen); the focus goes to the one "Next problem" under the win (feel review 4.2); a verdict already in view does not
+  // move the page
   for (const vp of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { width: 568, height: 320 }, { width: 740, height: 360 }, { width: 768, height: 1024 }, { width: 1280, height: 800 }]) {
     const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: vp });
     const seen = () => page.evaluate(() => {
@@ -9038,8 +9058,9 @@ async function fixes2026Look(browser) {
     await page.click('#btn-check');
     await page.waitForTimeout(50);
     const a = await seen();
-    ok('fix 1a-3 (' + vp.width + 'x' + vp.height + '): Check with the button at the bottom edge: the verdict of a finished solve is on screen, focus stays on Check', a.inView && a.focus === 'btn-check' && /checks out/i.test(a.text) && !a.sideways, JSON.stringify(a));
-    await page.click('#btn-check');
+    ok('fix 1a-3 (' + vp.width + 'x' + vp.height + '): Check with the button at the bottom edge: the verdict of a finished solve is on screen, the focus on "Next problem" (feel review 4.2)', a.inView && a.focus === 'next-win' && /checks out/i.test(a.text) && !a.sideways, JSON.stringify(a));
+    // (pressed in place: Playwright's own click would first scroll Check, now above the focused "Next problem", into view)
+    await page.evaluate(() => document.getElementById('btn-check').click());
     await page.waitForTimeout(50);
     const a2 = await seen();
     ok('fix 1a-3 (' + vp.width + 'x' + vp.height + '): Check again with the verdict in view: the page does not move', a2.inView && a2.y === a.y, JSON.stringify({ a, a2 }));
@@ -9561,7 +9582,7 @@ async function fixes2026Look(browser) {
     const { page, ctx, errors } = await newPage(browser, opt);
     await ownType(page);
     await ownSolve(page);
-    const next = page.getByRole('button', { name: STR[lang]['next-problem'], exact: true });
+    const next = page.getByRole('button', { name: STR[lang]['next-win'], exact: true });
     if (keys) { await next.focus(); await page.keyboard.press('Enter'); } else await next.click();
     await page.waitForFunction(() => document.getElementById('custom-problem') && document.getElementById('custom-problem').value === '');
     const m = await page.evaluate(() => { const r = document.getElementById('custom-problem').getBoundingClientRect(); return { active: document.activeElement && document.activeElement.id, top: r.top, bottom: r.bottom, vh: innerHeight }; });
@@ -9682,7 +9703,7 @@ async function fixes2026Teachers(browser) {
     await page.click('#btn-clear');
     await page.fill('#line-0', '2x + 6 = 14'); await page.click('#btn-add'); await page.fill('#line-1', '2x = 8'); await page.click('#btn-add'); await page.fill('#line-2', 'x = 4');
     await page.click('#btn-check');
-    await page.waitForSelector('#session .chip');
+    await visitCounts(page);
     const ses = await page.evaluate(() => document.getElementById('session').textContent);
     ok('1d-10: Clear and a clean solve: the session line counts no "mistake found and fixed" for the sample\'s planted slip', /0 mistakes found and fixed/.test(ses) && !/Distributed to only part/.test(ses), ses);
     ok('1d-10: no page errors', errors.length === 0, errors.join(' | '));
@@ -9952,7 +9973,7 @@ async function fixes2026Teachers(browser) {
     await page.click('#btn-clear');
     await page.fill('#line-0', '2x + 6 = 14'); await page.click('#btn-add'); await page.fill('#line-1', '2x = 8'); await page.click('#btn-add'); await page.fill('#line-2', 'x = 4');
     await page.click('#btn-check');
-    await page.waitForSelector('#session .chip');
+    await page.waitForSelector('#session #ho-show');
     await page.click('#view-tab-tree');
     await page.check('#tree-tutor');
     await treeOpen(page, 'lin-distribute');
@@ -11968,7 +11989,7 @@ async function lookCelebrateChecks(browser) {
     const typed = await page.inputValue('#line-1');
     q = await cues(page);
     ok('look-celebrate, sound: after a press, a solve on her own plays the gentle chime once', q.join() === 'solve', q.join());
-    ok('look-celebrate: the celebration never moves focus (Check keeps it) and typing works while it moves', !!c && c.moving && focus === 'btn-check' && typed === s8[1] + ' ', JSON.stringify({ c, focus, typed }));
+    ok('look-celebrate: the celebration never takes focus (the solve puts it on "Next problem", feel review 4.2) and typing works while it moves', !!c && c.moving && focus === 'next-win' && typed === s8[1] + ' ', JSON.stringify({ c, focus, typed }));
     await page.click('#btn-check');
     q = await cues(page);
     ok('look-celebrate: checked twice (a space added), the same work gets one celebration and one sound', (await cele(page)) === null && q.join() === 'solve', q.join());
@@ -13800,6 +13821,81 @@ async function feel41Checks(browser) {
 }
 
 
+// Feel review 4.2 (docs/review-2026-12-feel.md): after a solve, one filled "Next problem" right under the win with the
+// focus on it; "What you just practiced" is one line, its maps and used skills folded under "More about this problem"
+// (a native <details> that starts closed); the visit's counts and mistake chips show only with the teacher card open.
+// Mouse and keyboard, English at 1280 px, Spanish at 320 px, dark, forced colors, nothing stored or sent.
+// E2E_ONLY=feel-4-2 runs these checks alone.
+async function feel42Checks(browser) {
+  const STR = require('../src/strings.js');
+  const PDATA = require('../src/problems.js');
+  const lin1 = PDATA.problems.find((p) => p.id === 'lin-1'), lin2 = PDATA.problems.find((p) => p.id === 'lin-2');
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  const typeLines = async (page, lines) => { await page.click('#btn-clear'); for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } };
+  const view = (page) => page.evaluate(() => {
+    const shown = (e) => !!e && e.getClientRects().length > 0 && e.checkVisibility();
+    const body = document.getElementById('feedback-body'), ok = body.querySelector('.verdict'), nb = document.getElementById('next-win');
+    const strip = document.getElementById('tree-strip'), fold = document.getElementById('tree-strip-more'), line = strip.querySelector('.tree-strip__line');
+    const ses = document.getElementById('session'), chips = document.getElementById('session-chips');
+    const lr = line ? line.getBoundingClientRect() : null, go = strip.querySelector('.tree-strip__go');
+    return {
+      next: nb ? { text: nb.textContent, primary: nb.classList.contains('btn--primary'), afterWin: !!ok && ok.nextElementSibling === nb.parentNode, shown: shown(nb), h: nb.getBoundingClientRect().height } : null,
+      active: document.activeElement ? document.activeElement.id || document.activeElement.tagName : null,
+      wayOn: Array.from(body.querySelectorAll('button')).filter((b) => /^(Try another problem|Next problem|Probar otro problema|Siguiente problema)$/.test(b.textContent.trim())).length,
+      tryAnother: /Try another problem|Probar otro problema/.test(body.textContent),
+      check: document.getElementById('btn-check').classList.contains('btn--primary'),
+      line: line ? { text: line.textContent, oneRow: !!go && Math.abs(go.getBoundingClientRect().top - lr.top) < lr.height, shown: shown(line) } : null,
+      fold: fold ? { tag: fold.tagName, open: fold.open, summary: fold.querySelector('summary').textContent, sumH: fold.querySelector('summary').getBoundingClientRect().height,
+        mapShown: shown(fold.querySelector('svg')), mapIn: !!fold.querySelector('svg.tree-strip__map'), usShowIn: !document.getElementById('us-show') || fold.contains(document.getElementById('us-show')) } : null,
+      chipsShown: shown(chips), sessionChips: ses.querySelectorAll('.chip').length, sessionText: ses.textContent, hoShow: !!document.getElementById('ho-show'),
+      pageW: document.documentElement.scrollWidth, winW: window.innerWidth, problem: document.getElementById('problem-line').textContent
+    };
+  });
+  const runs = [
+    { name: 'en, 1280 px, mouse', lang: 'en', viewport: { width: 1280, height: 900 } },
+    { name: 'es, 320 px, keyboard', lang: 'es', viewport: { width: 320, height: 720 }, keys: true },
+    { name: 'en, 390 px, dark', lang: 'en', viewport: { width: 390, height: 800 }, dark: true },
+    { name: 'en, 1280 px, forced colors', lang: 'en', viewport: { width: 1280, height: 900 }, forced: true }
+  ];
+  for (const R of runs) {
+    const W = STR[R.lang];
+    const { page, ctx, errors } = await newPage(browser, { viewport: R.viewport, dark: R.dark, forced: R.forced, query: R.lang === 'es' ? '?lang=es' : '' });
+    const sent = []; page.on('request', (q) => { const u = q.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(q.method() + ' ' + u); });
+    await typeLines(page, lin1.solution);
+    if (R.keys) { await page.focus('#btn-check'); await page.keyboard.press('Enter'); } else await page.click('#btn-check');
+    await page.waitForSelector('#next-win');
+    let v = await view(page);
+    ok('feel 4.2 (' + R.name + '): after a solve, one filled "' + W['next-win'] + '" right under the win, at least 44 px tall', !!v.next && v.next.text === W['next-win'] && v.next.primary && v.next.afterWin && v.next.shown && v.next.h >= 44, JSON.stringify(v.next));
+    ok('feel 4.2 (' + R.name + '): the Check that finished the problem moves the focus to it', v.active === 'next-win', v.active);
+    ok('feel 4.2 (' + R.name + '): it is the one way on in the feedback box (no "Try another problem" there), and Check is outlined while it shows', v.wayOn === 1 && !v.tryAnother && !v.check, JSON.stringify({ wayOn: v.wayOn, tryAnother: v.tryAnother, check: v.check }));
+    ok('feel 4.2 (' + R.name + '): never two filled buttons in the window', (await twoFilled(page)).length === 0, (await twoFilled(page)).join(' | '));
+    ok('feel 4.2 (' + R.name + '): "What you just practiced" is one line: its title, its words and "' + W['strip-go'] + '"', !!v.line && v.line.shown && v.line.text.startsWith(W['tx-practiced']) && v.line.text.includes(W['strip-go']) && (R.viewport.width < 600 || v.line.oneRow), JSON.stringify(v.line));
+    ok('feel 4.2 (' + R.name + '): the maps and the used skills fold under "' + W['strip-more'] + '", a native <details> that starts closed, its summary 44 px tall', !!v.fold && v.fold.tag === 'DETAILS' && !v.fold.open && v.fold.summary === W['strip-more'] && v.fold.sumH >= 44 && v.fold.mapIn && !v.fold.mapShown && v.fold.usShowIn, JSON.stringify(v.fold));
+    ok('feel 4.2 (' + R.name + '): the visit\'s counts and mistake chips are not on the page while the teacher card is closed', v.sessionChips === 0 && !v.sessionText.includes(W['session']) && v.hoShow && !v.chipsShown, v.sessionText);
+    ok('feel 4.2 (' + R.name + '): no sideways page scroll', v.pageW <= v.winW, JSON.stringify([v.pageW, v.winW]));
+    if (R.lang === 'es' || R.forced) await page.screenshot({ path: path.join(SHOTS, 'feel-4-2-' + R.lang + '-' + R.viewport.width + (R.forced ? '-forced' : '') + '.png'), fullPage: false });
+    // the fold opens by keyboard (or the mouse) and shows the map
+    if (R.keys) { await page.focus('#tree-strip-more > summary'); await page.keyboard.press('Enter'); } else await page.click('#tree-strip-more > summary');
+    v = await view(page);
+    ok('feel 4.2 (' + R.name + '): the fold opens' + (R.keys ? ' with Enter' : '') + ' and the map shows', v.fold.open && v.fold.mapShown, JSON.stringify(v.fold));
+    if (R.keys) { await page.keyboard.press('Enter'); v = await view(page); ok('feel 4.2 (' + R.name + '): Enter again closes it', !v.fold.open && !v.fold.mapShown); }
+    // the teacher card brings the counts with it
+    if (R.keys) { await page.focus('#ho-show'); await page.keyboard.press('Enter'); } else await page.click('#ho-show');
+    v = await view(page);
+    ok('feel 4.2 (' + R.name + '): with the teacher card open the visit\'s counts show under it', v.chipsShown && v.sessionText.includes(W['session']) && v.sessionText.includes(W['finished-1']), v.sessionText.slice(0, 300));
+    if (R.keys) { await page.focus('#ho-show'); await page.keyboard.press('Enter'); } else await page.click('#ho-show');
+    v = await view(page);
+    ok('feel 4.2 (' + R.name + '): the card closed again: the counts go with it', !v.chipsShown && v.sessionChips === 0, v.sessionText.slice(0, 300));
+    // "Next problem" goes on to the next problem of the topic
+    if (R.keys) { await page.focus('#next-win'); await page.keyboard.press('Enter'); } else await page.click('#next-win');
+    await page.waitForFunction(() => !document.getElementById('next-win'));
+    v = await view(page);
+    ok('feel 4.2 (' + R.name + '): "' + W['next-win'] + '" opens the next problem; the card and the button are gone', v.problem.includes(R.lang === 'es' && lin2.textEs ? lin2.textEs.replace(/^\S+\s/, '') : lin2.text.replace(/^\S+\s/, '')) && !v.line && !v.next, v.problem);
+    ok('feel 4.2 (' + R.name + '): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+}
+
 let browser;
 (async () => {
   browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
@@ -13853,6 +13949,7 @@ let browser;
   // E2E_ONLY=both runs the checks of "Today's session" and "Regents practice" side by side alone
   if (process.env.E2E_ONLY === 'both') { await sessionRegentsChecks(browser); await finish(); return; }
   // E2E_ONLY=fixes runs the checks of the November 2026 review's fixes alone (docs/review-2026-11.md)
+  if (process.env.E2E_ONLY === 'feel-4-2') { await feel42Checks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'fixes') { await fixes2026Checks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'fixes-verdicts') { await fixes2026Verdicts(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'fixes-slips') { await fixes2026Slips(browser); await finish(); return; }
@@ -13914,6 +14011,7 @@ let browser;
     await page.fill('#line-2', 'x = 4');
     await page.click('#btn-check');
     ok('no-AI: fixed work is complete', (await text(page, '#feedback-body')).includes('Every step checks out'));
+    await visitCounts(page);
     ok('no-AI: session counts the fixed mistake', (await text(page, '#session')).includes('1 mistake found and fixed'));
     ok('no-AI: explain box without AI button', !(await page.$('text=Check my explanation')));
     // unreadable line + Enter adds a line
@@ -14278,6 +14376,7 @@ let browser;
     await page.click('#btn-check');
     fb = await text(page, '#feedback-body');
     ok('es: finished work in Spanish', fb.includes('Todos los pasos están bien') && fb.includes('Explica un paso con tus propias palabras'), fb.slice(0, 300));
+    await visitCounts(page);
     ok('es: session chips in Spanish', (await text(page, '#session')).includes('1 error encontrado y arreglado'));
     await page.click('#btn-clear');
     await page.fill('#line-0', '2x + 6 =');
@@ -14683,6 +14782,7 @@ let browser;
     ok('explore: the last line is written with the pictures and the work is finished, with the usual marks and feedback',
       v.lines.join(' | ') === EX13_LINES.join(' | ') && m.every(isOkMark) && v.badges.length === 3 && (await text(page, '#feedback-body')).includes('Every step checks out') &&
       v.notes.join(' | ') === 'Line 3 shows them as one term. | You guessed 7, and the tiles show 7. You counted every tile. | It’s fully simplified, and that finishes it.', JSON.stringify(v));
+    await visitCounts(page);
     ok('explore: lines the pictures write count a finish but not a check (the student pressed Check once)', (await text(page, '#session')).includes('1 check') && (await text(page, '#session')).includes('1 problem finished'), await text(page, '#session'));
     ok('explore: the last question, with the reasons as buttons and focus on the first', v.prompt === 'Last question: why do 3x and −x go together?' && v.focus.startsWith('why:') &&
       (await page.$$eval('#explore [data-fk^="why:"]', (b) => b.length)) === 4, JSON.stringify(v));
@@ -14729,7 +14829,7 @@ let browser;
     await exBtn(page, 'stop');
     v = await exView(page);
     ok('explore: "Stop for today" closes the panel and focus goes back to the button (or Check when there is nothing left to explore)', !v.open && ['btn-explore', 'btn-check'].includes(v.focus) && v.feedbackLive === 'polite', JSON.stringify(v));
-    ok('explore: with the panel closed, the feedback box has its own-words box and "Try another problem" again', !!(await page.$('#explain-text')) && v.textareas === 1 && v.nextButtons === 1, JSON.stringify([v.textareas, v.nextButtons]));
+    ok('explore: with the panel closed, the feedback box has its own-words box and "Next problem" again', !!(await page.$('#explain-text')) && v.textareas === 1 && v.nextButtons === 1, JSON.stringify([v.textareas, v.nextButtons]));
     ok('explore: no page errors (mouse flow)', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -20155,6 +20255,8 @@ let browser;
   await feelPaceChecks(browser);
   // ------------------------------------------------ one way in on Practice (docs/review-2026-12-feel.md, 4.1)
   await feel41Checks(browser);
+  // ------------------------------------------------ feel review 4.2: one "Next problem" after a solve
+  await feel42Checks(browser);
 
   // ------------------------------------------------ screen readers: the ARIA snapshots of 8 key flows (test/aria/)
   await ariaChecks(browser);

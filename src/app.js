@@ -1293,7 +1293,7 @@
     // the explore flow hears about every check of the sheet, the student's and the pictures' own
     if (r.ok && state.explore && state.explore.p) exploreSend({ type: 'sheetChecked', result: r, lines: state.lines.slice() }, { fromCheck: true });
     // the grid's "Write this line" (opts.fromGrid) checks like Check, but the page stays put: its button keeps the focus
-    if (!opts.auto && !opts.byModel && !opts.fromGrid) feedbackIntoView(r);
+    if (!opts.auto && !opts.byModel && !opts.fromGrid) { feedbackIntoView(r); nextWinFocus(r); }
   }
   // after the student's Check the verdict comes into view (on a phone the Check button often sits at the bottom edge,
   // with the verdict a screen below); focus stays where it is. A slip: the marked line at the top when it and the
@@ -2842,8 +2842,7 @@
         progressExplained(E.text); E.saved = true; E.error = ''; renderFeedback();
       } }, t('explain-done')));
     }
-    if (!ssOnSheet()) btnRow.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', onclick: nextProblem }, t('next-problem')));   // in "Today's session" the session's own Next is the way on
-    box.appendChild(btnRow);
+    if (btnRow.firstChild) box.appendChild(btnRow);   // the way on is the one "Next problem" under the win (nextWinBox)
     if (E.saved && !E.error) box.appendChild(h('p', { class: 'field-note', role: 'status', text: t('explain-saved') }));
     if (E.error) box.appendChild(h('p', { class: 'field-note', text: E.error }));
     if (E.feedback) {
@@ -2890,6 +2889,21 @@
     return h('div', { class: 'explain-fb', 'data-verdict': fb.verdict }, h('strong', { text: aiVerdictWord(fb.verdict) }), mathNodes(fb.text, true));
   }
 
+  // After a solve (feel review 4.2): one filled "Next problem" right under the win, the one way on in the feedback box.
+  // Not in "Today's session" (its own Next), "Regents practice" (its "Next question"), "Find the mistake" (a round has
+  // its own end), or while the picture helper's end has its own "Try another problem". The student's Check that
+  // finished the problem moves the focus to it (nextWinFocus).
+  function nextWinShown() { return !ssOnSheet() && !explorePanelEnds() && state.topic !== 'find' && state.topic !== 'regents'; }
+  function nextWinBox(body) {
+    if (!nextWinShown()) return;
+    body.appendChild(h('div', { class: 'coach-actions next-win' }, h('button', { type: 'button', class: 'btn btn--primary next-win__btn', id: 'next-win', 'data-fk': 'next-win', onclick: nextProblem },
+      iconAs('next', 'next-win__icon'), h('span', { text: t('next-win') }))));
+  }
+  function nextWinFocus(r) {
+    if (!r || !r.ok || r.state !== 'complete' || clWaits(r) || inWaits(r)) return;   // a reason or a meaning still to write comes first
+    var b = $('next-win');
+    if (b) b.focus();
+  }
   function nextProblem() {
     if (ssOnSheet()) { ssNext(); return; }   // "Today's session": the session decides what comes next
     if (state.topic === 'path') { pathNext(); return; }
@@ -2996,6 +3010,7 @@
         var okBox = verdict('ok', t('done-t'), msg);
         celeLine(okBox, r);   // the one kind line of a solve, read with the verdict (celebrations)
         body.appendChild(okBox);
+        nextWinBox(body);   // one filled "Next problem" right under the win (feel review 4.2)
         foundFigure(body, r);   // "See what you found": one picture of the answer (feel review 3.2)
         clWhyBox(body, r);   // one-word classifications: "Why?" (extension 7)
         inWordsBox(body, r);   // a meaning question: the meaning in the student's own words (Part 4, item 14)
@@ -3029,12 +3044,20 @@
     var fixed = Object.keys(s.fixed);
     var fixedCount = fixed.reduce(function (a, k) { return a + s.fixed[k]; }, 0);
     var count = function (n, key) { return n === 1 ? t(key + '-1') : t(key + '-n', { n: n }); };
-    el.appendChild(h('strong', { text: t('session') }));
-    el.appendChild(h('span', { class: 'chip', text: count(s.checks, 'checks') }));
-    el.appendChild(h('span', { class: 'chip', text: count(finished, 'finished') }));
-    el.appendChild(h('span', { class: 'chip', text: count(fixedCount, 'fixed') }));
-    fixed.forEach(function (k) { el.appendChild(h('span', { class: 'chip', text: mistakeText(k, 'label') + (s.fixed[k] > 1 ? ' ×' + s.fixed[k] : '') })); });
+    // the visit's counts and the mistake chips (feel review 4.2): with the teacher card, under it, once it is open; with
+    // no card on the page, as before
+    var chips = function () {
+      var row = h('div', { class: 'session__chips', id: 'session-chips' });
+      row.appendChild(h('strong', { text: t('session') }));
+      row.appendChild(h('span', { class: 'chip', text: count(s.checks, 'checks') }));
+      row.appendChild(h('span', { class: 'chip', text: count(finished, 'finished') }));
+      row.appendChild(h('span', { class: 'chip', text: count(fixedCount, 'fixed') }));
+      fixed.forEach(function (k) { row.appendChild(h('span', { class: 'chip', text: mistakeText(k, 'label') + (s.fixed[k] > 1 ? ' ×' + s.fixed[k] : '') })); });
+      el.appendChild(row);
+    };
+    if (!hoReady()) { chips(); ssRender(); return; }
     hoSessionPart(el, finished);   // the teacher hand-off card (Part 2, item 1)
+    if (state.hoOpen && $('ho-card')) chips();
     ssRender();   // "Today's session": its box and the one start button follow the record too
   }
 
@@ -5377,6 +5400,7 @@
     });
     return p;
   }
+  var stripMore = null;   // the card's fold: { key, open } for the finished problem it shows (memory only)
   function renderStrip() {
     var el = $('tree-strip');
     if (!el) return;
@@ -5388,14 +5412,28 @@
     var line = !!words && !hidden && (lit.length > 1 || (stripFresh(Sp) && nmShownNow()));
     var sig = words ? lang + '|' + Sp.skill + '|' + words + '|' + named.join(',') + '|' + (hidden ? 'wait' : lit.join(',')) + '|' + (line ? 'line' : '') + '|' + (usCfg().maxRegions || 0) : '';
     if ((el.getAttribute('data-sig') || '') === sig) return;
+    var oldFold = $('tree-strip-more'), oldOpen = !!(oldFold && oldFold.open);   // the fold as it is now (its toggle event may not have run yet)
     clear(el);
     el.removeAttribute('style');
     if (!sig) { el.removeAttribute('data-sig'); return; }
     el.setAttribute('data-sig', sig);
     var skill = Sp.skill, mm = practicedMap(skill, named, lit);
     if (mm) el.setAttribute('style', mm.style);
+    // one line (feel review 4.2): the title, the strip's words and "Open it on your tree"; the maps, the used skills, the
+    // naming's note and "Show the skills it used" fold under "More about this problem", a native <details> that starts
+    // closed for each finished problem (stripMore, memory only) and stays open through the card's redraws
+    var foldKey = Sp.key + '|' + skill;
+    if (!stripMore || stripMore.key !== foldKey) stripMore = { key: foldKey, open: false };
+    else if (oldFold) stripMore.open = oldOpen;
     // the title takes focus when there is nothing more fitting (tabindex -1: never a Tab stop)
-    el.appendChild(h('p', { class: 'eyebrow tree-strip__title', id: 'tree-strip-title', tabindex: '-1', text: t('tx-practiced') }));
+    el.appendChild(h('div', { class: 'tree-strip__line' },
+      h('p', { class: 'tree-strip__head' }, h('span', { class: 'eyebrow tree-strip__title', id: 'tree-strip-title', tabindex: '-1', text: t('tx-practiced') }), ' ',
+        h('span', { class: 'tree-strip__text', text: words })),
+      h('button', { type: 'button', class: 'btn btn--ghost tree-strip__go', 'aria-label': t('strip-go-aria', { skill: skillName(skill) }),
+        onclick: function () { selectSkill(skill, true); } }, t('strip-go'))));
+    var fold = h('details', { class: 'tree-strip__more', id: 'tree-strip-more' }, h('summary', { text: t('strip-more') }));
+    if (stripMore.open) fold.open = true;
+    fold.addEventListener('toggle', function () { if (stripMore && stripMore.key === foldKey) stripMore.open = fold.open; });
     var row = h('div', { class: 'tree-strip__row' });
     if (mm) {
       var pic = h('div', { class: 'tree-strip__pic' }, mm.svg, h('p', { class: 'tree-strip__where' }, h('span', { class: 'tree-strip__icon', 'aria-hidden': 'true' }, icon('tree')), h('span', { text: branchName(mm.unit) })));
@@ -5417,7 +5455,6 @@
       row.appendChild(pic);
     }
     var col = h('div', { class: 'tree-strip__col' });
-    col.appendChild(h('p', { class: 'tree-strip__text', text: words }));
     if (hidden) {
       // naming the skills is offered for this problem: the main skill only, until the student names them or asks
       col.appendChild(h('p', { class: 'us-wait', id: 'us-wait' }, h('span', { class: 'us-wait__icon', 'aria-hidden': 'true' }, icon('tree')), ' ', t('us-wait')));
@@ -5426,10 +5463,8 @@
     } else if (line) col.appendChild(usLine(Sp, lit));   // after a reveal, even the main skill alone
     // naming the skills (Part B): the skills matched on this problem light up here too
     if (named.length) col.appendChild(h('p', { class: 'tree-strip__named', id: 'tree-strip-named' }, iconAs('star', 'tree-strip__icon'), ' ', t('nm-strip', { skills: named.map(skillName).join(', ') })));
-    col.appendChild(h('button', { type: 'button', class: 'btn btn--ghost tree-strip__go', 'aria-label': t('strip-go-aria', { skill: skillName(skill) }),
-      onclick: function () { selectSkill(skill, true); } }, t('strip-go')));
-    row.appendChild(col);
-    el.appendChild(row);
+    if (col.firstChild) row.appendChild(col);
+    if (row.firstChild) { fold.appendChild(row); el.appendChild(fold); }
   }
   function progressExplained(text) {
     var words = String(text || '').trim().split(/\s+/).filter(Boolean).length, skills = attemptSkills();
