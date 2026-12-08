@@ -5604,12 +5604,21 @@
     // "Today's session" is the one way in: the skill is named in words ("Your starting point: …") and the one primary
     // button starts the session on it; with no session to offer, the button opens the skill's practice as before
     var ssGoal = ssPrimaryNow() === 'session' ? ssTarget() : null;
+    // one sentence on why the starting point is this skill (no verdict on any answer): from the check-up's starting
+    // points, or else the next skill on the path
+    var why = (ssGoal || first) ? h('p', { class: 'field-note qc-why', id: 'qc-why', text: t(qcStartHere().some(function (s0) { return s0.id === (ssGoal || first); }) ? 'qc-why-answers' : 'qc-why-path') }) : null;
     if (ssGoal) {
       el.appendChild(h('p', { class: 'qc-start-point', id: 'qc-start-point', 'data-skill': ssGoal }, iconAs('pin', 'qc-start-point__icon'), t('qc-start-here', { skill: skillName(ssGoal) })));
+      el.appendChild(why);
       acts.appendChild(qcBtn('qc-go', 'btn--primary qc-go', 'next', t('ss-start'), function () { tree.qc.closed = true; renderQuick(false); ssStart(); }));
-    } else if (first) acts.appendChild(qcBtn('qc-go', 'btn--primary qc-go', 'next', t('qc-start-here', { skill: skillName(first) }), function () { tree.qc.closed = true; renderQuick(false); practiceSkill(first); }));
+    } else if (first) {
+      acts.appendChild(qcBtn('qc-go', 'btn--primary qc-go', 'next', t('qc-start-here', { skill: skillName(first) }), function () { tree.qc.closed = true; renderQuick(false); practiceSkill(first); }));
+    }
+    var go0 = acts.querySelector('#qc-go');
+    if (why && go0) go0.setAttribute('aria-describedby', 'qc-why');
     if (Gq.stopped) acts.appendChild(qcBtn('qc-resume', 'btn--ghost', 'next', t('qc-keep-going'), function () { qcResume(Gq); }));
     el.appendChild(acts);
+    if (why && !ssGoal) el.appendChild(why);   // under the button that names the skill
     if (shown.filter(function (sh) { return sh.id !== (ssGoal || first); }).length) {
       var det = h('details', { class: 'qc-others', id: 'qc-others' }, h('summary', { text: t('qc-others') }));
       if (Gq.otherOpen) det.setAttribute('open', '');

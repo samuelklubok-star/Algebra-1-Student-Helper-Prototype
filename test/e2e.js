@@ -1611,7 +1611,63 @@ async function qcOpen(page) {
   await page.click('#view-tab-tree');
   await page.waitForSelector('#qc-start');
 }
-const QC_END = 'Got it. We’ll work on this one together.';
+const QC_END = require('../src/strings.js').en['qc-end'];
+// ------------------------------------------------ feel 1.4. Check-up words that don't sound like a miss
+// The line at a region's end is neutral ("Thanks. On to the next one.") on every path; a second question on the same
+// skill says "One more like this"; the done screen says in one sentence why the starting point is that skill (the
+// primary button is described by it). Keyboard only, Spanish at 320 px, nothing stored or sent.
+// E2E_ONLY=feel-1-4 runs these checks alone.
+async function feel14Checks(browser) {
+  const STRF = require('../src/strings.js');
+  const quiet = (u) => /^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) || /^(data|blob):/.test(u);
+  const storeOf = (page) => page.evaluate(() => { const o = []; try { for (let i = 0; i < localStorage.length; i++) o.push(localStorage.key(i)); } catch (e) { /* none */ } let ss = 0; try { ss = sessionStorage.length; } catch (e) { /* none */ } return { local: o, session: ss, cookie: document.cookie }; });
+  for (const lang of ['en', 'es']) {
+    const S = STRF[lang], es = lang === 'es';
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick', query: es ? '?lang=es' : '', viewport: es ? { width: 320, height: 800 } : null });
+    const sent = []; page.on('request', (r) => { if (!quiet(r.url())) sent.push(r.method() + ' ' + r.url()); });
+    const tag = 'feel 1.4 (' + lang + (es ? ', 320 px' : ', keyboard') + '): ';
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#qc-start');
+    await page.focus('#qc-start'); await page.keyboard.press('Enter');
+    // "New to me" on card 1, then Skip: the region's end line, by keyboard
+    await page.waitForSelector('#qc-new');
+    await page.focus('#qc-new'); await page.keyboard.press('Enter');
+    await page.waitForSelector('#qc-skip');
+    await page.focus('#qc-skip'); await page.keyboard.press('Enter');
+    const sc = await qcScreen(page);
+    const head = await text(page, '#qc-head');
+    ok(tag + 'the region\'s end line is the neutral one, with the focus on it', sc.kind === 'end' && head === S['qc-end'] && sc.focus === 'qc-head', JSON.stringify([sc.kind, head, sc.focus]));
+    ok(tag + 'the end line never says "together" or sounds like a miss', !/together|juntos|work on this|practicar esta/i.test(head) && !/wrong|incorrect|failed|not right/i.test(sc.text), head);
+    await tabKey(page);
+    ok(tag + 'Tab from the end line reaches "Next"', (await page.evaluate(() => document.activeElement.id)) === 'qc-next');
+    // back to card 1: "I can do this" twice, then a miss: "One more like this" on the same skill
+    await page.click('#qc-back'); await page.click('#qc-back');
+    await page.click('#qc-can'); await page.click('#qc-can');
+    const q1 = await qcScreen(page);
+    ok(tag + 'the first question\'s heading is still "' + S['qc-turn'] + '"', q1.kind === 'question' && (await text(page, '#qc-head')) === S['qc-turn'], JSON.stringify(q1));
+    await qcMiss(page);
+    const q2 = await qcScreen(page), h2 = await text(page, '#qc-head');
+    ok(tag + 'a second question on the same card says "' + S['qc-turn-again'] + '", focus on it, no verdict', q2.kind === 'question' && q2.qkind === 'retry' && q2.skill === q1.skill && h2 === S['qc-turn-again'] && q2.focus === 'qc-head' && !/wrong|incorrect|not right/i.test(q2.text), JSON.stringify([q2, h2]));
+    // finish: the done screen names the starting point and says why in one sentence
+    await qcDrive(page, (x) => (x.kind === 'card' ? 'new' : x.kind === 'question' ? 'miss' : x.kind === 'anyway' ? 'skip' : 'next'), 40);
+    await page.waitForSelector('#qc-done');
+    const why = await page.evaluate(() => {
+      const w = document.getElementById('qc-why'), go = document.getElementById('qc-go'), pt = document.getElementById('qc-start-point'), r = document.documentElement;
+      return { text: w ? w.textContent : null, desc: go ? go.getAttribute('aria-describedby') : null,
+        afterPoint: !!(w && pt && (pt.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_FOLLOWING)), beforeGo: !!(w && go && (w.compareDocumentPosition(go) & Node.DOCUMENT_POSITION_FOLLOWING)),
+        right: w ? w.getBoundingClientRect().right : 0, noScroll: r.scrollWidth <= r.clientWidth };
+    });
+    ok(tag + 'the done screen says why the starting point is that skill: "' + S['qc-why-answers'] + '"', why.text === S['qc-why-answers'], JSON.stringify(why));
+    ok(tag + 'the sentence sits under the starting point, before the start button, which it describes', why.afterPoint && why.beforeGo && why.desc === 'qc-why', JSON.stringify(why));
+    if (es) ok(tag + 'fits 320 px with no sideways scroll', why.right <= 320 && why.noScroll, JSON.stringify(why));
+    const st = await storeOf(page);
+    ok(tag + 'nothing stored or sent', sent.length === 0 && st.local.every((k) => k === 'stepcheck-teacher') && st.session === 0 && st.cookie === '', JSON.stringify([sent, st]));
+    ok(tag + 'no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // the words: neutral and short, in both languages
+  ok('feel 1.4: the new words are in both languages, never "wrong" or "together", at most two sentences', ['qc-end', 'qc-turn-again', 'qc-why-answers', 'qc-why-path'].every((k) => ['en', 'es'].every((l) => typeof STRF[l][k] === 'string' && STRF[l][k] && !/wrong|incorrect|failed|together|juntos/i.test(STRF[l][k]) && (STRF[l][k].match(/[.!?](\s|$)/g) || []).length <= 2)));
+}
 async function quickChecks(browser) {
   const F = QC_CFG.spine.foundations;
   // ---- the intro, then the card flow by keyboard only
@@ -8610,7 +8666,7 @@ async function fixes2026A11y(browser) {
     const q2 = await qcScreen(page);
     const h2 = await page.evaluate(() => document.getElementById('qc-head').textContent);
     ok('a11y 10-4: the first question\'s heading is "Your turn"', q1.kind === 'question' && h1 === STRS.en['qc-turn'], JSON.stringify([q1.kind, h1]));
-    ok('a11y 10-4: the second question of the same skill has its own heading, "Your turn: one more", and the focus lands on it', q2.qkind === 'retry' && q2.key !== q1.key && h2 === STRS.en['qc-turn-again'] && q2.focus === 'qc-head', JSON.stringify([q2.qkind, h2, q2.focus]));
+    ok('a11y 10-4: the second question of the same skill has its own heading, "' + STRS.en['qc-turn-again'] + '", and the focus lands on it', q2.qkind === 'retry' && q2.key !== q1.key && h2 === STRS.en['qc-turn-again'] && q2.focus === 'qc-head', JSON.stringify([q2.qkind, h2, q2.focus]));
     ok('a11y 10-4: the new heading carries no verdict', !/wrong|incorrect|not right|try again/i.test(h2), h2);
     ok('a11y 10-4: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -12431,6 +12487,8 @@ let browser;
   if (process.env.E2E_ONLY === 'usedcredit') { await usedCreditChecks(browser); await finish(); return; }
   // E2E_ONLY=quick runs the quick check-up's checks alone (step N)
   if (process.env.E2E_ONLY === 'quick') { await quickChecks(browser); await finish(); return; }
+  // E2E_ONLY=feel-1-4 runs the check-up's neutral words alone (December 2026 review, proposal 1.4)
+  if (process.env.E2E_ONLY === 'feel-1-4') { await feel14Checks(browser); await finish(); return; }
   // E2E_ONLY=handoff runs the short hand-off card's checks alone (five items, then Details)
   if (process.env.E2E_ONLY === 'handoff') { await handoffShortChecks(browser); await finish(); return; }
   // E2E_ONLY=find runs the "Find the mistake" checks alone (six improvements, Part 1, item 3)
