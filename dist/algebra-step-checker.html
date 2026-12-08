@@ -255,6 +255,18 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 /* ---------------------------------------------------------------- the sheet */
 .sheet-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
 .sheet-actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+/* "More" (the December 2026 review, 4.7): the sheet's less used tools behind one native disclosure. Closed: only its
+   summary, at the end of the heading's row. Open: the list takes the whole row under the heading. The triangle is only for
+   the eye (the second value gives it no words); the browser itself says whether the list is open. */
+.sheet-more { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); }
+.sheet-more[open] { flex-basis: 100%; }
+.sheet-more__sum { list-style: none; }
+.sheet-more__sum::-webkit-details-marker { display: none; }
+.sheet-more__sum::after { content: '\25B8'; content: '\25B8' / ''; font-size: .85em; }
+.sheet-more[open] > .sheet-more__sum::after { content: '\25BE'; content: '\25BE' / ''; }
+.sheet-more__sum:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sheet-more__list { align-self: stretch; display: flex; flex-direction: column; gap: var(--space-2); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-2) var(--space-3); background: var(--desk); }
+@media (forced-colors: active) { .sheet-more__list { border-color: CanvasText; } }
 .boss-banner { border: 2px solid var(--pen); background: var(--pen-soft); color: var(--ink); border-radius: var(--radius); padding: var(--space-2) var(--space-3); margin: 0 0 var(--space-2); }
 .boss-banner__title { font-weight: 600; margin: 0; }
 .boss-banner .field-note { margin: 0.25rem 0 0; }
@@ -372,11 +384,23 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .next-offer { font-size: var(--step--1); color: var(--ink-2); background: var(--pen-soft); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); }
 .row.is-copy .line-input { color: var(--ink-3); }
 .keys-toggle { display: none; }
+/* "Math keys" (the December 2026 review, 4.7): on a laptop (wider than a phone, with a mouse) the sheet's keys start
+   closed behind this button; on a touch screen or at phone width it is not there and the keys show as before */
+.sheet-tools > .keys-show { display: none; }   /* over .btn, which comes later */
+.keys-show::after { content: '\25B8'; content: '\25B8' / ''; font-size: .85em; }
+.keys-show[aria-expanded="true"]::after { content: '\25BE'; content: '\25BE' / ''; }
+@media (min-width: 40.01rem) and (hover: hover) and (pointer: fine) {
+  .sheet-tools > .keys-show { display: inline-flex; align-self: flex-start; }
+  .sheet-tools:not(.keys-shown) > #keys { display: none; }
+}
 @media (max-width: 40rem) {
   .keys:not(.is-open) .key--more { display: none; }
   .keys-toggle { display: inline-flex; align-items: center; font-size: .9rem; }
 }
 .sheet.is-stale .mark { opacity: .35; }
+/* while the warm-up card is up (src/app.js, renderFeedback: #work.is-warm) Check, "What's next?" and "See an example" are
+   away: the card has its own Check (the December 2026 review, 4.7) */
+#work.is-warm .check-row { display: none; }
 
 .sheet-tools { display: flex; flex-direction: column; gap: var(--space-3); }
 .keys { display: flex; flex-wrap: wrap; gap: var(--space-2); }
@@ -1432,9 +1456,12 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 /* the progress line: one soft pill per step, its mark an icon (done: a check, now: a filled ring, coming up: an empty
    ring) and its words; the step she is on has a pen edge and bold words (never color alone) */
 .ss-line { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: var(--step--1); }
-.ss-line__step { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--ink-2); border: 1px solid var(--rule); border-radius: var(--radius-pill); background: var(--sheet); padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2); }
-.ss-line__step.is-now { color: var(--ink); font-weight: 700; background: var(--pen-soft); border: 2px solid var(--pen); }
-.ss-line__step.is-done { background: var(--ok-soft); border-color: var(--ok-soft); }
+/* the steps read as a line of text, not as buttons (the December 2026 review, 4.7): the mark and the words, the step now
+   in bold and underlined, a thin arrow between the steps (for the eye only) */
+.ss-line__step { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--ink-2); }
+.ss-line__step + .ss-line__step::before { content: '\203A'; content: '\203A' / ''; color: var(--ink-3); margin-right: var(--space-1); }
+.ss-line__step.is-now { color: var(--ink); font-weight: 700; }
+.ss-line__step.is-now .ss-line__name { text-decoration: underline; text-decoration-color: var(--pen); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .ss-line__mark { display: inline-grid; flex: none; color: var(--ink-3); }
 .ss-line__mark svg { width: 1rem; height: 1rem; }
 .ss-line__step.is-now .ss-line__mark { color: var(--pen); }
@@ -1473,8 +1500,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   .ss-btn, .ss-go { border: 1px solid ButtonText; }
   .ss-sure__btn.is-picked { border: 3px solid Highlight; }
   .ss-line__step.is-done .ss-line__mark, .ss-sure__verdict[data-ok="true"] > span:first-child, .ss-sure__verdict[data-ok="true"] .ss-sure__icon { color: CanvasText; }
-  .ss-line__step { border: 1px solid CanvasText; }
-  .ss-line__step.is-now { border: 2px solid Highlight; }
+  .ss-line__step.is-now .ss-line__name { text-decoration-color: Highlight; }
   .ss-sure { border-left-color: Highlight; }
   .look-done .art [class^="art-"] { fill: none; stroke: CanvasText; }
 }
@@ -2449,11 +2475,28 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   <section class="panel" id="work" aria-labelledby="work-title">
     <div class="sheet-head">
       <h2 class="step-title" id="work-title"><span class="step-no" aria-hidden="true">2</span><span data-i18n="step2">Show your work</span></h2>
-      <div class="sheet-actions">
-        <button type="button" class="btn btn--quiet" id="btn-sample" disabled data-boot-wait data-i18n="btn-sample">Show me sample work</button>
-        <button type="button" class="btn btn--ghost explore-entry" id="btn-explore" data-i18n="lab-open" hidden>Explore with pictures</button>
-        <button type="button" class="btn btn--quiet" id="btn-clear" disabled data-boot-wait data-i18n="btn-clear">Clear</button>
-      </div>
+      <details class="sheet-more" id="sheet-more">
+        <summary class="btn btn--quiet sheet-more__sum" id="sheet-more-sum"><span data-i18n="sheet-more">More</span></summary>
+        <div class="sheet-more__list" id="sheet-more-list">
+          <div class="sheet-actions">
+            <button type="button" class="btn btn--quiet" id="btn-sample" disabled data-boot-wait data-i18n="btn-sample">Show me sample work</button>
+            <button type="button" class="btn btn--ghost explore-entry" id="btn-explore" data-i18n="lab-open" hidden>Explore with pictures</button>
+            <button type="button" class="btn btn--quiet" id="btn-clear" disabled data-boot-wait data-i18n="btn-clear">Clear</button>
+            <span class="sheet-more__skip" id="sheet-more-skip" hidden></span>
+          </div>
+        <div class="photo" id="photo" hidden>
+          <div class="photo-row">
+            <label class="btn btn--ghost" for="photo-input" data-i18n="photo-label">Take or upload a photo of your work</label>
+            <input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp,image/gif" capture="environment">
+            <button type="button" class="btn btn--quiet" id="btn-read" data-i18n="btn-read" disabled>Read my work</button>
+            <button type="button" class="btn btn--quiet" id="btn-read-stop" data-i18n="btn-stop" hidden>Stop</button>
+            <button type="button" class="btn btn--quiet" id="btn-undo" data-i18n="btn-undo" hidden>Undo</button>
+          </div>
+          <img class="photo-thumb" id="photo-thumb" alt="Your photo" data-i18n-alt="photo-alt" hidden>
+          <p class="photo-status" id="photo-status" role="status" data-i18n="photo-privacy">Use practice work only. Leave names and personal details out of the photo.</p>
+        </div>
+        </div>
+      </details>
     </div>
     <div class="sample-undo" id="sample-undo" hidden>
       <p class="field-note" id="sample-undo-note" role="status"></p>
@@ -2474,6 +2517,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     <ol class="sheet" id="lines" aria-label="Your steps" data-i18n-aria="aria-steps"></ol>
     <div class="sheet-tools">
       <button type="button" class="btn btn--ghost" id="btn-add" disabled data-boot-wait data-i18n="btn-add">+ Add a line</button>
+      <button type="button" class="btn btn--quiet keys-show" id="keys-show" aria-expanded="false" aria-controls="keys"><span data-i18n="keys-show">Math keys</span></button>
       <div class="keys" id="keys" role="group" aria-label="Insert a math symbol" data-i18n-aria="aria-keys"></div>
     </div>
     <div class="gd" id="grid-panel" role="region" aria-labelledby="gd-title" hidden></div>
@@ -2481,17 +2525,6 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     <div class="explore" id="explore" role="region" aria-labelledby="explore-title" hidden>
       <div class="explore-content" id="explore-content"></div>
       <p class="sr-only" id="explore-status" role="status" aria-live="polite" aria-atomic="true"></p>
-    </div>
-    <div class="photo" id="photo" hidden>
-      <div class="photo-row">
-        <label class="btn btn--ghost" for="photo-input" data-i18n="photo-label">Take or upload a photo of your work</label>
-        <input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp,image/gif" capture="environment">
-        <button type="button" class="btn btn--quiet" id="btn-read" data-i18n="btn-read" disabled>Read my work</button>
-        <button type="button" class="btn btn--quiet" id="btn-read-stop" data-i18n="btn-stop" hidden>Stop</button>
-        <button type="button" class="btn btn--quiet" id="btn-undo" data-i18n="btn-undo" hidden>Undo</button>
-      </div>
-      <img class="photo-thumb" id="photo-thumb" alt="Your photo" data-i18n-alt="photo-alt" hidden>
-      <p class="photo-status" id="photo-status" role="status" data-i18n="photo-privacy">Use practice work only. Leave names and personal details out of the photo.</p>
     </div>
     <div class="ss-sure" id="ss-sure" hidden></div>
     <div class="check-row">
@@ -15351,7 +15384,7 @@ StepCheckBoot.add("strings.js", (function () {
     'custom-placeholder': 'Like: Solve 3x − 7 = 11', 'custom-use': 'Use this problem',
     'custom-note': 'Start with Solve, Simplify, or Factor. One variable, like x, or a system like: Solve the system: y = 2x + 1 and x + y = 7.',
     'story-verb': 'Story', 'type-own': 'Type your own problem above.',
-    'sample-a': 'Sample work.', 'sample-b': ' It has a mistake on purpose so you can see how the checker works. Press Clear to start your own.',
+    'sample-a': 'Sample work.', 'sample-b': ' It has a mistake on purpose so you can see how the checker works. Press Clear under More to start your own.',
     'verb-solve': 'Solve', 'verb-simplify': 'Simplify', 'verb-factor': 'Factor', 'verb-expand': 'Expand', 'verb-multiply': 'Multiply', 'verb-combine': 'Combine like terms', 'verb-combine-in': 'Combine like terms in',
     'verb-subtract': 'Subtract', 'subtract-from': ' from ',
     'method-complete-square': 'by completing the square', 'system-label': 'the system:', 'system-and': ' and ',
@@ -15584,7 +15617,7 @@ StepCheckBoot.add("strings.js", (function () {
     'vz-cards-dropped': 'No card picked.',
     'vz-cards-swapped': 'Swapped. Keep going until the cards are in order.',
     'lab-open': 'Explore with pictures',
-    'lab-offer': 'Not sure how to start? Try the pictures.',
+    'lab-offer': 'Not sure how to start? Try the pictures under More.',
     'lab-panel': 'Explore with pictures',
     'lab-close': 'Back to typing',
     'lab-chips': 'Terms of line {n}',
@@ -15872,6 +15905,8 @@ StepCheckBoot.add("strings.js", (function () {
     'copy-badge': 'Copied from the line above. Change the part you’re working on.',
     'keys-more': 'More keys',
     'keys-fewer': 'Fewer keys',
+    'keys-show': 'Math keys',
+    'sheet-more': 'More',
     'ex-story-saving': 'Ana has ${a}. She saves ${b} every week, for w weeks, until she has ${c}.',
     'why-distribute': 'The {a} multiplies both terms inside: {a} times x and {a} times {b}, which is {ab}.',
     'why-combine': '{a}x and {b}x are the same kind of term, so they add to {s}x.',
@@ -16752,7 +16787,7 @@ StepCheckBoot.add("strings.js", (function () {
     'custom-placeholder': 'Como: Resuelve 3x − 7 = 11', 'custom-use': 'Usar este problema',
     'custom-note': 'Empieza con Resuelve, Simplifica o Factoriza. Una variable, como x, o un sistema como: Resuelve el sistema: y = 2x + 1, x + y = 7.',
     'story-verb': 'Historia', 'type-own': 'Escribe tu propio problema arriba.',
-    'sample-a': 'Trabajo de muestra.', 'sample-b': ' Tiene un error a propósito para que veas cómo funciona el revisor. Presiona Borrar para empezar el tuyo.',
+    'sample-a': 'Trabajo de muestra.', 'sample-b': ' Tiene un error a propósito para que veas cómo funciona el revisor. Presiona Borrar en Más para empezar el tuyo.',
     'verb-solve': 'Resuelve', 'verb-simplify': 'Simplifica', 'verb-factor': 'Factoriza', 'verb-expand': 'Desarrolla', 'verb-multiply': 'Multiplica', 'verb-combine': 'Combina los términos semejantes', 'verb-combine-in': 'Combina los términos semejantes en',
     'verb-subtract': 'Resta', 'subtract-from': ' de ',
     'method-complete-square': 'completando el cuadrado', 'system-label': 'el sistema:', 'system-and': ', ',
@@ -16985,7 +17020,7 @@ StepCheckBoot.add("strings.js", (function () {
     'vz-cards-dropped': 'Ninguna tarjeta elegida.',
     'vz-cards-swapped': 'Cambiadas. Sigue hasta que las tarjetas estén en orden.',
     'lab-open': 'Explorar con dibujos',
-    'lab-offer': '¿No sabes cómo empezar? Intenta con los dibujos.',
+    'lab-offer': '¿No sabes cómo empezar? Intenta con los dibujos en Más.',
     'lab-panel': 'Explorar con dibujos',
     'lab-close': 'Volver a escribir',
     'lab-chips': 'Términos de la línea {n}',
@@ -17273,6 +17308,8 @@ StepCheckBoot.add("strings.js", (function () {
     'copy-badge': 'Copiada de la línea de arriba. Cambia la parte en la que estás trabajando.',
     'keys-more': 'Más teclas',
     'keys-fewer': 'Menos teclas',
+    'keys-show': 'Teclas de matemáticas',
+    'sheet-more': 'Más',
     'ex-story-saving': 'Ana tiene ${a}. Ahorra ${b} cada semana, durante w semanas, hasta tener ${c}.',
     'why-distribute': 'El {a} multiplica los dos términos de adentro: {a} por x y {a} por {b}, que da {ab}.',
     'why-combine': '{a}x y {b}x son el mismo tipo de término, así que suman {s}x.',
@@ -34925,6 +34962,9 @@ StepCheckBoot.add("app.js", (function () {
   function renderFeedback() {
     var body = $('feedback-body'), active = document.activeElement, fk = active && body.contains(active) ? active.getAttribute('data-fk') : null;
     renderFeedbackBox(body);
+    var warmUp = !!body.querySelector('.warm'), from = document.activeElement;
+    $('work').classList.toggle('is-warm', warmUp);
+    if (warmUp && from && from.closest && from.closest('.check-row')) focusEl(body.querySelector('#warm-input') || body.querySelector('.warm button'));
     dataPlotRender();
     renderNextPanel(body);
     renderExamplePanel(body);
@@ -35979,7 +36019,7 @@ StepCheckBoot.add("app.js", (function () {
 
   function exploreFocus(target) { var el = exploreFocusEl(target); if (el) el.focus(); }
   function exploreFocusEl(target) {
-    if (target === 'entry') { var b = $('btn-explore'); return b && !b.hidden ? b : $('btn-check'); }
+    if (target === 'entry') { var b = $('btn-explore'), more = $('sheet-more'); return b && !b.hidden && (!more || more.open) ? b : $('btn-check'); }
     var box = $('explore-content');
     if (!box || $('explore').hidden) return null;
     var el = null;
@@ -36458,6 +36498,12 @@ StepCheckBoot.add("app.js", (function () {
   function raApply() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-speak]'), raFill);
     var none = $('speak-none'), area = $('speak-area'), slot = $('speak-problem'), show = !!SPK && RA.decided && !RA.can;
+    if (show) {
+      var pk = problemText() || '';
+      if (pk && RA.noneAt == null) RA.noneAt = pk;
+      else if (pk && RA.noneAt !== pk) RA.noneGone = true;
+      show = !RA.noneGone;
+    }
     if (none) { none.hidden = !show; none.textContent = show ? t('speak-no-voice') : ''; }
     if (area) area.hidden = !SPK || (RA.decided && !show && !(slot && !slot.hidden));
   }
@@ -39418,7 +39464,22 @@ StepCheckBoot.add("app.js", (function () {
     topUpdate();
     ssRenderSure(v);
     pfSync();
+    ssSkipSlot(on ? v : null);
     if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
+  }
+  function ssSkipInMore(v) {
+    return !!v && v.phase === 'running' && v.canNext && v.next === 'leave' && (v.step === 'practice' || v.step === 'mixed') && ssOnSheet();
+  }
+  function ssSkipSlot(v) {
+    var slot = $('sheet-more-skip');
+    if (!slot) return;
+    var had = document.activeElement && slot.contains(document.activeElement);
+    clear(slot);
+    slot.hidden = !ssSkipInMore(v);
+    if (slot.hidden) return;
+    var b = ssBtn('ss-next', 'btn--quiet', t('ss-leave'), ssNext);
+    slot.appendChild(b);
+    if (had) b.focus({ preventScroll: true });
   }
   function ssBtn(id, cls, words, fn, icon) {
     return h('button', { type: 'button', class: 'btn ss-btn ' + cls, id: id, onclick: fn }, icon ? iconAs(icon, 'ss-btn__icon') : null, h('span', { text: words }));
@@ -39494,7 +39555,7 @@ StepCheckBoot.add("app.js", (function () {
       head.appendChild(h('p', { class: 'field-note ss-note', id: 'ss-exit-nohelp', text: t('ss-exit-nohelp') }));
     }
     var acts = h('div', { class: 'ss-acts' });
-    if (v.canNext && isProblem) acts.appendChild(ssBtn('ss-next', v.next === 'leave' ? 'btn--quiet' : 'btn--primary', t(v.next === 'leave' ? 'ss-leave' : 'ss-next'), ssNext, v.next === 'leave' ? null : 'next'));
+    if (v.canNext && isProblem && !ssSkipInMore(v)) acts.appendChild(ssBtn('ss-next', v.next === 'leave' ? 'btn--quiet' : 'btn--primary', t(v.next === 'leave' ? 'ss-leave' : 'ss-next'), ssNext, v.next === 'leave' ? null : 'next'));
     if (v.canStop) acts.appendChild(ssBtn('ss-stop', 'btn--quiet', t('ss-stop'), ssStop, 'pause'));
     head.appendChild(acts);
     var O = ssPaceOffer();
@@ -41816,6 +41877,12 @@ StepCheckBoot.add("app.js", (function () {
     });
     $('btn-check').addEventListener('click', function () { runCheck(); });
     $('btn-next').addEventListener('click', nextPress);
+    $('keys-show').addEventListener('mousedown', function (e) { e.preventDefault(); });
+    $('keys-show').addEventListener('click', function () {
+      state.keysShown = !state.keysShown;
+      $('keys-show').setAttribute('aria-expanded', state.keysShown ? 'true' : 'false');
+      $('keys-show').parentNode.classList.toggle('keys-shown', state.keysShown);
+    });
     $('btn-example').addEventListener('click', examplePress);
     $('btn-add').addEventListener('click', function () { addCopiedLine(state.lines.length - 1); });
     $('btn-sample').addEventListener('click', function () {

@@ -261,6 +261,18 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 /* ---------------------------------------------------------------- the sheet */
 .sheet-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
 .sheet-actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+/* "More" (the December 2026 review, 4.7): the sheet's less used tools behind one native disclosure. Closed: only its
+   summary, at the end of the heading's row. Open: the list takes the whole row under the heading. The triangle is only for
+   the eye (the second value gives it no words); the browser itself says whether the list is open. */
+.sheet-more { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); }
+.sheet-more[open] { flex-basis: 100%; }
+.sheet-more__sum { list-style: none; }
+.sheet-more__sum::-webkit-details-marker { display: none; }
+.sheet-more__sum::after { content: '\25B8'; content: '\25B8' / ''; font-size: .85em; }
+.sheet-more[open] > .sheet-more__sum::after { content: '\25BE'; content: '\25BE' / ''; }
+.sheet-more__sum:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sheet-more__list { align-self: stretch; display: flex; flex-direction: column; gap: var(--space-2); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-2) var(--space-3); background: var(--desk); }
+@media (forced-colors: active) { .sheet-more__list { border-color: CanvasText; } }
 .boss-banner { border: 2px solid var(--pen); background: var(--pen-soft); color: var(--ink); border-radius: var(--radius); padding: var(--space-2) var(--space-3); margin: 0 0 var(--space-2); }
 .boss-banner__title { font-weight: 600; margin: 0; }
 .boss-banner .field-note { margin: 0.25rem 0 0; }
@@ -378,11 +390,23 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .next-offer { font-size: var(--step--1); color: var(--ink-2); background: var(--pen-soft); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); }
 .row.is-copy .line-input { color: var(--ink-3); }
 .keys-toggle { display: none; }
+/* "Math keys" (the December 2026 review, 4.7): on a laptop (wider than a phone, with a mouse) the sheet's keys start
+   closed behind this button; on a touch screen or at phone width it is not there and the keys show as before */
+.sheet-tools > .keys-show { display: none; }   /* over .btn, which comes later */
+.keys-show::after { content: '\25B8'; content: '\25B8' / ''; font-size: .85em; }
+.keys-show[aria-expanded="true"]::after { content: '\25BE'; content: '\25BE' / ''; }
+@media (min-width: 40.01rem) and (hover: hover) and (pointer: fine) {
+  .sheet-tools > .keys-show { display: inline-flex; align-self: flex-start; }
+  .sheet-tools:not(.keys-shown) > #keys { display: none; }
+}
 @media (max-width: 40rem) {
   .keys:not(.is-open) .key--more { display: none; }
   .keys-toggle { display: inline-flex; align-items: center; font-size: .9rem; }
 }
 .sheet.is-stale .mark { opacity: .35; }
+/* while the warm-up card is up (src/app.js, renderFeedback: #work.is-warm) Check, "What's next?" and "See an example" are
+   away: the card has its own Check (the December 2026 review, 4.7) */
+#work.is-warm .check-row { display: none; }
 
 .sheet-tools { display: flex; flex-direction: column; gap: var(--space-3); }
 .keys { display: flex; flex-wrap: wrap; gap: var(--space-2); }
@@ -1438,9 +1462,12 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 /* the progress line: one soft pill per step, its mark an icon (done: a check, now: a filled ring, coming up: an empty
    ring) and its words; the step she is on has a pen edge and bold words (never color alone) */
 .ss-line { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: var(--step--1); }
-.ss-line__step { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--ink-2); border: 1px solid var(--rule); border-radius: var(--radius-pill); background: var(--sheet); padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2); }
-.ss-line__step.is-now { color: var(--ink); font-weight: 700; background: var(--pen-soft); border: 2px solid var(--pen); }
-.ss-line__step.is-done { background: var(--ok-soft); border-color: var(--ok-soft); }
+/* the steps read as a line of text, not as buttons (the December 2026 review, 4.7): the mark and the words, the step now
+   in bold and underlined, a thin arrow between the steps (for the eye only) */
+.ss-line__step { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--ink-2); }
+.ss-line__step + .ss-line__step::before { content: '\203A'; content: '\203A' / ''; color: var(--ink-3); margin-right: var(--space-1); }
+.ss-line__step.is-now { color: var(--ink); font-weight: 700; }
+.ss-line__step.is-now .ss-line__name { text-decoration: underline; text-decoration-color: var(--pen); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .ss-line__mark { display: inline-grid; flex: none; color: var(--ink-3); }
 .ss-line__mark svg { width: 1rem; height: 1rem; }
 .ss-line__step.is-now .ss-line__mark { color: var(--pen); }
@@ -1479,8 +1506,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   .ss-btn, .ss-go { border: 1px solid ButtonText; }
   .ss-sure__btn.is-picked { border: 3px solid Highlight; }
   .ss-line__step.is-done .ss-line__mark, .ss-sure__verdict[data-ok="true"] > span:first-child, .ss-sure__verdict[data-ok="true"] .ss-sure__icon { color: CanvasText; }
-  .ss-line__step { border: 1px solid CanvasText; }
-  .ss-line__step.is-now { border: 2px solid Highlight; }
+  .ss-line__step.is-now .ss-line__name { text-decoration-color: Highlight; }
   .ss-sure { border-left-color: Highlight; }
   .look-done .art [class^="art-"] { fill: none; stroke: CanvasText; }
 }

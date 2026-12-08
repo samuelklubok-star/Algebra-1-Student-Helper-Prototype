@@ -7,5 +7,4 @@
     - listitem: Done (coming up)
   - 'heading "Practice: Problem 1 of 5" [level=2]'
   - paragraph: Line 1 is done for you. Finish the problem, then press Check my work.
-  - button "Skip this one"
   - button "Stop for now"
