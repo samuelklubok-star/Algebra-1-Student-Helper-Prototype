@@ -759,7 +759,10 @@
     // "See what you found" (found(), below): a line at the median the student found, drawn only after the work is finished
     if (typeof vis.mark === 'number' && isFinite(vis.mark) && vis.mark >= lo && vis.mark <= hi) {
       shapes.push(line(X(vis.mark), PAD, X(vis.mark), axisY, 'vz-found-mark'));
-      shapes.push(text(X(vis.mark) + (X(vis.mark) > W / 2 ? -4 : 4), PAD + 4, fmt(vis.mark), 'vz-point__label', { key: 'vz-found-median-lab', anchor: X(vis.mark) > W / 2 ? 'end' : 'start' }));
+      // .vz-point__label is centred by the stylesheet (text-anchor: middle wins over the attribute), so the label's
+      // centre is put half its width (about 7 px a character, the word included) beside the mark, never on it
+      var mHalf = ('mediana'.length + 1 + fmt(vis.mark).length) * 7 / 2 + 4, mLeft = X(vis.mark) > W / 2;
+      shapes.push(text(X(vis.mark) + (mLeft ? -mHalf : mHalf), PAD + 4, fmt(vis.mark), 'vz-point__label', { key: 'vz-found-median-lab' }));
     }
     var list = vals.map(fmt).join(', ');
     return { ok: true, model: 'dataPlot', width: W, height: H, shapes: shapes, text: [{ key: 'vz-dots', params: { n: vals.length } }, { key: 'vz-dots-values', params: { items: list } }, { key: 'vz-dot-each' }], labels: ticks.map(fmt), values: vals.slice() };
@@ -922,9 +925,29 @@
       if (b !== 0) { x1 = xr[0] - 1; x2 = xr[1] + 1; y1 = (c - a * x1) / b; y2 = (c - a * x2) / b; } else { x1 = x2 = c / a; y1 = yr[0] - 1; y2 = yr[1] + 1; }
       shapes.push({ type: 'clipLine', x1: g.X(x1), y1: g.Y(y1), x2: g.X(x2), y2: g.Y(y2), box: box, cls: i ? 'vz-line vz-line--b' : 'vz-line' });
     });
-    var ptLabel = '(' + fmt(pt[0]) + ', ' + fmt(pt[1]) + ')', right = g.X(pt[0]) > gx + side / 2;
-    shapes.push(circle(g.X(pt[0]), g.Y(pt[1]), 5, 'vz-point', { value: ptLabel }));
-    shapes.push(text(g.X(pt[0]) + (right ? -8 : 8), g.Y(pt[1]) - 12, ptLabel, 'vz-point__label', { anchor: right ? 'end' : 'start' }));
+    var ptLabel = '(' + fmt(pt[0]) + ', ' + fmt(pt[1]) + ')', px = g.X(pt[0]), py = g.Y(pt[1]);
+    // the label goes where its box (about 7 px a character, 14 px tall) is farthest from both lines, so no line runs
+    // through it: around the point (corners first, then above, below, left, right), inside the grid
+    var lw = ptLabel.length * 7, lh = 14, best = null;
+    var dirs = P.rows.map(function (rw) { var dx = g.X(pt[0] + rw[1]) - px, dy = g.Y(pt[1] - rw[0]) - py, n = Math.sqrt(dx * dx + dy * dy) || 1; return [dx / n, dy / n]; });
+    var clear = function (x0, y0) {   // the smallest distance from the box's corners to a line, 0 when a line crosses it
+      return Math.min.apply(null, dirs.map(function (d) {
+        var s = [[x0, y0], [x0 + lw, y0], [x0, y0 + lh], [x0 + lw, y0 + lh]].map(function (q) { return (q[0] - px) * d[1] - (q[1] - py) * d[0]; });
+        return Math.min.apply(null, s) < 0 && Math.max.apply(null, s) > 0 ? 0 : Math.min.apply(null, s.map(Math.abs));
+      }));
+    };
+    // a few px clear is enough: then the nearest place wins (each step outward costs a little)
+    [[1, -1], [-1, -1], [1, 1], [-1, 1], [0, -1], [0, 1], [1, 0], [-1, 0]].forEach(function (c) {
+      for (var k = 0; k <= 32; k += 8) {
+        var x0 = (c[0] > 0 ? px + 8 : c[0] < 0 ? px - 8 - lw : px - lw / 2) + c[0] * k, y0 = (c[1] < 0 ? py - 8 - lh : c[1] > 0 ? py + 8 : py - lh / 2) + c[1] * k;
+        var inside = x0 >= gx + 2 && x0 + lw <= gx + side - 2 && y0 >= gy + 2 && y0 + lh <= gy + side - 2;
+        var score = Math.min(clear(x0, y0), 6) + (inside ? 1000 : 0) - k * 0.01;
+        if (!best || score > best.score + 1e-9) best = { x0: x0, y0: y0, score: score };
+      }
+    });
+    shapes.push(circle(px, py, 5, 'vz-point', { value: ptLabel }));
+    // .vz-point__label is centred both ways by the stylesheet (text-anchor: middle, dominant-baseline: central)
+    shapes.push(text(best.x0 + lw / 2, best.y0 + lh / 2, ptLabel, 'vz-point__label'));
     shapes.push(text(gx + side - 4, g.Y(0) - 8, P.variables[0], 'vz-axis__name', { anchor: 'end' }));
     shapes.push(text(g.X(0) - 10, gy + 10, P.variables[1], 'vz-axis__name'));
     return { ok: true, model: 'found', width: W, height: gy + side + PAD, shapes: shapes,
@@ -967,7 +990,9 @@
     xs.forEach(function (x, k) {
       shapes.push(circle(g.X(x), g.Y(0), 5, 'vz-point', { value: fmt(x) }));
       // the labels go under the axis where the curve opens up, over it where it opens down
-      shapes.push(text(g.X(x) + (xs.length === 2 ? (k ? 6 : -6) : 0), g.Y(0) + (Q.a > 0 ? 16 : -14), fmt(x), 'vz-point__label', { anchor: xs.length === 2 ? (k ? 'start' : 'end') : null }));
+      // centred by the stylesheet: two roots' labels are moved half their width away from each other
+      var rHalf = xs.length === 2 ? fmt(x).length * 7 / 2 + 2 : 0;
+      shapes.push(text(g.X(x) + (k ? rHalf : -rHalf), g.Y(0) + (Q.a > 0 ? 16 : -14), fmt(x), 'vz-point__label'));
       labels.push(fmt(x));
     });
     shapes.push(text(gx + gw - 4, g.Y(0) + (Q.a > 0 ? -8 : 10), P.variable, 'vz-axis__name', { anchor: 'end' }));

@@ -19676,6 +19676,9 @@ let browser;
   // ------------------------------------------------ the December 2026 review, proposal 2.5: pictures for the later units
   await feel25Checks(browser);
 
+  // ------------------------------------------------ the feel review, proposal 3.2: "See what you found"
+  await feelFoundChecks(browser);
+
   // ------------------------------------------------ screen readers: the ARIA snapshots of 8 key flows (test/aria/)
   await ariaChecks(browser);
 

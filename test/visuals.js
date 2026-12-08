@@ -1018,6 +1018,17 @@ const foundBy = {};
     const ans = r.problem;
     if (sc.found === 'balance') ok(sc.tilt === 0 && sc.labels.some((l) => Math.abs(Number(l.replace('−', '-')) - ans.set.values[0]) < 1e-9), `found ${p.id}: the level scale holds the answer ${ans.set.values[0]}`);
     if (sc.found === 'cross') ok(sc.point === '(' + ans.sys.point.map((v) => String(Math.round(v * 100) / 100).replace('-', '−')).join(', ') + ')', `found ${p.id}: the lines cross at the point found ${sc.point}`);
+    if (sc.found === 'cross') {
+      // the point's label (about 7 px a character, 14 px tall, centred both ways by the stylesheet) sits clear of both
+      // lines: no line runs through it
+      const lab = sc.shapes.find((s) => s.type === 'text' && s.text === sc.point), w = sc.point.length * 7;
+      const box = lab ? [[lab.x - w / 2, lab.y - 7], [lab.x + w / 2, lab.y - 7], [lab.x - w / 2, lab.y + 7], [lab.x + w / 2, lab.y + 7]] : [];
+      const gap = Math.min(...sc.shapes.filter((s) => s.type === 'clipLine').map((l) => {
+        const dx = l.x2 - l.x1, dy = l.y2 - l.y1, s = box.map((q) => (dy * (q[0] - l.x1) - dx * (q[1] - l.y1)) / Math.hypot(dx, dy));
+        return Math.min(...s) < 0 && Math.max(...s) > 0 ? 0 : Math.min(...s.map(Math.abs));
+      }));
+      ok(lab && !lab.anchor && gap >= 4, `found ${p.id}: the label ${sc.point} sits clear of both lines (${gap.toFixed(1)} px)`);
+    }
     if (sc.found === 'roots') ok(sc.roots.length === ans.set.values.length && sc.roots.every((l) => ans.set.values.some((v) => Math.abs(Number(l.replace('−', '-')) - v) < 1e-9)), `found ${p.id}: a dot at each solution (${sc.roots})`);
     if (sc.found === 'median') ok(sc.labels.includes(String(Math.round(ans.data.stats.median * 100) / 100).replace('-', '−')), `found ${p.id}: the mark at the median ${ans.data.stats.median}`);
   });
