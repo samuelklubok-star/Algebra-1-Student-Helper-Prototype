@@ -1400,7 +1400,10 @@
       if (p.x < box.xmin || p.x > box.xmax || p.y < box.ymin || p.y > box.ymax) return;
       var cx = X(p.x), cy = Y(p.y), r = 7;
       out.push(poly([[cx, cy - r], [cx + r, cy], [cx, cy + r], [cx - r, cy]], 'gd-typed'));
-      if (!(marks || []).some(function (m) { return samePt(m, p); })) out.push(text(cx + 9, cy + 12, typedLabel(p, box.dim), 'gd-typed-label', { anchor: 'start' }));
+      // the label to the right, or to the left near the right edge (as a placed dot's), so it is never cut off
+      var tx = cx + 9, anchor = 'start';
+      if (tx > X(box.xmax) - 60) { tx = cx - 9; anchor = 'end'; }
+      if (!(marks || []).some(function (m) { return samePt(m, p); })) out.push(text(tx, cy + 12, typedLabel(p, box.dim), 'gd-typed-label', { anchor: anchor }));
     });
     return out;
   }

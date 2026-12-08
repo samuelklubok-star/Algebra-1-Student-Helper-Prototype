@@ -549,6 +549,9 @@ const grid = { problems: 0, frames: 0, scripted: 0, finished: 0, finishedEs: 0, 
     ok(both.shapes.filter((x) => x.cls === 'gd-typed-label').length === 2, 'a typed point under a placed dot is not labeled twice');
     const off = V.gridScene(Fp, V.gridView(), { width: 320, typed: { line: 1, pts: [{ x: 40, y: 1 }], off: 1 } });
     ok(!off.shapes.some((x) => x.cls === 'gd-typed') && off.text.some((x) => x.key === 'gd-typed-off'), 'a point off the window is not drawn and the words say so');
+    const edge = V.gridScene(Fp, V.gridView(), { width: 320, typed: { line: 1, pts: [{ x: Fp.xmax, y: 1 }], off: 0 } });
+    const edgeLab = edge.shapes.find((x) => x.cls === 'gd-typed-label');
+    ok(edgeLab && edgeLab.anchor === 'end' && edgeLab.x < edge.plot.x0 + edge.plot.w, 'a typed point at the right edge has its label to the left, inside the picture: ' + JSON.stringify(edgeLab));
     const nl = V.gridScene(Fm, V.gridView(), { width: 320, typed: { line: 1, pts: [{ x: -2, y: 0 }, { x: 3, y: 0 }], off: 0 } });
     ok(nl.shapes.filter((x) => x.cls === 'gd-typed').length === 2 && nl.text.some((x) => x.key === 'gd-typed-nums' && x.params.list === '−2, 3'), 'a number line draws the typed numbers as diamonds, in words too');
     const asw = V.gridTyped(Fp, '(7/2, -1/2)'), aswSc = V.gridScene(Fp, V.gridView(), { width: 320, typed: { line: 1, pts: asw.pts, off: 0 } });

@@ -8678,13 +8678,19 @@
   function gdDrawBoard() {
     var G = state.grid;
     if (!GD || !G || !G.F) return;
-    var w = gdWidth(), sc = null, typed = gdTyped(G);
-    try { sc = V.gridScene(G.F, G.view, { width: w, typed: typed }); if (!gdSafe(sc, G.P)) sc = V.gridScene(G.F, G.view, { width: w, plain: true, typed: typed }); } catch (e) { sc = null; }
+    var w = gdWidth(), sc = null, typed = gdTyped(G), sig = gdTypedSig(typed), plain;
+    // whether the window's words are said with numbers is decided on the grid without the typed points, so what the
+    // student types (the answer or not) can never change those words: the leak guard reads the typed points taken out
+    try {
+      plain = !gdSafe(V.gridScene(G.F, G.view, { width: w }), G.P);
+      sc = V.gridScene(G.F, G.view, { width: w, plain: plain, typed: typed });
+      if (typed && !gdSafe(sc, G.P)) { typed = null; sc = V.gridScene(G.F, G.view, { width: w, plain: plain }); }
+    } catch (e) { sc = null; }
     GD.scene = sc && sc.ok ? sc : null;
     clear(GD.board);
     var svg = GD.scene ? V.draw(GD.scene, document, t) : null;
     if (svg) GD.board.appendChild(svg);
-    GD.typedSig = gdTypedSig(typed);
+    GD.typedSig = sig;
     if (GD.typedNote) {
       var shows = !!(typed && GD.scene);
       GD.typedNote.hidden = !shows;
