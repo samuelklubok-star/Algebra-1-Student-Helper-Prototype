@@ -15357,6 +15357,11 @@ StepCheckBoot.add("strings.js", (function () {
     'sr-ok': 'This step checks out', 'sr-side': 'Side calculation, not counted as a step', 'sr-wrong': 'This step needs another look',
     'sr-unreadable': 'This line could not be read', 'sr-unchecked': 'Not checked yet',
     'placeholder-first': 'Your first step, like 5x + 2 = 17', 'placeholder-word': 'Your equation for the story, using {v}', 'placeholder-next': 'Next step',
+    'placeholder-point': 'Your first line, like (x, y)', 'placeholder-number-line': 'A number on the number line',
+    'placeholder-boundary': 'Your first line, like y = mx + b', 'placeholder-choose': 'The letter of the graph you pick',
+    'placeholder-read': 'What the graph or table shows', 'placeholder-data': 'Your first step with the values',
+    'placeholder-data-word': 'Your answer, in a word or two', 'placeholder-shift': 'Which way it moves, and how far',
+    'placeholder-func': 'Your first step, like {f} = …',
     'aria-step': 'Step {n}', 'del-title': 'Delete this line', 'aria-del': 'Delete step {n}',
     'note-wrong': 'check this step', 'note-unreadable': 'I can’t read this line.', 'note-side-one': 'side work: one side only', 'note-side-line': 'the equation of one line',
     'note-side': 'side calculation', 'note-unclear': 'Hard to read in the photo. Check this line.',
@@ -15369,6 +15374,25 @@ StepCheckBoot.add("strings.js", (function () {
     'catch-nudge-sign-slip': 'In {n}, look at {part}. Work out the sign of that part again from {p}, one term at a time.',
     'catch-nudge-arithmetic': 'In {n}, look at {part}. Work that part out again from {p} on the side of your paper.',
     'catch-nudge-other': 'In {n}, look at {part}. Redo just that part from {p}: what should it be?',
+    'kh-graph-sign-slip-q': 'Which point in {n} landed on the other side of zero? Check the sign of each number.',
+    'kh-graph-sign-slip-n': 'In {n}, check each sign against the problem, one number at a time. A negative number sits on the other side of zero.',
+    'kh-graph-arithmetic-q': 'Check each number in {n} against the problem. Where does each number come from?',
+    'kh-graph-arithmetic-n': 'In {n}, work out each number again on the side of your paper, one at a time.',
+    'kh-graph-other-q': 'Read the problem again. Which point or mark in {n} does not match what it asks?',
+    'kh-graph-other-n': 'Check {n} one piece at a time: each point, each sign and each word. Which piece does not match the problem?',
+    'kh-data-sign-slip-q': 'Compare the numbers in {n} with the list. Did a sign change on the way?',
+    'kh-data-sign-slip-n': 'In {n}, check each value against the list in the problem, one at a time.',
+    'kh-data-arithmetic-q': 'Check the arithmetic in {n}. Did you use every value in the list, each one once?',
+    'kh-data-arithmetic-n': 'In {n}, count the values in the list again. Then redo the math on the side of your paper.',
+    'kh-data-other-q': 'Read the question again: which number does it ask for? How does {n} find that number?',
+    'kh-data-other-n': 'Work that number out again on your paper, one step at a time. Which part of {n} comes out different?',
+    'kh-shift-sign-slip-q': 'Which way does the change in the problem move the graph? Check the direction in {n}.',
+    'kh-shift-sign-slip-n': 'In {n}, try one input in both functions. Which way did the point move, and how far?',
+    'kh-shift-arithmetic-q': 'How far does the change in the problem move the graph? Check the number in {n}.',
+    'kh-shift-arithmetic-n': 'In {n}, try one input in both functions. How far did the point move?',
+    'kh-shift-other-q': 'Compare {n} with the problem. Which way does the change move the graph, and how far?',
+    'kh-shift-other-n': 'In {n}, try one input in both functions. Which way did the point move, and how far?',
+    'kh-part': 'In {n}, look at {part}. Check that part against the problem again.',
     'ex-word': 'Read the story one sentence at a time and write what each number means, like “$25 at the start” or “$8 each week”. Then build {n} again from those parts.',
     'ex-notes': 'Look in your notes for a worked example of this kind of step, or ask your teacher to show you one. Then try {n} again.',
     'hint-1': 'Hint 1', 'hint-2': 'Hint 2', 'hint-3': 'Hint 3', 'hint-4': 'Hint 4', 'hint-5': 'Solution',
@@ -16735,6 +16759,11 @@ StepCheckBoot.add("strings.js", (function () {
     'sr-ok': 'Este paso está bien', 'sr-side': 'Cálculo aparte, no cuenta como paso', 'sr-wrong': 'Este paso necesita otra mirada',
     'sr-unreadable': 'No se pudo leer esta línea', 'sr-unchecked': 'Todavía sin revisar',
     'placeholder-first': 'Tu primer paso, como 5x + 2 = 17', 'placeholder-word': 'Tu ecuación para la historia, con {v}', 'placeholder-next': 'Siguiente paso',
+    'placeholder-point': 'Tu primera línea, como (x, y)', 'placeholder-number-line': 'Un número de la recta numérica',
+    'placeholder-boundary': 'Primera línea, como y = mx + b', 'placeholder-choose': 'La letra de la gráfica elegida',
+    'placeholder-read': 'Lo que muestra la gráfica o tabla', 'placeholder-data': 'Tu primer paso con los valores',
+    'placeholder-data-word': 'Tu respuesta en pocas palabras', 'placeholder-shift': 'Hacia dónde y cuánto se mueve',
+    'placeholder-func': 'Tu primer paso, como {f} = …',
     'aria-step': 'Paso {n}', 'del-title': 'Borrar esta línea', 'aria-del': 'Borrar el paso {n}',
     'note-wrong': 'revisa este paso', 'note-unreadable': 'No puedo leer esta línea.', 'note-side-one': 'trabajo aparte: un solo lado', 'note-side-line': 'la ecuación de una recta',
     'note-side': 'cálculo aparte', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
@@ -16747,6 +16776,25 @@ StepCheckBoot.add("strings.js", (function () {
     'catch-nudge-sign-slip': 'En {n}, mira {part}. Vuelve a sacar el signo de esa parte desde {p}, un término a la vez.',
     'catch-nudge-arithmetic': 'En {n}, mira {part}. Vuelve a calcular esa parte desde {p} al lado de tu hoja.',
     'catch-nudge-other': 'En {n}, mira {part}. Rehaz solo esa parte desde {p}: ¿qué debería ser?',
+    'kh-graph-sign-slip-q': '¿Qué punto de {n} quedó al otro lado del cero? Revisa el signo de cada número.',
+    'kh-graph-sign-slip-n': 'En {n}, compara cada signo con el problema, un número a la vez. Un número negativo queda al otro lado del cero.',
+    'kh-graph-arithmetic-q': 'Compara cada número de {n} con el problema. ¿De dónde sale cada número?',
+    'kh-graph-arithmetic-n': 'En {n}, calcula cada número otra vez al lado de tu hoja, uno a la vez.',
+    'kh-graph-other-q': 'Lee el problema otra vez. ¿Qué punto o marca de {n} no coincide con lo que pide?',
+    'kh-graph-other-n': 'Revisa {n} pieza por pieza: cada punto, cada signo y cada palabra. ¿Qué pieza no coincide con el problema?',
+    'kh-data-sign-slip-q': 'Compara los números de {n} con la lista. ¿Cambió algún signo en el camino?',
+    'kh-data-sign-slip-n': 'En {n}, compara cada valor con la lista del problema, uno a la vez.',
+    'kh-data-arithmetic-q': 'Revisa las cuentas de {n}. ¿Usaste cada valor de la lista una sola vez?',
+    'kh-data-arithmetic-n': 'En {n}, cuenta otra vez los valores de la lista. Luego rehaz la cuenta al lado de tu hoja.',
+    'kh-data-other-q': 'Lee la pregunta otra vez: ¿qué número pide? ¿Cómo encuentra {n} ese número?',
+    'kh-data-other-n': 'Calcula ese número otra vez en tu hoja, paso a paso. ¿Qué parte de {n} sale diferente?',
+    'kh-shift-sign-slip-q': '¿Hacia dónde mueve la gráfica el cambio del problema? Revisa la dirección en {n}.',
+    'kh-shift-sign-slip-n': 'En {n}, usa la misma entrada en las dos funciones. ¿Hacia dónde se movió el punto y cuánto?',
+    'kh-shift-arithmetic-q': '¿Cuánto mueve la gráfica el cambio del problema? Revisa el número en {n}.',
+    'kh-shift-arithmetic-n': 'En {n}, usa la misma entrada en las dos funciones. ¿Cuánto se movió el punto?',
+    'kh-shift-other-q': 'Compara {n} con el problema. ¿Hacia dónde mueve la gráfica el cambio, y cuánto?',
+    'kh-shift-other-n': 'En {n}, usa la misma entrada en las dos funciones. ¿Hacia dónde se movió el punto y cuánto?',
+    'kh-part': 'En {n}, mira {part}. Compara esa parte con el problema otra vez.',
     'ex-word': 'Lee la historia una oración a la vez y escribe qué significa cada número, como “$25 al principio” o “$8 cada semana”. Luego arma {n} otra vez con esas partes.',
     'ex-notes': 'Busca en tus apuntes un ejemplo resuelto de este tipo de paso, o pide a tu maestro que te muestre uno. Luego intenta {n} otra vez.',
     'hint-1': 'Pista 1', 'hint-2': 'Pista 2', 'hint-3': 'Pista 3', 'hint-4': 'Pista 4', 'hint-5': 'Solución',
@@ -21629,6 +21677,45 @@ StepCheckBoot.add("steps.js", (function () {
     return out;
   }
 
+  function mathRuns(s) {
+    var runs = [], at = -1, i = 0, c, j;
+    function close(end) { if (at >= 0) runs.push({ start: at, end: end }); at = -1; }
+    while (i < s.length) {
+      c = s.charAt(i);
+      if (c >= 'a' && c <= 'z') {
+        j = i; while (j < s.length && s.charAt(j) >= 'a' && s.charAt(j) <= 'z') j++;
+        if (j - i === 1 || (/^(?:abs|sqrt)$/.test(s.slice(i, j)) && s.charAt(j) === '(')) { if (at < 0) at = i; } else close(i);
+        i = j; continue;
+      }
+      if (/[\d+\-*\/^()<>=\s]/.test(c) || (c === '.' && /\d/.test(s.charAt(i + 1)))) { if (at < 0 && c !== ' ') at = i; }
+      else close(i);
+      i++;
+    }
+    close(s.length);
+    return runs.map(function (r) { var t = s.slice(r.start, r.end), e = r.start + t.replace(/\s+$/, '').length; return { start: r.start, end: e, text: s.slice(r.start, e) }; });
+  }
+  var GRAPH_PARTS = [
+    /\(\s*-?[\d.\/]+\s*,\s*-?[\d.\/]+\s*\)/g,
+    /\b\d+(?:\.\d+)?\s+units?\s+(?:to\s+the\s+)?(?:right|left|up|down)\b/g
+  ];
+  function graphFocus(P, gt) {
+    if (!gt) return span(0, 0);
+    var ans = S.normalize(String(P.answerText || '')).replace(/\s+/g, '');
+    function fits(start, end) {
+      var part = gt.slice(start, end);
+      return end > start && end - start < gt.length && S.normalize(part).replace(/\s+/g, '') !== ans;
+    }
+    var runs = mathRuns(gt);
+    for (var r = 0; r < runs.length; r++) {
+      if (/[a-z]/.test(runs[r].text) && /[<>=]/.test(runs[r].text) && fits(runs[r].start, runs[r].end)) return span(runs[r].start, runs[r].end);
+    }
+    for (var i = 0; i < GRAPH_PARTS.length; i++) {
+      var re = new RegExp(GRAPH_PARTS[i].source, 'g'), m;
+      while ((m = re.exec(gt))) if (fits(m.index, m.index + m[0].length)) return span(m.index, m.index + m[0].length);
+    }
+    return whole(gt);
+  }
+
   function plan(P, fromText, opts) {
     opts = opts || {};
     if (!P || !P.ok) return { ok: false, reason: 'unknown' };
@@ -21639,7 +21726,7 @@ StepCheckBoot.add("steps.js", (function () {
       var gslope = gm === 'read' && (P.graph.asks || []).length && P.graph.asks.every(function (a) { return a.ask && a.ask.type === 'slope'; });
       if (gslope) gmove = fromText == null ? 'unit-rate' : 'simplify-number';
       var gt = opts.word && fromText == null ? '' : S.normalize(fromText == null ? (P.body || P.raw) : fromText);
-      var gout = { ok: true, move: gmove, focus: { start: 0, end: gt.length }, text: gt, kind: 'graph' };
+      var gout = { ok: true, move: gmove, focus: fromText == null ? graphFocus(P, gt) : { start: 0, end: gt.length }, text: gt, kind: 'graph' };
       if (gslope && fromText == null) gout.desc = 'slope';
       return gout;
     }
@@ -33056,13 +33143,40 @@ StepCheckBoot.add("app.js", (function () {
   };
   var ROW_STATUS = { ok: { icon: 'check', words: 'find-mark-ok' }, unchecked: { icon: 'pending', words: 'sr-unchecked' } };
 
+  function shapePlaceholder(text) {
+    var P = null;
+    try { P = S.analyzeProblem(text); } catch (e) { P = null; }
+    if (!P || !P.ok) return null;
+    if (P.kind === 'graph') {
+      var gm = P.graph.mode;
+      if (gm === 'choose') return t('placeholder-choose');
+      if (gm === 'read' || gm === 'compare') return t('placeholder-read');
+      if (gm === 'ineq') return t('placeholder-boundary');
+      return t(gm === 'plot' && P.graph.dim === 1 ? 'placeholder-number-line' : 'placeholder-point');
+    }
+    if (P.kind === 'data') return t(P.data.asks.length === 1 && P.data.asks[0] === 'association' ? 'placeholder-data-word' : 'placeholder-data');
+    if (P.kind === 'func' && P.mode === 'compare') return t('placeholder-shift');
+    if (P.kind === 'func' && P.mode === 'write') {
+      var fm = /^\s*([a-z])\s*\(\s*([a-z])\s*\)\s*=/i.exec(String(P.answerText || ''));
+      if (fm) return t('placeholder-func', { f: fm[1] + '(' + fm[2] + ')' });
+    }
+    return null;
+  }
+  function firstPlaceholder() {
+    var text = problemText();
+    if (inIsText(text)) return t('in-placeholder');
+    var own = shapePlaceholder(text);
+    if (own) return own;
+    return wordProblem() && checkOpts() ? t('placeholder-word', { v: S.analyzeProblem(text).variable || 'x' }) : t('placeholder-first');
+  }
+
   function renderSheet(focusIndex) {
     var list = clear($('lines'));
     state.lines.forEach(function (text, i) {
       var input = h('input', {
         class: 'line-input', id: 'line-' + i, type: 'text', autocomplete: 'off', autocapitalize: 'off',
         spellcheck: 'false', 'aria-label': t('aria-step', { n: i + 1 }),
-        placeholder: i === 0 ? (inIsText(problemText()) ? t('in-placeholder') : wordProblem() && checkOpts() ? t('placeholder-word', { v: S.analyzeProblem(problemText()).variable || 'x' }) : t('placeholder-first')) : (i === state.lines.length - 1 ? t('placeholder-next') : '')
+        placeholder: i === 0 ? firstPlaceholder() : (i === state.lines.length - 1 ? t('placeholder-next') : '')
       });
       input.value = text;
       if (whichPickerUp()) input.disabled = true;
@@ -33162,12 +33276,14 @@ StepCheckBoot.add("app.js", (function () {
     return { text: span.text, start: span.start, end: span.end };
   }
   function lookPartText(raw, span) { var R = lookRange(raw, span); return R.text.slice(R.start, R.end); }
-  function lookLine(raw, span) {
+  function lookLine(raw, span, trim) {
     var R = lookRange(raw, span), el = h('span', { class: 'look-line look-line--' + span.level, 'aria-hidden': 'true' });
     if (span.level === 'line') { el.appendChild(h('mark', { class: 'look-mark', text: R.text })); return el; }
-    el.appendChild(document.createTextNode(R.text.slice(0, R.start)));
-    el.appendChild(h('mark', { class: 'look-mark', text: R.text.slice(R.start, R.end) }));
-    el.appendChild(document.createTextNode(R.text.slice(R.end)));
+    var a = R.start, b = R.end;
+    if (trim) { while (a < b && /\s/.test(R.text.charAt(a))) a++; while (b > a && /\s/.test(R.text.charAt(b - 1))) b--; }
+    el.appendChild(document.createTextNode(R.text.slice(0, a)));
+    el.appendChild(h('mark', { class: 'look-mark', text: R.text.slice(a, b) }));
+    el.appendChild(document.createTextNode(R.text.slice(b)));
     return el;
   }
 
@@ -33714,11 +33830,12 @@ StepCheckBoot.add("app.js", (function () {
   }
   function nextFocusLine(N) {
     var pl = N.plan, raw = N.fromRaw == null ? (wordProblem() ? null : problemText().replace(/^\s*\S+\s*/, '')) : N.fromRaw;
+    if (N.fromRaw == null && pl.kind === 'graph' && !wordProblem()) raw = problemText();
     if (N.fromRaw == null && raw != null && /^\s*evaluate\b/i.test(problemText())) raw = raw.replace(/^(.+?)\s+(?:for|when|if)\s+[a-z]\s*=.*$/i, '$1');
     if (!pl.text) return null;
     var span = { level: 'part', start: pl.focus.start, end: pl.focus.end, text: pl.text };
     if (raw == null || S.normalize(raw) !== pl.text) return h('p', { class: 'next-line' }, h('mark', { class: 'look-mark next-mark', text: pl.text.slice(pl.focus.start, pl.focus.end) }));
-    var el = lookLine(raw, span);
+    var el = lookLine(raw, span, true);
     el.classList.add('next-line'); el.removeAttribute('aria-hidden');
     var mk = el.querySelector('.look-mark'); if (mk) mk.classList.add('next-mark');
     return el;
@@ -33843,13 +33960,28 @@ StepCheckBoot.add("app.js", (function () {
     }
     return exampleFor(skills);
   }
+  function hintShape(P, line) {
+    if (!P) return null;
+    var raw = line && line.raw != null ? String(line.raw) : '';
+    if (P.kind === 'graph') return /[xy]/i.test(raw) && /[=<>≤≥]/.test(raw) && !/:/.test(raw) && !/[a-z]{2,}/i.test(raw.replace(/[xy]\s*\^?\s*\d*/gi, ' ')) ? null : 'graph';
+    if (P.kind === 'data') return 'data';
+    if (P.kind === 'func' && P.mode === 'compare') return 'shift';
+    return null;
+  }
+  function shapeHint(r, mid, field) {
+    var shape = hintShape(r.problem, r.lines[r.firstWrong]);
+    if (!shape || !CATCH_ALL[mid]) return null;
+    var text = fillMistake(t('kh-' + shape + '-' + mid + '-' + field), r);
+    try { if (S.leakCheck(text, r.problem, leakOpts())) return null; } catch (e) { return null; }
+    return text;
+  }
   function catchNudge(r, mid) {
     if (!CATCH_ALL[mid]) return null;
     var L = state.look, span = state.lookSpan, line = r.lines[r.firstWrong];
     if (!L || L.key !== problemKey() || L.lineIndex !== r.firstWrong || !span || span.level === 'line') return null;
     var part = lookPartText(line.raw, span).replace(/^\s+|\s+$/g, '');
     if (!part || part.length > 24) return null;
-    var text = fillMistake(t('catch-nudge-' + mid, { part: part }), r);
+    var text = fillMistake(t(hintShape(r.problem, line) ? 'kh-part' : 'catch-nudge-' + mid, { part: part }), r);
     try { if (S.leakCheck(text, r.problem, leakOpts())) return null; } catch (e) { return null; }
     return text;
   }
@@ -34034,10 +34166,10 @@ StepCheckBoot.add("app.js", (function () {
     if (line.reason === 'false-arithmetic' && level === 1) {
       return { level: 1, kind: 'question', source: 'built-in', text: t('false-arith', { L: cap(lineLabel(r.firstWrong)) }) };
     }
-    if (level === 1) return { level: 1, kind: 'question', source: 'built-in', text: fillMistake(mistakeText(m.id, 'question'), r) };
+    if (level === 1) return { level: 1, kind: 'question', source: 'built-in', text: shapeHint(r, m.id, 'q') || fillMistake(mistakeText(m.id, 'question'), r) };
     if (level === 2) {
       var f = line.diag && line.diag.facts && line.diag.facts.substitution;
-      var nudge2 = catchNudge(r, m.id) || fillMistake(mistakeText(m.id, 'nudge'), r);
+      var nudge2 = catchNudge(r, m.id) || shapeHint(r, m.id, 'n') || fillMistake(mistakeText(m.id, 'nudge'), r);
       if (r.problem.kind === 'expr' && !r.problem.numeric && f && isFinite(f.previous) && isFinite(f.line)) {
         var tv = t('try-value', { x: f.value, p: lineLabel(line.prevIndex), a: S.fmtNum(f.previous), n: lineLabel(r.firstWrong), b: S.fmtNum(f.line) });
         if (!S.leakCheck(tv, r.problem, leakOpts())) return { level: 2, kind: 'nudge', source: 'built-in', text: tv + ' ' + nudge2 };
